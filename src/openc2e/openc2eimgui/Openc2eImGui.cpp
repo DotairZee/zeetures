@@ -3,6 +3,7 @@
 #include "Openc2eImGui.h"
 
 #include "AgentInjector.h"
+#include "BreedBuilder.h"
 #include "BrainViewer.h"
 #include "C1ToolBar.h"
 #include "C2EyeView.h"
@@ -77,6 +78,7 @@ void Update() {
 	Openc2eImgui::DrawBrainViewer();
 	Openc2eImgui::DrawCreatureGrapher();
 	Openc2eImgui::DrawHatchery();
+	Openc2eImgui::DrawBreedBuilder();
 }
 
 int GetViewportOffsetTop() {

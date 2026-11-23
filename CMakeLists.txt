@@ -399,6 +399,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BrainViewer.cpp
 	src/openc2e/openc2eimgui/C1ToolBar.cpp
 	src/openc2e/openc2eimgui/C2EyeView.cpp
+	src/openc2e/openc2eimgui/BreedBuilder.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp
 	src/openc2e/openc2eimgui/BreedPacks.cpp
 	src/openc2e/openc2eimgui/Breeds.cpp

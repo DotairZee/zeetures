@@ -17,6 +17,7 @@
 #include "GameFolder.h"
 
 #include "AgentInjector.h"
+#include "BreedBuilder.h"
 #include "C2Kits.h"
 #include "C2EyeView.h"
 #include "WorldChooser.h"
@@ -1402,6 +1403,18 @@ void DrawC2Toolbar() {
 			OpenC2Kit("ecology");
 		if (ImGui::IsItemHovered())
 			ImGui::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
+		// the Builders group (private, builders branch): the Breed Builder,
+		// and the Object Builder greyed until it exists
+		ImGui::Separator();
+		static TextureRect icon_breed_builder{BuilderIcon(0), 0, 0, 22, 21};
+		static TextureRect icon_object_builder{BuilderIcon(1), 0, 0, 22, 21};
+		if (ToolButton(icon_breed_builder, IsBreedBuilderEnabled(), "Breed"))
+			SetBreedBuilderOpen(true);
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip("Breed Builder: make a breed of your own (pictures, genome, egg)");
+		ToolButton(icon_object_builder, false, "Object");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGui::SetTooltip("Object Builder: coming after the Breed Builder");
 		};
 		auto bandFavourites = [&] {
 

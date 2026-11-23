@@ -1,0 +1,1922 @@
+// The Breed Builder (BreedBuilder.h). A project is a folder in the user data
+// folder ("Breed Builder/<name>"): project.txt, the player's own pictures
+// copied in unchanged (pictures/), and the undo history. The pictures are
+// never altered: removing a background, scaling and turning are applied
+// when the game's pictures are made from them.
+//
+// How the game's pictures are made (Sprites tab). A C2 body part has ten
+// pictures per life stage: four angles facing right (0-3), the same four
+// facing left (4-7), toward the camera (8) and away (9); a head has those
+// ten with eyes open and shut for each of six expressions (120). The body
+// data (.att) gives each of the ten its joints: two for a limb (the one it
+// hangs from, then the one its child hangs from), the neck and a second
+// point for a head, six for a body (neck, far thigh, near thigh, far arm,
+// near arm, tail). The angle each picture shows is read from the reference
+// breed's own body data (the line from one joint to the next), so nothing
+// about the game's poses is written here.
+//
+//  * "Rotate one drawing": the side view is turned about its first joint to
+//    each of the reference's four angles; facing left is the side view
+//    mirrored (or the player's own facing-left drawing).
+//  * "Draw each bend" (feet, owner 2026-11-22: a foot can't just be
+//    rotated): each angle is its own drawing, placed at its joint and never
+//    turned; a missing one is the nearest drawn bend turned to fit.
+//  * Size: a drawing may be larger than the game's (owner, 2026-11-22). Auto
+//    scales it so its joint-to-joint length matches the reference's; or a
+//    percentage. A life stage not drawn is the nearest drawn one scaled by
+//    how much the reference's part grows between the two.
+
+#include "BreedBuilder.h"
+
+#include "Breeds.h"
+#include "C2KitsInternal.h"
+#include "Engine.h"
+#include "Hatchery.h"
+#include "ImGuiUtils.h"
+#include "PathResolver.h"
+#include "World.h"
+#include "common/Random.h"
+#include "common/backend/Backend.h"
+#include "common/devenv.h"
+#include "common/io/FileReader.h"
+#include "creatures/BreedSlots.h"
+#include "fileformats/ImageUtils.h"
+#include "fileformats/attFile.h"
+
+#include <SDL3/SDL_dialog.h>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstring>
+#include <filesystem>
+#include <fmt/format.h>
+#include <fstream>
+#include <imgui.h>
+#include <map>
+#include <mutex>
+#include <set>
+#include <sstream>
+
+namespace fs = std::filesystem;
+
+namespace Openc2eImgui {
+
+namespace {
+
+// ---- body parts ---------------------------------------------------------------------
+
+// the engine's order (SkeletalCreature): letter, parent, the parent's joint it hangs from
+struct PartDef {
+	char letter;
+	int parent;
+	int order;
+	const char* name;
+	std::array<const char*, 6> joints;
+};
+const PartDef PARTS[14] = {
+	{'b', -1, -1, "Body", {"neck", "far thigh", "near thigh", "far arm", "near arm", "tail"}},
+	{'a', 0, 0, "Head", {"neck", "chin"}},
+	{'c', 0, 1, "Thigh, far", {"hip", "knee"}},
+	{'f', 0, 2, "Thigh, near", {"hip", "knee"}},
+	{'i', 0, 3, "Upper arm, far", {"shoulder", "elbow"}},
+	{'k', 0, 4, "Upper arm, near", {"shoulder", "elbow"}},
+	{'m', 0, 5, "Tail root", {"base", "joint"}},
+	{'d', 2, 1, "Shin, far", {"knee", "ankle"}},
+	{'g', 3, 1, "Shin, near", {"knee", "ankle"}},
+	{'j', 4, 1, "Lower arm, far", {"elbow", "wrist"}},
+	{'l', 5, 1, "Lower arm, near", {"elbow", "wrist"}},
+	{'e', 7, 1, "Foot, far", {"ankle", "toe"}},
+	{'h', 8, 1, "Foot, near", {"ankle", "toe"}},
+	{'n', 6, 1, "Tail tip", {"joint", "end"}},
+};
+// the list's order: head, body, the near leg, the far leg, the arms, the tail
+const int LIST[14] = {1, 0, 3, 8, 12, 2, 7, 11, 5, 10, 4, 9, 6, 13};
+// drawing order for each direction faced (right, left, toward, away)
+const int ZORDER[4][14] = {{6, 13, 2, 7, 11, 4, 9, 0, 1, 5, 3, 8, 10, 12},
+	{6, 13, 3, 8, 12, 5, 10, 0, 1, 2, 7, 11, 4, 9},
+	{6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1},
+	{2, 4, 9, 1, 5, 3, 7, 8, 10, 11, 12, 0, 6, 13}};
+// pose string position -> part
+const int LOOKUP[14] = {1, 0, 2, 7, 11, 3, 8, 12, 4, 9, 5, 10, 6, 13};
+const char* AGES[7] = {"Baby", "Child", "Adolescent", "Youth", "Adult", "Old", "Senile"};
+
+int JointCount(int pi) {
+	return pi == 0 ? 6 : 2;
+}
+bool IsFoot(int pi) {
+	return PARTS[pi].letter == 'e' || PARTS[pi].letter == 'h';
+}
+int PartIndex(char letter) {
+	for (int i = 0; i < 14; i++)
+		if (PARTS[i].letter == letter)
+			return i;
+	return -1;
+}
+
+// ---- pictures -----------------------------------------------------------------------
+
+struct Pt {
+	float x = -1, y = -1;
+	bool set() const { return x >= 0 && y >= 0; }
+};
+
+struct Pic {
+	int w = 0, h = 0;
+	std::vector<uint8_t> px; // RGBA
+	bool empty() const { return w <= 0 || h <= 0; }
+	uint8_t* at(int x, int y) { return &px[(size_t(y) * w + x) * 4]; }
+	const uint8_t* at(int x, int y) const { return &px[(size_t(y) * w + x) * 4]; }
+};
+
+Pic NewPic(int w, int h) {
+	Pic p;
+	p.w = std::max(0, w);
+	p.h = std::max(0, h);
+	p.px.assign(size_t(p.w) * p.h * 4, 0);
+	return p;
+}
+
+Pic FromImage(const ::Image& im) {
+	Pic p = NewPic(im.width, im.height);
+	const uint8_t* d = im.data.data();
+	for (int i = 0; i < im.width * im.height; i++) {
+		uint8_t* o = &p.px[size_t(i) * 4];
+		switch (im.format) {
+			case if_rgba32:
+				std::memcpy(o, d + size_t(i) * 4, 4);
+				break;
+			case if_rgb565:
+			case if_rgb555: {
+				uint16_t v = d[i * 2] | (d[i * 2 + 1] << 8);
+				if (im.format == if_rgb565)
+					o[0] = ((v >> 11) & 31) << 3, o[1] = ((v >> 5) & 63) << 2, o[2] = (v & 31) << 3;
+				else
+					o[0] = ((v >> 10) & 31) << 3, o[1] = ((v >> 5) & 31) << 3, o[2] = (v & 31) << 3;
+				o[3] = v ? 255 : 0; // the game's pictures: black is see-through
+				break;
+			}
+			case if_rgb24:
+				o[0] = d[i * 3], o[1] = d[i * 3 + 1], o[2] = d[i * 3 + 2], o[3] = 255;
+				break;
+			case if_bgr24:
+				o[0] = d[i * 3 + 2], o[1] = d[i * 3 + 1], o[2] = d[i * 3], o[3] = 255;
+				break;
+			case if_index8: {
+				Color c = im.palette ? im.palette[d[i]] : Color{d[i], d[i], d[i], 255};
+				o[0] = c.r, o[1] = c.g, o[2] = c.b, o[3] = 255;
+				break;
+			}
+		}
+	}
+	return p;
+}
+
+::Image ToImage(const Pic& p) {
+	::Image im;
+	im.width = p.w;
+	im.height = p.h;
+	im.format = if_rgba32;
+	im.data = shared_array<uint8_t>(p.px.begin(), p.px.end());
+	return im;
+}
+
+Pic LoadPic(const fs::path& path) {
+	try {
+		MultiImage m = ImageUtils::ReadImage(path);
+		if (!m.empty() && m[0])
+			return FromImage(m[0]);
+	} catch (const std::exception&) {
+	}
+	return {};
+}
+
+// A picture's plain background made see-through: every pixel joined to the
+// edge whose colour is close to the corners' (for drawings saved without
+// transparency). A picture with any see-through pixel is left as it is.
+Pic CutBackground(const Pic& src) {
+	Pic p = src;
+	if (p.empty())
+		return p;
+	for (size_t i = 3; i < p.px.size(); i += 4)
+		if (p.px[i] < 250)
+			return p;
+	const uint8_t* c = p.at(0, 0);
+	int br = c[0], bg = c[1], bb = c[2];
+	auto near_ = [&](int x, int y) {
+		const uint8_t* q = p.at(x, y);
+		return std::abs(q[0] - br) + std::abs(q[1] - bg) + std::abs(q[2] - bb) < 60 && q[3] > 0;
+	};
+	std::vector<std::pair<int, int>> stack;
+	for (int x = 0; x < p.w; x++)
+		stack.push_back({x, 0}), stack.push_back({x, p.h - 1});
+	for (int y = 0; y < p.h; y++)
+		stack.push_back({0, y}), stack.push_back({p.w - 1, y});
+	while (!stack.empty()) {
+		auto [x, y] = stack.back();
+		stack.pop_back();
+		if (x < 0 || y < 0 || x >= p.w || y >= p.h || !near_(x, y))
+			continue;
+		p.at(x, y)[3] = 0;
+		stack.push_back({x + 1, y}), stack.push_back({x - 1, y}), stack.push_back({x, y + 1}), stack.push_back({x, y - 1});
+	}
+	return p;
+}
+
+// premultiplied sample at a pixel (0 outside)
+inline void Premul(const Pic& p, int x, int y, float out[4]) {
+	if (x < 0 || y < 0 || x >= p.w || y >= p.h) {
+		out[0] = out[1] = out[2] = out[3] = 0;
+		return;
+	}
+	const uint8_t* q = p.at(x, y);
+	float a = q[3] / 255.f;
+	out[0] = q[0] * a, out[1] = q[1] * a, out[2] = q[2] * a, out[3] = a;
+}
+
+void PutPremul(Pic& p, int x, int y, const float s[4]) {
+	uint8_t* o = p.at(x, y);
+	if (s[3] <= 0.001f) {
+		o[0] = o[1] = o[2] = o[3] = 0;
+		return;
+	}
+	for (int c = 0; c < 3; c++)
+		o[c] = (uint8_t)std::clamp(s[c] / s[3] + 0.5f, 0.f, 255.f);
+	o[3] = (uint8_t)std::clamp(s[3] * 255.f + 0.5f, 0.f, 255.f);
+}
+
+// scaled by k: averaged over each new pixel's area when smaller, smooth when larger
+Pic ScalePic(const Pic& src, float k) {
+	if (src.empty() || std::fabs(k - 1) < 0.001f)
+		return src;
+	int w = std::max(1, (int)std::lround(src.w * k)), h = std::max(1, (int)std::lround(src.h * k));
+	Pic out = NewPic(w, h);
+	float kx = (float)src.w / w, ky = (float)src.h / h;
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			float acc[4] = {0, 0, 0, 0}, s[4];
+			if (k < 1) {
+				int x0 = (int)(x * kx), x1 = std::max(x0 + 1, (int)((x + 1) * kx));
+				int y0 = (int)(y * ky), y1 = std::max(y0 + 1, (int)((y + 1) * ky));
+				int n = 0;
+				for (int yy = y0; yy < y1; yy++)
+					for (int xx = x0; xx < x1; xx++, n++) {
+						Premul(src, xx, yy, s);
+						for (int c = 0; c < 4; c++)
+							acc[c] += s[c];
+					}
+				for (int c = 0; c < 4; c++)
+					acc[c] /= std::max(1, n);
+			} else {
+				float fx = (x + 0.5f) * kx - 0.5f, fy = (y + 0.5f) * ky - 0.5f;
+				int ix = (int)std::floor(fx), iy = (int)std::floor(fy);
+				float tx = fx - ix, ty = fy - iy;
+				for (int j = 0; j < 4; j++) {
+					int dx = j & 1, dy = j >> 1;
+					float wgt = (dx ? tx : 1 - tx) * (dy ? ty : 1 - ty);
+					Premul(src, ix + dx, iy + dy, s);
+					for (int c = 0; c < 4; c++)
+						acc[c] += s[c] * wgt;
+				}
+			}
+			PutPremul(out, x, y, acc);
+		}
+	return out;
+}
+
+Pic FlipPic(const Pic& src) {
+	Pic out = NewPic(src.w, src.h);
+	for (int y = 0; y < src.h; y++)
+		for (int x = 0; x < src.w; x++)
+			std::memcpy(out.at(src.w - 1 - x, y), src.at(x, y), 4);
+	return out;
+}
+
+// turned by `a` radians (clockwise on screen) about `pivot`; the joints are
+// carried along. The picture grows to hold every corner.
+Pic RotatePic(const Pic& src, float a, Pt pivot, std::vector<Pt>& joints) {
+	if (src.empty() || std::fabs(a) < 0.0005f)
+		return src;
+	float c = std::cos(a), s = std::sin(a);
+	auto fwd = [&](float x, float y) { return Pt{c * (x - pivot.x) - s * (y - pivot.y) + pivot.x, s * (x - pivot.x) + c * (y - pivot.y) + pivot.y}; };
+	float lx = 1e9, ly = 1e9, hx = -1e9, hy = -1e9;
+	for (auto [x, y] : {std::pair<float, float>{-0.5f, -0.5f}, {src.w - 0.5f, -0.5f}, {-0.5f, src.h - 0.5f}, {src.w - 0.5f, src.h - 0.5f}}) {
+		Pt p = fwd(x, y);
+		lx = std::min(lx, p.x), ly = std::min(ly, p.y), hx = std::max(hx, p.x), hy = std::max(hy, p.y);
+	}
+	int ox = (int)std::floor(lx + 0.5f), oy = (int)std::floor(ly + 0.5f);
+	Pic out = NewPic((int)std::ceil(hx - 0.5f) - ox + 1, (int)std::ceil(hy - 0.5f) - oy + 1);
+	for (int y = 0; y < out.h; y++)
+		for (int x = 0; x < out.w; x++) {
+			float dx = x + ox - pivot.x, dy = y + oy - pivot.y;
+			float sx = c * dx + s * dy + pivot.x, sy = -s * dx + c * dy + pivot.y;
+			int ix = (int)std::floor(sx), iy = (int)std::floor(sy);
+			float tx = sx - ix, ty = sy - iy, acc[4] = {0, 0, 0, 0}, v[4];
+			for (int j = 0; j < 4; j++) {
+				int ddx = j & 1, ddy = j >> 1;
+				float wgt = (ddx ? tx : 1 - tx) * (ddy ? ty : 1 - ty);
+				Premul(src, ix + ddx, iy + ddy, v);
+				for (int k = 0; k < 4; k++)
+					acc[k] += v[k] * wgt;
+			}
+			PutPremul(out, x, y, acc);
+		}
+	for (auto& j : joints)
+		if (j.set()) {
+			Pt p = fwd(j.x, j.y);
+			j = {p.x - ox, p.y - oy};
+		}
+	return out;
+}
+
+// cut to what shows (alpha at least half), sides a multiple of 4 as the game's own
+Pic CropPic(const Pic& src, std::vector<Pt>& joints) {
+	int lx = src.w, ly = src.h, hx = -1, hy = -1;
+	for (int y = 0; y < src.h; y++)
+		for (int x = 0; x < src.w; x++)
+			if (src.at(x, y)[3] >= 128)
+				lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
+	if (hx < 0)
+		return NewPic(4, 4);
+	int w = (hx - lx + 4) / 4 * 4, h = (hy - ly + 4) / 4 * 4;
+	Pic out = NewPic(w, h);
+	for (int y = ly; y <= hy; y++)
+		for (int x = lx; x <= hx; x++)
+			std::memcpy(out.at(x - lx, y - ly), src.at(x, y), 4);
+	for (auto& j : joints)
+		if (j.set())
+			j = {j.x - lx, j.y - ly};
+	return out;
+}
+
+void WriteS16(const fs::path& path, const std::vector<Pic>& frames) {
+	std::vector<uint8_t> out;
+	auto put16 = [&](uint32_t v) { out.push_back(v & 255), out.push_back((v >> 8) & 255); };
+	auto put32 = [&](uint32_t v) { put16(v & 0xffff), put16(v >> 16); };
+	put32(1); // RGB 565
+	put16((uint32_t)frames.size());
+	uint32_t offset = 6 + 8 * (uint32_t)frames.size();
+	for (auto& f : frames) {
+		put32(offset);
+		put16(f.w);
+		put16(f.h);
+		offset += f.w * f.h * 2;
+	}
+	for (auto& f : frames)
+		for (int y = 0; y < f.h; y++)
+			for (int x = 0; x < f.w; x++) {
+				const uint8_t* q = f.at(x, y);
+				uint16_t v = q[3] < 128 ? 0 : (uint16_t)(((q[0] >> 3) << 11) | ((q[1] >> 2) << 5) | (q[2] >> 3));
+				if (q[3] >= 128 && v == 0)
+					v = 1 << 5; // a black that shows (0 is see-through)
+				put16(v);
+			}
+	std::ofstream(path, std::ios::binary).write((const char*)out.data(), out.size());
+}
+
+void WriteAtt(const fs::path& path, const std::vector<std::vector<Pt>>& joints) {
+	std::string s;
+	for (auto& line : joints) {
+		for (size_t i = 0; i < line.size(); i++)
+			s += fmt::format("{}{} {}", i ? " " : "", std::max(0, (int)std::lround(line[i].x)), std::max(0, (int)std::lround(line[i].y)));
+		s += "\r\n";
+	}
+	std::ofstream(path, std::ios::binary) << s;
+}
+
+// ---- the project ----------------------------------------------------------------------
+
+struct View {
+	std::string file; // in the project's pictures folder
+	std::vector<Pt> joints;
+	bool cut = false; // background removed
+};
+struct Part {
+	bool drawEach = false;
+	bool autoSize = true;
+	float percent = 100;
+	bool mirror = true;
+	std::map<int, std::map<int, View>> ages; // life stage -> picture (frame number 0-9) -> view
+	bool drawn() const {
+		for (auto& [a, vs] : ages)
+			if (!vs.empty())
+				return true;
+		return false;
+	}
+	bool drawnAt(int age) const {
+		auto it = ages.find(age);
+		return it != ages.end() && !it->second.empty();
+	}
+};
+struct Project {
+	std::string name;
+	int species = 0;
+	int slot = -1; // given when first installed
+	int refSlot = -1;
+	Part parts[14];
+	std::string installed; // when it was last installed
+};
+
+Project s_proj;
+bool s_haveProject = false;
+fs::path s_dir;
+std::vector<std::string> s_undo, s_redo;
+int s_gen = 1; // raised on every change: made pictures are remade
+double s_savedAt = -1;
+std::string s_message;
+
+fs::path ProjectsRoot() {
+	return getUserDataDir() / "Breed Builder";
+}
+
+std::string JointsText(const std::vector<Pt>& j) {
+	std::string s;
+	for (size_t i = 0; i < j.size(); i++)
+		s += fmt::format("{}{:.1f},{:.1f}", i ? ";" : "", j[i].x, j[i].y);
+	return s;
+}
+
+std::string Serialize(const Project& p) {
+	std::string s = "zeetures-breed-builder 1\n";
+	s += "name=" + p.name + "\n";
+	s += fmt::format("species={}\n", p.species);
+	s += "slot=" + (p.slot >= 0 ? breedSlotName(p.slot) : std::string()) + "\n";
+	s += "reference=" + (p.refSlot >= 0 ? breedSlotName(p.refSlot) : std::string()) + "\n";
+	s += "installed=" + p.installed + "\n";
+	for (int i = 0; i < 14; i++) {
+		const Part& pt = p.parts[i];
+		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror);
+		for (auto& [age, vs] : pt.ages)
+			for (auto& [key, v] : vs)
+				s += fmt::format("view {} {} {} cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
+	}
+	return s;
+}
+
+bool Deserialize(const std::string& text, Project& p) {
+	std::istringstream in(text);
+	std::string line;
+	if (!std::getline(in, line) || line.rfind("zeetures-breed-builder", 0) != 0)
+		return false;
+	p = Project{};
+	for (int i = 0; i < 14; i++)
+		p.parts[i].drawEach = IsFoot(i);
+	auto field = [](const std::string& l, const std::string& key) -> std::string {
+		size_t at = l.find(" " + key + "=");
+		if (at == std::string::npos)
+			return "";
+		at += key.size() + 2;
+		size_t end = key == "file" ? std::string::npos : l.find(' ', at);
+		return l.substr(at, end == std::string::npos ? std::string::npos : end - at);
+	};
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		auto eq = line.find('=');
+		if (line.rfind("part ", 0) == 0 && line.size() > 6) {
+			int i = PartIndex(line[5]);
+			if (i < 0)
+				continue;
+			Part& pt = p.parts[i];
+			pt.drawEach = field(line, "drawEach") == "1";
+			pt.autoSize = field(line, "auto") != "0";
+			pt.percent = (float)std::atof(field(line, "percent").c_str());
+			if (pt.percent <= 0)
+				pt.percent = 100;
+			pt.mirror = field(line, "mirror") != "0";
+		} else if (line.rfind("view ", 0) == 0 && line.size() > 6) {
+			int i = PartIndex(line[5]);
+			int age = -1, key = -1;
+			if (i < 0 || std::sscanf(line.c_str() + 6, "%d %d", &age, &key) != 2 || age < 0 || age > 6 || key < 0 || key > 9)
+				continue;
+			View v;
+			v.cut = field(line, "cut") == "1";
+			v.file = field(line, "file");
+			std::stringstream js(field(line, "joints"));
+			std::string one;
+			while (std::getline(js, one, ';')) {
+				Pt q;
+				if (std::sscanf(one.c_str(), "%f,%f", &q.x, &q.y) == 2)
+					v.joints.push_back(q);
+			}
+			v.joints.resize(JointCount(i));
+			p.parts[i].ages[age][key] = v;
+		} else if (eq != std::string::npos) {
+			std::string k = line.substr(0, eq), v = line.substr(eq + 1);
+			if (k == "name")
+				p.name = v;
+			else if (k == "species")
+				p.species = std::clamp(std::atoi(v.c_str()), 0, 3);
+			else if (k == "slot")
+				p.slot = v.empty() ? -1 : breedSlotFromName(v);
+			else if (k == "reference")
+				p.refSlot = v.empty() ? -1 : breedSlotFromName(v);
+			else if (k == "installed")
+				p.installed = v;
+		}
+	}
+	return true;
+}
+
+std::string ReadText(const fs::path& p) {
+	std::ifstream in(p, std::ios::binary);
+	return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+void SaveProject() {
+	if (!s_haveProject)
+		return;
+	std::error_code ec;
+	fs::create_directories(s_dir / "pictures", ec);
+	std::ofstream(s_dir / "project.txt", std::ios::binary) << Serialize(s_proj);
+	// the undo history is kept with the project, so it lasts between sessions
+	std::ofstream h(s_dir / "history.txt", std::ios::binary);
+	for (auto& u : s_undo)
+		h << u << "=====\n";
+	s_savedAt = ImGui::GetTime();
+}
+
+// call before every change: keeps the state for Undo
+void Change() {
+	s_undo.push_back(Serialize(s_proj));
+	if (s_undo.size() > 60)
+		s_undo.erase(s_undo.begin());
+	s_redo.clear();
+}
+// call after every change
+void Changed() {
+	s_gen++;
+	SaveProject();
+}
+
+void Undo() {
+	if (s_undo.empty())
+		return;
+	s_redo.push_back(Serialize(s_proj));
+	Deserialize(s_undo.back(), s_proj);
+	s_undo.pop_back();
+	Changed();
+}
+void Redo() {
+	if (s_redo.empty())
+		return;
+	s_undo.push_back(Serialize(s_proj));
+	Deserialize(s_redo.back(), s_proj);
+	s_redo.pop_back();
+	Changed();
+}
+
+int DefaultReference(int species) {
+	// the species' standard breed: the game's own with every part, lowest slot
+	for (auto& b : KnownBreeds())
+		if (b.species == species && b.inGame && b.parts.size() >= 14 && b.bodyData)
+			return b.slot;
+	for (auto& b : KnownBreeds())
+		if (b.species == species && b.parts.size() >= 14)
+			return b.slot;
+	return 0;
+}
+
+bool OpenProject(const fs::path& dir) {
+	Project p;
+	if (!Deserialize(ReadText(dir / "project.txt"), p))
+		return false;
+	s_proj = p;
+	s_dir = dir;
+	s_haveProject = true;
+	if (s_proj.refSlot < 0)
+		s_proj.refSlot = DefaultReference(s_proj.species);
+	s_undo.clear();
+	s_redo.clear();
+	std::string hist = ReadText(dir / "history.txt"), cur;
+	std::istringstream hin(hist);
+	std::string line;
+	while (std::getline(hin, line)) {
+		if (line == "=====") {
+			s_undo.push_back(cur);
+			cur.clear();
+		} else
+			cur += line + "\n";
+	}
+	s_gen++;
+	std::ofstream(ProjectsRoot() / "last.txt") << dir.filename().string();
+	return true;
+}
+
+bool NewProject(const std::string& name, int species) {
+	std::string clean;
+	for (char c : name)
+		if (c != '/' && c != '\\' && c != ':' && c != '|' && c >= ' ')
+			clean += c;
+	while (!clean.empty() && (clean.back() == ' ' || clean.back() == '.'))
+		clean.pop_back();
+	if (clean.empty())
+		return false;
+	fs::path dir = ProjectsRoot() / clean;
+	std::error_code ec;
+	if (fs::exists(dir / "project.txt"))
+		return OpenProject(dir);
+	fs::create_directories(dir / "pictures", ec);
+	s_proj = Project{};
+	s_proj.name = clean;
+	s_proj.species = species;
+	s_proj.refSlot = DefaultReference(species);
+	for (int i = 0; i < 14; i++)
+		s_proj.parts[i].drawEach = IsFoot(i);
+	s_dir = dir;
+	s_haveProject = true;
+	s_undo.clear();
+	s_redo.clear();
+	SaveProject();
+	std::ofstream(ProjectsRoot() / "last.txt") << clean;
+	s_gen++;
+	return true;
+}
+
+std::vector<std::string> ProjectNames() {
+	std::vector<std::string> v;
+	std::error_code ec;
+	for (auto& e : fs::directory_iterator(ProjectsRoot(), ec))
+		if (e.is_directory() && fs::exists(e.path() / "project.txt"))
+			v.push_back(e.path().filename().string());
+	std::sort(v.begin(), v.end());
+	return v;
+}
+
+// ---- the reference breed's pictures and body data ---------------------------------------
+
+struct PartSet {
+	std::vector<Pic> frames;
+	std::vector<std::vector<Pt>> joints; // 10 lines
+	std::string stem; // the file it came from, "" if none
+	bool ok() const { return !frames.empty() && joints.size() >= 10; }
+};
+
+std::string Stem(int pi, int species, bool female, int age, int slot) {
+	return fmt::format("{}{}{}{}", PARTS[pi].letter, species + (female ? 4 : 0), age, breedSlotName(slot));
+}
+
+PartSet LoadPartFiles(const std::string& stem) {
+	PartSet s;
+	fs::path img = findImageFile(stem + ".s16");
+	fs::path att = findBodyDataFile(stem + ".att");
+	if (img.empty() || att.empty())
+		return s;
+	try {
+		for (auto& im : ImageUtils::ReadImage(img))
+			s.frames.push_back(FromImage(im));
+		FileReader r(att);
+		attFile a = ReadAttFile(r);
+		for (unsigned l = 0; l < a.nolines; l++) {
+			std::vector<Pt> line;
+			for (unsigned k = 0; k + 1 < a.noattachments[l]; k += 2)
+				line.push_back({(float)a.attachments[l][k], (float)a.attachments[l][k + 1]});
+			s.joints.push_back(line);
+		}
+	} catch (const std::exception&) {
+		return {};
+	}
+	s.stem = stem;
+	return s;
+}
+
+// as the engine finds a part: this stage or a younger one, the sex asked
+// for or else male
+const PartSet& Reference(int pi, int age, bool female) {
+	static std::map<std::string, PartSet> cache;
+	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, s_proj.species, age, (int)female, s_proj.refSlot);
+	auto it = cache.find(key);
+	if (it != cache.end())
+		return it->second;
+	PartSet found;
+	for (bool fem : {female, false}) {
+		for (int st = age; st >= 0 && !found.ok(); st--)
+			found = LoadPartFiles(Stem(pi, s_proj.species, fem, st, s_proj.refSlot));
+		if (found.ok() || !fem)
+			break;
+	}
+	return cache[key] = found;
+}
+
+// the direction a part points in one of its pictures: first joint to second
+// (a body: tail to neck)
+bool Direction(int pi, const std::vector<Pt>& j, float& angle, float& length) {
+	Pt a, b;
+	if (pi == 0) {
+		if (j.size() < 6)
+			return false;
+		a = j[5], b = j[0];
+	} else {
+		if (j.size() < 2)
+			return false;
+		a = j[0], b = j[1];
+	}
+	if (!a.set() || !b.set())
+		return false;
+	float dx = b.x - a.x, dy = b.y - a.y;
+	length = std::sqrt(dx * dx + dy * dy);
+	angle = std::atan2(dy, dx);
+	return length > 0.5f;
+}
+
+// ---- the player's pictures ---------------------------------------------------------------
+
+const Pic& ViewPic(const View& v) {
+	static std::map<std::string, Pic> cache;
+	static Pic none;
+	if (v.file.empty())
+		return none;
+	std::string key = v.file + (v.cut ? "#cut" : "");
+	auto it = cache.find(key);
+	if (it != cache.end())
+		return it->second;
+	Pic p = LoadPic(s_dir / "pictures" / v.file);
+	if (v.cut)
+		p = CutBackground(p);
+	return cache[key] = p;
+}
+
+const View* FindView(const Part& pt, int age, int key) {
+	auto a = pt.ages.find(age);
+	if (a == pt.ages.end())
+		return nullptr;
+	auto v = a->second.find(key);
+	return v == a->second.end() || v->second.file.empty() ? nullptr : &v->second;
+}
+
+bool ViewReady(int pi, const View* v) {
+	if (!v || ViewPic(*v).empty() || (int)v->joints.size() < JointCount(pi))
+		return false;
+	for (int k = 0; k < JointCount(pi); k++)
+		if (!v->joints[k].set())
+			return false;
+	return true;
+}
+
+// the stage whose drawings stand in for `age`: its own, or the nearest drawn
+int SourceAge(const Part& pt, int age) {
+	if (pt.drawnAt(age))
+		return age;
+	int best = -1;
+	for (auto& [a, vs] : pt.ages)
+		if (!vs.empty() && (best < 0 || std::abs(a - age) < std::abs(best - age) || (std::abs(a - age) == std::abs(best - age) && a < best)))
+			best = a;
+	return best;
+}
+
+// the side view a part's size is judged from: facing right, or the first drawn
+const View* SizingView(int pi, const Part& pt, int age) {
+	for (int key : {0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
+		if (const View* v = FindView(pt, age, key); ViewReady(pi, v))
+			return v;
+	return nullptr;
+}
+
+// how much the drawing at `age` is scaled for the game (auto: to the reference's length)
+float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr) {
+	const Part& pt = s_proj.parts[pi];
+	float k = pt.percent / 100.f;
+	const View* v = SizingView(pi, pt, age);
+	const PartSet& ref = Reference(pi, age, female);
+	float a1, l1, a2, l2;
+	int key = 0;
+	if (v)
+		for (auto& [kk, vv] : pt.ages.at(age))
+			if (&vv == v)
+				key = kk;
+	float autoK = -1;
+	if (v && ref.ok() && Direction(pi, v->joints, a1, l1) && Direction(pi, ref.joints[std::min(key, 9)], a2, l2))
+		autoK = l2 / l1;
+	if (autoPercent)
+		*autoPercent = autoK > 0 ? autoK * 100 : -1;
+	if (pt.autoSize && autoK > 0)
+		k = autoK;
+	return k;
+}
+
+struct Made {
+	std::vector<Pic> frames;
+	std::vector<std::vector<Pt>> joints;
+	std::string error;
+	std::array<bool, 10> own{}; // a picture made from its own drawing
+};
+
+// the game's pictures for one part at one stage, from the player's drawings
+Made MakePart(int pi, int age, bool female) {
+	Made m;
+	const Part& pt = s_proj.parts[pi];
+	int src = SourceAge(pt, age);
+	if (src < 0) {
+		m.error = "not drawn";
+		return m;
+	}
+	float k = SizeScale(pi, src, female);
+	if (src != age) {
+		// grown or shrunk as the reference's part grows between the stages
+		const PartSet &ra = Reference(pi, age, female), &rs = Reference(pi, src, female);
+		float a1, l1, a2, l2;
+		if (ra.ok() && rs.ok() && Direction(pi, ra.joints[0], a1, l1) && Direction(pi, rs.joints[0], a2, l2))
+			k *= l1 / l2;
+	}
+	const PartSet& ref = Reference(pi, age, female);
+	auto has = [&](int key) { return ViewReady(pi, FindView(pt, src, key)); };
+	int nearestRight = -1;
+	for (int key : {0, 1, 2, 3})
+		if (has(key) && nearestRight < 0)
+			nearestRight = key;
+	if (!has(0) && nearestRight < 0 && !has(4)) {
+		m.error = pt.drawEach ? "no drawing facing right with its joints" : "no side view with its joints";
+		return m;
+	}
+	std::map<int, Pic> scaled; // each drawing scaled once
+	for (int f = 0; f < 10; f++) {
+		int key = 0;
+		bool flip = false, turn = true;
+		if (!pt.drawEach) {
+			if (f < 4)
+				key = has(0) ? 0 : 4, flip = !has(0);
+			else if (f < 8)
+				key = (!pt.mirror && has(4)) || !has(0) ? 4 : 0, flip = key == 0;
+			else if (has(f))
+				key = f, turn = false;
+			else
+				key = has(0) ? 0 : 4, flip = !has(0) || f == 9;
+		} else {
+			int r = f < 4 ? f : f - 4;
+			if (f < 4 && has(f))
+				key = f, turn = false;
+			else if (f >= 4 && f < 8 && !pt.mirror && has(f))
+				key = f, turn = false;
+			else if (f >= 4 && f < 8 && has(r))
+				key = r, flip = true, turn = false;
+			else if (f >= 8 && has(f))
+				key = f, turn = false;
+			else {
+				// the nearest bend drawn, turned to fit
+				int best = -1;
+				for (int c : {0, 1, 2, 3})
+					if (has(c) && (best < 0 || std::abs(c - r) < std::abs(best - r)))
+						best = c;
+				key = best >= 0 ? best : 4;
+				flip = (f >= 4 && f < 8) || f == 9;
+				if (best < 0)
+					flip = !flip;
+			}
+		}
+		const View* v = FindView(pt, src, key);
+		if (!ViewReady(pi, v)) {
+			m.error = "a drawing is missing its joints";
+			return m;
+		}
+		auto sc = scaled.find(key);
+		if (sc == scaled.end())
+			sc = scaled.emplace(key, ScalePic(ViewPic(*v), k)).first;
+		Pic p = sc->second;
+		std::vector<Pt> j = v->joints;
+		for (auto& q : j)
+			q = {(q.x + 0.5f) * k - 0.5f, (q.y + 0.5f) * k - 0.5f};
+		if (flip) {
+			p = FlipPic(p);
+			for (auto& q : j)
+				q.x = p.w - 1 - q.x;
+		}
+		float as, ls, ar, lr;
+		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr))
+			p = RotatePic(p, ar - as, pi == 0 ? j[5] : j[0], j);
+		p = CropPic(p, j);
+		m.frames.push_back(p);
+		m.joints.push_back(j);
+		m.own[f] = !turn || (f == 0 && key == 0) || (f == 4 && key == 4 && !flip);
+	}
+	if (pi == 1) // a head: the same for eyes shut and every expression, for now
+		for (int i = (m.frames.reserve(120), 10); i < 120; i++)
+			m.frames.push_back(m.frames[i % 10]);
+	return m;
+}
+
+const Made& MadePart(int pi, int age, bool female) {
+	static std::map<std::tuple<int, int, bool>, std::pair<int, Made>> cache;
+	auto& slot = cache[{pi, age, female}];
+	if (slot.first != s_gen)
+		slot = {s_gen, MakePart(pi, age, female)};
+	return slot.second;
+}
+
+// the pictures and joints a part shows in the game: the player's, or the reference's
+bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, const std::vector<std::vector<Pt>>*& joints) {
+	if (s_proj.parts[pi].drawn()) {
+		const Made& m = MadePart(pi, age, female);
+		if (m.error.empty()) {
+			frames = &m.frames, joints = &m.joints;
+			return true;
+		}
+	}
+	const PartSet& r = Reference(pi, age, female);
+	if (!r.ok())
+		return false;
+	frames = &r.frames, joints = &r.joints;
+	return true;
+}
+
+// ---- textures -----------------------------------------------------------------------------
+
+struct Tex {
+	Texture t;
+	int gen = -1;
+	int w = 0, h = 0;
+};
+std::map<std::string, Tex> s_tex;
+
+const Tex& TexOf(const std::string& key, const Pic& p, int gen) {
+	Tex& t = s_tex[key];
+	if (t.gen != gen || !t.t) {
+		t.gen = gen;
+		t.w = p.w, t.h = p.h;
+		t.t = p.empty() ? Texture() : get_backend()->createTextureFromImage(ToImage(p));
+	}
+	return t;
+}
+
+ImU32 CheckA = IM_COL32(58, 60, 68, 255), CheckB = IM_COL32(72, 74, 84, 255);
+const ImU32 GOLD = IM_COL32(255, 224, 140, 255), BLUE = IM_COL32(110, 170, 240, 255), GREEN = IM_COL32(110, 200, 120, 255),
+			RED = IM_COL32(230, 110, 100, 255);
+
+void Checker(ImDrawList* dl, ImVec2 a, ImVec2 b, float s = 8) {
+	dl->AddRectFilled(a, b, CheckA);
+	for (float y = a.y; y < b.y; y += s)
+		for (float x = a.x; x < b.x; x += s)
+			if ((int)((x - a.x) / s + (y - a.y) / s) % 2)
+				dl->AddRectFilled(ImVec2(x, y), ImVec2(std::min(x + s, b.x), std::min(y + s, b.y)), CheckB);
+}
+
+// draws a picture fitted inside a box (centered, never larger than `maxZoom`);
+// returns the zoom and where its corner is
+float FitPic(ImDrawList* dl, const Tex& t, ImVec2 a, ImVec2 b, float maxZoom, ImVec2& corner) {
+	if (!t.t || t.w <= 0)
+		return 0;
+	float z = std::min({(b.x - a.x - 8) / t.w, (b.y - a.y - 8) / t.h, maxZoom});
+	if (z >= 1)
+		z = std::floor(z * 4) / 4;
+	ImVec2 size(t.w * z, t.h * z);
+	corner = ImVec2(std::floor(a.x + (b.x - a.x - size.x) / 2), std::floor(a.y + (b.y - a.y - size.y) / 2));
+	dl->AddImage(t.t.as<ImTextureID>(), corner, corner + size);
+	return z;
+}
+
+void JointDot(ImDrawList* dl, ImVec2 p, ImU32 col, float r = 5) {
+	dl->AddCircleFilled(p, r + 1.5f, IM_COL32(20, 20, 24, 255));
+	dl->AddCircleFilled(p, r, col);
+}
+
+// ---- composing a whole creature (the live preview) -----------------------------------------
+
+Pic Compose(int age, bool female, const std::string& pose, int expression = 0) {
+	int dir = pose[0] == '0' ? 3 : pose[0] == '1' ? 2 : pose[0] == '2' ? 0 : 1;
+	int frame[14];
+	for (int i = 0; i < 14; i++) {
+		char ch = pose[1 + i];
+		int n = ch == '4' ? 8 : ch - '0';
+		if (n < 4)
+			n = dir > 1 ? 6 + dir : n + dir * 4;
+		frame[LOOKUP[i]] = n;
+	}
+	const std::vector<Pic>* fr[14] = {};
+	const std::vector<std::vector<Pt>>* jt[14] = {};
+	for (int i = 0; i < 14; i++)
+		if (!ShownPart(i, age, female, fr[i], jt[i]))
+			fr[i] = nullptr;
+	if (!fr[0] || !fr[1])
+		return {};
+	int x[14] = {}, y[14] = {};
+	bool placed[14] = {};
+	placed[0] = true;
+	for (int i = 1; i < 14; i++) {
+		int par = PARTS[i].parent, f = frame[i], pf = frame[par];
+		if (!fr[i] || !placed[par] || f >= (int)jt[i]->size() || pf >= (int)jt[par]->size())
+			continue;
+		const auto& pj = (*jt[par])[pf];
+		int ord = par == 0 ? PARTS[i].order : 1;
+		if (ord >= (int)pj.size() || (*jt[i])[f].empty())
+			continue;
+		x[i] = x[par] + (int)std::lround(pj[ord].x) - (int)std::lround((*jt[i])[f][0].x);
+		y[i] = y[par] + (int)std::lround(pj[ord].y) - (int)std::lround((*jt[i])[f][0].y);
+		placed[i] = true;
+	}
+	int lx = 1 << 30, ly = 1 << 30, hx = -(1 << 30), hy = -(1 << 30);
+	auto pic = [&](int i) -> const Pic* {
+		int f = frame[i] + (i == 1 ? expression * 20 : 0);
+		return placed[i] && fr[i] && f < (int)fr[i]->size() ? &(*fr[i])[f] : nullptr;
+	};
+	for (int i = 0; i < 14; i++)
+		if (const Pic* p = pic(i))
+			lx = std::min(lx, x[i]), ly = std::min(ly, y[i]), hx = std::max(hx, x[i] + p->w), hy = std::max(hy, y[i] + p->h);
+	if (hx <= lx)
+		return {};
+	Pic out = NewPic(hx - lx, hy - ly);
+	for (int z = 0; z < 14; z++) {
+		int i = ZORDER[dir][z];
+		const Pic* p = pic(i);
+		if (!p)
+			continue;
+		for (int yy = 0; yy < p->h; yy++)
+			for (int xx = 0; xx < p->w; xx++) {
+				const uint8_t* s = p->at(xx, yy);
+				if (s[3] < 128)
+					continue;
+				uint8_t* d = out.at(x[i] - lx + xx, y[i] - ly + yy);
+				d[0] = s[0], d[1] = s[1], d[2] = s[2], d[3] = 255;
+			}
+	}
+	return out;
+}
+
+// ---- file choosing (SDL's dialog answers on another thread) -----------------------------------
+
+std::mutex s_pickMutex;
+std::vector<std::string> s_picked;
+struct PickTarget {
+	int part = -1, age = -1, key = -1;
+} s_pickFor;
+
+void SDLCALL PicturePicked(void*, const char* const* files, int) {
+	if (!files || !*files)
+		return;
+	std::lock_guard<std::mutex> lock(s_pickMutex);
+	s_picked.push_back(files[0]);
+}
+
+// the joints guessed: the reference's, placed by where the drawing shows
+// within its outline
+std::vector<Pt> GuessJoints(int pi, const Pic& p, int key) {
+	std::vector<Pt> out(JointCount(pi));
+	int lx = p.w, ly = p.h, hx = -1, hy = -1;
+	for (int y = 0; y < p.h; y++)
+		for (int x = 0; x < p.w; x++)
+			if (p.at(x, y)[3] >= 128)
+				lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
+	const PartSet& ref = Reference(pi, 4, false);
+	if (hx < 0 || !ref.ok() || key >= (int)ref.joints.size() || key >= (int)ref.frames.size())
+		return out;
+	const Pic& rp = ref.frames[key];
+	int rlx = rp.w, rly = rp.h, rhx = -1, rhy = -1;
+	for (int y = 0; y < rp.h; y++)
+		for (int x = 0; x < rp.w; x++)
+			if (rp.at(x, y)[3] >= 128)
+				rlx = std::min(rlx, x), rly = std::min(rly, y), rhx = std::max(rhx, x), rhy = std::max(rhy, y);
+	if (rhx < 0)
+		return out;
+	if (pi >= 2) {
+		// a limb or tail: its two joints near the ends of its long axis, the
+		// first at the end the reference's first joint is at
+		double cx = 0, cy = 0, sxx = 0, syy = 0, sxy = 0;
+		int n = 0;
+		for (int y = 0; y < p.h; y++)
+			for (int x = 0; x < p.w; x++)
+				if (p.at(x, y)[3] >= 128)
+					cx += x, cy += y, n++;
+		cx /= n, cy /= n;
+		for (int y = 0; y < p.h; y++)
+			for (int x = 0; x < p.w; x++)
+				if (p.at(x, y)[3] >= 128)
+					sxx += (x - cx) * (x - cx), syy += (y - cy) * (y - cy), sxy += (x - cx) * (y - cy);
+		double ang = 0.5 * std::atan2(2 * sxy, sxx - syy), ux = std::cos(ang), uy = std::sin(ang);
+		float ra, rl;
+		if (Direction(pi, ref.joints[key], ra, rl) && ux * std::cos(ra) + uy * std::sin(ra) < 0)
+			ux = -ux, uy = -uy;
+		double lo = 1e9, hi = -1e9;
+		for (int y = 0; y < p.h; y++)
+			for (int x = 0; x < p.w; x++)
+				if (p.at(x, y)[3] >= 128) {
+					double t = (x - cx) * ux + (y - cy) * uy;
+					lo = std::min(lo, t), hi = std::max(hi, t);
+				}
+		double inset = (hi - lo) * 0.1;
+		out[0] = {(float)(cx + ux * (lo + inset)), (float)(cy + uy * (lo + inset))};
+		out[1] = {(float)(cx + ux * (hi - inset)), (float)(cy + uy * (hi - inset))};
+		return out;
+	}
+	for (int k = 0; k < JointCount(pi) && k < (int)ref.joints[key].size(); k++) {
+		float u = (ref.joints[key][k].x - rlx + 0.5f) / (rhx - rlx + 1), v = (ref.joints[key][k].y - rly + 0.5f) / (rhy - rly + 1);
+		out[k] = {lx + u * (hx - lx + 1) - 0.5f, ly + v * (hy - ly + 1) - 0.5f};
+	}
+	return out;
+}
+
+void TakePicked() {
+	std::vector<std::string> picked;
+	{
+		std::lock_guard<std::mutex> lock(s_pickMutex);
+		picked.swap(s_picked);
+	}
+	if (picked.empty() || !s_haveProject || s_pickFor.part < 0)
+		return;
+	fs::path from = picked.back();
+	Pic test = LoadPic(from);
+	if (test.empty()) {
+		s_message = fmt::format("Couldn't read {} as a picture (PNG, BMP or the game's own).", from.filename().string());
+		return;
+	}
+	std::string ext = from.extension().string();
+	std::string name = fmt::format("{}{}-{}-{}{}", PARTS[s_pickFor.part].letter, s_pickFor.age, s_pickFor.key, (int)std::time(nullptr), ext);
+	std::error_code ec;
+	fs::create_directories(s_dir / "pictures", ec);
+	fs::copy_file(from, s_dir / "pictures" / name, fs::copy_options::overwrite_existing, ec);
+	if (ec) {
+		s_message = "Couldn't copy the picture into the project: " + ec.message();
+		return;
+	}
+	Change();
+	View& v = s_proj.parts[s_pickFor.part].ages[s_pickFor.age][s_pickFor.key];
+	bool keepJoints = !v.file.empty();
+	v.file = name;
+	v.cut = false;
+	bool anyClear = false;
+	for (size_t i = 3; i < test.px.size(); i += 4)
+		anyClear |= test.px[i] < 250;
+	if (!anyClear)
+		v.cut = true; // a plain background: taken away at once (undo to keep it)
+	if (!keepJoints || (int)v.joints.size() != JointCount(s_pickFor.part))
+		v.joints = GuessJoints(s_pickFor.part, v.cut ? CutBackground(test) : test, s_pickFor.key);
+	Changed();
+	s_message = fmt::format("{} ({} x {}) for {}, {}.", from.filename().string(), test.w, test.h, PARTS[s_pickFor.part].name, AGES[s_pickFor.age]);
+}
+
+// ---- installing -------------------------------------------------------------------------
+
+std::string SpeciesWord(int s) {
+	return s == 1 ? "Grendel" : s == 2 ? "Ettin" : s == 3 ? "Geat" : "Norn";
+}
+
+bool SlotFree(int species, int slot) {
+	if (const BreedInfo* b = FindBreed(species, slot))
+		return b->imported && b->source == "Breed Builder: " + s_proj.name;
+	return true;
+}
+
+bool Install(std::string& msg) {
+	bool any = false;
+	for (int i = 0; i < 14; i++)
+		any |= s_proj.parts[i].drawn();
+	if (!any) {
+		msg = "Nothing drawn yet.";
+		return false;
+	}
+	for (int i = 0; i < 14; i++)
+		if (s_proj.parts[i].drawn())
+			for (int age = 0; age < 7; age++)
+				if (const Made& m = MadePart(i, age, false); !m.error.empty()) {
+					msg = fmt::format("{} ({}): {}.", PARTS[i].name, AGES[age], m.error);
+					return false;
+				}
+	if (s_proj.slot < 0 || !SlotFree(s_proj.species, s_proj.slot)) {
+		// from aa on: the single letters are where the old C2 packs go
+		// (aa to iv can still go back to the original game)
+		int slot = 26;
+		while (slot < BREED_SLOTS && !SlotFree(s_proj.species, slot))
+			slot++;
+		Change();
+		s_proj.slot = slot;
+		Changed();
+	}
+	fs::path main = getUserDataDir();
+	fs::path images = BreedDataSubdir(main, "Images"), body = BreedDataSubdir(main, "Body Data");
+	std::error_code ec;
+	fs::create_directories(images, ec);
+	fs::create_directories(body, ec);
+	std::vector<std::string> files;
+	int drawnParts = 0;
+	for (int i = 0; i < 14; i++) {
+		bool drawn = s_proj.parts[i].drawn();
+		drawnParts += drawn;
+		for (bool female : {false, true})
+			for (int age = 0; age < 7; age++) {
+				const std::vector<Pic>* fr = nullptr;
+				const std::vector<std::vector<Pt>>* jt = nullptr;
+				if (!ShownPart(i, age, female, fr, jt))
+					continue;
+				std::string stem = Stem(i, s_proj.species, female, age, s_proj.slot);
+				WriteS16(images / (stem + ".s16"), *fr);
+				std::vector<std::vector<Pt>> lines(jt->begin(), jt->begin() + std::min<size_t>(10, jt->size()));
+				WriteAtt(body / (stem + ".att"), lines);
+				files.push_back((fs::relative(images, main) / (stem + ".s16")).generic_string());
+				files.push_back((fs::relative(body, main) / (stem + ".att")).generic_string());
+			}
+	}
+	KnownBreeds(true);
+	BreedInfo b;
+	b.species = s_proj.species;
+	b.slot = s_proj.slot;
+	b.imported = true;
+	b.name = s_proj.name;
+	b.source = "Breed Builder: " + s_proj.name;
+	b.files = files;
+	bool merged = false;
+	for (auto& k : KnownBreeds())
+		if (k.species == b.species && k.slot == b.slot) {
+			k.imported = true, k.name = b.name, k.source = b.source, k.files = b.files;
+			merged = true;
+		}
+	if (!merged)
+		KnownBreeds().push_back(b);
+	SaveBreedRegistry();
+	KnownBreeds(true);
+	Change();
+	s_proj.installed = fmt::format("{}", (long long)std::time(nullptr));
+	Changed();
+	const BreedInfo* rb = FindBreed(s_proj.species, s_proj.refSlot);
+	msg = fmt::format("Installed as {} breed {}: {} of 14 parts drawn, the rest {}'s. Creatures already wearing it keep their old pictures until the next start.",
+		SpeciesWord(s_proj.species), breedSlotName(s_proj.slot), drawnParts, rb ? BreedLabel(*rb) : "the reference breed");
+	return true;
+}
+
+bool LayTestEgg(std::string& msg) {
+	const BreedInfo* b = s_proj.slot >= 0 ? FindBreed(s_proj.species, s_proj.slot) : nullptr;
+	if (!b) {
+		msg = "Install it first.";
+		return false;
+	}
+	auto genome = BreedBaseGenome(*b);
+	if (genome.empty()) {
+		msg = "No genome to start from (norn.gen, gren.gen or ettn.gen).";
+		return false;
+	}
+	genome = GenomeWithBreed(genome, *b);
+	std::string err;
+	static int laid = 0;
+	int sex = rand_int32(1, 2);
+	if (!LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("u{:02d}", laid++ % 100), err)) {
+		msg = "Couldn't lay the egg: " + err;
+		return false;
+	}
+	msg = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", s_proj.name);
+	return true;
+}
+
+// ---- the window ---------------------------------------------------------------------------
+
+bool s_open = false;
+int s_part = 1; // head
+int s_age = 4; // adult
+int s_key = 0; // the picture being worked on (frame number)
+int s_joint = 0; // the joint a click places
+int s_dragJoint = -1;
+bool s_previewFemale = false;
+int s_previewAge = 4;
+int s_previewMode = 1; // 0 stand, 1 walk, 2 turn
+
+// the views a part offers, in the View row: (frame key, label)
+std::vector<std::pair<int, const char*>> ViewsOf(int pi) {
+	const Part& pt = s_proj.parts[pi];
+	if (pt.drawEach) {
+		std::vector<std::pair<int, const char*>> v = {{0, "Bend 1"}, {1, "Bend 2"}, {2, "Bend 3"}, {3, "Bend 4"}};
+		if (!pt.mirror)
+			v.insert(v.end(), {{4, "Left 1"}, {5, "Left 2"}, {6, "Left 3"}, {7, "Left 4"}});
+		v.insert(v.end(), {{8, "Toward you"}, {9, "Away"}});
+		return v;
+	}
+	std::vector<std::pair<int, const char*>> v = {{0, "Facing right"}};
+	if (!pt.mirror)
+		v.push_back({4, "Facing left"});
+	v.insert(v.end(), {{8, "Toward you"}, {9, "Away"}});
+	return v;
+}
+
+int DrawnCount(int pi, int age) {
+	int n = 0;
+	for (auto& [key, label] : ViewsOf(pi))
+		n += ViewReady(pi, FindView(s_proj.parts[pi], age, key));
+	return n;
+}
+
+void ProjectBar() {
+	if (ImGui::Button("Project v"))
+		ImGui::OpenPopup("project");
+	static char newName[64] = "";
+	static int newSpecies = 0;
+	if (ImGui::BeginPopup("project")) {
+		ImGui::TextUnformatted("New breed");
+		ImGui::SetNextItemWidth(220);
+		bool enter = ImGui::InputTextWithHint("##newname", "its name (Sapphire Norns)", newName, sizeof(newName), ImGuiInputTextFlags_EnterReturnsTrue);
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(110);
+		const char* species[] = {"Norn", "Grendel", "Ettin"};
+		ImGui::Combo("##newspecies", &newSpecies, species, 3);
+		ImGui::SameLine();
+		if ((ImGui::Button("Make it") || enter) && newName[0]) {
+			if (NewProject(newName, newSpecies)) {
+				newName[0] = 0;
+				ImGui::CloseCurrentPopup();
+			}
+		}
+		auto names = ProjectNames();
+		if (!names.empty()) {
+			ImGui::Separator();
+			ImGui::TextUnformatted("Open");
+			for (auto& n : names)
+				if (ImGui::Selectable(n.c_str(), s_haveProject && n == s_proj.name))
+					OpenProject(ProjectsRoot() / n);
+		}
+		ImGui::Separator();
+		ImGui::TextDisabled("Projects are kept in %s", ProjectsRoot().string().c_str());
+		ImGui::EndPopup();
+	}
+	if (!s_haveProject)
+		return;
+	ImGui::SameLine();
+	if (ImGui::Button("Save"))
+		SaveProject();
+	ImGui::SameLine();
+	ImGui::BeginDisabled(s_undo.empty());
+	if (ImGui::Button("Undo"))
+		Undo();
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	ImGui::BeginDisabled(s_redo.empty());
+	if (ImGui::Button("Redo"))
+		Redo();
+	ImGui::EndDisabled();
+	ImGui::SameLine();
+	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
+	ImGui::TextDisabled("%s, slot %s   |   %s   |   undo kept between sessions", SpeciesWord(s_proj.species).c_str(),
+		s_proj.slot >= 0 ? breedSlotName(s_proj.slot).c_str() : "chosen when installed",
+		ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60)).c_str());
+	ImGui::SameLine();
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 330));
+	if (ImGui::Button("Install in Game"))
+		Install(s_message);
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Make the game's pictures and body data for every part and age, and add the breed to your data folder.");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(s_proj.slot < 0 || !FindBreed(s_proj.species, s_proj.slot));
+	if (ImGui::Button("Lay a Test Egg"))
+		LayTestEgg(s_message);
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("An egg of this breed by the incubator (install it first).");
+	ImGui::SameLine();
+	ImGui::BeginDisabled();
+	ImGui::Button("Export Zip...");
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("Coming later.");
+}
+
+void PartsColumn() {
+	ImGui::TextColored(ImColor(GOLD), "Body parts");
+	for (int li = 0; li < 14; li++) {
+		int pi = LIST[li];
+		int n = DrawnCount(pi, s_age), of = (int)ViewsOf(pi).size();
+		bool drawn = s_proj.parts[pi].drawn();
+		ImVec4 col = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+		if (n == of)
+			col = ImColor(GREEN);
+		else if (n == 0 && !drawn)
+			col = ImColor(RED);
+		ImGui::PushStyleColor(ImGuiCol_Text, col);
+		std::string label = fmt::format("{} {}##p{}", n == of ? "+" : "o", PARTS[pi].name, pi);
+		if (ImGui::Selectable(label.c_str(), s_part == pi, 0, ImVec2(150, 0))) {
+			s_part = pi;
+			s_joint = 0;
+			bool ok = false;
+			for (auto& [k, l] : ViewsOf(pi))
+				ok |= k == s_key;
+			if (!ok)
+				s_key = 0;
+		}
+		ImGui::PopStyleColor();
+		ImGui::SameLine(170);
+		ImGui::TextDisabled("%d of %d", n, of);
+	}
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 220);
+	ImGui::TextDisabled("Drawings for the age shown. Red: none at any age (the reference breed's own is used).");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+
+	// this part
+	Part& pt = s_proj.parts[s_part];
+	ImGui::TextColored(ImColor(GOLD), "This part: %s", PARTS[s_part].name);
+	ImGui::TextColored(ImColor(GOLD), "Joints");
+	for (int k = 0; k < JointCount(s_part); k++) {
+		const char* what = k == 0 ? (s_part == 0 ? "the body's place for the head" : PARTS[s_part].parent == 0 ? "on the body" : "on the part above") : s_part == 0 ? "" : "the next part hangs here";
+		if (s_part == 0 && k > 0)
+			what = "a part hangs here";
+		if (s_part == 1 && k == 1)
+			what = "the head's second point";
+		if (PARTS[s_part].letter == 'e' || PARTS[s_part].letter == 'h' || PARTS[s_part].letter == 'n')
+			if (k == 1)
+				what = "the end";
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 225);
+		ImGui::TextWrapped("  %d  %s: %s", k + 1, PARTS[s_part].joints[k], what);
+		ImGui::PopTextWrapPos();
+	}
+	ImGui::TextColored(ImColor(GOLD), "Angles");
+	int mode = pt.drawEach;
+	ImGui::SetNextItemWidth(190);
+	const char* modes[] = {"Rotate one drawing", "Draw each bend"};
+	if (ImGui::Combo("##angles", &mode, modes, 2)) {
+		Change();
+		pt.drawEach = mode;
+		Changed();
+	}
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
+	ImGui::TextColored(ImColor(GOLD), "Size in the game");
+	float autoPct = -1;
+	SizeScale(s_part, std::max(0, SourceAge(pt, s_age)), false, &autoPct);
+	if (ImGui::RadioButton(autoPct > 0 ? fmt::format("Auto: {:.0f}%##auto", autoPct).c_str() : "Auto##auto", pt.autoSize) && !pt.autoSize) {
+		Change();
+		pt.autoSize = true;
+		Changed();
+	}
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Its joint-to-joint length matched to the reference breed's.");
+	ImGui::SameLine();
+	if (ImGui::RadioButton("##manual", !pt.autoSize) && pt.autoSize) {
+		Change();
+		pt.autoSize = false;
+		pt.percent = autoPct > 0 ? std::round(autoPct) : pt.percent;
+		Changed();
+	}
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(70);
+	float pct = pt.autoSize && autoPct > 0 ? autoPct : pt.percent;
+	ImGui::BeginDisabled(pt.autoSize);
+	if (ImGui::InputFloat("%##pct", &pct, 0, 0, "%.0f", ImGuiInputTextFlags_EnterReturnsTrue) && pct > 0) {
+		Change();
+		pt.percent = pct;
+		Changed();
+	}
+	ImGui::EndDisabled();
+	ImGui::TextColored(ImColor(GOLD), "Its pictures");
+	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, DrawnCount(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
+	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, false, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
+	if (s_part == 1)
+		ImGui::TextDisabled("  (eyes shut and the expressions:\n  the open-eyed face, for now)");
+}
+
+// "Your drawing": the picture being worked on, with its joints; click to
+// place the chosen joint, drag a joint to move it
+void DrawingBox(ImVec2 size) {
+	Part& pt = s_proj.parts[s_part];
+	View* v = nullptr;
+	if (auto a = pt.ages.find(s_age); a != pt.ages.end())
+		if (auto it = a->second.find(s_key); it != a->second.end() && !it->second.file.empty())
+			v = &it->second;
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	Checker(dl, a, b);
+	ImGui::InvisibleButton("drawing", size);
+	bool hovered = ImGui::IsItemHovered(), active = ImGui::IsItemActive();
+	if (!v) {
+		const char* t = "No drawing yet: Choose PNG...";
+		dl->AddText(a + ImVec2((size.x - ImGui::CalcTextSize(t).x) / 2, size.y / 2 - 8), IM_COL32(200, 200, 200, 255), t);
+		return;
+	}
+	const Pic& p = ViewPic(*v);
+	const Tex& t = TexOf(fmt::format("view/{}", v->file + (v->cut ? "#cut" : "")), p, 0);
+	ImVec2 corner;
+	float z = FitPic(dl, t, a, b, 8, corner);
+	if (z <= 0)
+		return;
+	v->joints.resize(JointCount(s_part));
+	auto toScreen = [&](Pt q) { return corner + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z); };
+	ImVec2 m = ImGui::GetMousePos();
+	Pt mp{(m.x - corner.x) / z - 0.5f, (m.y - corner.y) / z - 0.5f};
+	if (hovered && ImGui::IsMouseClicked(0)) {
+		s_dragJoint = -1;
+		for (int k = 0; k < (int)v->joints.size(); k++)
+			if (v->joints[k].set()) {
+				ImVec2 s = toScreen(v->joints[k]);
+				if (std::hypot(s.x - m.x, s.y - m.y) < 9)
+					s_dragJoint = k;
+			}
+		Change();
+		if (s_dragJoint < 0) {
+			s_dragJoint = s_joint;
+			v->joints[s_joint] = mp;
+			// on to the next joint not yet placed
+			for (int k = 1; k <= JointCount(s_part); k++)
+				if (!v->joints[(s_joint + k) % JointCount(s_part)].set()) {
+					s_joint = (s_joint + k) % JointCount(s_part);
+					break;
+				}
+		}
+	}
+	if (active && s_dragJoint >= 0 && ImGui::IsMouseDragging(0, 0)) {
+		v->joints[s_dragJoint] = {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)};
+	}
+	if (s_dragJoint >= 0 && ImGui::IsMouseReleased(0)) {
+		s_dragJoint = -1;
+		Changed();
+	}
+	for (int k = 0; k + 1 < (int)v->joints.size(); k++)
+		if (s_part != 0 && v->joints[k].set() && v->joints[k + 1].set())
+			dl->AddLine(toScreen(v->joints[k]), toScreen(v->joints[k + 1]), GOLD, 1);
+	for (int k = 0; k < (int)v->joints.size(); k++)
+		if (v->joints[k].set()) {
+			ImVec2 s = toScreen(v->joints[k]);
+			JointDot(dl, s, k == 0 ? GOLD : BLUE);
+			dl->AddText(s + ImVec2(9, -7), k == 0 ? GOLD : BLUE, PARTS[s_part].joints[k]);
+		}
+	dl->AddText(ImVec2(a.x + 4, b.y - 16), IM_COL32(220, 220, 220, 200), fmt::format("{} x {}, shown {:.0f}%", p.w, p.h, z * 100).c_str());
+}
+
+void ReferenceBox(ImVec2 size) {
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	Checker(dl, a, b);
+	ImGui::Dummy(size);
+	const PartSet& ref = Reference(s_part, s_age, false);
+	int f = s_key;
+	if (!ref.ok() || f >= (int)ref.frames.size()) {
+		dl->AddText(a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The reference breed has no such picture.");
+		return;
+	}
+	const Tex& t = TexOf(fmt::format("ref/{}/{}", ref.stem, f), ref.frames[f], 0);
+	ImVec2 corner;
+	float z = FitPic(dl, t, a, b, 6, corner);
+	for (int k = 0; k < (int)ref.joints[f].size(); k++) {
+		ImVec2 s = corner + ImVec2((ref.joints[f][k].x + 0.5f) * z, (ref.joints[f][k].y + 0.5f) * z);
+		JointDot(dl, s, k == 0 ? GOLD : BLUE, 4);
+	}
+	dl->AddText(ImVec2(a.x + 4, b.y - 16), IM_COL32(220, 220, 220, 200), fmt::format("{}, shown {:.0f}x", ref.stem, z).c_str());
+}
+
+// a small picture in a box; true when clicked
+bool Thumb(const char* id, const Pic* p, const std::string& key, int gen, ImVec2 size, bool selected, const char* missing = "missing") {
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	Checker(dl, a, b, 6);
+	bool clicked = ImGui::InvisibleButton(id, size);
+	if (p && !p->empty()) {
+		ImVec2 c;
+		FitPic(dl, TexOf(key, *p, gen), a, b, 3, c);
+	} else if (missing) {
+		ImVec2 ts = ImGui::CalcTextSize(missing);
+		dl->AddText(a + ImVec2((size.x - ts.x) / 2, size.y / 2 - 7), RED, missing);
+	}
+	if (selected)
+		dl->AddRect(a, b, GOLD, 0, 0, 2);
+	return clicked;
+}
+
+void SpritesTab() {
+	TakePicked();
+	Part& pt = s_proj.parts[s_part];
+	ImGui::BeginChild("parts", ImVec2(240, 0), ImGuiChildFlags_None);
+	PartsColumn();
+	ImGui::EndChild();
+	ImGui::SameLine();
+	ImGui::BeginChild("middle", ImVec2(700, 0), ImGuiChildFlags_None);
+	// age
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "Age ");
+	for (int age = 0; age < 7; age++) {
+		ImGui::SameLine();
+		bool drawn = pt.drawnAt(age);
+		ImGui::PushStyleColor(ImGuiCol_Button, age == s_age ? ImVec4(0.26f, 0.43f, 0.67f, 1) : drawn ? ImVec4(0.16f, 0.24f, 0.2f, 1) : ImVec4(0.17f, 0.18f, 0.21f, 1));
+		if (ImGui::Button(fmt::format("{}##age", AGES[age]).c_str()))
+			s_age = age;
+		ImGui::PopStyleColor();
+	}
+	ImGui::TextDisabled("Green: drawn for that age; the others are scaled from the nearest age drawn.");
+	// view
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "View");
+	for (auto& [key, label] : ViewsOf(s_part)) {
+		ImGui::SameLine();
+		bool done = ViewReady(s_part, FindView(pt, s_age, key));
+		ImGui::PushStyleColor(ImGuiCol_Button, key == s_key ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+		if (ImGui::Button(fmt::format("{} {}##view{}", done ? "+" : "o", label, key).c_str())) {
+			s_key = key;
+			s_joint = 0;
+		}
+		ImGui::PopStyleColor();
+	}
+	ImGui::SameLine();
+	bool mirror = pt.mirror;
+	if (ImGui::Checkbox("Mirror facing left", &mirror)) {
+		Change();
+		pt.mirror = mirror;
+		Changed();
+		if (mirror && s_key >= 4 && s_key < 8)
+			s_key -= 4;
+	}
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
+
+	// your drawing and the reference
+	ImGui::Spacing();
+	float boxW = 330, boxH = 330;
+	ImGui::BeginGroup();
+	const View* cur = FindView(pt, s_age, s_key);
+	ImGui::TextColored(ImColor(GOLD), "Your drawing");
+	DrawingBox(ImVec2(boxW, boxH));
+	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
+		s_pickFor = {s_part, s_age, s_key};
+		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
+		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
+	}
+	if (cur) {
+		ImGui::SameLine();
+		bool cut = cur->cut;
+		if (ImGui::Checkbox("Remove background", &cut)) {
+			Change();
+			pt.ages[s_age][s_key].cut = cut;
+			Changed();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Remove")) {
+			Change();
+			pt.ages[s_age].erase(s_key);
+			if (pt.ages[s_age].empty())
+				pt.ages.erase(s_age);
+			Changed();
+		}
+		if (ImGui::Button("Guess the joints")) {
+			Change();
+			View& v = pt.ages[s_age][s_key];
+			v.joints = GuessJoints(s_part, ViewPic(v), s_key);
+			Changed();
+		}
+		ImGui::SameLine();
+		ImGui::TextDisabled("Place:");
+		for (int k = 0; k < JointCount(s_part); k++) {
+			ImGui::SameLine();
+			bool set = (int)cur->joints.size() > k && cur->joints[k].set();
+			if (ImGui::RadioButton(fmt::format("{}{}##j{}", PARTS[s_part].joints[k], set ? "" : "?", k).c_str(), s_joint == k))
+				s_joint = k;
+		}
+	}
+	ImGui::EndGroup();
+	ImGui::SameLine(0, 16);
+	ImGui::BeginGroup();
+	ImGui::TextColored(ImColor(GOLD), "Reference");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(250);
+	const BreedInfo* rb = FindBreed(s_proj.species, s_proj.refSlot);
+	if (ImGui::BeginCombo("##ref", rb ? BreedLabel(*rb).c_str() : breedSlotName(s_proj.refSlot).c_str())) {
+		for (auto& kb : KnownBreeds())
+			if (kb.species == s_proj.species && kb.parts.size() >= 14 && kb.bodyData && !(kb.slot == s_proj.slot && kb.imported))
+				if (ImGui::Selectable(fmt::format("{} ({})", BreedLabel(kb), breedSlotName(kb.slot)).c_str(), kb.slot == s_proj.refSlot)) {
+					Change();
+					s_proj.refSlot = kb.slot;
+					Changed();
+				}
+		ImGui::EndCombo();
+	}
+	ReferenceBox(ImVec2(boxW, boxH));
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + boxW);
+	ImGui::TextDisabled("The same part, age and picture from the breed chosen, with its joints: gold where it hangs, blue where the next part hangs. Its angles and sizes are what yours are fitted to.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+
+	// the pictures made
+	ImGui::Spacing();
+	const Made& made = MadePart(s_part, s_age, s_previewFemale);
+	ImGui::TextColored(ImColor(GOLD), pt.drawEach ? "Your bends, and the pictures made from them" : "The pictures the Builder makes");
+	if (!pt.drawn())
+		ImGui::TextDisabled("Nothing drawn for this part: the game uses the reference breed's.");
+	else if (!made.error.empty())
+		ImGui::TextColored(ImColor(RED), "Can't make them yet: %s.", made.error.c_str());
+	else {
+		const char* names[10] = {"right 1", "right 2", "right 3", "right 4", "left 1", "left 2", "left 3", "left 4", "toward", "away"};
+		for (int f = 0; f < 10; f++) {
+			if (f)
+				ImGui::SameLine();
+			ImGui::BeginGroup();
+			Thumb(fmt::format("made{}", f).c_str(), &made.frames[f], fmt::format("made/{}/{}/{}", s_part, s_age, f), s_gen, ImVec2(62, 62), false);
+			ImGui::TextDisabled("%s", names[f]);
+			ImGui::EndGroup();
+		}
+		ImGui::TextDisabled(pt.drawEach ? "Each bend is your own drawing, placed at its joint; a missing one is the nearest bend turned to fit."
+										 : "Turned about the first joint to each of the reference's angles; facing left %s.",
+			pt.mirror ? "is mirrored" : "is your own drawing");
+	}
+	// every age
+	ImGui::Spacing();
+	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
+	for (int age = 0; age < 7; age++) {
+		if (age)
+			ImGui::SameLine();
+		ImGui::BeginGroup();
+		const std::vector<Pic>* fr = nullptr;
+		const std::vector<std::vector<Pt>>* jt = nullptr;
+		const Pic* p = nullptr;
+		if (ShownPart(s_part, age, false, fr, jt) && s_key < (int)fr->size())
+			p = &(*fr)[s_key];
+		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}", s_part, age, s_key), s_gen, ImVec2(90, 74), age == s_age))
+			s_age = age;
+		bool drawn = pt.drawnAt(age);
+		ImGui::TextColored(drawn ? ImColor(GREEN) : ImColor(ImGui::GetStyleColorVec4(ImGuiCol_Text)), "%s", AGES[age]);
+		ImGui::TextDisabled("%s", drawn ? "drawn" : pt.drawn() ? "scaled" : "reference");
+		ImGui::EndGroup();
+	}
+	ImGui::EndChild();
+	ImGui::SameLine();
+
+	// the live preview
+	ImGui::BeginChild("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	ImGui::TextColored(ImColor(GOLD), "Live preview");
+	ImVec2 a = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, 300);
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilled(a, a + ImVec2(size.x, size.y - 50), IM_COL32(38, 52, 44, 255));
+	dl->AddRectFilled(a + ImVec2(0, size.y - 50), a + size, IM_COL32(84, 70, 52, 255));
+	ImGui::Dummy(size);
+	// poses: direction, then head, body, far leg (thigh, shin, foot), near leg, far arm, near arm, tail
+	static const std::string WALK[4] = {"2" "11" "011" "211" "21" "01" "11", "2" "11" "120" "112" "11" "11" "11", "2" "11" "211" "011" "01" "21" "11",
+		"2" "11" "112" "120" "11" "11" "11"};
+	static const std::string TURN[4] = {"2" "11111111111111", "1" "44444444444444", "3" "11111111111111", "0" "44444444444444"};
+	int step = (int)(ImGui::GetTime() / (s_previewMode == 2 ? 0.9 : 0.28)) % 4;
+	std::string pose = s_previewMode == 0 ? "2" "11111111111111" : s_previewMode == 1 ? WALK[step] : TURN[step];
+	std::string pkey = fmt::format("preview/{}/{}/{}", s_previewAge, (int)s_previewFemale, pose);
+	const Tex* tp = &s_tex[pkey];
+	if (tp->gen != s_gen)
+		tp = &TexOf(pkey, Compose(s_previewAge, s_previewFemale, pose), s_gen);
+	if (tp->t) {
+		const Tex& t = *tp;
+		Pic c;
+		c.w = t.w, c.h = t.h;
+		float z = std::min(3.f, std::floor(std::min((size.x - 20) / c.w, (size.y - 60) / c.h) * 2) / 2);
+		z = std::max(z, 0.5f);
+		ImVec2 cs(c.w * z, c.h * z), p0(a.x + (size.x - cs.x) / 2, a.y + size.y - 46 - cs.y);
+		dl->AddImage(t.t.as<ImTextureID>(), p0, p0 + cs);
+	} else {
+		dl->AddText(a + ImVec2(10, 10), IM_COL32(220, 220, 220, 255), "No body or head to show.");
+	}
+	dl->AddText(a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), s_proj.parts[0].drawn() || s_proj.parts[1].drawn() ? "Yours (with the reference's parts not drawn yet)" : "The reference breed until you draw a part");
+	for (int m = 0; m < 3; m++) {
+		if (m)
+			ImGui::SameLine();
+		const char* labels[3] = {"Stand", "Walk", "Turn"};
+		ImGui::PushStyleColor(ImGuiCol_Button, m == s_previewMode ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+		if (ImGui::Button(labels[m]))
+			s_previewMode = m;
+		ImGui::PopStyleColor();
+	}
+	ImGui::SetNextItemWidth(200);
+	ImGui::SliderInt("Age##preview", &s_previewAge, 0, 6, AGES[s_previewAge]);
+	if (ImGui::RadioButton("Male", !s_previewFemale))
+		s_previewFemale = false;
+	ImGui::SameLine();
+	if (ImGui::RadioButton("Female", s_previewFemale))
+		s_previewFemale = true;
+	ImGui::Spacing();
+	ImGui::PushTextWrapPos(0);
+	ImGui::TextDisabled("Install in Game writes the pictures for both sexes and every age into your data folder as a breed of its own; Lay a Test Egg then puts an egg of it by the incubator. Parts you have not drawn wear the reference breed's pictures.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndChild();
+}
+
+void ComingTab(const char* what) {
+	ImGui::Spacing();
+	ImGui::TextDisabled("%s", what);
+	ImGui::TextDisabled("Coming later: the Sprites tab comes first.");
+}
+
+} // namespace
+
+Texture BuilderIcon(int which) {
+	static Texture icons[2];
+	if (!icons[which]) {
+		Pic p = NewPic(22, 21);
+		for (int y = 0; y < 21; y++)
+			for (int x = 0; x < 22; x++) {
+				uint8_t* o = p.at(x, y);
+				if (which == 0) {
+					// an egg, lit from the upper left
+					float u = (x - 10.5f) / 7.f, v = (y - 11.5f) / 9.5f;
+					v = v < 0 ? v : v * 1.0f;
+					float r = u * u * (v < 0 ? 1.25f : 1.f) + v * v;
+					if (r <= 1) {
+						float light = std::clamp(1.05f - 0.45f * (u + 0.4f) * (u + 0.4f) - 0.35f * (v + 0.4f) * (v + 0.4f), 0.45f, 1.f);
+						o[0] = (uint8_t)(240 * light), o[1] = (uint8_t)(226 * light), o[2] = (uint8_t)(196 * light), o[3] = 255;
+						if (r > 0.82f)
+							o[0] = 120, o[1] = 104, o[2] = 84;
+					}
+				} else if (x >= 4 && x <= 17 && y >= 5 && y <= 17) {
+					// a box
+					bool edge = x == 4 || x == 17 || y == 5 || y == 17 || y == 9;
+					o[0] = edge ? 110 : 190, o[1] = edge ? 90 : 160, o[2] = edge ? 60 : 110, o[3] = 255;
+				}
+			}
+		icons[which] = get_backend()->createTextureFromImage(ToImage(p));
+	}
+	return icons[which];
+}
+
+bool IsBreedBuilderEnabled() {
+	return engine.version == 2;
+}
+
+void SetBreedBuilderOpen(bool open) {
+	s_open = open;
+}
+
+void DrawBreedBuilder() {
+	if (engine.version != 2)
+		return;
+	// developer aid: OPENC2E_TEST_BREED_BUILDER="project[;part;age;view;steps]"
+	// opens the Builder at that project (made if new), part letter, age and
+	// view; steps (any of "guess,install,lay"): guess the joints of every
+	// drawing without them, install the breed, lay an egg of it (once the
+	// world runs). Messages are printed.
+	static bool tested = false;
+	static bool layWhenReady = false;
+	if (layWhenReady && world.tickcount > 20) {
+		layWhenReady = false;
+		LayTestEgg(s_message);
+		fmt::print("* Breed Builder: {}\n", s_message);
+	}
+	if (!tested) {
+		tested = true;
+		if (const char* t = devenv("OPENC2E_TEST_BREED_BUILDER")) {
+			std::stringstream ss(t);
+			std::string name, part, age, view, steps;
+			std::getline(ss, name, ';');
+			std::getline(ss, part, ';');
+			std::getline(ss, age, ';');
+			std::getline(ss, view, ';');
+			std::getline(ss, steps, ';');
+			if (!name.empty())
+				NewProject(name, 0);
+			if (steps.find("guess") != std::string::npos) {
+				for (int i = 0; i < 14; i++)
+					for (auto& [a, vs] : s_proj.parts[i].ages)
+						for (auto& [k, v] : vs) {
+							bool unset = false;
+							v.joints.resize(JointCount(i));
+							for (auto& j : v.joints)
+								unset |= !j.set();
+							if (unset)
+								v.joints = GuessJoints(i, ViewPic(v), k);
+						}
+				Changed();
+			}
+			if (steps.find("install") != std::string::npos) {
+				Install(s_message);
+				fmt::print("* Breed Builder: {}\n", s_message);
+			}
+			layWhenReady = steps.find("lay") != std::string::npos;
+			if (!part.empty() && PartIndex(part[0]) >= 0)
+				s_part = PartIndex(part[0]);
+			if (!age.empty())
+				s_age = std::clamp(std::atoi(age.c_str()), 0, 6);
+			if (!view.empty())
+				s_key = std::clamp(std::atoi(view.c_str()), 0, 9);
+			s_open = true;
+		}
+	}
+	if (!s_open)
+		return;
+	if (!s_haveProject) {
+		std::string last = ReadText(ProjectsRoot() / "last.txt");
+		while (!last.empty() && (last.back() == '\n' || last.back() == '\r'))
+			last.pop_back();
+		if (!last.empty())
+			OpenProject(ProjectsRoot() / last);
+	}
+	ImVec2 disp = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowSize(ImVec2(std::min(1460.f, disp.x - 20), std::min(900.f, disp.y - 60)), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowPos(ImVec2(10, 50), ImGuiCond_FirstUseEver);
+	std::string title = s_haveProject ? fmt::format("Breed Builder   -   {} (project)###breedbuilder", s_proj.name) : std::string("Breed Builder###breedbuilder");
+	if (!ImGuiUtils::BeginWindow(title.c_str(), &s_open)) {
+		if (s_open)
+			ImGuiUtils::EndWindow();
+		return;
+	}
+	ProjectBar();
+	if (!s_message.empty()) {
+		ImGui::PushTextWrapPos(0);
+		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+		ImGui::PopTextWrapPos();
+	}
+	if (!s_haveProject) {
+		ImGui::Spacing();
+		ImGui::TextWrapped("Make a new breed: Project > New breed, give it a name and a species. Each breed is a project of its own, saved as you go.");
+		ImGuiUtils::EndWindow();
+		return;
+	}
+	if (ImGui::BeginTabBar("builder")) {
+		if (ImGui::BeginTabItem("Breeds")) {
+			ComingTab("Your breeds and the game's, side by side.");
+			ImGui::EndTabItem();
+		}
+		static bool firstSprites = true;
+		if (ImGui::BeginTabItem("Sprites", nullptr, firstSprites ? ImGuiTabItemFlags_SetSelected : 0)) {
+			firstSprites = false;
+			SpritesTab();
+			ImGui::EndTabItem();
+		}
+		for (auto [tab, what] : {std::pair<const char*, const char*>{"Genome", "The genome: traits on sliders, starting from a stock genome."}, {"Rules", "The breed's own rules, in sentences."},
+				 {"Tint", "Colours for the whole body, an area, or each part."}, {"Egg", "The breed's egg, in the game's own outlines."},
+				 {"Voice", "How it sounds."}, {"Description", "Its name, story and author, for the package."}})
+			if (ImGui::BeginTabItem(tab)) {
+				ComingTab(what);
+				ImGui::EndTabItem();
+			}
+		ImGui::EndTabBar();
+	}
+	ImGuiUtils::EndWindow();
+}
+
+} // namespace Openc2eImgui
