@@ -25,6 +25,12 @@
 //    scales it so its joint-to-joint length matches the reference's; or a
 //    percentage. A life stage not drawn is the nearest drawn one scaled by
 //    how much the reference's part grows between the two.
+//  * A head's faces (owner, 2026-11-23): each of the six feelings, eyes open
+//    and shut, may have its own drawing for every view, the back view too
+//    (ears may move with a feeling). A face not drawn shows another: eyes
+//    shut, the same feeling's open eyes (or Neutral's shut, if the feeling
+//    is not drawn at all); else Neutral's. Nothing is painted on (the owner
+//    dropped generated eyelids the same day).
 
 #include "BreedBuilder.h"
 
@@ -395,7 +401,9 @@ struct Part {
 	bool autoSize = true;
 	float percent = 100;
 	bool mirror = true;
-	std::map<int, std::map<int, View>> ages; // life stage -> picture (frame number 0-9) -> view
+	// life stage -> picture (frame number 0-9; a head's 0-119: view + 10 eyes
+	// shut + 20 x expression, as the game numbers them) -> view
+	std::map<int, std::map<int, View>> ages;
 	bool drawn() const {
 		for (auto& [a, vs] : ages)
 			if (!vs.empty())
@@ -486,7 +494,7 @@ bool Deserialize(const std::string& text, Project& p) {
 		} else if (line.rfind("view ", 0) == 0 && line.size() > 6) {
 			int i = PartIndex(line[5]);
 			int age = -1, key = -1;
-			if (i < 0 || std::sscanf(line.c_str() + 6, "%d %d", &age, &key) != 2 || age < 0 || age > 6 || key < 0 || key > 9)
+			if (i < 0 || std::sscanf(line.c_str() + 6, "%d %d", &age, &key) != 2 || age < 0 || age > 6 || key < 0 || key > (i == 1 ? 119 : 9))
 				continue;
 			View v;
 			v.cut = field(line, "cut") == "1";
@@ -800,15 +808,47 @@ struct Made {
 	std::array<bool, 10> own{}; // a picture made from its own drawing
 };
 
-// the game's pictures for one part at one stage, from the player's drawings
-Made MakePart(int pi, int age, bool female) {
-	Made m;
+// ---- a head's faces ------------------------------------------------------------------------
+
+const char* EXPRESSIONS[6] = {"Neutral", "Happy", "Sad", "Angry", "Scared", "Tired"}; // the game's order
+
+int FaceBase(int expr, int shut) {
+	return 20 * expr + 10 * shut;
+}
+
+// the drawing a face uses for one view (0-9): its own; else, with eyes shut,
+// the same feeling's open eyes (or Neutral's eyes shut, when the feeling
+// itself is not drawn); else Neutral's. Null if none of them is drawn.
+struct FaceSrc {
+	const View* v = nullptr;
+	bool own = false; // the face's own drawing
+	int from = -1; // the key it came from
+};
+FaceSrc ResolveFace(int pi, const Part& pt, int age, int base, int k) {
+	FaceSrc r;
+	auto ready = [&](int key) {
+		const View* v = FindView(pt, age, key);
+		return ViewReady(pi, v) ? v : nullptr;
+	};
+	int expr = pi == 1 ? base / 20 : 0, shut = pi == 1 ? (base / 10) % 2 : 0;
+	std::vector<int> order = {base};
+	if (shut)
+		order.push_back(FaceBase(expr, 0));
+	order.push_back(FaceBase(0, shut));
+	order.push_back(FaceBase(0, 0));
+	for (int b : order)
+		if (const View* v = ready(b + k)) {
+			r.v = v, r.own = b == base, r.from = b + k;
+			return r;
+		}
+	return r;
+}
+
+// the game's ten pictures (one per view and angle) for one face of a head,
+// or for any other part (base 0), from the player's drawings
+void MakeFace(int pi, int age, bool female, int base, Made& m) {
 	const Part& pt = s_proj.parts[pi];
 	int src = SourceAge(pt, age);
-	if (src < 0) {
-		m.error = "not drawn";
-		return m;
-	}
 	float k = SizeScale(pi, src, female);
 	if (src != age) {
 		// grown or shrunk as the reference's part grows between the stages
@@ -818,16 +858,21 @@ Made MakePart(int pi, int age, bool female) {
 			k *= l1 / l2;
 	}
 	const PartSet& ref = Reference(pi, age, female);
-	auto has = [&](int key) { return ViewReady(pi, FindView(pt, src, key)); };
+	FaceSrc look[10];
+	for (int key = 0; key < 10; key++)
+		look[key] = ResolveFace(pi, pt, src, base, key);
+	auto has = [&](int key) { return look[key].v != nullptr; };
 	int nearestRight = -1;
 	for (int key : {0, 1, 2, 3})
 		if (has(key) && nearestRight < 0)
 			nearestRight = key;
 	if (!has(0) && nearestRight < 0 && !has(4)) {
 		m.error = pt.drawEach ? "no drawing facing right with its joints" : "no side view with its joints";
-		return m;
+		if (pi == 1)
+			m.error += " (Neutral, eyes open)";
+		return;
 	}
-	std::map<int, Pic> scaled; // each drawing scaled once
+	std::map<const View*, Pic> scaled; // each drawing scaled once
 	for (int f = 0; f < 10; f++) {
 		int key = 0;
 		bool flip = false, turn = true;
@@ -862,14 +907,14 @@ Made MakePart(int pi, int age, bool female) {
 					flip = !flip;
 			}
 		}
-		const View* v = FindView(pt, src, key);
-		if (!ViewReady(pi, v)) {
+		const View* v = look[key].v;
+		if (!v) {
 			m.error = "a drawing is missing its joints";
-			return m;
+			return;
 		}
-		auto sc = scaled.find(key);
+		auto sc = scaled.find(v);
 		if (sc == scaled.end())
-			sc = scaled.emplace(key, ScalePic(ViewPic(*v), k)).first;
+			sc = scaled.emplace(v, ScalePic(ViewPic(*v), k)).first;
 		Pic p = sc->second;
 		std::vector<Pt> j = v->joints;
 		for (auto& q : j)
@@ -884,12 +929,34 @@ Made MakePart(int pi, int age, bool female) {
 			p = RotatePic(p, ar - as, pi == 0 ? j[5] : j[0], j);
 		p = CropPic(p, j);
 		m.frames.push_back(p);
-		m.joints.push_back(j);
-		m.own[f] = !turn || (f == 0 && key == 0) || (f == 4 && key == 4 && !flip);
+		if (base == 0) {
+			m.joints.push_back(j);
+			m.own[f] = !turn || (f == 0 && key == 0) || (f == 4 && key == 4 && !flip);
+		}
 	}
-	if (pi == 1) // a head: the same for eyes shut and every expression, for now
-		for (int i = (m.frames.reserve(120), 10); i < 120; i++)
-			m.frames.push_back(m.frames[i % 10]);
+}
+
+// the game's pictures for one part at one stage, from the player's drawings
+// (a head: all twelve faces, 120 pictures)
+Made MakePart(int pi, int age, bool female) {
+	Made m;
+	if (SourceAge(s_proj.parts[pi], age) < 0) {
+		m.error = "not drawn";
+		return m;
+	}
+	if (pi != 1) {
+		MakeFace(pi, age, female, 0, m);
+		return m;
+	}
+	m.frames.reserve(120);
+	for (int face = 0; face < 12 && m.error.empty(); face++) {
+		int base = FaceBase(face / 2, face % 2);
+		MakeFace(pi, age, female, base, m);
+		if (!m.error.empty() && base)
+			m.error = fmt::format("{}{}: {}", EXPRESSIONS[face / 2], face % 2 ? ", eyes shut" : "", m.error);
+	}
+	if (!m.error.empty())
+		m.frames.clear();
 	return m;
 }
 
@@ -969,7 +1036,7 @@ void JointDot(ImDrawList* dl, ImVec2 p, ImU32 col, float r = 5) {
 
 // ---- composing a whole creature (the live preview) -----------------------------------------
 
-Pic Compose(int age, bool female, const std::string& pose, int expression = 0) {
+Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false) {
 	int dir = pose[0] == '0' ? 3 : pose[0] == '1' ? 2 : pose[0] == '2' ? 0 : 1;
 	int frame[14];
 	for (int i = 0; i < 14; i++) {
@@ -1003,7 +1070,7 @@ Pic Compose(int age, bool female, const std::string& pose, int expression = 0) {
 	}
 	int lx = 1 << 30, ly = 1 << 30, hx = -(1 << 30), hy = -(1 << 30);
 	auto pic = [&](int i) -> const Pic* {
-		int f = frame[i] + (i == 1 ? expression * 20 : 0);
+		int f = frame[i] + (i == 1 ? FaceBase(expression, shut) : 0);
 		return placed[i] && fr[i] && f < (int)fr[i]->size() ? &(*fr[i])[f] : nullptr;
 	};
 	for (int i = 0; i < 14; i++)
@@ -1054,9 +1121,10 @@ std::vector<Pt> GuessJoints(int pi, const Pic& p, int key) {
 			if (p.at(x, y)[3] >= 128)
 				lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
 	const PartSet& ref = Reference(pi, 4, false);
-	if (hx < 0 || !ref.ok() || key >= (int)ref.joints.size() || key >= (int)ref.frames.size())
+	if (hx < 0 || !ref.ok() || key >= (int)ref.frames.size())
 		return out;
 	const Pic& rp = ref.frames[key];
+	key %= 10;
 	int rlx = rp.w, rly = rp.h, rhx = -1, rhy = -1;
 	for (int y = 0; y < rp.h; y++)
 		for (int x = 0; x < rp.w; x++)
@@ -1134,8 +1202,31 @@ void TakePicked() {
 		anyClear |= test.px[i] < 250;
 	if (!anyClear)
 		v.cut = true; // a plain background: taken away at once (undo to keep it)
-	if (!keepJoints || (int)v.joints.size() != JointCount(s_pickFor.part))
-		v.joints = GuessJoints(s_pickFor.part, v.cut ? CutBackground(test) : test, s_pickFor.key);
+	if (!keepJoints || (int)v.joints.size() != JointCount(s_pickFor.part)) {
+		// a head's new face starts with the joints of the face it would
+		// otherwise show (the same feeling's open eyes, else Neutral's),
+		// scaled if the pictures differ in size
+		const View* from = nullptr;
+		if (s_pickFor.part == 1) {
+			int key = s_pickFor.key, k = key % 10, e = key / 20, shut = (key / 10) % 2;
+			for (int other : {FaceBase(e, 0) + k, FaceBase(0, shut) + k, FaceBase(0, 0) + k}) {
+				const View* o = FindView(s_proj.parts[1], s_pickFor.age, other);
+				if (other != key && ViewReady(1, o)) {
+					from = o;
+					break;
+				}
+			}
+		}
+		if (from) {
+			const Pic& fp = ViewPic(*from);
+			float sx = fp.w > 0 ? (float)test.w / fp.w : 1, sy = fp.h > 0 ? (float)test.h / fp.h : 1;
+			auto scale = [&](Pt q) { return q.set() ? Pt{(q.x + 0.5f) * sx - 0.5f, (q.y + 0.5f) * sy - 0.5f} : q; };
+			v.joints.clear();
+			for (auto& q : from->joints)
+				v.joints.push_back(scale(q));
+		} else
+			v.joints = GuessJoints(s_pickFor.part, v.cut ? CutBackground(test) : test, s_pickFor.key);
+	}
 	Changed();
 	s_message = fmt::format("{} ({} x {}) for {}, {}.", from.filename().string(), test.w, test.h, PARTS[s_pickFor.part].name, AGES[s_pickFor.age]);
 }
@@ -1256,12 +1347,20 @@ bool LayTestEgg(std::string& msg) {
 bool s_open = false;
 int s_part = 1; // head
 int s_age = 4; // adult
-int s_key = 0; // the picture being worked on (frame number)
+int s_key = 0; // the view being worked on (frame number 0-9)
+int s_face = 0, s_shut = 0; // a head's: expression 0-5, eyes shut
 int s_joint = 0; // the joint a click places
 int s_dragJoint = -1;
 bool s_previewFemale = false;
 int s_previewAge = 4;
 int s_previewMode = 1; // 0 stand, 1 walk, 2 turn
+int s_previewExpr = 0;
+bool s_previewBlink = true, s_previewFaces = false;
+
+// the picture being worked on: the view, and for a head the face too
+int CurKey() {
+	return s_part == 1 ? s_key + FaceBase(s_face, s_shut) : s_key;
+}
 
 // the views a part offers, in the View row: (frame key, label)
 std::vector<std::pair<int, const char*>> ViewsOf(int pi) {
@@ -1280,10 +1379,23 @@ std::vector<std::pair<int, const char*>> ViewsOf(int pi) {
 	return v;
 }
 
+// views drawn at an age (a head: each view of each feeling, eyes open), and of how many
 int DrawnCount(int pi, int age) {
 	int n = 0;
-	for (auto& [key, label] : ViewsOf(pi))
-		n += ViewReady(pi, FindView(s_proj.parts[pi], age, key));
+	for (int e = 0; e < (pi == 1 ? 6 : 1); e++)
+		for (auto& [key, label] : ViewsOf(pi))
+			n += ViewReady(pi, FindView(s_proj.parts[pi], age, key + FaceBase(e, 0)));
+	return n;
+}
+int DrawnOf(int pi) {
+	return (int)ViewsOf(pi).size() * (pi == 1 ? 6 : 1);
+}
+// every drawing ready at an age (a head's eyes shut too)
+int AllDrawn(int pi, int age) {
+	int n = 0;
+	if (auto a = s_proj.parts[pi].ages.find(age); a != s_proj.parts[pi].ages.end())
+		for (auto& [key, v] : a->second)
+			n += ViewReady(pi, &v);
 	return n;
 }
 
@@ -1364,7 +1476,7 @@ void PartsColumn() {
 	ImGui::TextColored(ImColor(GOLD), "Body parts");
 	for (int li = 0; li < 14; li++) {
 		int pi = LIST[li];
-		int n = DrawnCount(pi, s_age), of = (int)ViewsOf(pi).size();
+		int n = DrawnCount(pi, s_age), of = DrawnOf(pi);
 		bool drawn = s_proj.parts[pi].drawn();
 		ImVec4 col = ImGui::GetStyleColorVec4(ImGuiCol_Text);
 		if (n == of)
@@ -1387,7 +1499,7 @@ void PartsColumn() {
 		ImGui::TextDisabled("%d of %d", n, of);
 	}
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 220);
-	ImGui::TextDisabled("Drawings for the age shown. Red: none at any age (the reference breed's own is used).");
+	ImGui::TextDisabled("Drawings for the age shown (the head: each view of each feeling). Red: none at any age (the reference breed's own is used).");
 	ImGui::PopTextWrapPos();
 	ImGui::Spacing();
 
@@ -1447,10 +1559,9 @@ void PartsColumn() {
 	}
 	ImGui::EndDisabled();
 	ImGui::TextColored(ImColor(GOLD), "Its pictures");
-	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, DrawnCount(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
+	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, AllDrawn(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
 	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, false, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
-	if (s_part == 1)
-		ImGui::TextDisabled("  (eyes shut and the expressions:\n  the open-eyed face, for now)");
+
 }
 
 // "Your drawing": the picture being worked on, with its joints; click to
@@ -1459,12 +1570,25 @@ void DrawingBox(ImVec2 size) {
 	Part& pt = s_proj.parts[s_part];
 	View* v = nullptr;
 	if (auto a = pt.ages.find(s_age); a != pt.ages.end())
-		if (auto it = a->second.find(s_key); it != a->second.end() && !it->second.file.empty())
+		if (auto it = a->second.find(CurKey()); it != a->second.end() && !it->second.file.empty())
 			v = &it->second;
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
 	Checker(dl, a, b);
 	ImGui::InvisibleButton("drawing", size);
+	if (!v && s_part == 1) {
+		// what this face shows until it is drawn
+		FaceSrc fs = ResolveFace(1, pt, s_age, FaceBase(s_face, s_shut), s_key);
+		if (fs.v) {
+			ImVec2 corner;
+			FitPic(dl, TexOf(fmt::format("view/{}", fs.v->file + (fs.v->cut ? "#cut" : "")), ViewPic(*fs.v), 0), a, b, 8, corner);
+			dl->AddRectFilled(a, b, IM_COL32(30, 32, 39, 150));
+			std::string t = "Not drawn: shows " + std::string(EXPRESSIONS[fs.from / 20]) + ((fs.from / 10) % 2 ? ", eyes shut" : ", eyes open");
+			dl->AddText(a + ImVec2(8, 8), IM_COL32(230, 230, 230, 255), t.c_str());
+			dl->AddText(a + ImVec2(8, 26), IM_COL32(200, 200, 200, 255), "Choose PNG... to draw this face.");
+			return;
+		}
+	}
 	bool hovered = ImGui::IsItemHovered(), active = ImGui::IsItemActive();
 	if (!v) {
 		const char* t = "No drawing yet: Choose PNG...";
@@ -1478,21 +1602,23 @@ void DrawingBox(ImVec2 size) {
 	if (z <= 0)
 		return;
 	v->joints.resize(JointCount(s_part));
+	int marks = JointCount(s_part);
+	auto mark = [&](int k) -> Pt& { return v->joints[k]; };
 	auto toScreen = [&](Pt q) { return corner + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z); };
 	ImVec2 m = ImGui::GetMousePos();
 	Pt mp{(m.x - corner.x) / z - 0.5f, (m.y - corner.y) / z - 0.5f};
 	if (hovered && ImGui::IsMouseClicked(0)) {
 		s_dragJoint = -1;
-		for (int k = 0; k < (int)v->joints.size(); k++)
-			if (v->joints[k].set()) {
-				ImVec2 s = toScreen(v->joints[k]);
+		for (int k = 0; k < marks; k++)
+			if (mark(k).set()) {
+				ImVec2 s = toScreen(mark(k));
 				if (std::hypot(s.x - m.x, s.y - m.y) < 9)
 					s_dragJoint = k;
 			}
 		Change();
 		if (s_dragJoint < 0) {
 			s_dragJoint = s_joint;
-			v->joints[s_joint] = mp;
+			mark(s_joint) = mp;
 			// on to the next joint not yet placed
 			for (int k = 1; k <= JointCount(s_part); k++)
 				if (!v->joints[(s_joint + k) % JointCount(s_part)].set()) {
@@ -1502,7 +1628,7 @@ void DrawingBox(ImVec2 size) {
 		}
 	}
 	if (active && s_dragJoint >= 0 && ImGui::IsMouseDragging(0, 0)) {
-		v->joints[s_dragJoint] = {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)};
+		mark(s_dragJoint) = {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)};
 	}
 	if (s_dragJoint >= 0 && ImGui::IsMouseReleased(0)) {
 		s_dragJoint = -1;
@@ -1526,7 +1652,7 @@ void ReferenceBox(ImVec2 size) {
 	Checker(dl, a, b);
 	ImGui::Dummy(size);
 	const PartSet& ref = Reference(s_part, s_age, false);
-	int f = s_key;
+	int f = CurKey();
 	if (!ref.ok() || f >= (int)ref.frames.size()) {
 		dl->AddText(a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The reference breed has no such picture.");
 		return;
@@ -1534,8 +1660,8 @@ void ReferenceBox(ImVec2 size) {
 	const Tex& t = TexOf(fmt::format("ref/{}/{}", ref.stem, f), ref.frames[f], 0);
 	ImVec2 corner;
 	float z = FitPic(dl, t, a, b, 6, corner);
-	for (int k = 0; k < (int)ref.joints[f].size(); k++) {
-		ImVec2 s = corner + ImVec2((ref.joints[f][k].x + 0.5f) * z, (ref.joints[f][k].y + 0.5f) * z);
+	for (int k = 0; k < (int)ref.joints[f % 10].size(); k++) {
+		ImVec2 s = corner + ImVec2((ref.joints[f % 10][k].x + 0.5f) * z, (ref.joints[f % 10][k].y + 0.5f) * z);
 		JointDot(dl, s, k == 0 ? GOLD : BLUE, 4);
 	}
 	dl->AddText(ImVec2(a.x + 4, b.y - 16), IM_COL32(220, 220, 220, 200), fmt::format("{}, shown {:.0f}x", ref.stem, z).c_str());
@@ -1603,16 +1729,50 @@ void SpritesTab() {
 	}
 	if (ImGui::IsItemHovered())
 		ImGui::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
+	if (s_part == 1) {
+		// the head: which face (the game's six feelings), eyes open or shut
+		auto faceDrawn = [&](int base) {
+			for (auto& [key, label] : ViewsOf(1))
+				if (ViewReady(1, FindView(pt, s_age, base + key)))
+					return true;
+			return false;
+		};
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Face");
+		for (int e = 0; e < 6; e++) {
+			ImGui::SameLine();
+			bool done = faceDrawn(FaceBase(e, 0));
+			ImGui::PushStyleColor(ImGuiCol_Button, e == s_face ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+			if (ImGui::Button(fmt::format("{} {}##face{}", done ? "+" : "o", EXPRESSIONS[e], e).c_str()))
+				s_face = e, s_joint = 0;
+			ImGui::PopStyleColor();
+		}
+		ImGui::SameLine();
+		ImGui::TextDisabled("o  not drawn: shows Neutral");
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Eyes");
+		for (int sh = 0; sh < 2; sh++) {
+			ImGui::SameLine();
+			bool done = faceDrawn(FaceBase(s_face, sh));
+			ImGui::PushStyleColor(ImGuiCol_Button, sh == s_shut ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+			if (ImGui::Button(fmt::format("{} {}##eyes{}", done ? "+" : "o", sh ? "Shut" : "Open", sh).c_str()))
+				s_shut = sh, s_joint = 0;
+			ImGui::PopStyleColor();
+		}
+	}
 
 	// your drawing and the reference
 	ImGui::Spacing();
 	float boxW = 330, boxH = 330;
 	ImGui::BeginGroup();
-	const View* cur = FindView(pt, s_age, s_key);
-	ImGui::TextColored(ImColor(GOLD), "Your drawing");
+	const View* cur = FindView(pt, s_age, CurKey());
+	if (s_part == 1)
+		ImGui::TextColored(ImColor(GOLD), "Your drawing: %s, eyes %s", EXPRESSIONS[s_face], s_shut ? "shut" : "open");
+	else
+		ImGui::TextColored(ImColor(GOLD), "Your drawing");
 	DrawingBox(ImVec2(boxW, boxH));
 	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
-		s_pickFor = {s_part, s_age, s_key};
+		s_pickFor = {s_part, s_age, CurKey()};
 		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
 		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
 	}
@@ -1621,21 +1781,21 @@ void SpritesTab() {
 		bool cut = cur->cut;
 		if (ImGui::Checkbox("Remove background", &cut)) {
 			Change();
-			pt.ages[s_age][s_key].cut = cut;
+			pt.ages[s_age][CurKey()].cut = cut;
 			Changed();
 		}
 		ImGui::SameLine();
 		if (ImGui::Button("Remove")) {
 			Change();
-			pt.ages[s_age].erase(s_key);
+			pt.ages[s_age].erase(CurKey());
 			if (pt.ages[s_age].empty())
 				pt.ages.erase(s_age);
 			Changed();
 		}
 		if (ImGui::Button("Guess the joints")) {
 			Change();
-			View& v = pt.ages[s_age][s_key];
-			v.joints = GuessJoints(s_part, ViewPic(v), s_key);
+			View& v = pt.ages[s_age][CurKey()];
+			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
 			Changed();
 		}
 		ImGui::SameLine();
@@ -1646,6 +1806,7 @@ void SpritesTab() {
 			if (ImGui::RadioButton(fmt::format("{}{}##j{}", PARTS[s_part].joints[k], set ? "" : "?", k).c_str(), s_joint == k))
 				s_joint = k;
 		}
+
 	}
 	ImGui::EndGroup();
 	ImGui::SameLine(0, 16);
@@ -1680,11 +1841,12 @@ void SpritesTab() {
 		ImGui::TextColored(ImColor(RED), "Can't make them yet: %s.", made.error.c_str());
 	else {
 		const char* names[10] = {"right 1", "right 2", "right 3", "right 4", "left 1", "left 2", "left 3", "left 4", "toward", "away"};
+		int base = s_part == 1 ? FaceBase(s_face, s_shut) : 0;
 		for (int f = 0; f < 10; f++) {
 			if (f)
 				ImGui::SameLine();
 			ImGui::BeginGroup();
-			Thumb(fmt::format("made{}", f).c_str(), &made.frames[f], fmt::format("made/{}/{}/{}", s_part, s_age, f), s_gen, ImVec2(62, 62), false);
+			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}", s_part, s_age, base + f), s_gen, ImVec2(62, 62), false);
 			ImGui::TextDisabled("%s", names[f]);
 			ImGui::EndGroup();
 		}
@@ -1692,6 +1854,46 @@ void SpritesTab() {
 										 : "Turned about the first joint to each of the reference's angles; facing left %s.",
 			pt.mirror ? "is mirrored" : "is your own drawing");
 	}
+	// a head: every face, each view of each feeling, eyes open and shut
+	if (s_part == 1 && pt.drawn() && made.error.empty()) {
+		ImGui::Spacing();
+		ImGui::TextColored(ImColor(GOLD), "Every face");
+		ImGui::SameLine();
+		ImGui::TextDisabled("green: your drawing   dim: shows another face   click one to draw it");
+		ImDrawList* gdl = ImGui::GetWindowDrawList();
+		const float cw = 46, x0 = ImGui::GetCursorPosX();
+		auto colX = [&](int c) { return x0 + 92 + (c / 2) * (2 * cw + 10) + (c % 2) * (cw + 2); };
+		ImGui::Dummy(ImVec2(80, 0));
+		for (int c = 0; c < 12; c++) {
+			ImGui::SameLine(colX(c));
+			ImGui::Dummy(ImVec2(cw, 14));
+			gdl->AddText(ImGui::GetItemRectMin(), c % 2 ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : ImGui::GetColorU32(ImGuiCol_Text), c % 2 ? "shut" : EXPRESSIONS[c / 2]);
+		}
+		for (auto& [key, label] : ViewsOf(1)) {
+			ImGui::BeginGroup();
+			ImGui::Dummy(ImVec2(80, cw / 2 - 10));
+			ImGui::TextDisabled("%s", label);
+			ImGui::EndGroup();
+			for (int c = 0; c < 12; c++) {
+				ImGui::SameLine(colX(c));
+				int b = FaceBase(c / 2, c % 2);
+				FaceSrc fs = ResolveFace(1, pt, s_age, b, key);
+				int f = b + key;
+				bool sel = c / 2 == s_face && c % 2 == s_shut && key == s_key;
+				if (Thumb(fmt::format("face{}", f).c_str(), f < (int)made.frames.size() ? &made.frames[f] : nullptr, fmt::format("made/{}/{}/{}", s_part, s_age, f), s_gen, ImVec2(cw, cw), false, nullptr))
+					s_face = c / 2, s_shut = c % 2, s_key = key, s_joint = 0;
+				ImVec2 a0 = ImGui::GetItemRectMin(), a1 = ImGui::GetItemRectMax();
+				if (fs.own)
+					gdl->AddRect(a0, a1, GREEN, 0, 0, 2);
+				else
+					gdl->AddRectFilled(a0, a1, IM_COL32(30, 32, 39, 140));
+				if (sel)
+					gdl->AddRect(a0 - ImVec2(2, 2), a1 + ImVec2(2, 2), IM_COL32(255, 255, 255, 255), 0, 0, 2);
+			}
+		}
+		ImGui::TextDisabled(pt.mirror ? "Facing left is mirrored from facing right, face by face." : "Facing left is drawn face by face.");
+	}
+
 	// every age
 	ImGui::Spacing();
 	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
@@ -1702,9 +1904,9 @@ void SpritesTab() {
 		const std::vector<Pic>* fr = nullptr;
 		const std::vector<std::vector<Pt>>* jt = nullptr;
 		const Pic* p = nullptr;
-		if (ShownPart(s_part, age, false, fr, jt) && s_key < (int)fr->size())
-			p = &(*fr)[s_key];
-		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}", s_part, age, s_key), s_gen, ImVec2(90, 74), age == s_age))
+		if (ShownPart(s_part, age, false, fr, jt) && CurKey() < (int)fr->size())
+			p = &(*fr)[CurKey()];
+		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}", s_part, age, CurKey()), s_gen, ImVec2(90, 74), age == s_age))
 			s_age = age;
 		bool drawn = pt.drawnAt(age);
 		ImGui::TextColored(drawn ? ImColor(GREEN) : ImColor(ImGui::GetStyleColorVec4(ImGuiCol_Text)), "%s", AGES[age]);
@@ -1728,10 +1930,13 @@ void SpritesTab() {
 	static const std::string TURN[4] = {"2" "11111111111111", "1" "44444444444444", "3" "11111111111111", "0" "44444444444444"};
 	int step = (int)(ImGui::GetTime() / (s_previewMode == 2 ? 0.9 : 0.28)) % 4;
 	std::string pose = s_previewMode == 0 ? "2" "11111111111111" : s_previewMode == 1 ? WALK[step] : TURN[step];
-	std::string pkey = fmt::format("preview/{}/{}/{}", s_previewAge, (int)s_previewFemale, pose);
+	double now = ImGui::GetTime();
+	int expr = s_previewFaces ? (int)(now / 1.2) % 6 : s_previewExpr;
+	bool shut = s_previewBlink && std::fmod(now, 3.1) < 0.16;
+	std::string pkey = fmt::format("preview/{}/{}/{}/{}/{}", s_previewAge, (int)s_previewFemale, pose, expr, (int)shut);
 	const Tex* tp = &s_tex[pkey];
 	if (tp->gen != s_gen)
-		tp = &TexOf(pkey, Compose(s_previewAge, s_previewFemale, pose), s_gen);
+		tp = &TexOf(pkey, Compose(s_previewAge, s_previewFemale, pose, expr, shut), s_gen);
 	if (tp->t) {
 		const Tex& t = *tp;
 		Pic c;
@@ -1760,6 +1965,18 @@ void SpritesTab() {
 	ImGui::SameLine();
 	if (ImGui::RadioButton("Female", s_previewFemale))
 		s_previewFemale = true;
+	ImGui::SameLine(0, 20);
+	ImGui::SetNextItemWidth(110);
+	ImGui::BeginDisabled(s_previewFaces);
+	ImGui::Combo("Expression", &s_previewExpr, EXPRESSIONS, 6);
+	ImGui::EndDisabled();
+	ImGui::Checkbox("Blink", &s_previewBlink);
+	ImGui::SameLine();
+	ImGui::Checkbox("Every face in turn", &s_previewFaces);
+	if (s_previewFaces) {
+		ImGui::SameLine();
+		ImGui::TextDisabled("(%s)", EXPRESSIONS[expr]);
+	}
 	ImGui::Spacing();
 	ImGui::PushTextWrapPos(0);
 	ImGui::TextDisabled("Install in Game writes the pictures for both sexes and every age into your data folder as a breed of its own; Lay a Test Egg then puts an egg of it by the incubator. Parts you have not drawn wear the reference breed's pictures.");
@@ -1861,8 +2078,10 @@ void DrawBreedBuilder() {
 				s_part = PartIndex(part[0]);
 			if (!age.empty())
 				s_age = std::clamp(std::atoi(age.c_str()), 0, 6);
-			if (!view.empty())
-				s_key = std::clamp(std::atoi(view.c_str()), 0, 9);
+			if (!view.empty()) {
+				int f = std::clamp(std::atoi(view.c_str()), 0, s_part == 1 ? 119 : 9);
+				s_key = f % 10, s_shut = (f / 10) % 2, s_face = f / 20;
+			}
 			s_open = true;
 		}
 	}
