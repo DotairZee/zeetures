@@ -96,6 +96,11 @@ bool climatePull(Room* r, float& target, float& pull);
 float paceFactor(Agent* creature, bool east);
 float sightFactor(Agent* creature);
 
+// weather stage 2: how deep flash-flood water stands at a world point (0
+// where there is none): a dip in the open ground that torrential rain has
+// filled, where creatures wade
+float floodDepthAt(float x, float y);
+
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
 

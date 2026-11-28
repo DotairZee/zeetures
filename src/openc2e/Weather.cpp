@@ -177,6 +177,18 @@ struct Places {
 	std::vector<int> hazeBottom; // per column: the snow haze down to here
 	std::vector<int> hazeFade; // per column: where it starts fading out (dithered) toward hazeBottom
 	std::vector<uint8_t> lum; // the background's brightness (for the planks test)
+	// weather stage 2: dips in the open ground that a flash flood fills
+	// (Weather.h, floodDepthAt), and the state of each flood
+	struct Basin {
+		int x0 = 0, x1 = 0; // its columns
+		float level = 0, lowest = 0; // the water's top when full, the dip's lowest floor
+		float rise = 0; // 0 dry ... 1 full
+		unsigned int mudUntil = 0, mudFrom = 0; // the mud it leaves, drying
+		bool fedSoon = false; // it has flooded deep enough to feed the soil when it drains
+		std::shared_ptr<creaturesImage> pic; // its water, for this level
+		int picLevel = -1;
+	};
+	std::vector<Basin> basins;
 };
 std::map<std::string, Places> s_places;
 
@@ -616,6 +628,83 @@ void build(Places& P, MetaRoom* m) {
 				for (int y = std::max(0, (int)floorAt(*r, (float)(x + P.mx)) - P.my + 1); y < H; y++)
 					P.wind.set(x, y, false);
 		}
+	// flash-flood basins (weather stage 2; the approved mock-ups' rule,
+	// tools/mockups/weather/wxcommon.py, dips): along each run of solid open
+	// ground (the first surface, with no open air just under it: not a
+	// bridge, platform or ledge), the water a dip holds between two rises, at
+	// least 10 px deep and 30 wide, and at most 70 deep (a flash flood, not a
+	// lake)
+	{
+		auto solid = [&](int x) {
+			if (P.s0kind[x] != FLOOR || P.s0[x] >= H - 20)
+				return false;
+			const int below = std::min(H - 1, (int)P.s0[x] + 14);
+			return !P.wind.get(x, below) && !P.precip.get(x, below);
+		};
+		int x = 0;
+		while (x < W) {
+			if (!solid(x)) {
+				x++;
+				continue;
+			}
+			const int a = x;
+			while (x < W && solid(x) && (x == a || std::fabs(P.s0[x] - P.s0[x - 1]) < 12))
+				x++;
+			const int n = x - a;
+			if (n < 30)
+				continue;
+			// heights (up is more): the water a column holds is up to the lower
+			// of the highest ground on each side
+			std::vector<float> e(n), level(n);
+			for (int i = 0; i < n; i++)
+				e[i] = -P.s0[a + i];
+			float run = -1e9f;
+			for (int i = 0; i < n; i++)
+				level[i] = run = std::max(run, e[i]);
+			run = -1e9f;
+			for (int i = n - 1; i >= 0; i--) {
+				run = std::max(run, e[i]);
+				level[i] = std::min(level[i], run);
+			}
+			int i = 0;
+			while (i < n) {
+				if (level[i] - e[i] <= 0.5f) {
+					i++;
+					continue;
+				}
+				int j = i;
+				float deepest = 0, low = 1e9f;
+				while (j < n && level[j] - e[j] > 0.5f) {
+					deepest = std::max(deepest, level[j] - e[j]);
+					low = std::min(low, e[j]);
+					j++;
+				}
+				if (deepest >= 10 && j - i >= 30) {
+					const float lv = std::min(level[i], low + 70.0f);
+					int b0 = -1, b1 = -1;
+					for (int q = i; q < j; q++)
+						if (lv - e[q] > 0.5f) {
+							if (b0 < 0)
+								b0 = q;
+							b1 = q;
+						}
+					if (b0 >= 0 && b1 - b0 >= 29) {
+						Places::Basin b;
+						b.x0 = a + b0;
+						b.x1 = a + b1;
+						b.level = -lv;
+						b.lowest = -low;
+						P.basins.push_back(b);
+					}
+				}
+				i = j;
+			}
+		}
+		if (devenv("OPENC2E_WEATHER_BASINS"))
+			for (auto& b : P.basins)
+				fmt::print("* Weather basin x {}-{}: water to y {:.0f}, lowest {:.0f}\n", b.x0 + P.mx, b.x1 + P.mx, b.level + P.my, b.lowest + P.my);
+	}
+
 	auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
 	fmt::print("* Weather: places worked out for {}x{} ({}) in {} ms\n", W, H, P.eden ? "Eden's map" : "another map", ms);
 }
@@ -1017,6 +1106,10 @@ void setSpell(Spell s) {
 	s_next = -1;
 }
 
+namespace {
+void resetStage2(); // (weather stage 2, below)
+}
+
 void reset() {
 	s_spell = CLEAR;
 	s_hail = false;
@@ -1028,6 +1121,7 @@ void reset() {
 	s_bolts.clear();
 	s_cloudTiles.clear();
 	s_cloudShown = 0;
+	resetStage2();
 }
 
 // ---- the temple bell's Easter eggs (owner, 2026-11-27) -------------------------
@@ -1379,6 +1473,307 @@ void bellEggs(bool weatherOn) {
 }
 } // namespace
 
+// ---- weather stage 2: flash floods and the desert bloom (owner, 2026-11-27) ----
+namespace {
+
+// Flash floods. In torrential rain each basin (Places::Basin) fills, over
+// about a minute and a half once the rain is heavy, and after it drains over
+// about four minutes, leaving mud on its floor that dries over ten, and the
+// soil of its room fed (organic nutrients, as rotting food feeds it). Eggs
+// lying in the water float on it. Creatures wade: the water is at most 70 px
+// deep, their heads stay above it, and the mind already takes wading on a
+// bed as walking, so the rooms' own kinds (dry, water) are left as they are
+// (they are kept with the world, and a room is far wider than a dip).
+// Everything runs every tick wherever the view is.
+const float FLOOD_FILL = 1.0f / 900.0f, FLOOD_DRAIN = 1.0f / 2400.0f;
+const unsigned int MUD_TICKS = 6000;
+
+float waterTop(const Places::Basin& b) {
+	return b.lowest - (b.lowest - b.level) * b.rise;
+}
+
+void floodTick() {
+	// developer aid: OPENC2E_WEATHER_FLOODFAST: floods fill and drain ten
+	// times as fast, and OPENC2E_WEATHER_FLOODFAST=drain drains them from a
+	// minute in (with the rain still falling), to see the mud
+	static const char* fast = devenv("OPENC2E_WEATHER_FLOODFAST");
+	const float speed = fast ? 10.0f : 1.0f;
+	bool pouring = s_spell == TORRENTIAL && s_mix > 0.5f;
+	if (fast && std::string(fast) == "drain" && world.tickcount > 600)
+		pouring = false;
+	const unsigned int now = std::max(1u, world.worldtickcount);
+	for (auto& [name, P] : s_places) {
+		if (!P.built)
+			continue;
+		for (auto& b : P.basins) {
+			const float was = b.rise;
+			if (pouring)
+				b.rise = std::min(1.0f, b.rise + speed * FLOOD_FILL * std::min(1.0f, (s_mix - 0.5f) * 4.0f));
+			else
+				b.rise = std::max(0.0f, b.rise - speed * FLOOD_DRAIN);
+			if (b.rise > 0.25f)
+				b.fedSoon = true;
+			if (was > 0 && b.rise <= 0) {
+				// drained: mud, and the soil fed, once a flood
+				b.mudFrom = now;
+				b.mudUntil = now + MUD_TICKS;
+				if (b.fedSoon) {
+					const float mx = (b.x0 + b.x1) / 2.0f + P.mx;
+					if (std::shared_ptr<Room> r = world.map->roomAt(mx, b.lowest + P.my - 6)) {
+						r->ontr = std::min(255, r->ontr + 40);
+						r->ontrf = -1.0f; // (taken up as a script's change)
+					}
+					b.fedSoon = false;
+				}
+			}
+			// eggs in the water float on it (held there each tick: their own
+			// weight would sink them between times)
+			if (b.rise > 0.02f) {
+				const float top = waterTop(b) + P.my;
+				for (auto& a : world.agents)
+					if (a && !a->isDying() && a->family == 2 && a->genus == 5 && !a->carriedby) {
+						const float cx = a->x + a->getWidth() / 2.0f - P.mx;
+						const float bottom = a->y + a->getHeight();
+						// (by its middle, half in the water: an egg's picture has
+						// room round the egg, so its box's foot is below the egg)
+						const float mid = a->y + a->getHeight() / 2.0f;
+						if (cx >= b.x0 && cx <= b.x1 && mid > top + 1 && bottom < b.lowest + P.my + a->getHeight()) {
+							a->moveTo(a->x, top - a->getHeight() / 2.0f);
+							a->velx *= 0.5f;
+							a->vely = 0;
+						}
+					}
+			}
+		}
+	}
+}
+
+// The desert bloom. When a torrential spell ends (and after showers, now and
+// then), the dry open ground blooms by season, mostly in the desert east of
+// the temple: spring wildflowers (2 24 210), summer barrel cacti bearing
+// fruit (2 25 210), autumn mushrooms (2 6 210, and a few toxic ones, 2 6
+// 211); none in winter. One plant comes up every 12 to 30 s until the
+// bloom's are all up; each grows, lives about half an hour to an hour, and
+// wilts away by its own timer (additions/bloom.cos; pictures zbwf, zbcf and
+// zbms, art/bloom.py), and is kept with the world. Plants still to come are
+// kept too (the weather's save line).
+int s_bloomKind = -1; // 0 wildflowers, 1 cacti, 2 mushrooms
+int s_bloomLeft = 0;
+unsigned int s_bloomNext = 0;
+
+bool isBloomPlant(Agent* a) {
+	return a && !a->isDying() && a->family == 2 &&
+		   ((a->genus == 24 && a->species == 210) || (a->genus == 25 && a->species == 210) || (a->genus == 6 && (a->species == 210 || a->species == 211)));
+}
+
+void startBloom(bool torrential) {
+	const int season = std::clamp((int)world.season, 0, 3);
+	if (season == 3)
+		return; // (winter: the rain soaks in)
+	s_bloomKind = season == 0 ? 0 : season == 1 ? 1 : 2;
+	s_bloomLeft = torrential ? 14 : 5;
+	s_bloomNext = std::max(1u, world.worldtickcount) + 300;
+	fmt::print("* Weather: the {} bloom begins\n", s_bloomKind == 0 ? "wildflower" : s_bloomKind == 1 ? "cactus" : "mushroom");
+}
+
+void plantOne() {
+	MetaRoom* m = world.map->metaRoomAt(5400, 600);
+	if (!m)
+		m = world.map->getMetaRoom(0);
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return;
+	int have = 0;
+	std::vector<float> taken;
+	for (auto& a : world.agents)
+		if (isBloomPlant(a.get())) {
+			have++;
+			taken.push_back(a->x + a->getWidth() / 2.0f);
+		}
+	if (have >= 24)
+		return;
+	const int kind = s_bloomKind;
+	const int w = kind == 0 ? 64 : kind == 1 ? 60 : 44, h = kind == 0 ? 52 : kind == 1 ? 80 : 40;
+	for (int tries = 0; tries < 60; tries++) {
+		int c;
+		if (P->eden && (kind == 1 || rand_float(0, 1) < 0.7f))
+			c = (int)rand_uint32(4930, 5930) - P->mx; // the desert
+		else
+			c = (int)rand_uint32(0, P->W - 1);
+		if (c < w / 2 || c >= P->W - w / 2)
+			continue;
+		const float g = P->s0[c];
+		if (P->s0kind[c] != FLOOR || g >= P->H - 20 || g < 10 || !P->precip.get(c, (int)g - 4))
+			continue;
+		const int below = std::min(P->H - 1, (int)g + 14);
+		if (P->wind.get(c, below) || P->precip.get(c, below))
+			continue; // (not on a bridge or ledge)
+		bool flat = true;
+		for (int dx = -w / 3; dx <= w / 3 && flat; dx += 4)
+			flat = P->s0kind[c + dx] == FLOOR && std::fabs(P->s0[c + dx] - g) <= 4;
+		if (!flat)
+			continue;
+		bool wet = false;
+		for (auto& b : P->basins)
+			wet = wet || (c >= b.x0 - 10 && c <= b.x1 + 10);
+		if (wet)
+			continue;
+		const float wx = c + P->mx;
+		bool close = false;
+		for (float tx : taken)
+			close = close || std::fabs(tx - wx) < 70;
+		if (close)
+			continue;
+		int variant, genus, species;
+		const char* sprite;
+		if (kind == 0)
+			sprite = "zbwf", variant = (int)rand_uint32(0, 5), genus = 24, species = 210;
+		else if (kind == 1)
+			sprite = "zbcf", variant = (int)rand_uint32(0, 3), genus = 25, species = 210;
+		else {
+			sprite = "zbms", genus = 6;
+			const bool toxic = rand_float(0, 1) < 0.25f;
+			variant = toxic ? (int)rand_uint32(4, 5) : (int)rand_uint32(0, 3);
+			species = toxic ? 211 : 210;
+		}
+		const int frames = kind == 1 ? 24 : 36, base = variant * 6;
+		const int life = (int)rand_uint32(180, 360); // (steps of 10 s: half an hour to an hour)
+		// its foot a couple of px into the ground (owner, 2026-11-27)
+		const int px = (int)std::lround(wx - w / 2.0f), py = (int)std::lround(g + P->my - h + 4 + (kind == 1 ? 1 : 0));
+		engine.executeNetwork(fmt::format("inst new: simp {} {} 0 1100 0 setv cls2 2 {} {} setv attr 0 setv ov00 0 setv ov01 {} setv ov02 {} setv ov03 0 setv ov04 0 setv ov05 {} setv ov99 7461 pose {} mvto {} {} tick 100 slow\n",
+			sprite, frames, genus, species, life, base, kind, base, px, py));
+		return;
+	}
+}
+
+void bloomTick() {
+	// developer aid: OPENC2E_WEATHER_BLOOM=flowers|cactus|mushrooms starts
+	// that bloom at once, a plant every 2 s
+	static const char* force = devenv("OPENC2E_WEATHER_BLOOM");
+	static bool forced = false;
+	if (force && !forced && world.tickcount > 20) {
+		forced = true;
+		const std::string f = force;
+		s_bloomKind = f == "cactus" ? 1 : f == "mushrooms" ? 2 : 0;
+		s_bloomLeft = 14;
+		s_bloomNext = world.worldtickcount;
+	}
+	if (s_bloomLeft <= 0 || s_bloomKind < 0)
+		return;
+	const unsigned int now = world.worldtickcount;
+	if (now < s_bloomNext)
+		return;
+	plantOne();
+	s_bloomLeft--;
+	s_bloomNext = now + (force ? 20 : rand_uint32(120, 300));
+	if (s_bloomLeft <= 0)
+		s_bloomKind = -1;
+}
+
+// a basin's flood water, drawn up to its level: a bright edge where the light
+// catches, the storm sky in the surface, then muddy water, darker with depth,
+// checkered so what is behind and under it (a wading creature's legs) shows
+// (the approved mock-up's flood_patch, still)
+void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh) {
+	(void)vh;
+	const unsigned int now = world.worldtickcount;
+	for (auto& b : P->basins) {
+		if (b.x1 < vx || b.x0 > vx + vw)
+			continue;
+		// the mud a flood leaves, drying
+		if (b.mudUntil > now && b.rise <= 0) {
+			const float k = (float)(b.mudUntil - now) / std::max(1u, b.mudUntil - b.mudFrom);
+			for (int c = b.x0; c <= b.x1; c++) {
+				const int fy = (int)P->s0[c];
+				for (int y = fy - 1; y <= fy + 4; y++)
+					if (dither(c, y, 0.6f * k * (y <= fy + 1 ? 1.0f : 0.6f)))
+						surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), Color{62, 46, 30, 255});
+			}
+		}
+		if (b.rise <= 0.005f)
+			continue;
+		const int top = (int)std::lround(waterTop(b));
+		if (top >= (int)b.lowest)
+			continue;
+		if (b.picLevel != top || !b.pic) {
+			const int w = b.x1 - b.x0 + 1, h = (int)b.lowest - top + 3;
+			Image im = newImage(w, h);
+			bool any = false;
+			for (int c = b.x0; c <= b.x1; c++) {
+				const int fy = (int)P->s0[c];
+				if (fy <= top)
+					continue;
+				const int depth = fy - top;
+				for (int y = top; y <= fy + 1; y++) {
+					const int dd = y - top;
+					int r, g, bl;
+					float a;
+					if (dd < 1)
+						r = 168, g = 176, bl = 186, a = 1.0f;
+					else if (dd < 4)
+						r = 78, g = 86, bl = 100, a = 1.0f;
+					else {
+						// (brightened 1.6 times, as the approved wading mock-up's:
+						// darker, it read as a hole in the ground)
+						const float tt = std::min(1.0f, (dd - 4) / 24.0f);
+						r = (int)(1.6f * (58 * (1 - tt) + 22 * tt)), g = (int)(1.6f * (50 * (1 - tt) + 19 * tt)), bl = (int)(1.6f * (34 * (1 - tt) + 13 * tt));
+						a = 0.58f;
+					}
+					if (depth < 5)
+						a *= 0.6f;
+					if (!dither(c, y, a))
+						continue;
+					put(im, c - b.x0, y - top, r, g, bl);
+					any = true;
+				}
+				if (std::abs(fy - top) < 3)
+					put(im, c - b.x0, 0, 236, 232, 218); // (foam where it meets the ground)
+			}
+			b.pic = any ? picture("zeetures weather flood", {im}) : nullptr;
+			b.picLevel = top;
+		}
+		if (b.pic)
+			surface->renderCreaturesImage(*b.pic, 0, b.x0 - vx, top - vy);
+		// light moving on the surface
+		const float t = world.worldtickcount * 0.15f;
+		const int span = b.x1 - b.x0 + 1;
+		for (int k = 0; k < span / 40 + 1; k++) {
+			const int x = b.x0 + (int)std::fmod(t * 7.0f + k * 53.0f, (float)std::max(1, span - 8));
+			if ((int)P->s0[x] > top + 2 && (int)P->s0[std::min(b.x1, x + 6)] > top + 2)
+				surface->renderLine((float)(x - vx), (float)(top + 1 - vy), (float)(x + 6 - vx), (float)(top + 1 - vy), Color{214, 220, 230, 255});
+		}
+	}
+}
+
+void resetStage2() {
+	s_bloomKind = -1;
+	s_bloomLeft = 0;
+	for (auto& [name, P] : s_places)
+		for (auto& b : P.basins)
+			b.rise = 0, b.mudUntil = 0, b.fedSoon = false, b.pic = nullptr, b.picLevel = -1;
+}
+
+} // namespace
+
+float floodDepthAt(float x, float y) {
+	for (auto& [name, P] : s_places) {
+		if (!P.built)
+			continue;
+		float px = x - P.mx, py = y - P.my;
+		if (P.W > 0)
+			px = std::fmod(std::fmod(px, (float)P.W) + P.W, (float)P.W);
+		for (auto& b : P.basins) {
+			if (b.rise <= 0.005f || px < b.x0 || px > b.x1)
+				continue;
+			const float top = waterTop(b);
+			const float floor = P.s0[(int)px];
+			if (py > top && py < floor + 6)
+				return std::min(py, floor) - top;
+		}
+	}
+	return 0.0f;
+}
+
 void tick() {
 	if (engine.version != 2 || !world.map)
 		return;
@@ -1416,6 +1811,11 @@ void tick() {
 		if (s_mix <= 0) {
 			if (rainy(s_spell))
 				s_rainEndedAt = std::max(1u, world.worldtickcount);
+			// the desert bloom (weather stage 2)
+			if (s_spell == TORRENTIAL)
+				startBloom(true);
+			else if (s_spell == SHOWERS && rand_float(0, 1) < 0.4f)
+				startBloom(false);
 			bool h;
 			int s = pickSpell(h);
 			if (s_next >= 0) { // (the temple bell's call)
@@ -1443,6 +1843,8 @@ void tick() {
 					strike(*P, rand_float(0, 1) < 0.6f);
 	}
 	bellEggs(true);
+	floodTick();
+	bloomTick();
 }
 
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
@@ -1564,6 +1966,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			}
 		}
 	}
+
+	// flash floods (weather stage 2), under the falling rain
+	drawFloods(surface, P, vx, vy, vw, vh);
 
 	// the particles: keep as many as the weather wants in view
 	const size_t wantRain = (size_t)(rain * mix * area), wantSnow = (size_t)(snow * mix * area), wantHail = (size_t)(hailN * mix * area),
@@ -2094,6 +2499,8 @@ void save(std::ostream& out) {
 	if (s_until == 0)
 		return;
 	out << "weather-spell " << s_spell << " " << (s_hail ? 1 : 0) << " " << ticksLeft() << " " << s_mix << "\n";
+	if (s_bloomLeft > 0 && s_bloomKind >= 0)
+		out << "weather-bloom " << s_bloomKind << " " << s_bloomLeft << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& l) {
@@ -2107,6 +2514,15 @@ bool readLine(const std::string& key, std::istringstream& l) {
 			s_hail = h != 0;
 			s_until = world.worldtickcount + std::max(1u, left);
 			s_mix = std::clamp(mix, 0.0f, 1.0f);
+		}
+		return true;
+	}
+	if (key == "weather-bloom") {
+		int k = -1, left = 0;
+		if (l >> k >> left && k >= 0 && k <= 2 && left > 0) {
+			s_bloomKind = k;
+			s_bloomLeft = std::min(left, 14);
+			s_bloomNext = world.worldtickcount + 300;
 		}
 		return true;
 	}
