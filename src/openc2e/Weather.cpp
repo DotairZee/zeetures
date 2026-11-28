@@ -1708,16 +1708,21 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					const int dd = y - top;
 					int r, g, bl;
 					float a;
+					// (owner, 2026-11-27: "make the flood water lighter"): the
+					// storm sky in it, pale blue-grey, sparse, so the ground and
+					// what stands in it (legs, an egg) show through; a bright
+					// edge; muddy only in the last few px over the bed
+					const int fromBed = fy - y;
 					if (dd < 1)
-						r = 168, g = 176, bl = 186, a = 1.0f;
-					else if (dd < 4)
-						r = 78, g = 86, bl = 100, a = 1.0f;
+						r = 226, g = 232, bl = 240, a = 1.0f;
+					else if (dd < 3)
+						r = 170, g = 184, bl = 204, a = 0.7f;
+					else if (fromBed <= 3)
+						r = 128, g = 112, bl = 84, a = 0.45f;
 					else {
-						// (brightened 1.6 times, as the approved wading mock-up's:
-						// darker, it read as a hole in the ground)
-						const float tt = std::min(1.0f, (dd - 4) / 24.0f);
-						r = (int)(1.6f * (58 * (1 - tt) + 22 * tt)), g = (int)(1.6f * (50 * (1 - tt) + 19 * tt)), bl = (int)(1.6f * (34 * (1 - tt) + 13 * tt));
-						a = 0.58f;
+						const float tt = std::min(1.0f, (dd - 3) / 30.0f);
+						r = (int)(150 - 22 * tt), g = (int)(166 - 20 * tt), bl = (int)(188 - 16 * tt);
+						a = 0.30f + 0.10f * tt;
 					}
 					if (depth < 5)
 						a *= 0.6f;
@@ -1727,20 +1732,35 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					any = true;
 				}
 				if (std::abs(fy - top) < 3)
-					put(im, c - b.x0, 0, 236, 232, 218); // (foam where it meets the ground)
+					put(im, c - b.x0, 0, 244, 246, 250); // (foam where it meets the ground)
 			}
 			b.pic = any ? picture("zeetures weather flood", {im}) : nullptr;
 			b.picLevel = top;
 		}
 		if (b.pic)
 			surface->renderCreaturesImage(*b.pic, 0, b.x0 - vx, top - vy);
-		// light moving on the surface
+		// a glint moving on the surface, and, while it rains, rings where
+		// the drops strike it (each a few frames, then elsewhere)
 		const float t = world.worldtickcount * 0.15f;
 		const int span = b.x1 - b.x0 + 1;
 		for (int k = 0; k < span / 40 + 1; k++) {
 			const int x = b.x0 + (int)std::fmod(t * 7.0f + k * 53.0f, (float)std::max(1, span - 8));
 			if ((int)P->s0[x] > top + 2 && (int)P->s0[std::min(b.x1, x + 6)] > top + 2)
-				surface->renderLine((float)(x - vx), (float)(top + 1 - vy), (float)(x + 6 - vx), (float)(top + 1 - vy), Color{214, 220, 230, 255});
+				surface->renderLine((float)(x - vx), (float)(top - vy), (float)(x + 6 - vx), (float)(top - vy), Color{250, 252, 255, 255});
+		}
+		if (rainy(s_spell) && s_mix > 0.1f) {
+			const unsigned int slot = world.tickcount / 3;
+			const int rings = std::max(1, (int)(span / 25 * s_mix));
+			for (int k = 0; k < rings; k++) {
+				const uint32_t h = hash2((int)slot, k, 77 + b.x0);
+				const int x = b.x0 + 3 + (int)(h % (uint32_t)std::max(1, span - 10));
+				if ((int)P->s0[x] <= top + 3 || (int)P->s0[std::min(b.x1, x + 5)] <= top + 3)
+					continue;
+				const int age = (int)((h >> 12) % 3); // (wider as it spreads)
+				const Color ring{206, 216, 230, 255};
+				surface->renderLine((float)(x - age - vx), (float)(top + 1 - vy), (float)(x - vx), (float)(top + 1 - vy), ring);
+				surface->renderLine((float)(x + 3 - vx), (float)(top + 1 - vy), (float)(x + 3 + age - vx), (float)(top + 1 - vy), ring);
+			}
 		}
 	}
 }

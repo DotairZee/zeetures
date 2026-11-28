@@ -10,7 +10,8 @@ Each plant at six stages of its growth, frames stacked top to bottom
 
 Each picture stands its plant on its bottom row but two (the plant's
 foot): the scripts set it on the ground a couple of px low, as the owner
-asked for the mushrooms ("as if coming from a bit below the earth").
+asked for the mushrooms ("as if coming from a bit below the earth"). No
+shadow is drawn on the ground under them.
 
     python3 bloom.py OUT_DIR
 """
@@ -21,6 +22,12 @@ from PIL import Image, PngImagePlugin
 import bloom_lib as B
 
 STAGES = [0.12, 0.28, 0.46, 0.64, 0.82, 1.0]
+
+# no shadows on the ground under the plants (owner, 2026-11-27: "lose the
+# plant shadows"): the recipes' cast and contact shadows are left out; the
+# plants' own shading (darker at their feet) stays
+B.Canvas.shadow = lambda self, *a, **k: None
+B.Canvas.cast = lambda self, *a, **k: None
 
 
 def save(path, frames):
