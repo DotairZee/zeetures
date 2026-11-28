@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 849 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 855 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.53.0](#version-0530): 6 commits, 28 November 2026
 - [0.52.0](#version-0520): 2 commits, 28 November 2026
 - [0.51.0](#version-0510): 13 commits, 27 November 2026 to 28 November 2026
 - [0.50.0](#version-0500): 15 commits, 27 November 2026
@@ -130,6 +131,85 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.53.0
+
+Toys and food that end up in the stream under the waterwheel ride it round and out onto the ledge at the wheel's top, as creatures do, instead of being put back in the cave (a toy dog that walks by itself no longer goes round and round). Creatures under the temple's west end walk on the sand bank, not inside it, and no longer get stuck by the column. Floods sit behind the rock in front of them, fill the underground pockets right to their edges, run flush down the desert dune's bank, and leave joined, uneven mud. In the Owner's Kit family tree the writing stays sharp at every zoom, in pixel fonts; Ctrl and the wheel zoom in finer steps, and the wheel or two fingers move the tree in any direction.
+
+### 28 November 2026
+
+#### Version 0.53.0
+
+[`00eec49c`](https://github.com/DotairZee/zeetures/commit/00eec49ce5e8c1bc56b761a1c67175a403e97b45)
+
+#### Family tree: pixel fonts at every zoom instead of a plain sans
+
+[`50a57020`](https://github.com/DotairZee/zeetures/commit/50a57020497287a8d63ffc047cf62ef2022a6473)
+
+The plain sans broke the kits' pixel look. The tree's text is now drawn in
+the pixel font nearest the zoom in size, pixel for pixel: Fusion Pixel
+(the font of the world's own text, speech bubbles) at 8 and 10 px when
+zoomed out, the windows' own font at 100%, and Fusion Pixel at 8, 10 and
+12 px drawn twice the size, each pixel a square of four, at 16, 20 and 24
+px when zoomed in. Their Latin-1 letters are added to the interface's font
+picture once, beside the letters it already takes from the world's fonts.
+The sans loaded at start-up is gone.
+
+#### Owner's Kit family tree: sharp text at every zoom; Ctrl+wheel zooms, the wheel moves it
+
+[`83401681`](https://github.com/DotairZee/zeetures/commit/834016810e9a7d96f9543688579011480d5bcb6c)
+
+- The cards' text is drawn in a plain sans (the system's DejaVu Sans,
+  Liberation Sans or Arial) baked at every whole size from 6 to 28 px, at
+  the size nearest the zoom; the default pixel font, drawn at a fraction of
+  its size, broke up into illegible letters. Where none of those fonts is on
+  the system, the default font is scaled as before.
+- Ctrl and the wheel zoom, in 7% steps (15% before), about the pointer.
+- The wheel alone, or two fingers on a trackpad, move the tree in any
+  direction, as on the world; middle-drag still moves it.
+
+#### Flash floods: behind the scenery in front, flush with the banks, mud joined and uneven
+
+[`6202c3c0`](https://github.com/DotairZee/zeetures/commit/6202c3c01ea661b418e6d2f620292bb9d7b5d56f)
+
+- Floods are drawn among the objects, over creatures and the waterwheels
+  but under the scenery drawn in front of them from plane 8001 (the stream's
+  foreground rock, the stream bed's earth), so the underground lake's
+  pockets fill right to their edges behind the rock in front, with no gaps
+  at their sides; the V-shaped pocket reaches its own east wall (x 3005).
+- The desert gully's east dip runs on down its east bank when full, about
+  12 px dropping 5, dithering out, flush with the dune.
+- The desert dips' mud is joined: over the hump between them and on west
+  to x 5250, on the ground.
+- The mud left on the underground lake is uneven: thicker and thinner along
+  the shore, its top rising in clumps, a thin drip of silt here and there,
+  patchy; it covers the pockets' whole waterlines.
+- At the potion room's west end the water and its mud reach about 10 px
+  further up the tunnel's slope.
+
+#### Temple: the floor under the slab's west end is the sand bank's
+
+[`1e3a7ab8`](https://github.com/DotairZee/zeetures/commit/1e3a7ab8ee3de3f889351d562fe2f39f81065d5b)
+
+Room 313 (x 4058-4183, under the slab's west end) had a flat floor at the
+ground's y 632, but the painted sand bank there rises to y 582-595, as
+room 7's floor points had it before room 7 was cut short at x 4058. So
+creatures crossing it walked 40 px down inside the bank and showed in
+front of it. Its floor now follows the bank: y 591 at its west wall, 582 at
+the column's foot, 595 at the lift's shaft.
+
+#### Waterwheel stream: objects ride it too, instead of being set back in the cave
+
+[`3533ef3f`](https://github.com/DotairZee/zeetures/commit/3533ef3f83c235b11966baf4f124c6aef1a06626)
+
+Carryable objects in the channel, the rock room over it or the pit behind
+the wheel, not held by anyone, now take the creatures' ride, each with a
+carrier of its own: down the plank ramp, along the bed, round the wheel's
+rim and out onto the ledge at its top. They used to be set back on the
+cave's floor west of the lift shaft, so a toy dog that walks by itself
+walked back down the ramp and was set back, over and over. The carrier
+clears a rider's mark only on creatures, leaving objects' own variables
+alone.
 
 ## Version 0.52.0
 
