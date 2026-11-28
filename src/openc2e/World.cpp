@@ -1089,7 +1089,12 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
 	// render all the agents
+	bool floods = only_creature || cam != engine.camera.get(); // (drawn, or not to be)
 	for (auto render : renders) {
+		if (!floods && render->getZOrder() >= Weather::FLOOD_PLANE) {
+			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
+			floods = true;
+		}
 		if (!lit) {
 			auto* p = dynamic_cast<CompoundPart*>(render);
 			Agent* owner = p ? p->getParent() : nullptr;

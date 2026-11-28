@@ -66,6 +66,14 @@ void tick(); // each world tick
 // corner at world (adjustx, adjusty)
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
+// the flash floods, drawn among the objects (World::drawWorld): over
+// creatures and the waterwheels, under the scenery drawn in front of them
+// from FLOOD_PLANE up (a cave's front rock, a stream bed's earth; owner,
+// 2026-11-28: "the overlay ... should rest behind the front rock layer");
+// draw() leaves them out when this has drawn them this frame
+const unsigned int FLOOD_PLANE = 8001;
+void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
+
 // the heatwave's shimmer: whether the world should be drawn off-screen so
 // it can be (Engine::drawWorld), and the copy onto the window with the air
 // over the open ground wavering (the world drawn 1:1 into `world`, the view's

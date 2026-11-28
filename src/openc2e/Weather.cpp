@@ -205,6 +205,8 @@ struct Places {
 		bool softEnds = false; // each wet stretch thinning out over its last 12 px
 		int mudLine = -1; // a painted lake's waterline, for the scum of mud on it when drained
 		std::vector<uint8_t> lakeMud; // per column: mud on that line
+		std::vector<std::pair<int, int>> mudMore; // more mud past its ends, (x, the ground's y)
+		int tailE = 0, tailDrop = 0; // full, its water running on east down the bank: so many px, dropping so many
 	};
 	std::vector<Basin> basins;
 	std::vector<uint8_t> planks; // per column: its first surface is a bridge's or platform's planks
@@ -284,6 +286,30 @@ void addUnderground(Places& P, const uint8_t* px) {
 	const int W = P.W, H = P.H;
 	if (!P.eden || P.mx != 0 || P.my != 0 || !world.map)
 		return;
+	// the desert gully's two dips (owner, 2026-11-28, with marked frames of
+	// the flood video): the east one's water runs on down its east bank,
+	// about 12 px dropping 5, dithering out, so it is flush with the dune;
+	// their mud is joined, over the hump between them and on west to x 5250
+	{
+		Places::Basin *west = nullptr, *east = nullptr;
+		for (auto& b : P.basins)
+			if (!b.under && b.x0 <= 5400 && b.x1 >= 5400)
+				west = &b;
+			else if (!b.under && b.x0 <= 5600 && b.x1 >= 5600)
+				east = &b;
+		if (east)
+			east->tailE = 12, east->tailDrop = 5;
+		if (west) {
+			auto ground = [&](int x) { return P.s0kind[x] == FLOOR ? (int)P.s0[x] + 4 : -1; };
+			for (int x = 5250; x < west->x0; x++)
+				if (int y = ground(x); y >= 0)
+					west->mudMore.push_back({x, y});
+			if (east)
+				for (int x = west->x1 + 1; x < east->x0; x++)
+					if (int y = ground(x); y >= 0)
+						west->mudMore.push_back({x, y});
+		}
+	}
 	auto at = [&](int x, int y) { return px + (size_t(y) * W + x) * 3; };
 	auto blue = [&](int x, int y) {
 		const uint8_t* p = at(x, y);
@@ -423,21 +449,29 @@ void addUnderground(Places& P, const uint8_t* px) {
 			std::sort(near.begin(), near.end());
 			bed = near[near.size() / 2];
 		}
-		// the pockets east of the big lake, their openings over the water
-		auto vWest = [&](int y) { return 2900 + (std::clamp(y, 2300, LINE) - 2300) * 12 / 29; };
-		auto inOpening = [&](int x, int y) { return (x >= 2692 && x <= 2812) || (x >= vWest(y) && x <= 2996); };
-		for (int x = 2692; x <= 2996; x++)
-			if (!bedL.count(x) && (x <= 2812 || x >= 2900))
+		// the pockets east of the big lake, their openings over the water: the
+		// rock in front of their west sides is drawn over the floods (the
+		// stream's foreground rock, x 2594-2987, plane 9000: FLOOD_PLANE), so
+		// they reach in behind it; the V-shaped pocket's east wall (x 3005) is
+		// the background's own (owner, 2026-11-28: gaps circled at the
+		// pockets' edges)
+		auto inOpening = [&](int x, int) { return (x >= 2684 && x <= 2818) || (x >= 2884 && x <= 3005); };
+		for (int x = 2684; x <= 3005; x++)
+			if (!bedL.count(x) && inOpening(x, LINE))
 				bedL[x] = LINE + 2;
 
 		Places::Basin b;
 		b.under = true, b.level = 2314, b.start = LINE, b.x0 = 0, b.x1 = 3011;
-		b.fadeX0 = 44, b.fadeX1 = 120, b.mudLine = LINE;
+		b.fadeX0 = 34, b.fadeX1 = 110, b.mudLine = LINE;
 		for (int x = b.x0; x <= b.x1; x++) {
 			if (bedL.count(x)) { // the lake
 				b.bed.push_back(bedL[x]), b.wetAt.push_back(bedL[x]), b.lakeTop.push_back(LINE);
 			} else if (const int f = x < 2206 ? lineAt(x, 2270, 2345) : -1; f >= 0) { // the floor
-				b.bed.push_back(f + 4), b.wetAt.push_back(f), b.lakeTop.push_back(-1);
+				// (up the tunnel's slope at the west end, about 10 px further,
+				// water and mud: owner, 2026-11-28, "extend left by about 10
+				// pixel")
+				const int up = x < 86 ? (int)std::lround(6.0f * std::clamp((86 - x) / 30.0f, 0.0f, 1.0f)) : 0;
+				b.bed.push_back(f + 4 + up), b.wetAt.push_back(f + up), b.lakeTop.push_back(-1);
 			} else { // rock
 				b.bed.push_back((int)b.level - 1), b.wetAt.push_back(-1), b.lakeTop.push_back(-1);
 			}
@@ -449,29 +483,18 @@ void addUnderground(Places& P, const uint8_t* px) {
 			bool w = bedL.count(x) > 0;
 			for (int y = LINE; y < LINE + 4 && !w; y++)
 				w = watery(x, y) && P.lum[size_t(y) * W + x] > 20;
-			if (w && (x < 2630 || inOpening(x, LINE)))
+			if ((w && x < 2630) || inOpening(x, LINE))
 				b.lakeMud[x - b.x0] = 1;
 		}
 		// where water may be drawn: west of the pockets everywhere; in them,
-		// over the waterline only inside the openings, at and under it only
-		// on the painted water (grown by a pixel, so its edges are covered)
+		// only inside the openings (each column down to its bed)
 		finish(b);
 		Places::Basin& B = P.basins.back();
 		const int w = B.x1 - B.x0 + 1;
 		B.clip.assign(size_t(w) * B.gridH, 1);
-		auto onMask = [&](int x, int y) {
-			for (int dy = -1; dy <= 1; dy++)
-				for (int dx = -1; dx <= 1; dx++)
-					if (std::abs(dx) + std::abs(dy) <= 1) {
-						const int xx = x + dx, yy = y + dy;
-						if (xx >= LX0 && xx < LX1 && yy >= LY0 && yy < LY1 && mask[size_t(yy - LY0) * MW + xx - LX0])
-							return true;
-					}
-			return false;
-		};
 		for (int y = B.gridY; y < B.gridY + B.gridH; y++)
 			for (int x = 2630; x <= B.x1; x++)
-				B.clip[size_t(y - B.gridY) * w + x - B.x0] = y < LINE ? inOpening(x, y) : (onMask(x, y) || y <= LINE + 2);
+				B.clip[size_t(y - B.gridY) * w + x - B.x0] = inOpening(x, y);
 	}
 }
 
@@ -2108,16 +2131,31 @@ void drawFloods(RenderTarget* surface, Places* P, int vx0, int vy, int vw, int v
 			// the mud a flood leaves, drying
 			if (b.mudUntil > now && b.rise <= 0) {
 				const float k = (float)(b.mudUntil - now) / std::max(1u, b.mudUntil - b.mudFrom);
+				for (auto [c, fy] : b.mudMore) {
+					if (c < vx - 1 || c > vx + vw + 1)
+						continue;
+					for (int y = fy - 1; y <= fy + 4; y++)
+						if (dither(c, y, 0.6f * k * (y <= fy + 1 ? 1.0f : 0.6f)))
+							surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), Color{62, 46, 30, 255});
+				}
 				for (int c = cFrom; c <= cTo; c++) {
 					const int i = c - b.x0;
 					if (!b.lakeMud.empty() && b.lakeMud[i]) {
 						// a scum of silt on the painted lake's surface, thick,
 						// streaked dark and lighter (owner, 2026-11-28: on
 						// its surface, not above it, "and make it a bit more
-						// muddy")
-						for (int y = b.mudLine - 1; y < b.mudLine + 9; y++) {
-							const float a = y <= b.mudLine + 4 ? 0.9f : 0.9f - 0.16f * (y - b.mudLine - 4);
-							if (!dither(c, y, a * k))
+						// muddy"), uneven: thicker and thinner along the
+						// shore, its top edge rising in clumps, a thin drip
+						// of silt here and there ("a bit more variation--not
+						// just a straight thick line")
+						const int thick = 3 + (int)(8.0f * vnoise(c / 13.0f, 0.5f, 41));
+						const int rise = vnoise(c / 7.0f, 2.5f, 43) > 0.62f ? (vnoise(c / 3.0f, 4.5f, 47) > 0.5f ? 2 : 1) : 0;
+						const int drip = vnoise(c / 2.5f, 6.5f, 53) > 0.86f ? 3 + (int)(4.0f * vnoise(c / 1.5f, 8.5f, 59)) : 0;
+						for (int y = b.mudLine - 1 - rise; y < b.mudLine + thick + drip; y++) {
+							const int into = y - b.mudLine;
+							float a = into < thick - 2 ? 0.92f : into < thick ? 0.6f : 0.45f; // (its foot and the drips sparser)
+							a *= 0.75f + 0.5f * vnoise(c / 5.0f, y / 2.0f, 61); // (patchy)
+							if (!dither(c, y, std::min(1.0f, a) * k))
 								continue;
 							const float n = vnoise(c / 9.0f, y / 2.0f, 31);
 							const Color col = n < 0.45f ? tint(c, y, 52, 38, 24) : n < 0.8f ? tint(c, y, 78, 60, 38) : tint(c, y, 96, 78, 50);
@@ -2139,6 +2177,15 @@ void drawFloods(RenderTarget* surface, Places* P, int vx0, int vy, int vw, int v
 				continue;
 			if (b.pic)
 				surface->renderCreaturesImage(*b.pic, 0, b.x0 - vx, top - vy);
+			if (b.tailE > 0 && top <= (int)b.level + 1)
+				for (int i = 1; i <= b.tailE; i++) {
+					const int c = b.x1 + i, y0 = top + (b.tailDrop * i + b.tailE / 2) / b.tailE;
+					const float a = 0.9f * (1.0f - (float)i / (b.tailE + 1));
+					if (dither(c, y0, a))
+						surface->renderLine((float)(c - vx), (float)(y0 - vy), (float)(c - vx) + 0.5f, (float)(y0 - vy), Color{150, 160, 108, 255});
+					if (dither(c, y0 + 1, a * 0.85f))
+						surface->renderLine((float)(c - vx), (float)(y0 + 1 - vy), (float)(c - vx) + 0.5f, (float)(y0 + 1 - vy), Color{110, 120, 70, 255});
+				}
 			// a glint moving on the surface, and, while it rains, rings where
 			// the drops strike it (each a few frames, then elsewhere)
 			auto deepHere = [&](int x, int by) {
@@ -2802,6 +2849,18 @@ void tick() {
 	stage2Tick();
 }
 
+unsigned int s_floodsDrawnFrame = (unsigned int)-1;
+
+void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
+	if (engine.version != 2 || !on() || !surface || !m)
+		return;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	drawFloods(surface, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
+	s_floodsDrawnFrame = s_frame + 1; // (draw() counts this frame next)
+}
+
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	if (engine.version != 2 || !on() || !surface || !m)
 		return;
@@ -2922,8 +2981,10 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		}
 	}
 
-	// flash floods (weather stage 2), under the falling rain
-	drawFloods(surface, P, vx, vy, vw, vh);
+	// flash floods (weather stage 2), under the falling rain, unless already
+	// drawn among the objects this frame (drawFloodLayer)
+	if (s_floodsDrawnFrame != s_frame)
+		drawFloods(surface, P, vx, vy, vw, vh);
 
 	// stage 2 (owner, 2026-11-27): puddles on the open ground after rain, ice
 	// on small pools and frost on the grass and plants in a cold snap; each
