@@ -26,12 +26,14 @@
 #include "PointerAgent.h"
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "Room.h"
 #include "SkyTint.h"
+#include "madeart/MadeArt.h"
 #include "SoundManager.h"
 #include "World.h"
 #include "caosValue.h"
@@ -190,6 +192,7 @@ struct Places {
 		int picLevel = -1;
 	};
 	std::vector<Basin> basins;
+	std::vector<uint8_t> planks; // per column: its first surface is a bridge's or platform's planks
 };
 std::map<std::string, Places> s_places;
 
@@ -361,6 +364,7 @@ void build(Places& P, MetaRoom* m) {
 
 	// every surface in each column, and the first from the top
 	std::vector<std::vector<std::pair<float, uint8_t>>> cand(W);
+	std::vector<std::vector<float>> plankY(W); // (floors with open air under them)
 	for (int x = 0; x < W; x++) {
 		const float wx = (float)(x + P.mx);
 		for (Room* r : cols[x]) {
@@ -375,7 +379,12 @@ void build(Places& P, MetaRoom* m) {
 					int i = x - std::max(0, (int)r->x_left - P.mx);
 					if (i < 0 || i >= (int)run.size() || !run[i])
 						continue;
+					plankY[x].push_back(fy - (float)P.my);
 				}
+				// (Eden's rope bridges and walkways are planks even where the
+				// map has no doorway under them)
+				if (P.eden && (r->id == 4 || r->id == 5 || r->id == 6 || r->id == 138 || r->id == 193 || r->id == 218))
+					plankY[x].push_back(fy - (float)P.my);
 				cand[x].push_back({fy - (float)P.my, FLOOR});
 			} else if (r->type == 0) {
 				cand[x].push_back({ceilAt(*r, wx) - (float)P.my, ROOF});
@@ -436,11 +445,16 @@ void build(Places& P, MetaRoom* m) {
 	}
 	P.s0.assign(W, (float)H);
 	P.s0kind.assign(W, NONE);
+	P.planks.assign(W, 0);
 	for (int x = 0; x < W; x++)
 		if (!cand[x].empty()) {
 			auto best = *std::min_element(cand[x].begin(), cand[x].end());
 			P.s0[x] = best.first;
 			P.s0kind[x] = best.second;
+			if (best.second == FLOOR)
+				for (float py : plankY[x])
+					if (std::fabs(py - best.first) < 1.0f)
+						P.planks[x] = 1;
 		}
 	// the sweep for holes: a short run of surface standing high above its
 	// neighbours (a stray bit of floor up in a tree's crown) gives way to the
@@ -1195,6 +1209,13 @@ int s_bellRings = -1; // its OV10 last seen
 std::vector<std::pair<unsigned int, int>> s_ringTicks; // the latest rings: world tick, and the note tapped (-1 the rope)
 unsigned int s_stormBellUntil = 0, s_stormStrikeAt = 0, s_lastWeatherCall = 0;
 unsigned int s_rainEndedAt = 0, s_rainbowFrom = 0, s_rainbowUntil = 0, s_echoAt = 0;
+// where the rainbow stands (world): its foot's middle, the arc 1000 px round
+// it (the bell's over the temple; after rain, over open sky near the view)
+float s_rainbowX = 4662.0f, s_rainbowY = 1150.0f, s_rainbowR = 1000.0f; // (and its outer radius)
+std::set<unsigned int> s_rainbowSeen; // creatures it has gladdened (each once a rainbow)
+// stage 2 (owner, 2026-11-27): how full the puddles are and how much frost
+// lies (0-1, for the whole world)
+float s_puddle = 0.0f, s_frost = 0.0f;
 int s_lastTimeOfDay = -1;
 
 bool rainy(int s) {
@@ -1263,6 +1284,10 @@ void bellRung(int note) {
 	if ((showerEnding || showerEnded) && world.timeofday != 4 && now >= s_rainbowUntil) {
 		s_rainbowFrom = now;
 		s_rainbowUntil = now + 1500;
+		s_rainbowX = BELL_X;
+		s_rainbowY = 1150.0f;
+		s_rainbowR = 1000.0f;
+		s_rainbowSeen.clear();
 		fmt::print("* Weather: the temple bell brought a rainbow\n");
 	}
 	// the echo in the fog
@@ -1845,6 +1870,233 @@ float floodDepthAt(float x, float y) {
 	return 0.0f;
 }
 
+// ---- weather, stage 2 (owner, 2026-11-27: "let's start that and the rest of
+// weather, stage 2!"; reports/Weather proposal.md) -----------------------------
+// - Rainbows after rain: when a shower, storm or downpour ends in daylight,
+//   now and then (40%) a rainbow stands over open sky near the view for a
+//   few minutes (the bell's rainbow drawing); creatures awake that can see it
+//   feel a little glad (36, Need for Pleasure Decrease, 20, once each).
+// - Puddles: rain fills shallow puddles on flat open ground under the sky
+//   (not on rock, bridges' planks or platforms, nor under roofs); they dry
+//   over about four minutes after (faster in a heatwave). A thirsty creature
+//   standing in one drinks (50, Thirst Decrease).
+// - Frost: in a cold snap, frost gathers on the grass and plants along the
+//   open ground over two minutes, puddles freeze, and a thin skin of ice
+//   lies on water under the sky (across small pools, along the seas'
+//   shores); all go over three minutes after. (The ice is only seen: water
+//   stays water. Eden has no small pools under the sky, only its two seas.)
+// - The wind storm blows light loose things (toys, food, fruit, seeds) along
+//   the open ground eastward, a few px a second with gusts; their own
+//   physics stops them at walls; things in the air drift.
+float rainbowChance() {
+	static const float c = devenv("OPENC2E_WEATHER_RAINBOW") ? (float)atof(devenv("OPENC2E_WEATHER_RAINBOW")) : 0.4f;
+	return c;
+}
+
+// a rainbow over open sky near the view
+void rainbowAfterRain() {
+	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return;
+	const int mid = (int)(engine.camera->getX() + engine.camera->getWidth() / 2.0f) - P->mx;
+	for (int tries = 0; tries < 40; tries++) {
+		int c = ((mid + (int)rand_uint32(0, 3000) - 1500) % P->W + P->W) % P->W;
+		if (P->s0kind[c] != FLOOR || P->s0[c] < 350 || P->s0[c] > P->H - 300)
+			continue;
+		float out = SkyTint::outdoors(m, c + P->mx - 40, (int)P->s0[c] + P->my - 400, c + P->mx + 40, (int)P->s0[c] + P->my - 300);
+		if (out >= 0 && out < 0.6f)
+			continue;
+		const unsigned int now = std::max(1u, world.worldtickcount);
+		s_rainbowX = (float)(c + P->mx);
+		s_rainbowY = P->s0[c] + P->my + 250.0f; // (its feet fade out at the ground)
+		s_rainbowR = std::clamp(s_rainbowY - (float)P->my - 70.0f, 450.0f, 1000.0f); // (the whole bow under the top of the world)
+		s_rainbowFrom = now;
+		s_rainbowUntil = now + 1800;
+		s_rainbowSeen.clear();
+		fmt::print("* Weather: a rainbow after the rain, over x {:.0f}\n", s_rainbowX);
+		return;
+	}
+}
+
+// the ground a puddle may lie on, per background: flat open floor under the
+// sky that is solid (no open air below it, as under a bridge's planks)
+struct Puddle {
+	int x0 = 0, w = 0; // background's terms
+	int shore = 0; // ice: 0 a pool, frozen across; 1 a sea's west shore, 2 its east (fading to open water)
+};
+std::map<const Places*, std::vector<Puddle>> s_puddles;
+std::map<const Places*, std::vector<Puddle>> s_pools; // small pools under the sky (for ice)
+
+const std::vector<Puddle>& puddlesFor(const Places& P) {
+	auto it = s_puddles.find(&P);
+	if (it != s_puddles.end())
+		return it->second;
+	std::vector<char> ok(P.W, 0);
+	for (int x = 6; x < P.W - 6; x++) {
+		if (P.s0kind[x] != FLOOR || P.s0kind[x - 6] != FLOOR || P.s0kind[x + 6] != FLOOR)
+			continue;
+		if (P.planks[x] || P.planks[x - 6] || P.planks[x + 6])
+			continue;
+		if (P.eden && x + P.mx >= 4160 && x + P.mx <= 4310 && P.s0[x] + P.my < 420)
+			continue; // (the temple slab over the lift's shaft: the cage comes up through it)
+		const float y = P.s0[x];
+		if (y < 40 || y > P.H - 40 || std::fabs(P.s0[x + 6] - P.s0[x - 6]) > 3)
+			continue;
+		// solid: the room under the floor line is not open to the air above
+		const float wx = (float)(x + P.mx), wy = y + P.my;
+		std::shared_ptr<Room> above = world.map->roomAt(wx, wy - 6), below = world.map->roomAt(wx, wy + 8);
+		if (!above)
+			continue;
+		if (below && below != above && world.map->hasDoor(above, below) && world.map->getDoorPerm(above, below) >= 50)
+			continue;
+		// nor a dock or jetty over water
+		std::shared_ptr<Room> under = world.map->roomAt(wx, wy + 24);
+		if ((below && below->type == 2) || (under && under->type == 2))
+			continue;
+		ok[x] = 1;
+	}
+	std::vector<Puddle> out;
+	for (int x = 0; x < P.W;) {
+		if (!ok[x]) {
+			x++;
+			continue;
+		}
+		int e = x;
+		while (e < P.W && ok[e])
+			e++;
+		// puddles along the run, a hash's choice of size and spacing
+		for (int px = x + 8; px + 24 < e;) {
+			uint32_t h = hash2(px, 0, 77);
+			int w = 26 + (int)(h % 48);
+			if (px + w > e - 4)
+				w = e - 4 - px;
+			if (w >= 22)
+				out.push_back({px, w});
+			px += w + 110 + (int)((h >> 8) % 260);
+		}
+		x = e;
+	}
+	fmt::print("* Weather: {} places for puddles\n", out.size());
+	if (devenv("OPENC2E_WEATHER_STAGE2"))
+		for (auto& q : out)
+			fmt::print("* Weather: puddle at x {}-{}, y {:.0f}\n", q.x0 + P.mx, q.x0 + q.w + P.mx, P.s0[q.x0] + P.my);
+	return s_puddles[&P] = out;
+}
+
+const std::vector<Puddle>& poolsFor(const Places& P) {
+	auto it = s_pools.find(&P);
+	if (it != s_pools.end())
+		return it->second;
+	std::vector<Puddle> out;
+	for (int x = 0; x < P.W;) {
+		if (P.s0kind[x] != WATER) {
+			x++;
+			continue;
+		}
+		int e = x;
+		while (e < P.W && P.s0kind[e] == WATER && std::fabs(P.s0[e] - P.s0[x]) < 6)
+			e++;
+		if (e - x >= 20 && e - x <= 520) // (small pools: frozen across)
+			out.push_back({x, e - x, 0});
+		else if (e - x > 520) { // (a sea: ice along each shore)
+			out.push_back({x, 80, 1});
+			out.push_back({e - 80, 80, 2});
+		}
+		x = e;
+	}
+	fmt::print("* Weather: {} stretches of water under the sky to freeze\n", out.size());
+	return s_pools[&P] = out;
+}
+
+void stage2Tick() {
+	// developer aid: OPENC2E_WEATHER_STAGE2="puddles=0.8,frost=1,rainbow"
+	// starts them so (for stills); OPENC2E_WATCH_WIND prints what the wind
+	// storm blows along
+	static bool started = false;
+	if (!started) {
+		started = true;
+		if (const char* e = devenv("OPENC2E_WEATHER_STAGE2")) {
+			std::string s = e;
+			if (auto i = s.find("puddles="); i != std::string::npos)
+				s_puddle = (float)atof(s.c_str() + i + 8);
+			if (auto i = s.find("frost="); i != std::string::npos)
+				s_frost = (float)atof(s.c_str() + i + 6);
+		}
+	}
+	static bool rainbowAsked = devenv("OPENC2E_WEATHER_STAGE2") && std::string(devenv("OPENC2E_WEATHER_STAGE2")).find("rainbow") != std::string::npos;
+	if (rainbowAsked && world.tickcount >= 25) { // (once the view is where the stills want it)
+		rainbowAsked = false;
+		rainbowAfterRain();
+	}
+	static const bool watchWind = devenv("OPENC2E_WATCH_WIND") != nullptr;
+	const float rainNow = (s_spell == LIGHT_SHOWERS ? 0.3f : s_spell == SHOWERS ? 0.6f : s_spell == THUNDERSTORM ? 0.8f : s_spell == TORRENTIAL ? 1.0f : 0.0f) * s_mix;
+	if (rainNow > 0.05f)
+		s_puddle = std::min(1.0f, s_puddle + rainNow / 900.0f); // (about a minute and a half of heavy rain to fill)
+	else if (s_spell != SNOW)
+		s_puddle = std::max(0.0f, s_puddle - (s_spell == HEATWAVE ? 3.0f : 1.0f) / 2400.0f);
+	if (s_spell == SNOW && s_mix > 0.5f)
+		s_frost = std::min(1.0f, s_frost + 1.0f / 1200.0f);
+	else
+		s_frost = std::max(0.0f, s_frost - 1.0f / 1800.0f);
+	const unsigned int now = world.worldtickcount;
+	// creatures: drinking from puddles, gladdened by a rainbow
+	const bool rainbow = s_rainbowUntil && now < s_rainbowUntil && now - s_rainbowFrom > 60;
+	if (world.tickcount % 20 == 3 && (rainbow || s_puddle > 0.15f))
+		for (auto& a : world.agents) {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+			auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!c || a->isDying() || !c->isAlive())
+				continue;
+			const float cx = a->x + a->getWidth() / 2.0f, feet = a->y + a->getHeight();
+			if (rainbow && !c->isAsleep() && std::fabs(cx - s_rainbowX) < 1100 && feet < s_rainbowY && !s_rainbowSeen.count(a->getUNID())) {
+				s_rainbowSeen.insert(a->getUNID());
+				c->addChemical(36, 20);
+			}
+			if (s_puddle > 0.15f && c->getDrive(15) > 60) {
+				MetaRoom* m = world.map->metaRoomAt((unsigned int)cx, (unsigned int)feet);
+				Places* P = m ? placesFor(m) : nullptr;
+				if (!P)
+					continue;
+				const float px = cx - P->mx;
+				for (const Puddle& q : puddlesFor(*P)) {
+					const float half = q.w * 0.5f * std::sqrt(s_puddle), mid = q.x0 + q.w * 0.5f;
+					if (std::fabs(px - mid) <= half && std::fabs(feet - P->my - P->s0[(int)mid]) < 10) {
+						c->addChemical(50, 25);
+						break;
+					}
+				}
+			}
+		}
+	// the wind storm blows light loose things along
+	if (s_spell == WINDSTORM && s_mix > 0.3f) {
+		const float gust = 0.55f + 0.45f * std::sin(now * 0.07f) * std::sin(now * 0.023f + 1.0f);
+		for (auto& a : world.agents) {
+			if (!a || a->isDying() || a->family != 2 || a->carriedby || a->invehicle || !a->sufferphysics() || !a->suffercollisions())
+				continue;
+			const int cat = a->category;
+			if (cat != 13 && cat != 6 && cat != 25 && cat != 21)
+				continue;
+			const float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
+			MetaRoom* m = world.map->metaRoomAt((unsigned int)cx, (unsigned int)cy);
+			Places* P = m ? placesFor(m) : nullptr;
+			if (!P)
+				continue;
+			const int c = (((int)cx - P->mx) % P->W + P->W) % P->W, y = (int)cy - P->my;
+			if (y < 0 || y >= P->H || !P->wind.get(c, y))
+				continue;
+			if (a->falling)
+				a->velx = std::min(a->velx + 0.2f * gust * s_mix, 3.0f); // (drifting in the air)
+			else if (rand_float(0, 1) < 0.5f * gust * s_mix)
+			{
+				a->velx = gust > 0.8f ? 2.0f : 1.0f; // (nudged along the floor)
+				if (watchWind)
+					fmt::print("* WIND blows {} {} {} at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, a->x, a->y);
+			}
+		}
+	}
+}
+
 void tick() {
 	if (engine.version != 2 || !world.map)
 		return;
@@ -1880,8 +2132,12 @@ void tick() {
 	if (ending) {
 		s_mix = std::max(0.0f, s_mix - 1.0f / 300.0f);
 		if (s_mix <= 0) {
-			if (rainy(s_spell))
+			if (rainy(s_spell)) {
 				s_rainEndedAt = std::max(1u, world.worldtickcount);
+				// sometimes a rainbow after rain, in daylight (stage 2)
+				if (world.timeofday != 4 && world.worldtickcount >= s_rainbowUntil && rand_float(0, 1) < rainbowChance())
+					rainbowAfterRain();
+			}
 			// the desert bloom (weather stage 2)
 			if (s_spell == TORRENTIAL)
 				startBloom(true);
@@ -1916,6 +2172,7 @@ void tick() {
 	bellEggs(true);
 	floodTick();
 	bloomTick();
+	stage2Tick();
 }
 
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
@@ -2040,6 +2297,222 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 
 	// flash floods (weather stage 2), under the falling rain
 	drawFloods(surface, P, vx, vy, vw, vh);
+
+	// stage 2 (owner, 2026-11-27): puddles on the open ground after rain, ice
+	// on small pools and frost on the grass and plants in a cold snap; each
+	// drawn on the world's 4 px dither grid, made once per size and kept
+	if (s_puddle > 0.06f) {
+		static std::map<std::pair<size_t, int>, std::pair<int, std::shared_ptr<creaturesImage>>> pics; // (puddle, level) -> (top, picture)
+		static const Places* picsFor = nullptr;
+		if (picsFor != P) {
+			pics.clear();
+			picsFor = P;
+		}
+		const int level = std::clamp((int)std::lround(s_puddle * 10), 1, 10);
+		const bool frozen = s_frost > 0.3f; // (in a cold snap the puddles freeze)
+		const auto& list = puddlesFor(*P);
+		for (size_t i = 0; i < list.size(); i++) {
+			const Puddle& q = list[i];
+			const int w = std::max(8, (int)std::lround(q.w * 1.25f * std::sqrt(level / 10.0f)));
+			const int x0 = q.x0 + (q.w - w) / 2;
+			// (the view may be across the wrap: the copy nearest it)
+			int dx = x0 - vx;
+			if (dx < -P->W / 2)
+				dx += P->W;
+			else if (dx > P->W / 2)
+				dx -= P->W;
+			if (dx + w < 0 || dx > vw)
+				continue;
+			auto& slot = pics[{i, level + (frozen ? 100 : 0)}];
+			if (!slot.second) {
+				// a shallow pool lying on the ground: the sky in its lit near
+				// edge, darker toward its far rim, a few glints, and the earth
+				// wet and dark round it
+				const int WET = 7; // (wet ground beyond each end)
+				float top = 1e9f;
+				for (int x = -WET; x < w + WET; x++)
+					top = std::min(top, P->s0[((x0 + x) % P->W + P->W) % P->W]);
+				const int ty = (int)top - 3, IH = 14;
+				Image im = newImage(w + 2 * WET, IH);
+				for (int x = -WET; x < w + WET; x++) {
+					const int c = ((x0 + x) % P->W + P->W) % P->W, fy = (int)P->s0[c];
+					const float u = (x + 0.5f) / w * 2 - 1, e = std::sqrt(std::max(0.0f, 1 - u * u));
+					if (e <= 0) { // wet earth round it
+						const float d = std::min(std::fabs(x + 0.5f), std::fabs(x + 0.5f - w)) / WET;
+						for (int k = -1; k <= 1; k++)
+							if (dither(c, fy + k, 0.4f * (1 - d)))
+								put(im, x + WET, fy + k - ty, 74, 58, 46);
+						continue;
+					}
+					const int depth = 1 + (int)std::lround(3.4f * std::pow(e, 0.7f));
+					for (int k = -2; k <= depth; k++) {
+						const int y = fy + k;
+						float a;
+						int r, g, b;
+						if (k == -2) { // the wet earth along its back
+							a = 0.35f * e, r = 74, g = 58, b = 46;
+						} else if (k == -1) { // its lit edge: the sky in it
+							a = 0.8f * std::pow(e, 0.5f), r = 222, g = 230, b = 242;
+						} else if (k == depth) { // its dark near rim
+							a = 0.6f * e, r = 70, g = 62, b = 64;
+						} else {
+							const float v = (float)k / std::max(1, depth);
+							a = 0.97f * std::pow(e, 0.4f), r = (int)(176 - 50 * v), g = (int)(188 - 50 * v), b = (int)(214 - 44 * v);
+						}
+						if (frozen && k > -2) { // ice: paler, bluer, a frosted rim
+							r = k == -1 ? 240 : k == depth ? 150 : 208 - 14 * k;
+							g = k == -1 ? 246 : k == depth ? 170 : 222 - 12 * k;
+							b = k == -1 ? 252 : k == depth ? 192 : 238 - 8 * k;
+						}
+						if (!dither(c, y, a))
+							continue;
+						if (k >= -1 && k <= 0 && (hash2(c, 3, 91) % 7) == 0)
+							r = 248, g = 251, b = 255; // (a glint)
+						put(im, x + WET, y - ty, r, g, b);
+					}
+				}
+				slot = {ty, picture("zeetures weather puddle", {im})};
+			}
+			surface->renderCreaturesImage(*slot.second, 0, dx - 7, slot.first - vy);
+		}
+	}
+	if (s_frost > 0.06f) {
+		const int level = std::clamp((int)std::lround(s_frost * 10), 1, 10);
+		// ice on the small pools under the sky
+		static std::map<std::pair<size_t, int>, std::pair<int, std::shared_ptr<creaturesImage>>> ice;
+		static const Places* iceFor = nullptr;
+		if (iceFor != P) {
+			ice.clear();
+			iceFor = P;
+		}
+		const auto& pools = poolsFor(*P);
+		for (size_t i = 0; i < pools.size(); i++) {
+			const Puddle& q = pools[i];
+			int dx = q.x0 - vx;
+			if (dx < -P->W / 2)
+				dx += P->W;
+			else if (dx > P->W / 2)
+				dx -= P->W;
+			if (dx + q.w < 0 || dx > vw)
+				continue;
+			auto& slot = ice[{i, level}];
+			if (!slot.second) {
+				const int ty = (int)P->s0[q.x0] - 3, H = 8;
+				Image im = newImage(q.w, H);
+				const float L = level / 10.0f;
+				for (int x = 0; x < q.w; x++) {
+					const int c = (q.x0 + x) % P->W, fy = (int)P->s0[c];
+					const float end = q.shore == 1 ? std::clamp(1.0f - x / (float)q.w, 0.0f, 1.0f) * std::clamp(x / 4.0f, 0.0f, 1.0f)
+									  : q.shore == 2 ? std::clamp((x + 1) / (float)q.w, 0.0f, 1.0f) * std::clamp((q.w - 1 - x) / 4.0f, 0.0f, 1.0f)
+													 : std::clamp(std::min(x, q.w - 1 - x) / 10.0f, 0.0f, 1.0f);
+					const bool crack = (hash2(c / 9, 5, 93) % 5) == 0 && (c % 9) == (int)(hash2(c / 9, 6, 93) % 9);
+					for (int k = -2; k <= 2; k++) {
+						float a = (k == -2 ? 0.55f : k == 2 ? 0.45f : 0.92f) * L * end;
+						if (!dither(c, fy + k, a))
+							continue;
+						int r = 202, g = 224, b = 240;
+						if (k == -2)
+							r = 238, g = 246, b = 252;
+						else if (k == 2)
+							r = 160, g = 190, b = 216;
+						if (crack && k > -2)
+							r = 120, g = 150, b = 182;
+						put(im, x, fy + k - ty, r, g, b);
+					}
+				}
+				slot = {ty, picture("zeetures weather ice", {im})};
+			}
+			surface->renderCreaturesImage(*slot.second, 0, dx, slot.first - vy);
+		}
+		// frost on the grass and plants along the open ground: the green of
+		// the painted plants whitened, thickest at the ground and thinning out
+		// 70 px above it
+		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> frostTiles;
+		static std::map<std::pair<int, int>, std::vector<float>> frostShare;
+		static std::map<std::pair<int, int>, std::vector<std::array<uint8_t, 3>>> frostColour;
+		static const Places* frostFor = nullptr;
+		if (frostFor != P) {
+			frostTiles.clear();
+			frostShare.clear();
+			frostColour.clear();
+			frostFor = P;
+		}
+		const int T = 256;
+		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
+			for (int tx = (int)std::floor(vx / (float)T); tx <= (int)std::floor((vx + vw) / (float)T); tx++) {
+				auto& slot = frostTiles[{tx, ty}];
+				if (slot.first == level)
+					goto drawFrost;
+				{
+					auto sh = frostShare.find({tx, ty});
+					if (sh == frostShare.end()) {
+						std::vector<float> share(size_t(T) * T, 0.0f);
+						std::vector<std::array<uint8_t, 3>> colour(size_t(T) * T);
+						bool anyGround = false;
+						for (int xx = 0; xx < T && !anyGround; xx++) {
+							const int c = ((tx * T + xx) % P->W + P->W) % P->W;
+							anyGround = P->s0kind[c] == FLOOR && P->s0[c] >= ty * T - 4 && P->s0[c] < ty * T + T + 74;
+						}
+						if (anyGround) {
+							// (the background's colours for this tile: one read)
+							const int bx0 = ((tx * T) % P->W + P->W) % P->W;
+							MadeArt::Rgba bg = MadeArt::backgroundRegion(bx0, ty * T, std::min(P->W, bx0 + T), std::min(P->H, ty * T + T));
+							for (int xx = 0; xx < T && bg.w; xx++) {
+								const int c = ((tx * T + xx) % P->W + P->W) % P->W;
+								if (P->s0kind[c] != FLOOR || xx >= bg.w)
+									continue;
+								const int fy = (int)P->s0[c];
+								for (int y = std::max(ty * T, fy - 70); y <= std::min(ty * T + T - 1, fy + 3); y++) {
+									const int yy = y - ty * T;
+									if (yy >= bg.h || !P->precip.get(c, std::max(0, std::min(y, fy - 1))))
+										continue;
+									const uint8_t* px = bg.at(xx, yy);
+									const int r = px[0], g = px[1], b = px[2];
+									// (green leaves and grass only: not sand, rock or
+									// their olive shadows, which came out as sheets)
+									const bool plant = g >= r + 4 && g >= b + 24 && g > 50;
+									if (!plant)
+										continue;
+									share[size_t(yy) * T + xx] = std::pow(std::clamp(1.0f - (fy - y) / 70.0f, 0.0f, 1.0f), 1.8f); // (thick at the ground, thinning fast)
+									// the frosted colour: the leaf itself, whitened
+									colour[size_t(yy) * T + xx] = {(uint8_t)(r + (236 - r) * 0.6f), (uint8_t)(g + (244 - g) * 0.6f), (uint8_t)(b + (252 - b) * 0.6f)};
+								}
+							}
+						}
+						if (devenv("OPENC2E_WEATHER_STAGE2")) {
+							int n = 0;
+							for (float f : share)
+								n += f > 0;
+							if (n > 200)
+								fmt::print("* Weather: frost on {} px of tile {},{}\n", n, tx * T + P->mx, ty * T + P->my);
+						}
+						frostColour[{tx, ty}] = std::move(colour);
+						sh = frostShare.emplace(std::make_pair(tx, ty), std::move(share)).first;
+					}
+					const auto& col = frostColour[{tx, ty}];
+					Image im = newImage(T, T);
+					bool any = false;
+					const float a = 0.6f * level / 10.0f;
+					for (int yy = 0; yy < T; yy++)
+						for (int xx = 0; xx < T; xx++) {
+							const float k = sh->second[size_t(yy) * T + xx];
+							if (k <= 0 || !dither(xx, yy, a * k))
+								continue;
+							const bool sparkle = (hash2(tx * T + xx, ty * T + yy, 97) % 41) == 0;
+							const auto& fc = col[size_t(yy) * T + xx];
+							if (sparkle)
+								put(im, xx, yy, 255, 255, 255);
+							else
+								put(im, xx, yy, fc[0], fc[1], fc[2]);
+							any = true;
+						}
+					slot = {level, any ? picture("zeetures weather frost", {im}) : nullptr};
+				}
+			drawFrost:
+				if (slot.second)
+					surface->renderCreaturesImage(*slot.second, 0, tx * T - vx, ty * T - vy);
+			}
+	}
 
 	// the particles: keep as many as the weather wants in view
 	const size_t wantRain = (size_t)(rain * mix * area), wantSnow = (size_t)(snow * mix * area), wantHail = (size_t)(hailN * mix * area),
@@ -2318,12 +2791,17 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		const int level = (int)std::lround(ramp * 10);
 		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> rbTiles;
 		static const Places* rbFor = nullptr;
-		if (rbFor != P) {
+		static float rbX = -1, rbY = -1;
+		static float rbR = -1;
+		if (rbFor != P || rbX != s_rainbowX || rbY != s_rainbowY || rbR != s_rainbowR) {
+			rbR = s_rainbowR;
 			rbTiles.clear();
 			rbFor = P;
+			rbX = s_rainbowX;
+			rbY = s_rainbowY;
 		}
 		const int T = 256;
-		const float CX = BELL_X - P->mx, CY = 1150.0f - P->my, RO = 1000.0f, BAND = 9.0f;
+		const float CX = s_rainbowX - P->mx, CY = s_rainbowY - P->my, RO = s_rainbowR, BAND = 9.0f;
 		const float RI = RO - 7 * BAND;
 		static const int bands[7][3] = {{232, 64, 60}, {242, 150, 52}, {244, 228, 84}, {92, 200, 92}, {72, 132, 232}, {92, 80, 200}, {150, 84, 204}};
 		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
