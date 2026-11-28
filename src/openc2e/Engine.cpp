@@ -509,7 +509,7 @@ void Engine::drawWorld() {
 	}
 }
 
-static const float zoom_levels[] = {0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
+static const float zoom_levels[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
 
 void Engine::setZoom(float z, int anchorx, int anchory) {
 	if (version > 2 || z == zoom)

@@ -461,7 +461,7 @@ static bool s_set_aside_was_paused = false;
 		// not in C2's menu; openc2e addition (owner, 2026-11-09)
 		if (ImGui::MenuItem("Zoom In", "Ctrl+Wheel", false, engine.zoom < 3.0f))
 			engine.zoomStep(1);
-		if (ImGui::MenuItem("Zoom Out", "Ctrl+Wheel", false, engine.zoom > 0.5f))
+		if (ImGui::MenuItem("Zoom Out", "Ctrl+Wheel", false, engine.zoom > 0.25f))
 			engine.zoomStep(-1);
 		if (ImGui::MenuItem(fmt::format("Actual Size ({:.0f}%)###actualsize", engine.zoom * 100).c_str(), "Ctrl+0", false, engine.zoom != 1.0f))
 			engine.setZoom(1.0f);
@@ -1485,7 +1485,7 @@ void DrawC2Toolbar() {
 		// Ctrl+wheel and the View menu)
 		ImGui::Text("Zoom:");
 		ImGui::SetNextItemWidth(70);
-		static const float s_zooms[] = {0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
+		static const float s_zooms[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
 		std::string zoomLabel = fmt::format("{:.0f}%", engine.zoom * 100);
 		if (ImGui::BeginCombo("##Zoom", zoomLabel.c_str())) {
 			for (float z : s_zooms)

@@ -47,7 +47,7 @@ Your letters go to the world unless a box in a kit or a window has the keyboard.
 Albia is much larger than the window, and it has no ends: go far enough east and you come back in the west.
 
 - **Moving the view:** the wheel, the arrow keys, the middle button, or the scroll bars.
-- **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 50% to 300%.
+- **Zooming:** Ctrl and wheel, a pinch, the Zoom list on the Favourites toolbar, or the View menu; from 25% to 300%.
 - **Next:** the toolbar's Next button selects the next creature and goes to it. The Creatures menu lists every living creature by name.
 - **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it.
 - **Halo:** shows a halo over the selected creature, so that you can find it in a crowd.
@@ -166,7 +166,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 
 - **Speech History:** what creatures and you have said lately, newest first. Choose a line, and the lips button has the hand say it again.
 - **Places:** your favourite places, and + to add one.
-- **Zoom:** from 50% to 300%.
+- **Zoom:** from 25% to 300%.
 - **Speed:** how fast the world runs. The arrows change it by 0.5, or type a number from 0.5 to 10. A busy world may not reach the speed you ask for, and the tooltip says what it does reach.
 
 ## The status bar and notices
@@ -876,7 +876,7 @@ Take a photo frames the creature where it stands, without the others. Click a sm
 
 A family tree with photos: parents, grandparents, children, and grandchildren, living and dead.
 
-- **Wheel** to zoom, **middle button** to move, and the button to fit the whole tree.
+- **Ctrl and wheel** to zoom, **wheel, two fingers or the middle button** to move, and the button to fit the whole tree.
 - **Click a photo** to see it large, and page through that creature's photos with the arrows or thumbnails. Back, Esc, or a click outside returns.
 - **Go,** on a living creature's card, selects it and goes to it.
 
