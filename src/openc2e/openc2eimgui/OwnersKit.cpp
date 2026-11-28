@@ -1453,7 +1453,15 @@ static void FamilyPage() {
 	ImGui::BeginChild("tree", ImVec2(viewW + (barY ? bar : 0), viewH + (barX ? bar : 0)), false, flags);
 	if (zoomed)
 		ImGui::SetScrollY(s_zoomTreeScroll);
-	ImGui::SetWindowFontScale(k);
+	// the cards' text in the plain sans at the whole size nearest the zoom,
+	// sharp at every zoom (owner, 2026-11-28: the default font, drawn at a
+	// fraction of its size, "gets illegible when you zoom in and out"); the
+	// default font scaled where the system has no such font
+	ImFont* zoomFont = ImGuiUtils::ZoomFont(13.0f * k);
+	if (zoomFont)
+		ImGui::PushFont(zoomFont);
+	else
+		ImGui::SetWindowFontScale(k);
 	ImVec2 start = ImGui::GetCursorScreenPos();
 	ImVec2 o = start + ImVec2((contentW - L.width * k) / 2, 0);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -1484,16 +1492,29 @@ static void FamilyPage() {
 		}
 	ImGui::SetCursorScreenPos(start);
 	ImGui::Dummy(ImVec2(contentW, contentH));
-	ImGui::SetWindowFontScale(1);
+	if (zoomFont)
+		ImGui::PopFont();
+	else
+		ImGui::SetWindowFontScale(1);
 	if (zoomed) {
 		ImVec2 r0 = ImGui::GetWindowPos(), r1 = r0 + ImGui::GetWindowSize();
 		familyZoom(r0, r1);
 	} else {
 		s_zoomTreeScroll = ImGui::GetScrollY();
 		bool over = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
-		// the mouse wheel zooms, keeping the spot under the pointer in place
-		if (over && io.MouseWheel != 0) {
-			float nk = std::clamp(std::round(k * (io.MouseWheel > 0 ? 1.15f : 1 / 1.15f) * 20) / 20, 0.25f, 2.0f);
+		// Ctrl and the wheel zoom, keeping the spot under the pointer in place,
+		// in small steps (7% a notch; a trackpad's pinch-scroll by its own
+		// amount); the wheel alone, or two fingers on a trackpad, move the
+		// tree in any direction, as on the world (owner, 2026-11-28: "zoom in
+		// and out here a little more slowly, and by holding ctrl+scroll. two
+		// fingers should pan in all directions, like the map")
+		if (over && !io.KeyCtrl && (io.MouseWheel != 0 || io.MouseWheelH != 0)) {
+			const float speed = 51.0f; // (the world's own)
+			ImGui::SetScrollX(ImGui::GetScrollX() - io.MouseWheelH * speed);
+			ImGui::SetScrollY(ImGui::GetScrollY() - io.MouseWheel * speed);
+		}
+		if (over && io.KeyCtrl && io.MouseWheel != 0) {
+			float nk = std::clamp(std::round(k * std::pow(1.07f, io.MouseWheel) * 100) / 100, 0.25f, 2.0f);
 			if (nk != k) {
 				ImVec2 view0 = ImGui::GetWindowPos() + ImGui::GetStyle().WindowPadding;
 				ImVec2 mouse = io.MousePos - view0;
@@ -1521,7 +1542,7 @@ static void FamilyPage() {
 	ImGui::EndChild();
 	// a hint, and the zoom as a percentage on the right
 	ImGui::TextDisabled(zoomed ? "Arrows or thumbnails: other photos. Back, Esc or a click outside: the tree."
-							   : "Click a photo to see it big. Wheel: zoom; middle-drag: move.");
+							   : "Click a photo to see it big. Ctrl+wheel: zoom. Wheel: move.");
 	if (!zoomed) {
 		const float sliderW = 150;
 		ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - sliderW - 50));

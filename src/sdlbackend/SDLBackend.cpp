@@ -116,6 +116,35 @@ static void ImGuiInit(SDL_Window* window, SDL_Renderer* renderer) {
 			break;
 		}
 	}
+	// and a plain sans at every whole size from 6 to 28 px, for text that
+	// zooms (the Owner's Kit's family tree: owner, 2026-11-28, the default
+	// font drawn at a fraction of its size "gets illegible when you zoom in
+	// and out"), each drawn at its own size, named "zoom N"
+	// (ImGuiUtils::ZoomFont finds the nearest)
+	{
+		static const char* candidates[] = {
+			"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+			"/usr/share/fonts/TTF/DejaVuSans.ttf",
+			"/usr/share/fonts/dejavu/DejaVuSans.ttf",
+			"/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+			"/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+			"/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf",
+			"C:\\Windows\\Fonts\\arial.ttf",
+			"/System/Library/Fonts/Supplemental/Arial.ttf",
+		};
+		for (const char* path : candidates) {
+			if (!std::filesystem::exists(path))
+				continue;
+			for (int size = 6; size <= 28; size++) {
+				ImFontConfig cfg;
+				cfg.OversampleH = cfg.OversampleV = 1;
+				cfg.PixelSnapH = true;
+				snprintf(cfg.Name, sizeof(cfg.Name), "zoom %d", size);
+				io.Fonts->AddFontFromFileTTF(path, (float)size, &cfg);
+			}
+			break;
+		}
+	}
 
 	uploadImGuiFontTexture();
 }

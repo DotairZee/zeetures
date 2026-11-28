@@ -82,6 +82,16 @@ ImFont* NurseryFont(int size) {
 	return nullptr;
 }
 
+ImFont* ZoomFont(float px) {
+	const int want = std::clamp((int)std::lround(px), 6, 28);
+	char name[40];
+	snprintf(name, sizeof(name), "zoom %d", want);
+	for (ImFont* f : ImGui::GetIO().Fonts->Fonts)
+		if (f->ConfigData && strcmp(f->ConfigData->Name, name) == 0)
+			return f;
+	return nullptr;
+}
+
 void DisabledButton(const char* text) {
 	ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
 	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
