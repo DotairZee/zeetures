@@ -120,6 +120,7 @@ struct Signature {
 std::vector<Channel> channels;
 std::vector<Rule> rules;
 std::vector<PlaceEmission> placeEmissions;
+std::vector<PlaceEmission> weatherEmissions;
 std::vector<MarkOn> marks;
 bool loaded = false;
 // which channels each agent (by UNID) gave off in the last step
@@ -799,8 +800,14 @@ void tick() {
 			if (r.kind == Rule::Emit && matches(r.who, a.get(), c) && holds(r.when, a.get(), c))
 				lay(a.get(), r.channel, r.strength);
 	}
-	// laid at places (Kinds.h: ettins' hoard spots)
-	for (auto& pe : placeEmissions) {
+	// laid at places (Kinds.h: ettins' hoard spots), and by the weather
+	std::vector<PlaceEmission*> lays;
+	for (auto& pe : placeEmissions)
+		lays.push_back(&pe);
+	for (auto& pe : weatherEmissions)
+		lays.push_back(&pe);
+	for (PlaceEmission* ppe : lays) {
+		PlaceEmission& pe = *ppe;
 		int ch = channelIndex(pe.scent);
 		std::shared_ptr<Room> room = ch >= 0 ? world.map->roomAt(pe.x, pe.y) : nullptr;
 		if (room && room->scentnext.size() >= n)
@@ -903,6 +910,10 @@ std::vector<Urge> urgesFor(Agent* creature, oldCreature* c) {
 
 void setPlaceEmissions(const std::vector<PlaceEmission>& e) {
 	placeEmissions = e;
+}
+
+void setWeatherEmissions(const std::vector<PlaceEmission>& e) {
+	weatherEmissions = e;
 }
 
 void markFor(Agent* a, const std::string& scent, float strength, unsigned int ticks) {

@@ -17,6 +17,7 @@
  *
  */
 
+#include "Weather.h"
 #include "Profile.h"
 #include "common/devenv.h"
 #include "creatures/Pheromones.h"
@@ -582,6 +583,14 @@ void Creature::chooseAgents() {
 	// the eye point once, not for every object (performance, 2026-11-13)
 	float ex, ey;
 	eyePoint(parentagent, ex, ey);
+	// fog (WeatherCreatures.cpp): it sees less far while it looks round
+	const float fullRange = parentagent->range;
+	parentagent->range = fullRange * Weather::sightFactor(parentagent);
+	struct RangeBack {
+		Agent* a;
+		float r;
+		~RangeBack() { a->range = r; }
+	} rangeBack{parentagent, fullRange};
 	for (auto& a : world.agents) {
 		if (!a)
 			continue;

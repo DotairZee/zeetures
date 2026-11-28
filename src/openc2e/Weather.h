@@ -25,6 +25,8 @@
 
 class MetaRoom;
 class RenderTarget;
+class Room;
+class Agent;
 
 namespace Weather {
 
@@ -70,6 +72,29 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 // top left corner at world camx, camy, scaled by zoom)
 bool shimmering();
 void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
+
+// ---- the weather's effects on creatures (WeatherCreatures.cpp; owner,
+// 2026-11-27: "build those weather effects on creatures") ----
+// how far in the spell is (0 to 1), and the world tick it ends
+float mixNow();
+unsigned int spellEnds();
+// under the open sky there (rain, hail and snow reach it)
+bool openSky(float wx, float wy);
+// the share of a room under the open sky (0-1)
+float roomOpenness(Room* r);
+// each world tick: wetting and drying, cold, heat, hail, storms, huddling
+void tickCreatures();
+// how wet a creature is (0-1), and how it looks for it: 0 dry, 1 damp, 2
+// soaked (drawn darker: SkeletalCreature)
+float wetness(Agent* creature);
+int wetLook(Agent* creature);
+// the room's pull toward the weather's warmth or cold (World::tickClimate):
+// true and a target and a share of the gap a step, or false
+bool climatePull(Room* r, float& target, float& pull);
+// the weather's effect on a creature's walking pace (heat, and walking into
+// or with the wind), and on how far it sees (fog)
+float paceFactor(Agent* creature, bool east);
+float sightFactor(Agent* creature);
 
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);

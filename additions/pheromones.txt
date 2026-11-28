@@ -275,3 +275,11 @@ end personalities
 # creature goes to a toy. A bell rung over and over, they get used to.
 scent bell spread 0.24 fade 0.03 habituate 3000
 any@child-old smell bell follow for bored 1 when awake
+#
+# Shelter from the weather (WeatherCreatures.cpp; owner, 2026-11-27): in rain,
+# hail and snow, rooms under the open sky smell of it, the more the more open
+# they are, and creatures awake move away from it toward rooms with a roof,
+# as they would to get warm. It hardly spreads and soon fades, so it stays
+# where the weather is.
+scent rain spread 0.04 fade 0.25
+any smell rain avoid for cold 1 when awake

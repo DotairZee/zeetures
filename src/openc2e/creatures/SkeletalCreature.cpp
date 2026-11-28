@@ -27,6 +27,7 @@
 	* sanity checks: eg check that sprites have enough frames at load time
 */
 
+#include "Weather.h"
 #include "Profile.h"
 #include "common/devenv.h"
 #include "SkeletalCreature.h"
@@ -750,6 +751,10 @@ void SkeletalCreature::skeletonInit() {
 			images[i] = world.gallery->tinged(world.gallery->muted(images[i], 0.25f, 0.55f), 255, 245, 190, 0.35f);
 		else if (look == Lightning::PALLID)
 			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 110, 160, 105, 0.7f), 0.15f, 0.0f);
+		// wet (WeatherCreatures.cpp: rain, or water): darker, a little
+		// richer, as soaked fur and skin are, until it dries
+		if (int wet = Weather::wetLook(this); wet > 0)
+			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 24, 22, 30, 0.14f * wet), -0.08f * wet, 0.0f);
 	}
 }
 
@@ -2037,7 +2042,8 @@ bool SkeletalCreature::walkSteps(float share) {
 	float energy = 1.0f;
 	if (auto* oc = dynamic_cast<oldCreature*>(creature))
 		energy = oc->temperament.factor(ENERGY, 0.12f);
-	const float pace = stagePace((int)creature->getStage()) * energy * share * Lightning::paceFactor(this) * (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
+	const float pace = stagePace((int)creature->getStage()) * energy * share * Lightning::paceFactor(this) * (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)) // (dazed, or its brain's age showing: slow)
+		* Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
 	bool stepped = false;
 	paceCredit += pace;
 	while (paceCredit >= 1.0f) {

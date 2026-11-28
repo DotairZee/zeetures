@@ -1379,6 +1379,7 @@ void bellEggs(bool weatherOn) {
 void tick() {
 	if (engine.version != 2 || !world.map)
 		return;
+	tickCreatures(); // (getting wet in water needs no weather)
 	if (!on()) {
 		if (s_suppressed)
 			holdOffStockWeather(false);
@@ -2033,6 +2034,57 @@ void shimmer(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, in
 					window->blitRenderTargetPart(drawn, Rect2f((float)a, (float)y, (float)(b - a), (float)ROW), Rect2f((a + dx) * zoom, y * zoom, (b - a) * zoom, ROW * zoom));
 		}
 	}
+}
+
+// ---- for the weather's effects on creatures (WeatherCreatures.cpp) ----------
+
+float mixNow() {
+	return s_mix;
+}
+
+unsigned int spellEnds() {
+	return s_until;
+}
+
+bool openSky(float wx, float wy) {
+	MetaRoom* m = world.map ? world.map->metaRoomAt((unsigned int)std::max(0.0f, wx), (unsigned int)std::max(0.0f, wy)) : nullptr;
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return false;
+	const int x = (int)wx - P->mx, y = (int)wy - P->my;
+	if (x < 0 || y < 0 || x >= P->W || y >= P->H)
+		return false;
+	return P->precip.get(x, y);
+}
+
+float roomOpenness(Room* r) {
+	// the share of the room under the open sky, sampled every 8 px; kept
+	// per room until the places are worked out again
+	static std::map<const Room*, float> known;
+	static const Places* knownFor = nullptr;
+	if (!r)
+		return 0;
+	MetaRoom* m = world.map->metaRoomAt((r->x_left + r->x_right) / 2, (r->y_left_ceiling + r->y_left_floor) / 2);
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return 0;
+	if (knownFor != P) {
+		known.clear();
+		knownFor = P;
+	}
+	auto it = known.find(r);
+	if (it != known.end())
+		return it->second;
+	int open = 0, all = 0;
+	for (int y = (int)std::min(r->y_left_ceiling, r->y_right_ceiling); y < (int)std::max(r->y_left_floor, r->y_right_floor); y += 8)
+		for (int x = (int)r->x_left; x < (int)r->x_right; x += 8) {
+			const int px = x - P->mx, py = y - P->my;
+			if (px < 0 || py < 0 || px >= P->W || py >= P->H)
+				continue;
+			all++;
+			open += P->precip.get(px, py);
+		}
+	return known[r] = all ? (float)open / all : 0.0f;
 }
 
 void save(std::ostream& out) {

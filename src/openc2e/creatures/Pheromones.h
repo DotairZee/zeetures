@@ -61,6 +61,9 @@ struct PlaceEmission {
 	float x = 0, y = 0, strength = 1;
 };
 void setPlaceEmissions(const std::vector<PlaceEmission>& e);
+// scent laid by the weather (WeatherCreatures.cpp: the rain's, in rooms under
+// the open sky), kept apart from the places' so neither replaces the other
+void setWeatherEmissions(const std::vector<PlaceEmission>& e);
 
 // an agent gives off a named scent from now, fading over `ticks` (as a
 // "mark" rule's mark does): the temple bell, rung, calls creatures to it

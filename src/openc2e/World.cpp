@@ -1507,6 +1507,10 @@ void World::tickClimate() {
 			t += sourcePull * (std::clamp(target, 0.0f, 255.0f) - r.tempf);
 		}
 		t += ambientPull * (ambient - r.tempf);
+		// the weather (WeatherCreatures.cpp): snow chills the rooms under the
+		// open sky, a heatwave heats them, rain and fog cool them a little
+		if (float target, pull; Weather::climatePull(&r, target, pull))
+			t += std::min(1.0f, pull) * (target - r.tempf);
 		next[i] = std::clamp(t, 0.0f, 255.0f);
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
