@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 847 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 849 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.52.0](#version-0520): 2 commits, 28 November 2026
 - [0.51.0](#version-0510): 13 commits, 27 November 2026 to 28 November 2026
 - [0.50.0](#version-0500): 15 commits, 27 November 2026
 - [0.49.2](#version-0492): 2 commits, 27 November 2026
@@ -129,6 +130,41 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.52.0
+
+Torrential rain floods underground too, a couple of minutes into the downpour as the run-off seeps down: the cave floor by the old machine under the volcano, and the bottom of the world, where the lake by the old wreck turns brackish, rises over its banks, and spills west past the treasure and the throne room into the potion room, right up to the tunnel to the volcano. The water fills slowly, drains slowly, and leaves mud behind, with a scum of silt on the lake.
+
+### 28 November 2026
+
+#### Version 0.52.0
+
+[`6983de4d`](https://github.com/DotairZee/zeetures/commit/6983de4d1250552d815c6ee1cfde70ff58bdf14f)
+
+#### Weather stage 2: flash floods underground, in the cave and at the bottom of the world
+
+[`da444796`](https://github.com/DotairZee/zeetures/commit/da444796022b10d698c74f6722a94d82ecb4eda6)
+
+Rain never reaches them, so torrential rain's run-off fills them: about two
+minutes into the downpour, over about three minutes, draining over about
+six once it stops, then mud. Drawn as the desert floods (brackish olive,
+dithered), shaded to the light around them.
+
+- The cave by the old machine, under the volcano's west flank: between
+  where the room's floor line meets y 2249, the bed 10 px under the floor
+  line, deepening to 16 toward the east bank, its ends thinning out.
+- The bottom of the world: the lake painted under the wreck and in the two
+  rock pockets east of it (traced from the background, its pointed tip in
+  the wreck's bow too) turns brackish down to its painted bed, rises over
+  its waterline (y 2329) to y 2314, and spills west along the bottom floor
+  past the treasure and the throne room into the potion room, where it
+  rests on the tunnel's sloping ground at the passage to the volcano,
+  dithering out from x 120. Over the waterline it stays inside the
+  pockets' openings, behind the rock in front. Drained, it leaves mud on
+  the floor and a thick scum of silt on the lake's waterline.
+- Eggs float only where the water stands; puddles are not kept away from
+  the underground floods; floods are drawn across the world's east-west
+  seam.
 
 ## Version 0.51.0
 
