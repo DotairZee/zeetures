@@ -663,6 +663,30 @@ void draw(RenderTarget* r, int x, int y, std::string_view text, uint32_t rgb, cr
 	});
 }
 
+bool fontGlyph(const std::string& file, char32_t c, Glyph& out) {
+	const Font* f = loadFont(file);
+	const Entry* e = f ? f->find(c) : nullptr;
+	if (!e)
+		return false;
+	out.advance = e->advance;
+	out.xoff = e->xoff;
+	out.top = e->top;
+	out.width = e->width;
+	out.height = e->height;
+	out.mark = e->flags & 1;
+	out.bits = f->bits + e->offset;
+	return true;
+}
+
+bool fontLine(const std::string& file, int& ascent, int& descent) {
+	const Font* f = loadFont(file);
+	if (!f || !f->count)
+		return false;
+	ascent = f->ascent;
+	descent = f->descent;
+	return true;
+}
+
 bool uiGlyph(char32_t c, Glyph& out) {
 	const Chain& chain = chainFor(PX12);
 	const Font* f = nullptr;

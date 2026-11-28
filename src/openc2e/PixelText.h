@@ -67,5 +67,9 @@ struct Glyph {
 	const uint8_t* bits = nullptr; // rows of ceil(width / 8) bytes, top bit leftmost
 };
 bool uiGlyph(char32_t c, Glyph& out);
+// A letter of one built-in pixel font, by its file ("fixed-6x13.zpf"), and
+// that font's ascent and descent (its line, in pixels): false if none
+bool fontGlyph(const std::string& file, char32_t c, Glyph& out);
+bool fontLine(const std::string& file, int& ascent, int& descent);
 
 } // namespace PixelText

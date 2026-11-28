@@ -5,6 +5,7 @@
 // notes are kept with the world (WorldSave, monikerData).
 
 #include "ImGuiUtils.h"
+#include "UiFont.h"
 #include "Agent.h"
 #include "common/devenv.h"
 #include "C2Kits.h"
@@ -1453,11 +1454,12 @@ static void FamilyPage() {
 	ImGui::BeginChild("tree", ImVec2(viewW + (barY ? bar : 0), viewH + (barX ? bar : 0)), false, flags);
 	if (zoomed)
 		ImGui::SetScrollY(s_zoomTreeScroll);
-	// the cards' text in the plain sans at the whole size nearest the zoom,
-	// sharp at every zoom (owner, 2026-11-28: the default font, drawn at a
-	// fraction of its size, "gets illegible when you zoom in and out"); the
-	// default font scaled where the system has no such font
-	ImFont* zoomFont = ImGuiUtils::ZoomFont(13.0f * k);
+	// the cards' text in the pixel font nearest the zoom in size, drawn
+	// pixel for pixel, sharp at every zoom (owner, 2026-11-28: the default
+	// font, drawn at a fraction of its size, "gets illegible when you zoom
+	// in and out"; a plain sans "breaks the theme"); the default font scaled
+	// if none is there
+	ImFont* zoomFont = Openc2eImgui::UiPixelFont(13.0f * k);
 	if (zoomFont)
 		ImGui::PushFont(zoomFont);
 	else
