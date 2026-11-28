@@ -538,11 +538,14 @@ void build(Places& P, MetaRoom* m) {
 		for (int y = std::max(0, last + 1); y < H; y++)
 			P.wind.set(x, y, false);
 		// (nor east of the valley under the long rope bridge, by the stone
-		// arches: the owner's line the snow haze stops at too, below)
-		if (P.eden && x + P.mx > 3700 && x + P.mx < 4300)
-			for (int y = std::max(0, 845 - P.my); y < std::min(H, 1770 - P.my); y++) {
-				float xc = 3901.0f + (3834.0f - 3901.0f) * (y + P.my - 860) / 670.0f;
-				if (x + P.mx > xc)
+		// arches)
+		// (owner, 2026-11-27, circling it: and none in the open column
+		// between the bridge's east end, x 3768, and the arches, from the
+		// bridge's level, y 640, down)
+		if (P.eden && x + P.mx >= 3768 && x + P.mx < 4300)
+			for (int y = std::max(0, 640 - P.my); y < std::min(H, 1770 - P.my); y++) {
+				float xc = y + P.my < 845 ? 3768.0f : std::min(3768.0f, 3901.0f + (3834.0f - 3901.0f) * (y + P.my - 860) / 670.0f);
+				if (x + P.mx >= xc)
 					P.wind.set(x, y, false);
 			}
 	}
