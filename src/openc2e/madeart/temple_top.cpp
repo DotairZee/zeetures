@@ -296,6 +296,28 @@ Mask bellMask(const Pic& a) {
 			x0 = 4579 - BX0, x1 = 4746 - BX0;
 		else
 			x0 = 4576 - BX0, x1 = 4748 - BX0;
+		// (owner, 2026-11-27: slivers of the stones beside the skirt and of
+		// the sky swung with it) below the dome's top: the skirt's own
+		// measured edges (the blocks beside it are nearly its colour in
+		// shadow), and each row's ends trimmed inward past sky and, near
+		// the edges, pale sandstone
+		if (wy >= 133) {
+			if (wy >= 185 && wy < 214)
+				x1 = std::min(x1, 4738 - BX0);
+			else if (wy >= 224 && wy < 270)
+				x0 = 4584 - BX0, x1 = 4741 - BX0;
+			auto notBell = [&](int x) {
+				const auto& p = a.at(x, y);
+				if (p[2] > p[0] + 12)
+					return true;
+				const float lum = 0.3f * p[0] + 0.59f * p[1] + 0.11f * p[2];
+				return std::abs(x - cx) > 60 && p[2] > 0.55f * p[0] && lum > 110;
+			};
+			while (x0 < cx && notBell(x0))
+				x0++;
+			while (x1 > cx && notBell(x1))
+				x1--;
+		}
 		for (int x = x0; x <= x1; x++)
 			m[size_t(y) * w + x] = 1;
 	}
