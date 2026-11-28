@@ -182,6 +182,7 @@ struct Places {
 	struct Basin {
 		int x0 = 0, x1 = 0; // its columns
 		float level = 0, lowest = 0; // the water's top when full, the dip's lowest floor
+		std::vector<int> bed; // per column (from x0): the water's floor
 		float rise = 0; // 0 dry ... 1 full
 		unsigned int mudUntil = 0, mudFrom = 0; // the mud it leaves, drying
 		bool fedSoon = false; // it has flooded deep enough to feed the soil when it drains
@@ -700,9 +701,53 @@ void build(Places& P, MetaRoom* m) {
 				i = j;
 			}
 		}
+		// the bed: the ground as painted, not the rooms' floor line (owner,
+		// 2026-11-28, with a marked screenshot: across the desert gully the
+		// floor line runs straight under the east bank, and the water should
+		// follow the bank's painted contour, "and have it extend another 5ish
+		// pixels down, just to be safe"). Down each column from the water's
+		// top, the first dark pixels (the soil under the pale sand, past the
+		// sand's shaded slope), no deeper than 20 px under the floor line;
+		// then 5 px more. The water reaches on out along a bank while the
+		// painted ground there is still under it (up to 40 px). Where the
+		// picture shows no such edge for most of the dip (another map, other
+		// colors), the floor line.
+		auto painted = [&](int x, float from, int floorY) {
+			for (int y = std::max(0, (int)from); y <= std::min(H - 3, floorY + 20); y++)
+				if (P.lum[size_t(y) * W + x] + P.lum[size_t(y + 1) * W + x] + P.lum[size_t(y + 2) * W + x] < 3 * 90)
+					return y;
+			return floorY;
+		};
+		for (auto& b : P.basins) {
+			auto bedAt = [&](int x) {
+				const int g = painted(x, b.level, (int)P.s0[x]);
+				return g > b.level ? g + 5 : g;
+			};
+			std::vector<int> bed;
+			int wet = 0;
+			for (int x = b.x0; x <= b.x1; x++) {
+				bed.push_back(bedAt(x));
+				wet += bed.back() > b.level;
+			}
+			if (wet * 2 < (int)bed.size()) {
+				for (int x = b.x0; x <= b.x1; x++)
+					bed[x - b.x0] = (int)P.s0[x];
+			} else {
+				for (int k = 0; k < 40 && b.x0 > 0 && painted(b.x0 - 1, b.level, (int)P.s0[b.x0 - 1]) > b.level + 2; k++)
+					bed.insert(bed.begin(), bedAt(--b.x0));
+				for (int k = 0; k < 40 && b.x1 < W - 1 && painted(b.x1 + 1, b.level, (int)P.s0[b.x1 + 1]) > b.level + 2; k++)
+					bed.push_back(bedAt(++b.x1));
+			}
+			b.bed = bed;
+			for (int y : bed)
+				b.lowest = std::max(b.lowest, (float)y);
+		}
 		if (devenv("OPENC2E_WEATHER_BASINS"))
-			for (auto& b : P.basins)
+			for (auto& b : P.basins) {
 				fmt::print("* Weather basin x {}-{}: water to y {:.0f}, lowest {:.0f}\n", b.x0 + P.mx, b.x1 + P.mx, b.level + P.my, b.lowest + P.my);
+				for (int x = b.x0; x <= b.x1; x += 8)
+					fmt::print("    x {} floor line {:.0f}, bed {}\n", x + P.mx, P.s0[x] + P.my, b.bed[x - b.x0] + P.my);
+			}
 	}
 
 	auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
@@ -1684,7 +1729,7 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 		if (b.mudUntil > now && b.rise <= 0) {
 			const float k = (float)(b.mudUntil - now) / std::max(1u, b.mudUntil - b.mudFrom);
 			for (int c = b.x0; c <= b.x1; c++) {
-				const int fy = (int)P->s0[c];
+				const int fy = b.bed[c - b.x0];
 				for (int y = fy - 1; y <= fy + 4; y++)
 					if (dither(c, y, 0.6f * k * (y <= fy + 1 ? 1.0f : 0.6f)))
 						surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), Color{62, 46, 30, 255});
@@ -1700,7 +1745,7 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 			Image im = newImage(w, h);
 			bool any = false;
 			for (int c = b.x0; c <= b.x1; c++) {
-				const int fy = (int)P->s0[c];
+				const int fy = b.bed[c - b.x0];
 				if (fy <= top)
 					continue;
 				const int depth = fy - top;
@@ -1708,21 +1753,27 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					const int dd = y - top;
 					int r, g, bl;
 					float a;
-					// (owner, 2026-11-27: "make the flood water lighter"): the
-					// storm sky in it, pale blue-grey, sparse, so the ground and
-					// what stands in it (legs, an egg) show through; a bright
-					// edge; muddy only in the last few px over the bed
+					// (owner, 2026-11-28: brackish, "I want to be true to the
+					// game and have the flooding be dithered--and I like the
+					// olive one"): murky olive-brown, darker deeper down, pale
+					// silt swirling in it, a lighter edge, mud over the bed
+					// (the approved mock-up, tools/mockups/weather/stage2,
+					// stage2_b_brackish.py, option 1)
 					const int fromBed = fy - y;
 					if (dd < 1)
-						r = 226, g = 232, bl = 240, a = 1.0f;
+						r = 150, g = 160, bl = 108, a = 1.0f;
 					else if (dd < 3)
-						r = 170, g = 184, bl = 204, a = 0.7f;
-					else if (fromBed <= 3)
-						r = 128, g = 112, bl = 84, a = 0.45f;
+						r = 110, g = 120, bl = 70, a = 0.85f;
+					else if (fromBed <= 2)
+						r = 74, g = 60, bl = 36, a = 0.9f;
 					else {
-						const float tt = std::min(1.0f, (dd - 3) / 30.0f);
-						r = (int)(150 - 22 * tt), g = (int)(166 - 20 * tt), bl = (int)(188 - 16 * tt);
-						a = 0.30f + 0.10f * tt;
+						const float tt = std::min(1.0f, dd / 36.0f);
+						float fr = 104 - 34 * tt, fg = 100 - 38 * tt, fb = 54 - 20 * tt;
+						const float swirl = vnoise(c / 11.0f, y / 3.5f, 5) + 0.5f * vnoise(c / 4.0f, y / 2.0f, 9);
+						if (swirl > 1.0f) // (pale silt)
+							fr = fr * 0.55f + 150 * 0.45f, fg = fg * 0.55f + 134 * 0.45f, fb = fb * 0.55f + 88 * 0.45f;
+						r = (int)fr, g = (int)fg, bl = (int)fb;
+						a = 0.66f + 0.16f * tt;
 					}
 					if (depth < 5)
 						a *= 0.6f;
@@ -1732,7 +1783,7 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					any = true;
 				}
 				if (std::abs(fy - top) < 3)
-					put(im, c - b.x0, 0, 244, 246, 250); // (foam where it meets the ground)
+					put(im, c - b.x0, 0, 168, 176, 128); // (a paler rim where it meets the ground)
 			}
 			b.pic = any ? picture("zeetures weather flood", {im}) : nullptr;
 			b.picLevel = top;
@@ -1745,8 +1796,8 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 		const int span = b.x1 - b.x0 + 1;
 		for (int k = 0; k < span / 40 + 1; k++) {
 			const int x = b.x0 + (int)std::fmod(t * 7.0f + k * 53.0f, (float)std::max(1, span - 8));
-			if ((int)P->s0[x] > top + 2 && (int)P->s0[std::min(b.x1, x + 6)] > top + 2)
-				surface->renderLine((float)(x - vx), (float)(top - vy), (float)(x + 6 - vx), (float)(top - vy), Color{250, 252, 255, 255});
+			if (b.bed[x - b.x0] > top + 2 && b.bed[std::min(b.x1, x + 6) - b.x0] > top + 2)
+				surface->renderLine((float)(x - vx), (float)(top - vy), (float)(x + 6 - vx), (float)(top - vy), Color{132, 150, 104, 255}); // (a dull green sheen)
 		}
 		if (rainy(s_spell) && s_mix > 0.1f) {
 			const unsigned int slot = world.tickcount / 3;
@@ -1754,10 +1805,10 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 			for (int k = 0; k < rings; k++) {
 				const uint32_t h = hash2((int)slot, k, 77 + b.x0);
 				const int x = b.x0 + 3 + (int)(h % (uint32_t)std::max(1, span - 10));
-				if ((int)P->s0[x] <= top + 3 || (int)P->s0[std::min(b.x1, x + 5)] <= top + 3)
+				if (b.bed[x - b.x0] <= top + 3 || b.bed[std::min(b.x1, x + 5) - b.x0] <= top + 3)
 					continue;
 				const int age = (int)((h >> 12) % 3); // (wider as it spreads)
-				const Color ring{206, 216, 230, 255};
+				const Color ring{170, 178, 132, 255};
 				surface->renderLine((float)(x - age - vx), (float)(top + 1 - vy), (float)(x - vx), (float)(top + 1 - vy), ring);
 				surface->renderLine((float)(x + 3 - vx), (float)(top + 1 - vy), (float)(x + 3 + age - vx), (float)(top + 1 - vy), ring);
 			}
@@ -1786,7 +1837,7 @@ float floodDepthAt(float x, float y) {
 			if (b.rise <= 0.005f || px < b.x0 || px > b.x1)
 				continue;
 			const float top = waterTop(b);
-			const float floor = P.s0[(int)px];
+			const float floor = (float)b.bed[(int)px - b.x0];
 			if (py > top && py < floor + 6)
 				return std::min(py, floor) - top;
 		}
