@@ -1300,7 +1300,7 @@ void Engine::update() {
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
 //   die               the creature chosen dies
-//   find F G S        prints where each object of that kind is
+//   find F G S        prints where each object of that kind is (0: any)
 //   click X Y         the hand's left button at world X, Y (rclick: right);
 //                     "click on F G S" at the middle of an object of that kind
 //   smooth on|off     smooth movement on or off
@@ -1441,9 +1441,14 @@ static void runDirector() {
 			int f, g, sp;
 			if (l >> f >> g >> sp)
 				for (auto& a : world.agents)
-					if (a && a->family == f && a->genus == g && a->species == sp)
-						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}\n", f, g, sp, a->x, a->y, a->getWidth(), a->getHeight(),
-							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0);
+					if (a && (!f || a->family == f) && (!g || a->genus == g) && (!sp || a->species == sp)) // (0: any)
+					{
+						std::string pic;
+						if (auto* sp = dynamic_cast<SpritePart*>(a->part(0)); sp && sp->getSprite())
+							pic = fmt::format(" sprite {} first {} plane {}", sp->getSprite()->getName(), sp->getFirstImg(), sp->getZOrder());
+						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
+							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic);
+					}
 		} else if (cmd == "click" || cmd == "rclick") { // the hand's left or right button at world X, Y
 			float cx, cy;
 			std::string first;
