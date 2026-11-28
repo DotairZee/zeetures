@@ -1963,6 +1963,11 @@ void plantOne() {
 		if (wet)
 			continue;
 		const float wx = c + P->mx;
+		// (not on the stone temple's top, its slab and the floor round the
+		// bell: owner, 2026-11-28, "plants should not be able to grow on
+		// this surface")
+		if (P->eden && wx >= 4040 && wx <= 4910 && g + P->my < 420)
+			continue;
 		bool close = false;
 		for (float tx : taken)
 			close = close || std::fabs(tx - wx) < 70;

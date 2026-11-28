@@ -128,6 +128,61 @@ inst new: simp ztbc 1 0 -44 0 setv cls2 2 3 273 setv attr 0 mvto 4548 106 slow
 inst new: simp ztbl 7 0 700 0 setv cls2 2 3 274 setv attr 20 bhvr 1 0 pose 0 mvto 4548 106 slow
 inst new: simp blnk 1 0 1200 0 setv cls2 2 3 275 setv attr 4 bhvr 1 0 mvto 4652 378 slow
 
+*
+* 6. Nothing grows on the temple's top (owner, 2026-11-28, a marked
+*    screenshot: "plants should not be able to grow on this surface"):
+*    plants, seeds, leaves and roots (genus 4, 11, 15, 21-25) and the
+*    bloom's mushrooms (2 6 210-211) whose middle is between x 4040 and 4910
+*    with their foot from y 250 to 420 (the slab, y 396, and the floor round
+*    the bell) are removed now, and by a watcher (2 1 168, invisible) every
+*    200 ticks. (The weather's bloom does not set its plants there either.)
+enum 2 1 168 kill targ next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 168 setv attr 16 mvto 4400 200 tick 200 slow
+scrp 2 1 168 9
+  inst
+  enum 2 0 0
+    setv var0 0
+    doif gnus eq 4 or gnus eq 11 or gnus eq 15
+      setv var0 1
+    endi
+    doif gnus ge 21 and gnus le 25
+      setv var0 1
+    endi
+    doif gnus eq 6 and spcs ge 210 and spcs le 211
+      setv var0 1
+    endi
+    doif var0 eq 1
+      setv var1 posl
+      addv var1 posr
+      divv var1 2
+      doif var1 ge 4040 and var1 le 4910 and posb ge 250 and posb le 420
+        kill targ
+      endi
+    endi
+  next
+endm
+* (and once now)
+enum 2 0 0
+  setv var0 0
+  doif gnus eq 4 or gnus eq 11 or gnus eq 15
+    setv var0 1
+  endi
+  doif gnus ge 21 and gnus le 25
+    setv var0 1
+  endi
+  doif gnus eq 6 and spcs ge 210 and spcs le 211
+    setv var0 1
+  endi
+  doif var0 eq 1
+    setv var1 posl
+    addv var1 posr
+    divv var1 2
+    doif var1 ge 4040 and var1 le 4910 and posb ge 250 and posb le 420
+      kill targ
+    endi
+  endi
+next
+
 scrp 2 3 274 1
   inst
   anim [0123321045665401221045540110440]
