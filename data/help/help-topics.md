@@ -151,7 +151,7 @@ There are four toolbars. Drag one by the grip at its left end to move it; View >
 - **Eye View:** the [[Creature's View]].
 - **Follow** and **Halo:** see [[Looking round the world]].
 - **Play** and **Pause:** stop the world and start it again. You can look about, open kits, and read while it is stopped.
-- **Help** opens this window; **Web** opens openc2e's site, the engine Zeetures is built on.
+- **Help** opens this window; **Web** opens openC2e's site, the engine Zeetures is built on.
 
 ### Pointer
 

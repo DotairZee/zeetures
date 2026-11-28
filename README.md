@@ -4,7 +4,7 @@
 
 <h1><img src="art/logo/zeetures.png" alt="Zeetures: a labor of love by DotairZee" width="720"></h1>
 
-> **Zeetures: a fan fork of openc2e, focused on Creatures 2** (forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2), 7 October 2026). It adds an original creature mind (the "homeostat" mind), a C2-style interface with the kits, world saving, scents and many fixes; see the `creature-mind` branch. Nightly builds are under [Releases](../../releases/tag/nightly) (they contain no game data: you need your own copy of Creatures 2). A noncommercial labor of love by an old fan, developed alongside Claude (Anthropic's AI), not affiliated with Gameware Europe or the openc2e developers. Every change is in the [changelog](CHANGELOG.md). See [Built on openc2e](#built-on-openc2e) below.
+> **Zeetures: a fan fork of openC2e, focused on Creatures 2** (forked from openC2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2), 7 October 2026). It adds an original creature mind (the "homeostat" mind), a C2-style interface with the kits, world saving, scents and many fixes; see the `creature-mind` branch. Nightly builds are under [Releases](../../releases/tag/nightly) (they contain no game data: you need your own copy of Creatures 2). A noncommercial labor of love by an old fan, developed alongside Claude (Anthropic's AI), not affiliated with Gameware Europe or the openC2e developers. Every change is in the [changelog](CHANGELOG.md). See [Built on openC2e](#built-on-openc2e) below.
 
 ## What you need
 
@@ -31,7 +31,7 @@ Download the file for your system from the [nightly release](../../releases/tag/
 
 The `.zip` and `.tar.gz` files in the release are the same programs unpacked, for anyone who prefers them: unpack and start `Zeetures.exe` (Windows) or `openc2e` (Linux). Started from a terminal, they still take `-d "<Creatures 2 folder>"` (see [Command-line options](#command-line-options)).
 
-The creatures use Zeetures's own mind (`--mind original` gives them openc2e's unfinished copy of the original brain, which does very little). Zeetures's world additions (map fixes, script fixes and new objects) are built into the program and applied to every Creatures 2 world as it loads. Their pictures that Zeetures draws itself (walkways, lifts, bushes, the memorial stone and more) come with the download, in its `zeetures-art` folder: keep it beside the program. The pictures that are cut from the game's own (the waterwheel stream, the west sea airlock's rock, the volcano passage and trunk, the treehouse lift, the waterfall path, a pillar's foot) are made by Zeetures on your machine, from your own copy of the game, when it starts.
+The creatures use Zeetures's own mind (`--mind original` gives them openC2e's unfinished copy of the original brain, which does very little). Zeetures's world additions (map fixes, script fixes and new objects) are built into the program and applied to every Creatures 2 world as it loads. Their pictures that Zeetures draws itself (walkways, lifts, bushes, the memorial stone and more) come with the download, in its `zeetures-art` folder: keep it beside the program. The pictures that are cut from the game's own (the waterwheel stream, the west sea airlock's rock, the volcano passage and trunk, the treehouse lift, the waterfall path, a pillar's foot) are made by Zeetures on your machine, from your own copy of the game, when it starts.
 
 Your worlds, saves and settings are kept in the user folder, never in the game's folder:
 
@@ -70,7 +70,7 @@ Zeetures is at version 0.53.0 (shown in Help > About), after about 237 hours of 
 
 ### What works
 
-* **A new creature mind.** In stock openc2e, C2 creatures hatch but do almost nothing, because the original brain was never finished. Zeetures adds a small "creature mind" interface to the engine and an entirely new mind behind it (the "homeostat" mind): an original design, not a recreation of the C2 brain. Creatures learn what each action does to their needs, remember where food is, follow smells, learn a map of the world (lifts, boats, teleporters), hold their breath underwater, avoid dangerous drops and show their thoughts in picture bubbles. They learn by watching one another (family most, and the young most of all), go back to places that eased their pain, learn which fruit is a medicine, and bring things to the sick and the young. They are curious about what they are still learning, eat ahead of a long time without food, and find food less pleasant the fuller they are.
+* **A new creature mind.** In stock openC2e, C2 creatures hatch but do almost nothing, because the original brain was never finished. Zeetures adds a small "creature mind" interface to the engine and an entirely new mind behind it (the "homeostat" mind): an original design, not a recreation of the C2 brain. Creatures learn what each action does to their needs, remember where food is, follow smells, learn a map of the world (lifts, boats, teleporters), hold their breath underwater, avoid dangerous drops and show their thoughts in picture bubbles. They learn by watching one another (family most, and the young most of all), go back to places that eased their pain, learn which fruit is a medicine, and bring things to the sick and the young. They are curious about what they are still learning, eat ahead of a long time without food, and find food less pleasant the fuller they are.
 * **Personality and language.** Seven inborn temperament traits and eight mind genes, inherited with mutation, so minds evolve over the generations; temperament also comes partly from a creature's own Creatures 2 genes, and is shifted by what happens to a creature while it is young, and an inherited seasonal rhythm (how strongly a creature fattens in autumn and saves itself in winter); relationships with friends, enemies and mates; creatures born knowing no words, who learn them from the learning machines, the hand, each other and the Stone of Knowledge, and babble in "Nornish" until they do. Speak to them and they look at you and try your words; say the name of a thing they know, and they look at it; verbs they know ("come", "push toy") are suggestions they weigh by age, temper, needs and how you have praised them. Teach them names of your own ("mummy" for your hand, anything for a thing you point at): they use them, and teach one another.
 * **The life cycle.** Courtship, genetic crossover with mutation, pregnancy, eggs and hatching; aging, deaths with real causes, and grown creatures who tend babies, children and the senile. Breed import from zips, COBs, old installers and .exp files.
 * **Old custom genomes.** Genome packs made for the original game (genomes, eggs, exported creatures) hatch and work: their chemistry and instincts run as written, including those tied to the original brain's cells, and lobes they add to the brain (Nova Subterra's, Canny Norns', and others read from their wiring) get matching roles in the new mind, listed in `brain-profiles.txt`.
@@ -87,7 +87,7 @@ Zeetures is at version 0.53.0 (shown in Help > About), after about 237 hours of 
 
 * Hunger in very crowded worlds (about 150 creatures in a world built for 16).
 * Windows and macOS are built as often as Linux but played far less.
-* Creatures 2 is the focus. Creatures 1, Creatures 3 and Docking Station run as they do in upstream openc2e, and have not been tested in Zeetures.
+* Creatures 2 is the focus. Creatures 1, Creatures 3 and Docking Station run as they do in upstream openC2e, and have not been tested in Zeetures.
 
 ### What's coming
 
@@ -118,7 +118,7 @@ cmake --build build -j"$(nproc)"
 ./build/openc2e -d "/path/to/Creatures 2"
 ```
 
-`OPENC2E_BUNDLED_SDL=ON` builds the SDL3 in `externals` (the packages above are its headers). If your system has SDL3 development packages (`libsdl3-dev`), you can leave it off. AddressSanitizer, a tool for finding memory errors, is off unless you add `-DOPENC2E_ASAN=ON`: it makes the game several times slower, and when the game ends it lists memory still held (mostly by graphics drivers), which is a report, not a crash. (openc2e itself has it on by default.)
+`OPENC2E_BUNDLED_SDL=ON` builds the SDL3 in `externals` (the packages above are its headers). If your system has SDL3 development packages (`libsdl3-dev`), you can leave it off. AddressSanitizer, a tool for finding memory errors, is off unless you add `-DOPENC2E_ASAN=ON`: it makes the game several times slower, and when the game ends it lists memory still held (mostly by graphics drivers), which is a report, not a crash. (openC2e itself has it on by default.)
 
 ### Windows
 
@@ -181,18 +181,18 @@ cmake --build build32 -j"$(nproc)"
 `openc2e --help` lists them all. The ones Zeetures adds or uses most:
 
 * `-d PATH`: the Creatures 2 folder. Without it, Zeetures uses the folder it remembered, looks in the usual Steam and GOG places, or asks.
-* `--mind original`: openc2e's unfinished copy of the original brain instead of Zeetures's mind.
+* `--mind original`: openC2e's unfinished copy of the original brain instead of Zeetures's mind.
 * `--world NAME`: open that world from the Worlds folder, skipping the world chooser.
 * `--no-autosave`: don't save the world on quit or when switching worlds.
 * `--no-world-chooser`: load the game's own starting world, as the original game does.
 * `-s`: no sound.
 
-# Built on openc2e
+# Built on openC2e
 
 ![openc2e logo](https://raw.githubusercontent.com/ligfx/openc2e/master/Openc2e-logo2008.png)
 
-Zeetures is a fork of [openc2e](https://github.com/openc2e/openc2e), the free and open-source engine for the [_Creatures_](https://creatures.wiki) artificial life games (Creatures, Creatures 2, Creatures 3, Docking Station and more), by Alyssa Milburn, Michael Maltese, Bryan Donlan, Jeremy Apthorp, Eric Goodwin and others. It was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) of 7 October 2026. For openc2e itself, its other games and its own status, see [its repository](https://github.com/openc2e/openc2e); its developers and players gather in the [Caos Coding Cave Discord](https://discord.gg/rWFC3b3). Zeetures is not affiliated with the openc2e developers.
+Zeetures is a fork of [openc2e](https://github.com/openc2e/openc2e), the free and open-source engine for the [_Creatures_](https://creatures.wiki) artificial life games (Creatures, Creatures 2, Creatures 3, Docking Station and more), by Alyssa Milburn, Michael Maltese, Bryan Donlan, Jeremy Apthorp, Eric Goodwin and others. It was forked from openC2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) of 7 October 2026. For openC2e itself, its other games and its own status, see [its repository](https://github.com/openc2e/openc2e); its developers and players gather in the [Caos Coding Cave Discord](https://discord.gg/rWFC3b3). Zeetures is not affiliated with the openC2e developers.
 
-openc2e is free software under the GNU Lesser General Public License, version 2.1 (see `COPYING`), and Zeetures's changes are under the same license.
+openC2e is free software under the GNU Lesser General Public License, version 2.1 (see `COPYING`), and Zeetures's changes are under the same license.
 
 The world's text is drawn with [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by TakWolf (with Ark Pixel, Galmuri by Lee Minseo, and Cubic 11), [GNU Unifont](https://unifoundry.com/unifont/) by Roman Czyborra, Paul Hardy and contributors, both under the SIL Open Font License 1.1, and Markus Kuhn's public-domain [misc-fixed fonts](https://www.cl.cam.ac.uk/~mgk25/ucs-fonts.html). Their licenses are in `data/fonts/LICENSES` (installed as `font-licenses`).

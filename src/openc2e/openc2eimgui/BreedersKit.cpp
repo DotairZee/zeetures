@@ -1604,7 +1604,7 @@ static void ImportReview() {
 		ImGui::TextDisabled("Not used: %s", names.c_str());
 		ImGui::PopTextWrapPos();
 	}
-	ImGui::TextDisabled("Files go to your openc2e data folder, never the game's.");
+	ImGui::TextDisabled("Files go to your openC2e data folder, never the game's.");
 	bool any = plan.groups.empty() && (!plan.genomes.empty() || !plan.eggs.empty() || !plan.cobs.empty());
 	for (auto& g : plan.groups)
 		any |= g.install && g.target >= 0;

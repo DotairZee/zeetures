@@ -622,7 +622,7 @@ static bool s_set_aside_was_paused = false;
 			SetHelpOpen(true);
 		if (ImGui::MenuItem(FORK_NAME " on GitHub"))
 			SDL_OpenURL(FORK_WEB);
-		if (ImGui::MenuItem("openc2e on the Web"))
+		if (ImGui::MenuItem("openC2e on the Web"))
 			SDL_OpenURL(OPENC2E_WEB);
 		ImGui::Separator();
 		UpdaterMenuItems();
@@ -649,7 +649,7 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextUnformatted(FORK_NAME);
 		ImGui::SetWindowFontScale(1.0f);
 		// (said plainly under the name, with what it forks from: owner, 2026-11-15)
-		ImGui::TextUnformatted("A fork of openc2e (from its commit dfcd46f2, 7 October 2026)");
+		ImGui::TextUnformatted("A fork of openC2e (from its commit dfcd46f2, 7 October 2026)");
 		ImGui::Text("Version %s (built %s)", OPENC2E_FORK_VERSION, __DATE__);
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
 		// (owner, 2026-11-15: "this build is a labor of love by an old fan";
@@ -660,9 +660,9 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextUnformatted("Creatures 2 with creatures that think for themselves: a mind of their own, words, temperament and "
 							   "relationships, breeding, and a full set of kits.");
 		ImGui::Spacing();
-		ImGui::TextDisabled(FORK_NAME " is a fork of openc2e, the open-source Creatures engine, by the developers below. openc2e "
+		ImGui::TextDisabled(FORK_NAME " is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e "
 							"is free software under the GNU Lesser General Public License 2.1, and so are " FORK_NAME "'s changes to it.");
-		ImGui::TextDisabled("Based on openc2e " OPENC2E_UPSTREAM_BASE ".");
+		ImGui::TextDisabled("Based on openC2e " OPENC2E_UPSTREAM_BASE ".");
 		ImGui::TextDisabled("The game's art, sounds and worlds come from your own copy of Creatures 2.");
 		// (the fonts' licences, OFL 1.1, ship beside the program: font-licenses)
 		ImGui::TextDisabled("The world's letters: Fusion Pixel Font by TakWolf (with Ark Pixel, Galmuri by Lee Minseo, and Cubic 11) and "
@@ -671,7 +671,7 @@ static bool s_set_aside_was_paused = false;
 		ImGui::Spacing();
 		// openc2e's developers, from its AUTHORS file and its history up to
 		// the commit this fork started from (most commits first)
-		if (ImGui::CollapsingHeader("openc2e was written by", ImGuiTreeNodeFlags_DefaultOpen)) {
+		if (ImGui::CollapsingHeader("openC2e was written by")) {
 			static const char* const devs[][2] = {
 				{"Alyssa Milburn (fuzzie)", "lead developer"},
 				{"Michael Maltese (ligfx)", "developer and maintainer since 2019"},
@@ -705,7 +705,7 @@ static bool s_set_aside_was_paused = false;
 			s_open_citations = false;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("openc2e on the Web"))
+		if (ImGui::Button("openC2e on the Web"))
 			SDL_OpenURL(OPENC2E_WEB);
 		ImGui::SameLine();
 		if (ImGui::Button("Check for Updates")) {
@@ -1305,7 +1305,7 @@ void DrawC2Toolbar() {
 		if (ToolButton(icon_web, true, "Web"))
 			SDL_OpenURL(OPENC2E_WEB);
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Web: openc2e on the web (the open-source engine this runs on)");
+			ImGuiUtils::SetTooltip("Web: openC2e on the web (the open-source engine this runs on)");
 		};
 		auto bandPointer = [&] {
 		// the Pointer toolbar: an invisible hand (creatures do not see it)
