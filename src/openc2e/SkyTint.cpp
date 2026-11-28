@@ -50,6 +50,9 @@ struct Sky {
 	// (World::tickDaylight). Remade when the set of lit rooms changes.
 	std::vector<float> lit;
 	long litKey = -1;
+	// the sky trace itself, a bit a pixel (isSky: the weather's rainbows
+	// show only where the painted sky does)
+	std::vector<bool> mask;
 };
 std::map<std::string, Sky> s_skies;
 const int CELL = 8;
@@ -274,6 +277,9 @@ void build(Sky& sky, creaturesImage& bkgd, bool wraps) {
 	size_t count = 0;
 	for (uint8_t v : mask)
 		count += v;
+	sky.mask.assign(mask.size(), false);
+	for (size_t i = 0; i < mask.size(); i++)
+		sky.mask[i] = mask[i] != 0;
 	if (count < 1000)
 		return;
 	sky.any = true;
@@ -453,6 +459,26 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c) {
 }
 
 } // namespace
+
+int isSky(MetaRoom* m, int x, int y) {
+	if (engine.version != 2 || !m)
+		return -1;
+	auto bkgd = m->getCurrentBackground();
+	if (!bkgd)
+		return -1;
+	auto it = s_skies.find(bkgd->getName());
+	if (it == s_skies.end() || !it->second.built)
+		return -1;
+	const Sky& sky = it->second;
+	if (sky.mask.empty())
+		return 0;
+	int bx = x - (int)m->x(), by = y - (int)m->y();
+	if (sky.W > 0)
+		bx = ((bx % sky.W) + sky.W) % sky.W;
+	if (by < 0 || by >= sky.H)
+		return by < 0 ? 1 : 0;
+	return sky.mask[size_t(by) * sky.W + bx] ? 1 : 0;
+}
 
 float outdoors(MetaRoom* m, int x0, int y0, int x1, int y1) {
 	if (engine.version != 2 || !m)
