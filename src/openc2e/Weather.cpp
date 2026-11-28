@@ -191,6 +191,20 @@ struct Places {
 		bool fedSoon = false; // it has flooded deep enough to feed the soil when it drains
 		std::shared_ptr<creaturesImage> pic; // its water, for this level
 		int picLevel = -1;
+		// underground floods (owner, 2026-11-28, the Stage 2 C round 2
+		// mock-up): rain never reaches them; run-off fills them, later and
+		// slower, and they are drawn shaded to the light around them
+		bool under = false;
+		float start = 0; // the water's top as it starts rising
+		std::vector<int> wetAt; // per column: water stands here once its top is above this (the floor line; -1: never); empty: the bed
+		std::vector<int> lakeTop; // per column: a painted lake's waterline, the paint under it turning brackish (-1: none)
+		int gridY = 0, gridH = 0; // the rows of the two pixel grids below (x from x0)
+		std::vector<uint8_t> clip; // 1 where water may be drawn (empty: everywhere)
+		std::vector<uint8_t> light; // the light around each pixel, as 255ths (empty: full)
+		int fadeX0 = 0, fadeX1 = 0; // the water dithering out westward between these (equal: no)
+		bool softEnds = false; // each wet stretch thinning out over its last 12 px
+		int mudLine = -1; // a painted lake's waterline, for the scum of mud on it when drained
+		std::vector<uint8_t> lakeMud; // per column: mud on that line
 	};
 	std::vector<Basin> basins;
 	std::vector<uint8_t> planks; // per column: its first surface is a bridge's or platform's planks
@@ -244,6 +258,221 @@ float through(const std::vector<std::pair<int, int>>& pts, float x) {
 			return y0 + (y1 - y0) * (x - x0) / std::max(1.0f, x1 - x0);
 		}
 	return (float)pts.back().second;
+}
+
+// Underground flash floods on Eden's map (owner, 2026-11-28: "cave and
+// bottom"; the approved mock-up, tools/mockups/weather/stage2,
+// stage2_c_round2.py). Rain never falls on them: torrential rain's run-off
+// fills them (floodTick). Places' coordinates; the map's own layout, measured
+// from its rooms and the player's background:
+// - the cave by the old machine, under the volcano's west flank: the water
+//   lies between where the room's floor line meets y 2249, its bed 10 px
+//   under the floor line, deepening to 16 toward the east bank ("needs to be
+//   about 10 pixels lower on the bed ... especially on the right side");
+// - the bottom of the world: the lake painted under the wreck and in the two
+//   rock pockets east of it turns brackish down to its painted bed as the
+//   run-off pours in ("overlay the flooding on the entirety of the water so
+//   that it all looks consistent"), rises over its waterline (y 2329) to y
+//   2314, and spills west along the bottom floor (its floor line, the bed
+//   4 px under it) past the treasure and the throne room into the potion
+//   room (the distillery), where it rests on the tunnel's sloping ground at
+//   the passage to the volcano, dithering out from x 120 ("have the west end
+//   of the flooding dither more"). Above the waterline it keeps inside the
+//   pockets' openings, behind the rock in front ("the overlay ... should rest
+//   behind the front rock layer").
+void addUnderground(Places& P, const uint8_t* px) {
+	const int W = P.W, H = P.H;
+	if (!P.eden || P.mx != 0 || P.my != 0 || !world.map)
+		return;
+	auto at = [&](int x, int y) { return px + (size_t(y) * W + x) * 3; };
+	auto blue = [&](int x, int y) {
+		const uint8_t* p = at(x, y);
+		return (int)p[2] > (int)p[0] + 6 && (int)p[1] > (int)p[0];
+	};
+	auto watery = [&](int x, int y) {
+		const uint8_t* p = at(x, y);
+		return (int)p[2] + 6 >= (int)p[0] && (int)p[1] + 6 >= (int)p[0];
+	};
+	// the floor line at x: the highest floor between ylo and yhi of the dry
+	// rooms there (-1: none)
+	auto lineAt = [&](int x, int ylo, int yhi) {
+		int best = -1;
+		for (auto& r : world.map->getRooms()) {
+			if (!r || r->type == 2 || x < (int)r->x_left || x >= (int)r->x_right)
+				continue;
+			const int f = (int)std::lround(floorAt(*r, (float)x));
+			if (f >= ylo && f <= yhi && (best < 0 || f < best))
+				best = f;
+		}
+		return best;
+	};
+	// the light around each pixel of a basin's grid (a 31 px box of the
+	// background's brightness), as a factor 0.3-1
+	auto finish = [&](Places::Basin& b) {
+		b.lowest = b.level;
+		for (int y : b.bed)
+			b.lowest = std::max(b.lowest, (float)y);
+		b.gridY = (int)b.level - 2;
+		b.gridH = (int)b.lowest + 10 - b.gridY;
+		const int w = b.x1 - b.x0 + 1, k = 15, iw = w + 2 * k + 1, ih = b.gridH + 2 * k + 1;
+		std::vector<uint32_t> sum(size_t(iw) * ih, 0);
+		for (int j = 1; j < ih; j++)
+			for (int i = 1; i < iw; i++) {
+				const int x = std::clamp(b.x0 - k + i - 1, 0, W - 1), y = std::clamp(b.gridY - k + j - 1, 0, H - 1);
+				sum[size_t(j) * iw + i] = P.lum[size_t(y) * W + x] + sum[size_t(j - 1) * iw + i] + sum[size_t(j) * iw + i - 1] - sum[size_t(j - 1) * iw + i - 1];
+			}
+		b.light.assign(size_t(w) * b.gridH, 255);
+		for (int y = 0; y < b.gridH; y++)
+			for (int x = 0; x < w; x++) {
+				const uint32_t s = sum[size_t(y + 2 * k + 1) * iw + x + 2 * k + 1] - sum[size_t(y) * iw + x + 2 * k + 1] - sum[size_t(y + 2 * k + 1) * iw + x] + sum[size_t(y) * iw + x];
+				const float mean = (float)s / float((2 * k + 1) * (2 * k + 1));
+				b.light[size_t(y) * w + x] = (uint8_t)std::lround(255.0f * std::clamp(mean / 120.0f, 0.3f, 1.0f));
+			}
+		P.basins.push_back(std::move(b));
+	};
+
+	// the cave by the old machine
+	{
+		Places::Basin b;
+		b.under = true, b.softEnds = true, b.level = 2249;
+		std::vector<std::pair<int, int>> line, run; // (x, floor line): the longest stretch under the level
+		for (int x = 5990; x <= 6431; x++) {
+			const int f = x <= 6430 ? lineAt(x, 2200, 2320) : -1;
+			if (f > b.level)
+				run.push_back({x, f});
+			else {
+				if (run.size() > line.size())
+					line = run;
+				run.clear();
+			}
+		}
+		if (line.size() >= 30) {
+			auto deep = std::max_element(line.begin(), line.end(), [](auto& a, auto& c) { return a.second < c.second; });
+			const int deepX = deep->first, eastX = line.back().first;
+			b.x0 = line.front().first, b.x1 = eastX, b.start = (float)deep->second;
+			for (auto [x, f] : line) {
+				b.wetAt.push_back(f);
+				b.bed.push_back(f + 10 + (x > deepX ? (int)std::lround(6.0f * (x - deepX) / std::max(1, eastX - deepX)) : 0));
+			}
+			finish(b);
+		}
+	}
+
+	// the bottom of the world
+	{
+		const int LX0 = 2080, LX1 = 3030, LY0 = 2290, LY1 = std::min(H, 2400);
+		const int LINE = 2329;
+		if (LX1 > W || LY1 - LY0 < 20)
+			return;
+		// the painted lake, column by column: its waterline and its bed (the
+		// run of blue-green paint down the column)
+		std::map<int, int> bedL, wl;
+		for (int x = 2090; x < 3012; x++) {
+			int top = -1;
+			for (int y = LY0; y + 3 < LY1 && top < 0; y++)
+				if (blue(x, y) && blue(x, y + 1) && blue(x, y + 2) && blue(x, y + 3))
+					top = y;
+			if (top < 0)
+				continue;
+			int bed = top;
+			while (bed + 1 < LY1 && (blue(x, bed + 1) || (bed + 2 < LY1 && blue(x, bed + 2))))
+				bed++;
+			bedL[x] = bed, wl[x] = top;
+		}
+		if (bedL.size() < 200)
+			return; // (not the painting expected)
+		// ... and as one shape, grown down from its waterline through every
+		// pixel that is not the brown rock (the colour test stops early
+		// where the lake darkens toward its bottom), into the wreck's bow,
+		// the lake's pointed west tip, but no higher than the wharf's deck
+		const int MW = LX1 - LX0, MH = LY1 - LY0;
+		std::vector<uint8_t> mask(size_t(MW) * MH, 0);
+		std::vector<std::pair<int, int>> stack;
+		for (auto [x, top] : wl)
+			stack.push_back({x, top + 1});
+		while (!stack.empty()) {
+			auto [x, y] = stack.back();
+			stack.pop_back();
+			if (x < LX0 || x >= LX1 || y < LY0 || y >= LY1 || mask[size_t(y - LY0) * MW + x - LX0] || !watery(x, y))
+				continue;
+			if (!bedL.count(x) && !(x >= 2085 && x < 2206 && y >= 2323))
+				continue;
+			mask[size_t(y - LY0) * MW + x - LX0] = 1;
+			stack.push_back({x + 1, y}), stack.push_back({x - 1, y}), stack.push_back({x, y + 1}), stack.push_back({x, y - 1});
+		}
+		auto maskBed = [&](int x) {
+			for (int y = LY1 - 1; y >= LY0; y--)
+				if (mask[size_t(y - LY0) * MW + x - LX0])
+					return y;
+			return -1;
+		};
+		for (int x = 2085; x < 2206; x++)
+			if (!bedL.count(x))
+				if (int m = maskBed(x); m >= 0)
+					bedL[x] = m;
+		std::map<int, int> raw;
+		for (auto [x, bed] : bedL) {
+			const int m = maskBed(x);
+			raw[x] = m >= 0 ? m : bed;
+		}
+		for (auto& [x, bed] : bedL) {
+			std::vector<int> near;
+			for (int q = x - 3; q <= x + 3; q++)
+				if (raw.count(q))
+					near.push_back(raw[q]);
+			std::sort(near.begin(), near.end());
+			bed = near[near.size() / 2];
+		}
+		// the pockets east of the big lake, their openings over the water
+		auto vWest = [&](int y) { return 2900 + (std::clamp(y, 2300, LINE) - 2300) * 12 / 29; };
+		auto inOpening = [&](int x, int y) { return (x >= 2692 && x <= 2812) || (x >= vWest(y) && x <= 2996); };
+		for (int x = 2692; x <= 2996; x++)
+			if (!bedL.count(x) && (x <= 2812 || x >= 2900))
+				bedL[x] = LINE + 2;
+
+		Places::Basin b;
+		b.under = true, b.level = 2314, b.start = LINE, b.x0 = 0, b.x1 = 3011;
+		b.fadeX0 = 44, b.fadeX1 = 120, b.mudLine = LINE;
+		for (int x = b.x0; x <= b.x1; x++) {
+			if (bedL.count(x)) { // the lake
+				b.bed.push_back(bedL[x]), b.wetAt.push_back(bedL[x]), b.lakeTop.push_back(LINE);
+			} else if (const int f = x < 2206 ? lineAt(x, 2270, 2345) : -1; f >= 0) { // the floor
+				b.bed.push_back(f + 4), b.wetAt.push_back(f), b.lakeTop.push_back(-1);
+			} else { // rock
+				b.bed.push_back((int)b.level - 1), b.wetAt.push_back(-1), b.lakeTop.push_back(-1);
+			}
+		}
+		// the mud left on the lake: on its waterline, over every column with
+		// painted water at it (the pools' edges too), inside the openings
+		b.lakeMud.assign(size_t(b.x1 - b.x0 + 1), 0);
+		for (int x = 2090; x < 3030 && x <= b.x1; x++) {
+			bool w = bedL.count(x) > 0;
+			for (int y = LINE; y < LINE + 4 && !w; y++)
+				w = watery(x, y) && P.lum[size_t(y) * W + x] > 20;
+			if (w && (x < 2630 || inOpening(x, LINE)))
+				b.lakeMud[x - b.x0] = 1;
+		}
+		// where water may be drawn: west of the pockets everywhere; in them,
+		// over the waterline only inside the openings, at and under it only
+		// on the painted water (grown by a pixel, so its edges are covered)
+		finish(b);
+		Places::Basin& B = P.basins.back();
+		const int w = B.x1 - B.x0 + 1;
+		B.clip.assign(size_t(w) * B.gridH, 1);
+		auto onMask = [&](int x, int y) {
+			for (int dy = -1; dy <= 1; dy++)
+				for (int dx = -1; dx <= 1; dx++)
+					if (std::abs(dx) + std::abs(dy) <= 1) {
+						const int xx = x + dx, yy = y + dy;
+						if (xx >= LX0 && xx < LX1 && yy >= LY0 && yy < LY1 && mask[size_t(yy - LY0) * MW + xx - LX0])
+							return true;
+					}
+			return false;
+		};
+		for (int y = B.gridY; y < B.gridY + B.gridH; y++)
+			for (int x = 2630; x <= B.x1; x++)
+				B.clip[size_t(y - B.gridY) * w + x - B.x0] = y < LINE ? inOpening(x, y) : (onMask(x, y) || y <= LINE + 2);
+	}
 }
 
 void build(Places& P, MetaRoom* m) {
@@ -757,6 +986,7 @@ void build(Places& P, MetaRoom* m) {
 			for (int y : bed)
 				b.lowest = std::max(b.lowest, (float)y);
 		}
+		addUnderground(P, px);
 		if (devenv("OPENC2E_WEATHER_BASINS"))
 			for (auto& b : P.basins) {
 				fmt::print("* Weather basin x {}-{}: water to y {:.0f}, lowest {:.0f}\n", b.x0 + P.mx, b.x1 + P.mx, b.level + P.my, b.lowest + P.my);
@@ -1562,9 +1792,16 @@ namespace {
 // Everything runs every tick wherever the view is.
 const float FLOOD_FILL = 1.0f / 900.0f, FLOOD_DRAIN = 1.0f / 2400.0f;
 const unsigned int MUD_TICKS = 6000;
+// underground ones (addUnderground): the run-off reaches them about two
+// minutes into the downpour, fills them over about three minutes, and they
+// drain over about six once it stops (owner, 2026-11-28: "run-off, slower")
+const float UNDER_FILL = 1.0f / 1800.0f, UNDER_DRAIN = 1.0f / 3600.0f;
+const unsigned int UNDER_DELAY = 1200;
+unsigned int s_pouringFor = 0; // ticks of heavy rain so far
 
 float waterTop(const Places::Basin& b) {
-	return b.lowest - (b.lowest - b.level) * b.rise;
+	const float from = b.under ? b.start : b.lowest;
+	return from - (from - b.level) * b.rise;
 }
 
 void floodTick() {
@@ -1577,12 +1814,18 @@ void floodTick() {
 	if (fast && std::string(fast) == "drain" && world.tickcount > 600)
 		pouring = false;
 	const unsigned int now = std::max(1u, world.worldtickcount);
+	s_pouringFor = pouring ? s_pouringFor + 1 : 0;
 	for (auto& [name, P] : s_places) {
 		if (!P.built)
 			continue;
 		for (auto& b : P.basins) {
 			const float was = b.rise;
-			if (pouring)
+			if (b.under) {
+				if (pouring && s_pouringFor * speed >= UNDER_DELAY)
+					b.rise = std::min(1.0f, b.rise + speed * UNDER_FILL);
+				else if (!pouring)
+					b.rise = std::max(0.0f, b.rise - speed * UNDER_DRAIN);
+			} else if (pouring)
 				b.rise = std::min(1.0f, b.rise + speed * FLOOD_FILL * std::min(1.0f, (s_mix - 0.5f) * 4.0f));
 			else
 				b.rise = std::max(0.0f, b.rise - speed * FLOOD_DRAIN);
@@ -1612,7 +1855,10 @@ void floodTick() {
 						// (by its middle, half in the water: an egg's picture has
 						// room round the egg, so its box's foot is below the egg)
 						const float mid = a->y + a->getHeight() / 2.0f;
-						if (cx >= b.x0 && cx <= b.x1 && mid > top + 1 && bottom < b.lowest + P.my + a->getHeight()) {
+						// (and only where the water stands: underground, much of a
+						// basin's width is rock or dry floor)
+						const bool wetHere = cx >= b.x0 && cx <= b.x1 && (b.wetAt.empty() || b.wetAt[(int)cx - b.x0] > top - P.my);
+						if (wetHere && mid > top + 1 && bottom < b.lowest + P.my + a->getHeight()) {
 							a->moveTo(a->x, top - a->getHeight() / 2.0f);
 							a->velx *= 0.5f;
 							a->vely = 0;
@@ -1690,7 +1936,7 @@ void plantOne() {
 			continue;
 		bool wet = false;
 		for (auto& b : P->basins)
-			wet = wet || (c >= b.x0 - 10 && c <= b.x1 + 10);
+			wet = wet || (!b.under && c >= b.x0 - 10 && c <= b.x1 + 10);
 		if (wet)
 			continue;
 		const float wx = c + P->mx;
@@ -1749,36 +1995,65 @@ void bloomTick() {
 // catches, the storm sky in the surface, then muddy water, darker with depth,
 // checkered so what is behind and under it (a wading creature's legs) shows
 // (the approved mock-up's flood_patch, still)
-void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh) {
+void drawFloods(RenderTarget* surface, Places* P, int vx0, int vy, int vw, int vh) {
 	(void)vh;
 	const unsigned int now = world.worldtickcount;
 	for (auto& b : P->basins) {
-		if (b.x1 < vx || b.x0 > vx + vw)
-			continue;
-		// the mud a flood leaves, drying
-		if (b.mudUntil > now && b.rise <= 0) {
-			const float k = (float)(b.mudUntil - now) / std::max(1u, b.mudUntil - b.mudFrom);
-			for (int c = b.x0; c <= b.x1; c++) {
-				const int fy = b.bed[c - b.x0];
-				for (int y = fy - 1; y <= fy + 4; y++)
-					if (dither(c, y, 0.6f * k * (y <= fy + 1 ? 1.0f : 0.6f)))
-						surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), Color{62, 46, 30, 255});
-			}
-		}
-		if (b.rise <= 0.005f)
-			continue;
+		const int bw = b.x1 - b.x0 + 1;
+		// underground: the light around a pixel, where water may be, how much
+		// of it shows toward a dithered end
+		auto shade = [&](int c, int y) {
+			const int gy = y - b.gridY;
+			if (b.light.empty() || gy < 0 || gy >= b.gridH || c < b.x0 || c > b.x1)
+				return 1.0f;
+			return b.light[size_t(gy) * bw + c - b.x0] / 255.0f;
+		};
+		auto clipped = [&](int c, int y) {
+			const int gy = y - b.gridY;
+			return !b.clip.empty() && gy >= 0 && gy < b.gridH && c >= b.x0 && c <= b.x1 && !b.clip[size_t(gy) * bw + c - b.x0];
+		};
+		auto fade = [&](int c, int y) {
+			if (b.fadeX1 <= b.fadeX0)
+				return 1.0f;
+			float t = (c - b.fadeX0) / float(b.fadeX1 - b.fadeX0) + 0.4f * (vnoise(c / 6.0f, y / 2.5f, 23) - 0.5f);
+			t = std::clamp(t, 0.0f, 1.0f);
+			return t * t * (3 - 2 * t);
+		};
+		auto tint = [&](int c, int y, int r, int g, int bl) {
+			const float f = shade(c, y);
+			return Color{(uint8_t)std::lround(r * f), (uint8_t)std::lround(g * f), (uint8_t)std::lround(bl * f), 255};
+		};
 		const int top = (int)std::lround(waterTop(b));
-		if (top >= (int)b.lowest)
-			continue;
-		if (b.picLevel != top || !b.pic) {
-			const int w = b.x1 - b.x0 + 1, h = (int)b.lowest - top + 3;
-			Image im = newImage(w, h);
+		const bool wet = b.rise > 0.005f && top < (int)b.lowest;
+		// underground, the painted lake turns brackish as the run-off pours in
+		const float murk = std::min(1.0f, 0.45f + 2.5f * b.rise);
+		auto wetCol = [&](int c) { return b.wetAt.empty() ? b.bed[c - b.x0] > top : b.wetAt[c - b.x0] > top; };
+		if (wet && (b.picLevel != top * 16 + (int)(murk * 15) || !b.pic)) {
+			const int h = (int)b.lowest - top + 3;
+			Image im = newImage(bw, h);
 			bool any = false;
+			// each wet stretch, for soft ends
+			std::vector<int> runEnd(bw, 0), runStart(bw, 0);
+			if (b.softEnds) {
+				int a = -1;
+				for (int c = b.x0; c <= b.x1 + 1; c++) {
+					const bool on = c <= b.x1 && wetCol(c);
+					if (on && a < 0)
+						a = c;
+					if (!on && a >= 0) {
+						for (int q = a; q < c; q++)
+							runStart[q - b.x0] = a, runEnd[q - b.x0] = c - 1;
+						a = -1;
+					}
+				}
+			}
 			for (int c = b.x0; c <= b.x1; c++) {
-				const int fy = b.bed[c - b.x0];
-				if (fy <= top)
+				if (!wetCol(c))
 					continue;
+				const int fy = b.bed[c - b.x0];
 				const int depth = fy - top;
+				const int lake = b.lakeTop.empty() ? -1 : b.lakeTop[c - b.x0];
+				const float thin = b.softEnds ? std::min({1.0f, (c - runStart[c - b.x0] + 1) / 12.0f, (runEnd[c - b.x0] - c + 1) / 12.0f}) : 1.0f;
 				for (int y = top; y <= fy + 1; y++) {
 					const int dd = y - top;
 					int r, g, bl;
@@ -1789,7 +2064,7 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					// silt swirling in it, a lighter edge, mud over the bed
 					// (the approved mock-up, tools/mockups/weather/stage2,
 					// stage2_b_brackish.py, option 1)
-					const int fromBed = fy - y;
+					const int fromBed = (lake >= 0 ? std::max(3, fy - y) : fy - y); // (a painted lake has its own bed)
 					if (dd < 1)
 						r = 150, g = 160, bl = 108, a = 1.0f;
 					else if (dd < 3)
@@ -1807,40 +2082,90 @@ void drawFloods(RenderTarget* surface, Places* P, int vx, int vy, int vw, int vh
 					}
 					if (depth < 5)
 						a *= 0.6f;
-					if (!dither(c, y, a))
+					if (lake >= 0 && y > lake)
+						a *= murk;
+					if (!dither(c, y, a * thin * fade(c, y)) || clipped(c, y))
 						continue;
-					put(im, c - b.x0, y - top, r, g, bl);
+					const float f = shade(c, y);
+					put(im, c - b.x0, y - top, (int)std::lround(r * f), (int)std::lround(g * f), (int)std::lround(bl * f));
 					any = true;
 				}
-				if (std::abs(fy - top) < 3)
-					put(im, c - b.x0, 0, 168, 176, 128); // (a paler rim where it meets the ground)
+				const int rim = b.wetAt.empty() ? fy : b.wetAt[c - b.x0];
+				if (std::abs(rim - top) < 3 && thin >= 1.0f && dither(c, top, fade(c, top)) && !clipped(c, top)) {
+					const float f = shade(c, top);
+					put(im, c - b.x0, 0, (int)std::lround(168 * f), (int)std::lround(176 * f), (int)std::lround(128 * f)); // (a paler rim where it meets the ground)
+				}
 			}
 			b.pic = any ? picture("zeetures weather flood", {im}) : nullptr;
-			b.picLevel = top;
+			b.picLevel = top * 16 + (int)(murk * 15);
 		}
-		if (b.pic)
-			surface->renderCreaturesImage(*b.pic, 0, b.x0 - vx, top - vy);
-		// a glint moving on the surface, and, while it rains, rings where
-		// the drops strike it (each a few frames, then elsewhere)
-		const float t = world.worldtickcount * 0.15f;
-		const int span = b.x1 - b.x0 + 1;
-		for (int k = 0; k < span / 40 + 1; k++) {
-			const int x = b.x0 + (int)std::fmod(t * 7.0f + k * 53.0f, (float)std::max(1, span - 8));
-			if (b.bed[x - b.x0] > top + 2 && b.bed[std::min(b.x1, x + 6) - b.x0] > top + 2)
-				surface->renderLine((float)(x - vx), (float)(top - vy), (float)(x + 6 - vx), (float)(top - vy), Color{132, 150, 104, 255}); // (a dull green sheen)
-		}
-		if (rainy(s_spell) && s_mix > 0.1f) {
-			const unsigned int slot = world.tickcount / 3;
-			const int rings = std::max(1, (int)(span / 25 * s_mix));
-			for (int k = 0; k < rings; k++) {
-				const uint32_t h = hash2((int)slot, k, 77 + b.x0);
-				const int x = b.x0 + 3 + (int)(h % (uint32_t)std::max(1, span - 10));
-				if (b.bed[x - b.x0] <= top + 3 || b.bed[std::min(b.x1, x + 5) - b.x0] <= top + 3)
+		// drawn where the view is, across the world's east-west seam too
+		for (const int seam : {0, P->W, -P->W}) {
+			const int vx = vx0 - seam;
+			if (b.x1 < vx || b.x0 > vx + vw)
+				continue;
+			const int cFrom = std::max(b.x0, vx - 1), cTo = std::min(b.x1, vx + vw + 1);
+			// the mud a flood leaves, drying
+			if (b.mudUntil > now && b.rise <= 0) {
+				const float k = (float)(b.mudUntil - now) / std::max(1u, b.mudUntil - b.mudFrom);
+				for (int c = cFrom; c <= cTo; c++) {
+					const int i = c - b.x0;
+					if (!b.lakeMud.empty() && b.lakeMud[i]) {
+						// a scum of silt on the painted lake's surface, thick,
+						// streaked dark and lighter (owner, 2026-11-28: on
+						// its surface, not above it, "and make it a bit more
+						// muddy")
+						for (int y = b.mudLine - 1; y < b.mudLine + 9; y++) {
+							const float a = y <= b.mudLine + 4 ? 0.9f : 0.9f - 0.16f * (y - b.mudLine - 4);
+							if (!dither(c, y, a * k))
+								continue;
+							const float n = vnoise(c / 9.0f, y / 2.0f, 31);
+							const Color col = n < 0.45f ? tint(c, y, 52, 38, 24) : n < 0.8f ? tint(c, y, 78, 60, 38) : tint(c, y, 96, 78, 50);
+							surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), col);
+						}
+						continue;
+					}
+					if (!b.lakeTop.empty() && b.lakeTop[i] >= 0)
+						continue;
+					const int fy = b.wetAt.empty() ? b.bed[i] : b.wetAt[i];
+					if (!b.wetAt.empty() && fy <= b.level)
+						continue; // (never under the water)
+					for (int y = fy - 1; y <= fy + 4; y++)
+						if (dither(c, y, 0.6f * k * (y <= fy + 1 ? 1.0f : 0.6f) * fade(c, y)))
+							surface->renderLine((float)(c - vx), (float)(y - vy), (float)(c - vx) + 0.5f, (float)(y - vy), tint(c, y, 62, 46, 30));
+				}
+			}
+			if (!wet)
+				continue;
+			if (b.pic)
+				surface->renderCreaturesImage(*b.pic, 0, b.x0 - vx, top - vy);
+			// a glint moving on the surface, and, while it rains, rings where
+			// the drops strike it (each a few frames, then elsewhere)
+			auto deepHere = [&](int x, int by) {
+				return x >= b.x0 && x <= b.x1 && wetCol(x) && b.bed[x - b.x0] > top + by && !clipped(x, top) && fade(x, top) > 0.5f;
+			};
+			const float t = world.worldtickcount * 0.15f;
+			const int span = bw;
+			for (int k = 0; k < span / 40 + 1; k++) {
+				const int x = b.x0 + (int)std::fmod(t * 7.0f + k * 53.0f, (float)std::max(1, span - 8));
+				if (x + 6 < cFrom || x > cTo)
 					continue;
-				const int age = (int)((h >> 12) % 3); // (wider as it spreads)
-				const Color ring{170, 178, 132, 255};
-				surface->renderLine((float)(x - age - vx), (float)(top + 1 - vy), (float)(x - vx), (float)(top + 1 - vy), ring);
-				surface->renderLine((float)(x + 3 - vx), (float)(top + 1 - vy), (float)(x + 3 + age - vx), (float)(top + 1 - vy), ring);
+				if (deepHere(x, 2) && deepHere(std::min(b.x1, x + 6), 2))
+					surface->renderLine((float)(x - vx), (float)(top - vy), (float)(x + 6 - vx), (float)(top - vy), tint(x, top, 132, 150, 104)); // (a dull green sheen)
+			}
+			if (!b.under && rainy(s_spell) && s_mix > 0.1f) {
+				const unsigned int slot = world.tickcount / 3;
+				const int rings = std::max(1, (int)(span / 25 * s_mix));
+				for (int k = 0; k < rings; k++) {
+					const uint32_t h = hash2((int)slot, k, 77 + b.x0);
+					const int x = b.x0 + 3 + (int)(h % (uint32_t)std::max(1, span - 10));
+					if (b.bed[x - b.x0] <= top + 3 || b.bed[std::min(b.x1, x + 5) - b.x0] <= top + 3)
+						continue;
+					const int age = (int)((h >> 12) % 3); // (wider as it spreads)
+					const Color ring{170, 178, 132, 255};
+					surface->renderLine((float)(x - age - vx), (float)(top + 1 - vy), (float)(x - vx), (float)(top + 1 - vy), ring);
+					surface->renderLine((float)(x + 3 - vx), (float)(top + 1 - vy), (float)(x + 3 + age - vx), (float)(top + 1 - vy), ring);
+				}
 			}
 		}
 	}
@@ -1852,6 +2177,7 @@ void resetStage2() {
 	for (auto& [name, P] : s_places)
 		for (auto& b : P.basins)
 			b.rise = 0, b.mudUntil = 0, b.fedSoon = false, b.pic = nullptr, b.picLevel = -1;
+	s_pouringFor = 0;
 }
 
 } // namespace
