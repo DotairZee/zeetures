@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 834 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 847 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.51.0](#version-0510): 13 commits, 27 November 2026 to 28 November 2026
 - [0.50.0](#version-0500): 15 commits, 27 November 2026
 - [0.49.2](#version-0492): 2 commits, 27 November 2026
 - [0.49.1](#version-0491): 8 commits, 27 November 2026
@@ -128,6 +129,216 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.51.0
+
+The weather now touches creatures: out in the rain or in water they get soaked, drawn darker and feeling the cold until they dry off somewhere sheltered; in rain, hail or snow they look for a roof; snow chills the open air and sends them huddling together; a heatwave makes them thirsty and slow; hail stings; thunder frightens them, the nervous most; walking into a wind storm is slow going; and fog halves how far they see. Torrential rain brings flash floods to the desert's dips, where creatures wade and eggs float, leaving mud that feeds the soil, and the desert blooms afterwards. A rainbow may follow the rain in daylight; puddles gather; frost whitens plants and the ivy on the bridges' railings; small pools ice over; in a long snow the seas freeze hard enough to walk across, the boats stay moored until the thaw, and anyone left on the ice is set ashore; and wind storms blow light things about. The temple bell swings alone, without the stone or sky behind it, and its slab is a floor right out to the west column's cap. No dust or fog in the open column east of the long rope bridge, and tooltips wrap their words.
+
+### 28 November 2026
+
+#### Version 0.51.0
+
+[`e4586412`](https://github.com/DotairZee/zeetures/commit/e45864121537b13a65ccda6bda199b90ef7b043d)
+
+#### Weather stage 2: the chosen looks, frost on the bridge vines, boats iced in
+
+[`2b83c60f`](https://github.com/DotairZee/zeetures/commit/2b83c60fc7907f4a785fc2acf21262bc548474e2)
+
+Puddles are muddy brown with a lit near rim, the ice on pools and the
+frozen seas is a frost-white crust with blue going down into the water,
+and rainbows stand where the most of their arc is against open sky. The
+other looks are gone.
+
+Over a bridge or a platform, frost now settles only on the vines along its
+railing (up to 150 px above the planks), not on the hazy trees painted
+behind it.
+
+While the seas are frozen the boats stay moored: each is held still once
+it is at rest, a boat out on the water finishes its crossing first, and
+the boat-catch watcher takes no one aboard. They run again after the thaw,
+or when the weather is turned off.
+
+#### Weather stage 2: frozen seas to walk on, bolder looks to choose from
+
+[`82de0e28`](https://github.com/DotairZee/zeetures/commit/82de0e285c73c110cc983cb1cd25861caecf00df)
+
+Creatures can now cross Eden's seas when they freeze over. After a minute
+of full frost in heavy snow both seas freeze; the ice is the floor of the
+air rooms over each sea (their floor is already the water's surface line),
+so the doorways down into the water close (140, 141, 142 to 148 in the
+east; 215 and 133 to 131 in the west), the west sea's ice opens onto the
+dock east of it (215 to 3), and the east dock's end stays open (the
+boat-catch watcher is told by its OV00). Nobody is shut under the ice: as
+it freezes, and every two seconds while frozen, a creature in the water is
+lifted onto the ice above it. On the thaw creatures and eggs on the ice
+are set on the nearer shore first (while the doorways still stand open, so
+each one's foot is in the shore's room), then the doorways are put back
+exactly as they were and anything else on the ice drops in. A world saved
+frozen records it (weather-stage2) and freezes again as it loads, before
+anyone on the ice can fall through. Headless tests: norns and grendels
+walked across both seas and onto the docks and shores, nobody under a dock
+or in rock; everyone ended ashore after the thaw; a frozen save loaded with
+everyone still on the ice; check_saves.py passes.
+
+Mock-up looks for the owner to choose (developer switches; defaults in
+brackets):
+- Puddles, OPENC2E_WEATHER_PUDDLE_STYLE \[1\]: 1 a bright band of sky with
+  rings in rain, 2 muddy with a lit rim, 3 a mirror of what stands above.
+- Ice, OPENC2E_WEATHER_ICE_STYLE \[1\]: 1 a thick cracked sheet, 2 floes,
+  3 a frosted crust; the seas' ice grows out from the shores and closes
+  over them as they freeze.
+- Rainbows, OPENC2E_WEATHER_RAINBOW_STYLE \[b\]: all now show only where the
+  painted sky does, pixel by pixel (SkyTint::isSky, the sky trace kept at
+  full size), so the temple and the tree platform are never painted over;
+  b also places the bow where most of its arc is against open sky; c is a
+  smaller, paler bow in the clearest sky near the view.
+
+Also: frost only on the edges of the leaves, crisp and sparse; the wind
+storm lifts the ball, the toy car and other light things a little as a
+gust takes them, so they roll along; OPENC2E_WEATHER_FREEZE (ticks of full
+frost before the seas freeze) and "freeze" and "thaw=N" in
+OPENC2E_WEATHER_STAGE2 for testing; American spelling in the weather code.
+
+#### Weather: brackish flood water on the painted bed
+
+[`de970e5b`](https://github.com/DotairZee/zeetures/commit/de970e5b427db43a106d0b66de33c352d0f00408)
+
+Flash floods are now murky olive-brown, still dithered as the game draws
+its own water: darker deeper down, pale silt swirling, a lighter edge, a
+dull green sheen, and mud over the bed.
+
+The water's floor comes from the ground as painted, not the rooms' floor
+line, which ran straight under the desert gully's east bank: each column
+goes down to the dark soil under the pale sand (past its shaded slope),
+then 5 px deeper, and the water reaches on along a bank while the painted
+ground is still under it. Wading depth follows the same bed. Maps without
+such an edge keep the floor line.
+
+#### Temple: the slab is a floor right to the column's cap
+
+[`465d924b`](https://github.com/DotairZee/zeetures/commit/465d924ba8ba1e339573117ce73f272746ebb972)
+
+The temple slab's west end, over the twisted column and under the statue,
+is now a floor too: creatures can walk along it up to the statue, and rain
+lands on it instead of falling through.
+
+### 27 November 2026
+
+#### Weather, stage 2: rainbows after rain, puddles, frost and ice, wind-blown things
+
+[`428becc5`](https://github.com/DotairZee/zeetures/commit/428becc52dea4f1e7a5aa0a6f83f7ca3cec00640)
+
+- Rainbows after rain: when showers, a thunderstorm, or torrential rain end
+  in daylight, now and then a rainbow stands over open sky near the view
+  for a few minutes, sized to the sky above it. Creatures awake that can
+  see it feel a little glad.
+- Puddles: rain fills shallow puddles on flat open ground under the sky
+  (not on rock, bridges, docks or platforms, nor under roofs), with the sky
+  in their lit edge and the earth wet round them; they dry over a few
+  minutes after the rain, faster in a heatwave. A thirsty creature
+  standing in one drinks.
+- Frost and ice in a cold snap: frost gathers on the painted leaves and
+  grass just above the open ground, puddles freeze, and a thin skin of ice
+  lies along the seas' shores (and across any small pool under the sky);
+  all melt over a few minutes after. The ice is only seen: water stays
+  water.
+- Wind storms blow light loose things (toys, food, fruit, seeds) east along
+  the open ground a few pixels a second, harder in gusts, and things in the
+  air drift; walls stop them.
+
+#### Weather: lighter, clearer flood water; the bloom's plants without shadows
+
+[`55856206`](https://github.com/DotairZee/zeetures/commit/558562069c64823c1c45d30b205868455c9f93b6)
+
+- Flash-flood water is now light and clear: the storm sky in it, pale
+  blue-grey and sparse, so the ground and anything standing or floating in
+  it shows through, with a bright edge and a moving glint on top, rain
+  rings on the surface while it rains, and muddy only just over its bed.
+- The desert bloom's flowers, mushrooms, and cacti no longer have a dark
+  shadow on the ground under them; they still stand a little into it.
+
+#### Weather: the desert bloom after heavy rain, and flash floods
+
+[`d327e6ce`](https://github.com/DotairZee/zeetures/commit/d327e6cec4cbcbdf037d75109544d2603e849c25)
+
+- The desert bloom: when torrential rain ends (and now and then after
+  showers), the dry open ground blooms by season, mostly in the desert east
+  of the temple. In spring wildflowers come up (a smell of them is a small
+  pleasure, and they are a little food); in summer barrel cacti bearing a
+  rare, sweet fruit; in autumn mushrooms, good food, though about a quarter
+  are toxic ones that hurt the belly at once, so creatures learn to leave
+  them. Nothing blooms in winter. The plants come up one at a time, grow,
+  live half an hour to an hour, then wilt away, and they are kept with the
+  world, as is a bloom still coming up.
+- Flash floods: in torrential rain the dips in the open ground (the desert
+  dip by the dead tree) fill with muddy water over a minute or two, and
+  drain over about four once the rain eases, leaving mud that dries over
+  ten minutes and feeding the soil there. Eggs lying in the water float on
+  it. Creatures wade through it: it is shallow, and their heads stay above.
+- Developer aids: OPENC2E_WEATHER_BLOOM (start a bloom at once),
+  OPENC2E_WEATHER_FLOODFAST (floods ten times as fast), and
+  OPENC2E_WEATHER_BASINS (list the flood dips).
+
+The plants are our own drawing (art/bloom.py, from the approved mock-ups).
+
+#### Tooltips wrap their words
+
+[`9ca654f0`](https://github.com/DotairZee/zeetures/commit/9ca654f049a6481a03b326ace09d3430d16a20f0)
+
+Every tooltip in the toolbar, the Kits, and the other windows now wraps its
+words at a comfortable width, keeping its own line breaks: a long one (such
+as Recommended breed packs in Preferences) ran off the side of the screen
+as a single line.
+
+#### Weather: no dust or fog in the open column east of the long bridge
+
+[`2a0ac3f7`](https://github.com/DotairZee/zeetures/commit/2a0ac3f72337204ea90c5d11be43875a4a966063)
+
+The wind storm's dust and leaves, and fog, no longer blow through the open
+column between the long rope bridge's east end and the stone arches by the
+incubator, from the bridge's level down.
+
+#### Temple bell: its own outline, measured, so only the bell swings
+
+[`6ecd8338`](https://github.com/DotairZee/zeetures/commit/6ecd83383d933d728ab572c032da0f13f9a4f81b)
+
+The swinging bell's picture now follows the bell's own outline, measured
+from the temple's picture pixel by pixel: its lip whole, its skirt and
+flange to their true edges, and none of the stone blocks beside it, the
+row of stones under its lip, or the sky.
+
+#### Weather affects creatures: wet, cold, heat, hail, storms, fog, wind
+
+[`a0d519da`](https://github.com/DotairZee/zeetures/commit/a0d519da4330279da8b0ca43d3fe58d54d069917)
+
+- Wet: a creature out in the rain soaks through over 10-30 seconds, and in
+  water (seas, pools) at once, with Zeetures weather on or off. While wet it
+  feels a little cold and is drawn darker, damp and then soaked. Out of the
+  wet it stays soaked for half a minute, then dries over about a minute and
+  a half: faster somewhere warm or out in a heatwave, slower in the cold.
+- Shelter: rooms under the open sky in rain, hail, or snow give off a scent
+  of the weather that creatures awake move away from, toward rooms with a
+  roof.
+- The air: snow really chills the rooms under the open sky, a heatwave
+  heats them, and rain and fog cool them a little; creatures feel it
+  through their own senses of cold and heat (and the status bar's
+  temperature shows it).
+- Hail stings creatures out in it. A thunderstorm frightens creatures out in
+  it or in open rooms, the reactive more and the bold less.
+- A heatwave makes creatures out in it thirsty and slower. A wind storm
+  slows a creature walking into it and helps one walking with it, and
+  unsettles the reactive.
+- Snow: a creature caught in its cold seeks warmth for the rest of the
+  spell, and others close by bother it less.
+- Fog: creatures in its open air see half as far at its thickest.
+
+#### Temple bell: no stone or sky swings with it
+
+[`8c5ebcc0`](https://github.com/DotairZee/zeetures/commit/8c5ebcc086a6c324c6020ff5732c812be3a46c95)
+
+The swinging bell no longer carries slivers of the stone blocks beside its
+skirt, or of the sky, with it: each row of the bell's picture now ends
+where the bronze does.
 
 ## Version 0.50.0
 
