@@ -17,11 +17,22 @@
 *    9 (the ground floor east of it) end at the slab's underside instead of
 *    at y 340; above the slab, room 310 (over the shaft, x 4183-4300) and
 *    room 311 (x 4300-4894) take room 9's values, open to each other and to
-*    the sky above (223-225), walled from the column's statue to the west
-*    (room 7), from the desert to the east (room 10) and from below (the
-*    slab: rooms 8 and 9, and the sky rooms' old links down to them closed).
+*    the sky above (223-225), walled from the desert to the east (room 10)
+*    and from below (the slab: rooms 8 and 9, and the sky rooms' old links
+*    down to them closed).
+*    The slab carries on west over the column to its cap (x 4058), under
+*    the statue: a floor there too (owner, 2026-11-28: rain fell through it,
+*    "also make that the floor there"). Room 7 (the ground floor west of the
+*    shaft, x 3768-4183) ends at x 4058; under the slab's west end, room 313
+*    (x 4058-4183, from the slab down to the ground, 632) takes room 7's
+*    values; above it, room 312 (x 4058-4183, y 340-396) takes room 9's, open
+*    to the shaft's top (310) and the sky (223), walled at the cap's west
+*    edge (no walking off it into the air) and from below.
 room 8 4183 396 4300 595 room 8 4 room 8 5 room 8 6 room 8 7 room 8 8 room 8 9 room 8 12 room 8 13 room 8 14 room 8 15 room 8 16 room 8 17 room 8 19
 room 9 4300 396 4894 632 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
+room 312 4058 340 4183 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
+room 313 4058 396 4183 632 room 7 4 room 7 5 room 7 6 room 7 7 room 7 8 room 7 9 room 7 12 room 7 13 room 7 14 room 7 15 room 7 16 room 7 17 room 7 19
+room 7 3768 340 4058 632 room 7 4 room 7 5 room 7 6 room 7 7 room 7 8 room 7 9 room 7 12 room 7 13 room 7 14 room 7 15 room 7 16 room 7 17 room 7 19
 room 310 4183 340 4300 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
 room 311 4300 340 4894 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
 setv door 0 310 311 255
@@ -29,7 +40,14 @@ setv door 0 310 223 255
 setv door 0 310 224 255
 setv door 0 311 224 255
 setv door 0 311 225 255
-setv door 0 310 7 0
+setv door 0 310 312 255
+setv door 0 312 223 255
+setv door 0 312 313 0
+setv door 0 312 7 0
+setv door 0 313 7 255
+setv door 0 313 8 255
+setv door 0 313 22 0
+setv door 0 7 8 0
 setv door 0 311 10 0
 setv door 0 310 8 0
 setv door 0 311 9 0
