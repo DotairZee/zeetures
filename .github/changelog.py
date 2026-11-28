@@ -433,6 +433,8 @@ VERSIONS = [
      "The cage lift above the potion room now goes on down through the wine cellar to the potion room's floor, with its own caller there, so creatures can ride down to it and back; its cables run all the way down to a weight under where it stands, and the mixing machine has moved aside to make room."),
     ("0.54.1", "cf3e8f7e",
      "At the stone temple's west end, creatures coming off the long rope bridge now walk up the face of the sand bank to the column's foot and on to the lift, rather than along its top edge."),
+    ("0.55.0", "3dd392c3",
+     "You can zoom out to 25% now and see nearly the whole world at once (the Zoom list, Ctrl and the wheel, a pinch, or the View menu)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
