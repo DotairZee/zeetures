@@ -431,6 +431,8 @@ VERSIONS = [
      "The engine's name is written openC2e wherever you read it, and in About the list of its developers starts closed. Nothing grows on the stone temple's top any more, and the desert bloom no longer plants there. The temple bell's skirt swings whole: a small dark piece at its lower left no longer stays behind."),
     ("0.54.0", "23c9dac4",
      "The cage lift above the potion room now goes on down through the wine cellar to the potion room's floor, with its own caller there, so creatures can ride down to it and back; its cables run all the way down to a weight under where it stands, and the mixing machine has moved aside to make room."),
+    ("0.54.1", "cf3e8f7e",
+     "At the stone temple's west end, creatures coming off the long rope bridge now walk up the face of the sand bank to the column's foot and on to the lift, rather than along its top edge."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

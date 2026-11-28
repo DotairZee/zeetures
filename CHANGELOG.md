@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 862 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 864 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.54.1](#version-0541): 2 commits, 28 November 2026
 - [0.54.0](#version-0540): 3 commits, 28 November 2026
 - [0.53.1](#version-0531): 4 commits, 28 November 2026
 - [0.53.0](#version-0530): 6 commits, 28 November 2026
@@ -133,6 +134,30 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.54.1
+
+At the stone temple's west end, creatures coming off the long rope bridge now walk up the face of the sand bank to the column's foot and on to the lift, rather than along its top edge.
+
+### 28 November 2026
+
+#### Version 0.54.1
+
+[`cf3e8f7e`](https://github.com/DotairZee/zeetures/commit/cf3e8f7e8aefd5aea2bf8d5bdc9b1855a8c098db)
+
+#### Temple's west end: creatures walk on the line drawn over the sand bank
+
+[`64242a0d`](https://github.com/DotairZee/zeetures/commit/64242a0d746e116b6bc414d3cedcd9159c82bb79)
+
+From the long rope bridge's east end over the sand bank to the lift's
+ground stop, the walking line (rooms 7, 313 and 8) follows the line the
+owner drew on a screenshot, measured by matching it to the background:
+flat at the bridge's planks (y 627) to x 3974, up the bank's face to its
+crest at the column's foot (586, x 4090), down to 597 under the shaft (x
+4146-4174), up to 590 at x 4206 and back to the lift's ground stop (595).
+Room 8 ends at 595, so the line's last dip, to 600 at x 4266, is held
+there. The rooms' floors meet at each join, so nothing stops a creature
+crossing.
 
 ## Version 0.54.0
 
