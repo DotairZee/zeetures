@@ -32,6 +32,13 @@ room 8 4183 396 4300 595 room 8 4 room 8 5 room 8 6 room 8 7 room 8 8 room 8 9 r
 room 9 4300 396 4894 632 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
 room 312 4058 340 4183 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
 room 313 4058 396 4183 632 room 7 4 room 7 5 room 7 6 room 7 7 room 7 8 room 7 9 room 7 12 room 7 13 room 7 14 room 7 15 room 7 16 room 7 17 room 7 19
+*    Its floor is the sand bank's, as room 7's floor points had it before
+*    room 7 was cut short at x 4058 (y 591 there, 582 at the column's foot,
+*    595 at the shaft): flat at the ground's y 632, creatures crossing it
+*    walked 40 px down inside the bank, in front of it (owner, 2026-11-28,
+*    a marked screenshot: "this creature should not be visible in the
+*    circled area").
+ssfc 313 3 0 41 30 50 125 37
 room 7 3768 340 4058 632 room 7 4 room 7 5 room 7 6 room 7 7 room 7 8 room 7 9 room 7 12 room 7 13 room 7 14 room 7 15 room 7 16 room 7 17 room 7 19
 room 310 4183 340 4300 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
 room 311 4300 340 4894 396 room 9 4 room 9 5 room 9 6 room 9 7 room 9 8 room 9 9 room 9 12 room 9 13 room 9 14 room 9 15 room 9 16 room 9 17 room 9 19
