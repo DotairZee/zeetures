@@ -28,7 +28,7 @@ const int GRAIN_X0 = 4306;
 const int PC_Y0 = 196;
 const int BX0 = 4548, BY0 = 106, BX1 = 4776, BY1 = 288;
 const float PIVOT_X = 4662.0f, PIVOT_Y = 118.0f;
-const int BELL_TOP = 113, BELL_BOTTOM = 278, COVER_TOP = 113;
+const int BELL_TOP = 113, BELL_BOTTOM = 276, COVER_TOP = 113;
 const float ANGLES[7] = {0.0f, 0.9f, 1.8f, 2.6f, -0.9f, -1.8f, -2.6f};
 
 // a picture in floats: colour and coverage
@@ -297,29 +297,44 @@ Mask bellMask(const Pic& a) {
 		else
 			x0 = 4576 - BX0, x1 = 4748 - BX0;
 		// (owner, 2026-11-27: slivers of the stones beside the skirt and of
-		// the sky swung with it) below the dome's top: the skirt's own
-		// measured edges (the blocks beside it are nearly its colour in
-		// shadow), and each row's ends trimmed inward past sky and, near
-		// the edges, pale sandstone
-		if (wy >= 133) {
-			if (wy >= 185 && wy < 214)
-				x1 = std::min(x1, 4738 - BX0);
-			else if (wy >= 224 && wy < 270)
-				x0 = 4584 - BX0, x1 = 4741 - BX0;
-			auto notBell = [&](int x) {
-				const auto& p = a.at(x, y);
-				if (p[2] > p[0] + 12)
-					return true;
-				const float lum = 0.3f * p[0] + 0.59f * p[1] + 0.11f * p[2];
-				return std::abs(x - cx) > 60 && p[2] > 0.55f * p[0] && lum > 110;
+		// the sky swung with it) from the dome's lower shoulder down, the
+		// bell's own edges, measured from the background pixel by pixel (the
+		// stone blocks beside it touch it, and in shadow are nearly its
+		// colour); above, its edge against the sky as found
+		if (wy >= 194) {
+			struct Edge {
+				int upto, left, right; // (left 0: as found)
 			};
-			while (x0 < cx && notBell(x0))
+			const Edge edges[] = {{199, 0, 4732}, {210, 4587, 4732}, {212, 4587, 4734}, {213, 4582, 4734},
+				{217, 4582, 4738}, {224, 4577, 4746}, {265, 4587, 4736}, {268, 4580, 4745}, {BELL_BOTTOM + 1, 4577, 4745}};
+			for (const Edge& e : edges)
+				if (wy < e.upto) {
+					if (e.left) {
+						x0 = e.left - BX0;
+						x1 = e.right - BX0;
+					} else
+						x1 = std::min(x1, e.right - BX0);
+					break;
+				}
+			// (and any sky at the row's ends)
+			auto sky = [&](int x) { return a.at(x, y)[2] > a.at(x, y)[0] + 12; };
+			while (x0 < cx && sky(x0))
 				x0++;
-			while (x1 > cx && notBell(x1))
+			while (x1 > cx && sky(x1))
 				x1--;
 		}
 		for (int x = x0; x <= x1; x++)
 			m[size_t(y) * w + x] = 1;
+	}
+	// (owner, 2026-11-27: "the area at the bottom of the bell ... has some
+	// artifacts") its lip: each column ends where the bronze does, not in
+	// the row of stones and sky just under it
+	for (int x = 0; x < w; x++) {
+		int y = 266 - BY0;
+		while (y <= BELL_BOTTOM - BY0 && m[size_t(y) * w + x] && a.at(x, y)[2] < 0.55f * a.at(x, y)[0])
+			y++;
+		for (; y <= BELL_BOTTOM - BY0; y++)
+			m[size_t(y) * w + x] = 0;
 	}
 	return m;
 }

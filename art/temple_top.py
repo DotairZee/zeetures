@@ -47,7 +47,7 @@ PC_Y0 = 196                      # the cables from the new wheel's middle down (
 # the bell
 BX0, BY0, BX1, BY1 = 4548, 106, 4776, 288
 PIVOT = (4662.0, 118.0)          # where the hanger rods meet the dome
-BELL_TOP, BELL_BOTTOM = 113, 278   # the whole bell, its crown loop and dome too
+BELL_TOP, BELL_BOTTOM = 113, 276   # the whole bell, its crown loop and dome too
 COVER_TOP = 113
 ANGLES = [0.0, 0.9, 1.8, 2.6, -0.9, -1.8, -2.6]   # gentle: a great bell, and its rods stay joined
 
@@ -253,26 +253,35 @@ def bell_mask(a):
         else:
             x0, x1 = 4576 - BX0, 4748 - BX0   # the lip
         # (owner, 2026-11-27: slivers of the stones beside the skirt and of
-        # the sky swung with it) below the dome's top: the skirt's own
-        # measured edges (the blocks beside it are nearly its colour in
-        # shadow), and each row's ends trimmed inward past sky and, near
-        # the edges, pale sandstone
-        if wy >= 133:
-            if 185 <= wy < 214:
-                x1 = min(x1, 4738 - BX0)
-            elif 224 <= wy < 270:
-                x0, x1 = 4584 - BX0, 4741 - BX0
-            r_, g_, b_ = a[y, :, 0], a[y, :, 1], a[y, :, 2]
-            lum = 0.3 * r_ + 0.59 * g_ + 0.11 * b_
-            def notbell(x):
-                if b_[x] > r_[x] + 12:
-                    return True
-                return abs(x - cx) > 60 and b_[x] > 0.55 * r_[x] and lum[x] > 110
-            while x0 < cx and notbell(x0):
+        # the sky swung with it) from the dome's lower shoulder down, the
+        # bell's own edges, measured from the background pixel by pixel (the
+        # stone blocks beside it touch it, and in shadow are nearly its
+        # colour); above, its edge against the sky as found
+        if wy >= 194:
+            edges = ((199, None, 4732), (210, 4587, 4732), (212, 4587, 4734), (213, 4582, 4734),
+                     (217, 4582, 4738), (224, 4577, 4746), (265, 4587, 4736), (268, 4580, 4745),
+                     (BELL_BOTTOM + 1, 4577, 4745))
+            for upto, l, r in edges:
+                if wy < upto:
+                    if l is not None:
+                        x0 = l - BX0
+                    x1 = min(x1, r - BX0) if l is None else r - BX0
+                    break
+            # (and any sky at the row's ends)
+            while x0 < cx and a[y, x0, 2] > a[y, x0, 0] + 12:
                 x0 += 1
-            while x1 > cx and notbell(x1):
+            while x1 > cx and a[y, x1, 2] > a[y, x1, 0] + 12:
                 x1 -= 1
         m[y, x0:x1 + 1] = True
+    # (owner, 2026-11-27: "the area at the bottom of the bell ... has some
+    # artifacts") its lip: each column ends where the bronze does, not in
+    # the row of stones and sky just under it
+    r_, b_ = a[..., 0], a[..., 2]
+    for x in range(w):
+        y = 266 - BY0
+        while y <= BELL_BOTTOM - BY0 and m[y, x] and b_[y, x] < 0.55 * r_[y, x]:
+            y += 1
+        m[y:BELL_BOTTOM - BY0 + 1, x] = False
     return m
 
 
