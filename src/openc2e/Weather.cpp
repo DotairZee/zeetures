@@ -1904,7 +1904,6 @@ float rainNow() {
 	return (s_spell == LIGHT_SHOWERS ? 0.3f : s_spell == SHOWERS ? 0.6f : s_spell == THUNDERSTORM ? 0.8f : s_spell == TORRENTIAL ? 1.0f : 0.0f) * s_mix;
 }
 
-int styleOf(const char* env, int def);
 
 // how much of a rainbow's arc (centre x, y, outer radius r; world) would
 // show against the painted sky: its middle band sampled along the part that
@@ -1925,22 +1924,19 @@ float skyAlong(MetaRoom* m, float x, float y, float r) {
 	return n ? in / (float)n : 0.0f;
 }
 
-// a rainbow over open sky near the view, in one of three ways (the owner
-// is choosing; OPENC2E_WEATHER_RAINBOW_STYLE): a, the bow shows only where
-// the painted sky does, pixel by pixel, so nothing in front of the sky is
-// painted over; b, as a, and placed (of 40 tries) where the most of its arc
-// is against the sky, so its feet come down behind open ground or hills,
-// not across buildings; c, smaller and farther off (half the size, thinner
-// and paler), in the clearest stretch of sky near the view
+// a rainbow over open sky near the view: it shows only where the painted
+// sky does, pixel by pixel, so nothing in front of the sky is painted over,
+// and it is placed (of 40 tries) where the most of its arc is against the
+// sky, so its feet come down behind open ground or hills, not across
+// buildings (owner, 2026-11-28: "I like rainbow B")
 void rainbowAfterRain() {
-	static const int style = std::clamp(styleOf("OPENC2E_WEATHER_RAINBOW_STYLE", 2), 1, 3);
 	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
 	Places* P = m ? placesFor(m) : nullptr;
 	if (!P)
 		return;
 	const int mid = (int)(engine.camera->getX() + engine.camera->getWidth() / 2.0f) - P->mx;
 	float bestX = 0, bestY = 0, bestR = 0, best = -2;
-	s_rainbowBand = style == 3 ? 5.0f : 9.0f;
+	s_rainbowBand = 9.0f;
 	for (int tries = 0; tries < 40; tries++) {
 		int c = ((mid + (int)rand_uint32(0, 3000) - 1500) % P->W + P->W) % P->W;
 		if (P->s0kind[c] != FLOOR || P->s0[c] < 350 || P->s0[c] > P->H - 300)
@@ -1949,18 +1945,8 @@ void rainbowAfterRain() {
 		if (out >= 0 && out < 0.6f)
 			continue;
 		const float x = (float)(c + P->mx);
-		float r = 0, y = 0;
-		if (style == 3) {
-			r = std::clamp((P->s0[c] - 70.0f) * 0.5f, 260.0f, 500.0f);
-			y = P->s0[c] + P->my + 0.25f * r;
-		} else {
-			y = P->s0[c] + P->my + 250.0f; // (its feet fade out at the ground)
-			r = std::clamp(y - (float)P->my - 70.0f, 450.0f, 1000.0f); // (the whole bow under the top of the world)
-		}
-		if (style == 1) { // (the first place that will do)
-			bestX = x, bestY = y, bestR = r, best = 0;
-			break;
-		}
+		const float y = P->s0[c] + P->my + 250.0f; // (its feet fade out at the ground)
+		const float r = std::clamp(y - (float)P->my - 70.0f, 450.0f, 1000.0f); // (the whole bow under the top of the world)
 		const float sky = skyAlong(m, x, y, r);
 		if (sky > best)
 			bestX = x, bestY = y, bestR = r, best = sky;
@@ -2244,9 +2230,31 @@ unsigned int freezeAfter() {
 	return t;
 }
 
+// The boats stay moored while the seas are frozen (owner, 2026-11-28: "yeah,
+// stop running"): each boat (3 6 1 east, 3 6 2 west; not the transit pod)
+// is held still once it is at rest at its mooring (not rowing: OV01 0, no
+// speed), and let go again when the seas thaw or the weather is turned off.
+// A boat out on the water when they freeze finishes its crossing first.
+// (While frozen the boat-catch watcher takes no one aboard:
+// additions/boat-catch.cos.)
+void icedBoats() {
+	if (!world.map)
+		return;
+	const bool hold = s_seaFrozen && on();
+	for (auto& a : world.agents)
+		if (a && a->family == 3 && a->genus == 6 && (a->species == 1 || a->species == 2) && !a->isDying()) {
+			if (!hold)
+				a->paused = false;
+			else if (!a->paused && a->var[1].hasNumber() && a->var[1].getFloat() == 0 && a->velx == 0)
+				a->paused = true;
+		}
+}
+
 void seaIceTick() {
 	if (!world.map || !edenSeas())
 		return;
+	if (world.tickcount % 20 == 7)
+		icedBoats();
 	const unsigned int now = world.worldtickcount;
 	if (s_spell == SNOW && s_mix > 0.9f && s_frost >= 0.999f) {
 		if (!s_frostFullAt)
@@ -2279,16 +2287,6 @@ void stage2Reset() {
 	s_frostFullAt = s_doorsAt = 0;
 	s_rainbowFrom = s_rainbowUntil = 0;
 	s_rainbowSeen.clear();
-}
-
-// the looks the owner is choosing among (developer aids, for the mock-ups):
-// OPENC2E_WEATHER_PUDDLE_STYLE, OPENC2E_WEATHER_ICE_STYLE 1-3 and
-// OPENC2E_WEATHER_RAINBOW_STYLE a-c
-int styleOf(const char* env, int def) {
-	const char* e = devenv(env);
-	if (!e || !*e)
-		return def;
-	return std::isdigit((unsigned char)e[0]) ? atoi(e) : e[0] - 'a' + 1;
 }
 
 void stage2Tick() {
@@ -2406,6 +2404,8 @@ void tick() {
 		if (s_suppressed)
 			holdOffStockWeather(false);
 		bellEggs(false); // (its hour and its call need no weather)
+		if (world.tickcount % 20 == 7)
+			icedBoats(); // (the boats let go, if held)
 		return;
 	}
 	if (world.tickcount % 20 == 1 || !s_suppressed)
@@ -2611,8 +2611,6 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		}
 		const int level = std::clamp((int)std::lround(s_puddle * 10), 1, 10);
 		const bool frozen = s_frost > 0.3f; // (in a cold snap the puddles freeze)
-		static const int style = std::clamp(styleOf("OPENC2E_WEATHER_PUDDLE_STYLE", 1), 1, 3);
-		const bool rainy = rainNow() > 0.05f;
 		const auto& list = puddlesFor(*P);
 		for (size_t i = 0; i < list.size(); i++) {
 			const Puddle& q = list[i];
@@ -2629,20 +2627,13 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			auto& slot = pics[{i, level + (frozen ? 100 : 0)}];
 			if (!slot.second) {
 				// a shallow pool lying on the ground, the earth wet and dark
-				// round it, in one of three looks (the owner is choosing):
-				// 1 the sky: a wide bright band of sky in it, ripples in rain;
-				// 2 muddy: dark brown water, a lit near rim and a glint or two;
-				// 3 a mirror: what stands over it, upside down, a little blue
+				// round it: muddy, dark brown water, a lit near rim and a
+				// glint or two (owner, 2026-11-28: "I like puddle 2")
 				const int WET = 7; // (wet ground beyond each end)
 				float top = 1e9f;
 				for (int x = -WET; x < w + WET; x++)
 					top = std::min(top, P->s0[((x0 + x) % P->W + P->W) % P->W]);
 				const int ty = (int)top - 3, IH = 14;
-				// (style 3: the background just above it, to reflect)
-				MadeArt::Rgba above;
-				const int ax0 = x0 - WET, ay0 = std::max(0, (int)top - 40);
-				if (style == 3 && ax0 >= 0 && x0 + w + WET <= P->W)
-					above = MadeArt::backgroundRegion(ax0, ay0, x0 + w + WET, (int)top + 1);
 				Image im = newImage(w + 2 * WET, IH);
 				for (int x = -WET; x < w + WET; x++) {
 					const int c = ((x0 + x) % P->W + P->W) % P->W, fy = (int)P->s0[c];
@@ -2650,8 +2641,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 					if (e <= 0) { // wet earth round it
 						const float d = std::min(std::fabs(x + 0.5f), std::fabs(x + 0.5f - w)) / WET;
 						for (int k = -1; k <= 1; k++)
-							if (dither(c, fy + k, (style == 2 ? 0.55f : 0.4f) * (1 - d)))
-								put(im, x + WET, fy + k - ty, style == 2 ? 66 : 74, style == 2 ? 50 : 58, style == 2 ? 38 : 46);
+							if (dither(c, fy + k, 0.55f * (1 - d)))
+								put(im, x + WET, fy + k - ty, 66, 50, 38);
 						continue;
 					}
 					const int depth = 1 + (int)std::lround(3.4f * std::pow(e, 0.7f));
@@ -2662,37 +2653,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 						int r, g, b;
 						if (k == -2) { // the wet earth along its back
 							a = 0.35f * e, r = 74, g = 58, b = 46;
-						} else if (style == 2) {
-							if (k == -1) // its lit near rim
-								a = 0.85f * std::pow(e, 0.5f), r = 206, g = 200, b = 184;
-							else if (k == depth)
-								a = 0.7f * e, r = 52, g = 40, b = 32;
-							else
-								a = 0.97f * std::pow(e, 0.4f), r = (int)(112 - 40 * v), g = (int)(96 - 36 * v), b = (int)(82 - 30 * v);
-						} else if (style == 3) {
-							if (k == -1)
-								a = 0.85f * std::pow(e, 0.5f), r = 214, g = 224, b = 238;
-							else if (k == depth)
-								a = 0.6f * e, r = 70, g = 66, b = 72;
-							else {
-								// the pixel (k + 1) * 4 px above the ground, mirrored
-								r = 176 - (int)(40 * v), g = 190 - (int)(40 * v), b = 216 - (int)(36 * v);
-								const int sy = fy - 2 - (k + 1) * 4 - ay0, sx = x + WET;
-								if (above.w && sx >= 0 && sx < above.w && sy >= 0 && sy < above.h) {
-									const uint8_t* px = above.at(sx, sy);
-									r = (int)((px[0] * 0.62f + 160 * 0.38f) * 0.86f);
-									g = (int)((px[1] * 0.62f + 182 * 0.38f) * 0.86f);
-									b = (int)((px[2] * 0.62f + 216 * 0.38f) * 0.86f);
-								}
-								a = 0.97f * std::pow(e, 0.4f);
-							}
+						} else if (k == -1) { // its lit near rim
+							a = 0.85f * std::pow(e, 0.5f), r = 206, g = 200, b = 184;
+						} else if (k == depth) {
+							a = 0.7f * e, r = 52, g = 40, b = 32;
 						} else {
-							if (k <= 0) // a wide band of sky
-								a = 0.9f * std::pow(e, 0.5f), r = 226, g = 234, b = 246;
-							else if (k == depth)
-								a = 0.6f * e, r = 76, g = 72, b = 80;
-							else
-								a = 0.97f * std::pow(e, 0.4f), r = (int)(196 - 46 * v), g = (int)(208 - 44 * v), b = (int)(232 - 36 * v);
+							a = 0.97f * std::pow(e, 0.4f), r = (int)(112 - 40 * v), g = (int)(96 - 36 * v), b = (int)(82 - 30 * v);
 						}
 						if (frozen && k > -2) { // ice: paler, bluer, a frosted rim
 							r = k == -1 ? 240 : k == depth ? 150 : 208 - 14 * k;
@@ -2701,7 +2667,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 						}
 						if (!dither(c, y, a))
 							continue;
-						if (k >= -1 && k <= 0 && (hash2(c, 3, 91) % (style == 2 ? 11 : 7)) == 0)
+						if (k >= -1 && k <= 0 && (hash2(c, 3, 91) % 11) == 0)
 							r = 248, g = 251, b = 255; // (a glint)
 						put(im, x + WET, y - ty, r, g, b);
 					}
@@ -2709,36 +2675,11 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 				slot = {ty, picture("zeetures weather puddle", {im})};
 			}
 			surface->renderCreaturesImage(*slot.second, 0, dx - 7, slot.first - vy);
-			// style 1, in rain: rings spreading on it, a few at a time
-			if (style == 1 && !frozen && rainy) {
-				static std::shared_ptr<creaturesImage> ring[3];
-				if (!ring[0])
-					for (int s = 0; s < 3; s++) {
-						Image im = newImage(9, 3);
-						const int half = 1 + s;
-						for (int x = 4 - half; x <= 4 + half; x++) {
-							const bool end = x == 4 - half || x == 4 + half;
-							put(im, x, end ? 1 : 0, 238, 244, 252);
-						}
-						ring[s] = picture("zeetures weather ripple", {im});
-					}
-				const unsigned int t = world.worldtickcount;
-				for (int j = 0; j < std::max(1, w / 18); j++) {
-					const uint32_t h = hash2((int)i * 31 + j, (int)((t + j * 2) / 6), 97);
-					if (h % 3 == 0)
-						continue;
-					const int rx = 4 + (int)((h >> 4) % (uint32_t)std::max(1, w - 8));
-					const int c = ((x0 + rx) % P->W + P->W) % P->W;
-					const int s = (int)(((t + j * 2) % 6) / 2);
-					surface->renderCreaturesImage(*ring[s], 0, dx + rx - 4, (int)P->s0[c] - 1 - vy);
-				}
-			}
 		}
 	}
 	if (s_frost > 0.06f) {
 		const int level = std::clamp((int)std::lround(s_frost * 10), 1, 10);
 		// ice on the pools and seas under the sky
-		static const int style = std::clamp(styleOf("OPENC2E_WEATHER_ICE_STYLE", 1), 1, 3);
 		static std::map<std::pair<size_t, int>, std::pair<int, std::shared_ptr<creaturesImage>>> ice;
 		static const Places* iceFor = nullptr;
 		if (iceFor != P) {
@@ -2766,20 +2707,16 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 				continue;
 			auto& slot = ice[{i, level + (q.shore == 3 ? cover * 16 : 0)}];
 			if (!slot.second) {
-				// in one of three looks (the owner is choosing; all bold):
-				// 1 a thick white-blue sheet, cracked;
-				// 2 floes, plates of ice with dark water between (closing up
-				//   as it freezes over);
-				// 3 a crust: frost-white along its top and its edges, the
-				//   blue of the ice going down into the water
+				// a crust: frost-white along its top and its edges, the blue
+				// of the ice going down into the water (owner, 2026-11-28: "I
+				// like sea ice 3", and the same on the frozen seas creatures
+				// walk across)
 				float top = 1e9f;
 				for (int x = 0; x < q.w; x++)
 					top = std::min(top, P->s0[(q.x0 + x) % P->W]);
 				const int ty = (int)top - 3, H = 17;
 				Image im = newImage(q.w, H);
 				const float L = level / 10.0f;
-				// a crack's run (look 1): one every 45-110 px, zigzagging down the sheet
-				static const int zig[12] = {0, 1, 1, 2, 2, 1, 0, 0, 1, 2, 1, 1};
 				for (int x = 0; x < q.w; x++) {
 					const int c = (q.x0 + x) % P->W, fy = (int)P->s0[c];
 					// how far in from its edge the ice is here (px), and so its fade
@@ -2794,48 +2731,17 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 					if (end <= 0)
 						continue;
 					const bool rim = in < 3; // (its edge, against open water)
-					// floes (look 2): which plate, and whether here is the gap
-					const int plate = c / 53, inPlate = c % 53;
-					const int gap = s_seaFrozen || q.shore == 0 ? 2 : 4 + (int)(hash2(plate, 4, 93) % 3);
-					const bool between = style == 2 && inPlate < gap;
-					const int crest = style == 2 && (hash2(plate, 5, 93) & 1) ? -2 : -1; // (some plates ride a px higher)
-					const int deep = style == 2 ? 6 + (int)(hash2(plate, 7, 93) % 3) : 0;
-					// cracks (look 1)
-					const int ck = (c / 70) * 70 + 8 + (int)(hash2(c / 70, 6, 93) % 50);
 					for (int k = -2; k <= 13; k++) {
 						float a = 0;
 						int r = 0, g = 0, b = 0;
-						if (style == 2) {
-							if (between) {
-								if (k >= -1 && k <= 6)
-									a = 0.9f, r = 30, g = 56, b = 86; // (dark water)
-							} else if (k == crest) { // (its lit top)
-								a = 1.0f, r = 250, g = 252, b = 255;
-							} else if (k > crest && k < deep) {
-								a = 0.98f, r = 210 - 7 * std::max(0, k), g = 230 - 6 * std::max(0, k), b = 246 - 3 * std::max(0, k);
-								if (inPlate == gap || inPlate == 52)
-									r -= 44, g -= 38, b -= 26; // (the plate's ends, shaded)
-							} else if (k == deep)
-								a = 0.8f, r = 104, g = 138, b = 180; // (its underside)
-						} else if (style == 3) {
-							if (k == -2)
-								a = 0.75f, r = 250, g = 253, b = 255;
-							else if (k <= 1)
-								a = 0.97f, r = 238, g = 246, b = 252;
-							else
-								a = std::max(0.0f, 0.95f - 0.07f * k), r = 186 - 8 * k, g = 212 - 6 * k, b = 240 - 3 * k;
-							if (rim && k <= 7)
-								a = std::max(a, 0.9f), r = 246, g = 250, b = 254;
-						} else {
-							if (k == -2)
-								a = 0.9f, r = 250, g = 252, b = 255;
-							else if (k <= 8)
-								a = 1.0f, r = 220 - 6 * std::max(0, k), g = 236 - 5 * std::max(0, k), b = 250 - 3 * std::max(0, k);
-							else if (k == 9)
-								a = 0.85f, r = 112, g = 146, b = 188; // (its underside)
-							if (k > -2 && k <= 8 && c == ck + zig[k + 1])
-								r = 92, g = 124, b = 166; // (the crack)
-						}
+						if (k == -2)
+							a = 0.75f, r = 250, g = 253, b = 255;
+						else if (k <= 1)
+							a = 0.97f, r = 238, g = 246, b = 252;
+						else
+							a = std::max(0.0f, 0.95f - 0.07f * k), r = 186 - 8 * k, g = 212 - 6 * k, b = 240 - 3 * k;
+						if (rim && k <= 7)
+							a = std::max(a, 0.9f), r = 246, g = 250, b = 254;
 						if (a <= 0 || !dither(c, fy + k, a * L * end))
 							continue;
 						if (k <= -1 && (hash2(c, fy, 94) % 17) == 0)
@@ -2848,7 +2754,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			surface->renderCreaturesImage(*slot.second, 0, dx, slot.first - vy);
 		}
 		// frost on the edges of the painted leaves and grass along the open
-		// ground, up to 70 px above it, crisp and sparse
+		// ground, up to 70 px above it, crisp and sparse (over bridges and
+		// platforms, only the vines on their railings, up to 150 px)
 		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> frostTiles;
 		static std::map<std::pair<int, int>, std::vector<float>> frostShare;
 		static std::map<std::pair<int, int>, std::vector<std::array<uint8_t, 3>>> frostColor;
@@ -2873,7 +2780,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 						bool anyGround = false;
 						for (int xx = 0; xx < T && !anyGround; xx++) {
 							const int c = ((tx * T + xx) % P->W + P->W) % P->W;
-							anyGround = P->s0kind[c] == FLOOR && P->s0[c] >= ty * T - 4 && P->s0[c] < ty * T + T + 74;
+							anyGround = P->s0kind[c] == FLOOR && P->s0[c] >= ty * T - 4 && P->s0[c] < ty * T + T + 154;
 						}
 						if (anyGround) {
 							// (the background's colors for this tile: one read)
@@ -2884,7 +2791,10 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 								if (P->s0kind[c] != FLOOR || xx >= bg.w)
 									continue;
 								const int fy = (int)P->s0[c];
-								for (int y = std::max(ty * T, fy - 70); y <= std::min(ty * T + T - 1, fy + 3); y++) {
+								// (a bridge's railing stands higher: up to 150 px)
+								const bool railing = P->planks[c] || P->planks[(c + 6) % P->W] || P->planks[(c - 6 + P->W) % P->W];
+								const int reach = railing ? 150 : 70;
+								for (int y = std::max(ty * T, fy - reach); y <= std::min(ty * T + T - 1, fy + 3); y++) {
 									const int yy = y - ty * T;
 									if (yy >= bg.h || !P->precip.get(c, std::max(0, std::min(y, fy - 1))))
 										continue;
@@ -2894,10 +2804,18 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 									// frost just being on leaf edges"): a leaf pixel (green: not
 									// sand, rock or their olive shadows) whose neighbour above or
 									// to the left is not leaf, or much lighter or darker
+									// Over a bridge's planks or a platform, only the vines on
+									// its railing (owner, 2026-11-28: on the long rope bridge
+									// the leaves behind are "vegetation in the background.
+									// there are just some vines along the railing that should
+									// get frost"): their deep, clear green, where the trees
+									// behind are hazed and paler.
 									auto leaf = [&](int ax, int ay) {
 										if (ax < 0 || ay < 0 || ax >= bg.w || ay >= bg.h)
 											return true;
 										const uint8_t* q = bg.at(ax, ay);
+										if (railing)
+											return q[1] >= q[0] + 40 && q[1] >= q[2] + 55 && q[1] > 60;
 										return q[1] >= q[0] + 4 && q[1] >= q[2] + 24 && q[1] > 50;
 									};
 									auto lum = [&](int ax, int ay) {
@@ -2910,7 +2828,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 									const bool edge = !leaf(xx, yy - 1) || !leaf(xx - 1, yy) || std::fabs(l - lum(xx, yy - 1)) > 38 || std::fabs(l - lum(xx - 1, yy)) > 38;
 									if (!edge)
 										continue;
-									share[size_t(yy) * T + xx] = std::clamp(1.2f - (fy - y) / 70.0f, 0.35f, 1.0f); // (all the way up, a little less high)
+									share[size_t(yy) * T + xx] = railing ? 1.0f : std::clamp(1.2f - (fy - y) / 70.0f, 0.35f, 1.0f); // (all the way up, a little less high)
 									// crisp: the leaf's edge nearly white
 									color[size_t(yy) * T + xx] = {(uint8_t)(r + (240 - r) * 0.8f), (uint8_t)(g + (246 - g) * 0.8f), (uint8_t)(b + (252 - b) * 0.8f)};
 								}
