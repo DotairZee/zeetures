@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 859 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 862 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.54.0](#version-0540): 3 commits, 28 November 2026
 - [0.53.1](#version-0531): 4 commits, 28 November 2026
 - [0.53.0](#version-0530): 6 commits, 28 November 2026
 - [0.52.0](#version-0520): 2 commits, 28 November 2026
@@ -132,6 +133,40 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.54.0
+
+The cage lift above the potion room now goes on down through the wine cellar to the potion room's floor, with its own caller there, so creatures can ride down to it and back; its cables run all the way down to a weight under where it stands, and the mixing machine has moved aside to make room.
+
+### 28 November 2026
+
+#### Version 0.54.0
+
+[`23c9dac4`](https://github.com/DotairZee/zeetures/commit/23c9dac4f1bda4b9fd39d327d9e842d4c9cceb2f)
+
+#### Director: find takes 0 for any family, genus or species, and prints each object's picture
+
+[`7f5facd1`](https://github.com/DotairZee/zeetures/commit/7f5facd1dc0217069dde291a974b71bf2b4a76c7)
+
+A developer aid (OPENC2E_DIRECTOR): "find 0 0 0" lists every object, and
+each line now ends with its first part's sprite, first image and plane.
+
+#### The cage lift over the potion room goes on down to its floor
+
+[`d6bcfa1b`](https://github.com/DotairZee/zeetures/commit/d6bcfa1b8fdf154c120bebd7d3558c63619216e8)
+
+The cage lift (3 2 3, cage x 302-406) stopped lowest at the floor of the
+room with the machines above (its cage's foot at y 1845). It now goes on
+down through the wine cellar to the potion room's floor (y 2329), past
+the still, with a stop and a caller there, the same kind as at the stop
+above (lbtn), on the floor right of the cage. The mixing machine with the
+four tubes (3 10 12) moves 15 px west, clear of where the cage stands. A
+picture made from the player's own background (zplc, art/potion_lift.py
+and its C++ port; behind everything) paints the pulley's weight out of
+the floor above, runs the lift's two cables on down to the potion room's
+floor, each in one colour (its own, averaged over the run above, and a
+little darker), and sets the weight under where the cage stands. A
+creature riding it down steps off onto the potion room's floor.
 
 ## Version 0.53.1
 

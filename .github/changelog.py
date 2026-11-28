@@ -429,6 +429,8 @@ VERSIONS = [
      "Toys and food that end up in the stream under the waterwheel ride it round and out onto the ledge at the wheel's top, as creatures do, instead of being put back in the cave (a toy dog that walks by itself no longer goes round and round). Creatures under the temple's west end walk on the sand bank, not inside it, and no longer get stuck by the column. Floods sit behind the rock in front of them, fill the underground pockets right to their edges, run flush down the desert dune's bank, and leave joined, uneven mud. In the Owner's Kit family tree the writing stays sharp at every zoom, in pixel fonts; Ctrl and the wheel zoom in finer steps, and the wheel or two fingers move the tree in any direction."),
     ("0.53.1", "3b24f11d",
      "The engine's name is written openC2e wherever you read it, and in About the list of its developers starts closed. Nothing grows on the stone temple's top any more, and the desert bloom no longer plants there. The temple bell's skirt swings whole: a small dark piece at its lower left no longer stays behind."),
+    ("0.54.0", "23c9dac4",
+     "The cage lift above the potion room now goes on down through the wine cellar to the potion room's floor, with its own caller there, so creatures can ride down to it and back; its cables run all the way down to a weight under where it stands, and the mixing machine has moved aside to make room."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
