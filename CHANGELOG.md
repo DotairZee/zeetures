@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 855 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 859 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.53.1](#version-0531): 4 commits, 28 November 2026
 - [0.53.0](#version-0530): 6 commits, 28 November 2026
 - [0.52.0](#version-0520): 2 commits, 28 November 2026
 - [0.51.0](#version-0510): 13 commits, 27 November 2026 to 28 November 2026
@@ -131,6 +132,47 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.53.1
+
+The engine's name is written openC2e wherever you read it, and in About the list of its developers starts closed. Nothing grows on the stone temple's top any more, and the desert bloom no longer plants there. The temple bell's skirt swings whole: a small dark piece at its lower left no longer stays behind.
+
+### 28 November 2026
+
+#### Version 0.53.1
+
+[`3b24f11d`](https://github.com/DotairZee/zeetures/commit/3b24f11dbbcf42a730f2e15016f9d78f4d0c5f8e)
+
+#### Temple bell: the skirt's west flare swings with it
+
+[`e083a8dc`](https://github.com/DotairZee/zeetures/commit/e083a8dc16d8525eec7cb5b6489c5f1fc60bb834)
+
+A small dark piece of the bell's skirt, where it flares out on the west
+just above the lip, stayed in the backdrop while the rest of the bell
+swung. From y 250 to the lip, the bell's west edge now goes on out over the
+bronze (dark brown, where the stones beside it are pale) to x 4575 at most,
+so the piece swings with the bell and is painted out of the backdrop with
+it (the C++ port and the Python recipe alike).
+
+#### Temple: nothing grows on its top
+
+[`9447ad24`](https://github.com/DotairZee/zeetures/commit/9447ad248fea9e607c73fb48e3504b01b8b9a438)
+
+Plants, seeds, leaves and roots (genus 4, 11, 15, 21-25) and the bloom's
+mushrooms on the temple's top (its slab and the floor round the bell, x
+4040-4910, feet at y 250-420) are removed when the world loads and by a
+watcher (2 1 168) every 200 ticks, and the weather's desert bloom no longer
+sets its plants there.
+
+#### openC2e, as its name is written; About's list of its developers starts closed
+
+[`c193009b`](https://github.com/DotairZee/zeetures/commit/c193009bec51765c11326e248efbfa06a72d583a)
+
+Everywhere players read the engine's name (About, the menus, Help, the
+README, the installers' and archives' notes) it is written openC2e. Its
+program, folders, build target and web addresses keep their own names
+(openc2e, ~/.openc2e, openc2e Data, github.com/openc2e). In About, "openC2e
+was written by" starts closed; a click opens it.
 
 ## Version 0.53.0
 
