@@ -3,6 +3,7 @@
 // dDNA page and the syringe's advanced mode needed a power-up; here they are
 // always available (owner, 2026-11-09).
 
+#include "ImGuiUtils.h"
 #include "C2KitsInternal.h"
 #include "common/devenv.h"
 #include "creatures/BrainOrgan.h"
@@ -78,7 +79,7 @@ static void PhysicalPage() {
 			ImGui::TableNextColumn();
 			ImGui::Text("%d / %d", (int)o->getReceptorCount(), (int)o->getEmitterCount());
 			if (hov || ImGui::IsItemHovered())
-				ImGui::SetTooltip("%sLife force now %.0f%%, long-term %.0f%%\nRepair rate %d, damage rate %d, injury to apply %d\nATP damage coefficient %d",
+				ImGuiUtils::SetTooltip("%sLife force now %.0f%%, long-term %.0f%%\nRepair rate %d, damage rate %d, injury to apply %d\nATP damage coefficient %d",
 					(note && !note->comment.empty()) ? (note->comment + "\n\n").c_str() : "",
 					st * 100, lt * 100, o->getRepairRate(), o->getDamageRate(), o->getInjuryToApply(), o->getATPDamageCoefficient());
 		}
@@ -114,7 +115,7 @@ static void PhysicalPage() {
 						L.growth, L.pending, L.reserve, L.damage, L.resilience, L.stress * 100, std::min(100.0f, L.trophin / 25.0f),
 						BrainOrgan::learning(c) * 100, BrainOrgan::symptoms(c) * 100);
 				}
-				ImGui::SetTooltip("The brain. It runs half as often as the other organs, and costs a quarter less asleep.\n"
+				ImGuiUtils::SetTooltip("The brain. It runs half as often as the other organs, and costs a quarter less asleep.\n"
 								  "It is paid last, and only while ATP is 60 or more, so it never empties the store.\n"
 								  "Short of energy or glucose, a creature grows dazed: it learns more slowly, chooses\n"
 								  "less surely, and walks slowly. The young are hit hardest. Once fed, it clears in minutes.%s",
@@ -186,7 +187,7 @@ static void DnaPage() {
 		bool inert = type == "Brain" && c->getMind();
 		bool open = ImGui::TreeNode(type.c_str(), "%s (%d)%s", type.c_str(), n, inert ? ": inert" : "");
 		if (inert && ImGui::IsItemHovered())
-			ImGui::SetTooltip("Inert: this creature's mind does not use its brain genes.\nThey are still passed on to its young, and would matter to a creature\nrunning the original brain.");
+			ImGuiUtils::SetTooltip("Inert: this creature's mind does not use its brain genes.\nThey are still passed on to its young, and would matter to a creature\nrunning the original brain.");
 		if (!open)
 			continue;
 		if (inert)
@@ -318,7 +319,7 @@ static void BiochemistryPage() {
 		bool remove = ImGui::Selectable(label.c_str(), false, 0, ImVec2(150, 0));
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Click to stop showing it");
+			ImGuiUtils::SetTooltip("Click to stop showing it");
 		if (remove) {
 			shown.erase(shown.begin() + s);
 			break;

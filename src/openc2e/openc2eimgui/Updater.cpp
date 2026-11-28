@@ -432,7 +432,7 @@ void drawWindow() {
 				if (ImGui::Button(fmt::format("Update Now ({})", sizeText(size)).c_str()))
 					startThread(download);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Downloads it now; you choose when to restart");
+					ImGuiUtils::SetTooltip("Downloads it now; you choose when to restart");
 			} else {
 				ImGui::TextDisabled("This copy cannot update itself (it was unpacked from a .zip or .tar.gz, or built from the source).");
 				if (ImGui::Button("Open the Download Page"))
@@ -477,14 +477,14 @@ void drawWindow() {
 	if (ImGui::Checkbox("Check for updates", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("When Zeetures starts, and every six hours while it runs");
+		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!on || !canInstall);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("Download new versions without asking, and install them when you quit");
+		ImGuiUtils::SetTooltip("Download new versions without asking, and install them when you quit");
 	ImGui::End();
 }
 
@@ -579,13 +579,13 @@ void UpdaterPreferences() {
 	if (ImGui::Checkbox("Check for updates automatically", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("When Zeetures starts, and every six hours while it runs");
+		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
 	ImGui::BeginDisabled(!on || install().kind == Kind::none);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip(install().kind == Kind::none ? "This copy cannot update itself: get new versions from the download page"
+		ImGuiUtils::SetTooltip(install().kind == Kind::none ? "This copy cannot update itself: get new versions from the download page"
 													   : "Download new versions without asking, and install them when you quit");
 	ImGui::Spacing();
 	if (ImGui::Button("Check for updates now"))

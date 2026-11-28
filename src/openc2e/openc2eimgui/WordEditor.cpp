@@ -4,6 +4,7 @@
 // preset (the game's languages, Nornish, Zeetures's draft translations) or
 // another world's.
 
+#include "ImGuiUtils.h"
 #include "WordEditor.h"
 
 #include "Engine.h"
@@ -60,7 +61,7 @@ void row(size_t slot) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(shown.c_str());
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("As creatures and the computers show it");
+			ImGuiUtils::SetTooltip("As creatures and the computers show it");
 		ImGui::SameLine();
 	}
 	int other = WordLists::clash(slot, word);
@@ -68,7 +69,7 @@ void row(size_t slot) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextColored(ImVec4(0.95f, 0.55f, 0.3f, 1), "also \"%s\"", other < (int)en.size() ? en[other].c_str() : "?");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Two meanings share this word: when you type it, creatures take it as both.");
+			ImGuiUtils::SetTooltip("Two meanings share this word: when you type it, creatures take it as both.");
 	}
 }
 
@@ -87,7 +88,7 @@ void DrawWordEditor() {
 	if (ImGui::Checkbox("Use these words in all worlds", &all))
 		WordLists::setAllWorlds(all);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Ticked, one list for every world. Unticked, each world keeps its own.");
+		ImGuiUtils::SetTooltip("Ticked, one list for every world. Unticked, each world keeps its own.");
 	ImGui::TextDisabled("%s", all ? "Changing the words of every world" : fmt::format("Changing the words of {}", engine.currentworld).c_str());
 
 	// fill it from a preset or another world
@@ -108,7 +109,7 @@ void DrawWordEditor() {
 					ImGui::EndPopup();
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Right-click to delete it");
+					ImGuiUtils::SetTooltip("Right-click to delete it");
 			}
 		}
 		ImGui::SeparatorText("Languages");
@@ -125,7 +126,7 @@ void DrawWordEditor() {
 				if (ImGui::Selectable(shown.c_str()))
 					choose(p);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
+					ImGuiUtils::SetTooltip("Translated for Zeetures, not yet checked by a native speaker: corrections welcome");
 			}
 		auto worlds = WordLists::worldPresets();
 		if (!worlds.empty()) {
@@ -141,7 +142,7 @@ void DrawWordEditor() {
 	if (ImGui::Button("Save as..."))
 		ImGui::OpenPopup("Save the words as");
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Keep these words under a name, to load in any world (Load words from... > Custom)");
+		ImGuiUtils::SetTooltip("Keep these words under a name, to load in any world (Load words from... > Custom)");
 	if (ImGui::BeginPopup("Save the words as")) {
 		static char name[64] = "";
 		if (ImGui::IsWindowAppearing()) {
@@ -170,7 +171,7 @@ void DrawWordEditor() {
 			s_undo.reset();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Back to the words before %s", s_undoName.c_str());
+			ImGuiUtils::SetTooltip("Back to the words before %s", s_undoName.c_str());
 	}
 	ImGui::Spacing();
 

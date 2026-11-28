@@ -4,6 +4,7 @@
 // Applet Data; our layout. Names, registration, birth times, photos and
 // notes are kept with the world (WorldSave, monikerData).
 
+#include "ImGuiUtils.h"
 #include "Agent.h"
 #include "common/devenv.h"
 #include "C2Kits.h"
@@ -119,7 +120,7 @@ static void RegistrationPage() {
 	if (ImGui::InputTextWithHint("##name", "type a name", name, sizeof(name)))
 		m->name = name;
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Its name (kept with the world)");
+		ImGuiUtils::SetTooltip("Its name (kept with the world)");
 	ImGui::TextColored(gold, "%s %s, %s", c->isFemale() ? "female" : "male", KitSpeciesWord(a), stageWord(st));
 	ImGui::Spacing();
 	auto row = [&](const char* k, const std::string& v) {
@@ -172,7 +173,7 @@ static void RegistrationPage() {
 		if (ImGui::Button("Register this birth"))
 			m->registered = true;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Seal its record. The name can still be changed.");
+			ImGuiUtils::SetTooltip("Seal its record. The name can still be changed.");
 	}
 	KitEndCard();
 
@@ -193,7 +194,7 @@ static void RegistrationPage() {
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Make it older or younger: it changes a stage at a time, as natural ageing does,\nkeeping its memories, chemistry and health.");
+			ImGuiUtils::SetTooltip("Make it older or younger: it changes a stage at a time, as natural ageing does,\nkeeping its memories, chemistry and health.");
 	}
 
 	if (m->died) {
@@ -355,7 +356,7 @@ static void PhotosPage() {
 		if (ImGui::InvisibleButton("photo", ImVec2(thumbW, thumbH)))
 			big = (int)i;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Taken %s", KitDateText(photoTick(m->photos[i])).c_str());
+			ImGuiUtils::SetTooltip("Taken %s", KitDateText(photoTick(m->photos[i])).c_str());
 		ImGui::PopID();
 		if ((int)i == big)
 			dl->AddRect(at - 2, at + ImVec2(thumbW, thumbH) + 2, IM_COL32(255, 220, 120, 255), 0, 0, 2);
@@ -583,7 +584,7 @@ void WorldHistoryPage() {
 				if (ImGui::SmallButton("Grave"))
 					followEntry(e);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Its gravestone in the Graveyard Kit");
+					ImGuiUtils::SetTooltip("Its gravestone in the Graveyard Kit");
 			} else if (entryBody(e) && ImGui::SmallButton("Go"))
 				followEntry(e);
 			ImGui::PopID();
@@ -713,7 +714,7 @@ void DrawLifeNotices(float room) {
 			ImGui::OpenPopup("##morenoticelist");
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("%d older notice%s: click to list them; right-click to clear them all", first, first == 1 ? "" : "s");
+			ImGuiUtils::SetTooltip("%d older notice%s: click to list them; right-click to clear them all", first, first == 1 ? "" : "s");
 		// developer aid: OPENC2E_TEST_MORE_NOTICES keeps the list open while
 		// five or more notices are hidden, for a snapshot of it
 		static bool testMore = devenv("OPENC2E_TEST_MORE_NOTICES") != nullptr;
@@ -755,7 +756,7 @@ void DrawLifeNotices(float room) {
 							   : e.kind == lifeLogEntry::pregnancy ? "go to it and open the Breeder's Kit"
 							   : e.kind == lifeLogEntry::birth ? "go to it and open the Owner's Kit"
 															   : "go to it";
-			ImGui::SetTooltip("%s %s\n%s\nClick to %s; right-click to dismiss it.",
+			ImGuiUtils::SetTooltip("%s %s\n%s\nClick to %s; right-click to dismiss it.",
 				kindWord(e.kind), KitDateText(e.tick).c_str(), entryDetail(e).c_str(), does);
 		}
 		return clicked;
@@ -1042,7 +1043,7 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		if (ImGui::IsItemHovered()) {
 			if (tex)
 				ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-			ImGui::SetTooltip(tex ? "%s: click to zoom in (%d photo%s)" : "%s: no photos yet", t.name.c_str(), n, n == 1 ? "" : "s");
+			ImGuiUtils::SetTooltip(tex ? "%s: click to zoom in (%d photo%s)" : "%s: no photos yet", t.name.c_str(), n, n == 1 ? "" : "s");
 		}
 	}
 	auto body = bodyOf(m);
@@ -1061,7 +1062,7 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		if (ImGui::SmallButton("Go"))
 			KitGoTo(body);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Select %s and go to it", t.name.c_str());
+			ImGuiUtils::SetTooltip("Select %s and go to it", t.name.c_str());
 	}
 	ImGui::PopID();
 }
@@ -1529,7 +1530,7 @@ static void FamilyPage() {
 			s_treeScale = std::clamp(std::floor(fit * 20) / 20, 0.25f, 2.0f);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Zoom so the whole tree fits");
+			ImGuiUtils::SetTooltip("Zoom so the whole tree fits");
 		ImGui::SameLine();
 		int pct = (int)std::lround(s_treeScale * 100);
 		ImGui::SetNextItemWidth(sliderW);
@@ -1606,7 +1607,7 @@ static void TemperamentPage() {
 		dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
 		dl->PopClipRect();
 		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(p, ImVec2(p.x + width, p.y + h)))
-			ImGui::SetTooltip("%s", tip.c_str());
+			ImGuiUtils::SetTooltip("%s", tip.c_str());
 	};
 
 	// the seven traits and the seasonal rhythm, two columns of four
@@ -1668,7 +1669,7 @@ static void TemperamentPage() {
 		ImGui::Spacing();
 		KitNote("%s", note.c_str());
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Young creatures are shaped by being hurt or frightened, comforted and played with, fights,\n"
+			ImGuiUtils::SetTooltip("Young creatures are shaped by being hurt or frightened, comforted and played with, fights,\n"
 							  "and how trying new things turns out; from youth on their temperament is settled.\n"
 							  "Its genes' chemistry (how strongly its body raises fear, boredom, tiredness, loneliness,\n"
 							  "anger and stress, against its species' usual genome) can make it bolder, calmer, lonelier and so on.");
@@ -1678,7 +1679,7 @@ static void TemperamentPage() {
 		learns = learns.empty() ? fmt::format("{} learns about as readily as most creatures in every way.", name) : fmt::format("{} {}.", name, learns);
 		KitNoteColored(ImGui::GetStyle().Colors[ImGuiCol_Text], "%s", learns.c_str());
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Temperament shapes how a creature learns, from the least to the most of each trait:\n"
+			ImGuiUtils::SetTooltip("Temperament shapes how a creature learns, from the least to the most of each trait:\n"
 							  "the bold and the curious pick up new things quickly, the shy and the steady relearn\n"
 							  "carefully, the sociable learn from others and the aloof from their own trying,\n"
 							  "the reactive learn danger quickly and let go of a fear slowly.");
@@ -1706,7 +1707,7 @@ static void TemperamentPage() {
 		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, rows * (h + rowGap)));
 		KitNote("Its mind's own settings (teal) and how readily it learns about danger, food, water and company (violet), passed on from its parents.");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Passed on like its seasonal rhythm; what it learns is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
+			ImGuiUtils::SetTooltip("Passed on like its seasonal rhythm; what it learns is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
 	}
 }
 

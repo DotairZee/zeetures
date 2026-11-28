@@ -551,12 +551,12 @@ void DrawWorldPicker() {
 		ask(OPEN);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip(current ? "This is the world you are playing." : "Saves this world and opens that one (Zeetures starts again in it).");
+		ImGuiUtils::SetTooltip(current ? "This is the world you are playing." : "Saves this world and opens that one (Zeetures starts again in it).");
 	ImGui::SameLine();
 	if (ImGui::Button(locked ? "Change Password..." : "Protect..."))
 		ask(PROTECT);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Zeetures; its files are not encrypted.");
+		ImGuiUtils::SetTooltip("A password asked before the world opens here, is deleted, or is unprotected.\nIt keeps it from being opened in Zeetures; its files are not encrypted.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!locked);
 	if (ImGui::Button("Unprotect..."))
@@ -568,7 +568,7 @@ void DrawWorldPicker() {
 		ask(DELETE);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos and settings.");
+		ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos and settings.");
 	if (s_asking == OPEN && !locked) {
 		ImGui::PopTextWrapPos();
 		ImGui::End();
@@ -710,7 +710,7 @@ std::string RunWorldChooser() {
 			s_selected = std::clamp(s_selected, 0, (int)worlds.size() - 1);
 			ImGui::Checkbox("Always open this world at launch", &always);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Skips this window from now on.\nFile > Open This World at Launch turns it off again.");
+				ImGuiUtils::SetTooltip("Skips this window from now on.\nFile > Open This World at Launch turns it off again.");
 			if (ImGui::Button("Open"))
 				chosen = worlds[s_selected].name;
 			// a protected world: its password first

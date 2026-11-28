@@ -383,7 +383,7 @@ void DrawHelpWindow() {
 		s_search[0] = 0;
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Clear the search");
+		ImGuiUtils::SetTooltip("Clear the search");
 	ImGui::BeginChild("list", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	std::string group;
 	int shown = 0, first = -1;
@@ -439,20 +439,20 @@ void DrawHelpWindow() {
 	}
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("The topic before");
+		ImGuiUtils::SetTooltip("The topic before");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(s_topic == 0);
 	if (ImGui::ArrowButton("##previous", ImGuiDir_Left))
 		goTo(s_topic - 1);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("The topic above this in the list");
+		ImGuiUtils::SetTooltip("The topic above this in the list");
 	ImGui::EndDisabled();
 	ImGui::SameLine(0, 2);
 	ImGui::BeginDisabled(s_topic + 1 >= (int)s_topics.size());
 	if (ImGui::ArrowButton("##next", ImGuiDir_Right))
 		goTo(s_topic + 1);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("The topic below this in the list");
+		ImGuiUtils::SetTooltip("The topic below this in the list");
 	ImGui::EndDisabled();
 	ImGui::BeginChild("text", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	if (s_to_top) {

@@ -6,6 +6,7 @@
 // ab ... (creatures/BreedSlots.h). C2's own art from the player's Applet
 // Data; our layout.
 
+#include "ImGuiUtils.h"
 #include "Agent.h"
 #include "common/devenv.h"
 #include "Breeds.h"
@@ -112,13 +113,13 @@ static void ReproductivePage() {
 		if (ImGui::Checkbox("Infertile", &infertile))
 			c->fertilityOverride = infertile ? 1 : 0;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let its fertility cycle carry on.");
+			ImGuiUtils::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let its fertility cycle carry on.");
 		ImGui::SameLine(0, 12);
 		if (c->fertilityOverride >= 0) {
 			if (ImGui::SmallButton("Follow the Hatchery"))
 				c->fertilityOverride = -1;
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Its own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
+				ImGuiUtils::SetTooltip("Its own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
 		} else
 			ImGui::TextDisabled(world.allFertile ? "(as the Hatchery)" : "(as the Hatchery: none fertile)");
 	}
@@ -1551,7 +1552,7 @@ static void ImportReview() {
 			ImGui::BulletText("%s", b.c_str());
 		ImGui::PopTextWrapPos();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
+			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
 	}
 	SlotDialog(plan);
 	for (size_t gi = 0; gi < plan.groups.size(); gi++) {
@@ -1985,7 +1986,7 @@ static void BreedsPage() {
 		if (!canLay)
 			ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
+			ImGuiUtils::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
 				b->genome.empty() ? "the species' standard genome" : b->genome.c_str());
 		if (b->imported) {
 			static char rename[64];

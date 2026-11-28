@@ -162,7 +162,7 @@ static void DrawObjectToolTip() {
 				}
 	}
 	if (!text.empty())
-		ImGui::SetTooltip("%s", text.c_str());
+		ImGuiUtils::SetTooltip("%s", text.c_str());
 }
 
 // The halo over the selected creature (the toolbar's Halo button, and
@@ -344,7 +344,7 @@ static void DrawCitations() {
 			if (ImGui::SmallButton(label.c_str()))
 				SDL_OpenURL(links[n].second.c_str());
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", links[n].second.c_str());
+				ImGuiUtils::SetTooltip("%s", links[n].second.c_str());
 			if (n + 1 == links.size())
 				ImGui::Unindent();
 		}
@@ -410,13 +410,13 @@ static bool s_set_aside_was_paused = false;
 			s_open_save_message = true;
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs and objects. It also saves itself (Autosave, and when you quit).");
+			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs and objects. It also saves itself (Autosave, and when you quit).");
 		if (ImGui::MenuItem("Save World As...", nullptr, false, !engine.currentworlddir.empty()))
 			s_open_save_as = true;
 		if (ImGui::MenuItem("World Picker..."))
 			OpenWorldPicker();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Every world: open one, protect it with a password or take it off, or delete it");
+			ImGuiUtils::SetTooltip("Every world: open one, protect it with a password or take it off, or delete it");
 		ImGui::Separator();
 		ExportCreatureMenuItem();
 		ImportCreatureMenuItem();
@@ -434,14 +434,14 @@ static bool s_set_aside_was_paused = false;
 				writeFlag("world-sounds", !world_sounds);
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Machines, objects, creatures' noises: every sound but music and speech");
+				ImGuiUtils::SetTooltip("Machines, objects, creatures' noises: every sound but music and speech");
 			bool bibble = !soundmanager.areVoicesMutedByPlayer();
 			if (ImGui::MenuItem("Bibble", nullptr, bibble)) {
 				soundmanager.setVoicesMutedByPlayer(bibble);
 				writeFlag("bibble", !bibble);
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Creatures' speech");
+				ImGuiUtils::SetTooltip("Creatures' speech");
 			ImGui::EndMenu();
 		}
 		ImGui::Separator();
@@ -482,7 +482,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::MenuItem("Speech Bubbles", nullptr, &bubbles))
 			setSpeechBubblesShown(bubbles);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Creatures' words in bubbles (their voices go on; Bibble under File > Sound)");
+			ImGuiUtils::SetTooltip("Creatures' words in bubbles (their voices go on; Bibble under File > Sound)");
 		// openc2e addition (owner, 2026-11-13): what creatures are thinking,
 		// as pictures in thought bubbles
 		if (ImGui::BeginMenu("Thought Bubbles")) {
@@ -496,7 +496,7 @@ static bool s_set_aside_was_paused = false;
 			ImGui::EndMenu();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
+			ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 		ImGui::Separator();
 		if (ImGui::MenuItem("Full Screen", "F12", get_backend()->isFullscreen()))
 			get_backend()->setFullscreen(!get_backend()->isFullscreen());
@@ -513,7 +513,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::MenuItem("Norn Indicator", nullptr, HaloShown(), CanToggleHalo()))
 			ToggleHalo();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("A halo over the selected creature (the toolbar's Halo button)");
+			ImGuiUtils::SetTooltip("A halo over the selected creature (the toolbar's Halo button)");
 		ImGui::Separator();
 		bool hasfree = false, hasnamed = false;
 		for (auto& f : world.favoriteplaces) {
@@ -822,7 +822,7 @@ static bool s_set_aside_was_paused = false;
 			}
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(aside.missing > 0 ? "Closes Zeetures without saving, so that you can\nput the breed's files back and try again." : "Closes Zeetures without saving and puts the saved game back,\nso that another version can open it.");
+			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Closes Zeetures without saving, so that you can\nput the breed's files back and try again." : "Closes Zeetures without saving and puts the saved game back,\nso that another version can open it.");
 		ImGui::SameLine();
 		if (ImGui::Button("Open World Folder"))
 		{
@@ -838,7 +838,7 @@ static bool s_set_aside_was_paused = false;
 			ImGui::CloseCurrentPopup();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(aside.missing > 0 ? "Plays on without them.\nThe saved game with them in it stays in the folder." : "Plays the world from its original map.\nThe old saved game stays in the folder.");
+			ImGuiUtils::SetTooltip(aside.missing > 0 ? "Plays on without them.\nThe saved game with them in it stays in the folder." : "Plays the world from its original map.\nThe old saved game stays in the folder.");
 		ImGui::EndPopup();
 	}
 
@@ -1096,7 +1096,7 @@ static void DrawToolbarBands(const std::array<std::function<void()>, BAND_COUNT>
 			if (hovered || active)
 				ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
 			if (hovered && !active && s_drag_band < 0)
-				ImGui::SetTooltip("%s toolbar: drag to move it", BAND_NAMES[b]);
+				ImGuiUtils::SetTooltip("%s toolbar: drag to move it", BAND_NAMES[b]);
 			if (active && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3))
 				s_drag_band = b;
 			DrawGrip(g, h, hovered || active);
@@ -1267,11 +1267,11 @@ void DrawC2Toolbar() {
 			SelectNextCreature();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Next Creature: select the next creature in the world");
+			ImGuiUtils::SetTooltip("Next Creature: select the next creature in the world");
 		if (ToolButton(icon_eyeview, (bool)world.selectedcreature, "Eye View"))
 			SetEyeViewOpen(!IsEyeViewOpen());
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Creature's Eye View: see the world as the selected creature sees it");
+			ImGuiUtils::SetTooltip("Creature's Eye View: see the world as the selected creature sees it");
 		if (ToolButton(icon_track, (bool)world.selectedcreature, "Follow")) {
 			// toggle: follow the selected creature, or stop following
 			if (engine.camera->trackedAgent() == world.selectedcreature)
@@ -1280,32 +1280,32 @@ void DrawC2Toolbar() {
 				engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(engine.camera->trackedAgent() && engine.camera->trackedAgent() == world.selectedcreature ? "Follow: stop following the selected creature" : "Follow: keep the view on the selected creature");
+			ImGuiUtils::SetTooltip(engine.camera->trackedAgent() && engine.camera->trackedAgent() == world.selectedcreature ? "Follow: stop following the selected creature" : "Follow: keep the view on the selected creature");
 		bool halo_on = HaloShown();
 		if (ToolButton(icon_halo, CanToggleHalo(), "Halo"))
 			ToggleHalo();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(halo_on ? "Halo: hide the halo" : "Halo: show a halo over the selected creature");
+			ImGuiUtils::SetTooltip(halo_on ? "Halo: hide the halo" : "Halo: show a halo over the selected creature");
 		ImGui::Separator();
 		if (ToolButton(icon_play, world.paused, "Play")) {
 			world.paused = false;
 		};
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Play: let the world run");
+			ImGuiUtils::SetTooltip("Play: let the world run");
 		if (ToolButton(icon_pause, !world.paused, "Pause")) {
 			world.paused = true;
 		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Pause: stop the world");
+			ImGuiUtils::SetTooltip("Pause: stop the world");
 		ImGui::Separator();
 		if (ToolButton(icon_help, true, "Help"))
 			SetHelpOpen(true);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Help: how to play, what this version adds, and every kit (F1)");
+			ImGuiUtils::SetTooltip("Help: how to play, what this version adds, and every kit (F1)");
 		if (ToolButton(icon_web, true, "Web"))
 			SDL_OpenURL(OPENC2E_WEB);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Web: openc2e on the web (the open-source engine this runs on)");
+			ImGuiUtils::SetTooltip("Web: openc2e on the web (the open-source engine this runs on)");
 		};
 		auto bandPointer = [&] {
 		// the Pointer toolbar: an invisible hand (creatures do not see it)
@@ -1327,15 +1327,15 @@ void DrawC2Toolbar() {
 					sp->setStippled(world.handInvisible);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip(world.handInvisible ? "Invisible Hand: creatures can't see the hand (click to show it again)" : "Invisible Hand: hide the hand from creatures");
+			ImGuiUtils::SetTooltip(world.handInvisible ? "Invisible Hand: creatures can't see the hand (click to show it again)" : "Invisible Hand: hide the hand from creatures");
 		if (toggled(!world.handPush, icon_teach, "Teach"))
 			world.handPush = false;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Teach: click a creature's head to tickle it, lower down to slap it");
+			ImGuiUtils::SetTooltip("Teach: click a creature's head to tickle it, lower down to slap it");
 		if (toggled(world.handPush, icon_push, "Push"))
 			world.handPush = true;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Push: click a creature to shove it away from the hand");
+			ImGuiUtils::SetTooltip("Push: click a creature to shove it away from the hand");
 		};
 
 		static Texture s_appleticons_tex;
@@ -1362,52 +1362,52 @@ void DrawC2Toolbar() {
 			ToggleHatchery();
 		};
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Hatchery: choose eggs to hatch");
+			ImGuiUtils::SetTooltip("Hatchery: choose eggs to hatch");
 		if (ToolButton(icon_ownerskit, IsC2KitAvailable("owners"), "Owner's"))
 			ToggleC2Kit("owners");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Owner's Kit: name, photos, family, temperament, relationships and life story");
+			ImGuiUtils::SetTooltip("Owner's Kit: name, photos, family, temperament, relationships and life story");
 		if (ToolButton(icon_healthkit, IsC2KitAvailable("health"), "Health"))
 			ToggleC2Kit("health");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Health Kit: fitness, mind, drives and medicine");
+			ImGuiUtils::SetTooltip("Health Kit: fitness, mind, drives and medicine");
 		if (ToolButton(icon_graveyard, IsC2KitAvailable("graveyard"), "Graveyard"))
 			ToggleC2Kit("graveyard");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Graveyard Kit: the gravestones of the creatures that have died");
+			ImGuiUtils::SetTooltip("Graveyard Kit: the gravestones of the creatures that have died");
 		ImGui::Separator();
 		if (ToolButton(icon_unknown_maybe_breederskit, IsC2KitAvailable("breeders"), "Breeder's"))
 			ToggleC2Kit("breeders");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Breeder's Kit: fertility and pregnancy, aphrodisiacs and breeds");
+			ImGuiUtils::SetTooltip("Breeder's Kit: fertility and pregnancy, aphrodisiacs and breeds");
 		if (ToolButton(icon_unknown_maybe_sciencekit, IsC2KitAvailable("science"), "Science"))
 			ToggleC2Kit("science");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Science Kit: body, genes, biochemistry and the syringe");
+			ImGuiUtils::SetTooltip("Science Kit: body, genes, biochemistry and the syringe");
 		// (C2's Neuroscience Kit button opens our Mind Kit: our creatures
 		// have no neurons to show; owner, 2026-11-11)
 		if (ToolButton(icon_unknown_maybe_neurosciencekit, IsC2KitAvailable("mind"), "Mind"))
 			ToggleC2Kit("mind");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Mind Kit: what the creature feels, is weighing, has learned and remembers");
+			ImGuiUtils::SetTooltip("Mind Kit: what the creature feels, is weighing, has learned and remembers");
 		if (ToolButton(icon_unknown_maybe_observationkit, IsC2KitAvailable("observation"), "Observation"))
 			ToggleC2Kit("observation");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Observation Kit: every creature at a glance, and alarms");
+			ImGuiUtils::SetTooltip("Observation Kit: every creature at a glance, and alarms");
 		ImGui::Separator();
 		if (ToolButton(icon_agent_injector, IsAgentInjectorEnabled(), "Injector")) {
 			ToggleAgentInjector();
 		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Agent Injector: add objects to the world");
+			ImGuiUtils::SetTooltip("Agent Injector: add objects to the world");
 		if (ToolButton(icon_unknown_maybe_historykit, IsC2KitAvailable("chronicles"), "Chronicles"))
 			ToggleC2Kit("chronicles");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Chronicles Kit: the world's history and statistics");
+			ImGuiUtils::SetTooltip("Chronicles Kit: the world's history and statistics");
 		if (ToolButton(icon_unknown_maybe_ecologykit, IsC2KitAvailable("ecology"), "Ecology"))
 			ToggleC2Kit("ecology");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
+			ImGuiUtils::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
 		};
 		auto bandFavourites = [&] {
 
@@ -1437,14 +1437,14 @@ void DrawC2Toolbar() {
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Speech History: what creatures and you said lately");
+			ImGuiUtils::SetTooltip("Speech History: what creatures and you said lately");
 		// (as tall as the lists and the Places + button, so the toolbar
 		// is no taller than they are; owner, 2026-11-23)
 		bool say = s_text_labels ? ToolButton(icon_say, !s_line.empty(), "Say") : ImageButtonFit(icon_say, !s_line.empty(), ImGui::GetFrameHeight());
 		if (say)
 			handSays(s_line);
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Say: the hand says the chosen line again (creatures nearby hear it)");
+			ImGuiUtils::SetTooltip("Say: the hand says the chosen line again (creatures nearby hear it)");
 		ImGui::Separator();
 
 		ImGui::Text("Places:");
@@ -1459,7 +1459,7 @@ void DrawC2Toolbar() {
 		const char* preview = places.empty() ? "" : world.favoriteplaces[s_place].name.c_str();
 		bool placesOpen = ImGui::BeginCombo("##Places:", preview);
 		if (ImGui::IsItemHovered() && !placesOpen)
-			ImGui::SetTooltip("Places: your favourite places; choose one to go there");
+			ImGuiUtils::SetTooltip("Places: your favourite places; choose one to go there");
 		if (placesOpen) {
 			for (int i : places) {
 				if (ImGui::Selectable(world.favoriteplaces[i].name.c_str(), i == s_place)) {
@@ -1479,7 +1479,7 @@ void DrawC2Toolbar() {
 				s_open_add_place = true;
 			ImGui::EndDisabled();
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGui::SetTooltip(free ? "Add a favourite place: name the spot the view shows now" : "All six favourite places are named; remove one in the Camera menu first");
+				ImGuiUtils::SetTooltip(free ? "Add a favourite place: name the spot the view shows now" : "All six favourite places are named; remove one in the Camera menu first");
 		}
 		// zoom, as a dropdown beside Places (owner, 2026-11-09; also
 		// Ctrl+wheel and the View menu)
@@ -1494,7 +1494,7 @@ void DrawC2Toolbar() {
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Zoom: the size of the view (also Ctrl+wheel; Ctrl+0 for actual size)");
+			ImGuiUtils::SetTooltip("Zoom: the size of the view (also Ctrl+wheel; Ctrl+0 for actual size)");
 		// game speed, beside the zoom (owner, 2026-11-14: on the toolbar,
 		// not in a menu; arrows change it by 0.5 up to 10x, or type a
 		// number): 0.5x (slow) to 10x
@@ -1527,7 +1527,7 @@ void DrawC2Toolbar() {
 				std::string tip = "Game speed: how fast the world runs (1x is normal). The arrows change it by 0.5, or type a number from 0.5 to 10.";
 				if (engine.speed > 1.0f && engine.measuredSpeed < engine.speed * 0.9f)
 					tip += fmt::format("\nThe world is busy and is running at about {:.1f}x.", engine.measuredSpeed);
-				ImGui::SetTooltip("%s", tip.c_str());
+				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			};
 			ImVec2 fmin = ImGui::GetItemRectMin(), fmax = ImGui::GetItemRectMax();
 			bool fieldHovered = ImGui::IsItemHovered();
@@ -1556,7 +1556,7 @@ void DrawC2Toolbar() {
 				else
 					dl->AddTriangleFilled(ImVec2(cx - r, cy - r * 0.6f), ImVec2(cx + r, cy - r * 0.6f), ImVec2(cx, cy + r * 0.6f), col);
 				if (hov)
-					ImGui::SetTooltip("%s", tip);
+					ImGuiUtils::SetTooltip("%s", tip);
 				return pressed && enabled;
 			};
 			if (arrow("##speedup", true, engine.speed < 10.0f, "Faster (+0.5)"))
@@ -1586,7 +1586,7 @@ static void PrefCheck(const char* label, bool& v, const char* flag, const char* 
 	if (ImGui::Checkbox(label, &v) && flag)
 		writeFlag(flag, v);
 	if (tip && ImGui::IsItemHovered())
-		ImGui::SetTooltip("%s", tip);
+		ImGuiUtils::SetTooltip("%s", tip);
 }
 
 static void DrawPreferences() {
@@ -1656,7 +1656,7 @@ static void DrawPreferences() {
 					ImGui::EndCombo();
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Speech bubbles, the teaching computers' screens and the world's notices.\nFusion Pixel has every alphabet the word lists use; the game's own font only plain English letters.");
+					ImGuiUtils::SetTooltip("Speech bubbles, the teaching computers' screens and the world's notices.\nFusion Pixel has every alphabet the word lists use; the game's own font only plain English letters.");
 			}
 			ImGui::SeparatorText("Movement");
 			if (engine.version == 2) {
@@ -1675,7 +1675,7 @@ static void DrawPreferences() {
 					ImGui::EndCombo();
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("How often creatures move on screen: the game's own 5 poses a second, or smoothly between them.\nThe world's other objects change about 10 times a second.");
+					ImGuiUtils::SetTooltip("How often creatures move on screen: the game's own 5 poses a second, or smoothly between them.\nThe world's other objects change about 10 times a second.");
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
@@ -1696,7 +1696,7 @@ static void DrawPreferences() {
 					writeFlag("kit-windows", own);
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Drag a kit, the Creature's View or this window by its title bar out of the game window,\n"
+					ImGuiUtils::SetTooltip("Drag a kit, the Creature's View or this window by its title bar out of the game window,\n"
 									  "and it becomes a window of its own (on another monitor, say); drag it back in to return it.");
 				if (own) {
 					ImGui::Indent();
@@ -1727,7 +1727,7 @@ static void DrawPreferences() {
 			if (ImGui::Checkbox("Speech bubbles", &bubbles))
 				setSpeechBubblesShown(bubbles);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Creatures' words in bubbles (their voices go on; Bibble under Sound)");
+				ImGuiUtils::SetTooltip("Creatures' words in bubbles (their voices go on; Bibble under Sound)");
 			{
 				Thoughts::Mode tm = Thoughts::mode();
 				static const std::pair<Thoughts::Mode, const char*> modes[] = {{Thoughts::EVERY, "Every creature"}, {Thoughts::SELECTED, "Selected creature only"}, {Thoughts::OFF, "Off"}};
@@ -1743,7 +1743,7 @@ static void DrawPreferences() {
 					ImGui::EndCombo();
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
+					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();
@@ -1767,14 +1767,14 @@ static void DrawPreferences() {
 					if (ImGui::Checkbox(label, &on))
 						SetEyeViewShows(what, on);
 					if (ImGui::IsItemHovered())
-						ImGui::SetTooltip("%s", tip);
+						ImGuiUtils::SetTooltip("%s", tip);
 				}
 			}
 			ImGui::Spacing();
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextUnformatted("Size:");
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Or drag the Creature's View window's corner");
+				ImGuiUtils::SetTooltip("Or drag the Creature's View window's corner");
 			for (auto [w, n] : {std::pair<int, const char*>{200, "Small"}, {320, "Normal"}, {480, "Large"}}) {
 				ImGui::SameLine();
 				if (ImGui::Button(n))
@@ -1786,7 +1786,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures' heads follow the hand", &on))
 					setHeadFollowsHand(on);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("A creature with the hand near and in front of it looks at it, its head angled up or down, as in Creatures 2.");
+					ImGuiUtils::SetTooltip("A creature with the hand near and in front of it looks at it, its head angled up or down, as in Creatures 2.");
 			}
 			// babies' first words (CreatureSpeech.h babyWords; owner,
 			// 2026-11-26: on and off, apart from the experimental language)
@@ -1796,12 +1796,12 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Babies say their first words", &on))
 					setBabyWords(on);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("A baby that has learned the word for what it wants to say says that one word (\"food!\");\nother times it cries and babbles, as babies do. Untick for babies who only cry and babble.");
+					ImGuiUtils::SetTooltip("A baby that has learned the word for what it wants to say says that one word (\"food!\");\nother times it cries and babbles, as babies do. Untick for babies who only cry and babble.");
 				bool tries = wordAttempts();
 				if (ImGui::Checkbox("Words come out a little wrong while being learned", &tries))
 					setWordAttempts(tries);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in its own sounds until learned.");
+					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in its own sounds until learned.");
 			}
 			// the experimental language system (creatures/Language.h; owner,
 			// 2026-11-25: an option, clearly experimental; off, as before)
@@ -1811,14 +1811,14 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures learn to talk as children do", &on))
 					Language::setExperimental(on);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Experimental. Words mean what was in view when they were heard, talk grows with the words known,\ncreatures make up words of their own and settle on them, and the young make charming mistakes.\nUntick for the usual way of learning. See Help > Learning to talk (experimental).");
+					ImGuiUtils::SetTooltip("Experimental. Words mean what was in view when they were heard, talk grows with the words known,\ncreatures make up words of their own and settle on them, and the young make charming mistakes.\nUntick for the usual way of learning. See Help > Learning to talk (experimental).");
 				ImGui::BeginDisabled(!on);
 				ImGui::Indent();
 				bool fade = Language::fading();
 				if (ImGui::Checkbox("Words can be forgotten", &fade))
 					Language::setFading(fade);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.");
+					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.");
 				ImGui::Unindent();
 				ImGui::EndDisabled();
 				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
@@ -1845,13 +1845,13 @@ static void DrawPreferences() {
 				ImGui::EndCombo();
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("How often the world saves itself (it always saves when you quit).");
+				ImGuiUtils::SetTooltip("How often the world saves itself (it always saves when you quit).");
 			if (!engine.currentworlddir.empty()) {
 				bool atlaunch = DefaultWorld() == engine.currentworld;
 				if (ImGui::Checkbox(fmt::format("Open {} at launch", engine.currentworld).c_str(), &atlaunch))
 					SetDefaultWorld(atlaunch ? engine.currentworld : "");
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Starts in this world, without asking which (also in the world chooser)");
+					ImGuiUtils::SetTooltip("Starts in this world, without asking which (also in the world chooser)");
 			}
 			// lightning (creatures/Lightning.h; owner, 2026-11-26)
 			ImGui::SeparatorText("Weather");
@@ -1862,7 +1862,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Zeetures weather", &newWeather))
 					Weather::setOn(newWeather);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Weather that changes with the seasons: clear skies, showers, thunderstorms, torrential rain, fog, snow,\na heatwave or a wind storm, with its own clouds, rain and lightning. Unticked, Creatures 2's own clouds,\nrain and storms come back. See Help > Time, seasons, and weather.");
+					ImGuiUtils::SetTooltip("Weather that changes with the seasons: clear skies, showers, thunderstorms, torrential rain, fog, snow,\na heatwave or a wind storm, with its own clouds, rain and lightning. Unticked, Creatures 2's own clouds,\nrain and storms come back. See Help > Time, seasons, and weather.");
 				if (newWeather) {
 					ImGui::SetNextItemWidth(190);
 					const int now = (int)Weather::spell();
@@ -1876,7 +1876,7 @@ static void DrawPreferences() {
 						ImGui::EndCombo();
 					}
 					if (ImGui::IsItemHovered())
-						ImGui::SetTooltip("The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.");
+						ImGuiUtils::SetTooltip("The weather now; choose another to have it at once. Each lasts about a day,\nthen the season chooses the next.");
 				}
 			}
 			{
@@ -1884,7 +1884,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Lightning has strange effects", &strange))
 					Lightning::setStrange(strange);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave it changed,\nor give it a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.");
+					ImGuiUtils::SetTooltip("A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave it changed,\nor give it a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.");
 			}
 			// illness and organs (creatures/Disease.h; owner, 2026-11-26)
 			ImGui::SeparatorText("Illness");
@@ -1893,7 +1893,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Illness can damage organs, as in Creatures 2", &harm))
 					Disease::setOrganHarm(harm);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Ticked, an ill creature's organs wear down while it is ill, as its genes ask, at the original game's pace,\nand stay worn after. A long or severe illness, or two at once, can kill it. Unticked, illness only makes creatures feel ill.\nFor this world. See Help > Illness and medicine.");
+					ImGuiUtils::SetTooltip("Ticked, an ill creature's organs wear down while it is ill, as its genes ask, at the original game's pace,\nand stay worn after. A long or severe illness, or two at once, can kill it. Unticked, illness only makes creatures feel ill.\nFor this world. See Help > Illness and medicine.");
 				if (harm) {
 					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
 					ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.3f, 1.0f), "Creatures can now die of illness. Untick to go back to illness without lasting harm.");
@@ -1903,7 +1903,7 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Creatures in this world");
 			ImGui::Checkbox("All creatures fertile", &world.allFertile);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Unticked, no creature conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.");
+				ImGuiUtils::SetTooltip("Unticked, no creature conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.");
 			int limit = populationLimit();
 			bool on = limit > 0;
 			if (ImGui::Checkbox("Limit the number of creatures", &on)) {
@@ -1914,7 +1914,7 @@ static void DrawPreferences() {
 				setPopulationLimit(on ? std::max(creatures, 16) : 0);
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Counts every creature: norns, grendels and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
+				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
 			if (on) {
 				ImGui::SameLine();
 				ImGui::TextUnformatted("at most");
@@ -1932,7 +1932,7 @@ static void DrawPreferences() {
 				RemakeC1Genome();
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Ticked, grendels and ettins each have their own ways: bulbous grendels prowl by night, Boney ones roam in packs,\n"
+				ImGuiUtils::SetTooltip("Ticked, grendels and ettins each have their own ways: bulbous grendels prowl by night, Boney ones roam in packs,\n"
 								  "grouchy grendels are gluttons and loners, ettins hoard gadgets and carry eggs, and they breed while a mate of their kind lives.\n"
 								  "Unticked, they are as the games made them: C2's own grendels and ettins, the original Boney grendels, and C1 grendels\n"
 								  "on Creatures 1's own grendel genome. Grendels already alive keep their genes. See Help > Grendel and ettin personalities.");
@@ -1943,7 +1943,7 @@ static void DrawPreferences() {
 				if (ImGui::InputInt(genus == 2 ? "Grendels the game hatches at a time" : "Ettins the game hatches at a time", &keep, 1, 1))
 					Kinds::setGameKeeps(genus, keep);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip(genus == 2 ? "The grendels' egg pile hatches another egg while fewer than this many grendels live\n(grendels bred in the world count too). 0: none from the pile. Usually 1."
+					ImGuiUtils::SetTooltip(genus == 2 ? "The grendels' egg pile hatches another egg while fewer than this many grendels live\n(grendels bred in the world count too). 0: none from the pile. Usually 1."
 												 : "The egg machine by the volcano lays an ettin egg while fewer than this many ettins live\n(ettins bred in the world count too). 0: none from the machine. Usually 1.");
 			}
 			ImGui::SeparatorText("The game");
@@ -1951,11 +1951,11 @@ static void DrawPreferences() {
 			if (ImGui::Checkbox("Recommended breed packs", &packs))
 				writePlayerSetting("breed-packs", packs ? "on" : "off");
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Boney Grendels, Frog Norns V3, the C1-in-C2 Grendel, and Kai, Scorpio, Goat and Midsummer Norns, fetched from the community archive the first time a world runs without them (from the next start)");
+				ImGuiUtils::SetTooltip("Boney Grendels, Frog Norns V3, the C1-in-C2 Grendel, and Kai, Scorpio, Goat and Midsummer Norns, fetched from the community archive the first time a world runs without them (from the next start)");
 			if (ImGui::Button("Creatures 2 folder..."))
 				GameFolder::chooseAnother(SDL_GetKeyboardFocus());
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Choose another Creatures 2 folder for the next start (the chooser opens at the one in use)");
+				ImGuiUtils::SetTooltip("Choose another Creatures 2 folder for the next start (the chooser opens at the one in use)");
 			ImGui::EndTabItem();
 		}
 		if (tab("Status Bar")) {
@@ -1981,7 +1981,7 @@ static void DrawPreferences() {
 					if (ImGui::Checkbox(StatusBarPartName(part), &on))
 						SetStatusBarPartShown(part, on);
 					if (part == SB_KITS && ImGui::IsItemHovered())
-						ImGui::SetTooltip("Hidden, a minimised kit comes back from its toolbar button, where it was and on the same page");
+						ImGuiUtils::SetTooltip("Hidden, a minimised kit comes back from its toolbar button, where it was and on the same page");
 				}
 			ImGui::SeparatorText("Notifications");
 			KitAllNoticeSwitches();

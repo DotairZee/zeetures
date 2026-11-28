@@ -7,6 +7,7 @@
 // status bar opens its stone. Epitaphs and photo choices are kept with the
 // world (records of the dead).
 
+#include "ImGuiUtils.h"
 #include "C2Kits.h"
 #include "common/devenv.h"
 #include "C2KitsInternal.h"
@@ -95,7 +96,7 @@ void DrawGraveyardKit() {
 	if (ImGui::ArrowButton("##prev", ImGuiDir_Left) && idx > 0)
 		s_selected = dead[--idx];
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Newer");
+		ImGuiUtils::SetTooltip("Newer");
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(W - 2 * ImGui::GetFrameHeight() - 2 * ImGui::GetStyle().ItemSpacing.x);
 	std::string label = fmt::format("{}  ({} of {})", nameOf(m, s_selected), idx + 1, dead.size());
@@ -113,7 +114,7 @@ void DrawGraveyardKit() {
 	if (ImGui::ArrowButton("##next", ImGuiDir_Right) && idx + 1 < (int)dead.size())
 		s_selected = dead[++idx];
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Older");
+		ImGuiUtils::SetTooltip("Older");
 	monikerData& r = world.history->getMoniker(s_selected);
 
 	// the memorial card: its photo, and what is remembered of it

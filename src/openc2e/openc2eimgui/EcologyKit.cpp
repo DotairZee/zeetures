@@ -15,6 +15,7 @@
 // themselves; the other measures keep the
 // world file's values unless a script sets them. Scents include food smell.
 
+#include "ImGuiUtils.h"
 #include "C2Kits.h"
 #include "common/devenv.h"
 #include "C2ToolBar.h"
@@ -382,7 +383,7 @@ void measureChooser(bool wind) {
 		if (ImGui::RadioButton(MEASURE_NAME[m], s_measure == m))
 			s_measure = m;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("%s", MEASURE_TIP[m]);
+			ImGuiUtils::SetTooltip("%s", MEASURE_TIP[m]);
 	}
 }
 
@@ -406,20 +407,20 @@ void showChooser(bool wind) {
 			if (ImGui::Selectable(MEASURE_NAME[m], s_scent < 0 && s_germ < 0 && s_measure == m))
 				s_measure = m, s_scent = -1, s_germ = -1;
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", MEASURE_TIP[m]);
+				ImGuiUtils::SetTooltip("%s", MEASURE_TIP[m]);
 		}
 		ImGui::SeparatorText("Scents");
 		if (ImGui::Selectable("Food smell##scent", s_scent == n))
 			s_scent = n, s_germ = -1;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("How strongly each room smells of food: food lying within reach gives it off, it spreads\nthrough doorways and fades, and hungry creatures follow it toward food out of sight");
+			ImGuiUtils::SetTooltip("How strongly each room smells of food: food lying within reach gives it off, it spreads\nthrough doorways and fades, and hungry creatures follow it toward food out of sight");
 		if (n > 0) {
 			for (int ch = 0; ch < n; ch++) {
 				std::string name = Pheromones::channelName(ch);
 				if (ImGui::Selectable((name + "##scent").c_str(), s_scent == ch))
 					s_scent = ch, s_germ = -1;
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("How much of the scent \"%s\" each room holds: creatures give it off\nand others follow or avoid it (the rules are in pheromones.txt)", name.c_str());
+					ImGuiUtils::SetTooltip("How much of the scent \"%s\" each room holds: creatures give it off\nand others follow or avoid it (the rules are in pheromones.txt)", name.c_str());
 			}
 		}
 		if (!Disease::strains().empty()) {
@@ -427,12 +428,12 @@ void showChooser(bool wind) {
 			if (ImGui::Selectable("Every strain##germ", s_germ == 0))
 				s_germ = 0, s_scent = -1;
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red");
+				ImGuiUtils::SetTooltip("Germs of every strain in each room: dark caves keep them, rotting food feeds them,\nlight kills them, they seep through doorways; ill creatures and grendels shed them.\nOn the map, ill creatures are ringed in red");
 			for (auto& st : Disease::strains()) {
 				if (ImGui::Selectable((st.name() + "##germ").c_str(), s_germ == st.id))
 					s_germ = st.id, s_scent = -1;
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s: antigen %d; %s", st.name().c_str(), st.antigen,
+					ImGuiUtils::SetTooltip("%s: antigen %d; %s", st.name().c_str(), st.antigen,
 						st.home == 0 ? "lives on in dark caves" : st.home == 1 ? "feeds on rotting food" : "carried by grendels");
 			}
 		}
@@ -460,18 +461,18 @@ void MapPage() {
 	ImGui::SameLine(0, 20);
 	ImGui::Checkbox("Creatures", &s_showCreatures);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Where each creature is (click one to go to it)");
+		ImGuiUtils::SetTooltip("Where each creature is (click one to go to it)");
 	ImGui::SameLine();
 	ImGui::Checkbox("Food", &s_showFood);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Everything a creature can eat, where it is now");
+		ImGuiUtils::SetTooltip("Everything a creature can eat, where it is now");
 	if (Pheromones::channelCount() > 0) {
 		ImGui::SameLine();
 		ImGui::BeginDisabled(s_scent < 0);
 		ImGui::Checkbox("Tint the world too", &s_scentOnWorld);
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip(s_scent < 0 ? "Choose a scent under Show first" : "Tint the rooms in the main view by the chosen scent,\nto watch trails form where the creatures are");
+			ImGuiUtils::SetTooltip(s_scent < 0 ? "Choose a scent under Show first" : "Tint the rooms in the main view by the chosen scent,\nto watch trails form where the creatures are");
 	}
 	world.showScent = s_scentOnWorld && s_scent >= 0 ? s_scent : -1;
 
@@ -558,7 +559,7 @@ void MapPage() {
 	dl->PopClipRect();
 
 	if (creatureUnder) {
-		ImGui::SetTooltip("%s (%s)\nClick to go to it", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
+		ImGuiUtils::SetTooltip("%s (%s)\nClick to go to it", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
 		if (leftClick)
 			KitGoTo(creatureUnder);
 	} else if (under) {
@@ -583,7 +584,7 @@ void MapPage() {
 			tip += "\nGerms:" + germs;
 		Pin* p = pinOf(under);
 		tip += p ? "\n\nClick to go there; right-click to unpin it" : s_pins.size() < 7 ? "\n\nClick to go there; right-click to pin it for the Monitor" : "\n\nClick to go there (seven rooms are pinned already)";
-		ImGui::SetTooltip("%s", tip.c_str());
+		ImGuiUtils::SetTooltip("%s", tip.c_str());
 		if (leftClick)
 			goToRoom(*under);
 		if (rightClick)
@@ -868,7 +869,7 @@ void CensusPage() {
 	}
 	ImGui::Dummy(ImVec2(MW, stripH + 4 + barsH + 4));
 	if (!tip.empty())
-		ImGui::SetTooltip("%s", tip.c_str());
+		ImGuiUtils::SetTooltip("%s", tip.c_str());
 	ImGui::TextDisabled("Red: two or fewer things to eat in that part of the world.");
 }
 

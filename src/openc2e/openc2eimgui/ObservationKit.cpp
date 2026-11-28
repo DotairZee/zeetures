@@ -123,14 +123,14 @@ static void DetailsPage() {
 		ImGui::TableNextColumn();
 		ImGui::TextUnformatted(r.age.c_str());
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Its life stage and age in game time (5 parts to a day)%s", r.age.find("over ") != std::string::npos ? "; counted from when this world first saw it" : "");
+			ImGuiUtils::SetTooltip("Its life stage and age in game time (5 parts to a day)%s", r.age.find("over ") != std::string::npos ? "; counted from when this world first saw it" : "");
 		ImGui::TableNextColumn();
 		ImVec4 col = r.health > 0.75f ? ImVec4(0.3f, 0.8f, 0.3f, 1) : r.health > 0.4f ? ImVec4(0.9f, 0.7f, 0.2f, 1) : ImVec4(0.9f, 0.3f, 0.2f, 1);
 		ImGui::PushStyleColor(ImGuiCol_PlotHistogram, col);
 		ImGui::ProgressBar(r.health, ImVec2(56, 0), fmt::format("{:.0f}%", r.health * 100).c_str());
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Its weakest organ's strength (what failing kills it)");
+			ImGuiUtils::SetTooltip("Its weakest organ's strength (what failing kills it)");
 		ImGui::TableNextColumn();
 		if (r.pregnant)
 			ImGui::Text("%d%%", r.pregnant * 100 / 255);

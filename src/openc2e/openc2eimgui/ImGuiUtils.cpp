@@ -1,3 +1,5 @@
+#include <cstdarg>
+#include <cstdio>
 #include "ImGuiUtils.h"
 
 #include "Engine.h"
@@ -18,6 +20,19 @@ namespace ImGuiUtils {
 
 void Image(Texture texture) {
 	ImGui::Image(texture.as<ImTextureID>(), ImVec2(texture.width, texture.height));
+}
+
+void SetTooltip(const char* fmt, ...) {
+	char buf[4096];
+	va_list args;
+	va_start(args, fmt);
+	vsnprintf(buf, sizeof(buf), fmt, args);
+	va_end(args);
+	ImGui::BeginTooltip();
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 36.0f);
+	ImGui::TextUnformatted(buf);
+	ImGui::PopTextWrapPos();
+	ImGui::EndTooltip();
 }
 
 Texture GetTextureFromExeFile(uint32_t resource) {

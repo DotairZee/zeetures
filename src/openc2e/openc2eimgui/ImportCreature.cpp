@@ -15,6 +15,7 @@
  *  version 2 of the License, or (at your option) any later version.
  */
 
+#include "ImGuiUtils.h"
 #include "ImportCreature.h"
 #include "common/devenv.h"
 
@@ -417,7 +418,7 @@ void ExportCreatureMenuItem() {
 		s_askExport = true;
 	}
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip(can ? "Saves the selected creature to a file and takes it out of this world. File > Import Creature brings it back, here or in another world."
+		ImGuiUtils::SetTooltip(can ? "Saves the selected creature to a file and takes it out of this world. File > Import Creature brings it back, here or in another world."
 							  : "Select a living creature first.");
 }
 

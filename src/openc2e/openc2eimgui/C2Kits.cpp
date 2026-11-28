@@ -517,7 +517,7 @@ void KitCreaturePhoto(Agent* a, ImVec2 size) {
 	dl->AddRect(p - ImVec2(1, 1), p + size + ImVec2(1, 1), IM_COL32(205, 170, 95, 255));
 	ImGui::Dummy(size);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("%s", t ? "Its latest photo (Owner's Kit, Photos)" : "Take one in the Owner's Kit, Photos");
+		ImGuiUtils::SetTooltip("%s", t ? "Its latest photo (Owner's Kit, Photos)" : "Take one in the Owner's Kit, Photos");
 }
 
 bool KitBeginCard(const char* id, ImVec2 size) {
@@ -769,12 +769,12 @@ void KitCreatureHeader() {
 	if (ImGui::ArrowButton("##prevcreature", ImGuiDir_Left))
 		KitGoTo(list[at < 0 ? n - 1 : (at + n - 1) % n].second);
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("The previous creature");
+		ImGuiUtils::SetTooltip("The previous creature");
 	ImGui::SameLine(0, 2);
 	if (ImGui::ArrowButton("##nextcreature", ImGuiDir_Right))
 		KitGoTo(list[at < 0 ? 0 : (at + 1) % n].second);
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("The next creature");
+		ImGuiUtils::SetTooltip("The next creature");
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	auto describe = [](Agent* a) {
@@ -796,7 +796,7 @@ void KitCreatureHeader() {
 		ImGui::EndCombo();
 	}
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("The creature these pages show; choose another here or click one in the world");
+		ImGuiUtils::SetTooltip("The creature these pages show; choose another here or click one in the world");
 }
 
 // A note wraps at the window's width and does not count toward it, so a
@@ -1038,7 +1038,7 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 		ImVec2 ts = ImGui::CalcTextSize(name.c_str());
 		dl->AddText(at + ImVec2((TW - ts.x) / 2, TH - ts.y - 6), IM_COL32(222, 224, 228, 255), name.c_str());
 		if (hov)
-			ImGui::SetTooltip("%s", m.name.c_str());
+			ImGuiUtils::SetTooltip("%s", m.name.c_str());
 	}
 	ImGui::Spacing();
 	const float width = per * TW + (per - 1) * ImGui::GetStyle().ItemSpacing.x;
@@ -1270,7 +1270,7 @@ static bool TitleMinimizeButton() {
 	float pad = std::max(2.0f, sz * 0.25f);
 	w->DrawList->AddLine(ImVec2(bb.Min.x + pad, bb.Max.y - pad - 0.5f), ImVec2(bb.Max.x - pad, bb.Max.y - pad - 0.5f), ImGui::GetColorU32(ImGuiCol_Text), 2.0f);
 	if (hovered)
-		ImGui::SetTooltip("Minimise to the status bar");
+		ImGuiUtils::SetTooltip("Minimise to the status bar");
 	ImGui::PopClipRect();
 	return pressed;
 }
@@ -1365,7 +1365,7 @@ bool KitChipButton(const char* chip, int iconIndex, const char* tooltip) {
 	ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
 	drawAppletIcon(iconIndex, ImVec2(mn.x + 4, mn.y + (mx.y - mn.y - icon * 21 / 22) / 2), icon);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("%s", tooltip);
+		ImGuiUtils::SetTooltip("%s", tooltip);
 	return pressed;
 }
 

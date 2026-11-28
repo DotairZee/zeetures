@@ -988,7 +988,7 @@ static float DrawShelves(float NW, float NH) {
 		}
 		if (hovered >= 0 && !st.pressed) {
 			const C2EggInfo& egg = s_c2eggs[items[hovered]];
-			ImGui::SetTooltip("%s\n%s", egg.label.c_str(),
+			ImGuiUtils::SetTooltip("%s\n%s", egg.label.c_str(),
 				egg.taken ? "In the world now." : "Click to choose it; double-click to place it in the world.");
 		}
 
@@ -1192,14 +1192,14 @@ static void DrawCard(float CW, float NH) {
 		TakeC2Egg(s_selected, false);
 	ImGui::PopStyleColor();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("Lay it by the incubator. It hatches where it lies after a while, or at once if put in the incubator.");
+		ImGuiUtils::SetTooltip("Lay it by the incubator. It hatches where it lies after a while, or at once if put in the incubator.");
 	ImGui::SetCursorPos(ImVec2(16, NH - 48));
 	ImGui::PushStyleColor(ImGuiCol_Button, kTab);
 	if (ImGui::Button("Put in the incubator", ImVec2(CW - 32, 28)))
 		TakeC2Egg(s_selected, true);
 	ImGui::PopStyleColor();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("It hatches at once.");
+		ImGuiUtils::SetTooltip("It hatches at once.");
 	ImGui::EndDisabled();
 }
 
@@ -1297,14 +1297,14 @@ static void DrawNursery() {
 		}
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Each click goes to the next creature's egg in the world that has not hatched\n(laid or taken from here; not the world's own grendel and ettin eggs).");
+			ImGuiUtils::SetTooltip("Each click goes to the next creature's egg in the world that has not hatched\n(laid or taken from here; not the world's own grendel and ettin eggs).");
 		ImGui::SameLine();
 		if (ImGui::Button(import)) {
 			static const SDL_DialogFileFilter filters[] = {{"Creatures 2 genomes, eggs and exported creatures", "gen;egg;exp"}, {"All files", "*"}};
 			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, nullptr, filters, 2, nullptr, true);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg) or an exported creature (.exp) anywhere on disk.");
+			ImGuiUtils::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg) or an exported creature (.exp) anywhere on disk.");
 	}
 	ImGui::Dummy(ImVec2(1, 2));
 
@@ -1402,7 +1402,7 @@ static void DrawNursery() {
 			ImGui::TextDisabled("Breeding off");
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Set in File > Preferences > World");
+			ImGuiUtils::SetTooltip("Set in File > Preferences > World");
 	}
 
 }

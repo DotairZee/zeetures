@@ -127,7 +127,7 @@ void DrawC2StatusBar() {
 			// (it looks like weather, but it is C2's picture of the season)
 			static const char* const s_season_names[4] = {"Spring", "Summer", "Autumn", "Winter"};
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", s_season_names[world.season]);
+				ImGuiUtils::SetTooltip("%s", s_season_names[world.season]);
 		}
 
 		static std::array<Texture, 5> s_timeofday_icons_texs;
@@ -143,7 +143,7 @@ void DrawC2StatusBar() {
 			// (C2 has no names built in; the owner's words)
 			static const char* const s_timeofday_names[5] = {"Dawn", "Morning", "Midday", "Dusk", "Night"};
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", s_timeofday_names[world.timeofday]);
+				ImGuiUtils::SetTooltip("%s", s_timeofday_names[world.timeofday]);
 		}
 
 		// the weather (Zeetures' own, Weather.h; owner, 2026-11-27): a painted
@@ -172,7 +172,7 @@ void DrawC2StatusBar() {
 			ImGuiUtils::Image(s_weather_texs[pic]);
 			if (ImGui::IsItemHovered()) {
 				std::string name = s == Weather::THUNDERSTORM && Weather::hail() ? "Thunderstorm with hail" : Weather::spellName(s);
-				ImGui::SetTooltip("%s", name.c_str());
+				ImGuiUtils::SetTooltip("%s", name.c_str());
 			}
 		}
 
@@ -207,7 +207,7 @@ void DrawC2StatusBar() {
 				const char* feel = temp_celsius < 0 ? "Freezing" : temp_celsius < 10 ? "Cold" : temp_celsius < 18 ? "Cool" : temp_celsius < 28 ? "Mild" : temp_celsius < 36 ? "Warm" : "Hot";
 				std::string number = Openc2eImgui::KitFahrenheit() ? fmt::format("{}°F", (int)std::lround(temp_celsius * 9 / 5.0 + 32)) : fmt::format("{}°C", temp_celsius);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s: %s\n(click for %s)", feel, number.c_str(), Openc2eImgui::KitFahrenheit() ? "Celsius" : "Fahrenheit");
+					ImGuiUtils::SetTooltip("%s: %s\n(click for %s)", feel, number.c_str(), Openc2eImgui::KitFahrenheit() ? "Celsius" : "Fahrenheit");
 				if (ImGui::IsItemClicked())
 					Openc2eImgui::KitToggleFahrenheit();
 			}
@@ -290,10 +290,10 @@ void DrawC2StatusBar() {
 		if (!c) {
 			ImGuiUtils::Image(s_healthicons_texs[0]);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", noone);
+				ImGuiUtils::SetTooltip("%s", noone);
 			ImGuiUtils::Image(s_hearticons_texs[0]);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("%s", noone);
+				ImGuiUtils::SetTooltip("%s", noone);
 		} else {
 			std::string name = Openc2eImgui::KitCreatureName(world.selectedcreature.get());
 			if (c->isAlive()) {
@@ -306,22 +306,22 @@ void DrawC2StatusBar() {
 				bool flashOff = alarm && std::fmod(ImGui::GetTime(), 0.8) < 0.4;
 				ImGuiUtils::Image(s_healthicons_texs[flashOff ? 1 : bars + 2]);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s's health: its weakest organ is at %.0f%% (all organs %.0f%% on average)%s", name.c_str(), worst * 100, avg * 100,
+					ImGuiUtils::SetTooltip("%s's health: its weakest organ is at %.0f%% (all organs %.0f%% on average)%s", name.c_str(), worst * 100, avg * 100,
 						c->isUnconscious() ? "\nUnconscious" : worst < 0.25f ? "\nAn organ is failing" : "");
 				float adrenaline = c->getChemical(172) / 255.0f;
 				float perSecond = c->isUnconscious() ? 0.5f : 1.0f + 1.6f * adrenaline;
 				double phase = std::fmod(ImGui::GetTime() * perSecond, 1.0);
 				ImGuiUtils::Image(s_hearticons_texs[phase < 0.15 ? 1 : phase < 0.3 ? 2 : 3]); // large, medium, small
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s's heartbeat: %s, about %.0f a minute", name.c_str(),
+					ImGuiUtils::SetTooltip("%s's heartbeat: %s, about %.0f a minute", name.c_str(),
 						c->isUnconscious() ? "faint" : adrenaline > 0.6f ? "racing" : adrenaline > 0.25f ? "quickened" : "calm", perSecond * 60);
 			} else {
 				ImGuiUtils::Image(s_healthicons_texs[1]);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s has died", name.c_str());
+					ImGuiUtils::SetTooltip("%s has died", name.c_str());
 				ImGuiUtils::Image(s_hearticons_texs[4]); // blue heart
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s has died", name.c_str());
+					ImGuiUtils::SetTooltip("%s has died", name.c_str());
 			}
 		}
 

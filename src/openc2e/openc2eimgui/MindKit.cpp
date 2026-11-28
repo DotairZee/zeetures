@@ -12,6 +12,7 @@
 //               how it felt there, and the ones it seeks out or keeps away from
 // Things are named from the game's own word list (the player's copy).
 
+#include "ImGuiUtils.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
 #include "Engine.h"
@@ -268,13 +269,13 @@ void FeelingsPage(const MindView& v) {
 	ImVec2 m = ImGui::GetIO().MousePos;
 	float dx = m.x - c.x, dy = m.y - c.y, dist = std::sqrt(dx * dx + dy * dy);
 	if (dist <= r0)
-		ImGui::SetTooltip("How content it is: how far its needs, as they push it, are from all at their worst");
+		ImGuiUtils::SetTooltip("How content it is: how far its needs, as they push it, are from all at their worst");
 	else if (dist < r1 + 30) {
 		float a = std::atan2(dy, dx) + PI / 2;
 		if (a < 0)
 			a += 2 * PI;
 		int i = std::clamp((int)(a / (2 * PI / 17)), 0, 16);
-		ImGui::SetTooltip("%s: %.0f%% (%s); it %s\n%.0f%% of what is pushing it now",
+		ImGuiUtils::SetTooltip("%s: %.0f%% (%s); it %s\n%.0f%% of what is pushing it now",
 			NEED_NAMES[i], v.drives[i] * 100, KIND_NAME[NEED_KIND[i]], mattersWord(v.weight[i], most), total > 0 ? pull[i] / total * 100 : 0.0f);
 	}
 	ImGui::Dummy(ImVec2(W, H));
@@ -374,7 +375,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 				if (std::fabs(oc.change[i]) >= 0.005f)
 					tip += fmt::format("  {}: {:+.2f}\n", NEED_NAMES[i], oc.change[i]);
 			tip.pop_back();
-			ImGui::SetTooltip("%s", tip.c_str());
+			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
 	}
 	float ey = o.y + n * rowH + 6;
@@ -455,7 +456,7 @@ void ChoosingPage(const MindView& v) {
 			if (op.novelty > 0.005f)
 				tip += fmt::format("  curiosity: {:.2f}\n", op.novelty);
 			tip += fmt::format("  done {} time{} to this kind of thing", op.tried, op.tried == 1 ? "" : "s");
-			ImGui::SetTooltip("%s", tip.c_str());
+			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
 	}
 	float ey = o.y + v.options.size() * rowH + 8;
@@ -553,7 +554,7 @@ void LearnedPage(const MindView& v) {
 				}
 				if (ch2.empty())
 					tip += "  changes nothing it can tell";
-				ImGui::SetTooltip("%s", tip.c_str());
+				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			}
 		}
 	}
@@ -629,9 +630,9 @@ void MapPage(const MindView& v) {
 	ImVec2 here = at(v.x, v.y);
 	dl->AddTriangleFilled(here + ImVec2(0, -9), here + ImVec2(-6, 3), here + ImVec2(6, 3), IM_COL32(255, 255, 255, 255));
 	if (!tip.empty())
-		ImGui::SetTooltip("%s", tip.c_str());
+		ImGuiUtils::SetTooltip("%s", tip.c_str());
 	if (ImGui::IsMouseHoveringRect(here - ImVec2(8, 10), here + ImVec2(8, 5)))
-		ImGui::SetTooltip("Where it is now");
+		ImGuiUtils::SetTooltip("Where it is now");
 	// key, each mark drawn as it is on the map
 	ImVec2 k = ImGui::GetCursorScreenPos() + ImVec2(4, 4);
 	const char* labels[6] = {"been there (brighter: lately)", "food it remembers", "lift rides it knows", "where it is now", "a favourite place", "a room it keeps away from"};
@@ -822,7 +823,7 @@ void MoodPage(const MindView& v) {
 			if (std::fabs(px(mm.tick) - mouse.x) < std::fabs(px(best->tick) - mouse.x))
 				best = &mm;
 		dl->AddLine(ImVec2(px(best->tick), o.y), ImVec2(px(best->tick), o.y + H), IM_COL32(255, 255, 255, 90));
-		ImGui::SetTooltip("%s ago: %.0f%% content%s%s", secondsText(secondsOf(v.tick - best->tick)).c_str(), best->content * 100,
+		ImGuiUtils::SetTooltip("%s ago: %.0f%% content%s%s", secondsText(secondsOf(v.tick - best->tick)).c_str(), best->content * 100,
 			best->strongest >= 0 && best->strength > 0.3f ? ", most of all " : "",
 			best->strongest >= 0 && best->strength > 0.3f ? fmt::format("{} ({:.0f}%)", NEED_NAMES[best->strongest], best->strength * 100).c_str() : "");
 	}

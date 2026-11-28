@@ -43,6 +43,11 @@ ImVec2 GameWindowPos();
 // the next window stays in the game window (the menus and toolbars, the
 // status bar, scroll bars and notices): no window of its own, and with
 // ImGuiWindowFlags_NoDocking in its flags nothing docks to it
+// a tooltip that wraps its words at a comfortable width (about 36 letters'
+// widths; owner, 2026-11-27: a long one ran off the side of the screen);
+// its own line breaks are kept. Use it in place of ImGui::SetTooltip.
+void SetTooltip(const char* fmt, ...) IM_FMTARGS(1);
+
 void KeepInGameWindow();
 // the places saved for windows outside the game window are forgotten: they
 // open in the game window, one below another from near its top-left corner

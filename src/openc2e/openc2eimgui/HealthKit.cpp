@@ -3,6 +3,7 @@
 // "Brain" in C2 showed lobe activity; our creatures run their own mind, so
 // that page is "Mind" here.
 
+#include "ImGuiUtils.h"
 #include "C2EyeView.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
@@ -108,7 +109,7 @@ static void FitnessPage() {
 	KitHeading("Overall health");
 	KitBar(h, fmt::format("{:.0f}%", h * 100).c_str(), W);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("%d organs, %.0f%% on average; %d under 75%%", (int)c->getOrgans().size(), avg * 100, damaged);
+		ImGuiUtils::SetTooltip("%d organs, %.0f%% on average; %d under 75%%", (int)c->getOrgans().size(), avg * 100, damaged);
 	std::string lower = weakName;
 	for (auto& ch : lower)
 		ch = (char)std::tolower((unsigned char)ch);
@@ -134,12 +135,12 @@ static void FitnessPage() {
 	if (ImGui::IsItemClicked())
 		KitToggleFahrenheit();
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("37 \xc2\xb0""C is normal. Click for %s.\nThe line: the last two minutes with this page open.", f ? "Celsius" : "Fahrenheit");
+		ImGuiUtils::SetTooltip("37 \xc2\xb0""C is normal. Click for %s.\nThe line: the last two minutes with this page open.", f ? "Celsius" : "Fahrenheit");
 	ImGui::SameLine();
 	const char* beat = !c->isAlive() ? "none" : c->isAsleep() ? "asleep" : bpm > 100 ? "racing" : bpm > 75 ? "quickened" : "resting";
 	KitStatTile("pulse", "Pulse", c->isAlive() ? fmt::format("{}", bpm) : "-", "bpm", beat, bpm > 100 ? warn : good, tw, &s_trend.pulse);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Beats a minute: about 60 at rest, faster with fright or effort, slower asleep.\nThe line: the last two minutes with this page open.");
+		ImGuiUtils::SetTooltip("Beats a minute: about 60 at rest, faster with fright or effort, slower asleep.\nThe line: the last two minutes with this page open.");
 	ImGui::SameLine();
 	{
 		static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
@@ -172,7 +173,7 @@ static void FitnessPage() {
 			float ab = c->getChemical((unsigned char)(240 + s->antigen)) / 90.0f;
 			KitBar(std::min(1.0f, ab), fmt::format("antibodies {:.0f}%", std::min(1.0f, ab) * 100).c_str(), W);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Its body makes antibody %d against the germs' antigen; at 100%% the illness is over.\nWarmth, food and vitamin C help it along.", s->antigen);
+				ImGuiUtils::SetTooltip("Its body makes antibody %d against the germs' antigen; at 100%% the illness is over.\nWarmth, food and vitamin C help it along.", s->antigen);
 		}
 		if (a->genus != 2) {
 			std::string immune;
@@ -243,7 +244,7 @@ static void MindPage() {
 		if (ImGui::Button("Open the Mind Kit"))
 			OpenC2Kit("mind");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Its feelings, choices, lessons, memories and mood");
+			ImGuiUtils::SetTooltip("Its feelings, choices, lessons, memories and mood");
 	} else
 		KitNote("This creature runs the original brain.");
 }
