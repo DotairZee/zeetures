@@ -322,6 +322,15 @@ Mask bellMask(const Pic& a) {
 				x0++;
 			while (x1 > cx && sky(x1))
 				x1--;
+			// (owner, 2026-11-28: a small dark piece of the skirt's west
+			// flare, just above the lip, stayed in the backdrop) from y 250
+			// to the lip, the west edge goes on out over the bronze, the dark
+			// brown that the pale stones beside it are not, to x 4575 at most
+			if (wy >= 250) {
+				auto bronze = [&](int x) { return a.at(x, y)[2] < 0.55f * a.at(x, y)[0] && a.at(x, y)[0] < 190.0f; };
+				while (x0 > 4575 - BX0 && bronze(x0 - 1))
+					x0--;
+			}
 		}
 		for (int x = x0; x <= x1; x++)
 			m[size_t(y) * w + x] = 1;

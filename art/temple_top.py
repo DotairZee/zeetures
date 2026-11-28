@@ -272,6 +272,13 @@ def bell_mask(a):
                 x0 += 1
             while x1 > cx and a[y, x1, 2] > a[y, x1, 0] + 12:
                 x1 -= 1
+            # (owner, 2026-11-28: a small dark piece of the skirt's west
+            # flare, just above the lip, stayed in the backdrop) from y 250
+            # to the lip, the west edge goes on out over the bronze, the dark
+            # brown that the pale stones beside it are not, to x 4575 at most
+            if wy >= 250:
+                while x0 > 4575 - BX0 and a[y, x0 - 1, 2] < 0.55 * a[y, x0 - 1, 0] and a[y, x0 - 1, 0] < 190:
+                    x0 -= 1
         m[y, x0:x1 + 1] = True
     # (owner, 2026-11-27: "the area at the bottom of the bell ... has some
     # artifacts") its lip: each column ends where the bronze does, not in
