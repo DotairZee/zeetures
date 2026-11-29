@@ -193,6 +193,10 @@ static void tendLog() {
 int main(int argc, char* argv[]) {
 #ifdef _WIN32
 	connectOutput();
+	try {
+		crash_dump_path((storageBaseDirectory() / "zeetures-crash.dmp").wstring());
+	} catch (std::exception&) {
+	}
 #endif
 	install_backtrace_printer();
 	SDL_SetAppMetadata("Zeetures", nullptr, "io.github.dotairzee.zeetures");
