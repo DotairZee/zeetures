@@ -46,24 +46,13 @@ static void DetailsPage() {
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Sortable | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
 	// the list scrolls past 20 rows (or 60% of the window's height), so the
 	// kit no longer fills the screen with a big population (owner,
-	// 2026-11-13: 121 creatures); its width still fits the columns
+	// 2026-11-13: 121 creatures); its width still fits the columns, and its
+	// height its rows (it had kept a few pixels spare below them)
 	float rowh = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y * 2;
-	float listh = std::min(rowh * (float)(creatures.size() + 1) + 4, std::min(rowh * 21 + 4, ImGui::GetIO().DisplaySize.y * 0.6f));
-	if (!ImGui::BeginChild("##creaturelist", ImVec2(0, listh), ImGuiChildFlags_AutoResizeX))
+	float maxh = std::min(rowh * 21 + 4, ImGui::GetIO().DisplaySize.y * 0.6f);
+	ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(FLT_MAX, maxh));
+	if (!ImGui::BeginChild("##creaturelist", ImVec2(0, 0), ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY))
 		return ImGui::EndChild();
-	if (!ImGui::BeginTable("creatures", 8, flags)) {
-		ImGui::EndChild();
-		return;
-	}
-	ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_DefaultSort);
-	ImGui::TableSetupColumn("Kind");
-	ImGui::TableSetupColumn("Age");
-	ImGui::TableSetupColumn("Health");
-	ImGui::TableSetupColumn("Preg.");
-	ImGui::TableSetupColumn("Doing");
-	ImGui::TableSetupColumn("Where");
-	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort);
-	ImGui::TableHeadersRow();
 
 	struct Row {
 		std::shared_ptr<Agent> a;
@@ -92,6 +81,36 @@ static void DetailsPage() {
 		r.where = KitWhere(a.get());
 		rows.push_back(r);
 	}
+	// The text columns keep the widest they have been while the kit is open:
+	// fitting each frame's text made the whole kit jump wider and narrower
+	// whenever a creature's "Doing" or "Where" changed (owner, 2026-11-29,
+	// a player's recording on Windows). Opened again, it fits afresh.
+	static float s_width[5] = {};
+	static int s_lastFrame = -10;
+	if (ImGui::GetFrameCount() > s_lastFrame + 1)
+		std::fill(std::begin(s_width), std::end(s_width), 0.0f);
+	s_lastFrame = ImGui::GetFrameCount();
+	static const char* heads[] = {"Name", "Kind", "Age", "Doing", "Where"};
+	for (int i = 0; i < 5; i++) // (room for the sort arrow beside a heading)
+		s_width[i] = std::max(s_width[i], ImGui::CalcTextSize(heads[i]).x + ImGui::GetFontSize() + ImGui::GetStyle().ItemInnerSpacing.x);
+	for (auto& r : rows) {
+		const std::string* texts[] = {&r.name, &r.kind, &r.age, &r.doing, &r.where};
+		for (int i = 0; i < 5; i++)
+			s_width[i] = std::max(s_width[i], ImGui::CalcTextSize(texts[i]->c_str()).x);
+	}
+	if (!ImGui::BeginTable("creatures", 8, flags)) {
+		ImGui::EndChild();
+		return;
+	}
+	ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_WidthFixed, s_width[0]);
+	ImGui::TableSetupColumn("Kind", ImGuiTableColumnFlags_WidthFixed, s_width[1]);
+	ImGui::TableSetupColumn("Age", ImGuiTableColumnFlags_WidthFixed, s_width[2]);
+	ImGui::TableSetupColumn("Health");
+	ImGui::TableSetupColumn("Preg.");
+	ImGui::TableSetupColumn("Doing", ImGuiTableColumnFlags_WidthFixed, s_width[3]);
+	ImGui::TableSetupColumn("Where", ImGuiTableColumnFlags_WidthFixed, s_width[4]);
+	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort);
+	ImGui::TableHeadersRow();
 	if (ImGuiTableSortSpecs* sort = ImGui::TableGetSortSpecs()) {
 		if (sort->SpecsCount > 0) {
 			auto& sp = sort->Specs[0];
@@ -144,11 +163,14 @@ static void DetailsPage() {
 		ImGui::PopID();
 	}
 	ImGui::EndTable();
-	// room for the list's scrollbar beside the table (its width is not
-	// counted when the list fits itself to the table; the Go buttons were
-	// cut off, owner 2026-11-13)
-	ImGui::SameLine(0, 0);
-	ImGui::Dummy(ImVec2(ImGui::GetStyle().ScrollbarSize + 2, 1));
+	// room for the list's scrollbar beside the table, when it has one (its
+	// width is not counted when the list fits itself to the table; the Go
+	// buttons were cut off, owner 2026-11-13; kept always, it left a gap
+	// beside a short list)
+	if (ImGui::GetScrollMaxY() > 0) {
+		ImGui::SameLine(0, 0);
+		ImGui::Dummy(ImVec2(ImGui::GetStyle().ScrollbarSize + 2, 1));
+	}
 	ImGui::EndChild();
 }
 
