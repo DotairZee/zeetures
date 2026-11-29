@@ -435,6 +435,8 @@ VERSIONS = [
      "At the stone temple's west end, creatures coming off the long rope bridge now walk up the face of the sand bank to the column's foot and on to the lift, rather than along its top edge."),
     ("0.55.0", "3dd392c3",
      "You can zoom out to 25% now and see nearly the whole world at once (the Zoom list, Ctrl and the wheel, a pinch, or the View menu)."),
+    ("0.55.1", "ccde3b59",
+     "The clouds no longer jump when the view crosses the world's east-west seam (most noticeable zoomed out, scrolling back and forth); they drift with the wind as before."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
