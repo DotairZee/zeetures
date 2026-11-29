@@ -80,11 +80,13 @@ setv door 0 225 9 0
 *    press it. NEW: CALL is openc2e's: it adds the stop to the lift and links
 *    the button. (The game's caller picture first used here, at 4324,296,
 *    and any caller left from an earlier load are taken away first.)
+*    Plane 900: under creatures (1500) and the things they carry, since
+*    the sculpture it sits on is part of the backdrop (owner, 2026-11-29).
 enum 2 2 2 doif posl eq 4324 doif post eq 296 kill targ endi endi next
 enum 2 2 2 doif posl eq 4103 doif post eq 311 kill targ endi endi next
 enum 3 2 2
   doif posl eq 4172
-    inst new: call targ 396 ztcb 2 0 5000 setv cls2 2 2 2 setv attr 196 bhvr 1 0 pose 0 mvto 4103 311 slow
+    inst new: call targ 396 ztcb 2 0 900 setv cls2 2 2 2 setv attr 196 bhvr 1 0 pose 0 mvto 4103 311 slow
   endi
 next
 *
