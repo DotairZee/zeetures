@@ -439,6 +439,8 @@ VERSIONS = [
      "The clouds no longer jump when the view crosses the world's east-west seam (most noticeable zoomed out, scrolling back and forth); they drift with the wind as before."),
     ("0.55.2", "589f6004",
      "An angry Brown Mouse male facing you no longer has a dark box round his head."),
+    ("0.55.3", "703926f7",
+     "Creatures standing on the temple ledge are now drawn in front of the amber gem that calls the lift, as they are in front of the sculpture it sits in."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
