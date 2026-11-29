@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 876 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 880 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.56.0](#version-0560): 4 commits, 29 November 2026
 - [0.55.4](#version-0554): 4 commits, 29 November 2026
 - [0.55.3](#version-0553): 2 commits, 29 November 2026
 - [0.55.2](#version-0552): 2 commits, 28 November 2026
@@ -139,6 +140,87 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.56.0
+
+The Health Kit has an Analyse page: choose any object in the world, or pick one up, to see what eating, pushing, pulling, or hitting it gives a creature. The Doctor's medicines and the Breeder's Kit's aphrodisiacs show the same before you add them. A new Chemicals help topic says what every chemical does, and the chemicals some breed packs use now show their names. On Windows, a crash with kits in their own windows is fixed.
+
+### 29 November 2026
+
+#### Version 0.56.0
+
+[`c69a3096`](https://github.com/DotairZee/zeetures/commit/c69a30964c2b373c9f3e1d6bb0afb1929befd8b1)
+
+#### Doctor and aphrodisiac shelves: what each one gives a creature
+
+[`425d9787`](https://github.com/DotairZee/zeetures/commit/425d9787f027268a6e1e40864cdeacc66d7ef88b)
+
+Each item on a COB shelf (the Health Kit's Doctor page, the Breeder's Kit's
+aphrodisiacs) now shows the chemicals it gives, by event, as the Analyse
+page draws them (KitChemicalReadings, shared). Read from the COB's own
+scripts (stimuliInText: commas separate a COB's commands; the injection
+script counts as "When added to the world"); a COB that only adds another
+of something the world has, as the fruit do, is read from its kind's
+installed scripts (its "setv cls2"); the volcanic fruit from the bushes'
+fruit script for the season. The same gift at two stages is shown once.
+Cod liver oil, for instance, raises Need for Pleasure by 80 ("nasty
+tasting"). OPENC2E_SHELF_SELECT=N (developer aid) starts with item N chosen.
+
+#### Health Kit Analyse page, Chemicals help, and names for unnamed chemicals
+
+[`5132cfd3`](https://github.com/DotairZee/zeetures/commit/5132cfd32f2c13feb42083bcb2768cd693a94c8c)
+
+Analyse (Health Kit): what any object does to creatures, read from its own
+scripts. "Choose an object" (lit while choosing; the object under the
+pointer is outlined with its name) or whatever the hand holds. The object's
+picture and name, badges (Food, Very filling, Poisonous, Medicine, No
+effect), the poisons it gives, and for each event (eaten, pushed, pulled,
+hit, picked up, dropped, timer) the chemicals and amounts as bars colored
+by kind, with a line only when they go to others who hear, see, or touch it,
+or come only at some stages. AgentHelpers: scriptStimuli/stimuliOf, the eat
+script reader's parsing generalized to every STIM; PointerAgent::pickNext
+lets a kit take the next click in the world.
+
+Chemicals (help): what every named chemical does, written from what C2's
+own norn genome's reactions, receptors, and emitters do, by group (drives,
+learning, food and digestion, breathing and energy, reproduction, smells,
+poisons and cures, illness), and which do nothing under Zeetures's mind.
+
+The unnamed chemicals: C2 names 152 and leaves 100 blank; a survey of 29
+genomes and every installed script found its own creatures use none of the
+blank ones and the four "unknown toxin" slots do nothing. Breed packs use
+some: the Canny Norns (and Kai and Goat) SeaASH and the drive echoes, the
+Kai Norns broodiness and milk, the Scorpio and Midsummer Norns 65 and 149.
+ChemicalNamesManager now gives those names (the packs' own where they have
+them) when the game's list is blank.
+
+Developer aids: OPENC2E_DUMP_CHEMICALS=FILE (every use of every chemical;
+Scriptorium::forEachScript), OPENC2E_ANALYSE="F G S" or "choose", and the
+director's "hover X Y".
+
+#### Kit windows: window parents' child lists no longer corrupted
+
+[`e105d1bf`](https://github.com/DotairZee/zeetures/commit/e105d1bf7b3bd4aada956bfb86cc0de677021f95)
+
+A player's crash with kits in their own windows on Windows (0.55.4's new
+crash report): a stack overflow in a function calling itself between each
+SetWindowPos, which is SDL's WIN_SetWindowPositionInternal walking a
+window's children. SDL_UpdateWindowHierarchy (bundled SDL 3.4.8) unlinked a
+window from its parent but left its own sibling links set. A window that had
+been a later child kept its old previous sibling; moved to a new parent
+(where it is first) and then moved again, it unlinked itself through that
+stale link, so the new parent's first_child still named it and child lists
+ran into other windows' or into destroyed ones. Simulated over 3,000 random
+reparentings: 616 ended with a list that loops forever (this crash) and
+2,383 with a parent listing a window that is not its child (once that one is
+destroyed, freed memory is used: likely the earlier access violations in
+ntdll.dll, same bucket twice). With the links cleared, none.
+
+Our kit windows reach this often: imgui_impl_sdl3 keeps closed windows hidden
+for reuse and reparents them on every reuse. Pooled windows are now also
+detached from their parent when hidden, so they are not moved with it.
+
+Untested on Windows (the X11 backend does not walk children when moving).
 
 ## Version 0.55.4
 
