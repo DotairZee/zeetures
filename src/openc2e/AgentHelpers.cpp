@@ -367,9 +367,53 @@ std::vector<ScriptStimulus> scriptStimuli(Agent* a, unsigned short event) {
 	return stimuliOf(*sc);
 }
 
+static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string>& tok);
+
 std::vector<ScriptStimulus> stimuliOf(const script& sc) {
+	return stimuliInTokens(scriptTokens(sc));
+}
+
+// a COB's or a file's script text, by event: every "scrp F G S E" part's
+// stimuli under E, and the injection script's ("iscr") under -1
+std::vector<std::pair<int, ScriptStimulus>> stimuliInText(const std::string& text) {
+	// (a COB's scripts separate their commands with commas)
+	std::string spaced = text;
+	std::replace(spaced.begin(), spaced.end(), ',', ' ');
+	std::istringstream in(spaced);
+	std::vector<std::string> all;
+	std::string t;
+	while (in >> t) {
+		std::transform(t.begin(), t.end(), t.begin(), [](unsigned char ch) { return std::tolower(ch); });
+		all.push_back(t);
+	}
+	std::vector<std::pair<int, ScriptStimulus>> out;
+	int event = -1;
+	std::vector<std::string> part;
+	auto flush = [&] {
+		for (auto& st : stimuliInTokens(part))
+			out.push_back({event, st});
+		part.clear();
+	};
+	for (size_t i = 0; i < all.size(); i++) {
+		if (all[i] == "scrp" && i + 4 < all.size()) {
+			flush();
+			event = std::atoi(all[i + 4].c_str());
+			i += 4;
+			continue;
+		}
+		if (all[i] == "iscr" || all[i] == "rscr") {
+			flush();
+			event = all[i] == "iscr" ? -1 : -2;
+			continue;
+		}
+		part.push_back(all[i]);
+	}
+	flush();
+	return out;
+}
+
+static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string>& tok) {
 	std::vector<ScriptStimulus> out;
-	std::vector<std::string> tok = scriptTokens(sc);
 	auto number = [](const std::string& w, int& v) {
 		if (w.empty() || !(std::isdigit((unsigned char)w[0]) || w[0] == '-'))
 			return false;

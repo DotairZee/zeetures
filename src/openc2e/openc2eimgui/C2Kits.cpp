@@ -23,6 +23,8 @@
 #include "creatures/oldCreature.h"
 #include "creatures/Disease.h"
 #include "AgentHelpers.h"
+#include "Scriptorium.h"
+#include "caosScript.h"
 #include "Room.h"
 #include "MetaRoom.h"
 #include "Map.h"
@@ -929,6 +931,8 @@ struct ShelfItem {
 	std::string name, description, file;
 	Texture picture;
 	bool volcanicFruit = false; // Zeetures's own: made by script, not a COB (see below)
+	std::vector<std::pair<int, ScriptStimulus>> readings; // what its scripts give creatures, by event
+	std::tuple<int, int, int> classifier{0, 0, 0}; // what its injection script makes ("setv cls2 F G S")
 };
 
 static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
@@ -948,6 +952,20 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 				m.name = a.name;
 				m.description = a.description;
 				m.file = f;
+				// what it does, read from its scripts (owner, 2026-11-29)
+				for (auto& r : stimuliInText(a.installscript))
+					m.readings.push_back(r);
+				{
+					std::string t = a.installscript;
+					std::replace(t.begin(), t.end(), ',', ' ');
+					int f = 0, g = 0, sp = 0;
+					size_t at = t.find("setv cls2 ");
+					if (at != std::string::npos && sscanf(t.c_str() + at, "setv cls2 %d %d %d", &f, &g, &sp) == 3)
+						m.classifier = {f, g, sp};
+				}
+				for (auto& text : a.scripts)
+					for (auto& r : stimuliInText(text))
+						m.readings.push_back(r);
 				if (a.thumbnail.width > 0)
 					m.picture = get_backend()->createTextureFromImage(a.thumbnail);
 				list.push_back(m);
@@ -1001,6 +1019,12 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 	static std::map<std::string, int> selectedBy;
 	static std::map<std::string, std::string> messageBy;
 	int& selected = selectedBy.try_emplace(subfolder, -1).first->second;
+	// (developer aid: OPENC2E_SHELF_SELECT=N starts with item N chosen, for pictures)
+	if (static bool asked = false; !asked) {
+		asked = true;
+		if (const char* n = devenv("OPENC2E_SHELF_SELECT"))
+			selected = atoi(n);
+	}
 	std::string& message = messageBy[subfolder];
 	auto& items = shelfItems(subfolder);
 	if (items.empty()) {
@@ -1049,6 +1073,24 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - 24);
 		ImGui::TextDisabled("%s", m.description.c_str());
 		ImGui::PopTextWrapPos();
+		// what it gives a creature, from its own scripts (the volcanic
+		// fruit's from the bushes' fruit script, as it is now)
+		std::vector<std::pair<int, ScriptStimulus>> readings = m.readings;
+		int cf = 0, cg = 0, cs = 0;
+		if (m.volcanicFruit)
+			cf = 2, cg = 25, cs = 141 + (int)std::min(3u, world.season);
+		else if (readings.empty())
+			// (a COB that only adds another of something the world already
+			// has, as the fruit do: its kind's scripts, as installed)
+			std::tie(cf, cg, cs) = m.classifier;
+		if (cf > 0)
+			for (int event : {12, 1, 2, 3, 4, 5, 9})
+				if (auto sc = world.scriptorium->getScript((unsigned char)cf, (unsigned char)cg, (unsigned short)cs, (unsigned short)event))
+					for (auto& st : stimuliOf(*sc))
+						readings.push_back({event, st});
+		if (!readings.empty())
+			KitChemicalReadings(readings);
+		ImGui::Spacing();
 		if (ImGui::Button("Add to the world")) {
 			try {
 				if (m.volcanicFruit)

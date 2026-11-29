@@ -3,6 +3,7 @@
 // Shared pieces for the kit pages (C2Kits.cpp, HealthKit.cpp, ScienceKit.cpp).
 
 #include "ImGuiUtils.h"
+#include "AgentHelpers.h"
 
 #include <initializer_list>
 #include <string>
@@ -171,6 +172,8 @@ void WorldHistoryPage(); // Chronicles Kit (OwnersKit.cpp)
 void DrawChroniclesKit();
 
 void DrawHealthKit();
+// the chemicals a script's stimuli give, by event (HealthKit.cpp)
+void KitChemicalReadings(const std::vector<std::pair<int, ::ScriptStimulus>>& readings);
 void DrawScienceKit();
 void DrawBreedersKit();
 void DrawOwnersKit();

@@ -304,7 +304,10 @@ static const char* analyseEventName(int event) {
 		case 4: return "When picked up";
 		case 5: return "When dropped";
 		case 9: return "As time passes";
-		default: return "";
+		case -1: return "When added to the world";
+		case 0: return "When it stops";
+		case 6: return "When it bumps into something";
+		default: return "At other times";
 	}
 }
 
@@ -397,6 +400,74 @@ static void analysePicture(Agent* a, float box) {
 		}
 	}
 	ImGui::Dummy(ImVec2(box, box));
+}
+
+// the chemicals each event's stimuli give, as headed sections of bars (the
+// Analyse page; the Doctor's and Breeder's shelves, from a COB's scripts)
+void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& readings) {
+	struct Line {
+		int event;
+		ScriptStimulus st;
+	};
+	std::vector<Line> lines;
+	for (auto& [event, st] : readings) {
+		if (st.n == 0 && !st.varies)
+			continue;
+		// (the same gift twice, say at two stages of a fruit, shown once)
+		bool same = false;
+		for (auto& l : lines)
+			same = same || (l.event == event && l.st.how == st.how && (l.st.pose >= 0) == (st.pose >= 0) && l.st.conditional == st.conditional &&
+							   l.st.n == st.n && l.st.varies == st.varies && std::equal(st.chem, st.chem + st.n, l.st.chem) && std::equal(st.amount, st.amount + st.n, l.st.amount));
+		if (!same)
+			lines.push_back({event, st});
+	}
+	// by event, in the order of what is done to it
+	auto rank = [](int e) { static const int order[] = {-1, 12, 1, 2, 3, 4, 5, 9}; for (int i = 0; i < 8; i++) if (order[i] == e) return i; return 8 + e; };
+	std::stable_sort(lines.begin(), lines.end(), [&](const Line& x, const Line& y) { return rank(x.event) < rank(y.event); });
+	const float barW = 150, nameW = 170;
+	int shownEvent = -1;
+	for (auto& l : lines) {
+		if (l.event != shownEvent) {
+			shownEvent = l.event;
+			KitHeading(analyseEventName(l.event));
+		}
+		// (the heading says what was done; a line only when the stimulus
+		// reaches others, or is given only sometimes; owner, 2026-11-29)
+		std::string note;
+		if (l.st.how != 'w')
+			note = "To " + analyseWho(l.st.how, l.event);
+		const char* when = l.st.pose >= 0 ? "only at some stages" : l.st.conditional ? "sometimes" : nullptr;
+		if (when)
+			note += note.empty() ? std::string(when) : std::string(", ") + when;
+		if (!note.empty()) {
+			note[0] = (char)toupper((unsigned char)note[0]);
+			ImGui::TextDisabled("%s", note.c_str());
+			if (ImGui::IsItemHovered() && when)
+				ImGuiUtils::SetTooltip(l.st.pose >= 0 ? "Given only while it looks a certain way (fresh, ripe or full, for example)" : "Given only when something else is true (its script decides)");
+		}
+		for (int k = 0; k < l.st.n; k++) {
+			int chem = l.st.chem[k], amount = l.st.amount[k];
+			ChemKind kind = chemKind(chem);
+			ImGui::Dummy(ImVec2(8, 1));
+			ImGui::SameLine(0, 0);
+			ImVec2 p = ImGui::GetCursorScreenPos();
+			ImGui::TextUnformatted(chemName(chem).c_str());
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s (chemical %d)", chemKindWord(kind), chem);
+			ImGui::SameLine(8 + nameW);
+			ImVec2 b = ImGui::GetCursorScreenPos();
+			float h = ImGui::GetTextLineHeight();
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(barW, h - 1), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
+			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(std::max(2.0f, barW * std::min(255, amount) / 255.0f), h - 1), chemColor(kind), 2);
+			ImGui::Dummy(ImVec2(barW, h));
+			ImGui::SameLine();
+			ImGui::Text("+%d", amount);
+			(void)p;
+		}
+		if (l.st.varies)
+			ImGui::TextDisabled("  and more, which varies");
+	}
 }
 
 static void AnalysePage() {
@@ -543,50 +614,10 @@ static void AnalysePage() {
 	}
 
 	// each script's stimuli, by what is done to it
-	const float barW = 150, nameW = 170;
-	int shownEvent = -1;
-	for (auto& l : lines) {
-		if (l.event != shownEvent) {
-			shownEvent = l.event;
-			KitHeading(analyseEventName(l.event));
-		}
-		// (the heading says what was done; a line only when the stimulus
-		// reaches others, or is given only sometimes; owner, 2026-11-29)
-		std::string note;
-		if (l.st.how != 'w')
-			note = "To " + analyseWho(l.st.how, l.event);
-		const char* when = l.st.pose >= 0 ? "only at some stages" : l.st.conditional ? "sometimes" : nullptr;
-		if (when)
-			note += note.empty() ? std::string(when) : std::string(", ") + when;
-		if (!note.empty()) {
-			note[0] = (char)toupper((unsigned char)note[0]);
-			ImGui::TextDisabled("%s", note.c_str());
-			if (ImGui::IsItemHovered() && when)
-				ImGuiUtils::SetTooltip(l.st.pose >= 0 ? "Given only while it looks a certain way (fresh, ripe or full, for example)" : "Given only when something else is true (its script decides)");
-		}
-		for (int k = 0; k < l.st.n; k++) {
-			int chem = l.st.chem[k], amount = l.st.amount[k];
-			ChemKind kind = chemKind(chem);
-			ImGui::Dummy(ImVec2(8, 1));
-			ImGui::SameLine(0, 0);
-			ImVec2 p = ImGui::GetCursorScreenPos();
-			ImGui::TextUnformatted(chemName(chem).c_str());
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("%s (chemical %d)", chemKindWord(kind), chem);
-			ImGui::SameLine(8 + nameW);
-			ImVec2 b = ImGui::GetCursorScreenPos();
-			float h = ImGui::GetTextLineHeight();
-			ImDrawList* dl = ImGui::GetWindowDrawList();
-			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(barW, h - 1), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
-			dl->AddRectFilled(b + ImVec2(0, 2), b + ImVec2(std::max(2.0f, barW * std::min(255, amount) / 255.0f), h - 1), chemColor(kind), 2);
-			ImGui::Dummy(ImVec2(barW, h));
-			ImGui::SameLine();
-			ImGui::Text("+%d", amount);
-			(void)p;
-		}
-		if (l.st.varies)
-			ImGui::TextDisabled("  and more, which varies");
-	}
+	std::vector<std::pair<int, ScriptStimulus>> readings;
+	for (auto& l : lines)
+		readings.push_back({l.event, l.st});
+	KitChemicalReadings(readings);
 }
 
 void DrawHealthKit() {

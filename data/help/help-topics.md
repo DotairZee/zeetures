@@ -1001,7 +1001,7 @@ All seventeen needs as its body makes them. The longer and redder the bar, the s
 
 ### Doctor
 
-A shelf of medicines. Click one to read what it is for, and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
+A shelf of medicines. Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 

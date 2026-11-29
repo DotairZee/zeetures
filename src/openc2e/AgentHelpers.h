@@ -21,6 +21,7 @@
 #define AGENTHELPERS_H
 
 #include <memory>
+#include <utility>
 #include <vector>
 
 class Agent;
@@ -57,6 +58,8 @@ struct ScriptStimulus {
 };
 std::vector<ScriptStimulus> scriptStimuli(Agent* a, unsigned short event);
 std::vector<ScriptStimulus> stimuliOf(const class script& sc);
+// a COB's script text, by event (-1: the injection script)
+std::vector<std::pair<int, ScriptStimulus>> stimuliInText(const std::string& text);
 
 #endif
 
