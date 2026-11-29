@@ -1165,6 +1165,7 @@ float deckField(float dx, float y, int period) {
 // a tile's field and fine texture, worked out once (the costly part) and
 // kept: a change in the weather's density only re-colors it
 struct TileField {
+	int w = 0; // the deck's last tile is cut short where the world ends
 	std::vector<float> f, tex;
 };
 std::map<int, TileField> s_fields;
@@ -1173,27 +1174,28 @@ const TileField& fieldFor(int tile, int period) {
 	if (it != s_fields.end())
 		return it->second;
 	TileField tf;
-	tf.f.resize(size_t(TILE) * DECK_H);
-	tf.tex.resize(size_t(TILE) * DECK_H);
+	tf.w = std::max(4, std::min(TILE, period - tile * TILE));
+	tf.f.resize(size_t(tf.w) * DECK_H);
+	tf.tex.resize(size_t(tf.w) * DECK_H);
 	for (int y = 0; y < DECK_H; y++)
-		for (int x = 0; x < TILE; x++) {
+		for (int x = 0; x < tf.w; x++) {
 			float dx = (float)(tile * TILE + x);
-			tf.f[size_t(y) * TILE + x] = deckField(dx, (float)y, period);
-			tf.tex[size_t(y) * TILE + x] = (pnoise(dx, 9.0f, y / 4.0f, 31, period) - 0.5f) * 14.0f;
+			tf.f[size_t(y) * tf.w + x] = deckField(dx, (float)y, period);
+			tf.tex[size_t(y) * tf.w + x] = (pnoise(dx, 9.0f, y / 4.0f, 31, period) - 0.5f) * 14.0f;
 		}
 	return s_fields[tile] = std::move(tf);
 }
 
 std::shared_ptr<creaturesImage> makeCloudTile(int tile, float density, int period) {
 	const TileField& tf = fieldFor(tile, period);
-	Image im = newImage(TILE, DECK_H);
+	Image im = newImage(tf.w, DECK_H);
 	// the density to clear: denser weather, more of the field is cloud
 	const float cut = 0.56f - 0.46f * density;
 	// tones: paler and lighter in mild weather, slate in storms
 	const float dark = std::clamp((density - 0.35f) / 0.6f, 0.0f, 1.0f);
 	for (int y = 0; y < DECK_H; y++)
-		for (int x = 0; x < TILE; x++) {
-			float f = tf.f[size_t(y) * TILE + x];
+		for (int x = 0; x < tf.w; x++) {
+			float f = tf.f[size_t(y) * tf.w + x];
 			float a = std::clamp((f - cut) / 0.22f, 0.0f, 1.0f) * std::min(1.0f, 0.5f + density * 0.55f);
 			if (a <= 0 || !dither(x, y, a))
 				continue;
@@ -1202,7 +1204,7 @@ std::shared_ptr<creaturesImage> makeCloudTile(int tile, float density, int perio
 			float top[3] = {222 - 40 * dark, 226 - 38 * dark, 236 - 30 * dark};
 			float bot[3] = {150 - 80 * dark, 156 - 80 * dark, 172 - 76 * dark};
 			float t = std::clamp(0.25f + belly * 0.9f, 0.0f, 1.0f);
-			float tex = tf.tex[size_t(y) * TILE + x];
+			float tex = tf.tex[size_t(y) * tf.w + x];
 			put(im, x, y, (int)(top[0] + (bot[0] - top[0]) * t + tex), (int)(top[1] + (bot[1] - top[1]) * t + tex), (int)(top[2] + (bot[2] - top[2]) * t + tex));
 		}
 	return picture("zeetures weather clouds", {im});
@@ -3608,22 +3610,34 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	s_cloudDrift += sec * (sp == WINDSTORM ? 40.0f : 8.0f);
 	if (s_cloudShown > 0.02f && vy < DECK_H) {
 		const int level = (int)std::lround(s_cloudShown * 20); // (remade in steps of 0.05)
-		const int period = ((P->W + TILE - 1) / TILE) * TILE;
-		const int tiles = period / TILE;
+		// the deck is exactly as long as the world, its last tile cut short,
+		// so a spot's clouds are the same whichever way round the world the
+		// view has come to it (owner, 2026-11-28, a screencast at 25%:
+		// scrolling back and forth over the world's east-west seam, the
+		// clouds jumped; rounded up to whole tiles, the deck had been 352 px
+		// longer than the world, and shifted by that each time the view's
+		// place wrapped)
+		const int period = P->W;
+		const int tiles = (period + TILE - 1) / TILE;
 		// (in steps of 4 px, so its checker stays in step with every other
 		// dithered layer's, all on the world's grid: drifting a pixel at a
 		// time it shimmered against them; owner, 2026-11-27)
 		const float drift = std::floor(std::fmod(s_cloudDrift, (float)period) / 4.0f) * 4.0f;
-		for (int sx0 = (int)std::floor((vx + drift) / (float)TILE) * TILE; sx0 < vx + drift + vw; sx0 += TILE) {
-			int t = ((sx0 / TILE) % tiles + tiles) % tiles;
-			CloudTile& ct = s_cloudTiles[t];
-			if (!ct.pic || ct.level != level) {
-				ct.pic = makeCloudTile(t, level / 20.0f, period);
-				ct.level = level;
+		const int k0 = (int)std::floor((vx + drift) / (float)period), k1 = (int)std::floor((vx + drift + vw) / (float)period);
+		for (int k = k0; k <= k1; k++)
+			for (int t = 0; t < tiles; t++) {
+				const int wx = k * period + t * TILE - (int)drift; // the tile's left, in the world
+				const int tw = std::min(TILE, period - t * TILE);
+				if (wx + tw <= vx || wx >= vx + vw)
+					continue;
+				CloudTile& ct = s_cloudTiles[t];
+				if (!ct.pic || ct.level != level) {
+					ct.pic = makeCloudTile(t, level / 20.0f, period);
+					ct.level = level;
+				}
+				ct.used = s_frame;
+				surface->renderCreaturesImage(*ct.pic, 0, wx - vx, -vy);
 			}
-			ct.used = s_frame;
-			surface->renderCreaturesImage(*ct.pic, 0, (int)std::lround(sx0 - drift - vx), -vy);
-		}
 	}
 
 	// lightning: the bolt, a second stroke, a flash over the view, the glow
