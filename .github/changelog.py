@@ -437,6 +437,8 @@ VERSIONS = [
      "You can zoom out to 25% now and see nearly the whole world at once (the Zoom list, Ctrl and the wheel, a pinch, or the View menu)."),
     ("0.55.1", "ccde3b59",
      "The clouds no longer jump when the view crosses the world's east-west seam (most noticeable zoomed out, scrolling back and forth); they drift with the wind as before."),
+    ("0.55.2", "589f6004",
+     "An angry Brown Mouse male facing you no longer has a dark box round his head."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

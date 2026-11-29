@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 868 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 870 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.55.2](#version-0552): 2 commits, 28 November 2026
 - [0.55.1](#version-0551): 2 commits, 28 November 2026
 - [0.55.0](#version-0550): 2 commits, 28 November 2026
 - [0.54.1](#version-0541): 2 commits, 28 November 2026
@@ -136,6 +137,29 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.55.2
+
+An angry Brown Mouse male facing you no longer has a dark box round his head.
+
+### 28 November 2026
+
+#### Version 0.55.2
+
+[`589f6004`](https://github.com/DotairZee/zeetures/commit/589f6004ab309720fdae4bd38e3bae6780cc6cd7)
+
+#### Brown Mouse: no dark box round the male's angry face
+
+[`1a30e92b`](https://github.com/DotairZee/zeetures/commit/1a30e92b29e90a63ed43a1f87882d924f18ec236)
+
+The Brown Mouse male's head pictures (a03a, which the adult uses too) have
+two frames, the angry face toward the camera with its eyes open and shut,
+drawn on an opaque near-black box instead of the format's transparent
+black, so an angry Brown Mouse facing you showed a dark rectangle round his
+head. The picture is now made from the player's own copy in the game's
+place, with art/c1expressions.py's unbox() (ported to C++) clearing that
+box: every other frame is the game's, pixel for pixel, and a picture of
+the same name in the player's Overrides still wins.
 
 ## Version 0.55.1
 
