@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 880 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 882 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.56.1](#version-0561): 2 commits, 29 November 2026
 - [0.56.0](#version-0560): 4 commits, 29 November 2026
 - [0.55.4](#version-0554): 4 commits, 29 November 2026
 - [0.55.3](#version-0553): 2 commits, 29 November 2026
@@ -140,6 +141,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.56.1
+
+0.56.0 for Windows: its Windows downloads did not build, so this brings the Analyse page, the Chemicals help, and the fix for the crash with kits in their own windows to Windows too.
+
+### 29 November 2026
+
+#### Version 0.56.1
+
+[`771b9502`](https://github.com/DotairZee/zeetures/commit/771b9502eb254f20484b3ed097bd636fddb97e73)
+
+#### AgentHelpers.h: include &lt;string&gt; (the Windows build)
+
+[`d5989515`](https://github.com/DotairZee/zeetures/commit/d5989515ba970bfb0c7782ab055eb94fda98a394)
+
+stimuliInText's declaration uses std::string; GCC got it through other
+headers, MSVC did not, so 0.56.0's Windows builds failed (C2039) and the
+release kept 0.55.4's Windows files.
 
 ## Version 0.56.0
 
