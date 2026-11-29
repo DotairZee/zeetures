@@ -205,3 +205,9 @@ How the brain grows, holds up, and wears (researched 2026-11-26; several entries
 ## The world
 
 - Davidson, E. A., & Janssens, I. A. (2006). Temperature sensitivity of soil carbon decomposition and feedbacks to climate change. *Nature, 440*, 165-173. Decomposition speeding up with warmth, roughly doubling for each step of warming (from memory, not looked up again). Informed organic nutrient breaking down faster in warm rooms.
+
+## Chemicals
+
+- Vara, J. (Wafuru), & Morris, L. *Kai Norns* (breed pack for Creatures 2; readme kais.rtf and its chemical list). Names and uses of the slots the pack reserved: Broodiness, its Increase, Decrease, and Echo, Oxytocin, Maternal Pheromone, Milk, and Milk Byproducts. Informed: those names in the kits and the Chemicals help.
+- Double, C., & Morris, L. *Canny Norns* (genome for Creatures 2, v1.2; its chemical list). SeaASH and the drive echoes (Pain Echo to Stress Echo). Informed: those names, and the Chemicals help's account of them.
+- Creatures 2's own genomes (norn, ettin, grendel) and chemical list, read with Zeetures's genome reader: what each chemical's reactions, receptors, and emitters do. Informed: the Chemicals help topic. Food Reserve (65) and Stray Signal (149), used by the Scorpio and Midsummer Norns, are named from their use; neither pack names them.

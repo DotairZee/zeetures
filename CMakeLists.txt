@@ -312,6 +312,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/caos/caosVM_vehicles.cpp
 	src/openc2e/caos/caosVM_world.cpp
 	src/openc2e/Catalogue.cpp
+	src/openc2e/ChemicalUses.cpp
 	${GEN}/cmddata.cpp
 	${GEN}/embedded_files.cpp
 	${GEN}/embedded_additions.cpp

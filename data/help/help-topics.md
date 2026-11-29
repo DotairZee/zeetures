@@ -674,6 +674,82 @@ Radiation comes from the volcano's chamber and from high in the sky, and spreads
 - **Fertility:** the more radiation a creature has been in lately, the less likely it is to conceive. Half of the effect goes in a game day.
 - **Before birth:** radiation around an expectant mother, or around an egg, adds mutations to the child.
 
+## Chemicals
+
+Every creature carries 256 chemicals, each at a level from 0 to 255. Its genes decide what each one does: which reactions turn one into another, which organs and parts of the body notice them, and how fast each fades. So a breed can differ, and a mutation can change what a chemical does. The [[Science Kit]] shows the levels, and the Health Kit's Analyse page shows what an object gives (see [[Health Kit]]). The names are the game's own; what follows is what Creatures 2's own norns, grendels, and ettins do with them.
+
+### Drives
+
+- **The drives (1-17):** Pain, Need for Pleasure, Hunger, Coldness, Hotness, Tiredness, Sleepiness, Loneliness, Crowded, Fear, Boredom, Anger, Sex Drive, Injury, Suffocation, Thirst, and Stress. Each is how strongly the creature feels that need, and what its mind tries to bring down. Several also change how it walks (pain, fear, anger, sleepiness, tiredness, and boredom each have a walk of their own).
+- **Increase and Decrease (18-51):** every drive has a pair. An Increase chemical raises its drive and brings a little Punishment; a Decrease chemical meets its drive, lowers it, and brings Reward. Objects give them (food gives Hunger Decrease, a slap Pain Increase), and so do a creature's own stimulus genes, for what happens to it.
+- **Drives that act on each other:** Fullness, made after eating, wears Hunger down. Turnase turns Fear into Anger, and Collapsase Anger into Fear. Coldness and Hotness cancel out, and Water cools Hotness. Sleep toxin turns Sleepiness Decrease into Sleepiness.
+
+### Learning
+
+- **Reward and Punishment (52, 53):** what the creature feels as approval and disapproval. Zeetures's mind learns from them: a tickle, a slap, or a need met.
+- **Reinforcement, Reward Echo, and Punish Echo (54, 57, 58):** made from Reward and Punishment, for Creatures 2's own brain. Zeetures's mind does not use them.
+- **ConASH, DecASH1, and DecASH2 (55, 56, 59):** released by parts of Creatures 2's brain as they gain loose connections, and read back by the same parts, to guide new ones. Not used by Zeetures's mind.
+- **tyrosine and triptophan (168, 169):** read by Creatures 2's brain; one of the wild plants gives them. Not used by Zeetures's mind.
+
+### Food and digestion
+
+- **Starch, Fat, and Protein (73, 74, 79):** what food carries. With **Bile Acid** (152) the gut breaks them into Glucose, Fatty Acid, and Amino Acid.
+- **Glucose (70):** the body's fuel. **Phosphoglycerokinase** (179) splits it into Pyruvate and Energy.
+- **Glycogen (72):** glucose stored for later. **Glycogen Synthetase** (154) makes it; it turns back into glucose when needed, faster with Adrenaline. A creature with none falls over.
+- **Fatty Acid, Triglyceride, and Adipose Tissue (71, 78, 75):** fat on the move and fat stored. Stores are drawn on when food is short.
+- **Amino Acid and Muscle Tissue (80, 77):** protein in the blood and in muscle. Muscle is broken down when starving or frightened, and **Protease** (180) turns amino acid into glucose, leaving Ammonia.
+- **Fullness (146):** made after a meal; it wears Hunger down.
+- **Bilin and Cholesterol (104, 113):** together they make Bile Acid. Cholesterol also makes the sex hormones, and **Steroidone** (112) makes cholesterol from fatty acid.
+- **Insulin, Hexokinase, and Activase (153, 173, 174):** Insulin is a hormone the body releases that sets the pace of some organs. Working muscles make Hexokinase, which spends ATP to make Activase, and Activase with Adrenaline calms fear and anger.
+- **Alcohol and Dehydrogenase (170, 155):** alcohol, in fermented fruit, makes a creature stagger and acts on its organs. With water it makes Dehydrogenase, which turns it into glucose.
+- **Lactate and Pyruvate (68, 69):** pyruvate is burned with oxygen for energy; without enough oxygen it becomes lactate, which oxygen turns back.
+
+### Breathing and energy
+
+- **Air and Oxygen (96, 95):** each breath of Air gives Oxygen. **myoglobin and oxymyoglobin** (101, 102) hold a store of oxygen in the muscles.
+- **Energy, ATP, and ADP (98, 99, 100):** burning food gives Energy, which recharges ADP into ATP (and warms the body). ATP runs the organs; a creature without it collapses.
+- **Wastes:** Dissolved carbon dioxide and Ammonia (90, 93) are made into **Urea** (92), which is passed with Water, cooling the body.
+- **Water (97):** needed by the organs; drinking and juicy food give it, and Thirst is its drive.
+- **Life (76):** starts full and runs down with age; its level marks each life stage.
+- **Injury and Prostaglandin (14, 156):** injury leads the body to make Prostaglandin from its nutrients, which eases damage to the organs.
+- **Adrenaline (172):** made by strong drives. It frees glucose and muscle for action, changes the walk, and turns water into coldness, as sweat does.
+- **Dancing, downatrophin, and upatrophin (171, 177, 178):** walks: dancing, and going down or up a slope.
+
+### Reproduction
+
+- **Oestrogen, Progesterone, LH, FSH, Gonadotrophin, and Inhibin (105, 108, 110, 111, 107, 109):** a female's cycle. They govern when she is fertile and receptive, Gonadotrophin feeds the egg while she is pregnant, and Progesterone brings on its laying.
+- **Testosterone (106):** keeps a male fertile.
+- **Arousal Potential and Mating Pheramone (114, 115):** a fertile creature makes Arousal Potential; with the Mating Pheramone, made by smelling one of its kind of the other sex, it becomes Sex Drive.
+
+### Smells
+
+- **Species, Opposite Sex, Parent, Child, and Sibling Pheramone (116, 120, 117, 118, 119):** what a creature smells on others of its kind. A parent's smell calms a baby (less fear, less need for pleasure).
+- **Norn Smell, grendel smell, and ettin smell (121-123):** what each kind smells like to the others. Zeetures also has scents of its own in the world: see [[Scents]].
+
+### Poisons and their cures
+
+- **Heavy Metals (140):** from radiation (see [[Radiation and heavy metals]]); they wear organs down. **EDTA** (157) removes them.
+- **Cyanide (141):** destroys the body's Energy. **sodium thiosulphite** (158) cures it.
+- **Glycotoxin (145):** burns Glycogen into pain and cold. **Arnica** (159) cures it.
+- **Belladonna (143):** a poison that upsets the pace of the organs.
+- **Geddonase (144):** burns stored fat away.
+- **Vitamin E and Vitamin C (150, 151):** protect the organs from damage.
+
+### Illness
+
+- **Antigens 0-7 (248-255):** germs of eight kinds (see [[Illness and medicine]]).
+- **Antibodies 0-7 (240-247):** made from antigens as the body fights them, with Fever toxin; they give immunity for a time.
+- **Histamine A and B (232, 233):** sneezing and coughing. **Sleep toxin** (234) makes a creature sleepy, and **Fever toxin** (235) makes it hot.
+- **unknown toxin (236-239):** nothing in any creature reacts to them, so they do nothing.
+
+### The unnamed chemicals
+
+Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
+
+- **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
+- **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for her baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when she lays, which makes her broody and pauses her cycle; **Maternal Pheromone** (196), the scent that tells a baby its mother is near; **Milk** (194), from its mother or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
+- **The Scorpio Norns:** **Food Reserve** (65), Hunger Decrease kept back after a meal and turned into starch when hungry again. **Stray Signal** (149), in the Scorpio and Midsummer Norns, is released by the brain and read by nothing. Names ours.
+
 ## Norns, grendels, and ettins
 
 - **Norns** are the sociable ones, and the ones most breeds are of.
@@ -928,6 +1004,10 @@ All seventeen needs as its body makes them. The longer and redder the bar, the s
 A shelf of medicines. Click one to read what it is for, and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
+
+### Analyse
+
+What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].
 
 ## Graveyard Kit
 

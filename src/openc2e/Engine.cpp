@@ -59,6 +59,7 @@
 #include "NetBackend.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
+#include "ChemicalUses.h"
 #include "Room.h"
 #include "SFCFile.h"
 #include "SoundManager.h"
@@ -1449,6 +1450,14 @@ static void runDirector() {
 						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
 							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic);
 					}
+		} else if (cmd == "hover") { // the hand and the mouse at world X, Y, without a click
+			float hx, hy;
+			if (l >> hx >> hy && world.hand()) {
+				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
+				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
+				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
+			}
 		} else if (cmd == "click" || cmd == "rclick") { // the hand's left or right button at world X, Y
 			float cx, cy;
 			std::string first;
@@ -1563,6 +1572,8 @@ bool Engine::tick() {
 		// developer aid: OPENC2E_SPEED=n starts at that game speed
 		if (const char* sp = devenv("OPENC2E_SPEED"))
 			speed = std::clamp((float)atof(sp), 0.5f, 10.0f);
+		if (const char* c = devenv("OPENC2E_DUMP_CHEMICALS"))
+			DumpChemicalUses(c);
 		int x0, y0, x1, y1;
 		if (const char* s = devenv("OPENC2E_DUMP_ROOMS"); s && sscanf(s, "%d,%d,%d,%d", &x0, &y0, &x1, &y1) == 4) {
 			for (unsigned int i = 0; i < world.map->getMetaRoomCount(); i++) {

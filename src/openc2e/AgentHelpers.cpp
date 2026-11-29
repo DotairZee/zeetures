@@ -336,6 +336,99 @@ static const FoodInfo& foodInfo(Agent* a) {
 	return cache[sc.get()] = info;
 }
 
+// The words of an object's script for one event, lower case, and only that
+// script's part of a COB's text (see foodInfo)
+static std::vector<std::string> scriptTokens(const script& sc) {
+	std::istringstream in(sc.code);
+	std::vector<std::string> tok;
+	std::string t;
+	while (in >> t) {
+		std::transform(t.begin(), t.end(), t.begin(), [](unsigned char ch) { return std::tolower(ch); });
+		tok.push_back(t);
+	}
+	const std::string head[4] = {std::to_string(sc.fmly), std::to_string(sc.gnus), std::to_string(sc.spcs), std::to_string(sc.scrp)};
+	size_t from = std::string::npos;
+	for (size_t i = 0; i + 4 < tok.size(); i++)
+		if (tok[i] == "scrp" && tok[i + 1] == head[0] && tok[i + 2] == head[1] && tok[i + 3] == head[2] && tok[i + 4] == head[3])
+			from = i + 5;
+	if (from != std::string::npos) {
+		size_t to = from;
+		while (to < tok.size() && tok[to] != "scrp" && tok[to] != "iscr" && tok[to] != "rscr" && tok[to] != "endm")
+			to++;
+		tok = std::vector<std::string>(tok.begin() + from, tok.begin() + to);
+	}
+	return tok;
+}
+
+std::vector<ScriptStimulus> scriptStimuli(Agent* a, unsigned short event) {
+	std::shared_ptr<script> sc = a ? a->findScript(event) : nullptr;
+	if (!sc)
+		return {};
+	return stimuliOf(*sc);
+}
+
+std::vector<ScriptStimulus> stimuliOf(const script& sc) {
+	std::vector<ScriptStimulus> out;
+	std::vector<std::string> tok = scriptTokens(sc);
+	auto number = [](const std::string& w, int& v) {
+		if (w.empty() || !(std::isdigit((unsigned char)w[0]) || w[0] == '-'))
+			return false;
+		v = std::atoi(w.c_str());
+		return true;
+	};
+	std::vector<int> conds; // a pose (N >= 0) or anything else (-1)
+	for (size_t i = 0; i < tok.size(); i++) {
+		if (tok[i] == "doif") {
+			int n;
+			conds.push_back(i + 3 < tok.size() && tok[i + 1] == "pose" && tok[i + 2] == "eq" && number(tok[i + 3], n) && n >= 0 ? n : -1);
+			continue;
+		}
+		if (tok[i] == "else" && !conds.empty()) {
+			conds.back() = -1;
+			continue;
+		}
+		if (tok[i] == "endi" && !conds.empty()) {
+			conds.pop_back();
+			continue;
+		}
+		if (tok[i] != "stim" || i + 1 >= tok.size())
+			continue;
+		ScriptStimulus st;
+		size_t j = i + 1;
+		if (tok[j] == "writ")
+			st.how = 'w', j += 2; // (and the receiving object)
+		else if (tok[j] == "shou")
+			st.how = 's', j += 1;
+		else if (tok[j] == "sign")
+			st.how = 'g', j += 1;
+		else if (tok[j] == "tact")
+			st.how = 't', j += 1;
+		else
+			continue;
+		j += 4; // significance, input, intensity, features
+		for (int k = 0; k < 4 && j + 1 < tok.size(); k++, j += 2) {
+			int chem, amount;
+			if (!number(tok[j], chem) || !number(tok[j + 1], amount)) {
+				st.varies = true;
+				continue;
+			}
+			if (chem <= 0 || amount == 0)
+				continue;
+			st.chem[st.n] = chem;
+			st.amount[st.n] = amount;
+			st.n++;
+		}
+		for (int c : conds) {
+			if (c >= 0)
+				st.pose = c;
+			else
+				st.conditional = true;
+		}
+		out.push_back(st);
+	}
+	return out;
+}
+
 // Edible scent: how nourishing an object smells. Read from the object's own
 // eat script (event 12): the nutrients one bite's stimulus gives the eater
 // (glucose, fatty acid, glycogen, starch, fat, protein, amino acid) plus the
