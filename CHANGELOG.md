@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 872 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 876 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.55.4](#version-0554): 4 commits, 29 November 2026
 - [0.55.3](#version-0553): 2 commits, 29 November 2026
 - [0.55.2](#version-0552): 2 commits, 28 November 2026
 - [0.55.1](#version-0551): 2 commits, 28 November 2026
@@ -138,6 +139,63 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.55.4
+
+The Observation Kit keeps a steady width instead of jumping wider and narrower as creatures' doings change, and no longer grows in a window of its own. On Windows, a crash now leaves a report, zeetures-crash.dmp, beside the log: please send it with the log. The Help's export link opens the right page.
+
+### 29 November 2026
+
+#### Version 0.55.4
+
+[`12075b77`](https://github.com/DotairZee/zeetures/commit/12075b77c7198b9db5079c1915536844764656a2)
+
+#### Help: the export link, and the crash report file
+
+[`4e454eec`](https://github.com/DotairZee/zeetures/commit/4e454eeccb35d90b74e86c006995f193742bc3db)
+
+"See Add-ons" from the Exporting line named a section, not a topic ("Help:
+no topic called Add-ons" in a player's log); it now opens "Breeds, objects,
+and genomes". Reporting a bug and Where things are kept name
+zeetures-crash.dmp, the new crash report on Windows.
+
+#### Windows crash reports that survive a damaged heap
+
+[`6bfb7c93`](https://github.com/DotairZee/zeetures/commit/6bfb7c9345da187cc0c3e5f45a184253c517a8b4)
+
+A player's two crashes (Reliability Monitor: access violation c0000005 at
+ntdll.dll+0xa2887, the same bucket both times) left nothing in the log: the
+report was printed by the crashing thread through the C library and the
+symbol loader, which use the same heap, and died with it.
+
+- A reporter thread, started at launch, does the work while the crashing
+  thread waits (up to 20 s): first a minidump, zeetures-crash.dmp in the
+  user folder, written by the operating system's own calls; then a line
+  with the code and address, what the main loop was doing, and the stack.
+- Heap corruption that Windows itself notices (c0000374), which never
+  reaches the unhandled-exception filter, is caught by a vectored handler.
+- Aborts are reported instead of ending silently: an uncaught C++ exception
+  (std::terminate, with its message), abort(), and the C library's
+  invalid-parameter and pure-call errors.
+- The main thread keeps 64 KB of stack for reporting a stack overflow.
+- The filter is put back once a second if anything replaces it (logged once).
+- The nightly keeps each Windows build's Zeetures.pdb as a run artifact for
+  90 days (never published), to read the dumps with.
+
+Untested on Windows: only compiled by CI.
+
+#### Observation Kit: a steady width, fitted to its rows
+
+[`56832fd1`](https://github.com/DotairZee/zeetures/commit/56832fd19803e0d71b083d0f4ffe70c9535acede)
+
+Every column fitted each frame's text, so the whole kit jumped wider and
+narrower whenever a creature's "Doing" or "Where" changed (a player's
+recording on Windows), and in a window of its own it grew a few pixels every
+frame. The text columns now keep the widest they have been while the kit is
+open (opened again, it fits afresh); the list fits its rows instead of an
+estimate that left space below them, still scrolling past 20 rows; and room
+for the scrollbar is kept only when the list has one (it left a gap beside a
+short list).
 
 ## Version 0.55.3
 

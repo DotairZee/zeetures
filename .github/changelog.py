@@ -441,6 +441,8 @@ VERSIONS = [
      "An angry Brown Mouse male facing you no longer has a dark box round his head."),
     ("0.55.3", "703926f7",
      "Creatures standing on the temple ledge are now drawn in front of the amber gem that calls the lift, as they are in front of the sculpture it sits in."),
+    ("0.55.4", "12075b77",
+     "The Observation Kit keeps a steady width instead of jumping wider and narrower as creatures' doings change, and no longer grows in a window of its own. On Windows, a crash now leaves a report, zeetures-crash.dmp, beside the log: please send it with the log. The Help's export link opens the right page."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
