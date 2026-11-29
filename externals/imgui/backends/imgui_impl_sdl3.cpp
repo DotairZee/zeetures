@@ -1257,6 +1257,9 @@ static void ImGui_ImplSDL3_DestroyWindow(ImGuiViewport* viewport)
         if (vd->Window && vd->WindowOwned && !vd->GLContext && kind >= 0 && same_kind < 4)
         {
             SDL_HideWindow(vd->Window);
+            // (and no longer anyone's child: a hidden window kept under a
+            // parent was moved with it, and reparented on every reuse)
+            SDL_SetWindowParent(vd->Window, nullptr);
             g_openc2e_window_pool.push_back({ vd->Window, (SDL_WindowFlags)kind });
         }
         else if (vd->Window && vd->WindowOwned)
