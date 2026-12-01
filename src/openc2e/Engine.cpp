@@ -1400,10 +1400,22 @@ static void runDirector() {
 					if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
 						fmt::print("* WORDSALL {} stage {} words {} temperament {}\n", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), wordsKnown(oc),
 							Temperaments::toLine(oc->temperament));
-		} else if (cmd == "select") {
+		} else if (cmd == "select") { // a creature by moniker, or "near X Y": the one nearest world X, Y
 			std::string who;
 			l >> who;
-			if (AgentRef a = creature(who))
+			float nx, ny;
+			if (who == "near" && l >> nx >> ny) {
+				std::shared_ptr<Agent> best;
+				float bestd = 1e18f;
+				for (auto& a : world.agents)
+					if (a && dynamic_cast<CreatureAgent*>(a.get())) {
+						float d = std::hypot(a->x + a->getWidth() / 2.0f - nx, a->y + a->getHeight() / 2.0f - ny);
+						if (d < bestd)
+							bestd = d, best = a;
+					}
+				if (best)
+					world.selectCreature(best);
+			} else if (AgentRef a = creature(who))
 				world.selectedcreature = a;
 		} else if (cmd == "bars") {
 			std::string v;
@@ -1487,6 +1499,17 @@ static void runDirector() {
 				e.type = eventmousebuttonup;
 				hand->handleEvent(e);
 			}
+		} else if (cmd == "uiclick") { // a left click on the window's own X, Y (the kits, menus and bars)
+			float ux, uy;
+			if (l >> ux >> uy) {
+				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+				ImGui::GetIO().AddMousePosEvent(ux / fb, uy / fb);
+				ImGui::GetIO().AddMouseButtonEvent(0, true);
+				ImGui::GetIO().AddMouseButtonEvent(0, false);
+				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());
+			}
+		} else if (cmd == "camera") { // prints where the view is
+			fmt::print("* Director camera at {},{}; selected {}\n", engine.camera->getX(), engine.camera->getY(), world.selectedcreature ? world.history->findMoniker(dynamic_cast<CreatureAgent*>(world.selectedcreature.get())->getCreature()->getGenome()) : std::string("none"));
 		} else if (cmd == "smooth") { // smooth movement on or off (not saved)
 			std::string w;
 			l >> w;
