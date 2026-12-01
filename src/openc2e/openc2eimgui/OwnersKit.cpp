@@ -57,7 +57,18 @@ static monikerData* recordOf(const std::string& mon);
 static std::string recordName(monikerData* m);
 static unsigned int photoTick(const std::string& file);
 static std::string takePhoto(Agent* a, monikerData& m, bool lightning = false, unsigned int extras = 0);
-static unsigned int s_photoExtras = 0; // what the Photos page's boxes add (World::PHOTO_*)
+// what the Photos page's boxes add (World::PHOTO_*), kept with each world
+// (its settings.txt, "photo-show"; owner, 2026-12-01); none at first
+// (developer aid: OPENC2E_PHOTO_EXTRAS=N, ticked for this run, not saved)
+static unsigned int photoExtras() {
+	if (static const char* pe = devenv("OPENC2E_PHOTO_EXTRAS"); pe)
+		return (unsigned int)atoi(pe);
+	return (unsigned int)atoi(readPlayerSetting("photo-show").c_str());
+}
+static void setPhotoExtras(unsigned int bits) {
+	if (!devenv("OPENC2E_PHOTO_EXTRAS"))
+		writePlayerSetting("photo-show", std::to_string(bits));
+}
 
 // a seal for a registered birth: our own, drawn (red wax, a ribbon, a tick)
 static void drawSeal(ImDrawList* dl, ImVec2 c, float r) {
@@ -107,7 +118,7 @@ static void RegistrationPage() {
 		ImGui::PopTextWrapPos();
 	}
 	else if (ImGui::SmallButton("Take a photo"))
-		takePhoto(a, *m, false, s_photoExtras);
+		takePhoto(a, *m, false, photoExtras());
 	float leftBottom = ImGui::GetCursorPosY();
 
 	// the details, right of the photo
@@ -346,12 +357,6 @@ static void PhotosPage() {
 	// run N ticks (1: at once)
 	static bool testPhoto = devenv("OPENC2E_TEST_PHOTO") != nullptr;
 	static unsigned int testPhotoTick = testPhoto ? (unsigned int)atoi(devenv("OPENC2E_TEST_PHOTO")) : 0;
-	// (OPENC2E_PHOTO_EXTRAS=N: the boxes ticked to start with, World::PHOTO_* bits)
-	if (static bool preset = false; !preset) {
-		preset = true;
-		if (const char* pe = devenv("OPENC2E_PHOTO_EXTRAS"))
-			s_photoExtras = (unsigned int)atoi(pe);
-	}
 	// (OPENC2E_TEST_PHOTO_SET="0,1,4": one photo with each set of boxes, all
 	// at that same tick, for comparing them)
 	// (OPENC2E_TEST_PHOTO_WHEN=speech: not until it is saying something)
@@ -365,19 +370,19 @@ static void PhotosPage() {
 				q = std::strchr(q, ',') ? std::strchr(q, ',') + 1 : q + std::strlen(q);
 			}
 		else
-			message = takePhoto(a, *m, false, s_photoExtras);
+			message = takePhoto(a, *m, false, photoExtras());
 		big = (int)m->photos.size() - 1;
 	}
 	if (ImGui::Button("Take a photo"))
-		message = takePhoto(a, *m, false, s_photoExtras), big = (int)m->photos.size() - 1;
+		message = takePhoto(a, *m, false, photoExtras()), big = (int)m->photos.size() - 1;
 	ImGui::SameLine();
 	ImGui::Text("%s: %d photo%s", KitCreatureName(a).c_str(), (int)m->photos.size(), m->photos.size() == 1 ? "" : "s");
 	if (!message.empty()) {
 		ImGui::SameLine();
 		ImGui::TextDisabled("%s", message.c_str());
 	}
-	// what else is in the picture (owner, 2026-12-01; all off, as it
-	// starts: the creature alone on the room's background)
+	// what else is in the picture (owner, 2026-12-01; all off, as a world
+	// starts: the creature alone on the room's background; kept per world)
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("Show");
 	struct Box {
@@ -390,9 +395,10 @@ static void PhotosPage() {
 			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What it is saying as the photo is taken (and the others, when they are in it)"},
 			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What it is thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
 		ImGui::SameLine();
-		bool on = (s_photoExtras & b.bit) != 0;
+		unsigned int extras = photoExtras();
+		bool on = (extras & b.bit) != 0;
 		if (ImGui::Checkbox(b.label, &on))
-			s_photoExtras = on ? (s_photoExtras | b.bit) : (s_photoExtras & ~b.bit);
+			setPhotoExtras(on ? (extras | b.bit) : (extras & ~b.bit));
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", b.tip);
 	}

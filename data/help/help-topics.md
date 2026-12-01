@@ -952,7 +952,7 @@ Take a photo frames the creature where it stands, on the room's background, with
 - **Other creatures:** those nearby, with what they hold.
 - **Speech bubbles** and **Thought bubbles:** what it is saying or thinking as the photo is taken (and the others too, when they are in it). The camera moves over to fit the bubble in. Thought bubbles appear even when View > Thought Bubbles is off.
 
-All four start unticked. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
+All four start unticked, and each world remembers how you leave them. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
 
 Click a small photo to see it, and Delete to remove it.
 
