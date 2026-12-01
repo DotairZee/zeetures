@@ -162,7 +162,13 @@ class World {
 	// creature carries (the Owner's Kit camera)
 	// bare (with only_creature): that creature alone on the background, no
 	// objects either (birth portraits)
-	void drawWorld(class Camera* cam, RenderTarget* surface, bool skip_hand = false, Agent* only_creature = nullptr, bool bare = false, Agent* skip_agent = nullptr, Agent* skip_bubbles_of = nullptr);
+	// what a photo (only_creature) may show besides its creature (owner,
+	// 2026-12-01: the Owner's Kit's choices)
+	enum PhotoExtras { PHOTO_OTHERS = 1,
+		PHOTO_SPEECH = 2,
+		PHOTO_THOUGHTS = 4,
+		PHOTO_OBJECTS = 8 };
+	void drawWorld(class Camera* cam, RenderTarget* surface, bool skip_hand = false, Agent* only_creature = nullptr, bool bare = false, Agent* skip_agent = nullptr, Agent* skip_bubbles_of = nullptr, unsigned int photo_extras = 0);
 
 	int newUNID(Agent* whofor);
 	void setUNID(Agent* whofor, int unid);

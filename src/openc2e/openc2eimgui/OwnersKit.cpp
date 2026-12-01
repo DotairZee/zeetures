@@ -24,6 +24,9 @@
 #include "creatures/Lightning.h"
 #include "imageManager.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Thoughts.h"
+#include "creatures/CreatureSpeech.h"
+#include "Bubble.h"
 
 #include <algorithm>
 #include <cctype>
@@ -53,7 +56,8 @@ static const char* stageWord(int st) {
 static monikerData* recordOf(const std::string& mon);
 static std::string recordName(monikerData* m);
 static unsigned int photoTick(const std::string& file);
-static std::string takePhoto(Agent* a, monikerData& m, bool lightning = false);
+static std::string takePhoto(Agent* a, monikerData& m, bool lightning = false, unsigned int extras = 0);
+static unsigned int s_photoExtras = 0; // what the Photos page's boxes add (World::PHOTO_*)
 
 // a seal for a registered birth: our own, drawn (red wax, a ribbon, a tick)
 static void drawSeal(ImDrawList* dl, ImVec2 c, float r) {
@@ -103,7 +107,7 @@ static void RegistrationPage() {
 		ImGui::PopTextWrapPos();
 	}
 	else if (ImGui::SmallButton("Take a photo"))
-		takePhoto(a, *m);
+		takePhoto(a, *m, false, s_photoExtras);
 	float leftBottom = ImGui::GetCursorPosY();
 
 	// the details, right of the photo
@@ -254,7 +258,7 @@ static unsigned int photoTick(const std::string& file) {
 	return t;
 }
 
-static std::string takePhoto(Agent* a, monikerData& m, bool lightning) {
+static std::string takePhoto(Agent* a, monikerData& m, bool lightning, unsigned int extras) {
 	if (engine.currentworlddir.empty())
 		return "This world has no folder to keep photos in.";
 	static std::unique_ptr<PhotoCamera> cam;
@@ -263,9 +267,29 @@ static std::string takePhoto(Agent* a, monikerData& m, bool lightning) {
 		cam = std::make_unique<PhotoCamera>();
 	if (!target)
 		target = get_backend()->newRenderTarget(PHOTO_W, PHOTO_H);
-	float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
-	cam->moveToGlobal((int)cx - PHOTO_W / 2, (int)cy - PHOTO_H / 2 - 10, jump);
-	world.drawWorld(cam.get(), target.get(), true, a); // no other creature in the picture
+	// framed on the creature, or on it and its bubble when the photo shows
+	// that (owner, 2026-12-01), keeping all of the creature in the picture
+	float x0 = a->x, y0 = a->y, x1 = a->x + a->getWidth(), y1 = a->y + a->getHeight();
+	bool withBubble = false;
+	auto take = [&](float bx, float by, float bw, float bh) {
+		x0 = std::min(x0, bx), y0 = std::min(y0, by);
+		x1 = std::max(x1, bx + bw), y1 = std::max(y1, by + bh);
+		withBubble = true;
+	};
+	if (extras & World::PHOTO_SPEECH)
+		for (auto& b : world.agents)
+			if (b && dynamic_cast<Bubble*>(b.get()) && b->floatingagent.get() == a)
+				take(b->x, b->y, b->getWidth(), b->getHeight());
+	if (int bw, bh; (extras & World::PHOTO_THOUGHTS) && Thoughts::photoBubbleSize(a, bw, bh))
+		take(a->x + a->getWidth() - 2, a->y - bh, (float)bw, (float)bh);
+	float left = (x0 + x1) / 2.0f - PHOTO_W / 2.0f;
+	float top = (y0 + y1) / 2.0f - PHOTO_H / 2.0f - (withBubble ? 0 : 10);
+	const float room = 8; // (its limbs reach a little past its box)
+	left = std::clamp(left, a->x + a->getWidth() + room - PHOTO_W, a->x - room);
+	top = std::clamp(top, a->y + a->getHeight() - PHOTO_H, (float)a->y);
+	cam->moveToGlobal((int)left, (int)top, jump);
+	// no other creature in the picture, nor bubbles, unless asked for
+	world.drawWorld(cam.get(), target.get(), true, a, false, nullptr, nullptr, extras);
 	// risen as Frankenstein's creature: framed by the game's own lightning
 	// (its storm's bolt pictures, weat 19-21), two down each side (owner,
 	// 2026-11-26: "image D")
@@ -322,18 +346,55 @@ static void PhotosPage() {
 	// run N ticks (1: at once)
 	static bool testPhoto = devenv("OPENC2E_TEST_PHOTO") != nullptr;
 	static unsigned int testPhotoTick = testPhoto ? (unsigned int)atoi(devenv("OPENC2E_TEST_PHOTO")) : 0;
-	if (testPhoto && world.worldtickcount >= testPhotoTick) {
+	// (OPENC2E_PHOTO_EXTRAS=N: the boxes ticked to start with, World::PHOTO_* bits)
+	if (static bool preset = false; !preset) {
+		preset = true;
+		if (const char* pe = devenv("OPENC2E_PHOTO_EXTRAS"))
+			s_photoExtras = (unsigned int)atoi(pe);
+	}
+	// (OPENC2E_TEST_PHOTO_SET="0,1,4": one photo with each set of boxes, all
+	// at that same tick, for comparing them)
+	// (OPENC2E_TEST_PHOTO_WHEN=speech: not until it is saying something)
+	static bool waitSpeech = devenv("OPENC2E_TEST_PHOTO_WHEN") && std::string(devenv("OPENC2E_TEST_PHOTO_WHEN")) == "speech";
+	if (testPhoto && world.worldtickcount >= testPhotoTick && (!waitSpeech || speechBubbleShowing(a))) {
 		testPhoto = false;
-		message = takePhoto(a, *m);
+		if (const char* set = devenv("OPENC2E_TEST_PHOTO_SET"))
+			for (const char* q = set; *q;) {
+				message = takePhoto(a, *m, false, (unsigned int)atoi(q));
+				fmt::print("* TEST PHOTO extras {}: {} {}\n", atoi(q), message, m->photos.empty() ? "" : m->photos.back());
+				q = std::strchr(q, ',') ? std::strchr(q, ',') + 1 : q + std::strlen(q);
+			}
+		else
+			message = takePhoto(a, *m, false, s_photoExtras);
 		big = (int)m->photos.size() - 1;
 	}
 	if (ImGui::Button("Take a photo"))
-		message = takePhoto(a, *m), big = (int)m->photos.size() - 1;
+		message = takePhoto(a, *m, false, s_photoExtras), big = (int)m->photos.size() - 1;
 	ImGui::SameLine();
 	ImGui::Text("%s: %d photo%s", KitCreatureName(a).c_str(), (int)m->photos.size(), m->photos.size() == 1 ? "" : "s");
 	if (!message.empty()) {
 		ImGui::SameLine();
 		ImGui::TextDisabled("%s", message.c_str());
+	}
+	// what else is in the picture (owner, 2026-12-01; all off, as it
+	// starts: the creature alone on the room's background)
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextDisabled("Show");
+	struct Box {
+		const char* label;
+		unsigned int bit;
+		const char* tip;
+	};
+	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around it: food, toys, machines, plants and the rest (what it holds is always in)"},
+			 Box{"Other creatures", World::PHOTO_OTHERS, "Other creatures nearby, and what they carry"},
+			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What it is saying as the photo is taken (and the others, when they are in it)"},
+			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What it is thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
+		ImGui::SameLine();
+		bool on = (s_photoExtras & b.bit) != 0;
+		if (ImGui::Checkbox(b.label, &on))
+			s_photoExtras = on ? (s_photoExtras | b.bit) : (s_photoExtras & ~b.bit);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", b.tip);
 	}
 
 	// the album: thumbnails in frames, three to a row
@@ -364,7 +425,7 @@ static void PhotosPage() {
 	}
 	ImGui::SetCursorScreenPos(p + ImVec2(0, std::max(1, rows) * rowH + 4));
 	if (m->photos.empty())
-		KitNote("No photos yet. The camera frames the creature where it stands, with no other creature in the way.");
+		KitNote("No photos yet. The camera frames the creature where it stands; the boxes above choose what else is in the picture.");
 
 	// the chosen photo, full size
 	if (big >= 0 && big < (int)m->photos.size()) {
@@ -1752,7 +1813,7 @@ void TakeRequestedPhotos() {
 			sc->setEyesClosed(false);
 		}
 		monikerData* m = KitRecordsOf(a.get());
-		std::string said = m ? takePhoto(a.get(), *m, true) : std::string("no records");
+		std::string said = m ? takePhoto(a.get(), *m, true, World::PHOTO_OBJECTS) : std::string("no records"); // (as it has always been)
 		if (sc) {
 			sc->setFacialExpression(face);
 			sc->setEyesClosed(shut);

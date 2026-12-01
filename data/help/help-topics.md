@@ -946,7 +946,15 @@ A creature as a person: who it is, whom it comes from, and whom it loves.
 
 ### Photos
 
-Take a photo frames the creature where it stands, without the others. Click a small photo to see it, and Delete to remove it.
+Take a photo frames the creature where it stands, on the room's background, with whatever it is holding. The boxes under it add more to the picture:
+
+- **Objects:** the things around it: food, toys, machines, and plants.
+- **Other creatures:** those nearby, with what they hold.
+- **Speech bubbles** and **Thought bubbles:** what it is saying or thinking as the photo is taken (and the others too, when they are in it). The camera moves over to fit the bubble in. Thought bubbles appear even when View > Thought Bubbles is off.
+
+All four start unticked. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
+
+Click a small photo to see it, and Delete to remove it.
 
 ### Family
 
@@ -1124,7 +1132,7 @@ How content it has been over time, with the strongest need at each moment as a c
 
 ### Details
 
-Every living creature in a row: name, kind, age, health, pregnancy, what it is doing, and where. Click a heading to sort by it. Click a row to select that creature, and Go to look at it. A long list scrolls.
+Every living creature in a row: name, kind, age, health, pregnancy, what it is doing, and where. Click a heading to sort by it. Click a row to select that creature, or Go at the start of the row to look at it. A long list scrolls.
 
 ### Alarms
 

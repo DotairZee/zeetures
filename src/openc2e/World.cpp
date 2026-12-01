@@ -988,7 +988,7 @@ std::shared_ptr<Agent> World::lookupUNID(int unid) {
 	return unidmap[unid].lock();
 }
 
-void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of) {
+void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of, unsigned int photo_extras) {
 	assert(surface);
 	surface->renderClear();
 
@@ -1120,12 +1120,24 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 				continue;
 			if (bare && only_creature && owner != only_creature)
 				continue;
-			// a photo (only_creature): no speech bubbles either (owner, 2026-11-11)
-			if (only_creature && owner && dynamic_cast<Bubble*>(owner))
+			// a photo (only_creature): no speech bubbles either (owner,
+			// 2026-11-11), unless the photo asks for them: its creature's,
+			// and the others' too when they are in it (2026-12-01)
+			if (only_creature && owner && dynamic_cast<Bubble*>(owner) &&
+				!((photo_extras & PHOTO_SPEECH) && (owner->floatingagent.get() == only_creature || ((photo_extras & PHOTO_OTHERS) && dynamic_cast<CreatureAgent*>(owner->floatingagent.get())))))
 				continue;
-			if (only_creature && owner && owner != only_creature) {
+			if (only_creature && owner && owner != only_creature && !(photo_extras & PHOTO_OTHERS)) {
 				auto isOther = [&](Agent* x) { return x && x != only_creature && dynamic_cast<CreatureAgent*>(x); };
 				if (isOther(owner) || isOther(owner->carriedby.get()))
+					continue;
+			}
+			// and no objects, unless asked for: the creature on the room's
+			// background, with what it holds (and what the others hold,
+			// when they are in it; owner, 2026-12-01)
+			if (only_creature && !bare && owner && owner != only_creature && !(photo_extras & PHOTO_OBJECTS) && !dynamic_cast<Bubble*>(owner) &&
+				!dynamic_cast<CreatureAgent*>(owner)) {
+				Agent* holder = owner->carriedby.get();
+				if (!(holder == only_creature || ((photo_extras & PHOTO_OTHERS) && dynamic_cast<CreatureAgent*>(holder))))
 					continue;
 			}
 		}
@@ -1149,6 +1161,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		if (!only_creature) // (not in a photo)
 			Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 	}
+	if (only_creature && !bare && (photo_extras & PHOTO_THOUGHTS))
+		Thoughts::drawInPhoto(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, (photo_extras & PHOTO_OTHERS) ? nullptr : only_creature);
 
 	// render port connection lines. TODO: these should be rendered as some kind
 	// of renderable, not directly like this.
