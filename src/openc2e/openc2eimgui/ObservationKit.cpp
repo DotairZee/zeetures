@@ -102,6 +102,8 @@ static void DetailsPage() {
 		ImGui::EndChild();
 		return;
 	}
+	// Go first, where the eye starts along a row (owner, 2026-12-01)
+	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort);
 	ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_WidthFixed, s_width[0]);
 	ImGui::TableSetupColumn("Kind", ImGuiTableColumnFlags_WidthFixed, s_width[1]);
 	ImGui::TableSetupColumn("Age", ImGuiTableColumnFlags_WidthFixed, s_width[2]);
@@ -109,7 +111,6 @@ static void DetailsPage() {
 	ImGui::TableSetupColumn("Preg.");
 	ImGui::TableSetupColumn("Doing", ImGuiTableColumnFlags_WidthFixed, s_width[3]);
 	ImGui::TableSetupColumn("Where", ImGuiTableColumnFlags_WidthFixed, s_width[4]);
-	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort);
 	ImGui::TableHeadersRow();
 	if (ImGuiTableSortSpecs* sort = ImGui::TableGetSortSpecs()) {
 		if (sort->SpecsCount > 0) {
@@ -118,12 +119,12 @@ static void DetailsPage() {
 			std::stable_sort(rows.begin(), rows.end(), [&](const Row& x, const Row& y) {
 				bool less;
 				switch (sp.ColumnIndex) {
-					case 1: less = x.kind < y.kind; break;
-					case 2: less = x.ageTicks < y.ageTicks; break;
-					case 3: less = x.health < y.health; break;
-					case 4: less = x.pregnant < y.pregnant; break;
-					case 5: less = x.doing < y.doing; break;
-					case 6: less = x.where < y.where; break;
+					case 2: less = x.kind < y.kind; break;
+					case 3: less = x.ageTicks < y.ageTicks; break;
+					case 4: less = x.health < y.health; break;
+					case 5: less = x.pregnant < y.pregnant; break;
+					case 6: less = x.doing < y.doing; break;
+					case 7: less = x.where < y.where; break;
 					default: less = x.name < y.name; break;
 				}
 				return asc ? less : !less && !(x.name == y.name);
@@ -133,6 +134,11 @@ static void DetailsPage() {
 	for (auto& r : rows) {
 		ImGui::PushID(r.a.get());
 		ImGui::TableNextRow();
+		// (the button comes before the row's Selectable, so it keeps its
+		// clicks: the first item under the mouse takes them)
+		ImGui::TableNextColumn();
+		if (ImGui::SmallButton("Go"))
+			KitGoTo(r.a);
 		ImGui::TableNextColumn();
 		bool selected = world.selectedcreature.get() == r.a.get();
 		if (ImGui::Selectable(r.name.c_str(), selected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap))
@@ -157,15 +163,12 @@ static void DetailsPage() {
 		ImGui::TextUnformatted(r.doing.c_str());
 		ImGui::TableNextColumn();
 		ImGui::TextUnformatted(r.where.c_str());
-		ImGui::TableNextColumn();
-		if (ImGui::SmallButton("Go"))
-			KitGoTo(r.a);
 		ImGui::PopID();
 	}
 	ImGui::EndTable();
 	// room for the list's scrollbar beside the table, when it has one (its
-	// width is not counted when the list fits itself to the table; the Go
-	// buttons were cut off, owner 2026-11-13; kept always, it left a gap
+	// width is not counted when the list fits itself to the table; the last
+	// column was cut off, owner 2026-11-13; kept always, it left a gap
 	// beside a short list)
 	if (ImGui::GetScrollMaxY() > 0) {
 		ImGui::SameLine(0, 0);
