@@ -447,6 +447,8 @@ VERSIONS = [
      "The Health Kit has an Analyse page: choose any object in the world, or pick one up, to see what eating, pushing, pulling, or hitting it gives a creature. The Doctor's medicines and the Breeder's Kit's aphrodisiacs show the same before you add them. A new Chemicals help topic says what every chemical does, and the chemicals some breed packs use now show their names. On Windows, a crash with kits in their own windows is fixed."),
     ("0.56.1", "771b9502",
      "0.56.0 for Windows: its Windows downloads did not build, so this brings the Analyse page, the Chemicals help, and the fix for the crash with kits in their own windows to Windows too."),
+    ("0.57.0", "6fba4e1d",
+     "The Owner's Kit's photos now show just the creature on its background unless you tick what else to include: objects, other creatures, speech bubbles, and thought bubbles, with the picture framed to fit a bubble in. In the Observation Kit's Details list, Go now comes first in each row."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

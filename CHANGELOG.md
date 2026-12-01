@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 882 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 886 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.57.0](#version-0570): 4 commits, 1 December 2026
 - [0.56.1](#version-0561): 2 commits, 29 November 2026
 - [0.56.0](#version-0560): 4 commits, 29 November 2026
 - [0.55.4](#version-0554): 4 commits, 29 November 2026
@@ -141,6 +142,58 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.57.0
+
+The Owner's Kit's photos now show just the creature on its background unless you tick what else to include: objects, other creatures, speech bubbles, and thought bubbles, with the picture framed to fit a bubble in. In the Observation Kit's Details list, Go now comes first in each row.
+
+### 1 December 2026
+
+#### Version 0.57.0
+
+[`6fba4e1d`](https://github.com/DotairZee/zeetures/commit/6fba4e1db8887b3f7db42f2e786d3a7b8f75dc5f)
+
+#### Director: select near X Y, uiclick, and camera cues
+
+[`e442a87d`](https://github.com/DotairZee/zeetures/commit/e442a87dffe3435b7fe829f87809b8bb364be68c)
+
+Developer aids for scripted test runs: "select near X Y" selects the
+creature nearest a world point, "uiclick X Y" clicks the window at screen
+coordinates (kits, menus, bars), and "camera" prints the view's position
+and the selected creature. The Owner's Kit test photo also takes
+OPENC2E_TEST_PHOTO_SET (one photo per set of boxes, same tick),
+OPENC2E_TEST_PHOTO_WHEN=speech, and OPENC2E_PHOTO_EXTRAS.
+
+#### Owner's Kit: photo boxes for objects, other creatures, and bubbles
+
+[`4dec4bbb`](https://github.com/DotairZee/zeetures/commit/4dec4bbbf7b52a971ae312696c2f2f76b63c3dba)
+
+The Photos page gets a "Show" row of four checkboxes, all off by default:
+Objects, Other creatures, Speech bubbles, and Thought bubbles. With all
+off, a photo is the creature alone on the room's background, with what it
+holds.
+
+- World::drawWorld takes photo_extras (PHOTO_OTHERS, PHOTO_SPEECH,
+  PHOTO_THOUGHTS, PHOTO_OBJECTS). Without PHOTO_OBJECTS, non-creature
+  agents are skipped unless carried by the photographed creature (or by
+  another shown creature). Speech bubbles are drawn for the creature, and
+  for other creatures when they are shown; never the hand's.
+- Thoughts::drawInPhoto draws current thoughts whatever View &gt; Thought
+  Bubbles is set to, placed toward the photo's middle; photoBubbleSize
+  reports the bubble a photo would show.
+- takePhoto frames on the union of the creature and its bubble, keeping
+  the creature (plus 8 px) in the picture.
+- The automatic lightning photo keeps objects, as before.
+- Help: Photos and Details text updated.
+
+#### Observation Kit: Details puts Go in the first column
+
+[`30f21d59`](https://github.com/DotairZee/zeetures/commit/30f21d59d01b9289a4e3b76cc9c368eda3ac8786)
+
+The Go button now starts each row instead of ending it. The button is
+submitted before the row's spanning Selectable, so it keeps its clicks
+(the first item under the mouse takes them); a click elsewhere on the row
+still selects without moving the view. Sort indices shift by one.
 
 ## Version 0.56.1
 
