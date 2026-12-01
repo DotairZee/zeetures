@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 886 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 888 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.57.1](#version-0571): 2 commits, 1 December 2026
 - [0.57.0](#version-0570): 4 commits, 1 December 2026
 - [0.56.1](#version-0561): 2 commits, 29 November 2026
 - [0.56.0](#version-0560): 4 commits, 29 November 2026
@@ -142,6 +143,26 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.57.1
+
+Each world remembers which boxes you ticked for the Owner's Kit's photos.
+
+### 1 December 2026
+
+#### Version 0.57.1
+
+[`3572e686`](https://github.com/DotairZee/zeetures/commit/3572e6868f02d7e9dcec6d4c71a102b5d62751f7)
+
+#### Owner's Kit: each world keeps its own photo box choices
+
+[`357cad86`](https://github.com/DotairZee/zeetures/commit/357cad869c90637e2abd47bbbdd8d4da7b2596ea)
+
+The Photos page's Show boxes are now read from and written to the world's
+settings.txt ("photo-show", the World::PHOTO_\* bits) instead of a static
+that reset every start. A world without the key starts with all four off.
+OPENC2E_PHOTO_EXTRAS still overrides for a test run and is not saved.
+Help notes that each world remembers them.
 
 ## Version 0.57.0
 
