@@ -172,6 +172,8 @@ void WorldHistoryPage(); // Chronicles Kit (OwnersKit.cpp)
 void DrawChroniclesKit();
 
 void DrawHealthKit();
+void BreedsPage(); // BreedersKit.cpp: the Hatchery's Breeds tab
+void MindGenesPage(); // OwnersKit.cpp: the Mind Kit's Genes tab
 // the chemicals a script's stimuli give, by event (HealthKit.cpp)
 void KitChemicalReadings(const std::vector<std::pair<int, ::ScriptStimulus>>& readings);
 void DrawScienceKit();

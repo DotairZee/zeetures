@@ -1385,6 +1385,10 @@ void DrawC2Kits() {
 			ImGui::PushID(k.id);
 			k.draw();
 			ImGui::PopID();
+			// (developer aid: OPENC2E_PRINT_KIT_RECT prints each open kit's
+			// place and size every frame, for cropping pictures of it)
+			if (devenv("OPENC2E_PRINT_KIT_RECT"))
+				fmt::print("* KITRECT {} {:.0f} {:.0f} {:.0f} {:.0f}\n", k.id, ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, ImGui::GetWindowSize().x, ImGui::GetWindowSize().y);
 		}
 		ImGui::End();
 		if (!open) {

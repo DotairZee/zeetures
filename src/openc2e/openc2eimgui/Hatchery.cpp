@@ -1642,9 +1642,24 @@ void DrawHatchery() {
 			/* gender marker animation */
 			// TODO
 		} else if (engine.version == 2) {
-			DrawNursery();
+			// the eggs, and every breed you have (the Breeder's Kit's Breeds
+			// page until 2026-12-01: the owner's kit audit)
+			if (ImGui::BeginTabBar("hatchery")) {
+				if (KitTab("Eggs")) {
+					DrawNursery();
+					ImGui::EndTabItem();
+				}
+				if (KitTab("Breeds")) {
+					BreedsPage();
+					ImGui::EndTabItem();
+				}
+				ImGui::EndTabBar();
+			}
 		}
 
+		// (developer aid: OPENC2E_PRINT_KIT_RECT, as the kits do)
+		if (devenv("OPENC2E_PRINT_KIT_RECT"))
+			fmt::print("* KITRECT hatchery {:.0f} {:.0f} {:.0f} {:.0f}\n", ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, ImGui::GetWindowSize().x, ImGui::GetWindowSize().y);
 		ImGui::End();
 	}
 }

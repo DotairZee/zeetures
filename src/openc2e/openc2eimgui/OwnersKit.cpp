@@ -1659,6 +1659,25 @@ void TraitBar(int trait, int percent, const char* label, float width) {
 	ImGui::Dummy(ImVec2(width, h));
 }
 
+// one bar of the Temperament page and the Mind Kit's Genes tab at p: its
+// color filling to where the creature stands, a mark at the middle
+// (average), its label; the tooltip when hovered
+static void temperamentBar(ImVec2 p, float width, float h, int pc, ImU32 fill, const std::string& label, const std::string& tip) {
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilled(p, ImVec2(p.x + width, p.y + h), IM_COL32(45, 45, 50, 255), 3);
+	dl->AddRectFilled(p, ImVec2(p.x + width * std::clamp(pc, 0, 100) / 100.0f, p.y + h), fill, 3);
+	dl->AddLine(ImVec2(p.x + width / 2, p.y), ImVec2(p.x + width / 2, p.y + h), IM_COL32(255, 255, 255, 140), 1.0f);
+	dl->AddRect(p, ImVec2(p.x + width, p.y + h), IM_COL32(110, 110, 120, 255), 3);
+	ImVec2 ts = ImGui::CalcTextSize(label.c_str());
+	ImVec2 tp(p.x + 6, p.y + (h - ts.y) / 2);
+	dl->PushClipRect(p, ImVec2(p.x + width, p.y + h), true);
+	dl->AddText(ImVec2(tp.x + 1, tp.y + 1), IM_COL32(0, 0, 0, 200), label.c_str());
+	dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
+	dl->PopClipRect();
+	if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(p, ImVec2(p.x + width, p.y + h)))
+		ImGuiUtils::SetTooltip("%s", tip.c_str());
+}
+
 // Temperament (openc2e addition, owner 2026-11-11): the creature's inborn
 // traits (creatures/Temperament.h), each where it stands among creatures
 // (50% is average), and a few words for the strongest. Laid out compactly
@@ -1682,22 +1701,8 @@ static void TemperamentPage() {
 	static const char* AVERAGE = "50% (the middle mark) is average: the share of creatures with less.";
 	const float h = ImGui::GetTextLineHeight() + 6, gap = 10, rowGap = 4;
 	const float avail = std::max(300.0f, ImGui::GetContentRegionAvail().x);
-	ImDrawList* dl = ImGui::GetWindowDrawList();
-	// one bar at p: its color filling to where the creature stands, a mark
-	// at the middle (average), its label; the tooltip when hovered
 	auto bar = [&](ImVec2 p, float width, int pc, ImU32 fill, const std::string& label, const std::string& tip) {
-		dl->AddRectFilled(p, ImVec2(p.x + width, p.y + h), IM_COL32(45, 45, 50, 255), 3);
-		dl->AddRectFilled(p, ImVec2(p.x + width * std::clamp(pc, 0, 100) / 100.0f, p.y + h), fill, 3);
-		dl->AddLine(ImVec2(p.x + width / 2, p.y), ImVec2(p.x + width / 2, p.y + h), IM_COL32(255, 255, 255, 140), 1.0f);
-		dl->AddRect(p, ImVec2(p.x + width, p.y + h), IM_COL32(110, 110, 120, 255), 3);
-		ImVec2 ts = ImGui::CalcTextSize(label.c_str());
-		ImVec2 tp(p.x + 6, p.y + (h - ts.y) / 2);
-		dl->PushClipRect(p, ImVec2(p.x + width, p.y + h), true);
-		dl->AddText(ImVec2(tp.x + 1, tp.y + 1), IM_COL32(0, 0, 0, 200), label.c_str());
-		dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
-		dl->PopClipRect();
-		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(p, ImVec2(p.x + width, p.y + h)))
-			ImGuiUtils::SetTooltip("%s", tip.c_str());
+		temperamentBar(p, width, h, pc, fill, label, tip);
 	};
 
 	// the seven traits and the seasonal rhythm, two columns of four
@@ -1775,10 +1780,25 @@ static void TemperamentPage() {
 							  "the reactive learn danger quickly and let go of a fear slowly.");
 	}
 
-	// the mind's own heritable settings (MindGenes.h; owner, 2026-11-20):
+}
+
+// the mind's own heritable settings (MindGenes.h; owner, 2026-11-20): the
+// Mind Kit's Genes tab (on the Temperament page above until 2026-12-01:
+// the owner's kit audit, as they are the mind's, not its personality)
+void MindGenesPage() {
+	if (!KitNeedsCreature())
+		return;
+	auto* ca = dynamic_cast<CreatureAgent*>(KitCreatureAgent());
+	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+	if (!c)
+		return;
+	static const char* AVERAGE = "50% (the middle mark) is average: the share of creatures with less.";
+	const float h = ImGui::GetTextLineHeight() + 6, gap = 10, rowGap = 4;
+	const float avail = std::max(300.0f, ImGui::GetContentRegionAvail().x);
+	auto bar = [&](ImVec2 p, float width, int pc, ImU32 fill, const std::string& label, const std::string& tip) {
+		temperamentBar(p, width, h, pc, fill, label, tip);
+	};
 	// four columns of two (two of four in a narrow window)
-	ImGui::Spacing();
-	ImGui::Spacing();
 	{
 		const int cols = avail >= 4 * 150 + 3 * gap ? 4 : 2;
 		const float width = std::min(cols == 4 ? 180.0f : 300.0f, (avail - (cols - 1) * gap) / cols);

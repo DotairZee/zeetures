@@ -479,7 +479,7 @@ Then it picks, usually the best. The [[Mind Kit]]'s Choosing page shows all of t
 
 ### Remembering places
 
-Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Memory map and Places.
+Creatures build a map: rooms they have been in, where food was found, which lift or boat goes where, where they felt better or worse than usual. They return to places that eased a need, and keep away from places where they were hurt, or could not breathe. A place long unvisited becomes interesting again. See the Mind Kit's Places page.
 
 ### What is inherited
 
@@ -509,7 +509,7 @@ Eight more settings are inherited in the same way: how fast it learns, how decis
 
 There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves itself in winter.
 
-All of this is on the [[Owner's Kit]]'s Temperament page.
+The traits and the seasonal rhythm are on the [[Owner's Kit]]'s Temperament page, and the mind's own genes on the [[Mind Kit]]'s Genes page.
 
 ## Relationships
 
@@ -633,7 +633,7 @@ The child's genome is made from both parents', switching from one to the other a
 
 ### Helping
 
-The [[Breeder's Kit]] shows readiness, has aphrodisiacs, can inseminate a female with any creature's genes, and can lay an egg of any breed you have.
+The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
 
 ## Illness and medicine
 
@@ -908,7 +908,7 @@ Open kits from the Tools menu or the Applets toolbar.
 
 ## Hatchery
 
-Every egg you can hatch, on its shelf: norns, grendels, ettins, and others. Eggs come from the game, from breed packs you have installed, and from genome files you import. Every egg is back on the shelf when you open the Hatchery again.
+Two pages: **Eggs**, every egg you can hatch, on its shelf (norns, grendels, ettins, and others), and **Breeds**, every breed you have. Eggs come from the game, from breed packs you have installed, and from genome files you import. Every egg is back on the shelf when you open the Hatchery again.
 
 ### Finding an egg
 
@@ -926,6 +926,16 @@ Every egg you can hatch, on its shelf: norns, grendels, ettins, and others. Eggs
 
 - **Find eggs in world:** each click goes to the next unhatched creature's egg.
 - **Import Genome:** makes an egg from a genome file (.gen), a Creatures 2 egg file (.egg), or an exported creature (.exp), from anywhere on your computer. You can choose several.
+
+### Breeds
+
+Every breed you have, by kind.
+
+- **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
+- **Lay an egg of this breed,** of either sex or the one you choose.
+- **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
+- **Remove** an imported breed (its files only; creatures wearing it use another's parts).
+- **Import files** or **a folder:** see [[Breeds, objects, and genomes]].
 
 ### The line at the foot
 
@@ -969,7 +979,6 @@ A family tree with photos: parents, grandparents, children, and grandchildren, l
 - **Seven traits,** each from 0% to 100%. The middle mark, 50%, is average: the share of creatures with less.
 - **What life has made of it** since it hatched, and what its genes' chemistry gives it.
 - **Its seasonal rhythm.**
-- **Its mind genes:** teal for its settings, violet for how readily it learns about danger, food, water, and company.
 
 See [[Temperament]].
 
@@ -1051,16 +1060,6 @@ Genes of creatures that died before Zeetures began to keep them cannot be had.
 
 Choose one to read about it and add it to the world.
 
-### Breeds
-
-Every breed you have, by kind.
-
-- **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
-- **Lay an egg of this breed,** of either sex or the one you choose.
-- **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
-- **Remove** an imported breed (its files only; creatures wearing it use another's parts).
-- **Import files** or **a folder:** see [[Breeds, objects, and genomes]].
-
 Notices kept here: births, pregnancies, and eggs laid.
 
 ## Science Kit
@@ -1098,6 +1097,7 @@ What a creature feels, how it decides, and what it knows. (It shows nothing for 
 - **How content it is.**
 - **Every need,** as hard as it is pushing the creature now: its level times how much it matters to this creature. The faint bar behind is the body's own level.
 - **What is pushing it most,** in words.
+- **Over time:** how content it has been, with the strongest need at each moment as a colour beneath.
 
 ### Choosing
 
@@ -1109,17 +1109,14 @@ What a creature feels, how it decides, and what it knows. (It shows nothing for 
 
 Everything it has tried, kind by kind: what it expects from each action, against its usual result. Green is better and red worse; the larger the dot, the more often it has done it. Names in pink are creatures it knows one by one.
 
-### Memory map
+### Genes
 
-The world as it remembers it: rooms it has been in, brighter for lately; food it remembers; rides it knows; favourite places; places it keeps away from; and where it is now. Hover for details.
+Its mind's own inherited settings: teal for how fast it learns, how decisive and how patient it is, and how much it wanders; violet for how readily it learns about danger, food, water, and company. 50% is average. See [[Temperament]].
 
 ### Places
 
-The rooms it remembers, with the time it has spent in each, and how it felt there against how it feels anywhere: what eased, what rose, what it saw, whom it met. It also lists what the creature longs to find again.
-
-### Mood
-
-How content it has been over time, with the strongest need at each moment as a colour beneath.
+- **The map:** the world as it remembers it: rooms it has been in, brighter for lately; food it remembers; rides it knows; favourite places; places it keeps away from; and where it is now. Hover for details.
+- **The list:** the rooms it remembers, with the time it has spent in each, and how it felt there against how it feels anywhere: what eased, what rose, what it saw, whom it met. It also lists what the creature longs to find again.
 
 ### Words
 
@@ -1177,6 +1174,7 @@ Every birth, death, pregnancy, egg, illness, recovery, faint, and change, newest
 
 ### Statistics
 
+- **Since this world began:** how many creatures have hatched, how many eggs were laid, how many have died, been imported and been exported, and how many are alive now.
 - **Counts:** living, died, and hatched here, for norns, grendels, and ettins.
 - **Records:** the longest lives, the oldest living, the most children, the most generations back, the most words known, and the most friends.
 
@@ -1204,7 +1202,6 @@ The pinned rooms over the last quarter of an hour, with what each is now and how
 ### Census
 
 - Living creatures and eggs, and everything else in the world by kind, with how many can be eaten.
-- **Since this world began:** how many creatures have hatched, how many eggs were laid, how many have died, been imported and been exported, and how many are alive now.
 - **Where the food is,** west to east. Red marks a part of the world with two or fewer things to eat.
 
 # Add-ons
@@ -1215,7 +1212,7 @@ Zeetures reads the add-ons players have made for Creatures 2 for more than twent
 
 ### Breeds
 
-[[Breeder's Kit]], Breeds, Import files or Import a folder. It takes zips, old installer programs, COBs that hold breeds, and loose sprites, body data, genomes, eggs, and exported creatures.
+[[Hatchery]], Breeds, Import files or Import a folder. It takes zips, old installer programs, COBs that hold breeds, and loose sprites, body data, genomes, eggs, and exported creatures.
 
 - **You are shown what is in it** and which slot each breed will go to before anything is installed.
 - **If its slot is taken,** you can put it in the next free one; its files, genomes, and eggs are changed to match. There are thousands of slots.

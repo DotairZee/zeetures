@@ -165,6 +165,17 @@ void LifeStoryPage() {
 namespace {
 
 void StatisticsPage() {
+	// the world's running totals (historyManager::Census; hatched from the
+	// life log, as the world's own scripts never count hatchings, and alive
+	// as the creatures living now). On the Ecology Kit's Census until
+	// 2026-12-01 (the owner's kit audit: they are history, not ecology).
+	if (world.history) {
+		auto& c = world.history->censusNow();
+		long hatched = std::count_if(world.history->lifelog.begin(), world.history->lifelog.end(), [](const lifeLogEntry& e) { return e.kind == lifeLogEntry::birth; });
+		KitNote("Since this world began: %ld hatched, %ld egg%s laid, %ld death%s, %ld imported, %ld exported; %d alive now.", hatched, c.eggs,
+			c.eggs == 1 ? "" : "s", c.deaths, c.deaths == 1 ? "" : "s", c.imported, c.exported, (int)KitLivingCreatures().size());
+	}
+	ImGui::Spacing();
 	auto& all = world.history->all();
 	unsigned int now = world.worldtickcount;
 	// counts by kind

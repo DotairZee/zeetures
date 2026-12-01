@@ -1621,7 +1621,9 @@ static void ImportReview() {
 		s_plan.reset();
 }
 
-static void BreedsPage() {
+// (the Hatchery's Breeds tab since 2026-12-01: every breed you have is about
+// starting a life, not about the selected creature; owner's kit audit)
+void BreedsPage() {
 	{
 		std::vector<std::string> picked;
 		{
@@ -2055,10 +2057,6 @@ void DrawBreedersKit() {
 		}
 		if (KitTab("Aphrodisiacs")) {
 			AphrodisiacsPage();
-			ImGui::EndTabItem();
-		}
-		if (KitTab("Breeds")) {
-			BreedsPage();
 			ImGui::EndTabItem();
 		}
 		ImGui::EndTabBar();

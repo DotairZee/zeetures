@@ -714,7 +714,8 @@ void PlacesPage(const MindView& v) {
 		}
 	}
 	ImGui::PopTextWrapPos();
-	ImGui::BeginChild("places", ImVec2(pageW, 380), false);
+	// (beneath the memory map since 2026-12-01: shorter, so the kit fits)
+	ImGui::BeginChild("places", ImVec2(pageW, 260), false);
 	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
@@ -1009,6 +1010,10 @@ void DrawMindKit() {
 	if (ImGui::BeginTabBar("mindtabs")) {
 		if (KitTab("Feelings")) {
 			FeelingsPage(v);
+			// how content it has been, beneath how it feels now (its own Mood
+			// tab until 2026-12-01: the owner's kit audit)
+			KitHeading("Over time");
+			MoodPage(v);
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Choosing")) {
@@ -1019,16 +1024,18 @@ void DrawMindKit() {
 			LearnedPage(v);
 			ImGui::EndTabItem();
 		}
-		if (KitTab("Memory map")) {
-			MapPage(v);
+		if (KitTab("Genes")) {
+			// its mind's inherited settings (on the Owner's Kit's Temperament
+			// page until 2026-12-01: the owner's kit audit)
+			MindGenesPage();
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Places")) {
+			// the memory map and the places list in one tab (two until
+			// 2026-12-01: the owner's kit audit)
+			MapPage(v);
+			KitHeading("The places it remembers");
 			PlacesPage(v);
-			ImGui::EndTabItem();
-		}
-		if (KitTab("Mood")) {
-			MoodPage(v);
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Words")) {
