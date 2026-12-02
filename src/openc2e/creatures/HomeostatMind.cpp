@@ -339,6 +339,13 @@ struct Params {
 	float adviceRelief = 0.3f;
 	float answerWeight = 1.5f;
 	int adviceTicks = 60; // mind ticks, about 25 s
+	// It shows it understood: taking the advice up, a child or adolescent
+	// says the plan to itself (its private speech, "self"); when the need
+	// then eases, it says so ("yum", or the need's word with "!"). Advice
+	// followed that eased the need is praise for listening, listenPraise
+	// (a "yes" is 0.5, a pat 1) to the instinct to do as it is told.
+	float listenPraise = 0.5f;
+	int ackTicks = 10; // mind ticks (4 s) to say it in
 	float approvalScale = 32.0f; // a change of this much reward minus punishment chemical is full approval
 	unsigned char senseOn = 64; // a sense cell at least this lit counts as the situation holding
 
@@ -904,7 +911,16 @@ class HomeostatMind : public CreatureMind {
 		for (auto& v : p.visible)
 			if (v.category >= 36 && v.category <= 39)
 				seenNow[v.category] = true;
-		if (!p.asleep && s.havePrev && t >= s.lastSaid + 30) {
+		// about advice (Params::listenPraise): the plan said to itself while
+		// it sets about it, or the relief, before anything else
+		if (!ackSay.empty() && (p.asleep || t > ackUntil))
+			ackSay.clear();
+		if (!ackSay.empty() && (ackSay != "self" || (wordOf(p.currentDecision) == wordOf(ackDecision) && p.currentAttention == ackCategory))) {
+			say = ackSay;
+			ackSay.clear();
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE says \"{}\"\n", p.creatureId, t, say);
+		} else if (!p.asleep && s.havePrev && t >= s.lastSaid + 30) {
 			auto rose = [&](int i, float by) { return d[i] - s.prev[i] > by; };
 			auto fell = [&](int i, float by) { return s.prev[i] - d[i] > by; };
 			if ((rose(PAIN, 0.12f) || rose(INJURY, 0.12f)) && ready("ow", 15))
@@ -1900,6 +1916,13 @@ class HomeostatMind : public CreatureMind {
 		if (advice.need >= 0 && !advice.followed && p.tick <= advice.tick + (unsigned int)prm.adviceTicks && choice.category == advice.category &&
 			wordOf(choice.decision) == wordOf(advice.decision)) {
 			advice.followed = true;
+			// (the young say the plan to themselves)
+			if ((int)p.stage == 1 || (int)p.stage == 2) {
+				ackSay = "self";
+				ackDecision = choice.decision;
+				ackCategory = choice.category;
+				ackUntil = p.tick + (unsigned int)prm.ackTicks;
+			}
 			if (adviceWatched())
 				fmt::print("[homeostat] creature {} t{}: ADVICE taken up after {} ticks: {} category {}\n", p.creatureId, p.tick, p.tick - advice.tick, actionName(choice.decision), choice.category);
 		}
@@ -2532,6 +2555,11 @@ class HomeostatMind : public CreatureMind {
 		bool followed = false;
 	} advice;
 	int adviceTried = 0, adviceGood = 0;
+	// something to say about advice (Params::listenPraise): "self" (the plan,
+	// while doing it: that decision on that category) or a relief, until when
+	std::string ackSay;
+	int ackDecision = -1, ackCategory = -1;
+	unsigned int ackUntil = 0;
 	// what advice has added to expectations and doing has not yet borne out:
 	// (expectation key * NUM_DRIVES + need) -> its share (below 0). Tried
 	// and found wrong, it is taken back; borne out, it is the creature's own.
@@ -6066,8 +6094,21 @@ class HomeostatMind : public CreatureMind {
 				provisional.erase(pv);
 			}
 			adviceTried++;
-			if (eased > 0.02f)
+			if (eased > 0.02f) {
 				adviceGood++;
+				// it says so, and listening was worth it
+				if ((int)p.stage >= 1) {
+					ackSay = need == HUNGER ? std::string("yum") : fmt::format("eased:{}", need);
+					ackUntil = p.tick + (unsigned int)prm.ackTicks;
+				}
+				const int verb = wordOf(advice.decision);
+				for (auto& n : nudges)
+					if (std::find(n.verbs.begin(), n.verbs.end(), verb) != n.verbs.end()) {
+						n.approvalSum += prm.listenPraise;
+						if (adviceWatched())
+							fmt::print("[homeostat] creature {} t{}: ADVICE praise for listening: {} now {:+.2f}\n", p.creatureId, p.tick, actionName(n.decision), n.effect());
+					}
+			}
 			if (adviceWatched())
 				fmt::print("[homeostat] creature {} t{}: ADVICE {} {} ({:+.3f}); expects {} {:+.3f} now; {} of {} advice eased\n", p.creatureId, p.tick,
 					eased > 0.02f ? "eased" : "did not ease", DRIVE_NAMES[need], -eased, DRIVE_NAMES[need], e.delta[need], adviceGood, adviceTried);

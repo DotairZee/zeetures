@@ -96,6 +96,7 @@ void hearMachineWord(Agent* machine, int word, bool aloud);
 //   "need:D:L"   wants drive D relieved (C2 drive number), at level L 0-255
 //   "ow"         hurt just now
 //   "yum"        a good meal
+//   "eased:D"    drive D eased, as the hand advised (its word, glad: "tired!")
 //   "grr"        angry
 //   "love"       a kiss that pleased
 //   "greet:G"    a creature of genus G (1 norn, 2 grendel, 3 ettin) came into view

@@ -1036,6 +1036,12 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 	} else if (kind == "yum") {
 		ways = {{{W_FOOD}, 0}, {{W_EAT, W_FOOD}, 1}, {{W_YES, W_FOOD}, 1}};
 		end = "!";
+	} else if (kind == "eased") {
+		// a need eased, as the hand said it would: its word, glad
+		if (a < 0 || a > 16)
+			return u;
+		ways = {{{W_DRIVE0 + a}, 0}};
+		end = "!";
 	} else if (kind == "grr") {
 		ways = {{{W_ME, W_ANGRY}, 1}, {{W_NO}, 0}, {{W_HIT}, 0}};
 		end = "!";

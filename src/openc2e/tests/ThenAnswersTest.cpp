@@ -10,7 +10,9 @@
 #include <array>
 #include <cmath>
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -149,4 +151,69 @@ TEST(ThenAnswers, BadAdviceFadesWhenTried) {
 	}
 	const float after = mind->expectedChange(6, 13, 2);
 	EXPECT_GT(after, told * 0.2f); // (taken back at the first try)
+}
+
+TEST(ThenAnswers, ItShowsItUnderstoodAndListeningIsPraised) {
+	// a child with the instinct to eat when it hears "eat": "hungry" ...
+	// "then eat food"; it eats, saying the plan to itself, its hunger falls,
+	// it says "yum", and listening counts as a little praise (a "yes")
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{12, true}};
+	auto mind = createCreatureMind("homeostat");
+	auto perceive = [&](unsigned int tick, bool busy, unsigned char hunger) {
+		MindPerception p;
+		p.creatureId = 3;
+		p.self = "TEST3";
+		p.tick = tick;
+		p.stage = child;
+		p.genus = 1;
+		p.drives[2] = hunger;
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = !busy;
+		SeenAgent food;
+		food.category = 6;
+		food.distance = 20;
+		food.x = 20;
+		food.edible = 0.6f;
+		p.visible.push_back(food);
+		return p;
+	};
+	MindPerception first = perceive(0, true, 220);
+	InnateInstinct obey;
+	obey.conditions = {{InnateCondition::HeardVerb, 12}};
+	obey.decision = 12;
+	obey.strength = 0.5f;
+	obey.signature = "listen-test";
+	first.newInstincts = {obey};
+	mind->born(first);
+	mind->tick(first);
+	for (unsigned int t = 1; t <= 4; t++)
+		mind->tick(perceive(t, true, 220));
+	std::vector<std::string> said;
+	for (unsigned int t = 5; t <= 10; t++) {
+		// told at 5; done eating at 8 (hunger falls)
+		MindPerception p = perceive(t, t != 6 && t != 8, t >= 8 ? 100 : 220);
+		p.heardVerb = 12;
+		p.heardNoun = 6;
+		p.heardAge = (int)(t - 5);
+		p.answeredNeed = 2;
+		p.currentDecision = t >= 6 ? 12 : -1;
+		p.currentAttention = t >= 6 ? 6 : -1;
+		MindOutput out = mind->tick(p);
+		if (!out.say.empty())
+			said.push_back(out.say);
+	}
+	EXPECT_NE(std::find(said.begin(), said.end(), "self"), said.end());
+	EXPECT_NE(std::find(said.begin(), said.end(), "yum"), said.end());
+	// the obedience instinct's approval, as saved: a "yes" for listening
+	std::istringstream state(mind->saveState());
+	float approval = -9.0f;
+	for (std::string line; std::getline(state, line);)
+		if (line.rfind("nudge listen-test ", 0) == 0) {
+			std::istringstream l(line.substr(18));
+			int tries = 0;
+			l >> tries >> approval;
+		}
+	EXPECT_GE(approval, 0.45f);
 }
