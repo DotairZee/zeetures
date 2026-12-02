@@ -584,7 +584,7 @@ The [[Science Kit]]'s brain organ shows all of this: rest the pointer on it.
 
 Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes energy or is stored, and the stores run down. Hunger rises with an empty store, not an empty stomach, so some foods feed far better than others.
 
-- **Fruit bushes** grow all over Albia and follow the season. Their fruit buds, ripens, goes overripe, falls, and rots.
+- **Fruit bushes** grow all over Albia and follow the season. Their fruit buds, ripens and falls, goes overripe, and rots. See [[Plants]].
 - **Rotten fruit** hurts a little, feeds the germs, and can make a creature ill; creatures learn to leave it. Rotting also feeds the soil, and bushes grow faster where the soil is rich, except those in pots.
 - **Volcanic fruit,** from the ember-red bushes by the volcano, is food and also a cure. See [[Radiation and heavy metals]].
 - **Other food:** everything the game itself calls food, and the gel drops from the lab's dispenser, a treat for anyone who gets there.
@@ -855,6 +855,70 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 - **Inorganic nutrients (minerals):** fruit bushes (not those in pots) grow faster where there are more, and draw them up.
 
 See any of them on the [[Ecology Kit]]'s map, and watch up to seven rooms on its Monitor.
+
+## Plants
+
+Albia's plants feed creatures, hurt them, and now and then make them ill, and most of them change with the seasons and with the soil they grow in. The [[Creature's View]] and the object tooltips (File > Preferences) say what kind of thing a creature is dealing with: a plant, a harmful plant, a flower, a seed, fruit, or food.
+
+### Fruit bushes
+
+The bushes are the main food. Each fruits by the season:
+
+- **Spring:** dewberries, light and juicy. The bushes blossom.
+- **Summer:** sunplums, sweet.
+- **Autumn:** emberpears, starchy.
+- **Winter:** frostnuts, rich and long-lasting.
+
+A bush suits where it grows: mossy green in most places, teal and rust in the machine caves, bronze on warm rock, sage in the desert, and ember-red by the volcano, whose fruit also soothes pain and clears heavy metals (see [[Radiation and heavy metals]]). Under the sea a bush is a clump of kelp with sea fruit, and a sea fruit washed ashore grows a green bush. Smaller bushes grow where a full one will not fit, and bushes on decks and ledges grow in pots. There are berry shrubs too, hung with red berries.
+
+A seedling is young after about 25 minutes and full after about an hour. A young bush carries up to three fruit and a full one six, fewer on the smaller bushes. Now and then a rotten fruit sprouts a seedling where it lay, if no other bush stands close by.
+
+### Plants of the old world
+
+- **Tomato and nut plants** grow, fruit, and wither, in the caves and the desert. Their fruit is food only while it is fresh; once it shrivels, it cannot be eaten. Where the soil suits them they seed a new plant, and otherwise they rot back into the soil.
+- **Fruit trees** in the gardens and the terrarium flower, and bees and butterflies pollinate them. A push drops ripe fruit. Fruit left lying goes rotten within a few minutes.
+- **Carrots and potatoes** grow in the garden at the bottom of the world, where it is warm and the soil is right. Their raw roots hurt, and bring on a passing sneeze, cough, sleepiness, or fever. A root left lying grows into a new plant.
+- **Aubergines** grow in the growing pods, only where the soil is just right. They are good food.
+- **Cave fungus** grows back about a minute after it is eaten.
+- **Berries** keep growing back in a few patches. Most are plain food and some are medicine, but some poison, and some make a creature drowsy or drunk.
+
+### Harmful plants
+
+- **The flytrap** snaps shut on a creature that pushes it: a sharp pain.
+- **Cacti** prick a creature that pushes them, with pain and a touch of fever, and throw out seeds. Zeetures clears away the cacti the world starts with, but seeds from the launchers can grow new ones. See [[Getting about, and new places]].
+- **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.
+- **Puffballs** burst into drifting spores that grow new puffballs where they land. They do no harm.
+
+A creature remembers the pain and learns to leave a harmful plant alone, and others learn from watching it.
+
+### The creeping plant
+
+Two curling, tendrilled plants start out in the glass domes in the caves, beside a lift. When a creature pushes one, it shuffles a short way left or right, whichever way it likes, and once grown it now and then creeps a little by itself, so over the days they wander. They look alarming, but they are harmless: they give a creature nothing, good or bad, and pulling them does nothing.
+
+### The desert bloom
+
+When heavy rain ends, and sometimes after showers, plants spring up on the dry open ground, mostly in the desert east of the temple:
+
+- **Spring:** wildflowers. Smelling them is a small pleasure, and eating them is a little food.
+- **Summer:** barrel cacti, each with one rare, sweet fruit.
+- **Autumn:** mushrooms, mostly good food. A few are bad: they hurt the belly at once, so creatures soon learn which.
+
+None grow in winter. Each lasts half an hour to an hour, then wilts away.
+
+### Soil, light, and storms
+
+- **Soil:** bushes grow faster where the soil holds more minerals, and use a little up with every bud. Potted bushes grow at the same pace anywhere. Rotting fruit and the dead feed the soil, and it turns to minerals faster where it is warm. See [[Light, warmth, air, and soil]], and the soil on the [[Ecology Kit]]'s map.
+- **Lightning:** a struck plant grows on at once, and may fruit. See [[Time, seasons, and weather]].
+
+### Good food and rotten food
+
+A bush's fruit swells from a green bud, and drops when it is ripe. Then, on the ground:
+
+- **Ripe** for about ten minutes: bright, full colour, and good food.
+- **Overripe** for about five minutes more: darker and browner, and half as filling.
+- **Rotten:** browned and blotched with mould. After a few minutes it slumps flat, and after about seven minutes it is gone, into the soil.
+
+Tomatoes and nuts shrivel instead, and the old world's garden fruit turns rotten if it lies for a few minutes. Rotten food hurts, is unpleasant, and can give a creature the cough that comes from rotting food (see [[Illness and medicine]]). Creatures learn to leave it alone. The [[Ecology Kit]]'s Analyse page shows what any food gives.
 
 ## Scents
 
