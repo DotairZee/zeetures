@@ -472,6 +472,7 @@ endif()
 
 add_executable(test_openc2e
 	src/openc2e/tests/CaosTest.cpp
+	src/openc2e/tests/DiseaseTest.cpp
 	src/openc2e/tests/WorldSaveTest.cpp
 	src/openc2e/tests/PixelTextTest.cpp
 	src/openc2e/tests/LanguageTest.cpp

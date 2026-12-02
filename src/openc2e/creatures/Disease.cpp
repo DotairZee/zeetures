@@ -30,9 +30,11 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "fileformats/genomeFile.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <fmt/core.h>
 #include <map>
 #include <ostream>
@@ -299,14 +301,35 @@ void reset() {
 
 void tick() {
 	// developer aid: OPENC2E_TEST_INFECT=N gives N creatures an illness they
-	// can catch (one each, at random) at world tick 100, to watch its course
+	// can catch (one each, at random) at world tick 100, to watch its course;
+	// "N:BD" gives each of them those strains (by letter: B a cough, D
+	// sleeping sickness, in a new world), at most two. The selected creature
+	// (OPENC2E_OPEN_KITS selects one) comes first, so the kits show it.
 	static int testInfect = devenv("OPENC2E_TEST_INFECT") ? atoi(devenv("OPENC2E_TEST_INFECT")) : 0;
 	if (testInfect > 0 && world.tickcount >= 100) {
+		std::string letters;
+		if (const char* colon = strchr(devenv("OPENC2E_TEST_INFECT"), ':'))
+			letters = colon + 1;
+		std::vector<Agent*> order;
+		if (world.selectedcreature)
+			order.push_back(world.selectedcreature.get());
 		for (auto& a : world.agents)
-			if (testInfect > 0 && a && !a->isDying() && dynamic_cast<CreatureAgent*>(a.get()) && catchSome(a.get())) {
+			if (a && a.get() != world.selectedcreature.get())
+				order.push_back(a.get());
+		for (Agent* a : order) {
+			if (testInfect <= 0 || a->isDying() || !dynamic_cast<CreatureAgent*>(a))
+				continue;
+			bool caught = false;
+			if (letters.empty())
+				caught = catchSome(a);
+			for (char l : letters)
+				if (l >= 'A' && l <= 'Z')
+					caught = catchSome(a, l - 'A' + 1) || caught;
+			if (caught) {
 				fmt::print("* TEST INFECT {}\n", a->identify());
 				testInfect--;
 			}
+		}
 		testInfect = 0;
 	}
 	if (off() || engine.version != 2 || !world.map || !world.history)
@@ -465,7 +488,7 @@ void cure(const std::string& moniker) {
 	s_ill.erase(moniker);
 }
 
-bool catchSome(Agent* creature) {
+bool catchSome(Agent* creature, int strainId) {
 	auto* ca = creature ? dynamic_cast<CreatureAgent*>(creature) : nullptr;
 	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 	if (!c || !world.history || s_strains.empty())
@@ -473,7 +496,7 @@ bool catchSome(Agent* creature) {
 	std::string mon = world.history->findMoniker(c->getGenome());
 	std::vector<const Strain*> can;
 	for (auto& s : s_strains)
-		if (canCatch(c, creature, mon, s))
+		if ((strainId == 0 || s.id == strainId) && canCatch(c, creature, mon, s))
 			can.push_back(&s);
 	if (can.empty())
 		return false;
@@ -514,6 +537,62 @@ std::string illnessWords(const std::string& moniker) {
 		if (const Strain* s = findStrain(i.strain))
 			out += (out.empty() ? "" : " and ") + s->name();
 	return out;
+}
+
+int antibodyToRecover() {
+	return recoveredAntibody;
+}
+
+unsigned int longestIllnessTicks() {
+	return longestIllness;
+}
+
+std::string symptomOf(const Strain& s) {
+	// (the toxins as Creatures 2's genomes use them: histamine A over 58 sets
+	// off a sneeze and histamine B over 42 a cough, sleep toxin turns Sleepiness
+	// Decrease into Sleepiness, and fever toxin makes Hotness)
+	return s.toxin == 232 ? "sneezing" : s.toxin == 233 ? "coughing" : s.toxin == 234 ? "sleepiness" : "fever";
+}
+
+Defence defenceAgainst(const genomeFile& genome, int antigen) {
+	Defence d;
+	const int ag = 248 + antigen, ab = 240 + antigen;
+	auto add = [](std::vector<int>& v, int chem) {
+		if (chem > 0 && std::find(v.begin(), v.end(), chem) == v.end())
+			v.push_back(chem);
+	};
+	// (the genes after an organ gene are that organ's, until the next one)
+	std::vector<std::vector<gene*>> organs(1);
+	for (auto& gp : genome.genes) {
+		gene* g = gp.get();
+		if (dynamic_cast<organGene*>(g))
+			organs.emplace_back();
+		else if (!g->header.flags.notexpressed)
+			organs.back().push_back(g);
+	}
+	for (auto& organ : organs) {
+		bool here = false;
+		for (gene* g : organ)
+			if (auto* r = dynamic_cast<bioReactionGene*>(g)) {
+				bool in = r->reactant[0] == ag || r->reactant[1] == ag;
+				bool out = r->reactant[2] == ab || r->reactant[3] == ab;
+				if (!in || !out)
+					continue;
+				here = true;
+				for (int k = 2; k < 4; k++)
+					if (r->reactant[k] != ab && r->reactant[k] != r->reactant[0] && r->reactant[k] != r->reactant[1])
+						add(d.alsoMakes, r->reactant[k]);
+			}
+		if (!here)
+			continue;
+		d.antibody = true;
+		// its clock rate: a receptor's chemical speeds it, or slows it if
+		// the receptor is inverted (c2Organ::processReceptor)
+		for (gene* g : organ)
+			if (auto* r = dynamic_cast<bioReceptorGene*>(g); r && r->organ == 2 && r->tissue == 0 && r->locus == 0 && r->gain > 0)
+				add(r->inverted ? d.slows : d.quickens, r->chemical);
+	}
+	return d;
 }
 
 void save(std::ostream& out) {

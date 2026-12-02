@@ -45,6 +45,7 @@
 #include <vector>
 
 class Agent;
+class genomeFile;
 
 namespace Disease {
 
@@ -84,9 +85,10 @@ void setOrganHarm(bool on);
 // for the kits and the mind
 bool isIll(const std::string& moniker);
 // lightning (Lightning.h): every illness cured at once; or one caught (a
-// strain it can catch, chosen at random), false if none
+// strain it can catch, chosen at random, or that strain if it can catch
+// it), false if none
 void cure(const std::string& moniker);
-bool catchSome(Agent* creature);
+bool catchSome(Agent* creature, int strainId = 0);
 std::vector<Illness> illnessesOf(const std::string& moniker);
 const Strain* strain(int id);
 const std::vector<Strain>& strains();
@@ -96,6 +98,31 @@ int carriedBy(const std::string& moniker);
 float germsIn(int room, int strain);
 // a creature died: what it was ill with, in words ("" if nothing)
 std::string illnessWords(const std::string& moniker);
+
+// The course of an illness: it is over once the strain's antibody reaches
+// this level, or this many world ticks after it was caught, whichever is first.
+int antibodyToRecover();
+unsigned int longestIllnessTicks();
+// what a strain's toxin brings on: "sneezing", "coughing", "sleepiness", "fever"
+std::string symptomOf(const Strain& s);
+
+// How a creature's genes fight a strain (the Health Kit's illness card),
+// read from its genome, so a breed of any make is described as it is. In
+// Creatures 2's own norns and ettins one organ turns two of each antigen
+// into one of its antibody and some Fever toxin; that organ's clock-rate
+// receptors on Amino Acid and Fatty Acid make it run faster when they are in
+// the blood (it runs at its slowest without them, up to about 37% faster
+// with both); and, as every organ, it does nothing at all while the body has
+// no energy (ATP: c2Organ::tick). Vitamin C feeds only its repair rate,
+// which mends the organ but does not speed it, and nothing reads warmth.
+// Dormant genes are left out.
+struct Defence {
+	bool antibody = false; // a reaction turns the antigen into its antibody
+	std::vector<int> alsoMakes; // what else that reaction makes (Fever toxin)
+	std::vector<int> quickens; // chemicals that speed the organ that makes it
+	std::vector<int> slows; // chemicals that slow it
+};
+Defence defenceAgainst(const genomeFile& genome, int antigen);
 
 // the world save (WorldSave): lines starting "disease"
 void save(std::ostream& out);
