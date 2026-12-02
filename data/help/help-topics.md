@@ -1160,7 +1160,7 @@ The groups follow the [[Chemicals]] topic: each drive comes with its Increase an
 
 ### Syringe
 
-Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page (with the same **?** to the [[Chemicals]] topic). To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
+Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page. The **?** beside the mode (or, for one chemical, beside the groups) opens the [[Chemicals]] topic. To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
 
 ### Bringing back the newly dead
 

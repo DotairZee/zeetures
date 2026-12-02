@@ -524,6 +524,10 @@ static void SyringePage() {
 	ImGui::RadioButton("A mixture", &mode, 0);
 	ImGui::SameLine();
 	ImGui::RadioButton("One chemical", &mode, 1);
+	// (the "?" to the Chemicals help: here for a mixture, beside the group
+	// chooser for one chemical)
+	if (mode == 0)
+		KitHelpSign("Chemicals");
 	if (mode == 0) {
 		if (ImGui::BeginListBox("##mixes", ImVec2(330, 90))) {
 			for (size_t i = 0; i < mixes.size(); i++)
