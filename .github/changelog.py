@@ -451,6 +451,11 @@ VERSIONS = [
      "The Owner's Kit's photos now show just the creature on its background unless you tick what else to include: objects, other creatures, speech bubbles, and thought bubbles, with the picture framed to fit a bubble in. In the Observation Kit's Details list, Go now comes first in each row."),
     ("0.57.1", "3572e686",
      "Each world remembers which boxes you ticked for the Owner's Kit's photos."),
+    ("0.58.0", "6843992f",
+     "Kit pages moved to the kits they belong in: Breeds to the Hatchery, the world's counts to Chronicles, "
+     "Mood under Feelings, one Places page, and the mind genes to a Genes page in the Mind Kit. Analyse moves "
+     "to the Ecology Kit, opens from Census's kinds, and says which creatures need the object now; "
+     "the Health Kit's Mind page is gone."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

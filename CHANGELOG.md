@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 888 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 891 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.58.0](#version-0580): 3 commits, 1 December 2026
 - [0.57.1](#version-0571): 2 commits, 1 December 2026
 - [0.57.0](#version-0570): 4 commits, 1 December 2026
 - [0.56.1](#version-0561): 2 commits, 29 November 2026
@@ -143,6 +144,60 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.58.0
+
+Kit pages moved to the kits they belong in: Breeds to the Hatchery, the world's counts to Chronicles, Mood under Feelings, one Places page, and the mind genes to a Genes page in the Mind Kit. Analyse moves to the Ecology Kit, opens from Census's kinds, and says which creatures need the object now; the Health Kit's Mind page is gone.
+
+### 1 December 2026
+
+#### Version 0.58.0
+
+[`6843992f`](https://github.com/DotairZee/zeetures/commit/6843992f4fadeeb0b27c362257df5d7d62349116)
+
+#### Kits: Analyse moves to the Ecology Kit; the Health Kit's Mind tab goes
+
+[`14e059c7`](https://github.com/DotairZee/zeetures/commit/14e059c70b863d0a822c7d6623673a68cab41f04)
+
+The rest of the owner's kit audit (2026-12-01):
+
+- Analyse is now the Ecology Kit's fourth page (Map, Monitor, Census,
+  Analyse), since it is about objects rather than the selected creature.
+- Census: clicking a kind opens a menu of its objects, each with its
+  picture and count (most C2 objects have no names of their own), and
+  choosing one analyses it.
+- Analyse gains "Who needs this now": for an object that eases a drive
+  (the drive-decrease chemicals, or food for hunger), how many living
+  creatures need it strongly now, listed by need.
+- When the analysed object is eaten or removed, the page moves to
+  another of its kind, or says none are left, instead of a page cut short.
+- The Health Kit drops its Mind tab: the needs are on Drives and the
+  mind is the Mind Kit's. Tabs are now Fitness, Drives, and Doctor.
+- Help updated to match.
+
+#### Kits: pages moved to the kits they belong in (the owner's kit audit)
+
+[`87a120e5`](https://github.com/DotairZee/zeetures/commit/87a120e5cd99257d3d85d13489a9754dd43316b1)
+
+- Breeds: from the Breeder's Kit to the Hatchery, whose pages are now
+  Eggs and Breeds. Every breed you have is about starting a life, not about
+  the selected creature; the Breeder's Kit keeps Reproductive,
+  Insemination, and Aphrodisiacs.
+- "Since this world began" (hatched, laid, died, imported, exported, alive):
+  from the Ecology Kit's Census to the top of the Chronicles Kit's
+  Statistics. They are the world's history; Census keeps its ecology.
+- Mind Kit: Mood beneath Feelings, as "Over time" (how content it is now
+  and how content it has been, on one page). Memory map and Places as one
+  Places page, the map and then the list (the list shorter, 260 high, so the
+  kit fits). A new Genes page: the mind's inherited settings, from the
+  Owner's Kit's Temperament page, which keeps the traits, the seasonal
+  rhythm, and what made them. The two share one bar drawer
+  (temperamentBar). Tabs: Feelings, Choosing, Learned, Genes, Places, Words.
+- Help: the Hatchery, Breeder's Kit, Mind Kit, Owner's Kit, Chronicles, and
+  Ecology pages, the Temperament topic, breeding's "Helping", memory, and
+  the add-ons' breed import line, as they are now.
+- OPENC2E_PRINT_KIT_RECT (developer aid): every open kit's and the
+  Hatchery's place and size each frame, for cropping pictures of them.
 
 ## Version 0.57.1
 
