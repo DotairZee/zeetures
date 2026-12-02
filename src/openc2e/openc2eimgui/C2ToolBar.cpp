@@ -382,14 +382,24 @@ static bool HasFreePlace() {
 }
 
 // The Creatures 2 menu bar (layout read from the game's own menu resource).
+// File > Save World, and Ctrl+S: save now and say how it went
+static bool s_open_save_message = false;
+static std::string s_save_message;
+
+void SaveWorldNow() {
+	if (engine.currentworlddir.empty())
+		return;
+	std::string err;
+	s_save_message = WorldSave::SaveWorldState(engine.currentworlddir, err) ? "World saved." : err;
+	s_open_save_message = true;
+}
+
 // Items that openc2e can't do yet are shown grayed out, as C2 itself does.
 static void DrawC2MenuBar() {
 	static bool s_open_new_world = false;
 	static bool s_open_save_as = false;
-	static bool s_open_save_message = false;
 static std::string s_set_aside_error;
 static bool s_set_aside_was_paused = false;
-	static std::string s_save_message;
 
 	if (ImGui::BeginMenu("File")) {
 		// worlds (C2 used a separate World Switcher; openc2e restarts into the chosen world)
@@ -408,11 +418,8 @@ static bool s_set_aside_was_paused = false;
 			}
 			ImGui::EndMenu();
 		}
-		if (ImGui::MenuItem("Save World", nullptr, false, !engine.currentworlddir.empty())) {
-			std::string err;
-			s_save_message = WorldSave::SaveWorldState(engine.currentworlddir, err) ? "World saved." : err;
-			s_open_save_message = true;
-		}
+		if (ImGui::MenuItem("Save World", "Ctrl+S", false, !engine.currentworlddir.empty()))
+			SaveWorldNow();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs and objects. It also saves itself (Autosave, and when you quit).");
 		if (ImGui::MenuItem("Save World As...", nullptr, false, !engine.currentworlddir.empty()))

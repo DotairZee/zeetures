@@ -86,6 +86,7 @@
 #include <imgui_internal.h>
 #include "openc2eimgui/Openc2eImGui.h"
 #include "openc2eimgui/C2Kits.h"
+#include "openc2eimgui/C2ToolBar.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
 #include "creatures/CreatureSpeech.h"
@@ -749,6 +750,18 @@ void Engine::update() {
 			}
 			for (size_t i = 0; i < seen.size(); i++)
 				fmt::print("* HITGRID {} = {} {} {} attr {} at {:.0f},{:.0f} {}x{}\n", (char)('a' + i % 26), (int)seen[i]->family, (int)seen[i]->genus, seen[i]->species, (int)seen[i]->attr, seen[i]->x, seen[i]->y, seen[i]->getWidth(), seen[i]->getHeight());
+		}
+	}
+	// developer aid: OPENC2E_TEST_CTRL_KEY="N,L[;N,L...]" presses Ctrl and
+	// letter L at world tick N, as the keyboard would (Ctrl+S, Ctrl+R)
+	if (static const char* k = devenv("OPENC2E_TEST_CTRL_KEY"); k) {
+		for (const char* p = k; p && *p; p = strchr(p, ';') ? strchr(p, ';') + 1 : nullptr) {
+			unsigned int n = 0;
+			char l = 0;
+			if (sscanf(p, "%u,%c", &n, &l) == 2 && world.tickcount == n && l >= 'A' && l <= 'Z') {
+				bool done = ctrlShortcut(OPENC2E_KEY_A + (l - 'A'));
+				fmt::print("* TEST CTRL KEY Ctrl+{} at tick {}: {}\n", l, n, done ? "a shortcut" : "nothing");
+			}
 		}
 	}
 	if (static const char* k = devenv("OPENC2E_TEST_CLICK"); k && world.hand()) {
@@ -2296,6 +2309,36 @@ void Engine::handleRawKeyUp(BackendEvent& event) {
 	}
 }
 
+// C2's Ctrl shortcuts; true if the key was one
+bool Engine::ctrlShortcut(int key) {
+	if (version != 2)
+		return false;
+	// Ctrl+S saves the world, as players expect (a player's stream,
+	// 2026-11-30: "Pressing control S doesn't save the game"; it repeated
+	// speech, as in C2's manual, until the owner moved that to Ctrl+R,
+	// 2026-12-02), at most once a second (a key held down repeats)
+	if (key == OPENC2E_KEY_S) {
+		static unsigned int saved = 0;
+		static bool any = false;
+		if (!any || world.tickcount - saved >= 10 || world.tickcount < saved) {
+			any = true;
+			saved = world.tickcount;
+			Openc2eImgui::SaveWorldNow();
+		}
+		return true;
+	}
+	// Ctrl+R says the last thing typed again, at most twice a second
+	if (key == OPENC2E_KEY_R) {
+		static unsigned int said = 0;
+		if (world.tickcount - said >= 5 || world.tickcount < said) {
+			said = world.tickcount;
+			handSaysAgain();
+		}
+		return true;
+	}
+	return false;
+}
+
 void Engine::handleRawKeyDown(BackendEvent& event) {
 	// C1/C2: Ctrl+0 shows the world at its actual size
 	if (version <= 2 && event.key == OPENC2E_KEY_0 && get_backend()->keyDown(OPENC2E_KEY_CTRL))
@@ -2303,17 +2346,8 @@ void Engine::handleRawKeyDown(BackendEvent& event) {
 	// C1/C2: F12 switches full screen on and off
 	if (version <= 2 && event.key == OPENC2E_KEY_F12)
 		get_backend()->setFullscreen(!get_backend()->isFullscreen());
-	// C2: Ctrl+S says the last thing typed again (its manual: "CTRL and S:
-	// Repeat the last piece of text you typed in"; a player, 2026-11-22), at
-	// most twice a second (a key held down repeats)
-	if (version == 2 && event.key == OPENC2E_KEY_S && get_backend()->keyDown(OPENC2E_KEY_CTRL)) {
-		static unsigned int said = 0;
-		if (world.tickcount - said >= 5 || world.tickcount < said) {
-			said = world.tickcount;
-			handSaysAgain();
-		}
+	if (get_backend()->keyDown(OPENC2E_KEY_CTRL) && ctrlShortcut(event.key))
 		return;
-	}
 	switch (event.key) {
 		case OPENC2E_KEY_W:
 			w_down = true;

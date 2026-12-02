@@ -34,7 +34,8 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 ### The keyboard
 
 - **Any letters, then Return:** the hand speaks. Backspace corrects.
-- **Ctrl+S:** say the last thing you typed again.
+- **Ctrl+R:** say the last thing you typed again.
+- **Ctrl+S:** save the world (as File > Save World).
 - **Arrow keys:** move the view.
 - **Ctrl+0:** zoom back to actual size.
 - **F1:** this Help.
@@ -275,7 +276,7 @@ Invisible (Pointer toolbar) hides the hand from creatures, so that you can watch
 
 ### How to speak
 
-Type while a creature is near and press Return. Every creature that is awake within earshot hears: about 350 pixels to either side and 150 above or below, at actual size. Ctrl+S says the same thing again, and Speech History (Favourites toolbar) can repeat anything said lately.
+Type while a creature is near and press Return. Every creature that is awake within earshot hears: about 350 pixels to either side and 150 above or below, at actual size. Ctrl+R says the same thing again, and Speech History (Favourites toolbar) can repeat anything said lately.
 
 ### What they do
 
@@ -334,7 +335,7 @@ You can teach creatures words that are not in the game at all: "mummy" for your 
 
 - **A name for your hand:** tickle the creature, then type the name within ten seconds.
 - **A name for a thing:** rest the pointer on it, or hold it in the hand, and type the name.
-- **Say it a few times.** Ctrl+S repeats it. Most have it by the third time, babies and the old by the fourth, and the senile by the seventh.
+- **Say it a few times.** Ctrl+R repeats it. Most have it by the third time, babies and the old by the fourth, and the senile by the seventh.
 
 Say one new word at a time. The word may be in a sentence with words the game knows, and everyday words (hello, good, please, the, and so on) are not taken for names; but if there are two strange words, neither is learned.
 
