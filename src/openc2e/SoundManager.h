@@ -17,7 +17,9 @@ class SoundManager {
 	~SoundManager();
 
 	void tick();
-	Sound playSound(std::string filename, bool loop = false);
+	// pitch as for playVoice (a world sound, not a voice: the creature-voice
+	// switches leave it alone)
+	Sound playSound(std::string filename, bool loop = false, float pitch = 1.0f);
 	// pitch: playback rate (1 as recorded); other rates play a resampled copy
 	// made once in the user data folder's "Voice cache"
 	Sound playVoice(std::string filename, float pitch = 1.0f);

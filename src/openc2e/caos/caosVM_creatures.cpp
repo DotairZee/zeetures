@@ -1450,6 +1450,15 @@ void c_LTCY(caosVM* vm) {
 	VM_PARAM_INTEGER(action);
 
 	int n = rand_int32(min, max);
+	// C1/C2: coughing (action 3) waits a further 4-9 s (40-90 ticks) on top
+	// of the pause its script asks for (C2's is 3-20 ticks, so an ill
+	// creature coughed about every two seconds, the same clip each time; a
+	// player turned world sounds off over it, 2026-11-30). Graded reflexes
+	// (CreatureAI.cpp) still slow it further for a mild cough.
+	// OPENC2E_PLAIN_COUGHS for comparison.
+	static const bool plainCoughs = devenv("OPENC2E_PLAIN_COUGHS") != nullptr;
+	if (engine.version <= 2 && action == 3 && !plainCoughs)
+		n += rand_int32(40, 90);
 
 	Creature* c = vm->getTargCreature();
 

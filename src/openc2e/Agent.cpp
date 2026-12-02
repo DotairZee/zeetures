@@ -627,11 +627,11 @@ static bool noAudioDevice() {
 	return get_audio_backend() == NullAudioBackend::get_instance();
 }
 
-void Agent::playAudio(std::string filename, bool controlled, bool loop) {
+void Agent::playAudio(std::string filename, bool controlled, bool loop, float pitch) {
 	assert(!dying);
 
 	sound.stop();
-	sound = soundmanager.playSound(filename, loop);
+	sound = soundmanager.playSound(filename, loop, pitch);
 	if (!sound && !noAudioDevice()) {
 		// (once per sound: C2's own toy 2 13 2 asks for drp1, which the game
 		// never shipped, each time it lands; real C2 says nothing)

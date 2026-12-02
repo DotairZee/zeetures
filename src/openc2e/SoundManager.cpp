@@ -178,7 +178,9 @@ void SoundManager::updateVolumes() {
 	}
 }
 
-Sound SoundManager::playSound(std::string name, bool loop) {
+static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch);
+
+Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
 	if (name.size() == 0)
 		return {};
 
@@ -188,6 +190,8 @@ Sound SoundManager::playSound(std::string name, bool loop) {
 			return {}; // creatures 1 and 2 ignore non-existent audio clips
 		throw Exception(fmt::format("No such clip '{}.wav'", name));
 	}
+	if (pitch != 1.0f)
+		filename = pitchedClip(filename, name, pitch);
 
 	auto handle = get_audio_backend()->play_clip(filename, loop, true); // getNewSound sets its volume
 	if (!handle) {
@@ -201,8 +205,8 @@ Sound SoundManager::playSound(std::string name, bool loop) {
 // A copy of a PCM WAV clip resampled to play at `pitch` times its rate
 // (higher and shorter above 1), made once in the user data folder's "Voice
 // cache" and reused; the clip itself if it can't be made. For voices by a
-// creature's age (CreatureSpeech): made on the player's machine from their
-// own game's syllables.
+// creature's age (CreatureSpeech), and coughs varied (caosVM_sounds.cpp):
+// made on the player's machine from their own game's clips.
 static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch) {
 	int pct = (int)std::lround(pitch * 100.0f);
 	if (pct == 100)

@@ -340,7 +340,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void setAttributes(unsigned int a) { attr = a; }
 	unsigned int getAttributes() const { return attr; }
 
-	void playAudio(std::string filename, bool controlled, bool loop);
+	void playAudio(std::string filename, bool controlled, bool loop, float pitch = 1.0f);
 
 	void setSlot(unsigned int s, std::shared_ptr<genomeFile> g) { genome_slots[s] = g; }
 	std::shared_ptr<genomeFile> getSlot(unsigned int s) { return genome_slots[s]; }

@@ -28,7 +28,10 @@
 #include "World.h"
 #include "caosScript.h"
 #include "caosVM.h"
+#include "common/Random.h"
+#include "common/devenv.h"
 #include "common/throw_ifnot.h"
+#include "creatures/CreatureAgent.h"
 
 #include <limits.h>
 #include <memory>
@@ -39,6 +42,28 @@
 #endif
 
 bool agentOnCamera(Agent* targ, bool checkall = false); // caosVM_camera.cpp
+
+// C1/C2: a creature's cough (its involuntary-action script 67, which plays
+// one clip each time) varied so an ill crowd is less grating (a player
+// turned world sounds off over it, 2026-11-30): each cough at a pitch of its
+// own (0.88-1.12, in seven steps, so few resampled copies are made), and
+// none while another creature's cough began less than 1.2 s ago (the cough
+// itself still happens, silently). OPENC2E_PLAIN_COUGHS for comparison.
+static bool coughHeard(Agent* a, float& pitch) {
+	static const bool plain = devenv("OPENC2E_PLAIN_COUGHS") != nullptr;
+	pitch = 1.0f;
+	if (plain || engine.version > 2 || a->getLastScript() != 67 || !dynamic_cast<CreatureAgent*>(a))
+		return true;
+	static unsigned int last = 0;
+	static bool any = false;
+	unsigned int now = engine.get_ticks_msec();
+	if (any && now - last < 1200)
+		return false;
+	any = true;
+	last = now;
+	pitch = 0.88f + 0.04f * (float)rand_uint32(0, 6);
+	return true;
+}
 
 /**
  SNDE (command) filename (string)
@@ -70,7 +95,10 @@ void c_SNDE(caosVM* vm) {
 	valid_agent(vm->targ);
 	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ))
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
-	vm->targ->playAudio(filename, false, false);
+	float pitch;
+	if (!coughHeard(vm->targ, pitch))
+		return;
+	vm->targ->playAudio(filename, false, false, pitch);
 }
 
 /**
