@@ -34,6 +34,7 @@
 #include "creatures/Disease.h"
 #include "creatures/Exposure.h"
 #include "creatures/Medicine.h"
+#include "creatures/Comfort.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
 #include "WorldSave.h"
@@ -492,6 +493,7 @@ void World::tick() {
 			PROFILE_SCOPE("world: relationships");
 			Relationships::tick();
 		}
+		Comfort::tick(); // (the developer aid OPENC2E_TEST_COMFORT only)
 		{
 			PROFILE_SCOPE("world: climate");
 			tickClimate();

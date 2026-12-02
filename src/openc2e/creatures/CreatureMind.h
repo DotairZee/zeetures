@@ -426,6 +426,15 @@ class CreatureMind {
 	virtual float contentment() const { return -1; }
 	// how many places it knows (BrainOrgan: new ones add to its Reserve), or -1
 	virtual int placesKnown() const { return -1; }
+	// how well it knows a kind of thing, 0-1, from its own record of it (used
+	// often, with good outcomes, and not hurt doing it: creatures/Comfort.h),
+	// and how many times it has used it (tries); 0 for a mind with no records
+	virtual float familiarity(int category, int* tries = nullptr) const {
+		if (tries)
+			*tries = 0;
+		(void)category;
+		return 0.0f;
+	}
 	// World saving: the mind's learned state as text, and restoring it.
 	virtual std::string saveState() const { return {}; }
 	virtual void loadState(const std::string&) {}

@@ -367,6 +367,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Kinds.cpp
 	src/openc2e/creatures/Thoughts.cpp
 	src/openc2e/creatures/Relationships.cpp
+	src/openc2e/creatures/Comfort.cpp
 	src/openc2e/creatures/Temperament.cpp
 	src/openc2e/creatures/GenomeTraits.cpp
 	src/openc2e/creatures/MindGenes.cpp
@@ -486,6 +487,10 @@ add_executable(test_openc2e
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)
 target_include_directories(test_openc2e PRIVATE src/openc2e src/openc2e/creatures)
+	src/openc2e/tests/ComfortTest.cpp
+)
+target_link_libraries(test_openc2e openc2e_core gtest_main)
+target_include_directories(test_openc2e PRIVATE src/openc2e) # (ComfortTest: the mind's header)
 
 add_executable(caos_to_bytecode src/tools/caos_to_bytecode.cpp)
 target_link_libraries(caos_to_bytecode openc2e_core)

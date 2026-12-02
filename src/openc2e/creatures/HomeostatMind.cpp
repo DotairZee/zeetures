@@ -35,6 +35,7 @@
  *
  */
 
+#include "Comfort.h"
 #include "CreatureMind.h"
 #include "common/devenv.h"
 #include "Temperament.h"
@@ -1099,6 +1100,31 @@ class HomeostatMind : public CreatureMind {
 	float stressLearn = 1.0f; // its stress now, sharpening or dulling its learning (BrainOrgan.h)
 	float dazedLearning() const { return (1.0f - 0.9f * daze) * brainLearn * stressLearn; }
 	int placesKnown() const override { return (int)rooms.size(); }
+	// Familiarity with a kind (Comfort.h), from its records of what each
+	// action on that kind did: how many times it has used it, how much that
+	// eased its needs on the whole (not counting fear and stress, which a
+	// comfort object eases itself, nor pain and injury, counted apart as
+	// harm), and the pain and injury it has come to expect from it. Not
+	// habituation, which makes the familiar dull.
+	float familiarity(int category, int* tries) const override {
+		int n = 0;
+		float good = 0, harm = 0;
+		for (auto it = expectations.lower_bound((category + 1) * 64); it != expectations.end() && it->first < (category + 2) * 64; ++it) {
+			const Expectation& e = it->second;
+			if (e.count <= 0)
+				continue;
+			float g = 0;
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (i != FEAR && i != STRESS && i != PAIN && i != INJURY)
+					g -= prm.weights[i] * e.delta[i];
+			n += e.count;
+			good += e.count * g;
+			harm = std::max(harm, std::max(0.0f, e.delta[PAIN]) + std::max(0.0f, e.delta[INJURY]));
+		}
+		if (tries)
+			*tries = n;
+		return Comfort::familiarity(n, n > 0 ? good / n : 0.0f, harm);
+	}
 	// its brain's age showing (BrainOrgan.h): now and then a place is
 	// forgotten, a room it has known or a place it ate (places go before
 	// words)

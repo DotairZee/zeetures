@@ -21,6 +21,7 @@
 #include "Weather.h"
 #include "Profile.h"
 #include "common/devenv.h"
+#include "creatures/Comfort.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Breeding.h"
 #include "creatures/Disease.h"
@@ -953,6 +954,10 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 					oc->temperamentExperience(EXPERIENCE_FIGHT, 0.5f * harm);
 				}
 	}
+	// a toy played with while frightened: a familiar one eases fear and
+	// stress, felt as the toy's own effects are (Comfort.h)
+	if (engine.version == 2 && felt.source)
+		Comfort::felt(parentagent, this, felt);
 	// the sense cell it names (a pat lights "patted", a slap "slapped" ...)
 	if (felt.feltSense >= 0 && felt.feltSense < 32 && felt.feltSenseIntensity > 0)
 		senseFromStimuli[felt.feltSense] = std::max(senseFromStimuli[felt.feltSense], (float)std::min(felt.feltSenseIntensity, 255));

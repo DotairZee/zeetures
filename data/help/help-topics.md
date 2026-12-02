@@ -472,6 +472,16 @@ Every creature has seventeen needs, made by its own chemistry: pain, pleasure (t
 
 See a creature's needs as its body makes them in the [[Health Kit]] (Drives), and as its mind feels them in the [[Mind Kit]] (Feelings). The season and its life stage change some of them.
 
+### Fear and comfort
+
+Fear comes with hurts, frights, strangers, and creatures it has learned to fear. It fades by itself in time, and faster:
+
+- **with a friend or mate nearby** (see [[Relationships]]);
+- **for a baby, with its parent's scent;**
+- **with toys it knows.** A frightened creature that has played with toys often, and enjoyed it, is calmed a little by playing with one, and its stress eases too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If it is hurt while playing, toys stop calming it, until good play makes them safe again.
+
+A toy's calm is gentler than a friend's: it comes only while the creature is frightened and playing, a little with each push or pull. Its mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time it is afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while it is calm, and it has something to turn to when it is not.
+
 ## How creatures learn and choose
 
 ### Choosing
@@ -539,7 +549,7 @@ Each creature remembers every other it has met, and feels something about each. 
 ### What feelings change
 
 - Whom a creature goes to, avoids, defends, or shares food with.
-- Friends nearby ease fear and stress; a mate who is away is missed.
+- Friends nearby ease fear and stress (as, more weakly, a familiar toy does: see [[What creatures need]]); a mate who is away is missed.
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 - Those raised together as children are less drawn to each other later.
 
@@ -585,7 +595,7 @@ A little goes a long way: a few minutes of talk and tickles, often, beats a long
 
 ### Stress
 
-Fright, pain, slaps, great hunger and loneliness stress a creature, and stress fades with time, sleep, comfort and company. While it is young, a stress that soon passes makes it a little hardier, so fear and pain strike it less hard for life; stress that goes on and on makes it more easily frightened and halves what its brain builds. In old age, long stress wears the brain faster.
+Fright, pain, slaps, great hunger and loneliness stress a creature, and stress fades with time, sleep, comfort, company, and play with a toy it knows when it is frightened. While it is young, a stress that soon passes makes it a little hardier, so fear and pain strike it less hard for life; stress that goes on and on makes it more easily frightened and halves what its brain builds. In old age, long stress wears the brain faster.
 
 ### Growing old
 
