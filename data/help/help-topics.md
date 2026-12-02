@@ -480,7 +480,7 @@ Fear comes with hurts, frights, strangers, and creatures it has learned to fear.
 - **for a baby, with its parent's scent;**
 - **with toys it knows.** A frightened creature that has played with toys often, and enjoyed it, is calmed by playing with one, and its stress eases too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If it is hurt while playing, toys stop calming it, until good play makes them safe again.
 
-A toy's calm comes only while the creature is frightened and playing: a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby, and a shy baby's up to twice that, while a friend's company calms all the time it lasts. A creature's mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time it is afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while it is calm, and it has something to turn to when it is not.
+A toy's calm comes only while the creature is frightened and playing: a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby, and a shy baby's up to twice that, while a friend's company calms all the time it lasts. A creature's mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time it is afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while it is calm, and it has something to turn to when it is not. The [[Owner's Kit]]'s Temperament page shows how well a creature knows toys and how much they calm it.
 
 ## How creatures learn and choose
 
@@ -1100,8 +1100,9 @@ A family tree with photos: parents, grandparents, children, and grandchildren, l
 - **Seven traits,** each from 0% to 100%. The middle mark, 50%, is average: the share of creatures with less.
 - **What life has made of it** since it hatched, and what its genes' chemistry gives it.
 - **Its seasonal rhythm.**
+- **Comfort:** how well it knows toys (from how often it has played with them, and how that went), how much a toy calms it when it is frightened (at its temperament and age), and how many times one has. Hover over each for more.
 
-See [[Temperament]].
+See [[Temperament]], and [[What creatures need]] for fear and comfort.
 
 ### Relationships
 

@@ -254,6 +254,9 @@ class oldCreature : public Creature {
 	// how strongly it fattens in autumn and saves in winter, inherited
 	// (Temperament.h, SeasonalRhythm); saved with the world
 	float seasonalZ = SeasonalRhythm::roll();
+	// times a familiar toy has eased its fear (Comfort.h); saved with the
+	// world, for the Owner's Kit
+	unsigned int toyComforts = 0;
 	// winter thrift: a share of biochemistry steps skipped (Biochemistry.cpp)
 	float thriftCarry = 0.0f;
 	// the brain organ (BrainOrgan.h): ATP owed toward its next whole unit,

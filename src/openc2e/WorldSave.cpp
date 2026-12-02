@@ -725,6 +725,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	out << "seasonal " << fmt::format("{:.3f}", c->seasonalZ) << "\n";
 	out << "lifespan-scale " << fmt::format("{:.3f}", c->lifespanScale) << "\n";
 	out << "mind-genes " << MindGeneSet::toLine(c->mindGenes) << "\n";
+	if (c->toyComforts > 0)
+		out << "toy-comforts " << c->toyComforts << "\n"; // (Comfort.h)
 	if (c->fertilityOverride >= 0)
 		out << "fertility " << c->fertilityOverride << "\n"; // the owner's setting (Breeder's Kit)
 	// what it feels about the creatures it has met (Relationships.h)
@@ -1054,6 +1056,7 @@ struct SavedCreature {
 	std::string seasonal; // its seasonal rhythm (SeasonalRhythm); empty: keep the one it has
 	std::string lifespanScale; // its own pace of ageing; empty (saves before 0.18.3): keep the one drawn now
 	std::string mindGenes; // MindGenes.h; empty (saves before 0.20.0): keep the ones drawn now
+	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
 	int fertility = -1; // the owner's setting: -1 the world's, 0 fertile, 1 infertile
 	float x = 0, y = 0;
 	float foot = -1; // where its feet were (y), or -1 (older saves)
@@ -1200,6 +1203,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		c->lifespanScale = std::clamp((float)std::atof(s.lifespanScale.c_str()), 0.5f, 2.0f);
 	if (!s.mindGenes.empty())
 		MindGeneSet::fromLine(s.mindGenes, c->mindGenes);
+	c->toyComforts = s.toyComforts;
 	c->fertilityOverride = s.fertility;
 	for (auto& line : s.bonds) {
 		std::string other;
@@ -1504,6 +1508,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->lifespanScale;
 	else if (key == "mind-genes")
 		std::getline(l, c->mindGenes);
+	else if (key == "toy-comforts")
+		l >> c->toyComforts;
 	else if (key == "fertility")
 		l >> c->fertility;
 	else if (key == "bond") {
@@ -2005,6 +2011,7 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.seasonal = fmt::format("{:.3f}", c->seasonalZ);
 		s.lifespanScale = fmt::format("{:.3f}", c->lifespanScale);
 		s.mindGenes = MindGeneSet::toLine(c->mindGenes);
+		s.toyComforts = c->toyComforts;
 		s.fertility = c->fertilityOverride;
 		std::shared_ptr<genomeFile> genome = c->getGenome();
 		std::string moniker = world.history->findMoniker(genome);

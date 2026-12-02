@@ -33,6 +33,7 @@
 #include <fmt/core.h>
 #include <map>
 #include <random>
+#include <string>
 #include <vector>
 
 namespace Comfort {
@@ -268,6 +269,8 @@ void felt(Agent* creature, oldCreature* c, StimulusEvent& s) {
 	if (easeFear <= 0 && easeStress <= 0)
 		return;
 	lastComfort[unid] = now;
+	if (easeFear > 0)
+		c->toyComforts++;
 	if (a.on && easeFear > 0)
 		a.eased[unid]++;
 	c->subChemical(CHEM_FEAR, (unsigned char)easeFear);
@@ -391,6 +394,22 @@ void tick() {
 			t.afraidFear = n.c->getChemical(CHEM_FEAR);
 		}
 		fmt::print("* COMFORT SCARE {} t{} norns {} frightened {} to fear {}\n", a.scares, now, norns.size(), scared, a.level);
+	}
+	// with OPENC2E_TEST_SELECT=comforted, the norn toys have calmed most is
+	// selected (for pictures of the Owner's Kit's comfort section)
+	static const bool selectComforted = devenv("OPENC2E_TEST_SELECT") && std::string(devenv("OPENC2E_TEST_SELECT")) == "comforted";
+	if (selectComforted && now % 200 == 0) {
+		Agent* best = nullptr;
+		unsigned int most = 0;
+		for (auto& n : norns)
+			if (n.c->toyComforts > most)
+				most = n.c->toyComforts, best = n.body;
+		if (best && best != world.selectedcreature.get())
+			for (auto& ag : world.agents)
+				if (ag.get() == best) {
+					world.selectCreature(ag);
+					break;
+				}
 	}
 	if (now % 6000 == 0)
 		for (auto& n : norns) {

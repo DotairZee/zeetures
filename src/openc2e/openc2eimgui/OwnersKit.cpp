@@ -27,6 +27,8 @@
 #include "creatures/Thoughts.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
+#include "creatures/Comfort.h"
+#include "creatures/CreatureMind.h"
 #include "Bubble.h"
 
 #include <algorithm>
@@ -1712,12 +1714,14 @@ void TraitBar(int trait, int percent, const char* label, float width) {
 
 // one bar of the Temperament page and the Mind Kit's Genes tab at p: its
 // color filling to where the creature stands, a mark at the middle
-// (average), its label; the tooltip when hovered
-static void temperamentBar(ImVec2 p, float width, float h, int pc, ImU32 fill, const std::string& label, const std::string& tip) {
+// (average; none for the comfort bars, which are not ranks), its label;
+// the tooltip when hovered
+static void temperamentBar(ImVec2 p, float width, float h, int pc, ImU32 fill, const std::string& label, const std::string& tip, bool middle = true) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(p, ImVec2(p.x + width, p.y + h), IM_COL32(45, 45, 50, 255), 3);
 	dl->AddRectFilled(p, ImVec2(p.x + width * std::clamp(pc, 0, 100) / 100.0f, p.y + h), fill, 3);
-	dl->AddLine(ImVec2(p.x + width / 2, p.y), ImVec2(p.x + width / 2, p.y + h), IM_COL32(255, 255, 255, 140), 1.0f);
+	if (middle)
+		dl->AddLine(ImVec2(p.x + width / 2, p.y), ImVec2(p.x + width / 2, p.y + h), IM_COL32(255, 255, 255, 140), 1.0f);
 	dl->AddRect(p, ImVec2(p.x + width, p.y + h), IM_COL32(110, 110, 120, 255), 3);
 	ImVec2 ts = ImGui::CalcTextSize(label.c_str());
 	ImVec2 tp(p.x + 6, p.y + (h - ts.y) / 2);
@@ -1831,6 +1835,48 @@ static void TemperamentPage() {
 							  "the reactive learn danger quickly and let go of a fear slowly.");
 	}
 
+	// comfort (Comfort.h; owner, 2026-12-02: "I like it showing familiarity
+	// and comfort"): how well it knows toys, how much one calms it when it is
+	// frightened (at its temperament and life stage), and how often one has
+	{
+		CreatureMind* mind = c->getMind();
+		int tries = 0;
+		const float fam = mind ? mind->familiarity(Comfort::TOY, &tries) : 0.0f;
+		const float ease = Comfort::relief(fam, 255, Comfort::temperamentFactor(t.z), Comfort::stageWeight((int)c->getStage()));
+		const float most = Comfort::relief(1.0f, 255, 2.0f, Comfort::stageWeight(0));
+		ImGui::Spacing();
+		ImGui::Spacing();
+		ImGui::TextUnformatted("Comfort");
+		const float width = std::min(300.0f, (avail - gap) / 2);
+		ImVec2 origin = ImGui::GetCursorScreenPos();
+		int pc = (int)std::lround(fam * 100.0f);
+		const char* knows = !mind ? "" : tries == 0 ? " (never played)" : pc >= 70 ? " (well)" : pc >= 35 ? " (fairly well)" : pc >= 10 ? " (a little)" : " (hardly)";
+		temperamentBar(origin, width, h, pc, IM_COL32(95, 175, 95, 255), fmt::format("Knows toys {}%{}", pc, knows),
+			fmt::format("How well {} knows toys, from how often it has played with them and how that went:\n"
+						"plenty of good play makes them familiar, and being hurt while playing takes it away\n"
+						"until good play makes them safe again. Toys can grow dull with use (boredom) and still\n"
+						"be familiar. It has played with toys {} times.",
+				name, tries),
+			false);
+		const char* how = ease < 0.5f ? "none yet" : ease < 2.0f ? "a little" : ease < 5.0f ? "some" : ease < 9.0f ? "a good deal" : "a great deal";
+		int seconds = (int)std::lround(ease * 5.0f);
+		temperamentBar(ImVec2(origin.x + width + gap, origin.y), width, h, (int)std::lround(100.0f * ease / most), IM_COL32(120, 160, 220, 255),
+			fmt::format("Calmed by toys: {}", how),
+			fmt::format("When {} is frightened, each push or pull of a toy eases its fear by about {:.0f} (of 255),\n"
+						"as much as {} seconds with a friend nearby, and its stress a little less. It comes only while\n"
+						"it is frightened and playing. The better it knows toys, the more; the shy and the reactive\n"
+						"are calmed most, and babies and children most of all. The full bar is the most any creature gets.",
+				name, ease, seconds),
+			false);
+		ImGui::Dummy(ImVec2(2 * width + gap, h + rowGap));
+		if (c->toyComforts == 0)
+			KitNote("No toy has calmed %s yet.", name.c_str());
+		else
+			KitNote("Toys have calmed %s %u time%s when it was frightened.", name.c_str(), c->toyComforts, c->toyComforts == 1 ? "" : "s");
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Counted each time playing with a toy eased its fear. Its mind learns from it, so the calm\n"
+								   "a toy has brought counts toward choosing one the next time it is afraid.");
+	}
 }
 
 // the mind's own heritable settings (MindGenes.h; owner, 2026-11-20): the
