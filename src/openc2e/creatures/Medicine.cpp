@@ -21,6 +21,8 @@
 #include "Agent.h"
 #include "caosValue.h"
 #include "SpritePart.h"
+#include "PointerAgent.h"
+#include "common/creaturesImage.h"
 #include "Engine.h"
 #include "World.h"
 #include "common/devenv.h"
@@ -160,42 +162,71 @@ void dose(const Body& b, int species) {
 // ---- the medicine cabinet (2 8 200, additions/medicine-cabinet.cos) ----
 // Its push script (a creature's push or the hand's click, when it is ready:
 // OV00, the cooldown, is 0) leaves the one who pressed it in OV04 and a
-// request in OV01; here the request is answered, and the lamp and the
-// cooldown are kept: after a dose, picture 1 (giving) for OV03 steps of 10
-// ticks, then 2 (resting) until OV00 counts down to 0, then 0 (ready). (The
-// engine keeps the time, not a timer script: a timer script firing on the
-// same tick as a click took the cabinet's VM from the click's script, and
-// the click was lost.)
+// request in OV01; here the request is answered (the same tick: a hand
+// click is placed by where the hand is), and the lamp and the cooldown are
+// kept: after a dose, a giving picture for OV03 steps of 10 ticks, then 2
+// (resting) until OV00 counts down to 0, then 0 (ready). (The engine keeps
+// the time, not a timer script: a timer script firing on the same tick as a
+// click took the cabinet's VM from the click's script, and the click was
+// lost.)
 const int cooldownSteps = 60; // 10-tick steps: a minute of play
 const int givingSteps = 3;
+// its pictures (art/medicine_cabinet.py, C): 0 ready, 1 giving, 2 resting,
+// 3 + i giving medicine i with its button pressed and lit
+const int givingPicture = 1, restingPicture = 2, readyPicture = 0, firstButtonPicture = 3;
 
-void setPicture(Agent* cab, int pose) {
-	if (auto* sp = dynamic_cast<SpritePart*>(cab->part(0)))
-		sp->setPose((unsigned int)pose);
+// The three buttons on its control strip, each a small picture of its
+// medicine (owner, 2026-12-02: "have each button be a small representation
+// of each medicine, and clickable to get each one"): where they are in the
+// picture (x0, y0, x1, y1, inclusive), as C_BUTTONS in
+// art/medicine_cabinet.py prints them; keep the two the same.
+const int buttonRect[COUNT][4] = {CABINET_BUTTONS};
+
+// the button (0-2) under a point of the world, or -1
+int buttonAt(Agent* cab, float wx, float wy) {
+	float px = wx - cab->x, py = wy - cab->y;
+	for (int i = 0; i < COUNT; i++)
+		if (px >= buttonRect[i][0] && px < buttonRect[i][2] + 1 && py >= buttonRect[i][1] && py < buttonRect[i][3] + 1)
+			return i;
+	return -1;
 }
 
-void gave(const std::shared_ptr<Agent>& cab) {
+void setPicture(Agent* cab, int pose) {
+	if (auto* sp = dynamic_cast<SpritePart*>(cab->part(0))) {
+		// (a picture the sprite does not have: the plain giving one)
+		if (sp->getSprite() && (unsigned int)(sp->getFirstImg() + pose) >= sp->getSprite()->numframes())
+			pose = givingPicture;
+		sp->setPose((unsigned int)pose);
+	}
+}
+
+void gave(const std::shared_ptr<Agent>& cab, int medicine) {
 	cab->var[0].setInt(cooldownSteps);
 	cab->var[3].setInt(givingSteps);
-	setPicture(cab.get(), 1);
+	setPicture(cab.get(), medicine >= 0 ? firstButtonPicture + medicine : givingPicture);
 	world.executeInitScriptText("medicine cabinet", "enum 2 8 200 snde pop2 next");
 }
 
-// how much each symptom troubles a creature (1 = where it begins to show:
-// histamine B over 42 coughs; fever toxin keeps it hot; pain), skipping a
-// symptom whose medicine is already working in its blood (no second dose on
-// top of the first); the worst, or -1 if nothing troubles it
+const float symptomScale[COUNT] = {42.0f, 32.0f, 64.0f};
+const float worthADose = 0.5f; // (half of where it shows: a mild one is not worth a dose)
+
+// how much medicine i's symptom troubles a creature (1 = where it begins to
+// show: histamine B over 42 coughs; fever toxin keeps it hot; pain), or 0
+// while that medicine is already working in its blood (no second dose on
+// top of the first)
+float needOf(oldCreature* c, int i) {
+	if (c->getChemical((unsigned char)reliefs[i].medicine) > alreadyTaking)
+		return 0.0f;
+	return c->getChemical((unsigned char)reliefs[i].symptom) / symptomScale[i];
+}
+
+// its worst symptom worth a dose, or -1 if nothing troubles it
 int worstSymptom(oldCreature* c, float* howBad = nullptr) {
-	const float scale[COUNT] = {42.0f, 32.0f, 64.0f};
 	int best = -1;
-	float worst = 0.5f; // (half of where it shows: a mild one is not worth a dose)
-	for (int i = 0; i < COUNT; i++) {
-		if (c->getChemical((unsigned char)reliefs[i].medicine) > alreadyTaking)
-			continue;
-		float bad = c->getChemical((unsigned char)reliefs[i].symptom) / scale[i];
-		if (bad >= worst)
+	float worst = worthADose;
+	for (int i = 0; i < COUNT; i++)
+		if (float bad = needOf(c, i); bad >= worst)
 			worst = bad, best = i;
-	}
 	if (howBad)
 		*howBad = best >= 0 ? worst : 0.0f;
 	return best;
@@ -207,7 +238,7 @@ const char* medicineName(int i) {
 }
 
 struct CabinetLog {
-	int pushes = 0, clicks = 0, doses = 0, nothing = 0, dropped = 0;
+	int pushes = 0, clicks = 0, buttons = 0, doses = 0, nothing = 0, dropped = 0;
 };
 CabinetLog s_cabinet;
 
@@ -223,24 +254,33 @@ void answerCabinet(const std::shared_ptr<Agent>& cab) {
 	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 	std::string mon = c && world.history ? world.history->findMoniker(c->getGenome()) : "";
 	if (c) {
-		// a creature pressed it: its own worst symptom, given to it there
+		// a creature pressed it: the medicine most helpful to it (its worst
+		// symptom), given to it there
 		s_cabinet.pushes++;
 		int i = c->isAlive() ? worstSymptom(c) : -1;
 		if (i >= 0) {
 			makeBottle(FIRST_SPECIES + i, tx, ty, who, mon);
 			s_cabinet.doses++;
-			gave(cab);
+			gave(cab, i);
 		} else
 			s_cabinet.nothing++;
 		if (watch)
 			fmt::print("* CABINET t{} pushed by {}: {}\n", world.tickcount, mon, i >= 0 ? medicineName(i) : "nothing (no symptom to ease, or its medicine is already working)");
 		return;
 	}
-	// the hand clicked it: the creature at the cabinet (within reach) whose
-	// symptom is worst gets its medicine; with nobody ill there, a bottle of
-	// the next medicine in turn drops into the tray for the player to give,
-	// while fewer than two lie about
+	// the hand clicked it. On a button: that medicine, to the creature at
+	// the cabinet (within reach) that needs it most, or else as a bottle in
+	// the tray for the player to give (the player chose the medicine: it goes
+	// only to one it eases, never to a creature that does not need it).
+	// Elsewhere: the worst-off creature there gets its own medicine, or with
+	// nobody ill there a bottle of the next medicine in turn drops into the
+	// tray. Bottles drop while fewer than two lie about.
 	s_cabinet.clicks++;
+	int button = -1;
+	if (auto* hand = dynamic_cast<PointerAgent*>(world.hand()))
+		button = buttonAt(cab.get(), (float)hand->pointerX(), (float)hand->pointerY());
+	if (button >= 0)
+		s_cabinet.buttons++;
 	std::shared_ptr<Agent> best;
 	int bestI = -1;
 	float bestBad = 0;
@@ -248,17 +288,24 @@ void answerCabinet(const std::shared_ptr<Agent>& cab) {
 		float bx = b.agent->x + b.agent->getWidth() / 2.0f;
 		if (std::abs(bx - cx) > 110.0f || std::abs((b.agent->y + b.agent->getHeight()) - (cab->y + cab->getHeight())) > 60.0f)
 			continue;
-		float bad;
-		int i = worstSymptom(b.c, &bad);
+		float bad = 0;
+		int i = button;
+		if (button >= 0) {
+			bad = needOf(b.c, button);
+			if (bad < worthADose)
+				continue;
+		} else
+			i = worstSymptom(b.c, &bad);
 		if (i >= 0 && bad > bestBad)
 			best = b.agent, bestI = i, bestBad = bad, mon = b.moniker;
 	}
+	const char* how = button >= 0 ? "its button" : "clicked";
 	if (best) {
 		makeBottle(FIRST_SPECIES + bestI, tx, ty, best, mon);
 		s_cabinet.doses++;
-		gave(cab);
+		gave(cab, bestI);
 		if (watch)
-			fmt::print("* CABINET t{} clicked: {} for {}\n", world.tickcount, medicineName(bestI), mon);
+			fmt::print("* CABINET t{} {}: {} for {}\n", world.tickcount, button >= 0 ? fmt::format("{} {}", medicineName(button), how) : std::string(how), medicineName(bestI), mon);
 		return;
 	}
 	int lying = 0;
@@ -269,22 +316,23 @@ void answerCabinet(const std::shared_ptr<Agent>& cab) {
 	if (lying >= 2) {
 		s_cabinet.nothing++;
 		if (watch)
-			fmt::print("* CABINET t{} clicked: nothing (two bottles already lie about)\n", world.tickcount);
+			fmt::print("* CABINET t{} {}: nothing (two bottles already lie about)\n", world.tickcount, button >= 0 ? fmt::format("{} {}", medicineName(button), how) : std::string(how));
 		return;
 	}
-	int turn = cab->var[5].hasInt() ? cab->var[5].getInt() : 0;
-	int i = ((turn % COUNT) + COUNT) % COUNT;
-	cab->var[5].setInt(i + 1);
+	int i = button;
+	if (i < 0) {
+		int turn = cab->var[5].hasInt() ? cab->var[5].getInt() : 0;
+		i = ((turn % COUNT) + COUNT) % COUNT;
+		cab->var[5].setInt(i + 1);
+	}
 	makeBottle(FIRST_SPECIES + i, tx, ty, nullptr, "");
 	s_cabinet.dropped++;
-	gave(cab);
+	gave(cab, i);
 	if (watch)
-		fmt::print("* CABINET t{} clicked: a bottle of {} drops into the tray\n", world.tickcount, medicineName(i));
+		fmt::print("* CABINET t{} {}: a bottle of {} drops into the tray\n", world.tickcount, button >= 0 ? fmt::format("{} {}", medicineName(button), how) : std::string(how), medicineName(i));
 }
 
 void tickCabinets() {
-	if (world.tickcount % 5 != 0)
-		return;
 	std::vector<std::shared_ptr<Agent>> cabinets;
 	for (auto& a : world.agents)
 		if (a && !a->isDying() && a->family == 2 && a->genus == CABINET_GENUS && a->species == CABINET_SPECIES)
@@ -298,12 +346,12 @@ void tickCabinets() {
 		if (int g = ov(a, 3); g > 0) {
 			a->var[3].setInt(g - 1);
 			if (g == 1)
-				setPicture(a.get(), 2);
+				setPicture(a.get(), restingPicture);
 		}
 		if (int c = ov(a, 0); c > 0) {
 			a->var[0].setInt(c - 1);
 			if (c == 1)
-				setPicture(a.get(), 0);
+				setPicture(a.get(), readyPicture);
 		}
 	}
 	static const int watchEvery = devenv("OPENC2E_WATCH_MEDICINE") ? atoi(devenv("OPENC2E_WATCH_MEDICINE")) : 0;
@@ -321,8 +369,8 @@ void tickCabinets() {
 				}
 		}
 	if (watchEvery > 0 && world.tickcount % 1000 == 0)
-		fmt::print("* CABINET t{} so far: creature pushes {} (doses {}), hand clicks {}, nothing to give {}, bottles dropped {}; creatures near it {} samples ({} with a symptom)\n", world.tickcount,
-			s_cabinet.pushes, s_cabinet.doses, s_cabinet.clicks, s_cabinet.nothing, s_cabinet.dropped, nearSamples, nearIll);
+		fmt::print("* CABINET t{} so far: creature pushes {}, hand clicks {} ({} on a button), doses {}, nothing to give {}, bottles dropped {}; creatures near it {} samples ({} with a symptom)\n", world.tickcount,
+			s_cabinet.pushes, s_cabinet.clicks, s_cabinet.buttons, s_cabinet.doses, s_cabinet.nothing, s_cabinet.dropped, nearSamples, nearIll);
 }
 
 } // namespace

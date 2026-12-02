@@ -12,14 +12,21 @@ Three distinct design variations (three frames each):
      end caps
   C  console-style dispenser: squarer warm-grey housing with chrome trim
      bands and corner brass bolts, dome lamp on a short chrome neck,
-     sloped control strip with three red white-arrow push buttons and a
-     round glowing green display, red rounded hopper chute with yellow rim
+     sloped control strip with three medicine push buttons (cough syrup,
+     fever drops, painkiller) and a round glowing green display, red
+     rounded hopper chute with yellow rim (6 frames)
 
 Frames:
-  0  ready (cross lamp glowing green)
-  1  giving a dose (lamp green, dispensing chute mouth glowing softly,
-     one bottle missing from the middle shelf)
-  2  resting (cross lamp dim amber, chute dark)
+  A, B (3 frames):
+    0  ready (cross lamp glowing green)
+    1  giving a dose (lamp green, dispensing chute mouth glowing softly,
+       one bottle missing from the middle shelf)
+    2  resting (cross lamp dim amber, chute dark)
+  C (6 frames):
+    0-2  same as A and B
+    3-5  giving a dose of cough syrup, fever drops, painkiller
+         respectively (that medicine's button pressed down 1 px and
+         softly lit from within, missing bottle from its shelf)
 
 PNG sprites with real transparency (see lift.py). Drawn procedurally from
 scratch at 4x supersampling and downscaled.
@@ -46,6 +53,14 @@ from lift import Layer, soft, blur, mix, write_png, brushed_h, scuffs, SS
 W, H = 88, 130
 CX = 44.0
 FLOOR = 124.0
+
+# Exact 1x inclusive pixel rectangles (x0, y0, x1, y1) for C's three unpressed
+# medicine push buttons: (cough syrup, fever drops, painkiller).
+C_BUTTONS = (
+    (12, 84, 25, 95),
+    (29, 84, 42, 95),
+    (46, 84, 59, 95),
+)
 
 
 def col(r, g, b):
@@ -808,11 +823,12 @@ def draw_bottle(L, X, Y, clip, bx, sy, kind, sy_scale=1.0, sx_scale=1.0):
 
 
 def draw_window_interior_and_glass(L, X, Y, inner_g, inner_g_d, gx0, gy0, gx1, gy1,
-                                   shelves, bottle_xs_by_shelf, dosing,
+                                   shelves, bottle_xs_by_shelf, missing_shelf=None,
                                    sy_scale=1.0, sx_scale=1.0):
     """Draw shaded interior back wall with AO, three metallic shelves with
-    under-shelf shadows, 3x3 bottles (one missing in frame 1), recess AO,
-    and bright top-left glass reflections."""
+    under-shelf shadows, 3x3 bottles (rightmost bottle missing on
+    `missing_shelf` if not None), recess AO, and bright top-left glass
+    reflections."""
     # interior back wall: warm dark gradient + deep ambient occlusion at top, left & corners
     sh_l = np.clip(1.0 - (X - gx0) / 16.0, 0.0, 1.0) ** 1.3
     sh_t = np.clip(1.0 - (Y - gy0) / 16.0, 0.0, 1.0) ** 1.3
@@ -847,11 +863,11 @@ def draw_window_interior_and_glass(L, X, Y, inner_g, inner_g_d, gx0, gy0, gx1, g
             top_e = inner_g * box(X, Y, gx0, sy - 0.3, gx1, sy + 0.65, 0.35)
             L.over(top_e, sh_top_col * sh_left_dim[..., None])
 
-    # three bottles per shelf (middle-shelf rightmost bottle missing in frame 1)
+    # three bottles per shelf (rightmost bottle missing on `missing_shelf`)
     for kind, sy in enumerate(shelves):
         bxs = bottle_xs_by_shelf[kind]
         for i, bx in enumerate(bxs):
-            if dosing and kind == 1 and i == 2:
+            if missing_shelf is not None and kind == missing_shelf and i == 2:
                 continue
             draw_bottle(L, X, Y, inner_g, bx, sy + 0.15, kind, sy_scale=sy_scale, sx_scale=sx_scale)
 
@@ -1071,7 +1087,8 @@ def cabinet_A(frame):
     shelves = (46.8, 68.4, 89.2)
     bxs = (29.2, 44.0, 58.8)
     draw_window_interior_and_glass(L, X, Y, inner_g, inner_g_d, gx0, gy0, gx1, gy1,
-                                   shelves, (bxs, bxs, bxs), dosing)
+                                   shelves, (bxs, bxs, bxs),
+                                   missing_shelf=1 if dosing else None)
     draw_yellow_ring(L, X, Y, ring_m, outer_sdf, ring_w, tex=tex_ch)
 
     for rx, ry in ((CX, fy0 + ring_w * 0.5), (CX, fy1 - ring_w * 0.5),
@@ -1253,7 +1270,8 @@ def cabinet_B(frame):
     bxs_top = (30.8, 44.0, 57.2)
     bxs_low = (29.2, 44.0, 58.8)
     draw_window_interior_and_glass(L, X, Y, inner_g, inner_g_d, gx0, gy0, gx1, gy1,
-                                   shelves, (bxs_top, bxs_low, bxs_low), dosing,
+                                   shelves, (bxs_top, bxs_low, bxs_low),
+                                   missing_shelf=1 if dosing else None,
                                    sy_scale=0.94, sx_scale=0.95)
     draw_yellow_ring(L, X, Y, ring_m, outer_sdf, ring_w, tex=tex_ch)
 
@@ -1359,54 +1377,161 @@ def cabinet_B(frame):
 
 
 # ============================================================================
-# VARIATION C: Console-Style Dispenser
+# VARIATION C: Console-Style Dispenser (6 frames + medicine picture buttons)
 # ============================================================================
-def draw_arrow_button(L, X, Y, cx, cy, direction):
-    """Small glossy red push button with a crisp white arrow mark on top
-    (console manner), set in a recessed AO socket."""
-    hw, hh = 3.45, 3.05
-    # recessed bevelled dark socket + AO
-    sock = rbox(X, Y, cx - hw - 0.95, cy - hh - 0.95, cx + hw + 0.95, cy + hh + 0.95, 1.5, 0.36)
-    L.over(sock * 0.68, BODY_CREVICE)
-    # cast shadow down-right
-    L.over(rbox(X, Y, cx - hw + 0.5, cy - hh + 0.7, cx + hw + 0.9, cy + hh + 1.0, 1.2, 0.5) * 0.46, BODY_CREVICE)
+def draw_medicine_button(L, X, Y, rect, kind, pressed=False, strip_clip=None):
+    """Draw one raised, beveled console keycap at inclusive 1x pixel rectangle
+    `rect` = (x0, y0, x1, y1), carrying a crisp 1x-readable miniature picture
+    of medicine `kind` (0=cough syrup, 1=fever drops, 2=painkiller).
+    When `pressed` is True, shifts down 1 px with a darker recess shadow and
+    a soft backlit glow from within."""
+    x0, y0, x1, y1 = rect
+    # exact continuous bounds matching inclusive 1x pixels [x0..x1] x [y0..y1]
+    kx0, ky0 = float(x0), float(y0)
+    kx1, ky1 = float(x1) + 1.0, float(y1) + 1.0
+    dy_p = 1.0 if pressed else 0.0
+    ky0_d, ky1_d = ky0 + dy_p, ky1 + dy_p
+    cx = 0.5 * (kx0 + kx1)
+    key_r = 1.65
 
-    # glossy rounded-square red push button cap
-    bd = rbox_sdf(X, Y, cx - hw, cy - hh, cx + hw, cy + hh, 1.15)
-    bm = soft(bd, 0.32)
-    bu = np.clip((X - cx) / hw, -1.0, 1.0)
-    bv = np.clip((Y - cy) / hh, -1.0, 1.0)
-    # 3D pillow dome on push button face
-    b_lit = -0.32 * bu - 0.48 * bv + 0.75 * np.sqrt(np.clip(1.0 - 0.45 * (bu * bu + bv * bv), 0.05, 1.0))
-    b_col = mix(RED_DARK, RED_MID, np.clip((b_lit + 0.15) / 0.65, 0.0, 1.0))
-    b_col = mix(b_col, RED_HI, np.clip((b_lit - 0.38) / 0.50, 0.0, 1.0))
-    # crisp top-left highlight ridge on button edge
-    b_spec = np.exp(-((bv + 0.68) / 0.28) ** 2) * np.clip(1.0 - 0.45 * bu, 0.35, 1.0)
-    b_col = mix(b_col, RED_SPEC, b_spec * 0.58)
-    b_col = mix(b_col, RED_DEEP, np.clip(1.0 - np.clip(-bd, 0.0, 0.75) / 0.75, 0.0, 1.0) * 0.42)
-    L.over(bm, b_col)
+    # recessed dark socket well around the button (stays fixed in the strip)
+    sock_d = rbox_sdf(X, Y, kx0 - 0.85, ky0 - 0.75, kx1 + 0.85, ky1 + 1.35, 2.15)
+    sock_m = soft(sock_d, 0.34)
+    if strip_clip is not None:
+        sock_m = sock_m * strip_clip
+    # subtle outer socket bevel glint on bottom-right edge of bezel well
+    L.over(soft(rbox_sdf(X, Y, kx0 - 0.6, ky0 - 0.5, kx1 + 1.15, ky1 + 1.65, 2.2), 0.38) * (1.0 - sock_m) * (strip_clip if strip_clip is not None else 1.0) * 0.28, BODY_BEVEL_HI)
+    L.over(sock_m * (0.86 if pressed else 0.72), BODY_CREVICE)
 
-    # crisp white arrow mark centered on top of the push button
-    dx = X - cx
-    dy = Y - (cy + 0.1)
-    if direction == 'left':
-        # left-pointing triangle
-        k = (dx + 1.65)
-        tri = (k >= 0.0) & (k <= 3.1) & (np.abs(dy) <= k * 0.58)
-    elif direction == 'right':
-        k = (1.65 - dx)
-        tri = (k >= 0.0) & (k <= 3.1) & (np.abs(dy) <= k * 0.58)
+    # gentle outer backlit glow around the pressed button
+    key_sdf = lambda px, py: rbox_sdf(px, py, kx0, ky0_d, kx1, ky1_d, key_r)
+    kd = key_sdf(X, Y)
+    km = soft(kd, 0.28)
+    if pressed:
+        halo = blur(km, 1.65) * (1.0 - km)
+        if strip_clip is not None:
+            halo = halo * strip_clip
+        L.over(halo * 0.56, col(168, 240, 148))
     else:
-        # down-pointing dispense arrow
-        k = (1.55 - dy)
-        tri = (k >= 0.0) & (k <= 2.95) & (np.abs(dx) <= k * 0.62)
-    arrow_m = blur(tri.astype(np.float32), 0.18) * bm
-    L.over(arrow_m * 0.94, col(252, 248, 240))
+        # raised key drop shadow down-right onto the socket/strip
+        drop = soft(rbox_sdf(X, Y, kx0 + 0.55, ky0 + 0.85, kx1 + 0.95, ky1 + 1.35, 1.75), 0.42) * (1.0 - km)
+        L.over(drop * 0.62, BODY_CREVICE)
+
+    # beveled console keycap surface
+    k_edge, _ = rounded_panel_shading(X, Y, key_sdf, bevel=1.85)
+    ku = np.clip((X - kx0) / (kx1 - kx0), 0.0, 1.0)
+    kv = np.clip((Y - ky0_d) / (ky1_d - ky0_d), 0.0, 1.0)
+    k_hi = np.clip(k_edge, 0.0, 1.0)
+    k_sh = np.clip(-k_edge, 0.0, 1.0)
+
+    if pressed:
+        # pushed-in key: slightly darker base, softly backlit warm-green from within
+        base_f = mix(col(94, 92, 80), col(72, 70, 60), 0.50 * ku + 0.50 * kv)
+        r_in = np.hypot((ku - 0.5) * 1.45, (kv - 0.5) * 1.45)
+        lit_in = np.exp(-(r_in ** 2) * 1.30)
+        k_rgb = mix(base_f, col(172, 236, 148), 0.26 + 0.28 * lit_in)
+        k_rgb = mix(k_rgb, col(206, 244, 190), (k_hi ** 1.1) * 0.38)
+        k_rgb = mix(k_rgb, col(40, 44, 34), (k_sh ** 0.9) * 0.76)
+        top_well_sh = np.clip(1.0 - (Y - ky0_d) / 2.0, 0.0, 1.0) ** 1.35
+        left_well_sh = np.clip(1.0 - (X - kx0) / 1.5, 0.0, 1.0) ** 1.45
+        k_rgb = mix(k_rgb, BODY_CREVICE, np.clip(top_well_sh * 0.60 + left_well_sh * 0.32, 0.0, 0.66))
+    else:
+        # raised console key: warm medium slate face so both dark caps and white tubs pop
+        k_rgb = mix(col(122, 117, 102), col(92, 87, 75), 0.52 * ku + 0.52 * kv)
+        # crisp raised upper-left bevel highlight & lower-right bevel shadow
+        k_rgb = mix(k_rgb, col(206, 200, 182), (k_hi ** 0.85) * 0.82)
+        k_rgb = mix(k_rgb, col(236, 232, 216), (k_hi ** 2.2) * 0.48)
+        k_rgb = mix(k_rgb, col(52, 47, 38), (k_sh ** 0.85) * 0.82)
+        k_rgb = mix(k_rgb, BODY_CREVICE, (k_sh ** 2.0) * 0.35)
+
+    # subtle inner recessed face border to frame the medicine picture
+    inner_d = rbox_sdf(X, Y, kx0 + 1.15, ky0_d + 1.15, kx1 - 1.15, ky1_d - 1.25, 0.85)
+    inner_m = soft(inner_d, 0.28) * km
+    L.over(km, k_rgb)
+    L.over(inner_m * (0.10 if pressed else 0.14), BODY_CREVICE)
+
+    # ---- miniature 1x-readable medicine picture centred on the keycap ------
+    sy_ic = ky1_d - 1.35
+    dx = X - cx
+    hgt = sy_ic - Y
+
+    if kind == 0:
+        # cough syrup: round-shouldered amber bottle, cream label + red band, dark cap
+        prof = [(0.0, 2.75), (0.55, 3.15), (5.0, 3.15), (6.35, 2.25), (7.15, 1.35), (7.8, 1.30)]
+        hw = half_width(prof, hgt)
+        b_m = inner_m * soft(np.abs(dx) - hw, 0.34) * (hw > 0.1)
+        u = np.where(hw > 0.1, dx / np.maximum(hw, 0.1), 0.0)
+        cap_m = inner_m * rbox(X, Y, cx - 1.75, sy_ic - 9.45, cx + 1.75, sy_ic - 7.65, 0.35, 0.28)
+        full_m = np.maximum(b_m, cap_m)
+
+        rim = np.clip(blur(full_m, 0.42) * 1.8 - full_m, 0.0, 1.0) * inner_m
+        L.over(rim * 0.62, BODY_CREVICE)
+
+        L.over(b_m, bottle_cyl(u, col(194, 112, 34), B_AMBER_HI, B_AMBER_SH, spec_amt=0.35))
+        lab = b_m * soft(1.15 - hgt, 0.28) * soft(hgt - 4.95, 0.28) * (np.abs(u) < 0.94)
+        L.over(lab, bottle_cyl(u, B_CREAM, B_SPEC, mix(B_CREAM, BODY_DARK, 0.42), spec_amt=0.05))
+        band = lab * soft(2.30 - hgt, 0.26) * soft(hgt - 3.85, 0.26)
+        L.over(band, bottle_cyl(u, col(218, 46, 44), RED_HI, RED_DARK, spec_amt=0.06))
+        cu = np.clip(dx / 1.75, -1.0, 1.0)
+        L.over(cap_m, bottle_cyl(cu, col(54, 48, 44), col(138, 130, 118), col(32, 28, 24), spec_amt=0.16))
+        hl = b_m * np.exp(-(((dx + 1.35) / 0.55) ** 2 + ((hgt - 5.65) / 0.85) ** 2))
+        L.over(hl * 0.90, B_SPEC)
+
+    elif kind == 1:
+        # fever drops: short cobalt-blue dropper bottle, white label, white collar, dark rubber bulb
+        prof = [(0.0, 2.55), (0.5, 2.95), (4.35, 2.95), (5.45, 2.0), (6.05, 1.25), (6.45, 1.25)]
+        hw = half_width(prof, hgt)
+        b_m = inner_m * soft(np.abs(dx) - hw, 0.34) * (hw > 0.1)
+        u = np.where(hw > 0.1, dx / np.maximum(hw, 0.1), 0.0)
+        col_m = inner_m * box(X, Y, cx - 1.65, sy_ic - 7.35, cx + 1.65, sy_ic - 6.25, 0.28)
+        b_cy = sy_ic - 8.35
+        bulb_d = np.hypot(dx / 1.40, (Y - b_cy) / 1.35) - 1.0
+        bulb_m = inner_m * soft(bulb_d * 1.4, 0.30) * (hgt > 7.15)
+        full_m = np.maximum(np.maximum(b_m, col_m), bulb_m)
+
+        rim = np.clip(blur(full_m, 0.42) * 1.8 - full_m, 0.0, 1.0) * inner_m
+        L.over(rim * 0.62, BODY_CREVICE)
+
+        L.over(b_m, bottle_cyl(u, col(46, 102, 214), B_BLUE_HI, B_BLUE_SH, spec_amt=0.34))
+        lab = b_m * soft(1.0 - hgt, 0.26) * soft(hgt - 3.85, 0.26) * (np.abs(u) < 0.94)
+        L.over(lab, bottle_cyl(u, B_WHITE, B_SPEC, mix(B_WHITE, BODY_DARK, 0.38), spec_amt=0.05))
+        stripe = lab * soft(1.95 - hgt, 0.25) * soft(hgt - 2.80, 0.25)
+        L.over(stripe, bottle_cyl(u, col(46, 102, 214), B_BLUE_HI, B_BLUE_SH, spec_amt=0.05))
+        L.over(col_m, bottle_cyl(np.clip(dx / 1.65, -1.0, 1.0), B_WHITE, B_SPEC, BODY_MID, spec_amt=0.14))
+        L.over(bulb_m, bottle_cyl(np.clip(dx / 1.40, -1.0, 1.0), col(54, 48, 44), col(138, 130, 118), col(32, 28, 24), spec_amt=0.14))
+        bhl = bulb_m * np.exp(-(((dx + 0.45) / 0.42) ** 2 + ((Y - (b_cy - 0.35)) / 0.45) ** 2))
+        L.over(bhl * 0.55, B_SPEC)
+        hl = b_m * np.exp(-(((dx + 1.25) / 0.50) ** 2 + ((hgt - 4.75) / 0.78) ** 2))
+        L.over(hl * 0.92, B_SPEC)
+
+    else:
+        # painkiller: white tub with vivid green cap and green label band
+        prof = [(0.0, 3.15), (0.4, 3.45), (6.25, 3.45), (6.55, 3.25)]
+        hw = half_width(prof, hgt)
+        b_m = inner_m * soft(np.abs(dx) - hw, 0.34) * (hw > 0.1)
+        u = np.where(hw > 0.1, dx / np.maximum(hw, 0.1), 0.0)
+        cap_m = inner_m * rbox(X, Y, cx - 3.75, sy_ic - 8.85, cx + 3.75, sy_ic - 6.45, 0.70, 0.28)
+        full_m = np.maximum(b_m, cap_m)
+
+        rim = np.clip(blur(full_m, 0.42) * 1.8 - full_m, 0.0, 1.0) * inner_m
+        L.over(rim * 0.65, BODY_CREVICE)
+
+        L.over(b_m, bottle_cyl(u, B_WHITE, B_SPEC, mix(B_WHITE, BODY_DARK, 0.44), spec_amt=0.14))
+        band = b_m * soft(1.95 - hgt, 0.26) * soft(hgt - 4.45, 0.26) * (np.abs(u) < 0.97)
+        L.over(band, bottle_cyl(u, col(54, 182, 92), B_GREEN_HI, B_GREEN_SH, spec_amt=0.14))
+        L.over(b_m * np.exp(-((hgt - 6.15) / 0.42) ** 2) * 0.45, BODY_CREVICE)
+        cu = np.clip(dx / 3.75, -1.0, 1.0)
+        L.over(cap_m, bottle_cyl(cu, col(54, 182, 92), B_GREEN_HI, B_GREEN_SH, spec_amt=0.28))
+        L.over(cap_m * line_h(Y, sy_ic - 6.65, 0.30) * 0.42, B_GREEN_SH)
+        hl_c = cap_m * np.exp(-(((dx + 1.6) / 0.65) ** 2 + ((hgt - 7.8) / 0.55) ** 2))
+        L.over(hl_c * 0.78, B_SPEC)
 
 
 def cabinet_C(frame):
-    ready = frame in (0, 1)
-    dosing = frame == 1
+    ready = frame in (0, 1, 3, 4, 5)
+    dosing = frame in (1, 3, 4, 5)
+    pressed_btn = {3: 0, 4: 1, 5: 2}.get(frame, None)
+    missing_shelf = {1: 1, 3: 0, 4: 1, 5: 2}.get(frame, None)
 
     L = Layer(W, H)
     X, Y = L.X, L.Y
@@ -1428,11 +1553,10 @@ def cabinet_C(frame):
     L.over(body, b_rgb)
 
     # horizontal chrome trim bands across the console housing (replacing side posts)
-    for band_y, band_hh in ((21.4, 1.35), (98.2, 1.15)):
+    for band_y, band_hh in ((21.4, 1.25), (99.1, 1.05)):
         bm = body * soft(np.abs(Y - band_y) - band_hh, 0.34)
         bv = np.clip((Y - band_y) / band_hh, -1.0, 1.0)
         bu = np.clip((X - bx0) / (bx1 - bx0), 0.0, 1.0)
-        # soft AO band above & below chrome trim strip
         L.over(body * np.exp(-((Y - (band_y + band_hh + 0.9)) / 1.1) ** 2) * 0.45, BODY_CREVICE)
         L.over(bm, chrome_cyl_shade(bv * 0.90, v_grad=bu * 0.25, tex=tex_ch))
         L.over(body * line_h(Y, band_y - band_hh - 0.35, 0.34) * 0.56, BODY_CREVICE)
@@ -1443,7 +1567,6 @@ def cabinet_C(frame):
         vm = body * soft(np.abs(X - ex) - 1.35, 0.34) * soft(22.6 - Y, 0.35) * soft(Y - 115.6, 0.35)
         vu = np.clip((X - ex) / 1.35, -1.0, 1.0)
         vv = np.clip((Y - 22.6) / 93.0, 0.0, 1.0)
-        # soft AO where vertical chrome trim meets the panel
         in_x = ex + (2.0 if ex < CX else -2.0)
         L.over(body * np.exp(-((X - in_x) / 1.35) ** 2) * ((Y > 22.6) & (Y < 115.6)) * 0.42, BODY_CREVICE)
         L.over(vm, chrome_cyl_shade(vu * 0.92, v_grad=vv * 0.28, tex=tex_ch))
@@ -1459,9 +1582,9 @@ def cabinet_C(frame):
                           dome_rx=10.6, lens_cy=8.0, lens_r=5.2, ready=ready,
                           neck_y1=19.0)
 
-    # 5. wide console glass window + glossy yellow ring (y 24.4..84.8)
-    ring_w = 3.5
-    gx0, gx1, gy0, gy1 = 16.0, 72.0, 27.9, 81.3     # 56.0 x 53.4 px opening
+    # 5. wide console glass window + glossy yellow ring (y 23.4..81.8)
+    ring_w = 3.4
+    gx0, gx1, gy0, gy1 = 16.0, 72.0, 26.8, 78.4     # 56.0 x 51.6 px opening
     glass_r = 3.2
     fx0, fx1, fy0, fy1 = gx0 - ring_w, gx1 + ring_w, gy0 - ring_w, gy1 + ring_w
     ring_r = glass_r + ring_w
@@ -1477,50 +1600,45 @@ def cabinet_C(frame):
     L.over(soft(outer_f_d - 1.8, 1.5) * (1.0 - outer_f) * body * 0.40, BODY_CREVICE)
     L.over(rbox(X, Y, fx0 + 1.0, fy0 + 1.1, fx1 + 1.9, fy1 + 2.0, ring_r + 0.3, 1.1) * (1.0 - outer_f) * body * 0.52, BODY_CREVICE)
 
-    shelves = (44.8, 62.6, 79.4)
+    shelves = (43.2, 60.4, 76.6)
     bxs = (27.4, 44.0, 60.6)
     draw_window_interior_and_glass(L, X, Y, inner_g, inner_g_d, gx0, gy0, gx1, gy1,
-                                   shelves, (bxs, bxs, bxs), dosing,
-                                   sy_scale=0.86, sx_scale=0.96)
+                                   shelves, (bxs, bxs, bxs),
+                                   missing_shelf=missing_shelf,
+                                   sy_scale=0.84, sx_scale=0.96)
     draw_yellow_ring(L, X, Y, ring_m, outer_sdf, ring_w, tex=tex_ch)
 
-    # 6. small sloped control strip below the window (y 85.8..97.0)
-    sx0, sx1, sy0, sy1 = 11.4, 76.6, 86.2, 96.6
+    # 6. sloped control strip below the window (y 82.5..97.9)
+    sx0, sx1, sy0, sy1 = 9.4, 78.6, 82.5, 97.9
     # cast shadow underneath the overhanging sloped control ledge
-    L.over(body * rbox(X, Y, sx0 + 0.5, sy1 - 0.5, sx1 + 1.2, sy1 + 2.4, 1.5, 1.0) * 0.54, BODY_CREVICE)
+    L.over(body * rbox(X, Y, sx0 + 0.5, sy1 - 0.5, sx1 + 1.2, sy1 + 2.0, 1.5, 0.9) * 0.54, BODY_CREVICE)
     strip_m = rbox(X, Y, sx0, sy0, sx1, sy1, 2.2, 0.36) * body
     su = np.clip((X - sx0) / (sx1 - sx0), 0.0, 1.0)
     sv = np.clip((Y - sy0) / (sy1 - sy0), 0.0, 1.0)
-    # sloped face catches brighter overhead/top-left light on its upper bevel,
-    # stepping down to a shaded front lip at the bottom, with brushed texture
     slope_c = mix(BODY_BEVEL_HI, BODY_BR_DARK, np.clip(0.18 + 0.58 * sv + 0.28 * su, 0.0, 1.0))
     slope_c = slope_c * tex_body[..., None]
-    slope_c = mix(slope_c, BODY_SPEC, np.exp(-((Y - (sy0 + 0.8)) / 0.85) ** 2) * (0.56 - 0.20 * su))
-    slope_c = mix(slope_c, BODY_DARK, np.clip((sv - 0.78) / 0.22, 0.0, 1.0) * 0.68)
+    slope_c = mix(slope_c, BODY_SPEC, np.exp(-((Y - (sy0 + 0.7)) / 0.75) ** 2) * (0.56 - 0.20 * su))
+    slope_c = mix(slope_c, BODY_DARK, np.clip((sv - 0.84) / 0.16, 0.0, 1.0) * 0.68)
     L.over(strip_m, slope_c)
 
-    # row of three small red push buttons with white arrow marks on top
-    for bx_btn, direction in ((21.5, 'left'), (32.0, 'down'), (42.5, 'right')):
-        draw_arrow_button(L, X, Y, bx_btn, 91.4, direction)
+    # three raised beveled medicine push buttons matching C_BUTTONS exactly
+    for kind, rect in enumerate(C_BUTTONS):
+        draw_medicine_button(L, X, Y, rect, kind, pressed=(pressed_btn == kind), strip_clip=strip_m)
 
     # little round glowing green display on right side of the control strip
-    dcx, dcy, dr_disp = 63.0, 91.4, 4.1
+    dcx, dcy, dr_disp = 70.0, 90.2, 4.1
     dd = np.hypot(X - dcx, Y - dcy)
     L.over(strip_m * soft(dd - (dr_disp + 1.6), 0.8) * 0.44, BODY_CREVICE)
-    # slim chrome bezel around mini display
     d_bez = soft(dd - (dr_disp + 1.05), 0.34)
     d_scr = soft(dd - dr_disp, 0.34)
     d_ring = d_bez * (1.0 - d_scr)
     d_ru = np.clip(((X - dcx) * 0.68 + (Y - dcy) * 0.72) / (dr_disp + 1.05), -1.0, 1.0)
     L.over(d_ring, chrome_cyl_shade(d_ru))
-    # screen interior: glowing green readout (ready/dosing) or dim amber (resting)
     L.over(d_scr, SCR_DARK if ready else AMB_DARK)
     L.over(d_scr * np.clip((dd / dr_disp) ** 2.2, 0.0, 1.0) * 0.42, col(12, 26, 16) if ready else BODY_CREVICE)
-    # tiny oscilloscope / pulse readout line across the round mini display
     wave_y = dcy + 0.2 - 1.65 * np.exp(-((X - (dcx - 0.6)) / 0.75) ** 2) + 1.25 * np.exp(-((X - (dcx + 0.9)) / 0.7) ** 2)
     wave = d_scr * np.exp(-((Y - wave_y) / 0.56) ** 2) * (np.abs(X - dcx) < dr_disp - 0.6)
     if ready:
-        # lush inner green CRT glow filling the little round display
         L.over(d_scr * np.exp(-((dd / (dr_disp * 0.85)) ** 2)) * 0.42, SCR_GLOW)
         L.over(d_scr * blur(wave, 1.2) * 0.85, SCR_GLOW)
         L.over(wave, SCR_CORE)
@@ -1528,11 +1646,10 @@ def cabinet_C(frame):
     else:
         L.over(d_scr * blur(wave, 0.9) * 0.32, AMB_DIM)
         L.over(wave * 0.75, AMB_CORE)
-    # glass glint on mini display
     L.over(d_scr * np.exp(-(((X - (dcx - 1.5)) / 1.0) ** 2 + ((Y - (dcy - 1.6)) / 0.75) ** 2)) * 0.52, GLASS_HI)
 
-    # 7. red chute as a rounded hopper mouth with a glossy yellow rim (y 100.6..114.8)
-    hy0, hy1 = 100.6, 114.6
+    # 7. red chute as a rounded hopper mouth with a glossy yellow rim (y 100.8..114.8)
+    hy0, hy1 = 100.8, 114.8
     hw_top, hw_bot = 17.6, 13.8
     hop_outer_sdf = lambda px, py: hopper_sdf(px, py, CX, hy0, hy1, hw_top, hw_bot, r=4.2)
     hop_d = hop_outer_sdf(X, Y)
@@ -1589,7 +1706,7 @@ def cabinet_C(frame):
         L.over(spill * 0.22, col(176, 244, 162))
 
     # 8. polished brass bolts at the four corners of the console housing
-    for bx_bolt, by_bolt in ((11.2, 26.2), (76.8, 26.2), (13.4, 108.4), (74.6, 108.4)):
+    for bx_bolt, by_bolt in ((11.2, 26.0), (76.8, 26.0), (13.4, 108.4), (74.6, 108.4)):
         draw_brass_bolt(L, X, Y, bx_bolt, by_bolt, r=2.05)
 
     return L.image()
@@ -1601,17 +1718,24 @@ VARIANTS = {
     'C': cabinet_C,
 }
 
+VARIANT_FRAMES = {
+    'A': 3,
+    'B': 3,
+    'C': 6,
+}
 
-def cabinet(frame, variant='A'):
+
+def cabinet(frame, variant='C'):
     """Render one 88 x 130 RGBA frame for variation 'A', 'B', or 'C'."""
     return VARIANTS[variant.upper()](frame)
 
 
 def make_preview_sheet(rows, bg=(214, 171, 87, 255), scale=3):
-    """Compose rows of 3 frames on #D6AB57 and enlarge with NEAREST."""
+    """Compose rows of frames on #D6AB57 and enlarge with NEAREST."""
     pad = 10
     n_rows = len(rows)
-    sw = W * 3 + pad * 4
+    max_cols = max(len(r) for r in rows)
+    sw = W * max_cols + pad * (max_cols + 1)
     sh = H * n_rows + pad * (n_rows + 1)
     sheet = Image.new('RGBA', (sw, sh), bg)
     for r, frames in enumerate(rows):
@@ -1628,16 +1752,19 @@ if __name__ == '__main__':
     if mode.lower() == 'all':
         all_rows = []
         for v in ('A', 'B', 'C'):
-            frames = [cabinet(k, v) for k in range(3)]
+            frames = [cabinet(k, v) for k in range(VARIANT_FRAMES[v])]
             write_png(os.path.join(out, f'zmcl-{v}.png'), frames)
             all_rows.append(frames)
         make_preview_sheet(all_rows).save(os.path.join(out, 'cabinet-sheet-all.png'))
+        print('C_BUTTONS:', C_BUTTONS)
     else:
         v = mode.upper()
         if v not in VARIANTS:
             raise SystemExit(f"Unknown variation {mode!r}; expected A, B, C, or all")
-        frames = [cabinet(k, v) for k in range(3)]
+        frames = [cabinet(k, v) for k in range(VARIANT_FRAMES[v])]
         write_png(os.path.join(out, 'zmcl.png'), frames)
         make_preview_sheet([frames]).save(os.path.join(out, 'cabinet-sheet.png'))
+        if v == 'C':
+            print('C_BUTTONS:', C_BUTTONS)
 
     print('wrote', out)
