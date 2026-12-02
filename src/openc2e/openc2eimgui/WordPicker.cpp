@@ -26,6 +26,8 @@ namespace Openc2eImgui {
 
 static AgentRef s_machine;
 static bool s_open_next = false;
+static bool s_seen_release = false; // (see DrawWordPicker)
+static int s_quiet_frames = 0;
 static float s_wx = 0, s_wy = 0; // where the hand was, in the world
 static bool s_has_at = false;
 
@@ -45,6 +47,8 @@ void OpenWordPicker(Agent* a) {
 		return;
 	s_machine = AgentRef(a);
 	s_open_next = true;
+	s_seen_release = false;
+	s_quiet_frames = 0;
 	// by the hand (where the pointer is, for a mouse; where it was touched),
 	// and kept there in the world as the view moves
 	s_has_at = world.hand() != nullptr;
@@ -92,9 +96,18 @@ void DrawWordPicker() {
 			fmt::print("* WORD PICKER computer {} now at word {} \"{}\"\n", b->species, b->var[0].hasInt() ? b->var[0].getInt() : -99,
 				b->var[0].hasInt() ? b->wordTextAt((size_t)std::max(0, b->var[0].getInt())) : std::string());
 	}
+	// ImGui closes popups on a right click outside them, and the right click
+	// that asks for the list reaches ImGui a frame or two after the game: the
+	// list opened at once closed again (a flash). So wait until ImGui has seen
+	// that click end (or, if it never sees it, a few quiet frames)
 	if (s_open_next) {
-		s_open_next = false;
-		ImGui::OpenPopup("TeachingComputerWords");
+		const bool down = ImGui::IsMouseDown(ImGuiMouseButton_Right) || ImGui::IsMouseClicked(ImGuiMouseButton_Right);
+		if (ImGui::IsMouseReleased(ImGuiMouseButton_Right))
+			s_seen_release = true;
+		if (!down && (s_seen_release || ++s_quiet_frames > 6)) {
+			s_open_next = false;
+			ImGui::OpenPopup("TeachingComputerWords");
+		}
 	}
 	if (s_has_at && engine.camera)
 		ImGui::SetNextWindowPos(ImVec2((s_wx - engine.camera->getX()) * engine.zoom + 8, (s_wy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop() + 8));

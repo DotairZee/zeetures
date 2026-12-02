@@ -780,6 +780,14 @@ void Engine::update() {
 			hand->handleEvent(e);
 			e.type = eventmousebuttonup;
 			hand->handleEvent(e);
+			// a right click reaches the interface too, as a real one does
+			// (it closes open popups: the word list must survive it)
+			if (e.button == buttonright && camera) {
+				ImGuiIO& io = ImGui::GetIO();
+				io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
+				io.AddMouseButtonEvent(1, true);
+				io.AddMouseButtonEvent(1, false);
+			}
 			std::string before = fmt::format("{}", prevsel);
 			fmt::print("* TEST CLICK at {},{}: selected genus {} (before: genus {})\n", cx, cy, world.selectedcreature ? (int)world.selectedcreature->genus : -1, before);
 		}
