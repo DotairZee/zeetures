@@ -165,7 +165,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 
 ### Favourites
 
-- **Speech History:** what creatures and you have said lately, newest first. Choose a line, and the lips button has the hand say it again.
+- **Speech History:** what creatures and you have said lately, newest first. The box shows the newest line as it is said. Choose a line, and the lips button has the hand say it again; after that the box follows the newest line again.
 - **Places:** your favourite places, and + to add one.
 - **Zoom:** from 25% to 300%.
 - **Speed:** how fast the world runs. The arrows change it by 0.5, or type a number from 0.5 to 10. A busy world may not reach the speed you ask for, and the tooltip says what it does reach.

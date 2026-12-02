@@ -1525,29 +1525,39 @@ void DrawC2Toolbar() {
 		ImGui::Text("Speech History:");
 		ImGui::SetNextItemWidth(150);
 		// what creatures and the hand said lately (newest first); pick a
-		// line and the lips button has the hand say it again
-		static std::string s_line;
-		if (ImGui::BeginCombo("##Speech History:", s_line.c_str())) {
-			const auto& hist = speechHistory();
+		// line and the lips button has the hand say it again. Until a line
+		// is picked the box shows the newest one as it is said (a player
+		// thought it never updated, 2026-11-30: it showed only a picked
+		// line, blank at first), and saying a picked line goes back to
+		// following the newest (the hand's own line, so Say repeats it).
+		static std::string s_line; // picked; empty: follow the newest
+		const auto& hist = speechHistory();
+		auto whoSaid = [](const SpokenLine& h) -> std::string {
+			return !h.speaker ? "someone" : h.speaker.get() == (Agent*)world.hand() ? "You" : KitCreatureName(h.speaker.get());
+		};
+		std::string toSay = !s_line.empty() ? s_line : hist.empty() ? std::string() : hist.front().text;
+		std::string shown = !s_line.empty() ? s_line : hist.empty() ? std::string() : fmt::format("{}: {}", whoSaid(hist.front()), hist.front().text);
+		if (ImGui::BeginCombo("##Speech History:", shown.c_str())) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
 			for (size_t i = 0; i < hist.size(); i++) {
 				const auto& h = hist[i];
-				std::string who = !h.speaker ? "someone" : h.speaker.get() == (Agent*)world.hand() ? "You" : KitCreatureName(h.speaker.get());
-				if (ImGui::Selectable(fmt::format("{}: {}##{}", who, h.text, i).c_str(), false))
+				if (ImGui::Selectable(fmt::format("{}: {}##{}", whoSaid(h), h.text, i).c_str(), false))
 					s_line = h.text;
 			}
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Speech History: what creatures and you said lately");
-		// (as tall as the lists and the Places + button, so the toolbar
+			ImGuiUtils::SetTooltip("Speech History: what creatures and you said lately, the newest shown here as it is said; choose a line to say it again");
+		// (as tall as the lists and the Places button, so the toolbar
 		// is no taller than they are; owner, 2026-11-23)
-		bool say = s_text_labels ? ToolButton(icon_say, !s_line.empty(), "Say") : ImageButtonFit(icon_say, !s_line.empty(), ImGui::GetFrameHeight());
-		if (say)
-			handSays(s_line);
+		bool say = s_text_labels ? ToolButton(icon_say, !toSay.empty(), "Say") : ImageButtonFit(icon_say, !toSay.empty(), ImGui::GetFrameHeight());
+		if (say) {
+			handSays(toSay);
+			s_line.clear();
+		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGuiUtils::SetTooltip("Say: the hand says the chosen line again (creatures nearby hear it)");
+			ImGuiUtils::SetTooltip("Say: the hand says the line shown again (creatures nearby hear it)");
 		ImGui::Separator();
 
 		ImGui::Text("Places:");
