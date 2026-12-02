@@ -676,7 +676,7 @@ Radiation comes from the volcano's chamber and from high in the sky, and spreads
 
 ## Chemicals
 
-Every creature carries 256 chemicals, each at a level from 0 to 255. Its genes decide what each one does: which reactions turn one into another, which organs and parts of the body notice them, and how fast each fades. So a breed can differ, and a mutation can change what a chemical does. The [[Science Kit]] shows the levels, and the Health Kit's Analyse page shows what an object gives (see [[Health Kit]]). The names are the game's own; what follows is what Creatures 2's own norns, grendels, and ettins do with them.
+Every creature carries 256 chemicals, each at a level from 0 to 255. Its genes decide what each one does: which reactions turn one into another, which organs and parts of the body notice them, and how fast each fades. So a breed can differ, and a mutation can change what a chemical does. The [[Science Kit]] shows the levels, and the Ecology Kit's Analyse page shows what an object gives (see [[Ecology Kit]]). The names are the game's own; what follows is what Creatures 2's own norns, grendels, and ettins do with them.
 
 ### Drives
 
@@ -1008,23 +1008,15 @@ How a creature's body is, and what to do about it.
 - **Its kind:** for a grendel or an ettin, which kind it is (bulbous, Boney, grouchy, or ettin); rest the pointer on it for its ways and whether it is fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 - **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
 
-### Mind
-
-What it is doing now and its strongest needs, with a button to the [[Mind Kit]].
-
 ### Drives
 
 All seventeen needs as its body makes them. The longer and redder the bar, the stronger the need. See [[What creatures need]].
 
 ### Doctor
 
-A shelf of medicines. Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
+A shelf of medicines. Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
-
-### Analyse
-
-What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].
 
 ## Graveyard Kit
 
@@ -1180,7 +1172,7 @@ Every birth, death, pregnancy, egg, illness, recovery, faint, and change, newest
 
 ## Ecology Kit
 
-The place rather than the creatures.
+The place rather than the creatures, and what the things in it do.
 
 ### Map
 
@@ -1203,6 +1195,13 @@ The pinned rooms over the last quarter of an hour, with what each is now and how
 
 - Living creatures and eggs, and everything else in the world by kind, with how many can be eaten.
 - **Where the food is,** west to east. Red marks a part of the world with two or fewer things to eat.
+- **Click a kind** (Fruit, say) for its objects, each with its picture and how many there are, and click one to analyse it.
+
+### Analyse
+
+What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].
+
+**Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 
 # Add-ons
 

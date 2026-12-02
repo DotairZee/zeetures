@@ -45,7 +45,7 @@ float edibleScent(Agent* a);
 float edibleNow(Agent* a);
 
 // What one of an object's scripts gives creatures through its stimuli, read
-// from the script's own text (the Health Kit's Analyse page): each STIM with
+// from the script's own text (the Ecology Kit's Analyse page): each STIM with
 // its chemicals and amounts, who receives it, and whether it is given only
 // in some pose or under another condition.
 struct ScriptStimulus {
