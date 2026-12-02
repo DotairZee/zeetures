@@ -1205,7 +1205,13 @@ Its mind's own inherited settings: teal for how fast it learns, how decisive and
 
 ### Details
 
-Every living creature in a row: name, kind, age, health, pregnancy, what it is doing, and where. Click a heading to sort by it. Click a row to select that creature, or Go at the start of the row to look at it. A long list scrolls.
+Every living creature in a row. Click a heading to sort by it. Click a row to select that creature, or Go at the start of the row to look at it. A long list scrolls.
+
+- **Show Norns, Grendels, Ettins:** untick a species to leave it out of the list. The numbers say how many of each there are.
+- **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, illness and pregnancy. You can add what it is doing, whether it is awake, its weakest organ, what it is immune to, its generation, parents, children, words known, mood, its strongest need, and any need on its own (hunger, sleepiness, stress and the rest). **The usual columns** puts the first set back.
+- **Illness** names what it is ill with, in orange, or says "well". A grendel's row says which germs it carries.
+- **Life stage and Age** sort differently. Each creature grows up at its own pace, so two creatures the same age in days can be at different stages.
+- The species and columns you choose are kept with the world.
 
 ### Alarms
 
