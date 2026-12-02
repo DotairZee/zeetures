@@ -54,6 +54,7 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 - **Places:** press + beside Places on the Favourites toolbar to name the spot you are looking at (six at most), and choose it from the list to go back. Camera > Remove Favourite Place takes one off.
 - **Smooth scrolling** (File > Preferences > Display): the view glides to places and creatures instead of jumping.
 - **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
+- **Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
 - **Tooltips for objects** (File > Preferences > Display): names whatever the hand rests on.
 
 ## Worlds and saving
@@ -206,7 +207,7 @@ The eye is its own: a norn's round pupil, a grendel's slit, an ettin's coarse si
 
 File > Preferences gathers the settings in one window, in six sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own, and a new world starts with them all as they come. Only which world opens at launch, the updates, and whether words carry across all worlds are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature frame rate, smooth scrolling, scroll bars, tooltips for objects, full screen, and the toolbars and their text labels.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, scroll bars, tooltips for objects, full screen, and the toolbars and their text labels.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature itself, its own bubbles, and its name in the title, and its size; whether heads follow the hand, babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and the experimental way of learning to talk (see [[Learning to talk (experimental)]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; Zeetures's recommended breed packs; and your Creatures 2 folder.

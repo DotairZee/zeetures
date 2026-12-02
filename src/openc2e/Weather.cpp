@@ -1381,6 +1381,27 @@ float s_rainPlaying = 0;
 
 // ---- public -----------------------------------------------------------------
 
+// (frameRate: 0 every frame, else that many steps a second; -1 not yet read)
+static int s_frameRate = -1;
+static const int s_frameRates[] = {0, 30, 20, 15, 12, 10};
+
+int frameRate() {
+	if (s_frameRate < 0) {
+		const char* e = devenv("OPENC2E_WEATHER_FPS");
+		const int want = atoi(e ? e : readPlayerSetting("weather-frame-rate").c_str());
+		s_frameRate = 0;
+		for (int ok : s_frameRates)
+			if (want == ok || (e && want > 0))
+				s_frameRate = want;
+	}
+	return s_frameRate;
+}
+
+void setFrameRate(int rate) {
+	s_frameRate = std::max(0, rate);
+	writePlayerSetting("weather-frame-rate", std::to_string(s_frameRate));
+}
+
 bool on() {
 	if (s_on < 0) {
 		if (const char* e = devenv("OPENC2E_WEATHER"); e && std::string(e) == "0")
@@ -1430,6 +1451,7 @@ void reset() {
 	stage2Reset();
 	s_spell = CLEAR;
 	s_hail = false;
+	s_frameRate = -1; // (each world keeps its own)
 	s_until = 0;
 	s_mix = 0;
 	s_next = -1;
@@ -2904,6 +2926,15 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		dt = 0;
 	else if (world.ticktime > 0)
 		dt *= 100.0f / (float)world.ticktime;
+	// the weather frame rate (Preferences > Display): moved in steps, that
+	// many a second, held still between them (owner, 2026-12-01)
+	if (const int stepsPerSec = frameRate(); stepsPerSec > 0) {
+		static float owed = 0;
+		const float step = 1000.0f / stepsPerSec;
+		owed = std::min(owed + dt, 4 * step);
+		dt = std::floor(owed / step) * step;
+		owed -= dt;
+	}
 	const float sec = dt / 1000.0f;
 	const int vw = surface->getWidth(), vh = surface->getHeight();
 	const int vx = adjustx - P->mx, vy = adjusty - P->my; // the view, in the background's terms

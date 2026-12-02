@@ -1676,6 +1676,23 @@ static void DrawPreferences() {
 				}
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("How often creatures move on screen: the game's own 5 poses a second, or smoothly between them.\nThe world's other objects change about 10 times a second.");
+				// (owner, 2026-12-01: the weather's motion beside the creatures')
+				static const std::pair<int, const char*> wrates[] = {{0, "Every frame (default)"}, {30, "30 per second"}, {20, "20 per second"},
+					{15, "15 per second"}, {12, "12 per second"}, {10, "10 per second (world pace)"}};
+				const int wnow = Weather::frameRate();
+				std::string wshown = fmt::format("{} per second", wnow);
+				for (auto& [r, n] : wrates)
+					if (r == wnow)
+						wshown = n;
+				ImGui::SetNextItemWidth(190);
+				if (ImGui::BeginCombo("Weather frame rate", wshown.c_str())) {
+					for (auto& [r, n] : wrates)
+						if (ImGui::Selectable(n, r == wnow))
+							Weather::setFrameRate(r);
+					ImGui::EndCombo();
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("How often the rain, hail, snow, dust and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
