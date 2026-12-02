@@ -179,6 +179,7 @@ Added 2026-12-02 after a player found that babies learned their first words "pre
 - Woodward, A. L., Markman, E. M., & Fitzsimmons, C. M. (1994). Rapid word learning in 13- and 18-month-olds. *Developmental Psychology, 30*(4), 553-566. [DOI](https://doi.org/10.1037/0012-1649.30.4.553) Infants of about a year learn a new word from several labelings in one sitting: babies need about five hearings.
 - Snow, C. E., & Hoefnagel-Höhle, M. (1978). The critical period for language acquisition: evidence from second language learning. *Child Development, 49*(4), 1114-1128. [DOI](https://doi.org/10.2307/1128751) Older learners pick up a language faster at first: adolescents and youths need the fewest hearings.
 - Vlach, Sandhofer & Kornell (2008), listed under Learning to talk, also informs the learning curve: a word heard again within 15 seconds adds only a third.
+- Oudeyer, Gottlieb & Lopes (2016) and Kidd & Hayden (2015), listed under The mind, also inform the teaching computers' pull (2026-12-02): a young creature is drawn back to a computer while it still teaches it new words, counted in hearings so that the slow to learn keep the pull longer instead of losing it.
 
 ## The brain organ
 

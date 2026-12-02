@@ -910,6 +910,63 @@ void Engine::update() {
 		}
 	}
 
+	// developer aid: OPENC2E_TEST_COMPUTER_PULL="N": at tick 60, up to N awake
+	// children and adolescents (norns) are set down beside the verb computer
+	// (3 3 1); then the presses the computer gets (its word changing) are
+	// counted, and at the quit tick each one's words of the computer's
+	// known before and after (the pull of words still to learn there)
+	if (static const char* k = devenv("OPENC2E_TEST_COMPUTER_PULL"); k && version == 2) {
+		static std::vector<std::pair<AgentRef, int>> moved; // and words of the computer known at the start
+		static bool done = false;
+		static int presses = 0, lastWord = -99;
+		auto* computer = [&]() -> Blackboard* {
+			for (auto& a : world.agents)
+				if (a && a->family == 3 && a->genus == 3 && a->species == 1)
+					return dynamic_cast<Blackboard*>(a.get());
+			return nullptr;
+		}();
+		auto knownOfComputer = [&](oldCreature* oc) {
+			int n = 0;
+			for (size_t i = 0; computer && i < computer->wordCount(); i++)
+				if (knowsWord(oc, (int)computer->wordIdAt(i)))
+					n++;
+			return n;
+		};
+		auto creatureOfAgent = [](Agent* a) -> oldCreature* {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a) : nullptr;
+			return ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		};
+		if (!done && computer && world.tickcount >= 60) {
+			done = true;
+			const int want = std::max(1, atoi(k));
+			int i = 0;
+			for (auto& a : world.agents) {
+				oldCreature* oc = creatureOfAgent(a.get());
+				if (!oc || a->genus != 1 || !oc->isAlive() || oc->isAsleep() || ((int)oc->getStage() != 1 && (int)oc->getStage() != 2))
+					continue;
+				float x = computer->x - 60 + 70 * i, y = computer->y + computer->getHeight() - a->getHeight() - 2;
+				a->moveTo(x, y);
+				moved.push_back({AgentRef(a), knownOfComputer(oc)});
+				fmt::print("* COMPUTER PULL set down unid {} stage {} at {:.0f},{:.0f}; knows {} of its {} words\n", a->getUNID(), (int)oc->getStage(), x, y,
+					moved.back().second, computer->wordCount());
+				if (++i >= want)
+					break;
+			}
+		}
+		if (computer && computer->var[0].hasInt()) {
+			int w = computer->var[0].getInt();
+			if (lastWord != -99 && w != lastWord)
+				presses++;
+			lastWord = w;
+		}
+		if (const char* q = devenv("OPENC2E_TEST_QUIT_AFTER_TICKS"); q && done && world.tickcount + 1 == (unsigned int)atoi(q)) {
+			fmt::print("* COMPUTER PULL {} presses in {} ticks\n", presses, world.tickcount - 60);
+			for (auto& [ref, before] : moved)
+				if (oldCreature* oc = creatureOfAgent(ref.get()))
+					fmt::print("* COMPUTER PULL unid {} stage {}: knew {}, now knows {} of its words; at {:.0f}\n", ref->getUNID(), (int)oc->getStage(), before, knownOfComputer(oc), ref->x);
+		}
+	}
+
 	// developer aid: OPENC2E_TEST_TYPE="N,words": at tick N the hand goes beside
 	// the selected creature (or the first creature) and the words are typed
 	// through the engine's own key handlers, then Enter: the hand's speech

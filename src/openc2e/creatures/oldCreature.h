@@ -160,6 +160,10 @@ class oldCreature : public Creature {
 	// (engine.wordlist), how familiar it is, 0-255 (known at WORD_KNOWN); see
 	// CreatureSpeech.h. Empty until the first word is heard.
 	std::vector<unsigned char> vocab;
+	// a teaching machine's hearings that moved on a word it did not know yet,
+	// since the mind last looked, and the machine's category (the mind's
+	// curiosity about words still to learn there: MindPerception; not saved)
+	int machineWordHearings = 0, machineWordCategory = -1;
 	// and, under the experimental language system (Language.h), what else it
 	// remembers of each word: how settled, its guessed meaning, when heard
 	LanguageMemory lang;

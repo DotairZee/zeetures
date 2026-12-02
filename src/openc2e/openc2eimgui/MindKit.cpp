@@ -423,6 +423,8 @@ void ChoosingPage(const MindView& v) {
 			why = "a step on its way somewhere";
 		else if (op.travel)
 			why = "going to where it last saw one";
+		else if (op.words > 0.0f && op.words >= 0.5f * op.novelty && op.words >= 0.5f * std::max(0.0f, op.want))
+			why = "still learning words there";
 		else if (op.tried == 0)
 			why = "never tried: curious what it does";
 		else if (top >= 0)

@@ -679,6 +679,25 @@ struct Params {
 	// Pressing survival needs quiet curiosity: at the strongest survival need
 	// s, novelty is scaled by 1 - survivalCuriosityDamp * s.
 	float survivalCuriosityDamp = 0.8f;
+	// Curiosity about words still to learn (a player, 2026-11-30: the young
+	// rarely use the learning computer by themselves; it should draw them,
+	// "slow to learn" or not; owner: build it). A teaching machine's
+	// hearings that moved on a word it did not know yet (MindPerception::
+	// wordHearings) are learning progress at that kind of thing (Oudeyer,
+	// Gottlieb & Lopes 2016; Kidd & Hayden 2015), counted in hearings, not in
+	// how much was learned, so a slow learner keeps the pull longer rather
+	// than losing it. wordProgress (0-1) rises with each press that taught
+	// something new and falls with each that taught nothing; pressing or
+	// pulling that kind of thing is worth wordCuriosity x wordProgress x the
+	// life stage's weight (machines teach babies little; the grown have
+	// less to learn), raised by boredom and a curious temper like all
+	// curiosity, quieted by a pressing need.
+	float wordCuriosity = 0.18f;
+	// before it has pressed a kind of teaching machine (or since its record
+	// faded away), one in sight with words still new to it counts as this
+	// much progress: a thing that talks is worth finding out about
+	float wordPrior = 0.5f;
+	float wordProgressRise = 0.4f, wordProgressFall = 0.6f;
 
 	Params() {
 		weights.fill(1.0f);
@@ -760,6 +779,7 @@ struct Candidate {
 	float want; // predicted drop in D
 	float novelty;
 	float score;
+	float words = 0; // of the novelty: curiosity about words still to learn there
 	int seekCategory = -1; // >= 0: travelling toward where this category was last seen
 	bool chain = false; // a step toward something else (changing floors): no drive learning
 	bool scent = false; // following food smell
@@ -1078,6 +1098,7 @@ class HomeostatMind : public CreatureMind {
 			temperamentApplied = false;
 		}
 		applyTemperament(p.temperament, p.mindGenes, p.creatureId);
+		noteWordHearings(p);
 		MindOutput out = tickChoose(p);
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
@@ -1134,6 +1155,7 @@ class HomeostatMind : public CreatureMind {
 			o.who = c.who;
 			o.want = c.want;
 			o.novelty = c.novelty;
+			o.words = c.words;
 			o.score = c.score;
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++)
 				o.ease[i] = viewEase[k][i];
@@ -1961,6 +1983,8 @@ class HomeostatMind : public CreatureMind {
 		for (float f : habituation)
 			s += fmt::format(" {:.4g}", f);
 		s += "\n";
+		for (auto& [category, wp] : wordProgress)
+			s += fmt::format("wordprogress {} {:.4g}\n", category, wp);
 		for (auto& [key, e] : expectations) {
 			// (one never tried and with nothing in it is not written: as
 			// good as absent)
@@ -2055,7 +2079,13 @@ class HomeostatMind : public CreatureMind {
 			l >> what;
 			if (what == "statever")
 				l >> version;
-			else if (what == "prior") {
+			else if (what == "wordprogress") {
+				int category;
+				float wp;
+				l >> category >> wp;
+				if (l && category >= 0)
+					wordProgress[category] = std::clamp(wp, 0.0f, 1.0f);
+			} else if (what == "prior") {
 				int category, decision;
 				float prior;
 				l >> category >> decision >> prior;
@@ -2347,7 +2377,7 @@ class HomeostatMind : public CreatureMind {
 			return;
 		std::map<std::string, float*> known = {{"hungerPatience", &prm.hungerPatience}, {"travelHalf", &prm.travelHalf},
 			{"floorChangeDistance", &prm.floorChangeDistance}, {"routeMaxCost", &prm.routeMaxCost}, {"seekDistanceCost", &prm.seekDistanceCost},
-			{"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn},
+			{"wordCuriosity", &prm.wordCuriosity}, {"wordPrior", &prm.wordPrior}, {"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn},
 			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead}};
 		std::stringstream ss(env);
@@ -2379,6 +2409,53 @@ class HomeostatMind : public CreatureMind {
 	int activeInstincts = 0, dormantInstincts = 0;
 	std::vector<std::pair<std::string, float>> brainSettings; // BrainProfiles: applied in applyTemperament
 	int pendingNovelty = 0; // MindOutput::noveltyOutcome, for the next tick
+	// curiosity about words still to learn (prm.wordCuriosity): progress at
+	// each kind of teaching machine (category, 0-1, saved), and its latest
+	// press: the new-word hearings that came of it (the machine speaks a
+	// little after the press), settled wordPressWindow mind ticks after it
+	std::map<int, float> wordProgress;
+	struct WordPress {
+		unsigned int at = 0;
+		int hearings = 0;
+		bool pending = false;
+	};
+	std::map<int, WordPress> wordPresses;
+	static constexpr unsigned int wordPressWindow = 30;
+	void settleWordPress(int category, WordPress& w) {
+		// two new-word hearings (a press says its word twice) is full progress
+		const float rate = std::min(1.0f, w.hearings / 2.0f);
+		float& wp = wordProgress[category];
+		wp += (rate > wp ? prm.wordProgressRise : prm.wordProgressFall) * (rate - wp);
+		if (wp < 0.02f)
+			wordProgress.erase(category);
+		w.hearings = 0;
+		w.pending = false;
+	}
+	void noteWordHearings(const MindPerception& p) {
+		const bool pressing = inEpisode && current.category >= 0 && (current.decision == 1 || current.decision == 2);
+		if (p.wordHearings > 0 && p.wordHearingsCategory >= 0) {
+			const int category = p.wordHearingsCategory;
+			WordPress& w = wordPresses[category];
+			if ((pressing && current.category == category) || w.pending)
+				w.hearings += p.wordHearings;
+			else {
+				// taught while near it, another pressing: a little drawn too
+				const float rate = std::min(1.0f, p.wordHearings / 2.0f);
+				float& wp = wordProgress[category];
+				if (rate > wp)
+					wp += 0.5f * prm.wordProgressRise * (rate - wp);
+			}
+		}
+		for (auto& [category, w] : wordPresses)
+			if (w.pending && p.tick >= w.at && p.tick - w.at > wordPressWindow)
+				settleWordPress(category, w);
+	}
+	// the life stage's weight for curiosity about words (machines teach
+	// babies little; the grown have little left to learn)
+	static float wordStageWeight(int stage) {
+		static const float w[7] = {0.3f, 1.0f, 1.0f, 0.6f, 0.3f, 0.2f, 0.1f};
+		return stage >= 0 && stage < 7 ? w[stage] : 0.3f;
+	}
 	// inborn nudges (Params::innateNudge): from instincts that name no drive
 	struct Nudge {
 		std::string signature;
@@ -2934,6 +3011,11 @@ class HomeostatMind : public CreatureMind {
 		float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[SUFFOCATE], d[THIRST]});
 		float curiosity = seasonalCuriosity * prm.curiosity * (1.0f + prm.boredomCuriosityGain * d[BORED]) * std::clamp(1.0f + 10.0f * valence, 0.2f, 1.5f)
 			* (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f));
+		// the teaching machines in sight with words still new to it
+		std::map<int, float> newWordsAt;
+		for (auto& s : p.visible)
+			if (s.newWords > 0.0f)
+				newWordsAt[s.category] = std::max(newWordsAt[s.category], s.newWords);
 		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr) {
 			// what smells of poison is never eaten (a grendel's single bite of
 			// the game's cyanide berries was enough to collapse it)
@@ -3007,6 +3089,16 @@ class HomeostatMind : public CreatureMind {
 				c.novelty = curiosity / std::sqrt(1.0f + known);
 			else
 				c.novelty = curiosity * std::min(prm.lpMax, record->progress() / prm.lpScale);
+			// curiosity about words still to learn there (prm.wordCuriosity), with
+			// curiosity's boredom, temper and needs (against the default scale)
+			// (only while the machine in sight still has words new to it)
+			if (category >= 0 && (decision == 1 || decision == 2))
+				if (auto nw = newWordsAt.find(category); nw != newWordsAt.end() && nw->second > 0.0f) {
+					auto it = wordProgress.find(category);
+					const float progress = it != wordProgress.end() ? it->second : prm.wordPrior;
+					c.words = prm.wordCuriosity * wordStageWeight((int)p.stage) * progress * std::clamp(curiosity / 0.02f, 0.3f, 2.0f);
+					c.novelty += c.words;
+				}
 			c.score = c.want + c.novelty - prm.distanceCost * distance;
 			if (category >= 0 && category < (int)habituation.size()) {
 				// 4. habituation scales the pull of an object
@@ -5578,6 +5670,13 @@ class HomeostatMind : public CreatureMind {
 
 	// 1 and 2: reward and learning at the end of an episode.
 	void endEpisode(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, const char* why, bool stalled = false) {
+		// a press of a kind of thing: what it taught is settled a little later
+		// (noteWordHearings)
+		if (current.category >= 0 && (current.decision == 1 || current.decision == 2)) {
+			WordPress& w = wordPresses[current.category];
+			w.pending = true;
+			w.at = p.tick;
+		}
 		if (current.decision == prm.eatDecision && current.category >= 0 && felt[HUNGER] < -0.05f)
 		{
 			rememberFood(p.x, p.y, p.tick, 1.0f, true, current.category); // a meal here eased hunger

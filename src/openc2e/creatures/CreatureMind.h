@@ -73,6 +73,9 @@ struct SeenAgent {
 	bool ill = false; // ill (Disease.h): tended like the young (owner, 2026-11-21)
 	bool poisoned = false; // heavy metals over 50 (Exposure.h): tended too
 	float pain = 0; // its Pain drive, 0-1, as a carer can see it hurting
+	// a teaching machine (the world's computers): the share of the words it
+	// shows that this creature does not know yet, 0-1 (0 for anything else)
+	float newWords = 0;
 };
 
 // An instinct from the genome, translated into neutral terms (see
@@ -252,6 +255,11 @@ struct MindPerception {
 	// the hand has just said "yes" (+) or "no" (-) to it, a word it knows:
 	// praise or blame as a pat or slap, less strongly (0 none)
 	float wordPraise = 0;
+	// a teaching machine's hearings that moved on a word it did not know yet,
+	// since the last tick, and that machine's category (-1 none): curiosity
+	// about words still to learn there (a player, 2026-11-30: the young should
+	// use the learning computer more by themselves, "slow to learn" or not)
+	int wordHearings = 0, wordHearingsCategory = -1;
 	// the chemicals this genome rewards and punishes learning with (those
 	// its decision lobe's first two chemical slots take: 52 and 53 in the
 	// game's genomes)
@@ -314,6 +322,7 @@ struct MindView {
 		std::string who; // a particular creature (moniker), or empty
 		float want = 0; // how much it expects its needs to ease
 		float novelty = 0; // the pull of the untried
+		float words = 0; // of which: curiosity about words still to learn there
 		float score = 0;
 		std::array<float, 17> ease{}; // want, split among the needs it eases
 		int tried = 0; // times it has done this to this kind of thing

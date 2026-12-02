@@ -17,6 +17,7 @@
  *
  */
 
+#include "Blackboard.h"
 #include "Weather.h"
 #include "Profile.h"
 #include "common/devenv.h"
@@ -1046,6 +1047,9 @@ MindPerception oldCreature::buildPerception() {
 	p.electrophile = Lightning::electrophile(parentagent);
 	p.plantEater = Lightning::plantEater(parentagent);
 	p.brainDaze = BrainOrgan::daze(this);
+	p.wordHearings = machineWordHearings;
+	p.wordHearingsCategory = machineWordCategory;
+	machineWordHearings = 0;
 	p.brainLearning = BrainOrgan::learning(this);
 	p.stressLearning = BrainOrgan::stressLearning(this);
 	p.brainSymptoms = BrainOrgan::symptoms(this);
@@ -1081,6 +1085,19 @@ MindPerception oldCreature::buildPerception() {
 			activatable = true;
 		SeenAgent sa{(int)i, a, std::hypot(ax - cx, ay - cy), ax, ay, edibleNow(a.get()), reachable, activatable};
 		sa.carryable = engine.version > 2 || (a->attr & 1); // C2 attr 1: creatures may pick it up
+		// a teaching machine: how many of its words are still new to it
+		if (auto* bb = dynamic_cast<Blackboard*>(a.get()); bb && activatable && engine.version == 2) {
+			int n = 0, unknown = 0;
+			for (size_t w = 0; w < bb->wordCount(); w++) {
+				const unsigned int id = bb->wordIdAt(w);
+				if (id >= engine.wordlist.size() || bb->wordTextAt(w).empty())
+					continue;
+				n++;
+				if (id >= vocab.size() || vocab[id] < WORD_KNOWN)
+					unknown++;
+			}
+			sa.newWords = n > 0 ? (float)unknown / n : 0.0f;
+		}
 		// another creature: who it is and what this one feels about it
 		if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && engine.version == 2)
 			if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature())) {

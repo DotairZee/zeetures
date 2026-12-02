@@ -835,7 +835,20 @@ void hearMachineWord(Agent* machine, int word, bool aloud) {
 			Language::Hearing h;
 			h.speaker = machine;
 			h.source = Language::FROM_MACHINE;
+			const int before = (size_t)word < c->vocab.size() ? c->vocab[word] : 0;
 			hearWord(c, word, HEAR_MACHINE, h);
+			// a word moved on that it did not know: what draws the young back
+			// to a teaching machine (counted in hearings, not in how much,
+			// so the slow to learn are drawn as much: MindPerception)
+			if (before < WORD_KNOWN && (size_t)word < c->vocab.size() && c->vocab[word] > before) {
+				c->machineWordHearings++;
+				c->machineWordCategory = machine->category;
+				// developer aid: OPENC2E_WATCH_TEACHING lists each of these
+				static const bool watchTeaching = devenv("OPENC2E_WATCH_TEACHING") != nullptr;
+				if (watchTeaching)
+					fmt::print("* TEACHING {} {} {} word {} stage {} unid {}: {} -> {}\n", (int)machine->family, (int)machine->genus, machine->species, word, (int)c->getStage(),
+						a->getUNID(), before, (int)c->vocab[word]);
+			}
 			// being taught, it says the word back: in its own tongue until it
 			// has learned it, then the word itself (as C2's creatures repeat
 			// what the machine shows)
