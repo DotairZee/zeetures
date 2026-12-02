@@ -5,6 +5,7 @@
 #include "C2ToolBar.h"
 
 #include "C2KitsInternal.h"
+#include "HelpWindow.h"
 #include "Hatchery.h"
 #include "AgentInjector.h"
 #include "ChemicalNamesManager.h"
@@ -388,6 +389,48 @@ const std::vector<std::pair<std::string, std::vector<int>>>& KitChemicalGroups()
 	return s_chemnames.getChemicalGroups();
 }
 
+std::string KitChemicalGroupsOf(int chem) {
+	std::vector<std::string> in;
+	for (auto& [group, members] : KitChemicalGroups())
+		if (group != "All" && std::find(members.begin(), members.end(), chem) != members.end())
+			in.push_back(group);
+	std::string out;
+	for (size_t i = 0; i < in.size(); i++)
+		out += (i == 0 ? "" : i + 1 < in.size() ? ", " : in.size() > 2 ? ", and " : " and ") + in[i];
+	return out;
+}
+
+// Signposts to the Help (owner, 2026-12-02, from a player's stream: the
+// Chemicals and Illness topics answered what they had looked up outside the
+// game, and nothing in the kits pointed to them)
+void KitHelpSign(const char* topic) {
+	ImGui::SameLine();
+	ImGui::PushID(topic);
+	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(70, 60, 36, 255));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(120, 100, 52, 255));
+	ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 225, 140, 255));
+	bool open = ImGui::SmallButton("?");
+	ImGui::PopStyleColor(3);
+	// developer aid: OPENC2E_WATCH_HELP_SIGNS prints where each sign is drawn
+	// (whenever it moves), for OPENC2E_TEST_UI_CLICKS, and each one clicked
+	if (static const bool watch = devenv("OPENC2E_WATCH_HELP_SIGNS") != nullptr; watch) {
+		static std::map<std::string, std::pair<int, int>> told;
+		ImVec2 mid = (ImGui::GetItemRectMin() + ImGui::GetItemRectMax()) / 2.0;
+		std::pair<int, int> at((int)mid.x, (int)mid.y);
+		if (told[topic] != at) {
+			told[topic] = at;
+			fmt::print("* HELP SIGN \"{}\" at {},{}\n", topic, at.first, at.second);
+		}
+		if (open)
+			fmt::print("* HELP SIGN \"{}\" clicked\n", topic);
+	}
+	if (open)
+		OpenHelpTopic(topic);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Help: %s", topic);
+	ImGui::PopID();
+}
+
 bool KitNeedsCreature() {
 	if (KitCreature())
 		return true;
@@ -461,9 +504,11 @@ void KitBar(float level, const char* label, float width, bool need) {
 	ImGui::Dummy(ImVec2(width, h));
 }
 
-void KitHeading(const char* text) {
+void KitHeading(const char* text, const char* helpTopic) {
 	ImGui::Spacing();
 	ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "%s", text);
+	if (helpTopic)
+		KitHelpSign(helpTopic);
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float w = ImGui::GetContentRegionAvail().x;
 	ImGui::GetWindowDrawList()->AddLine(p + ImVec2(0, -2), p + ImVec2(w, -2), IM_COL32(255, 225, 140, 60));

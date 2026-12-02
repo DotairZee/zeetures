@@ -51,6 +51,12 @@ Agent* KitCreatureAgent();
 // ChemGroups (with "All" first).
 const std::vector<std::string>& KitChemicalNames();
 const std::vector<std::pair<std::string, std::vector<int>>>& KitChemicalGroups();
+// the groups a chemical is in, but All ("Digestive and Medicinal"), for
+// finding it in the Science Kit
+std::string KitChemicalGroupsOf(int chem);
+// a small "?" that opens the Help at a topic ("Chemicals"), as named in
+// data/help/help-topics.md; on the same line as what is before it
+void KitHelpSign(const char* topic);
 
 // For pages that need a creature: when none is selected, says so and
 // returns false.
@@ -68,8 +74,9 @@ void KitBar(float level, const char* label, float width = 192, bool need = false
 // The kits' own look (one style for every page; no C2 panel art):
 // green, amber or red for a level 0-1 (a need is good when low)
 ImU32 KitLevelColor(float level, bool need = false);
-// a section heading: warm text with a faint rule under it
-void KitHeading(const char* text);
+// a section heading: warm text with a faint rule under it, and a "?" to a
+// help topic beside it if one is named
+void KitHeading(const char* text, const char* helpTopic = nullptr);
 // a temperament trait's bar in its own color (Owner's Kit, Temperament page)
 void TraitBar(int trait, int percent, const char* label, float width);
 // a reading in a small panel: heading, the value large with its unit, a

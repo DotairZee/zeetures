@@ -1014,14 +1014,7 @@ static ChemKind chemKind(int chem) {
 // finding it there (a player looked for Dehydrogenase under Immune, from
 // "medicine or immune system")
 static std::string chemGroupsOf(int chem) {
-	std::vector<std::string> in;
-	for (auto& [group, members] : KitChemicalGroups())
-		if (group != "All" && std::find(members.begin(), members.end(), chem) != members.end())
-			in.push_back(group);
-	std::string out;
-	for (size_t i = 0; i < in.size(); i++)
-		out += (i == 0 ? "" : i + 1 < in.size() ? ", " : in.size() > 2 ? ", and " : " and ") + in[i];
-	return out;
+	return KitChemicalGroupsOf(chem);
 }
 
 static ImU32 chemColor(ChemKind k) {

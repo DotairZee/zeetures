@@ -98,6 +98,105 @@ static float organHealth(c2Creature* c, int i) {
 	return start > 0 ? std::clamp(o->getShortTermLifeforce() / start, 0.0f, 1.0f) : 1.0f;
 }
 
+// ---- the illness card ------------------------------------------------------------
+
+static std::string chemNamed(int chem) {
+	const auto& names = KitChemicalNames();
+	return chem >= 0 && chem < (int)names.size() ? names[chem] : fmt::format("chemical {}", chem);
+}
+
+static std::string listOf(const std::vector<std::string>& items) {
+	std::string out;
+	for (size_t i = 0; i < items.size(); i++)
+		out += (i == 0 ? "" : i + 1 < items.size() ? ", " : items.size() > 2 ? ", and " : " and ") + items[i];
+	return out;
+}
+
+// Under each illness (owner, 2026-12-02, from a player's stream: "Strain B"
+// explained nothing, and the antibody's number was only in a hover): how it
+// works, so the player can work out a medicine from the Doctor page and the
+// Ecology Kit's Analyse readings. It never names a cure. What the body does
+// is read from the creature's own genes (Disease::defenceAgainst), so the
+// card is right for any breed; the symptom is what the germ itself makes.
+static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::Illness& ill, float W) {
+	const int antigen = 248 + s.antigen, antibody = 240 + s.antigen;
+	Disease::Defence d;
+	if (auto g = c->getGenome())
+		d = Disease::defenceAgainst(*g, s.antigen);
+	std::string longest = KitAgeText(Disease::longestIllnessTicks(), false);
+	if (size_t z = longest.find(" 0 parts"); z != std::string::npos)
+		longest.erase(z);
+	// the chemicals it names, with where the Science Kit lists them
+	std::vector<int> named = {s.toxin, antigen, antibody};
+	for (int ch : d.alsoMakes)
+		named.push_back(ch);
+	for (int ch : d.quickens)
+		named.push_back(ch);
+	for (int ch : d.slows)
+		named.push_back(ch);
+
+	std::string symptom = Disease::symptomOf(s);
+	symptom[0] = (char)std::toupper((unsigned char)symptom[0]);
+	std::string body = fmt::format("{}, from {}, which the germs make.", symptom, chemNamed(s.toxin));
+	std::vector<std::string> also;
+	for (int ch : d.alsoMakes)
+		if (ch != s.toxin)
+			also.push_back(chemNamed(ch));
+	if (!also.empty())
+		body += fmt::format(" Fighting them makes {} as well{}.", listOf(also), std::find(d.alsoMakes.begin(), d.alsoMakes.end(), 235) != d.alsoMakes.end() && s.toxin != 235 ? ", so it may run warm" : "");
+
+	std::string germ = d.antibody ? fmt::format("{}, fought by {}. It is over when {} reaches {}, the full bar above, or after {} at most.", chemNamed(antigen), chemNamed(antibody), chemNamed(antibody), Disease::antibodyToRecover(), longest)
+								  : fmt::format("{}. Its genes make no {}, so only time ends it: {} at most.", chemNamed(antigen), chemNamed(antibody), longest);
+
+	std::string recovery;
+	if (d.antibody) {
+		std::vector<std::string> fast, slow;
+		for (int ch : d.quickens)
+			fast.push_back(chemNamed(ch));
+		for (int ch : d.slows)
+			slow.push_back(chemNamed(ch));
+		if (!fast.empty())
+			recovery = fmt::format("Its body makes {} faster with {} in its blood. ", chemNamed(antibody), listOf(fast));
+		if (!slow.empty())
+			recovery += fmt::format("{} slow{} it. ", listOf(slow), slow.size() == 1 ? "s" : "");
+		recovery += "None is made while it is out of energy, so keep it fed.";
+	}
+
+	ImGui::PushID(ill.strain);
+	KitBeginCard("illness card", ImVec2(W, 0));
+	if (ImGui::BeginTable("card", 2, ImGuiTableFlags_SizingFixedFit)) {
+		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, 74);
+		ImGui::TableSetupColumn("text", ImGuiTableColumnFlags_WidthFixed, W - 74 - 40);
+		auto row = [](const char* label, const std::string& text) {
+			if (text.empty())
+				return;
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "%s", label);
+			ImGui::TableNextColumn();
+			ImGui::TextWrapped("%s", text.c_str());
+		};
+		row("Symptom", body);
+		row("Germ", germ);
+		row("Recovery", recovery);
+		ImGui::EndTable();
+	}
+	KitEndCard();
+	if (ImGui::IsItemHovered()) {
+		std::vector<std::string> where;
+		std::vector<int> seen;
+		for (int ch : named) {
+			if (std::find(seen.begin(), seen.end(), ch) != seen.end())
+				continue;
+			seen.push_back(ch);
+			std::string groups = KitChemicalGroupsOf(ch);
+			where.push_back(groups.empty() ? chemNamed(ch) : fmt::format("{} (under {})", chemNamed(ch), groups));
+		}
+		ImGuiUtils::SetTooltip("In the Science Kit's Biochemistry and Syringe: %s.\nThe Doctor page and the Ecology Kit's Analyse page show what each thing gives.", listOf(where).c_str());
+	}
+	ImGui::PopID();
+}
+
 static void FitnessPage() {
 	if (!KitNeedsCreature())
 		return;
@@ -166,10 +265,11 @@ static void FitnessPage() {
 	}
 
 	// illness (Disease.h; owner, 2026-11-21): what it has, how far its
-	// antibodies have come, what it is immune to, or what a grendel carries
+	// antibodies have come, what it is immune to, or what a grendel carries;
+	// under each illness, its card (owner, 2026-12-02)
 	if (c->isAlive() && world.history && !Disease::strains().empty()) {
 		std::string mon = world.history->findMoniker(c->getGenome());
-		KitHeading("Illness");
+		KitHeading("Illness", "Illness and medicine");
 		auto ill = Disease::illnessesOf(mon);
 		if (a->genus == 2) {
 			if (const Disease::Strain* s = Disease::strain(Disease::carriedBy(mon)))
@@ -185,10 +285,11 @@ static void FitnessPage() {
 			unsigned int ticks = world.worldtickcount >= i.since ? world.worldtickcount - i.since : 0;
 			std::string howLong = KitAgeText(ticks, false);
 			KitNoteColored(ImVec4(1, 0.75f, 0.45f, 1), "Ill with %s for %s.", s->name().c_str(), howLong.c_str());
-			float ab = c->getChemical((unsigned char)(240 + s->antigen)) / 90.0f;
+			float ab = c->getChemical((unsigned char)(240 + s->antigen)) / (float)Disease::antibodyToRecover();
 			KitBar(std::min(1.0f, ab), fmt::format("antibodies {:.0f}%", std::min(1.0f, ab) * 100).c_str(), W);
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Its body makes antibody %d against the germs' antigen; at 100%% the illness is over.\nWarmth, food and vitamin C help it along.", s->antigen);
+				ImGuiUtils::SetTooltip("Antibody %d against the germs' Antigen %d: %d of the %d it needs. At 100%% the illness is over.", s->antigen, s->antigen, (int)c->getChemical((unsigned char)(240 + s->antigen)), Disease::antibodyToRecover());
+			IllnessCard(c, *s, i, W);
 		}
 		if (a->genus != 2) {
 			std::string immune;
@@ -253,6 +354,8 @@ static void DrivesPage() {
 // ---- Doctor ----------------------------------------------------------------------
 
 static void DoctorPage() {
+	ImGui::TextDisabled("How illness works, and how medicines help:");
+	KitHelpSign("Illness and medicine");
 	KitCobShelf("Medicine", "Click a medicine to see what it is.", "{} added. Encourage your creature to take it.");
 }
 

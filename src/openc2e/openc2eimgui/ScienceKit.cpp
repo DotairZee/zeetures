@@ -399,6 +399,7 @@ static void BiochemistryPage() {
 				group = (int)g;
 		ImGui::EndCombo();
 	}
+	KitHelpSign("Chemicals");
 	ImGui::SameLine();
 	sortByNameCheckbox("bsort");
 	ImGui::SameLine();
@@ -548,6 +549,7 @@ static void SyringePage() {
 					group = (int)g;
 			ImGui::EndCombo();
 		}
+		KitHelpSign("Chemicals");
 		ImGui::SameLine();
 		sortByNameCheckbox("ssort");
 		if (!groups.empty() && ImGui::BeginListBox("##schems", ImVec2(330, 120))) {

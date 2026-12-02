@@ -660,7 +660,8 @@ In the original game, illness could wear down a creature's organs and kill it. Z
 
 ### What helps
 
-- **Warmth, food, and vitamin C** speed recovery.
+- **Food:** the spleen makes the antibodies. It works faster with Amino Acid and Fatty Acid in the blood, which a meal brings, and not at all while the body is out of energy, so a well-fed creature gets better sooner. Warmth and vitamin C do not speed it: vitamin C helps the spleen mend when it has been harmed.
+- **The Health Kit** shows, under each illness, its symptom and the chemical behind it, the germ's antigen and the antibody that fights it, and what speeds recovery. Which medicine helps is yours to work out from there.
 - **Others' care:** the ill give off a scent, and their own kind come to comfort and feed them.
 - **The Doctor page** of the [[Health Kit]] has medicines, each described there.
 - **The light:** carry the ill out of the cave they caught it in.
@@ -1088,7 +1089,8 @@ How a creature's body is, and what to do about it.
 
 - **Overall health:** the health of its weakest organ, the one most likely to kill it if it fails. Rest the pointer on it for how many organs it has and their average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
 - **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
-- **Illness:** what it has, for how long, and how far its antibodies have come, with what it is immune to for now. For a grendel, what it carries.
+- **Illness:** what it has, for how long, and how far its antibodies have come, with what it is immune to for now. For a grendel, what it carries. The **?** beside the heading opens [[Illness and medicine]].
+- **The illness card,** under each illness: its symptom and the chemical the germs make that brings it on (coughing, from Histamine B), the germ's antigen and the antibody that fights it (Antigen 5, fought by Antibody 5), when it will be over, and what speeds recovery. It is read from the creature's own genes, so it is right for any breed. It does not name a cure: the Doctor page and the [[Ecology Kit]]'s Analyse page show what each thing gives, and the rest is for you to work out. Rest the pointer on the card for where the [[Science Kit]] lists each chemical.
 - **Its kind:** for a grendel or an ettin, which kind it is (bulbous, Boney, grouchy, or ettin); rest the pointer on it for its ways and whether it is fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 - **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
 
@@ -1098,7 +1100,7 @@ All seventeen needs as its body makes them. The longer and redder the bar, the s
 
 ### Doctor
 
-A shelf of medicines. Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
+A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 
@@ -1154,11 +1156,11 @@ Every gene in the genome, by organ: reactions, receptors, emitters, half-lives, 
 
 A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical to show it, and click its name under the graph to take it off.
 
-The groups follow the [[Chemicals]] topic: each drive comes with its Increase and Decrease, and All has every chemical. Tick **A-Z** to list a group in alphabetical order; the choice is shared with the Syringe.
+The groups follow the [[Chemicals]] topic: each drive comes with its Increase and Decrease, and All has every chemical. The **?** beside the groups opens that topic, which says what each chemical does. Tick **A-Z** to list a group in alphabetical order; the choice is shared with the Syringe.
 
 ### Syringe
 
-Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page. To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
+Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page (with the same **?** to the [[Chemicals]] topic). To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
 
 ### Bringing back the newly dead
 
