@@ -337,7 +337,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	const float rowH = 40, half = barW / 2, full = 0.25f; // reward that fills half the bar
+	const float rowH = 36, half = barW / 2, full = 0.25f; // reward that fills half the bar
 	float mid = o.x + barX + half;
 	size_t n = v.outcomes.size();
 	for (size_t k = 0; k < n; k++) {
@@ -398,7 +398,7 @@ void ChoosingPage(const MindView& v) {
 	float most = 0.01f;
 	for (auto& op : v.options)
 		most = std::max(most, std::max(0.0f, op.want) + std::max(0.0f, op.novelty));
-	const float barX = 360, barW = 260, rowH = 54;
+	const float barX = 360, barW = 260, rowH = 38; // no blank line between options (54 until 2026-12-01)
 	for (size_t k = 0; k < v.options.size(); k++) {
 		const auto& op = v.options[k];
 		float y = o.y + k * rowH + 6;
@@ -429,7 +429,7 @@ void ChoosingPage(const MindView& v) {
 			why = fmt::format("has eased {} before ({} time{})", NEED_NAMES[top], op.tried, op.tried == 1 ? "" : "s");
 		else
 			why = fmt::format("tried {} time{}; little to gain", op.tried, op.tried == 1 ? "" : "s");
-		dl->AddText(ImVec2(o.x + 26, y + 18), DIM, why.c_str());
+		dl->AddText(ImVec2(o.x + 26, y + 16), DIM, why.c_str());
 		// the bar: the ease split by kind of need, then curiosity in gray
 		float bx = o.x + barX;
 		float kinds[4] = {0, 0, 0, 0};
@@ -795,16 +795,16 @@ void MoodPage(const MindView& v) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float axisW = 74; // room for the y axis's labels
 	ImVec2 o = ImGui::GetCursorScreenPos() + ImVec2(axisW, 6);
-	const float W = 600, H = 220;
-	// the y axis: how content, 0-100%
-	for (int g = 0; g <= 4; g++) {
+	const float W = 600, H = 110; // half the height it was (owner, 2026-12-01)
+	// the y axis: how content, 0-100% (labelled every 50%, so the labels fit)
+	for (int g = 0; g <= 4; g += 2) {
 		std::string t = fmt::format("{}%", g * 25);
 		ImVec2 ts = ImGui::CalcTextSize(t.c_str());
 		dl->AddText(ImVec2(o.x - ts.x - 6, o.y + H * (1 - g / 4.0f) - ts.y / 2), DIM, t.c_str());
 	}
 	const char* axis = "content";
 	ImVec2 as = ImGui::CalcTextSize(axis);
-	dl->AddText(ImVec2(o.x - as.x - 6, o.y + H / 2 + 12), DIM, axis);
+	dl->AddText(ImVec2(o.x - as.x - 6, o.y + H * 0.75f - as.y / 2), DIM, axis);
 	dl->AddRectFilled(o, o + ImVec2(W, H), IM_COL32(30, 33, 41, 255));
 	for (int g = 1; g < 4; g++)
 		dl->AddLine(o + ImVec2(0, H * g / 4), o + ImVec2(W, H * g / 4), IM_COL32(48, 52, 64, 255));
@@ -833,6 +833,26 @@ void MoodPage(const MindView& v) {
 	ImVec2 ns = ImGui::CalcTextSize("now");
 	dl->AddText(o + ImVec2(W - ns.x, H + 20), DIM, "now");
 	ImGui::Dummy(ImVec2(axisW + W, H + 46));
+}
+
+// a bulleted list in columns, read down each one (the Words tab's lists,
+// so the tab is not so tall: owner, 2026-12-01)
+void ColumnList(const char* id, const std::vector<std::string>& items, int cols) {
+	if (items.empty())
+		return;
+	cols = std::max(1, std::min(cols, (int)items.size()));
+	size_t rows = (items.size() + cols - 1) / cols;
+	if (!ImGui::BeginTable(id, cols, ImGuiTableFlags_SizingFixedFit))
+		return;
+	for (size_t r = 0; r < rows; r++) {
+		ImGui::TableNextRow();
+		for (int k = 0; k < cols; k++) {
+			ImGui::TableNextColumn();
+			if (size_t i = k * rows + r; i < items.size())
+				ImGui::BulletText("%s", items[i].c_str());
+		}
+	}
+	ImGui::EndTable();
 }
 
 // the experimental language system (creatures/Language.h): what it takes
@@ -920,8 +940,12 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	ImGui::TextUnformatted("The colony's own names for things");
 	if (names.empty())
 		ImGui::TextDisabled("None yet. Creatures with no word for a thing may make one up, and the others take it up.");
+	std::vector<std::string> said;
 	for (size_t i = 0; i < names.size() && i < 16; i++)
-		ImGui::BulletText("%s", fmt::format("\"{}\" for {}: {} creature{}, most {}", names[i].word, names[i].thing, names[i].users, names[i].users == 1 ? "" : "s", names[i].where).c_str());
+		said.push_back(fmt::format("\"{}\" for {}: {}, most {}", names[i].word, names[i].thing, names[i].users, names[i].where));
+	if (!said.empty())
+		KitNote("How many creatures use each name, and where it is said most.");
+	ColumnList("colonynames", said, 2);
 }
 
 // the words it knows, those it is learning, and its own names for things
@@ -945,7 +969,7 @@ void WordsPage(oldCreature* c) {
 		} else
 			learning.push_back({c->vocab[i], w});
 	}
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 560);
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 700); // as wide as the lists' columns (560 until 2026-12-01)
 	ImGui::Text("Words it knows (%d)", n);
 	ImGui::TextDisabled("%s", known.empty() ? "None yet: it speaks its own tongue." : known.c_str());
 	ImGui::Spacing();
@@ -957,17 +981,17 @@ void WordsPage(oldCreature* c) {
 	ImGui::TextDisabled("%s", some.empty() ? "None." : some.c_str());
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Names of its own for things");
-	bool any = false;
+	std::vector<std::string> own;
 	for (auto& [name, for_] : c->ownNames)
 		for (auto& [category, v] : for_) {
 			if (v < 24)
 				continue;
-			any = true;
 			std::string thing = (size_t)(16 + category) < engine.wordlist.size() ? word(16 + category) : std::string();
 			bool knows = ownNameMeans(c, name) == category;
-			ImGui::BulletText("%s", fmt::format("\"{}\": {}{}", name, thing.empty() ? "something" : thing, knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
+			own.push_back(fmt::format("\"{}\": {}{}", name, thing.empty() ? "something" : thing, knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))));
 		}
-	if (!any)
+	ColumnList("ownnames", own, 3);
+	if (own.empty())
 		ImGui::TextDisabled("None yet. Tickle it and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
 	// (experimental: names for particular things, as "mushroom", a kind of
 	// fruit: Language.h; owner, 2026-11-27)
