@@ -66,11 +66,10 @@ TEST(Comfort, ShyReactiveAndYoungGainMost) {
 	for (int stage = 1; stage < 7; stage++)
 		EXPECT_LE(stageWeight(stage), stageWeight(stage - 1)) << "stage " << stage;
 	EXPECT_GT(stageWeight(0), stageWeight(4));
-	// about a friend nearby's step (1 fear) for an average grown creature
-	// with a well-known toy, but only as it plays; never more than a few
-	// times that
-	EXPECT_NEAR(relief(0.8f, 255, 1.0f, stageWeight(4)), 1.0f, 0.05f);
-	EXPECT_LE(relief(1.0f, 255, 2.0f, stageWeight(0)), 4.0f);
+	// five friend-nearby steps (1 fear each) for an average grown creature
+	// with a well-known toy, but only as it plays; never more than 12
+	EXPECT_NEAR(relief(0.8f, 255, 1.0f, stageWeight(4)), 5.1f, 0.05f);
+	EXPECT_FLOAT_EQ(relief(1.0f, 255, 2.0f, stageWeight(0)), 12.0f);
 }
 
 namespace {

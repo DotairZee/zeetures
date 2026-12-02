@@ -47,9 +47,11 @@ const int PAIN_UP = 18, INJURY_UP = 31, PUNISH = 53;
 
 // the fear (chemical units) eased by a well-known toy, for a badly
 // frightened creature of average temperament at weight 1; and the most any
-// one play eases
-const float BASE_RELIEF = 1.5f;
-const float MOST_RELIEF = 4.0f;
+// one play eases (owner, 2026-12-02: five times the first size, which was
+// one friend-nearby step and too small to show against fear's own fading;
+// the cap is about what one of the game's own calming toys gives)
+const float BASE_RELIEF = 7.5f;
+const float MOST_RELIEF = 12.0f;
 // frightened from this much fear (of 255), fully at FEAR_FULL (a fright
 // fades fast: in the test worlds a norn frightened to 160 was mostly down
 // to 40-100 by the time it reached a toy)
@@ -90,11 +92,13 @@ oldCreature* creatureOf(Agent* a) {
 //   * COMFORT CHOICE: after each fright, for each norn, whether it played
 //     with a toy in the first `window` ticks (afraid) and in the last
 //     `window` ticks before the next fright (calm), whether a toy was in
-//     sight then, and its familiarity;
+//     sight then, its familiarity, and how many frightened plays so far
+//     were due comfort (counted with comfort on or off) and were eased;
 //   * COMFORT LESSON: every 6000 ticks, each norn's familiarity with toys
 //     and what it has learned playing with them does to its fear.
 // With it: OPENC2E_NO_COMFORT_OBJECTS=1 (the comparison: no comfort),
-// OPENC2E_COMFORT_SCALE=x (comfort x times as strong), and
+// OPENC2E_COMFORT_SCALE=x (comfort x times the built-in strength, past the
+// cap), and
 // OPENC2E_TEST_COMFORT_HURT=1 (half the norns hurt by every toy they play
 // with: their familiarity should fall away).
 struct Aid {
@@ -120,6 +124,10 @@ struct Aid {
 	};
 	std::map<int, Track> tracks;
 	std::map<int, unsigned int> lastToyPlay; // UNID -> world tick of its last toy stimulus
+	// frightened plays with a toy it knew (relief due, comfort on or off),
+	// and plays that eased its fear, so far, by UNID
+	std::map<int, int> due, eased;
+	std::map<int, unsigned int> lastDue;
 };
 
 Aid& aid() {
@@ -244,6 +252,14 @@ void felt(Agent* creature, oldCreature* c, StimulusEvent& s) {
 		return k ? std::max(0.0f, (float)atof(k)) : 1.0f;
 	}();
 	float r = on() && rested ? scale * relief(fam, fear, temperamentFactor(c->temperament.z), stageWeight((int)c->getStage())) : 0.0f;
+	if (a.on) { // (counted alike with comfort on or off, a step apart)
+		auto ld = a.lastDue.find(unid);
+		if ((ld == a.lastDue.end() || now - ld->second >= STEP_TICKS) &&
+			scale * relief(fam, fear, temperamentFactor(c->temperament.z), stageWeight((int)c->getStage())) >= 0.5f) {
+			a.due[unid]++;
+			a.lastDue[unid] = now;
+		}
+	}
 	int easeFear = units(r), easeStress = units(r * stressShare);
 	easeStress = std::min(easeStress, (int)c->getChemical(CHEM_STRESS));
 	easeFear = std::min(easeFear, fear);
@@ -252,6 +268,8 @@ void felt(Agent* creature, oldCreature* c, StimulusEvent& s) {
 	if (easeFear <= 0 && easeStress <= 0)
 		return;
 	lastComfort[unid] = now;
+	if (a.on && easeFear > 0)
+		a.eased[unid]++;
 	c->subChemical(CHEM_FEAR, (unsigned char)easeFear);
 	c->subChemical(CHEM_STRESS, (unsigned char)easeStress);
 	// felt, as the toy's own effects are: the mind learns it
@@ -351,8 +369,9 @@ void tick() {
 				if (it == a.tracks.end())
 					continue;
 				auto& t = it->second;
-				fmt::print("* COMFORT CHOICE scare {} unid {} stage {} familiarity {:.2f} fear {} afraid: toy seen {} played {} calm: toy seen {} played {} comfort {}\n",
-					a.scares, n.body->getUNID(), t.stage, t.fam, t.afraidFear, t.afraidSeen ? 1 : 0, t.afraidPlay ? 1 : 0, t.calmSeen ? 1 : 0, t.calmPlay ? 1 : 0, on() ? 1 : 0);
+				fmt::print("* COMFORT CHOICE scare {} unid {} stage {} familiarity {:.2f} fear {} afraid: toy seen {} played {} calm: toy seen {} played {} comfort {} due {} eased {}\n",
+					a.scares, n.body->getUNID(), t.stage, t.fam, t.afraidFear, t.afraidSeen ? 1 : 0, t.afraidPlay ? 1 : 0, t.calmSeen ? 1 : 0, t.calmPlay ? 1 : 0, on() ? 1 : 0,
+					a.due[n.body->getUNID()], a.eased[n.body->getUNID()]);
 			}
 		a.tracks.clear();
 		a.scares++;

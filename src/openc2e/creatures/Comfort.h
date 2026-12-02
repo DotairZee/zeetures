@@ -22,14 +22,16 @@
  *  does: a creature that was comforted this way comes to reach for its toy
  *  when afraid. Nothing scripted makes it do so.
  *
- *  The size follows a friend nearby (Relationships.h: fear and stress each
- *  eased by 1 every 5 seconds, all the time the friend is near), but
- *  weaker: a toy eases fear only while the creature is frightened and only
- *  as it plays, at most once every 5 seconds, and then by up to 1 for an
- *  average grown creature that knows its toy well (up to 4 for a shy,
- *  reactive baby). Some of C2's own toys already ease fear by themselves
- *  (their stimuli carry a fear decrease); this comes on top, and grows
- *  with familiarity.
+ *  The size (owner, 2026-12-02): five times one step of a friend nearby
+ *  (Relationships.h: fear and stress each eased by 1 every 5 seconds, all
+ *  the time the friend is near), since that first size was lost against
+ *  fear's own fading. A toy eases fear only while the creature is
+ *  frightened and only as it plays, at most once every 5 seconds: by up to
+ *  about 5 for an average grown creature that knows toys well, and at most
+ *  12 for any (a shy, reactive baby), about what one of C2's own calming
+ *  toys gives. Some of those toys already ease fear by themselves (their
+ *  stimuli carry a fear decrease); this comes on top, and grows with
+ *  familiarity.
  *
  *  Research: Winnicott (1953), Passman & Weisberg (1975), Harlow &
  *  Zimmermann (1959), Zajonc (1968), Hill (1978); see CITATIONS.md.

@@ -478,9 +478,9 @@ Fear comes with hurts, frights, strangers, and creatures it has learned to fear.
 
 - **with a friend or mate nearby** (see [[Relationships]]);
 - **for a baby, with its parent's scent;**
-- **with toys it knows.** A frightened creature that has played with toys often, and enjoyed it, is calmed a little by playing with one, and its stress eases too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If it is hurt while playing, toys stop calming it, until good play makes them safe again.
+- **with toys it knows.** A frightened creature that has played with toys often, and enjoyed it, is calmed by playing with one, and its stress eases too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If it is hurt while playing, toys stop calming it, until good play makes them safe again.
 
-A toy's calm is gentler than a friend's: it comes only while the creature is frightened and playing, a little with each push or pull. Its mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time it is afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while it is calm, and it has something to turn to when it is not.
+A toy's calm comes only while the creature is frightened and playing: a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby, and a shy baby's up to twice that, while a friend's company calms all the time it lasts. A creature's mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time it is afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while it is calm, and it has something to turn to when it is not.
 
 ## How creatures learn and choose
 
@@ -549,7 +549,7 @@ Each creature remembers every other it has met, and feels something about each. 
 ### What feelings change
 
 - Whom a creature goes to, avoids, defends, or shares food with.
-- Friends nearby ease fear and stress (as, more weakly, a familiar toy does: see [[What creatures need]]); a mate who is away is missed.
+- Friends nearby ease fear and stress (as a familiar toy does while it is played with: see [[What creatures need]]); a mate who is away is missed.
 - Two who dislike or fear one another do not conceive; a liked partner makes it likelier.
 - Those raised together as children are less drawn to each other later.
 
