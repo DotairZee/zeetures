@@ -22,7 +22,8 @@ the scaffold's), reworked. Three pictures:
   checkerboard, its inside only where the dither shows glass, not the cave
   and trees behind it: a creature in it shows through, as if behind glass,
   and in front of the backdrop), its rings, the turned dock collar, and
-  what the owner marked as standing in front of the tube.
+  what the owner marked as standing in front of the tube (less
+  FRONT_BEHIND).
 - ztwr, in front of creatures: the rock face over the tube's east end.
 - ztwg, in front of creatures: the gene lab's top beam (genc.s16 frame 0,
   at 5995,1478) without its west end (the old rock edge and arched bracket,
@@ -54,6 +55,17 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tube_walk_data'
 # lift's cabin, lamps, plants and the walkway's railings, are left out: they
 # draw themselves); 1-bit, its top left here
 FRONT_AT = (4780, 1460)
+
+# parts of the owner's front marking that go behind creatures after all
+# (owner, 2026-12-02, circled on a picture of a creature in the tube): the
+# dark wedge over the hut roof's ridge where the tube meets the hut, and the
+# pale stick by the top of the scaffold crane; world polygons. They are
+# still drawn into the scene (the empty tube looks the same), only left out
+# of ztwf
+FRONT_BEHIND = [
+    [(5520, 1676), (5608, 1676), (5608, 1720), (5595, 1720), (5573, 1708), (5556, 1699),
+     (5548, 1694), (5541, 1691), (5535, 1688), (5524, 1682), (5520, 1682)],
+    [(5822, 1711), (5843, 1711), (5843, 1740), (5822, 1740)]]
 
 # the old tube
 TX, TY = 4735, 1410                         # its front piece (swmp frame 0)
@@ -462,6 +474,10 @@ def make(c2):
     ys, xs = np.nonzero(deck_rm.any(1))[0], np.nonzero(deck_rm.any(0))[0]
     deck_box = (ys.min() - 6, ys.max() + 7, xs.min() - 6, xs.max() + 7)
     front = load_front() & ~deck_rm
+    bm = Image.new('L', (W, H), 0)
+    for p in FRONT_BEHIND:
+        ImageDraw.Draw(bm).polygon([(x - OX, y - OY) for x, y in p], fill=255)
+    behind = front & (np.asarray(bm) > 0)
     o = base.copy()
     lib.stalactites(o, bg, STALACTITES, OX, OY)
     before = o.copy()                         # what the tube's glass is laid over
@@ -635,7 +651,7 @@ def make(c2):
         f = 1 - (x - EXIT_X - 6) / 44
         o[int(LAB_FLOOR - 124) - OY:LAB_FLOOR - OY, x - OX] *= 1 - 0.45 * f
     return o, bg, dict(tube=tube_px, rings=rings_mask, collar=collar_mask, front=front, rock=rock,
-                       dither=dither, cave=cave_px)
+                       dither=dither, cave=cave_px, behind=behind)
 
 
 def layer(img8, m):
@@ -671,7 +687,7 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:H, 0:W]
     checker = ((xx + OX + yy + OY) % 2) == 0
     glass_px = m['tube'] & ((checker & ~m['dither']) | (m['dither'] & ~m['cave']))
-    tube_front = glass_px | m['rings'] | m['collar'] | m['front']
+    tube_front = glass_px | m['rings'] | m['collar'] | (m['front'] & ~m['behind'])
     for name, mm in (('ztwb', changed), ('ztwf', tube_front), ('ztwr', m['rock'] > 0.5)):
         im, at = layer(o8, mm)
         save(im, os.path.join(out, name + '.png'))

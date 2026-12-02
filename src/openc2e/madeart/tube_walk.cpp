@@ -63,6 +63,15 @@ const WBox DECK_RM[] = {
 	{5207, 1550, 5300, 1612}, // box D
 	{5275, 1600, 5398, 1626}}; // the deck's east end
 
+// parts of the owner's front marking that go behind creatures after all
+// (owner, 2026-12-02): the dark wedge over the hut roof's ridge where the
+// tube meets the hut, and the pale stick by the top of the scaffold crane;
+// world polygons, still drawn into the scene, only left out of ztwf
+const std::vector<std::vector<std::pair<int, int>>> FRONT_BEHIND = {
+	{{5520, 1676}, {5608, 1676}, {5608, 1720}, {5595, 1720}, {5573, 1708}, {5556, 1699},
+		{5548, 1694}, {5541, 1691}, {5535, 1688}, {5524, 1682}, {5520, 1682}},
+	{{5822, 1711}, {5843, 1711}, {5843, 1740}, {5822, 1740}}};
+
 // a scene-sized float32 plane or bool mask
 ImgF plane(float fill = 0) {
 	return ImgF(H, W, 1, fill);
@@ -114,6 +123,7 @@ struct Made {
 	ImgF o, bg;
 	Mask tube, rings, collar, front;
 	Mask dither, cave; // the tube's dithered inside, and which of its pixels show the cave
+	Mask behind;       // the front marking's parts that go behind creatures (FRONT_BEHIND)
 	ImgF rock;
 };
 
@@ -148,6 +158,18 @@ bool make(Made& out) {
 	Mask front = load_front();
 	for (size_t i = 0; i < front.v.size(); i++)
 		front.v[i] = front.v[i] && !deck_rm.v[i];
+	Mask behind = mask0();
+	{
+		Img8 bm(H, W, 1, 0);
+		for (const auto& p : FRONT_BEHIND) {
+			std::vector<std::pair<double, double>> pts;
+			for (auto [x, y] : p)
+				pts.push_back({double(x - OX), double(y - OY)});
+			np::polygon(bm, pts, 255);
+		}
+		for (size_t i = 0; i < behind.v.size(); i++)
+			behind.v[i] = front.v[i] && bm.v[i] > 0;
+	}
 	ImgF o = base;
 	stalactites(o, bg, STALACTITES, OX, OY);
 	ImgF before = o; // what the tube's glass is laid over
@@ -521,6 +543,7 @@ bool make(Made& out) {
 	out.front = front;
 	out.dither = std::move(dither);
 	out.cave = std::move(cave_px);
+	out.behind = std::move(behind);
 	out.rock = std::move(rock);
 	return true;
 }
@@ -580,7 +603,7 @@ Pictures makePictures() {
 		for (int x = 0; x < W; x++) {
 			const bool checker = (x + OX + y + OY) % 2 == 0;
 			const bool glass = m.tube(y, x) && ((checker && !m.dither(y, x)) || (m.dither(y, x) && !m.cave(y, x)));
-			tube_front(y, x) = glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x);
+			tube_front(y, x) = glass || m.rings(y, x) || m.collar(y, x) || (m.front(y, x) && !m.behind(y, x));
 			rockm(y, x) = m.rock(y, x) > 0.5f;
 		}
 	pics.ztwb = layer(o8, changed);
