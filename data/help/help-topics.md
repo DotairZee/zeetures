@@ -1324,7 +1324,7 @@ Seven packs are fetched the first time, from the Eem Foo archive: Boney Grendels
 
 File > Export Current Creature saves the selected creature to a file (.zex) and takes it out of the world, as the original game did. Everything comes with it: its body and chemistry, its mind and what it has learned, its words, its friends and foes, its temperament, its life story, and its photos. Exports go to the Exported Creatures folder unless you choose another place.
 
-File > Import Creature brings a creature back in. One exported from Zeetures (.zex) comes back as it was, in the world it left or in another. One exported from Creatures 2 (.exp) brings its genome, name, sex, and life stage; the words it knew (said the better, the better it knew them); its parents, when it had them; and when it was born and its breeder's note, in its notes. Its chemistry and mind are made anew. The hand holds it: right-click to put it down. The original game cannot open Zeetures's exports.
+File > Import Creature brings a creature back in. One exported from Zeetures (.zex) comes back as it was, in the world it left or in another, and no older: its age counts only the time it lived, not the time it spent in the file. One exported from Creatures 2 (.exp) brings its genome, name, sex, and life stage; the words it knew (said the better, the better it knew them); its parents, when it had them; and when it was born and its breeder's note, in its notes. Its chemistry and mind are made anew. The hand holds it: right-click to put it down. The original game cannot open Zeetures's exports.
 
 ### What cannot go back
 

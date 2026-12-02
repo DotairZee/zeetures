@@ -2185,6 +2185,9 @@ bool ExportCreature(std::shared_ptr<Agent> agent, const fs::path& file, std::str
 		if (fs::exists(p, ec))
 			out << "photo-file " << toBase64(readBytes(p)) << " " << escapeLine(ph) << "\n";
 	}
+	// when it left (this world's clock), so its age on import counts only the
+	// time it lived, not the time it spent in the file
+	out << "exported-at " << world.worldtickcount << "\n";
 	writeCreatureRecord(out, agent.get(), c, "exported.gen");
 	// written whole to a new file, then put in place: a failed export never
 	// leaves half a creature
@@ -2217,7 +2220,7 @@ bool ExportCreature(std::shared_ptr<Agent> agent, const fs::path& file, std::str
 		c.alive = std::max(0L, c.alive - 1);
 	}
 	agent->kill();
-	fmt::print("* Exported creature {} ({}) to {}\n", m.name.empty() ? mon : m.name, mon, file.string());
+	fmt::print("* Exported creature {} ({}) to {} at tick {}, born {}\n", m.name.empty() ? mon : m.name, mon, file.string(), world.worldtickcount, m.borntick);
 	return true;
 }
 
@@ -2240,7 +2243,8 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	std::vector<uint8_t> babyData;
 	std::vector<std::pair<std::string, std::vector<uint8_t>>> photoFiles;
 	SavedCreature s;
-	bool inRecord = false, ended = false;
+	bool inRecord = false, ended = false, hasExportedAt = false;
+	unsigned int exportedAt = 0;
 	while (std::getline(in, line)) {
 		if (!line.empty() && line.back() == '\r')
 			line.pop_back();
@@ -2260,6 +2264,9 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 				std::string t;
 				l >> t;
 				photoFiles.push_back({unescapeLine(restOfLine(l)), fromBase64(t)});
+			} else if (key == "exported-at") {
+				l >> exportedAt;
+				hasExportedAt = !l.fail();
 			} else if (key == "creature")
 				inRecord = true;
 		} else if (key == "end") {
@@ -2310,6 +2317,19 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	} else
 		s.baby.clear();
 	s.selected = false;
+	// its age is the time it lived: the time it spent in the file (or another
+	// world's clock) doesn't count. Born that long before now, and its story
+	// moved with it (a player's stream, 2026-11-30: an exported and
+	// re-imported norn was nine days old and still a youth, older than
+	// adults). Files from before 0.60 don't say when they left: as they are.
+	if (hasExportedAt && s.hasborn && exportedAt >= s.born) {
+		const unsigned int lived = exportedAt - s.born, now = world.worldtickcount;
+		const unsigned int newBorn = now >= lived ? now - lived : 0;
+		const long long shift = (long long)newBorn - (long long)s.born;
+		s.born = newBorn;
+		for (auto& e : s.story)
+			e.tick = (unsigned int)std::max(0LL, (long long)e.tick + shift);
+	}
 	// back in the world it left: the records it left behind give way to the
 	// file's (the same and newer), so it takes its moniker back
 	if (!s.moniker.empty())
@@ -2327,6 +2347,11 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 		return false;
 	}
 	std::string mon = adoptRecords(genome, s);
+	if (devenv("OPENC2E_TEST_IMPORT_CREATURE")) {
+		monikerData& t = world.history->getMoniker(mon);
+		fmt::print("* TEST IMPORT {}: left at {}, now {}, born {}, age {} ticks\n", mon, hasExportedAt ? std::to_string(exportedAt) : std::string("(not recorded)"),
+			world.worldtickcount, t.borntick, world.worldtickcount - t.borntick);
+	}
 	world.hand()->addCarried(AgentRef(a));
 	world.selectCreature(AgentRef(a).lock());
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
