@@ -22,6 +22,7 @@
 #include "common/devenv.h"
 
 #include "common/UiPinch.h"
+#include "common/UiPointer.h"
 #include "openc2e_icon.h"
 #include <cstdio>
 #include <cstdlib>
@@ -350,7 +351,9 @@ static void syncSystemPointer(SDL_Window* gameWindow) {
 	auto& io = ImGui::GetIO();
 	static bool shownPrev = false;
 	SDL_Window* under = SDL_GetMouseFocus();
-	bool shown = io.WantCaptureMouse || io.WantCaptureKeyboard || (under && under != gameWindow);
+	// (over a window with a button held that was pressed over the world,
+	// too: the hand is not drawn there either; UiPointer.h)
+	bool shown = io.WantCaptureMouse || io.WantCaptureKeyboard || UiPointer::overInterface() || (under && under != gameWindow);
 	if (shown != shownPrev) {
 		if (shown) {
 			io.ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;

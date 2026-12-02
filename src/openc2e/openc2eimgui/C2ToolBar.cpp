@@ -18,6 +18,8 @@
 
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_misc.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_video.h>
 #include "GameFolder.h"
 
 #include "AgentInjector.h"
@@ -47,6 +49,8 @@
 #include "PointerAgent.h"
 #include "SpritePart.h"
 #include "World.h"
+#include "Openc2eImGui.h"
+#include "common/UiPointer.h"
 #include "Scriptorium.h"
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
@@ -1194,6 +1198,105 @@ void DrawC2Toolbar() {
 				break;
 			pos = semi + 1;
 		}
+	}
+	// developer aid: OPENC2E_TEST_MOUSE="frame,x,y[,what];..." moves the
+	// mouse to (x, y) in the window on that frame, as the system would (an
+	// SDL event, so the interface and the hand both see it). what: r a
+	// right-click there (pick up or drop), d the right button pressed and
+	// held, u let go (with c: "cr"), c to the selected creature's
+	// middle instead of (x, y), t follow the selected creature (Track Norn)
+	if (const char* tm = devenv("OPENC2E_TEST_MOUSE")) {
+		static int s_mframe = 0;
+		static float s_mx = -1, s_my = -1;
+		s_mframe++;
+		std::string all = tm;
+		size_t pos = 0;
+		while (pos <= all.size()) {
+			size_t semi = all.find(';', pos);
+			std::string one = all.substr(pos, semi == std::string::npos ? std::string::npos : semi - pos);
+			int f = 0;
+			float x = 0, y = 0;
+			char what[8] = {};
+			int n = sscanf(one.c_str(), "%d,%f,%f,%7s", &f, &x, &y, what);
+			if (n >= 3 && s_mframe == f) {
+				SDL_Window* win = nullptr;
+				int count = 0;
+				if (SDL_Window** wins = SDL_GetWindows(&count)) {
+					win = count > 0 ? wins[0] : nullptr;
+					SDL_free(wins);
+				}
+				std::string w = n == 4 ? what : "";
+				if (w.find('c') != std::string::npos && world.selectedcreature) {
+					Agent* c = world.selectedcreature.get();
+					x = (c->x + c->getWidth() / 2.0f - engine.camera->getX()) * engine.zoom;
+					y = (c->y + c->getHeight() / 2.0f - engine.camera->getY()) * engine.zoom + ::Openc2eImGui::GetViewportOffsetTop();
+				}
+				if (w.find('t') != std::string::npos && world.selectedcreature)
+					engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
+				SDL_Event ev = {};
+				ev.type = SDL_EVENT_MOUSE_MOTION;
+				ev.motion.windowID = win ? SDL_GetWindowID(win) : 0;
+				ev.motion.x = x;
+				ev.motion.y = y;
+				ev.motion.xrel = s_mx < 0 ? 0 : x - s_mx;
+				ev.motion.yrel = s_my < 0 ? 0 : y - s_my;
+				SDL_PushEvent(&ev);
+				s_mx = x;
+				s_my = y;
+				const char btn = w.find('r') != std::string::npos ? 'r' : w.find('d') != std::string::npos ? 'd' : w.find('u') != std::string::npos ? 'u' : 0;
+				if (btn) {
+					SDL_Event b = {};
+					b.type = btn == 'u' ? SDL_EVENT_MOUSE_BUTTON_UP : SDL_EVENT_MOUSE_BUTTON_DOWN;
+					b.button.windowID = ev.motion.windowID;
+					b.button.button = SDL_BUTTON_RIGHT;
+					b.button.down = btn != 'u';
+					b.button.clicks = 1;
+					b.button.x = x;
+					b.button.y = y;
+					SDL_PushEvent(&b);
+					if (btn == 'r') {
+						b.type = SDL_EVENT_MOUSE_BUTTON_UP;
+						b.button.down = false;
+						SDL_PushEvent(&b);
+					}
+				}
+				fmt::print("* TEST MOUSE frame {} to {:.0f},{:.0f}{}\n", f, x, y, w.empty() ? "" : " " + w);
+			}
+			if (semi == std::string::npos)
+				break;
+			pos = semi + 1;
+		}
+	}
+	// developer aid: OPENC2E_WATCH_POINTER=1 prints, whenever it changes,
+	// whether the player can see a pointer: the system's (shown while the
+	// interface has the mouse) or the hand, and what covers the hand
+	if (devenv("OPENC2E_WATCH_POINTER") && world.hand()) {
+		static std::string said;
+		static int s_wframe = 0;
+		s_wframe++;
+		PointerAgent* h = world.hand();
+		float hx = (h->pointerX() - engine.camera->getX()) * engine.zoom;
+		float hy = (h->pointerY() - engine.camera->getY()) * engine.zoom + ::Openc2eImGui::GetViewportOffsetTop();
+		const char* hovered = GImGui->HoveredWindow ? GImGui->HoveredWindow->Name : "-";
+		std::string cover = "-";
+		for (ImGuiWindow* w : GImGui->Windows)
+			if (w->WasActive && !w->Hidden && !(w->Flags & ImGuiWindowFlags_ChildWindow) && !(w->Flags & ImGuiWindowFlags_NoBackground) &&
+				hx >= w->Pos.x && hy >= w->Pos.y && hx < w->Pos.x + w->Size.x && hy < w->Pos.y + w->Size.y)
+				cover = w->Name;
+		bool system = io.WantCaptureMouse || io.WantCaptureKeyboard || UiPointer::overInterface(); // (as SDLBackend's syncSystemPointer)
+		bool onScreen = hx >= 0 && hy >= 0 && hx < io.DisplaySize.x && hy < io.DisplaySize.y;
+		bool handSeen = onScreen && cover == "-";
+		std::string now = fmt::format("mouse {:.0f},{:.0f} hovered {} system pointer {}; hand at {:.0f},{:.0f} on screen (world {},{}) covered by {}; camera {},{}{}{} => {}",
+			io.MousePos.x, io.MousePos.y, hovered, system ? "shown" : "hidden", hx, hy, h->pointerX(), h->pointerY(), cover,
+			engine.camera->getX(), engine.camera->getY(), engine.camera->trackedAgent() ? " following" : "", h->carrying ? " carrying" : "",
+			system || handSeen ? "visible" : "NO POINTER");
+		if (now != said)
+			fmt::print("* POINTER f{} t{} {}\n", s_wframe, world.tickcount, now);
+		if (s_wframe == 200) // (where the windows are, once)
+			for (ImGuiWindow* w : GImGui->Windows)
+				if (w->WasActive && !w->Hidden && !(w->Flags & ImGuiWindowFlags_ChildWindow))
+					fmt::print("* POINTER window {}: {:.0f},{:.0f} to {:.0f},{:.0f}\n", w->Name, w->Pos.x, w->Pos.y, w->Pos.x + w->Size.x, w->Pos.y + w->Size.y);
+		said = now;
 	}
 	if (const char* td = devenv("OPENC2E_TEST_TOOLBAR_DRAG")) {
 		static int s_frame = 0, s_band = -1;

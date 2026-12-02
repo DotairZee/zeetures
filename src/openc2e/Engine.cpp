@@ -18,6 +18,7 @@
  */
 
 #include "Profile.h"
+#include "common/UiPointer.h"
 #include "common/hangphase.h"
 #include "common/devenv.h"
 #include "creatures/SkeletalCreature.h"
@@ -476,8 +477,10 @@ void Engine::drawWorld() {
 		RenderTarget* main = get_backend()->getMainRenderTarget();
 		// while the mouse is over a kit, the toolbar or any other window, the
 		// hand is not drawn: it went on moving behind the kit (owner,
-		// 2026-11-11)
-		const bool overWindow = ImGui::GetCurrentContext() && ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+		// 2026-11-11). The system pointer shows there instead, by the same
+		// test (UiPointer.h), also while a button pressed over the world is
+		// held (dragging a creature over a kit hid both: a player, 2026-11-30)
+		const bool overWindow = UiPointer::overInterface();
 		if (zoom == 1.0f && !Weather::shimmering()) {
 			world.drawWorld(camera.get(), main, overWindow);
 		} else {
