@@ -1,0 +1,54 @@
+* The medicine cabinet beside the incubator (openc2e Creatures 2 project, our
+* own script and our own art from art/medicine_cabinet.py; owner, 2026-12-02:
+* bring back Creatures 1's medicines, as a cabinet in the world that
+* "creatures can push and the hand can click for one dose, with a
+* cooldown"; the spot beside the incubator and the steel finish chosen from
+* mock-ups). It stands on the incubator cave's floor between the mushrooms
+* and the incubator (2 8 200, a dispenser to creatures; sprite zmcl; plane
+* 1450, behind creatures), with the cough syrup, fever drops, and
+* painkillers on its shelves.
+*
+* Pushed by a creature or clicked by the hand while ready, it asks the
+* engine what to give (creatures/Medicine.h): a creature gets the medicine
+* for its own worst symptom, given to it there, and nothing if nothing
+* troubles it (or that medicine is already working in it); the hand's click
+* doses the worst-off creature standing at the cabinet, or with nobody ill
+* there drops a bottle of the next medicine in turn into the tray (while
+* fewer than two lie about). It stands with its base 1 pixel into the soil
+* (the floor there is at y 866, where a bottle comes to rest). After a dose it rests for a minute: the lamp
+* on top is green when ready, the tray lights while it gives, and the lamp
+* turns amber while it rests.
+*
+* Pictures (zmcl): 0 ready, 1 giving a dose, 2 resting.
+* OV00 the cooldown (in 10-tick steps); OV01 a request for the engine, with
+* the one who pressed it in OV04; OV03 how long the giving picture stays;
+* OV05 the next medicine in turn. The engine answers the request, changes
+* the pictures and counts the cooldown down (no timer script here: one that
+* fired on the same tick as a click took the click's place). Run by openc2e
+* after the world loads (Additions folder); made anew each load, so old
+* worlds get it too.
+
+enum 2 8 200 kill targ next
+
+inst
+new: simp zmcl 3 0 1450 0
+setv cls2 2 8 200
+setv attr 4
+bhvr 1 1
+pose 0
+mvto 4856 743
+setv ov00 0
+setv ov01 0
+setv ov03 0
+setv ov05 0
+slow
+
+* pushed by a creature or clicked by the hand: ask the engine, if it is ready
+scrp 2 8 200 1
+  doif ov00 eq 0
+    doif ov01 eq 0
+      setv ov04 from
+      setv ov01 1
+    endi
+  endi
+endm

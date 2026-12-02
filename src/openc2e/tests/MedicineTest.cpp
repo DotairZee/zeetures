@@ -59,3 +59,10 @@ TEST(Medicine, ADoseOutlastsWhatAnIllnessMakes) {
 	}
 	EXPECT_NEAR(s * 2, 1800, 12); // about three minutes of play
 }
+
+TEST(Medicine, DosesTopUpNeverPastTheMost) {
+	Blood b;
+	b.chem[Medicine::PAIN_RELIEVER] = 250; // two painkillers at once
+	Medicine::step(b.chem.data(), b.halflives.data(), 1);
+	EXPECT_EQ(b.chem[Medicine::PAIN_RELIEVER], Medicine::mostInBlood);
+}

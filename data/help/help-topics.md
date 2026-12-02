@@ -687,7 +687,9 @@ Three medicines on the Doctor page ease what an illness does for a while. **None
 - **Fever drops** bring a fever down for about three minutes. Their Fever Reducer takes away the fever toxin that the body makes as it fights the germs, which is what keeps an ill creature hot; the drops also cool it a little at once. The fever does not help it get better, so nothing is lost.
 - **A painkiller** eases pain of any kind (an illness, a fall, heavy metals) at once and keeps it down for about two minutes. It makes a creature a little sleepy.
 
-Each is a small bottle put beside the creature shown; a creature takes it by eating it, so encourage it to eat. When it wears off, the symptom comes back if the illness is still there, and another dose helps again. There is no medicine for sneezing: a sneeze is how a cold spreads, so keep a sneezing creature away from the others for a while.
+Each is a small bottle put beside the creature shown; a creature takes it by eating it, so encourage it to eat.
+
+**The medicine cabinet** stands in the incubator cave, beside the incubator. A creature that pushes it is given the medicine for its own worst symptom, there and then; one with nothing to ease, or whose medicine is already working, gets nothing. Click it with the hand and it doses the worst-off creature standing at it, or, with nobody ill there, drops a bottle into its tray (cough syrup, fever drops, and painkiller in turn) for you to give. After each dose it rests for about a minute: the cross on top glows green when it is ready and amber while it rests. Creatures can learn that pushing it helps when they feel unwell. When it wears off, the symptom comes back if the illness is still there, and another dose helps again. There is no medicine for sneezing: a sneeze is how a cold spreads, so keep a sneezing creature away from the others for a while.
 
 ### Organs
 

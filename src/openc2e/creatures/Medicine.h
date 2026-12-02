@@ -29,10 +29,30 @@
  *
  *  The medicines themselves are objects (2 12 201-203, sprite zmdb, scripts
  *  in additions/medicines.cos), put beside a creature from the Health
- *  Kit's Doctor page; a creature takes one by eating it.
+ *  Kit's Doctor page; a creature takes one by eating it. A medicine already
+ *  in the blood is topped up to at most 180 by another dose, never more.
+ *
+ *  The medicine cabinet (2 8 200, a dispenser, beside the incubator;
+ *  owner, 2026-12-02: "creatures can push it and the hand can click it",
+ *  one dose a time, a cooldown shown by its lamp;
+ *  additions/medicine-cabinet.cos) asks here what to give, and the engine
+ *  keeps its cooldown and lamp pictures (tickCabinets). A creature that pushes it gets the medicine for its own
+ *  worst symptom (each measured against where it starts to show: histamine
+ *  B 42, fever toxin 32, pain 64; at least half of that), given to it there;
+ *  one whose medicine is already working (over 30 in its blood) gets no
+ *  second dose of it, and a creature with nothing to ease gets nothing, so a
+ *  healthy creature cannot dose itself and the cooldown is not spent. The
+ *  hand's click doses the worst-off creature within reach of the cabinet;
+ *  with none there, a bottle of the next medicine in turn drops into the
+ *  tray for the player to give, while fewer than two lie about. Its
+ *  symptom, not a turn, chooses a creature's dose: what the creature feels is
+ *  what the dose eases, so pushing it is worth learning for the creature
+ *  that needs it (the mind learns what a push of it does).
  *
  *  Developer aids: OPENC2E_WATCH_MEDICINE=N prints the medicine and symptom
- *  chemicals of every ill or dosed creature every N ticks. OPENC2E_TEST_DOSE
+ *  chemicals of every ill or dosed creature every N ticks, and each use of
+ *  the cabinet (with totals every 1,000 ticks, and how many creatures
+ *  passed within 150 px of it, sampled every 100 ticks). OPENC2E_TEST_DOSE
  *  ="201,202,203" (the medicines' species) has half the ill creatures (every
  *  other one by moniker) take those medicines from OPENC2E_TEST_DOSE_AT
  *  (world tick, default 600) and again every OPENC2E_TEST_DOSE_EVERY ticks
@@ -61,6 +81,13 @@ namespace Medicine {
 const int COUGH_SUPPRESSANT = 160, FEVER_REDUCER = 161, PAIN_RELIEVER = 162;
 // the medicine objects' classifier: 2 12 FIRST_SPECIES + 0, 1, 2
 const int FIRST_SPECIES = 201, COUNT = 3;
+// the medicine cabinet in the world (additions/medicine-cabinet.cos): 2 8
+// 200, a dispenser to creatures (C2's category 8), not medicine (12), which
+// is what the bottles are: the mind sees one thing of each category at a
+// time, so a bottle lying in the tray hid the cabinet from every creature
+const int CABINET_GENUS = 8, CABINET_SPECIES = 200;
+// doses taken close together top a medicine up to this, never past it
+const int mostInBlood = 180;
 
 bool isMedicineChemical(int chem);
 
