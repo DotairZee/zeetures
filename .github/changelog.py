@@ -459,6 +459,10 @@ VERSIONS = [
     ("0.58.1", "355a3b96",
      "The Mind Kit's Feelings, Choosing, and Words pages are shorter: the Over time chart is half as tall, "
      "the choices sit closer together, and the Words page's lists of names are laid out in columns."),
+    ("0.58.2", "c662831d",
+     "A Weather frame rate choice in Preferences > Display: the rain, hail, snow, dust, and clouds can move "
+     "every frame (as before) or in steps, 30, 20, 15, 12, or 10 times a second, closer to how the creatures move. "
+     "Each world keeps its own choice."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

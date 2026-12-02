@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 893 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 895 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.58.2](#version-0582): 2 commits, 1 December 2026
 - [0.58.1](#version-0581): 2 commits, 1 December 2026
 - [0.58.0](#version-0580): 3 commits, 1 December 2026
 - [0.57.1](#version-0571): 2 commits, 1 December 2026
@@ -145,6 +146,30 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.58.2
+
+A Weather frame rate choice in Preferences > Display: the rain, hail, snow, dust, and clouds can move every frame (as before) or in steps, 30, 20, 15, 12, or 10 times a second, closer to how the creatures move. Each world keeps its own choice.
+
+### 1 December 2026
+
+#### Version 0.58.2
+
+[`c662831d`](https://github.com/DotairZee/zeetures/commit/c662831dc2eccb4727604a347b5e324907e26a92)
+
+#### Weather frame rate preference
+
+[`c806d04e`](https://github.com/DotairZee/zeetures/commit/c806d04e315bcf79b14879c08f77364a49e8e2d9)
+
+Preferences &gt; Display gains a Weather frame rate choice below the
+creature frame rate: every frame (the default), or 30, 20, 15, 12, or 10
+steps a second, the rain, hail, snow, dust, and clouds held still between
+steps. Saved per world as weather-frame-rate and reread at each world
+load; OPENC2E_WEATHER_FPS=N overrides it for tests. Help describes it.
+
+Checked in-game: choosing 10 a second stepped the sky every sixth frame
+of a 60 fps recording at once, the world's settings.txt kept it, and it
+held after a restart.
 
 ## Version 0.58.1
 
