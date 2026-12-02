@@ -26,6 +26,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Thoughts.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/Disease.h"
 #include "Bubble.h"
 
 #include <algorithm>
@@ -539,6 +540,19 @@ static std::shared_ptr<Agent> entryBody(const lifeLogEntry& e) {
 	return AgentRef(a).lock();
 }
 
+// an "Ill" notice whose creature still has that illness (alive, in the
+// world): it stays on the status bar until the creature is over it
+static bool stillIll(const lifeLogEntry& e) {
+	if (e.kind != lifeLogEntry::fellIll || !Disease::isIll(e.moniker) || !entryBody(e))
+		return false;
+	if (e.cause.empty()) // (which illness not recorded: any will do)
+		return true;
+	for (auto& i : Disease::illnessesOf(e.moniker))
+		if (auto* s = Disease::strain(i.strain); s && s->name() == e.cause)
+			return true;
+	return false;
+}
+
 // the memorial stone (memorial.cos), if this world has it
 static std::shared_ptr<Agent> memorialStone() {
 	for (auto& a : world.agents)
@@ -663,7 +677,6 @@ void WorldHistoryPage() {
 
 static int s_notice_menu = -1; // the notice right-clicked for its menu (-1: the "+N" button)
 static ImVec2 s_more_at; // where the "+N" list opens (its bottom left)
-static int s_clear_older = 0; // "Clear these" in the "+N" list: how many of the oldest to clear
 
 void DrawLifeNotices(float room) {
 	if (engine.version != 2 || !world.history)
@@ -678,9 +691,10 @@ void DrawLifeNotices(float room) {
 	world.history->notices.clear();
 	// developer aid: OPENC2E_TEST_NOTICES=1 announces one of each for the
 	// selected creature (not logged), =N that many; =follow also follows the
-	// last one
+	// last one; OPENC2E_TEST_NOTICES_AT=T waits for world tick T
 	static bool test = devenv("OPENC2E_TEST_NOTICES") != nullptr;
-	if (test && world.selectedcreature) {
+	static const unsigned int testAt = devenv("OPENC2E_TEST_NOTICES_AT") ? (unsigned int)atoi(devenv("OPENC2E_TEST_NOTICES_AT")) : 0;
+	if (test && world.selectedcreature && world.tickcount >= testAt) {
 		test = false;
 		std::string mon = world.history->findMoniker(AgentRef(world.selectedcreature));
 		// (=N, a number over 3: N notices, the kinds in turn)
@@ -758,17 +772,49 @@ void DrawLifeNotices(float room) {
 	if (s_notices.empty())
 		return;
 
-	// the newest that fit in the room (at most three), the rest behind "+N"
+	// the newest that fit in the room (at most three), the rest behind "+N".
+	// A creature still ill comes first, whatever came after (a player,
+	// 2026-11-30: the notice went from the bar while the norn was still ill,
+	// pushed behind "+N" by newer notices)
 	auto label = [](const lifeLogEntry& e, int i) { return fmt::format("{}: {}##notice{}", kindWord(e.kind), entryName(e), i); };
 	const ImGuiStyle& style = ImGui::GetStyle();
 	float used = ImGui::CalcTextSize("+99").x + style.FramePadding.x * 2 + style.ItemSpacing.x;
-	int first = (int)s_notices.size();
-	while (first > 0 && (int)s_notices.size() - first < 3) {
-		float w = ImGui::CalcTextSize(label(s_notices[first - 1], first - 1).c_str(), nullptr, true).x + style.FramePadding.x * 2 + style.ItemSpacing.x;
-		if (used + w > room && first < (int)s_notices.size())
+	std::vector<char> ill(s_notices.size()); // (asked once a frame: a world keeps hundreds)
+	for (size_t i = 0; i < s_notices.size(); i++)
+		ill[i] = stillIll(s_notices[i]);
+	std::vector<int> order; // still ill (newest first), then the rest, newest first
+	for (int pass = 1; pass >= 0; pass--)
+		for (int i = (int)s_notices.size() - 1; i >= 0; i--)
+			if (ill[i] == pass)
+				order.push_back(i);
+	std::vector<int> onBar; // (always at least one)
+	for (int i : order) {
+		if (onBar.size() >= 3)
+			break;
+		float w = ImGui::CalcTextSize(label(s_notices[i], i).c_str(), nullptr, true).x + style.FramePadding.x * 2 + style.ItemSpacing.x;
+		if (used + w > room && !onBar.empty())
 			break;
 		used += w;
-		first--;
+		onBar.push_back(i);
+	}
+	std::sort(onBar.begin(), onBar.end()); // (the bar keeps them oldest to newest)
+	std::vector<int> hiddenAt; // the ones behind "+N", oldest first
+	for (int i = 0; i < (int)s_notices.size(); i++)
+		if (!std::binary_search(onBar.begin(), onBar.end(), i))
+			hiddenAt.push_back(i);
+	const int first = (int)hiddenAt.size(); // how many are behind "+N"
+	// developer aid: OPENC2E_WATCH_NOTICES=1 prints the bar's notices
+	// whenever they change
+	static const bool watchNotices = devenv("OPENC2E_WATCH_NOTICES") != nullptr;
+	if (watchNotices) {
+		static std::string said;
+		std::string now;
+		for (int i : onBar)
+			now += fmt::format(" [{}: {}{}]", kindWord(s_notices[i].kind), entryName(s_notices[i]), ill[i] ? ", still ill" : "");
+		now += fmt::format(" +{}", first);
+		if (now != said)
+			fmt::print("* NOTICES t{} bar:{}\n", world.tickcount, now);
+		said = now;
 	}
 	if (first > 0) {
 		std::string more = fmt::format("+{}##morenotices", first);
@@ -782,7 +828,7 @@ void DrawLifeNotices(float room) {
 			ImGui::OpenPopup("##morenoticelist");
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("%d older notice%s: click to list them; right-click to clear them all", first, first == 1 ? "" : "s");
+			ImGuiUtils::SetTooltip("%d other notice%s: click to list them; right-click to clear them all", first, first == 1 ? "" : "s");
 		// developer aid: OPENC2E_TEST_MORE_NOTICES keeps the list open while
 		// five or more notices are hidden, for a snapshot of it
 		static bool testMore = devenv("OPENC2E_TEST_MORE_NOTICES") != nullptr;
@@ -794,6 +840,7 @@ void DrawLifeNotices(float room) {
 		}
 	}
 	int remove = -1;
+	bool clearHidden = false; // "Clear these" in the "+N" list
 	// one notice as a coloured button: a click follows it and clears it
 	// (a click is enough for every notice, eggs too: owner, 2026-11-13, the
 	// Hatchery's Find eggs is for finding eggs later); returns true when
@@ -812,9 +859,11 @@ void DrawLifeNotices(float room) {
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(col.x + 0.2f, col.y + 0.2f, col.z + 0.2f, 1));
 		bool clicked = full ? ImGui::Button(label(e, i).c_str(), ImVec2(-FLT_MIN, 0)) : ImGui::SmallButton(label(e, i).c_str());
 		ImGui::PopStyleColor(3);
+		bool stays = stillIll(e);
 		if (clicked) {
 			followEntry(e);
-			remove = i;
+			if (!stays) // (an illness notice stays while it is ill)
+				remove = i;
 		}
 		if (ImGui::IsItemHovered()) {
 			// what a click does (followEntry)
@@ -824,12 +873,13 @@ void DrawLifeNotices(float room) {
 							   : e.kind == lifeLogEntry::pregnancy ? "go to it and open the Breeder's Kit"
 							   : e.kind == lifeLogEntry::birth ? "go to it and open the Owner's Kit"
 															   : "go to it";
-			ImGuiUtils::SetTooltip("%s %s\n%s\nClick to %s; right-click to dismiss it.",
-				kindWord(e.kind), KitDateText(e.tick).c_str(), entryDetail(e).c_str(), does);
+			ImGuiUtils::SetTooltip("%s %s\n%s\nClick to %s; right-click to dismiss it.%s",
+				kindWord(e.kind), KitDateText(e.tick).c_str(), entryDetail(e).c_str(), does,
+				stays ? "\nIt stays here while the creature is ill." : "");
 		}
 		return clicked;
 	};
-	for (int i = first; i < (int)s_notices.size(); i++) {
+	for (int i : onBar) {
 		chip(i, false);
 		if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) {
 			s_notice_menu = i;
@@ -841,20 +891,21 @@ void DrawLifeNotices(float room) {
 	// the bar, right-click to dismiss one
 	ImGui::SetNextWindowPos(s_more_at, ImGuiCond_Always, ImVec2(0, 1));
 	if (ImGui::BeginPopup("##morenoticelist", ImGuiWindowFlags_AlwaysAutoResize)) {
-		int hidden = std::min(first, (int)s_notices.size());
-		ImGui::TextDisabled("%d older notice%s", hidden, hidden == 1 ? "" : "s");
+		int hidden = first;
+		ImGui::TextDisabled("%d other notice%s", hidden, hidden == 1 ? "" : "s");
 		float rowH = ImGui::GetFrameHeightWithSpacing();
 		// as wide as the longest notice, no wider (owner, 2026-11-15: it was
 		// a fixed 420 px, about twice what it needed), with room for the
 		// scroll bar when the list scrolls
 		float listH = std::min(300.0f, rowH * hidden + 4);
 		float w = ImGui::CalcTextSize("Open the life log").x + ImGui::CalcTextSize("Clear these").x + style.FramePadding.x * 4 + style.ItemSpacing.x;
-		for (int i = 0; i < hidden; i++)
+		for (int i : hiddenAt)
 			w = std::max(w, ImGui::CalcTextSize(label(s_notices[i], i).c_str(), nullptr, true).x + style.FramePadding.x * 2 + 8);
 		if (rowH * hidden + 4 > listH)
 			w += style.ScrollbarSize;
 		ImGui::BeginChild("##morescroll", ImVec2(w, listH), ImGuiChildFlags_None);
-		for (int i = hidden - 1; i >= 0; i--) {
+		for (int k = hidden - 1; k >= 0; k--) {
+			int i = hiddenAt[k];
 			ImGui::PushID(i);
 			if (chip(i, true))
 				ImGui::CloseCurrentPopup();
@@ -873,7 +924,7 @@ void DrawLifeNotices(float room) {
 		}
 		ImGui::SameLine();
 		if (ImGui::SmallButton("Clear these")) {
-			s_clear_older = hidden;
+			clearHidden = true;
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndPopup();
@@ -899,9 +950,9 @@ void DrawLifeNotices(float room) {
 		s_notices.clear();
 		return;
 	}
-	if (s_clear_older > 0) {
-		s_notices.erase(s_notices.begin(), s_notices.begin() + std::min(s_clear_older, (int)s_notices.size()));
-		s_clear_older = 0;
+	if (clearHidden) {
+		for (int k = (int)hiddenAt.size() - 1; k >= 0; k--)
+			s_notices.erase(s_notices.begin() + hiddenAt[k]);
 		return;
 	}
 	if (remove >= 0)
