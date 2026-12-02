@@ -113,6 +113,7 @@ Mask maxMask(const Mask& m, int size) {
 struct Made {
 	ImgF o, bg;
 	Mask tube, rings, collar, front;
+	Mask dither, cave; // the tube's dithered inside, and which of its pixels show the cave
 	ImgF rock;
 };
 
@@ -301,6 +302,10 @@ bool make(Made& out) {
 			for (int j = 0; j < 4; j++)
 				bay[i][j] = float(b[i][j]) / 16.0f + float(1.0 / 32);
 	}
+	// which of those pixels show the cave (owner, 2026-12-02: the backdrop
+	// trees seen through the glass were in the front picture, so they
+	// covered creatures walking in the tube): the front picture leaves them out
+	Mask dither = mask0(), cave_px = mask0();
 	{
 		const ImgF Pm = np::meanLast(P);
 		for (int y = 0; y < H; y++)
@@ -310,6 +315,8 @@ bool make(Made& out) {
 				const bool caveSide = bay[y % 4][x % 4] < share;
 				const float gr = 1.0f + 0.04f * float(grain[p]);
 				const float w = float(inn.v[p]) * edge.v[p];
+				dither.v[p] = inn.v[p] && edge.v[p] > 0.0f;
+				cave_px.v[p] = dither.v[p] && caveSide;
 				for (int k = 0; k < 3; k++) {
 					const size_t i = p * 3 + k;
 					const double hl = std::max(double(P.v[i]) - pct[k], 0.0);
@@ -512,6 +519,8 @@ bool make(Made& out) {
 	out.rings = rings_mask;
 	out.collar = collar_mask;
 	out.front = front;
+	out.dither = std::move(dither);
+	out.cave = std::move(cave_px);
 	out.rock = std::move(rock);
 	return true;
 }
@@ -560,13 +569,18 @@ Pictures makePictures() {
 		changed.v[p] = d ? 255 : 0;
 	}
 	changed = maxMask(changed, 5);
-	// in front of creatures: the glass on a checkerboard (world x + y even)
+	// in front of creatures: the glass's rims on a checkerboard (world x + y
+	// even); inside it, only the dither's glass pixels, never the ones that
+	// show the cave behind the tube (its rock and the backdrop trees stay
+	// behind creatures, in ztwb); the empty tube looks the same, as ztwb has
+	// the same pixels under
 	Mask tube_front = mask0();
 	Mask rockm = mask0();
 	for (int y = 0; y < H; y++)
 		for (int x = 0; x < W; x++) {
 			const bool checker = (x + OX + y + OY) % 2 == 0;
-			tube_front(y, x) = (m.tube(y, x) && checker) || m.rings(y, x) || m.collar(y, x) || m.front(y, x);
+			const bool glass = m.tube(y, x) && ((checker && !m.dither(y, x)) || (m.dither(y, x) && !m.cave(y, x)));
+			tube_front(y, x) = glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x);
 			rockm(y, x) = m.rock(y, x) > 0.5f;
 		}
 	pics.ztwb = layer(o8, changed);

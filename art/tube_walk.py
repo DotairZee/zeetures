@@ -18,9 +18,11 @@ the scaffold's), reworked. Three pictures:
 - ztwb, behind creatures: the reworked scene where it differs from the
   background (the old tube painted out, the new one, the lab's west end,
   the stalactites, the rock), transparent elsewhere.
-- ztwf, in front of creatures: the tube's glass on a checkerboard (a
-  creature in it shows through, as if behind glass), its rings, the turned
-  dock collar, and what the owner marked as standing in front of the tube.
+- ztwf, in front of creatures: the tube's glass (its rims on a
+  checkerboard, its inside only where the dither shows glass, not the cave
+  and trees behind it: a creature in it shows through, as if behind glass,
+  and in front of the backdrop), its rings, the turned dock collar, and
+  what the owner marked as standing in front of the tube.
 - ztwr, in front of creatures: the rock face over the tube's east end.
 - ztwg, in front of creatures: the gene lab's top beam (genc.s16 frame 0,
   at 5995,1478) without its west end (the old rock edge and arched bracket,
@@ -530,6 +532,11 @@ def make(c2):
     new *= (1 + 0.04 * grain)[..., None]
     w = (inn * edge)[..., None]
     o[:] = o * (1 - w) + new * w
+    # which of those pixels show the cave (owner, 2026-12-02: the backdrop
+    # trees seen through the glass were in the front picture, so they covered
+    # creatures walking in the tube): the front picture leaves them out
+    dither = inn & (edge > 0)
+    cave_px = dither & (B < share)
 
     # the dock's collar ring at the tube's angle (owner, 2026-11-19: "the
     # same angle as the other collars"): cut out of the picture by its
@@ -627,7 +634,8 @@ def make(c2):
     for x in range(EXIT_X + 6, EXIT_X + 50):
         f = 1 - (x - EXIT_X - 6) / 44
         o[int(LAB_FLOOR - 124) - OY:LAB_FLOOR - OY, x - OX] *= 1 - 0.45 * f
-    return o, bg, dict(tube=tube_px, rings=rings_mask, collar=collar_mask, front=front, rock=rock)
+    return o, bg, dict(tube=tube_px, rings=rings_mask, collar=collar_mask, front=front, rock=rock,
+                       dither=dither, cave=cave_px)
 
 
 def layer(img8, m):
@@ -655,10 +663,15 @@ if __name__ == '__main__':
     # couple of px wider
     changed = np.abs(o8.astype(int) - bg.astype(np.uint8)).max(-1) > 0
     changed = np.asarray(Image.fromarray((changed * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
-    # in front of creatures: the glass on a checkerboard (world x + y even)
+    # in front of creatures: the glass's rims on a checkerboard (world x + y
+    # even); inside it, only the dither's glass pixels, never the ones that
+    # show the cave behind the tube (its rock and the backdrop trees stay
+    # behind creatures, in ztwb: owner, 2026-12-02); the empty tube looks
+    # the same, as ztwb has the same pixels under
     yy, xx = np.mgrid[0:H, 0:W]
     checker = ((xx + OX + yy + OY) % 2) == 0
-    tube_front = (m['tube'] & checker) | m['rings'] | m['collar'] | m['front']
+    glass_px = m['tube'] & ((checker & ~m['dither']) | (m['dither'] & ~m['cave']))
+    tube_front = glass_px | m['rings'] | m['collar'] | m['front']
     for name, mm in (('ztwb', changed), ('ztwf', tube_front), ('ztwr', m['rock'] > 0.5)):
         im, at = layer(o8, mm)
         save(im, os.path.join(out, name + '.png'))
