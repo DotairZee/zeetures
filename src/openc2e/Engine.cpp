@@ -796,6 +796,120 @@ void Engine::update() {
 			handSays(text + 1);
 		}
 	}
+	// developer aid: OPENC2E_TEST_LEARN="start,gap,reps,scenario[;scenario]"
+	// measures how many hearings each life stage needs to learn a word,
+	// through the real learning code (hearWord, and Language::heard under the
+	// experimental system). Up to three norns of each stage 0-4 that
+	// have hardly heard the word (under 16); every `gap` ticks each hears it once, looking
+	// at what it names. Scenarios: mama (the hand's word, looking at the
+	// hand), look (looking at the hand), food (the food word, looking at
+	// food), push (a teaching machine's verb, looking at the machine).
+	if (static const char* k = devenv("OPENC2E_TEST_LEARN"); k && version == 2) {
+		struct Subject {
+			std::string scenario;
+			AgentRef agent;
+			int stage, word, reps = 0, knownAt = -1;
+		};
+		static std::vector<Subject> subjects;
+		static bool picked = false;
+		static int start = 0, gap = 100, reps = 10, done = 0;
+		static unsigned int nextAt = 0;
+		static std::vector<std::string> scenarios;
+		if (!picked && scenarios.empty()) {
+			std::string spec = k;
+			std::vector<std::string> parts;
+			size_t pos;
+			while ((pos = spec.find(',')) != std::string::npos && parts.size() < 3) {
+				parts.push_back(spec.substr(0, pos));
+				spec = spec.substr(pos + 1);
+			}
+			if (parts.size() == 3) {
+				start = atoi(parts[0].c_str()), gap = std::max(1, atoi(parts[1].c_str())), reps = atoi(parts[2].c_str());
+				while ((pos = spec.find(';')) != std::string::npos) {
+					scenarios.push_back(spec.substr(0, pos));
+					spec = spec.substr(pos + 1);
+				}
+				scenarios.push_back(spec);
+			}
+			nextAt = (unsigned int)start;
+		}
+		auto wordOf = [](const std::string& s) { return s == "mama" ? 17 : s == "look" ? 75 : s == "food" ? 22 : s == "push" ? 1 : -1; };
+		auto findAgent = [](int family, int genus, int species, int category) -> Agent* {
+			for (auto& a : world.agents)
+				if (a && !a->isDying() && (family < 0 || (int)a->family == family) && (genus < 0 || (int)a->genus == genus) && (species < 0 || (int)a->species == species) &&
+					(category < 0 || a->category == category))
+					return a.get();
+			return nullptr;
+		};
+		if (!picked && world.tickcount >= nextAt && !scenarios.empty()) {
+			picked = true;
+			int byStage[7] = {0};
+			for (auto& sc : scenarios) {
+				int word = wordOf(sc);
+				int have[5] = {0};
+				for (auto& a : world.agents) {
+					auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+					if (!oc || a->genus != 1 || !oc->isAlive())
+						continue;
+					int st = (int)oc->getStage();
+					if (&sc == &scenarios.front() && st >= 0 && st < 7)
+						byStage[st]++;
+					if (st < 0 || st > 4 || have[st] >= 3 || word < 0 || ((size_t)word < oc->vocab.size() && oc->vocab[word] >= 16))
+						continue;
+					have[st]++;
+					Subject s;
+					s.scenario = sc, s.agent = AgentRef(a), s.stage = st, s.word = word;
+					subjects.push_back(s);
+				}
+			}
+			fmt::print("* TEST LEARN norns by stage: {} {} {} {} {} {} {}; {} subjects; experimental {}\n", byStage[0], byStage[1], byStage[2], byStage[3], byStage[4], byStage[5],
+				byStage[6], subjects.size(), Language::experimental() ? 1 : 0);
+		}
+		if (picked && done < reps && world.tickcount >= nextAt) {
+			done++;
+			nextAt = world.tickcount + gap;
+			Agent* machine = findAgent(3, 3, 1, -1);
+			Agent* food = findAgent(-1, -1, -1, 6);
+			for (auto& s : subjects) {
+				Agent* a = s.agent.get();
+				auto* ca = a ? dynamic_cast<CreatureAgent*>(a) : nullptr;
+				auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				if (!oc || !oc->isAlive())
+					continue;
+				if (oc->isAsleep()) {
+					fmt::print("* TEST LEARN {} stage {} unid {} rep {}: asleep\n", s.scenario, s.stage, a->getUNID(), done);
+					continue;
+				}
+				int before = (size_t)s.word < oc->vocab.size() ? oc->vocab[s.word] : 0;
+				Language::Hearing h;
+				Agent* look = nullptr;
+				int amount = HEAR_HAND;
+				if (s.scenario == "push") {
+					h.speaker = machine, h.source = Language::FROM_MACHINE, amount = HEAR_MACHINE, look = machine;
+				} else {
+					h.speaker = (Agent*)world.hand(), h.source = Language::FROM_HAND, h.directed = true;
+					look = s.scenario == "food" ? food : (Agent*)world.hand();
+					h.about = s.scenario == "food" ? food : nullptr;
+				}
+				AgentRef was = oc->getAttentionFocus();
+				oc->setAttentionFocus(AgentRef(look));
+				hearWord(oc, s.word, amount, h);
+				oc->setAttentionFocus(was);
+				int after = (size_t)s.word < oc->vocab.size() ? oc->vocab[s.word] : 0;
+				s.reps++;
+				if (s.knownAt < 0 && after >= WORD_KNOWN)
+					s.knownAt = s.reps;
+				fmt::print("* TEST LEARN {} stage {} unid {} rep {} tick {}: {} -> {}{}\n", s.scenario, s.stage, a->getUNID(), s.reps, world.tickcount, before, after,
+					after >= WORD_KNOWN ? " known" : "");
+			}
+			if (done == reps)
+				for (auto& s : subjects)
+					fmt::print("* TEST LEARN RESULT {} stage {} unid {}: known after {} of {} hearings; now {}\n", s.scenario, s.stage, s.agent ? s.agent->getUNID() : 0,
+						s.knownAt, s.reps, [&]() { auto* ca = s.agent ? dynamic_cast<CreatureAgent*>(s.agent.get()) : nullptr; auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr; return oc && (size_t)s.word < oc->vocab.size() ? (int)oc->vocab[s.word] : -1; }());
+		}
+	}
+
 	// developer aid: OPENC2E_TEST_TYPE="N,words": at tick N the hand goes beside
 	// the selected creature (or the first creature) and the words are typed
 	// through the engine's own key handlers, then Enter: the hand's speech

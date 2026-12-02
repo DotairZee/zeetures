@@ -122,6 +122,7 @@ class Creature {
 		return chosenagents[cat];
 	}
 	AgentRef getAttentionFocus() { return attention; }
+	void setAttentionFocus(AgentRef a) { attention = a; } // (developer aids: OPENC2E_TEST_LEARN)
 	Agent* getAgent() { return parentagent; }
 	int getAttentionId() { return attn; }
 	int getDecisionId() { return decn; }
