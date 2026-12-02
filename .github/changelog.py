@@ -463,6 +463,17 @@ VERSIONS = [
      "A Weather frame rate choice in Preferences > Display: the rain, hail, snow, dust, and clouds can move "
      "every frame (as before) or in steps, 30, 20, 15, 12, or 10 times a second, closer to how the creatures move. "
      "Each world keeps its own choice."),
+    ("0.59.0", "5999a7bd",
+     "Changes from a player's stream. The Observation Kit lets you choose its columns (illness, weakest organ, drives, mood, "
+     "and more) and tick which kinds to list, norns, grendels, and ettins, and each world remembers your choice. Following a "
+     "creature moves the view only when it nears the edge (or keeps it centred, in Preferences), and the view waits while you "
+     "carry the creature. An illness notice stays on the status bar while the creature is ill, and the pointer no longer "
+     "vanishes when you drag a creature over a kit. The Science Kit lists every drive's Increase and Decrease together, leaves "
+     "no chemical out of its group, and can sort A-Z; organs are named correctly, the health wording is plainer, and the help "
+     "covers organs, immunity, and the ageing clock. Words take a few spaced hearings to learn, adolescents quickest; "
+     "right-click a teaching computer to choose a word from a list; and the young are drawn to a teaching computer while it "
+     "still teaches them. Coughs are spaced out and varied, Speech History shows each line as it is said, a star adds a "
+     "favourite place, and the help has a Plants topic."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 895 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 911 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.59.0](#version-0590): 16 commits, 2 December 2026
 - [0.58.2](#version-0582): 2 commits, 1 December 2026
 - [0.58.1](#version-0581): 2 commits, 1 December 2026
 - [0.58.0](#version-0580): 3 commits, 1 December 2026
@@ -146,6 +147,341 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.59.0
+
+Changes from a player's stream. The Observation Kit lets you choose its columns (illness, weakest organ, drives, mood, and more) and tick which kinds to list, norns, grendels, and ettins, and each world remembers your choice. Following a creature moves the view only when it nears the edge (or keeps it centred, in Preferences), and the view waits while you carry the creature. An illness notice stays on the status bar while the creature is ill, and the pointer no longer vanishes when you drag a creature over a kit. The Science Kit lists every drive's Increase and Decrease together, leaves no chemical out of its group, and can sort A-Z; organs are named correctly, the health wording is plainer, and the help covers organs, immunity, and the ageing clock. Words take a few spaced hearings to learn, adolescents quickest; right-click a teaching computer to choose a word from a list; and the young are drawn to a teaching computer while it still teaches them. Coughs are spaced out and varied, Speech History shows each line as it is said, a star adds a favourite place, and the help has a Plants topic.
+
+### 2 December 2026
+
+#### Version 0.59.0
+
+[`5999a7bd`](https://github.com/DotairZee/zeetures/commit/5999a7bda8931d2b7225add3c8127382de503a26)
+
+#### Mind: the young are drawn to a teaching computer while it still teaches them
+
+[`6ff6385c`](https://github.com/DotairZee/zeetures/commit/6ff6385c303cff8f58f6e4f291c6bed8647cf974)
+
+A player streaming 0.56 wished young creatures used the learning computer
+by themselves, through curiosity, without "slow to learn" creatures
+avoiding it (2026-11-30). Pressing the computer gave the presser only a
+small pleasure and boredom drop, which the mind soon took for granted, and
+the words it learned there counted for nothing in its choices.
+
+Now the engine counts each teaching machine hearing that moved on a word
+the creature did not know yet (oldCreature::machineWordHearings, passed as
+MindPerception::wordHearings with the machine's category), and the mind
+keeps it as learning progress at that kind of thing (wordProgress, 0-1,
+saved as "wordprogress" lines). It rises with each press that taught
+something new and falls with each that taught nothing; it is counted in
+hearings, not in how much was learned, so a slow learner keeps the pull
+longer rather than losing it. Pressing or pulling that kind of thing is
+then worth wordCuriosity (0.18) x progress x the life stage's weight
+(baby 0.3, child and adolescent 1, youth 0.6, adult 0.3, old 0.2, senile
+0.1), with curiosity's boredom, temper, and pressing needs, as part of the
+grey curiosity in the Mind Kit ("still learning words there"). Only a
+machine in sight with words still new to the creature draws it
+(SeenAgent::newWords); before it has pressed one, that counts as progress
+of wordPrior (0.5). Hearings while another creature presses draw it a
+little too.
+
+Developer aids: OPENC2E_WATCH_TEACHING lists each such hearing;
+OPENC2E_TEST_COMPUTER_PULL=N sets down N children and adolescents beside
+the verb computer and counts its presses and the words they know of it.
+Test world, 6000 ticks, five set down: 3 presses and no words learned with
+wordCuriosity 0, against 97 presses and three of the five knowing all 17
+of its words (one 12) with it on; 456 of the 470 new-word hearings went to
+children and adolescents. Help and CITATIONS.md updated.
+
+#### Teaching computers: right-click to choose a word from a list
+
+[`b15b218e`](https://github.com/DotairZee/zeetures/commit/b15b218ed4094c726524a3484d3a7ba7cdea2328)
+
+A player streaming 0.56 had to click through every word of the learning
+computer to reach the one they wanted, and asked for a list to pick from
+(2026-11-30). A right-click on the verb computer (3 3 1) or the feelings
+computer (3 3 2), which cannot be picked up, now opens a list of the
+computer's words by the hand, in the player's word list and language, with
+the selected creature's progress: a tick for each word it knows, a dot for
+each it is learning. Clicking a word sets the computer one word before it
+and has the computer press itself. Its own unchanged activate script then
+takes the path a creature's push takes: it steps on to the chosen word,
+shows it, says it, and teaches it as usual; the presser's reward goes to
+the computer itself, which is not a creature, so it is ignored. The laptop
+(right-click picks it up) and the noun teacher are left out.
+
+The list follows the world point where it was opened as the view moves.
+Blackboard gains read-only wordCount, wordIdAt, and wordTextAt.
+Developer aid: OPENC2E_TEST_WORD_PICKER="I\[,F\]" chooses the I'th word once
+the list has been open F frames, and prints the word the computer shows 40
+ticks later. Tested in the test world through a real right-click
+(OPENC2E_TEST_CLICK): the computer moved to the chosen word ("yes").
+Help (How words are learned) updated.
+
+#### Words: a learning curve, so a word takes a few spaced hearings
+
+[`262529f3`](https://github.com/DotairZee/zeetures/commit/262529f309e28b8a457f18ed042a0d936590249a)
+
+A player streaming 0.56 found that babies learned their first words "pretty
+instantly" (2026-11-30). Measured with OPENC2E_TEST_LEARN: under the
+experimental language system a word named while a creature looks at the
+thing counts x2.5, and the hand speaking to a baby x1.5 more, so one typing
+of "Mama" gave a baby 135 of the 128 needed; children and adolescents also
+learned in one hearing. In classic mode a baby needed four hearings, but
+there was no spacing rule, so four typings in four seconds did it.
+
+Now one hearing of a word not yet known moves it at most a share of the
+way (hearingShare, WordCurve.h): at best a baby needs 5 hearings, a child
+4, an adolescent or youth 3 (adolescents stay quickest, as the player
+noticed), an adult 4, the old 5, and the senile 7. The share is scaled by
+the creature's readiness: its brain organ (growth, daze, and stress), a
+lightning polyglot, the Bony, and its temperament's quickness with new
+words. A hearing within 15 s of the last gets a third of the share, in
+both language modes. The situation (looking at what is named, spoken to,
+family, overheard) still decides how much of the share a hearing gets. A
+word once known and then forgotten is not held back (the experimental
+system's savings), nor is the Stone of Knowledge.
+
+Language::heard no longer records a word's best strength from the
+uncapped gain; hearWord records it after the curve (Language::reached),
+and Language::knewOnce tells a forgotten word from a new one.
+
+Measured in the test world (median of three per stage, hearings 20 s
+apart, looking at the thing): baby 6 (5-7), child 5 (3-7), adolescent 3
+(2-3), youth 3 (3-4), adult 4-5 (2-6), against 1-2 before under the
+experimental system. Help (Talking to creatures &gt; How words are learned)
+and CITATIONS.md (The learning curve for words) updated; unit tests in
+WordLearningTest.cpp.
+
+#### Developer aid: OPENC2E_TEST_LEARN measures hearings to learn a word
+
+[`4b0e09bd`](https://github.com/DotairZee/zeetures/commit/4b0e09bd5520b1f500482d869d6416aab779ac36)
+
+OPENC2E_TEST_LEARN="start,gap,reps,scenario\[;scenario\]" picks up to three
+norns of each life stage from baby to adult that have hardly heard a word,
+and every gap ticks has each hear it once through the real learning code
+(hearWord, and Language::heard under the experimental language system),
+looking at what it names. Scenarios: mama (the hand's word, looking at the
+hand), look, food (looking at food), and push (the verb computer's word,
+looking at the computer). It prints each hearing's familiarity and, at the
+end, how many hearings each creature needed. Creature::setAttentionFocus
+lets the aid point a creature's attention for the hearing.
+
+Used to measure the stream report that babies learn their first words
+"pretty instantly" (2026-11-30).
+
+#### Observation Kit: player-chosen columns, illness column, species filter
+
+[`07273ff1`](https://github.com/DotairZee/zeetures/commit/07273ff17724315595ec29b28b9479b64d6dc23f)
+
+From a player's stream (2026-11-30): the Details list asked for illness at
+a glance, a way to leave out grendels and ettins, and fewer moving parts
+than "Doing".
+
+- Columns are the player's choice. A Columns... button (or a right-click on
+  any heading) opens a picker grouped as About it, Health, Family and mind,
+  and Needs: sex, species, life stage, age in days, where, doing, awake or
+  asleep, health, illness, pregnant, weakest organ, immune to, generation,
+  parents, children, words known, mood (the mind's contentment), strongest
+  need, and each of the 17 drives as a bar. "The usual columns" restores
+  the defaults: sex, species, stage, age, where, health, illness, pregnant
+  (Doing is now off by default). Name and Go are always shown.
+- Illness column: the strains a creature is ill with (Disease.h), in
+  orange, or a dim "well"; a grendel's row names the strain it carries.
+- Species tick boxes (Norns, Grendels, Ettins, with counts), all on at
+  first.
+- Both choices are kept with the world in its settings.txt
+  ("observation-columns", "observation-species").
+- Life stage and age are separate columns. Stage sorts by stage, then age;
+  age sorts by days.
+- Pregnant reads "yes, &lt;time since conception&gt;" instead of a percentage
+  that always showed 100%.
+- Columns sort by their value (numbers, levels, stages) or alphabetically
+  for text such as Where and Parents.
+- Developer aids, for one run and not saved: OPENC2E_OBS_COLUMNS,
+  OPENC2E_OBS_SPECIES, OPENC2E_OBS_PICKER, OPENC2E_OBS_SORT.
+- Help: the Observation Kit Details topic describes the filter and the
+  picker.
+
+#### Help: a Plants topic
+
+[`dafb7120`](https://github.com/DotairZee/zeetures/commit/dafb71200bd2c8707564ab92374d5ba469d45eae)
+
+A player could not tell what the plants were, which were harmful, why
+one crept toward a creature, or what spoiled food looks like (stream
+feedback, 2026-11-30: "add a botany section"). New topic in The world:
+the seasonal fruit bushes and their looks, growth and fruit; the old
+world's plants and what each does to a creature; the harmful plants;
+the creeping tendril plant (harmless: a push slides it, and it creeps
+a little by itself now and then); the desert bloom; soil and
+lightning; and how fruit goes from ripe to overripe to rotten. Also
+"Food and hunger": fruit falls when ripe, then goes overripe.
+
+#### Places: a star adds a favourite place, not "+"
+
+[`a7225f56`](https://github.com/DotairZee/zeetures/commit/a7225f563fe71365d800a0ac549f03cb8881ee4f)
+
+A player took the "+" beside Places for zoom (stream feedback,
+2026-11-30). The button now shows a drawn five-pointed star (the usual
+sign for keeping a place), greyed when all six places are named, and
+its tooltip reads "Add Place: ...". Help updated.
+
+#### Speech History shows the newest line as it is said
+
+[`e87783e2`](https://github.com/DotairZee/zeetures/commit/e87783e2eea9343796f1aee789f4853f9bb73f0d)
+
+The list updated live, but the closed box showed only a line the player
+had picked (blank at first), so a player thought it never updated
+(stream feedback, 2026-11-30). Until a line is picked the box now shows
+the newest one ("Name: words"); Say says the line shown, and after
+saying a picked line the box follows the newest again (the hand's own
+line, so Say repeats it). Tooltips and Help updated.
+
+#### Coughs spaced out and varied
+
+[`03cbd04c`](https://github.com/DotairZee/zeetures/commit/03cbd04cd119be09931a2b084f8b4cd459289f51)
+
+An ill creature coughed about every 1.4 s with the same clip each time
+(C2's cough script asks for only 3-20 ticks between coughs), and a
+player turned world sounds off over it (stream feedback, 2026-11-30).
+
+- LTCY: a C1/C2 cough (action 3) waits a further 40-90 ticks.
+- SNDE: a creature's cough sound (event 67) plays at a pitch of its own,
+  0.88-1.12 in seven steps, and not at all within 1.2 s of another
+  creature's cough (the cough itself still happens).
+- SoundManager::playSound and Agent::playAudio take a pitch (resampled
+  copies made once, as for voices).
+- OPENC2E_PLAIN_COUGHS turns both off for comparison.
+
+Test (world copy, every norn dosed with histamine B for 100 s): 6,867
+coughs before, 1,153 after. Fewer coughs also means a little less
+spreading, since a cough spreads germs as a sneeze does.
+
+#### Health wording, age wear, and help on organs, immunity, and the aging clock
+
+[`dea72989`](https://github.com/DotairZee/zeetures/commit/dea729893d1486730a37ca4c897781e252f3e7ab)
+
+The Observation Kit's health hover ("Its weakest organ's strength (what
+failing kills it)") and the Health Kit's read plainly now. With the organs
+named right, the weakest organ in old creatures is the skin, so the Health
+Kit's note for an old creature that is not ill and has no heavy metals
+says it is worn with age and nothing to treat, instead of "failing"; a
+failing organ's note says to keep the creature fed and calm rather than
+pointing to the Doctor's medicines.
+
+Help: Organs (what harms them, what helps them mend, the liver, wear with
+age), immunity (it fades in about half an hour of play and leaves no
+memory), the ageing clock (Time's arrow holds the life-stage switches; a
+failed one would kill, not stop ageing), and the Science Kit's groups and
+A-Z.
+
+#### Chemical groups: every drive with its Increase and Decrease, nothing left out
+
+[`85e409e1`](https://github.com/DotairZee/zeetures/commit/85e409e17f300eb8f1ebe4ff244450f2db51d57d)
+
+From a player's stream (2026-11-30): Sex Drive Decrease and every other
+Increase and Decrease chemical were only under All, among 256.
+ChemicalNamesManager now puts each drive's Increase and Decrease straight
+after it in every group that has the drive (Broodiness too), and adds each
+named chemical the game's groups leave out to the group the Chemicals help
+topic puts it in, with two new groups, Smells and Life and movement. Every
+named chemical is now in at least one group.
+
+Science Kit: an A-Z tick box on the Biochemistry and Syringe pages sorts a
+group by name (kept as chemical-sort in the world's settings). Developer
+aids OPENC2E_TEST_CHEM_GROUP and OPENC2E_TEST_CHEM_SORT.
+
+Chemical readings (Doctor, Analyse): a chemical's hover names the Science
+Kit lists it is in, and a medicine is "medicine", "the immune system", or
+both by its groups (the player looked for Denebriant's Dehydrogenase under
+Immune). The kinds no longer depend on group order: medicine first, then
+drives (Increase too), and food only for food itself.
+
+Breeder's Kit: the hormone bars skip Sex Drive Increase and Decrease and
+breed packs' chemicals at nothing.
+
+#### Kits: name organs and genes by their own gene numbers
+
+[`3a2c92ae`](https://github.com/DotairZee/zeetures/commit/3a2c92aeba8f934a82fbb743b2848dca21771dae)
+
+Gene notes (.gno) are keyed by each gene's own number (the "which" byte of
+its header), but KitNoteFor matched them by a gene's place among its kind.
+The stock genomes' organs are not in number order, so every organ name in
+the Health Kit, the Science Kit's Physical page, and dDNA was wrong: the
+CNS Regulator Lobe Support organ showed as "Liver", the liver as "Spleen",
+and the skin as "Time's arrow". Look up by the gene's number, and by its
+place only when that number has no note.
+
+#### Pointer: no longer vanishes when dragging a creature over a kit
+
+[`65d2fb1c`](https://github.com/DotairZee/zeetures/commit/65d2fb1c36f5b5063d1353b211fa5898971793fd)
+
+Two tests decided the pointer: Engine::drawWorld left the hand undrawn
+while ImGui had a window hovered, and SDLBackend showed the system
+pointer only while ImGui wanted the mouse. With a mouse button pressed
+over the world and still held (dragging a creature just picked up),
+ImGui says no to both, so over a kit window the hand was drawn behind
+the kit and the system pointer stayed hidden: no pointer at all until
+the button was let go (a player's stream, 2026-11-30).
+
+UiPointer::overInterface (src/common/UiPointer.h) asks ImGui which
+window is under the mouse (FindHoveredWindowEx), whoever owns a held
+button, and both places now use it, so the hand is hidden exactly where
+the system pointer shows.
+
+Developer aids (C2ToolBar.cpp): OPENC2E_TEST_MOUSE="frame,x,y\[,what\];..."
+sends mouse moves as SDL events (what: r right-click, d press and hold,
+u let go, c to the selected creature, t follow it);
+OPENC2E_WATCH_POINTER=1 prints whether any pointer can be seen and what
+covers the hand.
+
+#### Status bar: an illness notice stays while the creature is ill
+
+[`bb4dbdd5`](https://github.com/DotairZee/zeetures/commit/bb4dbdd5904887c822409cc1a85c1a5c9e62438c)
+
+The "Ill" notice was a one-time chip: the bar shows only the three newest
+notices, so any three newer ones (a birth, an egg, a faint, another
+illness, a recovery) pushed it behind "+N" while the creature was still
+ill, and clicking it to go to the creature cleared it (a player's stream,
+2026-11-30).
+
+Now an Ill notice whose creature is alive and still has that illness
+(Disease::illnessesOf) is chosen for the bar first, newest first, then
+the newest other notices, still at most three and in date order.
+Clicking it goes to the creature and leaves it there; Dismiss and Clear
+all still remove it. Its tooltip says it stays while the creature is
+ill, and "+N" now counts "other notices", since they can be newer.
+
+Developer aids: OPENC2E_WATCH_NOTICES=1 prints the bar's notices when
+they change; OPENC2E_TEST_NOTICES_AT=T delays OPENC2E_TEST_NOTICES to
+world tick T.
+
+### 1 December 2026
+
+#### Follow: move the view only near the edge; wait while the creature is carried
+
+[`daccba52`](https://github.com/DotairZee/zeetures/commit/daccba522732c888fe81b764d43725257a92edf1)
+
+Stream feedback (2026-11-30): following kept the creature pinned to the
+middle of the view, which made the rest of the world hard to use, and the
+view chased a followed creature picked up with the hand.
+
+- Camera::updateTracking: new follow style "edge", now the default. While
+  the followed creature is in view, the view stays still and moves only
+  enough to keep it a sixth of the width and a fifth of the height (at
+  least 80 and 90 world pixels) from each edge. A creature out of view is
+  centered first. "Center" keeps the old behavior. Saved per world as
+  follow-style (edge or center).
+- A followed creature carried by the hand no longer moves the view (the
+  hand floats with the view, so the view ran away); following resumes
+  where it is put down, and Follow stays on.
+- Zooming while following by the edge zooms about the pointer as usual,
+  then keeps the creature in view.
+- File &gt; Preferences &gt; Display: "Following a creature, the view:" moves
+  only when the creature nears the edge, or keeps it in the centre.
+- Help: Looking round the world and the Preferences list describe both.
+- Test director: "followstyle edge|center", "click followed", "click
+  here", "hover view X Y", and "camera" prints the followed agent's place.
 
 ## Version 0.58.2
 
