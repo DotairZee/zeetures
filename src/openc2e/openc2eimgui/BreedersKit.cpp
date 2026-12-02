@@ -146,8 +146,14 @@ static void ReproductivePage() {
 			continue;
 		KitHeading(want);
 		const auto& names = KitChemicalNames();
-		for (int chem : g.second)
+		for (int chem : g.second) {
+			// (not Sex Drive Increase and Decrease, which come and go in a
+			// moment, nor breed packs' chemicals at nothing: the group has
+			// them for the Science Kit)
+			if ((chem >= 18 && chem <= 51) || (chem >= 192 && chem <= 216 && c->getChemical(chem) == 0))
+				continue;
 			KitBar(c->getChemical(chem) / 255.0f, fmt::format("{} {}", chem < (int)names.size() ? names[chem] : std::string("?"), (int)c->getChemical(chem)).c_str(), W);
+		}
 	}
 }
 

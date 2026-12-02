@@ -990,16 +990,38 @@ static ChemKind chemKind(int chem) {
 		return ChemKind::Drive;
 	if (chem == 140 || chem == 141 || chem == 143 || chem == 144 || chem == 145 || (chem >= 234 && chem <= 239))
 		return ChemKind::Poison;
-	for (auto& [group, members] : KitChemicalGroups())
-		if (std::find(members.begin(), members.end(), chem) != members.end()) {
-			if (group == "Digestive")
-				return ChemKind::Food;
-			if (group == "Medicinal" || group == "Immune")
-				return ChemKind::Medicine;
-			if (group == "Drives")
-				return ChemKind::Drive;
-		}
+	// (by the Science Kit's groups, medicine first: since 2026-12-01 Digestive
+	// also lists the enzymes and hormones that work on food, and a drive's
+	// Increase sits beside it)
+	auto in = [chem](const char* name) {
+		for (auto& [group, members] : KitChemicalGroups())
+			if (group == name && std::find(members.begin(), members.end(), chem) != members.end())
+				return true;
+		return false;
+	};
+	if (in("Medicinal") || in("Immune"))
+		return ChemKind::Medicine;
+	if (in("Drives") || chemName(chem).find("Increase") != std::string::npos)
+		return ChemKind::Drive;
+	// food itself: what it carries, what the gut makes of it, and the stores
+	static const int foods[] = {70, 71, 72, 73, 74, 75, 77, 78, 79, 80, 170, 65, 194, 195};
+	if (in("Digestive") && std::find(std::begin(foods), std::end(foods), chem) != std::end(foods))
+		return ChemKind::Food;
 	return ChemKind::Other;
+}
+
+// the Science Kit's groups a chemical is in ("Digestive and Medicinal"), for
+// finding it there (a player looked for Dehydrogenase under Immune, from
+// "medicine or immune system")
+static std::string chemGroupsOf(int chem) {
+	std::vector<std::string> in;
+	for (auto& [group, members] : KitChemicalGroups())
+		if (group != "All" && std::find(members.begin(), members.end(), chem) != members.end())
+			in.push_back(group);
+	std::string out;
+	for (size_t i = 0; i < in.size(); i++)
+		out += (i == 0 ? "" : i + 1 < in.size() ? ", " : in.size() > 2 ? ", and " : " and ") + in[i];
+	return out;
 }
 
 static ImU32 chemColor(ChemKind k) {
@@ -1016,7 +1038,7 @@ static const char* chemKindWord(ChemKind k) {
 	switch (k) {
 		case ChemKind::Food: return "nourishment";
 		case ChemKind::Poison: return "poison";
-		case ChemKind::Medicine: return "medicine or immune system";
+		case ChemKind::Medicine: return "medicine or the immune system";
 		case ChemKind::Drive: return "a need (eased or raised)";
 		default: return "body chemistry";
 	}
@@ -1112,7 +1134,20 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 			ImVec2 p = ImGui::GetCursorScreenPos();
 			ImGui::TextUnformatted(chemName(chem).c_str());
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("%s (chemical %d)", chemKindWord(kind), chem);
+			{
+				std::string groups = chemGroupsOf(chem);
+				// (a medicine's word by its groups: Dehydrogenase is a medicine,
+				// not the immune system)
+				std::string word = chemKindWord(kind);
+				if (kind == ChemKind::Medicine) {
+					bool med = groups.find("Medicinal") != std::string::npos, imm = groups.find("Immune") != std::string::npos;
+					word = med && imm ? "medicine and the immune system" : imm ? "the immune system" : "medicine";
+				}
+				if (groups.empty())
+					ImGuiUtils::SetTooltip("%s (chemical %d)", word.c_str(), chem);
+				else
+					ImGuiUtils::SetTooltip("%s (chemical %d)\nIn the Science Kit's lists: %s", word.c_str(), chem, groups.c_str());
+			}
 			ImGui::SameLine(8 + nameW);
 			ImVec2 b = ImGui::GetCursorScreenPos();
 			float h = ImGui::GetTextLineHeight();

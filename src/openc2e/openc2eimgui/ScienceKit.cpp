@@ -8,6 +8,7 @@
 #include "common/devenv.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/BreedSlots.h"
+#include "creatures/CreatureSpeech.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
@@ -16,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <fmt/format.h>
 #include <imgui.h>
@@ -28,6 +30,66 @@ namespace Openc2eImgui {
 static std::string chemName(int i) {
 	const auto& n = KitChemicalNames();
 	return (i >= 0 && i < (int)n.size()) ? n[i] : fmt::format("<{}>", i);
+}
+
+// A group's chemicals, in the group's own order (each drive with its Increase
+// and Decrease) or by name (owner, 2026-12-01, from a player's stream: "not
+// organized alphabetically"). The choice is shared by the Biochemistry and
+// Syringe pages and kept with the world's settings ("chemical-sort name").
+static bool& sortChemicalsByName() {
+	// (OPENC2E_TEST_CHEM_SORT: by name, for snapshots)
+	static bool byName = readPlayerSetting("chemical-sort") == "name" || devenv("OPENC2E_TEST_CHEM_SORT");
+	return byName;
+}
+
+static void sortByNameCheckbox(const char* id) {
+	bool& byName = sortChemicalsByName();
+	ImGui::PushID(id);
+	if (ImGui::Checkbox("A-Z", &byName))
+		writePlayerSetting("chemical-sort", byName ? "name" : "group");
+	ImGui::PopID();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Ticked: the list in alphabetical order. Unticked: by kind, each drive with its Increase and Decrease.");
+}
+
+// developer aid: OPENC2E_TEST_CHEM_GROUP=Drives opens that group on the
+// Biochemistry and Syringe pages (the Syringe on One chemical), for snapshots
+static void testChemGroup(int& group, int* mode = nullptr) {
+	const char* want = devenv("OPENC2E_TEST_CHEM_GROUP");
+	if (!want)
+		return;
+	static int framesB = 0, framesS = 0;
+	int& frames = mode ? framesS : framesB;
+	if (frames++ > 2)
+		return;
+	const auto& groups = KitChemicalGroups();
+	for (size_t g = 0; g < groups.size(); g++)
+		if (groups[g].first == want)
+			group = (int)g;
+	if (mode)
+		*mode = 1;
+}
+
+static std::vector<int> groupChemicals(const std::vector<int>& members) {
+	std::vector<int> out = members;
+	if (sortChemicalsByName()) {
+		auto lower = [](std::string s) {
+			for (auto& ch : s)
+				ch = (char)std::tolower((unsigned char)ch);
+			return s;
+		};
+		// (unnamed chemicals, shown as <N>, after the named ones, by number)
+		std::stable_sort(out.begin(), out.end(), [&](int a, int b) {
+			std::string na = chemName(a), nb = chemName(b);
+			bool ua = !na.empty() && na[0] == '<', ub = !nb.empty() && nb[0] == '<';
+			if (ua != ub)
+				return ub;
+			if (ua)
+				return a < b;
+			return lower(na) < lower(nb);
+		});
+	}
+	return out;
 }
 
 // ---- Physical ------------------------------------------------------------------
@@ -280,6 +342,7 @@ static void BiochemistryPage() {
 	c2Creature* c = KitCreature();
 	static std::vector<int> shown = {99, 72, 172}; // ATP, glycogen, adrenaline
 	static int group = 0;
+	testChemGroup(group);
 
 	// the graph
 	ImVec2 p = ImGui::GetCursorScreenPos();
@@ -337,9 +400,11 @@ static void BiochemistryPage() {
 		ImGui::EndCombo();
 	}
 	ImGui::SameLine();
+	sortByNameCheckbox("bsort");
+	ImGui::SameLine();
 	ImGui::TextDisabled(shown.size() < MAX_SHOWN ? "Click a chemical to graph it (up to 6)" : "Six shown: click one above to make room");
 	if (!groups.empty() && ImGui::BeginListBox("##chems", ImVec2(480, 120))) {
-		for (int chem : groups[std::min<size_t>(group, groups.size() - 1)].second) {
+		for (int chem : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
 			if (chem == 0)
 				continue; // not a chemical: 0 stands for none in the genes
 			bool on = std::find(shown.begin(), shown.end(), chem) != shown.end();
@@ -392,6 +457,7 @@ static void SyringePage() {
 	static int mode = 0; // 0 a mixture, 1 one chemical
 	static int mix = 0, group = 0, chem = 99, amount = 50;
 	static std::string message;
+	testChemGroup(group, &mode);
 	auto& mixes = mixtures();
 
 	// the syringe, filled to the dose in the mixture's color
@@ -482,8 +548,10 @@ static void SyringePage() {
 					group = (int)g;
 			ImGui::EndCombo();
 		}
+		ImGui::SameLine();
+		sortByNameCheckbox("ssort");
 		if (!groups.empty() && ImGui::BeginListBox("##schems", ImVec2(330, 120))) {
-			for (int ch : groups[std::min<size_t>(group, groups.size() - 1)].second) {
+			for (int ch : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
 				std::string label = fmt::format("{:3d}  {}  ({})", ch, chemName(ch), (int)c->getChemical(ch));
 				if (ImGui::Selectable(label.c_str(), ch == chem))
 					chem = ch;
