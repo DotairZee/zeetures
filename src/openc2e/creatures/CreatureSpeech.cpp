@@ -1037,10 +1037,16 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		ways = {{{W_FOOD}, 0}, {{W_EAT, W_FOOD}, 1}, {{W_YES, W_FOOD}, 1}};
 		end = "!";
 	} else if (kind == "eased") {
-		// a need eased, as the hand said it would: its word, glad
+		// a need eased, as the hand said it would: glad, as after a meal
+		// ("yes food!"), "yes" and what eased it, the word b ("yes rest!",
+		// "yes toy!"); a child, the "yes" alone. (Not the need's own word:
+		// "tired!" is how a creature says it is tired.)
 		if (a < 0 || a > 16)
 			return u;
-		ways = {{{W_DRIVE0 + a}, 0}};
+		if (isWord(b) && b != W_YES)
+			ways = {{{W_YES, b}, 0}};
+		else
+			ways = {{{W_YES}, 0}};
 		end = "!";
 	} else if (kind == "grr") {
 		ways = {{{W_ME, W_ANGRY}, 1}, {{W_NO}, 0}, {{W_HIT}, 0}};
@@ -1721,6 +1727,9 @@ static int thingOf() {
 // "so" for a name.
 // OPENC2E_TEST_THEN_THING=25 uses fruit in place of food;
 // OPENC2E_TEST_THEN_HUNGER=N makes it that hungry (0-255) in place of 200;
+// OPENC2E_TEST_THEN_NEED=D and OPENC2E_TEST_THEN_VERB=V advise for need D
+// (its chemical, D + 1, raised) with verb V in place of hunger and "eat"
+// (the trial lines still say hunger, eating, and hitting);
 // OPENC2E_TEST_THEN_FOLLOW=M prints each subject's expectations once a minute
 // for M minutes after the trials;
 // OPENC2E_TEST_THEN_SNAP=PREFIX saves pictures of each trial (it also knows
@@ -1778,12 +1787,17 @@ void testThenAnswers() {
 	static const int thing = thingOf();
 	static const int hunger = devenv("OPENC2E_TEST_THEN_HUNGER") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_HUNGER")), 0, 255) : 200;
 	const int thingWord = 16 + thing;
+	// (OPENC2E_TEST_THEN_NEED=D, OPENC2E_TEST_THEN_VERB=V: another need, its
+	// chemical D + 1 raised in place of Hunger's, and the verb advised in
+	// place of "eat": "then push toy" for boredom)
+	static const int need = devenv("OPENC2E_TEST_THEN_NEED") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_NEED")), 0, 16) : 2;
+	static const int verb = devenv("OPENC2E_TEST_THEN_VERB") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_VERB")), 0, 13) : W_EAT;
 	auto expects = [](oldCreature* c, int decision) {
 		CreatureMind* m = c ? c->getMind() : nullptr;
-		return m ? m->expectedChange(thing, decision, 2) : std::nanf("");
+		return m ? m->expectedChange(thing, decision, need) : std::nanf("");
 	};
 	const bool bad = mode == "bad" || mode == "badplain";
-	const int decision = bad ? W_HIT : W_EAT;
+	const int decision = bad ? W_HIT : verb;
 	if (!picked) {
 		picked = true;
 		for (auto& a : world.agents) {
@@ -1836,11 +1850,11 @@ void testThenAnswers() {
 		}
 		Agent* a = subjects[(size_t)current].agent.get();
 		oldCreature* c = creature(subjects[(size_t)current].agent);
-		if (c->getChemical(3) < hunger)
-			c->setChemicalLevel(3, (unsigned char)hunger); // (C2's Hunger)
+		if (c->getChemical((unsigned char)(need + 1)) < hunger)
+			c->setChemicalLevel((unsigned char)(need + 1), (unsigned char)hunger); // (C2's drive chemicals: Hunger is 3)
 		if (c->vocab.size() < engine.wordlist.size())
 			c->vocab.resize(engine.wordlist.size(), 0);
-		for (int w : {W_EAT, W_HIT, thingWord, devenv("OPENC2E_TEST_THEN_SNAP") ? W_DRIVE0 + 2 : W_EAT})
+		for (int w : {verb, W_HIT, thingWord, devenv("OPENC2E_TEST_THEN_SNAP") ? W_DRIVE0 + need : verb})
 			if ((size_t)w < c->vocab.size())
 				c->vocab[(size_t)w] = std::max<unsigned char>(c->vocab[(size_t)w], (unsigned char)WORD_KNOWN);
 		// a food beside it, at its feet
@@ -1856,7 +1870,7 @@ void testThenAnswers() {
 			food->moveTo(a->x + a->getWidth() + 8, a->y + a->getHeight() - food->getHeight());
 			fmt::print("* TEST THEN trial {}: food {} {} {} set beside unid {}\n", done + 1, (int)food->family, (int)food->genus, food->species, a->getUNID());
 		}
-		eatBefore = expects(c, W_EAT);
+		eatBefore = expects(c, verb);
 		hitBefore = expects(c, W_HIT);
 		actedAt = 0;
 		at = now;
@@ -1882,11 +1896,12 @@ void testThenAnswers() {
 	}
 	if (t == 20) {
 		// it says it is hungry (as its mind's need remark does)
-		creatureSays(a, (int)c->getStage(), phraseFor(fmt::format("need:2:{}", (int)c->getDrive(2)), a, c));
-		c->noteNeedRemark(2);
+		creatureSays(a, (int)c->getStage(), phraseFor(fmt::format("need:{}:{}", need, (int)c->getDrive((unsigned int)need)), a, c));
+		c->noteNeedRemark(need);
 	}
 	const std::string noun = (size_t)thingWord < engine.wordlist.size() ? trim(engine.wordlist[(size_t)thingWord]) : std::string("food");
-	const std::string line = mode == "then" ? "then eat " + noun : mode == "plain" ? "eat " + noun : mode == "bad" ? "then hit " + noun : mode == "badplain" ? "hit " + noun : std::string();
+	const std::string verbWord = (size_t)verb < engine.wordlist.size() ? trim(engine.wordlist[(size_t)verb]) : std::string("eat");
+	const std::string line = mode == "then" ? "then " + verbWord + " " + noun : mode == "plain" ? verbWord + " " + noun : mode == "bad" ? "then hit " + noun : mode == "badplain" ? "hit " + noun : std::string();
 	if (t == 50 && !line.empty()) {
 		world.hand()->moveTo(a->x + a->getWidth() + 30, a->y - 20);
 		handSays(line);
@@ -1897,7 +1912,7 @@ void testThenAnswers() {
 			actedAt = now;
 	}
 	if (t >= 300) {
-		const float eatAfter = expects(c, W_EAT), hitAfter = expects(c, W_HIT);
+		const float eatAfter = expects(c, verb), hitAfter = expects(c, W_HIT);
 		auto delta = [](float before, float after) { return std::isnan(after) ? 0.0f : after - (std::isnan(before) ? 0.0f : before); };
 		tried++;
 		if (actedAt) {
@@ -1908,7 +1923,7 @@ void testThenAnswers() {
 		sumHit += delta(hitBefore, hitAfter);
 		fmt::print("* TEST THEN trial {} mode {} unid {} stage {}: {} {} it{}; hunger now {}; expected hunger from eating it {:+.4f} -> {:+.4f}, from hitting it {:+.4f} -> {:+.4f}{}\n",
 			done + 1, mode, a->getUNID(), (int)c->getStage(), actedAt ? "did" : "did not", bad ? "hit" : "eat", actedAt ? fmt::format(" after {:.1f} s", (actedAt - (at + 50)) / 10.0f) : std::string(),
-			(int)c->getDrive(2), eatBefore, eatAfter, hitBefore, hitAfter, food ? "" : " (the food is gone)");
+			(int)c->getDrive((unsigned int)need), eatBefore, eatAfter, hitBefore, hitAfter, food ? "" : " (the food is gone)");
 		current = -1;
 		done++;
 		at = now;

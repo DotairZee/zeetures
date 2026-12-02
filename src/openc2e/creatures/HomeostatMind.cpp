@@ -347,7 +347,7 @@ struct Params {
 	float adviceHalfLife = 750.0f;
 	// It shows it understood: taking the advice up, a child or adolescent
 	// says the plan to itself (its private speech, "self"); when the need
-	// then eases, it says so ("yum", or the need's word with "!"). Advice
+	// then eases, it says so ("yum", or "yes" and what eased it). Advice
 	// followed that eased the need is praise for listening, listenPraise
 	// (a "yes" is 0.5, a pat 1) to the instinct to do as it is told.
 	float listenPraise = 0.5f;
@@ -6148,7 +6148,10 @@ class HomeostatMind : public CreatureMind {
 				adviceGood++;
 				// it says so, and listening was worth it
 				if ((int)p.stage >= 1) {
-					ackSay = need == HUNGER ? std::string("yum") : fmt::format("eased:{}", need);
+					// (what eased it: the thing's word, or the action's when
+					// it was done to nothing)
+					const int what = advice.category >= 0 && advice.category < 40 ? 16 + advice.category : wordOf(advice.decision);
+					ackSay = need == HUNGER ? std::string("yum") : fmt::format("eased:{}:{}", need, what);
 					ackUntil = p.tick + (unsigned int)prm.ackTicks;
 				}
 				const int verb = wordOf(advice.decision);
