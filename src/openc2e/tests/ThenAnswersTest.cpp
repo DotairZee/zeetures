@@ -311,3 +311,56 @@ TEST(ThenAnswers, LoadedCreatureKeepsItsInstincts) {
 	// and the drive instinct's weight is what it was, not doubled
 	EXPECT_EQ(line(lm.make(saved)->saveState(), "prior 6 12 "), line(saved, "prior 6 12 "));
 }
+
+TEST(ThenAnswers, UntriedAdviceFades) {
+	// "hungry" ... "then hit food", and the food is gone before it can try:
+	// what the advice added halves every 750 mind ticks (about 5 minutes)
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{13, true}};
+	auto mind = createCreatureMind("homeostat");
+	auto perceive = [&](unsigned int tick, bool food) {
+		MindPerception p;
+		p.creatureId = 5;
+		p.self = "TEST5";
+		p.tick = tick;
+		p.stage = child;
+		p.genus = 1;
+		p.drives[2] = 220;
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = false;
+		if (food) {
+			SeenAgent f;
+			f.category = 6;
+			f.distance = 20;
+			f.x = 20;
+			f.edible = 0.6f;
+			f.reachable = false; // (out of reach: it cannot try it)
+			p.visible.push_back(f);
+		}
+		return p;
+	};
+	// (food in sight only as it is told, and out of reach: nothing to hit)
+	mind->born(perceive(0, false));
+	for (unsigned int t = 1; t <= 4; t++)
+		mind->tick(perceive(t, false));
+	MindPerception p = perceive(5, true);
+	p.heardVerb = 13;
+	p.heardNoun = 6;
+	p.heardAge = 0;
+	p.answeredNeed = 2;
+	mind->tick(p);
+	const float told = mind->expectedChange(6, 13, 2);
+	ASSERT_LT(told, -0.01f);
+	for (unsigned int t = 6; t <= 755; t++)
+		mind->tick(perceive(t, false));
+	EXPECT_NEAR(mind->expectedChange(6, 13, 2), told * 0.5f, std::fabs(told) * 0.05f);
+	// saved and loaded, it goes on fading
+	auto loaded = createCreatureMind("homeostat");
+	loaded->born(perceive(0, false));
+	loaded->loadState(mind->saveState());
+	loaded->tick(perceive(756, false));
+	for (unsigned int t = 757; t <= 1505; t++)
+		loaded->tick(perceive(t, false));
+	EXPECT_NEAR(loaded->expectedChange(6, 13, 2), told * 0.25f, std::fabs(told) * 0.05f);
+}

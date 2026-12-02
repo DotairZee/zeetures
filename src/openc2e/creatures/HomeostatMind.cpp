@@ -339,6 +339,12 @@ struct Params {
 	float adviceRelief = 0.3f;
 	float answerWeight = 1.5f;
 	int adviceTicks = 60; // mind ticks, about 25 s
+	// What advice added and the creature has not tried fades: halved every
+	// adviceHalfLife mind ticks (750, about 5 minutes). Long enough to last
+	// until the need comes round again and it can try it (a fed norn is
+	// hungry again within minutes), short enough that a hint never tested
+	// does not harden into a belief; tried, it is learned as anything else.
+	float adviceHalfLife = 750.0f;
 	// It shows it understood: taking the advice up, a child or adolescent
 	// says the plan to itself (its private speech, "self"); when the need
 	// then eases, it says so ("yum", or the need's word with "!"). Advice
@@ -1711,6 +1717,7 @@ class HomeostatMind : public CreatureMind {
 
 		// Spoken to, or touched by the hand: think again what to do (a choice
 		// like any other: a starving creature may well go on eating)
+		fadeProvisional(p);
 		if (p.heardAge >= 0 && (lastHeardAge < 0 || p.heardAge < lastHeardAge) && p.answeredNeed >= 0)
 			takeAdvice(p, d); // (an answer to a need it spoke of)
 		if (advice.need >= 0 && !advice.followed && p.tick > advice.tick + (unsigned int)prm.adviceTicks) {
@@ -2090,6 +2097,8 @@ class HomeostatMind : public CreatureMind {
 		s += fmt::format("restless {}\n", hungryTicks);
 		if (adviceTried > 0)
 			s += fmt::format("advice {} {}\n", adviceTried, adviceGood);
+		for (auto& [k, v] : provisional)
+			s += fmt::format("provisional {} {} {} {:.4g}\n", k / NUM_DRIVES / 64 - 1, (k / NUM_DRIVES) % 64, k % NUM_DRIVES, v);
 		if (gaitWalk)
 			s += "gaitwalk 1\n";
 		for (auto& e : exits)
@@ -2280,6 +2289,12 @@ class HomeostatMind : public CreatureMind {
 				l >> sig >> tries >> approval;
 				if (l)
 					savedNudges[sig] = {tries, approval};
+			} else if (what == "provisional") {
+				int category = 0, decision = 0, need = 0;
+				float v = 0;
+				l >> category >> decision >> need >> v;
+				if (l && category >= -1 && decision >= 0 && decision < 64 && need >= 0 && need < NUM_DRIVES && v < 0.0f)
+					provisional[((category + 1) * 64 + decision) * NUM_DRIVES + need] = v;
 			} else if (what == "advice") {
 				int tried = 0, good = 0;
 				l >> tried >> good;
@@ -2563,8 +2578,30 @@ class HomeostatMind : public CreatureMind {
 	// what advice has added to expectations and doing has not yet borne out:
 	// (expectation key * NUM_DRIVES + need) -> its share (below 0). Tried
 	// and found wrong, it is taken back; borne out, it is the creature's own.
-	// (Not saved: after loading it simply counts as learned.)
+	// (Saved, so it goes on fading after a load.)
 	std::map<int, float> provisional;
+	unsigned int provisionalAt = 0; // when it last faded
+	// untried advice fades (Params::adviceHalfLife): each share moves back
+	// toward nothing, and the expectation with it (never past expecting
+	// nothing of the action)
+	void fadeProvisional(const MindPerception& p) {
+		const unsigned int dt = provisionalAt && p.tick > provisionalAt ? p.tick - provisionalAt : 0;
+		provisionalAt = p.tick;
+		if (!dt || provisional.empty())
+			return;
+		const float keep = std::pow(0.5f, (float)dt / std::max(1.0f, prm.adviceHalfLife));
+		for (auto it = provisional.begin(); it != provisional.end();) {
+			const int need = it->first % NUM_DRIVES, key = it->first / NUM_DRIVES;
+			const float gone = it->second * (1.0f - keep); // (below 0, as the share is)
+			it->second -= gone;
+			if (auto e = expectations.find(key); e != expectations.end() && e->second.delta[need] < 0.0f)
+				e->second.delta[need] = std::min(0.0f, e->second.delta[need] - gone);
+			if (it->second > -0.001f)
+				it = provisional.erase(it);
+			else
+				++it;
+		}
+	}
 	// the episode ending now was the advice taken up, done to the end or
 	// until the need changed (cut short before that, it is not judged)
 	bool adviceDone(const char* why) const {

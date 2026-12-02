@@ -1701,6 +1701,11 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 		fmt::print("* SAYS {} {} {} (stage {}): \"{}\" ({}){}\n", (int)creature->family, (int)creature->genus, creature->getUNID(), stage, u.shown, u.spoken, Bubble::hiddenRider(creature) ? " out of sight, no bubble" : "");
 }
 
+static int thingOf() {
+	static const int thing = devenv("OPENC2E_TEST_THEN_THING") ? atoi(devenv("OPENC2E_TEST_THEN_THING")) : 6;
+	return thing;
+}
+
 // developer aid: OPENC2E_TEST_THEN="start,mode,trials[,subjects[,youngest,
 // oldest]]" measures answers to a creature's needs. From tick `start`, up
 // to `subjects` (6) awake norns of those life stages (1-4: child to adult)
@@ -1716,6 +1721,8 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 // "so" for a name.
 // OPENC2E_TEST_THEN_THING=25 uses fruit in place of food;
 // OPENC2E_TEST_THEN_HUNGER=N makes it that hungry (0-255) in place of 200;
+// OPENC2E_TEST_THEN_FOLLOW=M prints each subject's expectations once a minute
+// for M minutes after the trials;
 // OPENC2E_TEST_THEN_SNAP=PREFIX saves pictures of each trial (it also knows
 // "hungry" then, so its remark reads in the picture).
 void testThenAnswers() {
@@ -1733,8 +1740,19 @@ void testThenAnswers() {
 	static float eatBefore = 0, hitBefore = 0, sumEat = 0, sumHit = 0;
 	static bool parsed = false, picked = false, finished = false;
 	static AgentRef food;
-	if (finished)
+	// (OPENC2E_TEST_THEN_FOLLOW=M: after the trials, each subject's
+	// expectations every minute for M minutes, untold: advice fading)
+	static unsigned int finishedAt = 0;
+	if (finished) {
+		static const int follow = devenv("OPENC2E_TEST_THEN_FOLLOW") ? atoi(devenv("OPENC2E_TEST_THEN_FOLLOW")) : 0;
+		const unsigned int since = world.tickcount - finishedAt;
+		if (follow > 0 && since % 600 == 0 && since <= (unsigned int)follow * 600)
+			for (auto& sj : subjects)
+				if (oldCreature* c = sj.agent && !sj.agent->isDying() ? creatureOf(sj.agent.get()) : nullptr; c && c->getMind())
+					fmt::print("* TEST THEN after {} min: unid {} expected hunger from eating it {:+.4f}, from hitting it {:+.4f}\n", since / 600, sj.agent->getUNID(),
+						c->getMind()->expectedChange(thingOf(), W_EAT, 2), c->getMind()->expectedChange(thingOf(), W_HIT, 2));
 		return;
+	}
 	if (!parsed) {
 		parsed = true;
 		std::vector<std::string> parts;
@@ -1757,7 +1775,7 @@ void testThenAnswers() {
 	auto creature = [](const AgentRef& a) -> oldCreature* { return a && !a->isDying() ? creatureOf(a.get()) : nullptr; };
 	// (OPENC2E_TEST_THEN_THING: the kind of food, 6 food by default, 25
 	// fruit; OPENC2E_TEST_THEN_HUNGER: how hungry it is made, 200 of 255)
-	static const int thing = devenv("OPENC2E_TEST_THEN_THING") ? atoi(devenv("OPENC2E_TEST_THEN_THING")) : 6;
+	static const int thing = thingOf();
 	static const int hunger = devenv("OPENC2E_TEST_THEN_HUNGER") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_HUNGER")), 0, 255) : 200;
 	const int thingWord = 16 + thing;
 	auto expects = [](oldCreature* c, int decision) {
@@ -1787,6 +1805,7 @@ void testThenAnswers() {
 	if (subjects.empty() || done >= trials) {
 		if (!finished) {
 			finished = true;
+			finishedAt = world.tickcount;
 			int thenNames = 0, soNames = 0;
 			for (auto& a : world.agents)
 				if (oldCreature* c = a && a->family == 4 ? creatureOf(a.get()) : nullptr) {

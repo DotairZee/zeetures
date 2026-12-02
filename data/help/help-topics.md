@@ -333,7 +333,7 @@ When a creature says what it needs ("hungry", "tired"), or tells you what for wh
 
 - **It weighs it more** than the same words said without "then".
 - **It takes it as advice.** It comes to expect that doing it will ease the need it spoke of, as it would from watching another creature do it: the young most, and those quick to learn by watching more than those slow to.
-- **Trying it settles it.** If it eats and its hunger eases, the lesson holds. Bad advice ("then hit food") fades once it has tried it and found it does nothing.
+- **Trying it settles it.** If it eats and its hunger eases, the lesson holds. Bad advice ("then hit food") goes once it has tried it and found it does nothing. Advice it never gets to try fades by itself, by half every five minutes or so.
 - **It shows it understood.** Taking your advice, a child or adolescent says the plan to itself as it sets about it ("eat fruit..."). When the need eases, any creature old enough to talk says so: "yum!" after a meal, or the need's word ("tired!").
 - **It remembers how your advice has gone.** Advice that worked makes it trust the next more, and advice that did not, less. Advice that worked also counts as a little praise for listening, so it heeds the next thing you tell it a little more. How doing as it was told has gone (above) counts too.
 - **It can still say no.** A creature that is more frightened or more tired than hungry sees to that first.
