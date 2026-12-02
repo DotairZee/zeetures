@@ -217,3 +217,97 @@ TEST(ThenAnswers, ItShowsItUnderstoodAndListeningIsPraised) {
 		}
 	EXPECT_GE(approval, 0.45f);
 }
+
+// A creature's instincts after its world is saved and loaded: the engine
+// gives the mind the genome's instincts again (stage by stage) after its
+// saved state. Inborn nudges (here, obeying "hit") are built again; an
+// instinct with a drive (eating food eases hunger) is not applied twice.
+namespace {
+struct LoadedMind {
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{12, true}, {13, true}};
+	std::vector<InnateInstinct> instincts;
+	MindPerception perceive(unsigned int tick, bool busy) {
+		MindPerception p;
+		p.creatureId = 4;
+		p.self = "TEST4";
+		p.tick = tick;
+		p.stage = child;
+		p.genus = 1;
+		p.drives[2] = 120;
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = !busy;
+		SeenAgent food;
+		food.category = 6;
+		food.distance = 20;
+		food.x = 20;
+		food.edible = 0.6f;
+		p.visible.push_back(food);
+		return p;
+	}
+	LoadedMind() {
+		InnateInstinct obey;
+		obey.conditions = {{InnateCondition::HeardVerb, 13}};
+		obey.decision = 13;
+		obey.strength = 0.8f;
+		obey.signature = "load-test-obey";
+		InnateInstinct eat;
+		eat.conditions = {{InnateCondition::Drive, 2}, {InnateCondition::Attention, 6}};
+		eat.decision = 12;
+		eat.strength = 0.5f;
+		eat.signature = "load-test-eat";
+		instincts = {obey, eat};
+	}
+	// a mind given its instincts and a few ticks, or one loaded from a state
+	// and given them again
+	std::unique_ptr<CreatureMind> make(const std::string& state = "") {
+		auto m = createCreatureMind("homeostat");
+		MindPerception first = perceive(0, true);
+		m->born(first);
+		if (!state.empty())
+			m->loadState(state);
+		first.newInstincts = instincts;
+		m->tick(first);
+		for (unsigned int t = 1; t <= 3; t++)
+			m->tick(perceive(t, true));
+		return m;
+	}
+	// its score for hitting food, choosing with "hit food" just heard or not
+	float hitScore(CreatureMind& m, bool told) {
+		MindPerception p = perceive(4, false);
+		if (told) {
+			p.heardVerb = 13;
+			p.heardNoun = 6;
+			p.heardAge = 0;
+		}
+		m.tick(p);
+		MindView v;
+		m.view(v);
+		for (auto& o : v.options)
+			if (o.category == 6 && o.decision == 13)
+				return o.score;
+		return -99.0f;
+	}
+};
+std::string line(const std::string& state, const std::string& start) {
+	std::istringstream in(state);
+	for (std::string l; std::getline(in, l);)
+		if (l.rfind(start, 0) == 0)
+			return l;
+	return "";
+}
+} // namespace
+
+TEST(ThenAnswers, LoadedCreatureKeepsItsInstincts) {
+	LoadedMind lm;
+	const std::string saved = lm.make()->saveState();
+	ASSERT_NE(line(saved, "instinct load-test-obey"), "");
+	ASSERT_NE(line(saved, "prior 6 12 "), "");
+	// loaded: told "hit food", it still leans to doing it
+	auto loaded = lm.make(saved);
+	auto loadedQuiet = lm.make(saved);
+	EXPECT_GT(lm.hitScore(*loaded, true), lm.hitScore(*loadedQuiet, false) + 0.05f);
+	// and the drive instinct's weight is what it was, not doubled
+	EXPECT_EQ(line(lm.make(saved)->saveState(), "prior 6 12 "), line(saved, "prior 6 12 "));
+}

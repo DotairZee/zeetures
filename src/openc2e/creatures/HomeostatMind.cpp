@@ -5682,7 +5682,16 @@ class HomeostatMind : public CreatureMind {
 
 	// 6. Genome instincts become innate expectations (gene-translation.md).
 	void applyInstinct(const MindPerception& p, const InnateInstinct& inst) {
-		if (appliedInstincts.count(inst.signature))
+		// A gene already read (a loaded creature's genes come again, stage
+		// by stage, after its saved state): what an instinct with a drive did
+		// is in the saved expectations, so it is not done twice; but an
+		// inborn nudge lives only in `nudges`, which is not saved (only its
+		// tries and approval are, in savedNudges), so it is built again.
+		// (Until 2026-12-02 it was not: a creature lost every nudge,
+		// obedience to the hand's verbs among them, each time its world
+		// was loaded.)
+		const bool readBefore = appliedInstincts.count(inst.signature) > 0;
+		if (readBefore && std::any_of(nudges.begin(), nudges.end(), [&](const Nudge& n) { return n.signature == inst.signature; }))
 			return;
 		appliedInstincts.insert(inst.signature);
 		std::vector<int> drives, categories, senses, verbs, nouns;
@@ -5711,6 +5720,10 @@ class HomeostatMind : public CreatureMind {
 		if (dormant) {
 			dormantInstincts++;
 			return;
+		}
+		if (readBefore && !drives.empty()) {
+			activeInstincts++;
+			return; // (in the saved expectations already)
 		}
 		// (with a drive, the situation senses only narrow when; the drive's
 		// expectation below carries it, as before)
