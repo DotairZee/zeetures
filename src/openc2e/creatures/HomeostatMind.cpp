@@ -323,6 +323,22 @@ struct Params {
 	float obey = 0.15f;
 	int heardTicks = 24; // about 10 s
 	int praiseTicks = 30;
+	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
+	// "then eat food"): a line from the hand that answers a need it has just
+	// spoken of is advice about that need. It is learned as something seen
+	// in another creature's example is (watchShare, so its readiness to learn
+	// by watching, and its life stage's watchStage), scaled by its trust in
+	// the hand (handTrust): an expectation that the action eases that need,
+	// toward easing it by adviceRelief (at most the need's level), never
+	// counted as a try, and provisional: doing it then confirms or corrects
+	// it like any other experience, and tried and found wrong, what the
+	// advice added is taken back, so bad advice is unlearned at the first
+	// try (OPENC2E_TEST_THEN measures it). The suggestion also weighs
+	// answerWeight times a plain one. Taken up within adviceTicks, it was
+	// followed; whether the need then eased is what its trust follows.
+	float adviceRelief = 0.3f;
+	float answerWeight = 1.5f;
+	int adviceTicks = 60; // mind ticks, about 25 s
 	float approvalScale = 32.0f; // a change of this much reward minus punishment chemical is full approval
 	unsigned char senseOn = 64; // a sense cell at least this lit counts as the situation holding
 
@@ -1679,6 +1695,13 @@ class HomeostatMind : public CreatureMind {
 
 		// Spoken to, or touched by the hand: think again what to do (a choice
 		// like any other: a starving creature may well go on eating)
+		if (p.heardAge >= 0 && (lastHeardAge < 0 || p.heardAge < lastHeardAge) && p.answeredNeed >= 0)
+			takeAdvice(p, d); // (an answer to a need it spoke of)
+		if (advice.need >= 0 && !advice.followed && p.tick > advice.tick + (unsigned int)prm.adviceTicks) {
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE not taken up ({} category {})\n", p.creatureId, p.tick, actionName(advice.decision), advice.category);
+			advice = Advice();
+		}
 		if (p.heardAge < 0 || p.heardAge < lastHeardAge)
 			heardDone = 0; // something new said
 		lastHeardAge = p.heardAge;
@@ -1874,6 +1897,12 @@ class HomeostatMind : public CreatureMind {
 			starveLeaveX = p.x;
 			starveLeaveY = p.y;
 		}
+		if (advice.need >= 0 && !advice.followed && p.tick <= advice.tick + (unsigned int)prm.adviceTicks && choice.category == advice.category &&
+			wordOf(choice.decision) == wordOf(advice.decision)) {
+			advice.followed = true;
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE taken up after {} ticks: {} category {}\n", p.creatureId, p.tick, p.tick - advice.tick, actionName(choice.decision), choice.category);
+		}
 		current = choice;
 		inEpisode = true;
 		fellAsleep = false;
@@ -1971,6 +2000,11 @@ class HomeostatMind : public CreatureMind {
 		return out;
 	}
 
+	float expectedChange(int category, int decision, int drive) const override {
+		auto it = expectations.find((category + 1) * 64 + decision);
+		return it == expectations.end() || drive < 0 || drive >= NUM_DRIVES ? std::nanf("") : it->second.delta[drive];
+	}
+
 	// World saving: one fact per line, readable and hand-editable.
 	// (learned numbers are written to 4 significant figures: at 9, with 145
 	// creatures, the save was 28 MB; 2026-11-13)
@@ -2031,6 +2065,8 @@ class HomeostatMind : public CreatureMind {
 		for (auto& fp : foodPlaces)
 			s += fmt::format("food {} {} {} {} {} {}\n", fp.x, fp.y, fp.tick, fp.confidence, fp.meals, fp.category);
 		s += fmt::format("restless {}\n", hungryTicks);
+		if (adviceTried > 0)
+			s += fmt::format("advice {} {}\n", adviceTried, adviceGood);
 		if (gaitWalk)
 			s += "gaitwalk 1\n";
 		for (auto& e : exits)
@@ -2221,6 +2257,11 @@ class HomeostatMind : public CreatureMind {
 				l >> sig >> tries >> approval;
 				if (l)
 					savedNudges[sig] = {tries, approval};
+			} else if (what == "advice") {
+				int tried = 0, good = 0;
+				l >> tried >> good;
+				if (l && tried >= 0 && good >= 0 && good <= tried)
+					adviceTried = tried, adviceGood = good;
 			} else if (what == "valence")
 				l >> valence;
 			else if (what == "mood")
@@ -2482,6 +2523,77 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::vector<size_t> obeyed; // the nudges of the last thing done as told, and when
 	unsigned int obeyedTick = 0;
+	// the last advice (Params::adviceRelief): the need it answered, the
+	// action, when, and whether it was taken up; and how advice has turned
+	// out (taken up, and the need eased), which its trust in the hand follows
+	struct Advice {
+		int need = -1, category = -1, decision = -1;
+		unsigned int tick = 0;
+		bool followed = false;
+	} advice;
+	int adviceTried = 0, adviceGood = 0;
+	// what advice has added to expectations and doing has not yet borne out:
+	// (expectation key * NUM_DRIVES + need) -> its share (below 0). Tried
+	// and found wrong, it is taken back; borne out, it is the creature's own.
+	// (Not saved: after loading it simply counts as learned.)
+	std::map<int, float> provisional;
+	// the episode ending now was the advice taken up, done to the end or
+	// until the need changed (cut short before that, it is not judged)
+	bool adviceDone(const char* why) const {
+		return advice.followed && advice.need >= 0 && advice.need < NUM_DRIVES && current.category == advice.category &&
+			   wordOf(current.decision) == wordOf(advice.decision) && (feltAny[advice.need] || std::string(why) == "finished");
+	}
+	static bool adviceWatched() {
+		static const bool watch = devenv("OPENC2E_WATCH_ADVICE") != nullptr || devenv("OPENC2E_TEST_THEN") != nullptr;
+		return watch;
+	}
+	// how far it trusts what the hand tells it, about 0.25-1.5 (1: as far as
+	// it learns from watching another of its kind): how doing as it was told
+	// has felt (its obedience instincts' effect against their inborn
+	// strength) times how the hand's advice has turned out
+	float handTrust() const {
+		float sum = 0.0f;
+		int n = 0;
+		for (auto& nd : nudges)
+			if (!nd.verbs.empty() && nd.value > 0.0f) {
+				sum += std::clamp(nd.effect() / nd.value, 0.0f, 1.5f);
+				n++;
+			}
+		const float obeying = n > 0 ? sum / (float)n : 1.0f;
+		const float record = 2.0f * (adviceGood + 1.0f) / (adviceTried + 2.0f);
+		return std::clamp(obeying * record, 0.25f, 1.5f);
+	}
+	// the hand's answer to a need it spoke of: advice about that need
+	void takeAdvice(const MindPerception& p, const std::array<float, NUM_DRIVES>& d) {
+		const int need = p.answeredNeed;
+		if (need < 0 || need >= NUM_DRIVES || p.heardVerb < 0 || !p.actions)
+			return;
+		// the action the verb names (the world's walks for left and right,
+		// its sleep for rest), and what to: the thing named, or for "come"
+		// with none, the hand
+		const MindAction* act = nullptr;
+		for (auto& a : *p.actions)
+			if (wordOf(a.decision) == p.heardVerb && (!act || a.decision == p.heardVerb))
+				act = &a;
+		if (!act)
+			return;
+		const int category = !act->needsObject ? -1 : p.heardNoun >= 0 ? p.heardNoun : p.heardVerb == 4 ? 1 : -2;
+		if (category == -2)
+			return; // ("then eat": eat what? nothing to tie to the need)
+		const int stage = std::clamp((int)p.stage, 0, 6);
+		const float trust = handTrust();
+		const float w = prm.watchShare * trust * prm.watchStage[(size_t)stage];
+		Expectation& e = expectation(category, act->decision);
+		const float before = e.delta[need];
+		const float target = -std::min(prm.adviceRelief, std::max(0.05f, d[need]));
+		if (e.delta[need] > target)
+			e.delta[need] += std::min(1.0f, w * prm.learningRate * dazedLearning() * prm.driveLearning[need] * prm.betterLearning) * (target - e.delta[need]);
+		provisional[((category + 1) * 64 + act->decision) * NUM_DRIVES + need] += e.delta[need] - before;
+		advice = {need, category, act->decision, p.tick, false};
+		if (adviceWatched())
+			fmt::print("[homeostat] creature {} t{}: ADVICE for {} ({:.2f}): {} category {}; expects {} {:+.3f} -> {:+.3f} (trust {:.2f}, weight {:.3f}, {} of {} advice eased)\n",
+				p.creatureId, p.tick, DRIVE_NAMES[need], d[need], actionName(act->decision), category, DRIVE_NAMES[need], before, e.delta[need], trust, w, adviceGood, adviceTried);
+	}
 	int heardDone = 0, lastHeardAge = -1; // times it has done what was last said
 	bool calledIn = false; // this call has been answered (looked round, or not)
 	// the action a heard verb names, for this decision (the walks the world
@@ -3113,7 +3225,8 @@ class HomeostatMind : public CreatureMind {
 					if (n.verbs.empty() && n.nouns.empty())
 						c.score += prm.innateNudge * n.effect();
 					else // told to: fading, and by its temper and sociability
-						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f);
+						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
+								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
 			// called: to look at what it was called to
 			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks)
@@ -5882,6 +5995,10 @@ class HomeostatMind : public CreatureMind {
 				return err;
 			};
 			e.noteError(errorOf(e));
+			// advice being tried (Params::adviceRelief), to the end or until
+			// the need changed: the need it was told this eases is watched, so
+			// what happened to it is learned in full, felt or not
+			const int testedNeed = adviceDone(why) ? advice.need : -1;
 			for (int i = 0; i < NUM_DRIVES; i++) {
 				if (feltAny[i]) {
 					// a drive cannot go below empty or above full
@@ -5890,8 +6007,11 @@ class HomeostatMind : public CreatureMind {
 					e.delta[i] += std::min(1.0f, rate * prm.driveLearning[i] * (target > e.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, e.delta[i])) *
 								  (target - e.delta[i]);
 				} else {
-					e.delta[i] += rate * prm.driveLearning[i] * (effect[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, effect[i], e.delta[i]) *
-								  prm.unfeltLearningShare * (effect[i] - e.delta[i]);
+					float step = rate * prm.driveLearning[i] * (effect[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, effect[i], e.delta[i]) *
+								 (i == testedNeed ? 1.0f : prm.unfeltLearningShare);
+					if (i == testedNeed)
+						step = std::min(1.0f, step); // (a step never past the target)
+					e.delta[i] += step * (effect[i] - e.delta[i]);
 				}
 			}
 			e.count++;
@@ -5924,6 +6044,34 @@ class HomeostatMind : public CreatureMind {
 				}
 				own.count++;
 			}
+		}
+
+		// advice taken up: did the need it answered ease? (what its trust in
+		// the hand follows; the expectation itself was corrected above)
+		// (cut short before it did anything to that need: not judged, and
+		// it may take it up again while the advice is fresh)
+		const bool tried = adviceDone(why);
+		if (advice.followed && !tried)
+			advice.followed = false;
+		else if (tried) {
+			const int need = advice.need;
+			const float eased = feltAny[need] ? -felt[need] : -change[need];
+			// what the advice added and doing did not bear out is taken back
+			// (at most to expecting nothing of it); borne out, it stays
+			Expectation& e = expectation(current.category, current.decision);
+			auto pv = provisional.find(((current.category + 1) * 64 + current.decision) * NUM_DRIVES + need);
+			if (pv != provisional.end()) {
+				if (eased <= 0.02f && e.delta[need] < 0.0f)
+					e.delta[need] += std::min(-pv->second, -e.delta[need]);
+				provisional.erase(pv);
+			}
+			adviceTried++;
+			if (eased > 0.02f)
+				adviceGood++;
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE {} {} ({:+.3f}); expects {} {:+.3f} now; {} of {} advice eased\n", p.creatureId, p.tick,
+					eased > 0.02f ? "eased" : "did not ease", DRIVE_NAMES[need], -eased, DRIVE_NAMES[need], e.delta[need], adviceGood, adviceTried);
+			advice = Advice();
 		}
 
 		// Mood follows how much better or worse this went than just letting

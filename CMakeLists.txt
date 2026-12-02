@@ -479,8 +479,11 @@ add_executable(test_openc2e
 	src/openc2e/tests/WordLearningTest.cpp
 	src/openc2e/tests/TemperamentLearningTest.cpp
 	src/openc2e/tests/MindGenesWordingTest.cpp
+	src/openc2e/tests/ThenAnswersTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
+# (tests of the creature code include its headers, which include their neighbours by name)
+target_include_directories(test_openc2e PRIVATE src/openc2e src/openc2e/creatures)
 
 add_executable(caos_to_bytecode src/tools/caos_to_bytecode.cpp)
 target_link_libraries(caos_to_bytecode openc2e_core)

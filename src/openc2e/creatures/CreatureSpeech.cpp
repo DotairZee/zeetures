@@ -25,6 +25,9 @@
 #include "common/devenv.h"
 
 #include "Agent.h"
+#include "AgentHelpers.h"
+#include "Camera.h"
+#include "common/backend/Backend.h"
 #include "Bubble.h"
 #include "Engine.h"
 #include "PathResolver.h"
@@ -59,6 +62,11 @@ const int W_EAT = 12, W_HIT = 13, W_ME = 16, W_FOOD = 22, W_NORN = 52, W_DRIVE0 
 
 bool watching() {
 	static const bool watch = devenv("OPENC2E_WATCH_SPEECH") != nullptr;
+	return watch;
+}
+// (developer aids: answers to a creature's needs, "then ...")
+bool thenWatched() {
+	static const bool watch = devenv("OPENC2E_WATCH_ADVICE") != nullptr || devenv("OPENC2E_TEST_THEN") != nullptr;
 	return watch;
 }
 
@@ -1252,6 +1260,37 @@ Agent* handShows() {
 	return shown;
 }
 
+HandLine readHandLine(const std::string& spaced, const std::function<bool(const std::string&)>& listed, const std::set<std::string>& names) {
+	HandLine line;
+	{
+		std::istringstream in(spaced);
+		for (std::string w; in >> w;)
+			line.tokens.push_back(w);
+	}
+	// "then" opening the line, after any name: an answer (a stream,
+	// 2026-11-30: "hungry", and the player says "then eat food"). "then"
+	// and "so" are filler, so neither is taken for a name being taught (each
+	// was, as the one strange word of such a line).
+	for (auto& w : line.tokens) {
+		if (names.count(w))
+			continue;
+		line.answer = w == "then";
+		break;
+	}
+	static const std::set<std::string> filler = {"hello", "hi", "hey", "good", "bad", "please", "thanks", "thank", "the", "an", "is", "it", "its",
+		"this", "that", "my", "you", "your", "and", "to", "for", "of", "in", "on", "at", "am", "are", "do", "dont", "not", "ok", "okay", "norn", "norns",
+		"then", "so"};
+	int strange = 0;
+	for (auto& w : line.tokens)
+		if (w.size() >= 2 && std::isalpha((unsigned char)w[0]) && !listed(w) && !names.count(w) && !filler.count(w)) {
+			line.naming = w;
+			strange++;
+		}
+	if (strange != 1)
+		line.naming.clear();
+	return line;
+}
+
 void answerHand(const std::string& text) {
 	Agent* hand = (Agent*)world.hand();
 	if (!hand || engine.version != 2 || engine.wordlist.empty())
@@ -1259,15 +1298,6 @@ void answerHand(const std::string& text) {
 	std::string t = spacedText(text);
 	// the list's words in it, in the order said
 	std::vector<std::pair<size_t, int>> said = wordsSaid(t);
-	// the words of it, and a name it may be teaching: the one word of at
-	// least two letters that is no word of the list, no creature's name and
-	// no everyday filler
-	std::vector<std::string> tokens;
-	{
-		std::istringstream in(t);
-		for (std::string w; in >> w;)
-			tokens.push_back(w);
-	}
 	auto listed = [&](const std::string& w) {
 		for (auto& l : engine.wordlist)
 			if (lower(trim(l)) == w)
@@ -1287,17 +1317,11 @@ void answerHand(const std::string& text) {
 					creatureNames.insert(w);
 			}
 		}
-	static const std::set<std::string> filler = {"hello", "hi", "hey", "good", "bad", "please", "thanks", "thank", "the", "an", "is", "it", "its",
-		"this", "that", "my", "you", "your", "and", "to", "for", "of", "in", "on", "at", "am", "are", "do", "dont", "not", "ok", "okay", "norn", "norns"};
-	std::string naming;
-	int strange = 0;
-	for (auto& w : tokens)
-		if (w.size() >= 2 && std::isalpha((unsigned char)w[0]) && !listed(w) && !creatureNames.count(w) && !filler.count(w)) {
-			naming = w;
-			strange++;
-		}
-	if (strange != 1)
-		naming.clear();
+	// the words of it, a name it may be teaching, and whether it answers
+	// what was just said ("then ...")
+	const HandLine line = readHandLine(t, listed, creatureNames);
+	const std::vector<std::string>& tokens = line.tokens;
+	const std::string& naming = line.naming;
 
 	struct Listener {
 		Agent* a;
@@ -1329,6 +1353,17 @@ void answerHand(const std::string& text) {
 	// (the smallest thing there: creatures in front, and scenery, don't count)
 	Agent* shown = handShows();
 	const int shownCategory = shown && shown != hand && shown->category >= 2 && shown->category <= 35 ? shown->category : -1;
+	// who a "then ..." answers: one that spoke of a need lately, the one
+	// that spoke last (or, named, each named one that did); the rest hear a
+	// plain suggestion
+	auto spokeLately = [&](oldCreature* c) {
+		return line.answer && c->remarkNeed >= 0 && c->remarkTick != 0 && world.tickcount >= c->remarkTick && world.tickcount - c->remarkTick < ANSWER_TICKS;
+	};
+	oldCreature* answered = nullptr;
+	if (named.empty())
+		for (auto& l : meant)
+			if (spokeLately(l.c) && (!answered || l.c->remarkTick > answered->remarkTick))
+				answered = l.c;
 	int rank = 0;
 	for (auto& l : meant) {
 		oldCreature::Spoken s;
@@ -1407,6 +1442,13 @@ void answerHand(const std::string& text) {
 		}
 		s.named = l.named;
 		s.tick = world.tickcount;
+		// "then ..." soon after it spoke of a need: an answer to it, which
+		// its mind takes as advice about that need (HomeostatMind)
+		if (spokeLately(l.c) && (l.named || l.c == answered))
+			s.answers = l.c->remarkNeed;
+		if (watching() || thenWatched())
+			fmt::print("* HAND SAYS to unid {}: verb {} noun {}{}\n", l.a->getUNID(), s.verb, s.noun,
+				s.answers >= 0 ? fmt::format(", answering need {} said {} ticks ago", s.answers, s.tick - l.c->remarkTick) : line.answer ? std::string(", \"then\" not to it") : std::string());
 		l.c->spoken = s;
 		// told to "look": at the thing the hand holds or points at, else the
 		// one nearest the hand (of the kind named, if one is); it looks
@@ -1510,6 +1552,8 @@ void tickReply(Agent* creature, oldCreature* c) {
 						most = (int)c->getDrive(i), need = i;
 			}
 			u = need < 0 ? phraseFor("babble", creature, c) : phraseFor(fmt::format("need:{}:{}", need, (int)c->getDrive(need)), creature, c);
+			if (need >= 0)
+				c->noteNeedRemark(need); // (so "then ..." can answer it)
 		}
 		if (watching())
 			fmt::print("* ASKED \"{}\": unid {} decision {}\n", q == 1 ? "what" : q == 2 ? "why" : q == 3 ? "look" : "?", creature->getUNID(), c->getDecisionId());
@@ -1649,4 +1693,199 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 	}
 	if (watching())
 		fmt::print("* SAYS {} {} {} (stage {}): \"{}\" ({}){}\n", (int)creature->family, (int)creature->genus, creature->getUNID(), stage, u.shown, u.spoken, Bubble::hiddenRider(creature) ? " out of sight, no bubble" : "");
+}
+
+// developer aid: OPENC2E_TEST_THEN="start,mode,trials[,subjects[,youngest,
+// oldest]]" measures answers to a creature's needs. From tick `start`, up
+// to `subjects` (6) awake norns of those life stages (1-4: child to adult)
+// take turns. In each trial the subject is made hungry (Hunger, chemical 3,
+// to at least 200), knows the words "eat", "hit" and "food", has a food set
+// beside it, says its hunger (a need remark: what "then" answers), and 3 s
+// later the hand beside it says the mode's line: then ("then eat food"),
+// plain ("eat food"), bad ("then hit food"), badplain ("hit food"), or none
+// (nothing said). For 25 s it is watched for eating (or, for bad advice,
+// hitting) food. Each trial prints whether and when it did, and its
+// expectations of what eating and hitting food do to hunger, before and
+// after; at the end, a summary, and how many creatures have taken "then" or
+// "so" for a name.
+// OPENC2E_TEST_THEN_THING=25 uses fruit in place of food;
+// OPENC2E_TEST_THEN_HUNGER=N makes it that hungry (0-255) in place of 200;
+// OPENC2E_TEST_THEN_SNAP=PREFIX saves pictures of each trial (it also knows
+// "hungry" then, so its remark reads in the picture).
+void testThenAnswers() {
+	static const char* k = devenv("OPENC2E_TEST_THEN");
+	if (!k || engine.version != 2 || !world.hand())
+		return;
+	struct Subject {
+		AgentRef agent;
+		int stage = 0;
+	};
+	static std::vector<Subject> subjects;
+	static std::string mode;
+	static int start = 0, trials = 0, most = 6, done = 0, current = -1, acted = 0, actedTicks = 0, tried = 0, youngest = 1, oldest = 4;
+	static unsigned int at = 0, actedAt = 0;
+	static float eatBefore = 0, hitBefore = 0, sumEat = 0, sumHit = 0;
+	static bool parsed = false, picked = false, finished = false;
+	static AgentRef food;
+	if (finished)
+		return;
+	if (!parsed) {
+		parsed = true;
+		std::vector<std::string> parts;
+		std::istringstream in(k);
+		for (std::string part; std::getline(in, part, ',');)
+			parts.push_back(part);
+		if (parts.size() < 3) {
+			finished = true;
+			return;
+		}
+		start = atoi(parts[0].c_str()), mode = parts[1], trials = atoi(parts[2].c_str());
+		if (parts.size() > 3)
+			most = std::max(1, atoi(parts[3].c_str()));
+		if (parts.size() > 5)
+			youngest = atoi(parts[4].c_str()), oldest = atoi(parts[5].c_str());
+	}
+	const unsigned int now = world.tickcount;
+	if (now < (unsigned int)start)
+		return;
+	auto creature = [](const AgentRef& a) -> oldCreature* { return a && !a->isDying() ? creatureOf(a.get()) : nullptr; };
+	// (OPENC2E_TEST_THEN_THING: the kind of food, 6 food by default, 25
+	// fruit; OPENC2E_TEST_THEN_HUNGER: how hungry it is made, 200 of 255)
+	static const int thing = devenv("OPENC2E_TEST_THEN_THING") ? atoi(devenv("OPENC2E_TEST_THEN_THING")) : 6;
+	static const int hunger = devenv("OPENC2E_TEST_THEN_HUNGER") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_HUNGER")), 0, 255) : 200;
+	const int thingWord = 16 + thing;
+	auto expects = [](oldCreature* c, int decision) {
+		CreatureMind* m = c ? c->getMind() : nullptr;
+		return m ? m->expectedChange(thing, decision, 2) : std::nanf("");
+	};
+	const bool bad = mode == "bad" || mode == "badplain";
+	const int decision = bad ? W_HIT : W_EAT;
+	if (!picked) {
+		picked = true;
+		for (auto& a : world.agents) {
+			oldCreature* c = a && a->family == 4 && a->genus == 1 ? creatureOf(a.get()) : nullptr;
+			if (!c || !c->isAlive() || c->isAsleep() || !c->getMind() || (int)c->getStage() < youngest || (int)c->getStage() > oldest || (int)subjects.size() >= most)
+				continue;
+			subjects.push_back({AgentRef(a), (int)c->getStage()});
+		}
+		fmt::print("* TEST THEN mode {}: {} subjects, {} trials\n", mode, subjects.size(), trials);
+		// (the kinds of thing of that category there are, and how nourishing)
+		std::map<std::string, int> kinds;
+		for (auto& f : world.agents)
+			if (f && !f->isDying() && f->category == thing)
+				kinds[fmt::format("{} {} {} (scent {:.2f})", (int)f->family, (int)f->genus, f->species, edibleScent(f.get()))]++;
+		for (auto& [kind, n] : kinds)
+			fmt::print("* TEST THEN category {}: {} x{}\n", thing, kind, n);
+		at = now;
+	}
+	if (subjects.empty() || done >= trials) {
+		if (!finished) {
+			finished = true;
+			int thenNames = 0, soNames = 0;
+			for (auto& a : world.agents)
+				if (oldCreature* c = a && a->family == 4 ? creatureOf(a.get()) : nullptr) {
+					thenNames += c->ownNames.count("then") ? 1 : 0;
+					soNames += c->ownNames.count("so") ? 1 : 0;
+				}
+			fmt::print("* TEST THEN RESULT mode {} (category {}, hunger {}): acted in {} of {} trials (mean {:.1f} s after the line); mean change in expected hunger: eat it {:+.4f}, hit it {:+.4f}; "
+					   "creatures with \"then\" as a name {}, \"so\" {}\n",
+				mode, thing, hunger, acted, tried, acted ? actedTicks / 10.0f / acted : 0.0f, tried ? sumEat / tried : 0.0f, tried ? sumHit / tried : 0.0f, thenNames, soNames);
+		}
+		return;
+	}
+	const unsigned int t = now - at;
+	if (current < 0) {
+		// the next subject that is still awake
+		for (size_t i = 0; i < subjects.size(); i++) {
+			const int s = (done + (int)i) % (int)subjects.size();
+			oldCreature* c = creature(subjects[(size_t)s].agent);
+			if (c && c->isAlive() && !c->isAsleep() && !c->isUnconscious()) {
+				current = s;
+				break;
+			}
+		}
+		if (current < 0) {
+			done++;
+			at = now;
+			return;
+		}
+		Agent* a = subjects[(size_t)current].agent.get();
+		oldCreature* c = creature(subjects[(size_t)current].agent);
+		if (c->getChemical(3) < hunger)
+			c->setChemicalLevel(3, (unsigned char)hunger); // (C2's Hunger)
+		if (c->vocab.size() < engine.wordlist.size())
+			c->vocab.resize(engine.wordlist.size(), 0);
+		for (int w : {W_EAT, W_HIT, thingWord, devenv("OPENC2E_TEST_THEN_SNAP") ? W_DRIVE0 + 2 : W_EAT})
+			if ((size_t)w < c->vocab.size())
+				c->vocab[(size_t)w] = std::max<unsigned char>(c->vocab[(size_t)w], (unsigned char)WORD_KNOWN);
+		// a food beside it, at its feet
+		food = AgentRef();
+		float least = 1e9f;
+		for (auto& f : world.agents)
+			if (f && !f->isDying() && f->category == thing && !f->carriedby && !f->invisible() && f->part(0)) {
+				const float d = std::hypot(f->x - a->x, f->y - a->y);
+				if (d < least)
+					least = d, food = AgentRef(f);
+			}
+		if (food) {
+			food->moveTo(a->x + a->getWidth() + 8, a->y + a->getHeight() - food->getHeight());
+			fmt::print("* TEST THEN trial {}: food {} {} {} set beside unid {}\n", done + 1, (int)food->family, (int)food->genus, food->species, a->getUNID());
+		}
+		eatBefore = expects(c, W_EAT);
+		hitBefore = expects(c, W_HIT);
+		actedAt = 0;
+		at = now;
+		return;
+	}
+	Agent* a = subjects[(size_t)current].agent.get();
+	oldCreature* c = creature(subjects[(size_t)current].agent);
+	if (!c || !c->isAlive()) {
+		current = -1;
+		done++;
+		at = now;
+		return;
+	}
+	// (OPENC2E_TEST_THEN_SNAP=PREFIX: the view follows the subject, and
+	// pictures are saved as it speaks, as the hand answers, and after:
+	// PREFIX-N-T.bmp for trial N, T ticks in)
+	if (const char* snap = devenv("OPENC2E_TEST_THEN_SNAP"); snap && engine.camera) {
+		engine.zoom = 1.0f;
+		engine.camera->moveToGlobal((int)(a->x + a->getWidth() / 2) - (int)engine.camera->getWidth() / 2, (int)(a->y + a->getHeight() / 2) - (int)engine.camera->getHeight() / 2, jump);
+		for (unsigned int at : {24u, 56u, 70u, 90u, 120u, 160u})
+			if (t == at && get_backend())
+				get_backend()->requestScreenshot(fmt::format("{}-{}-{}.bmp", snap, done + 1, t));
+	}
+	if (t == 20) {
+		// it says it is hungry (as its mind's need remark does)
+		creatureSays(a, (int)c->getStage(), phraseFor(fmt::format("need:2:{}", (int)c->getDrive(2)), a, c));
+		c->noteNeedRemark(2);
+	}
+	const std::string noun = (size_t)thingWord < engine.wordlist.size() ? trim(engine.wordlist[(size_t)thingWord]) : std::string("food");
+	const std::string line = mode == "then" ? "then eat " + noun : mode == "plain" ? "eat " + noun : mode == "bad" ? "then hit " + noun : mode == "badplain" ? "hit " + noun : std::string();
+	if (t == 50 && !line.empty()) {
+		world.hand()->moveTo(a->x + a->getWidth() + 30, a->y - 20);
+		handSays(line);
+	}
+	if (t > 50 && !actedAt && c->getDecisionId() == decision) {
+		Agent* it = c->getAttentionFocus().get();
+		if (it && it->category == thing)
+			actedAt = now;
+	}
+	if (t >= 300) {
+		const float eatAfter = expects(c, W_EAT), hitAfter = expects(c, W_HIT);
+		auto delta = [](float before, float after) { return std::isnan(after) ? 0.0f : after - (std::isnan(before) ? 0.0f : before); };
+		tried++;
+		if (actedAt) {
+			acted++;
+			actedTicks += (int)(actedAt - (at + 50));
+		}
+		sumEat += delta(eatBefore, eatAfter);
+		sumHit += delta(hitBefore, hitAfter);
+		fmt::print("* TEST THEN trial {} mode {} unid {} stage {}: {} {} it{}; hunger now {}; expected hunger from eating it {:+.4f} -> {:+.4f}, from hitting it {:+.4f} -> {:+.4f}{}\n",
+			done + 1, mode, a->getUNID(), (int)c->getStage(), actedAt ? "did" : "did not", bad ? "hit" : "eat", actedAt ? fmt::format(" after {:.1f} s", (actedAt - (at + 50)) / 10.0f) : std::string(),
+			(int)c->getDrive(2), eatBefore, eatAfter, hitBefore, hitAfter, food ? "" : " (the food is gone)");
+		current = -1;
+		done++;
+		at = now;
+	}
 }

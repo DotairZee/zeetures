@@ -817,6 +817,7 @@ void Engine::update() {
 			handSays(text + 1);
 		}
 	}
+	testThenAnswers(); // developer aid: OPENC2E_TEST_THEN (CreatureSpeech.cpp)
 	// developer aid: OPENC2E_TEST_LEARN="start,gap,reps,scenario[;scenario]"
 	// measures how many hearings each life stage needs to learn a word,
 	// through the real learning code (hearWord, and Language::heard under the

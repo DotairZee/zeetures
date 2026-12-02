@@ -173,6 +173,8 @@ void oldCreature::sayNeed() {
 		return;
 	lastNeedSaid = best;
 	lastNeedTick = ticks;
+	if (best >= 0)
+		noteNeedRemark(best); // (so "then ..." can answer it)
 	creatureSays(parentagent, (int)stage, best < 0 ? phraseFor("babble", parentagent, this) : phraseFor(fmt::format("need:{}:{}", best, level), parentagent, this));
 }
 
@@ -1014,6 +1016,11 @@ void oldCreature::callTo(int category) {
 	lookAt.clear();
 }
 
+void oldCreature::noteNeedRemark(int need) {
+	remarkNeed = need;
+	remarkTick = std::max(1u, world.tickcount);
+}
+
 void oldCreature::buildMindActions() {
 	mindactions.clear();
 	for (int n = 0; n < 32; n++) {
@@ -1209,6 +1216,7 @@ MindPerception oldCreature::buildPerception() {
 		p.heardNoun = spoken.noun;
 		p.heardNamed = spoken.named;
 		p.heardAge = (int)(world.tickcount - spoken.tick) / 4;
+		p.answeredNeed = spoken.answers;
 	}
 	if (calledTick != 0 && world.tickcount >= calledTick && world.tickcount - calledTick < 100) {
 		p.calledCategory = calledCategory;
@@ -2016,8 +2024,11 @@ void oldCreature::tickMind() {
 
 	tickReply(parentagent, this);
 	Language::tick(parentagent, this); // (the experimental language system: fading, sleep)
-	if (!out.say.empty())
+	if (!out.say.empty()) {
 		creatureSays(parentagent, (int)stage, phraseFor(out.say, parentagent, this));
+		if (out.say.rfind("need:", 0) == 0)
+			noteNeedRemark(atoi(out.say.c_str() + 5)); // (so "then ..." can answer it)
+	}
 	if (!out.thought.empty())
 		Thoughts::think(parentagent, out.thought, out.thoughtKey);
 

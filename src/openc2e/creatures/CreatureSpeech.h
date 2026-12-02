@@ -25,6 +25,8 @@
 
 #include <deque>
 #include <filesystem>
+#include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -182,6 +184,24 @@ void handSaysAgain();
 // to the hand (or to a thing it names that they know the word for), weigh a
 // verb they know (HomeostatMind, Params::obey), and the nearest say it back.
 void answerHand(const std::string& text);
+// The hand's line read as words (`spaced`: spacedText's form, lower case
+// and padded): its words, whether it answers what a creature has just said
+// (it starts with "then", after any creature's name: "then eat food" after
+// "hungry"), and the one strange word it may be teaching as a name (no word
+// of the list, no creature's name in `names`, no everyday filler such as
+// "then" and "so"; empty if none, or more than one).
+struct HandLine {
+	std::vector<std::string> tokens;
+	bool answer = false;
+	std::string naming;
+};
+HandLine readHandLine(const std::string& spaced, const std::function<bool(const std::string&)>& listed, const std::set<std::string>& names);
+// A line from the hand starting with "then" answers the need a creature
+// spoke of (a need remark, SAYN, or its answer to "why") if it spoke of it
+// this recently, in world ticks (about 15 s).
+const unsigned int ANSWER_TICKS = 150;
+// developer aid: OPENC2E_TEST_THEN (CreatureSpeech.cpp), called each tick
+void testThenAnswers();
 // what a creature says back, when it is due (called each mind tick)
 void tickReply(Agent* creature, oldCreature* c);
 

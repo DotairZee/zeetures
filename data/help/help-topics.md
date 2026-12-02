@@ -327,6 +327,18 @@ A verb is a suggestion, not an order. Whether a creature does it depends on:
 - **Being named.** A creature listens a little better when you use its name.
 - **How you have answered before.** Tickle it within a few seconds of doing as it was told, and it will again. Unpraised, it heeds you less and less. Slap it for doing as it was told, and it will be slower to again; slap it for not listening, and it listens better next time.
 
+### Answering them
+
+When a creature says what it needs ("hungry", "tired"), or tells you what for when you ask "why", answer within about fifteen seconds by starting with **then**: "then eat food", "then rest". It is still a suggestion, but one it asked for.
+
+- **It weighs it more** than the same words said without "then".
+- **It takes it as advice.** It comes to expect that doing it will ease the need it spoke of, as it would from watching another creature do it: the young most, and those quick to learn by watching more than those slow to.
+- **Trying it settles it.** If it eats and its hunger eases, the lesson holds. Bad advice ("then hit food") fades once it has tried it and found it does nothing.
+- **It remembers how your advice has gone.** Advice that worked makes it trust the next more, and advice that did not, less. How doing as it was told has gone (above) counts too.
+- **It can still say no.** A creature that is more frightened or more tired than hungry sees to that first.
+
+"then" later in a sentence is an ordinary word, and neither "then" nor "so" is ever taken for a name of your own.
+
 ## Names of your own
 
 You can teach creatures words that are not in the game at all: "mummy" for your hand, "zorb" for a ball.

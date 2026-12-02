@@ -1,0 +1,152 @@
+// Answering a creature with "then" (CreatureSpeech readHandLine,
+// HomeostatMind's advice): "then" opens an answer and is never taken for a
+// name being taught; an answer to a need the creature spoke of becomes an
+// expectation that the action eases that need, which a plain command does
+// not give.
+
+#include "openc2e/creatures/CreatureMind.h"
+#include "openc2e/creatures/CreatureSpeech.h"
+
+#include <array>
+#include <cmath>
+#include <gtest/gtest.h>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace {
+bool listed(const std::string& w) {
+	static const std::set<std::string> words = {"eat", "hit", "food", "come", "toy"};
+	return words.count(w) > 0;
+}
+
+TEST(ThenAnswers, ThenIsNotTaughtAsAName) {
+	HandLine line = readHandLine(" then eat food ", listed, {});
+	EXPECT_TRUE(line.answer);
+	EXPECT_EQ(line.naming, "");
+	EXPECT_EQ(line.tokens.size(), 3u);
+	// "so" is filler too
+	EXPECT_EQ(readHandLine(" so eat food ", listed, {}).naming, "");
+	// a strange word with them is still a name being taught
+	EXPECT_EQ(readHandLine(" then eat the zorp ", listed, {}).naming, "zorp");
+}
+
+TEST(ThenAnswers, OnlyAnOpeningThenAnswers) {
+	EXPECT_TRUE(readHandLine(" alice then eat food ", listed, {"alice"}).answer); // after a name
+	EXPECT_FALSE(readHandLine(" eat food then ", listed, {}).answer);
+	EXPECT_FALSE(readHandLine(" eat food ", listed, {}).answer);
+	EXPECT_FALSE(readHandLine(" so eat food ", listed, {}).answer);
+}
+
+// A hungry child with food in sight hears a line: what does it then expect
+// eating (or hitting) food to do to its hunger, before and after?
+struct Heard {
+	float before, after;
+};
+Heard hear(int verb, int answeredNeed) {
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{0, true}, {12, true}, {13, true}, {10, false}, {11, false}};
+	auto mind = createCreatureMind("homeostat");
+	auto perceive = [&](unsigned int tick) {
+		MindPerception p;
+		p.creatureId = 1;
+		p.self = "TEST";
+		p.tick = tick;
+		p.stage = child;
+		p.genus = 1;
+		p.drives[2] = 220; // hungry
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = false; // (busy: nothing it does ends and is learned from here)
+		SeenAgent food;
+		food.category = 6;
+		food.distance = 40;
+		food.x = 40;
+		food.edible = 0.6f;
+		p.visible.push_back(food);
+		return p;
+	};
+	mind->born(perceive(0));
+	for (unsigned int t = 1; t <= 4; t++)
+		mind->tick(perceive(t));
+	Heard h;
+	h.before = mind->expectedChange(6, verb, 2);
+	MindPerception p = perceive(5);
+	p.heardVerb = verb;
+	p.heardNoun = 6;
+	p.heardAge = 0;
+	p.answeredNeed = answeredNeed;
+	mind->tick(p);
+	h.after = mind->expectedChange(6, verb, 2);
+	if (std::isnan(h.before))
+		h.before = 0.0f;
+	if (std::isnan(h.after))
+		h.after = 0.0f;
+	return h;
+}
+} // namespace
+
+TEST(ThenAnswers, AnAnswerIsAdviceAboutTheNeed) {
+	// "hungry" ... "then eat food": it now expects eating food to ease hunger more
+	Heard told = hear(12, 2);
+	EXPECT_LT(told.after, told.before - 0.005f);
+	EXPECT_GT(told.after, -0.3f); // (a provisional lesson, never past what advice promises)
+	// "eat food" said plainly: a suggestion, but nothing learned
+	Heard plain = hear(12, -1);
+	EXPECT_FLOAT_EQ(plain.after, plain.before);
+	// bad advice ("then hit food") is taken the same way, until tried
+	Heard bad = hear(13, 2);
+	EXPECT_LT(bad.after, bad.before - 0.005f);
+}
+
+TEST(ThenAnswers, BadAdviceFadesWhenTried) {
+	// "hungry" ... "then hit food", where hitting food is all it can do: it
+	// comes to expect hitting food to ease hunger, tries it, finds it does
+	// nothing, and what the advice added is taken back at the first try
+	std::array<unsigned char, 256> chems{};
+	std::vector<MindAction> actions = {{13, true}};
+	auto mind = createCreatureMind("homeostat");
+	auto perceive = [&](unsigned int tick, bool busy) {
+		MindPerception p;
+		p.creatureId = 2;
+		p.self = "TEST2";
+		p.tick = tick;
+		p.stage = child;
+		p.genus = 1;
+		p.drives[2] = 220;
+		p.chemicals = chems.data();
+		p.actions = &actions;
+		p.actionFinished = !busy;
+		SeenAgent food;
+		food.category = 6;
+		food.distance = 20;
+		food.x = 20;
+		food.edible = 0.6f;
+		p.visible.push_back(food);
+		return p;
+	};
+	mind->born(perceive(0, true));
+	for (unsigned int t = 1; t <= 4; t++)
+		mind->tick(perceive(t, true));
+	MindPerception p = perceive(5, true);
+	p.heardVerb = 13;
+	p.heardNoun = 6;
+	p.heardAge = 0;
+	p.answeredNeed = 2;
+	mind->tick(p);
+	const float told = mind->expectedChange(6, 13, 2);
+	ASSERT_LT(told, -0.01f);
+	// it tries it (each tick a hit, finished, and nothing changes)
+	for (unsigned int t = 6; t <= 12; t++) {
+		MindPerception q = perceive(t, false);
+		q.heardVerb = 13;
+		q.heardNoun = 6;
+		q.heardAge = (int)(t - 5);
+		q.answeredNeed = 2;
+		q.currentDecision = 13;
+		q.currentAttention = 6;
+		mind->tick(q);
+	}
+	const float after = mind->expectedChange(6, 13, 2);
+	EXPECT_GT(after, told * 0.2f); // (taken back at the first try)
+}

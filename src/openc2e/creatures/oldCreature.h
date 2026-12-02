@@ -188,7 +188,15 @@ class oldCreature : public Creature {
 		int verb = -1, noun = -1;
 		bool named = false; // by its name
 		unsigned int tick = 0; // world ticks (0: never)
+		int answers = -1; // "then ...": the need it had just spoken of, which the line answers (-1: no answer)
 	} spoken;
+	// the need it last spoke of (the mind's need remark, SAYN, or its answer
+	// to "why"), and when (world ticks; 0 never): the hand's "then ..." soon
+	// after answers it (CreatureSpeech answerHand). Not saved: an answer
+	// comes within seconds.
+	int remarkNeed = -1;
+	unsigned int remarkTick = 0;
+	void noteNeedRemark(int need);
 	// something it was called to look at, or has just been touched by: a
 	// category, and when
 	int calledCategory = -1;

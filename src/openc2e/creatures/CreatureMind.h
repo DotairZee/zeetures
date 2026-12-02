@@ -31,6 +31,7 @@
 #include "lifestage.h"
 
 #include <array>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -245,6 +246,10 @@ struct MindPerception {
 	// words for, -1 none, and mind ticks since (-1: nothing lately)
 	int heardVerb = -1, heardNoun = -1, heardAge = -1;
 	bool heardNamed = false;
+	// the line answered a need it had just spoken of ("hungry", and the hand
+	// says "then eat food"): that need (C2 drive number), so the verb and
+	// noun are advice about it; -1 a plain suggestion, or nothing heard
+	int answeredNeed = -1;
 	// called to look at a thing (the hand that spoke or touched it, or what
 	// it named): its category, and mind ticks since
 	int calledCategory = -1, calledAge = -1;
@@ -424,6 +429,11 @@ class CreatureMind {
 	// World saving: the mind's learned state as text, and restoring it.
 	virtual std::string saveState() const { return {}; }
 	virtual void loadState(const std::string&) {}
+	// what it expects doing `decision` to a thing of `category` to do to
+	// need `drive` (its expected change, 0-1 scale: below 0 eases), tried or
+	// only told of; NAN if it has no such expectation (developer aids:
+	// OPENC2E_TEST_THEN)
+	virtual float expectedChange(int /*category*/, int /*decision*/, int /*drive*/) const { return std::nanf(""); }
 	// creatures (monikers) whose own scent it wants to smell next tick
 	virtual std::vector<std::string> wantedSignatures() const { return {}; }
 };
