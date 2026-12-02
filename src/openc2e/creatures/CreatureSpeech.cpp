@@ -37,6 +37,7 @@
 #include "creatures/Breeding.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Language.h"
+#include "creatures/Temperament.h"
 
 #include <algorithm>
 #include <cctype>
@@ -305,6 +306,21 @@ void writeSetting(const std::string& key, const std::string& value) {
 int s_bubbles_shown = -1; // -1: not read yet
 
 } // namespace
+
+// The learning curve (a player, 2026-11-30: babies' first words were learned
+// "pretty instantly"; owner: "learning curve is a good idea"). See
+// CreatureSpeech.h.
+int hearingsToLearn(int stage) {
+	static const int need[7] = {5, 4, 3, 3, 4, 5, 7};
+	return (stage >= 0 && stage < 7) ? need[stage] : 4;
+}
+
+int hearingShare(int stage, float readiness, bool massed) {
+	float share = (float)WORD_KNOWN / hearingsToLearn(stage) * std::max(0.0f, readiness);
+	if (massed)
+		share *= MASSED_SHARE;
+	return (int)std::ceil(share);
+}
 
 static bool fs_exists(const std::filesystem::path& p) {
 	std::error_code ec;
@@ -580,17 +596,41 @@ void hearWord(oldCreature* c, int word, int amount) {
 void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) {
 	if (!c || !isWord(word) || !c->isAlive() || c->isAsleep())
 		return;
-	if (Language::experimental())
-		amount = Language::heard(c->getAgent(), c, word, amount, h);
 	if (c->vocab.size() < engine.wordlist.size())
 		c->vocab.resize(engine.wordlist.size(), 0);
 	// struck by lightning, a parrot (Lightning.h): says back what it hears
 	if (Agent* self = c->getAgent(); self && h.speaker != self && Lightning::parrotNow(self))
 		creatureSays(self, (int)c->getStage(), wordUtterance(self, c, word));
 	bool knew = c->vocab[word] >= WORD_KNOWN;
-	int v = c->vocab[word] + (int)std::lround(amount * stageLearning((int)c->getStage()) * Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) *
-												BrainOrgan::stressLearning(c));
+	// a word it once knew comes back without the curve's limit (the
+	// experimental system's savings: Language.h)
+	const bool relearning = Language::experimental() && Language::knewOnce(c, word);
+	if (Language::experimental())
+		amount = Language::heard(c->getAgent(), c, word, amount, h);
+	// the creature's own readiness to learn now: a polyglot, the Bony, a
+	// dazed or thriving brain, stress
+	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
+	int gain = (int)std::lround(amount * stageLearning((int)c->getStage()) * readiness);
+	if (!relearning && !knew) {
+		// the learning curve: at best a share of knowing it, by age and
+		// readiness (and temperament: the quick to learn new words take more);
+		// heard again within MASSED_TICKS, a third of that (hearingShare)
+		const unsigned int t = world.worldtickcount;
+		const unsigned int who = c->getAgent() ? c->getAgent()->getUNID() : 0;
+		static std::map<std::pair<unsigned int, int>, unsigned int> lastHeard;
+		if (lastHeard.size() > 20000)
+			for (auto it = lastHeard.begin(); it != lastHeard.end();)
+				it = (t < it->second || t - it->second >= MASSED_TICKS) ? lastHeard.erase(it) : std::next(it);
+		auto it = lastHeard.find({who, word});
+		const bool massed = it != lastHeard.end() && t >= it->second && t - it->second < MASSED_TICKS;
+		lastHeard[{who, word}] = std::max(1u, t);
+		const float temper = Temperaments::learningFactor(c->temperament, Temperaments::LEARN_WORDS_NEW);
+		gain = std::min(gain, hearingShare((int)c->getStage(), readiness * temper, massed));
+	}
+	int v = c->vocab[word] + gain;
 	c->vocab[word] = (unsigned char)std::min(v, 255);
+	if (Language::experimental())
+		Language::reached(c, word, c->vocab[word]);
 	if (!knew && c->vocab[word] >= WORD_KNOWN)
 		BrainOrgan::learnedWord(c); // (a new word: its brain's Reserve)
 	if (!knew && c->vocab[word] >= WORD_KNOWN) {

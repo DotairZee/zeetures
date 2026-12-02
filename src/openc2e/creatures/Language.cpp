@@ -389,11 +389,25 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	if (((word >= 0 && word <= 13) || word == 75) && m.uses < 255)
 		m.uses++;
 	int got = std::max(0, (int)std::lround(amount * k));
-	m.best = (unsigned char)std::min(255, std::max((int)m.best, v + got));
+	// (the most it reaches is kept once the learning curve has had its say:
+	// reached)
 	if (watching() && got > 0)
 		fmt::print("* HEARS {} \"{}\" x{:.2f}{}{}\n", c->getGenome() ? world.history->findMoniker(c->getGenome()) : std::string(), listWord(word), k, how,
 			isNoun(word) && word != 16 && m.guess >= 0 ? fmt::format(", takes it for {} ({})", listWord(16 + m.guess), (int)m.sure) : std::string());
 	return got;
+}
+
+bool knewOnce(oldCreature* c, int word) {
+	if (!c || word < 0 || (size_t)word >= engine.wordlist.size())
+		return false;
+	return memoryOf(c, word).best >= WORD_STRENGTH_KNOWN;
+}
+
+void reached(oldCreature* c, int word, int strength) {
+	if (!c || word < 0 || (size_t)word >= engine.wordlist.size())
+		return;
+	::WordMemory& m = memoryOf(c, word);
+	m.best = (unsigned char)std::clamp(std::max((int)m.best, strength), 0, 255);
 }
 
 void said(oldCreature* c, int word) {

@@ -171,6 +171,15 @@ Preferences > Creatures > Language (experimental), 2026-11-25. Gathered in the p
 - Rosch, E., Mervis, C. B., Gray, W. D., Johnson, D. M., & Boyes-Braem, P. (1976). Basic objects in natural categories. *Cognitive Psychology, 8*(3), 382-439. [DOI](https://doi.org/10.1016/0010-0285(76)90013-X) Informed names for particular things (owner, 2026-11-27): the names of everyday things (the basic level) come first, so the young learn a name for one type of thing fastest, and a kind's word heard for one type names only that type until, from childhood, it is heard for others.
 - Markman, E. M. (1990). Constraints children place on word meanings. *Cognitive Science, 14*(1), 57-77. [DOI](https://doi.org/10.1207/s15516709cog1401_4) Informed names for particular things: a new name is taken for a whole thing of a type, a thing keeps one name and a name one thing (the taxonomic and mutual exclusivity assumptions).
 
+## The learning curve for words
+
+Added 2026-12-02 after a player found that babies learned their first words "pretty instantly". One hearing now takes a word only part of the way, a few spaced hearings teach it, and adolescents are quickest. These entries were cited from memory and not looked up again; the numbers in the game (five hearings for a baby, four for a child, three for an adolescent) are our own judgement.
+
+- Horst, J. S., & Samuelson, L. K. (2008). Fast mapping but poor retention by 24-month-old infants. *Infancy, 13*(2), 128-157. [DOI](https://doi.org/10.1080/15250000701795598) A word linked to a thing after one hearing is not kept: one hearing takes a word only part of the way.
+- Woodward, A. L., Markman, E. M., & Fitzsimmons, C. M. (1994). Rapid word learning in 13- and 18-month-olds. *Developmental Psychology, 30*(4), 553-566. [DOI](https://doi.org/10.1037/0012-1649.30.4.553) Infants of about a year learn a new word from several labelings in one sitting: babies need about five hearings.
+- Snow, C. E., & Hoefnagel-Höhle, M. (1978). The critical period for language acquisition: evidence from second language learning. *Child Development, 49*(4), 1114-1128. [DOI](https://doi.org/10.2307/1128751) Older learners pick up a language faster at first: adolescents and youths need the fewest hearings.
+- Vlach, Sandhofer & Kornell (2008), listed under Learning to talk, also informs the learning curve: a word heard again within 15 seconds adds only a third.
+
 ## The brain organ
 
 The original game's brain organ cost (22 ATP, half as often as the other organs) is from our own reading of Creatures 2's organ table while it ran (2026-11-18).

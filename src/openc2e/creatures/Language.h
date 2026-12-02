@@ -98,6 +98,12 @@ struct Hearing {
 // a word heard (hearWord, when on): its strength goes up by what this
 // returns, and its memory (guess, stability) is updated
 int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& h);
+// whether it has known the word at some time (a forgotten word comes back
+// quickly, and the learning curve does not hold it back: CreatureSpeech.h)
+bool knewOnce(oldCreature* c, int word);
+// the word's strength after a hearing (hearWord, after the learning curve):
+// the most it has reached is kept
+void reached(oldCreature* c, int word, int strength);
 // it said the word itself: a little stronger, and more settled
 void said(oldCreature* c, int word);
 // fading and sleep's settling (each mind tick; cheap: once a minute at most)

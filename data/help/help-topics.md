@@ -302,11 +302,11 @@ Children, and now and then adolescents, say to themselves what they are setting 
 
 ### How words are learned
 
-Each hearing makes a word more familiar, until it is known. Children learn fastest, then adolescents; the senile slowest.
+Each hearing makes a word more familiar, until it is known. One hearing only takes a word part of the way, however it is said. At best (looking at what the word names, or at you, and spoken to) a baby needs five hearings, a child four, an adolescent or youth three, an adult four, the old five, and the senile seven. A creature with a bright brain, or one quick to learn new words, needs fewer; a dazed or slow one needs more. Saying a word again straight away adds only about a third, so say it a few times with a little pause between.
 
-- **Teaching machines and laptops:** one press teaches a word to a child, adolescent, or youth looking at the screen or standing close; babies and adults need another. Others in earshot learn it more slowly.
+- **Teaching machines and laptops:** a press says the word twice. Three or four presses, a little apart, teach it to a child, adolescent, youth, or adult looking at the screen or standing close. Babies need more. Others in earshot learn it more slowly.
 - **The laptop:** click it to open it; it says a word as it opens and stays open. Click it again to shut it. Right-click picks it up, open or shut.
-- **The hand:** about three times for a child or an adult, four for a baby or the old, and seven for the senile.
+- **The hand:** as above when it is looking at what you name or at the hand. Overheard, or with nothing to look at, it takes longer.
 - **Other creatures:** each time they use a word they know. Family are heard twice as well, so words pass down a line.
 - **Things in use:** creatures name what they have just used, most of all when a baby or child of their family is watching.
 - **The Stone of Ancient Knowledge:** a norn that kisses it knows every word at once.
@@ -364,7 +364,7 @@ A creature takes a name of a thing to mean the kind of thing in view when it hea
 
 - **Babies** take it for whatever they are looking at.
 - **From childhood** they follow what the speaker shows: what your hand holds or points at, or what another creature is looking at. With nothing shown, a word you say may be taken for your hand.
-- **Naming what it is already looking at teaches most:** about two and a half times as much as an ordinary hearing. Showing it something teaches half again as much.
+- **Naming what it is already looking at teaches most:** about two and a half times as much as an ordinary hearing, up to the most one hearing can teach (see [[Talking to creatures]]). Showing it something teaches half again as much.
 - **Heard with nothing in view,** a word teaches its sound but not its sense, and only a third as much. A creature may come to know a word's sound without knowing what it means.
 - **A guess can be wrong.** Say "toy" while pointing at a plant, and it takes "toy" for a plant. Hearing the word again with the right thing makes it unsure, and then it changes its mind.
 - **Unsure, it says so:** "toy?". The [[Mind Kit]]'s Words page lists what it has mixed up and what it is unsure of.

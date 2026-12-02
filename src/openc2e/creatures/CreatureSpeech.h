@@ -21,6 +21,7 @@
 #pragma once
 
 #include "AgentRef.h"
+#include "WordCurve.h"
 
 #include <deque>
 #include <filesystem>
@@ -34,18 +35,20 @@ class oldCreature;
 // list (engine.wordlist, from the player's copy, in their language); each
 // creature keeps how familiar each word is (oldCreature::vocab, 0-255) and
 // knows it from WORD_KNOWN. Hearing a word makes it more familiar, by an
-// amount for the source, scaled by life stage (children learn fastest).
+// amount for the source, scaled by life stage, up to the learning curve's
+// share for a hearing (WordCurve.h).
 // A word not known is shown in the creature's own tongue (Nornish, or
 // grendel and ettin dialects): the syllables its voice speaks for the word,
 // as the game's voice files name them (the voice turns each three-letter
 // group of the word into a recorded syllable, so a word always sounds the
 // same). The voice speaks every word that way, learned or not; learning
 // changes what the bubble shows.
-const int WORD_KNOWN = 128;
 const int HEAR_MACHINE = 64; // a learning machine's word, looked at or close by (one press, two hearings, teaches it)
 const int HEAR_MACHINE_FAR = 32; // a learning machine's word, heard from further off
 const int HEAR_HAND = 48; // a word the hand typed
 const int HEAR_CREATURE = 24; // a word another creature said
+
+// The learning curve: WordCurve.h
 
 bool knowsWord(oldCreature* c, int word);
 // whether it says a word as the word, rather than trying it out: about when
