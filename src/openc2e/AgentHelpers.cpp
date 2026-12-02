@@ -33,6 +33,7 @@
 #include <cstdlib>
 #include <fmt/core.h>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -214,10 +215,46 @@ std::shared_ptr<Room> roomContainingAgent(AgentRef agent) {
 // poison (it smells of poison: the mind never eats it). Being read from the scripts, it also works for add-on objects.
 // Cached per script.
 namespace {
+// a test of one of the object's own variables (OV00-OV99) that a feeding
+// stimulus sits inside, as "doif ov00 gt 0"
+struct VarTest {
+	int ov = 0;
+	std::string op; // eq ne gt ge lt le
+	int value = 0;
+	bool holds(Agent* a) const {
+		const caosValue& v = a->var[ov];
+		if (!v.hasInt())
+			return true; // (not a whole number: not judged)
+		int x = v.getInt();
+		if (op == "eq")
+			return x == value;
+		if (op == "ne")
+			return x != value;
+		if (op == "gt")
+			return x > value;
+		if (op == "ge")
+			return x >= value;
+		if (op == "lt")
+			return x < value;
+		if (op == "le")
+			return x <= value;
+		return true;
+	}
+	void negate() {
+		static const std::map<std::string, std::string> opposite = {{"eq", "ne"}, {"ne", "eq"}, {"gt", "le"}, {"le", "gt"}, {"ge", "lt"}, {"lt", "ge"}};
+		op = opposite.at(op);
+	}
+};
 struct FoodInfo {
 	float scent = 0.0f;
 	bool anyPose = true; // feeds whatever its pose
 	std::set<int> poses; // else only in these (its stimulus sits inside "doif pose eq N")
+	// Feeds only while one of these sets of tests holds (each feeding
+	// stimulus's own); empty: whatever its variables. The game's honey pot
+	// (2 6 2) feeds while it holds portions ("doif ov00 gt 0"); empty, it
+	// stood as the richest food in sight and gave nothing: 108 bites in a
+	// 10-minute test, by creatures at Hunger 233 on average (2026-12-02).
+	std::vector<std::vector<VarTest>> varTests;
 };
 } // namespace
 
@@ -268,8 +305,12 @@ static const FoodInfo& foodInfo(Agent* a) {
 	bool anyFeeding = false;
 	int total = 0;
 	bool poison = false;
-	// the conditions the script is inside: a pose (N >= 0) or anything else (-1)
+	// the conditions the script is inside: a pose (N >= 0) or anything else
+	// (-1), and beside each, a test of one of its variables if it is one
 	std::vector<int> conds;
+	std::vector<std::optional<VarTest>> tests;
+	bool anyUntested = false; // a feeding stimulus inside no variable test
+	static const std::set<std::string> ops = {"eq", "ne", "gt", "ge", "lt", "le"};
 	for (size_t i = 0; i < tok.size(); i++) {
 		if (tok[i] == "doif") {
 			int n;
@@ -277,19 +318,34 @@ static const FoodInfo& foodInfo(Agent* a) {
 				conds.push_back(n);
 			else
 				conds.push_back(-1);
+			// (one comparison only: "doif ov00 gt 0", not one joined by
+			// "and" or "or")
+			std::optional<VarTest> t;
+			int ov, value;
+			if (i + 3 < tok.size() && tok[i + 1].size() == 4 && tok[i + 1].compare(0, 2, "ov") == 0 && number(tok[i + 1].substr(2), ov) && ov >= 0 && ov < 100 &&
+				ops.count(tok[i + 2]) && number(tok[i + 3], value) && !(i + 4 < tok.size() && (tok[i + 4] == "and" || tok[i + 4] == "or")))
+				t = VarTest{ov, tok[i + 2], value};
+			tests.push_back(t);
 			continue;
 		}
 		if (tok[i] == "else" && !conds.empty()) {
 			conds.back() = -1;
+			if (tests.back())
+				tests.back()->negate();
 			continue;
 		}
 		if (tok[i] == "endi" && !conds.empty()) {
 			conds.pop_back();
+			tests.pop_back();
 			continue;
 		}
 		if (tok[i] != "stim" || i + 1 >= tok.size())
 			continue;
 		size_t j = i + 1;
+		// STIM WRIT reaches its eater only as FROM (the game's 2 25 6 sends
+		// its stimulus to TARG, which in an eat script is the food itself)
+		if (tok[j] == "writ" && (j + 1 >= tok.size() || tok[j + 1] != "from"))
+			continue;
 		if (tok[j] == "writ")
 			j += 2; // the receiving object
 		else if (tok[j] == "shou" || tok[j] == "sign" || tok[j] == "tact")
@@ -322,8 +378,18 @@ static const FoodInfo& foodInfo(Agent* a) {
 			anyFeeding = true;
 		else
 			info.poses.insert(pose);
+		std::vector<VarTest> here_tests;
+		for (auto& t : tests)
+			if (t)
+				here_tests.push_back(*t);
+		if (here_tests.empty())
+			anyUntested = true;
+		else
+			info.varTests.push_back(here_tests);
 	}
 	info.anyPose = anyFeeding || info.poses.empty();
+	if (anyUntested)
+		info.varTests.clear();
 	info.scent = poison ? -1.0f : std::clamp(total / 255.0f, 0.0f, 1.0f);
 	static const bool watch = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 	if (watch) {
@@ -504,6 +570,17 @@ float edibleNow(Agent* a) {
 	if (!info.anyPose)
 		if (auto* sp = dynamic_cast<SpritePart*>(a->part(0)); sp && !info.poses.count((int)sp->getPose()))
 			return 0.0f;
+	// (developer aid: OPENC2E_IGNORE_FOOD_VARS=1 smells food whatever its
+	// variables, as before 2026-12-02, for comparison)
+	static const bool ignoreVars = devenv("OPENC2E_IGNORE_FOOD_VARS") != nullptr;
+	if (!info.varTests.empty() && !ignoreVars) {
+		bool feeds = false;
+		for (auto& set : info.varTests)
+			if (std::all_of(set.begin(), set.end(), [&](const VarTest& t) { return t.holds(a); }))
+				feeds = true;
+		if (!feeds)
+			return 0.0f;
+	}
 	return scent;
 }
 

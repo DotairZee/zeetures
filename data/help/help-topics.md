@@ -613,6 +613,7 @@ Food is chemistry. Starch, fat, and protein become glucose, the glucose becomes 
 - **Rotten fruit** hurts a little, feeds the germs, and can make a creature ill; creatures learn to leave it. Rotting also feeds the soil, and bushes grow faster where the soil is rich, except those in pots.
 - **Volcanic fruit,** from the ember-red bushes by the volcano, is food and also a cure. See [[Radiation and heavy metals]].
 - **Other food:** everything the game itself calls food, and the gel drops from the lab's dispenser, a treat for anyone who gets there.
+- **Honey pots** hold nothing until they are filled: drop one just under a beehive and it holds twenty helpings of honey. An empty pot does not smell of food, and creatures leave it alone.
 - **Dispensers:** say "push" to a creature beside one, and tickle it when it does.
 
 Creatures remember where they ate, follow the smell of food through doorways, eat ahead of a long time without, and find food less pleasant the fuller they are. A starving creature with no food about leaves for somewhere else, by lift or boat if it must.
