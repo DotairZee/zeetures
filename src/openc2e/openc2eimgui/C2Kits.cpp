@@ -369,6 +369,18 @@ const std::vector<Texture>& KitSprites(const std::string& name) {
 			return cache[name] = textures;
 		}
 	}
+	// Zeetures's own pictures (the volcanic fruit's zfrt) are not in the
+	// game's folders: they ship beside the program in zeetures-art, where the
+	// world's image lookup (findImageFile) finds them, so ask it the same way
+	// (owner, 2026-12-02: the Doctor's volcanic fruit had no picture)
+	if (p.parent_path() == "Images" && findMainDirectoryFile(name).empty() && world.gallery) {
+		if (auto img = world.gallery->getImage(stem, true)) {
+			std::vector<Texture> textures(img->numframes());
+			for (unsigned int i = 0; i < img->numframes(); i++)
+				textures[i] = get_backend()->createTextureFromImage(img->getImageForFrame(i));
+			return cache[name] = textures;
+		}
+	}
 	return cache[name] = LoadImageWithTransparentTopLeft(name);
 }
 
