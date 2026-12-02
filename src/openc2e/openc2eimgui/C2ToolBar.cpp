@@ -1582,17 +1582,32 @@ void DrawC2Toolbar() {
 			}
 			ImGui::EndCombo();
 		}
-		// no Go button: choosing a place goes there; + adds one, as the
-		// Camera menu does (owner, 2026-11-12)
+		// no Go button: choosing a place goes there; the star adds one, as
+		// the Camera menu does (owner, 2026-11-12). A star, the usual sign
+		// for keeping a place, not "+", which a player took for zoom
+		// (2026-11-30; zoom is the list beside it).
 		{
 			bool free = HasFreePlace();
 			ImGui::BeginDisabled(!free);
 			float side = ImGui::GetFrameHeight(); // square, as tall as the Places list
-			if (ImGui::Button("+##addplace", ImVec2(side, side)))
+			if (ImGui::Button("##addplace", ImVec2(side, side)))
 				s_open_add_place = true;
 			ImGui::EndDisabled();
+			{
+				ImVec2 lo = ImGui::GetItemRectMin(), hi = ImGui::GetItemRectMax();
+				ImVec2 c((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f + side * 0.03f);
+				float ro = side * 0.36f, ri = ro * 0.42f;
+				ImVec2 pts[10];
+				for (int k = 0; k < 10; k++) {
+					float a = -1.5707963f + k * 0.62831853f; // from the top, a tenth of a turn a point
+					float r = (k & 1) ? ri : ro;
+					pts[k] = ImVec2(c.x + std::cos(a) * r, c.y + std::sin(a) * r);
+				}
+				ImU32 col = ImGui::GetColorU32(free ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+				ImGui::GetWindowDrawList()->AddConcavePolyFilled(pts, 10, col);
+			}
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGuiUtils::SetTooltip(free ? "Add a favourite place: name the spot the view shows now" : "All six favourite places are named; remove one in the Camera menu first");
+				ImGuiUtils::SetTooltip(free ? "Add Place: keep the spot the view shows now as a favourite place, with a name" : "All six favourite places are named; remove one in the Camera menu first");
 		}
 		// zoom, as a dropdown beside Places (owner, 2026-11-09; also
 		// Ctrl+wheel and the View menu)

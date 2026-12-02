@@ -51,7 +51,7 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 - **Next:** the toolbar's Next button selects the next creature and goes to it. The Creatures menu lists every living creature by name.
 - **Follow:** Follow on the toolbar (Camera > Track Norn) keeps the selected creature in view. Choose another creature, however you do it, and the view follows that one instead. Moving the view yourself stops it. The view stays still while the creature moves about in it and moves on only as the creature nears an edge, so the rest of the world stays easy to reach; to keep the creature in the centre instead, choose so in File > Preferences > Display. While you carry the creature with the hand, the view waits, and follows it again once you put it down.
 - **Halo:** shows a halo over the selected creature, so that you can find it in a crowd.
-- **Places:** press + beside Places on the Favourites toolbar to name the spot you are looking at (six at most), and choose it from the list to go back. Camera > Remove Favourite Place takes one off.
+- **Places:** press the star beside Places on the Favourites toolbar to name the spot you are looking at (six at most), and choose it from the list to go back. Camera > Remove Favourite Place takes one off.
 - **Smooth scrolling** (File > Preferences > Display): the view glides to places and creatures instead of jumping.
 - **Creature frame rate** (File > Preferences > Display): how often creatures move on screen. 5 per Second is the original game, jumping from pose to pose. Above that, creatures move smoothly between their poses, drawn 10, 15 (the default), 20, 30, or 60 times a second; the world's other objects change about 10 times a second, so a lower rate matches them more closely. Every breed has it.
 - **Weather frame rate** (File > Preferences > Display): how often the rain, hail, snow, dust, and clouds move on screen. Every frame (the default) is as smooth as the screen allows; 30, 20, 15, 12, or 10 times a second moves them in steps, held still between, closer to how the creatures move. Each world keeps its own choice.
@@ -166,7 +166,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 ### Favourites
 
 - **Speech History:** what creatures and you have said lately, newest first. The box shows the newest line as it is said. Choose a line, and the lips button has the hand say it again; after that the box follows the newest line again.
-- **Places:** your favourite places, and + to add one.
+- **Places:** your favourite places, and the star to add one.
 - **Zoom:** from 25% to 300%.
 - **Speed:** how fast the world runs. The arrows change it by 0.5, or type a number from 0.5 to 10. A busy world may not reach the speed you ask for, and the tooltip says what it does reach.
 
