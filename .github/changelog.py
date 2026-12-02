@@ -456,6 +456,9 @@ VERSIONS = [
      "Mood under Feelings, one Places page, and the mind genes to a Genes page in the Mind Kit. Analyse moves "
      "to the Ecology Kit, opens from Census's kinds, and says which creatures need the object now; "
      "the Health Kit's Mind page is gone."),
+    ("0.58.1", "355a3b96",
+     "The Mind Kit's Feelings, Choosing, and Words pages are shorter: the Over time chart is half as tall, "
+     "the choices sit closer together, and the Words page's lists of names are laid out in columns."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

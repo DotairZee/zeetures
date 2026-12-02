@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 891 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 893 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.58.1](#version-0581): 2 commits, 1 December 2026
 - [0.58.0](#version-0580): 3 commits, 1 December 2026
 - [0.57.1](#version-0571): 2 commits, 1 December 2026
 - [0.57.0](#version-0570): 4 commits, 1 December 2026
@@ -144,6 +145,25 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.58.1
+
+The Mind Kit's Feelings, Choosing, and Words pages are shorter: the Over time chart is half as tall, the choices sit closer together, and the Words page's lists of names are laid out in columns.
+
+### 1 December 2026
+
+#### Version 0.58.1
+
+[`355a3b96`](https://github.com/DotairZee/zeetures/commit/355a3b96ff139f7ff9f45248c29cce92eb93e93b)
+
+#### Mind Kit: shorter Feelings, Choosing, and Words tabs
+
+[`1cc018d1`](https://github.com/DotairZee/zeetures/commit/1cc018d1440aeba7a81b492cb20526bb71ca38f0)
+
+The Feelings tab's Over time chart is half as tall (labels every 50%).
+Choosing drops the blank line between options and tightens the outcome
+rows. The Words tab lays its own names out in three columns and the
+colony's names in two, with a wider wrap for the known words.
 
 ## Version 0.58.0
 
