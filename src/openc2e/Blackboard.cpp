@@ -72,6 +72,26 @@ std::string Blackboard::getText() {
 		return std::string();
 }
 
+size_t Blackboard::wordCount() const {
+	size_t n = strings.size();
+	while (n > 0 && strings[n - 1].second.empty() && !(n - 1 < listWords.size() && listWords[n - 1]))
+		n--;
+	return n;
+}
+
+std::string Blackboard::wordTextAt(size_t i) const {
+	if (i >= strings.size())
+		return std::string();
+	unsigned int id = strings[i].first;
+	if (i < listWords.size() && listWords[i] && id < engine.wordlist.size()) {
+		std::string w = engine.wordlist[id];
+		while (!w.empty() && w.back() == ' ')
+			w.pop_back();
+		return w;
+	}
+	return strings[i].second;
+}
+
 void Blackboard::showText(bool show) {
 	if (editing)
 		stopEditing(false);

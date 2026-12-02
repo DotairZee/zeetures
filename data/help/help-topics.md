@@ -305,6 +305,7 @@ Children, and now and then adolescents, say to themselves what they are setting 
 Each hearing makes a word more familiar, until it is known. One hearing only takes a word part of the way, however it is said. At best (looking at what the word names, or at you, and spoken to) a baby needs five hearings, a child four, an adolescent or youth three, an adult four, the old five, and the senile seven. A creature with a bright brain, or one quick to learn new words, needs fewer; a dazed or slow one needs more. Saying a word again straight away adds only about a third, so say it a few times with a little pause between.
 
 - **Teaching machines and laptops:** a press says the word twice. Three or four presses, a little apart, teach it to a child, adolescent, youth, or adult looking at the screen or standing close. Babies need more. Others in earshot learn it more slowly.
+- **Choosing a word:** right-click the verb computer or the feelings computer for a list of its words, and click one: the computer turns to it, shows it, and says it. A tick marks the words the selected creature knows, and a dot the ones it is learning.
 - **The laptop:** click it to open it; it says a word as it opens and stays open. Click it again to shut it. Right-click picks it up, open or shut.
 - **The hand:** as above when it is looking at what you name or at the hand. Overheard, or with nothing to look at, it takes longer.
 - **Other creatures:** each time they use a word they know. Family are heard twice as well, so words pass down a line.

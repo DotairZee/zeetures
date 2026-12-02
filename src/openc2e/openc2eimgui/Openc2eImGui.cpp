@@ -15,6 +15,7 @@
 #include "Hatchery.h"
 #include "MainMenu.h"
 #include "UiFont.h"
+#include "WordPicker.h"
 #include "common/backend/Backend.h"
 #include "common/Exception.h"
 
@@ -68,6 +69,7 @@ void Update() {
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();
+		Openc2eImgui::DrawWordPicker();
 		Openc2eImgui::UpdaterTick();
 	}
 	if (ImGui::GetIO().MouseClicked[0] && ImGui::IsKeyDown(ImGuiMod_Shortcut)) {

@@ -64,6 +64,13 @@ class Blackboard : public CompoundAgent {
 	}
 
 	void broadcast(bool audible);
+
+	// its words for a word picker (openc2eimgui/WordPicker.h): how many (up
+	// to the last that is set), each one's word list number, and its text as
+	// shown now
+	size_t wordCount() const;
+	unsigned int wordIdAt(size_t i) const { return i < strings.size() ? strings[i].first : 0; }
+	std::string wordTextAt(size_t i) const;
 };
 
 class BlackboardPart : public CompoundPart {

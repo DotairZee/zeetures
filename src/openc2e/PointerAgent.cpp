@@ -19,6 +19,7 @@
 
 #include "PointerAgent.h"
 #include "common/devenv.h"
+#include "openc2eimgui/WordPicker.h"
 
 #include "Camera.h"
 #include "DullPart.h"
@@ -567,6 +568,11 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				Agent* a = world.agentAt(x, y, false, true);
 				if (a) {
 					a->queueScript(4, this); // pickup
+				} else if (engine.version == 2) {
+					// a teaching computer, which cannot be picked up: a list of
+					// its words to choose from (openc2eimgui/WordPicker.h)
+					if (Agent* m = world.agentAt(x, y, true); m && Openc2eImgui::WordPickerFits(m))
+						Openc2eImgui::OpenWordPicker(m);
 				}
 			}
 		} else if (event.button == buttonmiddle) {
