@@ -37,7 +37,8 @@ const std::vector<std::string>& ChemicalNamesManager::getChemicalNames() {
 	// blank, which its own creatures never use but some breed packs do: as
 	// the packs name them (the Canny Norns' list: SeaASH and the drive
 	// echoes; the Kai Norns': broodiness and milk), or as their use shows
-	// (65 and 149, which no pack names). Help: "The unnamed chemicals".
+	// (65 and 149, which no pack names); and Zeetures's medicines' own
+	// (160-162). Help: "The unnamed chemicals".
 	static const std::pair<int, const char*> unnamed[] = {
 		{65, "Food Reserve"}, {132, "SeaASH"}, {149, "Stray Signal"},
 		{192, "Broodiness Increase"}, {193, "Broodiness Decrease"}, {194, "Milk"}, {195, "Milk Byproducts"},
@@ -46,7 +47,9 @@ const std::vector<std::string>& ChemicalNamesManager::getChemicalNames() {
 		{204, "Hotness Echo"}, {205, "Tiredness Echo"}, {206, "Sleepiness Echo"}, {207, "Loneliness Echo"},
 		{208, "Crowded Echo"}, {209, "Fear Echo"}, {210, "Boredom Echo"}, {211, "Anger Echo"},
 		{212, "Sex Drive Echo"}, {213, "Injury Echo"}, {214, "Suffocation Echo"}, {215, "Thirst Echo"},
-		{216, "Stress Echo"}};
+		{216, "Stress Echo"},
+		// Zeetures's own medicines (creatures/Medicine.h; owner, 2026-12-02)
+		{160, "Cough Suppressant"}, {161, "Fever Reducer"}, {162, "Pain Reliever"}};
 	if (engine.version == 2)
 		for (auto& [i, name] : unnamed)
 			if (trim(chemical_names[i]).empty())
@@ -72,7 +75,7 @@ static void addZeeturesChemicalGroups(std::vector<std::pair<std::string, std::ve
 	static const std::vector<std::pair<const char*, std::vector<int>>> more = {
 		{"Digestive", {146, 152, 154, 153, 179, 180, 104, 113, 112, 173, 174, 155, 69, 68, 65, 194, 195}},
 		{"Immune", {236, 237, 238, 239}},
-		{"Medicinal", {159}},
+		{"Medicinal", {159, 160, 161, 162}},
 		{"Cardiovascular", {172, 156}},
 		{"Respiration", {101, 102, 90, 93, 92, 69, 68}},
 		{"Drives", {146, 175, 176, 199}},

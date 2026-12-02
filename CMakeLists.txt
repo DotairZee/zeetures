@@ -360,6 +360,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
 	src/openc2e/creatures/Disease.cpp
+	src/openc2e/creatures/Medicine.cpp
 	src/openc2e/creatures/BrainOrgan.cpp
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Lightning.cpp
@@ -480,6 +481,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/TemperamentLearningTest.cpp
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
+	src/openc2e/tests/MedicineTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

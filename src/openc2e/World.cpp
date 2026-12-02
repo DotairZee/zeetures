@@ -33,6 +33,7 @@
 #include "creatures/Pheromones.h"
 #include "creatures/Disease.h"
 #include "creatures/Exposure.h"
+#include "creatures/Medicine.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
 #include "WorldSave.h"
@@ -481,6 +482,7 @@ void World::tick() {
 			Disease::tick();
 		}
 		Exposure::tick();
+		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
 		BrainOrgan::tick();

@@ -679,6 +679,16 @@ In the original game, illness could wear down a creature's organs and kill it. Z
 - **The Doctor page** of the [[Health Kit]] has medicines, each described there.
 - **The light:** carry the ill out of the cave they caught it in.
 
+### Easing the symptoms
+
+Three medicines on the Doctor page ease what an illness does for a while. **None of them cures it:** the illness runs its course, and the creature gets better when its body has made enough antibody, just as soon as it would without them.
+
+- **Cough syrup** stops the coughing for about three minutes. Its Cough Suppressant takes away the histamine B that makes a creature cough. It is sweet, so a hungry creature may take it for food.
+- **Fever drops** bring a fever down for about three minutes. Their Fever Reducer takes away the fever toxin that the body makes as it fights the germs, which is what keeps an ill creature hot; the drops also cool it a little at once. The fever does not help it get better, so nothing is lost.
+- **A painkiller** eases pain of any kind (an illness, a fall, heavy metals) at once and keeps it down for about two minutes. It makes a creature a little sleepy.
+
+Each is a small bottle put beside the creature shown; a creature takes it by eating it, so encourage it to eat. When it wears off, the symptom comes back if the illness is still there, and another dose helps again. There is no medicine for sneezing: a sneeze is how a cold spreads, so keep a sneezing creature away from the others for a while.
+
 ### Organs
 
 Each organ has its health now and a lasting strength. Whatever harms an organ lowers its health, and it mends by itself, but only back up to its lasting strength. That falls a little whenever harm is not mended in time, and slowly with age, and it never comes back. An organ whose lasting strength runs out fails, and the creature dies.
@@ -783,6 +793,7 @@ Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its ow
 - **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
 - **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for her baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when she lays, which makes her broody and pauses her cycle; **Maternal Pheromone** (196), the scent that tells a baby its mother is near; **Milk** (194), from its mother or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
 - **The Scorpio Norns:** **Food Reserve** (65), Hunger Decrease kept back after a meal and turned into starch when hungry again. **Stray Signal** (149), in the Scorpio and Midsummer Norns, is released by the brain and read by nothing. Names ours.
+- **Zeetures's own medicines** use three more: **Cough Suppressant** (160), **Fever Reducer** (161), and **Pain Reliever** (162), given by the cough syrup, fever drops, and painkiller. While one is in the blood it takes away its symptom's chemical (histamine B, fever toxin, or pain), and it fades over a few minutes. The [[Science Kit]]'s Syringe can give them too (Medicinal list). See [[Illness and medicine]].
 
 ## Norns, grendels, and ettins
 
@@ -1113,7 +1124,7 @@ All seventeen needs as its body makes them. The longer and redder the bar, the s
 
 ### Doctor
 
-A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and is put beside the creature.
+A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while; these are put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 

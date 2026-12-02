@@ -28,6 +28,7 @@
 #include "oldBrain.h"
 #include "oldCreature.h"
 #include "Disease.h"
+#include "Medicine.h"
 #include "creatures/Kinds.h"
 #include "historyManager.h"
 #include "Agent.h"
@@ -314,9 +315,17 @@ void c2Creature::tickBiochemistry() {
 }
 
 void oldCreature::tickBiochemistry() {
+	// Zeetures's medicines (Medicine.h): each in the blood eases its symptom
+	// and fades by its own schedule
+	const bool c2 = engine.version == 2;
+	if (c2)
+		Medicine::step(chemicals, halflives ? halflives->halflives : nullptr, biochemticks);
+
 	// process half-lives
 	if (halflives) { // TODO: correct?
 		for (unsigned int i = 0; i < 256; i++) {
+			if (c2 && Medicine::fadesItself((int)i, halflives->halflives))
+				continue;
 			// TODO: this code hasn't been tested thoroughly, but seems to agree with basic testing
 
 			// work out which rate we're dealing with

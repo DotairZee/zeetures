@@ -23,6 +23,8 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Disease.h"
+#include "creatures/Medicine.h"
+#include "imageManager.h"
 #include "AgentHelpers.h"
 #include "Scriptorium.h"
 #include "caosScript.h"
@@ -976,6 +978,7 @@ struct ShelfItem {
 	std::string name, description, file;
 	Texture picture;
 	bool volcanicFruit = false; // Zeetures's own: made by script, not a COB (see below)
+	int medicine = -1; // Zeetures's own medicine (creatures/Medicine.h), made by script: 0 cough syrup, 1 fever drops, 2 painkiller
 	std::vector<std::pair<int, ScriptStimulus>> readings; // what its scripts give creatures, by event
 	std::tuple<int, int, int> classifier{0, 0, 0}; // what its injection script makes ("setv cls2 F G S")
 };
@@ -1038,7 +1041,49 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 			m.picture = frames[frame];
 		list.push_back(m);
 	}
+	// Zeetures's own medicines for the symptoms of illness (owner,
+	// 2026-12-02, from a player's stream: bring back Creatures 1's cough,
+	// fever, and pain medicines): relief only, the illness runs its course
+	// (creatures/Medicine.h; bottles 2 12 201-203, additions/medicines.cos;
+	// pictures zmdp, drawn by art/medicines.py)
+	if (sub == "Medicine" && engine.version == 2) {
+		static const char* names[Medicine::COUNT] = {"Cough syrup", "Fever drops", "Painkiller"};
+		static const char* descriptions[Medicine::COUNT] = {
+			"Eases coughing for a while. Does not cure the illness. A sweet syrup that takes away the histamine B "
+			"that makes a creature cough, for about three minutes; the cough comes back if the illness has not run its course.",
+			"Brings a fever down for a while. Does not cure the illness. The drops take away the fever toxin that "
+			"keeps an ill creature hot, for about three minutes, and cool it a little at once. Getting better "
+			"takes just as long: the body makes its antibodies all the same.",
+			"Eases pain for a while, whatever its cause. Does not cure the illness, or mend what hurts. It soothes "
+			"at once and keeps pain down for about two minutes. It makes a creature a little sleepy.",
+		};
+		auto pictures = world.gallery ? world.gallery->getImage("zmdp") : nullptr;
+		for (int i = 0; i < Medicine::COUNT; i++) {
+			ShelfItem m;
+			m.name = names[i];
+			m.description = descriptions[i];
+			m.medicine = i;
+			if (pictures && (unsigned int)i < pictures->numframes())
+				m.picture = get_backend()->createTextureFromImage(pictures->getImageForFrame(i));
+			list.push_back(m);
+		}
+	}
 	return list;
+}
+
+// a medicine beside the creature the kit is showing (else in the middle of
+// the view), as the volcanic fruit is put
+static void makeMedicine(int index) {
+	float x, y;
+	if (Agent* a = KitCreatureAgent()) {
+		x = a->x + a->getWidth() / 2.0f + 30.0f;
+		y = a->y;
+	} else if (engine.camera) {
+		x = (float)engine.camera->getXCentre();
+		y = (float)engine.camera->getYCentre();
+	} else
+		return;
+	world.executeInitScriptText("Health Kit: medicine", Medicine::makeScript(index, x, y));
 }
 
 // a ripe volcanic fruit beside the creature the kit is showing (else in the
@@ -1124,6 +1169,8 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 		int cf = 0, cg = 0, cs = 0;
 		if (m.volcanicFruit)
 			cf = 2, cg = 25, cs = 141 + (int)std::min(3u, world.season);
+		else if (m.medicine >= 0)
+			cf = 2, cg = 12, cs = Medicine::FIRST_SPECIES + m.medicine;
 		else if (readings.empty())
 			// (a COB that only adds another of something the world already
 			// has, as the fruit do: its kind's scripts, as installed)
@@ -1140,6 +1187,8 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 			try {
 				if (m.volcanicFruit)
 					makeVolcanicFruit();
+				else if (m.medicine >= 0)
+					makeMedicine(m.medicine);
 				else {
 					CobManager cm;
 					cm.inject(CobManager::CobFileInfo(m.name, m.file));
