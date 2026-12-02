@@ -1206,7 +1206,7 @@ static std::string tidyCaption(std::string c) {
 	return out;
 }
 
-using NoteKey = std::tuple<int, int, int>; // type, subtype, place among its kind (from 1)
+using NoteKey = std::tuple<int, int, int>; // type, subtype, number (the gene's "which", or its place among its kind from 1)
 
 static const std::map<NoteKey, KitGeneNote>& notesFile(const std::string& name) {
 	static std::map<std::string, std::map<NoteKey, KitGeneNote>> cache;
@@ -1270,7 +1270,16 @@ const KitGeneNote* KitNoteFor(gene* g) {
 	auto k = s_keys.find(g);
 	if (k == s_keys.end())
 		return nullptr;
-	auto n = notes.find(k->second);
+	// the notes are keyed by each gene's own number (the "which" byte of its
+	// header), not its place among its kind: the stock genomes' organs are
+	// not in number order, so by place the kits named the Regulator Lobe
+	// Support organ "Liver" and the liver "Spleen" (found 2026-12-01). Its
+	// place only for a gene whose number has no note.
+	auto [t, st, place] = k->second;
+	(void)place;
+	auto n = notes.find({t, st, (int)g->note.which});
+	if (n == notes.end())
+		n = notes.find(k->second);
 	return n == notes.end() ? nullptr : &n->second;
 }
 

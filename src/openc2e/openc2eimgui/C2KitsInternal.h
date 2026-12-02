@@ -85,8 +85,9 @@ void KitCreaturePhoto(Agent* a, ImVec2 size);
 
 // Gene notes: the captions and comments C2's genetics files give each gene
 // (Genetics/norn.gno, gren.gno, ettn.gno, by the creature's genus). Notes
-// are matched by a gene's place among the genes of its kind, so they fit the
-// species' original genome; duplicated or deleted genes shift them. Caption
+// are matched by a gene's own number (the "which" byte of its header, kept
+// through crossing and duplication), or, where that has no note, by its place
+// among the genes of its kind. Caption
 // "HEART", comment in plain text (from RTF). Null when there is no note.
 struct KitGeneNote {
 	std::string caption, comment;
