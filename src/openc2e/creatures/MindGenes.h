@@ -49,7 +49,9 @@ struct MindGenes {
 
 namespace MindGeneSet {
 
-const char* name(int g); // "learning"
+const char* name(int g); // "learning" (internal key, as in genes.csv)
+const char* label(int g); // "Learning", "What hurts" (what the kit shows)
+const char* about(int g); // the needs behind a readiness (null for the four settings)
 const char* lowWord(int g); // "slow to learn"
 const char* highWord(int g); // "quick to learn"
 

@@ -508,7 +508,7 @@ Every creature is born with some of each of seven traits. Two creatures from the
 
 ### The mind's own genes
 
-Eight more settings are inherited in the same way: how fast it learns, how decisive and how patient it is, how much it wanders, and how readily it learns about danger, food, water, and company. A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
+Eight more settings are inherited in the same way: how fast it learns, how decisive and how patient it is, how much it wanders, and how quick it is to learn four things: what hurts (pain, injury, and fear), what feeds it (hunger and thirst), being under water (running short of air, not swimming), and others (loneliness, crowding, and anger from other creatures' company). A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
 
 There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves itself in winter.
 
@@ -1191,7 +1191,7 @@ Everything it has tried, kind by kind: what it expects from each action, against
 
 ### Genes
 
-Its mind's own inherited settings: teal for how fast it learns, how decisive and how patient it is, and how much it wanders; violet for how readily it learns about danger, food, water, and company. 50% is average. See [[Temperament]].
+Its mind's own inherited settings: teal for how fast it learns, how decisive and how patient it is, and how much it wanders; violet, under "Quick to learn...", for how readily it learns what hurts, what feeds it, what leaves it gasping under water, and what others' company does to it. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
 
 ### Places
 

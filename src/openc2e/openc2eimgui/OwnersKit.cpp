@@ -1854,19 +1854,25 @@ void MindGenesPage() {
 		const int cols = avail >= 4 * 150 + 3 * gap ? 4 : 2;
 		const float width = std::min(cols == 4 ? 180.0f : 300.0f, (avail - (cols - 1) * gap) / cols);
 		const int rows = (NUM_MIND_GENES + cols - 1) / cols;
+		// the readinesses (violet) under their heading "Quick to learn..."
+		// (owner, 2026-12-02: the bars read as plain questions)
+		const float headingH = ImGui::GetTextLineHeight() + rowGap;
 		ImVec2 origin = ImGui::GetCursorScreenPos();
 		for (int i = 0; i < NUM_MIND_GENES; i++) {
 			float z = c->mindGenes.z[i];
 			int pc = (int)std::lround(50.0 * (1.0 + std::erf(z / std::sqrt(2.0))));
-			std::string gname = MindGeneSet::name(i);
-			gname[0] = (char)std::toupper((unsigned char)gname[0]);
 			int col = i % cols, row = i / cols;
-			ImVec2 p(origin.x + col * (width + gap), origin.y + row * (h + rowGap));
-			ImU32 fill = i < 4 ? IM_COL32(60, 140, 150, 255) : IM_COL32(120, 100, 170, 255); // settings teal, readinesses violet
-			bar(p, width, pc, fill, fmt::format("{} {}%", gname, pc), fmt::format("{} ... {}\n{}", MindGeneSet::lowWord(i), MindGeneSet::highWord(i), AVERAGE));
+			ImVec2 p(origin.x + col * (width + gap), origin.y + row * (h + rowGap) + (i >= MG_DANGER ? headingH : 0));
+			if (i == MG_DANGER)
+				ImGui::GetWindowDrawList()->AddText(ImVec2(origin.x, p.y - headingH), ImGui::GetColorU32(ImGuiCol_Text), "Quick to learn...");
+			ImU32 fill = i < MG_DANGER ? IM_COL32(60, 140, 150, 255) : IM_COL32(120, 100, 170, 255); // settings teal, readinesses violet
+			std::string ends = fmt::format("{} ... {}", MindGeneSet::lowWord(i), MindGeneSet::highWord(i));
+			const char* about = MindGeneSet::about(i);
+			bar(p, width, pc, fill, fmt::format("{} {}%", MindGeneSet::label(i), pc),
+				about ? fmt::format("{}\n{}\n{}", about, ends, AVERAGE) : fmt::format("{}\n{}", ends, AVERAGE));
 		}
-		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, rows * (h + rowGap)));
-		KitNote("Its mind's own settings (teal) and how readily it learns about danger, food, water and company (violet), passed on from its parents.");
+		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, rows * (h + rowGap) + headingH));
+		KitNote("Its mind's own settings (teal) and how readily it learns about what hurts, what feeds it, being under water, and others (violet), passed on from its parents.");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Passed on like its seasonal rhythm; what it learns is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
 	}
