@@ -155,7 +155,7 @@ static void DetailsPage() {
 		ImGui::ProgressBar(r.health, ImVec2(56, 0), fmt::format("{:.0f}%", r.health * 100).c_str());
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Its weakest organ's strength (what failing kills it)");
+			ImGuiUtils::SetTooltip("Held back by its weakest organ: the one most likely to kill it if it fails.\nThe Health Kit says which organ it is.");
 		ImGui::TableNextColumn();
 		if (r.pregnant)
 			ImGui::Text("%d%%", r.pregnant * 100 / 255);

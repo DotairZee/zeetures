@@ -547,6 +547,10 @@ There are seven stages: baby, child, adolescent, youth, adult, old, and senile. 
 
 To make a creature older or younger, see the [[Owner's Kit]], Registration.
 
+### The ageing clock
+
+A creature ages as its Life chemical runs down. The organ called **Time's arrow** watches it and moves the creature on to each new stage. Like every organ, it wears slowly over a life (see [[Illness and medicine]], Organs), and it is nothing to treat. If it ever failed, the creature would not stop ageing and live on: it would die, as of any failed organ.
+
 ### Death
 
 Creatures die of old age, starvation, illness, poison, drowning, or an organ failing. The life log and the gravestone give the cause. A dead body lies for a while and then floats away. Its genes are kept, so it can still be a parent: see the [[Breeder's Kit]]'s Insemination page. See also the [[Graveyard Kit]].
@@ -646,6 +650,8 @@ There are four illnesses to begin with: a sneezing cold and a sleeping sickness 
 
 An illness is a nuisance more than a danger to a creature that is well fed. It lasts several minutes of play while the body makes antibodies, and then the creature is immune for a time.
 
+**Immunity does not last.** It holds while that germ's antibody stays high: about half an hour of play after the creature gets better, longer if its body made plenty, and longer in winter, when a body works more slowly. As the antibody fades, it can catch the same illness again, a little less easily at first, and gets over it no faster than the first time: the body keeps no memory of a germ. A changed strain gets past it at once. The [[Health Kit]] says what a creature is immune to for now.
+
 ### Illness that harms
 
 In the original game, illness could wear down a creature's organs and kill it. Zeetures leaves that off. To have it, tick **Illness can damage organs, as in Creatures 2** (Options, World; it applies to every world). Then, while a creature is ill, the organs its genes name for each germ wear down, at the pace measured in the original game, and **the harm lasts**: an organ stays as worn as it was when the illness ended. A long or severe illness, or two at once, can kill. **Creatures can die of illness with this on.** The [[Science Kit]] shows each organ's health.
@@ -656,6 +662,17 @@ In the original game, illness could wear down a creature's organs and kill it. Z
 - **Others' care:** the ill give off a scent, and their own kind come to comfort and feed them.
 - **The Doctor page** of the [[Health Kit]] has medicines, each described there.
 - **The light:** carry the ill out of the cave they caught it in.
+
+### Organs
+
+Each organ has its health now and a lasting strength. Whatever harms an organ lowers its health, and it mends by itself, but only back up to its lasting strength. That falls a little whenever harm is not mended in time, and slowly with age, and it never comes back. An organ whose lasting strength runs out fails, and the creature dies.
+
+- **What harms them:** running out of energy (from hunger, or no air) harms every organ. Heavy metals wear the bones. With **Illness can damage organs** ticked, each germ harms the organs it reaches.
+- **What helps them mend:** food, so they never run short of energy; calm, as stress slows mending; and **Prostaglandin**, which the body makes when it is hurt. The [[Science Kit]]'s Syringe can give it (it is in the Immune and Medicinal lists). Vitamin C helps the bones and the spleen mend, and vitamin E the gonads and the womb.
+- **The liver** frees stored sugar when it is needed, makes cholesterol and bile, turns wastes into urea, breaks down alcohol, and, with its cure, cyanide. It works harder with plenty of fat, protein, or alcohol in the blood. If it is weak, keep its creature fed and calm, and Prostaglandin will speed its mending. Nothing brings back strength it has lost for good.
+- **With age** every organ wears: in an old creature the skin is usually the weakest, with the rest close behind. That is nothing to treat. **Time's arrow** is the ageing clock (see [[Growing up and growing old]]).
+
+The [[Health Kit]] shows the weakest organs, and the [[Science Kit]] every organ.
 
 ### Unconscious
 
@@ -1003,7 +1020,7 @@ How a creature's body is, and what to do about it.
 
 ### Fitness
 
-- **Overall health:** the strength of its weakest organ, as that is what kills. Rest the pointer on it for how many organs it has and their average; beneath it is what is holding it back. The ageing clock wears down in every creature; that one is not an illness.
+- **Overall health:** the health of its weakest organ, the one most likely to kill it if it fails. Rest the pointer on it for how many organs it has and their average; beneath it is the organ holding it back. Every organ wears with age, so an old creature's are all lower, the skin most of all; that is not an illness. See [[Illness and medicine]], Organs.
 - **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 - **Illness:** what it has, for how long, and how far its antibodies have come, with what it is immune to for now. For a grendel, what it carries.
 - **Its kind:** for a grendel or an ettin, which kind it is (bulbous, Boney, grouchy, or ettin); rest the pointer on it for its ways and whether it is fertile now. Shown while the [[Grendel and ettin personalities]] are on.
@@ -1071,9 +1088,11 @@ Every gene in the genome, by organ: reactions, receptors, emitters, half-lives, 
 
 A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical to show it, and click its name under the graph to take it off.
 
+The groups follow the [[Chemicals]] topic: each drive comes with its Increase and Decrease, and All has every chemical. Tick **A-Z** to list a group in alphabetical order; the choice is shared with the Syringe.
+
 ### Syringe
 
-Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount.
+Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page. To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
 
 ### Bringing back the newly dead
 

@@ -116,16 +116,24 @@ static void FitnessPage() {
 	KitHeading("Overall health");
 	KitBar(h, fmt::format("{:.0f}%", h * 100).c_str(), W);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("%d organs, %.0f%% on average; %d under 75%%", (int)c->getOrgans().size(), avg * 100, damaged);
+		ImGuiUtils::SetTooltip("The health of its weakest organ, the one most likely to kill it if it fails.\nAll %d organs: %.0f%% on average, %d of them under 75%%.", (int)c->getOrgans().size(), avg * 100, damaged);
 	std::string lower = weakName;
 	for (auto& ch : lower)
 		ch = (char)std::tolower((unsigned char)ch);
+	// worn with age: old or senile, with nothing else to blame (not ill, no
+	// heavy metals felt). Every organ wears with age; with the organs named
+	// right (2026-12-01) the weakest in the old is the skin, which the kits
+	// had called Time's arrow.
+	bool aged = (int)c->getStage() >= 5 && c->getChemical(140) <= 16 &&
+				!(world.history && Disease::isIll(world.history->findMoniker(c->getGenome())));
 	if (h >= 0.9f)
 		KitNote("Healthy. Its weakest organ, %s, is at %.0f%%.", weakName.c_str(), h * 100);
 	else if (lower.find("arrow") != std::string::npos)
 		KitNote("Held back by its weakest organ, %s: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str());
+	else if (aged)
+		KitNote("Worn with age: its weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h * 100);
 	else if (h < 0.4f)
-		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Held back by its weakest organ, %s, which is failing. The Doctor page's medicines may help.", weakName.c_str());
+		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Held back by its weakest organ, %s, which is failing. Keep it fed and calm so the organ can mend (Help: Illness and medicine, Organs).", weakName.c_str());
 	else
 		KitNote("Held back by its weakest organ, %s.", weakName.c_str());
 
