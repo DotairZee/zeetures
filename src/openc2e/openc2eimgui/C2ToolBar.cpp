@@ -1799,6 +1799,21 @@ static void DrawPreferences() {
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
+			{
+				// how Follow moves the view (Camera.h followstyle; stream
+				// feedback, 2026-11-30)
+				const followstyle fs = Camera::followStyle();
+				ImGui::AlignTextToFramePadding();
+				ImGui::TextUnformatted("Following a creature, the view:");
+				if (ImGui::RadioButton("Moves only when the creature nears the edge", fs == followedge))
+					Camera::setFollowStyle(followedge);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("The view stays still while the creature moves about in it, so the rest of the world is easy to reach,\nand moves on as the creature comes near an edge. As in the first Creatures.");
+				if (ImGui::RadioButton("Keeps the creature in the centre", fs == followcenter))
+					Camera::setFollowStyle(followcenter);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("The view moves with every step, so the creature is always in the middle of it.");
+			}
 			bool scrollbars = AreC2ScrollBarsShown();
 			if (ImGui::Checkbox("Scroll bars", &scrollbars)) {
 				SetC2ScrollBarsShown(scrollbars);

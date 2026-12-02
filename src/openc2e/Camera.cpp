@@ -26,7 +26,9 @@
 #include <cmath>
 #include "Map.h"
 #include "MetaRoom.h"
+#include "PointerAgent.h"
 #include "World.h"
+#include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
 #include "common/NumericCast.h"
 #include "common/backend/Backend.h"
@@ -191,21 +193,81 @@ void Camera::tick() {
 	updateTracking();
 }
 
+// The player's choice of how the view follows a creature. Edge (owner's
+// stream feedback, 2026-11-30: a creature pinned to the middle of the view
+// makes the rest of the world hard to use): the view stays put while the
+// creature walks about in it and moves only as it nears an edge, as the
+// first game did. Center: the view keeps the creature in its middle.
+static int s_followStyle = -1; // -1: not read yet
+
+followstyle Camera::followStyle() {
+	if (s_followStyle < 0)
+		s_followStyle = readPlayerSetting("follow-style") == "center" ? followcenter : followedge;
+	return (followstyle)s_followStyle;
+}
+
+void Camera::setFollowStyle(followstyle s) {
+	s_followStyle = s;
+	writePlayerSetting("follow-style", s == followcenter ? "center" : "edge");
+	engine.camera->updateTracking();
+}
+
 void Camera::updateTracking() {
 	if (!trackedagent)
 		return;
 
-	// TODO: not very intelligent :) also, are int casts correct?
-	int trackx = (int)trackedagent->x + ((int)trackedagent->getWidth() / 2) - (int)(getWidth() / 2);
-	int tracky = (int)trackedagent->y + ((int)trackedagent->getHeight() / 2) - (int)(getHeight() / 2);
-	// a creature drawn moving smoothly: its neck as drawn (its corner, which
-	// the above goes by, shifts about with each pose)
+	// a creature carried by the hand goes where the hand goes, so the view
+	// waits until it is put down, and follows it again from there (owner's
+	// stream, 2026-11-30: the view chased the carried creature, and so the
+	// hand, across the world)
+	if (trackedagent->carriedby && trackedagent->carriedby.get() == world.hand())
+		return;
+
+	// the point followed: the agent's middle, or for a creature drawn
+	// moving smoothly its neck as drawn (its corner shifts about with each
+	// pose), a little lower
+	int fx = (int)trackedagent->x + (int)trackedagent->getWidth() / 2;
+	int fy = (int)trackedagent->y + (int)trackedagent->getHeight() / 2;
 	float nx, ny;
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(trackedagent.get()); sc && sc->drawnNeck(nx, ny)) {
-		trackx = (int)std::lround(nx) - (int)(getWidth() / 2);
-		tracky = (int)std::lround(ny) + 20 - (int)(getHeight() / 2);
+		fx = (int)std::lround(nx);
+		fy = (int)std::lround(ny) + 20;
 	}
-	moveToGlobal(trackx, tracky);
+	const int w = (int)getWidth(), h = (int)getHeight();
+
+	MetaRoom* m = getMetaRoom();
+	if (followStyle() == followedge && dynamic_cast<MainCamera*>(this) && m && world.map->metaRoomAt(fx, fy) == m) {
+		// where it is in the view (in a world that wraps, the nearer way round)
+		int dx = fx - x, dy = fy - y;
+		if (m->wraparound()) {
+			const int mw = (int)m->width();
+			while (dx < -mw / 2)
+				dx += mw;
+			while (dx >= mw / 2)
+				dx -= mw;
+		}
+		if (dx >= 0 && dx < w && dy >= 0 && dy < h) {
+			// in view: move only enough to keep it this far from each edge
+			// (room for its body and a step or two ahead)
+			const int mx = std::min(w / 3, std::max(w / 6, 80));
+			const int my = std::min(h / 3, std::max(h / 5, 90));
+			int mvx = 0, mvy = 0;
+			if (dx < mx)
+				mvx = dx - mx;
+			else if (dx > w - mx)
+				mvx = dx - (w - mx);
+			if (dy < my)
+				mvy = dy - my;
+			else if (dy > h - my)
+				mvy = dy - (h - my);
+			if (mvx || mvy)
+				moveTo(x + mvx, y + mvy);
+			return;
+		}
+		// out of view (just chosen, or gone off by lift or submarine): the
+		// view goes to it, centered, and follows it from there
+	}
+	moveToGlobal(fx - w / 2, fy - h / 2);
 }
 
 unsigned int MainCamera::getWidth() const {

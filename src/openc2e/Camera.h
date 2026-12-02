@@ -34,6 +34,10 @@ enum trackstyle { brittle = 0,
 enum panstyle { jump = 0,
 	smoothscroll = 1,
 	smoothscrollifvisible = 2 };
+// how the main view follows a creature (File > Preferences > Display): it
+// moves only when the creature nears the view's edge, or keeps it centered
+enum followstyle { followedge = 0,
+	followcenter = 1 };
 
 class Camera {
   protected:
@@ -72,6 +76,9 @@ class Camera {
 
 	void tick();
 	void updateTracking();
+	// the player's choice of followstyle (saved as follow-style)
+	static followstyle followStyle();
+	static void setFollowStyle(followstyle s);
 	// moves a smooth pan on (once per frame drawn)
 	void stepPan();
 	bool isPanning() const { return panning; }

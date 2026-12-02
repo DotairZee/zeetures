@@ -528,7 +528,7 @@ void Engine::setZoom(float z, int anchorx, int anchory) {
 	float wx = camera->getX() + anchorx / zoom, wy = camera->getY() + anchory / zoom;
 	const float oldzoom = zoom;
 	zoom = z;
-	if (camera->trackedAgent()) {
+	if (camera->trackedAgent() && Camera::followStyle() == followcenter) {
 		// following a creature: it stays followed, and the view centres on it
 		// at the new zoom (owner, 2026-11-27: zooming stopped the tracking);
 		// the hand keeps its place in the window
@@ -547,6 +547,11 @@ void Engine::setZoom(float z, int anchorx, int anchory) {
 	camera->moveTo((int)std::lround(wx - anchorx / zoom), (int)std::lround(wy - anchory / zoom), jump);
 	if (world.hand())
 		world.hand()->moveTo((int)std::lround(wx) - (world.hand()->pointerX() - (int)world.hand()->x), (int)std::lround(wy) - (world.hand()->pointerY() - (int)world.hand()->y));
+	// following a creature by the view's edge: the zoom goes about the
+	// pointer as usual, then the view moves if the creature is now too near
+	// an edge or out of view (the hand keeps its place in the window)
+	if (camera->trackedAgent())
+		camera->updateTracking();
 	refreshdisplay = true;
 }
 
@@ -1297,6 +1302,8 @@ void Engine::update() {
 //   cam X Y           the view's middle jumps to world X, Y
 //   pan X Y           the view's middle glides to world X, Y
 //   follow MONIKER    the view follows that creature ("follow off" stops)
+//   followstyle S     how the view follows: edge or center (saved, as in
+//                     Preferences > Display)
 //   select MONIKER    that creature is the one chosen (for the kits)
 //   bars off|on       the toolbar, status bar and scroll bars hidden or shown
 //   kit ID [PAGE]     opens a kit (health, breeders, owners, ecology...) at a page
@@ -1306,7 +1313,11 @@ void Engine::update() {
 //   die               the creature chosen dies
 //   find F G S        prints where each object of that kind is (0: any)
 //   click X Y         the hand's left button at world X, Y (rclick: right);
-//                     "click on F G S" at the middle of an object of that kind
+//                     "click on F G S" at the middle of an object of that kind,
+//                     "click followed" on the creature followed, "click here"
+//                     where the hand is
+//   hover X Y         the hand at world X, Y ("hover view X Y": at the
+//                     window's X, Y), without a click
 //   smooth on|off     smooth movement on or off
 //   rate N            View > Creature Frame Rate set to N (saved)
 //   steps K           creatures drawn K steps a tick (0: every frame)
@@ -1467,7 +1478,21 @@ static void runDirector() {
 					}
 		} else if (cmd == "hover") { // the hand and the mouse at world X, Y, without a click
 			float hx, hy;
-			if (l >> hx >> hy && world.hand()) {
+			std::string first;
+			l >> first;
+			bool at = false;
+			if (first == "view") { // "hover view X Y": at the window's X, Y in the world view
+				float vx, vy;
+				if (l >> vx >> vy) {
+					hx = engine.camera->getX() + vx / engine.zoom;
+					hy = engine.camera->getY() + vy / engine.zoom;
+					at = true;
+				}
+			} else {
+				hx = (float)atof(first.c_str());
+				at = (bool)(l >> hy);
+			}
+			if (at && world.hand()) {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
@@ -1488,6 +1513,22 @@ static void runDirector() {
 							at = true;
 							break;
 						}
+			} else if (first == "followed") { // "click followed": the middle of the creature the view follows
+				if (AgentRef f = engine.camera->trackedAgent()) {
+					cx = f->x + f->getWidth() / 2.0f;
+					cy = f->y + f->getHeight() / 2.0f;
+					// (a creature: its body as drawn; its box's middle may be bare)
+					float nx, ny;
+					if (auto* sc = dynamic_cast<SkeletalCreature*>(f.get()); sc && sc->drawnNeck(nx, ny))
+						cx = nx, cy = ny + 20;
+					at = true;
+					Agent* under = world.agentAt(cx, cy, false, true);
+					fmt::print("* Director click followed at {:.0f},{:.0f}: {}\n", cx, cy, under ? under->identify() : std::string("nothing"));
+				}
+			} else if (first == "here" && world.hand()) { // "click here": where the hand is
+				cx = (float)world.hand()->pointerX();
+				cy = (float)world.hand()->pointerY();
+				at = true;
 			} else {
 				cx = (float)atof(first.c_str());
 				at = (bool)(l >> cy);
@@ -1511,8 +1552,14 @@ static void runDirector() {
 				ImGui::GetIO().AddMouseButtonEvent(0, false);
 				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
-		} else if (cmd == "camera") { // prints where the view is
+		} else if (cmd == "camera") { // prints where the view is (and the creature followed)
 			fmt::print("* Director camera at {},{}; selected {}\n", engine.camera->getX(), engine.camera->getY(), world.selectedcreature ? world.history->findMoniker(dynamic_cast<CreatureAgent*>(world.selectedcreature.get())->getCreature()->getGenome()) : std::string("none"));
+			if (AgentRef t = engine.camera->trackedAgent())
+				fmt::print("* Director following an agent at {:.0f},{:.0f}{}\n", t->x, t->y, t->carriedby ? " (carried)" : "");
+		} else if (cmd == "followstyle") { // Preferences > Display: edge or center (saved)
+			std::string w;
+			l >> w;
+			Camera::setFollowStyle(w == "center" ? followcenter : followedge);
 		} else if (cmd == "smooth") { // smooth movement on or off (not saved)
 			std::string w;
 			l >> w;
