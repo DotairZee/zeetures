@@ -27,6 +27,7 @@
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Lightning.h"
+#include "creatures/MealWatch.h"
 #include "caosValue.h"
 #include "CreatureAgent.h"
 #include "SkeletalCreature.h"
@@ -911,7 +912,9 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 	if (!alive)
 		return;
 	StimulusEvent felt = s;
+	MealWatch::before(this, parentagent, felt); // (developer aid)
 	applyStimulusChemistry(felt);
+	MealWatch::after(this, felt);
 	// a creature harmed or helped may mark whoever did it with a scent
 	// (pheromones.txt mark rules)
 	if (engine.version == 2 && felt.source) {

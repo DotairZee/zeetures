@@ -17,6 +17,7 @@
  *
  */
 
+#include "creatures/MealWatch.h"
 #include "Profile.h"
 #include "common/devenv.h"
 #include "Creature.h"
@@ -90,6 +91,7 @@ Creature::Creature(std::shared_ptr<genomeFile> g, bool is_female, unsigned char 
 }
 
 Creature::~Creature() {
+	MealWatch::forget(this);
 }
 
 void Creature::finishInit() {
@@ -736,6 +738,7 @@ int oldCreature::companyNear(float radius, float minAffinity, int most) {
 }
 
 void c2Creature::tick() {
+	MealWatch::tick(this); // (developer aid: OPENC2E_WATCH_MEALS)
 	// TODO: should we tick some things even if dead?
 	if (!alive) {
 		notifyMindOfDeath();

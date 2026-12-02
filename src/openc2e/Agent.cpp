@@ -328,10 +328,13 @@ std::shared_ptr<script> Agent::findScript(unsigned short event) {
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Disease.h"
+#include "creatures/MealWatch.h"
 bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosValue two) {
 	static const bool watcheat = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 	if (watcheat && event == 12 && engine.version == 2 && family == 2)
 		fmt::print("* WATCH EATEN {} {} {} by {}\n", (int)family, (int)genus, species, from ? from->getUNID() : -1);
+	if (event == 12 && engine.version == 2 && family == 2 && MealWatch::on())
+		MealWatch::attempt(this, from); // (developer aid)
 	// Start running the specified script on the VM of this agent, with FROM set to the provided agent.
 
 	if (dying)
