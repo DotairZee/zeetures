@@ -11,16 +11,17 @@ little glass and a bright label), each told apart by shape and colour:
   2 painkiller: a white tub of tablets with a green cap, its label banded
     in green with a cross
 Each is drawn from one outline in design units (16 x 24, the size of the
-game's own medicine bottles) at two scales: the bottle in the world
-(zmdb.png, 16 x 24, one picture each, standing on its frame's bottom edge)
-and the Doctor shelf's picture (zmdp.png, 40 x 60, the same three).
+game's own medicine bottles): zmdb.png, 16 x 24, one picture each, standing
+on its frame's bottom edge. The same pictures are the Doctor shelf's (owner,
+2026-12-02: as small as the game's own medicines there, about 14 x 20).
+bottle() also draws them at any scale (medicine_cabinet.py).
 
 PNG with real transparency (see lift.py). Drawn from scratch at 4x (no game
 pixels are read or copied), so the output can ship with the project.
 
     python3 medicines.py OUT_DIR
 
-writes OUT_DIR/zmdb.png and OUT_DIR/zmdp.png, with a preview sheet.
+writes OUT_DIR/zmdb.png, with a preview sheet.
 """
 import sys
 import os
@@ -155,16 +156,11 @@ if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     world = [bottle(b, DW, DH, 1.0) for b in BOTTLES]
-    shelf = [bottle(b, 40, 60, 2.5) for b in BOTTLES]
     write_png(os.path.join(out, 'zmdb.png'), world)
-    write_png(os.path.join(out, 'zmdp.png'), shelf)
-    sheet = Image.new('RGBA', (3 * 50 + 3 * 22 + 30, 70), (96, 112, 92, 255))
+    sheet = Image.new('RGBA', (3 * 22 + 10, 34), (96, 112, 92, 255))
     x = 5
-    for im in shelf:
-        sheet.alpha_composite(im, (x, 5))
-        x += 50
     for im in world:
-        sheet.alpha_composite(im, (x, 65 - im.height))
+        sheet.alpha_composite(im, (x, 29 - im.height))
         x += 22
-    sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(os.path.join(out, 'medicines-sheet.png'))
+    sheet.resize((sheet.width * 6, sheet.height * 6), Image.NEAREST).save(os.path.join(out, 'medicines-sheet.png'))
     print('wrote', out)

@@ -1057,7 +1057,7 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 	// 2026-12-02, from a player's stream: bring back Creatures 1's cough,
 	// fever, and pain medicines): relief only, the illness runs its course
 	// (creatures/Medicine.h; bottles 2 12 201-203, additions/medicines.cos;
-	// pictures zmdp, drawn by art/medicines.py)
+	// pictures zmdb, drawn by art/medicines.py)
 	if (sub == "Medicine" && engine.version == 2) {
 		static const char* names[Medicine::COUNT] = {"Cough syrup", "Fever drops", "Painkiller"};
 		static const char* descriptions[Medicine::COUNT] = {
@@ -1069,7 +1069,9 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 			"Eases pain for a while, whatever its cause. Does not cure the illness, or mend what hurts. It soothes "
 			"at once and keeps pain down for about two minutes. It makes a creature a little sleepy.",
 		};
-		auto pictures = world.gallery ? world.gallery->getImage("zmdp") : nullptr;
+		// (the bottles as they are in the world, 16 x 24: the size of the
+		// game's own medicines' pictures on the shelf, about 14 x 20)
+		auto pictures = world.gallery ? world.gallery->getImage("zmdb", true) : nullptr;
 		for (int i = 0; i < Medicine::COUNT; i++) {
 			ShelfItem m;
 			m.name = names[i];
