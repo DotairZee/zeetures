@@ -40,6 +40,8 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Ctrl+0:** zoom back to actual size.
 - **F1:** this Help.
 - **F12:** full screen, and back.
+- **Space:** pause and play, unless you are typing to a creature.
+- **Your own keys:** File > Preferences > Keys sets which key does what. A letter or number needs Ctrl with it: on its own, it is for speaking.
 
 Your letters go to the world unless a box in a kit or a window has the keyboard. If nothing appears when you type, click on the world first.
 
@@ -1200,6 +1202,8 @@ The groups follow the [[Chemicals]] topic: each drive comes with its Increase an
 
 Inject a ready-made mixture, with its purpose and contents listed, or any one chemical in any amount, chosen from the same groups as the Biochemistry page. The **?** beside the mode (or, for one chemical, beside the groups) opens the [[Chemicals]] topic. To lower a drive, inject its Decrease: Sex Drive Decrease, for example, is under Drives and under the hormones.
 
+**Custom** makes a mixture of your own: add chemicals, set each one's amount, and click a chemical to choose another. Each chemical has its colour (Hotness red, Coldness blue, Water blue, Oxygen cyan...), and the liquid in the syringe takes on the colours of what is in it. Give it a name and **Save** it: it is listed under **Yours** in A mixture, in every world, where **Change it** and **Delete** are.
+
 ### Bringing back the newly dead
 
 For about half a minute after a creature dies, while its body still lies where it fell, the Syringe can bring it back. First the Metabolism Transplant fills its body with fuel; then the Defibrillant starts it again. It comes back out cold, with its failed organs at a quarter of their strength, and comes round once its energy holds: give it another Defibrillant every ten seconds or so until it does. Mend what killed it, or it may die again. Old age cannot be undone.
@@ -1274,6 +1278,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Search,** sort (by name, by kind, recently added, imported first, in the world now, or recently used), and see them as tiles or a list.
 - **Details** for the chosen one: what it is, whether you imported it or it came with the game, how many you have added to this world, and what kinds of thing it makes.
 - **Double-click,** or **Add to world,** to add one. Objects you add are saved with the world.
+- **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 
 ### Three lists
