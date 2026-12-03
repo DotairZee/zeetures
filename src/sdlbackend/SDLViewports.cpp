@@ -368,6 +368,15 @@ void rendererCreateWindow(ImGuiViewport* vp) {
 void rendererDestroyWindow(ImGuiViewport* vp) {
 	// (the renderer stays with its SDL window, which may be kept for reuse;
 	// it goes when the window does: onWindowGone)
+	// Cleared before it is put away: a reused window showed its last kit
+	// for a moment when shown again (a player's video, 2026-12-02: the
+	// Observation Kit's columns where the Health Kit was opening).
+	if (auto* wr = (WindowRenderer*)vp->RendererUserData) {
+		SDL_SetRenderTarget(wr->renderer, nullptr);
+		SDL_SetRenderDrawColor(wr->renderer, 0, 0, 0, 255);
+		SDL_RenderClear(wr->renderer);
+		SDL_RenderPresent(wr->renderer);
+	}
 	vp->RendererUserData = nullptr;
 }
 

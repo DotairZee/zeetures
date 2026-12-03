@@ -16185,6 +16185,28 @@ static void ImGui::WindowSelectViewport(ImGuiWindow* window)
         bool try_to_merge_into_host_viewport = (window->Viewport && window == window->Viewport->Window && (g.ActiveId == 0 || g.ActiveIdAllowOverlap));
         if (try_to_merge_into_host_viewport)
             UpdateTryMergeWindowIntoHostViewports(window);
+        // (openc2e: a window drawn in the main viewport (the game window)
+        // that a window of its own OS window, behind it in imgui's order,
+        // overlaps would be shown under that window by the OS, whatever
+        // imgui's order says: a player's Health Kit, inside the game window,
+        // vanished under the Observation Kit's window and could not be
+        // brought back in front (2026-12-02). It gets its own OS window
+        // instead, as UpdateTryMergeWindowIntoHostViewport would not have
+        // merged it; once nothing behind it overlaps, it merges back.)
+        // (not the bars that stay at the back: the toolbars, status bar,
+        // scroll bars)
+        else if (window->Viewport == main_viewport && !(flags & (ImGuiWindowFlags_Popup | ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_NoBringToFrontOnFocus)) && (g.ActiveId == 0 || g.ActiveIdAllowOverlap))
+            for (ImGuiWindow* window_behind : g.Windows)
+            {
+                if (window_behind == window)
+                    break;
+                if (window_behind->WasActive && window_behind->ViewportOwned && !(window_behind->Flags & ImGuiWindowFlags_ChildWindow) &&
+                    window_behind->Viewport != main_viewport && window_behind->Viewport->GetMainRect().Overlaps(window->Rect()))
+                {
+                    window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
+                    break;
+                }
+            }
     }
 
     // Fallback: merge in default viewport if z-order matches, otherwise create a new viewport
@@ -16303,6 +16325,13 @@ void ImGui::WindowSyncOwnedViewport(ImGuiWindow* window, ImGuiWindow* parent_win
     // but it shouldn't be much of a problem considering those are already popups that are closed when clicking elsewhere.
     if (is_short_lived_floating_window && !is_modal)
         viewport_flags |= ImGuiViewportFlags_NoFocusOnAppearing | ImGuiViewportFlags_NoFocusOnClick;
+    // (openc2e: and they stay on top. A combo's list or a menu leaving a kit
+    // in its own window is an OS window of its own, which the OS could put
+    // under that kit or another one: a player's Mind Kit list showed only
+    // its last two creatures, the rest under the kit (2026-12-02). They
+    // close as soon as you click elsewhere.)
+    if (is_short_lived_floating_window && !is_modal)
+        viewport_flags |= ImGuiViewportFlags_TopMost;
 
     // We can overwrite viewport flags using ImGuiWindowClass (advanced users)
     if (window->WindowClass.ViewportFlagsOverrideSet)
