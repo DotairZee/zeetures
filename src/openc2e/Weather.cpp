@@ -3502,7 +3502,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 					// line (owner, 2026-11-27: "watch for patchiness")
 					auto sh = shares.find({wtx, ty});
 					if (sh == shares.end()) {
-						const int R = 64;
+						// (sideways over 200 px, dithering away: owner,
+						// 2026-12-03, the haze's left and right edges "too
+						// stark"; it was 64. Worked out a row at a time, a
+						// pass each way that lets the haze fall off by 1/R a
+						// column, so the wider fade costs less than before.)
+						const int R = 200;
 						auto col = [&](int c) { return ((c % P->W) + P->W) % P->W; };
 						auto vert = [&](int c, int y) {
 							int bottom = P->hazeBottom[c], fade = P->hazeFade[c];
@@ -3511,32 +3516,36 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 							return y <= fade ? 1.0f : 1.0f - (float)(y - fade) / std::max(1, bottom - fade);
 						};
 						std::vector<float> share(size_t(T) * T, 0.0f);
-						for (int xx = 0; xx < T; xx++) {
-							int c = col(wtx * T + xx);
-							int reach = 0; // the deepest reach within R columns
-							for (int k = -R; k <= R; k++)
-								reach = std::max(reach, P->hazeBottom[col(c + k)]);
-							for (int yy = 0; yy < T; yy++) {
-								int y = ty * T + yy;
-								if (y >= reach)
-									break;
-								float v = vert(c, y);
-								if (v < 1.0f)
-									for (int k = 1; k <= R && v < 1.0f; k++) {
-										float w = 1.0f - (float)k / R;
-										if (w <= v)
-											break;
-										v = std::max(v, std::max(vert(col(c - k), y), vert(col(c + k), y)) * w);
-									}
+						// the deepest reach within R columns of the tile
+						int reach = 0;
+						for (int c = wtx * T - R; c < wtx * T + T + R; c++)
+							reach = std::max(reach, P->hazeBottom[col(c)]);
+						const int N = T + 2 * R;
+						std::vector<float> row(N);
+						for (int yy = 0; yy < T; yy++) {
+							int y = ty * T + yy;
+							if (y >= reach)
+								break;
+							for (int i = 0; i < N; i++)
+								row[i] = vert(col(wtx * T - R + i), y);
+							for (int i = 1; i < N; i++)
+								row[i] = std::max(row[i], row[i - 1] - 1.0f / R);
+							for (int i = N - 2; i >= 0; i--)
+								row[i] = std::max(row[i], row[i + 1] - 1.0f / R);
+							for (int xx = 0; xx < T; xx++) {
+								int c = col(wtx * T + xx);
+								float v = std::max(0.0f, row[R + xx]);
 								// (Eden: the valley under the long rope bridge ends
 								// on the east along the owner's line, from x 3901
 								// under the bridge to 3834 at the valley floor,
-								// short of the stone arches: owner, 2026-11-27)
+								// short of the stone arches (owner, 2026-11-27),
+								// dithering away over the 200 px before it
+								// (2026-12-03))
 								if (P->eden) {
 									const int wx = c + P->mx, wy = y + P->my;
-									if (wy > 845 && wy < 1770 && wx > 3700 && wx < 4300) {
+									if (wy > 845 && wy < 1770 && wx > 3500 && wx < 4300) {
 										float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
-										v *= std::clamp((xc - wx) / 12.0f, 0.0f, 1.0f);
+										v *= std::clamp((xc - wx) / 200.0f, 0.0f, 1.0f);
 									}
 								}
 								share[size_t(yy) * T + xx] = v;
