@@ -502,6 +502,10 @@ VERSIONS = [
      "Creatures no longer slip behind the medicine cabinet and other objects: the order things are drawn in could get "
      "muddled when something was carried or rode a lift, and is now put right before each picture is drawn. Thanks to "
      "Caitlin Koi for the report."),
+    ("0.62.2", "0dcff36c",
+     "Frozen seas thaw again. Since the snowbanks were added, a sea that froze over could stay frozen for good, out "
+     "of sight once the frost had gone: creatures walked across open water and were held at the end of the east "
+     "dock. A world saved like this thaws as soon as it is loaded."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

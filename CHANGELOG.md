@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 970 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 972 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.62.2](#version-0622): 2 commits, 3 December 2026
 - [0.62.1](#version-0621): 2 commits, 3 December 2026
 - [0.62.0](#version-0620): 25 commits, 2 December 2026
 - [0.61.0](#version-0610): 3 commits, 2 December 2026
@@ -151,6 +152,31 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.62.2
+
+Frozen seas thaw again. Since the snowbanks were added, a sea that froze over could stay frozen for good, out of sight once the frost had gone: creatures walked across open water and were held at the end of the east dock. A world saved like this thaws as soon as it is loaded.
+
+### 3 December 2026
+
+#### Version 0.62.2
+
+[`0dcff36c`](https://github.com/DotairZee/zeetures/commit/0dcff36c213dd1fa9240739a6c14f26622c3f75b)
+
+#### Frozen seas: thaw again once the snowbank ramps are in
+
+[`26f01296`](https://github.com/DotairZee/zeetures/commit/26f01296e4ce4ca35260a565950e7c06886f6f82)
+
+edenSeas() recognized Eden's seas by room 140's west floor at 693, but the
+snowbank ramp raises that end to 669 while the seas are frozen. Once they
+froze, seaIceTick() bailed out on every tick, so the seas never thawed: the
+doorways into the water stayed shut (creatures walked on open water in the
+rain) and the boat-catch watcher's dock flag was no longer refreshed (a norn
+held at the east dock's end). edenSeas() now expects 669 while the ramps are
+in place, and stage2Reset() forgets the ramps with the rest of the world.
+
+A world saved in that state ("weather-stage2 ... 1" with no frost) freezes
+as it loads and thaws on the next tick.
 
 ## Version 0.62.1
 
