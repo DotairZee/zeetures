@@ -39,6 +39,7 @@
 bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
 
 #include "BreedSlots.h"
+#include "madeart/MadeArt.h"
 #include "common/Random.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -594,6 +595,21 @@ void SkeletalCreature::skeletonInit() {
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
 
+	// The C1 norns with the owner's new faces (madeart/c1_faces.cpp), old or
+	// senile: the whole creature muted toward gray as far as the senile
+	// tint goes (0.55, lift 0.08), the new faces with it (owner, 2026-12-03:
+	// grayed faces alone "looks wrong with only the head"), in place of the
+	// lighter old tint below; the senile get the senile tint on top as every
+	// creature does. By the head's breed, as the faces go with the head.
+	bool c1Gray = false;
+	if (engine.version == 2 && creature->getStage() >= 5) {
+		creatureAppearanceGene* head = appearanceGeneForPart('a');
+		int spe = head ? geneBreedSpecies(head->species) : (int)creature->getGenus();
+		int var = head ? geneBreedSlot(head->species, head->variant) : (int)creature->getVariant();
+		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var))
+			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
+	}
+
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
 			if (i == 6 || i == 13)
@@ -728,7 +744,9 @@ void SkeletalCreature::skeletonInit() {
 					t = {0.0f, 0.0f};
 			return t;
 		}();
-		if (oldWithoutArt && oldTint[0] > 0.0f)
+		if (c1Gray)
+			images[i] = world.gallery->muted(images[i], 0.55f, 0.08f);
+		else if (oldWithoutArt && oldTint[0] > 0.0f)
 			images[i] = world.gallery->muted(images[i], oldTint[0], oldTint[1]);
 		// Babies are drawn more vivid (owner, 2026-11-14: babies "more
 		// vibrant"; chose +100% of the options shown, "subtlety is not

@@ -92,6 +92,10 @@ std::filesystem::path bodyDataFile(const std::string& file);
 // "a20a.att"); empty if missing
 std::string gameFile(const std::string& folder, const std::string& file);
 
+// whether the owner's new C1 norn faces are in this head picture
+// ("a45e": madeart/c1_faces.cpp; false for a game whose heads differ)
+bool c1FacesMade(const std::string& name);
+
 // whether a picture of this name can be made here (C2, a recipe for it)
 bool canMake(const std::string& name);
 

@@ -15,17 +15,11 @@
 // the game, or heads replaced) is left as it is.
 //
 // Old age: the new faces have no old-age art of their own (the breeds' old
-// faces gray only the hair), so they are muted toward gray (owner,
-// 2026-12-02: "make sure they tint in such a way to make them gray"), as
-// far as the senile tint mutes a creature (SkeletalCreature: 0.55 gray,
-// 0.08 lift). Breeds without old-age bodies (Brown Mouse, White Haired
-// Pixie, Horse) are already muted whole by the engine's old tint (0.25,
-// 0.04; OPENC2E_OLD_TINT), so their faces get only the rest; senile
-// creatures get the senile tint on top, as every picture does.
+// faces gray only the hair), so the old and senile are grayed whole, faces
+// and all, by SkeletalCreature (c1FacesMade, below), not here: grayed faces
+// on a creature in its own colors looked wrong (owner, 2026-12-03).
 
 #include "MadeArt.h"
-#include "PathResolver.h"
-#include "common/devenv.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -140,28 +134,6 @@ uint32_t fingerprint(const std::vector<Px>& game) {
 	return h;
 }
 
-// muted as ImageUtils::Mute does an RGBA picture
-void mute(Rgba& a, float gray, float lift) {
-	for (int y = 0; y < a.h; y++)
-		for (int x = 0; x < a.w; x++) {
-			uint8_t* p = a.at(x, y);
-			if (p[3] == 0)
-				continue;
-			float r = p[0], g = p[1], b = p[2];
-			float l = 0.299f * r + 0.587f * g + 0.114f * b;
-			r += (l - r) * gray, g += (l - g) * gray, b += (l - b) * gray;
-			r += (255 - r) * lift, g += (255 - g) * lift, b += (255 - b) * lift;
-			p[0] = (uint8_t)std::clamp(r, 0.f, 255.f), p[1] = (uint8_t)std::clamp(g, 0.f, 255.f), p[2] = (uint8_t)std::clamp(b, 0.f, 255.f);
-		}
-}
-
-bool hasImage(const std::string& name) {
-	for (const char* ext : {".s16", ".c16", ".png"})
-		if (!findImageFile(name + ext).empty())
-			return true;
-	return false;
-}
-
 // the file's frames with the new faces (as 565), or none
 std::vector<Px> facesOf(const std::string& name) {
 	static std::map<std::string, std::vector<Px>> made;
@@ -230,33 +202,24 @@ std::vector<Rgba> withFaces(const std::string& name) {
 	if (faces.empty())
 		return name == "a03a" ? unboxedHead(name) : std::vector<Rgba>{};
 	std::vector<Rgba> rgba = name == "a03a" ? unboxedHead(name) : gameSprite(name);
-	// old age: muted to the senile tint's gray in all; less where the engine
-	// mutes the whole creature already (no old-age bodies, by the head's
-	// own breed: the old tint)
-	float gray = 0.55f, lift = 0.08f;
-	const bool oldBodies = hasImage(std::string("b") + name[1] + "5" + name[3]) || (name[1] == '4' && hasImage(std::string("b05") + name[3]));
-	if (!oldBodies) {
-		float og = 0.25f, ol = 0.04f;
-		if (const char* e = devenv("OPENC2E_OLD_TINT"))
-			if (sscanf(e, "%f,%f", &og, &ol) < 1)
-				og = ol = 0.0f;
-		gray = 1.0f - (1.0f - gray) / (1.0f - og);
-		lift = 1.0f - (1.0f - lift) / (1.0f - ol);
-	}
-	const bool old = name[2] == '5';
 	std::vector<int> made;
 	for (const C1FacePatch& p : kC1FacePatches)
 		if (name == p.name)
 			made.push_back(p.frame);
-	if (old)
+	if (name[2] == '5')
 		made.push_back(118);
-	for (int f : made) {
+	for (int f : made)
 		rgba[f] = toRgba(faces[f]);
-		if (old)
-			mute(rgba[f], gray, std::max(0.0f, lift));
-	}
 	return rgba;
 }
+
+} // namespace
+
+bool c1FacesMade(const std::string& name) {
+	return !facesOf(name).empty();
+}
+
+namespace {
 
 struct RegisterAll {
 	RegisterAll() {
