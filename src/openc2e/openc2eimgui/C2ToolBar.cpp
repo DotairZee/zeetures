@@ -3,6 +3,7 @@
 #include "C2ToolBar.h"
 
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <functional>
 
@@ -535,14 +536,21 @@ static bool s_set_aside_was_paused = false;
 		}
 		if (world.favoriteplaces.size() < 6)
 			hasfree = true;
-		if (ImGui::MenuItem("Add Favourite Place...", nullptr, false, hasfree))
+		// (with all six named, still: a place's name moves that place)
+		if (ImGui::MenuItem("Add Favourite Place...", nullptr, false, hasfree || hasnamed))
 			s_open_add_place = true;
 		if (ImGui::BeginMenu("Remove Favourite Place...", hasnamed)) {
-			for (auto& f : world.favoriteplaces) {
+			// (by slot: two places may share a name, and Dear ImGui stops
+			// with an error on equal labels; a player's world had two
+			// "Quarantine"s, 2026-12-02)
+			for (size_t i = 0; i < world.favoriteplaces.size(); i++) {
+				auto& f = world.favoriteplaces[i];
+				ImGui::PushID((int)i);
 				if (!f.name.empty() && ImGui::MenuItem(f.name.c_str())) {
 					f.name.clear();
 					f.x = f.y = 0;
 				}
+				ImGui::PopID();
 			}
 			ImGui::EndMenu();
 		}
@@ -873,7 +881,10 @@ static bool s_set_aside_was_paused = false;
 		ImGui::EndPopup();
 	}
 
-	// Add Favorite Place: name the current camera position
+	// Add Favorite Place: name the current camera position. A name that is
+	// already a place's moves that place here (a player saved a place again
+	// under its name to move it, and got two, 2026-12-02); the popup says so
+	// as the name is typed, and says where places are removed.
 	if (s_open_add_place) {
 		ImGui::OpenPopup("Add Favourite Place");
 		s_open_add_place = false;
@@ -884,15 +895,49 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::IsWindowAppearing())
 			ImGui::SetKeyboardFocusHere();
 		bool enter = ImGui::InputText("##placename", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
-		if ((ImGui::Button("OK") || enter) && s_name[0]) {
-			while (world.favoriteplaces.size() < 6)
-				world.favoriteplaces.push_back({"", 0, 0});
-			for (auto& f : world.favoriteplaces) {
-				if (f.name.empty()) {
-					f.name = s_name;
-					f.x = (int)engine.camera->getX();
-					f.y = (int)engine.camera->getY();
-					break;
+		// the place of that name, if any (case aside, spaces at the ends aside)
+		auto trimmed = [](std::string t) {
+			while (!t.empty() && t.back() == ' ')
+				t.pop_back();
+			while (!t.empty() && t.front() == ' ')
+				t.erase(t.begin());
+			return t;
+		};
+		auto lowered = [](std::string t) {
+			for (auto& c : t)
+				c = (char)std::tolower((unsigned char)c);
+			return t;
+		};
+		const std::string name = trimmed(s_name);
+		World::FavoritePlace* same = nullptr;
+		for (auto& f : world.favoriteplaces)
+			if (!f.name.empty() && !name.empty() && lowered(f.name) == lowered(name)) {
+				same = &f;
+				break;
+			}
+		const bool full = !same && !HasFreePlace();
+		if (same)
+			ImGui::TextWrapped("There is already a place called \"%s\": OK moves it here.", same->name.c_str());
+		else if (full)
+			ImGui::TextWrapped("All six places are named: type one's name to move it here, or remove one first.");
+		ImGui::TextDisabled("To remove a place: Camera > Remove Favourite Place.");
+		ImGui::BeginDisabled(full);
+		bool ok = ImGui::Button("OK");
+		ImGui::EndDisabled();
+		if ((ok || enter) && !name.empty() && !full) {
+			if (same) {
+				same->x = (int)engine.camera->getX();
+				same->y = (int)engine.camera->getY();
+			} else {
+				while (world.favoriteplaces.size() < 6)
+					world.favoriteplaces.push_back({"", 0, 0});
+				for (auto& f : world.favoriteplaces) {
+					if (f.name.empty()) {
+						f.name = name;
+						f.x = (int)engine.camera->getX();
+						f.y = (int)engine.camera->getY();
+						break;
+					}
 				}
 			}
 			s_name[0] = 0;
@@ -1582,10 +1627,12 @@ void DrawC2Toolbar() {
 			ImGuiUtils::SetTooltip("Places: your favourite places; choose one to go there");
 		if (placesOpen) {
 			for (int i : places) {
+				ImGui::PushID(i); // (two places may share a name)
 				if (ImGui::Selectable(world.favoriteplaces[i].name.c_str(), i == s_place)) {
 					s_place = i;
 					GoToFavoritePlace(i);
 				}
+				ImGui::PopID();
 			}
 			ImGui::EndCombo();
 		}
@@ -1594,12 +1641,10 @@ void DrawC2Toolbar() {
 		// for keeping a place, not "+", which a player took for zoom
 		// (2026-11-30; zoom is the list beside it).
 		{
-			bool free = HasFreePlace();
-			ImGui::BeginDisabled(!free);
+			// (with all six named, still open: a place's name moves that place)
 			float side = ImGui::GetFrameHeight(); // square, as tall as the Places list
 			if (ImGui::Button("##addplace", ImVec2(side, side)))
 				s_open_add_place = true;
-			ImGui::EndDisabled();
 			{
 				ImVec2 lo = ImGui::GetItemRectMin(), hi = ImGui::GetItemRectMax();
 				ImVec2 c((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f + side * 0.03f);
@@ -1610,11 +1655,11 @@ void DrawC2Toolbar() {
 					float r = (k & 1) ? ri : ro;
 					pts[k] = ImVec2(c.x + std::cos(a) * r, c.y + std::sin(a) * r);
 				}
-				ImU32 col = ImGui::GetColorU32(free ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+				ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
 				ImGui::GetWindowDrawList()->AddConcavePolyFilled(pts, 10, col);
 			}
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGuiUtils::SetTooltip(free ? "Add Place: keep the spot the view shows now as a favourite place, with a name" : "All six favourite places are named; remove one in the Camera menu first");
+				ImGuiUtils::SetTooltip(HasFreePlace() ? "Add Place: keep the spot the view shows now as a favourite place, with a name (a place's own name moves it here)" : "All six favourite places are named: give one's name to move it here, or remove one in the Camera menu");
 		}
 		// zoom, as a dropdown beside Places (owner, 2026-11-09; also
 		// Ctrl+wheel and the View menu)
