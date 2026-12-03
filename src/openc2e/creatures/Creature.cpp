@@ -823,12 +823,17 @@ void c2Creature::tick() {
 	senses[9] = 255; // air quality: full, unless the head is under water (below)
 	// developer aid: OPENC2E_TEST_DUNK=N holds the first living norn in the
 	// middle of the world's biggest sea room from tick N on, and prints its
-	// breathing every 200 ticks (whether non-amphibious creatures suffocate)
-	if (static const char* dunk = devenv("OPENC2E_TEST_DUNK"); dunk && parentagent && world.map && world.tickcount >= (unsigned int)atoi(dunk)) {
-		static Agent* held = nullptr;
-		if (!held && parentagent->genus == 1 && alive)
-			held = parentagent;
-		if (held == parentagent) {
+	// breathing every 200 ticks (whether non-amphibious creatures suffocate);
+	// OPENC2E_TEST_DUNK=N,drop puts it there once and lets it go, and
+	// N,drop,x,y at x,y
+	static const char* dunk = devenv("OPENC2E_TEST_DUNK");
+	static Agent* dunked = nullptr;
+	if (dunk && parentagent && world.map && world.tickcount >= (unsigned int)atoi(dunk)) {
+		static const bool drop = strstr(dunk, "drop") != nullptr;
+		static bool dropped = false;
+		if (!dunked && parentagent->genus == 1 && alive && !breathesWater())
+			dunked = parentagent;
+		if (dunked == parentagent && (!drop || !dropped)) {
 			std::shared_ptr<Room> sea;
 			long best = 0;
 			for (auto& r : world.map->getRooms())
@@ -837,20 +842,37 @@ void c2Creature::tick() {
 					if (area > best)
 						best = area, sea = r;
 				}
+			// (N,drop,x,y: there instead)
+			float px = 0, py = 0;
+			const char* at = strstr(dunk, "drop,");
+			bool given = at && sscanf(at + 5, "%f,%f", &px, &py) == 2;
+			if (given)
+				sea = world.map->roomAt(px, py);
 			if (sea) {
-				float cx = (sea->x_left + sea->x_right) / 2.0f;
-				float cy = (std::min(sea->y_left_ceiling, sea->y_right_ceiling) + std::max(sea->y_left_floor, sea->y_right_floor)) / 2.0f;
+				float cx = given ? px : (sea->x_left + sea->x_right) / 2.0f;
+				float cy = given ? py : (std::min(sea->y_left_ceiling, sea->y_right_ceiling) + std::max(sea->y_left_floor, sea->y_right_floor)) / 2.0f;
 				parentagent->moveTo(cx - parentagent->getWidth() / 2.0f, cy - parentagent->getHeight() / 2.0f);
 				parentagent->velx = parentagent->vely = 0;
+				fmt::print("* DUNK {} put in sea room {} at {:.0f},{:.0f}\n", world.history ? world.history->findMoniker(genome) : "", sea->id, cx, cy);
 			}
-			if (world.tickcount % 200 == 0)
-				fmt::print("* DUNK {} t{} sea room {} breathes water {} breath held {} air sense {} air {} oxygen {} CO2 {} suffocation {} ATP {}{}{}\n",
-					world.history ? world.history->findMoniker(genome) : "", world.tickcount, sea ? sea->id : -1, breathesWater() ? "yes" : "no", breathHeld,
-					(int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)chemicals[90], (int)drives[14], (int)chemicals[99],
-					unconscious ? " (unconscious)" : "", alive ? "" : " (dead)");
+			dropped = true;
 		}
 	}
 	updateUnderwater();
+	if (dunk && dunked == parentagent && world.tickcount % 100 == 0) {
+		float headx = parentagent->x + parentagent->getWidth() / 2.0f, heady = parentagent->y + 10.0f;
+		std::shared_ptr<Room> feet;
+		if (SkeletalCreature* sc = dynamic_cast<SkeletalCreature*>(parentagent)) {
+			headx = parentagent->x + sc->attachmentX(1, 1);
+			heady = parentagent->y + sc->attachmentY(1, 1);
+			feet = sc->footRoom();
+		}
+		std::shared_ptr<Room> head = world.map->roomAt(headx, heady);
+		fmt::print("* DUNK {} t{} at {:.0f},{:.0f} head room {} type {} feet room {} type {} breath held {} air sense {} air {} oxygen {} suffocation {} ATP {}{}{}\n",
+			world.history ? world.history->findMoniker(genome) : "", world.tickcount, parentagent->x, parentagent->y, head ? head->id : -1, head ? (int)head->type : -1,
+			feet ? feet->id : -1, feet ? (int)feet->type : -1, breathHeld, (int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)drives[14], (int)chemicals[99],
+			unconscious ? " (unconscious)" : "", alive ? "" : " (dead)");
+	}
 	// developer aid: OPENC2E_TEST_NO_AIR cuts the air of a creature a script
 	// marks with OV96 = 1, as if it were out of breath under water (to time
 	// how long a creature can go without air before it cannot recover)
