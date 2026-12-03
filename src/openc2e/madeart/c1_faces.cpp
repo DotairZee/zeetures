@@ -1,8 +1,9 @@
 // a{sex}{stage}{slot} for the C1 norns (slots a, b, c, e, f, g; sexes 0 and
 // 4; stages 0, 1, 3 and 5): the owner's new surprised and sleepy faces
 // toward the camera (owner, 2026-12-02; frames 88, 98 and 108: surprised
-// with eyes open and shut, sleepy with eyes open). Every other frame is the
-// game's, pixel for pixel.
+// with eyes open and shut, sleepy with eyes open; for the old, also 118,
+// sleepy with eyes shut, from the adult's). Every other frame is the game's,
+// pixel for pixel.
 //
 // The faces come from art/c1_faces_embed.py (c1_faces_data.inc), which
 // keeps only what the owner drew: each new frame is pieces of the game's
@@ -213,6 +214,12 @@ std::vector<Px> facesOf(const std::string& name) {
 			}
 		}
 		frames[p.frame] = f;
+		// old age: the sleepy face with its eyes shut (118, left as the
+		// game's in the owner's sheet) is the adult's, carried over as the
+		// eyes-open one (108) is, so the old show no old-age art on any new
+		// face (owner, 2026-12-03)
+		if (name[2] == '5' && p.frame == 108 && p.carry[0])
+			frames[118] = carried(adult[118], p.carry[0], p.carry[1], p.carry[2], p.w, p.h);
 	}
 	out = frames;
 	return out;
@@ -237,12 +244,17 @@ std::vector<Rgba> withFaces(const std::string& name) {
 		lift = 1.0f - (1.0f - lift) / (1.0f - ol);
 	}
 	const bool old = name[2] == '5';
+	std::vector<int> made;
 	for (const C1FacePatch& p : kC1FacePatches)
-		if (name == p.name) {
-			rgba[p.frame] = toRgba(faces[p.frame]);
-			if (old)
-				mute(rgba[p.frame], gray, std::max(0.0f, lift));
-		}
+		if (name == p.name)
+			made.push_back(p.frame);
+	if (old)
+		made.push_back(118);
+	for (int f : made) {
+		rgba[f] = toRgba(faces[f]);
+		if (old)
+			mute(rgba[f], gray, std::max(0.0f, lift));
+	}
 	return rgba;
 }
 
