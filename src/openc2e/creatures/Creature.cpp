@@ -21,6 +21,7 @@
 #include "Profile.h"
 #include "common/devenv.h"
 #include "Creature.h"
+#include "BreedSlots.h"
 #include "creatures/Kinds.h"
 #include "Disease.h"
 #include "Lightning.h"
@@ -820,6 +821,35 @@ void c2Creature::tick() {
 	senses[7] = 0; // time of day (no genome reads it)
 	senses[8] = 0; // season (no genome reads it)
 	senses[9] = 255; // air quality: full, unless the head is under water (below)
+	// developer aid: OPENC2E_TEST_DUNK=N holds the first living norn in the
+	// middle of the world's biggest sea room from tick N on, and prints its
+	// breathing every 200 ticks (whether non-amphibious creatures suffocate)
+	if (static const char* dunk = devenv("OPENC2E_TEST_DUNK"); dunk && parentagent && world.map && world.tickcount >= (unsigned int)atoi(dunk)) {
+		static Agent* held = nullptr;
+		if (!held && parentagent->genus == 1 && alive)
+			held = parentagent;
+		if (held == parentagent) {
+			std::shared_ptr<Room> sea;
+			long best = 0;
+			for (auto& r : world.map->getRooms())
+				if (r && r->type == 2) {
+					long area = (long)(r->x_right - r->x_left) * (long)(std::max(r->y_left_floor, r->y_right_floor) - std::min(r->y_left_ceiling, r->y_right_ceiling));
+					if (area > best)
+						best = area, sea = r;
+				}
+			if (sea) {
+				float cx = (sea->x_left + sea->x_right) / 2.0f;
+				float cy = (std::min(sea->y_left_ceiling, sea->y_right_ceiling) + std::max(sea->y_left_floor, sea->y_right_floor)) / 2.0f;
+				parentagent->moveTo(cx - parentagent->getWidth() / 2.0f, cy - parentagent->getHeight() / 2.0f);
+				parentagent->velx = parentagent->vely = 0;
+			}
+			if (world.tickcount % 200 == 0)
+				fmt::print("* DUNK {} t{} sea room {} breathes water {} breath held {} air sense {} air {} oxygen {} CO2 {} suffocation {} ATP {}{}{}\n",
+					world.history ? world.history->findMoniker(genome) : "", world.tickcount, sea ? sea->id : -1, breathesWater() ? "yes" : "no", breathHeld,
+					(int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)chemicals[90], (int)drives[14], (int)chemicals[99],
+					unconscious ? " (unconscious)" : "", alive ? "" : " (dead)");
+		}
+	}
 	updateUnderwater();
 	// developer aid: OPENC2E_TEST_NO_AIR cuts the air of a creature a script
 	// marks with OV96 = 1, as if it were out of breath under water (to time
@@ -1726,19 +1756,29 @@ bool c2Creature::breathesWater() {
 		// changes (owner, 2026-11-11).
 		if (engine.version == 2 && genome) {
 			bool fromAirSense = false, fromElsewhere = false, airSenseRead = false;
+			std::string why;
 			for (auto& g : genome->genes) {
 				auto* e = dynamic_cast<bioEmitterGene*>(g.get());
 				if (!e)
 					continue;
 				bool airSense = e->organ == 1 && e->tissue == 4 && e->locus == 9;
 				airSenseRead = airSenseRead || airSense;
-				if (e->chemical == 95 || e->chemical == 96)
+				if (e->chemical == 95 || e->chemical == 96) {
 					(airSense ? fromAirSense : fromElsewhere) = true;
+					if (!airSense)
+						why += fmt::format(" [emitter {} {} {} makes {}, switch-on {}]", (int)e->organ, (int)e->tissue, (int)e->locus, (int)e->chemical, (int)e->header.switchontime);
+				}
 			}
 			waterbreather = (fromElsewhere || !airSenseRead) ? 1 : 0;
 			(void)fromAirSense;
-			if (waterbreather)
-				fmt::print("* {} breathes water as well as air (its genome's air does not come from the air sense)\n", world.history->findMoniker(genome));
+			if (waterbreather) {
+				// (its looks' breeds, part by part: where the gene came from)
+				std::string looks;
+				for (auto& g : genome->genes)
+					if (auto* a = dynamic_cast<creatureAppearanceGene*>(g.get()))
+						looks += fmt::format(" {}:{}{}", (int)a->part, geneBreedSpecies(a->species), breedSlotName(geneBreedSlot(a->species, a->variant)));
+				fmt::print("* {} breathes water as well as air (its genome's air does not come from the air sense){}{} looks{}\n", world.history->findMoniker(genome), airSenseRead ? "" : " [nothing reads the air sense]", why, looks);
+			}
 		}
 	}
 	return waterbreather == 1;
