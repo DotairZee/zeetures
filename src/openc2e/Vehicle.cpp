@@ -140,6 +140,8 @@ void Vehicle::carry(AgentRef passenger) {
 			cabinleft, cabinright, cabintop, cabinbottom, (int)passenger->family, (int)passenger->genus, passenger->species, beforex, passenger->x);
 	passengers.push_back(passenger);
 	passenger->invehicle = this;
+	// drawn at the cabin's plane now: put back in its place in the drawing order
+	passenger->setZOrder(passenger->zorder);
 
 	if (engine.version >= 3)
 		passenger->queueScript(121, this); // Vehicle Pickup, TODO: is this valid call?

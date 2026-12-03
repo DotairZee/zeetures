@@ -488,6 +488,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
+	src/openc2e/tests/RenderOrderTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

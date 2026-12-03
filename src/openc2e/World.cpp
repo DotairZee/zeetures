@@ -992,6 +992,46 @@ std::shared_ptr<Agent> World::lookupUNID(int unid) {
 	return unidmap[unid].lock();
 }
 
+// The drawing order (renders, bottom to top) and the clicking order (zorder,
+// top to bottom) are sorted sets keyed on each part's plane as it is now. A
+// plane can change without the part being put back in its place (a creature
+// boarding a lift or cable car, or anything carried when its carrier's plane
+// changes), and then the set is out of order: later insertions land in the
+// wrong places, so a creature put back after being carried could be drawn
+// behind the medicine cabinet (owner, 2026-12-03). Checked before drawing
+// (one pass) and rebuilt when out of order.
+void World::keepRendersSorted() {
+	const bool rendersOk = std::is_sorted(renders.begin(), renders.end(), renders.key_comp());
+	const bool partsOk = std::is_sorted(zorder.begin(), zorder.end(), zorder.key_comp());
+	if (rendersOk && partsOk)
+		return;
+	static int told = 0;
+	if (told < 5) {
+		// which piece was out of its place, for tracking down what moved it
+		auto name = [](renderable* r) {
+			auto* p = dynamic_cast<CompoundPart*>(r);
+			Agent* a = p ? p->getParent() : nullptr;
+			return a ? fmt::format("{} {} {} plane {} (own {}{}{})", (int)a->family, (int)a->genus, a->species, r->getZOrder(), a->zorder,
+						   a->carriedby ? ", carried" : "", a->invehicle ? ", in a vehicle" : "")
+					 : fmt::format("plane {}", r->getZOrder());
+		};
+		std::string what = "parts list";
+		if (!rendersOk)
+			for (auto it = renders.begin(), nx = std::next(it); nx != renders.end(); ++it, ++nx)
+				if (renders.key_comp()(*nx, *it)) {
+					what = name(*it) + " before " + name(*nx);
+					break;
+				}
+		fmt::print("* Drawing order was out of order (a plane changed without a re-sort): {}; sorted again\n", what);
+		told++;
+	}
+	std::vector<renderable*> all(renders.begin(), renders.end());
+	for (auto* r : all)
+		r->zapZOrder();
+	for (auto* r : all)
+		r->addZOrder();
+}
+
 void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of, unsigned int photo_extras) {
 	assert(surface);
 	surface->renderClear();
@@ -1093,6 +1133,7 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
 	// render all the agents
+	keepRendersSorted();
 	bool floods = only_creature || cam != engine.camera.get(); // (drawn, or not to be)
 	for (auto render : renders) {
 		if (!floods && render->getZOrder() >= Weather::FLOOD_PLANE) {
