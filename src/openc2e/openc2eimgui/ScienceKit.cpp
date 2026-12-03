@@ -422,6 +422,81 @@ static void BiochemistryPage() {
 
 // ---- Syringe ---------------------------------------------------------------------
 
+// Each chemical's color (owner, 2026-12-03: "make them associated with
+// colors that make sense wherever possible (e.g., hotness should be red,
+// coldness blue)"): a drive's own; its Increase the same, its Decrease paler;
+// the rest by what they are (water blue, oxygen cyan, energy yellow, toxins
+// a sickly green...); unnamed ones gray. A Custom mixture's liquid is tinted
+// by its chemicals' colors (mixtureTint).
+static ImU32 chemColor(int ch) {
+	struct C {
+		int ch;
+		uint8_t r, g, b;
+	};
+	static const C drives[] = {{1, 200, 30, 40}, {2, 240, 130, 190}, {3, 200, 120, 50}, {4, 70, 130, 240}, {5, 235, 50, 30}, {6, 110, 110, 150},
+		{7, 80, 70, 170}, {8, 120, 140, 175}, {9, 160, 150, 80}, {10, 110, 40, 140}, {11, 150, 150, 150}, {12, 230, 80, 20}, {13, 220, 60, 160},
+		{14, 150, 20, 30}, {15, 90, 150, 170}, {16, 110, 190, 240}, {17, 230, 170, 40}};
+	static const C others[] = {{52, 250, 210, 60}, {53, 140, 30, 60}, {54, 90, 200, 90}, {55, 60, 170, 160}, {56, 60, 150, 150}, {57, 240, 220, 130},
+		{58, 170, 80, 100}, {59, 60, 140, 140}, {68, 230, 220, 190}, {69, 220, 200, 150}, {70, 240, 190, 70}, {71, 230, 210, 120}, {72, 220, 170, 80},
+		{73, 235, 225, 200}, {74, 240, 220, 90}, {75, 245, 230, 150}, {76, 60, 200, 90}, {77, 200, 90, 90}, {78, 230, 210, 110}, {79, 200, 160, 120},
+		{80, 190, 150, 110}, {90, 140, 140, 150}, {92, 230, 220, 80}, {93, 200, 220, 120}, {95, 90, 200, 240}, {96, 200, 230, 250}, {97, 60, 150, 230},
+		{98, 255, 230, 60}, {99, 210, 240, 60}, {100, 170, 180, 90}, {101, 150, 40, 50}, {102, 210, 60, 60}, {104, 190, 200, 60}, {105, 240, 150, 180},
+		{106, 100, 110, 220}, {107, 200, 130, 200}, {108, 230, 170, 200}, {109, 170, 140, 170}, {110, 210, 140, 210}, {111, 190, 120, 200},
+		{112, 180, 160, 120}, {113, 240, 230, 160}, {114, 230, 90, 150}, {115, 190, 160, 230}, {116, 180, 150, 220}, {117, 200, 170, 230},
+		{118, 210, 180, 240}, {119, 190, 170, 220}, {120, 220, 150, 230}, {121, 150, 170, 90}, {122, 130, 150, 70}, {123, 160, 150, 100},
+		{140, 100, 100, 110}, {141, 100, 200, 60}, {143, 90, 40, 110}, {144, 130, 180, 60}, {145, 150, 200, 50}, {146, 210, 180, 130},
+		{150, 240, 170, 40}, {151, 250, 150, 30}, {152, 170, 190, 50}, {153, 210, 230, 240}, {154, 220, 180, 110}, {155, 190, 170, 220},
+		{156, 230, 140, 120}, {157, 200, 220, 230}, {158, 230, 240, 200}, {159, 250, 210, 40}, {168, 200, 180, 150}, {169, 180, 160, 200},
+		{170, 220, 180, 100}, {171, 250, 120, 200}, {172, 255, 120, 40}, {173, 180, 180, 140}, {174, 170, 190, 140}, {175, 180, 170, 150},
+		{176, 160, 160, 150}, {177, 150, 170, 210}, {178, 210, 190, 150}, {179, 180, 200, 120}, {180, 200, 160, 140}, {232, 230, 110, 110},
+		{233, 220, 100, 120}, {234, 130, 90, 190}, {235, 240, 90, 40}};
+	if (ch >= 1 && ch <= 51) {
+		const C& d = drives[(ch - 1) % 17];
+		if (ch <= 34)
+			return IM_COL32(d.r, d.g, d.b, 255);
+		// a Decrease: paler
+		return IM_COL32(d.r + (255 - d.r) * 45 / 100, d.g + (255 - d.g) * 45 / 100, d.b + (255 - d.b) * 45 / 100, 255);
+	}
+	for (auto& c : others)
+		if (c.ch == ch)
+			return IM_COL32(c.r, c.g, c.b, 255);
+	if (ch >= 236 && ch <= 239)
+		return IM_COL32(130, 170, 60, 255); // unknown toxins
+	if (ch >= 240 && ch <= 247)
+		return IM_COL32(230, 240, 255, 255); // antibodies
+	if (ch >= 248 && ch <= 255)
+		return IM_COL32(150, 220, 80, 255); // antigens
+	return IM_COL32(170, 170, 180, 255);
+}
+
+// a liquid's color from what is in it: a pale, clear base, tinted toward
+// the amount-weighted mix of its chemicals' colors, the more so the more
+// there is (full tint from 150 units)
+static ImU32 mixtureTint(const std::vector<std::pair<int, int>>& chems) {
+	float r = 0, g = 0, b = 0, total = 0;
+	for (auto& [ch, amt] : chems) {
+		ImU32 c = chemColor(ch);
+		float w = (float)std::max(0, amt);
+		r += w * (c & 0xFF), g += w * ((c >> 8) & 0xFF), b += w * ((c >> 16) & 0xFF);
+		total += w;
+	}
+	const float base[3] = {205, 218, 235};
+	if (total <= 0)
+		return IM_COL32((int)base[0], (int)base[1], (int)base[2], 255);
+	r /= total, g /= total, b /= total;
+	float t = 0.25f + 0.65f * std::min(1.0f, total / 150.0f);
+	return IM_COL32((int)(base[0] + (r - base[0]) * t), (int)(base[1] + (g - base[1]) * t), (int)(base[2] + (b - base[2]) * t), 255);
+}
+
+// a small swatch of a chemical's color before the next item
+static void chemSwatch(int ch) {
+	ImVec2 p = ImGui::GetCursorScreenPos();
+	float h = ImGui::GetTextLineHeight();
+	ImGui::GetWindowDrawList()->AddRectFilled(p + ImVec2(0, 2), p + ImVec2(h - 4, h - 2), chemColor(ch), 2);
+	ImGui::Dummy(ImVec2(h - 2, h));
+	ImGui::SameLine(0, 2);
+}
+
 struct Mixture {
 	std::string name, description;
 	ImU32 color;
@@ -530,7 +605,7 @@ static void SyringePage() {
 	static bool demoPick = false;
 	if (demo && demoFrames++ == 3) {
 		draft.chems = {{70, 80}, {72, 40}, {95, 60}, {98, 30}};
-		draft.color = IM_COL32(240, 170, 60, 255);
+		draft.color = mixtureTint(draft.chems);
 		snprintf(draftName, sizeof(draftName), "%s", "Pick-me-up");
 		mode = std::string(demo) == "list" ? 0 : 2;
 		if (std::string(demo) == "list") {
@@ -550,6 +625,7 @@ static void SyringePage() {
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float fill;
 	ImU32 tint;
+	draft.color = mixtureTint(draft.chems); // (its liquid: its chemicals' colors)
 	const Mixture* filled = mode == 0 ? current : mode == 2 ? &draft : nullptr;
 	if (filled) {
 		int total = 0;
@@ -559,7 +635,7 @@ static void SyringePage() {
 		tint = filled->color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : filled->color;
 	} else {
 		fill = amount / 255.0f;
-		tint = IM_COL32(150, 210, 255, 255);
+		tint = mixtureTint({{chem, amount}});
 	}
 	// Inject animates as in C2: the plunger presses down and the fluid goes
 	// down with it, then, after a moment, the syringe draws up the next dose
@@ -636,6 +712,7 @@ static void SyringePage() {
 				if (ch == 0)
 					continue;
 				std::string label = fmt::format("{:3d}  {}  ({})", ch, chemName(ch), (int)c->getChemical(ch));
+				chemSwatch(ch);
 				if (ImGui::Selectable(label.c_str(), ch == chosen))
 					chosen = ch, picked = true;
 			}
@@ -700,7 +777,8 @@ static void SyringePage() {
 			for (size_t i = 0; i < draft.chems.size(); i++) {
 				auto& [ch, amt] = draft.chems[i];
 				ImGui::PushID((int)i);
-				if (ImGui::Button(fmt::format("{}##ch", chemName(ch)).c_str(), ImVec2(150, 0))) {
+				chemSwatch(ch);
+				if (ImGui::Button(fmt::format("{}##ch", chemName(ch)).c_str(), ImVec2(140, 0))) {
 					choosing = (int)i;
 					ImGui::OpenPopup("pick");
 				}
@@ -736,12 +814,6 @@ static void SyringePage() {
 		}
 		ImGui::SetNextItemWidth(220);
 		ImGui::InputTextWithHint("##mixname", "Name it to save it", draftName, sizeof(draftName));
-		ImGui::SameLine();
-		ImVec4 col = ImGui::ColorConvertU32ToFloat4(draft.color);
-		if (ImGui::ColorEdit3("##mixcolor", &col.x, ImGuiColorEditFlags_NoInputs))
-			draft.color = ImGui::ColorConvertFloat4ToU32(col) | IM_COL32(0, 0, 0, 255);
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Its color in the syringe and in the list");
 		ImGui::SameLine();
 		std::string name = draftName;
 		bool canSave = !name.empty() && !draft.chems.empty();
