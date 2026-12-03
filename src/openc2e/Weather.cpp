@@ -2612,9 +2612,86 @@ void setDoors(bool frozen) {
 	}
 }
 
+// Snowbank ramps (owner, 2026-12-03, a video of norns stuck on the east
+// sea's ice: "make some kind of slope for them to walk onto and off of
+// land ... check this for both seas"). While the seas are frozen, a bank of
+// snow leads up from the ice wherever the land beside it stands higher than
+// a creature can step: the floor there is raised into a slope, and the
+// drift is drawn under it (drawFloodLayer).
+// - East sea: the east dock's end (room 13, floor 669) stood 24 px above the
+//   ice (room 140, 693): the ice rises to it across room 140. (Its far end
+//   meets the volcano's foot and the beach, rooms 233 and 143, level.)
+// - West sea: its east shore (room 3) is level with the ice; its west end
+//   (room 133, 682) stood 38 px above the shore below it (room 128, 720),
+//   which now rises to it across room 128.
+// Thawed, each floor is put back as it was.
+struct IceRamp {
+	unsigned int room;
+	bool leftEnd; // the end raised: left, else right
+	int to;
+};
+const IceRamp EDEN_RAMPS[] = {{140, true, 669}, {128, false, 682}};
+std::vector<std::pair<unsigned int, unsigned int>> s_rampWas; // each ramp room's floor before (left, right)
+bool s_rampsApplied = false;
+
+void setRamps(bool frozen) {
+	if (frozen == s_rampsApplied)
+		return;
+	s_rampsApplied = frozen;
+	if (frozen)
+		s_rampWas.clear();
+	size_t i = 0;
+	for (const IceRamp& r : EDEN_RAMPS) {
+		auto room = world.map->getRoom(r.room);
+		if (frozen) {
+			s_rampWas.push_back(room ? std::make_pair(room->y_left_floor, room->y_right_floor) : std::make_pair(0u, 0u));
+			if (room) {
+				room->setBounds(room->x_left, room->x_right, room->y_left_ceiling, room->y_right_ceiling,
+					r.leftEnd ? (unsigned int)r.to : room->y_left_floor, r.leftEnd ? room->y_right_floor : (unsigned int)r.to);
+				fmt::print("* Weather: a snowbank in room {}: its floor {}-{} now {}-{}\n", r.room, s_rampWas.back().first, s_rampWas.back().second, room->y_left_floor, room->y_right_floor);
+			}
+		} else if (room && i < s_rampWas.size() && s_rampWas[i].first)
+			room->setBounds(room->x_left, room->x_right, room->y_left_ceiling, room->y_right_ceiling, s_rampWas[i].first, s_rampWas[i].second);
+		i++;
+	}
+}
+
+// the drifts under the ramps, drawn behind creatures: snow from the raised
+// floor down to where the floor was, a brighter crust along its top
+void drawRamps(RenderTarget* surface, int adjustx, int adjusty) {
+	if (!s_rampsApplied)
+		return;
+	size_t i = 0;
+	for (const IceRamp& r : EDEN_RAMPS) {
+		auto room = world.map->getRoom(r.room);
+		if (!room || i >= s_rampWas.size()) {
+			i++;
+			continue;
+		}
+		const float x0 = (float)room->x_left, x1 = (float)room->x_right;
+		const float wasL = (float)s_rampWas[i].first, wasR = (float)s_rampWas[i].second;
+		const float nowL = (float)room->y_left_floor, nowR = (float)room->y_right_floor;
+		for (int x = (int)x0; x <= (int)x1; x++) {
+			const float t = (x - x0) / std::max(1.0f, x1 - x0);
+			const float top = nowL + (nowR - nowL) * t, bottom = wasL + (wasR - wasL) * t;
+			if (bottom - top < 1.0f)
+				continue;
+			const float sx = (float)(x - adjustx);
+			if (sx < -2 || sx > surface->getWidth() + 2)
+				continue;
+			if (static int said = 0; devenv("OPENC2E_WATCH_RAMPS") && said++ < 3)
+				fmt::print("* RAMP room {} x {} screen {:.0f}, {:.0f}-{:.0f} (adjust {},{}) surface {}x{}\n", r.room, x, sx, top - adjusty, bottom - adjusty, adjustx, adjusty, surface->getWidth(), surface->getHeight());
+			surface->renderLine(sx, top - adjusty + 2, sx, bottom - adjusty + 1, Color{214, 224, 238, 255});
+			surface->renderLine(sx, top - adjusty, sx, top - adjusty + 2, Color{246, 250, 255, 255});
+		}
+		i++;
+	}
+}
+
 void setIce(bool frozen) {
 	s_iceApplied = frozen;
 	fmt::print("* Weather: the seas {}\n", frozen ? "freeze over" : "thaw");
+	setRamps(frozen);
 	if (frozen) {
 		if (s_doorsAt) // (frozen again before the thaw's doorways were put back)
 			s_doorsAt = 0;
@@ -2887,6 +2964,8 @@ void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty
 	if (!P)
 		return;
 	drawFloods(surface, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
+	if (P->eden)
+		drawRamps(surface, adjustx, adjusty);
 	s_floodsDrawnFrame = s_frame + 1; // (draw() counts this frame next)
 }
 
