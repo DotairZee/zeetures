@@ -2612,12 +2612,12 @@ void setDoors(bool frozen) {
 	}
 }
 
-// Snowbank ramps (owner, 2026-12-03, a video of norns stuck on the east
+// Ramps onto the land (owner, 2026-12-03, a video of norns stuck on the east
 // sea's ice: "make some kind of slope for them to walk onto and off of
-// land ... check this for both seas"). While the seas are frozen, a bank of
-// snow leads up from the ice wherever the land beside it stands higher than
-// a creature can step: the floor there is raised into a slope, and the
-// drift is drawn under it (drawFloodLayer).
+// land ... check this for both seas"). While the seas are frozen, a slope
+// leads up from the ice wherever the land beside it stands higher than a
+// creature can step: the floor there is raised into a slope, unseen
+// (owner, 2026-12-03: "an invisible one ... with no added visuals").
 // - East sea: the east dock's end (room 13, floor 669) stood 24 px above the
 //   ice (room 140, 693): the ice rises to it across room 140. (Its far end
 //   meets the volcano's foot and the beach, rooms 233 and 143, level.)
@@ -2652,38 +2652,6 @@ void setRamps(bool frozen) {
 			}
 		} else if (room && i < s_rampWas.size() && s_rampWas[i].first)
 			room->setBounds(room->x_left, room->x_right, room->y_left_ceiling, room->y_right_ceiling, s_rampWas[i].first, s_rampWas[i].second);
-		i++;
-	}
-}
-
-// the drifts under the ramps, drawn behind creatures: snow from the raised
-// floor down to where the floor was, a brighter crust along its top
-void drawRamps(RenderTarget* surface, int adjustx, int adjusty) {
-	if (!s_rampsApplied)
-		return;
-	size_t i = 0;
-	for (const IceRamp& r : EDEN_RAMPS) {
-		auto room = world.map->getRoom(r.room);
-		if (!room || i >= s_rampWas.size()) {
-			i++;
-			continue;
-		}
-		const float x0 = (float)room->x_left, x1 = (float)room->x_right;
-		const float wasL = (float)s_rampWas[i].first, wasR = (float)s_rampWas[i].second;
-		const float nowL = (float)room->y_left_floor, nowR = (float)room->y_right_floor;
-		for (int x = (int)x0; x <= (int)x1; x++) {
-			const float t = (x - x0) / std::max(1.0f, x1 - x0);
-			const float top = nowL + (nowR - nowL) * t, bottom = wasL + (wasR - wasL) * t;
-			if (bottom - top < 1.0f)
-				continue;
-			const float sx = (float)(x - adjustx);
-			if (sx < -2 || sx > surface->getWidth() + 2)
-				continue;
-			if (static int said = 0; devenv("OPENC2E_WATCH_RAMPS") && said++ < 3)
-				fmt::print("* RAMP room {} x {} screen {:.0f}, {:.0f}-{:.0f} (adjust {},{}) surface {}x{}\n", r.room, x, sx, top - adjusty, bottom - adjusty, adjustx, adjusty, surface->getWidth(), surface->getHeight());
-			surface->renderLine(sx, top - adjusty + 2, sx, bottom - adjusty + 1, Color{214, 224, 238, 255});
-			surface->renderLine(sx, top - adjusty, sx, top - adjusty + 2, Color{246, 250, 255, 255});
-		}
 		i++;
 	}
 }
@@ -2964,9 +2932,79 @@ void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty
 	if (!P)
 		return;
 	drawFloods(surface, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
-	if (P->eden)
-		drawRamps(surface, adjustx, adjusty);
 	s_floodsDrawnFrame = s_frame + 1; // (draw() counts this frame next)
+}
+
+// How much snow haze each pixel of a 256 px tile of the map takes (0-1),
+// worked out once per tile and kept: down each column to its reach, fading
+// over the last 70 px; and sideways from a column that reaches further, so a
+// step between columns thins out instead of ending in a line. Tiles are
+// keyed by where they are (not wrapped); each column is the world's own,
+// wrapped.
+bool s_hazeOnScreen = false; // a zoomed view: the snow haze drawn on the window instead (drawHazeOnScreen)
+
+static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
+	static std::map<std::pair<int, int>, std::vector<float>> shares;
+	static const Places* sharesFor = nullptr;
+	if (sharesFor != P) {
+		shares.clear();
+		sharesFor = P;
+	}
+	const int T = 256;
+	auto sh = shares.find({wtx, ty});
+	if (sh == shares.end()) {
+						// (sideways over 400 px, dithering away: owner,
+						// 2026-12-03, the haze's left and right edges "too
+						// stark", then "a greater distance"; it was 64. Worked out a row at a time, a
+						// pass each way that lets the haze fall off by 1/R a
+						// column, so the wider fade costs less than before.)
+						const int R = 400;
+						auto col = [&](int c) { return ((c % P->W) + P->W) % P->W; };
+						auto vert = [&](int c, int y) {
+							int bottom = P->hazeBottom[c], fade = P->hazeFade[c];
+							if (y >= bottom)
+								return 0.0f;
+							return y <= fade ? 1.0f : 1.0f - (float)(y - fade) / std::max(1, bottom - fade);
+						};
+						std::vector<float> share(size_t(T) * T, 0.0f);
+						// the deepest reach within R columns of the tile
+						int reach = 0;
+						for (int c = wtx * T - R; c < wtx * T + T + R; c++)
+							reach = std::max(reach, P->hazeBottom[col(c)]);
+						const int N = T + 2 * R;
+						std::vector<float> row(N);
+						for (int yy = 0; yy < T; yy++) {
+							int y = ty * T + yy;
+							if (y >= reach)
+								break;
+							for (int i = 0; i < N; i++)
+								row[i] = vert(col(wtx * T - R + i), y);
+							for (int i = 1; i < N; i++)
+								row[i] = std::max(row[i], row[i - 1] - 1.0f / R);
+							for (int i = N - 2; i >= 0; i--)
+								row[i] = std::max(row[i], row[i + 1] - 1.0f / R);
+							for (int xx = 0; xx < T; xx++) {
+								int c = col(wtx * T + xx);
+								float v = std::max(0.0f, row[R + xx]);
+								// (Eden: the valley under the long rope bridge ends
+								// on the east along the owner's line, from x 3901
+								// under the bridge to 3834 at the valley floor,
+								// short of the stone arches (owner, 2026-11-27),
+								// dithering away over the 400 px before it
+								// (2026-12-03))
+								if (P->eden) {
+									const int wx = c + P->mx, wy = y + P->my;
+									if (wy > 845 && wy < 1770 && wx > 3300 && wx < 4300) {
+										float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
+										v *= std::clamp((xc - wx) / 400.0f, 0.0f, 1.0f);
+									}
+								}
+								share[size_t(yy) * T + xx] = v;
+							}
+						}
+		sh = shares.emplace(std::make_pair(wtx, ty), std::move(share)).first;
+	}
+	return sh->second;
 }
 
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
@@ -3549,7 +3587,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			surface->renderLine((float)sx, (float)sy - h * 0.45f, (float)sx, (float)sy + 1, Color{196, 208, 228, 255});
 		}
 	}
-	if (sp == SNOW && mix > 0.02f) {
+	if (sp == SNOW && mix > 0.02f && !s_hazeOnScreen) {
 		// (a checker of pale pixels over the outdoors: the open air and the
 		// ground's face just below its surface, none under rock or roofs;
 		// made per tile, from the weather's own map, so it is even
@@ -3560,90 +3598,38 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		// the west end shifted 96 px, and a 96 px strip with no haze at all,
 		// owner, 2026-11-27; each column is the world's own, wrapped)
 		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> tiles;
-		static std::map<std::pair<int, int>, std::vector<float>> shares;
 		static const Places* tilesFor = nullptr;
 		if (tilesFor != P) {
 			tiles.clear();
-			shares.clear();
 			tilesFor = P;
 		}
+		// (at 100%; zoomed, drawHazeOnScreen draws it on the window)
 		const int T = 256, level = (int)std::lround(mix * 10);
+		const int key = level;
 		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
 			for (int tx = (int)std::floor(vx / (float)T); tx <= (int)std::floor((vx + vw) / (float)T); tx++) {
 				const int wtx = tx;
 				auto& slot = tiles[{wtx, ty}];
-				if (slot.first != level || (!slot.second && level > 0 && slot.first == 0)) {
+				if (slot.first != key || (!slot.second && level > 0 && slot.first == 0)) {
 					// how much haze each pixel takes (0-1), worked out once per
 					// tile and kept: down each column to its reach, fading over
 					// the last 70 px; and sideways from a column that reaches
 					// further, fading over 64 px, so a step between columns (a
 					// cliff beside open air) thins out instead of ending in a
 					// line (owner, 2026-11-27: "watch for patchiness")
-					auto sh = shares.find({wtx, ty});
-					if (sh == shares.end()) {
-						// (sideways over 400 px, dithering away: owner,
-						// 2026-12-03, the haze's left and right edges "too
-						// stark", then "a greater distance"; it was 64. Worked out a row at a time, a
-						// pass each way that lets the haze fall off by 1/R a
-						// column, so the wider fade costs less than before.)
-						const int R = 400;
-						auto col = [&](int c) { return ((c % P->W) + P->W) % P->W; };
-						auto vert = [&](int c, int y) {
-							int bottom = P->hazeBottom[c], fade = P->hazeFade[c];
-							if (y >= bottom)
-								return 0.0f;
-							return y <= fade ? 1.0f : 1.0f - (float)(y - fade) / std::max(1, bottom - fade);
-						};
-						std::vector<float> share(size_t(T) * T, 0.0f);
-						// the deepest reach within R columns of the tile
-						int reach = 0;
-						for (int c = wtx * T - R; c < wtx * T + T + R; c++)
-							reach = std::max(reach, P->hazeBottom[col(c)]);
-						const int N = T + 2 * R;
-						std::vector<float> row(N);
-						for (int yy = 0; yy < T; yy++) {
-							int y = ty * T + yy;
-							if (y >= reach)
-								break;
-							for (int i = 0; i < N; i++)
-								row[i] = vert(col(wtx * T - R + i), y);
-							for (int i = 1; i < N; i++)
-								row[i] = std::max(row[i], row[i - 1] - 1.0f / R);
-							for (int i = N - 2; i >= 0; i--)
-								row[i] = std::max(row[i], row[i + 1] - 1.0f / R);
-							for (int xx = 0; xx < T; xx++) {
-								int c = col(wtx * T + xx);
-								float v = std::max(0.0f, row[R + xx]);
-								// (Eden: the valley under the long rope bridge ends
-								// on the east along the owner's line, from x 3901
-								// under the bridge to 3834 at the valley floor,
-								// short of the stone arches (owner, 2026-11-27),
-								// dithering away over the 400 px before it
-								// (2026-12-03))
-								if (P->eden) {
-									const int wx = c + P->mx, wy = y + P->my;
-									if (wy > 845 && wy < 1770 && wx > 3300 && wx < 4300) {
-										float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
-										v *= std::clamp((xc - wx) / 400.0f, 0.0f, 1.0f);
-									}
-								}
-								share[size_t(yy) * T + xx] = v;
-							}
-						}
-						sh = shares.emplace(std::make_pair(wtx, ty), std::move(share)).first;
-					}
+					const std::vector<float>& shareV = hazeShare(P, wtx, ty);
 					Image im = newImage(T, T);
 					bool any = false;
 					const float a = 0.34f * (level / 10.0f);
 					for (int yy = 0; yy < T; yy++)
 						for (int xx = 0; xx < T; xx++) {
-							float k = sh->second[size_t(yy) * T + xx];
+							float k = shareV[size_t(yy) * T + xx];
 							if (k > 0 && dither(xx, yy, a * k)) {
 								put(im, xx, yy, 232, 238, 248);
 								any = true;
 							}
 						}
-					slot = {level, any ? picture("zeetures weather snow haze", {im}) : nullptr};
+					slot = {key, any ? picture("zeetures weather snow haze", {im}) : nullptr};
 				}
 				if (slot.second)
 					surface->renderCreaturesImage(*slot.second, 0, tx * T - vx, ty * T - vy);
@@ -3809,6 +3795,86 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		s_rainSound.stop();
 		s_rainSound = {};
 	}
+}
+
+void setHazeOnScreen(bool on) {
+	s_hazeOnScreen = on;
+}
+
+// The snow haze for a zoomed view (owner, 2026-12-03: "make it so the
+// checkering doesn't clump at different zoom levels"). A zoomed view is the
+// world drawn 1:1 and then scaled onto the window, which turned the haze's
+// 4 x 4 checker of world pixels into uneven rows and columns. Zoomed, the
+// haze is drawn on the window after that, a checker of the window's own
+// pixels: each pixel takes the haze of the world pixel under it, and the
+// checker is laid from the world's corner at the view's zoom, so it moves
+// with the world when the view scrolls. It is multiplied by the time of
+// day's outdoor light (SkyTint), as the world under it is; speech bubbles
+// are copied back over it, clear, as the world draw leaves them.
+void drawHazeOnScreen(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
+	if (engine.version != 2 || !on() || s_spell != SNOW || s_mix <= 0.02f || !window || zoom <= 0.0f)
+		return;
+	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	const int TS = 256, level = (int)std::lround(s_mix * 10);
+	const auto light = SkyTint::currentLight();
+	const int lr = (int)std::lround(232 * light[0]), lg = (int)std::lround(238 * light[1]), lb = (int)std::lround(248 * light[2]);
+	struct Key {
+		int level, zoom, r, g, b;
+		bool operator!=(const Key& o) const { return level != o.level || zoom != o.zoom || r != o.r || g != o.g || b != o.b; }
+	};
+	const Key want{level, (int)std::lround(zoom * 1000), lr, lg, lb};
+	static std::map<std::pair<int, int>, std::pair<Key, std::shared_ptr<creaturesImage>>> tiles;
+	static const Places* tilesFor = nullptr;
+	static float tilesZoom = 0;
+	if (tilesFor != P || tilesZoom != zoom) {
+		tiles.clear();
+		tilesFor = P;
+		tilesZoom = zoom;
+	}
+	// the window pixel s shows the haze at zoomed coordinate s + off
+	const int offX = (int)std::lround((camx - P->mx) * zoom), offY = (int)std::lround((camy - P->my) * zoom);
+	const int W = window->getWidth(), H = window->getHeight();
+	const float a = 0.34f * (level / 10.0f);
+	for (int zy = (int)std::floor(offY / (float)TS); zy <= (int)std::floor((offY + H) / (float)TS); zy++)
+		for (int zx = (int)std::floor(offX / (float)TS); zx <= (int)std::floor((offX + W) / (float)TS); zx++) {
+			auto& slot = tiles[{zx, zy}];
+			if (!slot.second || slot.first != want) {
+				Image im = newImage(TS, TS);
+				bool any = false;
+				for (int v = 0; v < TS; v++) {
+					const int Y = zy * TS + v;
+					const int wy = (int)std::floor((Y + 0.5f) / zoom);
+					if (wy < 0 || wy >= P->H)
+						continue;
+					const int ty = wy / 256, yy = wy % 256;
+					for (int u = 0; u < TS; u++) {
+						const int X = zx * TS + u;
+						const int wx = (int)std::floor((X + 0.5f) / zoom);
+						const int wtx = (int)std::floor(wx / 256.0f), xx = wx - wtx * 256;
+						float k = hazeShare(P, wtx, ty)[size_t(yy) * 256 + xx];
+						if (k > 0 && dither(X, Y, a * k)) {
+							put(im, u, v, lr, lg, lb);
+							any = true;
+						}
+					}
+				}
+				slot = {want, any ? picture("zeetures weather snow haze (zoomed)", {im}) : nullptr};
+			}
+			if (slot.second)
+				window->renderCreaturesImage(*slot.second, 0, zx * TS - offX, zy * TS - offY);
+		}
+	// speech bubbles, clear: copied again from the world as drawn
+	if (drawn)
+		for (auto& ag : world.agents)
+			if (ag && !ag->isDying() && dynamic_cast<Bubble*>(ag.get())) {
+				float bx = ag->x - camx, by = ag->y - camy, bw = (float)ag->getWidth(), bh = (float)ag->getHeight();
+				if (bx + bw < 0 || by + bh < 0 || bx > drawn->getWidth() || by > drawn->getHeight())
+					continue;
+				window->blitRenderTargetPart(drawn, Rect2f(bx, by, bw, bh), Rect2f(bx * zoom, by * zoom, bw * zoom, bh * zoom));
+			}
 }
 
 bool shimmering() {

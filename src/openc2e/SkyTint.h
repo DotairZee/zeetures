@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 // The light through the day (C2; openc2e addition, owner 2026-11-11). A
 // filter over the whole world view, multiplying everything by a colour for
 // C2's time of day (rosy at dawn, warm at dusk, dark blue at night), with
@@ -16,6 +18,9 @@ namespace SkyTint {
 // with its background at (destx, desty) (and again one width to the right
 // in a wrapping metaroom).
 void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty);
+
+// the colour the outdoors is multiplied by now (1, 1, 1 by day)
+std::array<float, 3> currentLight();
 
 // How far outdoors a rectangle of the metaroom is, 0 (caves, indoors) to 1
 // (under the painted sky), averaged from the outdoors map traced from its

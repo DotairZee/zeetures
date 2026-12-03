@@ -507,24 +507,14 @@ float outdoors(MetaRoom* m, int x0, int y0, int x1, int y1) {
 	return std::clamp((sum / n - 0.5f) * 2.0f, 0.0f, 1.0f); // the share runs 0.5 (caves) to 1
 }
 
-void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
-	if (engine.version != 2 || !m)
-		return;
-	auto bkgd = m->getCurrentBackground();
-	if (!bkgd)
-		return;
-	Sky& sky = s_skies[bkgd->getName()];
-	if (!sky.built)
-		build(sky, *bkgd, m->wraparound());
-	if (!sky.any)
-		return;
-
-	// fade from the last time of day's light to this one's
+// the colour the outdoors is multiplied by now: the last time of day's
+// light fading to this one's over about 30 seconds
+std::array<float, 3> currentLight() {
 	static int s_from = -2, s_to = -2;
 	static unsigned int s_changed = 0;
 	int want = (int)world.timeofday;
 	unsigned int now = world.worldtickcount;
-	if (s_to == -2) { // first frame: no fade
+	if (s_to == -2) { // first call: no fade
 		s_from = s_to = want;
 		s_changed = now;
 	} else if (want != s_to) {
@@ -543,6 +533,22 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 	std::array<float, 3> c;
 	for (int ch = 0; ch < 3; ch++)
 		c[ch] = a[ch] + (b[ch] - a[ch]) * f;
+	return c;
+}
+
+void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
+	if (engine.version != 2 || !m)
+		return;
+	auto bkgd = m->getCurrentBackground();
+	if (!bkgd)
+		return;
+	Sky& sky = s_skies[bkgd->getName()];
+	if (!sky.built)
+		build(sky, *bkgd, m->wraparound());
+	if (!sky.any)
+		return;
+
+	std::array<float, 3> c = currentLight();
 	if (c[0] >= 0.999f && c[1] >= 0.999f && c[2] >= 0.999f)
 		return; // daylight: nothing to do
 	bool changed = false;

@@ -491,13 +491,18 @@ void Engine::drawWorld() {
 			int zw = (int)std::ceil(main->getWidth() / zoom), zh = (int)std::ceil(main->getHeight() / zoom);
 			if (!zoomtarget || zoomtarget->getWidth() != zw || zoomtarget->getHeight() != zh)
 				zoomtarget = get_backend()->newRenderTarget(zw, zh);
+			Weather::setHazeOnScreen(zoom != 1.0f);
 			world.drawWorld(camera.get(), zoomtarget.get(), true);
+			Weather::setHazeOnScreen(false);
 			main->renderClear();
 			// (a heatwave's shimmer copies it on in wavering rows: Weather.h)
 			if (Weather::shimmering())
 				Weather::shimmer(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			else
 				main->blitRenderTarget(zoomtarget.get(), Rect2f(0, 0, zw * zoom, zh * zoom));
+			// (the snow haze, zoomed: an even checker on the window's pixels)
+			if (zoom != 1.0f)
+				Weather::drawHazeOnScreen(main, zoomtarget.get(), zoom, (int)camera->getX(), (int)camera->getY());
 			PointerAgent* hand = world.hand();
 			if (hand && hand->visible && !overWindow) {
 				int mx = (int)std::lround(handViewX(camera.get(), hand) * zoom);

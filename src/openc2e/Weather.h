@@ -85,6 +85,12 @@ void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty
 // it can be (Engine::drawWorld), and the copy onto the window with the air
 // over the open ground wavering (the world drawn 1:1 into `world`, the view's
 // top left corner at world camx, camy, scaled by zoom)
+// the snow haze in a zoomed view: drawn on the window, after the world has
+// been drawn 1:1 into `world` and scaled onto it (Engine::drawWorld), so its
+// checker is even at any zoom; setHazeOnScreen(true) leaves it out of draw()
+void setHazeOnScreen(bool on);
+void drawHazeOnScreen(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
+
 bool shimmering();
 void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
 
