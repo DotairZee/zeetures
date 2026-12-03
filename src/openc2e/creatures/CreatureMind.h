@@ -53,13 +53,18 @@ struct SeenAgent {
 	float distance; // between centres, in world pixels
 	float x = 0, y = 0; // the agent's centre, in world pixels
 	float edible = 0; // scent: how nourishing its eat script is, 0-1 (see edibleScent)
-	// it can be eaten as it is now: false for food that cannot be yet or any
-	// more (our fruit still on the bush, a fruit past its feeding poses, a core
-	// or shell, an empty honey pot) and for what C2 marks as not to be eaten
-	bool eatable = true;
 	bool reachable = true; // overlaps the creature's height, so walking can reach it
 	bool activatable = true; // its attributes let it be activated (C1/C2 attr 4)
 	bool carryable = true; // creatures may pick it up (C1/C2 attr 1)
+	// it can be eaten as it is now: false for food that cannot be yet or any
+	// more (our fruit still on the bush, a fruit past its feeding poses, a core
+	// or shell, an empty honey pot) and for what C2 marks as not to be eaten.
+	// (Added among the fields above in 0.60.0, it took the place of
+	// `reachable` in CreatureAI's list of values, which filled the fields in
+	// order: every creature saw reachable things as eatable and things it
+	// could not activate as out of reach, most food among them, and went
+	// hungry. CreatureAI now sets each by name.)
+	bool eatable = true;
 	// another creature: which one (its moniker), and what this creature
 	// feels about it (creatures/Relationships.h); empty for objects
 	std::string who;

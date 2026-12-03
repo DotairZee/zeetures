@@ -17,6 +17,9 @@
  *
  */
 
+#include "SpritePart.h"
+#include <set>
+#include <tuple>
 #include "Blackboard.h"
 #include "Weather.h"
 #include "Profile.h"
@@ -817,6 +820,16 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> 
 		// food), like the airlock's drain machine, if anything else is there
 		if (engine.version <= 2 && !(a->attr & (1 | 4)) && edibleNow(a.get()) <= 0)
 			cost += 3000.0f;
+		// nor food that cannot be eaten yet (our bushes' unripe fruit, an
+		// empty honey pot), if anything else is there. Since 0.60.0 the mind
+		// is not offered "eat" on such food (SeenAgent::eatable); with one
+		// unripe fruit nearest, the whole kind went uneaten while ripe fruit
+		// lay a little farther off, and a player's newly hatched baby was at
+		// full Hunger within minutes (2026-12-03). Before, it tried the
+		// unripe fruit, was refused, and passed it over for the next.
+		else if (static const bool eatUnready = devenv("OPENC2E_EAT_UNREADY") != nullptr;
+				 engine.version <= 2 && !eatUnready && edibleScent(a.get()) > 0.0f && edibleNow(a.get()) <= 0.0f)
+			cost += 3000.0f;
 		// passed over by the mind (its use kept doing nothing): notice others first
 		for (auto& po : passedover)
 			if (po.first == a && ticks < po.second)
@@ -1098,7 +1111,17 @@ MindPerception oldCreature::buildPerception() {
 		// world's creature-on-creature scripts), whatever its attributes
 		if (dynamic_cast<CreatureAgent*>(a.get()))
 			activatable = true;
-		SeenAgent sa{(int)i, a, std::hypot(ax - cx, ay - cy), ax, ay, edibleNow(a.get()), reachable, activatable};
+		// (each field by name: a field added among them shifted the values of
+		// a list given in order, 0.60.0)
+		SeenAgent sa;
+		sa.category = (int)i;
+		sa.agent = a;
+		sa.distance = std::hypot(ax - cx, ay - cy);
+		sa.x = ax;
+		sa.y = ay;
+		sa.edible = edibleNow(a.get());
+		sa.reachable = reachable;
+		sa.activatable = activatable;
 		sa.carryable = engine.version > 2 || (a->attr & 1); // C2 attr 1: creatures may pick it up
 		// Food that cannot be eaten as it is now is not offered to the mind to
 		// eat (OPENC2E_EAT_UNREADY: offered as before, for comparison). It no
@@ -1108,6 +1131,16 @@ MindPerception oldCreature::buildPerception() {
 		static const bool eatUnready = devenv("OPENC2E_EAT_UNREADY") != nullptr, ignoreTouch = devenv("OPENC2E_IGNORE_TOUCH") != nullptr;
 		if (engine.version <= 2 && !eatUnready && !dynamic_cast<CreatureAgent*>(a.get()))
 			sa.eatable = !(a->c2touch >= 0 && !(a->c2touch & 64) && !ignoreTouch) && !(edibleScent(a.get()) > 0.0f && sa.edible <= 0.0f);
+		// (developer aid: OPENC2E_WATCH_EATABLE says, once per kind, why food
+		// with a food scent is not offered to eat)
+		if (static const bool watchEatable = devenv("OPENC2E_WATCH_EATABLE") != nullptr; watchEatable && !sa.eatable && edibleScent(a.get()) > 0.0f) {
+			static std::set<std::tuple<int, int, int>> said;
+			if (said.insert({(int)a->family, (int)a->genus, (int)a->species}).second) {
+				auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+				fmt::print("* EATABLE no: {} {} {} touch {} pose {} scent {:.2f} edible now {:.2f}\n", (int)a->family, (int)a->genus, a->species, a->c2touch,
+					sp ? (int)sp->getPose() : -1, edibleScent(a.get()), sa.edible);
+			}
+		}
 		// a teaching machine: how many of its words are still new to it
 		if (auto* bb = dynamic_cast<Blackboard*>(a.get()); bb && activatable && engine.version == 2) {
 			int n = 0, unknown = 0;
