@@ -170,7 +170,9 @@ float familiarity(int tries, float good, float harm) {
 	float known = experience / (experience + 5.0f);
 	// expected to hurt: no comfort (a pain or injury of 0.06 expected is
 	// enough; good play since makes it safe again as the record relearns)
-	float safety = std::clamp(1.0f - std::max(0.0f, harm) / 0.06f, 0.0f, 1.0f);
+	// (0.06 itself gives exactly none: 32-bit x86's wider arithmetic left a
+	// trace of comfort there)
+	float safety = harm >= 0.06f ? 0.0f : std::clamp(1.0f - std::max(0.0f, harm) / 0.06f, 0.0f, 1.0f);
 	return known * safety;
 }
 
