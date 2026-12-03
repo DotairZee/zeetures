@@ -33,7 +33,10 @@ TEST(Comfort, FamiliarityGrowsWithGoodUse) {
 TEST(Comfort, HurtFadesIt) {
 	float safe = familiarity(20, 0.1f, 0.0f);
 	EXPECT_LT(familiarity(20, 0.1f, 0.02f), safe);
-	EXPECT_FLOAT_EQ(familiarity(20, 0.1f, 0.06f), 0.0f);
+	// (at the cut-off itself, none to within a millionth: 32-bit x86 may
+	// keep the constant 0.06 wider than the float passed in, which leaves
+	// about 2e-8)
+	EXPECT_NEAR(familiarity(20, 0.1f, 0.06f), 0.0f, 1e-6f);
 	EXPECT_FLOAT_EQ(familiarity(20, 0.1f, 0.3f), 0.0f);
 }
 
