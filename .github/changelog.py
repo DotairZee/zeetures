@@ -485,6 +485,10 @@ VERSIONS = [
      "plain questions. In the walkable tube, the backdrop trees and pieces sit behind creatures and the glass. The "
      "teaching computers' word list stays open, Ctrl+S saves the world and Ctrl+R says the last thing again, and an "
      "imported creature is no older than the time it has lived."),
+    ("0.61.0", "912c1d89",
+     "The C1 norns (Brown Mouse, White Haired Pixie, Horse, Purple Mountain, Forest, Ron) have new surprised and sleepy "
+     "faces when they look at you, at every age and for both sexes, greyed in old age. They are built from your own copy "
+     "of the game as it loads. The comfort test also passes on 32-bit Linux."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

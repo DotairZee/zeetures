@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 940 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 943 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.61.0](#version-0610): 3 commits, 2 December 2026
 - [0.60.0](#version-0600): 29 commits, 2 December 2026
 - [0.59.0](#version-0590): 16 commits, 2 December 2026
 - [0.58.2](#version-0582): 2 commits, 1 December 2026
@@ -148,6 +149,49 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.61.0
+
+The C1 norns (Brown Mouse, White Haired Pixie, Horse, Purple Mountain, Forest, Ron) have new surprised and sleepy faces when they look at you, at every age and for both sexes, greyed in old age. They are built from your own copy of the game as it loads. The comfort test also passes on 32-bit Linux.
+
+### 2 December 2026
+
+#### Version 0.61.0
+
+[`912c1d89`](https://github.com/DotairZee/zeetures/commit/912c1d89470c65498a9e78b471ae306f9f0c817f)
+
+#### Art: the C1 norns' new surprised and sleepy faces toward the camera
+
+[`2195d3a3`](https://github.com/DotairZee/zeetures/commit/2195d3a34b8a55927d34db02d2e4655f7a4cbf9f)
+
+The owner redrew the C1 norns' front-facing surprised face (eyes open and
+shut) and sleepy face (eyes open) for every breed (Brown Mouse, White Haired
+Pixie, Horse, Purple Mountain, Forest, Ron) and both sexes. madeart/
+c1_faces.cpp puts them into the game's head pictures (a{sex}{stage}{slot},
+frames 88, 98, and 108) when the game loads them, for babies, children,
+adults, and the old; every other frame stays the game's.
+
+- No game pixels ship: art/c1_faces_embed.py describes each new frame as
+  pieces of the same file's game frames (a frame and an offset), plus the
+  owner's own pixels (25,280 of 204,792), in c1_faces_data.inc.
+- Babies, children, and the old: the adult's new face is carried over at
+  the scale that puts its eyes where that set's own eyes are, with no
+  blending (each pixel the most common color under it).
+- Old age: the new faces have no old-age art (the breeds' own old faces
+  gray only the hair), so they are muted toward gray as far as the senile
+  tint mutes a creature (0.55 gray, 0.08 lift). Brown Mouse, White Haired
+  Pixie, and Horse, which the engine already mutes whole for having no
+  old-age bodies (OPENC2E_OLD_TINT), get only the rest.
+- A game whose head files differ (by fingerprint) keeps its own pictures.
+- head_box.cpp's unboxing of a03a now runs inside the new recipe.
+
+#### Comfort: expected harm of 0.06 gives exactly no comfort on 32-bit x86 too
+
+[`a6c18a1d`](https://github.com/DotairZee/zeetures/commit/a6c18a1d2052746621072b3527031aa7771358b0)
+
+The 32-bit Linux build's wider floating-point arithmetic left about 2e-8
+of comfort at the cut-off, failing Comfort.HurtFadesIt there. At or past
+the cut-off, safety is now zero without arithmetic.
 
 ## Version 0.60.0
 
