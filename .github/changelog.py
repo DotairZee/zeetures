@@ -489,6 +489,15 @@ VERSIONS = [
      "The C1 norns (Brown Mouse, White Haired Pixie, Horse, Purple Mountain, Forest, Ron) have new surprised and sleepy "
      "faces when they look at you, at every age and for both sexes, greyed in old age. They are built from your own copy "
      "of the game as it loads. The comfort test also passes on 32-bit Linux."),
+    ("0.62.0", "82633404",
+     "Creatures eat again: since 0.60.0 they saw most food as out of reach and went hungry. Drowning takes about three "
+     "minutes, with suffocation rising all the while. Both frozen seas have ways on and off the ice. The C1 norns have "
+     "new surprised and sleepy faces drawn small for babies and children, and the old show every new face, greyed with "
+     "the whole body. Choose your own keys in Preferences, Space pauses, and the Syringe mixes and saves Custom "
+     "mixtures, each chemical with its own colour. The Agent Injector can put new objects in the hand. Kits in their "
+     "own windows no longer open under one another, the snow haze stays even at every zoom and fades away at its "
+     "edges, the medicine cabinet needs no rest, and a favourite place can be moved by naming it again. A crash when "
+     "talking to an ettin is guarded against. Thanks to Caitlin Koi, lead playtester."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

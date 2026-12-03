@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 943 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 968 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.62.0](#version-0620): 25 commits, 2 December 2026
 - [0.61.0](#version-0610): 3 commits, 2 December 2026
 - [0.60.0](#version-0600): 29 commits, 2 December 2026
 - [0.59.0](#version-0590): 16 commits, 2 December 2026
@@ -149,6 +150,379 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.62.0
+
+Creatures eat again: since 0.60.0 they saw most food as out of reach and went hungry. Drowning takes about three minutes, with suffocation rising all the while. Both frozen seas have ways on and off the ice. The C1 norns have new surprised and sleepy faces drawn small for babies and children, and the old show every new face, greyed with the whole body. Choose your own keys in Preferences, Space pauses, and the Syringe mixes and saves Custom mixtures, each chemical with its own colour. The Agent Injector can put new objects in the hand. Kits in their own windows no longer open under one another, the snow haze stays even at every zoom and fades away at its edges, the medicine cabinet needs no rest, and a favourite place can be moved by naming it again. A crash when talking to an ettin is guarded against. Thanks to Caitlin Koi, lead playtester.
+
+### 2 December 2026
+
+#### Version 0.62.0
+
+[`82633404`](https://github.com/DotairZee/zeetures/commit/826334040df2e629fd1a4873c00d783cf67a7db5)
+
+#### Help: the Keys tab and Space, Custom mixtures, and Into the hand
+
+[`3dc47059`](https://github.com/DotairZee/zeetures/commit/3dc47059b79523f2ee221d8cfc8a14259dc867c0)
+
+#### Science Kit: every chemical has a color, and a Custom mixture's liquid takes them
+
+[`847fdd3d`](https://github.com/DotairZee/zeetures/commit/847fdd3de1047c473d137deab5d7ba9adfce4f1e)
+
+The owner (2026-12-03): "assign each chemical a color of some kind ... that
+make sense wherever possible (e.g., hotness should be red, coldness blue),
+and then have those colors create a tint on the actual color of the liquid
+being injected which saves along with the combos".
+
+- Each chemical has a color: a drive's own (pain crimson, hunger brown,
+  coldness blue, hotness red, sleepiness indigo, fear violet, anger
+  orange-red, thirst light blue...), its Increase the same and its Decrease
+  paler; and the rest by what they are (glucose amber, water blue, oxygen
+  cyan, energy yellow, ATP yellow-green, life green, heavy metals gray,
+  toxins a sickly green, antibodies white, antigens lime, adrenaline hot
+  orange...). Unnamed ones are gray. A swatch of it stands beside each
+  chemical in the lists and in a Custom mixture.
+- The syringe's liquid is a pale, clear base tinted toward the
+  amount-weighted mix of its chemicals' colors, the more so the more there
+  is: for a Custom mixture and for One chemical. A saved Custom mixture
+  keeps that color in my-mixtures.txt; its color picker is gone.
+
+#### Science Kit: "Your own" is "Custom", and its chemical list is narrower
+
+[`35124be1`](https://github.com/DotairZee/zeetures/commit/35124be1248b97ca7dfce1b86ec586ce487e4d85)
+
+The owner's review (2026-12-03): the Syringe's third choice is now called
+Custom, and the list that opens to choose a chemical is 240 px wide, as
+wide as the names need, rather than 330.
+
+#### Science Kit: the Syringe's "Your own" mixtures, which can be saved
+
+[`b5a17014`](https://github.com/DotairZee/zeetures/commit/b5a17014256753351dbbe35daa706030349073ae)
+
+The owner asked for any chemical mixture in the injector, and for
+combinations to be savable (2026-12-03). The Syringe page has a third
+choice beside A mixture and One chemical: Your own. It lists chemicals
+with an amount each (1-255); clicking a chemical opens a list by group to
+choose another, x takes one out, and Add a chemical adds one. A name and a
+color (the syringe's fluid and the list's swatch) and Save keep it: saved
+mixtures are listed under "Yours" in A mixture, with Change it (back into
+Your own) and Delete. They are kept for every world in the user data
+folder's my-mixtures.txt, in the game's own ChemMixtures layout. Injecting
+your own works as a mixture does, the dead's kick-start included.
+
+Developer aid: OPENC2E_MIX_DEMO=own|pick|list with OPENC2E_MIX_SHOT=file.
+
+#### Weather: the snow haze's checker is even at every zoom; frozen-sea ramps unseen
+
+[`da012b62`](https://github.com/DotairZee/zeetures/commit/da012b6253e5020c859eed606dcbd28cad19f358)
+
+- Zoomed, the world is drawn 1:1 and scaled onto the window, so the haze's
+  4 x 4 checker of world pixels came out in clumps of uneven rows and
+  columns (owner, 2026-12-03: "make it so the checkering doesn't clump at
+  different zoom levels"). At any zoom but 100% it is now drawn on the
+  window after the scaling, a checker of the window's own pixels, laid from
+  the world's corner at that zoom so it moves with the world as the view
+  scrolls; multiplied by the time of day's outdoor light as the world under
+  it is (SkyTint::currentLight), with speech bubbles copied back over it.
+  The haze's strength per world pixel is worked out in one place
+  (hazeShare) for both.
+- The ramps onto the land at the frozen seas are kept, with no drift drawn
+  (owner: "an invisible one ... with no added visuals").
+
+#### Art: the C1 norns' baby and child surprised and sleepy faces, drawn small
+
+[`982ec6d7`](https://github.com/DotairZee/zeetures/commit/982ec6d79fd10e5021a59800babc1d8103e6b8b4)
+
+The owner chose Antigravity's rescales (2026-12-03): the baby and child
+surprised (eyes open and shut) and sleepy faces were the adult faces scaled
+by the commonest color under each pixel, which left the mouths broken up.
+Antigravity redrew them at their size from the owner's adult faces, with
+only colors from them, no blending, outlines, mouths, and eyes kept whole,
+and five faces touched up by hand. Each is laid where the face it replaces
+lay (best overlap of their outlines, 0.8 or more; one loses a corner pixel
+at the frame's edge). c1_faces_data.inc made again from them by
+art/c1_faces_embed.py; the engine's faces match them pixel for pixel (108
+frames checked). The old of Purple Mountain, Forest, and Ron, drawn from the
+child's, show them too.
+
+#### Creatures eat again: the food they see is reachable again (0.60.0 regression)
+
+[`45bd7a8f`](https://github.com/DotairZee/zeetures/commit/45bd7a8f17d9f673c236a44e64a3873c43fd7296)
+
+A player's newly hatched baby was at full Hunger within minutes on 0.61.0,
+and creatures seemed to ignore their drives. Since e39f12ac (0.60.0) every
+creature saw most food as out of reach: SeenAgent's new `eatable` field was
+added between `edible` and `reachable`, and CreatureAI filled the struct
+from a list of values in order, so `reachable` went into `eatable` and
+`activatable` (C2's attribute 4, which most food lacks) into `reachable`.
+
+Found by bisecting 0.59.0 to 0.61.0 on ZH-FAM (two 5-minute copies of Home
+each, the share of creatures hungry at the census): 0.59.0 16%, 22%, 13%;
+every commit up to b86eacf1 12-18%; e39f12ac 38%, 42%; 0.61.0 35%, 34%.
+OPENC2E_EAT_UNREADY, which turns the new check off, did not help, as the
+shifted fields were the fault.
+
+- `eatable` now comes after the fields given in order, and CreatureAI sets
+  every field by name.
+- Fixed: 15% and 11% hungry; bites that fed 199 and 214 in 5 minutes
+  (about 27 before).
+- What a creature notices of each kind passes over food that cannot be
+  eaten yet when anything else of that kind is in sight (an unripe fruit
+  nearest no longer hides a ripe one a little farther off).
+- Developer aid: OPENC2E_WATCH_EATABLE says, once per kind, why food with a
+  food scent is not offered to eat.
+
+#### Weather: snowbank ramps lead on and off both frozen seas
+
+[`ff70f02b`](https://github.com/DotairZee/zeetures/commit/ff70f02bae9df4dd712977e7a4b51429a4fc6205)
+
+A video of norns stuck on the east sea's ice (owner, 2026-12-03: "make some
+kind of slope for them to walk onto and off of land ... check this for both
+seas"). Checked both:
+
+- East sea: the east dock's end (room 13, floor 669) stood 24 px above the
+  ice (room 140, 693), too high to step up; its far end meets the volcano's
+  foot and the beach (rooms 233, 143) level.
+- West sea: its east shore (room 3) is level with the ice; at its west end
+  the shore below (room 128, 720) stood 38 px under the ice's edge (room
+  133, 682).
+
+While the seas are frozen, those floors rise into slopes (room 140 from 669
+at the dock to the ice; room 128 up to 682 at the ice's edge), and a bank
+of snow is drawn under each, behind creatures; thawed, the floors are put
+back. OPENC2E_WATCH_RAMPS prints where the drifts are drawn.
+
+#### Medicine cabinet: no minute's rest after a dose
+
+[`726c8d42`](https://github.com/DotairZee/zeetures/commit/726c8d426c78dd2239119fa38204f21f3d4c18ed)
+
+The owner found the cooldown unnecessary (2026-12-03). The cabinet is now
+ready again as soon as the dose is out (the 3 seconds the tray lights),
+where it rested for a minute with its lamp amber. Help updated.
+
+#### Pictures: a frame a picture lacks is empty, not read from past its end
+
+[`fb28345c`](https://github.com/DotairZee/zeetures/commit/fb28345c821170ae1535d784600a03ef91d62fa1)
+
+A player's game closed while they talked to an ettin (2026-12-02; their
+crash dump, 0.59.0 on Windows): View &gt; ToolTips for Objects, finding what
+was under the hand (World::partAt), asked a picture for the width of a frame
+it did not have; creaturesImage::width read past the end of its frames, and
+the garbage there threw an uncaught exception. The dump could not show which
+picture (the calls between were inlined).
+
+creaturesImage::width, height, and transparentAt now treat a frame the
+picture lacks as empty (0 x 0, see-through), and the log says once per
+picture which one it was and which frame was asked for, so the next report
+names it.
+
+#### Water: drowning takes about 3 minutes, with suffocation rising throughout
+
+[`54b6ba12`](https://github.com/DotairZee/zeetures/commit/54b6ba12016a9e49f6b22d6aaa18ce3aedad34a9)
+
+The owner (2026-12-03) wanted drowning in about 3 minutes, with suffocation
+"slowly rising over those three minutes"; a player had held a norn under for
+over five minutes and seen nothing (the breath held for 5 minutes, all of it
+showing no change).
+
+- The breath held under water lasts 80 seconds (800 ticks), not 5 minutes;
+  the oxygen then lasts about a minute and a half.
+- From the moment it goes under, its Suffocation chemical (15) and drive
+  (14) rise steadily, full at 3 minutes (1800 ticks under water without a
+  break), where the genome raised them only once its oxygen was gone, and
+  let them fall while it lay unconscious. Out of the water, the genome's own
+  again.
+- Tested with the player's norn, Foxy (9ZJJ), held in the sea by the hand:
+  suffocation 5 at 10 s, 119 at 1.5 min, 232 at 2.8 min; out of breath at
+  1.4 min; unconscious at about 2.8 min (OPENC2E_TEST_DUNK, which now also
+  prints the Suffocation chemical).
+
+Also the snow haze's side edges dither away over 400 px, not 200 (owner:
+"a greater distance").
+
+#### Weather: the snow haze's side edges dither away over 200 px
+
+[`4c06fd5b`](https://github.com/DotairZee/zeetures/commit/4c06fd5b81435ed4ae46f6567532e1958e8318cf)
+
+The haze's left and right edges looked too stark (owner, 2026-12-03, in
+Eden's valley under the long rope bridge: at the big waterfall's cliff and
+at the stone arches). It spread sideways from deeper columns over only
+64 px, and ended at the owner's line by the arches over 12 px. Both now
+dither away over 200 px. The sideways spread is worked out a row at a
+time, a pass each way falling off by 1/200 a column, so the wider fade
+costs less than the old one.
+
+#### Water: the drowning test aid can hold a creature in the hand
+
+[`014bfd16`](https://github.com/DotairZee/zeetures/commit/014bfd16af1488b6bfea9af3d40b197334fbf7bc)
+
+OPENC2E_TEST_DUNK=N,hand,x,y holds the creature the hand carries (one
+imported with OPENC2E_TEST_IMPORT_CREATURE: the importer puts it in the
+hand) at x,y from tick N on. A player's norn, Foxy (9ZJJ), held so in the
+sea: out of breath at 5 minutes, suffocating at 5.8, unconscious at 6.7.
+
+#### Art: old C1 norns' faces sit where the game's old heads did
+
+[`337baafb`](https://github.com/DotairZee/zeetures/commit/337baafb1c335b741b62c4f7a1a4f8218fa9af5d)
+
+Old and senile faces were placed by fitting the adult's eyes to the old
+normal face's, which old-age glasses, brows, and hair threw off: some sat
+2-7 px off center on the body (owner, 2026-12-03). The game drew its old
+heads as a younger set moved by a fixed offset (65-96% of the old normal
+face's pixels identical): the adult's for Brown Mouse, White Haired Pixie,
+and Horse, the child's for Purple Mountain, Forest, and Ron. Every old
+face toward the camera is now that younger set's (the owner's new faces as
+made for it), moved by the same offset, with nothing scaled.
+
+#### Agent Injector: "Into the hand" puts new objects in the hand
+
+[`89a9bb6f`](https://github.com/DotairZee/zeetures/commit/89a9bb6f7e4a382f7194c33bb4d58c671ea2cc25)
+
+Objects added from the injector usually put themselves by the incubator,
+where C2's objects without a place of their own go (the cheese, the
+freeze gun, the flying saucer). With "Into the hand" ticked beside Add to
+world (owner, 2026-12-03), the hand picks up the new object instead, as a
+right-click would (its pickup event); one that puts itself somewhere of
+its own, far from the incubator (the Stone of Ancient Knowledge, the
+Anteater, the wasps' nests), stays there. If the hand already holds
+something, the object stays by the incubator and the injector says so.
+Kept in settings.txt ("injector-into-hand").
+
+Tested: Cheese came to the hand; the Stone of Ancient Knowledge stayed at
+its place (OPENC2E_TEST_INJECT with OPENC2E_TEST_INTO_HAND).
+
+#### Water: the drowning test aid can drop a norn and let it go
+
+[`7cb6d1ec`](https://github.com/DotairZee/zeetures/commit/7cb6d1ecdc8e431a112867c56a1604aa0b4165af)
+
+OPENC2E_TEST_DUNK=N,drop puts the first living norn that does not breathe
+water in the middle of the biggest sea room once and lets it go
+(N,drop,x,y: at x,y), and prints every 100 ticks where it is, its head's
+and feet's rooms and their types, breath held, air sense, air, oxygen,
+suffocation, and ATP. (Held in the sea, a norn falls unconscious about 6.5
+minutes in; let go in Home's sea, the airlock or a seabed jump pad had it
+out of the water within 3 to 4 minutes.)
+
+#### Art: old C1 norns show the sheet's faces from the front, every expression
+
+[`65945947`](https://github.com/DotairZee/zeetures/commit/6594594700e4cb0b959a6a062ca77a11624dbc68)
+
+The owner's sheet holds every face toward the camera: normal, happy, sad,
+and angry as the game draws the adult's, surprised and sleepy as the owner
+redrew them. Old and senile C1 norns still showed the game's old-age art
+for the normal, happy, sad, and angry faces (owner, 2026-12-03: "you're
+still using the stock sprite for the normal face"). Now every front face
+of the old (eyes open and shut) is the adult's, carried over as the
+sleepy one is, and grayed with the whole creature; the Brown Mouse male's
+angry faces come unboxed. Side and back views keep the game's art.
+
+#### Water: a test aid for drowning, and why a creature counts as amphibious
+
+[`166a562e`](https://github.com/DotairZee/zeetures/commit/166a562eb67af439cf8190054ca8c16a40fead3e)
+
+- OPENC2E_TEST_DUNK=N holds the first living norn in the middle of the
+  world's biggest sea room from tick N on and prints its breath, air,
+  oxygen, suffocation drive, and ATP every 200 ticks.
+- The note at load for a creature that breathes water now says why (the
+  emitter that makes its air, or that nothing reads the air sense) and its
+  looks' breeds, part by part.
+
+#### Art: old and senile C1 norns are grayed whole, not only their new faces
+
+[`2712882d`](https://github.com/DotairZee/zeetures/commit/2712882d098a88d49401f1a5a3ca7a4386974c95)
+
+Grayed new faces on a creature in its own colors looked wrong (owner,
+2026-12-03: "just looks wrong with only the head"). A C1 norn whose head
+has the owner's new faces (madeart's c1FacesMade, by the head's breed) is
+now muted whole when old or senile, as far as the senile tint goes (0.55
+gray, 0.08 lift), in place of the lighter old tint the Brown Mouse, White
+Haired Pixie, and Horse had; the senile get the senile tint on top, as
+every creature does. The faces are no longer grayed on their own.
+
+#### Kit windows: kits and their lists no longer open under one another
+
+[`f65082a2`](https://github.com/DotairZee/zeetures/commit/f65082a24ddc94c77e5a62a324d47837cecadf8c)
+
+A player's video of kits in their own windows (experimental) showed three
+layering faults; the first two are in how Dear ImGui hands windows to the
+OS (externals/imgui/imgui.cpp, marked "openc2e").
+
+- A kit inside the game window is drawn in the game's own OS window, under
+  every kit that has a window of its own. One of those moved over it hid
+  it, and clicking it could not bring it back in front (the Health Kit
+  vanished under the Observation Kit). Now, while a kit with its own window
+  is behind it and overlaps it, it gets its own window too, so the OS keeps
+  the order the player chose; once nothing overlaps, it goes back in.
+- A creature list, Columns... list, menu, or tooltip that leaves a kit is
+  an OS window of its own, which could open under that kit or another one
+  (the Mind Kit's list showed only its last two creatures). They now stay
+  on top until closed.
+- A kit window kept for reuse is cleared before it is put away: a reused
+  window showed the last kit it held for a moment (the Observation Kit's
+  columns where the Health Kit was opening).
+- Tests: KitWindows (stand-in OS windows); both fail without the fix.
+
+#### Keys: shortcuts the player chooses, in File &gt; Preferences &gt; Keys
+
+[`1fc71be2`](https://github.com/DotairZee/zeetures/commit/1fc71be20723972f5a49ead0ee4846a17505f264)
+
+A player asked for customizable shortcuts. Each row of the Keys tab is a
+key and the action it does; click the key to press a new one, click the
+action to choose another from a short, searchable list grouped as World,
+View, Creatures, Hand, and Kits (each action shows the keys it already
+has). Add a shortcut, remove one (x), or go back to the usual keys. The
+list scrolls past eight rows. Kept in settings.txt ("shortcuts").
+
+- A letter or number on its own, or with Shift, is never a shortcut: it is
+  the hand's speech (the tab refuses it and says to hold Ctrl). Arrow keys,
+  Return, Backspace, and Escape keep their jobs.
+- Space on its own pauses and plays the world, unless the hand is typing a
+  speech bubble; its letter then does not start one.
+- The usual keys are the old fixed ones: Ctrl+S save, Ctrl+R say again,
+  Ctrl+0 actual size, F1 Help, F12 full screen; the menus show whichever
+  key is chosen.
+- While a window has the keyboard the shortcuts still work (not Space,
+  which presses buttons there; while a box is typed in, only F1-F12).
+- About: Caitlin Koi, lead playtester.
+
+#### Art: old C1 norns' sleepy face with eyes shut is the new one too
+
+[`fd5ee409`](https://github.com/DotairZee/zeetures/commit/fd5ee40982cc2d1388ca97216600622f544c60eb)
+
+The owner's sheet left the sleepy face with its eyes shut (frame 118) as
+it was, so the old and senile kept the game's old-age art there (white
+hair, and the breed's own colors) while every other new face was the
+owner's, grayed. For the old, frame 118 is now the adult's sleepy-shut
+face, carried over at the scale and place of the sleepy-open one (108)
+and grayed the same way. Babies and children are unchanged.
+
+#### Tests: Comfort.HurtFadesIt allows a millionth at the cut-off
+
+[`d0f743d1`](https://github.com/DotairZee/zeetures/commit/d0f743d177287f27cb02644b908a5cc5746a8fe6)
+
+The 32-bit Linux build still failed it after a6c18a1d (1.79e-8 for
+familiarity(20, 0.1, 0.06)): GCC's x87 arithmetic may keep the constant
+0.06f at extended precision while the harm passed in is rounded to a
+float, so harm &gt;= 0.06f is false by a hair. A trace that small gives no
+comfort in play; the test now allows up to 1e-6 there.
+
+#### Places: a name that is already a place moves that place
+
+[`20cb4cda`](https://github.com/DotairZee/zeetures/commit/20cb4cda3c810898e1162e901926ac36e34612a7)
+
+A player saved a favorite place again under its own name to move it, got
+two "Quarantine" places, and the Places list stopped with Dear ImGui's
+"conflicting ID" error (two items with one label).
+
+- The Places list and Camera &gt; Remove Favourite Place tell their items
+  apart by slot, so equal names no longer clash.
+- Add Favourite Place: a name that is already a place's (case and spaces
+  at the ends aside) moves that place to the view; the window says so as
+  the name is typed, and always says where places are removed.
+- With all six places named, the star and the menu item still open the
+  window, to move one by its name; a new name is refused there with the
+  reason.
+- Help: how to move a place.
 
 ## Version 0.61.0
 
