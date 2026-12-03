@@ -323,6 +323,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/potion_lift.cpp
 	src/openc2e/madeart/head_box.cpp
+	src/openc2e/madeart/c1_faces.cpp
 	src/openc2e/madeart/cavepath.cpp
 	src/openc2e/madeart/cave_ramp.cpp
 	src/openc2e/madeart/stream_bed.cpp

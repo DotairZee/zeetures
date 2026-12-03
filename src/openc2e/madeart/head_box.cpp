@@ -6,7 +6,8 @@
 // rectangle round his head (owner, 2026-11-29: "fix this box for the actual
 // sprites in-game"). Made from the player's own copy whenever the game asks
 // for the picture, in its place; every other frame is the game's, pixel for
-// pixel. (The rest of the C1 expressions work stays where it is.)
+// pixel. (madeart/c1_faces.cpp registers a03a: the unboxed frames and the
+// owner's new faces.)
 
 #include "MadeArt.h"
 
@@ -99,15 +100,15 @@ void unbox(Rgba& a) {
 			}
 }
 
-std::vector<Rgba> unboxed(const std::string& name) {
+} // namespace
+
+// the game's head picture, unboxed: a03a, made by madeart/c1_faces.cpp,
+// which also puts in the owner's new faces
+std::vector<Rgba> unboxedHead(const std::string& name) {
 	std::vector<Rgba> frames = gameSprite(name);
 	for (Rgba& f : frames)
 		unbox(f);
 	return frames;
 }
-
-} // namespace
-
-static Register a03a("a03a", [] { return unboxed("a03a"); }, true);
 
 } // namespace MadeArt
