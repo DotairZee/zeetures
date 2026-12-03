@@ -1100,6 +1100,14 @@ MindPerception oldCreature::buildPerception() {
 			activatable = true;
 		SeenAgent sa{(int)i, a, std::hypot(ax - cx, ay - cy), ax, ay, edibleNow(a.get()), reachable, activatable};
 		sa.carryable = engine.version > 2 || (a->attr & 1); // C2 attr 1: creatures may pick it up
+		// Food that cannot be eaten as it is now is not offered to the mind to
+		// eat (OPENC2E_EAT_UNREADY: offered as before, for comparison). It no
+		// longer smelled of food, but eating was still pleasant, so creatures
+		// bit our bushes' unripe fruit 100-128 times a 10-minute Full copy for
+		// nothing (2026-12-02)
+		static const bool eatUnready = devenv("OPENC2E_EAT_UNREADY") != nullptr, ignoreTouch = devenv("OPENC2E_IGNORE_TOUCH") != nullptr;
+		if (engine.version <= 2 && !eatUnready && !dynamic_cast<CreatureAgent*>(a.get()))
+			sa.eatable = !(a->c2touch >= 0 && !(a->c2touch & 64) && !ignoreTouch) && !(edibleScent(a.get()) > 0.0f && sa.edible <= 0.0f);
 		// a teaching machine: how many of its words are still new to it
 		if (auto* bb = dynamic_cast<Blackboard*>(a.get()); bb && activatable && engine.version == 2) {
 			int n = 0, unknown = 0;

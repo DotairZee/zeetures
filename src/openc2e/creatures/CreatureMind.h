@@ -53,6 +53,10 @@ struct SeenAgent {
 	float distance; // between centres, in world pixels
 	float x = 0, y = 0; // the agent's centre, in world pixels
 	float edible = 0; // scent: how nourishing its eat script is, 0-1 (see edibleScent)
+	// it can be eaten as it is now: false for food that cannot be yet or any
+	// more (our fruit still on the bush, a fruit past its feeding poses, a core
+	// or shell, an empty honey pot) and for what C2 marks as not to be eaten
+	bool eatable = true;
 	bool reachable = true; // overlaps the creature's height, so walking can reach it
 	bool activatable = true; // its attributes let it be activated (C1/C2 attr 4)
 	bool carryable = true; // creatures may pick it up (C1/C2 attr 1)
