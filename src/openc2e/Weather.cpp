@@ -2489,11 +2489,18 @@ const IceLink EDEN_ICE[] = {
 const unsigned int EDEN_SEA_WATER[] = {148, 151, 152, 131, 136, 137}; // the water just under the ice
 const unsigned int EDEN_ICE_AIR[] = {140, 141, 142, 215, 133}; // the rooms whose floor is the ice
 bool s_seaFrozen = false, s_iceApplied = false;
+bool s_rampsApplied = false; // (the snowbank ramps, below, are in place)
 unsigned int s_frostFullAt = 0; // world tick the frost first stood full in this cold snap
 
 bool edenSeas() {
 	auto r140 = world.map->getRoom(140), r215 = world.map->getRoom(215);
-	return r140 && r215 && r140->x_left == 6565 && r140->y_left_floor == 693 && r215->x_left == 410 && r215->y_left_floor == 682;
+	// (room 140's west end is raised to the dock's height, 669, while its
+	// snowbank ramp is in place: checking for 693 alone, the seas were no
+	// longer known once they froze, so they never thawed and their doorways
+	// into the water stayed shut: creatures walked on open water and were
+	// held at the east dock's end; owner's video, 2026-12-03)
+	const unsigned int left140 = s_rampsApplied ? 669 : 693;
+	return r140 && r215 && r140->x_left == 6565 && r140->y_left_floor == left140 && r215->x_left == 410 && r215->y_left_floor == 682;
 }
 
 // creatures in the water under the ice: onto the ice above them
@@ -2632,8 +2639,6 @@ struct IceRamp {
 };
 const IceRamp EDEN_RAMPS[] = {{140, true, 669}, {128, false, 682}};
 std::vector<std::pair<unsigned int, unsigned int>> s_rampWas; // each ramp room's floor before (left, right)
-bool s_rampsApplied = false;
-
 void setRamps(bool frozen) {
 	if (frozen == s_rampsApplied)
 		return;
@@ -2650,8 +2655,10 @@ void setRamps(bool frozen) {
 					r.leftEnd ? (unsigned int)r.to : room->y_left_floor, r.leftEnd ? room->y_right_floor : (unsigned int)r.to);
 				fmt::print("* Weather: a snowbank in room {}: its floor {}-{} now {}-{}\n", r.room, s_rampWas.back().first, s_rampWas.back().second, room->y_left_floor, room->y_right_floor);
 			}
-		} else if (room && i < s_rampWas.size() && s_rampWas[i].first)
+		} else if (room && i < s_rampWas.size() && s_rampWas[i].first) {
 			room->setBounds(room->x_left, room->x_right, room->y_left_ceiling, room->y_right_ceiling, s_rampWas[i].first, s_rampWas[i].second);
+			fmt::print("* Weather: the snowbank in room {} gone: its floor {}-{} again\n", r.room, room->y_left_floor, room->y_right_floor);
+		}
 		i++;
 	}
 }
@@ -2731,6 +2738,8 @@ void seaIceTick() {
 void stage2Reset() {
 	s_puddle = s_frost = 0;
 	s_seaFrozen = s_iceApplied = false;
+	s_rampsApplied = false; // (a world loaded has its map's own floors)
+	s_rampWas.clear();
 	s_frostFullAt = s_doorsAt = 0;
 	s_rainbowFrom = s_rainbowUntil = 0;
 	s_rainbowSeen.clear();
