@@ -462,7 +462,7 @@ static const std::vector<Mixture>& mixtures() {
 }
 
 // The player's own mixtures (owner, 2026-12-03: "whatever chemical mixture
-// we want", and savable): made on the Syringe's "Your own" page, listed
+// we want", and savable): made on the Syringe's "Custom" page, listed
 // under "Yours" with the game's, kept in the user data folder's
 // my-mixtures.txt in the game's own ChemMixtures layout (name|description|
 // red|green|blue|chemical|amount|...), for every world.
@@ -513,10 +513,10 @@ static void SyringePage() {
 	if (!KitNeedsCreature())
 		return;
 	c2Creature* c = KitCreature();
-	static int mode = 0; // 0 a mixture, 1 one chemical, 2 your own
+	static int mode = 0; // 0 a mixture, 1 one chemical, 2 custom
 	static int mix = 0, group = 0, chem = 99, amount = 50;
 	static std::string message;
-	// your own: the mixture being made
+	// custom: the mixture being made
 	static Mixture draft{"", "", IM_COL32(150, 210, 255, 255), {}};
 	static char draftName[64] = "";
 	testChemGroup(group, &mode);
@@ -611,7 +611,7 @@ static void SyringePage() {
 	ImGui::SameLine();
 	ImGui::RadioButton("One chemical", &mode, 1);
 	ImGui::SameLine();
-	ImGui::RadioButton("Your own", &mode, 2);
+	ImGui::RadioButton("Custom", &mode, 2);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Make a mixture of any chemicals, in any amounts, and save it to use again");
 	// (the "?" to the Chemicals help: here for a mixture, beside the group
@@ -620,8 +620,8 @@ static void SyringePage() {
 		KitHelpSign("Chemicals");
 	const auto& groups = KitChemicalGroups();
 	// a chemical list to choose from, by group (one chemical, and your own)
-	auto chemicalChooser = [&](const char* id, int& chosen, float height) {
-		ImGui::SetNextItemWidth(160);
+	auto chemicalChooser = [&](const char* id, int& chosen, float height, float width) {
+		ImGui::SetNextItemWidth(std::min(160.0f, width - 80));
 		if (!groups.empty() && ImGui::BeginCombo(fmt::format("##group{}", id).c_str(), groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
 			for (size_t g = 0; g < groups.size(); g++)
 				if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
@@ -631,7 +631,7 @@ static void SyringePage() {
 		ImGui::SameLine();
 		sortByNameCheckbox(fmt::format("sort{}", id).c_str());
 		bool picked = false;
-		if (!groups.empty() && ImGui::BeginListBox(fmt::format("##list{}", id).c_str(), ImVec2(330, height))) {
+		if (!groups.empty() && ImGui::BeginListBox(fmt::format("##list{}", id).c_str(), ImVec2(width, height))) {
 			for (int ch : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
 				if (ch == 0)
 					continue;
@@ -685,7 +685,7 @@ static void SyringePage() {
 			}
 		}
 	} else if (mode == 1) {
-		chemicalChooser("one", chem, 120);
+		chemicalChooser("one", chem, 120, 330);
 		ImGui::SetNextItemWidth(250);
 		ImGui::SliderInt("Amount", &amount, 1, 255);
 	} else {
@@ -719,7 +719,8 @@ static void SyringePage() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Take this chemical out");
 				if (choosing == (int)i && ImGui::BeginPopup("pick")) {
-					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f))
+					// (only as wide as the names need: owner, 2026-12-03)
+					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f, 240))
 						ImGui::CloseCurrentPopup();
 					ImGui::EndPopup();
 				}
