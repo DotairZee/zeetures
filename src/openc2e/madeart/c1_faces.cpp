@@ -2,8 +2,8 @@
 // 4; stages 0, 1, 3 and 5): the owner's new surprised and sleepy faces
 // toward the camera (owner, 2026-12-02; frames 88, 98 and 108: surprised
 // with eyes open and shut, sleepy with eyes open; for the old, every face
-// toward the camera, from the adult's). Every other frame is the game's,
-// pixel for pixel.
+// toward the camera, from the younger set the game drew its old heads
+// from). Every other frame is the game's, pixel for pixel.
 //
 // The faces come from art/c1_faces_embed.py (c1_faces_data.inc), which
 // keeps only what the owner drew: each new frame is pieces of the game's
@@ -186,28 +186,52 @@ std::vector<Px> facesOf(const std::string& name) {
 			}
 		}
 		frames[p.frame] = f;
-		// Old age: every face toward the camera is the sheet's (the adult's:
-		// normal, happy, sad and angry as the game draws them, surprised and
-		// sleepy as the owner did), carried over as the sleepy one (108) is,
-		// so the old show none of the game's old-age art from the front
-		// (owner, 2026-12-02: "replace the old face sprites with my new ones
-		// across all sexes and expressions"; 2026-12-03: the normal face
-		// was still the game's). The Brown Mouse male's angry faces (68, 78)
-		// come unboxed (head_box.cpp).
-		if (name[2] == '5' && p.frame == 108 && p.carry[0]) {
-			std::vector<Px> unboxed;
-			if (name == "a05a")
-				for (const Rgba& r : unboxedHead("a03a"))
-					unboxed.push_back(to565(r));
-			for (int e = 0; e < 6; e++)
-				for (int shut : {0, 10}) {
-					int fr = e * 20 + 8 + shut;
-					if (fr == 88 || fr == 98 || fr == 108)
-						continue; // (the owner's, made above)
-					const Px& src = !unboxed.empty() && (fr == 68 || fr == 78) ? unboxed[fr] : adult[fr];
-					frames[fr] = carried(src, p.carry[0], p.carry[1], p.carry[2], std::max(p.w, game[fr].w), std::max(p.h, game[fr].h));
-				}
-		}
+	}
+	// Old age: every face toward the camera is the younger set's the game
+	// drew the old heads from, at the same offset (old = younger moved by
+	// dx, dy; 65-96% of the old normal face's pixels identical): the
+	// adult's for Brown Mouse, White Haired Pixie and Horse, the child's for
+	// Purple Mountain, Forest and Ron; the owner's new faces as made for
+	// that set. So the old show the sheet's faces, not the game's old-age
+	// art (owner, 2026-12-02: "replace the old face sprites with my new
+	// ones across all sexes and expressions"), placed exactly where the old
+	// set's body data expects its face (owner, 2026-12-03: some sat off
+	// center when fitted by the eyes), with nothing scaled. The Brown Mouse
+	// male's angry faces (68, 78) come unboxed (head_box.cpp).
+	if (name[2] == '5') {
+		struct Source {
+			char slot, sex;
+			int stage, dx, dy;
+		};
+		static const Source sources[] = {{'a', '4', 3, 1, 1}, {'a', '0', 3, -2, -11}, {'b', '4', 3, 0, -2}, {'b', '0', 3, -9, 0}, {'c', '4', 3, -1, 0}, {'c', '0', 3, 0, 0},
+			{'e', '4', 1, 0, 0}, {'e', '0', 1, 0, 0}, {'f', '4', 1, 0, 0}, {'f', '0', 1, 0, 0}, {'g', '4', 1, 0, 0}, {'g', '0', 1, 1, 0}};
+		const Source* src = nullptr;
+		for (auto& sc : sources)
+			if (sc.slot == name[3] && sc.sex == name[1])
+				src = &sc;
+		if (!src)
+			return out;
+		std::string youngName = std::string("a") + name[1] + (char)('0' + src->stage) + name[3];
+		std::vector<Px> young = facesOf(youngName);
+		if (young.empty())
+			return out;
+		std::vector<Px> unboxed;
+		if (youngName == "a03a")
+			for (const Rgba& r : unboxedHead("a03a"))
+				unboxed.push_back(to565(r));
+		for (int e = 0; e < 6; e++)
+			for (int shut : {0, 10}) {
+				int fr = e * 20 + 8 + shut;
+				const Px& from = !unboxed.empty() && (fr == 68 || fr == 78) ? unboxed[fr] : young[fr];
+				Px f;
+				f.w = std::max(game[fr].w, from.w + src->dx);
+				f.h = std::max(game[fr].h, from.h + src->dy);
+				f.v.assign(size_t(f.w) * f.h, 0);
+				for (int y = 0; y < f.h; y++)
+					for (int x = 0; x < f.w; x++)
+						f.v[size_t(y) * f.w + x] = from.at(x - src->dx, y - src->dy);
+				frames[fr] = f;
+			}
 	}
 	out = frames;
 	return out;
