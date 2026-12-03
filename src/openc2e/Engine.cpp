@@ -2260,6 +2260,14 @@ void Engine::handleTypedLetter(char32_t u) {
 	bool prints = u >= 0x20 && u != 0x7F && !(u >= 0x80 && u < 0xA0);
 	if (!prints)
 		return;
+	// Space that was a shortcut (pause and play), and letters while a key is
+	// being chosen in Preferences, are not speech
+	if (u == ' ' && swallowSpace) {
+		swallowSpace = false;
+		return;
+	}
+	if (Openc2eImgui::CapturingShortcut())
+		return;
 	// the game's scripts get the letter in Windows-1252, when it has one
 	int translated_char = (int)u;
 	try {
@@ -2310,45 +2318,35 @@ void Engine::handleRawKeyUp(BackendEvent& event) {
 	}
 }
 
-// C2's Ctrl shortcuts; true if the key was one
+// a Ctrl shortcut (File > Preferences > Keys: Ctrl+S saves, Ctrl+R says
+// again, unless the player chose others); true if the key was one
 bool Engine::ctrlShortcut(int key) {
 	if (version != 2)
 		return false;
-	// Ctrl+S saves the world, as players expect (a player's stream,
-	// 2026-11-30: "Pressing control S doesn't save the game"; it repeated
-	// speech, as in C2's manual, until the owner moved that to Ctrl+R,
-	// 2026-12-02), at most once a second (a key held down repeats)
-	if (key == OPENC2E_KEY_S) {
-		static unsigned int saved = 0;
-		static bool any = false;
-		if (!any || world.tickcount - saved >= 10 || world.tickcount < saved) {
-			any = true;
-			saved = world.tickcount;
-			Openc2eImgui::SaveWorldNow();
-		}
-		return true;
-	}
-	// Ctrl+R says the last thing typed again, at most twice a second
-	if (key == OPENC2E_KEY_R) {
-		static unsigned int said = 0;
-		if (world.tickcount - said >= 5 || world.tickcount < said) {
-			said = world.tickcount;
-			handSaysAgain();
-		}
-		return true;
-	}
-	return false;
+	return Openc2eImgui::RunShortcut(key, true, false);
 }
 
 void Engine::handleRawKeyDown(BackendEvent& event) {
-	// C1/C2: Ctrl+0 shows the world at its actual size
-	if (version <= 2 && event.key == OPENC2E_KEY_0 && get_backend()->keyDown(OPENC2E_KEY_CTRL))
-		setZoom(1.0f);
-	// C1/C2: F12 switches full screen on and off
-	if (version <= 2 && event.key == OPENC2E_KEY_F12)
-		get_backend()->setFullscreen(!get_backend()->isFullscreen());
-	if (get_backend()->keyDown(OPENC2E_KEY_CTRL) && ctrlShortcut(event.key))
-		return;
+	swallowSpace = false;
+	if (version == 2) {
+		// the player's shortcuts (File > Preferences > Keys: Ctrl+S, Ctrl+R,
+		// Ctrl+0, F1, F12 and Space to pause, unless changed); a letter or
+		// number alone is never one, it is the hand's speech, nor Space while
+		// the hand types a speech bubble
+		bool ctrl = get_backend()->keyDown(OPENC2E_KEY_CTRL), shift = get_backend()->keyDown(OPENC2E_KEY_SHIFT);
+		if (Openc2eImgui::RunShortcut(event.key, ctrl, shift)) {
+			// (Space's own letter, which follows, would start a speech bubble)
+			swallowSpace = event.key == OPENC2E_KEY_SPACE;
+			return;
+		}
+	} else {
+		// C1: Ctrl+0 shows the world at its actual size; F12 switches full
+		// screen on and off
+		if (version <= 2 && event.key == OPENC2E_KEY_0 && get_backend()->keyDown(OPENC2E_KEY_CTRL))
+			setZoom(1.0f);
+		if (version <= 2 && event.key == OPENC2E_KEY_F12)
+			get_backend()->setFullscreen(!get_backend()->isFullscreen());
+	}
 	switch (event.key) {
 		case OPENC2E_KEY_W:
 			w_down = true;

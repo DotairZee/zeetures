@@ -2,6 +2,8 @@
 
 #include "Camera.h"
 
+#include <string>
+
 namespace Openc2eImgui {
 
 int GetC2ToolBarHeight();
@@ -11,5 +13,17 @@ void SaveWorldNow();
 // how the interface moves the view to a place or creature: a glide with
 // Camera > Smooth Scrolling on, else a jump
 panstyle UiPanStyle();
+
+// The player's shortcuts (File > Preferences > Keys). RunShortcut does the
+// action of a key pressed over the world (Ctrl and Shift as held) and says
+// whether it was one; a letter or number alone is never one (speech), nor
+// Space while the hand types a speech bubble.
+bool RunShortcut(int key, bool ctrl, bool shift);
+// whether a key may be a shortcut at all
+bool ShortcutAllowed(int key, bool ctrl, bool shift);
+// a key is being chosen in Preferences: keys and letters do nothing else
+bool CapturingShortcut();
+// the key that does an action ("save"), as shown in the menus, or ""
+std::string ShortcutText(const char* action);
 
 } // namespace Openc2eImgui

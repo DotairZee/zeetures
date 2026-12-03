@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 #include <array>
 #include <functional>
 
@@ -367,6 +368,7 @@ static void DrawCitations() {
 static bool s_open_about = false;
 static bool s_prefs_open = false;
 static void DrawPreferences();
+static void ShortcutsInWindows();
 
 // Add Favourite Place (the Camera menu or the + by Places) opens the naming
 // popup on the menu bar's next draw
@@ -397,6 +399,7 @@ void SaveWorldNow() {
 
 // Items that openc2e can't do yet are shown grayed out, as C2 itself does.
 static void DrawC2MenuBar() {
+	ShortcutsInWindows();
 	static bool s_open_new_world = false;
 	static bool s_open_save_as = false;
 static std::string s_set_aside_error;
@@ -419,7 +422,7 @@ static bool s_set_aside_was_paused = false;
 			}
 			ImGui::EndMenu();
 		}
-		if (ImGui::MenuItem("Save World", "Ctrl+S", false, !engine.currentworlddir.empty()))
+		if (ImGui::MenuItem("Save World", ShortcutText("save").c_str(), false, !engine.currentworlddir.empty()))
 			SaveWorldNow();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs and objects. It also saves itself (Autosave, and when you quit).");
@@ -475,7 +478,7 @@ static bool s_set_aside_was_paused = false;
 			engine.zoomStep(1);
 		if (ImGui::MenuItem("Zoom Out", "Ctrl+Wheel", false, engine.zoom > 0.25f))
 			engine.zoomStep(-1);
-		if (ImGui::MenuItem(fmt::format("Actual Size ({:.0f}%)###actualsize", engine.zoom * 100).c_str(), "Ctrl+0", false, engine.zoom != 1.0f))
+		if (ImGui::MenuItem(fmt::format("Actual Size ({:.0f}%)###actualsize", engine.zoom * 100).c_str(), ShortcutText("actualsize").c_str(), false, engine.zoom != 1.0f))
 			engine.setZoom(1.0f);
 		ImGui::Separator();
 		if (ImGui::BeginMenu("Toolbars")) {
@@ -510,7 +513,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
 		ImGui::Separator();
-		if (ImGui::MenuItem("Full Screen", "F12", get_backend()->isFullscreen()))
+		if (ImGui::MenuItem("Full Screen", ShortcutText("fullscreen").c_str(), get_backend()->isFullscreen()))
 			get_backend()->setFullscreen(!get_backend()->isFullscreen());
 		ImGui::EndMenu();
 	}
@@ -671,6 +674,8 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextUnformatted("A fork of openC2e (from its commit dfcd46f2, 7 October 2026)");
 		ImGui::Text("Version %s (built %s)", OPENC2E_FORK_VERSION, __DATE__);
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
+		// (owner, 2026-12-03)
+		ImGui::TextUnformatted("Lead playtester: Caitlin Koi");
 		// (owner, 2026-11-15: "this build is a labor of love by an old fan";
 		// British spelling, as all the game's own text)
 		ImGui::TextUnformatted("A labour of love by an old fan.");
@@ -1769,6 +1774,450 @@ static void PrefCheck(const char* label, bool& v, const char* flag, const char* 
 		ImGuiUtils::SetTooltip("%s", tip);
 }
 
+// ---- shortcuts (File > Preferences > Keys) ----------------------------------
+// Keys the player chooses for actions (a player asked for customisable
+// shortcuts; owner's design, 2026-12-03). A letter or number on its own, or
+// with Shift, is never a shortcut: those are the hand's speech, so they need
+// Ctrl. Space on its own may be one (pause and play, by default), except
+// while the hand is typing a speech bubble. Arrow keys, Return, Backspace and
+// Escape keep their own jobs. Kept in settings.txt ("shortcuts",
+// "Ctrl+S=save;Space=pause;..."); without it, the usual keys below.
+namespace {
+
+struct KeyDef {
+	int code;
+	ImGuiKey imkey;
+	std::string name;
+};
+
+const std::vector<KeyDef>& keyDefs() {
+	static const std::vector<KeyDef> defs = [] {
+		std::vector<KeyDef> d;
+		for (int i = 0; i < 26; i++)
+			d.push_back({OPENC2E_KEY_A + i, (ImGuiKey)(ImGuiKey_A + i), std::string(1, (char)('A' + i))});
+		for (int i = 0; i < 10; i++)
+			d.push_back({OPENC2E_KEY_0 + i, (ImGuiKey)(ImGuiKey_0 + i), std::string(1, (char)('0' + i))});
+		for (int i = 0; i < 12; i++)
+			d.push_back({OPENC2E_KEY_F1 + i, (ImGuiKey)(ImGuiKey_F1 + i), fmt::format("F{}", i + 1)});
+		d.push_back({OPENC2E_KEY_SPACE, ImGuiKey_Space, "Space"});
+		d.push_back({OPENC2E_KEY_TAB, ImGuiKey_Tab, "Tab"});
+		d.push_back({OPENC2E_KEY_INSERT, ImGuiKey_Insert, "Insert"});
+		d.push_back({OPENC2E_KEY_DELETE, ImGuiKey_Delete, "Delete"});
+		d.push_back({OPENC2E_KEY_HOME, ImGuiKey_Home, "Home"});
+		d.push_back({OPENC2E_KEY_END, ImGuiKey_End, "End"});
+		d.push_back({OPENC2E_KEY_PAGEUP, ImGuiKey_PageUp, "Page Up"});
+		d.push_back({OPENC2E_KEY_PAGEDOWN, ImGuiKey_PageDown, "Page Down"});
+		d.push_back({OPENC2E_KEY_PAUSE, ImGuiKey_Pause, "Pause"});
+		return d;
+	}();
+	return defs;
+}
+
+const KeyDef* keyByCode(int code) {
+	for (auto& k : keyDefs())
+		if (k.code == code)
+			return &k;
+	return nullptr;
+}
+
+bool letterOrNumber(int code) {
+	return (code >= OPENC2E_KEY_A && code <= OPENC2E_KEY_Z) || (code >= OPENC2E_KEY_0 && code <= OPENC2E_KEY_9);
+}
+
+struct ActionDef {
+	const char* id;
+	const char* group;
+	const char* name;
+	std::function<void()> run;
+};
+
+void openKit(const char* id) {
+	if (IsC2KitAvailable(id))
+		OpenC2Kit(id);
+}
+
+const std::vector<ActionDef>& actionDefs() {
+	static const std::vector<ActionDef> defs = {
+		{"save", "World", "Save the world", [] {
+			 // (at most once a second: a key held down repeats)
+			 static unsigned int saved = 0;
+			 static bool any = false;
+			 if (!any || world.tickcount - saved >= 10 || world.tickcount < saved) {
+				 any = true;
+				 saved = world.tickcount;
+				 SaveWorldNow();
+			 }
+		 }},
+		{"pause", "World", "Pause and play", [] { world.paused = !world.paused; }},
+		{"faster", "World", "Faster", [] { engine.speed = std::clamp(std::round((engine.speed + 0.5f) * 10.0f) / 10.0f, 0.5f, 10.0f); }},
+		{"slower", "World", "Slower", [] { engine.speed = std::clamp(std::round((engine.speed - 0.5f) * 10.0f) / 10.0f, 0.5f, 10.0f); }},
+		{"zoomin", "View", "Zoom in", [] { engine.zoomStep(1); }},
+		{"zoomout", "View", "Zoom out", [] { engine.zoomStep(-1); }},
+		{"actualsize", "View", "Actual size", [] { engine.setZoom(1.0f); }},
+		{"fullscreen", "View", "Full screen", [] { get_backend()->setFullscreen(!get_backend()->isFullscreen()); }},
+		{"nextplace", "View", "Next favourite place", [] {
+			 static int last = -1;
+			 int n = (int)world.favoriteplaces.size();
+			 for (int k = 1; k <= n; k++) {
+				 int i = (last + k) % n;
+				 if (!world.favoriteplaces[i].name.empty()) {
+					 last = i;
+					 GoToFavoritePlace(i);
+					 return;
+				 }
+			 }
+		 }},
+		{"follow", "View", "Follow the selected creature", [] {
+			 if (engine.camera->trackedAgent() == world.selectedcreature)
+				 engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			 else if (world.selectedcreature)
+				 engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
+		 }},
+		{"nextcreature", "Creatures", "Select the next creature", [] { SelectNextCreature(); }},
+		{"sayagain", "Hand", "Say the last thing again", [] {
+			 // (at most twice a second)
+			 static unsigned int said = 0;
+			 if (world.tickcount - said >= 5 || world.tickcount < said) {
+				 said = world.tickcount;
+				 handSaysAgain();
+			 }
+		 }},
+		{"help", "Kits", "Help", [] { OpenHelpHere(); }},
+		{"hatchery", "Kits", "Hatchery", [] { if (IsHatcheryEnabled()) SetHatcheryOpen(true); }},
+		{"owners", "Kits", "Owner's Kit", [] { openKit("owners"); }},
+		{"health", "Kits", "Health Kit", [] { openKit("health"); }},
+		{"graveyard", "Kits", "Graveyard Kit", [] { openKit("graveyard"); }},
+		{"breeders", "Kits", "Breeder's Kit", [] { openKit("breeders"); }},
+		{"science", "Kits", "Science Kit", [] { openKit("science"); }},
+		{"mind", "Kits", "Mind Kit", [] { openKit("mind"); }},
+		{"observation", "Kits", "Observation Kit", [] { openKit("observation"); }},
+		{"chronicles", "Kits", "Chronicles Kit", [] { openKit("chronicles"); }},
+		{"ecology", "Kits", "Ecology Kit", [] { openKit("ecology"); }},
+	};
+	return defs;
+}
+
+const ActionDef* actionById(const std::string& id) {
+	for (auto& a : actionDefs())
+		if (id == a.id)
+			return &a;
+	return nullptr;
+}
+
+struct Binding {
+	int key = -1; // -1: not chosen yet
+	bool ctrl = false, shift = false;
+	std::string action;
+};
+
+std::string keyText(const Binding& b) {
+	const KeyDef* k = keyByCode(b.key);
+	if (!k)
+		return "(none)";
+	return std::string(b.ctrl ? "Ctrl+" : "") + (b.shift ? "Shift+" : "") + k->name;
+}
+
+const std::vector<Binding> kUsualKeys = {
+	{OPENC2E_KEY_S, true, false, "save"},
+	{OPENC2E_KEY_R, true, false, "sayagain"},
+	{OPENC2E_KEY_0, true, false, "actualsize"},
+	{OPENC2E_KEY_F1, false, false, "help"},
+	{OPENC2E_KEY_F12, false, false, "fullscreen"},
+	{OPENC2E_KEY_SPACE, false, false, "pause"},
+};
+
+std::vector<Binding>& bindings() {
+	static std::vector<Binding> b;
+	static bool loaded = false;
+	if (!loaded) {
+		loaded = true;
+		std::string t = readPlayerSetting("shortcuts");
+		if (t.empty()) {
+			b = kUsualKeys;
+		} else if (t != "none") {
+			size_t p = 0;
+			while (p < t.size()) {
+				size_t e = t.find(';', p);
+				std::string item = t.substr(p, e == std::string::npos ? std::string::npos : e - p);
+				p = e == std::string::npos ? t.size() : e + 1;
+				size_t eq = item.find('=');
+				if (eq == std::string::npos)
+					continue;
+				Binding nb;
+				std::string spec = item.substr(0, eq);
+				nb.action = item.substr(eq + 1);
+				for (;;) {
+					if (spec.rfind("Ctrl+", 0) == 0)
+						nb.ctrl = true, spec = spec.substr(5);
+					else if (spec.rfind("Shift+", 0) == 0)
+						nb.shift = true, spec = spec.substr(6);
+					else
+						break;
+				}
+				for (auto& k : keyDefs())
+					if (k.name == spec)
+						nb.key = k.code;
+				if (nb.key >= 0 && actionById(nb.action))
+					b.push_back(nb);
+			}
+		}
+	}
+	return b;
+}
+
+void saveBindings() {
+	std::string t;
+	for (auto& b : bindings())
+		if (b.key >= 0)
+			t += (t.empty() ? "" : ";") + keyText(b) + "=" + b.action;
+	writePlayerSetting("shortcuts", t.empty() ? "none" : t);
+}
+
+int s_capturing = -1; // the row waiting for its key
+std::string s_keysNote; // a refusal, or a key taken from another action
+
+} // namespace
+
+bool ShortcutAllowed(int key, bool ctrl, bool shift) {
+	if (!keyByCode(key))
+		return false;
+	// a letter or number alone, or with Shift, is the hand's speech
+	if (letterOrNumber(key) && !ctrl)
+		return false;
+	(void)shift;
+	return true;
+}
+
+bool CapturingShortcut() {
+	return s_capturing >= 0;
+}
+
+bool RunShortcut(int key, bool ctrl, bool shift) {
+	if (s_capturing >= 0)
+		return true; // (the key is being chosen in Preferences: nothing else)
+	if (!ShortcutAllowed(key, ctrl, shift))
+		return false;
+	// Space while the hand types a speech bubble is a space in the speech
+	if (key == OPENC2E_KEY_SPACE && !ctrl && !shift && world.focusagent)
+		return false;
+	for (auto& b : bindings())
+		if (b.key == key && b.ctrl == ctrl && b.shift == shift)
+			if (const ActionDef* a = actionById(b.action)) {
+				a->run();
+				return true;
+			}
+	return false;
+}
+
+std::string ShortcutText(const char* action) {
+	for (auto& b : bindings())
+		if (b.action == action && b.key >= 0)
+			return keyText(b);
+	return "";
+}
+
+// shortcuts while a window has the keyboard (the engine gets no keys then):
+// not Space (it presses buttons in windows); while a box is typed in, only
+// the function keys (F1 opened Help from a box before)
+static void ShortcutsInWindows() {
+	ImGuiIO& io = ImGui::GetIO();
+	if (s_capturing >= 0 || !io.WantCaptureKeyboard)
+		return;
+	for (auto& b : bindings()) {
+		const KeyDef* k = keyByCode(b.key);
+		if (!k || b.key == OPENC2E_KEY_SPACE)
+			continue;
+		if (io.WantTextInput && !(b.key >= OPENC2E_KEY_F1 && b.key <= OPENC2E_KEY_F12))
+			continue;
+		if (io.KeyCtrl == b.ctrl && io.KeyShift == b.shift && ImGui::IsKeyPressed(k->imkey, false))
+			if (const ActionDef* a = actionById(b.action)) {
+				a->run();
+				return;
+			}
+	}
+}
+
+static void DrawKeysPreferences() {
+	auto& rows = bindings();
+	const auto& acts = actionDefs();
+	// choosing a key: the next key pressed (Esc: keep the old one)
+	if (s_capturing >= (int)rows.size())
+		s_capturing = -1;
+	if (s_capturing >= 0) {
+		ImGuiIO& io = ImGui::GetIO();
+		Binding& r = rows[s_capturing];
+		if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+			if (r.key < 0)
+				rows.erase(rows.begin() + s_capturing);
+			s_capturing = -1;
+			s_keysNote.clear();
+		} else {
+			for (auto& k : keyDefs()) {
+				if (!ImGui::IsKeyPressed(k.imkey, false))
+					continue;
+				if (!ShortcutAllowed(k.code, io.KeyCtrl, io.KeyShift)) {
+					s_keysNote = fmt::format("{} on its own is for the hand's speech: hold Ctrl with it.", k.name);
+					break;
+				}
+				Binding nb = r;
+				nb.key = k.code, nb.ctrl = io.KeyCtrl, nb.shift = io.KeyShift;
+				s_keysNote.clear();
+				for (size_t j = 0; j < rows.size(); j++)
+					if ((int)j != s_capturing && rows[j].key == nb.key && rows[j].ctrl == nb.ctrl && rows[j].shift == nb.shift) {
+						const ActionDef* was = actionById(rows[j].action);
+						s_keysNote = fmt::format("{} was {}; it now does {}.", keyText(nb), was ? was->name : "?", actionById(nb.action)->name);
+						rows.erase(rows.begin() + j);
+						if ((int)j < s_capturing)
+							s_capturing--;
+						break;
+					}
+				rows[s_capturing] = nb;
+				s_capturing = -1;
+				saveBindings();
+				break;
+			}
+		}
+	}
+	ImGui::TextWrapped("Each key does the action beside it. Click a key to press a new one; click an action to choose another.");
+	// eight rows high; more scroll (owner: "scrollable beyond the height")
+	const float rowH = ImGui::GetFrameHeight() + ImGui::GetStyle().CellPadding.y * 2;
+	if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_ScrollY,
+			ImVec2(0, rowH * 9))) {
+		ImGui::TableSetupScrollFreeze(0, 1);
+		ImGui::TableSetupColumn("Key", ImGuiTableColumnFlags_WidthFixed, 120);
+		ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthFixed, 270);
+		ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 22);
+		ImGui::TableHeadersRow();
+		int remove = -1;
+		static int choosing = -1;
+		static char search[64] = "";
+		for (int i = 0; i < (int)rows.size(); i++) {
+			Binding& r = rows[i];
+			ImGui::PushID(i);
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			if (s_capturing == i) {
+				ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+				ImGui::Button("Press a key...", ImVec2(-FLT_MIN, 0));
+				ImGui::PopStyleColor();
+			} else if (ImGui::Button(keyText(r).c_str(), ImVec2(-FLT_MIN, 0))) {
+				s_capturing = i;
+				s_keysNote.clear();
+			}
+			ImGui::TableNextColumn();
+			const ActionDef* ad = actionById(r.action);
+			std::string label = ad ? fmt::format("{}: {}", ad->group, ad->name) : r.action;
+			// (developer aid: OPENC2E_KEYS_CHOOSE=row opens that row's chooser,
+			// for OPENC2E_KEYS_SHOT)
+			static int aidFrames = 0;
+			bool aidOpen = false;
+			if (i == 0)
+				aidFrames++;
+			if (const char* c = devenv("OPENC2E_KEYS_CHOOSE"))
+				aidOpen = aidFrames == 5 && atoi(c) == i;
+			if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0)) || aidOpen) {
+				choosing = i;
+				search[0] = 0;
+				ImGui::OpenPopup("Choose an action");
+			}
+			// (the chooser opens under the action it changes, and is short:
+			// owner, "way less tall")
+			ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y), ImGuiCond_Appearing);
+			if (choosing == i && ImGui::BeginPopup("Choose an action")) {
+				ImGui::SetNextItemWidth(300);
+				if (ImGui::IsWindowAppearing())
+					ImGui::SetKeyboardFocusHere();
+				ImGui::InputTextWithHint("##search", "Search the actions...", search, sizeof(search));
+				std::string q = search;
+				for (auto& c : q)
+					c = (char)std::tolower((unsigned char)c);
+				if (ImGui::BeginChild("actions", ImVec2(300, ImGui::GetTextLineHeightWithSpacing() * 8.5f))) {
+					const char* group = "";
+					for (int a = 0; a < (int)acts.size(); a++) {
+						std::string ln = acts[a].name;
+						for (auto& c : ln)
+							c = (char)std::tolower((unsigned char)c);
+						if (!q.empty() && ln.find(q) == std::string::npos)
+							continue;
+						if (strcmp(group, acts[a].group) != 0) {
+							group = acts[a].group;
+							ImGui::TextDisabled("%s", group);
+						}
+						// the keys it already has, beside it
+						std::string has;
+						for (auto& o : rows)
+							if (o.action == acts[a].id && o.key >= 0)
+								has += (has.empty() ? "" : ", ") + keyText(o);
+						ImGui::PushID(a);
+						if (ImGui::Selectable(fmt::format("  {}", acts[a].name).c_str(), r.action == acts[a].id, 0, ImVec2(200, 0))) {
+							r.action = acts[a].id;
+							choosing = -1;
+							saveBindings();
+							ImGui::CloseCurrentPopup();
+						}
+						if (!has.empty()) {
+							ImGui::SameLine(215);
+							ImGui::TextDisabled("%s", has.c_str());
+						}
+						ImGui::PopID();
+					}
+				}
+				ImGui::EndChild();
+				ImGui::EndPopup();
+			}
+			ImGui::TableNextColumn();
+			if (ImGui::SmallButton("x"))
+				remove = i;
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Remove this shortcut");
+			ImGui::PopID();
+		}
+		if (remove >= 0) {
+			rows.erase(rows.begin() + remove);
+			if (s_capturing == remove)
+				s_capturing = -1;
+			else if (s_capturing > remove)
+				s_capturing--;
+			saveBindings();
+		}
+		ImGui::EndTable();
+	}
+	if (s_capturing >= 0)
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "Press the new key (Esc: keep the old one).");
+	if (!s_keysNote.empty())
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "%s", s_keysNote.c_str());
+	if (ImGui::Button("Add a shortcut")) {
+		// the first action with no key yet
+		std::string id = acts[0].id;
+		for (auto& a : acts) {
+			bool used = false;
+			for (auto& r : rows)
+				used |= r.action == a.id;
+			if (!used) {
+				id = a.id;
+				break;
+			}
+		}
+		rows.push_back({-1, false, false, id});
+		s_capturing = (int)rows.size() - 1;
+		s_keysNote.clear();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Back to the usual keys")) {
+		rows = kUsualKeys;
+		s_capturing = -1;
+		s_keysNote.clear();
+		saveBindings();
+	}
+	// developer aid: OPENC2E_KEYS_SHOT=file.bmp takes a picture of this tab
+	// after 40 frames (OPENC2E_OPEN_KITS=prefs:Keys opens it)
+	if (const char* shot = devenv("OPENC2E_KEYS_SHOT")) {
+		static int frames = 0;
+		if (++frames == 40)
+			get_backend()->requestScreenshot(shot);
+	}
+}
+
 static void DrawPreferences() {
 	// developer aid: OPENC2E_OPEN_KITS="prefs" (or "prefs:Words") opens it at a section
 	static const char* testOpen = devenv("OPENC2E_OPEN_KITS") ? strstr(devenv("OPENC2E_OPEN_KITS"), "prefs") : nullptr;
@@ -1789,7 +2238,7 @@ static void DrawPreferences() {
 	bool words = shownTab == "Words";
 	static bool wasWords = false;
 	// (no narrower than its row of tabs)
-	static const char* const tabNames[] = {"Display", "Creatures", "Words", "World", "Status Bar", "Updates"};
+	static const char* const tabNames[] = {"Display", "Creatures", "Words", "World", "Status Bar", "Keys", "Updates"};
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tabsW = st.WindowPadding.x * 2;
 	for (const char* n : tabNames)
@@ -2198,6 +2647,10 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Notifications");
 			KitAllNoticeSwitches();
 			ImGui::EndDisabled();
+			ImGui::EndTabItem();
+		}
+		if (tab("Keys")) {
+			DrawKeysPreferences();
 			ImGui::EndTabItem();
 		}
 		if (tab("Updates")) {

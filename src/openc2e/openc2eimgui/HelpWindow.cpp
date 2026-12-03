@@ -342,9 +342,8 @@ void DrawHelpWindow() {
 		}
 		OpenHelpTopic(t);
 	}
-	// F1 (handled here, where the keys reach ImGui even while typing in a box)
-	if (ImGui::IsKeyPressed(ImGuiKey_F1, false))
-		OpenHelpHere();
+	// (F1, or the key chosen for Help, is a shortcut: C2ToolBar.cpp, which
+	// lets the function keys through even while a box is typed in)
 	if (!s_open)
 		return;
 	load();

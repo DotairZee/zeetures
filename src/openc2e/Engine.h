@@ -69,7 +69,8 @@ class Engine {
   public:
 	// a letter typed (any language), as from the keyboard
 	void handleTypedLetter(char32_t letter);
-	bool ctrlShortcut(int key); // (an Openc2eKeycode)
+	bool ctrlShortcut(int key);
+	bool swallowSpace = false; // the Space key was a shortcut: its letter is not speech // (an Openc2eKeycode)
 	void handleRawKeyDown(BackendEvent& event);
 	std::map<std::string, caosValue> eame_variables; // non-serialised
 
