@@ -31,6 +31,7 @@
 #include "Engine.h"
 #include "CreatureAgent.h"
 #include "World.h"
+#include "PointerAgent.h"
 #include "common/Random.h"
 #include "Room.h"
 #include "SkeletalCreature.h"
@@ -825,15 +826,27 @@ void c2Creature::tick() {
 	// middle of the world's biggest sea room from tick N on, and prints its
 	// breathing every 200 ticks (whether non-amphibious creatures suffocate);
 	// OPENC2E_TEST_DUNK=N,drop puts it there once and lets it go, and
-	// N,drop,x,y at x,y
+	// N,drop,x,y at x,y; N,hand,x,y holds the creature the hand carries (one
+	// imported: OPENC2E_TEST_IMPORT_CREATURE) at x,y in the hand
 	static const char* dunk = devenv("OPENC2E_TEST_DUNK");
 	static Agent* dunked = nullptr;
 	if (dunk && parentagent && world.map && world.tickcount >= (unsigned int)atoi(dunk)) {
 		static const bool drop = strstr(dunk, "drop") != nullptr;
+		// N,hand,x,y: the creature the hand holds (an imported one: the
+		// importer puts it there), held there by the hand
+		static const bool byHand = strstr(dunk, "hand,") != nullptr;
 		static bool dropped = false;
-		if (!dunked && parentagent->genus == 1 && alive && !breathesWater())
+		if (byHand) {
+			if (!dunked && parentagent->carriedby && parentagent->carriedby.get() == (Agent*)world.hand())
+				dunked = parentagent;
+			if (dunked == parentagent) {
+				float hx = 0, hy = 0;
+				if (sscanf(strstr(dunk, "hand,") + 5, "%f,%f", &hx, &hy) == 2 && parentagent->carriedby)
+					world.hand()->moveTo(hx, hy);
+			}
+		} else if (!dunked && parentagent->genus == 1 && alive && !breathesWater())
 			dunked = parentagent;
-		if (dunked == parentagent && (!drop || !dropped)) {
+		if (dunked == parentagent && !byHand && (!drop || !dropped)) {
 			std::shared_ptr<Room> sea;
 			long best = 0;
 			for (auto& r : world.map->getRooms())
