@@ -442,10 +442,16 @@ class c2Creature : public oldCreature {
 	unsigned char senses[14];
 	int bubbletimer = 0;
 	// Breath-holding (owner's choice, 2026-11-08): under water a creature
-	// still gets air for breathTicks (5 minutes at C2's 10 ticks a second)
+	// still gets air for breathTicks (80 seconds at C2's 10 ticks a second)
 	// before its air runs out; surfacing refills the breath in a few seconds.
+	// (It was 5 minutes; the owner, 2026-12-03, wanted drowning in about 3:
+	// with the minute and a half its oxygen then lasts, a norn held under
+	// falls unconscious about 3 minutes in.)
 	unsigned int breathHeld = 0;
-	static constexpr unsigned int breathTicks = 3000; // (constexpr: std::min takes it by reference, and a debug build then needs a definition)
+	static constexpr unsigned int breathTicks = 800;
+	// how long it has been under water without a break (c2Creature::tick:
+	// its suffocation rises with it)
+	unsigned int underwaterTicks = 0; // (constexpr: std::min takes it by reference, and a debug build then needs a definition)
 	// Breathes water as well as air: its genome has no emitter on the air
 	// sense (C2: creature, sensorimotor, locus 9), so being under water
 	// raises no suffocation in its body (the Frog Norn pack's genome; every

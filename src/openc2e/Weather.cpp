@@ -3502,12 +3502,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 					// line (owner, 2026-11-27: "watch for patchiness")
 					auto sh = shares.find({wtx, ty});
 					if (sh == shares.end()) {
-						// (sideways over 200 px, dithering away: owner,
+						// (sideways over 400 px, dithering away: owner,
 						// 2026-12-03, the haze's left and right edges "too
-						// stark"; it was 64. Worked out a row at a time, a
+						// stark", then "a greater distance"; it was 64. Worked out a row at a time, a
 						// pass each way that lets the haze fall off by 1/R a
 						// column, so the wider fade costs less than before.)
-						const int R = 200;
+						const int R = 400;
 						auto col = [&](int c) { return ((c % P->W) + P->W) % P->W; };
 						auto vert = [&](int c, int y) {
 							int bottom = P->hazeBottom[c], fade = P->hazeFade[c];
@@ -3539,13 +3539,13 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 								// on the east along the owner's line, from x 3901
 								// under the bridge to 3834 at the valley floor,
 								// short of the stone arches (owner, 2026-11-27),
-								// dithering away over the 200 px before it
+								// dithering away over the 400 px before it
 								// (2026-12-03))
 								if (P->eden) {
 									const int wx = c + P->mx, wy = y + P->my;
-									if (wy > 845 && wy < 1770 && wx > 3500 && wx < 4300) {
+									if (wy > 845 && wy < 1770 && wx > 3300 && wx < 4300) {
 										float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
-										v *= std::clamp((xc - wx) / 200.0f, 0.0f, 1.0f);
+										v *= std::clamp((xc - wx) / 400.0f, 0.0f, 1.0f);
 									}
 								}
 								share[size_t(yy) * T + xx] = v;

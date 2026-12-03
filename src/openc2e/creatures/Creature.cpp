@@ -637,12 +637,14 @@ void c2Creature::updateUnderwater() {
 	if (underwater && breathesWater())
 		underwater = false;
 	if (underwater) {
+		underwaterTicks++;
 		if (breathHeld < breathTicks)
 			breathHeld++; // holding its breath: the air sense stays as it was
 		else
 			senses[9] = 0; // out of breath
 	}
 	if (!underwater) {
+		underwaterTicks = 0;
 		breathHeld = breathHeld > 100 ? breathHeld - 100 : 0; // breathing again
 		bubbletimer = 0;
 		return;
@@ -881,9 +883,9 @@ void c2Creature::tick() {
 			feet = sc->footRoom();
 		}
 		std::shared_ptr<Room> head = world.map->roomAt(headx, heady);
-		fmt::print("* DUNK {} t{} at {:.0f},{:.0f} head room {} type {} feet room {} type {} breath held {} air sense {} air {} oxygen {} suffocation {} ATP {}{}{}\n",
+		fmt::print("* DUNK {} t{} at {:.0f},{:.0f} head room {} type {} feet room {} type {} breath held {} air sense {} air {} oxygen {} suffocation {} (chemical {}) ATP {}{}{}\n",
 			world.history ? world.history->findMoniker(genome) : "", world.tickcount, parentagent->x, parentagent->y, head ? head->id : -1, head ? (int)head->type : -1,
-			feet ? feet->id : -1, feet ? (int)feet->type : -1, breathHeld, (int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)drives[14], (int)chemicals[99],
+			feet ? feet->id : -1, feet ? (int)feet->type : -1, breathHeld, (int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)drives[14], (int)chemicals[15], (int)chemicals[99],
 			unconscious ? " (unconscious)" : "", alive ? "" : " (dead)");
 	}
 	// developer aid: OPENC2E_TEST_NO_AIR cuts the air of a creature a script
@@ -947,6 +949,22 @@ void c2Creature::tick() {
 			world.history->findMoniker(genome), world.tickcount, (int)chemicals[3], (int)chemicals[70], (int)chemicals[72],
 			(int)chemicals[73], (int)chemicals[74], (int)chemicals[75], (int)chemicals[98], (int)chemicals[99], (int)chemicals[100],
 			(int)chemicals[69], (int)chemicals[68], (int)chemicals[95], (int)chemicals[90], (int)chemicals[96], (int)chemicals[179], breathHeld, brainDaze, unconscious ? " (unconscious)" : "");
+
+	// Drowning (owner, 2026-12-03: "suffocation slowly rising over those
+	// three minutes"): under water its Suffocation drive (14) rises steadily
+	// from the moment it goes under, full at 3 minutes (1800 ticks), when it
+	// falls unconscious; the genome raises it only once its oxygen is gone,
+	// and lets it fall while it lies unconscious. Out of the water, the
+	// genome's own again.
+	// (the Suffocation chemical, 15, which the genome reads into the drive,
+	// and the drive itself, so it shows at once)
+	if (underwaterTicks > 0) {
+		const unsigned char rising = (unsigned char)std::min(255u, underwaterTicks * 255u / 1800u);
+		if (chemicals[15] < rising)
+			chemicals[15] = rising;
+		if (drives[14] < rising)
+			drives[14] = rising;
+	}
 
 	// C1/C2: the world's egg-laying script takes the baby's genome name from
 	// BABY and sets it to 0 as the egg is laid; that ends the pregnancy
