@@ -474,6 +474,17 @@ VERSIONS = [
      "right-click a teaching computer to choose a word from a list; and the young are drawn to a teaching computer while it "
      "still teaches them. Coughs are spaced out and varied, Speech History shows each line as it is said, a star adds a "
      "favourite place, and the help has a Plants topic."),
+    ("0.60.0", "6aac6361",
+     "More changes from the stream. C1's cough syrup, fever drops, and painkiller join the Doctor shelf, and a medicine "
+     "dispenser stands beside the incubator: a creature that pushes it gets the medicine that helps it most, and you can "
+     "click a medicine's key to give that one. The Health Kit shows an illness card with what fights it, and \"?\" signs "
+     "lead to the help on illness and chemicals. A familiar toy now calms a frightened creature, and the Owner's Kit shows "
+     "how well it knows its toys. When a creature voices a need and you answer \"then\" with advice, it shows it "
+     "understood, sounds glad when it is relieved, and forgets advice it never tried; its inborn nudges now survive a "
+     "reload. Creatures no longer bite empty honey pots or fruit that is not ready. The Mind Kit's temperament bars read as "
+     "plain questions. In the walkable tube, the backdrop trees and pieces sit behind creatures and the glass. The "
+     "teaching computers' word list stays open, Ctrl+S saves the world and Ctrl+R says the last thing again, and an "
+     "imported creature is no older than the time it has lived."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

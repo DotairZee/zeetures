@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 911 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 940 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.60.0](#version-0600): 29 commits, 2 December 2026
 - [0.59.0](#version-0590): 16 commits, 2 December 2026
 - [0.58.2](#version-0582): 2 commits, 1 December 2026
 - [0.58.1](#version-0581): 2 commits, 1 December 2026
@@ -147,6 +148,873 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.60.0
+
+More changes from the stream. C1's cough syrup, fever drops, and painkiller join the Doctor shelf, and a medicine dispenser stands beside the incubator: a creature that pushes it gets the medicine that helps it most, and you can click a medicine's key to give that one. The Health Kit shows an illness card with what fights it, and "?" signs lead to the help on illness and chemicals. A familiar toy now calms a frightened creature, and the Owner's Kit shows how well it knows its toys. When a creature voices a need and you answer "then" with advice, it shows it understood, sounds glad when it is relieved, and forgets advice it never tried; its inborn nudges now survive a reload. Creatures no longer bite empty honey pots or fruit that is not ready. The Mind Kit's temperament bars read as plain questions. In the walkable tube, the backdrop trees and pieces sit behind creatures and the glass. The teaching computers' word list stays open, Ctrl+S saves the world and Ctrl+R says the last thing again, and an imported creature is no older than the time it has lived.
+
+### 2 December 2026
+
+#### Version 0.60.0
+
+[`6aac6361`](https://github.com/DotairZee/zeetures/commit/6aac6361120e733bc6baf8638df1f3abcc2ca6af)
+
+#### Food: creatures no longer try to eat food that is not ready
+
+[`e39f12ac`](https://github.com/DotairZee/zeetures/commit/e39f12ac10044143e88f4a2c8dafb91eee036571)
+
+Unripe fruit on our bushes, a fruit past its feeding poses, a core or
+shell, and an empty honey pot no longer smelled of food, but eating was
+still pleasant, so the mind kept offering to eat them, and the bite gave
+nothing or was refused. Each thing a creature sees now says whether it
+can be eaten as it is now (SeenAgent::eatable: C2's eat bit in BHVR
+touch, and food whose scent is there but gives nothing now), and the
+mind does not offer "eat" on what cannot be. OPENC2E_EAT_UNREADY
+(developer aid) offers it as before, for comparison.
+
+Tested on ZH-FAM with four 10-minute copies of Full, two fixed and two
+with OPENC2E_EAT_UNREADY, OPENC2E_WATCH_MEALS on: bites that gave nothing
+8 and 7 against 35 and 30; bites that fed 27 and 23 against 16 and 20.
+
+#### Tests: the comfort test joins the one test list
+
+[`2cdf73ee`](https://github.com/DotairZee/zeetures/commit/2cdf73eeaaa266a6987fbe4092d6800cc7ca9640)
+
+Bringing the branches together left the comfort test in a second,
+broken copy of the test target's closing lines. It is now in the one
+list, which already has the include directories it needs.
+
+#### Food: an empty honey pot no longer smells of food
+
+[`b86eacf1`](https://github.com/DotairZee/zeetures/commit/b86eacf1eb67a03cc0be83a17c51ff5369abb70b)
+
+Why ordinary food seemed not to ease hunger in Full copies (another test:
+1 bite in 69): the food chemistry works. Every C2 food that gave its eater
+anything lowered a hungry creature's Hunger drive within a second, by about
+its Hunger Decrease (37), and further over minutes as its starch digests into
+Fullness (OPENC2E_WATCH_MEALS, 1,501 bites in four 10-minute Full copies:
+food 2 6 1 -46 at +10 ticks, 4 of 4; seeds 2 21 1 -27, 105 of 105; roots
+2 23 1-2 -87 to -93, 15 of 15; game fruits 2 25 3/11/17 -38 to -75, all
+lowered). Most "ordinary food" bites gave nothing at all: they went to the
+game's honey pots (2 6 2), which feed only while they hold honey ("doif
+ov00 gt 0"), filled only when one is dropped under a beehive. Full's four
+pots are empty, yet their eat script named starch 100 and Hunger Decrease
+100, so each smelled like the richest food about: 29-171 empty bites a run,
+nearly all by starving creatures (one at Hunger 255 bit an empty pot 79
+times in four minutes).
+
+The food reader (edibleNow) now follows a stimulus's tests of the object's
+own variables, as it already did poses: one inside "doif ovNN &lt;op&gt; K" feeds
+only while the test holds ("else" reverses it; one comparison, not one
+joined by "and" or "or"). An empty pot smells of nothing now, so the mind
+no longer expects it to ease hunger and the smell map leaves it out; its
+general smell (Analyse page) is unchanged. STIM WRIT to anything but FROM
+is no longer read as feeding the eater (the game's 2 25 6 sends its
+stimulus to TARG, the food itself). OPENC2E_IGNORE_FOOD_VARS (developer
+aid) reads foods as before.
+
+Tested on ZH-FAM, 10-minute Full copies, fixed against OPENC2E_IGNORE_FOOD_VARS
+run side by side: empty-pot bites 0 and 0 against 119 and 171; bites
+that gave nothing at Hunger 150+ 12 and 19 against 101 and 78; creatures at
+Hunger 200+ at the end 10 and 11 against 10 and 12. Earlier runs: 0 in four
+fixed runs, 29-125 in four old ones. Per-bite effects unchanged. Four new
+unit tests (FoodSmellTest); 52 pass. Help: honey pots in "Food and hunger".
+
+#### Developer aid: OPENC2E_WATCH_MEALS measures what each bite does to Hunger
+
+[`3ee42aaf`](https://github.com/DotairZee/zeetures/commit/3ee42aaf511de368e8e545237e9271632a9f21b0)
+
+For every bite a creature takes (a stimulus felt from an object running its
+eat script, event 12), it prints the eater's Hunger drive and the chemicals
+food works through (Hunger, Hunger Increase and Decrease, glucose, glycogen,
+starch, fat, protein, Fullness, Reward) before the bite, what the bite gave,
+and the same readings after set delays in world ticks (1, 10, 30, 50, 100,
+200, 400 and 800 by default; OPENC2E_WATCH_MEALS="5,50,500" names others).
+A bite that gave nothing within four ticks (a refused or empty one) is
+printed as "futile", with the food's pose and OV00. Each genome eaten with
+is described once: the receptor that sets the Hunger drive, and the
+reactions, emitters and half-lives of Hunger and of what food carries.
+Lines start "\* MEAL".
+
+Made to answer why ordinary food seemed not to ease hunger in Full copies
+(the next commit). Tested on ZH-FAM in 5- and 10-minute Full copies: 104 to
+430 meals a run recorded with their delayed readings.
+
+#### Owner's Kit: how well a creature knows toys and how much they comfort it
+
+[`724ccbb3`](https://github.com/DotairZee/zeetures/commit/724ccbb3f0e2f287dab61742d25fc56ea600bd1d)
+
+The owner asked for the Owner's Kit to show familiarity and comfort. The Temperament page gains a small Comfort section under the traits:
+- "Knows toys N%" with a word (never played, hardly, a little, fairly well, well): the mind's familiarity with toys (Comfort.h, from how often it has played with them and how that went). The hover explains it, and how many times it has played with toys.
+- "Calmed by toys: none yet / a little / some / a good deal / a great deal": the fear one push or pull of a toy eases when it is badly frightened, at its familiarity, temperament and life stage, as a share of the most any creature gets (12). The hover gives the amount and its match in seconds with a friend nearby. Neither bar has the traits' middle mark, as neither is a rank among creatures.
+- A line: how many times a toy has calmed it when it was frightened ("No toy has calmed ... yet" before the first). The count (oldCreature::toyComforts) is kept with the world ("toy-comforts N" in the creature's save lines, written only when above 0; older saves read as 0).
+
+Developer aid: with OPENC2E_TEST_COMFORT on, OPENC2E_TEST_SELECT=comforted selects the norn toys have calmed most (every 200 ticks), for pictures.
+
+Help: the Owner's Kit's Temperament page lists the Comfort section, and Fear and comfort points to it.
+
+Tested on ZH-FAM: a copy of the Full world with frights every 400 ticks, the Owner's Kit open on the Temperament page (OPENC2E_OPEN_KITS=owners, OPENC2E_KIT_PAGE=Temperament), snapshots after about 2500 frames: the most-calmed norn (shy, highly strung) showed "Knows toys 54% (fairly well)", "Calmed by toys: a great deal", and "Toys have calmed Norn 0316 13 times". test_openc2e 53 pass, 1 skipped.
+
+#### Comfort objects: a familiar toy's calm five times as strong
+
+[`a924db60`](https://github.com/DotairZee/zeetures/commit/a924db60b6d2e47d0d8b014feb25380cf72135b6)
+
+The owner chose to raise the comfort a familiar toy gives a frightened creature to five times its first size, which was one friend-nearby step (1 fear unit) for an average adult and was lost against fear's own fading (about 8 units every 5 s from fear 120). The built-in strength is now 7.5 x familiarity x fright x temperament x stage per play, at most once every 5 s: about 5 fear units for an average adult that knows toys well (familiarity 0.8, badly frightened), stress three quarters of that. The cap per play is 12 units, about what one of the game's own calming toy uses gives (their fear-decrease chemical, 10-50), reached by a shy, reactive baby. OPENC2E_COMFORT_SCALE stays as a developer aid, relative to the new strength (and past the cap).
+
+The OPENC2E_TEST_COMFORT aid's CHOICE lines now also count, per creature, the frightened plays that were due comfort (counted the same way with comfort on or off, a step apart) and those that were eased, so comforted creatures can be compared with the same creatures in a control run.
+
+Tested on ZH-FAM: six runs of 50 minutes with OPENC2E_FAST, three with comfort on and three off (two copies of the Full world, about 95 norns, and one of the Home world, about 100; 2.4-4.4 game-hours each, a fright to fear 160 every 3000 ticks, 29-52 frights a run).
+- Comfort given per frightened play: familiar toys (familiarity 0.5+) 1.53 fear units on average for older creatures, 1.95 for babies and children (most 11 and 12); partly known 0.82 / 1.31; new 0.03-0.04. Most plays come after fear has already fallen part way.
+- Fear drop over 5 s from fear 80-200, uses of toys other than the game's own calming ones (mean, 95% CI): familiar toy 11.5 +- 1.2 on (n 893) against 7.4 +- 0.6 off (n 929); new toy 4.9 +- 1.7 on (n 572), 6.6 +- 1.3 off (n 372); no toy 7.7 +- 0.1 on (n 93140), 7.7 +- 0.1 off (n 107000). All uses: familiar 25.4 on, 20.3 off; new 21.3 on, 23.7 off. The game's own calming uses: 36-41 for any familiarity.
+- Toy play after a fright (toy in sight, first 300 ticks; counted per creature and fright): creatures due comfort three or more times so far played with a toy in 133 of 4050 (3.3%) with comfort on, against 109 of 5079 (2.1%) for the same kind of creature with comfort off (z about 3.3); when calm, 2.5% against 1.9%. Creatures never due comfort: 1.1% on, 1.3% off. Over all creatures: afraid 2.5% on, 1.9% off; calm 2.4%, 2.0%. In the last third of the runs the comforted group's afraid rate was 2.8% on against 2.4% off. So comforted creatures turn to toys when afraid somewhat more than controls; the effect is modest and the counts are creature-frights, not independent creatures.
+- Learned fear change from pushing a toy (creatures with 3+ pushes): -0.0082 on (72% negative, n 200), -0.0020 off (64%, n 203).
+- Unit tests: ComfortTest updated for the new size (an average adult with a well-known toy 5.1, the cap 12); test_openc2e 53 pass, 1 skipped.
+
+Help: the Fear and comfort section describes the new size (a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby). CITATIONS.md: the size noted as a design choice.
+
+#### Comfort objects: a familiar toy calms a frightened creature a little
+
+[`7b70af9c`](https://github.com/DotairZee/zeetures/commit/7b70af9cfeb6feaf3cf5a4d999e61b0f2e6d7b2d)
+
+A player asked on the 2026-11-30 stream whether any items take away fear. The owner chose option B of the design write-up, built on option A's familiarity value.
+
+Familiarity (creatures/Comfort.h, HomeostatMind::familiarity, a new CreatureMind virtual): how well a creature knows a kind of thing, 0-1, read from the mind's own records of that kind: tries, how much they eased its needs other than fear and stress, and the pain and injury it has come to expect from it (harm of 0.06 takes it to nothing). Half at about five good plays. It is separate from habituation, which still governs boredom.
+
+Play that calms (Comfort::felt, called from oldCreature::handleStimulus): when a toy (category 13) stimulates a frightened creature (fear above 32, fully from 96), fear eases by 1.5 x familiarity x fright x temperament x stage (at most 4, at most once every 5 seconds) and stress by three quarters of that. Temperament: exp(-0.3 boldness + 0.25 reactivity), within 0.5-2. Stage: baby 1.6, child 1.4, adolescent 1.15, youth 1, adult and older 0.85. An average adult with a well-known toy gets about 1 unit, the size of one step of a friend nearby (Relationships.cpp) but only while frightened and playing. A stimulus that hurts gets no comfort. The ease is added to what the creature felt (fear and stress decrease chemicals), so the mind learns it as a felt effect of the toy, and watchers see it. Nothing is scripted about seeking the toy.
+
+Developer aids: OPENC2E_TEST_COMFORT="period,level\[,window\]" frightens every awake norn to `level` every `period` ticks and prints COMFORT PLAY, AFTER (fear 5 s after a play, or after a quiet moment), CHOICE (toy play in the afraid and calm windows, with a toy in sight) and LESSON lines. OPENC2E_NO_COMFORT_OBJECTS=1 turns comfort off for comparison, OPENC2E_COMFORT_SCALE=x scales it, and OPENC2E_TEST_COMFORT_HURT=1 hurts the norns with odd UNIDs at every toy stimulus.
+
+Tested on ZH-FAM with copies of the Full world (about 95 norns), frightened to 160 every 1300-1500 ticks, OPENC2E_FAST, 12-minute runs, comfort on against off (two periods each):
+- Relief given per frightened play: familiar toys (familiarity 0.5+) 0.40 fear units (older) and 0.52 (young), at most 4; little-known 0.20/0.33; new toys 0.01-0.02.
+- Fear drop over 5 s from fear 80-200, on: familiar toy 26.1 (n 649), new toy 23.2 (n 280), no toy 9.1 (n 25076); off: 23.1, 20.9, 9.4. Most of this is the game's own toys: some of their stimuli carry a fear decrease (chemical 44, 10-50), and plays with those dropped fear 34-41 against 8-12 for plain plays, familiar or not. The added comfort is too small to show in these drops.
+- Toy play when afraid (toy in sight, first 300 ticks after a fright): on 49/2688 (1.8%), off 67/2654 (2.5%); calm 50/2790 against 79/2745. No learned seeking showed in these runs, nor at 5x and 10x strength in earlier runs. The learned fear change from pushing a toy was negative for about 80% of creatures with comfort on or off (-0.011 on, -0.018 off), from the calming toys.
+- Hurt while playing (OPENC2E_TEST_COMFORT_HURT=1): 28 norns hurt three or more times that started at familiarity 0.2 or more fell from 0.62 to 0.19 on average, 18 of them under 0.05; the hurt half's frightened plays got no comfort, against 157 of 611 eased for the unhurt half.
+- Unit tests: ComfortTest (5 tests: familiarity growth, hurt fading it, relief only when frightened, temperament and stage weights, the mind reading familiarity from saved records); test_openc2e 53 pass, 1 skipped.
+
+Help: a "Fear and comfort" section under What creatures need, and notes in Relationships and Stress. CITATIONS.md: a Comfort objects section (Winnicott 1953, Passman &amp; Weisberg 1975, Harlow &amp; Zimmermann 1959, Zajonc 1968, Hill 1978, and social buffering for the size).
+
+#### Medicine cabinet: a button for each medicine, clickable for that one
+
+[`19cc9d90`](https://github.com/DotairZee/zeetures/commit/19cc9d902e3c5e1f79f52ac376b12741b4758dbb)
+
+The owner: "have each button be a small representation of each medicine,
+and clickable to get each one. I like the idea of when a creature clicks
+it, it gives them the medicine most helpful to them."
+
+Art (art/medicine_cabinet.py, design C; drawn through Antigravity's CLI
+from our brief and checked by us): the three red arrow keys on the control
+strip are now three console keys each carrying a small picture of a
+medicine, left to right cough syrup, fever drops, painkiller, in the
+shelves' colours, readable at 1x. C has six pictures: 0 ready, 1 giving, 2
+resting, and 3-5 giving cough syrup, fever drops, or painkiller with that
+key pressed in and lit and a bottle gone from that medicine's shelf. The
+keys' rectangles (C_BUTTONS, printed by the recipe) are CABINET_BUTTONS in
+creatures/Medicine.h: (12,84)-(25,95), (29,84)-(42,95), (46,84)-(59,95) in
+the 88 x 130 picture.
+
+Behaviour (creatures/Medicine.cpp):
+- The hand's click on a key gives that medicine to the creature at the
+  cabinet (within reach) that needs it most, or, if none there needs it,
+  drops a bottle of it into the tray for the player to give (while fewer
+  than two lie about). The player chose the medicine, so it goes only to a
+  creature it eases, never to one that does not need it (its side effects,
+  a wasted dose).
+- A click elsewhere on the cabinet, and a creature's push, work as before
+  (the worst-off creature there, or the pusher itself, gets the medicine
+  most helpful to it); the key of the medicine given lights.
+- Requests are answered on the tick they come (they were every 5 ticks),
+  so a click is placed by where the hand is when it clicks.
+- The cooldown and lamp are unchanged. Objects have no hover labels in
+  Zeetures, so the keys have none; their pictures say which is which.
+additions/medicine-cabinet.cos makes it with six pictures. Help: "Easing the
+symptoms" describes the keys.
+
+Tested on ZH-FAM in copies of the Full world (fresh test home, "Zeetures
+made" cleared), each with one test click (OPENC2E_TEST_CLICK) at a key's
+centre or elsewhere:
+- Cough syrup key with a coughing norn beside the cabinet: "cough syrup
+  for 5RMX" (histamine B 222, need 5.3); with the norn still falling from
+  a move: a bottle of cough syrup into the tray.
+- Fever drops key, nobody with a fever there: a bottle of fever drops.
+- Painkiller key, nobody there: a bottle of painkiller; the key lit and
+  the chute glowed, then the lamp went amber for the minute's cooldown
+  (OV00 counted 60 to 0).
+- Elsewhere on the cabinet (its right edge), nobody: a bottle of cough
+  syrup, the first in turn, as before.
+- Creature pushes: a norn in pain got the painkiller (picture 5), one with
+  fever toxin the fever drops (picture 4); healthy pushers got nothing (5
+  of 5 in a 16,000-tick run with ten ill norns moved beside it).
+- Unit tests 52 pass, 1 skipped; scripts/check_saves.py passes (below).
+Pictures: previews/medicine-cabinet/v7-\*.png (ready, a key pressed, resting,
+and close-ups of the keys).
+
+#### Medicine cabinet beside the incubator: creatures push it, the hand clicks it
+
+[`727882e0`](https://github.com/DotairZee/zeetures/commit/727882e0fdc1a81d2e99a8591f2a257e43c8c0d1)
+
+The owner chose both ways to bring back C1's medicines: the Doctor shelf
+items (earlier commit) and a cabinet in the world that "creatures can push
+and the hand can click for one dose, with a cooldown", beside the incubator.
+It is a built-in addition (additions/medicine-cabinet.cos), made at every
+world load like the lab's treat dispenser, so every world has it and old
+saves load unchanged.
+
+The object: 2 8 200, a dispenser to creatures (C2 category 8), sprite zmcl
+(previous commit), plane 1450 (behind creatures), at 4856,743 on the
+incubator cave's floor between the mushrooms and the incubator, its base 1
+px into the soil (the floor there is y 866, where a dropped bottle comes to
+rest). It was first a "medicine" (2 12, like the bottles), but the mind
+sees one thing of each category at a time, so a bottle lying in its tray
+hid it from every creature: with ill norns beside it nobody pushed it.
+
+Its push script only passes the press on (OV04 who, OV01 a request) while
+it is ready; creatures/Medicine.cpp (tickCabinets) answers and keeps the
+lamp and the cooldown, so no timer script runs on it: one that fired on the
+same tick as a click took the click's place (a test click on a tick
+divisible by 10 was lost).
+- A creature that pushes it gets the medicine for its own worst symptom
+  (each against where it starts to show: histamine B 42, fever toxin 32,
+  pain 64; at least half of that), given to it there through the bottle's
+  own eat script. Its symptom, not a turn, chooses: what it feels is what
+  the dose eases, so the push is worth learning for the creature that needs
+  it. Nothing to ease, or that medicine already working in it (over 30):
+  nothing, and the cooldown is not spent.
+- The hand's click doses the worst-off creature within reach; with nobody
+  ill there, a bottle of the next medicine in turn drops into the tray for
+  the player to give, while fewer than two lie about.
+- After a dose: picture 1 (giving) for 30 ticks, 2 (resting, lamp amber)
+  for a minute (60 steps of 10 ticks), then 0 (ready, lamp green).
+- No overdose: one dose a minute per cabinet, no second dose of a medicine
+  already working, and (Medicine::step) doses taken close together top a
+  medicine up to 180 in the blood, never past it (the Doctor's bottles
+  too).
+Help: "Easing the symptoms" describes the cabinet. Developer aid:
+OPENC2E_WATCH_MEDICINE also prints each use of the cabinet, totals every
+1,000 ticks, and how many creatures passed within 150 px of it.
+
+Tested on ZH-FAM in copies of the Full world (fresh test home, "Zeetures
+made" cleared):
+- Hand click with nobody ill near: a cough syrup bottle dropped into the
+  tray; lamp ready -&gt; giving -&gt; resting about 60 s -&gt; ready (OV00 counted
+  60 to 0); a click during the cooldown did nothing. With an ill norn
+  beside it, the click gave it fever drops (two runs).
+- Creatures: with ten ill norns moved beside it, 3 pushes in about 5,000
+  ticks (2 doses of cough syrup, 1 healthy pusher given nothing) and 2 in
+  about 4,000 (1 dose, 1 nothing). Unprompted, few creatures pass the spot
+  (about 15 of 100 samples had one within 150 px), and 0-2 pushed it in
+  9,000-10,000 ticks; whether the ill learn to come back is not measured.
+- The same creature asking three times: one dose, then refused twice.
+- Floor: posb 873 for the 130-row picture, so its bottom row is at 866.
+- Unit tests 52 pass (new: DosesTopUpNeverPastTheMost), 1 skipped;
+  scripts/check_saves.py: Home 100/100 creatures, 56/56 eggs, 31/31 kept
+  objects.
+Pictures: previews/medicine-cabinet/v6-in-game-{ready,dosing,resting}.png.
+
+#### Medicine cabinet art: a console-style dispenser in the incubator's family
+
+[`97939b8e`](https://github.com/DotairZee/zeetures/commit/97939b8ea0fc7e6d4abafb71daedc1ebc0edc581)
+
+The owner asked for C1's medicines as a cabinet in the world too, beside the
+incubator, and chose its look from mock-ups (v2 to v5 in
+previews/medicine-cabinet): steel, front-on, no legs, twice the first
+mock-up's size, and "look around at objects in the same area": the
+incubator's chrome tubes, brass knobs, red cylinders and yellow ring, and
+the console's warm-grey housing, red push buttons and glowing green screen.
+Of three designs (A framed with brass-capped posts, B arched like the
+incubator's porthole, C console-style) the owner chose C.
+
+art/medicine_cabinet.py draws it from scratch (numpy and PIL at 4x, as
+lift.py): a squarer warm-grey brushed-steel housing with chrome trim bands
+and brass corner bolts, a yellow-ringed window over three shelves (cough
+syrup, fever drops, painkillers), a dome lamp with a cross on a short chrome
+neck, a control strip of three red arrow buttons and a round green display,
+and a red hopper chute with a yellow rim; worn metal, highlights on chrome,
+brass and glass, shading in the recesses, a contact shadow. 88 x 130, the
+cabinet 80 x 124 standing on row 124. Frames: 0 ready (lamp green), 1
+giving a dose (chute lit, one bottle gone), 2 resting (lamp amber).
+`python3 art/medicine_cabinet.py OUT_DIR [A|B|C|all]` (default C); A and B
+stay in the recipe as the compared designs. The drawing was done through
+Antigravity's CLI from our briefs (size, view, palette sampled from the
+spot, the neighbouring machines) and checked by us at 1x and 4x.
+art/sprites/zmcl.png is C, drawn from scratch (no game pixels), so it ships
+in zeetures-art like zltd.png.
+
+#### Doctor shelf: the medicines' pictures as small as the game's own
+
+[`4e345905`](https://github.com/DotairZee/zeetures/commit/4e345905a9464592022c36cfdafe9b806080b454)
+
+The owner asked for the cough syrup, fever drops, and painkiller pictures on
+the Doctor page to match the game's own tiles. Measured on the page, the
+game's medicine pictures are 13-15 x 20 (fruit up to 30 x 35); ours were 40 x
+\60. The shelf now shows the bottles as they are in the world (zmdb, 16 x 24,
+drawn at that size by art/medicines.py, so they stay crisp), and the separate
+shelf pictures (zmdp.png, 40 x 60) are gone from the recipe and art/sprites.
+
+Tested on ZH-FAM in a copy of the Full world: the Doctor page shows the
+three bottles at the size of the game's own medicines
+(previews/c1-medicines/v2-doctor-shelf.png).
+
+#### Health Kit: the Doctor's volcanic fruit has its picture again
+
+[`b89b96f2`](https://github.com/DotairZee/zeetures/commit/b89b96f2e70a3c8d51113c4b9f06d219020c8593)
+
+The volcanic fruit's tile on the Doctor page was blank: KitSprites looked for
+Images/zfrt.s16 only in the game's own folders (findMainDirectoryFile), but
+zfrt is Zeetures's own sprite and ships beside the program in zeetures-art.
+KitSprites now falls back, for a picture under Images/ that the game's
+folders do not have, to the world's image lookup (imageManager::getImage,
+which ends in findImageFile and so finds zeetures-art, PNG or S16), as the
+world itself draws the fruit. The game's own pictures are found first, as
+before.
+
+Tested on ZH-FAM in a copy of the Full world: the Doctor page shows this
+season's ripe volcanic fruit on its tile (previews/c1-medicines/
+v2-doctor-shelf.png).
+
+#### C1's medicines: cough syrup, fever drops, and a painkiller on the Doctor shelf
+
+[`54484504`](https://github.com/DotairZee/zeetures/commit/5448450442ea6ebd76f50d18317f31445821a534)
+
+A player asked for Creatures 1's cough, fever, and pain medicines back. The
+Health Kit's Doctor page now has three of Zeetures's own after the volcanic
+fruit: cough syrup, fever drops, and a painkiller. Each eases a symptom for a
+while and does not cure the illness, which runs its course. Add to the world
+puts a small bottle beside the creature shown (as the volcanic fruit is put);
+a creature takes it by eating it. Their chemicals show in the shelf's
+readings as for every other item.
+
+Chemistry (creatures/Medicine.{h,cpp}): each medicine gives one chemical of
+its own, in C2 slots the game leaves unnamed and its genomes never use (no
+reaction, receptor, or emitter in any of the six stock genomes, half-life 0):
+Cough Suppressant (160), Fever Reducer (161), and Pain Reliever (162), named
+like the breed packs' chemicals and listed under Medicinal. No genome breaks
+down histamine, fever toxin, or pain, so the engine does: each biochemistry
+step (2 ticks), before half-lives, a medicine in the blood takes 1 + level/64
+of its symptom away (histamine B 233 for the cough, fever toxin 235), or
+1 + level/24 of pain (1), which can come faster (heavy metals), and fades by
+1 every 6 steps (a dose of 150 lasts about 1,800 ticks). Where a genome gives
+the slot a half-life of its own, its own fading is kept.
+- Cough syrup (2 12 201): Cough Suppressant 150, Glucose 20 (a sweet syrup).
+- Fever drops (2 12 202): Fever Reducer 150, Hotness Decrease 40.
+- Painkiller (2 12 203): Pain Reliever 120, Pain Decrease 60, Sleepiness
+  Increase 30 (a little drowsy).
+Scripts in additions/medicines.cos; the bottles (zmdb, 16 x 24) and the
+shelf's pictures (zmdp, 40 x 60) are drawn from scratch by art/medicines.py.
+
+Recovery is deliberately untouched. In all six stock genomes fever toxin is a
+product of the immune organ's antibody reactions (2 antigen -&gt; 1 antibody +
+4 or 1 fever toxin), never a reactant; it only catalyzes Hotness there and
+slows the cooling organ's clock, and Disease.cpp ends an illness on the
+antibody alone. So taking fever toxin away cools the creature without
+slowing recovery, and the fever drops' description says so.
+
+Help: "Illness and medicine" has a new "Easing the symptoms" section; "The
+unnamed chemicals" and the Doctor entry name the three.
+
+Developer aids: OPENC2E_WATCH_MEDICINE=N prints the medicine and symptom
+chemicals of the ill and dosed every N ticks; OPENC2E_TEST_DOSE="201,202,203"
+has every other ill creature (by moniker) eat those medicines, through each
+bottle's own eat script, from OPENC2E_TEST_DOSE_AT (default tick 600) and
+every OPENC2E_TEST_DOSE_EVERY ticks (default 1500) while ill; the rest are
+the comparison.
+
+Tested on ZH-FAM, copies of the Full world with OPENC2E_FAST and
+OPENC2E_TEST_INFECT=16, four copies of about 6,000 ticks (68 dosed and 64
+comparison creatures ill at the first dose, all followed to recovery):
+- Cough (histamine B over 42 makes a cough): dosed mean 57 before the dose,
+  17-19 after, all through the illness; comparison 55-59 throughout.
+- Fever (feverish creatures): fever toxin 95 -&gt; 16 and Hotness 244 -&gt; 19
+  within 300 ticks of the drops; comparison fever toxin 96-122, Hotness
+  245-252.
+- Pain (all creatures given 120 pain every few seconds over CAOS): 20 with
+  the painkiller in the blood against 56 without; sleepiness about 20 higher.
+- Recovery: illness lengths dosed 3,635 ticks (mean) against 3,509, within
+  the spread (1,382-5,136); antibody built at 1.72 against 1.68
+  a 100 ticks.
+Doctor page pictures checked with each medicine chosen. Unit tests: three
+new (MedicineTest.cpp); 51 pass, 1 skipped.
+
+#### Answering with "then": relief sounds glad, not like the need
+
+[`3b505a06`](https://github.com/DotairZee/zeetures/commit/3b505a06f6e82f128626c861aa24407f913e44ea)
+
+When advice eased a need other than hunger, the creature said the need's own
+word with "!" ("tired!", "bored!"), which is how it says it has that need. The
+creatures' words hold no contented word for each need (the list has the
+needs, "yes", "no", "friendly" for the sex drive, and the things and verbs),
+and "no tired" would be cut to "no!" or "tired!" by a child's one-word
+speech. Relief now says what "yum" says after a meal: "yes" and what eased
+it, the thing's word (or the action's, when it was done to nothing): "yes
+toy!", "yes rest!"; a child says "yes!". Hunger keeps "yum". The meaning is
+now "eased:D:W" (W the word); words it has not learned come out in its own
+tongue, and a name of its own for the thing is used, as everywhere.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN with the new
+OPENC2E_TEST_THEN_NEED=10 and OPENC2E_TEST_THEN_VERB=1: boredom raised, "then
+push toy", adolescents to adults, three runs of 12 trials): 17 pieces of
+advice eased boredom, and each was followed by the relief, for example "yes
+mahdo!" (its own name for toys), "yes toy?" (the word not yet sure), and
+"chn-pah!" ("yes" in its own tongue); never the need's word. The aid's new
+options are documented with it. 55 tests pass.
+
+#### Answering with "then": untried advice fades
+
+[`50eb2191`](https://github.com/DotairZee/zeetures/commit/50eb21912a81502c0d6b5ea9ca5ca02619ff0d97)
+
+What the hand's advice adds to an expectation is provisional. Before this, an
+answer the creature never tried stayed at full size until it was tried, so a
+creature told "then hit food" a few times, which then never hit food,
+expected hitting food to ease hunger indefinitely. Now the untried share
+halves every 750 mind ticks (Params::adviceHalfLife, about 5 minutes of game
+time), and the expectation moves with it, never past expecting nothing of the
+action. Advice that is tried is learned as before: taken back if wrong, kept
+if right.
+
+Why 5 minutes: long enough to last until the need comes round again and the
+creature can try what it was told (a fed norn is hungry again within
+minutes), short enough that a hint it never tests does not harden into a
+belief. The provisional shares are now saved with the mind ("provisional
+category decision need share"), so they go on fading after a load.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN "then hit fruit", three runs
+of three creatures with three answers each, Hunger 150, then 15 minutes left
+alone; OPENC2E_TEST_THEN_FOLLOW prints each creature's expectations once a
+minute):
+- untried, the expected hunger change from hitting fruit, at 1, 5, 10 and 15
+  minutes after the last answer: -0.062, -0.036, -0.018, -0.009; -0.064,
+  -0.037, -0.018, -0.009; -0.044, -0.026, -0.013, -0.007; -0.014, -0.007,
+  -0.003, -0.000; -0.033, -0.016, -0.004, 0.000. That is, about half every 5
+  minutes, gone within 15 to 20.
+- tried and hunger did not fall: 0.000 at once (6 tries).
+- tried and hunger happened to fall (-0.078, by chance): kept at -0.062
+  through the 15 minutes, as learned experience.
+- with obedience working again (the previous commit), creatures hit the
+  fruit when told "then hit fruit" in 8 of 27 trials (8% before that fix).
+- unit test ThenAnswers.UntriedAdviceFades: half after 750 mind ticks and a
+  quarter after 1500, across a save and load. 55 tests pass.
+
+Help: "Advice it never gets to try fades by itself, by half every five
+minutes or so." Developer aid: OPENC2E_TEST_THEN_FOLLOW=M.
+
+#### Creatures keep their inborn nudges when a world is loaded
+
+[`c14c49c1`](https://github.com/DotairZee/zeetures/commit/c14c49c123ca7c554ee3a54cbdf5659917813b39)
+
+A loaded creature's genome instincts come to its mind again (stage by stage,
+after its saved state is restored), and the mind skipped every gene it had
+read before. For instincts with a drive that is right: what they did is in
+the saved expectations and priors. But inborn nudges (instincts with no
+drive, among them obeying the hand's verbs) live only in the mind's nudge
+list, which is not saved; only their tries and approval are. So every load
+left a creature with no nudges at all: it ignored "push toy", "come", "hit
+food", and the rest, and its nudge-based habits (backing off a cliff edge,
+resting in a vehicle) were gone, until it reached a new life stage.
+
+applyInstinct now builds a nudge again for a gene read before, with its
+saved tries and approval, unless one with that signature already exists;
+instincts with a drive are still applied once only. The other
+instinct-driven state was checked: drive instincts' expectations, priors,
+and innate defaults are all saved; the dormant ones do nothing either way.
+
+Tested:
+- unit test ThenAnswers.LoadedCreatureKeepsItsInstincts: a mind with an
+  obey-"hit" nudge and a hunger instinct is saved and loaded, and given its
+  instincts again. Told "hit food", its score for hitting food rises by
+  more than 0.05 (it fails without this fix: 0.0076 either way), and the
+  hunger instinct's prior is unchanged (not applied twice). 54 tests pass.
+- in game, a loaded world (Full, OPENC2E_TEST_THEN with fruit, Hunger 150,
+  OPENC2E_WATCH_OBEY; three runs of 12 trials each; the same test on the
+  build before this fix and after it):
+  "eat fruit" said plainly: ate in 17 of 36 trials (47%) before, 24 of 36
+  (67%) after; OBEYS lines 2 before, 107 after.
+  "hit fruit" said plainly: hit in 0 of 36 before, 12 of 36 (33%) after;
+  OBEYS lines 0 before, 29 after.
+
+#### Answering with "then": the creature shows it understood
+
+[`6779a868`](https://github.com/DotairZee/zeetures/commit/6779a868081864dd6a50aaf56750bf1de943a1a1)
+
+Following the hand's advice (a "then ..." answer to a need it spoke of), a
+child or adolescent now says the plan to itself through its private "self"
+speech as it sets about it ("eat..."), and when the need then eases, any
+creature old enough to talk says so: "yum" after a meal, or for other needs a
+new meaning "eased:D", the need's word with "!" ("tired!"). Advice followed
+that eased the need also counts as mild praise for listening: +0.5 approval
+(what a "yes" gives) to each obedience instinct for that verb, so the next
+thing it is told weighs a little more, and its trust in the hand rises with
+it. (HomeostatMind Params::listenPraise and ackTicks; the acknowledgment is
+said within about 4 s or dropped.)
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN, fruit, Hunger 150, "then
+eat fruit"; six runs of 12 trials, three with six creatures and three with
+three): of 12 pieces of advice taken up, 11 were followed by the plan said to
+itself; all 8 that eased hunger were followed by "yum". It ate in 29 of 72
+trials (40%), within the spread of the same test before this change (39% to
+61% by batch of three runs). A real-time run's pictures show "eat..." under
+the hand's "then eat fruit", then "yaumah!" ("food!" in its own tongue: the
+"yum" wording).
+
+Praise for listening could not be seen in game: the creatures loaded from a
+saved world have no obedience instincts at all (no "OBEYS" in a run with
+OPENC2E_WATCH_OBEY), which looks like an older problem: loadState marks the
+instincts' genes as read and keeps their nudges' tries in savedNudges, but
+applyInstinct then skips those genes, so the nudges are never rebuilt. Left
+for its own fix. The unit test checks it instead: ThenAnswersTest's new
+ItShowsItUnderstoodAndListeningIsPraised (a child with an eat-on-hearing
+instinct is told "then eat food", says "self" then "yum", and the instinct's
+saved approval is +0.5); 53 tests pass.
+
+Help: "It shows it understood", and praise for listening, under Answering
+them.
+
+#### Answering a creature with "then": advice about the need it voiced
+
+[`89eed166`](https://github.com/DotairZee/zeetures/commit/89eed16623991262fac792be9a4afdd687be0e1c)
+
+On the stream of 2026-11-30 a norn said "hungry" and the player answered
+"then eat food". Before this, "then" was the one unknown word in that line, so
+it was taught as a name for the hand (or whatever the creature was looking
+at), and the answer was only a plain command.
+
+Parser: "then" and "so" are everyday filler in answerHand, so neither is ever
+taken for a name. The line is read by a new readHandLine (its words, the name
+it may teach, and whether it opens with "then", after any creature's name).
+
+The last remark: each creature records the need it last spoke of and when
+(oldCreature::remarkNeed/remarkTick), written by the mind's need remark, by
+SAYN (sayNeed), and by its answer to "why". A line from the hand that opens
+with "then" within about 15 s of such a remark answers it. Only the creature
+that spoke last (or each named one that spoke) takes it as an answer; the rest
+in earshot hear a plain suggestion. The mind gets it as
+MindPerception::answeredNeed.
+
+The mind (HomeostatMind): an answer is advice about that need. It adds a
+provisional expectation that the suggested action eases the need, weighted as
+learning from watching another creature is (watchShare, so LEARN_WATCHING,
+and the life stage's watchStage), times its trust in the hand, toward easing
+it by 0.3 (at most the need's level), never counted as a try. Trust is how
+doing as it was told has felt (the obedience instincts' effect against their
+inborn strength) times how the hand's advice has turned out (saved as
+"advice tried eased"). The suggestion also weighs 1.5 times a plain command.
+Taken up within about 25 s, the advice is followed; when that action ends
+(finished, or once the need changed), the need it answered is learned in full
+whether felt or not, and if the need did not ease, what the advice added is
+taken back, so bad advice ("then hit food") is unlearned at the first try.
+The creature can still refuse: the answer competes with its other needs.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN with fruit and Hunger set to
+150 of 255; children to adults; runs of 12 trials, each a different creature
+in turn; the line comes 3 s after the creature says it is hungry, with a
+fruit set beside it):
+- ate the fruit within 25 s: "then eat fruit" 56 of 108 trials (52%, nine
+  runs), "eat fruit" 29 of 72 (40%, six runs), no answer 45 of 72 (63%, six
+  runs). Being spoken to at all costs a few seconds (it turns to look
+  first), so no answer still scores highest; "then" beats the plain line.
+- expected change in hunger from eating fruit, per trial: "then" -0.001 to
+  -0.007 by batch, plain +0.001, none -0.001. These creatures already
+  expected -0.21 to -0.27 from experience, near what advice promises, so
+  advice adds little to them, as intended.
+- bad advice, "then hit fruit" (six runs of three creatures, Hunger 150 and
+  235): hit 6 times in 72 trials (8%; "hit fruit" said plainly: 0 of 36).
+  Untried, each answer moved the expected hunger change from hitting fruit
+  by about -0.03 (to -0.10 to -0.15 after four or five answers). Each time
+  it was tried and hunger did not fall, it went back to 0.000 (5 of 6 tries;
+  in the sixth hunger fell by chance, -0.024, and it was kept).
+- "then" learned as a name: by no creature, after 972 hearings of "then"
+  lines in 24 runs.
+- unit tests: ThenAnswersTest, 4 new (52 pass): "then" opens an answer and is
+  never a name, "so" is filler; an answer moves the expectation and a plain
+  command does not; bad advice is taken back at the first try.
+
+Developer aids: OPENC2E_TEST_THEN="start,mode,trials\[,subjects\[,youngest,
+oldest\]\]" (modes then, plain, bad, badplain, none), with
+OPENC2E_TEST_THEN_THING (25 for fruit), OPENC2E_TEST_THEN_HUNGER and
+OPENC2E_TEST_THEN_SNAP (pictures); OPENC2E_WATCH_ADVICE prints the mind's
+advice lines (taken, taken up, eased or not). CreatureMind::expectedChange
+reads an expectation for them. Help: "Answering them" under Talking to
+creatures.
+
+#### Mind Kit Genes tab: the violet bars read as plain questions
+
+[`7f88d404`](https://github.com/DotairZee/zeetures/commit/7f88d404029b5a63a4f6f161e5b094c8e524becd)
+
+The four violet mind-gene bars said "Danger", "Food", "Water", and
+"Company", with ends like "slow to learn water". Players read "Water" as
+swimming and "Company" as liking crowds, and asked what the bars meant.
+The owner chose design option C (2026-12-02), after mock-ups of four
+wordings taken from the game:
+
+- The bars now read "What hurts", "What feeds it", "Under water", and
+  "Others", under a heading "Quick to learn..." between the teal and
+  violet rows.
+- Their ends read "slow to learn what hurts ... quick to learn what
+  hurts", and likewise "what feeds it", "what leaves it gasping", and
+  "what others' company does to it".
+- Each violet bar's tooltip first names the needs behind it, e.g.
+  "Pain, injury, and fear: how fast it learns what causes them and what
+  eases them.", then its ends and the usual note on 50%.
+- The note under the bars and the help (Temperament's "The mind's own
+  genes" and the Mind Kit's Genes section) use the same words, and the
+  help says what each bar covers, including that "Under water" is about
+  running short of air, not swimming.
+
+Only display text changed. MindGeneSet::name() keeps the internal keys
+(learning ... company, genes.csv's columns), and the saved mind line is
+unchanged. New MindGeneSet::label() and about() supply the shown label
+and the needs sentence.
+
+Tested on ZH-FAM: test_openc2e 51 pass, 1 skipped (caos.timeslice), with
+three new MindGenesWording tests (keys unchanged, the four labels, ends
+mirror and each readiness names its needs). A headless run with the Mind
+Kit open on Genes in a copy of the Full world: every label fits its
+215 px bar ("What feeds it 100%" needs 132 px), and hovering "Under
+water" shows the new tooltip.
+
+#### Science Kit Syringe: a "?" to the Chemicals help in "A mixture" mode too
+
+[`d0a18932`](https://github.com/DotairZee/zeetures/commit/d0a1893289165f1e52f6dea04dfb1f0330af0830)
+
+The Syringe opens in "A mixture" mode, which has no group chooser, so its
+only "?" (beside the groups in "One chemical") was out of sight until the
+player switched modes (owner, 2026-12-02). Now in mixture mode the "?"
+sits beside the mode buttons; in one-chemical mode it stays beside the
+group chooser, so one shows at a time. The Science Kit help says so.
+
+Tested on ZH-FAM (copy of the Full world, 1400x1000, offscreen): with
+OPENC2E_TEST_UI_CLICKS, the mixture-mode "?" (beside "One chemical") and
+the one-chemical "?" (beside the Immune group) each opened the Help at
+"Chemicals" (OPENC2E_WATCH_HELP_SIGNS logged both clicks). test_openc2e:
+53 passed, 1 skipped (caos.timeslice).
+
+#### Medicine guidance: an illness card in the Health Kit, and "?" signposts to the help
+
+[`e9eec28f`](https://github.com/DotairZee/zeetures/commit/e9eec28f5c87d285a6083e60f03014cc223ccbb4)
+
+From the 2026-11-30 stream feedback (design options, section 1; the owner
+chose options A and C): the player never found the Chemicals and Illness
+help, and "a cough (strain B)" explained nothing, with the antibody's
+number only in a hover.
+
+Illness card (Health Kit, Fitness): under each illness, a card with
+- Symptom: the symptom and the chemical the germs make for it ("Coughing,
+  from Histamine B, which the germs make"), and Fever toxin when fighting
+  the germ makes it ("so it may run warm");
+- Germ: the antigen and the antibody that fights it ("Antigen 5, fought by
+  Antibody 5"), and when it ends (antibody at 90, the full bar, or two days
+  at most);
+- Recovery: what speeds the antibody, read from the creature's genes
+  (Amino Acid and Fatty Acid in the stock breeds), and that none is made
+  while the body is out of energy.
+It never names a cure: the Doctor page and the Ecology Kit's Analyse page
+show what each item gives, and the player works it out. Resting the pointer
+on the card lists where the Science Kit files each chemical named. The
+antibody bar's hover now gives the level and the target, and no longer
+claims that warmth and vitamin C help (neither speeds recovery in the
+engine or the genomes).
+
+Signposts: a small "?" (KitHelpSign) beside the group chooser on the
+Science Kit's Biochemistry and Syringe (One chemical) pages, opening
+"Chemicals"; beside the Health Kit's Illness heading (KitHeading takes an
+optional help topic), and above the Doctor shelf, opening "Illness and
+medicine". The Doctor page change is one line above the shelf; the shelf
+itself is untouched. The Ecology Kit's list of a chemical's Science Kit
+groups moved to C2Kits as KitChemicalGroupsOf, shared with the card.
+
+Help: "What helps" now says what the engine does (the spleen makes the
+antibodies, faster with Amino Acid and Fatty Acid, not at all without
+energy; warmth and vitamin C do not speed it); the Health Kit topic
+describes the card and the "?"; the Science Kit topic mentions its "?".
+
+Developer aid: OPENC2E_WATCH_HELP_SIGNS prints where each "?" is drawn and
+when one is clicked, for OPENC2E_TEST_UI_CLICKS.
+
+Tested on ZH-FAM (copies of the Full world, 1400x1000, offscreen): a norn
+given strains B and D (OPENC2E_TEST_INFECT=1:BD) showed both cards
+(Antigen 5/Antibody 5 and Antigen 7/Antibody 7, Amino Acid and Fatty Acid);
+the card's hover listed the groups; clicking each "?" through
+OPENC2E_TEST_UI_CLICKS opened the Help at "Illness and medicine" (Illness
+heading, Doctor) and "Chemicals" (Biochemistry); the Syringe's "?" drawn
+beside its group chooser. Pictures in previews/medicine-guidance.
+test_openc2e: 53 passed, 1 skipped.
+
+#### Disease: read how a creature's genes fight a strain, for the Health Kit
+
+[`c90ffe03`](https://github.com/DotairZee/zeetures/commit/c90ffe030c8f7abd93a6a5ab82321e91ad2f5b46)
+
+Adds Disease::defenceAgainst(genome, antigen), which walks a genome by
+organ (dormant genes skipped) and reports whether a reaction turns the
+strain's antigen into its antibody, what else that reaction makes, and the
+chemicals on that organ's clock-rate receptors (non-inverted ones speed it,
+inverted ones slow it). The Health Kit's new illness card uses it, so the
+card describes any breed as its genes are, not as the stock norn is.
+
+Checked against the engine and Creatures 2's own genomes (norn, ettin and
+grendel alike): the spleen turns two of an antigen into one antibody plus
+Fever toxin (four for antigens 0-4, one for 5-7); its clock rate comes from
+two digital receptors on Amino Acid and Fatty Acid (above 16), so it runs
+at 128 without them and 176 with both, about 37% faster; c2Organ::tick runs
+no reaction at all without ATP. Vitamin C feeds only the spleen's repair
+rate (it mends the organ, it does not speed antibodies), and nothing in the
+genomes or the engine makes warmth speed recovery. The symptom chemicals
+were checked too: Histamine A over 58 sets off a sneeze, Histamine B over
+42 a cough, Sleep toxin turns Sleepiness Decrease into Sleepiness, and
+Fever toxin makes Hotness.
+
+Also: Disease::antibodyToRecover() and longestIllnessTicks() expose the
+course of an illness (90, and 36,000 ticks), and symptomOf() names a
+strain's symptom from its toxin. catchSome() takes an optional strain.
+
+Developer aid: OPENC2E_TEST_INFECT=N:BD gives each of N creatures those
+strains by letter (at most two), and the selected creature now comes
+first, so OPENC2E_OPEN_KITS shows the ill one.
+
+Tests: DiseaseTest (5 new) builds small genomes shaped like a norn's and
+checks the spleen is found, another organ's clock and the repair rate are
+not counted, an inverted receptor slows, dormant genes are left out, and
+each toxin names its symptom. test_openc2e on ZH-FAM: 53 passed, 1 skipped
+(caos.timeslice, as before).
+
+#### Walkable tube: the two unmarked pieces are seen through the glass, muted
+
+[`a8db121c`](https://github.com/DotairZee/zeetures/commit/a8db121cb085086479fe5b31f71c7f4a3a4400aa)
+
+The owner, on the wedge over the hut roof and the stick by the crane that
+the previous commit moved behind creatures: they should be behind the
+tube's glass as well, and look as muted as the rest of the backdrop. The
+previous commit only left them out of ztwf, so they stayed crisp and
+bright, unlike the cave and trees seen through the tube.
+
+FRONT_BEHIND is now taken out of the owner's front marking itself, so
+those pixels are treated as the rest of the backdrop: the tube's glass
+is laid over them, its inside shows them through the same muted,
+darkened, desaturated cave dither, and the dither's glass pixels cover
+them in ztwf; where they fall under the tube's lower rim, the rim covers
+them as it covers any backdrop. The cave's reference mean is still
+taken over the inside as it was (without these pixels), so the rest of
+the tube keeps its exact look.
+
+Tested on ZH-FAM: engine dump against the Python recipe, max difference
+0 in ztwb, ztwf, ztwr and ztwg; ztwr and ztwg unchanged; the empty scene
+(background, ztwb, ztwf) changes in 1,038 pixels, all at the two pieces
+(875 at the hut, 163 at the crane) and none elsewhere: mean brightness
+47.7 to 35.0 and saturation 29.9 to 11.2 at the hut, 105.7 to 48.3 and
+53.2 to 13.1 at the stick. A creature moved over the CAOS port to each
+spot is in front of both pieces and behind the glass (snapshots at the
+owner's view, 3x zooms).
+
+#### Walkable tube: two marked pieces by the hut and crane go behind creatures
+
+[`0591d888`](https://github.com/DotairZee/zeetures/commit/0591d888ba2c1bfc4c4f602fcfcbed245d433ce5)
+
+The owner circled two more parts of the tube's front picture (ztwf) that
+covered a creature walking in the tube: the dark wedge over the hut
+roof's ridge where the tube meets the hut, and a pale stick by the top of
+the bamboo scaffold crane. Both came from the owner's front marking
+(art/tube_walk_data/front.png), which puts those pixels of the scene in
+front of creatures.
+
+FRONT_BEHIND (two world polygons, traced from the owner's outlines: the
+wedge, and the stick as a whole) now takes those pixels out of ztwf only.
+The front marking itself is unchanged, so the scene is drawn as before
+(the tube's glass is still kept off those pixels and the empty tube looks
+the same); the hut roof below the wedge, the deck rails, the crane, its
+lamp and pulley, and the mast stay in front. Recipe (art/tube_walk.py)
+and engine port (madeart/tube_walk.cpp) changed together.
+
+Tested on ZH-FAM: engine dump against the Python recipe, max difference
+0 in ztwb, ztwf, ztwr and ztwg; ztwb, ztwr and ztwg unchanged from the
+previous commit; ztwf loses 1,038 pixels (875 at the hut, 163 at the
+crane), all inside the two outlines, and gains none; the empty scene
+(background, ztwb, ztwf) differs in 0 pixels. A creature moved over the
+CAOS port to each spot now shows in front of both pieces (before and after
+snapshots at the owner's view, with 3x zooms).
+
+#### Walkable tube: backdrop trees no longer drawn over creatures in it
+
+[`ccf34504`](https://github.com/DotairZee/zeetures/commit/ccf34504107cef1db56745984992153eb09891ae)
+
+The owner saw backdrop tree trunks and foliage drawn over creatures
+walking in the glass tube between the domed lab and the gene lab, over
+the bamboo hut and by the cage lift. ztwf, the tube's picture in front of
+creatures, took every other pixel of the whole tube on a checkerboard.
+Inside the tube those pixels are a Bayer dither of two things: the glass's
+own light and shade, and the cave behind the tube (its rock and the
+backdrop trees, relief brought out). About half of what went in front was
+the cave, so the trees covered creatures.
+
+ztwf now keeps only the glass: inside the tube, the dither's glass pixels
+(all of them, not only on the checkerboard, so a creature still reads as
+behind glass); the rims keep the checkerboard; the rings, the turned dock
+collar and the owner's front mask are unchanged. The cave pixels stay in
+ztwb, behind creatures. The empty tube looks the same, because ztwb holds
+the same pixels under the ones taken out. Changed in the recipe
+(art/tube_walk.py) and its engine port (madeart/tube_walk.cpp) together.
+
+Tested on ZH-FAM: engine dump (OPENC2E_DUMP_MADE_ART) against the Python
+recipe, max difference 0 in all four pictures; ztwb, ztwr and ztwg are
+unchanged from before; ztwf drops 61,024 cave pixels and adds 42,611
+glass pixels; the empty scene (background, ztwb, ztwf) differs in 0
+pixels. A creature moved over the CAOS port into the tube at both of the
+owner's spots now shows in front of the trees (before and after
+snapshots at the owner's view). test_openc2e: 48 pass.
+
+#### Import: an exported creature's age counts only the time it lived
+
+[`8689eccc`](https://github.com/DotairZee/zeetures/commit/8689eccc8a45d756c2be6ab47a508e30e19fd092)
+
+A player streaming the game saw a nine-day-old norn still a youth, sorted
+among the adults and older than one (2026-11-30), and guessed it was because
+she had exported her and imported her again later. She was right: an export
+kept the creature's birth as a tick of the world's clock, and an import put
+it back as it was, so the time it spent in the file (in the world it left;
+in another world, that world's unrelated clock) counted toward its age,
+while its body, and so its life stage, did not age meanwhile.
+
+An export now says when it left ("exported-at", the world's clock). On
+import the creature is born as long before now as it had lived when it
+left, and its life story's ticks move with it. Files exported before this
+don't say when they left and come back as before. Help (Import Creature)
+says so.
+
+Tested on ZH-FAM in a copy of the Full world: a norn that had lived 8,556
+ticks was exported, the world ran on and was saved 150 and then 1,650 ticks
+later, and on import the norn was 8,556 ticks old both times (it would have
+been 8,706 and 10,206). Developer aid prints: OPENC2E_TEST_IMPORT_CREATURE
+now prints the imported creature's age, and the export's log line its tick
+and birth tick.
+
+#### Keys: Ctrl+S saves the world, Ctrl+R repeats what the hand said
+
+[`ee64233e`](https://github.com/DotairZee/zeetures/commit/ee64233ee7d7e6bb74cb7d6a4ada6979217591bd)
+
+A player streaming the game pressed Ctrl+S to save and got their last line
+said again instead (2026-11-30): Ctrl+S repeated speech, as C2's manual
+has it. Ctrl+S now saves the world, as File &gt; Save World does (the menu
+shows the shortcut, and the same "World saved." message follows), at most
+once a second while the key is held; Ctrl+R repeats the hand's last line,
+as Ctrl+S did. Help (The keyboard, Talking to creatures, How words are
+learned) updated.
+
+Both shortcuts are now Engine::ctrlShortcut. Developer aid:
+OPENC2E_TEST_CTRL_KEY="N,L\[;N,L...\]" presses Ctrl and letter L at world
+tick N. Tested on ZH-FAM in a copy of the Full world: Ctrl+R said "hello"
+again; Ctrl+S at ticks 130, 133, and 150 saved at 130 and 150 (133 was
+within the second).
+
+#### Teaching computers: the word list stays open after the right-click
+
+[`0bbe131a`](https://github.com/DotairZee/zeetures/commit/0bbe131ad09b605e06443aa4c546537d52263807)
+
+The list opened on the right-click that asked for it, and ImGui, which
+closes popups on a right click outside them, saw that same click a frame
+or two later and closed it again: the player saw it flash and vanish.
+The list now opens once ImGui has seen the click end (or after a few quiet
+frames if it never sees it).
+
+OPENC2E_TEST_CLICK's right click now reaches ImGui too, as a real one
+does; the earlier test passed only because it did not. Tested with it on
+the verb computer ("pull") and the feelings computer ("hungry"): the list
+stays open and the computer turns to the chosen word.
 
 ## Version 0.59.0
 
