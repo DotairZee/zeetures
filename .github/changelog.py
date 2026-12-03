@@ -498,6 +498,10 @@ VERSIONS = [
      "own windows no longer open under one another, the snow haze stays even at every zoom and fades away at its "
      "edges, the medicine cabinet needs no rest, and a favourite place can be moved by naming it again. A crash when "
      "talking to an ettin is guarded against. Thanks to Caitlin Koi, lead playtester."),
+    ("0.62.1", "fe58a442",
+     "Creatures no longer slip behind the medicine cabinet and other objects: the order things are drawn in could get "
+     "muddled when something was carried or rode a lift, and is now put right before each picture is drawn. Thanks to "
+     "Caitlin Koi for the report."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
