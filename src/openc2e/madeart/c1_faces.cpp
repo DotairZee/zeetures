@@ -1,8 +1,8 @@
 // a{sex}{stage}{slot} for the C1 norns (slots a, b, c, e, f, g; sexes 0 and
 // 4; stages 0, 1, 3 and 5): the owner's new surprised and sleepy faces
 // toward the camera (owner, 2026-12-02; frames 88, 98 and 108: surprised
-// with eyes open and shut, sleepy with eyes open; for the old, also 118,
-// sleepy with eyes shut, from the adult's). Every other frame is the game's,
+// with eyes open and shut, sleepy with eyes open; for the old, every face
+// toward the camera, from the adult's). Every other frame is the game's,
 // pixel for pixel.
 //
 // The faces come from art/c1_faces_embed.py (c1_faces_data.inc), which
@@ -186,12 +186,28 @@ std::vector<Px> facesOf(const std::string& name) {
 			}
 		}
 		frames[p.frame] = f;
-		// old age: the sleepy face with its eyes shut (118, left as the
-		// game's in the owner's sheet) is the adult's, carried over as the
-		// eyes-open one (108) is, so the old show no old-age art on any new
-		// face (owner, 2026-12-03)
-		if (name[2] == '5' && p.frame == 108 && p.carry[0])
-			frames[118] = carried(adult[118], p.carry[0], p.carry[1], p.carry[2], p.w, p.h);
+		// Old age: every face toward the camera is the sheet's (the adult's:
+		// normal, happy, sad and angry as the game draws them, surprised and
+		// sleepy as the owner did), carried over as the sleepy one (108) is,
+		// so the old show none of the game's old-age art from the front
+		// (owner, 2026-12-02: "replace the old face sprites with my new ones
+		// across all sexes and expressions"; 2026-12-03: the normal face
+		// was still the game's). The Brown Mouse male's angry faces (68, 78)
+		// come unboxed (head_box.cpp).
+		if (name[2] == '5' && p.frame == 108 && p.carry[0]) {
+			std::vector<Px> unboxed;
+			if (name == "a05a")
+				for (const Rgba& r : unboxedHead("a03a"))
+					unboxed.push_back(to565(r));
+			for (int e = 0; e < 6; e++)
+				for (int shut : {0, 10}) {
+					int fr = e * 20 + 8 + shut;
+					if (fr == 88 || fr == 98 || fr == 108)
+						continue; // (the owner's, made above)
+					const Px& src = !unboxed.empty() && (fr == 68 || fr == 78) ? unboxed[fr] : adult[fr];
+					frames[fr] = carried(src, p.carry[0], p.carry[1], p.carry[2], std::max(p.w, game[fr].w), std::max(p.h, game[fr].h));
+				}
+		}
 	}
 	out = frames;
 	return out;
@@ -207,7 +223,8 @@ std::vector<Rgba> withFaces(const std::string& name) {
 		if (name == p.name)
 			made.push_back(p.frame);
 	if (name[2] == '5')
-		made.push_back(118);
+		for (int fr : {8, 18, 28, 38, 48, 58, 68, 78, 118})
+			made.push_back(fr);
 	for (int f : made)
 		rgba[f] = toRgba(faces[f]);
 	return rgba;
