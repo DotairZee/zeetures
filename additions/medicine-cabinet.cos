@@ -15,9 +15,10 @@
 * doses the worst-off creature standing at the cabinet, or with nobody ill
 * there drops a bottle of the next medicine in turn into the tray (while
 * fewer than two lie about). It stands with its base 1 pixel into the soil
-* (the floor there is at y 866, where a bottle comes to rest). After a dose it rests for a minute: the lamp
-* on top is green when ready, the tray lights while it gives, and the lamp
-* turns amber while it rests.
+* (the floor there is at y 866, where a bottle comes to rest). The lamp on
+* top is green when ready and the tray lights while it gives; it is ready
+* again as soon as the dose is out (owner, 2026-12-03: the minute's rest it
+* had was unnecessary).
 *
 * Its three buttons each show a medicine (cough syrup, fever drops,
 * painkiller; owner, 2026-12-02: "have each button be a small representation

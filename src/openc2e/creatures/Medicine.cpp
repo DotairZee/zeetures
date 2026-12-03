@@ -169,8 +169,10 @@ void dose(const Body& b, int species) {
 // the time, not a timer script: a timer script firing on the same tick as a
 // click took the cabinet's VM from the click's script, and the click was
 // lost.)
-const int cooldownSteps = 60; // 10-tick steps: a minute of play
 const int givingSteps = 3;
+// (no rest after a dose: ready again once the dose is out, 3 seconds; it was
+// a minute, which the owner found unnecessary, 2026-12-03)
+const int cooldownSteps = givingSteps; // 10-tick steps
 // its pictures (art/medicine_cabinet.py, C): 0 ready, 1 giving, 2 resting,
 // 3 + i giving medicine i with its button pressed and lit
 const int givingPicture = 1, restingPicture = 2, readyPicture = 0, firstButtonPicture = 3;
