@@ -25,6 +25,8 @@
 #include <fmt/core.h>
 #include <stdint.h>
 #include <memory>
+#include <set>
+#include <string>
 #include <stdio.h>
 
 creaturesImage::creaturesImage(std::string n) {
@@ -43,10 +45,26 @@ unsigned int creaturesImage::numframes() const {
 	return numeric_cast<unsigned int>(images.size());
 }
 
+// A frame the picture does not have: said once per picture, and treated as
+// empty (0 x 0, see-through), rather than read from past its end. A player's
+// game closed while they talked to an ettin (2026-12-02): the hand's object
+// tooltip, finding what was under the hand, asked a picture for the width of
+// a frame it lacked, and the garbage read there threw.
+bool creaturesImage::missingFrame(unsigned int frame) const {
+	if (frame < images.size())
+		return false;
+	static std::set<std::string> said;
+	if (said.insert(name).second)
+		fmt::print("* Picture {} has {} frame(s); frame {} was asked for (treated as empty)\n", name, images.size(), frame);
+	return true;
+}
+
 unsigned int creaturesImage::width(unsigned int frame) const {
 	if (block_width) {
 		return block_width;
 	}
+	if (missingFrame(frame))
+		return 0;
 	return numeric_cast<unsigned int>(images[frame].width);
 }
 
@@ -54,6 +72,8 @@ unsigned int creaturesImage::height(unsigned int frame) const {
 	if (block_height) {
 		return block_height;
 	}
+	if (missingFrame(frame))
+		return 0;
 	return numeric_cast<unsigned int>(images[frame].height);
 }
 
@@ -109,6 +129,8 @@ bool creaturesImage::transparentAt(unsigned int frame, unsigned int x, unsigned 
 		// TODO: implement this when we figure out to get seamonkeys past the load screen
 		return false;
 	}
+	if (missingFrame(frame))
+		return true;
 
 	// Docking Station's snotrock triggers this, as does something in Creatures Village.
 	// TODO: why does it happen??
