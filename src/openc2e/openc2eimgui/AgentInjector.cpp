@@ -1,6 +1,8 @@
 #include "AgentInjector.h"
 #include "common/devenv.h"
 #include "Agent.h"
+#include "PointerAgent.h"
+#include <cmath>
 #include <ctime>
 #include <map>
 #include <set>
@@ -181,12 +183,50 @@ static std::string todayText() {
 // neither in it nor installed, such as an old COB whose sprites came as
 // separate files) says so instead of stopping the game (owner's COBs,
 // 2026-11-20: six of them closed it)
+// "Into the hand" (owner, 2026-12-03): objects added from the injector
+// usually put themselves by the incubator, where C2's objects without a
+// place of their own go (the cheese, the freeze gun, the flying saucer...);
+// with this on, the hand picks the new object up instead, as a right-click
+// would (its pickup event). One that puts itself somewhere of its own (the
+// Stone of Knowledge, the Anteater, the wasps' nests: far from the
+// incubator) stays there. Kept in settings.txt ("injector-into-hand").
+static bool s_into_hand = false;
+
 static void addByHand(const CobManager::CobFileInfo& o) {
+	std::set<Agent*> before;
+	for (auto& a : world.agents)
+		before.insert(a.get());
 	try {
 		s_object_injector.inject(o, true);
 		CobManager::noteUsed(o.name);
 	} catch (std::exception& e) {
 		s_list_message = fmt::format("Couldn't add {}: {}", o.name, e.what());
+		return;
+	}
+	PointerAgent* hand = world.hand();
+	if (!s_into_hand || engine.version != 2 || !hand)
+		return;
+	Agent* incubator = nullptr;
+	for (auto& a : world.agents)
+		if (a && a->family == 3 && a->genus == 7 && a->species == 1) {
+			incubator = a.get();
+			break;
+		}
+	if (!incubator)
+		return;
+	const float ix = incubator->x + incubator->getWidth() / 2.0f, iy = incubator->y + incubator->getHeight() / 2.0f;
+	for (auto& a : world.agents) {
+		if (!a || before.count(a.get()) || a->family != 2 || !(a->attr & 2) || a->carriedby || a->invehicle)
+			continue;
+		const float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
+		if (std::fabs(cx - ix) > 900.0f || std::fabs(cy - iy) > 700.0f)
+			continue; // (a place of its own)
+		if (hand->carrying) {
+			s_list_message = fmt::format("The hand is already holding something, so {} is by the incubator.", o.name);
+			return;
+		}
+		a->queueScript(4, hand); // (picked up, as a right-click does)
+		return;
 	}
 }
 
@@ -397,6 +437,14 @@ void DrawAgentInjector() {
 			s_agent_injector_open = true;
 		}
 	}
+	// (and, with OPENC2E_TEST_INTO_HAND, says 50 ticks later what the hand holds)
+	static unsigned int handCheckAt = 0;
+	if (handCheckAt && world.tickcount == handCheckAt && world.hand()) {
+		Agent* c = world.hand()->carrying.get();
+		fmt::print("* Test inject: the hand holds {}\n", c ? fmt::format("{} {} {} at {:.0f},{:.0f}", (int)c->family, (int)c->genus, c->species, c->x, c->y) : std::string("nothing"));
+	}
+	if (devenv("OPENC2E_TEST_INTO_HAND") && devenv("OPENC2E_TEST_INJECT") && !handCheckAt && world.tickcount > 6)
+		handCheckAt = world.tickcount + 50;
 	// developer aid: OPENC2E_TEST_INJECT="Name;Name" adds those objects by
 	// hand once the world is running (for testing that they are saved)
 	static bool testInject = devenv("OPENC2E_TEST_INJECT") != nullptr;
@@ -416,7 +464,13 @@ void DrawAgentInjector() {
 				fmt::print("* Test inject: no object \"{}\"\n", name);
 			else {
 				try {
-					cobs.inject(*it, true);
+					// (OPENC2E_TEST_INTO_HAND: as the injector's Add, with
+					// "Into the hand" on)
+					if (devenv("OPENC2E_TEST_INTO_HAND")) {
+						s_into_hand = true;
+						addByHand(*it);
+					} else
+						cobs.inject(*it, true);
 					fmt::print("* Test inject: added \"{}\"\n", name);
 				} catch (std::exception& e) {
 					fmt::print("* Test inject: \"{}\" failed: {}\n", name, e.what());
@@ -469,6 +523,7 @@ void DrawAgentInjector() {
 			std::string v = readPlayerSetting("injector-sort");
 			s_sort = v.empty() ? SORT_NAME : std::clamp(atoi(v.c_str()), 0, SORT_COUNT - 1);
 			s_tiles = readPlayerSetting("injector-view") == "tiles";
+			s_into_hand = readPlayerSetting("injector-into-hand") == "1";
 			// developer aid: OPENC2E_INJECTOR_VIEW="sort,tiles|list[,search]"
 			if (const char* v2 = devenv("OPENC2E_INJECTOR_VIEW")) {
 				std::string t = v2;
@@ -770,6 +825,10 @@ void DrawAgentInjector() {
 				}
 				ImGui::PopStyleColor();
 				ImGui::SameLine();
+				if (ImGui::Checkbox("Into the hand", &s_into_hand))
+					writePlayerSetting("injector-into-hand", s_into_hand ? "1" : "0");
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("New objects come to the hand instead of the incubator,\nunless they have a place of their own (such as the Stone of Knowledge)");
 			}
 			if (set != SET_UNINSTALLED) {
 				if (o.is_removable) {
