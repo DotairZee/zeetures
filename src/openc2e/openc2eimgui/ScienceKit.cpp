@@ -10,6 +10,7 @@
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureSpeech.h"
 #include "PathResolver.h"
+#include "common/backend/Backend.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
@@ -19,6 +20,8 @@
 #include <array>
 #include <cctype>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
@@ -425,6 +428,22 @@ struct Mixture {
 	std::vector<std::pair<int, int>> chems; // chemical, amount
 };
 
+static bool parseMixture(const std::vector<std::string>& l, Mixture& m) {
+	if (l.size() < 5)
+		return false;
+	try {
+		m.name = l[0];
+		m.description = l[1];
+		m.color = IM_COL32(std::stoi(l[2]), std::stoi(l[3]), std::stoi(l[4]), 255);
+		m.chems.clear();
+		for (size_t k = 5; k + 1 < l.size(); k += 2)
+			m.chems.push_back({std::stoi(l[k]), std::stoi(l[k + 1])});
+	} catch (...) {
+		return false;
+	}
+	return true;
+}
+
 static const std::vector<Mixture>& mixtures() {
 	static std::vector<Mixture> list;
 	static bool loaded = false;
@@ -435,42 +454,109 @@ static const std::vector<Mixture>& mixtures() {
 	if (path.empty())
 		return list;
 	for (auto& l : ReadVerticalBarSeparatedValuesFile(path)) {
-		if (l.size() < 5)
-			continue;
-		try {
-			Mixture m;
-			m.name = l[0];
-			m.description = l[1];
-			m.color = IM_COL32(std::stoi(l[2]), std::stoi(l[3]), std::stoi(l[4]), 255);
-			for (size_t k = 5; k + 1 < l.size(); k += 2)
-				m.chems.push_back({std::stoi(l[k]), std::stoi(l[k + 1])});
+		Mixture m;
+		if (parseMixture(l, m))
 			list.push_back(m);
-		} catch (...) {
-		}
 	}
 	return list;
+}
+
+// The player's own mixtures (owner, 2026-12-03: "whatever chemical mixture
+// we want", and savable): made on the Syringe's "Your own" page, listed
+// under "Yours" with the game's, kept in the user data folder's
+// my-mixtures.txt in the game's own ChemMixtures layout (name|description|
+// red|green|blue|chemical|amount|...), for every world.
+static std::filesystem::path myMixturesFile() {
+	return getUserDataDir() / "my-mixtures.txt";
+}
+
+static std::vector<Mixture>& myMixtures() {
+	static std::vector<Mixture> list;
+	static bool loaded = false;
+	if (!loaded) {
+		loaded = true;
+		std::error_code ec;
+		if (std::filesystem::exists(myMixturesFile(), ec))
+			for (auto& l : ReadVerticalBarSeparatedValuesFile(myMixturesFile())) {
+				Mixture m;
+				if (parseMixture(l, m))
+					list.push_back(m);
+			}
+	}
+	return list;
+}
+
+static bool saveMyMixtures() {
+	std::ofstream f(myMixturesFile(), std::ios::binary);
+	if (!f)
+		return false;
+	for (auto& m : myMixtures()) {
+		std::string name = m.name, desc = m.description;
+		for (std::string* t : {&name, &desc})
+			std::replace(t->begin(), t->end(), '|', '/');
+		f << name << "|" << desc << "|" << (int)(m.color & 0xFF) << "|" << (int)((m.color >> 8) & 0xFF) << "|" << (int)((m.color >> 16) & 0xFF);
+		for (auto& [ch, amt] : m.chems)
+			f << "|" << ch << "|" << amt;
+		f << "\r\n";
+	}
+	return (bool)f;
+}
+
+static std::string mixtureContents(const Mixture& m) {
+	std::string what;
+	for (auto& [ch, amt] : m.chems)
+		what += fmt::format("{}{} {}", what.empty() ? "" : ", ", amt, chemName(ch));
+	return what;
 }
 
 static void SyringePage() {
 	if (!KitNeedsCreature())
 		return;
 	c2Creature* c = KitCreature();
-	static int mode = 0; // 0 a mixture, 1 one chemical
+	static int mode = 0; // 0 a mixture, 1 one chemical, 2 your own
 	static int mix = 0, group = 0, chem = 99, amount = 50;
 	static std::string message;
+	// your own: the mixture being made
+	static Mixture draft{"", "", IM_COL32(150, 210, 255, 255), {}};
+	static char draftName[64] = "";
 	testChemGroup(group, &mode);
 	auto& mixes = mixtures();
+	auto& mine = myMixtures();
+	// developer aid: OPENC2E_MIX_DEMO=own|list|pick shows the page with an
+	// example mixture made (and saved, for list; its chemical chooser open,
+	// for pick), and OPENC2E_MIX_SHOT=file takes a picture 40 frames on
+	static const char* demo = devenv("OPENC2E_MIX_DEMO");
+	static int demoFrames = 0;
+	static bool demoPick = false;
+	if (demo && demoFrames++ == 3) {
+		draft.chems = {{70, 80}, {72, 40}, {95, 60}, {98, 30}};
+		draft.color = IM_COL32(240, 170, 60, 255);
+		snprintf(draftName, sizeof(draftName), "%s", "Pick-me-up");
+		mode = std::string(demo) == "list" ? 0 : 2;
+		if (std::string(demo) == "list") {
+			Mixture m = draft;
+			m.name = draftName;
+			m.description = "Made by you";
+			mine = {m};
+			mix = (int)mixes.size();
+		}
+		demoPick = std::string(demo) == "pick";
+	}
+	if (const char* shot = devenv("OPENC2E_MIX_SHOT"); shot && demoFrames == 40)
+		get_backend()->requestScreenshot(shot);
+	const Mixture* current = mix < (int)mixes.size() ? &mixes[mix] : mix - (int)mixes.size() < (int)mine.size() ? &mine[mix - (int)mixes.size()] : nullptr;
 
 	// the syringe, filled to the dose in the mixture's color
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float fill;
 	ImU32 tint;
-	if (mode == 0 && mix < (int)mixes.size()) {
+	const Mixture* filled = mode == 0 ? current : mode == 2 ? &draft : nullptr;
+	if (filled) {
 		int total = 0;
-		for (auto& [ch, amt] : mixes[mix].chems)
+		for (auto& [ch, amt] : filled->chems)
 			total += amt;
-		fill = std::min(1.0f, total / 1000.0f + 0.15f);
-		tint = mixes[mix].color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : mixes[mix].color;
+		fill = filled->chems.empty() ? 0.0f : std::min(1.0f, total / 1000.0f + 0.15f);
+		tint = filled->color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : filled->color;
 	} else {
 		fill = amount / 255.0f;
 		tint = IM_COL32(150, 210, 255, 255);
@@ -524,84 +610,196 @@ static void SyringePage() {
 	ImGui::RadioButton("A mixture", &mode, 0);
 	ImGui::SameLine();
 	ImGui::RadioButton("One chemical", &mode, 1);
+	ImGui::SameLine();
+	ImGui::RadioButton("Your own", &mode, 2);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Make a mixture of any chemicals, in any amounts, and save it to use again");
 	// (the "?" to the Chemicals help: here for a mixture, beside the group
 	// chooser for one chemical)
-	if (mode == 0)
+	if (mode != 1)
 		KitHelpSign("Chemicals");
-	if (mode == 0) {
-		if (ImGui::BeginListBox("##mixes", ImVec2(330, 90))) {
-			for (size_t i = 0; i < mixes.size(); i++)
-				if (ImGui::Selectable(mixes[i].name.c_str(), (int)i == mix))
-					mix = (int)i;
-			ImGui::EndListBox();
-		}
-		if (mix < (int)mixes.size()) {
-			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
-			ImGui::TextDisabled("%s", mixes[mix].description.c_str());
-			std::string what;
-			for (auto& [ch, amt] : mixes[mix].chems)
-				what += fmt::format("{}{} {}", what.empty() ? "" : ", ", amt, chemName(ch));
-			ImGui::TextWrapped("%s", what.c_str());
-			ImGui::PopTextWrapPos();
-		}
-	} else {
-		const auto& groups = KitChemicalGroups();
+	const auto& groups = KitChemicalGroups();
+	// a chemical list to choose from, by group (one chemical, and your own)
+	auto chemicalChooser = [&](const char* id, int& chosen, float height) {
 		ImGui::SetNextItemWidth(160);
-		if (!groups.empty() && ImGui::BeginCombo("##sgroup", groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
+		if (!groups.empty() && ImGui::BeginCombo(fmt::format("##group{}", id).c_str(), groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
 			for (size_t g = 0; g < groups.size(); g++)
 				if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
 					group = (int)g;
 			ImGui::EndCombo();
 		}
-		KitHelpSign("Chemicals");
 		ImGui::SameLine();
-		sortByNameCheckbox("ssort");
-		if (!groups.empty() && ImGui::BeginListBox("##schems", ImVec2(330, 120))) {
+		sortByNameCheckbox(fmt::format("sort{}", id).c_str());
+		bool picked = false;
+		if (!groups.empty() && ImGui::BeginListBox(fmt::format("##list{}", id).c_str(), ImVec2(330, height))) {
 			for (int ch : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
+				if (ch == 0)
+					continue;
 				std::string label = fmt::format("{:3d}  {}  ({})", ch, chemName(ch), (int)c->getChemical(ch));
-				if (ImGui::Selectable(label.c_str(), ch == chem))
-					chem = ch;
+				if (ImGui::Selectable(label.c_str(), ch == chosen))
+					chosen = ch, picked = true;
 			}
 			ImGui::EndListBox();
 		}
+		return picked;
+	};
+	if (mode == 0) {
+		if (ImGui::BeginListBox("##mixes", ImVec2(330, 110))) {
+			for (size_t i = 0; i < mixes.size(); i++)
+				if (ImGui::Selectable(mixes[i].name.c_str(), (int)i == mix))
+					mix = (int)i;
+			if (!mine.empty()) {
+				ImGui::SeparatorText("Yours");
+				for (size_t i = 0; i < mine.size(); i++) {
+					ImGui::PushID((int)i);
+					ImVec2 sw = ImGui::GetCursorScreenPos();
+					ImGui::GetWindowDrawList()->AddRectFilled(sw + ImVec2(0, 3), sw + ImVec2(10, 13), mine[i].color, 2);
+					ImGui::SetCursorScreenPos(sw + ImVec2(16, 0));
+					if (ImGui::Selectable(mine[i].name.c_str(), mix == (int)(mixes.size() + i)))
+						mix = (int)(mixes.size() + i);
+					ImGui::PopID();
+				}
+			}
+			ImGui::EndListBox();
+		}
+		if (current) {
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+			if (!current->description.empty())
+				ImGui::TextDisabled("%s", current->description.c_str());
+			ImGui::TextWrapped("%s", mixtureContents(*current).c_str());
+			ImGui::PopTextWrapPos();
+			if (mix >= (int)mixes.size()) {
+				if (ImGui::SmallButton("Change it")) {
+					draft = *current;
+					snprintf(draftName, sizeof(draftName), "%s", current->name.c_str());
+					mode = 2;
+				}
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Delete")) {
+					message = fmt::format("Deleted {}.", current->name);
+					mine.erase(mine.begin() + (mix - (int)mixes.size()));
+					saveMyMixtures();
+					mix = 0;
+					current = nullptr;
+				}
+			}
+		}
+	} else if (mode == 1) {
+		chemicalChooser("one", chem, 120);
 		ImGui::SetNextItemWidth(250);
 		ImGui::SliderInt("Amount", &amount, 1, 255);
+	} else {
+		// each chemical with its amount; the chemical's button opens a list
+		static int choosing = -1, openFor = -1;
+		int remove = -1;
+		if (demoPick && demoFrames == 5)
+			openFor = 1;
+		if (ImGui::BeginChild("draft", ImVec2(330, ImGui::GetFrameHeightWithSpacing() * 5.2f), ImGuiChildFlags_Borders)) {
+			if (draft.chems.empty())
+				ImGui::TextDisabled("No chemicals yet: add one below.");
+			for (size_t i = 0; i < draft.chems.size(); i++) {
+				auto& [ch, amt] = draft.chems[i];
+				ImGui::PushID((int)i);
+				if (ImGui::Button(fmt::format("{}##ch", chemName(ch)).c_str(), ImVec2(150, 0))) {
+					choosing = (int)i;
+					ImGui::OpenPopup("pick");
+				}
+				if (openFor == (int)i) {
+					choosing = openFor, openFor = -1;
+					ImGui::OpenPopup("pick");
+				}
+				// (the list opens under the chemical it changes)
+				ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y), ImGuiCond_Appearing);
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(120);
+				ImGui::SliderInt("##amt", &amt, 1, 255);
+				ImGui::SameLine();
+				if (ImGui::SmallButton("x"))
+					remove = (int)i;
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Take this chemical out");
+				if (choosing == (int)i && ImGui::BeginPopup("pick")) {
+					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f))
+						ImGui::CloseCurrentPopup();
+					ImGui::EndPopup();
+				}
+				ImGui::PopID();
+			}
+		}
+		ImGui::EndChild();
+		if (remove >= 0)
+			draft.chems.erase(draft.chems.begin() + remove);
+		if (ImGui::SmallButton("Add a chemical")) {
+			draft.chems.push_back({chem, 50});
+			openFor = (int)draft.chems.size() - 1; // (its list opens at once)
+		}
+		ImGui::SetNextItemWidth(220);
+		ImGui::InputTextWithHint("##mixname", "Name it to save it", draftName, sizeof(draftName));
+		ImGui::SameLine();
+		ImVec4 col = ImGui::ColorConvertU32ToFloat4(draft.color);
+		if (ImGui::ColorEdit3("##mixcolor", &col.x, ImGuiColorEditFlags_NoInputs))
+			draft.color = ImGui::ColorConvertFloat4ToU32(col) | IM_COL32(0, 0, 0, 255);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Its color in the syringe and in the list");
+		ImGui::SameLine();
+		std::string name = draftName;
+		bool canSave = !name.empty() && !draft.chems.empty();
+		ImGui::BeginDisabled(!canSave);
+		if (ImGui::Button("Save")) {
+			Mixture m = draft;
+			m.name = name;
+			m.description = "Made by you";
+			auto it = std::find_if(mine.begin(), mine.end(), [&](const Mixture& o) { return o.name == name; });
+			if (it != mine.end())
+				*it = m;
+			else
+				mine.push_back(m);
+			message = saveMyMixtures() ? fmt::format("Saved {}: it is under Yours in A mixture.", name) : fmt::format("Couldn't save {}.", name);
+		}
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(canSave ? "Keep it under Yours in A mixture (the same name replaces it)" : "Give it a name and at least one chemical to save it");
 	}
-	bool can = c->isAlive() || mode == 0; // the kick-start mixtures are for the dead
+	auto injectMixture = [&](const Mixture& m, const std::string& label) {
+		for (auto& [ch, amt] : m.chems)
+			c->addChemical((unsigned char)ch, (unsigned char)std::clamp(amt, 0, 255));
+		message = fmt::format("Injected {}.", label);
+		if (!c->isAlive()) {
+			int energy = 0, atp = 0;
+			for (auto& [ch, amt] : m.chems) {
+				if (ch == 98)
+					energy += amt;
+				if (ch == 99)
+					atp += amt;
+			}
+			switch (c->kickstart(energy, atp)) {
+				case c2Creature::revived:
+					message += " Its heart is beating! Keep its strength up until it comes round.";
+					break;
+				case c2Creature::primed:
+					message += " Its body is ready.";
+					break;
+				case c2Creature::stillDead:
+					message += " Nothing happens.";
+					break;
+				case c2Creature::tooLate:
+					message += " It is too late.";
+					break;
+				case c2Creature::notDead:
+					break;
+			}
+		}
+	};
+	bool can = (c->isAlive() || mode != 1) && !(mode == 2 && draft.chems.empty()); // the kick-start mixtures are for the dead
 	if (!can)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Inject", ImVec2(120, 0)) && since >= 1.9f) {
 		pressed = ImGui::GetTime();
-		if (mode == 0 && mix < (int)mixes.size()) {
-			for (auto& [ch, amt] : mixes[mix].chems)
-				c->addChemical((unsigned char)ch, (unsigned char)std::clamp(amt, 0, 255));
-			message = fmt::format("Injected {}.", mixes[mix].name);
-			if (!c->isAlive()) {
-				int energy = 0, atp = 0;
-				for (auto& [ch, amt] : mixes[mix].chems) {
-					if (ch == 98)
-						energy += amt;
-					if (ch == 99)
-						atp += amt;
-				}
-				switch (c->kickstart(energy, atp)) {
-					case c2Creature::revived:
-						message += " Its heart is beating! Keep its strength up until it comes round.";
-						break;
-					case c2Creature::primed:
-						message += " Its body is ready.";
-						break;
-					case c2Creature::stillDead:
-						message += " Nothing happens.";
-						break;
-					case c2Creature::tooLate:
-						message += " It is too late.";
-						break;
-					case c2Creature::notDead:
-						break;
-				}
-			}
-		} else if (mode == 1) {
+		if (mode == 0 && current)
+			injectMixture(*current, current->name);
+		else if (mode == 2)
+			injectMixture(draft, draftName[0] ? std::string(draftName) : std::string("your mixture"));
+		else if (mode == 1) {
 			c->addChemical((unsigned char)chem, (unsigned char)amount);
 			message = fmt::format("Injected {} {}.", amount, chemName(chem));
 		}
