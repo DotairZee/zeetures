@@ -506,6 +506,10 @@ VERSIONS = [
      "Frozen seas thaw again. Since the snowbanks were added, a sea that froze over could stay frozen for good, out "
      "of sight once the frost had gone: creatures walked across open water and were held at the end of the east "
      "dock. A world saved like this thaws as soon as it is loaded."),
+    ("0.62.3", "3aaad234",
+     "The Health Kit no longer grows taller than the screen when the volcanic fruit is chosen on the Doctor shelf. "
+     "What a medicine or aphrodisiac gives is now in a box that scrolls, so a kit in its own window is not moved off "
+     "where it seemed to be or lost. Thanks to Caitlin Koi for the report."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

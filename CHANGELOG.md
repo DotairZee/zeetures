@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 972 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 974 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.62.3](#version-0623): 2 commits, 3 December 2026
 - [0.62.2](#version-0622): 2 commits, 3 December 2026
 - [0.62.1](#version-0621): 2 commits, 3 December 2026
 - [0.62.0](#version-0620): 25 commits, 2 December 2026
@@ -152,6 +153,31 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.62.3
+
+The Health Kit no longer grows taller than the screen when the volcanic fruit is chosen on the Doctor shelf. What a medicine or aphrodisiac gives is now in a box that scrolls, so a kit in its own window is not moved off where it seemed to be or lost. Thanks to Caitlin Koi for the report.
+
+### 3 December 2026
+
+#### Version 0.62.3
+
+[`3aaad234`](https://github.com/DotairZee/zeetures/commit/3aaad234fd35a29fa4694a0ec588e8e91cc4b1b7)
+
+#### Doctor shelf: what an item gives scrolls, so the kit fits the screen
+
+[`a7c569b6`](https://github.com/DotairZee/zeetures/commit/a7c569b6cddca6386715b8ec6b4c14a411f75232)
+
+Selecting the volcanic fruit on the Health Kit's Doctor shelf listed what
+its ripe and overripe fruit give in full, which made the kit about 840 px
+tall, taller than many screens. With kits in their own windows, the window
+system then moved the kit's window to fit it on screen while the kit kept
+its old place, and a playtester reported that the kit closed.
+
+What a shelf item gives (Doctor and aphrodisiac shelves) is now in a box
+that scrolls, as tall as the room left above the bottom of the screen the
+kit is on (or of the game window), between 90 and 230 px. With the fruit
+selected, the kit is 767 px instead of 839 in a 900 px game window.
 
 ## Version 0.62.2
 
