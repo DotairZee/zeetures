@@ -740,6 +740,35 @@ void build(Places& P, MetaRoom* m) {
 		if (!found)
 			break;
 	}
+	// and the other way: a narrow well dropping far below its neighbours
+	// (a gap of a few px between two rooms' ceilings or floors) takes the
+	// surface beside it, so rain does not fall down it in a thin strip
+	// (owner, 2026-12-03, a video: rain in a narrow strip under the long
+	// rope bridge, down past the rock face into the pool)
+	{
+		int closed = 0;
+		for (int x = 1; x < W - 1;) {
+			int j = x;
+			while (j + 1 < W && std::fabs(P.s0[j + 1] - P.s0[j]) < 4)
+				j++;
+			const float l = P.s0[x - 1], r = j + 1 < W ? P.s0[j + 1] : (float)H;
+			if (j - x + 1 < 16 && j + 1 < W && P.s0[x] > std::max(l, r) + 60) {
+				const float was = P.s0[x];
+				for (int c = x; c <= j; c++) {
+					const float t = (float)(c - x + 1) / (float)(j - x + 2);
+					P.s0[c] = l + (r - l) * t;
+					P.s0kind[c] = P.s0kind[x - 1];
+					P.planks[c] = P.planks[x - 1];
+				}
+				fmt::print("* Weather: a gap at x {}-{} closed (rain fell to y {:.0f} there; beside it, {:.0f} and {:.0f})\n", x + P.mx, j + P.mx,
+					was + P.my, l + P.my, r + P.my);
+				closed++;
+			}
+			x = j + 1;
+		}
+		if (closed)
+			fmt::print("* Weather: {} narrow gaps closed\n", closed);
+	}
 	// where rain, hail and snow can be: open air above the first surface,
 	// and the volcano's crater; not its rock
 	P.precip.init(W, H);
