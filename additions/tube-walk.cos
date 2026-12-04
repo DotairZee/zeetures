@@ -138,5 +138,6 @@ inst new: simp ztwr 1 0 1850 0 setv cls2 2 3 260 setv attr 0 mvto 5865 1404 slow
 *    hidden behind it at the walkway stop (owner, 2026-11-26; its riders
 *    are drawn just over its own plane, inside the cage). (treelift.cos does
 *    the same for the lift at x 5116.)
-enum 3 2 2 doif posl gt 5690 and posl lt 5720 plne 1810 endi next
+*    (Only at that stop: elsewhere it is behind creatures walking by;
+*    lift-planes.cos sets its plane by where it is, owner, 2026-12-03.)
 inst new: simp ztwg 1 0 9000 0 setv cls2 2 3 261 setv attr 0 mvto 5995 1478 slow

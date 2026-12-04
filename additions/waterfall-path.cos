@@ -172,38 +172,6 @@ endm
 * plane 1600 the cage is in front of creatures walking past; its riders,
 * drawn at the lift's plane + 1, still show inside it, and the tower's stone
 * pillars (8999) still cover both.
-* But at the temple's floors above (the ground stop, cage foot 595, and the
-* top stop on the slab, 396), creatures walk in front of the cage: at 1600 it
-* was drawn over them (owner, 2026-12-03, a marked screenshot: "this
-* elevator should be behind creatures"). So a hidden watcher (2 1 169) sets
-* the cage's plane by where it is, every 4 ticks: 1400, behind creatures,
-* while its foot is above y 700 (the temple's stops), 1600 below (the
-* tunnel's stop and the shaft under it). Its riders are drawn at the lift's
-* plane + 1 either way, so they still show inside it. The watcher's OV00 is
-* the plane it last set; the plane is set only when it changes (each change
-* re-sorts the drawing order).
-enum 2 1 169 kill targ next
-inst
-new: simp blnk 1 0 0 0
-setv cls2 2 1 169
-setv attr 16
-mvto 4200 300
-setv ov00 0
-tick 4
-slow
-scrp 2 1 169 9
-  inst
-  setv var1 0
-  enum 3 2 2
-    doif posx gt 4100 and posx lt 4300
-      setv var1 1600
-      doif posb lt 700 setv var1 1400 endi
-    endi
-  next
-  doif var1 ne 0 doif var1 ne ov00
-    setv ov00 var1
-    enum 3 2 2
-      doif posx gt 4100 and posx lt 4300 plne var1 endi
-    next
-  endi endi
-endm
+* At the temple's floors above it is behind creatures, who walk past in
+* front of it there (owner, 2026-12-03): lift-planes.cos sets its plane by
+* where it is.
