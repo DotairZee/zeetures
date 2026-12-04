@@ -821,7 +821,11 @@ void build(Places& P, MetaRoom* m) {
 	// the incubator's wall, is open air down to its floor, though the map
 	// marks some of it indoor and has thick floor lines across it; owner,
 	// 2026-11-27, circling where the haze stopped short)
-	const int valleyX0 = 2650, valleyX1 = 3900, valleyFloor = 1747;
+	// (its west end at the potion cave's mouth, x 2240, not the big
+	// waterfall, x 2650: the scaffold and the pool under the bridge's west
+	// half are the same open air; owner, 2026-12-03, "see if we should do
+	// the same" on the western side)
+	const int valleyX0 = 2240, valleyX1 = 3900, valleyFloor = 1747;
 	for (int x = 0; x < W; x++) {
 		int last = -1, gap = 0;
 		const bool valley = P.eden && x + P.mx >= valleyX0 && x + P.mx <= valleyX1;
@@ -3027,14 +3031,31 @@ static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
 								// (Eden: the valley under the long rope bridge ends
 								// on the east along the owner's line, from x 3901
 								// under the bridge to 3834 at the valley floor,
-								// short of the stone arches (owner, 2026-11-27),
-								// dithering away over the 400 px before it
-								// (2026-12-03))
+								// short of the stone arches (owner, 2026-11-27).
+								// Full up to that line, then fading over 90 px into
+								// the rock face, along a wavy edge, not a ruler
+								// line: the owner's pick of four (2026-12-03,
+								// previews/snow-haze-east). Fading over the 400 px
+								// before it ended in a hard line all the same, as
+								// the haze's dither has only five steps and the
+								// last, one dot in 16, still reads as haze.)
 								if (P->eden) {
 									const int wx = c + P->mx, wy = y + P->my;
 									if (wy > 845 && wy < 1770 && wx > 3300 && wx < 4300) {
-										float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
-										v *= std::clamp((xc - wx) / 400.0f, 0.0f, 1.0f);
+										const float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
+										const float wob = 16.0f * std::sin(wy / 41.0f) + 9.0f * std::sin(wy / 13.0f + 1.7f);
+										v *= std::clamp((xc + 90.0f + wob - wx) / 90.0f, 0.0f, 1.0f);
+									}
+									// and the same on the west, at the potion cave's
+									// mouth (x 2235 under the bridge to 2275 at the
+									// valley floor): full to it, fading over 90 px
+									// into the cave (owner, 2026-12-03: "do the
+									// same"); it ended in a hard line at x 2225, the
+									// last step of the sideways fade from the valley
+									if (wy > 845 && wy < 1770 && wx > 1900 && wx < 2700) {
+										const float xw = 2235.0f + (2275.0f - 2235.0f) * (wy - 860) / 790.0f;
+										const float wob = 16.0f * std::sin(wy / 37.0f + 0.6f) + 9.0f * std::sin(wy / 11.0f + 2.9f);
+										v *= std::clamp((wx - (xw - 90.0f + wob)) / 90.0f, 0.0f, 1.0f);
 									}
 								}
 								share[size_t(yy) * T + xx] = v;
