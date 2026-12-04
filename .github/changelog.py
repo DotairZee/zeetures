@@ -510,6 +510,12 @@ VERSIONS = [
      "The Health Kit no longer grows taller than the screen when the volcanic fruit is chosen on the Doctor shelf. "
      "What a medicine or aphrodisiac gives is now in a box that scrolls, so a kit in its own window is not moved off "
      "where it seemed to be or lost. Thanks to Caitlin Koi for the report."),
+    ("0.62.4", "1474edb3",
+     "Babies learn their words again. A creature turns to look at you when you speak to it, and every word typed "
+     "after that was taken as the name of the hand; now what you name is taken to be what it was looking at a moment "
+     "before. A baby's first eight words also come quicker, in about two or three hearings, before the usual pace "
+     "sets in. The bamboo lift beside the temple is drawn behind creatures walking past it, and still in front of "
+     "those in the tunnel below. Thanks to Caitlin Koi for the reports."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

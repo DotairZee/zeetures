@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 974 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 977 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.62.4](#version-0624): 3 commits, 3 December 2026
 - [0.62.3](#version-0623): 2 commits, 3 December 2026
 - [0.62.2](#version-0622): 2 commits, 3 December 2026
 - [0.62.1](#version-0621): 2 commits, 3 December 2026
@@ -153,6 +154,65 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.62.4
+
+Babies learn their words again. A creature turns to look at you when you speak to it, and every word typed after that was taken as the name of the hand; now what you name is taken to be what it was looking at a moment before. A baby's first eight words also come quicker, in about two or three hearings, before the usual pace sets in. The bamboo lift beside the temple is drawn behind creatures walking past it, and still in front of those in the tunnel below. Thanks to Caitlin Koi for the reports.
+
+### 3 December 2026
+
+#### Version 0.62.4
+
+[`1474edb3`](https://github.com/DotairZee/zeetures/commit/1474edb3bdba62f9e7f40feacdc1d3a00e7280c9)
+
+#### Words: the hand's typing no longer steals the word; a baby's first words come fast
+
+[`75e34137`](https://github.com/DotairZee/zeetures/commit/75e34137ec7317ab24611ce4d4806e6a9bb7c0c5)
+
+A playtester on the experimental language system found babies mixing up
+the hand with what she named (2026-12-03): a baby looking at food heard
+"food", turned round to the hand (being spoken to calls its attention),
+and every later "food" was taken as the hand's name, since a baby takes a
+word for what it is looking at. Before the learning curve one hearing
+taught the word, so this never showed.
+
+- The hand calling a creature round (speaking to it, or touching it)
+  keeps what it was looking at (oldCreature::beforeHand), refreshed while
+  it keeps watching the hand. A word the hand types while the creature
+  looks at the hand is about that thing instead, if it was within the
+  last minute and is still within 500 px. A creature already watching the
+  hand when called keeps the hand as the word's subject.
+- A baby's first eight words need two hearings at best instead of five
+  (WordCurve.h FIRST_WORDS, FIRST_WORD_HEARINGS; owner: "let's also do
+  the first words fast one"): the curve's share is raised, and each
+  hearing's gain with it. The rest of the curve is unchanged.
+- Help: "Learning words" gives both.
+- Developer aids: OPENC2E_TEST_LEARN scenarios foodturn (looking at the
+  food once, then at the hand, with the food beside the baby) and
+  firstfood (the same, the baby's words forgotten first);
+  OPENC2E_NO_BEFORE_HAND turns the hand fix off for comparison.
+
+Measured in a Home copy (the baby, hearings 20 s apart): foodturn without
+the fix took "food" for the hand from the third hearing; with it, for
+the food every time (sure 70 to 255). firstfood: known after 3 hearings,
+gaining 48 a hearing in place of 20. Unit tests: 79 passed, with new
+checks for the first words.
+
+#### Temple cage lift: behind creatures at the temple, in front at the tunnel
+
+[`a439b938`](https://github.com/DotairZee/zeetures/commit/a439b9387b4071c99e15762000cc0d817d238c7f)
+
+The bamboo-cage lift (3 2 2) was set to plane 1600 on 2026-11-13 so
+creatures crossing its shaft at the waterfall tunnel's stop (y 840) are
+not drawn over it. At the temple's floors above (the ground stop and the
+top stop on the slab), creatures walk in front of it, and the cage was
+drawn over them (owner's screenshot, 2026-12-03).
+
+A hidden watcher (2 1 169) now sets the cage's plane by where it is,
+every 4 ticks: 1400 (behind creatures) while its foot is above y 700,
+1600 below. The plane is set only when it changes. Checked on ZH-FAM:
+the cage is at 1600 at the tunnel stop and 1400 when moved up to the
+temple, with its parts' order kept (1400, 1401, 1410).
 
 ## Version 0.62.3
 
