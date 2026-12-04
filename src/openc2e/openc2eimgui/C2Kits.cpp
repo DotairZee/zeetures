@@ -1194,8 +1194,28 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 				if (auto sc = world.scriptorium->getScript((unsigned char)cf, (unsigned char)cg, (unsigned short)cs, (unsigned short)event))
 					for (auto& st : stimuliOf(*sc))
 						readings.push_back({event, st});
-		if (!readings.empty())
-			KitChemicalReadings(readings);
+		// (in a box of their own that scrolls: the volcanic fruit's, ripe
+		// and overripe, made the Health Kit taller than the screen; with
+		// kits in their own windows the window system moved its window
+		// where the kit no longer knew it was, and the kit seemed to
+		// close; a player's report, 2026-12-03)
+		if (!readings.empty()) {
+			// (at most what fits above the bottom of the screen the kit is
+			// on, or of the game window, leaving room for the button below)
+			float bottom = ImGui::GetMainViewport()->WorkPos.y + ImGui::GetMainViewport()->WorkSize.y;
+			if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
+				const ImVec2 at = ImGui::GetWindowPos() + ImVec2(20, 10);
+				for (const ImGuiPlatformMonitor& mon : ImGui::GetPlatformIO().Monitors)
+					if (at.x >= mon.WorkPos.x && at.x < mon.WorkPos.x + mon.WorkSize.x && at.y >= mon.WorkPos.y && at.y < mon.WorkPos.y + mon.WorkSize.y)
+						bottom = mon.WorkPos.y + mon.WorkSize.y;
+			}
+			const float below = ImGui::GetFrameHeightWithSpacing() * 2 + ImGui::GetStyle().WindowPadding.y * 2 + 16;
+			const float most = std::clamp(bottom - ImGui::GetCursorScreenPos().y - below, 90.0f, 230.0f);
+			ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(FLT_MAX, most));
+			if (ImGui::BeginChild("readings", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY))
+				KitChemicalReadings(readings);
+			ImGui::EndChild();
+		}
 		ImGui::Spacing();
 		if (ImGui::Button("Add to the world")) {
 			try {
