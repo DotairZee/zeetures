@@ -527,6 +527,11 @@ VERSIONS = [
      "the temple, the one by the huts, and the one east of the big hut. Each now stays in front only at the one stop "
      "that needs it, the waterfall tunnel or the glass tube's walkway. The big hut on the tube's walkway is drawn "
      "behind creatures too, so those walking past it are no longer hidden in its bamboo."),
+    ("0.63.2", "e7f25265",
+     "Rain no longer falls in a thin strip past the east end of the long rope bridge, down the rock face and into "
+     "the pool: a narrow gap between two parts of the map let it through. The snow haze in the valley under the "
+     "bridge now fades softly where the open air ends, into the rock face on the east and the cave mouth on the "
+     "west, along a wavy edge instead of stopping in a straight line."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

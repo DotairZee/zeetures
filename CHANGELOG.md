@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 983 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 986 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.63.2](#version-0632): 3 commits, 3 December 2026
 - [0.63.1](#version-0631): 4 commits, 3 December 2026
 - [0.63.0](#version-0630): 2 commits, 3 December 2026
 - [0.62.4](#version-0624): 3 commits, 3 December 2026
@@ -156,6 +157,57 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.63.2
+
+Rain no longer falls in a thin strip past the east end of the long rope bridge, down the rock face and into the pool: a narrow gap between two parts of the map let it through. The snow haze in the valley under the bridge now fades softly where the open air ends, into the rock face on the east and the cave mouth on the west, along a wavy edge instead of stopping in a straight line.
+
+### 3 December 2026
+
+#### Version 0.63.2
+
+[`e7f25265`](https://github.com/DotairZee/zeetures/commit/e7f25265f8c50110412e0a851996bd60c8a8d1c2)
+
+#### Snow haze: the valley under the bridge ends softly at the rock, east and west
+
+[`2823bae3`](https://github.com/DotairZee/zeetures/commit/2823bae367318aa07f7391520b42be9d1b7d90d2)
+
+The owner found the snow haze ending too abruptly on the east side of the
+valley under the long rope bridge (2026-12-03). It did fade over the 400 px
+before the owner's line, but the haze is a dither of at most 5 dots in 16,
+so the fade had five steps and the last (one dot in 16) still read as haze,
+ending in a straight vertical line about x 3830.
+
+Of four options photographed (previews/snow-haze-east), the owner chose
+"follow the rock, soft": full haze up to the line (x 3901 under the bridge
+to 3834 at the valley floor), then a fade over 90 px into the rock face,
+along a wavy edge rather than a ruler line.
+
+The west side had the same line, at x 2225 by the potion cave's mouth: the
+valley's haze began at the big waterfall (x 2650) and only spread sideways
+over the scaffold and pool. The valley now begins at the cave's mouth (x
+2240), and the haze fades the same way, over 90 px into the cave along a
+wavy line (x 2235 under the bridge to 2275 at the floor).
+
+Checked on ZH-FAM in snow, photographed at both ends. Unit tests: 79 passed.
+
+#### Weather: rain no longer falls through narrow gaps between rooms
+
+[`d38ace27`](https://github.com/DotairZee/zeetures/commit/d38ace275056d57cc4e6b264b8a47b2ea2734b41)
+
+The owner's video (2026-12-02) showed rain falling in a narrow strip
+past the east end of the long rope bridge, down the rock face and into
+the pool below. The bridge's room ends at x 3768; for the next few
+columns the first surface the rain met was the pool, at y 1544.
+
+After the first surface of each column is chosen, a new sweep closes
+narrow wells: a run under 16 px wide that drops more than 60 px below the
+surface on both sides takes the surface beside it (a line across). Each
+one closed is logged. Eden has two: x 3769-3776 (the strip in the video)
+and x 7588-7589 (a 2 px crack between two rocks in the volcano's crater,
+whose rain the crater's traced outline decides anyway).
+
+Unit tests: 79 passed.
 
 ## Version 0.63.1
 
