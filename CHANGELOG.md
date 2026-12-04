@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 979 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 980 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 3 December 2026
 - [0.63.0](#version-0630): 2 commits, 3 December 2026
 - [0.62.4](#version-0624): 3 commits, 3 December 2026
 - [0.62.3](#version-0623): 2 commits, 3 December 2026
@@ -155,6 +156,20 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 3 December 2026
+
+#### Tip of the Day: include &lt;algorithm&gt; for std::clamp
+
+[`a4acbcbc`](https://github.com/DotairZee/zeetures/commit/a4acbcbcbef729b589e76f4132329409addfd8f1)
+
+The 0.63.0 build failed on GitHub's Linux runners ("'clamp' is not a member
+of 'std'", TipOfTheDay.cpp:213); the compiler on the build machine here
+reached &lt;algorithm&gt; through another header. Nothing was published.
 
 ## Version 0.63.0
 
