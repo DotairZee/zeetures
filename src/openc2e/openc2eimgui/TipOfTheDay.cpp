@@ -30,6 +30,7 @@
 #include "creatures/Language.h"
 #include "creatures/Lightning.h"
 
+#include <algorithm>
 #include <cfloat>
 #include <cstdio>
 #include <imgui.h>
