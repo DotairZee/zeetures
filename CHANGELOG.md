@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 980 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 983 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 3 December 2026
+- [0.63.1](#version-0631): 4 commits, 3 December 2026
 - [0.63.0](#version-0630): 2 commits, 3 December 2026
 - [0.62.4](#version-0624): 3 commits, 3 December 2026
 - [0.62.3](#version-0623): 2 commits, 3 December 2026
@@ -157,11 +157,61 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
+## Version 0.63.1
 
-Changes since the last version.
+Every lift is drawn behind the creatures walking past it. Three bamboo lifts were drawn in front: the one beside the temple, the one by the huts, and the one east of the big hut. Each now stays in front only at the one stop that needs it, the waterfall tunnel or the glass tube's walkway. The big hut on the tube's walkway is drawn behind creatures too, so those walking past it are no longer hidden in its bamboo.
 
 ### 3 December 2026
+
+#### Version 0.63.1
+
+[`ab4bf8bf`](https://github.com/DotairZee/zeetures/commit/ab4bf8bf9cb53c975e7966b0d80101541fa9da4d)
+
+#### Tube scene: the big hut on the walkway behind creatures
+
+[`c31cc4a6`](https://github.com/DotairZee/zeetures/commit/c31cc4a61178259de4ee41784a2edd8c5d84e254)
+
+The big hut on the glass tube's walkway (x 5330-5625, standing on the
+walkway at y 1858) was part of the owner's front marking, so ztwf (plane
+1800) drew it over the creatures walking past it (owner, 2026-12-03, a
+marked screenshot: "this hut sprite should be behind creatures").
+
+Its pixels (the front marking inside HUT_BOX) now go to ztwb, behind
+creatures, and the glass layer is not drawn over them. art/tube_walk.py,
+the recipe's original, does the same.
+
+Checked on ZH-FAM with lineups: creatures on the walkway at the hut were
+hidden behind its bamboo and now stand in front of it; creatures in the
+tube to the west, by the scaffold crane, look exactly as before (the
+crane still in front, the glass still over them).
+
+#### Lifts: every lift behind creatures, except at the stops that need otherwise
+
+[`fa726c7c`](https://github.com/DotairZee/zeetures/commit/fa726c7c76204ffc7ea47f7101c907ad425b2c0d)
+
+The owner asked for every elevator to be drawn behind creatures
+(2026-12-03). A survey of a Home copy found all of the game's lifts and
+pods at planes 0-100 (behind) except three bamboo cages (3 2 2) that
+earlier fixes drew in front, each for a reason that holds at one stop
+only:
+- the temple's cage: in front at the waterfall tunnel's stop (2026-11-13);
+- the cage by the huts (x 5116) and the one east of the big hut (x 5705):
+  at 1810, over the glass tube, whose glass hid the cage's top at the tube
+  walkway's stop (2026-11-10, 2026-11-26).
+Elsewhere creatures walk past in front of them.
+
+lift-planes.cos: a hidden watcher (2 1 169, the temple cage's watcher
+from waterfall-path.cos, now for all three) sets each one's plane every 4
+ticks by where it is: 1400, behind creatures, except at those stops
+(the temple cage's foot below y 700: 1600; the other two with the foot
+above 1950: 1810). It reads the plane back (PLNE) and sets it only when
+it changes. The one-off PLNE lines in treelift.cos, tube-walk.cos and
+waterfall-path.cos are gone, their notes kept.
+
+Checked on ZH-FAM: as the world has them, all three at 1400; moved to the
+tube walkway and the tunnel stop, 1810, 1810 and 1600; the other seven
+bamboo lifts unchanged at 0. The zip line (3 2 150) and the west
+airlock's invisible car (3 2 151) are not lifts and are left as they are.
 
 #### Tip of the Day: include &lt;algorithm&gt; for std::clamp
 

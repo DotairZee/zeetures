@@ -522,6 +522,11 @@ VERSIONS = [
      "its help, and Previous and Next go through all 72. Tips you have seen wait until you have seen the rest, and "
      "tips about new features come first after an update. Untick Show a tip when Zeetures starts, in the tip or in "
      "File > Preferences > Display, to stop them; Help > Tip of the Day shows one whenever you like."),
+    ("0.63.1", "ab4bf8bf",
+     "Every lift is drawn behind the creatures walking past it. Three bamboo lifts were drawn in front: the one beside "
+     "the temple, the one by the huts, and the one east of the big hut. Each now stays in front only at the one stop "
+     "that needs it, the waterfall tunnel or the glass tube's walkway. The big hut on the tube's walkway is drawn "
+     "behind creatures too, so those walking past it are no longer hidden in its bamboo."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
