@@ -15,6 +15,12 @@ TEST(WordLearning, HearingsToLearnByStage) {
 	EXPECT_EQ(hearingsToLearn(5), 5); // old
 	EXPECT_EQ(hearingsToLearn(6), 7); // senile
 	EXPECT_EQ(hearingsToLearn(-1), 4);
+	// a baby's first words come quicker (FIRST_WORDS), and only a baby's
+	EXPECT_EQ(hearingsToLearn(0, 0), FIRST_WORD_HEARINGS);
+	EXPECT_EQ(hearingsToLearn(0, FIRST_WORDS - 1), FIRST_WORD_HEARINGS);
+	EXPECT_EQ(hearingsToLearn(0, FIRST_WORDS), 5);
+	EXPECT_EQ(hearingsToLearn(1, 0), 4);
+	EXPECT_GT(hearingShare(0, 1.0f, false, 0), hearingShare(0, 1.0f, false, FIRST_WORDS));
 }
 
 TEST(WordLearning, ExactlyThatManySpacedHearingsAtBest) {

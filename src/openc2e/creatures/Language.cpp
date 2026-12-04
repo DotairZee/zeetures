@@ -291,6 +291,18 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 		Agent* focus = c->getAttentionFocus().get();
 		if (focus == listener)
 			focus = nullptr;
+		// looking at the hand only because the hand spoke to it (or touched
+		// it): the word is about what it was looking at before, if that is
+		// recent and still near (oldCreature::beforeHand)
+		// (developer aid: OPENC2E_NO_BEFORE_HAND turns this off, for comparison)
+		static const bool beforeHandOff = devenv("OPENC2E_NO_BEFORE_HAND") != nullptr;
+		if (focus && h.source == FROM_HAND && focus == h.speaker && !beforeHandOff) {
+			Agent* was = c->beforeHand.get();
+			const unsigned int t0 = c->beforeHandTick, t1 = now();
+			if (was && !was->isDying() && t0 && t1 >= t0 && t1 - t0 < 1200 &&
+				std::hypot(was->x + was->getWidth() / 2.0f - (listener->x + listener->getWidth() / 2.0f), was->y + was->getHeight() / 2.0f - (listener->y + listener->getHeight() / 2.0f)) < 500)
+				focus = was;
+		}
 		Agent* thing = nullptr;
 		if (h.source == FROM_MACHINE || h.source == FROM_MACHINE_FAR) {
 			// a teaching machine shows the thing with the word

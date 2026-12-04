@@ -830,7 +830,12 @@ void Engine::update() {
 	// have hardly heard the word (under 16); every `gap` ticks each hears it once, looking
 	// at what it names. Scenarios: mama (the hand's word, looking at the
 	// hand), look (looking at the hand), food (the food word, looking at
-	// food), push (a teaching machine's verb, looking at the machine).
+	// food), push (a teaching machine's verb, looking at the machine),
+	// foodturn (the food word: looking at food the first time, then at the
+	// hand, as the hand's typing turns it round each time: a playtester's
+	// babies, 2026-12-03; prints what it takes the word to mean), firstfood
+	// (the same, with babies made to forget every word first: a baby's
+	// first words).
 	if (static const char* k = devenv("OPENC2E_TEST_LEARN"); k && version == 2) {
 		struct Subject {
 			std::string scenario;
@@ -860,7 +865,7 @@ void Engine::update() {
 			}
 			nextAt = (unsigned int)start;
 		}
-		auto wordOf = [](const std::string& s) { return s == "mama" ? 17 : s == "look" ? 75 : s == "food" ? 22 : s == "push" ? 1 : -1; };
+		auto wordOf = [](const std::string& s) { return s == "mama" ? 17 : s == "look" ? 75 : s == "food" || s == "foodturn" || s == "firstfood" ? 22 : s == "push" ? 1 : -1; };
 		auto findAgent = [](int family, int genus, int species, int category) -> Agent* {
 			for (auto& a : world.agents)
 				if (a && !a->isDying() && (family < 0 || (int)a->family == family) && (genus < 0 || (int)a->genus == genus) && (species < 0 || (int)a->species == species) &&
@@ -882,6 +887,19 @@ void Engine::update() {
 					int st = (int)oc->getStage();
 					if (&sc == &scenarios.front() && st >= 0 && st < 7)
 						byStage[st]++;
+					// (foodturn: the word forgotten first, as everyone knows "food";
+					// firstfood: a baby that has every word forgotten, to try a
+					// baby's first words)
+					if (sc == "firstfood" && st == 0 && have[0] < 3) {
+						std::fill(oc->vocab.begin(), oc->vocab.end(), 0);
+						for (auto& w : oc->lang.words)
+							w = decltype(oc->lang.words)::value_type{};
+					}
+					if ((sc == "foodturn" || sc == "firstfood") && st >= 0 && st <= 4 && have[st] < 3 && (size_t)word < oc->vocab.size()) {
+						oc->vocab[word] = 0;
+						if ((size_t)word < oc->lang.words.size())
+							oc->lang.words[word] = decltype(oc->lang.words)::value_type{};
+					}
 					if (st < 0 || st > 4 || have[st] >= 3 || word < 0 || ((size_t)word < oc->vocab.size() && oc->vocab[word] >= 16))
 						continue;
 					have[st]++;
@@ -916,19 +934,26 @@ void Engine::update() {
 					h.speaker = machine, h.source = Language::FROM_MACHINE, amount = HEAR_MACHINE, look = machine;
 				} else {
 					h.speaker = (Agent*)world.hand(), h.source = Language::FROM_HAND, h.directed = true;
-					look = s.scenario == "food" ? food : (Agent*)world.hand();
+					look = s.scenario == "food" || ((s.scenario == "foodturn" || s.scenario == "firstfood") && s.reps == 0) ? food : (Agent*)world.hand();
 					h.about = s.scenario == "food" ? food : nullptr;
 				}
+				// (foodturn: the food set beside the baby the first time, as a
+				// player shows it food to name; one food, so beside a baby only)
+				if ((s.scenario == "foodturn" || s.scenario == "firstfood") && s.reps == 0 && s.stage == 0 && food)
+					food->moveTo(a->x + a->getWidth() + 20, a->y + a->getHeight() - food->getHeight());
 				AgentRef was = oc->getAttentionFocus();
 				oc->setAttentionFocus(AgentRef(look));
 				hearWord(oc, s.word, amount, h);
+				if (s.scenario == "foodturn" || s.scenario == "firstfood")
+					oc->callTo(1); // (spoken to: it turns round to the hand)
 				oc->setAttentionFocus(was);
 				int after = (size_t)s.word < oc->vocab.size() ? oc->vocab[s.word] : 0;
 				s.reps++;
 				if (s.knownAt < 0 && after >= WORD_KNOWN)
 					s.knownAt = s.reps;
-				fmt::print("* TEST LEARN {} stage {} unid {} rep {} tick {}: {} -> {}{}\n", s.scenario, s.stage, a->getUNID(), s.reps, world.tickcount, before, after,
-					after >= WORD_KNOWN ? " known" : "");
+				fmt::print("* TEST LEARN {} stage {} unid {} rep {} tick {}: {} -> {}{}{}\n", s.scenario, s.stage, a->getUNID(), s.reps, world.tickcount, before, after,
+					after >= WORD_KNOWN ? " known" : "",
+					Language::experimental() && (size_t)s.word < oc->lang.words.size() ? fmt::format(" (taken for kind {}, sure {})", (int)oc->lang.words[s.word].guess, (int)oc->lang.words[s.word].sure) : std::string());
 			}
 			if (done == reps)
 				for (auto& s : subjects)

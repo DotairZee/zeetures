@@ -318,13 +318,15 @@ int s_bubbles_shown = -1; // -1: not read yet
 // The learning curve (a player, 2026-11-30: babies' first words were learned
 // "pretty instantly"; owner: "learning curve is a good idea"). See
 // CreatureSpeech.h.
-int hearingsToLearn(int stage) {
+int hearingsToLearn(int stage, int wordsKnown) {
 	static const int need[7] = {5, 4, 3, 3, 4, 5, 7};
+	if (stage == 0 && wordsKnown < FIRST_WORDS)
+		return FIRST_WORD_HEARINGS; // (a baby's first words)
 	return (stage >= 0 && stage < 7) ? need[stage] : 4;
 }
 
-int hearingShare(int stage, float readiness, bool massed) {
-	float share = (float)WORD_KNOWN / hearingsToLearn(stage) * std::max(0.0f, readiness);
+int hearingShare(int stage, float readiness, bool massed, int wordsKnown) {
+	float share = (float)WORD_KNOWN / hearingsToLearn(stage, wordsKnown) * std::max(0.0f, readiness);
 	if (massed)
 		share *= MASSED_SHARE;
 	return (int)std::ceil(share);
@@ -619,6 +621,10 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 	// dazed or thriving brain, stress
 	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
 	int gain = (int)std::lround(amount * stageLearning((int)c->getStage()) * readiness);
+	// a baby's first words: each hearing goes as far as the curve's best
+	// for them (FIRST_WORD_HEARINGS in place of a baby's 5)
+	if (!relearning && !knew && (int)c->getStage() == 0 && wordsKnown(c) < FIRST_WORDS)
+		gain = (int)std::lround(gain * (float)hearingsToLearn(0) / FIRST_WORD_HEARINGS);
 	if (!relearning && !knew) {
 		// the learning curve: at best a share of knowing it, by age and
 		// readiness (and temperament: the quick to learn new words take more);
@@ -633,7 +639,7 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 		const bool massed = it != lastHeard.end() && t >= it->second && t - it->second < MASSED_TICKS;
 		lastHeard[{who, word}] = std::max(1u, t);
 		const float temper = Temperaments::learningFactor(c->temperament, Temperaments::LEARN_WORDS_NEW);
-		gain = std::min(gain, hearingShare((int)c->getStage(), readiness * temper, massed));
+		gain = std::min(gain, hearingShare((int)c->getStage(), readiness * temper, massed, wordsKnown(c)));
 	}
 	int v = c->vocab[word] + gain;
 	c->vocab[word] = (unsigned char)std::min(v, 255);

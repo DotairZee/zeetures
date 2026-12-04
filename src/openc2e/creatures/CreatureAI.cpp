@@ -1032,6 +1032,16 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 // Something calls for its attention: the hand that speaks to it or touches
 // it, or a thing the hand names.
 void oldCreature::callTo(int category) {
+	// (called round to the hand: what it was looking at, kept)
+	if (category == 1) {
+		Agent* hand = (Agent*)world.hand();
+		Agent* was = attention.get();
+		if (was && was != hand && was != parentagent && was->category >= 2 && was->category <= 35) {
+			beforeHand = attention;
+			beforeHandTick = std::max(1u, world.worldtickcount); // (Language's clock)
+		} else if (was == hand && beforeHand)
+			beforeHandTick = std::max(1u, world.worldtickcount);
+	}
 	calledCategory = category;
 	calledTick = std::max(1u, world.tickcount);
 	lookAt.clear();
