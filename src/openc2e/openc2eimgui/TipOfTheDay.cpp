@@ -234,7 +234,7 @@ void DrawTipOfTheDay() {
 		ImGui::PopStyleColor(3);
 	}
 	ImGui::Spacing();
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 430);
+	ImGui::PushTextWrapPos(0.0f); // (to the window's right edge, where Next ends: owner, 2026-12-04, no gap above the buttons)
 	ImGui::TextUnformatted(t.text.c_str());
 	if (!t.needs.empty() && !needOn(t.needs))
 		for (const Need& n : kNeeds)
