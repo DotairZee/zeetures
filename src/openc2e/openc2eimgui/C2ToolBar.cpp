@@ -10,6 +10,7 @@
 
 #include "C2KitsInternal.h"
 #include "HelpWindow.h"
+#include "TipOfTheDay.h"
 #include "Updater.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
@@ -642,6 +643,8 @@ static bool s_set_aside_was_paused = false;
 	if (ImGui::BeginMenu("Help")) {
 		if (ImGui::MenuItem("Help Topics", "F1"))
 			SetHelpOpen(true);
+		if (ImGui::MenuItem("Tip of the Day"))
+			OpenTipOfTheDay();
 		if (ImGui::MenuItem(FORK_NAME " on GitHub"))
 			SDL_OpenURL(FORK_WEB);
 		if (ImGui::MenuItem("openC2e on the Web"))
@@ -2380,6 +2383,15 @@ static void DrawPreferences() {
 			ImGui::SameLine(0, 18);
 			PrefCheck("Favourites", s_show_favorites, "toolbar-favourites");
 			PrefCheck("Text labels under the buttons", s_text_labels, "text-labels");
+			// the tip of the day at launch (TipOfTheDay.h; owner, 2026-12-03)
+			ImGui::SeparatorText("Tips");
+			{
+				bool on = TipsAtLaunch();
+				if (ImGui::Checkbox("Show a tip when Zeetures starts", &on))
+					SetTipsAtLaunch(on);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("A tip about something to try, a few seconds after a world opens.\nHelp > Tip of the Day shows one any time. For every world on this computer.");
+			}
 			ImGui::EndTabItem();
 		}
 		if (tab("Creatures")) {

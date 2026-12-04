@@ -1,4 +1,5 @@
 #include "HelpWindow.h"
+#include "TipOfTheDay.h"
 #include "Updater.h"
 #include "Openc2eImGui.h"
 
@@ -69,6 +70,7 @@ void Update() {
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();
+		Openc2eImgui::DrawTipOfTheDay();
 		Openc2eImgui::DrawWordPicker();
 		Openc2eImgui::UpdaterTick();
 	}

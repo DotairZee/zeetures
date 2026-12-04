@@ -433,6 +433,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
+	src/openc2e/openc2eimgui/TipOfTheDay.cpp
 	src/openc2e/openc2eimgui/Updater.cpp
 	src/openc2e/openc2eimgui/ScienceKit.cpp
 	src/openc2e/openc2eimgui/C2ScrollBars.cpp
@@ -555,6 +556,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png
 	${SRC}/data/help/help-topics.md
+	${SRC}/data/help/tips.txt
 	${SRC}/data/fonts/fusion-12.zpf
 	${SRC}/data/fonts/fusion-10.zpf
 	${SRC}/data/fonts/fusion-8.zpf

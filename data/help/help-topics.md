@@ -139,7 +139,11 @@ If you know the original game, these are the main differences.
 - **Camera:** following, the halo, and favourite places.
 - **Tools:** the Hatchery and every kit.
 - **Creatures:** every living creature; choose one to select it and go to it.
-- **Help:** this window, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
+- **Help:** this window, a tip of the day, the projects on the web, checking for updates (see [[Updating Zeetures]]), and About Zeetures, which also lists the research behind the creatures' minds.
+
+### Tip of the day
+
+A few seconds after a world opens, a tip shows near the top of the window: something to try, a feature you might not have found, or a secret of the original game. **Show me** opens the kit page it is about, **Tell me more** opens its help, and **Previous** and **Next** go through the rest. Tips you have seen are not shown at launch again until you have seen them all; tips about new features come first after an update. Untick **Show a tip when Zeetures starts** (in the tip, or in File > Preferences > Display) to stop them; Help > Tip of the Day shows one whenever you like.
 
 ### Sound
 
@@ -208,9 +212,9 @@ The eye is its own: a norn's round pupil, a grendel's slit, an ettin's coarse si
 
 ## Preferences
 
-File > Preferences gathers the settings in one window, in six sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own, and a new world starts with them all as they come. Only which world opens at launch, the updates, and whether words carry across all worlds are the same for every world.
+File > Preferences gathers the settings in one window, in six sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own, and a new world starts with them all as they come. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
-- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping it in the centre), scroll bars, tooltips for objects, full screen, and the toolbars and their text labels.
+- **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping it in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature itself, its own bubbles, and its name in the title, and its size; whether heads follow the hand, babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and the experimental way of learning to talk (see [[Learning to talk (experimental)]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; Zeetures's recommended breed packs; and your Creatures 2 folder.
