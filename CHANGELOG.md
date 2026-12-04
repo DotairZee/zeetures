@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 986 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 988 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.63.3](#version-0633): 2 commits, 3 December 2026
 - [0.63.2](#version-0632): 3 commits, 3 December 2026
 - [0.63.1](#version-0631): 4 commits, 3 December 2026
 - [0.63.0](#version-0630): 2 commits, 3 December 2026
@@ -157,6 +158,26 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.63.3
+
+The tip of the day's text runs the full width of its window, so there is no empty space above the Previous and Next buttons.
+
+### 3 December 2026
+
+#### Version 0.63.3
+
+[`4c958b71`](https://github.com/DotairZee/zeetures/commit/4c958b71fd940414b0fdb2b36f06acfb9b5fd576)
+
+#### Tip of the Day: the tip's text runs to the window's right edge
+
+[`a1248209`](https://github.com/DotairZee/zeetures/commit/a12482094175ff170c96fcb58630dff061b622bf)
+
+The text wrapped 430 px from its left edge, short of the window's right
+edge where the Next button ends, leaving empty space above Previous and
+Next (owner, 2026-12-04, a screenshot). It now wraps at the window's
+right edge, level with the right of Next. Checked on ZH-FAM: tip 6 takes
+two lines instead of three, and a long tip fills the width.
 
 ## Version 0.63.2
 

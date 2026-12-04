@@ -532,6 +532,9 @@ VERSIONS = [
      "the pool: a narrow gap between two parts of the map let it through. The snow haze in the valley under the "
      "bridge now fades softly where the open air ends, into the rock face on the east and the cave mouth on the "
      "west, along a wavy edge instead of stopping in a straight line."),
+    ("0.63.3", "4c958b71",
+     "The tip of the day's text runs the full width of its window, so there is no empty space above the Previous "
+     "and Next buttons."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
