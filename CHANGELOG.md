@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 977 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 979 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.63.0](#version-0630): 2 commits, 3 December 2026
 - [0.62.4](#version-0624): 3 commits, 3 December 2026
 - [0.62.3](#version-0623): 2 commits, 3 December 2026
 - [0.62.2](#version-0622): 2 commits, 3 December 2026
@@ -154,6 +155,49 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.63.0
+
+A tip of the day: a few seconds after a world opens, a short tip about something to try, a feature you may not have found, or a secret of the original game. Show me opens the kit page it is about, Tell me more opens its help, and Previous and Next go through all 72. Tips you have seen wait until you have seen the rest, and tips about new features come first after an update. Untick Show a tip when Zeetures starts, in the tip or in File > Preferences > Display, to stop them; Help > Tip of the Day shows one whenever you like.
+
+### 3 December 2026
+
+#### Version 0.63.0
+
+[`28bca5ae`](https://github.com/DotairZee/zeetures/commit/28bca5ae7a7c36aa9714aa2e529d0416441759eb)
+
+#### Tip of the Day: a tip a few seconds after a world opens
+
+[`b090a3a5`](https://github.com/DotairZee/zeetures/commit/b090a3a58b338484ccfe6cdc1d52cf0c55bf4a93)
+
+The owner asked for a popup at launch with tips on game features, which
+can be turned off in the popup and in Preferences (2026-12-03), and chose
+the mockup centred near the top, with Previous and Next. The original
+game's secrets are in too, as far as the help already tells them.
+
+- data/help/tips.txt (built in): 72 tips, one a line: id, text, help
+  topic, an optional kit page for "Show me", an optional setting it
+  depends on, and the version that brought it. The basics come first; the
+  original game's secrets (the Stone of Ancient Knowledge, the gene
+  splicer, the Metamorph Device, the path behind the waterfall, the throne
+  statue, and more) are spread through the rest.
+- TipOfTheDay.cpp: once a launch, about three seconds after a world
+  opens, a tip near the top of the window: first one not yet seen that
+  this version or the one before brought (marked "New in"), else the next
+  not yet seen. When all have been seen, they start again. Show me opens
+  the kit page, Tell me more the help topic, Previous and Next go through
+  the list. A tip whose setting is off says where to turn it on.
+- Settings for the whole computer, not a world (machineSetting):
+  tips-at-launch (on unless unticked, in the tip or in File &gt; Preferences
+  &gt; Display, "Tips") and tips-seen (the ids shown).
+- Help &gt; Tip of the Day shows one any time. The help describes it under
+  The menus, and lists it in Preferences.
+- Not shown in headless test runs. Developer aid: OPENC2E_TIP_SHOW=id.
+
+Tested on ZH-FAM with a Home copy: three launches showed the 0.62 tip,
+then the first two in order, recording each; with the setting off, none.
+Each tip's help topic is a real heading, and each "Show me" a real kit
+page. Unit tests: 79 passed.
 
 ## Version 0.62.4
 

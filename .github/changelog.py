@@ -516,6 +516,12 @@ VERSIONS = [
      "before. A baby's first eight words also come quicker, in about two or three hearings, before the usual pace "
      "sets in. The bamboo lift beside the temple is drawn behind creatures walking past it, and still in front of "
      "those in the tunnel below. Thanks to Caitlin Koi for the reports."),
+    ("0.63.0", "28bca5ae",
+     "A tip of the day: a few seconds after a world opens, a short tip about something to try, a feature you may "
+     "not have found, or a secret of the original game. Show me opens the kit page it is about, Tell me more opens "
+     "its help, and Previous and Next go through all 72. Tips you have seen wait until you have seen the rest, and "
+     "tips about new features come first after an update. Untick Show a tip when Zeetures starts, in the tip or in "
+     "File > Preferences > Display, to stop them; Help > Tip of the Day shows one whenever you like."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
