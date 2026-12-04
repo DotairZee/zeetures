@@ -63,6 +63,10 @@ const WBox DECK_RM[] = {
 	{5207, 1550, 5300, 1612}, // box D
 	{5275, 1600, 5398, 1626}}; // the deck's east end
 
+// the big hut on the walkway, in the owner's front marking: behind creatures
+// (owner, 2026-12-03), with the glass not drawn over it (world x0, y0, x1, y1)
+const WBox HUT_BOX = {5330, 1655, 5625, 1875};
+
 // parts of the owner's front marking that are backdrop after all (owner,
 // 2026-12-02): the dark wedge over the hut roof's ridge where the tube meets
 // the hut, and the pale stick by the top of the scaffold crane; world
@@ -600,13 +604,21 @@ Pictures makePictures() {
 	// show the cave behind the tube (its rock and the backdrop trees stay
 	// behind creatures, in ztwb); the empty tube looks the same, as ztwb has
 	// the same pixels under
+	// The big hut on the walkway (HUT_BOX), part of the owner's front
+	// marking, is behind creatures after all (owner, 2026-12-03, a marked
+	// screenshot: "this hut sprite should be behind creatures"): its pixels
+	// go to ztwb, and the glass is not drawn over it.
 	Mask tube_front = mask0();
 	Mask rockm = mask0();
 	for (int y = 0; y < H; y++)
 		for (int x = 0; x < W; x++) {
 			const bool checker = (x + OX + y + OY) % 2 == 0;
 			const bool glass = m.tube(y, x) && ((checker && !m.dither(y, x)) || (m.dither(y, x) && !m.cave(y, x)));
-			tube_front(y, x) = glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x);
+			const int wx = x + OX, wy = y + OY;
+			const bool hut = m.front(y, x) && wx >= HUT_BOX.x0 && wx < HUT_BOX.x1 && wy >= HUT_BOX.y0 && wy < HUT_BOX.y1;
+			tube_front(y, x) = !hut && (glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x));
+			if (hut)
+				changed(y, x) = 255;
 			rockm(y, x) = m.rock(y, x) > 0.5f;
 		}
 	pics.ztwb = layer(o8, changed);

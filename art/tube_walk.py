@@ -691,7 +691,14 @@ if __name__ == '__main__':
     yy, xx = np.mgrid[0:H, 0:W]
     checker = ((xx + OX + yy + OY) % 2) == 0
     glass_px = m['tube'] & ((checker & ~m['dither']) | (m['dither'] & ~m['cave']))
-    tube_front = glass_px | m['rings'] | m['collar'] | m['front']
+    # the big hut on the walkway, in the owner's front marking: behind
+    # creatures (owner, 2026-12-03), its pixels in ztwb, no glass over it
+    hx0, hy0, hx1, hy1 = 5330 - OX, 1655 - OY, 5625 - OX, 1875 - OY
+    hut = np.zeros_like(m['front'], dtype=bool)
+    hut[max(0, hy0):hy1, max(0, hx0):hx1] = True
+    hut &= m['front'].astype(bool)
+    tube_front = (glass_px | m['rings'] | m['collar'] | m['front']) & ~hut
+    changed = changed | hut
     for name, mm in (('ztwb', changed), ('ztwf', tube_front), ('ztwr', m['rock'] > 0.5)):
         im, at = layer(o8, mm)
         save(im, os.path.join(out, name + '.png'))
