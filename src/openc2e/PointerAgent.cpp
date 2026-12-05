@@ -37,6 +37,7 @@
 #include "Scriptorium.h"
 #include "creatures/SkeletalCreature.h"
 
+#include <algorithm>
 #include <cassert>
 #include <climits>
 #include <fmt/core.h>
@@ -110,8 +111,72 @@ void PointerAgent::carry(AgentRef a) {
 	firePointerScript(eve, a); // Pointer Pickup
 }
 
+// C2: something the hand lets go of is settled where it fits: below a room's
+// floor, on the floor (unless the room takes things as they are, drop status
+// 2); not fitting there (in rock, or partly outside the rooms), at the
+// nearest place around that fits; and far from any room, in the nearest room,
+// on its floor. So nothing the hand lets go of is lost outside the rooms.
+static void settleWhereLetGo(Agent* held) {
+	if (!held->suffercollisions() || !world.map)
+		return;
+	float w = held->getWidth(), h = held->getHeight();
+	const float x0 = held->x, y0 = held->y;
+	auto report = [&](const char* how) {
+		if (held->x != x0 || held->y != y0)
+			fmt::print("* The hand let go of {} at {:.0f},{:.0f}: set down {} at {:.0f},{:.0f}\n", held->identify(), x0, y0, how, held->x, held->y);
+	};
+	float bx = held->x + w / 2.0f;
+	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
+	if (!r)
+		r = world.map->roomAt(bx, held->y + h / 2.0f);
+	if (r && r->dropstatus != 2) {
+		float floory = r->floorYatX(bx);
+		if (floory < held->y + h) {
+			held->moveTo(held->x, floory - h);
+			// (pushed up a little if it does not yet fit)
+			while (!held->validInRoomSystem() && held->y - floory + h < 50)
+				held->moveTo(held->x, held->y - 1);
+		}
+	}
+	if (held->validInRoomSystem()) {
+		report("on the floor");
+		return;
+	}
+	if (held->tryMoveToPlaceAround(held->x, held->y)) {
+		report("at the nearest place it fits");
+		return;
+	}
+	// far from any room: the nearest one (by its box), on its floor
+	std::shared_ptr<Room> best;
+	float bestd = 0, bestx = 0;
+	float cy = held->y + h / 2.0f;
+	for (auto& rm : world.map->getRooms()) {
+		if (!rm || rm->x_right - rm->x_left < w)
+			continue;
+		float x = std::clamp(bx, (float)rm->x_left + w / 2.0f, (float)rm->x_right - w / 2.0f);
+		float top = std::min(rm->y_left_ceiling, rm->y_right_ceiling), bottom = std::max(rm->y_left_floor, rm->y_right_floor);
+		float y = std::clamp(cy, top, bottom);
+		float d = (x - bx) * (x - bx) + (y - cy) * (y - cy);
+		if (!best || d < bestd) {
+			best = rm;
+			bestd = d;
+			bestx = x;
+		}
+	}
+	if (!best)
+		return;
+	float fx = bestx - w / 2.0f, fy = best->floorYatX(bestx) - h;
+	if (held->validInRoomSystem(Point(fx, fy), w, h, held->perm))
+		held->moveTo(fx, fy);
+	else
+		held->tryMoveToPlaceAround(fx, fy);
+	report(fmt::format("in the nearest room, {},", best->id).c_str());
+}
+
 void PointerAgent::drop(AgentRef a) {
 	Agent::drop(a);
+	if (engine.version == 2 && a)
+		settleWhereLetGo(a.get());
 
 	// Hand-feeding (C2; owner, 2026-11-11): food dropped on an unconscious
 	// creature is eaten for it: the food's own eat script (event 12) runs
@@ -520,36 +585,18 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 					return;
 				}
 
+				// C2: the hand puts anything down anywhere (owner, 2026-12-05:
+				// "literally the hand should be able to drop anything
+				// anywhere"); where it is let go, it is settled where it fits
+				// (settleWhereLetGo, in drop). Before, the hand refused (the
+				// red sign and a bleep) in rooms that allowed nothing to be
+				// put down (drop status 0: the lift shafts, and all of the
+				// world below the swamp, whose rooms had none), over rock, and
+				// where the object's top left corner was outside the rooms.
 				bool allowdrop = true;
 
-				if (engine.version == 2) {
-					/* check dropstatus for the room we're dropping into */
-					MetaRoom* m = world.map->metaRoomAt(carrying->x, carrying->y);
-					if (m) {
-						std::shared_ptr<Room> r = m->roomAt(carrying->x, carrying->y);
-						if (r) {
-							if (r->dropstatus == 0)
-								allowdrop = false; // Never
-							else if (r->dropstatus == 1) { // Above-Floor
-								float floory = r->floorYatX(carrying->x);
-								if (floory < (carrying->y + carrying->getHeight())) {
-									// snap to above the floor
-									// TODO: snapping to above the floor isn't very well thought-out (eg, this will drop into vehicles)
-									carrying->y = floory - carrying->getHeight();
-									// try pushing upwards for a while if we're not validly in the room system
-									while (!carrying->validInRoomSystem() && carrying->y - floory + carrying->getHeight() < 50) {
-										carrying->y--;
-									}
-								}
-							}
-						} else
-							allowdrop = false;
-					} else
-						allowdrop = false;
-				}
-
 				/* deny drops which result in agents lying outside the room system */
-				if (allowdrop && carrying->suffercollisions()) {
+				if (engine.version != 2 && allowdrop && carrying->suffercollisions()) {
 					allowdrop = carrying->validInRoomSystem();
 				}
 

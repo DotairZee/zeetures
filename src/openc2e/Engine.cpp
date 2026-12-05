@@ -803,9 +803,14 @@ void Engine::update() {
 			if (n && world.tickcount == (unsigned int)n) {
 				// (",creature": at the middle of the first creature, wherever it
 				// has walked to)
-				if (seg.find("creature") != std::string::npos)
+				// (",agent:F:G:S": at the middle of the first such agent)
+				int af = 4, ag = -1, as = -1;
+				bool aimed = seg.find("creature") != std::string::npos;
+				if (size_t at = seg.find("agent:"); at != std::string::npos)
+					aimed = sscanf(seg.c_str() + at, "agent:%d:%d:%d", &af, &ag, &as) == 3;
+				if (aimed)
 					for (auto& a : world.agents)
-						if (a && a->family == 4) {
+						if (a && a->family == af && (ag < 0 || a->genus == ag) && (as < 0 || a->species == as) && !a->carriedby) {
 							cx = (int)(a->x + a->getWidth() / 2);
 							cy = (int)(a->y + a->getHeight() / 2);
 							break;
