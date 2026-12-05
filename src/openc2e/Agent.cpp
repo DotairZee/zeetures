@@ -1516,7 +1516,7 @@ void Agent::physicsTickC2() {
 		// pack, 2 6 3) that sank to it slipped 2 px below, out of every room,
 		// and stuck there raising errors (2026-11-13)
 		if (m && engine.version == 2) {
-			float bottom = (float)(m->y() + m->height() - 1);
+			float bottom = (float)(m->y() + m->reachHeight() - 1);
 			if (y + getHeight() > bottom) {
 				moveTo(x, bottom - getHeight());
 				if (vely > 0)

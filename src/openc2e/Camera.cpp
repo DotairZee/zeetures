@@ -17,6 +17,7 @@
  *
  */
 
+#include "Vehicle.h"
 #include "Camera.h"
 
 #include "Agent.h"
@@ -87,8 +88,9 @@ void Camera::moveTo(int _x, int _y, panstyle pan) {
 }
 
 void Camera::stepPan() {
-	// following a creature that is drawn moving between ticks
-	if (!panning && !world.paused && SkeletalCreature::smoothMovement() && dynamic_cast<SkeletalCreature*>(trackedagent.get()))
+	// following a creature that is drawn moving between ticks, or a vehicle
+	// (they glide between ticks: World::drawWorld)
+	if (!panning && !world.paused && ((SkeletalCreature::smoothMovement() && dynamic_cast<SkeletalCreature*>(trackedagent.get())) || dynamic_cast<Vehicle*>(trackedagent.get())))
 		updateTracking();
 	if (!panning)
 		return;
@@ -184,8 +186,8 @@ void Camera::checkBounds() {
 	// refuse to move beyond the boundaries
 	if (y < (int)m->y()) {
 		moveTo(x, m->y());
-	} else if (y + getHeight() > m->y() + m->height()) {
-		moveTo(x, m->y() + m->height() - getHeight());
+	} else if (y + getHeight() > m->y() + m->reachHeight()) {
+		moveTo(x, m->y() + m->reachHeight() - getHeight());
 	}
 }
 
@@ -232,6 +234,11 @@ void Camera::updateTracking() {
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(trackedagent.get()); sc && sc->drawnNeck(nx, ny)) {
 		fx = (int)std::lround(nx);
 		fy = (int)std::lround(ny) + 20;
+	} else if (auto* v = dynamic_cast<Vehicle*>(trackedagent.get())) {
+		// a vehicle where it is drawn, back along this tick's move
+		float glide = 1.0f - engine.tickFraction();
+		fx = (int)std::lround(v->x - (v->x - v->tickstartx) * glide + v->getWidth() / 2.0f);
+		fy = (int)std::lround(v->y - (v->y - v->tickstarty) * glide + v->getHeight() / 2.0f);
 	}
 	const int w = (int)getWidth(), h = (int)getHeight();
 
@@ -280,10 +287,10 @@ unsigned int MainCamera::getWidth() const {
 
 unsigned int MainCamera::getHeight() const {
 	auto target_height = numeric_cast<unsigned int>(std::ceil(get_backend()->getMainRenderTarget()->getHeight() / engine.zoom));
-	if ((!getMetaRoom()) || (target_height < getMetaRoom()->height()))
+	if ((!getMetaRoom()) || (target_height < getMetaRoom()->reachHeight()))
 		return target_height;
 	else
-		return getMetaRoom()->height();
+		return getMetaRoom()->reachHeight();
 }
 
 unsigned int PartCamera::getWidth() const {

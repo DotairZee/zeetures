@@ -319,6 +319,7 @@ add_library(openc2e_core OBJECT
 	${GEN}/embedded_additions.cpp
 	${GEN}/embedded_wordlists.cpp
 	src/openc2e/Additions.cpp
+	src/openc2e/C1Layer.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/potion_lift.cpp
@@ -555,6 +556,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/hatchery/nests.txt
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png
+	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
 	${SRC}/data/help/tips.txt
 	${SRC}/data/fonts/fusion-12.zpf

@@ -1,0 +1,213 @@
+* Creatures 1's cable car in its map under Creatures 2's (openc2e Creatures 2
+* project; our own script after C1's own cable car, which it follows; C1's
+* picture cabl.spr, picture zc1c, made by the engine from the player's own
+* Creatures 1). Run by the engine (C1Layer.h) after the world's additions,
+* whenever Preferences opens or closes the layer, and when the way down
+* opens; not a world addition of its own. Made anew at each load, at its
+* west station.
+*
+* Owner, 2026-12-04: the cable car docks at the treehouse deck's new west
+* end, left of the station post (as the storyboard: its left at x 3992, its
+* bottom at y 2932); its other station is C1's own, at room 3's east end
+* (x 2728, its bottom at y 2995). Both bottoms are 6 px below the floor, so
+* its cabin floor, 200 px below its top, is the floor.
+*
+* As C1's: activate 1 sends it east and activate 2 west, along its wire,
+* 5 px a tick and 1 px up in 20, with its lever and arrows showing the way;
+* at the station it is going to already, nothing happens. It lets its
+* riders out, waits 30 s and goes back on its own (empty: see below). The
+* hand's click (its activate 1) sends it to the other station from either
+* one.
+*
+* Owner, 2026-12-04 ("Norns riding alone"): creatures use it by themselves.
+* It is a boat to them (class 3 6 160, C2's boats' genus, so their minds'
+* boat category, 31): a boat's first action rows east and its second west,
+* as this car's; with a wall ahead and the car within reach they try it, and
+* learn from each ride where it takes them (HomeostatMind, addBoatInstead).
+* (boat-catch.cos, which takes creatures falling off C2's docks into C2's
+* boats, leaves it alone.)
+*
+* The deck's end is solid (no walking off). Under the car's east stop is
+* the dock (room 1900, the rooms file's 900), level with the deck: its side
+* onto the deck (1028) is open only while the car is there, so creatures
+* walk into the car and out of it, and nobody walks out onto thin air;
+* things left on the dock go out onto the deck as the car leaves.
+*
+* Owner, 2026-12-04: a caller at each station (C1 had none; C1's lift
+* caller, zc1l, as the way down's): on the deck between the station post
+* and the lift (x 4150), and at the west station just left of the car
+* (x 2690). Pressed (by a creature or the hand), it brings the car over,
+* empty, as when it goes back on its own; with the car already there, the
+* car waits its 30 s again. Classes 2 2 162 (the deck's) and 2 2 163 (the
+* west station's), at plane 1300.
+*
+* Planes: the cabin's far wall 1400, riders 1410, the lever 1419, the car
+* 1420, its arrows 1440 (C1's order: wall, lever, car, arrows).
+*
+* Class 3 6 160. OV00 the station it is at (or left): 0 west, 1 east; OV01
+* the one it is going to; OV02 0 parked, 1 setting off, 2 moving; OV04 the
+* ticks left before it goes back on its own (0: it waits for a push, as at
+* first); OV05 1 while it sets off on its own (empty); OV09 1 just after a
+* load (C1Layer.cpp).
+*
+* Made anew at each load, then put where it was saved, with its state, by
+* the engine (C1Layer.cpp; owner, 2026-12-04: not back at its west station
+* every load).
+*
+* No stimulus for riding (owner, 2026-12-04: "don't reward creatures any
+* differently for using it than Zeetures would for comparable situations"):
+* it is a boat to creatures, and C2's boats give none.
+*
+* Owner, 2026-12-04 ("Norns riding alone"): when it goes back on its own it
+* goes empty, and anybody still in it steps out (at the deck, onto the deck):
+* a creature rides only where its own push (or the hand) sends it, so it
+* learns from each ride what its push did.
+enum 3 6 160 kill targ next
+enum 2 2 162 kill targ next
+enum 2 2 163 kill targ next
+
+doif c1ly eq 3
+  door 1900 1028 0
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 162 setv attr 4 bhvr 1 0 pose 0 mvto 4150 2838 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 163 setv attr 4 bhvr 1 0 pose 0 mvto 2690 2901 slow
+  inst
+  new: vhcl zc1c 9 0
+  setv cls2 3 6 160
+  new: part 0 0 0 0 1420
+  new: part 1 15 75 1 1400
+  new: part 2 46 129 2 1419
+  new: part 3 15 56 5 1440
+  new: part 4 81 56 7 1440
+  part 2 pose 2
+  part 3 pose 1
+  part 4 pose 1
+  part 0
+  cabp 1410
+  cabn 12 60 104 200
+  setv attr 4
+  bhvr 1 3
+  setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0
+  mvto 2728 2789
+  tick 1
+  slow
+endi
+
+* activate 1: east (the hand's click: to the other station); activate 2: west
+scrp 3 6 160 1
+  doif ov02 eq 0
+    doif ov00 eq 0
+      setv ov01 1 setv ov02 1
+    else
+      doif from eq pntr setv ov01 0 setv ov02 1 endi
+    endi
+  endi
+  setv actv 0
+endm
+scrp 3 6 160 2
+  doif ov02 eq 0 doif ov00 eq 1 setv ov01 0 setv ov02 1 endi endi
+  setv actv 0
+endm
+scrp 3 6 160 0
+  setv actv 0
+endm
+
+scrp 3 6 160 9
+  inst
+  * just loaded as it was saved (OV09 1, C1Layer.cpp): riders saved in it
+  * mid-ride get in again; docked at the deck, the dock is open
+  doif ov09 eq 1
+    setv ov09 0
+    doif ov02 eq 2 gpas endi
+    doif ov02 eq 0 doif ov00 eq 1 door 1900 1028 255 endi endi
+  endi
+  * parked after a ride: back again after 30 s (C1: wait 300)
+  doif ov02 eq 0
+    doif ov04 gt 0
+      subv ov04 1
+      doif ov04 eq 0 setv ov01 1 subv ov01 ov00 setv ov02 1 setv ov05 1 endi
+    endi
+  endi
+  * setting off: the riders in (not when it goes on its own), the dock
+  * shut, the lever and arrow the way it goes
+  doif ov02 eq 1
+    doif ov05 eq 0 gpas endi
+    * (things left on the dock, a ball or food, go out onto the deck, or
+    * they would hang in the air when the car has gone; and so do creatures,
+    * when it goes on its own)
+    doif ov00 eq 1
+      enum 2 0 0
+        setv var0 posl addv var0 posr divv var0 2
+        doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2880 doif posb le 2932
+          setv var1 4078 subv var1 posl mvby var1 0
+        endi endi endi endi
+      next
+      doif ov05 eq 1
+        enum 4 0 0
+          setv var0 posl addv var0 posr divv var0 2
+          doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2880 doif posb le 2940
+            setv var1 4078 subv var1 posl mvby var1 0
+          endi endi endi endi
+        next
+      endi
+    endi
+    setv ov05 0
+    door 1900 1028 0
+    doif ov01 eq 1
+      part 2 pose 0 part 3 pose 1 part 4 pose 0
+    else
+      part 2 pose 1 part 3 pose 0 part 4 pose 1
+    endi
+    part 0
+    sndl lft2
+    setv ov02 2
+  endi
+  * moving: 5 px a tick, its top along the wire from (2728, 2789) to
+  * (3992, 2726)
+  doif ov02 eq 2
+    setv var0 posl
+    doif ov01 eq 1
+      addv var0 5
+      doif var0 gt 3992 setv var0 3992 endi
+    else
+      subv var0 5
+      doif var0 lt 2728 setv var0 2728 endi
+    endi
+    setv var1 var0 subv var1 2728 mulv var1 -63 divv var1 1264 addv var1 2789
+    mvto var0 var1
+    setv var2 2728
+    doif ov01 eq 1 setv var2 3992 endi
+    doif var0 eq var2
+      * there: the lever still, the arrows off, the dock open (east), the
+      * riders out, and back in 30 s
+      part 2 pose 2 part 3 pose 1 part 4 pose 1
+      part 0
+      stpc
+      setv ov00 ov01 setv ov02 0 setv ov04 300
+      doif ov00 eq 1 door 1900 1028 255 endi
+      dpas
+    endi
+  endi
+endm
+
+* the callers: each brings the car to its own station (1 the deck, 0 the
+* west station), empty; with the car already there, it waits its 30 s again
+scrp 2 2 162 1
+  pose 1 snde ding
+  enum 3 6 160 doif ov02 eq 0 doif ov00 eq 1 setv ov04 300 else setv ov01 1 setv ov02 1 setv ov05 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 162 2
+  pose 1 snde ding
+  enum 3 6 160 doif ov02 eq 0 doif ov00 eq 1 setv ov04 300 else setv ov01 1 setv ov02 1 setv ov05 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 163 1
+  pose 1 snde ding
+  enum 3 6 160 doif ov02 eq 0 doif ov00 eq 0 setv ov04 300 else setv ov01 0 setv ov02 1 setv ov05 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 163 2
+  pose 1 snde ding
+  enum 3 6 160 doif ov02 eq 0 doif ov00 eq 0 setv ov04 300 else setv ov01 0 setv ov02 1 setv ov05 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm

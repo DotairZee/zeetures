@@ -198,7 +198,7 @@ void Map::tick() {
 MetaRoom* Map::metaRoomAt(unsigned int x, unsigned int y) {
 	for (auto& m : metarooms) {
 		if (x >= m->x() && y >= m->y()) {
-			if (x <= m->x() + m->width() && y <= m->y() + m->height()) {
+			if (x <= m->x() + m->width() && y <= m->y() + m->reachHeight()) {
 				return m.get();
 			}
 		}
@@ -209,7 +209,7 @@ MetaRoom* Map::metaRoomAt(unsigned int x, unsigned int y) {
 MetaRoom* Map::wrappingMetaRoomNear(float x, float y) {
 	for (auto& m : metarooms) {
 		int left = (int)m->x(), right = left + (int)m->width();
-		if (m->wraparound() && y >= (int)m->y() && y <= (int)m->y() + (int)m->height() && x >= left - (int)m->width() && x < right + (int)m->width())
+		if (m->wraparound() && y >= (int)m->y() && y <= (int)m->y() + (int)m->reachHeight() && x >= left - (int)m->width() && x < right + (int)m->width())
 			return m.get();
 	}
 	return nullptr;

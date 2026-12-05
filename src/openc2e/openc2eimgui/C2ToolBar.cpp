@@ -1,6 +1,7 @@
 #include <cfloat>
 #include "common/devenv.h"
 #include "C2ToolBar.h"
+#include "C1Layer.h"
 
 #include <algorithm>
 #include <cctype>
@@ -2618,6 +2619,22 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip(genus == 2 ? "The grendels' egg pile hatches another egg while fewer than this many grendels live\n(grendels bred in the world count too). 0: none from the pile. Usually 1."
 												 : "The egg machine by the volcano lays an ettin egg while fewer than this many ettins live\n(ettins bred in the world count too). 0: none from the machine. Usually 1.");
+			}
+			// Creatures 1's world under this one (C1Layer.h): shown only once
+			// it has been found in this world (owner, 2026-12-04)
+			if (C1Layer::found()) {
+				ImGui::SeparatorText(C1Layer::NAME);
+				bool installed = !C1Layer::folder().empty();
+				ImGui::BeginDisabled(!installed);
+				bool open = C1Layer::open();
+				if (ImGui::Checkbox("Open beneath the swamp", &open))
+					C1Layer::setOpen(open);
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+					ImGuiUtils::SetTooltip(installed ? "Ticked, Creatures 1's Albia lies under this world, the way down open.\nUnticked, it is closed off and out of sight; tick it again to have it back as it was. For this world."
+													 : "Creatures 1 is not installed beside Creatures 2, so it cannot be shown.");
+				// (the Grendel mother's checkbox: off for now, owner 2026-12-04,
+				// "let's just disable it for now"; C1Layer::grendelMother)
+				ImGui::EndDisabled();
 			}
 			ImGui::SeparatorText("The game");
 			bool packs = readPlayerSetting("breed-packs") != "off";

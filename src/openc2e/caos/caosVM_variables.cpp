@@ -17,6 +17,7 @@
  *
  */
 
+#include "C1Layer.h"
 #include "creatures/Kinds.h"
 #include "creatures/CreatureSpeech.h"
 #include "Agent.h"
@@ -1128,6 +1129,37 @@ void v_GRNL(caosVM* vm) {
 */
 void v_ETNL(caosVM* vm) {
 	vm->result.setInt(Kinds::gameKeeps(3));
+}
+
+/**
+ C1LY (integer)
+ %status maybe
+ %variants c2
+
+ openc2e (Zeetures): Creatures 1's map under this world's (C1Layer): 0 not
+ here (Creatures 1 is not installed, or this is not the game's own map), 1
+ here but not found yet, 2 found but closed (Preferences > World), 3 open.
+*/
+void v_C1LY(caosVM* vm) {
+	vm->result.setInt(C1Layer::state());
+}
+
+/**
+ C1LY (command) open (integer)
+ %status maybe
+ %variants c2
+
+ openc2e (Zeetures): open 1 opens Creatures 1's map under this world's, as
+ its way down opens (the root nub's script; it is then found for good, and
+ Preferences > World shows it); 4 turns the main view to the way down at
+ once. Nothing happens when it is not here.
+*/
+void c_C1LY(caosVM* vm) {
+	VM_PARAM_INTEGER(open)
+	if (open == 1)
+		C1Layer::openFromScript();
+	else if (open == 4)
+		C1Layer::lookAtWayDown();
 }
 
 /* vim: set noet: */

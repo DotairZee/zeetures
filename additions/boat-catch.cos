@@ -17,7 +17,8 @@
 * only every 1200 ticks (2 minutes), so a creature caught this way sat in
 * the moored boat that long, with nothing to do: a passenger's mind waits
 * for the ride to end (owner's screencast 2026-11-13 15:55, the west boat).
-* The transit pod (3 6 3) is not a boat and is left out, and so is a
+* The transit pod (3 6 3) is not a boat and is left out (as is Creatures 1's
+* cable car, 3 6 160, c1-cablecar.txt: only C2's boats, 1 and 2), and so is a
 * creature flying over a boat from a sea jump pad (OV95, sea-pads.cos).
 * A creature is caught up to 40 px short of the boat's near end too: one
 * stepping off the east dock's end (x 6565) has its middle about 20 px west
@@ -64,7 +65,7 @@ scrp 2 1 155 9
   endi
   doif ov00 eq 0
   enum 3 6 0
-    doif spcs ne 3 doif ov01 eq 0 doif velx eq 0
+    doif spcs lt 3 doif ov01 eq 0 doif velx eq 0
       setv var0 posl setv var1 posr setv var2 post setv var3 posb
       setv var4 0
       setv var8 var0 subv var8 40

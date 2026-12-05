@@ -22,7 +22,9 @@ setv door 0 167 166 100
 * bubbles reach only 20 px into it and are left alone. A lifted creature
 * is set falling (grav 1): a walking creature keeps to the room its foot
 * was in, and would at once be put back on the pit's bottom; a falling one
-* lands on the floor under it, as when dropped by the hand.
+* lands on the floor under it, as when dropped by the hand. Only what is
+* in this world's map (its top above y 2400): what lies under it is in
+* Creatures 1's map, when that is there (C1Layer.h).
 enum 2 1 147 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 147 setv attr 16 mvto 5000 1310 tick 20 slow
 scrp 2 1 147 9
@@ -31,19 +33,19 @@ scrp 2 1 147 9
 * looked every ~17 s instead of every 2 s; measured 2026-11-12)
   inst
   enum 4 0 0
-    doif posl lt 8040 doif posr gt 6930 doif posb gt 2284
+    doif posl lt 8040 doif posr gt 6930 doif posb gt 2284 doif post lt 2400
       setv var0 posb subv var0 post
       setv var1 2140 subv var1 var0
       mvto posl var1
       setv grav 1
-    endi endi endi
+    endi endi endi endi
   next
   enum 2 0 0
-    doif posl lt 8040 doif posr gt 6930 doif posb gt 2284
+    doif posl lt 8040 doif posr gt 6930 doif posb gt 2284 doif post lt 2400
       setv var0 posb subv var0 post
       setv var1 2140 subv var1 var0
       mvto posl var1
-    endi endi endi
+    endi endi endi endi
   next
 endm
 

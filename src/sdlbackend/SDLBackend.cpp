@@ -1075,9 +1075,14 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 		// time (a frame drawn late is repeated, one drawn early skipped);
 		// OPENC2E_RECORD_SECONDS=N stops after N seconds (the file is then
 		// finished while the game runs on); OPENC2E_RECORD_FPS=N records N
-		// frames a second instead of 30
+		// frames a second instead of 30; OPENC2E_RECORD_PER_TICK=1 records one
+		// frame for each world tick instead (shown at 10 a second, unless
+		// OPENC2E_RECORD_FPS says otherwise), so the video runs on the game's
+		// own time even when the machine recording it cannot keep up
 		if (const char* out = devenv("OPENC2E_RECORD")) {
-			static const int fps = devenv("OPENC2E_RECORD_FPS") ? std::max(1, atoi(devenv("OPENC2E_RECORD_FPS"))) : 30;
+			static const bool perTick = devenv("OPENC2E_RECORD_PER_TICK") != nullptr;
+			static const int fps = devenv("OPENC2E_RECORD_FPS") ? std::max(1, atoi(devenv("OPENC2E_RECORD_FPS"))) : perTick ? 10 : 30;
+			static unsigned int lastTick = 0;
 			static FILE* rec = nullptr;
 			static bool started = false, stopped = false;
 			static Uint64 startMs = 0;
@@ -1105,6 +1110,13 @@ void SDLBackend::run(std::function<bool()> update_callback) {
 						}
 						double t = (SDL_GetTicks() - startMs) / 1000.0;
 						long want = (long)(t * fps) + 1;
+						if (perTick) {
+							// (ticks run since the last frame drawn: each gets a frame,
+							// the later ones repeating this picture)
+							want = frames + (lastTick ? std::min(5u, devWorldTick - lastTick) : 1);
+							lastTick = devWorldTick;
+							t = frames / (double)fps;
+						}
 						while (rec && frames < want && rgb->w == rw && rgb->h == rh) {
 							for (int y = 0; y < rh; y++)
 								fwrite((const uint8_t*)rgb->pixels + (size_t)y * rgb->pitch, 1, (size_t)rw * 3, rec);
