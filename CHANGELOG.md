@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 990 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1007 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
 - [0.63.4](#version-0634): 2 commits, 4 December 2026
 - [0.63.3](#version-0633): 2 commits, 3 December 2026
 - [0.63.2](#version-0632): 3 commits, 3 December 2026
@@ -159,6 +160,248 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.64.0
+
+Something stirs beneath the swamp, for the curious to find. Saying "yes" to a creature makes it giggle and "no" makes it yelp, as praise and blame, and a newborn bonds with the hand that first talks to it; babies wait until they know a verb before saying "me". Creatures keep watching what they are busy with, and a tickle or slap no longer turns them round to the hand. You can pick up and drop objects and creatures while the game is paused, and objects without a category are named when you point at them. The Observation Kit has an Ailment column showing starvation, dehydration and drowning, and immunity to an illness lasts longer each time it is beaten. The world's fruit bushes are back wherever they were missing, including the three in the volcano, and they no longer spread; toadstools no longer pile up endless caps; pear plants no longer grow under water; the doghouse stands clear of its bush; and in the stone arcade below the incubator the cheese machine and punching bag have swapped places, with the memorial stone under the triangle. Reloading no longer ages creatures, the Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to Caitlin Koi for the reports.
+
+### 5 December 2026
+
+#### Version 0.64.0
+
+[`4bdb4a24`](https://github.com/DotairZee/zeetures/commit/4bdb4a24692f2142c70d0b048311282a8dda10ba)
+
+#### The swamp bush's replant step plants it at its new spot
+
+[`27d74768`](https://github.com/DotairZee/zeetures/commit/27d74768e2dae8e6c337a7e5551c2df9a27ddae8)
+
+food.cos replanted the left-bank swamp bush at x 4162 whenever none stood
+there, and fruit-bush.cos then moved it to x 4388, so each load added
+another bush. The step now counts a bush at either spot and plants at
+4388.
+
+#### Merge the swamp work into creature-mind
+
+[`bde23ef7`](https://github.com/DotairZee/zeetures/commit/bde23ef759314bd94a1717c852e36d03d592a4d8)
+
+#### Something stirs beneath the swamp
+
+[`7b4ba414`](https://github.com/DotairZee/zeetures/commit/7b4ba414bfc16e130ca217b8b82460466495f0e9)
+
+For the curious.
+
+Also: developer aids for tests (OPENC2E_RECORD_PER_TICK,
+OPENC2E_TEST_SAVE_WHEN_FILE, and a fuller agent dump), and the fruit bush
+beside the swamp's lift now stands to the lift's right.
+
+### 4 December 2026
+
+#### Pick up and drop while paused; hover names for uncategorized objects
+
+[`4a44a880`](https://github.com/DotairZee/zeetures/commit/4a44a8800867b4f631e20e351f0ae89a69d96c04)
+
+- With the world paused, the hand still picks up and drops creatures and
+  movable objects, at once.
+- The pointer's hover text finds the topmost visible object under it when
+  the object hit has no category (fish showed no "critter" text).
+
+#### Ailment column with starvation, dehydration and drowning; immunity lasts longer each time
+
+[`eb1e56e6`](https://github.com/DotairZee/zeetures/commit/eb1e56e6e4df9c9c79a501932c4c528ee3a52ae0)
+
+- The Observation Kit's Illness column is now Ailment: it also shows
+  drowning (suffocation at 20%), starvation and dehydration (hunger or
+  thirst at 100%), ahead of any illness.
+- Each recovery from the same germ after the first keeps the creature
+  immune half an hour longer (up to three hours); saved with the world.
+- Help: the Ailment column, the longer immunity, and that fruit bushes no
+  longer spread.
+
+#### Yes giggles, no yelps; babies imprint on the hand; "me" waits for verbs
+
+[`a7186833`](https://github.com/DotairZee/zeetures/commit/a7186833d7a33e3762cc24f856495887a41a8e4b)
+
+- A creature praised with "yes" giggles (grendels and ettins laugh their
+  own laugh); one blamed with "no" yelps.
+- A baby that has half learned the word for the hand imprints on it: it
+  heeds the hand's commands and calls 1.75 times as much for life. Saved
+  with the creature; shown on the Mind Kit's Words page.
+- Every creature knows "me" from birth, but says it only once it can say
+  a verb.
+
+#### World fixes: bushes restored and no longer spread; death caps capped; arcade swap
+
+[`9520b867`](https://github.com/DotairZee/zeetures/commit/9520b867cfe5b9e8d941904d9bc23d13438c3cd3)
+
+- Every world now gets our standard fruit bushes at their final spots
+  (planted when none stands within 30 px). The first set was planted only
+  in a world with no bushes, and since the kelp clump is planted first,
+  worlds made after 2026-11-26 never had the volcano, deck, boardwalk,
+  machine-cave or dock-cave bushes.
+- Rotten fruit no longer sprouts seedling bushes.
+- Death caps (2 15 6) drop a cap only while fewer than three lie nearby;
+  existing heaps are cleared to three per toadstool.
+- Pear seeds (2 21 1) no longer take root in water rooms; pear plants
+  already under water are removed.
+- Mushroom patches (2 25 16) no longer give alcohol when pushed.
+- The east caves' doghouse moves 70 px right, clear of the bush.
+- The cheese machine and punching bag in the arcade under the incubator
+  change places; the memorial stone moves under the triangle.
+
+#### Kits that size themselves keep their right edge when hanging off the left
+
+[`3159bd0d`](https://github.com/DotairZee/zeetures/commit/3159bd0d6da53e810fefa42ea19b5b2cfb55c2de)
+
+A kit dragged mostly past the game window's left edge kept its left edge
+when it narrowed, and ImGui then left only a 19-pixel sliver of it in view,
+so it looked as if it had closed. The Mind Kit's Words page did this the
+moment a baby that knew no words first heard a name for the hand: the long
+"None yet" line gave way to a short list (689 to 363 pixels wide). Before
+Begin, ImGuiUtils::KeepRightEdge puts such a window back so its right edge,
+the part in view, stays where it was. Used for the auto-sizing C2 kits, the
+Hatchery and the Agent Injector; not while the player drags the window, and
+not for kits in windows of their own.
+
+Developer aids used to find it: OPENC2E_WATCH_KIT_WINDOWS prints the kit
+windows' window-system events and each kit's state when it changes (open,
+minimised, where, in which window), and the director's "kitpos ID X Y" cue
+moves a kit.
+
+#### Creatures keep watching: babies stay on what they're busy with, a look holds
+
+[`3be7db0a`](https://github.com/DotairZee/zeetures/commit/3be7db0ab18ae7aad1d1c8ad70307f136c663e59)
+
+From a playtester's teaching video (owner's choices, 2026-12-04):
+
+- A baby spoken to while busy with a thing near it (its attention on an
+  object within 150 px) keeps watching that thing instead of turning to
+  the hand ("IMMEDIATELY looks at me instead" while she taught "food"
+  to a baby looking at food). With its eyes on nothing in particular it
+  still turns to the hand.
+- "look", or the word for a thing the creature is already watching,
+  holds its eyes there about 12 s (HomeostatMind lookTicks, 30 mind
+  ticks; the engine's window 130 ticks) instead of 3, at full pull
+  until the last quarter ("just stay focused so I can use ctrl+S"). A
+  need of 0.6 or more (pain, fear, injury, hunger, thirst, suffocation,
+  cold, heat, sleepiness) cuts it back to the usual 3 s.
+- What the hand points at is first the thing drawn under the pointer's
+  tip (topmost), then as before the smallest box near it: in a crowded
+  nursery the hand had meant one thing and got another.
+- Watch aids: "\* HELD" (OPENC2E_WATCH_SPEECH), and OPENC2E_WATCH_OBEY's
+  LOOKS line gives the hold and the needs, and a new LOOKED line its
+  length. HandTest check C (handtest-hold.txt): unhurried creatures
+  held about 30 mind ticks, hungry ones 8; the baby Wren, busy with a
+  toy, kept watching it when spoken to.
+- The help's looking bullets say all this.
+
+#### Clicks hit what is drawn under the pointer before an object's box
+
+[`a4dc221b`](https://github.com/DotairZee/zeetures/commit/a4dc221bb822a06d3e1d986c1cdcb72b23836d57)
+
+A playtester could not touch a norn behind an object's clear pixels
+("This has happened with the water fountains before too"). C1/C2
+objects were hit by their whole box, so a box in front won even where
+nothing of it was drawn.
+
+- World::partAt now looks first for what is drawn under the pointer
+  (creatures already were, by their pictures); only where nothing is
+  drawn does the box count, as before, so small objects stay easy to
+  click and picking things up is unchanged.
+- Developer aid: OPENC2E_CLICK_BOXES=1 (World::clickByBoxes) hits by
+  boxes alone, and OPENC2E_TEST_HITGRID now capitalizes the cells whose
+  hit differs from the box-only one and counts them. In HandTest's
+  incubator area, 44 click cells changed, all where a small object's
+  clear corners had hidden a larger thing drawn behind; pickups: none.
+
+#### Custom mixtures hold 255 cc in all
+
+[`c5081176`](https://github.com/DotairZee/zeetures/commit/c5081176b415b8bab78ca33c93a903ded709bdf2)
+
+A playtester found Custom mixtures overpowered: any number of chemicals
+at up to 255 cc each. The owner chose a shared total, at the cap one
+chemical always had, with a Preferences tick to lift it.
+
+- The Syringe's Custom editor shares 255 cc between its chemicals: each
+  slider reaches only what the others leave, "Add a chemical" is off
+  when the syringe is full, and a "N of 255 cc" count shows how full it
+  is. The syringe's fill follows the total.
+- Saved mixtures that hold more are scaled down in proportion when
+  shown, changed or injected (each chemical keeps at least 1 cc), and
+  kept as made, so lifting the cap gives them back whole.
+- File &gt; Preferences &gt; Creatures &gt; Science Kit: "A custom mixture holds
+  255 cc in all" (on unless unticked; this computer's, "mixture-cap").
+- The game's own mixtures are unchanged. The help describes the cap.
+
+#### Graveyard Kit: filter by kind, and open a dead creature's family
+
+[`7a434e8a`](https://github.com/DotairZee/zeetures/commit/7a434e8aba3345013766f7a20f156454c9b3732d)
+
+A playtester asked for a button that opens the Owner's Kit Family tab
+for the deceased, and for Norns/Grendels/Ettins check boxes to choose
+who the kit shows.
+
+- Check boxes above the stone list filter the dead by genus. The choice
+  is kept on this computer ("graveyard-shows").
+- A Family button on the stone opens the Owner's Kit at the Family page
+  for that moniker (OpenFamilyOf). The page shows the dead creature's
+  tree under a "The family of ... (died ...)" line, with buttons back to
+  its gravestone and to the selected creature's family. Selecting
+  another creature or leaving the page returns to the living.
+- The help's Graveyard Kit section describes both.
+
+#### A tickle or slap no longer turns a creature to look at the hand
+
+[`4a533146`](https://github.com/DotairZee/zeetures/commit/4a533146c91d2208be081233038b2be08f283911)
+
+A playtester: a touch is praise or blame for what the creature is
+doing, and turning it round to the hand got in the way (and gave no
+good way to get its attention, since a touch also rewards or punishes).
+Pats and slaps still reward and punish as before; only the call to the
+hand is gone. A strange word said just after a touch is no longer taken
+as a name for the hand, and a known name said then is simply understood.
+Help: "They look when told to" says so.
+
+#### Saves keep each creature's half-life clock, so reloading no longer ages it
+
+[`8516bdb9`](https://github.com/DotairZee/zeetures/commit/8516bdb9f8740e50421fa5f50b2d0e33d015a167)
+
+Chemicals fade in steps on the creature's biochemistry clock
+(biochemticks): a slow one only when the clock is a multiple of its
+period. The clock was not saved, so it restarted at 0 on every load, and
+on the first tick after a load every slowly fading chemical took a step
+at once. That includes the Life chemical (76), whose fall moves a
+creature from stage to stage: each load aged every creature by one step,
+and a baby near its threshold became a child as the world loaded
+(found building a test world: a hatchling saved at 241, threshold 235,
+fell to 234 on the first tick after loading and grew up; three reloads
+in a row now leave it a baby).
+
+The clock and the Life chemical's owed fraction (lifeDecayDue) are saved
+("biochem"); older saves start the clock from the creature's ticks
+(every other tick in C2, every fifth in C1), near enough that a step
+rarely falls due at once. Changing a life stage downward keeps them too.
+
+#### Test aids for talking to creatures
+
+[`c7599242`](https://github.com/DotairZee/zeetures/commit/c75992422a19e67c897e03019aad15083d326107)
+
+Director: "hand WHO DX DY" puts the hand's pointer by a creature (a
+moniker or a living creature's name) without a click, and "rename
+MONIKER NAME" names one; "wordsall" prints names too.
+OPENC2E_WATCH_SPEECH: a creature near the hand that did not hear says
+why (asleep, unconscious, deaf to the hand, out of earshot).
+
+Used by the HandTest world's checks (kept with the project's tools).
+
+#### Kit windows show curly quotes, dashes and the ellipsis
+
+[`b2888abc`](https://github.com/DotairZee/zeetures/commit/b2888abcbbedf3d68918eeb8397ddb13fbaaa595)
+
+The Graveyard Kit wraps an epitaph in curly quotes, which the kits'
+font lacks, so each showed as "?". The punctuation block (U+2010-2027,
+2030-203A) is now added from the world's pixel font at startup, as the
+other alphabets are, so these show in every kit window, typed ones
+included. The epitaph also goes through UiShown, for any alphabet.
 
 ## Version 0.63.4
 

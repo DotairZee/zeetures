@@ -542,6 +542,20 @@ VERSIONS = [
      "longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is "
      "holding or pointing at something. \"Hello there\" no longer teaches the toy under the hand that it is "
      "called \"there\"."),
+    ("0.64.0", "4bdb4a24",
+     "Something stirs beneath the swamp, for the curious to find. Saying \"yes\" to a creature makes it giggle and "
+     "\"no\" makes it yelp, as praise and blame, and a newborn bonds with the hand that first talks to it; babies wait "
+     "until they know a verb before saying \"me\". Creatures keep watching what they are busy with, and a tickle or "
+     "slap no longer turns them round to the hand. You can pick up and drop objects and creatures while the game is "
+     "paused, and objects without a category are named when you point at them. The Observation Kit has an Ailment "
+     "column showing starvation, dehydration and drowning, and immunity to an illness lasts longer each time it is "
+     "beaten. The world's fruit bushes are back wherever they were missing, including the three in the volcano, and "
+     "they no longer spread; toadstools no longer pile up endless caps; pear plants no longer grow under water; the "
+     "doghouse stands clear of its bush; and in the stone arcade below the incubator the cheese machine and punching "
+     "bag have swapped places, with the memorial stone under the triangle. Reloading no longer ages creatures, the "
+     "Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks "
+     "go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to "
+     "Caitlin Koi for the reports."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
