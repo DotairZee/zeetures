@@ -122,6 +122,10 @@ class World {
 
 	Agent* agentAt(unsigned int x, unsigned int y, bool obey_all_transparency = true, bool needs_mouseable = false);
 	Agent* creatureAt(int x, int y);
+	// (developer aid: hit C1/C2 objects by their boxes alone, as before
+	// partAt looked at what is drawn first; OPENC2E_CLICK_BOXES=1, and the
+	// hit grid's comparison)
+	bool clickByBoxes = false;
 	CompoundPart* partAt(unsigned int x, unsigned int y, bool obey_all_transparency = true, bool needs_mouseable = false, bool needs_activateable = false);
 	class PointerAgent* hand() {
 		return theHand;

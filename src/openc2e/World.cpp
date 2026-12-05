@@ -898,6 +898,16 @@ CompoundPart* World::partAt(unsigned int x, unsigned int y, bool obey_all_transp
 
 	MetaRoom* m = world.map->metaRoomAt(x, y); // for wraparound checking
 
+	// C1/C2 objects are hit by their box, as in the game; but first by what
+	// is drawn there, so an object's clear corners do not hide a creature or
+	// another object behind it (a playtester, 2026-12-04: "the transparent
+	// pixels of this item when not in use cover up the norn and I can't
+	// touch them. This has happened with the water fountains before too").
+	// The box still counts where nothing is drawn under the pointer.
+	// (developer aid: OPENC2E_CLICK_BOXES=1 hits by the box alone, as before,
+	// for comparison: clickByBoxes)
+	static const bool boxesOnly = devenv("OPENC2E_CLICK_BOXES") != nullptr;
+	for (int pass = engine.version < 3 && !boxesOnly && !clickByBoxes ? 0 : 1; pass < 2; pass++)
 	for (auto p : zorder) {
 		if (p->getParent() == theHand)
 			continue;
@@ -943,6 +953,8 @@ CompoundPart* World::partAt(unsigned int x, unsigned int y, bool obey_all_transp
 			continue;
 
 		SpritePart* s = dynamic_cast<SpritePart*>(p);
+		if (pass == 0 && (!s || s->transparentAt(ax - s->x, ay - s->y)))
+			continue;
 		if (s && s->isTransparent() && obey_all_transparency) {
 			// transparent parts in C1/C2 are scenery
 			// TODO: always true? you can't sekritly set parts to be transparent in C2?

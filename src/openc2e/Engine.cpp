@@ -103,6 +103,7 @@
 #endif
 
 #include <cassert>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -746,12 +747,28 @@ void Engine::update() {
 			};
 			for (const char* what : {"click", "pickup"}) {
 				fmt::print("* HITGRID {} ({},{} to {},{} every {}):\n", what, x0, y0, x1, y1, st);
+				// (capitals: what the box alone would have hit differs,
+				// World::clickByBoxes; "changed" counts them)
+				int changed = 0;
 				for (int y = y0; y <= y1; y += st) {
 					std::string row;
-					for (int x = x0; x <= x1; x += st)
-						row += key(std::string(what) == "click" ? world.partAt(x, y, true, false, true) : world.partAt(x, y, true, true, false));
+					for (int x = x0; x <= x1; x += st) {
+						auto hit = [&] { return std::string(what) == "click" ? world.partAt(x, y, true, false, true) : world.partAt(x, y, true, true, false); };
+						CompoundPart* now = hit();
+						world.clickByBoxes = true;
+						CompoundPart* was = hit();
+						world.clickByBoxes = false;
+						char c = key(now);
+						if ((now ? now->getParent() : nullptr) != (was ? was->getParent() : nullptr)) {
+							changed++;
+							key(was);
+							c = (char)std::toupper(c == '.' ? '*' : c);
+						}
+						row += c;
+					}
 					fmt::print("*   {:5} {}\n", y, row);
 				}
+				fmt::print("* HITGRID {} changed: {}\n", what, changed);
 			}
 			for (size_t i = 0; i < seen.size(); i++)
 				fmt::print("* HITGRID {} = {} {} {} attr {} at {:.0f},{:.0f} {}x{}\n", (char)('a' + i % 26), (int)seen[i]->family, (int)seen[i]->genus, seen[i]->species, (int)seen[i]->attr, seen[i]->x, seen[i]->y, seen[i]->getWidth(), seen[i]->getHeight());
