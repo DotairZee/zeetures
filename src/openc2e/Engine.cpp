@@ -3138,6 +3138,12 @@ bool Engine::initialSetup() {
 
 	loadGameData();
 
+	// developer aid: OPENC2E_TEST_LIST_TEMPLATES prints the new-world form's
+	// choices of what to start from
+	if (devenv("OPENC2E_TEST_LIST_TEMPLATES") && version == 2)
+		for (auto& t : Openc2eImgui::ListWorldTemplates())
+			fmt::print("* TEMPLATE {} ({})\n", Openc2eImgui::WorldTemplateLabel(t), t.string());
+
 	// developer aid: OPENC2E_TEST_CREATE_WORLD="NAME" (or "NAME|world file")
 	// makes world NAME as the new-world form does, from the first world
 	// Creatures 2 itself played (or the file given), and opens it

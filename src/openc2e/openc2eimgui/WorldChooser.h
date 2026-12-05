@@ -17,6 +17,7 @@ std::filesystem::path WorldFile(const std::filesystem::path& worlddir);
 std::vector<WorldEntry> ListWorlds();
 std::optional<WorldEntry> FindWorld(const std::string& name);
 std::vector<std::filesystem::path> ListWorldTemplates();
+std::string WorldTemplateLabel(const std::filesystem::path& tmpl);
 // a world file Creatures 2 itself played (in its Documents folder)
 bool IsPlayedWorld(const std::filesystem::path& tmpl);
 bool CreateWorld(const std::string& name, const std::filesystem::path& tmpl, std::string& error);

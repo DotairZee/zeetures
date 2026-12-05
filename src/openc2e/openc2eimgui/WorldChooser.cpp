@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <fmt/core.h>
 #include <fstream>
+#include <iterator>
 #include <imgui.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_process.h>
@@ -155,6 +156,24 @@ std::vector<fs::path> ListWorldTemplates() {
 				played.push_back(entry.path());
 	}
 	std::sort(played.begin(), played.end());
+	// the game's World.sfc is a byte-for-byte copy of Eden.sfc unless the
+	// original game saved over it, so list it only when it differs: the
+	// owner (2026-12-05) found two names for one fresh world confusing
+	result.erase(std::remove_if(result.begin(), result.end(), [](const fs::path& p) {
+		if (to_ascii_lowercase(p.filename().string()) != "world.sfc")
+			return false;
+		std::error_code ec;
+		for (auto& entry : fs::directory_iterator(p.parent_path(), ec)) {
+			if (to_ascii_lowercase(entry.path().filename().string()) != "eden.sfc")
+				continue;
+			if (fs::file_size(entry.path(), ec) != fs::file_size(p, ec))
+				return false;
+			std::ifstream a(p, std::ios::binary), b(entry.path(), std::ios::binary);
+			return std::equal(std::istreambuf_iterator<char>(a), std::istreambuf_iterator<char>(),
+				std::istreambuf_iterator<char>(b));
+		}
+		return false;
+	}), result.end());
 	std::sort(result.begin(), result.end(), [](const fs::path& a, const fs::path& b) {
 		bool aeden = to_ascii_lowercase(a.filename().string()) == "eden.sfc";
 		bool beden = to_ascii_lowercase(b.filename().string()) == "eden.sfc";
@@ -164,6 +183,18 @@ std::vector<fs::path> ListWorldTemplates() {
 	});
 	result.insert(result.end(), played.begin(), played.end());
 	return result;
+}
+
+// How the new-world form names a world file: the game's fresh world,
+// Eden.sfc, is shown as "World" (owner, 2026-12-05: "just have World instead
+// of Eden")
+std::string WorldTemplateLabel(const fs::path& p) {
+	std::string label = p.filename().string();
+	if (to_ascii_lowercase(label) == "eden.sfc")
+		return "World  (a fresh Albia)";
+	if (IsPlayedWorld(p) || to_ascii_lowercase(label) == "world.sfc")
+		label += "  (played in Creatures 2)";
+	return label;
 }
 
 static bool ValidWorldName(const std::string& name, std::string& error) {
@@ -363,14 +394,10 @@ std::string DrawNewWorldForm(bool reset) {
 	bool enter = ImGui::InputText("##worldname", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
 	ImGui::Text("Start from:");
 	ImGui::SetNextItemWidth(260);
-	std::string preview = s_templates.empty() ? "(no world files found)" : s_templates[s_template].filename().string();
+	std::string preview = s_templates.empty() ? "(no world files found)" : WorldTemplateLabel(s_templates[s_template]);
 	if (ImGui::BeginCombo("##template", preview.c_str())) {
 		for (int i = 0; i < (int)s_templates.size(); i++) {
-			std::string label = s_templates[i].filename().string();
-			if (to_ascii_lowercase(label) == "eden.sfc")
-				label += "  (a fresh Albia)";
-			else if (IsPlayedWorld(s_templates[i]))
-				label += "  (played in Creatures 2)";
+			std::string label = WorldTemplateLabel(s_templates[i]);
 			if (ImGui::Selectable(label.c_str(), i == s_template))
 				s_template = i;
 		}
