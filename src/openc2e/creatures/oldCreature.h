@@ -277,6 +277,10 @@ class oldCreature : public Creature {
 	// times a familiar toy has eased its fear (Comfort.h); saved with the
 	// world, for the Owner's Kit
 	unsigned int toyComforts = 0;
+	// as a baby it came to know a word for the hand (half learned, or
+	// more): it heeds what the hand says more, for life (Caitlin,
+	// 2026-12-04: imprinting on the hand as on a parent). Saved.
+	bool imprintedOnHand = false;
 	// winter thrift: a share of biochemistry steps skipped (Biochemistry.cpp)
 	float thriftCarry = 0.0f;
 	// the brain organ (BrainOrgan.h): ATP owed toward its next whole unit,

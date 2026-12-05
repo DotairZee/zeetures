@@ -971,8 +971,19 @@ void WordsPage(oldCreature* c) {
 		} else
 			learning.push_back({c->vocab[i], w});
 	}
+	// ("me" is known from birth: CreatureSpeech knowsWord)
+	if ((c->vocab.size() <= 16 || c->vocab[16] < WORD_KNOWN) && !word(16).empty()) {
+		known = word(16) + (known.empty() ? "" : ", " + known);
+		n++;
+	}
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 700); // as wide as the lists' columns (560 until 2026-12-01)
 	ImGui::Text("Words it knows (%d)", n);
+	if (c->imprintedOnHand) {
+		ImGui::SameLine();
+		ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1.0f), "Imprinted on the hand");
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("As a baby it learned a word for your hand, so it heeds what the hand says more than others do, all its life.");
+	}
 	ImGui::TextDisabled("%s", known.empty() ? "None yet: it speaks its own tongue." : known.c_str());
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Words it is learning");

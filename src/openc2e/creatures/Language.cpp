@@ -495,6 +495,8 @@ void tick(Agent* creature, oldCreature* c) {
 }
 
 bool understands(oldCreature* c, int word) {
+	if (c && word == 16)
+		return true; // "me", known from birth (Caitlin, 2026-12-04)
 	if (!experimental())
 		return knowsWord(c, word);
 	// (Fenson et al. 1994: words understood run ahead of words said)

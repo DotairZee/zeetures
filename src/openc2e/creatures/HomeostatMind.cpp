@@ -329,6 +329,10 @@ struct Params {
 	int lookTicks = 30;
 	float lookBreak = 0.6f;
 	float obey = 0.15f;
+	// imprinted on the hand as a baby (MindPerception::imprinted): what the
+	// hand says and calls it to weighs this much more, for life (Caitlin,
+	// 2026-12-04: "far more suggestible", as a young animal to a parent)
+	float imprintObey = 1.75f;
 	int heardTicks = 24; // about 10 s
 	int praiseTicks = 30;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
@@ -3337,7 +3341,7 @@ class HomeostatMind : public CreatureMind {
 					if (n.verbs.empty() && n.nouns.empty())
 						c.score += prm.innateNudge * n.effect();
 					else // told to: fading, and by its temper and sociability
-						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
+						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
 								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
 			// called: to look at what it was called to
@@ -3345,7 +3349,7 @@ class HomeostatMind : public CreatureMind {
 				// (told to do something it knows the word for: less; a held
 				// look fades only in its last quarter)
 				c.score += (p.calledToLook ? prm.lookPull : prm.callPull) * (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge <= p.calledAge + 1 ? 0.35f : 1.0f) *
-						   (span > prm.callTicks ? std::min(1.0f, 4.0f * (1.0f - (float)p.calledAge / span)) : 1.0f - 0.5f * p.calledAge / span) * (p.heardNamed ? 1.25f : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
+						   (span > prm.callTicks ? std::min(1.0f, 4.0f * (1.0f - (float)p.calledAge / span)) : 1.0f - 0.5f * p.calledAge / span) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
 			if (p.electrophile && (decision == 1 || decision == 2) &&
 				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
 				c.score += prm.electrophilePull;

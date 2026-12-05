@@ -255,6 +255,9 @@ struct MindPerception {
 	// words for, -1 none, and mind ticks since (-1: nothing lately)
 	int heardVerb = -1, heardNoun = -1, heardAge = -1;
 	bool heardNamed = false;
+	// imprinted on the hand as a baby (oldCreature::imprintedOnHand): what
+	// the hand says weighs more
+	bool imprinted = false;
 	// the line answered a need it had just spoken of ("hungry", and the hand
 	// says "then eat food"): that need (C2 drive number), so the verb and
 	// noun are advice about it; -1 a plain suggestion, or nothing heard

@@ -1280,6 +1280,13 @@ MindPerception oldCreature::buildPerception() {
 		p.heardVerb = spoken.verb;
 		p.heardNoun = spoken.noun;
 		p.heardNamed = spoken.named;
+		// a baby half way to a word for the hand imprints on it, for life
+		if (!imprintedOnHand && getStage() == 0 && handWordLearned(this) >= 0.5f) {
+			imprintedOnHand = true;
+			if (devenv("OPENC2E_WATCH_SPEECH"))
+				fmt::print("* IMPRINTED on the hand: unid {}\n", parentagent ? parentagent->getUNID() : 0);
+		}
+		p.imprinted = imprintedOnHand;
 		p.heardAge = (int)(world.tickcount - spoken.tick) / 4;
 		p.answeredNeed = spoken.answers;
 	}

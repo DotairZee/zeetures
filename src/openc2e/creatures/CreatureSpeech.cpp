@@ -582,7 +582,29 @@ std::string nativeWord(Agent* creature, const std::string& word) {
 }
 
 bool knowsWord(oldCreature* c, int word) {
+	if (c && word == W_ME)
+		return true; // (known from birth: Caitlin, 2026-12-04)
 	return c && word >= 0 && (size_t)word < c->vocab.size() && c->vocab[word] >= WORD_KNOWN;
+}
+
+// how far it has learned a word for the hand, 0-1: C2's "hand", or a name
+// of its own for it (the player's word for it)
+float handWordLearned(oldCreature* c) {
+	if (!c)
+		return 0.0f;
+	float best = c->vocab.size() > 17 ? c->vocab[17] / (float)WORD_KNOWN : 0.0f;
+	for (auto& [name, for_] : c->ownNames)
+		if (auto it = for_.find(1); it != for_.end())
+			best = std::max(best, it->second / (float)WORD_KNOWN);
+	return std::min(1.0f, best);
+}
+
+// it can say a verb (C2's words 0-13), and so "me"
+bool saysVerbs(oldCreature* c) {
+	for (int w = 0; w <= 13; w++)
+		if (canSay(c, w))
+			return true;
+	return false;
 }
 
 bool canSay(oldCreature* c, int word) {
@@ -908,7 +930,15 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 	std::string trail = stage >= 6 ? "..." : "";
 
 	// says the given words: learned ones as words, the rest in its own tongue
-	auto say = [&](const std::vector<int>& words, const std::string& end) {
+	auto say = [&](const std::vector<int>& asked, const std::string& end) {
+		// "me" is known from birth but said only once it can say a verb
+		// (Caitlin, 2026-12-04: as C1's creatures knew it, while the young
+		// still learn to talk as babies do)
+		std::vector<int> words = asked;
+		if (!saysVerbs(c))
+			words.erase(std::remove(words.begin(), words.end(), W_ME), words.end());
+		if (words.empty())
+			return;
 		if (Language::experimental()) {
 			// things by what it takes its words to mean ("toy?" for a ball,
 			// a word borrowed from a like thing, or one made up), and the
@@ -1479,6 +1509,14 @@ void answerHand(const std::string& text) {
 		// strongly (C2's manual: "Reward a creature", "Punish a creature")
 		if (praise != 0) {
 			l.c->hearPraise(praise > 0);
+			// a giggle for "yes" and a yelp for "no", as C1's creatures gave,
+			// so the player hears it was taken as praise or blame (Caitlin,
+			// 2026-12-04); grendels and ettins laugh in their own voices
+			static const char* const giggles[] = {"gig1", "gig2", "gig3"};
+			static const char* const yelps[] = {"ow!1", "ow!2", "ow!3"};
+			const size_t pick = rand_size_t(0, 2);
+			const char* sound = praise < 0 ? yelps[pick] : l.a->genus == 2 ? "glaf" : l.a->genus == 3 ? "elaf" : giggles[pick];
+			l.a->playAudio(sound, true, false, voicePitch((int)l.c->getStage()));
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
 		}

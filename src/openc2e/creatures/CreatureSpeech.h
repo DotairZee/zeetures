@@ -57,6 +57,12 @@ bool knowsWord(oldCreature* c, int word);
 // it knows it, a little later for the shy and sooner for the bold
 // (Temperament.h, SAY_READINESS; understanding is not changed)
 bool canSay(oldCreature* c, int word);
+// how far it has learned a word for the hand (C2's "hand" or a name of its
+// own for it), 0-1; a baby that gets half way imprints on the hand
+// (oldCreature::imprintedOnHand)
+float handWordLearned(oldCreature* c);
+// it can say a verb, and so "me" (known from birth, said only then)
+bool saysVerbs(oldCreature* c);
 void hearWord(oldCreature* c, int word, int amount);
 // and under the experimental language system (Language.h): who said it,
 // about what, and to whom, which change what it teaches
