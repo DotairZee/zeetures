@@ -29,6 +29,7 @@
 #include "Camera.h"
 #include "common/backend/Backend.h"
 #include "Bubble.h"
+#include "SpritePart.h"
 #include "Engine.h"
 #include "PathResolver.h"
 #include "VoiceData.h"
@@ -1258,13 +1259,28 @@ void handSaysAgain() {
 // Being spoken to (a player, 2026-11-22: "the baby not looking at me, and
 // there being no response to anything I say"; C2's manual has norns look,
 // repeat and obey). Words are learned in hearWords, before this.
-// what the hand is showing: what it holds, or points at (the smallest thing
-// there: creatures in front, and scenery, don't count)
+// what the hand is showing: what it holds, or points at: the thing drawn
+// under the pointer's tip, the topmost (a playtester, 2026-12-04: in the
+// crowded nursery "everything gets crowded together", and the hand meant
+// one thing and got another), else the smallest thing there (creatures in
+// front, and scenery, don't count)
 Agent* handShows() {
 	Agent* hand = (Agent*)world.hand();
 	if (!hand)
 		return nullptr;
 	Agent* shown = hand->carrying.get();
+	if (!shown) {
+		const int px = (int)world.hand()->pointerX(), py = (int)world.hand()->pointerY();
+		for (CompoundPart* p : world.zorder) {
+			Agent* a = p->getParent();
+			if (!a || a == hand || a->isDying() || a->category < 2 || a->category > 35 || a->invisible() || a->carriedby || !a->part(0))
+				continue;
+			auto* sp = dynamic_cast<SpritePart*>(p);
+			const int ax = px - (int)a->x - p->x, ay = py - (int)a->y - p->y;
+			if (sp && ax >= 0 && ay >= 0 && ax < (int)p->getWidth() && ay < (int)p->getHeight() && !sp->transparentAt(ax, ay))
+				return a;
+		}
+	}
 	if (!shown) {
 		const float px = world.hand()->pointerX(), py = world.hand()->pointerY();
 		float least = 1e9f;
@@ -1508,21 +1524,46 @@ void answerHand(const std::string& text) {
 		// leave its eyes where they were: the hand is a thing like any
 		// other, looked at if its mind chooses to. (A touch does not turn it
 		// round: buildPerception.)
+		//
+		// What it is busy watching is held (owner, 2026-12-04, from a
+		// playtester's video: teaching "food" to a baby looking at the food,
+		// it "IMMEDIATELY looks at me instead"; and "just stay focused so I
+		// can use Ctrl+S"): a baby watching a thing near it keeps watching
+		// it when spoken to, turning to the hand only when its eyes are on
+		// nothing in particular; and a thing it is told the word for while
+		// watching it holds its eyes as "look" does (oldCreature::lookAt,
+		// HomeostatMind's lookTicks).
 		const bool baby = (int)l.c->getStage() == 0;
+		Agent* focus = l.c->getAttentionFocus().get();
+		const bool busy = focus && focus != hand && focus != l.a && !focus->isDying() && focus->category >= 2 && focus->category <= 39 &&
+						  std::hypot(centreX(focus) - centreX(l.a), centreY(focus) - centreY(l.a)) < 150;
+		Agent* held = nullptr; // watched, and held to it
 		if (lookAt)
 			l.c->callTo(lookAt->category);
-		else if (s.noun >= 0 && s.noun != 1)
+		else if (s.noun >= 0 && s.noun != 1) {
 			l.c->callTo(s.noun); // (or a name being taught for a thing shown or looked at)
-		else if (look || (nounSaid && s.noun == 1))
+			if (busy && focus->category == s.noun)
+				held = focus;
+		} else if (look || (nounSaid && s.noun == 1))
 			l.c->callTo(1, true);
-		else if (l.named || (baby && !shown))
+		else if (l.named)
 			l.c->callTo(1);
+		else if (baby && !shown) {
+			if (busy)
+				l.c->callTo(focus->category), held = focus;
+			else
+				l.c->callTo(1);
+		}
+		if (held && watching())
+			fmt::print("* HELD unid {}: watching {} {} {} (category {})\n", l.a->getUNID(), (int)held->family, (int)held->genus, held->species, held->category);
 		if (watching())
 			fmt::print("* CALLED unid {} stage {}: {}{}\n", l.a->getUNID(), (int)l.c->getStage(),
 				l.c->calledTick != std::max(1u, world.tickcount) ? std::string("not turned") : l.c->calledCategory == 1 ? std::string("to the hand") : fmt::format("to category {}", l.c->calledCategory),
 				shown ? fmt::format(" (the hand showing category {})", shown->category) : std::string());
 		if (lookAt)
 			l.c->lookAt = AgentRef(lookAt);
+		else if (held)
+			l.c->lookAt = AgentRef(held);
 		l.c->calledThing = AgentRef(lookAt);
 		if (look && watching())
 			fmt::print("* LOOK unid {}: at {}\n", l.a->getUNID(), lookAt ? fmt::format("{} {} {} (category {})", (int)lookAt->family, (int)lookAt->genus, lookAt->species, lookAt->category) : s.noun >= 0 ? fmt::format("category {}, none near the hand", s.noun) : std::string("the hand"));

@@ -1283,7 +1283,9 @@ MindPerception oldCreature::buildPerception() {
 		p.heardAge = (int)(world.tickcount - spoken.tick) / 4;
 		p.answeredNeed = spoken.answers;
 	}
-	if (calledTick != 0 && world.tickcount >= calledTick && world.tickcount - calledTick < 100) {
+	// (a "look", or a thing held while watched, lasts longer: HomeostatMind's
+	// lookTicks, 30 mind ticks of 4)
+	if (calledTick != 0 && world.tickcount >= calledTick && world.tickcount - calledTick < (lookAt ? 130u : 100u)) {
 		p.calledCategory = calledCategory;
 		p.calledAge = (int)(world.tickcount - calledTick) / 4;
 		p.calledToLook = (bool)lookAt;
@@ -2027,7 +2029,7 @@ void oldCreature::tickMind() {
 	// told to "look" at a thing: that one of its kind, while it is in sight
 	// and the call lasts (rather than the nearest of the kind)
 	if (lookAt) {
-		if (lookAt->isDying() || lookAt->category != calledCategory || world.tickcount < calledTick || world.tickcount - calledTick >= 100 || calledCategory < 0 ||
+		if (lookAt->isDying() || lookAt->category != calledCategory || world.tickcount < calledTick || world.tickcount - calledTick >= 130 || calledCategory < 0 ||
 			calledCategory >= (int)chosenagents.size() || !agentInSight(lookAt))
 			lookAt.clear();
 		else

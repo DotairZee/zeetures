@@ -321,6 +321,13 @@ struct Params {
 	float callPull = 0.25f;
 	float lookPull = 0.75f; // the hand's "look": the call pulls this much instead
 	int callTicks = 8; // mind ticks, about 3 s
+	// "look", or a thing it is told the word for while watching it (and a
+	// baby, spoken to, keeps watching what it was): its eyes held there
+	// about 12 s rather than 3 (owner, 2026-12-04, from a playtester's
+	// "just stay focused so I can use ctrl+S"), at full pull for most of
+	// it, unless a need this strong (pain, fear, hunger...) pulls it away
+	int lookTicks = 30;
+	float lookBreak = 0.6f;
 	float obey = 0.15f;
 	int heardTicks = 24; // about 10 s
 	int praiseTicks = 30;
@@ -755,6 +762,18 @@ std::array<float, NUM_DRIVES> instinctFor(int decision) {
 			break;
 	}
 	return e;
+}
+
+// how long a call holds it (mind ticks): a "look" longer, while no need
+// presses (Params::lookTicks)
+template <class Drives>
+static int callSpan(const Params& prm, const MindPerception& p, const Drives& d) {
+	if (!p.calledToLook)
+		return prm.callTicks;
+	for (int i : {PAIN, FEAR, INJURY, HUNGER, THIRST, SUFFOCATE, COLD, HOT, SLEEPY})
+		if (d[i] >= prm.lookBreak)
+			return prm.callTicks;
+	return prm.lookTicks;
 }
 
 struct Expectation {
@@ -1779,7 +1798,7 @@ class HomeostatMind : public CreatureMind {
 		// Is the current episode over?
 		if (inEpisode) {
 			episodeTicks++;
-			if (current.looking && (p.calledAge < 0 || p.calledAge >= prm.callTicks))
+			if (current.looking && (p.calledAge < 0 || p.calledAge >= callSpan(prm, p, d)))
 				endEpisode(p, d, D, "looked");
 		}
 		if (inEpisode) {
@@ -1975,9 +1994,10 @@ class HomeostatMind : public CreatureMind {
 						fmt::print("[homeostat] creature {} t{}: OBEYS {} (effect {:+.2f}, {} tries)\n", p.creatureId, p.tick, actionName(choice.decision), nudges[i].effect(), nudges[i].tries);
 				}
 			}
-		current.looking = choice.decision == 0 && choice.category >= 0 && choice.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks;
+		current.looking = choice.decision == 0 && choice.category >= 0 && choice.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < callSpan(prm, p, d);
 		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
-			fmt::print("[homeostat] creature {} t{}: LOOKS at category {}\n", p.creatureId, p.tick, choice.category);
+			fmt::print("[homeostat] creature {} t{}: LOOKS at category {} ({}, held {} mind ticks; pain {:.2f} fear {:.2f} hunger {:.2f} thirst {:.2f} sleepy {:.2f} cold {:.2f} hot {:.2f})\n", p.creatureId, p.tick, choice.category,
+				p.calledToLook ? "a look" : "a call", callSpan(prm, p, d), d[PAIN], d[FEAR], d[HUNGER], d[THIRST], d[SLEEPY], d[COLD], d[HOT]);
 		episodeApprovalStart = approvalNow(p);
 		if (choice.blindPress && !blindPending) {
 			blindPending = true;
@@ -3219,6 +3239,7 @@ class HomeostatMind : public CreatureMind {
 		for (auto& s : p.visible)
 			if (s.newWords > 0.0f)
 				newWordsAt[s.category] = std::max(newWordsAt[s.category], s.newWords);
+		const int span = callSpan(prm, p, d);
 		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr) {
 			// what smells of poison is never eaten (a grendel's single bite of
 			// the game's cyanide berries was enough to collapse it)
@@ -3320,9 +3341,11 @@ class HomeostatMind : public CreatureMind {
 								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
 			// called: to look at what it was called to
-			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks)
-				// (told to do something it knows the word for: less)
-				c.score += (p.calledToLook ? prm.lookPull : prm.callPull) * (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge <= p.calledAge + 1 ? 0.35f : 1.0f) * (1.0f - 0.5f * p.calledAge / prm.callTicks) * (p.heardNamed ? 1.25f : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
+			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span)
+				// (told to do something it knows the word for: less; a held
+				// look fades only in its last quarter)
+				c.score += (p.calledToLook ? prm.lookPull : prm.callPull) * (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge <= p.calledAge + 1 ? 0.35f : 1.0f) *
+						   (span > prm.callTicks ? std::min(1.0f, 4.0f * (1.0f - (float)p.calledAge / span)) : 1.0f - 0.5f * p.calledAge / span) * (p.heardNamed ? 1.25f : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
 			if (p.electrophile && (decision == 1 || decision == 2) &&
 				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
 				c.score += prm.electrophilePull;
@@ -3346,7 +3369,7 @@ class HomeostatMind : public CreatureMind {
 					else if ((s.reachable && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||
 						// (called to look at it, or told to come to it: over its
 						// head too, as the hand mostly is)
-						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks) ||
+						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span) ||
 						(a.decision == 4 && p.heardVerb == 4 && p.heardAge >= 0 && p.heardAge < prm.heardTicks && s.category == (p.heardNoun >= 0 ? p.heardNoun : 1) && std::fabs(s.y - p.y) < 160.0f))
 						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s);
 			} else {
@@ -5914,6 +5937,8 @@ class HomeostatMind : public CreatureMind {
 			lastUsedCategory = current.category; // a thing it may name (not a creature)
 			lastUsedTick = p.tick;
 		}
+		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
+			fmt::print("[homeostat] creature {} t{}: LOOKED at category {} for {} mind ticks ({})\n", p.creatureId, p.tick, current.category, episodeTicks, why);
 		inEpisode = false;
 		inEpisodeJustEnded = true;
 		episodes++;
