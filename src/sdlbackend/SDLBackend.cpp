@@ -367,6 +367,17 @@ static void syncSystemPointer(SDL_Window* gameWindow) {
 }
 
 static bool ImGuiConsumeEvent(const SDL_Event& event, SDL_Window* gameWindow) {
+	// (developer aid: OPENC2E_WATCH_KIT_WINDOWS=1 also prints what the
+	// window system does to the kits' own windows and the game window:
+	// shown, hidden, moved, resized, focus, close asked)
+	static const bool watchWindows = devenv("OPENC2E_WATCH_KIT_WINDOWS") != nullptr;
+	if (watchWindows && event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST && event.type != SDL_EVENT_WINDOW_EXPOSED &&
+		event.type != SDL_EVENT_WINDOW_MOUSE_ENTER && event.type != SDL_EVENT_WINDOW_MOUSE_LEAVE) {
+		SDL_Window* w = SDL_GetWindowFromID(event.window.windowID);
+		const char* what = event.type == SDL_EVENT_WINDOW_SHOWN ? "shown" : event.type == SDL_EVENT_WINDOW_HIDDEN ? "hidden" : event.type == SDL_EVENT_WINDOW_MOVED ? "moved" : event.type == SDL_EVENT_WINDOW_RESIZED ? "resized" : event.type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "focus gained" : event.type == SDL_EVENT_WINDOW_FOCUS_LOST ? "focus lost" : event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ? "CLOSE ASKED" : event.type == SDL_EVENT_WINDOW_MINIMIZED ? "minimized" : event.type == SDL_EVENT_WINDOW_RESTORED ? "restored" : event.type == SDL_EVENT_WINDOW_OCCLUDED ? "occluded" : nullptr;
+		if (what)
+			fmt::print("* KIT WINDOWS t{}: {} window {}: {} {},{}\n", SDL_GetTicks(), w == gameWindow ? "game" : "kit", event.window.windowID, what, event.window.data1, event.window.data2);
+	}
 	ImGui_ImplSDL3_ProcessEvent(&event);
 
 	auto& io = ImGui::GetIO();

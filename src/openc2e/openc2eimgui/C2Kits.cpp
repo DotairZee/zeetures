@@ -96,6 +96,11 @@ void KitToggleFahrenheit() {
 	ImGui::MarkIniSettingsDirty();
 }
 static std::string s_focus_next; // kit to bring to the front on its next draw
+static std::map<std::string, ImVec2> s_move_to; // MoveC2KitTo, on its next draw
+
+void MoveC2KitTo(const char* id, float x, float y) {
+	s_move_to[id] = ImVec2(x, y);
+}
 
 static const KitDef* findKit(const char* id) {
 	for (auto& k : s_kits)
@@ -1507,8 +1512,14 @@ void DrawC2Kits() {
 			ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(8, 96), ImGuiCond_Always);
 		else
 			ImGui::SetNextWindowPos(ImGuiUtils::GameWindowPos() + ImVec2(120, 120), ImGuiCond_FirstUseEver);
-		bool open = true;
 		std::string title = fmt::format("{}###kit_{}", k.title, k.id);
+		if (!k.resizable)
+			ImGuiUtils::KeepRightEdge(title.c_str());
+		if (auto mv = s_move_to.find(k.id); mv != s_move_to.end()) {
+			ImGui::SetNextWindowPos(mv->second, ImGuiCond_Always);
+			s_move_to.erase(mv);
+		}
+		bool open = true;
 		if (k.resizable)
 			ImGui::SetNextWindowSize(ImVec2(960, 360), ImGuiCond_FirstUseEver);
 		ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar;
@@ -1531,6 +1542,23 @@ void DrawC2Kits() {
 		if (!open) {
 			st.open = false;
 			ImGui::MarkIniSettingsDirty();
+		}
+	}
+	// (developer aid: OPENC2E_WATCH_KIT_WINDOWS=1 prints each kit's state
+	// when it changes: open, minimised, its own window or the game's, where)
+	if (static const bool watch = devenv("OPENC2E_WATCH_KIT_WINDOWS") != nullptr; watch) {
+		static std::map<std::string, std::string> told;
+		for (auto& k : s_kits) {
+			auto& st = s_state[k.id];
+			std::string now = !st.open ? "closed" : st.minimized ? "minimised" : "open";
+			if (ImGuiWindow* w = ImGui::FindWindowByName(fmt::format("{}###kit_{}", k.title, k.id).c_str()); w && st.open && !st.minimized)
+				now += fmt::format(" at {:.0f},{:.0f} {:.0f}x{:.0f} in {}{}", w->Pos.x, w->Pos.y, w->Size.x, w->Size.y, w->Viewport == ImGui::GetMainViewport() ? "the game window" : "its own window",
+					w->Viewport && w->Viewport != ImGui::GetMainViewport() ? fmt::format(" (window at {:.0f},{:.0f})", w->Viewport->Pos.x, w->Viewport->Pos.y) : std::string());
+			if (told[k.id] != now) {
+				if (!(told[k.id].empty() && now == "closed"))
+					fmt::print("* KIT {} frame {}: {}\n", k.id, ImGui::GetFrameCount(), now);
+				told[k.id] = now;
+			}
 		}
 	}
 }

@@ -49,6 +49,13 @@ ImVec2 GameWindowPos();
 void SetTooltip(const char* fmt, ...) IM_FMTARGS(1);
 
 void KeepInGameWindow();
+// Before Begin(name) of a window that sizes itself to what it holds: if it
+// hangs off the game window's left edge and its width changed, its right
+// edge (the part in view) goes back where it was. Without this, a kit
+// dragged mostly past the left edge that narrowed (the Mind Kit's Words
+// page when a baby first heard a name) kept its left edge, and ImGui left
+// only a sliver of it in view, as if it had closed (Caitlin, 0.63.3).
+void KeepRightEdge(const char* name);
 // the places saved for windows outside the game window are forgotten: they
 // open in the game window, one below another from near its top-left corner
 void ForgetOutsidePlaces();

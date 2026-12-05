@@ -493,6 +493,7 @@ void DrawAgentInjector() {
 	}
 	// fits what it holds (a remembered or default size cut off the lines
 	// under the buttons; owner, 2026-11-12)
+	ImGuiUtils::KeepRightEdge("Agent Injector");
 	if (ImGuiUtils::BeginWindow("Agent Injector", &s_agent_injector_open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 		if (engine.version == 2 && KitTitleMinimizeButton())
 			s_agent_injector_minimized = true;

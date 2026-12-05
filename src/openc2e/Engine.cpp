@@ -1548,6 +1548,8 @@ void Engine::update() {
 //   bars off|on       the toolbar, status bar and scroll bars hidden or shown
 //   kit ID [PAGE]     opens a kit (health, breeders, owners, ecology...) at a page
 //   kits off          closes the kits
+//   kitpos ID X Y     the kit's window to X, Y (in the game window, or on the
+//                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
 //   die               the creature chosen dies
@@ -1686,6 +1688,11 @@ static void runDirector() {
 			std::getline(l, page);
 			page.erase(0, page.find_first_not_of(" \t"));
 			Openc2eImgui::OpenC2KitAt(id.c_str(), page.empty() ? nullptr : page.c_str());
+		} else if (cmd == "kitpos") { // kitpos ID X Y: the kit's window there (on the desktop, with own windows)
+			std::string id;
+			float kx = 0, ky = 0;
+			if (l >> id >> kx >> ky)
+				Openc2eImgui::MoveC2KitTo(id.c_str(), kx, ky);
 		} else if (cmd == "kits") {
 			Openc2eImgui::CloseC2Kits();
 		} else if (cmd == "say") {

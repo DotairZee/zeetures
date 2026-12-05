@@ -26,6 +26,9 @@ void ToggleC2Kit(const char* id); // the toolbar's: closes a kit open and showin
 void CloseC2Kits();
 // opens a kit at one of its pages ("Registration", "Reproductive")
 void OpenC2KitAt(const char* id, const char* page);
+// (developer aid, the director's "kitpos": the kit's window to X, Y on
+// the desktop, or in the game window without own windows)
+void MoveC2KitTo(const char* id, float x, float y);
 
 // Births, deaths and pregnancies as small notices on the right of the status
 // bar (in its horizontal row). Clicking one selects the creature, moves the

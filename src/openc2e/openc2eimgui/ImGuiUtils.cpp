@@ -13,6 +13,7 @@
 #include <cstring>
 #include <imgui.h>
 #include <imgui_internal.h>
+#include <map>
 #include <string>
 #include <unordered_map>
 
@@ -150,6 +151,28 @@ ImVec2 GameWindowPos() {
 
 void KeepInGameWindow() {
 	ImGui::SetNextWindowViewport(ImGui::GetMainViewport()->ID);
+}
+
+void KeepRightEdge(const char* name) {
+	struct Was {
+		float left = 0, width = 0;
+	};
+	static std::map<ImGuiID, Was> s_was;
+	ImGuiContext& g = *ImGui::GetCurrentContext();
+	ImGuiWindow* w = ImGui::FindWindowByName(name);
+	if (!w)
+		return;
+	Was& was = s_was[w->ID];
+	const Was now{w->Pos.x, w->Size.x};
+	// (in a window of its own the window system keeps it in reach; while
+	// it is dragged, the player is placing it)
+	if (was.width > 0 && now.width != was.width && w->Viewport && !w->ViewportOwned && g.MovingWindow != w && was.left < w->Viewport->Pos.x) {
+		const float left = was.left + was.width - now.width;
+		ImGui::SetNextWindowPos(ImVec2(left, w->Pos.y), ImGuiCond_Always);
+		s_was[w->ID] = Was{left, now.width};
+		return;
+	}
+	was = now;
 }
 
 void ForgetOutsidePlaces() {
