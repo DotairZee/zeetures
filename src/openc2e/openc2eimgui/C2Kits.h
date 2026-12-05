@@ -66,6 +66,10 @@ bool KitChipButton(const char* label, int icon, const char* tooltip);
 
 // Celsius or Fahrenheit for every temperature shown (status bar and kits);
 // clicking a temperature switches it.
+// A Custom mixture in the Science Kit's Syringe holds 255 cc in all
+// (File > Preferences > Creatures; on unless unticked; this computer's)
+bool MixturesCapped();
+void SetMixturesCapped(bool on);
 bool KitFahrenheit();
 void KitToggleFahrenheit();
 

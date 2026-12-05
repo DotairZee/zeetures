@@ -2498,6 +2498,14 @@ static void DrawPreferences() {
 				ImGui::TextDisabled("Experimental: it may change, and creatures may learn more slowly at first. Unticked, creatures learn as before; what they know is kept either way.");
 				ImGui::PopTextWrapPos();
 			}
+			ImGui::SeparatorText("Science Kit");
+			{
+				bool capped = MixturesCapped();
+				if (ImGui::Checkbox("A custom mixture holds 255 cc in all", &capped))
+					SetMixturesCapped(capped);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, the Syringe's Custom mixtures share 255 cc between their chemicals, so the more\nchemicals in one, the less of each. Saved ones that hold more are scaled down to fit when used.\nUnticked, each chemical can have up to 255 cc. The game's own mixtures are as they always were.");
+			}
 			ImGui::EndTabItem();
 		}
 		if (tab("Words")) {

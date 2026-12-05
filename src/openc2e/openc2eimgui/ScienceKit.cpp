@@ -577,6 +577,52 @@ static bool saveMyMixtures() {
 	return (bool)f;
 }
 
+// A Custom mixture holds 255 cc in all, however many chemicals are in it (a
+// playtester, 2026-12-04: "only allow a total combination of 255cc ... the
+// more they add, the less of each can be mixed"; the owner: the cap one
+// chemical always had, with a Preferences tick to lift it). Your saved ones
+// that hold more are scaled down in proportion when used, and kept as made,
+// so lifting the cap gives them back whole. The game's own mixtures are as
+// they always were.
+static constexpr int MIXTURE_CAP = 255;
+
+bool MixturesCapped() {
+	return readPlayerSetting("mixture-cap") != "0";
+}
+
+void SetMixturesCapped(bool on) {
+	writePlayerSetting("mixture-cap", on ? "1" : "0");
+}
+
+static int mixtureTotal(const Mixture& m) {
+	int total = 0;
+	for (auto& [ch, amt] : m.chems)
+		total += amt;
+	return total;
+}
+
+// the mixture scaled down in proportion to fit the cap (each chemical keeps
+// at least 1 cc); as it is when it fits, or with the cap lifted
+static Mixture fitted(const Mixture& m) {
+	const int total = mixtureTotal(m);
+	if (!MixturesCapped() || total <= MIXTURE_CAP)
+		return m;
+	Mixture f = m;
+	int sum = 0;
+	for (auto& [ch, amt] : f.chems) {
+		amt = std::max(1, amt * MIXTURE_CAP / total);
+		sum += amt;
+	}
+	// (the 1 cc each keeps can overshoot: taken from the largest)
+	while (sum > MIXTURE_CAP) {
+		auto most = std::max_element(f.chems.begin(), f.chems.end(), [](auto& a, auto& b) { return a.second < b.second; });
+		if (most == f.chems.end() || most->second <= 1)
+			break;
+		most->second--, sum--;
+	}
+	return f;
+}
+
 static std::string mixtureContents(const Mixture& m) {
 	std::string what;
 	for (auto& [ch, amt] : m.chems)
@@ -620,6 +666,12 @@ static void SyringePage() {
 	if (const char* shot = devenv("OPENC2E_MIX_SHOT"); shot && demoFrames == 40)
 		get_backend()->requestScreenshot(shot);
 	const Mixture* current = mix < (int)mixes.size() ? &mixes[mix] : mix - (int)mixes.size() < (int)mine.size() ? &mine[mix - (int)mixes.size()] : nullptr;
+	// (your own, fitted to the cap: shown and injected so)
+	static Mixture usedMine;
+	if (current && mix >= (int)mixes.size() && MixturesCapped() && mixtureTotal(*current) > MIXTURE_CAP) {
+		usedMine = fitted(*current);
+		current = &usedMine;
+	}
 
 	// the syringe, filled to the dose in the mixture's color
 	ImVec2 p = ImGui::GetCursorScreenPos();
@@ -631,7 +683,7 @@ static void SyringePage() {
 		int total = 0;
 		for (auto& [ch, amt] : filled->chems)
 			total += amt;
-		fill = filled->chems.empty() ? 0.0f : std::min(1.0f, total / 1000.0f + 0.15f);
+		fill = filled->chems.empty() ? 0.0f : mode == 2 && MixturesCapped() ? std::min(1.0f, total / (float)MIXTURE_CAP) : std::min(1.0f, total / 1000.0f + 0.15f);
 		tint = filled->color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : filled->color;
 	} else {
 		fill = amount / 255.0f;
@@ -744,6 +796,8 @@ static void SyringePage() {
 			if (!current->description.empty())
 				ImGui::TextDisabled("%s", current->description.c_str());
 			ImGui::TextWrapped("%s", mixtureContents(*current).c_str());
+			if (current == &usedMine)
+				ImGui::TextDisabled("Scaled down to fit the syringe's %d cc (made with %d cc).", MIXTURE_CAP, mixtureTotal(mine[mix - (int)mixes.size()]));
 			ImGui::PopTextWrapPos();
 			if (mix >= (int)mixes.size()) {
 				if (ImGui::SmallButton("Change it")) {
@@ -769,6 +823,10 @@ static void SyringePage() {
 		// each chemical with its amount; the chemical's button opens a list
 		static int choosing = -1, openFor = -1;
 		int remove = -1;
+		const bool capped = MixturesCapped();
+		if (capped)
+			draft.chems = fitted(draft).chems; // (the cap ticked again on a bigger one)
+		int total = mixtureTotal(draft);
 		if (demoPick && demoFrames == 5)
 			openFor = 1;
 		if (ImGui::BeginChild("draft", ImVec2(330, ImGui::GetFrameHeightWithSpacing() * 5.2f), ImGuiChildFlags_Borders)) {
@@ -790,7 +848,11 @@ static void SyringePage() {
 				ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y), ImGuiCond_Appearing);
 				ImGui::SameLine();
 				ImGui::SetNextItemWidth(120);
-				ImGui::SliderInt("##amt", &amt, 1, 255);
+				// (as much as the syringe has room for: what the others leave)
+				const int room = capped ? std::clamp(MIXTURE_CAP - (total - amt), 1, 255) : 255;
+				const int was = amt;
+				ImGui::SliderInt("##amt", &amt, 1, room, "%d", ImGuiSliderFlags_AlwaysClamp);
+				total += amt - was;
 				ImGui::SameLine();
 				if (ImGui::SmallButton("x"))
 					remove = (int)i;
@@ -806,12 +868,29 @@ static void SyringePage() {
 			}
 		}
 		ImGui::EndChild();
-		if (remove >= 0)
+		if (remove >= 0) {
+			total -= draft.chems[remove].second;
 			draft.chems.erase(draft.chems.begin() + remove);
+		}
+		const bool full = capped && total >= MIXTURE_CAP;
+		ImGui::BeginDisabled(full);
 		if (ImGui::SmallButton("Add a chemical")) {
-			draft.chems.push_back({chem, 50});
+			draft.chems.push_back({chem, capped ? std::min(50, MIXTURE_CAP - total) : 50});
 			openFor = (int)draft.chems.size() - 1; // (its list opens at once)
 		}
+		ImGui::EndDisabled();
+		if (full && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("The syringe is full: lower an amount to make room");
+		ImGui::SameLine();
+		if (capped) {
+			if (full)
+				ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.4f, 1), "%d of %d cc: full", total, MIXTURE_CAP);
+			else
+				ImGui::TextDisabled("%d of %d cc", total, MIXTURE_CAP);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("A mixture holds %d cc in all, so the more chemicals in it, the less of each.\nFile > Preferences > Creatures can lift the limit.", MIXTURE_CAP);
+		} else
+			ImGui::TextDisabled("%d cc", total);
 		ImGui::SetNextItemWidth(220);
 		ImGui::InputTextWithHint("##mixname", "Name it to save it", draftName, sizeof(draftName));
 		ImGui::SameLine();

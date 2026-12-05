@@ -1211,6 +1211,8 @@ Inject a ready-made mixture, with its purpose and contents listed, or any one ch
 
 **Custom** makes a mixture of your own: add chemicals, set each one's amount, and click a chemical to choose another. Each chemical has its colour (Hotness red, Coldness blue, Water blue, Oxygen cyan...), and the liquid in the syringe takes on the colours of what is in it. Give it a name and **Save** it: it is listed under **Yours** in A mixture, in every world, where **Change it** and **Delete** are.
 
+A custom mixture holds **255 cc in all**, shared between its chemicals, so the more chemicals in it, the less of each; the count beside **Add a chemical** shows how full it is. Saved mixtures that hold more are scaled down to fit, each chemical in proportion, when you use them. To lift the limit, untick **A custom mixture holds 255 cc in all** in File > Preferences > Creatures. The game's own mixtures are as they always were.
+
 ### Bringing back the newly dead
 
 For about half a minute after a creature dies, while its body still lies where it fell, the Syringe can bring it back. First the Metabolism Transplant fills its body with fuel; then the Defibrillant starts it again. It comes back out cold, with its failed organs at a quarter of their strength, and comes round once its energy holds: give it another Defibrillant every ten seconds or so until it does. Mend what killed it, or it may die again. Old age cannot be undone.
