@@ -328,8 +328,10 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 				thing = focus;
 			else
 				thing = about;
-			if (!thing && h.source == FROM_HAND && stage >= 1)
-				thing = h.speaker; // the hand itself, in view as it speaks
+			// (the hand is a thing like any other: the word is about it only
+			// when it is looking at the hand; until 2026-12-04, from
+			// childhood, a word said with nothing in view or shown was
+			// taken for the hand)
 			int kind = kindOf(thing);
 			if (kind < 0) {
 				k *= 0.3f; // heard about nothing in view: its sound, not its sense

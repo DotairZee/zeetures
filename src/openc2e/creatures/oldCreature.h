@@ -201,10 +201,13 @@ class oldCreature : public Creature {
 	// category, and when
 	int calledCategory = -1;
 	unsigned int calledTick = 0;
-	void callTo(int category);
-	// what it was looking at when the hand called it round (speaking to it,
-	// or touching it), and when (refreshed while it keeps looking at the
-	// hand): a word the hand types then is about that thing, not the hand
+	// (toLookAtIt: told to look at the hand itself, "look" or "look hand",
+	// so what it was looking at before is not kept)
+	void callTo(int category, bool toLookAtIt = false);
+	// what it was looking at when the hand called it round without being
+	// told to look at the hand (touching it, calling it by name, or a baby
+	// turning to the voice), and when (refreshed while it keeps looking at
+	// the hand): a word the hand types then is about that thing, not the hand
 	// (Language::heard; a playtester, 2026-12-03: babies taught "food" took
 	// it for the hand, as each typing turned them to look at it). Not saved.
 	AgentRef beforeHand;

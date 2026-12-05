@@ -944,8 +944,8 @@ void Engine::update() {
 				AgentRef was = oc->getAttentionFocus();
 				oc->setAttentionFocus(AgentRef(look));
 				hearWord(oc, s.word, amount, h);
-				if (s.scenario == "foodturn" || s.scenario == "firstfood")
-					oc->callTo(1); // (spoken to: it turns round to the hand)
+				if ((s.scenario == "foodturn" || s.scenario == "firstfood") && s.stage == 0)
+					oc->callTo(1); // (spoken to, a baby turns round to the hand: answerHand)
 				oc->setAttentionFocus(was);
 				int after = (size_t)s.word < oc->vocab.size() ? oc->vocab[s.word] : 0;
 				s.reps++;

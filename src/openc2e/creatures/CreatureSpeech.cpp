@@ -1289,7 +1289,9 @@ HandLine readHandLine(const std::string& spaced, const std::function<bool(const 
 	// "then" opening the line, after any name: an answer (a stream,
 	// 2026-11-30: "hungry", and the player says "then eat food"). "then"
 	// and "so" are filler, so neither is taken for a name being taught (each
-	// was, as the one strange word of such a line).
+	// was, as the one strange word of such a line); so are "there" and
+	// "here" (2026-12-04: "hello there" named the toy under the hand
+	// "there").
 	for (auto& w : line.tokens) {
 		if (names.count(w))
 			continue;
@@ -1298,7 +1300,7 @@ HandLine readHandLine(const std::string& spaced, const std::function<bool(const 
 	}
 	static const std::set<std::string> filler = {"hello", "hi", "hey", "good", "bad", "please", "thanks", "thank", "the", "an", "is", "it", "its",
 		"this", "that", "my", "you", "your", "and", "to", "for", "of", "in", "on", "at", "am", "are", "do", "dont", "not", "ok", "okay", "norn", "norns",
-		"then", "so"};
+		"then", "so", "there", "here"};
 	int strange = 0;
 	for (auto& w : line.tokens)
 		if (w.size() >= 2 && std::isalpha((unsigned char)w[0]) && !listed(w) && !names.count(w) && !filler.count(w)) {
@@ -1387,12 +1389,13 @@ void answerHand(const std::string& text) {
 	for (auto& l : meant) {
 		oldCreature::Spoken s;
 		int named = -1; // the thing it takes a strange name to be for
+		bool nounSaid = false; // a word for a kind of thing (or a name of its own for one) it knows was said
 		// names of its own it knows
 		for (auto& w : tokens)
 			if (int own = ownNameMeans(l.c, w); own >= 0)
-				s.noun = own;
+				s.noun = own, nounSaid = true;
 			else if (unsigned int type = Language::experimental() ? Language::itemNameMeans(l.c, w) : 0; type && Language::kindOfType(type) >= 0)
-				s.noun = Language::kindOfType(type); // (a name for one type of thing: still a thing of its kind)
+				s.noun = Language::kindOfType(type), nounSaid = true; // (a name for one type of thing: still a thing of its kind)
 		if (!naming.empty()) {
 			const unsigned int now = world.tickcount;
 			auto lately = [&](unsigned int then, unsigned int within) { return then != 0 && now >= then && now - then < within; };
@@ -1411,8 +1414,9 @@ void answerHand(const std::string& text) {
 				named = shownCategory, namedType = Language::typeOf(shown);
 			else if (Agent* it = l.c->getAttentionFocus().get(); it && it->category >= 2 && it->category <= 35 && std::hypot(centreX(it) - hx, centreY(it) - hy) < 90)
 				named = it->category, namedType = Language::typeOf(it); // what it is looking at, the hand beside it
-			else
-				named = 1;
+			else if (l.c->getAttentionFocus().get() == hand)
+				named = 1; // looking at the hand: the hand's
+			// (else nothing it can tell is meant: until 2026-12-04, the hand's)
 			if (named >= 0) {
 				if (Language::experimental() && namedType)
 					Language::hearItemName(l.c, naming, namedType, HEAR_HAND);
@@ -1446,7 +1450,7 @@ void answerHand(const std::string& text) {
 				// it for if only one)
 				int means = Language::meaningOf(l.c, w);
 				if (means >= 0 && !Language::tooNarrow(l.c, w, shown))
-					s.noun = means;
+					s.noun = means, nounSaid = true;
 				else
 					understood--;
 			} else if (w == W_YES || w == W_NO)
@@ -1490,7 +1494,30 @@ void answerHand(const std::string& text) {
 				}
 			}
 		}
-		l.c->callTo(lookAt ? lookAt->category : s.noun >= 0 ? s.noun : 1); // the thing, or the hand
+		// what it looks round at (a playtester, 2026-12-04: norns turned to
+		// the hand at every word, so teaching a new word was tedious and
+		// they took it for the hand; "the hand should be treated like any
+		// other object", looked at when told to): the thing it is told to
+		// look at, or the kind named; the hand when told to look at it
+		// ("look" with nothing by the hand, "look hand") or called by its
+		// name; a baby, spoken to and not shown or told of something else,
+		// turns to the hand too, as babies turn to a voice. Otherwise words
+		// leave its eyes where they were: the hand is a thing like any
+		// other, looked at if its mind chooses to. (A touch turns it round
+		// too: buildPerception.)
+		const bool baby = (int)l.c->getStage() == 0;
+		if (lookAt)
+			l.c->callTo(lookAt->category);
+		else if (s.noun >= 0 && s.noun != 1)
+			l.c->callTo(s.noun); // (or a name being taught for a thing shown or looked at)
+		else if (look || (nounSaid && s.noun == 1))
+			l.c->callTo(1, true);
+		else if (l.named || (baby && !shown))
+			l.c->callTo(1);
+		if (watching())
+			fmt::print("* CALLED unid {} stage {}: {}{}\n", l.a->getUNID(), (int)l.c->getStage(),
+				l.c->calledTick != std::max(1u, world.tickcount) ? std::string("not turned") : l.c->calledCategory == 1 ? std::string("to the hand") : fmt::format("to category {}", l.c->calledCategory),
+				shown ? fmt::format(" (the hand showing category {})", shown->category) : std::string());
 		if (lookAt)
 			l.c->lookAt = AgentRef(lookAt);
 		l.c->calledThing = AgentRef(lookAt);

@@ -1029,11 +1029,15 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 
 // Lists the decision scripts (events 16-47) the world defines for this
 // creature, and whether each acts on the attended object.
-// Something calls for its attention: the hand that speaks to it or touches
-// it, or a thing the hand names.
-void oldCreature::callTo(int category) {
-	// (called round to the hand: what it was looking at, kept)
-	if (category == 1) {
+// Something calls for its attention: the hand that touches it, names it or
+// tells it to look, or a thing the hand names (CreatureSpeech.cpp
+// answerHand says when speaking calls it to the hand).
+void oldCreature::callTo(int category, bool toLookAtIt) {
+	// (called round to the hand: what it was looking at, kept, unless it was
+	// told to look at the hand itself)
+	if (category == 1 && toLookAtIt)
+		beforeHand.clear();
+	else if (category == 1) {
 		Agent* hand = (Agent*)world.hand();
 		Agent* was = attention.get();
 		if (was && was != hand && was != parentagent && was->category >= 2 && was->category <= 35) {
