@@ -57,6 +57,12 @@ const float catchRate = 0.015f; // chance a step at full germs, without antibodi
 const int immuneAntibody = 60; // this much of a strain's antibody and it cannot be caught
 const int recoveredAntibody = 90; // and this much ends an illness
 const unsigned int longestIllness = 36000; // ticks (an hour): over by then whatever the antibodies
+// the immune system remembers (Caitlin, 2026-12-04: "the more times a norn
+// gets a specific illness the longer lasting the immunity"): from the second
+// time a creature gets over a strain, its antibody is kept at the immune
+// level for this long after, times the times before, up to rememberMost
+const unsigned int rememberTicks = 18000; // 30 minutes
+const int rememberMost = 6; // (3 hours)
 const int antigenDose = 3, toxinDose = 16; // a step, while ill (histamine A must pass 58 to set off a sneeze: 12 never did)
 const int mostAtOnce = 2; // illnesses one creature can have at once
 const float sneezeReach = 160.0f, sneezeHeight = 90.0f, sneezeCatch = 0.015f;
@@ -81,6 +87,11 @@ int s_nextId = 1;
 unsigned int s_lastNew = 0;
 std::map<int, std::map<int, float>> s_germs; // room -> strain -> germs (0-255)
 std::map<std::string, std::vector<Illness>> s_ill; // moniker -> illnesses
+struct Remembered {
+	int times = 0; // times got over
+	unsigned int until = 0; // world tick its antibody is kept up till
+};
+std::map<std::string, std::map<int, Remembered>> s_remembered; // moniker -> strain -> what its immune system remembers
 std::map<std::string, int> s_carrier; // grendel moniker -> strain
 
 int antibodyChem(const Strain& s) {
@@ -297,6 +308,7 @@ void reset() {
 	s_germs.clear();
 	s_ill.clear();
 	s_carrier.clear();
+	s_remembered.clear();
 }
 
 void tick() {
@@ -379,6 +391,12 @@ void tick() {
 				if (watching())
 					fmt::print("* DISEASE {} got over {} after {} ticks\n", b.moniker, s->name(), world.worldtickcount - it->since);
 				announce(lifeLogEntry::recovered, b.moniker, b.c, *s);
+				Remembered& r = s_remembered[b.moniker][s->id];
+				r.times++;
+				if (r.times >= 2)
+					r.until = world.worldtickcount + rememberTicks * (unsigned int)std::min(r.times - 1, rememberMost);
+				if (watching())
+					fmt::print("* DISEASE {} has had {} {} times; immune till tick {}\n", b.moniker, s->name(), r.times, r.until);
 				it = ill.erase(it);
 				continue;
 			}
@@ -388,6 +406,15 @@ void tick() {
 				addGerms(room, s->id, shedIll);
 			++it;
 		}
+		// what its immune system remembers: antibody kept at the immune level
+		if (auto rm = s_remembered.find(b.moniker); rm != s_remembered.end())
+			for (auto& [sid, r] : rm->second)
+				if (r.until > world.worldtickcount)
+					if (const Strain* s = findStrain(sid)) {
+						const unsigned char chem = (unsigned char)antibodyChem(*s);
+						if (b.c->getChemical(chem) < immuneAntibody)
+							b.c->setChemicalLevel(chem, (unsigned char)immuneAntibody);
+					}
 		// catching one from the room
 		if (room < 0)
 			continue;
@@ -409,6 +436,8 @@ void tick() {
 		it = (!alive.count(it->first) || it->second.empty()) ? s_ill.erase(it) : std::next(it);
 	for (auto it = s_carrier.begin(); it != s_carrier.end();)
 		it = !alive.count(it->first) ? s_carrier.erase(it) : std::next(it);
+	for (auto it = s_remembered.begin(); it != s_remembered.end();)
+		it = !alive.count(it->first) ? s_remembered.erase(it) : std::next(it);
 }
 
 void ateRotten(Agent* eater) {
@@ -610,6 +639,9 @@ void save(std::ostream& out) {
 			out << "disease-ill " << mon << " " << i.strain << " " << i.since << "\n";
 	for (auto& [mon, sid] : s_carrier)
 		out << "disease-carrier " << mon << " " << sid << "\n";
+	for (auto& [mon, m] : s_remembered)
+		for (auto& [sid, r] : m)
+			out << "disease-remembered " << mon << " " << sid << " " << r.times << " " << r.until << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& l) {
@@ -629,6 +661,12 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		Illness i;
 		if (l >> mon >> i.strain >> i.since)
 			s_ill[mon].push_back(i);
+	} else if (key == "disease-remembered") {
+		std::string mon;
+		int sid;
+		Remembered r;
+		if (l >> mon >> sid >> r.times >> r.until)
+			s_remembered[mon][sid] = r;
 	} else if (key == "disease-carrier") {
 		std::string mon;
 		int sid;

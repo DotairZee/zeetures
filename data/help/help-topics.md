@@ -683,7 +683,7 @@ There are four illnesses to begin with: a sneezing cold and a sleeping sickness 
 
 An illness is a nuisance more than a danger to a creature that is well fed. It lasts several minutes of play while the body makes antibodies, and then the creature is immune for a time.
 
-**Immunity does not last.** It holds while that germ's antibody stays high: about half an hour of play after the creature gets better, longer if its body made plenty, and longer in winter, when a body works more slowly. As the antibody fades, it can catch the same illness again, a little less easily at first, and gets over it no faster than the first time: the body keeps no memory of a germ. A changed strain gets past it at once. The [[Health Kit]] says what a creature is immune to for now.
+**Immunity does not last.** It holds while that germ's antibody stays high: about half an hour of play after the creature gets better, longer if its body made plenty, and longer in winter, when a body works more slowly. As the antibody fades, it can catch the same illness again, a little less easily at first, and gets over it no faster than the first time. **But the body remembers:** each time a creature gets over the same illness again, it stays immune to it for longer afterwards (half an hour more of play the second time, an hour the third, up to three hours). A changed strain gets past it at once. The [[Health Kit]] says what a creature is immune to for now.
 
 ### Illness that harms
 
@@ -918,7 +918,7 @@ The bushes are the main food. Each fruits by the season:
 
 A bush suits where it grows: mossy green in most places, teal and rust in the machine caves, bronze on warm rock, sage in the desert, and ember-red by the volcano, whose fruit also soothes pain and clears heavy metals (see [[Radiation and heavy metals]]). Under the sea a bush is a clump of kelp with sea fruit, and a sea fruit washed ashore grows a green bush. Smaller bushes grow where a full one will not fit, and bushes on decks and ledges grow in pots. There are berry shrubs too, hung with red berries.
 
-A seedling is young after about 25 minutes and full after about an hour. A young bush carries up to three fruit and a full one six, fewer on the smaller bushes. Now and then a rotten fruit sprouts a seedling where it lay, if no other bush stands close by.
+A seedling is young after about 25 minutes and full after about an hour. A young bush carries up to three fruit and a full one six, fewer on the smaller bushes. The bushes do not spread: every one stands where it was planted.
 
 ### Plants of the old world
 
@@ -1263,7 +1263,7 @@ Its mind's own inherited settings: teal for how fast it learns, how decisive and
 Every living creature in a row. Click a heading to sort by it. Click a row to select that creature, or Go at the start of the row to look at it. A long list scrolls.
 
 - **Show Norns, Grendels, Ettins:** untick a species to leave it out of the list. The numbers say how many of each there are.
-- **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, illness and pregnancy. You can add what it is doing, whether it is awake, its weakest organ, what it is immune to, its generation, parents, children, words known, mood, its strongest need, and any need on its own (hunger, sleepiness, stress and the rest). **The usual columns** puts the first set back.
+- **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, ailment and pregnancy. **Ailment** names an illness, and also starvation or dehydration when hunger or thirst is full, and drowning as soon as suffocation reaches a fifth, so a drowning creature stands out before it is too late. You can add what it is doing, whether it is awake, its weakest organ, what it is immune to, its generation, parents, children, words known, mood, its strongest need, and any need on its own (hunger, sleepiness, stress and the rest). **The usual columns** puts the first set back.
 - **Illness** names what it is ill with, in orange, or says "well". A grendel's row says which germs it carries.
 - **Life stage and Age** sort differently. Each creature grows up at its own pace, so two creatures the same age in days can be at different stages.
 - The species and columns you choose are kept with the world.

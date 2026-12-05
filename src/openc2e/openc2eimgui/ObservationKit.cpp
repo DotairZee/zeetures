@@ -73,7 +73,7 @@ const ColDef COLS[] = {
 	{"doing", "Doing", "Doing", "What it is doing this moment (changes often)", 0, false, WORDS},
 	{"sleep", "Awake", "Awake or asleep", "Awake, asleep, or unconscious", 0, false},
 	{"health", "Health", "Health", "Held back by its weakest organ: the one most likely to kill it if it fails. The Health Kit says which organ it is.", 1, true, BAR},
-	{"ill", "Illness", "Illness", "The illness it has, if any (a grendel: the germs it carries)", 1, true},
+	{"ill", "Ailment", "Ailment", "What ails it, if anything: an illness (a grendel: the germs it carries), starvation or dehydration (hunger or thirst at the full), or drowning (from a fifth of the way to suffocating, as it kills)", 1, true},
 	{"preg", "Pregnant", "Pregnant", "Carrying an egg, and for how long", 1, true},
 	{"weakest", "Weakest organ", "Weakest organ", "The organ with the least strength left", 1, false, WORDS},
 	{"immune", "Immune to", "Immune to", "Illnesses its antibodies keep off for now", 1, false, WORDS},
@@ -364,13 +364,26 @@ static void DetailsPage() {
 			float h = KitOrganHealth(c, nullptr, nullptr, &weakest);
 			set("health", fmt::format("{:.0f}%", h * 100), h);
 			set("weakest", organWords(c, weakest), (float)weakest);
-			// illness (Disease.h)
+			// ailments (Caitlin, 2026-12-04: "illness" became "ailment"):
+			// starvation and dehydration with hunger or thirst at the full,
+			// and drowning from a fifth of the way, as suffocating kills and
+			// would not top the strongest-need column in time; then illness
+			// (Disease.h)
+			std::string now;
+			float nowN = 0;
+			auto ail = [&](bool on, const char* word, float weight) {
+				if (on)
+					now += (now.empty() ? "" : ", ") + std::string(word), nowN += weight;
+			};
+			ail(c->getDrive(14) >= 51, "drowning", 4);
+			ail(c->getDrive(2) >= 254, "starvation", 3);
+			ail(c->getDrive(15) >= 254, "dehydrated", 3);
 			if (!mon.empty() && !Disease::strains().empty()) {
-				std::string what;
-				float n = 0;
+				std::string what = now;
+				float n = nowN;
 				if (a->genus == 2) {
 					if (const Disease::Strain* s = Disease::strain(Disease::carriedBy(mon)))
-						what = "carries " + strainWords(s), n = 0.5f;
+						what += (what.empty() ? "" : ", ") + ("carries " + strainWords(s)), n += 0.5f;
 				} else
 					for (auto& i : Disease::illnessesOf(mon))
 						if (const Disease::Strain* s = Disease::strain(i.strain))
@@ -383,7 +396,7 @@ static void DetailsPage() {
 							immune += (immune.empty() ? "" : ", ") + strainWords(&s);
 				set("immune", immune, (float)immune.size());
 			} else
-				set("ill", "well", 0, &dim);
+				set("ill", now.empty() ? "well" : now, nowN, now.empty() ? &dim : &ill);
 			// pregnant: since the story's last "pregnant" line
 			if (c->getPregnant()) {
 				unsigned int since = 0;
