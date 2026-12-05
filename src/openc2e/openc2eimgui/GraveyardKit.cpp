@@ -14,6 +14,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "historyManager.h"
+#include "UiFont.h"
 
 #include <algorithm>
 #include <cstring>
@@ -163,7 +164,7 @@ void DrawGraveyardKit() {
 	if (!r.epitaph.empty()) {
 		ImGui::Spacing();
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + W - 24);
-		ImGui::TextColored(ImVec4(0.86f, 0.75f, 0.55f, 1), "\xe2\x80\x9c%s\xe2\x80\x9d", r.epitaph.c_str());
+		ImGui::TextColored(ImVec4(0.86f, 0.75f, 0.55f, 1), "\xe2\x80\x9c%s\xe2\x80\x9d", UiShown(r.epitaph).c_str()); // (its letters, any alphabet: UiFont.h)
 		ImGui::PopTextWrapPos();
 	}
 	KitEndCard();

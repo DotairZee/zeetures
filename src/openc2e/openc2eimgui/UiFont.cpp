@@ -37,6 +37,11 @@ void preload() {
 			s_want.insert(c);
 	};
 	range(0x0100, 0x024F); // Latin Extended
+	// (punctuation: dashes, curly quotes, the ellipsis, bullets; owner,
+	// 2026-12-05: the Graveyard Kit's epitaph, in curly quotes, showed
+	// "?" at each end)
+	range(0x2010, 0x2027);
+	range(0x2030, 0x203A);
 	range(0x0370, 0x03FF); // Greek
 	range(0x0400, 0x04FF); // Cyrillic
 	range(0x05D0, 0x05EA); // Hebrew

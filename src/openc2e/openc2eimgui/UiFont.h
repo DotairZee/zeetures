@@ -11,7 +11,8 @@ namespace Openc2eImgui {
 // other alphabets (words in other languages, creatures' names) is passed
 // here first: its letters are added to that font from the world's (Fusion
 // Pixel's 12 pixel letters, PixelText) before the next frame. Common
-// alphabets (Latin, Greek, Cyrillic, Hebrew, kana) are there from the start.
+// alphabets (Latin, Greek, Cyrillic, Hebrew, kana) and punctuation (dashes,
+// curly quotes, the ellipsis) are there from the start.
 void UiFontNeed(const std::string& utf8);
 // the text as such a window shows it: right-to-left runs turned around,
 // Arabic letters joined (PixelText::visualOrder), with its letters added
