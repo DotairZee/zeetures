@@ -138,6 +138,21 @@ static void DrawObjectToolTip() {
 			a = part->getParent();
 	if (a && (a == world.hand() || a->family == 1 || a->invisible()))
 		a = nullptr;
+	// else the topmost thing of a kind drawn under the pointer, past scenery
+	// and things of no kind: fish swim behind the sea's own pictures, which
+	// hid them from this (playtester, 2026-12-04: no "critter" over fish)
+	if (!a || (a->category < 0 && !dynamic_cast<CreatureAgent*>(a)))
+		for (CompoundPart* p : world.zorder) {
+			Agent* b = p->getParent();
+			if (!b || b == world.hand() || b->isDying() || b->family == 1 || b->category < 2 || b->category > 39 || b->invisible() || b->carriedby)
+				continue;
+			auto* sp = dynamic_cast<SpritePart*>(p);
+			const int ax = px - (int)b->x - p->x, ay = py - (int)b->y - p->y;
+			if (sp && ax >= 0 && ay >= 0 && ax < (int)p->getWidth() && ay < (int)p->getHeight() && !sp->transparentAt(ax, ay)) {
+				a = b;
+				break;
+			}
+		}
 	if (a != s_last) {
 		s_last = a;
 		s_since = ImGui::GetTime();

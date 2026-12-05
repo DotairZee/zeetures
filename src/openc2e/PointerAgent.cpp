@@ -486,8 +486,19 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				return;
 			}
 
-			if (world.paused)
-				return; // TODO: wrong?
+			// (C2, paused: the hand still picks up and drops, at once, as
+			// the world's script queue waits for play; the object's own
+			// pickup or drop script runs when play goes on. A playtester,
+			// 2026-12-04: "allow picking up of creatures and movable
+			// objects while the game is paused")
+			if (world.paused && engine.version != 2)
+				return;
+			auto send = [&](Agent* to, unsigned short event) {
+				if (world.paused)
+					to->fireScript(event, this, {}, {});
+				else
+					to->queueScript(event, this);
+			};
 
 			// picking up and dropping are implictly handled by the scripts (well,
 			// messages) 4 and 5	TODO: check if this is correct behaviour, one issue
@@ -543,13 +554,15 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				}
 
 				if (allowdrop) {
-					carrying->queueScript(5, this); // drop
+					// (held on to: dropped at once while paused)
+					std::shared_ptr<Agent> held = carrying.lock();
+					send(held.get(), 5); // drop
 
 					// TODO: is this the correct check?
-					if (carrying->sufferphysics() && carrying->suffercollisions()) {
+					if (held->sufferphysics() && held->suffercollisions()) {
 						// TODO: do this in the pointer agent?
-						carrying->velx = velx;
-						carrying->vely = vely;
+						held->velx = velx;
+						held->vely = vely;
 					}
 				} else {
 					if (engine.version == 2) {
@@ -567,7 +580,7 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			} else {
 				Agent* a = world.agentAt(x, y, false, true);
 				if (a) {
-					a->queueScript(4, this); // pickup
+					send(a, 4); // pickup
 				} else if (engine.version == 2) {
 					// a teaching computer, which cannot be picked up: a list of
 					// its words to choose from (openc2eimgui/WordPicker.h)
