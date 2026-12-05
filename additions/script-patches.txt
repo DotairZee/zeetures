@@ -331,3 +331,15 @@ replace setv var3 posx setv var4 posy setv var2 0 enum 2 15 7 setv var5 posx sub
 scrp 2 21 1 9
 find doif intr ge 90 doif intr le 180 setv var9 ov09
 replace doif intr ge 90 and rtyp ne 2 doif intr le 180 setv var9 ov09
+
+* Trumpet flowers (2 24 3) can be eaten (owner, 2026-12-05: food in the
+* world's bare seeds and plants, seed-and-plant-food.cos, which gives them
+* an eat script and sets the world's own). They were made letting creatures
+* only push them (BHVR touch 1); now push and eat (65). Made from the
+* flower's seed (2 21 4) and its launcher's seed (2 21 5).
+scrp 2 21 4 9
+find setv cls2 2 24 3 setv attr 196 bhvr 1 1
+replace setv cls2 2 24 3 setv attr 196 bhvr 1 65
+scrp 2 21 5 9
+find setv cls2 2 24 3 setv attr 196 bhvr 1 1
+replace setv cls2 2 24 3 setv attr 196 bhvr 1 65

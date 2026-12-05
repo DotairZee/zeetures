@@ -938,6 +938,7 @@ Their fruit feeds a creature as well as a tomato does, but only while it is ripe
 - **Aubergines** grow in the growing pods, only where the soil is just right. They are good food.
 - **Cave fungus** grows back about a minute after it is eaten.
 - **Berries** keep growing back in a few patches. Most are plain food and some are medicine, but some poison, and some make a creature drowsy or drunk.
+- **Flowers and their seeds** are a little food too. A creature can take a bite of a grown trumpet flower (sweet nectar), spiky flowering plant (its spikes prick a little), or teal pod plant, and the plant then withers away. The seeds of all three, and the cactus's seeds, make a small snack. The puffball's drifting spores are not food.
 
 ### Harmful plants
 

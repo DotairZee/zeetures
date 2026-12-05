@@ -1,0 +1,62 @@
+* Food in the world's bare seeds and plants (openc2e Creatures 2 project;
+* our own script). Run by openc2e after the world loads, every load, and
+* safe to repeat.
+*
+* Owner, 2026-12-05 ("figure out nutritional value for seeds and other
+* plants that apparently have none"): some seeds and plants gave a creature
+* nothing when eaten. Values, set against the tomato (starch 100, glucose
+* 30, protein 30, hunger decrease 100) and the pod plant's own seeds
+* (starch 50, fat 50, hunger decrease 50):
+*
+* - Seeds, eaten whole: the trumpet flower's (2 21 4, and 2 21 5 from its
+*   launcher), the cactus's (2 21 6), and the spiky flowering plant's
+*   (2 21 8): starch 40, fat 30, protein 10, hunger decrease 30. The
+*   puffball's drifting spores (2 21 7) stay as they are, not food.
+* - Plants, a bite while grown, after which the plant withers as it does
+*   at the end of its life (its own withering pictures):
+*   - the trumpet flower (2 24 3): nectar, glucose 40, starch 20, hunger
+*     decrease 30;
+*   - the spiky flowering plant (2 24 4): starch 30, protein 20, hunger
+*     decrease 30, and its spikes prick (pain 10);
+*   - the teal pod plant (2 24 2): starch 30, protein 20, hunger decrease
+*     30.
+* - The fruit trees (2 24 1) stay inedible (their fruit is the food), and
+*   the harmful plants (2 15) are unchanged.
+*
+* A creature can eat a thing only if it lets creatures eat it (BHVR's
+* touch 64). The pod plant already does; the trumpet flower is made with
+* touch 1 (a push), so its makers are patched (script-patches.txt) and the
+* world's own are set here; the spiky plant's are set here too (those it
+* seeds are made without BHVR, which leaves eating open).
+
+* the seeds
+scrp 2 21 4 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+scrp 2 21 5 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+scrp 2 21 6 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+scrp 2 21 8 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+
+* the teal pod plant: grown is OV00 1; withering, OV00 3 from picture 18
+scrp 2 24 2 12
+  doif ov00 eq 1 snde chwp stim writ from 0 255 0 0 73 30 79 20 37 30 0 0 setv ov00 3 pose 18 endi
+endm
+* the trumpet flower: grown is OV00 1; withering, OV00 3 from picture 14
+scrp 2 24 3 12
+  doif ov00 eq 1 snde chwp stim writ from 0 255 0 0 70 40 73 20 37 30 0 0 setv ov00 3 pose 14 endi
+endm
+* the spiky flowering plant: grown is OV00 1; withering, OV00 3
+scrp 2 24 4 12
+  doif ov00 eq 1 snde chwp stim writ from 0 255 0 0 73 30 79 20 37 30 1 10 setv ov00 3 endi
+endm
+
+* the world's own plants: let creatures eat them (clicks as they are made)
+enum 2 24 2 bhvr 1 67 next
+enum 2 24 3 bhvr 1 65 next
+enum 2 24 4 bhvr 0 64 next
