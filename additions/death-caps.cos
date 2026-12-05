@@ -1,0 +1,19 @@
+* Death-cap piles (openc2e Creatures 2 project, our own script; owner's
+* screencast, 2026-12-04). The world's spotted toadstools (2 15 6) dropped a
+* cap (2 15 7) at every push of a ripe one, without limit, and the caps never
+* went: 333 lay about the owner's world, 41 in one heap. script-patches.txt
+* now stops a toadstool dropping more while three lie near it; this clears
+* the heaps already made, keeping three in each toadstool's own
+* area (within 600 px across and 200 px up or down). Run by openc2e after the world loads (Additions folder);
+* safe to repeat.
+enum 2 15 6
+  setv var0 posx setv var1 posy setv var2 0
+  enum 2 15 7
+    setv var3 posx subv var3 var0 doif var3 lt 0 negv var3 endi
+    setv var4 posy subv var4 var1 doif var4 lt 0 negv var4 endi
+    doif var3 lt 600 and var4 lt 200
+      addv var2 1
+      doif var2 gt 3 kill targ endi
+    endi
+  next
+next

@@ -302,3 +302,32 @@ replace setv cls2 2 14 4 setv attr 64 setv var8 targ rndv var9
 scrp 2 16 1 9
 find stop endi setv vely -12 addv ov04 1
 replace stop endi addv ov04 1
+
+* Mushroom patches no longer give alcohol when pushed (playtester, 2026-12-04).
+* The patches by the incubators (2 25 16, from C2's Fungi Update) gave a
+* creature that pushed one the same as eating it, except that alcohol took
+* the place of one of the eating chemicals. Now a push gives what it did
+* without the alcohol; eating them is unchanged.
+scrp 2 25 16 1
+find 73 80 170 20
+replace 73 80 0 0
+
+* Death caps (2 15 6, the spotted toadstool in the east caves and elsewhere;
+* owner's screencast, 2026-12-04: "seemingly endless mushroom caps"). Each
+* push of a ripe one dropped a new cap (2 15 7) with no limit, and caps never
+* go, so a much-visited one piled up dozens (333 in the owner's world). Now a
+* ripe toadstool drops a cap only while fewer than three lie within 600 px
+* across and 200 px up or down of it; otherwise the push does nothing.
+* (death-caps.cos clears the piles already made.)
+scrp 2 15 6 1
+find doif pose eq 4 setv var0 posl
+replace setv var3 posx setv var4 posy setv var2 0 enum 2 15 7 setv var5 posx subv var5 var3 doif var5 lt 0 negv var5 endi setv var6 posy subv var6 var4 doif var6 lt 0 negv var6 endi doif var5 lt 600 and var6 lt 200 addv var2 1 endi next targ ownr doif var2 lt 3 and pose eq 4 setv var0 posl
+
+* Pear plants (2 24 1) do not grow under water (owner, 2026-12-04, a
+* screenshot of a row of them on the sea floor). A pear seed (2 21 1) that
+* comes to rest in a water room no longer takes root there; it goes back to
+* the soil as one that finds the ground too poor does. (pear-plants.cos
+* clears the ones already growing under water.)
+scrp 2 21 1 9
+find doif intr ge 90 doif intr le 180 setv var9 ov09
+replace doif intr ge 90 and rtyp ne 2 doif intr le 180 setv var9 ov09

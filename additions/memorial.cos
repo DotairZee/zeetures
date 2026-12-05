@@ -5,7 +5,9 @@
 * An Easter egg (owner, 2026-11-15): four norns that hatched within seconds
 * of each other died of old age at the same moment, their genomes' lifespan
 * run out together. A small headstone (2 3 254, sprite zmem) stands in the
-* dark brick niche of the stone arcade west of the incubator (x 4996-5042,
+* dark brick niche of the stone arcade under the incubator, beneath the
+* triangle (x 5131-5183; until 2026-12-04 the bay to its west, x 4996-5042,
+* where the cheese machine now stands;
 * its plinth on the floor at y 1172), where few creatures pass (a sample of
 * Home: 4 creature sightings in that part of the arcade in 3 minutes, against
 * hundreds by the incubator). It is behind creatures (plane 900).
@@ -33,7 +35,7 @@ inst
 new: simp zmem 1 0 900 0
 setv cls2 2 3 254
 setv attr 0
-mvto 4996 1118
+mvto 5131 1118
 slow
 
 scrp 2 3 254 1

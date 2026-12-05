@@ -1,0 +1,11 @@
+* The stone arcade under the incubator (owner, 2026-12-04, a playtester's
+* request): the cheese machine (2 8 1, with its hidden helper 2 1 23) and the
+* punching bag (2 13 8) change places, each centred where the other stood
+* (535 px apart) and keeping its own height on the floor: the machine from
+* the west bay to the bay with the gargoyle, the bag to the west bay. Only
+* objects found where the world first had them move, so this is safe to
+* repeat. (The memorial stone moves east with them, memorial.cos.) Run by
+* openc2e after the world loads (Additions folder).
+enum 2 8 1 doif posl eq 4365 doif post eq 1082 mvto 4900 1082 endi endi next
+enum 2 1 23 doif posl eq 4393 doif post eq 1081 mvto 4928 1081 endi endi next
+enum 2 13 8 doif posl eq 4884 doif post eq 1084 mvto 4349 1084 endi endi next
