@@ -1539,6 +1539,10 @@ void Engine::update() {
 //                     "click on F G S" at the middle of an object of that kind,
 //                     "click followed" on the creature followed, "click here"
 //                     where the hand is
+//   hand WHO DX DY    the hand's pointer DX, DY from the middle of that
+//                     creature (a moniker or a name), without a click
+//                     (then "type" speaks there)
+//   rename MONIKER NAME that creature's name
 //   hover X Y         the hand at world X, Y ("hover view X Y": at the
 //                     window's X, Y), without a click
 //   smooth on|off     smooth movement on or off
@@ -1635,7 +1639,8 @@ static void runDirector() {
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
 					if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
-						fmt::print("* WORDSALL {} stage {} words {} temperament {}\n", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), wordsKnown(oc),
+						fmt::print("* WORDSALL {} \"{}\" stage {} words {} temperament {}\n", world.history->findMoniker(oc->getGenome()),
+							world.history->hasMoniker(world.history->findMoniker(oc->getGenome())) ? world.history->getMoniker(world.history->findMoniker(oc->getGenome())).name : std::string(), (int)oc->getStage(), wordsKnown(oc),
 							Temperaments::toLine(oc->temperament));
 		} else if (cmd == "select") { // a creature by moniker, or "near X Y": the one nearest world X, Y
 			std::string who;
@@ -1699,6 +1704,35 @@ static void runDirector() {
 						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
 							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic);
 					}
+		} else if (cmd == "hand") { // the hand's pointer on a creature (by moniker), DX DY from its middle, without a click
+			std::string who;
+			float dx = 0, dy = 0;
+			l >> who >> dx >> dy;
+			AgentRef a = creature(who);
+			if (!a && world.history) // (or by its name)
+				for (auto& [mon, m] : world.history->all()) {
+					std::string n = m.name, w = who;
+					for (auto* t : {&n, &w})
+						std::transform(t->begin(), t->end(), t->begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+					if (m.owner && !m.died && !n.empty() && n == w)
+						a = m.owner;
+				}
+			auto* hand = dynamic_cast<PointerAgent*>(world.hand());
+			if (a && hand) {
+				const float hx = a->x + a->getWidth() / 2.0f + dx, hy = a->y + a->getHeight() / 2.0f + dy;
+				hand->moveTo(hx - (hand->pointerX() - hand->x), hy - (hand->pointerY() - hand->y));
+				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+				auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				fmt::print("* Director hand on {} (unid {}, stage {}) at {:.0f},{:.0f}\n", who, a->getUNID(), oc ? (int)oc->getStage() : -1, hx, hy);
+			} else
+				fmt::print("* Director hand: no creature {}\n", who);
+		} else if (cmd == "rename") { // a creature's name (by moniker), as the Owner's Kit sets it
+			std::string who, name;
+			l >> who;
+			std::getline(l, name);
+			name.erase(0, name.find_first_not_of(" \t"));
+			if (world.history && world.history->hasMoniker(who))
+				world.history->getMoniker(who).name = name;
 		} else if (cmd == "hover") { // the hand and the mouse at world X, Y, without a click
 			float hx, hy;
 			std::string first;

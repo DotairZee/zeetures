@@ -1356,8 +1356,13 @@ void answerHand(const std::string& text) {
 		if (!a || a->isDying())
 			continue;
 		oldCreature* c = creatureOf(a.get());
-		if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious() || !inEarshot(a.get(), hx, hy) || Kinds::deafToHand(c))
+		if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious() || !inEarshot(a.get(), hx, hy) || Kinds::deafToHand(c)) {
+			// (a creature near the hand that did not hear, and why)
+			if (c && c->isAlive() && watching() && std::hypot(centreX(a.get()) - hx, centreY(a.get()) - hy) < 400)
+				fmt::print("* NOT HEARD unid {} stage {}: {}\n", a->getUNID(), (int)c->getStage(),
+					c->isAsleep() ? "asleep" : c->isUnconscious() ? "unconscious" : Kinds::deafToHand(c) ? "deaf to the hand" : "out of earshot");
 			continue;
+		}
 		Listener l{a.get(), c, std::hypot(centreX(a.get()) - hx, centreY(a.get()) - hy), false};
 		std::string mon = world.history->findMoniker(c->getGenome());
 		std::string name = mon.empty() || !world.history->hasMoniker(mon) ? std::string() : lower(trim(world.history->getMoniker(mon).name));
