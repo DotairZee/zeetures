@@ -564,6 +564,9 @@ VERSIONS = [
      "cactus's and spiky plant's seeds, and the trumpet flowers, spiky plants and teal pod plants themselves, which "
      "wither once eaten. New World now offers a single fresh world instead of two identical ones. And more stirs "
      "beneath the swamp, for those who have already found it."),
+    ("0.65.1", "013edca3",
+     "What lies beneath the swamp is a little kinder: the hand can set things down there as anywhere else, and "
+     "nothing that wanders off the edge down there is left stranded."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

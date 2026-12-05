@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1012 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1014 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.1](#version-0651): 2 commits, 5 December 2026
 - [0.65.0](#version-0650): 5 commits, 5 December 2026
 - [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
 - [0.63.4](#version-0634): 2 commits, 4 December 2026
@@ -161,6 +162,27 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.1
+
+What lies beneath the swamp is a little kinder: the hand can set things down there as anywhere else, and nothing that wanders off the edge down there is left stranded.
+
+### 5 December 2026
+
+#### Version 0.65.1
+
+[`013edca3`](https://github.com/DotairZee/zeetures/commit/013edca33478a6e0d7faf231db252ada2b675032)
+
+#### Footing beneath the swamp
+
+[`3c014ab9`](https://github.com/DotairZee/zeetures/commit/3c014ab91f9e5869fa642b676ec11293786158be)
+
+The hand can set things down below, as anywhere else (above the floor;
+never in a lift shaft), and the long raft's channel has a solid edge, so
+nothing that steps off the walkway is stranded in it.
+
+Test aid: OPENC2E_TEST_CLICK takes several clicks, each optionally a right
+click or aimed at the first creature.
 
 ## Version 0.65.0
 
