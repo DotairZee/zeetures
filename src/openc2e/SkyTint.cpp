@@ -1,4 +1,5 @@
 #include "SkyTint.h"
+#include "C1Layer.h"
 #include "common/devenv.h"
 
 #include "Engine.h"
@@ -53,6 +54,9 @@ struct Sky {
 	// the sky trace itself, a bit a pixel (isSky: the weather's rainbows
 	// show only where the painted sky does)
 	std::vector<bool> mask;
+	// (C2's own background: 1 while the filter was made with Old Albia
+	// open under the map, see makeFilter)
+	int underKey = -1;
 };
 std::map<std::string, Sky> s_skies;
 const int CELL = 8;
@@ -415,8 +419,13 @@ bool updateLit(Sky& sky, MetaRoom* m) {
 	return true;
 }
 
-// the filter for a colour: per cell, 1 - share x (1 - colour)
-void makeFilter(Sky& sky, const std::array<float, 3>& c) {
+// the filter for a colour: per cell, 1 - share x (1 - colour).
+// With Old Albia open under the map (`under`, its own background's trace),
+// the cells of C2's map under the rock ceiling's edge, where C1's sky
+// shows, take Old Albia's light at its top instead of the underground's
+// (owner, 2026-12-05: a hard line of darker blue along the ceiling at
+// dusk and night, where the filter stopped at the map's bottom).
+void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = nullptr) {
 	Image out;
 	out.width = sky.mw;
 	out.height = sky.mh;
@@ -425,6 +434,12 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c) {
 	uint8_t* o = out.data.data();
 	for (size_t i = 0; i < sky.share.size(); i++) {
 		float sh = sky.share[i];
+		if (under && under->mw == sky.mw && !under->share.empty()) {
+			int cx = int(i % sky.mw), cy = int(i / sky.mw);
+			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
+			if (edge >= 0 && cy * CELL + CELL / 2 >= edge)
+				sh = under->share[cx];
+		}
 		if (i < sky.lit.size() && sh > litShare)
 			sh -= (sh - litShare) * sky.lit[i]; // (a lamp-lit room keeps its light)
 		for (int ch = 0; ch < 3; ch++)
@@ -557,8 +572,30 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 			changed = true;
 	if (updateLit(sky, m))
 		changed = true;
+	// Old Albia under the map (C1Layer.h), when open: its own background
+	// traced as C2's is, its own filter drawn under C2's
+	Sky* under = nullptr;
+	if (auto below = m->belowBackground()) {
+		under = &s_skies["(under) " + below->getName()];
+		if (!under->built)
+			build(*under, *below, m->wraparound());
+		if (!under->any)
+			under = nullptr;
+	}
+	if (sky.underKey != (under ? 1 : 0)) {
+		sky.underKey = under ? 1 : 0;
+		changed = true;
+	}
 	if (changed)
-		makeFilter(sky, c);
+		makeFilter(sky, c, under);
+	if (under) {
+		bool redo = false;
+		for (int ch = 0; ch < 3; ch++)
+			if (std::fabs(c[ch] - under->shown[ch]) > 0.5f / 255)
+				redo = true;
+		if (redo)
+			makeFilter(*under, c);
+	}
 
 	RenderOptions opt;
 	opt.multiply = true;
@@ -568,6 +605,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 	opt.overridden_drawheight = sky.H;
 	for (int pass = 0; pass < (m->wraparound() ? 2 : 1); pass++)
 		surface->renderCreaturesImage(sky.filter, 0, destx + pass * (int)m->width(), desty, opt);
+	if (under) {
+		opt.overridden_drawwidth = under->W;
+		opt.overridden_drawheight = under->H;
+		for (int pass = 0; pass < (m->wraparound() ? 2 : 1); pass++)
+			surface->renderCreaturesImage(under->filter, 0, destx + pass * (int)m->width(), desty + (int)m->height(), opt);
+	}
 }
 
 } // namespace SkyTint

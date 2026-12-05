@@ -22,6 +22,8 @@
 #include "common/devenv.h"
 #include "World.h"
 #include "Lift.h"
+#include "Blackboard.h"
+#include "CallButton.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Lightning.h"
 #include "creatures/Kinds.h"
@@ -540,6 +542,20 @@ void World::tick() {
 				if (map)
 					if (auto r = map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() - 1.0f); r && r->floorpoints.size())
 						line = fmt::format(" room {} line {:.0f} floorvalue {}", r->id, r->floorYatX(a->x + a->getWidth() / 2.0f), (int)r->floorvalue);
+				// a lift's stops (its cabin's foot at each) and a call button's lift
+				if (auto* l = dynamic_cast<Lift*>(a.get())) {
+					line += fmt::format(" lift cabin {} {} {} {} align {} stops", l->cabinleft, l->cabintop, l->cabinright, l->cabinbottom, (int)l->alignwithcabin);
+					for (int y : l->callbuttony)
+						line += fmt::format(" {}", y);
+				}
+				else if (auto* bb = dynamic_cast<Blackboard*>(a.get())) {
+					line += fmt::format(" blackboard text at {} {} words", bb->textAtX(), bb->textAtY());
+					for (size_t i = 0; i < bb->wordCount(); i++)
+						line += fmt::format(" [{} {}]", bb->wordIdAt(i), bb->wordTextAt(i));
+				} else if (auto* v = dynamic_cast<Vehicle*>(a.get()))
+					line += fmt::format(" vehicle cabin {} {} {} {}", v->cabinleft, v->cabintop, v->cabinright, v->cabinbottom);
+				if (auto* cb = dynamic_cast<CallButton*>(a.get()); cb && cb->lift)
+					line += fmt::format(" button {} of lift at ({:.0f},{:.0f})", (int)cb->buttonid, cb->lift->x, cb->lift->y);
 				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {} attr {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, a->getAttributes(), line, sprites);
 			}
 		}

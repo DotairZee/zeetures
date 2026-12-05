@@ -96,10 +96,16 @@ doif c1ly eq 3
   slow
 endi
 
-* The nub: pressed (by a creature or the hand) before it is found, it opens
-* the way down. LOCK: nothing cuts the opening short.
+* The nub: pressed by a norn before it is found, it opens the way down
+* (owner, 2026-12-05: only norns, never the hand, a grendel or an ettin;
+* a deactivate from a norn comes here through event 2, sent by the nub
+* itself). LOCK: nothing cuts the opening short.
 scrp 2 21 150 1
   doif c1ly ne 1 setv actv 0 stop endi
+  setv var0 0
+  doif from eq ownr setv var0 1 endi
+  enum 4 1 0 doif targ eq from setv var0 1 endi next
+  doif var0 eq 0 setv actv 0 stop endi
   lock
   * the view goes to it at once (owner, 2026-12-04)
   c1ly 4
@@ -232,6 +238,9 @@ scrp 2 21 150 1
 endm
 scrp 2 21 150 2
   doif c1ly ne 1 setv actv 0 stop endi
+  setv var0 0
+  enum 4 1 0 doif targ eq from setv var0 1 endi next
+  doif var0 eq 0 setv actv 0 stop endi
   mesg writ ownr 0
 endm
 

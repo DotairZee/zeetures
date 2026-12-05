@@ -184,7 +184,11 @@ static bool layerClass(const Agent* a) {
 		return true;
 	if (a->family == 2 && a->genus == 2 && a->species >= 160 && a->species <= 169)
 		return true;
-	return a->family == 3 && a->species == 160 && (a->genus == 2 || a->genus == 6 || a->genus == 7);
+	if (a->family == 3 && a->species >= 160 && a->species <= 169)
+		return true;
+	// (Old Albia's working objects, batch 3 on: C1's own family and genus,
+	// species 400-499)
+	return (a->family == 2 || a->family == 3) && a->species >= 400 && a->species <= 499;
 }
 
 // Owner, 2026-12-04: whatever lay under Zeetures' ground before Old Albia
@@ -266,6 +270,17 @@ void setGrendelMother(bool on) {
 static const int CEILING_Y0 = 2340, CEILING_Y1 = 2450;
 
 static std::shared_ptr<creaturesImage> s_ceiling; // (made by apply(); null until then)
+static bool s_ceilingShown = false; // (apply(): Old Albia drawn under the map with its ceiling)
+
+int ceilingEdge(int x) {
+	if (!s_ceilingShown)
+		return -1;
+	const int N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	x = ((x % 8352) + 8352) % 8352;
+	int i = x / 8, j = (i + 1) % N;
+	float t = (x % 8) / 8.0f;
+	return (int)TOP + (int)std::lround(CEILING_EDGE[i] * (1 - t) + CEILING_EDGE[j] * t);
+}
 
 static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 	const int W = 8352, H = CEILING_Y1 - CEILING_Y0, T = (int)TOP;
@@ -626,6 +641,7 @@ static void apply() {
 		return;
 	m->setBelow(nullptr, 0);
 	m->setSeam(nullptr, 0);
+	s_ceilingShown = false;
 	shaftSmell(false);
 	if (engine.camera)
 		engine.camera->checkBounds(); // (a view left below the map comes back up)
@@ -656,6 +672,7 @@ static void apply() {
 		ceilingFor = c1;
 	}
 	m->setSeam(s_ceiling, CEILING_Y0);
+	s_ceilingShown = (bool)s_ceiling;
 	if (!s_ceiling)
 		fmt::print("* C1 layer: the rock ceiling could not be made\n");
 	if (!s_roomsAdded) {
@@ -808,6 +825,10 @@ static void runWayDown(bool wayDown) {
 	if (wayDown)
 		runScript("c1-waydown.txt");
 	runScript("c1-cablecar.txt");
+	runScript("c1-lifts.txt");
+	runScript("c1-food.txt");
+	runScript("c1-toys.txt");
+	runScript("c1-machines.txt");
 	runScript("c1-streambed.txt");
 	runScript("c1-incubator.txt");
 	runScript("c1-objects.txt");

@@ -71,6 +71,8 @@ class Blackboard : public CompoundAgent {
 	size_t wordCount() const;
 	unsigned int wordIdAt(size_t i) const { return i < strings.size() ? strings[i].first : 0; }
 	std::string wordTextAt(size_t i) const;
+	unsigned int textAtX() const { return textx; } // (where its text goes, for the agent dump aid)
+	unsigned int textAtY() const { return texty; }
 };
 
 class BlackboardPart : public CompoundPart {

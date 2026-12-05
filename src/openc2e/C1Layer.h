@@ -80,6 +80,10 @@ void afterWorldLoad(bool edenMap);
 // Preferences opens or closes the layer.
 void afterAdditions();
 
+// the rock ceiling's edge (world y) at world x, while Old Albia is shown
+// under the map; -1 when it is not (SkyTint: under the edge is C1's sky)
+int ceilingEdge(int x);
+
 void reset(); // at each world load, before the save is read
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
