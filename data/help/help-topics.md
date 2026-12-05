@@ -1154,6 +1154,8 @@ Notices kept here: illness, recovery, fainting, and coming round.
 A gravestone for every creature that has died in this world.
 
 - **Choose a creature** from the list, or step from stone to stone with the arrows, and read when it hatched and died, how old it was, and what it died of.
+- **Norns, Grendels, Ettins:** tick the kinds to show.
+- **Family:** opens the [[Owner's Kit]] at its family tree. Select a living creature, or leave the page, to go back to the trees of the living.
 - **Epitaph:** a few words to remember it by.
 - **Photo:** choose which of its photos the grave shows.
 

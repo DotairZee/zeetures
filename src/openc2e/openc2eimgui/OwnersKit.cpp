@@ -1517,11 +1517,49 @@ static void familyZoom(ImVec2 r0, ImVec2 r1) {
 		s_zoom.clear();
 }
 
+// Another creature's family in place of the selected one's: the dead, from
+// the Graveyard Kit (a playtester, 2026-12-04: "a button that opens up the
+// Family tab of the Owner's Kit so you can see the family of the deceased").
+// Shown until another creature is selected, or the page is left.
+static std::string s_familyOf; // its moniker
+static const Agent* s_familyOfWhile = nullptr; // the creature selected then (compared, never used)
+static int s_familyOfSeen = 0; // the frame it was last shown on
+
+void OpenFamilyOf(const std::string& moniker) {
+	s_familyOf = moniker;
+	s_familyOfWhile = KitCreatureAgent();
+	s_familyOfSeen = ImGui::GetFrameCount() + 5; // (the kit turns to the page within a few frames)
+	OpenC2KitAt("owners", "Family");
+}
+
 static void FamilyPage() {
-	if (!KitNeedsCreature())
-		return;
-	Agent* a = KitCreatureAgent();
-	monikerData* m = KitRecordsOf(a);
+	const int frame = ImGui::GetFrameCount();
+	if (!s_familyOf.empty() && (frame > s_familyOfSeen + 1 || KitCreatureAgent() != s_familyOfWhile || !world.history || !world.history->hasMoniker(s_familyOf)))
+		s_familyOf.clear();
+	monikerData* m = nullptr;
+	if (!s_familyOf.empty()) {
+		s_familyOfSeen = std::max(s_familyOfSeen, frame);
+		m = &world.history->getMoniker(s_familyOf);
+		std::string who = !m->name.empty() ? m->name : fmt::format("{} {}", m->genus == 2 ? "Grendel" : m->genus == 3 ? "Ettin" : "Norn", s_familyOf);
+		if (m->died)
+			KitNoteColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "The family of %s (died %s).", who.c_str(), KitDateText(m->diedtick).c_str());
+		else
+			KitNoteColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "The family of %s.", who.c_str());
+		if (m->died) {
+			if (ImGui::SmallButton("Back to its gravestone"))
+				OpenGraveyardAt(s_familyOf);
+			ImGui::SameLine();
+		}
+		if (KitCreature() && ImGui::SmallButton(fmt::format("{}'s family", KitCreatureName(KitCreatureAgent())).c_str()))
+			s_familyOf.clear();
+		ImGui::Spacing();
+		if (s_familyOf.empty())
+			return; // (the selected one's, next frame)
+	} else {
+		if (!KitNeedsCreature())
+			return;
+		m = KitRecordsOf(KitCreatureAgent());
+	}
 	if (!m)
 		return;
 	std::string self = m->getName();
@@ -1610,7 +1648,7 @@ static void FamilyPage() {
 					dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(q.x - w - 12 * k, q.y + 4 * k), IM_COL32(140, 140, 140, 255), why.c_str(), nullptr, w);
 			}
 			if (!children)
-				dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), q + ImVec2(0, (c.size.y + 8) * k), IM_COL32(140, 140, 140, 255), "No children yet.");
+				dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), q + ImVec2(0, (c.size.y + 8) * k), IM_COL32(140, 140, 140, 255), m->died ? "No children." : "No children yet.");
 		}
 	ImGui::SetCursorScreenPos(start);
 	ImGui::Dummy(ImVec2(contentW, contentH));

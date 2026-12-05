@@ -4,7 +4,8 @@
 // owner chooses from its album set into the stone, its name, when it hatched
 // and died, how old it was, what it died of, and a few words the owner
 // writes. Step through the dead, or pick one by name; a death notice on the
-// status bar opens its stone. Epitaphs and photo choices are kept with the
+// status bar opens its stone. Tick boxes choose which kinds are shown, and
+// Family opens the Owner's Kit at its family tree. Epitaphs and photo choices are kept with the
 // world (records of the dead).
 
 #include "ImGuiUtils.h"
@@ -15,6 +16,7 @@
 #include "World.h"
 #include "historyManager.h"
 #include "UiFont.h"
+#include "creatures/CreatureSpeech.h"
 
 #include <algorithm>
 #include <cstring>
@@ -29,10 +31,28 @@ std::string s_selected; // the moniker whose stone is shown
 char s_epitaph[160] = "";
 std::string s_epitaphFor; // whose epitaph s_epitaph holds
 
-std::vector<std::string> theDead() {
+// which kinds of creature the kit shows (a playtester, 2026-12-04: "three
+// checkboxes to filter who to show in the kit: Norns, Grendels, and
+// Ettins"); kept on this computer, as the letters of the kinds shown
+bool shows(int genus) {
+	std::string s = readPlayerSetting("graveyard-shows");
+	if (s.empty())
+		return true; // (all, at first)
+	return s.find(genus == 2 ? 'g' : genus == 3 ? 'e' : 'n') != std::string::npos;
+}
+
+void setShows(int genus, bool on) {
+	std::string s;
+	for (int g = 1; g <= 3; g++)
+		if (g == genus ? on : shows(g))
+			s += g == 2 ? 'g' : g == 3 ? 'e' : 'n';
+	writePlayerSetting("graveyard-shows", s.empty() ? "-" : s);
+}
+
+std::vector<std::string> theDead(bool filtered = true) {
 	std::vector<std::pair<unsigned int, std::string>> d;
 	for (auto& [mon, m] : world.history->all())
-		if (m.died && m.genus >= 1 && m.genus <= 3)
+		if (m.died && m.genus >= 1 && m.genus <= 3 && (!filtered || shows(m.genus)))
 			d.push_back({m.diedtick, mon});
 	std::sort(d.rbegin(), d.rend()); // newest first
 	std::vector<std::string> out;
@@ -77,10 +97,31 @@ void DrawGraveyardKit() {
 		if (const char* g = devenv("OPENC2E_GRAVE"))
 			s_selected = g;
 	}
+	if (theDead(false).empty()) {
+		ImGui::Dummy(ImVec2(360, 20));
+		KitNote("No creature has died in this world yet.");
+		ImGui::Dummy(ImVec2(360, 20));
+		graveyardNoticeSwitches();
+		return;
+	}
+	// the kinds shown
+	static const struct {
+		int genus;
+		const char* label;
+	} kinds[] = {{1, "Norns"}, {2, "Grendels"}, {3, "Ettins"}};
+	for (auto& k : kinds) {
+		if (k.genus != 1)
+			ImGui::SameLine();
+		bool on = shows(k.genus);
+		if (ImGui::Checkbox(k.label, &on))
+			setShows(k.genus, on);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Show the %s that have died", k.genus == 2 ? "grendels" : k.genus == 3 ? "ettins" : "norns");
+	}
 	auto dead = theDead();
 	if (dead.empty()) {
 		ImGui::Dummy(ImVec2(360, 20));
-		KitNote("No creature has died in this world yet.");
+		KitNote("None of the dead are of the kinds ticked.");
 		ImGui::Dummy(ImVec2(360, 20));
 		graveyardNoticeSwitches();
 		return;
@@ -160,6 +201,13 @@ void DrawGraveyardKit() {
 		ImGui::SameLine(90);
 		ImGui::TextColored(ImVec4(0.95f, 0.6f, 0.55f, 1), "%s", cause.c_str());
 	}
+	ImGui::Spacing();
+	ImGui::BeginDisabled(!IsC2KitAvailable("owners"));
+	if (ImGui::SmallButton("Family"))
+		OpenFamilyOf(s_selected);
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("Its family tree, in the Owner's Kit");
 	ImGui::EndGroup();
 	if (!r.epitaph.empty()) {
 		ImGui::Spacing();

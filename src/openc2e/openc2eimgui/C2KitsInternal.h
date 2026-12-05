@@ -33,6 +33,7 @@ void DrawMindKit(); // MindKit.cpp
 void DrawEcologyKit(); // EcologyKit.cpp
 void EcologyKitTick(); // records the Monitor's pinned rooms, whatever is open
 void OpenGraveyardAt(const std::string& moniker); // the Graveyard Kit at that creature's stone
+void OpenFamilyOf(const std::string& moniker); // the Owner's Kit's Family page for that creature, living or dead
 const std::vector<Texture>& KitSprites(const std::string& name); // .s16 frames, transparent background
 
 // The files in a zip (stored or deflated), names without folders; false
