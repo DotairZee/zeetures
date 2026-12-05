@@ -920,6 +920,16 @@ A bush suits where it grows: mossy green in most places, teal and rust in the ma
 
 A seedling is young after about 25 minutes and full after about an hour. A young bush carries up to three fruit and a full one six, fewer on the smaller bushes. The bushes do not spread: every one stands where it was planted.
 
+### Plants of their own places
+
+Three food plants each grow in one place only, and spread there by themselves:
+
+- **The terrarium bell-gourd** grows in the glass domes in the caves.
+- **The stone-speckled plum** grows by the grey rock with the stone head.
+- **The pearl-drop sea-willow** grows in the willow garden in the glass sphere by the sea.
+
+Their fruit feeds a creature as well as a tomato does, but only while it is ripe: once it goes soft it cannot be eaten. A plant keeps a fruit hanging on each side and grows another when one falls or is picked; after six it withers away. A fallen fruit that rots, or is eaten down to its seed, may root a new plant where it lies, if it is still on its plant's own patch and there is room. Only a few grow in each place at once. The last one to wither leaves a seedling where it stood, so a place is never without them for long.
+
 ### Plants of the old world
 
 - **Tomato and nut plants** grow, fruit, and wither, in the caves and the desert. Their fruit is food only while it is fresh; once it shrivels, it cannot be eaten. Where the soil suits them they seed a new plant, and otherwise they rot back into the soil.
