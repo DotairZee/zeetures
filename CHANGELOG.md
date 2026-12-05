@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1015 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1017 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.2](#version-0652): 2 commits, 5 December 2026
 - [0.65.1](#version-0651): 3 commits, 5 December 2026
 - [0.65.0](#version-0650): 5 commits, 5 December 2026
 - [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
@@ -162,6 +163,25 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.2
+
+The last of what lies beneath the swamp is in place: still water where there was none, and birdsong for those who listen.
+
+### 5 December 2026
+
+#### Version 0.65.2
+
+[`c04c6f20`](https://github.com/DotairZee/zeetures/commit/c04c6f20d161095da08bd704fdf4b7c657c76fab)
+
+#### Birdsong beneath the swamp
+
+[`64da9a29`](https://github.com/DotairZee/zeetures/commit/64da9a293fdea71ed565fb238635ba2d1c6ba37c)
+
+The pool under the waterfall below is water now, deep enough to hold
+what the hand puts in it (a creature put there is lifted out, as from any
+sealed pocket), and the garden and the jungle down there have their
+birds, frogs and insects again, in Creatures 2's own sounds.
 
 ## Version 0.65.1
 

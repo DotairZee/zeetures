@@ -568,6 +568,9 @@ VERSIONS = [
      "The hand puts anything down anywhere: it no longer refuses to let go in the lift shafts, over rock, or "
      "anywhere else, and what it lets go of is set down where it fits. And what lies beneath the swamp is a little "
      "kinder: nothing that wanders off the edge down there is left stranded."),
+    ("0.65.2", "c04c6f20",
+     "The last of what lies beneath the swamp is in place: still water where there was none, and birdsong for those "
+     "who listen."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
