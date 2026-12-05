@@ -30,6 +30,11 @@
 * - Scenery (2 21, invisible to creatures, as C1's scenery): the jukebox
 *   itself (209), and the Grendel mother hanging still (210; owner,
 *   2026-12-04: disabled for now).
+* - Sounds (2 21, invisible): C1's garden (211) and jungle (212) sound
+*   emitters, at C1's places and on C1's random timer (1-20 s), with C2's
+*   own woodland sounds (C1's are not in Creatures 2's): birds by day and an
+*   owl, frogs and insects at night in the garden, as C2's own woods; frogs,
+*   insects and a bird in the jungle.
 enum 2 20 0 doif spcs ge 421 doif spcs le 428 kill targ endi endi next
 enum 2 18 423 kill targ next
 enum 2 12 0 doif spcs ge 429 doif spcs le 431 kill targ endi endi next
@@ -37,7 +42,11 @@ enum 2 13 0 doif spcs ge 432 doif spcs le 437 kill targ endi endi next
 enum 2 9 0 doif spcs ge 438 doif spcs le 442 kill targ endi endi next
 enum 2 21 209 kill targ next
 enum 2 21 210 kill targ next
+enum 2 21 211 kill targ next
+enum 2 21 212 kill targ next
 doif c1ly eq 3
+  inst new: simp y044 1 25 0 0 setv cls2 2 21 211 pose 0 mvto 3194 3003 setv attr 16 bhvr 0 0 tick 50 slow
+  inst new: simp y044 1 25 0 0 setv cls2 2 21 212 pose 0 mvto 5660 3179 setv attr 16 bhvr 0 0 tick 50 slow
   inst new: simp y020 1 0 500 0 setv cls2 2 21 210 pose 0 mvto 5802 2793 setv attr 16 bhvr 0 0 slow
   inst new: simp y032 10 0 500 0 setv cls2 2 9 438 pose 0 mvto 1763 3201 setv attr 68 bhvr 1 1 slow
   inst new: simp y032 1 10 3500 0 setv cls2 2 9 439 pose 0 mvto 1860 3292 setv attr 68 bhvr 1 1 slow
@@ -381,4 +390,32 @@ scrp 2 9 442 1
   anim [12345670]
   stim shou 10 255 0 0 45 5 36 5 40 5 0 0
   setv actv 0
+endm
+
+* ---- sounds (C1's emitters, with C2's own sounds; message 9, the timer)
+
+* the garden: birds by day, an owl, frogs and insects at night (TMOD 4)
+scrp 2 21 211 9
+  doif tmod ne 4
+    rndv var0 0 3
+    doif var0 eq 0 snde brd1 endi
+    doif var0 eq 1 snde brd2 endi
+    doif var0 eq 2 snde brd3 endi
+    doif var0 eq 3 snde brd4 endi
+  else
+    rndv var0 0 2
+    doif var0 eq 0 snde owl1 endi
+    doif var0 eq 1 snde frog endi
+    doif var0 eq 2 snde bug1 endi
+  endi
+  rndv var1 10 200 tick var1
+endm
+* the jungle: frogs, insects and a bird
+scrp 2 21 212 9
+  rndv var0 0 3
+  doif var0 eq 0 snde bug1 endi
+  doif var0 eq 1 snde frog endi
+  doif var0 eq 2 snde bug2 endi
+  doif var0 eq 3 snde brd5 endi
+  rndv var1 10 200 tick var1
 endm
