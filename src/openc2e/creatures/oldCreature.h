@@ -205,7 +205,7 @@ class oldCreature : public Creature {
 	// so what it was looking at before is not kept)
 	void callTo(int category, bool toLookAtIt = false);
 	// what it was looking at when the hand called it round without being
-	// told to look at the hand (touching it, calling it by name, or a baby
+	// told to look at the hand (calling it by name, or a baby
 	// turning to the voice), and when (refreshed while it keeps looking at
 	// the hand): a word the hand types then is about that thing, not the hand
 	// (Language::heard; a playtester, 2026-12-03: babies taught "food" took
@@ -244,6 +244,16 @@ class oldCreature : public Creature {
 	// ettins; a hatching boom's norns) do not all die at one age; saved
 	float lifespanScale = 1.0f;
 	float lifeDecayDue = 0.0f; // (decay steps owed, between ticks)
+	// world saving: the half-lives' clock (tickBiochemistry), kept so a
+	// reload goes on where it was. Restarted at 0, every slowly fading
+	// chemical took a step on the first tick after each load, the Life
+	// chemical (76) too: each load aged every creature a little, and a
+	// baby near its threshold grew into a child at once (2026-12-05).
+	unsigned int getBiochemTicks() const { return biochemticks; }
+	void restoreBiochemClock(unsigned int t, float lifeDue) {
+		biochemticks = t;
+		lifeDecayDue = lifeDue;
+	}
 	// inborn temperament, drawn at hatching (creatures/Temperament.h); saved
 	Temperament temperament;
 	// the one it was born with, and how life has shifted it while young

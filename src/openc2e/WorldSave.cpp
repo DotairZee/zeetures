@@ -714,6 +714,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	out << "age " << c->getAge() << "\n";
 	out << "ticks " << c->getTicks() << "\n";
 	out << "ageing " << (c->isAgeing() ? 1 : 0) << "\n";
+	// the half-lives' clock (oldCreature::restoreBiochemClock)
+	out << "biochem " << c->getBiochemTicks() << " " << fmt::format("{:.4f}", c->lifeDecayDue) << "\n";
 	out << "asleep " << (c->isAsleep() ? 1 : 0) << "\n";
 	// a pregnancy: the baby's genome name (in the user Genetics folder)
 	if (a->babymoniker != 0)
@@ -1061,6 +1063,8 @@ struct SavedCreature {
 	float x = 0, y = 0;
 	float foot = -1; // where its feet were (y), or -1 (older saves)
 	unsigned int age = 0, ticks = 0;
+	long long biochem = -1; // the half-lives' clock; -1: saves before 0.63.5
+	float lifeDecayDue = 0.0f;
 	std::vector<int> chemicals;
 	std::vector<float> organs;
 	// the owner's records (monikerData)
@@ -1184,6 +1188,10 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		world.history->quiet = wasquiet;
 	}
 	c->restoreLifeCounters(s.ticks, s.age);
+	// (older saves: from its ticks, which the clock follows near enough, a
+	// step every other tick in C2 and every fifth in C1; from 0, every slow
+	// chemical faded a step at once)
+	c->restoreBiochemClock(s.biochem >= 0 ? (unsigned int)s.biochem : s.ticks / (engine.version == 1 ? 5 : 2), s.lifeDecayDue);
 	if (s.baby.size() == 4) {
 		a->babymoniker = genomeNameToInt(s.baby);
 		c->setPregnant(255);
@@ -1492,6 +1500,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->ticks;
 	else if (key == "ageing")
 		l >> c->ageing;
+	else if (key == "biochem")
+		l >> c->biochem >> c->lifeDecayDue;
 	else if (key == "asleep")
 		l >> c->asleep;
 	else if (key == "baby")
@@ -1992,6 +2002,8 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.stage = stage;
 		s.age = c->getAge();
 		s.ticks = c->getTicks();
+		s.biochem = c->getBiochemTicks();
+		s.lifeDecayDue = c->lifeDecayDue;
 		s.ageing = c->isAgeing();
 		s.asleep = c->isAsleep();
 		for (int i = 0; i < 256; i++)
