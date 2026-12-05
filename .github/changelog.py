@@ -535,6 +535,13 @@ VERSIONS = [
     ("0.63.3", "4c958b71",
      "The tip of the day's text runs the full width of its window, so there is no empty space above the Previous "
      "and Next buttons."),
+    ("0.63.4", "b83b5a28",
+     "Talking to creatures no longer turns them all round to look at the hand. A creature looks at the hand when "
+     "you say its name, or, once it knows the words, \"look\" with nothing near the hand or \"look hand\"; "
+     "otherwise it keeps looking at what it was looking at, so teaching it the name of a thing is easier and it no "
+     "longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is "
+     "holding or pointing at something. \"Hello there\" no longer teaches the toy under the hand that it is "
+     "called \"there\"."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

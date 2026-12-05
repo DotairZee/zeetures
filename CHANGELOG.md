@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 988 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 990 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.63.4](#version-0634): 2 commits, 4 December 2026
 - [0.63.3](#version-0633): 2 commits, 3 December 2026
 - [0.63.2](#version-0632): 3 commits, 3 December 2026
 - [0.63.1](#version-0631): 4 commits, 3 December 2026
@@ -158,6 +159,39 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.63.4
+
+Talking to creatures no longer turns them all round to look at the hand. A creature looks at the hand when you say its name, or, once it knows the words, "look" with nothing near the hand or "look hand"; otherwise it keeps looking at what it was looking at, so teaching it the name of a thing is easier and it no longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is holding or pointing at something. "Hello there" no longer teaches the toy under the hand that it is called "there".
+
+### 4 December 2026
+
+#### Version 0.63.4
+
+[`b83b5a28`](https://github.com/DotairZee/zeetures/commit/b83b5a28ba230eca563aec82397bf9936fe11325)
+
+#### Speech turns a creature to the hand only when told to look at it
+
+[`67e1d81d`](https://github.com/DotairZee/zeetures/commit/67e1d81d0e879ebcc8bcd086138e32c9d1660193)
+
+A playtester found norns still looked at the hand at nearly every word,
+so teaching a new word was tedious and they took words for the hand.
+Now the hand is a thing like any other:
+
+- Spoken to, a creature turns to the hand only on "look" with nothing
+  near the hand, "look hand" (or "hand") once it knows the word, or its
+  name. A baby still turns to the hand when spoken to, unless the hand is
+  holding or pointing at something. Touches still turn it round.
+- Other talk leaves its eyes where they were; a known noun still sends it
+  looking for that kind, and "look" at what the hand shows still works.
+- A deliberate "look"/"look hand" clears beforeHand, so words then are
+  about the hand; name calls, touches and a baby's turn keep it.
+- From childhood, a word heard with nothing looked at or shown is no
+  longer grounded to the hand; a strange word is a name for the hand only
+  while it looks at the hand.
+- "there" and "here" are filler ("hello there" named a toy "there").
+- OPENC2E_WATCH_SPEECH prints whom each line turned and to what.
+- Help: "They look when told to", how words are learned, the hand.
 
 ## Version 0.63.3
 
