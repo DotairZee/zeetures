@@ -788,45 +788,65 @@ void Engine::update() {
 			}
 		}
 	}
-	if (static const char* k = devenv("OPENC2E_TEST_CLICK"); k && world.hand()) {
-		int n = 0, cx = 0, cy = 0;
-		// ("+N,x,y": N ticks after the world loaded, as OPENC2E_TEST_KILL=+N)
-		static unsigned int clickAt = 0;
-		if (k[0] == '+' && sscanf(k + 1, "%d,%d,%d", &n, &cx, &cy) == 3) {
-			if (!clickAt)
-				clickAt = world.tickcount + (unsigned int)n;
-			n = (int)clickAt;
-		}
-		if (sscanf(k, "%*[+]%d,%d,%d", &n, &cx, &cy) == 3 || sscanf(k, "%d,%d,%d", &n, &cx, &cy) == 3)
-			if (k[0] == '+')
-				n = (int)clickAt;
-		if (n && world.tickcount == (unsigned int)n) {
-			int prevsel = world.selectedcreature ? (int)world.selectedcreature->genus : -1;
-			if (CompoundPart* hit = world.partAt(cx, cy, true, false, true))
-				fmt::print("* TEST CLICK hits {} {} {} plane {}\n", (int)hit->getParent()->family, (int)hit->getParent()->genus, hit->getParent()->species, hit->getParent()->getZOrder());
-			else
-				fmt::print("* TEST CLICK hits nothing\n");
-			for (auto& a : world.agents)
-				if (a && a->family == 4)
-					fmt::print("* TEST CLICK creature genus {} at {:.0f},{:.0f} {}x{}\n", (int)a->genus, a->x, a->y, a->getWidth(), a->getHeight());
-			auto* hand = dynamic_cast<PointerAgent*>(world.hand());
-			BackendEvent e{};
-			hand->moveTo(cx - (hand->pointerX() - hand->x), cy - (hand->pointerY() - hand->y));
-			e.type = eventmousebuttondown;
-			e.button = strstr(k, "right") ? buttonright : buttonleft;
-			hand->handleEvent(e);
-			e.type = eventmousebuttonup;
-			hand->handleEvent(e);
-			// a right click reaches the interface too, as a real one does
-			// (it closes open popups: the word list must survive it)
-			if (e.button == buttonright && camera) {
-				ImGuiIO& io = ImGui::GetIO();
-				io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
-				io.AddMouseButtonEvent(1, true);
-				io.AddMouseButtonEvent(1, false);
+	// ("+N,x,y": N ticks after the world loaded, as OPENC2E_TEST_KILL=+N;
+	// several clicks: "+N,x,y;+M,x,y", e.g. one to pick up, one to put down;
+	// ",right" after a click's place makes it a right click)
+	if (static const char* k0 = devenv("OPENC2E_TEST_CLICK"); k0 && world.hand()) {
+		static unsigned int clickBase = world.tickcount;
+		for (const char* k = k0; k && *k; k = strchr(k, ';') ? strchr(k, ';') + 1 : nullptr) {
+			int n = 0, cx = 0, cy = 0;
+			if (k[0] == '+' && sscanf(k + 1, "%d,%d,%d", &n, &cx, &cy) == 3)
+				n += (int)clickBase;
+			else if (sscanf(k, "%d,%d,%d", &n, &cx, &cy) != 3)
+				n = 0;
+			const std::string seg(k, strcspn(k, ";"));
+			if (n && world.tickcount == (unsigned int)n) {
+				// (",creature": at the middle of the first creature, wherever it
+				// has walked to)
+				if (seg.find("creature") != std::string::npos)
+					for (auto& a : world.agents)
+						if (a && a->family == 4) {
+							cx = (int)(a->x + a->getWidth() / 2);
+							cy = (int)(a->y + a->getHeight() / 2);
+							break;
+						}
+				int prevsel = world.selectedcreature ? (int)world.selectedcreature->genus : -1;
+				if (CompoundPart* hit = world.partAt(cx, cy, true, false, true))
+					fmt::print("* TEST CLICK hits {} {} {} plane {}\n", (int)hit->getParent()->family, (int)hit->getParent()->genus, hit->getParent()->species, hit->getParent()->getZOrder());
+				else
+					fmt::print("* TEST CLICK hits nothing\n");
+				for (auto& a : world.agents)
+					if (a && a->family == 4)
+						fmt::print("* TEST CLICK creature genus {} at {:.0f},{:.0f} {}x{}\n", (int)a->genus, a->x, a->y, a->getWidth(), a->getHeight());
+				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
+				// (what the hand held before this click: a pick-up or put-down
+				// takes effect a few ticks after its click)
+				if (auto* held = hand->carrying.get())
+					fmt::print("* TEST CLICK the hand holds {} {} {} at {:.0f},{:.0f}\n", (int)held->family, (int)held->genus, held->species, held->x, held->y);
+				else
+					fmt::print("* TEST CLICK the hand holds nothing\n");
+				BackendEvent e{};
+				hand->moveTo(cx - (hand->pointerX() - hand->x), cy - (hand->pointerY() - hand->y));
+				if (Agent* under = world.agentAt(hand->pointerX(), hand->pointerY(), false, true))
+					fmt::print("* TEST CLICK the hand is over {} {} {} (pointer {},{})\n", (int)under->family, (int)under->genus, under->species, hand->pointerX(), hand->pointerY());
+				else
+					fmt::print("* TEST CLICK the hand is over nothing it can pick up (pointer {},{})\n", hand->pointerX(), hand->pointerY());
+				e.type = eventmousebuttondown;
+				e.button = seg.find("right") != std::string::npos ? buttonright : buttonleft;
+				hand->handleEvent(e);
+				e.type = eventmousebuttonup;
+				hand->handleEvent(e);
+				// a right click reaches the interface too, as a real one does
+				// (it closes open popups: the word list must survive it)
+				if (e.button == buttonright && camera) {
+					ImGuiIO& io = ImGui::GetIO();
+					io.AddMousePosEvent((cx - camera->getX()) * zoom, (cy - camera->getY()) * zoom + Openc2eImGui::GetViewportOffsetTop());
+					io.AddMouseButtonEvent(1, true);
+					io.AddMouseButtonEvent(1, false);
+				}
+				std::string before = fmt::format("{}", prevsel);
+				fmt::print("* TEST CLICK at {},{}: selected genus {} (before: genus {})\n", cx, cy, world.selectedcreature ? (int)world.selectedcreature->genus : -1, before);
 			}
-			std::string before = fmt::format("{}", prevsel);
-			fmt::print("* TEST CLICK at {},{}: selected genus {} (before: genus {})\n", cx, cy, world.selectedcreature ? (int)world.selectedcreature->genus : -1, before);
 		}
 	}
 	// developer aid: OPENC2E_TEST_HAND_SAYS="N,text": at tick N the hand says

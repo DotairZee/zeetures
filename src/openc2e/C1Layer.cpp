@@ -76,6 +76,15 @@ static void addRooms(MetaRoom* m) {
 			r->lite = type == 3 ? 255 : type == 1 ? 230 : type == 2 ? 120 : 150;
 			r->pres = type == 2 ? 230 : 150;
 			r->ontr = r->intr = 60;
+			// where the hand may put things down (C2's drop status: 1 above
+			// the floor, 0 never, as in lift shafts). Left at the Room's 0,
+			// the hand could put nothing down anywhere in Old Albia (owner,
+			// 2026-12-05: "can't put the creature down in Old Albia")
+			int drop = 1;
+			if (l >> drop)
+				r->dropstatus = drop;
+			else
+				r->dropstatus = 1;
 			m->addRoom(r);
 			// (numbered from FIRST_ROOM: the world's additions make and
 			// resize rooms by number, 300 and 310-313 among them, and
