@@ -1,0 +1,324 @@
+* The way down to Creatures 1's map (openc2e Creatures 2 project, our own
+* script and our own art, art/c1_waydown.py; C1's lift and callers drawn
+* from the player's own Creatures 1, picture zc1l, made by the engine). Run
+* by the engine (C1Layer.h) after the world's additions, and again whenever
+* Preferences opens or closes the layer; not a world addition of its own.
+* C1LY says how things stand: 1 not found yet, 2 closed, 3 open.
+*
+* Owner, 2026-12-03/04 (storyboard v5): a plain root nub on the swamp's
+* left bank (x 4428, just right of the bank's 2 9 9 at x 4363-4427, plane
+* 4000, which hid it and took its clicks; so the nub is at plane 4100) opens it: a rumble and a boom, the ground cracks and a
+* shaft opens at x 4250-4374 (dark earth, bamboo braces across it); a hatch flips up
+* left of it and a C1 caller rises from it; C1's lift comes up the shaft on
+* pulley ropes, and runs between the bank (its floor at the walking line,
+* y 2255; room 50) and the treehouse deck in C1's map (y 2926).
+*
+* Owner, 2026-12-04, the opening as it plays now: the ground erupts (clods
+* and dust thrown up) as the crack runs and the shaft opens; bamboo grows
+* out of its two sides and meets across it; two green stalks grow out of
+* the ground either side of it into an arch and ripen to the platform's
+* golden bamboo; the top of the arch curls in on itself into the pulley
+* (which then stays still); thin green vines run down from it out of
+* sight; the lift comes up the shaft on them; the hatch and caller come
+* up; and only then can the view go down into Old Albia (C1LY 1). The view
+* jumps to the way down as the nub is pressed (C1LY 4) and stays there. A
+* frame a tick (10 a second; owner: smoother, up to 10 frames a second),
+* the eruption every third frame of its 24 (owner: faster).
+*
+* Owner, 2026-12-04: the treehouse deck goes on west to x 4075, with the
+* cable car's station moved to its new end and the fish lanterns gone (the
+* engine pastes the storyboard's picture of it onto C1's background,
+* C1Layer.cpp rebuildDeck). The deck's caller stands right of the lift
+* (x 4378; owner, 2026-12-04: on the right, not the left as in the
+* storyboard, so it is not beside the cable car's caller).
+*
+* Planes: the eruption at 3130, in front of everything there; the hatch,
+* the caller and the earth in front of its post at 1290-1310, behind
+* creatures (1500), as the arch, pulley, vines and lift are (1395-1452, as
+* the lab lift's; owner, 2026-12-04: the caller, the lift and the arch
+* behind creatures); the shaft and its braces at the back (2-3), and the
+* rock ceiling's bottom over the shaft in front of them (5).
+*
+* Classes: 2 21 150 the nub, 151 the shaft, 152 the eruption, 153 the
+* hatch, 154 the earth in front of the caller (zc1e), 155 the pulley, 156
+* the vines, 157 the arch, 160 the shaft's braces (159 is the stream
+* bed's, c1-streambed.txt), 161 the rock ceiling's bottom over the shaft
+* (zc1w, made by the engine from the ceiling, only while the layer is
+* open); 3 2 160 the lift; 2 2 160 the caller on the bank, 161 the one
+* on the deck.
+enum 2 21 150 kill targ next
+enum 2 21 151 kill targ next
+enum 2 21 152 kill targ next
+enum 2 21 153 kill targ next
+enum 2 21 154 kill targ next
+enum 2 21 155 kill targ next
+enum 2 21 156 kill targ next
+enum 2 21 157 kill targ next
+enum 2 21 161 kill targ next
+enum 2 21 160 kill targ next
+enum 3 2 160 kill targ next
+enum 2 2 160 kill targ next
+enum 2 2 161 kill targ next
+
+* not found yet: the nub, and the shaft's picture, empty until it cracks
+doif c1ly eq 1
+  inst new: simp zc1n 2 0 4100 0 setv cls2 2 21 150 setv attr 4 bhvr 1 0 pose 0 mvto 4428 2233 slow
+  inst new: simp zc1s 26 0 2 0 setv cls2 2 21 151 setv attr 0 pose 0 mvto 4237 2247 slow
+endi
+
+* open: all of it as it stands once opened, the lift at the bank
+doif c1ly eq 3
+  inst new: simp zc1n 2 0 4100 0 setv cls2 2 21 150 setv attr 0 pose 1 mvto 4428 2233 slow
+  inst new: simp zc1s 26 0 2 0 setv cls2 2 21 151 setv attr 0 pose 25 mvto 4237 2247 slow
+  inst new: simp zc1b 24 0 3 0 setv cls2 2 21 160 setv attr 0 pose 23 mvto 4237 2247 slow
+  inst new: simp zc1w 1 0 5 0 setv cls2 2 21 161 setv attr 0 mvto 4237 2340 slow
+  inst new: simp zc1h 4 0 1290 0 setv cls2 2 21 153 setv attr 0 pose 2 mvto 4166 2203 slow
+  inst new: simp zc1e 1 0 1310 0 setv cls2 2 21 154 setv attr 0 mvto 4180 2258 slow
+  inst new: simp zc1a 48 0 1395 0 setv cls2 2 21 157 setv attr 0 pose 47 mvto 4220 2010 slow
+  inst new: simp zc1p 18 0 1396 0 setv cls2 2 21 155 setv attr 0 pose 17 mvto 4292 2050 slow
+  inst new: simp zc1r 20 0 1397 0 setv cls2 2 21 156 setv attr 0 pose 19 mvto 4292 2068 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 160 setv attr 4 bhvr 1 0 pose 0 mvto 4186 2171 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2838 slow
+  inst
+  new: vhcl zc1l 7 0
+  setv cls2 3 2 160
+  new: part 0 0 0 0 1400
+  new: part 1 0 0 1 1450
+  new: part 2 81 71 2 1451
+  part 0
+  cabp 1401
+  cabn 10 30 94 150
+  setv attr 4
+  bhvr 0 0
+  setv ov00 0 setv ov01 0 setv ov02 0 setv ov03 0
+  mvto 4260 2097
+  tick 1
+  slow
+endi
+
+* The nub: pressed (by a creature or the hand) before it is found, it opens
+* the way down. LOCK: nothing cuts the opening short.
+scrp 2 21 150 1
+  doif c1ly ne 1 setv actv 0 stop endi
+  lock
+  * the view goes to it at once (owner, 2026-12-04)
+  c1ly 4
+  setv attr 0 pose 1
+  snde thun
+  wait 10
+  * the ground erupts, clods and dust thrown up, as the crack runs and the
+  * shaft opens under it (a frame a tick, as all of this)
+  inst new: simp zc1d 24 0 3130 0 setv cls2 2 21 152 setv attr 0 pose 0 mvto 4182 2075 slow
+  snde smsh
+  * (every third frame: owner, 2026-12-04, it looked like slow motion;
+  * each step in one tick, INST, as in all the loops here: a script runs
+  * only a few instructions a tick otherwise, and this loop's took two)
+  setv var0 0
+  reps 8
+    inst
+    enum 2 21 152 pose var0 next
+    setv var1 var0 addv var1 1
+    enum 2 21 151 pose var1 next
+    doif var0 eq 9 snde thun endi
+    addv var0 3
+    slow
+    wait 1
+  repe
+  enum 2 21 152 kill targ next
+  enum 2 21 151 pose 25 next
+  wait 5
+  * bamboo grows out of the shaft's sides and meets across it
+  inst new: simp zc1b 24 0 3 0 setv cls2 2 21 160 setv attr 0 pose 0 mvto 4237 2247 slow
+  snde grow
+  setv var0 1
+  reps 23
+    wait 1
+    inst
+    enum 2 21 160 pose var0 next
+    addv var0 1
+    slow
+  repe
+  wait 5
+  * two green stalks grow out of the ground either side of it into an
+  * arch, then ripen to the platform's golden bamboo
+  inst new: simp zc1a 48 0 1395 0 setv cls2 2 21 157 setv attr 0 pose 0 mvto 4220 2010 slow
+  snde grow
+  setv var0 1
+  reps 47
+    wait 1
+    inst
+    enum 2 21 157 pose var0 next
+    addv var0 1
+    slow
+  repe
+  wait 5
+  * the bamboo at the top of the arch curls in on itself into the pulley
+  inst new: simp zc1p 18 0 1396 0 setv cls2 2 21 155 setv attr 0 pose 0 mvto 4292 2050 slow
+  setv var0 1
+  reps 17
+    wait 1
+    inst
+    enum 2 21 155 pose var0 next
+    addv var0 1
+    slow
+  repe
+  wait 5
+  * vines run down from it out of sight
+  inst new: simp zc1r 20 0 1397 0 setv cls2 2 21 156 setv attr 0 pose 0 mvto 4292 2068 slow
+  snde wirr
+  setv var0 1
+  reps 19
+    wait 1
+    inst
+    enum 2 21 156 pose var0 next
+    addv var0 1
+    slow
+  repe
+  wait 6
+  * the lift comes up the shaft on them from below, slowing into the bank
+  inst
+  new: vhcl zc1l 7 0
+  setv cls2 3 2 160
+  new: part 0 0 0 0 1400
+  new: part 1 0 0 1 1450
+  new: part 2 81 71 2 1451
+  part 0
+  cabp 1401
+  cabn 10 30 94 150
+  setv attr 4
+  bhvr 0 0
+  setv ov00 1 setv ov01 0 setv ov02 0 setv ov03 0
+  part 2 pose 1
+  mvto 4260 2410
+  tick 1
+  slow
+  snde Lft2
+  loop
+    inst
+    enum 3 2 160
+      setv var1 post subv var1 2097
+      setv var2 var1 divv var2 8 addv var2 1
+      doif var2 gt 8 setv var2 8 endi
+      doif var2 gt var1 setv var2 var1 endi
+      negv var2
+      mvby 0 var2
+    next
+    slow
+    wait 1
+  untl var1 le 8
+  enum 3 2 160 mvto 4260 2097 setv ov00 0 part 2 pose 0 next
+  * a hatch flips up left of the shaft, and a caller rises from it, its
+  * post down to the hole's lower edge (behind creatures, as the lift and
+  * the arch: owner, 2026-12-04)
+  inst new: simp zc1e 1 0 1310 0 setv cls2 2 21 154 setv attr 0 mvto 4180 2258 slow
+  inst new: simp zc1h 4 0 1290 0 setv cls2 2 21 153 setv attr 0 pose 1 mvto 4166 2203 slow
+  snde trap
+  wait 3
+  enum 2 21 153 pose 2 next
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 160 setv attr 0 bhvr 1 0 pose 0 mvto 4186 2261 slow
+  reps 30
+    inst
+    enum 2 2 160 mvby 0 -3 next
+    slow
+    wait 1
+  repe
+  enum 2 2 160 setv attr 4 next
+  * only now does the old world open under this one (owner, 2026-12-04:
+  * "only after that should the player be able to scroll down"), with the
+  * rock ceiling's bottom over the shaft and a caller on the deck below
+  c1ly 1
+  inst new: simp zc1w 1 0 5 0 setv cls2 2 21 161 setv attr 0 mvto 4237 2340 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2838 slow
+endm
+scrp 2 21 150 2
+  doif c1ly ne 1 setv actv 0 stop endi
+  mesg writ ownr 0
+endm
+
+* The lift: two stops, 0 the bank (its top at 2097, so its floor, 150 px
+* down, is 8 px over the walking line at 2255, its picture's foot on the
+* bank's top: owner, 2026-12-04, it sat a little down in the shaft; riders
+* let out step down onto the bank) and 1 the deck (top 2776, floor on
+* the deck at 2926). Activate 1 takes it down, activate 2 up, gathering
+* the creatures inside on the way (gpas) and setting them down on arrival
+* (dpas). OV00 the stop it is at (or left), OV01 the stop it is going to,
+* OV02 1 setting off (its timer gathers the riders), 2 moving; OV03 its
+* speed; OV09 1 just after a load (the engine puts it where it was saved,
+* C1Layer.cpp). The light (part 2) shows 1 while moving. Moving: speeds up
+* by 3 px a tick to 24 and brakes as evenly into the stop (as the lab lift,
+* lift.cos). A creature that sets it off is given what C2's own lifts give
+* (stimulus 25, chemical 30), and nothing more (owner, 2026-12-04).
+scrp 3 2 160 1
+  doif ov02 eq 0 doif ov00 eq 0 setv ov01 1 setv ov02 1 stim writ from 0 -1 0 0 25 30 0 0 0 0 0 0 endi endi
+  setv actv 0
+endm
+scrp 3 2 160 2
+  doif ov02 eq 0 doif ov00 eq 1 setv ov01 0 setv ov02 1 stim writ from 0 -1 0 0 25 30 0 0 0 0 0 0 endi endi
+  setv actv 0
+endm
+scrp 3 2 160 0
+  setv actv 0
+endm
+scrp 3 2 160 9
+  inst
+  * just loaded as it was saved (OV09 1, C1Layer.cpp): riders saved in it
+  * mid-ride get in again
+  doif ov09 eq 1
+    setv ov09 0
+    doif ov02 eq 2 gpas endi
+  endi
+  doif ov02 eq 1
+    gpas
+    setv ov02 2 snde Lft2
+  endi
+  doif ov02 eq 2
+    part 2 pose 1
+    setv var0 2097
+    doif ov01 eq 1 setv var0 2776 endi
+    setv var1 var0 subv var1 post
+    setv var2 var1
+    doif var2 lt 0 negv var2 endi
+    addv ov03 3
+    doif ov03 gt 24 setv ov03 24 endi
+    setv var7 var2 mulv var7 6
+    setv var3 0
+    reps 25
+      setv var6 var3 addv var6 1 mulv var6 var6
+      doif var6 le var7 addv var3 1 endi
+    repe
+    doif var3 lt 2 setv var3 2 endi
+    doif ov03 gt var3 setv ov03 var3 endi
+    doif var2 gt ov03
+      setv var4 ov03
+      doif var1 lt 0 negv var4 endi
+      mvby 0 var4
+    else
+      mvto 4260 var0
+      setv ov00 ov01 setv ov02 0 setv ov03 0
+      part 2 pose 0
+      dpas
+    endi
+  endi
+endm
+
+* the callers: each brings the lift to its own stop (0 the bank, 1 the deck)
+scrp 2 2 160 1
+  pose 1 snde ding
+  enum 3 2 160 doif ov02 eq 0 doif ov00 ne 0 setv ov01 0 setv ov02 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 160 2
+  pose 1 snde ding
+  enum 3 2 160 doif ov02 eq 0 doif ov00 ne 0 setv ov01 0 setv ov02 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 161 1
+  pose 1 snde ding
+  enum 3 2 160 doif ov02 eq 0 doif ov00 ne 1 setv ov01 1 setv ov02 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm
+scrp 2 2 161 2
+  pose 1 snde ding
+  enum 3 2 160 doif ov02 eq 0 doif ov00 ne 1 setv ov01 1 setv ov02 1 endi endi next
+  wait 30 pose 0 setv actv 0
+endm

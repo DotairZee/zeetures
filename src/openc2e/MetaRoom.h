@@ -39,6 +39,10 @@ class MetaRoom {
 	std::string firstback;
 	std::string current_background;
 	bool wraps;
+	std::shared_ptr<creaturesImage> belowback;
+	unsigned int below = 0;
+	std::shared_ptr<creaturesImage> seamimg;
+	int seamy = 0;
 
 	// Lookup grid for roomAt/roomsAt (performance, 2026-11-16): for each
 	// 32-pixel cell, the indices into rooms of those whose bounding box
@@ -65,6 +69,18 @@ class MetaRoom {
 	unsigned int height() { return hei; }
 	unsigned int fullwidth() { return fullwid; }
 	unsigned int fullheight() { return fullhei; }
+	// A second picture under the map (C1Layer.h): the map then reaches that
+	// much further down. height() stays the map's own (place names, kits'
+	// maps, weather); what may go below it (the camera, the room lookup, the
+	// floor at the map's bottom) uses reachHeight().
+	unsigned int reachHeight() { return hei + below; }
+	std::shared_ptr<creaturesImage> belowBackground() { return belowback; }
+	void setBelow(std::shared_ptr<creaturesImage> img, unsigned int height);
+	// a strip drawn over the backgrounds where they meet, its top at y
+	// (C1Layer.h: the rock ceiling)
+	std::shared_ptr<creaturesImage> seam() { return seamimg; }
+	int seamY() { return seamy; }
+	void setSeam(std::shared_ptr<creaturesImage> img, int y) { seamimg = img, seamy = y; }
 	bool wraparound() { return wraps; }
 	void setWraparound(bool w) { wraps = !!w; }
 

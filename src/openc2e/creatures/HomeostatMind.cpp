@@ -674,6 +674,9 @@ struct Params {
 	// (saved); a button that brought no boat counts against itself, and one
 	// with more failures than successes is not pressed for boats again.
 	unsigned int boatCallWait = 200;
+	// a wall within this of where it rode a boat from counts as a crossing
+	// (the boat away: a button may call it back)
+	float boatCallNear = 200.0f;
 	// A call button pressed blind (no lift in view, no known link) that brings
 	// no lift into view and no ride within this many ticks is a dud there
 	// (our boat switches are buttons too: two starving norns pressed one for
@@ -3855,7 +3858,7 @@ class HomeostatMind : public CreatureMind {
 		if (bestSame && wantSame >= prm.seekMinWant && wantSame >= wantOther) {
 			startTrip(bestSame);
 			int decision = dxTo(p, bestSame->x) < 0 ? 10 : 11;
-			if (waterAhead(p, decision)) {
+			if (crossingAhead(p, decision)) {
 				Candidate t{};
 				t.food = true;
 				addBoatInstead(p, decision, wantSame, t, out);
@@ -4099,7 +4102,7 @@ class HomeostatMind : public CreatureMind {
 			return false;
 		};
 		for (int dir : {10, 11})
-			if (waterAhead(p, dir) && !searchedLately(dir)) {
+			if (crossingAhead(p, dir) && !searchedLately(dir)) {
 				Candidate t{};
 				t.forage = true;
 				addBoatInstead(p, dir, want, t, out);
@@ -4395,6 +4398,29 @@ class HomeostatMind : public CreatureMind {
 	}
 	bool wallAhead(const MindPerception& p, int dir) const {
 		return (dir == 10 && p.wallWest) || (dir == 11 && p.wallEast);
+	}
+	// A way on by boat: water ahead, or a wall ahead with a boat within reach.
+	// Creatures 1's cable car (a boat to them, 3 6 160) waits at the end of a
+	// walkway with only air beyond, where the walkway's end is a wall: at the
+	// treehouse deck's west end and room 3's east end in C1's map (owner,
+	// 2026-12-04: "Norns riding alone"). So is a wall where it has ridden a
+	// boat from before, the boat away: then a button within reach may call it
+	// back (owner, 2026-12-04: a caller for the car at each station). A wall
+	// with neither is just a wall, as before.
+	bool boatInReach(const MindPerception& p) const {
+		for (auto& sa : p.visible)
+			if (sa.category == prm.boatCategory && sa.reachable)
+				return true;
+		return false;
+	}
+	bool rodeBoatFromHere(const MindPerception& p) const {
+		for (auto& tl : travelLinks)
+			if (tl.category == prm.boatCategory && std::fabs(dxTo(p, tl.fromX)) < prm.boatCallNear && std::fabs(tl.fromY - p.y) < prm.sameLevel)
+				return true;
+		return false;
+	}
+	bool crossingAhead(const MindPerception& p, int dir) const {
+		return waterAhead(p, dir) || (wallAhead(p, dir) && (boatInReach(p) || rodeBoatFromHere(p)));
 	}
 	void addBoatInstead(const MindPerception& p, int dir, float want, Candidate tmpl, std::vector<Candidate>& out) {
 		bool reachableBoat = false; // seen from below or above, a boat cannot be boarded
@@ -5342,7 +5368,7 @@ class HomeostatMind : public CreatureMind {
 		if (!best)
 			return;
 		if (best->kind == 10 || best->kind == 11) {
-			if (waterAhead(p, best->kind)) {
+			if (crossingAhead(p, best->kind)) {
 				Candidate t{};
 				t.scent = true;
 				addBoatInstead(p, best->kind, want, t, out);

@@ -1,0 +1,10 @@
+* A fruit bush moved over (openc2e Creatures 2 project, our own script). Run
+* by openc2e after the world loads, every load, and safe to repeat.
+*
+* Owner, 2026-12-04: the swamp's left bank's fruit bush (2 4 141, the
+* game's fruit plant, at x 4162-4318 in Eden) stood where the way down to
+* Creatures 1's map opens and its arch stands; it goes right, to x 4388,
+* between that and the lift on its right (3 2 2, from x 4549), in every
+* world, whether or not the way down is open. Its fruit grows beside it
+* wherever it stands.
+enum 2 4 141 doif posl lt 4380 doif posr gt 4220 mvto 4388 post endi endi next

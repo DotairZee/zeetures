@@ -17,6 +17,7 @@
  *
  */
 
+#include "C1Layer.h"
 #include "Profile.h"
 #include "common/UiPointer.h"
 #include "common/hangphase.h"
@@ -653,6 +654,7 @@ void Engine::update() {
 	auto t0 = std::chrono::steady_clock::now();
 	hangphase::set("world tick");
 	world.tick();
+	devWorldTick = world.tickcount;
 	hangphase::set("engine update after the world tick");
 	// the pace reached, measured over about two seconds of real time, for
 	// the toolbar's speed control (a busy world may not keep up)
@@ -1542,6 +1544,8 @@ void Engine::update() {
 //   cam X Y           the view's middle jumps to world X, Y
 //   pan X Y           the view's middle glides to world X, Y
 //   follow MONIKER    the view follows that creature ("follow off" stops)
+//   followkind F G S  the view follows the first object of that kind (a
+//                     lift, say), once there is one
 //   followstyle S     how the view follows: edge or center (saved, as in
 //                     Preferences > Display)
 //   select MONIKER    that creature is the one chosen (for the kits)
@@ -1632,6 +1636,14 @@ static void runDirector() {
 			float x, y;
 			if (l >> x >> y)
 				middleTo(x, y, cmd == "cam" ? jump : smoothscroll);
+		} else if (cmd == "followkind") {
+			int f = 0, g = 0, sp = 0;
+			if (l >> f >> g >> sp)
+				for (auto& a : world.agents)
+					if (a && !a->isDying() && a->family == f && a->genus == g && a->species == sp) {
+						engine.camera->trackAgent(AgentRef(a), 50, 50, flexible, none);
+						break;
+					}
 		} else if (cmd == "follow") {
 			std::string who;
 			l >> who;
@@ -2029,6 +2041,21 @@ bool Engine::tick() {
 		if (!WorldSave::SaveWorldState(currentworlddir, err))
 			fmt::print("* Test save failed: {}\n", err);
 		test_save_after = -1;
+		done = true;
+	}
+	// developer aid: OPENC2E_TEST_SAVE_WHEN_FILE=PATH saves the world and
+	// quits as soon as PATH exists (a test picks the moment: a vehicle
+	// mid-ride, say), then removes PATH
+	static const char* test_save_when = devenv("OPENC2E_TEST_SAVE_WHEN_FILE");
+	if (test_save_when && world.tickcount % 2 == 0 && fs::exists(test_save_when)) {
+		std::string err;
+		if (!WorldSave::SaveWorldState(currentworlddir, err))
+			fmt::print("* Test save failed: {}\n", err);
+		else
+			fmt::print("* Test save at tick {}\n", world.tickcount);
+		std::error_code ec;
+		fs::remove(test_save_when, ec);
+		test_save_when = nullptr;
 		done = true;
 	}
 	// developer aid: OPENC2E_TEST_QUIT_AFTER_TICKS=N quits as CAOS's QUIT
@@ -3210,6 +3237,7 @@ bool Engine::initialSetup() {
 		Weather::reset();
 		BrainOrgan::reset();
 		Kinds::reset();
+		C1Layer::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
 		try {
@@ -3265,6 +3293,11 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	// C2: Creatures 1's map under the map, when installed and open here
+	// (C1Layer.h)
+	if (version == 2)
+		C1Layer::afterWorldLoad(worldStartedFromEden(currentworlddir));
+
 	// C1/C2: additions to the world, run after it has loaded (for example the
 	// boats' call switches): Zeetures's built-in additions (C2) and the .cos
 	// files in the user data folder's "Additions" folder (all worlds; one of
@@ -3314,6 +3347,10 @@ bool Engine::initialSetup() {
 			}
 		}
 	}
+
+	// C2: the way down to Creatures 1's map, as this world's is (C1Layer.h)
+	if (version == 2)
+		C1Layer::afterAdditions();
 
 	applyScriptPatches(false);
 

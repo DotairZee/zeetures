@@ -1,0 +1,105 @@
+* Old Albia's incubator (openc2e Creatures 2 project; our own script after
+* Creatures 2's incubator, 3 7 1, which it copies; C1's picture incu.spr,
+* every frame, made by the engine from the player's own Creatures 1). Run by
+* the engine (C1Layer.h) with the layer's other scripts while Old Albia is
+* open; not a world addition of its own.
+*
+* Owner, 2026-12-04: "make the C1 incubator function exactly the same as
+* the Zeetures incubator". So it is Creatures 2's: a norn egg dropped into
+* it hatches at once (the egg's own drop script, 2 5 2 5, hatches it in any
+* machine of family 3, genus 7 that took it); the doors close and its lights
+* run while the egg hatches, then the doors open and the newborn steps out.
+* While as many norns live as the hatchery limit (HATL), it shuts and takes
+* no eggs (attribute 8, greedy cabin, off), as C2's does. The hand and
+* creatures can't start it (attributes 88, as both games' incubators: greedy
+* cabin, invisible to creatures, collisions). C2's own sounds.
+*
+* At C1's place for it (C1 x 2260, y 735). Class 3 7 160. Parts, as C1's:
+* 0 the machine (frame 0), 1 the chamber (1 empty, 2 lit), 2 the doors (3
+* open, 4 half, 5 shut), 3 the lid (6, 7 lit), 4 the gauge (8-10), 5 the
+* bulbs and lights (11-18), 6 the tubes (19-22), 7 the red lights (23-26: lit
+* while it is shut at the limit). The newborn stands in the chamber, between
+* the chamber's back and the machine's frame.
+*
+* OV01 the newborn (set by the egg's script), OV02 1 while shut at the limit.
+enum 3 7 160 kill targ next
+
+doif c1ly eq 3
+  inst
+  new: vhcl y031 27 0
+  setv cls2 3 7 160
+  new: part 0 0 0 0 110
+  new: part 1 50 65 1 100
+  new: part 2 36 62 3 112
+  new: part 3 53 21 6 111
+  new: part 4 63 0 8 111
+  new: part 5 110 15 11 111
+  new: part 6 14 104 19 111
+  new: part 7 105 156 23 111
+  part 0
+  cabp 105
+  cabn 52 70 122 176
+  setv attr 88
+  bhvr 0 0
+  setv ov01 0 setv ov02 0
+  mvto 2260 3135
+  tick 200
+  slow
+endi
+
+* activate 1 (the egg's script, as it hatches): the doors shut and the
+* lights run (C2's 3 7 1 1)
+scrp 3 7 160 1
+  snde incc
+  part 2 anim [012]
+  part 1 pose 1 part 3 pose 1
+  wait 10
+  sndc incu
+  part 5 anim [01234567R]
+  part 6 anim [0123R]
+  part 4 anim [012R]
+endm
+
+* deactivate (the egg's script, once the newborn is in): the doors open and
+* it steps out, a living creature now (C2's 3 7 1 0)
+scrp 3 7 160 0
+  part 5 pose 0 part 6 pose 0 part 4 pose 0
+  fade
+  snde inco
+  part 1 pose 0 part 3 pose 0
+  part 2 anim [210]
+  tick 50
+  dpas
+  targ ov01
+  doif gnus eq 1
+    dde: live
+    doif norn eq 0 setv norn targ endi
+  endi
+  evnt targ
+endm
+
+* timer: shut at the hatchery limit, open again below it (C2's 3 7 1 9)
+scrp 3 7 160 9
+  doif actv eq 0
+    setv var0 0
+    enum 4 1 0 addv var0 1 next
+    doif ov02 eq 0
+      doif var0 ge hatl
+        subv attr 8
+        snde incc
+        part 2 anim [012]
+        part 7 anim [0123R]
+        setv ov02 1
+      endi
+    else
+      doif var0 lt hatl
+        snde inco
+        part 2 anim [210]
+        part 7 pose 0
+        setv ov02 0
+        addv attr 8
+      endi
+    endi
+  endi
+  tick 200
+endm

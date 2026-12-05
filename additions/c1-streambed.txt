@@ -1,0 +1,29 @@
+* The stream bed's earth under Creatures 1's map (openc2e Creatures 2
+* project). Run by the engine (C1Layer.h) after the world's additions,
+* whenever Preferences opens or closes the layer, and when the way down
+* opens; not a world addition of its own.
+*
+* Owner, 2026-12-04: water-pocket.cos draws the stream bed's earth in front
+* of creatures (2 3 221, zsbd, x 2200-3080 from y 2340), carried 70 px on
+* below the foot of C2's picture; with the layer open that hung below the
+* rock ceiling into C1's sky. So while the layer is open it is zsbc (made by
+* the engine: the same earth as the rock ceiling draws it, ending at the
+* rock's edge), and zsbd again when it closes.
+*
+* The same day: the waterwheel's front scenery (C2's own, 1 0 0, plane 9000)
+* also reaches into the ceiling's lighter band and rim; while the layer is
+* open, zcsf (made by the engine: the band and rim over it) goes just in
+* front of it, class 2 21 159, plane 9001, at 2102,2340.
+setv var0 0
+enum 2 3 221 addv var0 1 kill targ next
+doif var0 gt 0
+  doif c1ly eq 3
+    inst new: simp zsbc 1 0 8002 0 setv cls2 2 3 221 setv attr 0 mvto 2200 2340 slow
+  else
+    inst new: simp zsbd 1 0 8002 0 setv cls2 2 3 221 setv attr 0 mvto 2200 2340 slow
+  endi
+endi
+enum 2 21 159 kill targ next
+doif c1ly eq 3
+  inst new: simp zcsf 1 0 9001 0 setv cls2 2 21 159 setv attr 0 mvto 2102 2340 slow
+endi

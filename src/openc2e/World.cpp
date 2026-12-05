@@ -531,7 +531,8 @@ void World::tick() {
 					for (unsigned int i = 0; i < n; i++) {
 						auto* sp = dynamic_cast<SpritePart*>(c ? c->part(i) : a->part(0));
 						if (sp && sp->getSprite())
-							sprites += fmt::format(" part {} {} img {} z {} at +{},+{}", i, sp->getSprite()->getName(), sp->getFirstImg() + sp->getPose(), sp->zorder, sp->x, sp->y);
+							sprites += fmt::format(" part {} {} img {} z {} at +{},+{} first {} base {} pose {}", i, sp->getSprite()->getName(), sp->getFirstImg() + sp->getPose(), sp->zorder, sp->x, sp->y,
+								sp->getFirstImg(), sp->getBase(), sp->getPose());
 					}
 				}
 				// and its size, and the floor line under it (if its room has one)
@@ -539,7 +540,7 @@ void World::tick() {
 				if (map)
 					if (auto r = map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() - 1.0f); r && r->floorpoints.size())
 						line = fmt::format(" room {} line {:.0f} floorvalue {}", r->id, r->floorYatX(a->x + a->getWidth() / 2.0f), (int)r->floorvalue);
-				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, line, sprites);
+				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {} attr {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, a->getAttributes(), line, sprites);
 			}
 		}
 	}
@@ -1076,6 +1077,17 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	if (m->wraparound()) {
 		// if we're on the second pass, render to the *right* of the normal area
 		surface->renderCreaturesImage(bkgd, 0, destx + m->width(), desty);
+	}
+	// and the picture under the map, when it has one (C1Layer.h)
+	if (auto below = m->belowBackground()) {
+		surface->renderCreaturesImage(below, 0, destx, desty + (int)m->height());
+		if (m->wraparound())
+			surface->renderCreaturesImage(below, 0, destx + m->width(), desty + (int)m->height());
+		if (auto seam = m->seam()) {
+			surface->renderCreaturesImage(seam, 0, destx, desty + m->seamY());
+			if (m->wraparound())
+				surface->renderCreaturesImage(seam, 0, destx + m->width(), desty + m->seamY());
+		}
 	}
 	// the light through the day (C2): a filter over everything in the world
 	// but the hand and speech bubbles, drawn just before the first of those

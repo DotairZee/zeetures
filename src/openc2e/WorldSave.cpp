@@ -23,6 +23,7 @@
  */
 
 #include "WorldSave.h"
+#include "C1Layer.h"
 #include <chrono>
 #include "common/devenv.h"
 #include "creatures/Disease.h"
@@ -905,6 +906,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
 	Kinds::save(out); // (wariness of grendels, ettins' hoards)
+	C1Layer::save(out); // (whether the layer under the map is open)
 	// genomes made for eggs not yet hatched: spliced, or by the Metamorph
 	// Device (historyManager), so their creatures are recorded so
 	for (auto& [g, p] : world.history->splicedGenomes)
@@ -1746,6 +1748,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			BrainOrgan::readLine(key, l);
 		} else if (key.rfind("kinds-", 0) == 0) {
 			Kinds::readLine(key, l);
+		} else if (key.rfind("c1layer-", 0) == 0) {
+			C1Layer::readLine(key, l);
 		} else if (key == "spliced-genome") {
 			std::string g, mum, dad;
 			if (l >> g) {

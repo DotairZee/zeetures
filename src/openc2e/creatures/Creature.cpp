@@ -17,6 +17,7 @@
  *
  */
 
+#include "C1Layer.h"
 #include "creatures/MealWatch.h"
 #include "Profile.h"
 #include "common/devenv.h"
@@ -1199,6 +1200,25 @@ void oldCreature::keepInRoomSystem() {
 							parent[k] = find(first);
 					}
 			}
+		// C1's map under C2's (C1Layer.h) is part of the world too: its
+		// largest group joins C2's largest (they join by doors anyway once
+		// the way down is open; before that, a creature down there was
+		// taken for one in a sealed pocket and lifted into C2)
+		{
+			std::map<int, int> c1, c2;
+			for (auto& [r, k] : group)
+				(r->id >= C1Layer::FIRST_ROOM ? c1 : c2)[find(k)]++;
+			auto largest = [](const std::map<int, int>& m) {
+				int best = -1, n = 0;
+				for (auto& [k, c] : m)
+					if (c > n)
+						n = c, best = k;
+				return best;
+			};
+			int k1 = largest(c1), k2 = largest(c2);
+			if (k1 >= 0 && k2 >= 0 && k1 != k2)
+				parent[k1] = k2;
+		}
 		sizes.clear();
 		for (auto& [r, k] : group) {
 			k = find(k);

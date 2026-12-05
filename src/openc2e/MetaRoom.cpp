@@ -63,6 +63,12 @@ void MetaRoom::addBackground(std::string back) {
 	}
 }
 
+void MetaRoom::setBelow(std::shared_ptr<creaturesImage> img, unsigned int height) {
+	belowback = img;
+	below = img ? height : 0;
+	gridRoomCount = (size_t)-1; // (the room grid reaches down with it)
+}
+
 std::vector<std::string> MetaRoom::backgroundList() {
 	// construct a temporary vector from our std::map
 
@@ -130,7 +136,7 @@ unsigned int MetaRoom::addRoom(std::shared_ptr<Room> r) {
 
 void MetaRoom::buildRoomGrid() {
 	gridCols = wid / gridCell + 1;
-	gridRows = hei / gridCell + 1;
+	gridRows = reachHeight() / gridCell + 1;
 	roomGrid.assign((size_t)gridCols * gridRows, {});
 	for (unsigned int i = 0; i < rooms.size(); i++) {
 		const Room& r = *rooms[i];

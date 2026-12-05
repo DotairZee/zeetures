@@ -154,7 +154,7 @@ void DrawC2ScrollBars() {
 	ImGui::SetNextWindowSize(ImVec2(BAR, bottom - BAR - top));
 	ImGuiUtils::KeepInGameWindow();
 	if (ImGui::Begin("##c2vscroll", nullptr, flags)) {
-		newy = ScrollBar("v", true, o + ImVec2(right - BAR, top), bottom - BAR - top, camy, camh, (int)m->y(), (int)m->height());
+		newy = ScrollBar("v", true, o + ImVec2(right - BAR, top), bottom - BAR - top, camy, camh, (int)m->y(), (int)m->reachHeight());
 	}
 	ImGui::End();
 

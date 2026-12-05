@@ -1,0 +1,193 @@
+* Old Albia's objects (openc2e Creatures 2 project; our own script, generated
+* by the C1 underworld tools from Creatures 1's own world: each object's
+* class, place and plane; the pictures, y000-y065, made by the engine
+* from the player's own Creatures 1, C1LayerSprites.inc). Run by the engine
+* (C1Layer.h) after the way down, whenever Old Albia is open; made anew at each
+* load, then put back as saved (C1Layer.cpp). Not a world addition of its own.
+*
+* Batch 1 (owner, 2026-12-04: fill Old Albia, "go ahead and start"): C1's
+* scenery, 140 pieces drawn in front of or behind creatures (C1's 1 0 0,
+* here 2 21 200), and its animated scenery, 36 pieces (C1's 2 3 1-8: smoke,
+* waterfall, flames, waves, drips, bunting, windsock, lighthouse lamp; here
+* 2 21 201-208), animated as C1 animates them. All invisible to creatures
+* (attr 16), as in C1. Planes as C1's: creatures are at 1500 in both games.
+* C1's sounds for them are not played (they are not in Creatures 2's).
+enum 2 21 0 doif spcs ge 200 doif spcs le 208 kill targ endi endi next
+doif c1ly eq 3
+  inst new: simp y015 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2802 2995 slow
+  inst new: simp y015 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2773 2989 slow
+  inst new: simp y015 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2703 2986 slow
+  inst new: simp y035 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2040 3186 slow
+  inst new: simp y045 1 0 0 0 setv cls2 2 21 200 setv attr 16 mvto 4611 3349 slow
+  inst new: simp y059 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5260 3200 slow
+  inst new: simp y059 1 8 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7915 3333 slow
+  inst new: simp y059 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 6099 3123 slow
+  inst new: simp y059 1 6 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7080 3155 slow
+  inst new: simp y059 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3147 3373 slow
+  inst new: simp y059 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2983 3373 slow
+  inst new: simp y059 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2857 3377 slow
+  inst new: simp y059 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2715 3375 slow
+  inst new: simp y059 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2587 3372 slow
+  inst new: simp y059 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2462 3372 slow
+  inst new: simp y048 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 470 3342 slow
+  inst new: simp y034 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 59 3261 slow
+  inst new: simp y034 1 8 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7452 3283 slow
+  inst new: simp y034 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7362 3283 slow
+  inst new: simp y034 1 6 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7511 3213 slow
+  inst new: simp y034 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7659 3499 slow
+  inst new: simp y034 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 6350 3273 slow
+  inst new: simp y034 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 8062 3371 slow
+  inst new: simp y034 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7647 3063 slow
+  inst new: simp y034 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7443 3063 slow
+  inst new: simp y030 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7258 2759 slow
+  inst new: simp y029 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7450 3061 slow
+  inst new: simp y028 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7744 3380 slow
+  inst new: simp y027 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7026 3270 slow
+  inst new: simp y026 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7424 3281 slow
+  inst new: simp y025 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 7276 3415 slow
+  inst new: simp y040 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2412 3323 slow
+  inst new: simp y039 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2438 2945 slow
+  inst new: simp y038 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2395 3146 slow
+  inst new: simp y063 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 675 3396 slow
+  inst new: simp y062 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1074 3397 slow
+  inst new: simp y019 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 823 3232 slow
+  inst new: simp y011 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1564 3341 slow
+  inst new: simp y047 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 8350 3386 slow
+  inst new: simp y055 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5774 2669 slow
+  inst new: simp y055 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4985 2832 slow
+  inst new: simp y055 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4971 2826 slow
+  inst new: simp y055 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4939 2832 slow
+  inst new: simp y055 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4800 2829 slow
+  inst new: simp y052 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4264 3150 slow
+  inst new: simp y052 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4229 2871 slow
+  inst new: simp y052 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4341 2873 slow
+  inst new: simp y052 1 6 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3202 3217 slow
+  inst new: simp y052 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5909 2926 slow
+  inst new: simp y052 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5929 3060 slow
+  inst new: simp y052 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4634 2765 slow
+  inst new: simp y052 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4354 2798 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4235 2875 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4283 2876 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4320 2877 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4404 2877 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4431 2878 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4459 2875 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4486 2876 slow
+  inst new: simp y052 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4514 2878 slow
+  inst new: simp y052 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4235 2922 slow
+  inst new: simp y052 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4529 2839 slow
+  inst new: simp y049 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2937 3027 slow
+  inst new: simp y049 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2822 3026 slow
+  inst new: simp y049 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2801 3053 slow
+  inst new: simp y049 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2626 3124 slow
+  inst new: simp y049 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2436 3134 slow
+  inst new: simp y054 1 12 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4388 3345 slow
+  inst new: simp y054 1 13 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4195 3388 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4051 3391 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3914 3393 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3780 3391 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3658 3390 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3525 3390 slow
+  inst new: simp y054 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3396 3389 slow
+  inst new: simp y054 1 14 9000 0 setv cls2 2 21 200 setv attr 16 mvto 3320 3389 slow
+  inst new: simp y054 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2354 3387 slow
+  inst new: simp y054 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2215 3389 slow
+  inst new: simp y054 1 8 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1158 3084 slow
+  inst new: simp y054 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 998 3197 slow
+  inst new: simp y054 1 6 9000 0 setv cls2 2 21 200 setv attr 16 mvto 794 3198 slow
+  inst new: simp y054 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 972 3356 slow
+  inst new: simp y054 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 946 3356 slow
+  inst new: simp y054 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 920 3356 slow
+  inst new: simp y054 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 898 3356 slow
+  inst new: simp y054 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 869 3356 slow
+  inst new: simp y054 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 843 3357 slow
+  inst new: simp y054 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 816 3356 slow
+  inst new: simp y054 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 840 3184 slow
+  inst new: simp y054 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 859 3173 slow
+  inst new: simp y053 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 842 2991 slow
+  inst new: simp y053 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 843 2833 slow
+  inst new: simp y053 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 699 2979 slow
+  inst new: simp y053 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 699 2944 slow
+  inst new: simp y053 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 688 2923 slow
+  inst new: simp y053 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 784 2924 slow
+  inst new: simp y053 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1351 2904 slow
+  inst new: simp y053 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1263 2906 slow
+  inst new: simp y053 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1254 2960 slow
+  inst new: simp y051 1 15 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1823 3198 slow
+  inst new: simp y051 1 14 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1741 3199 slow
+  inst new: simp y051 1 13 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1920 3198 slow
+  inst new: simp y051 1 11 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1365 3417 slow
+  inst new: simp y051 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1852 2952 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2033 2958 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2001 2959 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1966 2959 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1933 2958 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1899 2958 slow
+  inst new: simp y051 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1866 2957 slow
+  inst new: simp y051 1 8 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1743 3184 slow
+  inst new: simp y051 1 7 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1794 2815 slow
+  inst new: simp y051 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1830 3081 slow
+  inst new: simp y051 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1743 3080 slow
+  inst new: simp y051 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2066 3080 slow
+  inst new: simp y051 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2151 3004 slow
+  inst new: simp y051 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2064 3004 slow
+  inst new: simp y051 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1827 3004 slow
+  inst new: simp y051 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1746 3005 slow
+  inst new: simp y051 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2064 2992 slow
+  inst new: simp y051 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1746 2991 slow
+  inst new: simp y051 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2064 2881 slow
+  inst new: simp y051 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 1743 2872 slow
+  inst new: simp y050 1 13 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4828 3498 slow
+  inst new: simp y050 1 12 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5165 3495 slow
+  inst new: simp y050 1 11 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5659 3301 slow
+  inst new: simp y050 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5474 3276 slow
+  inst new: simp y050 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5612 3294 slow
+  inst new: simp y050 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5737 3309 slow
+  inst new: simp y050 1 10 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5879 3289 slow
+  inst new: simp y050 1 9 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5933 3325 slow
+  inst new: simp y050 1 8 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5021 3282 slow
+  inst new: simp y050 1 6 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4949 3200 slow
+  inst new: simp y050 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5262 3345 slow
+  inst new: simp y050 1 5 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5004 3345 slow
+  inst new: simp y050 1 4 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5164 3462 slow
+  inst new: simp y050 1 3 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4812 3451 slow
+  inst new: simp y050 1 2 9000 0 setv cls2 2 21 200 setv attr 16 mvto 5176 3326 slow
+  inst new: simp y050 1 1 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4808 3325 slow
+  inst new: simp y050 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 4722 3343 slow
+  inst new: simp y013 5 0 1 0 setv cls2 2 21 205 setv attr 16 pose 0 anim [01234R] mvto 6095 3307 slow
+  inst new: simp y013 5 0 1 0 setv cls2 2 21 205 setv attr 16 pose 4 anim [01234R] mvto 6077 3307 slow
+  inst new: simp y013 5 0 1 0 setv cls2 2 21 205 setv attr 16 pose 1 anim [01234R] mvto 5890 3514 slow
+  inst new: simp y037 8 0 0 0 setv cls2 2 21 208 setv attr 16 pose 3 anim [01234567R] mvto 2782 2921 slow
+  inst new: simp y000 26 16 0 0 setv cls2 2 21 207 setv attr 16 pose 4 anim [01234567R] mvto 892 2581 slow
+  inst new: simp y016 5 0 4000 0 setv cls2 2 21 206 setv attr 16 pose 4 anim [01234R] mvto 4362 2765 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 668 3080 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 3 anim [67012345R] mvto 616 3080 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 488 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 362 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 235 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 108 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 8332 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 8204 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 8077 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7949 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7823 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 7203 3089 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 7105 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 6978 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 6851 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6724 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 6596 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6468 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6340 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 1 anim [23456701R] mvto 6213 3087 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6253 3361 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 6125 3362 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7114 3321 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 7242 3320 slow
+  inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5298 3353 slow
+  inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5134 3354 slow
+  inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5053 3352 slow
+  inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 4980 3355 slow
+  inst new: simp y014 8 0 0 0 setv cls2 2 21 202 setv attr 16 pose 5 anim [01234567R] mvto 1636 2994 slow
+  inst new: simp y056 4 0 250 0 setv cls2 2 21 201 setv attr 16 pose 0 anim [0123R] mvto 2904 3009 slow
+endi

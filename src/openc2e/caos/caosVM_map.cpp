@@ -283,8 +283,11 @@ void c_SETV_RTYP(caosVM* vm) {
 /**
  DOOR (command) room1 (integer) room2 (integer) perm (integer)
  %status maybe
+ %variants c2 c3 cv sm
 
  Sets how permeable the door between the two given rooms will be. (See PERM).
+ (Also C2's here: Creatures 1's cable car opens its dock onto the treehouse
+ deck only while it is there, additions/c1-cablecar.txt.)
 */
 void c_DOOR(caosVM* vm) {
 	VM_VERIFY_SIZE(3)
