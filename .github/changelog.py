@@ -556,6 +556,14 @@ VERSIONS = [
      "Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks "
      "go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to "
      "Caitlin Koi for the reports."),
+    ("0.65.0", "86cc83cd",
+     "Three new plants grow in places of their own and reseed themselves there: the Terrarium Bell-Gourd in the "
+     "biodomes, the Stone-Speckled Plum by the grey rock with the stone head, and the Pearl-Drop Sea-Willow in the "
+     "willow garden in the glass sphere. Each keeps a fruit hanging on either side, and its fallen fruit can root a new "
+     "plant nearby. Seeds and flowering plants that used to give a creature nothing now feed it: the trumpet flower's, "
+     "cactus's and spiky plant's seeds, and the trumpet flowers, spiky plants and teal pod plants themselves, which "
+     "wither once eaten. New World now offers a single fresh world instead of two identical ones. And more stirs "
+     "beneath the swamp, for those who have already found it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

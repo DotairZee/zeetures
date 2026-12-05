@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1007 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1012 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.0](#version-0650): 5 commits, 5 December 2026
 - [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
 - [0.63.4](#version-0634): 2 commits, 4 December 2026
 - [0.63.3](#version-0633): 2 commits, 3 December 2026
@@ -160,6 +161,85 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.0
+
+Three new plants grow in places of their own and reseed themselves there: the Terrarium Bell-Gourd in the biodomes, the Stone-Speckled Plum by the grey rock with the stone head, and the Pearl-Drop Sea-Willow in the willow garden in the glass sphere. Each keeps a fruit hanging on either side, and its fallen fruit can root a new plant nearby. Seeds and flowering plants that used to give a creature nothing now feed it: the trumpet flower's, cactus's and spiky plant's seeds, and the trumpet flowers, spiky plants and teal pod plants themselves, which wither once eaten. New World now offers a single fresh world instead of two identical ones. And more stirs beneath the swamp, for those who have already found it.
+
+### 5 December 2026
+
+#### Version 0.65.0
+
+[`86cc83cd`](https://github.com/DotairZee/zeetures/commit/86cc83cdcb365c249504b57aa87d3ec6e1559e8d)
+
+#### More stirs beneath the swamp
+
+[`ab4170da`](https://github.com/DotairZee/zeetures/commit/ab4170da5d9f6d1edbb40789a823d0c956968a4a)
+
+Only norns can wake it, the day's light reaches below the map, and what
+lies beneath is filled out: lifts, food, plants, critters, toys,
+instruments, machines and vehicles.
+
+#### Food in the world's bare seeds and flowering plants
+
+[`73074a66`](https://github.com/DotairZee/zeetures/commit/73074a66f079536e1a5b65eaa6e4d8b2c8c20c9f)
+
+Some seeds and plants gave a creature nothing when eaten
+(additions/seed-and-plant-food.cos):
+
+- Seeds, eaten whole: the trumpet flower's (2 21 4, and 2 21 5 from its
+  launcher), the cactus's (2 21 6), and the spiky flowering plant's
+  (2 21 8): starch 40, fat 30, protein 10, hunger decrease 30.
+- Grown plants, one bite, then the plant withers through its own
+  withering pictures: trumpet flower (2 24 3) glucose 40, starch 20,
+  hunger decrease 30; spiky flowering plant (2 24 4) starch 30, protein
+  20, hunger decrease 30, pain 10; teal pod plant (2 24 2) starch 30,
+  protein 20, hunger decrease 30.
+- Unchanged: puffball spores (2 21 7), pear plants (2 24 1), and the
+  harmful plants (2 15).
+- Trumpet flowers were made with BHVR touch 1, which keeps creatures from
+  eating them: their two makers are patched to touch 65
+  (script-patches.txt), and the world's own trumpet, spiky and pod plants
+  are set at load.
+- Help: a line on flowers and their seeds under Plants of the old world.
+
+Tested on ZH-FAM (HandTest copies, fast): norns moved into the biodome
+ate 18 trumpet flowers in 8000 ticks, each withering through poses 15-21;
+with test seeds and plants beside them they ate trumpet, cactus and spiky
+seeds, a spiky plant and pod plants within 6000 ticks.
+
+#### Three self-seeding food plants for the biodomes, the grey rock, and the sphere garden
+
+[`0f9a94be`](https://github.com/DotairZee/zeetures/commit/0f9a94be4555dc2a91286026a98ddb192d9a5608)
+
+- Terrarium Bell-Gourd (2 4 151 / fruit 2 25 151) in the biodomes,
+  Stone-Speckled Plum (2 4 152 / 2 25 152) by the grey rock with the stone
+  head, and Pearl-Drop Sea-Willow (2 4 153 / 2 25 153) in the willow garden
+  in the glass sphere (additions/area-plants.cos). Original art drawn by
+  our own scripts (art/area_plants/, sprites.py writes the six sprites).
+- Each plant grows, keeps a fruit hanging on each side and regrows it,
+  withers after six fruits. Fruit feeds as a tomato does while ripe
+  (poses 0-1), ripens, rots, and may root a new plant where it lies.
+- Rooting only inside the plant's own visible patch, at least 30 px from
+  another of its kind, and at most three within 400 px; distances are
+  taken across the map's wrap. Fruit that rolls out of its patch rots away.
+- The last plant of its kind in a place leaves a seedling as it withers;
+  a place with none gets two plants at load. Saved with the world (OV99).
+- Help: "Plants of their own places".
+
+Tested on ZH-FAM: three 36000-tick fast runs (4 gourds, 3 plums, 3 willows
+at the end, all spaced and in place), a save and reload (no extra
+plants), and norns moved to the gourds ate ten fruits in 6000 ticks.
+
+#### New World offers one fresh "World" instead of Eden and World
+
+[`ce9cdcba`](https://github.com/DotairZee/zeetures/commit/ce9cdcba74c680c3bbd90eaca1a3171a56de31fa)
+
+The game's World.sfc is a byte-for-byte copy of Eden.sfc unless the
+original game saved over it, so New World listed the same fresh world
+twice. Eden.sfc is now shown as "World (a fresh Albia)", and World.sfc is
+listed only when it differs from Eden.sfc, as a world played in Creatures 2.
+Developer aid: OPENC2E_TEST_LIST_TEMPLATES prints the choices.
 
 ## Version 0.64.0
 
