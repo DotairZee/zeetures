@@ -1260,7 +1260,10 @@ MindPerception oldCreature::buildPerception() {
 	p.stimuli = pendingstimuli;
 	p.wordPraise = pendingPraise;
 	// the hand's pats and slaps (C2's stimuli 1 and 3, by the creatures' own
-	// scripts: "doif from eq pntr stm# writ targ 1"): it looks round at the hand
+	// scripts: "doif from eq pntr stm# writ targ 1"). It no longer looks
+	// round at the hand (a playtester, 2026-12-05: a touch is praise or
+	// blame for what it is doing, and turning it round got in the way; it
+	// looks at the hand when told to: CreatureSpeech.cpp answerHand)
 	for (auto& s : pendingstimuli)
 		if (engine.version == 2 && s.numbered && (s.id == 1 || s.id == 3)) {
 			(s.id == 1 ? p.handPat : p.handSlap) = true;
@@ -1271,7 +1274,6 @@ MindPerception oldCreature::buildPerception() {
 				BrainOrgan::slapped(this);
 			if (s.id == 3)
 				Lightning::slapped(parentagent); // (Frankenstein's creature, spurned)
-			callTo(1);
 			touchedTick = std::max(1u, world.tickcount);
 		}
 	if (spoken.tick != 0 && world.tickcount >= spoken.tick && world.tickcount - spoken.tick < 400) {

@@ -1408,13 +1408,11 @@ void answerHand(const std::string& text) {
 			// name is that type of thing's: Language.h, "names for
 			// particular things")
 			unsigned int namedType = 0;
-			if ((ownNameMeans(l.c, naming) >= 0 || (Language::experimental() && Language::itemNameMeans(l.c, naming))) && shownCategory < 0 &&
-				!lately(l.c->touchedTick, 100))
+			if ((ownNameMeans(l.c, naming) >= 0 || (Language::experimental() && Language::itemNameMeans(l.c, naming))) && shownCategory < 0)
 				named = -1; // (known, and nothing new shown: simply understood)
 			else if (l.c->namingWord == naming && lately(l.c->namingTick, 150))
 				named = l.c->namingCategory, namedType = l.c->namingType; // the same again
-			else if (lately(l.c->touchedTick, 100))
-				named = 1; // just touched by the hand: the hand
+			// (until 2026-12-05, just touched by the hand: the hand's)
 			else if (shownCategory >= 0)
 				named = shownCategory, namedType = Language::typeOf(shown);
 			else if (Agent* it = l.c->getAttentionFocus().get(); it && it->category >= 2 && it->category <= 35 && std::hypot(centreX(it) - hx, centreY(it) - hy) < 90)
@@ -1508,8 +1506,8 @@ void answerHand(const std::string& text) {
 		// name; a baby, spoken to and not shown or told of something else,
 		// turns to the hand too, as babies turn to a voice. Otherwise words
 		// leave its eyes where they were: the hand is a thing like any
-		// other, looked at if its mind chooses to. (A touch turns it round
-		// too: buildPerception.)
+		// other, looked at if its mind chooses to. (A touch does not turn it
+		// round: buildPerception.)
 		const bool baby = (int)l.c->getStage() == 0;
 		if (lookAt)
 			l.c->callTo(lookAt->category);
