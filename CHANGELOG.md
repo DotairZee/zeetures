@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1014 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1015 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.65.1](#version-0651): 2 commits, 5 December 2026
+- [0.65.1](#version-0651): 3 commits, 5 December 2026
 - [0.65.0](#version-0650): 5 commits, 5 December 2026
 - [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
 - [0.63.4](#version-0634): 2 commits, 4 December 2026
@@ -165,9 +165,23 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Version 0.65.1
 
-What lies beneath the swamp is a little kinder: the hand can set things down there as anywhere else, and nothing that wanders off the edge down there is left stranded.
+The hand puts anything down anywhere: it no longer refuses to let go in the lift shafts, over rock, or anywhere else, and what it lets go of is set down where it fits. And what lies beneath the swamp is a little kinder: nothing that wanders off the edge down there is left stranded.
 
 ### 5 December 2026
+
+#### The hand puts anything down anywhere
+
+[`c9625ee2`](https://github.com/DotairZee/zeetures/commit/c9625ee2707fc43965d53aedf6180d82fb4119f3)
+
+The hand no longer refuses to let go (the red sign and the bleep): not in
+rooms that allowed nothing to be put down, such as the lift shafts, not
+over rock, and not where the object's top left corner was outside the
+rooms. Where it is let go, it is settled where it fits: on the floor if
+it was below it, at the nearest place around if it did not fit, and in
+the nearest room if it was far from any.
+
+Test aid: OPENC2E_TEST_CLICK's ",agent:F:G:S" aims a click at the middle
+of the first such object.
 
 #### Version 0.65.1
 
