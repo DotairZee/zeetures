@@ -41,7 +41,7 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **F1:** this Help.
 - **F12:** full screen, and back.
 - **Space:** pause and play, unless you are typing to a creature.
-- **Your own keys:** File > Preferences > Keys sets which key does what. A letter or number needs Ctrl with it: on its own, it is for speaking.
+- **Your own keys:** File > Preferences > Keys sets which key does what: the kits, the next creature, following it, the Creature's View and the halo among the rest, none of them on a key until you choose one. A letter or number needs Ctrl with it: on its own, it is for speaking.
 
 Your letters go to the world unless a box in a kit or a window has the keyboard. If nothing appears when you type, click on the world first.
 
@@ -159,7 +159,7 @@ There are four toolbars. Drag one by the grip at its left end to move it; View >
 - **Eye View:** the [[Creature's View]].
 - **Follow** and **Halo:** see [[Looking round the world]].
 - **Play** and **Pause:** stop the world and start it again. You can look about, open kits, and read while it is stopped.
-- **Help** opens this window; **Web** opens openC2e's site, the engine Zeetures is built on.
+- **Help** opens this window; **Web** opens Zeetures's page on GitHub (openC2e's site, the engine Zeetures is built on, is in the Help menu).
 
 ### Pointer
 

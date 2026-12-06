@@ -1482,10 +1482,13 @@ void DrawC2Toolbar() {
 			SetHelpOpen(true);
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Help: how to play, what this version adds, and every kit (F1)");
+		// (Zeetures's own page; openC2e's stays in the Help menu and About;
+		// owner, 2026-12-05: "make it so the Web button in the toolbar goes to
+		// the Zeetures GitHub page")
 		if (ToolButton(icon_web, true, "Web"))
-			SDL_OpenURL(OPENC2E_WEB);
+			SDL_OpenURL(FORK_WEB);
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Web: openC2e on the web (the open-source engine this runs on)");
+			ImGuiUtils::SetTooltip("Web: " FORK_NAME " on GitHub (downloads, what's new, and where to report a problem)");
 		};
 		auto bandPointer = [&] {
 		// the Pointer toolbar: an invisible hand (creatures do not see it)
@@ -1894,6 +1897,18 @@ const std::vector<ActionDef>& actionDefs() {
 				 engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
 		 }},
 		{"nextcreature", "Creatures", "Select the next creature", [] { SelectNextCreature(); }},
+		// (unassigned until the player picks keys, as the kits; a playtester's
+		// list, 2026-12-05: "Creature's View ... Halo ... These could be left
+		// unassigned by default like the kits, but having the option would be
+		// great")
+		{"eyeview", "Creatures", "Creature's View", [] {
+			 if (world.selectedcreature || IsEyeViewOpen())
+				 SetEyeViewOpen(!IsEyeViewOpen());
+		 }},
+		{"halo", "Creatures", "Halo over the selected creature", [] {
+			 if (CanToggleHalo())
+				 ToggleHalo();
+		 }},
 		{"sayagain", "Hand", "Say the last thing again", [] {
 			 // (at most twice a second)
 			 static unsigned int said = 0;
