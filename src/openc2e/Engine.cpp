@@ -18,6 +18,7 @@
  */
 
 #include "C1Layer.h"
+#include "HandMovable.h"
 #include "Profile.h"
 #include "common/UiPointer.h"
 #include "common/hangphase.h"
@@ -3274,6 +3275,7 @@ bool Engine::initialSetup() {
 		BrainOrgan::reset();
 		Kinds::reset();
 		C1Layer::reset();
+		HandMovable::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
 		try {
@@ -3398,6 +3400,11 @@ bool Engine::initialSetup() {
 	// C2: the way down to Creatures 1's map, as this world's is (C1Layer.h)
 	if (version == 2)
 		C1Layer::afterAdditions();
+	// objects the hand moved with Preferences > "Make all stationary objects
+	// movable" back where it left them (HandMovable.h), the Additions' own
+	// made again at their places just now
+	if (version == 2)
+		HandMovable::afterAdditions();
 
 	applyScriptPatches(false);
 

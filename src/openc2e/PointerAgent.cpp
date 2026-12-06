@@ -25,6 +25,7 @@
 #include "DullPart.h"
 #include "SpritePart.h"
 #include "Engine.h"
+#include "HandMovable.h"
 
 #include <cmath>
 #include "Map.h"
@@ -101,6 +102,11 @@ void PointerAgent::finishInit() {
 }
 
 void PointerAgent::carry(AgentRef a) {
+	// a fixed object the setting lets the hand move (HandMovable.h): held
+	// by where it was grabbed (gripped at the click, rightClick), not by
+	// its picture's corner, so a large machine does not jump to the hand
+	if (a && HandMovable::movable(a.get()) && !HandMovable::gripped(a.get()))
+		HandMovable::grip(this, a.get());
 	Agent::carry(a);
 
 	int eve;
@@ -173,10 +179,20 @@ static void settleWhereLetGo(Agent* held) {
 	report(fmt::format("in the nearest room, {},", best->id).c_str());
 }
 
+void PointerAgent::adjustCarried(float xoffset, float yoffset) {
+	if (carrying && HandMovable::gripped(carrying.get())) {
+		HandMovable::follow(this, carrying.get());
+		return;
+	}
+	Agent::adjustCarried(xoffset, yoffset);
+}
+
 void PointerAgent::drop(AgentRef a) {
 	Agent::drop(a);
 	if (engine.version == 2 && a)
 		settleWhereLetGo(a.get());
+	if (a)
+		HandMovable::letGo(a.get()); // (its pieces join it where it settled; the move kept for the save)
 
 	// Hand-feeding (C2; owner, 2026-11-11): food dropped on an unconscious
 	// creature is eaten for it: the food's own eat script (event 12) runs
@@ -627,11 +643,19 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			} else {
 				Agent* a = world.agentAt(x, y, false, true);
 				if (a) {
+					// (a fixed object the setting frees: gripped where the
+					// pointer is now, HandMovable.h)
+					if (HandMovable::movable(a))
+						HandMovable::grip(this, a);
 					send(a, 4); // pickup
 				} else if (engine.version == 2) {
 					// a teaching computer, which cannot be picked up: a list of
-					// its words to choose from (openc2eimgui/WordPicker.h)
-					if (Agent* m = world.agentAt(x, y, true); m && Openc2eImgui::WordPickerFits(m))
+					// its words to choose from (openc2eimgui/WordPicker.h).
+					// With Preferences > "Make all stationary objects movable"
+					// ticked, the hand picks the computer up instead, and the
+					// list does not open (owner, 2026-12-05: "it should only
+					// reappear when the preference is unchecked")
+					if (Agent* m = world.agentAt(x, y, true); m && !HandMovable::movable(m) && Openc2eImgui::WordPickerFits(m))
 						Openc2eImgui::OpenWordPicker(m);
 				}
 			}

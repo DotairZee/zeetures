@@ -30,6 +30,7 @@
 #include "AgentHelpers.h"
 #include "Camera.h"
 #include "Engine.h"
+#include "HandMovable.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "PathResolver.h"
@@ -1971,6 +1972,10 @@ void Agent::stopScript() {
 		vm->stop();
 }
 
+bool Agent::mouseable() {
+	return (attr & 2) || HandMovable::movable(this);
+}
+
 void Agent::addCarried(AgentRef a) {
 	assert(a);
 
@@ -2038,7 +2043,9 @@ bool Agent::beDropped() {
 			return true;
 	}
 
-	if (!wasinvehicle) { // ie, we're not being dropped by a vehicle
+	// (a fixed object the hand moved, HandMovable.h, never gets into a
+	// vehicle or lift it is put down over: the incubator, a machine)
+	if (!wasinvehicle && !HandMovable::stationary(this)) { // ie, we're not being dropped by a vehicle
 		// TODO: check for vehicles in a saner manner?
 		for (auto& agent : world.agents) {
 			std::shared_ptr<Agent> a = agent;

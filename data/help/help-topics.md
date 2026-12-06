@@ -217,7 +217,7 @@ File > Preferences gathers the settings in one window, in six sections. Each tak
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping it in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature itself, its own bubbles, and its name in the title, and its size; whether heads follow the hand, babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and the experimental way of learning to talk (see [[Learning to talk (experimental)]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; Zeetures's recommended breed packs; and your Creatures 2 folder.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; Zeetures's recommended breed packs; and your Creatures 2 folder.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
@@ -255,6 +255,16 @@ The hand is you, as far as creatures know. They can see it, hear it, be touched 
 - **Right click** to pick a thing up, and again to put it down. Throw it by moving as you let go. You can take things that creatures are carrying.
 - **You may not drop a thing** inside rock, or in a few places that would trap it: the hand shows that it cannot, and plays a sound.
 - **Things fall and bounce as in the original game.** Each bounce loses some speed, a landing slows a thing sliding along the floor, and a soft landing ends the fall where it is. In water things sink slowly and drift less far, creatures included.
+
+### Moving machines and other fixed things
+
+With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the fountain and the pumps, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, stove, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
+
+- **Creatures still cannot carry them off,** and they work wherever you put them.
+- **Some things never move:** vehicles, lifts and the buttons that call them, the teleporters, doors, plants, the machinery built into the labs, and the scenery itself.
+- **The teaching computers:** while it is ticked, a right click picks a computer up instead of opening its list of words. Untick it to have the list back.
+- **The cave fungus's mushroom patches** are among these things: without the setting they stay where they grow.
+- **What you move stays where you put it,** and is saved with the world. The setting is kept with each world. Untick the setting and everything stays where it is, but the hand can no longer pick these things up.
 
 ### Teaching by touch
 

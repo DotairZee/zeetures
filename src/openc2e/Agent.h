@@ -146,7 +146,9 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	unsigned int attr;
 	// values which are always the same
 	bool carryable() { return attr & 1; }
-	bool mouseable() { return attr & 2; }
+	// the hand may pick it up: C2's attribute 2, or a fixed object freed by
+	// Preferences > "Make all stationary objects movable" (HandMovable.h)
+	bool mouseable();
 	bool activateable() { return attr & 4; }
 	bool greedycabin() { return attr & 8; }
 	bool invisible() { return attr & 16; }

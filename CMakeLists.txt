@@ -320,6 +320,7 @@ add_library(openc2e_core OBJECT
 	${GEN}/embedded_wordlists.cpp
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
+	src/openc2e/HandMovable.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/potion_lift.cpp

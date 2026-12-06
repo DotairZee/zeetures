@@ -59,6 +59,7 @@ class PointerAgent : public SimpleAgent {
 
 	void carry(AgentRef);
 	void drop(AgentRef);
+	void adjustCarried(float xoffset, float yoffset);
 
   public:
 	std::string name;

@@ -2,6 +2,7 @@
 #include "common/devenv.h"
 #include "C2ToolBar.h"
 #include "C1Layer.h"
+#include "HandMovable.h"
 
 #include <algorithm>
 #include <cctype>
@@ -2596,6 +2597,15 @@ static void DrawPreferences() {
 					ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.3f, 1.0f), "Creatures can now die of illness. Untick to go back to illness without lasting harm.");
 					ImGui::PopTextWrapPos();
 				}
+			}
+			// fixed objects the hand may move (HandMovable.h; owner, 2026-12-05)
+			ImGui::SeparatorText("Objects");
+			{
+				bool movable = HandMovable::on();
+				if (ImGui::Checkbox("Make all stationary objects movable", &movable))
+					HandMovable::setOn(movable);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, the hand can pick up and put down machines, dispensers, the computers, the incubators and other\nthings fixed in place (right click), and creatures still cannot carry them off. Vehicles, lifts, callers,\nteleporters, plants and scenery stay put. Unticked, what was moved stays where it is. For this world.\nSee Help > The hand.");
 			}
 			ImGui::SeparatorText("Creatures in this world");
 			ImGui::Checkbox("All creatures fertile", &world.allFertile);

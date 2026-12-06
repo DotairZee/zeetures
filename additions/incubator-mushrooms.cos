@@ -1,12 +1,13 @@
 * The cave fungus's patches (2 25 16, made by the Fungi Update from C2's own
-* mushrooms) can be moved by the hand, and not by creatures (owner,
-* 2026-12-05: "make it so the mushroom patches are movable--but only by the
-* hand, not by a creature"; first only the incubator cave's). Each patch gets
-* attribute 2 (the hand may pick it up) on top of its own 192 (collisions
-* and physics), and not 1, so creatures still cannot carry it off; they
-* still eat from it as before. A patch the hand has moved keeps the
-* attribute where it is saved. Run by openc2e after the world loads
-* (Additions folder), so safe to repeat.
+* mushrooms) stay where they grow, and the hand moves them only with
+* Preferences > "Make all stationary objects movable" ticked (owner,
+* 2026-12-05: "you can then change the mushroom patches being movable by the
+* hand, and just keep them stationary--but movable with this preference";
+* the engine's HandMovable.cpp lists them). Before, every patch was given
+* attribute 2 (the hand may pick it up); now each has only its own 192
+* (collisions and physics), so creatures cannot carry it off either, and
+* still eat from it as before. Patches saved with 194 go back to 192 here.
+* Run by openc2e after the world loads (Additions folder), so safe to repeat.
 *
 * The patches lost from a world are put back once (owner, 2026-12-05: "did
 * you get rid of the mushrooms in the incubator area? ... mushroom patch used
@@ -33,7 +34,7 @@ doif var9 eq 0
   inst new: simp blnk 1 0 0 0 setv cls2 2 21 140 setv attr 16 setv ov99 7461 mvto 10 10 slow
 endi
 
-enum 2 25 16 setv attr 194 next
+enum 2 25 16 setv attr 192 next
 stop
 
 subr pt
@@ -44,6 +45,6 @@ subr pt
     doif var1 lt 40 and var2 lt 40 setv var0 1 endi
   next
   doif var0 eq 0
-    inst new: simp msh2 16 0 200 0 setv cls2 2 25 16 setv attr 194 bhvr 0 67 setv ov99 7461 mvto var7 var8 pose 2 slow
+    inst new: simp msh2 16 0 200 0 setv cls2 2 25 16 setv attr 192 bhvr 0 67 setv ov99 7461 mvto var7 var8 pose 2 slow
   endi
 retn
