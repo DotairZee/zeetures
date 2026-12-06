@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1022 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1024 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.4](#version-0654): 2 commits, 5 December 2026
 - [0.65.3](#version-0653): 5 commits, 5 December 2026
 - [0.65.2](#version-0652): 2 commits, 5 December 2026
 - [0.65.1](#version-0651): 3 commits, 5 December 2026
@@ -164,6 +165,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.4
+
+The mushroom patch by the incubator can be picked up and moved by the hand, and only by the hand: creatures still eat from it but can't carry it off.
+
+### 5 December 2026
+
+#### Version 0.65.4
+
+[`9c3a2a21`](https://github.com/DotairZee/zeetures/commit/9c3a2a21a25e6357670348ffb2c65a250e5d1cc4)
+
+#### The hand can move the incubator's mushroom patch
+
+[`0553dbec`](https://github.com/DotairZee/zeetures/commit/0553dbec86dbbbdd1e3ef18b9460db2db40f607b)
+
+The mushroom patch on the incubator cave's floor can now be picked up and
+set down by the hand. Creatures still can't carry it off, and they still
+eat from it as before. Patches elsewhere in the world stay rooted.
 
 ## Version 0.65.3
 

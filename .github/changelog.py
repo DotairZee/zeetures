@@ -575,6 +575,9 @@ VERSIONS = [
      "Lifts are quick now: they speed up as they leave and slow gently into each stop. Cheese no longer piles up by "
      "the incubator with every load, the medicine cabinet stands behind the other objects, and what lies beneath "
      "the swamp answers the hand."),
+    ("0.65.4", "9c3a2a21",
+     "The mushroom patch by the incubator can be picked up and moved by the hand, and only by the hand: creatures "
+     "still eat from it but can't carry it off."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
