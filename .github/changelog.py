@@ -571,6 +571,10 @@ VERSIONS = [
     ("0.65.2", "c04c6f20",
      "The last of what lies beneath the swamp is in place: still water where there was none, and birdsong for those "
      "who listen."),
+    ("0.65.3", "82cf5468",
+     "Lifts are quick now: they speed up as they leave and slow gently into each stop. Cheese no longer piles up by "
+     "the incubator with every load, the medicine cabinet stands behind the other objects, and what lies beneath "
+     "the swamp answers the hand."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

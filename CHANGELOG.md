@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1017 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1022 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.3](#version-0653): 5 commits, 5 December 2026
 - [0.65.2](#version-0652): 2 commits, 5 December 2026
 - [0.65.1](#version-0651): 3 commits, 5 December 2026
 - [0.65.0](#version-0650): 5 commits, 5 December 2026
@@ -163,6 +164,59 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.3
+
+Lifts are quick now: they speed up as they leave and slow gently into each stop. Cheese no longer piles up by the incubator with every load, the medicine cabinet stands behind the other objects, and what lies beneath the swamp answers the hand.
+
+### 5 December 2026
+
+#### Version 0.65.3
+
+[`82cf5468`](https://github.com/DotairZee/zeetures/commit/82cf5468b0a32fe166affb34f07900ff404b6ed7)
+
+#### Buttons beneath the swamp
+
+[`c6150459`](https://github.com/DotairZee/zeetures/commit/c61504594e39bb17155e3be47d8b9bbbdac4c23f)
+
+What lies beneath answers the hand again: its buttons and arrows can be
+pressed, as they were meant to be. The way down can no longer go missing
+when the game starts, and the sky down there takes the night evenly, with
+no pale band left under the volcano's glow.
+
+#### No more cheese piling up by the incubator
+
+[`4fce21b0`](https://github.com/DotairZee/zeetures/commit/4fce21b0effbb822fbb03323d3241241d3b4e655)
+
+The Cheese COB was built into every world, and all it does is drop one
+wedge by the incubator. Built-in objects have been saved with the world
+since objects started staying put between loads, so every load left
+another wedge there. Cheese is no longer built in (the cheese machine in
+the arcade still makes it), and a world addition clears loose wedges from
+the incubator cave's floor.
+
+Built-in COBs whose install script only adds objects (the Aubergine
+Plant's four plants) now make them the way world additions do: new at
+each load and not saved, so those don't pile up either. Ones that remove
+their old objects first, like the toy car, work as before.
+
+Also a developer aid: OPENC2E_TEST_CLICK's agent target takes an offset
+(agent:F:G:S@DX:DY) to click a button on a moving vehicle.
+
+#### Medicine cabinet stands behind other objects
+
+[`cdae7b3f`](https://github.com/DotairZee/zeetures/commit/cdae7b3f679aaf857a4b9fe0e10a7200608d5382)
+
+The cabinet by the incubator moves back to plane 1, behind food, plants
+and toys; the bottles it drops still land in front of it.
+
+#### Lifts speed up and brake smoothly
+
+[`be4eb418`](https://github.com/DotairZee/zeetures/commit/be4eb418c8e96f885379f45cd4ccd212beb6944a)
+
+Creatures 2's lifts now pick up speed as they leave a stop, up to 24 px a
+tick, and slow down evenly into the next one, so a trip that took most of
+a minute takes a couple of seconds.
 
 ## Version 0.65.2
 
