@@ -141,6 +141,8 @@ std::string KitWhereAt(float x, float y); // the same for a point in the world
 // a small picture (660 px wide, dimmed) of a metaroom's background, made
 // once per background; w and h are its size
 Texture KitMapPicture(MetaRoom* m, int& w, int& h);
+// how far down the world KitMapPicture's picture reaches (Old Albia's too, while it is open)
+int KitMapHeight(MetaRoom* m);
 // selects a creature and moves the camera to it
 void KitGoTo(const std::shared_ptr<Agent>& a);
 // the game's word for a kind of thing (catalogue words 16 on: "Toy",

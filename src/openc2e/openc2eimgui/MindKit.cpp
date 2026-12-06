@@ -630,7 +630,7 @@ void MapPage(const MindView& v) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	ImGui::Image(pic.as<ImTextureID>(), ImVec2((float)w, (float)h));
-	float sx = (float)w / m->width(), sy = (float)h / m->height();
+	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m); // (Old Albia too, while it is open)
 	auto at = [&](float x, float y) { return ImVec2(o.x + (x - m->x()) * sx, o.y + (y - m->y()) * sy); };
 	// where it has been: brighter, more recently
 	for (auto& s : v.visited) {

@@ -504,7 +504,7 @@ void MapPage() {
 	bool hovered = ImGui::IsItemHovered();
 	bool leftClick = ImGui::IsItemClicked(ImGuiMouseButton_Left), rightClick = ImGui::IsItemClicked(ImGuiMouseButton_Right);
 	dl->AddImage(pic.as<ImTextureID>(), o, ImVec2(o.x + w, o.y + h));
-	float sx = (float)w / m->width(), sy = (float)h / m->height();
+	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m); // (Old Albia too, while it is open)
 	auto at = [&](float x, float y) { return ImVec2(o.x + (x - m->x()) * sx, o.y + (y - m->y()) * sy); };
 	ImVec2 mouse = ImGui::GetIO().MousePos;
 	float wx = m->x() + (mouse.x - o.x) / sx, wy = m->y() + (mouse.y - o.y) / sy;

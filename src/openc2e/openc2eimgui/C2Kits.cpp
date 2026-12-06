@@ -743,20 +743,55 @@ std::string KitWhereAt(float cx, float cy) {
 	return fmt::format("{:.0f}, {:.0f}", cx, cy);
 }
 
-// a small picture of a metaroom's background, made once per background
+// a small picture of a metaroom's background, made once per background;
+// with Old Albia open (C1Layer.h), its picture under the map's and the rock
+// ceiling where they meet, so the kits' maps reach down into it too (owner,
+// 2026-12-05: "when Old Albia is activated, the Map tab of the Ecology Kit
+// should add the new layers to it--and so should the Places tab of the Mind
+// Kit"). KitMapHeight is how much of the world it covers.
+int KitMapHeight(MetaRoom* m) {
+	if (!m)
+		return 0;
+	return (int)(m->belowBackground() ? m->reachHeight() : m->height());
+}
+
 Texture KitMapPicture(MetaRoom* m, int& w, int& h) {
 	static std::map<std::string, std::tuple<Texture, int, int>> cache;
 	auto bk = m ? m->getCurrentBackground() : nullptr;
 	if (!bk || bk->images.empty())
 		return {};
-	auto it = cache.find(bk->getName());
+	auto below = m->belowBackground();
+	auto seam = below ? m->seam() : nullptr;
+	if (below && below->images.empty())
+		below = nullptr;
+	const std::string key = bk->getName() + (below ? "+below" : "");
+	auto it = cache.find(key);
 	if (it != cache.end()) {
 		w = std::get<1>(it->second);
 		h = std::get<2>(it->second);
 		return std::get<0>(it->second);
 	}
 	::Image rgb = ImageUtils::ToRGB24(bk->images[0]);
-	const int W = rgb.width, H = rgb.height;
+	::Image under = below ? ImageUtils::ToRGB24(below->images[0]) : ::Image();
+	const ::Image* sm = seam && !seam->images.empty() && seam->images[0].format == if_rgba32 ? &seam->images[0] : nullptr;
+	const int W = rgb.width, top = rgb.height, seamY = m->seamY();
+	const int H = below ? std::max(top, KitMapHeight(m)) : top;
+	// one pixel of the whole: the map's own picture, the one under it, and
+	// the ceiling strip over both where they meet
+	auto px = [&](int xx, int yy, int out[3]) {
+		const uint8_t* p = nullptr;
+		if (yy < top)
+			p = rgb.data.data() + (size_t(yy) * W + xx) * 3;
+		else if (below && yy - top < (int)under.height && xx < (int)under.width)
+			p = under.data.data() + (size_t(yy - top) * under.width + xx) * 3;
+		for (int c = 0; c < 3; c++)
+			out[c] = p ? p[c] : 0;
+		if (sm && yy >= seamY && yy - seamY < (int)sm->height && xx < (int)sm->width) {
+			const uint8_t* q = sm->data.data() + (size_t(yy - seamY) * sm->width + xx) * 4;
+			for (int c = 0; c < 3; c++)
+				out[c] = (out[c] * (255 - q[3]) + q[c] * q[3]) / 255;
+		}
+	};
 	w = 660;
 	h = std::max(1, (int)std::lround((double)H * w / W));
 	::Image out;
@@ -770,7 +805,8 @@ Texture KitMapPicture(MetaRoom* m, int& w, int& h) {
 			int sum[3] = {0, 0, 0}, n = 0;
 			for (int yy = ya; yy < yb; yy += 2)
 				for (int xx = x0; xx < x1; xx += 2) {
-					const uint8_t* p = rgb.data.data() + (size_t(yy) * W + xx) * 3;
+					int p[3];
+					px(xx, yy, p);
 					sum[0] += p[0], sum[1] += p[1], sum[2] += p[2], n++;
 				}
 			uint8_t* d = out.data.data() + (size_t(y) * w + x) * 4;
@@ -779,7 +815,7 @@ Texture KitMapPicture(MetaRoom* m, int& w, int& h) {
 			d[3] = 255;
 		}
 	Texture t = get_backend()->createTextureFromImage(out);
-	cache[bk->getName()] = {t, w, h};
+	cache[key] = {t, w, h};
 	return t;
 }
 
