@@ -38,6 +38,14 @@ class AudioBackend {
 	// muted sound, owner 2026-11-14)
 	virtual AudioChannel play_clip(const std::filesystem::path& filename, bool looping = false, bool silent = false) = 0;
 	virtual AudioChannel play_wav_data(const std::string& name, const uint8_t* data, size_t size, bool looping = false) = 0;
+	// a looping clip with a start that plays once: from its beginning to
+	// loop_end (sample frames), then from loop_start to loop_end over and
+	// over. A backend that can't loops the whole clip.
+	virtual AudioChannel play_clip_with_intro(const std::filesystem::path& filename, int64_t loop_start, int64_t loop_end, bool silent = false) {
+		(void)loop_start;
+		(void)loop_end;
+		return play_clip(filename, true, silent);
+	}
 
 	virtual void audio_channel_set_volume(AudioChannel, float) = 0;
 	virtual void audio_channel_set_pan(AudioChannel, float pan) = 0;

@@ -41,6 +41,12 @@ class SDLMixerBackend : public AudioBackend {
 
 	AudioChannel play_clip(const std::filesystem::path& filename, bool looping = false, bool silent = false);
 	AudioChannel play_wav_data(const std::string& name, const uint8_t* data, size_t size, bool looping = false);
+	AudioChannel play_clip_with_intro(const std::filesystem::path& filename, int64_t loop_start, int64_t loop_end, bool silent = false);
+
+  private:
+	AudioChannel play_clip_with_intro_impl(const std::filesystem::path& filename, bool looping, bool silent, int64_t loop_start, int64_t loop_end);
+
+  public:
 
 	void audio_channel_set_volume(AudioChannel, float);
 	void audio_channel_set_pan(AudioChannel, float pan);

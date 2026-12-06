@@ -8,6 +8,7 @@
 #include "common/slotmap/DenseSlotMap.h"
 
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_native_midi/SDL_native_midi.h>
 #include <filesystem>
@@ -278,7 +279,7 @@ static std::shared_ptr<MIX_Audio> load_sdl_io(const std::string& name, SDL_IOStr
 	return std::shared_ptr<MIX_Audio>(audio, MIX_DestroyAudio);
 }
 
-static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, const std::string& name, const std::string& shortname, bool looping, bool silent) {
+static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, const std::string& name, const std::string& shortname, bool looping, bool silent, int64_t loop_start = -1, int64_t loop_end = -1) {
 	std::unique_ptr<MIX_Track, MIXTrackDeleter> track(MIX_CreateTrack(s_mixer.get()));
 	if (!track) {
 		printf("* SDLMixer: error creating track for %s: %s\n", name.c_str(), SDL_GetError());
@@ -300,8 +301,17 @@ static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, cons
 	if (silent)
 		MIX_SetTrackGain(trackp, 0.0f); // the caller sets its volume next
 
-	// now start the track
-	MIX_PlayTrack(trackp, 0);
+	// now start the track (with a start played once, then a part of it
+	// looped: play_clip_with_intro)
+	if (looping && loop_end > 0) {
+		SDL_PropertiesID props = SDL_CreateProperties();
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_MAX_FRAME_NUMBER, loop_end);
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOP_START_FRAME_NUMBER, std::max<int64_t>(0, loop_start));
+		MIX_PlayTrack(trackp, props);
+		SDL_DestroyProperties(props);
+	} else
+		MIX_PlayTrack(trackp, 0);
 
 	if (watchSound())
 		fmt::print("INFO [SDLMixer] Playing {} format={}/{}Hz/{}{}\n", shortname, spec.channels, spec.freq, sdl_audioformat_to_string(spec.format), looping ? " looping=true" : "");
@@ -320,6 +330,14 @@ static AudioChannel play_sdl_io(const std::string& name, const std::string& shor
 }
 
 AudioChannel SDLMixerBackend::play_clip(const fs::path& filename, bool looping, bool silent) {
+	return play_clip_with_intro_impl(filename, looping, silent, -1, -1);
+}
+
+AudioChannel SDLMixerBackend::play_clip_with_intro(const fs::path& filename, int64_t loop_start, int64_t loop_end, bool silent) {
+	return play_clip_with_intro_impl(filename, true, silent, loop_start, loop_end);
+}
+
+AudioChannel SDLMixerBackend::play_clip_with_intro_impl(const fs::path& filename, bool looping, bool silent, int64_t loop_start, int64_t loop_end) {
 	// SDL takes UTF-8 paths so use u8string
 	const auto shortname = to_ascii_lowercase(filename.filename().string());
 	// (UTF-8: path::string() cannot give every Windows path)
@@ -343,7 +361,7 @@ AudioChannel SDLMixerBackend::play_clip(const fs::path& filename, bool looping, 
 		s_audio_cache_order.push_back(key);
 		it = s_audio_cache.emplace(key, std::move(c)).first;
 	}
-	return play_audio(it->second.audio.get(), it->second.spec, key, shortname, looping, silent);
+	return play_audio(it->second.audio.get(), it->second.spec, key, shortname, looping, silent, loop_start, loop_end);
 }
 
 AudioChannel SDLMixerBackend::play_wav_data(const std::string& name, const uint8_t* buf, size_t size, bool looping) {

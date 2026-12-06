@@ -8,6 +8,7 @@
 #include "PathResolver.h"
 #include "World.h"
 #include "caosValue.h"
+#include "common/Ascii.h"
 #include "common/math/ModularArithmetic.h"
 
 #include <fmt/core.h>
@@ -193,7 +194,31 @@ Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
 	if (pitch != 1.0f)
 		filename = pitchedClip(filename, name, pitch);
 
-	auto handle = get_audio_backend()->play_clip(filename, loop, true); // getNewSound sets its volume
+	// Looping clips with a start of their own (owner, 2026-12-05: a lift
+	// "should play the beginning of the lift sound when it starts, the middle
+	// of the lift sound while moving, and then the end of the lift sound when
+	// it stops"): the start plays once, then the part after it repeats, until
+	// FADE or STPC end it. Measured from the game's own clip (Lft2.wav,
+	// 11025 Hz, 114161 frames): its first 0.9 s are the lift setting off,
+	// ending in silence; after that a clatter repeats every 0.56 s, so the
+	// 16 beats from there (to frame 108970, the same silence again) loop
+	// without a seam. The clip itself has no stopping sound: the lift's fade
+	// is its end.
+	struct IntroLoop {
+		const char* name;
+		int64_t loop_start, loop_end;
+	};
+	static const IntroLoop introLoops[] = {{"lft2", 9917, 108970}};
+	AudioChannel handle{};
+	const IntroLoop* il = nullptr;
+	if (loop && pitch == 1.0f)
+		for (auto& c : introLoops)
+			if (to_ascii_lowercase(name) == c.name)
+				il = &c;
+	if (il)
+		handle = get_audio_backend()->play_clip_with_intro(filename, il->loop_start, il->loop_end, true);
+	else
+		handle = get_audio_backend()->play_clip(filename, loop, true); // getNewSound sets its volume
 	if (!handle) {
 		// note that more specific error messages can be thrown by implementations of play_clip
 		throw_exception("failed to load audio clip {:?}", filename.string());
