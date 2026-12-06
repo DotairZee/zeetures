@@ -52,13 +52,14 @@ static void pushUpFromBelow();
 // measured from C1's room boxes and ground line; C1 coordinates): C1's own
 // rooms as walkways, open air down to its ground line, the sea, and Eden-
 // style lift shafts (a room from each stop's floor to the next, doors of
-// 120 between). Added once a world load, the first time the layer is open;
+// 120 between), each with its ecology ("eco" lines: C2's room values, by
+// region). Added once a world load, the first time the layer is open;
 // they stay while the world runs (closing hides the layer and its way down).
 static void addRooms(MetaRoom* m) {
 	std::istringstream in(Additions::text("c1-rooms.txt"));
 	std::map<int, std::shared_ptr<Room>> byId;
 	std::string line;
-	int rooms = 0, doors = 0;
+	int rooms = 0, doors = 0, ecologies = 0;
 	while (std::getline(in, line)) {
 		std::istringstream l(line);
 		std::string key;
@@ -70,8 +71,8 @@ static void addRooms(MetaRoom* m) {
 				continue;
 			auto r = std::make_shared<Room>(xl, xr, tl + TOP, tr + TOP, bl + TOP, br + TOP);
 			r->type = type;
-			// (C2-like values: open air and outdoor walkways bright, rooms
-			// inside dimmer, the sea cool and pressed)
+			// (until its "eco" line: open air and outdoor walkways bright,
+			// rooms inside dimmer, the sea pressed)
 			r->temp = type == 2 ? 100 : 112;
 			r->lite = type == 3 ? 255 : type == 1 ? 230 : type == 2 ? 120 : 150;
 			r->pres = type == 2 ? 230 : 150;
@@ -100,10 +101,33 @@ static void addRooms(MetaRoom* m) {
 				continue;
 			world.map->setDoorPerm(byId[a], byId[b], perm);
 			doors++;
+		} else if (key == "eco") {
+			// a room's ecology (owner, 2026-12-05: "do an audit of all the
+			// ecology traits in Old Albia"; C1 kept only indoors/outdoors, so
+			// these are our own, after C2's rooms of the same kind):
+			// TEMP LITE LSRC OUT HSRC PRES ONTR INTR, radiation 0
+			int id, temp, lite, lsrc, out, hsrc, pres, ontr, intr;
+			if (!(l >> id >> temp >> lite >> lsrc >> out >> hsrc >> pres >> ontr >> intr) || !byId.count(id))
+				continue;
+			Room& r = *byId[id];
+			r.temp = temp;
+			r.lite = lite;
+			r.lsrc = lsrc;
+			r.hsrc = hsrc;
+			r.pres = pres;
+			r.ontr = ontr;
+			r.intr = intr;
+			r.radn = r.rsrc = r.psrc = 0;
+			// how far under the open sky, for night (World::tickDaylight):
+			// the engine reckons it from C2's painted sky, which does not
+			// reach down here, so every room of the layer stayed as bright
+			// at night as by day
+			r.outdoors = std::clamp(out, 0, 100) / 100.0f;
+			ecologies++;
 		}
 	}
 	m->setBelow(m->belowBackground(), HEIGHT); // (the room grid is made again)
-	fmt::print("* C1 layer: {} rooms and {} doors\n", rooms, doors);
+	fmt::print("* C1 layer: {} rooms ({} with their ecology) and {} doors\n", rooms, ecologies, doors);
 }
 
 const std::vector<LitBox>& litPlaces() {
