@@ -767,9 +767,11 @@ void PlacesPage(const MindView& v) {
 	}
 	ImGui::PopTextWrapPos();
 	// (beneath the memory map since 2026-12-01: shorter, so the kit fits)
-	// (260 high until 2026-12-05; owner: "shorten the bottom section, where
-	// there is already a scroll bar")
-	ImGui::BeginChild("places", ImVec2(pageW, 150), false);
+	// (260 high until 2026-12-05, then 150; owner: "shorten the bottom
+	// section, where there is already a scroll bar", then "regardless of
+	// including the Old Albia map, let's reduce the height of the remembered
+	// places section")
+	ImGui::BeginChild("places", ImVec2(pageW, 96), false);
 	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
