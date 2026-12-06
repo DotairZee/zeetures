@@ -1,0 +1,14 @@
+* The mushroom patches by the incubator can be moved by the hand (owner,
+* 2026-12-05: "make it so the mushroom patches in the incubator area are
+* movable--but only by the hand"). The patches (2 25 16, made by the
+* Fungi Update from C2's own mushrooms) get attribute 2 (the hand may pick
+* them up) on top of their own 192 (collisions and physics), and not 1, so
+* creatures still cannot carry them off; they still eat from them as
+* before. Only patches lying in the incubator cave when the world loads,
+* between the pond and the blackboard, are changed (the ones elsewhere stay
+* rooted). A patch the hand has moved keeps the attribute where it is
+* saved, and one the Fungi Update makes anew at each load gets it again in
+* its first place. Run by openc2e after the world loads (Additions folder),
+* so safe to repeat.
+
+enum 2 25 16 doif posl ge 4500 doif posr le 5300 doif post ge 600 doif posb le 900 setv attr 194 endi endi endi endi next
