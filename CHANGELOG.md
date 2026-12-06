@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1024 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1046 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
 - [0.65.4](#version-0654): 2 commits, 5 December 2026
 - [0.65.3](#version-0653): 5 commits, 5 December 2026
 - [0.65.2](#version-0652): 2 commits, 5 December 2026
@@ -165,6 +166,252 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.65.5
+
+Babies of every breed walk as well to the left as to the right: some young creatures' legs came out uneven, and many gaits stepped backwards before moving on. The Mind Kit and the Owner's Kit's Relationships tab are smaller and tidier, and the Choosing tab says plainly why each choice ended. A new preference lets the hand move every stationary object. Callers stand behind creatures, lifts sound as they come and go, mushroom patches lost from older worlds grow back, "pheromone" is spelt right, the toolbar's Web button opens Zeetures's own page, and Creature's View and Halo can have keys of their own. And there is more to see beneath the swamp, for those who have already found it.
+
+### 6 December 2026
+
+#### Version 0.65.5
+
+[`a11d230d`](https://github.com/DotairZee/zeetures/commit/a11d230dc28f24d43e76021dcbe18723c1450a14)
+
+#### Merge the left-walk fixes
+
+[`31819d70`](https://github.com/DotairZee/zeetures/commit/31819d707b0a97e03f10808eba8446104d570beb)
+
+Young proportions scale each pair of limbs by one factor, walks plant the
+foot that carries the body on, and the Hatchery's Breeds previews keep the
+pictures' own transparency.
+
+#### Walks plant the foot that carries the body on, not always the lower one
+
+[`814dbc63`](https://github.com/DotairZee/zeetures/commit/814dbc63691a68878d211b9c9a8ff4aa59a89ade)
+
+With the lower foot always planted, some breeds' leg pictures make the
+body step back or stand still: the game's Purple Mountain norns land the
+stepping foot 4 px below the standing one and stepped back on a quarter to
+nearly half of their steps at every age but baby, whose landing foot sits
+2 px higher, so every other step went nowhere. Where keeping the lower
+foot planted would take the body nowhere or back, and the other foot,
+within 6 px of the same height, would carry it on (or lose at least 8 px
+less), the other foot is planted instead.
+
+Only for gaits drawn to go forward: gaits 10 and 14 back away in every
+genome, so the change applies only where the lower foot loses less than a
+quarter of the forward stride the change gives. Every breed's gaits fall
+clearly on one side of that line.
+
+Worked out for every breed, both sexes, ages 0-6, every gait, facing east
+and west: gaits much slower one way than the other went from 221 to 3
+(with the young-proportions pair fit); backward steps in forward gaits
+fell from 16.4% to 2.4% for Purple Mountain, 11.0% to 1.8% for White
+Haired Pixie, 10.1% to 1.2% for Horse, and 4.3% to 3.5% for Hebe. The
+backing-away gaits are unchanged.
+
+Developer aids: OPENC2E_REPORT_GAITS (with OPENC2E_TEST_LINEUP) prints
+each gait's cycle with the lower foot and as now, and each step that still
+goes back; OPENC2E_NO_STANCE_FIX and OPENC2E_PROPORTION_UNPAIRED restore
+the old behavior for comparison; the OPENC2E_WATCH_WALK trace gains the
+body's x and the lineup names each creature's unid.
+
+#### Callers drawn behind creatures
+
+[`76cdcfe0`](https://github.com/DotairZee/zeetures/commit/76cdcfe0e8ea6e99c15b4bf4794975a345ab24e0)
+
+Every lift, boat and flying fox caller is now drawn at plane 1300, behind
+creatures (1500) and the lifts (1400), as the lab lift's callers already
+were. The world file's callers were at 5000 and ours at 3000 or 5000. A
+new addition lowers the ones in existing worlds, and moves the temple
+lift's caller at the waterfall tunnel's stop into the tunnel's opening,
+where the arch no longer hides it.
+
+### 5 December 2026
+
+#### Hatchery Breeds previews keep the pictures' own transparency
+
+[`4b63960b`](https://github.com/DotairZee/zeetures/commit/4b63960b6894c15e627867297f9b3880267f29bc)
+
+The Breeds tab loaded each body part's picture with the top-left
+pixel's color as the transparent one, as the kits' applet pictures
+have it. Where a part's art reaches that corner (76 of the game's 1,184
+part files at the picture facing the camera, most of them Ron's and
+Forest's, a few Purple Mountain's), the background showed as black
+blocks and one of the art's colors showed through as holes.
+
+Body-part pictures now keep their file's own transparent color (black),
+as the world draws creatures (KitPartSprites).
+
+#### Young proportions scale each pair of limbs by one factor
+
+[`a6fc52d3`](https://github.com/DotairZee/zeetures/commit/a6fc52d30ff9b957aecf4bfb700c07de47025726)
+
+The young-proportions fit sized every body part on its own, from the
+size of its pictures. The C1 breeds' left and right limb files draw the
+same leg on pictures a few pixels apart in size, so their legs came out
+of different lengths: a Purple Mountain baby girl had her left thigh
+0.94 and her right 1.11, a baby boy 1.00 and 1.21. The longer leg was
+always the lower one, so it stayed planted, and facing west the baby
+mostly stepped on the spot: 4.2 px a tick east, 0.4 west.
+
+Each limb is now scaled as one with its partner on the other side (both
+thighs by one factor, both shins, both feet, both upper arms, both
+forearms), measured by the two pictures together. Tested on ZH-FAM,
+3000 ticks each: the Purple Mountain girl walks 3.3 and 2.6 px a tick
+east and 3.9 and 3.2 west (two runs); the boy 4.4 east and 5.5 west;
+Kai and Hebe girls walk both ways as before.
+
+Developer aids: OPENC2E_WATCH_WALK prints each walking tick's facing,
+body and leg frames, down foot, position and wall bumps;
+OPENC2E_LINEUP_FREE leaves an OPENC2E_TEST_LINEUP row unpaused.
+
+#### Shorter list of remembered places
+
+[`0f0a6558`](https://github.com/DotairZee/zeetures/commit/0f0a6558d615444c7f8985509acd1d0ae53cf2d4)
+
+The Mind Kit's Places tab: the scrolling list of the rooms it remembers is
+96 px high (was 150).
+
+#### The kits' maps reach beneath the swamp
+
+[`79d5fec0`](https://github.com/DotairZee/zeetures/commit/79d5fec00dfea5fc6da4923d2673e7b167eed424)
+
+The Ecology Kit's Map and the Mind Kit's Places map take in the whole
+world below the map when there is more of it.
+
+#### A tenth slide beneath the swamp
+
+[`e092ad9a`](https://github.com/DotairZee/zeetures/commit/e092ad9aad670d34a53e148d39f8c67548d481ef)
+
+#### Smaller Mind Kit and Relationships tabs
+
+[`c0007f3e`](https://github.com/DotairZee/zeetures/commit/c0007f3e2e71a7b46d0f7926ab1f296d425ee52a)
+
+The Relationships chart and the Feelings dial are a quarter smaller and the
+mood graph narrower; Choosing's options and results scroll, with narrower
+bars, plain words for why a choice stopped ("walked into a wall"), and the
+needs under each result in green (eased) or red (grew); Places' room list
+is shorter; Words wraps narrower and the colony's names are one scrolling
+column.
+
+#### The Web button opens Zeetures's page; Creature's View and Halo can have keys
+
+[`ceb467bb`](https://github.com/DotairZee/zeetures/commit/ceb467bb8bb8d2dba518a41af1fdcc4e194a0a9d)
+
+The toolbar's Web button goes to the Zeetures GitHub page (openC2e's site
+stays in the Help menu). File &gt; Preferences &gt; Keys gains Creature's View
+and the halo, unassigned until the player picks keys, as the kits.
+
+#### Pheromones spelled right
+
+[`286953f0`](https://github.com/DotairZee/zeetures/commit/286953f017d7df75dd47b7bf019d0bd70cfcce4a)
+
+Creatures 2's own chemical list spells its smells "Pheramone"; the kits
+now show "Pheromone", and the Help text says the same. The game's file is
+left as it is.
+
+#### The fishing rod stays fixed
+
+[`731560be`](https://github.com/DotairZee/zeetures/commit/731560bebdd5426f2d70a48f3d0a61016d9ca4c5)
+
+The owner asked that the fishing rod (and its line) not be movable with
+"Make all stationary objects movable"; it is taken off the list.
+
+#### Preferences: make all stationary objects movable
+
+[`f42a515f`](https://github.com/DotairZee/zeetures/commit/f42a515fa75204e66aca82b26b14c7d38ba146c9)
+
+A new World preference, off by default and kept with each world, lets
+the hand pick up and put down the world's fixed objects: machines and
+dispensers, the computers, the incubators, the clock and calendar, the
+launchers, the ant nest, the doghouse, the objects beneath the swamp,
+and add-ons' own fixed objects. They become mouseable only (C2 attribute
+2), never carryable, so creatures still cannot take them. Vehicles,
+lifts, callers, teleporters, doors, plants, the lab machinery and
+scenery stay put (the owner's choices for the doubtful ones).
+
+The hand holds such an object where it was grabbed, and a machine made
+of separate objects moves as one (the projector's picture, the medicine
+maker's tap and button, the fishing rod's line, the doghouse's post).
+Moved objects never drop into a vehicle. Every move is recorded in the
+world save and put back after the Additions run, so objects remade at
+each load, and the computers (not saved as world objects), stay where
+the hand left them. Unticked, they stay put but cannot be picked up.
+
+With the setting on, a right click picks a teaching computer up instead
+of opening its word list. The cave fungus's mushroom patches are no
+longer hand-movable on their own; they move with this setting.
+
+#### The kitchen beneath the swamp is a room of its own
+
+[`fd1bf3aa`](https://github.com/DotairZee/zeetures/commit/fd1bf3aa1aa2009ea2fd646004753d9cfaad20d1)
+
+Cut from the long ground-floor walkway at the garden wall, it is now
+indoors, lamp-lit through the night and warm by its stove, while the
+garden beyond stays open to the sky. Added as room 1901, so no other
+room's number moves.
+
+#### Light, warmth and soil beneath the swamp
+
+[`dfc46cfd`](https://github.com/DotairZee/zeetures/commit/dfc46cfd1f8eeed2777a647496768e5a221c0635)
+
+Each room now has its own temperature, light, lamps, open sky, heat
+source, air pressure and nutrients ("eco" lines in the rooms file), set
+region by region after the world's rooms of the same kind. Night now
+falls in the open places there, and lamp-lit rooms keep their light.
+
+#### Rooms with many doorways no longer swing in heat or smell
+
+[`a3950487`](https://github.com/DotairZee/zeetures/commit/a3950487059abb595bf91e7cdaf4e36c332907fd)
+
+Heat, radiation, air pressure, food smell and the scents spread through
+doorways at a fixed share of each difference per step. A room with many
+open doorways passed more than its whole difference in one step, so it
+overshot and swung: one room with 15 open doorways flipped between 0 and
+226 every few seconds while its neighbors stayed near 105.
+
+Room::spreadLimit now caps what a room's doorways pass together in one
+step (less where a heat source also pulls). The same share applies both
+ways, so nothing is made or lost. Rooms whose doorways pass less than the
+cap are unchanged.
+
+#### Eggs in the tube show behind its glass
+
+[`1697db2a`](https://github.com/DotairZee/zeetures/commit/1697db2a4d602640b9fe52ceda0741aa088a2de1)
+
+The tube walk's glass and rock face sit in front of eggs; lifts riding
+through it move up to match.
+
+#### Lost mushroom patches return; the hand can move every patch
+
+[`cdb59288`](https://github.com/DotairZee/zeetures/commit/cdb5928891a67dc5de8f12fd2884fe8ddc427402)
+
+A world that lost the cave fungus patches made from its mushrooms gets
+them back once, where they first grew. Every patch can be moved by the
+hand, but creatures still cannot carry them off.
+
+#### Sounds and small fixes beneath the swamp
+
+[`0644ea22`](https://github.com/DotairZee/zeetures/commit/0644ea2284172244cfe3ea06a41f344fbfebfcd6)
+
+Missing sounds are looked for in one more folder, and a few objects get
+their sounds, arrows, and pictures put right.
+
+#### Night sky and rock fixes beneath the swamp
+
+[`289156a7`](https://github.com/DotairZee/zeetures/commit/289156a7d45e23167b226ee7957c7bf30d3b4b7d)
+
+No stepped bands at the edge of the night filter, lit places keep their
+light at night, and the rock edge no longer blurs or cuts into nearby
+scenery.
+
+#### Lift sounds start, loop, and fade on arrival
+
+[`d01b74de`](https://github.com/DotairZee/zeetures/commit/d01b74de067192e23f01a250d8c3085afc2a5f41)
+
+The lift sound now plays its start once, loops its middle while the lift
+moves, and fades out when it stops, instead of running its whole length.
 
 ## Version 0.65.4
 

@@ -578,6 +578,14 @@ VERSIONS = [
     ("0.65.4", "9c3a2a21",
      "The mushroom patch by the incubator can be picked up and moved by the hand, and only by the hand: creatures "
      "still eat from it but can't carry it off."),
+    ("0.65.5", "a11d230d",
+     "Babies of every breed walk as well to the left as to the right: some young creatures' legs came out "
+     "uneven, and many gaits stepped backwards before moving on. The Mind Kit and the Owner's Kit's Relationships "
+     "tab are smaller and tidier, and the Choosing tab says plainly why each choice ended. A new preference lets the "
+     "hand move every stationary object. Callers stand behind creatures, lifts sound as they come and go, mushroom "
+     "patches lost from older worlds grow back, \"pheromone\" is spelt right, the toolbar's Web button opens "
+     "Zeetures's own page, and Creature's View and Halo can have keys of their own. And there is more to see "
+     "beneath the swamp, for those who have already found it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
