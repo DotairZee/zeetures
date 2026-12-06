@@ -5,8 +5,10 @@
 * cooldown"; the spot beside the incubator and the steel finish chosen from
 * mock-ups). It stands on the incubator cave's floor between the mushrooms
 * and the incubator (2 8 200, a dispenser to creatures; sprite zmcl; plane
-* 1450, behind creatures), with the cough syrup, fever drops, and
-* painkillers on its shelves.
+* 1, behind nearly everything: owner, 2026-12-05, "send the medicine
+* dispenser back behind basically all objects", as food and plants at
+* plane 1000 were drawn behind it), with the cough syrup, fever drops, and
+* painkillers on its shelves (the bottles it drops, plane 1600, in front).
 *
 * Pushed by a creature or clicked by the hand while ready, it asks the
 * engine what to give (creatures/Medicine.h): a creature gets the medicine
@@ -41,7 +43,7 @@
 enum 2 8 200 kill targ next
 
 inst
-new: simp zmcl 6 0 1450 0
+new: simp zmcl 6 0 1 0
 setv cls2 2 8 200
 setv attr 4
 bhvr 1 1
