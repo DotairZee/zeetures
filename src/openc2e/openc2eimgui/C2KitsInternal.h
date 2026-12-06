@@ -35,6 +35,7 @@ void EcologyKitTick(); // records the Monitor's pinned rooms, whatever is open
 void OpenGraveyardAt(const std::string& moniker); // the Graveyard Kit at that creature's stone
 void OpenFamilyOf(const std::string& moniker); // the Owner's Kit's Family page for that creature, living or dead
 const std::vector<Texture>& KitSprites(const std::string& name); // .s16 frames, transparent background
+const std::vector<Texture>& KitPartSprites(const std::string& name); // a creature part's frames, transparent as the world draws them
 
 // The files in a zip (stored or deflated), names without folders; false
 // with a reason if it is not a zip it can read (BreedersKit.cpp).

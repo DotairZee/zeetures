@@ -1519,7 +1519,9 @@ static void TestLineup() {
 				}
 			}
 		a->velx = a->vely = 0;
-		where += fmt::format(" {:.0f},{:.0f}+{}x{}", a->x, a->y, a->getWidth(), a->getHeight());
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()); sc && devenv("OPENC2E_REPORT_GAITS"))
+			sc->reportGaits(); // (every walk of its genome, worked out: SkeletalCreature::reportGaits)
+		where += fmt::format(" {:.0f},{:.0f}+{}x{} (unid {})", a->x, a->y, a->getWidth(), a->getHeight(), a->getUNID());
 	}
 	if (const char* shot = devenv("OPENC2E_LINEUP_SHOT")) {
 		int sx, sy;
@@ -1529,7 +1531,8 @@ static void TestLineup() {
 		}
 	}
 	fmt::print("* Lineup: {} ({}) at stages {}-{}{}; creatures at{}\n", BreedLabel(*found), sex, first, last, err.empty() ? "" : ": " + err, where);
-	pauseAt = (int)world.tickcount; // at once: posed, nothing to settle
+	// (OPENC2E_LINEUP_FREE: not paused, so they go about their lives)
+	pauseAt = devenv("OPENC2E_LINEUP_FREE") ? -2 : (int)world.tickcount; // at once: posed, nothing to settle
 }
 
 void LoadHatchery() {

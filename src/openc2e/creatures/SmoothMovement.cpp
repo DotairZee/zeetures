@@ -35,6 +35,8 @@
 
 #include "SkeletalCreature.h"
 
+#include <set>
+
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
@@ -210,26 +212,28 @@ float SkeletalCreature::evenNow() const {
 // out from the cycle's poses and the joints when a walk or its way changes: a
 // step keeps the foot that was down where it is, so the neck moves on by how
 // much further ahead of that foot the next pose has it.
-float SkeletalCreature::evenWalk() {
-	if (!gaitgene)
-		return 0;
-	WalkCycle& w = walkCycle;
-	if (w.gene != gaitgene || w.dir != posedirection) {
-		w = WalkCycle();
-		w.gene = gaitgene;
-		w.dir = posedirection;
-		float ahead[8][2];
+// A gait's cycle of poses, worked out from the poses and the body data
+// (facing `dir`, 0 east or 1 west); `stanceFix` false plants the lower foot
+// throughout, as before (for comparing)
+SkeletalCreature::WalkCycle SkeletalCreature::walkCycleOf(creatureGaitGene* gene, unsigned int dir, bool stanceFix) const {
+	WalkCycle w;
+	w.gene = gene;
+	w.dir = dir;
+	if (!gene || dir > 1)
+		return w;
+	{
+		float ahead[8][2], footY[8][2];
 		bool leftDown[8];
-		for (; w.size < 8 && gaitgene->pose[w.size] != 0; w.size++) {
-			auto g = posegenes.find(gaitgene->pose[w.size]);
-			if (g == posegenes.end() || posedirection > 1)
-				return 0;
+		for (; w.size < 8 && gene->pose[w.size] != 0; w.size++) {
+			auto g = posegenes.find(gene->pose[w.size]);
+			if (g == posegenes.end())
+				return w;
 			const std::string pose = g->second->getPoseString();
 			// a part's picture in this pose (setPose; the pose string's places
 			// for the body and the legs)
 			auto picture = [&](int part, int place) {
 				const char c = place < (int)pose.size() ? pose[place] : 'X';
-				return c >= '0' && c <= '3' ? (int)(c - '0') + (int)posedirection * 4 : (int)this->pose[part];
+				return c >= '0' && c <= '3' ? (int)(c - '0') + (int)dir * 4 : (int)this->pose[part];
 			};
 			auto& body = att[0].attachments[picture(0, 2)];
 			float footy[2];
@@ -244,12 +248,58 @@ float SkeletalCreature::evenWalk() {
 				}
 				ahead[w.size][leg] = (float)(int)body[0] - fx;
 				footy[leg] = fy;
+				footY[w.size][leg] = fy;
 			}
 			leftDown[w.size] = footy[1] < footy[0];
 		}
-		float step[8], whole = 0;
+		// The foot to keep planted from each pose to the next. The engine
+		// plants the lower foot; but where keeping the lower one planted
+		// would take the body nowhere or back (it is the stepping foot, still
+		// swinging forward, or it stands still while the other lands), and
+		// the other, about to move back under the body, would carry it on
+		// (or would at least lose 8 px less: some C1-style breeds' pictures
+		// throw the body 30-50 px back on one step facing west, where the
+		// other foot holds still), that one is planted instead, if the two are within a few pixels of
+		// the same height (a breed's leg drawn a little long or short in one
+		// picture). The game's Purple Mountain norns (norn e) put the
+		// stepping foot 4 px below the standing one as it lands, and stepped
+		// back on a quarter to nearly half of their steps at every age but
+		// baby; their babies land it 2 px above, so every other step went
+		// nowhere and they walked at half a Hebe baby's pace (2026-12-05).
+		// (`ahead` grows as the body goes east, so a step east is +.)
+		const float forward = w.dir == 0 ? 1.0f : -1.0f;
 		for (int i = 0; i < w.size; i++) {
-			const int f = leftDown[i] ? 0 : 1;
+			const int low = leftDown[i] ? 0 : 1, other = 1 - low;
+			const int next = (i + 1) % w.size;
+			const float lowStep = (ahead[next][low] - ahead[i][low]) * forward;
+			const float otherStep = (ahead[next][other] - ahead[i][other]) * forward;
+			const bool close = std::fabs(footY[i][0] - footY[i][1]) <= 6.0f;
+			w.stance[i] = stanceFix && lowStep <= 0.5f && (otherStep > 1.0f || otherStep > lowStep + 8.0f) && close ? (other == 0 ? 11 : 12) : 0;
+			w.lowerStep[i] = lowStep * forward;
+			w.otherStep[i] = otherStep * forward;
+			w.heights[i] = std::fabs(footY[i][0] - footY[i][1]);
+		}
+		// Only for a gait drawn to go forward. Some gaits are drawn to back
+		// away (in the game's genomes, gaits 10 and 14 at every age): with the
+		// lower foot planted they lose a good deal of ground each cycle, and
+		// planting the other foot would turn them round. A forward gait with
+		// stumbles loses little or nothing that way and gains a full stride
+		// with the change; every breed's gaits fall clearly on one side or
+		// the other (a quarter of the forward stride is the line).
+		float lowerWhole = 0, plantedWhole = 0;
+		for (int i = 0; i < w.size; i++) {
+			const int next = (i + 1) % w.size;
+			const int f = w.stance[i] ? (w.stance[i] == 11 ? 0 : 1) : leftDown[i] ? 0 : 1;
+			lowerWhole += w.lowerStep[i] * forward;
+			plantedWhole += (ahead[next][f] - ahead[i][f]) * forward;
+		}
+		if (!(plantedWhole > 0 && 4 * lowerWhole + plantedWhole >= 0))
+			for (int i = 0; i < w.size; i++)
+				w.stance[i] = 0;
+		float* step = w.step;
+		float whole = 0;
+		for (int i = 0; i < w.size; i++) {
+			const int f = w.stance[i] ? (w.stance[i] == 11 ? 0 : 1) : leftDown[i] ? 0 : 1; // (the planted foot)
 			step[i] = ahead[(i + 1) % w.size][f] - ahead[i][f];
 			whole += step[i];
 		}
@@ -262,9 +312,74 @@ float SkeletalCreature::evenWalk() {
 		}
 		for (int i = 0; i < w.size; i++)
 			w.even[i] = std::clamp((w.even[i] - mean) * EVEN, -14.0f, 14.0f);
+		w.usable = true;
 	}
+	return w;
+}
+
+bool SkeletalCreature::readWalkCycle() {
+	if (!gaitgene)
+		return false;
+	WalkCycle& w = walkCycle;
+	if (w.gene != gaitgene || w.dir != posedirection) {
+		static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
+		w = walkCycleOf(gaitgene, posedirection, !noStance);
+		if (devenv("OPENC2E_WATCH_WALK"))
+			for (int i = 0; i < w.size; i++)
+				if (w.stance[i])
+					fmt::print("* WATCH STANCE unid {} stage {} facing {} step {} of {}: the {} foot planted, not the lower ({:.0f} px apart; the lower would move the body {:.1f}, this one {:.1f})\n", unid,
+						(int)creature->getStage(), w.dir == 0 ? "east" : "west", i, w.size, w.stance[i] == 11 ? "left" : "right", w.heights[i], w.lowerStep[i], w.step[i] * (w.dir == 0 ? 1 : -1));
+	}
+	return w.usable && w.size > 1;
+}
+
+// developer aid (OPENC2E_REPORT_GAITS, with OPENC2E_TEST_LINEUP): every walk
+// in the creature's genome, facing east and west, worked out from its poses
+// and body data: how far a cycle of it carries the body, and how many of its
+// steps go back or nowhere, with the lower foot always planted (as before)
+// and with the foot planted as now
+void SkeletalCreature::reportGaits() {
+	std::set<creatureGaitGene*> seen;
+	for (auto& [drive, gene] : gaitgenes) {
+		if (!gene || !seen.insert(gene).second)
+			continue;
+		for (unsigned int dir : {0u, 1u}) {
+			WalkCycle before = walkCycleOf(gene, dir, false), now = walkCycleOf(gene, dir, true);
+			if (!now.usable || now.size < 2)
+				continue;
+			const float fw = dir == 0 ? 1.0f : -1.0f;
+			auto sum = [&](const WalkCycle& c, int& back, int& nowhere) {
+				float t = 0;
+				back = nowhere = 0;
+				for (int i = 0; i < c.size; i++) {
+					t += c.step[i] * fw;
+					back += c.step[i] * fw < -0.5f;
+					nowhere += std::fabs(c.step[i]) <= 0.5f;
+				}
+				return t;
+			};
+			int b0, z0, b1, z1;
+			float t0 = sum(before, b0, z0), t1 = sum(now, b1, z1);
+			int changed = 0;
+			for (int i = 0; i < now.size; i++)
+				changed += now.stance[i] != 0;
+			fmt::print("* GAIT unid {} stage {} {} gait {} facing {}: {} poses; lower foot planted {:+.0f} px a cycle, {} back, {} nowhere; as now {:+.0f} px, {} back, {} nowhere; {} steps changed\n",
+				unid, (int)creature->getStage(), creature->isFemale() ? "f" : "m", drive, dir == 0 ? "east" : "west", now.size, t0, b0, z0, t1, b1, z1, changed);
+			for (int i = 0; i < now.size; i++)
+				if (now.step[i] * fw < -0.5f)
+					fmt::print("*   step {} goes back {:.1f}: lower foot {:+.1f}, higher {:+.1f}, feet {:.0f} px apart\n",
+						i, -now.step[i] * fw, now.lowerStep[i] * fw, now.otherStep[i] * fw, now.heights[i]);
+		}
+	}
+}
+
+
+float SkeletalCreature::evenWalk() {
+	if (!readWalkCycle())
+		return 0;
+	const WalkCycle& w = walkCycle;
 	// (gaitTick counts gaiti on after the pose is set)
-	return gaiti < (unsigned int)w.size && w.size > 1 ? w.even[gaiti] : 0;
+	return gaiti < (unsigned int)w.size ? w.even[gaiti] : 0;
 }
 
 // Where a part's joint `id` is from its own joint (0), at a pose between two
