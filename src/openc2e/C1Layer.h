@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <iosfwd>
 #include <string>
+#include <vector>
 
 class MetaRoom;
 
@@ -23,6 +24,14 @@ namespace C1Layer {
 const unsigned int TOP = 2400, HEIGHT = 1200;
 // C1's rooms are numbered from here (the file's room n is FIRST_ROOM + n)
 const unsigned int FIRST_ROOM = 1000;
+
+// The places in Old Albia that keep their light at night (lamps, candles,
+// torches and fires in its rooms): boxes in C1 coordinates (x, and y from
+// the top of C1's map), from additions/c1-rooms.txt's "lit" lines
+struct LitBox {
+	int left, right, top, bottom;
+};
+const std::vector<LitBox>& litPlaces();
 
 // The player's Creatures 1 folder: the "Creatures 1" folder beside the
 // Creatures 2 folder in use (Steam's and GOG's "Creatures The Albian Years"

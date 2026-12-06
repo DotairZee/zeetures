@@ -362,6 +362,8 @@ void build(Sky& sky, creaturesImage& bkgd, bool wraps) {
 
 const float litShare = 0.2f;
 
+static void feather(const Sky& sky, std::vector<float>& lit);
+
 // which cells are in lamp-lit rooms (see Sky::lit); false if unchanged
 bool updateLit(Sky& sky, MetaRoom* m) {
 	static const bool off = devenv("OPENC2E_NO_LAMP_LIGHT") != nullptr; // developer aid: as before
@@ -392,7 +394,13 @@ bool updateLit(Sky& sky, MetaRoom* m) {
 				lit[size_t(cy) * sky.mw + cx] = 1.0f;
 		}
 	}
-	// feathered (two box blurs of 4 cells each way: about 30 px)
+	feather(sky, lit);
+	sky.lit.swap(lit);
+	return true;
+}
+
+// lamp light feathered (two box blurs of 4 cells each way: about 30 px)
+static void feather(const Sky& sky, std::vector<float>& lit) {
 	auto blur = [&](bool across) {
 		std::vector<float> out(lit.size(), 0.0f);
 		const int R = 4;
@@ -415,8 +423,24 @@ bool updateLit(Sky& sky, MetaRoom* m) {
 		blur(true);
 		blur(false);
 	}
-	sky.lit.swap(lit);
-	return true;
+}
+
+// Old Albia's lamp-lit places (C1Layer::litPlaces), on its own filter: its
+// rooms lie under C2's map, where updateLit does not look. Once, as they
+// do not change.
+static void updateUnderLit(Sky& under) {
+	if (under.lit.size() == under.share.size() || under.share.empty())
+		return;
+	std::vector<float> lit(under.share.size(), 0.0f);
+	for (const auto& b : C1Layer::litPlaces()) {
+		int x0 = std::max(0, b.left / CELL), x1 = std::min(under.mw - 1, b.right / CELL);
+		int y0 = std::max(0, b.top / CELL), y1 = std::min(under.mh - 1, b.bottom / CELL);
+		for (int cy = y0; cy <= y1; cy++)
+			for (int cx = x0; cx <= x1; cx++)
+				lit[size_t(cy) * under.mw + cx] = 1.0f;
+	}
+	feather(under, lit);
+	under.lit.swap(lit);
 }
 
 // the filter for a colour: per cell, 1 - share x (1 - colour).
@@ -436,11 +460,18 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 		float sh = sky.share[i];
 		bool c1sky = false;
 		if (under && under->mw == sky.mw && !under->share.empty()) {
+			// (a cell the edge crosses takes Old Albia's light by how much of
+			// it is under the edge: by its middle alone, the cells along the
+			// edge went light and dark in 8 px steps at night, owner
+			// 2026-12-05)
 			int cx = int(i % sky.mw), cy = int(i / sky.mw);
 			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
-			if (edge >= 0 && cy * CELL + CELL / 2 >= edge) {
-				sh = under->share[cx];
-				c1sky = true;
+			if (edge >= 0) {
+				float below = std::clamp((cy * CELL + CELL - edge) / (float)CELL, 0.0f, 1.0f);
+				if (below > 0.0f) {
+					sh += (under->share[cx] - sh) * below;
+					c1sky = below >= 0.5f;
+				}
 			}
 		}
 		// (C1's sky keeps none of the light of C2's lamp-lit rooms above it:
@@ -587,6 +618,11 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 			build(*under, *below, m->wraparound());
 		if (!under->any)
 			under = nullptr;
+		else if (under->lit.size() != under->share.size()) {
+			updateUnderLit(*under);
+			for (float& ch : under->shown)
+				ch = -1.0f; // (its filter made again)
+		}
 	}
 	if (sky.underKey != (under ? 1 : 0)) {
 		sky.underKey = under ? 1 : 0;

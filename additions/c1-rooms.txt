@@ -579,3 +579,14 @@ door 201 202 255
 door 201 203 255
 door 202 204 255
 door 203 204 255
+# lit LEFT RIGHT TOP BOTTOM: a place lit at night (lamps, candles, torches), C1 coordinates
+lit 800 1160 600 787 # the lighthouse's middle floor
+lit 1253 3215 935 1100 # the lamplit passage under the hill
+lit 1743 2168 590 931 # the house's lower floors
+lit 2244 2444 747 927 # the candle shelf
+lit 2444 3021 600 927 # the windmill room and the kitchen
+lit 3259 4300 960 1150 # the arches of colored lamps
+lit 4650 5360 935 1100 # the torchlit vault
+lit 5879 6150 960 1142 # the root cave's candle
+lit 7178 7548 750 890 # the island's upper cave
+lit 7548 8150 730 1100 # the island's lower caves

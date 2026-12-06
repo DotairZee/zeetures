@@ -106,6 +106,26 @@ static void addRooms(MetaRoom* m) {
 	fmt::print("* C1 layer: {} rooms and {} doors\n", rooms, doors);
 }
 
+const std::vector<LitBox>& litPlaces() {
+	// (owner, 2026-12-05: "I want you to do a lighting audit in Old Albia so
+	// that you can mark all the places that stay light during the night")
+	static std::vector<LitBox> boxes;
+	static bool read = false;
+	if (!read) {
+		read = true;
+		std::istringstream in(Additions::text("c1-rooms.txt"));
+		std::string line;
+		while (std::getline(in, line)) {
+			std::istringstream l(line);
+			std::string key;
+			LitBox b;
+			if ((l >> key) && key == "lit" && (l >> b.left >> b.right >> b.top >> b.bottom))
+				boxes.push_back(b);
+		}
+	}
+	return boxes;
+}
+
 // a file or folder in dir, whatever the case of its name (C1's files are
 // named in mixed case: "Images", "Palettes", "back.spr")
 static fs::path inFolder(const fs::path& dir, const std::string& name) {
@@ -302,6 +322,31 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 	};
 	std::vector<float> earth((size_t)H * W * 3), out, c1rows((size_t)H * W * 3);
 	std::vector<int> edge(W);
+	// C1's sky (blue, or pale cloud)
+	auto isSky = [](const float* c) {
+		int R = (int)c[0], G = (int)c[1], B = (int)c[2];
+		float mean = (R + G + B) / 3.0f;
+		int spread = std::max({R, G, B}) - std::min({R, G, B});
+		return (B > R + 18 && mean > 90) || (mean > 165 && spread < 70);
+	};
+	// the columns where C1's own scenery reaches the top of its map (the
+	// jungle tree's top leaf, x 6081-6133: its tenth row not sky, three
+	// running): there its own top rows, not the tenth's colour carried up and
+	// taken for sky, which smeared the leaf's top into a blur (owner,
+	// 2026-12-05: "the top of the tree is blurred out for some reason")
+	std::vector<uint8_t> topScenery(W, 0);
+	{
+		std::vector<uint8_t> ns(W);
+		for (int x = 0; x < W; x++) {
+			float c[3];
+			C1px(x, 10, c);
+			ns[x] = !isSky(c);
+		}
+		for (int x = 0; x < W; x++)
+			if (ns[x] && ns[(x + 1) % W] && ns[(x + W - 1) % W])
+				for (int d = -1; d <= 1; d++)
+					topScenery[(x + d + W) % W] = 1;
+	}
 	for (int x = 0; x < W; x++) {
 		// (the edge every 8 px, between them a straight line, round the wrap)
 		int i = x / 8, j = (i + 1) % (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
@@ -316,7 +361,7 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 			const uint8_t* p = c2.at(x, ey - 2280);
 			float* e = &earth[((size_t)r * W + x) * 3];
 			e[0] = p[0], e[1] = p[1], e[2] = p[2];
-			C1px(x, cy, &c1rows[((size_t)r * W + x) * 3]);
+			C1px(x, topScenery[x] ? std::max(0, y - T) : cy, &c1rows[((size_t)r * W + x) * 3]);
 		}
 	}
 	// the earth's fine texture: itself less a 5 x 5 box blur of it
@@ -361,7 +406,14 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 					med[((size_t)r * W + x) * 3 + ch] = v[12];
 					diff += std::fabs(c1rows[((size_t)r * W + x) * 3 + ch] - v[12]);
 				}
-				speck[(size_t)r * W + x] = diff > 24;
+				// (only a speck in the sky, with few pixels round it not sky:
+				// along the jungle tree's leaves the dots of their own
+				// shading were taken for specks and blurred, owner 2026-12-05)
+				int notSky = 0;
+				for (int dr = -2; dr <= 2; dr++)
+					for (int dx = -2; dx <= 2; dx++)
+						notSky += !isSky(&c1rows[((size_t)std::clamp(r + dr, 0, H - 1) * W + std::clamp(x + dx, 0, W - 1)) * 3]);
+				speck[(size_t)r * W + x] = diff > 24 && notSky <= 4;
 			}
 		}
 		for (int r = 0; r < H; r++)
@@ -405,16 +457,11 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 				soft[x][ch] = s / 121;
 			}
 	}
-	// C1's sky (blue, or pale cloud)
 	std::vector<uint8_t> sky((size_t)H * W);
 	for (int r = 0; r < H; r++)
 		for (int x = 0; x < W; x++) {
-			const float* c = &c1rows[((size_t)r * W + x) * 3];
-			int R = (int)c[0], G = (int)c[1], B = (int)c[2];
-			float mean = (R + G + B) / 3.0f;
-			int spread = std::max({R, G, B}) - std::min({R, G, B});
 			int y = CEILING_Y0 + r;
-			sky[(size_t)r * W + x] = (B > R + 18 && mean > 90) || (mean > 165 && spread < 70) || y < T + 10;
+			sky[(size_t)r * W + x] = isSky(&c1rows[((size_t)r * W + x) * 3]) || (y < T + 10 && !topScenery[x]);
 		}
 	auto interp = [](float v, std::initializer_list<float> xs, std::initializer_list<float> ys) {
 		auto xi = xs.begin(), yi = ys.begin();
@@ -1011,6 +1058,68 @@ static MadeArt::Register s_wheelArt("zcsf", [] {
 			uint8_t* q = f.at(i, r);
 			for (int ch = 0; ch < 3; ch++)
 				q[ch] = (uint8_t)std::clamp(std::lround(c[ch] + (sc[ch] - (float)bg.at(i, r)[ch]) * keep), 0L, 255L);
+			q[3] = 255;
+		}
+	}
+	out.push_back(f);
+	return out;
+});
+// zvpu: the volcano passage's pictures (zvps, zvpc, zvpr: additions/
+// volcano-passage.cos, behind creatures) reach down to the map's bottom row
+// across the world's east-west seam, over the rock ceiling's lighter band
+// and rim, so the ceiling's glow stopped short there in a dark block (owner,
+// 2026-12-05: "the ceiling area below the eastern side of the volcano is
+// abrupt and cuts into the glow on the ceiling"). As zcsf does for the
+// waterwheel: over x 8205-8458 (across the seam), y 2340-2400, the ceiling
+// there plus what the pictures add to the background, fading as the band
+// does, and below the rock's edge the ceiling itself. c1-streambed.txt
+// places it just in front of them (plane 5) while the layer is open.
+static MadeArt::Register s_passageFootArt("zvpu", [] {
+	std::vector<MadeArt::Rgba> out;
+	auto ps = MadeArt::frames("zvps"), pc = MadeArt::frames("zvpc"), pr = MadeArt::frames("zvpr");
+	if (ps.empty() || pc.empty() || pr.empty() || !s_ceiling || s_ceiling->images.empty())
+		return out;
+	const Image& ceil = s_ceiling->images[0];
+	const int W = 8352, X0 = 8205, Y0 = 2340, X1 = 8458, Y1 = 2400, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	MadeArt::Rgba bgL = MadeArt::backgroundRegion(X0, Y0, W, Y1), bgR = MadeArt::backgroundRegion(0, Y0, X1 - W, Y1);
+	if (!bgL.w || !bgR.w)
+		return out;
+	struct Piece {
+		const MadeArt::Rgba& f;
+		int x, y;
+	} pieces[] = {{ps[0], 8272, 1700}, {pc[0], 8215, 2010}, {pr[0], 8205, 2188}};
+	auto interp = [](float v, std::initializer_list<float> xs, std::initializer_list<float> ys) {
+		auto xi = xs.begin(), yi = ys.begin();
+		if (v <= *xi)
+			return *yi;
+		for (; xi + 1 != xs.end(); ++xi, ++yi)
+			if (v <= *(xi + 1))
+				return *yi + (*(yi + 1) - *yi) * (v - *xi) / (*(xi + 1) - *xi);
+		return *yi;
+	};
+	MadeArt::Rgba f(X1 - X0, Y1 - Y0);
+	for (int i = 0; i < f.w; i++) {
+		int x = X0 + i, cx = x % W, k = cx / 8, j = (k + 1) % N;
+		float t = (cx % 8) / 8.0f;
+		int edge = T + (int)std::lround(CEILING_EDGE[k] * (1 - t) + CEILING_EDGE[j] * t);
+		for (int r = 0; r < f.h; r++) {
+			int y = Y0 + r, up = edge - y;
+			if (up > 24)
+				continue;
+			const uint8_t* sc = nullptr; // (the later picture wins: drawn in front)
+			for (auto& p : pieces) {
+				int px = x - p.x, py = y - p.y;
+				if (px >= 0 && py >= 0 && px < p.f.w && py < p.f.h && p.f.at(px, py)[3])
+					sc = p.f.at(px, py);
+			}
+			if (!sc)
+				continue;
+			const uint8_t* bg = x < W ? bgL.at(i, r) : bgR.at(x - W, r);
+			const uint8_t* c = &ceil.data[((size_t)(y - CEILING_Y0) * ceil.width + cx) * 4];
+			float keep = up >= 1 ? 1 - interp((float)up, {1, 4, 8, 12, 18, 24}, {0.95f, 0.9f, 0.75f, 0.5f, 0.25f, 0.0f}) : 0.0f;
+			uint8_t* q = f.at(i, r);
+			for (int ch = 0; ch < 3; ch++)
+				q[ch] = (uint8_t)std::clamp(std::lround(c[ch] + (sc[ch] - (float)bg[ch]) * keep), 0L, 255L);
 			q[3] = 255;
 		}
 	}

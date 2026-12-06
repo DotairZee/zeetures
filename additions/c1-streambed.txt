@@ -14,6 +14,11 @@
 * also reaches into the ceiling's lighter band and rim; while the layer is
 * open, zcsf (made by the engine: the band and rim over it) goes just in
 * front of it, class 2 21 159, plane 9001, at 2102,2340.
+*
+* Owner, 2026-12-05: the volcano passage's pictures (volcano-passage.cos,
+* planes 2-4) cut into the ceiling's glow across the world's east-west
+* seam; while the layer is open, zvpu (made by the engine likewise) goes
+* just in front of them, class 2 21 158, plane 5, at 8205,2340.
 setv var0 0
 enum 2 3 221 addv var0 1 kill targ next
 doif var0 gt 0
@@ -26,4 +31,8 @@ endi
 enum 2 21 159 kill targ next
 doif c1ly eq 3
   inst new: simp zcsf 1 0 9001 0 setv cls2 2 21 159 setv attr 0 mvto 2102 2340 slow
+endi
+enum 2 21 158 kill targ next
+doif c1ly eq 3
+  inst new: simp zvpu 1 0 5 0 setv cls2 2 21 158 setv attr 0 mvto 8205 2340 slow
 endi
