@@ -17,7 +17,7 @@
 enum 2 2 1 doif posl eq 414 doif post eq 2249 kill targ endi endi next
 enum 3 2 3
   doif posl eq 302
-    inst new: call targ 2329 lbtn 2 0 5000 setv cls2 2 2 1 setv attr 196 bhvr 1 0 pose 0 mvto 414 2249 slow
+    inst new: call targ 2329 lbtn 2 0 1300 setv cls2 2 2 1 setv attr 196 bhvr 1 0 pose 0 mvto 414 2249 slow
   endi
 next
 *

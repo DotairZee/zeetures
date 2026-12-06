@@ -1,0 +1,30 @@
+* The callers' drawing planes (openc2e Creatures 2 project, our own script).
+* Run by openc2e after the world loads (Additions folder); safe to repeat.
+*
+* Every caller is drawn behind creatures (owner, 2026-12-06: all callers
+* behind creatures, as the lifts are, lift-planes.cos). The game's own lift
+* callers (2 2 1 and 2 2 2, from the world file) were at plane 5000, in
+* front of creatures (1500) and everything they carry; this puts each at
+* 1300, the plane the lab lift's and Old Albia's callers already use:
+* behind creatures, behind the lifts (1400) as they pass, in front of the
+* backdrop. Our own callers are made at 1300 (boat-switches.cos,
+* flyingfox.cos, potion-lift.cos, treehouse-lift.cos, treelift.cos,
+* waterfall-lift.cos); a world saved before this has them at 3000 or 5000,
+* and this lowers them too. Callers already further back stay where they
+* are (the temple's sculpture at 900, the submarine's at -1). The gene
+* lab's console button (2 2 21) and the pod's dock button (2 2 22) are not
+* callers and keep their planes (gene-lab-pit.cos, transit.cos).
+*
+* The temple lift's caller at the waterfall tunnel's stop (the world file's
+* 2 2 2 at 4113/742) stood in the tunnel's mouth, where the arch (2 3 245,
+* plane 3000, in front of creatures) hid it once it was behind creatures.
+* It moves 25 px west, into the tunnel's dark opening, on the same floor
+* (owner, 2026-12-06, a marked screenshot). Only a caller still at its
+* first place moves, so one the hand has put elsewhere stays there.
+
+enum 2 2 0
+  doif spcs ne 21 and spcs ne 22
+    doif plne gt 1300 plne 1300 endi
+  endi
+next
+enum 2 2 2 doif posl eq 4113 doif post eq 742 mvto 4088 742 endi endi next

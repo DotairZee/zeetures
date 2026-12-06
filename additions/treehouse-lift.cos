@@ -48,6 +48,6 @@ inst new: simp ztla 1 0 -23 0 setv cls2 2 3 224 setv attr 0 mvto 3440 1120 slow
 enum 2 2 1 doif posl eq 3478 doif post eq 1464 kill targ endi endi next
 enum 3 2 2
   doif posl eq 3526
-    inst new: call targ 1544 lbtn 6 0 5000 setv cls2 2 2 1 setv attr 196 bhvr 1 0 pose 0 mvto 3478 1464 slow
+    inst new: call targ 1544 lbtn 6 0 1300 setv cls2 2 2 1 setv attr 196 bhvr 1 0 pose 0 mvto 3478 1464 slow
   endi
 next

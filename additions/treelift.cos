@@ -41,7 +41,7 @@ enum 2 2 2 doif posl eq 5254 doif post eq 1977 kill targ endi endi next
 *    for 5126 only, the stop and its caller were left out of saved worlds.)
 enum 3 2 2
   doif posl gt 5100 and posl lt 5140
-    inst new: call targ 2077 cbt2 2 0 5000 setv cls2 2 2 2 setv attr 196 bhvr 1 0 pose 0 mvto 5254 1977 slow
+    inst new: call targ 2077 cbt2 2 0 1300 setv cls2 2 2 2 setv attr 196 bhvr 1 0 pose 0 mvto 5254 1977 slow
   endi
 next
 *
