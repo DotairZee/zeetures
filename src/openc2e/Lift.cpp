@@ -19,6 +19,7 @@
 
 #include "Lift.h"
 
+#include <algorithm>
 #include <cmath>
 #include <fmt/core.h>
 #include <string>
@@ -82,6 +83,23 @@ bool Lift::fireScript(unsigned short event, Agent* from, caosValue one, caosValu
 }
 
 void Lift::tick() {
+	// C2: every lift moves as Old Albia's do (owner, 2026-12-05: "make it so
+	// all the elevators in Zeetures move at the same rate"): whatever speed
+	// its script sets (YVEC 768-2560, 3-10 px a tick), it speeds up by 3 px
+	// a tick to 24 and brakes as evenly into its stop, no faster than lets it
+	// stop in what is left (c1-lifts.txt, lift.cos). Only the direction of
+	// the script's YVEC is kept.
+	if (engine.version == 2 && !paused && yvec != 0 && currentbutton < callbuttony.size()) {
+		float left = std::fabs(callbuttony[currentbutton] - liftBottom());
+		rampspeed = std::min(rampspeed + 3, 24);
+		int brake = 0; // the fastest n with (n + 1)^2 <= 6 x what is left
+		while (brake < 25 && (brake + 1) * (brake + 1) <= 6 * left)
+			brake++;
+		brake = std::max(brake, 2);
+		rampspeed = std::min(rampspeed, brake);
+		yvec = (yvec < 0 ? -1 : 1) * rampspeed * 256;
+	} else if (yvec == 0)
+		rampspeed = 0;
 	Vehicle::tick();
 	if (paused)
 		return;
