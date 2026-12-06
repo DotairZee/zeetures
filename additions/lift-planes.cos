@@ -11,7 +11,7 @@
 *   through behind the tower showed over the cage, as if riding it
 *   (owner, 2026-11-13; waterfall-path.cos);
 * - the cage by the huts (x 5090-5140) and the one east of the big hut
-*   (x 5690-5720): in front of the glass tube (ztwf, plane 1800) at the
+*   (x 5690-5720): in front of the glass tube (ztwf, plane 2050) at the
 *   tube walkway's stop (the cage's foot at 1858), where the glass hid the
 *   cage's top (owner, 2026-11-10 and 2026-11-26; treelift.cos,
 *   tube-walk.cos).
@@ -44,11 +44,11 @@ scrp 2 1 169 9
     * the two cages that reach the glass tube's walkway: in front at it
     doif posl gt 5090 and posl lt 5140
       setv var1 1400
-      doif posb lt 1950 setv var1 1810 endi
+      doif posb lt 1950 setv var1 2060 endi
     endi
     doif posl gt 5690 and posl lt 5720
       setv var1 1400
-      doif posb lt 1950 setv var1 1810 endi
+      doif posb lt 1950 setv var1 2060 endi
     endi
     doif var1 ne 0 doif plne ne var1 plne var1 endi endi
   next

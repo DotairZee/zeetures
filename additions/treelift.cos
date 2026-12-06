@@ -49,8 +49,8 @@ next
 *    the background (owner, 2026-11-10): the glass tube's (scenery 1 0 0 at
 *    4735/1410, plane 200, its mesh drawn over the cage) and the crane's
 *    (5042/1467, plane 9000: the crane arm, its lamp and the double pulley).
-*    The lift (plane 0) goes to plane 1810, in front of the tube's glass
-*    too (tube-walk.cos's ztwf, plane 1800, came later and hid the cage's
+*    The lift (plane 0) goes in front of the tube's glass too (plane 2060
+*    now: lift-planes.cos; tube-walk.cos's ztwf, now plane 2050, came later and hid the cage's
 *    top at the walkway stop; owner, 2026-11-26); its riders are drawn just
 *    over its own plane, inside the cage, and creatures walking by pass
 *    behind it. The crane to 250, still in front of the tube's back. PLNE
