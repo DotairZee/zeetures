@@ -127,6 +127,26 @@ class Room {
 	float floorYatX(float x);
 	std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> getDoors();
 
+	// Spreading through doorways (heat, radiation, air pressure, smells)
+	// passes, each step, rate x perm/255 of each difference. A room with many
+	// open doors would pass more than its whole difference in one step and
+	// swing between extremes: Old Albia's garden walkway, the floor of 13 air
+	// columns, has 15, and its temperature flipped between 0 and 226 every
+	// few seconds (owner, 2026-12-05). So a doorway passes no more than keeps
+	// each of its two rooms' total within its cap (the same share both ways,
+	// so nothing is made or lost); rooms whose doors pass less are unchanged.
+	// openDoorTotal: the open doorways' perm/255, summed (a room's own door
+	// to itself not counted)
+	float openDoorTotal() const;
+	// the share of rate x perm/255 that the doorway from a to b passes
+	static float spreadLimit(const Room& a, float capA, const Room& b, float capB, float rate) {
+		auto limit = [rate](const Room& r, float cap) {
+			float total = rate * r.openDoorTotal();
+			return total > cap ? cap / total : 1.0f;
+		};
+		return std::min(limit(a, capA), limit(b, capB));
+	}
+
 	Room();
 	Room(unsigned int x_l, unsigned int x_r, unsigned int y_l_t, unsigned int y_r_t, unsigned int y_l_b, unsigned int y_r_b);
 	// move or resize the room, keeping its wall lines (used for containment

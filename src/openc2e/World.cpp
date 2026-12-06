@@ -1607,6 +1607,9 @@ void World::tickClimate() {
 	for (auto& r : rooms)
 		if (r->tempf < 0.0f || (int)std::lround(r->tempf) != r->temp)
 			r->tempf = (float)std::clamp(r->temp, 0, 255); // first step, or a script changed it
+	// (a room's doorways together pass at most this share of its difference
+	// in a step, less where a heat source also pulls: Room::spreadLimit)
+	auto cap = [&](const Room& x) { return 0.9f - 0.5f * (ambientPull + (x.hsrc != 0 ? sourcePull : 0.0f)); };
 	std::vector<float> next(rooms.size());
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
@@ -1614,7 +1617,7 @@ void World::tickClimate() {
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
-			t += spread * (std::min(door.perm, 255) / 255.0f) * (n->tempf - r.tempf);
+			t += spread * Room::spreadLimit(r, cap(r), *n, cap(*n), spread) * (std::min(door.perm, 255) / 255.0f) * (n->tempf - r.tempf);
 		}
 		if (r.hsrc != 0) {
 			float target = ambient + (r.hsrc > 0 ? 30.0f : -30.0f) * std::sqrt((float)std::abs(r.hsrc));
@@ -1684,7 +1687,7 @@ void World::tickPressure() {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
 			float open = std::min(door.perm, 255) / 255.0f;
-			p += spread * open * (n->presf - r.presf);
+			p += spread * Room::spreadLimit(r, 0.85f, *n, 0.85f, spread) * open * (n->presf - r.presf);
 			auto [nx, ny] = middle(*n);
 			float dx = nx - rx, dy = ny - ry;
 			if (wrapWidth > 0 && std::fabs(dx) > wrapWidth / 2) // across the world's seam
@@ -1735,7 +1738,7 @@ void World::tickRadiation() {
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
-			v += spread * (std::min(door.perm, 255) / 255.0f) * (n->radnf - r.radnf);
+			v += spread * Room::spreadLimit(r, 0.85f, *n, 0.85f, spread) * (std::min(door.perm, 255) / 255.0f) * (n->radnf - r.radnf);
 		}
 		v += sourceRate * (float)r.rsrc - loss * r.radnf;
 		next[i] = std::clamp(v, 0.0f, 255.0f);
@@ -1905,7 +1908,7 @@ void World::tickFoodScent() {
 		for (auto& [n, door] : r->getDoors()) {
 			if (door.perm <= 0)
 				continue;
-			r->foodscentnext += spread * (door.perm / 255.0f) * (n->foodscent - r->foodscent);
+			r->foodscentnext += spread * Room::spreadLimit(*r, 0.85f, *n, 0.85f, spread) * (std::min(door.perm, 255) / 255.0f) * (n->foodscent - r->foodscent);
 		}
 	}
 	for (auto& a : agents) {

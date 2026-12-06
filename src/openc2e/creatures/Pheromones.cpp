@@ -732,7 +732,7 @@ void tickSignatures() {
 		for (auto& [nb, door] : r->getDoors()) {
 			if (door.perm <= 0 || !nb || nb->sig.size() != n)
 				continue;
-			const float share = signature.spread * (door.perm / 255.0f);
+			const float share = signature.spread * Room::spreadLimit(*r, 0.85f, *nb, 0.85f, signature.spread) * (std::min(door.perm, 255) / 255.0f);
 			float* out = r->signext.data();
 			const float *here = r->sig.data(), *there = nb->sig.data();
 			for (size_t k = 0; k < n; k++)
@@ -779,9 +779,12 @@ void tick() {
 		for (auto& [nb, door] : r->getDoors()) {
 			if (door.perm <= 0 || nb->scent.size() < n)
 				continue;
-			float open = door.perm / 255.0f;
-			for (size_t c = 0; c < n; c++)
-				r->scentnext[c] += channels[c].spread * open * (nb->scent[c] - r->scent[c]);
+			float open = std::min(door.perm, 255) / 255.0f;
+			const float total = r->openDoorTotal(), totalThere = nb->openDoorTotal(); // (Room::spreadLimit, per channel)
+			for (size_t c = 0; c < n; c++) {
+				const float rate = channels[c].spread, most = rate * std::max(total, totalThere);
+				r->scentnext[c] += rate * (most > 0.85f ? 0.85f / most : 1.0f) * open * (nb->scent[c] - r->scent[c]);
+			}
 		}
 	// laid by creatures and objects
 	std::map<int, std::set<int>> emitted;

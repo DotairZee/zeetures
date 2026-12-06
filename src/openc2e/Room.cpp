@@ -209,4 +209,17 @@ std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> Room::getDoors() {
 	return result;
 }
 
+float Room::openDoorTotal() const {
+	float total = 0.0f;
+	for (auto& kv : doors) {
+		if (kv.second.perm <= 0)
+			continue;
+		std::shared_ptr<Room> other = kv.first.lock();
+		if (!other || other.get() == this)
+			continue;
+		total += std::min(kv.second.perm, 255) / 255.0f;
+	}
+	return total;
+}
+
 /* vim: set noet: */
