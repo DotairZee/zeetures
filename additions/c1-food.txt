@@ -10,11 +10,13 @@
 * in Old Albia--please fix"). What each did in C1, made the C2 way: eaten
 * through C2's eat script (event 12, by pose, so minds know what is
 * edible), with C1's effects in C2's chemicals (C1 numbers its chemicals
-* differently), and C2's food values where C1's food had only starch
-* (cheese gives protein and fat, honey sugar, drinks water). In C2's own
-* object kinds (genus), so minds file them with their like: food 2 6, drink
-* 2 7, dispensers 2 8, nests 2 16 (the beehives), herbs with plants 2 4,
-* and C1's weeds (2 15, all harm of some kind) with C2's bad plants, 2 15.
+* differently), C2's food values where C1's food had only starch (cheese
+* gives protein and fat, honey sugar, drinks water), and C1's own sounds
+* (with the chewing or sipping of C1's own script for a creature eating
+* it). In C2's own object kinds (genus), so minds file them with their
+* like: food 2 6, drink 2 7, dispensers 2 8, nests 2 16 (the beehives),
+* herbs with plants 2 4, and C1's weeds (2 15, all harm of some kind) with
+* C2's bad plants, 2 15.
 *
 * - Cheese (2 6 401, C1 2 6 1): on the shelves and tables C1 put it.
 * - Honey pots (2 6 402, C1 2 6 2): ten helpings; empty, they fill again
@@ -156,32 +158,32 @@ endm
 
 * loose things fall when let go
 scrp 2 6 401 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 scrp 2 6 402 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 scrp 2 6 403 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 scrp 2 6 404 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 scrp 2 7 405 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 scrp 2 7 406 5
-  setv grav 1
+  setv grav 1 snde drop
 endm
 
 * cheese
 scrp 2 6 401 12
-  doif pose eq 2 snde chwp stim writ from 0 255 0 0 37 200 73 80 79 80 74 60 kill ownr endi
+  doif pose eq 2 snde chwc snde chwp stim writ from 0 255 0 0 37 200 73 80 79 80 74 60 kill ownr endi
 endm
 
 * honey: ten helpings
 scrp 2 6 402 12
-  doif pose eq 0 snde chwp stim writ from 0 255 0 0 37 150 70 60 36 20 73 20 subv ov00 1 doif ov00 le 0 pose 2 endi endi
+  doif pose eq 0 snde hony stim writ from 0 255 0 0 37 150 70 60 36 20 73 20 subv ov00 1 doif ov00 le 0 pose 2 endi endi
 endm
 scrp 2 6 402 9
   doif pose eq 2
@@ -211,17 +213,17 @@ endm
 
 * lemons: a little sour
 scrp 2 6 404 12
-  doif pose eq 0 snde chwp stim writ from 0 255 0 0 37 50 36 10 73 50 18 5 kill ownr endi
+  doif pose eq 0 snde chwl snde chwp stim writ from 0 255 0 0 37 50 36 10 73 50 18 5 kill ownr endi
 endm
 
 * the hot drink pot: warming, waking
 scrp 2 7 405 12
-  doif pose eq 1 snde drnk stim writ from 0 255 0 0 38 60 40 20 41 20 97 60 endi
+  doif pose eq 1 snde cofe snde drnk stim writ from 0 255 0 0 38 60 40 20 41 20 97 60 endi
 endm
 
 * cups: five sips
 scrp 2 7 406 12
-  doif pose eq 0 snde drnk stim writ from 0 255 0 0 170 60 20 5 97 50 0 0 subv ov00 1 doif ov00 le 0 pose 1 endi endi
+  doif pose eq 0 snde cofe snde drnk stim writ from 0 255 0 0 170 60 20 5 97 50 0 0 subv ov00 1 doif ov00 le 0 pose 1 endi endi
 endm
 scrp 2 7 406 9
   doif pose eq 1
@@ -235,6 +237,7 @@ endm
 
 * beehives sting a creature that pushes one
 scrp 2 16 407 1
+  snde stng
   setv var0 0
   enum 4 0 0 doif targ eq from setv var0 1 endi next
   doif var0 eq 1 stim writ from 0 255 0 0 18 100 0 0 0 0 0 0 endi
@@ -243,12 +246,12 @@ endm
 
 * the tap drips
 scrp 2 8 408 9
-  anim [1230]
+  anim [1230] over snde drip
 endm
 
 * the food dispenser
 scrp 2 8 409 1
-  anim [0123456789] over pose 0 snde chwp
+  anim [0123456789] snde vend over pose 0 snde chwp
   setv var0 0
   enum 4 0 0 doif targ eq from setv var0 1 endi next
   doif var0 eq 1 stim writ from 0 255 0 0 37 100 36 10 73 100 79 20 endi
@@ -257,39 +260,39 @@ endm
 
 * herbs: C1's remedies
 scrp 2 4 410 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 35 100 37 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 35 100 37 100 73 90 0 0 endi
 endm
 scrp 2 4 411 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 41 100 40 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 41 100 40 100 73 90 0 0 endi
 endm
 scrp 2 4 412 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 30 100 172 10 0 0 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 30 100 172 10 0 0 0 0 endi
 endm
 scrp 2 4 413 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 39 100 38 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 39 100 38 100 73 90 0 0 endi
 endm
 
 * weeds: each does harm of its own kind
 scrp 2 15 414 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 18 100 20 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 18 100 20 100 73 90 0 0 endi
 endm
 scrp 2 15 415 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 24 100 23 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 24 100 23 100 73 90 0 0 endi
 endm
 scrp 2 15 416 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 47 100 172 10 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 47 100 172 10 73 90 0 0 endi
 endm
 scrp 2 15 417 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 233 100 235 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 233 100 235 100 73 90 0 0 endi
 endm
 scrp 2 15 418 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 18 150 22 100 20 100 108 50 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 18 150 22 100 20 100 108 50 endi
 endm
 scrp 2 15 419 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 232 100 234 100 73 90 0 0 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 232 100 234 100 73 90 0 0 endi
 endm
 scrp 2 15 420 12
-  doif pose eq 0 snde chwp pose 1 setv ov01 0 stim writ from 0 255 0 0 232 100 233 100 234 90 235 70 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 232 100 233 100 234 90 235 70 endi
 endm
 
 * herbs and weeds grow back (about 100 s)

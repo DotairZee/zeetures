@@ -19,10 +19,15 @@
 * OV08 which lift (1-9, west to east); OV09 1 just after a load. Activate 1
 * takes it down a stop, activate 2 up a stop. A creature that sets it off
 * is given what C2's own lifts give (stimulus 25, chemical 30). The light
-* (part 2) shows 1 while moving.
+* (part 2) shows which way it is going, as C2's own lifts do: 1 down, 2 up
+* (owner, 2026-12-05: only the down arrow lit, even going up). Its sound
+* is C2's lifts' own, looped while it moves (the engine plays the setting
+* off once, then the running part) and faded as it stops (owner: the sound
+* went on long after the lift had stopped).
 *
 * A caller: OV00 its stop, OV01 its lift. Pressed, it sends its lift to its
-* stop when the lift stands still elsewhere.
+* stop when the lift stands still elsewhere. Its click, pressed and let go,
+* is C1's own.
 enum 3 2 161 kill targ next
 enum 2 2 164 kill targ next
 doif c1ly eq 3
@@ -114,10 +119,11 @@ scrp 3 2 161 9
   endi
   doif ov02 eq 1
     gpas
-    setv ov02 2 snde Lft2
+    setv ov02 2 sndl lft2
+    part 2 pose 1
+    doif ov01 lt ov00 part 2 pose 2 endi
   endi
   doif ov02 eq 2
-    part 2 pose 1
     setv var0 ov04
     doif ov01 eq 1 setv var0 ov05 endi
     doif ov01 eq 2 setv var0 ov06 endi
@@ -145,24 +151,25 @@ scrp 3 2 161 9
       mvto var8 var0
       setv ov00 ov01 setv ov02 0 setv ov03 0
       part 2 pose 0
+      fade
       dpas
     endi
   endi
 endm
 
 scrp 2 2 164 1
-  pose 1 snde ding
+  pose 1 snde butt
   setv var0 ov00 setv var1 ov01
   enum 3 2 161
     doif ov08 eq var1 doif ov02 eq 0 doif ov00 ne var0 setv ov01 var0 setv ov02 1 endi endi endi
   next
-  wait 30 pose 0 setv actv 0
+  wait 30 pose 0 snde butt setv actv 0
 endm
 scrp 2 2 164 2
-  pose 1 snde ding
+  pose 1 snde butt
   setv var0 ov00 setv var1 ov01
   enum 3 2 161
     doif ov08 eq var1 doif ov02 eq 0 doif ov00 ne var0 setv ov01 var0 setv ov02 1 endi endi endi
   next
-  wait 30 pose 0 setv actv 0
+  wait 30 pose 0 snde butt setv actv 0
 endm

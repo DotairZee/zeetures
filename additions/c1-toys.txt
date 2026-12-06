@@ -10,9 +10,11 @@
 * in Old Albia--please fix"). What each did in C1, made the C2 way: in C2's
 * own object kinds (genus) so minds file them with their like, with C1's
 * effects in C2's chemicals (C1 numbers its chemicals differently), C2's
-* physics for what is thrown or dropped, and no sounds (C1's are not in
-* Creatures 2's). C1's own creature-side scripts for these (how a creature
-* plays a harp, say) are not used: C2's creatures have their own.
+* physics for what is thrown or dropped, and C1's own sounds where C1's
+* own script plays them (those not in Creatures 2's the engine finds in the
+* player's own Creatures 1). C1's own creature-side scripts for these (how
+* a creature plays a harp, say) are not used: C2's creatures have their
+* own.
 *
 * - Critters (2 20) and bugs (2 18), moving as C1 moved them: angelfish
 *   (2 20 421) and seahorses (422) swimming to and fro, bees (2 18 423),
@@ -31,10 +33,8 @@
 *   itself (209), and the Grendel mother hanging still (210; owner,
 *   2026-12-04: disabled for now).
 * - Sounds (2 21, invisible): C1's garden (211) and jungle (212) sound
-*   emitters, at C1's places and on C1's random timer (1-20 s), with C2's
-*   own woodland sounds (C1's are not in Creatures 2's): birds by day and an
-*   owl, frogs and insects at night in the garden, as C2's own woods; frogs,
-*   insects and a bird in the jungle.
+*   emitters, at C1's places and on C1's random timer (1-20 s), with C1's
+*   own garden and jungle sounds.
 enum 2 20 0 doif spcs ge 421 doif spcs le 428 kill targ endi endi next
 enum 2 18 423 kill targ next
 enum 2 12 0 doif spcs ge 429 doif spcs le 431 kill targ endi endi next
@@ -77,10 +77,10 @@ doif c1ly eq 3
   inst new: simp y000 8 8 0 0 setv cls2 2 20 427 pose 4 mvto 6599 3370 setv attr 0 bhvr 0 0 mesg writ targ 200 slow
   inst new: simp y000 8 8 0 0 setv cls2 2 20 427 pose 4 mvto 6600 3383 setv attr 0 bhvr 0 0 mesg writ targ 200 slow
   inst new: simp y044 10 0 0 0 setv cls2 2 20 428 pose 4 mvto 966 3147 setv attr 64 bhvr 0 0 anim [0123456789R] tick 50 slow
-  inst new: simp y044 8 15 0 0 setv cls2 2 12 429 pose 4 mvto 2743 3270 setv attr 68 bhvr 0 1 anim [01234567R] tick 50 slow
+  inst new: simp y044 8 15 0 0 setv cls2 2 12 429 pose 4 mvto 2743 3270 setv attr 68 bhvr 0 1 anim [01234567R] sndl stov tick 50 slow
   inst new: simp y046 3 0 4000 0 setv cls2 2 12 430 pose 0 mvto 1257 3388 setv attr 68 bhvr 1 1 slow
-  inst new: simp y009 5 0 0 0 setv cls2 2 12 431 pose 2 mvto 2884 3174 setv attr 64 bhvr 0 0 anim [0022334433220011R] tick 100 slow
-  inst new: simp y009 5 0 0 0 setv cls2 2 12 431 pose 2 mvto 6027 2800 setv attr 64 bhvr 0 0 anim [0022334433220011R] tick 100 slow
+  inst new: simp y009 5 0 0 0 setv cls2 2 12 431 pose 2 mvto 2884 3174 setv attr 64 bhvr 0 0 anim [0022334433220011R] tick 8 slow
+  inst new: simp y009 5 0 0 0 setv cls2 2 12 431 pose 2 mvto 6027 2800 setv attr 64 bhvr 0 0 anim [0022334433220011R] tick 8 slow
   inst new: simp y057 9 0 4500 0 setv cls2 2 13 432 pose 0 mvto 3104 3279 setv attr 199 bhvr 1 33 setv rest 60 slow
   inst new: simp y002 7 0 4500 0 setv cls2 2 13 433 pose 6 mvto 5662 2890 setv attr 199 bhvr 1 33 setv rest 60 slow
   inst new: simp y002 7 0 4500 0 setv cls2 2 13 433 pose 6 mvto 2685 3102 setv attr 199 bhvr 1 33 setv rest 60 slow
@@ -206,34 +206,37 @@ scrp 2 12 429 0
 endm
 * the shower: a pull turns it on or off; warm and refreshing under it
 scrp 2 12 430 1
-  doif pose eq 0 anim [12R] tick 25 else pose 0 tick 0 endi
+  doif pose eq 0 sndl show anim [12R] tick 25 else stpc pose 0 tick 0 endi
   setv actv 0
 endm
 scrp 2 12 430 0
-  pose 0 tick 0 setv actv 0
+  stpc pose 0 tick 0 setv actv 0
 endm
 scrp 2 12 430 9
   stim tact 0 255 0 0 22 10 38 10 40 10 36 10
 endm
-* cuckoo clocks: calming
+* cuckoo clocks: calming; a tick at each end of the swing (every 8 ticks),
+* the stimulus every 12th (OV00 counts)
 scrp 2 12 431 9
-  stim sign 5 255 0 0 46 5 7 5 0 0 0 0
+  snde tick
+  addv ov00 1
+  doif ov00 ge 12 setv ov00 0 stim sign 5 255 0 0 46 5 7 5 0 0 0 0 endi
 endm
 
 * ---- toys (OV00 1 while carried)
 
 * carried things: picked up, let go (they fall: C2 starts no fall on a drop)
 scrp 2 13 432 4
-  setv ov00 1
+  setv ov00 1 fade
 endm
 scrp 2 13 432 5
-  setv ov00 0 setv grav 1
+  setv ov00 0 setv grav 1 snde drop
 endm
 scrp 2 13 433 4
   setv ov00 1
 endm
 scrp 2 13 433 5
-  setv ov00 0 setv grav 1
+  setv ov00 0 setv grav 1 snde boun
 endm
 scrp 2 13 435 4
   setv ov00 1
@@ -257,7 +260,7 @@ scrp 2 9 440 4
   setv ov00 1
 endm
 scrp 2 9 440 5
-  setv ov00 0 setv grav 1
+  setv ov00 0 setv grav 1 snde drop
 endm
 
 * the spinning top
@@ -267,11 +270,11 @@ scrp 2 13 432 1
     stim writ from 0 255 0 0 36 60 45 60 23 10 0 0
     stim shou 100 255 60 0 0 0 0 0 0 0 0 0
     rndv var0 0 1 mulv var0 12 subv var0 6 setv velx var0
-    anim [01234567R] wait 40
+    anim [01234567R] sndc top1 wait 40
     anim [0011223344556677] over pose 0
     unlk
   endi
-  setv actv 0
+  fade setv actv 0
 endm
 * balls: thrown up, bouncing
 scrp 2 13 433 1
@@ -279,9 +282,13 @@ scrp 2 13 433 1
     stim writ from 0 255 0 0 36 60 45 60 23 10 0 0
     stim shou 100 255 30 0 0 0 0 0 0 0 0 0
     rndv var0 -5 5 setv velx var0 setv vely -12
-    anim [60R] setv ov01 0 tick 5
+    anim [60R] snde boun setv ov01 0 tick 5
   endi
   setv actv 0
+endm
+* a bounce on the floor (_P1_ 3)
+scrp 2 13 433 6
+  doif _p1_ eq 3 snde boun endi
 endm
 scrp 2 13 433 9
   addv ov01 1
@@ -291,16 +298,16 @@ endm
 * the radio
 scrp 2 13 434 1
   stim shou 10 255 0 4 41 10 45 10 0 0 0 0
-  anim [001122332211001122332211] over
-  wait 50 pose 0 setv actv 0
+  anim [001122332211001122332211] over sndc radi
+  wait 50 pose 0 fade setv actv 0
 endm
 * the wind-up helicopter: wound, up, and down again
 scrp 2 13 435 1
   doif ov00 eq 0
     lock
-    anim [012] over
+    anim [012] over snde phel
     rndv var0 5 10 wait var0
-    anim [123] over anim [45]
+    anim [123] over anim [45] snde heli
     stim shou 100 255 60 0 36 60 45 60 27 40 0 0
     setv vely -18
     wait 20
@@ -316,12 +323,12 @@ scrp 2 13 436 1
     rndv var0 5 10 wait var0
     rndv var1 1 4
     reps var1
-      stim shou 10 255 64 4 0 0 0 0 0 0 0 0
+      sndl sqek stim shou 10 255 64 4 0 0 0 0 0 0 0 0
       anim [0123R] reps 32 doif obst 0 gt 4 mvby -2 0 endi repe
-      stim shou 10 255 64 4 0 0 0 0 0 0 0 0
+      sndl sqek stim shou 10 255 64 4 0 0 0 0 0 0 0 0
       anim [4567R] reps 32 doif obst 1 gt 4 mvby 2 0 endi repe
     repe
-    pose 0
+    pose 0 stpc
     stim writ from 0 255 0 0 36 10 45 10 0 0 0 0
     unlk
   endi
@@ -332,7 +339,7 @@ scrp 2 13 437 1
   doif ov00 eq 0
     doif pose eq 0
       rndv var0 10 20 wait var0
-      anim [0123454545]
+      anim [0123454545] snde jack
       stim shou 10 255 0 0 41 5 36 10 45 10 27 10
     else
       anim [6780]
@@ -351,7 +358,7 @@ endm
 scrp 2 9 438 1
   setv var0 posl
   targ from setv var1 posl targ ownr
-  doif var1 lt var0 anim [9876543210] else anim [0123456789] endi
+  doif var1 lt var0 anim [9876543210] snde hrpd else anim [0123456789] snde hrpu endi
   setv var9 0 enum 4 0 0 doif targ eq from setv var9 1 endi next
   doif var9 eq 1 stim writ from 10 255 0 0 45 20 36 10 0 0 0 0 endi
   stim shou 10 255 0 0 45 5 36 5 0 0 0 0
@@ -359,6 +366,7 @@ scrp 2 9 438 1
 endm
 * the drum
 scrp 2 9 439 1
+  snde drm1
   setv var9 0 enum 4 0 0 doif targ eq from setv var9 1 endi next
   doif var9 eq 1 stim writ from 10 255 0 0 45 5 36 5 23 5 0 0 endi
   stim shou 10 255 0 4 45 5 36 5 0 0 0 0
@@ -369,53 +377,47 @@ scrp 2 9 440 1
   setv var9 0 enum 4 0 0 doif targ eq from setv var9 1 endi next
   doif var9 eq 1 stim writ from 10 255 0 0 45 5 36 5 0 0 0 0 endi
   targ from setv var0 posl targ ownr
-  doif var0 lt posl pose 2 endi
+  doif var0 lt posl pose 2 sndc trm2 else sndc trm1 endi
   setv actv 0
 endm
 scrp 2 9 440 2
   setv var9 0 enum 4 0 0 doif targ eq from setv var9 1 endi next
   doif var9 eq 1 stim writ from 10 255 0 0 45 5 0 0 0 0 0 0 endi
   targ from setv var0 posl targ ownr
-  doif var0 lt posl pose 2 endi
+  doif var0 lt posl pose 2 sndc trm2 else sndc trm1 endi
   setv actv 0
 endm
 * the barrel organ: plays for a while
 scrp 2 9 441 1
-  anim [012345R]
+  anim [012345R] sndl pian
   stim shou 10 255 0 0 45 5 36 5 40 5 0 0
-  wait 100 pose 0 setv actv 0
+  wait 100 pose 0 fade setv actv 0
 endm
-* the jukebox's record
+* the jukebox's record: its music, looped, stops after as long as the
+* barrel organ plays (C1's played on until stopped, which nothing does here)
 scrp 2 9 442 1
   anim [12345670]
   stim shou 10 255 0 0 45 5 36 5 40 5 0 0
   setv actv 0
+  wait 10 sndl radi
+  wait 100 stpc
 endm
 
-* ---- sounds (C1's emitters, with C2's own sounds; message 9, the timer)
+* ---- sounds (C1's emitters, with C1's own sounds; message 9, the timer)
 
-* the garden: birds by day, an owl, frogs and insects at night (TMOD 4)
+* the garden
 scrp 2 21 211 9
-  doif tmod ne 4
-    rndv var0 0 3
-    doif var0 eq 0 snde brd1 endi
-    doif var0 eq 1 snde brd2 endi
-    doif var0 eq 2 snde brd3 endi
-    doif var0 eq 3 snde brd4 endi
-  else
-    rndv var0 0 2
-    doif var0 eq 0 snde owl1 endi
-    doif var0 eq 1 snde frog endi
-    doif var0 eq 2 snde bug1 endi
-  endi
+  rndv var0 0 2
+  doif var0 eq 0 snde gar1 endi
+  doif var0 eq 1 snde gar2 endi
+  doif var0 eq 2 snde gar3 endi
   rndv var1 10 200 tick var1
 endm
-* the jungle: frogs, insects and a bird
+* the jungle
 scrp 2 21 212 9
-  rndv var0 0 3
-  doif var0 eq 0 snde bug1 endi
-  doif var0 eq 1 snde frog endi
-  doif var0 eq 2 snde bug2 endi
-  doif var0 eq 3 snde brd5 endi
+  rndv var0 0 2
+  doif var0 eq 0 snde jun1 endi
+  doif var0 eq 1 snde jun2 endi
+  doif var0 eq 2 snde jun3 endi
   rndv var1 10 200 tick var1
 endm

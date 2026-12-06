@@ -18,6 +18,7 @@
 
 #include <SDL3/SDL_filesystem.h>
 
+#include "C1Layer.h"
 #include "Engine.h"
 #include "madeart/MadeArt.h"
 #include "World.h"
@@ -260,6 +261,18 @@ fs::path findSoundFile(fs::path path) {
 		fs::path ours = case_insensitive_filesystem::canonical(zeeturesArtDirectory() / path.filename(), ec);
 		if (!ec && fs::exists(ours, ec))
 			return ours;
+	}
+	// Old Albia's objects play their C1 sounds (the harp, drum, trumpet,
+	// jukebox and the rest), which C2's Sounds folder mostly lacks: those come
+	// from the player's own Creatures 1 folder, the one Old Albia is drawn
+	// from, and nothing is bundled (owner, 2026-12-05: "do an audit on the
+	// sound effects of all objects--many are not producing any, such as the
+	// trumpet, harp, drums, and jukebox")
+	if (found.empty() && engine.version == 2 && !C1Layer::folder().empty()) {
+		std::error_code ec;
+		fs::path theirs = case_insensitive_filesystem::canonical(C1Layer::folder() / "Sounds" / path.filename(), ec);
+		if (!ec && fs::exists(theirs, ec))
+			return theirs;
 	}
 	return found;
 }

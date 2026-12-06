@@ -198,11 +198,12 @@ scrp 2 21 150 1
   * C1's lift buttons: down (activate 1) below, up (activate 2) above
   spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 1 setv ov01 0 setv ov02 0 setv ov03 0
-  part 2 pose 1
+  * (rising: the up light, 2, and C2's lift sound looped until it is up)
+  part 2 pose 2
   mvto 4260 2410
   tick 1
   slow
-  snde Lft2
+  sndl lft2
   loop
     inst
     enum 3 2 160
@@ -216,7 +217,7 @@ scrp 2 21 150 1
     slow
     wait 1
   untl var1 le 8
-  enum 3 2 160 mvto 4260 2097 setv ov00 0 part 2 pose 0 next
+  enum 3 2 160 mvto 4260 2097 setv ov00 0 part 2 pose 0 fade next
   * a hatch flips up left of the shaft, and a caller rises from it, its
   * post down to the hole's lower edge (behind creatures, as the lift and
   * the arch: owner, 2026-12-04)
@@ -282,10 +283,14 @@ scrp 3 2 160 9
   endi
   doif ov02 eq 1
     gpas
-    setv ov02 2 snde Lft2
+    * (the light the way it goes, 1 down to the deck, 2 up to the bank;
+    * the sound looped while it moves and faded as it stops: owner,
+    * 2026-12-05)
+    setv ov02 2 sndl lft2
+    part 2 pose 1
+    doif ov01 eq 0 part 2 pose 2 endi
   endi
   doif ov02 eq 2
-    part 2 pose 1
     setv var0 2097
     doif ov01 eq 1 setv var0 2776 endi
     setv var1 var0 subv var1 post
@@ -309,6 +314,7 @@ scrp 3 2 160 9
       mvto 4260 var0
       setv ov00 ov01 setv ov02 0 setv ov03 0
       part 2 pose 0
+      fade
       dpas
     endi
   endi

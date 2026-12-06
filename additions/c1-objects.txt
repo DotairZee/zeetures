@@ -11,7 +11,10 @@
 * waterfall, flames, waves, drips, bunting, windsock, lighthouse lamp; here
 * 2 21 201-208), animated as C1 animates them. All invisible to creatures
 * (attr 16), as in C1. Planes as C1's: creatures are at 1500 in both games.
-* C1's sounds for them are not played (they are not in Creatures 2's).
+* With C1's own sounds, as C1's own script plays them: the bunting's and
+* windsock's flapping, looped, and the waves' sea sounds on a random timer
+* (those not in Creatures 2's the engine finds in the player's own
+* Creatures 1).
 enum 2 21 0 doif spcs ge 200 doif spcs le 208 kill targ endi endi next
 doif c1ly eq 3
   inst new: simp y015 1 0 9000 0 setv cls2 2 21 200 setv attr 16 mvto 2802 2995 slow
@@ -158,32 +161,32 @@ doif c1ly eq 3
   inst new: simp y013 5 0 1 0 setv cls2 2 21 205 setv attr 16 pose 4 anim [01234R] mvto 6077 3307 slow
   inst new: simp y013 5 0 1 0 setv cls2 2 21 205 setv attr 16 pose 1 anim [01234R] mvto 5890 3514 slow
   inst new: simp y037 8 0 0 0 setv cls2 2 21 208 setv attr 16 pose 3 anim [01234567R] mvto 2782 2921 slow
-  inst new: simp y000 26 16 0 0 setv cls2 2 21 207 setv attr 16 pose 4 anim [01234567R] mvto 892 2581 slow
-  inst new: simp y016 5 0 4000 0 setv cls2 2 21 206 setv attr 16 pose 4 anim [01234R] mvto 4362 2765 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 668 3080 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 3 anim [67012345R] mvto 616 3080 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 488 3081 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 362 3081 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 235 3081 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 108 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 8332 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 8204 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 8077 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7949 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7823 3082 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 7203 3089 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 7105 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 6978 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 6851 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6724 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] mvto 6596 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6468 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6340 3088 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 1 anim [23456701R] mvto 6213 3087 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 6253 3361 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 6125 3362 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] mvto 7114 3321 slow
-  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] mvto 7242 3320 slow
+  inst new: simp y000 26 16 0 0 setv cls2 2 21 207 setv attr 16 pose 4 anim [01234567R] sndl flag mvto 892 2581 slow
+  inst new: simp y016 5 0 4000 0 setv cls2 2 21 206 setv attr 16 pose 4 anim [01234R] sndl flag mvto 4362 2765 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 50 mvto 668 3080 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 3 anim [67012345R] tick 65 mvto 616 3080 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 80 mvto 488 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 95 mvto 362 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 110 mvto 235 3081 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] tick 125 mvto 108 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] tick 140 mvto 8332 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 155 mvto 8204 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 170 mvto 8077 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 185 mvto 7949 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 200 mvto 7823 3082 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] tick 215 mvto 7203 3089 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] tick 230 mvto 7105 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] tick 245 mvto 6978 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] tick 260 mvto 6851 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 275 mvto 6724 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 5 anim [23456701R] tick 290 mvto 6596 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 305 mvto 6468 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 320 mvto 6340 3088 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 1 anim [23456701R] tick 335 mvto 6213 3087 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 350 mvto 6253 3361 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] tick 365 mvto 6125 3362 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 2 anim [45670123R] tick 380 mvto 7114 3321 slow
+  inst new: simp y065 9 0 8500 0 setv cls2 2 21 204 setv attr 16 pose 7 anim [67012345R] tick 395 mvto 7242 3320 slow
   inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5298 3353 slow
   inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5134 3354 slow
   inst new: simp y017 4 0 50 0 setv cls2 2 21 203 setv attr 16 pose 1 anim [0123R] mvto 5053 3352 slow
@@ -191,3 +194,13 @@ doif c1ly eq 3
   inst new: simp y014 8 0 0 0 setv cls2 2 21 202 setv attr 16 pose 5 anim [01234567R] mvto 1636 2994 slow
   inst new: simp y056 4 0 250 0 setv cls2 2 21 201 setv attr 16 pose 0 anim [0123R] mvto 2904 3009 slow
 endi
+
+* the waves: one of C1's sea sounds now and then (every 5-40 s)
+scrp 2 21 204 9
+  rndv var0 0 3
+  doif var0 eq 0 sndc wav1 endi
+  doif var0 eq 1 sndc wav2 endi
+  doif var0 eq 2 sndc oce1 endi
+  doif var0 eq 3 sndc oce2 endi
+  rndv var1 50 400 tick var1
+endm

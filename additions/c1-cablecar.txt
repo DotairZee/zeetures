@@ -177,7 +177,7 @@ scrp 3 6 160 9
       * riders out, and back in 30 s
       part 2 pose 2 part 3 pose 1 part 4 pose 1
       part 0
-      stpc
+      fade
       setv ov00 ov01 setv ov02 0 setv ov04 300
       doif ov00 eq 1 door 1900 1028 255 endi
       dpas
