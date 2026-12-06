@@ -54,7 +54,8 @@ namespace HandMovable {
 // flytrap, aubergines, the mushroom pot plant; Old Albia's herbs and weeds),
 // as do the gene lab's splicer (3 10 1-7, its console 2 2 21) and the
 // domed lab's power switch and screens (3 10 8-11), built into the labs, the
-// wind socks (2 9 6) and the stone head (2 9 31); the ant nest, the
+// wind socks (2 9 6), the stone head (2 9 31) and the fishing rod (2 9 13,
+// its line 2 9 14); the ant nest, the
 // beehives, the doghouse and the add-ons' own fixed objects move.
 struct Kind {
 	int family, genus, from, to; // species from..to
@@ -70,7 +71,6 @@ static const Kind kinds[] = {
 	{2, 9, 3, 3},
 	{2, 9, 5, 5},
 	{2, 9, 23, 23},
-	{2, 9, 13, 13}, // the fishing rod (its line with it, below)
 	{2, 13, 8, 8}, // the punch ball
 	{2, 13, 15, 16}, // the triangle, the drums
 	{2, 16, 1, 1}, // the ant nest (its ants find it by kind, wherever it is)
@@ -104,7 +104,6 @@ static const Piece pieces[] = {
 	{3, 4, 402, 2, 21, 213}, // Old Albia's projector: the owner's portrait on its screen
 	{3, 10, 12, 2, 1, 49}, // the medicine maker: its tap
 	{3, 10, 12, 2, 1, 50}, // and its button
-	{2, 9, 13, 2, 9, 14}, // the fishing rod: its line
 	{2, 9, 442, 2, 21, 209}, // Old Albia's jukebox: its record (the hand's grip) and the jukebox
 	{2, 9, 11, 2, 9, 11}, // the doghouse: its other piece (the house, or its front post)
 };
