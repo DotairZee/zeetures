@@ -1033,15 +1033,27 @@ static MadeArt::Register s_earthArt("zc1e", [] {
 // over the shaft's dark), and from 2 px above the rock's edge down, the
 // ceiling itself (its rim and C1's sky). c1-waydown.txt places it (2 21
 // 161, plane 5) while the layer is open. Made only once the ceiling is.
+// Never missing (owner, 2026-12-05: "my elevator to Old Albia disappeared"):
+// once in the owner's game it could not be made, and c1-waydown.txt, which
+// places it, stopped there, before it made the way down's lift and callers.
+// Whatever stops it now, it comes out clear (the shaft shows as it is) and
+// says why.
 static MadeArt::Register s_shaftFootArt("zc1w", [] {
 	std::vector<MadeArt::Rgba> out;
-	if (!s_ceiling || s_ceiling->images.empty())
-		return out;
-	const Image& ceil = s_ceiling->images[0];
 	const int X0 = 4237, X1 = 4387, Y0 = CEILING_Y0, Y1 = CEILING_Y1, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	auto clear = [&](const char* why) {
+		fmt::print("* C1 layer: zc1w made clear ({})\n", why);
+		out.push_back(MadeArt::Rgba(X1 - X0, Y1 - Y0));
+		return out;
+	};
+	if (!s_ceiling || s_ceiling->images.empty())
+		return clear("no rock ceiling yet");
+	const Image& ceil = s_ceiling->images[0];
+	if (!ceil || ceil.width < X1 || ceil.height < Y1 - Y0)
+		return clear("the rock ceiling is not the size it should be");
 	MadeArt::Rgba bg = MadeArt::backgroundRegion(X0, Y0, X1, T);
 	if (!bg.w)
-		return out;
+		return clear("C2's background could not be read there");
 	auto interp = [](float v, std::initializer_list<float> xs, std::initializer_list<float> ys) {
 		auto xi = xs.begin(), yi = ys.begin();
 		if (v <= *xi)

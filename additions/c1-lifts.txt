@@ -27,31 +27,31 @@ enum 3 2 161 kill targ next
 enum 2 2 164 kill targ next
 doif c1ly eq 3
   * lift 1, x 856: stops 2684, 2844, 3037, 3351 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 2 setv ov01 2 setv ov02 0 setv ov03 0 setv ov04 2684 setv ov05 2844 setv ov06 3037 setv ov07 3351 setv ov08 1 mvto 856 3037 tick 1 slow
   * lift 2, x 1743: stops 2839, 3037 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 1 setv ov01 1 setv ov02 0 setv ov03 0 setv ov04 2839 setv ov05 3037 setv ov06 0 setv ov07 0 setv ov08 2 mvto 1743 3037 tick 1 slow
   * lift 3, x 2064: stops 2839, 3037, 3181, 3347 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 2 setv ov01 2 setv ov02 0 setv ov03 0 setv ov04 2839 setv ov05 3037 setv ov06 3181 setv ov07 3347 setv ov08 3 mvto 2064 3181 tick 1 slow
   * lift 4, x 2444: stops 2988, 3177 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 1 setv ov01 1 setv ov02 0 setv ov03 0 setv ov04 2988 setv ov05 3177 setv ov06 0 setv ov07 0 setv ov08 4 mvto 2444 3177 tick 1 slow
   * lift 5, x 4835: stops 2776, 3177, 3349 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 2 setv ov01 2 setv ov02 0 setv ov03 0 setv ov04 2776 setv ov05 3177 setv ov06 3349 setv ov07 0 setv ov08 5 mvto 4835 3349 tick 1 slow
   * lift 6, x 5181: stops 3177, 3349 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 1 setv ov01 1 setv ov02 0 setv ov03 0 setv ov04 3177 setv ov05 3349 setv ov06 0 setv ov07 0 setv ov08 6 mvto 5181 3349 tick 1 slow
   * lift 7, x 5927: stops 2776, 2914, 3177, 3392 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 3 setv ov01 3 setv ov02 0 setv ov03 0 setv ov04 2776 setv ov05 2914 setv ov06 3177 setv ov07 3392 setv ov08 7 mvto 5927 3392 tick 1 slow
   * lift 8, x 7444: stops 2913, 3134 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 0 setv ov01 0 setv ov02 0 setv ov03 0 setv ov04 2913 setv ov05 3134 setv ov06 0 setv ov07 0 setv ov08 8 mvto 7444 2913 tick 1 slow
   * lift 9, x 7651: stops 2913, 3213, 3345 (its top)
-  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0
+  inst new: vhcl zc1l 7 0 setv cls2 3 2 161 new: part 0 0 0 0 1400 new: part 1 0 0 1 1450 new: part 2 81 71 2 1451 part 0 cabp 1401 cabn 10 30 94 150 setv attr 4 bhvr 0 0 spot 0 80 79 92 96 spot 1 80 70 92 78 knob 3 0 knob 4 1
   setv ov00 1 setv ov01 1 setv ov02 0 setv ov03 0 setv ov04 2913 setv ov05 3213 setv ov06 3345 setv ov07 0 setv ov08 9 mvto 7651 3213 tick 1 slow
   inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 164 setv attr 4 bhvr 1 0 pose 0 setv ov00 0 setv ov01 1 mvto 812 2746 slow
   inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 164 setv attr 4 bhvr 1 0 pose 0 setv ov00 1 setv ov01 1 mvto 965 2904 slow

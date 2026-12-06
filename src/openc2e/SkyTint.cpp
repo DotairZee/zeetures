@@ -434,13 +434,19 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 	uint8_t* o = out.data.data();
 	for (size_t i = 0; i < sky.share.size(); i++) {
 		float sh = sky.share[i];
+		bool c1sky = false;
 		if (under && under->mw == sky.mw && !under->share.empty()) {
 			int cx = int(i % sky.mw), cy = int(i / sky.mw);
 			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
-			if (edge >= 0 && cy * CELL + CELL / 2 >= edge)
+			if (edge >= 0 && cy * CELL + CELL / 2 >= edge) {
 				sh = under->share[cx];
+				c1sky = true;
+			}
 		}
-		if (i < sky.lit.size() && sh > litShare)
+		// (C1's sky keeps none of the light of C2's lamp-lit rooms above it:
+		// the volcano's glow, feathered down past the rock's edge, left a
+		// pale band of sky there at night, owner 2026-12-05)
+		if (!c1sky && i < sky.lit.size() && sh > litShare)
 			sh -= (sh - litShare) * sky.lit[i]; // (a lamp-lit room keeps its light)
 		for (int ch = 0; ch < 3; ch++)
 			o[i * 4 + ch] = (uint8_t)std::lround(std::clamp(1.0f - sh * (1.0f - c[ch]), 0.0f, 1.0f) * 255);

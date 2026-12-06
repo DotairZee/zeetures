@@ -556,6 +556,16 @@ void World::tick() {
 					line += fmt::format(" vehicle cabin {} {} {} {}", v->cabinleft, v->cabintop, v->cabinright, v->cabinbottom);
 				if (auto* cb = dynamic_cast<CallButton*>(a.get()); cb && cb->lift)
 					line += fmt::format(" button {} of lift at ({:.0f},{:.0f})", (int)cb->buttonid, cb->lift->x, cb->lift->y);
+				// its hotspots (SPOT) and what each function uses (KNOB: the
+				// spot, KMSG: message and flags), where set
+				if (auto* c = dynamic_cast<CompoundAgent*>(a.get())) {
+					for (int i = 0; i < 6; i++)
+						if (c->hotspots[i].left != -1)
+							line += fmt::format(" spot {} {} {} {} {}", i, c->hotspots[i].left, c->hotspots[i].top, c->hotspots[i].right, c->hotspots[i].bottom);
+					for (int i = 0; i < 6; i++)
+						if (c->hotspotfunctions[i].hotspot >= 0)
+							line += fmt::format(" knob {} spot {} msg {} mask {}", i, c->hotspotfunctions[i].hotspot, (int)c->hotspotfunctions[i].message, (int)c->hotspotfunctions[i].mask);
+				}
 				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {} attr {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, a->getAttributes(), line, sprites);
 			}
 		}
