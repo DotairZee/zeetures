@@ -793,11 +793,11 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Its genes d
 
 - **Oestrogen, Progesterone, LH, FSH, Gonadotrophin, and Inhibin (105, 108, 110, 111, 107, 109):** a female's cycle. They govern when she is fertile and receptive, Gonadotrophin feeds the egg while she is pregnant, and Progesterone brings on its laying.
 - **Testosterone (106):** keeps a male fertile.
-- **Arousal Potential and Mating Pheramone (114, 115):** a fertile creature makes Arousal Potential; with the Mating Pheramone, made by smelling one of its kind of the other sex, it becomes Sex Drive.
+- **Arousal Potential and Mating Pheromone (114, 115):** a fertile creature makes Arousal Potential; with the Mating Pheromone, made by smelling one of its kind of the other sex, it becomes Sex Drive.
 
 ### Smells
 
-- **Species, Opposite Sex, Parent, Child, and Sibling Pheramone (116, 120, 117, 118, 119):** what a creature smells on others of its kind. A parent's smell calms a baby (less fear, less need for pleasure).
+- **Species, Opposite Sex, Parent, Child, and Sibling Pheromone (116, 120, 117, 118, 119):** what a creature smells on others of its kind. A parent's smell calms a baby (less fear, less need for pleasure).
 - **Norn Smell, grendel smell, and ettin smell (121-123):** what each kind smells like to the others. Zeetures also has scents of its own in the world: see [[Scents]].
 
 ### Poisons and their cures

@@ -56,6 +56,13 @@ const std::vector<std::string>& ChemicalNamesManager::getChemicalNames() {
 				chemical_names[i] = name;
 	for (auto i : irange(256)) {
 		chemical_names[i] = trim(chemical_names[i]);
+		// Creatures 2's own list spells its smells "Pheramone" (Mating, Species,
+		// Opposite Sex, Parent, Child, Sibling); shown spelled right (owner,
+		// 2026-12-05: "it says \"mating pheramone\" as a typo for \"mating
+		// pheromone\"--go find it and correct it!"). Only what is shown: the
+		// game's file is left as it is.
+		for (size_t at; (at = chemical_names[i].find("Pheramone")) != std::string::npos;)
+			chemical_names[i].replace(at, 9, "Pheromone");
 		if (chemical_names[i].empty()) {
 			chemical_names[i] = fmt::format("<{}>", i);
 		}
