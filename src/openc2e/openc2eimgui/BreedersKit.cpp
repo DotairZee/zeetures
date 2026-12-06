@@ -568,7 +568,7 @@ static void AphrodisiacsPage() {
 
 // pictures of body-part files, by file name (first frame or a given frame)
 static Texture breedPicture(const std::string& file, int frame) {
-	auto& frames = KitSprites("Images/" + file);
+	auto& frames = KitPartSprites("Images/" + file);
 	if (frames.empty())
 		return {};
 	return frames[std::min<size_t>(frame, frames.size() - 1)];

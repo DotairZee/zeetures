@@ -356,8 +356,12 @@ Texture KitPicture(const std::string& name) {
 	return t;
 }
 
-const std::vector<Texture>& KitSprites(const std::string& name) {
-	static std::map<std::string, std::vector<Texture>> cache;
+// (ownKey: a creature's body-part picture, whose transparent colour is its
+// file's own, black, as the world draws it; otherwise the top-left pixel's
+// colour, as the kits' applet pictures have it)
+static const std::vector<Texture>& kitSprites(const std::string& name, bool ownKey) {
+	static std::map<std::string, std::vector<Texture>> caches[2];
+	auto& cache = caches[ownKey ? 1 : 0];
 	auto it = cache.find(name);
 	if (it != cache.end())
 		return it->second;
@@ -386,7 +390,29 @@ const std::vector<Texture>& KitSprites(const std::string& name) {
 			return cache[name] = textures;
 		}
 	}
+	if (ownKey) {
+		std::vector<Texture> textures;
+		if (auto path = findMainDirectoryFile(name); !path.empty()) {
+			MultiImage images = ImageUtils::ReadImage(path);
+			for (auto& image : images)
+				textures.push_back(get_backend()->createTextureFromImage(image));
+		}
+		return cache[name] = textures;
+	}
 	return cache[name] = LoadImageWithTransparentTopLeft(name);
+}
+
+const std::vector<Texture>& KitSprites(const std::string& name) {
+	return kitSprites(name, false);
+}
+
+// A creature's body-part picture keeps its file's own transparent colour:
+// the Breeds page took the top-left pixel's, and where a part's art reaches
+// that corner (76 of the game's 1,184 part files at the picture facing the
+// camera, most of them Ron's and Forest's) the background showed black and
+// one of the art's colours showed through (owner, 2026-12-05)
+const std::vector<Texture>& KitPartSprites(const std::string& name) {
+	return kitSprites(name, true);
 }
 
 Agent* KitCreatureAgent() {
