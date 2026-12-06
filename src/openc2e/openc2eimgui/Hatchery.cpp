@@ -1519,7 +1519,9 @@ static void TestLineup() {
 				}
 			}
 		a->velx = a->vely = 0;
-		where += fmt::format(" {:.0f},{:.0f}+{}x{}", a->x, a->y, a->getWidth(), a->getHeight());
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()); sc && devenv("OPENC2E_REPORT_GAITS"))
+			sc->reportGaits(); // (every walk of its genome, worked out: SkeletalCreature::reportGaits)
+		where += fmt::format(" {:.0f},{:.0f}+{}x{} (unid {})", a->x, a->y, a->getWidth(), a->getHeight(), a->getUNID());
 	}
 	if (const char* shot = devenv("OPENC2E_LINEUP_SHOT")) {
 		int sx, sy;

@@ -573,7 +573,8 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 				float ryoung = referencePartSize(*p, g, foundstage), rgrown = referencePartSize(*p, g, adult);
 				if (young <= 0 || grown <= 0 || ryoung <= 0 || rgrown <= 0)
 					continue;
-				if (char q = partner(*p)) {
+				static const bool unpaired = devenv("OPENC2E_PROPORTION_UNPAIRED") != nullptr; // (each part alone, as before: to compare)
+				if (char q = unpaired ? '\0' : partner(*p)) {
 					float qyoung = partSetSize(q, species, female, foundstage, breed), qgrown = partSetSize(q, species, female, adult, breed);
 					float qryoung = referencePartSize(q, g, foundstage), qrgrown = referencePartSize(q, g, adult);
 					if (qyoung > 0 && qgrown > 0 && qryoung > 0 && qrgrown > 0) {
@@ -1094,6 +1095,12 @@ void SkeletalCreature::recalculateSkeleton() {
 	int leftfoot = attachmentY(11, 1);
 	int rightfoot = attachmentY(12, 1);
 	downfoot_left = (rightfoot < leftfoot);
+	// (C2, a step of a walk: the foot that walks on, when the lower one
+	// would pull the body back; readWalkCycle. OPENC2E_NO_STANCE_FIX to
+	// compare.)
+	static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
+	if (engine.version == 2 && gaitStep >= 0 && !noStance && readWalkCycle() && gaitStep < walkCycle.size && walkCycle.stance[gaitStep])
+		downfoot_left = walkCycle.stance[gaitStep] == 11;
 
 	calculated = true;
 	int orig_footpart = (downfoot_left ? 11 : 12);
@@ -1829,6 +1836,7 @@ void SkeletalCreature::tick() {
 				snapDownFoot();
 			else
 				downfootroom.reset();
+			watchWalk("snap");
 		}
 		glideSettle();
 		return;
@@ -1927,15 +1935,21 @@ void SkeletalCreature::tick() {
 		downfootroom.reset();
 	glideSettle();
 
-	// developer aid: OPENC2E_WATCH_WALK prints, each tick a creature walks,
-	// where it is, which way it faces, its body and leg frames, which foot
-	// is down and where, and how many wall bumps it has had
-	if (static const bool watchWalk = devenv("OPENC2E_WATCH_WALK") != nullptr; watchWalk && walking) {
-		const int fp = downfoot_left ? 11 : 12;
-		fmt::print("* WATCH WALK2 t{} unid {} dir {} body {} legs {},{},{} {},{},{} x {:.1f} foot {} {:.1f},{:.1f} walled {} room {}\n", world.tickcount, unid,
-			posedirection, pose[0], pose[2], pose[7], pose[11], pose[3], pose[8], pose[12], x, downfoot_left ? "L" : "R",
-			x + attachmentX(fp, 1), y + attachmentY(fp, 1), walledCount, downfootroom ? (int)downfootroom->id : -1);
-	}
+	watchWalk("snap");
+}
+
+// developer aid: OPENC2E_WATCH_WALK prints, while a creature walks, after
+// each pose change ("pose") and each tick's foot snapping ("snap"): which
+// way it faces, its life stage and sex, its body and leg frames, which
+// foot is down, x, both feet's heights, and how many wall bumps it has had
+void SkeletalCreature::watchWalk(const char* when) {
+	static const bool on = devenv("OPENC2E_WATCH_WALK") != nullptr;
+	if (!on || !walking || engine.version != 2)
+		return;
+	const int fp = downfoot_left ? 11 : 12;
+	fmt::print("* WATCH WALK2 t{} unid {} {} dir {} stage {} {} body {} legs {},{},{} {},{},{} x {:.1f} foot {} {:.1f},{:.1f} feet {} {} walled {} bodyx {:.1f}\n", world.tickcount, unid, when,
+		posedirection, (int)creature->getStage(), creature->isFemale() ? "f" : "m", pose[0], pose[2], pose[7], pose[11], pose[3], pose[8], pose[12], x,
+		downfoot_left ? "L" : "R", x + attachmentX(fp, 1), y + attachmentY(fp, 1), attachmentY(11, 1), attachmentY(12, 1), walledCount, x + partx[0] + adjustx + att[0].attachments[pose[0]][0]);
 }
 
 void SkeletalCreature::physicsTick() {
@@ -2113,6 +2127,7 @@ bool SkeletalCreature::walkSteps(float share) {
 		// (how many ticks until the next: it is drawn taking that long)
 		nextStepIn = pace > 0.01f ? std::max(1.0f, std::ceil((1.0f - paceCredit) / pace)) * 2.0f * share : 2.0f;
 		gaitTick();
+		watchWalk("pose");
 		stepTiredness();
 		BrainOrgan::stepped(creature); // (exercise: BrainOrgan.h)
 		stepped = true;
@@ -2145,7 +2160,9 @@ void SkeletalCreature::gaitTick() {
 		// round and walked east (2026-11-22).
 		if (engine.version == 2 && (p[0] == '2' || p[0] == '3'))
 			p[0] = '?';
+		gaitStep = (int)gaiti;
 		setPose(p);
+		gaitStep = -1;
 	}
 
 	gaiti++;

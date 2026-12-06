@@ -97,8 +97,17 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		creatureGaitGene* gene = nullptr;
 		unsigned int dir = 0;
 		int size = 0;
+		bool usable = false; // built from the poses (not for a gait it cannot read, or facing in or out)
 		float even[8] = {};
+		int stance[8] = {}; // the foot to keep planted from each pose to the next: 11 left, 12 right, 0 the lower
+		float step[8] = {}; // how far the body moves (east +) from each pose to the next
+		float lowerStep[8] = {}; // ... forward, were the lower foot planted
+		float otherStep[8] = {}; // ... forward, were the higher foot planted
+		float heights[8] = {}; // how far apart the feet are in height at each pose
 	} walkCycle;
+	WalkCycle walkCycleOf(creatureGaitGene* gene, unsigned int dir, bool stanceFix) const;
+	bool readWalkCycle(); // walkCycle, built for the current gait and facing; false if it cannot be
+	int gaitStep = -1; // the step of the gait whose pose is being set (gaitTick), else -1
 	float evenWalk();
 	float evenNow() const;
 	void glideBegin(); // the pose has changed, the skeleton has not yet
@@ -119,6 +128,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static float stagePace(int stage);
 	float nextStepIn = 0; // while a walk's step is taken: ticks until its next (0: not a step)
 	bool walkSteps(float share);
+	void watchWalk(const char* when); // developer aid (OPENC2E_WATCH_WALK)
+
+  public:
+	void reportGaits(); // developer aid (OPENC2E_REPORT_GAITS)
+
+  protected:
 	void stepTiredness();
 	creatureGaitGene* gaitgene;
 
