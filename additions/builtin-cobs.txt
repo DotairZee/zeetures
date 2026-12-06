@@ -14,8 +14,9 @@ Fishing Rod Update
 Death Update
 # mushrooms count as fruit (Home already has this)
 Fungi Update
-# more food
-Cheese
+# more food (Cheese, a wedge dropped by the incubator at each load, left the
+# list 2026-12-05: the owner's playtester found them piling up there; C2's
+# cheese machine under the incubator still makes cheese)
 Aubergine Plant
 # Bony grendels mate like norns (Boney Grendels pack; owner, 2026-11-10:
 # Bony grendels are part of every world, see grendels.cos)

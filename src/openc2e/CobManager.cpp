@@ -349,6 +349,24 @@ static std::string c2AgentCaos(const std::filesystem::path& filename, const std:
 	return idata;
 }
 
+bool CobManager::installOnlyAdds(const CobFileInfo& info) {
+	if (engine.version != 2)
+		return false;
+	try {
+		c2cobfile cobfile(info.filename);
+		auto block = find_if(cobfile.blocks, [&](auto& b) {
+			return b->type == "agnt" && cobAgentBlock(b).name == info.name;
+		});
+		if (!block)
+			return false;
+		std::string s = cobAgentBlock(*block).installscript;
+		std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+		return s.find("new:") != std::string::npos && s.find("kill") == std::string::npos;
+	} catch (std::exception&) {
+		return false;
+	}
+}
+
 // the scripts of a C2 COB agent, one per entry (no install script)
 static std::vector<std::string> c2AgentScripts(const std::filesystem::path& filename, const std::string& name) {
 	c2cobfile cobfile(filename);

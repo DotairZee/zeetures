@@ -47,6 +47,10 @@ class CobManager {
 	// become like built-in ones: no longer saved with the world (the
 	// built-in list makes them anew at each load). Returns how many.
 	static int adoptHandAdded(const std::string& name);
+	// C2: whether the install script of the COB agent only adds objects
+	// (makes some and kills none), so a built-in one would leave another
+	// set at each load if what it made were kept
+	static bool installOnlyAdds(const CobFileInfo& info);
 	Image getPicture(const CobFileInfo& info);
 	// byHand: added from the Agent Injector, so the objects it makes are
 	// saved with the world and its scripts installed again at each load

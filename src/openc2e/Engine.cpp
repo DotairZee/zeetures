@@ -803,16 +803,21 @@ void Engine::update() {
 			if (n && world.tickcount == (unsigned int)n) {
 				// (",creature": at the middle of the first creature, wherever it
 				// has walked to)
-				// (",agent:F:G:S": at the middle of the first such agent)
-				int af = 4, ag = -1, as = -1;
+				// (",agent:F:G:S": at the middle of the first such agent;
+				// ",agent:F:G:S@DX:DY": DX, DY from its top left, for a
+				// button on a vehicle that is moving)
+				int af = 4, ag = -1, as = -1, odx = -1, ody = -1;
 				bool aimed = seg.find("creature") != std::string::npos;
-				if (size_t at = seg.find("agent:"); at != std::string::npos)
+				if (size_t at = seg.find("agent:"); at != std::string::npos) {
 					aimed = sscanf(seg.c_str() + at, "agent:%d:%d:%d", &af, &ag, &as) == 3;
+					if (size_t o = seg.find('@', at); o != std::string::npos && sscanf(seg.c_str() + o, "@%d:%d", &odx, &ody) != 2)
+						odx = ody = -1;
+				}
 				if (aimed)
 					for (auto& a : world.agents)
 						if (a && a->family == af && (ag < 0 || a->genus == ag) && (as < 0 || a->species == as) && !a->carriedby) {
-							cx = (int)(a->x + a->getWidth() / 2);
-							cy = (int)(a->y + a->getHeight() / 2);
+							cx = (int)(a->x + (odx >= 0 ? odx : a->getWidth() / 2));
+							cy = (int)(a->y + (ody >= 0 ? ody : a->getHeight() / 2));
 							break;
 						}
 				int prevsel = world.selectedcreature ? (int)world.selectedcreature->genus : -1;
@@ -3314,10 +3319,21 @@ bool Engine::initialSetup() {
 					fmt::print("* Built-in object \"{}\": {} added by hand already here, kept as the built-in ones\n", name, n);
 					continue;
 				}
+				// one whose install only adds (the Aubergine Plant's four
+				// plants) makes its objects as the additions do, made anew at
+				// each load and not saved: kept as objects made during play,
+				// each load left another set (owner, 2026-12-05: "cheese is
+				// auto-spawning in the incubator area"). One that kills its
+				// old objects first and puts new ones in their place (the toy
+				// car) is left as it was: its place is the saved object's.
+				bool addsOnly = CobManager::installOnlyAdds(*it);
 				try {
+					creatingAdditions = addsOnly;
 					cobs.inject(*it);
-					fmt::print("* Built-in object \"{}\" injected\n", name);
+					creatingAdditions = false;
+					fmt::print("* Built-in object \"{}\" injected{}\n", name, addsOnly ? " (made anew each load)" : "");
 				} catch (std::exception& e) {
+					creatingAdditions = false;
 					fmt::print("* Built-in object \"{}\" failed: {}\n", name, e.what());
 				}
 			}
