@@ -1529,7 +1529,8 @@ static void TestLineup() {
 		}
 	}
 	fmt::print("* Lineup: {} ({}) at stages {}-{}{}; creatures at{}\n", BreedLabel(*found), sex, first, last, err.empty() ? "" : ": " + err, where);
-	pauseAt = (int)world.tickcount; // at once: posed, nothing to settle
+	// (OPENC2E_LINEUP_FREE: not paused, so they go about their lives)
+	pauseAt = devenv("OPENC2E_LINEUP_FREE") ? -2 : (int)world.tickcount; // at once: posed, nothing to settle
 }
 
 void LoadHatchery() {
