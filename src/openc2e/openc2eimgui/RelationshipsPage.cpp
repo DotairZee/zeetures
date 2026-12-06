@@ -127,7 +127,9 @@ void RelationshipsPage() {
 		return true;
 	}();
 	(void)testView;
-	const float size = 360, R = 150, rIn = 46, rRim = 168;
+	// a quarter smaller than it was (owner, 2026-12-05: "this tab is too
+	// tall. maybe shrink the chart down a bit?")
+	const float size = 270, R = 112, rIn = 34, rRim = 126;
 	const float left = ImGui::GetCursorPosX(); // the words below start at the left
 	KitCenterNext(size + 40); // the map in the middle of the window
 	ImGui::BeginChild("relmapview", ImVec2(size + 40, size + 20), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
@@ -167,7 +169,7 @@ void RelationshipsPage() {
 		pan = ImVec2(0, 0); // (at full view, nothing to move)
 	auto at = [&](ImVec2 p) { return ImVec2(base.x + pan.x + (p.x - base.x) * zoom, base.y + pan.y + (p.y - base.y) * zoom); };
 	const ImVec2 center = at(base);
-	const float dot = 8.0f * std::min(zoom, 2.0f);
+	const float dot = 6.0f * std::min(zoom, 2.0f);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddCircle(center, R * zoom, IM_COL32(120, 120, 120, 60), 64, 1.0f);
 	dl->AddCircle(center, rRim * zoom, IM_COL32(120, 120, 120, 40), 64, 1.0f);
@@ -232,7 +234,7 @@ void RelationshipsPage() {
 		dl->AddCircleFilled(p, dot, IM_COL32(235, 235, 225, 255));
 		dl->AddCircle(p, dot, feared ? IM_COL32(170, 60, 200, 255) : feelingColor(r.mine), 16, feared ? 3.0f : 2.0f);
 		if (r.mine && r.mine->mate)
-			dl->AddCircle(p, dot + 4, IM_COL32(240, 90, 150, 255), 16, 2.0f);
+			dl->AddCircle(p, dot + 3, IM_COL32(240, 90, 150, 255), 16, 2.0f);
 		ImVec2 mouse = io.MousePos;
 		if (overMap && !dragging && std::hypot(mouse.x - p.x, mouse.y - p.y) < dot + 3)
 			hovered = (int)i;
@@ -249,9 +251,9 @@ void RelationshipsPage() {
 		dl->AddRectFilled(ImVec2(tp.x - 2, tp.y), ImVec2(tp.x + ts.x + 2, tp.y + ts.y), IM_COL32(20, 22, 30, 200), 3.0f);
 		dl->AddText(tp, IM_COL32(230, 230, 230, 255), t.c_str());
 	}
-	dl->AddCircleFilled(center, 13 * std::min(zoom, 2.0f), IM_COL32(250, 220, 120, 255));
+	dl->AddCircleFilled(center, 10 * std::min(zoom, 2.0f), IM_COL32(250, 220, 120, 255));
 	ImVec2 ns = ImGui::CalcTextSize(myName.c_str());
-	dl->AddText(ImVec2(center.x - ns.x / 2, center.y + 16 * std::min(zoom, 2.0f)), IM_COL32(255, 230, 150, 255), myName.c_str());
+	dl->AddText(ImVec2(center.x - ns.x / 2, center.y + 12 * std::min(zoom, 2.0f)), IM_COL32(255, 230, 150, 255), myName.c_str());
 	// back to the whole map
 	if (zoom > 1.0001f) {
 		ImGui::SetCursorScreenPos(ImVec2(origin.x + 4, origin.y + 4));

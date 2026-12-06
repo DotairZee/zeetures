@@ -228,15 +228,18 @@ const char* mattersWord(float weight, float most) {
 
 void FeelingsPage(const MindView& v) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	// the dial in the middle of the window, the words at the left
-	const float W = 440, H = 370;
+	// the dial in the middle of the window, the words at the left; a quarter
+	// smaller than it was (owner, 2026-12-05: "this tab is too tall and too
+	// wide. maybe shrink the circular chart down a bit, and then make the
+	// graph at the bottom less wide?")
+	const float W = 400, H = 284;
 	wrappedText("How hard each need is pushing it now: its level times how much it matters to this creature.", W, DIM);
 	ImGui::Dummy(ImVec2(W, 4));
 	const float left = ImGui::GetCursorPosX();
 	KitCenterNext(W);
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	ImVec2 c(o.x + W / 2, o.y + 185);
-	const float r0 = 52, r1 = 160;
+	ImVec2 c(o.x + W / 2, o.y + 142);
+	const float r0 = 40, r1 = 120;
 	float total = 0;
 	std::array<float, 17> pull = pullsOf(v, &total);
 	float most = 0.0001f;
@@ -320,8 +323,19 @@ std::string outcomeWhy(const MindView::Outcome& oc) {
 	if (oc.why == "stalled")
 		return "got nowhere";
 	if (oc.why == "object gone")
-		return "the thing went away";
-	return "stopped: " + oc.why + " grew too strong";
+		return "it went away";
+	// (the mind's other reasons, in words: "walled" read "stopped: walled
+	// grew too strong" as if it were a need; owner, 2026-12-05: "no idea what
+	// this means")
+	if (oc.why == "walled")
+		return "walked into a wall";
+	if (oc.why == "dropped off")
+		return "dozed off";
+	if (oc.why == "called")
+		return "was called";
+	if (oc.why == "looked")
+		return "looked when called";
+	return oc.why + " grew too strong";
 }
 
 // How its last few choices turned out (newest first): what it did, when and
@@ -335,18 +349,25 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		KitNote("Nothing has finished yet.");
 		return;
 	}
+	// in a box that scrolls, six rows high (owner, 2026-12-05: "put scroll
+	// bars on the two sections, then make the bars in each less wide")
+	const float rowH = 36, half = barW / 2, full = 0.25f; // reward that fills half the bar
+	size_t n = v.outcomes.size();
+	ImGui::BeginChild("outcomes", ImVec2(barX + barW + 24, std::min((float)n * rowH + 30, 6 * rowH + 6)), ImGuiChildFlags_None);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	const float rowH = 36, half = barW / 2, full = 0.25f; // reward that fills half the bar
 	float mid = o.x + barX + half;
-	size_t n = v.outcomes.size();
 	for (size_t k = 0; k < n; k++) {
 		const auto& oc = v.outcomes[n - 1 - k];
 		float y = o.y + k * rowH + 4;
-		dl->AddText(ImVec2(o.x + 6, y), TEXT, outcomeLabel(oc).c_str());
 		std::string when = fmt::format("{} ago, for {}; {}", secondsText(secondsOf(v.tick > oc.tick ? v.tick - oc.tick : 0)),
 			secondsText(secondsOf(oc.ticks)), outcomeWhy(oc));
+		// (the words stop short of the bar; all of them are in the tooltip:
+		// a long reason ran under the bar's own words, owner's screenshot)
+		dl->PushClipRect(ImVec2(o.x, y - 2), ImVec2(mid - half - 8, y + rowH), true);
+		dl->AddText(ImVec2(o.x + 6, y), TEXT, outcomeLabel(oc).c_str());
 		dl->AddText(ImVec2(o.x + 26, y + 17), DIM, when.c_str());
+		dl->PopClipRect();
 		// the bar from the middle line
 		dl->AddRectFilled(ImVec2(mid - half, y + 3), ImVec2(mid + half, y + 15), TRACK);
 		float w = std::clamp(oc.reward / full, -1.0f, 1.0f) * half;
@@ -359,30 +380,45 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		for (int i = 0; i < 17; i++)
 			idx[i] = i;
 		std::sort(idx.begin(), idx.end(), [&](int a, int b) { return std::fabs(oc.change[a]) > std::fabs(oc.change[b]); });
-		std::string most;
+		// (each need's name in green where it eased, red where it grew, with no
+		// "eased" or "grew": the words ran past the bar's end; owner,
+		// 2026-12-05: "I don't like that the text below the bars at times
+		// extends beyond the bars", of four ways, "Color-coded names")
+		ImVec2 tp(mid - half, y + 17);
+		int shown = 0;
 		for (int k2 = 0; k2 < 2; k2++) {
 			float c = oc.change[idx[k2]];
 			if (std::fabs(c) < 0.02f)
 				break;
-			most += fmt::format("{}{} {}", most.empty() ? "" : ", ", NEED_NAMES[idx[k2]], c < 0 ? "eased" : "grew");
+			if (shown++) {
+				dl->AddText(tp, DIM, ", ");
+				tp.x += ImGui::CalcTextSize(", ").x;
+			}
+			const char* name = NEED_NAMES[idx[k2]];
+			dl->AddText(tp, c < 0 ? IM_COL32(120, 210, 130, 255) : IM_COL32(236, 112, 96, 255), name);
+			tp.x += ImGui::CalcTextSize(name).x;
 		}
-		if (most.empty())
-			most = std::fabs(oc.reward) < 0.005f ? "no change" : oc.reward > 0 ? "a little better" : "a little worse";
-		dl->AddText(ImVec2(mid - half, y + 17), DIM, most.c_str());
-		if (ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(mid + half + 40, y + rowH - 4))) {
-			std::string tip = outcomeLabel(oc) + fmt::format("\n  overall: {:+.3f} ({})\n", oc.reward, oc.reward >= 0 ? "its needs eased" : "its needs grew");
+		if (!shown)
+			dl->AddText(tp, DIM, std::fabs(oc.reward) < 0.005f ? "no change" : oc.reward > 0 ? "a little better" : "a little worse");
+		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(mid + half + 40, y + rowH - 4))) {
+			std::string tip = outcomeLabel(oc) + "\n  " + when + fmt::format("\n  overall: {:+.3f} ({})\n", oc.reward, oc.reward >= 0 ? "its needs eased" : "its needs grew");
 			for (int i = 0; i < 17; i++)
 				if (std::fabs(oc.change[i]) >= 0.005f)
-					tip += fmt::format("  {}: {:+.2f}\n", NEED_NAMES[i], oc.change[i]);
+					tip += fmt::format("  {} {} ({:+.2f})\n", NEED_NAMES[i], oc.change[i] < 0 ? "eased" : "grew", oc.change[i]);
+			tip += "  (under the bar: green eased, red grew)\n";
 			tip.pop_back();
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
 	}
-	float ey = o.y + n * rowH + 6;
-	dl->AddText(ImVec2(mid - half, ey), DIM, "worse");
+	ImGui::Dummy(ImVec2(barX + barW, n * rowH + 4));
+	ImGui::EndChild();
+	// the scale's ends, under the box
+	ImDrawList* wl = ImGui::GetWindowDrawList();
+	ImVec2 e = ImGui::GetCursorScreenPos();
+	wl->AddText(ImVec2(e.x + barX, e.y), DIM, "worse");
 	ImVec2 bt = ImGui::CalcTextSize("better");
-	dl->AddText(ImVec2(mid + half - bt.x, ey), DIM, "better");
-	ImGui::Dummy(ImVec2(barX + barW + 80, n * rowH + 24));
+	wl->AddText(ImVec2(e.x + barX + barW - bt.x, e.y), DIM, "better");
+	ImGui::Dummy(ImVec2(barX + barW + 24, bt.y + 2));
 }
 
 void ChoosingPage(const MindView& v) {
@@ -394,15 +430,21 @@ void ChoosingPage(const MindView& v) {
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What it weighed at its last choice (%s ago), and how much each should ease its needs:",
 		secondsText(secondsOf(v.tick - v.choseAt)).c_str());
-	o = ImGui::GetCursorScreenPos();
 	float most = 0.01f;
 	for (auto& op : v.options)
 		most = std::max(most, std::max(0.0f, op.want) + std::max(0.0f, op.novelty));
-	const float barX = 360, barW = 260, rowH = 38; // no blank line between options (54 until 2026-12-01)
+	// (360 and 260 until 2026-12-05; a box that scrolls, five rows high:
+	// owner, "put scroll bars on the two sections, then make the bars in each
+	// less wide")
+	const float barX = 320, barW = 150, rowH = 38; // no blank line between options (54 until 2026-12-01)
+	ImGui::BeginChild("options", ImVec2(barX + barW + 64, std::min((float)v.options.size() * rowH + 10, 5 * rowH + 8)), ImGuiChildFlags_None);
+	dl = ImGui::GetWindowDrawList();
+	o = ImGui::GetCursorScreenPos();
 	for (size_t k = 0; k < v.options.size(); k++) {
 		const auto& op = v.options[k];
 		float y = o.y + k * rowH + 6;
 		std::string label = (op.chosen ? "> " : "  ") + optionLabel(op);
+		dl->PushClipRect(ImVec2(o.x, y - 2), ImVec2(o.x + barX - 8, y + rowH), true);
 		dl->AddText(ImVec2(o.x + 6, y), op.chosen ? IM_COL32(255, 220, 120, 255) : TEXT, label.c_str());
 		// why, in a few words
 		std::string why;
@@ -432,6 +474,7 @@ void ChoosingPage(const MindView& v) {
 		else
 			why = fmt::format("tried {} time{}; little to gain", op.tried, op.tried == 1 ? "" : "s");
 		dl->AddText(ImVec2(o.x + 26, y + 16), DIM, why.c_str());
+		dl->PopClipRect();
 		// the bar: the ease split by kind of need, then curiosity in gray
 		float bx = o.x + barX;
 		float kinds[4] = {0, 0, 0, 0};
@@ -450,29 +493,36 @@ void ChoosingPage(const MindView& v) {
 			bx += nw;
 		}
 		dl->AddText(ImVec2(bx + 6, y + 2), DIM, fmt::format("{:.2f}", std::max(0.0f, op.want) + std::max(0.0f, op.novelty)).c_str());
-		if (ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(o.x + barX + barW + 60, y + rowH - 4))) {
+		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(o.x + barX + barW + 60, y + rowH - 4))) {
 			std::string tip = optionLabel(op) + "\n";
 			for (int i = 0; i < 17; i++)
 				if (op.ease[i] > 0.005f)
 					tip += fmt::format("  eases {}: {:.2f}\n", NEED_NAMES[i], op.ease[i]);
 			if (op.novelty > 0.005f)
 				tip += fmt::format("  curiosity: {:.2f}\n", op.novelty);
-			tip += fmt::format("  done {} time{} to this kind of thing", op.tried, op.tried == 1 ? "" : "s");
+			tip += fmt::format("  done {} time{} to this kind of thing\n  {}", op.tried, op.tried == 1 ? "" : "s", why);
 			ImGuiUtils::SetTooltip("%s", tip.c_str());
 		}
 	}
-	float ey = o.y + v.options.size() * rowH + 8;
-	dl->AddLine(ImVec2(o.x + barX, o.y), ImVec2(o.x + barX, ey - 6), IM_COL32(60, 66, 80, 255));
-	for (int kk = 0; kk < 4; kk++) {
-		ImVec2 kp(o.x + barX + kk * 66, ey);
-		dl->AddRectFilled(kp, kp + ImVec2(10, 10), KIND_COLOR[kk]);
-		dl->AddText(kp + ImVec2(14, -3), DIM, KIND_NAME[kk]);
-	}
-	dl->AddRectFilled(ImVec2(o.x + barX + 264, ey), ImVec2(o.x + barX + 274, ey + 10), IM_COL32(120, 124, 136, 255));
-	dl->AddText(ImVec2(o.x + barX + 278, ey - 3), DIM, "curiosity");
-	ImGui::Dummy(ImVec2(barX + barW + 80, v.options.size() * rowH + 26));
+	dl->AddLine(ImVec2(o.x + barX, o.y), ImVec2(o.x + barX, o.y + v.options.size() * rowH + 2), IM_COL32(60, 66, 80, 255));
+	ImGui::Dummy(ImVec2(barX + barW + 40, v.options.size() * rowH + 6));
+	ImGui::EndChild();
+	// the key under the box, from the left (it no longer fits under the bars)
+	dl = ImGui::GetWindowDrawList();
+	ImVec2 kp = ImGui::GetCursorScreenPos() + ImVec2(6, 5);
+	auto key = [&](ImU32 col, const char* name) {
+		dl->AddRectFilled(kp, kp + ImVec2(10, 10), col);
+		dl->AddText(kp + ImVec2(14, -3), DIM, name);
+		kp.x += 14 + ImGui::CalcTextSize(name).x + 16;
+	};
+	for (int kk = 0; kk < 4; kk++)
+		key(KIND_COLOR[kk], KIND_NAME[kk]);
+	key(IM_COL32(120, 124, 136, 255), "curiosity");
+	ImGui::Dummy(ImVec2(barX + barW + 64, 20));
 	ImGui::Text("Doing: %s%s", optionLabel(v.options[0]).c_str(), v.busy ? "" : " (done; about to choose again)");
-	OutcomesList(v, barX, barW);
+	// (its bars reach almost to the box's scroll bar; owner, 2026-12-05: "the
+	// last choices bars might as well extend closer to the scrollbar")
+	OutcomesList(v, barX, barW + 40);
 }
 
 void LearnedPage(const MindView& v) {
@@ -717,7 +767,9 @@ void PlacesPage(const MindView& v) {
 	}
 	ImGui::PopTextWrapPos();
 	// (beneath the memory map since 2026-12-01: shorter, so the kit fits)
-	ImGui::BeginChild("places", ImVec2(pageW, 260), false);
+	// (260 high until 2026-12-05; owner: "shorten the bottom section, where
+	// there is already a scroll bar")
+	ImGui::BeginChild("places", ImVec2(pageW, 150), false);
 	const ImVec4 green(0.55f, 0.85f, 0.55f, 1), red(0.92f, 0.5f, 0.45f, 1), pink(0.89f, 0.67f, 0.82f, 1);
 	for (auto* pm : been) {
 		float dx = pm->x - v.x, dy = pm->floor - v.y;
@@ -797,7 +849,7 @@ void MoodPage(const MindView& v) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float axisW = 74; // room for the y axis's labels
 	ImVec2 o = ImGui::GetCursorScreenPos() + ImVec2(axisW, 6);
-	const float W = 600, H = 110; // half the height it was (owner, 2026-12-01)
+	const float W = 420, H = 110; // half the height it was (owner, 2026-12-01); 600 wide until 2026-12-05 (owner: "make the graph at the bottom less wide")
 	// the y axis: how content, 0-100% (labelled every 50%, so the labels fit)
 	for (int g = 0; g <= 4; g += 2) {
 		std::string t = fmt::format("{}%", g * 25);
@@ -945,9 +997,17 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 	std::vector<std::string> said;
 	for (size_t i = 0; i < names.size() && i < 16; i++)
 		said.push_back(fmt::format("\"{}\" for {}: {}, most {}", names[i].word, names[i].thing, names[i].users, names[i].where));
-	if (!said.empty())
+	if (!said.empty()) {
 		KitNote("How many creatures use each name, and where it is said most.");
-	ColumnList("colonynames", said, 2);
+		// one column, in a box that scrolls, seven rows high (two columns
+		// until 2026-12-05; owner: "make The colony's own names for things a
+		// single column that is scrollable")
+		const float line = ImGui::GetTextLineHeightWithSpacing();
+		ImGui::BeginChild("colonynames", ImVec2(0, std::min((float)said.size(), 7.0f) * line + 6), ImGuiChildFlags_None);
+		for (auto& t : said)
+			ImGui::BulletText("%s", t.c_str());
+		ImGui::EndChild();
+	}
 }
 
 // the words it knows, those it is learning, and its own names for things
@@ -976,7 +1036,9 @@ void WordsPage(oldCreature* c) {
 		known = word(16) + (known.empty() ? "" : ", " + known);
 		n++;
 	}
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 700); // as wide as the lists' columns (560 until 2026-12-01)
+	// (560 until 2026-12-01, then 700; owner, 2026-12-05: "this tab is too
+	// tall and too wide ... make sure that word wrap is functioning")
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 500);
 	ImGui::Text("Words it knows (%d)", n);
 	if (c->imprintedOnHand) {
 		ImGui::SameLine();
