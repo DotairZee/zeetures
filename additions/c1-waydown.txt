@@ -60,8 +60,14 @@ enum 3 2 160 kill targ next
 enum 2 2 160 kill targ next
 enum 2 2 161 kill targ next
 
-* not found yet: the nub, and the shaft's picture, empty until it cracks
+* not found yet, or closed (Preferences): the nub, and the shaft's picture,
+* empty until it cracks (closed, the nub opens nothing; Preferences opens it
+* again through it: owner, 2026-12-07)
 doif c1ly eq 1
+  inst new: simp zc1n 2 0 4100 0 setv cls2 2 21 150 setv attr 4 bhvr 1 0 pose 0 mvto 4428 2233 slow
+  inst new: simp zc1s 26 0 2 0 setv cls2 2 21 151 setv attr 0 pose 0 mvto 4237 2247 slow
+endi
+doif c1ly eq 2
   inst new: simp zc1n 2 0 4100 0 setv cls2 2 21 150 setv attr 4 bhvr 1 0 pose 0 mvto 4428 2233 slow
   inst new: simp zc1s 26 0 2 0 setv cls2 2 21 151 setv attr 0 pose 0 mvto 4237 2247 slow
 endi
@@ -101,16 +107,23 @@ endi
 * The nub: pressed by a norn before it is found, it opens the way down
 * (owner, 2026-12-05: only norns, never the hand, a grendel or an ettin;
 * a deactivate from a norn comes here through event 2, sent by the nub
-* itself). LOCK: nothing cuts the opening short.
+* itself). LOCK: nothing cuts the opening short. Preferences opening it
+* again (OV01 1, C1Layer.cpp setOpen) plays the same, needing no norn and
+* leaving the view where it is (owner, 2026-12-07).
 scrp 2 21 150 1
-  doif c1ly ne 1 setv actv 0 stop endi
   setv var0 0
-  doif from eq ownr setv var0 1 endi
-  enum 4 1 0 doif targ eq from setv var0 1 endi next
+  doif ov01 eq 1
+    setv var0 2
+  else
+    doif c1ly ne 1 setv actv 0 stop endi
+    doif from eq ownr setv var0 1 endi
+    enum 4 1 0 doif targ eq from setv var0 1 endi next
+  endi
   doif var0 eq 0 setv actv 0 stop endi
+  setv ov01 0
   lock
-  * the view goes to it at once (owner, 2026-12-04)
-  c1ly 4
+  * the view goes to it at once (owner, 2026-12-04), when a norn opens it
+  doif var0 eq 1 c1ly 4 endi
   setv attr 0 pose 1
   snde thun
   wait 10
@@ -240,6 +253,131 @@ scrp 2 21 150 1
   c1ly 1
   inst new: simp zc1w 1 0 5 0 setv cls2 2 21 161 setv attr 0 mvto 4237 2340 slow
   inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2838 slow
+endm
+* The closing (owner, 2026-12-07: Preferences closing Old Albia "plays the
+* animation that created the shaft in the exact reverse, starting with the
+* elevator returning below, if it happens to be up"): asked for by
+* C1Layer.cpp setOpen (OV02 1; a norn's deactivate does nothing), with Old
+* Albia already gone and its creatures brought up. The view stays where it
+* is. C1LY 5 at the end lets Preferences change it again.
+scrp 2 21 150 0
+  doif ov02 ne 1 setv actv 0 stop endi
+  setv ov02 0
+  lock
+  * (Old Albia's own end of it: its caller and the ceiling over the shaft)
+  enum 2 2 161 kill targ next
+  enum 2 21 161 kill targ next
+  * the lift, stopped, its riders let out, goes back down the shaft, if it
+  * is up at the bank (or on its way): out of sight below
+  setv var1 0
+  enum 3 2 160
+    dpas
+    setv ov02 9 setv ov03 0
+    doif post lt 2400 setv var1 1 endi
+  next
+  doif var1 eq 1
+    enum 3 2 160 part 2 pose 1 sndl lft2 next
+    setv var3 0
+    loop
+      inst
+      enum 3 2 160
+        setv var1 post subv var1 2097
+        doif var1 lt 0 setv var1 0 endi
+        setv var2 var1 divv var2 8 addv var2 1
+        doif var2 gt 8 setv var2 8 endi
+        mvby 0 var2
+        setv var3 post
+      next
+      slow
+      wait 1
+    untl var3 ge 2410
+  endi
+  enum 3 2 160 kill targ next
+  wait 6
+  * the caller sinks back into the hatch, and the hatch shuts
+  enum 2 2 160 setv attr 0 next
+  reps 30
+    inst
+    enum 2 2 160 mvby 0 3 next
+    slow
+    wait 1
+  repe
+  enum 2 2 160 kill targ next
+  enum 2 21 153 pose 1 next
+  snde trap
+  wait 3
+  enum 2 21 153 kill targ next
+  enum 2 21 154 kill targ next
+  wait 6
+  * the vines draw back up into the pulley
+  snde wirr
+  setv var0 18
+  reps 19
+    wait 1
+    inst
+    enum 2 21 156 pose var0 next
+    subv var0 1
+    slow
+  repe
+  enum 2 21 156 kill targ next
+  wait 5
+  * the pulley uncurls into the top of the arch
+  setv var0 16
+  reps 17
+    wait 1
+    inst
+    enum 2 21 155 pose var0 next
+    subv var0 1
+    slow
+  repe
+  enum 2 21 155 kill targ next
+  wait 5
+  * the arch turns green again and sinks back into the ground
+  snde grow
+  setv var0 46
+  reps 47
+    wait 1
+    inst
+    enum 2 21 157 pose var0 next
+    subv var0 1
+    slow
+  repe
+  enum 2 21 157 kill targ next
+  wait 5
+  * the bamboo across the shaft draws back into its sides
+  snde grow
+  setv var0 22
+  reps 23
+    wait 1
+    inst
+    enum 2 21 160 pose var0 next
+    subv var0 1
+    slow
+  repe
+  enum 2 21 160 kill targ next
+  wait 5
+  * the ground heaves back over the shaft, the clods falling back in, and
+  * the crack closes
+  inst new: simp zc1d 24 0 3130 0 setv cls2 2 21 152 setv attr 0 pose 21 mvto 4182 2075 slow
+  snde smsh
+  setv var0 21
+  reps 8
+    inst
+    enum 2 21 152 pose var0 next
+    setv var1 var0 addv var1 1
+    enum 2 21 151 pose var1 next
+    doif var0 eq 9 snde thun endi
+    subv var0 3
+    slow
+    wait 1
+  repe
+  enum 2 21 152 kill targ next
+  enum 2 21 151 pose 0 next
+  wait 10
+  snde thun
+  setv attr 4 pose 0
+  c1ly 5
+  unlk
 endm
 scrp 2 21 150 2
   doif c1ly ne 1 setv actv 0 stop endi

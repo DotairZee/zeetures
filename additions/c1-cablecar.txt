@@ -12,8 +12,9 @@
 * (x 2728, its bottom at y 2995). Both bottoms are 6 px below the floor, so
 * its cabin floor, 200 px below its top, is the floor.
 *
-* As C1's: activate 1 sends it east and activate 2 west, along its wire,
-* 5 px a tick and 1 px up in 20, with its lever and arrows showing the way;
+* As C1's: activate 1 sends it east and activate 2 west, along its wire
+* (at the lifts' pace; C1's was 5 px a tick), 1 px up in 20, with its
+* lever and arrows showing the way;
 * at the station it is going to already, nothing happens. It lets its
 * riders out, waits 30 s and goes back on its own (empty: see below). The
 * hand presses its arrows, C1's own buttons: right east, left west.
@@ -44,7 +45,7 @@
 * 1420, its arrows 1440 (C1's order: wall, lever, car, arrows).
 *
 * Class 3 6 160. OV00 the station it is at (or left): 0 west, 1 east; OV01
-* the one it is going to; OV02 0 parked, 1 setting off, 2 moving; OV04 the
+* the one it is going to; OV03 its speed; OV02 0 parked, 1 setting off, 2 moving; OV04 the
 * ticks left before it goes back on its own (0: it waits for a push, as at
 * first); OV05 1 while it sets off on its own (empty); OV09 1 just after a
 * load (C1Layer.cpp).
@@ -95,12 +96,51 @@ doif c1ly eq 3
 endi
 
 * activate 1: east; activate 2: west (the hand: its right and left arrows)
+* A creature that pushes it from beside the car (owner, 2026-12-06: "if a
+* creature activates it, it doesn't take them with it") stood with its side
+* against the car, not in it, and setting off takes only creatures touching
+* the cabin: it steps in first, onto the cabin's floor (194 below the car's
+* top), when it stands on that floor's level within 60 px of the car.
 scrp 3 6 160 1
-  doif ov02 eq 0 doif ov00 eq 0 setv ov01 1 setv ov02 1 endi endi
+  doif ov02 eq 0 doif ov00 eq 0 setv ov01 1 setv ov02 1
+    setv var0 posl setv var1 post addv var1 194
+    targ from
+    doif fmly eq 4
+      setv var3 posb subv var3 var1 doif var3 lt 0 negv var3 endi
+      setv var4 posl addv var4 posr divv var4 2
+      setv var2 var0 subv var2 60
+      setv var9 var0 addv var9 164
+      doif var3 lt 20 doif var4 ge var2 doif var4 le var9
+        setv var5 posr subv var5 posl divv var5 2
+        setv var6 posb subv var6 post
+        setv var7 var0 addv var7 58 subv var7 var5
+        setv var8 var1 subv var8 var6
+        mvto var7 var8
+      endi endi endi
+    endi
+    targ ownr
+  endi endi
   setv actv 0
 endm
 scrp 3 6 160 2
-  doif ov02 eq 0 doif ov00 eq 1 setv ov01 0 setv ov02 1 endi endi
+  doif ov02 eq 0 doif ov00 eq 1 setv ov01 0 setv ov02 1
+    setv var0 posl setv var1 post addv var1 194
+    targ from
+    doif fmly eq 4
+      setv var3 posb subv var3 var1 doif var3 lt 0 negv var3 endi
+      setv var4 posl addv var4 posr divv var4 2
+      setv var2 var0 subv var2 60
+      setv var9 var0 addv var9 164
+      doif var3 lt 20 doif var4 ge var2 doif var4 le var9
+        setv var5 posr subv var5 posl divv var5 2
+        setv var6 posb subv var6 post
+        setv var7 var0 addv var7 58 subv var7 var5
+        setv var8 var1 subv var8 var6
+        mvto var7 var8
+      endi endi endi
+    endi
+    targ ownr
+  endi endi
   setv actv 0
 endm
 scrp 3 6 160 0
@@ -155,17 +195,32 @@ scrp 3 6 160 9
     endi
     part 0
     sndl lft2
-    setv ov02 2
+    setv ov03 0 setv ov02 2
   endi
-  * moving: 5 px a tick, its top along the wire from (2728, 2789) to
-  * (3992, 2726)
+  * moving: its top along the wire from (2728, 2789) to (3992, 2726), at
+  * the lifts' pace (owner, 2026-12-06: "speed them to a similar pace as the
+  * elevators"; C1's was 5 px a tick): 3 px a tick faster each tick up to
+  * 24 (OV03), and no faster than lets it stop in what is left, 3 px a tick
+  * less each tick, as c1-lifts.txt
   doif ov02 eq 2
     setv var0 posl
+    setv var5 3992 subv var5 var0
+    doif ov01 eq 0 setv var5 var0 subv var5 2728 endi
+    addv ov03 3
+    doif ov03 gt 24 setv ov03 24 endi
+    setv var7 var5 mulv var7 6
+    setv var8 0
+    reps 25
+      setv var6 var8 addv var6 1 mulv var6 var6
+      doif var6 le var7 addv var8 1 endi
+    repe
+    doif var8 lt 2 setv var8 2 endi
+    doif ov03 gt var8 setv ov03 var8 endi
     doif ov01 eq 1
-      addv var0 5
+      addv var0 ov03
       doif var0 gt 3992 setv var0 3992 endi
     else
-      subv var0 5
+      subv var0 ov03
       doif var0 lt 2728 setv var0 2728 endi
     endi
     setv var1 var0 subv var1 2728 mulv var1 -63 divv var1 1264 addv var1 2789

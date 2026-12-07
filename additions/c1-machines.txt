@@ -222,11 +222,15 @@ scrp 3 6 405 9
   * setting off: the riders in (not when it goes back by itself)
   doif ov02 eq 1
     doif ov05 eq 0 gpas endi
-    setv ov03 0 setv ov02 2
+    setv ov03 0 setv ov06 0 setv ov02 2
     doif ov01 eq 1 part 2 pose 1 part 1 pose 0 part 3 anim [012345R] else part 1 pose 1 part 2 pose 0 part 3 anim [543210R] endi
     sndl padl
   endi
-  * on its way: to the next point of its way, 4 px a tick at most
+  * on its way: to the next point of its way, at the lifts' pace (owner,
+  * 2026-12-06: "speed them to a similar pace as the elevators"; C1's was
+  * 4 px a tick): 3 px a tick faster each tick up to 24 (OV06), and on the
+  * last leg no faster than lets it stop in what is left, 3 px a tick less
+  * each tick, as c1-lifts.txt
   doif ov02 eq 2
     doif ov01 eq 0 doif ov03 eq 0 setv var0 6395 setv var1 2989 endi endi
     doif ov01 eq 0 setv var2 1 endi
@@ -236,10 +240,27 @@ scrp 3 6 405 9
     doif var3 gt 4176 subv var3 8352 endi
     doif var3 lt -4176 addv var3 8352 endi
     setv var4 var1 subv var4 post
-    doif var3 gt 4 setv var3 4 endi
-    doif var3 lt -4 setv var3 -4 endi
-    doif var4 gt 4 setv var4 4 endi
-    doif var4 lt -4 setv var4 -4 endi
+    addv ov06 3
+    doif ov06 gt 24 setv ov06 24 endi
+    setv var7 ov03 addv var7 1
+    doif var7 ge var2
+      setv var5 var3 doif var5 lt 0 negv var5 endi
+      setv var6 var4 doif var6 lt 0 negv var6 endi
+      doif var6 gt var5 setv var5 var6 endi
+      setv var7 var5 mulv var7 6
+      setv var8 0
+      reps 25
+        setv var6 var8 addv var6 1 mulv var6 var6
+        doif var6 le var7 addv var8 1 endi
+      repe
+      doif var8 lt 2 setv var8 2 endi
+      doif ov06 gt var8 setv ov06 var8 endi
+    endi
+    setv var9 ov06 negv var9
+    doif var3 gt ov06 setv var3 ov06 endi
+    doif var3 lt var9 setv var3 var9 endi
+    doif var4 gt ov06 setv var4 ov06 endi
+    doif var4 lt var9 setv var4 var9 endi
     mvby var3 var4
     * (round the world, as C1's cart goes)
     doif posl lt 0 setv var6 posl addv var6 8352 setv var7 post mvto var6 var7 endi
@@ -248,7 +269,7 @@ scrp 3 6 405 9
       addv ov03 1
       doif ov03 ge var2
         * there: the riders out, set down on the stop's walkway
-        setv ov00 ov01 setv ov02 0 setv ov04 300
+        setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         fade snde pade
         dpas
         setv var8 3064 doif ov00 eq 1 setv var8 3063 endi
@@ -299,11 +320,15 @@ scrp 3 6 406 9
   * setting off: the riders in (not when it goes back by itself)
   doif ov02 eq 1
     doif ov05 eq 0 gpas endi
-    setv ov03 0 setv ov02 2
+    setv ov03 0 setv ov06 0 setv ov02 2
     doif ov01 eq 1 part 1 pose 0 part 2 anim [12345R] part 6 pose 2 else part 1 pose 0 part 3 anim [12345R] part 5 pose 1 endi
     snde sclo stpc sndl bble
   endi
-  * on its way: to the next point of its way, 4 px a tick at most
+  * on its way: to the next point of its way, at the lifts' pace (owner,
+  * 2026-12-06: "speed them to a similar pace as the elevators"; C1's was
+  * 4 px a tick): 3 px a tick faster each tick up to 24 (OV06), and on the
+  * last leg no faster than lets it stop in what is left, 3 px a tick less
+  * each tick, as c1-lifts.txt
   doif ov02 eq 2
     doif ov01 eq 0 doif ov03 eq 0 setv var0 7121 setv var1 3341 endi endi
     doif ov01 eq 0 doif ov03 eq 1 setv var0 6144 setv var1 3341 endi endi
@@ -317,10 +342,27 @@ scrp 3 6 406 9
     doif var3 gt 4176 subv var3 8352 endi
     doif var3 lt -4176 addv var3 8352 endi
     setv var4 var1 subv var4 post
-    doif var3 gt 4 setv var3 4 endi
-    doif var3 lt -4 setv var3 -4 endi
-    doif var4 gt 4 setv var4 4 endi
-    doif var4 lt -4 setv var4 -4 endi
+    addv ov06 3
+    doif ov06 gt 24 setv ov06 24 endi
+    setv var7 ov03 addv var7 1
+    doif var7 ge var2
+      setv var5 var3 doif var5 lt 0 negv var5 endi
+      setv var6 var4 doif var6 lt 0 negv var6 endi
+      doif var6 gt var5 setv var5 var6 endi
+      setv var7 var5 mulv var7 6
+      setv var8 0
+      reps 25
+        setv var6 var8 addv var6 1 mulv var6 var6
+        doif var6 le var7 addv var8 1 endi
+      repe
+      doif var8 lt 2 setv var8 2 endi
+      doif ov06 gt var8 setv ov06 var8 endi
+    endi
+    setv var9 ov06 negv var9
+    doif var3 gt ov06 setv var3 ov06 endi
+    doif var3 lt var9 setv var3 var9 endi
+    doif var4 gt ov06 setv var4 ov06 endi
+    doif var4 lt var9 setv var4 var9 endi
     mvby var3 var4
     * (round the world, as C1's cart goes)
     doif posl lt 0 setv var6 posl addv var6 8352 setv var7 post mvto var6 var7 endi
@@ -329,7 +371,7 @@ scrp 3 6 406 9
       addv ov03 1 doif ov03 eq 1 stpc sndl sub2 sndl sonr endi doif ov03 eq 2 stpc endi
       doif ov03 ge var2
         * there: the riders out, set down on the stop's walkway
-        setv ov00 ov01 setv ov02 0 setv ov04 300
+        setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
         setv var8 3327 doif ov00 eq 1 setv var8 3284 endi
@@ -380,11 +422,15 @@ scrp 3 6 407 9
   * setting off: the riders in (not when it goes back by itself)
   doif ov02 eq 1
     doif ov05 eq 0 gpas endi
-    setv ov03 0 setv ov02 2
+    setv ov03 0 setv ov06 0 setv ov02 2
     doif ov01 eq 1 part 0 anim [0123R] else part 0 anim [4567R] endi
     sndl cart
   endi
-  * on its way: to the next point of its way, 4 px a tick at most
+  * on its way: to the next point of its way, at the lifts' pace (owner,
+  * 2026-12-06: "speed them to a similar pace as the elevators"; C1's was
+  * 4 px a tick): 3 px a tick faster each tick up to 24 (OV06), and on the
+  * last leg no faster than lets it stop in what is left, 3 px a tick less
+  * each tick, as c1-lifts.txt
   doif ov02 eq 2
     doif ov01 eq 0 doif ov03 eq 0 setv var0 711 setv var1 3394 endi endi
     doif ov01 eq 0 setv var2 1 endi
@@ -394,10 +440,27 @@ scrp 3 6 407 9
     doif var3 gt 4176 subv var3 8352 endi
     doif var3 lt -4176 addv var3 8352 endi
     setv var4 var1 subv var4 post
-    doif var3 gt 4 setv var3 4 endi
-    doif var3 lt -4 setv var3 -4 endi
-    doif var4 gt 4 setv var4 4 endi
-    doif var4 lt -4 setv var4 -4 endi
+    addv ov06 3
+    doif ov06 gt 24 setv ov06 24 endi
+    setv var7 ov03 addv var7 1
+    doif var7 ge var2
+      setv var5 var3 doif var5 lt 0 negv var5 endi
+      setv var6 var4 doif var6 lt 0 negv var6 endi
+      doif var6 gt var5 setv var5 var6 endi
+      setv var7 var5 mulv var7 6
+      setv var8 0
+      reps 25
+        setv var6 var8 addv var6 1 mulv var6 var6
+        doif var6 le var7 addv var8 1 endi
+      repe
+      doif var8 lt 2 setv var8 2 endi
+      doif ov06 gt var8 setv ov06 var8 endi
+    endi
+    setv var9 ov06 negv var9
+    doif var3 gt ov06 setv var3 ov06 endi
+    doif var3 lt var9 setv var3 var9 endi
+    doif var4 gt ov06 setv var4 ov06 endi
+    doif var4 lt var9 setv var4 var9 endi
     mvby var3 var4
     * (round the world, as C1's cart goes)
     doif posl lt 0 setv var6 posl addv var6 8352 setv var7 post mvto var6 var7 endi
@@ -406,7 +469,7 @@ scrp 3 6 407 9
       addv ov03 1
       doif ov03 ge var2
         * there: the riders out, set down on the stop's walkway
-        setv ov00 ov01 setv ov02 0 setv ov04 300
+        setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
         setv var8 3501 doif ov00 eq 1 setv var8 3495 endi
@@ -457,11 +520,15 @@ scrp 3 6 408 9
   * setting off: the riders in (not when it goes back by itself)
   doif ov02 eq 1
     doif ov05 eq 0 gpas endi
-    setv ov03 0 setv ov02 2
+    setv ov03 0 setv ov06 0 setv ov02 2
     doif ov01 eq 1 part 1 pose 1 part 2 pose 0 else part 1 pose 0 part 2 pose 1 endi
     snde clik sndl uraf
   endi
-  * on its way: to the next point of its way, 4 px a tick at most
+  * on its way: to the next point of its way, at the lifts' pace (owner,
+  * 2026-12-06: "speed them to a similar pace as the elevators"; C1's was
+  * 4 px a tick): 3 px a tick faster each tick up to 24 (OV06), and on the
+  * last leg no faster than lets it stop in what is left, 3 px a tick less
+  * each tick, as c1-lifts.txt
   doif ov02 eq 2
     doif ov01 eq 0 doif ov03 eq 0 setv var0 1430 setv var1 3061 endi endi
     doif ov01 eq 0 setv var2 1 endi
@@ -471,10 +538,27 @@ scrp 3 6 408 9
     doif var3 gt 4176 subv var3 8352 endi
     doif var3 lt -4176 addv var3 8352 endi
     setv var4 var1 subv var4 post
-    doif var3 gt 4 setv var3 4 endi
-    doif var3 lt -4 setv var3 -4 endi
-    doif var4 gt 4 setv var4 4 endi
-    doif var4 lt -4 setv var4 -4 endi
+    addv ov06 3
+    doif ov06 gt 24 setv ov06 24 endi
+    setv var7 ov03 addv var7 1
+    doif var7 ge var2
+      setv var5 var3 doif var5 lt 0 negv var5 endi
+      setv var6 var4 doif var6 lt 0 negv var6 endi
+      doif var6 gt var5 setv var5 var6 endi
+      setv var7 var5 mulv var7 6
+      setv var8 0
+      reps 25
+        setv var6 var8 addv var6 1 mulv var6 var6
+        doif var6 le var7 addv var8 1 endi
+      repe
+      doif var8 lt 2 setv var8 2 endi
+      doif ov06 gt var8 setv ov06 var8 endi
+    endi
+    setv var9 ov06 negv var9
+    doif var3 gt ov06 setv var3 ov06 endi
+    doif var3 lt var9 setv var3 var9 endi
+    doif var4 gt ov06 setv var4 ov06 endi
+    doif var4 lt var9 setv var4 var9 endi
     mvby var3 var4
     * (round the world, as C1's cart goes)
     doif posl lt 0 setv var6 posl addv var6 8352 setv var7 post mvto var6 var7 endi
@@ -483,7 +567,7 @@ scrp 3 6 408 9
       addv ov03 1
       doif ov03 ge var2
         * there: the riders out, set down on the stop's walkway
-        setv ov00 ov01 setv ov02 0 setv ov04 300
+        setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
         setv var8 3187 doif ov00 eq 1 setv var8 3187 endi
@@ -534,11 +618,15 @@ scrp 3 6 409 9
   * setting off: the riders in (not when it goes back by itself)
   doif ov02 eq 1
     doif ov05 eq 0 gpas endi
-    setv ov03 0 setv ov02 2
+    setv ov03 0 setv ov06 0 setv ov02 2
     doif ov01 eq 1 part 1 pose 1 part 2 pose 0 else part 1 pose 0 part 2 pose 1 endi
     snde clik sndl uraf
   endi
-  * on its way: to the next point of its way, 4 px a tick at most
+  * on its way: to the next point of its way, at the lifts' pace (owner,
+  * 2026-12-06: "speed them to a similar pace as the elevators"; C1's was
+  * 4 px a tick): 3 px a tick faster each tick up to 24 (OV06), and on the
+  * last leg no faster than lets it stop in what is left, 3 px a tick less
+  * each tick, as c1-lifts.txt
   doif ov02 eq 2
     doif ov01 eq 0 doif ov03 eq 0 setv var0 3070 setv var1 3373 endi endi
     doif ov01 eq 0 setv var2 1 endi
@@ -548,10 +636,27 @@ scrp 3 6 409 9
     doif var3 gt 4176 subv var3 8352 endi
     doif var3 lt -4176 addv var3 8352 endi
     setv var4 var1 subv var4 post
-    doif var3 gt 4 setv var3 4 endi
-    doif var3 lt -4 setv var3 -4 endi
-    doif var4 gt 4 setv var4 4 endi
-    doif var4 lt -4 setv var4 -4 endi
+    addv ov06 3
+    doif ov06 gt 24 setv ov06 24 endi
+    setv var7 ov03 addv var7 1
+    doif var7 ge var2
+      setv var5 var3 doif var5 lt 0 negv var5 endi
+      setv var6 var4 doif var6 lt 0 negv var6 endi
+      doif var6 gt var5 setv var5 var6 endi
+      setv var7 var5 mulv var7 6
+      setv var8 0
+      reps 25
+        setv var6 var8 addv var6 1 mulv var6 var6
+        doif var6 le var7 addv var8 1 endi
+      repe
+      doif var8 lt 2 setv var8 2 endi
+      doif ov06 gt var8 setv ov06 var8 endi
+    endi
+    setv var9 ov06 negv var9
+    doif var3 gt ov06 setv var3 ov06 endi
+    doif var3 lt var9 setv var3 var9 endi
+    doif var4 gt ov06 setv var4 ov06 endi
+    doif var4 lt var9 setv var4 var9 endi
     mvby var3 var4
     * (round the world, as C1's cart goes)
     doif posl lt 0 setv var6 posl addv var6 8352 setv var7 post mvto var6 var7 endi
@@ -560,7 +665,7 @@ scrp 3 6 409 9
       addv ov03 1
       doif ov03 ge var2
         * there: the riders out, set down on the stop's walkway
-        setv ov00 ov01 setv ov02 0 setv ov04 300
+        setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
         setv var8 3497 doif ov00 eq 1 setv var8 3499 endi

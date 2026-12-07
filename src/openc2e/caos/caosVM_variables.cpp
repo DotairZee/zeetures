@@ -1152,7 +1152,8 @@ void v_C1LY(caosVM* vm) {
  openc2e (Zeetures): open 1 opens Creatures 1's map under this world's, as
  its way down opens (the root nub's script; it is then found for good, and
  Preferences > World shows it); 4 turns the main view to the way down at
- once. Nothing happens when it is not here.
+ once; 5 says the way down has finished closing (Preferences closed it).
+ Nothing happens when it is not here.
 */
 void c_C1LY(caosVM* vm) {
 	VM_PARAM_INTEGER(open)
@@ -1160,6 +1161,8 @@ void c_C1LY(caosVM* vm) {
 		C1Layer::openFromScript();
 	else if (open == 4)
 		C1Layer::lookAtWayDown();
+	else if (open == 5)
+		C1Layer::closedFromScript();
 }
 
 /* vim: set noet: */

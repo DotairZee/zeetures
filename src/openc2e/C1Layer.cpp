@@ -39,6 +39,9 @@ namespace fs = std::filesystem;
 namespace C1Layer {
 
 static bool s_found = false, s_open = false, s_grendelMother = true, s_edenMap = false;
+// (the way down opening or closing from Preferences, and which: setOpen)
+static bool s_changing = false, s_changingTo = false;
+static unsigned int s_changingSince = 0;
 static bool s_roomsAdded = false; // (this world load's)
 static bool s_swept = false;       // (pushUpFromBelow done in this world; saved)
 static fs::path s_folder;         // (found at each world load)
@@ -216,6 +219,7 @@ void openFromScript() {
 	if (state() == 0)
 		return;
 	s_found = true;
+	s_changing = false;
 	if (!s_open) {
 		s_open = true;
 		apply();
@@ -289,11 +293,69 @@ static void pushUpFromBelow() {
 	}
 }
 
+// Owner, 2026-12-07: Preferences closing the way down plays its opening
+// backwards (the lift going back down the shaft first, if it is up at the
+// bank), and opening it again plays the opening, as a norn pressing the nub
+// does; neither moves the view. While closed, the nub cannot open it. The
+// way down's script (additions/c1-waydown.txt) plays both: the nub's
+// deactivate script, the closing (OV02 1 asks for it), and its activate
+// script, the opening (OV01 1: from Preferences, no norn needed and the
+// view left alone). Old Albia itself goes as the closing starts (its
+// creatures brought up) and comes as the opening ends (C1LY 1). Preferences
+// waits for each to finish (changing()); a world saved meanwhile is saved as
+// Preferences last asked.
+
+static bool wayDownNub() {
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && a->family == 2 && a->genus == 21 && a->species == 150)
+			return true;
+	return false;
+}
+
+static void runText(const char* name, const std::string& text) {
+	bool was = engine.creatingAdditions;
+	engine.creatingAdditions = true;
+	world.executeInitScriptText(name, text);
+	engine.creatingAdditions = was;
+}
+
+bool changing() {
+	// (in case a script was cut short: not for ever)
+	if (s_changing && world.tickcount - s_changingSince > 1200)
+		s_changing = false;
+	return s_changing;
+}
+
+bool wanted() {
+	return changing() ? s_changingTo : s_open;
+}
+
+void closedFromScript() {
+	s_changing = false;
+}
+
 void setOpen(bool o) {
+	if (changing())
+		return;
 	if (o)
 		s_found = true;
 	if (o == s_open)
 		return;
+	if (state() != 0 && wayDownNub()) {
+		s_changing = true;
+		s_changingTo = o;
+		s_changingSince = world.tickcount;
+		if (o) {
+			// (the opening, from its start: Old Albia comes at its end)
+			runText("c1-waydown (opening)", "enum 2 21 150 setv ov01 1 mesg writ targ 0 next");
+		} else {
+			s_open = false;
+			apply();
+			runWayDown(false); // (the layer's other objects go; the way down stays, to close)
+			runText("c1-waydown (closing)", "enum 2 21 150 setv ov02 1 mesg writ targ 2 next");
+		}
+		return;
+	}
 	s_open = o;
 	apply();
 	runWayDown();
@@ -639,6 +701,45 @@ static std::shared_ptr<creaturesImage> loadBackground(const fs::path& c1, std::s
 		why = e.what();
 		return {};
 	}
+}
+
+std::shared_ptr<creaturesImage> mapBackground(MetaRoom* m) {
+	MetaRoom* m0 = world.map && world.map->getMetaRoomCount() ? world.map->getMetaRoom(0) : nullptr;
+	if (!s_found || !s_edenMap || !m || m != m0 || m->width() != 8352 || m->height() != TOP)
+		return {};
+	if (m->belowBackground())
+		return m->belowBackground();
+	// (closed: read once a game folder, failing or not)
+	static std::shared_ptr<creaturesImage> back;
+	static fs::path backFor;
+	static bool tried = false;
+	fs::path c1 = folder();
+	if (c1.empty())
+		return {};
+	if (!tried || backFor != c1) {
+		tried = true;
+		backFor = c1;
+		std::string why;
+		back = loadBackground(c1, why);
+	}
+	return back;
+}
+
+unsigned int mapHeight() {
+	return HEIGHT;
+}
+
+std::shared_ptr<creaturesImage> mapCeiling(int& ceilingY) {
+	ceilingY = CEILING_Y0;
+	if (!s_ceiling) {
+		static bool tried = false;
+		if (!tried && world.map && world.map->getMetaRoomCount())
+			if (auto back = mapBackground(world.map->getMetaRoom(0))) {
+				tried = true;
+				s_ceiling = makeCeiling(back->images[0]);
+			}
+	}
+	return s_ceiling;
 }
 
 void afterWorldLoad(bool edenMap) {
@@ -1227,6 +1328,7 @@ static MadeArt::Register s_shaftFootArt("zc1w", [] {
 
 void reset() {
 	s_found = s_open = s_roomsAdded = s_swept = false;
+	s_changing = false;
 	s_grendelMother = true;
 	s_made.clear();
 	s_saved.clear();
@@ -1236,7 +1338,7 @@ void save(std::ostream& out) {
 	if (!s_found)
 		return;
 	out << "c1layer-found 1\n";
-	out << "c1layer-open " << (s_open ? 1 : 0) << "\n";
+	out << "c1layer-open " << (wanted() ? 1 : 0) << "\n"; // (as Preferences last asked, while the way down opens or closes)
 	out << "c1layer-grendel-mother " << (s_grendelMother ? 1 : 0) << "\n";
 	out << "c1layer-swept " << (s_swept ? 1 : 0) << "\n";
 	if (s_open)

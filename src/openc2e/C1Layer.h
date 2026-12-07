@@ -13,10 +13,12 @@
 
 #include <filesystem>
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <vector>
 
 class MetaRoom;
+class creaturesImage;
 
 namespace C1Layer {
 
@@ -50,7 +52,23 @@ bool found();
 // reached, only while open. Saved with the world; changing it applies at
 // once.
 bool open();
+// (from Preferences, once found: the way down closes, playing its opening
+// backwards, or opens, playing it; c1-waydown.txt)
 void setOpen(bool o);
+// what Preferences shows: open, or as it last asked while the way down
+// opens or closes (changing(): Preferences waits for that to finish)
+bool wanted();
+bool changing();
+// the way down's closing has finished (CAOS C1LY 5, the nub's script)
+void closedFromScript();
+
+// for the kits' maps (C2Kits.cpp KitMapPicture), open or closed, once found:
+// the layer's picture under metaroom m (null if m is not the map it goes
+// under, or Creatures 1 is not installed), how far down it reaches, and the
+// rock ceiling where the two meet (its world y in ceilingY)
+std::shared_ptr<creaturesImage> mapBackground(MetaRoom* m);
+unsigned int mapHeight();
+std::shared_ptr<creaturesImage> mapCeiling(int& ceilingY);
 // for scripts (CAOS C1LY): 0 not here (Creatures 1 not installed, or the
 // world is not C2's own map), 1 here but not found yet, 2 found but closed
 // (Preferences), 3 open
@@ -79,8 +97,8 @@ void afterWorldLoad(bool edenMap);
 
 // after the world's additions have run: the way down (additions/
 // c1-waydown.txt) as this world's layer is: the root nub only while not
-// found, the shaft, hatch, caller, pulley and lift once open, nothing while
-// closed; then the cable car (additions/c1-cablecar.txt), at its west
+// found, the shaft, hatch, caller, pulley and lift once open, the nub and
+// the shaft's empty picture while closed; then the cable car (additions/c1-cablecar.txt), at its west
 // station while open; then the stream bed's earth (additions/
 // c1-streambed.txt), cut at the rock ceiling while open; then Old Albia's
 // incubator (additions/c1-incubator.txt) and objects (additions/
