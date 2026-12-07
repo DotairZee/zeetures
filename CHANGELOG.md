@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1055 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1060 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.66.1](#version-0661): 5 commits, 7 December 2026
 - [0.66.0](#version-0660): 9 commits, 7 December 2026
 - [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
 - [0.65.4](#version-0654): 2 commits, 5 December 2026
@@ -167,6 +168,64 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.66.1
+
+The sauna's lift moves at a brisk pace, its base sits behind the platform and creatures ride it standing on the deck. The walkway valves spin smoothly and steam puffs from all round the sphere while the sauna runs. Stray death caps rot away after a while, and a cap that stops past the end of a dock sinks.
+
+### 7 December 2026
+
+#### Version 0.66.1
+
+[`f2377e48`](https://github.com/DotairZee/zeetures/commit/f2377e48c887751228071da6aaffd5ab26304164)
+
+#### Sauna steams from all round the sphere while it runs
+
+[`a54bd6ff`](https://github.com/DotairZee/zeetures/commit/a54bd6ff0987d3c4de4031a939930a1a7c6179cc)
+
+The clock runs only for the stay, so the barrels and the bottom jet puff
+about once in 8 ticks and the walkway valves once in 12; at the old odds
+only the walkway valves were ever seen steaming.
+
+#### Sauna's walkway valves turn every tick, as fast as the bottom one
+
+[`31cc5ee4`](https://github.com/DotairZee/zeetures/commit/31cc5ee4514a48b03174b24d2270161be3c4cd81)
+
+The running clock now runs whole each tick, so the red and green wheels
+step 1-2 frames a tick instead of jumping every few ticks. Steam odds were
+scaled down to keep the same rate.
+
+#### Sauna lift at the mockup's pace, its base behind the platform, riders on it
+
+[`5b53b419`](https://github.com/DotairZee/zeetures/commit/5b53b4197c428e6706794eef4f46686ef992c1fe)
+
+The sauna's lift now moves at the approved mockup's pace (about 1.2 s up
+with a creature, 1 s down empty, 0.9 s each way to fetch it). Each step
+runs at once and then waits a tick; before, the loop's commands were
+spread over several ticks and a trip took several seconds. The lift's
+base is drawn behind its platform.
+
+A creature taken in has its feet put on the platform's deck as it boards
+(one taken from the walkway's steps rode standing on nothing), and they
+are kept there while it waits and rides, as its poses change.
+
+Creatures carried by a vehicle are drawn where they are: the drawing of a
+pose change stood on the spot the foot had in the world, which a moving
+lift left behind (a rider hung above the platform going down and sank
+into it going up), and that spot now moves with the vehicle, so one let
+off is not drawn back where its ride began.
+
+#### Stray death caps rot away; a cap stopped past a dock's end sinks
+
+[`51252a49`](https://github.com/DotairZee/zeetures/commit/51252a49a0a655dcecda4cc7d52d9e0bd259b944)
+
+A death cap lying (not carried) away from every toadstool now rots away
+after five minutes there, so caps that creatures carry off no longer
+collect all over the world. New caps get the timer from the toadstool.
+
+A carryable object resting in mid-air over open water, with nothing
+under either bottom corner (a cap stopped at the east dock's height just
+past its end), now falls and sinks like one resting at the surface.
 
 ## Version 0.66.0
 

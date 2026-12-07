@@ -592,6 +592,10 @@ VERSIONS = [
      "in place or lets it fall. The snow haze fades into the valley's cliffs instead of ending in straight edges, and "
      "fine patterns no longer shimmer while the view moves at 150% scaling. Pear plants stay out of the glass tube's "
      "sand, the Feelings tab is smaller, and the kits' maps have a checkbox under them."),
+    ("0.66.1", "f2377e48",
+     "The sauna's lift moves at a brisk pace, its base sits behind the platform and creatures ride it standing on "
+     "the deck. The walkway valves spin smoothly and steam puffs from all round the sphere while the sauna runs. "
+     "Stray death caps rot away after a while, and a cap that stops past the end of a dock sinks."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
