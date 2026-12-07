@@ -27,4 +27,31 @@ static Register zscl("zscl", [] {
 	return std::vector<Rgba>{im};
 });
 
+// ztlp: the rock and stone lip over the sandy tube's east end (x 1150-1204,
+// from y 956 down to the lip's lower edge), copied from the background so a
+// creature standing in the tube's end is drawn behind it, its head no longer
+// over the rock (owner, 2026-12-06). The game's front piece over the tube's
+// east half drew it, but bridges.cos takes that piece away (its glass sheen
+// showed as a mesh on the sand ramp); the ramp's own picture starts at
+// x 1205, and the alcove's floor above y 956 stays clear, so a creature on
+// the ledge keeps its feet. sea-collar.cos places it at 1150, 956.
+static Register ztlp("ztlp", [] {
+	const int X0 = 1150, Y0 = 956, W = 55, H = 48;
+	Rgba im = backgroundRegion(X0, Y0, X0 + W, Y0 + H);
+	if (!im.w)
+		return std::vector<Rgba>();
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const int X = X0 + x, Y = Y0 + y;
+			// the lip's lower edge: the rock's rounded foot, then the lit stones
+			const int bottom = X < 1166 ? 996 : X < 1186 ? 998 : 1003;
+			uint8_t* p = im.at(x, y);
+			if (Y <= bottom)
+				p[3] = 255;
+			else
+				p[0] = p[1] = p[2] = p[3] = 0;
+		}
+	return std::vector<Rgba>{im};
+});
+
 } // namespace MadeArt

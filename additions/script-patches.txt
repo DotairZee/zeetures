@@ -332,6 +332,17 @@ scrp 2 21 1 9
 find doif intr ge 90 doif intr le 180 setv var9 ov09
 replace doif intr ge 90 and rtyp ne 2 doif intr le 180 setv var9 ov09
 
+* Nor in the sand of the glass tube under the west sea's east shore and of
+* the ramp up out of it to the Gelsemium pit (owner, 2026-12-06, a marked
+* screenshot: "those pear plants should not be able to grow in the sand
+* that is there"): the tube (x 840-1215, below the rock alcove's floor) and
+* the ramp (x 1215-1440). The rock alcove above, with its mushrooms, keeps
+* its soil. VAR9 is free here: the script sets it from OV09 straight after.
+* (pear-plants.cos clears the ones already growing there.)
+scrp 2 21 1 9
+find doif intr ge 90 and rtyp ne 2 doif
+replace setv var9 0 doif posx gt 840 doif posx lt 1215 doif posy gt 975 setv var9 1 endi endi endi doif posx ge 1215 doif posx lt 1440 doif posy gt 900 doif posy lt 1145 setv var9 1 endi endi endi endi doif intr ge 90 and rtyp ne 2 and var9 eq 0 doif
+
 * Trumpet flowers (2 24 3) can be eaten (owner, 2026-12-05: food in the
 * world's bare seeds and plants, seed-and-plant-food.cos, which gives them
 * an eat script and sets the world's own). They were made letting creatures

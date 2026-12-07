@@ -1,4 +1,4 @@
-* Pear plants under water (openc2e Creatures 2 project, our own script;
+* Pear plants under water and on sand (openc2e Creatures 2 project, our own script;
 * owner, 2026-12-04: "the pear plants should not be able to grow
 * underwater"). Their seeds no longer take root in water rooms
 * (script-patches.txt); this clears the pear plants (2 24 1) already growing
@@ -6,4 +6,11 @@
 * repeat.
 enum 2 24 1
   doif rtyp eq 2 kill targ endi
+next
+
+* Nor on the sand of the glass tube and its ramp under the west sea's east
+* shore (owner, 2026-12-06; script-patches.txt): a plant standing there
+* (its foot below the rock alcove's floor, x 840-1440) is cleared.
+enum 2 24 1
+  doif posx gt 840 doif posx lt 1440 doif posb gt 990 doif posb lt 1150 kill targ endi endi endi endi
 next
