@@ -458,27 +458,40 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 	uint8_t* o = out.data.data();
 	for (size_t i = 0; i < sky.share.size(); i++) {
 		float sh = sky.share[i];
-		bool c1sky = false;
+		float below = 0.0f; // how far this cell has taken Old Albia's light
 		if (under && under->mw == sky.mw && !under->share.empty()) {
-			// (a cell the edge crosses takes Old Albia's light by how much of
-			// it is under the edge: by its middle alone, the cells along the
-			// edge went light and dark in 8 px steps at night, owner
-			// 2026-12-05)
+			// (the rock's bottom takes Old Albia's light gradually, over the
+			// RAMP px above the edge, by where the cell's middle is: the
+			// filter is drawn smoothed between cells' middles, so a ramp a
+			// few cells tall has no steps. Before, a cell took it by how
+			// much of it was under the edge, a ramp only one cell tall, and
+			// with the lamp light below switched off at half, the rock's
+			// rim at night went light and dark in blocks wherever the edge
+			// crossed from one row of cells to the next, owner 2026-12-07:
+			// "the ceiling above Old Albia is still weird and blocky at
+			// night")
+			// The ramp ends by the map's last row of cells at the latest:
+			// Old Albia's own filter, drawn from the map's bottom down, has
+			// its light there, and where the edge was at or below the bottom
+			// a pale band ran along under the rock and stopped at the
+			// bottom in a straight line.
+			const float RAMP = 24.0f;
 			int cx = int(i % sky.mw), cy = int(i / sky.mw);
 			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
 			if (edge >= 0) {
-				float below = std::clamp((cy * CELL + CELL - edge) / (float)CELL, 0.0f, 1.0f);
-				if (below > 0.0f) {
-					sh += (under->share[cx] - sh) * below;
-					c1sky = below >= 0.5f;
-				}
+				float e = std::min((float)edge, (sky.mh - 1) * CELL + CELL / 2.0f);
+				float t = std::clamp((cy * CELL + CELL / 2.0f - (e - RAMP)) / RAMP, 0.0f, 1.0f);
+				below = t * t * (3 - 2 * t);
+				sh += (under->share[cx] - sh) * below;
 			}
 		}
-		// (C1's sky keeps none of the light of C2's lamp-lit rooms above it:
-		// the volcano's glow, feathered down past the rock's edge, left a
-		// pale band of sky there at night, owner 2026-12-05)
-		if (!c1sky && i < sky.lit.size() && sh > litShare)
-			sh -= (sh - litShare) * sky.lit[i]; // (a lamp-lit room keeps its light)
+		// (a lamp-lit room keeps its light; C1's sky keeps none of the light
+		// of C2's lamp-lit rooms above it, owner 2026-12-05: the volcano's
+		// glow, feathered down past the rock's edge, left a pale band of sky
+		// there at night; and the rock's bottom keeps less of it the nearer
+		// the edge it is)
+		if (i < sky.lit.size() && sh > litShare)
+			sh -= (sh - litShare) * sky.lit[i] * (1.0f - below);
 		for (int ch = 0; ch < 3; ch++)
 			o[i * 4 + ch] = (uint8_t)std::lround(std::clamp(1.0f - sh * (1.0f - c[ch]), 0.0f, 1.0f) * 255);
 		o[i * 4 + 3] = 255;
