@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1046 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1054 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.66.0](#version-0660): 8 commits, 7 December 2026
 - [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
 - [0.65.4](#version-0654): 2 commits, 5 December 2026
 - [0.65.3](#version-0653): 5 commits, 5 December 2026
@@ -166,6 +167,78 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.66.0
+
+A sauna where cold creatures warm up in the steam, staying longer the colder they came in. Ctrl+Z and Ctrl+Y undo and redo the hand's moves of objects, and a small toolbar on a moved object raises or lowers it, locks it in place or lets it fall. The snow haze fades into the valley's cliffs instead of ending in straight edges, and fine patterns no longer shimmer while the view moves at 150% scaling. Pear plants stay out of the glass tube's sand, the Feelings tab is smaller, and the kits' maps have a checkbox under them.
+
+### 7 December 2026
+
+#### Version 0.66.0
+
+[`05452389`](https://github.com/DotairZee/zeetures/commit/0545238914a42886fa386fd8f24c435aa91d8df3)
+
+#### More changes beneath the swamp
+
+[`9c35d2af`](https://github.com/DotairZee/zeetures/commit/9c35d2af019c906cfe2a97d04158dc5fb860c809)
+
+#### A smaller Feelings tab; a checkbox under the kits' maps
+
+[`d2410d94`](https://github.com/DotairZee/zeetures/commit/d2410d9473f3831743fa62eef9ee629a71a87649)
+
+The Mind Kit's Feelings tab is smaller again, its explanations moved
+into the dial's and graph's tips; the Talk tab's own names sit in
+columns. Under the Mind and Ecology Kits' maps, once there is more of
+the world to show, a checkbox shows or hides it.
+
+#### No pear plants in the glass tube's sand; the tube's lip in front
+
+[`cb93fb53`](https://github.com/DotairZee/zeetures/commit/cb93fb53ba1feaa79ffd3211c923cfdb947426ee)
+
+Pear seeds no longer take root in the sand of the glass tube under the
+west sea or on the ramp up to the Gelsemium pit, and those growing
+there are cleared. The rock lip over the tube's east end is drawn in
+front of creatures again, so a creature at the end no longer shows its
+head over the rock.
+
+#### Steady fine patterns while the view moves at 150% scaling
+
+[`b873e3e1`](https://github.com/DotairZee/zeetures/commit/b873e3e136a8220c51cdae920cb40d9c6dccebc3)
+
+At a fractional display scale a view moved by one pixel moved the world
+by one and a half screen pixels, so fine checkered patterns (the snow
+haze) shimmered while the view was dragged or wheeled. Each frame is now
+drawn from the nearest view position that moves the world by whole
+screen pixels. Also director cues for testing (putallback, ctrlkey,
+uikey, saveworld, c1open).
+
+#### Snow haze fades into the cliffs either side of the valley
+
+[`37ef2f27`](https://github.com/DotairZee/zeetures/commit/37ef2f2728f445930751b157b9bce9a0f0229f40)
+
+The haze over the jungle valley ended in straight edges near the cliffs
+on both sides and spread past them in its upper band. Its edges now
+follow the cliffs with a wavy fade, eased out where other haze takes
+over.
+
+#### A sauna
+
+[`32bcd850`](https://github.com/DotairZee/zeetures/commit/32bcd8509343da2991a59b401b9a5da37d9a4a15)
+
+A sauna where a creature can warm up: it rides in, sits on the bench in
+the steam, and stays longer the colder it came in. Original art
+(art/sauna.py), with cut-outs made from the player's own background so
+creatures pass behind the shell and the steamy window.
+
+#### Undo and redo for moved objects, and a layer toolbar
+
+[`3fdb78dc`](https://github.com/DotairZee/zeetures/commit/3fdb78dcbc0642d746953f77acedeb2aa8fc5f99)
+
+Ctrl+Z undoes the hand's last move of an object and Ctrl+Y redoes it,
+kept with the world; the Keys tab lists both. A small toolbar beside a
+movable stationary object picked up by the hand sends it in front of or
+behind its neighbours, and hides itself otherwise. Preferences waits
+while a world change it asked for is still under way.
 
 ## Version 0.65.5
 
