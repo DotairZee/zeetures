@@ -1,0 +1,320 @@
+* The steam sauna (openc2e Creatures 2 project, our own script; owner,
+* 2026-12-06: the twelfth of twenty ideas for the riveted iron sphere in the
+* background west of the incubator room, from a draft animation he marked up
+* and approved). Run by openc2e after the world loads (Additions folder);
+* safe to repeat.
+*
+* The bottom red valve under the sphere is the sauna's switch: a creature
+* pressing it, or the hand clicking it, turns it. Then:
+* 1. the iris hatch in the sphere's underside opens, the lift still down;
+* 2. the lift raises the creature up into the sphere, behind the opening's
+*    upper rim;
+* 3. the lift goes back down, empty; the creature stays inside, sitting with
+*    its head behind the porthole's glass;
+* 4. the hatch shuts and the sauna runs: the porthole glows hot and its glass
+*    fogs up, the two walkway valves turn wildly back and forth, small blasts
+*    of steam spurt from them and the bottom valve's shoots downward, and the
+*    barrels steam;
+* 5. the steam dies away and the hatch opens, the creature still inside;
+* 6. the lift rises, takes the creature and brings it down;
+* 7. it steps off and the hatch shuts.
+* One creature at a time (owner): the valve does nothing while the sauna is
+* in use. From the hand, the creature taken is one standing by the lift; with
+* none there the valve turns and lets out a puff of steam.
+*
+* The stay lasts 2 s to 10 s, longer the colder the creature is (its
+* coldness drive, DRIV 3), and does it good for as long as it stays: each
+* second Coldness Decrease (38) 20, Pain Decrease (35) 10 and the need for
+* pleasure eased, Need for Pleasure Decrease (36) 8; once it is no longer
+* cold, Hotness Increase (22) 6.
+*
+* Planes: everything of the sauna's is drawn behind the world's own objects
+* and creatures (planes 18-42), the creature inside at 26: in front of the
+* hatch's warm interior (20), the lift (24-25) and the porthole's glow (20),
+* and behind the sphere's shell (zsso, zspo at 30: the background itself,
+* made on the player's machine) and the porthole's pane (31). The steam is
+* in front of everything (9100). The pictures: art/sauna.py (drawn from
+* scratch) and madeart/sauna.cpp (cut from the background).
+*
+* Classes: the valve 2 8 201 (a machine to a creature); the sauna's parts
+* 2 3 280-298: 280 the hatch, 281 the backdrop under the sphere, 282 the
+* lift's base, 283 its post, 284 the shell over the opening, 285 the
+* porthole's glow, 286 the shell round the porthole, 287 its pane, 288 the
+* bottom valve's hub, 289 the walkway valves' hubs, 290 and 291 their
+* wheels (red, green), 292 the railing in front of them, 293-295 steam (a
+* puff, a blast, a jet), 296 the seat inside (a vehicle), 297 the lift (a
+* vehicle), 298 the sauna's clock (invisible).
+
+* (a creature left inside at the last save is let out by the lift)
+enum 4 0 0
+  doif posx gt 640 and posx lt 850 and posb gt 1560 and posb lt 1800
+    setv var1 posb subv var1 post
+    setv var2 1838 subv var2 var1
+    mvto 850 var2
+  endi
+next
+enum 2 8 201 kill targ next
+enum 2 3 0
+  doif spcs ge 280 and spcs le 298
+    kill targ
+  endi
+next
+
+inst
+new: simp zsub 1 0 18 0 setv cls2 2 3 281 setv attr 0 mvto 708 1753
+new: simp zsah 9 0 20 0 setv cls2 2 3 280 setv attr 0 pose 0 mvto 696 1719
+new: simp zslb 1 0 27 0 setv cls2 2 3 282 setv attr 0 mvto 735 1816
+new: simp zsls 29 0 24 0 setv cls2 2 3 283 setv attr 0 pose 28 mvto 758 1731
+new: simp zsso 1 0 30 0 setv cls2 2 3 284 setv attr 0 mvto 690 1520
+new: simp zspg 2 0 20 0 setv cls2 2 3 285 setv attr 0 pose 0 mvto 652 1554
+new: simp zspo 1 0 30 0 setv cls2 2 3 286 setv attr 0 mvto 628 1548
+new: simp zspp 7 0 31 0 setv cls2 2 3 287 setv attr 0 pose 0 mvto 652 1554
+new: simp zsvh 1 0 19 0 setv cls2 2 3 288 setv attr 0 mvto 810 1758
+new: simp zswh 1 0 40 0 setv cls2 2 3 289 setv attr 0 mvto 816 1605
+new: simp zsrw 8 0 41 0 setv cls2 2 3 290 setv attr 0 pose 0 mvto 817 1607
+new: simp zsgw 8 0 41 0 setv cls2 2 3 291 setv attr 0 pose 0 mvto 845 1604
+new: simp zsrl 1 0 42 0 setv cls2 2 3 292 setv attr 0 mvto 816 1624
+* the valve: pressed by a creature, clicked by the hand (activate 1)
+new: simp zsvw 8 0 21 0 setv cls2 2 8 201 setv attr 4 bhvr 1 0 pose 0 mvto 810 1758 setv ov00 0
+* the seat inside: its cabin is the porthole's width, so a creature there
+* stays behind the glass (placed for each creature's height when it comes;
+* kept out of the way, its cabin a pixel, until then, so that nothing the
+* hand lets go of is taken aboard)
+new: vhcl blnk 1 0
+setv cls2 2 3 296
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 666 100
+* the lift: its platform's deck 4 px below the picture's top, at y 1830 down
+* and 1718 up (its cabin a pixel until it is used, as the seat's)
+new: vhcl zslp 1 0
+setv cls2 2 3 297
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 720 1826
+* the clock: while the sauna runs (its OV00 1), the walkway valves and the
+* steam
+new: simp blnk 1 0 0 0 setv cls2 2 3 298 setv attr 16 mvto 800 1700 setv ov00 0 setv ov01 1 setv ov02 -2 tick 2
+slow
+
+* ---- the clock: wild valves and steam while the sauna runs (2 ticks)
+scrp 2 3 298 9
+  doif ov00 eq 0
+    stop
+  endi
+* each walkway wheel turns at its own speed (OV01 red, OV02 green: -3 to 3
+* frames a step, each a 1/32 turn), now and then changing all at once
+  rndv var0 0 9
+  doif var0 eq 0
+    rndv ov01 -3 3
+  endi
+  rndv var0 0 9
+  doif var0 eq 0
+    rndv ov02 -3 3
+  endi
+  setv var1 ov01
+  setv var2 ov02
+  enum 2 3 290
+    setv var0 pose addv var0 var1 addv var0 8 modv var0 8 pose var0
+  next
+  enum 2 3 291
+    setv var0 pose addv var0 var2 addv var0 8 modv var0 8 pose var0
+  next
+  targ ownr
+* the barrels' steam
+  rndv var0 0 5
+  doif var0 eq 0
+    new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 580 1696 anim [01234567] tick 9
+  endi
+  rndv var0 0 5
+  doif var0 eq 0
+    new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 899 1489 anim [01234567] tick 9
+  endi
+* small blasts from the walkway valves, and a jet down from the bottom one
+  rndv var0 0 7
+  doif var0 eq 0
+    new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 812 1598 anim [012345] tick 7
+  endi
+  rndv var0 0 7
+  doif var0 eq 0
+    new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 850 1592 anim [012345] tick 7
+  endi
+  rndv var0 0 6
+  doif var0 eq 0
+    new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
+  endi
+endm
+
+* (steam gone when its pictures are)
+scrp 2 3 293 9
+  kill ownr
+endm
+scrp 2 3 294 9
+  kill ownr
+endm
+scrp 2 3 295 9
+  kill ownr
+endm
+
+* ---- the valve
+scrp 2 8 201 1
+  doif ov00 ne 0
+    setv actv 0
+    stop
+  endi
+  setv ov00 1
+  lock
+* the creature: the one that pressed it, or, from the hand, one standing by
+* the lift
+* (a creature is looked for among them all: FROM may be nothing at all, and
+* C2's CAOS cannot ask that)
+  setv var0 0
+  enum 4 0 0
+    doif targ eq from and dead eq 0
+      setv var0 targ
+    endi
+  next
+  doif var0 eq 0
+    enum 4 0 0
+      doif var0 eq 0 and dead eq 0 and posx gt 700 and posx lt 850 and posb gt 1800 and posb lt 1850
+        setv var0 targ
+      endi
+    next
+  endi
+  enum 2 3 297 setv var1 targ next
+  enum 2 3 296 setv var2 targ next
+  enum 2 3 280 setv var3 targ next
+  enum 2 3 283 setv var4 targ next
+  enum 2 3 298 setv var9 targ next
+  targ ownr
+* the valve turns, about once round
+  anim [02460246024602460]
+  wait 17
+* with nobody to take in: a puff of steam, and that is all
+  doif var0 eq 0
+    new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
+    targ ownr
+    setv ov00 0
+    setv actv 0
+    unlk
+    stop
+  endi
+* 1. onto the lift, and the hatch opens
+  targ var1
+  cabn 14 -150 84 4
+  spas var1 var0
+  targ var3
+  anim [12345678]
+  wait 9
+* 2. up into the sphere
+  reps 28
+    targ var1
+    setv var5 post subv var5 4
+    mvto 720 var5
+    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
+    targ var4
+    pose var6
+    wait 1
+  repe
+* 3. onto the seat, its head behind the porthole's glass (the middle of the
+* glass at y 1591, its head about a fifth of its height down), and the lift
+* back down
+  targ var0
+  setv var5 posb subv var5 post
+  setv var6 var5 mulv var6 17 divv var6 20 addv var6 1591
+  subv var6 200
+  targ var2
+  mvto 666 var6
+  cabn 0 0 40 200
+  spas var2 var0
+  reps 28
+    targ var1
+    setv var5 post addv var5 4
+    mvto 720 var5
+    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
+    targ var4
+    pose var6
+    wait 1
+  repe
+* 4. the hatch shuts, and the sauna runs
+  targ var3
+  anim [76543210]
+  wait 9
+  enum 2 3 285 pose 1 next
+  enum 2 3 287 anim [123456] next
+  targ var9
+  setv ov00 1
+* (the stay: 2 s, and up to 8 s more the colder it is)
+  targ var0
+  setv var7 driv 3
+  mulv var7 8 divv var7 255 addv var7 2
+  reps var7
+    targ var0
+* (only while it is still on the seat: the hand may take it out)
+    setv var8 0
+    doif posx gt 640 and posx lt 735 and posb gt 1560 and posb lt 1760
+      setv var8 1
+    endi
+    doif var8 eq 1 and dead eq 0
+      stim writ var0 0 255 0 0 38 20 35 10 36 8 0 0
+      doif driv 3 lt 20
+        stim writ var0 0 255 0 0 22 6 0 0 0 0 0 0
+      endi
+    endi
+    wait 10
+  repe
+* 5. the steam dies away, and the hatch opens
+  targ var9
+  setv ov00 0
+  enum 2 3 287 anim [6543210] next
+  enum 2 3 285 pose 0 next
+  enum 2 3 290 pose 0 next
+  enum 2 3 291 pose 0 next
+  wait 7
+  targ var3
+  anim [12345678]
+  wait 9
+* 6. the lift up for it, and down with it
+  reps 28
+    targ var1
+    setv var5 post subv var5 4
+    mvto 720 var5
+    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
+    targ var4
+    pose var6
+    wait 1
+  repe
+  targ var0
+  doif posx gt 640 and posx lt 735 and posb gt 1560 and posb lt 1760
+    spas var1 var0
+  endi
+  targ var2
+  cabn 0 0 1 1
+  mvto 666 100
+  reps 28
+    targ var1
+    setv var5 post addv var5 4
+    mvto 720 var5
+    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
+    targ var4
+    pose var6
+    wait 1
+  repe
+* 7. off the lift, and the hatch shuts
+  targ var1
+  dpas
+  cabn 0 0 1 1
+  targ var3
+  anim [76543210]
+  wait 9
+  targ ownr
+  setv ov00 0
+  setv actv 0
+  unlk
+endm
