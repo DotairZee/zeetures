@@ -323,6 +323,12 @@ scrp 2 15 6 1
 find doif pose eq 4 setv var0 posl
 replace setv var3 posx setv var4 posy setv var2 0 enum 2 15 7 setv var5 posx subv var5 var3 doif var5 lt 0 negv var5 endi setv var6 posy subv var6 var4 doif var6 lt 0 negv var6 endi doif var5 lt 600 and var6 lt 200 addv var2 1 endi next targ ownr doif var2 lt 3 and pose eq 4 setv var0 posl
 
+* New caps get the timer by which a cap lying away from every toadstool
+* rots away (owner, 2026-12-07; death-caps.cos).
+scrp 2 15 6 1
+find setv grav 1 targ ownr
+replace setv grav 1 tick 100 targ ownr
+
 * Pear plants (2 24 1) do not grow under water (owner, 2026-12-04, a
 * screenshot of a row of them on the sea floor). A pear seed (2 21 1) that
 * comes to rest in a water room no longer takes root there; it goes back to

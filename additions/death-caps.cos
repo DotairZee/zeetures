@@ -6,6 +6,16 @@
 * the heaps already made, keeping three in each toadstool's own
 * area (within 600 px across and 200 px up or down). Run by openc2e after the world loads (Additions folder);
 * safe to repeat.
+*
+* Caps that wander (owner, 2026-12-07: "how is it that these caps get
+* everywhere??"; "Yes, both"). Creatures carry caps off, and each one taken
+* lets its toadstool drop another, so caps turned up all over Albia and
+* stayed. Now a cap left lying (not carried) away from every toadstool's
+* area rots away after five minutes there: its timer, every 10 s, counts
+* in OV00 the steps it has lain away, back to 0 near a toadstool.
+* script-patches.txt gives new caps the timer. (A cap that seemed to float
+* over the east sea had stopped past the dock's end; Agent.cpp now lets
+* such things fall.)
 enum 2 15 6
   setv var0 posx setv var1 posy setv var2 0
   enum 2 15 7
@@ -17,3 +27,30 @@ enum 2 15 6
     endi
   next
 next
+
+enum 2 15 7
+  tick 100
+next
+
+scrp 2 15 7 9
+  doif carr eq 0
+    setv var0 0
+    setv var1 posx
+    setv var2 posy
+    enum 2 15 6
+      setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi
+      setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+      doif var3 lt 600 and var4 lt 200 setv var0 1 endi
+    next
+    targ ownr
+    doif var0 eq 1
+      setv ov00 0
+    else
+      addv ov00 1
+      doif ov00 ge 30
+        kill ownr
+        stop
+      endi
+    endi
+  endi
+endm

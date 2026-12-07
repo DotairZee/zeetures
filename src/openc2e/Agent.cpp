@@ -1357,7 +1357,12 @@ void Agent::physicsTickC2() {
 	// room is open. Now and then a resting object checks: its feet in a room
 	// with no floor line, just above an open doorway into a water room (C2
 	// room type 2) that it fits through: it falls again. Boardwalks and
-	// docks over water have floor lines and keep what lies on them.
+	// docks over water have floor lines and keep what lies on them. A thing
+	// creatures carry that came to rest higher up, with nothing under it (a
+	// death cap stopped at the east dock's height a little past its end, 24
+	// px over the sea; owner, 2026-12-07: "why is there a mushroom cap
+	// floating above the sea"), falls too, once both its bottom corners are
+	// clear of the dock's room; fruit hanging on plants is not carried.
 	if (engine.version == 2 && !falling && sufferphysics() && family == 2 && !carriedby && !invehicle &&
 		(world.tickcount + (unsigned int)getUNID()) % 50 == 0 && world.map) {
 		float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
@@ -1367,7 +1372,13 @@ void Agent::physicsTickC2() {
 			float span = std::max(1.0f, (float)r->x_right - (float)r->x_left);
 			float roombottom = r->y_left_floor + ((float)r->y_right_floor - (float)r->y_left_floor) * (cx - r->x_left) / span;
 			std::shared_ptr<Room> below = world.map->roomAt(cx, roombottom + 2);
-			if (bottom > roombottom - 16 && below && below != r && below->type == 2 && world.map->hasDoor(r, below) &&
+			bool unheld = false; // (carried things only, wholly in this room)
+			if (bottom <= roombottom - 16 && (attr & 3)) {
+				float l = x + 1.0f, rt = x + getWidth() - 1.0f;
+				unheld = world.map->roomAt(l, bottom - 1) == r && world.map->roomAt(rt, bottom - 1) == r &&
+						 world.map->roomAt(l, bottom + 1) == r && world.map->roomAt(rt, bottom + 1) == r;
+			}
+			if ((bottom > roombottom - 16 || unheld) && below && below != r && below->type == 2 && world.map->hasDoor(r, below) &&
 				size < world.map->getDoorPerm(r, below))
 				falling = true;
 		}
