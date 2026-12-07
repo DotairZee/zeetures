@@ -139,26 +139,27 @@ scrp 2 3 298 9
     setv var0 pose addv var0 var2 addv var0 8 modv var0 8 pose var0
   next
   targ ownr
-* the barrels' steam (as often as before the clock ran each tick: about
-* once in 50 ticks each, the blasts once in 60 or so)
-  rndv var0 0 47
+* the barrels' steam (about once in 8 ticks each, the jet the same and the
+* walkway blasts once in 12: the clock runs only for the stay, 2 to 10 s, so
+* rarer puffs left steam at the walkway valves alone; owner, 2026-12-07)
+  rndv var0 0 7
   doif var0 eq 0
     new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 580 1696 anim [01234567] tick 9
   endi
-  rndv var0 0 47
+  rndv var0 0 7
   doif var0 eq 0
     new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 899 1489 anim [01234567] tick 9
   endi
 * small blasts from the walkway valves, and a jet down from the bottom one
-  rndv var0 0 63
+  rndv var0 0 11
   doif var0 eq 0
     new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 812 1598 anim [012345] tick 7
   endi
-  rndv var0 0 63
+  rndv var0 0 11
   doif var0 eq 0
     new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 850 1592 anim [012345] tick 7
   endi
-  rndv var0 0 55
+  rndv var0 0 7
   doif var0 eq 0
     new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
   endi
