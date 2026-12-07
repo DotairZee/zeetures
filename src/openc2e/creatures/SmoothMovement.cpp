@@ -462,8 +462,12 @@ bool SkeletalCreature::drawnSkeleton(float poses[14], float jx[14], float jy[14]
 	}
 	// the foot that stood on the ground stays there (or goes where the
 	// change took it), and the rest stands on it
+	// (not one riding or carried: what carries it moves it every tick, and a
+	// foot kept where it stood left the picture behind, for as long as its
+	// poses kept changing: a creature on the sauna's lift hung far above
+	// the platform going down and sank into it going up; owner, 2026-12-07)
 	float fx = glide.footx, fy = glide.footy;
-	if (glide.settled) {
+	if (glide.settled || invehicle || carriedby) {
 		fx = x + adjustx + partx[glide.foot] + (int)att[glide.foot].attachments[pose[glide.foot]][2] + glide.offx * (1 - t);
 		fy = y + adjusty + party[glide.foot] + (int)att[glide.foot].attachments[pose[glide.foot]][3] + glide.offy * (1 - t);
 	}
@@ -558,6 +562,21 @@ void SkeletalCreature::glideSettle() {
 	glide.originy -= y;
 	if (carriedby || invehicle || std::fabs(glide.originx) > 1.5f * MOST_JUMP || std::fabs(glide.originy) > 1.5f * MOST_JUMP)
 		glide.originx = glide.originy = 0;
+}
+
+// A lift or boat moving a creature carries along the spot its drawing
+// stands on while a pose change is under way (the foot on the ground and
+// where the change began; once settled they are kept relative to it).
+// Before, they stayed where they were in the world: a creature let off the
+// sauna's lift as a change went on was drawn back up where its ride began
+// (owner, 2026-12-07).
+void SkeletalCreature::glideCarried(float dx, float dy) {
+	if (glide.settled)
+		return;
+	glide.footx += dx;
+	glide.footy += dy;
+	glide.originx += dx;
+	glide.originy += dy;
 }
 
 bool SkeletalCreature::drawnShift(float& dx, float& dy) const {

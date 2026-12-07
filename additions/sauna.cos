@@ -30,7 +30,9 @@
 *
 * Planes: everything of the sauna's is drawn behind the world's own objects
 * and creatures (planes 18-42), the creature inside at 26: in front of the
-* hatch's warm interior (20), the lift (24-25) and the porthole's glow (20),
+* hatch's warm interior (20), the lift (its post 23, base 24 and platform
+* 25: the base behind the platform; owner, 2026-12-07) and the porthole's
+* glow (20),
 * and behind the sphere's shell (zsso, zspo at 30: the background itself,
 * made on the player's machine) and the porthole's pane (31). The steam is
 * in front of everything (9100). The pictures: art/sauna.py (drawn from
@@ -63,8 +65,8 @@ next
 inst
 new: simp zsub 1 0 18 0 setv cls2 2 3 281 setv attr 0 mvto 708 1753
 new: simp zsah 9 0 20 0 setv cls2 2 3 280 setv attr 0 pose 0 mvto 696 1719
-new: simp zslb 1 0 27 0 setv cls2 2 3 282 setv attr 0 mvto 735 1816
-new: simp zsls 29 0 24 0 setv cls2 2 3 283 setv attr 0 pose 28 mvto 758 1731
+new: simp zslb 1 0 24 0 setv cls2 2 3 282 setv attr 0 mvto 735 1816
+new: simp zsls 29 0 23 0 setv cls2 2 3 283 setv attr 0 pose 28 mvto 758 1731
 new: simp zsso 1 0 30 0 setv cls2 2 3 284 setv attr 0 mvto 690 1520
 new: simp zspg 2 0 20 0 setv cls2 2 3 285 setv attr 0 pose 0 mvto 652 1554
 new: simp zspo 1 0 30 0 setv cls2 2 3 286 setv attr 0 mvto 628 1548
@@ -205,23 +207,27 @@ scrp 2 8 201 1
     unlk
     stop
   endi
-* 1. onto the lift, and the hatch opens
+* 1. onto the lift, its feet on the deck in the cabin's middle (the cabin
+* only lifts feet that sink below its floor: a creature taken from the
+* walkway's steps rode up and down standing on nothing; owner, 2026-12-07),
+* and the hatch opens
+  targ var0
+  setv var5 posr subv var5 posl divv var5 2
+  setv var6 769 subv var6 var5
+  setv var5 posb subv var5 post
+  setv var8 1830 subv var8 var5
+  mvto var6 var8
   targ var1
   cabn 14 -150 84 4
   spas var1 var0
   targ var3
   anim [12345678]
-  wait 9
+  setv var7 9
+  gsub hold
 * 2. up into the sphere
-  reps 28
-    targ var1
-    setv var5 post subv var5 4
-    mvto 720 var5
-    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
-    targ var4
-    pose var6
-    wait 1
-  repe
+  setv var7 10
+  setv var8 1
+  gsub up
 * 3. onto the seat, its head behind the porthole's glass (the middle of the
 * glass at y 1591, its head about a fifth of its height down), and the lift
 * back down
@@ -233,15 +239,9 @@ scrp 2 8 201 1
   mvto 666 var6
   cabn 0 0 40 200
   spas var2 var0
-  reps 28
-    targ var1
-    setv var5 post addv var5 4
-    mvto 720 var5
-    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
-    targ var4
-    pose var6
-    wait 1
-  repe
+  setv var7 12
+  setv var8 0
+  gsub down
 * 4. the hatch shuts, and the sauna runs
   targ var3
   anim [76543210]
@@ -281,31 +281,27 @@ scrp 2 8 201 1
   anim [12345678]
   wait 9
 * 6. the lift up for it, and down with it
-  reps 28
-    targ var1
-    setv var5 post subv var5 4
-    mvto 720 var5
-    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
-    targ var4
-    pose var6
-    wait 1
-  repe
+  setv var7 13
+  setv var8 0
+  gsub up
+* (its feet on the platform's deck, in the cabin's middle, before it is
+* taken: the seat held it by its head, so a small creature came down hanging
+* below the deck; owner, 2026-12-07)
   targ var0
   doif posx gt 640 and posx lt 735 and posb gt 1560 and posb lt 1760
+    setv var5 posr subv var5 posl divv var5 2
+    setv var6 769 subv var6 var5
+    setv var5 posb subv var5 post
+    setv var8 1718 subv var8 var5
+    mvto var6 var8
     spas var1 var0
   endi
   targ var2
   cabn 0 0 1 1
   mvto 666 100
-  reps 28
-    targ var1
-    setv var5 post addv var5 4
-    mvto 720 var5
-    setv var6 var5 addv var6 4 subv var6 1718 divv var6 4
-    targ var4
-    pose var6
-    wait 1
-  repe
+  setv var7 13
+  setv var8 1
+  gsub down
 * 7. off the lift, and the hatch shuts
   targ var1
   dpas
@@ -317,4 +313,76 @@ scrp 2 8 201 1
   setv ov00 0
   setv actv 0
   unlk
+  stop
+
+* the lift up into the sphere, or down to the floor, VAR7 px a tick (the
+* mockup's pace: 1.2 s up with a creature, 1 s down empty, 0.9 s each way to
+* fetch it; each step at once, then a tick's wait); VAR1 the lift, VAR4
+* its post, whose picture follows the platform (28 down, 0 up); with VAR8 1
+* the creature VAR0 rides, its feet kept on the deck (4 px below the lift's
+* top) while it is in the cabin and near it (not once the hand has taken
+* it): its poses change as it rides, and a smaller one left it standing on
+* nothing
+  subr up
+  setv var5 1826
+  loop
+    inst
+    subv var5 var7
+    doif var5 lt 1714
+      setv var5 1714
+    endi
+    targ var1
+    mvto 720 var5
+    setv var6 var5 subv var6 1714 divv var6 4
+    targ var4
+    pose var6
+    doif var8 eq 1
+      targ var0
+      setv var6 var5 addv var6 4 subv var6 posb
+      doif posx gt 700 and posx lt 840 and var6 gt -30 and var6 lt 30
+        mvby 0 var6
+      endi
+    endi
+    slow
+    wait 1
+  untl var5 eq 1714
+  retn
+* VAR7 ticks waiting on the lowered lift, the creature VAR0's feet kept on
+* the deck as above (it steps about as it waits)
+  subr hold
+  reps var7
+    inst
+    targ var0
+    setv var6 1830 subv var6 posb
+    doif posx gt 700 and posx lt 840 and var6 gt -30 and var6 lt 30
+      mvby 0 var6
+    endi
+    slow
+    wait 1
+  repe
+  retn
+  subr down
+  setv var5 1714
+  loop
+    inst
+    addv var5 var7
+    doif var5 gt 1826
+      setv var5 1826
+    endi
+    targ var1
+    mvto 720 var5
+    setv var6 var5 subv var6 1714 divv var6 4
+    targ var4
+    pose var6
+    doif var8 eq 1
+      targ var0
+      setv var6 var5 addv var6 4 subv var6 posb
+      doif posx gt 700 and posx lt 840 and var6 gt -30 and var6 lt 30
+        mvby 0 var6
+      endi
+    endi
+    slow
+    wait 1
+  untl var5 eq 1826
+  retn
 endm

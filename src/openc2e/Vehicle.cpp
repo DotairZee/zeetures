@@ -257,6 +257,8 @@ void Vehicle::adjustCarried(float xoffset, float yoffset) {
 		if (!passenger)
 			continue; // TODO: muh
 		passenger->moveTo(passenger->x + xoffset, passenger->y + yoffset);
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(passenger.get()))
+			sc->glideCarried(xoffset, yoffset);
 	}
 }
 
