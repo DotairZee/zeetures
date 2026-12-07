@@ -16,6 +16,7 @@
 #include "Hatchery.h"
 #include "MainMenu.h"
 #include "UiFont.h"
+#include "LayerTools.h"
 #include "WordPicker.h"
 #include "common/backend/Backend.h"
 #include "common/Exception.h"
@@ -67,6 +68,7 @@ void Update() {
 			Openc2eImgui::DrawC2StatusBar();
 			Openc2eImgui::DrawC2ScrollBars();
 		}
+		Openc2eImgui::DrawLayerTools(); // (under the kits and windows)
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();

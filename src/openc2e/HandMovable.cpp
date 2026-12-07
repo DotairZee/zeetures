@@ -22,10 +22,13 @@
 #include "CompoundAgent.h"
 #include "SimpleAgent.h"
 #include "Engine.h"
+#include "PointerAgent.h" // (SettleWhereLetGo)
 #include "World.h"
+#include "caosValue.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h" // (readPlayerSetting)
 
+#include <algorithm>
 #include <cmath>
 #include <fmt/core.h>
 #include <ostream>
@@ -57,6 +60,15 @@ namespace HandMovable {
 // wind socks (2 9 6), the stone head (2 9 31) and the fishing rod (2 9 13,
 // its line 2 9 14); the ant nest, the
 // beehives, the doghouse and the add-ons' own fixed objects move.
+//
+// A tester's review (2026-12-06, the owner agreeing): what moves is what is
+// of use and what a creature knows as a thing to deal with, not what is
+// drawn as part of the scenery. So the game's water pumps (2 7 2: a spout
+// drawn into the wall over its pool) stay where they are, while the
+// drinking fountain (2 7 1), which stands on its own, moves. And our own
+// potted fruit bushes (2 4 141 with OV05 = 1, food.cos), standing in pots
+// rather than rooted in the ground, move; the bushes growing in the earth
+// stay.
 struct Kind {
 	int family, genus, from, to; // species from..to
 };
@@ -65,7 +77,7 @@ static const Kind kinds[] = {
 	{3, 3, 1, 2}, // the two computers (they teach words)
 	{3, 7, 1, 1}, // the incubator
 	{3, 4, 1, 4}, // the clock, the calendar, the chimes, the horn
-	{2, 7, 1, 2}, // the drinking fountain, the water pumps
+	{2, 7, 1, 1}, // the drinking fountain (not the water pumps, 2 7 2: see above)
 	{2, 8, 1, 1}, // the cheese machine
 	{2, 9, 1, 1}, // the launchers (carrots, tomatoes, ...)
 	{2, 9, 3, 3},
@@ -143,9 +155,15 @@ static bool addOnFixed(const Agent* a) {
 	return g != 1 && g != 2 && g != 4 && g != 5 && g != 15 && !(g >= 17 && g <= 21) && g != 24 && g != 25;
 }
 
+// one of our fruit bushes standing in a pot (food.cos: 2 4 141, OV05 = 1)
+static bool pottedBush(const Agent* a) {
+	return a->family == 2 && a->genus == 4 && a->species == 141 && a->var[5].hasInt() && a->var[5].getInt() == 1;
+}
 bool stationary(const Agent* a) {
 	if (!a || engine.version != 2 || a->family == 4)
 		return false;
+	if (pottedBush(a))
+		return true;
 	for (auto& k : kinds)
 		if (a->family == k.family && a->genus == k.genus && (int)a->species >= k.from && (int)a->species <= k.to)
 			return true;
@@ -153,7 +171,7 @@ bool stationary(const Agent* a) {
 }
 
 bool movable(const Agent* a) {
-	return on() && stationary(a);
+	return on() && stationary(a) && !locked(a); // (a locked one shows the layer tools instead)
 }
 
 // ---- holding one
@@ -166,13 +184,9 @@ struct Held {
 static Held s_held;
 static std::vector<Held> s_pieces;
 
-static void record(Agent* a, float fromx, float fromy);
-
-void grip(Agent* hand, Agent* a) {
-	if (!hand || !a)
-		return;
-	s_held = Held{AgentRef(a), a->x, a->y, a->x - hand->x, a->y - hand->y};
-	s_pieces.clear();
+// the pieces that go with a (the nearest of each kind)
+static std::vector<Agent*> piecesOf(Agent* a) {
+	std::vector<Agent*> out;
 	float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
 	for (auto& p : pieces) {
 		if (a->family != p.f || a->genus != p.g || (int)a->species != p.s)
@@ -189,8 +203,21 @@ void grip(Agent* hand, Agent* a) {
 			}
 		}
 		if (best)
-			s_pieces.push_back(Held{AgentRef(best), best->x, best->y, best->x - a->x, best->y - a->y});
+			out.push_back(best);
 	}
+	return out;
+}
+
+static AgentRef s_tools; // the object the layer tools are shown for
+
+void grip(Agent* hand, Agent* a) {
+	if (!hand || !a)
+		return;
+	s_held = Held{AgentRef(a), a->x, a->y, a->x - hand->x, a->y - hand->y};
+	s_pieces.clear();
+	for (Agent* best : piecesOf(a))
+		s_pieces.push_back(Held{AgentRef(best), best->x, best->y, best->x - a->x, best->y - a->y});
+	s_tools = AgentRef(a); // (picked up: the layer tools show)
 }
 
 bool gripped(const Agent* a) {
@@ -210,76 +237,294 @@ void follow(Agent* hand, Agent* a) {
 	placePieces(a);
 }
 
+// ---- the objects the hand has changed, and the changes (undo and redo)
+//
+// s_moves is every object the hand has ever changed in this world, in a
+// fixed order (an object keeps its place in the list, even when it is back
+// home), so the history can name objects by their place in it, in the save
+// too. s_history is every change in order (a move, with the pieces that went
+// with it; a click of the layer tools; Put All Back), as long as the world
+// lasts; s_now of them are done, and those after it can be redone until a
+// new change is made (then they are dropped, as in a word processor).
+
+// how an object stands: its place, its plane, and the layer tools' switches
+struct Look {
+	float x = 0, y = 0;
+	int plane = -1; // (-1: not known; left as it is)
+	bool locked = false; // the hand cannot pick it up ("Lock position")
+	bool stays = false; // let go, it stays where it is ("Gravity toggle" off)
+};
+
+static bool same(float a, float b) {
+	return std::fabs(a - b) < 0.5f;
+}
+
+static bool samePlace(const Look& a, const Look& b) {
+	return same(a.x, b.x) && same(a.y, b.y) && (a.plane < 0 || b.plane < 0 || a.plane == b.plane);
+}
+
+struct Move {
+	int f = 0, g = 0, s = 0;
+	Look home; // its place and plane before the hand first changed it
+	Look now; // as it is (or was, when last in the world)
+	AgentRef who; // the object, once known in this session
+	bool pending = false; // to be as target when next in the world
+	Look target;
+	bool hasAccg = false; // while it stays where it is let go, its own
+	float accg = 0; // gravity is kept here (and its gravity is 0)
+};
+static std::vector<Move> s_moves;
+
+struct Change {
+	int obj; // its place in s_moves
+	Look before, after;
+};
+struct Action {
+	std::vector<Change> changes;
+};
+static std::vector<Action> s_history;
+static size_t s_now = 0;
+
+static Move* moveOf(const Agent* a) {
+	if (!a)
+		return nullptr;
+	for (auto& m : s_moves)
+		if (m.who && m.who.get() == a)
+			return &m;
+	return nullptr;
+}
+
+// its place in s_moves (made, with home where it stands, if new)
+static int entryFor(Agent* a, float homex, float homey) {
+	for (size_t i = 0; i < s_moves.size(); i++)
+		if (s_moves[i].who && s_moves[i].who.get() == a)
+			return (int)i;
+	Move m;
+	m.f = a->family;
+	m.g = a->genus;
+	m.s = a->species;
+	m.home.x = homex;
+	m.home.y = homey;
+	m.home.plane = (int)a->zorder;
+	m.now = m.home;
+	m.who = AgentRef(a);
+	s_moves.push_back(m);
+	return (int)s_moves.size() - 1;
+}
+
+// how it stands now
+static Look lookOf(const Move& m) {
+	Look l = m.pending ? m.target : m.now;
+	if (!m.pending && m.who && !m.who->isDying()) {
+		l.x = m.who->x;
+		l.y = m.who->y;
+		l.plane = (int)m.who->zorder;
+	}
+	return l;
+}
+
+static void push(Action act) {
+	if (act.changes.empty())
+		return;
+	s_history.resize(s_now); // (what could be redone is gone)
+	s_history.push_back(std::move(act));
+	s_now = s_history.size();
+}
+
+// staying where it is let go: no gravity (its own kept, for when it falls
+// again), and no speed
+static void setStays(Agent* a, Move& m, bool stays) {
+	if (stays) {
+		if (!m.hasAccg) {
+			m.accg = a->accg;
+			m.hasAccg = true;
+		}
+		a->accg = 0;
+		a->velx = a->vely = 0;
+	} else if (m.hasAccg) {
+		a->accg = m.accg;
+		m.hasAccg = false;
+	}
+}
+
+static void applyTo(Agent* a, Move& m, const Look& l) {
+	a->moveTo(l.x, l.y, true);
+	if (l.plane >= 0 && (int)a->zorder != l.plane)
+		a->setZOrder((unsigned int)l.plane);
+	setStays(a, m, l.stays);
+	m.now = l;
+	m.now.plane = (int)a->zorder;
+	m.pending = false;
+}
+
+// an object to how it stood, now if it is in the world, or when it next is
+static void apply(Move& m, const Look& l) {
+	if (m.who && !m.who->isDying())
+		applyTo(m.who.get(), m, l);
+	else if (!m.who) {
+		m.pending = true;
+		m.target = l;
+	}
+}
+
 void letGo(Agent* a) {
 	if (!gripped(a))
 		return;
 	placePieces(a);
-	record(a, s_held.x, s_held.y);
+	Action act;
+	auto change = [&](Agent* o, float fromx, float fromy) {
+		int i = entryFor(o, fromx, fromy);
+		Move& m = s_moves[i];
+		Look before = m.now;
+		before.x = fromx;
+		before.y = fromy;
+		before.plane = (int)o->zorder;
+		Look after = before;
+		after.x = o->x;
+		after.y = o->y;
+		m.now = after;
+		m.pending = false;
+		if (after.stays)
+			o->velx = o->vely = 0;
+		if (!same(fromx, o->x) || !same(fromy, o->y))
+			act.changes.push_back(Change{i, before, after});
+	};
+	change(a, s_held.x, s_held.y);
 	for (auto& p : s_pieces)
 		if (p.agent && !p.agent->isDying())
-			record(p.agent.get(), p.x, p.y);
+			change(p.agent.get(), p.x, p.y);
+	push(std::move(act));
 	fmt::print("* The hand moved {} from {:.0f},{:.0f} to {:.0f},{:.0f}{}\n", a->identify(), s_held.x, s_held.y, a->x, a->y,
 		s_pieces.empty() ? "" : fmt::format(" with {} piece(s)", s_pieces.size()));
 	s_held = Held();
 	s_pieces.clear();
 }
 
-// ---- the moves, for the world's save
-
-struct Move {
-	int f = 0, g = 0, s = 0;
-	float hx = 0, hy = 0; // its place before the hand first moved it
-	float x = 0, y = 0; // where the hand left it
-	AgentRef who; // the object, once known in this session
-};
-static std::vector<Move> s_moves;
-
-static void record(Agent* a, float fromx, float fromy) {
-	for (auto& m : s_moves)
-		if (m.who && m.who.get() == a) {
-			m.x = a->x;
-			m.y = a->y;
-			return;
-		}
-	Move m;
-	m.f = a->family;
-	m.g = a->genus;
-	m.s = a->species;
-	m.hx = fromx;
-	m.hy = fromy;
-	m.x = a->x;
-	m.y = a->y;
-	m.who = AgentRef(a);
-	s_moves.push_back(m);
-}
-
 void reset() {
 	s_on = -1; // (each world keeps its own setting: read again from the next world's)
 	s_moves.clear();
+	s_history.clear();
+	s_now = 0;
 	s_held = Held();
 	s_pieces.clear();
+	s_tools.clear();
+}
+
+// ---- the world's save
+
+static int flagsOf(const Look& l) {
+	return (l.locked ? 1 : 0) | (l.stays ? 2 : 0);
+}
+
+static void setFlags(Look& l, int f) {
+	l.locked = f & 1;
+	l.stays = f & 2;
 }
 
 void save(std::ostream& out) {
-	for (auto& m : s_moves) {
-		// (gone since: eaten, taken away; one never found again at a load is
-		// kept, for a later load that has it, e.g. with Old Albia open)
+	// (an object gone since, eaten or taken away, is left out, and so are
+	// its changes; one not found at a load, e.g. Old Albia's with the layer
+	// shut, is kept for a later load that has it)
+	std::vector<int> renum(s_moves.size(), -1);
+	int n = 0;
+	for (size_t i = 0; i < s_moves.size(); i++) {
+		const Move& m = s_moves[i];
 		if (m.who && m.who->isDying())
 			continue;
-		Agent* a = m.who ? m.who.get() : nullptr;
-		out << fmt::format("handmoved {} {} {} {} {} {} {}\n", m.f, m.g, m.s, m.hx, m.hy, a ? a->x : m.x, a ? a->y : m.y);
+		renum[i] = n++;
+		Look now = m.now;
+		if (m.who) {
+			now.x = m.who->x;
+			now.y = m.who->y;
+			now.plane = (int)m.who->zorder;
+		}
+		// handmoved F G S HOMEX HOMEY X Y, then: hp HOMEPLANE, p PLANE,
+		// lock, stay, accg ITSGRAVITY, to X Y P FLAGS (when next in the world)
+		out << fmt::format("handmoved {} {} {} {} {} {} {} hp {} p {}", m.f, m.g, m.s, m.home.x, m.home.y, now.x, now.y, m.home.plane, now.plane);
+		if (now.locked)
+			out << " lock";
+		if (now.stays)
+			out << " stay";
+		if (m.hasAccg)
+			out << fmt::format(" accg {}", m.accg);
+		if (m.pending)
+			out << fmt::format(" to {} {} {} {}", m.target.x, m.target.y, m.target.plane, flagsOf(m.target));
+		out << "\n";
 	}
+	// handaction COUNT, then for each object changed: its number, and how it
+	// stood before and after (X Y PLANE FLAGS each)
+	size_t now = 0;
+	for (size_t k = 0; k < s_history.size(); k++) {
+		std::string line;
+		int kept = 0;
+		for (auto& c : s_history[k].changes)
+			if (renum[c.obj] >= 0) {
+				line += fmt::format(" {} {} {} {} {} {} {} {} {}", renum[c.obj], c.before.x, c.before.y, c.before.plane, flagsOf(c.before),
+					c.after.x, c.after.y, c.after.plane, flagsOf(c.after));
+				kept++;
+			}
+		if (!kept)
+			continue;
+		out << "handaction " << kept << line << "\n";
+		if (k < s_now)
+			now++;
+	}
+	out << "handnow " << now << "\n";
 }
 
 void readLine(const std::string& key, std::istringstream& l) {
-	if (key != "handmoved")
-		return;
-	Move m;
-	if (l >> m.f >> m.g >> m.s >> m.hx >> m.hy >> m.x >> m.y)
-		s_moves.push_back(m);
+	if (key == "handmoved") {
+		Move m;
+		if (l >> m.f >> m.g >> m.s >> m.home.x >> m.home.y >> m.now.x >> m.now.y) {
+			std::string w;
+			while (l >> w) {
+				if (w == "hp")
+					l >> m.home.plane;
+				else if (w == "p")
+					l >> m.now.plane;
+				else if (w == "lock")
+					m.now.locked = true;
+				else if (w == "stay")
+					m.now.stays = true;
+				else if (w == "accg") {
+					if (l >> m.accg)
+						m.hasAccg = true;
+				} else if (w == "to") {
+					int f = 0;
+					if (l >> m.target.x >> m.target.y >> m.target.plane >> f) {
+						setFlags(m.target, f);
+						m.pending = true;
+					}
+				}
+			}
+			s_moves.push_back(m);
+		}
+	} else if (key == "handaction") {
+		int count = 0;
+		Action act;
+		if (l >> count)
+			for (int k = 0; k < count; k++) {
+				Change c;
+				int bf = 0, af = 0;
+				if (!(l >> c.obj >> c.before.x >> c.before.y >> c.before.plane >> bf >> c.after.x >> c.after.y >> c.after.plane >> af))
+					break;
+				setFlags(c.before, bf);
+				setFlags(c.after, af);
+				act.changes.push_back(c);
+			}
+		s_history.push_back(std::move(act));
+		s_now = s_history.size(); // (until handnow says otherwise)
+	} else if (key == "handnow") {
+		size_t now = 0;
+		if (l >> now)
+			s_now = std::min(now, s_history.size());
+	}
 }
 
 void afterAdditions() {
+	// (a history naming objects the save does not have is dropped)
+	for (auto& act : s_history)
+		act.changes.erase(std::remove_if(act.changes.begin(), act.changes.end(), [](const Change& c) { return c.obj < 0 || c.obj >= (int)s_moves.size(); }), act.changes.end());
 	if (s_moves.empty() || engine.version != 2)
 		return;
 	std::set<Agent*> claimed;
@@ -293,19 +538,211 @@ void afterAdditions() {
 				Agent* a = o.get();
 				if (!a || a->isDying() || claimed.count(a) || a->family != m.f || a->genus != m.g || (int)a->species != m.s || a->carriedby)
 					continue;
-				if (pass == 0 ? !near(a, m.x, m.y) : !near(a, m.hx, m.hy))
+				if (pass == 0 ? !near(a, m.now.x, m.now.y) : !near(a, m.home.x, m.home.y))
 					continue;
 				claimed.insert(a);
 				m.who = AgentRef(a);
-				if (pass == 1) {
-					a->moveTo(m.x, m.y);
-					put++;
+				if (m.pending) // (undone, redone or put back while it was not in the world)
+					apply(m, m.target);
+				else {
+					// (its plane and switches, and, made again at its home, its place)
+					if (pass == 1 && !samePlace(m.now, m.home))
+						put++;
+					applyTo(a, m, m.now);
 				}
 				break;
 			}
 		}
 	if (put)
 		fmt::print("* Objects the hand had moved put back where it left them: {}\n", put);
+}
+
+bool holding() {
+	return s_held.agent && !s_held.agent->isDying();
+}
+
+static bool away(const Move& m) {
+	if (m.who && m.who->isDying())
+		return false;
+	return !samePlace(lookOf(m), m.home);
+}
+
+int movedCount() {
+	int n = 0;
+	for (auto& m : s_moves)
+		if (away(m))
+			n++;
+	return n;
+}
+
+int putAllBack() {
+	if (holding())
+		return 0;
+	Action act;
+	int now = 0;
+	for (size_t i = 0; i < s_moves.size(); i++) {
+		Move& m = s_moves[i];
+		if (!away(m))
+			continue;
+		Look before = lookOf(m), after = before;
+		after.x = m.home.x;
+		after.y = m.home.y;
+		after.plane = m.home.plane;
+		act.changes.push_back(Change{(int)i, before, after});
+		if (m.who)
+			now++;
+		apply(m, after);
+	}
+	if (act.changes.empty())
+		return 0;
+	push(std::move(act));
+	fmt::print("* Put All Back: {} object(s) the hand had moved went back to their places\n", now);
+	return now;
+}
+
+bool canUndo() {
+	return s_now > 0 && !holding();
+}
+
+bool canRedo() {
+	return s_now < s_history.size() && !holding();
+}
+
+bool undo() {
+	if (!canUndo())
+		return false;
+	Action& act = s_history[--s_now];
+	// (redo puts each back where it came to rest, not where it was let go:
+	// an object that falls drops to the floor after the hand lets it go)
+	for (auto& c : act.changes)
+		if (Move& m = s_moves[c.obj]; m.who && !m.who->isDying()) {
+			c.after.x = m.who->x;
+			c.after.y = m.who->y;
+		}
+	for (auto c = act.changes.rbegin(); c != act.changes.rend(); ++c)
+		apply(s_moves[c->obj], c->before);
+	fmt::print("* Undo object change: {} object(s)\n", act.changes.size());
+	return true;
+}
+
+bool redo() {
+	if (!canRedo())
+		return false;
+	const Action& act = s_history[s_now++];
+	for (auto& c : act.changes)
+		apply(s_moves[c.obj], c.after);
+	fmt::print("* Redo object change: {} object(s)\n", act.changes.size());
+	return true;
+}
+
+// ---- the layer tools (LayerTools.h)
+
+bool locked(const Agent* a) {
+	const Move* m = moveOf(a);
+	return m && m->now.locked;
+}
+
+bool staysPut(const Agent* a) {
+	const Move* m = moveOf(a);
+	return m && m->now.stays;
+}
+
+Agent* lockedAt(float x, float y) {
+	if (!on())
+		return nullptr;
+	Agent* best = nullptr;
+	for (auto& m : s_moves) {
+		if (!m.now.locked || !m.who || m.who->isDying())
+			continue;
+		Agent* a = m.who.get();
+		if (x < a->x || y < a->y || x >= a->x + a->getWidth() || y >= a->y + a->getHeight())
+			continue;
+		if (!best || a->getZOrder() > best->getZOrder())
+			best = a;
+	}
+	return best;
+}
+
+Agent* toolsFor() {
+	if (!on() || !s_tools || s_tools->isDying())
+		return nullptr;
+	return s_tools.get();
+}
+
+void showTools(Agent* a) {
+	s_tools = AgentRef(a);
+}
+
+void hideTools() {
+	s_tools.clear();
+}
+
+// one click of the tools: the object and its pieces, changed by change(look,
+// the object's own look before), as one change in the history
+template <typename F>
+static void toolChange(const char* what, F change) {
+	Agent* a = toolsFor();
+	if (!a || holding())
+		return;
+	std::vector<Agent*> all{a};
+	for (Agent* p : piecesOf(a))
+		all.push_back(p);
+	int first = entryFor(a, a->x, a->y);
+	const Look main = lookOf(s_moves[first]);
+	Action act;
+	for (Agent* o : all) {
+		int i = entryFor(o, o->x, o->y);
+		Move& m = s_moves[i];
+		Look before = lookOf(m), after = before;
+		change(after, main);
+		if (samePlace(before, after) && before.locked == after.locked && before.stays == after.stays)
+			continue;
+		applyTo(o, m, after);
+		act.changes.push_back(Change{i, before, m.now});
+	}
+	// gravity on again: it falls where it is, and its pieces with it
+	if (main.stays && !s_moves[first].now.stays) {
+		const float x0 = a->x, y0 = a->y;
+		SettleWhereLetGo(a);
+		for (size_t k = 1; k < all.size(); k++)
+			all[k]->moveTo(all[k]->x + a->x - x0, all[k]->y + a->y - y0, true);
+		for (size_t k = 0; k < act.changes.size(); k++) {
+			Move& m = s_moves[act.changes[k].obj];
+			if (m.who) {
+				m.now.x = m.who->x;
+				m.now.y = m.who->y;
+				act.changes[k].after = m.now;
+			}
+		}
+	}
+	if (!act.changes.empty())
+		fmt::print("* Layer tools: {} {} ({} object(s)), now plane {}{}{}\n", what, a->identify(), act.changes.size(), a->zorder,
+			s_moves[first].now.locked ? ", locked" : "", s_moves[first].now.stays ? ", stays where let go" : "");
+	push(std::move(act));
+}
+
+void raise(int planes) {
+	toolChange(planes > 0 ? "raised" : "lowered", [planes](Look& l, const Look&) {
+		l.plane = std::max(0, l.plane + planes);
+	});
+}
+
+void toggleLock() {
+	toolChange("lock for", [](Look& l, const Look& main) { l.locked = !main.locked; });
+}
+
+void toggleGravity() {
+	toolChange("gravity for", [](Look& l, const Look& main) { l.stays = !main.stays; });
+}
+
+bool toolsLocked() {
+	Agent* a = toolsFor();
+	return a && locked(a);
+}
+
+bool toolsStay() {
+	Agent* a = toolsFor();
+	return a && staysPut(a);
 }
 
 } // namespace HandMovable

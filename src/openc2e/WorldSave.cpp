@@ -1752,7 +1752,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Kinds::readLine(key, l);
 		} else if (key.rfind("c1layer-", 0) == 0) {
 			C1Layer::readLine(key, l);
-		} else if (key == "handmoved") {
+		} else if (key == "handmoved" || key == "handaction" || key == "handnow") {
 			HandMovable::readLine(key, l);
 		} else if (key == "spliced-genome") {
 			std::string g, mum, dad;

@@ -40,13 +40,63 @@ void follow(Agent* hand, Agent* a);
 void letGo(Agent* a);
 
 // The world's save. World-file objects keep their places in it anyway, and
-// Old Albia's keep theirs in the layer's own lines; this records every move
-// the hand made, so the Additions' objects (made again at each load) and any
-// object an addition puts back in place at load go where the hand left them.
+// Old Albia's keep theirs in the layer's own lines; this records every
+// object the hand moved (handmoved lines), so the Additions' objects (made
+// again at each load) and any object an addition puts back in place at load
+// go where the hand left them, and the history of changes for undo and redo
+// (handaction lines, and handnow: how many of them are done).
 void reset();
 void save(std::ostream& out);
 void readLine(const std::string& key, std::istringstream& l);
 // once a load, after the Additions and the layer under the map have run
 void afterAdditions();
+
+// Preferences > Objects > "Put All Back" (owner, 2026-12-06): every object
+// the hand has moved in this world goes back to where it was before the hand
+// first moved it. One not in the world just now (Old Albia's, with the layer
+// shut) goes back the next time it is. Returns how many went back now. It is
+// one change: Undo brings them all back where they were.
+int putAllBack();
+
+// Undo and redo (owner, 2026-12-06: Ctrl+Z and Ctrl+Y, "infinitely, and
+// between launches", "per chain of actions, as in Microsoft Word"): every
+// change the hand makes to these objects (a move, with the pieces that went
+// with it; Put All Back) is kept with the world, without end. Undo takes the
+// last one back, Redo does it again; a new change after an undo drops what
+// could have been redone. Nothing while the hand holds one of them.
+bool undo();
+bool redo();
+bool canUndo();
+bool canRedo();
+// how many objects the hand has moved in this world (for the button)
+int movedCount();
+// the hand holds one of them now (it cannot be put back while held)
+bool holding();
+
+// The layer tools (owner, 2026-12-06; openc2eimgui/LayerTools.h draws
+// them): a column of eight buttons at the top left of an object the hand
+// picks up, to raise or lower it by 50, 10 or 1 planes, lock it where it is
+// (the hand cannot pick it up until it is unlocked), and turn its gravity
+// off (let go, it stays exactly where it is) or on. They show from when the
+// hand picks the object up, and stay once it is put down, to be clicked;
+// a left click outside the object, or a right click on another object,
+// puts them away, and a right click on the object brings them back (on a
+// locked object, without picking it up). Each click is one change, undone
+// and redone as the hand's moves are; the plane, lock and gravity of each
+// object are kept with the world.
+Agent* toolsFor(); // the object they are shown for (nullptr: none)
+void showTools(Agent* a);
+void hideTools();
+void raise(int planes); // (negative: lower)
+void toggleLock();
+void toggleGravity();
+bool toolsLocked();
+bool toolsStay();
+// whether the hand may not pick a up (Lock position)
+bool locked(const Agent* a);
+// whether a, let go, stays where it is (Gravity toggle off)
+bool staysPut(const Agent* a);
+// the frontmost locked object at a point of the world
+Agent* lockedAt(float x, float y);
 
 } // namespace HandMovable

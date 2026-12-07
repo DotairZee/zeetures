@@ -1917,6 +1917,11 @@ const std::vector<ActionDef>& actionDefs() {
 				 handSaysAgain();
 			 }
 		 }},
+		// undo and redo what the hand did to objects (Preferences: "Make all
+		// stationary objects movable"); Ctrl+Z and Ctrl+Y by default, kept for
+		// them until they have other keys (owner, 2026-12-06)
+		{"undoobj", "Hand", "Undo object change", [] { HandMovable::undo(); }},
+		{"redoobj", "Hand", "Redo object change", [] { HandMovable::redo(); }},
 		{"help", "Kits", "Help", [] { OpenHelpHere(); }},
 		{"hatchery", "Kits", "Hatchery", [] { if (IsHatcheryEnabled()) SetHatcheryOpen(true); }},
 		{"owners", "Kits", "Owner's Kit", [] { openKit("owners"); }},
@@ -1959,7 +1964,24 @@ const std::vector<Binding> kUsualKeys = {
 	{OPENC2E_KEY_F1, false, false, "help"},
 	{OPENC2E_KEY_F12, false, false, "fullscreen"},
 	{OPENC2E_KEY_SPACE, false, false, "pause"},
+	{OPENC2E_KEY_Z, true, false, "undoobj"},
+	{OPENC2E_KEY_Y, true, false, "redoobj"},
 };
+
+// Ctrl+Z belongs to undo and Ctrl+Y to redo until the player gives them
+// other keys: no other action may take them before then (owner, 2026-12-06)
+struct Reserved {
+	int key;
+	const char* action;
+	const char* warning;
+};
+const Reserved kReserved[] = {
+	{OPENC2E_KEY_Z, "undoobj", "REASSIGN UNDO CHANGE"},
+	{OPENC2E_KEY_Y, "redoobj", "REASSIGN REDO CHANGE"},
+};
+
+int s_capturing = -1; // the row waiting for its key
+std::string s_keysNote; // a refusal, or a key taken from another action
 
 std::vector<Binding>& bindings() {
 	static std::vector<Binding> b;
@@ -1996,8 +2018,55 @@ std::vector<Binding>& bindings() {
 					b.push_back(nb);
 			}
 		}
+		// key lists saved before undo and redo existed get Ctrl+Z and Ctrl+Y
+		// for them, once (a player who removes them later keeps that); an
+		// action that had one of them gives it up, as the owner's rule has it
+		// ("do not let any Action use ctrl+z or ctrl+y"), and the Keys tab
+		// says so
+		if (!t.empty() && readPlayerSetting("shortcuts-undo") != "1") {
+			for (auto& r : kReserved) {
+				bool has = false;
+				for (auto& o : b)
+					has |= o.action == r.action;
+				if (has)
+					continue;
+				for (size_t j = 0; j < b.size(); j++)
+					if (b[j].key == r.key && b[j].ctrl && !b[j].shift) {
+						const ActionDef* was = actionById(b[j].action);
+						s_keysNote += fmt::format("{}{} was {}; it now does {}.", s_keysNote.empty() ? "" : " ", keyText(b[j]), was ? was->name : "?", actionById(r.action)->name);
+						b.erase(b.begin() + j);
+						break;
+					}
+				b.push_back({r.key, true, false, r.action});
+			}
+			writePlayerSetting("shortcuts-undo", "1");
+			std::string nt;
+			for (auto& o : b)
+				nt += (nt.empty() ? "" : ";") + keyText(o) + "=" + o.action;
+			writePlayerSetting("shortcuts", nt.empty() ? "none" : nt);
+		} else if (t.empty())
+			writePlayerSetting("shortcuts-undo", "1");
 	}
 	return b;
+}
+
+// the warning if giving key/ctrl/shift to action (in place of row "except",
+// or a new row) would take Ctrl+Z or Ctrl+Y while undo or redo has no other
+// key; nullptr if it may
+const char* reservedRefusal(const std::vector<Binding>& rows, int except, int key, bool ctrl, bool shift, const std::string& action) {
+	if (!ctrl || shift)
+		return nullptr;
+	for (auto& r : kReserved) {
+		if (key != r.key || action == r.action)
+			continue;
+		bool elsewhere = false;
+		for (int j = 0; j < (int)rows.size(); j++)
+			if (j != except && rows[j].action == r.action && rows[j].key >= 0 && !(rows[j].key == r.key && rows[j].ctrl && !rows[j].shift))
+				elsewhere = true;
+		if (!elsewhere)
+			return r.warning;
+	}
+	return nullptr;
 }
 
 void saveBindings() {
@@ -2008,8 +2077,11 @@ void saveBindings() {
 	writePlayerSetting("shortcuts", t.empty() ? "none" : t);
 }
 
-int s_capturing = -1; // the row waiting for its key
-std::string s_keysNote; // a refusal, or a key taken from another action
+// "REASSIGN UNDO CHANGE" (or REDO), in red in a row's Action column for three
+// seconds after Ctrl+Z (or Ctrl+Y) was refused there
+int s_reservedRow = -1;
+const char* s_reservedText = nullptr;
+double s_reservedUntil = 0;
 
 } // namespace
 
@@ -2097,6 +2169,11 @@ static void DrawKeysPreferences() {
 				Binding nb = r;
 				nb.key = k.code, nb.ctrl = io.KeyCtrl, nb.shift = io.KeyShift;
 				s_keysNote.clear();
+				// (the row keeps waiting for another key)
+				if (const char* no = reservedRefusal(rows, s_capturing, nb.key, nb.ctrl, nb.shift, nb.action)) {
+					s_reservedRow = s_capturing, s_reservedText = no, s_reservedUntil = ImGui::GetTime() + 3.0;
+					break;
+				}
 				for (size_t j = 0; j < rows.size(); j++)
 					if ((int)j != s_capturing && rows[j].key == nb.key && rows[j].ctrl == nb.ctrl && rows[j].shift == nb.shift) {
 						const ActionDef* was = actionById(rows[j].action);
@@ -2150,7 +2227,12 @@ static void DrawKeysPreferences() {
 				aidFrames++;
 			if (const char* c = devenv("OPENC2E_KEYS_CHOOSE"))
 				aidOpen = aidFrames == 5 && atoi(c) == i;
-			if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0)) || aidOpen) {
+			bool warned = s_reservedRow == i && s_reservedText && ImGui::GetTime() < s_reservedUntil;
+			if (warned) {
+				ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.25f, 0.2f, 1.0f));
+				ImGui::Button(s_reservedText, ImVec2(-FLT_MIN, 0));
+				ImGui::PopStyleColor();
+			} else if (ImGui::Button(label.c_str(), ImVec2(-FLT_MIN, 0)) || aidOpen) {
 				choosing = i;
 				search[0] = 0;
 				ImGui::OpenPopup("Choose an action");
@@ -2185,9 +2267,13 @@ static void DrawKeysPreferences() {
 								has += (has.empty() ? "" : ", ") + keyText(o);
 						ImGui::PushID(a);
 						if (ImGui::Selectable(fmt::format("  {}", acts[a].name).c_str(), r.action == acts[a].id, 0, ImVec2(200, 0))) {
-							r.action = acts[a].id;
+							if (const char* no = reservedRefusal(rows, i, r.key, r.ctrl, r.shift, acts[a].id)) {
+								s_reservedRow = i, s_reservedText = no, s_reservedUntil = ImGui::GetTime() + 3.0;
+							} else {
+								r.action = acts[a].id;
+								saveBindings();
+							}
 							choosing = -1;
-							saveBindings();
 							ImGui::CloseCurrentPopup();
 						}
 						if (!has.empty()) {
@@ -2621,6 +2707,33 @@ static void DrawPreferences() {
 					HandMovable::setOn(movable);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, the hand can pick up and put down machines, dispensers, the computers, the incubators and other\nthings fixed in place (right click), and creatures still cannot carry them off. Vehicles, lifts, callers,\nteleporters, plants and scenery stay put. Unticked, what was moved stays where it is. For this world.\nSee Help > The hand.");
+				// everything moved back to its place (owner, 2026-12-06: "a
+				// reset button next to the movable object option")
+				ImGui::SameLine();
+				const int moved = HandMovable::movedCount();
+				const bool held = HandMovable::holding();
+				ImGui::BeginDisabled(moved == 0 || held);
+				if (ImGui::Button("Put All Back"))
+					ImGui::OpenPopup("Put all back?");
+				ImGui::EndDisabled();
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+					ImGuiUtils::SetTooltip(held ? "Put down what the hand is holding first." : moved == 0 ? "Nothing has been moved in this world." : "Every object the hand has moved in this world goes back to its own place.");
+				if (ImGui::BeginPopupModal("Put all back?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+					ImGui::Text("Put the %d object%s the hand has moved back where %s?", moved, moved == 1 ? "" : "s", moved == 1 ? "it was" : "they were");
+					{
+						std::string k = ShortcutText("undoobj");
+						ImGui::TextDisabled("%s", k.empty() ? "Undo object change brings them back." : fmt::format("{} (Undo object change) brings them back.", k).c_str());
+					}
+					ImGui::Spacing();
+					if (ImGui::Button("Put All Back")) {
+						HandMovable::putAllBack();
+						ImGui::CloseCurrentPopup();
+					}
+					ImGui::SameLine();
+					if (ImGui::Button("Cancel"))
+						ImGui::CloseCurrentPopup();
+					ImGui::EndPopup();
+				}
 			}
 			ImGui::SeparatorText("Creatures in this world");
 			ImGui::Checkbox("All creatures fertile", &world.allFertile);
@@ -2673,13 +2786,16 @@ static void DrawPreferences() {
 			if (C1Layer::found()) {
 				ImGui::SeparatorText(C1Layer::NAME);
 				bool installed = !C1Layer::folder().empty();
-				ImGui::BeginDisabled(!installed);
-				bool open = C1Layer::open();
+				// (greyed while the way down opens or closes: owner, 2026-12-07)
+				const bool changing = C1Layer::changing();
+				ImGui::BeginDisabled(!installed || changing);
+				bool open = C1Layer::wanted();
 				if (ImGui::Checkbox("Open beneath the swamp", &open))
 					C1Layer::setOpen(open);
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-					ImGuiUtils::SetTooltip(installed ? "Ticked, Creatures 1's Albia lies under this world, the way down open.\nUnticked, it is closed off and out of sight; tick it again to have it back as it was. For this world."
-													 : "Creatures 1 is not installed beside Creatures 2, so it cannot be shown.");
+					ImGuiUtils::SetTooltip(!installed ? "Creatures 1 is not installed beside Creatures 2, so it cannot be shown."
+								   : changing		  ? "The way down is still changing."
+													  : "Ticked, Creatures 1's Albia lies under this world, the way down open.\nUnticked, the way down closes and it is out of sight; tick it again to open it as before. For this world.");
 				// (the Grendel mother's checkbox: off for now, owner 2026-12-04,
 				// "let's just disable it for now"; C1Layer::grendelMother)
 				ImGui::EndDisabled();

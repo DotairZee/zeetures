@@ -122,8 +122,11 @@ void PointerAgent::carry(AgentRef a) {
 // 2); not fitting there (in rock, or partly outside the rooms), at the
 // nearest place around that fits; and far from any room, in the nearest room,
 // on its floor. So nothing the hand lets go of is lost outside the rooms.
-static void settleWhereLetGo(Agent* held) {
-	if (!held->suffercollisions() || !world.map)
+void SettleWhereLetGo(Agent* held) {
+	// (a fixed object the hand moves, HandMovable.h, settles too, though it
+	// may not collide: with its gravity on, the layer tools' default, it
+	// falls when let go; owner, 2026-12-06)
+	if ((!held->suffercollisions() && !HandMovable::stationary(held)) || !world.map)
 		return;
 	float w = held->getWidth(), h = held->getHeight();
 	const float x0 = held->x, y0 = held->y;
@@ -137,7 +140,9 @@ static void settleWhereLetGo(Agent* held) {
 		r = world.map->roomAt(bx, held->y + h / 2.0f);
 	if (r && r->dropstatus != 2) {
 		float floory = r->floorYatX(bx);
-		if (floory < held->y + h) {
+		// (a fixed object the hand moves does not fall by itself: set down
+		// on the floor below it)
+		if (floory < held->y + h || (HandMovable::stationary(held) && !held->sufferphysics())) {
 			held->moveTo(held->x, floory - h);
 			// (pushed up a little if it does not yet fit)
 			while (!held->validInRoomSystem() && held->y - floory + h < 50)
@@ -189,8 +194,10 @@ void PointerAgent::adjustCarried(float xoffset, float yoffset) {
 
 void PointerAgent::drop(AgentRef a) {
 	Agent::drop(a);
-	if (engine.version == 2 && a)
-		settleWhereLetGo(a.get());
+	// (unless its gravity is off with the layer tools: then it stays exactly
+	// where it is let go)
+	if (engine.version == 2 && a && !HandMovable::staysPut(a.get()))
+		SettleWhereLetGo(a.get());
 	if (a)
 		HandMovable::letGo(a.get()); // (its pieces join it where it settled; the move kept for the save)
 
@@ -428,6 +435,14 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 			f(picked);
 			return;
 		}
+		// the layer tools (HandMovable.h) go away at a left click outside
+		// their object, or a right click on another object (the owner,
+		// 2026-12-06); a right click on theirs picks it up, and they stay
+		if (Agent* t = HandMovable::toolsFor(); t && !carrying) {
+			bool onIt = x >= t->x && y >= t->y && x < t->x + t->getWidth() && y < t->y + t->getHeight();
+			if (event.button == buttonleft ? !onIt : (event.button == buttonright && !onIt && world.agentAt(x, y, false, false)))
+				HandMovable::hideTools();
+		}
 		// do our custom handling
 		if (event.button == buttonleft) {
 			CompoundPart* a = world.partAt(x, y, true, false, true);
@@ -622,7 +637,7 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 					send(held.get(), 5); // drop
 
 					// TODO: is this the correct check?
-					if (held->sufferphysics() && held->suffercollisions()) {
+					if (held->sufferphysics() && held->suffercollisions() && !HandMovable::staysPut(held.get())) {
 						// TODO: do this in the pointer agent?
 						held->velx = velx;
 						held->vely = vely;
@@ -642,6 +657,12 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				}
 			} else {
 				Agent* a = world.agentAt(x, y, false, true);
+				// a locked object (the layer tools' Lock position) is not
+				// picked up: its tools show, to unlock it
+				if (Agent* lk = engine.version == 2 ? HandMovable::lockedAt(x, y) : nullptr; lk && (!a || lk->getZOrder() >= a->getZOrder())) {
+					HandMovable::showTools(lk);
+					return;
+				}
 				if (a) {
 					// (a fixed object the setting frees: gripped where the
 					// pointer is now, HandMovable.h)

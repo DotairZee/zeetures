@@ -278,6 +278,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/WordLists.cpp
 	src/openc2e/openc2eimgui/UiFont.cpp
 	src/openc2e/openc2eimgui/WordEditor.cpp
+	src/openc2e/openc2eimgui/LayerTools.cpp
 	src/openc2e/openc2eimgui/WordPicker.cpp
 	src/openc2e/bytecode.cpp
 	src/openc2e/creatures/c2eBrain.cpp
@@ -324,6 +325,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/potion_lift.cpp
+	src/openc2e/madeart/sauna.cpp
 	src/openc2e/madeart/head_box.cpp
 	src/openc2e/madeart/c1_faces.cpp
 	src/openc2e/madeart/cavepath.cpp

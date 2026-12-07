@@ -30,6 +30,11 @@ void shoveCreature(class Agent* a, int dir);
 
 #include <functional>
 
+class Agent;
+// C2: something the hand lets go of settled where it fits (on the floor
+// below it, or the nearest place it fits; PointerAgent.cpp)
+void SettleWhereLetGo(Agent* held);
+
 class PointerAgent : public SimpleAgent {
   private:
 	DullPart* overlay;
