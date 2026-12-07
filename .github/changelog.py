@@ -586,7 +586,7 @@ VERSIONS = [
      "patches lost from older worlds grow back, \"pheromone\" is spelt right, the toolbar's Web button opens "
      "Zeetures's own page, and Creature's View and Halo can have keys of their own. And there is more to see "
      "beneath the swamp, for those who have already found it."),
-    ("0.66.0", "05452389",
+    ("0.66.0", "2c35df3a",
      "A sauna where cold creatures warm up in the steam, staying longer the colder they came in. Ctrl+Z and Ctrl+Y "
      "undo and redo the hand's moves of objects, and a small toolbar on a moved object raises or lowers it, locks it "
      "in place or lets it fall. The snow haze fades into the valley's cliffs instead of ending in straight edges, and "

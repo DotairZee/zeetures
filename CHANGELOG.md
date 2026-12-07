@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1054 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1055 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.66.0](#version-0660): 8 commits, 7 December 2026
+- [0.66.0](#version-0660): 9 commits, 7 December 2026
 - [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
 - [0.65.4](#version-0654): 2 commits, 5 December 2026
 - [0.65.3](#version-0653): 5 commits, 5 December 2026
@@ -173,6 +173,13 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 A sauna where cold creatures warm up in the steam, staying longer the colder they came in. Ctrl+Z and Ctrl+Y undo and redo the hand's moves of objects, and a small toolbar on a moved object raises or lowers it, locks it in place or lets it fall. The snow haze fades into the valley's cliffs instead of ending in straight edges, and fine patterns no longer shimmer while the view moves at 150% scaling. Pear plants stay out of the glass tube's sand, the Feelings tab is smaller, and the kits' maps have a checkbox under them.
 
 ### 7 December 2026
+
+#### Sauna art builds on Windows
+
+[`2c35df3a`](https://github.com/DotairZee/zeetures/commit/2c35df3a20df34655342c617c7bfd6879b783a6a)
+
+MSVC has no M_PI; the sauna's pictures use their own constant, as the
+other made pictures do.
 
 #### Version 0.66.0
 
