@@ -62,6 +62,12 @@ class Camera {
 
 	unsigned int getX() const { return x; }
 	unsigned int getY() const { return y; }
+	// (Engine, around drawing a frame only: the view set and put back with
+	// nothing else moved; see snapForDrawing there)
+	void setDrawnPosition(int nx, int ny) {
+		x = nx;
+		y = ny;
+	}
 	unsigned int getXCentre() const { return x + (getWidth() / 2); }
 	unsigned int getYCentre() const { return y + (getHeight() / 2); }
 

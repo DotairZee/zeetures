@@ -479,6 +479,39 @@ void Engine::drawWorld() {
 	if (dorendering || refreshdisplay) {
 		refreshdisplay = false;
 		RenderTarget* main = get_backend()->getMainRenderTarget();
+		// The view drawn on whole screen pixels (owner, 2026-12-07: the snow
+		// haze over the inside of the volcano's top flickered while the view
+		// was dragged, wheeled or scrolled by its bars, at every zoom, but not
+		// by the scroll bars' arrows). The world is drawn in the window's own
+		// pixels and the system scales those to the screen's (1.5 times at
+		// 150%), each to one or two of the screen's: a view moved by one pixel
+		// moved the world by one and a half, and which of its pixels came out
+		// doubled changed, so fine checkers (the haze, dark under it there)
+		// shimmered. Each frame is drawn with the view at the nearest step
+		// behind it that moves the world by whole screen pixels, at this zoom
+		// (2 world px at 100% on a 150% screen, 4 at 50%; 1, as before, on a
+		// screen of whole steps), from the map's corner, and put back after.
+		const int camWasX = (int)camera->getX(), camWasY = (int)camera->getY();
+		{
+			const float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+			auto whole = [](float v) { return std::fabs(v - std::round(v)) < 0.01f; };
+			int step = 1;
+			for (int k = 1; k <= 8; k++)
+				if (whole(k * zoom) && whole(k * zoom * fb)) {
+					step = k;
+					break;
+				}
+			MetaRoom* mr = camera->getMetaRoom();
+			if (step > 1 && mr) {
+				auto snap = [&](int v, int origin) { return v - (((v - origin) % step) + step) % step; };
+				camera->setDrawnPosition(snap(camWasX, (int)mr->x()), snap(camWasY, (int)mr->y()));
+			}
+		}
+		struct PutBack {
+			Camera* c;
+			int x, y;
+			~PutBack() { c->setDrawnPosition(x, y); }
+		} putBack{camera.get(), camWasX, camWasY};
 		// while the mouse is over a kit, the toolbar or any other window, the
 		// hand is not drawn: it went on moving behind the kit (owner,
 		// 2026-11-11). The system pointer shows there instead, by the same
@@ -1587,6 +1620,7 @@ void Engine::update() {
 //                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
+//   c1open 0|1        Preferences' Old Albia box unticked or ticked
 //   die               the creature chosen dies
 //   find F G S        prints where each object of that kind is (0: any)
 //   click X Y         the hand's left button at world X, Y (rclick: right);
@@ -1752,6 +1786,10 @@ static void runDirector() {
 			std::string text;
 			std::getline(l, text);
 			world.executeInitScriptText("director", text);
+		} else if (cmd == "c1open") { // c1open 0|1: Preferences' Old Albia box unticked or ticked
+			int o = 0;
+			if (l >> o)
+				C1Layer::setOpen(o != 0);
 		} else if (cmd == "near") { // prints every object inside world X0 Y0 X1 Y1
 			float x0, y0, x1, y1;
 			if (l >> x0 >> y0 >> x1 >> y1)
@@ -1876,6 +1914,36 @@ static void runDirector() {
 				ImGui::GetIO().AddMouseButtonEvent(0, false);
 				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
+		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
+			HandMovable::putAllBack();
+		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")
+			std::string k;
+			if (l >> k && k.size() == 1 && std::isalpha((unsigned char)k[0])) {
+				bool ran = Openc2eImgui::RunShortcut(OPENC2E_KEY_A + (std::toupper((unsigned char)k[0]) - 'A'), true, false);
+				fmt::print("* Director Ctrl+{}: {}\n", k, ran ? "ran" : "nothing");
+			}
+		} else if (cmd == "uikey") { // a key pressed in the kits and menus: "uikey Z", "uikey ctrl Z", "uikey esc"
+			std::string w, k;
+			bool ctrl = false;
+			while (l >> w) {
+				if (w == "ctrl")
+					ctrl = true;
+				else
+					k = w;
+			}
+			ImGuiKey key = k == "esc" ? ImGuiKey_Escape : k.size() == 1 && std::isalpha((unsigned char)k[0]) ? (ImGuiKey)(ImGuiKey_A + (std::toupper((unsigned char)k[0]) - 'A')) : ImGuiKey_None;
+			if (key != ImGuiKey_None) {
+				ImGuiIO& io = ImGui::GetIO();
+				if (ctrl)
+					io.AddKeyEvent(ImGuiMod_Ctrl, true);
+				io.AddKeyEvent(key, true);
+				io.AddKeyEvent(key, false);
+				if (ctrl)
+					io.AddKeyEvent(ImGuiMod_Ctrl, false);
+				fmt::print("* Director uikey {}{}\n", ctrl ? "Ctrl+" : "", k);
+			}
+		} else if (cmd == "saveworld") { // as Save the world
+			Openc2eImgui::SaveWorldNow();
 		} else if (cmd == "camera") { // prints where the view is (and the creature followed)
 			fmt::print("* Director camera at {},{}; selected {}\n", engine.camera->getX(), engine.camera->getY(), world.selectedcreature ? world.history->findMoniker(dynamic_cast<CreatureAgent*>(world.selectedcreature.get())->getCreature()->getGenome()) : std::string("none"));
 			if (AgentRef t = engine.camera->trackedAgent())
