@@ -28,6 +28,8 @@ namespace MadeArt {
 
 namespace {
 
+constexpr double kPi = 3.14159265358979323846; // (M_PI is not standard C++: MSVC lacks it)
+
 struct Wheel {
 	float cx, cy, r, aspect;
 	bool green;
@@ -62,7 +64,7 @@ std::vector<Rgba> wheel(const Wheel& w) {
 		return {};
 	std::vector<Rgba> frames;
 	for (int k = 0; k < 8; k++) {
-		const float a = (float)(k * (M_PI / 2) / 8); // (a quarter turn: four spokes)
+		const float a = (float)(k * (kPi / 2) / 8); // (a quarter turn: four spokes)
 		const float c = std::cos(a), s = std::sin(a);
 		Rgba im(x1 - x0, y1 - y0);
 		for (int y = y0; y < y1; y++)
@@ -114,7 +116,7 @@ const float GLASS_CX = 685.75f, GLASS_CY = 1591.0f, GLASS_RX = 19.75f + 1, GLASS
 
 // inside the porthole's glass (as above, a pixel larger)
 bool inGlass(float x, float y) {
-	const float a = GLASS_ANGLE * (float)M_PI / 180.0f, c = std::cos(a), s = std::sin(a);
+	const float a = GLASS_ANGLE * (float)kPi / 180.0f, c = std::cos(a), s = std::sin(a);
 	const float dx = x + 0.5f - GLASS_CX, dy = y + 0.5f - GLASS_CY;
 	const float u = dx * c + dy * s, v = -dx * s + dy * c;
 	return (u / GLASS_RX) * (u / GLASS_RX) + (v / GLASS_RY) * (v / GLASS_RY) <= 1;
