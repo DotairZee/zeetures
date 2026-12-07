@@ -31,6 +31,7 @@
 #include "Room.h"
 #include "MetaRoom.h"
 #include "Map.h"
+#include "C1Layer.h"
 #include "common/creaturesImage.h"
 #include "SpritePart.h"
 #include "caosValue.h"
@@ -774,20 +775,48 @@ std::string KitWhereAt(float cx, float cy) {
 // ceiling where they meet, so the kits' maps reach down into it too (owner,
 // 2026-12-05: "when Old Albia is activated, the Map tab of the Ecology Kit
 // should add the new layers to it--and so should the Places tab of the Mind
-// Kit"). KitMapHeight is how much of the world it covers.
-int KitMapHeight(MetaRoom* m) {
-	if (!m)
-		return 0;
-	return (int)(m->belowBackground() ? m->reachHeight() : m->height());
+// Kit"). KitMapHeight is how much of the world it covers. Since 2026-12-07
+// (owner: "with Old Albia deactivated, remove Old Albia from the maps in the
+// Mind and Ecology Kits, but add a checkbox beneath both maps to show Old
+// Albia: unchecked by default while deactivated, checked by default while
+// activated"), only as KitMapShowsBelow() says, open or closed.
+static bool s_mapBelow = false;
+static int s_mapBelowFor = -1; // (the open state it was last set for)
+
+bool KitMapShowsBelow() {
+	if (!C1Layer::found())
+		return false;
+	const int o = C1Layer::open() ? 1 : 0;
+	if (o != s_mapBelowFor) {
+		s_mapBelowFor = o;
+		s_mapBelow = o == 1;
+	}
+	return s_mapBelow;
 }
 
-Texture KitMapPicture(MetaRoom* m, int& w, int& h) {
+void KitMapBelowCheckbox(MetaRoom* m) {
+	if (!C1Layer::found() || !C1Layer::mapBackground(m))
+		return;
+	KitMapShowsBelow();
+	ImGui::Checkbox("Show Old Albia", &s_mapBelow);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip(C1Layer::open() ? "The map reaches down into Old Albia" : "Old Albia is closed (Preferences); show it on the map anyway");
+}
+
+int KitMapHeight(MetaRoom* m, bool below) {
+	if (!m)
+		return 0;
+	return (int)(below && C1Layer::mapBackground(m) ? m->height() + C1Layer::mapHeight() : m->height());
+}
+
+Texture KitMapPicture(MetaRoom* m, int& w, int& h, bool showBelow) {
 	static std::map<std::string, std::tuple<Texture, int, int>> cache;
 	auto bk = m ? m->getCurrentBackground() : nullptr;
 	if (!bk || bk->images.empty())
 		return {};
-	auto below = m->belowBackground();
-	auto seam = below ? m->seam() : nullptr;
+	auto below = showBelow ? C1Layer::mapBackground(m) : nullptr;
+	int seamY = 0;
+	auto seam = below ? C1Layer::mapCeiling(seamY) : nullptr;
 	if (below && below->images.empty())
 		below = nullptr;
 	const std::string key = bk->getName() + (below ? "+below" : "");
@@ -800,8 +829,8 @@ Texture KitMapPicture(MetaRoom* m, int& w, int& h) {
 	::Image rgb = ImageUtils::ToRGB24(bk->images[0]);
 	::Image under = below ? ImageUtils::ToRGB24(below->images[0]) : ::Image();
 	const ::Image* sm = seam && !seam->images.empty() && seam->images[0].format == if_rgba32 ? &seam->images[0] : nullptr;
-	const int W = rgb.width, top = rgb.height, seamY = m->seamY();
-	const int H = below ? std::max(top, KitMapHeight(m)) : top;
+	const int W = rgb.width, top = rgb.height;
+	const int H = below ? std::max(top, KitMapHeight(m, true)) : top;
 	// one pixel of the whole: the map's own picture, the one under it, and
 	// the ceiling strip over both where they meet
 	auto px = [&](int xx, int yy, int out[3]) {

@@ -459,7 +459,8 @@ void showChooser(bool wind) {
 void MapPage() {
 	MetaRoom* m = shownMetaRoom();
 	int w = 0, h = 0;
-	Texture pic = m ? KitMapPicture(m, w, h) : Texture();
+	const bool below = KitMapShowsBelow();
+	Texture pic = m ? KitMapPicture(m, w, h, below) : Texture();
 	if (!m || !pic) {
 		ImGui::TextWrapped("No map to show.");
 		return;
@@ -504,7 +505,7 @@ void MapPage() {
 	bool hovered = ImGui::IsItemHovered();
 	bool leftClick = ImGui::IsItemClicked(ImGuiMouseButton_Left), rightClick = ImGui::IsItemClicked(ImGuiMouseButton_Right);
 	dl->AddImage(pic.as<ImTextureID>(), o, ImVec2(o.x + w, o.y + h));
-	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m); // (Old Albia too, while it is open)
+	float sx = (float)w / m->width(), sy = (float)h / KitMapHeight(m, below); // (Old Albia too, if shown)
 	auto at = [&](float x, float y) { return ImVec2(o.x + (x - m->x()) * sx, o.y + (y - m->y()) * sy); };
 	ImVec2 mouse = ImGui::GetIO().MousePos;
 	float wx = m->x() + (mouse.x - o.x) / sx, wy = m->y() + (mouse.y - o.y) / sy;
@@ -621,6 +622,7 @@ void MapPage() {
 			: (s_measure == PRESSURE || s_measure == WIND) ? "changes as air pressure spreads and storms pass"
 			: "stays as the world began");
 	ImGui::EndGroup();
+	KitMapBelowCheckbox(m);
 	ImGui::EndGroup();
 }
 
@@ -884,7 +886,7 @@ void CensusPage() {
 	// the food, west to east
 	MetaRoom* m = shownMetaRoom();
 	int w = 0, h = 0;
-	Texture pic = m ? KitMapPicture(m, w, h) : Texture();
+	Texture pic = m ? KitMapPicture(m, w, h, KitMapShowsBelow()) : Texture();
 	if (!m || !pic)
 		return;
 	ImGui::Text("Food to eat: %zu. Where it is, west to east:", food.size());
