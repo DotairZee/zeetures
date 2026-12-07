@@ -102,23 +102,33 @@ setv attr 0
 mvto 720 1826
 * the clock: while the sauna runs (its OV00 1), the walkway valves and the
 * steam
-new: simp blnk 1 0 0 0 setv cls2 2 3 298 setv attr 16 mvto 800 1700 setv ov00 0 setv ov01 1 setv ov02 -2 tick 2
+new: simp blnk 1 0 0 0 setv cls2 2 3 298 setv attr 16 mvto 800 1700 setv ov00 0 setv ov01 2 setv ov02 -2 tick 1
 slow
 
-* ---- the clock: wild valves and steam while the sauna runs (2 ticks)
+* ---- the clock: wild valves and steam while the sauna runs (each tick,
+* all at once: run a few lines a tick, the wheels moved only every eighth
+* tick or so, slow and jerky; owner, 2026-12-07)
 scrp 2 3 298 9
+  inst
   doif ov00 eq 0
     stop
   endi
-* each walkway wheel turns at its own speed (OV01 red, OV02 green: -3 to 3
-* frames a step, each a 1/32 turn), now and then changing all at once
-  rndv var0 0 9
+* each walkway wheel turns at its own speed (OV01 red, OV02 green: 1 or 2
+* frames a tick either way, each a 1/32 turn; the bottom valve turns 2),
+* now and then turning the other way at once
+  rndv var0 0 14
   doif var0 eq 0
-    rndv ov01 -3 3
+    rndv ov01 -2 2
+    doif ov01 eq 0
+      setv ov01 2
+    endi
   endi
-  rndv var0 0 9
+  rndv var0 0 14
   doif var0 eq 0
-    rndv ov02 -3 3
+    rndv ov02 -2 2
+    doif ov02 eq 0
+      setv ov02 -2
+    endi
   endi
   setv var1 ov01
   setv var2 ov02
@@ -129,25 +139,26 @@ scrp 2 3 298 9
     setv var0 pose addv var0 var2 addv var0 8 modv var0 8 pose var0
   next
   targ ownr
-* the barrels' steam
-  rndv var0 0 5
+* the barrels' steam (as often as before the clock ran each tick: about
+* once in 50 ticks each, the blasts once in 60 or so)
+  rndv var0 0 47
   doif var0 eq 0
     new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 580 1696 anim [01234567] tick 9
   endi
-  rndv var0 0 5
+  rndv var0 0 47
   doif var0 eq 0
     new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 899 1489 anim [01234567] tick 9
   endi
 * small blasts from the walkway valves, and a jet down from the bottom one
-  rndv var0 0 7
+  rndv var0 0 63
   doif var0 eq 0
     new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 812 1598 anim [012345] tick 7
   endi
-  rndv var0 0 7
+  rndv var0 0 63
   doif var0 eq 0
     new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 850 1592 anim [012345] tick 7
   endi
-  rndv var0 0 6
+  rndv var0 0 55
   doif var0 eq 0
     new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
   endi
