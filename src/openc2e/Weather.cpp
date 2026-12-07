@@ -3041,10 +3041,25 @@ static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
 								// last, one dot in 16, still reads as haze.)
 								if (P->eden) {
 									const int wx = c + P->mx, wy = y + P->my;
-									if (wy > 845 && wy < 1770 && wx > 3300 && wx < 4300) {
-										const float xc = 3901.0f + (3834.0f - 3901.0f) * (wy - 860) / 670.0f;
+									// (2026-12-07, the owner circling the snow haze: above the
+									// arches, from the long rope bridge's level, y 600, down to
+									// 860, it fades the same way but over 300 px, from x 3940;
+									// easing into the 90 px fade below between y 860 and 1000;
+									// and nothing east of the line any more, where the 400 px
+									// sideways spread from the valley ran on past x 4300 down
+									// the pillar by the arches and ended in a hard line)
+									if (wy > 600 && wy < 1770 && wx > 3300 && wx < 4900) {
+										const float xc = 3901.0f + (3834.0f - 3901.0f) * std::max(0, wy - 860) / 670.0f;
+										const float up = std::clamp((1000.0f - wy) / 140.0f, 0.0f, 1.0f);
+										const float x0 = xc + (3940.0f - xc) * up, f = 90.0f + 210.0f * up;
 										const float wob = 16.0f * std::sin(wy / 41.0f) + 9.0f * std::sin(wy / 13.0f + 1.7f);
-										v *= std::clamp((xc + 90.0f + wob - wx) / 90.0f, 0.0f, 1.0f);
+										const float k = std::clamp((x0 + f + wob * (1 + up) - wx) / f, 0.0f, 1.0f);
+										const float in = std::clamp((wy - 600.0f) / 40.0f, 0.0f, 1.0f); // (no line at y 600)
+										// (above the arches, nothing taken east of x 4700, easing in
+										// from 4400: those columns' own haze, down to about y 650,
+										// would otherwise end in a line at the edge of this)
+										const float back = up * std::clamp((wx - 4400.0f) / 300.0f, 0.0f, 1.0f);
+										v *= 1.0f - in * (1.0f - back) * (1.0f - k);
 									}
 									// and the same on the west, at the potion cave's
 									// mouth (x 2235 under the bridge to 2275 at the
@@ -3052,10 +3067,23 @@ static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
 									// into the cave (owner, 2026-12-03: "do the
 									// same"); it ended in a hard line at x 2225, the
 									// last step of the sideways fade from the valley
-									if (wy > 845 && wy < 1770 && wx > 1900 && wx < 2700) {
-										const float xw = 2235.0f + (2275.0f - 2235.0f) * (wy - 860) / 790.0f;
+									// (2026-12-07, the owner circling it again: and nothing west
+									// of the line, where a strip down the rooms left of the
+									// jungle, about x 1860-1900, kept its haze; above them, y
+									// 600-860, it fades over 300 px from x 2200, easing into
+									// the 90 px fade below as on the east)
+									if (wy > 600 && wy < 1770 && wx > 1400 && wx < 2700) {
+										const float xw = 2235.0f + (2275.0f - 2235.0f) * std::max(0, wy - 860) / 790.0f;
+										const float up = std::clamp((1000.0f - wy) / 140.0f, 0.0f, 1.0f);
+										const float x0 = xw + (2200.0f - xw) * up, f = 90.0f + 210.0f * up;
 										const float wob = 16.0f * std::sin(wy / 37.0f + 0.6f) + 9.0f * std::sin(wy / 11.0f + 2.9f);
-										v *= std::clamp((wx - (xw - 90.0f + wob)) / 90.0f, 0.0f, 1.0f);
+										const float k = std::clamp((wx - (x0 - f + wob * (1 + up))) / f, 0.0f, 1.0f);
+										const float in = std::clamp((wy - 600.0f) / 40.0f, 0.0f, 1.0f);
+										// (and above them nothing taken west of x 1400, easing in from
+										// 1700: the columns there have their own haze down to about
+										// y 690)
+										const float back = up * std::clamp((1700.0f - wx) / 300.0f, 0.0f, 1.0f);
+										v *= 1.0f - in * (1.0f - back) * (1.0f - k);
 									}
 								}
 								share[size_t(yy) * T + xx] = v;
