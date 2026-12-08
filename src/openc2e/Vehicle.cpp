@@ -155,6 +155,8 @@ void Vehicle::drop(AgentRef passenger) {
 
 	passenger->beDropped();
 	assert(passenger->invehicle != AgentRef(this));
+	passenger->lastLetOutBy = AgentRef(this);
+	passenger->lastLetOutTick = world.tickcount;
 
 	// C2: a creature let out stands over the shaft's own room. Some cabins
 	// are wider than their shafts: the cave lift by the waterwheel (cabin x

@@ -18,6 +18,7 @@
  */
 
 #include "AgentHelpers.h" // agentsTouching
+#include "common/devenv.h"
 #include "Vehicle.h"
 #include "creatures/SkeletalCreature.h"
 #include "World.h"
@@ -150,6 +151,16 @@ void c_GPAS_c2(caosVM* vm) {
 		// 13,000 times in three minutes of a Home copy, each drop marking
 		// them falling and moving them to a place nearby (2026-11-20)
 		if (a->invehicle.get() == v)
+			continue;
+		// just let out by this vehicle: not taken straight back. GPAS takes
+		// every creature touching the vehicle, and a creature let out stands
+		// on or beside it, where it boards: the C1 boat let a norn out on the
+		// island's dock, a push sent it back, and the norn went with it, again
+		// and again (owner, 2026-12-08: "it springs right back in"). For
+		// 100 ticks it must walk away and come back to board.
+		// (OPENC2E_NO_REGRAB_WAIT to compare)
+		static const bool noRegrabWait = devenv("OPENC2E_NO_REGRAB_WAIT") != nullptr;
+		if (!noRegrabWait && a->lastLetOutBy.get() == v && world.tickcount - a->lastLetOutTick < 100)
 			continue;
 
 		if (agentsTouching(a.get(), v)) {

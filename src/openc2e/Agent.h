@@ -137,6 +137,10 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	AgentRef lastDroppedBy;
 	unsigned int lastDroppedTick = 0;
 	AgentRef invehicle;
+	// the vehicle that last let this out, and when (world ticks): GPAS does
+	// not take it straight back aboard (caosVM_vehicles.cpp)
+	AgentRef lastLetOutBy;
+	unsigned int lastLetOutTick = 0;
 
 	inline bool isDying() const {
 		return dying;

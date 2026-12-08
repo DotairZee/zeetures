@@ -268,16 +268,24 @@ scrp 3 6 405 9
     doif var3 eq 0 doif var4 eq 0
       addv ov03 1
       doif ov03 ge var2
-        * there: the riders out, set down on the stop's walkway
+        * there: the riders out, set down on the stop's walkway just past
+        * the boat's land end (the island's to its east, room 34; the
+        * mainland's to its west, room 33), clear of the boat: set down
+        * over it, a rider was still touching it, and the next push
+        * (theirs, another's, the hand's) took them aboard again and away
+        * (GPAS takes every creature touching the boat; 2026-12-08)
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         fade snde pade
         dpas
         setv var8 3164 doif ov00 eq 1 setv var8 3163 endi
+        setv var2 posl subv var2 4 setv var3 posr addv var3 4 setv var9 ov00
         setv var6 posl addv var6 43 setv var7 posl addv var7 119 setv var4 post addv var4 2 setv var5 post addv var5 106 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
           doif var0 ge var6 doif var0 le var7 doif posb ge var4 doif posb le var5
-            setv var1 var8 subv var1 posb mvby 0 var1
+            setv var1 var8 subv var1 posb
+            doif var9 eq 1 setv var0 var3 subv var0 posl else setv var0 var2 subv var0 posr endi
+            mvby var0 var1
           endi endi endi endi
         next
         doif ov05 eq 1 setv ov05 0 setv ov04 0 endi
