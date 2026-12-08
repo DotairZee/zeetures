@@ -348,7 +348,7 @@ void surprise(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& m
 				s_germline[mon] += n;
 				if (agent->babymoniker != 0)
 					Exposure::addUnbornMutations(genomeNameFromInt(agent->babymoniker), n);
-				detail = "will pass strange changes on to its children";
+				detail = "will pass strange changes on to their children";
 				break;
 			}
 			case RAVENOUS:
@@ -410,7 +410,7 @@ void surprise(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& m
 					break;
 				for (int w : half)
 					c->vocab[w] = (unsigned char)(WORD_KNOWN + 10);
-				detail = fmt::format("suddenly understood {} words it had half learned", half.size());
+				detail = fmt::format("suddenly understood {} words they had half learned", half.size());
 				break;
 			}
 			default: {
@@ -451,9 +451,9 @@ void surprise(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& m
 						s.pitch = rand_float(0, 1) < 0.5f ? 1.35f : 0.75f;
 						detail = s.pitch > 1.0f ? "squeaked" : "croaked";
 						break;
-					case PARROT: detail = "repeated everything it heard"; break;
-					case ROD: detail = "drew the storms to it"; break;
-					case MAGNETIC: detail = "drew things to it"; break;
+					case PARROT: detail = "repeated everything they heard"; break;
+					case ROD: detail = "drew the storms to them"; break;
+					case MAGNETIC: detail = "drew things to them"; break;
 					case DANCE:
 						addChem(c, DANCING, 150);
 						detail = "danced";
@@ -1129,40 +1129,40 @@ std::vector<std::string> statusOf(Agent* creature) {
 // DURATION and POWER_TICKS, at ten ticks a second)
 std::string describe(const std::string& name) {
 	static const std::map<std::string, std::string> TEXT = {
-		{"Frankenstein's creature", "Brought back to life by lightning. It cannot die of age or failing organs and cannot have young; it eats only plants, is lonely, and seeks others of its kind. A mate of its own kind breaks the spell for both; another strike ends it for good."},
-		{"Healer", "Ill creatures close to it are cured. (About an hour.)"},
-		{"Green thumb", "Plants near it grow and fruit faster. (About an hour.)"},
-		{"Polyglot", "Learns words three times as fast, and others learn words from it twice as fast. (About an hour.)"},
+		{"Frankenstein's creature", "Brought back to life by lightning. They cannot die of age or failing organs and cannot have young; they eat only plants, are lonely, and seek others of their kind. A mate of their own kind breaks the spell for both; another strike ends it for good."},
+		{"Healer", "Ill creatures close by are cured. (About an hour.)"},
+		{"Green thumb", "Plants nearby grow and fruit faster. (About an hour.)"},
+		{"Polyglot", "Learns words three times as fast, and others learn words from them twice as fast. (About an hour.)"},
 		{"Water-breather", "Can breathe under water. (About an hour.)"},
 		{"Weatherwise", "Senses a storm coming and says so. (About an hour.)"},
 		{"Featherweight", "Falls slowly, as light as a feather. (About an hour.)"},
-		{"Beast-friend", "Small animals near it, such as bees and butterflies, stop and stay. (About an hour.)"},
-		{"Spark-hands", "Machines near it now and then switch on by themselves. (About an hour.)"},
-		{"Leader", "Others near it grow fond of it. (About an hour.)"},
+		{"Beast-friend", "Small animals nearby, such as bees and butterflies, stop and stay. (About an hour.)"},
+		{"Spark-hands", "Machines nearby now and then switch on by themselves. (About an hour.)"},
+		{"Leader", "Others nearby grow fond of this creature. (About an hour.)"},
 		{"Food-finder", "Can smell the nearest food, wherever it is. (About an hour.)"},
 		{"Weatherproof", "Feels neither cold nor heat. (About an hour.)"},
-		{"Lucky", "Its meals go half as far again. (About an hour.)"},
-		{"Scorched", "Frizzled and sooty from the strike; only its look. (About five minutes.)"},
-		{"Glowing", "Glows pale and bright; only its look. (About ten minutes.)"},
+		{"Lucky", "Their meals go half as far again. (About an hour.)"},
+		{"Scorched", "Frizzled and sooty from the strike; only their look. (About five minutes.)"},
+		{"Glowing", "Glows pale and bright; only their look. (About ten minutes.)"},
 		{"Charged", "Full of static: creatures that come close get small shocks. (About a minute.)"},
 		{"Machine-mad", "Drawn to machines and anything electric. (About ten minutes.)"},
 		{"Quick-footed", "Walks twice as fast. (About a minute.)"},
-		{"Dazed", "Walks at half its pace. (About two minutes.)"},
+		{"Dazed", "Walks at half their pace. (About two minutes.)"},
 		{"Wide awake", "Feels no tiredness or sleepiness. (About five minutes.)"},
-		{"Giant", "A third bigger than it was. (About ten minutes.)"},
-		{"Tiny", "Shrunk to three quarters of its size. (About ten minutes.)"},
+		{"Giant", "A third bigger than they were. (About ten minutes.)"},
+		{"Tiny", "Shrunk to three quarters of their size. (About ten minutes.)"},
 		{"Ageless", "Stops ageing for a while. (About an hour.)"},
-		{"Contrary", "Its feelings for others are turned round: friends seem foes, and foes friends. (About five minutes.)"},
+		{"Contrary", "Their feelings for others are turned round: friends seem foes, and foes friends. (About five minutes.)"},
 		{"Fearless", "Feels no fear. (About five minutes.)"},
 		{"Storm-shy", "Afraid of storm clouds. (About an hour.)"},
-		{"Backwards", "Its words come out backwards. (About three minutes.)"},
-		{"Squeaky", "Its voice is higher. (About ten minutes.)"},
-		{"Croaky", "Its voice is deeper. (About ten minutes.)"},
-		{"Parrot", "Says back what it hears. (About three minutes.)"},
-		{"Lightning rod", "Storm clouds drift towards it. (About five minutes.)"},
-		{"Magnetic", "Small things near it drift towards it. (About a minute.)"},
+		{"Backwards", "Their words come out backwards. (About three minutes.)"},
+		{"Squeaky", "Their voice is higher. (About ten minutes.)"},
+		{"Croaky", "Their voice is deeper. (About ten minutes.)"},
+		{"Parrot", "Says back what they hear. (About three minutes.)"},
+		{"Lightning rod", "Storm clouds drift towards this creature. (About five minutes.)"},
+		{"Magnetic", "Small things nearby drift towards this creature. (About a minute.)"},
 		{"Dancing", "Breaks into a jig. (A few seconds.)"},
-		{"Strange blood", "Its next baby will be born with a few new mutations."},
+		{"Strange blood", "Their next baby will be born with a few new mutations."},
 	};
 	auto it = TEXT.find(name);
 	return it == TEXT.end() ? std::string() : it->second;

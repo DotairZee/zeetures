@@ -16,7 +16,7 @@ TEST(MindGenesWording, KeysUnchanged) {
 
 TEST(MindGenesWording, ReadinessesAsPlainQuestions) {
 	EXPECT_STREQ(MindGeneSet::label(MG_DANGER), "What hurts");
-	EXPECT_STREQ(MindGeneSet::label(MG_FOOD), "What feeds it");
+	EXPECT_STREQ(MindGeneSet::label(MG_FOOD), "What feeds them");
 	EXPECT_STREQ(MindGeneSet::label(MG_WATER), "Under water");
 	EXPECT_STREQ(MindGeneSet::label(MG_COMPANY), "Others");
 	EXPECT_STREQ(MindGeneSet::label(MG_LEARNING), "Learning");

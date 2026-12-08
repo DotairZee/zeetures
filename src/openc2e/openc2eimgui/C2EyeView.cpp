@@ -153,7 +153,7 @@ static std::string describe(Agent* a) {
 			// the words that make no sense with "a" before them ("dropping
 			// a nature", as a player saw; 2026-11-22)
 			static const std::map<std::string, const char*> phrases = {
-				{"me", "itself"},
+				{"me", "themselves"},
 				{"hand", "the hand"},
 				{"nature", "something growing wild"},
 				{"food", "some food"},
@@ -204,7 +204,7 @@ std::string DescribeCreatureActivity(Agent* self) {
 			bool item = false;
 			std::string calls = Language::callsThing(oc, focus, &item);
 			if (item)
-				s += fmt::format(" (it calls it \"{}\")", calls);
+				s += fmt::format(" (they call it \"{}\")", calls);
 		}
 	if (!s.empty())
 		s[0] = (char)toupper((unsigned char)s[0]);

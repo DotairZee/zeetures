@@ -477,7 +477,7 @@ void MapPage() {
 	ImGui::SameLine(0, 20);
 	ImGui::Checkbox("Creatures", &s_showCreatures);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Where each creature is (click one to go to it)");
+		ImGuiUtils::SetTooltip("Where each creature is (click one to go to them)");
 	ImGui::SameLine();
 	ImGui::Checkbox("Food", &s_showFood);
 	if (ImGui::IsItemHovered())
@@ -575,7 +575,7 @@ void MapPage() {
 	dl->PopClipRect();
 
 	if (creatureUnder) {
-		ImGuiUtils::SetTooltip("%s (%s)\nClick to go to it", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
+		ImGuiUtils::SetTooltip("%s (%s)\nClick to go to them", KitCreatureName(creatureUnder.get()).c_str(), KitSpeciesWord(creatureUnder.get()));
 		if (leftClick)
 			KitGoTo(creatureUnder);
 	} else if (under) {

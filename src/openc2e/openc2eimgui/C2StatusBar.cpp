@@ -284,7 +284,7 @@ void DrawC2StatusBar() {
 		// is its weakest organ's strength (what failing kills it), flashing
 		// while it is unconscious or an organ is failing; the heart beats,
 		// faster with adrenaline, slow while unconscious, blue when dead.
-		const char* noone = "Health: choose a creature to see how it is";
+		const char* noone = "Health: choose a creature to see how they are";
 		CreatureAgent* ca = world.selectedcreature ? dynamic_cast<CreatureAgent*>(world.selectedcreature.get()) : nullptr;
 		oldCreature* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		if (!c) {
@@ -306,7 +306,7 @@ void DrawC2StatusBar() {
 				bool flashOff = alarm && std::fmod(ImGui::GetTime(), 0.8) < 0.4;
 				ImGuiUtils::Image(s_healthicons_texs[flashOff ? 1 : bars + 2]);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("%s's health: its weakest organ is at %.0f%% (all organs %.0f%% on average)%s", name.c_str(), worst * 100, avg * 100,
+					ImGuiUtils::SetTooltip("%s's health: their weakest organ is at %.0f%% (all organs %.0f%% on average)%s", name.c_str(), worst * 100, avg * 100,
 						c->isUnconscious() ? "\nUnconscious" : worst < 0.25f ? "\nAn organ is failing" : "");
 				float adrenaline = c->getChemical(172) / 255.0f;
 				float perSecond = c->isUnconscious() ? 0.5f : 1.0f + 1.6f * adrenaline;

@@ -207,7 +207,7 @@ void DrawGraveyardKit() {
 		OpenFamilyOf(s_selected);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip("Its family tree, in the Owner's Kit");
+		ImGuiUtils::SetTooltip("Their family tree, in the Owner's Kit");
 	ImGui::EndGroup();
 	if (!r.epitaph.empty()) {
 		ImGui::Spacing();
@@ -224,7 +224,7 @@ void DrawGraveyardKit() {
 		std::snprintf(s_epitaph, sizeof(s_epitaph), "%s", r.epitaph.c_str());
 	}
 	ImGui::SetNextItemWidth(W - 70);
-	if (ImGui::InputTextWithHint("Epitaph", "a few words to remember it by", s_epitaph, sizeof(s_epitaph)))
+	if (ImGui::InputTextWithHint("Epitaph", "a few words to remember them by", s_epitaph, sizeof(s_epitaph)))
 		r.epitaph = s_epitaph;
 	if (r.photos.empty()) {
 		ImGui::TextDisabled("No photos of %s were taken.", nameOf(r, s_selected).c_str());

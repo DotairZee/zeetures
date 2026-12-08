@@ -113,13 +113,13 @@ static void ReproductivePage() {
 		if (ImGui::Checkbox("Infertile", &infertile))
 			c->fertilityOverride = infertile ? 1 : 0;
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let its fertility cycle carry on.");
+			ImGuiUtils::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let their fertility cycle carry on.");
 		ImGui::SameLine(0, 12);
 		if (c->fertilityOverride >= 0) {
 			if (ImGui::SmallButton("Follow the Hatchery"))
 				c->fertilityOverride = -1;
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Its own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
+				ImGuiUtils::SetTooltip("Their own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
 		} else
 			ImGui::TextDisabled(world.allFertile ? "(as the Hatchery)" : "(as the Hatchery: none fertile)");
 	}
@@ -401,7 +401,7 @@ static void InseminationPage() {
 		s_insemMessage.clear();
 	if (donors.empty()) {
 		if (from == 0)
-			KitNote("No other %s old enough to give its genes (adolescent or older).", kind);
+			KitNote("No other %s old enough to give their genes (adolescent or older).", kind);
 		else if (from == 1)
 			KitNote("No departed %s's genes are kept yet: they are kept for creatures that die from now on.", kind);
 		else
@@ -555,7 +555,7 @@ static void InseminationPage() {
 		fmt::print("* TEST INSEMINATE: not pressed ({})\n", block.empty() ? "genes unreadable" : block);
 	if (!s_insemMessage.empty())
 		KitNoteColored(s_insemOk ? green : red, "%s", s_insemMessage.c_str());
-	KitNote("The donor is not touched: only a copy of its genes is used. She carries the egg and lays it as usual; the child's sex is chance.");
+	KitNote("The donor is not touched: only a copy of their genes is used. She carries the egg and lays it as usual; the child's sex is chance.");
 }
 
 // ---- Aphrodisiacs ----------------------------------------------------------------

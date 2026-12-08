@@ -294,7 +294,7 @@ void exportTo(std::string path, std::string& message) {
 	std::string name = a ? creatureName(a.get()) : "";
 	std::string err;
 	if (WorldSave::ExportCreature(a, path, err))
-		message = fmt::format("{} was exported to {}. File > Import Creature brings it back, in this world or another.", name, path);
+		message = fmt::format("{} was exported to {}. File > Import Creature brings them back, in this world or another.", name, path);
 	else
 		message = err;
 	s_exporting = AgentRef();
@@ -379,7 +379,7 @@ bool ImportExportedCreature(const fs::path& path, std::string& message) {
 		from += ", born " + e.born + (e.birthplace.empty() || e.birthplace == "The birthplace" ? "" : " at " + e.birthplace);
 	from += ".";
 	if (!e.motherName.empty() || !e.fatherName.empty())
-		from += fmt::format(" Its mother {}, its father {}.", e.motherName.empty() ? "unknown" : e.motherName, e.fatherName.empty() ? "unknown" : e.fatherName);
+		from += fmt::format(" Their mother {}, their father {}.", e.motherName.empty() ? "unknown" : e.motherName, e.fatherName.empty() ? "unknown" : e.fatherName);
 	if (!e.note.empty())
 		from += " " + e.note;
 	rec.notes = rec.notes.empty() ? from : from + "\n" + rec.notes;
@@ -400,7 +400,7 @@ bool ImportExportedCreature(const fs::path& path, std::string& message) {
 	world.selectCreature(AgentRef(a).lock());
 
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
-	message = fmt::format("{} came in from {}: a {} {}{} (the hand holds it; drop it somewhere).", e.name.empty() ? "A creature" : e.name,
+	message = fmt::format("{} came in from {}: a {} {}{} (the hand holds them; drop them somewhere).", e.name.empty() ? "A creature" : e.name,
 		path.filename().string(), female ? "female" : "male", stages[std::clamp(stage, 0, 6)],
 		known ? fmt::format(" who knows {} word{}", known, known == 1 ? "" : "s") : "");
 	world.history->censusNow().imported++;
@@ -418,7 +418,7 @@ void ExportCreatureMenuItem() {
 		s_askExport = true;
 	}
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(can ? "Saves the selected creature to a file and takes it out of this world. File > Import Creature brings it back, here or in another world."
+		ImGuiUtils::SetTooltip(can ? "Saves the selected creature to a file and takes them out of this world. File > Import Creature brings them back, here or in another world."
 							  : "Select a living creature first.");
 }
 
@@ -464,8 +464,8 @@ void ImportCreatureTick() {
 		auto a = s_exporting.lock();
 		std::string name = a ? creatureName(a.get()) : "";
 		ImGui::TextUnformatted(fmt::format("Export {}?", name).c_str());
-		ImGui::TextUnformatted("It leaves this world and goes into a file. File > Import Creature brings it back,");
-		ImGui::TextUnformatted("here or in another Zeetures world, as it was: its body, mind, words and life story.");
+		ImGui::TextUnformatted("They leave this world and go into a file. File > Import Creature brings them back,");
+		ImGui::TextUnformatted("here or in another Zeetures world, as they were: their body, mind, words and life story.");
 		if (ImGui::Button("Export...") && a) {
 			std::error_code ec;
 			fs::path dir = getUserDataDir() / "Exported Creatures";

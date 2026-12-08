@@ -38,17 +38,17 @@ const char* names[NUM_MIND_GENES] = {"learning", "decisiveness", "patience", "wa
 // questions, so that "water" is not read as swimming nor "company" as
 // liking crowds); the four readinesses sit under the heading "Quick to
 // learn..."
-const char* labels[NUM_MIND_GENES] = {"Learning", "Decisiveness", "Patience", "Wanderlust", "What hurts", "What feeds it", "Under water", "Others"};
-const char* lows[NUM_MIND_GENES] = {"slow to learn", "hesitant", "impatient", "homebody", "slow to learn what hurts", "slow to learn what feeds it",
-	"slow to learn what leaves it gasping", "slow to learn what others' company does to it"};
-const char* highs[NUM_MIND_GENES] = {"quick to learn", "decisive", "patient", "wanderer", "quick to learn what hurts", "quick to learn what feeds it",
-	"quick to learn what leaves it gasping", "quick to learn what others' company does to it"};
+const char* labels[NUM_MIND_GENES] = {"Learning", "Decisiveness", "Patience", "Wanderlust", "What hurts", "What feeds them", "Under water", "Others"};
+const char* lows[NUM_MIND_GENES] = {"slow to learn", "hesitant", "impatient", "homebody", "slow to learn what hurts", "slow to learn what feeds them",
+	"slow to learn what leaves them gasping", "slow to learn what others' company does to them"};
+const char* highs[NUM_MIND_GENES] = {"quick to learn", "decisive", "patient", "wanderer", "quick to learn what hurts", "quick to learn what feeds them",
+	"quick to learn what leaves them gasping", "quick to learn what others' company does to them"};
 // the needs behind each readiness (HomeostatMind::applyTemperament)
 const char* abouts[NUM_MIND_GENES] = {nullptr, nullptr, nullptr, nullptr,
-	"Pain, injury, and fear: how fast it learns what causes them and what eases them.",
-	"Hunger and thirst: how fast it learns what to eat and drink.",
-	"Running short of air: how fast it learns what leaves it gasping, such as staying under water.",
-	"Loneliness, crowding, and anger: how fast it learns what other creatures' company does to it."};
+	"Pain, injury, and fear: how fast they learn what causes them and what eases them.",
+	"Hunger and thirst: how fast they learn what to eat and drink.",
+	"Running short of air: how fast they learn what leaves them gasping, such as staying under water.",
+	"Loneliness, crowding, and anger: how fast they learn what other creatures' company does to them."};
 
 std::mt19937& rng() {
 	static std::mt19937 g{std::random_device{}()};

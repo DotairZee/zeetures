@@ -182,8 +182,8 @@ static void PhysicalPage() {
 				}
 				ImGuiUtils::SetTooltip("The brain. It runs half as often as the other organs, and costs a quarter less asleep.\n"
 								  "It is paid last, and only while ATP is 60 or more, so it never empties the store.\n"
-								  "Short of energy or glucose, a creature grows dazed: it learns more slowly, chooses\n"
-								  "less surely, and walks slowly. The young are hit hardest. Once fed, it clears in minutes.%s",
+								  "Short of energy or glucose, a creature grows dazed: they learn more slowly, choose\n"
+								  "less surely, and walk slowly. The young are hit hardest. Once fed, it clears in minutes.%s",
 					life.c_str());
 			}
 		}
@@ -252,7 +252,7 @@ static void DnaPage() {
 		bool inert = type == "Brain" && c->getMind();
 		bool open = ImGui::TreeNode(type.c_str(), "%s (%d)%s", type.c_str(), n, inert ? ": inert" : "");
 		if (inert && ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Inert: this creature's mind does not use its brain genes.\nThey are still passed on to its young, and would matter to a creature\nrunning the original brain.");
+			ImGuiUtils::SetTooltip("Inert: this creature's mind does not use their brain genes.\nThey are still passed on to the creature's young, and would matter to a creature\nrunning the original brain.");
 		if (!open)
 			continue;
 		if (inert)
@@ -926,10 +926,10 @@ static void SyringePage() {
 			}
 			switch (c->kickstart(energy, atp)) {
 				case c2Creature::revived:
-					message += " Its heart is beating! Keep its strength up until it comes round.";
+					message += " Their heart is beating! Keep their strength up until they come round.";
 					break;
 				case c2Creature::primed:
-					message += " Its body is ready.";
+					message += " Their body is ready.";
 					break;
 				case c2Creature::stillDead:
 					message += " Nothing happens.";
@@ -975,13 +975,13 @@ static void SyringePage() {
 			}
 		switch (c->kickstartState()) {
 			case c2Creature::stillDead:
-				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "It has only just died. While its body still lies there, %s and then %s may bring it back.", fuel.c_str(), spark.c_str());
+				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "They have only just died. While their body still lies there, %s and then %s may bring them back.", fuel.c_str(), spark.c_str());
 				break;
 			case c2Creature::primed:
-				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "Its body has fuel again. Now %s, quickly.", spark.c_str());
+				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "Their body has fuel again. Now %s, quickly.", spark.c_str());
 				break;
 			default:
-				ImGui::TextDisabled("It cannot be brought back.");
+				ImGui::TextDisabled("They cannot be brought back.");
 		}
 		ImGui::PopTextWrapPos();
 	}

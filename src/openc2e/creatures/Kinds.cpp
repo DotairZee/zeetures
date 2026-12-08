@@ -730,9 +730,9 @@ std::vector<std::string> traits(oldCreature* c) {
 	if (g == 1 && isC1(c)) {
 		t.push_back("A glutton: always hungry, and a thief that carries food off to the lair.");
 		t.push_back("Deaf to the hand: learns no words from it and takes no orders.");
-		t.push_back("A loner: other creatures' pats, slaps and chatter anger it; only ettins are company.");
+		t.push_back("A loner: other creatures' pats, slaps and chatter anger them; only ettins are company.");
 		t.push_back("Fearless, and never stressed.");
-		t.push_back("Clean: carries no germs, though it can fall ill.");
+		t.push_back("Clean: carries no germs, though they can fall ill.");
 		t.push_back("About by day, asleep at night.");
 		t.push_back("Born knowing little, and learns quickly.");
 		t.push_back("Mostly barren: now and then a grown female lays a lone egg of her own.");
@@ -741,11 +741,11 @@ std::vector<std::string> traits(oldCreature* c) {
 	if (g == 1 && !isBoney(c)) {
 		t.push_back("Carries germs without falling ill, and spreads them.");
 		t.push_back("Never tires; prowls at night, and lies up at the grendels' lair by day.");
-		t.push_back("Angry at norns, and a bully to ettins; won over by long kindness, it may defend its friends.");
-		t.push_back("Takes eggs it finds to the lair.");
+		t.push_back("Angry at norns, and a bully to ettins; won over by long kindness, they may defend their friends.");
+		t.push_back("Takes eggs they find to the lair.");
 	} else if (g == 1) {
 		t.push_back("Carries germs without falling ill, and spreads them.");
-		t.push_back("About by day, home to the lair at night; follows others of its kind in a pack.");
+		t.push_back("About by day, home to the lair at night; follows others of their kind in a pack.");
 		t.push_back("A scavenger: goes for the weak, the young, the ill and the dead, and runs from the strong.");
 		t.push_back("A thief: snatches food and runs home with it.");
 		t.push_back("Learns quickly, and can be won over more easily than a bulbous grendel.");
@@ -771,7 +771,7 @@ std::vector<std::string> traits(oldCreature* c) {
 			t.push_back(fmt::format("Not fertile until {} {} of the other sex appears.", kind == "ettin" ? "an" : "a", kind));
 	}
 	if (g == 0 && wary(c))
-		t.push_back("Wary of grendels: it fell ill after being near one, and keeps away from their scent.");
+		t.push_back("Wary of grendels: fell ill after being near one, and keeps away from their scent.");
 	return t;
 }
 

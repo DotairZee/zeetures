@@ -143,10 +143,10 @@ static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::
 		if (ch != s.toxin)
 			also.push_back(chemNamed(ch));
 	if (!also.empty())
-		body += fmt::format(" Fighting them makes {} as well{}.", listOf(also), std::find(d.alsoMakes.begin(), d.alsoMakes.end(), 235) != d.alsoMakes.end() && s.toxin != 235 ? ", so it may run warm" : "");
+		body += fmt::format(" Fighting them makes {} as well{}.", listOf(also), std::find(d.alsoMakes.begin(), d.alsoMakes.end(), 235) != d.alsoMakes.end() && s.toxin != 235 ? ", so the creature may run warm" : "");
 
 	std::string germ = d.antibody ? fmt::format("{}, fought by {}. It is over when {} reaches {}, the full bar above, or after {} at most.", chemNamed(antigen), chemNamed(antibody), chemNamed(antibody), Disease::antibodyToRecover(), longest)
-								  : fmt::format("{}. Its genes make no {}, so only time ends it: {} at most.", chemNamed(antigen), chemNamed(antibody), longest);
+								  : fmt::format("{}. This creature's genes make no {}, so only time ends it: {} at most.", chemNamed(antigen), chemNamed(antibody), longest);
 
 	std::string recovery;
 	if (d.antibody) {
@@ -156,10 +156,10 @@ static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::
 		for (int ch : d.slows)
 			slow.push_back(chemNamed(ch));
 		if (!fast.empty())
-			recovery = fmt::format("Its body makes {} faster with {} in its blood. ", chemNamed(antibody), listOf(fast));
+			recovery = fmt::format("Their body makes {} faster with {} in their blood. ", chemNamed(antibody), listOf(fast));
 		if (!slow.empty())
 			recovery += fmt::format("{} slow{} it. ", listOf(slow), slow.size() == 1 ? "s" : "");
-		recovery += "None is made while it is out of energy, so keep it fed.";
+		recovery += "None is made while they are out of energy, so keep them fed.";
 	}
 
 	ImGui::PushID(ill.strain);
@@ -215,7 +215,7 @@ static void FitnessPage() {
 	KitHeading("Overall health");
 	KitBar(h, fmt::format("{:.0f}%", h * 100).c_str(), W);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("The health of its weakest organ, the one most likely to kill it if it fails.\nAll %d organs: %.0f%% on average, %d of them under 75%%.", (int)c->getOrgans().size(), avg * 100, damaged);
+		ImGuiUtils::SetTooltip("The health of their weakest organ, the one most likely to kill them if it fails.\nAll %d organs: %.0f%% on average, %d of them under 75%%.", (int)c->getOrgans().size(), avg * 100, damaged);
 	std::string lower = weakName;
 	for (auto& ch : lower)
 		ch = (char)std::tolower((unsigned char)ch);
@@ -226,15 +226,15 @@ static void FitnessPage() {
 	bool aged = (int)c->getStage() >= 5 && c->getChemical(140) <= 16 &&
 				!(world.history && Disease::isIll(world.history->findMoniker(c->getGenome())));
 	if (h >= 0.9f)
-		KitNote("Healthy. Its weakest organ, %s, is at %.0f%%.", weakName.c_str(), h * 100);
+		KitNote("Healthy. Their weakest organ, %s, is at %.0f%%.", weakName.c_str(), h * 100);
 	else if (lower.find("arrow") != std::string::npos)
-		KitNote("Held back by its weakest organ, %s: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str());
+		KitNote("Held back by their weakest organ, %s: the ageing clock, which wears down with age in every creature. Nothing to treat.", weakName.c_str());
 	else if (aged)
-		KitNote("Worn with age: its weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h * 100);
+		KitNote("Worn with age: their weakest organ, %s, is at %.0f%%. Every organ wears with age; that is not an illness, and nothing to treat.", weakName.c_str(), h * 100);
 	else if (h < 0.4f)
-		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Held back by its weakest organ, %s, which is failing. Keep it fed and calm so the organ can mend (Help: Illness and medicine, Organs).", weakName.c_str());
+		KitNoteColored(ImVec4(1, 0.6f, 0.5f, 1), "Held back by their weakest organ, %s, which is failing. Keep them fed and calm so the organ can mend (Help: Illness and medicine, Organs).", weakName.c_str());
 	else
-		KitNote("Held back by its weakest organ, %s.", weakName.c_str());
+		KitNote("Held back by their weakest organ, %s.", weakName.c_str());
 
 	// the readings
 	float t = temperatureOf(c);
@@ -273,7 +273,7 @@ static void FitnessPage() {
 		auto ill = Disease::illnessesOf(mon);
 		if (a->genus == 2) {
 			if (const Disease::Strain* s = Disease::strain(Disease::carriedBy(mon)))
-				KitNote("Carries %s, which it spreads wherever it goes. Grendels do not fall ill from it.", s->name().c_str());
+				KitNote("Carries %s, which they spread wherever they go. Grendels do not fall ill from it.", s->name().c_str());
 			else
 				KitNote("Carries no germs.");
 		} else if (ill.empty())
@@ -288,7 +288,7 @@ static void FitnessPage() {
 			float ab = c->getChemical((unsigned char)(240 + s->antigen)) / (float)Disease::antibodyToRecover();
 			KitBar(std::min(1.0f, ab), fmt::format("antibodies {:.0f}%", std::min(1.0f, ab) * 100).c_str(), W);
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Antibody %d against the germs' Antigen %d: %d of the %d it needs. At 100%% the illness is over.", s->antigen, s->antigen, (int)c->getChemical((unsigned char)(240 + s->antigen)), Disease::antibodyToRecover());
+				ImGuiUtils::SetTooltip("Antibody %d against the germs' Antigen %d: %d of the %d the creature needs. At 100%% the illness is over.", s->antigen, s->antigen, (int)c->getChemical((unsigned char)(240 + s->antigen)), Disease::antibodyToRecover());
 			IllnessCard(c, *s, i, W);
 		}
 		if (a->genus != 2) {

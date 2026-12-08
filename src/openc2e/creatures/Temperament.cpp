@@ -332,7 +332,7 @@ std::string learningLine(const Temperament& t) {
 		{LEARN_WORDS_MACHINES, "learns words well from machines", "learns few words from machines"},
 		{LEARN_GRUDGES, "holds a grudge", "rarely holds a grudge"},
 		{LEARN_FROM_SLAPS, "learns from a slap", "grows cross rather than careful when slapped"},
-		{LEARN_SETTLING, "keeps what it learns", "forgets what it learns sooner"},
+		{LEARN_SETTLING, "keeps what they learn", "forgets what they learn sooner"},
 		{LEARN_HABITUATION, "tires of the familiar quickly", "is content with the familiar"},
 	};
 	std::vector<std::pair<float, std::string>> found;
@@ -386,14 +386,14 @@ int percent(float z) {
 
 const char* describe(float z) {
 	if (z >= 1.0f)
-		return "a strong seasonal rhythm: it fattens up in autumn and saves itself in winter";
+		return "a strong seasonal rhythm: they fatten up in autumn and save themselves in winter";
 	if (z >= 0.3f)
 		return "a marked seasonal rhythm";
 	if (z > -0.3f)
 		return "an average seasonal rhythm";
 	if (z > -1.0f)
 		return "a slight seasonal rhythm";
-	return "almost no seasonal rhythm: it lives the same all year";
+	return "almost no seasonal rhythm: they live the same all year";
 }
 
 float stageWeight(int effect, int stage) {

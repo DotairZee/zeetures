@@ -63,7 +63,7 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 			return fmt::format("Became pregnant by {}.", other);
 		case storyEntry::fathered:
 			if (e.detail == "donor")
-				return fmt::format("Gave its genes for {}'s egg (insemination).", other);
+				return fmt::format("Gave their genes for {}'s egg (insemination).", other);
 			return fmt::format("Fathered a baby with {}.", other);
 		case storyEntry::laidEgg:
 			return "Laid her egg.";
@@ -94,7 +94,7 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 				return fmt::format("Was struck by lightning, and {} {}.", e.detail, other);
 			return fmt::format("Was struck by lightning, and {}.", e.detail);
 		case storyEntry::mortalAgain:
-			return fmt::format("Found its match in {}, and was mortal again.", other);
+			return fmt::format("Found their match in {}, and was mortal again.", other);
 		case storyEntry::cameRound:
 			return e.detail == "revived" ? "Was brought back to life." : "Came round.";
 	}

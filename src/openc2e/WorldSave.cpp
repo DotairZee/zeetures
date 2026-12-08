@@ -2400,7 +2400,7 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 	world.selectCreature(AgentRef(a).lock());
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 	monikerData& m = world.history->getMoniker(mon);
-	message = fmt::format("{} came in from {}: a {} {} (the hand holds it; drop it somewhere).", m.name.empty() ? "A creature" : m.name,
+	message = fmt::format("{} came in from {}: a {} {} (the hand holds them; drop them somewhere).", m.name.empty() ? "A creature" : m.name,
 		file.filename().string(), s.female ? "female" : "male", stages[std::clamp(s.stage, 0, 6)]);
 	world.history->censusNow().imported++;
 	world.history->censusNow().alive++;

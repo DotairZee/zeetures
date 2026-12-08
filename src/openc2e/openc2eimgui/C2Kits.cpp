@@ -610,7 +610,7 @@ void KitCreaturePhoto(Agent* a, ImVec2 size) {
 	dl->AddRect(p - ImVec2(1, 1), p + size + ImVec2(1, 1), IM_COL32(205, 170, 95, 255));
 	ImGui::Dummy(size);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("%s", t ? "Its latest photo (Owner's Kit, Photos)" : "Take one in the Owner's Kit, Photos");
+		ImGuiUtils::SetTooltip("%s", t ? "Their latest photo (Owner's Kit, Photos)" : "Take one in the Owner's Kit, Photos");
 }
 
 bool KitBeginCard(const char* id, ImVec2 size) {
@@ -1160,7 +1160,7 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 			"Eases coughing for a while. Does not cure the illness. A sweet syrup that takes away the histamine B "
 			"that makes a creature cough, for about three minutes; the cough comes back if the illness has not run its course.",
 			"Brings a fever down for a while. Does not cure the illness. The drops take away the fever toxin that "
-			"keeps an ill creature hot, for about three minutes, and cool it a little at once. Getting better "
+			"keeps an ill creature hot, for about three minutes, and cool the creature a little at once. Getting better "
 			"takes just as long: the body makes its antibodies all the same.",
 			"Eases pain for a while, whatever its cause. Does not cure the illness, or mend what hurts. It soothes "
 			"at once and keeps pain down for about two minutes. It makes a creature a little sleepy.",

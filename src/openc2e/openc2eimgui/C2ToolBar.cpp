@@ -1514,11 +1514,11 @@ void DrawC2Toolbar() {
 		if (toggled(!world.handPush, icon_teach, "Teach"))
 			world.handPush = false;
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Teach: click a creature's head to tickle it, lower down to slap it");
+			ImGuiUtils::SetTooltip("Teach: click a creature's head to tickle them, lower down to slap them");
 		if (toggled(world.handPush, icon_push, "Push"))
 			world.handPush = true;
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Push: click a creature to shove it away from the hand");
+			ImGuiUtils::SetTooltip("Push: click a creature to shove them away from the hand");
 		};
 
 		static Texture s_appleticons_tex;
@@ -2549,9 +2549,9 @@ static void DrawPreferences() {
 			ImGui::Spacing();
 			{
 				static const std::tuple<EyeViewShow, const char*, const char*> shows[] = {
-					{EYE_SHOW_SELF, "Show the creature itself", "The view is roughly what the creature sees, so it leaves the creature out unless this is ticked"},
-					{EYE_SHOW_BUBBLES, "Show its speech and thought bubbles", "The selected creature's own bubbles, in its view (as the Bubbles settings above allow)"},
-					{EYE_SHOW_NAME, "Its name in the window's title", "\"Creature's View: Alice\""},
+					{EYE_SHOW_SELF, "Show the creature too", "The view is roughly what the creature sees, so it leaves the creature out unless this is ticked"},
+					{EYE_SHOW_BUBBLES, "Show their speech and thought bubbles", "The selected creature's own bubbles, in their view (as the Bubbles settings above allow)"},
+					{EYE_SHOW_NAME, "Their name in the window's title", "\"Creature's View: Alice\""},
 				};
 				for (auto& [what, label, tip] : shows) {
 					bool on = EyeViewShows(what);
@@ -2577,7 +2577,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Creatures' heads follow the hand", &on))
 					setHeadFollowsHand(on);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A creature with the hand near and in front of it looks at it, its head angled up or down, as in Creatures 2.");
+					ImGuiUtils::SetTooltip("A creature with the hand near and in front of them looks at it, their head angled up or down, as in Creatures 2.");
 			}
 			// babies' first words (CreatureSpeech.h babyWords; owner,
 			// 2026-11-26: on and off, apart from the experimental language)
@@ -2587,12 +2587,12 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Babies say their first words", &on))
 					setBabyWords(on);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A baby that has learned the word for what it wants to say says that one word (\"food!\");\nother times it cries and babbles, as babies do. Untick for babies who only cry and babble.");
+					ImGuiUtils::SetTooltip("A baby that has learned the word for what they want to say says that one word (\"food!\");\nother times they cry and babble, as babies do. Untick for babies who only cry and babble.");
 				bool tries = wordAttempts();
 				if (ImGui::Checkbox("Words come out a little wrong while being learned", &tries))
 					setWordAttempts(tries);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in its own sounds until learned.");
+					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in the creature's own sounds until learned.");
 			}
 			// the experimental language system (creatures/Language.h; owner,
 			// 2026-11-25: an option, clearly experimental; off, as before)
@@ -2683,7 +2683,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Lightning has strange effects", &strange))
 					Lightning::setStrange(strange);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave it changed,\nor give it a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.");
+					ImGuiUtils::SetTooltip("A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.");
 			}
 			// illness and organs (creatures/Disease.h; owner, 2026-11-26)
 			ImGui::SeparatorText("Illness");
@@ -2692,7 +2692,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Illness can damage organs, as in Creatures 2", &harm))
 					Disease::setOrganHarm(harm);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, an ill creature's organs wear down while it is ill, as its genes ask, at the original game's pace,\nand stay worn after. A long or severe illness, or two at once, can kill it. Unticked, illness only makes creatures feel ill.\nFor this world. See Help > Illness and medicine.");
+					ImGuiUtils::SetTooltip("Ticked, an ill creature's organs wear down while they are ill, as their genes ask, at the original game's pace,\nand stay worn after. A long or severe illness, or two at once, can kill them. Unticked, illness only makes creatures feel ill.\nFor this world. See Help > Illness and medicine.");
 				if (harm) {
 					ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
 					ImGui::TextColored(ImVec4(0.9f, 0.45f, 0.3f, 1.0f), "Creatures can now die of illness. Untick to go back to illness without lasting harm.");

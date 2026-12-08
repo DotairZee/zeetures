@@ -62,27 +62,27 @@ struct ColDef {
 	int drive = -1; // a need's column: the drive it shows
 };
 
-const char* const GROUPS[] = {"About it", "Health", "Family and mind", "Needs"};
+const char* const GROUPS[] = {"About them", "Health", "Family and mind", "Needs"};
 
 const ColDef COLS[] = {
 	{"sex", "Sex", "Sex", "Female or male", 0, true},
 	{"species", "Species", "Species", "Norn, grendel or ettin", 0, true},
 	{"stage", "Stage", "Life stage", "Baby, child, adolescent, youth, adult, old or senile; sorts by stage", 0, true},
-	{"age", "Age", "Age in days", "Its age in game time (5 parts to a day); sorts by age", 0, true},
-	{"where", "Where", "Where", "The nearest of your places, or its part of the world", 0, true, WORDS},
-	{"doing", "Doing", "Doing", "What it is doing this moment (changes often)", 0, false, WORDS},
+	{"age", "Age", "Age in days", "Their age in game time (5 parts to a day); sorts by age", 0, true},
+	{"where", "Where", "Where", "The nearest of your places, or their part of the world", 0, true, WORDS},
+	{"doing", "Doing", "Doing", "What they are doing this moment (changes often)", 0, false, WORDS},
 	{"sleep", "Awake", "Awake or asleep", "Awake, asleep, or unconscious", 0, false},
-	{"health", "Health", "Health", "Held back by its weakest organ: the one most likely to kill it if it fails. The Health Kit says which organ it is.", 1, true, BAR},
-	{"ill", "Ailment", "Ailment", "What ails it, if anything: an illness (a grendel: the germs it carries), starvation or dehydration (hunger or thirst at the full), or drowning (from a fifth of the way to suffocating, as it kills)", 1, true},
+	{"health", "Health", "Health", "Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.", 1, true, BAR},
+	{"ill", "Ailment", "Ailment", "What ails them, if anything: an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (from a fifth of the way to suffocating, as it kills)", 1, true},
 	{"preg", "Pregnant", "Pregnant", "Carrying an egg, and for how long", 1, true},
 	{"weakest", "Weakest organ", "Weakest organ", "The organ with the least strength left", 1, false, WORDS},
-	{"immune", "Immune to", "Immune to", "Illnesses its antibodies keep off for now", 1, false, WORDS},
+	{"immune", "Immune to", "Immune to", "Illnesses their antibodies keep off for now", 1, false, WORDS},
 	{"gen", "Gen.", "Generation", "Generations back to the first creatures (0: no parents)", 2, false},
-	{"parents", "Parents", "Parents", "Its mother and father", 2, false, WORDS},
-	{"children", "Children", "Children", "How many children it has had", 2, false},
-	{"words", "Words", "Words known", "How many words it knows", 2, false},
-	{"mood", "Mood", "Mood", "How content it is: how far its needs are from their worst", 2, false},
-	{"need", "Strongest need", "Strongest need", "The need pressing on it most right now", 3, false},
+	{"parents", "Parents", "Parents", "Their mother and father", 2, false, WORDS},
+	{"children", "Children", "Children", "How many children they have had", 2, false},
+	{"words", "Words", "Words known", "How many words they know", 2, false},
+	{"mood", "Mood", "Mood", "How content they are: how far their needs are from their worst", 2, false},
+	{"need", "Strongest need", "Strongest need", "The need pressing on them most right now", 3, false},
 	{"d0", "Pain", "Pain", "", 3, false, BAR, 0},
 	{"d1", "Pleasure", "Need for pleasure", "", 3, false, BAR, 1},
 	{"d2", "Hunger", "Hunger", "", 3, false, BAR, 2},
@@ -497,7 +497,7 @@ static void DetailsPage() {
 			if (d.tip[0])
 				ImGuiUtils::SetTooltip("%s", d.tip);
 			else if (d.drive >= 0)
-				ImGuiUtils::SetTooltip("Its %s", NEED_WORDS[d.drive]);
+				ImGuiUtils::SetTooltip("Their %s", NEED_WORDS[d.drive]);
 		}
 		if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
 			ImGui::OpenPopup("##columns2");
@@ -683,7 +683,7 @@ void KitAlarmsTick() {
 			ImGui::SameLine();
 			ImGui::TextUnformatted(e.text.c_str());
 			if (auto sp = e.who.lock()) {
-				if (ImGui::SmallButton("Go to it"))
+				if (ImGui::SmallButton("Go to them"))
 					KitGoTo(sp);
 				ImGui::SameLine();
 			}

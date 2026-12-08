@@ -1727,7 +1727,7 @@ void tuneOfAges() {
 	e.name = od.name;
 	e.genus = std::max(1, (int)od.genus);
 	e.female = od.gender == 2;
-	e.cause = depth == 0 ? fmt::format("the bell's tune of ages: {} is the first of its line", nameOf(mon))
+	e.cause = depth == 0 ? fmt::format("the bell's tune of ages: {} is the first of their line", nameOf(mon))
 						 : fmt::format("the bell's tune of ages: {}'s line goes back {} generation{} to {}", nameOf(mon), depth, depth == 1 ? "" : "s", nameOf(oldest));
 	world.history->lifelog.push_back(e);
 	world.history->notices.push_back(e);

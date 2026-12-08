@@ -139,7 +139,7 @@ static void RegistrationPage() {
 	if (ImGui::InputTextWithHint("##name", "type a name", name, sizeof(name)))
 		m->name = name;
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Its name (kept with the world)");
+		ImGuiUtils::SetTooltip("Their name (kept with the world)");
 	ImGui::TextColored(gold, "%s %s, %s", c->isFemale() ? "female" : "male", KitSpeciesWord(a), stageWord(st));
 	ImGui::Spacing();
 	auto row = [&](const char* k, const std::string& v) {
@@ -159,9 +159,9 @@ static void RegistrationPage() {
 		return r ? recordName(r) : std::string("unknown");
 	};
 	if (m->mother.empty() && m->father.empty())
-		row("Parents", "none: it hatched from an egg laid by the Hatchery or the Breeder's Kit");
+		row("Parents", "none: they hatched from an egg laid by the Hatchery or the Breeder's Kit");
 	else if (m->mother == m->father && m->metamorph) // the Metamorph Device: its former self
-		row("Parent", "changed in the Metamorph Device from " + nameOf(m->mother) + ", its former self");
+		row("Parent", "changed in the Metamorph Device from " + nameOf(m->mother) + ", their former self");
 	else if (m->mother == m->father) // one genome copied (NEW: GENE of one creature: the gene splicer with one pod)
 		row("Parent", "cloned from " + nameOf(m->mother));
 	else if (m->spliced) // the gene splicer's (NEW: GENE of two creatures)
@@ -192,7 +192,7 @@ static void RegistrationPage() {
 		if (ImGui::Button("Register this birth"))
 			m->registered = true;
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Seal its record. The name can still be changed.");
+			ImGuiUtils::SetTooltip("Seal their record. The name can still be changed.");
 	}
 	KitEndCard();
 
@@ -213,7 +213,7 @@ static void RegistrationPage() {
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Make it older or younger: it changes a stage at a time, as natural ageing does,\nkeeping its memories, chemistry and health.");
+			ImGuiUtils::SetTooltip("Make them older or younger: they change a stage at a time, as natural ageing does,\nkeeping their memories, chemistry and health.");
 	}
 
 	if (m->died) {
@@ -393,10 +393,10 @@ static void PhotosPage() {
 		unsigned int bit;
 		const char* tip;
 	};
-	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around it: food, toys, machines, plants and the rest (what it holds is always in)"},
+	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around them: food, toys, machines, plants and the rest (what they hold is always in)"},
 			 Box{"Other creatures", World::PHOTO_OTHERS, "Other creatures nearby, and what they carry"},
-			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What it is saying as the photo is taken (and the others, when they are in it)"},
-			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What it is thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
+			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What they are saying as the photo is taken (and the others, when they are in it)"},
+			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What they are thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
 		ImGui::SameLine();
 		unsigned int extras = photoExtras();
 		bool on = (extras & b.bit) != 0;
@@ -434,7 +434,7 @@ static void PhotosPage() {
 	}
 	ImGui::SetCursorScreenPos(p + ImVec2(0, std::max(1, rows) * rowH + 4));
 	if (m->photos.empty())
-		KitNote("No photos yet. The camera frames the creature where it stands; the boxes above choose what else is in the picture.");
+		KitNote("No photos yet. The camera frames the creature where they stand; the boxes above choose what else is in the picture.");
 
 	// the chosen photo, full size
 	if (big >= 0 && big < (int)m->photos.size()) {
@@ -518,7 +518,7 @@ static std::string entryDetail(const lifeLogEntry& e) {
 		case lifeLogEntry::changed: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause.empty() ? "changed into something else" : e.cause);
 		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together and reached the end together", e.cause);
 		case lifeLogEntry::ancestor: return e.cause;
-		case lifeLogEntry::fellIll: return fmt::format("a {}, {}: caught {}. Keep it warm and fed; the Health Kit shows how it is", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
+		case lifeLogEntry::fellIll: return fmt::format("a {}, {}: caught {}. Keep them warm and fed; the Health Kit shows how they are", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::recovered: return fmt::format("a {}, {}: got over {}", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::eggLaid: {
 			std::string s = fmt::format("laid by a {}, {}", who, stageWord(e.stage));
@@ -668,7 +668,7 @@ void WorldHistoryPage() {
 				if (ImGui::SmallButton("Grave"))
 					followEntry(e);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Its gravestone in the Graveyard Kit");
+					ImGuiUtils::SetTooltip("Their gravestone in the Graveyard Kit");
 			} else if (entryBody(e) && ImGui::SmallButton("Go"))
 				followEntry(e);
 			ImGui::PopID();
@@ -871,10 +871,10 @@ void DrawLifeNotices(float room) {
 			// what a click does (followEntry)
 			const char* does = e.kind == lifeLogEntry::together ? "go to the memorial stone and read it"
 							   : e.kind == lifeLogEntry::eggLaid ? "go to the egg (or the baby, once it hatches)"
-							   : e.kind == lifeLogEntry::death ? "open its page in the Graveyard Kit"
-							   : e.kind == lifeLogEntry::pregnancy ? "go to it and open the Breeder's Kit"
-							   : e.kind == lifeLogEntry::birth ? "go to it and open the Owner's Kit"
-															   : "go to it";
+							   : e.kind == lifeLogEntry::death ? "open their page in the Graveyard Kit"
+							   : e.kind == lifeLogEntry::pregnancy ? "go to them and open the Breeder's Kit"
+							   : e.kind == lifeLogEntry::birth ? "go to them and open the Owner's Kit"
+															   : "go to them";
 			ImGuiUtils::SetTooltip("%s %s\n%s\nClick to %s; right-click to dismiss it.%s",
 				kindWord(e.kind), KitDateText(e.tick).c_str(), entryDetail(e).c_str(), does,
 				stays ? "\nIt stays here while the creature is ill." : "");
@@ -1183,7 +1183,7 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		if (ImGui::SmallButton("Go"))
 			KitGoTo(body);
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Select %s and go to it", t.name.c_str());
+			ImGuiUtils::SetTooltip("Select %s and go to them", t.name.c_str());
 	}
 	ImGui::PopID();
 }
@@ -1546,7 +1546,7 @@ static void FamilyPage() {
 		else
 			KitNoteColored(ImVec4(1.0f, 0.88f, 0.55f, 1), "The family of %s.", who.c_str());
 		if (m->died) {
-			if (ImGui::SmallButton("Back to its gravestone"))
+			if (ImGui::SmallButton("Back to their gravestone"))
 				OpenGraveyardAt(s_familyOf);
 			ImGui::SameLine();
 		}
@@ -1642,7 +1642,7 @@ static void FamilyPage() {
 		if (c.self) {
 			ImVec2 q = o + sc(c.at, k);
 			if (!parents) {
-				std::string why = engineered ? "No parents: it hatched from an egg the Hatchery or Breeder's Kit laid." : "No parents recorded.";
+				std::string why = engineered ? "No parents: they hatched from an egg the Hatchery or Breeder's Kit laid." : "No parents recorded.";
 				float w = std::min(c.at.x - 16, 240.0f) * k;
 				if (w > 80 * k)
 					dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(q.x - w - 12 * k, q.y + 4 * k), IM_COL32(140, 140, 140, 255), why.c_str(), nullptr, w);
@@ -1825,8 +1825,8 @@ static void TemperamentPage() {
 				// unlike the traits (owner, 2026-11-16)
 				int pc = SeasonalRhythm::percent(c->seasonalZ);
 				bar(p, width, pc, IM_COL32(190, 120, 50, 255), fmt::format("Seasonal rhythm {}%", pc),
-					std::string("lives the same all year ... fattens up in autumn, saves itself in winter\n"
-								"Passed on from its parents (a mix of theirs, with some chance); a creature from the game's own eggs has its own by chance.\n") +
+					std::string("lives the same all year ... fattens up in autumn, saves themselves in winter\n"
+								"Passed on from their parents (a mix of the parents', with some chance); a creature from the game's own eggs has their own by chance.\n") +
 						AVERAGE);
 			}
 		}
@@ -1851,16 +1851,17 @@ static void TemperamentPage() {
 		Temperament drifted = c->inheritableTemperament();
 		std::string life = shifts([&](int i) { return drifted.z[i] - c->temperamentBorn.z[i]; });
 		std::string genes = shifts([&](int i) { return c->geneShift[i]; });
-		std::string note = life.empty() ? "Its temperament is still the one it hatched with" : fmt::format("Since it hatched, life has made it more {}", life);
-		note += genes.empty() ? "; its genes leave it as its species' usual" : fmt::format("; its genes make it more {}", genes);
-		note += fmt::format(". It has {}.", SeasonalRhythm::describe(c->seasonalZ));
+		std::string note = life.empty() ? "Their temperament is still the one they hatched with" : fmt::format("Since they hatched, life has made them more {}", life);
+		note += genes.empty() ? "; their genes leave them as their species' usual" : fmt::format("; their genes make them more {}", genes);
+		note += fmt::format(". They have {}.", SeasonalRhythm::describe(c->seasonalZ));
 		ImGui::Spacing();
 		KitNote("%s", note.c_str());
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Young creatures are shaped by being hurt or frightened, comforted and played with, fights,\n"
 							  "and how trying new things turns out; from youth on their temperament is settled.\n"
-							  "Its genes' chemistry (how strongly its body raises fear, boredom, tiredness, loneliness,\n"
-							  "anger and stress, against its species' usual genome) can make it bolder, calmer, lonelier and so on.");
+							  "The chemistry of this creature's genes (how strongly their body raises fear, boredom, tiredness,\n"
+							  "loneliness, anger and stress, against their species' usual genome) can make them bolder, calmer,\n"
+							  "lonelier and so on.");
 		// how its temperament shapes its learning (Temperament.h,
 		// learningLine; owner, 2026-11-27)
 		std::string learns = Temperaments::learningLine(t);
@@ -1890,19 +1891,19 @@ static void TemperamentPage() {
 		int pc = (int)std::lround(fam * 100.0f);
 		const char* knows = !mind ? "" : tries == 0 ? " (never played)" : pc >= 70 ? " (well)" : pc >= 35 ? " (fairly well)" : pc >= 10 ? " (a little)" : " (hardly)";
 		temperamentBar(origin, width, h, pc, IM_COL32(95, 175, 95, 255), fmt::format("Knows toys {}%{}", pc, knows),
-			fmt::format("How well {} knows toys, from how often it has played with them and how that went:\n"
+			fmt::format("How well {} knows toys, from how often they have played with them and how that went:\n"
 						"plenty of good play makes them familiar, and being hurt while playing takes it away\n"
 						"until good play makes them safe again. Toys can grow dull with use (boredom) and still\n"
-						"be familiar. It has played with toys {} times.",
+						"be familiar. They have played with toys {} times.",
 				name, tries),
 			false);
 		const char* how = ease < 0.5f ? "none yet" : ease < 2.0f ? "a little" : ease < 5.0f ? "some" : ease < 9.0f ? "a good deal" : "a great deal";
 		int seconds = (int)std::lround(ease * 5.0f);
 		temperamentBar(ImVec2(origin.x + width + gap, origin.y), width, h, (int)std::lround(100.0f * ease / most), IM_COL32(120, 160, 220, 255),
 			fmt::format("Calmed by toys: {}", how),
-			fmt::format("When {} is frightened, each push or pull of a toy eases its fear by about {:.0f} (of 255),\n"
-						"as much as {} seconds with a friend nearby, and its stress a little less. It comes only while\n"
-						"it is frightened and playing. The better it knows toys, the more; the shy and the reactive\n"
+			fmt::format("When {} is frightened, each push or pull of a toy eases their fear by about {:.0f} (of 255),\n"
+						"as much as {} seconds with a friend nearby, and their stress a little less. It comes only while\n"
+						"they are frightened and playing. The better they know toys, the more; the shy and the reactive\n"
 						"are calmed most, and babies and children most of all. The full bar is the most any creature gets.",
 				name, ease, seconds),
 			false);
@@ -1910,10 +1911,10 @@ static void TemperamentPage() {
 		if (c->toyComforts == 0)
 			KitNote("No toy has calmed %s yet.", name.c_str());
 		else
-			KitNote("Toys have calmed %s %u time%s when it was frightened.", name.c_str(), c->toyComforts, c->toyComforts == 1 ? "" : "s");
+			KitNote("Toys have calmed %s %u time%s when they were frightened.", name.c_str(), c->toyComforts, c->toyComforts == 1 ? "" : "s");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Counted each time playing with a toy eased its fear. Its mind learns from it, so the calm\n"
-								   "a toy has brought counts toward choosing one the next time it is afraid.");
+			ImGuiUtils::SetTooltip("Counted each time playing with a toy eased their fear. Their mind learns from it, so the calm\n"
+								   "a toy has brought counts toward choosing one the next time they are afraid.");
 	}
 }
 
@@ -1956,9 +1957,9 @@ void MindGenesPage() {
 				about ? fmt::format("{}\n{}\n{}", about, ends, AVERAGE) : fmt::format("{}\n{}", ends, AVERAGE));
 		}
 		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, rows * (h + rowGap) + headingH));
-		KitNote("Its mind's own settings (teal) and how readily it learns about what hurts, what feeds it, being under water, and others (violet), passed on from its parents.");
+		KitNote("Their mind's own settings (teal) and how readily they learn about what hurts, what feeds them, being under water, and others (violet), passed on from their parents.");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Passed on like its seasonal rhythm; what it learns is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
+			ImGuiUtils::SetTooltip("Passed on like their seasonal rhythm; what they learn is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
 	}
 }
 

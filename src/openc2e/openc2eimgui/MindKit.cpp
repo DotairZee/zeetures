@@ -68,7 +68,7 @@ const char* verb(int decision, bool object = true) {
 		case 5: return "back away from";
 		case 6: return "pick up";
 		case 7: case 23: return "drop";
-		case 8: case 24: return object ? "ask for help with" : "say what it needs";
+		case 8: case 24: return object ? "ask for help with" : "say what they need";
 		case 9: return "rest";
 		case 10: case 26: return "walk west";
 		case 11: case 27: return "walk east";
@@ -128,7 +128,7 @@ const char* needFor(const std::string& need) {
 		return "to sleep";
 	if (need == "Lonely")
 		return "for company";
-	return "for its needs";
+	return "for their needs";
 }
 const char* needForIndex(int need) {
 	static const char* const names[17] = {"Pain", "Pleasure", "Hunger", "Cold", "Hot", "Tired", "Sleepy", "Lonely",
@@ -140,17 +140,17 @@ const char* needForIndex(int need) {
 std::string nameOf(const std::string& moniker);
 std::string placeTrip(const std::string& place) {
 	if (place.rfind("mate:", 0) == 0)
-		return "go where it last met " + nameOf(place.substr(5));
+		return "go where they last met " + nameOf(place.substr(5));
 	if (place.rfind("favourite:", 0) == 0)
 		return fmt::format("go to a favourite place {}", needFor(place.substr(10)));
 	if (place.rfind("leave:", 0) == 0) {
 		std::string need = place.substr(6);
 		for (auto& ch : need)
 			ch = (char)tolower((unsigned char)ch);
-		return fmt::format("leave a room it dislikes ({})", need == "suffocate" ? "breathless" : need);
+		return fmt::format("leave a room they dislike ({})", need == "suffocate" ? "breathless" : need);
 	}
 	if (place == "explore")
-		return "explore a room it has not been in";
+		return "explore a room they have not been in";
 	return place;
 }
 std::string nameOf(const std::string& moniker) {
@@ -226,7 +226,7 @@ std::array<float, 17> pullsOf(const MindView& v, float* total = nullptr) {
 
 const char* mattersWord(float weight, float most) {
 	float r = weight / std::max(0.0001f, most);
-	return r > 0.75f ? "matters a great deal to it" : r > 0.4f ? "matters to it" : r > 0.2f ? "matters a little" : "hardly matters to it";
+	return r > 0.75f ? "matters a great deal to them" : r > 0.4f ? "matters to them" : r > 0.2f ? "matters a little" : "hardly matters to them";
 }
 
 void FeelingsPage(const MindView& v) {
@@ -275,15 +275,15 @@ void FeelingsPage(const MindView& v) {
 	ImVec2 m = ImGui::GetIO().MousePos;
 	float dx = m.x - c.x, dy = m.y - c.y, dist = std::sqrt(dx * dx + dy * dy);
 	if (dist <= r0)
-		ImGuiUtils::SetTooltip("How content it is: how far its needs, as they push it, are from all at their worst.\n\n"
-			"Around it, how hard each need is pushing it now: its level times how much it matters to this creature. "
+		ImGuiUtils::SetTooltip("How content they are: how far their needs, as they push the creature, are from all at their worst.\n\n"
+			"Around it, how hard each need is pushing them now: its level times how much it matters to this creature. "
 			"Faint behind each: the need's level. The body's levels are in the Health Kit's Drives.");
 	else if (dist < r1 + 30) {
 		float a = std::atan2(dy, dx) + PI / 2;
 		if (a < 0)
 			a += 2 * PI;
 		int i = std::clamp((int)(a / (2 * PI / 17)), 0, 16);
-		ImGuiUtils::SetTooltip("%s: %.0f%% (%s); it %s\n%.0f%% of what is pushing it now\n(bright: how hard it pushes; faint: its level)",
+		ImGuiUtils::SetTooltip("%s: %.0f%% (%s); it %s\n%.0f%% of what is pushing them now\n(bright: how hard it pushes; faint: its level)",
 			NEED_NAMES[i], v.drives[i] * 100, KIND_NAME[NEED_KIND[i]], mattersWord(v.weight[i], most), total > 0 ? pull[i] / total * 100 : 0.0f);
 	}
 	ImGui::Dummy(ImVec2(W, H));
@@ -300,11 +300,11 @@ void FeelingsPage(const MindView& v) {
 	for (int i = 0; i < 17; i++)
 		order.push_back({pull[i], i});
 	std::sort(order.rbegin(), order.rend());
-	std::string strongest = "Pushing it most:";
+	std::string strongest = "Pushing them most:";
 	for (int k = 0; k < 3 && order[k].first > 0.01f && total > 0; k++)
 		strongest += fmt::format("{} {} ({:.0f}%)", k ? "," : "", NEED_NAMES[order[k].second], order[k].first / total * 100);
 	if (order[0].first <= 0.01f)
-		strongest = "Nothing is pushing it: all is well.";
+		strongest = "Nothing is pushing them: all is well.";
 	wrappedText(strongest, W, TEXT);
 }
 
@@ -347,7 +347,7 @@ std::string outcomeWhy(const MindView::Outcome& oc) {
 // needs that changed most. This is what it learns from.
 void OutcomesList(const MindView& v, float barX, float barW) {
 	ImGui::Spacing();
-	KitHeading("How its last choices turned out");
+	KitHeading("How their last choices turned out");
 	if (v.outcomes.empty()) {
 		KitNote("Nothing has finished yet.");
 		return;
@@ -404,7 +404,7 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 		if (!shown)
 			dl->AddText(tp, DIM, std::fabs(oc.reward) < 0.005f ? "no change" : oc.reward > 0 ? "a little better" : "a little worse");
 		if (ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(ImVec2(o.x, y), ImVec2(mid + half + 40, y + rowH - 4))) {
-			std::string tip = outcomeLabel(oc) + "\n  " + when + fmt::format("\n  overall: {:+.3f} ({})\n", oc.reward, oc.reward >= 0 ? "its needs eased" : "its needs grew");
+			std::string tip = outcomeLabel(oc) + "\n  " + when + fmt::format("\n  overall: {:+.3f} ({})\n", oc.reward, oc.reward >= 0 ? "their needs eased" : "their needs grew");
 			for (int i = 0; i < 17; i++)
 				if (std::fabs(oc.change[i]) >= 0.005f)
 					tip += fmt::format("  {} {} ({:+.2f})\n", NEED_NAMES[i], oc.change[i] < 0 ? "eased" : "grew", oc.change[i]);
@@ -426,12 +426,12 @@ void OutcomesList(const MindView& v, float barX, float barW) {
 
 void ChoosingPage(const MindView& v) {
 	if (v.options.empty()) {
-		ImGui::TextWrapped("It has not chosen anything yet.");
+		ImGui::TextWrapped("They have not chosen anything yet.");
 		return;
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
-	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What it weighed at its last choice (%s ago), and how much each should ease its needs:",
+	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they weighed at their last choice (%s ago), and how much each should ease their needs:",
 		secondsText(secondsOf(v.tick - v.choseAt)).c_str());
 	float most = 0.01f;
 	for (auto& op : v.options)
@@ -459,15 +459,15 @@ void ChoosingPage(const MindView& v) {
 		if (op.escape)
 			why = "to get out of the water";
 		else if (op.food)
-			why = "heading for food it remembers";
+			why = "heading for food they remember";
 		else if (op.forage)
 			why = "looking for food";
 		else if (op.scent)
 			why = "following a scent";
 		else if (op.route)
-			why = "a step on its way somewhere";
+			why = "a step on their way somewhere";
 		else if (op.travel)
-			why = "going to where it last saw one";
+			why = "going to where they last saw one";
 		else if (op.words > 0.0f && op.words >= 0.5f * op.novelty && op.words >= 0.5f * std::max(0.0f, op.want))
 			why = "still learning words there";
 		else if (op.tried == 0)
@@ -530,7 +530,7 @@ void ChoosingPage(const MindView& v) {
 
 void LearnedPage(const MindView& v) {
 	if (v.lessons.empty()) {
-		ImGui::TextWrapped("It has not learned anything from experience yet.");
+		ImGui::TextWrapped("They have not learned anything from experience yet.");
 		return;
 	}
 	// rows: kinds of things (most experienced first), then individuals;
@@ -541,7 +541,7 @@ void LearnedPage(const MindView& v) {
 	for (auto& l : v.lessons) {
 		if (l.decision == 10 || l.decision == 11 || l.decision == 26 || l.decision == 27 || l.decision == 0)
 			continue; // walking and staying still: not about the thing
-		std::string label = l.who.empty() ? (l.category < 0 ? std::string("(by itself)") : thing(l.category)) : nameOf(l.who);
+		std::string label = l.who.empty() ? (l.category < 0 ? std::string("(by themselves)") : thing(l.category)) : nameOf(l.who);
 		rowCount[label] += l.count;
 		rowKey[label] = {l.category, l.who};
 		if (std::find(cols.begin(), cols.end(), shortVerb(l.decision)) == cols.end())
@@ -568,7 +568,7 @@ void LearnedPage(const MindView& v) {
 		auto order = [](const std::string& w) { for (int d = 0; d < 64; d++) if (w == shortVerb(d)) return d; return 99; };
 		return order(a) < order(b);
 	});
-	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What it expects from each, against its usual result: green better, red worse. Dot size: how often.");
+	KitNoteColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "What they expect from each, against their usual result: green better, red worse. Dot size: how often.");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	const float labelW = 120, cw = 58, ch = 26;
@@ -608,7 +608,7 @@ void LearnedPage(const MindView& v) {
 					tip += fmt::format("  {} {} by {:.0f}%\n", l->delta[d] < 0 ? "eases" : "raises", NEED_NAMES[d], std::fabs(l->delta[d]) * 100);
 				}
 				if (ch2.empty())
-					tip += "  changes nothing it can tell";
+					tip += "  changes nothing they can tell";
 				ImGuiUtils::SetTooltip("%s", tip.c_str());
 			}
 		}
@@ -618,7 +618,7 @@ void LearnedPage(const MindView& v) {
 	for (auto& r : rows)
 		anyone |= !rowKey[r.second].second.empty();
 	if (anyone)
-		ImGui::TextDisabled("Names in pink are creatures it knows one by one.");
+		ImGui::TextDisabled("Names in pink are creatures this creature knows one by one.");
 }
 
 void MapPage(const MindView& v) {
@@ -630,7 +630,7 @@ void MapPage(const MindView& v) {
 		ImGui::TextWrapped("No map to show here.");
 		return;
 	}
-	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The world as it remembers it:");
+	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The world as they remember it:");
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
 	ImGui::Image(pic.as<ImTextureID>(), ImVec2((float)w, (float)h));
@@ -665,7 +665,7 @@ void MapPage(const MindView& v) {
 	for (auto& r : v.rides) {
 		ImVec2 a = at(r.x, std::min(r.fromY, r.toY)), b = at(r.x, std::max(r.fromY, r.toY));
 		if (mouse.x > a.x - 4 && mouse.x < a.x + 4 && mouse.y > a.y && mouse.y < b.y)
-			tip = fmt::format("A ride it knows: {} {} time{}", r.toY < r.fromY ? "up" : "down", r.uses, r.uses == 1 ? "" : "s");
+			tip = fmt::format("A ride they know: {} {} time{}", r.toY < r.fromY ? "up" : "down", r.uses, r.uses == 1 ? "" : "s");
 	}
 	for (auto& pm : v.places) {
 		if (pm.visits == 0 || (pm.goodFor.empty() && !pm.avoided))
@@ -683,7 +683,7 @@ void MapPage(const MindView& v) {
 			std::string good;
 			for (int need : pm.goodFor)
 				good += (good.empty() ? "" : ", ") + std::string(needForIndex(need));
-			tip = pm.avoided ? fmt::format("Room {}: a room it keeps away from", pm.room) : fmt::format("Room {}: a favourite place {}", pm.room, good);
+			tip = pm.avoided ? fmt::format("Room {}: a room they keep away from", pm.room) : fmt::format("Room {}: a favourite place {}", pm.room, good);
 		}
 	}
 	ImVec2 here = at(v.x, v.y);
@@ -696,10 +696,10 @@ void MapPage(const MindView& v) {
 	if (!tip.empty())
 		ImGuiUtils::SetTooltip("%s", tip.c_str());
 	if (ImGui::IsMouseHoveringRect(here - ImVec2(8, 10), here + ImVec2(8, 5)))
-		ImGuiUtils::SetTooltip("Where it is now");
+		ImGuiUtils::SetTooltip("Where they are now");
 	// key, each mark drawn as it is on the map
 	ImVec2 k = ImGui::GetCursorScreenPos() + ImVec2(4, 4);
-	const char* labels[6] = {"been there (brighter: lately)", "food it remembers", "lift rides it knows", "where it is now", "a favourite place", "a room it keeps away from"};
+	const char* labels[6] = {"been there (brighter: lately)", "food they remember", "lift rides they know", "where they are now", "a favourite place", "a room they keep away from"};
 	for (int i = 0; i < 6; i++) {
 		ImVec2 p = k + ImVec2((i % 2) * 300.0f, (i / 2) * 18.0f);
 		ImVec2 c = p + ImVec2(5, 5);
@@ -745,7 +745,7 @@ void PlacesPage(const MindView& v) {
 			heardOf++;
 	}
 	if (been.empty()) {
-		ImGui::TextWrapped("It does not remember any rooms yet.");
+		ImGui::TextWrapped("They do not remember any rooms yet.");
 		return;
 	}
 	std::sort(been.begin(), been.end(), [](auto* a, auto* b) { return a->here != b->here ? a->here : a->ticks > b->ticks; });
@@ -754,7 +754,7 @@ void PlacesPage(const MindView& v) {
 	// screen)
 	const float pageW = 660;
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + pageW);
-	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The rooms it remembers, where it spent most time first. How it felt there is against how it feels anywhere.");
+	ImGui::TextColored(ImVec4(0.6f, 0.62f, 0.68f, 1), "The rooms they remember, where they spent most time first. How they felt there is against how they feel anywhere.");
 	if (!v.longing.empty()) {
 		auto longing = v.longing;
 		std::sort(longing.begin(), longing.end(), [](auto& a, auto& b) { return a.second > b.second; });
@@ -817,7 +817,7 @@ void PlacesPage(const MindView& v) {
 					ch = (char)tolower((unsigned char)ch);
 				why += (why.empty() ? "" : " and ") + (n == "suffocate" ? std::string("breathless") : n);
 			}
-			ImGui::TextColored(red, "Keeps away: it felt %s there", why.empty() ? "worse" : why.c_str());
+			ImGui::TextColored(red, "Keeps away: they felt %s there", why.empty() ? "worse" : why.c_str());
 		}
 		if (pm->felt && pm->goodFor.empty() && !pm->avoided) {
 			// its needs' biggest differences there, either way
@@ -867,13 +867,13 @@ void DreamsPage(oldCreature* c) {
 	if (c->isAsleep() && s.frames > 0)
 		KitNote("Asleep and dreaming%s.", s.troubled ? " (a troubled night)" : s.night == 's' ? " (soothed)" : "");
 	else if (c->isAsleep())
-		KitNote("Asleep; its dreams come after a minute or so of deep sleep%s.", s.troubled ? " (a troubled night)" : "");
+		KitNote("Asleep; their dreams come after a minute or so of deep sleep%s.", s.troubled ? " (a troubled night)" : "");
 	if (s.lastDreams.empty())
-		KitNote("It has not dreamt yet.");
+		KitNote("They have not dreamt yet.");
 	else {
 		const unsigned int ago = world.worldtickcount > s.lastSleepTick ? world.worldtickcount - s.lastSleepTick : 0;
-		const char* night = s.lastNightmare == 'w' ? "; a nightmare woke it" : s.lastNightmare == 's' ? "; a nightmare was soothed" : s.lastNightmare == 'y' ? "; it had nightmares" : "";
-		KitNote("Last time it slept (woke %s ago%s), it dreamt of:", secondsText(ago / 10.0f).c_str(), night);
+		const char* night = s.lastNightmare == 'w' ? "; a nightmare woke them" : s.lastNightmare == 's' ? "; a nightmare was soothed" : s.lastNightmare == 'y' ? "; they had nightmares" : "";
+		KitNote("Last time they slept (woke %s ago%s), they dreamt of:", secondsText(ago / 10.0f).c_str(), night);
 		for (auto& d : s.lastDreams)
 			ImGui::BulletText("%s", d.c_str());
 	}
@@ -882,7 +882,7 @@ void DreamsPage(oldCreature* c) {
 	if (reel.empty())
 		KitNote("Nothing from today is waiting to be dreamt.");
 	else {
-		KitNote("Waiting for its next sleep, strongest first:");
+		KitNote("Waiting for their next sleep, strongest first:");
 		for (auto& d : reel)
 			ImGui::BulletText("%s", d.c_str());
 	}
@@ -890,7 +890,7 @@ void DreamsPage(oldCreature* c) {
 
 void MoodPage(const MindView& v) {
 	if (v.mood.size() < 2) {
-		ImGui::TextWrapped("Not enough time has passed to show its mood.");
+		ImGui::TextWrapped("Not enough time has passed to show their mood.");
 		return;
 	}
 	// (what it shows is in its tip: a line of its own until 2026-12-06, when
@@ -924,7 +924,7 @@ void MoodPage(const MindView& v) {
 			if (std::fabs(px(mm.tick) - mouse.x) < std::fabs(px(best->tick) - mouse.x))
 				best = &mm;
 		dl->AddLine(ImVec2(px(best->tick), o.y), ImVec2(px(best->tick), o.y + H), IM_COL32(255, 255, 255, 90));
-		ImGuiUtils::SetTooltip("%s ago: %.0f%% content%s%s\n(the line: how content it has been; the colour below: its strongest need at the time)",
+		ImGuiUtils::SetTooltip("%s ago: %.0f%% content%s%s\n(the line: how content they have been; the colour below: their strongest need at the time)",
 			secondsText(secondsOf(v.tick - best->tick)).c_str(), best->content * 100,
 			best->strongest >= 0 && best->strength > 0.3f ? ", most of all " : "",
 			best->strongest >= 0 && best->strength > 0.3f ? fmt::format("{} ({:.0f}%)", NEED_NAMES[best->strongest], best->strength * 100).c_str() : "");
@@ -1006,7 +1006,7 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 		ImGui::TextDisabled("%s", mixed.c_str());
 	}
 	if (!unsure.empty()) {
-		ImGui::TextUnformatted("Not sure yet (it says them with a \"?\")");
+		ImGui::TextUnformatted("Not sure yet (they say these with a \"?\")");
 		ImGui::TextDisabled("%s", unsure.c_str());
 	}
 	if (!sound.empty()) {
@@ -1014,7 +1014,7 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 		ImGui::TextDisabled("%s", sound.c_str());
 	}
 	ImGui::Text("Kept for life (%d)", nSettled);
-	ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : nSettled == wordsKnown(c) ? "Every word it knows." : settled.c_str());
+	ImGui::TextDisabled("%s", settled.empty() ? "None yet: words settle when heard again after a while, and over sleep." : nSettled == wordsKnown(c) ? "Every word they know." : settled.c_str());
 	if (!fading.empty()) {
 		ImGui::TextUnformatted("Forgotten, but quick to come back");
 		ImGui::TextDisabled("%s", fading.c_str());
@@ -1118,26 +1118,26 @@ void WordsPage(oldCreature* c) {
 	// 2026-12-01, then 700, then 500; owner, 2026-12-06: the words should
 	// reach the right of the page, which makes the tab shorter)
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::max(500.0f, ColumnListWidth(own, 3) - 8));
-	ImGui::Text("Words it knows (%d)", n);
+	ImGui::Text("Words they know (%d)", n);
 	if (c->imprintedOnHand) {
 		ImGui::SameLine();
 		ImGui::TextColored(ImVec4(1.0f, 0.88f, 0.55f, 1.0f), "Imprinted on the hand");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("As a baby it learned a word for your hand, so it heeds what the hand says more than others do, all its life.");
+			ImGuiUtils::SetTooltip("As a baby they learned a word for your hand, so they heed what the hand says more than others do, all their life.");
 	}
-	ImGui::TextDisabled("%s", known.empty() ? "None yet: it speaks its own tongue." : known.c_str());
+	ImGui::TextDisabled("%s", known.empty() ? "None yet: they speak their own tongue." : known.c_str());
 	ImGui::Spacing();
-	ImGui::TextUnformatted("Words it is learning");
+	ImGui::TextUnformatted("Words they are learning");
 	std::sort(learning.rbegin(), learning.rend());
 	std::string some;
 	for (size_t i = 0; i < learning.size() && i < 12; i++)
 		some += fmt::format("{}{} ({:.0f}%)", i ? ", " : "", learning[i].second, 100.0f * learning[i].first / WORD_KNOWN);
 	ImGui::TextDisabled("%s", some.empty() ? "None." : some.c_str());
 	ImGui::Spacing();
-	ImGui::TextUnformatted("Names of its own for things");
+	ImGui::TextUnformatted("Names of their own for things");
 	ColumnList("ownnames", own, 3);
 	if (own.empty())
-		ImGui::TextDisabled("None yet. Tickle it and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
+		ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
 	// (experimental: names for particular things, as "mushroom", a kind of
 	// fruit: Language.h; owner, 2026-11-27)
 	if (Language::experimental()) {
@@ -1156,7 +1156,7 @@ void WordsPage(oldCreature* c) {
 											 knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
 			}
 		if (!anyItem)
-			ImGui::TextDisabled("None yet. Point the hand at a thing (or hold it) while it looks, and type a name for it, such as \"cheese\": it learns that name for that kind of thing, and still knows what it is. The young learn these first.");
+			ImGui::TextDisabled("None yet. Point the hand at a thing (or hold it) while they look, and type a name for it, such as \"cheese\": they learn that name for that kind of thing, and still know what it is. The young learn these first.");
 		LanguagePart(c, word);
 	}
 	ImGui::PopTextWrapPos();
@@ -1205,7 +1205,7 @@ void DrawMindKit() {
 			// the memory map and the places list in one tab (two until
 			// 2026-12-01: the owner's kit audit)
 			MapPage(v);
-			KitHeading("The places it remembers");
+			KitHeading("The places they remember");
 			PlacesPage(v);
 			ImGui::EndTabItem();
 		}
