@@ -609,6 +609,13 @@ VERSIONS = [
      "nightmares in a dark, shaking bubble, and may wake with a start; a tickle, a kindness, or a friend close "
      "by soothes it. The Mind Kit shows what each creature dreamt of, and Help explains it under Sleep and rest. "
      "And the sauna lift's base stays hidden under its platform until the platform rises."),
+    ("0.68.0", "73f46895",
+     "Old Albia sits 100 px lower, with new earth between the two maps, and the way down from the swamp is "
+     "drawn in fuller bamboo, with a third brace, lashed joints and a deeper shaft. Creatures can ring the "
+     "temple bell: its rope is a toy, the bell rests after a ring, and at dawn it calls creatures up. Fixes: "
+     "creatures no longer bob at the end of the temple top or of the island's upper cave, the C1 boat no "
+     "longer takes a creature straight back aboard after letting it out, approaches turn toward their "
+     "target, kit windows come to the front on Windows, and creatures are they, not it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
