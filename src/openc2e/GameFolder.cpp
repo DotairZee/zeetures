@@ -353,7 +353,7 @@ void SDLCALL onChosen(void* userdata, const char* const* filelist, int) {
 std::string notCreatures2Message(const fs::path& chosen) {
 	if (isCreatures1(chosen))
 		return fmt::format("{}\n\nis Creatures 1's folder. Zeetures plays Creatures 2: choose the Creatures 2 folder beside it.", utf8(chosen));
-	return fmt::format("{}\n\nis not a Creatures 2 folder. Choose the folder that holds Creatures2.exe, Eden.sfc and the Images folder (or the Creatures The Albian Years folder that holds it).", utf8(chosen));
+	return fmt::format("{}\n\nis not a Creatures 2 folder. Choose the folder that holds Creatures2.exe, Eden.sfc, and the Images folder (or the Creatures The Albian Years folder that holds it).", utf8(chosen));
 }
 
 } // namespace
@@ -388,8 +388,8 @@ fs::path ask() {
 	fs::path answer;
 	std::string message =
 		"Zeetures plays Creatures 2 from your own copy of the game, and could not find one on this computer.\n\n"
-		"Choose your Creatures 2 folder: the one that holds Creatures2.exe, Eden.sfc and the Images folder. "
-		"The Creatures The Albian Years folder that holds it will do too. Zeetures remembers it.\n\n"
+		"Choose your Creatures 2 folder: the one that holds Creatures2.exe, Eden.sfc, and the Images folder. "
+		"The Creatures The Albian Years folder that holds it will do, too. Zeetures remembers it.\n\n"
 		"Creatures 2 comes with Creatures: The Albian Years on Steam, and is also sold on GOG. "
 		"\"How to Get It\" opens the instructions, including how to get the files on a Mac.";
 	while (true) {

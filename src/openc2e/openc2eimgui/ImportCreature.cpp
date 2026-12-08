@@ -465,7 +465,7 @@ void ImportCreatureTick() {
 		std::string name = a ? creatureName(a.get()) : "";
 		ImGui::TextUnformatted(fmt::format("Export {}?", name).c_str());
 		ImGui::TextUnformatted("They leave this world and go into a file. File > Import Creature brings them back,");
-		ImGui::TextUnformatted("here or in another Zeetures world, as they were: their body, mind, words and life story.");
+		ImGui::TextUnformatted("here or in another Zeetures world, as they were: their body, mind, words, and life story.");
 		if (ImGui::Button("Export...") && a) {
 			std::error_code ec;
 			fs::path dir = getUserDataDir() / "Exported Creatures";

@@ -74,7 +74,7 @@ t52 | A sleeping creature hears nothing, so speak to them once they are awake. M
 t53 | Drop an empty honey pot just under a beehive, and it fills with twenty helpings of honey. An empty pot does not smell of food. | Food and hunger
 t54 | File > Preferences > Words can load the game's own languages, such as German or French, or Nornish, the creatures' own tongue. Creatures keep the words they already know. | Words and languages
 s09 | A creature struck by lightning may be left changed for a while, or now and then with a gift. The Health Kit shows what happened, by name. | Time, seasons, and weather |  | strange-lightning
-t55 | The Breeder's Kit can make a female pregnant at once from any creature of her kind: living, departed, or a genome file. | Breeder's Kit | breeders:Insemination
+t55 | The Breeder's Kit can make a female pregnant at once from any creature of their kind: living, departed, or a genome file. | Breeder's Kit | breeders:Insemination
 t56 | Swimmers who cannot get out drown. The submarine picks them up, and jump pads on the sea bed throw them onto the nearest shore. | Getting about, and new places
 t57 | Right-click a room on the Ecology Kit's map to pin it, up to seven, then watch how it changes on the Monitor page. | Light, warmth, air, and soil | ecology:Monitor
 t58 | For illness as dangerous as in the original game, tick "Illness can damage organs, as in Creatures 2" in File > Preferences > World. Creatures can then die of illness. | Illness and medicine |  | organ-harm

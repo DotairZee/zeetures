@@ -178,9 +178,9 @@ static std::string kinship(const std::string& a, const std::string& b, bool bFem
 	auto [am, af] = parentsOf(a);
 	auto [bm, bf] = parentsOf(b);
 	if (b == am || b == af)
-		return bFemale ? "her mother" : "her father";
+		return bFemale ? "their mother" : "their father";
 	if (a == bm || a == bf)
-		return bFemale ? "her daughter" : "her son";
+		return bFemale ? "their daughter" : "their son";
 	std::set<std::string> ap, bp;
 	for (auto& x : {am, af})
 		if (!x.empty())
@@ -192,9 +192,9 @@ static std::string kinship(const std::string& a, const std::string& b, bool bFem
 	for (auto& x : ap)
 		shared += (int)bp.count(x);
 	if (shared == 2)
-		return bFemale ? "her sister" : "her brother";
+		return bFemale ? "their sister" : "their brother";
 	if (shared == 1)
-		return bFemale ? "her half-sister" : "her half-brother";
+		return bFemale ? "their half-sister" : "their half-brother";
 	std::set<std::string> ag, bg;
 	for (auto& x : ap)
 		for (auto& g : {parentsOf(x).first, parentsOf(x).second})
@@ -481,7 +481,7 @@ static void InseminationPage() {
 		ImGui::TextDisabled("%s%s", d.moniker.c_str(), d.source == 1 ? ", departed" : "");
 	if (d.source != 2)
 		ImGui::Text("%s %s%s%s", d.female ? "Female" : "Male", kind, d.stage >= 0 && d.stage < 7 ? ", " : "", d.stage >= 0 && d.stage < 7 ? stages[d.stage] : "");
-	ImGui::TextColored(gold, "%s", d.source == 2 ? "donor (its genes)" : d.female ? "donor (her genes)" : "donor (his genes)");
+	ImGui::TextColored(gold, "%s", d.source == 2 ? "donor (its genes)" : "donor (their genes)");
 	ImGui::EndGroup();
 	ImGui::EndGroup();
 
@@ -539,7 +539,7 @@ static void InseminationPage() {
 		donor.seasonal = hasT ? &dz : nullptr;
 		std::string why;
 		s_insemOk = inseminate(mumAgent, donor, why);
-		s_insemMessage = s_insemOk ? fmt::format("{} is pregnant with {}'s genes. She lays her egg as usual.", KitCreatureName(a), donor.label)
+		s_insemMessage = s_insemOk ? fmt::format("{0} is pregnant with {1}'s genes. {0} lays their egg as usual.", KitCreatureName(a), donor.label)
 								   : fmt::format("Not done: {}.", why);
 	}
 	ImGui::EndDisabled();
@@ -548,14 +548,14 @@ static void InseminationPage() {
 	if (!block.empty())
 		KitNoteColored(amber, "Not now: %s.", block.c_str());
 	else if (d.source != 2 && d.female)
-		KitNote("Two mothers: her egg crosses the two genomes as a mating does.");
+		KitNote("Two mothers: their egg crosses the two genomes as a mating does.");
 	else
-		KitNote("Her egg crosses the two genomes as a mating does.");
+		KitNote("Their egg crosses the two genomes as a mating does.");
 	if (testPress && (!block.empty() || !dg))
 		fmt::print("* TEST INSEMINATE: not pressed ({})\n", block.empty() ? "genes unreadable" : block);
 	if (!s_insemMessage.empty())
 		KitNoteColored(s_insemOk ? green : red, "%s", s_insemMessage.c_str());
-	KitNote("The donor is not touched: only a copy of their genes is used. She carries the egg and lays it as usual; the child's sex is chance.");
+	KitNote("The donor is not touched: only a copy of their genes is used. The mother carries the egg and lays it as usual; the child's sex is chance.");
 }
 
 // ---- Aphrodisiacs ----------------------------------------------------------------
@@ -1180,7 +1180,7 @@ static void planImport(const std::vector<std::string>& picked) {
 	if (plan->groups.empty())
 		plan->problems.push_back(plan->genomes.empty() && plan->eggs.empty() && plan->cobs.empty()
 				? "No body-part pictures (like a04k.s16) were found, so there is no breed to install."
-				: "No body-part pictures (like a04k.s16): only its genomes, eggs and objects are installed. Its eggs go on the Hatchery's shelf.");
+				: "No body-part pictures (like a04k.s16): only its genomes, eggs, and objects are installed. Its eggs go on the Hatchery's shelf.");
 	s_plan = std::move(plan);
 }
 
@@ -1975,7 +1975,7 @@ void BreedsPage() {
 		if (layNow) {
 			auto genome = BreedBaseGenome(*b);
 			if (genome.empty()) {
-				s_breed_message = "No genome to start from (norn.gen, gren.gen or ettn.gen).";
+				s_breed_message = "No genome to start from (norn.gen, gren.gen, or ettn.gen).";
 			} else {
 				std::string err;
 				static int s_laid = 0;

@@ -204,7 +204,7 @@ static bool ValidWorldName(const std::string& name, std::string& error) {
 	}
 	for (char c : name) {
 		if (!(is_ascii_alnum(c) || c == ' ' || c == '-' || c == '_' || c == '\'')) {
-			error = "Names can use letters, numbers, spaces, - _ and '.";
+			error = "Names can use letters, numbers, spaces, -, _, and '.";
 			return false;
 		}
 	}
@@ -595,7 +595,7 @@ void DrawWorldPicker() {
 		ask(DELETE);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos and settings.");
+		ImGuiUtils::SetTooltip(current ? "Open another world first to delete this one." : "Puts the world in the Trash, with its save, photos, and settings.");
 	if (s_asking == OPEN && !locked) {
 		ImGui::PopTextWrapPos();
 		ImGui::End();
@@ -606,9 +606,9 @@ void DrawWorldPicker() {
 		ImGui::Separator();
 		const bool needOld = locked && (s_asking == OPEN || s_asking == UNPROTECT || s_asking == DELETE || s_asking == PROTECT);
 		if (s_asking == DELETE)
-			ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos and settings, and can be put back from there.", w.name.c_str());
+			ImGui::TextWrapped("Delete %s? It goes to the Trash with its save, photos, and settings, and can be put back from there.", w.name.c_str());
 		else if (s_asking == PROTECT)
-			ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted or is unprotected:", w.name.c_str());
+			ImGui::TextWrapped(locked ? "A new password for %s:" : "A password for %s, asked before it opens, is deleted, or is unprotected:", w.name.c_str());
 		else if (s_asking == UNPROTECT)
 			ImGui::TextWrapped("Take the password off %s:", w.name.c_str());
 		else

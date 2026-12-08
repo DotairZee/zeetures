@@ -561,10 +561,13 @@ float germsIn(int room, int strain) {
 }
 
 std::string illnessWords(const std::string& moniker) {
-	std::string out;
+	std::vector<std::string> names;
 	for (auto& i : illnessesOf(moniker))
 		if (const Strain* s = findStrain(i.strain))
-			out += (out.empty() ? "" : " and ") + s->name();
+			names.push_back(s->name());
+	std::string out;
+	for (size_t k = 0; k < names.size(); k++)
+		out += (k == 0 ? "" : k + 1 < names.size() ? ", " : names.size() == 2 ? " and " : ", and ") + names[k];
 	return out;
 }
 

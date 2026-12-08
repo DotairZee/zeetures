@@ -376,7 +376,7 @@ void surprise(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& m
 				if (agent->babymoniker == 0 || c->getPregnant() == 0)
 					break;
 				c->setPregnant(1);
-				detail = "was ready to lay her egg at once";
+				detail = "was ready to lay their egg at once";
 				break;
 			case LOVESTRUCK: {
 				addChem(c, SEX, 200);

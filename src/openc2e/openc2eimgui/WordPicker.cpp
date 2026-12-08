@@ -159,7 +159,7 @@ void DrawWordPicker() {
 		ImGui::EndTable();
 	}
 	ImGui::Separator();
-	ImGui::TextDisabled("Click a word: the computer turns to it, shows it and says it.");
+	ImGui::TextDisabled("Click a word: the computer turns to it, shows it, and says it.");
 	const char* t = devenv("OPENC2E_TEST_WORD_PICKER");
 	const char* wait = t ? strchr(t, ',') : nullptr;
 	if (t && chosen < 0 && ++s_test_frames == (wait ? std::max(1, atoi(wait + 1)) : 10)) {

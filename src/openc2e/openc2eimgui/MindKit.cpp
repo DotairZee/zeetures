@@ -681,8 +681,8 @@ void MapPage(const MindView& v) {
 		float mdx = mouse.x - c.x, mdy = mouse.y - c.y;
 		if (mdx * mdx + mdy * mdy < 36) {
 			std::string good;
-			for (int need : pm.goodFor)
-				good += (good.empty() ? "" : ", ") + std::string(needForIndex(need));
+			for (size_t i = 0; i < pm.goodFor.size(); i++)
+				good += (i == 0 ? "" : i + 1 < pm.goodFor.size() ? ", " : pm.goodFor.size() > 2 ? ", and " : " and ") + std::string(needForIndex(pm.goodFor[i]));
 			tip = pm.avoided ? fmt::format("Room {}: a room they keep away from", pm.room) : fmt::format("Room {}: a favourite place {}", pm.room, good);
 		}
 	}
@@ -800,8 +800,8 @@ void PlacesPage(const MindView& v) {
 		ImGui::Indent(14);
 		if (!pm->goodFor.empty()) {
 			std::string good;
-			for (int need : pm->goodFor)
-				good += (good.empty() ? "" : ", ") + std::string(needForIndex(need));
+			for (size_t i = 0; i < pm->goodFor.size(); i++)
+				good += (i == 0 ? "" : i + 1 < pm->goodFor.size() ? ", " : pm->goodFor.size() > 2 ? ", and " : " and ") + std::string(needForIndex(pm->goodFor[i]));
 			ImGui::TextColored(green, "Favourite place %s", good.c_str());
 		}
 		if (pm->avoided) {

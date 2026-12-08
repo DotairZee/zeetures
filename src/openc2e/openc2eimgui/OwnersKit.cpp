@@ -174,7 +174,7 @@ static void RegistrationPage() {
 			kids.push_back(recordName(&r));
 	std::string kidText;
 	for (size_t i = 0; i < kids.size(); i++)
-		kidText += (i ? (i + 1 == kids.size() ? " and " : ", ") : "") + kids[i];
+		kidText += (i == 0 ? "" : i + 1 < kids.size() ? ", " : kids.size() > 2 ? ", and " : " and ") + kids[i];
 	row("Children", kids.empty() ? "none yet" : kidText);
 	row("Moniker", mon);
 	ImGui::EndGroup();
@@ -213,7 +213,7 @@ static void RegistrationPage() {
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Make them older or younger: they change a stage at a time, as natural ageing does,\nkeeping their memories, chemistry and health.");
+			ImGuiUtils::SetTooltip("Make them older or younger: they change a stage at a time, as natural ageing does,\nkeeping their memories, chemistry, and health.");
 	}
 
 	if (m->died) {
@@ -393,7 +393,7 @@ static void PhotosPage() {
 		unsigned int bit;
 		const char* tip;
 	};
-	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around them: food, toys, machines, plants and the rest (what they hold is always in)"},
+	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around them: food, toys, machines, plants, and the rest (what they hold is always in)"},
 			 Box{"Other creatures", World::PHOTO_OTHERS, "Other creatures nearby, and what they carry"},
 			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What they are saying as the photo is taken (and the others, when they are in it)"},
 			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What they are thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
@@ -516,7 +516,7 @@ static std::string entryDetail(const lifeLogEntry& e) {
 		case lifeLogEntry::unconscious: return fmt::format("a {}, {}: out of energy. Mend the cause soon (out of water, fed, a Health Kit injection)", who, stageWord(e.stage));
 		case lifeLogEntry::cameRound: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause == "revived" ? "brought back to life" : "came round");
 		case lifeLogEntry::changed: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause.empty() ? "changed into something else" : e.cause);
-		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together and reached the end together", e.cause);
+		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together, and reached the end together", e.cause);
 		case lifeLogEntry::ancestor: return e.cause;
 		case lifeLogEntry::fellIll: return fmt::format("a {}, {}: caught {}. Keep them warm and fed; the Health Kit shows how they are", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::recovered: return fmt::format("a {}, {}: got over {}", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
@@ -618,7 +618,7 @@ static void followEntry(const lifeLogEntry& e) {
 void WorldHistoryPage() {
 	auto& log = world.history->lifelog;
 	if (log.empty()) {
-		KitNote("No births, deaths or pregnancies yet. They are recorded here as they happen.");
+		KitNote("No births, deaths, or pregnancies yet. They are recorded here as they happen.");
 		return;
 	}
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit;
@@ -1077,10 +1077,11 @@ static std::string roleText(const std::vector<std::string>& roles) {
 	if (roles.size() == 2 && has("Mother's father") && has("Father's father"))
 		return "Grandfather on both sides";
 	std::string t = roles[0];
+	const size_t also = roles.size() - 1; // the roles after "also"
 	for (size_t i = 1; i < roles.size(); i++) {
 		std::string r = roles[i];
 		r[0] = (char)std::tolower((unsigned char)r[0]);
-		t += (i == 1 ? ", also " : " and ") + r;
+		t += (i == 1 ? ", also " : i < also ? ", " : also > 2 ? ", and " : " and ") + r;
 	}
 	return t;
 }
@@ -1701,7 +1702,7 @@ static void FamilyPage() {
 	}
 	ImGui::EndChild();
 	// a hint, and the zoom as a percentage on the right
-	ImGui::TextDisabled(zoomed ? "Arrows or thumbnails: other photos. Back, Esc or a click outside: the tree."
+	ImGui::TextDisabled(zoomed ? "Arrows or thumbnails: other photos. Back, Esc, or a click outside: the tree."
 							   : "Click a photo to see it big. Ctrl+wheel: zoom. Wheel: move.");
 	if (!zoomed) {
 		const float sliderW = 150;
@@ -1838,14 +1839,16 @@ static void TemperamentPage() {
 	// 2026-11-20), and its seasonal rhythm, in one note
 	{
 		auto shifts = [&](auto get) {
-			std::string s;
-			int n = 0;
+			std::vector<std::string> v;
 			for (int i = 0; i < NUM_TRAITS; i++) {
 				float moved = get(i);
 				if (std::fabs(moved) < 0.05f)
 					continue;
-				s += fmt::format("{}{} ({:+.2f})", n++ ? ", " : "", moved > 0 ? Temperaments::highWord(i) : Temperaments::lowWord(i), moved);
+				v.push_back(fmt::format("{} ({:+.2f})", moved > 0 ? Temperaments::highWord(i) : Temperaments::lowWord(i), moved));
 			}
+			std::string s;
+			for (size_t k = 0; k < v.size(); k++)
+				s += (k == 0 ? "" : k + 1 < v.size() ? ", " : v.size() > 2 ? ", and " : " and ") + v[k];
 			return s;
 		};
 		Temperament drifted = c->inheritableTemperament();
@@ -1860,8 +1863,8 @@ static void TemperamentPage() {
 			ImGuiUtils::SetTooltip("Young creatures are shaped by being hurt or frightened, comforted and played with, fights,\n"
 							  "and how trying new things turns out; from youth on their temperament is settled.\n"
 							  "The chemistry of this creature's genes (how strongly their body raises fear, boredom, tiredness,\n"
-							  "loneliness, anger and stress, against their species' usual genome) can make them bolder, calmer,\n"
-							  "lonelier and so on.");
+							  "loneliness, anger, and stress, against their species' usual genome) can make them bolder, calmer,\n"
+							  "lonelier, and so on.");
 		// how its temperament shapes its learning (Temperament.h,
 		// learningLine; owner, 2026-11-27)
 		std::string learns = Temperaments::learningLine(t);

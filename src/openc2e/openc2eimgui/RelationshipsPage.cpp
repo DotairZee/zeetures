@@ -287,7 +287,7 @@ void RelationshipsPage() {
 		if (clicked)
 			KitGoTo(r.agent);
 	}
-	KitNote("Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared and the best liked; point at any other to see who they are. Wheel or pinch to zoom, drag to move about.",
+	KitNote("Nearer: better liked; on the rim: not met. Line: near half %s's feeling, far half theirs; blue liking, orange dislike, thicker more familiar. Pink ring: mate; purple: feared. Names shown for mates, the feared, and the best liked; point at any other to see who they are. Wheel or pinch to zoom, drag to move about.",
 		myName.c_str());
 
 	// ---- the list ----

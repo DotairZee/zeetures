@@ -1141,7 +1141,7 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 		m.description = "For heavy metals from radiation poisoning. The fruit of the ember-red bushes by the volcano carries "
 						"EDTA, the only cure for the heavy metals that radiation (and some poisoned foods) leave in a creature, "
 						"and it soothes the pain they cause at once. One ripe fruit clears about a seventh of the most a creature "
-						"can carry; a badly poisoned one needs several. It is ordinary food too.";
+						"can carry; a badly poisoned one needs several. It is ordinary food, too.";
 		m.volcanicFruit = true;
 		const auto& frames = KitSprites("Images/zfrt.s16");
 		int frame = (int)std::min(3u, world.season) * 6 + 2; // this season's ripe fruit

@@ -367,7 +367,7 @@ void historyManager::checkTogether(const lifeLogEntry& d) {
 	for (size_t i = 0; i < group.size(); i++) {
 		const lifeLogEntry& e = *group[i];
 		std::string n = hasMoniker(e.moniker) && !getMoniker(e.moniker).name.empty() ? getMoniker(e.moniker).name : !e.name.empty() ? e.name : e.moniker;
-		names += (i == 0 ? "" : i + 1 == group.size() ? " and " : ", ") + n;
+		names += (i == 0 ? "" : i + 1 < group.size() ? ", " : group.size() == 2 ? " and " : ", and ") + n;
 	}
 	lifeLogEntry t;
 	t.kind = lifeLogEntry::together;

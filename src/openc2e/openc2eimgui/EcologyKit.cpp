@@ -79,8 +79,8 @@ enum Measure { LIGHT,
 
 const char* const MEASURE_NAME[MEASURES] = {"Light", "Temperature", "Air pressure", "Radiation", "Organic nutrients", "Inorganic nutrients", "Wind"};
 const char* const MEASURE_TIP[MEASURES] = {
-	"How bright each room is: outdoors it follows day and night (lamp-lit rooms,\ncaves and indoor rooms keep their light); the dark makes creatures sleepy",
-	"How warm each room is (this changes: heat spreads through doorways\nand comes from fires, the volcano and heaters)",
+	"How bright each room is: outdoors it follows day and night (lamp-lit rooms,\ncaves, and indoor rooms keep their light); the dark makes creatures sleepy",
+	"How warm each room is (this changes: heat spreads through doorways\nand comes from fires, the volcano, and heaters)",
 	"The air pressure in each room: it spreads through doorways and settles\nback; storms raise it, and the weather's own machines push it up or down",
 	"How much radiation there is in each room",
 	"Organic nutrients in each room's soil: rotting food and the dead add them,\nthey break down into minerals (faster where warm) and seep downhill",
@@ -485,7 +485,7 @@ void MapPage() {
 	if (Pheromones::channelCount() > 0) {
 		ImGui::SameLine();
 		ImGui::BeginDisabled(s_scent < 0);
-		ImGui::Checkbox("Tint the world too", &s_scentOnWorld);
+		ImGui::Checkbox("Tint the world, too", &s_scentOnWorld);
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip(s_scent < 0 ? "Choose a scent under Show first" : "Tint the rooms in the main view by the chosen scent,\nto watch trails form where the creatures are");
@@ -613,12 +613,12 @@ void MapPage() {
 	ImGui::SameLine(0, 24);
 	ImGui::BeginGroup();
 	ImGui::TextDisabled(s_germ >= 0 ? "none to the room with the most germs" : s_scent >= 0 ? "none to the strongest room (out of 100)" : "lowest room to highest");
-	ImGui::TextDisabled(s_germ >= 0 ? "changes as germs grow, die and spread"
+	ImGui::TextDisabled(s_germ >= 0 ? "changes as germs grow, die, and spread"
 			: s_scent == Pheromones::channelCount() ? "changes as food comes and goes"
 			: s_scent >= 0 ? "changes as creatures give it off"
 			: s_measure == TEMPERATURE ? "changes as heat spreads"
 			: s_measure == LIGHT ? "changes with day and night outdoors"
-			: (s_measure == ORGANIC || s_measure == INORGANIC) ? "changes as things rot, break down and grow"
+			: (s_measure == ORGANIC || s_measure == INORGANIC) ? "changes as things rot, break down, and grow"
 			: (s_measure == PRESSURE || s_measure == WIND) ? "changes as air pressure spreads and storms pass"
 			: "stays as the world began");
 	ImGui::EndGroup();
@@ -1119,7 +1119,7 @@ void KitChemicalReadings(const std::vector<std::pair<int, ScriptStimulus>>& read
 			note[0] = (char)toupper((unsigned char)note[0]);
 			ImGui::TextDisabled("%s", note.c_str());
 			if (ImGui::IsItemHovered() && when)
-				ImGuiUtils::SetTooltip(l.st.pose >= 0 ? "Given only while it looks a certain way (fresh, ripe or full, for example)" : "Given only when something else is true (its script decides)");
+				ImGuiUtils::SetTooltip(l.st.pose >= 0 ? "Given only while it looks a certain way (fresh, ripe, or full, for example)" : "Given only when something else is true (its script decides)");
 		}
 		for (int k = 0; k < l.st.n; k++) {
 			int chem = l.st.chem[k], amount = l.st.amount[k];
@@ -1311,7 +1311,7 @@ static void AnalysePage() {
 		ImGui::Dummy(ImVec2(420, 20));
 		if (s_kind.known)
 			KitNote("The %s you were analysing has gone, and there are no others in the world.", to_ascii_lowercase(s_kind.name).c_str());
-		KitNote("Choose any object to see what it does to creatures: what eating it gives them, and what pushing, pulling or hitting it does. Census lists every kind of thing there is.");
+		KitNote("Choose any object to see what it does to creatures: what eating it gives them, and what pushing, pulling, or hitting it does. Census lists every kind of thing there is.");
 		ImGui::Dummy(ImVec2(420, 20));
 		return;
 	}
@@ -1375,7 +1375,7 @@ static void AnalysePage() {
 	if (!poisons.empty()) {
 		std::string list;
 		for (size_t i = 0; i < poisons.size(); i++)
-			list += (i ? (i + 1 == poisons.size() ? " and " : ", ") : "") + poisons[i];
+			list += (i == 0 ? "" : i + 1 < poisons.size() ? ", " : poisons.size() > 2 ? ", and " : " and ") + poisons[i];
 		KitNoteColored(ImVec4(1, 0.55f, 0.45f, 1), "Gives %s.", list.c_str());
 	}
 

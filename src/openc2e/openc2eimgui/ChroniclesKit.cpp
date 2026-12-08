@@ -66,7 +66,7 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 				return fmt::format("Gave their genes for {}'s egg (insemination).", other);
 			return fmt::format("Fathered a baby with {}.", other);
 		case storyEntry::laidEgg:
-			return "Laid her egg.";
+			return "Laid their egg.";
 		case storyEntry::childHatched:
 			return fmt::format("Their child {} hatched.", other);
 		case storyEntry::firstWord:

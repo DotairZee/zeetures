@@ -66,8 +66,8 @@ const char* const GROUPS[] = {"About them", "Health", "Family and mind", "Needs"
 
 const ColDef COLS[] = {
 	{"sex", "Sex", "Sex", "Female or male", 0, true},
-	{"species", "Species", "Species", "Norn, grendel or ettin", 0, true},
-	{"stage", "Stage", "Life stage", "Baby, child, adolescent, youth, adult, old or senile; sorts by stage", 0, true},
+	{"species", "Species", "Species", "Norn, grendel, or ettin", 0, true},
+	{"stage", "Stage", "Life stage", "Baby, child, adolescent, youth, adult, old, or senile; sorts by stage", 0, true},
 	{"age", "Age", "Age in days", "Their age in game time (5 parts to a day); sorts by age", 0, true},
 	{"where", "Where", "Where", "The nearest of your places, or their part of the world", 0, true, WORDS},
 	{"doing", "Doing", "Doing", "What they are doing this moment (changes often)", 0, false, WORDS},
@@ -294,7 +294,7 @@ static void DetailsPage() {
 	for (auto& a : all)
 		if (species & (1u << (std::clamp((int)a->genus, 1, 3) - 1)))
 			creatures.push_back(a);
-	ImGui::TextDisabled("%d of %d creature%s shown. Click a row to select it; Go to look at it.", (int)creatures.size(), (int)all.size(), all.size() == 1 ? "" : "s");
+	ImGui::TextDisabled("%d of %d creature%s shown. Click a row to select its creature; Go to look at them.", (int)creatures.size(), (int)all.size(), all.size() == 1 ? "" : "s");
 
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Sortable | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX;
@@ -696,7 +696,7 @@ void KitAlarmsTick() {
 }
 
 static void AlarmsPage() {
-	KitNoteColored(ImGui::GetStyle().Colors[ImGuiCol_Text], "An alarm goes off when a chemical in a creature passes a level, and again after it has come back. Alarms are checked while the kit is closed too.");
+	KitNoteColored(ImGui::GetStyle().Colors[ImGuiCol_Text], "An alarm goes off when a chemical in a creature passes a level, and again after it has come back. Alarms are checked while the kit is closed, too.");
 	const auto& groups = KitChemicalGroups();
 	int remove = -1;
 	if (ImGui::BeginTable("alarms", 6, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg)) {

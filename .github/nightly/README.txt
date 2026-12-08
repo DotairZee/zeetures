@@ -13,16 +13,16 @@ edges.
 You need your own copy of Creatures 2
 -------------------------------------
 This download contains no part of the game: no sprites, sounds, genomes,
-scripts or world files. The engine reads them from your own installed
+scripts, or world files. The engine reads them from your own installed
 copy of Creatures 2, for example Steam's "Creatures: The Albian Years"
-or the GOG release. Creatures, Norns, Grendels, Ettins and Albia belong
+or the GOG release. Creatures, Norns, Grendels, Ettins, and Albia belong
 to Gameware Europe. This project is not affiliated with or endorsed by
 Gameware.
 
 Running it
 ----------
 The friendliest downloads are Zeetures-Setup.exe (Windows),
-Zeetures-macOS.dmg (Mac) and Zeetures-x86_64.AppImage (Linux), on the
+Zeetures-macOS.dmg (Mac), and Zeetures-x86_64.AppImage (Linux), on the
 same release page; the one-time steps for each are under "Download and
 play" at https://github.com/DotairZee/zeetures#download-and-play
 
@@ -30,7 +30,7 @@ This archive is the same program unpacked. Start Zeetures.exe (Windows)
 or openc2e (Linux) from this folder: no command line is needed. The first
 time, it looks for Creatures 2 in the usual Steam and GOG folders; if it
 finds none, a window asks for the folder (the one that holds
-Creatures2.exe, Eden.sfc and the Images folder, or the Creatures The
+Creatures2.exe, Eden.sfc, and the Images folder, or the Creatures The
 Albian Years folder that holds it) and remembers it. To change it later:
 File > Creatures 2 Folder.
 
@@ -59,7 +59,7 @@ the volcano passage and trunk, the treehouse lift, the waterfall path, a
 pillar's foot) are made by Zeetures from your own copy of the game when
 it starts.
 
-Your worlds, saves and settings are kept in the user folder, never in
+Your worlds, saves, and settings are kept in the user folder, never in
 the game's own folder:
     Linux:    ~/.openc2e/Creatures 2
     Windows:  Documents\My Games\Creatures 2

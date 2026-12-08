@@ -128,7 +128,7 @@ std::string describe(const Temperament& t) {
 	if (strong.size() >= 2)
 		s += (strong.size() == 2 ? " and " : ", ") + word(strong[1].second);
 	if (strong.size() >= 3)
-		s += " and " + word(strong[2].second);
+		s += ", and " + word(strong[2].second);
 	return s;
 }
 

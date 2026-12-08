@@ -41,7 +41,7 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **F1:** this Help.
 - **F12:** full screen, and back.
 - **Space:** pause and play, unless you are typing to a creature.
-- **Your own keys:** File > Preferences > Keys sets which key does what: the kits, the next creature, following them, the Creature's View and the halo among the rest, none of them on a key until you choose one. A letter or number needs Ctrl with it: on its own, it is for speaking.
+- **Your own keys:** File > Preferences > Keys sets which key does what: the kits, the next creature, following them, the Creature's View, and the halo among the rest, none of them on a key until you choose one. A letter or number needs Ctrl with it: on its own, it is for speaking.
 
 Your letters go to the world unless a box in a kit or a window has the keyboard. If nothing appears when you type, click on the world first.
 
@@ -66,7 +66,7 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 
 Each world is its own copy of Albia, with its own creatures and history. When Zeetures starts, it asks which to open.
 
-- **New World** (File menu, or the first window): name it, and choose what to start from. World is a fresh Albia; other worlds you have installed are listed too.
+- **New World** (File menu, or the first window): name it, and choose what to start from. World is a fresh Albia; other worlds you have installed are listed, too.
 - **A world you played in Creatures 2** is listed as well, marked "played in Creatures 2" (Zeetures finds the ones the original game saved in its Documents folder). Its creatures come with it: each keeps their name, sex, age and life stage, their parents and birth, their body's chemistry (hunger, illness), and the words they knew. Each starts with a fresh Zeetures mind. A creature that was pregnant comes in without their unborn baby, for now.
 - **Open World** (File menu): switches worlds. The one you leave is saved first.
 - **World Picker** (File menu): every world in one window, marked if it is open now, protected, or opens at launch.
@@ -113,7 +113,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
 - **The wrong game folder.** File > Preferences > World > Creatures 2 folder chooses another, used from the next start.
-- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. On Windows, the file zeetures-log.txt in Documents\My Games holds the program's messages from its last run, and zeetures-log-previous.txt the run before; if the game froze and you closed it, send zeetures-log-previous.txt from after you start it again (or zeetures-log.txt if you have not). If it crashed, zeetures-crash.dmp in the same folder is a report of the moment it happened: please send it too.
+- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. On Windows, the file zeetures-log.txt in Documents\My Games holds the program's messages from its last run, and zeetures-log-previous.txt the run before; if the game froze and you closed it, send zeetures-log-previous.txt from after you start it again (or zeetures-log.txt if you have not). If it crashed, zeetures-crash.dmp in the same folder is a report of the moment it happened: please send it, too.
 
 ## What differs from Creatures 2
 
@@ -195,7 +195,7 @@ Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, and ch
 - **Right-click** one to dismiss it, to clear them all, or to open the life log.
 - **+N** lists the older ones that do not fit.
 - **To hide a kind of notice,** untick it in File > Preferences > Status Bar. The life log still records it.
-- **To hide a part of the bar,** or the whole bar, use File > Preferences > Status Bar too: the season, the time of day, the temperature, the day and year, minimised kits, the notices, and the selected creature's health can each be left out. A minimised kit that is not shown comes back from its toolbar button, where it was and on the same page.
+- **To hide a part of the bar,** or the whole bar, use File > Preferences > Status Bar, too: the season, the time of day, the temperature, the day and year, minimised kits, the notices, and the selected creature's health can each be left out. A minimised kit that is not shown comes back from its toolbar button, where it was and on the same page.
 
 The whole record is in the [[Chronicles Kit]].
 
@@ -221,7 +221,7 @@ File > Preferences gathers the settings in one window, in six sections. Each tak
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
-The toolbars, bubbles, and full screen stay in their menus too, to flip while you play; the halo is on the toolbar and in the Camera menu, and sound is under File > Sound.
+The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and sound is under File > Sound.
 
 ## Words and languages
 
@@ -296,12 +296,12 @@ Type while a creature is near and press Return. Every creature that is awake wit
 
 **Calling one creature by name.** Put the name you gave them in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and punctuation make no difference, and numbers are fine ("Bob2", "Norn 0285", "R2-D2", "O'Neil"). A name of a single letter is never recognised. One thing to watch:
 
-- **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food" too. And while that creature is in earshot, every line with that word in it is taken as meant for them alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
+- **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food", too. And while that creature is in earshot, every line with that word in it is taken as meant for them alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
 
 ### What they do
 
 - **They look when told to.** Say their name, or, once they know the words, "look" with nothing near the hand or "look hand", and a creature stops what they are doing, turns, and looks at the hand for a few seconds. Tickling or slapping them does not turn them round, so they know what they are being praised or punished for. Other talk leaves their eyes where they were: to a creature the hand is a thing like any other, which they look at when they choose to. Babies are the exception: spoken to, a baby turns to the hand, unless the hand is holding or pointing at something, or the baby is busy with a thing near them, which they keep watching.
-- **They look at what you show them.** Say "look" with the hand holding or pointing at a thing, and they look at that: the thing drawn under the tip of the hand, when things are crowded together. **A look holds** for about twelve seconds, long enough to say its name a few times and praise them, unless pain, fear, hunger or another strong need pulls them away. Saying the word for a thing a creature is already watching holds their eyes there in the same way.
+- **They look at what you show them.** Say "look" with the hand holding or pointing at a thing, and they look at that: the thing drawn under the tip of the hand, when things are crowded together. **A look holds** for about twelve seconds, long enough to say its name a few times and praise them, unless pain, fear, hunger, or another strong need pulls them away. Saying the word for a thing a creature is already watching holds their eyes there in the same way.
 - **They watch the hand.** With **Creatures' heads follow the hand** ticked (File > Preferences > Creatures; it is, unless you untick it), a creature with the hand near and in front of them angles their head up or down to look at it, as in Creatures 2. Not while the hand is invisible.
 - **They answer.** The nearest two, or whomever you named, say your last word back: in their own tongue until they have learned it, and as the word itself once they have. Babies answer in their own tongue, unless they say their first words (below). Where you said nothing they could know, they babble.
 - **They understand names.** Say a creature's name, and only that creature is meant. Every creature has a name; change it in the [[Owner's Kit]].
@@ -356,7 +356,7 @@ When a creature says what they need ("hungry", "tired"), or tells you what for w
 - **They take it as advice.** They come to expect that doing it will ease the need they spoke of, as they would from watching another creature do it: the young most, and those quick to learn by watching more than those slow to.
 - **Trying it settles it.** If they eat and their hunger eases, the lesson holds. Bad advice ("then hit food") goes once they have tried it and found it does nothing. Advice they never get to try fades by itself, by half every five minutes or so.
 - **They show they understood.** Taking your advice, a child or adolescent says the plan to themselves as they set about it ("eat fruit..."). When the need eases, any creature old enough to talk says so: "yum!" after a meal, or "yes" and what helped ("yes rest!"; a child just "yes!").
-- **They remember how your advice has gone.** Advice that worked makes them trust the next more, and advice that did not, less. Advice that worked also counts as a little praise for listening, so they heed the next thing you tell them a little more. How doing as they were told has gone (above) counts too.
+- **They remember how your advice has gone.** Advice that worked makes them trust the next more, and advice that did not, less. Advice that worked also counts as a little praise for listening, so they heed the next thing you tell them a little more. How doing as they were told has gone (above) counts, too.
 - **They can still say no.** A creature that is more frightened or more tired than hungry sees to that first.
 
 "then" later in a sentence is an ordinary word, and neither "then" nor "so" is ever taken for a name of your own.
@@ -437,7 +437,7 @@ With **Words can be forgotten** ticked (it is, unless you untick it):
 - A word not heard for two minutes or more begins to fade. Heard only once, a word just known is forgotten in about a quarter of an hour.
 - **Saying a word again straight away teaches little more** (about a third). Hearing it again after a pause settles it, and a pause of ten minutes or more settles it twice as much.
 - **Sleep settles** the words heard since they last slept, as they dream (see [[Sleep and rest]]): a full night's sleep settles them all, a sleep cut short only some. Short dozes do not count.
-- **Saying a word themselves** is good practice too.
+- **Saying a word themselves** is good practice, too.
 - **A settled word is kept for life.** The Mind Kit lists them as "Kept for life".
 - **A forgotten word comes back quickly:** each hearing teaches it two and a half times as much as a new word.
 
@@ -500,7 +500,7 @@ Fear comes with hurts, frights, strangers, and others they have learned to fear.
 
 - **with a friend or mate nearby** (see [[Relationships]]);
 - **for a baby, with their parent's scent;**
-- **with toys they know.** A frightened creature that has played with toys often, and enjoyed it, is calmed by playing with one, and their stress eases too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If they are hurt while playing, toys stop calming them, until good play makes them safe again.
+- **with toys they know.** A frightened creature that has played with toys often, and enjoyed it, is calmed by playing with one, and their stress eases, too. One that has hardly ever played is not calmed this way yet. The shy and the reactive are calmed most, and babies and children most of all. If they are hurt while playing, toys stop calming them, until good play makes them safe again.
 
 A toy's calm comes only while the creature is frightened and playing: a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby, and a shy baby's up to twice that, while a friend's company calms all the time it lasts. A creature's mind learns this as it learns what anything does, so the calm a toy has brought counts toward choosing it the next time they are afraid. A few of the game's toys also calm any creature that plays with them, familiar or not. Give a young creature plenty of toys while the creature is calm, and they have something to turn to when they are not. The [[Owner's Kit]]'s Temperament page shows how well a creature knows toys and how much toys calm them.
 
@@ -600,7 +600,7 @@ A creature ages as their Life chemical runs down. The organ called **Time's arro
 
 ### Death
 
-Creatures die of old age, starvation, illness, poison, drowning, or an organ failing. The life log and the gravestone give the cause. A dead body lies for a while and then floats away. Its genes are kept, so it can still be a parent: see the [[Breeder's Kit]]'s Insemination page. See also the [[Graveyard Kit]].
+Creatures die of old age, starvation, illness, poison, drowning, or an organ failing. The life log and the gravestone give the cause. A dead body lies for a while and then floats away. The creature's genes are kept, so the creature can still be a parent: see the [[Breeder's Kit]]'s Insemination page. See also the [[Graveyard Kit]].
 
 ## How the brain grows
 
@@ -608,7 +608,7 @@ Each creature's brain grows most while they are young, and what it grows lasts. 
 
 ### What helps it grow
 
-- **Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count too.
+- **Conversation.** Talk *with* a young creature: say something to them, close by or by their name, and give them time to answer, or answer when they speak. A conversation counts three times as much as talk they do not answer, and talk they only overhear counts for nothing. Other creatures talking with them count, too.
 - **Care.** Tickles, from you or from the grown-ups who tend the young, matter as much as talk to a baby, half as much to a child, and little after.
 - **Sleep.** What the brain builds is kept only by sleep. A young creature that goes too long without sleeping loses some of what they learned since their last.
 - **Food.** A hungry, dazed brain builds nothing.
@@ -617,11 +617,11 @@ A little goes a long way: a few minutes of talk and tickles, often, beats a long
 
 ### Stress
 
-Fright, pain, slaps, great hunger and loneliness stress a creature, and stress fades with time, sleep, comfort, company, and play with a toy they know when they are frightened. While they are young, a stress that soon passes makes them a little hardier, so fear and pain strike them less hard for life; stress that goes on and on makes them more easily frightened and halves what their brain builds. In old age, long stress wears the brain faster.
+Fright, pain, slaps, great hunger, and loneliness stress a creature, and stress fades with time, sleep, comfort, company, and play with a toy they know when they are frightened. While they are young, a stress that soon passes makes them a little hardier, so fear and pain strike them less hard for life; stress that goes on and on makes them more easily frightened and halves what their brain builds. In old age, long stress wears the brain faster.
 
 ### Growing old
 
-The brain wears with age, slowly in youth and adulthood, faster when old, fastest when senile. A creature that walks and runs about ages more slowly in their brain. One that has learned many words, seen many places and known many others holds off the signs of age longest. When the signs come, they walk more slowly, choose less surely, forget places they knew, and at the last forget words.
+The brain wears with age, slowly in youth and adulthood, faster when old, fastest when senile. A creature that walks and runs about ages more slowly in their brain. One that has learned many words, seen many places, and known many others holds off the signs of age longest. When the signs come, they walk more slowly, choose less surely, forget places they knew, and at the last forget words.
 
 Being without air for more than half a minute harms the brain for good.
 
@@ -644,7 +644,7 @@ The [[Ecology Kit]]'s Census shows where food is short.
 
 ### The brain
 
-The brain is an organ too, and it needs feeding. It takes a little of the body's energy all the time, about as much as a monkey's brain does: a creature that thinks costs a little more to keep than one that does not. It takes the same whether the creature is puzzling something out or idling, and a little less asleep.
+The brain is an organ, too, and it needs feeding. It takes a little of the body's energy all the time, about as much as a monkey's brain does: a creature that thinks costs a little more to keep than one that does not. It takes the same whether the creature is puzzling something out or idling, and a little less asleep.
 
 The body comes first. The brain is fed last, and only while there is energy to spare, so it never starves a creature by itself. When food runs short, the brain goes without, and the creature grows dazed: they learn more slowly, choose less surely, and walk slowly. Babies and children are hit hardest, as a young brain is the hungriest. Fed again, it clears within a few minutes, faster asleep.
 
@@ -672,7 +672,7 @@ A creature dreams of their own day, and of nothing they have not lived. They rem
 
 Two creatures of one kind and opposite sexes may mate from adolescence on. They find each other partly by scent. A kiss may lead to a pregnancy, or may not: the chance depends on
 
-- **her fertility just then,** which rises and falls in a cycle, and how receptive she is;
+- **their fertility just then,** which rises and falls in a cycle, and how receptive they are;
 - **both ages:** adults most, youths less, adolescents and the old little, babies, children, and the senile not at all;
 - **their feelings:** none at all if either dislikes or fears the other, and more the better liked;
 - **kinship:** parents and children, brothers and sisters, and other close kin do not breed while either has an unrelated partner alive;
@@ -684,7 +684,7 @@ When the world is at its limit, a willing pair of norns still mates, but no egg 
 
 ### The child
 
-The child's genome is made from both parents', switching from one to the other along its length, with a few small mutations. Their temperament, mind genes, and seasonal rhythm take after both too. She carries the child, then lays an egg.
+The child's genome is made from both parents', switching from one to the other along its length, with a few small mutations. Their temperament, mind genes, and seasonal rhythm take after both, too. The mother carries the child, then lays an egg.
 
 ### Eggs
 
@@ -758,7 +758,7 @@ The [[Ecology Kit]]'s map shows every germ in every room, with the ill ringed in
 Radiation comes from the volcano's chamber and from high in the sky, and spreads a little way through doorways.
 
 - **Heavy metals:** strong radiation, and some poisoned foods, leave heavy metals in the body. They do not go away by themselves. They are felt as pain, the more the worse, and wear an organ; after days at a high level a creature can die.
-- **The cure is EDTA,** which only the volcano's fruit carries. One ripe fruit clears about a seventh of the most a creature can carry, and soothes the pain at once. The [[Health Kit]]'s Doctor has the fruit too.
+- **The cure is EDTA,** which only the volcano's fruit carries. One ripe fruit clears about a seventh of the most a creature can carry, and soothes the pain at once. The [[Health Kit]]'s Doctor has the fruit, too.
 - **Creatures can learn the cure:** by eating it when in pain, or by watching another. Those who know it seek it, and bring it to others in pain.
 - **Fertility:** the more radiation a creature has been in lately, the less likely they are to conceive. Half of the effect goes in a game day.
 - **Before birth:** radiation around an expectant mother, or around an egg, adds mutations to the child.
@@ -806,7 +806,7 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 
 ### Reproduction
 
-- **Oestrogen, Progesterone, LH, FSH, Gonadotrophin, and Inhibin (105, 108, 110, 111, 107, 109):** a female's cycle. They govern when she is fertile and receptive, Gonadotrophin feeds the egg while she is pregnant, and Progesterone brings on its laying.
+- **Oestrogen, Progesterone, LH, FSH, Gonadotrophin, and Inhibin (105, 108, 110, 111, 107, 109):** a female's cycle. They govern when the female is fertile and receptive, Gonadotrophin feeds the egg while the mother is pregnant, and Progesterone brings on its laying.
 - **Testosterone (106):** keeps a male fertile.
 - **Arousal Potential and Mating Pheromone (114, 115):** a fertile creature makes Arousal Potential; with the Mating Pheromone, made by smelling one of their kind of the other sex, it becomes Sex Drive.
 
@@ -836,9 +836,9 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
 
 - **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
-- **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for her baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when she lays, which makes her broody and pauses her cycle; **Maternal Pheromone** (196), the scent that tells a baby their mother is near; **Milk** (194), from the baby's mother or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
+- **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for their baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when they lay, which makes them broody and pauses their cycle; **Maternal Pheromone** (196), the scent that tells a baby their mother is near; **Milk** (194), from the baby's mother or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
 - **The Scorpio Norns:** **Food Reserve** (65), Hunger Decrease kept back after a meal and turned into starch when hungry again. **Stray Signal** (149), in the Scorpio and Midsummer Norns, is released by the brain and read by nothing. Names ours.
-- **Zeetures's own medicines** use three more: **Cough Suppressant** (160), **Fever Reducer** (161), and **Pain Reliever** (162), given by the cough syrup, fever drops, and painkiller. While one is in the blood it takes away its symptom's chemical (histamine B, fever toxin, or pain), and it fades over a few minutes. The [[Science Kit]]'s Syringe can give them too (Medicinal list). See [[Illness and medicine]].
+- **Zeetures's own medicines** use three more: **Cough Suppressant** (160), **Fever Reducer** (161), and **Pain Reliever** (162), given by the cough syrup, fever drops, and painkiller. While one is in the blood it takes away its symptom's chemical (histamine B, fever toxin, or pain), and it fades over a few minutes. The [[Science Kit]]'s Syringe can give them, too (Medicinal list). See [[Illness and medicine]].
 
 ## Norns, grendels, and ettins
 
@@ -847,7 +847,7 @@ Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its ow
   - **Bulbous grendels,** the game's own.
   - **Boney grendels,** from Boney Grendels by Creature Labs.
   - **Grouchy grendels,** the C1 grendels: the C1-in-C2 Grendel's pictures by RudeDog, on a genome Zeetures makes from the game's own grendel.
-- **Ettins** have a mind of the same kind too, and a dialect of their own. When none is alive, the egg machine by the volcano lays one of their eggs (or while fewer than **Ettins the game hatches at a time** live, in the same place).
+- **Ettins** have a mind of the same kind, too, and a dialect of their own. When none is alive, the egg machine by the volcano lays one of their eggs (or while fewer than **Ettins the game hatches at a time** live, in the same place).
 
 The game's grendels and ettins come in pairs: each hatches the sex its kind has fewer of, alternating when they are even, and none hatches while as many live as you set.
 
@@ -858,16 +858,16 @@ Grendels and ettins grow from babies as norns do, and shrink a little when senil
 Each kind of grendel, and the ettins, have ways of their own, built on what their genes already hold. They are on unless you untick **Grendel and ettin personalities** in File > Preferences > World (each world keeps its own choice).
 
 - **Bulbous grendels** never tire. They lie up at the lair by day and prowl by night, angry at norns and a bully to ettins, and they take any eggs they find back to the lair. They carry germs without falling ill. One won over by a norn's long kindness stops hitting that norn, and may stand up for them.
-- **Boney grendels** are about by day and go home to the lair at night, in a pack. Scavengers, they go for the weak, the young, the ill and the dead, and run from a crowd of norns. Thieves, they snatch food and run home with it. They carry germs without falling ill. They learn quickly and are won over more easily, and mothers stay near the eggs.
-- **Grouchy grendels** are gluttons, always hungry, and thieves that carry food off to the lair. They are deaf to the hand: they learn no words from it and take no orders. Loners, they are angered by other creatures' pats, slaps and chatter, keep out of crowds, and keep only ettins' company. They know no fear, carry no germs (though they can fall ill), are about by day and asleep at night, and are born knowing little but learn quickly.
+- **Boney grendels** are about by day and go home to the lair at night, in a pack. Scavengers, they go for the weak, the young, the ill, and the dead, and run from a crowd of norns. Thieves, they snatch food and run home with it. They carry germs without falling ill. They learn quickly and are won over more easily, and mothers stay near the eggs.
+- **Grouchy grendels** are gluttons, always hungry, and thieves that carry food off to the lair. They are deaf to the hand: they learn no words from it and take no orders. Loners, they are angered by other creatures' pats, slaps, and chatter, keep out of crowds, and keep only ettins' company. They know no fear, carry no germs (though they can fall ill), are about by day and asleep at night, and are born knowing little but learn quickly.
 - **Ettins** gather gadgets and toys and leave them in a hoard somewhere quiet; they carry eggs left lying about to the incubator, and food to where creatures are hungry; they are drawn to machines and switch them on; they seek norns when lonely, leave a crowd, and keep away from grendels.
-- **Scents:** each kind gives off a scent of its own, which the others come to know, and the lair, the ettins' den, the incubator and each ettin's hoard have theirs (see [[Scents]]). A norn that falls ill soon after being near a grendel learns to keep away from grendels' scent, and the young learn it the same way. Grouchy grendels carry no germs, so they give off no grendel scent for norns to fear.
-- **Breeding:** each kind breeds with its own. Bulbous and Boney grendels and ettins are fertile, and long for a mate, only while an adult of the other sex of their kind lives somewhere in the world; without one they have no young. Grouchy grendels have no mates: now and then a grown female lays a lone egg of her own (about one grown grouchy grendel in three, once).
+- **Scents:** each kind gives off a scent of its own, which the others come to know, and the lair, the ettins' den, the incubator, and each ettin's hoard have theirs (see [[Scents]]). A norn that falls ill soon after being near a grendel learns to keep away from grendels' scent, and the young learn it the same way. Grouchy grendels carry no germs, so they give off no grendel scent for norns to fear.
+- **Breeding:** each kind breeds with its own. Bulbous and Boney grendels and ettins are fertile, and long for a mate, only while an adult of the other sex of their kind lives somewhere in the world; without one they have no young. Grouchy grendels have no mates: now and then a grown female lays a lone egg of their own (about one grown grouchy grendel in three, once).
 - **The [[Health Kit]]** names a grendel's or ettin's kind: rest the pointer on it for what that means for this one, and whether they are fertile now.
 
 ### With the personalities off
 
-Unticked, grendels and ettins are as the games made them. C2's own grendels and ettins have no young and keep no hours, and the Health Kit names no kinds. The Boney grendels are as Cyberlife made them, breeding through their own genes. C1 grendels hatch with Creatures 1's own grendel genome, from your Creatures 1 when it is installed beside Creatures 2: its feelings and instincts in a Creatures 2 body. They are deaf to the hand's words there too, as they were in Creatures 1. Without Creatures 1, they are a C2 grendel in their pictures. Grendels already alive keep their genes but not their ways. The egg pile's three kinds, growing up and old age, illness, and the eggs that come first at the limit stay as they are.
+Unticked, grendels and ettins are as the games made them. C2's own grendels and ettins have no young and keep no hours, and the Health Kit names no kinds. The Boney grendels are as Cyberlife made them, breeding through their own genes. C1 grendels hatch with Creatures 1's own grendel genome, from your Creatures 1 when it is installed beside Creatures 2: its feelings and instincts in a Creatures 2 body. They are deaf to the hand's words there, too, as they were in Creatures 1. Without Creatures 1, they are a C2 grendel in their pictures. Grendels already alive keep their genes but not their ways. The egg pile's three kinds, growing up and old age, illness, and the eggs that come first at the limit stay as they are.
 
 # The world
 
@@ -894,18 +894,18 @@ Every so often, about once a day, the season chooses the weather for the whole w
 
 - **Clear skies**, most of all in summer.
 - **Light showers** and **showers**, in spring and autumn above all.
-- **Thunderstorms:** heavy cloud, slanting rain and lightning. A summer storm may bring hail, which bounces and lies a while.
+- **Thunderstorms:** heavy cloud, slanting rain, and lightning. A summer storm may bring hail, which bounces and lies a while.
 - **Torrential rain:** very heavy rain under dark cloud, most in autumn.
 - **Fog:** banks drifting low over the ground, in the cooler seasons.
 - **Snow,** only in winter: flakes falling, a cold white haze over the outdoors, and snow lying on the ground the longer it falls.
 - **A heatwave,** only in summer: warm, bleached light and clear skies.
 - **A wind storm:** dust and leaves blowing past.
 
-The milder the weather, the thinner and paler the clouds. They drift over the whole sky, in front of everything, and rain, hail and snow fall through open air to the first ground, roof, bridge or platform they meet: under a bridge or a roof it stays dry. To see a kind of weather now, choose it under **Weather now** (File > Preferences > World).
+The milder the weather, the thinner and paler the clouds. They drift over the whole sky, in front of everything, and rain, hail, and snow fall through open air to the first ground, roof, bridge, or platform they meet: under a bridge or a roof it stays dry. To see a kind of weather now, choose it under **Weather now** (File > Preferences > World).
 
 This weather is on unless you untick **Zeetures weather** (File > Preferences > World, under Weather; saved with the world). Unticked, Creatures 2's own weather comes back: water rises, clouds form and drift with the wind, rain falls, and storms come and go with lightning.
 
-Storms raise the air pressure, and wind blows from high pressure toward low. Bees and butterflies feel it too.
+Storms raise the air pressure, and wind blows from high pressure toward low. Bees and butterflies feel it, too.
 
 ### Lightning
 
@@ -941,7 +941,7 @@ The bushes are the main food. Each fruits by the season:
 - **Autumn:** emberpears, starchy.
 - **Winter:** frostnuts, rich and long-lasting.
 
-A bush suits where it grows: mossy green in most places, teal and rust in the machine caves, bronze on warm rock, sage in the desert, and ember-red by the volcano, whose fruit also soothes pain and clears heavy metals (see [[Radiation and heavy metals]]). Under the sea a bush is a clump of kelp with sea fruit, and a sea fruit washed ashore grows a green bush. Smaller bushes grow where a full one will not fit, and bushes on decks and ledges grow in pots. There are berry shrubs too, hung with red berries.
+A bush suits where it grows: mossy green in most places, teal and rust in the machine caves, bronze on warm rock, sage in the desert, and ember-red by the volcano, whose fruit also soothes pain and clears heavy metals (see [[Radiation and heavy metals]]). Under the sea a bush is a clump of kelp with sea fruit, and a sea fruit washed ashore grows a green bush. Smaller bushes grow where a full one will not fit, and bushes on decks and ledges grow in pots. There are berry shrubs, too, hung with red berries.
 
 A seedling is young after about 25 minutes and full after about an hour. A young bush carries up to three fruit and a full one six, fewer on the smaller bushes. The bushes do not spread: every one stands where it was planted.
 
@@ -963,7 +963,7 @@ Their fruit feeds a creature as well as a tomato does, but only while it is ripe
 - **Aubergines** grow in the growing pods, only where the soil is just right. They are good food.
 - **Cave fungus** grows back about a minute after it is eaten.
 - **Berries** keep growing back in a few patches. Most are plain food and some are medicine, but some poison, and some make a creature drowsy or drunk.
-- **Flowers and their seeds** are a little food too. A creature can take a bite of a grown trumpet flower (sweet nectar), spiky flowering plant (its spikes prick a little), or teal pod plant, and the plant then withers away. The seeds of all three, and the cactus's seeds, make a small snack. The puffball's drifting spores are not food.
+- **Flowers and their seeds** are a little food, too. A creature can take a bite of a grown trumpet flower (sweet nectar), spiky flowering plant (its spikes prick a little), or teal pod plant, and the plant then withers away. The seeds of all three, and the cactus's seeds, make a small snack. The puffball's drifting spores are not food.
 
 ### Harmful plants
 
@@ -1013,11 +1013,11 @@ Rooms hold scents, which drift through doorways and fade. Creatures smell the ro
 - **A creature's own:** each has a scent of their own, by which others can find them again.
 - **Grendels and ettins:** each kind's own scent, the grendels' lair, the ettins' den, the incubator, and each ettin's hoard, which their [[Grendel and ettin personalities]] answer to.
 
-Show any of them on the Ecology Kit's map; "Tint the world too" colours the main view.
+Show any of them on the Ecology Kit's map; "Tint the world, too" colours the main view.
 
 ### Making your own
 
-The rules are in the plain-text file pheromones.txt. Its own notes explain every line, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney and grendel.grouchy name one kind of grendel.
+The rules are in the plain-text file pheromones.txt. Its own notes explain every line, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney, and grendel.grouchy name one kind of grendel.
 
 ## Getting about, and new places
 
@@ -1125,7 +1125,7 @@ Take a photo frames the creature where they stand, on the room's background, wit
 
 - **Objects:** the things around them: food, toys, machines, and plants.
 - **Other creatures:** those nearby, with what they hold.
-- **Speech bubbles** and **Thought bubbles:** what they are saying or thinking as the photo is taken (and the others too, when they are in it). The camera moves over to fit the bubble in. Thought bubbles appear even when View > Thought Bubbles is off.
+- **Speech bubbles** and **Thought bubbles:** what they are saying or thinking as the photo is taken (and the others, too, when they are in it). The camera moves over to fit the bubble in. Thought bubbles appear even when View > Thought Bubbles is off.
 
 All four start unticked, and each world remembers how you leave them. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
 
@@ -1135,7 +1135,7 @@ Click a small photo to see it, and Delete to remove it.
 
 A family tree with photos: parents, grandparents, children, and grandchildren, living and dead.
 
-- **Ctrl and wheel** to zoom, **wheel, two fingers or the middle button** to move, and the button to fit the whole tree.
+- **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move, and the button to fit the whole tree.
 - **Click a photo** to see it large, and page through that creature's photos with the arrows or thumbnails. Back, Esc, or a click outside returns.
 - **Go,** on a living creature's card, selects them and goes to them.
 
@@ -1181,7 +1181,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 
 ### Doctor
 
-A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while; these are put beside the creature.
+A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf, too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while; these are put beside the creature.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 
@@ -1203,17 +1203,17 @@ Notices kept here: deaths, and those who grew old together.
 
 - **Sex drive, fertility, and, for females, receptiveness** as they are now.
 - **Infertile:** ticked, this creature cannot conceive or father young. Their own setting always beats "All creatures fertile" in Preferences; Follow the Hatchery gives it up again.
-- **Pregnancy:** how far along she is.
+- **Pregnancy:** how far along they are.
 - **Hormones:** the chemicals behind it all.
 
 ### Insemination
 
-For females. She conceives from any creature of her kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
+For females. They conceive from any creature of their kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
 
 - **Choose the donor:** living creatures, departed creatures, or genetics files.
 - **Before you decide:** the two temperaments side by side, and whether they are kin.
-- **What she needs:** to be old enough, not pregnant, and not set infertile. Her fertility cycle does not matter.
-- **Inseminate:** she is pregnant at once, and lays her egg as usual. Two mothers are as good as a mother and a father.
+- **What the female needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
+- **Inseminate:** they are pregnant at once, and lay their egg as usual. Two mothers are as good as a mother and a father.
 
 Genes of creatures that died before Zeetures began to keep them cannot be had.
 
@@ -1300,7 +1300,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 Every living creature in a row. Click a heading to sort by it. Click a row to select that creature, or Go at the start of the row to look at them. A long list scrolls.
 
 - **Show Norns, Grendels, Ettins:** untick a species to leave it out of the list. The numbers say how many of each there are.
-- **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, ailment and pregnancy. **Ailment** names an illness, and also starvation or dehydration when hunger or thirst is full, and drowning as soon as suffocation reaches a fifth, so a drowning creature stands out before it is too late. You can add what they are doing, whether they are awake, their weakest organ, what they are immune to, their generation, parents, children, words known, mood, their strongest need, and any need on its own (hunger, sleepiness, stress and the rest). **The usual columns** puts the first set back.
+- **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, ailment, and pregnancy. **Ailment** names an illness, and also starvation or dehydration when hunger or thirst is full, and drowning as soon as suffocation reaches a fifth, so a drowning creature stands out before it is too late. You can add what they are doing, whether they are awake, their weakest organ, what they are immune to, their generation, parents, children, words known, mood, their strongest need, and any need on its own (hunger, sleepiness, stress, and the rest). **The usual columns** puts the first set back.
 - **Illness** names what they are ill with, in orange, or says "well". A grendel's row says which germs they carry.
 - **Life stage and Age** sort differently. Each creature grows up at their own pace, so two creatures the same age in days can be at different stages.
 - The species and columns you choose are kept with the world.
@@ -1365,7 +1365,7 @@ The whole of Albia, its rooms coloured by what you choose under Show:
 - scents: food, or any scent creatures give off;
 - germs, all or by strain, with the ill ringed in red.
 
-Creatures and Food show where each is. Tint the world too colours the main view by the chosen scent.
+Creatures and Food show where each is. "Tint the world, too" colours the main view by the chosen scent.
 
 - **Hover** a room for its figures. **Click** it to go there.
 - **Right-click** a room to pin it, up to seven, and again to unpin it.
@@ -1431,7 +1431,7 @@ Your worlds, settings, and add-ons are in your Zeetures folder, apart from the g
 
 In it:
 
-- **Worlds:** a folder for each world, with its save, photos, its settings (settings.txt), and where its kits are (kits.ini). Copy a folder to keep a spare. To take a world to another computer, take the Genetics, Images, Body Data, Objects, and Sounds folders too.
+- **Worlds:** a folder for each world, with its save, photos, its settings (settings.txt), and where its kits are (kits.ini). Copy a folder to keep a spare. To take a world to another computer, take the Genetics, Images, Body Data, Objects, and Sounds folders, too.
 - **Genetics, Images, Body Data, Objects, Sounds:** what you have imported, and your creatures' genomes.
 - **settings.txt:** which world opens at launch, the updates, and whether words carry across worlds (each world's other settings are in its own folder).
 - **Additions:** your own versions of Zeetures's world scripts, used in place of the built-in ones of the same name.

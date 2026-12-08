@@ -443,7 +443,7 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::MenuItem("Save World", ShortcutText("save").c_str(), false, !engine.currentworlddir.empty()))
 			SaveWorldNow();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs and objects. It also saves itself (Autosave, and when you quit).");
+			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs, and objects. It also saves itself (Autosave, and when you quit).");
 		if (ImGui::MenuItem("Save World As...", nullptr, false, !engine.currentworlddir.empty()))
 			s_open_save_as = true;
 		if (ImGui::MenuItem("World Picker..."))
@@ -707,10 +707,10 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextDisabled(FORK_NAME " is a fork of openC2e, the open-source Creatures engine, by the developers below. openC2e "
 							"is free software under the GNU Lesser General Public License 2.1, and so are " FORK_NAME "'s changes to it.");
 		ImGui::TextDisabled("Based on openC2e " OPENC2E_UPSTREAM_BASE ".");
-		ImGui::TextDisabled("The game's art, sounds and worlds come from your own copy of Creatures 2.");
+		ImGui::TextDisabled("The game's art, sounds, and worlds come from your own copy of Creatures 2.");
 		// (the fonts' licences, OFL 1.1, ship beside the program: font-licenses)
 		ImGui::TextDisabled("The world's letters: Fusion Pixel Font by TakWolf (with Ark Pixel, Galmuri by Lee Minseo, and Cubic 11) and "
-							"GNU Unifont by Roman Czyborra, Paul Hardy and contributors, under the SIL Open Font License 1.1, and "
+							"GNU Unifont by Roman Czyborra, Paul Hardy, and contributors, under the SIL Open Font License 1.1, and "
 							"Markus Kuhn's public-domain misc-fixed fonts.");
 		ImGui::Spacing();
 		// openc2e's developers, from its AUTHORS file and its history up to
@@ -721,7 +721,7 @@ static bool s_set_aside_was_paused = false;
 				{"Michael Maltese (ligfx)", "developer and maintainer since 2019"},
 				{"Bryan Donlan (bdonlan)", "virtual machine and core developer"},
 				{"Jeremy Apthorp (nornagon)", "core developer"},
-				{"Eric Goodwin (muffin)", "Windows builds, documentation and bug fixes"},
+				{"Eric Goodwin (muffin)", "Windows builds, documentation, and bug fixes"},
 				{"Dylan William Hardison (dylan)", ""},
 				{"Sven Eckelmann", ""},
 				{"Bertram Bourdrez (bbz)", ""},
@@ -733,7 +733,7 @@ static bool s_set_aside_was_paused = false;
 					ImGui::TextDisabled("%s", d[1]);
 				}
 			}
-			ImGui::TextWrapped("with contributions from expwnent, Michael Lynch, Shreddan, pushfoo, Jelle De Loecker and callym.");
+			ImGui::TextWrapped("with contributions from expwnent, Michael Lynch, Shreddan, pushfoo, Jelle De Loecker, and callym.");
 		}
 		ImGui::PopTextWrapPos();
 		ImGui::Spacing();
@@ -1549,11 +1549,11 @@ void DrawC2Toolbar() {
 		if (ToolButton(icon_ownerskit, IsC2KitAvailable("owners"), "Owner's"))
 			ToggleC2Kit("owners");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Owner's Kit: name, photos, family, temperament, relationships and life story");
+			ImGuiUtils::SetTooltip("Owner's Kit: name, photos, family, temperament, relationships, and life story");
 		if (ToolButton(icon_healthkit, IsC2KitAvailable("health"), "Health"))
 			ToggleC2Kit("health");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Health Kit: fitness, mind, drives and medicine");
+			ImGuiUtils::SetTooltip("Health Kit: fitness, mind, drives, and medicine");
 		if (ToolButton(icon_graveyard, IsC2KitAvailable("graveyard"), "Graveyard"))
 			ToggleC2Kit("graveyard");
 		if (ImGui::IsItemHovered())
@@ -1562,17 +1562,17 @@ void DrawC2Toolbar() {
 		if (ToolButton(icon_unknown_maybe_breederskit, IsC2KitAvailable("breeders"), "Breeder's"))
 			ToggleC2Kit("breeders");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Breeder's Kit: fertility and pregnancy, aphrodisiacs and breeds");
+			ImGuiUtils::SetTooltip("Breeder's Kit: fertility and pregnancy, aphrodisiacs, and breeds");
 		if (ToolButton(icon_unknown_maybe_sciencekit, IsC2KitAvailable("science"), "Science"))
 			ToggleC2Kit("science");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Science Kit: body, genes, biochemistry and the syringe");
+			ImGuiUtils::SetTooltip("Science Kit: body, genes, biochemistry, and the syringe");
 		// (C2's Neuroscience Kit button opens our Mind Kit: our creatures
 		// have no neurons to show; owner, 2026-11-11)
 		if (ToolButton(icon_unknown_maybe_neurosciencekit, IsC2KitAvailable("mind"), "Mind"))
 			ToggleC2Kit("mind");
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Mind Kit: what the creature feels, is weighing, has learned and remembers");
+			ImGuiUtils::SetTooltip("Mind Kit: what the creature feels, is weighing, has learned, and remembers");
 		if (ToolButton(icon_unknown_maybe_observationkit, IsC2KitAvailable("observation"), "Observation"))
 			ToggleC2Kit("observation");
 		if (ImGui::IsItemHovered())
@@ -2406,7 +2406,7 @@ static void DrawPreferences() {
 					ImGui::EndCombo();
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Speech bubbles, the teaching computers' screens and the world's notices.\nFusion Pixel has every alphabet the word lists use; the game's own font only plain English letters.");
+					ImGuiUtils::SetTooltip("Speech bubbles, the teaching computers' screens, and the world's notices.\nFusion Pixel has every alphabet the word lists use; the game's own font only plain English letters.");
 			}
 			ImGui::SeparatorText("Movement");
 			if (engine.version == 2) {
@@ -2442,7 +2442,7 @@ static void DrawPreferences() {
 					ImGui::EndCombo();
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("How often the rain, hail, snow, dust and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
+					ImGuiUtils::SetTooltip("How often the rain, hail, snow, dust, and clouds move on screen: every frame drawn,\nor in steps, held still between them, closer to how the creatures move.");
 			}
 			ImGui::SeparatorText("Screen");
 			PrefCheck("Smooth scrolling", s_smooth_scrolling, "smooth-scrolling", "Glide to places and creatures you choose, instead of jumping");
@@ -2478,7 +2478,7 @@ static void DrawPreferences() {
 					writeFlag("kit-windows", own);
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Drag a kit, the Creature's View or this window by its title bar out of the game window,\n"
+					ImGuiUtils::SetTooltip("Drag a kit, the Creature's View, or this window by its title bar out of the game window,\n"
 									  "and it becomes a window of its own (on another monitor, say); drag it back in to return it.");
 				if (own) {
 					ImGui::Indent();
@@ -2549,7 +2549,7 @@ static void DrawPreferences() {
 			ImGui::Spacing();
 			{
 				static const std::tuple<EyeViewShow, const char*, const char*> shows[] = {
-					{EYE_SHOW_SELF, "Show the creature too", "The view is roughly what the creature sees, so it leaves the creature out unless this is ticked"},
+					{EYE_SHOW_SELF, "Show the creature, too", "The view is roughly what the creature sees, so it leaves the creature out unless this is ticked"},
 					{EYE_SHOW_BUBBLES, "Show their speech and thought bubbles", "The selected creature's own bubbles, in their view (as the Bubbles settings above allow)"},
 					{EYE_SHOW_NAME, "Their name in the window's title", "\"Creature's View: Alice\""},
 				};
@@ -2661,7 +2661,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Zeetures weather", &newWeather))
 					Weather::setOn(newWeather);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Weather that changes with the seasons: clear skies, showers, thunderstorms, torrential rain, fog, snow,\na heatwave or a wind storm, with its own clouds, rain and lightning. Unticked, Creatures 2's own clouds,\nrain and storms come back. See Help > Time, seasons, and weather.");
+					ImGuiUtils::SetTooltip("Weather that changes with the seasons: clear skies, showers, thunderstorms, torrential rain, fog, snow,\na heatwave, or a wind storm, with its own clouds, rain, and lightning. Unticked, Creatures 2's own clouds,\nrain, and storms come back. See Help > Time, seasons, and weather.");
 				if (newWeather) {
 					ImGui::SetNextItemWidth(190);
 					const int now = (int)Weather::spell();
@@ -2706,7 +2706,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Make all stationary objects movable", &movable))
 					HandMovable::setOn(movable);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, the hand can pick up and put down machines, dispensers, the computers, the incubators and other\nthings fixed in place (right click), and creatures still cannot carry them off. Vehicles, lifts, callers,\nteleporters, plants and scenery stay put. Unticked, what was moved stays where it is. For this world.\nSee Help > The hand.");
+					ImGuiUtils::SetTooltip("Ticked, the hand can pick up and put down machines, dispensers, the computers, the incubators, and other\nthings fixed in place (right click), and creatures still cannot carry them off. Vehicles, lifts, callers,\nteleporters, plants, and scenery stay put. Unticked, what was moved stays where it is. For this world.\nSee Help > The hand.");
 				// everything moved back to its place (owner, 2026-12-06: "a
 				// reset button next to the movable object option")
 				ImGui::SameLine();
@@ -2749,7 +2749,7 @@ static void DrawPreferences() {
 				setPopulationLimit(on ? std::max(creatures, 16) : 0);
 			}
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
+				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels, and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
 			if (on) {
 				ImGui::SameLine();
 				ImGui::TextUnformatted("at most");
@@ -2778,8 +2778,8 @@ static void DrawPreferences() {
 				if (ImGui::InputInt(genus == 2 ? "Grendels the game hatches at a time" : "Ettins the game hatches at a time", &keep, 1, 1))
 					Kinds::setGameKeeps(genus, keep);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip(genus == 2 ? "The grendels' egg pile hatches another egg while fewer than this many grendels live\n(grendels bred in the world count too). 0: none from the pile. Usually 1."
-												 : "The egg machine by the volcano lays an ettin egg while fewer than this many ettins live\n(ettins bred in the world count too). 0: none from the machine. Usually 1.");
+					ImGuiUtils::SetTooltip(genus == 2 ? "The grendels' egg pile hatches another egg while fewer than this many grendels live\n(grendels bred in the world count, too). 0: none from the pile. Usually 1."
+												 : "The egg machine by the volcano lays an ettin egg while fewer than this many ettins live\n(ettins bred in the world count, too). 0: none from the machine. Usually 1.");
 			}
 			// Creatures 1's world under this one (C1Layer.h): shown only once
 			// it has been found in this world (owner, 2026-12-04)
@@ -2805,7 +2805,7 @@ static void DrawPreferences() {
 			if (ImGui::Checkbox("Recommended breed packs", &packs))
 				writePlayerSetting("breed-packs", packs ? "on" : "off");
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Boney Grendels, Frog Norns V3, the C1-in-C2 Grendel, and Kai, Scorpio, Goat and Midsummer Norns, fetched from the community archive the first time a world runs without them (from the next start)");
+				ImGuiUtils::SetTooltip("Boney Grendels, Frog Norns V3, the C1-in-C2 Grendel, and Kai, Scorpio, Goat, and Midsummer Norns, fetched from the community archive the first time a world runs without them (from the next start)");
 			if (ImGui::Button("Creatures 2 folder..."))
 				GameFolder::chooseAnother(SDL_GetKeyboardFocus());
 			if (ImGui::IsItemHovered())

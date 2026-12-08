@@ -292,12 +292,12 @@ static void FitnessPage() {
 			IllnessCard(c, *s, i, W);
 		}
 		if (a->genus != 2) {
-			std::string immune;
+			std::vector<std::string> immune;
 			for (auto& s : Disease::strains())
 				if (c->getChemical((unsigned char)(240 + s.antigen)) >= 60)
-					immune += (immune.empty() ? "" : ", ") + s.name();
+					immune.push_back(s.name());
 			if (!immune.empty())
-				KitNote("Immune for now to %s.", immune.c_str());
+				KitNote("Immune for now to %s.", listOf(immune).c_str());
 		}
 	}
 

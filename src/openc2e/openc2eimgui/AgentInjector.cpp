@@ -83,7 +83,7 @@ static std::string installObjectFile(const std::string& name, const std::vector<
 	} else if (ext == ".wav" || ext == ".mng") {
 		dir = getUserDataDir() / "Sounds";
 	} else {
-		return fmt::format("{}: left out (not an object, sprite or sound)", name);
+		return fmt::format("{}: left out (not an object, sprite, or sound)", name);
 	}
 	std::error_code ec;
 	fs::create_directories(dir, ec);

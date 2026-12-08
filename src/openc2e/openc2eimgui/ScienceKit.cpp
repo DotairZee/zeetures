@@ -176,7 +176,7 @@ static void PhysicalPage() {
 					const auto& L = c->brainLife;
 					life = fmt::format("\n\nGrowth {:.0f} (more to keep in sleep: {:.1f})   Reserve {:.0f}   Damage {:.0f}\n"
 									   "Resilience {:.0f}   Stress {:.0f}%   Exercise {:.0f}%\n"
-									   "Learns at {:.0f}% of a newborn's rate for its age; signs of age {:.0f}%",
+									   "Learns at {:.0f}% of a newborn's rate for their age; signs of age {:.0f}%",
 						L.growth, L.pending, L.reserve, L.damage, L.resilience, L.stress * 100, std::min(100.0f, L.trophin / 25.0f),
 						BrainOrgan::learning(c) * 100, BrainOrgan::symptoms(c) * 100);
 				}

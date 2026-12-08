@@ -638,15 +638,15 @@ std::string inseminationBlock(CreatureAgent* mumAgent) {
 	oldCreature* mum = dynamic_cast<oldCreature*>(mumAgent->getCreature());
 	Agent* body = dynamic_cast<Agent*>(mumAgent);
 	if (!mum || !body || !mum->isAlive())
-		return "she is not alive";
+		return "they are not alive";
 	if (!mum->isFemale())
 		return "only a female can carry an egg";
 	if ((int)mum->getStage() < 2)
-		return "she is too young: creatures carry eggs from adolescence";
+		return "they are too young: creatures carry eggs from adolescence";
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
-		return "she is already pregnant";
+		return "they are already pregnant";
 	if (!fertileBySetting(mum))
-		return "her Infertile box is ticked (Reproductive tab)";
+		return "their Infertile box is ticked (Reproductive tab)";
 	return "";
 }
 
@@ -665,7 +665,7 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 				break;
 			}
 		if (donorGenus != (int)mum->getGenus())
-			why = "the donor is not of her kind";
+			why = "the donor is not of their kind";
 	}
 	std::string mumMon = mum ? world.history->findMoniker(mum->getGenome()) : std::string();
 	std::string donorName = donor.moniker.empty() ? donor.label : donor.moniker;
