@@ -65,7 +65,7 @@ next
 inst
 new: simp zsub 1 0 18 0 setv cls2 2 3 281 setv attr 0 mvto 708 1753
 new: simp zsah 9 0 20 0 setv cls2 2 3 280 setv attr 0 pose 0 mvto 696 1719
-new: simp zslb 1 0 24 0 setv cls2 2 3 282 setv attr 0 mvto 735 1816
+new: simp zslb 2 0 24 0 setv cls2 2 3 282 setv attr 0 pose 0 mvto 735 1816
 new: simp zsls 29 0 23 0 setv cls2 2 3 283 setv attr 0 pose 28 mvto 758 1731
 new: simp zsso 1 0 30 0 setv cls2 2 3 284 setv attr 0 mvto 690 1520
 new: simp zspg 2 0 20 0 setv cls2 2 3 285 setv attr 0 pose 0 mvto 652 1554
@@ -337,6 +337,9 @@ scrp 2 8 201 1
 * nothing
   subr up
   setv var5 1826
+* (the base shows once the platform leaves it: lowered, the platform covers
+* it, and its collar stood above the platform's back rim; owner, 2026-12-07)
+  enum 2 3 282 pose 1 next
   loop
     inst
     subv var5 var7
@@ -396,5 +399,6 @@ scrp 2 8 201 1
     slow
     wait 1
   untl var5 eq 1826
+  enum 2 3 282 pose 0 next
   retn
 endm

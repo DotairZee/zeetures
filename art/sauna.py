@@ -16,7 +16,8 @@ PARTS_DIR holds the draft's parts (2x scale, the draft's canvas being world
   zsah  the iris hatch under the sphere, 9 frames, closed (0) to open (8)
   zslp  the lift's platform
   zsls  the lift's post, 29 frames, by the platform's height (see POST_*)
-  zslb  the lift's base on the floor
+  zslb  the lift's base on the floor: 0 the lift down (hidden behind the
+        platform), 1 the lift moving
   zsub  the backdrop under the sphere, behind the lift
   zspg  the porthole's warm glow (0) and hot glow (1), the glass only
   zspp  the porthole's pane in front of a creature inside: 0 a line of
@@ -57,6 +58,9 @@ PLAT_LOW, PLAT_HIGH = 1830, 1718
 POST_BOT = 1826
 POST_STEP = 4  # world px a frame
 POST_W = 22
+# where sauna.cos puts the lift's picture (lowered) and its base (world)
+LIFT_X, LIFT_REST_Y = 720, 1826
+BASE_X, BASE_Y = 735, 1816
 
 BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 
@@ -182,7 +186,15 @@ def lift(anchors):
         frames.append(f)
     save("zsls", frames)
     print("  platform", p1.size, "post frames for tops", tops[0], "..", tops[-1], "height", longest)
-    save("zslb", [half(region("lift_base", anchors, 470, 704, 142, 60))])
+    # the base: 0 while the lift is down, only what the lowered platform
+    # covers (nothing shows: its collar stood above the platform's back rim;
+    # owner, 2026-12-07), 1 once the lift moves, all of it
+    base = half(region("lift_base", anchors, 470, 704, 142, 60))
+    covered = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    covered.alpha_composite(p1, (LIFT_X - BASE_X, LIFT_REST_Y - BASE_Y))
+    cut = np.array(base)
+    cut[..., 3] = np.where(np.array(covered)[..., 3] > 0, cut[..., 3], 0)
+    save("zslb", [Image.fromarray(cut, "RGBA"), base])
     save("zsub", [half(region("underside_backdrop", anchors, 416, 578, 210, 178))])
 
 
