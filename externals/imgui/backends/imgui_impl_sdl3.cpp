@@ -1291,6 +1291,17 @@ static void ImGui_ImplSDL3_ShowWindow(ImGuiViewport* viewport)
 
     SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, (viewport->Flags & ImGuiViewportFlags_NoFocusOnAppearing) ? "0" : "1");
     SDL_ShowWindow(vd->Window);
+#if defined(_WIN32) && !(defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_APP || WINAPI_FAMILY == WINAPI_FAMILY_GAMES))
+    // (openc2e: and brought to the front, without taking the focus. Shown
+    // without activating (a kit dragged out of the game window, or reopened),
+    // SDL shows a window where it already was in the stacking order. A kit
+    // window is kept hidden for reuse, owned by no one while hidden, so other
+    // programs brought forward since went above it, and it came back behind
+    // them: a tester's Preferences dragged to her other monitor stayed behind
+    // her recording program even with Zeetures in front, 2026-12-08. Above
+    // other programs' windows, not above "always on top" ones.)
+    ::SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+#endif
     // (openc2e: and placed again once shown: a window manager may place a
     // new window itself (mutter cascades them on the pointer's monitor),
     // which put kits on the wrong monitor at start)
