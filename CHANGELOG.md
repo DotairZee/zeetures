@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1064 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1069 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.67.0](#version-0670): 5 commits, 7 December 2026
 - [0.66.2](#version-0662): 4 commits, 7 December 2026
 - [0.66.1](#version-0661): 5 commits, 7 December 2026
 - [0.66.0](#version-0660): 9 commits, 7 December 2026
@@ -169,6 +170,67 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.67.0
+
+Creatures dream. Each remembers the day's strongest moments (a word learned, a meal that went well, a tickle or a slap, a new friend, a bad fall) and, after a minute or so of deep sleep, dreams of them in a pale, drifting bubble. Dreaming settles the day's words, so a creature woken early keeps only some, and a dream of something that went well fixes the lesson. A creature that goes to sleep badly stressed has nightmares in a dark, shaking bubble, and may wake with a start; a tickle, a kindness, or a friend close by soothes it. The Mind Kit shows what each creature dreamt of, and Help explains it under Sleep and rest. And the sauna lift's base stays hidden under its platform until the platform rises.
+
+### 7 December 2026
+
+#### Version 0.67.0
+
+[`45fa1c6a`](https://github.com/DotairZee/zeetures/commit/45fa1c6aad5085ec050fb4d93f0cfa7ede767d3d)
+
+#### Citations: the research behind dreams
+
+[`c68f1333`](https://github.com/DotairZee/zeetures/commit/c68f13330e5101bfa63871e74a843d66fee075f8)
+
+#### Mind Kit and help: dreams
+
+[`6959122d`](https://github.com/DotairZee/zeetures/commit/6959122d87cbf7c59784463090ba286879f8b642)
+
+The Mind Kit's Feelings tab gains a Dreams section: what the creature
+dreamed of in its last sleep, whether it had nightmares, and the moments
+waiting for its next sleep. Help gains a Dreams topic under Sleep and
+rest, the dream and nightmare bubbles under Thought bubbles, and the new
+word-settling rule; a tip of the day points to it.
+
+#### Dreams: creatures replay their day in their sleep
+
+[`6c750d95`](https://github.com/DotairZee/zeetures/commit/6c750d95183b102f625ab28d45928dad24f43829)
+
+Each creature keeps a reel of up to 12 notable moments since it last
+slept (words heard and learned, outcomes far better or worse than
+expected, the hand's tickles and slaps, kindness and blows from others,
+new friends and enemies, painful falls, new places), weighted by how
+much they mattered. After about a minute of deep sleep it dreams them,
+strongest first, in windows of four pictures shown in a pale, drifting
+thought bubble.
+
+- Words settle as it dreams (the one pictured and half of the rest),
+  replacing the settle-on-waking rule; a sleep cut short settles only some.
+- A good outcome dreamed of nudges the mind's expectation for it
+  (CreatureMind::rehearse).
+- A creature that falls asleep with chronic stress and a bad moment has a
+  nightmare night: bad moments first, in a dark shaking bubble, each
+  adding a little stress and fear; stress clears at the waking rate, and
+  a nightmare may wake it. A tickle, kindness, or a friend or mate nearby
+  soothes it. Bad moments not soothed return for up to three nights.
+- Reels and the last sleep's dreams are saved with the world.
+
+OPENC2E_NO_DREAMS turns it off; OPENC2E_WATCH_DREAMS logs it;
+OPENC2E_TEST_DREAM_SOON and OPENC2E_TEST_NIGHTMARE are for testing.
+
+#### Sauna lift's base hidden under its lowered platform
+
+[`f68de6d2`](https://github.com/DotairZee/zeetures/commit/f68de6d2ddc72ff57b49939bb3871a7238418034)
+
+While the lift was down, the top of its base (a collar) stood above the
+lowered platform's back rim. The base now has two pictures: one with only
+what the lowered platform covers (nothing shows), used while the lift is
+down, and the whole base, shown from the moment the lift starts up until it
+is back down. Checked on ZH-FAM: no collar at rest, before and after a ride;
+the base and post show as the lift rises.
 
 ## Version 0.66.2
 

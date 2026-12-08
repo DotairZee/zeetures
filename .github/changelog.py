@@ -601,6 +601,14 @@ VERSIONS = [
      "help explains which names cause trouble when you speak: a single letter, or a name that is also one of the "
      "creatures' words, such as Food. And the night light along the rock beneath the swamp is smoother, for those "
      "who have found it."),
+    ("0.67.0", "45fa1c6a",
+     "Creatures dream. Each remembers the day's strongest moments (a word learned, a meal that went well, a "
+     "tickle or a slap, a new friend, a bad fall) and, after a minute or so of deep sleep, dreams of them in a "
+     "pale, drifting bubble. Dreaming settles the day's words, so a creature woken early keeps only some, and "
+     "a dream of something that went well fixes the lesson. A creature that goes to sleep badly stressed has "
+     "nightmares in a dark, shaking bubble, and may wake with a start; a tickle, a kindness, or a friend close "
+     "by soothes it. The Mind Kit shows what each creature dreamt of, and Help explains it under Sleep and rest. "
+     "And the sauna lift's base stays hidden under its platform until the platform rises."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
