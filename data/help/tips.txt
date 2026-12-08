@@ -82,3 +82,4 @@ t59 | The Chronicles Kit's Statistics page keeps the world's records: the longes
 s10 | Some of the original game's own objects are built into the Agent Injector: the Stone of Ancient Knowledge, the Metamorph Device, cheese, and the toy car and dog. | Agent Injector
 t60 | File > Export Current Creature saves the selected creature whole, mind and all, and takes it out of the world. File > Import Creature brings it back no older. | Breeds, objects, and genomes
 n02 | Help > Tip of the Day shows a tip whenever you like, and File > Preferences > Display turns off the tip at launch. | Preferences |  |  | 0.63
+n03 | Creatures dream of their own day. A dark, shaking dream bubble is a nightmare: a tickle, or a friend close by, soothes it. | Sleep and rest | mind:Feelings |  | 0.67

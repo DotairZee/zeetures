@@ -436,7 +436,7 @@ With **Words can be forgotten** ticked (it is, unless you untick it):
 
 - A word not heard for two minutes or more begins to fade. Heard only once, a word just known is forgotten in about a quarter of an hour.
 - **Saying a word again straight away teaches little more** (about a third). Hearing it again after a pause settles it, and a pause of ten minutes or more settles it twice as much.
-- **Sleep settles** every word heard since it last slept, if it sleeps for a minute or more. Short dozes do not count.
+- **Sleep settles** the words heard since it last slept, as it dreams (see [[Sleep and rest]]): a full night's sleep settles them all, a sleep cut short only some. Short dozes do not count.
 - **Saying a word itself** is good practice too.
 - **A settled word is kept for life.** The Mind Kit lists them as "Kept for life".
 - **A forgotten word comes back quickly:** each hearing teaches it two and a half times as much as a new word.
@@ -471,6 +471,7 @@ When a creature sets about something new, a bubble shows why, in pictures: the n
 - **A need and a house:** it is going to a favourite place. **A need and a cross:** it is leaving somewhere it dislikes.
 - **Feet and a question mark:** it is exploring. **An arrow:** which way.
 - **An exclamation mark and a thing:** a surprise. That did far more than it expected.
+- **A pale, drifting bubble over a sleeper:** a dream of its day. **A dark, shaking one:** a nightmare. See [[Sleep and rest]].
 
 ### Speech bubbles
 
@@ -654,6 +655,16 @@ The [[Science Kit]]'s Physical page shows the brain organ with the others, and h
 Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while it is too hungry, or in water.
 
 Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
+
+### Dreams
+
+A creature dreams of its own day, and of nothing it has not lived. It remembers a dozen of the day's moments, the strongest kept: a word it learned or kept hearing, something that went well or badly, a tickle or a slap from the hand, kindness or a blow from another creature, a new friend or enemy, a bad fall, a new place.
+
+- **When:** after a minute or so of deep sleep, it dreams in spells of four pictures, about four seconds each, with deep sleep between, until it has gone over its day. A pale bubble that drifts above its head shows each picture: a thing or a face, with a heart for something that went well, a cross for something that went badly, a burst for pain.
+- **What dreams do:** the day's words settle as it dreams, so a full night's sleep settles them all, and a creature woken early keeps only some. And dreaming of something that went well fixes in its mind what to expect from doing it again.
+- **Nightmares:** a creature that goes to sleep badly stressed, with something bad from its day, dreams of the bad things first, in a dark, shaking bubble. Each nightmare frightens it a little more, its stress does not clear that night, and one may wake it with a start.
+- **Soothing:** a tickle from the hand, kindness from another creature, or a friend or mate close by turns a nightmare into an ordinary dream. Each dream of a bad moment takes some of the sting out of it; one not soothed may come back the next night, fainter, for three nights at most.
+- **The Mind Kit** (Feelings) shows what it dreamt of in its last sleep, whether it had nightmares, and what is waiting for its next sleep.
 
 ## Breeding and eggs
 
@@ -1254,6 +1265,7 @@ What a creature feels, how it decides, and what it knows. (It shows nothing for 
 - **Every need,** as hard as it is pushing the creature now: its level times how much it matters to this creature. The faint bar behind is the body's own level.
 - **What is pushing it most,** in words.
 - **Over time:** how content it has been, with the strongest need at each moment as a colour beneath.
+- **Dreams:** what it dreamt of in its last sleep and whether it had nightmares, and the day's moments waiting for its next sleep, strongest first.
 
 ### Choosing
 

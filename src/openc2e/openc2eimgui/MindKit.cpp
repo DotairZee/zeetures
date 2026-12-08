@@ -8,6 +8,8 @@
 //   Memory map  the world as it remembers it: where it has been, food,
 //               lift rides, where it is
 //   Mood        how content it has been over the last 15 minutes
+//               and its dreams: what it dreamt of last, and what waits
+//               for its next sleep (Dreams.h)
 //   Places      the rooms it remembers: what it saw and whom it met there,
 //               how it felt there, and the ones it seeks out or keeps away from
 // Things are named from the game's own word list (the player's copy).
@@ -23,6 +25,7 @@
 #include "common/creaturesImage.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/Dreams.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Language.h"
 #include "creatures/oldCreature.h"
@@ -852,6 +855,39 @@ void PlacesPage(const MindView& v) {
 	ImGui::TextDisabled("%zu room%s been in; %d more seen next door", been.size(), been.size() == 1 ? "" : "s", heardOf);
 }
 
+// Its dreams (Dreams.h): what it dreamt of in its last sleep, whether it
+// had nightmares, and the day's moments waiting for its next sleep,
+// strongest first
+void DreamsPage(oldCreature* c) {
+	if (!c || Dreams::off()) {
+		KitNote("Dreams are switched off.");
+		return;
+	}
+	const Dreams::State& s = c->dreams;
+	if (c->isAsleep() && s.frames > 0)
+		KitNote("Asleep and dreaming%s.", s.troubled ? " (a troubled night)" : s.night == 's' ? " (soothed)" : "");
+	else if (c->isAsleep())
+		KitNote("Asleep; its dreams come after a minute or so of deep sleep%s.", s.troubled ? " (a troubled night)" : "");
+	if (s.lastDreams.empty())
+		KitNote("It has not dreamt yet.");
+	else {
+		const unsigned int ago = world.worldtickcount > s.lastSleepTick ? world.worldtickcount - s.lastSleepTick : 0;
+		const char* night = s.lastNightmare == 'w' ? "; a nightmare woke it" : s.lastNightmare == 's' ? "; a nightmare was soothed" : s.lastNightmare == 'y' ? "; it had nightmares" : "";
+		KitNote("Last time it slept (woke %s ago%s), it dreamt of:", secondsText(ago / 10.0f).c_str(), night);
+		for (auto& d : s.lastDreams)
+			ImGui::BulletText("%s", d.c_str());
+	}
+	auto reel = Dreams::reelWords(c);
+	ImGui::Spacing();
+	if (reel.empty())
+		KitNote("Nothing from today is waiting to be dreamt.");
+	else {
+		KitNote("Waiting for its next sleep, strongest first:");
+		for (auto& d : reel)
+			ImGui::BulletText("%s", d.c_str());
+	}
+}
+
 void MoodPage(const MindView& v) {
 	if (v.mood.size() < 2) {
 		ImGui::TextWrapped("Not enough time has passed to show its mood.");
@@ -1147,6 +1183,8 @@ void DrawMindKit() {
 			// tab until 2026-12-01: the owner's kit audit)
 			KitHeading("Over time");
 			MoodPage(v);
+			KitHeading("Dreams");
+			DreamsPage(c);
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Choosing")) {
