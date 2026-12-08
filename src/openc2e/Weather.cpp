@@ -1498,7 +1498,7 @@ void reset() {
 
 // ---- the temple bell's Easter eggs (owner, 2026-11-27) -------------------------
 // The great bell on the temple top (additions/temple-top.cos, 2 3 274) counts
-// each ring by hand or rope in its OV10; this watches it. A ring:
+// each ring by hand or rope (2 13 275) in its OV10; this watches it. A ring:
 // - calls the colony: its rope gives off the "bell" scent for two minutes,
 //   which creatures awake follow up to the temple (pheromones.txt);
 // - in a thunderstorm, draws the lightning: a strike on the bell tower within
@@ -1512,7 +1512,7 @@ void reset() {
 // - in fog, comes back as a faint echo (zbee) 1.4 s later.
 // And at dawn and at dusk the bell rings itself, softly (event 200, zbes),
 // and creatures asleep near the temple wake a little sooner (41, Sleepiness
-// Decrease, 40).
+// Decrease, 40); it calls the colony then too, more softly.
 namespace {
 const float BELL_X = 4662.0f, BELL_Y = 200.0f, BELL_TOP = 62.0f; // the bell; where the arch holds it
 AgentRef s_bell, s_bellRope;
@@ -1539,13 +1539,10 @@ bool rainy(int s) {
 void findBell() {
 	s_bell = s_bellRope = AgentRef();
 	for (auto& a : world.agents)
-		if (a && !a->isDying() && a->family == 2 && a->genus == 3) {
-			if (a->species == 274)
-				s_bell = a;
-			else if (a->species == 275)
-				s_bellRope = a;
-
-		}
+		if (a && !a->isDying() && a->family == 2 && a->species == 274 && a->genus == 3)
+			s_bell = a;
+		else if (a && !a->isDying() && a->family == 2 && a->species == 275 && a->genus == 13)
+			s_bellRope = a; // (a toy since 2026-12-08: 2 13 275, temple-top.cos)
 }
 
 // a strike on the bell tower: the bolt to the arch over the bell, its
@@ -1832,6 +1829,31 @@ void bellEggs(bool weatherOn) {
 	// the rest: the rope
 	while (s_bellRings < rings) {
 		s_bellRings++;
+		// developer aid: OPENC2E_WATCH_BELL prints each ring by the rope and
+		// the creature nearest it (who pulled it, unless the hand did); set to
+		// a file name ending in .bmp, it also takes a picture of the window at
+		// the first ring (put the view on the temple top first)
+		if (static const char* watchBell = devenv("OPENC2E_WATCH_BELL"); watchBell) {
+			static bool shot = false;
+			if (const std::string f = watchBell; !shot && f.size() > 4 && f.compare(f.size() - 4, 4, ".bmp") == 0) {
+				shot = true;
+				get_backend()->requestScreenshot(f);
+			}
+			std::string who = "no creature near";
+			if (s_bellRope) {
+				float best = 150.0f;
+				for (auto& a : world.agents)
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()))
+						if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature())) {
+							const float d = std::hypot(a->x + a->getWidth() / 2.0f - s_bellRope->x, a->y + a->getHeight() - s_bellRope->y);
+							if (d < best) {
+								best = d;
+								who = fmt::format("{} at {:.0f},{:.0f}", world.history->findMoniker(oc->getGenome()), a->x + a->getWidth() / 2.0f, a->y + a->getHeight());
+							}
+						}
+			}
+			fmt::print("* BELL rope rung at world tick {} ({})\n", now, who);
+		}
 		bellRung(-1);
 	}
 	if (weatherOn && s_stormStrikeAt && now >= s_stormStrikeAt) {
@@ -1850,6 +1872,12 @@ void bellEggs(bool weatherOn) {
 	if (tod != s_lastTimeOfDay) {
 		if (s_lastTimeOfDay >= 0 && (tod == 0 || tod == 3)) {
 			s_bell->queueScript(200);
+			// and calls the colony, more softly than a ring by the rope: bored
+			// creatures awake nearby go up and may ring it themselves (the
+			// temple top is out of the way; 2026-12-08, in an hour of Home
+			// with the rope a toy and no call, no creature rang it)
+			if (s_bellRope)
+				Pheromones::markFor(s_bellRope.get(), "bell", 0.6f, 1200);
 			engine.executeNetwork(fmt::format("enum 4 0 0 doif posx gt {} and posx lt {} and posy lt {} and aslp eq 1 stim writ targ 0 255 0 0 41 40 0 0 0 0 0 0 endi next\n",
 				(int)BELL_X - 1500, (int)BELL_X + 1500, 1300));
 		}

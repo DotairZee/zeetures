@@ -120,10 +120,23 @@ inst new: simp ztcl 1 0 8999 0 setv cls2 2 3 272 setv attr 0 mvto 4074 407 slow
 *    click it (ATTR 4, and BHVR 1 0: a click is activate 1; without BHVR a
 *    C2 object's click does nothing, and in the first build it did not
 *    swing); creatures do not see it (16): they ring it with the rope.
-*    The rope (2 3 275) is the bell's own painted pull-rod, where it passes
+*    The rope (2 13 275) is the bell's own painted pull-rod, where it passes
 *    the new floor at x 4660: an unseen handle there (the game's blank
 *    picture, blnk) that creatures and the hand can pull. A creature that
 *    rings it is given 30 of Boredom Decrease (chemical 45), as a toy would.
+*    It is a toy (genus 13), so creatures see it as one (2026-12-08: as
+*    2 3 275 it was "nature", among the scenery, and in a test no bored
+*    creature on the temple top rang it in 6,000 ticks; the owner had never
+*    seen one ring it). Pushing (activate 1) and pulling (2) both ring it.
+*    After a ring the rope rests for a minute (600 ticks): not activateable
+*    (ATTR 0), so it is rung now and then, not over and over (the timer,
+*    script 9, sets ATTR 4 back). Without the rest, a creature that had
+*    learned it rang it every 32 ticks, ten times and more in a row, as each
+*    ring eased its boredom a little more (Home test world, 2026-12-08: 80
+*    rings in an hour of game time, all in such bursts; with the toy, the
+*    rest and the bell's call at dawn and dusk, Weather.cpp: 4, by four
+*    creatures, minutes apart). The hand rings the bell itself anytime.
+*    (Before 2026-12-08 the rope was 2 3 275: that one is removed too.)
 *    A tap by the hand sounds one of five notes by where on the bell it
 *    lands, higher the higher up (the engine plays it, zbl0-zbl4; a tap adds
 *    one to OV11 for that), for the bell's hidden tunes; the rope rings the
@@ -135,9 +148,10 @@ inst new: simp ztcl 1 0 8999 0 setv cls2 2 3 272 setv attr 0 mvto 4074 407 slow
 enum 2 3 273 kill targ next
 enum 2 3 274 kill targ next
 enum 2 3 275 kill targ next
+enum 2 13 275 kill targ next
 inst new: simp ztbc 1 0 -44 0 setv cls2 2 3 273 setv attr 0 mvto 4548 106 slow
 inst new: simp ztbl 7 0 700 0 setv cls2 2 3 274 setv attr 20 bhvr 1 0 pose 0 mvto 4548 106 slow
-inst new: simp blnk 1 0 1200 0 setv cls2 2 3 275 setv attr 4 bhvr 1 0 mvto 4652 378 slow
+inst new: simp blnk 1 0 1200 0 setv cls2 2 13 275 setv attr 4 bhvr 1 0 mvto 4652 378 slow
 
 *
 * 6. Nothing grows on the temple's top (owner, 2026-11-28, a marked
@@ -213,8 +227,10 @@ scrp 2 3 274 201
   anim [0123321045665401221045540110440]
 endm
 
-scrp 2 3 275 1
+scrp 2 13 275 1
   inst
+  setv attr 0
+  tick 600
   targ from
   doif fmly eq 4
     stim writ targ 30 255 0 0 45 30 0 0 0 0 0 0
@@ -224,4 +240,26 @@ scrp 2 3 275 1
     anim [0123321045665401221045540110440]
     addv ov10 1
   next
+endm
+
+scrp 2 13 275 2
+  inst
+  setv attr 0
+  tick 600
+  targ from
+  doif fmly eq 4
+    stim writ targ 30 255 0 0 45 30 0 0 0 0 0 0
+  endi
+  enum 2 3 274
+    snde zbel
+    anim [0123321045665401221045540110440]
+    addv ov10 1
+  next
+endm
+
+* (the swing over: the rope can be pulled again)
+scrp 2 13 275 9
+  inst
+  setv attr 4
+  tick 0
 endm

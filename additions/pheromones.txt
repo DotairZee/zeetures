@@ -272,7 +272,9 @@ end personalities
 # The temple bell (additions/temple-top.cos; owner, 2026-11-27): when it is
 # rung, its rope gives off this for two minutes (Weather.cpp), and creatures
 # awake and old enough to roam go up to the temple to see, as a bored
-# creature goes to a toy. A bell rung over and over, they get used to.
+# creature goes to a toy (the rope is one: they may ring it themselves). A
+# bell rung over and over, they get used to. When it rings itself at dawn
+# and dusk, the rope gives it off too, more softly (2026-12-08).
 scent bell spread 0.24 fade 0.03 habituate 3000
 any@child-old smell bell follow for bored 1 when awake
 #
