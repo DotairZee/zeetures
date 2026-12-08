@@ -294,6 +294,11 @@ Invisible (Pointer toolbar) hides the hand from creatures, so that you can watch
 
 Type while a creature is near and press Return. Every creature that is awake within earshot hears: about 350 pixels to either side and 150 above or below, at actual size. Ctrl+R says the same thing again, and Speech History (Favourites toolbar) can repeat anything said lately.
 
+**Calling one creature by name.** Put the name you gave it in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and commas make no difference, and numbers are fine ("Bob2", "Norn 0285"). Two things to know:
+
+- **Some names are never recognised:** a name of a single letter, or one with a hyphen, full stop or apostrophe in it ("R2-D2", "O'Neil").
+- **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food" too. And while that creature is in earshot, every line with that word in it is taken as meant for it alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
+
 ### What they do
 
 - **They look when told to.** Say its name, or, once it knows the words, "look" with nothing near the hand or "look hand", and a creature stops what it is doing, turns, and looks at the hand for a few seconds. Tickling or slapping it does not turn it round, so it knows what it is being praised or punished for. Other talk leaves its eyes where they were: to a creature the hand is a thing like any other, which it looks at when it chooses to. Babies are the exception: spoken to, a baby turns to the hand, unless the hand is holding or pointing at something, or the baby is busy with a thing near it, which it keeps watching.
@@ -1097,7 +1102,7 @@ A creature as a person: who it is, whom it comes from, and whom it loves.
 
 ### Registration
 
-- **Its name:** type a new one. It is kept with the world, and creatures answer to it.
+- **Its name:** type a new one. It is kept with the world, and creatures answer to it (see [[Talking to creatures]] for names that cause trouble).
 - **Photo:** its latest, or a button to take its first.
 - **Born, died, parents, children, and moniker,** the code that is its own for ever.
 - **Life stage:** make it older or younger. It changes a stage at a time, as natural ageing does, and keeps its memories, chemistry, and health.
