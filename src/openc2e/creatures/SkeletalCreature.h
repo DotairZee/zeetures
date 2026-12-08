@@ -128,6 +128,13 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static float stagePace(int stage);
 	float nextStepIn = 0; // while a walk's step is taken: ticks until its next (0: not a step)
 	bool walkSteps(float share);
+	// C2: a walk's stride, the feet's distance apart as its weight goes onto
+	// the front one (0: none seen yet), and whether the next step would put
+	// that foot past the end of its floor over a drop (walkOffIsDropWall)
+	float walkStride = 0;
+	unsigned int dropEdgeTick = 0; // (the last tick it stopped so: OPENC2E_WATCH_ROOMS says when it begins)
+	int dropEdgeBumpTick = -1000; // (the last bump it counted for the mind)
+	bool dropEdgeStop();
 	void watchWalk(const char* when); // developer aid (OPENC2E_WATCH_WALK)
 
   public:

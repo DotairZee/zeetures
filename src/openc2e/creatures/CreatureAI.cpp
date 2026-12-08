@@ -737,6 +737,37 @@ bool walkOffEndsInWater(const Room& r, bool east, int fit) {
 	return false;
 }
 
+// Is the end of room r on one side a wall over a drop: no way on at this size
+// (not even a fall), and beyond it only rooms behind doorways that are shut
+// and have never opened, none with a floor near this one's level (open air,
+// its floor far below)? The temple's top floor (room 311) ends at x 4894
+// over the desert (room 10, a perm-0 doorway, its floor ~240 px down).
+// Walking up to such an end, a creature's front foot landed a stride out
+// over the air, and the wall's push-back threw it back a stride, again and
+// again, with half its body hanging over the drop (2026-12-08). A shut
+// doorway onto a level floor (an airlock's, a lift's) is not one.
+bool walkOffIsDropWall(const Room& r, bool east, int fit) {
+	const float w = wrapWidth();
+	float ns = 0.0f;
+	if (walkOnFrom(r, east, fit, false, true, w, ns))
+		return false;
+	const float bx = east ? (float)r.x_right : (float)r.x_left;
+	const float fy = walkFloorAt(const_cast<Room&>(r), bx, fit);
+	const float rc = (r.x_left + r.x_right) / 2.0f;
+	bool beyond = false;
+	for (auto& [n, door] : const_cast<Room&>(r).getDoors()) {
+		float s = seamShift(*n, rc, w);
+		if (east ? n->x_left + s + 2 < r.x_right : n->x_right + s > r.x_left + 2)
+			continue; // not on that side
+		if (std::min(n->y_left_ceiling, n->y_right_ceiling) >= fy || std::max(n->y_left_floor, n->y_right_floor) <= fy)
+			continue; // wholly below or above the floor's level: not beside it
+		if (door.everOpen || walkFloorAt(*n, bx - s, fit) <= fy + 40)
+			return false; // a doorway that opens, or a floor beyond near this one's level
+		beyond = true;
+	}
+	return beyond;
+}
+
 static bool walkableTo(std::shared_ptr<Room> from, float x0, float x1, int fit) {
 	// from dry land, a way through water does not count: the pond's ramp
 	// made the fish in it "reachable" from the bank, and norns walked in after

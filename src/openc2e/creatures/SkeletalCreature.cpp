@@ -37,6 +37,7 @@
 #include "PointerAgent.h"
 
 bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
+bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
 
 #include "BreedSlots.h"
 #include "madeart/MadeArt.h"
@@ -1092,6 +1093,7 @@ void SkeletalCreature::recalculateSkeleton() {
 	}
 
 	// work out which foot is down
+	const bool wasLeft = downfoot_left;
 	int leftfoot = attachmentY(11, 1);
 	int rightfoot = attachmentY(12, 1);
 	downfoot_left = (rightfoot < leftfoot);
@@ -1101,6 +1103,13 @@ void SkeletalCreature::recalculateSkeleton() {
 	static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
 	if (engine.version == 2 && gaitStep >= 0 && !noStance && readWalkCycle() && gaitStep < walkCycle.size && walkCycle.stance[gaitStep])
 		downfoot_left = walkCycle.stance[gaitStep] == 11;
+	// (a step of a walk moving the weight onto the other foot: how far apart
+	// the feet are then is the creature's stride, for dropEdgeStop)
+	if (engine.version == 2 && gaitStep >= 0 && downfoot_left != wasLeft) {
+		const float apart = std::fabs(attachmentX(11, 1) - attachmentX(12, 1));
+		if (apart >= 8.0f)
+			walkStride = apart;
+	}
 
 	calculated = true;
 	int orig_footpart = (downfoot_left ? 11 : 12);
@@ -1831,7 +1840,7 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -1885,6 +1894,10 @@ void SkeletalCreature::tick() {
 					edgeStop = true;
 			}
 		}
+		// C2: nor does a walk step out over the end of a floor that is walled
+		// over a drop (dropEdgeStop)
+		if ((walking || approaching) && !edgeStop && engine.version == 2 && dropEdgeStop())
+			edgeStop = true;
 
 		// developer aid (OPENC2E_WATCH_CREATURES): what a walk ran into,
 		// every 20 ticks while it is asked to walk
@@ -2136,6 +2149,47 @@ bool SkeletalCreature::walkSteps(float share) {
 	return stepped;
 }
 
+// C2: whether a walk (or an approach) stops here because its next step would
+// put the front foot past the end of its floor where that end is a wall over
+// a drop (walkOffIsDropWall: the temple's top floor at x 4894, the slab's
+// west end over the bank at x 4058). There the front foot landed a stride out
+// over the air, the push-back for a wall (snapDownFoot) moved the body back a
+// stride, and the creature stepped to and fro at the end, half of it hanging
+// over the drop, a foot outside every room (2026-12-08). It stops while the
+// foot it stands on is within a stride of the end, so the other lands short
+// of it; a bump against the wall for the mind, as the push-back was.
+// OPENC2E_NO_DROP_EDGE_STOP to compare.
+bool SkeletalCreature::dropEdgeStop() {
+	static const bool off = devenv("OPENC2E_NO_DROP_EDGE_STOP") != nullptr;
+	if (engine.version != 2 || off || !downfootroom || falling || carriedby || invehicle || downfootroom->type == 2)
+		return false;
+	if (posedirection > 1)
+		return false; // (facing out or in: a walk goes the way it faces)
+	const bool east = posedirection == 0;
+	const float fx = footX();
+	const float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;
+	const float toEdge = east ? edge - fx : fx - edge;
+	const float stride = walkStride > 0 ? walkStride : 0.6f * getHeight(); // (none seen yet: about an adult's)
+	if (toEdge > stride + 2.0f || toEdge < -20.0f)
+		return false;
+	if (!walkOffIsDropWall(*downfootroom, east, std::max(1, size)))
+		return false;
+	// (a bump every 4 ticks while it stands there, as the push-back's came:
+	// one every tick ended each action toward it after a tick, and the
+	// mind chose it again and again)
+	if ((int)world.tickcount - dropEdgeBumpTick >= 4 || (int)world.tickcount < dropEdgeBumpTick) {
+		walledCount++;
+		walledDir = east ? 11 : 10;
+		dropEdgeBumpTick = (int)world.tickcount;
+	}
+	static const bool watchrooms = devenv("OPENC2E_WATCH_ROOMS") != nullptr;
+	if (watchrooms && world.tickcount > dropEdgeTick + 2)
+		fmt::print("* WATCH ROOM t{} unid {} stops at room {}'s {} end over a drop: foot {:.0f}, {:.0f} px from it (stride {:.0f}) x {:.0f}\n",
+			world.tickcount, unid, downfootroom->id, east ? "east" : "west", fx, toEdge, stride, x);
+	dropEdgeTick = world.tickcount;
+	return true;
+}
+
 void SkeletalCreature::gaitTick() {
 	if (!gaitgene)
 		return;
@@ -2158,7 +2212,16 @@ void SkeletalCreature::gaitTick() {
 		// one walk (gait 13) whose four poses are all written to face east:
 		// told to walk west, a norn with it faced west for an instant, turned
 		// round and walked east (2026-11-22).
-		if (engine.version == 2 && (p[0] == '2' || p[0] == '3'))
+		// Nor does an approach keep the way it faced: a walk whose poses
+		// keep the facing ('X': poses 61-64, the norns' gait 11) left a
+		// creature approaching something behind it walking away from it. An
+		// adult norn put on the temple's top floor facing east, going for
+		// norns to its west, walked east into the floor's end and stepped
+		// at it, its front foot out over the desert, until its approach
+		// ended (2026-12-08). Approaching, it faces what it approaches.
+		// (OPENC2E_NO_APPROACH_FACING to compare)
+		static const bool noApproachFacing = devenv("OPENC2E_NO_APPROACH_FACING") != nullptr;
+		if (engine.version == 2 && (p[0] == '2' || p[0] == '3' || (approaching && !noApproachFacing && p[0] == 'X')))
 			p[0] = '?';
 		gaitStep = (int)gaiti;
 		setPose(p);
@@ -2220,6 +2283,7 @@ void SkeletalCreature::finishInit() {
 
 void SkeletalCreature::creatureAged() {
 	// TODO: adjust position to account for any changes..
+	walkStride = 0; // (grown: its stride is measured again)
 
 	processGenes();
 	skeletonInit();
