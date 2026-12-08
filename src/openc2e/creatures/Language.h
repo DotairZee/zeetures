@@ -108,6 +108,11 @@ void reached(oldCreature* c, int word, int strength);
 void said(oldCreature* c, int word);
 // fading and sleep's settling (each mind tick; cheap: once a minute at most)
 void tick(Agent* creature, oldCreature* c);
+// a dream's settling (Dreams.h): the word dreamed of, if heard since it last
+// slept, and half of the rest of those; how many it settled
+int settleInSleep(oldCreature* c, int word);
+// how many words heard since it last slept are still to settle
+int unsettled(oldCreature* c);
 // the word's memory, filled in from vocab the first time
 ::WordMemory& memoryOf(oldCreature* c, int word);
 // understands the word (half way to knowing it; off: knows it)

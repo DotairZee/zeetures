@@ -41,6 +41,7 @@
 #include "creatures/Breeding.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Language.h"
+#include "creatures/Dreams.h"
 #include "creatures/Temperament.h"
 
 #include <algorithm>
@@ -696,6 +697,8 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 		Language::reached(c, word, c->vocab[word]);
 	if (!knew && c->vocab[word] >= WORD_KNOWN)
 		BrainOrgan::learnedWord(c); // (a new word: its brain's Reserve)
+	if (gain > 0) // (a word of a thing, for its dreams: a new one most)
+		Dreams::noteWord(c, word, !knew && c->vocab[word] >= WORD_KNOWN);
 	if (!knew && c->vocab[word] >= WORD_KNOWN) {
 		int n = wordsKnown(c);
 		std::string mon = world.history->findMoniker(c->getGenome());

@@ -25,6 +25,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "creatures/Breeding.h"
+#include "creatures/Dreams.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -100,13 +101,18 @@ void relabel(Bond& b) {
 }
 
 // relabels, and tells the creature's story of a new friend, enemy or fear
-void relabelAndTell(const std::string& self, const std::string& other, Bond& b, bool wasFeared) {
+// (and remembers it for its dreams: Dreams.h)
+void relabelAndTell(oldCreature* c, const std::string& self, const std::string& other, Bond& b, bool wasFeared) {
 	bool wasFriend = b.friend_, wasEnemy = b.enemy;
 	relabel(b);
-	if (!wasFriend && b.friend_)
+	if (!wasFriend && b.friend_) {
 		world.history->tell(self, storyEntry::befriended, other);
-	if (!wasEnemy && b.enemy)
+		Dreams::noteBond(c, other, true);
+	}
+	if (!wasEnemy && b.enemy) {
 		world.history->tell(self, storyEntry::enemy, other);
+		Dreams::noteBond(c, other, false);
+	}
 	if (!wasFeared && b.fear > 0.5f)
 		world.history->tell(self, storyEntry::fears, other);
 }
@@ -189,6 +195,11 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 	}
 	if (help <= 0 && harm <= 0)
 		return;
+	// for its dreams (Dreams.h): the stronger of the two; and kindness in its
+	// sleep eases a nightmare
+	Dreams::noteCreature(c, them, help >= harm, std::max(help, harm));
+	if (help > 0)
+		Dreams::soothe(c);
 	// for its brain (BrainOrgan.h): a kindness (a tickle, a kiss) is care,
 	// and food or a toy brought half as much; being hurt or punished, a
 	// stress
@@ -229,7 +240,7 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 	if (harm > 0)
 		b.lastHarm = now;
 	b.events[what]++;
-	relabelAndTell(monikerOf(c), them, b, wasFeared);
+	relabelAndTell(c, monikerOf(c), them, b, wasFeared);
 	// witnesses: creatures near the one hurt who count it a friend may stand
 	// up for it against the one who hurt it (owner's idea, 2026-11-11: defend
 	// friends; the mind decides whether, HomeostatMind::addDefend)
@@ -301,7 +312,7 @@ void tick() {
 				b.affinity *= b.mate ? 0.9999f : 0.9995f;
 				b.familiarity *= 0.9998f;
 			}
-			relabelAndTell(me.moniker, them.moniker, b, true);
+			relabelAndTell(me.c, me.moniker, them.moniker, b, true);
 		}
 		// a friend nearby eases fear and stress; a mate away is missed; a
 		// liked partner stirs desire

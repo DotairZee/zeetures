@@ -54,7 +54,10 @@ struct Showing {
 	std::vector<Item> items;
 	std::string key;
 	unsigned int start = 0;
+	// a dream (Dreams.h): paler, and drifting; a nightmare: dark, and shaking
+	bool dream = false, nightmare = false;
 };
+const unsigned int DREAM_TICKS = 38; // a dream's picture: 3.8 s
 std::map<unsigned int, Showing> s_showing; // by creature UNID
 int s_mode = -1;
 
@@ -130,7 +133,7 @@ AgentRef creatureCalled(const std::string& moniker) {
 }
 
 // a picture fitted into a PIC x PIC square at (x, y)
-void drawFitted(RenderTarget* surface, creaturesImage& img, unsigned int frame, float x, float y, int size) {
+void drawFitted(RenderTarget* surface, creaturesImage& img, unsigned int frame, float x, float y, int size, uint8_t alpha = 255) {
 	if (frame >= img.numframes())
 		return;
 	float w = (float)img.width(frame), h = (float)img.height(frame);
@@ -139,11 +142,69 @@ void drawFitted(RenderTarget* surface, creaturesImage& img, unsigned int frame, 
 	float k = std::min(size / w, size / h);
 	RenderOptions o;
 	o.smooth = true;
+	o.alpha = alpha;
 	// (an explicit size: RenderOptions::scale is applied twice on this path)
 	o.override_drawsize = true;
 	o.overridden_drawwidth = std::max(1, (int)std::lround(w * k));
 	o.overridden_drawheight = std::max(1, (int)std::lround(h * k));
 	surface->renderCreaturesImage(img, frame, (int)std::lround(x + (size - w * k) / 2), (int)std::lround(y + (size - h * k) / 2), o);
+}
+
+// a nightmare's bubble: C2's own, darkened toward a deep violet
+Image darkened(const Image& src) {
+	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
+	const bool rgba = src.format == if_rgba32;
+	if (!sixteen && !rgba)
+		return src;
+	Image out = src;
+	const size_t n = (size_t)src.width * src.height;
+	const int bpp = rgba ? 4 : 2;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	auto dark = [](float& r, float& g, float& b) {
+		r = r * 0.38f + 26, g = g * 0.32f + 14, b = b * 0.46f + 40;
+	};
+	for (size_t i = 0; i < n; i++) {
+		uint8_t* p = out.data.data() + i * bpp;
+		if (rgba) {
+			if (p[3] == 0)
+				continue;
+			float r = p[0], g = p[1], b = p[2];
+			dark(r, g, b);
+			p[0] = (uint8_t)std::clamp(r, 0.f, 255.f), p[1] = (uint8_t)std::clamp(g, 0.f, 255.f), p[2] = (uint8_t)std::clamp(b, 0.f, 255.f);
+			continue;
+		}
+		uint16_t v;
+		std::memcpy(&v, p, 2);
+		if (v == 0)
+			continue; // transparent
+		float r, g, b;
+		if (src.format == if_rgb565)
+			r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
+		else
+			r = ((v >> 10) & 31) * 255 / 31.f, g = ((v >> 5) & 31) * 255 / 31.f;
+		b = (v & 31) * 255 / 31.f;
+		dark(r, g, b);
+		unsigned int R = (unsigned int)std::clamp(r, 0.f, 255.f), G = (unsigned int)std::clamp(g, 0.f, 255.f), B = (unsigned int)std::clamp(b, 0.f, 255.f);
+		v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+		if (v == 0)
+			v = 1 << 5; // (opaque black must not turn transparent)
+		std::memcpy(p, &v, 2);
+	}
+	return out;
+}
+
+std::shared_ptr<creaturesImage> nightmareBubble(const std::shared_ptr<creaturesImage>& syst) {
+	static std::shared_ptr<creaturesImage> img;
+	static creaturesImage* from = nullptr;
+	if (img && from == syst.get())
+		return img;
+	std::vector<Image> frames;
+	for (unsigned int f = 0; f < syst->numframes(); f++)
+		frames.push_back(darkened(syst->getImageForFrame(f)));
+	img = imageManager::fromFrames("nightmare bubble", std::move(frames));
+	from = syst.get();
+	return img;
 }
 
 } // namespace
@@ -161,6 +222,8 @@ void setMode(Mode m) {
 	writePlayerSetting("thought-bubbles", std::to_string((int)m));
 }
 
+static void show(Agent* creature, const std::vector<std::string>& items, const std::string& key, bool dream, bool nightmare);
+
 void think(Agent* creature, const std::vector<std::string>& items, const std::string& key) {
 	if (!creature || items.empty() || engine.version != 2)
 		return;
@@ -168,7 +231,28 @@ void think(Agent* creature, const std::vector<std::string>& items, const std::st
 	auto it = s_showing.find(creature->getUNID());
 	if (it != s_showing.end() && it->second.key == key && now < it->second.start + SAME_AGAIN_TICKS)
 		return;
+	show(creature, items, key, false, false);
+}
+
+void dream(Agent* creature, const std::vector<std::string>& items, bool nightmare, const std::string& key) {
+	if (!creature || items.empty() || engine.version != 2)
+		return;
+	show(creature, items, key, true, nightmare);
+}
+
+void woke(Agent* creature) {
+	if (!creature)
+		return;
+	auto it = s_showing.find(creature->getUNID());
+	if (it != s_showing.end() && it->second.dream)
+		s_showing.erase(it);
+}
+
+static void show(Agent* creature, const std::vector<std::string>& items, const std::string& key, bool dream, bool nightmare) {
+	const unsigned int now = world.tickcount;
 	Showing sh;
+	sh.dream = dream;
+	sh.nightmare = nightmare;
 	sh.creature = AgentRef(creature);
 	sh.key = key;
 	sh.start = now;
@@ -178,6 +262,11 @@ void think(Agent* creature, const std::vector<std::string>& items, const std::st
 			item.thing = thingOf(creature, atoi(t.c_str() + 4));
 			if (!item.thing)
 				continue; // none of that kind about to picture
+		} else if (t == "hand") {
+			// the hand (a dream of a tickle or a slap)
+			item.thing = AgentRef((Agent*)world.hand());
+			if (!item.thing)
+				continue;
 		} else if (t.rfind("who:", 0) == 0) {
 			item.thing = creatureCalled(t.substr(4));
 			item.face = true;
@@ -199,7 +288,12 @@ void think(Agent* creature, const std::vector<std::string>& items, const std::st
 	s_showing[creature->getUNID()] = sh;
 	static const bool watch = devenv("OPENC2E_WATCH_THOUGHTS") != nullptr;
 	if (watch)
-		fmt::print("* THINKS {}: {}\n", creature->getUNID(), key);
+		fmt::print("* {} {}: {}\n", nightmare ? "NIGHTMARE" : dream ? "DREAMS" : "THINKS", creature->getUNID(), key);
+}
+
+// how long a bubble stays up
+static unsigned int showTicks(const Showing& sh) {
+	return sh.dream ? DREAM_TICKS : SHOW_TICKS;
 }
 
 // whether a thought bubble of its own is up now
@@ -208,7 +302,7 @@ static bool thoughtShowing(const Agent* c, bool anyMode = false) {
 	auto it = s_showing.find(c->getUNID());
 	if (it == s_showing.end() || (!anyMode && (mode() == OFF || (mode() == SELECTED && world.selectedcreature.get() != c))))
 		return false;
-	return world.tickcount >= it->second.start && world.tickcount < it->second.start + SHOW_TICKS;
+	return world.tickcount >= it->second.start && world.tickcount < it->second.start + showTicks(it->second);
 }
 
 // C2's stars for a creature out cold (owner, 2026-11-13: "a halo of stars
@@ -316,7 +410,7 @@ static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWid
 	for (auto it = s_showing.begin(); it != s_showing.end();) {
 		Showing& sh = it->second;
 		Agent* c = sh.creature.get();
-		if (!c || c->isDying() || now >= sh.start + SHOW_TICKS || now < sh.start) {
+		if (!c || c->isDying() || now >= sh.start + showTicks(sh) || now < sh.start) {
 			it = s_showing.erase(it);
 			continue;
 		}
@@ -342,13 +436,23 @@ static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWid
 			float shift = pass == 1 ? (float)wrapWidth : pass == 2 ? -(float)wrapWidth : 0.0f;
 			float bx = leftside ? c->x + c->getWidth() - 2 - adjustx + shift : c->x - bw + 2 - adjustx + shift;
 			float by = c->y - bh - adjusty;
+			// a dream drifts up and down; a nightmare shakes
+			if (sh.nightmare)
+				bx += (float)((int)((now / 2 + c->getUNID()) % 3) - 1);
+			else if (sh.dream)
+				by += 1.5f * std::sin((now + c->getUNID() % 97) * 0.35f);
 			float dx, dy;
 			if (auto* sc = dynamic_cast<SkeletalCreature*>(c)) // (as drawn: SmoothMovement.cpp)
 				if (sc->drawnShift(dx, dy))
 					bx += dx, by += dy;
 			if (bx + bw < 0 || bx > surface->getWidth())
 				continue;
-			surface->renderCreaturesImage(*syst, frame, (int)bx, (int)by);
+			{
+				RenderOptions bo;
+				bo.alpha = sh.dream && !sh.nightmare ? 190 : 255;
+				surface->renderCreaturesImage(sh.nightmare ? *nightmareBubble(syst) : *syst, frame, (int)bx, (int)by, bo);
+			}
+			const uint8_t ia = sh.dream && !sh.nightmare ? 215 : 255;
 			// the pictures, centred in the bubble's body (its top 22 px; the
 			// tail's dots are below), set 2.5 px lower than the arithmetic
 			// middle: the body's rim is heavier at the top, and at the middle
@@ -358,13 +462,13 @@ static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWid
 			for (auto& item : sh.items) {
 				if (item.symbol >= 0) {
 					if (auto sym = symbols())
-						drawFitted(surface, *sym, (unsigned int)item.symbol, x, y, PIC);
+						drawFitted(surface, *sym, (unsigned int)item.symbol, x, y, PIC, ia);
 				} else if (Agent* a = item.thing.get()) {
 					if (item.face) {
 						if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && sc->headSprite())
-							drawFitted(surface, *sc->headSprite(), 8, x - 2, y - 2, PIC + 4);
+							drawFitted(surface, *sc->headSprite(), 8, x - 2, y - 2, PIC + 4, ia);
 					} else if (auto* sp = dynamic_cast<SpritePart*>(a->part(0)); sp && sp->getSprite()) {
-						drawFitted(surface, *sp->getSprite(), sp->getCurrentSprite(), x, y, PIC);
+						drawFitted(surface, *sp->getSprite(), sp->getCurrentSprite(), x, y, PIC, ia);
 					}
 				}
 				x += PIC + GAP;

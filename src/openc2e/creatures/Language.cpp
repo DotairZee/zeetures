@@ -1,4 +1,5 @@
 #include "Language.h"
+#include "creatures/Dreams.h"
 
 #include "Agent.h"
 #include "Engine.h"
@@ -441,6 +442,41 @@ void said(oldCreature* c, int word) {
 		m.uses++;
 }
 
+int settleInSleep(oldCreature* c, int word) {
+	if (!experimental() || !c)
+		return 0;
+	LanguageMemory& L = c->lang;
+	const float slept = byTemperament(c, Temperaments::LEARN_SLEEP_SETTLING);
+	int n = 0, pending = 0;
+	auto settle = [&](::WordMemory& m) {
+		m.stability = std::min(10.0f, m.stability + slept);
+		m.sinceSleep = false;
+		n++;
+	};
+	if (word >= 0 && (size_t)word < L.words.size() && L.words[word].set && L.words[word].sinceSleep)
+		settle(L.words[word]);
+	for (auto& m : L.words)
+		if (m.set && m.sinceSleep)
+			pending++;
+	int others = (pending + 1) / 2;
+	for (auto& m : L.words)
+		if (others > 0 && m.set && m.sinceSleep) {
+			settle(m);
+			others--;
+		}
+	return n;
+}
+
+int unsettled(oldCreature* c) {
+	if (!experimental() || !c)
+		return 0;
+	int n = 0;
+	for (auto& m : c->lang.words)
+		if (m.set && m.sinceSleep)
+			n++;
+	return n;
+}
+
 void tick(Agent* creature, oldCreature* c) {
 	if (!experimental() || !c || !c->isAlive())
 		return;
@@ -450,7 +486,8 @@ void tick(Agent* creature, oldCreature* c) {
 	const unsigned int t0 = now();
 	if (asleep && !L.wasAsleep)
 		L.sleptAt = t0;
-	if (L.wasAsleep && !asleep && L.sleptAt && t0 >= L.sleptAt && t0 - L.sleptAt >= 600) {
+	// (with dreams, their replay settles the words instead: Dreams.h)
+	if (Dreams::off() && L.wasAsleep && !asleep && L.sleptAt && t0 >= L.sleptAt && t0 - L.sleptAt >= 600) {
 		int n = 0;
 		// (the placid settle more in their sleep: Temperament.h,
 		// LEARN_SLEEP_SETTLING)

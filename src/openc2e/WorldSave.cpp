@@ -29,6 +29,7 @@
 #include "common/devenv.h"
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
+#include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
 #include "creatures/Lightning.h"
 #include "Weather.h"
@@ -774,6 +775,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 		if (c->lang.lastFade || c->lang.wasAsleep)
 			out << "langstate " << c->lang.lastFade << " " << (c->lang.wasAsleep ? 1 : 0) << " " << c->lang.sleptAt << "\n";
 	}
+	// its dreams (Dreams.h): the moments in its reel, and the last sleep's
+	Dreams::save(c, out);
 	{
 		std::string mon = world.history->findMoniker(c->getGenome());
 		monikerData& m = world.history->getMoniker(mon);
@@ -1058,6 +1061,7 @@ struct SavedCreature {
 	std::vector<std::pair<int, int>> words; // word-list number, familiarity
 	std::vector<std::pair<std::string, std::pair<int, int>>> ownNames; // word, category, familiarity
 	std::vector<std::string> lang; // the experimental language system's lines (langword, langpair, langstate)
+	std::vector<std::string> dreams; // its dreams' lines (Dreams.h), without "dream"
 	std::vector<std::string> bonds; // bond lines (Relationships::fromLine)
 	std::string temperament; // Temperaments::toLine; empty: keep the one drawn at hatching
 	std::string temperamentBorn, temperamentDrift; // (saves before 2026-11-17 have neither: born is the temperament)
@@ -1230,6 +1234,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
+	for (auto& line : s.dreams)
+		Dreams::readLine(c, line);
 	for (auto& line : s.lang) {
 		std::istringstream in(line);
 		std::string key;
@@ -1536,6 +1542,10 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::string rest;
 		std::getline(l, rest);
 		c->bonds.push_back(rest);
+	} else if (key == "dream") {
+		std::string rest;
+		std::getline(l, rest);
+		c->dreams.push_back(rest);
 	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked") {
 		std::string rest;
 		std::getline(l, rest);

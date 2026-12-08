@@ -574,6 +574,11 @@ struct Params {
 	// a thought bubble of surprise when an action eases its needs this much
 	// more than it expected
 	float surpriseReward = 0.15f;
+	// worth remembering, for its dreams (Dreams.h): an action that eased its
+	// needs on the whole this much more (or less) than nothing, or raised
+	// pain and injury together this much
+	float momentReward = 0.08f;
+	float momentHurt = 0.06f;
 	float foragePass = 80.0f;
 	unsigned int forageStuckTicks = 60;
 	float foodTripGain = 100.0f;
@@ -1190,6 +1195,8 @@ class HomeostatMind : public CreatureMind {
 		applyTemperament(p.temperament, p.mindGenes, p.creatureId);
 		noteWordHearings(p);
 		MindOutput out = tickChoose(p);
+		out.moments.swap(pendingMoments);
+		pendingMoments.clear();
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
 		if (gaitWalk && (out.decision == 10 || out.decision == 11))
@@ -2083,6 +2090,20 @@ class HomeostatMind : public CreatureMind {
 		return out;
 	}
 
+	// a dream of an action that went well (Dreams.h): its expectation moves a
+	// little toward what happened then; only one already learned
+	void rehearse(int category, int decision, const std::array<float, 17>& change, float strength) override {
+		auto it = expectations.find((category + 1) * 64 + decision);
+		if (it == expectations.end() || it->second.count == 0 || strength <= 0)
+			return;
+		Expectation& e = it->second;
+		const float k = std::min(1.0f, strength) * brainLearn;
+		for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+			if (change[i] != 0.0f)
+				e.delta[i] += k * (change[i] - e.delta[i]);
+		if (dreamWatched())
+			fmt::print("[homeostat] REHEARSE {} {} ({:.2f})\n", category, actionName(decision), k);
+	}
 	float expectedChange(int category, int decision, int drive) const override {
 		auto it = expectations.find((category + 1) * 64 + decision);
 		return it == expectations.end() || drive < 0 || drive >= NUM_DRIVES ? std::nanf("") : it->second.delta[drive];
@@ -2660,6 +2681,10 @@ class HomeostatMind : public CreatureMind {
 	bool adviceDone(const char* why) const {
 		return advice.followed && advice.need >= 0 && advice.need < NUM_DRIVES && current.category == advice.category &&
 			   wordOf(current.decision) == wordOf(advice.decision) && (feltAny[advice.need] || std::string(why) == "finished");
+	}
+	static bool dreamWatched() {
+		static const bool watch = devenv("OPENC2E_WATCH_DREAMS") != nullptr;
+		return watch;
 	}
 	static bool adviceWatched() {
 		static const bool watch = devenv("OPENC2E_WATCH_ADVICE") != nullptr || devenv("OPENC2E_TEST_THEN") != nullptr;
@@ -4627,6 +4652,7 @@ class HomeostatMind : public CreatureMind {
 		return -1;
 	}
 	std::vector<std::string> pendingThought; // from the end of an episode (a surprise)
+	std::vector<MindMoment> pendingMoments; // from the end of an episode (its dreams)
 	std::string pendingThoughtKey;
 	// What it is thinking as it starts something new: why it chose it.
 	void thinkAbout(const MindPerception& p, const Candidate& c, MindOutput& out) {
@@ -6265,6 +6291,26 @@ class HomeostatMind : public CreatureMind {
 		if (current.category >= 0 && current.seekCategory < 0 && !current.chain && reward - expectedReward > prm.surpriseReward) {
 			pendingThought = {"bang", fmt::format("cat:{}", current.category)};
 			pendingThoughtKey = fmt::format("surprise:{}:{}", current.category, p.tick);
+		}
+		// worth remembering (its dreams: Dreams.h): far better or worse than
+		// doing nothing, or it hurt
+		if (current.seekCategory < 0 && !current.chain) {
+			const std::string who = current.who.rfind("away from ", 0) == 0 ? std::string() : current.who;
+			const bool hurt = change[PAIN] + change[INJURY] > prm.momentHurt;
+			if ((current.category >= 0 || !who.empty()) && (hurt || std::fabs(reward) > prm.momentReward)) {
+				MindMoment mm;
+				mm.category = current.category;
+				mm.decision = current.decision;
+				mm.who = who;
+				mm.reward = reward;
+				for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+					mm.change[i] = change[i];
+				mm.surprise = reward - expectedReward > prm.surpriseReward;
+				mm.hurt = hurt;
+				pendingMoments.push_back(mm);
+				while (pendingMoments.size() > 8)
+					pendingMoments.erase(pendingMoments.begin());
+			}
 		}
 
 		if (current.category >= 0 && current.category < (int)habituation.size()) {

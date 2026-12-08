@@ -17,6 +17,7 @@
  */
 
 #include "BrainOrgan.h"
+#include "creatures/Dreams.h"
 
 #include "Agent.h"
 #include "Engine.h"
@@ -84,6 +85,7 @@ const int oxygenGone = 20;
 // Stress: inputs an hour (each 0-1), cleared with a half-life
 const float stressGain = 4.0f;
 const float stressHalfLife = 6000.0f, stressHalfLifeAsleep = 2400.0f; // ticks
+const float nightmareStress = 0.03f; // each nightmare picture (Dreams.h)
 const float chronic = 0.5f;
 const float perSlap = 0.08f, perHarm = 0.05f, perComfort = 0.05f;
 const float resiliencePerEpisode = 3.0f; // stress that passed within 5 minutes, times plasticity
@@ -199,7 +201,8 @@ void live(oldCreature* c) {
 	const float scale = fearScale(c);
 	float before = L.stress;
 	L.stress += (in * stressGain * hoursPerStep + L.slaps * perSlap + L.harm * perHarm) * scale;
-	float hl = asleep ? stressHalfLifeAsleep : stressHalfLife;
+	// (a nightmare night: no faster than awake; Dreams.h)
+	float hl = asleep && !Dreams::troubled(c) ? stressHalfLifeAsleep : stressHalfLife;
 	if (c->companyCount > 0)
 		hl *= 0.7f; // company calms
 	L.stress *= fade(hl, (float)lifeTicks);
@@ -257,8 +260,10 @@ void live(oldCreature* c) {
 	if (CreatureMind* m = c->getMind()) {
 		int places = m->placesKnown();
 		if (places >= 0) {
-			if (L.places >= 0 && places > L.places)
+			if (L.places >= 0 && places > L.places) {
 				L.reserve += (places - L.places) * perPlace * nov;
+				Dreams::notePlace(c); // (a new place, for its dreams)
+			}
 			L.places = places;
 		}
 	}
@@ -462,6 +467,16 @@ void spoke(oldCreature* c) {
 void touched(oldCreature* c, float amount) {
 	if (Life* L = lifeOf(c))
 		L->care += std::max(0.0f, amount);
+}
+
+void nightmare(oldCreature* c) {
+	if (off() || lifeOff() || !c)
+		return;
+	c->brainLife.stress = std::min(1.0f, c->brainLife.stress + nightmareStress * fearScale(c));
+}
+
+float stressOf(oldCreature* c) {
+	return c && !off() && !lifeOff() ? c->brainLife.stress : 0.0f;
 }
 
 void slapped(oldCreature* c) {

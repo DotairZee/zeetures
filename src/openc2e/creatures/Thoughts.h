@@ -18,6 +18,12 @@ namespace Thoughts {
 // symbol's name, "cat:N" (a thing of category N) or "who:MONIKER"; a
 // thought with the same key as the one it had lately is not shown again
 void think(Agent* creature, const std::vector<std::string>& items, const std::string& key);
+// a picture of a dream (Dreams.h), over a sleeper: as a thought (and "hand"
+// for the hand), drawn paler and drifting, or dark and shaking for a
+// nightmare
+void dream(Agent* creature, const std::vector<std::string>& items, bool nightmare, const std::string& key);
+// it woke: a dream still showing goes
+void woke(Agent* creature);
 // draw the bubbles of the moment over the world (after the agents)
 // (skip: a creature whose thoughts are not drawn, the one whose eyes the
 // Creature's View looks through)

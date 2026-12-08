@@ -49,6 +49,7 @@
 #include "CreatureSpeech.h"
 #include "Language.h"
 #include "creatures/Thoughts.h"
+#include "creatures/Dreams.h"
 #include "oldCreature.h"
 #include "Temperament.h"
 #include "BrainProfiles.h"
@@ -1274,6 +1275,10 @@ MindPerception oldCreature::buildPerception() {
 				BrainOrgan::slapped(this);
 			if (s.id == 3)
 				Lightning::slapped(parentagent); // (Frankenstein's creature, spurned)
+			// (for its dreams; and a tickle in its sleep eases a nightmare)
+			Dreams::noteHand(this, s.id == 1);
+			if (s.id == 1)
+				Dreams::soothe(this);
 			touchedTick = std::max(1u, world.tickcount);
 		}
 	if (spoken.tick != 0 && world.tickcount >= spoken.tick && world.tickcount - spoken.tick < 400) {
@@ -1315,6 +1320,7 @@ MindPerception oldCreature::buildPerception() {
 		fallSeenTick = sc->lastFall.tick;
 		p.fellHeight = sc->lastFall.height;
 		p.fellHurt = sc->lastFall.hurt;
+		Dreams::noteFall(this, sc->lastFall.hurt);
 		p.fellFromX = sc->lastFall.fromX;
 		p.fellFromY = sc->lastFall.fromY;
 	}
@@ -2098,6 +2104,9 @@ void oldCreature::tickMind() {
 
 	tickReply(parentagent, this);
 	Language::tick(parentagent, this); // (the experimental language system: fading, sleep)
+	for (auto& m : out.moments)
+		Dreams::noteOutcome(this, m);
+	Dreams::tick(parentagent, this);
 	if (!out.say.empty()) {
 		creatureSays(parentagent, (int)stage, phraseFor(out.say, parentagent, this));
 		if (out.say.rfind("need:", 0) == 0)

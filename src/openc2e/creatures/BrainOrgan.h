@@ -134,6 +134,8 @@ void spokenTo(oldCreature* listener, Agent* speaker, bool directed);
 void spoke(oldCreature* c);
 void touched(oldCreature* c, float amount); // care (1: a tickle)
 void slapped(oldCreature* c);
+void nightmare(oldCreature* c); // a nightmare's picture: a little stress (Dreams.h)
+float stressOf(oldCreature* c); // its stress now, 0-1 (0 with its life off)
 void harmed(oldCreature* c, float amount);
 void stepped(Creature* c);
 void learnedWord(oldCreature* c);

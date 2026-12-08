@@ -286,6 +286,16 @@ struct MindPerception {
 	const std::vector<std::pair<std::string, float>>* brainSettings = nullptr;
 };
 
+// An action of the mind's worth remembering (dreams: creatures/Dreams.h):
+// one that turned out far better or worse than doing nothing, or hurt
+struct MindMoment {
+	int category = -1, decision = 0;
+	std::string who; // a particular creature (moniker), or empty
+	float reward = 0; // how much easier its needs became on the whole
+	std::array<float, 17> change{}; // each need's change, 0-1 scale
+	bool surprise = false; // far better than it expected
+	bool hurt = false; // pain or injury rose
+};
 struct MindOutput {
 	int attentionCategory = -1; // -1 = no change
 	int decision = -1; // -1 = no change; otherwise run creature event 16 + decision
@@ -316,6 +326,8 @@ struct MindOutput {
 	// well (+1) or badly (-1), or 0: what shapes a young creature's
 	// curiosity (Temperament.h, EXPERIENCE_EXPLORE)
 	int noveltyOutcome = 0;
+	// actions just ended that are worth remembering (its dreams replay them)
+	std::vector<MindMoment> moments;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -457,6 +469,10 @@ class CreatureMind {
 	virtual float expectedChange(int /*category*/, int /*decision*/, int /*drive*/) const { return std::nanf(""); }
 	// creatures (monikers) whose own scent it wants to smell next tick
 	virtual std::vector<std::string> wantedSignatures() const { return {}; }
+	// a dream of an action that went well (creatures/Dreams.h): what it
+	// expects doing `decision` to a thing of `category` to do moves a little
+	// toward what it did then (each need's change, 0-1 scale), by `strength`
+	virtual void rehearse(int /*category*/, int /*decision*/, const std::array<float, 17>& /*change*/, float /*strength*/) {}
 };
 
 // Returns nullptr for an empty or unknown name.
