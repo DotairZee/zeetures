@@ -765,7 +765,27 @@ bool walkOffIsDropWall(const Room& r, bool east, int fit) {
 			return false; // a doorway that opens, or a floor beyond near this one's level
 		beyond = true;
 	}
-	return beyond;
+	if (beyond)
+		return true;
+	// Nor is there any room beside it at the floor's level, but there is one
+	// a short way below just beyond: a floor ending over a drop with no
+	// doorway down, only the gap between the maps' rooms. The island's upper
+	// cave (room 1045) ends at x 7178 over a roomless gap, its floor 16 px
+	// above the water rooms under it; the cave beside it (1186) ends at
+	// x 7548 over the gap above room 1048. A creature walking out there had
+	// its middle over the gap, the ledge rescue (Creature.cpp) set it back
+	// on the floor it had left, and it walked out again, bobbing at the end
+	// for minutes (2026-12-08). (OPENC2E_NO_GAP_EDGE_STOP to compare)
+	static const bool noGap = devenv("OPENC2E_NO_GAP_EDGE_STOP") != nullptr;
+	if (noGap || !world.map)
+		return false;
+	const float out = east ? bx + 4.0f : bx - 4.0f;
+	if (world.map->roomAt(out, fy - 20.0f) || world.map->roomAt(out, fy - 2.0f))
+		return false; // (a room beside at the floor's level: walked into or a wall)
+	for (float k = 4.0f; k <= 200.0f; k += 4.0f)
+		if (world.map->roomAt(out, fy + k))
+			return true;
+	return false;
 }
 
 static bool walkableTo(std::shared_ptr<Room> from, float x0, float x1, int fit) {

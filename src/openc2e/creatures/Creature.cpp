@@ -1492,6 +1492,20 @@ void oldCreature::keepInRoomSystem() {
 	// drop and falls the rest of the way (owner, 2026-11-13: creatures that
 	// walk off a ledge should drop straight down; at the upper-east deck's
 	// end, room 145 over 179, they were lifted back onto the ledge instead).
+	// Not when it stands on a floor, its foot in that room, only its middle
+	// out over the gap past the floor's end: a norn standing at the west end
+	// of the island's upper cave (room 1045, over a roomless gap) changed
+	// pose, its box swung out over the gap, and it was "stepped off" back
+	// onto the floor it stood on, again and again (2026-12-08). Its walk
+	// stops short of such an end (walkOffIsDropWall); a box hanging over it
+	// is no fall. (OPENC2E_NO_GAP_EDGE_STOP to compare)
+	static const bool noGapStand = devenv("OPENC2E_NO_GAP_EDGE_STOP") != nullptr;
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && !noGapStand && !a->falling) {
+		std::shared_ptr<Room> fr = sc->footRoom();
+		float fx = sc->footX(); // (wrapped already)
+		if (fr && fr->type != 2 && fx >= fr->x_left && fx <= fr->x_right && std::fabs(fr->floorYatX(fx) - (a->y + a->getHeight())) <= 12.0f)
+			return;
+	}
 	{
 		float fy = a->y + a->getHeight() - 2, w = a->getWidth();
 		float bestdx = 0;
