@@ -3,7 +3,8 @@
 // Creatures 1's world beneath Creatures 2's.
 // When the player also has Creatures 1 installed, its Albia lies straight
 // under C2's map, one continuous scroll: both are 8352 px wide and wrap, so
-// C1's map sits at y 2400-3600 of C2's metaroom. Nothing of either game is
+// C1's map sits at y 2500-3700 of C2's metaroom, under 100 px of earth below
+// C2's own map (which ends at 2400). Nothing of either game is
 // carried: C1's background, rooms and pictures are read from the player's
 // own Creatures 1 folder.
 //
@@ -22,8 +23,12 @@ class creaturesImage;
 
 namespace C1Layer {
 
-// where C1's map starts in C2's metaroom, and its height
-const unsigned int TOP = 2400, HEIGHT = 1200;
+// where C1's map starts in C2's metaroom, and its height; and where C2's own
+// map ends, MAP_FOOT, with GAP px of earth between (owner, 2026-12-08: the
+// rock ceiling "just feels a bit too close", so Old Albia went 100 px lower:
+// TOP was 2400, right at C2's foot; worlds saved before are moved down once
+// as they load)
+const unsigned int MAP_FOOT = 2400, TOP = 2500, HEIGHT = 1200, GAP = TOP - MAP_FOOT;
 // C1's rooms are numbered from here (the file's room n is FIRST_ROOM + n)
 const unsigned int FIRST_ROOM = 1000;
 

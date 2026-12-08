@@ -677,6 +677,12 @@ void save(std::ostream& out) {
 		out << "kinds-lone " << mon << " " << (int)l.lays << " " << (int)l.done << " " << l.at << "\n";
 }
 
+void shiftBelow(float y0, float dy) {
+	for (auto& [mon, s] : s_hoards)
+		if (s.y >= y0)
+			s.y += dy;
+}
+
 bool readLine(const std::string& key, std::istringstream& l) {
 	std::string mon;
 	if (key == "kinds-wary") {

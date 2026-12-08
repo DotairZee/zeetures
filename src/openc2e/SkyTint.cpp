@@ -434,7 +434,8 @@ static void updateUnderLit(Sky& under) {
 	std::vector<float> lit(under.share.size(), 0.0f);
 	for (const auto& b : C1Layer::litPlaces()) {
 		int x0 = std::max(0, b.left / CELL), x1 = std::min(under.mw - 1, b.right / CELL);
-		int y0 = std::max(0, b.top / CELL), y1 = std::min(under.mh - 1, b.bottom / CELL);
+		// (C1's y: its picture comes C1Layer::GAP rows under the map's foot)
+		int y0 = std::max(0, (b.top + (int)C1Layer::GAP) / CELL), y1 = std::min(under.mh - 1, (b.bottom + (int)C1Layer::GAP) / CELL);
 		for (int cy = y0; cy <= y1; cy++)
 			for (int cx = x0; cx <= x1; cx++)
 				lit[size_t(cy) * under.mw + cx] = 1.0f;
@@ -449,15 +450,36 @@ static void updateUnderLit(Sky& under) {
 // shows, take Old Albia's light at its top instead of the underground's
 // (owner, 2026-12-05: a hard line of darker blue along the ceiling at
 // dusk and night, where the filter stopped at the map's bottom).
-void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = nullptr) {
+// Old Albia's own filter (`above`: C2's map over it) starts at the map's
+// foot, and since Old Albia went 100 px lower (C1Layer.h GAP, 2026-12-08)
+// its top is the rock's earth down to the edge: there it takes the light of
+// C2's last row of cells over it (and its lamps' glow), going over to Old
+// Albia's own by the edge, as C2's cells did before over the RAMP px above it.
+void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = nullptr, const Sky* above = nullptr) {
 	Image out;
 	out.width = sky.mw;
 	out.height = sky.mh;
 	out.format = if_rgba32;
 	out.data = shared_array<uint8_t>(size_t(sky.mw) * sky.mh * 4);
 	uint8_t* o = out.data.data();
+	const float RAMP = 24.0f;
+	std::vector<float> eff(sky.share.size()); // (each cell's share as drawn, for OPENC2E_DUMP_SKY)
 	for (size_t i = 0; i < sky.share.size(); i++) {
 		float sh = sky.share[i];
+		float litv = i < sky.lit.size() ? sky.lit[i] : 0.0f;
+		if (above && above->mw == sky.mw && above->mh > 0 && !above->share.empty()) {
+			int cx = int(i % sky.mw), cy = int(i / sky.mw);
+			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
+			float ym = (float)C1Layer::MAP_FOOT + cy * CELL + CELL / 2.0f;
+			if (edge >= 0 && ym < edge) {
+				size_t j = size_t(above->mh - 1) * above->mw + cx;
+				float rock = above->share[j], rockLit = j < above->lit.size() ? above->lit[j] : 0.0f;
+				float t = std::clamp((ym - (edge - RAMP)) / RAMP, 0.0f, 1.0f);
+				t = t * t * (3 - 2 * t);
+				sh = rock + (sh - rock) * t;
+				litv = rockLit * (1 - t) + litv * t;
+			}
+		}
 		float below = 0.0f; // how far this cell has taken Old Albia's light
 		if (under && under->mw == sky.mw && !under->share.empty()) {
 			// (the rock's bottom takes Old Albia's light gradually, over the
@@ -470,16 +492,13 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 			// crossed from one row of cells to the next, owner 2026-12-07:
 			// "the ceiling above Old Albia is still weird and blocky at
 			// night")
-			// The ramp ends by the map's last row of cells at the latest:
-			// Old Albia's own filter, drawn from the map's bottom down, has
-			// its light there, and where the edge was at or below the bottom
-			// a pale band ran along under the rock and stopped at the
-			// bottom in a straight line.
-			const float RAMP = 24.0f;
+			// (Where the edge is under the map's foot, as everywhere since
+			// Old Albia went lower, none of C2's cells take it: Old Albia's
+			// own filter, from the foot down, goes over to it; see `above`.)
 			int cx = int(i % sky.mw), cy = int(i / sky.mw);
 			int edge = C1Layer::ceilingEdge(std::min(sky.W - 1, cx * CELL + CELL / 2));
 			if (edge >= 0) {
-				float e = std::min((float)edge, (sky.mh - 1) * CELL + CELL / 2.0f);
+				float e = (float)edge;
 				float t = std::clamp((cy * CELL + CELL / 2.0f - (e - RAMP)) / RAMP, 0.0f, 1.0f);
 				below = t * t * (3 - 2 * t);
 				sh += (under->share[cx] - sh) * below;
@@ -490,29 +509,28 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 		// glow, feathered down past the rock's edge, left a pale band of sky
 		// there at night; and the rock's bottom keeps less of it the nearer
 		// the edge it is)
-		if (i < sky.lit.size() && sh > litShare)
-			sh -= (sh - litShare) * sky.lit[i] * (1.0f - below);
+		if (sh > litShare)
+			sh -= (sh - litShare) * litv * (1.0f - below);
+		eff[i] = sh;
 		for (int ch = 0; ch < 3; ch++)
 			o[i * 4 + ch] = (uint8_t)std::lround(std::clamp(1.0f - sh * (1.0f - c[ch]), 0.0f, 1.0f) * 255);
 		o[i * 4 + 3] = 255;
 	}
 	// developer aid: OPENC2E_DUMP_SKY=file.pgm writes, once, how much of the
 	// day's and night's colour each 8 px cell takes (0 none, 255 all), after
-	// lamp-lit rooms (a greyscale PGM, one pixel a cell)
+	// lamp-lit rooms (a greyscale PGM, one pixel a cell); Old Albia's own,
+	// under the map, to file.pgm.under.pgm
 	if (static const char* dump = devenv("OPENC2E_DUMP_SKY"); dump && !sky.share.empty()) {
-		static bool dumped = false;
-		if (!dumped) {
-			dumped = true;
-			if (FILE* f = fopen(dump, "wb")) {
+		static bool dumped[2] = {false, false};
+		if (!dumped[above ? 1 : 0]) {
+			dumped[above ? 1 : 0] = true;
+			std::string name = std::string(dump) + (above ? ".under.pgm" : "");
+			if (FILE* f = fopen(name.c_str(), "wb")) {
 				fprintf(f, "P5\n%d %d\n255\n", sky.mw, sky.mh);
-				for (size_t i = 0; i < sky.share.size(); i++) {
-					float sh = sky.share[i];
-					if (i < sky.lit.size() && sh > litShare)
-						sh -= (sh - litShare) * sky.lit[i];
-					fputc((int)std::lround(std::clamp(sh, 0.0f, 1.0f) * 255), f);
-				}
+				for (size_t i = 0; i < sky.share.size(); i++)
+					fputc((int)std::lround(std::clamp(eff[i], 0.0f, 1.0f) * 255), f);
 				fclose(f);
-				fmt::print("* Sky share map ({}x{} cells of {} px) written to {}\n", sky.mw, sky.mh, CELL, dump);
+				fmt::print("* Sky share map ({}x{} cells of {} px) written to {}\n", sky.mw, sky.mh, CELL, name);
 			}
 		}
 	}
@@ -648,8 +666,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 		for (int ch = 0; ch < 3; ch++)
 			if (std::fabs(c[ch] - under->shown[ch]) > 0.5f / 255)
 				redo = true;
-		if (redo)
-			makeFilter(*under, c);
+		if (redo || changed)
+			makeFilter(*under, c, nullptr, &sky);
 	}
 
 	RenderOptions opt;

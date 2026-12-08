@@ -42,60 +42,60 @@ enum 2 15 0 doif spcs ge 414 doif spcs le 420 kill targ endi endi next
 enum 2 16 407 kill targ next
 enum 2 21 230 kill targ next
 doif c1ly eq 3
-  inst new: simp y022 2 0 0 0 setv cls2 2 4 410 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4350 setv ov06 3258 mvto 4350 3258 slow
-  inst new: simp y022 2 3 0 0 setv cls2 2 4 411 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 5362 setv ov06 3274 mvto 5362 3274 slow
-  inst new: simp y022 2 6 0 0 setv cls2 2 4 412 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 1667 setv ov06 2943 mvto 1667 2943 slow
-  inst new: simp y022 2 12 0 0 setv cls2 2 4 413 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4650 setv ov06 3273 mvto 4650 3273 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5770 setv ov06 2902 mvto 5770 2902 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5789 setv ov06 2902 mvto 5789 2902 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5767 setv ov06 2902 mvto 5767 2902 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 4698 setv ov06 2902 mvto 4698 2902 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1673 setv ov06 3473 mvto 1673 3473 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1390 setv ov06 3163 mvto 1390 3163 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 784 setv ov06 2810 mvto 784 2810 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2602 setv ov06 3114 mvto 2602 3114 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2663 setv ov06 3303 mvto 2663 3303 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2652 setv ov06 3303 mvto 2652 3303 slow
-  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2960 setv ov06 3246 mvto 2960 3246 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 5751 setv ov06 2901 mvto 5751 2901 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 5778 setv ov06 2901 mvto 5778 2901 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2221 setv ov06 2964 mvto 2221 2964 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2279 setv ov06 2972 mvto 2279 2972 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2928 setv ov06 3249 mvto 2928 3249 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 3860 setv ov06 3257 mvto 3860 3257 slow
-  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 4608 setv ov06 2901 mvto 4608 2901 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3303 mvto 3706 3303 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3304 mvto 3684 3304 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3304 mvto 3663 3304 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3304 mvto 3643 3304 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3298 mvto 3475 3298 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3299 mvto 3456 3299 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3299 mvto 3438 3299 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3299 mvto 3412 3299 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3280 mvto 4094 3280 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3266 mvto 4059 3266 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3231 mvto 4122 3231 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3265 mvto 4160 3265 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3231 mvto 4161 3231 slow
-  inst new: simp y033 4 4 750 0 setv cls2 2 7 405 setv attr 195 bhvr 0 112 pose 1 setv ov05 2838 setv ov06 3227 mvto 2838 3227 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 5145 setv ov06 3205 mvto 5145 3205 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1757 setv ov06 3481 mvto 1757 3481 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1992 setv ov06 3401 mvto 1992 3401 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1972 setv ov06 3401 mvto 1972 3401 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1953 setv ov06 3401 mvto 1953 3401 slow
-  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1934 setv ov06 3401 mvto 1934 3401 slow
-  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2296 setv ov06 2909 mvto 2296 2909 slow
-  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2344 setv ov06 2909 mvto 2344 2909 slow
-  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2259 setv ov06 2907 mvto 2259 2907 slow
-  inst new: simp y033 4 8 50 0 setv cls2 2 8 408 setv attr 0 bhvr 0 0 tick 50 pose 0 setv ov05 1710 setv ov06 3404 mvto 1710 3404 slow
-  inst new: simp y012 10 0 100 0 setv cls2 2 8 409 setv attr 4 bhvr 1 1 pose 0 setv ov05 7162 setv ov06 2748 mvto 7162 2748 slow
-  inst new: simp y004 2 0 0 0 setv cls2 2 15 414 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4491 setv ov06 3257 mvto 4491 3257 slow
-  inst new: simp y004 2 3 0 0 setv cls2 2 15 415 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6073 setv ov06 2880 mvto 6073 2880 slow
-  inst new: simp y004 2 6 0 0 setv cls2 2 15 416 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6096 setv ov06 3016 mvto 6096 3016 slow
-  inst new: simp y004 2 9 0 0 setv cls2 2 15 417 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 7553 setv ov06 3005 mvto 7553 3005 slow
-  inst new: simp y041 2 0 0 0 setv cls2 2 15 418 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6019 setv ov06 3484 mvto 6019 3484 slow
-  inst new: simp y022 2 9 0 0 setv cls2 2 15 419 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4206 setv ov06 3268 mvto 4206 3268 slow
-  inst new: simp y022 2 15 0 0 setv cls2 2 15 420 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 1441 setv ov06 2936 mvto 1441 2936 slow
+  inst new: simp y022 2 0 0 0 setv cls2 2 4 410 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4350 setv ov06 3358 mvto 4350 3358 slow
+  inst new: simp y022 2 3 0 0 setv cls2 2 4 411 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 5362 setv ov06 3374 mvto 5362 3374 slow
+  inst new: simp y022 2 6 0 0 setv cls2 2 4 412 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 1667 setv ov06 3043 mvto 1667 3043 slow
+  inst new: simp y022 2 12 0 0 setv cls2 2 4 413 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4650 setv ov06 3373 mvto 4650 3373 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5770 setv ov06 3002 mvto 5770 3002 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5789 setv ov06 3002 mvto 5789 3002 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5767 setv ov06 3002 mvto 5767 3002 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 4698 setv ov06 3002 mvto 4698 3002 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1673 setv ov06 3573 mvto 1673 3573 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1390 setv ov06 3263 mvto 1390 3263 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 784 setv ov06 2910 mvto 784 2910 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2602 setv ov06 3214 mvto 2602 3214 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2663 setv ov06 3403 mvto 2663 3403 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2652 setv ov06 3403 mvto 2652 3403 slow
+  inst new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2960 setv ov06 3346 mvto 2960 3346 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 5751 setv ov06 3001 mvto 5751 3001 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 5778 setv ov06 3001 mvto 5778 3001 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2221 setv ov06 3064 mvto 2221 3064 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2279 setv ov06 3072 mvto 2279 3072 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2928 setv ov06 3349 mvto 2928 3349 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 3860 setv ov06 3357 mvto 3860 3357 slow
+  inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 4608 setv ov06 3001 mvto 4608 3001 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3403 mvto 3706 3403 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3404 mvto 3684 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3404 mvto 3663 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3404 mvto 3643 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3398 mvto 3475 3398 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 slow
+  inst new: simp y033 4 4 750 0 setv cls2 2 7 405 setv attr 195 bhvr 0 112 pose 1 setv ov05 2838 setv ov06 3327 mvto 2838 3327 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 5145 setv ov06 3305 mvto 5145 3305 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1757 setv ov06 3581 mvto 1757 3581 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1992 setv ov06 3501 mvto 1992 3501 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1972 setv ov06 3501 mvto 1972 3501 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1953 setv ov06 3501 mvto 1953 3501 slow
+  inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1934 setv ov06 3501 mvto 1934 3501 slow
+  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2296 setv ov06 3009 mvto 2296 3009 slow
+  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2344 setv ov06 3009 mvto 2344 3009 slow
+  inst new: simp y023 10 0 1 0 setv cls2 2 16 407 setv attr 4 bhvr 0 1 pose 3 setv ov05 2259 setv ov06 3007 mvto 2259 3007 slow
+  inst new: simp y033 4 8 50 0 setv cls2 2 8 408 setv attr 0 bhvr 0 0 tick 50 pose 0 setv ov05 1710 setv ov06 3504 mvto 1710 3504 slow
+  inst new: simp y012 10 0 100 0 setv cls2 2 8 409 setv attr 4 bhvr 1 1 pose 0 setv ov05 7162 setv ov06 2848 mvto 7162 2848 slow
+  inst new: simp y004 2 0 0 0 setv cls2 2 15 414 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4491 setv ov06 3357 mvto 4491 3357 slow
+  inst new: simp y004 2 3 0 0 setv cls2 2 15 415 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6073 setv ov06 2980 mvto 6073 2980 slow
+  inst new: simp y004 2 6 0 0 setv cls2 2 15 416 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6096 setv ov06 3116 mvto 6096 3116 slow
+  inst new: simp y004 2 9 0 0 setv cls2 2 15 417 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 7553 setv ov06 3105 mvto 7553 3105 slow
+  inst new: simp y041 2 0 0 0 setv cls2 2 15 418 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 6019 setv ov06 3584 mvto 6019 3584 slow
+  inst new: simp y022 2 9 0 0 setv cls2 2 15 419 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 4206 setv ov06 3368 mvto 4206 3368 slow
+  inst new: simp y022 2 15 0 0 setv cls2 2 15 420 setv attr 64 bhvr 0 80 tick 250 pose 0 setv ov05 1441 setv ov06 3036 mvto 1441 3036 slow
   inst new: simp blnk 1 0 0 0 setv cls2 2 21 230 setv attr 16 mvto 4000 2500 tick 300 slow
 endi
 
@@ -104,38 +104,38 @@ scrp 2 21 230 9
   * cheese back on its shelves, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 401 lt 11
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5770 doif ov06 eq 2902 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5770 setv ov06 2902 mvto 5770 2902 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5789 doif ov06 eq 2902 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5789 setv ov06 2902 mvto 5789 2902 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5767 doif ov06 eq 2902 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5767 setv ov06 2902 mvto 5767 2902 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 4698 doif ov06 eq 2902 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 4698 setv ov06 2902 mvto 4698 2902 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 1673 doif ov06 eq 3473 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1673 setv ov06 3473 mvto 1673 3473 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 1390 doif ov06 eq 3163 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1390 setv ov06 3163 mvto 1390 3163 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 784 doif ov06 eq 2810 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 784 setv ov06 2810 mvto 784 2810 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2602 doif ov06 eq 3114 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2602 setv ov06 3114 mvto 2602 3114 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2663 doif ov06 eq 3303 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2663 setv ov06 3303 mvto 2663 3303 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2652 doif ov06 eq 3303 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2652 setv ov06 3303 mvto 2652 3303 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2960 doif ov06 eq 3246 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2960 setv ov06 3246 mvto 2960 3246 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5770 doif ov06 eq 3002 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5770 setv ov06 3002 mvto 5770 3002 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5789 doif ov06 eq 3002 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5789 setv ov06 3002 mvto 5789 3002 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 5767 doif ov06 eq 3002 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 5767 setv ov06 3002 mvto 5767 3002 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 4698 doif ov06 eq 3002 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 4698 setv ov06 3002 mvto 4698 3002 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 1673 doif ov06 eq 3573 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1673 setv ov06 3573 mvto 1673 3573 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 1390 doif ov06 eq 3263 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 1390 setv ov06 3263 mvto 1390 3263 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 784 doif ov06 eq 2910 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 784 setv ov06 2910 mvto 784 2910 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2602 doif ov06 eq 3214 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2602 setv ov06 3214 mvto 2602 3214 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2663 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2663 setv ov06 3403 mvto 2663 3403 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2652 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2652 setv ov06 3403 mvto 2652 3403 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 401 doif ov05 eq 2960 doif ov06 eq 3346 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 3 750 0 setv cls2 2 6 401 setv attr 195 bhvr 0 112 pose 2 setv ov05 2960 setv ov06 3346 mvto 2960 3346 targ ownr setv var9 1 endi endi
   endi
   * a lemon on the tree, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 404 lt 5
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4094 doif ov06 eq 3280 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3280 mvto 4094 3280 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4059 doif ov06 eq 3266 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3266 mvto 4059 3266 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4122 doif ov06 eq 3231 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3231 mvto 4122 3231 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4160 doif ov06 eq 3265 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3265 mvto 4160 3265 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4161 doif ov06 eq 3231 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3231 mvto 4161 3231 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4094 doif ov06 eq 3380 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4059 doif ov06 eq 3366 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4122 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4160 doif ov06 eq 3365 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4161 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 targ ownr setv var9 1 endi endi
   endi
   * a carrot sown in the patch, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 403 lt 8
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3706 doif ov06 eq 3303 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3303 mvto 3706 3303 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3684 doif ov06 eq 3304 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3304 mvto 3684 3304 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3663 doif ov06 eq 3304 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3304 mvto 3663 3304 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3643 doif ov06 eq 3304 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3304 mvto 3643 3304 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3475 doif ov06 eq 3298 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3298 mvto 3475 3298 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3456 doif ov06 eq 3299 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3299 mvto 3456 3299 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3438 doif ov06 eq 3299 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3299 mvto 3438 3299 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3412 doif ov06 eq 3299 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3299 mvto 3412 3299 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3706 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3403 mvto 3706 3403 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3684 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3404 mvto 3684 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3663 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3404 mvto 3663 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3643 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3404 mvto 3643 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3475 doif ov06 eq 3398 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3398 mvto 3475 3398 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3456 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3399 mvto 3456 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3438 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3399 mvto 3438 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3412 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3399 mvto 3412 3399 targ ownr setv var9 1 endi endi
   endi
 endm
 

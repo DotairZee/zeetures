@@ -42,7 +42,7 @@ doif c1ly eq 3
   setv attr 88
   bhvr 0 0
   setv ov01 0 setv ov02 0
-  mvto 2260 3135
+  mvto 2260 3235
   tick 200
   slow
 endi

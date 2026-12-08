@@ -48,6 +48,9 @@ void letGo(Agent* a);
 void reset();
 void save(std::ostream& out);
 void readLine(const std::string& key, std::istringstream& l);
+// (C1Layer, a world saved before Old Albia went lower: everything it keeps
+// at or below world y y0 moves down by dy, before afterAdditions)
+void shiftBelow(float y0, float dy);
 // once a load, after the Additions and the layer under the map have run
 void afterAdditions();
 

@@ -45,19 +45,19 @@ enum 2 13 403 kill targ next
 enum 3 8 404 kill targ next
 enum 3 6 0 doif spcs ge 405 doif spcs le 409 kill targ endi endi next
 doif c1ly eq 3
-  inst new: bkbd y010 70 0 0 8454016 4227136 11 16 setv cls2 3 3 401 new: part 0 0 0 0 0 new: part 1 25 27 0 1 new: part 2 0 100 65 1 new: part 3 82 50 68 1 part 0 pose 0 part 1 base 61 part 1 pose 1 part 2 pose 0 part 3 pose 0 part 0 spot 0 0 0 120 131 knob 3 0 bbd: vocb 0 9 1 bbd: vocb 1 75 1 bbd: vocb 2 1 3 bbd: vocb 5 73 2 bbd: vocb 7 4 4 bbd: vocb 11 76 1 bbd: vocb 12 10 2 setv attr 4 bhvr 1 3 setv ov00 0 mvto 2673 3007 slow
-  inst new: comp y001 26 0 0 setv cls2 3 4 402 new: part 0 0 0 0 0 new: part 1 25 0 4 1 new: part 2 0 43 1 4000 new: part 3 40 27 12 2 part 0 pose 0 part 1 pose 0 part 2 pose 0 part 3 pose 0 part 0 spot 0 50 25 134 46 spot 1 6 49 43 78 spot 2 50 74 134 114 knob 3 0 knob 4 1 knob 5 2 setv attr 4 bhvr 1 7 mvto 1889 3053 slow
-  inst new: simp zc1v 2 0 3 0 setv cls2 2 21 213 setv attr 0 pose 0 mvto 1929 3080 slow
-  inst new: comp y007 9 0 0 setv cls2 2 13 403 new: part 0 0 0 0 1 new: part 1 28 29 2 0 part 0 pose 1 part 1 pose 6 part 0 spot 0 70 40 150 80 knob 3 0 setv attr 4 bhvr 1 1 mvto 597 2871 slow
-  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 3965 3198 slow
-  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 2848 3004 slow
-  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 1135 2856 slow
-  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 7699 2722 slow
-  inst new: vhcl y005 10 0 setv cls2 3 6 405 new: part 0 0 0 0 0 new: part 1 8 61 6 210 new: part 2 136 61 8 211 new: part 3 0 0 0 200 part 0 pose 0 part 1 pose 0 part 2 pose 0 part 3 pose 0 part 0 spot 0 6 61 27 79 spot 1 136 62 155 78 knob 3 1 knob 4 0 cabp 1500 cabn 43 2 119 106 setv attr 4 bhvr 1 3 part 1 pose 0 part 2 pose 0 part 3 pose 0 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 6395 2989 tick 1 slow
-  inst new: vhcl y058 22 0 setv cls2 3 6 406 new: part 0 0 0 0 2000 new: part 1 99 4 1 1500 new: part 2 53 145 4 2100 new: part 3 137 145 10 2100 new: part 4 84 77 16 0 new: part 5 34 103 17 2010 new: part 6 172 103 17 2010 new: part 7 140 120 20 2020 part 0 pose 0 part 1 pose 0 part 2 pose 4 part 3 pose 0 part 4 pose 0 part 5 pose 0 part 6 pose 2 part 7 pose 0 part 0 spot 0 1 70 50 140 spot 1 146 70 195 140 knob 3 1 knob 4 0 cabp 1990 cabn 40 70 155 160 setv attr 4 bhvr 1 3 part 1 pose 2 part 2 pose 0 part 3 pose 0 part 5 pose 0 part 6 pose 0 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 6144 3199 tick 1 slow
-  inst new: vhcl y008 9 0 setv cls2 3 6 407 new: part 0 0 0 0 19 new: part 1 0 0 0 0 part 0 pose 8 part 1 pose 0 part 0 spot 0 1 72 30 92 spot 1 45 72 74 92 knob 3 0 knob 4 1 cabp 1500 cabn 1 1 70 91 setv attr 4 bhvr 1 3 part 0 pose 8 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 711 3394 tick 1 slow
-  inst new: vhcl y064 5 0 setv cls2 3 6 408 new: part 0 0 0 0 100 new: part 1 8 136 1 110 new: part 2 77 136 3 110 part 0 pose 0 part 1 pose 1 part 2 pose 0 part 0 spot 0 4 51 22 149 spot 1 73 51 91 149 knob 3 0 knob 4 1 cabp 1500 cabn 17 1 84 124 setv attr 4 bhvr 1 3 part 1 pose 1 part 2 pose 1 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 1430 3061 tick 1 slow
-  inst new: vhcl y064 5 0 setv cls2 3 6 409 new: part 0 0 0 0 100 new: part 1 8 136 1 110 new: part 2 77 136 3 110 part 0 pose 0 part 1 pose 0 part 2 pose 1 part 0 spot 0 4 51 22 149 spot 1 73 51 91 149 knob 3 0 knob 4 1 cabp 1500 cabn 17 1 84 124 setv attr 4 bhvr 1 3 part 1 pose 1 part 2 pose 1 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 3070 3373 tick 1 slow
+  inst new: bkbd y010 70 0 0 8454016 4227136 11 16 setv cls2 3 3 401 new: part 0 0 0 0 0 new: part 1 25 27 0 1 new: part 2 0 100 65 1 new: part 3 82 50 68 1 part 0 pose 0 part 1 base 61 part 1 pose 1 part 2 pose 0 part 3 pose 0 part 0 spot 0 0 0 120 131 knob 3 0 bbd: vocb 0 9 1 bbd: vocb 1 75 1 bbd: vocb 2 1 3 bbd: vocb 5 73 2 bbd: vocb 7 4 4 bbd: vocb 11 76 1 bbd: vocb 12 10 2 setv attr 4 bhvr 1 3 setv ov00 0 mvto 2673 3107 slow
+  inst new: comp y001 26 0 0 setv cls2 3 4 402 new: part 0 0 0 0 0 new: part 1 25 0 4 1 new: part 2 0 43 1 4000 new: part 3 40 27 12 2 part 0 pose 0 part 1 pose 0 part 2 pose 0 part 3 pose 0 part 0 spot 0 50 25 134 46 spot 1 6 49 43 78 spot 2 50 74 134 114 knob 3 0 knob 4 1 knob 5 2 setv attr 4 bhvr 1 7 mvto 1889 3153 slow
+  inst new: simp zc1v 2 0 3 0 setv cls2 2 21 213 setv attr 0 pose 0 mvto 1929 3180 slow
+  inst new: comp y007 9 0 0 setv cls2 2 13 403 new: part 0 0 0 0 1 new: part 1 28 29 2 0 part 0 pose 1 part 1 pose 6 part 0 spot 0 70 40 150 80 knob 3 0 setv attr 4 bhvr 1 1 mvto 597 2971 slow
+  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 3965 3298 slow
+  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 2848 3104 slow
+  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 1135 2956 slow
+  inst new: vhcl y061 22 0 setv cls2 3 8 404 new: part 0 0 0 0 0 new: part 1 0 29 11 7000 part 0 pose 0 part 1 pose 0 part 0 spot 0 68 70 83 85 knob 3 0 cabp 3000 cabn 5 80 70 122 setv attr 4 bhvr 1 3 mvto 7699 2822 slow
+  inst new: vhcl y005 10 0 setv cls2 3 6 405 new: part 0 0 0 0 0 new: part 1 8 61 6 210 new: part 2 136 61 8 211 new: part 3 0 0 0 200 part 0 pose 0 part 1 pose 0 part 2 pose 0 part 3 pose 0 part 0 spot 0 6 61 27 79 spot 1 136 62 155 78 knob 3 1 knob 4 0 cabp 1500 cabn 43 2 119 106 setv attr 4 bhvr 1 3 part 1 pose 0 part 2 pose 0 part 3 pose 0 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 6395 3089 tick 1 slow
+  inst new: vhcl y058 22 0 setv cls2 3 6 406 new: part 0 0 0 0 2000 new: part 1 99 4 1 1500 new: part 2 53 145 4 2100 new: part 3 137 145 10 2100 new: part 4 84 77 16 0 new: part 5 34 103 17 2010 new: part 6 172 103 17 2010 new: part 7 140 120 20 2020 part 0 pose 0 part 1 pose 0 part 2 pose 4 part 3 pose 0 part 4 pose 0 part 5 pose 0 part 6 pose 2 part 7 pose 0 part 0 spot 0 1 70 50 140 spot 1 146 70 195 140 knob 3 1 knob 4 0 cabp 1990 cabn 40 70 155 160 setv attr 4 bhvr 1 3 part 1 pose 2 part 2 pose 0 part 3 pose 0 part 5 pose 0 part 6 pose 0 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 6144 3299 tick 1 slow
+  inst new: vhcl y008 9 0 setv cls2 3 6 407 new: part 0 0 0 0 19 new: part 1 0 0 0 0 part 0 pose 8 part 1 pose 0 part 0 spot 0 1 72 30 92 spot 1 45 72 74 92 knob 3 0 knob 4 1 cabp 1500 cabn 1 1 70 91 setv attr 4 bhvr 1 3 part 0 pose 8 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 711 3494 tick 1 slow
+  inst new: vhcl y064 5 0 setv cls2 3 6 408 new: part 0 0 0 0 100 new: part 1 8 136 1 110 new: part 2 77 136 3 110 part 0 pose 0 part 1 pose 1 part 2 pose 0 part 0 spot 0 4 51 22 149 spot 1 73 51 91 149 knob 3 0 knob 4 1 cabp 1500 cabn 17 1 84 124 setv attr 4 bhvr 1 3 part 1 pose 1 part 2 pose 1 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 1430 3161 tick 1 slow
+  inst new: vhcl y064 5 0 setv cls2 3 6 409 new: part 0 0 0 0 100 new: part 1 8 136 1 110 new: part 2 77 136 3 110 part 0 pose 0 part 1 pose 0 part 2 pose 1 part 0 spot 0 4 51 22 149 spot 1 73 51 91 149 knob 3 0 knob 4 1 cabp 1500 cabn 17 1 84 124 setv attr 4 bhvr 1 3 part 1 pose 1 part 2 pose 1 setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0 mvto 3070 3473 tick 1 slow
 endi
 
 * ---- the computer (after C2's own, with C1's fourteen words)
@@ -181,10 +181,10 @@ scrp 3 8 404 200
   gpas
   snde telb snde tele
   part 0 anim [123456] part 1 anim [123456] over
-  doif posl ge -1 doif posl lt 1500 tele 7730 2727 endi endi
-  doif posl ge 1500 doif posl lt 3000 tele 3992 3197 endi endi
-  doif posl ge 3000 doif posl lt 5000 tele 2880 3008 endi endi
-  doif posl ge 5000 doif posl lt 99999 tele 1180 2864 endi endi
+  doif posl ge -1 doif posl lt 1500 tele 7730 2827 endi endi
+  doif posl ge 1500 doif posl lt 3000 tele 3992 3297 endi endi
+  doif posl ge 3000 doif posl lt 5000 tele 2880 3108 endi endi
+  doif posl ge 5000 doif posl lt 99999 tele 1180 2964 endi endi
   part 0 anim [67890] part 1 anim [67890]
 endm
 
@@ -232,9 +232,9 @@ scrp 3 6 405 9
   * last leg no faster than lets it stop in what is left, 3 px a tick less
   * each tick, as c1-lifts.txt
   doif ov02 eq 2
-    doif ov01 eq 0 doif ov03 eq 0 setv var0 6395 setv var1 2989 endi endi
+    doif ov01 eq 0 doif ov03 eq 0 setv var0 6395 setv var1 3089 endi endi
     doif ov01 eq 0 setv var2 1 endi
-    doif ov01 eq 1 doif ov03 eq 0 setv var0 7170 setv var1 2989 endi endi
+    doif ov01 eq 1 doif ov03 eq 0 setv var0 7170 setv var1 3089 endi endi
     doif ov01 eq 1 setv var2 1 endi
     setv var3 var0 subv var3 posl
     doif var3 gt 4176 subv var3 8352 endi
@@ -272,7 +272,7 @@ scrp 3 6 405 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         fade snde pade
         dpas
-        setv var8 3064 doif ov00 eq 1 setv var8 3063 endi
+        setv var8 3164 doif ov00 eq 1 setv var8 3163 endi
         setv var6 posl addv var6 43 setv var7 posl addv var7 119 setv var4 post addv var4 2 setv var5 post addv var5 106 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
@@ -330,13 +330,13 @@ scrp 3 6 406 9
   * last leg no faster than lets it stop in what is left, 3 px a tick less
   * each tick, as c1-lifts.txt
   doif ov02 eq 2
-    doif ov01 eq 0 doif ov03 eq 0 setv var0 7121 setv var1 3341 endi endi
-    doif ov01 eq 0 doif ov03 eq 1 setv var0 6144 setv var1 3341 endi endi
-    doif ov01 eq 0 doif ov03 eq 2 setv var0 6144 setv var1 3199 endi endi
+    doif ov01 eq 0 doif ov03 eq 0 setv var0 7121 setv var1 3441 endi endi
+    doif ov01 eq 0 doif ov03 eq 1 setv var0 6144 setv var1 3441 endi endi
+    doif ov01 eq 0 doif ov03 eq 2 setv var0 6144 setv var1 3299 endi endi
     doif ov01 eq 0 setv var2 3 endi
-    doif ov01 eq 1 doif ov03 eq 0 setv var0 6144 setv var1 3341 endi endi
-    doif ov01 eq 1 doif ov03 eq 1 setv var0 7121 setv var1 3341 endi endi
-    doif ov01 eq 1 doif ov03 eq 2 setv var0 7121 setv var1 3169 endi endi
+    doif ov01 eq 1 doif ov03 eq 0 setv var0 6144 setv var1 3441 endi endi
+    doif ov01 eq 1 doif ov03 eq 1 setv var0 7121 setv var1 3441 endi endi
+    doif ov01 eq 1 doif ov03 eq 2 setv var0 7121 setv var1 3269 endi endi
     doif ov01 eq 1 setv var2 3 endi
     setv var3 var0 subv var3 posl
     doif var3 gt 4176 subv var3 8352 endi
@@ -374,7 +374,7 @@ scrp 3 6 406 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
-        setv var8 3327 doif ov00 eq 1 setv var8 3284 endi
+        setv var8 3427 doif ov00 eq 1 setv var8 3384 endi
         setv var6 posl addv var6 40 setv var7 posl addv var7 155 setv var4 post addv var4 70 setv var5 post addv var5 160 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
@@ -432,9 +432,9 @@ scrp 3 6 407 9
   * last leg no faster than lets it stop in what is left, 3 px a tick less
   * each tick, as c1-lifts.txt
   doif ov02 eq 2
-    doif ov01 eq 0 doif ov03 eq 0 setv var0 711 setv var1 3394 endi endi
+    doif ov01 eq 0 doif ov03 eq 0 setv var0 711 setv var1 3494 endi endi
     doif ov01 eq 0 setv var2 1 endi
-    doif ov01 eq 1 doif ov03 eq 0 setv var0 7999 setv var1 3394 endi endi
+    doif ov01 eq 1 doif ov03 eq 0 setv var0 7999 setv var1 3494 endi endi
     doif ov01 eq 1 setv var2 1 endi
     setv var3 var0 subv var3 posl
     doif var3 gt 4176 subv var3 8352 endi
@@ -472,7 +472,7 @@ scrp 3 6 407 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
-        setv var8 3501 doif ov00 eq 1 setv var8 3495 endi
+        setv var8 3601 doif ov00 eq 1 setv var8 3595 endi
         setv var6 posl addv var6 1 setv var7 posl addv var7 70 setv var4 post addv var4 1 setv var5 post addv var5 91 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
@@ -530,9 +530,9 @@ scrp 3 6 408 9
   * last leg no faster than lets it stop in what is left, 3 px a tick less
   * each tick, as c1-lifts.txt
   doif ov02 eq 2
-    doif ov01 eq 0 doif ov03 eq 0 setv var0 1430 setv var1 3061 endi endi
+    doif ov01 eq 0 doif ov03 eq 0 setv var0 1430 setv var1 3161 endi endi
     doif ov01 eq 0 setv var2 1 endi
-    doif ov01 eq 1 doif ov03 eq 0 setv var0 1640 setv var1 3061 endi endi
+    doif ov01 eq 1 doif ov03 eq 0 setv var0 1640 setv var1 3161 endi endi
     doif ov01 eq 1 setv var2 1 endi
     setv var3 var0 subv var3 posl
     doif var3 gt 4176 subv var3 8352 endi
@@ -570,7 +570,7 @@ scrp 3 6 408 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
-        setv var8 3187 doif ov00 eq 1 setv var8 3187 endi
+        setv var8 3287 doif ov00 eq 1 setv var8 3287 endi
         setv var6 posl addv var6 17 setv var7 posl addv var7 84 setv var4 post addv var4 1 setv var5 post addv var5 124 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
@@ -628,9 +628,9 @@ scrp 3 6 409 9
   * last leg no faster than lets it stop in what is left, 3 px a tick less
   * each tick, as c1-lifts.txt
   doif ov02 eq 2
-    doif ov01 eq 0 doif ov03 eq 0 setv var0 3070 setv var1 3373 endi endi
+    doif ov01 eq 0 doif ov03 eq 0 setv var0 3070 setv var1 3473 endi endi
     doif ov01 eq 0 setv var2 1 endi
-    doif ov01 eq 1 doif ov03 eq 0 setv var0 4550 setv var1 3373 endi endi
+    doif ov01 eq 1 doif ov03 eq 0 setv var0 4550 setv var1 3473 endi endi
     doif ov01 eq 1 setv var2 1 endi
     setv var3 var0 subv var3 posl
     doif var3 gt 4176 subv var3 8352 endi
@@ -668,7 +668,7 @@ scrp 3 6 409 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
-        setv var8 3497 doif ov00 eq 1 setv var8 3499 endi
+        setv var8 3597 doif ov00 eq 1 setv var8 3599 endi
         setv var6 posl addv var6 17 setv var7 posl addv var7 84 setv var4 post addv var4 1 setv var5 post addv var5 124 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2

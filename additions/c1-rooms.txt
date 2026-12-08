@@ -1,6 +1,6 @@
 # Rooms for Creatures 1's map under Creatures 2's (C1Layer). Our own layout, measured from
 # C1's room boxes and ground line: room ID TYPE LEFT RIGHT CEIL-L CEIL-R FLOOR-L FLOOR-R DROP
-# (C1 coordinates; the game adds 2400), door ID ID PERM. A walkway's end over a drop or the sea is
+# (C1 coordinates; the game adds 2500, C1Layer::TOP), door ID ID PERM. A walkway's end over a drop or the sea is
 # solid (0), as C1 kept its creatures on its walkways. DROP: where the hand may put things down (C2's
 # drop status: 1 above the floor, 0 never, as in lift shafts).
 room 0 0 701 856 453 453 594 594 1

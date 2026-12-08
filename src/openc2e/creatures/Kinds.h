@@ -116,6 +116,9 @@ void tick(); // each world tick
 void reset(); // at each world load, before the save is read
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
+// (C1Layer, a world saved before Old Albia went lower: hoards at or below
+// world y y0 move down by dy)
+void shiftBelow(float y0, float dy);
 
 // for the Health Kit and Help: what its kind is, and what that means for it
 // ("Bulbous grendel" and its traits), and its fertility now

@@ -421,6 +421,23 @@ static void setFlags(Look& l, int f) {
 	l.stays = f & 2;
 }
 
+void shiftBelow(float y0, float dy) {
+	auto shift = [&](Look& l) {
+		if (l.y >= y0)
+			l.y += dy;
+	};
+	for (auto& m : s_moves) {
+		shift(m.home);
+		shift(m.now);
+		shift(m.target);
+	}
+	for (auto& a : s_history)
+		for (auto& c : a.changes) {
+			shift(c.before);
+			shift(c.after);
+		}
+}
+
 void save(std::ostream& out) {
 	// (an object gone since, eaten or taken away, is left out, and so are
 	// its changes; one not found at a load, e.g. Old Albia's with the layer

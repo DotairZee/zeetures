@@ -11,7 +11,7 @@
 * shaft opens at x 4250-4374 (dark earth, bamboo braces across it); a hatch flips up
 * left of it and a C1 caller rises from it; C1's lift comes up the shaft on
 * pulley ropes, and runs between the bank (its floor at the walking line,
-* y 2255; room 50) and the treehouse deck in C1's map (y 2926).
+* y 2255; room 50) and the treehouse deck in C1's map (y 3026).
 *
 * Owner, 2026-12-04, the opening as it plays now: the ground erupts (clods
 * and dust thrown up) as the crack runs and the shaft opens; bamboo grows
@@ -84,7 +84,7 @@ doif c1ly eq 3
   inst new: simp zc1p 18 0 1396 0 setv cls2 2 21 155 setv attr 0 pose 17 mvto 4292 2050 slow
   inst new: simp zc1r 20 0 1397 0 setv cls2 2 21 156 setv attr 0 pose 19 mvto 4292 2068 slow
   inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 160 setv attr 4 bhvr 1 0 pose 0 mvto 4186 2171 slow
-  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2838 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2938 slow
   inst
   new: vhcl zc1l 7 0
   setv cls2 3 2 160
@@ -213,7 +213,7 @@ scrp 2 21 150 1
   setv ov00 1 setv ov01 0 setv ov02 0 setv ov03 0
   * (rising: the up light, 2, and C2's lift sound looped until it is up)
   part 2 pose 2
-  mvto 4260 2410
+  mvto 4260 2510
   tick 1
   slow
   sndl lft2
@@ -252,7 +252,7 @@ scrp 2 21 150 1
   * rock ceiling's bottom over the shaft and a caller on the deck below
   c1ly 1
   inst new: simp zc1w 1 0 5 0 setv cls2 2 21 161 setv attr 0 mvto 4237 2340 slow
-  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2838 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 161 setv attr 4 bhvr 1 0 pose 0 mvto 4378 2938 slow
 endm
 * The closing (owner, 2026-12-07: Preferences closing Old Albia "plays the
 * animation that created the shaft in the exact reverse, starting with the
@@ -273,7 +273,7 @@ scrp 2 21 150 0
   enum 3 2 160
     dpas
     setv ov02 9 setv ov03 0
-    doif post lt 2400 setv var1 1 endi
+    doif post lt 2500 setv var1 1 endi
   next
   doif var1 eq 1
     enum 3 2 160 part 2 pose 1 sndl lft2 next
@@ -290,7 +290,7 @@ scrp 2 21 150 0
       next
       slow
       wait 1
-    untl var3 ge 2410
+    untl var3 ge 2510
   endi
   enum 3 2 160 kill targ next
   wait 6
@@ -390,8 +390,8 @@ endm
 * The lift: two stops, 0 the bank (its top at 2097, so its floor, 150 px
 * down, is 8 px over the walking line at 2255, its picture's foot on the
 * bank's top: owner, 2026-12-04, it sat a little down in the shaft; riders
-* let out step down onto the bank) and 1 the deck (top 2776, floor on
-* the deck at 2926). Activate 1 takes it down, activate 2 up, gathering
+* let out step down onto the bank) and 1 the deck (top 2876, floor on
+* the deck at 3026). Activate 1 takes it down, activate 2 up, gathering
 * the creatures inside on the way (gpas) and setting them down on arrival
 * (dpas). OV00 the stop it is at (or left), OV01 the stop it is going to,
 * OV02 1 setting off (its timer gathers the riders), 2 moving; OV03 its
@@ -430,7 +430,7 @@ scrp 3 2 160 9
   endi
   doif ov02 eq 2
     setv var0 2097
-    doif ov01 eq 1 setv var0 2776 endi
+    doif ov01 eq 1 setv var0 2876 endi
     setv var1 var0 subv var1 post
     setv var2 var1
     doif var2 lt 0 negv var2 endi

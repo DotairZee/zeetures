@@ -1,10 +1,13 @@
 #include "C1Layer.h"
 
+#include <cstdio>
+
 #include "Additions.h"
 #include "Camera.h"
 #include "EmbeddedFiles.h"
 #include "Engine.h"
 #include "GameFolder.h"
+#include "HandMovable.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "Room.h"
@@ -15,6 +18,7 @@
 #include "CompoundAgent.h"
 #include "caosValue.h"
 #include "common/creaturesImage.h"
+#include "creatures/Kinds.h"
 #include "common/devenv.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/paletteFile.h"
@@ -44,6 +48,11 @@ static bool s_changing = false, s_changingTo = false;
 static unsigned int s_changingSince = 0;
 static bool s_roomsAdded = false; // (this world load's)
 static bool s_swept = false;       // (pushUpFromBelow done in this world; saved)
+// the TOP the world was saved with (C1Layer.h: 2400 before 2026-12-08,
+// when no line said), and whether its layer's objects are being put back
+// from a save made with another
+static int s_savedTop = 2400;
+static bool s_restoreMoved = false;
 static fs::path s_folder;         // (found at each world load)
 static bool s_folderKnown = false;
 
@@ -129,7 +138,7 @@ static void addRooms(MetaRoom* m) {
 			ecologies++;
 		}
 	}
-	m->setBelow(m->belowBackground(), HEIGHT); // (the room grid is made again)
+	m->setBelow(m->belowBackground(), GAP + HEIGHT); // (the room grid is made again)
 	fmt::print("* C1 layer: {} rooms ({} with their ecology) and {} doors\n", rooms, ecologies, doors);
 }
 
@@ -269,7 +278,7 @@ static void pushUpFromBelow() {
 	for (auto& a : world.agents) {
 		if (!a || a->isDying() || a->carriedby || a->invehicle || a.get() == (Agent*)world.hand() || layerClass(a.get()))
 			continue;
-		if (a->y < TOP - 1)
+		if (a->y < MAP_FOOT - 1)
 			continue;
 		float w = (float)a->getWidth(), h = (float)a->getHeight(), cx = a->x + w / 2.0f;
 		// (the nearest place sideways with C2's rooms over it: at the map's
@@ -381,15 +390,13 @@ void setGrendelMother(bool on) {
 // CEILING_Y1, made on the player's machine from their own two backgrounds
 // and our measured numbers (C1LayerCeiling.inc), as the mockup was
 // (~/src/zt-c1-underworld/ceiling/proto.py, which this follows step by
-// step). Drawn over both backgrounds, under everything else.
-static const int CEILING_Y0 = 2340, CEILING_Y1 = 2450;
+// step). Drawn over both backgrounds, under everything else. The edge was
+// measured against C1's top; it moved down with Old Albia (C1Layer.h GAP).
+static const int CEILING_Y0 = 2340, CEILING_Y1 = (int)TOP + 50;
 
-static std::shared_ptr<creaturesImage> s_ceiling; // (made by apply(); null until then)
-static bool s_ceilingShown = false; // (apply(): Old Albia drawn under the map with its ceiling)
-
-int ceilingEdge(int x) {
-	if (!s_ceilingShown)
-		return -1;
+// the world y of the rock's edge at x (the measured line every 8 px, a
+// straight line between, round the wrap)
+static int edgeY(int x) {
 	const int N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
 	x = ((x % 8352) + 8352) % 8352;
 	int i = x / 8, j = (i + 1) % N;
@@ -397,15 +404,297 @@ int ceilingEdge(int x) {
 	return (int)TOP + (int)std::lround(CEILING_EDGE[i] * (1 - t) + CEILING_EDGE[j] * t);
 }
 
+static std::shared_ptr<creaturesImage> s_ceiling; // (made by apply(); null until then)
+static bool s_ceilingShown = false; // (apply(): Old Albia drawn under the map with its ceiling)
+
+int ceilingEdge(int x) {
+	if (!s_ceilingShown)
+		return -1;
+	return edgeY(x);
+}
+
+// The earth under C2's map, from its foot (MAP_FOOT) down to the ceiling's
+// bottom (owner, 2026-12-08: with Old Albia 100 px lower, "fill in with more
+// texture like the earth currently in place--but not mirrored"). Before, the
+// few rows under C2's foot were C2's own earth mirrored; 100 px of mirror
+// showed the stream bed's pools and the like upside down. Now it is quilted
+// (Efros & Freeman 2001) from C2's own bottom earth, rows 2336-2399, as the
+// mockup was (~/src/zt-c1-underworld/ceiling/earth-fill/quilt2.py, which this
+// follows step by step, and which chose the patches):
+// - each source row's mean (over 301 px of plain earth) brought to that of
+//   the bottom 16 rows, so the texture is the same top to bottom;
+// - patches 140 x 64, overlapping 24 px at the sides and 16 at the top,
+//   rows of them staggered by half a step, 72 to a row so the map's wrap
+//   joins too, each from the C2 column C1LayerEarth.inc gives;
+// - each joined to what is there along the seam of least difference (a
+//   dynamic-programming cut), softened a little; the first row joins C2's
+//   own bottom 16 rows the same way, so there is no line at its foot, except
+//   under the stream bed's pools, whose bottoms it leaves whole;
+// - then each column's colour (mean and spread, over 301 px) brought to the
+//   earth just above, fading in over the first 48 rows.
+// Returns RGB rows from world y EARTH_Y (MAP_FOOT less the 16 joined rows)
+// to CEILING_Y1; c2 holds C2's background rows C2_Y to MAP_FOOT.
+#include "C1LayerEarth.inc"
+static const int EARTH_Y = (int)MAP_FOOT - 16, C2_Y = 2280;
+static std::vector<float> s_earth; // (the last made, for zc1w)
+static std::vector<float> makeEarth(const MadeArt::Rgba& c2) {
+	const int W = 8352, PH = 64, PW = 140, OVX = 24, OVY = 16, STX = 116, STY = PH - OVY;
+	const int FH = CEILING_Y1 - (int)MAP_FOOT, ROWS = OVY + FH, H = ROWS + PH, S0 = (int)MAP_FOOT - PH;
+	static_assert(sizeof(EARTH_PATCHES[0]) / sizeof(EARTH_PATCHES[0][0]) == 72, "72 patches a row");
+	const int NROWS = (int)(sizeof(EARTH_PATCHES) / sizeof(EARTH_PATCHES[0]));
+	if ((NROWS - 1) * STY + PH < ROWS)
+		return {};
+	auto at = [&](int x, int y) { return c2.at(x, y - C2_Y); }; // (world rows)
+	// the source, and where it is plain earth
+	std::vector<float> src((size_t)PH * W * 3);
+	std::vector<uint8_t> bad((size_t)PH * W);
+	for (int r = 0; r < PH; r++)
+		for (int x = 0; x < W; x++) {
+			const uint8_t* p = at(x, S0 + r);
+			float R = p[0], G = p[1], B = p[2], lum = (R + G + B) / 3;
+			for (int ch = 0; ch < 3; ch++)
+				src[((size_t)r * W + x) * 3 + ch] = p[ch];
+			// (water, grass, light, lava; and the roots and the waterwheel's
+			// pulley that reach the bottom rows)
+			bool b = B > R + 4 || G > R + 8 || lum > 105 || (R > 120 && R > 2.2f * G);
+			b = b || (x >= 3285 && x < 3360) || (x >= 3470 && x < 3540) || (x >= 3690 && x < 3880);
+			bad[(size_t)r * W + x] = b;
+		}
+	// a weighted mean over 301 px round the wrap
+	auto smooth = [&](const std::vector<double>& v, const std::vector<double>& w) {
+		const int K = 150;
+		std::vector<double> cv(W + 1, 0), cw(W + 1, 0), out(W);
+		for (int x = 0; x < W; x++)
+			cv[x + 1] = cv[x] + v[x] * w[x], cw[x + 1] = cw[x] + w[x];
+		auto sum = [&](const std::vector<double>& c, int lo, int hi) { // (x lo..hi inclusive, round the wrap)
+			double s = 0;
+			while (lo < 0)
+				s += c[W] - c[W + lo], lo = 0; // (wraps at most once)
+			if (hi >= W)
+				s += c[hi - W + 1], hi = W - 1;
+			return s + c[hi + 1] - c[lo];
+		};
+		for (int x = 0; x < W; x++)
+			out[x] = sum(cv, x - K, x + K) / std::max(sum(cw, x - K, x + K), 1e-6);
+		return out;
+	};
+	std::vector<double> v(W), w(W);
+	// each row's mean brought to the bottom 16 rows'
+	std::vector<double> refm[3];
+	for (int ch = 0; ch < 3; ch++) {
+		for (int x = 0; x < W; x++) {
+			double s = 0, n = 0;
+			for (int r = PH - 16; r < PH; r++)
+				if (!bad[(size_t)r * W + x])
+					s += src[((size_t)r * W + x) * 3 + ch], n++;
+			v[x] = s / std::max(n, 1.0), w[x] = n;
+		}
+		auto m = smooth(v, w);
+		refm[ch] = m;
+	}
+	for (int r = 0; r < PH; r++)
+		for (int ch = 0; ch < 3; ch++) {
+			for (int x = 0; x < W; x++)
+				v[x] = src[((size_t)r * W + x) * 3 + ch], w[x] = !bad[(size_t)r * W + x];
+			auto m = smooth(v, w);
+			for (int x = 0; x < W; x++) {
+				float& p = src[((size_t)r * W + x) * 3 + ch];
+				p = std::clamp((float)(p + refm[ch][x] - m[x]), 0.0f, 255.0f);
+			}
+		}
+	std::vector<uint8_t> protect(W, 0); // (the pools' bottoms in C2's last rows)
+	for (int x = 0; x < W; x++)
+		for (int r = PH - OVY; r < PH; r++)
+			protect[x] |= bad[(size_t)r * W + x];
+	// the quilt: C2's own last 16 rows, then the patches
+	std::vector<float> out((size_t)H * W * 3, 0.0f);
+	std::vector<uint8_t> have((size_t)H * W, 0);
+	for (int r = 0; r < OVY; r++)
+		for (int x = 0; x < W; x++) {
+			const uint8_t* p = at(x, EARTH_Y + r);
+			for (int ch = 0; ch < 3; ch++)
+				out[((size_t)r * W + x) * 3 + ch] = p[ch];
+			have[(size_t)r * W + x] = 1;
+		}
+	// the cut of least difference down an overlap h tall and w wide (err[i][j]):
+	// for each row, the first column the new patch keeps
+	auto seam = [](const std::vector<float>& err, int h, int w) {
+		std::vector<float> cost(err);
+		std::vector<int> back((size_t)h * w, 0), cut(h);
+		for (int i = 1; i < h; i++)
+			for (int j = 0; j < w; j++) {
+				int lo = std::max(0, j - 1), hi = std::min(w, j + 2), k = lo;
+				for (int q = lo + 1; q < hi; q++)
+					if (cost[(size_t)(i - 1) * w + q] < cost[(size_t)(i - 1) * w + k])
+						k = q;
+				back[(size_t)i * w + j] = k;
+				cost[(size_t)i * w + j] += cost[(size_t)(i - 1) * w + k];
+			}
+		int k = 0;
+		for (int q = 1; q < w; q++)
+			if (cost[(size_t)(h - 1) * w + q] < cost[(size_t)(h - 1) * w + k])
+				k = q;
+		cut[h - 1] = k;
+		for (int i = h - 1; i > 0; i--)
+			cut[i - 1] = back[(size_t)i * w + cut[i]];
+		return cut;
+	};
+	std::vector<float> err((size_t)PH * PW), mf((size_t)PH * PW), tmp((size_t)PH * PW), e2;
+	for (int k = 0; k < NROWS; k++) {
+		const int ty = k * STY, x0 = (k % 2) * (STX / 2);
+		for (int n = 0; n < 72; n++) {
+			const int tx = x0 + n * STX, sx = EARTH_PATCHES[k][n];
+			if (sx < 0 || sx + PW > W)
+				return {};
+			auto col = [&](int i) { return (tx + i) % W; };
+			bool hvAll = true, left = true, right = true, top = true;
+			for (int r = 0; r < PH; r++)
+				for (int i = 0; i < PW; i++) {
+					size_t ci = (size_t)(ty + r) * W + col(i);
+					float d = 0;
+					for (int ch = 0; ch < 3; ch++) {
+						float q = out[ci * 3 + ch] - src[((size_t)r * W + sx + i) * 3 + ch];
+						d += q * q;
+					}
+					err[(size_t)r * PW + i] = d;
+					bool hv = have[ci];
+					hvAll = hvAll && hv;
+					if (i < OVX && !hv)
+						left = false;
+					if (i >= PW - OVX && !hv)
+						right = false;
+					if (r < OVY && !hv)
+						top = false;
+				}
+			(void)hvAll;
+			std::vector<uint8_t> m((size_t)PH * PW, 1);
+			if (left) {
+				e2.assign((size_t)PH * OVX, 0);
+				for (int r = 0; r < PH; r++)
+					for (int i = 0; i < OVX; i++)
+						e2[(size_t)r * OVX + i] = err[(size_t)r * PW + i];
+				auto c = seam(e2, PH, OVX);
+				for (int r = 0; r < PH; r++)
+					for (int i = 0; i < c[r]; i++)
+						m[(size_t)r * PW + i] = 0;
+			}
+			if (right) { // (the wrap: from the right)
+				e2.assign((size_t)PH * OVX, 0);
+				for (int r = 0; r < PH; r++)
+					for (int i = 0; i < OVX; i++)
+						e2[(size_t)r * OVX + i] = err[(size_t)r * PW + PW - 1 - i];
+				auto c = seam(e2, PH, OVX);
+				for (int r = 0; r < PH; r++)
+					for (int i = PW - c[r]; i < PW; i++)
+						m[(size_t)r * PW + i] = 0;
+			}
+			if (top) {
+				e2.assign((size_t)PW * OVY, 0);
+				for (int i = 0; i < PW; i++)
+					for (int r = 0; r < OVY; r++)
+						e2[(size_t)i * OVY + r] = err[(size_t)r * PW + i];
+				auto c = seam(e2, PW, OVY);
+				for (int i = 0; i < PW; i++) {
+					int cut = ty == 0 && protect[col(i)] ? OVY : c[i];
+					for (int r = 0; r < cut; r++)
+						m[(size_t)r * PW + i] = 0;
+				}
+			}
+			// (the cut softened: twice, each pixel as half itself and an eighth
+			// of each neighbour, the patch's own edge held)
+			for (size_t q = 0; q < mf.size(); q++)
+				mf[q] = m[q];
+			for (int it = 0; it < 2; it++) {
+				for (int r = 0; r < PH; r++)
+					for (int i = 0; i < PW; i++) {
+						auto g = [&](int rr, int ii) { return mf[(size_t)std::clamp(rr, 0, PH - 1) * PW + std::clamp(ii, 0, PW - 1)]; };
+						tmp[(size_t)r * PW + i] = (g(r - 1, i) + g(r + 1, i) + g(r, i - 1) + g(r, i + 1) + g(r, i) * 4) / 8;
+					}
+				mf.swap(tmp);
+			}
+			for (int r = 0; r < PH; r++)
+				for (int i = 0; i < PW; i++) {
+					size_t ci = (size_t)(ty + r) * W + col(i);
+					float a = have[ci] ? mf[(size_t)r * PW + i] : 1.0f;
+					for (int ch = 0; ch < 3; ch++) {
+						float& o = out[ci * 3 + ch];
+						o = o * (1 - a) + src[((size_t)r * W + sx + i) * 3 + ch] * a;
+					}
+					have[ci] = 1;
+				}
+		}
+	}
+	out.resize((size_t)ROWS * W * 3);
+	// each column's colour brought to the earth just above (C2's last 32
+	// rows, plain earth only), fading in from the foot over 48 rows
+	std::vector<double> tm[3], ts[3], fm[3], fs[3];
+	for (int ch = 0; ch < 3; ch++) {
+		std::vector<double> m1(W), m2(W), cnt(W), ones(W, 1.0), f1(W), f2(W);
+		for (int x = 0; x < W; x++) {
+			double s = 0, s2 = 0, n = 0;
+			for (int r = PH - 32; r < PH; r++)
+				if (!bad[(size_t)r * W + x]) {
+					double q = src[((size_t)r * W + x) * 3 + ch];
+					s += q, s2 += q * q, n++;
+				}
+			m1[x] = s / std::max(n, 1.0), m2[x] = s2 / std::max(n, 1.0), cnt[x] = n;
+			double a = 0, a2 = 0;
+			for (int r = OVY; r < OVY + 40; r++) {
+				double q = out[((size_t)r * W + x) * 3 + ch];
+				a += q, a2 += q * q;
+			}
+			f1[x] = a / 40, f2[x] = a2 / 40;
+		}
+		tm[ch] = smooth(m1, cnt);
+		ts[ch] = smooth(m2, cnt);
+		fm[ch] = smooth(f1, ones);
+		fs[ch] = smooth(f2, ones);
+		for (int x = 0; x < W; x++) {
+			ts[ch][x] = std::sqrt(std::max(ts[ch][x] - tm[ch][x] * tm[ch][x], 1.0));
+			fs[ch][x] = std::sqrt(std::max(fs[ch][x] - fm[ch][x] * fm[ch][x], 1.0));
+		}
+	}
+	for (int r = 0; r < ROWS; r++) {
+		float t = std::clamp((r - OVY) / 48.0f, 0.0f, 1.0f);
+		t = t * t * (3 - 2 * t);
+		if (t <= 0)
+			continue;
+		for (int x = 0; x < W; x++)
+			for (int ch = 0; ch < 3; ch++) {
+				float& o = out[((size_t)r * W + x) * 3 + ch];
+				double gain = std::clamp(ts[ch][x] / fs[ch][x], 0.6, 1.6);
+				double corr = (o - fm[ch][x]) * gain + tm[ch][x];
+				o = std::clamp((float)(o * (1 - t) + corr * t), 0.0f, 255.0f);
+			}
+	}
+	// (developer aid: OPENC2E_DUMP_EARTH=file writes it, raw RGB 8352 wide
+	// from EARTH_Y, to compare with the mockup's)
+	if (const char* f = devenv("OPENC2E_DUMP_EARTH")) {
+		std::vector<uint8_t> bytes(out.size());
+		for (size_t q = 0; q < out.size(); q++)
+			bytes[q] = (uint8_t)out[q];
+		if (FILE* fp = fopen(f, "wb")) {
+			fwrite(bytes.data(), 1, bytes.size(), fp);
+			fclose(fp);
+		}
+	}
+	return out;
+}
+
 static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 	const int W = 8352, H = CEILING_Y1 - CEILING_Y0, T = (int)TOP;
-	MadeArt::Rgba c2 = MadeArt::backgroundRegion(0, 2280, W, T); // (rows 2280-2399)
-	if (!c2.w || c1.width != (unsigned)W || c1.height < 100 || c1.format != if_index8 || !c1.palette)
+	MadeArt::Rgba c2 = MadeArt::backgroundRegion(0, C2_Y, W, MAP_FOOT); // (rows 2280-2399)
+	if (!c2.w || c1.width != (unsigned)W || c1.height != GAP + HEIGHT || c1.format != if_index8 || !c1.palette)
 		return {};
+	// (C1's picture comes GAP rows down: loadBackground)
 	auto C1px = [&](int x, int y, float* out) {
-		const Color& c = c1.palette[c1.data[(size_t)y * W + x]];
+		const Color& c = c1.palette[c1.data[(size_t)(y + GAP) * W + x]];
 		out[0] = c.r, out[1] = c.g, out[2] = c.b;
 	};
+	std::vector<float> fill = makeEarth(c2);
+	if (fill.empty())
+		return {};
+	s_earth = fill;
 	std::vector<float> earth((size_t)H * W * 3), out, c1rows((size_t)H * W * 3);
 	std::vector<int> edge(W);
 	// C1's sky (blue, or pale cloud)
@@ -433,20 +722,20 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 				for (int d = -1; d <= 1; d++)
 					topScenery[(x + d + W) % W] = 1;
 	}
-	for (int x = 0; x < W; x++) {
-		// (the edge every 8 px, between them a straight line, round the wrap)
-		int i = x / 8, j = (i + 1) % (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
-		float t = (x % 8) / 8.0f;
-		edge[x] = T + (int)std::lround(CEILING_EDGE[i] * (1 - t) + CEILING_EDGE[j] * t);
-	}
+	for (int x = 0; x < W; x++)
+		edge[x] = edgeY(x);
 	for (int r = 0; r < H; r++) {
 		int y = CEILING_Y0 + r;
-		int ey = y < T ? y : 2 * T - y - 1; // (C2's earth, mirrored under the map's bottom)
-		int cy = std::max(10, y - T);       // (C1's rows; its top ten, stray bits, as its tenth)
+		int cy = std::max(10, y - T); // (C1's rows; its top ten, stray bits, as its tenth)
 		for (int x = 0; x < W; x++) {
-			const uint8_t* p = c2.at(x, ey - 2280);
 			float* e = &earth[((size_t)r * W + x) * 3];
-			e[0] = p[0], e[1] = p[1], e[2] = p[2];
+			if (y < EARTH_Y) {
+				const uint8_t* p = c2.at(x, y - C2_Y);
+				e[0] = p[0], e[1] = p[1], e[2] = p[2];
+			} else {
+				const float* p = &fill[((size_t)(y - EARTH_Y) * W + x) * 3];
+				e[0] = p[0], e[1] = p[1], e[2] = p[2];
+			}
 			C1px(x, topScenery[x] ? std::max(0, y - T) : cy, &c1rows[((size_t)r * W + x) * 3]);
 		}
 	}
@@ -629,12 +918,13 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 // Owner, 2026-12-04 ("just copy and paste the image that we already have"):
 // it is the storyboard's own picture, pasted onto the player's C1
 // background: data/c1layer/c1-deck.png holds only the storyboard's new
-// paint (no pixel of C1's own), RGBA at world x 4030-4390, y 2690-2980,
+// paint (no pixel of C1's own), RGBA at world x 4030-4390, y 2790-3080
+// (C1's y 290-580),
 // with the storyboard's blend as its alpha. Each pixel, blended with C1's
 // own under it, becomes the nearest of C1's colours (so the background
 // stays in C1's palette). Made by ~/src/zt-c1-underworld/deck/patch.py.
 static void rebuildDeck(Image& c1) {
-	const int W = 8352, X0 = 4030, Y0 = 2690;
+	const int W = 8352, X0 = 4030, Y0 = (int)TOP + 290;
 	if (c1.width != W || c1.height != (int)HEIGHT || c1.format != if_index8 || !c1.palette)
 		return;
 	auto bytes = EmbeddedFile("c1-deck.png");
@@ -693,9 +983,23 @@ static std::shared_ptr<creaturesImage> loadBackground(const fs::path& c1, std::s
 			if (t.format == if_index8)
 				t.palette = palette;
 		}
+		Image c1 = ImageUtils::StitchBackground(tiles);
+		rebuildDeck(c1);
+		// (the picture under C2's map starts at its foot: C1's own GAP rows
+		// down, the earth between drawn by the rock ceiling over the top
+		// rows, which repeat C1's tenth row, its sky, for whatever traces it)
+		Image padded;
+		padded.width = c1.width;
+		padded.height = GAP + c1.height;
+		padded.format = c1.format;
+		padded.palette = c1.palette;
+		padded.data = shared_array<uint8_t>((size_t)padded.width * padded.height);
+		for (int r = 0; r < (int)padded.height; r++) {
+			int from = r < (int)GAP ? 10 : r - (int)GAP;
+			std::copy(&c1.data[(size_t)from * c1.width], &c1.data[(size_t)from * c1.width] + c1.width, &padded.data[(size_t)r * c1.width]);
+		}
 		auto img = std::make_shared<creaturesImage>("c1-back");
-		img->images = {ImageUtils::StitchBackground(tiles)};
-		rebuildDeck(img->images[0]);
+		img->images = {padded};
 		return img;
 	} catch (std::exception& e) {
 		why = e.what();
@@ -705,7 +1009,7 @@ static std::shared_ptr<creaturesImage> loadBackground(const fs::path& c1, std::s
 
 std::shared_ptr<creaturesImage> mapBackground(MetaRoom* m) {
 	MetaRoom* m0 = world.map && world.map->getMetaRoomCount() ? world.map->getMetaRoom(0) : nullptr;
-	if (!s_found || !s_edenMap || !m || m != m0 || m->width() != 8352 || m->height() != TOP)
+	if (!s_found || !s_edenMap || !m || m != m0 || m->width() != 8352 || m->height() != MAP_FOOT)
 		return {};
 	if (m->belowBackground())
 		return m->belowBackground();
@@ -726,7 +1030,7 @@ std::shared_ptr<creaturesImage> mapBackground(MetaRoom* m) {
 }
 
 unsigned int mapHeight() {
-	return HEIGHT;
+	return GAP + HEIGHT;
 }
 
 std::shared_ptr<creaturesImage> mapCeiling(int& ceilingY) {
@@ -742,11 +1046,16 @@ std::shared_ptr<creaturesImage> mapCeiling(int& ceilingY) {
 	return s_ceiling;
 }
 
+static void moveDown(int oldTop); // (below)
+
 void afterWorldLoad(bool edenMap) {
 	if (const char* e = devenv("OPENC2E_C1_OPEN")) {
 		s_open = std::string(e) == "1";
 		s_found = s_found || s_open;
 	}
+	if (s_found && s_savedTop != (int)TOP)
+		moveDown(s_savedTop);
+	s_savedTop = (int)TOP;
 	s_edenMap = edenMap;
 	s_folderKnown = false; // (looked for again: the game folder may have changed)
 	s_roomsAdded = false; // (the map is new: its rooms come again when open)
@@ -759,7 +1068,7 @@ void afterWorldLoad(bool edenMap) {
 // the two maps there, and norns on either side knew nothing of food on the
 // other. While the layer is open, a door joins the room norns stand in on the
 // bank to the open air over the deck (C1's room 109, x 4255-4527, its top at
-// y 2401, 2 px under the bank room's foot): the two rooms don't touch, so
+// y 2501, under the bank room's foot and the earth below it): the two rooms don't touch, so
 // nothing can go through it (a door counts for movement only where the room
 // beyond holds the next point), but smells spread through it (food, C2's
 // chemical airs, creatures' own scents), and creatures sense the deck's below
@@ -770,7 +1079,7 @@ void afterWorldLoad(bool edenMap) {
 static void shaftSmell(bool on) {
 	if (!world.map)
 		return;
-	std::shared_ptr<Room> bank = world.map->roomAt(4312, 2245), deck = world.map->roomAt(4312, 2600);
+	std::shared_ptr<Room> bank = world.map->roomAt(4312, 2245), deck = world.map->roomAt(4312, (float)TOP + 200);
 	if (!bank || !deck || bank == deck)
 		return;
 	if (on) {
@@ -826,7 +1135,7 @@ static void apply() {
 	shaftSmell(false);
 	if (engine.camera)
 		engine.camera->checkBounds(); // (a view left below the map comes back up)
-	if (!s_edenMap || m->width() != 8352 || m->height() != TOP)
+	if (!s_edenMap || m->width() != 8352 || m->height() != MAP_FOOT)
 		return;
 	if (!s_open) {
 		bringCreaturesUp();
@@ -845,7 +1154,7 @@ static void apply() {
 		bringCreaturesUp();
 		return;
 	}
-	m->setBelow(back, HEIGHT);
+	m->setBelow(back, GAP + HEIGHT);
 	// the rock ceiling where the two maps meet (made once a world load)
 	static fs::path ceilingFor;
 	if (!s_ceiling || ceilingFor != c1) {
@@ -991,13 +1300,51 @@ static void restoreMade() {
 		for (auto& [part, pose] : s.poses)
 			if (auto* sp = dynamic_cast<SpritePart*>(a->part(part)))
 				sp->setPose(pose);
-		for (auto& [n, v] : s.vars)
+		for (auto& [n, v] : s.vars) {
+			// (a save from before Old Albia went lower: a number the script
+			// now sets just that much more, a lift's stops or a food's home,
+			// stays as the script set it)
+			if (s_restoreMoved && v.hasInt() && a->var[n].hasInt() && a->var[n].getInt() == v.getInt() + (int)GAP && v.getInt() >= (int)MAP_FOOT)
+				continue;
 			a->var[n] = v;
+		}
 		a->var[9] = caosValue(1);
 		restored++;
 	}
 	s_saved.clear();
+	s_restoreMoved = false;
 	fmt::print("* C1 layer: {} objects as they were saved{}\n", restored, removed ? fmt::format(", {} gone", removed) : "");
+}
+
+// A world saved before Old Albia went 100 px lower (C1Layer.h; its save
+// says no "c1layer-top", or another): what was in it moves down with it,
+// once, as the world loads. Creatures and objects at or below C2's foot
+// (the old TOP), but not what is carried or riding (it goes with what
+// carries it); the layer's own objects as saved; the ettins' hoards; the
+// favourite places; and what the hand moved (HandMovable).
+static void moveDown(int oldTop) {
+	const float y0 = (float)oldTop, dy = (float)TOP - oldTop;
+	int n = 0;
+	for (auto& a : world.agents) {
+		if (!a || a->isDying() || a->carriedby || a->invehicle || a.get() == (Agent*)world.hand())
+			continue;
+		if (a->y >= y0) {
+			a->moveTo(a->x, a->y + dy, true);
+			n++;
+		}
+	}
+	int saved = 0;
+	for (auto& [k, list] : s_saved)
+		for (auto& s : list)
+			if (s.y >= y0)
+				s.y += dy, saved++;
+	s_restoreMoved = !s_saved.empty();
+	Kinds::shiftBelow(y0, dy);
+	HandMovable::shiftBelow(y0, dy);
+	for (auto& f : world.favoriteplaces)
+		if (f.y >= oldTop)
+			f.y += (int)dy;
+	fmt::print("* C1 layer: a world saved with Old Albia at y {}: moved down {} px ({} objects in the world, {} of its own)\n", oldTop, (int)dy, n, saved);
 }
 
 static void runWayDown(bool wayDown) {
@@ -1101,12 +1448,11 @@ static MadeArt::Register s_bedArt("zsbc", [] {
 	if (bed.empty() || !s_ceiling || s_ceiling->images.empty())
 		return out;
 	const Image& ceil = s_ceiling->images[0];
-	const int BX = 2200, BY = 2340, W = 8352, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	const int BX = 2200, BY = 2340, W = 8352;
 	MadeArt::Rgba f = bed[0];
 	for (int i = 0; i < f.w; i++) {
-		int x = BX + i, k = x / 8, j = (k + 1) % N;
-		float t = (x % 8) / 8.0f;
-		int edge = T + (int)std::lround(CEILING_EDGE[k] * (1 - t) + CEILING_EDGE[j] * t);
+		int x = BX + i;
+		int edge = edgeY(x);
 		for (int r = 0; r < f.h; r++) {
 			int y = BY + r;
 			uint8_t* q = f.at(i, r);
@@ -1120,7 +1466,7 @@ static MadeArt::Register s_bedArt("zsbc", [] {
 				continue;
 			const uint8_t* c = &ceil.data[((size_t)(y - CEILING_Y0) * ceil.width + x) * 4];
 			q[0] = c[0], q[1] = c[1], q[2] = c[2];
-			if (y >= T)
+			if (y >= (int)MAP_FOOT)
 				q[3] = 255;
 		}
 	}
@@ -1144,7 +1490,7 @@ static MadeArt::Register s_wheelArt("zcsf", [] {
 	if (ct.empty() || el.size() < 11 || !s_ceiling || s_ceiling->images.empty())
 		return out;
 	const Image& ceil = s_ceiling->images[0];
-	const int X0 = 2102, Y0 = 2340, X1 = 2994, Y1 = 2396, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	const int X0 = 2102, Y0 = 2340, X1 = 2994, Y1 = 2396;
 	MadeArt::Rgba bg = MadeArt::backgroundRegion(X0, Y0, X1, Y1);
 	if (!bg.w)
 		return out;
@@ -1163,9 +1509,8 @@ static MadeArt::Register s_wheelArt("zcsf", [] {
 	};
 	MadeArt::Rgba f(X1 - X0, Y1 - Y0);
 	for (int i = 0; i < f.w; i++) {
-		int x = X0 + i, k = x / 8, j = (k + 1) % N;
-		float t = (x % 8) / 8.0f;
-		int edge = T + (int)std::lround(CEILING_EDGE[k] * (1 - t) + CEILING_EDGE[j] * t);
+		int x = X0 + i;
+		int edge = edgeY(x);
 		for (int r = 0; r < f.h; r++) {
 			int y = Y0 + r, up = edge - y;
 			if (up > 24)
@@ -1205,7 +1550,7 @@ static MadeArt::Register s_passageFootArt("zvpu", [] {
 	if (ps.empty() || pc.empty() || pr.empty() || !s_ceiling || s_ceiling->images.empty())
 		return out;
 	const Image& ceil = s_ceiling->images[0];
-	const int W = 8352, X0 = 8205, Y0 = 2340, X1 = 8458, Y1 = 2400, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	const int W = 8352, X0 = 8205, Y0 = 2340, X1 = 8458, Y1 = 2400;
 	MadeArt::Rgba bgL = MadeArt::backgroundRegion(X0, Y0, W, Y1), bgR = MadeArt::backgroundRegion(0, Y0, X1 - W, Y1);
 	if (!bgL.w || !bgR.w)
 		return out;
@@ -1224,9 +1569,8 @@ static MadeArt::Register s_passageFootArt("zvpu", [] {
 	};
 	MadeArt::Rgba f(X1 - X0, Y1 - Y0);
 	for (int i = 0; i < f.w; i++) {
-		int x = X0 + i, cx = x % W, k = cx / 8, j = (k + 1) % N;
-		float t = (cx % 8) / 8.0f;
-		int edge = T + (int)std::lround(CEILING_EDGE[k] * (1 - t) + CEILING_EDGE[j] * t);
+		int x = X0 + i, cx = x % W;
+		int edge = edgeY(x);
 		for (int r = 0; r < f.h; r++) {
 			int y = Y0 + r, up = edge - y;
 			if (up > 24)
@@ -1274,7 +1618,7 @@ static MadeArt::Register s_earthArt("zc1e", [] {
 // says why.
 static MadeArt::Register s_shaftFootArt("zc1w", [] {
 	std::vector<MadeArt::Rgba> out;
-	const int X0 = 4237, X1 = 4387, Y0 = CEILING_Y0, Y1 = CEILING_Y1, T = (int)TOP, N = (int)(sizeof(CEILING_EDGE) / sizeof(CEILING_EDGE[0]));
+	const int X0 = 4237, X1 = 4387, Y0 = CEILING_Y0, Y1 = CEILING_Y1, FOOT = (int)MAP_FOOT;
 	auto clear = [&](const char* why) {
 		fmt::print("* C1 layer: zc1w made clear ({})\n", why);
 		out.push_back(MadeArt::Rgba(X1 - X0, Y1 - Y0));
@@ -1285,7 +1629,7 @@ static MadeArt::Register s_shaftFootArt("zc1w", [] {
 	const Image& ceil = s_ceiling->images[0];
 	if (!ceil || ceil.width < X1 || ceil.height < Y1 - Y0)
 		return clear("the rock ceiling is not the size it should be");
-	MadeArt::Rgba bg = MadeArt::backgroundRegion(X0, Y0, X1, T);
+	MadeArt::Rgba bg = MadeArt::backgroundRegion(X0, Y0, X1, FOOT);
 	if (!bg.w)
 		return clear("C2's background could not be read there");
 	auto interp = [](float v, std::initializer_list<float> xs, std::initializer_list<float> ys) {
@@ -1299,16 +1643,15 @@ static MadeArt::Register s_shaftFootArt("zc1w", [] {
 	};
 	MadeArt::Rgba f(X1 - X0, Y1 - Y0);
 	for (int i = 0; i < f.w; i++) {
-		int x = X0 + i, k = x / 8, j = (k + 1) % N;
-		float t = (x % 8) / 8.0f;
-		int edge = T + (int)std::lround(CEILING_EDGE[k] * (1 - t) + CEILING_EDGE[j] * t);
+		int x = X0 + i;
+		int edge = edgeY(x);
 		for (int r = 0; r < f.h; r++) {
 			int y = Y0 + r, up = edge - y;
 			if (up > 24)
 				continue;
 			const uint8_t* c = &ceil.data[((size_t)r * ceil.width + x) * 4];
 			uint8_t* q = f.at(i, r);
-			if (up <= 2 || y >= T) {
+			if (up <= 2) {
 				q[0] = c[0], q[1] = c[1], q[2] = c[2], q[3] = 255;
 				continue;
 			}
@@ -1316,7 +1659,10 @@ static MadeArt::Register s_shaftFootArt("zc1w", [] {
 			float a = interp((float)up, {1, 4, 8, 12, 18, 24}, {0.95f, 0.9f, 0.75f, 0.5f, 0.25f, 0.0f});
 			if (a <= 0.01f)
 				continue;
-			const uint8_t* e = bg.at(i, r);
+			// (the earth under it: C2's own, or under C2's foot the quilt)
+			float e[3];
+			for (int ch = 0; ch < 3; ch++)
+				e[ch] = y < EARTH_Y || s_earth.empty() ? bg.at(i, std::min(r, bg.h - 1))[ch] : s_earth[((size_t)(y - EARTH_Y) * 8352 + x) * 3 + ch];
 			for (int ch = 0; ch < 3; ch++)
 				q[ch] = (uint8_t)std::clamp(std::lround((c[ch] - e[ch] * (1 - a)) / a), 0L, 255L);
 			q[3] = (uint8_t)std::lround(a * 255);
@@ -1332,6 +1678,8 @@ void reset() {
 	s_grendelMother = true;
 	s_made.clear();
 	s_saved.clear();
+	s_savedTop = 2400; // (a save that does not say: from before TOP moved)
+	s_restoreMoved = false;
 }
 
 void save(std::ostream& out) {
@@ -1341,6 +1689,7 @@ void save(std::ostream& out) {
 	out << "c1layer-open " << (wanted() ? 1 : 0) << "\n"; // (as Preferences last asked, while the way down opens or closes)
 	out << "c1layer-grendel-mother " << (s_grendelMother ? 1 : 0) << "\n";
 	out << "c1layer-swept " << (s_swept ? 1 : 0) << "\n";
+	out << "c1layer-top " << TOP << "\n"; // (where Old Albia was: C1Layer.h)
 	if (s_open)
 		saveMade(out);
 }
@@ -1360,6 +1709,11 @@ bool readLine(const std::string& key, std::istringstream& line) {
 	if (key == "c1layer-swept") {
 		line >> v;
 		s_swept = v == 1;
+		return true;
+	}
+	if (key == "c1layer-top") {
+		line >> v;
+		s_savedTop = v;
 		return true;
 	}
 	if (key == "c1layer-agent") {

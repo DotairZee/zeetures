@@ -8,8 +8,8 @@
 *
 * Owner, 2026-12-04: the cable car docks at the treehouse deck's new west
 * end, left of the station post (as the storyboard: its left at x 3992, its
-* bottom at y 2932); its other station is C1's own, at room 3's east end
-* (x 2728, its bottom at y 2995). Both bottoms are 6 px below the floor, so
+* bottom at y 3032); its other station is C1's own, at room 3's east end
+* (x 2728, its bottom at y 3095). Both bottoms are 6 px below the floor, so
 * its cabin floor, 200 px below its top, is the floor.
 *
 * As C1's: activate 1 sends it east and activate 2 west, along its wire
@@ -68,8 +68,8 @@ enum 2 2 163 kill targ next
 
 doif c1ly eq 3
   door 1900 1028 0
-  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 162 setv attr 4 bhvr 1 0 pose 0 mvto 4150 2838 slow
-  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 163 setv attr 4 bhvr 1 0 pose 0 mvto 2690 2901 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 162 setv attr 4 bhvr 1 0 pose 0 mvto 4150 2938 slow
+  inst new: simp zc1l 2 5 1300 0 setv cls2 2 2 163 setv attr 4 bhvr 1 0 pose 0 mvto 2690 3001 slow
   inst
   new: vhcl zc1c 9 0
   setv cls2 3 6 160
@@ -90,7 +90,7 @@ doif c1ly eq 3
   * right arrow activate 1 (east), left arrow activate 2 (west)
   spot 2 15 56 35 76 spot 3 79 56 99 76 knob 3 3 knob 4 2
   setv ov00 0 setv ov01 0 setv ov02 0 setv ov04 0 setv ov05 0
-  mvto 2728 2789
+  mvto 2728 2889
   tick 1
   slow
 endi
@@ -173,14 +173,14 @@ scrp 3 6 160 9
     doif ov00 eq 1
       enum 2 0 0
         setv var0 posl addv var0 posr divv var0 2
-        doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2880 doif posb le 2932
+        doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2980 doif posb le 3032
           setv var1 4078 subv var1 posl mvby var1 0
         endi endi endi endi
       next
       doif ov05 eq 1
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
-          doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2880 doif posb le 2940
+          doif var0 lt 4075 doif var0 ge 3992 doif posb gt 2980 doif posb le 3040
             setv var1 4078 subv var1 posl mvby var1 0
           endi endi endi endi
         next
@@ -197,7 +197,7 @@ scrp 3 6 160 9
     sndl lft2
     setv ov03 0 setv ov02 2
   endi
-  * moving: its top along the wire from (2728, 2789) to (3992, 2726), at
+  * moving: its top along the wire from (2728, 2889) to (3992, 2826), at
   * the lifts' pace (owner, 2026-12-06: "speed them to a similar pace as the
   * elevators"; C1's was 5 px a tick): 3 px a tick faster each tick up to
   * 24 (OV03), and no faster than lets it stop in what is left, 3 px a tick
@@ -223,7 +223,7 @@ scrp 3 6 160 9
       subv var0 ov03
       doif var0 lt 2728 setv var0 2728 endi
     endi
-    setv var1 var0 subv var1 2728 mulv var1 -63 divv var1 1264 addv var1 2789
+    setv var1 var0 subv var1 2728 mulv var1 -63 divv var1 1264 addv var1 2889
     mvto var0 var1
     setv var2 2728
     doif ov01 eq 1 setv var2 3992 endi
