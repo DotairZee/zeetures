@@ -596,6 +596,11 @@ VERSIONS = [
      "The sauna's lift moves at a brisk pace, its base sits behind the platform and creatures ride it standing on "
      "the deck. The walkway valves spin smoothly and steam puffs from all round the sphere while the sauna runs. "
      "Stray death caps rot away after a while, and a cap that stops past the end of a dock sinks."),
+    ("0.66.2", "fe42e843",
+     "Creatures answer to names with hyphens, full stops or apostrophes in them, such as R2-D2 or O'Neil, and the "
+     "help explains which names cause trouble when you speak: a single letter, or a name that is also one of the "
+     "creatures' words, such as Food. And the night light along the rock beneath the swamp is smoother, for those "
+     "who have found it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

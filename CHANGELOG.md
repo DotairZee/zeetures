@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1060 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1064 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.66.2](#version-0662): 4 commits, 7 December 2026
 - [0.66.1](#version-0661): 5 commits, 7 December 2026
 - [0.66.0](#version-0660): 9 commits, 7 December 2026
 - [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
@@ -168,6 +169,48 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.66.2
+
+Creatures answer to names with hyphens, full stops or apostrophes in them, such as R2-D2 or O'Neil, and the help explains which names cause trouble when you speak: a single letter, or a name that is also one of the creatures' words, such as Food. And the night light along the rock beneath the swamp is smoother, for those who have found it.
+
+### 7 December 2026
+
+#### Version 0.66.2
+
+[`fe42e843`](https://github.com/DotairZee/zeetures/commit/fe42e843b3ef9bc76d459d8c3ce0d88566aab847)
+
+#### Names with punctuation answer when called
+
+[`a1afec72`](https://github.com/DotairZee/zeetures/commit/a1afec72eeeb48cd890d22e0811aee308d1ba441)
+
+The typed line is spaced on punctuation before names are looked for, but
+the name was not, so "R2-D2", "O'Neil" or "Mr. Bean" never matched and
+the line went to every creature in earshot. Names are now spaced the same
+way (spacedName, callsByName), in the hand's listeners, in talk counted
+as directed, and in the names left out of naming. Checked on ZH-FAM:
+each of those names, typed with or without its punctuation, reaches only
+that creature. The help drops the punctuation warning.
+
+#### Help: which creature names are not recognized
+
+[`4286fb82`](https://github.com/DotairZee/zeetures/commit/4286fb8271e643278b15b9f77d9445a903bfa454)
+
+Calling a creature by name works with capitals, commas and digits, but a
+name of one letter, or with a hyphen, period or apostrophe, never matches
+(the typed line is spaced on punctuation; the name is not). A name that is
+also one of the creatures' words (Food, Egg) is recognized but still read
+as that word, and while that creature is in earshot every line with the
+word goes to it alone. Checked on ZH-FAM with the hand's typing.
+
+#### Smoother night light along the rock beneath the swamp
+
+[`a7512c27`](https://github.com/DotairZee/zeetures/commit/a7512c274ffe00c2e2b7de4ac5ad38a3ccc3c4a1)
+
+At night the rock's lower edge took the light below it within one 8 px
+cell, and lamp light there switched off at half, so its rim went light
+and dark in blocks. It now blends over 24 px above the edge, finishing by
+the map's last row, and lamp light fades out along the same blend.
 
 ## Version 0.66.1
 
