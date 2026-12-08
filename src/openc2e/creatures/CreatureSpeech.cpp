@@ -88,6 +88,31 @@ std::string spacedText(const std::string& text) {
 	return PixelText::encode(out);
 }
 
+// a creature's name as a spaced line has it: lower case, punctuation as
+// spaces, one space between its parts ("R2-D2" is "r2 d2"; until 0.66.2 a
+// name with a hyphen, full stop or apostrophe was never matched, as the
+// typed line was spaced and the name was not: Caitlin, 2026-12-07)
+std::string spacedName(const std::string& name) {
+	std::istringstream in(spacedText(name));
+	std::string out;
+	for (std::string w; in >> w;)
+		out += (out.empty() ? "" : " ") + w;
+	return out;
+}
+
+// whether a spaced line calls a creature by its name: the whole name, of
+// at least two letters, with runs of spaces in the line taken as one
+bool callsByName(const std::string& spaced, oldCreature* c) {
+	std::string mon = c ? world.history->findMoniker(c->getGenome()) : std::string();
+	if (mon.empty() || !world.history->hasMoniker(mon))
+		return false;
+	std::string name = spacedName(world.history->getMoniker(mon).name);
+	if (PixelText::decode(name).size() < 2)
+		return false;
+	std::string line = " " + spacedName(spaced) + " ";
+	return line.find(" " + name + " ") != std::string::npos;
+}
+
 // where a word of the list is in such a line (npos: not there). Words of
 // the languages written without spaces (Chinese, Japanese, Thai) are found
 // anywhere in it; the rest only whole.
@@ -815,9 +840,7 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 		// at it), for its brain: a conversation's turns (BrainOrgan.h)
 		bool directed;
 		if (speaker == (Agent*)world.hand()) {
-			std::string mon = world.history->findMoniker(c->getGenome());
-			std::string name = mon.empty() || !world.history->hasMoniker(mon) ? std::string() : lower(trim(world.history->getMoniker(mon).name));
-			const bool named = name.size() >= 2 && text.find(" " + name + " ") != std::string::npos;
+			const bool named = callsByName(text, c);
 			const bool close = std::hypot(centreX(a.get()) - world.hand()->pointerX(), centreY(a.get()) - world.hand()->pointerY()) < 200;
 			directed = named || close;
 		} else
@@ -1379,7 +1402,7 @@ void answerHand(const std::string& text) {
 		if (oldCreature* c = a && a->family == 4 ? creatureOf(a.get()) : nullptr) {
 			std::string mon = world.history->findMoniker(c->getGenome());
 			if (!mon.empty() && world.history->hasMoniker(mon)) {
-				std::istringstream in(lower(world.history->getMoniker(mon).name));
+				std::istringstream in(spacedName(world.history->getMoniker(mon).name));
 				for (std::string w; in >> w;)
 					creatureNames.insert(w);
 			}
@@ -1410,9 +1433,7 @@ void answerHand(const std::string& text) {
 			continue;
 		}
 		Listener l{a.get(), c, std::hypot(centreX(a.get()) - hx, centreY(a.get()) - hy), false};
-		std::string mon = world.history->findMoniker(c->getGenome());
-		std::string name = mon.empty() || !world.history->hasMoniker(mon) ? std::string() : lower(trim(world.history->getMoniker(mon).name));
-		if (name.size() >= 2 && t.find(" " + name + " ") != std::string::npos) {
+		if (callsByName(t, c)) {
 			l.named = true;
 			named.push_back(l);
 		}

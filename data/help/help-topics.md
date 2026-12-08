@@ -294,9 +294,8 @@ Invisible (Pointer toolbar) hides the hand from creatures, so that you can watch
 
 Type while a creature is near and press Return. Every creature that is awake within earshot hears: about 350 pixels to either side and 150 above or below, at actual size. Ctrl+R says the same thing again, and Speech History (Favourites toolbar) can repeat anything said lately.
 
-**Calling one creature by name.** Put the name you gave it in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and commas make no difference, and numbers are fine ("Bob2", "Norn 0285"). Two things to know:
+**Calling one creature by name.** Put the name you gave it in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and punctuation make no difference, and numbers are fine ("Bob2", "Norn 0285", "R2-D2", "O'Neil"). A name of a single letter is never recognised. One thing to watch:
 
-- **Some names are never recognised:** a name of a single letter, or one with a hyphen, full stop or apostrophe in it ("R2-D2", "O'Neil").
 - **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food" too. And while that creature is in earshot, every line with that word in it is taken as meant for it alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
 
 ### What they do
