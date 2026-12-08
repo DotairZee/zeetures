@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1069 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1080 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.68.0](#version-0680): 11 commits, 8 December 2026
 - [0.67.0](#version-0670): 5 commits, 7 December 2026
 - [0.66.2](#version-0662): 4 commits, 7 December 2026
 - [0.66.1](#version-0661): 5 commits, 7 December 2026
@@ -170,6 +171,220 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.68.0
+
+Old Albia sits 100 px lower, with new earth between the two maps, and the way down from the swamp is drawn in fuller bamboo, with a third brace, lashed joints and a deeper shaft. Creatures can ring the temple bell: its rope is a toy, the bell rests after a ring, and at dawn it calls creatures up. Fixes: creatures no longer bob at the end of the temple top or of the island's upper cave, the C1 boat no longer takes a creature straight back aboard after letting it out, approaches turn toward their target, kit windows come to the front on Windows, and creatures are they, not it.
+
+### 8 December 2026
+
+#### Version 0.68.0
+
+[`73f46895`](https://github.com/DotairZee/zeetures/commit/73f46895b3ce1d0b7d00ec74ea3072ddf40172ef)
+
+#### C1 boat: a norn let out is not taken straight back aboard
+
+[`507b6d7c`](https://github.com/DotairZee/zeetures/commit/507b6d7c23b7f2566e2553f6130bb5f52c2bf2b6)
+
+At the island's dock the C1 boat let a norn out, a push sent the boat back,
+and the norn went with it, again and again (owner, 2026-12-08: "it springs
+right back in"). GPAS takes every creature touching the vehicle, and a
+rider was set down straight up from where it sat, still over the boat, on
+the dock's boarding spot.
+
+- GPAS (C2) skips a creature the same vehicle let out within the last 100
+  ticks (Agent::lastLetOutBy/lastLetOutTick, set in Vehicle::drop;
+  OPENC2E_NO_REGRAB_WAIT to compare).
+- The C1 boat sets riders down on the walkway just past its land end (east
+  at the island, room 34; west on the mainland, room 33), clear of it.
+
+Test: a norn ridden to the island and put back over the boat, the boat sent
+back 3 s after arriving: left behind with the fix, carried west with
+OPENC2E_NO_REGRAB_WAIT=1. Put over the boat 15 s later, it boards as before.
+
+#### Island cave's west end: walks stop short of a floor's end over a roomless gap
+
+[`9cbe477b`](https://github.com/DotairZee/zeetures/commit/9cbe477b814374676b3a23eb1a7ce2bdaf907c7a)
+
+Norns at the west end of the island's upper cave (room 1045, x 7178) bobbed
+in place for minutes. Old Albia's rooms there end over a gap with no room
+(x 7120-7178, between the cave's floor and the water rooms 16 px below), and
+the same at the east end of room 1186 (x 7548, over room 1048). A walking
+foot that left the floor was pushed back, but the body's middle hung over
+the gap; the ledge rescue took that for a step off a ledge and set the
+creature back on the floor it had left, and it walked out again (8OQA: 8
+times in 3 minutes; 1ESX and 9MRK: 18 at room 1186).
+
+- walkOffIsDropWall also counts a floor's end with no room beside it at the
+  floor's level and a room a short way below (within 200 px) as a wall over
+  a drop, so dropEdgeStop stops the walk a stride short and counts a bump
+  for the mind.
+- The ledge rescue leaves alone a creature whose foot stands on its room's
+  floor (within 12 px), only its box out over the gap (a pose change at the
+  end swung it out).
+
+Test (six norns put in the cave, 200 s): ledge rescues 8 with
+OPENC2E_NO_GAP_EDGE_STOP=1, 0 without.
+
+#### Temple top's east end: approaches face their target; walks stop short of walled drops
+
+[`cf869702`](https://github.com/DotairZee/zeetures/commit/cf8697029973ea5ee932099cc91b8a8de9914818)
+
+An adult norn on the temple's top floor walked east into the floor's end
+(x 4894) and stepped there, its front foot out over the desert (room 10,
+behind a perm-0 doorway), until its approach ended. Two causes:
+
+- An approach whose gait keeps the facing ('X': poses 61-64, gait 11)
+  never turned the creature toward what it approached, so it walked away
+  from targets behind it. Approaching, an 'X' facing is now towards IT
+  (OPENC2E_NO_APPROACH_FACING to compare).
+- At the end of a floor walled over a drop (no way on at the creature's
+  size, beyond only shut never-opened doorways with no floor near this
+  one's level), the front foot landed a stride past the end and the wall's
+  push-back threw the body back a stride, again and again. A walk or
+  approach now stops while the foot it stands on is within its stride of
+  such an end, counting a wall bump every 4 ticks for the mind
+  (walkOffIsDropWall, SkeletalCreature::dropEdgeStop;
+  OPENC2E_NO_DROP_EDGE_STOP to compare).
+
+#### Temple bell: the rope is a toy, rests after a ring, and dawn calls creatures up
+
+[`578d875f`](https://github.com/DotairZee/zeetures/commit/578d875faf664394405c84a32264ee6a83f67eac)
+
+The owner had never seen a creature ring the temple bell. The rope
+(2 3 275) was genus 3, "nature", among the scenery, so creatures had no
+reason to play with it: four bored norns placed beside it rang it 0
+times in 6,000 ticks. In the Home test world five norns had learned it
+anyway, and they rang it in bursts, every 32 ticks, ten times and more
+in a row (80 rings in a game hour), because each ring eased their
+boredom a little more and nothing made them stop.
+
+- temple-top.cos: the rope is now 2 13 275, a toy. Pushing and pulling
+  both ring the bell, with the same 30 of Boredom Decrease. After a ring
+  the rope rests for a minute (600 ticks, ATTR 0; its timer sets ATTR 4
+  back), so it is rung now and then, not over and over. The old
+  2 3 275 is removed from existing worlds.
+- Weather.cpp: the bell's Easter eggs find the rope as 2 13 275. At dawn
+  and dusk, when the bell rings itself, the rope also gives off the
+  "bell" scent, more softly than a ring (0.6 for 1,200 ticks), so bored
+  creatures awake nearby go up to the out-of-the-way temple top and may
+  ring it. The scent's habituation is unchanged.
+- OPENC2E_WATCH_BELL (developer aid) prints each ring by the rope and
+  the creature nearest it; set to a .bmp name, it also takes a picture
+  at the first ring.
+
+Measured on ZH-FAM, copies of the Home test world, OPENC2E_FAST:
+- four bored norns beside the rope, 6,000 ticks: 0 rings before, 6
+  after (600 to 1,750 ticks apart);
+- Home as it is, 36,000 ticks (one game hour, 101 creatures): 80 rings
+  in bursts by five norns before; 0 with the toy and the rest alone
+  (hardly anyone went up); 4 with the dawn and dusk call too, by four
+  norns, 700 to 6,000 ticks apart. Eleven creatures went up to the
+  temple top in that hour (nine before).
+
+#### Way down: fuller bamboo, a deeper-looking shaft, and a fine grain
+
+[`390f7193`](https://github.com/DotairZee/zeetures/commit/390f7193852a333602a1a15551ce9a989305d36c)
+
+The way down's bamboo and shaft looked flat and cartoony beside Old
+Albia's treehouse. Redrawn (art/c1_waydown.py, by Antigravity from our
+brief; still all procedural, no image pixels read):
+
+- Bamboo (arch zc1a, braces zc1b, pulley zc1p): tone varying along each
+  pole, a broad soft highlight and deep core shadow instead of a flat
+  ramp and outline, raised node ridges, hollow cut ends, cord lashings;
+  the arch a little thicker; the green growth ripens patch by patch.
+- The pulley is bound to its stem where it meets the ring.
+- The shaft (zc1s): lit and shaded side walls, soil strata, stones,
+  roots, the braces' shadows on its back wall, and a faint blue light
+  from Old Albia's sky near its foot.
+- A fixed grain dither (the same speckle in every frame, so nothing
+  flickers): the shaft's like the bank's earth, a lighter one on the
+  bamboo and vines (zc1r).
+
+The script now also carries the taller shaft and the third brace, whose
+sprites were committed before their source.
+
+#### Way down: a third bamboo brace across the deeper shaft
+
+[`bc8f1be7`](https://github.com/DotairZee/zeetures/commit/bc8f1be70ff045bb357e0ccbb5c7b9173087e86d)
+
+The shaft is 100 px deeper now that Old Albia sits lower, so its braces
+(zc1b) gain a third at the same spacing, 56 px below the second; the
+sprite is the shaft's height, 150 x 272.
+
+#### Old Albia 100 px lower, with new earth between the maps
+
+[`4b348741`](https://github.com/DotairZee/zeetures/commit/4b34874140f3181bb0f591c03262cc7e199fb38d)
+
+Old Albia now starts at y 2500 instead of 2400, so C2's earth no longer
+eats into its sky. The 100 px between the two maps is new earth, quilted
+from C2's own bottom rows (not mirrored) and colour-matched to them; the
+recipe (C1LayerEarth.inc) is numbers only, and the earth is made on the
+player's machine from their own Creatures 2.
+
+- C1Layer: MAP_FOOT 2400 and TOP 2500; Old Albia's picture is padded by
+  the gap; the ceiling, the rock over the shaft (zc1w), the deck and the
+  smell through the way down follow it.
+- All of Old Albia's objects, lifts, cable car, incubator and the way
+  down move 100 px down; the shaft (zc1s) is 100 px taller.
+- Sky tint: Old Albia's light ramps from C2's last row into its own
+  above the ceiling's edge, with no step at the foot.
+- Saves: a world saved with Old Albia at 2400 is moved down once on
+  load (objects, hoards, hand-moved homes, favourite places, lift stops);
+  saves now record c1layer-top.
+- Developer aids: OPENC2E_DUMP_EARTH, and OPENC2E_DUMP_SKY also writes
+  Old Albia's share map.
+
+#### Kit windows: on Windows, a kit window comes to the front when shown
+
+[`9d222e2f`](https://github.com/DotairZee/zeetures/commit/9d222e2f2c046b4a1ba191d433777794d53ec83f)
+
+A tester's Preferences, dragged out of the game window onto her other
+monitor, stayed behind her recording program even with Zeetures in
+front. A kit window shown without activating (dragged out, or reopened)
+was shown where it already was in the stacking order. Kit windows are
+hidden and kept for reuse, owned by no window while hidden, so any
+program brought forward in the meantime went above them, and nothing
+raised them again since Zeetures was already the active program. Now
+each is placed at the front of the ordinary windows as it is shown,
+without taking the focus.
+
+Untested on Windows: built and tested on Linux only, where this code
+is not compiled.
+
+#### Wording: they/them for mothers, commas before "too", serial commas
+
+[`b5b01fad`](https://github.com/DotairZee/zeetures/commit/b5b01fade84aefe83e96e679766c5af1c2592eb6)
+
+A creature in a mother or father role is they/them too: the Breeder's
+Kit (insemination, family labels, the donor), the reasons breeding is
+refused, the life story, the help, the tips, and kind descriptions.
+Where "they" could mean the donor or both parents, the sentence names
+the mother.
+
+"Too" meaning "also" now has a comma before it ("Tint the world, too").
+
+Every list of three or more in player-visible text has the serial
+comma: the help, the tips, the kits, the toolbar and preferences, the
+world chooser, the Hatchery, the README, and the announcements. The
+code that builds lists for the player (children, poisons, immunities,
+favourite places, temperament shifts, roles, illnesses, and the names
+on a memorial stone) gives two items a plain "and" and three or more a
+serial comma.
+
+#### Creatures are they/them, not "it"
+
+[`660f229b`](https://github.com/DotairZee/zeetures/commit/660f229bb7b08c14041e8c8cacead488a2a50104)
+
+Every player-visible mention of a creature now uses they/them: the
+help topics, the tips, every kit, the toolbar and preferences, the
+status bar, Creature's View, Chronicles, the Graveyard, import and
+export, lightning effects, kinds, temperament, mind genes, brain
+profiles, and the README. Verbs agree ("they are", "they eat"), and
+where "they" could be read as a nearby plural, the sentence names the
+creature instead. Objects, eggs, bodies, genomes and family lines stay
+"it". Code comments and log lines are unchanged.
 
 ## Version 0.67.0
 
