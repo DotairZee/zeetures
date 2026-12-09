@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1080 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1085 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.69.0](#version-0690): 5 commits, 8 December 2026
 - [0.68.0](#version-0680): 11 commits, 8 December 2026
 - [0.67.0](#version-0670): 5 commits, 7 December 2026
 - [0.66.2](#version-0662): 4 commits, 7 December 2026
@@ -171,6 +172,85 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.69.0
+
+The sauna takes up to three creatures at once, though it feels crowded when shared, and creatures warmed up in it together grow fonder of each other: the colder they were, the more, while one they fear only frightens them more. The tree's two big roots now carry on down through the earth above Old Albia instead of stopping flat, and the vines on the way down reach the treehouse deck again.
+
+### 8 December 2026
+
+#### Version 0.69.0
+
+[`7e5126ee`](https://github.com/DotairZee/zeetures/commit/7e5126eecba300f40e1322d28c6d1c8f2fd87a83)
+
+#### Tree roots: carried on down through the earth under the map
+
+[`f7e4b70e`](https://github.com/DotairZee/zeetures/commit/f7e4b70e173c4ad0f5ef6f9fbd44dea07f8bb8bc)
+
+C2's background cuts the big tree's two roots flat at its foot (row 2398),
+so with Old Albia 100 px lower they looked sliced off by the dirt. They now
+go on down through the earth along the owner's guide lines: root A forks
+into two prongs, root B runs on down to the right into a lobe and two tips,
+and its thin pale rootlet tapers off.
+
+Made on the player's machine from their own bark (paintRoots, after
+makeEarth): each prong is a span row by row, and each pixel takes the bark
+at the same place across the root some rows up it, mirrored at the cut and
+fading to the moved copy so there is no line. Only our numbers (edges,
+keypoints, offsets) are in the source, no pixels. Prototype:
+~/src/zt-c1-underworld/ceiling/roots/proto.py; the game's output matches it
+to within 1 per channel.
+
+Also puts back C2's own last rows within each root: the earth's first seam
+had cut into root A's right-hand corner.
+
+OPENC2E_DUMP_ROOTS=file dumps the earth with the roots (developer aid).
+
+#### Way down: the vines reach the treehouse deck again
+
+[`edc2ca78`](https://github.com/DotairZee/zeetures/commit/edc2ca78909d24dd3bbc2977f8325efcbfbf30f2)
+
+The way down's vines (zc1r) were 850 px long, which ended them 8 px above
+the treehouse deck at y 2926. Since Old Albia moved 100 px down the deck
+is at 3026, so the vines stopped about 100 px short of it. They are now
+950 px long and end 8 px above the deck again. The top 850 px of each
+frame is unchanged.
+
+#### Shared warmth: creatures in the sauna together warm to each other
+
+[`0a339880`](https://github.com/DotairZee/zeetures/commit/0a339880633167442c3b024f2b1703dcbc53dbcf)
+
+Creatures riding something (the sauna's seats) and warmed by the same thing
+at the same moment, close together, move their bonds toward each other:
+each by how much it needed the warmth (its coldness, and half its pain), so
+a freezing creature bonds and a warm one hardly. The crowding felt with the
+same warmth takes some away (two in the sauna, about a fifth; three, about
+two fifths), and each time with the same one lately counts for less (halved
+per three "freezing seconds" shared; that fades by half in about 20
+minutes, and is saved with the bond). Toward one it dislikes or fears there
+is no gain: it grows more afraid of it and more stressed. Each time shows
+on the bond's events ("warmed up with me", "was shut in with me").
+
+Only while riding: the world's heaters (2 3 15 and 16) warm whoever stands
+near them every few seconds, and bonded every creature lingering there.
+OPENC2E_NO_SHARED_WARMTH=1 turns it off; OPENC2E_WATCH_BONDS prints each
+warming and its source.
+
+#### Sauna: up to three creatures at once, crowded when shared
+
+[`9f15ba91`](https://github.com/DotairZee/zeetures/commit/9f15ba91a857763ea28bb7bac4f847fb91219dff)
+
+The valve now takes the creature that pressed it and anyone else standing
+by the lift, three at most (from the hand, those standing by the lift).
+Three seats inside: the first behind the porthole's glass, the other two
+east of it, hidden behind the sphere's shell. The stay lasts as long as the
+coldest of them needs, and each still inside gets the same warming each
+second. Shared, it is cramped: Crowdedness Increase 4 a second with two
+inside, 9 with three.
+
+Whether a rider is still on its seat is now judged by its position against
+its own seat (CARR did not report the seat), and a rider that died inside is
+still brought down rather than parked with the seat.
 
 ## Version 0.68.0
 
