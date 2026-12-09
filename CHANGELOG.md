@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1087 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1089 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.70.1](#version-0701): 2 commits, 9 December 2026
 - [0.70.0](#version-0700): 2 commits, 9 December 2026
 - [0.69.0](#version-0690): 5 commits, 8 December 2026
 - [0.68.0](#version-0680): 11 commits, 8 December 2026
@@ -173,6 +174,36 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.70.1
+
+Waving now works as the playtester who asked for it described: within about 50 pixels of a creature's head for two and a half seconds, it holds only their eyes, so they carry on walking, eating or playing with their head turned to the hand, and your words to them are about the hand. It ends when you say "look" with the hand on something else or name a thing they know, when they fall asleep, or when the hand and they are out of earshot; an order no longer ends it. Preferences > Creatures can have heads follow the hand always, only when the creature is looking at it, or never. The Windows build works again.
+
+### 9 December 2026
+
+#### Version 0.70.1
+
+[`74140411`](https://github.com/DotairZee/zeetures/commit/74140411ef3f47f2d4c99183fc7eedf60f28138d)
+
+#### Waving holds only the eyes, per the playtester's spec; head-follow option
+
+[`efad7a6a`](https://github.com/DotairZee/zeetures/commit/efad7a6a75f02e678a4714eb361e1ee9365d5452)
+
+Brings the wave (ed4a2b28) in line with Caitlin's written spec:
+- Gaze only: a waved creature keeps doing what it was doing (walking,
+  eating, playing); its head follows the hand, even while it walks to
+  something or its pose had its head facing out. The mind is no longer
+  called to watch the hand, and an order no longer ends the wave.
+- The hand's words to a waved creature are about the hand (Language::
+  heard grounding, experimental language).
+- Trigger: within 50 px of the head for 2.5 s (was 75 px, 3 s).
+- Ends on "look" with the hand on another thing (hovering now counts for
+  waved creatures too), "look" and a kind it knows, sleep, or the hand
+  and it out of earshot (350 x 150, was 250 px), not while the hand still
+  waves by it.
+- Preferences &gt; Creatures: heads follow the hand Always, Only when
+  looking at the hand (attending to it or waved at), or Never.
+- Windows build fix: a test-hook variable named "near" (a macro there).
 
 ## Version 0.70.0
 
