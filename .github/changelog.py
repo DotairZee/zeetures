@@ -629,6 +629,13 @@ VERSIONS = [
      "hand until told to look at something else or the hand moves away, though hunger or sleep still wins. "
      "Wave around a group and your next words are meant for all of them, so \"left\" sends the more obedient "
      "off together."),
+    ("0.70.1", "74140411",
+     "Waving now works as the playtester who asked for it described: within about 50 pixels of a creature's "
+     "head for two and a half seconds, it holds only their eyes, so they carry on walking, eating or playing "
+     "with their head turned to the hand, and your words to them are about the hand. It ends when you say "
+     "\"look\" with the hand on something else or name a thing they know, when they fall asleep, or when the "
+     "hand and they are out of earshot; an order no longer ends it. Preferences > Creatures can have heads "
+     "follow the hand always, only when the creature is looking at it, or never. The Windows build works again."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
