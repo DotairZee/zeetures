@@ -2571,13 +2571,21 @@ static void DrawPreferences() {
 				if (ImGui::Button(n))
 					SetEyeViewWidth(w);
 			}
-			// heads follow the hand (SkeletalCreature.h; owner, 2026-11-26)
+			// heads follow the hand (SkeletalCreature.h; owner, 2026-11-26;
+			// "only when looking at it", Caitlin, 2026-12-09)
 			{
-				bool on = headFollowsHand();
-				if (ImGui::Checkbox("Creatures' heads follow the hand", &on))
-					setHeadFollowsHand(on);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A creature with the hand near and in front of them looks at it, their head angled up or down, as in Creatures 2.");
+				static const char* modes[] = {"Never", "Always", "Only when looking at the hand"};
+				int mode = headFollowsHand();
+				ImGui::TextUnformatted("Creatures' heads follow the hand:");
+				for (int m : {HEAD_ALWAYS, HEAD_WHEN_LOOKING, HEAD_NEVER}) {
+					ImGui::SameLine();
+					if (ImGui::RadioButton(modes[m], mode == m))
+						setHeadFollowsHand(m);
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip(m == HEAD_ALWAYS ? "A creature with the hand near and in front of them looks at it, their head angled up or down, as in Creatures 2."
+										   : m == HEAD_WHEN_LOOKING ? "Only a creature looking at the hand (attending to it, or waved at) turns their head to follow it."
+																	: "Heads keep to their own poses.");
+				}
 			}
 			// babies' first words (CreatureSpeech.h babyWords; owner,
 			// 2026-11-26: on and off, apart from the experimental language)

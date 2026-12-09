@@ -4,6 +4,7 @@
 #include "Agent.h"
 #include "Engine.h"
 #include "World.h"
+#include "PointerAgent.h"
 #include "historyManager.h"
 #include "common/Random.h"
 #include "common/devenv.h"
@@ -290,6 +291,11 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	const char* how = "";
 	if (isNoun(word) && word != 16) { // ("me": whoever speaks)
 		Agent* focus = c->getAttentionFocus().get();
+		// waved at (HandWave.h): its eyes are on the hand, whatever it is
+		// doing, so the hand's words are about the hand
+		const bool eyesOnHand = c->wavedAt && h.source == FROM_HAND;
+		if (eyesOnHand)
+			focus = static_cast<Agent*>(world.hand());
 		if (focus == listener)
 			focus = nullptr;
 		// looking at the hand only because the hand spoke to it (or touched
@@ -297,7 +303,7 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 		// recent and still near (oldCreature::beforeHand)
 		// (developer aid: OPENC2E_NO_BEFORE_HAND turns this off, for comparison)
 		static const bool beforeHandOff = devenv("OPENC2E_NO_BEFORE_HAND") != nullptr;
-		if (focus && h.source == FROM_HAND && focus == h.speaker && !beforeHandOff) {
+		if (focus && h.source == FROM_HAND && focus == h.speaker && !beforeHandOff && !eyesOnHand) {
 			Agent* was = c->beforeHand.get();
 			const unsigned int t0 = c->beforeHandTick, t1 = now();
 			if (was && !was->isDying() && t0 && t1 >= t0 && t1 - t0 < 1200 &&

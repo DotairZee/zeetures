@@ -11,10 +11,13 @@ class Agent;
 // they come (PointerAgent::handleEvent); the hand is waving while it turns
 // back on itself, across or up and down, at least twice in the last
 // moments. A creature whose head is near where it waves for long enough
-// looks at the hand and keeps looking (oldCreature::updateWave) until told
-// to look at something else, or the hand or it goes out of range; it can
-// still walk off or fall asleep (HomeostatMind's callSpan). A group waved
-// at together takes the hand's next words as meant for them (answerHand).
+// keeps its eyes on the hand (oldCreature::updateWave; its head turns to it,
+// SkeletalCreature::lookAtHand) until told to "look" at something else, or
+// the hand or it goes out of earshot, or it falls asleep. It goes on doing
+// what it was doing: only what it looks at changes (Caitlin's spec,
+// 2026-12-09: "it only affects what they're looking at"), and the hand's
+// words are about the hand (Language::heard). A group waved at together
+// takes the hand's next words as meant for them (answerHand).
 namespace HandWave {
 
 // a move of the pointer, to (x, y) in world coordinates
@@ -35,11 +38,11 @@ constexpr float AT_FACE = 40.0f;
 // the clock the samples are timed by (ms)
 uint64_t nowMs();
 
-// a head this close to the waving (px) is being waved at (OPENC2E_WAVE_RANGE)
+// a head this close to the waving (px) is being waved at (OPENC2E_WAVE_RANGE;
+// Caitlin: "within 0 to ~50 pixels")
 float range();
-// for this long (ms) it turns to the hand (OPENC2E_WAVE_MS)
+// for this long (ms) it turns to the hand (OPENC2E_WAVE_MS; "a minimum of
+// 2.5 or 3 full seconds")
 uint64_t holdMs();
-// and it keeps looking until the hand is this far from its head (px)
-float releaseRange();
 
 } // namespace HandWave

@@ -2435,19 +2435,18 @@ std::string SkeletalCreature::describeParts() {
 
 static int s_headFollowsHand = -1; // -1: not read yet
 
-bool headFollowsHand() {
+int headFollowsHand() {
 	if (s_headFollowsHand < 0) {
-		if (const char* e = devenv("OPENC2E_HEAD_FOLLOWS_HAND"))
-			s_headFollowsHand = atoi(e) ? 1 : 0;
-		else
-			s_headFollowsHand = readPlayerSetting("head-follows-hand") == "0" ? 0 : 1;
+		const char* e = devenv("OPENC2E_HEAD_FOLLOWS_HAND");
+		const std::string v = e ? std::string(e) : readPlayerSetting("head-follows-hand");
+		s_headFollowsHand = v == "0" ? HEAD_NEVER : v == "2" ? HEAD_WHEN_LOOKING : HEAD_ALWAYS;
 	}
-	return s_headFollowsHand == 1;
+	return s_headFollowsHand;
 }
 
-void setHeadFollowsHand(bool on) {
-	s_headFollowsHand = on ? 1 : 0;
-	writePlayerSetting("head-follows-hand", on ? "1" : "0");
+void setHeadFollowsHand(int mode) {
+	s_headFollowsHand = mode == HEAD_NEVER || mode == HEAD_WHEN_LOOKING ? mode : HEAD_ALWAYS;
+	writePlayerSetting("head-follows-hand", std::to_string(s_headFollowsHand));
 }
 
 // C2's creatures watch the hand: the head angles up or down toward it (a
@@ -2456,7 +2455,15 @@ void setHeadFollowsHand(bool on) {
 // across and 250 up or down of the head, and on the side it faces, an awake
 // creature's head takes the angle toward it (as a pose's "look at it" part
 // does: down, level, up, well up); not while it goes to something (its
-// head is on that). When the hand goes, the pose's own angle comes back.
+// head is on that), unless it is waved at (creatures/HandWave.h: its eyes
+// are on the hand, whatever it does). With HEAD_WHEN_LOOKING, only while
+// it attends to the hand or is waved at. (Waved at, it turns from a head
+// the pose has facing out to the hand too.) When the hand goes, the pose's
+// own angle comes back.
+std::string SkeletalCreature::headState() const {
+	return fmt::format("dir {} head pose {} (own {}) eyes {} approaching {}", posedirection, pose[1], poseHead, eyesclosed ? "closed" : "open", approaching);
+}
+
 void SkeletalCreature::lookAtHand() {
 	auto restore = [&]() {
 		if (headOnHand) {
@@ -2468,8 +2475,12 @@ void SkeletalCreature::lookAtHand() {
 		}
 	};
 	PointerAgent* hand = world.hand();
-	if (engine.version != 2 || !headFollowsHand() || !hand || world.handInvisible || eyesclosed || !creature || !creature->isAlive() || approaching ||
-		posedirection > 1 || poseHead >= 8) {
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	const bool waved = oc && oc->wavedAt;
+	const int mode = headFollowsHand();
+	const bool lookingAtHand = waved || (creature && creature->getAttentionFocus().get() == static_cast<Agent*>(hand));
+	if (engine.version != 2 || mode == HEAD_NEVER || (mode == HEAD_WHEN_LOOKING && !lookingAtHand) || !hand || world.handInvisible || eyesclosed || !creature ||
+		!creature->isAlive() || (approaching && !waved) || posedirection > 1 || (poseHead >= 8 && !waved)) {
 		restore();
 		return;
 	}

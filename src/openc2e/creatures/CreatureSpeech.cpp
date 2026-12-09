@@ -1491,13 +1491,16 @@ void answerHand(const std::string& text) {
 		return best;
 	};
 	for (auto& l : meant) {
-		// the hand at its face, or waved at it: it means the hand, not a thing
-		// behind (the pointer over a big object's outline counted as showing
-		// it, so "look momma" at a baby's face in front of a machine named
-		// the machine; Caitlin, 2026-12-09); unless the hand holds the thing
+		// the hand at its face: it means the hand, not a thing behind (the
+		// pointer over a big object's outline counted as showing it, so "look
+		// momma" at a baby's face in front of a machine named the machine;
+		// Caitlin, 2026-12-09); unless the hand holds the thing. (Waved at,
+		// the hand moved over a thing is showing it: "prompt the norns to
+		// 'look' at another item by hovering over what you want them to look
+		// at", which ends the wave.)
 		float headX, headY;
 		HandWave::headOf(l.a, headX, headY);
-		const bool atFace = l.c->wavedAt || std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY) <= HandWave::AT_FACE;
+		const bool atFace = std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY) <= HandWave::AT_FACE;
 		Agent* const shown = shownByHand && (!atFace || shownByHand->carriedby.get() == hand) ? shownByHand : nullptr;
 		const int shownCategory = shown && shown != hand && shown->category >= 2 && shown->category <= 35 ? shown->category : -1;
 		oldCreature::Spoken s;
@@ -1609,10 +1612,6 @@ void answerHand(const std::string& text) {
 			fmt::print("* HAND SAYS to unid {}: verb {} noun {}{}\n", l.a->getUNID(), s.verb, s.noun,
 				s.answers >= 0 ? fmt::format(", answering need {} said {} ticks ago", s.answers, s.tick - l.c->remarkTick) : line.answer ? std::string(", \"then\" not to it") : std::string());
 		l.c->spoken = s;
-		// waved at and told to do something: the wave has done its work, and
-		// lets it go (its hold on its eyes would outweigh the order)
-		if (l.waved && s.verb >= 0)
-			l.c->endWave("told to do something");
 		// told to "look": at the thing the hand holds or points at, else the
 		// one nearest the hand (of the kind named, if one is); it looks
 		// round at it and names it, as the manual has it, "an easy way of
@@ -1661,6 +1660,10 @@ void answerHand(const std::string& text) {
 		const bool busy = focus && focus != hand && focus != l.a && !focus->isDying() && focus->category >= 2 && focus->category <= 39 &&
 						  std::hypot(centreX(focus) - centreX(l.a), centreY(focus) - centreY(l.a)) < 150;
 		Agent* held = nullptr; // watched, and held to it
+		// waved at, and told to "look" at something else (the thing the hand
+		// is on, or a kind it knows): its eyes go there, and the wave ends
+		if (l.c->wavedAt && look && (lookAt || (s.noun >= 0 && s.noun != 1)))
+			l.c->endWave("told to look at something else");
 		if (lookAt)
 			l.c->callTo(lookAt->category);
 		else if (s.noun >= 0 && s.noun != 1) {

@@ -919,10 +919,10 @@ void Engine::update() {
 	}
 	// developer aid: OPENC2E_TEST_WAVE="start,end,count[,away[,unid]]" waves
 	// the hand (creatures/HandWave.h): at tick `start` it picks the youngest
-	// awake creature with count-1 others within 250 px (or the creature
+	// awake creature with count-1 others within 250 px on its floor (or the creature
 	// `unid`), then from `start` to `end` goes back and forth over their
-	// heads, each move sampled as the pointer's are; after that it rests by
-	// the first one's head, and at tick `away` (if given) goes 500 px up
+	// heads, each move sampled as the pointer's are; after that it rests where
+	// the first one's head was, and at tick `away` (if given) goes 500 px up
 	if (static const char* k = devenv("OPENC2E_TEST_WAVE"); k && version == 2 && world.hand()) {
 		static unsigned int start = 0, end = 0, away = 0;
 		static int count = 1, unid = 0;
@@ -953,18 +953,18 @@ void Engine::update() {
 			Agent* first = nullptr;
 			int bestStage = 99;
 			for (Agent* a : awake) {
-				int near = 0;
+				int nearby = 0; // (not "near": a macro on Windows)
 				for (Agent* b : awake)
-					near += b != a && std::hypot(b->x - a->x, b->y - a->y) < 250;
+					nearby += b != a && std::fabs(b->x - a->x) < 250 && std::fabs(b->y - a->y) < 60;
 				const int stage = (int)creatureIn(a)->getStage();
-				if ((unid ? a->getUNID() == unid : near >= count - 1 && stage < bestStage))
+				if ((unid ? a->getUNID() == unid : nearby >= count - 1 && stage < bestStage))
 					first = a, bestStage = stage;
 			}
 			if (first) {
 				group.push_back(AgentRef(first));
 				std::vector<std::pair<float, Agent*>> others;
 				for (Agent* b : awake)
-					if (b != first)
+					if (b != first && std::fabs(b->y - first->y) < 60)
 						others.push_back({std::hypot(b->x - first->x, b->y - first->y), b});
 				std::sort(others.begin(), others.end(), [](auto& a, auto& b) { return a.first < b.first; });
 				for (size_t i = 0; i + 1 < (size_t)count && i < others.size(); i++)
@@ -998,9 +998,13 @@ void Engine::update() {
 					putHand(x + (phase < 2 ? -25.0f : 25.0f), y + (phase % 2 ? -15.0f : 15.0f));
 				}
 			} else if (t >= end) {
-				head(group[0].get(), x, y);
-				if (std::hypot(hand->pointerX() - (x + 15), hand->pointerY() - (y - 5)) > 2)
-					hand->moveTo(x + 15 - (hand->pointerX() - hand->x), y - 5 - (hand->pointerY() - hand->y));
+				// (resting where the waving was, by the first one's head then,
+				// as a player's hand stays where they leave it)
+				static float restX = 0, restY = 0;
+				if (restX == 0 && restY == 0)
+					head(group[0].get(), restX, restY), restX += 15, restY -= 5;
+				if (std::hypot(hand->pointerX() - restX, hand->pointerY() - restY) > 2)
+					hand->moveTo(restX - (hand->pointerX() - hand->x), restY - (hand->pointerY() - hand->y));
 			}
 		}
 	}

@@ -104,19 +104,13 @@ float distanceTo(float x, float y) {
 }
 
 float range() {
-	static const float r = envFloat("OPENC2E_WAVE_RANGE", 75.0f);
+	static const float r = envFloat("OPENC2E_WAVE_RANGE", 50.0f);
 	return r;
 }
 
 uint64_t holdMs() {
-	static const uint64_t ms = (uint64_t)envFloat("OPENC2E_WAVE_MS", 3000.0f);
+	static const uint64_t ms = (uint64_t)envFloat("OPENC2E_WAVE_MS", 2500.0f);
 	return ms;
-}
-
-float releaseRange() {
-	// (wide enough for a group: waved at together, then spoken to with the
-	// hand resting by one of them)
-	return std::max(range() * 3.0f, 250.0f);
 }
 
 } // namespace HandWave

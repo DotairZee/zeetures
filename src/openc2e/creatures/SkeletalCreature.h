@@ -287,6 +287,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void lookAtHand();
 	unsigned int poseHead = 0; // the head's pose as the pose itself set it
 	bool headOnHand = false; // the head turned to the hand now
+	std::string headState() const; // (developer aid: why the head is or is not on the hand)
 	// the foot's height (the foot on the ground), in world terms
 	float footY() { return y + attachmentY(downfoot_left ? 11 : 12, 1); }
 
@@ -324,7 +325,13 @@ int BreedOneSetLooksAge(int species, int breed);
 
 /* vim: set noet: */
 
-// Heads follow the hand (owner, 2026-11-26; as in C2): on unless unticked
-// (Preferences > Creatures). OPENC2E_HEAD_FOLLOWS_HAND=0/1 (developer aid).
-bool headFollowsHand();
-void setHeadFollowsHand(bool on);
+// Heads follow the hand (owner, 2026-11-26; as in C2; Preferences >
+// Creatures): HEAD_ALWAYS whenever the hand is near and in front (the
+// default), HEAD_WHEN_LOOKING only while a creature is looking at the hand
+// (attending to it, or waved at; Caitlin, 2026-12-09: "Add option where
+// norns' heads will only follow the cursor when viewing the hand"), or
+// HEAD_NEVER. OPENC2E_HEAD_FOLLOWS_HAND=0/1/2 (developer aid: never,
+// always, when looking).
+enum HeadFollows { HEAD_NEVER = 0, HEAD_ALWAYS = 1, HEAD_WHEN_LOOKING = 2 };
+int headFollowsHand();
+void setHeadFollowsHand(int mode);

@@ -778,17 +778,13 @@ std::array<float, NUM_DRIVES> instinctFor(int decision) {
 
 // how long a call holds it (mind ticks): a "look" longer, while no need
 // presses (Params::lookTicks)
-// (waved at, the call is renewed each tick while the wave lasts: a need
-// that presses ends it at once, 0, so it can walk off to eat or fall asleep;
-// Caitlin, 2026-12-09: "this attention would not stop them from walking
-// away or sleeping")
 template <class Drives>
 static int callSpan(const Params& prm, const MindPerception& p, const Drives& d) {
 	if (!p.calledToLook)
 		return prm.callTicks;
 	for (int i : {PAIN, FEAR, INJURY, HUNGER, THIRST, SUFFOCATE, COLD, HOT, SLEEPY})
 		if (d[i] >= prm.lookBreak)
-			return p.wavedAt ? 0 : prm.callTicks;
+			return prm.callTicks;
 	return prm.lookTicks;
 }
 

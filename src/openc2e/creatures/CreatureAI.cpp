@@ -1104,14 +1104,13 @@ void oldCreature::callTo(int category, bool toLookAtIt) {
 	calledTick = std::max(1u, world.tickcount);
 	lookAt.clear();
 	lookAtHandCalled = category == 1 && toLookAtIt;
-	// told to look at something else: no longer waved at (Caitlin: "This
-	// attention ends when either prompted to 'look' at other items...")
-	if (category != 1 && wavedAt)
-		endWave("called to something else");
 }
 
 // Waved at (creatures/HandWave.h): each mind tick, whether the hand is
-// waving by its head, for how long, and whether a wave it is held by ends.
+// waving by its head, for how long, and whether a wave it is held by ends
+// (asleep, or the hand and it out of earshot of each other; told to "look"
+// at something else: answerHand). Only its eyes are held: its mind goes on
+// choosing what to do (Caitlin's spec, 2026-12-09).
 void oldCreature::updateWave() {
 	PointerAgent* hand = world.hand();
 	if (engine.version != 2 || !hand || world.handInvisible || !isAlive() || isAsleep() || unconscious) {
@@ -1126,10 +1125,16 @@ void oldCreature::updateWave() {
 	static const bool watchWave = devenv("OPENC2E_WATCH_WAVE") != nullptr;
 	if (wavedAt) {
 		if (watchWave)
-			fmt::print("* WAVE HOLDS unid {} t{}: attending {}\n", parentagent->getUNID(), world.tickcount, attention ? (attention.get() == (Agent*)hand ? std::string("the hand") : fmt::format("category {}", attention->category)) : std::string("nothing"));
+			fmt::print("* WAVE HOLDS unid {} t{}: attending {}, head {}\n", parentagent->getUNID(), world.tickcount, attention ? (attention.get() == (Agent*)hand ? std::string("the hand") : fmt::format("category {}", attention->category)) : std::string("nothing"),
+				[&] { auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); return !sk ? std::string("?") : sk->headOnHand ? std::string("on the hand") : (sk->facing() == (hand->pointerX() > hx ? 2u : 3u) ? "its own (facing the hand) " : "its own (facing away) ") + sk->headState(); }());
+		// (Caitlin: "if they... walk out of range (equal to the range of
+		// hearing)... If you move the hand out of range yourself")
+		// (earshot as CreatureSpeech.cpp's inEarshot: 350 px across, 150 up or down)
 		// (not while the hand still waves by it, going round a group)
-		if (std::hypot((float)hand->pointerX() - hx, (float)hand->pointerY() - hy) > HandWave::releaseRange() && HandWave::distanceTo(hx, hy) > HandWave::range())
-			endWave("out of range of the hand");
+		if ((std::fabs(parentagent->x + parentagent->getWidth() / 2.0f - hand->pointerX()) > 350 ||
+			 std::fabs(parentagent->y + parentagent->getHeight() / 2.0f - hand->pointerY()) > 150) &&
+			HandWave::distanceTo(hx, hy) > HandWave::range())
+			endWave("out of earshot of the hand");
 		return;
 	}
 	if (watchWave && std::hypot((float)hand->pointerX() - hx, (float)hand->pointerY() - hy) < 200)
@@ -1140,10 +1145,10 @@ void oldCreature::updateWave() {
 			waveSince = now; // (a new wave: a pause of under a second keeps the old one going)
 		waveLast = now;
 		if (now - waveSince >= HandWave::holdMs()) {
-			callTo(1, true);
 			wavedAt = true;
+			beforeHand.clear(); // (what it looked at before is not what the hand's words are about)
 			if (devenv("OPENC2E_WATCH_SPEECH") || devenv("OPENC2E_WATCH_WAVE"))
-				fmt::print("* WAVED AT unid {} stage {} t{}: looks at the hand\n", parentagent->getUNID(), (int)getStage(), world.tickcount);
+				fmt::print("* WAVED AT unid {} stage {} t{}: its eyes on the hand\n", parentagent->getUNID(), (int)getStage(), world.tickcount);
 		}
 	} else if (waveSince && now - waveLast > 800)
 		waveSince = waveLast = 0;
@@ -1408,14 +1413,6 @@ MindPerception oldCreature::buildPerception() {
 		p.calledCategory = calledCategory;
 		p.calledAge = (int)(world.tickcount - calledTick) / 4;
 		p.calledToLook = held;
-	}
-	// waved at: called to the hand afresh while it lasts (HomeostatMind's
-	// callSpan lets a pressing need, or sleep, take it away)
-	if (wavedAt) {
-		p.calledCategory = 1;
-		p.calledAge = 0;
-		p.calledToLook = true;
-		p.wavedAt = true;
 	}
 	p.actions = &mindactions;
 	p.actionFinished = parentagent->vmStopped();
