@@ -616,6 +616,11 @@ VERSIONS = [
      "creatures no longer bob at the end of the temple top or of the island's upper cave, the C1 boat no "
      "longer takes a creature straight back aboard after letting it out, approaches turn toward their "
      "target, kit windows come to the front on Windows, and creatures are they, not it."),
+    ("0.69.0", "7e5126ee",
+     "The sauna takes up to three creatures at once, though it feels crowded when shared, and creatures "
+     "warmed up in it together grow fonder of each other: the colder they were, the more, while one they fear "
+     "only frightens them more. The tree's two big roots now carry on down through the earth above Old Albia "
+     "instead of stopping flat, and the vines on the way down reach the treehouse deck again."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
