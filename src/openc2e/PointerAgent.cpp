@@ -39,6 +39,8 @@
 #include "creatures/SkeletalCreature.h"
 
 #include <algorithm>
+#include "creatures/HandWave.h"
+
 #include <cassert>
 #include <climits>
 #include <fmt/core.h>
@@ -416,6 +418,8 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 
 		if (editAgent)
 			editAgent->moveTo(pointerX(), pointerY());
+		// (waved in front of creatures: creatures/HandWave.h)
+		HandWave::sample((float)pointerX(), (float)pointerY());
 
 		// middle mouse button scrolling
 		if (event.button & buttonmiddle) {

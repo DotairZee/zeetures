@@ -17,6 +17,7 @@
  */
 
 #include "CreatureSpeech.h"
+#include "HandWave.h"
 #include "creatures/Kinds.h"
 #include "BrainOrgan.h"
 #include "Lightning.h"
@@ -1421,8 +1422,9 @@ void answerHand(const std::string& text) {
 		oldCreature* c;
 		float distance;
 		bool named;
+		bool waved = false; // waved at (HandWave.h): addressed with the others waved at
 	};
-	std::vector<Listener> all, named;
+	std::vector<Listener> all, named, waved;
 	const float hx = centreX(hand), hy = centreY(hand);
 	for (auto& a : world.agents) {
 		if (!a || a->isDying())
@@ -1436,19 +1438,24 @@ void answerHand(const std::string& text) {
 			continue;
 		}
 		Listener l{a.get(), c, std::hypot(centreX(a.get()) - hx, centreY(a.get()) - hy), false};
+		l.waved = c->wavedAt;
 		if (callsByName(t, c)) {
 			l.named = true;
 			named.push_back(l);
 		}
+		if (l.waved)
+			waved.push_back(l);
 		all.push_back(l);
 	}
-	// spoken to by name: only they are meant
-	std::vector<Listener>& meant = named.empty() ? all : named;
+	// spoken to by name: only they are meant; else, a group waved at (Caitlin,
+	// 2026-12-09: "you wave your cursor around them all to get their
+	// attention, and write 'left'": each of them takes it as said to it, as
+	// to one called by name, and the more suggestible go)
+	std::vector<Listener>& meant = !named.empty() ? named : !waved.empty() ? waved : all;
 	std::sort(meant.begin(), meant.end(), [](const Listener& a, const Listener& b) { return a.distance < b.distance; });
 	// what the hand is showing: what it holds, or points at
 	// (the smallest thing there: creatures in front, and scenery, don't count)
-	Agent* shown = handShows();
-	const int shownCategory = shown && shown != hand && shown->category >= 2 && shown->category <= 35 ? shown->category : -1;
+	Agent* const shownByHand = handShows();
 	// who a "then ..." answers: one that spoke of a need lately, the one
 	// that spoke last (or, named, each named one that did); the rest hear a
 	// plain suggestion
@@ -1461,7 +1468,38 @@ void answerHand(const std::string& text) {
 			if (spokeLately(l.c) && (!answered || l.c->remarkTick > answered->remarkTick))
 				answered = l.c;
 	int rank = 0;
+	// the thing right by the pointer (its picture within BY_POINTER px of it),
+	// for a "look" that names no kind it knows: the hand is pointing at it.
+	// Until 2026-12-09 the nearest within 200 px of it, so a "look hand" or
+	// "look momma" to a baby that did not know the word yet, with the hand
+	// at its face, turned it to a toy nearby instead (Caitlin: "they ALWAYS
+	// look at something else... unless there is literally nothing else
+	// around"); with nothing by the pointer it now looks at the hand.
+	constexpr float BY_POINTER = 40.0f;
+	auto byPointer = [&](Agent* self) -> Agent* {
+		const float px = world.hand()->pointerX(), py = world.hand()->pointerY();
+		Agent* best = nullptr;
+		float least = BY_POINTER;
+		for (auto& a : world.agents) {
+			if (!a || a.get() == self || a.get() == hand || a->isDying() || a->category < 2 || a->category > 39 || a->invisible() || !a->part(0) ||
+				(a->carriedby && a->carriedby.get() != hand))
+				continue;
+			const float dx = std::max({a->x - px, 0.0f, px - (a->x + a->getWidth())}), dy = std::max({a->y - py, 0.0f, py - (a->y + a->getHeight())});
+			if (float d = std::hypot(dx, dy); d <= least)
+				least = d, best = a.get();
+		}
+		return best;
+	};
 	for (auto& l : meant) {
+		// the hand at its face, or waved at it: it means the hand, not a thing
+		// behind (the pointer over a big object's outline counted as showing
+		// it, so "look momma" at a baby's face in front of a machine named
+		// the machine; Caitlin, 2026-12-09); unless the hand holds the thing
+		float headX, headY;
+		HandWave::headOf(l.a, headX, headY);
+		const bool atFace = l.c->wavedAt || std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY) <= HandWave::AT_FACE;
+		Agent* const shown = shownByHand && (!atFace || shownByHand->carriedby.get() == hand) ? shownByHand : nullptr;
+		const int shownCategory = shown && shown != hand && shown->category >= 2 && shown->category <= 35 ? shown->category : -1;
 		oldCreature::Spoken s;
 		int named = -1; // the thing it takes a strange name to be for
 		bool nounSaid = false; // a word for a kind of thing (or a name of its own for one) it knows was said
@@ -1471,6 +1509,11 @@ void answerHand(const std::string& text) {
 				s.noun = own, nounSaid = true;
 			else if (unsigned int type = Language::experimental() ? Language::itemNameMeans(l.c, w) : 0; type && Language::kindOfType(type) >= 0)
 				s.noun = Language::kindOfType(type), nounSaid = true; // (a name for one type of thing: still a thing of its kind)
+		// "look" said, in a word it knows
+		bool lookHeard = false;
+		for (auto& [at, w] : said)
+			if (w == W_LOOK && Language::understands(l.c, w))
+				lookHeard = true;
 		if (!naming.empty()) {
 			const unsigned int now = world.tickcount;
 			auto lately = [&](unsigned int then, unsigned int within) { return then != 0 && now >= then && now - then < within; };
@@ -1485,6 +1528,18 @@ void answerHand(const std::string& text) {
 			// (until 2026-12-05, just touched by the hand: the hand's)
 			else if (shownCategory >= 0)
 				named = shownCategory, namedType = Language::typeOf(shown);
+			// told to "look" as it is named: what the look turns it to, the
+			// thing by the pointer or else the hand (until 2026-12-09, what it
+			// was watching near the hand, so "look momma" with the hand at a
+			// baby's face named the toy beside it "momma": Caitlin, "they
+			// constantly think that other things are the hand")
+			else if (lookHeard) {
+				if (Agent* by = atFace ? nullptr : byPointer(l.a); by && by->category <= 35)
+					named = by->category, namedType = Language::typeOf(by);
+				else
+					named = 1;
+			} else if (l.c->wavedAt)
+				named = 1; // (waved at: its eyes are on the hand)
 			else if (Agent* it = l.c->getAttentionFocus().get(); it && it->category >= 2 && it->category <= 35 && std::hypot(centreX(it) - hx, centreY(it) - hy) < 90)
 				named = it->category, namedType = Language::typeOf(it); // what it is looking at, the hand beside it
 			else if (l.c->getAttentionFocus().get() == hand)
@@ -1544,7 +1599,7 @@ void answerHand(const std::string& text) {
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
 		}
-		s.named = l.named;
+		s.named = l.named || l.waved;
 		s.tick = world.tickcount;
 		// "then ..." soon after it spoke of a need: an answer to it, which
 		// its mind takes as advice about that need (HomeostatMind)
@@ -1554,6 +1609,10 @@ void answerHand(const std::string& text) {
 			fmt::print("* HAND SAYS to unid {}: verb {} noun {}{}\n", l.a->getUNID(), s.verb, s.noun,
 				s.answers >= 0 ? fmt::format(", answering need {} said {} ticks ago", s.answers, s.tick - l.c->remarkTick) : line.answer ? std::string(", \"then\" not to it") : std::string());
 		l.c->spoken = s;
+		// waved at and told to do something: the wave has done its work, and
+		// lets it go (its hold on its eyes would outweigh the order)
+		if (l.waved && s.verb >= 0)
+			l.c->endWave("told to do something");
 		// told to "look": at the thing the hand holds or points at, else the
 		// one nearest the hand (of the kind named, if one is); it looks
 		// round at it and names it, as the manual has it, "an easy way of
@@ -1562,6 +1621,8 @@ void answerHand(const std::string& text) {
 		if (look) {
 			if (shown && shown != hand && shown != l.a && (s.noun < 0 || shown->category == s.noun))
 				lookAt = shown;
+			else if (s.noun < 0)
+				lookAt = atFace ? nullptr : byPointer(l.a); // (nothing by it, or at its face: the hand)
 			else {
 				const float px = world.hand()->pointerX(), py = world.hand()->pointerY();
 				float least = 200.0f;

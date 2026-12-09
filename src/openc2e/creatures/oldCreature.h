@@ -25,6 +25,8 @@
 #include "CreatureMind.h"
 #include "Dreams.h"
 #include "LanguageMemory.h"
+
+#include <cstdint>
 #include "Relationships.h"
 #include "Temperament.h"
 #include "MindGenes.h"
@@ -218,6 +220,20 @@ class oldCreature : public Creature {
 	// the very thing the hand's "look" turned it to (of calledCategory; the
 	// call's time is calledTick), or none
 	AgentRef lookAt;
+	// told to look at the hand itself ("look" with nothing by the hand, or
+	// "look hand"): held as a "look" at a thing is (owner, 2026-12-09, from
+	// Caitlin: until then the hand got a call's few seconds, "they look at
+	// you for like a second then immediately look at something else")
+	bool lookAtHandCalled = false;
+	// waved at (creatures/HandWave.h): the hand has been waved by its head
+	// for a while, so it looks at the hand and keeps looking until told to
+	// look at something else, or the hand or it goes out of range; and when
+	// the waving near it began and was last seen (HandWave::nowMs, 0 none).
+	// Not saved.
+	bool wavedAt = false;
+	uint64_t waveSince = 0, waveLast = 0;
+	void updateWave();
+	void endWave(const char* why);
 	AgentRef calledThing; // the thing the hand last asked it to look at ("look"), to name it in its reply
 	int replyWord = -1; // what it will say back (-1: something of its own)
 	// or the hand asked it a question it knows the word for: 1 "what" (it

@@ -362,6 +362,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/CompoundCreature.cpp
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
+	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
 	src/openc2e/creatures/Disease.cpp

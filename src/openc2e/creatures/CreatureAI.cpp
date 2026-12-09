@@ -47,6 +47,8 @@
 #include "common/Random.h"
 #include "oldBrain.h"
 #include "CreatureSpeech.h"
+#include "HandWave.h"
+#include "PointerAgent.h"
 #include "Language.h"
 #include "creatures/Thoughts.h"
 #include "creatures/Dreams.h"
@@ -1101,6 +1103,57 @@ void oldCreature::callTo(int category, bool toLookAtIt) {
 	calledCategory = category;
 	calledTick = std::max(1u, world.tickcount);
 	lookAt.clear();
+	lookAtHandCalled = category == 1 && toLookAtIt;
+	// told to look at something else: no longer waved at (Caitlin: "This
+	// attention ends when either prompted to 'look' at other items...")
+	if (category != 1 && wavedAt)
+		endWave("called to something else");
+}
+
+// Waved at (creatures/HandWave.h): each mind tick, whether the hand is
+// waving by its head, for how long, and whether a wave it is held by ends.
+void oldCreature::updateWave() {
+	PointerAgent* hand = world.hand();
+	if (engine.version != 2 || !hand || world.handInvisible || !isAlive() || isAsleep() || unconscious) {
+		if (wavedAt)
+			endWave(!hand || world.handInvisible ? "the hand went" : "asleep or out");
+		waveSince = waveLast = 0;
+		return;
+	}
+	float hx, hy;
+	HandWave::headOf(parentagent, hx, hy);
+	const uint64_t now = HandWave::nowMs();
+	static const bool watchWave = devenv("OPENC2E_WATCH_WAVE") != nullptr;
+	if (wavedAt) {
+		if (watchWave)
+			fmt::print("* WAVE HOLDS unid {} t{}: attending {}\n", parentagent->getUNID(), world.tickcount, attention ? (attention.get() == (Agent*)hand ? std::string("the hand") : fmt::format("category {}", attention->category)) : std::string("nothing"));
+		// (not while the hand still waves by it, going round a group)
+		if (std::hypot((float)hand->pointerX() - hx, (float)hand->pointerY() - hy) > HandWave::releaseRange() && HandWave::distanceTo(hx, hy) > HandWave::range())
+			endWave("out of range of the hand");
+		return;
+	}
+	if (watchWave && std::hypot((float)hand->pointerX() - hx, (float)hand->pointerY() - hy) < 200)
+		fmt::print("* WAVE NEAR unid {} t{} ms{}: waving {}, {:.0f} px from the waving, hand {:.0f} px from its head\n", parentagent->getUNID(), world.tickcount, now % 100000,
+			HandWave::waving(), HandWave::distanceTo(hx, hy), std::hypot((float)hand->pointerX() - hx, (float)hand->pointerY() - hy));
+	if (HandWave::distanceTo(hx, hy) <= HandWave::range()) {
+		if (!waveSince || now - waveLast > 800)
+			waveSince = now; // (a new wave: a pause of under a second keeps the old one going)
+		waveLast = now;
+		if (now - waveSince >= HandWave::holdMs()) {
+			callTo(1, true);
+			wavedAt = true;
+			if (devenv("OPENC2E_WATCH_SPEECH") || devenv("OPENC2E_WATCH_WAVE"))
+				fmt::print("* WAVED AT unid {} stage {} t{}: looks at the hand\n", parentagent->getUNID(), (int)getStage(), world.tickcount);
+		}
+	} else if (waveSince && now - waveLast > 800)
+		waveSince = waveLast = 0;
+}
+
+void oldCreature::endWave(const char* why) {
+	wavedAt = false;
+	waveSince = waveLast = 0;
+	if (devenv("OPENC2E_WATCH_SPEECH") || devenv("OPENC2E_WATCH_WAVE"))
+		fmt::print("* WAVE ENDS unid {} t{}: {}\n", parentagent ? parentagent->getUNID() : 0, world.tickcount, why);
 }
 
 void oldCreature::noteNeedRemark(int need) {
@@ -1348,10 +1401,21 @@ MindPerception oldCreature::buildPerception() {
 	}
 	// (a "look", or a thing held while watched, lasts longer: HomeostatMind's
 	// lookTicks, 30 mind ticks of 4)
-	if (calledTick != 0 && world.tickcount >= calledTick && world.tickcount - calledTick < (lookAt ? 130u : 100u)) {
+	// (and told to look at the hand itself, the same: until 2026-12-09 only
+	// a thing was held)
+	const bool held = lookAt || lookAtHandCalled;
+	if (calledTick != 0 && world.tickcount >= calledTick && world.tickcount - calledTick < (held ? 130u : 100u)) {
 		p.calledCategory = calledCategory;
 		p.calledAge = (int)(world.tickcount - calledTick) / 4;
-		p.calledToLook = (bool)lookAt;
+		p.calledToLook = held;
+	}
+	// waved at: called to the hand afresh while it lasts (HomeostatMind's
+	// callSpan lets a pressing need, or sleep, take it away)
+	if (wavedAt) {
+		p.calledCategory = 1;
+		p.calledAge = 0;
+		p.calledToLook = true;
+		p.wavedAt = true;
 	}
 	p.actions = &mindactions;
 	p.actionFinished = parentagent->vmStopped();
@@ -2089,6 +2153,7 @@ void oldCreature::tickMind() {
 	if (unconscious)
 		return;
 
+	updateWave();
 	chooseAgents();
 	// told to "look" at a thing: that one of its kind, while it is in sight
 	// and the call lasts (rather than the nearest of the kind)

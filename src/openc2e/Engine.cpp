@@ -62,6 +62,7 @@
 #include "NetBackend.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
+#include "creatures/HandWave.h"
 #include "ChemicalUses.h"
 #include "Room.h"
 #include "SFCFile.h"
@@ -893,16 +894,114 @@ void Engine::update() {
 			}
 		}
 	}
-	// developer aid: OPENC2E_TEST_HAND_SAYS="N,text": at tick N the hand says
-	// the text as it is (UTF-8 intact: TEST_TYPE types it a byte at a time,
-	// which mangles letters outside plain English)
+	// developer aid: OPENC2E_TEST_HAND_SAYS="N,text[;N,text...]": at tick N
+	// the hand says the text as it is (UTF-8 intact: TEST_TYPE types it a
+	// byte at a time, which mangles letters outside plain English)
 	if (static const char* k = devenv("OPENC2E_TEST_HAND_SAYS"); k && version == 2) {
-		static bool said = false;
-		const char* text = strchr(k, ',');
-		if (!said && text && world.tickcount >= (unsigned int)atoi(k)) {
-			said = true;
-			fmt::print("* TEST HAND SAYS at {:.0f},{:.0f}: {}\n", world.hand()->x, world.hand()->y, text + 1);
-			handSays(text + 1);
+		static std::vector<std::pair<unsigned int, std::string>> lines = [&] {
+			std::vector<std::pair<unsigned int, std::string>> v;
+			std::string all = k;
+			for (size_t pos = 0; pos < all.size();) {
+				size_t semi = all.find(';', pos);
+				std::string one = all.substr(pos, semi == std::string::npos ? std::string::npos : semi - pos);
+				if (size_t comma = one.find(','); comma != std::string::npos)
+					v.push_back({(unsigned int)atoi(one.c_str()), one.substr(comma + 1)});
+				pos = semi == std::string::npos ? all.size() : semi + 1;
+			}
+			return v;
+		}();
+		static size_t next = 0;
+		while (next < lines.size() && world.tickcount >= lines[next].first) {
+			fmt::print("* TEST HAND SAYS t{} at {},{}: {}\n", world.tickcount, world.hand()->pointerX(), world.hand()->pointerY(), lines[next].second);
+			handSays(lines[next].second);
+			next++;
+		}
+	}
+	// developer aid: OPENC2E_TEST_WAVE="start,end,count[,away[,unid]]" waves
+	// the hand (creatures/HandWave.h): at tick `start` it picks the youngest
+	// awake creature with count-1 others within 250 px (or the creature
+	// `unid`), then from `start` to `end` goes back and forth over their
+	// heads, each move sampled as the pointer's are; after that it rests by
+	// the first one's head, and at tick `away` (if given) goes 500 px up
+	if (static const char* k = devenv("OPENC2E_TEST_WAVE"); k && version == 2 && world.hand()) {
+		static unsigned int start = 0, end = 0, away = 0;
+		static int count = 1, unid = 0;
+		static bool parsed = false, chosen = false;
+		static std::vector<AgentRef> group;
+		if (!parsed) {
+			parsed = true;
+			sscanf(k, "%u,%u,%d,%u,%d", &start, &end, &count, &away, &unid);
+		}
+		auto head = [](Agent* a, float& x, float& y) {
+			x = a->x + a->getWidth() / 2.0f, y = a->y + a->getHeight() / 4.0f;
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(a))
+				x = sk->x + sk->attachmentX(1, 0), y = sk->y + sk->attachmentY(1, 0);
+		};
+		auto creatureIn = [](Agent* a) -> oldCreature* {
+			auto* ca = dynamic_cast<CreatureAgent*>(a);
+			return ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		};
+		if (!chosen && world.tickcount >= start) {
+			chosen = true;
+			if (world.handInvisible)
+				fmt::print("* TEST WAVE: the hand was invisible (Pointer toolbar), now shown\n");
+			world.handInvisible = false; // (creatures do not see an invisible hand)
+			std::vector<Agent*> awake;
+			for (auto& a : world.agents)
+				if (oldCreature* c = a && !a->isDying() ? creatureIn(a.get()) : nullptr; c && c->isAlive() && !c->isAsleep() && !c->isUnconscious() && c->getDrive(5) < 100 && c->getDrive(6) < 100)
+					awake.push_back(a.get());
+			Agent* first = nullptr;
+			int bestStage = 99;
+			for (Agent* a : awake) {
+				int near = 0;
+				for (Agent* b : awake)
+					near += b != a && std::hypot(b->x - a->x, b->y - a->y) < 250;
+				const int stage = (int)creatureIn(a)->getStage();
+				if ((unid ? a->getUNID() == unid : near >= count - 1 && stage < bestStage))
+					first = a, bestStage = stage;
+			}
+			if (first) {
+				group.push_back(AgentRef(first));
+				std::vector<std::pair<float, Agent*>> others;
+				for (Agent* b : awake)
+					if (b != first)
+						others.push_back({std::hypot(b->x - first->x, b->y - first->y), b});
+				std::sort(others.begin(), others.end(), [](auto& a, auto& b) { return a.first < b.first; });
+				for (size_t i = 0; i + 1 < (size_t)count && i < others.size(); i++)
+					group.push_back(AgentRef(others[i].second));
+			}
+			for (auto& g : group)
+				fmt::print("* TEST WAVE t{}: over unid {} stage {} at {:.0f},{:.0f}\n", world.tickcount, g->getUNID(), (int)creatureIn(g.get())->getStage(), g->x, g->y);
+		}
+		PointerAgent* hand = world.hand();
+		auto putHand = [&](float px, float py) {
+			hand->moveTo(px - (hand->pointerX() - hand->x), py - (hand->pointerY() - hand->y));
+			HandWave::sample((float)hand->pointerX(), (float)hand->pointerY());
+		};
+		if (!group.empty() && group[0]) {
+			const unsigned int t = world.tickcount;
+			float x, y;
+			if (away && t >= away) {
+				if (t == away) {
+					head(group[0].get(), x, y);
+					putHand(x, y - 500);
+					fmt::print("* TEST WAVE t{}: the hand goes away\n", t);
+				}
+			} else if (t >= start && t < end) {
+				// (several moves a tick, as a real hand's come between ticks)
+				for (int m = 0; m < 3; m++) {
+					Agent* g = group[(t * 3 + m) % group.size()].get();
+					if (!g)
+						continue;
+					head(g, x, y);
+					const int phase = (int)((t * 3 + m) % 4);
+					putHand(x + (phase < 2 ? -25.0f : 25.0f), y + (phase % 2 ? -15.0f : 15.0f));
+				}
+			} else if (t >= end) {
+				head(group[0].get(), x, y);
+				if (std::hypot(hand->pointerX() - (x + 15), hand->pointerY() - (y - 5)) > 2)
+					hand->moveTo(x + 15 - (hand->pointerX() - hand->x), y - 5 - (hand->pointerY() - hand->y));
+			}
 		}
 	}
 	testThenAnswers(); // developer aid: OPENC2E_TEST_THEN (CreatureSpeech.cpp)
