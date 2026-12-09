@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fmt/core.h>
+#include <map>
 #include <sstream>
 #include <vector>
 
@@ -49,7 +50,22 @@ const unsigned int APART = 3000; // ticks without contact before the meter fades
 // C2 chemicals (stimuli): 18-34 raise drives 0-16, 35-51 ease them; 52
 // reward, 53 punishment. Body chemicals: drive d is chemical d + 1.
 const int PAIN_UP = 18, INJURY_UP = 31, EASE0 = 35, REWARD = 52, PUNISH = 53;
-const int CHEM_LONELY = 8, CHEM_FEAR = 10, CHEM_SEX = 13, CHEM_STRESS = 17;
+const int CROWDED_UP = 26, COLD_EASE = 38;
+const int CHEM_PAIN = 1, CHEM_COLD = 4, CHEM_LONELY = 8, CHEM_FEAR = 10, CHEM_SEX = 13, CHEM_STRESS = 17;
+
+// Shared warmth (Relationships.h). Each second shared at full need moves
+// recent feeling this much (a cold creature's ten seconds in the sauna come
+// to about a kiss's worth); halved with each WARMTH_REPEAT "freezing seconds"
+// shared with the same one lately (WARMTH_FADE per step: half in about 20
+// minutes); the crowding felt with it takes away its amount over
+// WARMTH_CROWD (the sauna's: 4 a second for two, about a fifth less; 9 for
+// three, about two fifths). Warmed within WARMTH_SAME ticks of each other is
+// the same moment (one second of the sauna's).
+const float WARMTH_GAIN = 0.025f;
+const float WARMTH_REPEAT = 3.0f;
+const float WARMTH_FADE = 0.99712f;
+const float WARMTH_CROWD = 22.0f;
+const unsigned int WARMTH_SAME = 15;
 
 const char* driveName(int d) {
 	static const char* names[17] = {"pain", "pleasure", "hunger", "cold", "heat", "tiredness", "sleepiness", "loneliness",
@@ -148,7 +164,101 @@ static const float DEFEND_SEE = 400.0f;
 static const unsigned int DEFEND_TICKS = 200;
 static const unsigned int GIFT_WINDOW = 1200;
 
+// Shared warmth: who was lately warmed by each thing (by its UNID), how
+// much each needed it then and how much the same warmth crowded it.
+namespace {
+struct Warmed {
+	AgentRef body;
+	unsigned int tick = 0;
+	float need = 0, crowd = 1;
+};
+std::map<int, std::vector<Warmed>> warmedBy;
+
+// one creature's side of a warmth shared with another
+void shareWarmth(oldCreature* me, const Warmed& mine, oldCreature* them, unsigned int now) {
+	std::string self = monikerOf(me), other = monikerOf(them);
+	if (self.empty() || other.empty())
+		return;
+	Bond& b = me->bonds[other];
+	bool wasFeared = b.fear > 0.5f;
+	bool newTime = now - b.lastWarm > 100;
+	b.lastWarm = b.lastContact = now;
+	const char* what = "warmed up with me";
+	float x = 0;
+	if (b.enemy || b.affinity < -0.2f || b.fear > 0.5f) {
+		// shut in with one it dislikes or fears
+		what = "was shut in with me";
+		b.fear = std::clamp(b.fear + 0.02f * mine.need * me->temperament.factor(BOLDNESS, -0.3f), 0.0f, 1.0f);
+		me->addChemical(CHEM_STRESS, 2);
+	} else {
+		x = WARMTH_GAIN * mine.need * mine.crowd * me->temperament.factor(SOCIABILITY, 0.3f) / (1.0f + b.warmth / WARMTH_REPEAT);
+		if (Kinds::isBoney(me))
+			x *= 1.5f;
+		move(b, x);
+		b.warmth += mine.need;
+	}
+	if (newTime)
+		b.events[what]++;
+	relabelAndTell(me, self, other, b, wasFeared);
+	if (watching())
+		fmt::print("* BOND {} -> {}: {} ({:+.3f}; need {:.2f} crowd {:.2f}) recent {:+.2f} affinity {:+.2f} fear {:.2f} warmth {:.2f}\n", self, other,
+			what, x, mine.need, mine.crowd, b.recent, b.affinity, b.fear, b.warmth);
+}
+
+// A creature warmed by a thing (not a creature) while riding something: any
+// others warmed by the same thing a moment ago, riding too and close by,
+// share it, both ways.
+void warmedTogether(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
+	static const bool off = devenv("OPENC2E_NO_SHARED_WARMTH") != nullptr; // (to compare)
+	if (off)
+		return;
+	int warm = 0, crowd = 0;
+	for (size_t k = 0; k < 4; k++) {
+		if (chems[k] == COLD_EASE)
+			warm += amounts[k];
+		else if (chems[k] == CROWDED_UP)
+			crowd += amounts[k];
+	}
+	// (only shut in together, riding something: the sauna's seats. The
+	// world's heaters, 2 3 15 and 16, warm whoever stands near them every few
+	// seconds, and bonded every creature lingering there)
+	if (warm <= 0 || !creature->invehicle)
+		return;
+	unsigned int now = world.worldtickcount;
+	Warmed mine;
+	mine.body = AgentRef(creature);
+	mine.tick = now;
+	// as much as it needs warming (or soothing): a warm creature hardly
+	mine.need = std::clamp(c->getChemical(CHEM_COLD) / 255.0f + 0.5f * c->getChemical(CHEM_PAIN) / 255.0f, 0.0f, 1.0f);
+	mine.crowd = std::clamp(1.0f - crowd / WARMTH_CROWD, 0.0f, 1.0f);
+	std::vector<Warmed>& list = warmedBy[source->getUNID()];
+	list.erase(std::remove_if(list.begin(), list.end(), [&](const Warmed& w) { return !w.body || w.body.get() == creature || now - w.tick > WARMTH_SAME; }), list.end());
+	for (auto& w : list) {
+		Agent* themBody = w.body.get();
+		oldCreature* them = creatureOf(themBody);
+		if (!them || !them->isAlive() || themBody->isDying() || !themBody->invehicle || !together(creature, themBody))
+			continue;
+		shareWarmth(c, mine, them, now);
+		shareWarmth(them, w, c, now);
+	}
+	if (watching())
+		fmt::print("* WARMED {} by {} {} {} (need {:.2f} crowd {:.2f}, {} others this moment)\n", monikerOf(c), (int)source->family, (int)source->genus,
+			(int)source->species, mine.need, mine.crowd, list.size());
+	list.push_back(mine);
+	// (things no longer warming anyone are let go)
+	for (auto it = warmedBy.begin(); it != warmedBy.end();) {
+		bool stale = true;
+		for (auto& w : it->second)
+			if (now - w.tick <= WARMTH_SAME)
+				stale = false;
+		it = stale ? warmedBy.erase(it) : std::next(it);
+	}
+}
+} // namespace
+
 void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 4>& chems, const std::array<int, 4>& amounts) {
+	if (creature && c && source && source != creature && engine.version == 2 && !creatureOf(source))
+		warmedTogether(creature, c, source, chems, amounts);
 	oldCreature* other = creatureOf(source);
 	// a gift: food (or anything) another creature carried over and put down
 	// not long ago, felt from the thing itself, counts as from that creature
@@ -305,6 +415,7 @@ void tick() {
 				mateAway = true;
 			// recent feeling and fear fade in minutes; the meter only after long apart
 			b.recent *= 0.97f;
+			b.warmth *= WARMTH_FADE;
 			// (a fear of another fades faster for the bold, slower for the
 			// reactive: Temperament.h, LEARN_FEAR_FADES)
 			b.fear *= 1.0f - 0.015f * Temperaments::learningFactor(me.c->temperament, Temperaments::LEARN_FEAR_FADES);
@@ -411,6 +522,8 @@ std::string toLine(const std::string& other, const Bond& b) {
 		flags = "-";
 	std::string line = fmt::format("{} {:.4f} {:.4f} {:.4f} {:.4f} {} {} {}", other, b.familiarity, b.recent, b.affinity, b.fear,
 		b.lastContact, b.lastHarm, flags);
+	if (b.warmth > 0.001f)
+		line += fmt::format(" warmth:{:.3f}", b.warmth);
 	for (auto& [what, n] : b.events) {
 		std::string w = what;
 		std::replace(w.begin(), w.end(), ' ', '_');
@@ -430,6 +543,12 @@ bool fromLine(const std::string& fields, std::string& other, Bond& b) {
 	b.coReared = flags.find('c') != std::string::npos;
 	std::string ev;
 	while (l >> ev) {
+		// (shared warmth lately: saved from 0.69.0, skipped by earlier
+		// versions, which take only what=count)
+		if (ev.rfind("warmth:", 0) == 0) {
+			b.warmth = (float)atof(ev.c_str() + 7);
+			continue;
+		}
 		size_t eq = ev.rfind('=');
 		if (eq == std::string::npos)
 			continue;

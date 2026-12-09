@@ -31,6 +31,11 @@
 * pleasure eased, Need for Pleasure Decrease (36) 8; once it is no longer
 * cold, Hotness Increase (22) 6. Shared, it is cramped (owner, 2026-12-08):
 * each second Crowdedness Increase (26) 4 with two inside and 9 with three.
+* Sharing it, they warm to each other: the engine's shared warmth (creatures
+* riding something warmed by the same thing at once, creatures/
+* Relationships.h), the more the colder each was, the crowding taking some
+* of it away; one shut in with a creature it dislikes or fears grows more
+* afraid and stressed instead.
 *
 * Planes: everything of the sauna's is drawn behind the world's own objects
 * and creatures (planes 18-42), the creature inside at 26: in front of the
