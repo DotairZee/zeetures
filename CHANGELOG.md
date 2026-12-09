@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1085 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1087 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.70.0](#version-0700): 2 commits, 9 December 2026
 - [0.69.0](#version-0690): 5 commits, 8 December 2026
 - [0.68.0](#version-0680): 11 commits, 8 December 2026
 - [0.67.0](#version-0670): 5 commits, 7 December 2026
@@ -172,6 +173,41 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.70.0
+
+Teaching the hand's name works again: "look hand", or "look" and a name of your own, turns a creature to the hand even before they know the word, and holds their eyes there for about twelve seconds, instead of turning them to a toy nearby or naming the thing behind them. Wave the hand back and forth by a creature's head for about three seconds to get their attention: they keep watching the hand until told to look at something else or the hand moves away, though hunger or sleep still wins. Wave around a group and your next words are meant for all of them, so "left" sends the more obedient off together.
+
+### 9 December 2026
+
+#### Version 0.70.0
+
+[`0495ef32`](https://github.com/DotairZee/zeetures/commit/0495ef32085bb23e9e28fc45973ab02135d6dd47)
+
+#### Hand attention: "look hand" fixes, waving to get attention, group orders
+
+[`ed4a2b28`](https://github.com/DotairZee/zeetures/commit/ed4a2b28daa191f3c0c9b4a0151307841ed96b61)
+
+From a playtester's report that babies could not learn the hand's name:
+- "look" naming no kind it knows now means the thing right by the
+  pointer (within 40 px of its picture), else the hand. It used to pick
+  the nearest thing within 200 px, so "look hand" or "look momma" to a
+  baby who did not know the word turned it to a toy nearby.
+- A new name said with "look" goes to what the look turns it to (the
+  hand, unless the pointer is on a thing), not to what it was watching
+  near the hand.
+- With the hand at a creature's face (or the creature waved at), a
+  thing behind it does not count as shown unless the hand holds it.
+- A look at the hand itself holds like a look at a thing (about 12 s)
+  instead of a call's 3 s at a third of the pull.
+
+Waving (creatures/HandWave): the pointer going back and forth near a
+creature's head for 3 s turns it to the hand and holds it there until it
+is told to look at something else or given an order, or the hand or it
+goes out of range. Pressing needs and sleep still take it away. A group
+waved at together takes the hand's next line as meant for them, as if
+named. OPENC2E_TEST_WAVE drives it in tests; OPENC2E_TEST_HAND_SAYS
+takes several lines.
 
 ## Version 0.69.0
 
