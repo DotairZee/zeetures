@@ -681,6 +681,133 @@ static std::vector<float> makeEarth(const MadeArt::Rgba& c2) {
 	return out;
 }
 
+// The tree's roots carried on down through the earth under C2's map (owner,
+// 2026-12-08: the two roots C2's background cuts flat at its foot, row 2398,
+// "looked sliced off by the dirt"; carried down along the owner's guide
+// lines, as the mockup was, tools/mockups/roots). Made here from the player's
+// own bark, as ~/src/zt-c1-underworld/ceiling/roots/proto.py was, which this
+// follows step by step; only our numbers below, no pixels:
+// - each root's two edges above the cut, as measured: straight lines
+//   (x at the cut, and px per row);
+// - each prong of it a span row by row (its centre and half width at
+//   keypoints, straight between; the last stretch to its tip rounded);
+// - each pixel in a prong the bark at the same place across the root, some
+//   rows up it (P), going back down again when it reaches the cut, so the
+//   grain runs on along the root; the first rows below the cut its mirror
+//   fading to that, so there is no line at the cut;
+// - as a prong narrows, it takes less of the root's width (more and more
+//   from its own side, BIAS), its edges darkened in place of the rims it
+//   leaves out; its own edges softened over a pixel; where two prongs meet,
+//   the one the pixel is deeper in.
+// First, C2's own last rows within each root are put back: the earth's
+// first seam (makeEarth) cut into root A's right-hand corner.
+namespace {
+struct RootKey { float y, cx, hw; };
+struct RootProng { float bias; std::vector<RootKey> keys; };
+struct TreeRoot { float L0, sL, R0, sR; int P; std::vector<RootProng> prongs; };
+}
+static const int ROOT_CUT = 2398; // (C2's last row of root)
+static const TreeRoot TREE_ROOTS[] = {
+	{3325, -0.31f, 3399, -0.36f, 72, { // A: two prongs, nearly straight down
+		{-0.2f, {{2398, 3362, 37.5f}, {2412, 3345, 22}, {2435, 3326, 12}, {2458, 3311, 0}}},
+		{0.2f, {{2398, 3362, 37.5f}, {2412, 3375, 22}, {2440, 3368, 11}, {2464, 3359, 0}}},
+	}},
+	{3804, 0.66f, 3891, 1.1f, 60, { // B: on down to the right, a lobe and two tips
+		{-0.25f, {{2398, 3847.5f, 43.5f}, {2430, 3862, 31}, {2455, 3869, 14}, {2474, 3872, 0}}},
+		{0.1f, {{2398, 3847.5f, 43.5f}, {2427, 3885, 38}, {2453, 3910, 20}, {2472, 3928, 9}, {2490, 3946, 0}}},
+		{0.25f, {{2398, 3847.5f, 43.5f}, {2427, 3885, 38}, {2453, 3913, 18}, {2470, 3933, 7}, {2484, 3955, 3}, {2495, 3972, 0}}},
+	}},
+	{3752, -0.75f, 3760, -0.75f, 20, { // B's thin pale rootlet, on its left
+		{0.0f, {{2398, 3756, 4}, {2412, 3746, 2.5f}, {2426, 3737, 0}}},
+	}},
+};
+static void paintRoots(std::vector<float>& fill, const MadeArt::Rgba& c2) {
+	const int W = 8352, ROWS = (int)(fill.size() / ((size_t)W * 3));
+	const float FK = 1.5f, FMIN = 0.4f, RIM = 0.8f, BLEND = 10;
+	auto put = [&](int x, int y, const float* c, float a) {
+		if (y < EARTH_Y || y >= EARTH_Y + ROWS || a <= 0)
+			return;
+		float* o = &fill[((size_t)(y - EARTH_Y) * W + ((x % W) + W) % W) * 3];
+		for (int ch = 0; ch < 3; ch++)
+			o[ch] = std::clamp(o[ch] * (1 - a) + c[ch] * a, 0.0f, 255.0f);
+	};
+	auto smooth = [](float t) { t = std::clamp(t, 0.0f, 1.0f); return t * t * (3 - 2 * t); };
+	for (const TreeRoot& root : TREE_ROOTS) {
+		auto edges = [&](float y, float& l, float& r) { l = root.L0 + root.sL * (y - ROOT_CUT), r = root.R0 + root.sR * (y - ROOT_CUT); };
+		// (C2's own last rows within the root)
+		for (int y = EARTH_Y; y <= ROOT_CUT; y++) {
+			float l, r;
+			edges((float)y, l, r);
+			for (int x = (int)l - 1; x <= (int)r + 1; x++) {
+				const uint8_t* p = c2.at(x, y - C2_Y);
+				float c[3] = {(float)p[0], (float)p[1], (float)p[2]};
+				put(x, y, c, std::clamp(std::min(x - l, r - x) + 0.5f, 0.0f, 1.0f));
+			}
+		}
+		// the bark at place q (0 left edge, 1 right) across the root, row ys
+		auto bark = [&](float q, float ys, float* c) {
+			float l, r;
+			edges(ys, l, r);
+			float sx = l + q * (r - l);
+			int x0 = (int)std::floor(sx), y0 = (int)std::floor(ys);
+			float fx = sx - x0, fy = ys - y0;
+			y0 = std::clamp(y0, C2_Y, ROOT_CUT);
+			int y1 = std::min(y0 + 1, ROOT_CUT);
+			const uint8_t *a = c2.at(x0, y0 - C2_Y), *b = c2.at(x0 + 1, y0 - C2_Y), *d = c2.at(x0, y1 - C2_Y), *e = c2.at(x0 + 1, y1 - C2_Y);
+			for (int ch = 0; ch < 3; ch++)
+				c[ch] = (a[ch] * (1 - fx) + b[ch] * fx) * (1 - fy) + (d[ch] * (1 - fx) + e[ch] * fx) * fy;
+		};
+		for (int y = ROOT_CUT + 1; y < EARTH_Y + ROWS; y++) {
+			// each column's prong: the one it is deepest in
+			struct Hit { float depth, u, a, rel, bias; };
+			std::map<int, Hit> best;
+			for (const RootProng& pr : root.prongs) {
+				const auto& k = pr.keys;
+				if (y < k.front().y || y > k.back().y)
+					continue;
+				float cx = 0, hw = 0;
+				for (size_t i = 0; i + 1 < k.size(); i++)
+					if (y >= k[i].y && y <= k[i + 1].y) {
+						float t = (y - k[i].y) / (k[i + 1].y - k[i].y);
+						cx = k[i].cx + (k[i + 1].cx - k[i].cx) * t;
+						hw = k[i + 1].hw == 0 ? k[i].hw * std::sqrt(std::max(1 - t, 0.0f)) : k[i].hw + (k[i + 1].hw - k[i].hw) * t;
+						break;
+					}
+				if (hw <= 0.05f)
+					continue;
+				for (int x = (int)std::floor(cx - hw - 2); x <= (int)std::ceil(cx + hw + 2); x++) {
+					float u = (x - cx) / hw, a = std::clamp(hw - std::fabs(x - cx) + 0.5f, 0.0f, 1.0f);
+					if (a <= 0)
+						continue;
+					float depth = 1 - std::fabs(u);
+					auto it = best.find(x);
+					if (it != best.end() && it->second.depth >= depth)
+						continue;
+					best[x] = {depth, u, a, hw / k.front().hw, pr.bias};
+				}
+			}
+			const int d = y - (ROOT_CUT + 1), P = root.P;
+			float ym = (float)(ROOT_CUT - 1 - d), yt = (float)(y - P); // (the mirror; the copy from up the root)
+			while (ym < ROOT_CUT - P)
+				ym = 2.0f * (ROOT_CUT - P) - ym;
+			while (yt > ROOT_CUT || yt < ROOT_CUT - P)
+				yt = yt > ROOT_CUT ? 2.0f * ROOT_CUT - yt : 2.0f * (ROOT_CUT - P) - yt;
+			const float t = smooth(d / BLEND);
+			for (const auto& [x, h] : best) {
+				float u = std::clamp(h.u, -1.0f, 1.0f), f = std::clamp(h.rel * FK, FMIN, 1.0f);
+				float q = std::clamp(0.5f + h.bias * (1 - h.rel) + u * 0.5f * f, 0.0f, 1.0f);
+				float shade = 1 - RIM * (1 - f) * std::fabs(u * u * u);
+				float m[3], c[3];
+				bark(q, ym, m);
+				bark(q, yt, c);
+				for (int ch = 0; ch < 3; ch++)
+					c[ch] = (m[ch] * (1 - t) + c[ch] * t) * shade;
+				put(x, y, c, h.a);
+			}
+		}
+	}
+}
+
 static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 	const int W = 8352, H = CEILING_Y1 - CEILING_Y0, T = (int)TOP;
 	MadeArt::Rgba c2 = MadeArt::backgroundRegion(0, C2_Y, W, MAP_FOOT); // (rows 2280-2399)
@@ -694,6 +821,17 @@ static std::shared_ptr<creaturesImage> makeCeiling(const Image& c1) {
 	std::vector<float> fill = makeEarth(c2);
 	if (fill.empty())
 		return {};
+	paintRoots(fill, c2);
+	// (developer aid: OPENC2E_DUMP_ROOTS=file writes the earth with the
+	// roots, as OPENC2E_DUMP_EARTH)
+	if (const char* f = devenv("OPENC2E_DUMP_ROOTS"))
+		if (FILE* fp = fopen(f, "wb")) {
+			std::vector<uint8_t> bytes(fill.size());
+			for (size_t q = 0; q < fill.size(); q++)
+				bytes[q] = (uint8_t)fill[q];
+			fwrite(bytes.data(), 1, bytes.size(), fp);
+			fclose(fp);
+		}
 	s_earth = fill;
 	std::vector<float> earth((size_t)H * W * 3), out, c1rows((size_t)H * W * 3);
 	std::vector<int> edge(W);
