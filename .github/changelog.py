@@ -621,6 +621,14 @@ VERSIONS = [
      "warmed up in it together grow fonder of each other: the colder they were, the more, while one they fear "
      "only frightens them more. The tree's two big roots now carry on down through the earth above Old Albia "
      "instead of stopping flat, and the vines on the way down reach the treehouse deck again."),
+    ("0.70.0", "0495ef32",
+     "Teaching the hand's name works again: \"look hand\", or \"look\" and a name of your own, turns a "
+     "creature to the hand even before they know the word, and holds their eyes there for about twelve "
+     "seconds, instead of turning them to a toy nearby or naming the thing behind them. Wave the hand back "
+     "and forth by a creature's head for about three seconds to get their attention: they keep watching the "
+     "hand until told to look at something else or the hand moves away, though hunger or sleep still wins. "
+     "Wave around a group and your next words are meant for all of them, so \"left\" sends the more obedient "
+     "off together."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
