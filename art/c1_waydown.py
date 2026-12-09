@@ -24,7 +24,8 @@ its hole alone; 64 x 60), zc1n.png (the nub: 0 as it is, 1 pressed; 30 x 24),
 zc1a.png (the bamboo arch growing green then ripening to golden: 48 frames,
 184 x 250), zc1p.png (the bamboo pulley curling into a closed ring with its
 hub, stationary once formed: 18 frames, 40 x 40), zc1r.png (two thin green
-vines growing down: 20 frames, 40 x 850), and, with PREVIEW_DIR, a preview
+vines growing down: 20 frames, 40 x 950, to 8 px above the deck since
+2026-12-08), and, with PREVIEW_DIR, a preview
 sheet and the opening as a GIF there.
 
 Owner, 2026-12-04, the opening: the ground erupts a bit, as in the mockup;
@@ -1937,10 +1938,12 @@ def pulley(u):
     return done(cv)
 
 
-# ---- 7. zc1r: THE VINES (20 frames, 40 x 850)
-# top-left world (4292, 2068); two thin dark-rich green vines at x=10 and x=30.
+# ---- 7. zc1r: THE VINES (20 frames, 40 x 950)
+# top-left world (4292, 2068), so the vines end at 3018, 8 px above the
+# treehouse deck (3026; owner, 2026-12-08: 850 stopped 100 px short once Old
+# Albia moved 100 px down); two thin dark-rich green vines at x=10 and x=30.
 # Leaves fixed in place along the length; tiny leaves (<= 5 px) every 72 px.
-RW, RH = PW, 850
+RW, RH = PW, 950
 VINE_XS = (10.0, 30.0)
 VINE_PERIOD = 144.0  # 2 alternating leaves per period -> 72 px spacing (in 60-90 px)
 
@@ -1994,7 +1997,7 @@ def _paint_tiny_leaf(cv, vx, vy, side, reach):
 
 
 def vines(frac):
-    """zc1r: 20 frames (frac in (0..1]), 40 x 850. Grows to frac * 850 px with fixed leaves."""
+    """zc1r: 20 frames (frac in (0..1]), 40 x 950. Grows to frac * 950 px with fixed leaves."""
     cv = canvas(RW, RH)
     X, Y = grid(RW, RH)
     reach = RH * float(np.clip(frac, 0.0, 1.0))
