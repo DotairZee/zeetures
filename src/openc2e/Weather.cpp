@@ -1074,6 +1074,31 @@ inline bool dither(int x, int y, float a) {
 	return a > (BAYER[y & 3][x & 3] + 0.5f) / 16.0f;
 }
 
+// The snow haze's own order (owner's screencast, 2026-12-09: the snow
+// overlay flickered at every zoom). The 4 x 4 order above puts all of its
+// first four dots on even columns of even rows, so the haze's 5 dots in 16
+// sat almost all on one pixel of each 2 x 2 square. Whatever passes the
+// picture on in 2 x 2 squares of color (the system's screen recorder does,
+// taking each square's color from one pixel; a USB display link may too)
+// then took that color from a haze dot on every square, or on none, as the
+// view scrolled by an odd or an even number of pixels: the whole hazed
+// outdoors went grey and back, frame to frame. Here each group of four
+// (rank / 4) has one pixel of each place in the 2 x 2 square, so every
+// place is hazed alike at any scroll; the strength steps are the same 16 as
+// dither's, and at full haze (5 groups) no two dots touch side by side.
+const uint8_t HAZE_ORDER[8][8] = {
+	{44, 13, 40, 21, 4, 61, 36, 1},
+	{18, 63, 2, 51, 46, 27, 14, 55},
+	{60, 25, 28, 33, 16, 57, 32, 5},
+	{38, 15, 62, 7, 58, 11, 42, 31},
+	{0, 49, 24, 41, 20, 45, 12, 53},
+	{30, 47, 6, 39, 54, 3, 34, 23},
+	{52, 17, 56, 29, 8, 37, 48, 9},
+	{22, 59, 10, 35, 50, 19, 26, 43}};
+inline bool hazeDither(int x, int y, float a) {
+	return a > ((HAZE_ORDER[y & 7][x & 7] >> 2) + 0.5f) / 16.0f;
+}
+
 Image newImage(int w, int h) {
 	Image im;
 	im.width = w;
@@ -3739,7 +3764,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 					for (int yy = 0; yy < T; yy++)
 						for (int xx = 0; xx < T; xx++) {
 							float k = shareV[size_t(yy) * T + xx];
-							if (k > 0 && dither(xx, yy, a * k)) {
+							if (k > 0 && hazeDither(xx, yy, a * k)) {
 								put(im, xx, yy, 232, 238, 248);
 								any = true;
 							}
@@ -3970,7 +3995,7 @@ void drawHazeOnScreen(RenderTarget* window, RenderTarget* drawn, float zoom, int
 						const int wx = (int)std::floor((X + 0.5f) / zoom);
 						const int wtx = (int)std::floor(wx / 256.0f), xx = wx - wtx * 256;
 						float k = hazeShare(P, wtx, ty)[size_t(yy) * 256 + xx];
-						if (k > 0 && dither(X, Y, a * k)) {
+						if (k > 0 && hazeDither(X, Y, a * k)) {
 							put(im, u, v, lr, lg, lb);
 							any = true;
 						}
