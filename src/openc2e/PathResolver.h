@@ -61,6 +61,8 @@ std::filesystem::path findImageFile(std::filesystem::path name);
 // Overrides, not the user data folder), for art made from the game's own
 // pictures (madeart/)
 std::filesystem::path findGameImageFile(std::filesystem::path name);
+// Zeetures's own art (zeetures-art beside the program) by its path there
+std::filesystem::path findZeeturesArtFile(std::filesystem::path relative);
 std::filesystem::path findOverlayDataFile(std::filesystem::path name);
 std::filesystem::path findSoundFile(std::filesystem::path name);
 

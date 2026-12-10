@@ -13,6 +13,7 @@
 #include "Room.h"
 #include "World.h"
 #include "Agent.h"
+#include "PathResolver.h"
 #include "PointerAgent.h"
 #include "SpritePart.h"
 #include "CompoundAgent.h"
@@ -1498,6 +1499,7 @@ static void runWayDown(bool wayDown) {
 	runScript("c1-streambed.txt");
 	runScript("c1-incubator.txt");
 	runScript("c1-objects.txt");
+	runScript("c1-eemfoo.txt");
 	restoreMade();
 }
 
@@ -1526,7 +1528,12 @@ static std::vector<MadeArt::Rgba> c1Frames(const char* file, std::vector<int> or
 		return out;
 	try {
 		auto palette = ReadPaletteFile(inFolder(inFolder(c1, "Palettes"), "palette.dta"));
-		FileReader in(inFolder(inFolder(c1, "Images"), file));
+		// (third-party objects' own pictures, which the player's Creatures 1
+		// has not, ship beside the program: zeetures-art/eemfoo)
+		fs::path where = inFolder(inFolder(c1, "Images"), file);
+		if (where.empty())
+			where = findZeeturesArtFile(fs::path("eemfoo") / file);
+		FileReader in(where);
 		MultiImage frames = ReadSprFile(in);
 		if (order.empty())
 			for (int k = 0; k < (int)frames.size(); k++)
@@ -1568,6 +1575,42 @@ static const struct OldAlbiaArt {
 			made.push_back(std::make_unique<MadeArt::Register>(name, [file = file] { return c1Frames(file, {}); }));
 	}
 } s_oldAlbiaArt;
+// Old Albia's third-party objects (additions/c1-eemfoo.txt; their makers'
+// own pictures, shipped in zeetures-art/eemfoo, see its CREDITS.txt). The
+// water pump is Creatures 1's own pump and water (pump.spr, wata.spr, in
+// the player's Creatures 1, never shipped) with its maker's last stream
+// frame and two glasses: frames as its pour.spr had them.
+static const struct EemFooArt {
+	std::vector<std::unique_ptr<MadeArt::Register>> made;
+	EemFooArt() {
+		static const char* const table[][2] = {
+			{"yf00", "ef-joke.spr"},
+			{"yf01", "ef-saxo.spr"},
+			{"yf02", "ef-pnch.spr"},
+			{"yf03", "ef-chtr.spr"},
+			{"yf04", "ef-umsh.spr"},
+			{"yf06", "ef-petr.spr"},
+			{"yf07", "ef-tato.spr"},
+			{"yf08", "ef-fern.spr"},
+			{"yf10", "ef-shrm.spr"},
+			{"yf11", "ef-bats.spr"},
+			{"yf12", "ef-orna.spr"},
+			{"yf13", "ef-gfsh.spr"},
+		};
+		for (auto& [name, file] : table)
+			made.push_back(std::make_unique<MadeArt::Register>(name, [file = file] { return c1Frames(file, {}); }));
+		made.push_back(std::make_unique<MadeArt::Register>("yf05", [] {
+			auto pump = c1Frames("pump.spr", {0, 1, 2, 3}), water = c1Frames("wata.spr", {0, 1, 2, 3, 4}), own = c1Frames("ef-pour.spr", {});
+			if (pump.empty() || water.empty() || own.size() < 3)
+				return std::vector<MadeArt::Rgba>();
+			for (auto& f : water)
+				pump.push_back(std::move(f));
+			for (auto& f : own)
+				pump.push_back(std::move(f));
+			return pump;
+		}));
+	}
+} s_eemFooArt;
 static MadeArt::Register s_liftArt("zc1l", [] { return c1Frames("lift.spr", {1, 0, 2, 3, 4, 5, 6}); });
 static MadeArt::Register s_carArt("zc1c", [] { return c1Frames("cabl.spr", {0, 1, 2, 3, 4, 5, 6, 7, 8}); });
 

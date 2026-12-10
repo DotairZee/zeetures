@@ -244,6 +244,17 @@ fs::path findImageFile(fs::path path) {
 	return found;
 }
 
+// a file of Zeetures's own art by its path under zeetures-art (e.g.
+// eemfoo/ef-joke.spr: third-party Creatures 1 objects' own pictures, which
+// the player's Creatures 1 does not have; C1Layer.cpp c1Frames)
+fs::path findZeeturesArtFile(fs::path relative) {
+	if (zeeturesArtDirectory().empty())
+		return {};
+	std::error_code ec;
+	fs::path ours = case_insensitive_filesystem::canonical(zeeturesArtDirectory() / relative, ec);
+	return !ec && fs::exists(ours, ec) ? ours : fs::path();
+}
+
 fs::path findJournalFile(fs::path path) {
 	return findFile(DIRECTORY_JOURNAL, path);
 }

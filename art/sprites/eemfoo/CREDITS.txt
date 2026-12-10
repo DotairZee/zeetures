@@ -1,0 +1,37 @@
+Old Albia's community objects (additions/c1-eemfoo.txt)
+=======================================================
+
+These pictures, and the saxophone's tune (zsax.wav, one folder up), were made
+by members of the Creatures 1 community for their own Creatures 1 objects
+(COBs), and are used here as their makers' readmes allow, with thanks. The
+objects were found in the Eem Foo archive (https://eem.foo/archive). Each
+file is the maker's own .spr, unchanged except where noted.
+
+Where an object used Creatures 1's own pictures, those are not here: the
+game makes them from the player's own Creatures 1 (the water pump and its
+stream, the hunny carrots, the cheese the tray gives).
+
+ef-joke.spr   Joke Book, by Lee Gaiteri (LummoxJR), the Norn Underground.
+              "DO distribute this file freely!"
+ef-saxo.spr   Saxophone v1.1: code and tune by Lee Gaiteri; sprite and sound
+zsax.wav      (saxo.wav) by SteerPike, SteerPike's Curiosity Shoppe.
+              "DO distribute this file freely!"
+ef-pnch.spr   Punchbag v1.0, by Steve Dismukes. "Feel free to distribute
+              this COB as you see fit, but please don't take credit for" it.
+ef-orna.spr   Ornamental Fish v1.02, by Steve Dismukes (as above).
+ef-chtr.spr   Cheese Tray, by Alex, Norns of the Round Table
+              (https://roundtablenorns.blogspot.com/).
+ef-umsh.spr   Underground Mushrooms, by Alex, Norns of the Round Table. Its
+              last frame (a patch cut from Creatures 1's background) is left
+              blank here.
+ef-pour.spr   Water Pump, by Mark Boehler: his own frames only (the last
+              frame of the water and the two glasses).
+ef-petr.spr   Albian Pear Tree v1.0, by Daniel Smallman, Norns Spain.
+ef-tato.spr   Allotment Potatoes, Fern, Colourful Mushrooms and Goldfish, by
+ef-fern.spr   John Kenwright (MuppetBoy of Geatville, geatville.co.uk). The
+ef-shrm.spr   Hunny Carrot Patch is his too (its picture is Creatures 1's
+ef-gfsh.spr   own carrot). His terms are in "MuppetBoy - MB COB.txt", kept
+              with his work as he asks.
+ef-bats.spr   Hanging Bats, by Ukoku (ukoku.net/creatures), from a base
+              sprite by bagzie (https://opengameart.org/content/bat-sprite).
+              "Please credit & link."

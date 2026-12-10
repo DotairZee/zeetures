@@ -1,0 +1,494 @@
+* Old Albia's objects by the Creatures 1 community (openc2e Creatures 2
+* project; our own script, ported from each maker's Creatures 1 COB as
+* archived at Eem Foo, https://eem.foo/archive). Run by the engine
+* (C1Layer.h) with the layer's other scripts while Old Albia is open; made
+* anew at each load, then put back as saved. Not a world addition of its
+* own.
+*
+* Owner, 2026-12-09: fourteen picked from Eem Foo's Creatures 1 objects.
+* Each is made as its COB made it, at its own place in Creatures 1's world
+* (Old Albia's y is C1's plus 2500), the C2 way, as c1-food.txt and
+* c1-toys.txt do: in C2's own object kinds (genus) so minds file them with
+* their like, with C1's effects in C2's chemicals (mapped by name from the
+* two games' allchemicals.str), eaten through C2's eat script (event 12),
+* C2's physics for what is carried. The makers' own creature-side scripts
+* (event 17) are not used: C2's creatures have their own.
+*
+* Pictures: each maker's own sprite, shipped in zeetures-art/eemfoo (see
+* CREDITS.txt there), made into our names yf00-yf13 by C1Layer.cpp. Where a
+* COB used Creatures 1's own pictures, those come from the player's own
+* Creatures 1 instead and are not shipped: the water pump and its stream
+* (pump.spr, wata.spr), the hunny carrots (C1's carrot, pars.spr, y043),
+* the cheese the tray gives (food.spr, y018). The saxophone's tune is
+* zsax.wav.
+*
+* Made by (all credited in CREDITS.txt and the changelog):
+* - Joke Book (2 13 450): Lee Gaiteri (LummoxJR), the Norn Underground.
+* - Saxophone (2 9 451): Lee Gaiteri (code, tune) and SteerPike (sprite,
+*   sound).
+* - Punchbag (2 13 452): Steve Dismukes.
+* - Cheese Tray (2 8 453; its cheese 2 6 476): Alex, Norns of the Round
+*   Table.
+* - Underground Mushrooms (2 6 454): Alex, Norns of the Round Table.
+* - Water Pumps (2 8 455) and glasses (2 7 456): Mark Boehler.
+* - Albian Pear Tree (2 4 457), its flowers (2 4 458), pears (2 6 459):
+*   Daniel Smallman, Norns Spain.
+* - Allotment Potatoes (plants 2 4 460, potatoes 2 6 461), Fern (2 4 462,
+*   fruit 2 6 463), Hunny Carrot Patch (2 6 464), Colourful Mushrooms
+*   (2 4 465-468; the second set's earth 2 21 469), Goldfish (2 20 472-475):
+*   John Kenwright (MuppetBoy of Geatville).
+* - Hanging Bats (2 20 470): Ukoku, from a base sprite by bagzie
+*   (OpenGameArt).
+* - Ornamental Fish (2 20 471): Steve Dismukes.
+*
+* Changes from the COBs:
+* - The joke book and saxophone landed in the hand when injected; they
+*   have places of their own (the saxophone with Old Albia's other
+*   instruments).
+* - The water glasses, once drunk dry and filled again at the pump, could
+*   never be drunk again (the sip count was never reset); now they can.
+* - The Colourful Mushrooms' dark green ones were made with the pale green
+*   ones' class; each colour has its own now.
+* - The pear tree's flowers were pollinated only by Creatures 1 add-on bees
+*   and butterflies (2 10 3, 2 10 15), which Old Albia has none of: any bug
+*   or critter that touches a flower pollinates it, and an untouched
+*   flower sets fruit one time in three, as the wind would.
+* - Food the hand can carry is C2's loose food (where it was put until
+*   moved, falling when let go); the cheese tray's cheese is its own kind,
+*   so it never crowds Old Albia's own cheese off its shelves.
+* OV00-OV02: each object's own counters and bounds, as noted below; OV09
+* is the layer's ("just loaded").
+enum 2 0 0 doif spcs ge 450 doif spcs le 479 kill targ endi endi next
+doif c1ly eq 3
+  * the joke book in the treehouse, by the punchbag; the saxophone with the trumpet
+  inst new: simp yf00 2 0 3500 0 setv cls2 2 13 450 pose 0 setv attr 199 bhvr 1 33 setv rest 20 mvto 4500 2950 setv grav 1 slow
+  inst new: simp yf01 1 0 3500 0 setv cls2 2 9 451 pose 0 setv attr 199 bhvr 1 33 setv rest 20 mvto 1960 3350 setv grav 1 slow
+  * the punchbag, in the treehouse between the Grendel tree and the cable car
+  inst new: comp yf02 6 0 0 setv cls2 2 13 452 new: part 0 0 0 0 500 new: part 1 -19 20 1 510 part 0 pose 0 part 1 pose 0 part 0 spot 0 -20 35 40 95 knob 3 0 setv attr 4 bhvr 1 3 mvto 4578 2894 slow
+  * the cheese tray, on the kitchen table
+  inst new: simp yf03 1 0 400 0 setv cls2 2 8 453 pose 0 setv attr 4 bhvr 1 1 mvto 2934 3347 slow
+  * underground mushrooms, in the tunnel under the incubator (OV00: which spot)
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 0 pose 0 setv attr 195 bhvr 0 112 mvto 2337 3549 slow
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 1 pose 0 setv attr 195 bhvr 0 112 mvto 2330 3519 slow
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 2 pose 0 setv attr 195 bhvr 0 112 mvto 2298 3496 slow
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 3 pose 0 setv attr 195 bhvr 0 112 mvto 2283 3557 slow
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 4 pose 1 setv attr 195 bhvr 0 112 mvto 2303 3551 slow
+  inst new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv ov00 5 pose 1 setv attr 195 bhvr 0 112 mvto 2272 3529 slow
+  * the pear tree, by the temple: a seed that grows (OV00: its stage)
+  inst new: simp yf06 4 0 0 0 setv cls2 2 4 457 pose 0 setv ov00 0 setv attr 64 bhvr 0 0 mvto 5440 3410 tick 1000 slow
+  * allotment potatoes: six plants in a row (they grow, then sow potatoes)
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3299 3350 tick 10 slow
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3379 3350 tick 11 slow
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3459 3350 tick 9 slow
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3539 3350 tick 12 slow
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3619 3350 tick 10 slow
+  inst new: simp yf07 6 0 500 0 setv cls2 2 4 460 pose 0 setv attr 16 bhvr 0 0 mvto 3699 3350 tick 11 slow
+  * the fern in the swamp, and eighteen of its fruit (OV01: ripening)
+  inst new: simp yf08 1 0 3000 0 setv cls2 2 4 462 pose 0 setv attr 16 bhvr 0 0 mvto 5470 3360 slow
+  inst reps 18 new: simp yf08 3 1 3001 0 setv cls2 2 6 463 pose 0 setv ov01 0 setv attr 195 bhvr 0 112 rndv var0 5500 5583 rndv var1 3388 3424 mvto var0 var1 rndv var3 90 200 tick var3 repe slow
+  * hunny carrots under the beehives (C1's own carrot picture)
+  inst reps 12 new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 80 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 repe slow
+  * colourful mushrooms: five of each colour on the island (OV01 1), three
+  * of each in the tunnel on their own earth (OV01 2)
+  inst
+    setv var2 0
+    reps 4
+      setv var3 465 addv var3 var2
+      reps 5 new: simp yf10 4 0 3500 0 setv cls2 2 4 var3 pose var2 setv ov01 1 setv attr 195 bhvr 0 112 rndv var0 7740 8060 rndv var1 3561 3564 mvto var0 var1 repe
+      reps 3 new: simp yf10 4 0 3500 0 setv cls2 2 4 var3 pose var2 setv ov01 2 setv attr 195 bhvr 0 112 rndv var0 2174 2420 rndv var1 3565 3569 mvto var0 var1 repe
+      addv var2 1
+    repe
+    new: simp yf10 1 4 1 0 setv cls2 2 21 469 pose 0 setv attr 16 bhvr 0 0 mvto 2162 3582
+  slow
+  * the bats in the cave by the deathcap
+  inst new: simp yf11 7 0 1001 0 setv cls2 2 20 470 pose 0 setv attr 64 bhvr 0 1 mvto 6034 3444 mesg writ targ 200 slow
+  * the ornamental fish, in the pond under the falls (OV01, OV02: its bounds)
+  inst new: simp yf12 8 0 3500 0 setv cls2 2 20 471 pose 0 setv attr 0 bhvr 0 0 mvto 1581 3335 mesg writ targ 200 slow
+  * goldfish in the west ocean, thirteen of four kinds (OV01, OV02: bounds)
+  inst
+    reps 13
+      rndv var3 200 580 rndv var4 3200 3480 rndv var2 0 3
+      doif var2 eq 0 new: simp yf13 8 1 4000 0 setv cls2 2 20 472 anim [0123R] endi
+      doif var2 eq 1 new: simp yf13 8 10 4000 0 setv cls2 2 20 473 anim [5678R] endi
+      doif var2 eq 2 new: simp yf13 8 19 4000 0 setv cls2 2 20 474 anim [0123R] endi
+      doif var2 eq 3 new: simp yf13 8 28 4000 0 setv cls2 2 20 475 anim [5678R] endi
+      setv attr 0 bhvr 0 0 mvto var3 var4 mesg writ targ 200
+    repe
+  slow
+  * the water pumps, in the jungle and on the island, six glasses by each
+  * (glasses: OV00 sips taken; pose 1 full, 0 empty). Last: their pictures
+  * are made from the player's own Creatures 1 (pump.spr, wata.spr).
+  inst
+    new: comp yf05 12 0 0 setv cls2 2 8 455 new: part 0 0 0 0 1000 new: part 1 82 42 4 1000 part 0 pose 0 part 1 pose 5 part 0 spot 0 20 40 50 80 knob 3 0 setv attr 4 bhvr 1 1 mvto 5570 3314
+    setv var0 5440 reps 6 new: simp yf05 2 10 1000 0 setv cls2 2 7 456 pose 1 setv ov00 0 setv attr 195 bhvr 0 112 mvto var0 3360 setv grav 1 addv var0 40 doif var0 eq 5560 setv var0 5680 endi repe
+    new: comp yf05 12 0 0 setv cls2 2 8 455 new: part 0 0 0 0 500 new: part 1 82 42 4 500 part 0 pose 0 part 1 pose 5 part 0 spot 0 20 40 50 80 knob 3 0 setv attr 4 bhvr 1 1 mvto 7300 3054
+    setv var0 7170 reps 6 new: simp yf05 2 10 1000 0 setv cls2 2 7 456 pose 1 setv ov00 0 setv attr 195 bhvr 0 112 mvto var0 3100 setv grav 1 addv var0 40 doif var0 eq 7290 setv var0 7410 endi repe
+  slow
+endi
+
+* ---- the joke book (Lee Gaiteri): makes the reader laugh, and those nearby
+
+scrp 2 13 450 1
+  stim writ from 0 255 0 0 36 50 45 50 46 30 0 0
+  stim shou 0 255 0 0 36 20 45 50 46 30 42 20
+  setv var0 0
+  targ from doif fmly eq 4 doif gnus eq 2 setv var0 1 endi endi targ ownr
+  doif var0 eq 1 snde glaf
+  else rndv var0 1 3 doif var0 eq 1 snde gig1 endi doif var0 eq 2 snde gig2 endi doif var0 eq 3 snde gig3 endi endi
+  setv actv 0
+endm
+* open while carried, shut when let go
+scrp 2 13 450 4
+  pose 1
+endm
+scrp 2 13 450 5
+  snde drop pose 0
+endm
+
+* ---- the saxophone (Lee Gaiteri and SteerPike): a tune for all in earshot
+
+scrp 2 9 451 1
+  snde zsax
+  stim shou 0 255 0 0 36 20 44 10 45 10 46 30
+  wait 60
+  setv actv 0
+endm
+scrp 2 9 451 5
+  snde drop
+endm
+
+* ---- the punchbag (Steve Dismukes): somewhere to vent anger
+
+scrp 2 13 452 1
+  part 1 anim [12103430] snde punc
+  stim writ from 0 255 0 0 36 50 45 25 46 75 0 0
+  setv actv 0
+endm
+scrp 2 13 452 2
+  part 1 anim [12103430] snde punc
+  stim writ from 0 255 0 0 36 50 45 25 46 75 0 0
+  setv actv 0
+endm
+
+* ---- the cheese tray (Alex): a creature that pushes it is fed as by
+* cheese; the hand's click sets a piece of cheese in front of it
+
+scrp 2 8 453 1
+  setv var0 0
+  targ from doif fmly eq 4 setv var0 1 endi targ ownr
+  doif var0 eq 1
+    snde chwp stim writ from 0 255 0 0 37 200 73 80 79 80 74 60
+  else
+    snde drop
+    doif totl 2 6 476 lt 6 inst new: simp y018 3 3 750 0 setv cls2 2 6 476 setv attr 195 bhvr 0 112 pose 2 mvto 2953 3352 targ ownr slow endi
+  endi
+  setv actv 0
+endm
+scrp 2 6 476 12
+  doif pose eq 2 snde chwc snde chwp stim writ from 0 255 0 0 37 200 73 80 79 80 74 60 kill ownr endi
+endm
+scrp 2 6 476 5
+  setv grav 1 snde drop
+endm
+
+* ---- underground mushrooms (Alex): eaten, one grows back at the same spot
+* in about 300 s (unseen till then)
+
+scrp 2 6 454 12
+  doif attr ne 80
+    snde chwp stim writ from 0 255 0 0 37 75 73 75 160 15 0 0
+    inst
+      setv var0 ov00
+      new: simp yf04 5 0 500 0 setv cls2 2 6 454 setv attr 80 bhvr 0 0 setv ov00 var0 pose 4
+      doif var0 eq 0 mvto 2337 3549 endi
+      doif var0 eq 1 mvto 2330 3519 endi
+      doif var0 eq 2 mvto 2298 3496 endi
+      doif var0 eq 3 mvto 2283 3557 endi
+      doif var0 eq 4 mvto 2303 3551 endi
+      doif var0 eq 5 mvto 2272 3529 endi
+      tick 3000
+      kill ownr
+    slow
+  endi
+endm
+scrp 2 6 454 9
+  doif ov00 lt 4 pose 0 else pose 1 endi
+  setv attr 195 bhvr 0 112 tick 0
+endm
+scrp 2 6 454 4
+  pose 2
+endm
+scrp 2 6 454 5
+  setv grav 1 snde drop pose 3
+endm
+
+* ---- the water pumps and glasses (Mark Boehler): pumped, the pump fills
+* every glass by it; a full glass gives three drinks
+
+scrp 2 8 455 1
+  part 0 anim [0123] over
+  snde cofe
+  part 1 anim [012345] part 0 anim [221100] over
+  enum 2 7 456 doif touc targ ownr ne 0 pose 1 setv ov00 0 endi next
+  targ ownr part 1 pose 5
+  setv actv 0
+endm
+scrp 2 7 456 12
+  doif pose eq 1
+    snde drnk stim writ from 0 255 0 0 21 60 36 20 50 60 97 50
+    addv ov00 1
+    doif ov00 ge 3 pose 0 endi
+  endi
+endm
+scrp 2 7 456 5
+  setv grav 1 snde drop
+endm
+
+* ---- the pear tree (Daniel Smallman): a seed that grows into a tree, then
+* flowers; a pollinated flower sets a pear, which rots in time
+
+scrp 2 4 457 9
+  doif ov00 lt 4
+    addv ov00 1
+    doif ov00 eq 1 mvby 0 -17 pose 1 endi
+    doif ov00 eq 2 mvby -30 -131 pose 2 endi
+    doif ov00 eq 3 mvby -66 -30 pose 3 endi
+    doif ov00 eq 4 tick 2000 endi
+  else
+    doif pose ne 3 pose 3 endi
+    doif totl 2 4 458 lt 6
+      inst reps 6 new: simp yf06 1 6 5 0 setv cls2 2 4 458 setv attr 64 bhvr 0 0 rndv var2 5364 5538 rndv var3 3232 3322 mvto var2 var3 tick 10 repe slow
+    endi
+  endi
+endm
+* a flower (looks every 10 ticks): OV01 looks this round, OV02 rounds of
+* 600 ticks, OV00 1 once pollinated
+scrp 2 4 458 9
+  inst
+  doif ov01 lt 60
+    doif ov00 eq 0
+      setv var0 0
+      enum 2 18 0 doif touc targ ownr ne 0 setv var0 1 endi next
+      enum 2 20 0 doif touc targ ownr ne 0 setv var0 1 endi next
+      targ ownr
+      doif var0 eq 1 setv ov00 1 endi
+    endi
+    addv ov01 1
+  else
+    setv ov01 0 addv ov02 1
+  endi
+  doif ov02 ge 2
+    doif ov00 eq 0 rndv var0 0 2 doif var0 eq 0 setv ov00 1 endi endi
+    doif ov00 eq 1 doif totl 2 6 459 lt 12
+      setv var2 posl setv var3 post
+      inst new: simp yf06 2 4 10 0 setv cls2 2 6 459 setv ov00 0 setv attr 195 bhvr 0 112 mvto var2 var3 setv grav 1 tick 1000 targ ownr slow
+    endi endi
+    kill ownr
+  endi
+endm
+* a pear: ripe, then rotten (pose 1), then gone
+scrp 2 6 459 9
+  doif ov00 eq 1 kill ownr endi
+  doif ov00 eq 0 pose 1 setv ov00 1 endi
+endm
+scrp 2 6 459 12
+  doif pose eq 0 snde chwp stim writ from 0 255 0 0 70 50 72 100 150 200 151 200 kill ownr endi
+  doif pose eq 1 snde chwp stim writ from 0 255 0 0 1 100 0 0 0 0 0 0 kill ownr endi
+endm
+scrp 2 6 459 5
+  setv grav 1 snde drop
+endm
+
+* ---- allotment potatoes (MuppetBoy): the plants grow, then sow potatoes
+* at their foot, up to five a plant; a potato ripens and can be dug up
+
+scrp 2 4 460 9
+  doif pose lt 5 setv var4 pose addv var4 1 pose var4 endi
+  doif pose eq 5
+    setv var7 totl 2 6 461 setv var8 totl 2 4 460 divv var7 var8
+    doif var7 lt 5
+      tick 90
+      setv var0 posl addv var0 17 setv var2 var0 addv var2 60
+      setv var1 post addv var1 75 setv var3 var1 addv var3 25
+      inst new: simp yf07 9 6 500 0 setv cls2 2 6 461 pose 0 setv attr 16 bhvr 0 0 rndv var9 20 30 tick var9 rndv var4 var0 var2 rndv var5 var1 var3 mvto var4 var5 targ ownr slow
+    endi
+  endi
+endm
+scrp 2 6 461 9
+  doif pose lt 6 setv var0 pose rndv var1 0 2 addv var0 var1 doif var0 gt 6 setv var0 6 endi pose var0 endi
+  doif pose eq 6 setv attr 195 bhvr 0 112 pose 7 tick 0 endi
+endm
+scrp 2 6 461 4
+  doif pose gt 7 rndv var1 7 8 pose var1 endi
+endm
+scrp 2 6 461 5
+  setv grav 1 snde drop
+endm
+scrp 2 6 461 12
+  doif pose ge 7 snde chwp stim writ from 0 255 0 0 37 130 36 50 73 80 0 0 kill ownr endi
+endm
+
+* ---- the fern (MuppetBoy): its fruit ripens (poses 0-2) and, not eaten,
+* drops away for new fruit; eaten, new fruit grows
+
+scrp 2 6 463 9
+  doif ov01 lt 10 addv ov01 1 endi
+  doif ov01 eq 3 pose 1 endi
+  doif ov01 eq 6 pose 2 endi
+  setv var5 0 enum 2 1 1 doif touc targ ownr ne 0 setv var5 1 endi next targ ownr
+  doif ov01 ge 10 doif var5 eq 0
+    inst new: simp yf08 3 1 3001 0 setv cls2 2 6 463 pose 0 setv ov01 0 setv attr 195 bhvr 0 112 rndv var0 5500 5583 rndv var1 3388 3424 mvto var0 var1 rndv var3 90 200 tick var3 targ ownr slow
+    kill ownr
+  endi endi
+endm
+scrp 2 6 463 12
+  snde chwp stim writ from 0 255 0 0 37 130 36 50 73 80 0 0
+  inst new: simp yf08 3 1 3001 0 setv cls2 2 6 463 pose 0 setv ov01 0 setv attr 195 bhvr 0 112 rndv var0 5500 5583 rndv var1 3388 3424 mvto var0 var1 rndv var3 90 200 tick var3 targ ownr slow
+  kill ownr
+endm
+scrp 2 6 463 5
+  setv grav 1 snde drop
+endm
+
+* ---- hunny carrots (MuppetBoy): grow under the hives (poses 0-5, ripe
+* at 5, unseen till then), pulled up (6); eaten, another is sown
+
+scrp 2 6 464 9
+  doif pose lt 5 setv var0 pose addv var0 1 pose var0 endi
+  doif pose eq 5 doif attr eq 80 setv attr 195 bhvr 0 112 tick 0 endi endi
+endm
+scrp 2 6 464 4
+  doif pose eq 5 pose 6 endi
+endm
+scrp 2 6 464 5
+  setv grav 1 snde drop
+endm
+scrp 2 6 464 12
+  doif pose ge 5
+    snde chwp stim writ from 0 255 0 0 37 130 36 50 73 80 0 0
+    inst new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 80 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 targ ownr slow
+    kill ownr
+  endi
+endm
+
+* ---- colourful mushrooms (MuppetBoy): each colour its own effect, with a
+* little food; eaten, another of the colour grows in its set (OV01)
+
+scrp 2 4 465 12
+  snde chwl stim writ from 0 255 0 0 13 50 8 10 37 40 73 40
+  inst
+    setv var1 ov01 setv var2 pose
+    new: simp yf10 4 0 3500 0 setv cls2 2 4 465 pose var2 setv ov01 var1 setv attr 195 bhvr 0 112
+    doif var1 eq 1 rndv var0 7740 8060 rndv var4 3561 3564 else rndv var0 2174 2420 rndv var4 3565 3569 endi
+    mvto var0 var4 targ ownr
+  slow
+  kill ownr
+endm
+scrp 2 4 466 12
+  snde chwl stim writ from 0 255 0 0 172 10 41 20 37 40 73 40
+  inst
+    setv var1 ov01 setv var2 pose
+    new: simp yf10 4 0 3500 0 setv cls2 2 4 466 pose var2 setv ov01 var1 setv attr 195 bhvr 0 112
+    doif var1 eq 1 rndv var0 7740 8060 rndv var4 3561 3564 else rndv var0 2174 2420 rndv var4 3565 3569 endi
+    mvto var0 var4 targ ownr
+  slow
+  kill ownr
+endm
+scrp 2 4 467 12
+  snde chwl stim writ from 0 255 0 0 11 30 24 20 37 40 73 40
+  inst
+    setv var1 ov01 setv var2 pose
+    new: simp yf10 4 0 3500 0 setv cls2 2 4 467 pose var2 setv ov01 var1 setv attr 195 bhvr 0 112
+    doif var1 eq 1 rndv var0 7740 8060 rndv var4 3561 3564 else rndv var0 2174 2420 rndv var4 3565 3569 endi
+    mvto var0 var4 targ ownr
+  slow
+  kill ownr
+endm
+scrp 2 4 468 12
+  snde chwl stim writ from 0 255 0 0 43 30 46 30 37 40 73 40
+  inst
+    setv var1 ov01 setv var2 pose
+    new: simp yf10 4 0 3500 0 setv cls2 2 4 468 pose var2 setv ov01 var1 setv attr 195 bhvr 0 112
+    doif var1 eq 1 rndv var0 7740 8060 rndv var4 3561 3564 else rndv var0 2174 2420 rndv var4 3565 3569 endi
+    mvto var0 var4 targ ownr
+  slow
+  kill ownr
+endm
+scrp 2 4 465 5
+  setv grav 1 snde drop
+endm
+scrp 2 4 466 5
+  setv grav 1 snde drop
+endm
+scrp 2 4 467 5
+  setv grav 1 snde drop
+endm
+scrp 2 4 468 5
+  setv grav 1 snde drop
+endm
+
+* ---- the hanging bats (Ukoku): pleasant to watch; pushed, they rustle
+
+scrp 2 20 470 200
+  loop
+    stim sign 0 255 0 0 36 10 45 5 0 0 0 0
+    wait 3
+    doif pose eq 0
+      rndv var1 1 3 pose var1 wait 3
+      rndv var2 4 8 pose 0 wait var2
+    endi
+  ever
+endm
+scrp 2 20 470 1
+  stim writ from 0 255 0 0 27 15 19 10 0 0 0 0
+  anim [4650564046505640465] over
+  pose 0 wait 2
+  setv actv 0
+  mesg writ ownr 200
+endm
+
+* ---- the ornamental fish (Steve Dismukes): to and fro, 55 px either way,
+* soothing those nearby
+
+scrp 2 20 471 200
+  doif ov01 eq 0 setv ov01 posl subv ov01 55 setv ov02 posl addv ov02 55 endi
+  loop
+    stim shou 0 255 0 0 46 25 36 25 44 25 24 25
+    anim [4567R]
+    loop mvby -3 0 untl posl le ov01
+    anim [0123R]
+    loop mvby 3 0 untl posl ge ov02
+  ever
+endm
+
+* ---- goldfish (MuppetBoy): to and fro, 200 px either way, each kind at its
+* own speed, never past the world's west edge
+
+scrp 2 20 472 200
+  doif ov01 eq 0 setv ov01 posl subv ov01 200 doif ov01 lt 40 setv ov01 40 endi setv ov02 posl addv ov02 200 endi
+  loop
+    anim [0123R] loop mvby -2 0 untl posl le ov01
+    anim [4567R] loop mvby 2 0 untl posl ge ov02
+  ever
+endm
+scrp 2 20 473 200
+  doif ov01 eq 0 setv ov01 posl subv ov01 200 doif ov01 lt 40 setv ov01 40 endi setv ov02 posl addv ov02 200 endi
+  loop
+    anim [4567R] loop mvby 3 0 untl posl ge ov02
+    anim [0123R] loop mvby -3 0 untl posl le ov01
+  ever
+endm
+scrp 2 20 474 200
+  doif ov01 eq 0 setv ov01 posl subv ov01 200 doif ov01 lt 40 setv ov01 40 endi setv ov02 posl addv ov02 200 endi
+  loop
+    anim [0123R] loop mvby -4 0 untl posl le ov01
+    anim [4567R] loop mvby 4 0 untl posl ge ov02
+  ever
+endm
+scrp 2 20 475 200
+  doif ov01 eq 0 setv ov01 posl subv ov01 200 doif ov01 lt 40 setv ov01 40 endi setv ov02 posl addv ov02 200 endi
+  loop
+    anim [4567R] loop mvby 5 0 untl posl ge ov02
+    anim [0123R] loop mvby -5 0 untl posl le ov01
+  ever
+endm

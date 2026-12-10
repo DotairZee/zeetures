@@ -1,0 +1,47 @@
+			        ----------------------------
+
+		     ==================================================
+
+		This product was largely or entirely the work of the norn-o-holic
+
+		known as MuppetBoy of Geatville. Feel free to distribute it or
+
+		upload it to your website, although I request that you please
+
+		acknowledge me as the author and leave this text file along with it.
+
+		     ==================================================
+
+			        ----------------------------
+
+
+
+	To install this product, unzip the following file types to the correct directories:
+
+	.COB		Creatures OBject		/Creatures
+	.EXP		EXPorted creature		/Creatures
+	.RCB		Remover for Creatures oBjects	/Creatures
+	.WAV		WAVe sound file			/Creatures/Sounds
+	.SPR		SPRite image file		/Creatures/Images
+	.ATT		Body Data			/Creatures/Body Data
+	.GEN		GENome				/Creatures/Genetics
+	.SFC		world file			/Creatures
+	.RTF		Rich Text Format	(best to leave in zip file until required)
+	.DOC		DOCument		(best to leave in zip file until required)
+	.TXT		TeXT			(best to leave in zip file until required)
+
+
+
+			        ----------------------------
+
+		     ==================================================
+
+			    John A. G. Kenwright aka Muppetboy
+
+				johnkenwright@lycos.com
+
+				http://geatville.co.uk
+
+		     ==================================================
+
+			        ----------------------------
