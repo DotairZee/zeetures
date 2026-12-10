@@ -397,7 +397,7 @@ bool closeKinUncached(const std::string& a, const std::string& b) {
 namespace {
 
 bool c1NornSlot(int species, int slot) {
-	return species == 0 && slot >= 0 && slot < 26 && std::strchr("abcefg", 'a' + slot);
+	return species == 0 && slot >= 0 && slot < 26 && std::strchr("abcdefg", 'a' + slot);
 }
 
 bool c1NornGenes(const genomeFile* g) {
