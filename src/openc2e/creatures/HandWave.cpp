@@ -104,7 +104,7 @@ float distanceTo(float x, float y) {
 }
 
 float range() {
-	static const float r = envFloat("OPENC2E_WAVE_RANGE", 50.0f);
+	static const float r = envFloat("OPENC2E_WAVE_RANGE", 100.0f);
 	return r;
 }
 

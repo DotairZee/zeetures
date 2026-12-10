@@ -39,7 +39,8 @@ constexpr float AT_FACE = 40.0f;
 uint64_t nowMs();
 
 // a head this close to the waving (px) is being waved at (OPENC2E_WAVE_RANGE;
-// Caitlin: "within 0 to ~50 pixels")
+// Caitlin: "within 0 to ~50 pixels"; doubled to 100 on her word, 2026-12-09:
+// "let's try doubling it")
 float range();
 // for this long (ms) it turns to the hand (OPENC2E_WAVE_MS; "a minimum of
 // 2.5 or 3 full seconds")
