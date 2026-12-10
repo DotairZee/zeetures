@@ -360,3 +360,18 @@ replace setv cls2 2 24 3 setv attr 196 bhvr 1 65
 scrp 2 21 5 9
 find setv cls2 2 24 3 setv attr 196 bhvr 1 1
 replace setv cls2 2 24 3 setv attr 196 bhvr 1 65
+*
+* C2's dinghy (3 6 2, the sea east of the volcano) sank a little at a time
+* (owner, 2026-12-09: "the raft ... sits below the surface of the water"; his
+* world had it 36 px below Eden's 590). Its rowing bobs it with two moves,
+* 3 px down then back up (or up then down), and the engine can pause a script
+* between the two. A save, or a message to the boat, landing in that gap
+* left it 3 px off for good, every time (36 px = 12 such). Both moves now run
+* in one instant, so nothing can come between them. boat-catch.cos puts a
+* sunk dinghy back at 590.
+scrp 3 6 2 1
+find mvby 0 var0 negv var0 mvby 0 var0
+replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
+scrp 3 6 2 2
+find mvby 0 var0 negv var0 mvby 0 var0
+replace inst mvby 0 var0 negv var0 mvby 0 var0 slow

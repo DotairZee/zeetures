@@ -41,6 +41,13 @@
 * until the thaw (owner, 2026-11-28), so a creature stepping off the dock
 * onto the ice walks on.
 
+* C2's dinghy (3 6 2) back at its own height, Eden's 590 (its top): its
+* rowing's bob could leave it 3 px off each time a save or a message came
+* between the bob's two moves, and over many crossings it sank below the
+* water (owner, 2026-12-09; script-patches.txt now keeps the two moves
+* together). Its height never changes otherwise: it rows level.
+enum 3 6 2 doif post ne 590 setv var0 posl mvto var0 590 endi next
+
 enum 2 1 155 kill targ next
 inst
 new: simp blnk 1 0 0 0
