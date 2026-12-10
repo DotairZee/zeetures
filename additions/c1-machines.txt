@@ -382,12 +382,18 @@ scrp 3 6 406 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
+        setv var2 posl subv var2 4 setv var3 posr addv var3 4
         setv var8 3427 doif ov00 eq 1 setv var8 3384 endi
         setv var6 posl addv var6 40 setv var7 posl addv var7 155 setv var4 post addv var4 70 setv var5 post addv var5 160 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
           doif var0 ge var6 doif var0 le var7 doif posb ge var4 doif posb le var5
-            setv var1 var8 subv var1 posb mvby 0 var1
+            * set down clear of it, as the boat's (2026-12-09: set down over
+            * it, a rider still touched it and the next push took them away
+            * again): to its west, else, if that is water or no room, east
+            setv var1 var8 subv var1 posb setv var0 var2 subv var0 posr mvby var0 var1
+            setv var0 0 doif rtyp eq 2 setv var0 1 endi doif rtyp lt 0 setv var0 1 endi
+            doif var0 eq 1 setv var0 var3 subv var0 posl mvby var0 0 endi
           endi endi endi endi
         next
         doif ov05 eq 1 setv ov05 0 setv ov04 0 endi
@@ -480,12 +486,18 @@ scrp 3 6 407 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
+        setv var2 posl subv var2 4 setv var3 posr addv var3 4
         setv var8 3601 doif ov00 eq 1 setv var8 3595 endi
         setv var6 posl addv var6 1 setv var7 posl addv var7 70 setv var4 post addv var4 1 setv var5 post addv var5 91 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
           doif var0 ge var6 doif var0 le var7 doif posb ge var4 doif posb le var5
-            setv var1 var8 subv var1 posb mvby 0 var1
+            * set down clear of it, as the boat's (2026-12-09: set down over
+            * it, a rider still touched it and the next push took them away
+            * again): to its west, else, if that is water or no room, east
+            setv var1 var8 subv var1 posb setv var0 var2 subv var0 posr mvby var0 var1
+            setv var0 0 doif rtyp eq 2 setv var0 1 endi doif rtyp lt 0 setv var0 1 endi
+            doif var0 eq 1 setv var0 var3 subv var0 posl mvby var0 0 endi
           endi endi endi endi
         next
         doif ov05 eq 1 setv ov05 0 setv ov04 0 endi
@@ -578,12 +590,18 @@ scrp 3 6 408 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
+        setv var2 posl subv var2 4 setv var3 posr addv var3 4
         setv var8 3287 doif ov00 eq 1 setv var8 3287 endi
         setv var6 posl addv var6 17 setv var7 posl addv var7 84 setv var4 post addv var4 1 setv var5 post addv var5 124 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
           doif var0 ge var6 doif var0 le var7 doif posb ge var4 doif posb le var5
-            setv var1 var8 subv var1 posb mvby 0 var1
+            * set down clear of it, as the boat's (2026-12-09: set down over
+            * it, a rider still touched it and the next push took them away
+            * again): to its west, else, if that is water or no room, east
+            setv var1 var8 subv var1 posb setv var0 var2 subv var0 posr mvby var0 var1
+            setv var0 0 doif rtyp eq 2 setv var0 1 endi doif rtyp lt 0 setv var0 1 endi
+            doif var0 eq 1 setv var0 var3 subv var0 posl mvby var0 0 endi
           endi endi endi endi
         next
         doif ov05 eq 1 setv ov05 0 setv ov04 0 endi
@@ -676,12 +694,18 @@ scrp 3 6 409 9
         setv ov00 ov01 setv ov02 0 setv ov04 300 setv ov06 0
         stpc
         dpas
+        setv var2 posl subv var2 4 setv var3 posr addv var3 4
         setv var8 3597 doif ov00 eq 1 setv var8 3599 endi
         setv var6 posl addv var6 17 setv var7 posl addv var7 84 setv var4 post addv var4 1 setv var5 post addv var5 124 addv var5 4
         enum 4 0 0
           setv var0 posl addv var0 posr divv var0 2
           doif var0 ge var6 doif var0 le var7 doif posb ge var4 doif posb le var5
-            setv var1 var8 subv var1 posb mvby 0 var1
+            * set down clear of it, as the boat's (2026-12-09: set down over
+            * it, a rider still touched it and the next push took them away
+            * again): to its west, else, if that is water or no room, east
+            setv var1 var8 subv var1 posb setv var0 var2 subv var0 posr mvby var0 var1
+            setv var0 0 doif rtyp eq 2 setv var0 1 endi doif rtyp lt 0 setv var0 1 endi
+            doif var0 eq 1 setv var0 var3 subv var0 posl mvby var0 0 endi
           endi endi endi endi
         next
         doif ov05 eq 1 setv ov05 0 setv ov04 0 endi
