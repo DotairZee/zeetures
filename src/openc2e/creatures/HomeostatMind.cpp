@@ -579,6 +579,17 @@ struct Params {
 	float exploreFloorReach = 4000.0f;
 	float exploreFloorWant = 1.0f;
 	unsigned int exploreFloorTicks = 1500;
+	// exploreStick: the room on another floor it is already trying for
+	// counts this much more than others (owner, 2026-12-10, fix (c): norns
+	// re-picked every 12 ticks and walked to and fro between rooms 1109, 40
+	// and 37). frontierLift: an untried lift in sight, or one whose far stop
+	// it has never been near, is as new as a room never seen (fix (a)).
+	// targetLandWeight: in choosing a ride toward a target, each pixel the
+	// ride lands above or below the target's floor costs this many pixels of
+	// walking (fix (b)).
+	float exploreStick = 1.6f;
+	float frontierLift = 1.0f;
+	float targetLandWeight = 2.0f;
 	// Satisfaction: a first visit to a room, or a first sight of a kind of
 	// thing, eases boredom and the need for pleasure a little (C2 chemicals
 	// 45 and 36, the toys' own), less the more of the world it knows:
@@ -2555,7 +2566,8 @@ class HomeostatMind : public CreatureMind {
 			{"floorChangeDistance", &prm.floorChangeDistance}, {"routeMaxCost", &prm.routeMaxCost}, {"seekDistanceCost", &prm.seekDistanceCost},
 			{"wordCuriosity", &prm.wordCuriosity}, {"wordPrior", &prm.wordPrior}, {"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn},
 			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
-			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead}};
+			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
+			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -4952,7 +4964,7 @@ class HomeostatMind : public CreatureMind {
 			c.chain = true;
 			out.push_back(c);
 		} else
-			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out);
+			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out, x);
 		for (size_t i = before; i < out.size(); i++)
 			out[i].place = why;
 	}
@@ -5336,6 +5348,8 @@ class HomeostatMind : public CreatureMind {
 			if (nov < prm.noveltyMin)
 				continue;
 			float score = nov / (1.0f + (std::fabs(dxTo(p, r.x)) + prm.floorChangeDistance) / prm.travelHalf);
+			if (id == exploreFloorTarget)
+				score *= prm.exploreStick; // (keep at it: fix (c))
 			if (score > upDownBest) {
 				upDownBest = score;
 				upDownNovelty = nov;
@@ -5343,12 +5357,76 @@ class HomeostatMind : public CreatureMind {
 				upDownId = id;
 			}
 		}
+		// a lift in sight that may lead somewhere new (fix (a)): as new as a
+		// room never seen, a floor change away. Its key in exploreBlockedUntil
+		// and exploreFloorTarget: -1000 less its x in 100s.
+		const SeenAgent* frontier = nullptr;
+		int frontierId = -1;
+		float frontierBest = 0.0f;
+		for (auto& s : p.visible) {
+			if (!(s.reachable || std::fabs(s.y - p.y) <= prm.seekMaxHeight) || !frontierLiftSeen(p, s))
+				continue;
+			int id = -1000 - (int)std::floor(s.x / 100.0f);
+			if (blockedRoom(id))
+				continue;
+			float score = prm.frontierLift / (1.0f + (std::fabs(dxTo(p, s.x)) + prm.floorChangeDistance) / prm.travelHalf);
+			if (id == exploreFloorTarget)
+				score *= prm.exploreStick;
+			if (score > frontierBest && score > upDownBest) {
+				frontierBest = score;
+				frontier = &s;
+				frontierId = id;
+			}
+		}
 		// the bored look further afield (another floor) more
 		float floorWant = prm.exploreFloorWant * (0.5f + d[BORED]);
 		// developer aid: OPENC2E_NO_CURIOSITY turns off both (to compare)
 		static const bool noCuriosity = devenv("OPENC2E_NO_CURIOSITY") != nullptr;
-		if (noCuriosity)
+		if (noCuriosity) {
 			upDown = nullptr;
+			frontier = nullptr;
+		}
+		if (frontier && frontierBest * floorWant > best) {
+			if (frontierId != exploreFloorTarget) {
+				exploreFloorTarget = frontierId;
+				exploreFloorSince = p.tick;
+			} else if (p.tick > exploreFloorSince + prm.exploreFloorTicks) {
+				exploreBlockedUntil[frontierId] = p.tick + prm.blockedTicks * 8;
+				MIND_LOG("[homeostat] creature {} t{}: could not work the lift at x {:.0f}; leaving it a while\n", p.creatureId, p.tick, frontier->x);
+				exploreFloorTarget = -1;
+				frontier = nullptr;
+			}
+			if (frontier) {
+				exploreTarget = frontierId;
+				float w = want * prm.frontierLift * floorWant;
+				static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+				if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+					fmt::print("[homeostat] creature {} t{}: CURIOUS about the lift at {:.0f},{:.0f} (where it goes is new; want {:.3f})\n", p.creatureId, p.tick,
+						frontier->x, frontier->y, w);
+				size_t before = out.size();
+				float dx = dxTo(p, frontier->x);
+				if (std::fabs(dx) > prm.atPlace) {
+					int decision = dx < 0 ? 10 : 11;
+					if (!((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))) {
+						Candidate c{-1, decision, std::fabs(dx), w, 0, 0};
+						c.score = w / (1.0f + std::fabs(dx) / prm.travelHalf);
+						c.chain = true;
+						out.push_back(c);
+					}
+				} else {
+					// try what it does, either way
+					for (int decision : {1, 2}) {
+						Candidate c{prm.liftCategory, decision, 0, w * 0.6f, 0, 0};
+						c.score = c.want;
+						c.chain = true;
+						out.push_back(c);
+					}
+				}
+				for (size_t i = before; i < out.size(); i++)
+					out[i].place = "explore";
+				return;
+			}
+		}
 		if (upDown && upDownBest * floorWant > best) {
 			if (upDownId != exploreFloorTarget) {
 				exploreFloorTarget = upDownId;
@@ -5466,7 +5544,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 		if (bestCategory >= 0 && bestWant * prm.floorChangeDiscount >= prm.seekMinWant)
-			addFloorChange(p, bestWant * prm.floorChangeDiscount, places[bestCategory].y, bestCategory, canWest, canEast, out);
+			addFloorChange(p, bestWant * prm.floorChangeDiscount, places[bestCategory].y, bestCategory, canWest, canEast, out, places[bestCategory].x);
 
 		addEscape(p, d, D, canWest, canEast, out);
 		addFoodSeek(p, d, D, canWest, canEast, out);
@@ -5840,8 +5918,16 @@ class HomeostatMind : public CreatureMind {
 		}
 	}
 
-	void addFloorChange(const MindPerception& p, float want, float targetY, int target, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	// targetX: where the target is along the world, if known (NAN: a floor
+	// up or down, anywhere). With it, the ride taken is the one that lands
+	// nearest the target, not the nearest ride from this floor (owner,
+	// 2026-12-10, fix (b): norns making for Old Albia's foot room walked
+	// east off the shaft 239 times in 241, to a ride that dropped 67 px a
+	// thousand pixels away), and an untried lift in sight is tried when it
+	// is nearer the way than any ride known.
+	void addFloorChange(const MindPerception& p, float want, float targetY, int target, bool canWest, bool canEast, std::vector<Candidate>& out, float targetX = NAN) {
 		float direction = targetY > p.y ? 1.0f : -1.0f; // +1 down, -1 up
+		const bool aimed = !std::isnan(targetX);
 		auto walkTo = [&](float x) {
 			int decision = dxTo(p, x) < 0 ? 10 : 11;
 			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))
@@ -5860,23 +5946,45 @@ class HomeostatMind : public CreatureMind {
 		};
 		const SeenAgent* lift = nullptr;
 		const SeenAgent* button = nullptr;
+		float liftCost = 1e9f;
 		for (auto& s : p.visible) {
-			if (s.category == prm.liftCategory)
-				lift = &s;
+			// (aimed: the lift nearest the way to the target; else, as before,
+			// the last one seen)
+			if (s.category == prm.liftCategory) {
+				float cost = aimed ? std::fabs(dxTo(p, s.x)) + std::fabs(s.x - targetX) : 0.0f;
+				if (!aimed || cost < liftCost) {
+					lift = &s;
+					liftCost = cost;
+				}
+			}
 			// only a call button on this floor, within reach: far-east norns
 			// on a ledge pressed the call button of the deck below them over
 			// a thousand times
 			if (s.category == prm.buttonCategory && s.reachable && s.activatable && std::fabs(s.y - p.y) < prm.sameLevel)
 				button = &s;
 		}
-		// a known link from this floor in the right direction, nearest first
+		// a known link from this floor in the right direction: nearest first,
+		// or (aimed) the one landing nearest the target, a real change of
+		// floor only
 		const Link* link = nullptr;
+		float linkCost = 1e9f;
 		for (auto& l : links) {
 			if (std::fabs(l.fromY - p.y) > prm.sameLevel || (l.toY - l.fromY) * direction <= 0)
 				continue;
-			if (!link || std::fabs(dxTo(p, l.x)) < std::fabs(dxTo(p, link->x)))
+			if (aimed && std::fabs(l.toY - l.fromY) <= prm.sameLevel)
+				continue;
+			float cost = std::fabs(dxTo(p, l.x));
+			if (aimed)
+				cost += std::fabs(l.x - targetX) + prm.targetLandWeight * std::fabs(l.toY - targetY);
+			if (!link || cost < linkCost) {
 				link = &l;
+				linkCost = cost;
+			}
 		}
+		// aimed, an untried lift in sight on the way beats a known ride that
+		// lands far from the target
+		if (aimed && link && lift && !knownLiftAt(lift->x, p.y) && liftCost + prm.floorChangeDistance < linkCost)
+			link = nullptr;
 		bool liftHere = lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
 		if (link) {
 			if (std::fabs(dxTo(p, link->x)) > prm.atPlace)
@@ -5900,6 +6008,27 @@ class HomeostatMind : public CreatureMind {
 			actOn(prm.buttonCategory, 1, 0.5f);
 			out.back().blindPress = true;
 		}
+	}
+	// a ride learned from this lift (at this x, from this floor)
+	bool knownLiftAt(float x, float y) const {
+		for (auto& l : links)
+			if (std::fabs(l.x - x) < prm.atPlace * 2.0f && std::fabs(l.fromY - y) <= prm.sameLevel && std::fabs(l.toY - l.fromY) > prm.sameLevel)
+				return true;
+		return false;
+	}
+	// a lift in sight that may lead somewhere new: no ride learned from it on
+	// this floor, or each ride learned from it (by watching another, say)
+	// lands where it has never been
+	bool frontierLiftSeen(const MindPerception& p, const SeenAgent& s) const {
+		if (s.category != prm.liftCategory || !s.activatable)
+			return false;
+		for (auto& l : links) {
+			if (std::fabs(l.x - s.x) >= prm.atPlace * 2.0f || std::fabs(l.fromY - p.y) > prm.sameLevel || std::fabs(l.toY - l.fromY) <= prm.sameLevel)
+				continue;
+			if (visited.count({(int)std::floor(l.x / prm.visitBinWidth), (int)std::floor(l.toY / prm.visitBinHeight)}))
+				return false; // it has been where this ride goes
+		}
+		return true;
 	}
 	bool dudButtonAt(const MindPerception& p) const {
 		for (auto& d : dudButtons)
@@ -6270,7 +6399,7 @@ class HomeostatMind : public CreatureMind {
 			std::fabs(dxTo(p, startX)) < blockedMove && !(steppedNowhere && gaitWalk) &&
 			(noShortWalks || episodeTicks >= prm.nowhereMinTicks)) {
 			noteBlocked(p, current.decision);
-			if (current.place == "explore" && exploreTarget >= 0)
+			if (current.place == "explore" && exploreTarget != -1)
 				exploreBlockedUntil[exploreTarget] = p.tick + prm.blockedTicks * 8;
 			if (current.route)
 				for (auto& e : placeMap[cellOf(p.x, p.y)])
