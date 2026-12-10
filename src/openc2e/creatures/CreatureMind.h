@@ -341,6 +341,10 @@ struct MindOutput {
 	// well (+1) or badly (-1), or 0: what shapes a young creature's
 	// curiosity (Temperament.h, EXPERIENCE_EXPLORE)
 	int noveltyOutcome = 0;
+	// something new to it (a first visit to a room, a first sight of a kind
+	// of thing) satisfies its curiosity: this much (chemical units) eases its
+	// boredom and need for pleasure (C2: chemicals 45 and 36), or 0
+	float curiositySatisfied = 0;
 	// actions just ended that are worth remembering (its dreams replay them)
 	std::vector<MindMoment> moments;
 };

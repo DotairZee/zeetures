@@ -2262,6 +2262,14 @@ void oldCreature::tickMind() {
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
+	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)
+	if (out.curiositySatisfied > 0.0f && engine.version == 2) {
+		auto amount = (unsigned char)std::clamp((int)std::lround(out.curiositySatisfied), 0, 255);
+		if (amount > 0) {
+			addChemical(45, amount);
+			addChemical(36, amount);
+		}
+	}
 	if (out.passOver) {
 		passedover.erase(std::remove_if(passedover.begin(), passedover.end(), [&](auto& po) { return !po.first || ticks >= po.second || po.first == out.passOver; }), passedover.end());
 		passedover.push_back({out.passOver, ticks + 2000}); // about 3 minutes

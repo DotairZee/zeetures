@@ -568,6 +568,25 @@ struct Params {
 	// 1960). Rooms less novel than noveltyMin are not explored.
 	float noveltyReturn = 52000.0f;
 	float noveltyMin = 0.25f;
+	// Curiosity across floors (owner, 2026-12-09: "I love your curiosity
+	// suggestions--build it!"): rooms it knows of on another floor, never or
+	// rarely been in, draw it too, by a lift it has learned (ridden or watched)
+	// or one in sight, the more the more bored it is. Old Albia was known to
+	// most norns only as the room at the foot of the way down, and seldom
+	// gone to. exploreFloorReach: how far along the world such a room may
+	// be; exploreFloorTicks: how long a try may go on without getting there
+	// before that room is left alone for a while.
+	float exploreFloorReach = 4000.0f;
+	float exploreFloorWant = 1.0f;
+	unsigned int exploreFloorTicks = 1500;
+	// Satisfaction: a first visit to a room, or a first sight of a kind of
+	// thing, eases boredom and the need for pleasure a little (C2 chemicals
+	// 45 and 36, the toys' own), less the more of the world it knows:
+	// curiosityReward / sqrt(1 + curiosityFade * rooms visited); a new kind
+	// gives curiosityKindShare of that (Berlyne 1960: novelty as reward).
+	float curiosityReward = 40.0f;
+	float curiosityFade = 0.05f;
+	float curiosityKindShare = 0.5f;
 	// how much each life stage explores (baby .. senile): the young most
 	// (childhood as a time for exploring: Gopnik 2020)
 	std::array<float, 7> stageExplore{1.0f, 1.5f, 1.35f, 1.15f, 1.0f, 0.8f, 0.6f};
@@ -1201,6 +1220,8 @@ class HomeostatMind : public CreatureMind {
 		pendingMoments.clear();
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
+		out.curiositySatisfied = pendingCuriosity;
+		pendingCuriosity = 0;
 		if (gaitWalk && (out.decision == 10 || out.decision == 11))
 			out.decision += 16; // walk-a / walk-b: the same way, by gait
 		out.say = chooseSpeech(p, normalize(p.drives));
@@ -3037,6 +3058,9 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::map<int, unsigned int> exploreBlockedUntil; // room -> not explored toward until then
 	int exploreTarget = -1; // the room the latest explore trip heads for
+	int exploreFloorTarget = -1; // the room on another floor it is trying to get to
+	unsigned int exploreFloorSince = 0; // since when
+	float pendingCuriosity = 0; // MindOutput::curiositySatisfied, for the next tick
 	unsigned int starveLeaveTick = 0; // the latest try at leaving for food (see starveLeaveHunger)
 	float starveLeaveX = 0, starveLeaveY = 0;
 
@@ -4778,6 +4802,10 @@ class HomeostatMind : public CreatureMind {
 		r.water = p.inWater;
 		if (p.room != roomNow) {
 			r.visits++;
+			if (r.visits == 1 && roomNow >= 0)
+				satisfyCuriosity(p, 1.0f, "room", p.room);
+			if (p.room == exploreFloorTarget)
+				exploreFloorTarget = -1;
 			if (!r.first)
 				r.first = p.tick;
 			roomNow = p.room;
@@ -4847,6 +4875,16 @@ class HomeostatMind : public CreatureMind {
 			if (s.who.empty()) {
 				if (std::fabs(s.y - p.y) > prm.seekMaxHeight)
 					continue; // seen on another level: not "here"
+				if (!r.seen.count(s.category) && s.category >= 0 && roomNow >= 0) {
+					bool knownKind = false;
+					for (auto& [id, other] : rooms)
+						if (other.seen.count(s.category)) {
+							knownKind = true;
+							break;
+						}
+					if (!knownKind)
+						satisfyCuriosity(p, prm.curiosityKindShare, "kind", s.category);
+				}
 				RoomSighting& sg = r.seen[s.category];
 				if (!sg.last || p.tick > sg.last + prm.sightingGap)
 					sg.times++;
@@ -5279,15 +5317,92 @@ class HomeostatMind : public CreatureMind {
 			if (r != rooms.end())
 				consider(n.id, r->second);
 		}
+		// rooms on other floors: the way there counts a floor change, and
+		// only with a way to change floors that way (a learned lift from this
+		// floor, or a lift in sight)
+		const RoomMemory* upDown = nullptr;
+		int upDownId = -1;
+		float upDownBest = 0.0f, upDownNovelty = 0.0f;
 		for (auto& [id, r] : rooms) {
-			if (r.water || std::fabs(r.floor - p.roomFloor) > prm.seekMaxHeight || std::fabs(dxTo(p, r.x)) > prm.exploreReach)
+			if (r.water || std::fabs(dxTo(p, r.x)) > (std::fabs(r.floor - p.roomFloor) > prm.seekMaxHeight ? prm.exploreFloorReach : prm.exploreReach))
 				continue;
-			consider(id, r);
+			if (std::fabs(r.floor - p.roomFloor) <= prm.seekMaxHeight) {
+				consider(id, r);
+				continue;
+			}
+			if (id == p.room || blockedRoom(id) || !floorChangeWay(p, r.floor > p.roomFloor ? 1.0f : -1.0f))
+				continue;
+			float nov = roomNovelty(r, p.tick);
+			if (nov < prm.noveltyMin)
+				continue;
+			float score = nov / (1.0f + (std::fabs(dxTo(p, r.x)) + prm.floorChangeDistance) / prm.travelHalf);
+			if (score > upDownBest) {
+				upDownBest = score;
+				upDownNovelty = nov;
+				upDown = &r;
+				upDownId = id;
+			}
+		}
+		// the bored look further afield (another floor) more
+		float floorWant = prm.exploreFloorWant * (0.5f + d[BORED]);
+		// developer aid: OPENC2E_NO_CURIOSITY turns off both (to compare)
+		static const bool noCuriosity = devenv("OPENC2E_NO_CURIOSITY") != nullptr;
+		if (noCuriosity)
+			upDown = nullptr;
+		if (upDown && upDownBest * floorWant > best) {
+			if (upDownId != exploreFloorTarget) {
+				exploreFloorTarget = upDownId;
+				exploreFloorSince = p.tick;
+			} else if (p.tick > exploreFloorSince + prm.exploreFloorTicks) {
+				// tried for long enough and not got there: leave it a while
+				exploreBlockedUntil[upDownId] = p.tick + prm.blockedTicks * 8;
+				MIND_LOG("[homeostat] creature {} t{}: could not get to room {} on another floor; leaving it a while\n", p.creatureId, p.tick, upDownId);
+				exploreFloorTarget = -1;
+				upDown = nullptr;
+			}
+			if (upDown) {
+				exploreTarget = upDownId;
+				static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+				if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+					fmt::print("[homeostat] creature {} t{}: CURIOUS about room {} at {:.0f},{:.0f} (another floor; novelty {:.2f}, want {:.3f})\n", p.creatureId, p.tick,
+						upDownId, upDown->x, upDown->floor, upDownNovelty, want * upDownNovelty * floorWant);
+				addGoTo(p, want * upDownNovelty * floorWant, upDown->x, upDown->floor - 40.0f, "explore", canWest, canEast, out, d[BORED]);
+				return;
+			}
 		}
 		if (target) {
 			exploreTarget = targetId;
 			addGoTo(p, want * bestNovelty, target->x, target->floor - 40.0f, "explore", canWest, canEast, out, d[BORED]);
 		}
+	}
+
+	// a way to change floors from here, down (+1) or up (-1): a lift ride
+	// learned from this floor, or a lift in sight
+	bool floorChangeWay(const MindPerception& p, float direction) const {
+		for (auto& l : links)
+			if (std::fabs(l.fromY - p.y) <= prm.sameLevel && (l.toY - l.fromY) * direction > 0)
+				return true;
+		for (auto& s : p.visible)
+			if (s.category == prm.liftCategory)
+				return true;
+		return false;
+	}
+
+	// what is new to it: a first visit to a room, a first sight of a kind of
+	// thing (MindOutput::curiositySatisfied)
+	void satisfyCuriosity(const MindPerception& p, float share, const char* what, int which) {
+		static const bool noCuriosity = devenv("OPENC2E_NO_CURIOSITY") != nullptr;
+		if (noCuriosity)
+			return;
+		int known = 0;
+		for (auto& [id, r] : rooms)
+			if (r.visits > 0)
+				known++;
+		float amount = prm.curiosityReward * share / std::sqrt(1.0f + prm.curiosityFade * (float)known);
+		pendingCuriosity = std::min(pendingCuriosity + amount, prm.curiosityReward);
+		static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+		if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+			fmt::print("[homeostat] creature {} t{}: NEW {} {} at {:.0f},{:.0f}: satisfied {:.1f} ({} rooms known)\n", p.creatureId, p.tick, what, which, p.x, p.y, amount, known);
 	}
 
 	// Seeking: for each remembered place whose category is out of sight, how
