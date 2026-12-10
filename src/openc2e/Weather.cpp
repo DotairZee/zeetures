@@ -43,6 +43,7 @@
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/SkeletalCreature.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
 #include "fileformats/ImageUtils.h"
@@ -2576,16 +2577,18 @@ const unsigned int EDEN_SEA_WATER[] = {148, 151, 152, 131, 136, 137}; // the wat
 const unsigned int EDEN_ICE_AIR[] = {140, 141, 142, 215, 133}; // the rooms whose floor is the ice
 bool s_seaFrozen = false, s_iceApplied = false;
 bool s_rampsApplied = false; // (the snowbank ramps, below, are in place)
+unsigned int s_ramp140Left = 693; // room 140's west floor while its ramp is in (setRamps)
 unsigned int s_frostFullAt = 0; // world tick the frost first stood full in this cold snap
 
 bool edenSeas() {
 	auto r140 = world.map->getRoom(140), r215 = world.map->getRoom(215);
-	// (room 140's west end is raised to the dock's height, 669, while its
+	// (room 140's west end is raised to the dock's height while its
 	// snowbank ramp is in place: checking for 693 alone, the seas were no
 	// longer known once they froze, so they never thawed and their doorways
 	// into the water stayed shut: creatures walked on open water and were
-	// held at the east dock's end; owner's video, 2026-12-03)
-	const unsigned int left140 = s_rampsApplied ? 669 : 693;
+	// held at the east dock's end; owner's video, 2026-12-03; now 654:
+	// s_ramp140Left, set with the ramp)
+	const unsigned int left140 = s_rampsApplied ? s_ramp140Left : 693;
 	return r140 && r215 && r140->x_left == 6565 && r140->y_left_floor == left140 && r215->x_left == 410 && r215->y_left_floor == 682;
 }
 
@@ -2708,37 +2711,76 @@ void setDoors(bool frozen) {
 // Ramps onto the land (owner, 2026-12-03, a video of norns stuck on the east
 // sea's ice: "make some kind of slope for them to walk onto and off of
 // land ... check this for both seas"). While the seas are frozen, a slope
-// leads up from the ice wherever the land beside it stands higher than a
-// creature can step: the floor there is raised into a slope, unseen
-// (owner, 2026-12-03: "an invisible one ... with no added visuals").
-// - East sea: the east dock's end (room 13, floor 669) stood 24 px above the
-//   ice (room 140, 693): the ice rises to it across room 140. (Its far end
-//   meets the volcano's foot and the beach, rooms 233 and 143, level.)
-// - West sea: its east shore (room 3) is level with the ice; its west end
-//   (room 133, 682) stood 38 px above the shore below it (room 128, 720),
-//   which now rises to it across room 128.
-// Thawed, each floor is put back as it was.
+// leads from the ice to the land at each end of each sea, unseen (owner,
+// 2026-12-03: "an invisible one ... with no added visuals"), all about as
+// steep as the west sea's west end, 38 px over 300 (owner, 2026-12-09: "a
+// really good one--I want you to replicate that on all docks").
+// Where a creature walks is a room's floor line: its floor points where it
+// has them (floor value 0: for everything), else its floor. The first
+// ramps (2026-12-03) read the docks' floors alone, and two docks stand on
+// floor points well above their floors: creatures came out of both seas at
+// their west ends only (owner's videos, 2026-12-09).
+// - East sea, west end: the east dock (room 13) ends at 654 (floor points;
+//   its floor, 669); the ice (room 140, 693) rises to it across room 140,
+//   39 px over 315. (Raised to 669 before, which left a 15 px step.)
+// - East sea, east end: the platform before the volcano's foot (room 142,
+//   floor 693) stands on floor points at 650, 43 px above the ice, and
+//   room 141 between is only 214 px wide: one slope, 43 px over 330, rises
+//   across room 141 (to 665) and the platform's first 116 px.
+// - West sea, west end: the ice's edge (room 133, 682) stood 38 px above
+//   the shore below it (room 128, 720), which rises to it across room 128.
+//   (Room 133's own floor points, at 630, hold only things bigger than its
+//   floor value, 100: creatures walk its floor.)
+// - West sea, east end: the east dock (room 3, floor 682) stands on floor
+//   points at 628, 54 px above the ice (room 215, 682). Room 215 is the thin
+//   strip of air on the ice, its ceiling at 630, so its own floor points
+//   rise in it, 50 px over the last 394, to 632; the dock's 4 px is a step.
+// Thawed, each floor and floor line is put back as it was.
+// (Developer aid: OPENC2E_OLD_ICE_RAMPS lays the 2026-12-03 ramps instead,
+// to compare.)
 struct IceRamp {
 	unsigned int room;
 	bool leftEnd; // the end raised: left, else right
 	int to;
 };
-const IceRamp EDEN_RAMPS[] = {{140, true, 669}, {128, false, 682}};
+using FloorPoints = std::vector<std::pair<unsigned int, unsigned int>>;
+struct IceLine {
+	unsigned int room;
+	FloorPoints points; // (x from the left wall, height above the room's bottom)
+};
+const std::vector<IceRamp>& edenRamps() {
+	static const std::vector<IceRamp> now = {{140, true, 654}, {141, false, 665}, {128, false, 682}};
+	static const std::vector<IceRamp> old = {{140, true, 669}, {128, false, 682}};
+	return devenv("OPENC2E_OLD_ICE_RAMPS") ? old : now;
+}
+const std::vector<IceLine>& edenLines() {
+	static const std::vector<IceLine> now = {
+		{215, {{0, 0}, {171, 0}, {565, 50}}}, // west sea, up to the east dock
+		{142, {{0, 28}, {116, 43}, {286, 43}}}, // east sea, the platform's first 116 px
+	};
+	static const std::vector<IceLine> old;
+	return devenv("OPENC2E_OLD_ICE_RAMPS") ? old : now;
+}
 std::vector<std::pair<unsigned int, unsigned int>> s_rampWas; // each ramp room's floor before (left, right)
+std::vector<FloorPoints> s_lineWas; // each line ramp room's floor points before
 void setRamps(bool frozen) {
 	if (frozen == s_rampsApplied)
 		return;
 	s_rampsApplied = frozen;
-	if (frozen)
+	if (frozen) {
 		s_rampWas.clear();
+		s_lineWas.clear();
+	}
 	size_t i = 0;
-	for (const IceRamp& r : EDEN_RAMPS) {
+	for (const IceRamp& r : edenRamps()) {
 		auto room = world.map->getRoom(r.room);
 		if (frozen) {
 			s_rampWas.push_back(room ? std::make_pair(room->y_left_floor, room->y_right_floor) : std::make_pair(0u, 0u));
 			if (room) {
 				room->setBounds(room->x_left, room->x_right, room->y_left_ceiling, room->y_right_ceiling,
 					r.leftEnd ? (unsigned int)r.to : room->y_left_floor, r.leftEnd ? room->y_right_floor : (unsigned int)r.to);
+				if (r.room == 140)
+					s_ramp140Left = room->y_left_floor;
 				fmt::print("* Weather: a snowbank in room {}: its floor {}-{} now {}-{}\n", r.room, s_rampWas.back().first, s_rampWas.back().second, room->y_left_floor, room->y_right_floor);
 			}
 		} else if (room && i < s_rampWas.size() && s_rampWas[i].first) {
@@ -2747,21 +2789,93 @@ void setRamps(bool frozen) {
 		}
 		i++;
 	}
+	i = 0;
+	for (const IceLine& l : edenLines()) {
+		auto room = world.map->getRoom(l.room);
+		if (frozen) {
+			s_lineWas.push_back(room ? room->floorpoints : FloorPoints{});
+			if (room) {
+				room->floorpoints = l.points;
+				std::string pts;
+				for (auto& [dx, h] : l.points)
+					pts += fmt::format(" ({}, {})", dx, h);
+				fmt::print("* Weather: a snowbank in room {}: its floor points now{}\n", l.room, pts);
+			}
+		} else if (room && i < s_lineWas.size()) {
+			room->floorpoints = s_lineWas[i];
+			fmt::print("* Weather: the snowbank in room {} gone: its floor line as it was\n", l.room);
+		}
+		i++;
+	}
 }
 
 void setIce(bool frozen) {
 	s_iceApplied = frozen;
 	fmt::print("* Weather: the seas {}\n", frozen ? "freeze over" : "thaw");
-	setRamps(frozen);
 	if (frozen) {
+		setRamps(true);
 		if (s_doorsAt) // (frozen again before the thaw's doorways were put back)
 			s_doorsAt = 0;
 		else
 			setDoors(true);
 		liftOntoIce();
 	} else {
+		// (creatures set ashore while the ramps are still in, so one
+		// standing up a ramp is found standing on the ice: with the ramp
+		// gone first, it was left in the air over it, fell onto the ice and
+		// into the sea when its doorways opened)
 		breakIce(true);
+		setRamps(false);
 		s_doorsAt = std::max(1u, world.tickcount + 3);
+	}
+}
+
+// developer aid: OPENC2E_TEST_ICE_WALK="x,dir": once the seas are frozen,
+// the first living creature is set on the ice at x and pushed (the push
+// hand's shove) that way, east 1 or west -1, every 10 ticks for 600 ticks;
+// where it is is printed every 30 (whether it gets off the ice at each end),
+// and on after a thaw (where a creature on a ramp is set)
+void testIceWalk() {
+	static const char* const e = devenv("OPENC2E_TEST_ICE_WALK");
+	static float startX = 0;
+	static int dir = 0;
+	static unsigned int from = 0;
+	static AgentRef who;
+	if (!e || (!from && !s_iceApplied))
+		return;
+	if (!from) {
+		if (sscanf(e, "%f,%d", &startX, &dir) != 2 || !dir)
+			return;
+		for (auto& a : world.agents) {
+			auto* sc = a ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr;
+			if (!sc || a->isDying() || a->carriedby || a->invehicle || !sc->getCreature() || !sc->getCreature()->isAlive())
+				continue;
+			for (unsigned int id : EDEN_ICE_AIR) {
+				auto air = world.map->getRoom(id);
+				if (!air || startX < air->x_left || startX > air->x_right)
+					continue;
+				a->moveTo(startX - a->getWidth() / 2.0f, floorAt(*air, startX) - a->getHeight() - 1);
+				sc->scriptMoved();
+				a->velx = a->vely = 0;
+				who = AgentRef(a);
+				break;
+			}
+			break;
+		}
+		from = std::max(1u, world.tickcount);
+		fmt::print("* TEST ICE WALK: {} set on the ice at {:.0f}, pushed {} (tick {})\n", who ? who->identify() : std::string("no creature"), startX, dir > 0 ? "east" : "west", world.tickcount);
+		return;
+	}
+	auto* sc = dynamic_cast<SkeletalCreature*>((Agent*)who);
+	const unsigned int t = world.tickcount - from;
+	if (!sc || t > 600)
+		return;
+	if (t % 10 == 0)
+		sc->shove(dir);
+	if (t % 30 == 0) {
+		const float cx = who->x + who->getWidth() / 2.0f, bottom = who->y + who->getHeight();
+		auto r = world.map->roomAt(cx, bottom - 2);
+		fmt::print("* TEST ICE WALK t{} x {:.0f} feet {:.0f} room {}\n", t, cx, bottom, r ? (int)r->id : -1);
 	}
 }
 
@@ -2795,6 +2909,7 @@ void seaIceTick() {
 		return;
 	if (world.tickcount % 20 == 7)
 		icedBoats();
+	testIceWalk();
 	const unsigned int now = world.worldtickcount;
 	if (s_spell == SNOW && s_mix > 0.9f && s_frost >= 0.999f) {
 		if (!s_frostFullAt)
