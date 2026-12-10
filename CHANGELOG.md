@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1092 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1095 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.70.3](#version-0703): 3 commits, 9 December 2026
 - [0.70.2](#version-0702): 3 commits, 9 December 2026
 - [0.70.1](#version-0701): 2 commits, 9 December 2026
 - [0.70.0](#version-0700): 2 commits, 9 December 2026
@@ -175,6 +176,42 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.70.3
+
+Waving the hand by a creature's head now holds its attention on the hand, over everything else, as the playtester who asked for it meant: the creature's view shows "Looking at the hand", so the words you say go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. It ends as before: "look" with the hand on something else or at a thing it knows, sleep, or the hand and it out of earshot. Waving now reaches about 100 pixels from the head (was 50).
+
+### 9 December 2026
+
+#### Version 0.70.3
+
+[`1e46cc9e`](https://github.com/DotairZee/zeetures/commit/1e46cc9e1bc4119119107dd56d363621251c3576)
+
+#### Waving holds a creature's attention on the hand, over everything else
+
+[`d56c8be3`](https://github.com/DotairZee/zeetures/commit/d56c8be318ee21a7573e77d63120cfa688ca48c7)
+
+Playtester (Caitlin), 2026-12-09: the wave is "a reliable way to catch
+their attention and ... keep their attention undividedly on the hand until
+a fail state is reached". Until now only the head turned, and the
+creature's view went on showing what it attended to, while the hand's
+words were taken as about the hand: mislabeling.
+
+- While waved at, its attention is the hand (chosen even out of sight),
+  and the mind chooses only what it can do with the hand or with nothing
+  (walking, resting); an action on another thing becomes looking at the
+  hand (MindPerception::attentionOnHand).
+- The creature's view: "Looking at the hand" (not "resting the hand").
+- Ends as before: "look" with the hand on another thing, "look" and a
+  known kind, sleep, or the hand and it out of earshot.
+- Help: the wave bullet says so.
+
+#### Waving reaches 100 px from a creature's head (was 50)
+
+[`2ca2f296`](https://github.com/DotairZee/zeetures/commit/2ca2f2961cb93afd3d22bf7284a75d424e8baac1)
+
+The playtester: "maybe increase the range ... from 50px to 100px ...
+let's try doubling it".
 
 ## Version 0.70.2
 
