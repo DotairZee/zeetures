@@ -125,6 +125,15 @@ bool closeKin(const std::string& monikerA, const std::string& monikerB);
 // sex in sight (so they arouse no mating chemistry).
 bool kinBarred(CreatureAgent* a, CreatureAgent* b);
 
+// A norn of one of Creatures 1's breeds (owner, 2026-12-09: only they open
+// the way down to Old Albia, "or a norn descended from one"): its genes
+// draw a part of it from one of the C1 norn slots (a, b, c, e, f, g: Brown
+// Mouse, White Haired Pixie, Horse, Purple Mountain, Forest, Ron; the
+// slots the owner's C1 faces are for), or the family records name such a
+// norn among its ancestors (up to 12 generations; a departed ancestor
+// judged by its kept genes, else the breed it hatched as).
+bool c1NornLine(CreatureAgent* c);
+
 // Whether the owner's settings let it breed: its own Breeder's Kit setting
 // if it has one, else the world's (the Hatchery's "All creatures fertile").
 bool fertileBySetting(const class oldCreature* c);

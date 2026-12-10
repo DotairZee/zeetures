@@ -1145,6 +1145,21 @@ void v_C1LY(caosVM* vm) {
 }
 
 /**
+ C1NN (integer) creature (agent)
+ %status maybe
+ %variants c2
+
+ openc2e (Zeetures): 1 if the creature is a norn of one of Creatures 1's
+ breeds or descends from one (Breeding.h c1NornLine), else 0. Only such a
+ norn opens the way down to Old Albia (the root nub's script).
+*/
+void v_C1NN(caosVM* vm) {
+	VM_PARAM_AGENT(creature)
+	CreatureAgent* c = dynamic_cast<CreatureAgent*>(creature.get());
+	vm->result.setInt(c && c1NornLine(c) ? 1 : 0);
+}
+
+/**
  C1LY (command) open (integer)
  %status maybe
  %variants c2

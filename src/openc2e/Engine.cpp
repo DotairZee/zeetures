@@ -1348,6 +1348,68 @@ void Engine::update() {
 			}
 	}
 
+	// developer aid: OPENC2E_TEST_C1LINE=N[,press]: at world tick N, prints
+	// each living norn's head breed and whether it is of a C1 norn line
+	// (c1NornLine); with press, a norn not of one presses the way down's
+	// nub (2 21 150) at N, and one of a C1 line at N + 30; with make (N,
+	// press,make or N,,make), at N - 5 a living norn with a child alive has
+	// its genes' looks made Purple Mountain's (in memory, not saved)
+	if (static const char* const k = devenv("OPENC2E_TEST_C1LINE"); k) {
+		static const unsigned int at = (unsigned int)atoi(k);
+		static const bool press = strstr(k, ",press") != nullptr;
+		static const bool make = strstr(k, "make") != nullptr;
+		if (make && world.tickcount + 5 == at) {
+			for (auto& a : world.agents) {
+				auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+				if (!ca || a->genus != 1 || !ca->getCreature()->isAlive())
+					continue;
+				std::string m = world.history->findMoniker(ca->getCreature()->getGenome());
+				monikerData& d = world.history->getMoniker(m);
+				std::shared_ptr<genomeFile> pg;
+				std::string parent;
+				for (const std::string* p : {&d.mother, &d.father})
+					if (!p->empty() && world.history->hasMoniker(*p) && (pg = world.history->getMoniker(*p).genome.lock())) {
+						parent = *p;
+						break;
+					}
+				if (!pg)
+					continue;
+				for (auto& gn : pg->genes)
+					if (auto* ag = dynamic_cast<creatureAppearanceGene*>(gn.get()))
+						ag->species = 0, ag->variant = 4;
+				fmt::print("* TEST C1LINE made {} (a parent of {}) Purple Mountain\n", parent, m);
+				break;
+			}
+		}
+		if (world.tickcount == at || (press && (world.tickcount == at + 25 || world.tickcount == at + 330)))
+			fmt::print("* TEST C1LINE tick {}: Old Albia state {}\n", world.tickcount, C1Layer::state());
+		if (world.tickcount == at || (press && world.tickcount == at + 30)) {
+			CreatureAgent* pick = nullptr;
+			for (auto& a : world.agents) {
+				auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+				if (!ca || a->genus != 1 || !ca->getCreature()->isAlive())
+					continue;
+				bool line = c1NornLine(ca);
+				if (world.tickcount == at)
+				{
+					std::string looks;
+					for (auto& gn : ca->getCreature()->getGenome()->genes)
+						if (auto* ag = dynamic_cast<creatureAppearanceGene*>(gn.get()))
+							looks += fmt::format(" {}:{}/{}", (int)ag->part, (int)ag->species, (int)ag->variant);
+					fmt::print("* TEST C1LINE {} line {} looks{}\n", world.history->findMoniker(ca->getCreature()->getGenome()), line ? 1 : 0, looks);
+				}
+				if (!pick && line == (world.tickcount != at))
+					pick = ca;
+			}
+			if (press && pick)
+				for (auto& a : world.agents)
+					if (a && a->family == 2 && a->genus == 21 && a->species == 150) {
+						fmt::print("* TEST C1LINE {} (line {}) presses the nub\n", world.history->findMoniker(pick->getCreature()->getGenome()), c1NornLine(pick) ? 1 : 0);
+						a->queueScript(1, AgentRef(dynamic_cast<Agent*>(pick)));
+					}
+		}
+	}
+
 	// developer aid: OPENC2E_TEST_MATE=N, at world tick N, has the first
 	// grown female and male of a genus mate (MATE's path: tryConceive)
 	if (static const char* k = devenv("OPENC2E_TEST_MATE"); k && world.tickcount == (unsigned int)atoi(k)) {

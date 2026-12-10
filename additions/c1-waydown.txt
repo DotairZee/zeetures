@@ -106,6 +106,8 @@ endi
 
 * The nub: pressed by a norn before it is found, it opens the way down
 * (owner, 2026-12-05: only norns, never the hand, a grendel or an ettin;
+* 2026-12-09: only a norn of a C1 breed, "or a norn descended from one",
+* C1NN;
 * a deactivate from a norn comes here through event 2, sent by the nub
 * itself). LOCK: nothing cuts the opening short. Preferences opening it
 * again (OV01 1, C1Layer.cpp setOpen) plays the same, needing no norn and
@@ -117,7 +119,7 @@ scrp 2 21 150 1
   else
     doif c1ly ne 1 setv actv 0 stop endi
     doif from eq ownr setv var0 1 endi
-    enum 4 1 0 doif targ eq from setv var0 1 endi next
+    enum 4 1 0 doif targ eq from doif c1nn targ eq 1 setv var0 1 endi endi next
   endi
   doif var0 eq 0 setv actv 0 stop endi
   setv ov01 0
@@ -382,7 +384,7 @@ endm
 scrp 2 21 150 2
   doif c1ly ne 1 setv actv 0 stop endi
   setv var0 0
-  enum 4 1 0 doif targ eq from setv var0 1 endi next
+  enum 4 1 0 doif targ eq from doif c1nn targ eq 1 setv var0 1 endi endi next
   doif var0 eq 0 setv actv 0 stop endi
   mesg writ ownr 0
 endm

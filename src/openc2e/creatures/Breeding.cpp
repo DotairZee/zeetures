@@ -39,6 +39,8 @@
 #include "common/io/SpanReader.h"
 #include "common/io/VectorWriter.h"
 #include "fileformats/genomeFile.h"
+#include "BreedSlots.h"
+#include <cstring>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -391,6 +393,58 @@ bool closeKinUncached(const std::string& a, const std::string& b) {
 }
 
 } // namespace
+
+namespace {
+
+bool c1NornSlot(int species, int slot) {
+	return species == 0 && slot >= 0 && slot < 26 && std::strchr("abcefg", 'a' + slot);
+}
+
+bool c1NornGenes(const genomeFile* g) {
+	if (!g)
+		return false;
+	for (auto& gn : g->genes)
+		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gn.get()))
+			if (c1NornSlot(geneBreedSpecies(a->species), geneBreedSlot(a->species, a->variant)))
+				return true;
+	return false;
+}
+
+// an ancestor, by its moniker: a norn of a C1 breed
+bool c1NornAncestor(const std::string& m) {
+	if (!world.history->hasMoniker(m))
+		return false;
+	monikerData& d = world.history->getMoniker(m);
+	if (d.genus != 1)
+		return false;
+	std::shared_ptr<genomeFile> g = d.genome.lock();
+	if (!g)
+		g = world.history->goneGenome(m);
+	if (!g) {
+		Temperament t;
+		bool traits = false;
+		float seasonal = 0;
+		loadDepartedGenes(m, g, t, traits, seasonal);
+	}
+	if (g)
+		return c1NornGenes(g.get());
+	return d.variant >= 0 && c1NornSlot(0, d.variant);
+}
+
+} // namespace
+
+bool c1NornLine(CreatureAgent* c) {
+	Agent* body = dynamic_cast<Agent*>(c);
+	oldCreature* oc = c ? dynamic_cast<oldCreature*>(c->getCreature()) : nullptr;
+	if (!body || !oc || body->genus != 1)
+		return false;
+	if (c1NornGenes(oc->getGenome().get()))
+		return true;
+	for (auto& m : ancestorsOf(monikerOf(c)))
+		if (c1NornAncestor(m))
+			return true;
+	return false;
+}
 
 bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 	std::string ma = monikerOf(a), mb = monikerOf(b);
