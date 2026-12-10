@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1089 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1092 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.70.2](#version-0702): 3 commits, 9 December 2026
 - [0.70.1](#version-0701): 2 commits, 9 December 2026
 - [0.70.0](#version-0700): 2 commits, 9 December 2026
 - [0.69.0](#version-0690): 5 commits, 8 December 2026
@@ -174,6 +175,36 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.70.2
+
+Only a norn of one of Creatures 1's breeds (Brown Mouse, White Haired Pixie, Horse, Santa, Purple Mountain, Forest or Ron), or one descended from one, can open the way down to Old Albia now. A descendant counts even if it looks nothing like its C1 ancestor. Other norns, grendels, ettins and the hand cannot open it; Preferences still can.
+
+### 9 December 2026
+
+#### Version 0.70.2
+
+[`343b4650`](https://github.com/DotairZee/zeetures/commit/343b46501874c2d008629c95ec5c6320f74b8c93)
+
+#### Santa norns count as a C1 breed for the way down
+
+[`fc197bd1`](https://github.com/DotairZee/zeetures/commit/fc197bd142769b382b3c2dbb3545385cc78a7af5)
+
+#### Only C1-breed norns and their descendants open the way down to Old Albia
+
+[`c5b20107`](https://github.com/DotairZee/zeetures/commit/c5b201072bdafed62d77b454f605860f7cedaca1)
+
+The root nub opened for any norn. Now it opens only for a norn of one of
+Creatures 1's breeds (norn slots a, b, c, e, f, g: Brown Mouse, White
+Haired Pixie, Horse, Purple Mountain, Forest, Ron) or one descended from
+one: any of its appearance genes from those slots, or a C1-breed norn
+among its ancestors in the family records (a departed ancestor judged by
+its kept genes, else the breed it hatched as).
+
+- Breeding: c1NornLine(creature).
+- CAOS C1NN creature: 1 if so (Zeetures).
+- c1-waydown.txt: the nub's activate and deactivate check C1NN.
+- Developer aid OPENC2E_TEST_C1LINE=N\[,press\]\[,make\].
 
 ## Version 0.70.1
 
