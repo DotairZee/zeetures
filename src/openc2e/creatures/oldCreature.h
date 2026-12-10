@@ -226,9 +226,10 @@ class oldCreature : public Creature {
 	// you for like a second then immediately look at something else")
 	bool lookAtHandCalled = false;
 	// waved at (creatures/HandWave.h): the hand has been waved by its head
-	// for a while, so its eyes (its head: SkeletalCreature::lookAtHand) are
-	// on the hand, whatever it is doing, until it is told to "look" at
-	// something else, or the hand or it goes out of earshot, or it sleeps;
+	// for a while, so its attention is on the hand, over everything else
+	// (its head turned to it: SkeletalCreature::lookAtHand), until it is
+	// told to "look" at something else, or the hand or it goes out of
+	// earshot, or it sleeps;
 	// and when the waving near it began and was last seen (HandWave::nowMs,
 	// 0 none). Not saved.
 	bool wavedAt = false;

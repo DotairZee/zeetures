@@ -267,6 +267,10 @@ struct MindPerception {
 	int calledCategory = -1, calledAge = -1;
 	// the call was the hand's "look": a stronger pull to look at it
 	bool calledToLook = false;
+	// waved at (oldCreature::wavedAt): its attention is held on the hand
+	// (category 1), over everything else; it chooses only among what it can
+	// do with the hand, or without anything (walking, resting)
+	bool attentionOnHand = false;
 	// the hand has just patted or slapped it
 	bool handPat = false, handSlap = false;
 	// the hand has just said "yes" (+) or "no" (-) to it, a word it knows:

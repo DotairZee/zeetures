@@ -12,6 +12,7 @@
 #include "ImGuiUtils.h"
 #include "Vehicle.h"
 #include "World.h"
+#include "PointerAgent.h"
 #include "common/backend/Backend.h"
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
@@ -195,6 +196,8 @@ std::string DescribeCreatureActivity(Agent* self) {
 	std::string s;
 	if (cr->getDecisionId() == 7) // (drop: what it holds, whatever it is looking at)
 		s = self->carrying ? fmt::format("putting down {}", describe(self->carrying.get())) : fmt::format("looking at {}", describe(focus));
+	else if (cr->getDecisionId() == 0 && focus == (Agent*)world.hand()) // (not "resting the hand")
+		s = "looking at the hand";
 	else
 		s = fmt::format("{} {}", actionWords(cr->getDecisionId()), describe(focus));
 	// (experimental: its own name for this kind of thing, if it has one:

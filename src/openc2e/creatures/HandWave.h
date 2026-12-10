@@ -11,13 +11,14 @@ class Agent;
 // they come (PointerAgent::handleEvent); the hand is waving while it turns
 // back on itself, across or up and down, at least twice in the last
 // moments. A creature whose head is near where it waves for long enough
-// keeps its eyes on the hand (oldCreature::updateWave; its head turns to it,
+// has its attention held on the hand, over everything else
+// (oldCreature::updateWave; its head turns to it,
 // SkeletalCreature::lookAtHand) until told to "look" at something else, or
-// the hand or it goes out of earshot, or it falls asleep. It goes on doing
-// what it was doing: only what it looks at changes (Caitlin's spec,
-// 2026-12-09: "it only affects what they're looking at"), and the hand's
-// words are about the hand (Language::heard). A group waved at together
-// takes the hand's next words as meant for them (answerHand).
+// the hand or it goes out of earshot, or it falls asleep. What it does with
+// no thing (walking, resting) goes on (Caitlin, 2026-12-09: "keep their
+// attention undividedly on the hand until a fail state is reached"), and the
+// hand's words are about the hand (Language::heard). A group waved at
+// together takes the hand's next words as meant for them (answerHand).
 namespace HandWave {
 
 // a move of the pointer, to (x, y) in world coordinates
