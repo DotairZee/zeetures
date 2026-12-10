@@ -857,7 +857,9 @@ void Engine::update() {
 						}
 				int prevsel = world.selectedcreature ? (int)world.selectedcreature->genus : -1;
 				if (CompoundPart* hit = world.partAt(cx, cy, true, false, true))
-					fmt::print("* TEST CLICK hits {} {} {} plane {}\n", (int)hit->getParent()->family, (int)hit->getParent()->genus, hit->getParent()->species, hit->getParent()->getZOrder());
+					fmt::print("* TEST CLICK hits {} {} {} plane {}{}\n", (int)hit->getParent()->family, (int)hit->getParent()->genus, hit->getParent()->species, hit->getParent()->getZOrder(),
+						// (on a creature: 1 pet, 0 spank, -1 only selects)
+						hit->getParent()->family == 4 ? fmt::format(" click {}", hit->handleClick(cx - hit->x - hit->getParent()->x, cy - hit->y - hit->getParent()->y)) : std::string());
 				else
 					fmt::print("* TEST CLICK hits nothing\n");
 				for (auto& a : world.agents)

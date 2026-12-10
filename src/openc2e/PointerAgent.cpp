@@ -572,6 +572,13 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 
 				if (eve != -1)
 					firePointerScript(eve, a->getParent());
+				// C1/C2: a click that only selects a creature (away from its
+				// head and bottom, so no pet or spank) presses, as the hand
+				// does on a button, so the selection shows (owner, 2026-12-10):
+				// the hand's own press (2 1 1 50), not the creature's 50,
+				// which is the tickle (its pat and giggle)
+				else if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent))
+					firePointerScript(50, this);
 			} else if (engine.version > 2) {
 				if (holdingWire) {
 					holdingWire = 0;
