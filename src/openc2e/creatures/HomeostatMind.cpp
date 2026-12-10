@@ -1180,6 +1180,8 @@ class HomeostatMind : public CreatureMind {
 			paramsOverridden = true;
 			overrideParams();
 		}
+		for (auto& r : p.seenRides)
+			learnSeenRide(p, r);
 		wrapW = p.wrapWidth;
 		// a brain short of energy (BrainOrgan.h): learns more slowly and
 		// chooses less surely
@@ -5824,6 +5826,21 @@ class HomeostatMind : public CreatureMind {
 		links.push_back({rideFromX, rideFromY, p.y, lastLiftDecision, 1});
 		MIND_LOG("[homeostat] creature {} learned a ride: {} at x {:.0f} takes it from y {:.0f} to y {:.0f}\n", p.creatureId,
 			actionName(lastLiftDecision), rideFromX, rideFromY, p.y);
+	}
+
+	// A ride watched (owner, 2026-12-09: creatures "learn by watching another
+	// ride the elevator"): learned as its own (learnRide), from the floor the
+	// rider set off from, which it was on.
+	void learnSeenRide(const MindPerception& p, const SeenRide& r) {
+		if (std::fabs(r.toY - r.fromY) < prm.minRide || r.decision < 1 || r.decision > 3)
+			return;
+		for (auto& l : links)
+			if (std::fabs(l.x - r.x) < prm.atPlace && std::fabs(l.fromY - r.fromY) < prm.sameLevel && std::fabs(l.toY - r.toY) < prm.sameLevel && l.decision == r.decision)
+				return; // (known already)
+		links.push_back({r.x, r.fromY, r.toY, r.decision, 1});
+		MIND_LOG("[homeostat] creature {} learned a ride by watching: {} at x {:.0f} takes one from y {:.0f} to y {:.0f}\n", p.creatureId, actionName(r.decision), r.x, r.fromY, r.toY);
+		if (devenv("OPENC2E_WATCH_RIDES"))
+			fmt::print("* RIDE LEARNED by watching: creature {} at x {:.0f}, y {:.0f} to {:.0f}\n", p.creatureId, r.x, r.fromY, r.toY);
 	}
 
 	// 6. Genome instincts become innate expectations (gene-translation.md).

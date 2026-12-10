@@ -225,6 +225,19 @@ class oldCreature : public Creature {
 	// Caitlin: until then the hand got a call's few seconds, "they look at
 	// you for like a second then immediately look at something else")
 	bool lookAtHandCalled = false;
+	// Learning a lift ride by watching (owner, 2026-12-09: "let's make it so
+	// creatures learn by watching another ride the elevator"): its own ride
+	// on a lift, from where, by what action, and who on that floor saw it
+	// set off (they learn it when it is let off on another floor); and the
+	// rides it has seen others take, for its next mind tick. Not saved.
+	struct RideWatch {
+		bool on = false;
+		float x = 0, y = 0;
+		int decision = -1;
+		std::vector<AgentRef> watchers;
+	} rideWatch;
+	std::vector<SeenRide> seenRides;
+	void watchRide();
 	// waved at (creatures/HandWave.h): the hand has been waved by its head
 	// for a while, so its attention is on the hand, over everything else
 	// (its head turned to it: SkeletalCreature::lookAtHand), until it is

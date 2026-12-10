@@ -1157,6 +1157,47 @@ void oldCreature::updateWave() {
 		waveSince = waveLast = 0;
 }
 
+// Its own ride on a lift (C2 category 27), as others see it: at setting off,
+// who on that floor (within 60 px up or down) has it in sight, awake and not
+// riding themselves; at being let off at least 100 px higher or lower, each
+// of them learns the ride (their next mind tick: seenRides). Only a ride it
+// set going itself (its attention on the lift, pushing, pulling or
+// stopping it) is one to learn, as for its own learning
+// (HomeostatMind::learnRide).
+void oldCreature::watchRide() {
+	Agent* v = parentagent->invehicle.get();
+	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	if (v && !rideWatch.on) {
+		rideWatch = RideWatch();
+		rideWatch.on = true;
+		rideWatch.x = cx, rideWatch.y = cy;
+		rideWatch.decision = (v->category == 27 && attention.get() == v && decn >= 1 && decn <= 3) ? decn : -1;
+		if (rideWatch.decision < 0)
+			return;
+		for (auto& a : world.agents) {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+			auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+			if (!oc || oc == this || !oc->isAlive() || oc->isAsleep() || a->invehicle)
+				continue;
+			if (std::fabs(a->y + a->getHeight() / 2.0f - cy) > 60.0f || !oc->agentInSight(AgentRef(parentagent)))
+				continue;
+			rideWatch.watchers.push_back(a);
+		}
+	} else if (!v && rideWatch.on) {
+		rideWatch.on = false;
+		if (rideWatch.decision < 0 || std::fabs(cy - rideWatch.y) < 100.0f)
+			return;
+		int n = 0;
+		for (auto& w : rideWatch.watchers)
+			if (auto* ca = w ? dynamic_cast<CreatureAgent*>(w.get()) : nullptr)
+				if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->isAlive())
+					oc->seenRides.push_back({rideWatch.x, rideWatch.y, cy, rideWatch.decision}), n++;
+		if (n && devenv("OPENC2E_WATCH_RIDES"))
+			fmt::print("* RIDE SEEN t{}: unid {} rode from {:.0f},{:.0f} to y {:.0f}; {} watched\n", world.tickcount, parentagent->getUNID(), rideWatch.x, rideWatch.y, cy, n);
+		rideWatch.watchers.clear();
+	}
+}
+
 void oldCreature::endWave(const char* why) {
 	wavedAt = false;
 	waveSince = waveLast = 0;
@@ -1417,6 +1458,8 @@ MindPerception oldCreature::buildPerception() {
 		p.calledAge = (int)(world.tickcount - calledTick) / 4;
 		p.calledToLook = held;
 	}
+	p.seenRides.swap(seenRides);
+	seenRides.clear();
 	if (wavedAt) {
 		p.attentionOnHand = true;
 		p.calledCategory = 1, p.calledAge = 0, p.calledToLook = true;
@@ -2158,6 +2201,7 @@ void oldCreature::tickMind() {
 		return;
 
 	updateWave();
+	watchRide();
 	chooseAgents();
 	// waved at: the hand is the one thing it attends to, in sight or not
 	// (it stays while the hand and it are in earshot: updateWave)

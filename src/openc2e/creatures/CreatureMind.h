@@ -130,6 +130,14 @@ struct MindAction {
 	bool needsObject; // the script acts on the attended object (_it_, appr, aim:)
 };
 
+// A lift ride another creature was seen to take (oldCreature::watchRide):
+// from where it set off, the floor it was let off on, and the action on the
+// lift that set it going (1 push, 2 pull, 3 stop)
+struct SeenRide {
+	float x = 0, fromY = 0, toY = 0;
+	int decision = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -271,6 +279,9 @@ struct MindPerception {
 	// (category 1), over everything else; it chooses only among what it can
 	// do with the hand, or without anything (walking, resting)
 	bool attentionOnHand = false;
+	// lift rides it watched others take since the last mind tick (learned
+	// as its own rides are: HomeostatMind::learnRide)
+	std::vector<SeenRide> seenRides;
 	// the hand has just patted or slapped it
 	bool handPat = false, handSlap = false;
 	// the hand has just said "yes" (+) or "no" (-) to it, a word it knows:
