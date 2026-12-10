@@ -636,6 +636,11 @@ VERSIONS = [
      "\"look\" with the hand on something else or name a thing they know, when they fall asleep, or when the "
      "hand and they are out of earshot; an order no longer ends it. Preferences > Creatures can have heads "
      "follow the hand always, only when the creature is looking at it, or never. The Windows build works again."),
+    ("0.70.2", "343b4650",
+     "Only a norn of one of Creatures 1's breeds (Brown Mouse, White Haired Pixie, Horse, Santa, Purple "
+     "Mountain, Forest or Ron), or one descended from one, can open the way down to Old Albia now. A "
+     "descendant counts even if it looks nothing like its C1 ancestor. Other norns, grendels, ettins and the "
+     "hand cannot open it; Preferences still can."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
