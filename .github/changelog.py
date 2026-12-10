@@ -641,6 +641,12 @@ VERSIONS = [
      "Mountain, Forest or Ron), or one descended from one, can open the way down to Old Albia now. A "
      "descendant counts even if it looks nothing like its C1 ancestor. Other norns, grendels, ettins and the "
      "hand cannot open it; Preferences still can."),
+    ("0.70.3", "1e46cc9e",
+     "Waving the hand by a creature's head now holds its attention on the hand, over everything else, as the "
+     "playtester who asked for it meant: the creature's view shows \"Looking at the hand\", so the words you say "
+     "go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. "
+     "It ends as before: \"look\" with the hand on something else or at a thing it knows, sleep, or the hand and "
+     "it out of earshot. Waving now reaches about 100 pixels from the head (was 50)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
