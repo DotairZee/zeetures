@@ -1348,6 +1348,63 @@ void Engine::update() {
 			}
 	}
 
+	// developer aid: OPENC2E_WATCH_C1POP=N, every N world ticks: how many
+	// living creatures of each kind are in Old Albia (below C2's map foot)
+	// and above, how many went down or came up since, their mean hunger and
+	// boredom down there and above, and the objects down there by category
+	if (static const char* const k = devenv("OPENC2E_WATCH_C1POP"); k && atoi(k) > 0 && world.tickcount % (unsigned)atoi(k) == 0) {
+		static std::map<int, bool> below; // creature UNID: below last time
+		static int downs = 0, ups = 0;
+		int n[3][2] = {}, stages[7][2] = {};
+		float hunger[2] = {}, bored[2] = {}, cnt[2] = {};
+		std::map<int, int> things;
+		for (auto& a : world.agents) {
+			if (!a || a->isDying())
+				continue;
+			const bool low = a->y + a->getHeight() / 2.0f >= C1Layer::MAP_FOOT;
+			if (auto* ca = dynamic_cast<CreatureAgent*>(a.get())) {
+				Creature* c = ca->getCreature();
+				if (!c->isAlive() || a->genus < 1 || a->genus > 3)
+					continue;
+				n[a->genus - 1][low]++;
+				if (auto* oc = dynamic_cast<oldCreature*>(c); oc && a->genus == 1) {
+					stages[std::min(6, (int)c->getStage())][low]++;
+					hunger[low] += oc->getDrive(2), bored[low] += oc->getDrive(10), cnt[low]++;
+				}
+				auto it = below.find(a->getUNID());
+				if (it != below.end() && it->second != low)
+					(low ? downs : ups)++;
+				below[a->getUNID()] = low;
+			} else if (low && a->category >= 0)
+				things[a->category]++;
+		}
+		std::string th;
+		for (auto& [cat, m] : things) {
+			std::string w = 16 + (size_t)cat < wordlist.size() ? wordlist[16 + cat] : std::string("?");
+			while (!w.empty() && (w.back() == ' ' || w.back() == '\r'))
+				w.pop_back();
+			th += fmt::format(" {}({}):{}", cat, w, m);
+		}
+		fmt::print("* C1POP t{} norns {}/{} grendels {}/{} ettins {}/{} (Old Albia/above); norn stages below {} {} {} {} {} {} {}; went down {} came up {}; norn hunger {:.2f}/{:.2f} boredom {:.2f}/{:.2f}; things below by category:{}\n",
+			world.tickcount, n[0][1], n[0][0], n[1][1], n[1][0], n[2][1], n[2][0], stages[0][1], stages[1][1], stages[2][1], stages[3][1], stages[4][1], stages[5][1], stages[6][1], downs, ups,
+			cnt[1] ? hunger[1] / cnt[1] / 255.0f : 0.0f, cnt[0] ? hunger[0] / cnt[0] / 255.0f : 0.0f, cnt[1] ? bored[1] / cnt[1] / 255.0f : 0.0f, cnt[0] ? bored[0] / cnt[0] / 255.0f : 0.0f, th);
+	}
+
+	// developer aid: OPENC2E_TEST_C1MOVE=n: at world tick 20, the first n
+	// living norns past babyhood are moved into Old Albia, by the foot of
+	// the way down (to see how they fare there, however they got there)
+	if (static const char* const k = devenv("OPENC2E_TEST_C1MOVE"); k && world.tickcount == 20) {
+		int left = atoi(k), i = 0;
+		for (auto& a : world.agents) {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+			if (!ca || a->genus != 1 || !ca->getCreature()->isAlive() || ca->getCreature()->getStage() < 1 || left <= 0)
+				continue;
+			a->moveTo(4300 + 25 * (i++ % 8), 2860 - a->getHeight(), true);
+			left--;
+			fmt::print("* TEST C1MOVE {} into Old Albia at ({:.0f}, {:.0f})\n", world.history->findMoniker(ca->getCreature()->getGenome()), a->x, a->y);
+		}
+	}
+
 	// developer aid: OPENC2E_TEST_C1LINE=N[,press]: at world tick N, prints
 	// each living norn's head breed and whether it is of a C1 norn line
 	// (c1NornLine); with press, a norn not of one presses the way down's
