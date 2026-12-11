@@ -402,3 +402,18 @@ replace doif pose eq 0 snde chwp pose 6 setv ov00 3 stim writ from
 scrp 2 25 6 12
 find doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ targ
 replace doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ from
+
+* The frog's wall checks speak no more (Caitlin, playtesting, 2026-12-11: an
+* "obs0" bubble flashing in the middle of the screen at all times in one
+* world). C2's own Frog.cob (the grown frog, 2 20 18) turns around when it
+* comes within 50 px of a wall, and its script also shows "obs0" or "obs1"
+* there in a bubble in the middle of the view, a check its makers left in.
+* A frog stuck by a wall showed it every few ticks. The turn stays; the
+* bubble goes.
+scrp 2 20 18 9
+find bble [obs0] 5 0 1 gsub turn
+replace gsub turn
+
+scrp 2 20 18 9
+find bble [obs1] 5 0 1 gsub turn
+replace gsub turn
