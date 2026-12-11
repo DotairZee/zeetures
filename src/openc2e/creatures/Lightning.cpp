@@ -32,6 +32,7 @@
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <fmt/core.h>
@@ -804,6 +805,7 @@ void tick() {
 		if (it != s_struck.end())
 			active.push_back({a, c, &it->second});
 	}
+	std::set<Agent*> greened; // plants near a green thumb (each once, however many)
 	for (auto& [a, c, s] : active) {
 		if (s->posingUntil) {
 			if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get())) {
@@ -895,7 +897,7 @@ void tick() {
 			}
 		// things near it, every so often
 		bool magnetic = on(s, MAGNETIC);
-		bool spark = hasPower(s, SPARK) && now % 150 == 0, green = hasPower(s, GREEN) && now % 300 == 0, beast = hasPower(s, BEAST);
+		bool spark = hasPower(s, SPARK) && now % 150 == 0, green = hasPower(s, GREEN), beast = hasPower(s, BEAST);
 		if (magnetic || spark || green || beast)
 			for (auto& b : world.agents) {
 				if (!b || b->isDying() || b->family != 2 || b->carriedby || b->invehicle)
@@ -908,8 +910,8 @@ void tick() {
 					b->queueScript(1, a.get());
 					spark = false;
 				}
-				if (green && d < 200 && (b->category == 4 || b->category == 24))
-					b->queueScript(9);
+				if (green && d < 200 && (b->category == 4 || b->category == 24) && b->timerrate)
+					greened.insert(b.get());
 				if (beast && d < 150 && b->category >= 17 && b->category <= 20)
 					b->velx = 0, b->vely = 0;
 			}
@@ -950,6 +952,18 @@ void tick() {
 				}
 			}
 		}
+	}
+	// Green thumb (owner, 2026-12-11: "100% faster"): a plant near one runs
+	// its own timer twice as fast (C2's plants grow, flower and fruit in
+	// their timer scripts), ten ticks more each ten; its timer fires at most
+	// once more a step
+	for (Agent* p : greened) {
+		unsigned int rate = p->timerrate, phase = p->getTimerPhase() + 10;
+		if (phase >= rate) {
+			p->queueScript(9);
+			phase = rate > 10 ? phase % rate : 0;
+		}
+		p->setTimerPhase(phase);
 	}
 	// the two that found each other die together, and go on the memorial
 	// stone beneath the incubator (owner, 2026-11-26)
@@ -1131,7 +1145,7 @@ std::string describe(const std::string& name) {
 	static const std::map<std::string, std::string> TEXT = {
 		{"Frankenstein's creature", "Brought back to life by lightning. They cannot die of age or failing organs and cannot have young; they eat only plants, are lonely, and seek others of their kind. A mate of their own kind breaks the spell for both; another strike ends it for good."},
 		{"Healer", "Ill creatures close by are cured. (About an hour.)"},
-		{"Green thumb", "Plants nearby grow and fruit faster. (About an hour.)"},
+		{"Green thumb", "Plants nearby grow and bear their fruit, seeds and flowers twice as fast. (About an hour.)"},
 		{"Polyglot", "Learns words three times as fast, and others learn words from them twice as fast. (About an hour.)"},
 		{"Water-breather", "Can breathe under water. (About an hour.)"},
 		{"Weatherwise", "Senses a storm coming and says so. (About an hour.)"},
