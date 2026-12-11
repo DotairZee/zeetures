@@ -375,3 +375,16 @@ replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
 scrp 3 6 2 2
 find mvby 0 var0 negv var0 mvby 0 var0
 replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
+
+* A honey pot (2 6 2) put down under a beehive (2 16 2) stayed empty to look
+* at (Caitlin, playtesting, 2026-12-10: "nests do not refill empty honey
+* pots when the latter is placed under them"). The pot's drop script looks
+* for a hive just above it and adds twenty helpings, then stops there, before
+* the step that shows the pot full (pose 0); so the pot was refilled but
+* still showed empty until a creature took a first helping. Now it shows full
+* as soon as it is refilled. Which pots and hives, and how close, are the
+* game's own: any pot, under any hive (its middle within 50 px across, the
+* hive's bottom up to 300 px above the pot's middle).
+scrp 2 6 2 5
+find targ ownr addv ov00 20 stop
+replace targ ownr addv ov00 20 pose 0 stop
