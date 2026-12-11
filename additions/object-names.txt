@@ -26,6 +26,7 @@
 2 25 2 Gelsemium fruit
 2 4 3 Mushrooms
 2 4 4 Nut plant
+2 4 5 Wandering vine
 2 25 6 Nut
 2 24 1 Pear plant
 2 25 4 Pear
@@ -44,10 +45,13 @@
 2 25 9 Aubergine
 2 25 12 Arnica berries
 2 25 11 Red berries
-2 25 7-8 Berries
-2 25 10 Berries
-2 25 13-15 Berries
-2 25 17 Berries
+2 25 7 Coconut
+2 25 8 Spiky black berries
+2 25 10 Purple grapes
+2 25 13 Acorn
+2 25 14 Amber berries
+2 25 15 Small red berries
+2 25 17 Indigo berries
 2 25 16 Cave fungus
 2 23 1 Carrot
 2 23 2 Potato
@@ -60,13 +64,15 @@
 2 15 1 Spinnomosa
 2 21 2 Spinnomosa seed
 2 15 2 Venus flytrap
+2 15 3 Fever cactus
 2 15 4 Spikeocausius
 2 21 6 Spikeocausius seed
 2 15 5 Puff-ball
 2 21 7 Puff-ball spore
 2 15 6 Death cap toadstool
 2 15 7 Death cap
-2 15 8-9 Berries
+2 15 8 Violet berries
+2 15 9 Spiky red berries
 
 # ---- ours (additions/food.cos, area-plants.cos, bloom.cos, labtreat.cos)
 2 4 141 Fruit bush; grows 2 25 141-144
