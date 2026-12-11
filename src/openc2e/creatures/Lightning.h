@@ -121,7 +121,9 @@ bool undo(Agent* creature, const std::string& key, std::string* what = nullptr);
 // Frankenstein's creature (nature's second strike is).
 std::string bolt(std::shared_ptr<Agent> creature, std::string* what = nullptr);
 // A body raised as Frankenstein's creature, whatever nature's odds, the
-// other-sex rule, how long it has lain, or old age (while the body is there)
+// other-sex rule, how long it has lain, or old age (while the body is there);
+// a young body at its own life stage (the Cryolab: owner, 2026-12-11), an
+// older one grown to an adult, as nature's rising grows every one
 bool raise(std::shared_ptr<Agent> body, std::string* what = nullptr);
 
 struct InForce {

@@ -67,6 +67,11 @@ Pod s_pod = Pod::EMPTY;
 AgentRef s_who; // the creature in it
 std::string s_mon; // its moniker
 bool s_dead = false; // a body
+// its life stage and where its feet and middle were, last tick frozen (it
+// may grow, or die, while frozen: the slow clock ages it all the way); -1
+// until it is first seen frozen
+int s_seenStage = -1;
+float s_seenMidX = 0, s_seenBottom = 0;
 unsigned int s_frozenTicks = 0; // world ticks frozen this time
 unsigned int s_stateTicks = 0; // in this state
 bool s_quick = false; // (thawing) quickly
@@ -362,6 +367,7 @@ void closeAndFreeze() {
 	s_pod = Pod::CLOSING;
 	s_stateTicks = 0;
 	s_frozenTicks = 0;
+	s_seenStage = -1;
 	s_changes.clear();
 	Lightning::setTimeScale(s_mon, 0.1f);
 	world.selectCreature(who);
@@ -383,6 +389,7 @@ void clearPod() {
 	s_who = AgentRef();
 	s_mon.clear();
 	s_dead = false;
+	s_seenStage = -1;
 	s_frozenTicks = 0;
 	s_stateTicks = 0;
 	s_changes.clear();
@@ -671,6 +678,37 @@ void watchRecipes() {
 	}
 }
 
+// its ageing goes on at the slow clock's pace (owner, 2026-12-11:
+// c2Creature::tickSlowly): grown into its next life stage, it is stood again
+// in the cabinet as it was (its feet where they were, the frozen pose); dead
+// of old age, it is a body still frozen there, for the Cryolab to raise
+void frozenLife(const std::shared_ptr<Agent>& who) {
+	oldCreature* c = creatureOf(who.get());
+	if (!c)
+		return;
+	const int stage = (int)c->getStage();
+	if (s_seenStage >= 0 && stage != s_seenStage) {
+		who->moveTo(s_seenMidX - who->getWidth() / 2.0f, s_seenBottom - who->getHeight());
+		holdStill(who.get());
+		setFrost(who.get(), 1);
+		static const char* const stages[] = {"a baby", "a child", "an adolescent", "a youth", "an adult", "old", "senile"};
+		say(fmt::format("{} grew older in the cryo cabinet, and is {} now.", nameOf(who.get(), s_mon), stages[std::clamp(stage, 0, 6)]));
+		fmt::print("* EXPERIMENTS: {} grew in the cryo cabinet, life stage {} to {}, after {} ticks frozen\n", s_mon, s_seenStage, stage, s_frozenTicks);
+	}
+	if (!s_dead && !c->isAlive()) {
+		s_dead = true;
+		holdStill(who.get());
+		const bool oldAge = c->diedOfOldAge();
+		tellStory(s_mon, oldAge ? "Died of old age in the cryo cabinet" : "Died in the cryo cabinet");
+		say(fmt::format("{} died{} in the cryo cabinet. The Cryolab can raise the body.", nameOf(who.get(), s_mon), oldAge ? " of old age" : ""));
+		fmt::print("* EXPERIMENTS: {} died{} in the cryo cabinet after {} ticks frozen (life stage {}); a body, still frozen\n", s_mon, oldAge ? " of old age" : "",
+			s_frozenTicks, stage);
+	}
+	s_seenStage = stage;
+	s_seenMidX = who->x + who->getWidth() / 2.0f;
+	s_seenBottom = who->y + who->getHeight();
+}
+
 void podTick() {
 	auto cab = cabinet();
 	auto who = s_who.lock();
@@ -702,6 +740,7 @@ void podTick() {
 			break;
 		case Pod::FROZEN:
 			s_frozenTicks++;
+			frozenLife(who);
 			setFrost(who.get(), 1);
 			break;
 		case Pod::THAWING_SLOWLY:
@@ -1056,8 +1095,9 @@ bool handDropped(Agent* a, Agent* by) {
 		setDownOutside(a, cab);
 		return true;
 	}
-	// only the grown (owner, 2026-12-11: adults, the old and the senile)
-	if ((int)c->getStage() < 4) {
+	// only the grown alive (owner, 2026-12-11: adults, the old and the
+	// senile); a body of any age (owner, later 2026-12-11), to be raised
+	if ((int)c->getStage() < 4 && c->isAlive()) {
 		static const char* const stages[] = {"a baby", "a child", "an adolescent", "a youth"};
 		say(fmt::format("{} is {}: the cryo cabinet takes only grown creatures.", name, stages[std::clamp((int)c->getStage(), 0, 3)]));
 		setDownOutside(a, cab);
@@ -1072,6 +1112,11 @@ bool handDropped(Agent* a, Agent* by) {
 	s_who = AgentRef(a);
 	s_mon = mon;
 	s_dead = !c->isAlive();
+	// (a body's death script waits while it is in the cabinet: it would lift
+	// it away, out of the room system, from inside; should the hand take it
+	// out again, oldCreature::tickBody starts it again)
+	if (s_dead)
+		a->stopScript();
 	s_pod = Pod::LOADED;
 	s_stateTicks = 0;
 	s_frozenTicks = 0;

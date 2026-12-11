@@ -248,7 +248,9 @@ void endContrary(oldCreature* c, Struck& s) {
 }
 
 // Frankenstein's creature: its records and nature (risen, or made so by a test)
-void markFrankenstein(std::shared_ptr<Agent> a, oldCreature* c, const std::string& mon, const std::string& from) {
+// (keepStage: a young body raised in the Cryolab rises at its own age;
+// owner, 2026-12-11; an older one grown to an adult as ever)
+void markFrankenstein(std::shared_ptr<Agent> a, oldCreature* c, const std::string& mon, const std::string& from, bool keepStage = false) {
 	Struck& s = s_struck[mon];
 	s.frankenstein = true;
 	s.lifeHold = -1; // (held once it is grown: tick)
@@ -268,8 +270,9 @@ void markFrankenstein(std::shared_ptr<Agent> a, oldCreature* c, const std::strin
 		world.history->notices.back().cause = "rose as Frankenstein's creature";
 	if (!world.history->lifelog.empty() && world.history->lifelog.back().moniker == mon)
 		world.history->lifelog.back().cause = "rose as Frankenstein's creature";
-	// grown, whatever age it died at (owner, 2026-11-26)
-	if ((int)c->getStage() != 4)
+	// grown, whatever age it died at (owner, 2026-11-26), unless a young
+	// body raised in the Cryolab
+	if ((int)c->getStage() != 4 && !(keepStage && (int)c->getStage() < 4))
 		WorldSave::RequestLifeStage(a, 4);
 	s_lastRisenSex = c->isFemale() ? 2 : 1;
 	refreshLook(a.get(), s);
@@ -282,7 +285,7 @@ void markFrankenstein(std::shared_ptr<Agent> a, oldCreature* c, const std::strin
 // tree; it starts with no words and no bonds (Shelley's creature learned
 // its language anew, by listening), grown to an adult, and is named and
 // photographed afresh.
-void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::string& was) {
+void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::string& was, bool keepStage = false) {
 	c->riseAgain();
 	if (!c->isAlive())
 		return;
@@ -304,7 +307,7 @@ void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::stri
 	c->itemNames.clear();
 	c->lang = LanguageMemory{};
 	c->bonds.clear();
-	markFrankenstein(a, c, mon, was);
+	markFrankenstein(a, c, mon, was, keepStage);
 	// what it had forever comes with it (owner, 2026-12-11); a lifetime's
 	// ended with that life
 	if (auto it = s_struck.find(was); it != s_struck.end()) {
@@ -1648,7 +1651,7 @@ bool raise(std::shared_ptr<Agent> body, std::string* what) {
 		return false;
 	}
 	std::string was = monikerOf(c2);
-	riseAsFrankenstein(body, c2, was);
+	riseAsFrankenstein(body, c2, was, true); // (a young body at its own age)
 	if (!c2->isAlive()) {
 		if (what)
 			*what = "did not rise";

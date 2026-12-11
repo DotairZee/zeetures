@@ -1057,13 +1057,13 @@ The tall cabinet on the domed lab's floor, beside the glass lift. It sleeps unti
 
 ### Freezing a creature
 
-- **Put a grown creature in** with the hand: let go of it over the open cabinet. Adults, the old, and the senile go in; babies, children, adolescents, and youths are set down beside it. A body may go in too, to be raised from the dead.
+- **Put a grown creature in** with the hand: let go of it over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead; a young one rises at its own age.
 - **Click the cabinet** to shut its door and freeze the creature. It stands still, facing you, its eyes closed, pale and blue with cold. The reader beside the cabinet shows what kind it is.
 - **The lab needs its power** on, and the hand cannot take a frozen creature out.
 
 ### While it is frozen
 
-Its life goes on at a tenth of its pace: it ages, and its body works, ten times more slowly. Its mind waits, and an egg she carries waits with her. Others cannot see, hear, or smell it. Click the frozen cabinet, or the snowflake on the toolbar, to open the [[Cryolab]] and choose what to change.
+Its life goes on at a tenth of its pace: it ages, and its body works, ten times more slowly. It grows into its next stage of life in the cabinet when its time comes, and one very old may die of old age there, leaving a body the Cryolab can raise. Its mind waits, illness waits, and an egg she carries waits with her. Others cannot see, hear, or smell it. Click the frozen cabinet, or the snowflake on the toolbar, to open the [[Cryolab]] and choose what to change.
 
 ### Thawing
 
@@ -1425,7 +1425,7 @@ Changes for the creature frozen in the cryo cabinet. It opens only while a creat
 
 - **Random zap:** lightning's own odds, rolled at once, and the result shown: now and then a gift, sometimes something strange, most often only the jolt.
 - **Repair organs:** every damaged organ made whole again.
-- **Raise from the dead,** for a body: it is raised as Frankenstein's creature once it is out of the cabinet, and only then can it take other changes.
+- **Raise from the dead,** for a body: it is raised as Frankenstein's creature once it is out of the cabinet, and only then can it take other changes. A young body rises at its own age, and grows up from there.
 - **In force now** lists what it already has, with **Undo** to take one away at the thaw.
 
 ### The strain, and the thaw

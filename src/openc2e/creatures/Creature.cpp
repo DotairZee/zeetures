@@ -995,6 +995,19 @@ void c2Creature::tickSlowly() {
 		tickBiochemistry(); // (on every other call, as on every other tick)
 		pregnant = carrying;
 		kindsGestation = gestation;
+		// its ageing carried all the way at the slow pace (owner, 2026-12-11:
+		// "have them slowly age"): it grows into its next life stage when its
+		// genes say so, and the senile die of old age (Creature::ageCreature),
+		// or when the genome's own death signal comes, a body still in the
+		// cabinet (Experiments.h). Illness stays held (Disease.cpp).
+		for (unsigned int i = 0; i < 7 && alive; i++)
+			if (lifestageloci[i] != 0 && stage == (lifestage)i)
+				ageCreature();
+		if (alive && dead != 0) {
+			if (diedof.empty())
+				diedof = "illness";
+			die();
+		}
 	}
 	Creature::tick(); // (its ticks, and its age while alive)
 }
@@ -1807,6 +1820,12 @@ void c2Creature::riseAgain() {
 			o->restoreLifeforce(quarter, quarter);
 	}
 	parentagent->stopScript(); // (the death script, waiting to lift it away)
+	// a living creature's body again, should the death script have begun to
+	// lift it (it passes through walls and floors then: attr 0, size 0);
+	// a body raised in the cryo cabinet kept those, and walked through the
+	// floor (2026-12-11)
+	parentagent->setAttributes(128 + 64 + 4 + 2);
+	parentagent->size = 224;
 	parentagent->queueScript(70); // lying, groaning
 #endif
 }

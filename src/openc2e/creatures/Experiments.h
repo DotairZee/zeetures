@@ -50,13 +50,16 @@ void unlock(const std::string& reason); // (developer aid: "test"); at the next 
 bool takeHighlightRequest();
 
 // ---- The cryo cabinet (phase 2) ---------------------------------------------
-// The hand drops a creature into the open cabinet (adults, the old and the
-// senile, alive or a body still lying; the young are refused and set down
-// outside), then a click on the cabinet shuts its door and freezes it:
-// stood in the cabinet facing the viewer, its face still, its eyes shut,
-// tinged icy cyan. While frozen its mind stops and its body runs on a slow
-// clock (owner, 2026-12-11: ageing, chemistry, organs and lightning's
-// clocks at a tenth of their pace; a pregnancy held); other creatures cannot
+// The hand drops a creature into the open cabinet (alive: adults, the old
+// and the senile, the living young refused and set down outside; a body
+// still lying, of any age), then a click on the cabinet shuts its door and
+// freezes it: stood in the cabinet facing the viewer, its face still, its
+// eyes shut, tinged icy cyan. While frozen its mind stops and its body runs
+// on a slow clock (owner, 2026-12-11: ageing, chemistry, organs and
+// lightning's clocks at a tenth of their pace, ageing all the way: it grows
+// into its next life stage there, and the old can die of old age there, a
+// body then that the Cryolab can raise; illness and a pregnancy held);
+// other creatures cannot
 // see, smell, hear, catch from or mate with it, nor can the hand take it
 // out. Changes chosen for it wait in a list and are made when it is let out
 // (Demolition Man rules); a body is raised first, once it is out. A quick
