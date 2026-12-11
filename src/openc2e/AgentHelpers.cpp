@@ -28,6 +28,7 @@
 #include "World.h"
 #include "AgentHelpers.h"
 #include "caosScript.h"
+#include "Scriptorium.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -439,6 +440,61 @@ std::vector<ScriptStimulus> stimuliOf(const script& sc) {
 	return stimuliInTokens(scriptTokens(sc));
 }
 
+std::vector<ScriptStimulus> classStimuli(int family, int genus, int species, unsigned short event) {
+	if (!world.scriptorium || family < 0 || family > 255 || genus < 0 || genus > 255 || species < 0 || species > 65535)
+		return {};
+	std::shared_ptr<script> sc = world.scriptorium->getScript((unsigned char)family, (unsigned char)genus, (unsigned short)species, event);
+	if (!sc)
+		return {};
+	return stimuliOf(*sc);
+}
+
+// (the Ecology Kit's Analyse page: a plant's effects are mostly in what it
+// grows; Caitlin, 2026-12-10: plants "do not have effects yet". Cached by
+// kind, read again when the world's scripts change in number.)
+std::vector<ObjectKind> scriptProducts(int family, int genus, int species) {
+	static std::map<ObjectKind, std::vector<ObjectKind>> cache;
+	static size_t cachedCount = 0;
+	if (!world.scriptorium)
+		return {};
+	size_t count = world.scriptorium->scriptCount();
+	if (count != cachedCount) {
+		cache.clear();
+		cachedCount = count;
+	}
+	const ObjectKind self{family, genus, species};
+	if (auto it = cache.find(self); it != cache.end())
+		return it->second;
+	auto number = [](const std::string& w, int& v) {
+		if (w.empty() || !std::isdigit((unsigned char)w[0]))
+			return false;
+		v = std::atoi(w.c_str());
+		return true;
+	};
+	std::vector<ObjectKind> out;
+	world.scriptorium->forEachScript([&](const script& sc) {
+		if (sc.fmly != family || sc.gnus != genus || sc.spcs != species)
+			return;
+		std::vector<std::string> tok = scriptTokens(sc);
+		for (size_t i = 0; i < tok.size(); i++) {
+			if (tok[i] != "new:")
+				continue;
+			// its class, set straight after it is made
+			for (size_t j = i + 1; j + 4 < tok.size() && j < i + 16 && tok[j] != "new:"; j++) {
+				if (tok[j] != "setv" || tok[j + 1] != "cls2")
+					continue;
+				ObjectKind k{};
+				if (number(tok[j + 2], k.family) && number(tok[j + 3], k.genus) && number(tok[j + 4], k.species) && !(k == self) &&
+					std::find(out.begin(), out.end(), k) == out.end())
+					out.push_back(k);
+				break;
+			}
+		}
+	});
+	std::sort(out.begin(), out.end());
+	return cache[self] = out;
+}
+
 // a COB's or a file's script text, by event: every "scrp F G S E" part's
 // stimuli under E, and the injection script's ("iscr") under -1
 std::vector<std::pair<int, ScriptStimulus>> stimuliInText(const std::string& text) {
@@ -487,7 +543,31 @@ static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string
 		return true;
 	};
 	std::vector<int> conds; // a pose (N >= 0) or anything else (-1)
+	// Whether TARG is still the object itself (OWNR), as an event script
+	// starts: a STIM WRIT to TARG then goes to the object, not to a
+	// creature. The game's nuts (2 25 6) send their food so ("stim writ
+	// targ" in the eat script), and eating one gives the eater nothing, in
+	// Creatures 2 as here (its CAOS guide: "the default targ is always the
+	// owner of the event script"); the page showed them as food.
+	bool targSelf = true;
+	static const std::set<std::string> valueBefore = {"setv", "kill", "writ", "eq", "ne", "gt", "ge", "lt", "le", "and", "or", "addv", "subv", "seta", "wrt+"};
 	for (size_t i = 0; i < tok.size(); i++) {
+		if (tok[i] == "targ" && i + 1 < tok.size() && !(i > 0 && valueBefore.count(tok[i - 1]))) {
+			const std::string& t = tok[i + 1];
+			if (t == "ownr")
+				targSelf = true;
+			else if (t == "from" || t == "_it_" || t == "norn" || t == "pntr" || t == "carr" || t.rfind("var", 0) == 0 || t.rfind("ov", 0) == 0 || t.rfind("obv", 0) == 0)
+				targSelf = false;
+			continue;
+		}
+		if (tok[i] == "new:" || tok[i] == "enum" || tok[i] == "esee" || tok[i] == "etch" || tok[i] == "epas" || tok[i] == "star") {
+			targSelf = false;
+			continue;
+		}
+		if (tok[i] == "next") { // (TARG is OWNR again after an enumeration)
+			targSelf = true;
+			continue;
+		}
 		if (tok[i] == "doif") {
 			int n;
 			conds.push_back(i + 3 < tok.size() && tok[i + 1] == "pose" && tok[i + 2] == "eq" && number(tok[i + 3], n) && n >= 0 ? n : -1);
@@ -505,6 +585,8 @@ static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string
 			continue;
 		ScriptStimulus st;
 		size_t j = i + 1;
+		if (tok[j] == "writ" && j + 1 < tok.size() && tok[j + 1] == "targ" && targSelf)
+			continue; // (to the object itself: no creature gets it)
 		if (tok[j] == "writ")
 			st.how = 'w', j += 2; // (and the receiving object)
 		else if (tok[j] == "shou")

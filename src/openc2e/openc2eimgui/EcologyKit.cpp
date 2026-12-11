@@ -47,6 +47,8 @@
 #include "creatures/Disease.h"
 #include "Agent.h"
 #include "AgentHelpers.h"
+#include "Additions.h"
+#include "caosScript.h"
 #include "Catalogue.h"
 #include "PointerAgent.h"
 #include "common/Ascii.h"
@@ -55,12 +57,14 @@
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
+#include <sstream>
 #include <memory>
 
 namespace Openc2eImgui {
 
 static void analyseObject(Agent* a); // (the Analyse page, below)
 static std::string analyseName(Agent* a);
+static std::string kindWord(int category); // (a kind's word as the pages show it)
 static void analysePicture(Agent* a, float box);
 static int s_censusKind = -1; // the kind whose menu is open
 
@@ -834,7 +838,7 @@ void CensusPage() {
 				}
 				auto& c = counts[order[k].second];
 				ImGui::TableNextColumn();
-				if (ImGui::Selectable(fmt::format("{}##kind{}", KitCategoryNoun(order[k].second), order[k].second).c_str())) {
+				if (ImGui::Selectable(fmt::format("{}##kind{}", kindWord(order[k].second), order[k].second).c_str())) {
 					s_censusKind = order[k].second;
 					openMenu = true;
 				}
@@ -857,7 +861,7 @@ void CensusPage() {
 		for (auto& [cls, s] : sorts[s_censusKind])
 			menu.push_back({s.n, analyseName(s.first), s.first});
 		std::sort(menu.begin(), menu.end(), [](auto& x, auto& y) { return std::get<0>(x) != std::get<0>(y) ? std::get<0>(x) > std::get<0>(y) : std::get<1>(x) < std::get<1>(y); });
-		ImGui::TextDisabled("%s: analyse which?", KitCategoryNoun(s_censusKind).c_str());
+		ImGui::TextDisabled("%s: analyse which?", kindWord(s_censusKind).c_str());
 		ImGui::Separator();
 		// (each with its picture: C2's objects mostly have no names of
 		// their own, so the fruits are all "Fruit")
@@ -869,7 +873,7 @@ void CensusPage() {
 			analysePicture(a, 32);
 			ImGui::SameLine();
 			ImGui::SetCursorPosY(at.y + (32 - ImGui::GetTextLineHeight()) / 2);
-			if (to_ascii_lowercase(name) == to_ascii_lowercase(KitCategoryNoun(s_censusKind)))
+			if (to_ascii_lowercase(name) == to_ascii_lowercase(kindWord(s_censusKind)))
 				ImGui::Text("%d in the world", n);
 			else
 				ImGui::Text("%s  (%d)", name.c_str(), n);
@@ -1046,15 +1050,108 @@ static std::string chemName(int chem) {
 	return fmt::format("Chemical {}", chem);
 }
 
-static std::string analyseName(Agent* a) {
-	std::string name = catalogue.getAgentName(a->family, a->genus, a->species);
-	if (name.empty() && a->category >= 0)
-		name = KitCategoryNoun(a->category);
+// The kinds' words as the pages show them: C2's own words for its kinds are
+// single words for creatures to learn ("badplant"), shown before as
+// "Badplant" (KitCategoryNoun keeps them: other kits look words up by them)
+static std::string kindWord(int category) {
+	std::string w = KitCategoryNoun(category);
+	static const std::map<std::string, const char*> spaced = {
+		{"badplant", "Harmful plant"},
+		{"badbug", "Harmful bug"},
+		{"badcritter", "Harmful critter"},
+		{"dispensor", "Dispenser"},
+		{"mediabox", "Media box"},
+	};
+	if (auto it = spaced.find(to_ascii_lowercase(w)); it != spaced.end())
+		return it->second;
+	return w;
+}
+
+// Each kind's own name, from additions/object-names.txt (C2 names few of
+// its objects; the pages showed each by its kind: "Plant", "Badplant")
+struct ObjectNameEntry {
+	std::string name;
+	std::vector<ObjectKind> grows; // (its "; grows" kinds)
+};
+static const ObjectNameEntry* objectNameOf(int f, int g, int s) {
+	static std::map<ObjectKind, ObjectNameEntry> names;
+	static bool read = false;
+	if (!read) {
+		read = true;
+		std::istringstream in(Additions::text("object-names.txt"));
+		std::string line;
+		while (std::getline(in, line)) {
+			if (!line.empty() && line.back() == '\r')
+				line.pop_back();
+			if (line.empty() || line[0] == '#')
+				continue;
+			// "F G S Name", "F G S1-S2 Name", "... Name; grows F G S1-S2"
+			auto kinds = [](const std::string& text, size_t& used) {
+				std::vector<ObjectKind> out;
+				int ff, gg, s1, s2, n = 0;
+				bool range = sscanf(text.c_str(), "%d %d %d-%d%n", &ff, &gg, &s1, &s2, &n) == 4 && n > 0;
+				if (!range) {
+					n = 0;
+					if (sscanf(text.c_str(), "%d %d %d%n", &ff, &gg, &s1, &n) != 3 || n == 0)
+						return out;
+					s2 = s1;
+				}
+				used = (size_t)n;
+				for (int sp = s1; sp <= s2 && sp - s1 < 1000; sp++)
+					out.push_back({ff, gg, sp});
+				return out;
+			};
+			size_t used = 0;
+			std::vector<ObjectKind> these = kinds(line, used);
+			if (these.empty())
+				continue;
+			std::string rest = line.substr(used);
+			ObjectNameEntry e;
+			if (size_t semi = rest.find(';'); semi != std::string::npos) {
+				std::string grows = rest.substr(semi + 1);
+				rest = rest.substr(0, semi);
+				size_t at = grows.find("grows");
+				if (at != std::string::npos) {
+					size_t u = 0;
+					e.grows = kinds(grows.substr(at + 5), u);
+				}
+			}
+			while (!rest.empty() && isspace((unsigned char)rest.front()))
+				rest.erase(rest.begin());
+			while (!rest.empty() && isspace((unsigned char)rest.back()))
+				rest.pop_back();
+			if (rest.empty())
+				continue;
+			e.name = rest;
+			for (auto& k : these)
+				names[k] = e;
+		}
+	}
+	auto it = names.find({f, g, s});
+	return it == names.end() ? nullptr : &it->second;
+}
+
+static std::string kindName(int f, int g, int s, int category) {
+	std::string name = catalogue.getAgentName(f, g, s);
+	if (name.empty())
+		if (auto* e = objectNameOf(f, g, s))
+			name = e->name;
+	if (name.empty() && category < 0) // (a kind with none at hand: one in the world's)
+		for (auto& o : world.agents)
+			if (o && o->family == f && o->genus == g && o->species == s) {
+				category = o->category;
+				break;
+			}
+	if (name.empty() && category >= 0)
+		name = kindWord(category);
 	if (name.empty())
 		name = "Something";
-	if (!name.empty())
-		name[0] = (char)toupper((unsigned char)name[0]);
+	name[0] = (char)toupper((unsigned char)name[0]);
 	return name;
+}
+
+static std::string analyseName(Agent* a) {
+	return kindName(a->family, a->genus, a->species, a->category);
 }
 
 // the object's picture as it looks now
@@ -1222,6 +1319,153 @@ static void analyseWhoNeedsIt(const std::array<bool, EASE_DRIVES>& eased) {
 	ImGui::PopTextWrapPos();
 }
 
+// what the Analyse page reads from an object's scripts: each event's
+// stimuli that give something
+struct AnalyseLine {
+	int event;
+	ScriptStimulus st;
+};
+static std::vector<AnalyseLine> analyseLines(int f, int g, int s) {
+	std::vector<AnalyseLine> lines;
+	for (int event : {12, 1, 2, 3, 4, 5, 9})
+		for (auto& st : classStimuli(f, g, s, (unsigned short)event))
+			if (st.n > 0 || st.varies)
+				lines.push_back({event, st});
+	return lines;
+}
+static std::vector<AnalyseLine> analyseLines(Agent* a) {
+	return analyseLines(a->family, a->genus, a->species);
+}
+
+// What comes from it that does something to creatures: the kinds its
+// scripts make (a plant's fruit and seeds, a toadstool's caps), and theirs
+// in turn when those do nothing themselves (a tree's flowers, which set its
+// fruit). Before, a tomato plant, a death cap toadstool or the gelsemium
+// showed "No effect on creatures", their effects being in their fruit
+// (Caitlin, 2026-12-10).
+static std::vector<ObjectKind> analyseProducts(int f, int g, int s) {
+	const ObjectKind self{f, g, s};
+	auto made = [](const ObjectKind& k) {
+		std::vector<ObjectKind> out = scriptProducts(k.family, k.genus, k.species);
+		if (auto* e = objectNameOf(k.family, k.genus, k.species))
+			for (auto& x : e->grows)
+				if (std::find(out.begin(), out.end(), x) == out.end())
+					out.push_back(x);
+		return out;
+	};
+	std::vector<ObjectKind> out;
+	auto add = [&](const ObjectKind& k) {
+		if (k.family == 2 || k.family == 3)
+			if (!(k == self) && std::find(out.begin(), out.end(), k) == out.end())
+				out.push_back(k);
+	};
+	for (auto& k : made(self)) {
+		if (!analyseLines(k.family, k.genus, k.species).empty()) {
+			add(k);
+			continue;
+		}
+		for (auto& k2 : made(k))
+			if (!analyseLines(k2.family, k2.genus, k2.species).empty())
+				add(k2);
+	}
+	return out;
+}
+
+// the page's verdict from what it gives: food, poison, medicine
+struct AnalyseVerdict {
+	int food = 0, poison = 0, medicine = 0;
+	std::vector<std::string> poisons;
+};
+static AnalyseVerdict analyseVerdict(const std::vector<AnalyseLine>& lines) {
+	AnalyseVerdict v;
+	for (auto& l : lines)
+		for (int k = 0; k < l.st.n; k++) {
+			ChemKind kind = chemKind(l.st.chem[k]);
+			if (kind == ChemKind::Food && l.event == 12)
+				v.food = std::max(v.food, l.st.amount[k]);
+			if (kind == ChemKind::Poison) {
+				v.poison += l.st.amount[k];
+				std::string n = chemName(l.st.chem[k]);
+				if (std::find(v.poisons.begin(), v.poisons.end(), n) == v.poisons.end())
+					v.poisons.push_back(n);
+			}
+			if (kind == ChemKind::Medicine)
+				v.medicine += l.st.amount[k];
+		}
+	return v;
+}
+static void analyseChip(const char* text, ImU32 col) {
+	ImVec2 ts = ImGui::CalcTextSize(text);
+	ImVec2 p = ImGui::GetCursorScreenPos();
+	ImGui::GetWindowDrawList()->AddRectFilled(p, p + ImVec2(ts.x + 12, ts.y + 4), col, 3);
+	ImGui::GetWindowDrawList()->AddText(p + ImVec2(6, 2), IM_COL32(15, 15, 20, 255), text);
+	ImGui::Dummy(ImVec2(ts.x + 12, ts.y + 4));
+	ImGui::SameLine(0, 6);
+}
+static void analyseChips(const AnalyseVerdict& v) {
+	if (v.poison > 0)
+		analyseChip("Poisonous", chemColor(ChemKind::Poison));
+	if (v.food > 0)
+		analyseChip(v.food >= 120 ? "Very filling" : v.food >= 50 ? "Food" : "A little food", chemColor(ChemKind::Food));
+	if (v.medicine > 0)
+		analyseChip("Medicine", chemColor(ChemKind::Medicine));
+}
+static std::vector<std::pair<int, ScriptStimulus>> analyseReadings(const std::vector<AnalyseLine>& lines) {
+	std::vector<std::pair<int, ScriptStimulus>> readings;
+	for (auto& l : lines)
+		readings.push_back({l.event, l.st});
+	return readings;
+}
+
+// developer aid: OPENC2E_ANALYSE_ALL=FILE writes, once the world has run a
+// little, what the Analyse page says of every kind of object in the world:
+// its name, its kind, and each event's stimuli (for audits of names and
+// effects without opening the page for each)
+static void analyseAllIfAsked() {
+	static const char* path = devenv("OPENC2E_ANALYSE_ALL");
+	static bool done = false;
+	if (!path || done || world.worldtickcount < 60)
+		return;
+	done = true;
+	std::map<std::tuple<int, int, int>, std::pair<int, Agent*>> kinds;
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && !dynamic_cast<CreatureAgent*>(a.get())) {
+			auto& k = kinds[{a->family, a->genus, a->species}];
+			if (!k.first++)
+				k.second = a.get();
+		}
+	// (and the kinds with scripts of their own and none in the world now:
+	// tomatoes, cacti)
+	world.scriptorium->forEachScript([&](const script& sc) {
+		if (sc.fmly == 2 || sc.fmly == 3)
+			kinds.insert({{sc.fmly, sc.gnus, sc.spcs}, {0, nullptr}});
+	});
+	FILE* f = fopen(path, "w");
+	if (!f)
+		return;
+	auto readings = [&](int fm, int gn, int sp) {
+		std::string s;
+		for (auto& l : analyseLines(fm, gn, sp)) {
+			s += fmt::format(" [{} {}{}{}", l.event, l.st.how, l.st.pose >= 0 ? fmt::format(" pose {}", l.st.pose) : std::string(), l.st.conditional ? " if" : "");
+			for (int i = 0; i < l.st.n; i++)
+				s += fmt::format(" {}={}", chemName(l.st.chem[i]), l.st.amount[i]);
+			s += fmt::format("{}]", l.st.varies ? " +varies" : "");
+		}
+		return s;
+	};
+	for (auto& [cls, k] : kinds) {
+		auto [fm, gn, sp] = cls;
+		Agent* a = k.second;
+		int cat = a ? a->category : -1;
+		fmt::print(f, "{} {} {} x{} | {} | {} |{}", fm, gn, sp, k.first, kindName(fm, gn, sp, cat), cat >= 0 ? kindWord(cat) : std::string(), readings(fm, gn, sp));
+		for (auto& p : analyseProducts(fm, gn, sp))
+			fmt::print(f, " | from it: {} {} {} {}:{}", p.family, p.genus, p.species, kindName(p.family, p.genus, p.species, -1), readings(p.family, p.genus, p.species));
+		fmt::print(f, "\n");
+	}
+	fclose(f);
+	fmt::print("* Analysed {} kinds of object into {}\n", kinds.size(), path);
+}
+
 static void AnalysePage() {
 	// (developer aid: OPENC2E_ANALYSE="F G S" analyses the first object of
 	// that kind; "choose" starts choosing, for pictures of it)
@@ -1318,84 +1562,64 @@ static void AnalysePage() {
 	s_kind = {true, a->family, a->genus, a->species, analyseName(a)};
 
 	// the object, and a one-line verdict
-	struct Line {
-		int event;
-		ScriptStimulus st;
-	};
-	std::vector<Line> lines;
-	for (int event : {12, 1, 2, 3, 4, 5, 9})
-		for (auto& st : scriptStimuli(a, (unsigned short)event))
-			if (st.n > 0 || st.varies)
-				lines.push_back({event, st});
-	int food = 0, poison = 0, medicine = 0;
-	std::vector<std::string> poisons;
-	for (auto& l : lines)
-		for (int k = 0; k < l.st.n; k++) {
-			ChemKind kind = chemKind(l.st.chem[k]);
-			if (kind == ChemKind::Food && l.event == 12)
-				food = std::max(food, l.st.amount[k]);
-			if (kind == ChemKind::Poison) {
-				poison += l.st.amount[k];
-				std::string n = chemName(l.st.chem[k]);
-				if (std::find(poisons.begin(), poisons.end(), n) == poisons.end())
-					poisons.push_back(n);
-			}
-			if (kind == ChemKind::Medicine)
-				medicine += l.st.amount[k];
-		}
+	std::vector<AnalyseLine> lines = analyseLines(a);
+	AnalyseVerdict v = analyseVerdict(lines);
+	std::vector<ObjectKind> products = analyseProducts(a->family, a->genus, a->species);
 
 	analysePicture(a, 72);
 	ImGui::SameLine();
 	ImGui::BeginGroup();
 	ImGui::TextUnformatted(analyseName(a).c_str());
 	{
-		std::string kind = a->category >= 0 ? KitCategoryNoun(a->category) : std::string();
+		std::string kind = a->category >= 0 ? kindWord(a->category) : std::string();
 		if (!kind.empty() && to_ascii_lowercase(kind) != to_ascii_lowercase(analyseName(a)))
 			ImGui::TextDisabled("%s", kind.c_str());
 	}
 	ImGui::Spacing();
-	auto chip = [](const char* text, ImU32 col) {
-		ImVec2 ts = ImGui::CalcTextSize(text);
-		ImVec2 p = ImGui::GetCursorScreenPos();
-		ImGui::GetWindowDrawList()->AddRectFilled(p, p + ImVec2(ts.x + 12, ts.y + 4), col, 3);
-		ImGui::GetWindowDrawList()->AddText(p + ImVec2(6, 2), IM_COL32(15, 15, 20, 255), text);
-		ImGui::Dummy(ImVec2(ts.x + 12, ts.y + 4));
-		ImGui::SameLine(0, 6);
-	};
-	if (poison > 0)
-		chip("Poisonous", chemColor(ChemKind::Poison));
-	if (food > 0)
-		chip(food >= 120 ? "Very filling" : food >= 50 ? "Food" : "A little food", chemColor(ChemKind::Food));
-	if (medicine > 0)
-		chip("Medicine", chemColor(ChemKind::Medicine));
+	analyseChips(v);
 	if (lines.empty())
-		chip("No effect on creatures", IM_COL32(150, 150, 160, 255));
+		analyseChip(products.empty() ? "No effect on creatures" : "Its effects are in what comes from it", IM_COL32(150, 150, 160, 255));
 	ImGui::NewLine();
 	ImGui::EndGroup();
-	if (!poisons.empty()) {
-		std::string list;
-		for (size_t i = 0; i < poisons.size(); i++)
-			list += (i == 0 ? "" : i + 1 < poisons.size() ? ", " : poisons.size() > 2 ? ", and " : " and ") + poisons[i];
-		KitNoteColored(ImVec4(1, 0.55f, 0.45f, 1), "Gives %s.", list.c_str());
-	}
+	if (!v.poisons.empty())
+		KitNoteColored(ImVec4(1, 0.55f, 0.45f, 1), "Gives %s.", listed(v.poisons).c_str());
 
 	// each script's stimuli, by what is done to it
-	std::vector<std::pair<int, ScriptStimulus>> readings;
-	for (auto& l : lines)
-		readings.push_back({l.event, l.st});
-	KitChemicalReadings(readings);
+	KitChemicalReadings(analyseReadings(lines));
 	std::array<bool, EASE_DRIVES> eased{};
-	eased[2] = food > 0; // (hunger)
-	for (auto& l : lines)
-		for (int k = 0; k < l.st.n; k++)
-			if (l.st.chem[k] >= EASE_FIRST && l.st.chem[k] < EASE_FIRST + EASE_DRIVES)
-				eased[l.st.chem[k] - EASE_FIRST] = true;
+	auto ease = [&](const std::vector<AnalyseLine>& ls, const AnalyseVerdict& vv) {
+		if (vv.food > 0)
+			eased[2] = true; // (hunger)
+		for (auto& l : ls)
+			for (int k = 0; k < l.st.n; k++)
+				if (l.st.chem[k] >= EASE_FIRST && l.st.chem[k] < EASE_FIRST + EASE_DRIVES)
+					eased[l.st.chem[k] - EASE_FIRST] = true;
+	};
+	ease(lines, v);
+	// and what it grows, drops or becomes, each by name with its own
+	if (!products.empty()) {
+		KitHeading("What comes from it");
+		for (auto& k : products) {
+			std::vector<AnalyseLine> pl = analyseLines(k.family, k.genus, k.species);
+			AnalyseVerdict pv = analyseVerdict(pl);
+			ImGui::Spacing();
+			ImGui::TextUnformatted(kindName(k.family, k.genus, k.species, -1).c_str());
+			ImGui::SameLine(0, 10);
+			analyseChips(pv);
+			ImGui::NewLine();
+			ImGui::Indent(12);
+			KitChemicalReadings(analyseReadings(pl));
+			ImGui::Unindent(12);
+			ease(pl, pv);
+		}
+	}
 	analyseWhoNeedsIt(eased);
 }
 
 void EcologyKitTick() {
 	if (engine.version != 2 || !world.map)
 		return;
+	analyseAllIfAsked();
 	// another world, or this one reloaded: its rooms are new, and the pins
 	// come back from the world's saved list
 	auto& rooms = world.map->getRooms();

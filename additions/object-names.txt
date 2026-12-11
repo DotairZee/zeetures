@@ -1,0 +1,121 @@
+# What the Ecology Kit's Analyse and Census pages call each kind of object
+# (openc2e Creatures 2 project; our own list). Creatures 2 names few of
+# its objects, so each fell back to its kind ("Plant", "Badplant", "Fruit"):
+# a playtester found plants and weeds "unlabeled in the analyze tab"
+# (Caitlin, 2026-12-10). One kind a line: family, genus, species (or a
+# range of species, 410-413), then the name as the page shows it; after
+# "; grows" the kinds its fruit comes as, where its script picks one by a
+# variable the page cannot read.
+#
+# Where the games name a thing, the name is theirs: Creatures 2's help
+# (the Category and Plants and Animals pages; the Life Kit add-ons' help
+# for the aubergine, the Spinnomosa and Spikeocausius cacti, the triffid
+# plant) and its Ecology Kit's AgentSchema.txt (tomato and nut plants,
+# carrots, potatoes, cheese, honey); Creatures 1's help (Old Albia's herbs
+# and weeds, which it describes one by one: matched to C1's scripts by what
+# each does); a Creatures 1 add-on's own name for its objects. The rest
+# are ours, after what they look like (the Venus flytrap's sprite is
+# "vnus", the death cap's "dcap") or what they do.
+#
+# A player's own copy (the Additions folder) wins over this one.
+
+# ---- Creatures 2's plants and what they grow
+2 4 1 Tomato plant
+2 25 1 Tomato
+2 4 2 Gelsemium
+2 25 2 Gelsemium fruit
+2 4 3 Mushrooms
+2 4 4 Nut plant
+2 25 6 Nut
+2 24 1 Pear plant
+2 25 4 Pear
+2 21 1 Pear plant seed
+2 11 4 Rotten pear
+2 24 2 Triffid plant
+2 25 3 Triffid fruit
+2 21 3 Triffid seed
+2 11 3 Rotten triffid fruit
+2 24 3 Trumpet flower
+2 25 5 Trumpet flower fruit
+2 21 4-5 Trumpet flower seed
+2 11 5 Rotten trumpet flower fruit
+2 24 4 Spyro
+2 21 8 Spyro seed
+2 25 9 Aubergine
+2 25 12 Arnica berries
+2 25 11 Red berries
+2 25 7-8 Berries
+2 25 10 Berries
+2 25 13-15 Berries
+2 25 17 Berries
+2 25 16 Cave fungus
+2 23 1 Carrot
+2 23 2 Potato
+2 11 7 Rotten carrot
+2 11 8 Rotten potato
+2 6 1 Cheese
+2 6 2 Honey
+
+# ---- Creatures 2's harmful plants
+2 15 1 Spinnomosa
+2 21 2 Spinnomosa seed
+2 15 2 Venus flytrap
+2 15 4 Spikeocausius
+2 21 6 Spikeocausius seed
+2 15 5 Puff-ball
+2 21 7 Puff-ball spore
+2 15 6 Death cap toadstool
+2 15 7 Death cap
+2 15 8-9 Berries
+
+# ---- ours (additions/food.cos, area-plants.cos, bloom.cos, labtreat.cos)
+2 4 141 Fruit bush; grows 2 25 141-144
+2 25 141 Dewberries
+2 25 142 Sunplum
+2 25 143 Emberpear
+2 25 144 Frostnut
+2 25 149 Rotten fruit
+2 4 142 Berry shrub
+2 4 151 Terrarium bell-gourd
+2 25 151 Bell-gourd
+2 4 152 Stone-speckled plum tree
+2 25 152 Stone-speckled plum
+2 4 153 Pearl-drop sea-willow
+2 25 153 Pearl-drop
+2 24 210 Wildflowers
+2 25 210 Barrel cactus
+2 6 210 Mushroom
+2 6 211 Toxic mushroom
+2 3 236 Treat dispenser
+2 25 145 Gel drop
+
+# ---- Old Albia: Creatures 1's herbs and weeds (additions/c1-food.txt; C1's
+# 2 4 9, 10, 11, 13 and 2 15 1-7), named as Creatures 1's help names them
+2 4 410 Feverfew
+2 4 411 Morning glory
+2 4 412 Tomato
+2 4 413 Gentian
+2 15 414 Pyrethium
+2 15 415 Baobab
+2 15 416 Ugly tomato
+2 15 417 Campanula
+2 15 418 Death cap
+2 15 419 Nightshade
+2 15 420 Laburnum
+2 6 401 Cheese
+2 6 402 Honey pot
+2 6 403 Carrot
+2 6 404 Lemon
+
+# ---- Old Albia: the Creatures 1 community's (additions/c1-eemfoo.txt)
+2 6 454 Underground mushrooms
+2 4 457 Pear tree
+2 4 458 Pear tree flower
+2 6 459 Pear
+2 4 460 Potato plant
+2 6 461 Potato
+2 4 462 Fern; grows 2 6 463
+2 6 463 Fern fruit
+2 6 464 Hunny carrot
+2 4 465-468 Colourful mushroom
+2 6 476 Cheese

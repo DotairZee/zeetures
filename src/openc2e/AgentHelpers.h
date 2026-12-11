@@ -22,6 +22,7 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -58,7 +59,18 @@ struct ScriptStimulus {
 	int amount[4] = {};
 };
 std::vector<ScriptStimulus> scriptStimuli(Agent* a, unsigned short event);
+// the same for a kind of object, whether or not one is in the world
+std::vector<ScriptStimulus> classStimuli(int family, int genus, int species, unsigned short event);
 std::vector<ScriptStimulus> stimuliOf(const class script& sc);
+// The kinds of object a kind's own scripts make ("new: ... setv cls2 F G
+// S"): a plant's fruit and seeds, a toadstool's caps, a fruit's rotten
+// remains. Only those named by number (not a variable), not itself.
+struct ObjectKind {
+	int family, genus, species;
+	bool operator<(const ObjectKind& o) const { return std::tie(family, genus, species) < std::tie(o.family, o.genus, o.species); }
+	bool operator==(const ObjectKind& o) const { return family == o.family && genus == o.genus && species == o.species; }
+};
+std::vector<ObjectKind> scriptProducts(int family, int genus, int species);
 // a COB's script text, by event (-1: the injection script)
 std::vector<std::pair<int, ScriptStimulus>> stimuliInText(const std::string& text);
 
