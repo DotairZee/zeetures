@@ -28,13 +28,35 @@
 * The fog (2 3 300, sprite zcrf, 16 pictures, plane 1700, in front of
 * creatures) rolls out along the floor from the cabinet's base when it
 * freezes, then thins away; it is made for that and removes itself.
+* The fog's thin parts are checkered (every other pixel see-through, as
+* C2's own sprites fake translucency); its thick core is solid.
 * The cabinet's reader (2 3 302, sprite zcrt, plane 1) is laid over the
 * screen of the lab's green monitor (3 10 8, x 4448-4506, y 1361-1411): an
-* outline of the frozen creature with a heart monitor under it. Pictures
-* 0-3 idle (no creature, or the chamber locked), then for each kind (norn
-* 4-23, ettin 24-43, grendel 44-63) 8 of a slow steady heartbeat and 12 of
-* a change being made (the heart racing, a scan line, a part flashing,
-* static, a ripple).
+* outline of the frozen creature with a heart monitor under it. The
+* outlines are traced from the real creatures facing the viewer (owner,
+* 2026-12-11: Hebe for norns, Worker for ettins, Bulbous for grendels), so
+* zcrt is made on the player's machine from their own game (made art:
+* art/cryo_reader.py, madeart/cryo_reader.cpp, over our own screen and
+* heart monitor zcrb). Pictures (numbering unchanged): 0-3 idle (no
+* creature, or the chamber locked), then for each kind (norn 4-23, ettin
+* 24-43, grendel 44-63) 8 of a slow steady heartbeat and 12 of a change
+* being made (the heart racing; a scan line and the head, arms, legs and
+* body flashing in turn; static and torn rows; a ripple; a bright flash).
+*
+* The splice counter (2 3 303, sprite zcrc, 16 x 11, plane 1465, just in
+* front of the cabinet's front at 1460) is laid exactly over the cabinet's
+* small upper-right screen (x 4396-4411, y 1405-1415). Before the Cryolab
+* is unlocked it shows how many two-creature gene splices there have been
+* in this world, of the 25 needed: poses 0-25 the count ("00"-"25", with a
+* bar under it filling toward 25), 26 unlocked (a snowflake), 27 the
+* screen off (as the dark cabinet's). This script makes it anew at pose 0
+* every load.
+* CONTRACT with the engine (creatures/Experiments.cpp): it finds 2 3 303
+* and sets its POSE to min(count, 25) when the count of two-creature
+* splices in this world changes, and on load (after the Additions have
+* run, as this script resets it to 0); once the Cryolab is unlocked, to 26
+* (from then on, every load). Pose 27 is for the screen off (e.g. the
+* lab's power off), if the engine wants it. Nothing else here sets it.
 *
 * States (the cabinet's OV00): 0 dormant, 1 opening, 2 open, 3 closing and
 * freezing, 4 frozen, 5 thawing, 6 shutting again. OV01 counts the ticks of
@@ -51,7 +73,8 @@
 * dormant the door opens first), "mesg writ targ 2" (deactivate) thaws it
 * back to dormant (from open it shuts the door). To the reader (2 3 302):
 * activate 1 steps through idle, norn, ettin and grendel; activate 2 shows
-* a change being made (4 seconds).
+* a change being made (4 seconds). To the counter: "enum 2 3 303 pose 7
+* next" shows 7 (as the engine will).
 
 * the lab's gauge clock and thermometer
 enum 3 10 9 kill targ next
@@ -68,6 +91,7 @@ slow
 enum 2 8 210 kill targ next
 enum 2 3 300 kill targ next
 enum 2 3 302 kill targ next
+enum 2 3 303 kill targ next
 
 inst
 new: vhcl zcry 22 0
@@ -91,6 +115,15 @@ bhvr 0 0
 setv ov00 0 setv ov01 0 setv ov02 1 setv ov03 0
 mvto 4448 1361
 tick 1
+slow
+
+* the splice counter on the cabinet's small screen
+inst
+new: simp zcrc 28 0 1465 0
+setv cls2 2 3 303
+setv attr 0
+pose 0
+mvto 4396 1405
 slow
 
 * open the door (when dormant)

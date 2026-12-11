@@ -20,17 +20,21 @@ the game by us.
         behind it shows). Plinth bottom at y 175, body x 10-89.
   zcrf  16 frames, 240 x 60: fog rolling out along the floor from the
         cabinet's base (floor line y 48, plinth x 80-159): 0 first jets,
-        1-5 rolling out both ways, 6-8 churning, 9-15 thinning away.
-  zcrt  64 frames, 59 x 51: laid exactly over the screen of the lab's
-        monitor (3 10 8; opaque only inside the screen's rounded shape):
-        0-3 idle; then norn-like 4-23, ettin-like 24-43, grendel-like
-        44-63, each 8 frames of a slow steady heartbeat and 12 of a change
-        being made (racing heart, scan line, a part flashing, static, a
-        ripple). Our own outlines, not traced from any game.
+        1-5 rolling out both ways, 6-8 churning, 9-15 thinning away. No
+        partial transparency: the thin parts are checkered (dither_fog).
+  zcrb  24 frames, 59 x 51: the reader's screen without the creature,
+        laid exactly over the screen of the lab's monitor (3 10 8; opaque
+        only inside the screen's rounded shape): 0-3 idle, 4-11 a slow
+        steady heartbeat, 12-23 the heart racing while a change is made.
+        The reader's 64 pictures (zcrt) are made from these on the
+        player's machine, with outlines of the real creatures from their
+        own game (art/cryo_reader.py, madeart/cryo_reader.cpp).
+  zcrc  28 frames, 16 x 11: the splice counter laid over the cabinet's
+        small upper-right screen (0-25 the count, 26 unlocked, 27 off).
 
     python3 art/cryo_cabinet.py OUT_DIR [REF_DIR]
 
-writes OUT_DIR/zcry.png, zcrf.png, zcrt.png (frames stacked, counted in an
+writes OUT_DIR/zcry.png, zcrf.png, zcrb.png, zcrc.png (frames stacked, counted in an
 openc2e-frames tEXt chunk; art/sprites has them) and preview sheets; the
 previews that show the room use REF_DIR's spot-1x.png and monitor-1x.png
 if given (crops of the player's own game, never committed).
@@ -1835,13 +1839,32 @@ def generate_zcrf():
         else:
             canvas[:, :, 3] = np.clip(canvas[:, :, 3] * edge_x * top_fade * bot_fade, 0.0, 0.92)
 
-        frames.append(downsample_rgba(canvas, FOG_W, FOG_H))
+        frames.append(dither_fog(downsample_rgba(canvas, FOG_W, FOG_H)))
 
     return frames
 
 
+# the fog's see-through parts are checkered, as Creatures 2's own sprites fake
+# translucency (owner, 2026-12-11): every pixel is either fully opaque or
+# fully transparent. Where the fog is thick it stays solid; thinner, every
+# other pixel (a checkerboard); thinner still, one in four; the faintest gone.
+FOG_SOLID, FOG_CHECKER, FOG_SPARSE = 190, 95, 40
+
+
+def dither_fog(im):
+    a = np.asarray(im).copy()
+    al = a[:, :, 3].astype(int)
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    checker = (xs + ys) % 2 == 0
+    sparse = (xs % 2 == 0) & (ys % 2 == 0)
+    keep = (al >= FOG_SOLID) | ((al >= FOG_CHECKER) & checker) | ((al >= FOG_SPARSE) & sparse)
+    a[:, :, 3] = np.where(keep, 255, 0)
+    a[~keep, :3] = 0
+    return Image.fromarray(a, "RGBA")
+
+
 # ---------------------------------------------------------------------------
-# SPRITE 3: zcrt.png — Lab CRT Monitor Readout (64 frames of 59 x 51 px)
+# SPRITE 3: zcrb.png — Lab CRT Monitor Readout, without the creature (24 frames of 59 x 51 px)
 # ---------------------------------------------------------------------------
 
 CRT_W, CRT_H = 59, 51
@@ -1880,175 +1903,6 @@ def _sdf_smin(a, b, k=1.8):
     return b * (1.0 - h) + a * h - k * h * (1.0 - h)
 
 
-def creature_sdfs(species, X, Y):
-    """Compute signed distance fields for the creature body and each flashable part:
-    returns (whole_sdf, part_sdfs_dict) where parts = {'head', 'arms', 'legs', 'tail'}.
-    Designed cleanly in upper ~36 px (y 2..36), centered at x=29.
-    """
-    cx = 29.0
-
-    if species == "norn":
-        # Small round-bodied, big-headed mammal:
-        # Large round head, big rounded ears high on head, short snout, small arms, short legs, curled tail
-        head_main = sdf_ellipse(X, Y, cx, 14.5, 6.4, 5.5)
-        snout = sdf_ellipse(X, Y, cx, 17.8, 3.6, 2.2)
-        # Plump rounded mammal ears perched high on head
-        ear_l = _sdf_smin(sdf_capsule(X, Y, cx - 3.8, 10.2, cx - 6.6, 5.2, 2.1),
-                          sdf_ellipse(X, Y, cx - 7.0, 4.8, 2.6, 2.2), 0.8)
-        ear_r = _sdf_smin(sdf_capsule(X, Y, cx + 3.8, 10.2, cx + 6.6, 5.2, 2.1),
-                          sdf_ellipse(X, Y, cx + 7.0, 4.8, 2.6, 2.2), 0.8)
-        d_head = _sdf_smin(_sdf_smin(head_main, snout, 1.2), _sdf_union(ear_l, ear_r), 1.0)
-
-        torso = sdf_ellipse(X, Y, cx, 24.4, 5.6, 5.3)
-        arm_l = sdf_capsule(X, Y, cx - 5.6, 21.8, cx - 8.6, 27.0, 1.65)
-        arm_r = sdf_capsule(X, Y, cx + 5.6, 21.8, cx + 8.6, 27.0, 1.65)
-        d_arms = _sdf_union(arm_l, arm_r)
-
-        leg_l = sdf_capsule(X, Y, cx - 2.9, 28.6, cx - 3.5, 34.4, 1.90)
-        leg_r = sdf_capsule(X, Y, cx + 2.9, 28.6, cx + 3.5, 34.4, 1.90)
-        foot_l = sdf_ellipse(X, Y, cx - 4.2, 34.8, 2.4, 1.3)
-        foot_r = sdf_ellipse(X, Y, cx + 4.2, 34.8, 2.4, 1.3)
-        d_legs = _sdf_union(_sdf_smin(leg_l, foot_l, 0.8), _sdf_smin(leg_r, foot_r, 0.8))
-
-        # Curled tail to the right
-        t1 = sdf_capsule(X, Y, cx + 5.2, 27.6, cx + 10.6, 28.0, 1.30)
-        t2 = sdf_capsule(X, Y, cx + 10.6, 28.0, cx + 13.6, 24.8, 1.20)
-        t3 = sdf_capsule(X, Y, cx + 13.6, 24.8, cx + 11.4, 22.0, 1.10)
-        d_tail = _sdf_smin(_sdf_smin(t1, t2, 0.9), t3, 0.9)
-
-        whole = _sdf_smin(
-            _sdf_smin(d_head, torso, 1.1),
-            _sdf_union(_sdf_smin(d_arms, torso, 0.9), _sdf_smin(d_legs, torso, 0.9)),
-            0.8
-        )
-        whole = _sdf_smin(whole, d_tail, 0.8)
-
-    elif species == "ettin":
-        # Long narrow head with clearly visible LONG SNOUT angled down & forward to the left,
-        # two big separate leaf-shaped ear lobes angled up & outward from the back of the head
-        # (total ear span ~28-30 px <= 52% of the 59 px screen width),
-        # thin body, long thin legs, thin tail.
-        def sdf_leaf_ear(x0, y0, x1, y1, max_w):
-            """Leaf-shaped ear lobe from root (x0,y0) to pointed tip (x1,y1)."""
-            dx, dy = x1 - x0, y1 - y0
-            L = math.hypot(dx, dy) + 1e-6
-            ux, uy = dx / L, dy / L
-            vx, vy = -uy, ux
-            # Local coordinates along ear axis (t in [0, 1]) and perpendicular (s)
-            px, py = X - x0, Y - y0
-            t = np.clip((px * ux + py * uy) / L, 0.0, 1.0)
-            # Leaf width profile: narrow at base, full rounded lobe around t=0.48, tapers to soft point at tip
-            s_prof = np.maximum(np.sin(t * math.pi), 0.0)
-            r_t = max_w * (s_prof ** 0.72) + 0.55 * (1.0 - t)
-            # Closest point on segment
-            cx_e = x0 + t * dx
-            cy_e = y0 + t * dy
-            return np.hypot(X - cx_e, Y - cy_e) - r_t
-
-        # Long narrow head shifted slightly right so the long muzzle extends boldly down-left
-        hx_c = cx + 2.2  # x = 31.2
-        skull = sdf_ellipse(X, Y, hx_c, 10.6, 2.8, 3.6)
-
-        # Clearly visible LONG SNOUT / muzzle angled down and forward to the left (~11.5 px long!)
-        # Tapered muzzle: slightly broader bridge joining skull, long narrow nose ending at (19.6, 16.2)
-        mx0, my0 = hx_c - 1.2, 10.6
-        mx1, my1 = hx_c - 11.6, 16.2
-        mdx, mdy = mx1 - mx0, my1 - my0
-        mL = math.hypot(mdx, mdy)
-        mt = np.clip(((X - mx0) * mdx + (Y - my0) * mdy) / (mL * mL), 0.0, 1.0)
-        mr = 2.25 * (1.0 - 0.42 * mt)  # tapers smoothly from 2.25 px at brow to 1.3 px at nose tip
-        snout = np.hypot(X - (mx0 + mt * mdx), Y - (my0 + mt * mdy)) - mr
-
-        # Two big separate leaf-shaped ear lobes angled UP and OUTWARD from the back of the head
-        # Span: ~30-32 px (~52% of 59 px screen width, well under 60%, clearly separate leaf lobes!)
-        ear_l = sdf_leaf_ear(hx_c - 0.8, 8.2, hx_c - 13.8, 2.8, 2.65)
-        ear_r = sdf_leaf_ear(hx_c + 1.8, 8.2, hx_c + 14.2, 3.0, 2.65)
-        d_head = _sdf_smin(
-            _sdf_smin(skull, snout, 0.85),
-            _sdf_union(ear_l, ear_r),
-            0.65
-        )
-
-        # Thin narrow neck & body
-        neck = sdf_capsule(X, Y, hx_c + 0.2, 13.4, hx_c - 0.4, 18.2, 1.65)
-        torso = _sdf_smin(neck, sdf_ellipse(X, Y, hx_c - 0.6, 21.8, 3.0, 4.3), 0.9)
-
-        # Thin arms hanging cleanly down (well clear of the forward-angled snout!)
-        arm_l = sdf_capsule(X, Y, hx_c - 3.2, 19.6, hx_c - 7.4, 27.4, 1.10)
-        arm_r = sdf_capsule(X, Y, hx_c + 2.2, 19.4, hx_c + 6.4, 27.4, 1.10)
-        d_arms = _sdf_union(arm_l, arm_r)
-
-        # Long thin legs (y 25.0..35.4)
-        leg_l = sdf_capsule(X, Y, hx_c - 2.2, 24.8, hx_c - 3.8, 35.0, 1.15)
-        leg_r = sdf_capsule(X, Y, hx_c + 1.0, 24.8, hx_c + 2.6, 35.0, 1.15)
-        foot_l = sdf_capsule(X, Y, hx_c - 3.8, 35.2, hx_c - 5.8, 35.4, 0.90)
-        foot_r = sdf_capsule(X, Y, hx_c + 2.6, 35.2, hx_c + 4.6, 35.4, 0.90)
-        d_legs = _sdf_union(_sdf_smin(leg_l, foot_l, 0.6), _sdf_smin(leg_r, foot_r, 0.6))
-
-        # Thin long tail curving out to the right
-        t1 = sdf_capsule(X, Y, hx_c + 2.4, 24.2, hx_c + 9.4, 26.2, 0.80)
-        t2 = sdf_capsule(X, Y, hx_c + 9.4, 26.2, hx_c + 14.8, 23.0, 0.72)
-        d_tail = _sdf_smin(t1, t2, 0.8)
-
-        whole = _sdf_smin(d_head, torso, 0.8)
-        whole = _sdf_smin(whole, d_arms, 0.7)
-        whole = _sdf_smin(whole, d_legs, 0.7)
-        whole = _sdf_smin(whole, d_tail, 0.7)
-
-    else:  # grendel
-        # Hunched, heavy build, head low & forward between raised shoulders,
-        # jagged row of tapered spines/frills down head & hunched back,
-        # long heavy arms hanging to knees with big hands, short bent legs, thick tail
-        hunch = sdf_ellipse(X, Y, cx, 14.8, 8.6, 4.6)
-        belly = sdf_ellipse(X, Y, cx, 23.0, 6.4, 5.4)
-        torso = _sdf_smin(hunch, belly, 1.8)
-
-        # Low forward-jutting brow/jaw nestled between raised hunched shoulders
-        head_base = sdf_ellipse(X, Y, cx, 16.5, 5.0, 4.2)
-        jaw = sdf_ellipse(X, Y, cx, 20.2, 3.8, 2.2)
-        # Tapered organic dorsal spines/frills cresting along the hunched back & head (taller at center, swept outward)
-        sp1 = sdf_capsule(X, Y, cx - 7.6, 12.2, cx - 10.0, 8.6, 0.80)
-        sp2 = sdf_capsule(X, Y, cx - 4.4, 10.6, cx - 6.0, 6.0, 0.95)
-        sp3 = sdf_capsule(X, Y, cx - 1.4, 9.8,  cx - 2.0, 4.4, 1.05)
-        sp4 = sdf_capsule(X, Y, cx + 1.8, 9.8,  cx + 2.4, 4.8, 1.00)
-        sp5 = sdf_capsule(X, Y, cx + 5.0, 10.8, cx + 6.8, 6.6, 0.90)
-        sp6 = sdf_capsule(X, Y, cx + 7.8, 12.4, cx + 10.0, 9.0, 0.78)
-        spines = _sdf_union(sp1, sp2, sp3, sp4, sp5, sp6)
-        d_head = _sdf_smin(_sdf_smin(head_base, jaw, 0.9), spines, 0.65)
-
-        # Long heavy arms hanging all the way down to knees with big bulky hands!
-        arm_lu = sdf_capsule(X, Y, cx - 8.2, 14.8, cx - 11.4, 23.0, 2.2)
-        arm_ll = sdf_capsule(X, Y, cx - 11.4, 23.0, cx - 12.2, 30.6, 2.0)
-        hand_l = sdf_ellipse(X, Y, cx - 12.4, 32.0, 2.9, 2.3)
-        arm_ru = sdf_capsule(X, Y, cx + 8.2, 14.8, cx + 11.4, 23.0, 2.2)
-        arm_rl = sdf_capsule(X, Y, cx + 11.4, 23.0, cx + 12.2, 30.6, 2.0)
-        hand_r = sdf_ellipse(X, Y, cx + 12.4, 32.0, 2.9, 2.3)
-        d_arms = _sdf_union(
-            _sdf_smin(_sdf_smin(arm_lu, arm_ll, 1.0), hand_l, 0.8),
-            _sdf_smin(_sdf_smin(arm_ru, arm_rl, 1.0), hand_r, 0.8),
-        )
-
-        # Short heavy bent legs (wide hunched stance)
-        leg_lu = sdf_capsule(X, Y, cx - 4.0, 27.4, cx - 6.4, 31.2, 2.2)
-        leg_ll = sdf_capsule(X, Y, cx - 6.4, 31.2, cx - 4.6, 35.0, 2.0)
-        leg_ru = sdf_capsule(X, Y, cx + 4.0, 27.4, cx + 6.4, 31.2, 2.2)
-        leg_rl = sdf_capsule(X, Y, cx + 6.4, 31.2, cx + 4.6, 35.0, 2.0)
-        d_legs = _sdf_union(_sdf_smin(leg_lu, leg_ll, 0.9), _sdf_smin(leg_ru, leg_rl, 0.9))
-
-        # Thick heavy tail curving out to the right
-        t1 = sdf_capsule(X, Y, cx + 6.4, 26.8, cx + 13.8, 29.5, 2.3)
-        t2 = sdf_capsule(X, Y, cx + 13.8, 29.5, cx + 18.4, 26.8, 1.65)
-        t3 = sdf_capsule(X, Y, cx + 18.4, 26.8, cx + 20.6, 24.4, 1.05)
-        d_tail = _sdf_smin(_sdf_smin(t1, t2, 1.1), t3, 0.8)
-
-        whole = _sdf_smin(torso, d_head, 0.9)
-        whole = _sdf_smin(whole, d_arms, 0.9)
-        whole = _sdf_smin(whole, d_legs, 0.9)
-        whole = _sdf_smin(whole, d_tail, 0.9)
-
-    return whole, {"head": d_head, "arms": d_arms, "legs": d_legs, "tail": d_tail}
-
-
 def ecg_waveform(phase):
     """Classic P-QRS-T ECG wave height in [-0.38, 1.0] for phase in [0, 1) (repeating)."""
     p = phase % 1.0
@@ -2065,9 +1919,10 @@ def ecg_waveform(phase):
     return val
 
 
-def render_crt_frame(mask, base_bg, scan_mult, glass_hi, vignette,
-                     mode, species=None, sub_idx=0, total_sub=8):
-    """Render one 59 x 51 CRT readout frame at 1x (with smooth subpixel strokes + phosphor bloom).
+def render_crt_frame(mask, base_bg, scan_mult, glass_hi, vignette, mode, sub_idx=0):
+    """Render one 59 x 51 CRT readout frame at 1x: the screen and its heart
+    monitor, without the creature (art/cryo_reader.py adds the creature's
+    outline and the change effects on the player's machine).
     Opaque (alpha=255) strictly inside `mask` and transparent (alpha=0) outside.
     """
     ys, xs = np.mgrid[0:CRT_H, 0:CRT_W].astype(np.float32)
@@ -2107,93 +1962,6 @@ def render_crt_frame(mask, base_bg, scan_mult, glass_hi, vignette,
         rgba[:, :, :3] = rgb
         rgba[:, :, 3] = mask.astype(np.float32)
         return arr_to_pil(rgba)
-
-    # ---- Active species frames (steady or change) ----
-    # Evaluate silhouette at 2x then downsample for ultra-clean 1-px outline!
-    X2, Y2 = make_grid(CRT_W, CRT_H, 2)
-
-    # Apply ripple / glitch horizontal coordinate distortion on change frames
-    X_eval = X2.copy()
-    scan_y = None
-    flash_part = None
-    glitch_noise = None
-    whole_boost = 1.0
-    rng = np.random.default_rng(7000 + ({"norn": 0, "ettin": 100, "grendel": 200}[species]) + sub_idx)
-
-    if mode == "steady":
-        # Subtle breathing glow over 8-frame loop
-        whole_boost = 0.94 + 0.08 * math.sin(2.0 * math.pi * sub_idx / 8.0)
-    else:
-        # 12-frame seamless change cycle (sub_idx 0..11):
-        # 0..3: bright horizontal scan line sweeping down (and back up), flashing head/arms/legs/tail in turn
-        # 4..6: static/glitch (horizontal band tearing + phosphor sparkle noise)
-        # 7..9: ripple (sinusoidal sideways wobble advancing in phase)
-        # 10..11: bright energetic flash settling cleanly back into frame 0
-        if sub_idx <= 3:
-            scan_y = [7.0, 16.0, 26.0, 34.0][sub_idx]
-            flash_part = ["head", "arms", "legs", "tail"][sub_idx]
-        elif sub_idx <= 6:
-            # Horizontal tearing offsets in bands
-            tear = np.zeros_like(Y2)
-            for _ in range(5):
-                by0 = rng.uniform(3.0, 34.0)
-                bh = rng.uniform(2.0, 5.5)
-                dx_off = rng.choice([-4.2, -2.8, 2.8, 4.2])
-                tear = np.where((Y2 >= by0) & (Y2 < by0 + bh), dx_off, tear)
-            X_eval = X2 + tear
-            # Static noise sparkle
-            n1 = rng.random((CRT_H, CRT_W)).astype(np.float32)
-            glitch_noise = (n1 > (0.90 if sub_idx == 5 else 0.93)).astype(np.float32) * rng.uniform(0.6, 1.0, (CRT_H, CRT_W))
-            # Keep glitch inside creature region mostly + faint across whole screen
-            glitch_noise *= (ys < 37.5).astype(np.float32)
-            whole_boost = 0.88 if sub_idx == 5 else 1.05
-            # Secondary sweep line during glitch
-            scan_y = [28.0, 18.0, 10.0][sub_idx - 4]
-        elif sub_idx <= 9:
-            # Ripple wobbling outline sideways smoothly
-            r_phase = (sub_idx - 7) * (2.0 * math.pi / 3.0)
-            amp = [2.4, 3.0, 2.0][sub_idx - 7]
-            X_eval = X2 + amp * np.sin(Y2 * 0.58 + r_phase)
-            scan_y = [12.0, 22.0, 30.0][sub_idx - 7]
-            flash_part = ["head", "arms", "legs"][sub_idx - 7]
-        else:
-            # 10: bright full-outline rewrite flash; 11: settling back smoothly
-            whole_boost = 1.48 if sub_idx == 10 else 1.15
-            scan_y = 20.0 if sub_idx == 10 else None
-
-    whole_sdf, part_sdfs = creature_sdfs(species, X_eval, Y_eval := Y2)
-
-    # Faint inner fill + crisp 1-px glowing outline
-    fill_2x = (1.0 - smoothstep(-0.3, 0.3, whole_sdf)) * 0.26 * whole_boost
-    outline_2x = (1.0 - smoothstep(0.45, 1.05, np.abs(whole_sdf))) * 0.96 * whole_boost
-
-    # Highlight & thicken ONLY the flashing body part's outer contour on change frames!
-    if flash_part is not None:
-        psdf = part_sdfs[flash_part]
-        # Tight mask: pixels on the outer silhouette belonging specifically to this part
-        on_part = (psdf < whole_sdf + 0.55) & (np.abs(whole_sdf) < 1.65)
-        thick_outline = (1.0 - smoothstep(0.85, 1.55, np.abs(whole_sdf))) * on_part.astype(np.float32)
-        part_fill = (1.0 - smoothstep(-0.3, 0.3, psdf)) * 0.22
-        outline_2x = np.maximum(outline_2x, thick_outline * 1.48)
-        fill_2x = np.clip(fill_2x + part_fill, 0.0, 0.55)
-
-    # Combine & downsample 2x -> 1x (average 2x2 blocks for exact crisp anti-aliasing)
-    comb_2x = np.maximum(fill_2x, outline_2x)
-    sil_1x = comb_2x.reshape(CRT_H, 2, CRT_W, 2).mean(axis=(1, 3))
-    # Clip cleanly above ECG band (y <= 36.5)
-    sil_1x *= (1.0 - smoothstep(35.5, 37.5, ys))
-    phosphor += sil_1x
-
-    # Bright horizontal scan line sweeping across the outline
-    if scan_y is not None:
-        # Brighter where it crosses the creature, softer across screen width
-        s_line = np.exp(-(((ys - scan_y) / 0.85) ** 2)) * (xs >= 3) * (xs <= 55)
-        on_crea = smoothstep(0.08, 0.35, sil_1x)
-        phosphor += s_line * (0.48 + 0.78 * on_crea)
-
-    # Glitch static noise sparkles
-    if glitch_noise is not None:
-        phosphor += glitch_noise * 0.95
 
     # ---- Heart Monitor (ECG) along bottom band (y 38..48, baseline y=44.5) ----
     ecg_x0, ecg_x1 = 4, 54
@@ -2276,8 +2044,12 @@ def render_crt_frame(mask, base_bg, scan_mult, glass_hi, vignette,
     return arr_to_pil(rgba)
 
 
-def generate_zcrt():
-    """Generate all 64 frames (59 x 51 RGBA) of the CRT monitor readout sprite sheet."""
+def generate_zcrb():
+    """Generate the reader's 24 base frames (59 x 51 RGBA): 0-3 idle, 4-11 a
+    slow steady heartbeat, 12-23 the heart racing while a change is made.
+    The creature is not in them: art/cryo_reader.py (madeart/cryo_reader.cpp
+    in the engine) lays the outline of a real creature over them, from the
+    player's own game, and makes the reader's 64 pictures (zcrt)."""
     mask = get_screen_mask()
     ys, xs = np.mgrid[0:CRT_H, 0:CRT_W].astype(np.float32)
 
@@ -2304,21 +2076,115 @@ def generate_zcrt():
     ], axis=2).astype(np.float32)
 
     frames = []
-    # 0-3: idle/off
     for i in range(4):
-        frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "idle", None, i, 4))
-
-    # 4-23 norn, 24-43 ettin, 44-63 grendel
-    for sp in ("norn", "ettin", "grendel"):
-        # 8 steady frames
-        for i in range(8):
-            frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "steady", sp, i, 8))
-        # 12 change frames
-        for i in range(12):
-            frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "change", sp, i, 12))
-
+        frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "idle", i))
+    for i in range(8):
+        frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "steady", i))
+    for i in range(12):
+        frames.append(render_crt_frame(mask, base_bg, scan_mult, gh, vignette, "change", i))
     return frames
 
+
+# ---------------------------------------------------------------------------
+# SPRITE 4: zcrc.png — the cabinet's splice counter (28 frames)
+# ---------------------------------------------------------------------------
+
+# The cabinet's small screen (draw_top_instruments: sx 51.0-66.2, sy 37.6-47.4,
+# corners 2.0), in the cabinet sprite's pixels; the counter covers it exactly
+CNT_X0, CNT_Y0, CNT_W, CNT_H = 51, 37, 16, 11
+
+# 3 x 5 digits, rows top to bottom, "#" lit
+DIGITS = {
+    "0": ["###", "#.#", "#.#", "#.#", "###"],
+    "1": [".#.", "##.", ".#.", ".#.", "###"],
+    "2": ["###", "..#", "###", "#..", "###"],
+    "3": ["###", "..#", ".##", "..#", "###"],
+    "4": ["#.#", "#.#", "###", "..#", "..#"],
+    "5": ["###", "#..", "###", "..#", "###"],
+    "6": ["###", "#..", "###", "#.#", "###"],
+    "7": ["###", "..#", ".#.", ".#.", ".#."],
+    "8": ["###", "#.#", "###", "#.#", "###"],
+    "9": ["###", "#.#", "###", "..#", "###"],
+}
+SNOWFLAKE = [
+    "#..#..#",
+    ".#.#.#.",
+    "..###..",
+    "#######",
+    "..###..",
+    ".#.#.#.",
+    "#..#..#",
+]
+
+
+def counter_mask():
+    """The screen's pixels (more than half covered), CNT_H x CNT_W."""
+    X, Y = make_grid(CNT_W, CNT_H, S)
+    d = sdf_rrect(X + CNT_X0, Y + CNT_Y0, 51.0, 37.6, 66.2, 47.4, 2.0)
+    cov = (d < 0).astype(np.float32).reshape(CNT_H, S, CNT_W, S).mean(axis=(1, 3))
+    return cov > 0.5
+
+
+def generate_zcrc(zcry_frames):
+    """The splice counter on the cabinet's small screen (2 3 303 in
+    additions/cryo-chamber.cos, laid exactly over it): 0-25 the number of
+    two-creature splices so far ("00"-"25") with a bar filling toward the 25
+    needed, 26 unlocked (a snowflake), 27 the screen off (as the dark
+    cabinet's). Green phosphor on the screen's own glass; 16 x 11, opaque
+    only on the screen."""
+    m = counter_mask()
+    crop = (CNT_X0, CNT_Y0, CNT_X0 + CNT_W, CNT_Y0 + CNT_H)
+    off = np.asarray(zcry_frames[4].crop(crop)).astype(np.float32) / 255.0
+    lit = np.asarray(zcry_frames[5].crop(crop)).astype(np.float32) / 255.0
+    ys, xs = np.mgrid[0:CNT_H, 0:CNT_W]
+    # the glass, lit but dim so the digits stand out; scanlines
+    field = lit[:, :, :3] * 0.50 + np.array([0.0, 0.03, 0.0])
+    field *= np.where(ys % 2 == 0, 1.0, 0.86)[:, :, None]
+    on = np.array([0.62, 1.00, 0.58])     # a lit stroke
+    dim = np.array([0.10, 0.36, 0.11])    # the bar's unlit part
+
+    def finish(rgb):
+        a = np.zeros((CNT_H, CNT_W, 4), np.float32)
+        a[:, :, :3] = np.clip(rgb, 0.0, 1.0)
+        a[:, :, 3] = m
+        return arr_to_pil(a)
+
+    def glow(level):
+        """A stroke's soft spill onto the glass around it."""
+        g = np.zeros_like(level)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            g = np.maximum(g, np.roll(np.roll(level, dy, 0), dx, 1))
+        return np.clip(g - level, 0, 1) * 0.22
+
+    frames = []
+    for n in range(26):
+        level = np.zeros((CNT_H, CNT_W), np.float32)
+        text = f"{n:02d}"
+        x0 = 4                      # two digits, 3 px each and a gap: x 4-10
+        for k, ch in enumerate(text):
+            for r, row in enumerate(DIGITS[ch]):
+                for c, v in enumerate(row):
+                    if v == "#":
+                        level[2 + r, x0 + k * 4 + c] = 1.0
+        rgb = field + glow(level)[:, :, None] * on + level[:, :, None] * (on - field)
+        # the bar: 11 px at x 3-13, row 8, lit in proportion to 25
+        filled = n * 11 // 25
+        for i in range(11):
+            col = on * 0.85 if i < filled else dim
+            rgb[8, 3 + i] = col
+        frames.append(finish(rgb))
+    # 26: unlocked
+    level = np.zeros((CNT_H, CNT_W), np.float32)
+    for r, row in enumerate(SNOWFLAKE):
+        for c, v in enumerate(row):
+            if v == "#":
+                level[2 + r, 5 + c] = 1.0
+    ice = np.array([0.70, 1.00, 0.86])
+    rgb = field + glow(level)[:, :, None] * ice + level[:, :, None] * (ice - field)
+    frames.append(finish(rgb))
+    # 27: off, the cabinet's own dark screen
+    frames.append(finish(off[:, :, :3]))
+    return frames
 
 # ---------------------------------------------------------------------------
 # Previews (for visual verification)
@@ -2441,7 +2307,7 @@ def build_previews(out_dir, ref_dir, zcry_frames, zcrf_frames, zcrt_frames):
         in_room.paste(p3, (pi * (sw * 3 + gap), 0))
     in_room.save(os.path.join(out_dir, "in-room.png"))
 
-    # 4. out/sheet-zcrt.png: every screen frame (0..63) at 4x (NEAREST), numbered,
+    # 4. out/sheet-zcrb.png: every screen frame (0..23) at 4x (NEAREST), numbered,
     #    laid over ref/monitor-1x.png (scaled 4x) at offset (12, 14)
     mon_path = os.path.join(ref_dir, "monitor-1x.png")
     mon = Image.open(mon_path).convert("RGBA") if os.path.exists(mon_path) else Image.new("RGBA", (84, 100), (80, 80, 80, 255))
@@ -2463,7 +2329,7 @@ def build_previews(out_dir, ref_dir, zcry_frames, zcrf_frames, zcrt_frames):
         cell.alpha_composite(fr4, (12 * ms, 14 * ms))
         csheet.paste(cell.convert("RGB"), (ox, oy + clbl))
         cdraw.text((ox + 4, oy + 2), f"{i:02d}", fill=(235, 245, 235))
-    csheet.save(os.path.join(out_dir, "sheet-zcrt.png"))
+    csheet.save(os.path.join(out_dir, "sheet-zcrb.png"))
 
 
 # ---------------------------------------------------------------------------
@@ -2488,9 +2354,12 @@ def main():
     zcrf_frames = generate_zcrf()
     save_spritesheet(zcrf_frames, os.path.join(out_dir, "zcrf.png"))
 
-    print("Generating zcrt.png (64 frames, 59x51)...")
-    zcrt_frames = generate_zcrt()
-    save_spritesheet(zcrt_frames, os.path.join(out_dir, "zcrt.png"))
+    print("Generating zcrb.png (24 frames, 59x51)...")
+    zcrt_frames = generate_zcrb()
+    save_spritesheet(zcrt_frames, os.path.join(out_dir, "zcrb.png"))
+
+    print("Generating zcrc.png (28 frames, 16x11)...")
+    save_spritesheet(generate_zcrc(zcry_frames), os.path.join(out_dir, "zcrc.png"))
 
     print("Generating previews...")
     build_previews(out_dir, ref_dir, zcry_frames, zcrf_frames, zcrt_frames)
