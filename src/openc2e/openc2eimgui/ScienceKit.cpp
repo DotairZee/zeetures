@@ -666,8 +666,11 @@ static void SyringePage() {
 	if (const char* shot = devenv("OPENC2E_MIX_SHOT"); shot && demoFrames == 40)
 		get_backend()->requestScreenshot(shot);
 	const Mixture* current = mix < (int)mixes.size() ? &mixes[mix] : mix - (int)mixes.size() < (int)mine.size() ? &mine[mix - (int)mixes.size()] : nullptr;
-	// (your own, fitted to the cap: shown and injected so)
+	// (your own, fitted to the cap: shown and injected so; asMade is it as
+	// saved, kept here because a click in the list below changes mix during
+	// the frame, and mix then no longer names it)
 	static Mixture usedMine;
+	const Mixture* asMade = current;
 	if (current && mix >= (int)mixes.size() && MixturesCapped() && mixtureTotal(*current) > MIXTURE_CAP) {
 		usedMine = fitted(*current);
 		current = &usedMine;
@@ -797,7 +800,7 @@ static void SyringePage() {
 				ImGui::TextDisabled("%s", current->description.c_str());
 			ImGui::TextWrapped("%s", mixtureContents(*current).c_str());
 			if (current == &usedMine)
-				ImGui::TextDisabled("Scaled down to fit the syringe's %d cc (made with %d cc).", MIXTURE_CAP, mixtureTotal(mine[mix - (int)mixes.size()]));
+				ImGui::TextDisabled("Scaled down to fit the syringe's %d cc (made with %d cc).", MIXTURE_CAP, mixtureTotal(*asMade));
 			ImGui::PopTextWrapPos();
 			if (mix >= (int)mixes.size()) {
 				if (ImGui::SmallButton("Change it")) {
