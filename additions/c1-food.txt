@@ -64,14 +64,14 @@ doif c1ly eq 3
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 2928 setv ov06 3349 mvto 2928 3349 slow
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 3860 setv ov06 3357 mvto 3860 3357 slow
   inst new: simp y033 3 13 50 0 setv cls2 2 6 402 setv attr 195 bhvr 0 112 setv ov00 10 tick 300 pose 0 setv ov05 4608 setv ov06 3001 mvto 4608 3001 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3403 mvto 3706 3403 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3404 mvto 3684 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3404 mvto 3663 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3404 mvto 3643 3404 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3398 mvto 3475 3398 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
-  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 67 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3706 setv ov06 3403 mvto 3706 3403 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3684 setv ov06 3404 mvto 3684 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3663 setv ov06 3404 mvto 3663 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3643 setv ov06 3404 mvto 3643 3404 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3475 setv ov06 3398 mvto 3475 3398 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
+  inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
   inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
   inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
   inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
@@ -128,14 +128,14 @@ scrp 2 21 230 9
   * a carrot sown in the patch, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 403 lt 8
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3706 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3403 mvto 3706 3403 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3684 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3404 mvto 3684 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3663 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3404 mvto 3663 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3643 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3404 mvto 3643 3404 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3475 doif ov06 eq 3398 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3398 mvto 3475 3398 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3456 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3399 mvto 3456 3399 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3438 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3399 mvto 3438 3399 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3412 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 64 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3399 mvto 3412 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3706 doif ov06 eq 3403 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3706 setv ov06 3403 mvto 3706 3403 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3684 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3684 setv ov06 3404 mvto 3684 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3663 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3663 setv ov06 3404 mvto 3663 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3643 doif ov06 eq 3404 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3643 setv ov06 3404 mvto 3643 3404 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3475 doif ov06 eq 3398 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3475 setv ov06 3398 mvto 3475 3398 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3456 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3456 setv ov06 3399 mvto 3456 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3438 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3438 setv ov06 3399 mvto 3438 3399 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 403 doif ov05 eq 3412 doif ov06 eq 3399 setv var3 1 endi endi next doif var3 eq 0 new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 0 bhvr 0 0 tick 200 pose 0 setv ov05 3412 setv ov06 3399 mvto 3412 3399 targ ownr setv var9 1 endi endi
   endi
 endm
 
@@ -195,11 +195,21 @@ scrp 2 6 402 9
   endi
 endm
 
-* carrots: growing, ripe (5), pulled up (6)
+* carrots: growing, ripe (5), pulled up (6). In the ground they do not
+* collide (attributes 0 growing, 3 ripe): their pictures reach into the
+* soil, below the patch's floor line, as C1 put them, and the engine set
+* anything that collides with its bottom outside the rooms back on the
+* floor above, so they stood on the soil, roots and all (a playtester,
+* 2026-12-10: "some carrots still spawn vertically above the ground").
+* Pulled up, they fall and collide as other food (195). A carrot a world
+* saved standing so is set back in the ground at its next timer.
 scrp 2 6 403 9
+  doif attr eq 64 setv attr 0 endi
+  doif attr eq 67 setv attr 3 endi
+  doif ov05 ne 0 doif post ne ov06 mvto ov05 ov06 endi endi
   doif pose lt 5
     setv var0 pose addv var0 1 pose var0
-    doif var0 eq 5 setv attr 67 bhvr 0 112 endi
+    doif var0 eq 5 setv attr 3 bhvr 0 112 endi
   endi
 endm
 scrp 2 6 403 4

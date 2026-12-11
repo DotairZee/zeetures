@@ -87,7 +87,7 @@ doif c1ly eq 3
   inst new: simp yf08 1 0 3000 0 setv cls2 2 4 462 pose 0 setv attr 16 bhvr 0 0 mvto 5470 3360 slow
   inst reps 18 new: simp yf08 3 1 3001 0 setv cls2 2 6 463 pose 0 setv ov01 0 setv attr 195 bhvr 0 112 rndv var0 5500 5583 rndv var1 3388 3424 mvto var0 var1 rndv var3 90 200 tick var3 repe slow
   * hunny carrots under the beehives (C1's own carrot picture)
-  inst reps 12 new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 80 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 repe slow
+  inst reps 12 new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 16 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 repe slow
   * colourful mushrooms: five of each colour on the island (OV01 1), three
   * of each in the tunnel on their own earth (OV01 2)
   inst
@@ -351,14 +351,20 @@ scrp 2 6 463 5
 endm
 
 * ---- hunny carrots (MuppetBoy): grow under the hives (poses 0-5, ripe
-* at 5, unseen till then), pulled up (6); eaten, another is sown
+* at 5, unseen till then), pulled up (6); eaten, another is sown. In the
+* ground they do not collide (16 growing, 3 ripe), so the engine does not
+* set them on the floor above, out of the soil (a playtester, 2026-12-10:
+* "some carrots still spawn vertically above the ground"; they were sown
+* with 80, and ripe 195); pulled up, they fall and collide (195). One a
+* world saved so is set back in the ground (y 3065) at its next timer.
 
 scrp 2 6 464 9
+  doif attr eq 80 setv attr 16 doif post lt 3063 setv var1 posl mvto var1 3065 endi endi
   doif pose lt 5 setv var0 pose addv var0 1 pose var0 endi
-  doif pose eq 5 doif attr eq 80 setv attr 195 bhvr 0 112 tick 0 endi endi
+  doif pose eq 5 doif attr lt 128 setv attr 3 bhvr 0 112 tick 0 endi endi
 endm
 scrp 2 6 464 4
-  doif pose eq 5 pose 6 endi
+  doif pose eq 5 pose 6 setv attr 195 endi
 endm
 scrp 2 6 464 5
   setv grav 1 snde drop
@@ -366,7 +372,7 @@ endm
 scrp 2 6 464 12
   doif pose ge 5
     snde chwp stim writ from 0 255 0 0 37 130 36 50 73 80 0 0
-    inst new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 80 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 targ ownr slow
+    inst new: simp y043 7 0 500 0 setv cls2 2 6 464 pose 0 setv attr 16 bhvr 0 0 rndv var0 2172 2431 rndv var1 3063 3068 mvto var0 var1 tick 300 targ ownr slow
     kill ownr
   endi
 endm
