@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1106 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1128 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.72.0](#version-0720): 22 commits, 10 December 2026 to 11 December 2026
 - [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
 - [0.70.3](#version-0703): 3 commits, 9 December 2026
 - [0.70.2](#version-0702): 3 commits, 9 December 2026
@@ -177,6 +178,534 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.72.0
+
+Playtester fixes and requests. The Science Kit no longer crashes when you choose a game mixture after one of your own over the 255 cc cap, and the Syringe's chemical lists have a search box. The Ecology Kit's Analyse page names every plant, weed, and berry and lists what comes from each; Old Albia's death cap gives glycotoxin again, and nuts now feed the creature that eats them. Honey pots set under a beehive show full again. With "Make all stationary objects movable" on, moved machines keep their pieces, stand on the floor instead of hovering, and go back exactly where they stood; Old Albia's stove and shower stay put as scenery. Old Albia's carrots and potatoes stay in the ground. A creature waved at while the hand holds something looks at that thing. A click that selects a creature no longer tickles or slaps it (Preferences, on by default). "Open this world at launch" now takes effect. Speech History lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups open over kits in their own windows. The word list no longer flashes copies of the verb computer.
+
+### 11 December 2026
+
+#### Version 0.72.0
+
+[`86e915d5`](https://github.com/DotairZee/zeetures/commit/86e915d56735caa750d49284517260f6936384b7)
+
+### 10 December 2026
+
+#### Old Albia's potatoes stay in the ground
+
+[`5878e3ff`](https://github.com/DotairZee/zeetures/commit/5878e3ffd9b87c1ed328a26b519aad556040e78b)
+
+The owner, 2026-12-10: "give the potatoes the same fix" as the carrots
+(b76e9547).
+
+MuppetBoy's allotment potatoes (2 6 461) are sown into the soil, below
+their patch's floor line. Ripe, they took the collision attribute (195),
+so the engine's rescue for objects lost outside the rooms stood them on
+the soil. Now a ripe potato in the ground does not collide (3); picked
+up by the hand, it collides again (195) and falls as before.
+
+Verified on ZH-FAM, Full world copy with Old Albia open, every potato
+killed at 5 s so new ones were sown and ripened during a 4100-tick run,
+the scripts given as a player override: old scripts, 30 "RESCUED 2 6
+461" and ripe potatoes at 195 on the floor line (y 3427); new scripts,
+0 rescued and ripe potatoes at 3 in the soil (y 3453-3464). No script
+exceptions either way.
+
+Potatoes by MuppetBoy (Eem Foo port).
+
+#### Names for the unnamed plants and berries
+
+[`e5955d8d`](https://github.com/DotairZee/zeetures/commit/e5955d8dfd287622ee86d89c5cca0d36d641d7a2)
+
+The owner chose them from a sheet of each kind's own sprite
+(2026-12-10): Wandering vine (2 4 5), Fever cactus (2 15 3), Coconut
+(2 25 7), Spiky black berries (2 25 8), Purple grapes (2 25 10), Acorn
+(2 25 13), Amber berries (2 25 14), Small red berries (2 25 15), Indigo
+berries (2 25 17), Violet berries (2 15 8) and Spiky red berries
+(2 15 9). Before, the Analyse and Census pages showed "Plant",
+"Something" or "Berries" for them.
+
+Tested on ZH-FAM (OPENC2E_ANALYSE_ALL dump, a copy of Home with Old
+Albia open): each kind shows its new name with its effects.
+
+#### Nuts feed the creature that eats them
+
+[`6214ede6`](https://github.com/DotairZee/zeetures/commit/6214ede6867e95a8677179507995e432428466ee)
+
+The nut's eat script (2 25 6) sent its food with "stim writ targ", and TARG
+in an event script is the object itself, so a creature that ate a fresh nut
+got nothing, in Creatures 2 as here, and the mind never smelled nuts as food.
+A script patch now sends it to FROM, with the game's own amounts (starch 100,
+glucose 30, hunger decrease 80), whole or half-opened (owner, 2026-12-10).
+The mind reads the patched script, so nuts now smell edible (0.82, poses 0-1)
+and are sought like other food; the Ecology Kit's Analyse page lists their
+effects.
+
+Tested on a copy of Home: hungry creatures ate nuts, their starch went from
+0 to 100 and glucose rose by about 30 within a tick, and hunger fell (e.g.
+221 to 149 in 10 ticks); WATCH SCENT gives 2 25 6 edible 0.82; 79 unit
+tests pass.
+
+#### Word list: no ghost of the verb computer when a pick is cut short
+
+[`199ca3d4`](https://github.com/DotairZee/zeetures/commit/199ca3d4493e3ca898ed4e109960cd826fbbbea3)
+
+Caitlin, 2026-12-10 (video): at the verb computer (3 3 1), which she had
+moved, single-frame copies of the whole computer flashed down and right
+of it, cut off by a dark band, as she clicked its buttons or
+right-clicked it for the word list.
+
+The word list chose a word by setting the computer's OBV0 to the word
+before it and queueing a press from the computer itself, whose script
+steps OBV0 on and shows the word: for the first word ("rest") that was
+-1. The press ran only from the script queue at the end of the next
+tick, and anything else started on the computer in that tick took its
+place: a creature's pull (activate 2), whose script shows the current
+word without stepping. That showed word -1, part 1 at base -3, which
+with the animation's poses 0-3 wraps round to frame 0, the computer's
+whole picture, drawn at part 1's place (+30,+50); the other three
+frames, past the end of the file, show its last frame, the dark band.
+OBV0 stayed -1, so it flashed so at every pull until a press stepped it
+on, and the word chosen was lost.
+
+Now the word before the first is the last (the scripts wrap after it:
+16 on the verb computer, 21 on the feelings computer), never -1, and the
+press is started at once rather than queued, so its step runs first and
+the word chosen holds.
+
+Tested on ZH-FAM, a copy of Home with the setting off, the director
+right-clicking the computer, the word list choosing "rest"
+(OPENC2E_TEST_WORD_PICKER=0) and a pull message sent to the computer
+every 0.02 s, as a creature's pull: before, part 1 stood at base
+4294967293 (-3) for 169 ticks, the computer was left at word -1, and
+pictures show the copy of the computer; now it is at word 0 ("rest"),
+base 1, with no copy. Choosing "rest" and "yes" without pulls still
+turns it to those words. No script errors; 79 unit tests pass.
+
+#### Old Albia's carrots stay in the ground
+
+[`b76e9547`](https://github.com/DotairZee/zeetures/commit/b76e95474906d50e422f002bd5adc79750151d35)
+
+Caitlin, 2026-12-10: "some carrots still spawn vertically above the
+ground."
+
+The garden's carrots (2 6 403) and the hunny carrots under the hives
+(2 6 464) are drawn reaching into the soil, below their patch's floor
+line, as Creatures 1 placed them, with the collision attribute (67/64
+and 80). The engine's rescue for objects lost outside the rooms
+(World.cpp, every 100 ticks: anything that collides with its bottom
+outside every room goes onto the floor above) took them for lost and
+stood them on the soil, roots and all: the hunny carrots 50 px up from
+y 3063-3068 to the floor at 3040.
+
+Now, in the ground, they do not collide: the garden's carrots are 0
+growing and 3 ripe (was 64 and 67), the hunny carrots 16 growing and 3
+ripe (was 80, and 195 ripe). Pulled up, they fall and collide as other
+food (195), as before. A carrot a world saved standing so (with the old
+attributes, out of the ground) is set back in the ground at its next
+timer: a garden carrot at its home (OV05, OV06), a hunny carrot at
+y 3065.
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, with the rescue's
+messages on (OPENC2E_WATCH_SUNK): before, it lifted 4 garden carrots and
+8 hunny carrots in 450 ticks, and pictures showed them standing on the
+soil; now none in 900 ticks, all at their places (y 3398-3404 and
+3063-3068), pictures in the ground. A carrot the hand pulled up lay as
+food (195). Carrots set back to the old attributes and 45-60 px up by
+CAOS were all back in the ground, with the new attributes, at their
+next timer. No script errors; 79 unit tests pass.
+
+#### Test aids: the director's uiclick works on a real desktop
+
+[`6cf2b8a4`](https://github.com/DotairZee/zeetures/commit/6cf2b8a4b901f019ecc9aef459478599fe13c0a6)
+
+With kits in their own windows ImGui's pointer is in desktop coordinates,
+so uiclick (given in the game window's coordinates) now adds the game
+window's corner. A scripted run (OPENC2E_DIRECTOR) also stops the
+backend reading the system pointer every frame, which moved the
+scripted pointer back to wherever the real one was.
+
+Used to verify 5931562f on ZH-FAM's own X11 desktop (GNOME, kits in
+their own windows, the Health Kit placed over the File menu; run with
+\_\_GLX_VENDOR_LIBRARY_NAME=mesa, as NVIDIA's GLX refused a context to a
+program started over SSH). Before the fix the File menu was drawn in the
+game window and the Health Kit's window covered it; after it, the menu
+had its own OS window, topmost in xwininfo's stacking, drawn over the
+kit.
+
+#### Old Albia's stove and shower are scenery, not movable
+
+[`3b47d1a3`](https://github.com/DotairZee/zeetures/commit/3b47d1a3e1b0db44c324b995ee6fca2348c8245c)
+
+Caitlin, 2026-12-10: "furnace front and showers are still moveable."
+With Preferences &gt; "Make all stationary objects movable" ticked, the hand
+could pick up Old Albia's stove (2 12 429) and shower (2 12 430). Each is
+only the moving part of something drawn into Old Albia's picture: the
+stove is the furnace's glowing fire door (the furnace itself is painted
+in the kitchen wall), and the shower is the pull cord and spray of a
+cubicle painted in the rock. Moved, the fire door went off on its own and
+left the furnace behind, and the cord left its cubicle. Now both stay
+where they are, as scenery; the cuckoo clocks (2 12 431) still move.
+(One already moved in a world stays where it was put until Put All Back,
+as for any object the setting no longer frees.)
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, the director
+right-clicking each, moving the hand and right-clicking again: before,
+the stove went from 2743,3370 to 2836,3389 and the shower from
+1257,3488 to 1368,3492 (pictures showed the fire door and the cord away
+from the furnace and the cubicle); now neither moves, and a cuckoo clock
+still does. No script errors; 79 unit tests pass.
+
+#### Movable objects go back exactly where they stood when let go there
+
+[`7d71ade2`](https://github.com/DotairZee/zeetures/commit/7d71ade2d664683c6843e3ad48e3c3e91dfe42d9)
+
+Caitlin, 2026-12-10: "several large items in C1 such as the computer,
+incubator and movie projector cannot be placed back into their original
+spots after moving (without using undo or reset)."
+
+Old Albia's big machines stand where the hand's settling would never put
+them. The computer (3 3 401) stands on a counter with no floor line under
+it, so let go there it dropped to the floor below (2673,3107 to
+2673,3296). The projector (3 4 402) and the incubator (3 7 160) stand in
+rooms that do not take their whole box: the projector, never fitting,
+was pushed up without end, as the limit on that push only grew looser as
+it rose (held-&gt;y - floory + h &lt; 50), through the ceiling into the room
+above (164 px); the incubator, which collides, was moved by the drop
+itself (Agent::beDropped, tryMoveToPlaceAround) to the nearest place the
+room map takes it whole, 340 px up.
+
+Now:
+- A fixed object let go within 24 px of where it stood before the hand
+  first moved it goes back exactly there (HandMovable::nearHome).
+- The drop no longer moves a fixed object to the nearest place that fits
+  (the hand settles it itself), and a fixed object stays on the floor it
+  was let go over: pushed up only if it fits within 50 px of the line
+  (the limit now as meant), on the line otherwise.
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, the director
+moving each 100 px right, then taking it by its middle and letting go
+5 px right of and 8 px under where its middle was at home. Before, the
+same objects let go near home went to 2673,3296 (computer), 2304,2895
+(incubator) and 1989,2957 (projector, even when moved away). Now each is
+moved away and then back to exactly 2673,3107, 2260,3235 and 1889,3153,
+as pictures show; the incubator moved away stays on its floor
+(2360,3233). The C2 objects moved as before (incubator, medicine maker,
+cheese machine, doghouse, verb computer). No script errors; 79 unit
+tests pass.
+
+#### Movable objects stand as far into the floor as they stood at home
+
+[`54f88d96`](https://github.com/DotairZee/zeetures/commit/54f88d96944ca9b979ce7737ad9c60bf0503077c)
+
+Caitlin, 2026-12-10: "some items like the med vendor and C2 incubator
+don't touch the ground when affected by gravity, they hover slightly."
+
+Many of the world's machines stand with the bottom of their box a few
+pixels under their room's floor line, their pictures' feet on the
+painted ground below it: the incubator (3 7 1) 10 px, our medicine
+cabinet (2 8 200) 7, the doghouse 5, the cheese machine 3. Let go by the
+hand, a fixed object was set with its bottom on the line itself, so it
+stood that much higher than before and seemed to hover. And a fixed
+object that does not collide was pushed up until the room map took its
+whole box, which a wide machine on a slope or by a wall is not.
+
+Now the hand sets a fixed object down as far into the floor as it stood
+at home (HandMovable::restDepth: its bottom below the floor line where it
+stood before the hand first moved it, 0 to 20 px), once it fits on the
+line; and one that does not collide is not pushed up (it stands anywhere,
+as it did at home).
+
+Tested on ZH-FAM, a copy of Home, the director moving each 60 px right
+and letting go 40 px up: the incubator was set down at y 731 (home 742)
+and now at 742, its feet on the ground as at home (pictures); the
+medicine cabinet's floor line at home is 866 with its bottom at 873, so
+it was set at 736 and now at 743, as at home; the medicine maker (home
+2164, 2 px above its line) at 2166, on the line. No script errors; 79
+unit tests pass.
+
+#### Movable objects: the cheese machine and doghouse keep their pieces
+
+[`7db9c26e`](https://github.com/DotairZee/zeetures/commit/7db9c26e3faeab84ebd6e20a36eb8968df95ed13)
+
+Caitlin, 2026-12-10: "graphical glitches with cheese vendor and dog
+house" (Preferences &gt; "Make all stationary objects movable"). Moved by
+the hand, the cheese machine (2 8 1) left its hopper (2 1 23, the turning
+top its scripts find by touch) hanging in the air where it had stood;
+and the doghouse (2 9 11, a house and its front post) left its post
+sticking up out of its roof.
+
+Causes: the hopper was not one of the machine's pieces, so it never
+moved. And both objects have physics, so when let go they were left to
+fall by themselves; their pieces were put beside them at that moment,
+up in the air, and stayed there while the object dropped to the floor.
+
+Now the hopper is a piece of the cheese machine, a fixed object with
+physics is set down on the floor below it at once when let go (as one
+without physics already was) and stays at rest there, and its pieces
+are put beside it and at rest too.
+
+Tested on ZH-FAM, a copy of Home, with the director picking each up,
+moving it 60 px right and 40 px up and letting go: before, the hopper
+stayed at 4928,1081 over the machine's old place and the post at
+6049,2122 with the house at 6050,2164; after, the hopper is at
+4988,1078 on the machine (4960,1079) and the post at 6049,2165 beside
+the house (6050,2165), as pictures show. No script errors; 79 unit
+tests pass.
+
+#### Old Albia's death cap gives glycotoxin again
+
+[`6ba38352`](https://github.com/DotairZee/zeetures/commit/6ba38352f63c384dcd87f96a2ebb99007ba45dab)
+
+Found in the audit of plants and weeds (Caitlin, 2026-12-10). Old
+Albia's death cap (2 15 418, Creatures 1's 2 15 5) gave progesterone
+(C2's 108) where Creatures 1's gives glycotoxin (its 67, C2's 145): the
+port took the chemical one place off. Creatures 1's help: "nearly always
+fatal in young Norns. It causes a huge fever, and a rapid loss of energy
+stores"; the glycotoxin is that loss. The other ten herbs and weeds, and
+the Eem Foo plants, match their Creatures 1 scripts by chemical name
+(checked against both games' allchemicals.str).
+
+Being a poison, glycotoxin also makes the weed smell of poison rather
+than of nothing to the mind (edibleScent).
+
+Tested on ZH-FAM with Old Albia open: OPENC2E_ANALYSE_ALL and a picture
+of the Analyse page show it giving Pain Increase 150, Hotness Increase
+100, Hunger Increase 100, Glycotoxin 50, marked Poisonous. No script
+errors; 79 unit tests pass.
+
+#### Analyse page: plants and weeds by name, with what comes from them
+
+[`e230a166`](https://github.com/DotairZee/zeetures/commit/e230a166c419915aeedf1453fe75b7e0d09afd70)
+
+Caitlin, 2026-12-10: "some plants and weeds that had specific effects in
+the vanilla games either are unlabeled in the analyze tab, or do not have
+effects yet." An audit of every plant and weed kind in a C2 world with
+the Additions and Old Albia open found their effects in the game (but
+for Old Albia's death cap: next commit), and the page reading them badly:
+
+- Names. Every C2 object showed its kind ("Plant", "Badplant", "Fruit"),
+  so Old Albia's eleven herbs and weeds were all "Plant" or "Badplant".
+  additions/object-names.txt now names each kind: from Creatures 2's help
+  (tomato and nut plants, gelsemium, pear and triffid plants, Spyro, the
+  Spinnomosa and Spikeocausius cacti, puff-ball, aubergine, arnica
+  berries) and its AgentSchema.txt, Creatures 1's help for Old Albia's
+  herbs and weeds (feverfew, morning glory, tomato, gentian, pyrethium,
+  baobab, ugly tomato, campanula, death cap, nightshade, laburnum, each
+  matched to C1's scripts by what it does), the add-ons' own names (the
+  Eem Foo objects of John Kenwright (MuppetBoy), Daniel Smallman and
+  Alex), and ours for the rest. The kind's word reads "Harmful plant"
+  (also bug, critter), "Dispenser", "Media box" on Analyse and Census.
+- What comes from it. A plant's effects are mostly in what it grows: a
+  tomato plant, the gelsemium or a death cap toadstool showed "No effect
+  on creatures". The page now lists, under "What comes from it", each
+  kind its scripts make (NEW: ... SETV CLS2) that does something, with
+  its own readings, one step further where the first does nothing (a
+  tree's flowers, which set its pears); "Who needs this now" counts
+  them. A fruit's rotten remains show the same way.
+- The game's nuts (2 25 6) give their food to themselves (STIM WRIT TARG
+  in the eat script, TARG being the nut), so eating one gives nothing, in
+  Creatures 2 too (its CAOS guide: TARG starts as the script's owner);
+  the page showed them as food. A STIM WRIT TARG while TARG is still the
+  object is no longer read as reaching a creature.
+
+Developer aid: OPENC2E_ANALYSE_ALL=FILE writes what the page says of
+every kind in the world or with scripts of its own (name, kind, each
+event's stimuli, and what comes from it).
+
+Tested on ZH-FAM, a copy of Home with Old Albia open: the dump of 501
+kinds; pictures of the page for the death cap toadstool (Death cap,
+Poisonous, Glycotoxin +50 under What comes from it), the tomato plant
+(Tomato, Food; would help 21 of 100 creatures) and Old Albia's death cap.
+No script errors; 79 unit tests pass.
+
+#### Honey pots put down under a beehive show full again
+
+[`d8832a8b`](https://github.com/DotairZee/zeetures/commit/d8832a8b1ea2c4f008ef293f49b0d124c3733757)
+
+Caitlin, 2026-12-10: "On new worlds honey pots are found under dripping
+nests. But nests do not refill empty honey pots when the latter is
+placed under them." C2's honey pot (2 6 2) is refilled only by its own
+drop script (event 5): it looks (ESEE) for a beehive (2 16 2) just above
+it, any hive, its middle within 50 px across and its bottom up to 300 px
+above the pot's middle, and adds twenty helpings. It then stops inside
+that loop, before the step that sets the pot's picture (pose 0 full,
+pose 1 empty). So the pot was refilled but went on looking empty until a
+creature took a helping (the game's own script; the minds already judged
+it by its helpings, so creatures did eat from it). A script patch
+(script-patches.txt) now shows it full (pose 0) as it is refilled. The
+rest is C2's own: which pots and hives count, how close, and twenty
+helpings a drop.
+
+Tested on ZH-FAM (headless, director; a world fresh from Eden.sfc): the
+pot under the incubator's hive emptied (OV00 0, pose 1), picked up and
+put back: before, OV00 20 and still pose 1; with the patch, OV00 20 and
+pose 0 (screenshots: the pot shows honey). An emptied pot carried from
+the far east and dropped under that hive, and under new hives built at
+all five of the swarm queen's hive sites (2 3 9), refilled and showed
+full each time. No script errors; 79 unit tests pass.
+
+#### Science Kit: a search box on the Syringe's chemical lists
+
+[`c5b8dd45`](https://github.com/DotairZee/zeetures/commit/c5b8dd459fce33fe7a7e100f1d3e76894671aa74)
+
+Caitlin, 2026-12-10: a search feature on the Syringe page to find
+specific chemicals. The chemical chooser (One chemical, and each
+chemical's list in Custom) now has a "Search chemicals" box under the
+group and A-Z. While it has text, the list is every chemical, from all
+the groups, whose name or number has the text in it (any case); the
+group box reads "All groups". Clearing it (its "x", or choosing a
+group) brings back the group's list. Enter picks the first match. Each
+chooser keeps its own search; a chemical's list in Custom opens with
+an empty search, ready to type in (the keyboard is put there once, as
+it opens).
+
+Developer aid: the director's "uitype TEXT" types into the kits and
+menus (its "type" goes to the hand's speech).
+
+Tested on ZH-FAM (headless, director): One chemical, "gluc" listed
+only 70 Glucose; cleared, the Drives list came back. In Custom, Add a
+chemical opened the list with the search box taking the keyboard;
+"sta" listed Starch, Prostaglandin, Histamine A and B. 79 unit tests
+pass.
+
+#### Menus and popups open over kits in their own windows
+
+[`5931562f`](https://github.com/DotairZee/zeetures/commit/5931562faff11dc6eb28c4603313e4cb160d6adf)
+
+Caitlin, 2026-12-10 (Windows, kits in their own windows): the File
+menu opened behind the Health Kit and the Creature's View. A menu
+always took its parent's viewport, the game window, which the OS shows
+under the kits' own windows. Now a menu, or a popup (a combo's list),
+in the game window that a kit's own window overlaps gets an OS window
+of its own, kept on top as popups already are; this extends the
+2026-12-02 rule for ordinary windows (Openc2eOverlappedByOwnViewport).
+
+NOT verified on a desktop: headless runs (SDL offscreen) make no OS
+windows for kits, so the case cannot be reached there, and ZH-FAM's
+only X display is in use. Built; 79 unit tests pass. To check with
+OPENC2E_WATCH_MENU=1 on a desktop with a kit over the menu bar.
+
+#### The view stays where it is when an object is added
+
+[`e28a3325`](https://github.com/DotairZee/zeetures/commit/e28a332573980445a3d8ac3819f2fccd9585ab3e)
+
+Caitlin, 2026-12-10: adding from the Agent Injector or the Health
+Kit's Doctor shelf sent the view to the incubator, even with "Into the
+hand" on. C2 COBs' install scripts end with SYS: CAMT (the view to the
+new object), and most put their object by the incubator. The view is
+now put back where it was after an install script moves it (unless it
+was following a creature). This also keeps the view still while a
+world's built-in additions are added at load.
+
+Tested on ZH-FAM (OPENC2E_TEST_INJECT=Cheese with Into the hand): the
+cheese's script moved the view to 4549,527 and it was put back; the
+hand held the cheese. 79 unit tests pass.
+
+#### Speech History lists only what you said, each line once
+
+[`dfb3f126`](https://github.com/DotairZee/zeetures/commit/dfb3f1269ac8cb8039e955bc4d778ad3e44bfacc)
+
+Caitlin, 2026-12-10: "Change 'speech history' to only what you've
+said. In C1 this feature was very useful to make sure you don't
+ctrl+S the wrong prompt on accident ... As it is, it has no real
+utility ... it is constantly changing." The list now keeps only the
+hand's lines, newest first, each once (said again, a line moves to
+the front). The box shows the newest, which is exactly what Say and
+Ctrl+S say again; choosing an older line brings it to the front, so it
+is the one said next (before, a picked line and Ctrl+S's line could
+differ).
+
+Also a developer aid for the next commit's menu fix:
+OPENC2E_WATCH_MENU says whether the open File menu is drawn in the
+game window or in an OS window of its own.
+
+Tested on ZH-FAM: the hand said hello, food, hello (OPENC2E_TEST_HAND_SAYS);
+the list read hello, food, with no creature lines. 79 unit tests pass.
+
+#### The hand tickles and slaps only the selected creature (Preferences)
+
+[`7b5716b6`](https://github.com/DotairZee/zeetures/commit/7b5716b6d0fbe5a6bccc59f486b574f7c2f7a776)
+
+Caitlin, 2026-12-10: "When switching between norns by clicking on
+them I don't want to accidentally praise or punish what they're
+doing." Preferences &gt; Creatures &gt; The hand: "Tickle and slap only the
+selected creature". Ticked, a click on a creature that is not selected
+selects it and nothing more (the hand presses, as on a select-only
+spot); a click on the selected one tickles or slaps as before. On
+unless unticked (the owner, 2026-12-10); unticked, as in Creatures 2.
+The push hand is unchanged.
+
+Developer aid: OPENC2E_WATCH_TOUCH prints each pat and slap a creature
+gets.
+
+Tested on ZH-FAM, Home, the grendel's slap spot clicked twice
+(OPENC2E_TEST_CLICK) with a norn selected first: ticked (the default),
+the first click selected it with no slap and the second slapped;
+unticked, both slapped. 79 unit tests pass.
+
+#### "Open this world at launch" in Preferences now takes effect
+
+[`8e4d5624`](https://github.com/DotairZee/zeetures/commit/8e4d5624e85ffc21f99ad96df61693b7c927df77)
+
+Caitlin, 2026-12-10: ticked in Koitopia v3 (and unticked in v1), v1
+still opened at launch. Since preferences moved into worlds
+(c1003b29, 2026-11-27), Preferences &gt; World wrote "default-world" into
+the open world's own settings.txt, but the launch reads it with no
+world open, from the shared settings.txt, where the world chooser's
+"Always open this world at launch" had put v1. It is now a machine
+setting (machineSetting), so both write and read the shared one, and a
+world taking its first copy of the shared settings no longer copies it
+in. Lines left in worlds' own files are ignored. The chooser's tooltip
+named a File menu item that is gone: it says Preferences &gt; World.
+
+Tested on ZH-FAM with the shared setting on KV1, ticking it in KV3
+through File &gt; Preferences &gt; World (director uiclicks), then a launch
+without --world: the 0.70 build wrote it to KV3's file and opened KV1;
+this build wrote the shared setting and opened KV3. 79 unit tests pass.
+
+#### Waved at while the hand holds something, a creature looks at that
+
+[`e90b7ce5`](https://github.com/DotairZee/zeetures/commit/e90b7ce5c8cf40a1d769cdd521c5ea43e1cf3da3)
+
+Caitlin, 2026-12-10: "if the hand is holding something when you grab
+its attention, instead of looking at you it looks at what you're
+holding". Waved at, a creature's attention was held on the hand; now
+it is held on what the hand carries, if anything (oldCreature::
+waveFocus; a creature the hand holds counts, but not itself), and on
+the hand again once it is put down. Its view shows that thing, the
+mind chooses among what it can do with it (heldCategory), the hand's
+words are about it (Language, and a strange name is taken for it in
+CreatureSpeech), and "look" at the held thing does not end the wave.
+
+Developer aid: OPENC2E_TEST_WAVE_HOLD="F G S" waves holding the
+nearest object of that kind.
+
+Tested on ZH-FAM, Home, same build, OPENC2E_TEST_WAVE=100,500,1 and
+the hand saying "food" at tick 350: holding food (2 6 2), all five
+creatures waved at attended category 6 (343 WAVE HOLDS lines, none the
+hand) and heard "food" as "what it looks at"; not holding, all attended
+the hand as before. 79 unit tests pass.
+
+#### Science Kit: no crash choosing a mixture after one of yours over the cap
+
+[`a544ffa5`](https://github.com/DotairZee/zeetures/commit/a544ffa5aa4c01f06e90b04796307712ae8af682)
+
+A playtester's two Windows crashes (0.70.3, 2026-12-10, the same place
+both times: access violation in mixtureTotal, ScienceKit.cpp:599, from
+SyringePage line 800). With the 255 cc cap on and one of your own
+mixtures over it selected, the Syringe page shows it scaled down, with
+"made with N cc" read from mine\[mix - mixes.size()\]. A click on one of
+the game's mixtures in the list changes mix during the same frame, so
+that line read mine\[\] at a negative index: heap memory read as a
+mixture (the dumps' registers held text). The mixture as made is now
+kept from the top of the page.
+
+Read from the dumps with the 0.70.3 nightly's windows-symbols PDB.
+Reproduced on ZH-FAM with libstdc++ bounds checks and the director's
+uiclick (a 400 cc mixture, then Liquid Food): the bounds check failed
+on that line. Fixed, the same clicks and a round trip pass, and the
+"made with 400 cc" note still shows. 79 unit tests pass.
 
 ## Version 0.71.0
 
