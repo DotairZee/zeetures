@@ -33,6 +33,13 @@ bool movable(const Agent* a);
 void grip(Agent* hand, Agent* a);
 // whether the hand holds a by its grip (then follow places it)
 bool gripped(const Agent* a);
+// How far into the floor a stood at home: its box's bottom below the floor
+// line of the room it stood in there (0 to 20 px; 0 when it stood on or above
+// the line). Many of the world's machines stand so, their pictures' feet on
+// the painted ground a little under the line (the incubator 10 px, the
+// doghouse 5); set down on the line itself they seemed to hover. So the
+// hand sets each down that much into the floor, wherever it goes.
+float restDepth(Agent* a);
 // a (and the pieces that go with it) to the hand's place
 void follow(Agent* hand, Agent* a);
 // the hand let go of a, now settled where it was put: its pieces join it

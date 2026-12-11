@@ -22,7 +22,9 @@
 #include "CompoundAgent.h"
 #include "SimpleAgent.h"
 #include "Engine.h"
+#include "Map.h"
 #include "PointerAgent.h" // (SettleWhereLetGo)
+#include "Room.h"
 #include "World.h"
 #include "caosValue.h"
 #include "common/devenv.h"
@@ -228,6 +230,20 @@ bool gripped(const Agent* a) {
 	return a && s_held.agent && s_held.agent.get() == a;
 }
 
+static bool homeOf(Agent* a, float& x, float& y); // (below)
+
+float restDepth(Agent* a) {
+	float hx, hy;
+	if (!a || !world.map || !homeOf(a, hx, hy))
+		return 0;
+	const float cx = hx + a->getWidth() / 2.0f, bottom = hy + a->getHeight();
+	std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1);
+	if (!r || r->floorpoints.empty())
+		return 0;
+	const float d = bottom - r->floorYatX(cx);
+	return d > 0 && d <= 20 ? d : 0;
+}
+
 static void placePieces(Agent* a) {
 	for (auto& p : s_pieces)
 		if (p.agent && !p.agent->isDying()) {
@@ -301,6 +317,22 @@ static Move* moveOf(const Agent* a) {
 		if (m.who && m.who.get() == a)
 			return &m;
 	return nullptr;
+}
+
+// where a stood before the hand first moved it (where it was taken from,
+// while the hand holds it for the first time; where it is, if never moved)
+static bool homeOf(Agent* a, float& x, float& y) {
+	if (const Move* m = moveOf(a)) {
+		x = m->home.x;
+		y = m->home.y;
+	} else if (gripped(a)) {
+		x = s_held.x;
+		y = s_held.y;
+	} else {
+		x = a->x;
+		y = a->y;
+	}
+	return true;
 }
 
 // its place in s_moves (made, with home where it stands, if new)

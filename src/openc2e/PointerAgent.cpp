@@ -162,9 +162,20 @@ void SettleWhereLetGo(Agent* held) {
 		// once, with physics or not, so its pieces go with it)
 		if (floory < held->y + h || fixed) {
 			held->moveTo(held->x, floory - h);
-			// (pushed up a little if it does not yet fit)
-			while (!held->validInRoomSystem() && held->y - floory + h < 50)
+			// (pushed up a little if it does not yet fit; not a fixed object
+			// that does not collide, which stands anywhere, as it did at home)
+			while ((!fixed || held->suffercollisions()) && !held->validInRoomSystem() && held->y - floory + h < 50)
 				held->moveTo(held->x, held->y - 1);
+			// and a fixed object, standing on the line, goes as far into the
+			// floor as it stood at home, so it does not seem to hover there
+			// (HandMovable::restDepth; a playtester, 2026-12-10, of the
+			// incubator and the medicine maker). Many stood so in a place
+			// the room map does not take whole, and stand so now.
+			if (fixed && held->y == floory - h && HandMovable::restDepth(held) > 0) {
+				held->moveTo(held->x, held->y + HandMovable::restDepth(held));
+				report("on the floor");
+				return;
+			}
 		}
 	}
 	if (held->validInRoomSystem()) {
