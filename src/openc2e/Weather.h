@@ -49,9 +49,9 @@ bool on();
 void setOn(bool on);
 
 // how many times a second the rain, hail, snow, dust and clouds move on
-// screen (Preferences > Display: 0, the default, every frame drawn; or 30,
-// 20, 15, 12 or 10, held still between; owner, 2026-12-01). Saved per world
-// as weather-frame-rate; OPENC2E_WEATHER_FPS=N overrides it
+// screen (Preferences > Display: 0, every frame drawn; or 30, the default
+// since 2026-12-11, 20, 15, 12 or 10, held still between; owner, 2026-12-01).
+// Saved per world as weather-frame-rate; OPENC2E_WEATHER_FPS=N overrides it
 int frameRate();
 void setFrameRate(int rate);
 

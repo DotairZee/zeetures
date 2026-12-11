@@ -1447,7 +1447,10 @@ static const int s_frameRates[] = {0, 30, 20, 15, 12, 10};
 int frameRate() {
 	if (s_frameRate < 0) {
 		const char* e = devenv("OPENC2E_WEATHER_FPS");
-		const int want = atoi(e ? e : readPlayerSetting("weather-frame-rate").c_str());
+		// (owner, 2026-12-11: 30 a second unless the world chose otherwise;
+		// a world that chose every frame saved 0 and keeps it)
+		const std::string saved = e ? std::string() : readPlayerSetting("weather-frame-rate");
+		const int want = e ? atoi(e) : saved.empty() ? 30 : atoi(saved.c_str());
 		s_frameRate = 0;
 		for (int ok : s_frameRates)
 			if (want == ok || (e && want > 0))

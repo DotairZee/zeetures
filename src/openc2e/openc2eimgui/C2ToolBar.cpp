@@ -88,7 +88,8 @@ static void writeFlag(const char* key, bool on) {
 }
 
 // Camera > Smooth Scrolling
-static bool s_smooth_scrolling = false;
+// (on unless the player turns it off: owner, 2026-12-11)
+static bool s_smooth_scrolling = true;
 
 panstyle UiPanStyle() {
 	return s_smooth_scrolling ? smoothscroll : jump;
@@ -2428,7 +2429,7 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("How often creatures move on screen: the game's own 5 poses a second, or smoothly between them.\nThe world's other objects change about 10 times a second.");
 				// (owner, 2026-12-01: the weather's motion beside the creatures')
-				static const std::pair<int, const char*> wrates[] = {{0, "Every frame (default)"}, {30, "30 per second"}, {20, "20 per second"},
+				static const std::pair<int, const char*> wrates[] = {{0, "Every frame"}, {30, "30 per second (default)"}, {20, "20 per second"},
 					{15, "15 per second"}, {12, "12 per second"}, {10, "10 per second (world pace)"}};
 				const int wnow = Weather::frameRate();
 				std::string wshown = fmt::format("{} per second", wnow);
