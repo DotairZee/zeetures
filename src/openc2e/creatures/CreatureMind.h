@@ -336,6 +336,14 @@ struct MindMoment {
 	bool surprise = false; // far better than it expected
 	bool hurt = false; // pain or injury rose
 };
+// What one finished action on a kind of thing did to each need it touched
+// (felt: told by the body, as a taste), for others to learn from: the hive
+// mind (phase 6, creatures/Hive.h) passes it to the hive's other members.
+struct MindLesson {
+	int category = -1, decision = 0;
+	std::array<float, 17> change{}; // each felt need's change, 0-1 scale
+	std::array<bool, 17> felt{};
+};
 struct MindOutput {
 	int attentionCategory = -1; // -1 = no change
 	int decision = -1; // -1 = no change; otherwise run creature event 16 + decision
@@ -372,6 +380,9 @@ struct MindOutput {
 	float curiositySatisfied = 0;
 	// actions just ended that are worth remembering (its dreams replay them)
 	std::vector<MindMoment> moments;
+	// actions on things just ended, with what each felt need did (a hive's
+	// members learn them: Hive.h)
+	std::vector<MindLesson> lessons;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -517,6 +528,11 @@ class CreatureMind {
 	// expects doing `decision` to a thing of `category` to do moves a little
 	// toward what it did then (each need's change, 0-1 scale), by `strength`
 	virtual void rehearse(int /*category*/, int /*decision*/, const std::array<float, 17>& /*change*/, float /*strength*/) {}
+	// a lesson of another member of its hive (phase 6, Hive.h), rehearsed
+	// as if it were its own at a share (`strength`, 0-1: the hive's reach
+	// and weight): what it expects doing that to that kind of thing to do
+	// moves toward what the other felt, tried or not; never counted as a try
+	virtual void hiveLearn(const MindLesson& /*lesson*/, float /*strength*/) {}
 };
 
 // Returns nullptr for an empty or unknown name.

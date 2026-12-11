@@ -19,6 +19,7 @@
 
 #include "SpritePart.h"
 #include "creatures/Experiments.h"
+#include "creatures/Hive.h"
 #include <set>
 #include <tuple>
 #include "Blackboard.h"
@@ -2434,6 +2435,7 @@ void oldCreature::tickMind() {
 	Language::tick(parentagent, this); // (the experimental language system: fading, sleep)
 	for (auto& m : out.moments)
 		Dreams::noteOutcome(this, m);
+	Hive::lessons(parentagent, this, out.lessons); // (its hive learns them too)
 	Dreams::tick(parentagent, this);
 	if (!out.say.empty()) {
 		creatureSays(parentagent, (int)stage, phraseFor(out.say, parentagent, this));

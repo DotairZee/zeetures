@@ -302,6 +302,29 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 			else
 				return fail("imprint takes first-seen, creature or hand and a strength, not " + f);
 		}
+	} else if (verb == "hive") {
+		// "hive NAME [near|world] [join kin|any|none] [WEIGHT]" (phase 6,
+		// 2026-12-11)
+		r.kind = Rule::Hive;
+		if (r.who.object)
+			return fail("objects have no minds to share");
+		if (!next(r.hive) || r.hive == "when" || number(r.hive) || r.hive == "near" || r.hive == "world" || r.hive == "join")
+			return fail("hive needs a name");
+		r.strength = 1.0f;
+		for (; i < tok.size() && tok[i] != "when"; i++) {
+			const std::string& f = tok[i];
+			if (f == "near" || f == "world")
+				r.hiveWorld = f == "world";
+			else if (f == "join") {
+				const std::string j = i + 1 < tok.size() ? tok[++i] : std::string();
+				if (j != "kin" && j != "any" && j != "none")
+					return fail("join takes kin, any or none");
+				r.hiveJoin = j == "kin" ? Rule::JOIN_KIN : j == "any" ? Rule::JOIN_ANY : Rule::JOIN_NONE;
+			} else if (number(f))
+				r.strength = std::clamp((float)atof(f.c_str()), 0.0f, 2.0f);
+			else
+				return fail("hive takes near or world, join and a weight, not " + f);
+		}
 	} else if (verb == "smell") {
 		if (r.who.object)
 			return fail("objects do not smell");
@@ -397,7 +420,7 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 		} else
 			return fail("smell needs chem, follow, avoid, bring or serve");
 	} else
-		return fail("expected emit, mark, smell, feel, mask, seasonal or imprint");
+		return fail("expected emit, mark, smell, feel, mask, seasonal, imprint or hive");
 	if (i < tok.size() && tok[i] == "when") {
 		for (i++; i < tok.size(); i++) {
 			if (tok[i] == "and")

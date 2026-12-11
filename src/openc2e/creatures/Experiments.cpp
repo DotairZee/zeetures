@@ -509,8 +509,14 @@ void release() {
 		// with "Pass down to its young" ticked, a baby she carries takes it too
 		if (ok && ch.inherit && ch.kind == ChangeKind::LIGHTNING && who->babymoniker != 0)
 			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({ch.key, ch.ticks, ""});
-		if (ok && ch.inherit && ch.kind == ChangeKind::RECIPE && who->babymoniker != 0)
-			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({"recipe:" + ch.key, ch.ticks, ch.options});
+		if (ok && ch.inherit && ch.kind == ChangeKind::RECIPE && who->babymoniker != 0) {
+			// (its options as given: a hive's name put in, so the baby joins her hive)
+			std::string options = ch.options;
+			for (auto& r : recipesOf(mon))
+				if (r.key == ch.key)
+					options = r.options;
+			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({"recipe:" + ch.key, ch.ticks, options});
+		}
 		if (watching())
 			fmt::print("* EXPERIMENTS: {} {}: {}\n", changeName(ch), ok ? "made" : "refused", what);
 	}
@@ -551,6 +557,32 @@ std::string origin(const std::string& key) {
 	return "recipe:" + key;
 }
 
+// a recipe whose rules name {hive} (the Hive mind, phase 6) keeps its
+// hive's name with its options ("hive=hive-K3BX"), so the members a kiss
+// brings in and the young it is passed down to share it
+bool namesHive(const Recipes::Recipe& rec) {
+	return std::any_of(rec.rules.begin(), rec.rules.end(), [](const std::string& l) { return l.find("{hive}") != std::string::npos; });
+}
+
+std::string hiveIn(const std::string& options) {
+	Recipes::Chosen c = Recipes::readChosen(options);
+	auto it = c.find("hive");
+	return it == c.end() ? std::string() : it->second;
+}
+
+// the recipe's rules for this creature, its options and hive put in
+std::string rulesOf(const Recipes::Recipe& rec, const std::string& options, const std::string& mon) {
+	std::string text = Recipes::expand(rec, Recipes::readChosen(options));
+	if (namesHive(rec)) {
+		std::string hive = hiveIn(options);
+		if (hive.empty())
+			hive = "hive-" + mon;
+		for (size_t at; (at = text.find("{hive}")) != std::string::npos;)
+			text.replace(at, 6, hive);
+	}
+	return text;
+}
+
 // its rules running (or not)
 void activate(const std::string& mon, RecipeOn& r) {
 	const Recipes::Recipe* rec = Recipes::find(r.key);
@@ -559,7 +591,7 @@ void activate(const std::string& mon, RecipeOn& r) {
 		return;
 	}
 	std::string errors;
-	Pheromones::addRuleSet(mon, origin(r.key), Recipes::expand(*rec, Recipes::readChosen(r.options)), &errors);
+	Pheromones::addRuleSet(mon, origin(r.key), rulesOf(*rec, r.options, mon), &errors);
 	r.on = true;
 	if (watching())
 		fmt::print("* EXPERIMENTS: {}'s {} running{}\n", mon, r.key, errors.empty() ? "" : " (with mistakes: " + errors + ")");
@@ -1414,10 +1446,23 @@ bool giveRecipe(const std::string& mon, const std::string& key, const std::strin
 		return fail("not alive");
 	if (ticks == 0)
 		ticks = Lightning::AN_HOUR;
+	// its hive (the Hive mind): the one named (a kiss, its parent's), else
+	// the one it is in already, else a new one of its own
+	std::string hive;
+	if (namesHive(*rec)) {
+		hive = hiveIn(options);
+		if (hive.empty())
+			hive = hiveOf(mon);
+		if (hive.empty())
+			hive = "hive-" + mon;
+	}
 	takeRecipe(mon, key); // (given again: the new options and time)
 	RecipeOn r;
 	r.key = key;
-	r.options = Recipes::writeChosen(Recipes::complete(*rec, Recipes::readChosen(options)));
+	Recipes::Chosen chosen = Recipes::complete(*rec, Recipes::readChosen(options));
+	if (!hive.empty())
+		chosen["hive"] = hive;
+	r.options = Recipes::writeChosen(chosen);
 	if (r.options == "-")
 		r.options.clear();
 	r.span = ticks < 0 ? ticks : 0;
@@ -1456,7 +1501,75 @@ std::string recipeTitle(const std::string& key, const std::string& options) {
 	if (!r)
 		return key;
 	std::string o = Recipes::describe(*r, Recipes::readChosen(options));
+	// whose hive (named for the creature that began it)
+	if (std::string hive = hiveIn(options); namesHive(*r) && hive.rfind("hive-", 0) == 0) {
+		std::string founder = hive.substr(5);
+		std::shared_ptr<Agent> a = world.history && world.history->hasMoniker(founder) ? world.history->getMoniker(founder).owner.lock() : nullptr;
+		std::string name = world.history && world.history->hasMoniker(founder) ? nameOf(a.get(), founder) : founder;
+		if (name.rfind("The ", 0) == 0)
+			name[0] = 't';
+		o = name + "'s hive" + (o.empty() ? "" : ", " + o);
+	}
 	return o.empty() ? r->name : r->name + " (" + o + ")";
+}
+
+std::string recipeRules(const std::string& key, const std::string& options, const std::string& moniker) {
+	const Recipes::Recipe* rec = Recipes::find(key);
+	if (!rec)
+		return "";
+	if (!namesHive(*rec) || !hiveIn(options).empty())
+		return rulesOf(*rec, options, moniker);
+	Recipes::Chosen chosen = Recipes::readChosen(options);
+	chosen["hive"] = hiveOf(moniker).empty() ? "hive-" + moniker : hiveOf(moniker);
+	return rulesOf(*rec, Recipes::writeChosen(chosen), moniker);
+}
+
+std::string hiveOf(const std::string& moniker) {
+	auto it = s_recipes.find(moniker);
+	if (it == s_recipes.end())
+		return "";
+	for (auto& r : it->second)
+		if (const Recipes::Recipe* rec = Recipes::find(r.key); rec && namesHive(*rec))
+			return hiveIn(r.options).empty() ? "hive-" + moniker : hiveIn(r.options);
+	return "";
+}
+
+bool joinHive(const std::string& joiner, const std::string& member, const std::string& hive, std::string* why) {
+	auto fail = [&](const char* w) {
+		if (why)
+			*why = w;
+		return false;
+	};
+	auto it = s_recipes.find(member);
+	if (joiner.empty() || joiner == member)
+		return fail("no one to join");
+	if (it == s_recipes.end())
+		return fail("its hive is not a recipe");
+	for (auto& r : it->second) {
+		const Recipes::Recipe* rec = Recipes::find(r.key);
+		if (!rec || !namesHive(*rec) || hiveOf(member) != hive)
+			continue;
+		// the recipe as the member has it: its options, its time left, and
+		// whether it is passed down
+		Recipes::Chosen chosen = Recipes::readChosen(r.options);
+		chosen["hive"] = hive;
+		const std::string key = r.key, options = Recipes::writeChosen(chosen);
+		const long ticks = r.ticksLeft();
+		const bool inherit = r.inherit;
+		std::string w;
+		if (!giveRecipe(joiner, key, options, ticks, inherit, &w))
+			return fail("refused");
+		if (why)
+			*why = w;
+		std::shared_ptr<Agent> m = world.history->hasMoniker(member) ? world.history->getMoniker(member).owner.lock() : nullptr;
+		std::string by = nameOf(m.get(), member);
+		if (by.rfind("The ", 0) == 0)
+			by[0] = 't';
+		// (life story; player-visible: British)
+		tellStory(joiner, "Joined a hive mind with a kiss from " + by);
+		return true;
+	}
+	return fail("its hive is not a recipe");
 }
 
 // Saved always (a world with these lines has its own count, not one seeded

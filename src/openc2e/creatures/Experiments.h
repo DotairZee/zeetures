@@ -146,6 +146,20 @@ bool takeRecipe(const std::string& moniker, const std::string& key);
 // the recipe and its options for the player: "Predator aura (faint, every creature)"
 std::string recipeTitle(const std::string& key, const std::string& options);
 
+// The Hive mind (phase 6; Hive.h): a recipe whose rules name {hive} keeps
+// its hive's name with its options ("hive=hive-K3BX", named for the one
+// that began it). Given in the Cryolab, it begins a hive of its own (or
+// keeps the one it is in); passed down, the young join their parent's;
+// a kiss gives it to another (joinHive). hiveOf: the hive its recipe puts
+// it in, or "".
+std::string hiveOf(const std::string& moniker);
+// the rules a recipe gives this creature (its options and hive put in;
+// {self} and {kin} left for RuleText::bind), as the Cryolab shows them
+std::string recipeRules(const std::string& key, const std::string& options, const std::string& moniker);
+// `joiner` joins `member`'s hive: given the recipe as `member` has it (its
+// options, its time left, its "pass down"); false and why if it cannot be
+bool joinHive(const std::string& joiner, const std::string& member, const std::string& hive, std::string* why = nullptr);
+
 // Imprinting (phase 5; Pheromones' "imprint" rule, RuleText.h): whom each
 // creature has imprinted on, by moniker: another creature's moniker, or
 // "hand" (the player's). Set at the first sight after the rule began to hold

@@ -376,6 +376,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Lightning.cpp
 	src/openc2e/creatures/Experiments.cpp
+	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/MealWatch.cpp
 	src/openc2e/creatures/Kinds.cpp
 	src/openc2e/creatures/Thoughts.cpp
@@ -500,6 +501,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MedicineTest.cpp
 	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/RecipesTest.cpp
+	src/openc2e/tests/HiveTest.cpp
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp

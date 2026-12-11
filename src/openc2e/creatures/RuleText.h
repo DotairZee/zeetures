@@ -29,6 +29,18 @@
 //                                             creature or the hand it sees
 //                                             once the rule holds, follows it,
 //                                             and is lonely without it)
+//   WHO hive NAME [near|world] [join kin|any|none] [WEIGHT] [when ...]
+//                                             (a member of the hive NAME: each
+//                                             finished action's outcome is
+//                                             learned by the other members,
+//                                             as from their own doing at a
+//                                             share, WEIGHT 0-2 (1); "near":
+//                                             falling off room to room as its
+//                                             scent does, "world": anywhere;
+//                                             "join": whom a kiss with a
+//                                             member brings into it: its own
+//                                             kind (the default), any kind,
+//                                             or none; Hive.h)
 // "tend": on reaching the scent's source, tickle it and bring it food or a
 // toy (its own kind's young, senile, ill or poisoned); "any-kind": of every
 // kind; "heal": its touch eases pain and may cure illness. With either, the
@@ -103,10 +115,10 @@ struct Who {
 struct Rule {
 	int line = 0;
 	Who who;
-	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint } kind = Emit;
+	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint, Hive } kind = Emit;
 	std::string scent; // (none for Feel and Seasonal)
 	bool ownTrail = false; // the scent is "own-trail": its own signature scent
-	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1
+	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1; Hive: the share
 	int chem = 0; // Chem, Feel
 	int drive = -1; // Follow/Avoid: the drive the urge serves, or -1
 	std::vector<int> felt; // Mark: the felt chemicals that set it off
@@ -118,6 +130,11 @@ struct Rule {
 	// serve emitter: the scent's giver is its master (Follow with serve)
 	bool serve = false, serveFollow = false, serveBring = false, serveGuard = false;
 	enum ImprintOn { EITHER, CREATURE, HAND } imprintOn = EITHER; // Imprint
+	// Hive (phase 6): the hive's name, whether it reaches the whole world
+	// (else as far as a member's scent), and whom a kiss brings in
+	std::string hive;
+	bool hiveWorld = false;
+	enum HiveJoin { JOIN_KIN, JOIN_ANY, JOIN_NONE } hiveJoin = JOIN_KIN;
 	std::vector<int> bring;
 	float dropAt = 0.5f;
 	bool evenOwn = false; // smelled even while it gives the scent off itself

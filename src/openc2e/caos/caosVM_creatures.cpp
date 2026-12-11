@@ -20,6 +20,7 @@
 #include "Engine.h"
 #include "common/devenv.h"
 #include "creatures/Experiments.h"
+#include "creatures/Hive.h"
 #include "MetaRoom.h"
 #include "Map.h"
 #include "AgentHelpers.h"
@@ -27,6 +28,7 @@
 #include "BirthPortrait.h"
 #include "WorldSave.h"
 #include "caosVM.h"
+#include "caosScript.h"
 #include "common/Random.h"
 #include "common/throw_ifnot.h"
 #include "creatures/Disease.h"
@@ -176,6 +178,14 @@ void c_STM_WRIT(caosVM* vm) {
 	s.source = vm->owner;
 	s.command = "STM# WRIT";
 	c->handleStimulus(s);
+
+	// C2: a kiss (the world's kiss scripts, 0 0 0 17 and 18, between two
+	// creatures of the other sex: the kisser is given stimulus 13, 14 or 45
+	// as the kiss lands; a tickle between the same sex sends STIM WRIT
+	// instead): a hive may take in the one kissed or the kisser (Hive.h)
+	if (engine.version == 2 && object.get() == vm->owner.get() && vm->currentscript && vm->currentscript->fmly == 0 && vm->currentscript->gnus == 0 &&
+		vm->currentscript->spcs == 0 && (vm->currentscript->scrp == 17 || vm->currentscript->scrp == 18) && vm->_it_ && getoldCreature(vm->_it_.get()))
+		Hive::kissed(vm->owner.get(), vm->_it_.get());
 }
 
 /**

@@ -121,7 +121,7 @@ std::vector<Channel> channels;
 std::vector<Rule> fileRules; // pheromones.txt's
 std::vector<RuleSet> ruleSets;
 std::vector<Rule> rules; // the file's and every rule set's, as run
-bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false;
+bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false;
 std::vector<PlaceEmission> placeEmissions;
 std::vector<PlaceEmission> weatherEmissions;
 std::vector<MarkOn> marks;
@@ -343,8 +343,9 @@ void rebuild() {
 			r.set = (int)i;
 			rules.push_back(r);
 		}
-	anySeasonal = anyMask = anyImprint = anyHeal = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = false;
 	for (auto& r : rules) {
+		anyHiveRule |= r.kind == Rule::Hive;
 		anySeasonal |= r.kind == Rule::Seasonal;
 		anyMask |= r.kind == Rule::Mask;
 		anyImprint |= r.kind == Rule::Imprint;
@@ -431,7 +432,7 @@ void loadText(const std::string& text) {
 	fileRules.clear();
 	ruleSets.clear();
 	rules.clear();
-	anySeasonal = anyMask = anyImprint = anyHeal = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = false;
 	marks.clear();
 	habit.clear();
 	emittedLast.clear();
@@ -1007,6 +1008,30 @@ float imprintFor(Agent* creature, oldCreature* c, int* on) {
 			return r.strength;
 		}
 	return 0;
+}
+
+bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
+	if (!loaded)
+		load();
+	if (!anyHiveRule || !creature || !c)
+		return false;
+	for (auto& r : rules)
+		if (r.kind == Rule::Hive && matches(r, creature, c) && holds(r.when, creature, c)) {
+			if (out) {
+				out->name = r.hive;
+				out->world = r.hiveWorld;
+				out->join = (int)r.hiveJoin;
+				out->weight = r.strength;
+			}
+			return true;
+		}
+	return false;
+}
+
+bool anyHive() {
+	if (!loaded)
+		load();
+	return anyHiveRule;
 }
 
 void setPlaceEmissions(const std::vector<PlaceEmission>& e) {

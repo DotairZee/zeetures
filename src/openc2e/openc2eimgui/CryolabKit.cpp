@@ -239,7 +239,7 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 		auto* ca = dynamic_cast<CreatureAgent*>(who);
 		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		std::string mon = oc ? world.history->findMoniker(oc->getGenome()) : std::string("{self}");
-		std::string text = RuleText::bind(Recipes::expand(r, chosen), mon, RuleText::kinWord(who ? who->genus : 1));
+		std::string text = RuleText::bind(Experiments::recipeRules(r.key, Recipes::writeChosen(chosen), mon), mon, RuleText::kinWord(who ? who->genus : 1));
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
 		ImGui::TextDisabled("%s", text.c_str());
 		ImGui::PopTextWrapPos();

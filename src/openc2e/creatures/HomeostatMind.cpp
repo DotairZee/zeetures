@@ -209,6 +209,13 @@ struct Params {
 	float watchShare = 1.0f / 3.0f;
 	float watchStranger = 0.35f; // one not of its family: this share of kin
 	std::array<float, 7> watchStage{1.0f, 1.0f, 0.8f, 0.6f, 0.45f, 0.35f, 0.25f}; // by the watcher's life stage
+	// The hive mind (phase 6, Hive.h): another member's finished action is
+	// learned as from its own doing at this share (times the hive's reach
+	// and weight), unseen, whatever its age: as if it had done it itself
+	// (at a half, members' expectations of a food they never ate moved no
+	// more than those of norns in a world without a hive, who see others
+	// eat it: 6 runs, 2026-12-11)
+	float hiveShare = 1.0f;
 	// pain, injury, fear and suffocation risen this much over watchHurtTicks
 	// in one room: others in sight see it hurt there
 	float watchHurtMin = 0.04f;
@@ -1245,6 +1252,8 @@ class HomeostatMind : public CreatureMind {
 		MindOutput out = tickChoose(p);
 		out.moments.swap(pendingMoments);
 		pendingMoments.clear();
+		out.lessons.swap(pendingLessons);
+		pendingLessons.clear();
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
 		out.curiositySatisfied = pendingCuriosity;
@@ -2153,6 +2162,32 @@ class HomeostatMind : public CreatureMind {
 				e.delta[i] += k * (change[i] - e.delta[i]);
 		if (dreamWatched())
 			fmt::print("[homeostat] REHEARSE {} {} ({:.2f})\n", category, actionName(decision), k);
+	}
+	// a lesson from another member of its hive (Hive.h): learned as from
+	// its own doing at a share (as one seen is: watchOthers), tried or not,
+	// and not counted as a try
+	void hiveLearn(const MindLesson& l, float strength) override {
+		if (strength <= 0.0f || l.category < 0)
+			return;
+		const float w = prm.hiveShare * std::min(strength, 2.0f);
+		Expectation& e = expectation(l.category, l.decision);
+		float before = 0, after = 0;
+		int shown = -1;
+		for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+			if (l.felt[i]) {
+				const float was = e.delta[i];
+				e.delta[i] += std::min(1.0f, w * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (l.change[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning)) *
+							  (l.change[i] - e.delta[i]);
+				if (shown < 0 || std::fabs(l.change[i]) > std::fabs(l.change[shown])) {
+					shown = i;
+					before = was;
+					after = e.delta[i];
+				}
+			}
+		static const bool watch = devenv("OPENC2E_WATCH_HIVE") != nullptr;
+		if (watch && shown >= 0)
+			fmt::print("[homeostat] HIVE LEARN {} on category {}: expects {} {:+.3f} -> {:+.3f} (felt {:+.3f}, share {:.2f}, tried {})\n", actionName(l.decision), l.category,
+				DRIVE_NAMES[shown], before, after, l.change[shown], w, e.count);
 	}
 	float expectedChange(int category, int decision, int drive) const override {
 		auto it = expectations.find((category + 1) * 64 + decision);
@@ -4709,6 +4744,7 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::vector<std::string> pendingThought; // from the end of an episode (a surprise)
 	std::vector<MindMoment> pendingMoments; // from the end of an episode (its dreams)
+	std::vector<MindLesson> pendingLessons; // from the end of an episode on a thing (its hive)
 	std::string pendingThoughtKey;
 	// What it is thinking as it starts something new: why it chose it.
 	void thinkAbout(const MindPerception& p, const Candidate& c, MindOutput& out) {
@@ -6560,6 +6596,20 @@ class HomeostatMind : public CreatureMind {
 						dm.delta[i] = std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i];
 					}
 				demoBoard().post(std::move(dm));
+			}
+			// and its hive, if it has one, learns it too (Hive.h)
+			if (current.category >= 0 && std::any_of(feltAny.begin(), feltAny.end(), [](bool f) { return f; })) {
+				MindLesson ls;
+				ls.category = current.category;
+				ls.decision = current.decision;
+				for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+					if (feltAny[i]) {
+						ls.felt[i] = true;
+						ls.change[i] = std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i];
+					}
+				pendingLessons.push_back(ls);
+				while (pendingLessons.size() > 4)
+					pendingLessons.erase(pendingLessons.begin());
 			}
 			// and from the particular creature acted on
 			if (!current.who.empty() && current.target) {
