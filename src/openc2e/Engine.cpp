@@ -2151,7 +2151,10 @@ static void runDirector() {
 			float ux, uy;
 			if (l >> ux >> uy) {
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
-				ImGui::GetIO().AddMousePosEvent(ux / fb, uy / fb);
+				// (with kits in their own windows the pointer is in desktop
+				// coordinates: the game window's own corner is added)
+				const ImVec2 corner = (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
+				ImGui::GetIO().AddMousePosEvent(corner.x + ux / fb, corner.y + uy / fb);
 				ImGui::GetIO().AddMouseButtonEvent(0, true);
 				ImGui::GetIO().AddMouseButtonEvent(0, false);
 				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());

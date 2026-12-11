@@ -599,6 +599,10 @@ static bool ImGui_ImplSDL3_Init(SDL_Window* window, SDL_Renderer* renderer, void
     // SDL on Linux/OSX doesn't report events for unfocused windows (see https://github.com/ocornut/imgui/issues/4960)
     // We will use 'MouseCanReportHoveredViewport' to set 'ImGuiBackendFlags_HasMouseHoveredViewport' dynamically each frame.
     bd->MouseCanUseGlobalState = mouse_can_use_global_state;
+    // (openc2e: a scripted test run (OPENC2E_DIRECTOR) drives the pointer
+    // itself: the system pointer, read each frame, would move it back)
+    if (SDL_getenv("OPENC2E_DIRECTOR"))
+        bd->MouseCanUseGlobalState = false;
 #ifndef __APPLE__
     bd->MouseCanReportHoveredViewport = bd->MouseCanUseGlobalState;
 #else
