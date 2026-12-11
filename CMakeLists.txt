@@ -441,6 +441,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/GraveyardKit.cpp
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
+	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
 	src/openc2e/openc2eimgui/TipOfTheDay.cpp
 	src/openc2e/openc2eimgui/Updater.cpp
@@ -565,6 +566,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/hatchery/nests.txt
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png
+	${SRC}/data/toolbar/cryolab.png
 	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
 	${SRC}/data/help/tips.txt

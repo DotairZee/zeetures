@@ -1050,6 +1050,28 @@ Swimmers drown if they cannot get out, so there are ways out everywhere. The sub
 
 New walkways, bridges, and railings join places that were cut off, and close ledges that creatures fell from. Some were inspired by the Plato Project (JayD) and the Walls and Bridges Pack (Helen and NORNGod); none of their files are used.
 
+## The cryo cabinet
+@hidden-until cryolab
+
+The tall cabinet on the domed lab's floor, beside the glass lift. It sleeps until the Cryolab wakes in a world: after twenty-five splices in the gene lab with two creatures each, or once lightning has raised the dead. Then its door opens, and it shows a snowflake on its little screen.
+
+### Freezing a creature
+
+- **Put a grown creature in** with the hand: let go of it over the open cabinet. Adults, the old, and the senile go in; babies, children, adolescents, and youths are set down beside it. A body may go in too, to be raised from the dead.
+- **Click the cabinet** to shut its door and freeze the creature. It stands still, facing you, its eyes closed, pale and blue with cold. The reader beside the cabinet shows what kind it is.
+- **The lab needs its power** on, and the hand cannot take a frozen creature out.
+
+### While it is frozen
+
+Its life goes on at a tenth of its pace: it ages, and its body works, ten times more slowly. Its mind waits, and an egg she carries waits with her. Others cannot see, hear, or smell it. Click the frozen cabinet, or the snowflake on the toolbar, to open the [[Cryolab]] and choose what to change.
+
+### Thawing
+
+- **Slowly** is safe, but takes longer.
+- **Quickly** is fast but hard on the heart: a pain, perhaps a faint, and an ache for a few minutes after. Sitting in the sauna eases the ache.
+- **Strain:** every change strains a frozen body, and the reader's heart trace races while one is made. Too much strain, and it is knocked out when it thaws.
+- **The cold lingers:** it stays blue for a while, and shivers. After a long stay (more than a game day) it takes longer to warm up.
+
 # The kits
 
 ## About the kits
@@ -1386,6 +1408,29 @@ The pinned rooms over the last quarter of an hour, with what each is now and how
 What any object does to creatures, read from its own scripts. Click **Choose an object**, then click the object in the world (it is outlined as the pointer passes over it), or pick one up with the hand, or click a kind on the Census page. It shows the object's picture, whether it is food, poisonous, or medicine, and, for each thing done to it (eaten, pushed, pulled, hit, picked up, dropped, or as time passes), the chemicals it gives and how much. A line beneath says when they go to others who hear, see, or touch it, or come only at some stages (a fruit only when ripe, say). What each chemical does is in [[Chemicals]].
 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
+
+## Cryolab
+@hidden-until cryolab
+
+Changes for the creature frozen in the cryo cabinet. It opens only while a creature is frozen there: click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open). Every change waits for the thaw, and is made as the creature comes out.
+
+### Choosing a change
+
+- **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding. Rest the pointer on one to read what it does.
+- **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when it dies; forever stays even if it is raised from the dead. Some changes happen once, and have no length.
+- **Pass down to its young:** its babies are born with it too, and theirs, every generation after, whether bred, spliced, or remade by the Metamorph Device. Off unless you tick it. An egg she carries while frozen takes it as well.
+- **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
+
+### More changes
+
+- **Random zap:** lightning's own odds, rolled at once, and the result shown: now and then a gift, sometimes something strange, most often only the jolt.
+- **Repair organs:** every damaged organ made whole again.
+- **Raise from the dead,** for a body: it is raised as Frankenstein's creature once it is out of the cabinet, and only then can it take other changes.
+- **In force now** lists what it already has, with **Undo** to take one away at the thaw.
+
+### The strain, and the thaw
+
+The bar shows how much the changes waiting will strain it; at its red end the creature is knocked out when it thaws, and a quick thaw adds to it. **Thaw slowly** or **Thaw quickly** lets it out. See [[The cryo cabinet]].
 
 # Add-ons
 

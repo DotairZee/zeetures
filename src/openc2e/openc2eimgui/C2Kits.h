@@ -7,6 +7,8 @@
 // minimized, and where they sit, is kept between sessions (kits.ini in the
 // user data folder).
 
+#include "common/backend/BackendTexture.h"
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -20,6 +22,14 @@ std::string KitGivenName(Agent* a);
 
 // Kit ids: "health", "science", "breeders", "owners", "observation".
 bool IsC2KitAvailable(const char* id);
+// The Cryolab's: whether it is unlocked in this world (its toolbar button
+// and menu item show), and its snowflake (our own art, data/toolbar)
+bool IsCryolabUnlocked();
+Texture CryolabIcon();
+// the Cryolab's toolbar button asks for a highlight once it is unlocked
+// (until clicked, or for two minutes)
+bool CryolabHighlighted();
+void CryolabHighlightSeen();
 void OpenC2Kit(const char* id);
 void ToggleC2Kit(const char* id); // the toolbar's: closes a kit open and showing
 // closes every kit (the trailer director)

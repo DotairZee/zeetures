@@ -1,5 +1,6 @@
 #include <cfloat>
 #include "common/devenv.h"
+#include "creatures/Experiments.h"
 #include "C2ToolBar.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
@@ -613,6 +614,11 @@ static bool s_set_aside_was_paused = false;
 			OpenC2Kit("chronicles");
 		if (ImGui::MenuItem("Ecology Kit", nullptr, false, IsC2KitAvailable("ecology")))
 			OpenC2Kit("ecology");
+		if (IsCryolabUnlocked()) {
+			ImGui::Separator();
+			if (ImGui::MenuItem("Cryolab", nullptr, false, IsC2KitAvailable("cryolab")))
+				OpenC2Kit("cryolab");
+		}
 		ImGui::EndMenu();
 	}
 	// the Creatures menu stops short of the screen's foot and scrolls
@@ -1601,6 +1607,37 @@ void DrawC2Toolbar() {
 			ToggleC2Kit("ecology");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
+		// a group of its own, once the Cryolab is unlocked in this world
+		// (owner, 2026-12-11): its snowflake, ringed for a while when it
+		// first unlocks, and usable only while a creature is frozen
+		if (IsCryolabUnlocked()) {
+			ImGui::Separator();
+			Texture snow = CryolabIcon();
+			bool can = IsC2KitAvailable("cryolab");
+			bool clicked = snow ? ToolButton(TextureRect{snow, 0, 0, 22, 21}, can, "Cryolab") : ImGui::Button("Cryolab");
+			ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
+			if (clicked) {
+				CryolabHighlightSeen();
+				ToggleC2Kit("cryolab");
+			}
+			if (CryolabHighlighted()) {
+				// (a pulsing ring of ice blue)
+				float t = (float)ImGui::GetTime();
+				float glow = 0.75f + 0.25f * std::sin(t * 4.0f);
+				ImDrawList* dl = ImGui::GetForegroundDrawList();
+				dl->AddRect(mn - ImVec2(2, 2), mx + ImVec2(2, 2), IM_COL32(120, 225, 255, (int)(255 * glow)), 4, 0, 3.0f);
+				dl->AddRect(mn - ImVec2(5, 5), mx + ImVec2(5, 5), IM_COL32(120, 225, 255, (int)(150 * glow)), 6, 0, 2.0f);
+				dl->AddRect(mn - ImVec2(8, 8), mx + ImVec2(8, 8), IM_COL32(120, 225, 255, (int)(70 * glow)), 8, 0, 2.0f);
+			}
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+				CryolabHighlightSeen();
+				auto p = Experiments::pod();
+				ImGuiUtils::SetTooltip("%s", can ? "Cryolab: change the creature frozen in the cryo cabinet, then thaw it"
+												 : p == Experiments::Pod::LOADED || p == Experiments::Pod::CLOSING
+													 ? "Cryolab: opens once the creature in the cryo cabinet is frozen (click the cabinet)"
+													 : "Cryolab: put a grown creature in the cryo cabinet in the domed lab with the hand, then click the cabinet to freeze it");
+			}
+		}
 		};
 		auto bandFavourites = [&] {
 
@@ -1935,6 +1972,7 @@ const std::vector<ActionDef>& actionDefs() {
 		{"observation", "Kits", "Observation Kit", [] { openKit("observation"); }},
 		{"chronicles", "Kits", "Chronicles Kit", [] { openKit("chronicles"); }},
 		{"ecology", "Kits", "Ecology Kit", [] { openKit("ecology"); }},
+		{"cryolab", "Kits", "Cryolab", [] { openKit("cryolab"); }},
 	};
 	return defs;
 }

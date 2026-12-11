@@ -14,6 +14,8 @@
 // Player-visible: British spelling.
 
 #include "HelpWindow.h"
+#include "creatures/Experiments.h"
+#include "Engine.h"
 #include "ImGuiUtils.h"
 
 #include "EmbeddedFiles.h"
@@ -46,9 +48,17 @@ struct Topic {
 	std::string group;
 	std::vector<Line> lines;
 	std::string plain; // its whole text, lower case, for the search
+	// "@hidden-until cryolab" under its title: not shown (in the list, the
+	// search, links, or the arrows) until the Cryolab is unlocked in the
+	// world open (Experiments.h)
+	std::string hiddenUntil;
 };
 
 std::vector<Topic> s_topics;
+
+bool hidden(const Topic& t) {
+	return t.hiddenUntil == "cryolab" && !(engine.version == 2 && Experiments::unlocked());
+}
 
 int findTopic(const std::string& title) {
 	for (size_t i = 0; i < s_topics.size(); i++)
@@ -112,6 +122,8 @@ void load() {
 			line.pop_back();
 		if (line.rfind("## ", 0) == 0) {
 			s_topics.push_back({line.substr(3), group, {}, {}});
+		} else if (line.rfind("@hidden-until ", 0) == 0 && !s_topics.empty()) {
+			s_topics.back().hiddenUntil = line.substr(14);
 		} else if (line.rfind("# ", 0) == 0)
 			group = line.substr(2);
 		else if (!line.empty() && !s_topics.empty())
@@ -147,7 +159,7 @@ int s_in_list = 0; // the topic the list was last scrolled to
 char s_search[64] = "";
 
 void goTo(int topic) {
-	if (topic < 0 || topic >= (int)s_topics.size() || topic == s_topic)
+	if (topic < 0 || topic >= (int)s_topics.size() || topic == s_topic || hidden(s_topics[topic]))
 		return;
 	s_back.push_back(s_topic);
 	s_topic = topic;
@@ -366,6 +378,8 @@ void DrawHelpWindow() {
 	}
 	const std::vector<std::string> words = searchWords();
 	auto matches = [&](const Topic& t) {
+		if (hidden(t))
+			return false;
 		for (auto& w : words)
 			if (t.plain.find(w) == std::string::npos)
 				return false;
@@ -440,16 +454,22 @@ void DrawHelpWindow() {
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("The topic before");
 	ImGui::SameLine();
-	ImGui::BeginDisabled(s_topic == 0);
+	// (stepping over topics not shown yet)
+	int above = s_topic - 1, below = s_topic + 1;
+	while (above >= 0 && hidden(s_topics[above]))
+		above--;
+	while (below < (int)s_topics.size() && hidden(s_topics[below]))
+		below++;
+	ImGui::BeginDisabled(above < 0);
 	if (ImGui::ArrowButton("##previous", ImGuiDir_Left))
-		goTo(s_topic - 1);
+		goTo(above);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("The topic above this in the list");
 	ImGui::EndDisabled();
 	ImGui::SameLine(0, 2);
-	ImGui::BeginDisabled(s_topic + 1 >= (int)s_topics.size());
+	ImGui::BeginDisabled(below >= (int)s_topics.size());
 	if (ImGui::ArrowButton("##next", ImGuiDir_Right))
-		goTo(s_topic + 1);
+		goTo(below);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("The topic below this in the list");
 	ImGui::EndDisabled();

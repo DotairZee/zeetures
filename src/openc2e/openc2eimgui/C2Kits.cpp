@@ -1,4 +1,8 @@
 #include "C2Kits.h"
+#include "fileformats/pngImage.h"
+#include "common/io/SpanReader.h"
+#include "EmbeddedFiles.h"
+#include "creatures/Experiments.h"
 #include "ImGuiUtils.h"
 #include "madeart/MadeArt.h"
 #include "common/devenv.h"
@@ -78,6 +82,8 @@ static const KitDef s_kits[] = {
 	{"graveyard", "Graveyard Kit", "Graveyard", 9, DrawGraveyardKit},
 	{"mind", "Mind Kit", "Mind", 12, DrawMindKit},
 	{"ecology", "Ecology Kit", "Ecology", 1, DrawEcologyKit},
+	// (its own snowflake, not one of the game's pictures: -1)
+	{"cryolab", "Cryolab", "Cryolab", -1, DrawCryolabKit},
 };
 
 struct KitState {
@@ -110,8 +116,55 @@ static const KitDef* findKit(const char* id) {
 	return nullptr;
 }
 
+// the Cryolab opens only while a creature is frozen in the cryo cabinet
+// (thawing and opening included: owner, 2026-12-11)
+static bool cryolabOpenable() {
+	auto p = Experiments::pod();
+	return Experiments::unlocked() && p != Experiments::Pod::EMPTY && p != Experiments::Pod::LOADED && p != Experiments::Pod::CLOSING;
+}
+
 bool IsC2KitAvailable(const char* id) {
+	if (engine.version == 2 && std::strcmp(id, "cryolab") == 0)
+		return cryolabOpenable();
 	return engine.version == 2 && findKit(id) != nullptr;
+}
+
+bool IsCryolabUnlocked() {
+	return engine.version == 2 && Experiments::unlocked();
+}
+
+Texture CryolabIcon() {
+	static Texture t;
+	static bool tried = false;
+	if (!tried) {
+		tried = true;
+		auto bytes = EmbeddedFile("cryolab.png");
+		try {
+			if (!bytes.empty()) {
+				SpanReader r(bytes);
+				auto images = ReadPngFile(r);
+				if (!images.empty())
+					t = get_backend()->createTextureFromImage(images[0]);
+			}
+		} catch (std::exception& e) {
+			fmt::print("* Cryolab: its toolbar picture: {}\n", e.what());
+		}
+	}
+	return t;
+}
+
+// the highlight round the snowflake once the Cryolab unlocks: until it is
+// clicked, or for two minutes (real time)
+static uint32_t s_cryolabHighlightUntil = 0;
+
+bool CryolabHighlighted() {
+	if (Experiments::takeHighlightRequest())
+		s_cryolabHighlightUntil = engine.get_ticks_msec() + 120000;
+	return s_cryolabHighlightUntil && engine.get_ticks_msec() < s_cryolabHighlightUntil;
+}
+
+void CryolabHighlightSeen() {
+	s_cryolabHighlightUntil = 0;
 }
 
 void CloseC2Kits() {
@@ -120,7 +173,7 @@ void CloseC2Kits() {
 }
 
 void OpenC2Kit(const char* id) {
-	if (!findKit(id))
+	if (!findKit(id) || (std::strcmp(id, "cryolab") == 0 && !cryolabOpenable()))
 		return;
 	auto& st = s_state[id];
 	st.open = true;
@@ -132,7 +185,7 @@ void OpenC2Kit(const char* id) {
 // the toolbar's buttons (owner, 2026-11-24): a kit open and showing is
 // closed; otherwise opened (or brought back from the status bar)
 void ToggleC2Kit(const char* id) {
-	if (!findKit(id))
+	if (!findKit(id) || (std::strcmp(id, "cryolab") == 0 && !cryolabOpenable()))
 		return;
 	auto& st = s_state[id];
 	if (st.open && !st.minimized) {
@@ -1518,6 +1571,11 @@ static Texture appletIcons() {
 }
 
 static void drawAppletIcon(int icon, ImVec2 p, float size) {
+	if (icon < 0) { // (the Cryolab's snowflake)
+		if (Texture s = CryolabIcon())
+			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
+		return;
+	}
 	Texture t = appletIcons();
 	if (!t)
 		return;
@@ -1592,8 +1650,19 @@ void DrawC2Kits() {
 	KitAlarmsTick();
 	EcologyKitTick();
 	BreedPacksTick();
+	// a click on the frozen cryo cabinet opens the Cryolab
+	static bool s_opener = false;
+	if (!s_opener) {
+		s_opener = true;
+		Experiments::setKitOpener([] { OpenC2Kit("cryolab"); });
+	}
 	for (auto& k : s_kits) {
 		auto& st = s_state[k.id];
+		// (the Cryolab closes when its creature is let out)
+		if (st.open && std::strcmp(k.id, "cryolab") == 0 && !cryolabOpenable()) {
+			st.open = false;
+			ImGui::MarkIniSettingsDirty();
+		}
 		if (!st.open || st.minimized)
 			continue;
 		if (s_focus_next == k.id) {
