@@ -658,6 +658,18 @@ VERSIONS = [
      "Albia's submarine, cart, and rafts set riders down clear of them. C2's dinghy no longer sinks below the "
      "sea. On frozen seas, creatures can walk off the ice onto every dock. The snow haze no longer flickers "
      "gray while the view scrolls. The hand presses when a click only selects a creature."),
+    ("0.72.0", "86e915d5",
+     "Playtester fixes and requests. The Science Kit no longer crashes when you choose a game mixture after one "
+     "of your own over the 255 cc cap, and the Syringe's chemical lists have a search box. The Ecology Kit's "
+     "Analyse page names every plant, weed, and berry and lists what comes from each; Old Albia's death cap "
+     "gives glycotoxin again, and nuts now feed the creature that eats them. Honey pots set under a beehive "
+     "show full again. With \"Make all stationary objects movable\" on, moved machines keep their pieces, "
+     "stand on the floor instead of hovering, and go back exactly where they stood; Old Albia's stove and "
+     "shower stay put as scenery. Old Albia's carrots and potatoes stay in the ground. A creature waved at "
+     "while the hand holds something looks at that thing. A click that selects a creature no longer tickles or "
+     "slaps it (Preferences, on by default). \"Open this world at launch\" now takes effect. Speech History "
+     "lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups "
+     "open over kits in their own windows. The word list no longer flashes copies of the verb computer."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
