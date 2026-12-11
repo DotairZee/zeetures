@@ -670,6 +670,15 @@ VERSIONS = [
      "slaps it (Preferences, on by default). \"Open this world at launch\" now takes effect. Speech History "
      "lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups "
      "open over kits in their own windows. The word list no longer flashes copies of the verb computer. The domed lab's lift caller now stands left of the lift."),
+    ("0.73.0", "afe1ecbf",
+     "Playtester fixes. Frogs no longer flash \"obs0\" in the middle of the screen, a check left in by the "
+     "frog's makers. The Halloween pack's pumpkin pies, jack-o'-lanterns, skeletons, and devilish critters "
+     "appear once each instead of multiplying without end and holding the view, and a world they filled "
+     "calms down at its next load. The cage swing can be taken out of the world. Objects put into the hand "
+     "from the Agent Injector are set down on the floor when let go instead of hanging in the air. Added "
+     "without \"Into the hand\", the view goes to the new object; one with a place of its own says so. "
+     "Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth "
+     "scrolling is on unless a world chose otherwise."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
