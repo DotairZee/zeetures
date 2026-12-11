@@ -300,7 +300,11 @@ scrp 2 6 459 5
 endm
 
 * ---- allotment potatoes (MuppetBoy): the plants grow, then sow potatoes
-* at their foot, up to five a plant; a potato ripens and can be dug up
+* at their foot, up to five a plant; a potato ripens and can be dug up.
+* Ripe in the ground it does not collide (3), so the engine does not set it
+* on the floor above, out of the soil, as it did Old Albia's carrots (the
+* owner, 2026-12-10: "give the potatoes the same fix"; ripe they were 195,
+* lifted 16-30 times a run); dug up, it falls and collides (195)
 
 scrp 2 4 460 9
   doif pose lt 5 setv var4 pose addv var4 1 pose var4 endi
@@ -316,9 +320,10 @@ scrp 2 4 460 9
 endm
 scrp 2 6 461 9
   doif pose lt 6 setv var0 pose rndv var1 0 2 addv var0 var1 doif var0 gt 6 setv var0 6 endi pose var0 endi
-  doif pose eq 6 setv attr 195 bhvr 0 112 pose 7 tick 0 endi
+  doif pose eq 6 setv attr 3 bhvr 0 112 pose 7 tick 0 endi
 endm
 scrp 2 6 461 4
+  setv attr 195
   doif pose gt 7 rndv var1 7 8 pose var1 endi
 endm
 scrp 2 6 461 5
