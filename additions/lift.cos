@@ -228,7 +228,7 @@ inst new: simp zlir 1 7 1610 0 setv cls2 2 1 146 setv attr 0 tran 1 0 pose 0 mvt
 * and on the two platforms standing behind the railings (behind creatures,
 * plane 1300), with the bits of railing that pass in front of them (2 1 144,
 * sprite zlrl, plane 1310, click-through)
-inst new: simp zlbt 2 0 1300 0 setv cls2 2 2 216 setv attr 4 bhvr 2 0 pose 0 mvto 4353 1469 slow
+inst new: simp zlbt 2 0 1300 0 setv cls2 2 2 216 setv attr 4 bhvr 2 0 pose 0 mvto 4207 1469 slow
 inst new: simp zlbt 2 0 1300 0 setv cls2 2 2 217 setv attr 4 bhvr 2 0 pose 0 mvto 4445 1664 slow
 inst new: simp zlbt 2 0 1300 0 setv cls2 2 2 218 setv attr 4 bhvr 2 0 pose 0 mvto 4145 1783 slow
 inst new: simp zlrl 2 0 1310 0 setv cls2 2 1 144 setv attr 0 tran 1 0 pose 0 mvto 4445 1664 slow
