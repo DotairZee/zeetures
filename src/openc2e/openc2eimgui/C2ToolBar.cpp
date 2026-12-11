@@ -424,6 +424,15 @@ static std::string s_set_aside_error;
 static bool s_set_aside_was_paused = false;
 
 	if (ImGui::BeginMenu("File")) {
+		// (developer aid: OPENC2E_WATCH_MENU says, once, whether the open
+		// menu is drawn in the game window or in an OS window of its own)
+		// (on its fifth frame open: its size is known from the first)
+		if (static int frames = 0; devenv("OPENC2E_WATCH_MENU") && ++frames == 5) {
+			int own = 0;
+			for (ImGuiViewport* v : ImGui::GetPlatformIO().Viewports)
+				own += v != ImGui::GetMainViewport();
+			fmt::print("* MENU File open: {} ({} other OS windows)\n", ImGui::GetWindowViewport() == ImGui::GetMainViewport() ? "in the game window" : "in a window of its own", own);
+		}
 		// worlds (C2 used a separate World Switcher; openc2e restarts into the chosen world)
 		if (ImGui::MenuItem("New World..."))
 			s_open_new_world = true;
@@ -1604,38 +1613,30 @@ void DrawC2Toolbar() {
 		ImGui::AlignTextToFramePadding();
 		ImGui::Text("Speech History:");
 		ImGui::SetNextItemWidth(150);
-		// what creatures and the hand said lately (newest first); pick a
-		// line and the lips button has the hand say it again. Until a line
-		// is picked the box shows the newest one as it is said (a player
-		// thought it never updated, 2026-11-30: it showed only a picked
-		// line, blank at first), and saying a picked line goes back to
-		// following the newest (the hand's own line, so Say repeats it).
-		static std::string s_line; // picked; empty: follow the newest
+		// what the hand said lately (newest first; only the hand's, as in
+		// C1: a playtester, 2026-12-10). The box shows the newest, which
+		// is what Say and Ctrl+S say again; picking an older line brings
+		// it to the front, so that one is said next.
 		const auto& hist = speechHistory();
-		auto whoSaid = [](const SpokenLine& h) -> std::string {
-			return !h.speaker ? "someone" : h.speaker.get() == (Agent*)world.hand() ? "You" : KitCreatureName(h.speaker.get());
-		};
-		std::string toSay = !s_line.empty() ? s_line : hist.empty() ? std::string() : hist.front().text;
-		std::string shown = !s_line.empty() ? s_line : hist.empty() ? std::string() : fmt::format("{}: {}", whoSaid(hist.front()), hist.front().text);
-		if (ImGui::BeginCombo("##Speech History:", shown.c_str())) {
+		std::string toSay = hist.empty() ? std::string() : hist.front().text;
+		std::string picked;
+		if (ImGui::BeginCombo("##Speech History:", toSay.c_str())) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
-			for (size_t i = 0; i < hist.size(); i++) {
-				const auto& h = hist[i];
-				if (ImGui::Selectable(fmt::format("{}: {}##{}", whoSaid(h), h.text, i).c_str(), false))
-					s_line = h.text;
-			}
+			for (size_t i = 0; i < hist.size(); i++)
+				if (ImGui::Selectable(fmt::format("{}##{}", hist[i].text, i).c_str(), i == 0))
+					picked = hist[i].text;
 			ImGui::EndCombo();
 		}
+		if (!picked.empty())
+			recordSpeech((Agent*)world.hand(), picked); // (to the front: said next)
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Speech History: what creatures and you said lately, the newest shown here as it is said; choose a line to say it again");
+			ImGuiUtils::SetTooltip("Speech History: what you said lately; the line shown is the one Say and Ctrl+S say again.\nChoose an older line to make it the one said next.");
 		// (as tall as the lists and the Places button, so the toolbar
 		// is no taller than they are; owner, 2026-11-23)
 		bool say = s_text_labels ? ToolButton(icon_say, !toSay.empty(), "Say") : ImageButtonFit(icon_say, !toSay.empty(), ImGui::GetFrameHeight());
-		if (say) {
+		if (say)
 			handSays(toSay);
-			s_line.clear();
-		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip("Say: the hand says the line shown again (creatures nearby hear it)");
 		ImGui::Separator();

@@ -174,8 +174,8 @@ void setAutosaveMinutes(int minutes);
 int populationLimit();
 void setPopulationLimit(int norns);
 
-// Speech History (the toolbar's list): the last things creatures and the
-// hand said, newest first.
+// Speech History (the toolbar's list): the last things the hand said,
+// newest first, each once (the newest is what Ctrl+S says again).
 struct SpokenLine {
 	AgentRef speaker; // a creature, or the hand
 	std::string text; // as shown

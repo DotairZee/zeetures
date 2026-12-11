@@ -1289,9 +1289,18 @@ const std::deque<SpokenLine>& speechHistory() {
 	return s_history;
 }
 
+// Only the hand's own lines (a playtester, 2026-12-10: as in C1, so the
+// line Ctrl+S says again can be checked first, "essential for teaching
+// norns"; with creatures' lines too, the box changed all the time with
+// several creatures about). A line said again moves to the front, once.
 void recordSpeech(Agent* speaker, const std::string& text) {
-	if (!speaker || text.empty())
+	if (!speaker || speaker != (Agent*)world.hand() || text.empty())
 		return;
+	for (auto it = s_history.begin(); it != s_history.end(); ++it)
+		if (it->text == text) {
+			s_history.erase(it);
+			break;
+		}
 	s_history.push_front({AgentRef(speaker), text, world.worldtickcount});
 	while (s_history.size() > 40)
 		s_history.pop_back();
@@ -1913,7 +1922,6 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 					Language::hearItemName(c, word, type, amount);
 		}
 	}
-	recordSpeech(creature, u.shown);
 	try {
 		creature->speak(u.spoken.empty() ? u.shown : u.spoken, voicePitch(stage) * Lightning::pitchFactor(creature), voicePace(stage));
 	} catch (std::exception&) {
