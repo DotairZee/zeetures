@@ -168,10 +168,21 @@ void DrawWordPicker() {
 	}
 	if (chosen >= 0) {
 		// one word before it, then a press from the computer itself: its own
-		// script steps on to the word (from -1 to 0 for the first) and does
-		// the rest; the presser's reward goes nowhere (not a creature)
-		b->var[0] = caosValue(chosen - 1);
-		b->queueScript(1, AgentRef(b));
+		// script steps on to the word and does the rest; the presser's reward
+		// goes nowhere (not a creature). Before the first word is the last
+		// (the scripts wrap after it), not -1: should anything else start a
+		// script on the computer before that press runs (a creature's pull,
+		// activate 2, the tick after a pick), the press is lost, and with -1
+		// in OBV0 its scripts drew its word display at base -3, which wraps
+		// to the computer's whole picture: a copy of it flashed down and
+		// right of it, every fourth frame, until a press stepped it on (a
+		// playtester, 2026-12-10)
+		b->var[0] = caosValue((chosen + n - 1) % n);
+		// (the press starts now, not from the queue at the end of the next
+		// tick, so its step runs first, before a pull in that tick takes its
+		// place: then the word the player chose was lost)
+		if (!b->fireScript(1, b, {}, {}))
+			b->queueScript(1, AgentRef(b));
 		if (devenv("OPENC2E_TEST_WORD_PICKER"))
 			fmt::print("* WORD PICKER chose {} \"{}\" on computer {}\n", chosen, b->wordTextAt((size_t)chosen), b->species);
 	}
