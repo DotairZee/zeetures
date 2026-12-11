@@ -40,6 +40,13 @@ bool gripped(const Agent* a);
 // doghouse 5); set down on the line itself they seemed to hover. So the
 // hand sets each down that much into the floor, wherever it goes.
 float restDepth(Agent* a);
+// Whether a, let go where it is, is close to where it stood before the hand
+// first moved it (home: x, y), within 24 px each way. Let go there, it goes
+// back exactly there: many of Old Albia's big machines stand where they
+// would not be set down otherwise (the computer on its counter, the
+// incubator and the projector in rooms that do not hold their whole box;
+// a playtester, 2026-12-10, could not put them back).
+bool nearHome(Agent* a, float& x, float& y);
 // a (and the pieces that go with it) to the hand's place
 void follow(Agent* hand, Agent* a);
 // the hand let go of a, now settled where it was put: its pieces join it

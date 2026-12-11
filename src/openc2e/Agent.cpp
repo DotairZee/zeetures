@@ -2080,7 +2080,11 @@ bool Agent::beDropped() {
 		}
 	}
 
-	if (engine.version > 1) {
+	// (not a fixed object the hand moved, HandMovable.h: the hand settles it
+	// itself, SettleWhereLetGo, back where it stood if let go there, which
+	// this moved off to the nearest place the room map takes its whole box;
+	// Old Albia's incubator went 340 px up; a playtester, 2026-12-10)
+	if (engine.version > 1 && !HandMovable::stationary(this)) {
 		// TODO: maybe think about this some more - does this belong here?
 		tryMoveToPlaceAround(x, y);
 	}

@@ -152,6 +152,17 @@ void SettleWhereLetGo(Agent* held) {
 		if (held->x != x0 || held->y != y0)
 			fmt::print("* The hand let go of {} at {:.0f},{:.0f}: set down {} at {:.0f},{:.0f}\n", held->identify(), x0, y0, how, held->x, held->y);
 	};
+	// a fixed object let go close to where it stood before the hand first
+	// moved it goes back exactly there (HandMovable::nearHome): Old Albia's
+	// computer, incubator and projector could not be put back (a
+	// playtester, 2026-12-10), the computer dropping from its counter to the
+	// floor below, the projector and incubator lifted far up out of rooms
+	// that do not take their whole box
+	if (float hx, hy; fixed && HandMovable::nearHome(held, hx, hy)) {
+		held->moveTo(hx, hy);
+		report("back where it stood");
+		return;
+	}
 	float bx = held->x + w / 2.0f;
 	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
 	if (!r)
@@ -164,15 +175,24 @@ void SettleWhereLetGo(Agent* held) {
 			held->moveTo(held->x, floory - h);
 			// (pushed up a little if it does not yet fit; not a fixed object
 			// that does not collide, which stands anywhere, as it did at home)
-			while ((!fixed || held->suffercollisions()) && !held->validInRoomSystem() && held->y - floory + h < 50)
+			// (by at most 50 px: it was held->y - floory + h, which only fell as
+			// it rose, so an object that never fit went up and up, through the
+			// room's ceiling into the one above: Old Albia's projector, 164 px)
+			while ((!fixed || held->suffercollisions()) && !held->validInRoomSystem() && floory - (held->y + h) < 50)
 				held->moveTo(held->x, held->y - 1);
-			// and a fixed object, standing on the line, goes as far into the
-			// floor as it stood at home, so it does not seem to hover there
-			// (HandMovable::restDepth; a playtester, 2026-12-10, of the
-			// incubator and the medicine maker). Many stood so in a place
-			// the room map does not take whole, and stand so now.
-			if (fixed && held->y == floory - h && HandMovable::restDepth(held) > 0) {
-				held->moveTo(held->x, held->y + HandMovable::restDepth(held));
+			// A fixed object stays on the floor it was let go over: where the
+			// room map does not take its whole box even a little higher (as
+			// at home, for many of them), on the line, and not at the nearest
+			// place that takes it, which for Old Albia's incubator was 340 px
+			// up, out of its room (a playtester, 2026-12-10). On the line, it
+			// goes as far into the floor as it stood at home, so it does not
+			// seem to hover there (HandMovable::restDepth; the playtester, of
+			// the incubator and the medicine cabinet).
+			if (fixed) {
+				if (!held->validInRoomSystem())
+					held->moveTo(held->x, floory - h);
+				if (held->y == floory - h)
+					held->moveTo(held->x, held->y + HandMovable::restDepth(held));
 				report("on the floor");
 				return;
 			}

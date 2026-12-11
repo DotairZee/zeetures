@@ -244,6 +244,12 @@ float restDepth(Agent* a) {
 	return d > 0 && d <= 20 ? d : 0;
 }
 
+bool nearHome(Agent* a, float& x, float& y) {
+	if (!a || !homeOf(a, x, y))
+		return false;
+	return std::fabs(a->x - x) <= 24.0f && std::fabs(a->y - y) <= 24.0f;
+}
+
 static void placePieces(Agent* a) {
 	for (auto& p : s_pieces)
 		if (p.agent && !p.agent->isDying()) {
