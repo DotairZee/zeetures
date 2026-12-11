@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1128 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1129 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.72.0](#version-0720): 22 commits, 10 December 2026 to 11 December 2026
+- [0.72.0](#version-0720): 23 commits, 10 December 2026 to 11 December 2026
 - [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
 - [0.70.3](#version-0703): 3 commits, 9 December 2026
 - [0.70.2](#version-0702): 3 commits, 9 December 2026
@@ -181,9 +181,22 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Version 0.72.0
 
-Playtester fixes and requests. The Science Kit no longer crashes when you choose a game mixture after one of your own over the 255 cc cap, and the Syringe's chemical lists have a search box. The Ecology Kit's Analyse page names every plant, weed, and berry and lists what comes from each; Old Albia's death cap gives glycotoxin again, and nuts now feed the creature that eats them. Honey pots set under a beehive show full again. With "Make all stationary objects movable" on, moved machines keep their pieces, stand on the floor instead of hovering, and go back exactly where they stood; Old Albia's stove and shower stay put as scenery. Old Albia's carrots and potatoes stay in the ground. A creature waved at while the hand holds something looks at that thing. A click that selects a creature no longer tickles or slaps it (Preferences, on by default). "Open this world at launch" now takes effect. Speech History lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups open over kits in their own windows. The word list no longer flashes copies of the verb computer.
+Playtester fixes and requests. The Science Kit no longer crashes when you choose a game mixture after one of your own over the 255 cc cap, and the Syringe's chemical lists have a search box. The Ecology Kit's Analyse page names every plant, weed, and berry and lists what comes from each; Old Albia's death cap gives glycotoxin again, and nuts now feed the creature that eats them. Honey pots set under a beehive show full again. With "Make all stationary objects movable" on, moved machines keep their pieces, stand on the floor instead of hovering, and go back exactly where they stood; Old Albia's stove and shower stay put as scenery. Old Albia's carrots and potatoes stay in the ground. A creature waved at while the hand holds something looks at that thing. A click that selects a creature no longer tickles or slaps it (Preferences, on by default). "Open this world at launch" now takes effect. Speech History lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups open over kits in their own windows. The word list no longer flashes copies of the verb computer. The domed lab's lift caller now stands left of the lift.
 
 ### 11 December 2026
+
+#### Domed lab: the lab-floor lift caller moves to the lift's left
+
+[`ae3f0c8a`](https://github.com/DotairZee/zeetures/commit/ae3f0c8aa4a35c61f75d315f8a03c70601960d62)
+
+Owner, 2026-12-11: the glass lift's caller on the lab floor (2 2 216)
+stood right of the lift, where the experimentation chamber's pod is to
+go; it now stands left of the lift (x 4353 to 4207), in front of the
+gauge cabinet. lift.cos remakes the callers at each load, so existing
+worlds get the new place.
+
+Tested on ZH-FAM (copy of Home): the caller is at 4207,1469 and shows
+left of the lift shaft.
 
 #### Version 0.72.0
 
