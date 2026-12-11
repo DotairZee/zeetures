@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1095 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1106 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
 - [0.70.3](#version-0703): 3 commits, 9 December 2026
 - [0.70.2](#version-0702): 3 commits, 9 December 2026
 - [0.70.1](#version-0701): 2 commits, 9 December 2026
@@ -176,6 +177,203 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.71.0
+
+Curiosity: a bored creature is now drawn to rooms it knows of on other floors and to lifts it has never ridden, takes the ride that lands nearest where it is going, and keeps to one goal. A first visit to a room, or a first sight of a kind of thing, eases boredom. In test worlds norns went down to Old Albia about two and a half times as often. Creatures also learn a lift ride by watching another take it. Old Albia gains fourteen objects by the Creatures 1 community, from the Eem Foo archive, credited to their makers: a joke book, a saxophone, a punchbag, a cheese tray, underground mushrooms, water pumps, a pear tree, potatoes, a fern, hunny carrots, colorful mushrooms, bats, ornamental fish, and goldfish. Old Albia's submarine, cart, and rafts set riders down clear of them. C2's dinghy no longer sinks below the sea. On frozen seas, creatures can walk off the ice onto every dock. The snow haze no longer flickers gray while the view scrolls. The hand presses when a click only selects a creature.
+
+### 10 December 2026
+
+#### Version 0.71.0
+
+[`5a9de769`](https://github.com/DotairZee/zeetures/commit/5a9de76930c5f233cca3781f63ebdfe6be94cdbf)
+
+#### Curiosity finds the way down: rides aimed at the target, unridden lifts, a target kept
+
+[`f58ff9d3`](https://github.com/DotairZee/zeetures/commit/f58ff9d3c548ee405c395e287828b369e588ee86)
+
+A trip to another floor now takes the ride that lands nearest its target
+(and never a small drop on the same level), and tries an untried lift in
+sight when that is nearer the way. A lift with no ride learned from this
+floor, or whose rides land where the creature has never been, is itself
+something new to explore. The room on another floor a creature is already
+making for counts more than others, so it no longer switches every few
+ticks. (Measured before: norns making for Old Albia walked east off the
+shaft 239 times in 241.)
+
+#### Old Albia gains fourteen objects by the Creatures 1 community
+
+[`e2735b10`](https://github.com/DotairZee/zeetures/commit/e2735b1007fa92e48d71b56e1d84d7528f626f01)
+
+Owner's picks from the Eem Foo archive (eem.foo), ported from each maker's
+Creatures 1 COB into Old Albia (additions/c1-eemfoo.txt), at the COB's own
+place in C1's world, the C2 way: C2's object kinds so minds file them with
+their like, C1's effects in C2's chemicals (mapped by name), C2's eat
+script, C2's physics for what is carried.
+
+- Joke Book (2 13 450), by Lee Gaiteri (LummoxJR): read, it makes the
+  reader and those nearby laugh. In the treehouse.
+- Saxophone (2 9 451): code and tune by Lee Gaiteri, sprite and sound by
+  SteerPike. Soothes all in earshot. With the other instruments.
+- Punchbag (2 13 452), by Steve Dismukes: in the treehouse, for anger.
+- Cheese Tray (2 8 453), by Alex (Norns of the Round Table): feeds a
+  creature that pushes it; the hand's click sets out cheese.
+- Underground Mushrooms (2 6 454), by Alex: food in the tunnel under the
+  incubator; eaten, they grow back.
+- Water Pumps (2 8 455) and glasses (2 7 456), by Mark Boehler: in the
+  jungle and on the island; pumping fills the glasses by the pump.
+- Albian Pear Tree (2 4 457-458, pears 2 6 459), by Daniel Smallman:
+  grows from a seed by the temple, flowers, sets pears that rot in time.
+- Allotment Potatoes (2 4 460, 2 6 461), Fern (2 4 462, 2 6 463), Hunny
+  Carrot Patch (2 6 464), Colourful Mushrooms (2 4 465-468, earth
+  2 21 469) and Goldfish (2 20 472-475), by John Kenwright (MuppetBoy of
+  Geatville).
+- Hanging Bats (2 20 470), by Ukoku, from a base sprite by bagzie
+  (OpenGameArt).
+- Ornamental Fish (2 20 471), by Steve Dismukes.
+
+Fixed from the COBs: refilled water glasses could never be drunk again;
+the dark green mushrooms had the pale green ones' class; the pear tree's
+flowers were pollinated only by C1 add-on bees and butterflies Old Albia
+lacks (now any bug or critter, or the wind one time in three). The joke
+book and saxophone, which landed in the hand, have places of their own.
+
+Pictures: the makers' own sprites ship in zeetures-art/eemfoo with
+CREDITS.txt (and MuppetBoy's own text, as he asks); c1Frames looks there
+when the player's Creatures 1 lacks a file (findZeeturesArtFile). Where a
+COB used Creatures 1's own pictures, they are made from the player's own
+C1 and not shipped: the pump and its water (pump.spr, wata.spr), the
+hunny carrots (C1's carrot), the tray's cheese; the mushrooms' last frame,
+cut from C1's background, is left blank. Each sprite was checked pixel by
+pixel against every C1 picture and C1's background.
+
+Tested on ZH-FAM in a copy of Home with Old Albia open: all 23 classes
+made, no script errors; eating, regrowth, the tray's cheese, the pump's
+refill and drinking again checked by script; over 6,600 ticks the pear
+tree grew and flowered, the potatoes set 30, the hunny carrots ripened;
+every placement looked at in snapshots. 79 unit tests pass.
+
+#### Curiosity reaches other floors, and something new satisfies it
+
+[`a558e80d`](https://github.com/DotairZee/zeetures/commit/a558e80d903931812ea4cd83eec54ed75bce0133)
+
+Rooms a creature knows of on another floor, never or seldom visited,
+now draw it too (within 4000 px), by a lift it has learned, ridden or
+watched, or one in sight, the more the more bored it is; a room it
+cannot get to in 1500 ticks is left alone a while. A first visit to a
+room, or a first sight of a kind of thing, eases boredom and the need
+for pleasure (C2 chemicals 45 and 36), less the more rooms it knows.
+Developer aids: OPENC2E_WATCH_CURIOSITY, OPENC2E_NO_CURIOSITY (off, to
+compare). Owner, 2026-12-09: "I love your curiosity suggestions--build
+it!" (Old Albia: only about 12 of 95 norns in his world had been.)
+
+#### The hand presses when a click only selects a creature
+
+[`084f3173`](https://github.com/DotairZee/zeetures/commit/084f317397701bb2bb6746fcef47ff6b5986b3c5)
+
+A left click on a creature away from its head and bottom selects it
+but did nothing to show it. The hand now presses, as on a button (its
+own press, 2 1 1 50; the creature's 50 is the tickle). Pet and spank
+are unchanged. The click test aid reports what a click on a creature
+does (1 pet, 0 spank, -1 only selects).
+
+#### C2's dinghy no longer sinks below the sea
+
+[`1b461425`](https://github.com/DotairZee/zeetures/commit/1b461425c82ad63b27c7538975f4992899697300)
+
+Its rowing bobbed it with two 3 px moves, and the engine can pause a
+script between them; a save or a message landing in that gap left it
+3 px off for good. Over many crossings it sank 36 px in the owner's
+world, below the water line. The two moves now run in one instant
+(script-patches.txt), and boat-catch.cos puts a sunk dinghy back at
+Eden's height, 590.
+
+#### Frozen seas: creatures can walk off the ice onto every dock
+
+[`3e198af0`](https://github.com/DotairZee/zeetures/commit/3e198af035719094f0d08f0f916836823b199f96)
+
+Owner's videos, 2026-12-09: on both seas creatures left the ice at the
+west dock only. The 2026-12-03 ramps read each dock's room floor, but two
+docks stand on floor points (the line creatures actually walk on) well
+above it: the west sea's east dock (room 3) at 628, 54 px above the ice,
+and the platform before the volcano's foot at the east sea's east end
+(room 142) at 650, 43 px above it.
+
+Every dock now has a ramp about as steep as the west sea's west end, 38 px
+over 300, which the owner asked to have everywhere:
+- East sea, east end: room 141 rises to 665 and the platform's first
+  116 px of floor points slope on up to 650 (43 px over 330).
+- West sea, east end: room 215 is a thin strip under room 130 (ceiling
+  630), so its own floor points rise 50 px over its last 394 px, to 632,
+  a 4 px step below the dock.
+- East sea, west end: room 140 now rises to the dock's floor-point end at
+  654 instead of 669, removing a 15 px step.
+Thawed, the floors and floor points are put back. On the thaw, creatures
+are now set ashore before the ramps are taken away, so one standing on a
+ramp is still found on the ice instead of being left in the air above it.
+
+Developer aids: OPENC2E_OLD_ICE_RAMPS lays the 2026-12-03 ramps to compare;
+OPENC2E_TEST_ICE_WALK="x,dir" sets a creature on the ice and pushes it.
+
+Tested headless on ZH-FAM (Home, snow, seas frozen at once), a norn pushed
+toward each end for 600 ticks, same build: old ramps, stuck at x 947-950
+(west sea east end) and 7073-7086 (east sea east end); new ramps, onto
+room 3 at y 629 and on east, and onto the platform at y 650. Both west
+ends worked either way. Thaw with a norn on each new ramp: set ashore at
+1010, 628 and 7425, 662. Unit tests pass.
+
+### 9 December 2026
+
+#### Snow haze no longer flickers grey while the view scrolls
+
+[`aaa57d9f`](https://github.com/DotairZee/zeetures/commit/aaa57d9f14eef01a8cfe9090e73b717da30e5a95)
+
+The snow haze was dithered with the shared 4 x 4 Bayer order, which puts
+the first four of its sixteen dots on even columns of even rows: at full
+haze nearly every dot sat on one pixel of each 2 x 2 square. Anything
+that carries the picture as 4:2:0 color takes each square's color from
+one pixel (GNOME's screen recorder runs videoconvert chroma-mode=none),
+so as the view scrolled by odd or even steps the whole hazed outdoors
+took its color from the haze dots or from the world, and went grey and
+back frame to frame at every zoom.
+
+The haze (at 100% and on the window when zoomed) now uses its own 8 x 8
+order in which every group of four ranks holds one pixel of each 2 x 2
+position. The density steps are unchanged (the same sixteen as before),
+and at full haze no two dots touch side by side.
+
+Measured through the recorder's own conversion on views one window pixel
+apart at 50% zoom: the saturation of the hazed area alternated 15.2 /
+12.6 before and stays within 11.9-12.1 after. The cloud deck still uses
+the shared order.
+
+#### Creatures learn a lift ride by watching another take it
+
+[`b3fe765a`](https://github.com/DotairZee/zeetures/commit/b3fe765a7b9068ea34c0c3260fdd64cd884ac15a)
+
+Owner, 2026-12-09: "let's make it so creatures learn by watching another
+ride the elevator". A lift ride was learned only by taking it, so Old
+Albia's way down (one lift) was found only by chance: 4 trips down in
+40,000 ticks among 95 norns.
+
+When a creature sets a lift going itself and is let off on another floor,
+every creature that had it in sight as it set off, on that floor, awake
+and not riding, learns the ride as if its own (HomeostatMind
+learnSeenRide; oldCreature::watchRide). Lifts only (category 27), in C2
+and Old Albia alike. OPENC2E_WATCH_RIDES logs it.
+
+#### Old Albia's submarine, cart and rafts set riders down clear of them
+
+[`bf446892`](https://github.com/DotairZee/zeetures/commit/bf446892db50f9e8a78b7efae835b090346c8bc7)
+
+As the boat's (2026-12-08): set down over the vehicle, a rider still
+touched it, and the next push took them away again (GPAS takes every
+creature touching it). Each now sets a rider down just west of it, or
+east if west is water or no room.
+
+#### Developer aids: Old Albia census (OPENC2E_WATCH_C1POP) and moving norns in (OPENC2E_TEST_C1MOVE)
+
+[`1646928a`](https://github.com/DotairZee/zeetures/commit/1646928a2c212685be5bc8fbfed15741a6d59f9f)
 
 ## Version 0.70.3
 
