@@ -16,12 +16,16 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
+#include "creatures/Recipes.h"
+#include "creatures/RuleText.h"
 #include "creatures/oldCreature.h"
+#include "common/devenv.h"
 #include "historyManager.h"
 
 #include <algorithm>
 #include <fmt/format.h>
 #include <imgui.h>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -30,9 +34,9 @@ namespace Openc2eImgui {
 
 namespace {
 
-// The changes, grouped by what they do. (Phase 4's recipes are to slot in
-// here as groups of their own.) A catalogue key in no group is put under
-// the body's.
+// The changes, grouped by what they do. The recipes (Recipes.h) come in
+// groups of their own, named in recipes.txt, before Breeding. A catalogue
+// key in no group is put under "More".
 struct Group {
 	const char* name;
 	std::vector<const char*> keys;
@@ -64,7 +68,9 @@ const Span SPANS[] = {
 };
 const int NUM_SPANS = (int)(sizeof(SPANS) / sizeof(SPANS[0]));
 
-std::string s_chosen = "giant"; // the change shown on the right
+std::string s_chosen = "giant"; // the change shown on the right (a recipe: "recipe:KEY")
+std::map<std::string, Recipes::Chosen> s_options; // each recipe's options as last chosen
+bool s_scrollToChosen = false;
 int s_span = 1; // (an hour)
 bool s_inherit = false; // "Pass down to its young": off unless ticked
 std::string s_said; // the last answer (a zap's roll, a refusal), shown under the buttons
@@ -127,12 +133,51 @@ void drawList(bool dead) {
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", e.description);
 	};
+	// a recipe: shown grayed "not yet" until it is built
+	auto recipe = [&](const Recipes::Recipe& r) {
+		std::string id = "recipe:" + r.key;
+		bool waiting = false;
+		for (auto& c : Experiments::changes())
+			waiting |= c.kind == Experiments::ChangeKind::RECIPE && c.key == r.key;
+		std::string label = fmt::format("{}{}##{}", r.name, r.later ? "  (not yet)" : waiting ? "  (waiting)" : "", id);
+		if (r.later)
+			ImGui::BeginDisabled();
+		if (ImGui::Selectable(label.c_str(), s_chosen == id))
+			s_chosen = id;
+		if (r.later)
+			ImGui::EndDisabled();
+		if (s_scrollToChosen && s_chosen == id) {
+			ImGui::SetScrollHereY(0.3f);
+			s_scrollToChosen = false;
+		}
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("%s%s", r.summary.c_str(), r.later ? " Not ready yet." : "");
+	};
+	auto recipeGroups = [&]() {
+		std::vector<std::string> seen;
+		for (auto& r : Recipes::all())
+			if (std::find(seen.begin(), seen.end(), r.group) == seen.end())
+				seen.push_back(r.group);
+		for (auto& g : seen) {
+			KitHeading(g.empty() ? "Recipes" : g.c_str());
+			for (auto& r : Recipes::all())
+				if (r.group == g)
+					recipe(r);
+		}
+	};
+	bool recipesDrawn = false;
 	for (auto& g : groups()) {
+		if (std::string(g.name) == "Breeding" && !recipesDrawn) {
+			recipeGroups();
+			recipesDrawn = true;
+		}
 		KitHeading(g.name);
 		for (const char* k : g.keys)
 			if (const Lightning::EffectInfo* e = Lightning::findEffect(k); e && e->kind != Lightning::Kind::RAISE)
 				item(*e);
 	}
+	if (!recipesDrawn)
+		recipeGroups();
 	bool more = false;
 	for (auto& e : Lightning::catalogue())
 		if (e.kind != Lightning::Kind::RAISE && !placed.count(e.key)) {
@@ -146,7 +191,81 @@ void drawList(bool dead) {
 	ImGui::EndChild();
 }
 
-void drawChosen(bool dead, bool canChange) {
+void drawHowLong() {
+	ImGui::SetNextItemWidth(160);
+	if (ImGui::BeginCombo("How long", SPANS[s_span].name)) {
+		for (int i = 0; i < NUM_SPANS; i++)
+			if (ImGui::Selectable(SPANS[i].name, i == s_span))
+				s_span = i;
+		ImGui::EndCombo();
+	}
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("A lifetime ends when it dies. Forever stays even if it is raised from the dead.");
+	ImGui::Checkbox("Pass down to its young", &s_inherit);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Its babies are born with it too, and theirs, every generation after: babies bred, spliced, or remade by the Metamorph.");
+}
+
+// a recipe: what it does, its options, how long, and its rules
+void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange) {
+	KitHeading(r.name.c_str());
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+	ImGui::TextUnformatted(r.about.c_str());
+	ImGui::TextDisabled("A recipe: rules of its own.");
+	ImGui::PopTextWrapPos();
+	if (r.later) {
+		ImGui::TextColored(ICE, "Not ready yet.");
+		return;
+	}
+	Recipes::Chosen& chosen = s_options[r.key];
+	chosen = Recipes::complete(r, chosen);
+	for (auto& o : r.options) {
+		std::string now;
+		for (auto& c : o.choices)
+			if (c.key == chosen[o.key])
+				now = c.label;
+		ImGui::SetNextItemWidth(160);
+		std::string label = o.label + "##" + o.key;
+		if (ImGui::BeginCombo(label.c_str(), now.c_str())) {
+			for (auto& c : o.choices)
+				if (ImGui::Selectable(c.label.c_str(), c.key == chosen[o.key]))
+					chosen[o.key] = c.key;
+			ImGui::EndCombo();
+		}
+	}
+	drawHowLong();
+	// its rules as they will be written into it (read-only here)
+	if (ImGui::TreeNode("Show the rules")) {
+		auto* ca = dynamic_cast<CreatureAgent*>(who);
+		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		std::string mon = oc ? world.history->findMoniker(oc->getGenome()) : std::string("{self}");
+		std::string text = RuleText::bind(Recipes::expand(r, chosen), mon, RuleText::kinWord(who ? who->genus : 1));
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+		ImGui::TextDisabled("%s", text.c_str());
+		ImGui::PopTextWrapPos();
+		ImGui::TreePop();
+	}
+	if (!canChange || dead)
+		ImGui::BeginDisabled();
+	if (ImGui::Button("Add to the changes")) {
+		Experiments::Change c;
+		c.kind = Experiments::ChangeKind::RECIPE;
+		c.key = r.key;
+		c.options = Recipes::writeChosen(chosen);
+		c.ticks = SPANS[s_span].ticks;
+		c.inherit = s_inherit;
+		add(c, fmt::format("{} will be written in at the thaw{}.", Experiments::recipeTitle(r.key, c.options), c.inherit ? ", and passed down" : ""));
+	}
+	if (!canChange || dead)
+		ImGui::EndDisabled();
+}
+
+void drawChosen(Agent* who, bool dead, bool canChange) {
+	if (s_chosen.rfind("recipe:", 0) == 0) {
+		if (const Recipes::Recipe* r = Recipes::find(s_chosen.substr(7)))
+			drawRecipe(*r, who, dead, canChange);
+		return;
+	}
 	const Lightning::EffectInfo* e = Lightning::findEffect(s_chosen);
 	if (!e)
 		return;
@@ -156,20 +275,8 @@ void drawChosen(bool dead, bool canChange) {
 	ImGui::TextDisabled("%s.", kindWord(e->kind));
 	ImGui::PopTextWrapPos();
 	const bool lasts = e->kind != Lightning::Kind::INSTANT;
-	if (lasts) {
-		ImGui::SetNextItemWidth(160);
-		if (ImGui::BeginCombo("How long", SPANS[s_span].name)) {
-			for (int i = 0; i < NUM_SPANS; i++)
-				if (ImGui::Selectable(SPANS[i].name, i == s_span))
-					s_span = i;
-			ImGui::EndCombo();
-		}
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("A lifetime ends when it dies. Forever stays even if it is raised from the dead.");
-		ImGui::Checkbox("Pass down to its young", &s_inherit);
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Its babies are born with it too, and theirs, every generation after: babies bred, spliced, or remade by the Metamorph.");
-	}
+	if (lasts)
+		drawHowLong();
 	if (!canChange || dead)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Add to the changes")) {
@@ -243,7 +350,7 @@ void drawQueue(bool canChange) {
 			ImGui::EndDisabled();
 		ImGui::SameLine();
 		std::string line = Experiments::changeName(c);
-		if (c.kind == Experiments::ChangeKind::LIGHTNING && c.ticks != 0)
+		if ((c.kind == Experiments::ChangeKind::LIGHTNING || c.kind == Experiments::ChangeKind::RECIPE) && c.ticks != 0)
 			line += ", " + spanWords(c.ticks);
 		if (c.inherit)
 			line += ", passed down";
@@ -258,8 +365,27 @@ void drawInForce(Agent* who, bool canChange) {
 	ImGui::Spacing();
 	KitHeading("In force now");
 	auto in = Lightning::inForce(who);
-	if (in.empty())
+	auto recipes = Experiments::recipesOf(who);
+	if (in.empty() && recipes.empty())
 		ImGui::TextDisabled("Nothing.");
+	auto leftWords = [](long ticks) {
+		return ticks == Lightning::LIFETIME ? std::string("for life") : ticks == Lightning::FOREVER ? std::string("forever") : frozenWords((unsigned int)std::max(0L, ticks)) + " left";
+	};
+	for (auto& r : recipes) {
+		ImGui::PushID(("recipe:" + r.key).c_str());
+		bool undoing = false;
+		for (auto& c : Experiments::changes())
+			undoing |= c.kind == Experiments::ChangeKind::UNDO_RECIPE && c.key == r.key;
+		if (!canChange || undoing)
+			ImGui::BeginDisabled();
+		if (ImGui::SmallButton("Undo"))
+			add({Experiments::ChangeKind::UNDO_RECIPE, r.key, 0, false, ""}, r.name + " will be taken away at the thaw.");
+		if (!canChange || undoing)
+			ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::Text("%s, %s%s", Experiments::recipeTitle(r.key, r.options).c_str(), leftWords(r.ticksLeft).c_str(), r.inherit ? ", passed down" : "");
+		ImGui::PopID();
+	}
 	for (auto& f : in) {
 		ImGui::PushID(f.key.c_str());
 		bool undoing = false;
@@ -272,7 +398,7 @@ void drawInForce(Agent* who, bool canChange) {
 		if (!canChange || undoing)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
-		std::string left = f.ticksLeft == Lightning::LIFETIME ? "for life" : f.ticksLeft == Lightning::FOREVER ? "forever" : frozenWords((unsigned int)std::max(0L, f.ticksLeft)) + " left";
+		std::string left = leftWords(f.ticksLeft);
 		ImGui::Text("%s, %s%s", f.name.c_str(), left.c_str(), f.inherit ? ", passed down" : "");
 		ImGui::PopID();
 	}
@@ -281,6 +407,22 @@ void drawInForce(Agent* who, bool canChange) {
 } // namespace
 
 void DrawCryolabKit() {
+	// developer aid: OPENC2E_TEST_CRYOLAB=KEY (or recipe:KEY[:OPTION=CHOICE,...]) shown
+	// on the right at first, scrolled to in the list
+	static bool tested = false;
+	if (const char* t = devenv("OPENC2E_TEST_CRYOLAB"); t && !tested) {
+		tested = true;
+		std::string k = t;
+		if (k.rfind("recipe:", 0) == 0) {
+			size_t colon = k.find(':', 7);
+			if (colon != std::string::npos) {
+				s_options[k.substr(7, colon - 7)] = Recipes::readChosen(k.substr(colon + 1));
+				k = k.substr(0, colon);
+			}
+		}
+		s_chosen = k;
+		s_scrollToChosen = true;
+	}
 	std::shared_ptr<Agent> who = Experiments::podCreature();
 	auto* ca = dynamic_cast<CreatureAgent*>(who.get());
 	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
@@ -340,7 +482,7 @@ void DrawCryolabKit() {
 		drawList(dead && !raising);
 		ImGui::TableNextColumn();
 		ImGui::BeginGroup();
-		drawChosen(dead && !raising, frozen);
+		drawChosen(who.get(), dead && !raising, frozen);
 		drawExtras(who.get(), dead, frozen);
 		drawQueue(frozen);
 		if (!dead)

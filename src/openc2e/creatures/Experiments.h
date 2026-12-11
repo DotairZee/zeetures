@@ -38,8 +38,9 @@ void tick(); // each world tick
 
 // NEW: GENE crossed mum's and dad's genomes, run by `by`'s script
 void spliced(Agent* by, const std::string& mum, const std::string& dad);
-// a body rose as Frankenstein's creature (Lightning)
-void risen(const std::string& moniker);
+// a body rose as Frankenstein's creature (Lightning): its new moniker, and
+// the one it had (its recipes kept forever go with it)
+void risen(const std::string& moniker, const std::string& was = "");
 
 bool unlocked();
 int splices();
@@ -95,12 +96,14 @@ std::string statusLine();
 void setKitOpener(void (*open)());
 
 // ---- Changes, made when it is let out ---------------------------------------
-enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO };
+// (RECIPE and UNDO_RECIPE: a recipe, Recipes.h, given or taken away)
+enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO, RECIPE, UNDO_RECIPE };
 struct Change {
 	ChangeKind kind = ChangeKind::LIGHTNING;
-	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt)
+	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt), or a recipe's
 	long ticks = 0; // how long (Lightning's durations)
 	bool inherit = false; // "Pass down to its young"
+	std::string options; // a recipe's chosen options ("who=kin,strength=faint"; Recipes::readChosen)
 };
 std::string changeName(const Change& c); // for the player ("Giant", "Random zap: Polyglot", ...)
 int changeStrain(const Change& c); // what it adds to the heart's strain
@@ -118,6 +121,27 @@ const int QUICK_THAW_STRAIN = 20;
 bool thaw(bool quick);
 // damaged organs it has (under 90% of their start), for repair
 int damagedOrgans(Agent* creature);
+
+// ---- Recipes (phase 4) --------------------------------------------------------
+// A recipe (Recipes.h) a creature has: its rules run (Pheromones::
+// addRuleSet) while it lasts, for a few minutes to forever (Lightning's
+// durations), counted at its clocks' rate (a tenth while frozen). A
+// lifetime's end at its death; forever's go with it if it rises from the
+// dead (a new moniker), and down every generation when passed down. Saved
+// as recipes, not rules: a better recipe betters every creature that has it.
+struct RecipeInForce {
+	std::string key, name, options;
+	long ticksLeft = 0; // or Lightning::LIFETIME / FOREVER
+	bool inherit = false;
+};
+std::vector<RecipeInForce> recipesOf(const std::string& moniker);
+std::vector<RecipeInForce> recipesOf(Agent* creature);
+// gives one at once (the thaw, a hatching, the director's "give"): it
+// replaces the same recipe if it has it; false and why if it cannot
+bool giveRecipe(const std::string& moniker, const std::string& key, const std::string& options, long ticks, bool inherit, std::string* why = nullptr);
+bool takeRecipe(const std::string& moniker, const std::string& key);
+// the recipe and its options for the player: "Predator aura (faint, every creature)"
+std::string recipeTitle(const std::string& key, const std::string& options);
 
 // ---- Inheritance of what lightning gave ("Pass down to its young") ---------
 // a child conceived (MATE, insemination, a lone egg, the gene splicer, the

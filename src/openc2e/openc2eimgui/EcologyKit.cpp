@@ -436,6 +436,8 @@ void showChooser(bool wind) {
 		if (n > 0) {
 			for (int ch = 0; ch < n; ch++) {
 				std::string name = Pheromones::channelName(ch);
+				if (name.empty())
+					continue; // (a free slot: a recipe's scent no longer used)
 				if (ImGui::Selectable((name + "##scent").c_str(), s_scent == ch))
 					s_scent = ch, s_germ = -1;
 				if (ImGui::IsItemHovered())

@@ -53,6 +53,8 @@ struct Urge {
 	// carried up the scent, and put down where it is at least dropAt
 	std::vector<int> bring;
 	float dropAt = 0.5f;
+	// its own signature scent (where it has been lately: "own-trail"; channel -1)
+	bool ownTrail = false;
 };
 
 // scent laid at a place each step (Kinds.h: an ettin's hoard spot)
@@ -76,6 +78,8 @@ float levelAt(const std::string& scent, Agent* a);
 // Reads pheromones.txt (at each world load). Without the file there are no
 // scents and nothing here does anything.
 void load();
+// the same from this text instead of the file (tests)
+void loadText(const std::string& text);
 int channelCount();
 std::string channelName(int channel);
 
@@ -91,6 +95,24 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 
 // The behaviour rules that apply to this creature now, for the mind.
 std::vector<Urge> urgesFor(Agent* creature, oldCreature* c);
+
+// Rule sets that belong to one creature (the Cryolab's recipes, Recipes.h;
+// plan, section 5): rules in the language of pheromones.txt (RuleText.h),
+// run beside the file's, where self, others, kin and strangers are said of
+// `owner` (a moniker) and {self} and {kin} in the text become its moniker and
+// its kind, so each owner has scents of its own (dread-K3BX). Scents a set
+// names are made as it is added, and freed when no rule uses them. The
+// caller keeps what it gave (Experiments.h saves recipes, not rules) and
+// adds them again after each world load (load() clears every set). With an
+// empty owner the rules are for every creature they name (the Breed
+// Builder's rules for a breed). Adding a set again replaces it. False, and
+// the wrong lines in *errors, if any line is wrong (the others still run).
+bool addRuleSet(const std::string& owner, const std::string& origin, const std::string& text, std::string* errors = nullptr);
+bool removeRuleSet(const std::string& owner, const std::string& origin);
+std::vector<std::string> ruleSetsOf(const std::string& owner); // their origins
+// its seasonal rhythm (Temperament.h's z) as its rules have it now ("WHO
+// seasonal Z"), or `own`
+float seasonalZ(Agent* creature, float own);
 
 // Signature scents (owner, 2026-11-14: "every creature needs to have its
 // own scent", so one longing for a particular creature can follow it): every

@@ -367,6 +367,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
+	src/openc2e/creatures/Recipes.cpp
+	src/openc2e/creatures/RuleText.cpp
 	src/openc2e/creatures/Disease.cpp
 	src/openc2e/creatures/Medicine.cpp
 	src/openc2e/creatures/BrainOrgan.cpp
@@ -497,6 +499,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/ThenAnswersTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
 	src/openc2e/tests/LightningTest.cpp
+	src/openc2e/tests/RecipesTest.cpp
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp

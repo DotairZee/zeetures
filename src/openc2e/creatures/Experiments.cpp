@@ -25,6 +25,8 @@
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Lightning.h"
+#include "creatures/Pheromones.h"
+#include "creatures/Recipes.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -92,9 +94,24 @@ std::map<std::string, After> s_after;
 std::map<Agent*, std::pair<AgentRef, float>> s_drawn;
 // what the unborn are owed (passed down from a parent), by genome name
 struct Owed {
-	std::string key;
+	std::string key; // a Lightning key, or "recipe:KEY"
 	long ticks = 0;
+	std::string options; // (a recipe's)
 };
+// recipes in force, by moniker (phase 4): their clocks count down as
+// Lightning's do (a tenth while frozen); `on` while its rules run
+struct RecipeOn {
+	std::string key, options;
+	float left = 0;
+	long span = 0; // 0: `left`; LIFETIME or FOREVER
+	bool inherit = false;
+	bool on = false; // (its rules added to Pheromones)
+	long ticksLeft() const { return span ? span : (long)std::ceil(left); }
+};
+std::map<std::string, std::vector<RecipeOn>> s_recipes;
+const unsigned int RECIPE_STEP = 50; // recipes' clocks are looked at every 5 seconds
+const char* const KIND_WORDS[] = {"lightning", "zap", "raise", "repair", "undo", "recipe", "unrecipe"};
+const int NUM_KIND_WORDS = (int)(sizeof(KIND_WORDS) / sizeof(KIND_WORDS[0]));
 std::map<std::string, std::vector<Owed>> s_unborn;
 
 const unsigned int SLOW_THAW_TICKS = 300; // the slow thaw's extra half minute
@@ -459,6 +476,12 @@ void release() {
 				ok = ch.key.empty() || Lightning::apply(who, ch.key, Lightning::NATURE, false, &what);
 				break;
 			case ChangeKind::UNDO: ok = Lightning::undo(who.get(), ch.key, &what); break;
+			case ChangeKind::RECIPE: ok = giveRecipe(mon, ch.key, ch.options, ch.ticks, ch.inherit, &what); break;
+			case ChangeKind::UNDO_RECIPE:
+				ok = takeRecipe(mon, ch.key);
+				if (!ok)
+					what = "it did not have it";
+				break;
 			case ChangeKind::REPAIR: {
 				int n = 0;
 				if (auto* c2 = dynamic_cast<c2Creature*>(c))
@@ -476,7 +499,9 @@ void release() {
 		(ok ? made : refused).push_back(ok ? changeName(ch) : changeName(ch) + " (" + what + ")");
 		// with "Pass down to its young" ticked, a baby she carries takes it too
 		if (ok && ch.inherit && ch.kind == ChangeKind::LIGHTNING && who->babymoniker != 0)
-			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({ch.key, ch.ticks});
+			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({ch.key, ch.ticks, ""});
+		if (ok && ch.inherit && ch.kind == ChangeKind::RECIPE && who->babymoniker != 0)
+			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({"recipe:" + ch.key, ch.ticks, ch.options});
 		if (watching())
 			fmt::print("* EXPERIMENTS: {} {}: {}\n", changeName(ch), ok ? "made" : "refused", what);
 	}
@@ -509,6 +534,141 @@ void release() {
 		strained, made.size(), refused.empty() ? "" : ", refused: ", [&] { std::string r; for (auto& x : refused) r += x + "; "; return r; }(), af.fadeTotal,
 		af.koLeft ? fmt::format(", out cold for {} ticks", af.koLeft) : std::string(), af.shockLeft ? ", aching (thaw shock)" : "");
 	s_mon.clear();
+}
+
+// ---- recipes in force -------------------------------------------------------------
+
+std::string origin(const std::string& key) {
+	return "recipe:" + key;
+}
+
+// its rules running (or not)
+void activate(const std::string& mon, RecipeOn& r) {
+	const Recipes::Recipe* rec = Recipes::find(r.key);
+	if (!rec || rec->later) {
+		r.on = false;
+		return;
+	}
+	std::string errors;
+	Pheromones::addRuleSet(mon, origin(r.key), Recipes::expand(*rec, Recipes::readChosen(r.options)), &errors);
+	r.on = true;
+	if (watching())
+		fmt::print("* EXPERIMENTS: {}'s {} running{}\n", mon, r.key, errors.empty() ? "" : " (with mistakes: " + errors + ")");
+}
+
+void deactivate(const std::string& mon, RecipeOn& r) {
+	if (r.on)
+		Pheromones::removeRuleSet(mon, origin(r.key));
+	r.on = false;
+}
+
+// every few seconds: each recipe's clock run down at its creature's rate,
+// those run out taken away; at death a lifetime's end and forever's wait
+// (they go with it if it rises), and go when the body has gone
+void recipeTick() {
+	for (auto it = s_recipes.begin(); it != s_recipes.end();) {
+		const std::string& mon = it->first;
+		auto& list = it->second;
+		const bool known = world.history->hasMoniker(mon);
+		monikerData* m = known ? &world.history->getMoniker(mon) : nullptr;
+		std::shared_ptr<Agent> a = m ? m->owner.lock() : nullptr;
+		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		const bool alive = c && c->isAlive();
+		const bool died = m && m->died;
+		const bool bodyGone = !a || a->isDying();
+		const float rate = Lightning::timeScale(mon);
+		for (auto r = list.begin(); r != list.end();) {
+			bool end = false;
+			const char* why = "";
+			if (alive) {
+				if (r->span == 0) {
+					r->left -= RECIPE_STEP * rate;
+					if (r->left <= 0)
+						end = true, why = "ran out";
+				}
+				if (!end && !r->on)
+					activate(mon, *r);
+			} else if (died || !c) {
+				// dead (or its body gone): its rules stop; a lifetime's end,
+				// forever's wait for a rising while the body lies
+				deactivate(mon, *r);
+				if (r->span != Lightning::FOREVER && (died || bodyGone))
+					end = true, why = "ended with its life";
+				else if (r->span == Lightning::FOREVER && (died || !m) && bodyGone)
+					end = true, why = "its body is gone";
+			}
+			if (end) {
+				deactivate(mon, *r);
+				fmt::print("* EXPERIMENTS: {}'s {} {}\n", mon, recipeTitle(r->key, r->options), why);
+				r = list.erase(r);
+			} else
+				++r;
+		}
+		it = list.empty() ? s_recipes.erase(it) : std::next(it);
+	}
+}
+
+// developer aid: OPENC2E_WATCH_RECIPES=MON,MON,... (monikers or names):
+// every 100 ticks, each one's place, feelings and those of the creatures
+// near it, to compare a creature with a recipe against one without
+void watchRecipes() {
+	static const char* w = devenv("OPENC2E_WATCH_RECIPES");
+	if (!w || world.tickcount % 100 != 0)
+		return;
+	std::vector<std::string> who;
+	{
+		std::stringstream ss(w);
+		std::string t;
+		while (std::getline(ss, t, ','))
+			if (!t.empty())
+				who.push_back(t);
+	}
+	for (auto& name : who) {
+		std::shared_ptr<Agent> a;
+		std::string mon = name;
+		if (world.history->hasMoniker(name))
+			a = world.history->getMoniker(name).owner.lock();
+		else
+			for (auto& [mm, md] : world.history->all())
+				if (md.name == name)
+					if (auto o = md.owner.lock()) {
+						a = o;
+						mon = mm;
+					}
+		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		if (!c)
+			continue;
+		const float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
+		int near = 0;
+		float sum[5] = {0, 0, 0, 0, 0}; // fear, pain, anger, stress, loneliness of those near
+		float nearest[4] = {1e9f, 1e9f, 1e9f, 1e9f}; // by genus
+		int within[4] = {0, 0, 0, 0};
+		for (auto& b : world.agents) {
+			oldCreature* bc = b && b.get() != a.get() && b->family == 4 && !b->isDying() ? creatureOf(b.get()) : nullptr;
+			if (!bc || !bc->isAlive() || Experiments::frozen(b.get()))
+				continue;
+			float d = std::hypot(b->x + b->getWidth() / 2.0f - ax, b->y + b->getHeight() / 2.0f - ay);
+			int g = std::clamp((int)b->genus, 0, 3);
+			nearest[g] = std::min(nearest[g], d);
+			if (d < 300) {
+				within[g]++;
+				near++;
+				sum[0] += bc->getChemical(10);
+				sum[1] += bc->getChemical(1);
+				sum[2] += bc->getChemical(12);
+				sum[3] += bc->getChemical(17);
+				sum[4] += bc->getChemical(8);
+			}
+		}
+		auto mean = [&](int i) { return near ? sum[i] / near : -1.0f; };
+		std::string recipes;
+		for (auto& r : recipesOf(mon))
+			recipes += (recipes.empty() ? "" : "+") + r.key;
+		fmt::print("* RECIPES WATCH t {} {} at {:.0f} {:.0f} genus {} fear {} pain {} anger {} stress {} lonely {} sleepy {} bored {} cold {} {} | near {} fear {:.1f} pain {:.1f} anger {:.1f} stress {:.1f} lonely {:.1f} | nearest norn {:.0f} grendel {:.0f} ettin {:.0f} | within300 norn {} grendel {} ettin {} | recipes {}\n",
+			world.tickcount, mon, ax, ay, (int)a->genus, (int)c->getChemical(10), (int)c->getChemical(1), (int)c->getChemical(12), (int)c->getChemical(17), (int)c->getChemical(8),
+			(int)c->getChemical(7), (int)c->getChemical(11), (int)c->getChemical(4), c->isAsleep() ? "asleep" : "awake", near, mean(0), mean(1), mean(2), mean(3), mean(4), nearest[1], nearest[2],
+			nearest[3], within[1], within[2], within[3], recipes.empty() ? "-" : recipes);
+	}
 }
 
 void podTick() {
@@ -647,6 +807,7 @@ void reset() {
 	s_after.clear();
 	s_drawn.clear();
 	s_unborn.clear();
+	s_recipes.clear();
 }
 
 void afterLoad() {
@@ -717,6 +878,22 @@ void afterLoad() {
 		if (world.history->hasMoniker(mon))
 			if (Agent* a = world.history->getMoniker(mon).owner.get(); a && af.fadeLeft)
 				setFrost(a, 0.6f * af.fadeLeft / std::max(1u, af.fadeTotal));
+	// recipes in force: their rules run again (Pheromones' were cleared at
+	// this load, before the additions)
+	int running = 0;
+	for (auto& [mon, list] : s_recipes) {
+		std::shared_ptr<Agent> a = world.history->hasMoniker(mon) ? world.history->getMoniker(mon).owner.lock() : nullptr;
+		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		for (auto& r : list) {
+			r.on = false;
+			if (c && c->isAlive()) {
+				activate(mon, r);
+				running++;
+			}
+		}
+	}
+	if (!s_recipes.empty())
+		fmt::print("* EXPERIMENTS: {} recipes running for {} creatures\n", running, s_recipes.size());
 	showCount();
 	if (watching() || s_unlocked)
 		fmt::print("* EXPERIMENTS: {} splices; {}\n", s_splices, s_unlocked ? "unlocked (" + s_reason + ")" : s_pending.empty() ? "locked" : "unlocking (" + s_pending + ")");
@@ -734,6 +911,9 @@ void tick() {
 	}
 	podTick();
 	afterTick();
+	if (world.tickcount % RECIPE_STEP == 0)
+		recipeTick();
+	watchRecipes();
 	// (the counter, as the count or the power changes: the player's power
 	// button, the generator's own scripts)
 	if (s_counterDirty || world.tickcount % 20 == 0)
@@ -759,8 +939,27 @@ void spliced(Agent* by, const std::string& mum, const std::string& dad) {
 		s_pending = "splices";
 }
 
-void risen(const std::string& moniker) {
-	if (engine.version != 2 || s_unlocked)
+void risen(const std::string& moniker, const std::string& was) {
+	if (engine.version != 2)
+		return;
+	// its recipes kept forever rise with it (owner, 2026-12-11); a
+	// lifetime's ended with that life
+	if (auto it = s_recipes.find(was); it != s_recipes.end() && !was.empty() && was != moniker) {
+		std::vector<RecipeOn> kept;
+		for (auto& r : it->second) {
+			deactivate(was, r);
+			if (r.span == Lightning::FOREVER)
+				kept.push_back(r);
+		}
+		s_recipes.erase(it);
+		for (auto& r : kept) {
+			auto& list = s_recipes[moniker];
+			list.push_back(r);
+			activate(moniker, list.back());
+			fmt::print("* EXPERIMENTS: {}'s {} rose with it as {}\n", was, r.key, moniker);
+		}
+	}
+	if (s_unlocked)
 		return;
 	if (watching())
 		fmt::print("* EXPERIMENTS: {} rose as Frankenstein's creature\n", moniker);
@@ -934,6 +1133,12 @@ std::string statusLine() {
 }
 
 std::string changeName(const Change& c) {
+	if (c.kind == ChangeKind::RECIPE)
+		return recipeTitle(c.key, c.options);
+	if (c.kind == ChangeKind::UNDO_RECIPE) {
+		const Recipes::Recipe* r = Recipes::find(c.key);
+		return "Undo: " + (r ? r->name : c.key);
+	}
 	const Lightning::EffectInfo* e = c.key.empty() ? nullptr : Lightning::findEffect(c.key);
 	std::string name = e ? e->name : c.key;
 	switch (c.kind) {
@@ -950,7 +1155,12 @@ int changeStrain(const Change& c) {
 		case ChangeKind::RAISE: return 35;
 		case ChangeKind::REPAIR: return 25;
 		case ChangeKind::UNDO: return 5;
+		case ChangeKind::UNDO_RECIPE: return 5;
 		case ChangeKind::ZAP: return 15;
+		case ChangeKind::RECIPE: {
+			const Recipes::Recipe* r = Recipes::find(c.key);
+			return r ? r->strain : 15;
+		}
 		default: {
 			const Lightning::EffectInfo* e = Lightning::findEffect(c.key);
 			return e && e->kind == Lightning::Kind::POWER ? 20 : 15;
@@ -988,6 +1198,18 @@ bool addChange(const Change& c, std::string* why) {
 		if (!e || e->kind == Lightning::Kind::RAISE)
 			return fail("no such change");
 	}
+	if (c.kind == ChangeKind::RECIPE || c.kind == ChangeKind::UNDO_RECIPE) {
+		const Recipes::Recipe* r = Recipes::find(c.key);
+		if (!r)
+			return fail("no such recipe");
+		if (r->later)
+			return fail("not ready yet");
+		if (c.kind == ChangeKind::UNDO_RECIPE) {
+			auto in = recipesOf(s_mon);
+			if (std::none_of(in.begin(), in.end(), [&](const RecipeInForce& f) { return f.key == c.key; }))
+				return fail("it does not have it");
+		}
+	}
 	for (auto& ch : s_changes)
 		if (ch.kind == c.kind && ch.key == c.key && c.kind != ChangeKind::ZAP)
 			return fail("already waiting");
@@ -996,7 +1218,12 @@ bool addChange(const Change& c, std::string* why) {
 		const Lightning::EffectInfo* e = Lightning::findEffect(n.key);
 		if (e->kind == Lightning::Kind::INSTANT)
 			n.ticks = 0, n.inherit = false; // (once: no time, not passed down)
-	} else if (n.kind != ChangeKind::LIGHTNING)
+	} else if (n.kind == ChangeKind::RECIPE) {
+		const Recipes::Recipe* r = Recipes::find(n.key);
+		n.options = Recipes::writeChosen(Recipes::complete(*r, Recipes::readChosen(n.options)));
+		if (n.ticks == 0)
+			n.ticks = Lightning::AN_HOUR; // (recipes have no nature's time)
+	} else
 		n.inherit = false;
 	// (a raising comes first)
 	if (n.kind == ChangeKind::RAISE)
@@ -1019,7 +1246,7 @@ void setChangeTicks(size_t i, long ticks) {
 }
 
 void setChangeInherit(size_t i, bool inherit) {
-	if (i < s_changes.size() && s_changes[i].kind == ChangeKind::LIGHTNING)
+	if (i < s_changes.size() && (s_changes[i].kind == ChangeKind::LIGHTNING || s_changes[i].kind == ChangeKind::RECIPE))
 		s_changes[i].inherit = inherit;
 }
 
@@ -1063,7 +1290,10 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 			continue;
 		for (auto& f : Lightning::inForceOf(p))
 			if (f.inherit && std::none_of(owed.begin(), owed.end(), [&](const Owed& o) { return o.key == f.key; }))
-				owed.push_back({f.key, f.ticksLeft});
+				owed.push_back({f.key, f.ticksLeft, ""});
+		for (auto& f : recipesOf(p))
+			if (f.inherit && std::none_of(owed.begin(), owed.end(), [&](const Owed& o) { return o.key == "recipe:" + f.key; }))
+				owed.push_back({"recipe:" + f.key, f.ticksLeft, f.options});
 	}
 	if (owed.empty())
 		s_unborn.erase(child);
@@ -1080,6 +1310,14 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	std::string mon = monikerOf(baby.get()), names;
 	for (auto& o : owed) {
 		std::string what;
+		if (o.key.rfind("recipe:", 0) == 0) {
+			std::string key = o.key.substr(7);
+			bool ok = giveRecipe(mon, key, o.options, o.ticks, true, &what);
+			if (ok)
+				names += (names.empty() ? "" : ", ") + recipeTitle(key, o.options);
+			fmt::print("* EXPERIMENTS: {} hatched with the recipe {} passed down ({}): {}\n", mon, key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
+			continue;
+		}
 		bool ok = Lightning::apply(baby, o.key, o.ticks, true, &what);
 		if (ok) {
 			const Lightning::EffectInfo* e = Lightning::findEffect(o.key);
@@ -1089,6 +1327,88 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	}
 	if (!names.empty())
 		tellStory(mon, "Hatched with what its line passes down: " + names);
+}
+
+// ---- recipes -------------------------------------------------------------------
+
+std::vector<RecipeInForce> recipesOf(const std::string& moniker) {
+	std::vector<RecipeInForce> out;
+	auto it = s_recipes.find(moniker);
+	if (it == s_recipes.end())
+		return out;
+	for (auto& r : it->second) {
+		const Recipes::Recipe* rec = Recipes::find(r.key);
+		out.push_back({r.key, rec ? rec->name : r.key, r.options, r.ticksLeft(), r.inherit});
+	}
+	return out;
+}
+
+std::vector<RecipeInForce> recipesOf(Agent* creature) {
+	return creature ? recipesOf(monikerOf(creature)) : std::vector<RecipeInForce>();
+}
+
+bool giveRecipe(const std::string& mon, const std::string& key, const std::string& options, long ticks, bool inherit, std::string* why) {
+	auto fail = [&](const char* w) {
+		if (why)
+			*why = w;
+		return false;
+	};
+	const Recipes::Recipe* rec = Recipes::find(key);
+	if (!rec)
+		return fail("no such recipe");
+	if (rec->later)
+		return fail("not ready yet");
+	if (mon.empty() || !world.history->hasMoniker(mon))
+		return fail("no such creature");
+	std::shared_ptr<Agent> a = world.history->getMoniker(mon).owner.lock();
+	oldCreature* c = a ? creatureOf(a.get()) : nullptr;
+	if (!c || !c->isAlive())
+		return fail("not alive");
+	if (ticks == 0)
+		ticks = Lightning::AN_HOUR;
+	takeRecipe(mon, key); // (given again: the new options and time)
+	RecipeOn r;
+	r.key = key;
+	r.options = Recipes::writeChosen(Recipes::complete(*rec, Recipes::readChosen(options)));
+	if (r.options == "-")
+		r.options.clear();
+	r.span = ticks < 0 ? ticks : 0;
+	r.left = ticks > 0 ? (float)ticks : 0;
+	r.inherit = inherit;
+	auto& list = s_recipes[mon];
+	list.push_back(r);
+	activate(mon, list.back());
+	if (why)
+		*why = recipeTitle(key, r.options);
+	fmt::print("* EXPERIMENTS: {} given {} ({}){}\n", mon, recipeTitle(key, r.options), Lightning::durationName(ticks), inherit ? ", passed down" : "");
+	return true;
+}
+
+bool takeRecipe(const std::string& mon, const std::string& key) {
+	auto it = s_recipes.find(mon);
+	if (it == s_recipes.end())
+		return false;
+	bool took = false;
+	for (auto r = it->second.begin(); r != it->second.end();)
+		if (r->key == key) {
+			deactivate(mon, *r);
+			r = it->second.erase(r);
+			took = true;
+		} else
+			++r;
+	if (it->second.empty())
+		s_recipes.erase(it);
+	if (took)
+		fmt::print("* EXPERIMENTS: {}'s {} taken away\n", mon, key);
+	return took;
+}
+
+std::string recipeTitle(const std::string& key, const std::string& options) {
+	const Recipes::Recipe* r = Recipes::find(key);
+	if (!r)
+		return key;
+	std::string o = Recipes::describe(*r, Recipes::readChosen(options));
+	return o.empty() ? r->name : r->name + " (" + o + ")";
 }
 
 // Saved always (a world with these lines has its own count, not one seeded
@@ -1101,16 +1421,23 @@ void save(std::ostream& out) {
 	// and the changes waiting for it
 	if (s_pod != Pod::EMPTY && !s_mon.empty()) {
 		out << "experiment-pod " << (s_pod == Pod::LOADED ? "loaded" : "frozen") << " " << s_mon << " " << s_frozenTicks << " " << (s_dead ? 1 : 0) << "\n";
-		static const char* const KINDS[] = {"lightning", "zap", "raise", "repair", "undo"};
-		for (auto& c : s_changes)
-			out << "experiment-change " << KINDS[(int)c.kind] << " " << (c.key.empty() ? "-" : c.key) << " " << c.ticks << " " << (c.inherit ? 1 : 0) << "\n";
+		for (auto& c : s_changes) {
+			out << "experiment-change " << KIND_WORDS[(int)c.kind] << " " << (c.key.empty() ? "-" : c.key) << " " << c.ticks << " " << (c.inherit ? 1 : 0);
+			if (!c.options.empty())
+				out << " " << c.options;
+			out << "\n";
+		}
 	}
 	for (auto& [mon, af] : s_after)
 		if (af.active())
 			out << "experiment-after " << mon << " " << af.fadeLeft << " " << af.fadeTotal << " " << af.shiverLeft << " " << af.shockLeft << " " << af.koLeft << " " << (af.eased ? 1 : 0) << "\n";
 	for (auto& [genome, owed] : s_unborn)
 		for (auto& o : owed)
-			out << "experiment-unborn " << genome << " " << o.key << " " << o.ticks << "\n";
+			out << "experiment-unborn " << genome << " " << o.key << " " << o.ticks << (o.options.empty() ? "" : " " + o.options) << "\n";
+	// recipes in force: MONIKER KEY TICKS_LEFT (-1 a lifetime, -2 forever) INHERIT OPTIONS
+	for (auto& [mon, list] : s_recipes)
+		for (auto& r : list)
+			out << "experiment-recipe " << mon << " " << r.key << " " << r.ticksLeft() << " " << (r.inherit ? 1 : 0) << " " << (r.options.empty() ? "-" : r.options) << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& line) {
@@ -1141,12 +1468,12 @@ bool readLine(const std::string& key, std::istringstream& line) {
 		Change c;
 		int inherit = 0;
 		if (line >> kind >> k >> c.ticks >> inherit) {
-			static const char* const KINDS[] = {"lightning", "zap", "raise", "repair", "undo"};
-			for (int i = 0; i < 5; i++)
-				if (kind == KINDS[i])
+			for (int i = 0; i < NUM_KIND_WORDS; i++)
+				if (kind == KIND_WORDS[i])
 					c.kind = (ChangeKind)i;
 			c.key = k == "-" ? "" : k;
 			c.inherit = inherit != 0;
+			line >> c.options;
 			s_changes.push_back(c);
 		}
 		return true;
@@ -1164,8 +1491,26 @@ bool readLine(const std::string& key, std::istringstream& line) {
 	if (key == "experiment-unborn") {
 		std::string genome;
 		Owed o;
-		if (line >> genome >> o.key >> o.ticks)
+		if (line >> genome >> o.key >> o.ticks) {
+			line >> o.options;
 			s_unborn[genome].push_back(o);
+		}
+		return true;
+	}
+	if (key == "experiment-recipe") {
+		std::string mon, options;
+		RecipeOn r;
+		long ticks = 0;
+		int inherit = 0;
+		if (line >> mon >> r.key >> ticks >> inherit) {
+			line >> options;
+			r.options = options == "-" ? "" : options;
+			r.span = ticks < 0 ? ticks : 0;
+			r.left = ticks > 0 ? (float)ticks : 0;
+			r.inherit = inherit != 0;
+			if (r.span || r.left > 0)
+				s_recipes[mon].push_back(r);
+		}
 		return true;
 	}
 	return false;

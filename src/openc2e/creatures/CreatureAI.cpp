@@ -1255,7 +1255,7 @@ MindPerception oldCreature::buildPerception() {
 		p.mindGenes = mindGenes.z;
 	p.season = (int)world.season;
 	p.timeOfDay = (int)world.timeofday;
-	p.seasonalStrength = SeasonalRhythm::strength(seasonalZ);
+	p.seasonalStrength = SeasonalRhythm::strength(Pheromones::seasonalZ(parentagent, seasonalZ)); // (its rules may set it: a recipe)
 	p.tick = ticks / 4;
 	p.stage = stage;
 	p.asleep = asleep;
@@ -1616,7 +1616,15 @@ MindPerception oldCreature::buildPerception() {
 				su.tend = u.tend;
 				su.bring = u.bring;
 				su.dropAt = u.dropAt;
-				auto level = [&](const Room& r) { return (size_t)u.channel < r.scent.size() ? r.scent[u.channel] : 0.0f; };
+				// (its own trail: its signature scent, where it has been lately)
+				const std::string selfMon = u.ownTrail ? world.history->findMoniker(getGenome()) : std::string();
+				if (u.ownTrail)
+					su.scent = "own-trail";
+				auto level = [&](const Room& r) {
+					if (u.ownTrail)
+						return Pheromones::signatureIn(r, selfMon);
+					return u.channel >= 0 && (size_t)u.channel < r.scent.size() ? r.scent[u.channel] : 0.0f;
+				};
 				su.here = level(*here);
 				for (auto& [n, door] : here->getDoors()) {
 					if (door.perm < fit)

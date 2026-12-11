@@ -1,0 +1,197 @@
+# Recipes for the Cryolab (our own design, owner 2026-12-10/11; the plan:
+# experiment-chamber-plan.md in the project folder, section 5). Built into
+# Zeetures; a recipes.txt in the player's Additions folder wins over this one.
+#
+# A recipe is a set of scent rules that belongs to one creature, given to it
+# in the cryo cabinet. Its rules are in the language of pheromones.txt (see
+# that file's notes and creatures/RuleText.h), with:
+#   self       the creature itself       others     every creature but it
+#   kin        others of its kind        strangers  creatures of other kinds
+#   {self}     its moniker (so each has scents of its own: dread-{self})
+#   {kin}      its kind: norn, grendel or ettin
+#   {OPTION}   an option's chosen value
+#   [OPTION=CHOICE,CHOICE] at the start of a line: kept only for those choices
+# and the newer words: conditions spring summer autumn winter, others>N,
+# content>X, hurt; "chem C -N" (eases it); "WHO feel CHEM AMOUNT" (no
+# scent); "WHO mask SCENT" (gives none of it off); "WHO seasonal Z" (its
+# seasonal rhythm); the scent own-trail (where it has been lately); and
+# "even-own" (smelled even while it gives that scent off itself).
+#
+#   recipe KEY / name / summary / about / group / strain N / later
+#   option KEY LABEL
+#   choice KEY VALUE LABEL      (VALUE "-" for none; the first is the default)
+#   rules ... end
+#
+# Names, summaries, labels and "about" are seen by the player: British
+# spelling. Chemicals: 1 Pain, 7 Sleepiness, 8 Loneliness, 10 Fear,
+# 11 Boredom, 12 Anger, 17 Stress.
+
+# ---- Presence: how others take it ----------------------------------------------
+
+recipe predator
+name Predator aura
+summary Others flee it.
+about Others smell danger on it. They keep out of its way, and grow afraid when it comes close.
+group Presence
+strain 25
+option strength How strong
+choice strong - strong
+choice faint - faint
+option who Who flees it
+choice everyone others every creature
+choice kin kin its own kind
+choice strangers strangers other kinds
+rules
+scent dread-{self} spread 0.08 fade 0.08
+[strength=strong] self emit dread-{self} 2
+[strength=faint] self emit dread-{self} 1
+[strength=strong] {who} smell dread-{self} avoid for fear 2
+[strength=strong] {who} smell dread-{self} avoid 3 when here>0.3
+[strength=faint] {who} smell dread-{self} avoid for fear 1
+[strength=faint] {who} smell dread-{self} avoid 1.5 when here>0.3
+{who} smell dread-{self} chem 10 2 when here>0.4
+end
+
+recipe calming
+name Calming presence
+summary Eases fear and pain.
+about A soothing scent hangs about it while it is awake. Those near it grow less afraid and feel less pain, and the frightened seek it out.
+group Presence
+strain 15
+option strength How strong
+choice strong - strong
+choice gentle - gentle
+option seek The frightened
+choice seek - seek it out
+choice stay - stay where they are
+rules
+scent calm-{self} fade 0.05
+self emit calm-{self} 1 when awake
+[strength=strong] others smell calm-{self} chem 10 -2
+[strength=strong] others smell calm-{self} chem 1 -1
+[strength=gentle] others smell calm-{self} chem 10 -1
+[strength=gentle] others smell calm-{self} chem 1 -0.5
+[seek=seek] others smell calm-{self} follow for fear 1 when 10>80
+end
+
+recipe contagion
+name Mood contagion
+summary Its moods spread.
+about When it is frightened or furious, those near it catch the feeling; when it is content, its good cheer settles them.
+group Presence
+strain 20
+option moods Which moods
+choice all - fear, anger and good cheer
+choice fear - fear only
+choice dark - fear and anger
+choice cheer - good cheer only
+rules
+[moods=all,fear,dark] scent fright-{self} fade 0.08
+[moods=all,dark] scent fury-{self} fade 0.08
+[moods=all,cheer] scent glee-{self} fade 0.08
+[moods=all,fear,dark] self emit fright-{self} 2 when 10>120
+[moods=all,dark] self emit fury-{self} 2 when 12>120
+[moods=all,cheer] self emit glee-{self} 2 when content>0.7
+[moods=all,fear,dark] others smell fright-{self} chem 10 3
+[moods=all,dark] others smell fury-{self} chem 12 3
+[moods=all,cheer] others smell glee-{self} chem 17 -3
+[moods=all,cheer] others smell glee-{self} chem 8 -1
+end
+
+recipe mimicry
+name Mimicry
+summary Smells like another kind.
+about It gives off another kind's scent instead of its own, and others answer it by scent as if it were one of that kind: ettins keep clear of a norn that smells of grendel.
+group Presence
+strain 20
+option kind Smells like
+choice grendel grendel a grendel
+choice ettin ettin an ettin
+choice norn norn a norn
+rules
+self mask norn-kind
+self mask grendel-kind
+self mask boney-kind
+self mask grouchy-kind
+self mask ettin-kind
+self emit {kind}-kind 1
+end
+
+recipe thrall
+name Thrall scent
+summary Others serve it.
+about Those who smell it want to serve it: they follow it about, bring it food, and defend it. The spell fades unless it keeps company with them.
+group Presence
+later
+
+recipe assimilation
+name Assimilation
+summary Converts others.
+about It carries a germ that slowly turns others, part by part, into its own breed, and their minds fall under its spell.
+group Presence
+later
+
+# ---- Habits: how it lives --------------------------------------------------------
+
+recipe seasonal
+name Seasonal habits
+summary Hibernates, gathers.
+about The seasons weigh on it more: it fattens in autumn, sleeps long on winter nights, and huddles with its own kind for warmth in the cold.
+group Habits
+strain 15
+option rhythm Rhythm
+choice strong 2.5 strong
+choice mild 1.5 mild
+option winter In winter
+choice both - sleeps long and huddles
+choice sleep - sleeps long
+choice huddle - huddles
+rules
+self seasonal {rhythm}
+[winter=both,sleep] self feel 7 2 when winter and night
+[winter=both,huddle] self smell {kin}-kind follow for cold 1.5 even-own when winter and awake
+end
+
+recipe wanderer
+name Wanderer
+summary Never settles.
+about It moves on from wherever it has been lately, and grows restless when it keeps still.
+group Habits
+strain 15
+option pull How restless
+choice restless 1.2 restless
+choice roving 2 never still
+rules
+self smell own-trail avoid {pull} when awake
+self feel 11 1 when 11<60
+end
+
+# ---- Bonds and care --------------------------------------------------------------
+
+recipe imprinting
+name Imprinting
+summary Bonds to the first it sees.
+about When it wakes, it bonds to the first creature it sees, or to the hand, and follows it about.
+group Bonds and care
+later
+
+recipe healer
+name Healer
+summary Tends the ill.
+about It answers the ill, the young and the old of every kind, and brings them what it knows will help.
+group Bonds and care
+later
+
+recipe guardian
+name Guardian
+summary Defends the young.
+about It goes after whoever hurts a baby or a child, and keeps near the young.
+group Bonds and care
+later
+
+recipe hive
+name Hive mind
+summary Learns as one.
+about Creatures of one hive learn from each other's experience without seeing it. Others join by a kiss.
+group Bonds and care
+later

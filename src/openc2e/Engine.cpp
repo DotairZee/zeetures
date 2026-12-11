@@ -38,6 +38,7 @@
 
 #include "Blackboard.h"
 #include "creatures/Experiments.h"
+#include "creatures/Recipes.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
@@ -1876,7 +1877,13 @@ void Engine::update() {
 //                     name, let go by the hand in it), "bring WHO [X [Y]]"
 //                     (set on the lab floor, or the floor at Y), "close" (a click on it), "add KEY [DURATION]
 //                     [inherit]", "zap", "raise", "repair", "undo KEY" (a
-//                     change waiting), "thaw quick|slow"
+//                     change waiting), "thaw quick|slow"; recipes (Recipes.h):
+//                     "recipe KEY [OPTION=CHOICE ...] [DURATION] [inherit]"
+//                     (waiting for the frozen one), "unrecipe KEY", "give
+//                     WHO KEY [...]" (at once, anywhere), "take WHO KEY",
+//                     "recipes [WHO]" (printed); "lay WHO" (she lays her egg now)
+//   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
+//                     (a moniker or a name; "all": every creature)
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
 //   die [oldage]      the creature chosen dies (of old age)
 //   find F G S        prints where each object of that kind is (0: any)
@@ -2169,6 +2176,65 @@ static void runDirector() {
 				std::string why;
 				bool ok = Experiments::addChange(c, &why);
 				fmt::print("* Director experiment {}: {} {}{} (strain {})\n", what, Experiments::changeName(c), ok ? "waiting" : "refused: ", why, Experiments::strain());
+			} else if (what == "recipe" || what == "unrecipe" || what == "give") {
+				// a recipe waiting for the frozen creature ("recipe KEY [OPTION=CHOICE ...]
+				// [DURATION] [inherit]", "unrecipe KEY"), or given at once to a
+				// creature anywhere ("give WHO KEY ...": developer aid)
+				std::shared_ptr<Agent> who;
+				if (what == "give" && l >> arg)
+					who = named(arg);
+				Experiments::Change c;
+				c.kind = what == "unrecipe" ? Experiments::ChangeKind::UNDO_RECIPE : Experiments::ChangeKind::RECIPE;
+				c.ticks = Lightning::AN_HOUR;
+				l >> c.key;
+				Recipes::Chosen chosen;
+				while (l >> arg)
+					if (arg == "inherit")
+						c.inherit = true;
+					else if (size_t eq = arg.find('='); eq != std::string::npos)
+						chosen[arg.substr(0, eq)] = arg.substr(eq + 1);
+					else
+						Lightning::durationNamed(arg, c.ticks);
+				c.options = Recipes::writeChosen(chosen);
+				if (c.options == "-")
+					c.options.clear();
+				std::string why;
+				if (what == "give") {
+					std::string mon = who ? world.history->findMoniker(dynamic_cast<CreatureAgent*>(who.get())->getCreature()->getGenome()) : std::string();
+					bool ok = Experiments::giveRecipe(mon, c.key, c.options, c.ticks, c.inherit, &why);
+					fmt::print("* Director experiment give {} {}: {} ({})\n", mon, c.key, ok ? "given" : "refused", why);
+				} else {
+					bool ok = Experiments::addChange(c, &why);
+					fmt::print("* Director experiment {}: {} {}{} (strain {})\n", what, Experiments::changeName(c), ok ? "waiting" : "refused: ", why, Experiments::strain());
+				}
+			} else if (what == "lay" && l >> arg) { // "lay WHO": she lays the egg she carries now (creature event 65, as OPENC2E_TEST_LAY)
+				if (auto who = named(arg))
+					fmt::print("* Director experiment lay {}: {}\n", arg, who->babymoniker == 0 ? "not pregnant" : who->queueScript(65) ? "laying" : "no script");
+			} else if (what == "take") { // "take WHO KEY": a recipe taken away at once (developer aid)
+				std::string key;
+				if (l >> arg >> key)
+					if (auto who = named(arg)) {
+						std::string mon = world.history->findMoniker(dynamic_cast<CreatureAgent*>(who.get())->getCreature()->getGenome());
+						fmt::print("* Director experiment take {} {}: {}\n", mon, key, Experiments::takeRecipe(mon, key) ? "taken" : "it had none");
+					}
+			} else if (what == "recipes") { // "recipes [WHO]": the recipes it has (every creature's without WHO)
+				std::string only;
+				if (l >> arg)
+					if (auto who = named(arg))
+						only = world.history->findMoniker(dynamic_cast<CreatureAgent*>(who.get())->getCreature()->getGenome());
+				for (auto& [mon, m] : world.history->all()) {
+					if (!only.empty() && mon != only)
+						continue;
+					for (auto& r : Experiments::recipesOf(mon))
+						fmt::print("* Director experiment recipes {}: {} ({}) {}{}\n", mon, r.key, r.options.empty() ? "-" : r.options,
+							r.ticksLeft == Lightning::LIFETIME ? std::string("for life") : r.ticksLeft == Lightning::FOREVER ? std::string("forever") : fmt::format("{} ticks left", r.ticksLeft),
+							r.inherit ? ", passed down" : "");
+					std::string rules;
+					for (auto& o : Pheromones::ruleSetsOf(mon))
+						rules += " " + o;
+					if (!rules.empty())
+						fmt::print("* Director experiment rules running for {}:{}\n", mon, rules);
+				}
 			} else if (what == "thaw") {
 				l >> arg;
 				bool ok = Experiments::thaw(arg == "quick");
@@ -2195,6 +2261,25 @@ static void runDirector() {
 						fmt::print("* Director experiment reader: kind {} (1 norn, 2 ettin, 3 grendel), racing {}\n", a->var[0].hasInt() ? a->var[0].getInt() : -1, a->var[1].hasInt() ? a->var[1].getInt() : -1);
 			}
 			fmt::print("* Director experiment: {} splices, {}\n", Experiments::splices(), Experiments::unlocked() ? "unlocked" : "locked");
+		} else if (cmd == "chem") { // "chem WHO N AMOUNT": chemical N raised (or, negative, lowered) in that creature, "all" for every one
+			std::string who;
+			int chem = 0, amount = 0;
+			if (l >> who >> chem >> amount)
+				for (auto& a : world.agents) {
+					auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+					if (!oc)
+						continue;
+					if (who != "all") {
+						std::string mon = world.history->findMoniker(oc->getGenome());
+						if (mon != who && (!world.history->hasMoniker(mon) || world.history->getMoniker(mon).name != who))
+							continue;
+					}
+					if (amount > 0)
+						oc->addChemical((unsigned char)chem, (unsigned char)std::min(amount, 255));
+					else if (amount < 0)
+						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
+				}
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -2219,6 +2304,10 @@ static void runDirector() {
 						std::string pic;
 						if (auto* sp = dynamic_cast<SpritePart*>(a->part(0)); sp && sp->getSprite())
 							pic = fmt::format(" sprite {} first {} plane {}", sp->getSprite()->getName(), sp->getFirstImg(), sp->getZOrder());
+						// (a creature: its moniker, life stage and sex too)
+						if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && ca->getCreature())
+							if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
+								pic += fmt::format(" moniker {} stage {} {}{}", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), oc->isFemale() ? "female" : "male", oc->isAlive() ? "" : " dead");
 						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
 							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic);
 					}
@@ -3787,8 +3876,10 @@ bool Engine::initialSetup() {
 	}
 
 	// C2: the scents and their rules (pheromones.txt), read again for each world
-	if (version == 2)
+	if (version == 2) {
 		Pheromones::load();
+		Recipes::reload(); // (the Cryolab's recipes, read again too; Experiments::afterLoad runs them)
+	}
 
 	// C2: objects built into every world (owner, 2026-11-09): the agents
 	// named in the Additions folder's builtin-cobs.txt are injected from the
@@ -3912,10 +4003,13 @@ bool Engine::initialSetup() {
 	// developer aid: OPENC2E_TEST_SEASON=n (0 spring, 1 summer, 2 autumn,
 	// 3 winter) sets the season after loading, for testing seasonal
 	// behavior in a short run (a season is 2 hours of play)
+	// ("S:T" also the time of day, 0 dawn ... 4 night)
 	if (const char* sea = devenv("OPENC2E_TEST_SEASON")) {
 		world.season = (unsigned int)(std::atoi(sea) % 4);
 		world.dayofseason = 0;
-		fmt::print("* TEST SEASON {}\n", world.season);
+		if (const char* colon = strchr(sea, ':'))
+			world.timeofday = (unsigned int)(std::atoi(colon + 1) % 5);
+		fmt::print("* TEST SEASON {} time of day {}\n", world.season, world.timeofday);
 	}
 
 	if (const char* dumppath = devenv("OPENC2E_DUMP_SCRIPTS")) {

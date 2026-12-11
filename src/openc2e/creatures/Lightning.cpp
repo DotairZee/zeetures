@@ -323,7 +323,7 @@ void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::stri
 				to.powers[p] = from.powers[p];
 		refreshLook(a.get(), to);
 	}
-	Experiments::risen(mon);
+	Experiments::risen(mon, was);
 }
 
 // the strange effects that happen once, in the order nature picks among

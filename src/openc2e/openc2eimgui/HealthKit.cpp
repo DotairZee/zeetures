@@ -15,6 +15,8 @@
 #include "historyManager.h"
 #include "creatures/Disease.h"
 #include "creatures/Lightning.h"
+#include "creatures/Experiments.h"
+#include "creatures/Recipes.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Kinds.h"
 #include "Agent.h"
@@ -366,6 +368,14 @@ void DrawHealthKit() {
 	// the pointer on a name says what it does (owner, 2026-11-26)
 	if (Agent* a = KitCreatureAgent()) {
 		std::vector<std::string> names = Lightning::statusOf(a);
+		// and the Cryolab's recipes it has, named the same way (Experiments.h)
+		std::vector<std::string> about(names.size());
+		for (auto& r : Experiments::recipesOf(a)) {
+			names.push_back(r.name);
+			const Recipes::Recipe* rec = Recipes::find(r.key);
+			std::string o = rec ? Recipes::describe(*rec, Recipes::readChosen(r.options)) : std::string();
+			about.push_back((rec ? rec->about : std::string()) + (o.empty() ? "" : " (" + o + ".)"));
+		}
 		if (!names.empty()) {
 			ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 214, 102, 255));
 			float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
@@ -379,7 +389,7 @@ void DrawHealthKit() {
 				}
 				ImGui::TextUnformatted(label.c_str());
 				if (ImGui::IsItemHovered()) {
-					std::string what = Lightning::describe(names[i]);
+					std::string what = i < about.size() && !about[i].empty() ? about[i] : Lightning::describe(names[i]);
 					if (!what.empty()) {
 						ImGui::PopStyleColor();
 						ImGui::BeginTooltip();

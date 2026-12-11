@@ -1,0 +1,149 @@
+#pragma once
+
+// The scent-rule language (pheromones.txt; the Cryolab's recipes,
+// recipes.txt; later the Breed Builder's Rules tab), read into plain data:
+// no world, no agents, no scents in rooms. Pheromones.h runs what it reads.
+// Our own design (owner, 2026-11-11 onward; the recipe words 2026-12-11).
+//
+// A text is lines of:
+//   scent NAME [spread S] [fade F] [habituate T]
+//   signature [on|off] [spread S] [fade F] [strength X]
+//   personalities ... end personalities      (the rules between are the
+//                                             grendels' and ettins' own)
+//   WHO emit SCENT STRENGTH [when CONDITIONS]
+//   object FAMILY GENUS SPECIES emit SCENT STRENGTH
+//   WHO smell SCENT chem CHEM AMOUNT [even-own] [when ...]   (AMOUNT < 0 eases it)
+//   WHO smell SCENT follow|avoid [for DRIVE] [WEIGHT] [tend] [even-own] [when ...]
+//   WHO smell SCENT bring CATS [WEIGHT] [drop D] [when ...]
+//   WHO mark harm|help|felt:N,N SCENT STRENGTH TICKS [when ...]
+//   WHO feel CHEM AMOUNT [when ...]           (a body rule with no scent)
+//   WHO mask SCENT [when ...]                 (gives none of it off, whatever
+//                                             rules outside its own set say)
+//   WHO seasonal Z [when ...]                 (its seasonal rhythm while it lasts)
+// SCENT "own-trail" (follow or avoid only): the creature's own signature
+// scent, where it has been lately. "even-own": smelled even while it gives
+// that scent off itself (a creature is otherwise used to its own odor).
+//
+// WHO: any, norn, grendel[.boney|.bulbous|.grouchy], ettin; or one creature
+// by moniker, mon:MONIKER; and in a creature's own rule set (Options::
+// ownerWords) self (its owner), others (every creature but its owner), kin
+// (others of its owner's kind), strangers (creatures of other kinds); then
+// :female or :male; then @STAGE or @STAGE-STAGE.
+// CONDITIONS, joined with "and": CHEM>N, CHEM<N, carrying, empty, dead,
+// asleep, awake, ill, day, night, wary, hurt (harmed in the last five
+// seconds), spring, summer, autumn, winter, others>N, others<N (living
+// creatures within 200 px besides itself), content>X, content<X (the
+// mind's contentment, 0-1); for smell rules also here>X, here<X.
+//
+// In a rule set's text, {self} is its owner's moniker and {kin} its kind
+// (norn, grendel or ettin): bind() puts them in.
+
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace RuleText {
+
+struct Condition {
+	enum Kind {
+		ChemAbove,
+		ChemBelow,
+		Carrying,
+		Dead,
+		Asleep,
+		Awake,
+		HereAbove,
+		HereBelow,
+		Ill,
+		Day,
+		Night,
+		Wary,
+		Empty,
+		Season, // `level`: 0 spring ... 3 winter
+		OthersAbove,
+		OthersBelow,
+		ContentAbove,
+		ContentBelow,
+		Hurt
+	} kind = ChemAbove;
+	int chem = 0, level = 0;
+	float strength = 0; // HereAbove/Below, ContentAbove/Below
+};
+
+// which creatures (or objects) a rule is for
+struct Who {
+	bool object = false; // an object by classifier (only for emit)
+	int family = 0, genus = 0, species = 0; // object classifier (0 = any)
+	// who, against the rule set's owner (Options::ownerWords), or one
+	// creature by moniker
+	enum Relation { ANYONE, SELF, OTHERS, KIN, STRANGERS, MONIKER } relation = ANYONE;
+	std::string moniker; // MONIKER
+	int creatureGenus = 0; // 0 any, 1 norn, 2 grendel, 3 ettin
+	int breed = 0; // grendels: 0 any, 1 Boney, 2 bulbous, 3 Grouchy (the C1 grendels)
+	int sex = -1; // -1 either, 0 male, 1 female
+	int stageFrom = 0, stageTo = 6;
+	std::string extra; // a word taken by Options::extraWho (the Breed Builder's breed), kept for its caller
+};
+
+struct Rule {
+	int line = 0;
+	Who who;
+	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal } kind = Emit;
+	std::string scent; // (none for Feel and Seasonal)
+	bool ownTrail = false; // the scent is "own-trail": its own signature scent
+	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z
+	int chem = 0; // Chem, Feel
+	int drive = -1; // Follow/Avoid: the drive the urge serves, or -1
+	std::vector<int> felt; // Mark: the felt chemicals that set it off
+	unsigned int ticks = 0; // Mark: how long the mark lasts
+	bool tend = false;
+	std::vector<int> bring;
+	float dropAt = 0.5f;
+	bool evenOwn = false; // smelled even while it gives the scent off itself
+	bool personality = false; // inside "personalities" ... "end personalities"
+	std::vector<Condition> when;
+};
+
+struct Scent {
+	int line = 0;
+	std::string name;
+	float spread = 0.12f, fade = 0.02f, habituate = 0;
+};
+
+struct Signature {
+	bool seen = false; // a "signature" line was read
+	bool on = true;
+	float spread = 0.2f, fade = 0.01f, strength = 1.0f;
+};
+
+struct Error {
+	int line = 0;
+	std::string text, why;
+};
+
+struct Parsed {
+	std::vector<Scent> scents;
+	std::vector<Rule> rules;
+	Signature signature;
+	std::vector<Error> errors; // (each wrong line is left out)
+};
+
+struct Options {
+	bool ownerWords = false; // self, others, kin, strangers allowed (a creature's rule set)
+	// scents named outside this text (a rule set may use the file's), or none
+	std::function<bool(const std::string&)> scentKnown;
+	// a WHO word of the caller's own (the Breed Builder: a breed), tried
+	// first; true if it took the word (it may fill in `who`)
+	std::function<bool(const std::string&, Who&)> extraWho;
+};
+
+Parsed parse(const std::string& text, const Options& options = {});
+
+// {self} and {kin} put in a rule set's text
+std::string bind(const std::string& text, const std::string& self, const std::string& kin);
+// "norn", "grendel" or "ettin" for a genus (1-3), else "creature"
+const char* kinWord(int genus);
+
+int driveIndex(const std::string& name); // "pain" ... "stress", or -1
+
+} // namespace RuleText

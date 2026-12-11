@@ -30,6 +30,7 @@
 #include "Disease.h"
 #include "Medicine.h"
 #include "creatures/Kinds.h"
+#include "creatures/Pheromones.h"
 #include "historyManager.h"
 #include "Agent.h"
 #include "Engine.h"
@@ -220,7 +221,7 @@ void c2Creature::tickBiochemistry() {
 	// appetite off.
 	static const bool noSeasons = devenv("OPENC2E_NO_SEASONAL_BIOLOGY") != nullptr;
 	if (!noSeasons && world.season == 3) {
-		thriftCarry += std::min(0.5f, 0.2f * SeasonalRhythm::strength(seasonalZ));
+		thriftCarry += std::min(0.5f, 0.2f * SeasonalRhythm::strength(Pheromones::seasonalZ(parentagent, seasonalZ))); // (its rules may set it: a recipe)
 		if (thriftCarry >= 1.0f) {
 			thriftCarry -= 1.0f;
 			return;
