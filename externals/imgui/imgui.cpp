@@ -16102,6 +16102,30 @@ static void ImGui::DestroyViewport(ImGuiViewportP* viewport)
 }
 
 // FIXME-VIEWPORT: This is all super messy and ought to be clarified or rewritten.
+// (openc2e: whether a window of its own OS window (a kit's) overlaps
+// window's rect; only those behind it in imgui's order with behindOnly.
+// The OS shows such a window over the game window whatever imgui's order.)
+static bool Openc2eOverlappedByOwnViewport(ImGuiWindow* window, bool behindOnly = false)
+{
+    ImGuiContext& g = *GImGui;
+    ImGuiViewportP* main_viewport = (ImGuiViewportP*)(void*)ImGui::GetMainViewport();
+    for (ImGuiWindow* other : g.Windows)
+    {
+        if (other == window)
+        {
+            if (behindOnly)
+                break;
+            continue;
+        }
+        if (other->WasActive && other->ViewportOwned && !(other->Flags & ImGuiWindowFlags_ChildWindow) &&
+            other->Viewport != main_viewport && other->Viewport != window->Viewport && other->RootWindow != window->RootWindow &&
+            !(other->Flags & (ImGuiWindowFlags_Popup | ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_ChildMenu)) &&
+            other->Viewport->GetMainRect().Overlaps(window->Rect()))
+            return true;
+    }
+    return false;
+}
+
 static void ImGui::WindowSelectViewport(ImGuiWindow* window)
 {
     ImGuiContext& g = *GImGui;
@@ -16158,6 +16182,11 @@ static void ImGui::WindowSelectViewport(ImGuiWindow* window)
         if (window->DockNode && window->DockNode->HostWindow)
             IM_ASSERT(window->DockNode->HostWindow->Viewport == window->ParentWindow->Viewport);
         window->Viewport = window->ParentWindow->Viewport;
+        // (openc2e: a menu in the game window that a kit in its own OS
+        // window overlaps gets its own OS window, on top: the menu bar's
+        // File menu opened under the kits (a playtester, 2026-12-10))
+        if ((flags & ImGuiWindowFlags_ChildMenu) && !(flags & ImGuiWindowFlags_ChildWindow) && window->Viewport == main_viewport && Openc2eOverlappedByOwnViewport(window))
+            window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
     }
     else if (window->DockNode && window->DockNode->HostWindow)
     {
@@ -16196,17 +16225,15 @@ static void ImGui::WindowSelectViewport(ImGuiWindow* window)
         // (not the bars that stay at the back: the toolbars, status bar,
         // scroll bars)
         else if (window->Viewport == main_viewport && !(flags & (ImGuiWindowFlags_Popup | ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_NoBringToFrontOnFocus)) && (g.ActiveId == 0 || g.ActiveIdAllowOverlap))
-            for (ImGuiWindow* window_behind : g.Windows)
-            {
-                if (window_behind == window)
-                    break;
-                if (window_behind->WasActive && window_behind->ViewportOwned && !(window_behind->Flags & ImGuiWindowFlags_ChildWindow) &&
-                    window_behind->Viewport != main_viewport && window_behind->Viewport->GetMainRect().Overlaps(window->Rect()))
-                {
-                    window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
-                    break;
-                }
-            }
+        {
+            if (Openc2eOverlappedByOwnViewport(window, true))
+                window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
+        }
+        // (and a popup in the game window, a combo's list or a menu's,
+        // likewise: with the kits open in their own windows, a list opened
+        // from the toolbars showed under them (2026-12-10))
+        else if (window->Viewport == main_viewport && (flags & ImGuiWindowFlags_Popup) && !(flags & ImGuiWindowFlags_Modal) && Openc2eOverlappedByOwnViewport(window))
+            window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
     }
 
     // Fallback: merge in default viewport if z-order matches, otherwise create a new viewport
