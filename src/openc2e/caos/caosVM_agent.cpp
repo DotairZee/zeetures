@@ -746,6 +746,15 @@ void v_POSE(caosVM* vm) {
 */
 void c_KILL(caosVM* vm) {
 	VM_VERIFY_SIZE(1)
+	// C1/C2: KILL of a decimal or a string does nothing (a whole number is
+	// an object's UNID there, as ever). The Cage Swing's removal ends
+	// "kill var0 kill ownr" with VAR0 by then its x, 3071.0; openc2e threw
+	// there, before KILL OWNR, and the cage, its scripts already gone,
+	// stayed for good (Caitlin, playtesting, 2026-12-11).
+	if (engine.version < 3 && !vm->valueStack.empty() && !vm->valueStack.back().hasAgent() && !vm->valueStack.back().hasInt()) {
+		vm->valueStack.pop_back();
+		return;
+	}
 	VM_PARAM_AGENT(a)
 	// C1/C2: killing an object that is already gone does nothing, as a
 	// message to one goes nowhere (MESG WRIT). The Anteater kills the ant it
