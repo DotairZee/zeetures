@@ -129,8 +129,23 @@ void SettleWhereLetGo(Agent* held) {
 	// (a fixed object the hand moves, HandMovable.h, settles too, though it
 	// may not collide: with its gravity on, the layer tools' default, it
 	// falls when let go; owner, 2026-12-06)
-	if ((!held->suffercollisions() && !HandMovable::stationary(held)) || !world.map)
+	const bool fixed = HandMovable::stationary(held);
+	if ((!held->suffercollisions() && !fixed) || !world.map)
 		return;
+	// (and it stays where it is set down: one with physics, the cheese
+	// machine or the doghouse, was left to fall by itself, after its pieces
+	// had been put by it in the air, so the hopper or the post hung there;
+	// a playtester, 2026-12-10)
+	struct AtRest {
+		Agent* a;
+		bool fixed;
+		~AtRest() {
+			if (fixed) {
+				a->velx = a->vely = 0;
+				a->falling = false;
+			}
+		}
+	} atRest{held, fixed};
 	float w = held->getWidth(), h = held->getHeight();
 	const float x0 = held->x, y0 = held->y;
 	auto report = [&](const char* how) {
@@ -143,9 +158,9 @@ void SettleWhereLetGo(Agent* held) {
 		r = world.map->roomAt(bx, held->y + h / 2.0f);
 	if (r && r->dropstatus != 2) {
 		float floory = r->floorYatX(bx);
-		// (a fixed object the hand moves does not fall by itself: set down
-		// on the floor below it)
-		if (floory < held->y + h || (HandMovable::stationary(held) && !held->sufferphysics())) {
+		// (a fixed object the hand moves is set down on the floor below it at
+		// once, with physics or not, so its pieces go with it)
+		if (floory < held->y + h || fixed) {
 			held->moveTo(held->x, floory - h);
 			// (pushed up a little if it does not yet fit)
 			while (!held->validInRoomSystem() && held->y - floory + h < 50)

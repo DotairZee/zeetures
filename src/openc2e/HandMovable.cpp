@@ -118,6 +118,10 @@ static const Piece pieces[] = {
 	{3, 10, 12, 2, 1, 50}, // and its button
 	{2, 9, 442, 2, 21, 209}, // Old Albia's jukebox: its record (the hand's grip) and the jukebox
 	{2, 9, 11, 2, 9, 11}, // the doghouse: its other piece (the house, or its front post)
+	// the cheese machine: the hopper on its top that turns as it makes cheese
+	// (its scripts find it by touch, ETCH 2 1 23: left behind, it hung in
+	// the air where the machine had been; a playtester, 2026-12-10)
+	{2, 8, 1, 2, 1, 23},
 };
 static const float pieceReach = 600; // how far a piece may be from its object
 
@@ -226,8 +230,13 @@ bool gripped(const Agent* a) {
 
 static void placePieces(Agent* a) {
 	for (auto& p : s_pieces)
-		if (p.agent && !p.agent->isDying())
+		if (p.agent && !p.agent->isDying()) {
 			p.agent->moveTo(a->x + p.ox, a->y + p.oy, true);
+			// (at rest there, with its object: the doghouse's post, which has
+			// physics, is not to fall on its own)
+			p.agent->velx = p.agent->vely = 0;
+			p.agent->falling = false;
+		}
 }
 
 void follow(Agent* hand, Agent* a) {
