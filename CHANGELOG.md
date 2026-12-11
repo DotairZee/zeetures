@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1129 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1137 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.73.0](#version-0730): 8 commits, 11 December 2026
 - [0.72.0](#version-0720): 23 commits, 10 December 2026 to 11 December 2026
 - [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
 - [0.70.3](#version-0703): 3 commits, 9 December 2026
@@ -178,6 +179,128 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.73.0
+
+Playtester fixes. Frogs no longer flash "obs0" in the middle of the screen, a check left in by the frog's makers. The Halloween pack's pumpkin pies, jack-o'-lanterns, skeletons, and devilish critters appear once each instead of multiplying without end and holding the view, and a world they filled calms down at its next load. The cage swing can be taken out of the world. Objects put into the hand from the Agent Injector are set down on the floor when let go instead of hanging in the air. Added without "Into the hand", the view goes to the new object; one with a place of its own says so. Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth scrolling is on unless a world chose otherwise.
+
+### 11 December 2026
+
+#### Version 0.73.0
+
+[`afe1ecbf`](https://github.com/DotairZee/zeetures/commit/afe1ecbf8c81a70c0877f0c105555301319ae594)
+
+#### Green thumb makes nearby plants grow twice as fast
+
+[`2e4b3393`](https://github.com/DotairZee/zeetures/commit/2e4b3393cfa7c935ebf467881250a0e25140ba87)
+
+Green thumb (owner, 2026-12-11: "100% faster"): plants within 200 px of a
+creature with the gift run their own timers twice as fast, so they grow
+and bud their fruit, seeds and flowers at double pace; before, it nudged
+a nearby plant's timer once in 30 s. This is the green-thumb part of the
+lightning catalogue work, taken alone for 0.73.0.
+
+#### Agent Injector: the view goes to what was added
+
+[`48d0cb5d`](https://github.com/DotairZee/zeetures/commit/48d0cb5d935fe8962298b91b7e3e892ca8728c12)
+
+Added without "Into the hand", the view goes to the new object, so the
+player sees where it went (Caitlin, playtesting, 2026-12-11: most could
+not be found). With "Into the hand", the view stays, unless the object
+has a place of its own (the penguin, the scorpion, the anteater): then
+the view goes there and the injector's line says why the hand is empty,
+or that the object puts its objects into the world itself. The test aid
+OPENC2E_TEST_INTO_HAND=0 adds as the injector does with the box off.
+
+(cherry picked from commit 68000ca2b36182c7ef6fe9f1f3c251b7b7f0863c)
+
+#### Injected machines put into the hand no longer hang in the air
+
+[`354860fa`](https://github.com/DotairZee/zeetures/commit/354860fa17c314ba2c3ffcabc465ecfe955c9fba)
+
+An add-on's fixed object that the hand carried without its grip (put
+into the hand by the injector's "Into the hand") had no home recorded,
+so its home was taken as wherever it was: every place it was let go was
+"back where it stood", and it stayed there in the air (Caitlin,
+playtesting, 2026-12-11: the electric gate, the milk vendor, the pigeon
+launcher). Such an object now has no home, and is set down on the floor
+below as the hand's moved machines are. A fixed object let go over a
+room that takes things as they are (drop status 2) is set down on its
+floor too, rather than kept at rest in the air.
+
+(cherry picked from commit 1e24a1d594dc98c33c02d2cc6dfa98ca09036744)
+
+#### The cage swing can be taken out of the world
+
+[`a79b38b5`](https://github.com/DotairZee/zeetures/commit/a79b38b546230af43ba60af9d60796ddfb4efdd3)
+
+In C1/C2 worlds KILL of a decimal or a string now does nothing (a whole
+number is still an object's UNID). The Cage Swing's removal ends
+"kill var0 kill ownr" with VAR0 by then its x, 3071.0; the error there
+stopped the script before KILL OWNR, after it had taken out the cage's
+own scripts, so the cage stayed for good (Caitlin, playtesting,
+2026-12-11). Now the cage, its chain and its button all go.
+
+(cherry picked from commit 87aa6565ff706a3ce1fd5616fe53587ae5511ea5)
+
+#### Halloween objects no longer multiply without end
+
+[`06c50228`](https://github.com/DotairZee/zeetures/commit/06c50228783ed2037ac452128268f7a2908e4025)
+
+The Halloween pack's helpers (pumpkin pie, jack-o'-lantern, skeleton,
+devilish critter) send themselves five to twenty-seven "make one here"
+messages from a timer that ends with TICK 0. C2 scripts run five
+commands a tick here, so the first message cut the timer off before its
+TICK 0: it ran again every tick, the objects multiplied for good, and
+each new one took the view (Caitlin, playtesting, 2026-12-11: 52 pumpkin
+pies, a view that could not move, a world left broken).
+
+In C2 worlds a message an object sends itself now waits while the script
+that sent it is still running and has only used up its commands for the
+tick (not at a WAIT), up to 100 ticks. And a timer event queued before
+its object's script switched the timer off in the same tick does not
+run; that ran those timers twice. Injected in the Full world: 5 pies, 27
+lanterns, 16 skeletons, 5 critters, and no more (0.72.0: 107 lanterns at
+15 seconds, 344 at 30). A 6,000-tick run of the Full world beside 0.72.0
+showed no script errors in either.
+
+(cherry picked from commit c825b7bf8e490b54d34b1832b1b707fb1dadb49e)
+
+#### Frogs no longer show "obs0" in the middle of the view
+
+[`0d5e8ff7`](https://github.com/DotairZee/zeetures/commit/0d5e8ff789af3f6eb4e95f06c83fae672b0683c0)
+
+C2's own Frog.cob has the grown frog (2 20 18) turn around within 50 px
+of a wall, and its timer script also shows "obs0" or "obs1" there with
+BBLE in the middle of the view, a check its makers left in. Since BBLE
+works, a frog stuck by a wall showed it every few ticks (Caitlin,
+playtesting, 2026-12-11: Koitopia v3). Two script patches take the bubble
+out and keep the turn.
+
+(cherry picked from commit faa9e8683799686de3155c6d64afe09705209ee7)
+
+#### Weather at 30 frames a second and smooth scrolling on, by default
+
+[`cc75ded7`](https://github.com/DotairZee/zeetures/commit/cc75ded7ad8d11ae5b620e590571b114f598d9d0)
+
+The owner, 2026-12-11: "make the weather frame rate 30 fps as default,
+and set default to smooth scrolling being on, too."
+
+A world that has not chosen a weather frame rate now moves the rain,
+hail, snow, dust and clouds 30 times a second (was every frame drawn);
+Preferences &gt; Display shows "30 per second (default)". Smooth scrolling
+is on unless the player turns it off. A world that saved either choice
+keeps it: one that picked "Every frame" saved 0 and still draws every
+frame, and smooth-scrolling 0 still jumps.
+
+Tested on ZH-FAM, a fresh test home from a clean worktree (without other
+sessions' uncommitted work): with neither setting saved, Preferences &gt;
+Display showed "30 per second (default)" and Smooth scrolling ticked;
+with weather-frame-rate 0 and smooth-scrolling 0 saved, it showed
+"Every frame" and the box unticked. No script errors; 79 unit tests
+pass.
+
+(cherry picked from commit 769aee7d7aca4e5f60227363914f27d9c74c8cf1)
 
 ## Version 0.72.0
 
