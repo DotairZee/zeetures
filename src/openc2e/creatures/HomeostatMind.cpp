@@ -431,7 +431,7 @@ struct Params {
 	// companionNear px, worth easing loneliness by companionRelief x the
 	// imprint's strength (as a scent urge for a drive), at least
 	// companionWant x strength; out of sight, its own scent is followed
-	float companionNear = 110.0f, companionRelief = 0.5f, companionWant = 0.06f;
+	float companionNear = 110.0f, companionRelief = 0.5f, companionWant = 0.15f;
 	// a healer (tend any-kind) tends one in pain from this much (0-1)
 	float tendPain = 0.25f;
 	float tendCalmPower = 2.0f; // a tend urge without a drive: times (1 - most pressing need)^this
