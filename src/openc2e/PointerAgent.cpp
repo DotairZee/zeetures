@@ -40,6 +40,7 @@
 
 #include <algorithm>
 #include "creatures/HandWave.h"
+#include "creatures/CreatureSpeech.h"
 
 #include <cassert>
 #include <climits>
@@ -461,9 +462,13 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				Agent* parent = a->getParent();
 
 				// C1/C2: clicking a creature selects it (the click still goes
-				// on to tickle/slap as usual). C3/DS selection is script-driven.
-				if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent))
+				// on to tickle/slap as usual, unless HandTouchesSelectedOnly
+				// and it was not selected). C3/DS selection is script-driven.
+				bool onlySelects = false;
+				if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent)) {
+					onlySelects = world.selectedcreature.get() != parent && HandTouchesSelectedOnly();
 					world.selectCreature(AgentRef(parent).lock());
+				}
 
 				int eve = -1;
 
@@ -540,7 +545,9 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 							return;
 						}
 						// if the agent isn't paused, tell it to handle a click
-						int scriptid = a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
+						// (a creature only being selected: none, so the hand
+						// presses, below)
+						int scriptid = onlySelects ? -1 : a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
 						if (scriptid != -1) {
 							// fire the script
 							// _p1_ is id of part for button clicks, according to Edynn code
@@ -705,3 +712,11 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 }
 
 /* vim: set noet: */
+
+bool HandTouchesSelectedOnly() {
+	return readPlayerSetting("hand-touches-selected-only") != "0"; // (on unless unticked)
+}
+
+void SetHandTouchesSelectedOnly(bool on) {
+	writePlayerSetting("hand-touches-selected-only", on ? "1" : "0");
+}

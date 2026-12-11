@@ -35,6 +35,15 @@ class Agent;
 // below it, or the nearest place it fits; PointerAgent.cpp)
 void SettleWhereLetGo(Agent* held);
 
+// C1/C2, Preferences > Creatures (a playtester, 2026-12-10): the hand
+// tickles or slaps only the creature already selected; a click on another
+// selects it and nothing more ("when switching between norns by clicking
+// on them I don't want to accidentally praise or punish what they're
+// doing"). On unless unticked (the owner, 2026-12-10); unticked, as in
+// Creatures 2.
+bool HandTouchesSelectedOnly();
+void SetHandTouchesSelectedOnly(bool on);
+
 class PointerAgent : public SimpleAgent {
   private:
 	DullPart* overlay;

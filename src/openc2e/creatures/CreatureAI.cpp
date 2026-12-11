@@ -1441,6 +1441,9 @@ MindPerception oldCreature::buildPerception() {
 	for (auto& s : pendingstimuli)
 		if (engine.version == 2 && s.numbered && (s.id == 1 || s.id == 3)) {
 			(s.id == 1 ? p.handPat : p.handSlap) = true;
+			// (developer aid: OPENC2E_WATCH_TOUCH prints each)
+			if (static const bool watchTouch = devenv("OPENC2E_WATCH_TOUCH") != nullptr; watchTouch)
+				fmt::print("* TOUCH unid {} t{}: {}\n", parentagent->getUNID(), world.tickcount, s.id == 1 ? "pat" : "slap");
 			// (care, or a blow: BrainOrgan.h)
 			if (s.id == 1)
 				BrainOrgan::touched(this, 1.0f);

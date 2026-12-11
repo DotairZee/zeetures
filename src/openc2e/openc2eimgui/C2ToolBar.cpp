@@ -2587,6 +2587,16 @@ static void DrawPreferences() {
 																	: "Heads keep to their own poses.");
 				}
 			}
+			// the hand (PointerAgent.h HandTouchesSelectedOnly; a playtester,
+			// 2026-12-10)
+			ImGui::SeparatorText("The hand");
+			{
+				bool only = HandTouchesSelectedOnly();
+				if (ImGui::Checkbox("Tickle and slap only the selected creature", &only))
+					SetHandTouchesSelectedOnly(only);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Clicking a creature that is not selected only selects it, so switching between creatures\nnever praises or punishes what they are doing. Click again to tickle or slap.");
+			}
 			// babies' first words (CreatureSpeech.h babyWords; owner,
 			// 2026-11-26: on and off, apart from the experimental language)
 			ImGui::SeparatorText("Talking");
