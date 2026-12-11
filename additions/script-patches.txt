@@ -388,3 +388,17 @@ replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
 scrp 2 6 2 5
 find targ ownr addv ov00 20 stop
 replace targ ownr addv ov00 20 pose 0 stop
+
+* Nuts feed (owner, 2026-12-10, from an audit of the Ecology Kit's Analyse
+* page). The nut's eat script (2 25 6, from the nut plant 2 4 4) sends its
+* food with "stim writ targ", and TARG in an event script is the object
+* itself, so a creature that ate a fresh nut got nothing, in Creatures 2 as
+* here. Now the eater gets it (FROM), with the game's own amounts (starch
+* 100, glucose 30, hunger decrease 80), whole (pose 0) or half-opened (1).
+scrp 2 25 6 12
+find doif pose eq 0 snde chwp pose 6 setv ov00 3 stim writ targ
+replace doif pose eq 0 snde chwp pose 6 setv ov00 3 stim writ from
+
+scrp 2 25 6 12
+find doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ targ
+replace doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ from

@@ -343,8 +343,9 @@ static const FoodInfo& foodInfo(Agent* a) {
 		if (tok[i] != "stim" || i + 1 >= tok.size())
 			continue;
 		size_t j = i + 1;
-		// STIM WRIT reaches its eater only as FROM (the game's 2 25 6 sends
-		// its stimulus to TARG, which in an eat script is the food itself)
+		// STIM WRIT reaches its eater only as FROM (the game's nut, 2 25 6,
+		// sent its stimulus to TARG, which in an eat script is the food
+		// itself; script-patches.txt now sends it to FROM)
 		if (tok[j] == "writ" && (j + 1 >= tok.size() || tok[j + 1] != "from"))
 			continue;
 		if (tok[j] == "writ")
@@ -546,9 +547,9 @@ static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string
 	// Whether TARG is still the object itself (OWNR), as an event script
 	// starts: a STIM WRIT to TARG then goes to the object, not to a
 	// creature. The game's nuts (2 25 6) send their food so ("stim writ
-	// targ" in the eat script), and eating one gives the eater nothing, in
-	// Creatures 2 as here (its CAOS guide: "the default targ is always the
-	// owner of the event script"); the page showed them as food.
+	// targ" in the eat script), and eating one gave the eater nothing, in
+	// Creatures 2 too (its CAOS guide: "the default targ is always the
+	// owner of the event script"); script-patches.txt now sends it to FROM.
 	bool targSelf = true;
 	static const std::set<std::string> valueBefore = {"setv", "kill", "writ", "eq", "ne", "gt", "ge", "lt", "le", "and", "or", "addv", "subv", "seta", "wrt+"};
 	for (size_t i = 0; i < tok.size(); i++) {
