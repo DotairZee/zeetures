@@ -180,6 +180,7 @@ void KitAllNoticeSwitches() {
 		{"Health", {{lifeLogEntry::fellIll, "Illness"}, {lifeLogEntry::recovered, "Recovery"}, {lifeLogEntry::unconscious, "Fainting"}, {lifeLogEntry::cameRound, "Coming round"}}},
 		{"Deaths", {{lifeLogEntry::death, "Deaths"}, {lifeLogEntry::together, "Grew old together"}}},
 		{"Changes", {{lifeLogEntry::changed, "Changes made in the Owner's Kit"}}},
+		{"The world", {{lifeLogEntry::milestone, "Something new unlocked"}}},
 	};
 	for (auto& r : rows) {
 		ImGui::SeparatorText(r.kit);

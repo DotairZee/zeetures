@@ -28,6 +28,7 @@
 #include <chrono>
 #include "common/devenv.h"
 #include "creatures/Disease.h"
+#include "creatures/Experiments.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -907,6 +908,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	// radiation doses (Exposure.h): creatures', and babies' before birth
 	Exposure::save(out);
 	Lightning::save(out); // (extra mutations owed to children)
+	Experiments::save(out); // (the Cryolab's unlock: splices counted)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
 	Kinds::save(out); // (wariness of grendels, ettins' hoards)
@@ -1754,6 +1756,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Exposure::readLine(key, l);
 		} else if (key.rfind("lightning-", 0) == 0) {
 			Lightning::readLine(key, l);
+		} else if (key.rfind("experiment-", 0) == 0) {
+			Experiments::readLine(key, l);
 		} else if (key.rfind("weather-", 0) == 0) {
 			Weather::readLine(key, l);
 		} else if (key.rfind("brain-", 0) == 0) {

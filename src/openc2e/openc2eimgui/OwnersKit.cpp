@@ -478,6 +478,7 @@ static const char* kindWord(int kind) {
 		case lifeLogEntry::fellIll: return "Ill";
 		case lifeLogEntry::recovered: return "Recovered";
 		case lifeLogEntry::ancestor: return "Ancestor";
+		case lifeLogEntry::milestone: return "Unlocked";
 		default: return "Pregnant";
 	}
 }
@@ -518,6 +519,7 @@ static std::string entryDetail(const lifeLogEntry& e) {
 		case lifeLogEntry::changed: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause.empty() ? "changed into something else" : e.cause);
 		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together, and reached the end together", e.cause);
 		case lifeLogEntry::ancestor: return e.cause;
+		case lifeLogEntry::milestone: return e.cause;
 		case lifeLogEntry::fellIll: return fmt::format("a {}, {}: caught {}. Keep them warm and fed; the Health Kit shows how they are", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::recovered: return fmt::format("a {}, {}: got over {}", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::eggLaid: {
@@ -574,6 +576,14 @@ static void followEntry(const lifeLogEntry& e) {
 			stone->queueScript(1, world.hand());
 		} else
 			OpenC2KitAt("chronicles", "History");
+		return;
+	}
+	// something new in the world (the Cryolab): the view goes there
+	if (e.kind == lifeLogEntry::milestone) {
+		if (e.x >= 0 && engine.camera) {
+			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			engine.camera->moveTo((int)(e.x - engine.camera->getWidth() / 2.0f), (int)(e.y - engine.camera->getHeight() / 2.0f), smoothscroll);
+		}
 		return;
 	}
 	// the chimes' tune of ages: the ancestor, or its gravestone
@@ -855,6 +865,7 @@ void DrawLifeNotices(float room) {
 																: e.kind == lifeLogEntry::cameRound		? ImVec4(0.20f, 0.52f, 0.25f, 1)
 															: e.kind == lifeLogEntry::changed			? ImVec4(0.16f, 0.44f, 0.50f, 1)
 															: e.kind == lifeLogEntry::together			? ImVec4(0.42f, 0.36f, 0.56f, 1)
+															: e.kind == lifeLogEntry::milestone		? ImVec4(0.18f, 0.50f, 0.62f, 1)
 																										  : ImVec4(0.70f, 0.30f, 0.50f, 1);
 		ImGui::PushStyleColor(ImGuiCol_Button, col);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(col.x + 0.12f, col.y + 0.12f, col.z + 0.12f, 1));
@@ -870,6 +881,7 @@ void DrawLifeNotices(float room) {
 		if (ImGui::IsItemHovered()) {
 			// what a click does (followEntry)
 			const char* does = e.kind == lifeLogEntry::together ? "go to the memorial stone and read it"
+							   : e.kind == lifeLogEntry::milestone ? "go there"
 							   : e.kind == lifeLogEntry::eggLaid ? "go to the egg (or the baby, once it hatches)"
 							   : e.kind == lifeLogEntry::death ? "open their page in the Graveyard Kit"
 							   : e.kind == lifeLogEntry::pregnancy ? "go to them and open the Breeder's Kit"

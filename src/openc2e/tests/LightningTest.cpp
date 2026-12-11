@@ -1,10 +1,13 @@
 // Lightning's catalogue (creatures/Lightning.h: the Cryolab chooses from
-// it) and its durations.
+// it), its durations, and the Cryolab's unlock record (creatures/
+// Experiments.h).
 
+#include "openc2e/creatures/Experiments.h"
 #include "openc2e/creatures/Lightning.h"
 
 #include <gtest/gtest.h>
 #include <set>
+#include <sstream>
 #include <string>
 
 TEST(Lightning, CatalogueIsComplete) {
@@ -66,4 +69,23 @@ TEST(Lightning, Durations) {
 	EXPECT_FALSE(Lightning::durationNamed("-5", t));
 	EXPECT_EQ(Lightning::durationName(Lightning::FOREVER), "forever");
 	EXPECT_EQ(Lightning::durationName(Lightning::A_GAME_DAY), "a day");
+}
+
+TEST(Experiments, RecordRoundTrip) {
+	Experiments::reset();
+	EXPECT_FALSE(Experiments::unlocked());
+	EXPECT_EQ(Experiments::splices(), 0);
+	std::istringstream a("12"), b("splices 4567");
+	Experiments::readLine("experiment-splices", a);
+	Experiments::readLine("experiment-unlocked", b);
+	EXPECT_EQ(Experiments::splices(), 12);
+	EXPECT_TRUE(Experiments::unlocked());
+	std::ostringstream out;
+	Experiments::save(out);
+	EXPECT_EQ(out.str(), "experiment-splices 12\nexperiment-unlocked splices 4567\n");
+	Experiments::reset(); // (the next world starts locked)
+	EXPECT_FALSE(Experiments::unlocked());
+	std::ostringstream fresh;
+	Experiments::save(fresh);
+	EXPECT_EQ(fresh.str(), "experiment-splices 0\n");
 }

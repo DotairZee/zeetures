@@ -19,6 +19,7 @@
 
 #include "Engine.h"
 #include "World.h"
+#include "creatures/Experiments.h"
 #include "creatures/Kinds.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
@@ -243,8 +244,11 @@ void c_NEW_GENE(caosVM* vm) {
 	if (name.empty())
 		throw Exception("NEW: GENE: couldn't store the new genome");
 	fmt::print("* NEW: GENE {} and {}: genome {} ({} genes, {} mutations)\n", mumName, dadName, name, rep.genes, rep.mutations);
-	if (mumName != dadName && world.history->hasMoniker(mumName) && world.history->hasMoniker(dadName))
+	if (mumName != dadName && world.history->hasMoniker(mumName) && world.history->hasMoniker(dadName)) {
 		world.history->splicedGenomes[name] = {mumName, dadName};
+		// (the gene splicer's console: counted toward the Cryolab)
+		Experiments::spliced(vm->owner.get(), mumName, dadName);
+	}
 	// one creature's genome copied by the Metamorph Device (3 10 13): its
 	// creature will be the first one changed
 	if (mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13)

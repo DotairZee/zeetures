@@ -37,6 +37,7 @@
 #include <SDL3/SDL_events.h>
 
 #include "Blackboard.h"
+#include "creatures/Experiments.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
@@ -1852,7 +1853,8 @@ void Engine::update() {
 //                     lift, say), once there is one
 //   followstyle S     how the view follows: edge or center (saved, as in
 //                     Preferences > Display)
-//   select MONIKER    that creature is the one chosen (for the kits)
+//   select MONIKER    that creature is the one chosen (for the kits); "select
+//                     pregnant": the first carrying an egg
 //   bars off|on       the toolbar, status bar and scroll bars hidden or shown
 //   kit ID [PAGE]     opens a kit (health, breeders, owners, ecology...) at a page
 //   kits off          closes the kits
@@ -1860,8 +1862,18 @@ void Engine::update() {
 //                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
+//   lightning KEY [DURATION] [inherit]  a lightning effect or gift from the
+//                     catalogue (Lightning.h: "giant", "polyglot") given to
+//                     the creature chosen, for a duration ("hour", "day",
+//                     "forever"...; nature's if none); "lightning undo KEY",
+//                     "lightning bolt" (nature's odds), "lightning raise"
+//                     (the chosen body), "lightning list" (what it has),
+//                     "lightning scale F" (its clocks' rate)
+//   experiment splices N | unlock | status   the Cryolab's unlock
+//                     (Experiments.h): the splice count set, unlocked now,
+//                     or printed
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
-//   die               the creature chosen dies
+//   die [oldage]      the creature chosen dies (of old age)
 //   find F G S        prints where each object of that kind is (0: any)
 //   click X Y         the hand's left button at world X, Y (rclick: right);
 //                     "click on F G S" at the middle of an object of that kind,
@@ -1984,7 +1996,15 @@ static void runDirector() {
 			std::string who;
 			l >> who;
 			float nx, ny;
-			if (who == "near" && l >> nx >> ny) {
+			if (who == "pregnant") { // (the first carrying an egg)
+				for (auto& a : world.agents)
+					if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr; ca && ca->getCreature()->isAlive() && a->babymoniker != 0 &&
+						dynamic_cast<oldCreature*>(ca->getCreature()) && dynamic_cast<oldCreature*>(ca->getCreature())->getPregnant() > 0) {
+						world.selectCreature(a);
+						fmt::print("* Director select pregnant: {}\n", world.history->findMoniker(ca->getCreature()->getGenome()));
+						break;
+					}
+			} else if (who == "near" && l >> nx >> ny) {
 				std::shared_ptr<Agent> best;
 				float bestd = 1e18f;
 				for (auto& a : world.agents)
@@ -2024,6 +2044,53 @@ static void runDirector() {
 				world.hand()->moveTo(sx, sy);
 				handSays(text);
 			}
+		} else if (cmd == "lightning") {
+			std::string what, arg;
+			l >> what;
+			std::shared_ptr<Agent> who = world.selectedcreature.lock();
+			auto* ca = dynamic_cast<CreatureAgent*>(who.get());
+			std::string mon = ca ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+			std::string said;
+			if (!ca)
+				fmt::print("* Director lightning: no creature chosen\n");
+			else if (what == "undo") {
+				l >> arg;
+				bool ok = Lightning::undo(who.get(), arg, &said);
+				fmt::print("* Director lightning undo {} on {}: {} ({})\n", arg, mon, ok ? "done" : "refused", said);
+			} else if (what == "bolt") {
+				std::string key = Lightning::bolt(who, &said);
+				fmt::print("* Director lightning bolt on {}: {} ({})\n", mon, key.empty() ? "the jolt only" : key, said);
+			} else if (what == "raise") {
+				bool ok = Lightning::raise(who, &said);
+				fmt::print("* Director lightning raise {}: {} ({})\n", mon, ok ? "done" : "refused", said);
+			} else if (what == "list") {
+				for (auto& f : Lightning::inForce(who.get()))
+					fmt::print("* Director lightning list {}: {} ({}) {}{}\n", mon, f.key, f.name, f.ticksLeft, f.inherit ? " inherit" : "");
+			} else if (what == "scale") {
+				float k = 1;
+				l >> k;
+				Lightning::setTimeScale(mon, k);
+				fmt::print("* Director lightning scale {}: {}\n", mon, Lightning::timeScale(mon));
+			} else {
+				long ticks = Lightning::NATURE;
+				bool inherit = false;
+				while (l >> arg)
+					if (arg == "inherit")
+						inherit = true;
+					else if (!Lightning::durationNamed(arg, ticks))
+						fmt::print("* Director lightning: no such duration {}\n", arg);
+				bool ok = Lightning::apply(who, what, ticks, inherit, &said);
+				fmt::print("* Director lightning {} ({}) on {}: {} ({})\n", what, Lightning::durationName(ticks), mon, ok ? "applied" : "refused", said);
+			}
+		} else if (cmd == "experiment") {
+			std::string what;
+			l >> what;
+			int n = 0;
+			if (what == "splices" && l >> n)
+				Experiments::setSplices(n);
+			else if (what == "unlock")
+				Experiments::unlock("test");
+			fmt::print("* Director experiment: {} splices, {}\n", Experiments::splices(), Experiments::unlocked() ? "unlocked" : "locked");
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -2215,10 +2282,16 @@ static void runDirector() {
 			float k;
 			if (l >> k)
 				SkeletalCreature::setGlideSteps(k);
-		} else if (cmd == "die") {
+		} else if (cmd == "die") { // ("die oldage": as at the end of its life)
+			std::string how;
+			l >> how;
 			auto* ca = dynamic_cast<CreatureAgent*>(world.selectedcreature.get());
-			if (ca && ca->getCreature() && ca->getCreature()->isAlive())
-				ca->getCreature()->die();
+			if (ca && ca->getCreature() && ca->getCreature()->isAlive()) {
+				if (how == "oldage")
+					ca->getCreature()->dieOfOldAge();
+				else
+					ca->getCreature()->die();
+			}
 		} else if (cmd == "shot") { // a picture of the window (BMP)
 			std::string file;
 			l >> file;
@@ -3590,6 +3663,7 @@ bool Engine::initialSetup() {
 		Disease::reset(); // (the save, if any, then fills it)
 		Exposure::reset();
 		Lightning::reset();
+		Experiments::reset();
 		Weather::reset();
 		BrainOrgan::reset();
 		Kinds::reset();
@@ -3724,6 +3798,10 @@ bool Engine::initialSetup() {
 	// made again at their places just now
 	if (version == 2)
 		HandMovable::afterAdditions();
+	// the Cryolab's unlock: the cabinet and its counter made anew just now,
+	// and a world new to it has its splices counted (Experiments.h)
+	if (version == 2 && !currentworlddir.empty())
+		Experiments::afterLoad();
 
 	applyScriptPatches(false);
 

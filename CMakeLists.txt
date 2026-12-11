@@ -373,6 +373,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Dreams.cpp
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Lightning.cpp
+	src/openc2e/creatures/Experiments.cpp
 	src/openc2e/creatures/MealWatch.cpp
 	src/openc2e/creatures/Kinds.cpp
 	src/openc2e/creatures/Thoughts.cpp

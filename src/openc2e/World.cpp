@@ -25,6 +25,7 @@
 #include "Blackboard.h"
 #include "CallButton.h"
 #include "creatures/BrainOrgan.h"
+#include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
 #include "creatures/Kinds.h"
 #include "SkyTint.h"
@@ -509,6 +510,7 @@ void World::tick() {
 		Exposure::tick();
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
+		Experiments::tick(); // (the Cryolab's unlock)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
 		BrainOrgan::tick();
 		Kinds::tick(); // (grendels' and ettins' roles)
