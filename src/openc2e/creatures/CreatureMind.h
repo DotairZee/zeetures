@@ -279,6 +279,9 @@ struct MindPerception {
 	// (category 1), over everything else; it chooses only among what it can
 	// do with the hand, or without anything (walking, resting)
 	bool attentionOnHand = false;
+	// what it is held on: 1 the hand, or the category of what the hand
+	// holds (oldCreature::waveFocus)
+	int heldCategory = 1;
 	// lift rides it watched others take since the last mind tick (learned
 	// as its own rides are: HomeostatMind::learnRide)
 	std::vector<SeenRide> seenRides;

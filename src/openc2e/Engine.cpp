@@ -974,6 +974,22 @@ void Engine::update() {
 			}
 			for (auto& g : group)
 				fmt::print("* TEST WAVE t{}: over unid {} stage {} at {:.0f},{:.0f}\n", world.tickcount, g->getUNID(), (int)creatureIn(g.get())->getStage(), g->x, g->y);
+			// OPENC2E_TEST_WAVE_HOLD="F G S": the hand waves holding the
+			// nearest object of that kind to the first one (0 any)
+			if (const char* h = devenv("OPENC2E_TEST_WAVE_HOLD"); h && !group.empty()) {
+				int f = 0, g = 0, sp = 0;
+				sscanf(h, "%d %d %d", &f, &g, &sp);
+				Agent* best = nullptr;
+				float bestD = 1e9f;
+				for (auto& a : world.agents)
+					if (a && !a->isDying() && !creatureIn(a.get()) && a.get() != (Agent*)world.hand() && !a->carriedby && (!f || a->family == f) && (!g || a->genus == g) && (!sp || a->species == sp))
+						if (float d = std::hypot(a->x - group[0]->x, a->y - group[0]->y); d < bestD)
+							best = a.get(), bestD = d;
+				if (best) {
+					world.hand()->addCarried(AgentRef(best));
+					fmt::print("* TEST WAVE t{}: the hand holds {} (category {}), {:.0f} px away\n", world.tickcount, best->identify(), best->category, bestD);
+				}
+			}
 		}
 		PointerAgent* hand = world.hand();
 		auto putHand = [&](float px, float py) {

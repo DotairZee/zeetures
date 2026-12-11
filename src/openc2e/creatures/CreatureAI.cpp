@@ -1205,6 +1205,26 @@ void oldCreature::endWave(const char* why) {
 		fmt::print("* WAVE ENDS unid {} t{}: {}\n", parentagent ? parentagent->getUNID() : 0, world.tickcount, why);
 }
 
+// Waved at with the hand holding something: its eyes go to what the hand
+// holds, not the hand (Caitlin, 2026-12-10: "if the hand is holding
+// something when you grab its attention, instead of looking at you it looks
+// at what you're holding"), so the hand's words name that thing. A creature
+// the hand holds counts too, but not this one.
+Agent* oldCreature::waveFocus() const {
+	PointerAgent* hand = world.hand();
+	if (!hand)
+		return nullptr;
+	Agent* held = hand->carrying.get();
+	if (held && held != parentagent && !held->isDying() && held->category >= 0 && held->category != 1 && held->category < (int)chosenagents.size())
+		return held;
+	return hand;
+}
+
+int oldCreature::waveCategory() const {
+	Agent* f = waveFocus();
+	return f && f != (Agent*)world.hand() ? f->category : 1;
+}
+
 void oldCreature::noteNeedRemark(int need) {
 	remarkNeed = need;
 	remarkTick = std::max(1u, world.tickcount);
@@ -1462,7 +1482,8 @@ MindPerception oldCreature::buildPerception() {
 	seenRides.clear();
 	if (wavedAt) {
 		p.attentionOnHand = true;
-		p.calledCategory = 1, p.calledAge = 0, p.calledToLook = true;
+		p.heldCategory = waveCategory();
+		p.calledCategory = p.heldCategory, p.calledAge = 0, p.calledToLook = true;
 	}
 	p.actions = &mindactions;
 	p.actionFinished = parentagent->vmStopped();
@@ -2203,10 +2224,11 @@ void oldCreature::tickMind() {
 	updateWave();
 	watchRide();
 	chooseAgents();
-	// waved at: the hand is the one thing it attends to, in sight or not
-	// (it stays while the hand and it are in earshot: updateWave)
+	// waved at: the hand (or what it holds: waveFocus) is the one thing it
+	// attends to, in sight or not (it stays while the hand and it are in
+	// earshot: updateWave)
 	if (wavedAt && world.hand() && chosenagents.size() > 1)
-		chosenagents[1] = AgentRef((Agent*)world.hand());
+		chosenagents[waveCategory()] = AgentRef(waveFocus());
 	// told to "look" at a thing: that one of its kind, while it is in sight
 	// and the call lasts (rather than the nearest of the kind)
 	if (lookAt) {
@@ -2331,12 +2353,13 @@ void oldCreature::tickMind() {
 	}
 	if (out.decision >= 0)
 		decn = out.decision;
-	// waved at: whatever the mind chose, its attention is the hand, and
-	// nothing is done to another thing (looking at the hand instead)
-	if (wavedAt && chosenagents.size() > 1 && chosenagents[1]) {
-		if (attn != 1 && std::any_of(mindactions.begin(), mindactions.end(), [&](const MindAction& a) { return a.decision == decn && a.needsObject; }))
+	// waved at: whatever the mind chose, its attention is the hand (or
+	// what the hand holds), and nothing is done to another thing (looking
+	// at it instead)
+	if (const int held = wavedAt ? waveCategory() : -1; held >= 0 && held < (int)chosenagents.size() && chosenagents[held]) {
+		if (attn != held && std::any_of(mindactions.begin(), mindactions.end(), [&](const MindAction& a) { return a.decision == decn && a.needsObject; }))
 			decn = 0;
-		attn = 1;
+		attn = held;
 	}
 	if (attn >= 0 && attn < (int)chosenagents.size())
 		attention = chosenagents[attn];

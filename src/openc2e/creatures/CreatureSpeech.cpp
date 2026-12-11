@@ -1541,8 +1541,14 @@ void answerHand(const std::string& text) {
 					named = by->category, namedType = Language::typeOf(by);
 				else
 					named = 1;
-			} else if (l.c->wavedAt)
-				named = 1; // (waved at: its eyes are on the hand)
+			} else if (l.c->wavedAt) {
+				// (waved at: its eyes are on the hand, or what the hand holds)
+				Agent* f = l.c->waveFocus();
+				if (f && f != hand)
+					named = f->category, namedType = Language::typeOf(f);
+				else
+					named = 1;
+			}
 			else if (Agent* it = l.c->getAttentionFocus().get(); it && it->category >= 2 && it->category <= 35 && std::hypot(centreX(it) - hx, centreY(it) - hy) < 90)
 				named = it->category, namedType = Language::typeOf(it); // what it is looking at, the hand beside it
 			else if (l.c->getAttentionFocus().get() == hand)
@@ -1662,7 +1668,9 @@ void answerHand(const std::string& text) {
 		Agent* held = nullptr; // watched, and held to it
 		// waved at, and told to "look" at something else (the thing the hand
 		// is on, or a kind it knows): its eyes go there, and the wave ends
-		if (l.c->wavedAt && look && (lookAt || (s.noun >= 0 && s.noun != 1)))
+		// (what the hand holds is not something else)
+		if (l.c->wavedAt && look && (lookAt || (s.noun >= 0 && s.noun != 1)) &&
+			!(lookAt ? lookAt == l.c->waveFocus() : s.noun == l.c->waveCategory()))
 			l.c->endWave("told to look at something else");
 		if (lookAt)
 			l.c->callTo(lookAt->category);

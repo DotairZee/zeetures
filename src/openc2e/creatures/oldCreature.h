@@ -249,6 +249,10 @@ class oldCreature : public Creature {
 	uint64_t waveSince = 0, waveLast = 0;
 	void updateWave();
 	void endWave(const char* why);
+	// waved at: what its attention is held on, the thing the hand holds if
+	// it holds one (not this creature), else the hand; and its category
+	Agent* waveFocus() const;
+	int waveCategory() const;
 	AgentRef calledThing; // the thing the hand last asked it to look at ("look"), to name it in its reply
 	int replyWord = -1; // what it will say back (-1: something of its own)
 	// or the hand asked it a question it knows the word for: 1 "what" (it

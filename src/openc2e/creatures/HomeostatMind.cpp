@@ -3434,8 +3434,8 @@ class HomeostatMind : public CreatureMind {
 		for (auto& a : *p.actions) {
 			if (a.needsObject) {
 				for (auto& s : p.visible)
-					if (p.attentionOnHand && s.category != 1)
-						continue; // (waved at: its attention is held on the hand)
+					if (p.attentionOnHand && s.category != p.heldCategory)
+						continue; // (waved at: its attention is held on the hand, or what it holds)
 					else if (a.decision == prm.eatDecision && !s.eatable)
 						continue; // (see SeenAgent::eatable)
 					else if ((s.reachable && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||

@@ -291,11 +291,11 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	const char* how = "";
 	if (isNoun(word) && word != 16) { // ("me": whoever speaks)
 		Agent* focus = c->getAttentionFocus().get();
-		// waved at (HandWave.h): its eyes are on the hand, whatever it is
-		// doing, so the hand's words are about the hand
+		// waved at (HandWave.h): its eyes are on the hand, or what the hand
+		// holds, whatever it is doing, so the hand's words are about that
 		const bool eyesOnHand = c->wavedAt && h.source == FROM_HAND;
 		if (eyesOnHand)
-			focus = static_cast<Agent*>(world.hand());
+			focus = c->waveFocus();
 		if (focus == listener)
 			focus = nullptr;
 		// looking at the hand only because the hand spoke to it (or touched
