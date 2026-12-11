@@ -71,6 +71,11 @@ namespace HandMovable {
 // potted fruit bushes (2 4 141 with OV05 = 1, food.cos), standing in pots
 // rather than rooted in the ground, move; the bushes growing in the earth
 // stay.
+//
+// A playtester (2026-12-10): Old Albia's stove (2 12 429) is only the
+// fire door of the furnace drawn in its kitchen wall, and its shower (2 12
+// 430) only the pull cord and spray of the cubicle drawn in the rock;
+// moved, each left its furnace or cubicle behind. They are scenery now.
 struct Kind {
 	int family, genus, from, to; // species from..to
 };
@@ -102,7 +107,7 @@ static const Kind kinds[] = {
 	{3, 7, 160, 160}, // the incubator
 	{2, 8, 408, 409}, // the tap, the food dispenser
 	{2, 9, 438, 442}, // the harp, drum, trumpet, barrel organ, the jukebox (by its record)
-	{2, 12, 429, 431}, // the stove, the shower, the cuckoo clocks
+	{2, 12, 431, 431}, // the cuckoo clocks (not the stove's fire door or the shower: see above)
 	{2, 13, 434, 434}, // the radio
 	{2, 16, 407, 407}, // the beehives (their bees keep to their own patches)
 	{2, 20, 428, 428}, // the fishbowl
