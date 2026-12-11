@@ -167,7 +167,10 @@ void SettleWhereLetGo(Agent* held) {
 	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
 	if (!r)
 		r = world.map->roomAt(bx, held->y + h / 2.0f);
-	if (r && r->dropstatus != 2) {
+	// (a fixed object over a room that takes things as they are is set down
+	// on its floor too: kept at rest wherever it was let go, the electric
+	// gate hung in the air over the treehouses' swamp; Caitlin, 2026-12-11)
+	if (r && (r->dropstatus != 2 || fixed)) {
 		float floory = r->floorYatX(bx);
 		// (a fixed object the hand moves is set down on the floor below it at
 		// once, with physics or not, so its pieces go with it)

@@ -340,8 +340,14 @@ static bool homeOf(Agent* a, float& x, float& y) {
 		x = s_held.x;
 		y = s_held.y;
 	} else {
+		// none: the hand carried it without its grip (an add-on's object
+		// its own script let the hand pick up, as the injector's "Into the
+		// hand" does). Taking where it is now for its home, every place it
+		// was let go was "back where it stood", so it stayed there in the
+		// air (Caitlin, 2026-12-11: the electric gate, the milk vendor).
 		x = a->x;
 		y = a->y;
+		return false;
 	}
 	return true;
 }
