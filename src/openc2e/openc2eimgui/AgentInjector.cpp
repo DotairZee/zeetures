@@ -1,6 +1,7 @@
 #include "AgentInjector.h"
 #include "common/devenv.h"
 #include "Agent.h"
+#include "Camera.h"
 #include "PointerAgent.h"
 #include <cmath>
 #include <ctime>
@@ -204,6 +205,27 @@ static void addByHand(const CobManager::CobFileInfo& o) {
 		return;
 	}
 	PointerAgent* hand = world.hand();
+	// not into the hand: the view goes to the new object, so the player
+	// sees where it went (Caitlin, playtesting, 2026-12-11: most objects
+	// could not be found). The first new one big enough to see; one riding
+	// in a vehicle or carried is passed over. Into the hand, the view stays,
+	// unless the object has a place of its own and so is not in the hand.
+	auto showNew = [&]() {
+		if (engine.version != 2 || !engine.camera || engine.camera->trackedAgent())
+			return false;
+		for (auto& a : world.agents) {
+			if (!a || before.count(a.get()) || (a->family != 2 && a->family != 3) || a->carriedby || a->invehicle)
+				continue;
+			if (a->getWidth() < 8 || a->getHeight() < 8)
+				continue; // (an invisible helper)
+			Camera* cam = engine.camera.get();
+			cam->moveToGlobal((int)(a->x + a->getWidth() / 2) - (int)cam->getWidth() / 2, (int)(a->y + a->getHeight() / 2) - (int)cam->getHeight() / 2, jump);
+			return true;
+		}
+		return false;
+	};
+	if (!s_into_hand)
+		showNew();
 	if (!s_into_hand || engine.version != 2 || !hand)
 		return;
 	Agent* incubator = nullptr;
@@ -228,6 +250,14 @@ static void addByHand(const CobManager::CobFileInfo& o) {
 		a->queueScript(4, hand); // (picked up, as a right-click does)
 		return;
 	}
+	// nothing to pick up by the incubator: the object went to a place of its
+	// own (the penguin, the scorpion, the anteater), or makes its objects
+	// later; the view goes to it if it can be seen, and the line says why
+	// the hand is empty (Caitlin, 2026-12-11: "doesn't do anything")
+	if (showNew())
+		s_list_message = fmt::format("{} has a place of its own, so it is there and not in the hand.", o.name);
+	else
+		s_list_message = fmt::format("{} cannot go into the hand: it puts its objects into the world itself.", o.name);
 }
 
 static void buildIntoWorlds(const CobManager::CobFileInfo& o) {
@@ -465,10 +495,15 @@ void DrawAgentInjector() {
 			else {
 				try {
 					// (OPENC2E_TEST_INTO_HAND: as the injector's Add, with
-					// "Into the hand" on)
-					if (devenv("OPENC2E_TEST_INTO_HAND")) {
-						s_into_hand = true;
+					// "Into the hand" on; =0, with it off)
+					if (const char* ih = devenv("OPENC2E_TEST_INTO_HAND")) {
+						s_into_hand = std::string(ih) != "0";
+						s_list_message.clear();
 						addByHand(*it);
+						if (!s_list_message.empty())
+							fmt::print("* Test inject: \"{}\"\n", s_list_message);
+						if (engine.camera)
+							fmt::print("* Test inject: the view at {},{}\n", engine.camera->getX(), engine.camera->getY());
 					} else
 						cobs.inject(*it, true);
 					fmt::print("* Test inject: added \"{}\"\n", name);
