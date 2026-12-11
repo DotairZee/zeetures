@@ -278,8 +278,12 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // world is open, or spans every world, stays in the user data folder's
 // settings.txt: machineSetting. With no world open (the world chooser,
 // headless runs without one) every setting is read from there.
+// (the world opened at launch is read before any world is open, so it is
+// the machine's: until 2026-12-10 Preferences > World kept it in the world
+// open, where the launch never looked; a playtester ticked it in one world
+// and the world chooser's old choice kept opening)
 bool machineSetting(const std::string& key) {
-	return key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
+	return key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
 		   key == "tips-seen";
 }
 

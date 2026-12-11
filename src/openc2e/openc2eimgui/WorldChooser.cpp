@@ -437,7 +437,7 @@ void SetDefaultWorld(const std::string& name) {
 }
 
 // The world opened without asking, if the player has chosen one (the
-// chooser's checkbox, File > Open This World at Launch; a player's wish
+// chooser's checkbox, Preferences > World; a player's wish
 // passed on by the owner, 2026-11-22). While it opens, a setting says so: if
 // that start never finished, the next one shows the chooser, so a world that
 // will not open can be got away from.
@@ -737,7 +737,7 @@ std::string RunWorldChooser() {
 			s_selected = std::clamp(s_selected, 0, (int)worlds.size() - 1);
 			ImGui::Checkbox("Always open this world at launch", &always);
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Skips this window from now on.\nFile > Open This World at Launch turns it off again.");
+				ImGuiUtils::SetTooltip("Skips this window from now on.\nPreferences > World turns it off again.");
 			if (ImGui::Button("Open"))
 				chosen = worlds[s_selected].name;
 			// a protected world: its password first
