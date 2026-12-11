@@ -25,6 +25,7 @@
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
+#include <set>
 
 using namespace ImGuiUtils;
 
@@ -33,6 +34,12 @@ namespace Openc2eImgui {
 static std::string chemName(int i) {
 	const auto& n = KitChemicalNames();
 	return (i >= 0 && i < (int)n.size()) ? n[i] : fmt::format("<{}>", i);
+}
+
+static std::string lowerCase(std::string s) {
+	for (auto& ch : s)
+		ch = (char)std::tolower((unsigned char)ch);
+	return s;
 }
 
 // A group's chemicals, in the group's own order (each drive with its Increase
@@ -76,11 +83,6 @@ static void testChemGroup(int& group, int* mode = nullptr) {
 static std::vector<int> groupChemicals(const std::vector<int>& members) {
 	std::vector<int> out = members;
 	if (sortChemicalsByName()) {
-		auto lower = [](std::string s) {
-			for (auto& ch : s)
-				ch = (char)std::tolower((unsigned char)ch);
-			return s;
-		};
 		// (unnamed chemicals, shown as <N>, after the named ones, by number)
 		std::stable_sort(out.begin(), out.end(), [&](int a, int b) {
 			std::string na = chemName(a), nb = chemName(b);
@@ -89,7 +91,7 @@ static std::vector<int> groupChemicals(const std::vector<int>& members) {
 				return ub;
 			if (ua)
 				return a < b;
-			return lower(na) < lower(nb);
+			return lowerCase(na) < lowerCase(nb);
 		});
 	}
 	return out;
@@ -750,20 +752,71 @@ static void SyringePage() {
 	if (mode != 1)
 		KitHelpSign("Chemicals");
 	const auto& groups = KitChemicalGroups();
-	// a chemical list to choose from, by group (one chemical, and your own)
-	auto chemicalChooser = [&](const char* id, int& chosen, float height, float width) {
+	// a chemical list to choose from, by group (one chemical, and your own),
+	// or by a search across every group (Caitlin, 2026-12-10: "a search
+	// feature to find specific chemicals"): while the search box has text,
+	// the list is every chemical whose name or number has it in it, and the
+	// group is set aside; cleared, the group's list is back. Each chooser
+	// keeps its own search. A chemical's own list (inPopup) starts with an
+	// empty search, ready to type in.
+	auto chemicalChooser = [&](const char* id, int& chosen, float height, float width, bool inPopup) {
+		static std::map<std::string, std::array<char, 48>> searches;
+		auto& search = searches[id];
+		if (inPopup && ImGui::IsWindowAppearing())
+			search[0] = 0;
+		auto query = [&] {
+			std::string q = lowerCase(search.data());
+			q.erase(0, q.find_first_not_of(' '));
+			q.erase(q.find_last_not_of(' ') + 1);
+			return q;
+		};
 		ImGui::SetNextItemWidth(std::min(160.0f, width - 80));
-		if (!groups.empty() && ImGui::BeginCombo(fmt::format("##group{}", id).c_str(), groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
+		const char* shownGroup = !query().empty() ? "All groups" : groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str();
+		if (!groups.empty() && ImGui::BeginCombo(fmt::format("##group{}", id).c_str(), shownGroup)) {
 			for (size_t g = 0; g < groups.size(); g++)
-				if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
-					group = (int)g;
+				if (ImGui::Selectable(groups[g].first.c_str(), query().empty() && (int)g == group))
+					group = (int)g, search[0] = 0; // (a group chosen: the search is done)
 			ImGui::EndCombo();
 		}
 		ImGui::SameLine();
 		sortByNameCheckbox(fmt::format("sort{}", id).c_str());
+		// the search box, as wide as the list, and its clear button
+		const float clearWidth = ImGui::CalcTextSize("x").x + ImGui::GetStyle().FramePadding.x * 2;
+		ImGui::SetNextItemWidth(width - clearWidth - ImGui::GetStyle().ItemSpacing.x);
+		if (inPopup && ImGui::IsWindowAppearing())
+			ImGui::SetKeyboardFocusHere(); // (once, as the list opens)
+		const bool entered = ImGui::InputTextWithHint(fmt::format("##search{}", id).c_str(), "Search chemicals", search.data(), search.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter picks the first one.");
+		ImGui::SameLine();
+		ImGui::BeginDisabled(search[0] == 0);
+		if (ImGui::SmallButton(fmt::format("x##clear{}", id).c_str()))
+			search[0] = 0;
+		ImGui::EndDisabled();
+		if (search[0] != 0 && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Clear the search: back to the group's list");
+		const std::string q = query();
+		std::vector<int> listed;
+		if (q.empty()) {
+			if (!groups.empty())
+				listed = groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second);
+		} else {
+			std::set<int> every;
+			for (auto& [name, members] : groups)
+				every.insert(members.begin(), members.end());
+			std::vector<int> found;
+			for (int ch : every)
+				if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+					found.push_back(ch);
+			listed = groupChemicals(found);
+		}
 		bool picked = false;
+		if (entered && !q.empty() && !listed.empty())
+			chosen = listed[0], picked = true;
 		if (!groups.empty() && ImGui::BeginListBox(fmt::format("##list{}", id).c_str(), ImVec2(width, height))) {
-			for (int ch : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
+			if (!q.empty() && listed.empty())
+				ImGui::TextDisabled("No chemical has \"%s\" in its name or number.", q.c_str());
+			for (int ch : listed) {
 				if (ch == 0)
 					continue;
 				std::string label = fmt::format("{:3d}  {}  ({})", ch, chemName(ch), (int)c->getChemical(ch));
@@ -819,7 +872,7 @@ static void SyringePage() {
 			}
 		}
 	} else if (mode == 1) {
-		chemicalChooser("one", chem, 120, 330);
+		chemicalChooser("one", chem, 120, 330, false);
 		ImGui::SetNextItemWidth(250);
 		ImGui::SliderInt("Amount", &amount, 1, 255);
 	} else {
@@ -863,7 +916,7 @@ static void SyringePage() {
 					ImGuiUtils::SetTooltip("Take this chemical out");
 				if (choosing == (int)i && ImGui::BeginPopup("pick")) {
 					// (only as wide as the names need: owner, 2026-12-03)
-					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f, 240))
+					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f, 240, true))
 						ImGui::CloseCurrentPopup();
 					ImGui::EndPopup();
 				}

@@ -1879,6 +1879,8 @@ void Engine::update() {
 //   shot FILE         a picture of the window (BMP)
 //   font F            the world's letters: original, 12, 10 or 8 (saved)
 //   type TEXT         the letters typed on the keyboard, then Return
+//   uitype TEXT       the letters typed into the kits and menus (the text box
+//                     clicked with uiclick), without Return
 //   savewords NAME    the words in use saved as a custom list
 //   teachwords        every creature learns every word (to test speech)
 //   hearall N         every creature hears the hand say word N to it (to
@@ -2182,6 +2184,12 @@ static void runDirector() {
 					io.AddKeyEvent(ImGuiMod_Ctrl, false);
 				fmt::print("* Director uikey {}{}\n", ctrl ? "Ctrl+" : "", k);
 			}
+		} else if (cmd == "uitype") { // letters typed into the kits and menus (a search box, say), without Return
+			std::string text;
+			std::getline(l, text);
+			text.erase(0, text.find_first_not_of(" \t"));
+			ImGui::GetIO().AddInputCharactersUTF8(text.c_str());
+			fmt::print("* Director uitype \"{}\": {}\n", text, ImGui::GetIO().WantTextInput ? "a text box has the keyboard" : "no text box has the keyboard");
 		} else if (cmd == "saveworld") { // as Save the world
 			Openc2eImgui::SaveWorldNow();
 		} else if (cmd == "camera") { // prints where the view is (and the creature followed)
