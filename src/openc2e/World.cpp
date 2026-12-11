@@ -88,6 +88,7 @@ struct scriptevent {
 	unsigned short scriptno;
 	AgentRef agent, from;
 	caosValue p[2];
+	unsigned short held = 0; // ticks waited for the sender's own script (C2)
 };
 
 struct DelayedMessage {
@@ -339,6 +340,27 @@ void World::tick() {
 				if (agent->vm && !agent->vm->stopped() && i.scriptno == 6) {
 					continue;
 				}
+			}
+			// C2: a message an object sends itself waits for the script that
+			// sent it, if that script is still running and has only used up
+			// its commands for the tick (not at a WAIT or the like). The
+			// Halloween pack's helpers (pumpkin pie, jack-o'-lantern,
+			// skeleton, devilish critter) send themselves five to twenty
+			// "make one here" messages from a timer that ends with TICK 0;
+			// the first message cut that timer off before its TICK 0, so it
+			// ran again every tick and the objects multiplied without end,
+			// the view going to each new one (Caitlin, playtesting,
+			// 2026-12-11: 52 pumpkin pies and a view that could not move).
+			// A message still held after 100 ticks goes in as before.
+			// And a timer event queued before its object's script switched
+			// the timer off (TICK 0, in the same tick) does not run: those
+			// helpers' timers ran a second time that way, making two of each.
+			if (engine.version == 2 && i.scriptno == 9 && agent->timerrate == 0)
+				continue;
+			if (engine.version == 2 && i.from.get() == agent.get() && agent->vm && !agent->vm->stopped() && !agent->vm->isBlocking() && i.held < 100) {
+				i.held++;
+				newqueue.push_back(i);
+				continue;
 			}
 			hangphase::setAgent(agent->family, agent->genus, agent->species, agent->knownUNID(), (int)i.scriptno);
 			agent->fireScript(i.scriptno, i.from, i.p[0], i.p[1]);
