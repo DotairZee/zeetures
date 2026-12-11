@@ -1416,7 +1416,7 @@ Changes for the creature frozen in the cryo cabinet. It opens only while a creat
 
 ### Choosing a change
 
-- **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding. Rest the pointer on one to read what it does.
+- **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes (below). Rest the pointer on one to read what it does.
 - **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when it dies; forever stays even if it is raised from the dead. Some changes happen once, and have no length.
 - **Pass down to its young:** its babies are born with it too, and theirs, every generation after, whether bred, spliced, or remade by the Metamorph Device. Off unless you tick it. An egg she carries while frozen takes it as well.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
@@ -1427,6 +1427,16 @@ Changes for the creature frozen in the cryo cabinet. It opens only while a creat
 - **Repair organs:** every damaged organ made whole again.
 - **Raise from the dead,** for a body: it is raised as Frankenstein's creature once it is out of the cabinet, and only then can it take other changes. A young body rises at its own age, and grows up from there.
 - **In force now** lists what it already has, with **Undo** to take one away at the thaw.
+
+### Recipes
+
+A recipe changes how the creature smells to others, and how it answers what it smells. Each has a few choices; **Show the rules** shows the lines it will be given. They last, pass down, and can be undone like any other change.
+
+- **Presence.** *Predator aura:* others keep out of its way, and grow afraid near it. *Calming presence:* those near it feel less fear and pain. *Mood contagion:* its fear, anger, or good cheer spread to those near it. *Mimicry:* it smells like a grendel, an ettin, or a norn. *Thrall scent:* those who smell it follow it about, bring it food, and stand up for it when it is hurt; over about an hour in its company they grow used to it and the spell weakens, and time apart renews it.
+- **Habits.** *Seasonal habits:* it fattens in autumn, sleeps long on winter nights, and huddles with its own kind in the cold. *Wanderer:* it never settles.
+- **Bonds and care.** *Imprinting:* when it wakes, it bonds to the first creature it sees, or to the hand, follows that one about, and is lonely without it; bonded to the hand, it heeds what the hand says all the more. Passed down, each baby bonds to the first it sees when it hatches. *Healer:* it goes to the ill, the hurt, the young, and the old of every kind, comforts them, and brings them food, or the healing fruit once it knows what that does; its touch eases pain, and now and then cures an illness. *Guardian:* whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, and between times keeps near the young.
+
+Hive mind and Assimilation are still to come.
 
 ### The strain, and the thaw
 

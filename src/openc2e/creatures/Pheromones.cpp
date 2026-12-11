@@ -35,6 +35,8 @@
 #include "creatures/oldCreature.h"
 #include "creatures/CreatureMind.h"
 #include "historyManager.h"
+#include "PointerAgent.h"
+#include "creatures/Relationships.h"
 
 #include <algorithm>
 #include <cmath>
@@ -54,6 +56,17 @@ namespace {
 const unsigned int STEP_TICKS = 5; // the scent field moves every 5 world ticks
 const float DEPOSIT = 0.1f; // an emitter of strength 1 adds this much a step
 const unsigned int HURT_TICKS = 50; // "hurt": harmed in the last five seconds
+// a healer's touch ("tend ... heal", phase 5): the pain and stress it eases,
+// the chance it cures an illness, and how soon the same one is soothed again
+const int HEAL_PAIN = 40, HEAL_STRESS = 20;
+const float HEAL_CURE = 0.25f;
+const unsigned int HEAL_AGAIN = 100;
+const float HEAL_REACH = 120; // (px between their middles: a touch, not a word)
+// imprinting (phase 5): within NEAR px of whom it imprinted on, its
+// loneliness eases; beyond APART px, or out of the world, it grows (the
+// hand, half as much: the player is often elsewhere); amounts a step
+const float IMPRINT_NEAR = 250, IMPRINT_APART = 400;
+const float IMPRINT_EASE = 0.6f, IMPRINT_MISS = 0.25f;
 
 struct Channel {
 	std::string name; // ("" a free slot: a rule set's scent no longer used)
@@ -108,15 +121,18 @@ std::vector<Channel> channels;
 std::vector<Rule> fileRules; // pheromones.txt's
 std::vector<RuleSet> ruleSets;
 std::vector<Rule> rules; // the file's and every rule set's, as run
-bool anySeasonal = false, anyMask = false;
+bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false;
 std::vector<PlaceEmission> placeEmissions;
 std::vector<PlaceEmission> weatherEmissions;
 std::vector<MarkOn> marks;
 bool loaded = false;
 // which channels each agent (by UNID) gave off in the last step
 std::map<int, std::set<int>> emittedLast;
-// when each creature (by UNID) was last harmed ("hurt")
+// when each creature (by UNID) was last harmed ("hurt"), and by whom
 std::map<int, unsigned int> hurtAt;
+std::map<int, AgentRef> hurtSource;
+// when each creature (by UNID) was last soothed by a healer's touch
+std::map<int, unsigned int> healedAt;
 
 bool watching() {
 	static const bool w = devenv("OPENC2E_WATCH_SCENTS") != nullptr;
@@ -327,10 +343,12 @@ void rebuild() {
 			r.set = (int)i;
 			rules.push_back(r);
 		}
-	anySeasonal = anyMask = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = false;
 	for (auto& r : rules) {
 		anySeasonal |= r.kind == Rule::Seasonal;
 		anyMask |= r.kind == Rule::Mask;
+		anyImprint |= r.kind == Rule::Imprint;
+		anyHeal |= r.heal;
 	}
 }
 
@@ -413,11 +431,13 @@ void loadText(const std::string& text) {
 	fileRules.clear();
 	ruleSets.clear();
 	rules.clear();
-	anySeasonal = anyMask = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = false;
 	marks.clear();
 	habit.clear();
 	emittedLast.clear();
 	hurtAt.clear();
+	hurtSource.clear();
+	healedAt.clear();
 	if (text.empty())
 		return;
 	RuleText::Parsed p = RuleText::parse(text);
@@ -443,10 +463,16 @@ void loadText(const std::string& text) {
 	fmt::print("* Pheromones: {} scents, {} rules\n", channels.size(), rules.size());
 }
 
+namespace {
+bool removeSet(const std::string& owner, const std::string& origin, bool endImprint);
+}
+
 bool addRuleSet(const std::string& owner, const std::string& origin, const std::string& text, std::string* errors) {
 	if (!loaded)
 		load();
-	removeRuleSet(owner, origin);
+	// (the same rules again keep what they began: an imprint stays)
+	bool same = std::any_of(ruleSets.begin(), ruleSets.end(), [&](const RuleSet& r) { return r.owner == owner && r.origin == origin && r.text == text; });
+	removeSet(owner, origin, !same);
 	RuleSet rs;
 	rs.owner = owner;
 	rs.origin = origin;
@@ -484,9 +510,17 @@ bool addRuleSet(const std::string& owner, const std::string& origin, const std::
 }
 
 bool removeRuleSet(const std::string& owner, const std::string& origin) {
+	return removeSet(owner, origin, true);
+}
+
+namespace {
+bool removeSet(const std::string& owner, const std::string& origin, bool endImprint) {
 	auto it = std::find_if(ruleSets.begin(), ruleSets.end(), [&](const RuleSet& r) { return r.owner == owner && r.origin == origin; });
 	if (it == ruleSets.end())
 		return false;
+	// an imprint the set made ends with it (given again, it imprints afresh)
+	if (endImprint && !owner.empty() && std::any_of(it->rules.begin(), it->rules.end(), [](const Rule& r) { return r.kind == Rule::Imprint; }))
+		Experiments::clearImprint(owner);
 	std::vector<int> made = it->made;
 	ruleSets.erase(it);
 	rebuild();
@@ -506,6 +540,7 @@ bool removeRuleSet(const std::string& owner, const std::string& origin) {
 		fmt::print("* SCENT RULES {} for {} taken away\n", origin, owner.empty() ? "every creature" : owner);
 	return true;
 }
+} // namespace
 
 std::vector<std::string> ruleSetsOf(const std::string& owner) {
 	std::vector<std::string> out;
@@ -541,9 +576,49 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 	if (!creature || !c || !source || source == creature)
 		return;
 	// "hurt": pain or injury rising, or punishment, from another
+	bool harmed = false;
 	for (size_t k = 0; k < 4; k++)
 		if (amounts[k] > 0 && (chems[k] == 18 || chems[k] == 31 || chems[k] == 53))
-			hurtAt[creature->getUNID()] = world.tickcount;
+			harmed = true;
+	if (harmed) {
+		hurtAt[creature->getUNID()] = world.tickcount;
+		hurtSource[creature->getUNID()] = AgentRef(source);
+	}
+	// a healer's touch ("tend ... heal"): a comforting touch (a reward or a
+	// need eased, no harm, within reach: its tickle), from a creature whose
+	// tending rule heals, eases pain and stress, and may cure an illness (not
+	// more often than every HEAL_AGAIN ticks)
+	bool comforted = false; // (reward, or a need eased: a tickle's)
+	for (size_t k = 0; k < 4; k++)
+		if (amounts[k] > 0 && chems[k] >= 35 && chems[k] <= 52)
+			comforted = true;
+	const float apart = std::hypot(source->x + source->getWidth() / 2.0f - creature->x - creature->getWidth() / 2.0f, source->y + source->getHeight() / 2.0f - creature->y - creature->getHeight() / 2.0f);
+	if (anyHeal && !harmed && comforted && apart <= HEAL_REACH)
+		if (oldCreature* hc = creatureOf(source); hc && hc->isAlive()) {
+			bool heals = false;
+			for (auto& r : rules)
+				if (r.heal && matches(r, source, hc) && holds(r.when, source, hc)) {
+					heals = true;
+					break;
+				}
+			auto last = healedAt.find(creature->getUNID());
+			if (heals && (last == healedAt.end() || world.tickcount - last->second >= HEAL_AGAIN)) {
+				healedAt[creature->getUNID()] = world.tickcount;
+				const int pain = c->getChemical(1);
+				c->subChemical(1, (unsigned char)HEAL_PAIN);
+				c->subChemical(17, (unsigned char)HEAL_STRESS);
+				const std::string mon = monikerOf(c);
+				bool cured = false;
+				if (!mon.empty() && Disease::isIll(mon) && rand_float(0, 1) < HEAL_CURE) {
+					Disease::cure(mon);
+					cured = true;
+				}
+				static const bool watchTend = devenv("OPENC2E_WATCH_TEND") != nullptr;
+				if (watchTend || watching())
+					fmt::print("* HEALED t{} {} by {}: pain {} to {}{} (felt {}:{} {}:{} {}:{} {}:{}, {:.0f} px)\n", world.tickcount, mon, monikerOf(hc), pain, (int)c->getChemical(1), cured ? ", illness cured" : "",
+						chems[0], amounts[0], chems[1], amounts[1], chems[2], amounts[2], chems[3], amounts[3], apart);
+			}
+		}
 	for (auto& r : rules) {
 		if (r.kind != Rule::Mark || !matches(r, creature, c) || !holds(r.when, creature, c))
 			continue;
@@ -784,6 +859,37 @@ void tick() {
 			if (amount != 0.0f)
 				dose(r.chem, amount);
 		}
+		// imprinted (phase 5): the bond kept at the rule's strength, and
+		// lonely away from whom it imprinted on, eased near it
+		if (anyImprint)
+			if (float w = imprintFor(a.get(), c); w > 0)
+				if (std::string on = Experiments::imprintOf(monikerOf(c)); !on.empty()) {
+					const float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
+					float dist = 1e9f;
+					bool gone = false;
+					if (on == "hand") {
+						if (PointerAgent* hand = world.hand(); hand && !world.handInvisible)
+							dist = std::hypot(hand->pointerX() - ax, hand->pointerY() - ay);
+					} else {
+						std::shared_ptr<Agent> b = world.history->hasMoniker(on) ? world.history->getMoniker(on).owner.lock() : nullptr;
+						oldCreature* bc = b && !b->isDying() ? creatureOf(b.get()) : nullptr;
+						if (!bc || !bc->isAlive())
+							gone = true; // (dead or gone: nothing to miss here)
+						else if (!Experiments::frozen(b.get()))
+							dist = std::hypot(b->x + b->getWidth() / 2.0f - ax, b->y + b->getHeight() / 2.0f - ay);
+						if (bc) {
+							Bond& bond = c->bonds[on];
+							bond.affinity = std::max(bond.affinity, w);
+							bond.familiarity = std::max(bond.familiarity, 0.5f);
+							bond.fear = std::min(bond.fear, 0.2f);
+						}
+					}
+					const float share = on == "hand" ? 0.5f : 1.0f;
+					if (!gone && dist <= IMPRINT_NEAR)
+						dose(8, -IMPRINT_EASE * w);
+					else if (!gone && dist > IMPRINT_APART)
+						dose(8, IMPRINT_MISS * w * share);
+				}
 	}
 	if (watching() && counter % (STEP_TICKS * 200) == 0) {
 		for (size_t c = 0; c < n; c++) {
@@ -841,11 +947,66 @@ std::vector<Urge> urgesFor(Agent* creature, oldCreature* c) {
 		if (here > 0 && hit != habit.end() && (size_t)r.channel < hit->second.size())
 			u.weight *= felt(here, hit->second[r.channel]) / here;
 		u.tend = r.tend;
+		u.anyKind = r.anyKind;
+		u.heal = r.heal;
 		u.bring = r.bring;
 		u.dropAt = r.dropAt;
+		// "serve emitter": the nearest creature that gave the scent off in
+		// the last step (a per-creature scent: its one owner)
+		if (r.serve) {
+			u.serve = true;
+			u.serveFollow = r.serveFollow;
+			u.serveBring = r.serveBring;
+			u.serveGuard = r.serveGuard;
+			const float x = creature->x + creature->getWidth() / 2.0f, y = creature->y + creature->getHeight() / 2.0f;
+			float best = 1e18f;
+			for (auto& b : world.agents) {
+				if (!b || b.get() == creature || b->family != 4 || b->isDying())
+					continue;
+				auto e = emittedLast.find(b->getUNID());
+				if (e == emittedLast.end() || !e->second.count(r.channel))
+					continue;
+				float d = std::hypot(b->x + b->getWidth() / 2.0f - x, b->y + b->getHeight() / 2.0f - y);
+				if (d < best) {
+					best = d;
+					u.master = b.get();
+				}
+			}
+		}
+		// "defend": whoever carries the scent as a mark now
+		if (r.defend) {
+			u.defend = true;
+			for (auto& m : marks)
+				if (m.channel == r.channel && m.agent && !m.agent->isDying() && m.agent.get() != creature)
+					u.marked.push_back(m.agent.get());
+		}
 		out.push_back(u);
 	}
 	return out;
+}
+
+Agent* hurtBy(Agent* creature, unsigned int within) {
+	if (!creature)
+		return nullptr;
+	auto at = hurtAt.find(creature->getUNID());
+	if (at == hurtAt.end() || world.tickcount - at->second > within)
+		return nullptr;
+	auto by = hurtSource.find(creature->getUNID());
+	return by == hurtSource.end() || !by->second || by->second->isDying() ? nullptr : by->second.get();
+}
+
+float imprintFor(Agent* creature, oldCreature* c, int* on) {
+	if (!loaded)
+		load();
+	if (!anyImprint || !creature || !c)
+		return 0;
+	for (auto& r : rules)
+		if (r.kind == Rule::Imprint && matches(r, creature, c) && holds(r.when, creature, c)) {
+			if (on)
+				*on = (int)r.imprintOn;
+			return r.strength;
+		}
+	return 0;
 }
 
 void setPlaceEmissions(const std::vector<PlaceEmission>& e) {

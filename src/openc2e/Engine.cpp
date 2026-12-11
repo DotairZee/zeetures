@@ -1881,7 +1881,8 @@ void Engine::update() {
 //                     "recipe KEY [OPTION=CHOICE ...] [DURATION] [inherit]"
 //                     (waiting for the frozen one), "unrecipe KEY", "give
 //                     WHO KEY [...]" (at once, anywhere), "take WHO KEY",
-//                     "recipes [WHO]" (printed); "lay WHO" (she lays her egg now)
+//                     "recipes [WHO]" (printed); "lay WHO" (she lays her egg now);
+//                     "hurt VICTIM BY" (a blow from BY: pain and punishment)
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
 //                     (a moniker or a name; "all": every creature)
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
@@ -2206,6 +2207,22 @@ static void runDirector() {
 				} else {
 					bool ok = Experiments::addChange(c, &why);
 					fmt::print("* Director experiment {}: {} {}{} (strain {})\n", what, Experiments::changeName(c), ok ? "waiting" : "refused: ", why, Experiments::strain());
+				}
+			} else if (what == "hurt") { // "hurt VICTIM BY": VICTIM feels a blow from BY (pain and punishment, as from a hit), to test defending
+				std::string by;
+				if (l >> arg >> by) {
+					auto victim = named(arg), from = named(by);
+					auto* vc = victim ? dynamic_cast<CreatureAgent*>(victim.get()) : nullptr;
+					oldCreature* oc = vc ? dynamic_cast<oldCreature*>(vc->getCreature()) : nullptr;
+					if (oc && from) {
+						StimulusEvent s;
+						s.chem = {18, 53, 0, 0};
+						s.amount = {40, 30, 0, 0};
+						s.source = AgentRef(from);
+						s.command = "director hurt";
+						oc->handleStimulus(s);
+						fmt::print("* Director experiment hurt {} by {}\n", arg, by);
+					}
 				}
 			} else if (what == "lay" && l >> arg) { // "lay WHO": she lays the egg she carries now (creature event 65, as OPENC2E_TEST_LAY)
 				if (auto who = named(arg))

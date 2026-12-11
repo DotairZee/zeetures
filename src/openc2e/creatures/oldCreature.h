@@ -268,6 +268,7 @@ class oldCreature : public Creature {
 	AgentRef defendFrom;
 	unsigned int defendUntil = 0;
 	std::string defendFor;
+	float defendWeight = 0; // (0 a friend; a rule's weight: phase 5's serve and defend)
 	// the owner's fertility setting for it (Breeder's Kit, owner 2026-11-14):
 	// -1 the world's (Hatchery), 0 fertile, 1 infertile; saved
 	int fertilityOverride = -1;

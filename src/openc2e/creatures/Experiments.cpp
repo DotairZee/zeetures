@@ -118,6 +118,8 @@ const unsigned int RECIPE_STEP = 50; // recipes' clocks are looked at every 5 se
 const char* const KIND_WORDS[] = {"lightning", "zap", "raise", "repair", "undo", "recipe", "unrecipe"};
 const int NUM_KIND_WORDS = (int)(sizeof(KIND_WORDS) / sizeof(KIND_WORDS[0]));
 std::map<std::string, std::vector<Owed>> s_unborn;
+// whom each creature has imprinted on (moniker, or "hand"), by moniker
+std::map<std::string, std::string> s_imprints;
 
 const unsigned int SLOW_THAW_TICKS = 300; // the slow thaw's extra half minute
 const unsigned int FADE_TICKS = 600; // the cyan fades over a minute ...
@@ -671,8 +673,8 @@ void watchRecipes() {
 		std::string recipes;
 		for (auto& r : recipesOf(mon))
 			recipes += (recipes.empty() ? "" : "+") + r.key;
-		fmt::print("* RECIPES WATCH t {} {} at {:.0f} {:.0f} genus {} fear {} pain {} anger {} stress {} lonely {} sleepy {} bored {} cold {} {} | near {} fear {:.1f} pain {:.1f} anger {:.1f} stress {:.1f} lonely {:.1f} | nearest norn {:.0f} grendel {:.0f} ettin {:.0f} | within300 norn {} grendel {} ettin {} | recipes {}\n",
-			world.tickcount, mon, ax, ay, (int)a->genus, (int)c->getChemical(10), (int)c->getChemical(1), (int)c->getChemical(12), (int)c->getChemical(17), (int)c->getChemical(8),
+		fmt::print("* RECIPES WATCH t {} {} unid {} at {:.0f} {:.0f} genus {} fear {} pain {} anger {} stress {} lonely {} sleepy {} bored {} cold {} {} | near {} fear {:.1f} pain {:.1f} anger {:.1f} stress {:.1f} lonely {:.1f} | nearest norn {:.0f} grendel {:.0f} ettin {:.0f} | within300 norn {} grendel {} ettin {} | recipes {}\n",
+			world.tickcount, mon, a->getUNID(), ax, ay, (int)a->genus, (int)c->getChemical(10), (int)c->getChemical(1), (int)c->getChemical(12), (int)c->getChemical(17), (int)c->getChemical(8),
 			(int)c->getChemical(7), (int)c->getChemical(11), (int)c->getChemical(4), c->isAsleep() ? "asleep" : "awake", near, mean(0), mean(1), mean(2), mean(3), mean(4), nearest[1], nearest[2],
 			nearest[3], within[1], within[2], within[3], recipes.empty() ? "-" : recipes);
 	}
@@ -847,6 +849,7 @@ void reset() {
 	s_drawn.clear();
 	s_unborn.clear();
 	s_recipes.clear();
+	s_imprints.clear();
 }
 
 void afterLoad() {
@@ -1483,6 +1486,9 @@ void save(std::ostream& out) {
 	for (auto& [mon, list] : s_recipes)
 		for (auto& r : list)
 			out << "experiment-recipe " << mon << " " << r.key << " " << r.ticksLeft() << " " << (r.inherit ? 1 : 0) << " " << (r.options.empty() ? "-" : r.options) << "\n";
+	// imprints: MONIKER ON (a moniker, or "hand")
+	for (auto& [mon, on] : s_imprints)
+		out << "experiment-imprint " << mon << " " << on << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& line) {
@@ -1558,7 +1564,40 @@ bool readLine(const std::string& key, std::istringstream& line) {
 		}
 		return true;
 	}
+	if (key == "experiment-imprint") {
+		std::string mon, on;
+		if (line >> mon >> on)
+			s_imprints[mon] = on;
+		return true;
+	}
 	return false;
+}
+
+std::string imprintOf(const std::string& moniker) {
+	auto it = s_imprints.find(moniker);
+	return it == s_imprints.end() ? std::string() : it->second;
+}
+
+void setImprint(const std::string& moniker, const std::string& on) {
+	if (moniker.empty() || on.empty())
+		return;
+	s_imprints[moniker] = on;
+	if (!world.history)
+		return;
+	// (life story; player-visible: British)
+	std::string whom = "the hand";
+	if (on != "hand") {
+		std::shared_ptr<Agent> b = world.history->hasMoniker(on) ? world.history->getMoniker(on).owner.lock() : nullptr;
+		whom = nameOf(b.get(), on);
+		if (whom.rfind("The ", 0) == 0)
+			whom[0] = 't';
+	}
+	tellStory(moniker, "Imprinted on " + whom + ", the first it saw");
+	fmt::print("* IMPRINTED t{} {} on {}\n", world.tickcount, moniker, on);
+}
+
+void clearImprint(const std::string& moniker) {
+	s_imprints.erase(moniker);
 }
 
 } // namespace Experiments

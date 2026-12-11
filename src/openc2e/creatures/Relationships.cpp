@@ -374,6 +374,7 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 			w->defendFrom = AgentRef(source);
 			w->defendUntil = now + DEFEND_TICKS;
 			w->defendFor = victim;
+			w->defendWeight = 0;
 		}
 	}
 	if (watching())

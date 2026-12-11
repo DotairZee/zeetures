@@ -16,6 +16,12 @@
 # scent); "WHO mask SCENT" (gives none of it off); "WHO seasonal Z" (its
 # seasonal rhythm); the scent own-trail (where it has been lately); and
 # "even-own" (smelled even while it gives that scent off itself).
+# The social words (phase 5): "smell S serve emitter [follow] [bring-food]
+# [guard] W" (whoever gives S off is served: kept near, brought food, stood
+# up for when hurt); "follow ... tend any-kind [heal]" (the needy and the
+# hurt of every kind tended; "heal": its touch eases pain and may cure);
+# "follow ... defend" (one marked with S, in sight, is gone after and hit);
+# "WHO imprint first-seen|creature|hand W" (bonds to the first it sees).
 #
 #   recipe KEY / name / summary / about / group / strain N / later
 #   option KEY LABEL
@@ -120,9 +126,25 @@ end
 recipe thrall
 name Thrall scent
 summary Others serve it.
-about Those who smell it want to serve it: they follow it about, bring it food, and defend it. The spell fades unless it keeps company with them.
+about Those who smell it want to serve it: they follow it about, bring it food, and stand up for it when it is hurt. Over about an hour in its company they grow used to the scent and the spell weakens; time apart renews it.
 group Presence
-later
+strain 30
+option who Who serves it
+choice everyone others every creature
+choice kin kin its own kind
+option strength How strong
+choice strong - strong
+choice faint - faint
+option wears The spell
+choice hour 36000 fades in an hour
+choice never 0 never fades
+rules
+scent thrall-{self} fade 0.03 habituate {wears}
+[strength=strong] self emit thrall-{self} 2 when others>0
+[strength=faint] self emit thrall-{self} 1 when others>0
+[strength=strong] {who} smell thrall-{self} serve emitter follow bring-food guard 2 when here>0.05
+[strength=faint] {who} smell thrall-{self} serve emitter follow bring-food guard 1 when here>0.2
+end
 
 recipe assimilation
 name Assimilation
@@ -171,23 +193,61 @@ end
 recipe imprinting
 name Imprinting
 summary Bonds to the first it sees.
-about When it wakes, it bonds to the first creature it sees, or to the hand, and follows it about.
+about When it wakes, it bonds to the first creature it sees, or to the hand. It follows that one about and is lonely without it; bonded to the hand, it heeds what the hand says all the more. Passed down, each baby bonds to the first it sees when it hatches.
 group Bonds and care
-later
+strain 15
+option on Bonds to
+choice first first-seen the first it sees
+choice creature creature the first creature
+choice hand hand the hand
+option strength How strongly
+choice strong 0.9 strongly
+choice mild 0.6 mildly
+rules
+self imprint {on} {strength}
+end
 
 recipe healer
 name Healer
 summary Tends the ill.
-about It answers the ill, the young and the old of every kind, and brings them what it knows will help.
+about It answers the ill, the hurt, the young and the old of every kind: it goes to them, comforts them, and brings them food, or the healing fruit once it knows what that does. Its touch eases pain, and now and then cures an illness.
 group Bonds and care
-later
+strain 20
+option who Whom it tends
+choice all others every kind
+choice kin kin its own kind
+option touch Its touch
+choice healing heal heals
+choice plain - only comforts
+rules
+scent ache-{self} fade 0.05
+{who} emit ache-{self} 1 when 1>80
+[who=all] self smell ache-{self} follow 3.5 tend any-kind {touch}
+[who=kin] self smell ache-{self} follow 3.5 tend {touch}
+[who=all] self smell norn-care follow 3 tend any-kind {touch}
+[who=all] self smell grendel-care follow 3 tend any-kind {touch}
+[who=all] self smell ettin-care follow 3 tend any-kind {touch}
+[who=kin] self smell {kin}-care follow 3 tend {touch}
+end
 
 recipe guardian
 name Guardian
 summary Defends the young.
-about It goes after whoever hurts a baby or a child, and keeps near the young.
+about Whoever hurts a baby or a child carries a scent for half a minute. It goes after them and strikes them, whatever their size, and between times keeps near the young.
 group Bonds and care
-later
+strain 25
+option whose Whose young
+choice kin kin its own kind's
+choice all others every kind's
+option between Between times
+choice near - near the young
+choice free - goes its own way
+rules
+scent harmed-{self} fade 0.1
+{whose}@baby-child mark harm harmed-{self} 1 300
+self smell harmed-{self} follow 3 defend
+[between=near] self smell {kin}-care follow 2 when 1<40
+end
 
 recipe hive
 name Hive mind

@@ -418,6 +418,22 @@ struct Params {
 	// defending a friend (addDefend): worth defendWant, less as its own most
 	// pressing need grows
 	float defendWant = 0.10f;
+	// (phase 5) a defence by a rule (a servant for its master, a guardian
+	// for the young: MindPerception::defendWeight w): worth defendWant x
+	// (1 + w), and its own fear of the foe holds it back only from
+	// defendBoldFear (a friend's: from 0.5)
+	float defendBoldFear = 0.85f;
+	// Serving a master (phase 5, "serve emitter"): with it in sight, kept
+	// within serveNear px (walking toward it, worth the urge), and food
+	// brought to it, worth the urge x (serveBringBase + its hunger)
+	float serveNear = 120.0f, serveBringBase = 0.3f;
+	// Imprinting (phase 5, MindPerception::companion): kept within
+	// companionNear px, worth easing loneliness by companionRelief x the
+	// imprint's strength (as a scent urge for a drive), at least
+	// companionWant x strength; out of sight, its own scent is followed
+	float companionNear = 110.0f, companionRelief = 0.5f, companionWant = 0.06f;
+	// a healer (tend any-kind) tends one in pain from this much (0-1)
+	float tendPain = 0.25f;
 	float tendCalmPower = 2.0f; // a tend urge without a drive: times (1 - most pressing need)^this
 	std::vector<int> bringCategories{6, 25, 13, MIND_HEALING_FRUIT}; // food, fruit, toys, healing fruit
 	float pheromoneWantScale = 0.1f;
@@ -5099,7 +5115,7 @@ class HomeostatMind : public CreatureMind {
 	// A step toward the side where this creature's own scent is stronger
 	// than here (Pheromones signature scents). False if it is not smelled, or
 	// is strongest here (it is near: the usual looking takes over).
-	bool followSignature(const MindPerception& p, const std::string& who, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	bool followSignature(const MindPerception& p, const std::string& who, float want, bool canWest, bool canEast, std::vector<Candidate>& out, const char* why = "mate") {
 		static const bool off = devenv("OPENC2E_NO_SIGNATURES") != nullptr;
 		if (off)
 			return false;
@@ -5115,7 +5131,7 @@ class HomeostatMind : public CreatureMind {
 			for (auto& side : sides) {
 				if (side.scent <= ss.here * prm.scentStronger + 1e-6f)
 					break;
-				std::string label = "mate:" + who + ":scent";
+				std::string label = why + (":" + who) + ":scent";
 				if (side.kind == 10 || side.kind == 11) {
 					if (waterAhead(p, side.kind) || (side.kind == 10 && !canWest) || (side.kind == 11 && !canEast) || isBlocked(p, side.kind) || cliffAhead(p, side.kind))
 						continue;
@@ -5552,6 +5568,7 @@ class HomeostatMind : public CreatureMind {
 		addScentUrges(p, d, D, canWest, canEast, out);
 		addShare(p, d, canWest, canEast, out);
 		addDefend(p, d, out);
+		addCompanion(p, d, D, canWest, canEast, out);
 		addForage(p, d, D, canWest, canEast, out);
 		addStarveLeave(p, d, D, canWest, canEast, out);
 		addMateSeek(p, d, D, canWest, canEast, out);
@@ -5644,12 +5661,19 @@ class HomeostatMind : public CreatureMind {
 	}
 	unsigned int bookkeptTick = UINT_MAX;
 
-	bool addTend(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	// (phase 5, a healer's: anyKind, "tend any-kind": of every kind; hurt:
+	// those in pain too; then the one most in need first, else the nearest)
+	bool addTend(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out, bool anyKind = false, bool hurt = false) {
 		bringBookkeeping(p);
 		const SeenAgent* tendee = nullptr;
+		auto needy = [&](const SeenAgent& s) {
+			return s.stage == 0 || s.stage == 1 || s.stage == 6 || s.ill || s.poisoned || (hurt && s.pain >= prm.tendPain);
+		};
+		auto need = [&](const SeenAgent& s) { return (s.ill || s.poisoned ? 1.0f : 0.0f) + s.pain; };
 		for (auto& s : p.visible)
-			if (s.genus == p.genus && s.genus >= 0 && (s.stage == 0 || s.stage == 1 || s.stage == 6 || s.ill || s.poisoned) && s.reachable && !s.who.empty() &&
-				s.distance < prm.tendSee && (!tendee || s.distance < tendee->distance))
+			if ((anyKind ? s.genus >= 1 : s.genus == p.genus && s.genus >= 0) && needy(s) && s.reachable && !s.who.empty() && s.who != p.self &&
+				s.distance < prm.tendSee &&
+				(!tendee || ((anyKind || hurt) && need(s) != need(*tendee) ? need(s) > need(*tendee) : s.distance < tendee->distance)))
 				tendee = &s;
 		if (!tendee)
 			return false;
@@ -5733,10 +5757,11 @@ class HomeostatMind : public CreatureMind {
 		for (auto& s : p.visible)
 			if (s.agent == p.defendFrom && s.reachable)
 				foe = &s;
-		if (!foe || foe->fear >= 0.5f || foe->stage == 0)
+		const bool byRule = p.defendWeight > 0; // (phase 5: a servant's or a guardian's)
+		if (!foe || foe->fear >= (byRule ? prm.defendBoldFear : 0.5f) || foe->stage == 0)
 			return;
 		float pressing = std::max({d[PAIN], d[HUNGER], d[TIRED], d[SLEEPY], d[FEAR], d[INJURY], d[SUFFOCATE]});
-		float want = prm.defendWant * std::clamp(1.0f - pressing, 0.0f, 1.0f);
+		float want = prm.defendWant * (1.0f + p.defendWeight) * std::clamp(1.0f - pressing, 0.0f, 1.0f);
 		if (want < prm.seekMinWant)
 			return;
 		Candidate c{foe->category, prm.hitDecision, foe->distance, want, 0, 0};
@@ -5748,6 +5773,38 @@ class HomeostatMind : public CreatureMind {
 		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
 		if (watch)
 			fmt::print("[homeostat] creature {} t{}: DEFEND offered: {} hurt {}\n", p.creatureId, p.tick, foe->who, p.defendFor);
+	}
+
+	// the creature of that moniker in sight, or null
+	const SeenAgent* seenWho(const MindPerception& p, const std::string& who) const {
+		for (auto& s : p.visible)
+			if (s.who == who)
+				return &s;
+		return nullptr;
+	}
+
+	// Imprinting (phase 5; MindPerception::companion): it keeps near whom it
+	// imprinted on, a creature or the hand, worth easing its loneliness (the
+	// imprint makes it lonely apart: Pheromones); out of sight, a creature's
+	// own scent is followed
+	void addCompanion(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		const auto& cp = p.companion;
+		if (cp.who.empty() || cp.weight <= 0 || p.carried || p.riding)
+			return;
+		Expectation company;
+		company.delta[LONELY] = -prm.companionRelief * cp.weight;
+		float want = std::max(predictedRelief(d, D, company), prm.companionWant * cp.weight);
+		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
+		const std::string label = "imprint:" + cp.who;
+		if (cp.seen) {
+			if (std::fabs(dxTo(p, cp.x)) <= prm.companionNear && std::fabs(cp.y - p.y) <= prm.sameLevel)
+				return; // (near enough)
+			addGoTo(p, want, cp.x, cp.y, label, canWest, canEast, out);
+		} else if (cp.who != "hand")
+			followSignature(p, cp.who, want, canWest, canEast, out, "imprint");
+		if (watch && p.tick % 20 == 0)
+			fmt::print("[homeostat] creature {} t{}: IMPRINTED on {} ({}), want {:.3f}\n", p.creatureId, p.tick, cp.who,
+				cp.seen ? fmt::format("in sight, {:.0f} px", std::fabs(dxTo(p, cp.x))) : std::string("out of sight"), want);
 	}
 
 	// Sharing (owner's idea, 2026-11-11: share with friends): not hungry
@@ -5845,7 +5902,30 @@ class HomeostatMind : public CreatureMind {
 				}
 			}
 			std::string label = (u.avoid ? "avoid:" : "follow:") + u.scent;
-			if (u.tend && !u.avoid && addTend(p, want, canWest, canEast, out))
+			// serving (phase 5, "serve emitter"): with its master in sight,
+			// it keeps near it and brings it food; out of sight, the scent
+			// itself (its master's own) is followed, below, if "follow"
+			if (u.serving)
+				if (const SeenAgent* m = u.serve.empty() ? nullptr : seenWho(p, u.serve)) {
+					static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
+					bool added = false;
+					if (u.serveBring) {
+						bringBookkeeping(p);
+						added = addBring(p, *m, want * (prm.serveBringBase + m->hunger), "serve:", canWest, canEast, out, true);
+					}
+					if (u.serveFollow && std::fabs(dxTo(p, m->x)) > prm.serveNear) {
+						size_t before = out.size();
+						addGoTo(p, want, m->x, m->y, "serve:" + u.serve, canWest, canEast, out);
+						added |= out.size() > before;
+					}
+					if (watch && p.tick % 20 == 0)
+						fmt::print("[homeostat] creature {} t{}: SERVE {} in sight at {:.0f} px (its hunger {:.2f}), want {:.3f}{}\n", p.creatureId, p.tick, u.serve,
+							std::fabs(dxTo(p, m->x)), m->hunger, want, added ? "" : ", nothing to do");
+					continue; // (in sight: no need to follow the scent)
+				}
+			if (u.serving && !u.serveFollow)
+				continue; // (guarding or bringing only: nothing to follow)
+			if (u.tend && !u.avoid && addTend(p, want, canWest, canEast, out, u.anyKind, u.tendHurt))
 				continue; // one to tend is in sight: go to it rather than up the scent
 			// a step west or east, or a change of floor, toward the scent
 			auto go = [&](int kind, float w, const std::string& lab) {

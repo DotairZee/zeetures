@@ -283,6 +283,25 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 		if (!next(w) || !number(w))
 			return fail("seasonal needs a strength (Z, about -2 to 2.5)");
 		r.strength = std::clamp((float)atof(w.c_str()), -3.0f, 3.0f);
+	} else if (verb == "imprint") {
+		// "imprint [first-seen|creature|hand] [WEIGHT]" (phase 5, 2026-12-11)
+		r.kind = Rule::Imprint;
+		if (r.who.object)
+			return fail("objects do not imprint");
+		r.strength = 0.9f;
+		for (; i < tok.size() && tok[i] != "when"; i++) {
+			const std::string& f = tok[i];
+			if (f == "first-seen")
+				r.imprintOn = Rule::EITHER;
+			else if (f == "creature")
+				r.imprintOn = Rule::CREATURE;
+			else if (f == "hand")
+				r.imprintOn = Rule::HAND;
+			else if (number(f))
+				r.strength = std::clamp((float)atof(f.c_str()), 0.0f, 1.0f);
+			else
+				return fail("imprint takes first-seen, creature or hand and a strength, not " + f);
+		}
 	} else if (verb == "smell") {
 		if (r.who.object)
 			return fail("objects do not smell");
@@ -311,7 +330,7 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 				if (!next(d) || (r.drive = driveIndex(d)) < 0)
 					return fail("unknown drive");
 			}
-			if (i < tok.size() && tok[i] != "when" && tok[i] != "tend" && tok[i] != "bring")
+			if (i < tok.size() && number(tok[i]))
 				r.strength = (float)atof(tok[i++].c_str());
 			// "bring CATEGORY[,CATEGORY]" and "drop D": things of those kinds
 			// are carried up the scent and put down where it is at least D
@@ -335,17 +354,50 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 				}
 			}
 			// "tend": on reaching the scent's source, tickle it and bring it
-			// food or a toy
-			if (i < tok.size() && tok[i] == "tend") {
-				if (r.kind != Rule::Follow || r.ownTrail)
-					return fail("only a follow can tend");
-				r.tend = true;
-				i++;
+			// food or a toy ("any-kind": whatever its kind; "heal": its touch
+			// soothes; with either, the hurt too); "defend": the one marked
+			// with the scent, in sight, is gone after (phase 5, 2026-12-11)
+			for (; i < tok.size() && tok[i] != "when"; i++) {
+				const std::string& f = tok[i];
+				if (f == "tend" || f == "defend") {
+					if (r.kind != Rule::Follow || r.ownTrail)
+						return fail("only a follow can " + f);
+					(f == "tend" ? r.tend : r.defend) = true;
+				} else if (f == "any-kind" || f == "heal") {
+					if (!r.tend)
+						return fail(f + " comes after tend");
+					(f == "heal" ? r.heal : r.anyKind) = true;
+				} else
+					return fail("unexpected " + f);
+			}
+		} else if (what == "serve") {
+			// "serve emitter [follow] [bring-food] [guard] [WEIGHT]": the
+			// creature giving the scent off is served (phase 5, 2026-12-11)
+			if (r.ownTrail)
+				return fail("own-trail is only to follow or avoid");
+			std::string whom;
+			if (!next(whom) || whom != "emitter")
+				return fail("serve needs whom: emitter");
+			r.kind = Rule::Follow;
+			r.serve = true;
+			r.strength = 1.0f;
+			for (; i < tok.size() && tok[i] != "when"; i++) {
+				const std::string& f = tok[i];
+				if (f == "follow")
+					r.serveFollow = true;
+				else if (f == "bring-food")
+					r.serveBring = true;
+				else if (f == "guard")
+					r.serveGuard = true;
+				else if (number(f))
+					r.strength = (float)atof(f.c_str());
+				else
+					return fail("serve takes follow, bring-food, guard and a weight, not " + f);
 			}
 		} else
-			return fail("smell needs chem, follow or avoid");
+			return fail("smell needs chem, follow, avoid, bring or serve");
 	} else
-		return fail("expected emit, mark, smell, feel, mask or seasonal");
+		return fail("expected emit, mark, smell, feel, mask, seasonal or imprint");
 	if (i < tok.size() && tok[i] == "when") {
 		for (i++; i < tok.size(); i++) {
 			if (tok[i] == "and")

@@ -3,6 +3,7 @@
 // one creature (creatures/Pheromones.h).
 
 #include "openc2e/Additions.h"
+#include "openc2e/creatures/Experiments.h"
 #include "openc2e/creatures/Pheromones.h"
 #include "openc2e/creatures/Recipes.h"
 #include "openc2e/creatures/RuleText.h"
@@ -141,6 +142,72 @@ TEST(RuleText, NewWords) {
 	EXPECT_EQ(p.rules[6].when[2].kind, RuleText::Condition::Hurt);
 }
 
+// the social words (phase 5): serve, tend any-kind [heal], defend, imprint
+TEST(RuleText, SocialWords) {
+	RuleText::Options o;
+	o.ownerWords = true;
+	RuleText::Parsed p = RuleText::parse("scent t\n"
+										 "scent h\n"
+										 "others smell t serve emitter follow bring-food guard 2 when here>0.05\n"
+										 "kin smell t serve emitter guard\n"
+										 "self smell h follow 2.5 tend any-kind heal\n"
+										 "self smell h follow 3 defend\n"
+										 "self smell h follow for lonely 1 tend heal when 1<40\n"
+										 "self imprint first-seen 0.9\n"
+										 "self imprint hand\n"
+										 "self imprint creature 0.6 when awake\n"
+										 "kin@baby-child mark harm h 1 300\n",
+		o);
+	EXPECT_EQ(errorsOf(p), "");
+	ASSERT_EQ(p.rules.size(), 9u);
+	const auto& serve = p.rules[0];
+	EXPECT_EQ(serve.kind, RuleText::Rule::Follow);
+	EXPECT_TRUE(serve.serve && serve.serveFollow && serve.serveBring && serve.serveGuard);
+	EXPECT_FLOAT_EQ(serve.strength, 2.0f);
+	ASSERT_EQ(serve.when.size(), 1u);
+	EXPECT_EQ(serve.when[0].kind, RuleText::Condition::HereAbove);
+	EXPECT_TRUE(p.rules[1].serve && p.rules[1].serveGuard);
+	EXPECT_FALSE(p.rules[1].serveFollow || p.rules[1].serveBring);
+	EXPECT_FLOAT_EQ(p.rules[1].strength, 1.0f);
+	EXPECT_EQ(p.rules[1].who.relation, RuleText::Who::KIN);
+	EXPECT_TRUE(p.rules[2].tend && p.rules[2].anyKind && p.rules[2].heal);
+	EXPECT_FLOAT_EQ(p.rules[2].strength, 2.5f);
+	EXPECT_TRUE(p.rules[3].defend);
+	EXPECT_FALSE(p.rules[3].tend);
+	EXPECT_FLOAT_EQ(p.rules[3].strength, 3.0f);
+	EXPECT_TRUE(p.rules[4].tend && p.rules[4].heal && !p.rules[4].anyKind);
+	EXPECT_EQ(p.rules[4].drive, RuleText::driveIndex("lonely"));
+	EXPECT_EQ(p.rules[5].kind, RuleText::Rule::Imprint);
+	EXPECT_EQ(p.rules[5].imprintOn, RuleText::Rule::EITHER);
+	EXPECT_FLOAT_EQ(p.rules[5].strength, 0.9f);
+	EXPECT_EQ(p.rules[6].imprintOn, RuleText::Rule::HAND);
+	EXPECT_FLOAT_EQ(p.rules[6].strength, 0.9f); // (the default)
+	EXPECT_EQ(p.rules[7].imprintOn, RuleText::Rule::CREATURE);
+	EXPECT_FLOAT_EQ(p.rules[7].strength, 0.6f);
+	EXPECT_EQ(p.rules[7].when.size(), 1u);
+	EXPECT_EQ(p.rules[8].kind, RuleText::Rule::Mark);
+	EXPECT_EQ(p.rules[8].who.relation, RuleText::Who::KIN);
+	EXPECT_EQ(p.rules[8].who.stageTo, 1);
+}
+
+TEST(RuleText, SocialMistakes) {
+	RuleText::Options o;
+	o.ownerWords = true;
+	RuleText::Parsed p = RuleText::parse("scent t\n"
+										 "self smell t serve 2\n" // serve whom?
+										 "self smell t serve emitter dance\n" // no such word
+										 "self smell t avoid 1 defend\n" // only a follow defends
+										 "self smell t avoid 1 tend\n" // only a follow tends
+										 "self smell t follow 1 any-kind\n" // any-kind without tend
+										 "self smell own-trail serve emitter\n" // not a scent to serve
+										 "self imprint mother\n" // no such one
+										 "object 2 3 4 imprint\n" // objects do not
+										 "self smell t follow 1 tend wobble\n", // unknown word
+		o);
+	EXPECT_EQ(p.errors.size(), 9u) << errorsOf(p);
+	EXPECT_TRUE(p.rules.empty());
+}
+
 TEST(RuleText, MistakesAreCaught) {
 	RuleText::Options o;
 	o.ownerWords = true;
@@ -191,8 +258,8 @@ TEST(Recipes, BuiltInRecipes) {
 		EXPECT_FALSE(r.group.empty()) << r.key;
 		EXPECT_EQ(r.about.back(), '.') << r.key;
 	}
-	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer"}));
-	EXPECT_EQ(later.size(), 6u);
+	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer", "thrall", "imprinting", "healer", "guardian"}));
+	EXPECT_EQ(later, (std::set<std::string>{"assimilation", "hive"}));
 }
 
 // every choice of every option of every ready recipe makes rules that read
@@ -286,4 +353,28 @@ TEST(Pheromones, RuleSetsMakeAndFreeScents) {
 	EXPECT_EQ(Pheromones::ruleSetsOf("DDDD").size(), 1u);
 	Pheromones::loadText(""); // (cleared again)
 	EXPECT_TRUE(Pheromones::ruleSetsOf("BBBB").empty());
+}
+
+// an imprint ends with the rule set that made it, unless the same rules
+// are added again (as at each world load); given anew, it imprints afresh
+TEST(Pheromones, ImprintEndsWithItsRules) {
+	Pheromones::loadText("");
+	const std::string rules = "self imprint first-seen 0.9\n";
+	std::string errors;
+	EXPECT_TRUE(Pheromones::addRuleSet("EEEE", "recipe:imprinting", rules, &errors)) << errors;
+	Experiments::setImprint("EEEE", "hand");
+	EXPECT_TRUE(Pheromones::addRuleSet("EEEE", "recipe:imprinting", rules, &errors));
+	EXPECT_EQ(Experiments::imprintOf("EEEE"), "hand");
+	EXPECT_TRUE(Pheromones::addRuleSet("EEEE", "recipe:imprinting", "self imprint hand 0.6\n", &errors));
+	EXPECT_EQ(Experiments::imprintOf("EEEE"), "");
+	Experiments::setImprint("EEEE", "K3BX");
+	EXPECT_TRUE(Pheromones::removeRuleSet("EEEE", "recipe:imprinting"));
+	EXPECT_EQ(Experiments::imprintOf("EEEE"), "");
+	// other rule sets leave it be
+	Experiments::setImprint("EEEE", "K3BX");
+	EXPECT_TRUE(Pheromones::addRuleSet("EEEE", "test", "scent q\nself emit q 1\n", &errors));
+	EXPECT_TRUE(Pheromones::removeRuleSet("EEEE", "test"));
+	EXPECT_EQ(Experiments::imprintOf("EEEE"), "K3BX");
+	Experiments::clearImprint("EEEE");
+	Pheromones::loadText("");
 }

@@ -13,13 +13,28 @@
 //   WHO emit SCENT STRENGTH [when CONDITIONS]
 //   object FAMILY GENUS SPECIES emit SCENT STRENGTH
 //   WHO smell SCENT chem CHEM AMOUNT [even-own] [when ...]   (AMOUNT < 0 eases it)
-//   WHO smell SCENT follow|avoid [for DRIVE] [WEIGHT] [tend] [even-own] [when ...]
+//   WHO smell SCENT follow|avoid [for DRIVE] [WEIGHT] [tend [any-kind] [heal]] [defend] [even-own] [when ...]
 //   WHO smell SCENT bring CATS [WEIGHT] [drop D] [when ...]
+//   WHO smell SCENT serve emitter [follow] [bring-food] [guard] [WEIGHT] [when ...]
+//                                             (the creature giving the scent off
+//                                             is its master: kept near, brought
+//                                             food, and stood up for when hurt)
 //   WHO mark harm|help|felt:N,N SCENT STRENGTH TICKS [when ...]
 //   WHO feel CHEM AMOUNT [when ...]           (a body rule with no scent)
 //   WHO mask SCENT [when ...]                 (gives none of it off, whatever
 //                                             rules outside its own set say)
 //   WHO seasonal Z [when ...]                 (its seasonal rhythm while it lasts)
+//   WHO imprint [first-seen|creature|hand] [WEIGHT] [when ...]
+//                                             (bonds, WEIGHT 0-1, to the first
+//                                             creature or the hand it sees
+//                                             once the rule holds, follows it,
+//                                             and is lonely without it)
+// "tend": on reaching the scent's source, tickle it and bring it food or a
+// toy (its own kind's young, senile, ill or poisoned); "any-kind": of every
+// kind; "heal": its touch eases pain and may cure illness. With either, the
+// hurt (in pain) are tended too.
+// "defend": a creature carrying the scent as a mark (a "mark" rule) and in
+// sight is gone after and hit.
 // SCENT "own-trail" (follow or avoid only): the creature's own signature
 // scent, where it has been lately. "even-own": smelled even while it gives
 // that scent off itself (a creature is otherwise used to its own odor).
@@ -88,15 +103,21 @@ struct Who {
 struct Rule {
 	int line = 0;
 	Who who;
-	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal } kind = Emit;
+	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint } kind = Emit;
 	std::string scent; // (none for Feel and Seasonal)
 	bool ownTrail = false; // the scent is "own-trail": its own signature scent
-	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z
+	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1
 	int chem = 0; // Chem, Feel
 	int drive = -1; // Follow/Avoid: the drive the urge serves, or -1
 	std::vector<int> felt; // Mark: the felt chemicals that set it off
 	unsigned int ticks = 0; // Mark: how long the mark lasts
 	bool tend = false;
+	bool anyKind = false; // tend any-kind: every kind's needy, and the hurt
+	bool heal = false; // tend ... heal: its touch eases pain, may cure
+	bool defend = false; // follow ... defend: the marked one in sight is hit
+	// serve emitter: the scent's giver is its master (Follow with serve)
+	bool serve = false, serveFollow = false, serveBring = false, serveGuard = false;
+	enum ImprintOn { EITHER, CREATURE, HAND } imprintOn = EITHER; // Imprint
 	std::vector<int> bring;
 	float dropAt = 0.5f;
 	bool evenOwn = false; // smelled even while it gives the scent off itself

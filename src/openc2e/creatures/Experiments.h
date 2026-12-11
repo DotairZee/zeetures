@@ -146,6 +146,15 @@ bool takeRecipe(const std::string& moniker, const std::string& key);
 // the recipe and its options for the player: "Predator aura (faint, every creature)"
 std::string recipeTitle(const std::string& key, const std::string& options);
 
+// Imprinting (phase 5; Pheromones' "imprint" rule, RuleText.h): whom each
+// creature has imprinted on, by moniker: another creature's moniker, or
+// "hand" (the player's). Set at the first sight after the rule began to hold
+// (CreatureAI.cpp), saved here (experiment-imprint lines), and cleared when
+// the rule set that made it is taken away, so a new one imprints afresh.
+std::string imprintOf(const std::string& moniker);
+void setImprint(const std::string& moniker, const std::string& on);
+void clearImprint(const std::string& moniker);
+
 // ---- Inheritance of what lightning gave ("Pass down to its young") ---------
 // a child conceived (MATE, insemination, a lone egg, the gene splicer, the
 // Metamorph Device): what its parents carry to pass down is owed to it

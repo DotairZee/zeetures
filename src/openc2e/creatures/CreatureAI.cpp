@@ -1468,7 +1468,8 @@ MindPerception oldCreature::buildPerception() {
 			if (devenv("OPENC2E_WATCH_SPEECH"))
 				fmt::print("* IMPRINTED on the hand: unid {}\n", parentagent ? parentagent->getUNID() : 0);
 		}
-		p.imprinted = imprintedOnHand;
+		// (or imprinted on the hand by the Cryolab's Imprinting: phase 5)
+		p.imprinted = imprintedOnHand || Experiments::imprintOf(world.history->findMoniker(getGenome())) == "hand";
 		p.heardAge = (int)(world.tickcount - spoken.tick) / 4;
 		p.answeredNeed = spoken.answers;
 	}
@@ -1502,6 +1503,7 @@ MindPerception oldCreature::buildPerception() {
 	if (defendFrom && world.worldtickcount < defendUntil) {
 		p.defendFrom = defendFrom;
 		p.defendFor = defendFor;
+		p.defendWeight = defendWeight;
 	}
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(parentagent); sc && sc->lastFall.tick && sc->lastFall.tick != fallSeenTick) {
 		fallSeenTick = sc->lastFall.tick;
@@ -1616,6 +1618,45 @@ MindPerception oldCreature::buildPerception() {
 				su.tend = u.tend;
 				su.bring = u.bring;
 				su.dropAt = u.dropAt;
+				su.anyKind = u.anyKind;
+				su.tendHurt = u.anyKind || u.heal;
+				// (phase 5) serving the scent's giver, standing up for it, and
+				// going after one marked with the scent
+				auto monikerOfAgent = [](Agent* a) {
+					auto* ca = dynamic_cast<CreatureAgent*>(a);
+					return ca && ca->getCreature() ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+				};
+				auto standUp = [&](Agent* foe, const std::string& forWhom, float weight, const char* why) {
+					if (!foe || foe == parentagent || foe->family != 4 || foe->isDying())
+						return;
+					if (!agentInSight(AgentRef(foe)))
+						return;
+					const bool fresh = defendFrom != AgentRef(foe) || world.worldtickcount >= defendUntil;
+					defendFrom = AgentRef(foe);
+					defendUntil = world.worldtickcount + 200;
+					defendFor = forWhom;
+					defendWeight = std::max(0.1f, weight);
+					p.defendFrom = defendFrom;
+					p.defendFor = defendFor;
+					p.defendWeight = defendWeight;
+					static const bool watchTend = devenv("OPENC2E_WATCH_TEND") != nullptr;
+					if (watchTend && fresh)
+						fmt::print("* {} t{}: {} goes for {} ({})\n", why, world.tickcount, world.history->findMoniker(getGenome()), monikerOfAgent(foe), forWhom);
+				};
+				if (u.serve) {
+					su.serving = true;
+					su.serve = u.master ? monikerOfAgent(u.master) : std::string();
+					su.serveFollow = u.serveFollow;
+					su.serveBring = u.serveBring;
+					if (u.serveGuard && u.master)
+						standUp(Pheromones::hurtBy(u.master, 50), su.serve, u.weight, "GUARD");
+				}
+				if (u.defend)
+					for (Agent* m : u.marked)
+						if (m->family == 4 && agentInSight(AgentRef(m))) {
+							standUp(m, "the young", u.weight, "DEFEND MARKED");
+							break;
+						}
 				// (its own trail: its signature scent, where it has been lately)
 				const std::string selfMon = u.ownTrail ? world.history->findMoniker(getGenome()) : std::string();
 				if (u.ownTrail)
@@ -1683,6 +1724,83 @@ MindPerception oldCreature::buildPerception() {
 					}
 					p.signatures.push_back(ss);
 				}
+			// imprinting (phase 5, the "imprint" rule): whom it imprinted on
+			// is the first it sees once the rule holds and it is awake, out
+			// of every vehicle and hand; then it keeps near that one
+			{
+				int imprintOn = 0;
+				if (float w = Pheromones::imprintFor(parentagent, this, &imprintOn); w > 0) {
+					const std::string self = world.history->findMoniker(getGenome());
+					std::string on = Experiments::imprintOf(self);
+					PointerAgent* hand = world.hand();
+					auto handSeen = [&](float& hx, float& hy) {
+						if (!hand || world.handInvisible || hand->carrying.get() == parentagent)
+							return false;
+						hx = (float)hand->pointerX();
+						hy = (float)hand->pointerY();
+						return std::fabs(hx - cx) < 400.0f && std::fabs(hy - cy) < 200.0f;
+					};
+					if (on.empty() && !self.empty() && isAlive() && !isAsleep() && !unconscious && !parentagent->carriedby && !parentagent->invehicle) {
+						const SeenAgent* first = nullptr;
+						if (imprintOn != 2)
+							for (auto& s : p.visible)
+								if (!s.who.empty() && s.who != self && (!first || s.distance < first->distance))
+									first = &s;
+						float hx = 0, hy = 0;
+						bool hand1 = imprintOn != 1 && handSeen(hx, hy);
+						float handDist = hand1 ? std::hypot(hx - cx, hy - cy) : 1e9f;
+						if (hand1 && (!first || handDist < first->distance))
+							on = "hand";
+						else if (first)
+							on = first->who;
+						if (!on.empty()) {
+							Experiments::setImprint(self, on);
+							if (on != "hand") {
+								Bond& b = bonds[on];
+								b.affinity = std::max(b.affinity, w);
+								b.familiarity = std::max(b.familiarity, 0.5f);
+								b.friend_ = true;
+							}
+						}
+					}
+					if (!on.empty()) {
+						p.companion.who = on;
+						p.companion.weight = w;
+						if (on == "hand") {
+							float hx = 0, hy = 0;
+							p.companion.seen = handSeen(hx, hy);
+							p.companion.x = hx, p.companion.y = hy;
+						} else {
+							for (auto& s : p.visible)
+								if (s.who == on) {
+									p.companion.seen = true;
+									p.companion.x = s.x, p.companion.y = s.y;
+								}
+							// its own scent, to follow when it is out of sight
+							MindPerception::SignatureSense ss;
+							ss.who = on;
+							ss.here = Pheromones::signatureIn(*here, on);
+							for (auto& [n, door] : here->getDoors()) {
+								if (door.perm < fit)
+									continue;
+								float* side;
+								if (westOf(*n))
+									side = &ss.west;
+								else if (eastOf(*n))
+									side = &ss.east;
+								else if (std::max(n->y_left_floor, n->y_right_floor) <= ceiling + 2)
+									side = &ss.up;
+								else if (std::min(n->y_left_ceiling, n->y_right_ceiling) + 2 >= floor)
+									side = &ss.down;
+								else
+									continue;
+								*side = std::max(*side, Pheromones::signatureIn(*n, on));
+							}
+							p.signatures.push_back(ss);
+						}
+					}
+				}
+			}
 			// water ahead on either side (to stay out of seas when walking)
 			for (auto& [n, door] : here->getDoors()) {
 				if (door.perm < fit || !n->deepWater())

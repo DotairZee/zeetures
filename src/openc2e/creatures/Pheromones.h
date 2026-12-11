@@ -55,6 +55,17 @@ struct Urge {
 	float dropAt = 0.5f;
 	// its own signature scent (where it has been lately: "own-trail"; channel -1)
 	bool ownTrail = false;
+	// "tend any-kind" (phase 5): the needy of every kind are tended, and the
+	// hurt too ("heal": its touch soothes them; felt() does that)
+	bool anyKind = false, heal = false;
+	// "serve emitter" (phase 5): the creature giving the scent off is its
+	// master, the nearest one that gave it off in the last step (null when
+	// none did); kept near, brought food, and stood up for when hurt
+	bool serve = false, serveFollow = false, serveBring = false, serveGuard = false;
+	Agent* master = nullptr;
+	// "defend" (phase 5): those marked with the scent now (mark rules)
+	bool defend = false;
+	std::vector<Agent*> marked;
 };
 
 // scent laid at a place each step (Kinds.h: an ettin's hoard spot)
@@ -95,6 +106,17 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 
 // The behaviour rules that apply to this creature now, for the mind.
 std::vector<Urge> urgesFor(Agent* creature, oldCreature* c);
+
+// whoever last harmed this creature (pain, injury or punishment from
+// another: a creature, or the hand) within `within` ticks, or null
+Agent* hurtBy(Agent* creature, unsigned int within);
+
+// Imprinting (phase 5, "WHO imprint ..."): the strength of the imprint rule
+// that holds for this creature now (0: none) and what it may imprint on
+// (RuleText::Rule::ImprintOn: 0 either, 1 a creature, 2 the hand). Whom it
+// has imprinted on is kept by Experiments (imprintOf); CreatureAI.cpp picks
+// the first seen; tick() keeps the bond up and makes it lonely apart.
+float imprintFor(Agent* creature, oldCreature* c, int* on = nullptr);
 
 // Rule sets that belong to one creature (the Cryolab's recipes, Recipes.h;
 // plan, section 5): rules in the language of pheromones.txt (RuleText.h),

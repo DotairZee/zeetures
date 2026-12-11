@@ -193,6 +193,10 @@ struct MindPerception {
 	// and the friend's moniker
 	AgentRef defendFrom;
 	std::string defendFor;
+	// how hard it stands up for them (0: a friend, as usual; else a rule's
+	// weight, phase 5: a servant guarding its master, a guardian the young):
+	// more wanted, and less held back by its own fear of the foe
+	float defendWeight = 0;
 	bool carried = false; // held by the hand (or another agent): not moving by itself
 	int carryingCategory = -1; // the category of what this creature holds, or -1
 	bool scriptMoved = false; // moved by a script in the last few ticks (a stream, a launcher): not by its own power
@@ -214,9 +218,27 @@ struct MindPerception {
 		// where it is at least dropAt (pheromones.txt "bring"; Kinds.h)
 		std::vector<int> bring;
 		float dropAt = 0.5f;
+		bool anyKind = false; // tended whatever its kind ("tend any-kind")
+		bool tendHurt = false; // the hurt are tended too (any-kind, or a healer's "heal")
+		// "serve emitter" (phase 5): its master, by moniker ("" if the
+		// scent's giver is not known), kept near ("follow") and brought food
+		bool serving = false;
+		std::string serve;
+		bool serveFollow = false, serveBring = false;
 		float here = 0, west = 0, east = 0, up = 0, down = 0;
 	};
 	std::vector<ScentUrge> scentUrges;
+	// whom it imprinted on (phase 5, the "imprint" rule; Experiments::
+	// imprintOf): a creature (moniker) or the hand, the rule's strength,
+	// and where it is when in sight (the hand: within reach of its senses);
+	// it keeps near, and follows its own scent when out of sight
+	struct Companion {
+		std::string who; // a moniker, or "hand"; "" none
+		float weight = 0;
+		bool seen = false;
+		float x = 0, y = 0;
+	};
+	Companion companion;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind
 	// asked for (CreatureMind::wantedSignatures), by moniker: here and through
 	// the doorways each way
