@@ -3,6 +3,7 @@
 #include "Additions.h"
 
 #include "Agent.h"
+#include "Camera.h"
 #include "Engine.h"
 #include "PathResolver.h"
 #include "World.h"
@@ -274,8 +275,19 @@ void CobManager::inject(const CobFileInfo& info, bool byHand) {
 		for (auto& a : world.agents)
 			before.insert(a.get());
 
+	// the view stays where it is (a playtester, 2026-12-10: added from the
+	// injector or the Doctor shelf, even into the hand, the view went to
+	// the incubator): C2 COBs' install scripts end with SYS: CAMT, the view
+	// to the new object, which mostly stands by the incubator
+	Camera* cam = engine.camera.get();
+	const int camx = cam ? (int)cam->getX() : 0, camy = cam ? (int)cam->getY() : 0;
+	const AgentRef camTracked = cam ? cam->trackedAgent() : AgentRef();
 	// idata += "rscr\n";
 	std::string result = engine.executeNetwork(idata);
+	if (cam && engine.version == 2 && ((int)cam->getX() != camx || (int)cam->getY() != camy) && !camTracked) {
+		fmt::print("* Inject {}: the view kept where it was (its script moved it to {},{})\n", info.name, cam->getX(), cam->getY());
+		cam->moveToGlobal(camx, camy, jump);
+	}
 	if (result.size()) {
 		fmt::print("warning: injection returned data (error?): {}\n", result);
 	}
