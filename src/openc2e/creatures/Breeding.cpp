@@ -40,6 +40,7 @@
 #include "common/io/VectorWriter.h"
 #include "fileformats/genomeFile.h"
 #include "BreedSlots.h"
+#include "creatures/Experiments.h"
 #include <cstring>
 
 #if defined(_WIN32)
@@ -458,7 +459,7 @@ bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 		if (!body || !cs)
 			continue;
 		for (auto& other : world.agents) {
-			if (!other || other.get() == body || other->isDying() || other->genus != body->genus)
+			if (!other || other.get() == body || other->isDying() || other->genus != body->genus || Experiments::frozen(other.get()))
 				continue;
 			CreatureAgent* ca = dynamic_cast<CreatureAgent*>(other.get());
 			oldCreature* co = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
@@ -746,6 +747,7 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, donorM));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
+	Experiments::conceived(name, mumMon, donor.moniker); // (lightning passed down, the Cryolab)
 	// her life story: pregnant, marked inseminated (the Chronicles Kit words
 	// it so); the donor's too, if it is a creature with a record
 	world.history->tell(mumMon, storyEntry::pregnant, donor.moniker, donor.moniker.empty() ? "inseminated:" + donor.label : "inseminated");
@@ -804,6 +806,7 @@ bool layLoneEgg(CreatureAgent* a) {
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, mum->mindGenes));
 	body->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
+	Experiments::conceived(name, mon, mon); // (lightning passed down, the Cryolab)
 	world.history->tell(mon, storyEntry::pregnant, mon, "alone");
 	fmt::print("* LONE EGG {}: conceived on her own, genome {} ({} genes, {} mutations)\n", mon, name, rep.genes, rep.mutations);
 	return true;
@@ -906,6 +909,7 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, dad->mindGenes));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
+	Experiments::conceived(name, mumMon, dadMon); // (lightning passed down, the Cryolab)
 	matedNow(mum);
 	matedNow(dad);
 	Relationships::conceived(mumAgent, dadAgent);

@@ -38,6 +38,7 @@
 #include <cmath>
 #include <fmt/core.h>
 #include "creatures/Kinds.h"
+#include "creatures/Experiments.h"
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -708,7 +709,7 @@ void tickSignatures() {
 	// who lays a scent this step, and where (first, so every slot exists)
 	std::vector<std::pair<std::shared_ptr<Room>, int>> laid;
 	for (auto& a : world.agents) {
-		if (!a || a->family != 4 || a->isDying())
+		if (!a || a->family != 4 || a->isDying() || Experiments::frozen(a.get())) // (sealed in the cryo cabinet: no trail)
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		if (!c || !c->isAlive())
@@ -796,7 +797,7 @@ void tick() {
 		emitted[a->getUNID()].insert(channel);
 	};
 	for (auto& a : world.agents) {
-		if (!a || a->isDying() || a->carriedby)
+		if (!a || a->isDying() || a->carriedby || Experiments::frozen(a.get())) // (sealed in the cryo cabinet: no scent)
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		for (auto& r : rules)
@@ -831,7 +832,7 @@ void tick() {
 	// smelled by creatures: the chemical rules (a share of a unit added with
 	// that chance, so small amounts add up right)
 	for (auto& a : world.agents) {
-		if (!a || a->isDying())
+		if (!a || a->isDying() || Experiments::frozen(a.get())) // (sealed in the cryo cabinet: smells nothing)
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		if (!c || !c->isAlive())

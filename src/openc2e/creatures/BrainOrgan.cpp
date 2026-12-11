@@ -30,6 +30,7 @@
 #include "creatures/Lightning.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <array>
@@ -380,6 +381,9 @@ void tick() {
 	for (auto& a : world.agents)
 		if (auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
 			if (auto* c = dynamic_cast<oldCreature*>(ca->getCreature()); c && c->isAlive()) {
+				// (frozen in the cryo cabinet: one step in ten, its slow clock)
+				if (Experiments::frozen(a.get()) && (world.tickcount / lifeTicks) % 10 != 0)
+					continue;
 				load(c);
 				live(c);
 			}

@@ -19,6 +19,7 @@
 
 #include "Engine.h"
 #include "common/devenv.h"
+#include "creatures/Experiments.h"
 #include "MetaRoom.h"
 #include "Map.h"
 #include "AgentHelpers.h"
@@ -1391,6 +1392,10 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	// if nothing is selected (see also Creature::born)
 	if (!world.selectedcreature)
 		world.selectCreature(AgentRef(a).lock());
+
+	// what its parents' lightning passes down (the Cryolab's "Pass down to
+	// its young", Experiments.h)
+	Experiments::hatched(AgentRef(a).lock(), realmoniker);
 
 	vm->setTarg(a);
 }

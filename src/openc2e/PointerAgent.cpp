@@ -18,6 +18,7 @@
  */
 
 #include "PointerAgent.h"
+#include "creatures/Experiments.h"
 #include "common/devenv.h"
 #include "openc2eimgui/WordPicker.h"
 
@@ -499,6 +500,10 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		}
 		// do our custom handling
 		if (event.button == buttonleft) {
+			// the cryo cabinet, once the Cryolab is unlocked: shuts and
+			// freezes, or opens the Cryolab (Experiments.h)
+			if (engine.version == 2 && !carrying && Experiments::handClick((float)x, (float)y))
+				return;
 			CompoundPart* a = world.partAt(x, y, true, false, true);
 			// C1/C2: clicking a creature selects it, also where something is
 			// drawn over it (its speech bubble, what it carries, the hand's
@@ -728,6 +733,11 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				// picked up: its tools show, to unlock it
 				if (Agent* lk = engine.version == 2 ? HandMovable::lockedAt(x, y) : nullptr; lk && (!a || lk->getZOrder() >= a->getZOrder())) {
 					HandMovable::showTools(lk);
+					return;
+				}
+				// (frozen in the cryo cabinet: not taken out, Experiments.h)
+				if (a && Experiments::refusesPickup(a)) {
+					playAudio("excl", true, false);
 					return;
 				}
 				if (a) {

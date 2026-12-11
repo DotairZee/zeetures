@@ -104,7 +104,8 @@ std::string durationName(long ticks); // ("an hour", "for life", ...)
 
 // Applies one (by key or name) to a living creature, or (RAISE) a body: for
 // `ticks` (NATURE: as nature would), passed down to its young if `inherit`
-// (kept for when inheritance is built). Several gifts may run at once.
+// (Experiments::conceived and hatched: every generation after, bred,
+// spliced, or remade by the Metamorph). Several gifts may run at once.
 // Returns false, and why in *what, if it cannot happen now (not ill, knows no
 // words yet ...); else true, and what happened in *what. Writes no life
 // story line (the caller says how it came about).
@@ -129,6 +130,11 @@ struct InForce {
 	bool inherit;
 };
 std::vector<InForce> inForce(Agent* creature);
+std::vector<InForce> inForceOf(const std::string& moniker); // (the same, by moniker: a parent at conception)
+// Nature's odds for one strike, rolled but not given: the key of a gift it
+// lacks (one time in 33), of something strange (one time in 8), or "" for
+// only the jolt (the Cryolab's random zap: shown at once, given at the thaw)
+std::string rollBolt(Agent* creature);
 
 // Its effects' and gifts' clocks run at this rate (1 as usual, 0 stopped;
 // the Cryolab's frozen creatures about 0.1). Not saved: whoever slows it

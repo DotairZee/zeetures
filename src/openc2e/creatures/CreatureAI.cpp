@@ -18,6 +18,7 @@
  */
 
 #include "SpritePart.h"
+#include "creatures/Experiments.h"
 #include <set>
 #include <tuple>
 #include "Blackboard.h"
@@ -551,7 +552,7 @@ static void eyePoint(Agent* parentagent, float& ex, float& ey) {
 
 bool Creature::agentInSight(AgentRef a) {
 #ifndef _CREATURE_STANDALONE
-	if (a->invisible())
+	if (a->invisible() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: out of the world)
 		return false;
 
 	// TODO: specify x/y location for eyes

@@ -14,6 +14,7 @@
 #include "creatures/oldCreature.h"
 #include "EmbeddedFiles.h"
 #include "Weather.h"
+#include "creatures/Experiments.h"
 #include "common/backend/Backend.h"
 #include "common/io/SpanReader.h"
 #include "fileformats/pngImage.h"
@@ -242,6 +243,13 @@ void DrawC2StatusBar() {
 		// minimized kits, as chips that bring them back
 		if (StatusBarPartShown(SB_KITS))
 			Openc2eImgui::DrawC2KitChips();
+
+		// a few seconds' word from the cryo cabinet (why it refused a
+		// creature, what to do next: Experiments.h)
+		if (std::string line = Experiments::statusLine(); !line.empty()) {
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextColored(ImVec4(0.62f, 0.90f, 1.0f, 1.0f), "%s", line.c_str());
+		}
 
 		// births, deaths and pregnancies (newest on the right), then health:
 		// the notices get the room the left side and the health leave

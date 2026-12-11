@@ -33,6 +33,7 @@
 #include "historyManager.h"
 #include "common/io/FileReader.h"
 #include "common/io/FileWriter.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cmath>
@@ -579,7 +580,7 @@ void tick() {
 	bool mate[4][2] = {};
 	std::vector<std::pair<float, float>> grendels;
 	for (auto& a : world.agents) {
-		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		oldCreature* c = a && !a->isDying() && !Experiments::frozen(a.get()) ? creatureOf(a.get()) : nullptr; // (not one frozen in the cryo cabinet)
 		if (!c || !c->isAlive())
 			continue;
 		int st = (int)c->getStage();
@@ -596,7 +597,7 @@ void tick() {
 		w *= WARY_FADE;
 	std::vector<Pheromones::PlaceEmission> places;
 	for (auto& a : world.agents) {
-		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		oldCreature* c = a && !a->isDying() && !Experiments::frozen(a.get()) ? creatureOf(a.get()) : nullptr; // (not one frozen in the cryo cabinet)
 		if (!c || !c->isAlive())
 			continue;
 		std::string mon = monikerOf(c);

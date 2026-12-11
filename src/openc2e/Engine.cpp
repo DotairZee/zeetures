@@ -1871,7 +1871,12 @@ void Engine::update() {
 //                     "lightning scale F" (its clocks' rate)
 //   experiment splices N | unlock | status   the Cryolab's unlock
 //                     (Experiments.h): the splice count set, unlocked now,
-//                     or printed
+//                     or printed; and the cryo cabinet: "experiment put
+//                     [WHO]" (the chosen creature, or WHO, a moniker or a
+//                     name, let go by the hand in it), "bring WHO [X [Y]]"
+//                     (set on the lab floor, or the floor at Y), "close" (a click on it), "add KEY [DURATION]
+//                     [inherit]", "zap", "raise", "repair", "undo KEY" (a
+//                     change waiting), "thaw quick|slow"
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
 //   die [oldage]      the creature chosen dies (of old age)
 //   find F G S        prints where each object of that kind is (0: any)
@@ -2083,13 +2088,112 @@ static void runDirector() {
 				fmt::print("* Director lightning {} ({}) on {}: {} ({})\n", what, Lightning::durationName(ticks), mon, ok ? "applied" : "refused", said);
 			}
 		} else if (cmd == "experiment") {
-			std::string what;
+			std::string what, arg;
 			l >> what;
 			int n = 0;
+			auto chosen = []() -> std::shared_ptr<Agent> { return world.selectedcreature.lock(); };
+			auto named = [&](const std::string& who) -> std::shared_ptr<Agent> {
+				if (auto a = creature(who).lock())
+					return a;
+				for (auto& [mon, m] : world.history->all())
+					if (m.name == who)
+						if (auto a = m.owner.lock())
+							return a;
+				return nullptr;
+			};
 			if (what == "splices" && l >> n)
 				Experiments::setSplices(n);
 			else if (what == "unlock")
 				Experiments::unlock("test");
+			else if (what == "bring" && l >> arg) { // that creature (moniker or name) set on the lab floor at X (or on the floor at X, Y)
+				float bx = 4250, floorY = 1543;
+				l >> bx >> floorY;
+				if (auto who = named(arg)) {
+					if (who->carriedby)
+						who->carriedby->dropCarried(AgentRef(who.get()));
+					if (who->invehicle)
+						who->invehicle->dropCarried(AgentRef(who.get()));
+					who->moveTo(bx, floorY - who->getHeight());
+					who->velx = who->vely = 0;
+					fmt::print("* Director experiment bring {} to {:.0f},{:.0f}\n", arg, who->x, who->y);
+				}
+			} else if (what == "inseminate") { // "inseminate MUM DAD" (monikers or names): she conceives by him (Breeders' Kit)
+				std::string dad;
+				if (l >> arg >> dad) {
+					auto mum = named(arg), father = named(dad);
+					auto* mc = dynamic_cast<CreatureAgent*>(mum.get());
+					auto* fc = dynamic_cast<CreatureAgent*>(father.get());
+					if (mc && fc) {
+						InseminationDonor d;
+						d.genome = fc->getCreature()->getGenome();
+						d.moniker = world.history->findMoniker(d.genome);
+						std::string why;
+						bool ok = inseminate(mc, d, why);
+						fmt::print("* Director experiment inseminate: {}{}\n", ok ? "conceived" : "not: ", why);
+					}
+				}
+			} else if (what == "put") { // the chosen creature (or MONIKER) let go by the hand in the cryo cabinet's middle
+				std::shared_ptr<Agent> who = chosen();
+				if (l >> arg)
+					who = named(arg);
+				std::shared_ptr<Agent> cab;
+				for (auto& a : world.agents)
+					if (a && Experiments::isCabinet(a.get()))
+						cab = a;
+				if (who && cab) {
+					who->moveTo(cab->x + 50 - who->getWidth() / 2.0f, cab->y + 110 - who->getHeight() / 2.0f);
+					bool took = Experiments::handDropped(who.get(), (Agent*)world.hand());
+					fmt::print("* Director experiment put {}: {} ({})\n", world.history->findMoniker(dynamic_cast<CreatureAgent*>(who.get())->getCreature()->getGenome()), took ? "answered" : "not taken", Experiments::podWords());
+				}
+			} else if (what == "close" || what == "clickcab") { // a click on the cabinet's middle
+				for (auto& a : world.agents)
+					if (a && Experiments::isCabinet(a.get())) {
+						bool took = Experiments::handClick(a->x + 50, a->y + 110);
+						fmt::print("* Director experiment click: {} ({})\n", took ? "taken" : "not taken", Experiments::podWords());
+						break;
+					}
+			} else if (what == "add" || what == "zap" || what == "raise" || what == "repair" || what == "undo") { // a change for the frozen creature
+				Experiments::Change c;
+				c.kind = what == "zap" ? Experiments::ChangeKind::ZAP : what == "raise" ? Experiments::ChangeKind::RAISE : what == "repair" ? Experiments::ChangeKind::REPAIR : what == "undo" ? Experiments::ChangeKind::UNDO : Experiments::ChangeKind::LIGHTNING;
+				c.ticks = Lightning::AN_HOUR;
+				if (what == "add" || what == "undo")
+					l >> c.key;
+				while (l >> arg)
+					if (arg == "inherit")
+						c.inherit = true;
+					else
+						Lightning::durationNamed(arg, c.ticks);
+				if (c.kind == Experiments::ChangeKind::ZAP)
+					if (auto who = Experiments::podCreature())
+						c.key = Lightning::rollBolt(who.get());
+				std::string why;
+				bool ok = Experiments::addChange(c, &why);
+				fmt::print("* Director experiment {}: {} {}{} (strain {})\n", what, Experiments::changeName(c), ok ? "waiting" : "refused: ", why, Experiments::strain());
+			} else if (what == "thaw") {
+				l >> arg;
+				bool ok = Experiments::thaw(arg == "quick");
+				fmt::print("* Director experiment thaw {}: {}\n", arg, ok ? "thawing" : "nothing frozen");
+			}
+			if (what == "status" || what == "put" || what == "thaw" || what == "close") {
+				std::shared_ptr<Agent> who = Experiments::podCreature();
+				if (what == "status" && l >> arg)
+					who = named(arg);
+				if (!who && (what == "status" || what == "thaw"))
+					who = chosen();
+				auto* ca = dynamic_cast<CreatureAgent*>(who.get());
+				auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				if (oc)
+					fmt::print("* Director experiment status (world tick {}): cabinet {}, frozen {} ticks, strain {}; {} {} ticks {} stage {} life {} hunger {} pain {} cold {} atp {} pregnant {} egg {} {}{}{} frost {:.1f} at {:.0f},{:.0f} paused {} in vehicle {} carried {}\n",
+						world.tickcount, Experiments::podWords(), Experiments::frozenFor(), Experiments::strain(), world.history->findMoniker(oc->getGenome()), oc->isAlive() ? "alive" : "dead", oc->getTicks(),
+						(int)oc->getStage(), (int)oc->getChemical(76), (int)oc->getChemical(3), (int)oc->getChemical(1), (int)oc->getChemical(4), (int)oc->getChemical(99), (int)oc->getPregnant(),
+						who->babymoniker ? genomeNameFromInt(who->babymoniker) : std::string("-"), oc->isUnconscious() ? "unconscious" : "", Experiments::frozen(who.get()) ? " frozen" : "",
+						oc->isAsleep() ? " asleep" : "", Experiments::frost(who.get()), who->x, who->y, who->paused ? 1 : 0, who->invehicle ? 1 : 0, who->carriedby ? 1 : 0);
+				else
+					fmt::print("* Director experiment status: cabinet {}\n", Experiments::podWords());
+				for (auto& a : world.agents)
+					if (a && a->family == 2 && a->genus == 3 && a->species == 302)
+						fmt::print("* Director experiment reader: kind {} (1 norn, 2 ettin, 3 grendel), racing {}\n", a->var[0].hasInt() ? a->var[0].getInt() : -1, a->var[1].hasInt() ? a->var[1].getInt() : -1);
+			}
 			fmt::print("* Director experiment: {} splices, {}\n", Experiments::splices(), Experiments::unlocked() ? "unlocked" : "locked");
 		} else if (cmd == "caos") {
 			std::string text;

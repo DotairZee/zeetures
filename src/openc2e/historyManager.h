@@ -80,7 +80,8 @@ struct storyEntry {
 		unconscious, // fell unconscious (out of energy)
 		cameRound, // came round
 		struck, // struck by lightning; detail: what it did, if anything (Lightning.h)
-		mortalAgain // Frankenstein's creature found its match in `other`: mortal again (Lightning.h)
+		mortalAgain, // Frankenstein's creature found its match in `other`: mortal again (Lightning.h)
+		cryolab // the cryo cabinet (Experiments.h): detail is the sentence, without its full stop
 	};
 	unsigned int tick = 0; // world tick count
 	int kind = born;

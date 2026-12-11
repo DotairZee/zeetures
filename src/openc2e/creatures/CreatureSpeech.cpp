@@ -44,6 +44,7 @@
 #include "creatures/Language.h"
 #include "creatures/Dreams.h"
 #include "creatures/Temperament.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cctype>
@@ -836,7 +837,7 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 			about = speakerFocus && !speakerFocus->isDying() ? speakerFocus : nullptr;
 	}
 	for (auto& a : world.agents) {
-		if (!a || a.get() == speaker || a->isDying())
+		if (!a || a.get() == speaker || a->isDying() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: hears nothing)
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		if (!c || !inEarshot(a.get(), sx, sy))
@@ -892,7 +893,7 @@ void hearMachineWord(Agent* machine, int word, bool aloud) {
 	float left = machine->x, right = machine->x + (machine->part(0) ? machine->getWidth() : 0.0f);
 	float top = machine->y, bottom = machine->y + (machine->part(0) ? machine->getHeight() : 0.0f);
 	for (auto& a : world.agents) {
-		if (!a || a->isDying())
+		if (!a || a->isDying() || Experiments::frozen(a.get()))
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		if (!c || !c->isAlive() || c->isAsleep())

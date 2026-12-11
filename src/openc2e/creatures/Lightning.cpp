@@ -677,7 +677,7 @@ void strikeThing(Agent* a) {
 
 void strikeRect(Agent* bolt, float x0, float y0, float x1, float y1) {
 	for (auto& a : world.agents) {
-		if (!a || a->isDying() || a.get() == bolt || !overlaps(a.get(), x0, y0, x1, y1))
+		if (!a || a->isDying() || a.get() == bolt || !overlaps(a.get(), x0, y0, x1, y1) || Experiments::frozen(a.get())) // (sealed in the cryo cabinet)
 			continue;
 		if (a->family == 4) {
 			if (oldCreature* c = creatureOf(a.get()))
@@ -1005,7 +1005,7 @@ void tick() {
 	bool every10 = now % 10 == 0;
 	for (auto& a : world.agents) {
 		oldCreature* c = a && !a->isDying() && a->family == 4 ? creatureOf(a.get()) : nullptr;
-		if (!c || !c->isAlive())
+		if (!c || !c->isAlive() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: its effects wait)
 			continue;
 		if (every10)
 			all.push_back({a.get(), c});
@@ -1532,8 +1532,12 @@ bool apply(std::shared_ptr<Agent> agent, const std::string& key, long ticks, boo
 	int variant = 0;
 	if (e->kind == Kind::INSTANT)
 		ok = doInstant(agent, c, mon, indexOf(INSTANT_KEY, NUM_INSTANT, e->key), d);
-	else if (e->kind == Kind::TIMED)
-		ok = doTimed(c, s, timedSlot(e->key, variant), ticks, inherit, variant, d);
+	else if (e->kind == Kind::TIMED) {
+		// (the slot first: it sets the variant, and the order a call's
+		// arguments are worked out in is not fixed, so "giant" could shrink)
+		int slot = timedSlot(e->key, variant);
+		ok = doTimed(c, s, slot, ticks, inherit, variant, d);
+	}
 	else if (int p = indexOf(POWER_KEY, NUM_POWERS, e->key); p >= 0) {
 		s.powers[p].set(ticks == NATURE ? (long)POWER_TICKS : ticks, inherit);
 		d.detail = fmt::format("was given the gift: {}", e->name);
@@ -1656,9 +1660,32 @@ bool raise(std::shared_ptr<Agent> body, std::string* what) {
 }
 
 std::vector<InForce> inForce(Agent* creature) {
-	std::vector<InForce> out;
+	return inForceOf(monikerOf(creatureOf(creature)));
+}
+
+std::string rollBolt(Agent* creature) {
 	oldCreature* c = creatureOf(creature);
-	std::string mon = monikerOf(c);
+	auto it = c ? s_struck.find(monikerOf(c)) : s_struck.end();
+	const Struck* s = it == s_struck.end() ? nullptr : &it->second;
+	if (rand_float(0, 1) < POWER) {
+		std::vector<int> free;
+		for (int p = 0; p < NUM_POWERS; p++)
+			if (!hasPower(s, p))
+				free.push_back(p);
+		if (!free.empty())
+			return POWER_KEY[free[rand_size_t(0, free.size() - 1)]];
+	} else if (rand_float(0, 1) < SURPRISE) {
+		std::vector<const char*> keys;
+		for (auto& e : catalogue())
+			if (e.kind == Kind::INSTANT || e.kind == Kind::TIMED)
+				keys.push_back(e.key);
+		return keys[rand_size_t(0, keys.size() - 1)];
+	}
+	return "";
+}
+
+std::vector<InForce> inForceOf(const std::string& mon) {
+	std::vector<InForce> out;
 	auto it = s_struck.find(mon);
 	if (it != s_struck.end()) {
 		const Struck& s = it->second;

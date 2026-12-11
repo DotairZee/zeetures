@@ -532,6 +532,17 @@ class c2Creature : public oldCreature {
   public:
 	unsigned char sense(int i) const { return i >= 0 && i < 14 ? senses[i] : 0; } // (developer aids)
 	void setUnconscious(bool u) override; // faints now, or brings round (UNCS)
+	// kept out cold (the cryo cabinet's strain, Experiments.h): it does not
+	// come round while this is called each tick
+	void keepOut() {
+		unconscious = true;
+		recoveringTicks = 0;
+	}
+	// one step of the cryo cabinet's slow clock (Experiments.h), called every
+	// tenth world tick while it is frozen: its age and chemistry (organs,
+	// the Life chemical) go on at a tenth of their pace; its mind, senses
+	// and the rest wait
+	void tickSlowly();
 
 	// Bringing back the newly dead (the Science Kit's Syringe; owner,
 	// 2026-11-22: its kick-starting mixtures did nothing). How far it has got:

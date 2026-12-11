@@ -47,6 +47,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Temperament.h"
 #include "creatures/oldCreature.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -120,7 +121,7 @@ void tickCreatures() {
 	// each creature
 	std::vector<Agent*> creatures;
 	for (auto& a : world.agents)
-		if (a && !a->isDying())
+		if (a && !a->isDying() && !Experiments::frozen(a.get())) // (not one in the cryo cabinet)
 			if (oldCreature* c = oldOf(a.get()); c && c->isAlive())
 				creatures.push_back(a.get());
 	for (Agent* ag : creatures) {

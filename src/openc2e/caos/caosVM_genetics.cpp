@@ -253,6 +253,9 @@ void c_NEW_GENE(caosVM* vm) {
 	// creature will be the first one changed
 	if (mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13)
 		world.history->metamorphGenomes[name] = mumName;
+	// what a parent's lightning passes down (the Cryolab's "Pass down to its
+	// young"): a splice's, or one the Metamorph remakes
+	Experiments::conceived(name, world.history->hasMoniker(mumName) ? mumName : "", world.history->hasMoniker(dadName) ? dadName : "");
 	destination->setInt(genomeNameToInt(name));
 }
 

@@ -31,6 +31,7 @@
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "fileformats/genomeFile.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cmath>
@@ -135,7 +136,7 @@ std::vector<Body> livingCreatures() {
 		return out;
 	for (auto& a : world.agents) {
 		auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
-		if (!ca || a->isDying())
+		if (!ca || a->isDying() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: its illness waits, and it spreads none)
 			continue;
 		auto* c = dynamic_cast<oldCreature*>(ca->getCreature());
 		if (!c || !c->isAlive())

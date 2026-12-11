@@ -21,6 +21,7 @@
 #include "common/devenv.h"
 #include <set>
 #include "Agent.h"
+#include "creatures/Experiments.h"
 #ifndef _WIN32
 #include <dlfcn.h>
 #include <execinfo.h>
@@ -2054,6 +2055,11 @@ bool Agent::beDropped() {
 			return true;
 	}
 
+	// the cryo cabinet takes a creature from the hand, or refuses it and
+	// sets it down beside it (Experiments.h)
+	if (!wasinvehicle && engine.version == 2 && Experiments::handDropped(this, lastDroppedBy.get()))
+		return true;
+
 	// (a fixed object the hand moved, HandMovable.h, never gets into a
 	// vehicle or lift it is put down over: the incubator, a machine)
 	if (!wasinvehicle && !HandMovable::stationary(this)) { // ie, we're not being dropped by a vehicle
@@ -2063,7 +2069,7 @@ bool Agent::beDropped() {
 			if (!a)
 				continue;
 			Vehicle* v = dynamic_cast<Vehicle*>(a.get());
-			if (!v)
+			if (!v || Experiments::isCabinet(v)) // (the cryo cabinet takes only what the hand gives it, above)
 				continue;
 
 			/* check whether our *centre* lies inside the vehicle cabin */

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <iosfwd>
+#include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 class Agent;
 
@@ -45,6 +47,84 @@ void setSplices(int n); // (developer aid; may unlock)
 void unlock(const std::string& reason); // (developer aid: "test"); at the next tick
 // the toolbar's snowflake to be highlighted once (the Cryolab's kit, later)
 bool takeHighlightRequest();
+
+// ---- The cryo cabinet (phase 2) ---------------------------------------------
+// The hand drops a creature into the open cabinet (adults, the old and the
+// senile, alive or a body still lying; the young are refused and set down
+// outside), then a click on the cabinet shuts its door and freezes it:
+// stood in the cabinet facing the viewer, its face still, its eyes shut,
+// tinged icy cyan. While frozen its mind stops and its body runs on a slow
+// clock (owner, 2026-12-11: ageing, chemistry, organs and lightning's
+// clocks at a tenth of their pace; a pregnancy held); other creatures cannot
+// see, smell, hear, catch from or mate with it, nor can the hand take it
+// out. Changes chosen for it wait in a list and are made when it is let out
+// (Demolition Man rules); a body is raised first, once it is out. A quick
+// thaw strains its heart (a pain, maybe a faint, an ache that the sauna
+// eases); a slow thaw is safe but takes half a minute more. Changes strain
+// it too; too much at once knocks it out when it wakes. A long stay leaves
+// it longer cyan, and shivering.
+enum class Pod { EMPTY, LOADED, CLOSING, FROZEN, THAWING_SLOWLY, THAWING, OPENING };
+Pod pod();
+const char* podWords(); // ("frozen", "thawing slowly" ...)
+// the creature in the cabinet (loaded, frozen, thawing), or null
+std::shared_ptr<Agent> podCreature();
+unsigned int frozenFor(); // world ticks it has been frozen this time
+extern Agent* g_still; // (the creature held still in the cabinet, or null: frozen())
+// held still in the cabinet (from the door shutting until it is let out):
+// the systems that walk every creature pass it by
+inline bool frozen(const Agent* a) {
+	return a && a == g_still;
+}
+// how cyan it is drawn, 0-1, in tenths (SkeletalCreature::skeletonInit)
+float frost(Agent* creature);
+bool isCabinet(const Agent* a);
+// the hand let go of `a` (Agent::beDropped): true if the cabinet took it, or
+// refused it and set it down outside
+bool handDropped(Agent* a, Agent* by);
+// a left click of the hand at world x, y: true if the cabinet took it
+bool handClick(float x, float y);
+// the hand may not pick this up now (frozen in the cabinet)
+bool refusesPickup(Agent* a);
+// each world tick of a creature held still (SkeletalCreature::tick): its
+// slow clock
+void stillTick(Agent* creature);
+// a short line for the status bar while it lasts (the cabinet's refusals), or ""
+std::string statusLine();
+// what a click on the frozen cabinet opens (the Cryolab's window); without
+// one, the click thaws it slowly
+void setKitOpener(void (*open)());
+
+// ---- Changes, made when it is let out ---------------------------------------
+enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO };
+struct Change {
+	ChangeKind kind = ChangeKind::LIGHTNING;
+	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt)
+	long ticks = 0; // how long (Lightning's durations)
+	bool inherit = false; // "Pass down to its young"
+};
+std::string changeName(const Change& c); // for the player ("Giant", "Random zap: Polyglot", ...)
+int changeStrain(const Change& c); // what it adds to the heart's strain
+const std::vector<Change>& changes(); // in the order they will be made
+// adds one (frozen only); false and why if it cannot be
+bool addChange(const Change& c, std::string* why = nullptr);
+void removeChange(size_t i);
+void setChangeTicks(size_t i, long ticks);
+void setChangeInherit(size_t i, bool inherit);
+int strain(); // the changes' strain on its heart, and the thaw's
+const int STRAIN_KNOCKOUT = 60; // knocked out on waking at this or more
+const int QUICK_THAW_STRAIN = 20;
+// lets it out: quick (the heart strained) or slow (safe, longer); false if
+// nothing is frozen
+bool thaw(bool quick);
+// damaged organs it has (under 90% of their start), for repair
+int damagedOrgans(Agent* creature);
+
+// ---- Inheritance of what lightning gave ("Pass down to its young") ---------
+// a child conceived (MATE, insemination, a lone egg, the gene splicer, the
+// Metamorph Device): what its parents carry to pass down is owed to it
+void conceived(const std::string& childGenome, const std::string& mum, const std::string& dad);
+// it hatched (NEW: CREA): given what it was owed
+void hatched(std::shared_ptr<Agent> baby, const std::string& genome);
 
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);

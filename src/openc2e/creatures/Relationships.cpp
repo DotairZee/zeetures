@@ -29,6 +29,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cmath>
@@ -143,7 +144,7 @@ struct Living {
 std::vector<Living> living() {
 	std::vector<Living> out;
 	for (auto& a : world.agents) {
-		if (!a || a->isDying())
+		if (!a || a->isDying() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: its bonds wait)
 			continue;
 		oldCreature* c = creatureOf(a.get());
 		if (!c || !c->isAlive())

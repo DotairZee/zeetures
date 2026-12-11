@@ -34,6 +34,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Lightning.h"
+#include "creatures/Experiments.h"
 #include "PointerAgent.h"
 
 bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
@@ -809,6 +810,10 @@ void SkeletalCreature::skeletonInit() {
 		// richer, as soaked fur and skin are, until it dries
 		if (int wet = Weather::wetLook(this); wet > 0)
 			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 24, 22, 30, 0.14f * wet), -0.08f * wet, 0.0f);
+		// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
+		// paler, fading after it is let out (owner, 2026-12-10)
+		if (float k = Experiments::frost(this); k > 0)
+			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 140, 228, 255, 0.62f * k), 0.25f * k, 0.12f * k);
 	}
 }
 
@@ -1790,8 +1795,12 @@ void SkeletalCreature::tick() {
 		Agent::tick();
 	}
 
-	if (paused)
+	if (paused) {
+		// (frozen in the cryo cabinet: its slow clock, Experiments.h)
+		if (Experiments::frozen(this))
+			Experiments::stillTick(this);
 		return;
+	}
 
 	{
 		PROFILE_SCOPE("creature: creature tick (mind, chemistry)");

@@ -97,6 +97,8 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 			return fmt::format("Found their match in {}, and was mortal again.", other);
 		case storyEntry::cameRound:
 			return e.detail == "revived" ? "Was brought back to life." : "Came round.";
+		case storyEntry::cryolab:
+			return e.detail + ".";
 	}
 	return "";
 }

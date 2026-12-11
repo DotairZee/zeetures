@@ -15,18 +15,29 @@
 #include "Agent.h"
 #include "Camera.h"
 #include "Engine.h"
+#include "PointerAgent.h"
 #include "SpritePart.h"
+#include "Vehicle.h"
 #include "World.h"
 #include "caosValue.h"
+#include "common/Random.h"
 #include "common/devenv.h"
+#include "creatures/Breeding.h"
+#include "creatures/CreatureAgent.h"
 #include "creatures/Lightning.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/oldCreature.h"
 #include "historyManager.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fmt/core.h>
+#include <map>
 #include <ostream>
 
 namespace Experiments {
+
+Agent* g_still = nullptr;
 
 namespace {
 
@@ -46,6 +57,50 @@ const int COUNTER[3] = {2, 3, 303};
 const int GENERATOR[3] = {3, 10, 11};
 const int CONSOLE[3] = {2, 2, 21};
 const float CABINET_X = 4395, CABINET_Y = 1500; // (its middle, for the view)
+const int READER[3] = {2, 3, 302};
+const int SAUNA_SEAT[3] = {2, 3, 296};
+
+// ---- the cryo cabinet's state (phase 2) ----
+Pod s_pod = Pod::EMPTY;
+AgentRef s_who; // the creature in it
+std::string s_mon; // its moniker
+bool s_dead = false; // a body
+unsigned int s_frozenTicks = 0; // world ticks frozen this time
+unsigned int s_stateTicks = 0; // in this state
+bool s_quick = false; // (thawing) quickly
+std::vector<Change> s_changes;
+AgentRef s_cab, s_reader; // (found again when gone)
+std::string s_status; // a line for the status bar
+uint32_t s_statusUntil = 0; // (real time, ms)
+void (*s_kitOpener)() = nullptr; // the Cryolab's window (a click on the frozen cabinet)
+// a frozen creature in a save, put back once the additions have run
+struct Loaded {
+	std::string state, mon;
+	unsigned int ticks = 0;
+	bool dead = false;
+};
+Loaded s_loaded;
+// after it is let out: the cyan fading, a shiver, the quick thaw's ache,
+// knocked out (world ticks left of each), by moniker
+struct After {
+	unsigned int fadeLeft = 0, fadeTotal = 0, shiverLeft = 0, shockLeft = 0, koLeft = 0;
+	bool eased = false; // the sauna has eased its ache
+	bool active() const { return fadeLeft || shiverLeft || shockLeft || koLeft; }
+};
+std::map<std::string, After> s_after;
+// how cyan each creature is drawn now (the pod's and those fading)
+std::map<Agent*, std::pair<AgentRef, float>> s_drawn;
+// what the unborn are owed (passed down from a parent), by genome name
+struct Owed {
+	std::string key;
+	long ticks = 0;
+};
+std::map<std::string, std::vector<Owed>> s_unborn;
+
+const unsigned int SLOW_THAW_TICKS = 300; // the slow thaw's extra half minute
+const unsigned int FADE_TICKS = 600; // the cyan fades over a minute ...
+const unsigned int LONG_STAY = 18000; // ... and longer after a stay of more than a game day
+const unsigned int SHOCK_TICKS = 3000; // a quick thaw's ache: five minutes
 
 bool watching() {
 	static const bool w = devenv("OPENC2E_WATCH_EXPERIMENT") != nullptr;
@@ -156,6 +211,416 @@ void doUnlock(const std::string& reason) {
 	fmt::print("* EXPERIMENTS: the Cryolab unlocked ({}, {} splices){}\n", reason, s_splices, powered ? "; the lab's power turned on" : "");
 }
 
+std::shared_ptr<Agent> cached(AgentRef& ref, const int c[3]) {
+	if (!ref || ref->isDying())
+		ref = AgentRef(find(c));
+	return ref.lock();
+}
+
+std::shared_ptr<Agent> cabinet() {
+	return cached(s_cab, CABINET);
+}
+
+int ov(const std::shared_ptr<Agent>& a, int i) {
+	return a && a->var[i].hasInt() ? a->var[i].getInt() : -1;
+}
+
+oldCreature* creatureOf(Agent* a) {
+	auto* ca = dynamic_cast<CreatureAgent*>(a);
+	return ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+}
+
+std::string monikerOf(Agent* a) {
+	oldCreature* c = creatureOf(a);
+	return c && world.history ? world.history->findMoniker(c->getGenome()) : std::string();
+}
+
+std::string nameOf(Agent* a, const std::string& mon) {
+	if (!mon.empty() && world.history->hasMoniker(mon) && !world.history->getMoniker(mon).name.empty())
+		return world.history->getMoniker(mon).name;
+	oldCreature* c = creatureOf(a);
+	int g = c ? (int)c->getGenus() : 1;
+	return g == 2 ? "The grendel" : g == 3 ? "The ettin" : "The norn";
+}
+
+// a line on the status bar for a few seconds (player-visible: British)
+void say(const std::string& text) {
+	s_status = text;
+	s_statusUntil = engine.get_ticks_msec() + 6000;
+	if (watching())
+		fmt::print("* EXPERIMENTS says: {}\n", text);
+}
+
+// the cabinet's body (x 10-89 of its 100), from its top to its plinth
+bool overCabinet(const std::shared_ptr<Agent>& cab, float x, float y) {
+	return x >= cab->x + 10 && x <= cab->x + 90 && y >= cab->y + 20 && y <= cab->y + 176;
+}
+
+// set down beside the cabinet, on the lab floor, right of it (left of it is
+// the glass lift)
+void setDownOutside(Agent* a, const std::shared_ptr<Agent>& cab) {
+	float nx = cab->x + 104, ny = cab->y + 176 - a->getHeight() - 2;
+	a->moveTo(nx, ny);
+	a->tryMoveToPlaceAround(nx, ny);
+	a->velx = a->vely = 0;
+	a->falling = true;
+}
+
+void execCabinet(const std::string& caos) {
+	world.executeInitScriptText("experiments", "enum 2 8 210 " + caos + " next");
+}
+
+// the reader's kind for a creature: 1 norn, 2 ettin, 3 grendel
+int readerKind(Agent* a) {
+	oldCreature* c = creatureOf(a);
+	int g = c ? (int)c->getGenus() : 1;
+	return g == 2 ? 3 : g == 3 ? 2 : 1;
+}
+
+// the reader's heart races for a while (a change being made)
+void raceReader(int ticks) {
+	if (auto r = cached(s_reader, READER)) {
+		r->var[1].setInt(ticks);
+		r->var[3].setInt(0);
+	}
+}
+
+void setFrost(Agent* a, float k) {
+	if (!a)
+		return;
+	k = std::round(std::clamp(k, 0.0f, 1.0f) * 10.0f) / 10.0f;
+	auto it = s_drawn.find(a);
+	float was = it == s_drawn.end() ? 0.0f : it->second.second;
+	if (k == was)
+		return;
+	if (k == 0)
+		s_drawn.erase(a);
+	else
+		s_drawn[a] = {AgentRef(a), k};
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
+		sc->skeletonInit();
+}
+
+// stood still facing the viewer, its face still, its eyes shut
+void holdStill(Agent* a) {
+	auto* sc = dynamic_cast<SkeletalCreature*>(a);
+	if (!sc)
+		return;
+	if (!a->paused) {
+		a->stopScript();
+		sc->stopWalking();
+		a->velx = a->vely = 0;
+		a->paused = true;
+	}
+	g_still = a;
+	sc->setFacialExpression(0);
+	sc->setEyesClosed(true);
+	sc->setPose("1" + std::string(14, '1'));
+}
+
+void tellStory(const std::string& mon, const std::string& sentence) {
+	if (!mon.empty() && world.history->hasMoniker(mon))
+		world.history->tell(mon, storyEntry::cryolab, "", sentence);
+}
+
+std::string durationWords(unsigned int ticks) {
+	unsigned int minutes = (ticks + 300) / 600;
+	if (minutes < 1)
+		return "less than a minute";
+	if (minutes < 60)
+		return fmt::format("{} minute{}", minutes, minutes == 1 ? "" : "s");
+	unsigned int hours = (minutes + 30) / 60;
+	return fmt::format("{} hour{}", hours, hours == 1 ? "" : "s");
+}
+
+void closeAndFreeze() {
+	auto who = s_who.lock();
+	auto cab = cabinet();
+	if (!who || !cab)
+		return;
+	holdStill(who.get());
+	if (auto r = cached(s_reader, READER))
+		r->var[2].setInt(readerKind(who.get())); // (shown once it is frozen)
+	execCabinet("mesg writ targ 1"); // (its activate 2: the door shuts, frost, fog)
+	s_pod = Pod::CLOSING;
+	s_stateTicks = 0;
+	s_frozenTicks = 0;
+	s_changes.clear();
+	Lightning::setTimeScale(s_mon, 0.1f);
+	world.selectCreature(who);
+	fmt::print("* EXPERIMENTS: {} ({}) shut in the cryo cabinet{}\n", s_mon, nameOf(who.get(), s_mon), s_dead ? " (a body)" : "");
+}
+
+// the cabinet's look and the reader as they are while frozen (a world loaded)
+void showFrozen(Agent* who) {
+	execCabinet("setv ov00 4 setv ov01 0 setv ov02 0 setv actv 2 part 0 pose 3 part 1 pose 16 tick 1");
+	int k = readerKind(who);
+	world.executeInitScriptText("experiments", fmt::format("enum 2 3 302 setv ov00 {} setv ov02 {} setv ov01 0 setv ov03 0 next", k, k));
+}
+
+void clearPod() {
+	if (auto who = s_who.lock(); who && who.get() == g_still)
+		who->paused = false;
+	g_still = nullptr;
+	s_pod = Pod::EMPTY;
+	s_who = AgentRef();
+	s_mon.clear();
+	s_dead = false;
+	s_frozenTicks = 0;
+	s_stateTicks = 0;
+	s_changes.clear();
+}
+
+void startCabinetThaw() {
+	execCabinet("mesg writ targ 2"); // (its deactivate: the frost clears)
+	s_pod = Pod::THAWING;
+	s_stateTicks = 0;
+}
+
+bool isIn(const std::shared_ptr<Agent>& a, const int c[3]) {
+	return a && a->invehicle && is(a->invehicle.get(), c);
+}
+
+void knockOut(oldCreature* c, After& af, unsigned int ticks) {
+	auto* c2 = dynamic_cast<c2Creature*>(c);
+	if (!c2 || !c2->isAlive())
+		return;
+	c2->setUnconscious(true);
+	af.koLeft = std::max(af.koLeft, ticks);
+}
+
+// let out: the changes made, in order (a body raised first), the strain and
+// the thaw's shock felt
+void release() {
+	auto who = s_who.lock();
+	auto cab = cabinet();
+	std::string mon = s_mon;
+	const bool quick = s_quick;
+	const unsigned int stay = s_frozenTicks;
+	std::vector<Change> todo = s_changes;
+	const int strained = strain() + (quick ? QUICK_THAW_STRAIN : 0);
+	if (who && who->invehicle && cab && who->invehicle.get() == cab.get())
+		if (auto* v = dynamic_cast<Vehicle*>(cab.get()))
+			v->dropCarried(AgentRef(who.get()));
+	// stood on the lab floor in front of the cabinet (where it was let go, a
+	// wide creature's box reached over the glass lift's shaft beside it, and
+	// it fell through)
+	if (who && cab && !who->isDying()) {
+		float nx = cab->x + 50 - who->getWidth() / 2.0f, ny = cab->y + 175 - who->getHeight();
+		who->moveTo(nx, ny);
+		who->tryMoveToPlaceAround(nx, ny);
+		who->velx = who->vely = 0;
+	}
+	if (who)
+		who->paused = false;
+	g_still = nullptr;
+	Lightning::setTimeScale(mon, 1.0f);
+	s_pod = Pod::EMPTY;
+	s_who = AgentRef();
+	s_changes.clear();
+	s_dead = false;
+	if (!who || who->isDying()) {
+		s_mon.clear();
+		return;
+	}
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(who.get()))
+		sc->setPose("2" + std::string(14, '1')); // (facing the room again; its mind poses it next)
+	std::vector<std::string> made, refused;
+	// a body raised first: a new creature with a new moniker
+	for (auto& ch : todo)
+		if (ch.kind == ChangeKind::RAISE) {
+			std::string what;
+			if (Lightning::raise(who, &what)) {
+				std::string now = monikerOf(who.get());
+				std::string as = nameOf(who.get(), now);
+				if (as.rfind("The ", 0) == 0)
+					as[0] = 't'; // (mid-sentence: "as the norn")
+				tellStory(mon, "Was raised from the dead in the cryo cabinet, as " + as);
+				mon = now;
+				made.push_back("raised as Frankenstein's creature");
+			} else
+				refused.push_back("Frankenstein's creature (" + what + ")");
+		}
+	oldCreature* c = creatureOf(who.get());
+	const bool alive = c && c->isAlive();
+	for (auto& ch : todo) {
+		if (ch.kind == ChangeKind::RAISE)
+			continue;
+		std::string what;
+		bool ok = false;
+		if (!alive) {
+			refused.push_back(changeName(ch) + " (a body)");
+			continue;
+		}
+		switch (ch.kind) {
+			case ChangeKind::LIGHTNING: ok = Lightning::apply(who, ch.key, ch.ticks, ch.inherit, &what); break;
+			case ChangeKind::ZAP:
+				c->addChemical(1, 200); // (the jolt itself)
+				ok = ch.key.empty() || Lightning::apply(who, ch.key, Lightning::NATURE, false, &what);
+				break;
+			case ChangeKind::UNDO: ok = Lightning::undo(who.get(), ch.key, &what); break;
+			case ChangeKind::REPAIR: {
+				int n = 0;
+				if (auto* c2 = dynamic_cast<c2Creature*>(c))
+					for (auto& o : c2->getOrgans())
+						if (o->getInitialLifeforce() > 0 && o->getLongTermLifeforce() < o->getInitialLifeforce() * 0.9f) {
+							o->restoreLifeforce(o->getInitialLifeforce(), o->getInitialLifeforce());
+							n++;
+						}
+				ok = true;
+				what = fmt::format("{} organ{} mended", n, n == 1 ? "" : "s");
+				break;
+			}
+			default: break;
+		}
+		(ok ? made : refused).push_back(ok ? changeName(ch) : changeName(ch) + " (" + what + ")");
+		// with "Pass down to its young" ticked, a baby she carries takes it too
+		if (ok && ch.inherit && ch.kind == ChangeKind::LIGHTNING && who->babymoniker != 0)
+			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({ch.key, ch.ticks});
+		if (watching())
+			fmt::print("* EXPERIMENTS: {} {}: {}\n", changeName(ch), ok ? "made" : "refused", what);
+	}
+	After& af = s_after[mon];
+	// the cyan fades over a minute, longer after a long stay (freezer
+	// burn), and it shivers half as long
+	af.fadeTotal = FADE_TICKS + std::min(5400u, stay > LONG_STAY ? (stay - LONG_STAY) / 6 : 0u);
+	af.fadeLeft = af.fadeTotal;
+	af.shiverLeft = af.fadeTotal / 2;
+	if (alive) {
+		if (strained >= STRAIN_KNOCKOUT)
+			knockOut(c, af, std::min(1200u, 300 + (unsigned int)(strained - STRAIN_KNOCKOUT) * 30)); // (two minutes at most)
+		if (quick) {
+			c->addChemical(1, 150); // (its heart strained: a pain)
+			af.shockLeft = SHOCK_TICKS;
+			if (!af.koLeft && rand_float(0, 1) < 0.5f)
+				knockOut(c, af, 80); // (a brief faint)
+		}
+	}
+	std::string sentence = fmt::format("Was frozen in the cryo cabinet for {}, and thawed {}", durationWords(stay), quick ? "quickly" : "slowly");
+	if (!made.empty()) {
+		sentence += "; woke changed: ";
+		for (size_t i = 0; i < made.size(); i++)
+			sentence += (i ? ", " : "") + made[i];
+	}
+	if (af.koLeft > 80)
+		sentence += "; the strain knocked them out";
+	tellStory(mon, sentence);
+	fmt::print("* EXPERIMENTS: {} let out of the cryo cabinet after {} ticks frozen ({} thaw, strain {}): {} made{}{}; cyan for {} ticks{}{}\n", mon, stay, quick ? "quick" : "slow",
+		strained, made.size(), refused.empty() ? "" : ", refused: ", [&] { std::string r; for (auto& x : refused) r += x + "; "; return r; }(), af.fadeTotal,
+		af.koLeft ? fmt::format(", out cold for {} ticks", af.koLeft) : std::string(), af.shockLeft ? ", aching (thaw shock)" : "");
+	s_mon.clear();
+}
+
+void podTick() {
+	auto cab = cabinet();
+	auto who = s_who.lock();
+	if (s_pod != Pod::EMPTY && (!who || who->isDying() || !cab)) {
+		if (watching() || s_pod != Pod::LOADED)
+			fmt::print("* EXPERIMENTS: the cryo cabinet's creature is gone ({})\n", s_mon);
+		Lightning::setTimeScale(s_mon, 1.0f);
+		clearPod();
+		return;
+	}
+	s_stateTicks++;
+	const int state = ov(cab, 0);
+	switch (s_pod) {
+		case Pod::EMPTY: break;
+		case Pod::LOADED:
+			// (the hand took it out again)
+			if (!who->invehicle || who->invehicle.get() != cab.get())
+				clearPod();
+			break;
+		case Pod::CLOSING:
+			setFrost(who.get(), s_stateTicks / 22.0f);
+			if (state == 4 || s_stateTicks > 200) {
+				s_pod = Pod::FROZEN;
+				s_stateTicks = 0;
+				setFrost(who.get(), 1);
+				tellStory(s_mon, "Was frozen in the cryo cabinet");
+				fmt::print("* EXPERIMENTS: {} frozen (the cabinet {})\n", s_mon, state == 4 ? "frozen" : "late: taken as frozen");
+			}
+			break;
+		case Pod::FROZEN:
+			s_frozenTicks++;
+			setFrost(who.get(), 1);
+			break;
+		case Pod::THAWING_SLOWLY:
+			setFrost(who.get(), 1.0f - 0.4f * s_stateTicks / SLOW_THAW_TICKS);
+			if (s_stateTicks >= SLOW_THAW_TICKS)
+				startCabinetThaw();
+			break;
+		case Pod::THAWING:
+			if (s_quick)
+				setFrost(who.get(), 1.0f - 0.4f * std::min(1.0f, s_stateTicks / 20.0f));
+			// (the frost gone and the door shut: it opens)
+			if (state == 0 || s_stateTicks > 200) {
+				execCabinet("mesg writ targ 0");
+				s_pod = Pod::OPENING;
+				s_stateTicks = 0;
+			}
+			break;
+		case Pod::OPENING:
+			if (state == 2 || s_stateTicks > 200)
+				release();
+			break;
+	}
+}
+
+// the cyan fading, the shiver, the ache and the knock-out, after it is out
+void afterTick() {
+	for (auto it = s_after.begin(); it != s_after.end();) {
+		After& af = it->second;
+		Agent* a = world.history->hasMoniker(it->first) ? world.history->getMoniker(it->first).owner.get() : nullptr;
+		if (!a || a->isDying() || !af.active()) {
+			if (a)
+				setFrost(a, 0);
+			it = s_after.erase(it);
+			continue;
+		}
+		oldCreature* c = creatureOf(a);
+		const bool alive = c && c->isAlive();
+		if (af.fadeLeft) {
+			af.fadeLeft--;
+			setFrost(a, 0.6f * af.fadeLeft / std::max(1u, af.fadeTotal));
+		}
+		if (af.shiverLeft) {
+			af.shiverLeft--;
+			auto* sc = dynamic_cast<SkeletalCreature*>(a);
+			// (a shiver: a pixel to and fro while it stands, and cold)
+			if (alive && sc && !sc->isWalking() && !sc->isApproaching() && !a->carriedby && !a->invehicle && world.tickcount % 2 == 0)
+				a->moveTo(a->x + ((world.tickcount / 2) % 2 ? 1.0f : -1.0f), a->y);
+			if (alive && world.tickcount % 50 == 0)
+				c->addChemical(4, 6); // (coldness)
+		}
+		if (af.koLeft) {
+			af.koLeft--;
+			if (auto* c2 = dynamic_cast<c2Creature*>(c); c2 && alive && af.koLeft)
+				c2->keepOut();
+		}
+		if (af.shockLeft) {
+			af.shockLeft--;
+			// the sauna's warmth eases a quick thaw's ache (owner, 2026-12-11)
+			if (!af.eased && alive && a->invehicle && is(a->invehicle.get(), SAUNA_SEAT)) {
+				af.eased = true;
+				af.shockLeft /= 3;
+				c->subChemical(1, 80);
+				tellStory(it->first, "The sauna eased the ache of a quick thaw");
+				fmt::print("* EXPERIMENTS: {}: the sauna eased its thaw shock ({} ticks left)\n", it->first, af.shockLeft);
+			}
+			if (alive && af.shockLeft % 100 == 0 && !af.eased) {
+				c->addChemical(1, 12); // (an ache)
+				c->addChemical(6, 6); // (tiredness)
+			} else if (alive && af.shockLeft % 200 == 0) {
+				c->addChemical(1, 4); // (eased: a little)
+			}
+		}
+		++it;
+	}
+	// (pictures for creatures no longer with us)
+	for (auto it = s_drawn.begin(); it != s_drawn.end();)
+		it = !it->second.first || it->second.first->isDying() ? s_drawn.erase(it) : std::next(it);
+}
+
 } // namespace
 
 void reset() {
@@ -168,6 +633,20 @@ void reset() {
 	s_counterDirty = false;
 	s_highlight = false;
 	s_checkAt = 0;
+	g_still = nullptr;
+	s_pod = Pod::EMPTY;
+	s_who = AgentRef();
+	s_mon.clear();
+	s_dead = false;
+	s_frozenTicks = s_stateTicks = 0;
+	s_quick = false;
+	s_changes.clear();
+	s_cab = s_reader = AgentRef();
+	s_status.clear();
+	s_loaded = Loaded();
+	s_after.clear();
+	s_drawn.clear();
+	s_unborn.clear();
 }
 
 void afterLoad() {
@@ -187,8 +666,57 @@ void afterLoad() {
 			s_pending = "frankenstein";
 		else if (s_splices >= SPLICES_TO_UNLOCK)
 			s_pending = "splices";
-	} else
+	}
+	// a creature in the cabinet when the world was saved: back in it (the
+	// cabinet is made anew at each load, and its riders let go)
+	bool frozenAgain = false;
+	if (!s_loaded.mon.empty()) {
+		Loaded l = s_loaded;
+		s_loaded = Loaded();
+		auto cab = cabinet();
+		std::shared_ptr<Agent> who;
+		if (world.history->hasMoniker(l.mon))
+			who = world.history->getMoniker(l.mon).owner.lock();
+		if (!cab || !who || who->isDying() || !s_unlocked) {
+			if (who)
+				who->paused = false;
+			Lightning::setTimeScale(l.mon, 1.0f);
+			s_changes.clear();
+			fmt::print("* EXPERIMENTS: {} was in the cryo cabinet; {}: let out\n", l.mon, !cab ? "no cabinet in this world" : !who ? "not found" : "the Cryolab is locked");
+		} else {
+			if (who->carriedby)
+				who->carriedby->dropCarried(AgentRef(who.get()));
+			if (who->invehicle && who->invehicle.get() != cab.get())
+				who->invehicle->dropCarried(AgentRef(who.get()));
+			if (!who->invehicle)
+				cab->addCarried(AgentRef(who.get()));
+			s_who = AgentRef(who.get());
+			s_mon = l.mon;
+			s_dead = l.dead;
+			s_frozenTicks = l.ticks;
+			s_stateTicks = 0;
+			if (l.state == "loaded") {
+				who->paused = false;
+				s_pod = Pod::LOADED;
+				s_changes.clear();
+			} else {
+				holdStill(who.get());
+				showFrozen(who.get());
+				s_pod = Pod::FROZEN;
+				Lightning::setTimeScale(l.mon, 0.1f);
+				setFrost(who.get(), 1);
+				frozenAgain = true;
+			}
+			fmt::print("* EXPERIMENTS: {} back in the cryo cabinet, {} ({} ticks frozen, {} changes waiting)\n", l.mon, l.state, l.ticks, s_changes.size());
+		}
+	}
+	if (s_unlocked && !frozenAgain)
 		wakeCabinet(); // (made anew, dormant, at each load)
+	// still fading after a thaw: cyan again at once
+	for (auto& [mon, af] : s_after)
+		if (world.history->hasMoniker(mon))
+			if (Agent* a = world.history->getMoniker(mon).owner.get(); a && af.fadeLeft)
+				setFrost(a, 0.6f * af.fadeLeft / std::max(1u, af.fadeTotal));
 	showCount();
 	if (watching() || s_unlocked)
 		fmt::print("* EXPERIMENTS: {} splices; {}\n", s_splices, s_unlocked ? "unlocked (" + s_reason + ")" : s_pending.empty() ? "locked" : "unlocking (" + s_pending + ")");
@@ -204,6 +732,8 @@ void tick() {
 		s_pending.clear();
 		doUnlock(r);
 	}
+	podTick();
+	afterTick();
 	// (the counter, as the count or the power changes: the player's power
 	// button, the generator's own scripts)
 	if (s_counterDirty || world.tickcount % 20 == 0)
@@ -264,12 +794,323 @@ bool takeHighlightRequest() {
 	return h;
 }
 
+// ---- the cryo cabinet -----------------------------------------------------------
+
+Pod pod() {
+	return s_pod;
+}
+
+const char* podWords() {
+	switch (s_pod) {
+		case Pod::EMPTY: return "empty";
+		case Pod::LOADED: return "loaded, its door open";
+		case Pod::CLOSING: return "shutting and freezing";
+		case Pod::FROZEN: return "frozen";
+		case Pod::THAWING_SLOWLY: return "thawing slowly";
+		case Pod::THAWING: return "thawing";
+		case Pod::OPENING: return "opening";
+	}
+	return "";
+}
+
+std::shared_ptr<Agent> podCreature() {
+	return s_pod == Pod::EMPTY ? nullptr : s_who.lock();
+}
+
+unsigned int frozenFor() {
+	return s_frozenTicks;
+}
+
+float frost(Agent* creature) {
+	if (s_drawn.empty() || !creature)
+		return 0;
+	auto it = s_drawn.find(creature);
+	return it == s_drawn.end() ? 0.0f : it->second.second;
+}
+
+bool isCabinet(const Agent* a) {
+	return is(a, CABINET);
+}
+
+void setKitOpener(void (*open)()) {
+	s_kitOpener = open;
+}
+
+bool handDropped(Agent* a, Agent* by) {
+	if (engine.version != 2 || !s_unlocked || !a || !by || by != (Agent*)world.hand() || a->isDying())
+		return false;
+	auto* sc = dynamic_cast<SkeletalCreature*>(a);
+	oldCreature* c = creatureOf(a);
+	auto cab = cabinet();
+	if (!sc || !c || !cab || !overCabinet(cab, a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f))
+		return false;
+	std::string mon = monikerOf(a);
+	std::string name = nameOf(a, mon);
+	// (from here the cabinet answers: taken in, or set down beside it)
+	if (powerOff()) {
+		say("The cryo cabinet has no power. Turn on the domed lab's power first.");
+		setDownOutside(a, cab);
+		return true;
+	}
+	if (s_pod != Pod::EMPTY || ov(cab, 0) != 2) {
+		say(s_pod != Pod::EMPTY ? "The cryo cabinet already holds a creature." : "The cryo cabinet's door is not open yet.");
+		setDownOutside(a, cab);
+		return true;
+	}
+	// only the grown (owner, 2026-12-11: adults, the old and the senile)
+	if ((int)c->getStage() < 4) {
+		static const char* const stages[] = {"a baby", "a child", "an adolescent", "a youth"};
+		say(fmt::format("{} is {}: the cryo cabinet takes only grown creatures.", name, stages[std::clamp((int)c->getStage(), 0, 3)]));
+		setDownOutside(a, cab);
+		fmt::print("* EXPERIMENTS: {} refused by the cryo cabinet (life stage {})\n", mon, (int)c->getStage());
+		return true;
+	}
+	cab->addCarried(AgentRef(a));
+	if (!a->invehicle) {
+		setDownOutside(a, cab);
+		return true;
+	}
+	s_who = AgentRef(a);
+	s_mon = mon;
+	s_dead = !c->isAlive();
+	s_pod = Pod::LOADED;
+	s_stateTicks = 0;
+	s_frozenTicks = 0;
+	s_changes.clear();
+	say(fmt::format("{} is in the cryo cabinet. Click the cabinet to shut its door and freeze {}.", name, s_dead ? "the body" : c->isFemale() ? "her" : "him"));
+	fmt::print("* EXPERIMENTS: {} put in the cryo cabinet{}\n", mon, s_dead ? " (a body)" : "");
+	return true;
+}
+
+bool handClick(float x, float y) {
+	if (engine.version != 2 || !s_unlocked)
+		return false;
+	auto cab = cabinet();
+	if (!cab || !overCabinet(cab, x, y))
+		return false;
+	switch (s_pod) {
+		case Pod::EMPTY:
+			if (ov(cab, 0) != 2)
+				return false;
+			say(powerOff() ? "The cryo cabinet has no power. Turn on the domed lab's power first."
+						   : "Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze it.");
+			return true;
+		case Pod::LOADED:
+			if (ov(cab, 0) == 2)
+				closeAndFreeze();
+			return true;
+		case Pod::FROZEN:
+			if (auto who = s_who.lock())
+				world.selectCreature(who);
+			if (s_kitOpener)
+				s_kitOpener();
+			else
+				thaw(false);
+			return true;
+		default: return true; // (busy)
+	}
+}
+
+bool refusesPickup(Agent* a) {
+	if (!frozen(a) && !(a && s_pod != Pod::EMPTY && s_pod != Pod::LOADED && a == s_who.get()))
+		return false;
+	say("The hand cannot take a creature out of the cryo cabinet while it is frozen. Thaw it first.");
+	return true;
+}
+
+void stillTick(Agent* creature) {
+	if (!frozen(creature) || world.tickcount % 10 != 0)
+		return;
+	if (auto* c2 = dynamic_cast<c2Creature*>(creatureOf(creature)))
+		c2->tickSlowly();
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(creature))
+		sc->setEyesClosed(true);
+}
+
+std::string statusLine() {
+	if (s_status.empty() || engine.get_ticks_msec() > s_statusUntil)
+		return std::string();
+	return s_status;
+}
+
+std::string changeName(const Change& c) {
+	const Lightning::EffectInfo* e = c.key.empty() ? nullptr : Lightning::findEffect(c.key);
+	std::string name = e ? e->name : c.key;
+	switch (c.kind) {
+		case ChangeKind::ZAP: return c.key.empty() ? "Random zap: only the jolt" : "Random zap: " + name;
+		case ChangeKind::RAISE: return "Raised from the dead";
+		case ChangeKind::REPAIR: return "Organs mended";
+		case ChangeKind::UNDO: return "Undo: " + name;
+		default: return name;
+	}
+}
+
+int changeStrain(const Change& c) {
+	switch (c.kind) {
+		case ChangeKind::RAISE: return 35;
+		case ChangeKind::REPAIR: return 25;
+		case ChangeKind::UNDO: return 5;
+		case ChangeKind::ZAP: return 15;
+		default: {
+			const Lightning::EffectInfo* e = Lightning::findEffect(c.key);
+			return e && e->kind == Lightning::Kind::POWER ? 20 : 15;
+		}
+	}
+}
+
+const std::vector<Change>& changes() {
+	return s_changes;
+}
+
+bool addChange(const Change& c, std::string* why) {
+	auto fail = [&](const char* w) {
+		if (why)
+			*why = w;
+		return false;
+	};
+	auto who = s_who.lock();
+	if (s_pod != Pod::FROZEN || !who)
+		return fail("nothing is frozen in the cryo cabinet");
+	oldCreature* oc = creatureOf(who.get());
+	const bool dead = !oc || !oc->isAlive();
+	bool raising = false;
+	for (auto& ch : s_changes)
+		raising |= ch.kind == ChangeKind::RAISE;
+	if (c.kind == ChangeKind::RAISE) {
+		if (!dead)
+			return fail("it is alive");
+		if (raising)
+			return fail("already waiting");
+	} else if (dead && !raising)
+		return fail("a body can only be raised first");
+	if (c.kind == ChangeKind::LIGHTNING || c.kind == ChangeKind::UNDO) {
+		const Lightning::EffectInfo* e = Lightning::findEffect(c.key);
+		if (!e || e->kind == Lightning::Kind::RAISE)
+			return fail("no such change");
+	}
+	for (auto& ch : s_changes)
+		if (ch.kind == c.kind && ch.key == c.key && c.kind != ChangeKind::ZAP)
+			return fail("already waiting");
+	Change n = c;
+	if (n.kind == ChangeKind::LIGHTNING) {
+		const Lightning::EffectInfo* e = Lightning::findEffect(n.key);
+		if (e->kind == Lightning::Kind::INSTANT)
+			n.ticks = 0, n.inherit = false; // (once: no time, not passed down)
+	} else if (n.kind != ChangeKind::LIGHTNING)
+		n.inherit = false;
+	// (a raising comes first)
+	if (n.kind == ChangeKind::RAISE)
+		s_changes.insert(s_changes.begin(), n);
+	else
+		s_changes.push_back(n);
+	raceReader(40); // (its heart races while the change is written in)
+	fmt::print("* EXPERIMENTS: {} waiting for {} (strain now {}){}\n", changeName(n), s_mon, strain(), n.inherit ? ", passed down" : "");
+	return true;
+}
+
+void removeChange(size_t i) {
+	if (i < s_changes.size())
+		s_changes.erase(s_changes.begin() + (long)i);
+}
+
+void setChangeTicks(size_t i, long ticks) {
+	if (i < s_changes.size())
+		s_changes[i].ticks = ticks;
+}
+
+void setChangeInherit(size_t i, bool inherit) {
+	if (i < s_changes.size() && s_changes[i].kind == ChangeKind::LIGHTNING)
+		s_changes[i].inherit = inherit;
+}
+
+int strain() {
+	int n = 0;
+	for (auto& c : s_changes)
+		n += changeStrain(c);
+	return n;
+}
+
+bool thaw(bool quick) {
+	if (s_pod != Pod::FROZEN)
+		return false;
+	s_quick = quick;
+	s_stateTicks = 0;
+	if (quick)
+		startCabinetThaw();
+	else
+		s_pod = Pod::THAWING_SLOWLY;
+	fmt::print("* EXPERIMENTS: {} thawing {} ({} changes waiting, strain {})\n", s_mon, quick ? "quickly" : "slowly", s_changes.size(), strain() + (quick ? QUICK_THAW_STRAIN : 0));
+	return true;
+}
+
+int damagedOrgans(Agent* creature) {
+	int n = 0;
+	if (auto* c2 = dynamic_cast<c2Creature*>(creatureOf(creature)))
+		for (auto& o : c2->getOrgans())
+			if (o->getInitialLifeforce() > 0 && o->getLongTermLifeforce() < o->getInitialLifeforce() * 0.9f)
+				n++;
+	return n;
+}
+
+// ---- inheritance -----------------------------------------------------------------
+
+void conceived(const std::string& child, const std::string& mum, const std::string& dad) {
+	if (engine.version != 2 || child.empty())
+		return;
+	std::vector<Owed>& owed = s_unborn[child];
+	for (const std::string& p : {mum, dad}) {
+		if (p.empty() || (&p == &dad && dad == mum))
+			continue;
+		for (auto& f : Lightning::inForceOf(p))
+			if (f.inherit && std::none_of(owed.begin(), owed.end(), [&](const Owed& o) { return o.key == f.key; }))
+				owed.push_back({f.key, f.ticksLeft});
+	}
+	if (owed.empty())
+		s_unborn.erase(child);
+	else
+		fmt::print("* EXPERIMENTS: {} conceived; {} change{} passed down from {}{}\n", child, owed.size(), owed.size() == 1 ? "" : "s", mum, dad != mum ? " and " + dad : "");
+}
+
+void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
+	auto it = s_unborn.find(genome);
+	if (it == s_unborn.end() || !baby)
+		return;
+	std::vector<Owed> owed = it->second;
+	s_unborn.erase(it);
+	std::string mon = monikerOf(baby.get()), names;
+	for (auto& o : owed) {
+		std::string what;
+		bool ok = Lightning::apply(baby, o.key, o.ticks, true, &what);
+		if (ok) {
+			const Lightning::EffectInfo* e = Lightning::findEffect(o.key);
+			names += (names.empty() ? "" : ", ") + std::string(e ? e->name : o.key.c_str());
+		}
+		fmt::print("* EXPERIMENTS: {} hatched with {} passed down ({}): {}\n", mon, o.key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
+	}
+	if (!names.empty())
+		tellStory(mon, "Hatched with what its line passes down: " + names);
+}
+
 // Saved always (a world with these lines has its own count, not one seeded
 // from its records)
 void save(std::ostream& out) {
 	out << "experiment-splices " << s_splices << "\n";
 	if (s_unlocked)
 		out << "experiment-unlocked " << s_reason << " " << s_unlockedAt << "\n";
+	// the creature in the cabinet (frozen if the door had begun to shut),
+	// and the changes waiting for it
+	if (s_pod != Pod::EMPTY && !s_mon.empty()) {
+		out << "experiment-pod " << (s_pod == Pod::LOADED ? "loaded" : "frozen") << " " << s_mon << " " << s_frozenTicks << " " << (s_dead ? 1 : 0) << "\n";
+		static const char* const KINDS[] = {"lightning", "zap", "raise", "repair", "undo"};
+		for (auto& c : s_changes)
+			out << "experiment-change " << KINDS[(int)c.kind] << " " << (c.key.empty() ? "-" : c.key) << " " << c.ticks << " " << (c.inherit ? 1 : 0) << "\n";
+	}
+	for (auto& [mon, af] : s_after)
+		if (af.active())
+			out << "experiment-after " << mon << " " << af.fadeLeft << " " << af.fadeTotal << " " << af.shiverLeft << " " << af.shockLeft << " " << af.koLeft << " " << (af.eased ? 1 : 0) << "\n";
+	for (auto& [genome, owed] : s_unborn)
+		for (auto& o : owed)
+			out << "experiment-unborn " << genome << " " << o.key << " " << o.ticks << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& line) {
@@ -284,6 +1125,47 @@ bool readLine(const std::string& key, std::istringstream& line) {
 			s_unlocked = true;
 		}
 		s_haveRecord = true;
+		return true;
+	}
+	if (key == "experiment-pod") {
+		Loaded l;
+		int dead = 0;
+		if (line >> l.state >> l.mon >> l.ticks >> dead) {
+			l.dead = dead != 0;
+			s_loaded = l;
+		}
+		return true;
+	}
+	if (key == "experiment-change") {
+		std::string kind, k;
+		Change c;
+		int inherit = 0;
+		if (line >> kind >> k >> c.ticks >> inherit) {
+			static const char* const KINDS[] = {"lightning", "zap", "raise", "repair", "undo"};
+			for (int i = 0; i < 5; i++)
+				if (kind == KINDS[i])
+					c.kind = (ChangeKind)i;
+			c.key = k == "-" ? "" : k;
+			c.inherit = inherit != 0;
+			s_changes.push_back(c);
+		}
+		return true;
+	}
+	if (key == "experiment-after") {
+		std::string mon;
+		After af;
+		int eased = 0;
+		if (line >> mon >> af.fadeLeft >> af.fadeTotal >> af.shiverLeft >> af.shockLeft >> af.koLeft >> eased) {
+			af.eased = eased != 0;
+			s_after[mon] = af;
+		}
+		return true;
+	}
+	if (key == "experiment-unborn") {
+		std::string genome;
+		Owed o;
+		if (line >> genome >> o.key >> o.ticks)
+			s_unborn[genome].push_back(o);
 		return true;
 	}
 	return false;

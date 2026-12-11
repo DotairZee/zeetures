@@ -52,6 +52,7 @@
 #include "caosVM.h"
 #include "caosScript.h"
 #include "Scriptorium.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <functional>
@@ -730,7 +731,7 @@ int oldCreature::companyNear(float radius, float minAffinity, int most) {
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
 	for (auto& a : world.agents) {
 		auto* ca = dynamic_cast<CreatureAgent*>(a.get());
-		if (!ca || a.get() == parentagent || a->isDying() || !ca->getCreature() || !ca->getCreature()->isAlive())
+		if (!ca || a.get() == parentagent || a->isDying() || !ca->getCreature() || !ca->getCreature()->isAlive() || Experiments::frozen(a.get()))
 			continue;
 		float ox = a->x + a->getWidth() / 2.0f, oy = a->y + a->getHeight() / 2.0f;
 		if (std::fabs(ox - cx) > radius || std::fabs(oy - cy) > radius)
@@ -801,7 +802,7 @@ void c2Creature::tick() {
 			gatheredAt = world.tickcount;
 			living.clear();
 			for (auto& a : world.agents)
-				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && !a->isDying() && ca->getCreature() && ca->getCreature()->isAlive())
+				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && !a->isDying() && ca->getCreature() && ca->getCreature()->isAlive() && !Experiments::frozen(a.get()))
 					living.push_back({a.get(), {a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f}});
 		}
 		int near = 0;
@@ -984,6 +985,18 @@ void c2Creature::tick() {
 	}
 
 	Creature::tick();
+}
+
+void c2Creature::tickSlowly() {
+	if (alive) {
+		// (an egg she carries waits: her pregnancy is held where it was)
+		unsigned char carrying = pregnant;
+		auto gestation = kindsGestation;
+		tickBiochemistry(); // (on every other call, as on every other tick)
+		pregnant = carrying;
+		kindsGestation = gestation;
+	}
+	Creature::tick(); // (its ticks, and its age while alive)
 }
 
 void c2Creature::watchChemistry() {

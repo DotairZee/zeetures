@@ -1,10 +1,14 @@
 * The domed lab's cryo cabinet (openc2e Creatures 2 project, our own script
 * and our own art from art/cryo_cabinet.py; owner, 2026-12-11: the
 * experimentation chamber's pod is the cryo cabinet, v2 style 4 of the
-* mock-ups, standing on the lab floor right of the glass lift). For now it
-* is scenery with its animations; the chamber (the kit, freezing a creature,
-* its changes) comes later. Run by openc2e after the world loads (Additions
-* folder); made anew each load.
+* mock-ups, standing on the lab floor right of the glass lift). The engine
+* (creatures/Experiments.cpp) drives it once the Cryolab is unlocked: it
+* takes a grown creature the hand lets go of over it into its cabin, shuts
+* and freezes it at a click (this script's activate 2), holds the creature
+* still while frozen, and thaws (deactivate) and opens (activate 1) it to
+* let the creature out; it reads OV00 to know when each animation is done.
+* Run by openc2e after the world loads (Additions folder); made anew each
+* load (the engine puts a frozen creature back in it).
 *
 * The wall behind it is cleared (owner, 2026-12-11, circled): the gauge
 * clock (3 10 10) and the thermometer (3 10 9), two of the lab's machines
@@ -100,7 +104,9 @@ new: part 0 0 0 0 1410
 new: part 1 0 0 4 1460
 part 0
 cabp 1430
-cabn 0 0 1 1
+* the cabin: the doorway's opening, its floor the grating (the engine
+* boards only what the hand gives it, never what is dropped near it)
+cabn 20 63 72 154
 setv attr 0
 bhvr 0 0
 setv ov00 0 setv ov01 0 setv ov02 0
