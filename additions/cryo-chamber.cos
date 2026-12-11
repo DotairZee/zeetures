@@ -1,0 +1,301 @@
+* The domed lab's cryo cabinet (openc2e Creatures 2 project, our own script
+* and our own art from art/cryo_cabinet.py; owner, 2026-12-11: the
+* experimentation chamber's pod is the cryo cabinet, v2 style 4 of the
+* mock-ups, standing on the lab floor right of the glass lift). For now it
+* is scenery with its animations; the chamber (the kit, freezing a creature,
+* its changes) comes later. Run by openc2e after the world loads (Additions
+* folder); made anew each load.
+*
+* The wall behind it is cleared (owner, 2026-12-11, circled): the gauge
+* clock (3 10 10) and the thermometer (3 10 9), two of the lab's machines
+* the generator (3 10 11) starts and stops, are taken away (the generator's
+* messages to them then go nowhere, which the engine allows in C2), and the
+* gauge, papers, glass tube and flask, and wooden stand painted in the
+* background there are covered by plain wall: zdwp (2 3 301, plane 1), made
+* on the player's machine from their own background (art/
+* dome_wall_patch.py, madeart/dome_wall_patch.cpp).
+*
+* The cabinet (2 8 210, sprite zcry, 80 px wide at x 4355-4434, its plinth on
+* the lab floor at y 1544) is two layers on one sprite: part 0 (pictures
+* 0-3, plane 1410) the cabinet with its door away, the inside chamber dark,
+* flickering, lit, or glowing cold; part 1 (pictures 4-21, plane 1460) its
+* front with the doorway cut out, and the door. Both are behind creatures
+* walking past (1500); a creature shown inside later goes between them
+* (CABP 1430, as the lab lift's riders). Part 1's poses: 0 shut and dark,
+* 1-4 waking (screen on, seals lit, bolts back, door unsealed), 5-9 the door
+* swinging open, 10 open, 11 shut and sealed, 12-15 frost spreading over the
+* window, 16 and 17 frozen (a slow shimmer).
+* The fog (2 3 300, sprite zcrf, 16 pictures, plane 1700, in front of
+* creatures) rolls out along the floor from the cabinet's base when it
+* freezes, then thins away; it is made for that and removes itself.
+* The cabinet's reader (2 3 302, sprite zcrt, plane 1) is laid over the
+* screen of the lab's green monitor (3 10 8, x 4448-4506, y 1361-1411): an
+* outline of the frozen creature with a heart monitor under it. Pictures
+* 0-3 idle (no creature, or the chamber locked), then for each kind (norn
+* 4-23, ettin 24-43, grendel 44-63) 8 of a slow steady heartbeat and 12 of
+* a change being made (the heart racing, a scan line, a part flashing,
+* static, a ripple).
+*
+* States (the cabinet's OV00): 0 dormant, 1 opening, 2 open, 3 closing and
+* freezing, 4 frozen, 5 thawing, 6 shutting again. OV01 counts the ticks of
+* a state; OV02 is 1 while it opens on its way to freezing.
+* The reader: OV00 the kind shown (0 idle, 1 norn, 2 ettin, 3 grendel),
+* OV01 ticks of a change left (racing while above 0), OV02 the kind it
+* shows when the cabinet freezes, OV03 its picture count.
+*
+* Developer aid, until the chamber is built (CAOS, e.g. the director's caos
+* cue; C2's message numbers: 0 activate 1, 1 activate 2, 2 deactivate): to
+* the cabinet (enum 2 8 210 ... next), "mesg writ targ 0" (activate 1) opens
+* its door, "mesg writ targ 1" (activate 2) freezes it (the door shuts,
+* frost, the fog rolls out and away; the reader shows its kind; from
+* dormant the door opens first), "mesg writ targ 2" (deactivate) thaws it
+* back to dormant (from open it shuts the door). To the reader (2 3 302):
+* activate 1 steps through idle, norn, ettin and grendel; activate 2 shows
+* a change being made (4 seconds).
+
+* the lab's gauge clock and thermometer
+enum 3 10 9 kill targ next
+enum 3 10 10 kill targ next
+
+enum 2 3 301 kill targ next
+inst
+new: simp zdwp 1 0 1 0
+setv cls2 2 3 301
+setv attr 0
+mvto 4348 1352
+slow
+
+enum 2 8 210 kill targ next
+enum 2 3 300 kill targ next
+enum 2 3 302 kill targ next
+
+inst
+new: vhcl zcry 22 0
+setv cls2 2 8 210
+new: part 0 0 0 0 1410
+new: part 1 0 0 4 1460
+part 0
+cabp 1430
+cabn 0 0 1 1
+setv attr 0
+bhvr 0 0
+setv ov00 0 setv ov01 0 setv ov02 0
+mvto 4345 1368
+slow
+
+inst
+new: simp zcrt 64 0 1 0
+setv cls2 2 3 302
+setv attr 0
+bhvr 0 0
+setv ov00 0 setv ov01 0 setv ov02 1 setv ov03 0
+mvto 4448 1361
+tick 1
+slow
+
+* open the door (when dormant)
+* (C2 runs a compound object's event only if it is not its ACTV already,
+* so each event script leaves ACTV saying what may come next: 0 while
+* dormant or on its way back, 1 while opening or open, 2 while freezing or
+* frozen.)
+* open the door (when dormant)
+scrp 2 8 210 1
+  inst
+  doif ov00 eq 0 setv ov00 1 setv ov01 0 setv ov02 0 tick 1 endi
+  setv actv 0
+  doif ov00 eq 1 setv actv 1 endi
+  doif ov00 eq 2 setv actv 1 endi
+  doif ov00 eq 3 setv actv 2 endi
+  doif ov00 eq 4 setv actv 2 endi
+endm
+* freeze (when open; from dormant, or while opening, the door opens first)
+scrp 2 8 210 2
+  inst
+  doif ov00 eq 2 setv ov00 3 setv ov01 0 tick 1 endi
+  doif ov00 eq 1 setv ov02 1 endi
+  doif ov00 eq 0 setv ov00 1 setv ov01 0 setv ov02 1 tick 1 endi
+  setv actv 0
+  doif ov00 eq 1 setv actv 1 endi
+  doif ov00 eq 2 setv actv 1 endi
+  doif ov00 eq 3 setv actv 2 endi
+  doif ov00 eq 4 setv actv 2 endi
+endm
+* thaw (when frozen), or shut the door (when open)
+scrp 2 8 210 0
+  inst
+  doif ov00 eq 4 setv ov00 5 setv ov01 0 tick 1 endi
+  doif ov00 eq 2 setv ov00 6 setv ov01 0 tick 1 endi
+  setv actv 0
+endm
+
+scrp 2 8 210 9
+  inst
+  addv ov01 1
+  setv var0 ov01
+  * opening: the screen wakes, the inside lights flicker on, the seals light,
+  * the bolts slide back, the door unseals and swings open
+  doif ov00 eq 1
+    doif var0 eq 1 part 1 pose 1 endi
+    doif var0 eq 2 part 0 pose 1 endi
+    doif var0 eq 3 part 1 pose 2 part 0 pose 0 endi
+    doif var0 eq 4 part 0 pose 1 endi
+    doif var0 eq 5 part 1 pose 3 part 0 pose 2 snde dr10 endi
+    doif var0 eq 7 part 1 pose 4 endi
+    doif var0 ge 9
+      setv var1 var0 subv var1 4
+      doif var1 le 9 part 1 pose var1 endi
+      doif var1 gt 9
+        part 1 pose 10
+        setv ov00 2 setv ov01 0 tick 0
+        * asked to freeze while opening: go on to freeze
+        doif ov02 eq 1 setv ov02 0 setv ov00 3 tick 1 endi
+      endi
+    endi
+    stop
+  endi
+  * closing and freezing: the door swings shut and seals, frost spreads over
+  * the window, the fog rolls out
+  doif ov00 eq 3
+    doif var0 le 5
+      setv var1 10 subv var1 var0
+      part 1 pose var1
+    endi
+    doif var0 eq 6 part 1 pose 4 endi
+    doif var0 eq 7 part 1 pose 11 snde dr10 endi
+    doif var0 eq 10
+      part 0 pose 3 part 1 pose 12
+      setv var2 posl setv var3 post
+      addv var2 -70 addv var3 128
+      enum 2 3 300 kill targ next
+      new: simp zcrf 16 0 1700 0
+      setv cls2 2 3 300
+      setv attr 0
+      setv ov00 0
+      mvto var2 var3
+      tick 2
+      targ ownr
+    endi
+    doif var0 eq 13 part 1 pose 13 endi
+    doif var0 eq 16 part 1 pose 14 endi
+    doif var0 eq 19 part 1 pose 15 endi
+    doif var0 eq 22
+      part 1 pose 16
+      setv ov00 4 setv ov01 0
+      enum 2 3 302 setv ov00 ov02 setv ov03 0 next
+      targ ownr
+    endi
+    stop
+  endi
+  * frozen: a slow shimmer
+  doif ov00 eq 4
+    setv var1 var0 modv var1 16
+    doif var1 eq 0 part 1 pose 16 endi
+    doif var1 eq 8 part 1 pose 17 endi
+    stop
+  endi
+  * thawing: the frost clears, the light goes out, the door stays shut
+  doif ov00 eq 5
+    doif var0 eq 1
+      enum 2 3 302 setv ov00 0 setv ov01 0 setv ov03 0 next
+      targ ownr
+      part 1 pose 15
+    endi
+    doif var0 eq 4 part 1 pose 14 endi
+    doif var0 eq 7 part 1 pose 13 endi
+    doif var0 eq 10 part 1 pose 12 endi
+    doif var0 eq 13 part 1 pose 11 part 0 pose 2 endi
+    doif var0 eq 16 part 0 pose 1 endi
+    doif var0 eq 17 part 0 pose 0 endi
+    doif var0 eq 18 part 0 pose 1 endi
+    doif var0 ge 20
+      part 0 pose 0 part 1 pose 0
+      setv ov00 0 setv ov01 0 setv actv 0 tick 0
+    endi
+    stop
+  endi
+  * shutting the door again (deactivated while open): it swings shut and
+  * seals, and the lights go out
+  doif ov00 eq 6
+    doif var0 le 5
+      setv var1 10 subv var1 var0
+      part 1 pose var1
+    endi
+    doif var0 eq 6 part 1 pose 4 endi
+    doif var0 eq 7 part 1 pose 11 snde dr10 endi
+    doif var0 eq 9 part 1 pose 3 endi
+    doif var0 eq 11 part 0 pose 1 part 1 pose 1 endi
+    doif var0 eq 12 part 0 pose 0 endi
+    doif var0 ge 13
+      part 0 pose 0 part 1 pose 0
+      setv ov00 0 setv ov01 0 setv actv 0 tick 0
+    endi
+    stop
+  endi
+  tick 0
+endm
+
+* the fog: pictures 0-5 rolling out (2 ticks each), 6-8 churning (6 7 8 7 6
+* 7 8, 3 ticks each), 9-15 thinning away (3 ticks each), then gone
+scrp 2 3 300 9
+  inst
+  addv ov00 1
+  setv var0 ov00
+  doif var0 le 5 pose var0 stop endi
+  doif var0 le 12
+    setv var1 var0 subv var1 6
+    setv var2 6
+    doif var1 eq 1 setv var2 7 endi
+    doif var1 eq 2 setv var2 8 endi
+    doif var1 eq 3 setv var2 7 endi
+    doif var1 eq 5 setv var2 7 endi
+    doif var1 eq 6 setv var2 8 endi
+    pose var2
+    tick 3
+    stop
+  endi
+  doif var0 le 19
+    setv var1 var0 subv var1 4
+    pose var1
+    stop
+  endi
+  kill ownr
+endm
+
+* the reader: activate 1 steps through idle, norn, ettin, grendel (its ACTV
+* left 0 so the next press runs too)
+scrp 2 3 302 1
+  inst
+  addv ov00 1
+  doif ov00 gt 3 setv ov00 0 endi
+  doif ov00 gt 0 setv ov02 ov00 endi
+  setv ov01 0 setv ov03 0
+  setv actv 0
+endm
+* a change being made, 4 seconds (the kind shown, or the last one chosen)
+scrp 2 3 302 2
+  inst
+  doif ov00 eq 0 setv ov00 ov02 endi
+  setv ov01 40 setv ov03 0
+  setv actv 0
+endm
+* every tick: idle a slow blink (5 ticks a picture); a kind steady at 2 ticks
+* a picture, racing at 1 while a change is made
+scrp 2 3 302 9
+  inst
+  addv ov03 1
+  doif ov00 eq 0
+    setv var0 ov03 divv var0 5 modv var0 4
+    pose var0
+    stop
+  endi
+  setv var1 ov00 subv var1 1 mulv var1 20 addv var1 4
+  doif ov01 gt 0
+    subv ov01 1
+    setv var0 ov03 modv var0 12
+    addv var1 8 addv var1 var0
+  else
+    setv var0 ov03 divv var0 2 modv var0 8
+    addv var1 var0
+  endi
+  pose var1
+endm
