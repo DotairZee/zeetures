@@ -647,6 +647,17 @@ VERSIONS = [
      "go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. "
      "It ends as before: \"look\" with the hand on something else or at a thing it knows, sleep, or the hand and "
      "it out of earshot. Waving now reaches about 100 pixels from the head (was 50)."),
+    ("0.71.0", "5a9de769",
+     "Curiosity: a bored creature is now drawn to rooms it knows of on other floors and to lifts it has never "
+     "ridden, takes the ride that lands nearest where it is going, and keeps to one goal. A first visit to a "
+     "room, or a first sight of a kind of thing, eases boredom. In test worlds norns went down to Old Albia "
+     "about two and a half times as often. Creatures also learn a lift ride by watching another take it. Old "
+     "Albia gains fourteen objects by the Creatures 1 community, from the Eem Foo archive, credited to their "
+     "makers: a joke book, a saxophone, a punchbag, a cheese tray, underground mushrooms, water pumps, a pear "
+     "tree, potatoes, a fern, hunny carrots, colorful mushrooms, bats, ornamental fish, and goldfish. Old "
+     "Albia's submarine, cart, and rafts set riders down clear of them. C2's dinghy no longer sinks below the "
+     "sea. On frozen seas, creatures can walk off the ice onto every dock. The snow haze no longer flickers "
+     "gray while the view scrolls. The hand presses when a click only selects a creature."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
