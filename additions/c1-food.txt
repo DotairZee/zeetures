@@ -272,7 +272,9 @@ scrp 2 4 413 12
   doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 39 100 38 100 73 90 0 0 endi
 endm
 
-* weeds: each does harm of its own kind
+* weeds: each does harm of its own kind (the death cap, 418, C1's 2 15 5:
+* glycotoxin, C1's 67, is C2's 145; it was given as 108, progesterone, so
+* the death cap lost the "rapid loss of energy stores" C1's help warns of)
 scrp 2 15 414 12
   doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 18 100 20 100 73 90 0 0 endi
 endm
@@ -286,7 +288,7 @@ scrp 2 15 417 12
   doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 233 100 235 100 73 90 0 0 endi
 endm
 scrp 2 15 418 12
-  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 18 150 22 100 20 100 108 50 endi
+  doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 18 150 22 100 20 100 145 50 endi
 endm
 scrp 2 15 419 12
   doif pose eq 0 snde chwl pose 1 setv ov01 0 stim writ from 0 255 0 0 232 100 234 100 73 90 0 0 endi
