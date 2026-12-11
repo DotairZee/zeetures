@@ -71,6 +71,71 @@ std::shared_ptr<Agent> takePhotoRequest();
 // extra mutations owed to its next child (Breeding: taken at conception)
 int takeGermline(const std::string& moniker);
 
+// whether any creature has ever risen as Frankenstein's creature in this
+// world (its saved records say so; Experiments.h)
+bool someoneRose();
+
+// ---- Choosing (owner, 2026-12-11: the Cryolab gives any of them) ----------
+
+// What lightning can do, each with a key (typed and saved; never shown), a
+// name and a line for the player (British spelling). Instant ones happen
+// once; timed ones and gifts last a while; RAISE is Frankenstein's creature
+// raised from a body.
+enum class Kind { INSTANT, TIMED, POWER, RAISE };
+struct EffectInfo {
+	const char* key;
+	const char* name;
+	const char* description;
+	Kind kind;
+	unsigned int naturalTicks; // how long nature gives it (0: instant, or Frankenstein's)
+};
+const std::vector<EffectInfo>& catalogue();
+const EffectInfo* findEffect(const std::string& keyOrName); // (either, any case), or null
+
+// How long a chosen effect lasts, in world ticks (ten a second), or one of
+// these. A lifetime ends when it dies; forever is kept if it rises from the
+// dead, and goes down every generation when passed down (Timer::inherit).
+enum : long { NATURE = 0, LIFETIME = -1, FOREVER = -2 };
+const long A_FEW_MINUTES = 3000, AN_HOUR = 36000, A_GAME_DAY = 18000, A_SEASON = 72000;
+// "minutes", "hour", "day", "season", "lifetime", "forever", "nature", or a
+// number of ticks; false if not one of those
+bool durationNamed(const std::string& word, long& ticks);
+std::string durationName(long ticks); // ("an hour", "for life", ...)
+
+// Applies one (by key or name) to a living creature, or (RAISE) a body: for
+// `ticks` (NATURE: as nature would), passed down to its young if `inherit`
+// (kept for when inheritance is built). Several gifts may run at once.
+// Returns false, and why in *what, if it cannot happen now (not ill, knows no
+// words yet ...); else true, and what happened in *what. Writes no life
+// story line (the caller says how it came about).
+bool apply(std::shared_ptr<Agent> creature, const std::string& key, long ticks = NATURE, bool inherit = false, std::string* what = nullptr);
+// Takes an effect in force away (timed effects, gifts, Strange blood, and
+// Frankenstein's creature's state: mortal and fertile again). False if it
+// has none of it, or it cannot be undone (one that happened once).
+bool undo(Agent* creature, const std::string& key, std::string* what = nullptr);
+// One strike at nature's odds (a gift one time in 33, else something
+// strange one time in 8, else only the jolt), whatever the "strange effects"
+// setting and however lately it was struck. Returns the key of what it gave
+// ("" for only the jolt) and what happened in *what. Not lethal to
+// Frankenstein's creature (nature's second strike is).
+std::string bolt(std::shared_ptr<Agent> creature, std::string* what = nullptr);
+// A body raised as Frankenstein's creature, whatever nature's odds, the
+// other-sex rule, how long it has lain, or old age (while the body is there)
+bool raise(std::shared_ptr<Agent> body, std::string* what = nullptr);
+
+struct InForce {
+	std::string key, name;
+	long ticksLeft; // or LIFETIME / FOREVER
+	bool inherit;
+};
+std::vector<InForce> inForce(Agent* creature);
+
+// Its effects' and gifts' clocks run at this rate (1 as usual, 0 stopped;
+// the Cryolab's frozen creatures about 0.1). Not saved: whoever slows it
+// sets it again at load.
+void setTimeScale(const std::string& moniker, float factor);
+float timeScale(const std::string& moniker);
+
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);
 

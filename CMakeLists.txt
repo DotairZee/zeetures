@@ -494,6 +494,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
+	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp

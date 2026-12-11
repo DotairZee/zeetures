@@ -1779,6 +1779,7 @@ void c2Creature::riseAgain() {
 #ifndef _CREATURE_STANDALONE
 	alive = true;
 	minddied = false;
+	diedofoldage = false; // (the Cryolab may raise one that died of old age: owner, 2026-12-11)
 	dead = 0;
 	deadTicks = 0;
 	diedof.clear();
