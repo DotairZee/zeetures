@@ -1392,7 +1392,7 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 ## Cryolab
 @hidden-until cryolab
 
-The tall cryo cabinet on the domed lab's floor, beside the glass lift, freezes a creature, and the Cryolab changes it while it is frozen: lightning's changes and gifts, chosen by hand, and recipes that change how it smells to others and how it answers what it smells. Every change waits for the thaw, and is made as the creature comes out.
+The tall cryo cabinet on the domed lab's floor, beside the glass lift, freezes a creature, and the Cryolab changes them while they are frozen: lightning's changes and gifts, chosen by hand, and recipes that change how they smell to others and how they answer what they smell. Every change waits for the thaw, and is made as the creature comes out.
 
 ### Waking the cabinet
 
@@ -1400,80 +1400,80 @@ The cabinet sleeps until the Cryolab wakes in a world: after twenty-five splices
 
 ### Freezing a creature
 
-- **Put a grown creature in** with the hand: let go of it over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.
-- **Click the cabinet** to shut its door and freeze the creature. It stands still, facing you, its eyes closed, pale and blue with cold. The reader beside the cabinet shows what kind it is, and its heart trace races as each change is added.
+- **Put a grown creature in** with the hand: let go of them over the open cabinet. Adults, the old, and the senile go in; living babies, children, adolescents, and youths are set down beside it. A body of any age may go in too, to be raised from the dead.
+- **Click the cabinet** to shut its door and freeze the creature. They stand still, facing you, their eyes closed, pale and blue with cold. The reader beside the cabinet shows what kind they are, and their heart trace races as each change is added.
 - **The lab needs its power** on, and the hand cannot take a frozen creature out.
 
-Its life goes on at a tenth of its pace: it ages, and its body works, ten times more slowly, and so does the time left on what it already carries. It grows into its next stage of life in the cabinet when its time comes, and one very old may die of old age there, leaving a body the Cryolab can raise. Its mind waits, illness waits, and an egg she carries waits with her. Others cannot see, hear, or smell it.
+Their life goes on at a tenth of its pace: they age, and their body works, ten times more slowly, and so does the time left on what they already carry. They grow into their next stage of life in the cabinet when their time comes, and one very old may die of old age there, leaving a body the Cryolab can raise. Their mind waits, illness waits, and an egg they carry waits with them. Others cannot see, hear, or smell them.
 
 ### Opening the Cryolab
 
-Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once it is let out.
+Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on it to see why it will not open), or choose it from the Kits menu. It opens only while a creature is frozen, and closes once they are let out.
 
 ### Choosing a change
 
 - **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
-- **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when it dies; forever stays even if it is raised from the dead. Some changes happen once, and have no length.
-- **Pass down to its young:** its babies are born with it too, and theirs, every generation after, whether bred, spliced, or remade by the Metamorph Device. Off unless you tick it. An egg she carries while frozen takes it as well.
+- **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when they die; forever stays even if they are raised from the dead. Some changes happen once, and have no length.
+- **Pass down to their young:** their babies are born with it too, and those babies' babies, every generation after, whether bred, spliced, or remade by the Metamorph Device. Off unless you tick it. An egg they carry while frozen takes it as well.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
 
 ### More changes
 
 - **Random zap:** lightning's own odds, rolled at once, and the result shown: now and then a gift, sometimes something strange, most often only the jolt.
 - **Repair organs:** every damaged organ made whole again.
-- **Raise from the dead,** for a body: it is raised as Frankenstein's creature once it is out of the cabinet, and only then can it take other changes. A young body rises at its own age, and grows up from there; an old or senile one rises as an adult.
-- **In force now** lists what it already has, with the time left, and **Undo** to take one away at the thaw.
+- **Raise from the dead,** for a body: they are raised as Frankenstein's creature once they are out of the cabinet, and only then can they take other changes. A young body rises at its own age, and grows up from there; an old or senile one rises as an adult.
+- **In force now** lists what they already have, with the time left, and **Undo** to take one away at the thaw.
 
 ### Recipes
 
-A recipe changes how the creature smells to others, and how it answers what it smells. Each has a few choices, listed here after what it does; **Show the rules** shows the lines it will be given. Recipes last, pass down, and can be undone like any other change.
+A recipe changes how the creature smells to others, and how they answer what they smell. Each has a few choices, listed here after what it does; **Show the rules** shows the lines they will be given. Recipes last, pass down, and can be undone like any other change.
 
 Presence:
 
-- **Predator aura.** Others smell danger on it: they keep out of its way, and grow afraid when it comes close. *How strong:* strong or faint. *Who flees it:* every creature, its own kind, or other kinds.
-- **Calming presence.** A soothing scent hangs about it while it is awake, and those near it grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek it out, or stay where they are.
-- **Mood contagion.** When it is frightened or furious, those near it catch the feeling; when it is content, its good cheer settles them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
-- **Mimicry.** It gives off another kind's scent instead of its own, and others answer it by scent as if it were one of that kind: ettins keep clear of a norn that smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
-- **Thrall scent.** Those who smell it follow it about, bring it food, and stand up for it when it is hurt. *Who serves it:* every creature, or its own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in its company (time apart renews it), or never fades.
-- **Assimilation.** A germ that turns others into its own breed: see below.
+- **Predator aura.** Others smell danger on this creature: they keep out of the creature's way, and grow afraid when the creature comes close. *How strong:* strong or faint. *Who flees them:* every creature, their own kind, or other kinds.
+- **Calming presence.** A soothing scent hangs about them while they are awake, and those near them grow less afraid and feel less pain. *How strong:* strong or gentle. *The frightened:* seek them out, or stay where they are.
+- **Mood contagion.** When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them. *Which moods:* fear, anger, and good cheer; fear only; fear and anger; or good cheer only.
+- **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
+- **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
+- **Assimilation.** A germ that turns others into the carrier's own breed: see below.
 
 Habits:
 
-- **Seasonal habits.** The seasons weigh on it more: it fattens in autumn, sleeps long on winter nights, and huddles with its own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
-- **Wanderer.** It moves on from wherever it has been lately, and grows restless when it keeps still. *How restless:* restless, or never still.
+- **Seasonal habits.** The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold. *Rhythm:* strong or mild. *In winter:* sleeps long and huddles, sleeps long, or huddles.
+- **Wanderer.** They move on from wherever they have been lately, and grow restless when they keep still. *How restless:* restless, or never still.
 
 Bonds and care:
 
-- **Imprinting.** When it wakes, it bonds to the first it sees, follows that one about, and is lonely without it; bonded to the hand, it heeds what the hand says all the more. Passed down, each baby bonds to the first it sees when it hatches. *Bonds to:* the first it sees, the first creature, or the hand. *How strongly:* strongly or mildly.
-- **Healer.** It goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once it knows what that does. Its touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom it tends:* every kind, or its own kind. *Its touch:* heals, or only comforts.
-- **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* its own kind's, or every kind's. *Between times:* it keeps near the young, or goes its own way.
-- **Hive mind.** It begins a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases its hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is. *Reach:* within its members' scent, or the whole world. *A kiss brings in:* its own kind, or any kind.
+- **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
+- **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
+- **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
+- **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
 
 ### Assimilation
 
-The creature given Assimilation carries a germ that turns others into its own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature that catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While it changes it sneezes. Once every part has changed, its genes change too: it keeps its name and its memories, but its young are born the breed it was turned into (bred as any genes are, so a mate of another breed has a say). From its first changed part its mind falls under the spell: it follows the one that turned it, brings it food, and stands up for it when it is hurt, more strongly with each part.
+The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 
 - *How fast:* a part each game day, every few minutes, or each season.
 - *It spreads:* by touch and sneezes, or by touch only.
-- *Who passes it on:* the one given it and every creature it turns, or the one given it alone.
-- *Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once its antibodies are up the change stops where it is, and they keep the germ away while they last.
-- *Their minds:* the turned serve it, or keep their own minds.
+- *Who passes it on:* the one given it and every creature they turn, or the one given it alone.
+- *Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
+- *Their minds:* the turned serve the carrier, or keep their own minds.
 
 **While it lasts:** the germ lives as long as the recipe does. When the recipe runs out, or its carrier dies, the changing waits and the minds are their own again, but what has changed stays changed. A frozen creature neither changes nor passes it on.
 
-**The cure:** freeze a creature that was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures it at the thaw, its own looks and genes back (so its young from then on are its own breed), its mind its own, and that germ unable to touch it again. Undoing Assimilation on the one that was given it cures every creature it turned.
+**The cure:** freeze a creature who was turned (or is being turned): **In force now** shows how far it has gone, and **Undo** cures them at the thaw, their own looks and genes back (so their young from then on are their own breed), their mind their own, and that germ unable to touch them again. Undoing Assimilation on the one who was given it cures every creature they turned.
 
 ### The strain, and the thaw
 
-- **Strain:** every change strains a frozen body (the number beside each one waiting); the bar shows how much. At its red end the creature is knocked out when it thaws, and a quick thaw adds to it.
+- **Strain:** every change strains a frozen body (the number beside each one waiting); the bar shows how much. At its red end the creature is knocked out when they thaw, and a quick thaw adds to it.
 - **Thaw slowly:** safe, but it takes longer.
 - **Thaw quickly:** fast but hard on the heart: a pain, perhaps a faint, and an ache for a few minutes after. Sitting in the sauna eases the ache.
-- **The cold lingers:** it stays blue for a while, and shivers. After a long stay (more than a game day) it takes longer to warm up.
+- **The cold lingers:** they stay blue for a while, and shiver. After a long stay (more than a game day) they take longer to warm up.
 
 ### Afterwards
 
-- The [[Health Kit]] names each recipe it carries, with the time left (rest the pointer on one for its choices and what it does), and a creature being assimilated, part by part.
-- Its life story ([[Owner's Kit]]) and the History page of the [[Chronicles Kit]] record each stay in the cabinet and what it woke with, a body raised, recipes passed down to the young or worn off, hives joined, and assimilation caught, finished, fought off, and cured.
+- The [[Health Kit]] names each recipe they carry, with the time left (rest the pointer on one for its choices and what it does), and a creature being assimilated, part by part.
+- Their life story ([[Owner's Kit]]) and the History page of the [[Chronicles Kit]] record each stay in the cabinet and what they woke with, a body raised, recipes passed down to the young or worn off, hives joined, and assimilation caught, finished, fought off, and cured.
 
 # Add-ons
 

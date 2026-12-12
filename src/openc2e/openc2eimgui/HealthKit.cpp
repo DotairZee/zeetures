@@ -387,7 +387,7 @@ void DrawHealthKit() {
 		for (auto& f : Lightning::inForce(a)) {
 			bool clock = f.key != "frankenstein" && f.key != "mutagen";
 			names.push_back(clock ? f.name + " (" + leftWords(f.ticksLeft) + ")" : f.name);
-			about.push_back(Lightning::describe(f.name) + (f.inherit ? " Passed down to its young." : ""));
+			about.push_back(Lightning::describe(f.name) + (f.inherit ? " Passed down to their young." : ""));
 		}
 		// and the Cryolab's recipes it has, named the same way with the time
 		// each has left (Experiments.h; at the creature's own pace: a tenth

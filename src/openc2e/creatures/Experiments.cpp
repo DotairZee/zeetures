@@ -488,7 +488,7 @@ void knockOut(oldCreature* c, After& af, unsigned int ticks, const char* why) {
 		return;
 	const std::string detail = std::string("cryolab-") + why;
 	// (player-visible: British)
-	const char* cause = std::string(why) == "strain" ? "knocked out by the strain of its changes in the cryo cabinet" : "fainted from a quick thaw";
+	const char* cause = std::string(why) == "strain" ? "knocked out by the strain of their changes in the cryo cabinet" : "fainted from a quick thaw";
 	if (auto& story = world.history->getMoniker(mon).story; !story.empty() && story.back().kind == storyEntry::unconscious)
 		story.back().detail = detail;
 	for (auto* list : {&world.history->lifelog, &world.history->notices})
@@ -576,7 +576,7 @@ void release() {
 			case ChangeKind::UNDO_RECIPE:
 				ok = takeRecipe(mon, ch.key);
 				if (!ok)
-					what = "it did not have it";
+					what = "they did not have it";
 				// Assimilation undone: every creature it turned is cured
 				// (owner, 2026-12-11: "the Cryolab's undo cures it")
 				if (ok)
@@ -1282,7 +1282,7 @@ bool handDropped(Agent* a, Agent* by) {
 	s_changes.clear();
 	s_stay++;
 	noteCabined();
-	say(fmt::format("{} is in the cryo cabinet. Click the cabinet to shut its door and freeze {}.", name, s_dead ? "the body" : c->isFemale() ? "her" : "him"));
+	say(fmt::format("{} is in the cryo cabinet. Click the cabinet to shut its door and freeze {}.", name, s_dead ? "the body" : "them"));
 	fmt::print("* EXPERIMENTS: {} put in the cryo cabinet{}\n", mon, s_dead ? " (a body)" : "");
 	return true;
 }
@@ -1298,7 +1298,7 @@ bool handClick(float x, float y) {
 			if (ov(cab, 0) != 2)
 				return false;
 			say(powerOff() ? "The cryo cabinet has no power. Turn on the domed lab's power first."
-						   : "Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze it.");
+						   : "Put a grown creature into the cryo cabinet with the hand, then click the cabinet to freeze them.");
 			return true;
 		case Pod::LOADED:
 			if (ov(cab, 0) == 2)
@@ -1319,7 +1319,7 @@ bool handClick(float x, float y) {
 bool refusesPickup(Agent* a) {
 	if (!frozen(a) && !(a && s_pod != Pod::EMPTY && s_pod != Pod::LOADED && a == s_who.get()))
 		return false;
-	say("The hand cannot take a creature out of the cryo cabinet while it is frozen. Thaw it first.");
+	say("The hand cannot take a creature out of the cryo cabinet while they are frozen. Thaw them first.");
 	return true;
 }
 
@@ -1372,7 +1372,7 @@ std::string changeName(const Change& c) {
 		case ChangeKind::RAISE: return "Raised from the dead";
 		case ChangeKind::REPAIR: return "Organs mended";
 		case ChangeKind::UNDO: return "Undo: " + name;
-		case ChangeKind::CURE: return "Cure its assimilation";
+		case ChangeKind::CURE: return "Cure their assimilation";
 		default: return name;
 	}
 }
@@ -1416,7 +1416,7 @@ bool addChange(const Change& c, std::string* why) {
 		raising |= ch.kind == ChangeKind::RAISE;
 	if (c.kind == ChangeKind::RAISE) {
 		if (!dead)
-			return fail("it is alive");
+			return fail("they are alive");
 		if (raising)
 			return fail("already waiting");
 	} else if (dead && !raising)
@@ -1435,11 +1435,11 @@ bool addChange(const Change& c, std::string* why) {
 		if (c.kind == ChangeKind::UNDO_RECIPE) {
 			auto in = recipesOf(s_mon);
 			if (std::none_of(in.begin(), in.end(), [&](const RecipeInForce& f) { return f.key == c.key; }))
-				return fail("it does not have it");
+				return fail("they do not have it");
 		}
 	}
 	if (c.kind == ChangeKind::CURE && !Assimilation::infoOf(s_mon))
-		return fail("it is not being turned");
+		return fail("they are not being turned");
 	for (auto& ch : s_changes)
 		if (ch.kind == c.kind && ch.key == c.key && c.kind != ChangeKind::ZAP)
 			return fail("already waiting");
@@ -1556,7 +1556,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 		fmt::print("* EXPERIMENTS: {} hatched with {} passed down ({}): {}\n", mon, o.key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
 	}
 	if (!names.empty())
-		chronicle(mon, "Hatched with what its line passes down: " + names);
+		chronicle(mon, "Hatched with what their line passes down: " + names);
 }
 
 // ---- recipes -------------------------------------------------------------------
@@ -1868,7 +1868,7 @@ void setImprint(const std::string& moniker, const std::string& on) {
 		if (whom.rfind("The ", 0) == 0)
 			whom[0] = 't';
 	}
-	tellStory(moniker, "Imprinted on " + whom + ", the first it saw");
+	tellStory(moniker, "Imprinted on " + whom + ", the first they saw");
 	fmt::print("* IMPRINTED t{} {} on {}\n", world.tickcount, moniker, on);
 }
 

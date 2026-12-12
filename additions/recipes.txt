@@ -45,16 +45,16 @@
 
 recipe predator
 name Predator aura
-summary Others flee it.
-about Others smell danger on it. They keep out of its way, and grow afraid when it comes close.
+summary Others flee them.
+about Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
 group Presence
 strain 25
 option strength How strong
 choice strong - strong
 choice faint - faint
-option who Who flees it
+option who Who flees them
 choice everyone others every creature
-choice kin kin its own kind
+choice kin kin their own kind
 choice strangers strangers other kinds
 rules
 scent dread-{self} spread 0.08 fade 0.08
@@ -70,14 +70,14 @@ end
 recipe calming
 name Calming presence
 summary Eases fear and pain.
-about A soothing scent hangs about it while it is awake. Those near it grow less afraid and feel less pain, and the frightened seek it out.
+about A soothing scent hangs about them while they are awake. Those near them grow less afraid and feel less pain, and the frightened seek them out.
 group Presence
 strain 15
 option strength How strong
 choice strong - strong
 choice gentle - gentle
 option seek The frightened
-choice seek - seek it out
+choice seek - seek them out
 choice stay - stay where they are
 rules
 scent calm-{self} fade 0.05
@@ -91,8 +91,8 @@ end
 
 recipe contagion
 name Mood contagion
-summary Its moods spread.
-about When it is frightened or furious, those near it catch the feeling; when it is content, its good cheer settles them.
+summary Their moods spread.
+about When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them.
 group Presence
 strain 20
 option moods Which moods
@@ -116,7 +116,7 @@ end
 recipe mimicry
 name Mimicry
 summary Smells like another kind.
-about It gives off another kind's scent instead of its own, and others answer it by scent as if it were one of that kind: ettins keep clear of a norn that smells of grendel.
+about They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel.
 group Presence
 strain 20
 option kind Smells like
@@ -134,13 +134,13 @@ end
 
 recipe thrall
 name Thrall scent
-summary Others serve it.
-about Those who smell it want to serve it: they follow it about, bring it food, and stand up for it when it is hurt. Over about an hour in its company they grow used to the scent and the spell weakens; time apart renews it.
+summary Others serve them.
+about Those who smell this creature want to serve them, following them about, bringing them food, and standing up for them when they are hurt. Over about an hour in their company, the servants grow used to the scent and the spell weakens; time apart renews it.
 group Presence
 strain 30
-option who Who serves it
+option who Who serves them
 choice everyone others every creature
-choice kin kin its own kind
+choice kin kin their own kind
 option strength How strong
 choice strong - strong
 choice faint - faint
@@ -158,7 +158,7 @@ end
 recipe assimilation
 name Assimilation
 summary Converts others.
-about It carries a germ that passes by touch and sneezes and slowly turns others, of any kind, into its own breed: one body part at a time (tail, arms, legs, body, then head), and then their genes, so their young are born its breed. They keep their names and memories, but their minds fall under its spell, and they follow and serve it. Undoing it here cures every creature it turned; undoing it on one that was turned cures that one.
+about They carry a germ that passes by touch and sneezes and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
 group Presence
 strain 45
 option pace How fast
@@ -169,13 +169,13 @@ option spread It spreads
 choice both touch,sneeze by touch and sneezes
 choice touch touch by touch only
 option passes Who passes it on
-choice all all it and all it turns
-choice self self it alone
+choice all all they and all they turn
+choice self self they alone
 option antibodies Antibodies
 choice no off cannot be fought off
 choice yes on can be fought off
 option mind Their minds
-choice serve serve the turned serve it
+choice serve serve the turned serve them
 choice free free the turned keep their minds
 rules
 [mind=serve] scent master-{self} fade 0.03
@@ -188,7 +188,7 @@ end
 recipe seasonal
 name Seasonal habits
 summary Hibernates, gathers.
-about The seasons weigh on it more: it fattens in autumn, sleeps long on winter nights, and huddles with its own kind for warmth in the cold.
+about The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold.
 group Habits
 strain 15
 option rhythm Rhythm
@@ -207,7 +207,7 @@ end
 recipe wanderer
 name Wanderer
 summary Never settles.
-about It moves on from wherever it has been lately, and grows restless when it keeps still.
+about They move on from wherever they have been lately, and grow restless when they keep still.
 group Habits
 strain 15
 option pull How restless
@@ -222,12 +222,12 @@ end
 
 recipe imprinting
 name Imprinting
-summary Bonds to the first it sees.
-about When it wakes, it bonds to the first creature it sees, or to the hand. It follows that one about and is lonely without it; bonded to the hand, it heeds what the hand says all the more. Passed down, each baby bonds to the first it sees when it hatches.
+summary Bonds to the first they see.
+about When they wake, they bond to the first creature they see, or to the hand. They follow that one about and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch.
 group Bonds and care
 strain 15
 option on Bonds to
-choice first first-seen the first it sees
+choice first first-seen the first they see
 choice creature creature the first creature
 choice hand hand the hand
 option strength How strongly
@@ -240,13 +240,13 @@ end
 recipe healer
 name Healer
 summary Tends the ill.
-about It answers the ill, the hurt, the young and the old of every kind: it goes to them, comforts them, and brings them food, or the healing fruit once it knows what that does. Its touch eases pain, and now and then cures an illness.
+about The healer answers the ill, the hurt, the young, and the old of every kind, going to them, comforting them, and bringing them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness.
 group Bonds and care
 strain 20
-option who Whom it tends
+option who Whom they tend
 choice all others every kind
-choice kin kin its own kind
-option touch Its touch
+choice kin kin their own kind
+option touch Their touch
 choice healing heal heals
 choice plain - only comforts
 rules
@@ -263,15 +263,15 @@ end
 recipe guardian
 name Guardian
 summary Defends the young.
-about Whoever hurts a baby or a child carries a scent for half a minute. It goes after them and strikes them, whatever their size, and between times keeps near the young.
+about Whoever hurts a baby or a child carries a scent for half a minute. The guardian goes after them and strikes them, whatever their size, and between times keeps near the young.
 group Bonds and care
 strain 25
 option whose Whose young
-choice kin kin its own kind's
+choice kin kin their own kind's
 choice all others every kind's
 option between Between times
 choice near - near the young
-choice free - goes its own way
+choice free - goes their own way
 rules
 scent harmed-{self} fade 0.1
 {whose}@baby-child mark harm harmed-{self} 1 300
@@ -282,14 +282,14 @@ end
 recipe hive
 name Hive mind
 summary Learns as one.
-about It begins a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases its hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
+about They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
 group Bonds and care
 strain 30
 option reach Reach
-choice near near within its scent
+choice near near within their scent
 choice world world the whole world
 option joins A kiss brings in
-choice kin kin its own kind
+choice kin kin their own kind
 choice everyone any any kind
 rules
 self hive {hive} {reach} join {joins}

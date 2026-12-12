@@ -85,7 +85,7 @@ TEST(Hive, TheRecipe) {
 	EXPECT_EQ(Recipes::expand(*hive, {{"reach", "world"}, {"joins", "everyone"}}), "self hive {hive} world join any\n");
 	// its name kept with the options is no option of the player's
 	Recipes::Chosen kept = Recipes::readChosen("hive=hive-K3BX,joins=kin,reach=world");
-	EXPECT_EQ(Recipes::describe(*hive, kept), "the whole world, its own kind");
+	EXPECT_EQ(Recipes::describe(*hive, kept), "the whole world, their own kind");
 	EXPECT_EQ(Recipes::complete(*hive, kept).count("hive"), 0u);
 	// with the name put in, the rules read clean
 	RuleText::Parsed p = RuleText::parse("self hive hive-K3BX world join kin\n", owner());

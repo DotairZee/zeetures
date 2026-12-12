@@ -187,7 +187,7 @@ bool canCatch(Agent* a, oldCreature* c, const std::string& mon, const std::strin
 	if (!dynamic_cast<SkeletalCreature*>(a))
 		return fail("no body to turn");
 	if (carriesGerm(a, c))
-		return fail("it carries a germ itself");
+		return fail("they carry a germ themselves");
 	if (auto it = s_records.find(mon); it != s_records.end() && !(it->second.stopped && it->second.germ == germ))
 		return fail(it->second.turned ? "already turned" : "already turning");
 	if (auto it = s_cured.find(mon); it != s_cured.end() && it->second.count(germ))
@@ -236,7 +236,7 @@ void turnPart(Agent* a, oldCreature* c, const std::string& mon, Record& r) {
 			int n = rewrite(*g, r.target);
 			r.turned = true;
 			fmt::print("* ASSIMILATION t{} {} turned through: {} appearance gene{} rewritten as {}'s breed\n", world.tickcount, mon, n, n == 1 ? "" : "s", r.master);
-			tellStory(mon, "Was turned through into " + nameOf(r.master) + "'s breed, genes and all: its young will be born that breed");
+			tellStory(mon, "Was turned through into " + nameOf(r.master) + "'s breed, genes and all: their young will be born that breed");
 		}
 	}
 	refreshLook(a);
@@ -460,7 +460,7 @@ void tick() {
 					r.stopped = true;
 					fmt::print("* ASSIMILATION t{} {} fought {} off, {} of {} parts turned\n", world.tickcount, mon, r.germ, r.done, r.order.size());
 					// (life story; player-visible: British)
-					tellStory(mon, r.done ? "Fought off the germ of assimilation, part-way turned (" + partList(r) + ")" : std::string("Fought off the germ of assimilation before it changed"));
+					tellStory(mon, r.done ? "Fought off the germ of assimilation, part-way turned (" + partList(r) + ")" : std::string("Fought off the germ of assimilation before any part changed"));
 				}
 			}
 			if (!r.stopped) {
@@ -581,7 +581,7 @@ std::string describe(const std::string& moniker) {
 	if (r.turned)
 		return "Turned into " + whose + ", genes and all";
 	if (r.stopped)
-		return r.done ? "Part-way turned into " + whose + " (" + partList(r) + "): its antibodies stopped it" : "Fought off " + nameOf(r.master) + "'s germ";
+		return r.done ? "Part-way turned into " + whose + " (" + partList(r) + "): their antibodies stopped it" : "Fought off " + nameOf(r.master) + "'s germ";
 	std::string s = fmt::format("Being turned into {}: {} of {} parts", whose, r.done, r.order.size());
 	if (r.done)
 		s += " (" + partList(r) + ")";
@@ -594,7 +594,7 @@ bool cure(const std::string& moniker, std::string* what) {
 	auto it = s_records.find(moniker);
 	if (it == s_records.end()) {
 		if (what)
-			*what = "it was not turning";
+			*what = "they were not turning";
 		return false;
 	}
 	Record r = it->second;
@@ -613,9 +613,9 @@ bool cure(const std::string& moniker, std::string* what) {
 		refreshLook(a.get());
 	fmt::print("* ASSIMILATION t{} {} cured of {} ({} of {} parts{})\n", world.tickcount, moniker, r.germ, r.done, r.order.size(), r.turned ? (genes ? ", its genes put back" : ", genes NOT put back") : "");
 	if (what)
-		*what = r.turned ? "its own looks and genes back" : "its own looks back";
+		*what = r.turned ? "their own looks and genes back" : "their own looks back";
 	// (life story; player-visible: British)
-	std::string looks = std::string("its own looks") + (r.turned ? " and genes" : "") + " came back";
+	std::string looks = std::string("their own looks") + (r.turned ? " and genes" : "") + " came back";
 	if (!s_curedWith.empty())
 		tellStory(moniker, "Was cured of assimilation when " + nameOf(s_curedWith) + "'s Assimilation was undone in the cryo cabinet: " + looks);
 	else
