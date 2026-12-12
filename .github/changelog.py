@@ -705,6 +705,12 @@ VERSIONS = [
      "enough to show every choice whole, each starting with a capital. The Cryolab calls creatures they and "
      "them, as the rest of the game does. The Cryolab's snowflake has a toolbar of its own, Special, that can "
      "be moved apart from the kits."),
+    ("0.76.0", "0349666e",
+     "Creatures always learn to talk as children do: what was first an experimental choice is now the only "
+     "way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk "
+     "grows with the words known, and a colony settles on its own words. \"Words can be forgotten\", "
+     "\"Babies say their first words\", and \"Words come out a little wrong while being learned\" stay in "
+     "Preferences. Creatures keep every word they already know."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
