@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1137 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1160 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.74.0](#version-0740): 23 commits, 11 December 2026
 - [0.73.0](#version-0730): 8 commits, 11 December 2026
 - [0.72.0](#version-0720): 23 commits, 10 December 2026 to 11 December 2026
 - [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
@@ -179,6 +180,577 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.74.0
+
+The Cryolab, in the domed lab. It unlocks after 25 two-creature splices or a world's first Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, Thrall scent, Imprinting, Healer, Guardian, Hive mind, and Assimilation). The Health Kit shows the time left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. "Creatures' heads follow the hand" is a dropdown.
+
+### 11 December 2026
+
+#### Version 0.74.0
+
+[`6fb3645a`](https://github.com/DotairZee/zeetures/commit/6fb3645aebc79762353636b83e7627a81be5e531)
+
+#### The flying saucer and the puffer fish work as in C2: FRZN, SETV MOVS and MCRT
+
+[`48744a91`](https://github.com/DotairZee/zeetures/commit/48744a91cc575e7c3f73e07ca0814c9f04af4b5b)
+
+Caitlin, playtesting, 2026-12-11: the flying saucer had "a little
+glitch" ("where are you going, buddy?") and the puffer fish's rescue
+"technically does work, it's just really glitchy".
+
+The saucer freezes the norn it comes for (FRZN 1), but FRZN did
+nothing: the norn walked on (140 px while "frozen") and the saucer
+chased it. It beams the norn up with MCRT to its own POSX, POSY + 1
+until it touches the saucer, but MCRT always stood a creature on its
+floor, so the norn never rose and the saucer hung over it for good. The
+puffer fish holds a creature it brings up from the sea with SETV MOVS 4
+and moves it with MVTO about every fifth tick; MOVS could not be set,
+so between moves the creature fell, up to 130 px (621 px of falls in a
+29-tick carry), and was let go 200 px under the fish.
+
+In C1/C2 a creature frozen (FRZN 1) or held (SETV MOVS 4) now neither
+walks, is shoved, falls nor stands itself on a floor (not while carried
+or in a vehicle); MOVS reads 4 while held, so another fish leaves it be,
+and any other value lets go. MCRT puts a held creature's feet at y, in
+the air if need be (C2's MCRT lifts its limits until SLIM); a free one
+still stands on its floor. FRZN's flag starts false (it was never set,
+so a creature could start "frozen" by chance). The sealed-pocket rescue
+skips held creatures. Two script patches mend the saucer's own errors:
+its timer read OV01 after TARG NORN (OVxx belongs to TARG in C2), 25-37
+"Invalid agent handle" errors a trip; its beam set TICK on the beam it
+had just killed.
+
+Tested in the Full world: the frozen norn stays put (0 px), is beamed
+up in one or two steps, rides in the dome and is set down at the beacon,
+with no script errors; a carried ettin falls 0 px over a 34-tick carry.
+test_openc2e passes; 1,500 ticks of Full: 0 exceptions.
+
+#### The lab lift carries everyone waiting, as the other lifts do
+
+[`f1d824af`](https://github.com/DotairZee/zeetures/commit/f1d824af4f3cf653308b15c0cf7f146786f3562a)
+
+The owner (2026-12-11): the lab lift "seems to only take one creature at
+a time". The pod boards like the game's lifts (four set in it, four
+rode), but creatures misjudged where it was: a lift counted as "here"
+when its middle was within 120 px of the creature's, and the pod's two
+platform stops are 119 px apart, so creatures on the right platform took
+the pod waiting at the left one, just below their feet, for theirs.
+They tried to work it, could not reach it, and stood in the shaft for
+minutes instead of calling it, while only the creature at its own stop
+rode it back and forth. In a 2.5-minute Full run 29 of 41 creature
+activations of the pod came from the floor above it; none of 63 on the
+world's own lifts were out of reach.
+
+The mind now counts a lift as at hand only when it is beside the
+creature and within reach (its picture overlapping the creature's
+height, no wall between), as the starving last resort already did; out
+of reach, the creature presses the caller on its floor, also when
+curious about a new lift. (OPENC2E_LIFT_BY_LEVEL: the old test, to
+compare.) The pod's callers now keep a call made while it is busy and
+stay lit until it comes, and the pod answers the nearest waiting call
+once free, as the game's lifts answer their lit buttons; it also rests
+15 ticks after setting riders down, as they do.
+
+Tested in the Full world: four creatures on the right platform with the
+pod at the left one: before, the pod never moved in 115 s (16
+out-of-reach activations); after, it was called within a second and
+carried 2, 1 and 1. With four beside the pod, 3, 3, 2, 2 and 2 rode per
+trip and none worked it out of reach. A call made while it was riding
+was answered after the trip. The cage lift still carried 1-4 a trip;
+test_openc2e passes.
+
+#### The mouse wheel scrolls sideways with Shift or Alt, and can be set in Preferences
+
+[`4b490855`](https://github.com/DotairZee/zeetures/commit/4b490855102a0d0b7d3255bba21ef2ef0d1b0774)
+
+Shift or Alt with the wheel moves the view sideways; Ctrl with it still
+zooms (Caitlin, a playtester, on Reddit, 2026-12-11: "a shortcut for
+horizontal scrolling"; a plain wheel could only move it up and down).
+Preferences &gt; Keys has a Mouse wheel section: what the wheel does on its
+own and with Shift, Ctrl or Alt (up and down, sideways, zoom, or
+nothing), saved as "mousewheel", with "Back to the usual wheel". A
+touchpad's swipe or a tilting wheel still moves the view as it moves.
+Help lists the new keys. The Creatures tab's "Creatures' heads follow
+the hand" is a dropdown, as the thought bubbles are, so the tab is
+narrower (owner, 2026-12-11). Developer aid:
+OPENC2E_TEST_WHEEL_MOD=shift|ctrl|alt with OPENC2E_TEST_WHEEL_PAN.
+Tested in the Full world: the wheel moved the view down 1,020 px; with
+Shift or Alt right 1,020 px; with Ctrl it zoomed.
+
+#### Lightning's Healer gift is now Healing touch
+
+[`ccd2f37d`](https://github.com/DotairZee/zeetures/commit/ccd2f37d8de23d537e7c11498d452776c2bea3b2)
+
+The Cryolab listed two Healers: lightning's gift, which cures the ill
+close by, and the recipe, which tends the ill, hurt, young and old. The
+gift is renamed Healing touch everywhere it is shown (the Cryolab, the
+Health Kit, history lines and the Help's recipe note). Its key, healer,
+is unchanged, and saves keep gifts by number, so old worlds are untouched.
+
+#### Cryolab window: no empty space beside the text or under the list
+
+[`269d2f1c`](https://github.com/DotairZee/zeetures/commit/269d2f1cf81763f1bd035335fc539b45386110a8)
+
+The right-hand pane has one width (560 px) that its descriptions, rules
+and notes run across, instead of wrapping at 330 px beside an empty
+strip. A recipe's options and How long sit two to a row. The list on the
+left is as tall as the pane, instead of stopping at 330 px above an empty
+corner. A change too long for its line in Waiting for the thaw wraps,
+with its strain beneath it.
+
+#### Health Kit gives lightning's effects and gifts their time left
+
+[`d3f4117a`](https://github.com/DotairZee/zeetures/commit/d3f4117a955f2c5be5e542e7ddb84f8ee51b8b4a)
+
+Each effect and gift lightning has given now shows the time it has left,
+in the same words as the Cryolab's recipes (Quick-footed (59 minutes
+left), Polyglot (forever)), read from Lightning::inForce rather than the
+bare names. Frankenstein's creature and Strange blood run on no clock and
+stand alone. The pointer's description adds when an effect is passed down.
+
+#### Help: one Cryolab topic for the cabinet, the kit and all twelve recipes
+
+[`0c98ee13`](https://github.com/DotairZee/zeetures/commit/0c98ee133c00db6382df9039fe77843fe71aaeed)
+
+"The cryo cabinet" and "Cryolab" merged into one topic (still hidden until
+the Cryolab is unlocked): waking the cabinet, freezing, opening the
+Cryolab, choosing changes, more changes, every recipe with what it does and
+its choices, Assimilation and its options, the strain and the thaw, and
+where its doings are recorded afterwards (Health Kit, life story,
+Chronicles).
+
+Developer aid: the director's "help TOPIC\[|WORDS\]" cue ("help off" closes
+it), sharing OPENC2E_TEST_HELP's code (OpenHelpForTest).
+
+#### Health Kit names each Cryolab recipe with its time left; Cryolab window tidied
+
+[`8d67ab47`](https://github.com/DotairZee/zeetures/commit/8d67ab4750eb72ba67135673efaf5c85793b2269)
+
+The Health Kit lists every recipe a creature carries as "Predator aura
+(59 minutes left)" ("for life", "forever"), its options, pass-down and what
+it does on the pointer, and a creature being turned by Assimilation
+("Being assimilated (2 of 5)", "Assimilated", "Fought off assimilation").
+
+Cryolab window: each chosen change shows its strain; durations in the list
+waiting read mid-line ("an hour"); time left reads minutes under an hour
+and a half, then rounded hours (no more "119 minutes"), as in the Health
+Kit; missing initializers filled in.
+
+#### The Cryolab's doings in the Chronicles: life-story and history lines
+
+[`f298d333`](https://github.com/DotairZee/zeetures/commit/f298d333fdc233e9fbb3c3e60712c670f8c404b8)
+
+A new life-log kind, lifeLogEntry::cryolab ("Cryolab" in the Chronicles
+Kit's History, its words in Details; history only, no status-bar notice),
+written by historyManager::chronicle beside the life-story line for: frozen,
+came out of the cabinet (how long, how thawed, what it woke with), raised
+from the dead, hatched with what its line passes down, a recipe worn off
+(new), a hive joined (now naming whose hive), and Assimilation caught,
+turned through, fought off and cured.
+
+Also: a creature cured because its master's Assimilation was undone no
+longer reads "cured in the cryo cabinet"; a knock-out from the strain of
+its changes or a quick thaw's faint, and lightning's knock-out, are told as
+such in the life story and history instead of "out of energy"; the thaw's
+line is told before the knock-out it causes.
+
+#### The Cryolab's Assimilation recipe: a germ that turns others into the treated creature's breed
+
+[`0e451eaa`](https://github.com/DotairZee/zeetures/commit/0e451eaa4b7673e3b293de3b69b2cf770b98fa09)
+
+A new rule word, carry-germ, gives the treated creature (the master) a
+germ that passes by touch and by sneezes to creatures of any species. A
+creature that catches it changes one body part per pace (tail, arms,
+legs, body, head), drawn as the master's breed through saved per-part
+overrides; once every part has changed, its appearance genes are
+rewritten as the master's breed, so its young are born that breed. From
+its first changed part it serves the master (follow, bring food, guard)
+through the master's scent. Options: pace, spread, who passes it on,
+whether antibodies can fight it off, and whether minds are taken.
+
+The germ lives while the master's recipe is in force; turning waits and
+minds are freed when it ends or the master dies. The Cryolab's Undo on a
+turned creature cures it (looks and genes restored, immune to that germ
+afterward); undoing the recipe on the master cures everyone it turned.
+Saved with the experiment lines; exported creatures leave their record
+behind. Help topic updated; director cues and report aids for testing.
+
+#### The Cryolab's Hive mind recipe: creatures of one hive learn from each other's experience
+
+[`191431ac`](https://github.com/DotairZee/zeetures/commit/191431acc0d07a16e3aed077257143bbf9c5093e)
+
+A creature given Hive mind founds a hive. Whenever a member finishes an
+action on something, the other members learn what it did to its drives as
+if they had done it themselves (a few lessons at a time, news first),
+across the whole world or as far as the member's scent carries. A kiss
+from a member brings another creature in (its own kind, or any kind), and
+passed down, a family becomes one hive. Membership is saved with the world.
+New rule word: hive NAME \[near|world\] \[join kin|any|none\].
+
+#### An imprinted creature keeps closer to the one it imprinted on
+
+[`9d2621af`](https://github.com/DotairZee/zeetures/commit/9d2621af4c6ca74effc2ac29517fcafe993fe123)
+
+The pull toward the one it imprinted on was too weak to show against its
+other wants; it now spends about three times as long within reach of it.
+
+#### The Cryolab's social recipes: Thrall scent, Imprinting, Healer and Guardian
+
+[`5719d44e`](https://github.com/DotairZee/zeetures/commit/5719d44e65ddfe22ca3b2b4277e036e28d71d352)
+
+Four more recipes leave "not yet" in the Cryolab. Thrall scent makes those who
+smell it follow its wearer, bring it food and stand up for it, with the spell
+fading over an hour in its company. Imprinting bonds a creature on waking (or,
+passed down, on hatching) to the first creature it sees or to the hand; it
+follows that one and is lonely apart. A Healer goes to the hurt, ill, young
+and old of every kind, and its comforting touch eases pain and stress and now
+and then cures an illness. A Guardian goes after whoever hurt a baby or child
+of its kind.
+
+The rule language gains "smell S serve emitter \[follow\] \[bring-food\] \[guard\]",
+"tend any-kind", "tend heal", "defend" and "imprint \[first-seen|creature|hand\]".
+Imprints are saved with the world (experiment-imprint) and end with their
+recipe. The director gains "experiment hurt VICTIM BY" for tests, and the help
+describes every recipe.
+
+#### The cryo cabinet takes bodies of any age, and a frozen creature ages all the way
+
+[`d4778185`](https://github.com/DotairZee/zeetures/commit/d47781852d1441b24d1fb574f3840ebb4db4b80f)
+
+Two owner changes to the cryo cabinet (2026-12-11):
+
+- A dead baby, child or adolescent is taken in, to be raised in the
+  Cryolab; the living young are still set down outside with the same
+  status-bar line. A young body rises as Frankenstein's creature at its
+  own life stage and grows up from there (markFrankenstein's keepStage);
+  an older body still rises as an adult, as nature's rising does.
+- The slow clock carries ageing through to its end at a tenth of the
+  pace: c2Creature::tickSlowly runs the life-stage loci and the genome's
+  death signal, so a frozen creature moves on to its next life stage and
+  the senile die of old age in the cabinet. Illness stays held. A stage
+  change stands it again where it was, in the frozen pose and tinge,
+  with a status-bar line; a death leaves a body still frozen there, for
+  the Cryolab to raise, with a life-story line.
+
+Also fixed: a body that died outside kept running its death script while
+it waited in the open cabinet, which lifted it out of the room system
+(attr 0, size 0); raised, it walked through floors. Its death script now
+waits while it is in the cabinet, and riseAgain gives back a living
+creature's attributes and size.
+
+Help topic "The cryo cabinet" and "Cryolab" updated.
+
+#### The Cryolab's first recipes: Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits and Wanderer
+
+[`337b8a1c`](https://github.com/DotairZee/zeetures/commit/337b8a1cfd188680d4f6a48bccaa8613d4ab0502)
+
+A recipe is a set of scent rules that belongs to one creature, given in
+the cryo cabinet and written in at the thaw. The Cryolab window lists the
+twelve recipes in groups of their own (Presence, Habits, Bonds and care);
+the six built now can be chosen with their options, a duration and "Pass
+down to its young", and the rule lines they will write can be shown. The
+other six are shown greyed as "not yet". In force, each can be undone at
+the next thaw, and the Health Kit names them beside lightning's effects.
+
+- Predator aura: others smell danger on it, keep out of its way and grow
+  afraid near it (how strong; every creature, its own kind or other kinds).
+- Calming presence: those near it feel less fear and pain, and the
+  frightened seek it out.
+- Mood contagion: its fear and anger spread to those near it; its good
+  cheer eases their stress and loneliness.
+- Mimicry: it gives off a grendel's, an ettin's or a norn's scent instead
+  of its own.
+- Seasonal habits: a stronger seasonal rhythm, long sleep on winter
+  nights, and huddling with its own kind in the cold.
+- Wanderer: it moves on from wherever it has been lately, and grows bored
+  when it keeps still.
+
+The scent-rule language is read by its own parser (creatures/RuleText),
+shared by pheromones.txt and the recipes. Rule sets owned by one creature
+run beside the file's rules (Pheromones::addRuleSet/removeRuleSet), with
+new words: self, others, kin, strangers and mon:MONIKER; {self} and {kin}
+in scent names, so each owner has scents of its own (dread-K3BX), made as
+the set is added and freed when nothing uses them; conditions spring,
+summer, autumn, winter, others&gt;N, content&gt;X and hurt; negative chem
+amounts; feel, mask and seasonal rules; the own-trail scent (its own
+signature scent); and even-own. The recipes are templates in
+additions/recipes.txt (built in; a player's Additions copy wins) with
+options as {OPTION} values and \[OPTION=CHOICE\] lines (creatures/Recipes).
+
+Experiments keeps recipes, not rules (experiment-recipe lines: moniker,
+key, ticks left, pass-down, options), so a better recipe betters every
+creature that has one. Their clocks run at the creature's rate (a tenth
+while frozen); a lifetime's end at death; forever's rise with it from the
+dead; passed down at conception and hatching as lightning's changes are,
+and to a frozen mother's egg. Changes waiting in the cabinet keep their
+options in the save.
+
+Developer aids: the director's "experiment recipe/unrecipe/give/take/
+recipes/lay" cues and "chem WHO N AMOUNT"; OPENC2E_WATCH_RECIPES=MON,...;
+OPENC2E_TEST_CRYOLAB=recipe:KEY\[:OPTION=CHOICE\]; OPENC2E_TEST_SEASON=S:T
+also sets the time of day; the director's "find" names a creature's
+moniker, stage and sex. Tests: RecipesTest (parser, every choice of every
+recipe for each kind, rule sets making and freeing scents).
+
+#### The Cryolab window: changes for the frozen creature, a toolbar snowflake, and its help
+
+[`2d080af0`](https://github.com/DotairZee/zeetures/commit/2d080af0af0e4591369086b2fd0295d261921d6e)
+
+The Experimentation Chamber's kit (plan, phase 3, with the owner's
+decisions of 2026-12-11), openc2eimgui/CryolabKit.cpp. One window,
+"Cryolab", without tabs, open only while a creature is frozen in the cryo
+cabinet (a click on the frozen cabinet, the toolbar, or the Kits menu) and
+closed when it is let out. On the left, everything lightning can do,
+grouped by what it does (Body, Looks, Mind and feelings, Words and voice,
+Among others, Breeding); on the right, the change chosen, how long it lasts
+(a few minutes, an hour, a game day, a season, a lifetime, forever), "Pass
+down to its young" (unticked unless chosen), a random zap with its result
+shown at once, Repair organs, Raise from the dead for a body, the changes
+waiting for the thaw (each can be taken off), what it has in force with
+Undo, a strain bar, and Thaw slowly and Thaw quickly.
+
+The toolbar has a group of its own to the right of the Ecology Kit once the
+Cryolab is unlocked in the world: a snowflake of our own (art/
+toolbar_snowflake.py, data/toolbar/cryolab.png, built in), greyed out with
+a tooltip saying why until a creature is frozen, and ringed in a pulsing
+ice blue for two minutes after the unlock or until it is used.
+
+Help: "The cryo cabinet" (The world) and "Cryolab" (The kits), hidden from
+the list, the search, links and the arrows until the Cryolab is unlocked
+(a topic's "@hidden-until cryolab" line).
+
+Tested on HandTest copies on ZH-FAM: the window opened by a click on the
+frozen cabinet, changes, a zap and a gift queued with the reader racing,
+then let out by a slow and a quick thaw; the snowflake ringed after the
+unlock. test_openc2e passes.
+
+#### The cryo cabinet freezes a grown creature: a slow clock, changes made at the thaw, thaw shock and strain
+
+[`aa411dd1`](https://github.com/DotairZee/zeetures/commit/aa411dd1c24c8a973d07c9632f72f6cb9e23d90f)
+
+The Experimentation Chamber's cabinet (plan, phase 2, with the owner's
+decisions of 2026-12-11), in creatures/Experiments.{h,cpp}. Once the
+Cryolab is unlocked and the domed lab has power, the hand lets a creature
+go over the open cabinet (2 8 210) and the cabinet takes it into its cabin
+(Agent::beDropped asks Experiments::handDropped first; nothing else ever
+boards it). Adults, the old and the senile go in, alive or a body; babies,
+children, adolescents and youths are set down beside it with a line on the
+status bar ("Pip is a child: the cryo cabinet takes only grown
+creatures."). A click on the cabinet shuts its door and freezes it
+(cryo-chamber.cos's activate 2): it stands facing the viewer, its face
+still and its eyes shut, tinged icy cyan (skeletonInit, tinged and muted),
+and the hand cannot take it out.
+
+While frozen it is paused and held by a slow clock: every tenth world tick
+c2Creature::tickSlowly runs its chemistry, organs and age; the brain organ
+takes one step in ten; lightning's clocks run at a tenth (setTimeScale, set
+again at load); its mind waits, and a pregnancy is held where it was. Sight,
+hearing, scents and trails, illness, heavy metals and radiation, kinds,
+relationships, mating, weather, crowding and lightning strikes all pass it
+by. The reader (2 3 302) shows its kind (norn, ettin or grendel) and its
+heart trace races while a change is added.
+
+Changes wait in a list and are made as it comes out (Demolition Man
+rules): any lightning effect or gift for a chosen time, a random zap rolled
+at once at nature's odds (Lightning::rollBolt), organs mended, an effect
+undone, and a body raised as Frankenstein's creature first, once out of the
+cabinet. A slow thaw is safe and takes half a minute more; a quick one is a
+pain to the heart, a faint half the time, and an ache for five minutes that
+a sauna seat cuts to a third. Each change strains the frozen body (15, a
+gift 20, a raising 35, repairs 25, an undo 5, a quick thaw 20 more); 60 or
+more knocks it out when it wakes, for up to two minutes. It stays cyan for
+a minute after, longer after a stay of more than a game day (up to ten
+minutes), and shivers half as long. Life-story lines say what was done
+(a new story kind).
+
+Pass-down: a change given with "pass down to its young" goes to every
+child conceived after (MATE, insemination, a lone egg, NEW: GENE for the
+splicer and the Metamorph Device) and is given again when it hatches (NEW:
+CREA), so it carries on every generation; one made to a pregnant creature
+goes to her egg as well.
+
+Saved as experiment-pod, experiment-change, experiment-after and
+experiment-unborn; a world saved mid-freeze loads with the creature frozen
+in the cabinet again. Also fixed: Giant and Tiny chosen from the catalogue
+could come out the other way round (the order a call's arguments are
+worked out in).
+
+Developer aids: director cues "experiment put \[WHO\]", "bring WHO \[X \[Y\]\]",
+"close", "add KEY \[DURATION\] \[inherit\]", "zap", "raise", "repair", "undo
+KEY", "thaw quick|slow", "inseminate MUM DAD" and "status \[WHO\]".
+
+Tested on HandTest copies on ZH-FAM: a child refused and set down; an adult
+taken in with the hand, shut, frozen and refused to the hand; its ticks ran
+at a tenth of a free adult's over 300 and 28,000 world ticks; a save while
+frozen loaded frozen with its changes; quick and slow thaws, a knock-out at
+strain 95, the sauna easing the ache; no power refused; a body raised as
+Frankenstein's creature at the thaw; undo; a pregnancy held, and a change
+passed down to the egg she laid after. test_openc2e passes; Home loads with
+every creature and egg.
+
+#### The Cryolab unlocks: 25 two-creature splices or the first Frankenstein's creature, per world
+
+[`2f322301`](https://github.com/DotairZee/zeetures/commit/2f3223010a263024ea9030c440ff311a3f2e0f57)
+
+The Experimentation Chamber's unlock (plan, phase 1, with the owner's
+decisions of 2026-12-11), in creatures/Experiments.{h,cpp}. Each world
+counts its two-creature gene-lab splices (NEW: GENE crossing two creatures'
+genomes, run by the splicer's console 2 2 21; a one-pod copy and the
+Metamorph Device do not count). The 25th, or the first body to rise as
+Frankenstein's creature, unlocks the Cryolab in that world for good: if the
+domed lab has no power, the generator (3 10 11) is started through its own
+script, so the lab's machines and the splicer's console follow; the cryo
+cabinet (2 8 210) is woken with its activate 1 (it lights up and opens, and
+is woken again at each load once unlocked); the view swings to it; and a
+status-bar notice and a line in the world's history say so ("Unlocked: The
+Cryolab", a new kind of notice that goes to the place when clicked, with its
+own switch in Preferences &gt; Notices). The toolbar's highlight is left for
+the kit (Experiments::takeHighlightRequest).
+
+A world loaded for the first time with this has its count taken from its
+records (creatures spliced from two, and spliced eggs not yet hatched; the
+splicer could not splice before 0.14.1) and unlocks at once if it already
+had 25 or a Frankenstein's creature (owner: "if requirements have already
+been met in a world prior to this install, then the Cryolab will
+automatically be activated"). Saved as "experiment-splices N" and
+"experiment-unlocked REASON TICK"; another world starts locked.
+
+The cabinet's splice counter (2 3 303, cryo-chamber.cos) is posed after the
+Additions at each load and whenever the count changes: the count up to 25,
+26 once unlocked, 27 (dark) while the lab has no power.
+
+Developer aids: OPENC2E_TEST_EXPERIMENT=unlock (tick 30) or splices:N (at
+load), OPENC2E_WATCH_EXPERIMENT (and a look at the lab 30 s after it
+unlocks); director cues "experiment splices N|unlock|status", "lightning KEY
+\[DURATION\] \[inherit\]" on the chosen creature with "lightning undo KEY",
+"bolt", "raise", "list" and "scale F", "select pregnant" and "die oldage".
+
+Tested on Home copies: a real two-creature splice raised the count (24 to
+25) and unlocked it, the power, cabinet, counter and view checked half a
+minute later; a one-pod copy after it was not counted; a rise with the
+lab's power off unlocked it and turned the power on; the unlock and count
+kept through a reload (counter 26, cabinet open); fresh copies stayed
+locked; worlds without a record were seeded (a pending spliced egg: 1) or
+unlocked (a risen creature). check_saves.py: Home loads 100/100 creatures,
+56/56 eggs.
+
+#### Lightning can be chosen: a catalogue, durations, several gifts, undo, a random bolt; Green thumb doubles plants' pace
+
+[`458c1340`](https://github.com/DotairZee/zeetures/commit/458c13402453c7750ffc28083ab94ba84f93c486)
+
+For the Experimentation Chamber's Cryolab (plan, phase 0).
+Lightning::catalogue() lists everything lightning does, each with a key, a
+name for the player and one line: 13 effects that happen once, 20 that last
+(giant and tiny, squeaky and croaky, apart), the 12 gifts, and Frankenstein's
+creature. Lightning::apply(creature, key, duration, inherit) gives any of
+them, or refuses with the reason (not ill, not carrying an egg, knows no
+words yet); undo() takes one in force away (lasting effects, gifts, Strange
+blood, Frankenstein's state); bolt() strikes once at nature's odds (a gift
+3%, else something strange 12%, else only the jolt) and returns what it
+gave; raise() raises a body as Frankenstein's creature whatever nature's
+odds, the other-sex rule, how long it has lain or old age; inForce() lists
+what a creature carries. Nature's strikes run through the same code.
+
+Durations: nature's, a few minutes, an hour, a game day, a season, a
+lifetime (ends at its death) and forever (kept when it rises from the dead;
+each carries a pass-down mark for inheritance, which comes later). Timers
+now count down rather than hold an end tick, at a rate per creature
+(setTimeScale: the Cryolab will run a frozen creature's clocks at about a
+tenth). Several gifts may run at once (nature still gives one at a time).
+Saved as before, with -1 and -2 for a lifetime and forever and an optional
+"inherit"; Ageless is saved as "ageless" now ("frozen" is still read, so old
+worlds keep it, and frozen is free for the Cryolab).
+
+Green thumb (owner, 2026-12-11: "100% faster"): plants within 200 px of the
+creature run their own timers twice as fast, so they grow and bud their
+fruit at double pace; before, it nudged a nearby plant's timer once in 30 s.
+Headless check, three fruit bushes of one kind over 300 s with their fruit
+cleared each second: 18 budded by the one beside a Green-thumbed norn, 9
+and 9 by the others.
+
+A creature raised after dying of old age loses its old-age mark.
+Developer aids: OPENC2E_TEST_LIGHTNING=KEY\[:DURATION\], undo:KEY, bolt, and
+every (each in the catalogue given in turn, then each in force undone).
+Tested on Home copies: every entry applied (heal and overdue when ill or
+carrying an egg), times, forever lines and the old "frozen" key through
+save and reload; test_openc2e LightningTest.
+
+#### Domed lab: the cryo reader traces the real creatures, a splice counter, checkered fog
+
+[`a621d97c`](https://github.com/DotairZee/zeetures/commit/a621d97c795c7443694f3d47e3e37294465e75ca)
+
+The reader on the lab's green monitor (2 3 302, zcrt) now shows outlines
+traced from the game's own creatures facing the viewer: Hebe for norns,
+Worker for ettins, Bulbous for grendels. Since those come from the
+player's game, zcrt is made art (art/cryo_reader.py, port
+madeart/cryo_reader.cpp, compare_made max diff 0): each body put together
+from its parts' front pictures by the ATT joints, shrunk to the screen,
+drawn as a green phosphor outline with the creature's own shading, over
+our own screen and heart monitor (art/sprites/zcrb.png, 24 frames, from
+art/cryo_cabinet.py). The change effects (scan line, a part flashing,
+static and torn rows, ripple, flash) are drawn on top; picture numbering
+is unchanged. The old made-up outlines and zcrt.png are gone.
+
+The cabinet's small upper-right screen gets a splice counter (2 3 303,
+zcrc, 16 x 11, plane 1465): poses 0-25 the count of two-creature splices
+with a bar toward 25, 26 unlocked (a snowflake), 27 off. The engine's
+contract is in cryo-chamber.cos's header.
+
+The dry-ice fog (zcrf) has no partial transparency: its thin parts are
+checkered, as Creatures 2's own sprites fake translucency.
+
+#### Domed lab: the cryo cabinet, its dry-ice fog and its monitor reader
+
+[`845a331f`](https://github.com/DotairZee/zeetures/commit/845a331f3ef1e9f555f6755e2f5996e7e0653841)
+
+The experimentation chamber's pod (owner, 2026-12-11: the cryo cabinet,
+style 4 of the second mock-up round) stands on the lab floor right of the
+glass lift (2 8 210, x 4355-4434, plinth on y 1544), scenery for now with
+its animations; the chamber itself comes later. additions/cryo-chamber.cos,
+made anew each load:
+- The lab's gauge clock (3 10 10) and thermometer (3 10 9) behind it are
+  removed (the generator's messages to them go nowhere), and zdwp covers the
+  wall clutter painted there (2 3 301, plane 1).
+- The cabinet is a vehicle of two layers (zcry, 22 pictures): the inside at
+  plane 1410 and the front with the door at 1460, both behind passing
+  creatures, with CABP 1430 between them for a creature shown inside later.
+  Opening: screen on, seals light, bolts slide back, the door unseals and
+  swings open on its left hinges while the inside lights flicker on.
+  Freezing: the door swings shut and seals, frost spreads over the window,
+  the inside glows cyan; frozen it shimmers. Thawing reverses the frost and
+  puts the lights out; deactivated while open, it shuts again.
+- Dry-ice fog (2 3 300, zcrf, 16 pictures, plane 1700) rolls out along the
+  floor from its base when it freezes, churns, thins away and removes
+  itself.
+- The reader (2 3 302, zcrt, 64 pictures, plane 1) is laid exactly over the
+  screen of the lab's green monitor (3 10 8): idle, or the frozen creature's
+  outline (our own norn-, ettin- and grendel-like outlines) with a heart
+  monitor, a slow beat while frozen and racing with a scan line, flashing
+  parts, static and a ripple while a change is made.
+- Developer aid until the chamber is built: activate 1 opens the cabinet,
+  activate 2 freezes it, deactivate thaws it; the reader's activate 1 steps
+  through idle and the three kinds, activate 2 shows a change. Each event
+  script leaves ACTV so the next wanted event runs (C2 skips a compound
+  object's event equal to its ACTV).
+Art from art/cryo_cabinet.py (drawn procedurally from scratch through
+Antigravity's CLI from our brief; checked and placed by us).
+
+#### Domed lab: plain copper wall over the clutter behind the cryo cabinet
+
+[`661543a5`](https://github.com/DotairZee/zeetures/commit/661543a5c48497e5c06966825a45be0755981386)
+
+New made art zdwp (art/dome_wall_patch.py, port madeart/dome_wall_patch.cpp,
+compare_made max diff 0): 93 x 191 at 4348,1352, painting out the gauge,
+pinned paper, glass tube and flask, wooden stand with its clipboard, and
+their shadows that the background paints on the dome's back wall between
+the central column and the right-hand arch (owner, 2026-12-11, circled).
+Each row takes the wall's own color just left of them (x 4340-4347, so the
+panel seams run through), brightened toward the right under the lamp over
+the first 48 rows, darkened a little against the arch, with the fine grain
+of the clean wall at x 4320-4339 laid over it. Integer arithmetic only, so
+the C++ port matches the recipe to the pixel. Made from the player's own
+background; nothing of the game's is committed.
 
 ## Version 0.73.0
 
