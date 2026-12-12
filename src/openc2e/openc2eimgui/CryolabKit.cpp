@@ -80,20 +80,28 @@ std::string s_said; // the last answer (a zap's roll, a refusal), shown under th
 ImVec4 s_saidColor;
 
 const ImVec4 GOOD(0.55f, 0.85f, 0.55f, 1), BAD(0.95f, 0.55f, 0.45f, 1), ICE(0.62f, 0.90f, 1.0f, 1);
-// The right-hand pane is only as wide as the widest thing in it that cannot
-// wrap, and all its text wraps at that width (owner, 2026-12-11: "just make
-// it shrink to fit horizontally, but prioritize word wrap wherever possible.
-// most options do not need the window to be wider than the border of the
-// 'Repair organs (19 damaged)' button"; it was 560 px wide on every page).
-// That is the row of More changes' buttons, How long, "Pass down to its
-// young" or the button under them, on every page, so moving through the
-// list does not make the window jump; a recipe's own choices widen it only
-// if one is wider still. Choices sit side by side only where both fit. The
-// list on the left is as tall as the pane was last frame, so neither leaves
-// an empty space below it, and the pane takes in the width of the lines
-// above them, so none is left beside it either (2026-12-11: "too much empty
-// space").
+// The right-hand pane is PANE_MIN wide, or as wide as the widest thing in it
+// that cannot wrap if that is wider, and all its text wraps at that width
+// (owner, 2026-12-11: "just make it shrink to fit horizontally, but
+// prioritize word wrap wherever possible"; it was 560 px wide on every page).
+// Fitted to the widest piece alone (about 276 px), the recipes' pages grew
+// into long columns, Assimilation's window 755 px tall (owner, 2026-12-12:
+// "find a height and width for the Cryolab window that is a happy medium
+// between the before and after--as there are several of the options that
+// now take up way too much space vertically"). Measured on all 20 pages,
+// 420 px is the middle way: the window 674 px wide (560: 814, fitted: 530),
+// Assimilation 650 px tall (535, 755), the other recipes 480-552 (437-473,
+// 546-634); the pages that are not recipes are held at 430 by the list.
+// The widest pieces that cannot wrap are the row of More changes' buttons,
+// How long, "Pass down to its young" or the button under them, counted on
+// every page, so moving through the list does not make the window jump; a
+// recipe's own choices widen it only if one is wider still. Choices sit
+// side by side only where both fit. The list on the left is as tall as the
+// pane was last frame, so neither leaves an empty space below it, and the
+// pane takes in the width of the lines above them, so none is left beside
+// it either (2026-12-11: "too much empty space").
 const float OPTION = 150.0f; // (a choice's box; its label beside it)
+const float PANE_MIN = 420.0f;
 float s_pane = 300.0f; // the pane's width this frame
 float s_paneLeft = 0.0f; // its left edge (screen x)
 float s_paneHeight = 0.0f;
@@ -650,7 +658,7 @@ void DrawCryolabKit() {
 		drawList(dead && !raising);
 		ImGui::TableNextColumn();
 		s_paneLeft = ImGui::GetCursorScreenPos().x;
-		s_pane = std::max(fitPane(who.get(), dead), std::ceil(aboveRight - s_paneLeft));
+		s_pane = std::max({PANE_MIN, fitPane(who.get(), dead), std::ceil(aboveRight - s_paneLeft)});
 		ImGui::BeginGroup();
 		ImGui::Dummy(ImVec2(s_pane, 0)); // (the pane's width, whatever it holds)
 		drawChosen(who.get(), dead && !raising, frozen);
