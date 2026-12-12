@@ -58,3 +58,15 @@ enum 3 10 2 plne 8990 next
 * the tall pillar) was at plane 2000, in front of creatures walking past
 * (owner, 2026-11-19); now 1400, behind them.
 enum 2 2 21 plne 1400 next
+*
+* The chute under the lab that the splicer's eggs come out of (3 10 7, the
+* bellows-like dispenser at 6265,2088, below the console) stretches down to
+* push each new egg out. The egg is made at its top (2 5 3 at 6300-6310,
+* 2090, plane 2 in C2's script) and drops to the floor at 2185 when the
+* dispenser has opened; the dispenser was at plane 0, so the egg was drawn
+* on top of it the whole way (owner's screencast, 2026-12-11: "it needs to
+* instead be behind it"). Now at 3, just in front of the eggs, still behind
+* creatures (1500) and everything else there. The egg machine's and the
+* Metamorph Device's eggs (also plane 2, at the same spot) come out from
+* behind it too.
+enum 3 10 7 plne 3 next
