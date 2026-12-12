@@ -18,6 +18,7 @@
  */
 
 #include "imageManager.h"
+#include "common/devenv.h"
 
 #include "madeart/MadeArt.h"
 #include <cmath>
@@ -220,6 +221,16 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 		throw Exception("Don't know how to load sprites for current engine type");
 	}
 
+	// developer aid (performance, 2026-12-12): with OPENC2E_WATCH_IMAGE_LOADS,
+	// each name loaded (or looked for and missing) more than once is printed
+	// at its 2nd, 10th, 100th and 1000th time: a picture nobody keeps is
+	// read from disk again each time it is asked for
+	if (static const bool watch = devenv("OPENC2E_WATCH_IMAGE_LOADS") != nullptr; watch) {
+		static std::map<std::string, int> loads;
+		int n = ++loads[name];
+		if (n == 2 || n == 10 || n == 100 || n == 1000)
+			fmt::print("* IMAGE LOADS {} {} times{}\n", name, n, img ? "" : " (missing)");
+	}
 	if (img) {
 		images[name] = img;
 	} else {
