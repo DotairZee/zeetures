@@ -15,6 +15,7 @@
 #include "historyManager.h"
 #include "creatures/Disease.h"
 #include "creatures/Lightning.h"
+#include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
 #include "creatures/Recipes.h"
 #include "creatures/CreatureAgent.h"
@@ -368,13 +369,36 @@ void DrawHealthKit() {
 	// the pointer on a name says what it does (owner, 2026-11-26)
 	if (Agent* a = KitCreatureAgent()) {
 		std::vector<std::string> names = Lightning::statusOf(a);
-		// and the Cryolab's recipes it has, named the same way (Experiments.h)
+		// and the Cryolab's recipes it has, named the same way with the time
+		// each has left (Experiments.h; at the creature's own pace: a tenth
+		// while it is frozen), and its options and what it does on the pointer
 		std::vector<std::string> about(names.size());
 		for (auto& r : Experiments::recipesOf(a)) {
-			names.push_back(r.name);
+			std::string left;
+			if (r.ticksLeft == Lightning::LIFETIME)
+				left = "for life";
+			else if (r.ticksLeft == Lightning::FOREVER)
+				left = "forever";
+			else {
+				long minutes = std::max(0L, r.ticksLeft) / 600; // (ten ticks a second)
+				// (as the Cryolab's In force list words it)
+				left = minutes < 1		? "under a minute left"
+					   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
+									  : fmt::format("{} hours left", (minutes + 30) / 60);
+			}
+			names.push_back(r.name + " (" + left + ")");
 			const Recipes::Recipe* rec = Recipes::find(r.key);
-			std::string o = rec ? Recipes::describe(*rec, Recipes::readChosen(r.options)) : std::string();
-			about.push_back((rec ? rec->about : std::string()) + (o.empty() ? "" : " (" + o + ".)"));
+			std::string title = Experiments::recipeTitle(r.key, r.options);
+			about.push_back("A Cryolab recipe: " + title + (r.inherit ? ", passed down" : "") + ". " + (rec ? rec->about : std::string()));
+		}
+		// being turned by another's Assimilation (Assimilation.h)
+		if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature()) {
+			std::string mon = world.history->findMoniker(ca->getCreature()->getGenome());
+			Assimilation::Info info;
+			if (Assimilation::infoOf(mon, &info)) {
+				names.push_back(info.turned ? "Assimilated" : info.stopped ? "Fought off assimilation" : fmt::format("Being assimilated ({} of {})", info.done, info.order.size()));
+				about.push_back(Assimilation::describe(mon) + ". The Cryolab's undo cures it.");
+			}
 		}
 		if (!names.empty()) {
 			ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 214, 102, 255));

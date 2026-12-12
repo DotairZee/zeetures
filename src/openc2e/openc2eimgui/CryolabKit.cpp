@@ -24,6 +24,7 @@
 #include "historyManager.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
@@ -212,7 +213,8 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 	KitHeading(r.name.c_str());
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
 	ImGui::TextUnformatted(r.about.c_str());
-	ImGui::TextDisabled("A recipe: rules of its own.");
+	// (and what it adds to the strain, as the list waiting shows it)
+	ImGui::TextDisabled("A recipe: rules of its own. Strain %d.", r.strain);
 	ImGui::PopTextWrapPos();
 	if (r.later) {
 		ImGui::TextColored(ICE, "Not ready yet.");
@@ -273,7 +275,11 @@ void drawChosen(Agent* who, bool dead, bool canChange) {
 	KitHeading(e->name);
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
 	ImGui::TextUnformatted(e->description);
-	ImGui::TextDisabled("%s.", kindWord(e->kind));
+	{
+		Experiments::Change c;
+		c.key = e->key;
+		ImGui::TextDisabled("%s. Strain %d.", kindWord(e->kind), Experiments::changeStrain(c));
+	}
 	ImGui::PopTextWrapPos();
 	const bool lasts = e->kind != Lightning::Kind::INSTANT;
 	if (lasts)
@@ -299,12 +305,12 @@ void drawExtras(Agent* who, bool dead, bool canChange) {
 		ImGui::BeginDisabled();
 	if (dead) {
 		if (ImGui::Button("Raise from the dead"))
-			add({Experiments::ChangeKind::RAISE, "", 0, false}, "It will be raised as Frankenstein's creature when it is let out.");
+			add({Experiments::ChangeKind::RAISE, "", 0, false, ""}, "It will be raised as Frankenstein's creature when it is let out.");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Raised once it is out of the cabinet: alive again, a new creature that does not die of old age, until it meets its match.");
 	} else {
 		if (ImGui::Button("Random zap")) {
-			Experiments::Change c{Experiments::ChangeKind::ZAP, Lightning::rollBolt(who), 0, false};
+			Experiments::Change c{Experiments::ChangeKind::ZAP, Lightning::rollBolt(who), 0, false, ""};
 			const Lightning::EffectInfo* z = c.key.empty() ? nullptr : Lightning::findEffect(c.key);
 			add(c, z ? fmt::format("The zap came up: {}. {}", z->name, z->description) : std::string("The zap came up: only the jolt."));
 		}
@@ -314,7 +320,7 @@ void drawExtras(Agent* who, bool dead, bool canChange) {
 		int damaged = Experiments::damagedOrgans(who);
 		std::string mend = damaged ? fmt::format("Repair organs ({} damaged)", damaged) : std::string("Repair organs");
 		if (ImGui::Button(mend.c_str()))
-			add({Experiments::ChangeKind::REPAIR, "", 0, false}, "Its organs will be mended at the thaw.");
+			add({Experiments::ChangeKind::REPAIR, "", 0, false, ""}, "Its organs will be mended at the thaw.");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Every damaged organ made whole again: hard on a frozen body.");
 	}
@@ -351,8 +357,12 @@ void drawQueue(bool canChange) {
 			ImGui::EndDisabled();
 		ImGui::SameLine();
 		std::string line = Experiments::changeName(c);
-		if ((c.kind == Experiments::ChangeKind::LIGHTNING || c.kind == Experiments::ChangeKind::RECIPE) && c.ticks != 0)
-			line += ", " + spanWords(c.ticks);
+		if ((c.kind == Experiments::ChangeKind::LIGHTNING || c.kind == Experiments::ChangeKind::RECIPE) && c.ticks != 0) {
+			std::string span = spanWords(c.ticks);
+			if (!span.empty())
+				span[0] = (char)std::tolower((unsigned char)span[0]); // (mid-line: "an hour")
+			line += ", " + span;
+		}
 		if (c.inherit)
 			line += ", passed down";
 		ImGui::Text("%s", line.c_str());
@@ -393,8 +403,16 @@ void drawInForce(Agent* who, bool canChange) {
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
 	}
+	// (as the Health Kit words it: minutes under an hour and a half, then hours)
 	auto leftWords = [](long ticks) {
-		return ticks == Lightning::LIFETIME ? std::string("for life") : ticks == Lightning::FOREVER ? std::string("forever") : frozenWords((unsigned int)std::max(0L, ticks)) + " left";
+		if (ticks == Lightning::LIFETIME)
+			return std::string("for life");
+		if (ticks == Lightning::FOREVER)
+			return std::string("forever");
+		long minutes = std::max(0L, ticks) / 600;
+		return minutes < 1 ? std::string("under a minute left")
+			   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
+							  : fmt::format("{} hours left", (minutes + 30) / 60);
 	};
 	for (auto& r : recipes) {
 		ImGui::PushID(("recipe:" + r.key).c_str());
@@ -427,7 +445,7 @@ void drawInForce(Agent* who, bool canChange) {
 		if (!canChange || undoing)
 			ImGui::BeginDisabled();
 		if (ImGui::SmallButton("Undo"))
-			add({Experiments::ChangeKind::UNDO, f.key, 0, false}, f.name + " will be taken away at the thaw.");
+			add({Experiments::ChangeKind::UNDO, f.key, 0, false, ""}, f.name + " will be taken away at the thaw.");
 		if (!canChange || undoing)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
