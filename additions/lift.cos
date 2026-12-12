@@ -11,8 +11,9 @@
 * 1756. Like the game's lifts, activate 1 takes it down a stop and activate
 * 2 up a stop, gathering the creatures inside on the way and setting them
 * down on arrival. A caller (2 2 216-218, sprite zlbt) at each stop brings it
-* there. OV00 the stop it is at (or left), OV01 the stop it is going to, OV02
-* 1 while moving.
+* there (or, while the pod is busy, keeps the call until it is free, as the
+* game's call buttons do). OV00 the stop it is at (or left), OV01 the stop it
+* is going to, OV02 its state (below), OV06-OV08 a call waiting at stops 0-2.
 * The pod is four parts on one sprite: 1 the far glass (plane 1399) and 0
 * the floor (1400), behind creatures; riders are drawn at 1401 (CABP, which
 * openc2e allows in C2 for this; a C2 vehicle's riders are otherwise drawn
@@ -76,12 +77,14 @@ cabn 6 16 84 102
 setv attr 4
 bhvr 0 0
 setv ov00 1 setv ov01 1 setv ov02 0 setv ov03 0 setv ov04 5 setv ov05 0
+setv ov06 0 setv ov07 0 setv ov08 0 setv ov09 0
 mvto 4248 1637
 tick 1
 slow
 
 * OV02 the state: 0 waiting with its doors open, 1 closing its doors, 2
-* moving, 3 opening its doors. OV04 the doors' picture, 0 closed to 5 open.
+* moving, 3 opening its doors, 4 at rest after a ride (doors open). OV04
+* the doors' picture, 0 closed to 5 open.
 * A trip: the doors slide shut (5 ticks), the creatures inside are gathered
 * (gpas), the pod rides, the doors slide open and the riders are set down
 * (dpas).
@@ -132,14 +135,53 @@ scrp 3 2 141 9
   endi
   setv var9 ov05
   enum 2 1 145 part 0 pose var9 next
+  * a call from the stop it stands at, free or at rest there, is answered:
+  * that caller goes dark
+  setv var8 0
+  doif ov02 eq 0 setv var8 1 endi
+  doif ov02 eq 4 setv var8 1 endi
+  doif var8 eq 1
+    doif ov00 eq 0 doif ov06 ne 0 setv ov06 0 enum 2 2 216 pose 0 next endi endi
+    doif ov00 eq 1 doif ov07 ne 0 setv ov07 0 enum 2 2 217 pose 0 next endi endi
+    doif ov00 eq 2 doif ov08 ne 0 setv ov08 0 enum 2 2 218 pose 0 next endi endi
+  endi
   doif ov02 eq 3
     addv ov04 1
     doif ov04 ge 5
       setv ov04 5
       dpas
-      setv ov02 0 part 3 pose 0
+      setv ov02 4 setv ov09 15 part 3 pose 0
     endi
     part 2 pose ov04
+    stop
+  endi
+  * at rest after a ride (owner, 2026-12-11), as the game's lifts rest 15
+  * ticks after arriving (script-patches.txt): neither a creature nor a
+  * caller can send it off yet, so those let out can step off and those
+  * waiting can step on, and a creature already in the pod does not send it
+  * off again the moment it opens. OV09 the ticks left.
+  doif ov02 eq 4
+    subv ov09 1
+    doif ov09 le 0 setv ov02 0 endi
+    stop
+  endi
+  * free: off to the nearest stop with a caller waiting (OV06-OV08, stops 0
+  * to 2), as the game's lifts answer their nearest lit call button
+  doif ov02 eq 0
+    setv var5 9
+    doif ov00 eq 0
+      doif ov08 ne 0 setv var5 2 endi
+      doif ov07 ne 0 setv var5 1 endi
+    endi
+    doif ov00 eq 1
+      doif ov08 ne 0 setv var5 2 endi
+      doif ov06 ne 0 setv var5 0 endi
+    endi
+    doif ov00 eq 2
+      doif ov06 ne 0 setv var5 0 endi
+      doif ov07 ne 0 setv var5 1 endi
+    endi
+    doif var5 lt 3 setv ov01 var5 setv ov02 1 snde ding endi
     stop
   endi
   doif ov02 eq 1
@@ -180,36 +222,42 @@ scrp 3 2 141 9
   endi
 endm
 
-* the callers: each brings the lift to its own stop
+* the callers: each brings the lift to its own stop. Like the game's call
+* buttons, a press while the pod is busy (riding, or at rest after a ride)
+* is kept: the caller stays lit until the pod comes, and the pod answers the
+* nearest waiting call once it is free (the timer above; OV06-OV08, one a
+* stop). A press made while the pod waited at that stop only flashed. They
+* were dropped before, and creatures pressing them while another rode were
+* left waiting (owner, 2026-12-11).
 scrp 2 2 216 1
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 0 setv ov01 0 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 0 setv var0 1 endi endi doif var0 eq 0 setv ov06 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 scrp 2 2 216 2
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 0 setv ov01 0 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 0 setv var0 1 endi endi doif var0 eq 0 setv ov06 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 scrp 2 2 217 1
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 1 setv ov01 1 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 1 setv var0 1 endi endi doif var0 eq 0 setv ov07 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 scrp 2 2 217 2
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 1 setv ov01 1 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 1 setv var0 1 endi endi doif var0 eq 0 setv ov07 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 scrp 2 2 218 1
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 2 setv ov01 2 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 2 setv var0 1 endi endi doif var0 eq 0 setv ov08 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 scrp 2 2 218 2
-  pose 1 snde ding
-  enum 3 2 141 doif ov02 eq 0 doif ov00 ne 2 setv ov01 2 setv ov02 1 endi endi next
-  part 0 wait 30 pose 0 setv actv 0
+  snde ding setv var0 0
+  enum 3 2 141 doif ov02 eq 0 doif ov00 eq 2 setv var0 1 endi endi doif var0 eq 0 setv ov08 1 endi next
+  pose 1 doif var0 eq 1 wait 30 pose 0 endi setv actv 0
 endm
 
 * The iris at the top of the shaft (art/iris.py, sprite zlir):

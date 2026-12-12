@@ -3839,7 +3839,7 @@ class HomeostatMind : public CreatureMind {
 				if (sa.category == prm.buttonCategory && sa.reachable && sa.activatable && std::fabs(sa.y - p.y) < prm.sameLevel)
 					button = &sa;
 			}
-			bool liftHere = lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+			bool liftHere = liftAtHand(p, lift); // (else it is called)
 			if (std::fabs(dxTo(p, l.x)) > prm.atPlace) {
 				int dir = dxTo(p, l.x) < 0 ? 10 : 11;
 				if (isBlocked(p, dir) || wallAhead(p, dir) || waterAhead(p, dir))
@@ -5465,7 +5465,7 @@ class HomeostatMind : public CreatureMind {
 						c.chain = true;
 						out.push_back(c);
 					}
-				} else {
+				} else if (liftAtHand(p, frontier)) {
 					// try what it does, either way
 					for (int decision : {1, 2}) {
 						Candidate c{prm.liftCategory, decision, 0, w * 0.6f, 0, 0};
@@ -5473,6 +5473,18 @@ class HomeostatMind : public CreatureMind {
 						c.chain = true;
 						out.push_back(c);
 					}
+				} else {
+					// at another stop (out of reach): call it, as for a ride
+					// (addFloorChange; owner, 2026-12-11, see liftAtHand)
+					for (auto& sa : p.visible)
+						if (sa.category == prm.buttonCategory && sa.reachable && sa.activatable && std::fabs(sa.y - p.y) < prm.sameLevel && !dudButtonAt(p) &&
+							!isFutile(p, prm.buttonCategory, 1)) {
+							Candidate c{prm.buttonCategory, 1, sa.distance, w * 0.6f, 0, 0};
+							c.score = c.want;
+							c.chain = true;
+							out.push_back(c);
+							break;
+						}
 				}
 				for (size_t i = before; i < out.size(); i++)
 					out[i].place = "explore";
@@ -6101,7 +6113,7 @@ class HomeostatMind : public CreatureMind {
 		// lands far from the target
 		if (aimed && link && lift && !knownLiftAt(lift->x, p.y) && liftCost + prm.floorChangeDistance < linkCost)
 			link = nullptr;
-		bool liftHere = lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+		bool liftHere = liftAtHand(p, lift); // (else it is called)
 		if (link) {
 			if (std::fabs(dxTo(p, link->x)) > prm.atPlace)
 				walkTo(link->x);
@@ -6125,6 +6137,29 @@ class HomeostatMind : public CreatureMind {
 			out.back().blindPress = true;
 		}
 	}
+	// A lift it can work from where it stands: beside it, and within its
+	// reach (its picture overlapping the creature's height, no wall between;
+	// CreatureAI's `reachable`), as working one needs (the world's activate
+	// scripts first walk the creature until it touches the object). This
+	// used to be "its middle within sameLevel of the creature's", but the lab
+	// lift's two platform stops are only 119 px apart (y 1739 and 1858), so
+	// creatures on the right platform took the pod waiting at the left one,
+	// just below their feet, for theirs: they tried to work it, could not
+	// reach it, and stood in the shaft for minutes instead of calling it,
+	// while only creatures at its own stop rode it (owner, 2026-12-11: "seems
+	// to only take one creature at a time"). In a 2.5-minute Full copy 29 of
+	// 41 creature activations of the pod were from the floor above it, and
+	// none of the 63 on the world's own lifts were out of reach, so for them
+	// this changes nothing; the starving last resort (lift->reachable)
+	// already judged a lift this way. (OPENC2E_LIFT_BY_LEVEL: the old test,
+	// to compare)
+	bool liftAtHand(const MindPerception& p, const SeenAgent* lift) const {
+		static const bool byLevel = devenv("OPENC2E_LIFT_BY_LEVEL") != nullptr;
+		if (byLevel)
+			return lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+		return lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && lift->reachable;
+	}
+
 	// a ride learned from this lift (at this x, from this floor)
 	bool knownLiftAt(float x, float y) const {
 		for (auto& l : links)
