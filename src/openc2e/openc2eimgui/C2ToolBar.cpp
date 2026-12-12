@@ -2736,6 +2736,15 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip(tip(mode));
 			}
+			// babies drawn more vivid (SkeletalCreature.h NewbornsVivid;
+			// owner, 2026-12-12: an option, on by default)
+			{
+				bool vivid = NewbornsVivid();
+				if (ImGui::Checkbox("Newborns have more vibrant colours", &vivid))
+					SetNewbornsVivid(vivid);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Babies are drawn with richer colours, twice as saturated, until they grow into children.\nUntick to draw them in their breed's own colours.");
+			}
 			// the hand (PointerAgent.h HandTouchesSelectedOnly; a playtester,
 			// 2026-12-10)
 			ImGui::SeparatorText("The hand");

@@ -804,11 +804,12 @@ void SkeletalCreature::skeletonInit() {
 		// needed"): their pictures' colours are pushed away from grey by
 		// 1.0 (twice as saturated), the reverse of the old's grey above.
 		// OPENC2E_BABY_VIVID=s sets another strength (0 turns it off).
+		// Preferences > Creatures turns it off and on (NewbornsVivid).
 		static const float babyVivid = [] {
 			const char* e = devenv("OPENC2E_BABY_VIVID");
 			return e ? (float)atof(e) : 1.0f;
 		}();
-		if (babyVivid > 0.0f && creature->getStage() == 0)
+		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
 			images[i] = world.gallery->muted(images[i], -babyVivid, 0.0f);
 		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 		// while, glowing (pale and shining) for a night, or Frankenstein's
@@ -829,6 +830,26 @@ void SkeletalCreature::skeletonInit() {
 		if (float k = Experiments::frost(this); k > 0)
 			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 140, 228, 255, 0.62f * k), 0.25f * k, 0.12f * k);
 	}
+}
+
+static int s_newbornsVivid = -1; // -1: not read yet
+
+bool NewbornsVivid() {
+	if (s_newbornsVivid < 0)
+		s_newbornsVivid = readPlayerSetting("newborn-vivid") == "0" ? 0 : 1;
+	return s_newbornsVivid == 1;
+}
+
+void SetNewbornsVivid(bool on) {
+	if (NewbornsVivid() == on)
+		return;
+	s_newbornsVivid = on ? 1 : 0;
+	writePlayerSetting("newborn-vivid", on ? "1" : "0");
+	// (the babies drawn again, vivid or not)
+	for (auto& a : world.agents)
+		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+			if (sc->getCreature() && sc->getCreature()->getStage() == 0)
+				sc->skeletonInit();
 }
 
 std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr<creaturesImage> s) {

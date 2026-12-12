@@ -328,6 +328,12 @@ class SkeletonPart : public AnimatablePart {
 // ettins, norns with =norns). The Hatchery credits that work.
 bool BreedGrownForEveryStage(int species, int breed);
 bool StageGrowthForEveryBreed();
+
+// Preferences > Creatures: "Newborns have more vibrant colors" (owner,
+// 2026-12-12; on unless "newborn-vivid" is 0 in settings.txt). Setting it
+// draws every baby again.
+bool NewbornsVivid();
+void SetNewbornsVivid(bool on);
 int BreedOneSetLooksAge(int species, int breed);
 
 /* vim: set noet: */
