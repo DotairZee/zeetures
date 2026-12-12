@@ -80,6 +80,7 @@ static bool s_show_standard = true;
 static bool s_show_pointer = true;
 static bool s_show_applets = true;
 static bool s_show_favorites = true;
+static bool s_show_special = true; // (its band is drawn only once the Cryolab is unlocked)
 
 static bool readFlag(const char* key, bool def) {
 	std::string v = readPlayerSetting(key);
@@ -536,6 +537,8 @@ static bool s_set_aside_was_paused = false;
 				writeFlag("toolbar-applets", s_show_applets);
 			if (ImGui::MenuItem("Favourites", nullptr, &s_show_favorites))
 				writeFlag("toolbar-favourites", s_show_favorites);
+			if (IsCryolabUnlocked() && ImGui::MenuItem("Special", nullptr, &s_show_special))
+				writeFlag("toolbar-special", s_show_special);
 			ImGui::EndMenu();
 		}
 		// not in C2's menu; openc2e addition (owner, 2026-11-11)
@@ -1025,11 +1028,14 @@ static bool s_set_aside_was_paused = false;
 // above or below the others onto a row of its own (owner, 2026-11-12). A
 // band that doesn't fit in the window wraps onto the next line. The layout
 // is kept in settings.txt ("toolbar-layout", rows split by ';', bands by
-// ','). Bands hidden under View > Toolbars keep their places.
-enum { BAND_STANDARD, BAND_POINTER, BAND_APPLETS, BAND_FAVOURITES, BAND_COUNT };
-static const char* const BAND_KEYS[BAND_COUNT] = {"standard", "pointer", "applets", "favourites"};
-static const char* const BAND_NAMES[BAND_COUNT] = {"Standard", "Pointer", "Applets", "Favourites"};
-static std::vector<std::vector<int>> s_band_rows = {{BAND_STANDARD, BAND_POINTER, BAND_APPLETS}, {BAND_FAVOURITES}};
+// ','). Bands hidden under View > Toolbars keep their places. The Cryolab's
+// snowflake is a band of its own, Special, after the Applets (owner, 2026-12-12: "part
+// of its own set that is movable independent of other toolkits"), drawn once
+// the Cryolab is unlocked in the world (owner: the band named "Special").
+enum { BAND_STANDARD, BAND_POINTER, BAND_APPLETS, BAND_FAVOURITES, BAND_SPECIAL, BAND_COUNT };
+static const char* const BAND_KEYS[BAND_COUNT] = {"standard", "pointer", "applets", "favourites", "special"};
+static const char* const BAND_NAMES[BAND_COUNT] = {"Standard", "Pointer", "Applets", "Favourites", "Special"};
+static std::vector<std::vector<int>> s_band_rows = {{BAND_STANDARD, BAND_POINTER, BAND_APPLETS, BAND_SPECIAL}, {BAND_FAVOURITES}};
 static ImVec2 s_band_min[BAND_COUNT], s_band_max[BAND_COUNT]; // last frame (screen)
 static bool s_band_drawn[BAND_COUNT];
 static float s_band_content[BAND_COUNT]; // each band's contents' height
@@ -1041,6 +1047,7 @@ static bool BandShown(int b) {
 		case BAND_STANDARD: return s_show_standard;
 		case BAND_POINTER: return s_show_pointer;
 		case BAND_APPLETS: return s_show_applets;
+		case BAND_SPECIAL: return s_show_special && IsCryolabUnlocked();
 		default: return s_show_favorites;
 	}
 }
@@ -1084,6 +1091,19 @@ static void ParseBandLayout(const std::string& text) {
 		rows.pop_back();
 	for (int b = 0; b < BAND_COUNT; b++)
 		if (!seen[b]) {
+			// (the Special band, new to a layout saved before it: right
+			// after the Applets, where its snowflake was)
+			if (b == BAND_SPECIAL && seen[BAND_APPLETS]) {
+				bool put = false;
+				for (auto& row : rows)
+					for (size_t i = 0; i < row.size() && !put; i++)
+						if (row[i] == BAND_APPLETS) {
+							row.insert(row.begin() + i + 1, b);
+							put = true;
+						}
+				if (put)
+					continue;
+			}
 			if (rows.empty())
 				rows.emplace_back();
 			rows.back().push_back(b);
@@ -1250,6 +1270,7 @@ static void LoadViewSettings() {
 	s_show_pointer = readFlag("toolbar-pointer", s_show_pointer);
 	s_show_applets = readFlag("toolbar-applets", s_show_applets);
 	s_show_favorites = readFlag("toolbar-favourites", s_show_favorites);
+	s_show_special = readFlag("toolbar-special", s_show_special);
 	s_text_labels = readFlag("text-labels", s_text_labels);
 	s_object_tips = readFlag("object-tooltips", s_object_tips);
 	s_smooth_scrolling = readFlag("smooth-scrolling", s_smooth_scrolling);
@@ -1628,11 +1649,12 @@ void DrawC2Toolbar() {
 			ToggleC2Kit("ecology");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
-		// a group of its own, once the Cryolab is unlocked in this world
-		// (owner, 2026-12-11): its snowflake, ringed for a while when it
-		// first unlocks, and usable only while a creature is frozen
-		if (IsCryolabUnlocked()) {
-			ImGui::Separator();
+		};
+		// the Special band (BandShown: once it is unlocked in this world):
+		// its snowflake, ringed for a while when it first unlocks, and usable
+		// only while a creature is frozen
+		auto bandSpecial = [&] {
+		{
 			Texture snow = CryolabIcon();
 			bool can = IsC2KitAvailable("cryolab");
 			bool clicked = snow ? ToolButton(TextureRect{snow, 0, 0, 22, 21}, can, "Cryolab") : ImGui::Button("Cryolab");
@@ -1653,10 +1675,10 @@ void DrawC2Toolbar() {
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
 				CryolabHighlightSeen();
 				auto p = Experiments::pod();
-				ImGuiUtils::SetTooltip("%s", can ? "Cryolab: change the creature frozen in the cryo cabinet, then thaw it"
+				ImGuiUtils::SetTooltip("%s", can ? "Cryolab: change the creature frozen in the cryo cabinet, then thaw them"
 												 : p == Experiments::Pod::LOADED || p == Experiments::Pod::CLOSING
 													 ? "Cryolab: opens once the creature in the cryo cabinet is frozen (click the cabinet)"
-													 : "Cryolab: put a grown creature in the cryo cabinet in the domed lab with the hand, then click the cabinet to freeze it");
+													 : "Cryolab: put a grown creature in the cryo cabinet in the domed lab with the hand, then click the cabinet to freeze them");
 			}
 		}
 		};
@@ -1838,7 +1860,7 @@ void DrawC2Toolbar() {
 		}
 		};
 
-		DrawToolbarBands({bandStandard, bandPointer, bandApplets, bandFavourites});
+		DrawToolbarBands({bandStandard, bandPointer, bandApplets, bandFavourites, bandSpecial});
 
 		s_last_c2toolbar_height = ImGui::GetWindowSize().y;
 		ImGui::End();
@@ -2615,6 +2637,10 @@ static void DrawPreferences() {
 			PrefCheck("Applets", s_show_applets, "toolbar-applets");
 			ImGui::SameLine(0, 18);
 			PrefCheck("Favourites", s_show_favorites, "toolbar-favourites");
+			if (IsCryolabUnlocked()) {
+				ImGui::SameLine(0, 18);
+				PrefCheck("Special", s_show_special, "toolbar-special");
+			}
 			PrefCheck("Text labels under the buttons", s_text_labels, "text-labels");
 			// the tip of the day at launch (TipOfTheDay.h; owner, 2026-12-03)
 			ImGui::SeparatorText("Tips");

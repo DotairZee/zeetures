@@ -153,7 +153,7 @@ File > Sound has three switches: Ambient Music, World Sounds (machines, objects,
 
 ## The toolbars
 
-There are four toolbars. Drag one by the grip at its left end to move it; View > Toolbars shows or hides each; File > Preferences > Display puts text labels under the pictures.
+There are four toolbars, and a fifth, Special, once the world has something to put on it. Drag one by the grip at its left end to move it; View > Toolbars shows or hides each; File > Preferences > Display puts text labels under the pictures.
 
 ### Standard
 
@@ -178,6 +178,10 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 - **Places:** your favourite places, and the star to add one.
 - **Zoom:** from 25% to 300%.
 - **Speed:** how fast the world runs. The arrows change it by 0.5, or type a number from 0.5 to 10. A busy world may not reach the speed you ask for, and the tooltip says what it does reach.
+
+### Special
+
+Buttons the world unlocks as you play, each shown once it is unlocked; until then the toolbar is not shown.
 
 ## The status bar and notices
 
