@@ -163,8 +163,11 @@ struct lifeLogEntry {
 		recovered = 9, // got over an illness; cause names it
 		ancestor = 10, // the temple chimes' tune of ages (Weather.cpp): moniker the oldest ancestor
 					   // of a living creature, cause says whose line it is (owner, 2026-11-27)
-		milestone = 11 }; // something new in the world (the Cryolab unlocked: Experiments.h): name
-						  // what, cause the words, x and y where to look
+		milestone = 11, // something new in the world (the Cryolab unlocked: Experiments.h): name
+						// what, cause the words, x and y where to look
+		cryolab = 12 }; // the Cryolab's doings (Experiments.h, Assimilation.h): frozen, thawed and
+						// changed, raised, a recipe passed down or run out, a hive joined, assimilated
+						// or cured; cause the words. In the history only, not a notice
 	int kind = birth;
 	unsigned int tick = 0; // world tick count
 	std::string moniker;
@@ -265,6 +268,9 @@ class historyManager {
 	void checkTogether(const lifeLogEntry& death);
 	// the names of the latest such group ("A, B, C and D"), or empty; tick: when
 	std::string latestTogether(unsigned int* tick = nullptr) const;
+	// a line in the world's history (the Chronicles Kit) and not a notice on
+	// the status bar: `cause` the words (unless quiet)
+	void chronicle(int kind, const std::string& moniker, const std::string& cause);
 	// adds a line to a creature's life story (unless quiet)
 	void tell(const std::string& moniker, int kind, const std::string& other = "", const std::string& detail = "");
 

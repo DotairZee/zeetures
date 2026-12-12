@@ -335,6 +335,17 @@ void historyManager::logLife(int kind, const std::string& mon, int stage, bool o
 	notices.push_back(e);
 }
 
+void historyManager::chronicle(int kind, const std::string& mon, const std::string& cause) {
+	if (quiet || !hasMoniker(mon))
+		return;
+	int stage = 0;
+	if (CreatureAgent* c = dynamic_cast<CreatureAgent*>(getMoniker(mon).owner.get()))
+		stage = (int)c->getCreature()->getStage();
+	logLife(kind, mon, stage);
+	lifelog.back().cause = cause;
+	notices.pop_back();
+}
+
 // The four who grew old together (owner, 2026-11-15): four norns that hatched
 // within seconds of each other died of old age at the same moment, their
 // genomes' lifespan run out together. The memorial stone (Additions,

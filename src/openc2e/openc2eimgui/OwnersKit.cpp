@@ -479,6 +479,7 @@ static const char* kindWord(int kind) {
 		case lifeLogEntry::recovered: return "Recovered";
 		case lifeLogEntry::ancestor: return "Ancestor";
 		case lifeLogEntry::milestone: return "Unlocked";
+		case lifeLogEntry::cryolab: return "Cryolab";
 		default: return "Pregnant";
 	}
 }
@@ -514,12 +515,23 @@ static std::string entryDetail(const lifeLogEntry& e) {
 			std::string cause = !e.cause.empty() ? e.cause : e.oldage ? "old age" : "cause not recorded";
 			return fmt::format("{}, aged {}{}, {}: {}", who, e.ageknown ? "" : "at least ", age, stageWord(e.stage), cause);
 		}
-		case lifeLogEntry::unconscious: return fmt::format("a {}, {}: out of energy. Mend the cause soon (out of water, fed, a Health Kit injection)", who, stageWord(e.stage));
+		case lifeLogEntry::unconscious:
+			// (why, when it was not for want of energy: lightning, the cryo cabinet)
+			if (!e.cause.empty())
+				return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause);
+			return fmt::format("a {}, {}: out of energy. Mend the cause soon (out of water, fed, a Health Kit injection)", who, stageWord(e.stage));
 		case lifeLogEntry::cameRound: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause == "revived" ? "brought back to life" : "came round");
 		case lifeLogEntry::changed: return fmt::format("a {}, {}: {}", who, stageWord(e.stage), e.cause.empty() ? "changed into something else" : e.cause);
 		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together, and reached the end together", e.cause);
 		case lifeLogEntry::ancestor: return e.cause;
 		case lifeLogEntry::milestone: return e.cause;
+		case lifeLogEntry::cryolab: {
+			// (as the other lines read: from a small letter)
+			std::string d = e.cause;
+			if (!d.empty())
+				d[0] = (char)std::tolower((unsigned char)d[0]);
+			return d;
+		}
 		case lifeLogEntry::fellIll: return fmt::format("a {}, {}: caught {}. Keep them warm and fed; the Health Kit shows how they are", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::recovered: return fmt::format("a {}, {}: got over {}", who, stageWord(e.stage), e.cause.empty() ? "an illness" : e.cause);
 		case lifeLogEntry::eggLaid: {

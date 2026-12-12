@@ -100,10 +100,18 @@ std::string nameOf(const std::string& mon) {
 	return std::string("the ") + RuleText::kinWord(a ? (int)a->genus : 1);
 }
 
+// a line in its life story and in the world's history (the Chronicles
+// Kit; not a notice)
 void tellStory(const std::string& mon, const std::string& sentence) {
-	if (!mon.empty() && world.history && world.history->hasMoniker(mon))
+	if (!mon.empty() && world.history && world.history->hasMoniker(mon)) {
 		world.history->tell(mon, storyEntry::cryolab, "", sentence);
+		world.history->chronicle(lifeLogEntry::cryolab, mon, sentence);
+	}
 }
+
+// set while undoing a master's recipe cures those it turned (cureAllOf):
+// its name, for their stories
+std::string s_curedWith;
 
 std::string partList(const Record& r) {
 	std::string out;
@@ -607,7 +615,11 @@ bool cure(const std::string& moniker, std::string* what) {
 	if (what)
 		*what = r.turned ? "its own looks and genes back" : "its own looks back";
 	// (life story; player-visible: British)
-	tellStory(moniker, std::string("Was cured of assimilation in the cryo cabinet: its own looks") + (r.turned ? " and genes" : "") + " came back");
+	std::string looks = std::string("its own looks") + (r.turned ? " and genes" : "") + " came back";
+	if (!s_curedWith.empty())
+		tellStory(moniker, "Was cured of assimilation when " + nameOf(s_curedWith) + "'s Assimilation was undone in the cryo cabinet: " + looks);
+	else
+		tellStory(moniker, "Was cured of assimilation in the cryo cabinet: " + looks);
 	return true;
 }
 
@@ -617,8 +629,10 @@ int cureAllOf(const std::string& master) {
 		if (r.master == master)
 			who.push_back(mon);
 	int n = 0;
+	s_curedWith = master;
 	for (auto& m : who)
 		n += cure(m) ? 1 : 0;
+	s_curedWith.clear();
 	if (n)
 		fmt::print("* ASSIMILATION {}'s recipe undone: {} it turned cured\n", master, n);
 	return n;

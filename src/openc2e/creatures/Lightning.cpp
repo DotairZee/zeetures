@@ -371,6 +371,10 @@ bool doInstant(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& 
 			// (its life story's line for that says lightning, not energy)
 			if (auto& story = world.history->getMoniker(mon).story; !story.empty() && story.back().kind == storyEntry::unconscious)
 				story.back().detail = "lightning";
+			// (and the world's history, and its notice; player-visible: British)
+			for (auto* list : {&world.history->lifelog, &world.history->notices})
+				if (!list->empty() && list->back().kind == lifeLogEntry::unconscious && list->back().moniker == mon)
+					list->back().cause = "knocked out by lightning";
 			d.detail = "was knocked out";
 			d.told = true;
 			return true;

@@ -348,6 +348,14 @@ void tellStory(const std::string& mon, const std::string& sentence) {
 		world.history->tell(mon, storyEntry::cryolab, "", sentence);
 }
 
+// a line in its life story and in the world's history (the Chronicles
+// Kit's History page; not a notice). Player-visible: British spelling.
+void chronicle(const std::string& mon, const std::string& sentence) {
+	tellStory(mon, sentence);
+	if (!mon.empty() && world.history->hasMoniker(mon))
+		world.history->chronicle(lifeLogEntry::cryolab, mon, sentence);
+}
+
 std::string durationWords(unsigned int ticks) {
 	unsigned int minutes = (ticks + 300) / 600;
 	if (minutes < 1)
@@ -408,12 +416,27 @@ bool isIn(const std::shared_ptr<Agent>& a, const int c[3]) {
 	return a && a->invehicle && is(a->invehicle.get(), c);
 }
 
-void knockOut(oldCreature* c, After& af, unsigned int ticks) {
+// why: "strain" (its changes) or "thaw" (a quick thaw's faint), for its
+// life story and the world's history, which would otherwise say it fell
+// unconscious for want of energy
+void knockOut(oldCreature* c, After& af, unsigned int ticks, const char* why) {
 	auto* c2 = dynamic_cast<c2Creature*>(c);
 	if (!c2 || !c2->isAlive())
 		return;
+	const bool was = c2->isUnconscious();
 	c2->setUnconscious(true);
 	af.koLeft = std::max(af.koLeft, ticks);
+	std::string mon = world.history->findMoniker(c2->getGenome());
+	if (was || mon.empty() || !world.history->hasMoniker(mon))
+		return;
+	const std::string detail = std::string("cryolab-") + why;
+	// (player-visible: British)
+	const char* cause = std::string(why) == "strain" ? "knocked out by the strain of its changes in the cryo cabinet" : "fainted from a quick thaw";
+	if (auto& story = world.history->getMoniker(mon).story; !story.empty() && story.back().kind == storyEntry::unconscious)
+		story.back().detail = detail;
+	for (auto* list : {&world.history->lifelog, &world.history->notices})
+		if (!list->empty() && list->back().kind == lifeLogEntry::unconscious && list->back().moniker == mon)
+			list->back().cause = cause;
 }
 
 // let out: the changes made, in order (a body raised first), the strain and
@@ -467,7 +490,7 @@ void release() {
 				std::string as = nameOf(who.get(), now);
 				if (as.rfind("The ", 0) == 0)
 					as[0] = 't'; // (mid-sentence: "as the norn")
-				tellStory(mon, "Was raised from the dead in the cryo cabinet, as " + as);
+				chronicle(mon, "Was raised from the dead in the cryo cabinet, as " + as);
 				mon = now;
 				made.push_back("raised as Frankenstein's creature");
 			} else
@@ -539,25 +562,24 @@ void release() {
 	af.fadeTotal = FADE_TICKS + std::min(5400u, stay > LONG_STAY ? (stay - LONG_STAY) / 6 : 0u);
 	af.fadeLeft = af.fadeTotal;
 	af.shiverLeft = af.fadeTotal / 2;
-	if (alive) {
-		if (strained >= STRAIN_KNOCKOUT)
-			knockOut(c, af, std::min(1200u, 300 + (unsigned int)(strained - STRAIN_KNOCKOUT) * 30)); // (two minutes at most)
-		if (quick) {
-			c->addChemical(1, 150); // (its heart strained: a pain)
-			af.shockLeft = SHOCK_TICKS;
-			if (!af.koLeft && rand_float(0, 1) < 0.5f)
-				knockOut(c, af, 80); // (a brief faint)
-		}
-	}
-	std::string sentence = fmt::format("Was frozen in the cryo cabinet for {}, and thawed {}", durationWords(stay), quick ? "quickly" : "slowly");
+	std::string sentence = fmt::format("Came out of the cryo cabinet after {} frozen, thawed {}", durationWords(stay), quick ? "quickly" : "slowly");
 	if (!made.empty()) {
 		sentence += "; woke changed: ";
 		for (size_t i = 0; i < made.size(); i++)
 			sentence += (i ? ", " : "") + made[i];
 	}
-	if (af.koLeft > 80)
-		sentence += "; the strain knocked them out";
-	tellStory(mon, sentence);
+	chronicle(mon, sentence);
+	// (after its line, so its story tells a faint after it came out)
+	if (alive) {
+		if (strained >= STRAIN_KNOCKOUT)
+			knockOut(c, af, std::min(1200u, 300 + (unsigned int)(strained - STRAIN_KNOCKOUT) * 30), "strain"); // (two minutes at most)
+		if (quick) {
+			c->addChemical(1, 150); // (its heart strained: a pain)
+			af.shockLeft = SHOCK_TICKS;
+			if (!af.koLeft && rand_float(0, 1) < 0.5f)
+				knockOut(c, af, 80, "thaw"); // (a brief faint)
+		}
+	}
 	fmt::print("* EXPERIMENTS: {} let out of the cryo cabinet after {} ticks frozen ({} thaw, strain {}): {} made{}{}; cyan for {} ticks{}{}\n", mon, stay, quick ? "quick" : "slow",
 		strained, made.size(), refused.empty() ? "" : ", refused: ", [&] { std::string r; for (auto& x : refused) r += x + "; "; return r; }(), af.fadeTotal,
 		af.koLeft ? fmt::format(", out cold for {} ticks", af.koLeft) : std::string(), af.shockLeft ? ", aching (thaw shock)" : "");
@@ -654,6 +676,9 @@ void recipeTick() {
 			if (end) {
 				deactivate(mon, *r);
 				fmt::print("* EXPERIMENTS: {}'s {} {}\n", mon, recipeTitle(r->key, r->options), why);
+				// its time up, while it lives (player-visible: British)
+				if (alive)
+					chronicle(mon, "The Cryolab's " + recipeTitle(r->key, r->options) + " wore off");
 				r = list.erase(r);
 			} else
 				++r;
@@ -781,7 +806,7 @@ void podTick() {
 				s_pod = Pod::FROZEN;
 				s_stateTicks = 0;
 				setFrost(who.get(), 1);
-				tellStory(s_mon, "Was frozen in the cryo cabinet");
+				chronicle(s_mon, "Was frozen in the cryo cabinet");
 				fmt::print("* EXPERIMENTS: {} frozen (the cabinet {})\n", s_mon, state == 4 ? "frozen" : "late: taken as frozen");
 			}
 			break;
@@ -1426,7 +1451,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 		fmt::print("* EXPERIMENTS: {} hatched with {} passed down ({}): {}\n", mon, o.key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
 	}
 	if (!names.empty())
-		tellStory(mon, "Hatched with what its line passes down: " + names);
+		chronicle(mon, "Hatched with what its line passes down: " + names);
 }
 
 // ---- recipes -------------------------------------------------------------------
@@ -1516,20 +1541,30 @@ bool takeRecipe(const std::string& mon, const std::string& key) {
 	return took;
 }
 
+namespace {
+
+// "Pip's hive", named for the creature that began it (mid-sentence)
+std::string hiveWords(const std::string& hive) {
+	if (hive.rfind("hive-", 0) != 0)
+		return "a hive";
+	std::string founder = hive.substr(5);
+	std::shared_ptr<Agent> a = world.history && world.history->hasMoniker(founder) ? world.history->getMoniker(founder).owner.lock() : nullptr;
+	std::string name = world.history && world.history->hasMoniker(founder) ? nameOf(a.get(), founder) : founder;
+	if (name.rfind("The ", 0) == 0)
+		name[0] = 't';
+	return name + "'s hive";
+}
+
+} // namespace
+
 std::string recipeTitle(const std::string& key, const std::string& options) {
 	const Recipes::Recipe* r = Recipes::find(key);
 	if (!r)
 		return key;
 	std::string o = Recipes::describe(*r, Recipes::readChosen(options));
-	// whose hive (named for the creature that began it)
-	if (std::string hive = hiveIn(options); namesHive(*r) && hive.rfind("hive-", 0) == 0) {
-		std::string founder = hive.substr(5);
-		std::shared_ptr<Agent> a = world.history && world.history->hasMoniker(founder) ? world.history->getMoniker(founder).owner.lock() : nullptr;
-		std::string name = world.history && world.history->hasMoniker(founder) ? nameOf(a.get(), founder) : founder;
-		if (name.rfind("The ", 0) == 0)
-			name[0] = 't';
-		o = name + "'s hive" + (o.empty() ? "" : ", " + o);
-	}
+	// whose hive
+	if (std::string hive = hiveIn(options); namesHive(*r) && hive.rfind("hive-", 0) == 0)
+		o = hiveWords(hive) + (o.empty() ? "" : ", " + o);
 	return o.empty() ? r->name : r->name + " (" + o + ")";
 }
 
@@ -1586,7 +1621,7 @@ bool joinHive(const std::string& joiner, const std::string& member, const std::s
 		if (by.rfind("The ", 0) == 0)
 			by[0] = 't';
 		// (life story; player-visible: British)
-		tellStory(joiner, "Joined a hive mind with a kiss from " + by);
+		chronicle(joiner, "Joined " + hiveWords(hive) + " mind with a kiss from " + by);
 		return true;
 	}
 	return fail("its hive is not a recipe");

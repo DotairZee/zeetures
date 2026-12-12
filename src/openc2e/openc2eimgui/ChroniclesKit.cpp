@@ -86,7 +86,13 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 		case storyEntry::died:
 			return e.detail.empty() ? "Died." : fmt::format("Died of {}.", e.detail);
 		case storyEntry::unconscious:
-			return e.detail == "lightning" ? "Was struck by lightning and knocked out." : "Fell unconscious (out of energy).";
+			if (e.detail == "lightning")
+				return "Was struck by lightning and knocked out.";
+			if (e.detail == "cryolab-strain")
+				return "Was knocked out by the strain of its changes in the cryo cabinet.";
+			if (e.detail == "cryolab-thaw")
+				return "Fainted from a quick thaw.";
+			return "Fell unconscious (out of energy).";
 		case storyEntry::struck:
 			if (e.detail.empty())
 				return "Was struck by lightning.";
