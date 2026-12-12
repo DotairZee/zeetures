@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1160 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1168 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.74.1](#version-0741): 8 commits, 11 December 2026
 - [0.74.0](#version-0740): 23 commits, 11 December 2026
 - [0.73.0](#version-0730): 8 commits, 11 December 2026
 - [0.72.0](#version-0720): 23 commits, 10 December 2026 to 11 December 2026
@@ -180,6 +181,158 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.74.1
+
+Fixes. A creature frozen in the cryo cabinet shows nothing outside it, and nothing moves it until it is let out (the lab lift had carried one off). The Cryolab window is only as wide as its page, its text wrapping, and a newly frozen creature no longer sees the last one's planned changes. Spliced eggs come out from behind the gene lab's dispenser. The big hut's roof by the tube is in front of creatures walking in the tube.
+
+### 11 December 2026
+
+#### Version 0.74.1
+
+[`cd122db6`](https://github.com/DotairZee/zeetures/commit/cd122db64a8766bf86cad743b05bafa84e761dea)
+
+#### Cryolab window: as narrow as its page, its text wrapping
+
+[`6d2c1e8b`](https://github.com/DotairZee/zeetures/commit/6d2c1e8b0ed88c709eb3b8abd12efd3b90144a6c)
+
+The owner (2026-12-11): "there are so many of the options in the Cryolab
+that do not need a window as wide as this one is. just make it shrink to
+fit horizontally, but prioritize word wrap wherever possible. most options
+do not need the window to be wider than the border of the 'Repair organs
+(19 damaged)' button." The right-hand pane was 560 px wide on every page.
+
+It is now as wide as the widest thing in it that cannot wrap, worked out
+each frame: the row of More changes' buttons, How long, "Pass down to its
+young" and the button under them (counted on every page, so moving through
+the list does not make the window jump), the page's heading, and a
+recipe's own choices. Every line of text in it wraps at that width: the
+descriptions, rules, answers, the changes waiting and what is in force. A
+recipe's choices and How long sit side by side only where both fit. The
+pane still takes in the width of the lines above it and the list is still
+as tall as the pane, so neither leaves empty space (269d2f1c). The window
+went from about 830 to about 470 px wide.
+
+Developer aid: the director's "kit cryolab KEY" (or recipe:KEY) shows that
+change on the right (TakeKitPage, for kits without tabs).
+
+#### Cryolab window: a new creature does not see the last one's changes
+
+[`cdaeb91b`](https://github.com/DotairZee/zeetures/commit/cdaeb91bdc4ab4f968a562bc08e299bc07900f5b)
+
+The owner (2026-12-11): the Cryolab said "Giant will be made at the thaw,
+and passed down" for a freshly frozen creature: "a leftover from a
+previous creature, who I made into a giant with those options." The
+changes waiting were the new creature's own (empty: they are cleared when
+a creature is put in, let out, and at a load, and saved only with the
+creature in the cabinet), but the window kept its last answer, the line
+under More changes, and showed it for the next creature.
+
+Each time a creature is put in the cabinet, and at each world load
+(Experiments::stayNumber), the window starts afresh: that line cleared,
+"Pass down to its young" unticked and How long back to an hour.
+
+#### Cryo cabinet: nothing moves a creature in it until it is let out
+
+[`600dcb90`](https://github.com/DotairZee/zeetures/commit/600dcb90db0a7892101d34c8d295558ca08e9e8c)
+
+The owner (2026-12-11): a norn frozen in the cabinet "has somehow gotten
+onto the elevator. can you make it so that a creature in the cabinet
+cannot be moved in any way until thawed from it?" The lab lift stands
+beside the cabinet, and as it leaves the lab floor it gathers (GPAS) every
+creature touching its cabin; the frozen norn's box overlapped the pod by
+two pixels, and GPAS took it out of the cabinet: it rode down still frozen
+and was set down there, the cabinet empty. Seen again in a test, and gone
+with this.
+
+Experiments::keepsIn: nothing but the cabinet may take the creature in it
+(Agent::addCarried refuses: a lift or other vehicle by GPAS or SPAS, a
+creature), nor the hand once the door has shut (put in but not yet frozen,
+the hand may still take it out, as before). Held, no script moves it
+either: MVTO, MVBY, MVSF, MCRT, MVFT, FLTO and VELO leave it where it is
+(the flying saucer, the puffer fish and the like). Should anything still
+have moved it, it is put back in the cabinet at the next tick, in its
+place. OPENC2E_WATCH_EXPERIMENT prints each refusal.
+
+#### Cryo cabinet: no part of a frozen creature shows outside it
+
+[`0663dff2`](https://github.com/DotairZee/zeetures/commit/0663dff24d48de4ad0f3946431e07ebee78bb06a)
+
+The owner (2026-12-11): "when a creature is frozen inside the Cryolab
+cabinet, no part of their body should be visible outside the cabinet", a
+norn's ear poking out past the cabinet's left side. A creature boards the
+cabinet by its box (50 px wide), but its picture is far wider: an adult
+norn facing the viewer is about 110 px across, a giant's ears wider still,
+and the cabinet only 80. The vehicle code centred it in the cabin, and its
+ears, arms or tail stood out past the cabinet's sides.
+
+The creature in the cabinet (put in, frozen, thawing, opening) is now drawn
+only within the cabinet's doorway (Experiments::cabinetClip, applied in
+SkeletalCreature::render), where the cabinet's front and door hide the
+rest, as a real cabinet's walls would. While held it stands in the
+doorway's middle with its feet on the cabin floor, every tick, so it stays
+there as it grows or its pose changes. Checked with adult, old and senile
+norns, a giant norn, an adult grendel, two ettins and a baby's body.
+
+SDLRenderTarget::setClip makes its own target current first and counts
+the viewport's top offset, as drawing does: SDL keeps a clip for each
+target, and the clip went to whichever target was current (unused until
+now).
+
+#### Gene lab: spliced eggs come out from behind the chute's dispenser
+
+[`bbc89ebb`](https://github.com/DotairZee/zeetures/commit/bbc89ebb5f52e1bf5895ce4c28246919397fbcd7)
+
+The egg the gene splicer makes (2 5 3, plane 2 in C2's console script) is
+created at the top of the bellows-like dispenser under the lab (3 10 7 at
+6265,2088), which then stretches down and lets it drop to the floor. The
+dispenser was at plane 0, so the egg was drawn on top of it the whole way
+instead of being pushed out of it (owner, 2026-12-11: "it needs to instead
+be behind it"). gene-lab-pit.cos now sets the dispenser to plane 3: the
+egg sits inside it and drops out of its bottom. It stays behind creatures
+(1500); a resting egg on the floor below is clear of it and looks as
+before. The egg machine's and the Metamorph Device's eggs, made at the
+same spot and plane, come out from behind it too.
+
+#### About: name the commit of the laptop's working copy
+
+[`55497d18`](https://github.com/DotairZee/zeetures/commit/55497d18e4b58dfaa6514a63260132c80e398f60)
+
+The owner's laptop now runs a working copy built from every creature-mind
+commit (owner's request, 2026-12-11), and the version number alone does
+not say which commit is running. The build script writes
+zeetures-build.txt beside the program; when it is there (found with
+SDL_GetBasePath), Help &gt; About shows its first line in place of the build
+date, for example "Version 0.74.0 (working copy e4d00ea6, 11 December
+2026)". Players' copies have no such file and show the build date as
+before.
+
+#### Tube scene: the big hut's roof top in front of creatures in the tube
+
+[`e9f18805`](https://github.com/DotairZee/zeetures/commit/e9f18805d52c43230b7f639e5ef84a0cb4d334c7)
+
+Creatures walking through the glass tube over the big hut on the walkway
+were drawn in front of the hut's roof, though the hut stands in front of
+the tube (owner, 2026-12-11, a marked screenshot: "the hut ... should be
+in front of the creature when the creature is walking through the tube";
+slice it by the line drawn across the roof, the part above in front of
+creatures, the part below behind them, so creatures on the walkway under
+the tube still walk in front of the hut).
+
+The hut has been behind creatures since 2026-12-03 (its pixels of the
+owner's front marking, inside HUT_BOX, in ztwb). Its roof above the
+owner's line, world (5416, 1693) to (5627, 1730), now goes to ztwf too
+(plane 2050, over creatures), with no glass over it; ztwb keeps the same
+pixels under it, so the cut is not seen. The piece is the roof's top only
+(4,153 px, x 5407-5605, y 1663-1725), cut at runtime from the player's own
+game like the rest of the scene; art/tube_walk.py, the recipe's original,
+does the same.
+
+Checked on ZH-FAM: a creature in the tube over the hut is now behind the
+roof's top, creatures on the walkway under it still in front of the hut's
+walls and eaves; the roof looks the same as before at 100% and 75% zoom
+(no difference at all across the cut); the engine's ztwb, ztwf and ztwr
+match the Python recipe's exactly; no script errors; test_openc2e passes.
 
 ## Version 0.74.0
 
