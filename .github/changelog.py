@@ -711,6 +711,10 @@ VERSIONS = [
      "grows with the words known, and a colony settles on its own words. \"Words can be forgotten\", "
      "\"Babies say their first words\", and \"Words come out a little wrong while being learned\" stay in "
      "Preferences. Creatures keep every word they already know."),
+    ("0.76.1", "308a39a6",
+     "A new choice in File > Preferences > Creatures: \"Newborns have more vibrant colours\". Ticked, as "
+     "before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own "
+     "colours."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
