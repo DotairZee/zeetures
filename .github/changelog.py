@@ -696,6 +696,10 @@ VERSIONS = [
      "wrapping, and a newly frozen creature no longer sees the last one's planned changes. Spliced eggs come "
      "out from behind the gene lab's dispenser. The big hut's roof by the tube is in front of creatures "
      "walking in the tube."),
+    ("0.74.2", "154326a9",
+     "Fixes. In winter, the docks by the frozen sea have short, steep ramps onto the ice, so creatures walk "
+     "on the drawn ice instead of floating above it. The Cryolab window is a middle width: wide enough that "
+     "the tall pages are not long columns, narrow enough to leave no empty band."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
