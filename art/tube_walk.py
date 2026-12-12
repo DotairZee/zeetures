@@ -697,7 +697,13 @@ if __name__ == '__main__':
     hut = np.zeros_like(m['front'], dtype=bool)
     hut[max(0, hy0):hy1, max(0, hx0):hx1] = True
     hut &= m['front'].astype(bool)
-    tube_front = (glass_px | m['rings'] | m['collar'] | m['front']) & ~hut
+    # ... but its roof above the owner's line, (5416, 1693) to (5627, 1730),
+    # is in front of creatures again (in ztwf too, ztwb the same under it):
+    # one walking through the tube over the hut is behind the roof's top,
+    # one on the walkway under the tube in front of the walls and eaves
+    # (owner, 2026-12-11, a marked screenshot)
+    roof = hut & ((yy + OY + 0.5) < 1693 + (xx + OX + 0.5 - 5416) * (1730 - 1693) / (5627 - 5416))
+    tube_front = ((glass_px | m['rings'] | m['collar'] | m['front']) & ~hut) | roof
     changed = changed | hut
     for name, mm in (('ztwb', changed), ('ztwf', tube_front), ('ztwr', m['rock'] > 0.5)):
         im, at = layer(o8, mm)

@@ -67,6 +67,20 @@ const WBox DECK_RM[] = {
 // (owner, 2026-12-03), with the glass not drawn over it (world x0, y0, x1, y1)
 const WBox HUT_BOX = {5330, 1655, 5625, 1875};
 
+// ... but its roof above this line (world x0, y0 to x1, y1) is in front of
+// creatures again, so one walking through the tube over the hut is behind
+// the roof's top, while one on the walkway under the tube still stands in
+// front of the hut's walls and eaves (owner, 2026-12-11, a marked
+// screenshot: "slice the hut sprite by the magenta line ... above that line
+// in front of creatures, ... below that line to be behind creatures")
+const WBox HUT_CUT = {5416, 1693, 5627, 1730};
+
+// whether world pixel (wx, wy)'s middle is above HUT_CUT (as the Python:
+// float64, multiplied before divided)
+bool aboveHutCut(int wx, int wy) {
+	return wy + 0.5 < HUT_CUT.y0 + (wx + 0.5 - HUT_CUT.x0) * (HUT_CUT.y1 - HUT_CUT.y0) / double(HUT_CUT.x1 - HUT_CUT.x0);
+}
+
 // parts of the owner's front marking that are backdrop after all (owner,
 // 2026-12-02): the dark wedge over the hut roof's ridge where the tube meets
 // the hut, and the pale stick by the top of the scaffold crane; world
@@ -607,7 +621,9 @@ Pictures makePictures() {
 	// The big hut on the walkway (HUT_BOX), part of the owner's front
 	// marking, is behind creatures after all (owner, 2026-12-03, a marked
 	// screenshot: "this hut sprite should be behind creatures"): its pixels
-	// go to ztwb, and the glass is not drawn over it.
+	// go to ztwb, and the glass is not drawn over it. Its roof above HUT_CUT
+	// goes to ztwf as well, in front of creatures in the tube (owner,
+	// 2026-12-11); ztwb keeps the same pixels under it, so the cut is not seen.
 	Mask tube_front = mask0();
 	Mask rockm = mask0();
 	for (int y = 0; y < H; y++)
@@ -616,7 +632,8 @@ Pictures makePictures() {
 			const bool glass = m.tube(y, x) && ((checker && !m.dither(y, x)) || (m.dither(y, x) && !m.cave(y, x)));
 			const int wx = x + OX, wy = y + OY;
 			const bool hut = m.front(y, x) && wx >= HUT_BOX.x0 && wx < HUT_BOX.x1 && wy >= HUT_BOX.y0 && wy < HUT_BOX.y1;
-			tube_front(y, x) = !hut && (glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x));
+			const bool roof = hut && aboveHutCut(wx, wy);
+			tube_front(y, x) = roof || (!hut && (glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x)));
 			if (hut)
 				changed(y, x) = 255;
 			rockm(y, x) = m.rock(y, x) > 0.5f;
