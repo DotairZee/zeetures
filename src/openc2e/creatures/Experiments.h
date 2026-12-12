@@ -73,6 +73,9 @@ const char* podWords(); // ("frozen", "thawing slowly" ...)
 // the creature in the cabinet (loaded, frozen, thawing), or null
 std::shared_ptr<Agent> podCreature();
 unsigned int frozenFor(); // world ticks it has been frozen this time
+// a number that is new each time a creature is put in the cabinet (and at
+// each world load): the Cryolab's window starts afresh for each stay
+unsigned int stayNumber();
 extern Agent* g_still; // (the creature held still in the cabinet, or null: frozen())
 // held still in the cabinet (from the door shutting until it is let out):
 // the systems that walk every creature pass it by

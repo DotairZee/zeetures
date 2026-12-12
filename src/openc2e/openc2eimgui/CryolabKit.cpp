@@ -509,6 +509,18 @@ void DrawCryolabKit() {
 		ImGui::TextDisabled("Nothing is frozen in the cryo cabinet.");
 		return;
 	}
+	// a creature newly in the cabinet (or a world loaded): the window starts
+	// afresh. The last answer was about the one before (owner, 2026-12-11:
+	// "Giant will be made at the thaw, and passed down" stayed under the
+	// buttons for the next creature, as if planned for it), and "Pass down
+	// to its young" and how long go back to off and an hour.
+	static unsigned int stay = 0;
+	if (stay != Experiments::stayNumber()) {
+		stay = Experiments::stayNumber();
+		s_said.clear();
+		s_inherit = false;
+		s_span = 1;
+	}
 	const bool dead = !c->isAlive();
 	const bool frozen = Experiments::pod() == Experiments::Pod::FROZEN;
 	bool raising = false;

@@ -74,6 +74,7 @@ bool s_dead = false; // a body
 int s_seenStage = -1;
 float s_seenMidX = 0, s_seenBottom = 0;
 unsigned int s_frozenTicks = 0; // world ticks frozen this time
+unsigned int s_stay = 0; // (stayNumber)
 unsigned int s_stateTicks = 0; // in this state
 bool s_quick = false; // (thawing) quickly
 std::vector<Change> s_changes;
@@ -974,6 +975,7 @@ void reset() {
 	s_mon.clear();
 	s_dead = false;
 	s_frozenTicks = s_stateTicks = 0;
+	s_stay++;
 	s_quick = false;
 	s_changes.clear();
 	s_cab = s_reader = AgentRef();
@@ -1202,6 +1204,10 @@ unsigned int frozenFor() {
 	return s_frozenTicks;
 }
 
+unsigned int stayNumber() {
+	return s_stay;
+}
+
 float frost(Agent* creature) {
 	if (s_drawn.empty() || !creature)
 		return 0;
@@ -1274,6 +1280,7 @@ bool handDropped(Agent* a, Agent* by) {
 	s_stateTicks = 0;
 	s_frozenTicks = 0;
 	s_changes.clear();
+	s_stay++;
 	noteCabined();
 	say(fmt::format("{} is in the cryo cabinet. Click the cabinet to shut its door and freeze {}.", name, s_dead ? "the body" : c->isFemale() ? "her" : "him"));
 	fmt::print("* EXPERIMENTS: {} put in the cryo cabinet{}\n", mon, s_dead ? " (a body)" : "");
