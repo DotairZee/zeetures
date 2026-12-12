@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1174 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1176 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.76.0](#version-0760): 2 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
 - [0.74.2](#version-0742): 3 commits, 12 December 2026
 - [0.74.1](#version-0741): 8 commits, 11 December 2026
@@ -183,6 +184,40 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.76.0
+
+Creatures always learn to talk as children do: what was first an experimental choice is now the only way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk grows with the words known, and a colony settles on its own words. "Words can be forgotten", "Babies say their first words", and "Words come out a little wrong while being learned" stay in Preferences. Creatures keep every word they already know.
+
+### 12 December 2026
+
+#### Version 0.76.0
+
+[`0349666e`](https://github.com/DotairZee/zeetures/commit/0349666e6273708e99606ed9d423bb26e00ca1c2)
+
+#### Language: learning to talk as children do is the only way
+
+[`15109fc0`](https://github.com/DotairZee/zeetures/commit/15109fc0fc6c749f02d823571a781bff7ac4968a)
+
+Owner, 2026-12-12: get rid of openc2e's stock way of learning words and
+make "Creatures learn to talk as children do" the only system, keeping
+"Words can be forgotten", "Babies say their first words" and "Words come
+out a little wrong while being learned" as options.
+
+Language::experimental() and its setting ("language-experimental", the
+OPENC2E_LANGUAGE developer aid) are gone; every branch that chose
+between the two systems keeps the new one: grounded hearing (what is
+shown or looked at), phrase length by words known, babble, names for
+particular things, the "?" of a puzzled creature, the naming game, and
+sleep settling. The stock paths (kin hearing double without a Hearing,
+a child's one word, a baby's short native word, nouns always meaning
+their own kind) are removed. Preferences &gt; Creatures &gt; Language now
+holds only "Words can be forgotten"; the Mind Kit's section, the help
+page and tip t38 no longer say experimental.
+
+Checked on ZH-FAM: test_openc2e 110 passed, 1 skipped; a headless Home
+run with OPENC2E_TEST_LEARN (food, mama, look, push) learned words with
+their meanings ("taken for kind 1, sure 255").
 
 ## Version 0.75.0
 
