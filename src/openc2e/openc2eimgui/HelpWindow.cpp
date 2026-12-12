@@ -341,18 +341,23 @@ void OpenHelpHere() {
 		OpenHelpTopic(topic);
 }
 
+void OpenHelpForTest(const std::string& test) {
+	std::string t = test;
+	s_search[0] = 0;
+	if (size_t bar = t.find('|'); bar != std::string::npos) {
+		snprintf(s_search, sizeof(s_search), "%s", t.substr(bar + 1).c_str());
+		t = t.substr(0, bar);
+	}
+	OpenHelpTopic(t);
+}
+
 void DrawHelpWindow() {
 	// developer aid: OPENC2E_TEST_HELP="Topic" or "Topic|search words" opens
 	// it there, for snapshots
 	static bool tested = false;
 	if (const char* test = devenv("OPENC2E_TEST_HELP"); test && !tested) {
 		tested = true;
-		std::string t = test;
-		if (size_t bar = t.find('|'); bar != std::string::npos) {
-			snprintf(s_search, sizeof(s_search), "%s", t.substr(bar + 1).c_str());
-			t = t.substr(0, bar);
-		}
-		OpenHelpTopic(t);
+		OpenHelpForTest(test);
 	}
 	// (F1, or the key chosen for Help, is a shortcut: C2ToolBar.cpp, which
 	// lets the function keys through even while a box is typed in)

@@ -94,6 +94,7 @@
 #include "openc2eimgui/Openc2eImGui.h"
 #include "openc2eimgui/C2Kits.h"
 #include "openc2eimgui/C2ToolBar.h"
+#include "openc2eimgui/HelpWindow.h"
 #include "Scriptorium.h"
 #include "WorldSave.h"
 #include "creatures/CreatureSpeech.h"
@@ -1861,6 +1862,8 @@ void Engine::update() {
 //   bars off|on       the toolbar, status bar and scroll bars hidden or shown
 //   kit ID [PAGE]     opens a kit (health, breeders, owners, ecology...) at a page
 //   kits off          closes the kits
+//   help TOPIC[|WORDS] the Help opened at a topic, the search box filled in
+//                     with WORDS; "help off" closes it
 //   kitpos ID X Y     the kit's window to X, Y (in the game window, or on the
 //                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
@@ -2055,6 +2058,14 @@ static void runDirector() {
 				Openc2eImgui::MoveC2KitTo(id.c_str(), kx, ky);
 		} else if (cmd == "kits") {
 			Openc2eImgui::CloseC2Kits();
+		} else if (cmd == "help") {
+			std::string what;
+			std::getline(l, what);
+			what.erase(0, what.find_first_not_of(" \t"));
+			if (what == "off")
+				Openc2eImgui::SetHelpOpen(false);
+			else
+				Openc2eImgui::OpenHelpForTest(what);
 		} else if (cmd == "say") {
 			float sx = 0, sy = 0;
 			std::string text;

@@ -12,6 +12,9 @@ void SetHelpOpen(bool open);
 void OpenHelpTopic(const std::string& topic);
 // F1: the Help, at the topic of the kit in front, if one is
 void OpenHelpHere();
+// developer aid (OPENC2E_TEST_HELP, the director's "help" cue): "Topic", or
+// "Topic|search words" with the search box filled in
+void OpenHelpForTest(const std::string& topicAndSearch);
 void DrawHelpWindow();
 
 } // namespace Openc2eImgui
