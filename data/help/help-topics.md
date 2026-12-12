@@ -28,7 +28,9 @@ Zeetures runs the world of Creatures 2 from your own copy of the game, with crea
 - **Right click:** pick a thing or a creature up; right-click again to put it down.
 - **Wheel, or two fingers on a touchpad:** move the view in any direction.
 - **Middle button, held and dragged:** pull the world about.
+- **Shift or Alt and wheel:** move the view sideways.
 - **Ctrl and wheel, or a two-finger pinch:** zoom about the pointer.
+- **Your own wheel:** File > Preferences > Keys, under Mouse wheel, sets what the wheel does on its own and with Shift, Ctrl or Alt: move the view up and down or sideways, zoom, or nothing.
 - **Scroll bars:** move the view (File > Preferences > Display shows or hides them).
 
 ### The keyboard

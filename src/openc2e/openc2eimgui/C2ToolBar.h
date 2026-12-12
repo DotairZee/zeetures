@@ -26,4 +26,11 @@ bool CapturingShortcut();
 // the key that does an action ("save"), as shown in the menus, or ""
 std::string ShortcutText(const char* action);
 
+// What the mouse wheel does over the world (Preferences > Keys > Mouse wheel;
+// Caitlin's request, 2026-12-11): on its own, and with Shift, Ctrl or Alt
+// held. The usual: up and down; sideways with Shift or Alt; zoom with Ctrl.
+enum WheelAction { WHEEL_UPDOWN, WHEEL_SIDEWAYS, WHEEL_ZOOM, WHEEL_NOTHING };
+// mod: 0 none, 1 Shift, 2 Ctrl, 3 Alt
+WheelAction WheelActionFor(int mod);
+
 } // namespace Openc2eImgui

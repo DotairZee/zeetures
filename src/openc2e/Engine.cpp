@@ -35,6 +35,7 @@
 #include "madeart/MadeArt.h"
 
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
 
 #include "Blackboard.h"
 #include "creatures/Experiments.h"
@@ -1530,6 +1531,9 @@ void Engine::update() {
 				// (OPENC2E_TEST_WHEEL_XY="X,Y": other amounts per tick)
 				if (const char* xy = devenv("OPENC2E_TEST_WHEEL_XY"))
 					sscanf(xy, "%f,%f", &ev.wheel.x, &ev.wheel.y);
+				// (OPENC2E_TEST_WHEEL_MOD=shift|ctrl|alt: as if that key were held)
+				if (const char* m = devenv("OPENC2E_TEST_WHEEL_MOD"))
+					SDL_SetModState(!strcmp(m, "shift") ? SDL_KMOD_LSHIFT : !strcmp(m, "ctrl") ? SDL_KMOD_LCTRL : !strcmp(m, "alt") ? SDL_KMOD_LALT : SDL_KMOD_NONE);
 				ev.wheel.mouse_x = 500;
 				ev.wheel.mouse_y = 380;
 			}
@@ -2981,10 +2985,19 @@ void Engine::handleMouseButton(BackendEvent& event) {
 	// direction (their scripts have no use for the wheel). Directions follow
 	// the system's natural-scrolling setting, as SDL reports them.
 	if (version <= 2 && event.type == eventmousebuttondown && (event.wheel_x != 0 || event.wheel_y != 0)) {
-		// with Ctrl held, the wheel zooms about the pointer instead
-		if (get_backend()->keyDown(OPENC2E_KEY_CTRL)) {
+		// what the wheel does, with Shift, Ctrl or Alt held, is the player's
+		// choice (Preferences > Keys; Caitlin, 2026-12-11, asked for sideways
+		// scrolling): usually Shift or Alt scrolls sideways and Ctrl zooms
+		// about the pointer. A touchpad's swipe or a tilting wheel (wheel_x)
+		// moves the view as it moves, unless the choice is to do nothing.
+		SDL_Keymod km = SDL_GetModState();
+		int mod = (km & SDL_KMOD_CTRL) ? 2 : (km & SDL_KMOD_ALT) ? 3 : (km & SDL_KMOD_SHIFT) ? 1 : 0;
+		Openc2eImgui::WheelAction act = Openc2eImgui::WheelActionFor(mod);
+		if (act == Openc2eImgui::WHEEL_NOTHING)
+			return;
+		if (act == Openc2eImgui::WHEEL_ZOOM) {
 			static float acc = 0;
-			acc += event.wheel_y;
+			acc += event.wheel_y != 0 ? event.wheel_y : event.wheel_x;
 			if (std::fabs(acc) >= 1.0f) {
 				zoomStep(acc > 0 ? 1 : -1, (int)std::lround(handViewX(camera.get(), world.hand()) * zoom),
 					(int)std::lround((world.hand()->pointerY() - (int)camera->getY()) * zoom));
@@ -2995,6 +3008,11 @@ void Engine::handleMouseButton(BackendEvent& event) {
 		const float speed = 51.0f; // pixels per wheel unit (owner-tuned)
 		int dx = (int)std::lround(event.wheel_x * speed);
 		int dy = (int)std::lround(-event.wheel_y * speed);
+		// sideways: the wheel's turn moves the view left and right (down or
+		// towards the player: right). Some systems already turn a
+		// Shift+wheel into sideways movement; that is kept.
+		if (act == Openc2eImgui::WHEEL_SIDEWAYS && dy != 0)
+			dx += dy, dy = 0;
 		if (dx != 0 || dy != 0) {
 			camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			camera->moveTo((int)camera->getX() + dx, (int)camera->getY() + dy);

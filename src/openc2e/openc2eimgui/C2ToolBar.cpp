@@ -2184,6 +2184,59 @@ static void ShortcutsInWindows() {
 	}
 }
 
+// the mouse wheel's actions, saved as "mousewheel" = four numbers (none,
+// Shift, Ctrl, Alt), each a WheelAction
+static const char* const kWheelMods[] = {"The wheel", "Shift + wheel", "Ctrl + wheel", "Alt + wheel"};
+static const char* const kWheelActions[] = {"Scrolls up and down", "Scrolls sideways", "Zooms in and out", "Does nothing"};
+static const WheelAction kUsualWheel[4] = {WHEEL_UPDOWN, WHEEL_SIDEWAYS, WHEEL_ZOOM, WHEEL_SIDEWAYS};
+static WheelAction* wheelActions() {
+	static WheelAction w[4];
+	static bool loaded = false;
+	if (!loaded) {
+		loaded = true;
+		std::copy(kUsualWheel, kUsualWheel + 4, w);
+		std::string t = readPlayerSetting("mousewheel");
+		int v[4];
+		if (sscanf(t.c_str(), "%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3]) == 4)
+			for (int i = 0; i < 4; i++)
+				if (v[i] >= WHEEL_UPDOWN && v[i] <= WHEEL_NOTHING)
+					w[i] = (WheelAction)v[i];
+	}
+	return w;
+}
+
+WheelAction WheelActionFor(int mod) {
+	return mod >= 0 && mod < 4 ? wheelActions()[mod] : WHEEL_NOTHING;
+}
+
+static void DrawWheelPreferences() {
+	ImGui::SeparatorText("Mouse wheel");
+	WheelAction* w = wheelActions();
+	bool changed = false;
+	for (int m = 0; m < 4; m++) {
+		ImGui::PushID(m);
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(kWheelMods[m]);
+		ImGui::SameLine(130);
+		ImGui::SetNextItemWidth(200);
+		if (ImGui::BeginCombo("##wheel", kWheelActions[w[m]])) {
+			for (int a = WHEEL_UPDOWN; a <= WHEEL_NOTHING; a++)
+				if (ImGui::Selectable(kWheelActions[a], w[m] == a))
+					w[m] = (WheelAction)a, changed = true;
+			ImGui::EndCombo();
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("A touchpad's two-finger swipe and a tilting wheel move the view as they are moved, whatever is chosen here.");
+		ImGui::PopID();
+	}
+	if (ImGui::Button("Back to the usual wheel")) {
+		std::copy(kUsualWheel, kUsualWheel + 4, w);
+		changed = true;
+	}
+	if (changed)
+		writePlayerSetting("mousewheel", fmt::format("{},{},{},{}", (int)w[0], (int)w[1], (int)w[2], (int)w[3]));
+}
+
 static void DrawKeysPreferences() {
 	auto& rows = bindings();
 	const auto& acts = actionDefs();
@@ -2370,6 +2423,7 @@ static void DrawKeysPreferences() {
 		s_keysNote.clear();
 		saveBindings();
 	}
+	DrawWheelPreferences();
 	// developer aid: OPENC2E_KEYS_SHOT=file.bmp takes a picture of this tab
 	// after 40 frames (OPENC2E_OPEN_KITS=prefs:Keys opens it)
 	if (const char* shot = devenv("OPENC2E_KEYS_SHOT")) {
@@ -2612,20 +2666,28 @@ static void DrawPreferences() {
 					SetEyeViewWidth(w);
 			}
 			// heads follow the hand (SkeletalCreature.h; owner, 2026-11-26;
-			// "only when looking at it", Caitlin, 2026-12-09)
+			// "only when looking at it", Caitlin, 2026-12-09); a dropdown, as
+			// the thought bubbles are, to keep the tab narrow (owner, 2026-12-11)
 			{
 				static const char* modes[] = {"Never", "Always", "Only when looking at the hand"};
+				auto tip = [](int m) {
+					return m == HEAD_ALWAYS ? "A creature with the hand near and in front of them looks at it, their head angled up or down, as in Creatures 2."
+						   : m == HEAD_WHEN_LOOKING ? "Only a creature looking at the hand (attending to it, or waved at) turns their head to follow it."
+													: "Heads keep to their own poses.";
+				};
 				int mode = headFollowsHand();
-				ImGui::TextUnformatted("Creatures' heads follow the hand:");
-				for (int m : {HEAD_ALWAYS, HEAD_WHEN_LOOKING, HEAD_NEVER}) {
-					ImGui::SameLine();
-					if (ImGui::RadioButton(modes[m], mode == m))
-						setHeadFollowsHand(m);
-					if (ImGui::IsItemHovered())
-						ImGuiUtils::SetTooltip(m == HEAD_ALWAYS ? "A creature with the hand near and in front of them looks at it, their head angled up or down, as in Creatures 2."
-										   : m == HEAD_WHEN_LOOKING ? "Only a creature looking at the hand (attending to it, or waved at) turns their head to follow it."
-																	: "Heads keep to their own poses.");
+				ImGui::SetNextItemWidth(190);
+				if (ImGui::BeginCombo("Creatures' heads follow the hand", modes[mode])) {
+					for (int m : {HEAD_ALWAYS, HEAD_WHEN_LOOKING, HEAD_NEVER}) {
+						if (ImGui::Selectable(modes[m], mode == m))
+							setHeadFollowsHand(m);
+						if (ImGui::IsItemHovered())
+							ImGuiUtils::SetTooltip(tip(m));
+					}
+					ImGui::EndCombo();
 				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip(tip(mode));
 			}
 			// the hand (PointerAgent.h HandTouchesSelectedOnly; a playtester,
 			// 2026-12-10)
