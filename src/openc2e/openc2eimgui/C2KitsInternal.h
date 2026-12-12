@@ -65,6 +65,10 @@ void KitHelpSign(const char* topic);
 // returns false.
 bool KitNeedsCreature();
 
+// the page the director's "kit ID PAGE" asked a kit without tabs to show
+// (the Cryolab: a change's key), taken once; "" if none
+std::string TakeKitPage(const char* id);
+
 // Draws a number in the kit's green LED digits (led.s16: 0-9, 10 blank,
 // 11 minus, 12 degrees C, 13 degrees F, 14 point) from a string of digits,
 // '-', '.', 'C', 'F' and spaces; returns the width drawn.

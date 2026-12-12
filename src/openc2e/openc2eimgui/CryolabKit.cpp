@@ -24,6 +24,7 @@
 #include "historyManager.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <fmt/format.h>
 #include <imgui.h>
@@ -79,11 +80,53 @@ std::string s_said; // the last answer (a zap's roll, a refusal), shown under th
 ImVec4 s_saidColor;
 
 const ImVec4 GOOD(0.55f, 0.85f, 0.55f, 1), BAD(0.95f, 0.55f, 0.45f, 1), ICE(0.62f, 0.90f, 1.0f, 1);
-// the right-hand pane's width: its text runs the whole width and its options
-// sit two to a row (owner, 2026-12-11: "too much empty space"); the list on
-// the left is as tall as the pane was last frame, so neither leaves a gap
-const float PANE = 560.0f, OPTION = 150.0f;
+// The right-hand pane is only as wide as the widest thing in it that cannot
+// wrap, and all its text wraps at that width (owner, 2026-12-11: "just make
+// it shrink to fit horizontally, but prioritize word wrap wherever possible.
+// most options do not need the window to be wider than the border of the
+// 'Repair organs (19 damaged)' button"; it was 560 px wide on every page).
+// That is the row of More changes' buttons, How long, "Pass down to its
+// young" or the button under them, on every page, so moving through the
+// list does not make the window jump; a recipe's own choices widen it only
+// if one is wider still. Choices sit side by side only where both fit. The
+// list on the left is as tall as the pane was last frame, so neither leaves
+// an empty space below it, and the pane takes in the width of the lines
+// above them, so none is left beside it either (2026-12-11: "too much empty
+// space").
+const float OPTION = 150.0f; // (a choice's box; its label beside it)
+float s_pane = 300.0f; // the pane's width this frame
+float s_paneLeft = 0.0f; // its left edge (screen x)
 float s_paneHeight = 0.0f;
+
+// where the pane's text wraps (as PushTextWrapPos takes it: from the window's left)
+float wrapAt() {
+	return s_paneLeft + s_pane - ImGui::GetWindowPos().x;
+}
+
+float buttonWidth(const char* label) {
+	return ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2;
+}
+
+// a choice (combo box) with its label beside it
+float choiceWidth(const char* label) {
+	float t = ImGui::CalcTextSize(label, nullptr, true).x;
+	return OPTION + (t > 0 ? ImGui::GetStyle().ItemInnerSpacing.x + t : 0);
+}
+
+float checkWidth(const char* label) {
+	return ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(label, nullptr, true).x;
+}
+
+// the next choice: beside the one before it if both fit in the pane, else below
+void flow(bool first, float width) {
+	if (!first && ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + width <= s_paneLeft + s_pane)
+		ImGui::SameLine();
+}
+
+std::string mendLabel(Agent* who) {
+	int damaged = Experiments::damagedOrgans(who);
+	return damaged ? fmt::format("Repair organs ({} damaged)", damaged) : std::string("Repair organs");
+}
 
 void tell(const std::string& text, const ImVec4& color) {
 	s_said = text;
@@ -137,6 +180,10 @@ void drawList(bool dead) {
 		std::string label = fmt::format("{}{}##{}", e.name, waiting ? "  (waiting)" : "", e.key);
 		if (ImGui::Selectable(label.c_str(), s_chosen == e.key))
 			s_chosen = e.key;
+		if (s_scrollToChosen && s_chosen == e.key) {
+			ImGui::SetScrollHereY(0.3f);
+			s_scrollToChosen = false;
+		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s", e.description);
 	};
@@ -198,17 +245,9 @@ void drawList(bool dead) {
 	ImGui::EndChild();
 }
 
-// the n-th option of a pane: two to a row
-void optionCell(int n, float left) {
-	if (n % 2) {
-		ImGui::SameLine();
-		ImGui::SetCursorPosX(left + PANE / 2);
-	}
+void drawHowLong(bool first) {
+	flow(first, choiceWidth("How long"));
 	ImGui::SetNextItemWidth(OPTION);
-}
-
-void drawHowLong(int n, float left) {
-	optionCell(n, left);
 	if (ImGui::BeginCombo("How long", SPANS[s_span].name)) {
 		for (int i = 0; i < NUM_SPANS; i++)
 			if (ImGui::Selectable(SPANS[i].name, i == s_span))
@@ -217,6 +256,7 @@ void drawHowLong(int n, float left) {
 	}
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("A lifetime ends when it dies. Forever stays even if it is raised from the dead.");
+	flow(false, checkWidth("Pass down to its young"));
 	ImGui::Checkbox("Pass down to its young", &s_inherit);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Its babies are born with it too, and theirs, every generation after: babies bred, spliced, or remade by the Metamorph.");
@@ -225,7 +265,7 @@ void drawHowLong(int n, float left) {
 // a recipe: what it does, its options, how long, and its rules
 void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange) {
 	KitHeading(r.name.c_str());
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE);
+	ImGui::PushTextWrapPos(wrapAt());
 	ImGui::TextUnformatted(r.about.c_str());
 	// (and what it adds to the strain, as the list waiting shows it)
 	ImGui::TextDisabled("A recipe: rules of its own. Strain %d.", r.strain);
@@ -236,15 +276,16 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 	}
 	Recipes::Chosen& chosen = s_options[r.key];
 	chosen = Recipes::complete(r, chosen);
-	const float left = ImGui::GetCursorPosX();
-	int n = 0;
+	bool first = true;
 	for (auto& o : r.options) {
 		std::string now;
 		for (auto& c : o.choices)
 			if (c.key == chosen[o.key])
 				now = c.label;
-		optionCell(n++, left);
 		std::string label = o.label + "##" + o.key;
+		flow(first, choiceWidth(label.c_str()));
+		first = false;
+		ImGui::SetNextItemWidth(OPTION);
 		if (ImGui::BeginCombo(label.c_str(), now.c_str())) {
 			for (auto& c : o.choices)
 				if (ImGui::Selectable(c.label.c_str(), c.key == chosen[o.key]))
@@ -252,14 +293,14 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 			ImGui::EndCombo();
 		}
 	}
-	drawHowLong(n, left);
+	drawHowLong(first);
 	// its rules as they will be written into it (read-only here)
 	if (ImGui::TreeNode("Show the rules")) {
 		auto* ca = dynamic_cast<CreatureAgent*>(who);
 		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		std::string mon = oc ? world.history->findMoniker(oc->getGenome()) : std::string("{self}");
 		std::string text = RuleText::bind(Experiments::recipeRules(r.key, Recipes::writeChosen(chosen), mon), mon, RuleText::kinWord(who ? who->genus : 1));
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE);
+		ImGui::PushTextWrapPos(wrapAt());
 		ImGui::TextDisabled("%s", text.c_str());
 		ImGui::PopTextWrapPos();
 		ImGui::TreePop();
@@ -289,7 +330,7 @@ void drawChosen(Agent* who, bool dead, bool canChange) {
 	if (!e)
 		return;
 	KitHeading(e->name);
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE);
+	ImGui::PushTextWrapPos(wrapAt());
 	ImGui::TextUnformatted(e->description);
 	{
 		Experiments::Change c;
@@ -299,7 +340,7 @@ void drawChosen(Agent* who, bool dead, bool canChange) {
 	ImGui::PopTextWrapPos();
 	const bool lasts = e->kind != Lightning::Kind::INSTANT;
 	if (lasts)
-		drawHowLong(0, ImGui::GetCursorPosX());
+		drawHowLong(true);
 	if (!canChange || dead)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Add to the changes")) {
@@ -333,8 +374,7 @@ void drawExtras(Agent* who, bool dead, bool canChange) {
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Lightning's own odds, rolled now: now and then a gift, sometimes something strange, most often only the jolt.");
 		ImGui::SameLine();
-		int damaged = Experiments::damagedOrgans(who);
-		std::string mend = damaged ? fmt::format("Repair organs ({} damaged)", damaged) : std::string("Repair organs");
+		std::string mend = mendLabel(who);
 		if (ImGui::Button(mend.c_str()))
 			add({Experiments::ChangeKind::REPAIR, "", 0, false, ""}, "Its organs will be mended at the thaw.");
 		if (ImGui::IsItemHovered())
@@ -343,7 +383,7 @@ void drawExtras(Agent* who, bool dead, bool canChange) {
 	if (!canChange)
 		ImGui::EndDisabled();
 	if (!s_said.empty()) {
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE);
+		ImGui::PushTextWrapPos(wrapAt());
 		ImGui::TextColored(s_saidColor, "%s", s_said.c_str());
 		ImGui::PopTextWrapPos();
 	}
@@ -353,7 +393,6 @@ void drawQueue(bool canChange) {
 	ImGui::Spacing();
 	KitHeading("Waiting for the thaw");
 	const auto& q = Experiments::changes();
-	const float left = ImGui::GetCursorPosX();
 	if (q.empty())
 		ImGui::TextDisabled("Nothing yet.");
 	for (size_t i = 0; i < q.size(); i++) {
@@ -385,12 +424,12 @@ void drawQueue(bool canChange) {
 		// (a line too long for the pane wraps, its strain beneath it)
 		std::string strain = fmt::format("(strain {})", Experiments::changeStrain(c));
 		const float x = ImGui::GetCursorPosX();
-		if (x + ImGui::CalcTextSize((line + " " + strain).c_str()).x <= left + PANE) {
+		if (x + ImGui::CalcTextSize((line + " " + strain).c_str()).x <= wrapAt()) {
 			ImGui::TextUnformatted(line.c_str());
 			ImGui::SameLine();
 			ImGui::TextDisabled("%s", strain.c_str());
 		} else {
-			ImGui::PushTextWrapPos(left + PANE);
+			ImGui::PushTextWrapPos(wrapAt());
 			ImGui::TextUnformatted(line.c_str());
 			ImGui::PopTextWrapPos();
 			ImGui::SetCursorPosX(x);
@@ -426,7 +465,7 @@ void drawInForce(Agent* who, bool canChange) {
 		if (!canChange || curing)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE - 60);
+		ImGui::PushTextWrapPos(wrapAt());
 		ImGui::TextUnformatted(Assimilation::describe(mon).c_str());
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
@@ -460,7 +499,7 @@ void drawInForce(Agent* who, bool canChange) {
 		Assimilation::countOf(mon, &nTurning, &nTurned);
 		if (r.key == "assimilation" && (nTurning || nTurned))
 			turned = fmt::format("; {} turning, {} turned", nTurning, nTurned);
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + PANE - 60);
+		ImGui::PushTextWrapPos(wrapAt());
 		ImGui::Text("%s, %s%s%s", Experiments::recipeTitle(r.key, r.options).c_str(), leftWords(r.ticksLeft).c_str(), r.inherit ? ", passed down" : "", turned.c_str());
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
@@ -478,9 +517,33 @@ void drawInForce(Agent* who, bool canChange) {
 			ImGui::EndDisabled();
 		ImGui::SameLine();
 		std::string left = leftWords(f.ticksLeft);
+		ImGui::PushTextWrapPos(wrapAt());
 		ImGui::Text("%s, %s%s", f.name.c_str(), left.c_str(), f.inherit ? ", passed down" : "");
+		ImGui::PopTextWrapPos();
 		ImGui::PopID();
 	}
+}
+
+// the pane's width for the page shown: its widest piece that cannot wrap
+float fitPane(Agent* who, bool dead) {
+	const ImGuiStyle& st = ImGui::GetStyle();
+	// More changes' row
+	float w = dead ? buttonWidth("Raise from the dead") : buttonWidth("Random zap") + st.ItemSpacing.x + buttonWidth(mendLabel(who).c_str());
+	// how long, "Pass down to its young" and the button under them (counted
+	// on every page, shown or not: the window keeps its width through the list)
+	w = std::max({w, choiceWidth("How long"), checkWidth("Pass down to its young"), buttonWidth("Add to the changes")});
+	// the page's heading, and a recipe's own choices and its rules' fold
+	if (s_chosen.rfind("recipe:", 0) == 0) {
+		if (const Recipes::Recipe* r = Recipes::find(s_chosen.substr(7))) {
+			w = std::max(w, ImGui::CalcTextSize(r->name.c_str()).x);
+			for (auto& o : r->options)
+				w = std::max(w, choiceWidth(o.label.c_str()));
+			w = std::max(w, ImGui::GetTreeNodeToLabelSpacing() + ImGui::CalcTextSize("Show the rules").x);
+		}
+	} else if (const Lightning::EffectInfo* e = Lightning::findEffect(s_chosen)) {
+		w = std::max(w, ImGui::CalcTextSize(e->name).x);
+	}
+	return std::ceil(w);
 }
 
 } // namespace
@@ -500,6 +563,11 @@ void DrawCryolabKit() {
 			}
 		}
 		s_chosen = k;
+		s_scrollToChosen = true;
+	}
+	// (and the director's "kit cryolab KEY", or "kit cryolab recipe:KEY")
+	if (std::string page = TakeKitPage("cryolab"); !page.empty()) {
+		s_chosen = page;
 		s_scrollToChosen = true;
 	}
 	std::shared_ptr<Agent> who = Experiments::podCreature();
@@ -527,12 +595,17 @@ void DrawCryolabKit() {
 	for (auto& ch : Experiments::changes())
 		raising |= ch.kind == Experiments::ChangeKind::RAISE;
 
+	// the lines above the list and the pane: where the longest ends (screen x)
+	float aboveRight = 0;
+	auto above = [&] { aboveRight = std::max(aboveRight, ImGui::GetItemRectMax().x); };
+
 	// who is in it, and for how long
 	ImGui::TextColored(ICE, "%s", KitCreatureName(who.get()).c_str());
 	ImGui::SameLine();
 	ImGui::TextDisabled("%s%s, frozen for %s", dead ? "the body of a " : "a ", KitSpeciesWord(who.get()), frozenWords(Experiments::frozenFor()).c_str());
 	ImGui::SameLine();
 	KitHelpSign("Cryolab");
+	above();
 
 	// the strain, and the thaw
 	const int strain = Experiments::strain();
@@ -554,6 +627,7 @@ void DrawCryolabKit() {
 		Experiments::thaw(true);
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("Fast, but hard on the heart: a pain, perhaps a faint, and an ache for a while after. A sauna eases it.");
+	above();
 	if (!frozen)
 		ImGui::EndDisabled();
 	if (!frozen)
@@ -564,16 +638,21 @@ void DrawCryolabKit() {
 		ImGui::TextColored(ImVec4(0.95f, 0.8f, 0.4f, 1), "A quick thaw now would knock it out.");
 	else
 		ImGui::TextDisabled("Every change waits for the thaw.");
-	if (dead && !raising)
+	above();
+	if (dead && !raising) {
 		ImGui::TextColored(ICE, "A body: raise it from the dead first, then choose what else to change.");
+		above();
+	}
 
 	ImGui::Separator();
 	if (ImGui::BeginTable("cryolab", 2, ImGuiTableFlags_SizingFixedFit)) {
 		ImGui::TableNextColumn();
 		drawList(dead && !raising);
 		ImGui::TableNextColumn();
+		s_paneLeft = ImGui::GetCursorScreenPos().x;
+		s_pane = std::max(fitPane(who.get(), dead), std::ceil(aboveRight - s_paneLeft));
 		ImGui::BeginGroup();
-		ImGui::Dummy(ImVec2(PANE, 0)); // (the pane's width, whatever it holds)
+		ImGui::Dummy(ImVec2(s_pane, 0)); // (the pane's width, whatever it holds)
 		drawChosen(who.get(), dead && !raising, frozen);
 		drawExtras(who.get(), dead, frozen);
 		drawQueue(frozen);

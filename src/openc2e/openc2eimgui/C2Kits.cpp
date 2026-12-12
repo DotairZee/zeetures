@@ -341,12 +341,22 @@ static void OpenTestKits() {
 }
 
 static std::string s_want_page; // a page to turn to (OpenC2KitAt)
+static std::string s_want_kit; // (the kit it is in)
 static int s_want_frames = 0;
 
 void OpenC2KitAt(const char* id, const char* page) {
 	OpenC2Kit(id);
 	s_want_page = page ? page : "";
+	s_want_kit = id;
 	s_want_frames = 3;
+}
+
+std::string TakeKitPage(const char* id) {
+	if (s_want_page.empty() || s_want_kit != id)
+		return std::string();
+	std::string page = s_want_page;
+	s_want_page.clear();
+	return page;
 }
 
 bool KitTab(const char* label) {
