@@ -1118,8 +1118,8 @@ void Engine::update() {
 					subjects.push_back(s);
 				}
 			}
-			fmt::print("* TEST LEARN norns by stage: {} {} {} {} {} {} {}; {} subjects; experimental {}\n", byStage[0], byStage[1], byStage[2], byStage[3], byStage[4], byStage[5],
-				byStage[6], subjects.size(), Language::experimental() ? 1 : 0);
+			fmt::print("* TEST LEARN norns by stage: {} {} {} {} {} {} {}; {} subjects\n", byStage[0], byStage[1], byStage[2], byStage[3], byStage[4], byStage[5],
+				byStage[6], subjects.size());
 		}
 		if (picked && done < reps && world.tickcount >= nextAt) {
 			done++;
@@ -1163,7 +1163,7 @@ void Engine::update() {
 					s.knownAt = s.reps;
 				fmt::print("* TEST LEARN {} stage {} unid {} rep {} tick {}: {} -> {}{}{}\n", s.scenario, s.stage, a->getUNID(), s.reps, world.tickcount, before, after,
 					after >= WORD_KNOWN ? " known" : "",
-					Language::experimental() && (size_t)s.word < oc->lang.words.size() ? fmt::format(" (taken for kind {}, sure {})", (int)oc->lang.words[s.word].guess, (int)oc->lang.words[s.word].sure) : std::string());
+					(size_t)s.word < oc->lang.words.size() ? fmt::format(" (taken for kind {}, sure {})", (int)oc->lang.words[s.word].guess, (int)oc->lang.words[s.word].sure) : std::string());
 			}
 			if (done == reps)
 				for (auto& s : subjects)

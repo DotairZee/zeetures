@@ -1,7 +1,8 @@
 #pragma once
 
-// The experimental language system (owner, 2026-11-25: "build it all", as an
-// option in Preferences, marked experimental; off, language is as it was).
+// The language system (owner, 2026-11-25: "build it all", first as an
+// experimental option; 2026-12-12: the only one, openc2e's stock way of
+// learning words removed, "Words can be forgotten" kept as an option).
 // Drawn from research on how children and groups learn to talk (the
 // project's reports/Language acquisition for Zeetures.md; CITATIONS.md):
 //
@@ -38,10 +39,8 @@ class oldCreature;
 
 namespace Language {
 
-// Preferences > Creatures > Language: the system on ("language-experimental"
-// 1 in settings.txt), and whether words fade ("language-fading", on unless 0)
-bool experimental();
-void setExperimental(bool on);
+// Preferences > Creatures > Language: whether words fade ("language-fading"
+// in settings.txt, on unless 0)
 bool fading();
 void setFading(bool on);
 
@@ -148,7 +147,7 @@ std::string runTogether(oldCreature* c, int word, int& partner);
 // own word, heard for one type, names only that type until heard for
 // another, which a baby does not do (Rosch et al. 1976; Markman 1990).
 // It calls a thing it looks at by its type's name when it knows one, else
-// by the kind's word. Only under the experimental system.
+// by the kind's word.
 //
 // a type of thing: its classifier as one number (family << 24, genus << 16,
 // species); 0 for none (creatures, the hand, scenery)

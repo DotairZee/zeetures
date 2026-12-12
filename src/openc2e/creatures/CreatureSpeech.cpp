@@ -233,8 +233,8 @@ std::string fallbackNative(const std::string& word) {
 // (ownNames), the learned word, or its own tongue's
 std::string showWord(Agent* creature, oldCreature* c, int w) {
 	std::string word = isWord(w) ? trim(engine.wordlist[w]) : std::string();
-	// (experimental: a thing by what it takes its words to mean)
-	if (Language::experimental() && w > 16 && w < 56 && c) {
+	// (a thing by what it takes its words to mean)
+	if (w > 16 && w < 56 && c) {
 		Language::Naming n = Language::nameFor(creature, c, w - 16, false);
 		if (!n.own.empty())
 			return n.own;
@@ -669,10 +669,9 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 		creatureSays(self, (int)c->getStage(), wordUtterance(self, c, word));
 	bool knew = c->vocab[word] >= WORD_KNOWN;
 	// a word it once knew comes back without the curve's limit (the
-	// experimental system's savings: Language.h)
-	const bool relearning = Language::experimental() && Language::knewOnce(c, word);
-	if (Language::experimental())
-		amount = Language::heard(c->getAgent(), c, word, amount, h);
+	// language system's savings: Language.h)
+	const bool relearning = Language::knewOnce(c, word);
+	amount = Language::heard(c->getAgent(), c, word, amount, h);
 	// the creature's own readiness to learn now: a polyglot, the Bony, a
 	// dazed or thriving brain, stress
 	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
@@ -699,8 +698,7 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 	}
 	int v = c->vocab[word] + gain;
 	c->vocab[word] = (unsigned char)std::min(v, 255);
-	if (Language::experimental())
-		Language::reached(c, word, c->vocab[word]);
+	Language::reached(c, word, c->vocab[word]);
 	if (!knew && c->vocab[word] >= WORD_KNOWN)
 		BrainOrgan::learnedWord(c); // (a new word: its brain's Reserve)
 	if (gain > 0) // (a word of a thing, for its dreams: a new one most)
@@ -750,9 +748,9 @@ void hearOwnName(oldCreature* c, const std::string& word, int category, int amou
 	v = std::min(255, v + more);
 	// a word comes to mean the one thing, and a thing to have the one name:
 	// what it meant before, and the thing's other names, grow fainter
-	// (experimental: the young keep to one name, the commonest they hear:
-	// Hudson Kam & Newport 2005)
-	const int fainter = Language::experimental() && (int)c->getStage() <= 2 ? more : more / 2;
+	// (the young keep to one name, the commonest they hear: Hudson Kam &
+	// Newport 2005)
+	const int fainter = (int)c->getStage() <= 2 ? more : more / 2;
 	for (auto& [w, for_] : c->ownNames)
 		for (auto& [cat, other] : for_)
 			if ((w == word) != (cat == category))
@@ -790,7 +788,7 @@ void learnAllWords(oldCreature* c) {
 	if (!c)
 		return;
 	c->vocab.assign(engine.wordlist.size(), 255);
-	// (experimental: every word with its meaning, kept for life; filled in
+	// (every word with its meaning, kept for life; filled in
 	// afresh from vocab when next needed)
 	c->lang.words.clear();
 	world.history->tell(world.history->findMoniker(c->getGenome()), storyEntry::allWords);
@@ -803,7 +801,7 @@ void hearSpeech(Agent* speaker, const std::string& text, int amount) {
 		return;
 	// the words in the text: lower case, punctuation as spaces, each padded
 	std::string t = spacedText(text);
-	// (in the order said: the experimental system's young run neighbours together)
+	// (in the order said: the young run neighbours together)
 	std::vector<int> heard;
 	for (auto& [at, w] : wordsSaid(t))
 		heard.push_back(w);
@@ -827,15 +825,13 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 	oldCreature* sc = creatureOf(speaker);
 	std::string from = sc ? world.history->findMoniker(sc->getGenome()) : std::string();
 	static const bool noWatching = devenv("OPENC2E_NO_WATCHING") != nullptr; // (to compare)
-	// (experimental: what the speaker shows or looks at, and at whom)
+	// (what the speaker shows or looks at, and at whom)
 	Agent* about = nullptr;
 	Agent* speakerFocus = sc ? sc->getAttentionFocus().get() : nullptr;
-	if (Language::experimental()) {
-		if (speaker == (Agent*)world.hand())
-			about = handShows();
-		else if (sc)
-			about = speakerFocus && !speakerFocus->isDying() ? speakerFocus : nullptr;
-	}
+	if (speaker == (Agent*)world.hand())
+		about = handShows();
+	else if (sc)
+		about = speakerFocus && !speakerFocus->isDying() ? speakerFocus : nullptr;
 	for (auto& a : world.agents) {
 		if (!a || a.get() == speaker || a->isDying() || Experiments::frozen(a.get())) // (frozen in the cryo cabinet: hears nothing)
 			continue;
@@ -858,30 +854,16 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 		if (heard.empty())
 			continue;
 		const bool kin = !noWatching && !from.empty() && closeKin(from, world.history->findMoniker(c->getGenome()));
-		if (Language::experimental()) {
-			// who it was said to, and about what (Language::weightFor)
-			Language::Hearing h;
-			h.speaker = speaker;
-			h.kin = kin;
-			if (speaker == (Agent*)world.hand()) {
-				h.source = Language::FROM_HAND;
-				h.about = about;
-				// spoken to: named, or the hand close by
-				h.directed = directed;
-			} else {
-				h.source = Language::FROM_CREATURE;
-				h.about = about;
-				h.directed = directed;
-			}
-			for (int w : heard)
-				hearWord(c, w, got, h);
-			Language::heardInOrder(c, heard);
-			continue;
-		}
-		if (kin)
-			got = amount * 2;
+		// who it was said to, and about what (Language::weightFor)
+		Language::Hearing h;
+		h.speaker = speaker;
+		h.kin = kin;
+		h.source = speaker == (Agent*)world.hand() ? Language::FROM_HAND : Language::FROM_CREATURE;
+		h.about = about;
+		h.directed = directed; // (the hand: named, or close by)
 		for (int w : heard)
-			hearWord(c, w, got);
+			hearWord(c, w, got, h);
+		Language::heardInOrder(c, heard);
 	}
 }
 
@@ -971,70 +953,51 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 			words.erase(std::remove(words.begin(), words.end(), W_ME), words.end());
 		if (words.empty())
 			return;
-		if (Language::experimental()) {
-			// things by what it takes its words to mean ("toy?" for a ball,
-			// a word borrowed from a like thing, or one made up), and the
-			// young run words heard together into one
-			for (size_t i = 0; i < words.size(); i++) {
-				int w = words[i];
-				if (!isWord(w))
-					continue;
-				std::string shown, spoken;
-				if (w > 16 && w < 56) {
-					Language::Naming n = Language::nameFor(creature, c, w - 16, true);
-					if (!n.own.empty() && n.type) {
-						shown = spoken = n.own; // (a name for the very thing it is looking at)
-						u.items.push_back({n.own, n.type});
-					} else if (!n.own.empty()) {
-						shown = spoken = n.own;
-						if (n.unsure)
-							shown += "?";
-						u.own.push_back({n.own, w - 16});
-					} else if (n.word >= 0) {
-						spoken = trim(engine.wordlist[n.word]);
-						shown = spoken + (n.unsure ? "?" : "");
-						u.learned.push_back(n.word);
-					} else {
-						spoken = trim(engine.wordlist[w]);
-						shown = attemptWord(creature, c, w);
-					}
-				} else if (int partner; knowsWord(c, w) && !Language::runTogether(c, w, partner).empty() && i + 1 < words.size() && words[i + 1] == partner) {
-					shown = spoken = Language::runTogether(c, w, partner);
-					u.learned.push_back(w);
-					u.learned.push_back(partner);
-					i++;
-				} else if (canSay(c, w)) {
-					shown = spoken = trim(engine.wordlist[w]);
-					u.learned.push_back(w);
+		// things by what it takes its words to mean ("toy?" for a ball,
+		// a word borrowed from a like thing, or one made up), and the
+		// young run words heard together into one
+		for (size_t i = 0; i < words.size(); i++) {
+			int w = words[i];
+			if (!isWord(w))
+				continue;
+			std::string shown, spoken;
+			if (w > 16 && w < 56) {
+				Language::Naming n = Language::nameFor(creature, c, w - 16, true);
+				if (!n.own.empty() && n.type) {
+					shown = spoken = n.own; // (a name for the very thing it is looking at)
+					u.items.push_back({n.own, n.type});
+				} else if (!n.own.empty()) {
+					shown = spoken = n.own;
+					if (n.unsure)
+						shown += "?";
+					u.own.push_back({n.own, w - 16});
+				} else if (n.word >= 0) {
+					spoken = trim(engine.wordlist[n.word]);
+					shown = spoken + (n.unsure ? "?" : "");
+					u.learned.push_back(n.word);
 				} else {
 					spoken = trim(engine.wordlist[w]);
 					shown = attemptWord(creature, c, w);
 				}
-				if (shown.empty())
-					continue;
-				u.shown += (u.shown.empty() ? "" : " ") + shown;
-				u.spoken += (u.spoken.empty() ? "" : " ") + spoken;
+			} else if (int partner; knowsWord(c, w) && !Language::runTogether(c, w, partner).empty() && i + 1 < words.size() && words[i + 1] == partner) {
+				shown = spoken = Language::runTogether(c, w, partner);
+				u.learned.push_back(w);
+				u.learned.push_back(partner);
+				i++;
+			} else if (canSay(c, w)) {
+				shown = spoken = trim(engine.wordlist[w]);
+				u.learned.push_back(w);
+			} else {
+				spoken = trim(engine.wordlist[w]);
+				shown = attemptWord(creature, c, w);
 			}
-			// (unsure of its last word: the question mark is the ending)
-			if (!u.shown.empty() && !(u.shown.back() == '?' && trail.empty()))
-				u.shown += trail.empty() ? end : trail;
-			return;
-		}
-		for (int w : words) {
-			if (!isWord(w))
-				continue;
-			std::string shown = showWord(creature, c, w);
 			if (shown.empty())
 				continue;
 			u.shown += (u.shown.empty() ? "" : " ") + shown;
-			std::string own = w >= 16 && w < 56 ? ownNameFor(c, w - 16) : std::string();
-			u.spoken += (u.spoken.empty() ? "" : " ") + (own.empty() ? trim(engine.wordlist[w]) : own);
-			if (!own.empty())
-				u.own.push_back({own, w - 16});
-			else if (canSay(c, w))
-				u.learned.push_back(w);
+			u.spoken += (u.spoken.empty() ? "" : " ") + spoken;
 		}
-		if (!u.shown.empty())
+		// (unsure of its last word: the question mark is the ending)
+		if (!u.shown.empty() && !(u.shown.back() == '?' && trail.empty()))
 			u.shown += trail.empty() ? end : trail;
 	};
 
@@ -1053,18 +1016,8 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 			b.shown = b.spoken = "nnngh!";
 			return b;
 		}
-		// (experimental: babble, doubled syllables, more when spoken to)
-		if (Language::experimental()) {
-			b.shown = b.spoken = Language::babble(creature, c);
-			return b;
-		}
-		// one short word of its tongue, not yet meaning anything
-		static const int shortwords[] = {W_ME, W_EAT, W_HIT, W_YES, W_NO, 6, 5, 8, 21, 29, 34, 57, 60};
-		int w = shortwords[rand_size_t(0, sizeof(shortwords) / sizeof(int) - 1)];
-		if (isWord(w)) {
-			b.spoken = trim(engine.wordlist[w]);
-			b.shown = nativeWord(creature, b.spoken);
-		}
+		// (babble, doubled syllables, more when spoken to)
+		b.shown = b.spoken = Language::babble(creature, c);
 		return b;
 	};
 	// With first words (babyWords), a baby that knows the word for what it
@@ -1225,10 +1178,10 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 	if (firstWords) {
 		// (or its try at it, nearly known: "han-nah-do")
 		const int key = way.words[way.key];
-		// (experimental: a name it knows for the very thing it is looking at
-		// will do: babies learn the names of things first; Language.h)
+		// (a name it knows for the very thing it is looking at will do:
+		// babies learn the names of things first; Language.h)
 		bool itemName = false;
-		if (Language::experimental() && key > 16 && key < 56) {
+		if (key > 16 && key < 56) {
 			Language::Naming n = Language::nameFor(creature, c, key - 16, false);
 			itemName = !n.own.empty() && n.type;
 		}
@@ -1237,38 +1190,31 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		say({way.words[way.key]}, end);
 		return u;
 	}
-	if (Language::experimental()) {
-		// as long as its words allow (Language::phraseLimit): the strength
-		// words go first, then "me", then the rest but the key word; a verb
-		// joins other words only once it has been said alone a few times
-		// (Tomasello 2000: verb islands)
-		const int known = wordsKnown(c);
-		std::vector<int> words = way.words;
-		const int key = words[way.key];
-		if (!Language::qualifiersAllowed(stage, known))
-			words.erase(std::remove_if(words.begin(), words.end(), [&](int w) { return w >= W_VERY && w <= W_VERY + 4 && w != key; }), words.end());
-		const size_t limit = (size_t)Language::phraseLimit(stage, known);
-		while (words.size() > limit) {
-			auto it = std::find(words.begin(), words.end(), W_ME);
-			if (it == words.end() || *it == key)
-				it = std::find_if(words.begin(), words.end(), [&](int w) { return w != key; });
-			if (it == words.end())
-				break;
-			words.erase(it);
-		}
-		if (words.size() > 1)
-			for (int w : words)
-				if (((w >= 0 && w <= 13) || w == W_LOOK) && knowsWord(c, w) && Language::memoryOf(c, w).uses < 3) {
-					words = {key};
-					break;
-				}
-		say(words, end);
-		return u;
+	// as long as its words allow (Language::phraseLimit): the strength
+	// words go first, then "me", then the rest but the key word; a verb
+	// joins other words only once it has been said alone a few times
+	// (Tomasello 2000: verb islands)
+	const int known = wordsKnown(c);
+	std::vector<int> words = way.words;
+	const int key = words[way.key];
+	if (!Language::qualifiersAllowed(stage, known))
+		words.erase(std::remove_if(words.begin(), words.end(), [&](int w) { return w >= W_VERY && w <= W_VERY + 4 && w != key; }), words.end());
+	const size_t limit = (size_t)Language::phraseLimit(stage, known);
+	while (words.size() > limit) {
+		auto it = std::find(words.begin(), words.end(), W_ME);
+		if (it == words.end() || *it == key)
+			it = std::find_if(words.begin(), words.end(), [&](int w) { return w != key; });
+		if (it == words.end())
+			break;
+		words.erase(it);
 	}
-	if (stage == 1)
-		say({way.words[way.key]}, end); // children: the one word
-	else
-		say(way.words, end);
+	if (words.size() > 1)
+		for (int w : words)
+			if (((w >= 0 && w <= 13) || w == W_LOOK) && knowsWord(c, w) && Language::memoryOf(c, w).uses < 3) {
+				words = {key};
+				break;
+			}
+	say(words, end);
 	return u;
 }
 
@@ -1524,7 +1470,7 @@ void answerHand(const std::string& text) {
 		for (auto& w : tokens)
 			if (int own = ownNameMeans(l.c, w); own >= 0)
 				s.noun = own, nounSaid = true;
-			else if (unsigned int type = Language::experimental() ? Language::itemNameMeans(l.c, w) : 0; type && Language::kindOfType(type) >= 0)
+			else if (unsigned int type = Language::itemNameMeans(l.c, w); type && Language::kindOfType(type) >= 0)
 				s.noun = Language::kindOfType(type), nounSaid = true; // (a name for one type of thing: still a thing of its kind)
 		// "look" said, in a word it knows
 		bool lookHeard = false;
@@ -1534,11 +1480,11 @@ void answerHand(const std::string& text) {
 		if (!naming.empty()) {
 			const unsigned int now = world.tickcount;
 			auto lately = [&](unsigned int then, unsigned int within) { return then != 0 && now >= then && now - then < within; };
-			// (experimental: the thing meant, when it is one thing, so the
-			// name is that type of thing's: Language.h, "names for
+			// (the thing meant, when it is one thing, so the name is that
+			// type of thing's: Language.h, "names for
 			// particular things")
 			unsigned int namedType = 0;
-			if ((ownNameMeans(l.c, naming) >= 0 || (Language::experimental() && Language::itemNameMeans(l.c, naming))) && shownCategory < 0)
+			if ((ownNameMeans(l.c, naming) >= 0 || Language::itemNameMeans(l.c, naming)) && shownCategory < 0)
 				named = -1; // (known, and nothing new shown: simply understood)
 			else if (l.c->namingWord == naming && lately(l.c->namingTick, 150))
 				named = l.c->namingCategory, namedType = l.c->namingType; // the same again
@@ -1569,11 +1515,11 @@ void answerHand(const std::string& text) {
 				named = 1; // looking at the hand: the hand's
 			// (else nothing it can tell is meant: until 2026-12-04, the hand's)
 			if (named >= 0) {
-				if (Language::experimental() && namedType)
+				if (namedType)
 					Language::hearItemName(l.c, naming, namedType, HEAR_HAND);
 				else
 					hearOwnName(l.c, naming, named, HEAR_HAND);
-				l.c->namingType = Language::experimental() ? namedType : 0;
+				l.c->namingType = namedType;
 				l.c->namingWord = naming;
 				l.c->namingCategory = named;
 				l.c->namingTick = std::max(1u, now);
@@ -1585,7 +1531,7 @@ void answerHand(const std::string& text) {
 		bool look = false;
 		int understood = s.noun >= 0 ? 1 : 0; // words it took in (a name of its own, or one being taught, counts)
 		for (auto& [at, w] : said) {
-			// (experimental: understood before it can be said; off: known)
+			// (understood before it can be said)
 			if (!Language::understands(l.c, w))
 				continue;
 			understood++;
@@ -1596,7 +1542,7 @@ void answerHand(const std::string& text) {
 			else if (w <= 13)
 				s.verb = w;
 			else if (w >= 16 && w < 16 + 40) {
-				// the noun's category (experimental: the kind it takes the word
+				// the noun's category (the kind it takes the word
 				// to mean, which may be wrong, and only the one thing it heard
 				// it for if only one)
 				int means = Language::meaningOf(l.c, w);
@@ -1718,16 +1664,16 @@ void answerHand(const std::string& text) {
 		// the nearest two (or those named) say it back
 		if (rank < 2 || l.named) {
 			l.c->replyQuestion = question ? question : lookAt ? 3 : 0;
-			// (experimental: understanding none of it, it shows it: "?", which
-			// is not "no", so a puzzled creature is told from an unwilling one)
-			if (Language::experimental() && understood <= 0 && !said.empty() && l.c->replyQuestion == 0 && naming.empty())
+			// (understanding none of it, it shows it: "?", which is not "no",
+			// so a puzzled creature is told from an unwilling one)
+			if (understood <= 0 && !said.empty() && l.c->replyQuestion == 0 && naming.empty())
 				l.c->replyQuestion = 4;
 			l.c->replyWord = said.empty() ? -1 : said.back().second;
 			// (a name it is being taught, or one of its own, over the rest)
 			l.c->replyName = naming;
 			if (naming.empty())
 				for (auto& w : tokens)
-					if (ownNameMeans(l.c, w) >= 0 || (Language::experimental() && Language::itemNameMeans(l.c, w)))
+					if (ownNameMeans(l.c, w) >= 0 || Language::itemNameMeans(l.c, w))
 						l.c->replyName = w;
 			l.c->replyAt = world.tickcount + 8 + 9 * rank + rand_int32(0, 5);
 		}
@@ -1757,10 +1703,10 @@ void tickReply(Agent* creature, oldCreature* c) {
 		} else if (q == 1)
 			u = phraseFor("doing", creature, c);
 		else if (q == 3) {
-			// (its noun; experimental: the very thing asked about, so it can
-			// give that thing's own name, before its eyes are on it)
+			// (its noun: the very thing asked about, so it can give that
+			// thing's own name, before its eyes are on it)
 			AgentRef was = c->lookAt;
-			if (Language::experimental() && c->calledThing && !c->calledThing->isDying())
+			if (c->calledThing && !c->calledThing->isDying())
 				c->lookAt = c->calledThing;
 			u = phraseFor(fmt::format("name:{}", c->calledCategory), creature, c);
 			c->lookAt = was;
@@ -1803,7 +1749,7 @@ void tickReply(Agent* creature, oldCreature* c) {
 		u.spoken = c->replyName;
 		int category = ownNameMeans(c, c->replyName);
 		// (or a name for a particular thing: Language.h)
-		unsigned int type = category < 0 && Language::experimental() ? Language::itemNameMeans(c, c->replyName) : 0;
+		unsigned int type = category < 0 ? Language::itemNameMeans(c, c->replyName) : 0;
 		bool knows = (stage > 0 || babyWords()) && (category >= 0 || type);
 		u.shown = knows ? u.spoken : nativeWord(creature, u.spoken);
 		if (knows && type)
@@ -1859,7 +1805,7 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 		u.spoken = reverseWords(u.spoken);
 	}
 	oldCreature* self = creatureOf(creature);
-	if (Language::experimental() && self) {
+	if (self) {
 		// the old reach for a word now and then; saying words is practice
 		// (the pause comes before the last word, the one reached for)
 		if (u.shown != "?" && Language::searchingForWord(self)) {
@@ -1896,9 +1842,9 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 				continue;
 			int amount = HEAR_CREATURE * (!from.empty() && closeKin(from, world.history->findMoniker(c->getGenome())) ? 2 : 1);
 			for (auto& [word, category] : u.own) {
-				// (experimental: a listener that already calls it so agrees,
-				// and both drop their other names for it: the naming game)
-				bool agrees = Language::experimental() && ownNameFor(c, category) == word;
+				// (a listener that already calls it so agrees, and both drop
+				// their other names for it: the naming game)
+				bool agrees = ownNameFor(c, category) == word;
 				hearOwnName(c, word, category, amount);
 				if (agrees) {
 					Language::agreed(c, word, category);
@@ -1909,7 +1855,7 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 	}
 	// and its names for particular things: a listener learns one when it is
 	// looking at a thing of that type too (the speaker names what it looks at)
-	if (!u.items.empty() && Language::experimental()) {
+	if (!u.items.empty()) {
 		std::string from = world.history->findMoniker(creatureOf(creature)->getGenome());
 		float sx = centreX(creature), sy = centreY(creature);
 		for (auto& a : world.agents) {

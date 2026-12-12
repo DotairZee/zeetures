@@ -20,7 +20,7 @@ namespace Language {
 
 namespace {
 
-int s_experimental = -1, s_fading = -1; // -1: not read yet
+int s_fading = -1; // -1: not read yet
 
 bool watching() {
 	static const bool watch = devenv("OPENC2E_WATCH_SPEECH") != nullptr;
@@ -65,22 +65,6 @@ constexpr unsigned int MASSED = 150; // heard again sooner than this (15 s): lit
 constexpr unsigned int SPACED_LONG = 6000; // ten minutes or more: settles it more
 
 } // namespace
-
-bool experimental() {
-	if (s_experimental < 0) {
-		// developer aid: OPENC2E_LANGUAGE=1 (or 0) whatever the setting
-		if (const char* e = devenv("OPENC2E_LANGUAGE"))
-			s_experimental = atoi(e) ? 1 : 0;
-		else
-			s_experimental = readPlayerSetting("language-experimental") == "1" ? 1 : 0;
-	}
-	return s_experimental == 1;
-}
-
-void setExperimental(bool on) {
-	s_experimental = on ? 1 : 0;
-	writePlayerSetting("language-experimental", on ? "1" : "0");
-}
 
 bool fading() {
 	if (s_fading < 0)
@@ -449,7 +433,7 @@ void said(oldCreature* c, int word) {
 }
 
 int settleInSleep(oldCreature* c, int word) {
-	if (!experimental() || !c)
+	if (!c)
 		return 0;
 	LanguageMemory& L = c->lang;
 	const float slept = byTemperament(c, Temperaments::LEARN_SLEEP_SETTLING);
@@ -474,7 +458,7 @@ int settleInSleep(oldCreature* c, int word) {
 }
 
 int unsettled(oldCreature* c) {
-	if (!experimental() || !c)
+	if (!c)
 		return 0;
 	int n = 0;
 	for (auto& m : c->lang.words)
@@ -484,7 +468,7 @@ int unsettled(oldCreature* c) {
 }
 
 void tick(Agent* creature, oldCreature* c) {
-	if (!experimental() || !c || !c->isAlive())
+	if (!c || !c->isAlive())
 		return;
 	LanguageMemory& L = c->lang;
 	// sleep settles what was heard that day (Williams & Horst 2014)
@@ -540,8 +524,6 @@ void tick(Agent* creature, oldCreature* c) {
 bool understands(oldCreature* c, int word) {
 	if (c && word == 16)
 		return true; // "me", known from birth (Caitlin, 2026-12-04)
-	if (!experimental())
-		return knowsWord(c, word);
 	// (Fenson et al. 1994: words understood run ahead of words said)
 	return c && word >= 0 && (size_t)word < c->vocab.size() && c->vocab[word] >= WORD_STRENGTH_KNOWN / 2;
 }
@@ -549,8 +531,6 @@ bool understands(oldCreature* c, int word) {
 int meaningOf(oldCreature* c, int word) {
 	if (!isNoun(word))
 		return -1;
-	if (!experimental())
-		return word - 16;
 	if (word == 16)
 		return 0; // "me"
 	::WordMemory& m = memoryOf(c, word);
@@ -558,7 +538,7 @@ int meaningOf(oldCreature* c, int word) {
 }
 
 bool tooNarrow(oldCreature* c, int word, Agent* thing) {
-	if (!experimental() || !isNoun(word) || !thing)
+	if (!isNoun(word) || !thing)
 		return false;
 	::WordMemory& m = memoryOf(c, word);
 	// (Rescorla 1980; underextension: a word heard for one thing is that thing's)

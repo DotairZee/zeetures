@@ -27,7 +27,6 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
-#include "creatures/Language.h"
 #include "creatures/Lightning.h"
 
 #include <algorithm>
@@ -93,7 +92,6 @@ struct Need {
 };
 const Need kNeeds[] = {
 	{"baby-words", "Babies say their first words", "Creatures"},
-	{"language", "Creatures learn to talk as children do", "Creatures"},
 	{"weather", "Zeetures weather", "World"},
 	{"personalities", "Grendel and ettin personalities", "World"},
 	{"object-tooltips", "Tooltips for objects", "Display"},
@@ -104,8 +102,6 @@ const Need kNeeds[] = {
 bool needOn(const std::string& key) {
 	if (key == "baby-words")
 		return babyWords();
-	if (key == "language")
-		return Language::experimental();
 	if (key == "weather")
 		return Weather::on();
 	if (key == "personalities")

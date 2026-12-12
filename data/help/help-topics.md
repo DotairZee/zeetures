@@ -221,7 +221,7 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 File > Preferences gathers the settings in one window, in six sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own, and a new world starts with them all as they come. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-- **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and the experimental way of learning to talk (see [[Learning to talk (experimental)]]).
+- **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; Zeetures's recommended breed packs; and your Creatures 2 folder.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
@@ -320,7 +320,7 @@ Creatures are born knowing no words. Until they learn yours they speak Nornish, 
 
 ### First words and first tries
 
-Two choices in File > Preferences > Creatures, under Talking. The first is off unless you tick it, the second on unless you untick it, and both work with or without the experimental way of learning to talk.
+Two choices in File > Preferences > Creatures, under Talking. The first is off unless you tick it, the second on unless you untick it.
 
 - **Babies say their first words.** A baby that has learned the word for what they want to say says just that word: "food!", "tired", "hand". The rest of the time they cry and babble as before, and when they are hurt or upset they still cry more often than not. They also say a learned word back to you and to a teaching machine.
 - **Words come out a little wrong while being learned.** Heard a few times, a word comes out as its start run into the creature's own tongue ("han-nah-do"); nearly learned, as the word a little off, with W for R and Th for S as Creatures 1's young said them ("wetht" for rest), or one sound slipped ("hanb"); learned, right. Each creature keeps their own slip for a word. Without it, a word stays in the creature's own tongue until it is learned.
@@ -395,9 +395,9 @@ If you are showing nothing and have not touched them lately, a creature takes th
 - A creature keeps 40 names of their own at most, and drops the least familiar.
 - The [[Mind Kit]]'s Words page lists them, with those half learned.
 
-## Learning to talk (experimental)
+## Learning to talk
 
-Tick **Creatures learn to talk as children do** in File > Preferences > Creatures, under Language (experimental), and creatures learn words more as children and groups of people really do. It is experimental: it may change from version to version, and creatures may learn more slowly at first. Untick it, and they learn as described in [[Talking to creatures]]; what they know is kept either way.
+Creatures learn to talk as children and groups of people really do. This page tells how, beyond what [[Talking to creatures]] covers. One part can be turned off: **Words can be forgotten**, in File > Preferences > Creatures, under Language (see below).
 
 It draws on research into how children learn to talk and how groups come to share words; the sources are in Help > About, under Research behind Zeetures.
 
@@ -1297,7 +1297,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 
 - **Words they know.**
 - **Words they are learning,** with how far along.
-- With the experimental way of learning to talk on (see [[Learning to talk (experimental)]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
+- How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 - **Names of their own,** which you or others taught them. See [[Names of your own]].
 
 ## Observation Kit

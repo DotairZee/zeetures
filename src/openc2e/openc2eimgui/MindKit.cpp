@@ -975,11 +975,11 @@ void ColumnList(const char* id, const std::vector<std::string>& items, int cols)
 	ImGui::EndTable();
 }
 
-// the experimental language system (creatures/Language.h): what it takes
+// the language system (creatures/Language.h): what it takes
 // words to mean, how settled they are, and the colony's own words
 void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word) {
 	ImGui::Spacing();
-	ImGui::SeparatorText("Learning to talk (experimental)");
+	ImGui::SeparatorText("Learning to talk");
 	std::string mixed, unsure, settled, fading, sound;
 	int nSettled = 0;
 	for (size_t i = 0; i < c->vocab.size() && i < engine.wordlist.size(); i++) {
@@ -1138,9 +1138,9 @@ void WordsPage(oldCreature* c) {
 	ColumnList("ownnames", own, 3);
 	if (own.empty())
 		ImGui::TextDisabled("None yet. Tickle them and type a name for your hand, or point the hand at a thing (or hold it) and type a name for that.");
-	// (experimental: names for particular things, as "mushroom", a kind of
-	// fruit: Language.h; owner, 2026-11-27)
-	if (Language::experimental()) {
+	// (names for particular things, as "mushroom", a kind of fruit:
+	// Language.h; owner, 2026-11-27)
+	{
 		ImGui::Spacing();
 		ImGui::TextUnformatted("Names for particular things");
 		bool anyItem = false;

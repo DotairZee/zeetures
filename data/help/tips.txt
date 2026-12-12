@@ -4,7 +4,7 @@
 * id: short and never reused (the game remembers which ids it has shown);
 * help topic: a "## " heading of help-topics.md ("Tell me more");
 * show me: a kit id and its page ("health:Doctor"), or empty;
-* needs: a setting the tip depends on (baby-words, language, weather,
+* needs: a setting the tip depends on (baby-words, weather,
 *   personalities, object-tooltips, organ-harm, strange-lightning): while it
 *   is off, the tip says where to turn it on;
 * new: the version that brought it ("0.62"): shown first, and marked "New",
@@ -53,7 +53,7 @@ s05 | The throne statue in the west cave calms everyone about it, and heals thos
 t35 | Curious what a thing does to creatures? On the Ecology Kit's Analyse page, click Choose an object, then click the object in the world. | Ecology Kit | ecology:Analyse
 t36 | Creatures learn each lift, boat, and teleporter by riding it. Click a call button to send for one, and click the lift or boat itself to set it off. | Getting about, and new places
 t37 | Every creature has seven traits, from shy to bold and from easygoing to hot-tempered. The Owner's Kit's Temperament page shows them, with 50% as average. | Temperament | owners:Temperament
-t38 | Tick "Creatures learn to talk as children do" in File > Preferences > Creatures, and naming what a creature is already looking at teaches them most. It is experimental, and creatures may learn more slowly at first. | Learning to talk (experimental) | mind:Words | language
+t38 | Creatures learn to talk as children do: naming what a creature is already looking at teaches them most. | Learning to talk | mind:Words
 t39 | Speech History on the Favourites toolbar lists what has been said lately. Choose a line, and the lips button has the hand say it again. | The toolbars
 s06 | The memorial stone in the arcade west of the incubator can be pressed only by creatures, and it comforts them. | Getting about, and new places
 t40 | Keep a sneezing creature away from the others for a while. A sneeze is how a cold spreads, and there is no medicine for it. | Illness and medicine

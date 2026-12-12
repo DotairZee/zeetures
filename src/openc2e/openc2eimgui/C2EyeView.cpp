@@ -200,15 +200,14 @@ std::string DescribeCreatureActivity(Agent* self) {
 		s = "looking at the hand";
 	else
 		s = fmt::format("{} {}", actionWords(cr->getDecisionId()), describe(focus));
-	// (experimental: its own name for this kind of thing, if it has one:
-	// Language.h, names for particular things)
-	if (Language::experimental())
-		if (auto* oc = dynamic_cast<oldCreature*>(cr)) {
-			bool item = false;
-			std::string calls = Language::callsThing(oc, focus, &item);
-			if (item)
-				s += fmt::format(" (they call it \"{}\")", calls);
-		}
+	// (its own name for this kind of thing, if it has one: Language.h,
+	// names for particular things)
+	if (auto* oc = dynamic_cast<oldCreature*>(cr)) {
+		bool item = false;
+		std::string calls = Language::callsThing(oc, focus, &item);
+		if (item)
+			s += fmt::format(" (they call it \"{}\")", calls);
+	}
 	if (!s.empty())
 		s[0] = (char)toupper((unsigned char)s[0]);
 	return s;

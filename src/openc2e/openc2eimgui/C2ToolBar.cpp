@@ -177,11 +177,11 @@ static void DrawObjectToolTip() {
 			text += ", dead";
 	} else if (a->category >= 0) {
 		text = KitCategoryNoun(a->category);
-		// (experimental: what the selected creature calls this very kind of
-		// thing, if it has a name for it: "Fruit (Norn 0003 calls it
-		// "mushroom")"; Language.h, names for particular things)
+		// (what the selected creature calls this very kind of thing, if it
+		// has a name for it: "Fruit (Norn 0003 calls it "mushroom")";
+		// Language.h, names for particular things)
 		Agent* selA = world.selectedcreature.get();
-		if (Language::experimental() && selA)
+		if (selA)
 			if (auto* sel = dynamic_cast<CreatureAgent*>(selA))
 				if (auto* oc = dynamic_cast<oldCreature*>(sel->getCreature())) {
 					bool item = false;
@@ -2761,27 +2761,16 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in the creature's own sounds until learned.");
 			}
-			// the experimental language system (creatures/Language.h; owner,
-			// 2026-11-25: an option, clearly experimental; off, as before)
-			ImGui::SeparatorText("Language (experimental)");
+			// the language system (creatures/Language.h; owner, 2026-11-25,
+			// an experimental option at first; 2026-12-12: the only way
+			// creatures learn to talk, with forgetting kept as an option)
+			ImGui::SeparatorText("Language");
 			{
-				bool on = Language::experimental();
-				if (ImGui::Checkbox("Creatures learn to talk as children do", &on))
-					Language::setExperimental(on);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Experimental. Words mean what was in view when they were heard, talk grows with the words known,\ncreatures make up words of their own and settle on them, and the young make charming mistakes.\nUntick for the usual way of learning. See Help > Learning to talk (experimental).");
-				ImGui::BeginDisabled(!on);
-				ImGui::Indent();
 				bool fade = Language::fading();
 				if (ImGui::Checkbox("Words can be forgotten", &fade))
 					Language::setFading(fade);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.");
-				ImGui::Unindent();
-				ImGui::EndDisabled();
-				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 420);
-				ImGui::TextDisabled("Experimental: it may change, and creatures may learn more slowly at first. Unticked, creatures learn as before; what they know is kept either way.");
-				ImGui::PopTextWrapPos();
+					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.");
 			}
 			ImGui::SeparatorText("Science Kit");
 			{
