@@ -700,6 +700,11 @@ VERSIONS = [
      "Fixes. In winter, the docks by the frozen sea have short, steep ramps onto the ice, so creatures walk "
      "on the drawn ice instead of floating above it. The Cryolab window is a middle width: wide enough that "
      "the tall pages are not long columns, narrow enough to leave no empty band."),
+    ("0.75.0", "40649b4c",
+     "In the Cryolab, each choice's name now comes first and its list after it, the lists lined up and wide "
+     "enough to show every choice whole, each starting with a capital. The Cryolab calls creatures they and "
+     "them, as the rest of the game does. The Cryolab's snowflake has a toolbar of its own, Special, that can "
+     "be moved apart from the kits."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
