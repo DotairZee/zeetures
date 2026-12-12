@@ -34,6 +34,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Lightning.h"
+#include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
 #include "PointerAgent.h"
 
@@ -638,11 +639,20 @@ void SkeletalCreature::skeletonInit() {
 	// grayed faces alone "looks wrong with only the head"), in place of the
 	// lighter old tint below; the senile get the senile tint on top as every
 	// creature does. By the head's breed, as the faces go with the head.
+	// parts turning into another breed (Assimilation.h: drawn as the
+	// master's breed, part by part, until its genes are rewritten)
+	const Assimilation::Breed turned = engine.version == 2 ? Assimilation::looksOf(this) : Assimilation::Breed();
+	auto regionOf = [](char x) {
+		return (x == 'a' || x >= 'o') ? 0 : x == 'b' ? 1 : (x >= 'c' && x <= 'h') ? 2 : (x >= 'i' && x <= 'l') ? 3 : (x == 'm' || x == 'n') ? 4 : -1;
+	};
+
 	bool c1Gray = false;
 	if (engine.version == 2 && creature->getStage() >= 5) {
 		creatureAppearanceGene* head = appearanceGeneForPart('a');
 		int spe = head ? geneBreedSpecies(head->species) : (int)creature->getGenus();
 		int var = head ? geneBreedSlot(head->species, head->variant) : (int)creature->getVariant();
+		if (turned.have[0])
+			spe = geneBreedSpecies(turned.speciesByte[0]), var = geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]);
 		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var))
 			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
 	}
@@ -669,6 +679,10 @@ void SkeletalCreature::skeletonInit() {
 				partvariant = partapp->variant;
 		} else {
 			partvariant = creature->getVariant();
+		}
+		if (int r = regionOf(x); r >= 0 && turned.have[r]) {
+			partspecies = geneBreedSpecies(turned.speciesByte[r]);
+			partvariant = geneBreedSlot(turned.speciesByte[r], turned.slotByte[r]);
 		}
 
 		int spe = partspecies;
@@ -2307,6 +2321,10 @@ std::string SkeletalCreature::getFaceSpriteName() {
 
 		if (creatureAppearanceGene* x = dynamic_cast<creatureAppearanceGene*>(gene.get())) {
 			if (x->part == 0) {
+				// (a head turned into another breed: Assimilation.h)
+				if (engine.version == 2)
+					if (Assimilation::Breed turned = Assimilation::looksOf(this); turned.have[0])
+						return std::string("a") + dataString(0, creature->isFemale(), geneBreedSpecies(turned.speciesByte[0]), geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]));
 				return std::string("a") + dataString(0, creature->isFemale(), engine.version > 1 ? geneBreedSpecies(x->species) : x->species,
 											engine.version > 1 ? geneBreedSlot(x->species, x->variant) : x->variant);
 			}

@@ -99,8 +99,9 @@ std::string statusLine();
 void setKitOpener(void (*open)());
 
 // ---- Changes, made when it is let out ---------------------------------------
-// (RECIPE and UNDO_RECIPE: a recipe, Recipes.h, given or taken away)
-enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO, RECIPE, UNDO_RECIPE };
+// (RECIPE and UNDO_RECIPE: a recipe, Recipes.h, given or taken away;
+// CURE: a creature being turned by Assimilation cured, Assimilation.h)
+enum class ChangeKind { LIGHTNING, ZAP, RAISE, REPAIR, UNDO, RECIPE, UNDO_RECIPE, CURE };
 struct Change {
 	ChangeKind kind = ChangeKind::LIGHTNING;
 	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt), or a recipe's

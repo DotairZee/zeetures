@@ -39,6 +39,7 @@
 #include "Blackboard.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
+#include "creatures/Assimilation.h"
 #include "creatures/Recipes.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Disease.h"
@@ -1884,7 +1885,12 @@ void Engine::update() {
 //                     WHO KEY [...]" (at once, anywhere), "take WHO KEY",
 //                     "recipes [WHO]" (printed); "lay WHO" (she lays her egg now);
 //                     "hurt VICTIM BY" (a blow from BY: pain and punishment);
-//                     "kiss A B" (A kisses B: a hive may take one in, Hive.h)
+//                     "kiss A B" (A kisses B: a hive may take one in, Hive.h);
+//                     Assimilation (Assimilation.h): "infect WHO FROM" (WHO
+//                     catches FROM's germ now), "turn WHO" (its next part
+//                     turns now), "cure WHO" (cured now, as the Cryolab's
+//                     undo), "assim [WHO]" (each one turning, printed),
+//                     "unturn" (the frozen one's cure waiting for the thaw)
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
 //                     (a moniker or a name; "all": every creature)
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
@@ -2162,9 +2168,11 @@ static void runDirector() {
 						fmt::print("* Director experiment click: {} ({})\n", took ? "taken" : "not taken", Experiments::podWords());
 						break;
 					}
-			} else if (what == "add" || what == "zap" || what == "raise" || what == "repair" || what == "undo") { // a change for the frozen creature
+			} else if (what == "add" || what == "zap" || what == "raise" || what == "repair" || what == "undo" || what == "unturn") { // a change for the frozen creature
 				Experiments::Change c;
-				c.kind = what == "zap" ? Experiments::ChangeKind::ZAP : what == "raise" ? Experiments::ChangeKind::RAISE : what == "repair" ? Experiments::ChangeKind::REPAIR : what == "undo" ? Experiments::ChangeKind::UNDO : Experiments::ChangeKind::LIGHTNING;
+				c.kind = what == "zap" ? Experiments::ChangeKind::ZAP : what == "raise" ? Experiments::ChangeKind::RAISE : what == "repair" ? Experiments::ChangeKind::REPAIR : what == "undo" ? Experiments::ChangeKind::UNDO : what == "unturn" ? Experiments::ChangeKind::CURE : Experiments::ChangeKind::LIGHTNING;
+				if (what == "unturn")
+					c.key = "assimilation";
 				c.ticks = Lightning::AN_HOUR;
 				if (what == "add" || what == "undo")
 					l >> c.key;
@@ -2232,6 +2240,28 @@ static void runDirector() {
 					auto ka = named(arg), kb = named(b);
 					fmt::print("* Director experiment kiss {} {}: {}\n", arg, b, ka && kb ? (Hive::kissed(ka.get(), kb.get()) ? "one joined" : "no one joined") : "no such creature");
 				}
+			} else if (what == "infect" || what == "turn" || what == "cure" || what == "assim") { // Assimilation (Assimilation.h)
+				std::string b;
+				l >> arg;
+				auto ka = arg.empty() ? nullptr : named(arg);
+				auto monOf = [](const std::shared_ptr<Agent>& a) {
+					auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+					return ca ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+				};
+				std::string why;
+				if (what == "infect" && l >> b) {
+					auto kb = named(b);
+					bool ok = ka && kb && Assimilation::infect(ka.get(), kb.get(), &why);
+					fmt::print("* Director experiment infect {} from {}: {}{}\n", arg, b, ok ? "caught" : "not: ", why);
+				} else if (what == "turn")
+					fmt::print("* Director experiment turn {}: {}\n", arg, ka && Assimilation::turnNext(monOf(ka)) ? "a part turned" : "not turning");
+				else if (what == "cure") {
+					bool ok = ka && Assimilation::cure(monOf(ka), &why);
+					fmt::print("* Director experiment cure {}: {}{}\n", arg, ok ? "cured, " : "not: ", why);
+				} else
+					for (auto& [mon, m] : world.history->all())
+						if (Assimilation::infoOf(mon) && (!ka || monOf(ka) == mon))
+							fmt::print("* Director experiment assim {} ({}): {}\n", mon, m.name, Assimilation::describe(mon));
 			} else if (what == "lay" && l >> arg) { // "lay WHO": she lays the egg she carries now (creature event 65, as OPENC2E_TEST_LAY)
 				if (auto who = named(arg))
 					fmt::print("* Director experiment lay {}: {}\n", arg, who->babymoniker == 0 ? "not pregnant" : who->queueScript(65) ? "laying" : "no script");

@@ -121,7 +121,7 @@ std::vector<Channel> channels;
 std::vector<Rule> fileRules; // pheromones.txt's
 std::vector<RuleSet> ruleSets;
 std::vector<Rule> rules; // the file's and every rule set's, as run
-bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false;
+bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false, anyGermRule = false;
 std::vector<PlaceEmission> placeEmissions;
 std::vector<PlaceEmission> weatherEmissions;
 std::vector<MarkOn> marks;
@@ -343,9 +343,10 @@ void rebuild() {
 			r.set = (int)i;
 			rules.push_back(r);
 		}
-	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = false;
 	for (auto& r : rules) {
 		anyHiveRule |= r.kind == Rule::Hive;
+		anyGermRule |= r.kind == Rule::Germ;
 		anySeasonal |= r.kind == Rule::Seasonal;
 		anyMask |= r.kind == Rule::Mask;
 		anyImprint |= r.kind == Rule::Imprint;
@@ -432,7 +433,7 @@ void loadText(const std::string& text) {
 	fileRules.clear();
 	ruleSets.clear();
 	rules.clear();
-	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = false;
 	marks.clear();
 	habit.clear();
 	emittedLast.clear();
@@ -1032,6 +1033,34 @@ bool anyHive() {
 	if (!loaded)
 		load();
 	return anyHiveRule;
+}
+
+bool germFor(Agent* creature, oldCreature* c, GermRule* out) {
+	if (!loaded)
+		load();
+	if (!anyGermRule || !creature || !c)
+		return false;
+	for (auto& r : rules)
+		if (r.kind == Rule::Germ && matches(r, creature, c) && holds(r.when, creature, c)) {
+			if (out) {
+				out->name = r.germ;
+				out->pace = r.germPace;
+				out->touch = r.germTouch;
+				out->sneeze = r.germSneeze;
+				out->antibodies = r.germAntibodies;
+				out->passesAll = r.germPassesAll;
+				out->mind = r.germMind;
+				out->parts = r.germParts;
+			}
+			return true;
+		}
+	return false;
+}
+
+bool anyGerm() {
+	if (!loaded)
+		load();
+	return anyGermRule;
 }
 
 void setPlaceEmissions(const std::vector<PlaceEmission>& e) {

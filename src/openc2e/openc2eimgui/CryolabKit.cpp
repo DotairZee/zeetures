@@ -13,6 +13,7 @@
 #include "C2KitsInternal.h"
 #include "Engine.h"
 #include "World.h"
+#include "creatures/Assimilation.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
@@ -366,8 +367,32 @@ void drawInForce(Agent* who, bool canChange) {
 	KitHeading("In force now");
 	auto in = Lightning::inForce(who);
 	auto recipes = Experiments::recipesOf(who);
-	if (in.empty() && recipes.empty())
+	auto* wa = dynamic_cast<CreatureAgent*>(who);
+	auto* wc = wa ? dynamic_cast<oldCreature*>(wa->getCreature()) : nullptr;
+	const std::string mon = wc ? world.history->findMoniker(wc->getGenome()) : std::string();
+	const bool turning = Assimilation::infoOf(mon);
+	if (in.empty() && recipes.empty() && !turning)
 		ImGui::TextDisabled("Nothing.");
+	// being turned by another's Assimilation (Assimilation.h): the undo cures it
+	if (turning) {
+		ImGui::PushID("assimilation");
+		bool curing = false;
+		for (auto& c : Experiments::changes())
+			curing |= c.kind == Experiments::ChangeKind::CURE;
+		if (!canChange || curing)
+			ImGui::BeginDisabled();
+		if (ImGui::SmallButton("Undo"))
+			add({Experiments::ChangeKind::CURE, "assimilation", 0, false, ""}, "It will be cured of its assimilation at the thaw: its own looks and genes back, its mind its own.");
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("Cure it: its own looks and genes come back (its young from then on are its own breed), its mind is its own again, and it cannot catch that germ again.");
+		if (!canChange || curing)
+			ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 300);
+		ImGui::TextUnformatted(Assimilation::describe(mon).c_str());
+		ImGui::PopTextWrapPos();
+		ImGui::PopID();
+	}
 	auto leftWords = [](long ticks) {
 		return ticks == Lightning::LIFETIME ? std::string("for life") : ticks == Lightning::FOREVER ? std::string("forever") : frozenWords((unsigned int)std::max(0L, ticks)) + " left";
 	};
@@ -383,7 +408,15 @@ void drawInForce(Agent* who, bool canChange) {
 		if (!canChange || undoing)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
-		ImGui::Text("%s, %s%s", Experiments::recipeTitle(r.key, r.options).c_str(), leftWords(r.ticksLeft).c_str(), r.inherit ? ", passed down" : "");
+		// (Assimilation: how many it is turning, and has turned)
+		std::string turned;
+		int nTurning = 0, nTurned = 0;
+		Assimilation::countOf(mon, &nTurning, &nTurned);
+		if (r.key == "assimilation" && (nTurning || nTurned))
+			turned = fmt::format("; {} turning, {} turned", nTurning, nTurned);
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 300);
+		ImGui::Text("%s, %s%s%s", Experiments::recipeTitle(r.key, r.options).c_str(), leftWords(r.ticksLeft).c_str(), r.inherit ? ", passed down" : "", turned.c_str());
+		ImGui::PopTextWrapPos();
 		ImGui::PopID();
 	}
 	for (auto& f : in) {

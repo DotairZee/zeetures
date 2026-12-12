@@ -325,6 +325,71 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 			else
 				return fail("hive takes near or world, join and a weight, not " + f);
 		}
+	} else if (verb == "carry-germ") {
+		// "carry-germ NAME [pace ...] [spread ...] [parts ...] [antibodies
+		// on|off] [passes all|self] [mind serve|free]" (phase 7, 2026-12-11)
+		r.kind = Rule::Germ;
+		if (r.who.object)
+			return fail("objects carry no germs");
+		if (!next(r.germ) || r.germ == "when" || number(r.germ) || r.germ == "pace" || r.germ == "spread" || r.germ == "parts")
+			return fail("carry-germ needs a name");
+		for (; i < tok.size() && tok[i] != "when"; i++) {
+			const std::string& f = tok[i];
+			if (i + 1 >= tok.size() || tok[i + 1] == "when")
+				return fail(f + " needs a value");
+			const std::string v = tok[++i];
+			if (f == "pace") {
+				// (Lightning's durations: a few minutes, an hour, a game day, a season)
+				if (v == "minutes")
+					r.germPace = 3000;
+				else if (v == "hour")
+					r.germPace = 36000;
+				else if (v == "day")
+					r.germPace = 18000;
+				else if (v == "season")
+					r.germPace = 72000;
+				else if (number(v) && atoi(v.c_str()) >= 50)
+					r.germPace = (unsigned int)atoi(v.c_str());
+				else
+					return fail("pace takes minutes, hour, day, season or 50 ticks or more");
+			} else if (f == "spread") {
+				r.germTouch = r.germSneeze = false;
+				std::istringstream ws(v);
+				std::string way;
+				while (std::getline(ws, way, ','))
+					if (way == "touch")
+						r.germTouch = true;
+					else if (way == "sneeze")
+						r.germSneeze = true;
+					else
+						return fail("spread takes touch and sneeze, not " + way);
+			} else if (f == "parts") {
+				r.germParts.clear();
+				std::istringstream ws(v);
+				std::string part;
+				while (std::getline(ws, part, ',')) {
+					static const char* const NAMES[] = {"head", "body", "legs", "arms", "tail"};
+					int k = -1;
+					for (int n = 0; n < 5; n++)
+						if (part == NAMES[n])
+							k = n;
+					if (k < 0)
+						return fail("parts are tail, arms, legs, body and head, not " + part);
+					if (std::find(r.germParts.begin(), r.germParts.end(), k) != r.germParts.end())
+						return fail("a part named twice: " + part);
+					r.germParts.push_back(k);
+				}
+				if (r.germParts.empty())
+					return fail("parts needs at least one part");
+			} else if (f == "antibodies" && (v == "on" || v == "off"))
+				r.germAntibodies = v == "on";
+			else if (f == "passes" && (v == "all" || v == "self"))
+				r.germPassesAll = v == "all";
+			else if (f == "mind" && (v == "serve" || v == "free"))
+				r.germMind = v == "serve";
+			else
+				return fail("carry-germ takes pace, spread, parts, antibodies on|off, passes all|self and mind serve|free, not " + f + " " + v);
+		}
 	} else if (verb == "smell") {
 		if (r.who.object)
 			return fail("objects do not smell");
@@ -420,7 +485,7 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 		} else
 			return fail("smell needs chem, follow, avoid, bring or serve");
 	} else
-		return fail("expected emit, mark, smell, feel, mask, seasonal, imprint or hive");
+		return fail("expected emit, mark, smell, feel, mask, seasonal, imprint, hive or carry-germ");
 	if (i < tok.size() && tok[i] == "when") {
 		for (i++; i < tok.size(); i++) {
 			if (tok[i] == "and")

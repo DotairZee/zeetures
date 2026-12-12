@@ -19,6 +19,7 @@
 
 #include "Engine.h"
 #include "common/devenv.h"
+#include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include "MetaRoom.h"
@@ -1948,6 +1949,7 @@ CAOS_LVALUE_TARG_SIMPLE(BABY, vm->targ->babymoniker) // TODO
 void c_SNEZ(caosVM* vm) {
 	vm->getTargCreature();
 	Disease::sneeze(vm->targ.get());
+	Assimilation::sneezed(vm->targ.get()); // (a germ of assimilation passes too)
 }
 
 /**

@@ -26,6 +26,11 @@
 # (each finished action's outcome is learned by the hive's other members;
 # a kiss with a member brings another in); {hive} is the hive's name, kept
 # with the recipe (a new hive of its own, named for it, unless it is in one).
+# Assimilation (phase 7): "WHO carry-germ NAME pace minutes|hour|day|season
+# spread touch,sneeze parts tail,arms,legs,body,head antibodies on|off
+# passes all|self mind serve|free" (a germ that turns others into its
+# carrier's breed, part by part, then their genes; the turned serve the one
+# whose scent master-MONIKER they smell).
 #
 #   recipe KEY / name / summary / about / group / strain N / later
 #   option KEY LABEL
@@ -153,9 +158,30 @@ end
 recipe assimilation
 name Assimilation
 summary Converts others.
-about It carries a germ that slowly turns others, part by part, into its own breed, and their minds fall under its spell.
+about It carries a germ that passes by touch and sneezes and slowly turns others, of any kind, into its own breed: one body part at a time (tail, arms, legs, body, then head), and then their genes, so their young are born its breed. They keep their names and memories, but their minds fall under its spell, and they follow and serve it. Undoing it here cures every creature it turned; undoing it on one that was turned cures that one.
 group Presence
-later
+strain 45
+option pace How fast
+choice day day a part a game day
+choice quick minutes a part every few minutes
+choice season season a part a season
+option spread It spreads
+choice both touch,sneeze by touch and sneezes
+choice touch touch by touch only
+option passes Who passes it on
+choice all all it and all it turns
+choice self self it alone
+option antibodies Antibodies
+choice no off cannot be fought off
+choice yes on can be fought off
+option mind Their minds
+choice serve serve the turned serve it
+choice free free the turned keep their minds
+rules
+[mind=serve] scent master-{self} fade 0.03
+[mind=serve] self emit master-{self} 2 when others>0
+self carry-germ assimilation-{self} pace {pace} spread {spread} passes {passes} antibodies {antibodies} mind {mind}
+end
 
 # ---- Habits: how it lives --------------------------------------------------------
 

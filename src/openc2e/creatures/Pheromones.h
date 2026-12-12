@@ -131,6 +131,20 @@ struct HiveRule {
 bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out = nullptr);
 bool anyHive(); // (any hive rule at all: cheap to ask every tick)
 
+// Assimilation (phase 7, "WHO carry-germ NAME ..."; Assimilation.h): the
+// germ rule that holds for this creature now, if any (RuleText::Rule's
+// germ fields: its name, world ticks a part, how it spreads, the parts in
+// order, whether antibodies can stop it, whether the turned pass it on,
+// whether their minds serve its carrier).
+struct GermRule {
+	std::string name;
+	unsigned int pace = 18000;
+	bool touch = true, sneeze = true, antibodies = false, passesAll = true, mind = true;
+	std::vector<int> parts;
+};
+bool germFor(Agent* creature, oldCreature* c, GermRule* out = nullptr);
+bool anyGerm(); // (any germ rule at all)
+
 // Rule sets that belong to one creature (the Cryolab's recipes, Recipes.h;
 // plan, section 5): rules in the language of pheromones.txt (RuleText.h),
 // run beside the file's, where self, others, kin and strangers are said of

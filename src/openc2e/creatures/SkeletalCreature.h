@@ -189,6 +189,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
 	void skeletonInit();
 	void recalculateSkeleton();
+	// the appearance gene expressed for a body part (0 head, 1 body, 2 legs,
+	// 3 arms, 4 tail), or null
+	creatureAppearanceGene* appearanceGene(int part) { return part >= 0 && part < 6 ? appearancegenes[part] : nullptr; }
 
 	unsigned int getPose(unsigned int i) { return pose[i]; }
 	// everything posing changes, to put a creature back exactly as it was

@@ -41,6 +41,22 @@
 //                                             member brings into it: its own
 //                                             kind (the default), any kind,
 //                                             or none; Hive.h)
+//   WHO carry-germ NAME [pace TICKS|minutes|hour|day|season]
+//       [spread touch,sneeze] [parts tail,arms,legs,body,head]
+//       [antibodies on|off] [passes all|self] [mind serve|free] [when ...]
+//                                             (it carries a germ that turns
+//                                             others into its own breed, one
+//                                             body part each `pace` world
+//                                             ticks (a game day), in the
+//                                             order of `parts`, then their
+//                                             genes; spread by touch and
+//                                             sneezes; "antibodies on": their
+//                                             immune system can fight it off;
+//                                             "passes all": those it turns
+//                                             pass it on too (else only it);
+//                                             "mind serve": the turned serve
+//                                             it, by the scent master-NAME's
+//                                             owner gives off; Assimilation.h)
 // "tend": on reaching the scent's source, tickle it and bring it food or a
 // toy (its own kind's young, senile, ill or poisoned); "any-kind": of every
 // kind; "heal": its touch eases pain and may cure illness. With either, the
@@ -115,7 +131,7 @@ struct Who {
 struct Rule {
 	int line = 0;
 	Who who;
-	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint, Hive } kind = Emit;
+	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint, Hive, Germ } kind = Emit;
 	std::string scent; // (none for Feel and Seasonal)
 	bool ownTrail = false; // the scent is "own-trail": its own signature scent
 	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1; Hive: the share
@@ -135,6 +151,15 @@ struct Rule {
 	std::string hive;
 	bool hiveWorld = false;
 	enum HiveJoin { JOIN_KIN, JOIN_ANY, JOIN_NONE } hiveJoin = JOIN_KIN;
+	// Germ (phase 7, "carry-germ"): the germ's name; world ticks between one
+	// body part turning and the next; how it spreads; the parts in the order
+	// they turn (appearance gene parts: 0 head, 1 body, 2 legs, 3 arms, 4
+	// tail); whether antibodies can stop it; whether the turned pass it on;
+	// whether their minds serve its carrier
+	std::string germ;
+	unsigned int germPace = 18000;
+	bool germTouch = true, germSneeze = true, germAntibodies = false, germPassesAll = true, germMind = true;
+	std::vector<int> germParts{4, 3, 2, 1, 0};
 	std::vector<int> bring;
 	float dropAt = 0.5f;
 	bool evenOwn = false; // smelled even while it gives the scent off itself

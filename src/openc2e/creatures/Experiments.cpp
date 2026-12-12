@@ -22,6 +22,7 @@
 #include "caosValue.h"
 #include "common/Random.h"
 #include "common/devenv.h"
+#include "creatures/Assimilation.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Lightning.h"
@@ -115,7 +116,7 @@ struct RecipeOn {
 };
 std::map<std::string, std::vector<RecipeOn>> s_recipes;
 const unsigned int RECIPE_STEP = 50; // recipes' clocks are looked at every 5 seconds
-const char* const KIND_WORDS[] = {"lightning", "zap", "raise", "repair", "undo", "recipe", "unrecipe"};
+const char* const KIND_WORDS[] = {"lightning", "zap", "raise", "repair", "undo", "recipe", "unrecipe", "cure"};
 const int NUM_KIND_WORDS = (int)(sizeof(KIND_WORDS) / sizeof(KIND_WORDS[0]));
 std::map<std::string, std::vector<Owed>> s_unborn;
 // whom each creature has imprinted on (moniker, or "hand"), by moniker
@@ -417,6 +418,11 @@ void knockOut(oldCreature* c, After& af, unsigned int ticks) {
 
 // let out: the changes made, in order (a body raised first), the strain and
 // the thaw's shock felt
+// a recipe that gives a germ (Assimilation: "carry-germ", phase 7)
+bool carriesGerm(const Recipes::Recipe& rec) {
+	return std::any_of(rec.rules.begin(), rec.rules.end(), [](const std::string& l) { return l.find("carry-germ") != std::string::npos; });
+}
+
 void release() {
 	auto who = s_who.lock();
 	auto cab = cabinet();
@@ -490,7 +496,14 @@ void release() {
 				ok = takeRecipe(mon, ch.key);
 				if (!ok)
 					what = "it did not have it";
+				// Assimilation undone: every creature it turned is cured
+				// (owner, 2026-12-11: "the Cryolab's undo cures it")
+				if (ok)
+					if (const Recipes::Recipe* rec = Recipes::find(ch.key); rec && carriesGerm(*rec))
+						if (int n = Assimilation::cureAllOf(mon))
+							what = fmt::format("{} it had turned cured", n);
 				break;
+			case ChangeKind::CURE: ok = Assimilation::cure(mon, &what); break;
 			case ChangeKind::REPAIR: {
 				int n = 0;
 				if (auto* c2 = dynamic_cast<c2Creature*>(c))
@@ -882,6 +895,7 @@ void reset() {
 	s_unborn.clear();
 	s_recipes.clear();
 	s_imprints.clear();
+	Assimilation::reset();
 }
 
 void afterLoad() {
@@ -987,6 +1001,7 @@ void tick() {
 	afterTick();
 	if (world.tickcount % RECIPE_STEP == 0)
 		recipeTick();
+	Assimilation::tick(); // (after the recipes: a germ is carried by one)
 	watchRecipes();
 	// (the counter, as the count or the power changes: the player's power
 	// button, the generator's own scripts)
@@ -1033,6 +1048,7 @@ void risen(const std::string& moniker, const std::string& was) {
 			fmt::print("* EXPERIMENTS: {}'s {} rose with it as {}\n", was, r.key, moniker);
 		}
 	}
+	Assimilation::risen(moniker, was); // (its turning, or those it turned)
 	if (s_unlocked)
 		return;
 	if (watching())
@@ -1226,6 +1242,7 @@ std::string changeName(const Change& c) {
 		case ChangeKind::RAISE: return "Raised from the dead";
 		case ChangeKind::REPAIR: return "Organs mended";
 		case ChangeKind::UNDO: return "Undo: " + name;
+		case ChangeKind::CURE: return "Cure its assimilation";
 		default: return name;
 	}
 }
@@ -1236,6 +1253,7 @@ int changeStrain(const Change& c) {
 		case ChangeKind::REPAIR: return 25;
 		case ChangeKind::UNDO: return 5;
 		case ChangeKind::UNDO_RECIPE: return 5;
+		case ChangeKind::CURE: return 15;
 		case ChangeKind::ZAP: return 15;
 		case ChangeKind::RECIPE: {
 			const Recipes::Recipe* r = Recipes::find(c.key);
@@ -1290,6 +1308,8 @@ bool addChange(const Change& c, std::string* why) {
 				return fail("it does not have it");
 		}
 	}
+	if (c.kind == ChangeKind::CURE && !Assimilation::infoOf(s_mon))
+		return fail("it is not being turned");
 	for (auto& ch : s_changes)
 		if (ch.kind == c.kind && ch.key == c.key && c.kind != ChangeKind::ZAP)
 			return fail("already waiting");
@@ -1576,6 +1596,7 @@ bool joinHive(const std::string& joiner, const std::string& member, const std::s
 // from its records)
 void save(std::ostream& out) {
 	out << "experiment-splices " << s_splices << "\n";
+	Assimilation::save(out); // (experiment-assim lines)
 	if (s_unlocked)
 		out << "experiment-unlocked " << s_reason << " " << s_unlockedAt << "\n";
 	// the creature in the cabinet (frozen if the door had begun to shut),
@@ -1605,6 +1626,8 @@ void save(std::ostream& out) {
 }
 
 bool readLine(const std::string& key, std::istringstream& line) {
+	if (key.rfind("experiment-assim", 0) == 0)
+		return Assimilation::readLine(key, line);
 	if (key == "experiment-splices") {
 		line >> s_splices;
 		s_haveRecord = true;

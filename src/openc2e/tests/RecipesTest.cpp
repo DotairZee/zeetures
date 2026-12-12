@@ -258,8 +258,8 @@ TEST(Recipes, BuiltInRecipes) {
 		EXPECT_FALSE(r.group.empty()) << r.key;
 		EXPECT_EQ(r.about.back(), '.') << r.key;
 	}
-	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer", "thrall", "imprinting", "healer", "guardian", "hive"}));
-	EXPECT_EQ(later, (std::set<std::string>{"assimilation"}));
+	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer", "thrall", "imprinting", "healer", "guardian", "hive", "assimilation"}));
+	EXPECT_TRUE(later.empty());
 }
 
 // every choice of every option of every ready recipe makes rules that read
