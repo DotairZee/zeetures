@@ -80,7 +80,7 @@ const char* const TIMED_KEY[NUM_TIMED] = {"scorched", "glowing", "charged", "mac
 	"backwards", "pitch", "parrot", "rod", "magnetic", "dancing"};
 
 enum Power { HEALER, GREEN, POLYGLOT, WATER, STORMSENSE, FEATHER, BEAST, SPARK, LEADER, FOODFINDER, WEATHERPROOF, LUCKY, NUM_POWERS };
-const char* const POWER_NAME[NUM_POWERS] = {"Healer", "Green thumb", "Polyglot", "Water-breather", "Weatherwise", "Featherweight", "Beast-friend", "Spark-hands",
+const char* const POWER_NAME[NUM_POWERS] = {"Healing touch", "Green thumb", "Polyglot", "Water-breather", "Weatherwise", "Featherweight", "Beast-friend", "Spark-hands",
 	"Leader", "Food-finder", "Weatherproof", "Lucky"};
 
 // how long an effect or gift has left: world ticks counted down at the
@@ -1394,7 +1394,7 @@ const std::vector<EffectInfo>& catalogue() {
 		{"magnetic", "Magnetic", "Small things nearby drift towards this creature.", K::TIMED, DURATION[MAGNETIC]},
 		{"dancing", "Dancing", "Breaks into a jig.", K::TIMED, DURATION[DANCE]},
 		// gifts
-		{"healer", "Healer", "Ill creatures close by are cured.", K::POWER, POWER_TICKS},
+		{"healer", "Healing touch", "Ill creatures close by are cured.", K::POWER, POWER_TICKS},
 		{"greenthumb", "Green thumb", "Plants close by grow and bear their fruit, seeds and flowers twice as fast.", K::POWER, POWER_TICKS},
 		{"polyglot", "Polyglot", "Learns words three times as fast, and others learn words from them twice as fast.", K::POWER, POWER_TICKS},
 		{"waterbreather", "Water-breather", "Can breathe under water.", K::POWER, POWER_TICKS},
