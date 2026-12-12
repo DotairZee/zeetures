@@ -723,6 +723,22 @@ void Engine::update() {
 				if (a && a->family == 4)
 					creatures++;
 			fmt::print("* TICKRATE {:.1f} ticks/s, {:.2f} ms a tick, {} creatures, {} agents\n", ticks / secs, spent / ticks, creatures, world.agents.size());
+			// (with OPENC2E_CENSUS: the most numerous kinds of object, to see
+			// what builds up over a long session)
+			if (devenv("OPENC2E_CENSUS")) {
+				std::map<std::tuple<int, int, int>, int> kinds;
+				for (auto& a : world.agents)
+					if (a)
+						kinds[{(int)a->family, (int)a->genus, (int)a->species}]++;
+				std::vector<std::pair<int, std::tuple<int, int, int>>> top;
+				for (auto& [k, n] : kinds)
+					top.push_back({n, k});
+				std::sort(top.rbegin(), top.rend());
+				std::string line;
+				for (size_t i = 0; i < top.size() && i < 12; i++)
+					line += fmt::format(" {} {} {}:{}", std::get<0>(top[i].second), std::get<1>(top[i].second), std::get<2>(top[i].second), top[i].first);
+				fmt::print("* CENSUS tick {} kinds {}:{}\n", world.tickcount, kinds.size(), line);
+			}
 			std::vector<std::pair<double, std::string>> parts;
 			for (auto& [name, ms] : Profile::totals())
 				parts.push_back({ms / ticks, name});
