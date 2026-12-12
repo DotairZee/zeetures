@@ -28,6 +28,7 @@
 #include "World.h"
 #include "caosScript.h"
 #include "caosVM.h"
+#include "creatures/Experiments.h"
 #include "creatures/SkeletalCreature.h"
 #include "common/throw_ifnot.h"
 
@@ -94,6 +95,9 @@ void c_MVTO(caosVM* vm) {
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	float fx = vm->targ->x, fy = vm->targ->y;
 	vm->targ->moveTo(x, y);
 	watchScriptMove(vm, "MVTO", fx, fy);
@@ -113,6 +117,9 @@ void c_MVBY(caosVM* vm) {
 	VM_PARAM_FLOAT(x)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	float fx = vm->targ->x, fy = vm->targ->y;
 	vm->targ->moveTo(vm->targ->x + x, vm->targ->y + y);
 	watchScriptMove(vm, "MVBY", fx, fy);
@@ -545,6 +552,9 @@ void c_VELO(caosVM* vm) {
 	VM_PARAM_FLOAT(velx)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	vm->targ->velx = velx;
 	vm->targ->vely = vely;
 
@@ -562,6 +572,9 @@ void c_MVSF(caosVM* vm) {
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 
 	if (!vm->targ->tryMoveToPlaceAround(x, y))
 		throw Exception(fmt::format("MVSF failed to find a safe place around ({}, {})", x, y));
@@ -686,6 +699,9 @@ void c_FLTO(caosVM* vm) {
 	VM_PARAM_FLOAT(x)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	vm->targ->floatTo(x, y);
 }
 
@@ -759,6 +775,9 @@ void c_MCRT(caosVM* vm) {
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get());
 	if (sc) {
 		std::shared_ptr<Room> r = world.map ? world.map->roomAt(x, y) : nullptr;

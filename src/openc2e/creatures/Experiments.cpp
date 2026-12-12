@@ -366,6 +366,22 @@ void centreInCabinet(Agent* who, const std::shared_ptr<Agent>& cab) {
 	who->velx = who->vely = 0;
 }
 
+// out of the cabinet while held (keepsIn should not let that be: the lab
+// lift took a frozen norn with it): back in, as it was
+void putBack(const std::shared_ptr<Agent>& who, const std::shared_ptr<Agent>& cab) {
+	std::string where = who->invehicle ? fmt::format("in {} {} {}", (int)who->invehicle->family, (int)who->invehicle->genus, who->invehicle->species)
+					  : who->carriedby ? fmt::format("held by {} {} {}", (int)who->carriedby->family, (int)who->carriedby->genus, who->carriedby->species)
+									   : std::string("loose");
+	if (who->carriedby)
+		who->carriedby->dropCarried(AgentRef(who.get()));
+	if (who->invehicle)
+		who->invehicle->dropCarried(AgentRef(who.get()));
+	cab->addCarried(AgentRef(who.get()));
+	who->paused = false; // (so holdStill stops it again)
+	holdStill(who.get());
+	fmt::print("* EXPERIMENTS: {} was out of the cryo cabinet while held ({}, at {:.0f}, {:.0f}): put back\n", s_mon, where, who->x, who->y);
+}
+
 // which creature is drawn within the doorway, and where the doorway is
 void noteCabined() {
 	s_cabined = nullptr;
@@ -876,8 +892,11 @@ void podTick() {
 				release();
 			break;
 	}
-	if (s_pod != Pod::EMPTY && frozen(who.get()))
+	if (s_pod != Pod::EMPTY && frozen(who.get())) {
+		if (who->invehicle.get() != cab.get())
+			putBack(who, cab);
 		centreInCabinet(who.get(), cab);
+	}
 	noteCabined();
 }
 
@@ -1209,7 +1228,7 @@ void setKitOpener(void (*open)()) {
 }
 
 bool handDropped(Agent* a, Agent* by) {
-	if (engine.version != 2 || !s_unlocked || !a || !by || by != (Agent*)world.hand() || a->isDying())
+	if (engine.version != 2 || !s_unlocked || !a || !by || by != (Agent*)world.hand() || a->isDying() || frozen(a))
 		return false;
 	auto* sc = dynamic_cast<SkeletalCreature*>(a);
 	oldCreature* c = creatureOf(a);
@@ -1295,6 +1314,26 @@ bool refusesPickup(Agent* a) {
 		return false;
 	say("The hand cannot take a creature out of the cryo cabinet while it is frozen. Thaw it first.");
 	return true;
+}
+
+bool keepsIn(const Agent* a, const Agent* taker) {
+	if (!a || s_pod == Pod::EMPTY || a != s_who.get() || isCabinet(taker))
+		return false;
+	// (put in but not yet frozen: the hand may take it out again)
+	if (s_pod == Pod::LOADED && taker == (const Agent*)world.hand())
+		return false;
+	if (watching())
+		fmt::print("* EXPERIMENTS: {} {} {} tried to take {} out of the cryo cabinet: refused\n", taker ? (int)taker->family : 0, taker ? (int)taker->genus : 0,
+			taker ? taker->species : 0, s_mon);
+	return true;
+}
+
+bool scriptMayMove(const Agent* a) {
+	if (!frozen(a))
+		return true;
+	if (watching())
+		fmt::print("* EXPERIMENTS: a script tried to move {} in the cryo cabinet: refused\n", s_mon);
+	return false;
 }
 
 void stillTick(Agent* creature) {

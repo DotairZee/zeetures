@@ -1994,6 +1994,10 @@ bool Agent::mouseable() {
 
 void Agent::addCarried(AgentRef a) {
 	assert(a);
+	// the creature in the cryo cabinet stays there until it is let out
+	// (Experiments::keepsIn: a lift going by, another vehicle, a creature)
+	if (Experiments::keepsIn(a.get(), this))
+		return;
 
 	// TODO: muh, vehicle drop needs more thought
 	if (a->invehicle) {

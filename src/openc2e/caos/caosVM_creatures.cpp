@@ -610,6 +610,9 @@ void c_MVFT(caosVM* vm) {
 	THROW_IFNOT(vm->targ);
 	SkeletalCreature* c = dynamic_cast<SkeletalCreature*>(vm->targ.get());
 	THROW_IFNOT(c);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(c))
+		return;
 
 	// TODO: this should be nicer
 	float downfootxoffset = c->attachmentX(c->isLeftFootDown() ? 11 : 12, 0);

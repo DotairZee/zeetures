@@ -95,6 +95,18 @@ bool handDropped(Agent* a, Agent* by);
 bool handClick(float x, float y);
 // the hand may not pick this up now (frozen in the cabinet)
 bool refusesPickup(Agent* a);
+// the creature in the cabinet stays there until it is let out (owner,
+// 2026-12-11: "a creature in the cabinet cannot be moved in any way until
+// thawed"; the lab lift, beside it, took a frozen norn with it as it went
+// by, gathering whatever touched its cabin). Nothing but the cabinet may
+// take it (Agent::addCarried): no lift or other vehicle (GPAS, SPAS), no
+// creature, nor the hand once its door has shut (put in but not yet frozen,
+// the hand may still take it out again). Held, no script moves it either
+// (MVTO, MVBY, MVSF, MCRT, MVFT, FLTO, VELO: scriptMayMove), and should
+// anything still have moved it, it is put back at the next tick.
+bool keepsIn(const Agent* a, const Agent* taker);
+// false (and the script's move left undone) for the creature held in the cabinet
+bool scriptMayMove(const Agent* a);
 // each world tick of a creature held still (SkeletalCreature::tick): its
 // slow clock
 void stillTick(Agent* creature);
