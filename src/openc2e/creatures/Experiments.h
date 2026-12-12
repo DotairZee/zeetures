@@ -82,6 +82,12 @@ inline bool frozen(const Agent* a) {
 // how cyan it is drawn, 0-1, in tenths (SkeletalCreature::skeletonInit)
 float frost(Agent* creature);
 bool isCabinet(const Agent* a);
+// the cabinet's doorway, in world coordinates, while `a` is in it (put in,
+// frozen, thawing, opening), or false: it is drawn only within it
+// (SkeletalCreature::render), so no part of a wide or tall creature (a
+// giant, a grendel's ears, a tail) shows past the cabinet's sides (owner,
+// 2026-12-11: "no part of their body should be visible outside the cabinet")
+bool cabinetClip(const Agent* a, float& x0, float& y0, float& x1, float& y1);
 // the hand let go of `a` (Agent::beDropped): true if the cabinet took it, or
 // refused it and set it down outside
 bool handDropped(Agent* a, Agent* by);

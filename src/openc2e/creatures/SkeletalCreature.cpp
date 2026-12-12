@@ -853,6 +853,20 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		if (xoffset + drawnwidth + margin < 0 || xoffset - margin > renderer->getWidth() || yoffset + drawnheight + margin < 0 || yoffset - margin > renderer->getHeight())
 			return;
 	}
+	// in the cryo cabinet: drawn only within its doorway, so no part of it
+	// shows past the cabinet's sides (Experiments::cabinetClip). The clip is
+	// in the target's pixels: xoffset, yoffset are where its x, y are drawn.
+	float d0, d1, d2, d3;
+	struct Unclip {
+		RenderTarget* r;
+		bool on;
+		~Unclip() {
+			if (on)
+				r->setClip(Rect2f{});
+		}
+	} unclip{renderer, Experiments::cabinetClip(this, d0, d1, d2, d3)};
+	if (unclip.on)
+		renderer->setClip(Rect2f(xoffset + d0 - (int)x, yoffset + d1 - (int)y, d2 - d0, d3 - d1));
 	if (!displaycore && renderGliding(renderer, xoffset, yoffset))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);

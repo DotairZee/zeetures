@@ -78,6 +78,12 @@ unsigned int s_stateTicks = 0; // in this state
 bool s_quick = false; // (thawing) quickly
 std::vector<Change> s_changes;
 AgentRef s_cab, s_reader; // (found again when gone)
+// the cabinet's doorway (art/cryo_cabinet.py: DOOR_X0-X1 14.5-76.5, DOOR_Y0-Y1
+// 58-158 of its picture): the creature in it stands in its middle, and is
+// drawn only within it, as the cabinet's front and door would hide the rest
+const float DOOR_X0 = 15, DOOR_X1 = 76, DOOR_Y0 = 58, DOOR_Y1 = 158;
+Agent* s_cabined = nullptr; // the creature in the cabinet (cabinetClip), or null
+float s_door[4] = {0, 0, 0, 0}; // its doorway in the world: x0, y0, x1, y1
 std::string s_status; // a line for the status bar
 uint32_t s_statusUntil = 0; // (real time, ms)
 void (*s_kitOpener)() = nullptr; // the Cryolab's window (a click on the frozen cabinet)
@@ -343,6 +349,39 @@ void holdStill(Agent* a) {
 	sc->setPose("1" + std::string(14, '1'));
 }
 
+// stood in the middle of the doorway, its feet on the cabin's floor. A
+// creature boards by its box (50 px wide from its x), not by its picture,
+// which can be far wider: a giant norn's ear stood out past the cabinet's
+// left side (owner, 2026-12-11). Each tick it is held, so it stays there
+// as it grows, or as its pose changes.
+void centreInCabinet(Agent* who, const std::shared_ptr<Agent>& cab) {
+	auto* sc = dynamic_cast<SkeletalCreature*>(who);
+	auto* v = dynamic_cast<Vehicle*>(cab.get());
+	if (!sc || !v)
+		return;
+	const float nx = cab->x + (DOOR_X0 + DOOR_X1) / 2.0f - sc->drawnWidth() / 2.0f;
+	const float ny = cab->y + v->cabinbottom - who->getHeight();
+	if (std::fabs(nx - who->x) >= 0.5f || std::fabs(ny - who->y) >= 0.5f)
+		who->moveTo(nx, ny);
+	who->velx = who->vely = 0;
+}
+
+// which creature is drawn within the doorway, and where the doorway is
+void noteCabined() {
+	s_cabined = nullptr;
+	if (s_pod == Pod::EMPTY)
+		return;
+	auto who = s_who.lock();
+	auto cab = cabinet();
+	if (!who || !cab || who->invehicle.get() != cab.get())
+		return;
+	s_cabined = who.get();
+	s_door[0] = cab->x + DOOR_X0;
+	s_door[1] = cab->y + DOOR_Y0;
+	s_door[2] = cab->x + DOOR_X1;
+	s_door[3] = cab->y + DOOR_Y1;
+}
+
 void tellStory(const std::string& mon, const std::string& sentence) {
 	if (!mon.empty() && world.history->hasMoniker(mon))
 		world.history->tell(mon, storyEntry::cryolab, "", sentence);
@@ -396,6 +435,7 @@ void clearPod() {
 	if (auto who = s_who.lock(); who && who.get() == g_still)
 		who->paused = false;
 	g_still = nullptr;
+	s_cabined = nullptr;
 	s_pod = Pod::EMPTY;
 	s_who = AgentRef();
 	s_mon.clear();
@@ -469,6 +509,7 @@ void release() {
 	if (who)
 		who->paused = false;
 	g_still = nullptr;
+	s_cabined = nullptr;
 	Lightning::setTimeScale(mon, 1.0f);
 	s_pod = Pod::EMPTY;
 	s_who = AgentRef();
@@ -835,6 +876,9 @@ void podTick() {
 				release();
 			break;
 	}
+	if (s_pod != Pod::EMPTY && frozen(who.get()))
+		centreInCabinet(who.get(), cab);
+	noteCabined();
 }
 
 // the cyan fading, the shiver, the ache and the knock-out, after it is out
@@ -905,6 +949,7 @@ void reset() {
 	s_highlight = false;
 	s_checkAt = 0;
 	g_still = nullptr;
+	s_cabined = nullptr;
 	s_pod = Pod::EMPTY;
 	s_who = AgentRef();
 	s_mon.clear();
@@ -981,6 +1026,9 @@ void afterLoad() {
 				setFrost(who.get(), 1);
 				frozenAgain = true;
 			}
+			if (frozen(who.get()))
+				centreInCabinet(who.get(), cab);
+			noteCabined();
 			fmt::print("* EXPERIMENTS: {} back in the cryo cabinet, {} ({} ticks frozen, {} changes waiting)\n", l.mon, l.state, l.ticks, s_changes.size());
 		}
 	}
@@ -1146,6 +1194,16 @@ bool isCabinet(const Agent* a) {
 	return is(a, CABINET);
 }
 
+bool cabinetClip(const Agent* a, float& x0, float& y0, float& x1, float& y1) {
+	if (!a || a != s_cabined)
+		return false;
+	x0 = s_door[0];
+	y0 = s_door[1];
+	x1 = s_door[2];
+	y1 = s_door[3];
+	return true;
+}
+
 void setKitOpener(void (*open)()) {
 	s_kitOpener = open;
 }
@@ -1197,6 +1255,7 @@ bool handDropped(Agent* a, Agent* by) {
 	s_stateTicks = 0;
 	s_frozenTicks = 0;
 	s_changes.clear();
+	noteCabined();
 	say(fmt::format("{} is in the cryo cabinet. Click the cabinet to shut its door and freeze {}.", name, s_dead ? "the body" : c->isFemale() ? "her" : "him"));
 	fmt::print("* EXPERIMENTS: {} put in the cryo cabinet{}\n", mon, s_dead ? " (a body)" : "");
 	return true;

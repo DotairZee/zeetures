@@ -36,6 +36,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <filesystem>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -715,11 +716,15 @@ int32_t SDLRenderTarget::getHeight() const {
 
 void SDLRenderTarget::setClip(Rect2f dest) {
 	// TODO: SDL_RenderSetClipRectF doesn't seem to exist?
+	// (in this target's drawing coordinates, as renderCreaturesImage's x, y:
+	// SDL keeps a clip for each target, so this one is made current first;
+	// set while another was, it clipped that one, 2026-12-11)
 	SDL_Rect clip;
-	clip.x = dest.x;
-	clip.y = dest.y;
-	clip.w = dest.width;
-	clip.h = dest.height;
+	clip.x = (int)std::floor(dest.x);
+	clip.y = (int)std::floor(dest.y) + viewport_offset_top;
+	clip.w = (int)std::ceil(dest.x + dest.width) - clip.x;
+	clip.h = (int)std::ceil(dest.y + dest.height) + viewport_offset_top - clip.y;
+	SDL_SetRenderTarget(parent->renderer, texture);
 	if (!SDL_SetRenderClipRect(parent->renderer, dest == Rect2f{} ? nullptr : &clip)) {
 		throw Exception(fmt::format("error in SDL_RenderSetClipRect(): {}", SDL_GetError()));
 	}
