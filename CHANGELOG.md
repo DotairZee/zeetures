@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1168 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1171 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.74.2](#version-0742): 3 commits, 12 December 2026
 - [0.74.1](#version-0741): 8 commits, 11 December 2026
 - [0.74.0](#version-0740): 23 commits, 11 December 2026
 - [0.73.0](#version-0730): 8 commits, 11 December 2026
@@ -181,6 +182,77 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.74.2
+
+Fixes. In winter, the docks by the frozen sea have short, steep ramps onto the ice, so creatures walk on the drawn ice instead of floating above it. The Cryolab window is a middle width: wide enough that the tall pages are not long columns, narrow enough to leave no empty band.
+
+### 12 December 2026
+
+#### Version 0.74.2
+
+[`154326a9`](https://github.com/DotairZee/zeetures/commit/154326a9826993671acb90dac1d95e726f41e6c5)
+
+#### Frozen seas: steep ramps at the docks, like the one the owner chose
+
+[`49c79d96`](https://github.com/DotairZee/zeetures/commit/49c79d9657d9449dc56594aaa4a27ad293366c9f)
+
+Owner, 2026-12-11, a screenshot of the frozen seas: at three docks (the
+east sea's east dock and volcano-foot platform, the west sea's east dock)
+"a long slope from the dock onto the ice--making it look like the creature
+is floating above the ice"; they were to have "the same slope on and off
+the ice" as the dock at the west end of the sea east of the volcano.
+
+Why the 2026-12-09 ramps missed it: they took that dock's slope to be room
+128's floor, raised 38 px over 300 while frozen, and laid that 7 degree
+slope at the other three docks (39 px over 315, 43 over 330, 50 over 394)
+out over the ice, so creatures walked up to 50 px above the drawn ice. But
+room 128 is walked on its floor points, so that raise never did anything:
+at the model dock the ice runs level up to the shore and a creature steps
+up 51 px at once (off the ice) or drops off the planks' end (onto it).
+
+Now each of the three docks has the steepest ramp creatures walk as one
+slope, 3 px up for every 2 across (56 degrees), set against the dock's end
+in the ice room's floor points; the rest of the ice is level:
+- east sea, east dock (room 13, 654): 39 px over 26 (was 39 over 315)
+- east sea, volcano-foot platform (room 142, 650): 43 px over 29 (was 43
+  over 330, partly on the platform)
+- west sea, east dock (room 3, 628): 50 px over 34 under room 215's
+  ceiling, then a 4 px step (was 50 over 394)
+The height is read from the dock room's floor line at the ice room's wall,
+one code path for all three. Room 128's useless raise is gone, and room
+140's floor is no longer changed (edenSeas() checks its own 693 again).
+Developer aids: OPENC2E_ICE_RAMP_STEEPNESS=F to compare; the ice-walk aid
+takes "x,dir,y" (start on a dock) and OPENC2E_TEST_ICE_WALK_EVERY=N.
+OPENC2E_OLD_ICE_RAMPS is gone.
+
+Tested headless on ZH-FAM, world Full, seas frozen at once: a norn walked
+onto and off each of the four docks; on the ice its feet stayed at the ice
+(693 east sea, 682 west sea) to within 26-34 px of each dock, then up the
+ramp (e.g. 6583,684 and 7084,662). Before, the same norn stood at 30-40 px
+above the ice beside the docks (6632 at 663, 892 at 642). Thaw with a norn
+on a ramp: set ashore at 7425, ramps removed, seas thawed. No exceptions;
+test_openc2e passes.
+
+#### Cryolab window: a middle width, so the recipes' pages are not long columns
+
+[`e06bb2df`](https://github.com/DotairZee/zeetures/commit/e06bb2df95227b2b43fdac6ed07f329e838f82aa)
+
+The owner (2026-12-12), on the window fitted to its widest unwrappable
+piece (6d2c1e8b): "find a height and width for the Cryolab window that is
+a happy medium between the before and after--as there are several of the
+options that now take up way too much space vertically." Fitted alone, the
+pane was about 276 px and its text wrapped into long columns: Assimilation's
+window was 755 px tall, the other recipes 546-634.
+
+The pane is now at least 420 px wide (wider only if a piece that cannot
+wrap needs it). Measured on all 20 pages at 276, 340, 380, 420, 460 and the
+old 560: at 420 the window is 674 px wide (fitted 530, old 814),
+Assimilation 650 px tall (fitted 755, old 535), the other recipes 480-552
+(fitted 546-634, old 437-473), and the pages that are not recipes 430,
+where the list holds them. How long and "Pass down to its young" now share
+a row. Text still wraps at the pane's width, and every page keeps the same
+width.
 
 ## Version 0.74.1
 
