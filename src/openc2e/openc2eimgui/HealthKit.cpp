@@ -368,24 +368,32 @@ void DrawHealthKit() {
 	// (owner, 2026-11-26: "I want it to be a surprise"; Lightning.h); resting
 	// the pointer on a name says what it does (owner, 2026-11-26)
 	if (Agent* a = KitCreatureAgent()) {
-		std::vector<std::string> names = Lightning::statusOf(a);
+		// (minutes under an hour and a half, then hours: as the Cryolab's In
+		// force list words it)
+		auto leftWords = [](long ticks) -> std::string {
+			if (ticks == Lightning::LIFETIME)
+				return "for life";
+			if (ticks == Lightning::FOREVER)
+				return "forever";
+			long minutes = std::max(0L, ticks) / 600; // (ten ticks a second)
+			return minutes < 1	  ? std::string("under a minute left")
+				   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
+								  : fmt::format("{} hours left", (minutes + 30) / 60);
+		};
+		// lightning's effects and gifts with the time each has left, at the
+		// creature's own pace (owner, 2026-12-11); Frankenstein's creature
+		// and Strange blood run on no clock, so they stand alone
+		std::vector<std::string> names, about;
+		for (auto& f : Lightning::inForce(a)) {
+			bool clock = f.key != "frankenstein" && f.key != "mutagen";
+			names.push_back(clock ? f.name + " (" + leftWords(f.ticksLeft) + ")" : f.name);
+			about.push_back(Lightning::describe(f.name) + (f.inherit ? " Passed down to its young." : ""));
+		}
 		// and the Cryolab's recipes it has, named the same way with the time
 		// each has left (Experiments.h; at the creature's own pace: a tenth
 		// while it is frozen), and its options and what it does on the pointer
-		std::vector<std::string> about(names.size());
 		for (auto& r : Experiments::recipesOf(a)) {
-			std::string left;
-			if (r.ticksLeft == Lightning::LIFETIME)
-				left = "for life";
-			else if (r.ticksLeft == Lightning::FOREVER)
-				left = "forever";
-			else {
-				long minutes = std::max(0L, r.ticksLeft) / 600; // (ten ticks a second)
-				// (as the Cryolab's In force list words it)
-				left = minutes < 1		? "under a minute left"
-					   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
-									  : fmt::format("{} hours left", (minutes + 30) / 60);
-			}
+			std::string left = leftWords(r.ticksLeft);
 			names.push_back(r.name + " (" + left + ")");
 			const Recipes::Recipe* rec = Recipes::find(r.key);
 			std::string title = Experiments::recipeTitle(r.key, r.options);
@@ -413,7 +421,7 @@ void DrawHealthKit() {
 				}
 				ImGui::TextUnformatted(label.c_str());
 				if (ImGui::IsItemHovered()) {
-					std::string what = i < about.size() && !about[i].empty() ? about[i] : Lightning::describe(names[i]);
+					const std::string& what = about[i];
 					if (!what.empty()) {
 						ImGui::PopStyleColor();
 						ImGui::BeginTooltip();
