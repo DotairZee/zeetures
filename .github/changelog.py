@@ -690,6 +690,12 @@ VERSIONS = [
      "drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with "
      "the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. \"Creatures' heads "
      "follow the hand\" is a dropdown."),
+    ("0.74.1", "cd122db6",
+     "Fixes. A creature frozen in the cryo cabinet shows nothing outside it, and nothing moves it until it is "
+     "let out (the lab lift had carried one off). The Cryolab window is only as wide as its page, its text "
+     "wrapping, and a newly frozen creature no longer sees the last one's planned changes. Spliced eggs come "
+     "out from behind the gene lab's dispenser. The big hut's roof by the tube is in front of creatures "
+     "walking in the tube."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
