@@ -604,6 +604,9 @@ void Creature::chooseAgents() {
 		float r;
 		~RangeBack() { a->range = r; }
 	} rangeBack{parentagent, fullRange};
+	// (and where it is, once: 2026-12-12)
+	MetaRoom* eyeMeta = world.map->metaRoomAt(ex, ey);
+	const std::shared_ptr<Room> eyeRoom = world.map->roomAt(ex, ey);
 	for (auto& a : world.agents) {
 		if (!a)
 			continue;
@@ -618,7 +621,7 @@ void Creature::chooseAgents() {
 		if (chosenagents[a->category])
 			continue;
 
-		if (a->invisible() || !agentPartlyVisible(parentagent, a.get(), ex, ey))
+		if (a->invisible() || !agentPartlyVisible(parentagent, a.get(), ex, ey, eyeMeta, eyeRoom))
 			continue;
 		// the Pointer toolbar's invisible hand: creatures do not notice it
 		if (world.handInvisible && a.get() == (Agent*)world.hand())
@@ -1393,8 +1396,8 @@ MindPerception oldCreature::buildPerception() {
 	if (rottenSeen) {
 		AgentRef best;
 		float bestd = 1e18f;
-		for (auto& a : world.agents) {
-			if (!a || a->family != 2 || a->genus != 25 || a->isDying() || a->carriedby || rotten(a.get()) || healing(a.get()) || edibleNow(a.get()) <= 0.0f)
+		for (Agent* a : std::vector<Agent*>(world.genus25Now())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->family != 2 || a->genus != 25 || a->isDying() || a->carriedby || rotten(a) || healing(a) || edibleNow(a) <= 0.0f)
 				continue;
 			float d = std::hypot(a->x - cx, a->y - cy);
 			if (d < bestd && agentInSight(AgentRef(a))) {
@@ -1408,8 +1411,8 @@ MindPerception oldCreature::buildPerception() {
 	if (mind && engine.version == 2 && !healingSeen) {
 		AgentRef best;
 		float bestd = 1e18f;
-		for (auto& a : world.agents) {
-			if (!a || a->genus != 25 || a->isDying() || !healing(a.get()) || a->carriedby)
+		for (Agent* a : std::vector<Agent*>(world.genus25Now())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->genus != 25 || a->isDying() || !healing(a) || a->carriedby)
 				continue;
 			float d = std::hypot(a->x - cx, a->y - cy);
 			if (d < bestd && agentInSight(AgentRef(a))) {
@@ -1423,10 +1426,10 @@ MindPerception oldCreature::buildPerception() {
 	// C2: every other creature in sight too, not only the one noticed for
 	// its kind, so the mind can tell individuals apart
 	if (engine.version == 2 && mind)
-		for (auto& a : world.agents) {
-			if (!a || a->family != 4 || a.get() == parentagent || a->isDying() || a->category < 0 || a->category >= (int)chosenagents.size())
+		for (Agent* a : std::vector<Agent*>(world.creaturesNow())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->family != 4 || a == parentagent || a->isDying() || a->category < 0 || a->category >= (int)chosenagents.size())
 				continue;
-			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			auto* ca = dynamic_cast<CreatureAgent*>(a);
 			if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive() || chosenagents[a->category] == AgentRef(a))
 				continue;
 			if (agentInSight(AgentRef(a)))

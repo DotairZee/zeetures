@@ -71,6 +71,14 @@ class World {
 	std::multiset<CompoundPart*, partzorder> zorder; // sorted from top to bottom
 	std::multiset<renderable*, renderablezorder> renders; // sorted from bottom to top
 	std::list<std::shared_ptr<Agent> > agents;
+	// Bumped whenever an object joins or leaves agents (or is killed) or its
+	// classifier changes; creaturesNow and genus25Now are rebuilt from agents
+	// (in its order) when it has moved. (Performance, 2026-12-12: each
+	// creature went over every object three times whenever it looked about,
+	// for fruit and for other creatures.)
+	unsigned long agentsStamp = 0;
+	const std::vector<Agent*>& creaturesNow(); // family 4
+	const std::vector<Agent*>& genus25Now(); // genus 25 (C2: fruit), any family
 
 	std::map<unsigned int, std::map<unsigned int, cainfo> > carates;
 	std::map<std::string, caosValue> variables;
