@@ -679,6 +679,17 @@ VERSIONS = [
      "without \"Into the hand\", the view goes to the new object; one with a place of its own says so. "
      "Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth "
      "scrolling is on unless a world chose otherwise."),
+    ("0.74.0", "6fb3645a",
+     "The Cryolab, in the domed lab. It unlocks after 25 two-creature splices or a world's first "
+     "Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the "
+     "Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and "
+     "twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, "
+     "Thrall scent, Imprinting, Healer, Guardian, Hive mind, and Assimilation). The Health Kit shows the time "
+     "left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now "
+     "Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a "
+     "drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with "
+     "the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. \"Creatures' heads "
+     "follow the hand\" is a dropdown."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
