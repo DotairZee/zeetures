@@ -190,7 +190,12 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	bool imsk_translated_char : 1;
 
 	bool paused : 1;
-	bool frozen : 1;
+	bool frozen : 1; // C2's FRZN: a C2 creature a script has frozen neither walks nor falls (SkeletalCreature::heldByScript)
+	// C2's SETV MOVS 4: a script carries this creature (the Puffer Fish
+	// holding one it brings up from the seabed): the creature does not walk,
+	// fall or stand itself on a floor while it is held (MOVS reads 4).
+	// Caitlin, playtesting, 2026-12-11.
+	bool movsheld : 1;
 	bool visible : 1;
 	bool displaycore : 1;
 	bool outofroomsystem = false; // physics found it outside the room map (see markOutOfRoomSystem)

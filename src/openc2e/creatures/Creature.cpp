@@ -1110,7 +1110,9 @@ static bool floorOpensOntoWater(Room* r, float x) {
 
 void oldCreature::keepInRoomSystem() {
 #ifndef _CREATURE_STANDALONE
-	if (!parentagent || !world.map || parentagent->carriedby || parentagent->invehicle)
+	// (nor one a script carries, MOVS 4, as the Puffer Fish does: its
+	// carrier puts it where it goes; Caitlin, playtesting, 2026-12-11)
+	if (!parentagent || !world.map || parentagent->carriedby || parentagent->invehicle || parentagent->movsheld)
 		return;
 	if (keepcheck > 0) {
 		keepcheck--;

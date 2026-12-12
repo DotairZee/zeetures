@@ -134,6 +134,10 @@ Agent::Agent(unsigned char family_, unsigned char genus_, unsigned short species
 	unid = -1;
 
 	paused = displaycore = false;
+	// (FRZN's flag was never set here, so a creature could start "frozen"
+	// by chance; harmless while FRZN did nothing, not now that it stops a
+	// creature. Caitlin, playtesting, 2026-12-11.)
+	frozen = movsheld = false;
 
 	cr_can_push = cr_can_pull = cr_can_stop = cr_can_hit = cr_can_eat = cr_can_pickup = false; // TODO: check this
 	imsk_key_down = imsk_key_up = imsk_mouse_move = imsk_mouse_down = imsk_mouse_up = imsk_mouse_wheel = imsk_translated_char = false;

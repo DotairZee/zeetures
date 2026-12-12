@@ -1863,7 +1863,7 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !dropEdgeStop() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -1921,6 +1921,12 @@ void SkeletalCreature::tick() {
 		// over a drop (dropEdgeStop)
 		if ((walking || approaching) && !edgeStop && engine.version == 2 && dropEdgeStop())
 			edgeStop = true;
+		// C2: a creature a script holds (FRZN, MOVS 4) takes no steps. The
+		// Flying Saucer freezes the norn it has come for as it gets near;
+		// the norn walked on, and the saucer chased it about (Caitlin,
+		// playtesting, 2026-12-11: "whoa, where are you going, buddy?").
+		if (heldByScript())
+			edgeStop = true;
 
 		// developer aid (OPENC2E_WATCH_CREATURES): what a walk ran into,
 		// every 20 ticks while it is asked to walk
@@ -1943,7 +1949,7 @@ void SkeletalCreature::tick() {
 
 	// TODO: this kinda duplicates what physicsTick is doing below
 	if (shoveticks > 0) {
-		if (!falling && !carriedby && !invehicle) {
+		if (!falling && !carriedby && !invehicle && !heldByScript()) {
 			float step = 2.0f + shoveticks * 1.2f; // 14 px, easing to 3
 			// not through a wall: a shove that would carry the feet into a
 			// room it could not walk into ends there (norns pushing a norn
@@ -1965,13 +1971,22 @@ void SkeletalCreature::tick() {
 		shoveticks--;
 	}
 
-	if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
-		snapDownFoot();
-	else
-		downfootroom.reset();
+	// (one a script holds stays where the script put it, in the air too: a
+	// norn the Flying Saucer beams up hangs under it, set higher with MCRT
+	// until it touches it, rather than stood back on its floor each time)
+	if (!heldByScript()) {
+		if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
+			snapDownFoot();
+		else
+			downfootroom.reset();
+	}
 	glideSettle();
 
 	watchWalk("snap");
+}
+
+bool SkeletalCreature::heldByScript() const {
+	return engine.version == 2 && (frozen || movsheld) && !carriedby && !invehicle;
 }
 
 // developer aid: OPENC2E_WATCH_WALK prints, while a creature walks, after
@@ -1991,8 +2006,15 @@ void SkeletalCreature::watchWalk(const char* when) {
 void SkeletalCreature::physicsTick() {
 	// TODO: mmh
 
-	if (carriedby || invehicle)
+	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	// C2: one a script holds (MOVS 4: carried; FRZN 1: "no longer receives
+	// updates", as the C2 CAOS guide has it) is moved by that script alone:
+	// it does not fall between the script's moves. The Puffer Fish moves the
+	// creature it carries once a timer run, about every fifth tick, and it
+	// fell 50-100 px in between (Caitlin, playtesting, 2026-12-11).
+	if (heldByScript())
+		return;
 	if (engine.version == 2 && falling && !fallTracking) {
 		fallTracking = true;
 		fallTopY = y;

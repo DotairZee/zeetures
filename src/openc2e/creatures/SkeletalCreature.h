@@ -273,6 +273,10 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// a script moved it (MVTO, MVBY): its foot room is found afresh where it
 	// now stands, not judged as a step from the room it stood in
 	void scriptMoved();
+	// C2: a script holds it (FRZN 1, or MOVS 4: carried): it does not walk
+	// or fall, and stays where the script puts it (Caitlin, playtesting,
+	// 2026-12-11)
+	bool heldByScript() const;
 	void glideCarried(float dx, float dy); // moved along by a vehicle: where the drawing stands goes too
 	// its latest fall of its own: how far, how much it hurt (0-1), where it
 	// stepped off (its middle and feet then) and when (0: none yet)

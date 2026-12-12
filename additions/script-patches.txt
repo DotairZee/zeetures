@@ -417,3 +417,26 @@ replace gsub turn
 scrp 2 20 18 9
 find bble [obs1] 5 0 1 gsub turn
 replace gsub turn
+
+* The Flying Saucer's timer no longer fails while it flies (Caitlin,
+* playtesting, 2026-12-11). C2's own Flying Saucer TNG.cob (3 1 4): far from
+* the norn it has come for, the timer unfreezes the creature chosen (NORN,
+* its TARG from then on) and goes on to "targ ov01", which then reads that
+* creature's OV01, not the saucer's; it is empty, so the script stopped on
+* an invalid target at every timer run on the way (25 to 40 errors a trip).
+* It now unfreezes the saucer's own norn (its OV01) and goes back to the
+* saucer, as the script's other branches do.
+scrp 3 1 4 9
+find targ norn doif frzn eq 1 setv frzn 0 endi else
+replace targ ov01 doif frzn eq 1 setv frzn 0 endi targ ownr else
+
+scrp 3 1 4 9
+find targ norn doif frzn eq 1 setv frzn 0 endi else
+replace targ ov01 doif frzn eq 1 setv frzn 0 endi targ ownr else
+
+* Its beam's script (3 1 4 256) likewise ended on an error at each
+* abduction: it removes the beam with "kill targ" and then sets the timer
+* with "tick 2", on that removed beam. The timer goes back to the saucer.
+scrp 3 1 4 256
+find rtar 2 11 9 kill targ tick 2 else
+replace rtar 2 11 9 kill targ targ ownr tick 2 else

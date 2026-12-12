@@ -637,6 +637,8 @@ void v_MOVS(caosVM* vm) {
 			r = 4;
 	} else if (vm->targ->invehicle)
 		r = 3;
+	else if (vm->targ->movsheld) // (carried by a script: SETV MOVS 4)
+		r = 4;
 	else if (vm->targ->floatable()) // TODO: good?
 		r = 2;
 	else
@@ -649,7 +651,28 @@ void s_MOVS(caosVM* vm) {
 	THROW_IFNOT(newvalue.hasInt());
 	valid_agent(vm->targ);
 
-	// TODO: implement MOVS setting
+	// C2: a script sets MOVS 4 on a creature it carries and 0 when it lets
+	// go. The Puffer Fish (2 20 13) grabs a creature in the sea with MOVS 4
+	// and moves it up with its own body (MVTO, once a timer run, about every
+	// fifth tick); C2's creature stays where it is put. Here MOVS was not
+	// set at all, so between the fish's moves the creature fell, up to 130
+	// px, and was pulled up again: 621 px of falls in a 29-tick carry, let go
+	// 200 px under the fish (Caitlin, playtesting, 2026-12-11: "it
+	// technically does work, it's just really glitchy"). A held creature now neither
+	// walks, falls nor stands itself on a floor (SkeletalCreature), and MOVS
+	// reads 4, so a second fish leaves it alone. The other values (the hand,
+	// a vehicle, floating) are the engine's own states: setting them lets go.
+	if (engine.version <= 2) {
+		bool held = newvalue.getInt() == 4;
+		if (held && !vm->targ->movsheld) {
+			vm->targ->velx = 0; // (carried now: not still falling as it was)
+			vm->targ->vely = 0;
+		}
+		vm->targ->movsheld = held;
+		if (!held)
+			if (auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get()))
+				sc->scriptMoved(); // (its feet find their room afresh)
+	}
 }
 
 /**
@@ -723,6 +746,13 @@ void v_FLTY(caosVM* vm) {
  ledges (2026-11-12); with its top at the pad's centre, its feet went
  70 px into the floor at the pad by the stone arch (3001,1257: floor 1285;
  2026-11-13).
+ A creature a script holds (FRZN 1 or MOVS 4) is put with its feet at y
+ itself, in the air if that is where y is (C2's MCRT takes away its limits
+ until SLIM, the C2 CAOS guide says). The Flying Saucer (3 1 4) beams up the
+ norn it has frozen with MCRT to the norn's own POSX and POSY + 1 each tick
+ (feet there: about half its height higher a time) until it touches the
+ saucer. Stood back on its floor every time, it never rose, and the saucer
+ hung over it for good (Caitlin, playtesting, 2026-12-11).
 */
 void c_MCRT(caosVM* vm) {
 	VM_VERIFY_SIZE(2)
@@ -733,7 +763,9 @@ void c_MCRT(caosVM* vm) {
 	if (sc) {
 		std::shared_ptr<Room> r = world.map ? world.map->roomAt(x, y) : nullptr;
 		x -= vm->targ->getWidth() / 2.0f;
-		if (r)
+		if (sc->heldByScript())
+			y -= vm->targ->getHeight();
+		else if (r)
 			y = r->floorYatX(x + vm->targ->getWidth() / 2.0f) - vm->targ->getHeight() - 1;
 	}
 	float fx = vm->targ->x, fy = vm->targ->y;
