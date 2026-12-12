@@ -10,6 +10,7 @@
 #include <cstring>
 #include <array>
 #include <functional>
+#include <fstream>
 
 #include "C2KitsInternal.h"
 #include "HelpWindow.h"
@@ -22,6 +23,7 @@
 #include "creatures/Language.h"
 #include "creatures/Thoughts.h"
 
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_misc.h>
 #include <SDL3/SDL_events.h>
@@ -295,6 +297,21 @@ static const char* GenusName(int genus) {
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
+}
+
+// The laptop's working copy, built from every creature-mind commit (owner,
+// 2026-12-11), has zeetures-build.txt beside the program; its first line
+// names the commit ("working copy e4d00ea6, 11 December 2026"), and About
+// shows it in place of the build date. Other copies have no such file.
+static std::string BuildNote() {
+	std::string line;
+	if (const char* base = SDL_GetBasePath()) {
+		std::ifstream f(std::string(base) + "zeetures-build.txt");
+		std::getline(f, line);
+		while (!line.empty() && (line.back() == '\r' || line.back() == ' '))
+			line.pop_back();
+	}
+	return line;
 }
 
 // CITATIONS.md, as Help > About shows it: "## " headings as separators,
@@ -708,7 +725,11 @@ static bool s_set_aside_was_paused = false;
 		ImGui::SetWindowFontScale(1.0f);
 		// (said plainly under the name, with what it forks from: owner, 2026-11-15)
 		ImGui::TextUnformatted("A fork of openC2e (from its commit dfcd46f2, 7 October 2026)");
-		ImGui::Text("Version %s (built %s)", OPENC2E_FORK_VERSION, __DATE__);
+		static const std::string build_note = BuildNote();
+		if (build_note.empty())
+			ImGui::Text("Version %s (built %s)", OPENC2E_FORK_VERSION, __DATE__);
+		else
+			ImGui::Text("Version %s (%s)", OPENC2E_FORK_VERSION, build_note.c_str());
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
 		// (owner, 2026-12-03)
 		ImGui::TextUnformatted("Lead playtester: Caitlin Koi");
