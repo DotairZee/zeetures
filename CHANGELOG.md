@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1171 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1174 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.75.0](#version-0750): 3 commits, 12 December 2026
 - [0.74.2](#version-0742): 3 commits, 12 December 2026
 - [0.74.1](#version-0741): 8 commits, 11 December 2026
 - [0.74.0](#version-0740): 23 commits, 11 December 2026
@@ -182,6 +183,74 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.75.0
+
+In the Cryolab, each choice's name now comes first and its list after it, the lists lined up and wide enough to show every choice whole, each starting with a capital. The Cryolab calls creatures they and them, as the rest of the game does. The Cryolab's snowflake has a toolbar of its own, Special, that can be moved apart from the kits.
+
+### 12 December 2026
+
+#### Version 0.75.0
+
+[`40649b4c`](https://github.com/DotairZee/zeetures/commit/40649b4cac73b17db1a421a3fb56b70d6cbfdb5f)
+
+#### Toolbar: the Cryolab's snowflake in a band of its own, Special
+
+[`175990fa`](https://github.com/DotairZee/zeetures/commit/175990fac775b1a641fbe500a1a5a066d3aafb82)
+
+The owner (2026-12-12): "I want the toolbar item to be part of its own set
+that is movable independent of other toolkits (i.e., a double line
+separating it from the Ecology Kit to the left)", and "the fifth band, if
+it needs a label, should be 'Special'".
+
+The snowflake was the last button of the Applets band, after a plain
+separator. It is now a fifth band, Special, with its own grip, drawn once
+the Cryolab is unlocked in the world and draggable like the others. It
+starts right after Applets; a layout saved before it (settings.txt
+"toolbar-layout") gets it there too, not at the end of the last row.
+View &gt; Toolbars and File &gt; Preferences &gt; Display show and hide it
+("toolbar-special"), once the Cryolab is unlocked. The help's toolbars
+topic names a fifth toolbar for buttons the world unlocks, without naming
+the Cryolab before it is found.
+
+Tested on ZH-FAM: the grip shows between the Ecology Kit and the
+snowflake; OPENC2E_TEST_TOOLBAR_DRAG=special moved it to a row of its own
+(layout "standard,pointer,applets;favourites;special").
+
+#### Cryolab: each choice's label before its box, capitals, they/them
+
+[`a33fa04b`](https://github.com/DotairZee/zeetures/commit/a33fa04b589e4abb0c11d134291140dc2cddb66b)
+
+The owner (2026-12-12): "switch the dropdown and the subsequent text; the
+correct order is the text and then the dropdown. also, the first letter of
+each dropdown item should be capitalized ... 'Pass down to its young'
+should remain to the right of the pairing ... audit the Cryolab for use of
+'it' and replace."
+
+Every choice in the Cryolab (each recipe's, and How long) now has a row of
+its own: its label, then its box. The boxes line up after the longest
+label of all the recipes, the same on every page, and each box is as wide
+as its longest choice, so none is cut short any more ("By touch and
+sneezes", "Cannot be fought off", "The turned serve them"). "Pass down to
+their young" stays to the right of How long's box. The choices show with a
+capital first, in the box and in its list; they stay lower-case where they
+run on in a line ("Calming presence (strong, seek them out)"). The pane is
+436 px wide on every page (was 420).
+
+They/them for creatures throughout the Cryolab, as everywhere else since
+660f229b: the window's lines and tooltips, every recipe's summary, text,
+choice labels and choices, the cabinet's messages, the reasons a change is
+refused, the life-story and Chronicles lines it writes (assimilation
+fought off and cured, imprinting, hatching with what their line passes
+down, knocked out by the strain), the Health Kit's "passed down" line,
+the toolbar snowflake's tooltip, and the Cryolab help topic, which also
+gets "an egg they carry" for "an egg she carries". Where "they" could mean
+the others nearby, the text names the creature (the carrier, the healer,
+the guardian, this creature). The germ, the spell, a recipe, a body, and
+the cabinet stay "it"; log lines are unchanged.
+
+Tested on ZH-FAM: before/after screenshots of Assimilation, Hive mind,
+Thrall scent, Giant, and Healer, and an open list; 110 unit tests pass.
 
 ## Version 0.74.2
 
