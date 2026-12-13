@@ -79,6 +79,7 @@ class World {
 	unsigned long agentsStamp = 0;
 	const std::vector<Agent*>& creaturesNow(); // family 4
 	const std::vector<Agent*>& genus25Now(); // genus 25 (C2: fruit), any family
+	const std::vector<Agent*>& agentsNow(); // every object, in the order of agents
 
 	std::map<unsigned int, std::map<unsigned int, cainfo> > carates;
 	std::map<std::string, caosValue> variables;

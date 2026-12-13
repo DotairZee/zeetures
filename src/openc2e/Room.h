@@ -126,6 +126,14 @@ class Room {
 
 	float floorYatX(float x);
 	std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> getDoors();
+	// the same rooms and doors in the same order, without building a list
+	// (walkOnFrom asks this for each step of a walk, 2026-12-12)
+	template <class F>
+	void forEachDoor(F f) const {
+		for (auto& kv : doors)
+			if (std::shared_ptr<Room> otherroom = kv.first.lock())
+				f(otherroom, kv.second);
+	}
 
 	// Spreading through doorways (heat, radiation, air pressure, smells)
 	// passes, each step, rate x perm/255 of each difference. A room with many

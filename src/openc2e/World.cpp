@@ -1182,6 +1182,13 @@ const std::vector<Agent*>& World::genus25Now() {
 	return shortlist(s, [](const Agent& a) { return a.genus == 25; });
 }
 
+// (Creature::chooseAgents walks this, not the list of shared pointers: a
+// plain array is much quicker to walk, 2026-12-12)
+const std::vector<Agent*>& World::agentsNow() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent&) { return true; });
+}
+
 void World::keepRendersSorted() {
 	const bool rendersOk = rendersInOrder(renders);
 	const bool partsOk = partsInOrder(zorder);

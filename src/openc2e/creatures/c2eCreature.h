@@ -162,7 +162,7 @@ class c2eCreature : public Creature {
 	void addGene(gene*);
 
 	int reverseMapVerbToNeuron(unsigned int verb);
-	AgentRef selectRepresentativeAgent(int type, std::vector<AgentRef> possibles);
+	AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles);
 
   public:
 	c2eCreature(std::shared_ptr<genomeFile> g, bool is_female, unsigned char _variant, CreatureAgent* a);

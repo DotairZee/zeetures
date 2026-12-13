@@ -42,6 +42,13 @@
 #include <memory>
 
 bool agentIsVisible(Agent* seeing, Agent* a, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom) {
+	return agentIsVisibleSized(seeing, a, (float)a->getWidth(), (float)a->getHeight(), ownerx, ownery, ownermeta, ownerroom);
+}
+
+// (the object's size given: each getWidth/getHeight goes through its first
+// part to its picture, and a creature looking about asked each object's size
+// several times; performance, 2026-12-12)
+bool agentIsVisibleSized(Agent* seeing, Agent* a, float aw, float ah, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom) {
 	assert(ownermeta && ownerroom);
 
 	if (seeing == a)
@@ -50,8 +57,8 @@ bool agentIsVisible(Agent* seeing, Agent* a, float ownerx, float ownery, MetaRoo
 	// out of range: no need to look up rooms (performance, 2026-11-13: the
 	// room lookups below scan every room, and creatures ran this for every
 	// object in the world each time they looked about)
-	float thisx = a->x + (a->getWidth() / 2.0f);
-	float thisy = a->y + (a->getHeight() / 2.0f);
+	float thisx = a->x + (aw / 2.0f);
+	float thisy = a->y + (ah / 2.0f);
 	{
 		double dx = thisx - ownerx, dy = thisy - ownery;
 		if (dx * dx + dy * dy > (double)seeing->range * seeing->range)
@@ -111,19 +118,23 @@ bool agentPartlyVisible(Agent* seeing, Agent* dest, float ownerx, float ownery) 
 }
 
 bool agentPartlyVisible(Agent* seeing, Agent* dest, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom) {
+	return agentPartlyVisibleSized(seeing, dest, (float)dest->getWidth(), (float)dest->getHeight(), ownerx, ownery, ownermeta, ownerroom);
+}
+
+bool agentPartlyVisibleSized(Agent* seeing, Agent* dest, float dw, float dh, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom) {
 	{
-		float px = std::clamp(ownerx, dest->x, dest->x + std::max(0.0f, dest->getWidth() - 1.0f));
-		float py = std::clamp(ownery, dest->y, dest->y + std::max(0.0f, dest->getHeight() - 1.0f));
+		float px = std::clamp(ownerx, dest->x, dest->x + std::max(0.0f, dw - 1.0f));
+		float py = std::clamp(ownery, dest->y, dest->y + std::max(0.0f, dh - 1.0f));
 		double dx = px - ownerx, dy = py - ownery;
 		if (dx * dx + dy * dy > (double)seeing->range * seeing->range)
 			return false;
 	}
 	if (!ownermeta || !ownerroom || seeing == dest)
 		return false;
-	if (agentIsVisible(seeing, dest, ownerx, ownery, ownermeta, ownerroom))
+	if (agentIsVisibleSized(seeing, dest, dw, dh, ownerx, ownery, ownermeta, ownerroom))
 		return true;
-	float nx = std::clamp(ownerx, dest->x, dest->x + dest->getWidth() - 1.0f);
-	float ny = std::clamp(ownery, dest->y, dest->y + dest->getHeight() - 1.0f);
+	float nx = std::clamp(ownerx, dest->x, dest->x + dw - 1.0f);
+	float ny = std::clamp(ownery, dest->y, dest->y + dh - 1.0f);
 	if (world.map->metaRoomAt(nx, ny) != ownermeta || !world.map->roomAt(nx, ny))
 		return false;
 	double dx = nx - ownerx, dy = ny - ownery;

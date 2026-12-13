@@ -95,7 +95,7 @@ class oldCreature : public Creature {
 
 	void processGenes();
 
-	AgentRef selectRepresentativeAgent(int type, std::vector<AgentRef> possibles);
+	AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles);
 
   public:
 	// TODO: inline?
