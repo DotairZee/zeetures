@@ -440,3 +440,18 @@ replace targ ov01 doif frzn eq 1 setv frzn 0 endi targ ownr else
 scrp 3 1 4 256
 find rtar 2 11 9 kill targ tick 2 else
 replace rtar 2 11 9 kill targ targ ownr tick 2 else
+
+* A jellyfish never stops for good (owner, 2026-12-13: one "seems to be
+* stuck" at the west end of its sea room, by the pier). The game's
+* jellyfish (2 19 8) drifts at its OV50 (-2 or 2), set as velocity only by
+* a one-off timer after each bump (event 6, which turns it round); once its
+* velocity was lost (it was 0, timer stopped, in the owner's world) nothing
+* ever set it again. Now the bump sets the velocity at once, and the timer
+* keeps setting it every 2 seconds (jellyfish.cos starts any still).
+scrp 2 19 8 9
+find tick 0 setv velx ov50
+replace setv velx ov50
+
+scrp 2 19 8 6
+find setv ov50 -2 endi tick 1
+replace setv ov50 -2 endi setv velx ov50 tick 20

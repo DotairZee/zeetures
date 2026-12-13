@@ -1,0 +1,11 @@
+* Jellyfish keep drifting (openc2e Creatures 2 project, our own script;
+* owner, 2026-12-13). Run by openc2e after the world loads (Additions
+* folder); safe to repeat. Every jellyfish (2 19 8) is set drifting again
+* at its own pace (OV50, -2 or 2; one with none heads west), with its timer
+* running, so one found standing still moves on (script-patches.txt keeps
+* the timer setting its velocity).
+enum 2 19 8
+  doif ov50 eq 0 setv ov50 -2 endi
+  setv velx ov50
+  tick 20
+next
