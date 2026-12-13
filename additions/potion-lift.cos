@@ -31,3 +31,13 @@ enum 3 10 12 doif posl eq 199 doif post eq 2164 mvto 184 2164 endi endi next
 *    plane -40, behind everything).
 enum 2 3 276 kill targ next
 inst new: simp zplc 1 0 -40 0 setv cls2 2 3 276 setv attr 0 mvto 340 1844 slow
+*
+* 4. The cables in front of the potion machine's red flask (owner,
+*    2026-12-13: the lift's rope "passes behind the spherical machine ...
+*    I want it in front"). Below the room above, the cables are zplc's
+*    (plane -40), and they run down in front of the machine's iron sphere,
+*    which is background, but behind the round red flask on its top (2 1 45,
+*    at 353, 2041, plane 0), whose east half they cross. The flask is drawn
+*    just behind them (plane -41), still behind the cage, creatures and
+*    everything else. PLNE is openc2e's in C2.
+enum 2 1 45 doif posl eq 353 doif post eq 2041 doif plne ne -41 plne -41 endi endi endi next
