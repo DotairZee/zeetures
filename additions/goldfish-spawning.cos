@@ -1,0 +1,68 @@
+* Goldfish spawn (openc2e Creatures 2 project, our own script; owner,
+* 2026-12-13: "do the fish that come with the game breed and reproduce? if
+* not, let's make that happen, including that they produce their own eggs
+* that grow into fish"). Run by openc2e after the world loads (Additions
+* folder); safe to repeat.
+*
+* The game's sea fish (2 20 3) already breed: each autumn a grown one lays
+* its own eggs (2 20 7), which hatch the next autumn. The goldfish (2 20 9)
+* never did: their only eggs came from the lab's egg launcher (2 9 25, five
+* goldfish eggs 2 20 11 a press, hatching 10-20 s later). Now they spawn as
+* goldfish do, in spring, as the water warms, and only with company: a
+* goldfish in water with another goldfish within 250 px across and 150 down
+* lays 2 to 4 eggs (the launcher's own picture, gfsl 11), which sink slowly
+* to the bed and hatch 2 to 4 minutes later into goldfish, by the egg's own
+* script (an egg out of the water is gone instead: script-patches.txt). Each
+* goldfish spawns once a spring (OV70 1 marks it, cleared once spring is
+* over). No spawning while 24 goldfish and their eggs are in the world, so
+* the ponds do not fill up (goldfish never grow old in the game).
+*
+* A watcher (2 1 175, invisible) looks every 30 seconds; in spring each
+* goldfish ready to spawn does so on one look in five, so a pond's
+* spawning spreads over a few minutes.
+enum 2 1 175 kill targ next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 175 setv attr 16 mvto 100 100 tick 300 slow
+scrp 2 1 175 9
+  inst
+  enum 2 20 9
+    doif sean ne 0
+      setv ov70 0
+    endi
+  next
+  doif sean eq 0
+    enum 2 20 9
+      setv var5 targ
+      setv var8 totl 2 20 9
+      addv var8 totl 2 20 11
+      doif ov70 ne 1 doif rtyp eq 2 doif var8 lt 24
+        setv var0 posx
+        setv var1 posy
+        setv var2 0
+        enum 2 20 9
+          doif targ ne var5
+            setv var3 posx subv var3 var0 doif var3 lt 0 negv var3 endi
+            setv var4 posy subv var4 var1 doif var4 lt 0 negv var4 endi
+            doif var3 lt 250 doif var4 lt 150 doif rtyp eq 2 addv var2 1 endi endi endi
+          endi
+        next
+        targ var5
+        rndv var3 0 4
+        doif var2 gt 0 doif var3 eq 0
+          setv ov70 1
+          setv var6 posx
+          setv var7 posy
+          rndv var9 2 4
+          reps var9
+            inst new: simp gfsl 1 11 5999 0 setv cls2 2 20 11 setv attr 195 setv accg 1 setv rest 0 setv size 20
+            rndv var4 -12 12 addv var4 var6
+            mvto var4 var7
+            rndv velx -3 3 setv vely 2
+            rndv var4 1200 2400 tick var4
+            slow
+            targ var5
+          repe
+        endi endi
+      endi endi endi
+    next
+  endi
+endm
