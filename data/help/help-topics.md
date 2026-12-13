@@ -211,7 +211,7 @@ The whole record is in the [[Chronicles Kit]].
 
 View > Creature's View, or the toolbar's Eye View, shows the world as the selected creature sees it. The view centres on whatever they are paying attention to, and a line beneath says what they are doing.
 
-The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight, in the creature's colouring.
+The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their head as it is drawn: a green-eyed norn sees through a green iris, a blue-eyed one through a blue. A breed whose head has no iris to read gets a colour chosen for its kind.
 
 - The pupil narrows in bright rooms and widens in the dark, and with fear.
 - The lids blink, droop when they are sleepy, and close when they sleep. File > Preferences > Creatures can stop the blinking, or keep the lids open.
@@ -741,7 +741,7 @@ Three medicines on the Doctor page ease what an illness does for a while. **None
 - **Fever drops** bring a fever down for about three minutes. Their Fever Reducer takes away the fever toxin that the body makes as it fights the germs, which is what keeps an ill creature hot; the drops also cool the creature a little at once. The fever does not help them get better, so nothing is lost.
 - **A painkiller** eases pain of any kind (an illness, a fall, heavy metals) at once and keeps it down for about two minutes. It makes a creature a little sleepy.
 
-Each is a small bottle put beside the creature shown; a creature takes it by eating it, so encourage them to eat.
+Each is a small bottle that comes to the hand (or beside the creature shown, if the hand is full); a creature takes it by eating it, so encourage them to eat.
 
 **The medicine cabinet** stands in the incubator cave, beside the incubator. A creature that pushes it is given the medicine for their own worst symptom, there and then; one with nothing to ease, or whose medicine is already working, gets nothing. Its three buttons each show a medicine: cough syrup, fever drops, and painkiller. Click a button with the hand and the cabinet gives that medicine to the creature standing at it that needs it most, or, if none there needs it, drops a bottle of it into the tray for you to give. Click anywhere else on the cabinet and it doses the worst-off creature standing at it, or, with nobody ill there, drops a bottle into its tray (the three medicines in turn). The cross on top glows green when it is ready, and it is ready again as soon as each dose is out. Creatures can learn that pushing it helps when they feel unwell. When it wears off, the symptom comes back if the illness is still there, and another dose helps again. There is no medicine for sneezing: a sneeze is how a cold spreads, so keep a sneezing creature away from the others for a while.
 
@@ -1173,6 +1173,8 @@ See [[Relationships]].
 
 Their own life in dated lines: hatching, each stage, their first word and how many they came to know, friends made, those they came to dislike or fear, mates, pregnancies, children, photos, faints, and how it ended.
 
+Their health is told here too, once as each trouble begins and once as it ends, not while it lasts: each illness they fell ill with and got over, starving (Hunger near its height, until they have eaten enough to be merely hungry), dehydration (Thirst near its height, until they have drunk), and poisoning (by heavy metals, cyanide, belladonna, geddonase, glycotoxin, or an unknown toxin, until it has cleared from their blood).
+
 Notices kept here: changes (a creature becoming something else).
 
 ## Health Kit
@@ -1194,7 +1196,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 
 ### Doctor
 
-A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf, too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while; these are put beside the creature.
+A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and **Take one in the hand**: it comes to the hand wherever you are, so you can take it straight to your creature and encourage them to take it. If the hand is already holding something, it is put beside the creature shown instead. Volcanic fruit, the cure for heavy metals, is on the shelf, too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 
@@ -1250,7 +1252,7 @@ Every gene in the genome, by organ: reactions, receptors, emitters, half-lives, 
 
 ### Biochemistry
 
-A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical to show it, and click its name under the graph to take it off.
+A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical in the list to add it to the graph, and click its name under the graph to take it off. To find one, type part of its name or its number in the search box: the list shows every chemical that matches, from every group, and Enter adds the first one. Clear the box (x) to see the group's list again.
 
 The groups follow the [[Chemicals]] topic: each drive comes with its Increase and Decrease, and All has every chemical. The **?** beside the groups opens that topic, which says what each chemical does. Tick **A-Z** to list a group in alphabetical order; the choice is shared with the Syringe.
 
@@ -1301,7 +1303,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 
 ### Words
 
-- **Words they know.**
+- **Words they know,** in two lists: **nouns**, their words for kinds of things (food, toys, the hand, other creatures, and "me"), and **verbs and other words**, their words for doing things ("push," "eat," "come") and the rest: feelings, "yes," "no," and questions.
 - **Words they are learning,** with how far along.
 - How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 - **Names of their own,** which you or others taught them. See [[Names of your own]].

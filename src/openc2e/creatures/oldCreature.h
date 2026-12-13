@@ -523,6 +523,12 @@ class c2Creature : public oldCreature {
 	unsigned int noEnergyTicks = 0, recoveringTicks = 0; // (updateConsciousness)
 	bool kickstartPrimed = false; // (kickstart)
 	void updateConsciousness();
+	// starving, dehydrated and poisoned, for its life story: told as each
+	// begins and ends (watchHealth). Not saved: the first look after a load
+	// (or a birth) takes them from its story.
+	bool healthWatched = false, starvingNow = false, dehydratedNow = false;
+	int poisonNow = 0; // the poison's chemical (0: none)
+	void watchHealth();
 	// Kinds.h: fertility, longing and carrying for kinds whose genes switch
 	// reproduction off; bulbous grendels' night (each biochemistry step)
 	void kindsStep();

@@ -359,7 +359,7 @@ static void DrivesPage() {
 static void DoctorPage() {
 	ImGui::TextDisabled("How illness works, and how medicines help:");
 	KitHelpSign("Illness and medicine");
-	KitCobShelf("Medicine", "Click a medicine to see what it is.", "{} added. Encourage your creature to take it.");
+	KitCobShelf("Medicine", "Click a medicine to see what it is.", "{} added. Encourage your creature to take it.", true);
 }
 
 void DrawHealthKit() {

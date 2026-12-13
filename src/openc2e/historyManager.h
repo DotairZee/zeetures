@@ -81,7 +81,19 @@ struct storyEntry {
 		cameRound, // came round
 		struck, // struck by lightning; detail: what it did, if anything (Lightning.h)
 		mortalAgain, // Frankenstein's creature found its match in `other`: mortal again (Lightning.h)
-		cryolab // the cryo cabinet (Experiments.h): detail is the sentence, without its full stop
+		cryolab, // the cryo cabinet (Experiments.h): detail is the sentence, without its full stop
+		// its health (Caitlin, playtesting, 2026-12-12: "add events for
+		// illnesses, starvation, dehydration, and poisoning"): each told when
+		// it begins and when it is over, not while it lasts
+		// (c2Creature::watchHealth, Disease.cpp)
+		fellIll, // caught an illness; detail: its name ("a sneezing cold (strain A)")
+		gotWell, // got over an illness; detail: its name
+		starving, // began to starve (Hunger 216 or more)
+		fed, // no longer starving (Hunger under 128)
+		dehydrated, // became dehydrated (Thirst 180 or more)
+		rehydrated, // no longer dehydrated (Thirst under 110)
+		poisoned, // poisoned; detail: the poison's chemical number
+		poisonGone // the poison cleared from its blood; detail: as poisoned
 	};
 	unsigned int tick = 0; // world tick count
 	int kind = born;
