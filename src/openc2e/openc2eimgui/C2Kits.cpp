@@ -9,6 +9,7 @@
 #include "C2ToolBar.h"
 
 #include "C2KitsInternal.h"
+#include "Profile.h"
 #include "HelpWindow.h"
 #include "Hatchery.h"
 #include "AgentInjector.h"
@@ -1738,7 +1739,10 @@ void DrawC2Kits() {
 				ImGui::MarkIniSettingsDirty();
 			}
 			ImGui::PushID(k.id);
-			k.draw();
+			{
+				PROFILE_SCOPE(k.title); // (OPENC2E_TICKRATE: each kit's time)
+				k.draw();
+			}
 			ImGui::PopID();
 			// (developer aid: OPENC2E_PRINT_KIT_RECT prints each open kit's
 			// place and size every frame, for cropping pictures of it)
