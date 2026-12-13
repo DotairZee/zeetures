@@ -45,6 +45,70 @@ ssfc 189 4 0 55 138 62 327 73 371 78
 setv door 0 202 201 255
 setv door 0 202 189 255
 
+* The tube's glass bubble, its west end in the sea (owner, 2026-12-13, a
+* marked screenshot: "it seems there is a hole that creatures fall through
+* from the sea into the glass tube. seal the hole."). The bubble's west
+* tip (x 795-840) lay in the sea room beside the tube (134, x 669-840,
+* water down to the seabed at y 1140), so a creature walking west off the
+* bubble's top (room 137, floor 990, by the spring) sank through the glass
+* into the bubble's end. Room 134 now ends at the tip (x 795), and over the
+* tip a water room of its own (314, x 795-840, y 897-1040) has the glass's
+* top for its floor, from 1035 at the tip up to 989 where room 137's floor
+* goes on: a creature there stands on the glass, or slips off it into the
+* sea west of the bubble; its side into the tube (189) is shut. Under it,
+* by the tip's glass, the seabed's water goes on east to the tube's wall
+* (315, x 795-840, y 1040-1140, open to the sea west, shut above and to the
+* tube), so a creature on the seabed there is still in the sea.
+room 134 669 897 795 1140 room 134 4 room 134 5 room 134 6 room 134 7 room 134 8 room 134 9 room 134 12 room 134 13 room 134 14 room 134 15 room 134 16 room 134 17 room 134 19
+room 314 795 897 840 1040 room 134 4 room 134 5 room 134 6 room 134 7 room 134 8 room 134 9 room 134 12 room 134 13 room 134 14 room 134 15 room 134 16 room 134 17 room 134 19
+ssfc 314 4 0 5 15 32 30 45 45 51
+setv door 0 314 134 255
+setv door 0 314 136 255
+setv door 0 314 137 255
+setv door 0 314 189 0
+room 315 795 1040 840 1140 room 134 4 room 134 5 room 134 6 room 134 7 room 134 8 room 134 9 room 134 12 room 134 13 room 134 14 room 134 15 room 134 16 room 134 17 room 134 19
+setv door 0 315 134 255
+setv door 0 315 314 0
+setv door 0 315 189 0
+
+* The Gelsemium in the mushroom alcove (2 4 2, its pot at x 1097-1143 on
+* the alcove's floor, y 946, over the tube) grows its flowers (2 25 2) over
+* the pot's west side, and they drop to the floor there (owner,
+* 2026-12-13: "add a hole in the floor for the flowers from the plant to
+* fall through and land in the glass tube"). A hole in the floor at the
+* pot's west foot (x 1080-1104; zgfh, drawn in the engine, plane 2, behind
+* the pot) and a watcher (2 1 170, invisible): every half second, a small
+* loose object lying over the hole (one creatures can carry, not carried,
+* not falling: a flower, or anything a creature drops there) goes through
+* it, set just under the rock, at the tube's top (y 997), from where it
+* falls to the tube's sand. The alcove's floor stays a floor for creatures.
+enum 2 3 304 kill targ next
+inst new: simp zgfh 1 0 2 0 setv cls2 2 3 304 setv attr 0 mvto 1074 934 slow
+enum 2 1 170 kill targ next
+inst
+new: simp blnk 1 0 0 0
+setv cls2 2 1 170
+setv attr 16
+mvto 1092 900
+tick 10
+slow
+scrp 2 1 170 9
+  inst
+  enum 2 0 0
+    doif posx gt 1076 and posx lt 1121
+      doif posb gt 930 and posb lt 965
+        setv var0 attr andv var0 1
+        doif var0 eq 1 and carr eq 0
+          doif grav eq 0
+            setv var1 posl subv var1 posx addv var1 1092
+            mvto var1 997 setv grav 1
+          endi
+        endi
+      endi
+    endi
+  next
+endm
+
 * the spring toy (2 13 1) that stood at the foot of the ramp goes: it
 * bounced creatures up out of the tube and onto the alcove ledge. Only a
 * spring in the ramp and tube area is removed, so others elsewhere stay.
