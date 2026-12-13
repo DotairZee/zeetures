@@ -80,8 +80,10 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 // draw() leaves them out when this has drawn them this frame
 const unsigned int FLOOD_PLANE = 8001;
 void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
-// the rainbow, behind every object (mock-up switch OPENC2E_RAINBOW_BEHIND;
-// drawn after the background, before the objects)
+// the rainbow, behind every object and creature: drawn after the
+// background, before the objects, so only the far painted sky is behind it
+// (owner, 2026-12-13: "the rainbows should all be behind scenery, and only
+// in front of the distant background")
 void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
 // the heatwave's shimmer: whether the world should be drawn off-screen so

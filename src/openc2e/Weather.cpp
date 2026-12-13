@@ -59,8 +59,7 @@
 #include <vector>
 
 namespace Weather {
-int cloudLift(); // (mock-up switches, below)
-bool rainbowBehind();
+int cloudLift(); // (below)
 
 namespace {
 
@@ -3260,17 +3259,14 @@ static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
 	return sh->second;
 }
 
-// mock-up switches (owner, 2026-12-13, to compare before deciding):
-// OPENC2E_CLOUD_LIFT=N raises the cloud deck's underside N px (and the
-// bolts' tops with it); OPENC2E_RAINBOW_BEHIND=1 draws the rainbow before
-// the objects, so every object is in front of it
+// The cloud deck hangs 100 px higher than it did, so it hides less of the
+// sky and the scenery, in every weather but fog, whose deck stays low
+// (owner, 2026-12-13, after before-and-after pictures: "they hang too low,
+// and should maybe be 100 pixels higher"). The bolts' tops rise with it.
+// The deck is worked out afresh when fog begins or ends (draw, below).
+static int s_deckLift = 100;
 int cloudLift() {
-	static const int lift = devenv("OPENC2E_CLOUD_LIFT") ? std::clamp(atoi(devenv("OPENC2E_CLOUD_LIFT")), 0, 250) : 0;
-	return lift;
-}
-bool rainbowBehind() {
-	static const bool behind = devenv("OPENC2E_RAINBOW_BEHIND") != nullptr;
-	return behind;
+	return s_deckLift;
 }
 
 void drawRainbow(RenderTarget* surface, MetaRoom* m, Places* P, int vx, int vy, int vw, int vh) {
@@ -3349,7 +3345,7 @@ void drawRainbow(RenderTarget* surface, MetaRoom* m, Places* P, int vx, int vy, 
 }
 
 void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
-	if (engine.version != 2 || !on() || !surface || !m || !rainbowBehind())
+	if (engine.version != 2 || !on() || !surface || !m)
 		return;
 	Places* P = placesFor(m);
 	if (!P)
@@ -3986,12 +3982,16 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			}
 	}
 
-	// (behind the objects instead, when asked: drawRainbow, from the world's drawing)
-	if (!rainbowBehind())
-		drawRainbow(surface, m, P, vx, vy, vw, vh);
+	// (the rainbow is not drawn here: drawRainbowBehind draws it from the
+	// world's drawing, after the background and before every object)
 
 	// the clouds, over everything (owner, 2026-11-27), drifting with the wind
 	float want = cloudFor(sp, s_hail) * mix;
+	if (const int lift = sp == FOG ? 0 : 100; lift != s_deckLift) {
+		s_deckLift = lift;
+		s_fields.clear();
+		s_cloudTiles.clear();
+	}
 	s_cloudShown += (want - s_cloudShown) * std::min(1.0f, sec * 0.5f);
 	s_cloudDrift += sec * (sp == WINDSTORM ? 40.0f : 8.0f);
 	if (s_cloudShown > 0.02f && vy < DECK_H) {
