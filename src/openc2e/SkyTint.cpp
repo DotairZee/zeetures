@@ -844,14 +844,16 @@ bool objectLight(Agent* a, Glow& g) {
 		g.y = a->y + a->getHeight() * 0.7f;
 		return g.k > 0.02f;
 	}
-	if (a->family == 3 && a->genus == 8) { // teleporters, while they beam
-		// (the small ones: part 2 lit and part 1 sparking while in use;
-		// the big one shows it on its own picture, pose 1)
+	if (a->family == 3 && a->genus == 8 && a->species != 1) { // the small teleporters, while they beam
+		// (part 2 lit and part 1 sparking while in use. Not the big one by
+		// the incubator, where they send creatures: its picture turns
+		// between two frames all the time, and its light pulsed on and off
+		// without end, owner 2026-12-12: "not appealing to look at")
 		auto posed = [&](unsigned int id) {
 			auto* p = dynamic_cast<SpritePart*>(a->part(id));
 			return p && p->getPose() != 0;
 		};
-		if (!(a->species == 1 ? posed(0) : posed(1) || posed(2)))
+		if (!posed(1) && !posed(2))
 			return false;
 		g.halo = 0.55f;
 		g.haloR = 0.55f;
