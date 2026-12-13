@@ -447,7 +447,7 @@ bool CobManager::reinstallScripts(const std::string& agentname, std::string& err
 	return true;
 }
 
-void CobManager::remove(const CobFileInfo& info, bool byHand) {
+std::string CobManager::remove(const CobFileInfo& info, bool byHand) {
 	std::string rdata;
 	if (engine.version == 1) {
 		auto rcbpath = findCobFile(with_extension(info.filename.filename(), "rcb"));
@@ -471,12 +471,29 @@ void CobManager::remove(const CobFileInfo& info, bool byHand) {
 
 	rdata += "\nrscr\n";
 	std::string result = engine.executeNetwork(rdata);
+	std::string note;
 	if (result.size()) {
 		fmt::print("warning: removal returned data (error?): {}\n", result);
+		// its own script stopped part way, so the objects added from the
+		// injector go anyway: the Flying Saucer's starts with the creature
+		// it last beamed up, and with none yet stopped before removing a
+		// thing (a playtester's video, 0.77.1, 2026-12-13)
+		if (engine.version == 2) {
+			int n = 0;
+			for (auto& a : world.agents)
+				if (a && !a->isDying() && a->injectedFrom == info.name) {
+					a->kill();
+					n++;
+				}
+			fmt::print("* Remove {}: its removal script failed; {} object(s) added from the injector removed\n", info.name, n);
+			note = n ? fmt::format("{}'s own removal script failed part way, so the ones you added were taken out.", info.name)
+					 : fmt::format("{}'s own removal script failed part way, and some may still be in the world.", info.name);
+		}
 	}
 	// removed: its scripts are no longer installed when the world loads
 	if (byHand) {
 		auto& list = world.injectedCobs;
 		list.erase(std::remove(list.begin(), list.end(), info.name), list.end());
 	}
+	return note;
 }

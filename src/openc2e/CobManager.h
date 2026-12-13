@@ -57,7 +57,8 @@ class CobManager {
 	// byHand: added from the Agent Injector, so the objects it makes are
 	// saved with the world and its scripts installed again at each load
 	void inject(const CobFileInfo& info, bool byHand = false);
-	void remove(const CobFileInfo& info, bool byHand = false);
+	// runs its removal script; a note for the player if that failed (empty if not)
+	std::string remove(const CobFileInfo& info, bool byHand = false);
 	// when each object was last added from the Agent Injector (seconds since
 	// 1970), kept in injector-used.txt in the user data folder
 	static long long lastUsed(const std::string& name);

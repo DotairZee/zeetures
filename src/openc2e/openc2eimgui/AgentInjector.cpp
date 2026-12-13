@@ -882,7 +882,8 @@ void DrawAgentInjector() {
 			if (set != SET_UNINSTALLED) {
 				if (o.is_removable) {
 					if (ImGui::Button("Remove from world"))
-						s_object_injector.remove(o, true);
+						if (std::string note = s_object_injector.remove(o, true); !note.empty())
+							s_list_message = note;
 					if (ImGui::IsItemHovered())
 						ImGuiUtils::SetTooltip("Runs the object's own removal script: every one of it goes, not only those you added");
 				} else

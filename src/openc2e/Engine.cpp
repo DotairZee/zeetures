@@ -2427,7 +2427,8 @@ static void runDirector() {
 					if (cmd == "inject")
 						cobs.inject(*it, true);
 					else
-						cobs.remove(*it, true);
+						if (std::string note = cobs.remove(*it, true); !note.empty())
+							fmt::print("* Director {} {}: {}\n", cmd, name, note);
 					fmt::print("* Director {} {}: done\n", cmd, name);
 				} catch (std::exception& e) {
 					fmt::print("* Director {} {}: {}\n", cmd, name, e.what());
