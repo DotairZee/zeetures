@@ -449,11 +449,14 @@ def caller(called):
 # the platform callers: (name, caller left x, deck y, top rail y, the rail's
 # colors (dark, mid, light), posts as (x at top rail, x at deck)), measured
 # from a local preview of the background
+# (owner, 2026-12-13: the platform callers moved close to the shaft, as
+# close as the lab floor's: 15 px from the pod, as that one is; posts
+# measured with background.py)
 SITES = [
-    ('right', 4445, 1739, 1699, ((60, 38, 14), (140, 92, 40), (226, 170, 78)),
-     [(4449.6, 4449.2), (4464.8, 4464.8)]),
-    ('left', 4145, 1858, 1819, ((70, 44, 16), (150, 102, 44), (226, 168, 80)),
-     [(4141.1, 4153.5), (4162.0, 4170.5)]),
+    ('right', 4354, 1739, 1699, ((60, 38, 14), (140, 92, 40), (226, 170, 78)),
+     [(4363.1, 4363.0), (4378.2, 4378.1)]),
+    ('left', 4207, 1858, 1819, ((70, 44, 16), (150, 102, 44), (226, 168, 80)),
+     [(4211.0, 4213.0), (4221.1, 4222.1), (4228.0, 4228.7)]),
 ]
 
 
