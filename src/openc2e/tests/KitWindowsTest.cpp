@@ -137,3 +137,70 @@ TEST(KitWindows, PopupsStayOnTop) {
 	EXPECT_NE(popupViewport, ImGui::FindWindowByName("Floating")->Viewport);
 	EXPECT_TRUE(popupViewport->Flags & ImGuiViewportFlags_TopMost);
 }
+
+// a yes-or-no box opened from a kit (Agent Injector's "Build into every
+// world?"), with a place of its own left over from an earlier time (kits.ini)
+// far off the screen: it opens in the middle of the game window, not there
+// (a player's video, 2026-12-13: the game dimmed for a box she never saw,
+// and she had to close it)
+TEST(KitWindows, ConfirmBoxOpensInTheGameWindow) {
+	Context c;
+	auto frameWith = [](bool open, bool farAway) {
+		ImGui::NewFrame();
+		ImGui::SetNextWindowPos(ImVec2(900, 100), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(300, 300), ImGuiCond_Always);
+		ImGui::Begin("Floating");
+		if (open && !ImGui::IsPopupOpen("Sure?"))
+			ImGui::OpenPopup("Sure?");
+		if (farAway)
+			ImGui::SetNextWindowPos(ImVec2(5000, 3000));
+		if (ImGui::BeginPopupModal("Sure?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+			ImGui::Text("Build it into every world?");
+			if (!open)
+				ImGui::CloseCurrentPopup();
+			ImGui::EndPopup();
+		}
+		ImGui::End();
+		ImGui::Render();
+		ImGui::UpdatePlatformWindows();
+	};
+	for (int i = 0; i < 4; i++)
+		frameWith(true, true);
+	for (int i = 0; i < 2; i++)
+		frameWith(false, false);
+	for (int i = 0; i < 4; i++)
+		frameWith(true, false);
+	ImGuiWindow* box = ImGui::FindWindowByName("Sure?");
+	ASSERT_NE(box, nullptr);
+	const ImVec2 middle(box->Pos.x + box->Size.x * 0.5f, box->Pos.y + box->Size.y * 0.5f);
+	EXPECT_NEAR(middle.x, 400, 2);
+	EXPECT_NEAR(middle.y, 300, 2);
+}
+
+// the box opened in the game window under a kit in its own window: the box
+// gets an OS window of its own, on top, as the lists do (the OS would
+// otherwise draw the kit over it)
+TEST(KitWindows, ConfirmBoxStaysOnTopOfKits) {
+	Context c;
+	ImGuiViewport* boxViewport = nullptr;
+	for (int i = 0; i < 6; i++) {
+		ImGui::NewFrame();
+		ImGui::SetNextWindowPos(ImVec2(300, 150), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(600, 300), ImGuiCond_Always);
+		ImGui::Begin("Floating");
+		if (i == 1)
+			ImGui::OpenPopup("Sure?");
+		if (ImGui::BeginPopupModal("Sure?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+			ImGui::Text("Build it into every world?");
+			boxViewport = ImGui::GetWindowViewport();
+			ImGui::EndPopup();
+		}
+		ImGui::End();
+		ImGui::Render();
+		ImGui::UpdatePlatformWindows();
+	}
+	ASSERT_NE(boxViewport, nullptr);
+	EXPECT_NE(ImGui::FindWindowByName("Floating")->Viewport, ImGui::GetMainViewport());
+	EXPECT_NE(boxViewport, ImGui::GetMainViewport());
+	EXPECT_TRUE(boxViewport->Flags & ImGuiViewportFlags_TopMost);
+}

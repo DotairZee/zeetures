@@ -12343,10 +12343,15 @@ bool ImGui::BeginPopupModal(const char* name, bool* p_open, ImGuiWindowFlags fla
     // Center modal windows by default for increased visibility
     // (this won't really last as settings will kick in, and is mostly for backward compatibility. user may do the same themselves)
     // FIXME: Should test for (PosCond & window->SetWindowPosAllowFlags) with the upcoming window.
+    // (openc2e: each time it opens, in the middle of the game window, not
+    // where it was last (kits.ini keeps that) nor in a kit's own window: a
+    // box left over from another layout opened off the screen, and the
+    // game, dimmed behind it, waited for an answer the player never saw
+    // (a player's video, 2026-12-13).)
     if ((g.NextWindowData.Flags & ImGuiNextWindowDataFlags_HasPos) == 0)
     {
-        const ImGuiViewport* viewport = window->WasActive ? window->Viewport : GetMainViewport(); // FIXME-VIEWPORT: What may be our reference viewport?
-        SetNextWindowPos(viewport->GetCenter(), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+        const ImGuiViewport* viewport = GetMainViewport();
+        SetNextWindowPos(viewport->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
     }
 
     flags |= ImGuiWindowFlags_Popup | ImGuiWindowFlags_Modal | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking;
@@ -16231,8 +16236,9 @@ static void ImGui::WindowSelectViewport(ImGuiWindow* window)
         }
         // (and a popup in the game window, a combo's list or a menu's,
         // likewise: with the kits open in their own windows, a list opened
-        // from the toolbars showed under them (2026-12-10))
-        else if (window->Viewport == main_viewport && (flags & ImGuiWindowFlags_Popup) && !(flags & ImGuiWindowFlags_Modal) && Openc2eOverlappedByOwnViewport(window))
+        // from the toolbars showed under them (2026-12-10); and a yes-or-no
+        // box (a modal) under a kit's window (2026-12-13))
+        else if (window->Viewport == main_viewport && (flags & ImGuiWindowFlags_Popup) && Openc2eOverlappedByOwnViewport(window))
             window->Viewport = AddUpdateViewport(window, window->ID, window->Pos, window->Size, ImGuiViewportFlags_NoFocusOnAppearing);
     }
 
@@ -16357,7 +16363,11 @@ void ImGui::WindowSyncOwnedViewport(ImGuiWindow* window, ImGuiWindow* parent_win
     // under that kit or another one: a player's Mind Kit list showed only
     // its last two creatures, the rest under the kit (2026-12-02). They
     // close as soon as you click elsewhere.)
-    if (is_short_lived_floating_window && !is_modal)
+    // (and a yes-or-no box in an OS window of its own likewise, or a kit's
+    // window could cover it while the game waits for its answer
+    // (2026-12-13); a list opened from the box is on top as well, and
+    // opened later, so above it.)
+    if (is_short_lived_floating_window || is_modal)
         viewport_flags |= ImGuiViewportFlags_TopMost;
 
     // We can overwrite viewport flags using ImGuiWindowClass (advanced users)

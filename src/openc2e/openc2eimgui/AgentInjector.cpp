@@ -937,7 +937,8 @@ void DrawAgentInjector() {
 					ImGui::CloseCurrentPopup();
 				}
 				ImGui::SameLine();
-				if (ImGui::Button("Cancel")) {
+				// (Esc as well: the box blocks the whole game until answered)
+				if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
 					s_confirm.clear();
 					ImGui::CloseCurrentPopup();
 				}
