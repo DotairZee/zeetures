@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1193 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1194 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 7 commits, 12 December 2026
+- [Unreleased](#unreleased): 8 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,22 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Glowing creatures light the dark round them
+
+[`bee0c20a`](https://github.com/DotairZee/zeetures/commit/bee0c20a6349ec81e151ef14cbc2e3f3cb22d281)
+
+A creature glowing after a lightning strike now gives light as they walk
+about (owner, 2026-12-12): at night, and less at dawn and dusk, a soft
+pool of pale gold light about 150 px across follows them, as a lamp-lit
+room's does, in caves too and in Old Albia. It fades over the glow's last
+30 seconds.
+
+The night filter's texture is patched each frame only round each glowing
+creature (the cells their light reaches), and put back as it was where
+they have gone; the filter's picture itself is not changed, so a filter
+made afresh starts clean. Nothing is uploaded while they stand still.
+OPENC2E_NO_GLOW_LIGHT turns it off (developer aid).
 
 #### Help &gt; Report a Crash: the crash file and logs zipped for a GitHub report
 
