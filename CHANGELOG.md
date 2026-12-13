@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1206 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1227 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.78.0](#version-0780): 21 commits, 13 December 2026
 - [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
 - [0.77.0](#version-0770): 17 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
@@ -187,6 +188,224 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.78.0
+
+Immunity learns only from the body's own fight: antibodies given from outside protect and can end an illness, but fade faster and teach nothing, so lasting immunity grows with the share of antibody a creature made itself. Every Cryolab and lightning change now comes with a cost, and the Cryolab can pass changes down by chance, with carriers. Goldfish spawn in spring and their eggs hatch into goldfish; norn eggs can grow and hatch in water (File > Preferences > World, off unless you tick it). The water fountain is in the Agent Injector. Seed shooters for the Terrarium Bell-Gourd and the Pearl-Drop Sea-Willow, each with its own fruit on the label. Clouds hang higher (not in fog), and the rainbow is behind everything but the far sky. Fixes: a stuck jellyfish drifts again; a seed launcher saved mid-volley can be picked up again; creatures no longer fall from the sea into the glass tube, which has a hole for the Gelsemium's flowers; the dome lift's callers stand beside the lift; the chameleon is behind creatures; the temple lift's ropes are closer together; the potion lift's cables are in front of the machine's flask.
+
+### 13 December 2026
+
+#### Citations: active and passive immunity
+
+[`82988a0c`](https://github.com/DotairZee/zeetures/commit/82988a0c8b90cb36355dede887d5913451c6c0ab)
+
+#### Version 0.78.0
+
+[`4d26b1ab`](https://github.com/DotairZee/zeetures/commit/4d26b1ab0b837d6269b7b8546488ec15436794b5)
+
+#### Immunity: only the body's own antibodies teach it; given ones fade faster
+
+[`650b941b`](https://github.com/DotairZee/zeetures/commit/650b941b05c40bbf676fdf17de4f1c165671e66d)
+
+#### Seed shooters: each shows its own fruit; seeds start in the horn's mouth
+
+[`ad229b9a`](https://github.com/DotairZee/zeetures/commit/ad229b9a1d72d594afdad4b3c67ac707e8a15815)
+
+#### Weather: clouds 100 px higher except in fog; the rainbow behind every object
+
+[`08d497ac`](https://github.com/DotairZee/zeetures/commit/08d497accbcd39c5fb03ba73e2037a3aeeb2c9c0)
+
+#### Seed shooters for the Bell-Gourd and the Sea-Willow
+
+[`93790ca3`](https://github.com/DotairZee/zeetures/commit/93790ca3c00f7a469ecadff383519f4c7b3d57df)
+
+Owner, 2026-12-13: the plants made for the domed places need seed
+shooters like the cactus seed launchers. The Terrarium Bell-Gourd (2 4
+151) gets one in the west biodome (2 9 251, in the cactus launcher's
+picture), the Pearl-Drop Sea-Willow (2 4 153) one in the willow garden in
+the glass sphere (2 9 253, in the other launcher's).
+
+- A push (creature or hand) fires three seeds up and away west, as the
+  game's launchers do: not pickable or pushable while it fires, carryable
+  anywhere (199). Kept objects (OV99 7461), made once in a world.
+- The seed (2 21 251, 2 21 253; the fruit's eaten-down picture) roots by
+  its plant's own rules from area-plants.cos (dry ground with soil, its
+  own place, 30 px from its kind, fewer than three within 400 px), and
+  not where its shooter would hide the plant. Otherwise it lies as a small
+  snack and rots after about five minutes; put down again, it tries again.
+- Names in object-names.txt; a Help paragraph in Plants of their own
+  places.
+- Tested on ZH-FAM: each shooter fired, a creature picked up a seed, one
+  seed of each kind took root, the others lay (the spacing rules), and the
+  willow garden took no more once three grew there.
+
+#### Launchers: one saved in the middle of a volley can be picked up again
+
+[`8d65e58b`](https://github.com/DotairZee/zeetures/commit/8d65e58b21123418cc6bc8331bfd75b1b1676236)
+
+Owner, 2026-12-13: "that seed shooter is actually stuck ... I cannot pick
+it up". A launcher's firing takes away its handling (attributes 192: not
+carryable, not mouseable, not activateable) and gives it back after the
+last seed (199). A world saved during a volley kept the 192, and after a
+load the script was gone, so nothing gave it back; the owner's world had
+both cactus launchers so.
+
+- Engine: an object's attributes before its running event script are
+  kept (Agent::attrBeforeScript), and a world save writes those for an
+  object in the middle of one (WorldSave.cpp, savedAttr), kept objects and
+  world objects alike.
+- launchers.cos: at each load, a launcher left at 192 by an older save
+  gets 199 back (the cactus launchers 2 9 1 and 2 9 23, 2 9 2, 2 9 3 and
+  the new seed shooters). The kept cactus launchers also get their click
+  back (BHVR 1), which a kept object does not keep through a save.
+- Tested on ZH-FAM: saved 0.6 s into a volley (attribute 192 live), the
+  record has 199; reloaded, the hand picked the launcher up, carried it,
+  put it down, and a click fired it again. The test world's launcher left
+  at 192 by an old save is 199 after a load and the hand picks it up.
+  Unit tests pass.
+
+#### Temple lift: the pulley's two ropes 8 px nearer each other
+
+[`f41f0907`](https://github.com/DotairZee/zeetures/commit/f41f0907e55718c12149cc74596a07cf7dcc6105)
+
+Owner, 2026-12-13: "the ropes for the pulley are too wide apart. make
+them about 5-10 pixels closer". They hung 40 px apart from the wheel's
+rim. ztpc now draws each straight from the wheel, 8 px nearer (32 apart,
+about the wheel's middle), down to its old place at the pulley at the
+shaft's foot (y 1095): 30 apart at the slab, 25 at the foot. Below the
+painted-out mechanism the background's own ropes are moved over to the
+new lines row by row (the stone behind them filled in, each rope's own
+pixels put back where it now runs), so ztpc reaches down the shaft.
+
+#### Potion lab: the lift's cables in front of the machine's red flask
+
+[`b4607205`](https://github.com/DotairZee/zeetures/commit/b460720542ebf44d7e9b2eb0dab5c38d44bb0117)
+
+The potion-room lift's cables (zplc, plane -40) ran in front of the iron
+distilling sphere, which is background, but behind the round red flask on
+its top (2 1 45, plane 0), so the rope seemed to pass behind the machine
+(owner, 2026-12-13). The flask is now drawn just behind the cables (plane
+-41), still behind the cage, creatures and everything else. Only the
+flask at its own place (353, 2041) is changed.
+
+#### Glass tube: bubble sealed from the sea; a hole for the Gelsemium's flowers
+
+[`51adef7f`](https://github.com/DotairZee/zeetures/commit/51adef7ffa6a25cb9610078968e6fdf8c66cdf8a)
+
+The tube's glass bubble at its west end lay partly in the sea room beside
+it (room 134 reached x 840, over the bubble's west tip), so a creature
+walking west off the bubble's top sank through the glass into the tube
+(owner, 2026-12-13, a marked screenshot).
+
+- Room 134 now ends at the bubble's tip (x 795). Over the tip, a water
+  room of its own (314) has the glass's top for its floor; under it, the
+  seabed's water goes on to the tube's wall (315). Both are shut to the
+  tube, and 314 is shut to 315.
+- The mushroom alcove's floor has a hole at the Gelsemium's pot (zgfh,
+  drawn in the engine: a black mouth with a lit moss rim), and a watcher
+  (2 1 170) drops a small loose object lying on it (its flowers, or
+  anything a creature drops there) into the tube below. Creatures still
+  walk over it.
+- Tested on ZH-FAM: creatures set on the bubble's top and over its tip
+  ended on the seabed outside, none in the tube, no out-of-room errors; a
+  flower dropped from the plant landed on the tube's sand.
+
+#### Help: eggs in water, goldfish spawning, the water fountain
+
+[`08b2ed15`](https://github.com/DotairZee/zeetures/commit/08b2ed1554df174885750ab853c3cb3f4af85be0)
+
+#### Director find cue: click action, velocity, timer, OV50, and room
+
+[`59ae5cec`](https://github.com/DotairZee/zeetures/commit/59ae5cec372cad256570e593bbdf18c456a7b058)
+
+#### Weather: developer switches to preview higher clouds and a rainbow behind scenery
+
+[`f1afe515`](https://github.com/DotairZee/zeetures/commit/f1afe515726607df055404ebc52ac50a63a00677)
+
+#### Dome lift: the lower two callers beside the lift, as the upper one is
+
+[`59e0562a`](https://github.com/DotairZee/zeetures/commit/59e0562a136efb242383dd4c06f21d170e686f6e)
+
+#### Chameleon behind creatures
+
+[`399295c9`](https://github.com/DotairZee/zeetures/commit/399295c988d28b0afe6829ab066b0ed061cb5d2b)
+
+#### Jellyfish keep drifting: one that lost its velocity no longer stays put
+
+[`77600c8d`](https://github.com/DotairZee/zeetures/commit/77600c8dce55dcb14716af151413fdbe8bbed745)
+
+#### Water fountain in the Agent Injector, into the hand
+
+[`2699cef4`](https://github.com/DotairZee/zeetures/commit/2699cef46dcedf8b8733d346fd1e5fe59abce5ba)
+
+#### Goldfish spawn in spring, and their eggs hatch into goldfish
+
+[`5a2a9f31`](https://github.com/DotairZee/zeetures/commit/5a2a9f31cfb18972dbebbd9d8301f6e0e98f577c)
+
+#### Eggs can grow and hatch in water (Preferences, off by default)
+
+[`7be96801`](https://github.com/DotairZee/zeetures/commit/7be968017cf519668db4520a9ce41f68b1f553a9)
+
+#### Cryolab and lightning changes come with costs
+
+[`c753aaac`](https://github.com/DotairZee/zeetures/commit/c753aaac41c27924d5594c85f97bd44409f42922)
+
+Every lasting change, gift, and recipe now has a drawback (owner's picks,
+2026-12-13). Lightning and the Cryolab share the code, so a storm's change
+costs the same as the lab's; a creature carrying a change unseen pays
+nothing.
+
+- Body: giants are hungrier (1.4x), slower, and hurt more by falls; the
+  tiny eat less and feel the cold more; quick-footed ones are hungrier.
+- Mind: dazed ones learn slowly and lose their way; fearless ones do not
+  learn danger; the wide awake sleep long and deep afterwards.
+- Ageless: no young while it lasts; afterwards they age twice as fast
+  until caught up, and a grown one may step a life stage, which can be
+  death for the senile.
+- Glowing: slightly hungrier, disturbs nearby sleepers at night, and
+  grendels follow its scent after dark.
+- Voices: squeaky ones draw babies, croaky ones draw mates; backwards
+  words spread to those who learn from them; parrots annoy others.
+- Gifts: healers may catch the illness; green thumbs draw stinging bees;
+  polyglots are sleepier; water-breathers thirstier on land; weatherwise
+  ones anxious before storms; featherweights blown by wind and knocked
+  back in fights; beast-friends immune to bee stings and critter attacks;
+  spark-hands hurt by machines starting; leaders crowded; food-finders
+  need more to call another a friend; the weatherproof still harmed by
+  cold and heat.
+- Instants: a headache after a knockout, lost words when made younger,
+  loneliness for unreturned love, sleepiness after insight.
+- Recipes get scent-rule costs (predator lonely, calming takes on stress,
+  contagion runs both ways, mimicry turned away by kin, thrall servants
+  neglect themselves, seasonal hungry in spring, guardian worn out) plus
+  healer catching illness and hive members sharing pain.
+
+Catalogue, recipe, and Help descriptions state each cost. Director cue
+"lightning drives" prints the chosen creature's drives, Life, and stage.
+
+#### Cryolab: passed down by chance, with carriers
+
+[`12142e0b`](https://github.com/DotairZee/zeetures/commit/12142e0bcaf70fc8862d7c1e4e355c28524adf4c)
+
+"Pass down to their young" is no longer certain (owner, 2026-12-13: a low
+likelihood, a third, with carriers so a change can skip a generation).
+Modelled on a dominant trait with reduced penetrance: from each parent who
+shows a change or carries it, a baby shows it one time in three, carries
+it unseen one time in six, and is free of it half the time. A baby with
+two such parents is rolled for each (it shows the change five times in
+nine). A carried change does nothing to the creature; it passes on at the
+same odds, runs out when a shown one would, ends with a lifetime, and
+rises with forever. One remade by the Metamorph Device keeps what it had.
+
+- Carriers are saved (experiment-carrier; experiment-unborn-carried for
+  the unborn), named in the Health Kit and the Cryolab's In force list,
+  and in the life story at hatching.
+- A lone egg's mother was rolled twice: the loop compared the address of
+  a copy, so the same-parent check never held. Fixed.
+- Director cues for tests: experiment carry, carriers, odds, conceive.
+- Measured over 3,000 trials: one parent 33/18/49%, two parents
+  55/19/27% (shown/carried/free); a hatched baby took 8 changes and
+  carried 1; carriers kept across a save and reload.
 
 ## Version 0.77.1
 

@@ -733,6 +733,19 @@ VERSIONS = [
      "Weather (on unless you untick it; each world keeps its own choice). The big teleporter by the incubator "
      "no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light "
      "up while they beam someone away."),
+    ("0.78.0", "82988a0c",
+     "Immunity learns only from the body's own fight: antibodies given from outside protect and can end an "
+     "illness, but fade faster and teach nothing, so lasting immunity grows with the share of antibody a "
+     "creature made itself. Every Cryolab and lightning change now comes with a cost, and the Cryolab can pass "
+     "changes down by chance, with carriers. Goldfish spawn in spring and their eggs hatch into goldfish; norn "
+     "eggs can grow and hatch in water (File > Preferences > World, off unless you tick it). The water "
+     "fountain is in the Agent Injector. Seed shooters for the Terrarium Bell-Gourd and the Pearl-Drop "
+     "Sea-Willow, each with its own fruit on the label. Clouds hang higher (not in fog), and the rainbow is "
+     "behind everything but the far sky. Fixes: a stuck jellyfish drifts again; a seed launcher saved mid-volley "
+     "can be picked up again; creatures no longer fall from the sea into the glass tube, which has a hole for "
+     "the Gelsemium's flowers; the dome lift's callers stand beside the lift; the chameleon is behind "
+     "creatures; the temple lift's ropes are closer together; the potion lift's cables are in front of the "
+     "machine's flask."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
