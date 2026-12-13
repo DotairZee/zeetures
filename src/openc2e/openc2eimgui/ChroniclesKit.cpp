@@ -15,6 +15,7 @@
 #include "historyManager.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/format.h>
 #include <functional>
 #include <imgui.h>
@@ -36,6 +37,18 @@ std::string nameOf(const std::string& mon) {
 	if (!m.name.empty())
 		return m.name;
 	return fmt::format("{} {}", m.genus == 2 ? "grendel" : m.genus == 3 ? "ettin" : "norn", mon);
+}
+
+// a poison by its chemical's number, as the game names it ("cyanide")
+std::string poisonName(const std::string& number) {
+	int ch = atoi(number.c_str());
+	const auto& names = KitChemicalNames();
+	std::string n = ch > 0 && (size_t)ch < names.size() ? names[ch] : std::string();
+	if (n.empty())
+		return "poison";
+	for (char& k : n)
+		k = (char)std::tolower((unsigned char)k);
+	return n.rfind("unknown", 0) == 0 ? "an " + n : n; // ("an unknown toxin")
 }
 
 std::string sentence(const monikerData& self, const storyEntry& e) {
@@ -105,6 +118,22 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 			return e.detail == "revived" ? "Was brought back to life." : "Came round.";
 		case storyEntry::cryolab:
 			return e.detail + ".";
+		case storyEntry::fellIll:
+			return fmt::format("Fell ill with {}.", e.detail.empty() ? "an illness" : e.detail);
+		case storyEntry::gotWell:
+			return fmt::format("Got over {}.", e.detail.empty() ? "an illness" : e.detail);
+		case storyEntry::starving:
+			return "Began to starve.";
+		case storyEntry::fed:
+			return "Was no longer starving.";
+		case storyEntry::dehydrated:
+			return "Became dehydrated.";
+		case storyEntry::rehydrated:
+			return "Was no longer dehydrated.";
+		case storyEntry::poisoned:
+			return fmt::format("Was poisoned with {}.", poisonName(e.detail));
+		case storyEntry::poisonGone:
+			return fmt::format("Was clear of {}.", poisonName(e.detail));
 	}
 	return "";
 }

@@ -1167,6 +1167,8 @@ See [[Relationships]].
 
 Their own life in dated lines: hatching, each stage, their first word and how many they came to know, friends made, those they came to dislike or fear, mates, pregnancies, children, photos, faints, and how it ended.
 
+Their health is told here too, once as each trouble begins and once as it ends, not while it lasts: each illness they fell ill with and got over, starving (Hunger near its height, until they have eaten enough to be merely hungry), dehydration (Thirst near its height, until they have drunk), and poisoning (by heavy metals, cyanide, belladonna, geddonase, glycotoxin, or an unknown toxin, until it has cleared from their blood).
+
 Notices kept here: changes (a creature becoming something else).
 
 ## Health Kit
