@@ -1085,23 +1085,33 @@ void WordsPage(oldCreature* c) {
 			w.pop_back();
 		return w;
 	};
-	std::string known;
+	// the words it knows in two lists (Caitlin, playtesting, 2026-12-12:
+	// split them "into nouns and verbs/everything else"): C2's word list has
+	// its 40 nouns, one for each kind of thing, at 16-55 ("me" first); the
+	// rest are its verbs (0-15) and its words for feelings, "yes," "no,"
+	// "look," "what" and "very" (56 on)
+	auto isNoun = [](size_t i) { return i >= 16 && i < 16 + 40; };
+	std::string nouns, others;
+	int nNouns = 0, nOthers = 0;
 	std::vector<std::pair<int, std::string>> learning;
-	int n = 0;
 	for (size_t i = 0; i < c->vocab.size() && i < engine.wordlist.size(); i++) {
 		std::string w = word(i);
 		if (w.empty() || c->vocab[i] == 0)
 			continue;
 		if (c->vocab[i] >= WORD_KNOWN) {
-			known += (n++ ? ", " : "") + w;
+			if (isNoun(i))
+				nouns += (nNouns++ ? ", " : "") + w;
+			else
+				others += (nOthers++ ? ", " : "") + w;
 		} else
 			learning.push_back({c->vocab[i], w});
 	}
 	// ("me" is known from birth: CreatureSpeech knowsWord)
 	if ((c->vocab.size() <= 16 || c->vocab[16] < WORD_KNOWN) && !word(16).empty()) {
-		known = word(16) + (known.empty() ? "" : ", " + known);
-		n++;
+		nouns = word(16) + (nouns.empty() ? "" : ", " + nouns);
+		nNouns++;
 	}
+	const int n = nNouns + nOthers;
 	// its own names for things, in three columns below: the widest thing on
 	// the page when it has many
 	std::vector<std::string> own;
@@ -1125,7 +1135,20 @@ void WordsPage(oldCreature* c) {
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("As a baby they learned a word for your hand, so they heed what the hand says more than others do, all their life.");
 	}
-	ImGui::TextDisabled("%s", known.empty() ? "None yet: they speak their own tongue." : known.c_str());
+	if (n == 0)
+		ImGui::TextDisabled("None yet: they speak their own tongue.");
+	else {
+		ImGui::Indent();
+		ImGui::Text("Nouns (%d)", nNouns);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Words for kinds of things: food, toys, the hand, other creatures, and \"me.\"");
+		ImGui::TextDisabled("%s", nouns.empty() ? "None yet." : nouns.c_str());
+		ImGui::Text("Verbs and other words (%d)", nOthers);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Words for doing things, such as \"push,\" \"eat,\" and \"come,\" and the rest: feelings, \"yes,\" \"no,\" and questions.");
+		ImGui::TextDisabled("%s", others.empty() ? "None yet." : others.c_str());
+		ImGui::Unindent();
+	}
 	ImGui::Spacing();
 	ImGui::TextUnformatted("Words they are learning");
 	std::sort(learning.rbegin(), learning.rend());

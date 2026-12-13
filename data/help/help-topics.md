@@ -1297,7 +1297,7 @@ Their mind's own inherited settings: teal for how fast they learn, how decisive 
 
 ### Words
 
-- **Words they know.**
+- **Words they know,** in two lists: **nouns**, their words for kinds of things (food, toys, the hand, other creatures, and "me"), and **verbs and other words**, their words for doing things ("push," "eat," "come") and the rest: feelings, "yes," "no," and questions.
 - **Words they are learning,** with how far along.
 - How they are learning to talk (see [[Learning to talk]]): how long their phrases can be, words they have mixed up or are unsure of, words they know the sound of but not the meaning, words kept for life, words forgotten but quick to come back, and the colony's own names for things.
 - **Names of their own,** which you or others taught them. See [[Names of your own]].
