@@ -309,7 +309,7 @@ void drawHowLong() {
 	ImGui::SameLine();
 	ImGui::Checkbox("Pass down to their young", &s_inherit);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Their babies are born with it too, and those babies' babies, every generation after: babies bred, spliced, or remade by the Metamorph.");
+		ImGuiUtils::SetTooltip("Their babies may be born with it too: one baby in three from each parent who has it. One in six carries it unseen:\nit does nothing to them, but they pass it on at the same odds, so it can skip a generation. Babies bred, spliced,\nor laid alone; one remade by the Metamorph keeps what they had.");
 }
 
 // a recipe: what it does, its options, how long, and its rules
@@ -494,6 +494,7 @@ void drawInForce(Agent* who, bool canChange) {
 	auto* wc = wa ? dynamic_cast<oldCreature*>(wa->getCreature()) : nullptr;
 	const std::string mon = wc ? world.history->findMoniker(wc->getGenome()) : std::string();
 	const bool turning = Assimilation::infoOf(mon);
+	auto carried = Experiments::carriedBy(mon);
 	if (in.empty() && recipes.empty() && !turning)
 		ImGui::TextDisabled("Nothing.");
 	// being turned by another's Assimilation (Assimilation.h): the undo cures it
@@ -567,6 +568,17 @@ void drawInForce(Agent* who, bool canChange) {
 		ImGui::Text("%s, %s%s", f.name.c_str(), left.c_str(), f.inherit ? ", passed down" : "");
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
+	}
+	// carried unseen (passed down by chance, Experiments.h): it does nothing
+	// to them, so no undo; their young may have it
+	if (!carried.empty()) {
+		ImGui::Spacing();
+		ImGui::PushTextWrapPos(wrapAt());
+		std::string list;
+		for (auto& c : carried)
+			list += (list.empty() ? "" : ", ") + c.name + " (" + leftWords(c.ticksLeft) + ")";
+		ImGui::TextDisabled("Carried unseen: %s. It does nothing to them, but their young may have it.", list.c_str());
+		ImGui::PopTextWrapPos();
 	}
 }
 

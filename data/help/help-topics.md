@@ -1427,7 +1427,7 @@ Click the frozen cabinet, or the snowflake on the toolbar (rest the pointer on i
 
 - **The list** has everything lightning can do, grouped by what it does: the body, looks, mind and feelings, words and voice, life among others, and breeding; then the recipes, in groups of their own (below). Rest the pointer on one to read what it does. Chosen, it shows whether it happens once, lasts a while, or is a gift, and how much it strains the frozen body.
 - **How long:** a few minutes, an hour, a game day, a season, a lifetime, or forever. A lifetime ends when they die; forever stays even if they are raised from the dead. Some changes happen once, and have no length.
-- **Pass down to their young:** their babies are born with it too, and those babies' babies, every generation after, whether bred, spliced, or remade by the Metamorph Device. Off unless you tick it. An egg they carry while frozen takes it as well.
+- **Pass down to their young:** their babies may be born with it too. Off unless you tick it. Each baby has a one-in-three chance of showing it from each parent who has it, so a baby of two such parents shows it a little more than half the time. One baby in six carries it unseen instead: it does nothing to them, but they pass it on at the same odds, so a change can skip a generation and come back in the grandchildren. This holds for babies bred, spliced, or laid alone, and for an egg they carry while frozen; one remade by the Metamorph Device is the same creature, and keeps what they had. The Health Kit and the Cryolab's In force list name what a creature carries unseen.
 - **Add to the changes** puts it on the list waiting for the thaw. Click the cross beside one to take it off.
 
 ### More changes
@@ -1486,7 +1486,7 @@ The creature given Assimilation carries a germ that turns others into their own 
 ### Afterwards
 
 - The [[Health Kit]] names each recipe they carry, with the time left (rest the pointer on one for its choices and what it does), and a creature being assimilated, part by part.
-- Their life story ([[Owner's Kit]]) and the History page of the [[Chronicles Kit]] record each stay in the cabinet and what they woke with, a body raised, recipes passed down to the young or worn off, hives joined, and assimilation caught, finished, fought off, and cured.
+- Their life story ([[Owner's Kit]]) and the History page of the [[Chronicles Kit]] record each stay in the cabinet and what they woke with, a body raised, changes and recipes passed down to the young (or carried unseen) or worn off, hives joined, and assimilation caught, finished, fought off, and cured.
 
 # Add-ons
 

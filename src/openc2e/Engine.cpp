@@ -2293,6 +2293,40 @@ static void runDirector() {
 					for (auto& [mon, m] : world.history->all())
 						if (Assimilation::infoOf(mon) && (!ka || monOf(ka) == mon))
 							fmt::print("* Director experiment assim {} ({}): {}\n", mon, m.name, Assimilation::describe(mon));
+			} else if (what == "carry") { // "carry WHO KEY [DURATION]": they carry a change unseen (developer aid)
+				std::string key, d;
+				long ticks = Lightning::LIFETIME;
+				if (l >> arg >> key) {
+					if (l >> d)
+						Lightning::durationNamed(d, ticks);
+					auto who = named(arg);
+					std::string mon = who ? world.history->findMoniker(dynamic_cast<CreatureAgent*>(who.get())->getCreature()->getGenome()) : "";
+					fmt::print("* Director experiment carry {} {}: {}\n", mon, key, Experiments::giveCarried(mon, key, ticks) ? "carried" : "no such creature or change");
+				}
+			} else if (what == "carriers") { // "carriers": what each carries unseen
+				for (auto& [mon, m] : world.history->all())
+					for (auto& c : Experiments::carriedBy(mon))
+						fmt::print("* Director experiment carriers {}: {} ({}) {}\n", mon, c.key, c.name, Lightning::durationName(c.ticksLeft));
+			} else if (what == "odds") { // "odds MUM DAD|- N": the odds of passing down, tried N times
+				std::string b;
+				int n = 1000;
+				if (l >> arg >> b) {
+					l >> n;
+					auto monOf = [&](const std::string& w) {
+						auto a = w == "-" ? nullptr : named(w);
+						auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+						return ca ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+					};
+					std::string mum = monOf(arg), dad = b == "-" ? mum : monOf(b);
+					fmt::print("* Director experiment odds {} {} x{}: {}\n", mum, dad, n, Experiments::tryOdds(mum, dad, n));
+				}
+			} else if (what == "conceive") { // "conceive A B": she conceives by him, as MATE does (OPENC2E_TEST_CONCEIVE skips the checks)
+				std::string b;
+				if (l >> arg >> b) {
+					auto ka = named(arg), kb = named(b);
+					auto *ca = dynamic_cast<CreatureAgent*>(ka.get()), *cb = dynamic_cast<CreatureAgent*>(kb.get());
+					fmt::print("* Director experiment conceive {} {}: {}\n", arg, b, ca && cb ? (tryConceive(ca, cb) ? "conceived" : "no") : "no such creature");
+				}
 			} else if (what == "lay" && l >> arg) { // "lay WHO": she lays the egg she carries now (creature event 65, as OPENC2E_TEST_LAY)
 				if (auto who = named(arg))
 					fmt::print("* Director experiment lay {}: {}\n", arg, who->babymoniker == 0 ? "not pregnant" : who->queueScript(65) ? "laying" : "no script");
