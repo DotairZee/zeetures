@@ -1914,6 +1914,8 @@ void Engine::update() {
 //                     turns now), "cure WHO" (cured now, as the Cryolab's
 //                     undo), "assim [WHO]" (each one turning, printed),
 //                     "unturn" (the frozen one's cure waiting for the thaw)
+//   inject NAME       the Agent Injector's Add to world (by its name in the list);
+//                     "uninject NAME": its Remove from world
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
 //                     (a moniker or a name; "all": every creature)
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
@@ -2412,6 +2414,25 @@ static void runDirector() {
 			fmt::print("* Director savebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err) ? "saved" : err);
 		} else if (cmd == "newworldprefs") { // Preferences > Use for new worlds
 			fmt::print("* Director newworldprefs: {}\n", keepSettingsForNewWorlds() ? "kept" : "failed");
+		} else if (cmd == "inject" || cmd == "uninject") { // inject NAME / uninject NAME: the Agent Injector's Add to world / Remove from world
+			std::string name;
+			std::getline(l >> std::ws, name);
+			CobManager cobs;
+			cobs.update();
+			auto it = std::find_if(cobs.objects.begin(), cobs.objects.end(), [&](auto& o) { return o.name == name; });
+			if (it == cobs.objects.end())
+				fmt::print("* Director {} {}: no such object\n", cmd, name);
+			else {
+				try {
+					if (cmd == "inject")
+						cobs.inject(*it, true);
+					else
+						cobs.remove(*it, true);
+					fmt::print("* Director {} {}: done\n", cmd, name);
+				} catch (std::exception& e) {
+					fmt::print("* Director {} {}: {}\n", cmd, name, e.what());
+				}
+			}
 		} else if (cmd == "antibodies") { // antibodies: each ill creature's or one with given antibody
 			Disease::printAntibodies();
 		} else if (cmd == "caos") {
