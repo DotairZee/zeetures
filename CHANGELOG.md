@@ -1,13 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1178 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1185 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.76.1](#version-0761): 2 commits, 12 December 2026
-- [0.76.0](#version-0760): 2 commits, 12 December 2026
+- [0.76.1](#version-0761): 8 commits, 12 December 2026
+- [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
 - [0.74.2](#version-0742): 3 commits, 12 December 2026
 - [0.74.1](#version-0741): 8 commits, 11 December 2026
@@ -188,9 +188,99 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Version 0.76.1
 
-A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours". Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
+Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours". Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
 
 ### 12 December 2026
+
+#### Merge perf-1212: speed work after a playtester's lag report
+
+[`16bb6a37`](https://github.com/DotairZee/zeetures/commit/16bb6a378266aa954bdc972e24863774b7ff0b90)
+
+Six commits: an object census aid, cached settings answers, thought-bubble
+pictures kept, the sky filter remade only on change, the drawing-order check
+in one pass with perception shortlists, and creatures looking about with
+less work per object. Each comes with a developer aid that checks the new
+results against the old ones (all 0 differ).
+
+#### Speed: creatures look about with less work per object
+
+[`df454658`](https://github.com/DotairZee/zeetures/commit/df454658ab85709ce7e90f2330c11c1ec2dd38e3)
+
+Creature::chooseAgents walked world.agents (a list of shared pointers) for
+every creature at every look and asked each object's size up to four times
+through its first part and picture. Now:
+
+- it walks World::agentsNow, a plain array of the same objects in the same
+  order, rebuilt when agentsStamp changes (as creaturesNow is);
+- an object out of range by its top or left edge alone is passed over
+  before its size is asked (the nearest point the sight test measures to
+  is at least that far, so the test refused it too);
+- the size is asked once and handed to agentPartlyVisibleSized and
+  agentIsVisibleSized (the old functions call these with getWidth and
+  getHeight, so other callers are unchanged);
+- selectRepresentativeAgent takes its candidates by reference and asks
+  edibleNow once per candidate;
+- walkOnFrom goes through Room::forEachDoor (the same doors in the same
+  order as getDoors) instead of building a list at each step.
+
+OPENC2E_CHECK_LOOK (developer aid) runs the old walk beside the new at every
+look and counts differences: 375,000 looks, 0 differ. Home copy, 101
+creatures, on the same machine: chooseAgents 11.0% -&gt; 7.8% of CPU; flat out
+66.4 -&gt; 71.2 ticks/s; normal speed 13.5 -&gt; 12.5 ms a tick. test_openc2e
+110 passed, 1 skipped; check_saves Home 100/100 creatures, 56/56 eggs,
+31/31 kept objects.
+
+#### Speed: the drawing-order check in one pass, and shortlists for perception
+
+[`0a339bef`](https://github.com/DotairZee/zeetures/commit/0a339bef386f169836333324252a307214f9af23)
+
+keepRendersSorted ran std::is_sorted with the sets' comparisons every frame,
+asking each piece for its plane up to four times and casting both pieces of
+every pair: about a tenth of the game's time. rendersInOrder and partsInOrder
+give the same answers asking each piece once (OPENC2E_CHECK_RENDER_ORDER runs
+both: 15,000 frames, none differed).
+
+Each creature went over every object three times each time it looked about
+(rotten fruit, healing fruit, other creatures). World::creaturesNow and
+genus25Now keep those objects in the objects list's order, made again when
+an object joins, leaves, is killed or changes its classifier
+(world.agentsStamp). OPENC2E_CHECK_SHORTLISTS compares them with fresh lists
+(680,000 uses: none differed). chooseAgents looks up the seer's metaroom and
+room once per look instead of once per object in range.
+
+#### Speed: the sky filter at dawn and dusk about three times quicker
+
+[`cb60fa54`](https://github.com/DotairZee/zeetures/commit/cb60fa5427622422e4cb24b8c5a654d06191e4e0)
+
+While the light fades, the filter (about 300,000 cells) is made again every
+tick. Each cell's share after lamp light and Old Albia's is now kept until
+what it comes from changes, and the colour pass rounds without the library
+call ((long)((double)v + 0.5) equals std::lround(v) for every float from 0
+to 255, checked one by one). About 14 ms a rebuild to about 5.
+OPENC2E_CHECK_SKY compares the kept shares with fresh ones (693 rebuilds:
+none differed).
+
+#### Speed: thought bubbles, Z's and stars keep their pictures
+
+[`7f0548aa`](https://github.com/DotairZee/zeetures/commit/7f0548aa325bedbafb312ccdf9a96002950ba19c)
+
+The gallery holds a picture only while something else does, and nothing kept
+syst, star or zzzz, so each was found on disk, read and made into a texture
+again every frame one was shown (and the nightmare bubble darkened again).
+They are kept now while the world's gallery lasts. OPENC2E_WATCH_IMAGE_LOADS
+names pictures loaded again and again (none reached 100 loads in a
+five-minute run after this).
+
+#### Speed: settings asked for many times a tick answered from memory
+
+[`bc4b472a`](https://github.com/DotairZee/zeetures/commit/bc4b472aadfbf2ac02dd04ae24d821ab396abbea)
+
+readSetting built the settings file's path and searched the per-file map on
+every call; Kinds::off asks it for every scent rule, so it was about 5% of the
+game's time. Answers are now kept by key and forgotten when a setting is
+written, the files are read again, or the open world changes.
+OPENC2E_CHECK_SETTINGS compares each kept answer with the file's (49.7
+million in a test run: none differed).
 
 #### Version 0.76.1
 
@@ -243,6 +333,10 @@ page and tip t38 no longer say experimental.
 Checked on ZH-FAM: test_openc2e 110 passed, 1 skipped; a headless Home
 run with OPENC2E_TEST_LEARN (food, mama, look, push) learned words with
 their meanings ("taken for kind 1, sure 255").
+
+#### Developer aid: OPENC2E_CENSUS lists the most numerous kinds of object with OPENC2E_TICKRATE
+
+[`381447cb`](https://github.com/DotairZee/zeetures/commit/381447cb42c0a132f9b18a6ada892789aa3c7c7c)
 
 ## Version 0.75.0
 
