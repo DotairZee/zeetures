@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1190 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1193 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 4 commits, 12 December 2026
+- [Unreleased](#unreleased): 7 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,56 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Help &gt; Report a Crash: the crash file and logs zipped for a GitHub report
+
+[`2e904fe2`](https://github.com/DotairZee/zeetures/commit/2e904fe288b247088b2b1f657602ff0c0469177a)
+
+Players can send a crash themselves (owner, 2026-12-12, from a
+playtester): Help &gt; Report a Crash lists what a report holds (the crash
+file, the last run's log, this run's), Make the report zips them with an
+about.txt (version and system) onto the Desktop, and Open the report page
+opens a new GitHub issue with a short form saying to drag the zip in. It
+says what the logs hold and that nothing is sent until the player sends it.
+
+Linux and macOS now keep zeetures-log.txt (and the run before's) as Windows
+does, when opened from the desktop, where the output went nowhere; started
+from a terminal, or with the output sent to a file or pipe, it stays there.
+OPENC2E_TEST_CRASH_REPORT makes a report at launch (developer aid).
+
+#### Worlds: base worlds, keys the same in every world, preferences for new worlds
+
+[`54e8d1b7`](https://github.com/DotairZee/zeetures/commit/54e8d1b71a3a8db12d6dfd6da04e4e2c3fac9059)
+
+A playtester's new world lost her preferences and keys, as each world
+keeps its own (owner, 2026-11-27). Three changes (owner, 2026-12-12):
+
+- Keys (Preferences &gt; Keys: the shortcuts and the mouse wheel) are the
+  machine's, the same in every world. The open world's choice becomes the
+  machine's the first time it is asked for.
+- Preferences &gt; Use for new worlds keeps the open world's preferences in
+  new-world-settings.txt, where each new world then starts; Use the
+  defaults lets them go.
+- File &gt; Save as Base World keeps the open world, as it is now, in the user
+  data folder's Base Worlds (its world file, save, genomes, Additions,
+  preferences, and kit layout; not its photos or history). The new-world
+  form offers base worlds first; a world made from one is a copy of it.
+  A base world can be removed there, after asking.
+
+Director cues savebase NAME and newworldprefs test them.
+
+#### Agent Injector: a Doozer, which comes to the hand
+
+[`c9a7fb75`](https://github.com/DotairZee/zeetures/commit/c9a7fb753450e30b9327468cf26b3704b4df4b47)
+
+The game's own doozers (2 20 2) teach the names of things, but none could
+be added. Zeetures now ships a COB of its own beside the program
+(zeetures-art/objects/Doozer.cob, written by scripts/make_doozer_cob.py)
+that makes one the way the game's respawn does; the world already has
+its scripts. The COB carries no picture: an object without a thumbnail is
+shown by the first picture its install script makes, from the game's own
+sprite. Zeetures's own objects always come to the hand, and the injector
+says they are from Zeetures, with Into the hand ticked and fixed.
 
 #### Help: doozers teach the names of things
 
