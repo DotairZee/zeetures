@@ -258,6 +258,18 @@ struct EyeLook {
 // shut picture over the pupils. The picture is the one drawn (its age, a
 // newborn's brighter colours, a lightning scorch). False when the head has
 // no such pair of pictures, or no dark pupils in it.
+// a colour's hue, 0 to 6 (red, yellow, green, cyan, blue, magenta)
+static float hueOf(const Color& p) {
+	int hi = std::max({p.r, p.g, p.b}), lo = std::min({p.r, p.g, p.b}), chroma = hi - lo;
+	if (chroma == 0)
+		return 0;
+	if (hi == p.r)
+		return std::fmod((float)(p.g - p.b) / chroma + 6.0f, 6.0f);
+	if (hi == p.g)
+		return (float)(p.b - p.r) / chroma + 2.0f;
+	return (float)(p.r - p.g) / chroma + 4.0f;
+}
+
 static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 	auto* sc = dynamic_cast<SkeletalCreature*>(c);
 	std::shared_ptr<creaturesImage> head = sc ? sc->headSprite() : nullptr;
@@ -333,16 +345,7 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 				nearPupil = x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && pupil[(y + dy) * w + x + dx];
 		if (!nearPupil)
 			continue;
-		float hue = 0;
-		if (chroma > 0) {
-			if (hi == p.r)
-				hue = std::fmod((float)(p.g - p.b) / chroma + 6.0f, 6.0f);
-			else if (hi == p.g)
-				hue = (float)(p.b - p.r) / chroma + 2.0f;
-			else
-				hue = (float)(p.r - p.g) / chroma + 4.0f;
-		}
-		int bin = std::clamp((int)(hue * 2.0f), 0, 11);
+		int bin = std::clamp((int)(hueOf(p) * 2.0f), 0, 11);
 		float wt = chroma + 1.0f;
 		weight[bin] += wt;
 		sum[bin][0] += p.r * wt, sum[bin][1] += p.g * wt, sum[bin][2] += p.b * wt;
@@ -350,11 +353,30 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 	}
 	if (!any)
 		return false;
+	// the rest of the head's hues, likewise (neither dark nor white): a hue
+	// counts in the ring for how much of it is there and how particular it
+	// is to the eye. Where the iris is only a thin rim, the lid's and the
+	// fur's colours round the pupil outweighed it: a Bruin's blue eyes read
+	// orange (a playtester's report, 2026-12-13)
+	float elsewhere[12] = {};
+	for (int i = 0; i < n; i++) {
+		if (eye[i])
+			continue;
+		const Color& p = o[i];
+		bool solid = open.format == if_rgba32 ? p.a > 128 : (p.r | p.g | p.b) != 0;
+		int hi = std::max({p.r, p.g, p.b}), lo = std::min({p.r, p.g, p.b}), chroma = hi - lo;
+		if (!solid || hi < 70 || (lo > 150 && chroma < 80))
+			continue;
+		elsewhere[std::clamp((int)(hueOf(p) * 2.0f), 0, 11)] += chroma + 1.0f;
+	}
 	int best = 0;
 	float bestScore = -1;
-	for (int b = 0; b < 12; b++)
-		if (float score = weight[b] + 0.5f * (weight[(b + 11) % 12] + weight[(b + 1) % 12]); score > bestScore)
+	for (int b = 0; b < 12; b++) {
+		float ring = weight[b] + 0.5f * (weight[(b + 11) % 12] + weight[(b + 1) % 12]);
+		float rest = elsewhere[b] + 0.5f * (elsewhere[(b + 11) % 12] + elsewhere[(b + 1) % 12]);
+		if (float score = ring > 0 ? ring * ring / (ring + rest) : 0; score > bestScore)
 			bestScore = score, best = b;
+	}
 	float total = 0, col[3] = {0, 0, 0};
 	for (int b : {(best + 11) % 12, best, (best + 1) % 12}) {
 		total += weight[b];
