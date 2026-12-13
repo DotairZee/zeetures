@@ -1,0 +1,12 @@
+* The chameleon's drawing plane (openc2e Creatures 2 project, our own script).
+* Run by openc2e after the world loads (Additions folder); safe to repeat.
+*
+* The game's chameleon (2 20 5, sprite cham) was at plane 3000, in front of
+* creatures (1500) and what they carry: a creature passing it on the tree's
+* walkway went behind it (owner, 2026-12-13, a marked screenshot: "it should
+* be behind them"). This puts it at 1450: behind creatures, still in front
+* of the lifts (1400) and the callers (1300, caller-planes.cos). Its own
+* scripts never set its plane, so once is enough each load.
+enum 2 20 5
+  doif plne gt 1450 plne 1450 endi
+next
