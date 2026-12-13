@@ -20,6 +20,7 @@
 #include "creatures/Creature.h"
 #include "historyManager.h"
 #include "CobManager.h"
+#include "PointerAgent.h"
 #include "common/Ascii.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
@@ -1245,10 +1246,8 @@ static std::vector<ShelfItem>& shelfItems(const std::string& sub) {
 	return list;
 }
 
-// a medicine beside the creature the kit is showing (else in the middle of
-// the view), as the volcanic fruit is put
-static void makeMedicine(int index) {
-	float x, y;
+// beside the creature the kit is showing, else the middle of the view
+static bool besideCreature(float& x, float& y) {
 	if (Agent* a = KitCreatureAgent()) {
 		x = a->x + a->getWidth() / 2.0f + 30.0f;
 		y = a->y;
@@ -1256,6 +1255,15 @@ static void makeMedicine(int index) {
 		x = (float)engine.camera->getXCentre();
 		y = (float)engine.camera->getYCentre();
 	} else
+		return false;
+	return true;
+}
+
+// a medicine beside the creature the kit is showing (else in the middle of
+// the view), as the volcanic fruit is put
+static void makeMedicine(int index) {
+	float x, y;
+	if (!besideCreature(x, y))
 		return;
 	world.executeInitScriptText("Health Kit: medicine", Medicine::makeScript(index, x, y));
 }
@@ -1264,13 +1272,7 @@ static void makeMedicine(int index) {
 // middle of the view), as the bushes make theirs (food.cos)
 static void makeVolcanicFruit() {
 	float x, y;
-	if (Agent* a = KitCreatureAgent()) {
-		x = a->x + a->getWidth() / 2.0f + 30.0f;
-		y = a->y;
-	} else if (engine.camera) {
-		x = (float)engine.camera->getXCentre();
-		y = (float)engine.camera->getYCentre();
-	} else
+	if (!besideCreature(x, y))
 		return;
 	int season = (int)std::min(3u, world.season);
 	world.executeInitScriptText("Health Kit: volcanic fruit",
@@ -1279,7 +1281,35 @@ static void makeVolcanicFruit() {
 			season * 6, 141 + season, x, y));
 }
 
-void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
+// The Doctor's medicines into the hand (Caitlin, playtesting, 2026-12-12:
+// they appeared by the incubator, as the injector's objects do, and the
+// view went there; she wanted them "in the hand wherever the player is", to
+// give to the creature at once): the first new object the hand can carry
+// is picked up, as a right-click does. With the hand already full it is put
+// beside the creature the kit shows instead. The words for the kit's line,
+// or empty if nothing new could be carried.
+static std::string intoHand(const std::set<Agent*>& before, const std::string& name) {
+	PointerAgent* hand = world.hand();
+	if (!hand)
+		return "";
+	for (auto& a : world.agents) {
+		if (!a || before.count(a.get()) || a->family != 2 || !(a->attr & 2) || a->carriedby || a->invehicle)
+			continue;
+		if (hand->carrying) {
+			float x, y;
+			if (besideCreature(x, y))
+				a->moveTo(x - a->getWidth() / 2.0f, y);
+			if (Agent* c = KitCreatureAgent())
+				return fmt::format("The hand is already holding something, so {} is beside {}.", name, KitCreatureName(c));
+			return fmt::format("The hand is already holding something, so {} is in the middle of the view.", name);
+		}
+		a->queueScript(4, hand); // (picked up, as a right-click does)
+		return fmt::format("{} is in the hand. Take it to your creature and encourage them to take it.", name);
+	}
+	return "";
+}
+
+void KitCobShelf(const char* subfolder, const char* hint, const char* added, bool intoHand_) {
 	static std::map<std::string, int> selectedBy;
 	static std::map<std::string, std::string> messageBy;
 	int& selected = selectedBy.try_emplace(subfolder, -1).first->second;
@@ -1377,8 +1407,12 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 			ImGui::EndChild();
 		}
 		ImGui::Spacing();
-		if (ImGui::Button("Add to the world")) {
+		if (ImGui::Button(intoHand_ ? "Take one in the hand" : "Add to the world")) {
 			try {
+				std::set<Agent*> before;
+				if (intoHand_)
+					for (auto& a : world.agents)
+						before.insert(a.get());
 				if (m.volcanicFruit)
 					makeVolcanicFruit();
 				else if (m.medicine >= 0)
@@ -1387,7 +1421,9 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added) {
 					CobManager cm;
 					cm.inject(CobManager::CobFileInfo(m.name, m.file));
 				}
-				message = fmt::format(fmt::runtime(added), m.name);
+				message = intoHand_ ? intoHand(before, m.name) : std::string();
+				if (message.empty())
+					message = fmt::format(fmt::runtime(added), m.name);
 			} catch (std::exception& e) {
 				message = fmt::format("Couldn't add {}: {}", m.name, e.what());
 			}

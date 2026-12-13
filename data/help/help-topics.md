@@ -737,7 +737,7 @@ Three medicines on the Doctor page ease what an illness does for a while. **None
 - **Fever drops** bring a fever down for about three minutes. Their Fever Reducer takes away the fever toxin that the body makes as it fights the germs, which is what keeps an ill creature hot; the drops also cool the creature a little at once. The fever does not help them get better, so nothing is lost.
 - **A painkiller** eases pain of any kind (an illness, a fall, heavy metals) at once and keeps it down for about two minutes. It makes a creature a little sleepy.
 
-Each is a small bottle put beside the creature shown; a creature takes it by eating it, so encourage them to eat.
+Each is a small bottle that comes to the hand (or beside the creature shown, if the hand is full); a creature takes it by eating it, so encourage them to eat.
 
 **The medicine cabinet** stands in the incubator cave, beside the incubator. A creature that pushes it is given the medicine for their own worst symptom, there and then; one with nothing to ease, or whose medicine is already working, gets nothing. Its three buttons each show a medicine: cough syrup, fever drops, and painkiller. Click a button with the hand and the cabinet gives that medicine to the creature standing at it that needs it most, or, if none there needs it, drops a bottle of it into the tray for you to give. Click anywhere else on the cabinet and it doses the worst-off creature standing at it, or, with nobody ill there, drops a bottle into its tray (the three medicines in turn). The cross on top glows green when it is ready, and it is ready again as soon as each dose is out. Creatures can learn that pushing it helps when they feel unwell. When it wears off, the symptom comes back if the illness is still there, and another dose helps again. There is no medicine for sneezing: a sneeze is how a cold spreads, so keep a sneezing creature away from the others for a while.
 
@@ -1190,7 +1190,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 
 ### Doctor
 
-A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and Add to the world to put it there; then encourage your creature to take it. Volcanic fruit, the cure for heavy metals, is on the shelf, too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while; these are put beside the creature.
+A shelf of medicines (the **?** above it opens [[Illness and medicine]]). Click one to read what it is for and what it gives a creature (its chemicals, read from its scripts, as on the [[Ecology Kit]]'s Analyse page), and **Take one in the hand**: it comes to the hand wherever you are, so you can take it straight to your creature and encourage them to take it. If the hand is already holding something, it is put beside the creature shown instead. Volcanic fruit, the cure for heavy metals, is on the shelf, too, and so are Zeetures's cough syrup, fever drops, and painkiller, which ease an illness's symptoms for a while.
 
 Notices kept here: illness, recovery, fainting, and coming round.
 
