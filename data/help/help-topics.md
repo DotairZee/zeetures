@@ -1330,9 +1330,10 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 ### Choosing
 
 - **Search,** sort (by name, by kind, recently added, imported first, in the world now, or recently used), and see them as tiles or a list.
-- **Details** for the chosen one: what it is, whether you imported it or it came with the game, how many you have added to this world, and what kinds of thing it makes.
+- **Details** for the chosen one: what it is, whether you imported it or it came with the game or with Zeetures, how many you have added to this world, and what kinds of thing it makes.
 - **Double-click,** or **Add to world,** to add one. Objects you add are saved with the world.
 - **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
+- **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 
 ### Three lists

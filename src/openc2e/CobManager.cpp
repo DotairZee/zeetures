@@ -7,6 +7,8 @@
 #include "Engine.h"
 #include "PathResolver.h"
 #include "World.h"
+#include "common/creaturesImage.h"
+#include "imageManager.h"
 #include "common/Ascii.h"
 #include "common/Exception.h"
 #include "common/PathUtils.h"
@@ -197,6 +199,7 @@ void CobManager::update() {
 				}
 				std::string userdir = getUserDataDir().lexically_normal().string();
 				o.imported = cob.lexically_normal().string().rfind(userdir, 0) == 0;
+				o.zeetures = isZeeturesObjectFile(cob);
 			}
 		}
 	}
@@ -221,7 +224,26 @@ Image CobManager::getPicture(const CobFileInfo& info) {
 			cobAgentBlock a(b);
 			if (a.name != info.name)
 				continue;
-			return a.thumbnail;
+			if (a.thumbnail.width > 0 && a.thumbnail.height > 0)
+				return a.thumbnail;
+			// none of its own (Zeetures's Doozer carries no picture of the
+			// game's): the first picture its install script makes, from the
+			// game's own sprite ("new: simp dooz 18 0 ...": dooz.s16, frame 0)
+			std::istringstream in(to_ascii_lowercase(a.installscript));
+			std::string word;
+			while (std::getline(in, word, ',')) {
+				std::istringstream w(word);
+				std::string newc, kind, sprite;
+				unsigned int count = 0, first = 0;
+				if (!(w >> newc >> kind >> sprite >> count >> first) || newc != "new:")
+					continue;
+				if (!world.gallery)
+					break;
+				if (auto img = world.gallery->getImage(sprite, true); img && first < img->numframes())
+					return img->getImageForFrame(first);
+				break;
+			}
+			return {};
 		}
 	}
 	return {};

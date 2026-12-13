@@ -24,6 +24,8 @@ class CobManager {
 		int family = 0, genus = 0, species = 0;
 		long long added = 0;
 		bool imported = false;
+		// one Zeetures ships (zeetures-art/objects): it goes into the hand
+		bool zeetures = false;
 	};
 
 	std::vector<CobFileInfo> objects;

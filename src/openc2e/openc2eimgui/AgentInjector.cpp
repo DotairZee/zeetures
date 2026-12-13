@@ -224,9 +224,12 @@ static void addByHand(const CobManager::CobFileInfo& o) {
 		}
 		return false;
 	};
-	if (!s_into_hand)
+	// Zeetures's own objects (the Doozer, owner 2026-12-12: "make it inject
+	// into the hand") always go into the hand
+	const bool intoHand = s_into_hand || o.zeetures;
+	if (!intoHand)
 		showNew();
-	if (!s_into_hand || engine.version != 2 || !hand)
+	if (!intoHand || engine.version != 2 || !hand)
 		return;
 	Agent* incubator = nullptr;
 	for (auto& a : world.agents)
@@ -836,7 +839,7 @@ void DrawAgentInjector() {
 				ImGui::SameLine(110);
 				ImGui::TextUnformatted(v.c_str());
 			};
-			row("From", o.imported ? "you (imported)" : "Creatures 2");
+			row("From", o.imported ? "you (imported)" : o.zeetures ? "Zeetures" : "Creatures 2");
 			row("Added", dateText(o.added));
 			row("In this world", inWorld[o.name] ? fmt::format("{} you added", inWorld[o.name]) : std::string("none you added"));
 			row("Makes", o.category >= 0 ? fmt::format("{} {} {}", o.family, o.genus, o.species) : std::string("scripts only"));
@@ -861,10 +864,20 @@ void DrawAgentInjector() {
 				}
 				ImGui::PopStyleColor();
 				ImGui::SameLine();
-				if (ImGui::Checkbox("Into the hand", &s_into_hand))
-					writePlayerSetting("injector-into-hand", s_into_hand ? "1" : "0");
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("New objects come to the hand instead of the incubator,\nunless they have a place of their own (such as the Stone of Knowledge)");
+				if (o.zeetures) {
+					// (Zeetures's own objects always come to the hand)
+					bool always = true;
+					ImGui::BeginDisabled();
+					ImGui::Checkbox("Into the hand", &always);
+					ImGui::EndDisabled();
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("This one always comes to the hand.");
+				} else {
+					if (ImGui::Checkbox("Into the hand", &s_into_hand))
+						writePlayerSetting("injector-into-hand", s_into_hand ? "1" : "0");
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("New objects come to the hand instead of the incubator,\nunless they have a place of their own (such as the Stone of Knowledge)");
+				}
 			}
 			if (set != SET_UNINSTALLED) {
 				if (o.is_removable) {

@@ -63,6 +63,8 @@ std::filesystem::path findImageFile(std::filesystem::path name);
 std::filesystem::path findGameImageFile(std::filesystem::path name);
 // Zeetures's own art (zeetures-art beside the program) by its path there
 std::filesystem::path findZeeturesArtFile(std::filesystem::path relative);
+// a COB Zeetures ships beside the program (zeetures-art/objects)
+bool isZeeturesObjectFile(const std::filesystem::path& path);
 std::filesystem::path findOverlayDataFile(std::filesystem::path name);
 std::filesystem::path findSoundFile(std::filesystem::path name);
 

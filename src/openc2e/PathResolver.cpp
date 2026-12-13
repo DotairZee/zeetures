@@ -255,6 +255,12 @@ fs::path findZeeturesArtFile(fs::path relative) {
 	return !ec && fs::exists(ours, ec) ? ours : fs::path();
 }
 
+bool isZeeturesObjectFile(const fs::path& path) {
+	if (zeeturesArtDirectory().empty())
+		return false;
+	return path.lexically_normal().parent_path() == (zeeturesArtDirectory() / "objects").lexically_normal();
+}
+
 fs::path findJournalFile(fs::path path) {
 	return findFile(DIRECTORY_JOURNAL, path);
 }
@@ -355,7 +361,26 @@ std::vector<fs::path> findAgentFiles(fs::path wild) {
 
 std::vector<fs::path> findCobFiles(fs::path wild) {
 	if (engine.version == 2) {
-		return findByWildcard(DIRECTORY_MAIN, fs::path("Objects") / wild);
+		auto found = findByWildcard(DIRECTORY_MAIN, fs::path("Objects") / wild);
+		// and Zeetures's own (zeetures-art/objects: the Doozer, owner
+		// 2026-12-12), unless the player's or the game's folder has one of
+		// the same name
+		std::error_code ec;
+		const fs::path ours = zeeturesArtDirectory() / "objects";
+		if (!zeeturesArtDirectory().empty() && fs::is_directory(ours, ec)) {
+			const std::string ext = to_ascii_lowercase(wild.extension().string());
+			for (auto& e : fs::directory_iterator(ours, ec)) {
+				if (to_ascii_lowercase(e.path().extension().string()) != ext)
+					continue;
+				const std::string fn = to_ascii_lowercase(e.path().filename().string());
+				bool have = false;
+				for (auto& f : found)
+					have = have || to_ascii_lowercase(f.filename().string()) == fn;
+				if (!have)
+					found.push_back(e.path());
+			}
+		}
+		return found;
 	} else {
 		return findByWildcard(DIRECTORY_MAIN, wild);
 	}
