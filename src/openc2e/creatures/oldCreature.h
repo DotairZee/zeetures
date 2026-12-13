@@ -104,6 +104,14 @@ class oldCreature : public Creature {
 
 	void addChemical(unsigned char id, unsigned char val);
 	void subChemical(unsigned char id, unsigned char val);
+	// Antibody (chemicals 240-247) put into the body from outside since
+	// Disease last looked: an injection, a kit, a script, an object's
+	// stimulus; not what its own organs make (bodyAtWork is set while they
+	// work: c2Organ::tick). Disease (Disease.cpp) takes it each step as
+	// "given" antibody, which fades faster and teaches the immune system
+	// nothing (owner, 2026-12-13, Caitlin's question).
+	unsigned short antibodyGiven[8] = {};
+	static int bodyAtWork;
 	unsigned char getChemical(unsigned char id) { return chemicals[id]; }
 	void setChemicalLevel(unsigned char id, unsigned char v) { chemicals[id] = v; } // world loading
 	virtual float breathLeft() const { return 1.0f; } // 1 = full breath, 0 = none left (under water)

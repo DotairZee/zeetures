@@ -64,6 +64,24 @@ const unsigned int longestIllness = 36000; // ticks (an hour): over by then what
 // level for this long after, times the times before, up to rememberMost
 const unsigned int rememberTicks = 18000; // 30 minutes
 const int rememberMost = 6; // (3 hours)
+// Only the body's own fight is remembered (owner, 2026-12-13, Caitlin's
+// question, "do norns build better immunity if they reach 99% antibodies by
+// themselves?", in the research-informed form he chose). In life, antibody
+// given from outside (a mother's, an infusion's: passive immunity)
+// protects at once but fades within weeks and leaves no memory; memory
+// cells come only from the body's own answer to the germ (active
+// immunity), and antibody given early can even blunt that answer. So
+// antibody put into a creature from outside (an injection, a kit, a
+// script, an object: oldCreature::antibodyGiven) is kept apart as
+// "given": it protects as any antibody does, and can end an illness, but
+// on top of its chemical's own half-life it fades by half every
+// givenHalfLife ticks. When an illness is over, the share of the strain's
+// antibody the body made itself is what it learns: each time counts as
+// that share of a time (all its own, one whole time; all given, none),
+// and the immunity it keeps afterwards grows with those shares, as the
+// times did before. Rescued early with an injection, it is well sooner
+// but has made little of its own, and learns little.
+const unsigned int givenHalfLife = 9000; // ticks (15 minutes)
 const int antigenDose = 3, toxinDose = 16; // a step, while ill (histamine A must pass 58 to set off a sneeze: 12 never did)
 const int mostAtOnce = 2; // illnesses one creature can have at once
 const float sneezeReach = 160.0f, sneezeHeight = 90.0f, sneezeCatch = 0.015f;
@@ -91,7 +109,14 @@ std::map<std::string, std::vector<Illness>> s_ill; // moniker -> illnesses
 struct Remembered {
 	int times = 0; // times got over
 	unsigned int until = 0; // world tick its antibody is kept up till
+	float learnt = 0; // the times, each counted by the share of the antibody its own body made
 };
+// given antibody, by moniker: how much of each antibody (240-247) came from
+// outside, and its level when last looked at
+struct Given {
+	float amount[8] = {}, level[8] = {}, carry[8] = {};
+};
+std::map<std::string, Given> s_given;
 std::map<std::string, std::map<int, Remembered>> s_remembered; // moniker -> strain -> what its immune system remembers
 std::map<std::string, int> s_carrier; // grendel moniker -> strain
 
@@ -311,6 +336,73 @@ void reset() {
 	s_ill.clear();
 	s_carrier.clear();
 	s_remembered.clear();
+	s_given.clear();
+}
+
+// the share of a creature's antibody to this antigen that its own body made
+// (1 if it has none, or none came from outside)
+float ownShare(const std::string& mon, oldCreature* c, int antigen) {
+	const float level = c->getChemical((unsigned char)(240 + antigen));
+	auto it = s_given.find(mon);
+	if (level <= 0 || it == s_given.end())
+		return 1.0f;
+	return std::clamp((level - it->second.amount[antigen]) / level, 0.0f, 1.0f);
+}
+
+// the given antibody: what came from outside since the last step joins it;
+// it shrinks with the antibody's own decay, and fades faster besides
+void keepGiven(const Body& b) {
+	bool any = false;
+	for (int a = 0; a < 8; a++)
+		any = any || b.c->antibodyGiven[a];
+	auto it = s_given.find(b.moniker);
+	if (!any && it == s_given.end())
+		return;
+	Given& g = s_given[b.moniker];
+	static const float fade = 1.0f - std::pow(0.5f, 50.0f / givenHalfLife); // a step (50 ticks)
+	bool left = false;
+	for (int a = 0; a < 8; a++) {
+		const unsigned char chem = (unsigned char)(240 + a);
+		float level = b.c->getChemical(chem);
+		if (g.amount[a] > 0 && g.level[a] > 0 && level < g.level[a])
+			g.amount[a] *= level / g.level[a];
+		g.amount[a] = std::min(level, g.amount[a] + b.c->antibodyGiven[a]);
+		b.c->antibodyGiven[a] = 0;
+		if (g.amount[a] > 0) {
+			const float lose = g.amount[a] * fade;
+			g.amount[a] -= lose;
+			g.carry[a] += lose;
+			if (const int n = (int)g.carry[a]; n > 0) {
+				b.c->subChemical(chem, (unsigned char)std::min(n, 255));
+				g.carry[a] -= n;
+			}
+			if (g.amount[a] < 0.5f)
+				g.amount[a] = 0, g.carry[a] = 0;
+		}
+		g.level[a] = b.c->getChemical(chem);
+		left = left || g.amount[a] > 0;
+	}
+	if (!left)
+		s_given.erase(b.moniker);
+}
+
+void printAntibodies() {
+	for (auto& b : livingCreatures()) {
+		auto gi = s_given.find(b.moniker);
+		auto il = s_ill.find(b.moniker);
+		if (gi == s_given.end() && (il == s_ill.end() || il->second.empty()))
+			continue;
+		std::string line;
+		for (int a = 0; a < 8; a++)
+			if (int lv = b.c->getChemical((unsigned char)(240 + a)); lv > 0 || (gi != s_given.end() && gi->second.amount[a] > 0))
+				line += fmt::format(" ab{}={} given {:.0f}", a, lv, gi != s_given.end() ? gi->second.amount[a] : 0.0f);
+		std::string ills;
+		if (il != s_ill.end())
+			for (auto& i : il->second)
+				if (const Strain* s = findStrain(i.strain))
+					ills += fmt::format(" ill:{}(antigen {})", s->id, s->antigen);
+		fmt::print("* ANTIBODIES {}{}{}\n", b.moniker, line, ills);
+	}
 }
 
 void tick() {
@@ -379,6 +471,7 @@ void tick() {
 				addGerms(room, it->second, shedCarrier);
 			continue;
 		}
+		keepGiven(b);
 		// ill: the germs feed antigen and toxin into the blood; over once the
 		// antibody has built up
 		auto& ill = s_ill[b.moniker];
@@ -395,11 +488,14 @@ void tick() {
 				announce(lifeLogEntry::recovered, b.moniker, b.c, *s);
 				world.history->tell(b.moniker, storyEntry::gotWell, "", s->name());
 				Remembered& r = s_remembered[b.moniker][s->id];
+				const float own = ownShare(b.moniker, b.c, s->antigen);
 				r.times++;
-				if (r.times >= 2)
-					r.until = world.worldtickcount + rememberTicks * (unsigned int)std::min(r.times - 1, rememberMost);
+				r.learnt += own;
+				if (r.learnt > 1.0f)
+					r.until = std::max(r.until, world.worldtickcount + (unsigned int)(rememberTicks * std::min(r.learnt - 1.0f, (float)rememberMost)));
 				if (watching())
-					fmt::print("* DISEASE {} has had {} {} times; immune till tick {}\n", b.moniker, s->name(), r.times, r.until);
+					fmt::print("* DISEASE {} has had {} {} times ({:.0f}% of the antibody its own this time; learnt {:.2f}); immune till tick {}\n",
+						b.moniker, s->name(), r.times, own * 100, r.learnt, r.until);
 				it = ill.erase(it);
 				continue;
 			}
@@ -441,6 +537,8 @@ void tick() {
 		it = !alive.count(it->first) ? s_carrier.erase(it) : std::next(it);
 	for (auto it = s_remembered.begin(); it != s_remembered.end();)
 		it = !alive.count(it->first) ? s_remembered.erase(it) : std::next(it);
+	for (auto it = s_given.begin(); it != s_given.end();)
+		it = !alive.count(it->first) ? s_given.erase(it) : std::next(it);
 }
 
 void ateRotten(Agent* eater) {
@@ -647,7 +745,11 @@ void save(std::ostream& out) {
 		out << "disease-carrier " << mon << " " << sid << "\n";
 	for (auto& [mon, m] : s_remembered)
 		for (auto& [sid, r] : m)
-			out << "disease-remembered " << mon << " " << sid << " " << r.times << " " << r.until << "\n";
+			out << "disease-remembered " << mon << " " << sid << " " << r.times << " " << r.until << " " << fmt::format("{:.3f}", r.learnt) << "\n";
+	for (auto& [mon, g] : s_given)
+		for (int a = 0; a < 8; a++)
+			if (g.amount[a] > 0)
+				out << fmt::format("disease-given {} {} {:.2f} {:.0f}\n", mon, a, g.amount[a], g.level[a]);
 }
 
 bool readLine(const std::string& key, std::istringstream& l) {
@@ -671,8 +773,20 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		std::string mon;
 		int sid;
 		Remembered r;
-		if (l >> mon >> sid >> r.times >> r.until)
+		if (l >> mon >> sid >> r.times >> r.until) {
+			// (saved before 2026-12-13: every time was all its own)
+			if (!(l >> r.learnt))
+				r.learnt = (float)r.times;
 			s_remembered[mon][sid] = r;
+		}
+	} else if (key == "disease-given") {
+		std::string mon;
+		int a;
+		float amount, level;
+		if (l >> mon >> a >> amount >> level && a >= 0 && a < 8) {
+			s_given[mon].amount[a] = amount;
+			s_given[mon].level[a] = level;
+		}
 	} else if (key == "disease-carrier") {
 		std::string mon;
 		int sid;

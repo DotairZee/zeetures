@@ -124,6 +124,10 @@ struct Defence {
 };
 Defence defenceAgainst(const genomeFile& genome, int antigen);
 
+// developer aid (the director's "antibodies" cue): for each creature that
+// is ill or has given antibody, its antibody levels and the given share
+void printAntibodies();
+
 // the world save (WorldSave): lines starting "disease"
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);

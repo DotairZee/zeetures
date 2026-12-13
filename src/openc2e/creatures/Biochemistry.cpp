@@ -47,15 +47,22 @@
 
 using std::shared_ptr;
 
+int oldCreature::bodyAtWork = 0;
+
 void oldCreature::addChemical(unsigned char id, unsigned char val) {
 	if (id == 0)
 		return;
+	const unsigned char before = chemicals[id];
 
 	// clipping..
 	if ((int)chemicals[id] + val > 255)
 		chemicals[id] = 255;
 	else
 		chemicals[id] += val;
+
+	// antibody from outside the body (oldCreature.h)
+	if (id >= 240 && id <= 247 && bodyAtWork == 0)
+		antibodyGiven[id - 240] = (unsigned short)std::min(65535, antibodyGiven[id - 240] + (chemicals[id] - before));
 }
 
 void oldCreature::subChemical(unsigned char id, unsigned char val) {
@@ -775,6 +782,11 @@ void c2eOrgan::processGenes() {
 void c2Organ::tick() {
 	if (longtermlifeforce <= 0.5f)
 		return; // We're dead!
+	// what the organ makes is the body's own (oldCreature::antibodyGiven)
+	struct AtWork {
+		AtWork() { oldCreature::bodyAtWork++; }
+		~AtWork() { oldCreature::bodyAtWork--; }
+	} atWork;
 
 	biotick += clockrate;
 

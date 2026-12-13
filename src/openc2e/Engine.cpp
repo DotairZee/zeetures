@@ -2412,6 +2412,8 @@ static void runDirector() {
 			fmt::print("* Director savebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err) ? "saved" : err);
 		} else if (cmd == "newworldprefs") { // Preferences > Use for new worlds
 			fmt::print("* Director newworldprefs: {}\n", keepSettingsForNewWorlds() ? "kept" : "failed");
+		} else if (cmd == "antibodies") { // antibodies: each ill creature's or one with given antibody
+			Disease::printAntibodies();
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
