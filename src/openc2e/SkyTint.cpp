@@ -10,6 +10,8 @@
 #include "Room.h"
 #include "Agent.h"
 #include "creatures/Lightning.h"
+#include "CompoundAgent.h"
+#include "SpritePart.h"
 #include "common/backend/Backend.h"
 #include <cstdio>
 #include <cstdlib>
@@ -73,6 +75,7 @@ struct Sky {
 	// where the texture is patched now, and what for
 	unsigned int filterGen = 0, patchedGen = ~0u;
 	std::vector<Rect2i> patched;
+	std::vector<std::array<float, 7>> patchedFor; // (each patch's light, as glowKeyOf gives it)
 	std::vector<float> glowKey;
 };
 std::map<std::string, Sky> s_skies;
@@ -597,22 +600,48 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 // lamp-lit room's but moving with them, put back as it was where they have
 // gone. The filter's picture itself is never changed, so a filter made
 // afresh starts without them. A glow fades over its last 30 seconds.
+//
+// Some objects give light too (owner, 2026-12-12, "1-6!"): the glow bugs,
+// the temple's braziers, the lab's flickering ceiling lamps, the volcano's
+// flame jet, the teleporters while they beam, and, as Zeetures's own
+// touch, the jellyfish and the cave fungus's mushrooms. Each kind has its
+// colour, reach, and strength in objectLight; those whose pictures flicker
+// or burst (the lamps, the braziers, the jet) light only as brightly as
+// the frame showing now.
 struct Glow {
 	float x, y, k; // the middle, in the background's pixels from its corner; how bright
+	float r = 150.0f; // how far it reaches, px
+	std::array<float, 3> col = {1.0f, 0.96f, 0.80f}; // its colour (a creature's: pale gold)
+	// its halo: the light itself seen in the dark, added over the view (see
+	// drawHalos), this strong at its middle at night; and how far it
+	// reaches, as a share of r
+	float halo = 0.30f, haloR = 0.6f;
+	// how bright for the filter, if steadier than k (a flicker or a pulse
+	// shows in the halo only: the filter is patched again only when a
+	// light moves or changes, not each tick it flickers)
+	float steady = -1.0f;
+	float patchK() const { return steady >= 0.0f ? steady : k; }
 };
-const float GLOW_R = 150.0f;
 
 void glow(Sky& sky, std::vector<Glow> glows, bool wraps, const std::array<float, 3>& c) {
+	PROFILE_SCOPE("draw: lights patched");
 	if (sky.filter.images.empty() || sky.eff.size() != sky.share.size())
 		return;
 	Texture& tex = sky.filter.getTextureForFrame(0);
 	const bool fresh = !tex || sky.patchedGen != sky.filterGen;
-	if (fresh)
+	if (fresh) {
 		sky.patched.clear(); // (a new texture has no patches)
+		sky.patchedFor.clear();
+	}
 	// (what they are lit for: where, how bright, and the colour)
+	auto glowKeyOf = [](const Glow& g) {
+		return std::array<float, 7>{std::round(g.x / 2), std::round(g.y / 2), std::round(g.patchK() * 50), g.r, g.col[0], g.col[1], g.col[2]};
+	};
 	std::vector<float> key;
-	for (auto& g : glows)
-		key.insert(key.end(), {std::round(g.x / 2), std::round(g.y / 2), std::round(g.k * 50)});
+	for (auto& g : glows) {
+		auto k = glowKeyOf(g);
+		key.insert(key.end(), k.begin(), k.end());
+	}
 	key.insert(key.end(), {std::round(c[0] * 255), std::round(c[1] * 255), std::round(c[2] * 255)});
 	if (!fresh && key == sky.glowKey)
 		return;
@@ -627,20 +656,31 @@ void glow(Sky& sky, std::vector<Glow> glows, bool wraps, const std::array<float,
 	// (in a wrapping metaroom, its light shows over the seam, too)
 	if (wraps)
 		for (size_t i = 0, n = glows.size(); i < n; i++) {
-			glows.push_back({glows[i].x - sky.W, glows[i].y, glows[i].k});
-			glows.push_back({glows[i].x + sky.W, glows[i].y, glows[i].k});
+			Glow l = glows[i], r = glows[i];
+			l.x -= sky.W;
+			r.x += sky.W;
+			glows.push_back(l);
+			glows.push_back(r);
 		}
 	auto cellsOf = [&](const Glow& g) {
-		int x0 = std::max(0, (int)std::floor((g.x - GLOW_R) / CELL)), x1 = std::min(sky.mw - 1, (int)std::floor((g.x + GLOW_R) / CELL));
-		int y0 = std::max(0, (int)std::floor((g.y - GLOW_R) / CELL)), y1 = std::min(sky.mh - 1, (int)std::floor((g.y + GLOW_R) / CELL));
+		int x0 = std::max(0, (int)std::floor((g.x - g.r) / CELL)), x1 = std::min(sky.mw - 1, (int)std::floor((g.x + g.r) / CELL));
+		int y0 = std::max(0, (int)std::floor((g.y - g.r) / CELL)), y1 = std::min(sky.mh - 1, (int)std::floor((g.y + g.r) / CELL));
 		return Rect2i{x0, y0, x1 - x0 + 1, y1 - y0 + 1};
 	};
 	// a part of the texture made again: as the filter has it, with the
 	// light of every glow that reaches it
-	const std::array<float, 3> gold = {1.0f, 0.96f, 0.80f};
 	auto upload = [&](Rect2i r, bool lit) {
 		if (r.width <= 0 || r.height <= 0)
 			return;
+		// (only the lights reaching this part: with every light in the
+		// world, flickering braziers made each patch slow)
+		std::vector<const Glow*> near;
+		if (lit)
+			for (auto& g : glows) {
+				Rect2i c = cellsOf(g);
+				if (g.patchK() > 0.0f && c.x < r.right() && r.x < c.right() && c.y < r.bottom() && r.y < c.bottom())
+					near.push_back(&g);
+			}
 		Image part;
 		part.width = r.width;
 		part.height = r.height;
@@ -650,48 +690,295 @@ void glow(Sky& sky, std::vector<Glow> glows, bool wraps, const std::array<float,
 		for (int cy = r.y; cy < r.y + r.height; cy++)
 			for (int cx = r.x; cx < r.x + r.width; cx++, o += 4) {
 				const uint8_t* b = base.data.data() + (size_t(cy) * sky.mw + cx) * 4;
-				float light = 0.0f;
-				if (lit)
-					for (auto& g : glows) {
-						float dx = cx * CELL + CELL / 2.0f - g.x, dy = cy * CELL + CELL / 2.0f - g.y;
-						float d2 = (dx * dx + dy * dy) / (GLOW_R * GLOW_R);
-						if (d2 < 1.0f)
-							light = std::max(light, g.k * (1.0f - d2) * (1.0f - d2));
-					}
-				light *= 0.85f; // (never quite daylight, even at their middle)
-				for (int ch = 0; ch < 3; ch++) {
-					float v = b[ch] / 255.0f;
-					v = std::max(v, v + (gold[ch] - v) * light);
-					o[ch] = (uint8_t)std::lround(std::clamp(v, 0.0f, 1.0f) * 255);
+				float v[3];
+				for (int ch = 0; ch < 3; ch++)
+					v[ch] = b[ch] / 255.0f;
+				float out[3] = {v[0], v[1], v[2]};
+				for (const Glow* gp : near) {
+					const Glow& g = *gp;
+					float dx = cx * CELL + CELL / 2.0f - g.x, dy = cy * CELL + CELL / 2.0f - g.y;
+					float d2 = (dx * dx + dy * dy) / (g.r * g.r);
+					if (d2 >= 1.0f)
+						continue;
+					// (never quite daylight, even at its middle)
+					float light = 0.85f * g.patchK() * (1.0f - d2) * (1.0f - d2);
+					for (int ch = 0; ch < 3; ch++)
+						out[ch] = std::max(out[ch], v[ch] + (g.col[ch] - v[ch]) * light);
 				}
+				for (int ch = 0; ch < 3; ch++)
+					o[ch] = (uint8_t)std::lround(std::clamp(out[ch], 0.0f, 1.0f) * 255);
 				o[3] = 255;
 			}
+		if (static const bool watch = devenv("OPENC2E_WATCH_LIGHTS") != nullptr; watch && lit && world.worldtickcount % 200 == 0) {
+			int most = 0;
+			for (size_t i = 0; i < size_t(r.width) * r.height; i++)
+				for (int ch = 0; ch < 3; ch++) {
+					int cx = r.x + int(i % r.width), cy = r.y + int(i / r.width);
+					most = std::max(most, (int)part.data[i * 4 + ch] - (int)base.data[(size_t(cy) * sky.mw + cx) * 4 + ch]);
+				}
+			fmt::print("* Light patch {}x{} at cells {},{}: lifted by up to {}\n", r.width, r.height, r.x, r.y, most);
+		}
 		get_backend()->updateTexture(tex, r, part);
 	};
-	// where they were put back, then where they are now lit
-	for (auto& r : sky.patched)
-		upload(r, false);
-	sky.patched.clear();
+	// Only the lights that changed are made again (each tick the glow bugs
+	// and jellyfish move, and every patch made again cost a millisecond a
+	// tick): where a light was and is no longer, and where one is now that
+	// was not. Each is made from all the lights reaching it, so where it
+	// overlaps one left as it was, that one's light stays.
+	std::vector<Rect2i> now;
+	std::vector<std::array<float, 7>> nowFor;
 	for (auto& g : glows) {
 		Rect2i r = cellsOf(g);
-		if (r.width > 0 && r.height > 0 && g.k > 0.0f) {
-			upload(r, true);
-			sky.patched.push_back(r);
+		if (r.width > 0 && r.height > 0 && g.patchK() > 0.0f) {
+			now.push_back(r);
+			nowFor.push_back(glowKeyOf(g));
 		}
 	}
+	std::vector<bool> keptOld(sky.patchedFor.size(), false), keptNow(nowFor.size(), false);
+	for (size_t i = 0; i < nowFor.size(); i++)
+		for (size_t j = 0; j < sky.patchedFor.size(); j++)
+			if (!keptOld[j] && sky.patchedFor[j] == nowFor[i]) {
+				keptOld[j] = keptNow[i] = true;
+				break;
+			}
+	for (size_t j = 0; j < sky.patched.size(); j++)
+		if (!keptOld[j])
+			upload(sky.patched[j], true);
+	for (size_t i = 0; i < now.size(); i++)
+		if (!keptNow[i])
+			upload(now[i], true);
+	sky.patched.swap(now);
+	sky.patchedFor.swap(nowFor);
 	sky.patchedGen = sky.filterGen;
 }
 
-// the glowing creatures in this metaroom, as Glows for the filter whose
-// background begins top px below the metaroom's top and is H px tall
-std::vector<Glow> glowsIn(MetaRoom* m, const std::vector<std::pair<Agent*, float>>& all, float top, int H) {
-	std::vector<Glow> out;
-	for (auto& [a, k] : all) {
-		float x = a->x + a->getWidth() / 2.0f - m->x(), y = a->y + a->getHeight() / 2.0f - m->y() - top;
-		if (x < -GLOW_R || x > m->width() + GLOW_R || y < -GLOW_R || y > H + GLOW_R)
-			continue;
-		out.push_back({x, y, k});
+// how bright a sprite's frame is: the share of its picture that is bright
+// (light enough to give light), kept once worked out
+float frameBrightness(creaturesImage& img, unsigned int frame) {
+	static std::map<std::pair<std::string, unsigned int>, float> known;
+	auto key = std::make_pair(img.getName(), frame);
+	if (auto it = known.find(key); it != known.end())
+		return it->second;
+	float share = 0.0f;
+	if (frame < img.numframes()) {
+		Image rgb = ImageUtils::ToRGB24(img.getImageForFrame(frame));
+		size_t bright = 0, any = 0;
+		for (size_t i = 0; i + 2 < rgb.data.size(); i += 3) {
+			int r = rgb.data[i], g = rgb.data[i + 1], b = rgb.data[i + 2];
+			if (r + g + b == 0)
+				continue; // (see-through)
+			any++;
+			if (std::max({r, g, b}) > 215) // (bright in any colour: a flame's orange counts)
+				bright++;
+		}
+		share = any ? (float)bright / any : 0.0f;
 	}
+	known[key] = share;
+	return share;
+}
+
+// a flicker for something burning: 0.8 to 1, changing a few times a
+// second, each its own (by its id)
+float flicker(Agent* a) {
+	float t = world.worldtickcount * 0.7f + (float)(a->getUNID() % 97) * 1.3f;
+	return 0.9f + 0.06f * std::sin(t) + 0.04f * std::sin(t * 2.7f + 1.0f);
+}
+
+// a slow pulse, 0.6 to 1, over a few seconds (for living lights)
+float pulse(Agent* a, float period) {
+	float t = world.worldtickcount * 6.2832f / period + (float)(a->getUNID() % 89) * 0.7f;
+	return 0.8f + 0.2f * std::sin(t);
+}
+
+// the light an object gives now, if its kind gives any (see Glow);
+// the middle as its own unless given
+bool objectLight(Agent* a, Glow& g) {
+	if (a->family == 2 && a->genus == 18 && (a->species == 4 || a->species == 5)) { // glow bugs
+		g.halo = 0.75f;
+		g.haloR = 0.45f;
+		g.col = {0.82f, 1.0f, 0.55f};
+		g.r = 80.0f;
+		g.k = 0.85f * pulse(a, 40.0f);
+		g.steady = 0.7f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 3 && a->species == 10) { // braziers
+		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+		float b = sp && sp->getSprite() ? frameBrightness(*sp->getSprite(), sp->getCurrentSprite()) : 0.1f;
+		g.halo = 0.45f;
+		g.haloR = 0.5f;
+		g.col = {1.0f, 0.70f, 0.40f};
+		g.r = 150.0f;
+		g.k = std::min(1.0f, 0.7f + b * 3.0f) * flicker(a);
+		g.steady = 0.85f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 3 && a->species == 12) { // the lab's ceiling lamps: lit on odd poses
+		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+		if (!sp || sp->getPose() % 2 == 0)
+			return false;
+		g.halo = 0.35f;
+		g.haloR = 0.55f;
+		g.col = {0.92f, 0.95f, 1.0f};
+		g.r = 150.0f;
+		g.k = 0.85f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 3 && a->species == 14) { // the volcano's flame jet: frames 0-9 (10 is none)
+		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+		if (!sp || !sp->getSprite() || sp->getPose() >= 10)
+			return false;
+		// (as bright as this frame is next to the brightest of the burst)
+		float most = 0.0f;
+		const unsigned int first = sp->getCurrentSprite() - sp->getPose();
+		for (unsigned int f = 0; f < 10; f++)
+			most = std::max(most, frameBrightness(*sp->getSprite(), first + f));
+		float b = most > 0 ? frameBrightness(*sp->getSprite(), sp->getCurrentSprite()) / most : 0.0f;
+		g.halo = 0.65f;
+		g.haloR = 0.5f;
+		g.col = {1.0f, 0.62f, 0.30f};
+		g.r = 280.0f;
+		g.k = std::min(1.0f, 0.2f + b);
+		// (the jet rises from the bottom of its picture: its light from
+		// the lower third)
+		g.y = a->y + a->getHeight() * 0.7f;
+		return g.k > 0.02f;
+	}
+	if (a->family == 3 && a->genus == 8) { // teleporters, while they beam
+		// (the small ones: part 2 lit and part 1 sparking while in use;
+		// the big one shows it on its own picture, pose 1)
+		auto posed = [&](unsigned int id) {
+			auto* p = dynamic_cast<SpritePart*>(a->part(id));
+			return p && p->getPose() != 0;
+		};
+		if (!(a->species == 1 ? posed(0) : posed(1) || posed(2)))
+			return false;
+		g.halo = 0.55f;
+		g.haloR = 0.55f;
+		g.col = {0.68f, 0.86f, 1.0f};
+		g.r = 170.0f;
+		g.k = 1.0f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 1 && a->species == 21) { // a teleporter's sparkle, carrying a creature
+		g.halo = 0.55f;
+		g.haloR = 0.6f;
+		g.col = {0.68f, 0.86f, 1.0f};
+		g.r = 110.0f;
+		g.k = 0.9f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 19 && a->species == 8) { // jellyfish
+		g.halo = 0.45f;
+		g.haloR = 0.55f;
+		g.col = {0.60f, 0.85f, 1.0f};
+		g.r = 90.0f;
+		g.k = 0.6f * pulse(a, 60.0f);
+		g.steady = 0.5f;
+		return true;
+	}
+	if (a->family == 2 && a->genus == 25 && a->species == 16) { // the cave fungus's mushrooms, by how grown (pose 0-2)
+		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+		int grown = sp ? (int)std::min(2u, sp->getPose()) : 2;
+		g.halo = 0.45f;
+		g.haloR = 0.6f;
+		g.col = {0.55f, 1.0f, 0.85f};
+		g.r = 70.0f;
+		g.k = (0.25f + 0.15f * grown) * pulse(a, 80.0f);
+		g.steady = (0.25f + 0.15f * grown) * 0.8f;
+		return true;
+	}
+	return false;
+}
+
+// the objects giving light, in world terms (kept for the tick: the
+// filters of every view use them)
+const std::vector<std::pair<Agent*, Glow>>& objectLights() {
+	PROFILE_SCOPE("draw: object lights found");
+	static std::vector<std::pair<Agent*, Glow>> lights;
+	static unsigned int tick = ~0u;
+	static const bool off = devenv("OPENC2E_NO_OBJECT_LIGHT") != nullptr; // developer aid: as before
+	if (tick == world.worldtickcount || off)
+		return lights;
+	tick = world.worldtickcount;
+	lights.clear();
+	for (auto& p : world.agents) {
+		Agent* a = p.get();
+		if (!a || a->isDying() || a->family < 2 || a->family > 3)
+			continue;
+		Glow g{a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f, 0.0f};
+		if (objectLight(a, g) && g.k > 0.0f)
+			lights.push_back({a, g});
+	}
+	// developer aid: OPENC2E_WATCH_LIGHTS prints them every 200 ticks
+	// (=N: every N ticks)
+	static unsigned int lastWatch = 0;
+	static const unsigned int every = devenv("OPENC2E_WATCH_LIGHTS") ? std::max(1, std::atoi(devenv("OPENC2E_WATCH_LIGHTS"))) : 0;
+	if (every && tick - lastWatch >= every && (lastWatch = tick, fmt::print("* Lights: {} of {} agents\n", lights.size(), world.agents.size()), true))
+		for (auto& [a, g] : lights)
+			fmt::print("* Light {} {} {} at {:.0f},{:.0f} k {:.2f} r {:.0f}\n", (int)a->family, (int)a->genus, (int)a->species, g.x, g.y, g.k, g.r);
+	return lights;
+}
+
+// The halos: each light seen in the dark, a soft round glow of its colour
+// added over the view (the filter can only take the night's darkness away,
+// so a light in a room already lit showed nothing). As strong as the night
+// is dark: none by day.
+void drawHalos(RenderTarget* surface, const std::vector<Glow>& glows, int destx, int desty, int wrapW, float dark) {
+	static std::map<std::array<int, 3>, creaturesImage> images; // one for each colour
+	if (dark <= 0.01f)
+		return;
+	for (auto& g : glows) {
+		if (g.halo <= 0.0f || g.k <= 0.0f)
+			continue;
+		std::array<int, 3> key = {(int)std::lround(g.col[0] * 255), (int)std::lround(g.col[1] * 255), (int)std::lround(g.col[2] * 255)};
+		creaturesImage& img = images[key];
+		if (img.images.empty()) {
+			const int N = 64;
+			Image im;
+			im.width = im.height = N;
+			im.format = if_rgba32;
+			im.data = shared_array<uint8_t>(size_t(N) * N * 4);
+			for (int y = 0; y < N; y++)
+				for (int x = 0; x < N; x++) {
+					float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1;
+					float d2 = std::min(1.0f, dx * dx + dy * dy);
+					float a = (1 - d2) * (1 - d2) * (1 - d2); // (soft all the way to its edge)
+					uint8_t* o = im.data.data() + (size_t(y) * N + x) * 4;
+					o[0] = (uint8_t)key[0], o[1] = (uint8_t)key[1], o[2] = (uint8_t)key[2];
+					o[3] = (uint8_t)std::lround(a * 255);
+				}
+			img.images = {im};
+			img.textures.resize(1);
+		}
+		const float R = g.r * g.haloR;
+		RenderOptions opt;
+		opt.additive = true;
+		opt.smooth = true;
+		opt.alpha = (uint8_t)std::lround(std::clamp(g.halo * g.k * dark, 0.0f, 1.0f) * 255);
+		opt.override_drawsize = true;
+		opt.overridden_drawwidth = opt.overridden_drawheight = (int)(R * 2);
+		for (int pass = 0; pass < (wrapW ? 2 : 1); pass++)
+			surface->renderCreaturesImage(img, 0, destx + (int)(g.x - R) + pass * wrapW, desty + (int)(g.y - R), opt);
+	}
+}
+
+// the glowing creatures and lit objects in this metaroom, as Glows for the
+// filter whose background begins top px below the metaroom's top and is H
+// px tall
+std::vector<Glow> glowsIn(MetaRoom* m, const std::vector<std::pair<Agent*, float>>& creatures, float top, int H) {
+	std::vector<Glow> out;
+	auto add = [&](Glow g) {
+		g.x -= m->x();
+		g.y -= m->y() + top;
+		if (g.x < -g.r || g.x > m->width() + g.r || g.y < -g.r || g.y > H + g.r)
+			return;
+		out.push_back(g);
+	};
+	for (auto& [a, k] : creatures)
+		add(Glow{a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f, k});
+	for (auto& [a, g] : objectLights())
+		add(g);
 	return out;
 }
 
@@ -823,13 +1110,17 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 		if (redo || changed)
 			makeFilter(*under, c, nullptr, &sky);
 	}
-	// glowing creatures' light (see glow)
+	// glowing creatures' light (see glow), and the objects'
+	std::vector<Glow> glowsHere, glowsUnder;
 	{
 		static const bool off = devenv("OPENC2E_NO_GLOW_LIGHT") != nullptr; // developer aid: as before
 		auto all = off ? std::vector<std::pair<Agent*, float>>{} : Lightning::glowing();
-		glow(sky, glowsIn(m, all, 0.0f, sky.H), m->wraparound(), c);
-		if (under)
-			glow(*under, glowsIn(m, all, (float)m->height(), under->H), m->wraparound(), c);
+		glowsHere = glowsIn(m, all, 0.0f, sky.H);
+		glow(sky, glowsHere, m->wraparound(), c);
+		if (under) {
+			glowsUnder = glowsIn(m, all, (float)m->height(), under->H);
+			glow(*under, glowsUnder, m->wraparound(), c);
+		}
 	}
 
 	RenderOptions opt;
@@ -846,6 +1137,12 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 		for (int pass = 0; pass < (m->wraparound() ? 2 : 1); pass++)
 			surface->renderCreaturesImage(under->filter, 0, destx + pass * (int)m->width(), desty + (int)m->height(), opt);
 	}
+	// the lights' halos over it, as strong as the night is dark (night's
+	// colour is about a half darker, on average, than day's)
+	const float dark = std::clamp((3.0f - c[0] - c[1] - c[2]) / 3.0f / 0.55f, 0.0f, 1.0f);
+	const int wrapW = m->wraparound() ? (int)m->width() : 0;
+	drawHalos(surface, glowsHere, destx, desty, wrapW, dark);
+	drawHalos(surface, glowsUnder, destx, desty + (int)m->height(), wrapW, dark);
 }
 
 } // namespace SkyTint

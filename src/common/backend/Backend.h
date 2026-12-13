@@ -41,6 +41,7 @@ struct RenderOptions {
 	uint8_t alpha = 255;
 	bool mirror = false;
 	bool multiply = false; // multiply what is beneath by the texture's colour (a light filter)
+	bool additive = false; // add the texture's colour (times its alpha) to what is beneath (a light's halo)
 	bool smooth = false; // scale with linear filtering
 	float scale = 1.0;
 	bool override_drawsize = false;

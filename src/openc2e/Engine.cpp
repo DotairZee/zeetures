@@ -2386,7 +2386,14 @@ static void runDirector() {
 				for (auto& a : world.agents)
 					if (a && a->x + a->getWidth() >= x0 && a->x <= x1 && a->y + a->getHeight() >= y0 && a->y <= y1)
 						fmt::print("* Director near {} {} {} at {:.0f},{:.0f} {}x{} plane {} attr {} sprite {}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y,
-							a->getWidth(), a->getHeight(), a->getZOrder(), (int)a->attr, [&] { auto* sp = dynamic_cast<SpritePart*>(a->part(0)); return sp && sp->getSprite() ? sp->getSprite()->getName() : std::string("-"); }());
+							a->getWidth(), a->getHeight(), a->getZOrder(), (int)a->attr, [&] {
+							auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+							std::string out = sp && sp->getSprite() ? sp->getSprite()->getName() : std::string("-");
+							// (and each part's pose)
+							for (unsigned int id = 0; id < 8; id++)
+								if (auto* p = dynamic_cast<SpritePart*>(a->part(id)))
+									out += fmt::format(" p{}:{}", id, p->getPose());
+							return out; }());
 		} else if (cmd == "find") { // prints where each object of a kind is
 			int f, g, sp;
 			if (l >> f >> g >> sp)

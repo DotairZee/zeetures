@@ -890,6 +890,8 @@ Unticked, grendels and ettins are as the games made them. C2's own grendels and 
 
 A new world begins in spring. Outdoor light follows the day, and lamp-lit rooms, caves, and buildings keep their own.
 
+After dark, some things give light of their own: the glow bugs, the temple's braziers, the flickering lamps over the lab's pool, the volcano's flame as it bursts, the teleporters as they beam someone away, the jellyfish, and the cave fungus's mushrooms. A creature left glowing by lightning lights the dark round them as they go.
+
 ### What the seasons do
 
 - **Spring** is the breeding season, and bushes blossom.

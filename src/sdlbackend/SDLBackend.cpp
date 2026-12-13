@@ -754,7 +754,7 @@ void SDLRenderTarget::renderTexture(const Texture& tex_, Rect2i src, Rect2f dest
 	assert(tex);
 
 	SDL_SetTextureAlphaMod(tex, options.alpha);
-	SDL_SetTextureBlendMode(tex, options.multiply ? SDL_BLENDMODE_MOD : SDL_BLENDMODE_BLEND);
+	SDL_SetTextureBlendMode(tex, options.multiply ? SDL_BLENDMODE_MOD : options.additive ? SDL_BLENDMODE_ADD : SDL_BLENDMODE_BLEND);
 	if (options.smooth)
 		SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
 	SDL_FlipMode flip = options.mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
