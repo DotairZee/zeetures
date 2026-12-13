@@ -300,19 +300,19 @@ Invisible (Pointer toolbar) hides the hand from creatures, so that you can watch
 
 Type while a creature is near and press Return. Every creature that is awake within earshot hears: about 350 pixels to either side and 150 above or below, at actual size. Ctrl+R says the same thing again, and Speech History (Favourites toolbar) can repeat anything said lately.
 
-**Calling one creature by name.** Put the name you gave them in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and punctuation make no difference, and numbers are fine ("Bob2", "Norn 0285", "R2-D2", "O'Neil"). A name of a single letter is never recognised. One thing to watch:
+**Calling one creature by name.** Put the name you gave them in the [[Owner's Kit]] anywhere in the line, and only that creature is meant: the others in earshot leave the line alone. Capitals and punctuation make no difference, and numbers are fine ("Bob2," "Norn 0285," "R2-D2," "O'Neil"). A name of a single letter is never recognised. One thing to watch:
 
-- **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food", too. And while that creature is in earshot, every line with that word in it is taken as meant for them alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
+- **A name that is also one of the creatures' words,** such as Food or Egg, is recognised, but it still means that thing as well: "Food, come" is heard as the word "food," too. And while that creature is in earshot, every line with that word in it is taken as meant for them alone, so "eat food" said to the others reaches only the creature called Food. A name that is not one of their words, such as Friend, has neither problem.
 
 ### What they do
 
-- **They look when told to.** Say their name and a creature stops what they are doing, turns, and looks at the hand for a few seconds. Say "look" (once they know that word) with the hand at their face or with nothing next to the hand, and they look at the hand and keep looking for about twelve seconds, as a look at a thing holds (below). They do not need to know the word "hand" for this: "look hand", or "look" and a name of your own for the hand, works for a baby who has never heard either, and teaches them the name. Tickling or slapping them does not turn them round, so they know what they are being praised or punished for. Other talk leaves their eyes where they were: to a creature the hand is a thing like any other, which they look at when they choose to. Babies are the exception: spoken to, a baby turns to the hand, unless the hand is holding or pointing at something, or the baby is busy with a thing near them, which they keep watching.
+- **They look when told to.** Say their name and a creature stops what they are doing, turns, and looks at the hand for a few seconds. Say "look" (once they know that word) with the hand at their face or with nothing next to the hand, and they look at the hand and keep looking for about twelve seconds, as a look at a thing holds (below). They do not need to know the word "hand" for this: "look hand," or "look" and a name of your own for the hand, works for a baby who has never heard either, and teaches them the name. Tickling or slapping them does not turn them round, so they know what they are being praised or punished for. Other talk leaves their eyes where they were: to a creature the hand is a thing like any other, which they look at when they choose to. Babies are the exception: spoken to, a baby turns to the hand, unless the hand is holding or pointing at something, or the baby is busy with a thing near them, which they keep watching.
 - **They look at what you show them.** Say "look" with the hand holding or pointing at a thing, and they look at that: the thing drawn under the tip of the hand, when things are crowded together. With the hand at a creature's face, a thing behind them does not count as shown, unless the hand is holding it. **A look holds** for about twelve seconds, long enough to say its name a few times and praise them, unless pain, fear, hunger, or another strong need pulls them away. Saying the word for a thing a creature is already watching holds their eyes there in the same way.
-- **Wave to get their attention.** Wave the hand up and down, or back and forth, close to a creature's head (within about 100 pixels) for two and a half seconds, and their attention goes to the hand and stays there, over everything else: the creature's view shows the hand, and their head follows it. Wave around several at once and they all attend; it does not matter which creature is selected. Whatever they do with a thing, they do with the hand; what needs no thing goes on, so a creature who was walking carries on walking, its eyes on you. While their attention is on the hand, the words you say are about the hand, so it is an easy way to teach them the hand apart from everything else. It lasts until you say "look" with the hand on something else, or "look" and a thing they know the word for, or they fall asleep, or the hand or they go out of earshot; after that they attend to the hand only if they choose to. A line from you is meant for all the creatures you have waved at, as if you had called them by name: wave around a group and say "left", and the more obedient among them go. Their heads can only turn to the side they face, so one walking away from the hand cannot look back at it.
+- **Wave to get their attention.** Wave the hand up and down, or back and forth, close to a creature's head (within about 100 pixels) for two and a half seconds, and their attention goes to the hand and stays there, over everything else: the creature's view shows the hand, and their head follows it. Wave around several at once and they all attend; it does not matter which creature is selected. Whatever they do with a thing, they do with the hand; what needs no thing goes on, so a creature who was walking carries on walking, its eyes on you. While their attention is on the hand, the words you say are about the hand, so it is an easy way to teach them the hand apart from everything else. It lasts until you say "look" with the hand on something else, or "look" and a thing they know the word for, or they fall asleep, or the hand or they go out of earshot; after that they attend to the hand only if they choose to. A line from you is meant for all the creatures you have waved at, as if you had called them by name: wave around a group and say "left," and the more obedient among them go. Their heads can only turn to the side they face, so one walking away from the hand cannot look back at it.
 - **They watch the hand.** **Creatures' heads follow the hand** (File > Preferences > Creatures) has three choices. **Always** (the default): a creature with the hand near and in front of them angles their head up or down to look at it, as in Creatures 2. **Only when looking at the hand**: only a creature who is looking at the hand, or has been waved at, follows it with their head. **Never**: heads keep to their own poses. Not while the hand is invisible.
 - **They answer.** The nearest two, or whomever you named, say your last word back: in their own tongue until they have learned it, and as the word itself once they have. Babies answer in their own tongue, unless they say their first words (below). Where you said nothing they could know, they babble.
 - **They understand names.** Say a creature's name, and only that creature is meant. Every creature has a name; change it in the [[Owner's Kit]].
-- **They look at what you name.** Say the name of a kind of thing they know the word for ("food", "toy", "lift"), and they look at the nearest.
+- **They look at what you name.** Say the name of a kind of thing they know the word for ("food," "toy," "lift"), and they look at the nearest.
 
 ### Their own tongue
 
@@ -322,12 +322,12 @@ Creatures are born knowing no words. Until they learn yours they speak Nornish, 
 
 Two choices in File > Preferences > Creatures, under Talking. The first is off unless you tick it, the second on unless you untick it.
 
-- **Babies say their first words.** A baby that has learned the word for what they want to say says just that word: "food!", "tired", "hand". The rest of the time they cry and babble as before, and when they are hurt or upset they still cry more often than not. They also say a learned word back to you and to a teaching machine.
+- **Babies say their first words.** A baby that has learned the word for what they want to say says just that word: "food!" "tired," "hand." The rest of the time they cry and babble as before, and when they are hurt or upset they still cry more often than not. They also say a learned word back to you and to a teaching machine.
 - **Words come out a little wrong while being learned.** Heard a few times, a word comes out as its start run into the creature's own tongue ("han-nah-do"); nearly learned, as the word a little off, with W for R and Th for S as Creatures 1's young said them ("wetht" for rest), or one sound slipped ("hanb"); learned, right. Each creature keeps their own slip for a word. Without it, a word stays in the creature's own tongue until it is learned.
 
 ### Talking to themselves
 
-Children, and now and then adolescents, say to themselves what they are setting about: "push toy...", "get...". It is how the young learn to steer what they do, and they grow out of it. Others hear it, as they hear any talk.
+Children, and now and then adolescents, say to themselves what they are setting about: "push toy...," "get..." It is how the young learn to steer what they do, and they grow out of it. Others hear it, as they hear any talk.
 
 ### How words are learned
 
@@ -345,7 +345,7 @@ The [[Mind Kit]]'s Words page lists what the selected creature knows, and what t
 
 ### Telling them what to do
 
-The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right, eat,** and **hit**. Use one alone, or with the name of a thing: "push toy", "get food", "come". On its own, "come" means to the hand.
+The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right, eat,** and **hit**. Use one alone, or with the name of a thing: "push toy," "get food," "come." On its own, "come" means to the hand.
 
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 
@@ -357,9 +357,9 @@ A verb is a suggestion, not an order. Whether a creature does it depends on:
 
 ### Answering them
 
-When a creature says what they need ("hungry", "tired"), or tells you what for when you ask "why", answer within about fifteen seconds by starting with **then**: "then eat food", "then rest". It is still a suggestion, but one they asked for.
+When a creature says what they need ("hungry," "tired"), or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 
-- **They weigh it more** than the same words said without "then".
+- **They weigh it more** than the same words said without "then."
 - **They take it as advice.** They come to expect that doing it will ease the need they spoke of, as they would from watching another creature do it: the young most, and those quick to learn by watching more than those slow to.
 - **Trying it settles it.** If they eat and their hunger eases, the lesson holds. Bad advice ("then hit food") goes once they have tried it and found it does nothing. Advice they never get to try fades by itself, by half every five minutes or so.
 - **They show they understood.** Taking your advice, a child or adolescent says the plan to themselves as they set about it ("eat fruit..."). When the need eases, any creature old enough to talk says so: "yum!" after a meal, or "yes" and what helped ("yes rest!"; a child just "yes!").
@@ -385,7 +385,7 @@ If you are showing nothing and have not touched them lately, a creature takes th
 ### What they do with it
 
 - They use your name for the thing from then on, in place of the game's word.
-- They look at the thing when you say it, and it works with verbs: "push zorb", "come mummy".
+- They look at the thing when you say it, and it works with verbs: "push zorb," "come mummy."
 - They teach each other: whoever hears the name can learn it, and family learn it twice as fast.
 
 ### Good to know
@@ -410,7 +410,7 @@ A creature takes a name of a thing to mean the kind of thing in view when they h
 - **Naming what they are already looking at teaches most:** about two and a half times as much as an ordinary hearing, up to the most one hearing can teach (see [[Talking to creatures]]). Showing them something teaches half again as much.
 - **Heard with nothing in view,** a word teaches its sound but not its sense, and only a third as much. A creature may come to know a word's sound without knowing what it means.
 - **A guess can be wrong.** Say "toy" while pointing at a plant, and they take "toy" for a plant. Hearing the word again with the right thing makes them unsure, and then they change their mind.
-- **Unsure, they say so:** "toy?". The [[Mind Kit]]'s Words page lists what they have mixed up and what they are unsure of.
+- **Unsure, they say so:** "toy?" The [[Mind Kit]]'s Words page lists what they have mixed up and what they are unsure of.
 - **A new word for a thing they already have a word for** is often taken to be for something else. The more words they know, the more often.
 - **Verbs and feelings** teach most when heard while doing or feeling them: "eat" while eating, "hungry" while hungry.
 - **Teaching machines** show the thing, so their nouns are never mistaken.
@@ -420,7 +420,7 @@ A creature takes a name of a thing to mean the kind of thing in view when they h
 How long their phrases are depends on how many words they know, and their age sets the most:
 
 - **Fewer than 12 words known:** one word at a time.
-- **12 or more:** two ("want food", "push toy").
+- **12 or more:** two ("want food," "push toy").
 - **25 or more:** three.
 - **40 or more:** four.
 
@@ -428,7 +428,7 @@ Age sets the most: babies only babble, children say at most two words, adolescen
 
 - **Each verb is learned on its own.** A verb joins other words only once the creature has heard or said it three times. Until then they say just the one word that matters.
 - **They understand before they can speak.** A word half learned is understood when you say it, though the creature cannot say it yet.
-- **Puzzled, they show it.** If they understood none of what you said, the nearest answer "?". That is not "no": they did not understand, rather than not wanting to.
+- **Puzzled, they show it.** If they understood none of what you said, the nearest answer "?" That is not "no": they did not understand, rather than not wanting to.
 
 ### Who teaches whom
 
@@ -445,7 +445,7 @@ With **Words can be forgotten** ticked (it is, unless you untick it):
 - **Saying a word again straight away teaches little more** (about a third). Hearing it again after a pause settles it, and a pause of ten minutes or more settles it twice as much.
 - **Sleep settles** the words heard since they last slept, as they dream (see [[Sleep and rest]]): a full night's sleep settles them all, a sleep cut short only some. Short dozes do not count.
 - **Saying a word themselves** is good practice, too.
-- **A settled word is kept for life.** The Mind Kit lists them as "Kept for life".
+- **A settled word is kept for life.** The Mind Kit lists them as "Kept for life."
 - **A forgotten word comes back quickly:** each hearing teaches it two and a half times as much as a new word.
 
 Untick it, and nothing fades; what was settled stays settled either way.
@@ -1286,7 +1286,7 @@ Everything they have tried, kind by kind: what they expect from each action, aga
 
 ### Genes
 
-Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...", for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
+Their mind's own inherited settings: teal for how fast they learn, how decisive and how patient they are, and how much they wander; violet, under "Quick to learn...," for how readily they learn what hurts, what feeds them, what leaves them gasping under water, and what others' company does to them. Rest the pointer on a bar for the needs behind it. 50% is average. See [[Temperament]].
 
 ### Places
 
@@ -1308,7 +1308,7 @@ Every living creature in a row. Click a heading to sort by it. Click a row to se
 
 - **Show Norns, Grendels, Ettins:** untick a species to leave it out of the list. The numbers say how many of each there are.
 - **Columns...** (or right-click a heading) picks what the list shows. At first: sex, species, life stage, age, where, health, ailment, and pregnancy. **Ailment** names an illness, and also starvation or dehydration when hunger or thirst is full, and drowning as soon as suffocation reaches a fifth, so a drowning creature stands out before it is too late. You can add what they are doing, whether they are awake, their weakest organ, what they are immune to, their generation, parents, children, words known, mood, their strongest need, and any need on its own (hunger, sleepiness, stress, and the rest). **The usual columns** puts the first set back.
-- **Illness** names what they are ill with, in orange, or says "well". A grendel's row says which germs they carry.
+- **Illness** names what they are ill with, in orange, or says "well." A grendel's row says which germs they carry.
 - **Life stage and Age** sort differently. Each creature grows up at their own pace, so two creatures the same age in days can be at different stages.
 - The species and columns you choose are kept with the world.
 
@@ -1320,7 +1320,7 @@ An alarm watches a chemical in one creature, or in any, and tells you when it go
 - **When it goes off,** a note appears over the world for ten seconds, with a button to go there. It goes off again only once the chemical has come back.
 - Alarms are checked while the kit is closed, and kept for next time. The page also lists those that have gone off.
 
-Good ones to have: "any creature, Hunger, above 200", and "any creature, Pain, above 150".
+Good ones to have: "any creature, Hunger, above 200," and "any creature, Pain, above 150."
 
 ## Agent Injector
 

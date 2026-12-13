@@ -1152,7 +1152,7 @@ void WordsPage(oldCreature* c) {
 				int kind = Language::kindOfType(type);
 				std::string thing = kind >= 0 && (size_t)(16 + kind) < engine.wordlist.size() ? word(16 + kind) : std::string();
 				bool knows = Language::itemNameMeans(c, name) == type;
-				ImGui::BulletText("%s", fmt::format("\"{}\", a kind of {}{}", name, thing.empty() ? "thing" : thing,
+				ImGui::BulletText("%s", fmt::format("\"{},\" a kind of {}{}", name, thing.empty() ? "thing" : thing,
 											 knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
 			}
 		if (!anyItem)

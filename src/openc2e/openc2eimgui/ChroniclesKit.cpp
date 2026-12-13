@@ -70,7 +70,7 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 		case storyEntry::childHatched:
 			return fmt::format("Their child {} hatched.", other);
 		case storyEntry::firstWord:
-			return fmt::format("Learned a first word: \"{}\".", e.detail);
+			return fmt::format("Learned a first word: \"{}.\"", e.detail);
 		case storyEntry::words:
 			return fmt::format("Knew {} words.", e.detail);
 		case storyEntry::allWords:

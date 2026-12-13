@@ -7,7 +7,7 @@
 * needs: a setting the tip depends on (baby-words, weather,
 *   personalities, object-tooltips, organ-harm, strange-lightning): while it
 *   is off, the tip says where to turn it on;
-* new: the version that brought it ("0.62"): shown first, and marked "New",
+* new: the version that brought it ("0.62"): shown first, and marked "New,"
 *   for that version and the next.
 * The game's own secrets here are only those the help already tells.
 t01 | Right-click a thing or a creature to pick it up, and right-click again to put it down. Move the mouse as you let go to throw it. | The hand
@@ -22,7 +22,7 @@ t08 | Rest the pointer on nearly anything in a kit and it explains itself. Press
 t09 | Press Follow on the toolbar to keep the selected creature in view, and Next to go to the next creature. | Looking round the world
 t10 | Wondering what a creature wants? The Mind Kit's Feelings page says what is pushing them most, in words. | What creatures need | mind:Feelings
 t11 | Drop food on an unconscious creature, one with stars round their head, and it is eaten for them. That can bring a starving creature round. | The hand
-t12 | When a creature says they are "hungry" or "tired", answer within about fifteen seconds, starting with "then": "then eat food", "then rest". They weigh that more than the same words without "then". | Talking to creatures
+t12 | When a creature says they are "hungry" or "tired," answer within about fifteen seconds, starting with "then": "then eat food," "then rest." They weigh that more than the same words without "then." | Talking to creatures
 t13 | Germs live in dark caves, and light kills them. Carry an ill creature out of the cave they caught it in. | Illness and medicine | health:Fitness
 t14 | Give a creature a name in the Owner's Kit, then use it when you speak: only that creature is meant, and they listen a little better. | Owner's Kit | owners:Registration
 s01 | A norn that kisses the Stone of Ancient Knowledge knows every word at once. The Agent Injector can add one, and it goes to its own spot. | Talking to creatures
@@ -35,10 +35,10 @@ s02 | The gene splicer in the gene lab makes one egg from two creatures in its p
 t20 | Talk with a young creature, not only at them: say something, then give them time to answer. A conversation counts three times as much toward their growing brain. | How the brain grows
 t21 | Tickle a creature within a few seconds of doing as they were told, and they will listen again. Left unpraised, they heed you less and less. | Talking to creatures
 t22 | Press Space to pause the world, and again to play. You can still look about, open kits, and read while it is stopped. | Keys and mouse
-t23 | Set an alarm in the Observation Kit, such as "any creature, Hunger, above 200". Alarms are checked even while the kit is closed. | Observation Kit | observation:Alarms
+t23 | Set an alarm in the Observation Kit, such as "any creature, Hunger, above 200." Alarms are checked even while the kit is closed. | Observation Kit | observation:Alarms
 t24 | Volcanic fruit, from the ember-red bushes by the volcano, clears heavy metals and soothes pain at once. Creatures who learn the cure bring it to others in pain. | Radiation and heavy metals | health:Doctor
 s03 | The Metamorph Device in the splicer room turns the creature in its cabin into one of the opposite sex, made from their own genome. Only the hand can work it. | Getting about, and new places
-t25 | Tick "Babies say their first words" in File > Preferences > Creatures, and a baby that has learned the word for what they want says just that word: "food!", "tired". | Talking to creatures |  | baby-words
+t25 | Tick "Babies say their first words" in File > Preferences > Creatures, and a baby that has learned the word for what they want says just that word: "food!" "tired." | Talking to creatures |  | baby-words
 t26 | Harm takes liking away three times as fast as help builds it, and leaves fear. A kiss, a tickle, or food or a toy brought all build liking. | Relationships
 t27 | Click a notice on the status bar to go to that egg, creature, or gravestone. Right-click one to dismiss it or open the life log. | The status bar and notices
 t28 | Each fruit bush follows the season: dewberries in spring, sunplums in summer, emberpears in autumn, and frostnuts in winter. | Plants
@@ -47,7 +47,7 @@ s04 | There is a path behind the waterfall west of the incubator's pond, and a p
 t30 | Only sleep keeps what a young brain has built. A young creature that goes too long without sleep loses some of what they learned since they last slept. | How the brain grows
 t31 | Cough syrup, fever drops, and painkiller from the Health Kit's Doctor page ease symptoms for a few minutes, but none of them cures. The illness runs its course either way. | Illness and medicine | health:Doctor
 t32 | To teach a creature to use a dispenser, say "push" while they stand beside one, and tickle them when they do. | Food and hunger
-t33 | Teach a word of your own: rest the pointer on a thing, or hold it, and type a new name for it a few times. Then use it with verbs, as in "push zorb". | Names of your own | mind:Words
+t33 | Teach a word of your own: rest the pointer on a thing, or hold it, and type a new name for it a few times. Then use it with verbs, as in "push zorb." | Names of your own | mind:Words
 t34 | Eggs hatch wherever they lie, as long as they are on dry land. "Find eggs in world" in the Hatchery goes from one to the next. | Breeding and eggs
 s05 | The throne statue in the west cave calms everyone about it, and heals those close by. | Getting about, and new places
 t35 | Curious what a thing does to creatures? On the Ecology Kit's Analyse page, click Choose an object, then click the object in the world. | Ecology Kit | ecology:Analyse

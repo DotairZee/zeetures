@@ -885,7 +885,7 @@ static bool s_set_aside_was_paused = false;
 			ImGui::Spacing();
 			ImGui::TextWrapped("Their breed's files may be missing or damaged: a breed pack removed, perhaps. The rest of the world is here.");
 		} else {
-			ImGui::TextWrapped("Zeetures could not read the saved game of \"%s\".", engine.currentworld.c_str());
+			ImGui::TextWrapped("Zeetures could not read the saved game of \"%s.\"", engine.currentworld.c_str());
 			ImGui::Spacing();
 			ImGui::TextWrapped("It may be damaged, or have been saved by a newer version of Zeetures. The world has started again from its original map.");
 		}
@@ -2768,7 +2768,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Words come out a little wrong while being learned", &tries))
 					setWordAttempts(tries);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb\", with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in the creature's own sounds until learned.");
+					ImGuiUtils::SetTooltip("A word heard a few times comes out as its start run into the creature's own sounds (\"han-nah-do\"),\nthen nearly right (\"hanb,\" with W for R and Th for S, as in Creatures 1), then right once learned.\nUntick for words that stay in the creature's own sounds until learned.");
 			}
 			// the language system (creatures/Language.h; owner, 2026-11-25,
 			// an experimental option at first; 2026-12-12: the only way
