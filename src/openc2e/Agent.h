@@ -148,6 +148,10 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	// attr
 	unsigned int attr;
+	// the attributes it had when its running event script (not its timer)
+	// began: what a world save keeps if it is saved in the middle of that
+	// script (WorldSave.cpp, savedAttr), which will not run on after a load
+	unsigned int attrBeforeScript = 0;
 	// values which are always the same
 	bool carryable() { return attr & 1; }
 	// the hand may pick it up: C2's attribute 2, or a fixed object freed by

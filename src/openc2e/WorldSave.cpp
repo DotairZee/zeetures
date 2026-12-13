@@ -178,6 +178,17 @@ static bool isBusy(Agent* a) {
 	return a->vm && a->vm->currentscript && a->vm->currentscript->scrp != 9;
 }
 
+// its attributes as they were before the script it is in the middle of:
+// one that takes some away while it runs and gives them back at its end
+// kept them for good. The cactus seed launchers (2 9 1, 2 9 23) are not
+// carryable, nor taken by the hand, while they fire (attribute 192, 199
+// again after the last seed); a world saved during a volley left one that
+// nothing could pick up again (owner, 2026-12-13: "that seed shooter is
+// actually stuck ... I cannot pick it up")
+static unsigned int savedAttr(Agent* a) {
+	return isBusy(a) ? a->attrBeforeScript : a->attr;
+}
+
 static void savePart(std::ostream& out, CompoundPart* cp) {
 	SpritePart* p = dynamic_cast<SpritePart*>(cp);
 	if (!p || !p->getSprite())
@@ -198,7 +209,7 @@ static void writeObjectBody(std::ostream& out, Agent* ag, std::map<Agent*, int>&
 		out << "plane " << (int)ag->zorder << "\n";
 		out << fmt::format("pos {} {}\n", ag->x, ag->y);
 		out << fmt::format("vel {} {}\n", ag->velx, ag->vely);
-		out << "attr " << ag->attr << "\n";
+		out << "attr " << savedAttr(ag) << "\n";
 		out << "actv " << ag->actv << "\n";
 		out << "clac " << ag->clac[0] << " " << ag->clac[1] << " " << ag->clac[2] << " " << ag->clik << "\n";
 		out << "timer " << ag->timerrate << " " << (ag->timerrate ? ag->getTimerPhase() : 0) << "\n";
@@ -967,7 +978,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 			}
 			out << "classifier " << (int)a->family << " " << (int)a->genus << " " << a->species << "\n";
 			out << "sprite " << sp->getSprite()->getName() << " " << sp->getFirstImg() << " " << sp->getPose() << "\n";
-			out << "attr " << a->attr << "\n";
+			out << "attr " << savedAttr(a.get()) << "\n";
 			out << "timer " << a->timerrate << "\n";
 			out << "pos " << a->x << " " << a->y << "\n";
 			for (int i = 0; i < 100; i++) {

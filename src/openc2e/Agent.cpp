@@ -472,7 +472,13 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 			vm = world.getVM(this);
 		}
 
+		// (what it was like before this script, unless it cuts short another
+		// event script, which began with the attributes to keep)
+		const bool wasBusy = vm->currentscript && vm->currentscript->scrp != 9;
+		const unsigned int attrBefore = attr;
 		bool fired = vm->fireScript(s, event == 9, from);
+		if (fired && event != 9 && !wasBusy)
+			attrBeforeScript = attrBefore;
 		// developer aid: OPENC2E_TIMER_STATS=N prints, N ticks into the session, each
 		// kind's timer rate and how many of its timer events ran or were
 		// skipped because the last run had not finished
