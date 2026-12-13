@@ -8,6 +8,8 @@
 #include "Profile.h"
 #include "Map.h"
 #include "Room.h"
+#include "Agent.h"
+#include "creatures/Lightning.h"
 #include "common/backend/Backend.h"
 #include <cstdio>
 #include <cstdlib>
@@ -66,6 +68,12 @@ struct Sky {
 	unsigned int litGen = 0; // bumped whenever lit or share changes
 	std::vector<float> eff;
 	std::array<long, 6> effKey{};
+	// glowing creatures' light (see glow): the filter made afresh (its
+	// texture then made again from the picture, without the patches),
+	// where the texture is patched now, and what for
+	unsigned int filterGen = 0, patchedGen = ~0u;
+	std::vector<Rect2i> patched;
+	std::vector<float> glowKey;
 };
 std::map<std::string, Sky> s_skies;
 const int CELL = 8;
@@ -577,8 +585,114 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 	sky.filter.images = {out};
 	sky.filter.textures.clear();
 	sky.filter.textures.resize(1);
+	sky.filterGen++;
 	for (int ch = 0; ch < 3; ch++)
 		sky.shown[ch] = c[ch];
+}
+
+// Glowing creatures light the dark round them (owner, 2026-12-12: "emit
+// light in real-time as they walk around ... outside at night"). Each
+// frame the filter's texture is patched only round each glowing creature:
+// a pool of pale gold light about GLOW_R px across from their middle, as a
+// lamp-lit room's but moving with them, put back as it was where they have
+// gone. The filter's picture itself is never changed, so a filter made
+// afresh starts without them. A glow fades over its last 30 seconds.
+struct Glow {
+	float x, y, k; // the middle, in the background's pixels from its corner; how bright
+};
+const float GLOW_R = 150.0f;
+
+void glow(Sky& sky, std::vector<Glow> glows, bool wraps, const std::array<float, 3>& c) {
+	if (sky.filter.images.empty() || sky.eff.size() != sky.share.size())
+		return;
+	Texture& tex = sky.filter.getTextureForFrame(0);
+	const bool fresh = !tex || sky.patchedGen != sky.filterGen;
+	if (fresh)
+		sky.patched.clear(); // (a new texture has no patches)
+	// (what they are lit for: where, how bright, and the colour)
+	std::vector<float> key;
+	for (auto& g : glows)
+		key.insert(key.end(), {std::round(g.x / 2), std::round(g.y / 2), std::round(g.k * 50)});
+	key.insert(key.end(), {std::round(c[0] * 255), std::round(c[1] * 255), std::round(c[2] * 255)});
+	if (!fresh && key == sky.glowKey)
+		return;
+	sky.glowKey = key;
+	if (glows.empty() && sky.patched.empty()) {
+		sky.patchedGen = sky.filterGen;
+		return;
+	}
+	if (!tex)
+		tex = get_backend()->createTextureFromImage(sky.filter.getImageForFrame(0));
+	const Image& base = sky.filter.getImageForFrame(0);
+	// (in a wrapping metaroom, its light shows over the seam, too)
+	if (wraps)
+		for (size_t i = 0, n = glows.size(); i < n; i++) {
+			glows.push_back({glows[i].x - sky.W, glows[i].y, glows[i].k});
+			glows.push_back({glows[i].x + sky.W, glows[i].y, glows[i].k});
+		}
+	auto cellsOf = [&](const Glow& g) {
+		int x0 = std::max(0, (int)std::floor((g.x - GLOW_R) / CELL)), x1 = std::min(sky.mw - 1, (int)std::floor((g.x + GLOW_R) / CELL));
+		int y0 = std::max(0, (int)std::floor((g.y - GLOW_R) / CELL)), y1 = std::min(sky.mh - 1, (int)std::floor((g.y + GLOW_R) / CELL));
+		return Rect2i{x0, y0, x1 - x0 + 1, y1 - y0 + 1};
+	};
+	// a part of the texture made again: as the filter has it, with the
+	// light of every glow that reaches it
+	const std::array<float, 3> gold = {1.0f, 0.96f, 0.80f};
+	auto upload = [&](Rect2i r, bool lit) {
+		if (r.width <= 0 || r.height <= 0)
+			return;
+		Image part;
+		part.width = r.width;
+		part.height = r.height;
+		part.format = if_rgba32;
+		part.data = shared_array<uint8_t>(size_t(r.width) * r.height * 4);
+		uint8_t* o = part.data.data();
+		for (int cy = r.y; cy < r.y + r.height; cy++)
+			for (int cx = r.x; cx < r.x + r.width; cx++, o += 4) {
+				const uint8_t* b = base.data.data() + (size_t(cy) * sky.mw + cx) * 4;
+				float light = 0.0f;
+				if (lit)
+					for (auto& g : glows) {
+						float dx = cx * CELL + CELL / 2.0f - g.x, dy = cy * CELL + CELL / 2.0f - g.y;
+						float d2 = (dx * dx + dy * dy) / (GLOW_R * GLOW_R);
+						if (d2 < 1.0f)
+							light = std::max(light, g.k * (1.0f - d2) * (1.0f - d2));
+					}
+				light *= 0.85f; // (never quite daylight, even at their middle)
+				for (int ch = 0; ch < 3; ch++) {
+					float v = b[ch] / 255.0f;
+					v = std::max(v, v + (gold[ch] - v) * light);
+					o[ch] = (uint8_t)std::lround(std::clamp(v, 0.0f, 1.0f) * 255);
+				}
+				o[3] = 255;
+			}
+		get_backend()->updateTexture(tex, r, part);
+	};
+	// where they were put back, then where they are now lit
+	for (auto& r : sky.patched)
+		upload(r, false);
+	sky.patched.clear();
+	for (auto& g : glows) {
+		Rect2i r = cellsOf(g);
+		if (r.width > 0 && r.height > 0 && g.k > 0.0f) {
+			upload(r, true);
+			sky.patched.push_back(r);
+		}
+	}
+	sky.patchedGen = sky.filterGen;
+}
+
+// the glowing creatures in this metaroom, as Glows for the filter whose
+// background begins top px below the metaroom's top and is H px tall
+std::vector<Glow> glowsIn(MetaRoom* m, const std::vector<std::pair<Agent*, float>>& all, float top, int H) {
+	std::vector<Glow> out;
+	for (auto& [a, k] : all) {
+		float x = a->x + a->getWidth() / 2.0f - m->x(), y = a->y + a->getHeight() / 2.0f - m->y() - top;
+		if (x < -GLOW_R || x > m->width() + GLOW_R || y < -GLOW_R || y > H + GLOW_R)
+			continue;
+		out.push_back({x, y, k});
+	}
+	return out;
 }
 
 } // namespace
@@ -708,6 +822,14 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 				redo = true;
 		if (redo || changed)
 			makeFilter(*under, c, nullptr, &sky);
+	}
+	// glowing creatures' light (see glow)
+	{
+		static const bool off = devenv("OPENC2E_NO_GLOW_LIGHT") != nullptr; // developer aid: as before
+		auto all = off ? std::vector<std::pair<Agent*, float>>{} : Lightning::glowing();
+		glow(sky, glowsIn(m, all, 0.0f, sky.H), m->wraparound(), c);
+		if (under)
+			glow(*under, glowsIn(m, all, (float)m->height(), under->H), m->wraparound(), c);
 	}
 
 	RenderOptions opt;

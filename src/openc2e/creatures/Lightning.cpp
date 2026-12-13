@@ -1218,6 +1218,22 @@ Look lookOf(Agent* creature) {
 	return s ? lookNow(*s) : NONE;
 }
 
+std::vector<std::pair<Agent*, float>> glowing() {
+	std::vector<std::pair<Agent*, float>> out;
+	if (s_struck.empty() || !world.history)
+		return out;
+	for (auto& [mon, s] : s_struck) {
+		if (lookNow(s) != GLOWING || !world.history->hasMoniker(mon))
+			continue;
+		Agent* body = world.history->getMoniker(mon).owner.get();
+		if (!body || body->isDying())
+			continue;
+		const Timer& t = s.timed[GLOW];
+		out.push_back({body, t.span ? 1.0f : std::clamp(t.left / 300.0f, 0.0f, 1.0f)});
+	}
+	return out;
+}
+
 float sizeFactor(Agent* creature) {
 	const Struck* s = find(creature);
 	return on(s, SIZE) ? s->size : 1.0f;
@@ -1374,7 +1390,7 @@ const std::vector<EffectInfo>& catalogue() {
 		{"insight", "Insight", "Every word they had half learned is suddenly understood.", K::INSTANT, 0},
 		// last a while
 		{"scorched", "Scorched", "Frizzled and sooty from the strike; only their look.", K::TIMED, DURATION[SCORCH]},
-		{"glowing", "Glowing", "Glows pale and bright; only their look.", K::TIMED, DURATION[GLOW]},
+		{"glowing", "Glowing", "Glows pale and bright, and lights the dark round them at night; only their look.", K::TIMED, DURATION[GLOW]},
 		{"charged", "Charged", "Full of static: creatures that come close get small shocks.", K::TIMED, DURATION[CHARGE]},
 		{"machines", "Machine-mad", "Drawn to machines and anything electric.", K::TIMED, DURATION[ELECTRO]},
 		{"fast", "Quick-footed", "Walks twice as fast.", K::TIMED, DURATION[FAST]},

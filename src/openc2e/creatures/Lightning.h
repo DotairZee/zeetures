@@ -5,6 +5,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <utility>
 
 class Agent;
 class oldCreature;
@@ -38,6 +39,9 @@ void tick(); // each world tick
 // what other parts of the game ask
 enum Look { NONE, SCORCHED, GLOWING, PALLID };
 Look lookOf(Agent* creature); // its body's colour (SkeletalCreature::skeletonInit)
+// the creatures glowing now, each with how brightly: 1, fading to 0 over
+// the glow's last 30 seconds (their light at night: SkyTint.h)
+std::vector<std::pair<Agent*, float>> glowing();
 float sizeFactor(Agent* creature); // drawn bigger or smaller (1: as usual)
 float paceFactor(Agent* creature); // walks faster or slower (1: as usual)
 float pitchFactor(Agent* creature); // its voice higher or lower (1: as usual)
