@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1188 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1190 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 12 December 2026
+- [Unreleased](#unreleased): 4 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,22 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Help: doozers teach the names of things
+
+[`1619a5b3`](https://github.com/DotairZee/zeetures/commit/1619a5b34d25dd2467e1b61e8a63d99e86853f02)
+
+#### Doozers: an empty place on a board says and teaches nothing
+
+[`4070f96c`](https://github.com/DotairZee/zeetures/commit/4070f96cb770a05655411c5fa31ff23ac0f8d5a3)
+
+C2's doozers make a hidden board of 35 words and pick a place from 0 to 35,
+so one time in 36 the place was empty: the bubble was blank and the
+creatures nearby heard word 0, "stay", which no teaching machine shows. A
+playtester saw the blank bubble and then heard her norn say "thtay". In
+eight Home runs the doozers taught 708 times, 27 of them "stay" from an
+empty place. A board's empty place now says nothing and teaches nothing;
+its filled places teach as before.
 
 #### Help: waving and their own tongue, rewritten by a playtester
 
