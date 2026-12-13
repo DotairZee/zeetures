@@ -10,6 +10,7 @@
 #include "Room.h"
 #include "Agent.h"
 #include "creatures/Lightning.h"
+#include "creatures/CreatureSpeech.h"
 #include "CompoundAgent.h"
 #include "SpritePart.h"
 #include "common/backend/Backend.h"
@@ -970,6 +971,8 @@ void drawHalos(RenderTarget* surface, const std::vector<Glow>& glows, int destx,
 // px tall
 std::vector<Glow> glowsIn(MetaRoom* m, const std::vector<std::pair<Agent*, float>>& creatures, float top, int H) {
 	std::vector<Glow> out;
+	if (!lightsOn())
+		return out; // (none: the patches made before are put back)
 	auto add = [&](Glow g) {
 		g.x -= m->x();
 		g.y -= m->y() + top;
@@ -985,6 +988,14 @@ std::vector<Glow> glowsIn(MetaRoom* m, const std::vector<std::pair<Agent*, float
 }
 
 } // namespace
+
+bool lightsOn() {
+	return readPlayerSetting("night-lights") != "0";
+}
+
+void setLightsOn(bool on) {
+	writePlayerSetting("night-lights", on ? "1" : "0");
+}
 
 int isSky(MetaRoom* m, int x, int y) {
 	if (engine.version != 2 || !m)

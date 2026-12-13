@@ -36,6 +36,7 @@
 #include "PixelText.h"
 #include "WordEditor.h"
 #include "WorldChooser.h"
+#include "SkyTint.h"
 #include "CrashReport.h"
 #include "common/backend/Backend.h"
 #include "WorldSave.h"
@@ -2902,6 +2903,14 @@ static void DrawPreferences() {
 					Lightning::setStrange(strange);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("A creature struck by lightning always feels the jolt. Ticked, a strike may now and then leave them changed,\nor give them a gift; and a body struck just after death may not stay dead. See Help > Time, seasons, and weather.");
+			}
+			// (owner, 2026-12-13: on by default, a tick box to have them off)
+			{
+				bool lights = SkyTint::lightsOn();
+				if (ImGui::Checkbox("Lights after dark", &lights))
+					SkyTint::setLightsOn(lights);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, some things give light of their own at dusk and night: glow bugs, braziers, the lab's lamps,\nthe volcano's flame, teleporters as they beam, jellyfish, mushrooms, and a creature left glowing by lightning.\nFor this world. See Help > Time, seasons, and weather.");
 			}
 			// illness and organs (creatures/Disease.h; owner, 2026-11-26)
 			ImGui::SeparatorText("Illness");
