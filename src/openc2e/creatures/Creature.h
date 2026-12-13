@@ -64,7 +64,7 @@ class Creature {
 	bool agentInSight(AgentRef a);
 	void chooseAgents();
 	// TODO: make pure virtual?
-	virtual AgentRef selectRepresentativeAgent(int type, std::vector<AgentRef> possibles) {
+	virtual AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles) {
 		(void)type;
 		(void)possibles;
 		return AgentRef();

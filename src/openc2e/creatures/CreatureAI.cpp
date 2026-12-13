@@ -604,10 +604,13 @@ void Creature::chooseAgents() {
 		float r;
 		~RangeBack() { a->range = r; }
 	} rangeBack{parentagent, fullRange};
-	for (auto& a : world.agents) {
-		if (!a)
-			continue;
-
+	// (and where it is, once: 2026-12-12)
+	MetaRoom* eyeMeta = world.map->metaRoomAt(ex, ey);
+	const std::shared_ptr<Room> eyeRoom = world.map->roomAt(ex, ey);
+	// (over World::agentsNow, a plain array in the same order, and each
+	// object's size asked once: performance, 2026-12-12. Nothing here runs a
+	// script or makes or kills an object, so the array stays as it is.)
+	for (Agent* a : world.agentsNow()) {
 		// if agent category is -1 or outside of our #categories, continue
 		if (a->category < 0)
 			continue;
@@ -618,13 +621,49 @@ void Creature::chooseAgents() {
 		if (chosenagents[a->category])
 			continue;
 
-		if (a->invisible() || !agentPartlyVisible(parentagent, a.get(), ex, ey))
+		// Out of range by its top or left edge alone: the nearest point
+		// agentPartlyVisible measures to is at least that far, whatever the
+		// object's size, so it would refuse it too (the same sums, without
+		// asking the size; 2026-12-12)
+		{
+			const double dx = a->x > ex ? (double)(a->x - ex) : 0.0;
+			const double dy = a->y > ey ? (double)(a->y - ey) : 0.0;
+			if (dx * dx + dy * dy > (double)parentagent->range * parentagent->range)
+				continue;
+		}
+
+		if (a->invisible() || !agentPartlyVisibleSized(parentagent, a, (float)a->getWidth(), (float)a->getHeight(), ex, ey, eyeMeta, eyeRoom))
 			continue;
 		// the Pointer toolbar's invisible hand: creatures do not notice it
-		if (world.handInvisible && a.get() == (Agent*)world.hand())
+		if (world.handInvisible && a == (Agent*)world.hand())
 			continue;
 
-		possibles[a->category].push_back(a);
+		possibles[a->category].push_back(a->shared_from_this());
+	}
+	if (static const bool check = devenv("OPENC2E_CHECK_LOOK") != nullptr; check) {
+		// (developer aid: the old walk over world.agents beside the new, each look)
+		static unsigned long looks = 0, differ = 0;
+		std::vector<std::vector<Agent*>> old(chosenagents.size());
+		for (auto& a : world.agents) {
+			if (!a || a->category < 0 || a->category >= (int)chosenagents.size() || chosenagents[a->category])
+				continue;
+			if (a->invisible() || !agentPartlyVisible(parentagent, a.get(), ex, ey, eyeMeta, eyeRoom))
+				continue;
+			if (world.handInvisible && a.get() == (Agent*)world.hand())
+				continue;
+			old[a->category].push_back(a.get());
+		}
+		bool same = true;
+		for (unsigned int i = 0; i < old.size() && same; i++) {
+			same = old[i].size() == possibles[i].size();
+			for (unsigned int j = 0; same && j < old[i].size(); j++)
+				same = possibles[i][j].get() == old[i][j];
+		}
+		looks++;
+		if (!same)
+			differ++;
+		if (looks % 5000 == 0)
+			fmt::print("* CHECK_LOOK {} looks, {} differ\n", looks, differ);
 	}
 
 	for (unsigned int i = 0; i < chosenagents.size(); i++) {
@@ -687,12 +726,14 @@ static std::shared_ptr<Room> walkOnFrom(const Room& r, bool east, int fit, bool 
 	float rc = (r.x_left + r.x_right) / 2.0f;
 	std::shared_ptr<Room> next;
 	float bestd = 1e9f;
-	for (auto& [n, door] : const_cast<Room&>(r).getDoors()) {
+	// (forEachDoor: the same doors in the same order as getDoors, without
+	// building a list each step; 2026-12-12)
+	r.forEachDoor([&](const std::shared_ptr<Room>& n, const RoomDoor& door) {
 		if (door.perm < fit || (dry && n->deepWater()))
-			continue;
+			return;
 		float s = seamShift(*n, rc, w);
 		if (east ? n->x_left + s + 2 < r.x_right : n->x_right + s > r.x_left + 2)
-			continue; // not on that side
+			return; // not on that side
 		float nbx = bx - s;
 		float nf = walkFloorAt(*n, nbx, fit);
 		if (nf < fy - 40) {
@@ -702,12 +743,12 @@ static std::shared_ptr<Room> walkOnFrom(const Room& r, bool east, int fit, bool 
 			float t = n->x_right > n->x_left ? (nbx - n->x_left) / (float)(n->x_right - n->x_left) : 0;
 			float bottom = n->y_left_floor + (n->y_right_floor - (float)n->y_left_floor) * std::clamp(t, 0.0f, 1.0f);
 			if (std::fabs(bottom - fy) > 40)
-				continue;
+				return;
 			nf = bottom;
 		}
 		if (std::min(n->y_left_ceiling, n->y_right_ceiling) > fy) { // wholly below this floor: a fall, not a walk
 			if (!fallsCount)
-				continue;
+				return;
 			nf = fy; // open, whatever the depth
 		}
 		float dd = std::fabs(nf - fy);
@@ -716,7 +757,7 @@ static std::shared_ptr<Room> walkOnFrom(const Room& r, bool east, int fit, bool 
 			next = n;
 			nshift = s;
 		}
-	}
+	});
 	return next;
 }
 
@@ -792,7 +833,7 @@ bool walkOffIsDropWall(const Room& r, bool east, int fit) {
 	return false;
 }
 
-static bool walkableTo(std::shared_ptr<Room> from, float x0, float x1, int fit) {
+static bool walkableTo(const std::shared_ptr<Room>& from, float x0, float x1, int fit) {
 	// from dry land, a way through water does not count: the pond's ramp
 	// made the fish in it "reachable" from the bank, and norns walked in after
 	// them (regression batch reg2, owner's pond, 2026-11-09)
@@ -851,7 +892,7 @@ static std::shared_ptr<Room> senseRoom(Agent* a, float cx, float cy, float& sx) 
 	return world.map->roomAt(cx, cy);
 }
 
-AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> possibles) {
+AgentRef oldCreature::selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles) {
 	// The nearest one, with height counting extra: an object on another floor
 	// is much harder to reach than one the same distance away on this floor;
 	// food-smelling ones count as nearer.
@@ -869,12 +910,14 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> 
 	for (auto& a : possibles) {
 		float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
 		float cost = std::fabs(ax - cx) + 4.0f * std::fabs(ay - cy);
+		// (asked once: it reads the object's food information, 2026-12-12)
+		const float now = edibleNow(a.get());
 		// one the creature cannot walk to (behind a wall) only if nothing else
 		if (here && !walkableTo(here, (float)a->x, a->x + a->getWidth(), fit))
 			cost += 5000.0f;
 		// nor scenery it can do nothing with (not activatable, carryable or
 		// food), like the airlock's drain machine, if anything else is there
-		if (engine.version <= 2 && !(a->attr & (1 | 4)) && edibleNow(a.get()) <= 0)
+		if (engine.version <= 2 && !(a->attr & (1 | 4)) && now <= 0)
 			cost += 3000.0f;
 		// nor food that cannot be eaten yet (our bushes' unripe fruit, an
 		// empty honey pot), if anything else is there. Since 0.60.0 the mind
@@ -884,7 +927,7 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> 
 		// full Hunger within minutes (2026-12-03). Before, it tried the
 		// unripe fruit, was refused, and passed it over for the next.
 		else if (static const bool eatUnready = devenv("OPENC2E_EAT_UNREADY") != nullptr;
-				 engine.version <= 2 && !eatUnready && edibleScent(a.get()) > 0.0f && edibleNow(a.get()) <= 0.0f)
+				 engine.version <= 2 && !eatUnready && edibleScent(a.get()) > 0.0f && now <= 0.0f)
 			cost += 3000.0f;
 		// passed over by the mind (its use kept doing nothing): notice others first
 		for (auto& po : passedover)
@@ -893,7 +936,7 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> 
 		// The smell of food draws attention: in a category that mixes food
 		// with things that are not (a fruit and its seed), the food is
 		// noticed first unless it is much farther away.
-		cost *= 1.0f - 0.6f * std::max(0.0f, edibleNow(a.get()));
+		cost *= 1.0f - 0.6f * std::max(0.0f, now);
 		if (!best || cost < bestcost) {
 			best = a;
 			bestcost = cost;
@@ -902,7 +945,7 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> 
 	return best;
 }
 
-AgentRef c2eCreature::selectRepresentativeAgent(int type, std::vector<AgentRef> possibles) {
+AgentRef c2eCreature::selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles) {
 	// TODO: proper selection method
 	(void)type;
 	if (possibles.size() > 0)
@@ -1393,8 +1436,8 @@ MindPerception oldCreature::buildPerception() {
 	if (rottenSeen) {
 		AgentRef best;
 		float bestd = 1e18f;
-		for (auto& a : world.agents) {
-			if (!a || a->family != 2 || a->genus != 25 || a->isDying() || a->carriedby || rotten(a.get()) || healing(a.get()) || edibleNow(a.get()) <= 0.0f)
+		for (Agent* a : std::vector<Agent*>(world.genus25Now())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->family != 2 || a->genus != 25 || a->isDying() || a->carriedby || rotten(a) || healing(a) || edibleNow(a) <= 0.0f)
 				continue;
 			float d = std::hypot(a->x - cx, a->y - cy);
 			if (d < bestd && agentInSight(AgentRef(a))) {
@@ -1408,8 +1451,8 @@ MindPerception oldCreature::buildPerception() {
 	if (mind && engine.version == 2 && !healingSeen) {
 		AgentRef best;
 		float bestd = 1e18f;
-		for (auto& a : world.agents) {
-			if (!a || a->genus != 25 || a->isDying() || !healing(a.get()) || a->carriedby)
+		for (Agent* a : std::vector<Agent*>(world.genus25Now())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->genus != 25 || a->isDying() || !healing(a) || a->carriedby)
 				continue;
 			float d = std::hypot(a->x - cx, a->y - cy);
 			if (d < bestd && agentInSight(AgentRef(a))) {
@@ -1423,10 +1466,10 @@ MindPerception oldCreature::buildPerception() {
 	// C2: every other creature in sight too, not only the one noticed for
 	// its kind, so the mind can tell individuals apart
 	if (engine.version == 2 && mind)
-		for (auto& a : world.agents) {
-			if (!a || a->family != 4 || a.get() == parentagent || a->isDying() || a->category < 0 || a->category >= (int)chosenagents.size())
+		for (Agent* a : std::vector<Agent*>(world.creaturesNow())) { // (a copy: the list can be rebuilt meanwhile)
+			if (!a || a->family != 4 || a == parentagent || a->isDying() || a->category < 0 || a->category >= (int)chosenagents.size())
 				continue;
-			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			auto* ca = dynamic_cast<CreatureAgent*>(a);
 			if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive() || chosenagents[a->category] == AgentRef(a))
 				continue;
 			if (agentInSight(AgentRef(a)))

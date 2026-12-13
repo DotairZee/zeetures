@@ -20,6 +20,8 @@
 #include "Profile.h"
 #include "common/hangphase.h"
 #include "common/devenv.h"
+#include "CompoundPart.h"
+#include "Agent.h"
 #include "World.h"
 #include "Lift.h"
 #include "Blackboard.h"
@@ -123,6 +125,7 @@ World::World() {
 
 World::~World() {
 	agents.clear();
+	agentsStamp++;
 	for (auto& i : vmpool)
 		delete i;
 }
@@ -214,6 +217,7 @@ void World::init() {
 
 void World::shutdown() {
 	agents.clear();
+	agentsStamp++;
 	map->Reset();
 }
 
@@ -305,6 +309,7 @@ void World::tick() {
 			std::list<std::shared_ptr<Agent> >::iterator i2 = i;
 			i2++;
 			agents.erase(i);
+			agentsStamp++;
 			i = i2;
 			continue;
 		}
@@ -1065,9 +1070,137 @@ std::shared_ptr<Agent> World::lookupUNID(int unid) {
 // wrong places, so a creature put back after being carried could be drawn
 // behind the medicine cabinet (owner, 2026-12-03). Checked before drawing
 // (one pass) and rebuilt when out of order.
+// (2026-12-12, performance: the same answers as std::is_sorted with the
+// sets' own comparisons, which asked each piece for its plane up to four
+// times and cast both pieces of every pair; here each piece's plane is asked
+// once and it is cast only when it shares its neighbour's plane. The check
+// ran every frame and was about a tenth of the game's time.)
+static bool planeBefore(unsigned int a, unsigned int b) {
+	if (engine.bmprenderer)
+		return (int)a < (int)b;
+	if (engine.version < 3)
+		return c2PlaneKey(a) < c2PlaneKey(b);
+	return a < b;
+}
+
+static bool rendersInOrder(const std::multiset<renderable*, renderablezorder>& set) {
+	auto it = set.begin();
+	if (it == set.end())
+		return true;
+	const renderable* prev = *it;
+	unsigned int prevZ = prev->getZOrder();
+	const CompoundPart* prevPart = nullptr;
+	bool prevCast = false;
+	for (++it; it != set.end(); ++it) {
+		const renderable* cur = *it;
+		const unsigned int curZ = cur->getZOrder();
+		// out of order where renderablezorder()(cur, prev)
+		if (curZ == prevZ) {
+			if (!prevCast)
+				prevPart = dynamic_cast<const CompoundPart*>(prev);
+			const CompoundPart* curPart = dynamic_cast<const CompoundPart*>(cur);
+			if (prevPart && curPart && partzorder()(prevPart, curPart))
+				return false;
+			prevPart = curPart;
+			prevCast = true;
+		} else {
+			if (planeBefore(curZ, prevZ))
+				return false;
+			prevCast = false;
+		}
+		prev = cur;
+		prevZ = curZ;
+	}
+	return true;
+}
+
+static bool partsInOrder(const std::multiset<CompoundPart*, partzorder>& set) {
+	auto it = set.begin();
+	if (it == set.end())
+		return true;
+	const CompoundPart* prev = *it;
+	const Agent* prevParent = prev->getParent();
+	unsigned int prevParentZ = prevParent->getZOrder();
+	for (++it; it != set.end(); ++it) {
+		const CompoundPart* cur = *it;
+		const Agent* curParent = cur->getParent();
+		const unsigned int curParentZ = curParent->getZOrder();
+		// out of order where partzorder()(cur, prev)
+		bool before;
+		if (curParent == prevParent)
+			before = cur->part_sequence_number > prev->part_sequence_number;
+		else if (curParentZ == prevParentZ)
+			before = cur->getZOrder() > prev->getZOrder();
+		else
+			before = planeBefore(prevParentZ, curParentZ);
+		if (before)
+			return false;
+		prev = cur;
+		prevParent = curParent;
+		prevParentZ = curParentZ;
+	}
+	return true;
+}
+
+namespace {
+struct AgentShortlist {
+	unsigned long stamp = ~0ul;
+	std::vector<Agent*> list;
+};
+} // namespace
+
+static const std::vector<Agent*>& shortlist(AgentShortlist& s, bool (*keep)(const Agent&)) {
+	if (s.stamp != world.agentsStamp) {
+		s.stamp = world.agentsStamp;
+		s.list.clear();
+		for (auto& a : world.agents)
+			if (a && keep(*a))
+				s.list.push_back(a.get());
+	} else if (static const bool check = devenv("OPENC2E_CHECK_SHORTLISTS") != nullptr; check) {
+		// (developer aid: the list kept against a fresh one, each time)
+		static unsigned long asked = 0, differ = 0;
+		std::vector<Agent*> fresh;
+		for (auto& a : world.agents)
+			if (a && keep(*a))
+				fresh.push_back(a.get());
+		asked++;
+		if (fresh != s.list)
+			differ++;
+		if (asked % 20000 == 0)
+			fmt::print("* CHECK_SHORTLISTS {} kept lists used, {} differ\n", asked, differ);
+	}
+	return s.list;
+}
+
+const std::vector<Agent*>& World::creaturesNow() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent& a) { return a.family == 4; });
+}
+
+const std::vector<Agent*>& World::genus25Now() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent& a) { return a.genus == 25; });
+}
+
+// (Creature::chooseAgents walks this, not the list of shared pointers: a
+// plain array is much quicker to walk, 2026-12-12)
+const std::vector<Agent*>& World::agentsNow() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent&) { return true; });
+}
+
 void World::keepRendersSorted() {
-	const bool rendersOk = std::is_sorted(renders.begin(), renders.end(), renders.key_comp());
-	const bool partsOk = std::is_sorted(zorder.begin(), zorder.end(), zorder.key_comp());
+	const bool rendersOk = rendersInOrder(renders);
+	const bool partsOk = partsInOrder(zorder);
+	if (static const bool check = devenv("OPENC2E_CHECK_RENDER_ORDER") != nullptr; check) {
+		// (developer aid: the old check beside the new, every frame)
+		static unsigned long frames = 0, differ = 0;
+		frames++;
+		if (rendersOk != std::is_sorted(renders.begin(), renders.end(), renders.key_comp()) || partsOk != std::is_sorted(zorder.begin(), zorder.end(), zorder.key_comp()))
+			differ++;
+		if (frames % 1000 == 0)
+			fmt::print("* CHECK_RENDER_ORDER {} frames, {} differ\n", frames, differ);
+	}
 	if (rendersOk && partsOk)
 		return;
 	static int told = 0;

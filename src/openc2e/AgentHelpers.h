@@ -31,11 +31,18 @@ class AgentRef;
 class MetaRoom;
 class Room;
 
-bool agentIsVisible(Agent* seeing, Agent* a, float ownerx, float ownery, MetaRoom* ownermeta, std::shared_ptr<Room> ownerroom);
+bool agentIsVisible(Agent* seeing, Agent* a, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom);
 bool agentIsVisible(Agent* seeing, Agent* dest);
 bool agentPartlyVisible(Agent* seeing, Agent* dest); // any part of it, not only its centre
 // the same, seen from a given point (a creature's eyes)
 bool agentPartlyVisible(Agent* seeing, Agent* dest, float ownerx, float ownery);
+// (the same, with the seer's metaroom and room already looked up, for one
+// looking at many objects: Creature::chooseAgents)
+bool agentPartlyVisible(Agent* seeing, Agent* dest, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom);
+// (the same with the object's width and height given, as getWidth/getHeight
+// would give them now)
+bool agentPartlyVisibleSized(Agent* seeing, Agent* dest, float w, float h, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom);
+bool agentIsVisibleSized(Agent* seeing, Agent* a, float w, float h, float ownerx, float ownery, MetaRoom* ownermeta, const std::shared_ptr<Room>& ownerroom);
 std::vector<std::shared_ptr<Agent> > getVisibleList(Agent* seeing, unsigned char family, unsigned char genus, unsigned short species);
 
 bool agentsTouching(Agent* first, Agent* second);

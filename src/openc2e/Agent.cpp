@@ -164,6 +164,7 @@ void Agent::finishInit() {
 	// std::shared_ptr which owns this
 	world.agents.push_front(std::shared_ptr<Agent>(this));
 	agents_iter = world.agents.begin();
+	world.agentsStamp++;
 
 	if (engine.version > 2 && findScript(10))
 		queueScript(10); // constructor
@@ -1920,6 +1921,7 @@ void Agent::kill() {
 
 	// these may cause the agent to be destroyed, if they have the only reference
 	zotstack();
+	world.agentsStamp++; // (World::creaturesNow and genus25Now)
 	agents_iter->reset();
 }
 
@@ -2281,6 +2283,7 @@ void Agent::setClassifier(unsigned char f, unsigned char g, unsigned short s) {
 	family = f;
 	genus = g;
 	species = s;
+	world.agentsStamp++;
 
 	category = world.findCategory(family, genus, species);
 }

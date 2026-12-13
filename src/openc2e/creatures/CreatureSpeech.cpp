@@ -54,6 +54,7 @@
 #include <fstream>
 #include <map>
 #include <set>
+#include <unordered_map>
 #include <sstream>
 #include <vector>
 
@@ -304,7 +305,39 @@ static std::filesystem::path settingsFileFor(const std::string& key) {
 // single open can stall). writeSetting, the only writer, has it read again.
 static std::map<std::filesystem::path, std::map<std::string, std::string>> s_settings;
 
+// The answers already given, by key (2026-12-12, performance: settings
+// asked for many times a tick, such as Kinds::off for every scent rule,
+// built the file's path and searched the files' map each time, about 5% of
+// the game's time). Emptied when any setting is written, a file is read
+// again, or the open world changes.
+static std::unordered_map<std::string, std::string> s_answers;
+static std::string s_answersDir;
+
+static void forgetAnswers() {
+	s_answers.clear();
+}
+
 std::string readSetting(const std::string& key) {
+	if (engine.currentworlddir.native() != s_answersDir) {
+		s_answersDir = engine.currentworlddir.native();
+		s_answers.clear();
+	}
+	if (auto a = s_answers.find(key); a != s_answers.end()) {
+		// (developer aid: the kept answer against the file's, each time)
+		if (static const bool check = devenv("OPENC2E_CHECK_SETTINGS") != nullptr; check) {
+			static unsigned long asked = 0, differ = 0;
+			std::string answer = a->second;
+			s_answers.erase(a);
+			std::string fresh = readSetting(key);
+			asked++;
+			if (fresh != answer)
+				differ++;
+			if (asked % 100000 == 0)
+				fmt::print("* CHECK_SETTINGS {} kept answers used, {} differ\n", asked, differ);
+			return fresh;
+		}
+		return a->second;
+	}
 	std::filesystem::path file = settingsFileFor(key);
 	auto f = s_settings.find(file);
 	if (f == s_settings.end()) {
@@ -320,7 +353,9 @@ std::string readSetting(const std::string& key) {
 		f = s_settings.emplace(file, std::move(m)).first;
 	}
 	auto it = f->second.find(key);
-	return it == f->second.end() ? "" : it->second;
+	std::string v = it == f->second.end() ? "" : it->second;
+	s_answers.emplace(key, v);
+	return v;
 }
 
 void writeSetting(const std::string& key, const std::string& value) {
@@ -343,6 +378,7 @@ void writeSetting(const std::string& key, const std::string& value) {
 			out << l << "\n";
 	}
 	s_settings.erase(file);
+	forgetAnswers();
 }
 
 int s_bubbles_shown = -1; // -1: not read yet
@@ -407,6 +443,7 @@ void prepareWorldSettings(const std::filesystem::path& dir) {
 	}
 	fmt::print("* Preferences: this world takes a copy of the shared ones ({} settings{})\n", n, kits ? ", and the kit layout" : "");
 	s_settings.clear();
+	forgetAnswers();
 }
 
 void startWorldSettings(const std::filesystem::path& dir) {

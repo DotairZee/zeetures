@@ -61,6 +61,25 @@ const unsigned int DREAM_TICKS = 38; // a dream's picture: 3.8 s
 std::map<unsigned int, Showing> s_showing; // by creature UNID
 int s_mode = -1;
 
+// A game picture (syst, star, zzzz), kept while the world's gallery lasts
+// (2026-12-12, performance: the gallery holds pictures only while something
+// else does, and nothing kept these, so each was found on disk, read and
+// made into a texture again every frame a bubble, a Z or stars were shown;
+// a missing one was looked for every frame)
+std::shared_ptr<creaturesImage> galleryImage(const std::string& name) {
+	static imageManager* from = nullptr;
+	static std::map<std::string, std::shared_ptr<creaturesImage>> kept;
+	if (!world.gallery)
+		return nullptr;
+	if (world.gallery.get() != from) {
+		kept.clear();
+		from = world.gallery.get();
+	}
+	if (auto it = kept.find(name); it != kept.end())
+		return it->second;
+	return kept[name] = world.gallery->getImage(name);
+}
+
 // our symbols as a game picture, one frame each (64 x 64)
 std::shared_ptr<creaturesImage> symbols() {
 	static std::shared_ptr<creaturesImage> img;
@@ -342,7 +361,7 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 			continue;
 		auto& image = out ? star : zzzz;
 		if (!image) {
-			image = world.gallery ? world.gallery->getImage(out ? "star" : "zzzz") : nullptr;
+			image = galleryImage(out ? "star" : "zzzz");
 			if (!image || image->numframes() == 0)
 				continue;
 		}
@@ -406,7 +425,7 @@ static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWid
 		return;
 	unsigned int now = world.tickcount;
 	Mode m = mode();
-	std::shared_ptr<creaturesImage> syst = world.gallery ? world.gallery->getImage("syst") : nullptr;
+	std::shared_ptr<creaturesImage> syst = galleryImage("syst");
 	for (auto it = s_showing.begin(); it != s_showing.end();) {
 		Showing& sh = it->second;
 		Agent* c = sh.creature.get();
@@ -488,7 +507,7 @@ void drawInPhoto(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth,
 bool photoBubbleSize(Agent* c, int& w, int& h) {
 	if (!c || engine.version != 2 || !thoughtShowing(c, true) || speechBubbleShowing(c) || Bubble::hiddenRider(c))
 		return false;
-	std::shared_ptr<creaturesImage> syst = world.gallery ? world.gallery->getImage("syst") : nullptr;
+	std::shared_ptr<creaturesImage> syst = galleryImage("syst");
 	if (!syst || syst->numframes() < 30)
 		return false;
 	unsigned int frame = bubbleFrame((int)s_showing[c->getUNID()].items.size(), true);

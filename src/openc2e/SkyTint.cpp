@@ -5,6 +5,7 @@
 #include "Engine.h"
 #include "MetaRoom.h"
 #include "World.h"
+#include "Profile.h"
 #include "Map.h"
 #include "Room.h"
 #include "common/backend/Backend.h"
@@ -14,6 +15,7 @@
 #include "fileformats/ImageUtils.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -57,6 +59,13 @@ struct Sky {
 	// (C2's own background: 1 while the filter was made with Old Albia
 	// open under the map, see makeFilter)
 	int underKey = -1;
+	// each cell's share as the filter takes it (after lamp light and Old
+	// Albia's), which does not change with the colour (2026-12-12,
+	// performance: it was worked out again for all ~300,000 cells every
+	// tick of a fade at dawn and dusk); remade when what it comes from does
+	unsigned int litGen = 0; // bumped whenever lit or share changes
+	std::vector<float> eff;
+	std::array<long, 6> effKey{};
 };
 std::map<std::string, Sky> s_skies;
 const int CELL = 8;
@@ -328,6 +337,7 @@ void build(Sky& sky, creaturesImage& bkgd, bool wraps) {
 	sky.mw = (W + CELL - 1) / CELL;
 	sky.mh = (H + CELL - 1) / CELL;
 	sky.share.assign(size_t(sky.mw) * sky.mh, caves);
+	sky.litGen++;
 	for (int cy = 0; cy < sky.mh; cy++)
 		for (int cx = 0; cx < sky.mw; cx++) {
 			int x = std::min(W - 1, cx * CELL + CELL / 2), y = cy * CELL + CELL / 2;
@@ -396,6 +406,7 @@ bool updateLit(Sky& sky, MetaRoom* m) {
 	}
 	feather(sky, lit);
 	sky.lit.swap(lit);
+	sky.litGen++;
 	return true;
 }
 
@@ -442,6 +453,7 @@ static void updateUnderLit(Sky& under) {
 	}
 	feather(under, lit);
 	under.lit.swap(lit);
+	under.litGen++;
 }
 
 // the filter for a colour: per cell, 1 - share x (1 - colour).
@@ -455,15 +467,10 @@ static void updateUnderLit(Sky& under) {
 // its top is the rock's earth down to the edge: there it takes the light of
 // C2's last row of cells over it (and its lamps' glow), going over to Old
 // Albia's own by the edge, as C2's cells did before over the RAMP px above it.
-void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = nullptr, const Sky* above = nullptr) {
-	Image out;
-	out.width = sky.mw;
-	out.height = sky.mh;
-	out.format = if_rgba32;
-	out.data = shared_array<uint8_t>(size_t(sky.mw) * sky.mh * 4);
-	uint8_t* o = out.data.data();
+static void makeEff(Sky& sky, const Sky* under, const Sky* above) {
 	const float RAMP = 24.0f;
-	std::vector<float> eff(sky.share.size()); // (each cell's share as drawn, for OPENC2E_DUMP_SKY)
+	std::vector<float>& eff = sky.eff;
+	eff.assign(sky.share.size(), 0.0f);
 	for (size_t i = 0; i < sky.share.size(); i++) {
 		float sh = sky.share[i];
 		float litv = i < sky.lit.size() ? sky.lit[i] : 0.0f;
@@ -512,8 +519,41 @@ void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = null
 		if (sh > litShare)
 			sh -= (sh - litShare) * litv * (1.0f - below);
 		eff[i] = sh;
+	}
+}
+
+void makeFilter(Sky& sky, const std::array<float, 3>& c, const Sky* under = nullptr, const Sky* above = nullptr) {
+	PROFILE_SCOPE("draw: sky filter remade");
+	// (each cell's share, again only when what it comes from has changed)
+	const std::array<long, 6> key = {(long)sky.litGen, (long)(intptr_t)under, under ? (long)under->litGen : -1L, (long)(intptr_t)above,
+		above ? (long)above->litGen : -1L, C1Layer::ceilingEdge(0) >= 0 ? 1L : 0L};
+	if (sky.eff.size() != sky.share.size() || key != sky.effKey) {
+		makeEff(sky, under, above);
+		sky.effKey = key;
+	} else if (static const bool check = devenv("OPENC2E_CHECK_SKY") != nullptr; check) {
+		// (developer aid: the kept shares against fresh ones, each time)
+		static unsigned long asked = 0, differ = 0;
+		std::vector<float> kept = sky.eff;
+		makeEff(sky, under, above);
+		asked++;
+		if (kept != sky.eff)
+			differ++;
+		fmt::print("* CHECK_SKY {} kept share maps used, {} differ\n", asked, differ);
+	}
+	const std::vector<float>& eff = sky.eff;
+	Image out;
+	out.width = sky.mw;
+	out.height = sky.mh;
+	out.format = if_rgba32;
+	out.data = shared_array<uint8_t>(size_t(sky.mw) * sky.mh * 4);
+	uint8_t* o = out.data.data();
+	// ((long)((double)v + 0.5) is std::lround(v) for every float from 0 to
+	// 255, checked one by one, without the library call: it was most of
+	// the time a rebuild took)
+	for (size_t i = 0; i < eff.size(); i++) {
+		const float sh = eff[i];
 		for (int ch = 0; ch < 3; ch++)
-			o[i * 4 + ch] = (uint8_t)std::lround(std::clamp(1.0f - sh * (1.0f - c[ch]), 0.0f, 1.0f) * 255);
+			o[i * 4 + ch] = (uint8_t)(long)((double)(std::clamp(1.0f - sh * (1.0f - c[ch]), 0.0f, 1.0f) * 255) + 0.5);
 		o[i * 4 + 3] = 255;
 	}
 	// developer aid: OPENC2E_DUMP_SKY=file.pgm writes, once, how much of the
