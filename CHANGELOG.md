@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1186 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1187 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -186,9 +187,25 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
+## Unreleased
+
+Changes since the last version.
+
+### 12 December 2026
+
+#### Text: periods and commas inside closing quotation marks
+
+[`9cf835de`](https://github.com/DotairZee/zeetures/commit/9cf835de30b24ae28c4513582291c7c8c393ecbe)
+
+Help, Tips, the README, and three lines of the game's own text (the Chronicles'
+first word, the Mind Kit's names for things, two Preferences and save
+messages) put a period or comma after a quoted word inside the quotation
+marks, as the owner asked. A quote that ends in its own ? or ! keeps that
+mark alone.
+
 ## Version 0.76.1
 
-Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours". Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
+Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours." Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
 
 ### 12 December 2026
 
@@ -310,7 +327,7 @@ breed's own colours.
 
 ## Version 0.76.0
 
-Creatures always learn to talk as children do: what was first an experimental choice is now the only way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk grows with the words known, and a colony settles on its own words. "Words can be forgotten", "Babies say their first words", and "Words come out a little wrong while being learned" stay in Preferences. Creatures keep every word they already know.
+Creatures always learn to talk as children do: what was first an experimental choice is now the only way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk grows with the words known, and a colony settles on its own words. "Words can be forgotten," "Babies say their first words," and "Words come out a little wrong while being learned" stay in Preferences. Creatures keep every word they already know.
 
 ### 12 December 2026
 
@@ -1210,7 +1227,7 @@ background; nothing of the game's is committed.
 
 ## Version 0.73.0
 
-Playtester fixes. Frogs no longer flash "obs0" in the middle of the screen, a check left in by the frog's makers. The Halloween pack's pumpkin pies, jack-o'-lanterns, skeletons, and devilish critters appear once each instead of multiplying without end and holding the view, and a world they filled calms down at its next load. The cage swing can be taken out of the world. Objects put into the hand from the Agent Injector are set down on the floor when let go instead of hanging in the air. Added without "Into the hand", the view goes to the new object; one with a place of its own says so. Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth scrolling is on unless a world chose otherwise.
+Playtester fixes. Frogs no longer flash "obs0" in the middle of the screen, a check left in by the frog's makers. The Halloween pack's pumpkin pies, jack-o'-lanterns, skeletons, and devilish critters appear once each instead of multiplying without end and holding the view, and a world they filled calms down at its next load. The cage swing can be taken out of the world. Objects put into the hand from the Agent Injector are set down on the floor when let go instead of hanging in the air. Added without "Into the hand," the view goes to the new object; one with a place of its own says so. Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth scrolling is on unless a world chose otherwise.
 
 ### 11 December 2026
 
@@ -2070,7 +2087,7 @@ east if west is water or no room.
 
 ## Version 0.70.3
 
-Waving the hand by a creature's head now holds its attention on the hand, over everything else, as the playtester who asked for it meant: the creature's view shows "Looking at the hand", so the words you say go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. It ends as before: "look" with the hand on something else or at a thing it knows, sleep, or the hand and it out of earshot. Waving now reaches about 100 pixels from the head (was 50).
+Waving the hand by a creature's head now holds its attention on the hand, over everything else, as the playtester who asked for it meant: the creature's view shows "Looking at the hand," so the words you say go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. It ends as before: "look" with the hand on something else or at a thing it knows, sleep, or the hand and it out of earshot. Waving now reaches about 100 pixels from the head (was 50).
 
 ### 9 December 2026
 
@@ -2166,7 +2183,7 @@ Brings the wave (ed4a2b28) in line with Caitlin's written spec:
 
 ## Version 0.70.0
 
-Teaching the hand's name works again: "look hand", or "look" and a name of your own, turns a creature to the hand even before they know the word, and holds their eyes there for about twelve seconds, instead of turning them to a toy nearby or naming the thing behind them. Wave the hand back and forth by a creature's head for about three seconds to get their attention: they keep watching the hand until told to look at something else or the hand moves away, though hunger or sleep still wins. Wave around a group and your next words are meant for all of them, so "left" sends the more obedient off together.
+Teaching the hand's name works again: "look hand," or "look" and a name of your own, turns a creature to the hand even before they know the word, and holds their eyes there for about twelve seconds, instead of turning them to a toy nearby or naming the thing behind them. Wave the hand back and forth by a creature's head for about three seconds to get their attention: they keep watching the hand until told to look at something else or the hand moves away, though hunger or sleep still wins. Wave around a group and your next words are meant for all of them, so "left" sends the more obedient off together.
 
 ### 9 December 2026
 
@@ -3184,7 +3201,7 @@ Developer aid: OPENC2E_TEST_LIST_TEMPLATES prints the choices.
 
 ## Version 0.64.0
 
-Something stirs beneath the swamp, for the curious to find. Saying "yes" to a creature makes it giggle and "no" makes it yelp, as praise and blame, and a newborn bonds with the hand that first talks to it; babies wait until they know a verb before saying "me". Creatures keep watching what they are busy with, and a tickle or slap no longer turns them round to the hand. You can pick up and drop objects and creatures while the game is paused, and objects without a category are named when you point at them. The Observation Kit has an Ailment column showing starvation, dehydration and drowning, and immunity to an illness lasts longer each time it is beaten. The world's fruit bushes are back wherever they were missing, including the three in the volcano, and they no longer spread; toadstools no longer pile up endless caps; pear plants no longer grow under water; the doghouse stands clear of its bush; and in the stone arcade below the incubator the cheese machine and punching bag have swapped places, with the memorial stone under the triangle. Reloading no longer ages creatures, the Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to Caitlin Koi for the reports.
+Something stirs beneath the swamp, for the curious to find. Saying "yes" to a creature makes it giggle and "no" makes it yelp, as praise and blame, and a newborn bonds with the hand that first talks to it; babies wait until they know a verb before saying "me." Creatures keep watching what they are busy with, and a tickle or slap no longer turns them round to the hand. You can pick up and drop objects and creatures while the game is paused, and objects without a category are named when you point at them. The Observation Kit has an Ailment column showing starvation, dehydration and drowning, and immunity to an illness lasts longer each time it is beaten. The world's fruit bushes are back wherever they were missing, including the three in the volcano, and they no longer spread; toadstools no longer pile up endless caps; pear plants no longer grow under water; the doghouse stands clear of its bush; and in the stone arcade below the incubator the cheese machine and punching bag have swapped places, with the memorial stone under the triangle. Reloading no longer ages creatures, the Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to Caitlin Koi for the reports.
 
 ### 5 December 2026
 
@@ -3426,7 +3443,7 @@ included. The epitaph also goes through UiShown, for any alphabet.
 
 ## Version 0.63.4
 
-Talking to creatures no longer turns them all round to look at the hand. A creature looks at the hand when you say its name, or, once it knows the words, "look" with nothing near the hand or "look hand"; otherwise it keeps looking at what it was looking at, so teaching it the name of a thing is easier and it no longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is holding or pointing at something. "Hello there" no longer teaches the toy under the hand that it is called "there".
+Talking to creatures no longer turns them all round to look at the hand. A creature looks at the hand when you say its name, or, once it knows the words, "look" with nothing near the hand or "look hand"; otherwise it keeps looking at what it was looking at, so teaching it the name of a thing is easier and it no longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is holding or pointing at something. "Hello there" no longer teaches the toy under the hand that it is called "there."
 
 ### 4 December 2026
 
@@ -6225,7 +6242,7 @@ where the bronze does.
 
 ## Version 0.50.0
 
-The stone temple has a top floor: the lift goes up onto the long slab across its front, under a desert-worn pulley on a swan-neck bracket, and the horned statue beside it calls the lift with the amber gem in its brow; creatures walk behind the temple's west column. The great bell swings and rings: pull its rope, or tap it, higher up for higher notes, and it has its secrets for the curious (and the weather). Temperament now shapes how a creature learns: the curious pick up new words and places faster, the reactive learn danger fast and let a fear go slowly, the sociable learn from others, and so on, each with its own strengths; the Temperament tab says how, and is half as tall. The status bar shows the weather, named on hover. Weather: the snow haze is even at the world's edge, covers the volcano's rims and stops at the crater's walkway; rain, snow and dust are already falling when you get somewhere; fog drifts sideways through the open air; and dust and fog stay above the ground. With the experimental language system, creatures learn names for particular things ("cheese", "tomato"), the young first, and still know what kind of thing each is.
+The stone temple has a top floor: the lift goes up onto the long slab across its front, under a desert-worn pulley on a swan-neck bracket, and the horned statue beside it calls the lift with the amber gem in its brow; creatures walk behind the temple's west column. The great bell swings and rings: pull its rope, or tap it, higher up for higher notes, and it has its secrets for the curious (and the weather). Temperament now shapes how a creature learns: the curious pick up new words and places faster, the reactive learn danger fast and let a fear go slowly, the sociable learn from others, and so on, each with its own strengths; the Temperament tab says how, and is half as tall. The status bar shows the weather, named on hover. Weather: the snow haze is even at the world's edge, covers the volcano's rims and stops at the crater's walkway; rain, snow and dust are already falling when you get somewhere; fog drifts sideways through the open air; and dust and fog stay above the ground. With the experimental language system, creatures learn names for particular things ("cheese," "tomato"), the young first, and still know what kind of thing each is.
 
 ### 27 November 2026
 
@@ -6662,7 +6679,7 @@ load; AddressSanitizer clean.
 
 ## Version 0.48.1
 
-The Creatures menu describes each creature in lower case: "Norn 0003 (female norn)".
+The Creatures menu describes each creature in lower case: "Norn 0003 (female norn)."
 
 ### 27 November 2026
 
@@ -7029,7 +7046,7 @@ link and reads in full.
 
 ## Version 0.46.0
 
-Every world keeps its own preferences, layout included: a new world starts with the defaults, and worlds from before keep the settings they had. A new tick box in Preferences, World, "Grendel and ettin personalities", on unless you untick it: unticked, grendels and ettins are as the games made them, and C1 grendels hatch with Creatures 1's own grendel genome (from your Creatures 1, when it is installed beside Creatures 2) in a Creatures 2 body.
+Every world keeps its own preferences, layout included: a new world starts with the defaults, and worlds from before keep the settings they had. A new tick box in Preferences, World, "Grendel and ettin personalities," on unless you untick it: unticked, grendels and ettins are as the games made them, and C1 grendels hatch with Creatures 1's own grendel genome (from your Creatures 1, when it is installed beside Creatures 2) in a Creatures 2 body.
 
 ### 27 November 2026
 
@@ -8073,7 +8090,7 @@ inside it.
 
 ## Version 0.42.0
 
-Three new choices in Preferences > Creatures: babies say their first words (a baby that has learned the word for what it wants says it); words come out a little wrong while being learned ("han-nah-do", then "wetht" or "hanb", then right); and creatures' heads follow the hand, angling up and down, as in Creatures 2. The first two are off unless ticked.
+Three new choices in Preferences > Creatures: babies say their first words (a baby that has learned the word for what it wants says it); words come out a little wrong while being learned ("han-nah-do," then "wetht" or "hanb," then right); and creatures' heads follow the hand, angling up and down, as in Creatures 2. The first two are off unless ticked.
 
 ### 26 November 2026
 
@@ -10453,7 +10470,7 @@ in the life log.
 
 ## Version 0.21.2
 
-A creature that starves is recorded as starved, not as "organ failure", even when it fainted before its hunger had risen.
+A creature that starves is recorded as starved, not as "organ failure," even when it fainted before its hunger had risen.
 
 ### 21 November 2026
 
