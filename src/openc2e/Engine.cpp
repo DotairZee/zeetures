@@ -2472,7 +2472,9 @@ static void runDirector() {
 								pic += fmt::format(" moniker {} stage {} {}{}", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), oc->isFemale() ? "female" : "male", oc->isAlive() ? "" : " dead");
 						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
 							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic + fmt::format(" vel {:.1f},{:.1f} timer {} ov50 {} room {}", a->velx, a->vely, a->timerrate, a->var[50].hasInt() ? a->var[50].getInt() : -999,
-																   [&] { auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f); return r ? fmt::format("{} ({}-{}, {}-{}, type {})", r->id, r->x_left, r->x_right, r->y_left_ceiling, r->y_left_floor, r->type) : std::string("none"); }()));
+																   [&] { auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f); return r ? fmt::format("{} ({}-{}, {}-{}, type {})", r->id, r->x_left, r->x_right, r->y_left_ceiling, r->y_left_floor, r->type) : std::string("none"); }())
+																   // (the script it is running, if any, and whether it LOCKed)
+																   + (a->vm && a->vm->currentscript ? fmt::format(" script {}{}{} va00 {} va01 {}", a->vm->currentscript->scrp, a->vm->lock ? " locked" : "", a->vm->isBlocking() ? " waiting" : "", a->vm->var[0].dump(), a->vm->var[1].dump()) : std::string()));
 					}
 		} else if (cmd == "hand") { // the hand's pointer on a creature (by moniker), DX DY from its middle, without a click
 			std::string who;
