@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1194 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1195 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 8 commits, 12 December 2026
+- [Unreleased](#unreleased): 9 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,38 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Night lights: glow bugs, braziers, lamps, the volcano's jet, teleporters, jellyfish, mushrooms
+
+[`54735bf0`](https://github.com/DotairZee/zeetures/commit/54735bf01b4400cf1ddbb2bd45390b3028c35d3c)
+
+Objects that give light now light the dark round them (owner, 2026-12-12,
+"1-6!"), each in its own colour and reach:
+
+- the glow bugs (2 18 4/5): yellow-green, pulsing
+- the temple's braziers (2 3 10): warm orange, flickering with the flame
+- the lab's ceiling lamps (2 3 12): cool white, only on their lit frames
+  (they flicker on and off by script)
+- the volcano's flame jet (2 3 14): orange, as bright as each frame of the
+  burst next to its brightest
+- the teleporters (3 8): blue-white while they beam (parts 1 and 2 posed;
+  the big one's own picture), and their sparkle (2 1 21) as it carries a
+  creature
+- Zeetures's own touch: the jellyfish (2 19 8), pale cyan, and the cave
+  fungus's mushrooms (2 25 16), sea-green, by how grown they are
+
+Each light takes the night's darkness away round it, as glowing creatures'
+does, and now also shows a soft halo of its colour added over the view
+(additive blending, RenderOptions::additive), as strong as the night is
+dark: the braziers and lamps stand in rooms already lit, where taking the
+darkness away showed almost nothing. A creature glowing from lightning
+gets a faint halo too.
+
+Only the lights that moved or changed are patched again, and a flicker or
+pulse shows in the halo alone: the patching costs about 0.25 ms a tick
+(1 ms when every light was made again each tick). OPENC2E_NO_OBJECT_LIGHT
+turns them off; OPENC2E_WATCH_LIGHTS=N prints them every N ticks; the
+director's near cue prints each part's pose (developer aids).
 
 #### Glowing creatures light the dark round them
 
