@@ -110,7 +110,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 - **Nothing happens when I type.** Click on the world, so that no box in a window has the keyboard.
 - **Creatures take no notice of me.** They may be asleep, unconscious, or too far away; the hand may be invisible (Pointer toolbar); or they may know none of your words yet. See [[Talking to creatures]].
-- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land.
+- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land, unless "Eggs grow and hatch in water" is ticked (File > Preferences > World).
 - **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, the Hatchery's fertility setting, the season, and radiation all count.
 - **A creature is unconscious.** They have run out of energy. Food dropped on them is eaten for them. See [[Illness and medicine]].
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
@@ -130,7 +130,8 @@ If you know the original game, these are the main differences.
 - **Population.** There is no limit of 16: you set the limit yourself (150 to begin with).
 - **The world is alive.** Temperature, air pressure, wind, radiation, scents, germs, and the soil's nutrients spread from room to room, and outdoor light follows the day.
 - **Germs.** The diseases the original manual described, and the game never had, are here.
-- **Eggs hatch wherever they lie**, not only in the incubator, as long as they are on dry land.
+- **Eggs hatch wherever they lie**, not only in the incubator, as long as they are on dry land (or in water too, if you tick that in Preferences).
+- **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 - **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
 - **Exporting** saves a creature whole, mind and all, in Zeetures's own file (.zex), which the original game cannot read. See [[Breeds, objects, and genomes]].
 
@@ -225,7 +226,7 @@ File > Preferences gathers the settings in one window, in seven sections. Each t
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; Zeetures's recommended breed packs; and your Creatures 2 folder.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; Zeetures's recommended breed packs; and your Creatures 2 folder.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. The same in every world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
@@ -699,7 +700,7 @@ The child's genome is made from both parents', switching from one to the other a
 
 ### Eggs
 
-- An egg hatches where it lies after a while, or at once in the incubator. In water it waits until it is on dry land.
+- An egg hatches where it lies after a while, or at once in the incubator. In water it waits until it is on dry land, unless "Eggs grow and hatch in water" is ticked in File > Preferences > World; then it hatches where it lies, and the baby must find their way out of the water.
 - A notice on the status bar follows it: click to see it.
 - "Find eggs in world" in the [[Hatchery]] goes from one to the next.
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
@@ -1341,6 +1342,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Double-click,** or **Add to world,** to add one. Objects you add are saved with the world.
 - **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
+- **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 
 ### Three lists
