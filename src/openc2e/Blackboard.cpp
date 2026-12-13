@@ -148,6 +148,15 @@ void Blackboard::stopEditing(bool losingfocus) {
 
 #include "Bubble.h"
 void Blackboard::broadcast(bool audible) {
+	// an empty place on the board says nothing and teaches nothing (2026-12-12:
+	// C2's doozers pick a place from 0 to 35 but fill only 0 to 34, so one
+	// time in 36 they spoke an empty bubble and taught the word in the empty
+	// place's default, word 0, "stay"; a playtester's creature said "thtay")
+	if (var[0].hasInt() && var[0].getInt() >= 0 && (unsigned int)var[0].getInt() < strings.size()) {
+		const size_t i = var[0].getInt();
+		if (strings[i].second.empty() && !(i < listWords.size() && listWords[i]))
+			return;
+	}
 	// creatures looking at it (or, when it speaks aloud, in earshot) hear
 	// the word and learn it (CreatureSpeech)
 	if (var[0].hasInt() && var[0].getInt() >= 0 && (unsigned int)var[0].getInt() < strings.size())
