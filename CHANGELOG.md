@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1185 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1186 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.76.1](#version-0761): 8 commits, 12 December 2026
+- [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
 - [0.74.2](#version-0742): 3 commits, 12 December 2026
@@ -191,6 +191,14 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours". Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
 
 ### 12 December 2026
+
+#### Windows build: the settings answers' world folder kept as the path's own string
+
+[`9b433f45`](https://github.com/DotairZee/zeetures/commit/9b433f454f749df75bd68b9ce554ac92dd371d6f)
+
+The kept folder was a std::string compared with path::native(), which is a
+wide string on Windows, so both Windows builds failed to compile. It is now
+path::string_type, the same type on every system.
 
 #### Merge perf-1212: speed work after a playtester's lag report
 

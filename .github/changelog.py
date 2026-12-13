@@ -711,7 +711,7 @@ VERSIONS = [
      "grows with the words known, and a colony settles on its own words. \"Words can be forgotten\", "
      "\"Babies say their first words\", and \"Words come out a little wrong while being learned\" stay in "
      "Preferences. Creatures keep every word they already know."),
-    ("0.76.1", "16bb6a37",
+    ("0.76.1", "9b433f45",
      "Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint "
      "at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new "
      "choice in File > Preferences > Creatures: \"Newborns have more vibrant colours\". Ticked, as before, "
