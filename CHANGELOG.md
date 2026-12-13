@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1203 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1205 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.77.1](#version-0771): 2 commits, 12 December 2026
 - [0.77.0](#version-0770): 17 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
@@ -186,6 +187,26 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.77.1
+
+The big teleporter by the incubator no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light up while they beam someone away.
+
+### 12 December 2026
+
+#### Version 0.77.1
+
+[`1a233ea3`](https://github.com/DotairZee/zeetures/commit/1a233ea3f128ec3ae956942ab7f57bd7f8d72bb6)
+
+#### Night lights: the big teleporter by the incubator gives no light
+
+[`0475d1f6`](https://github.com/DotairZee/zeetures/commit/0475d1f655cbd16c1f912027d1514014d0f0cb20)
+
+Its picture turns between two frames all the time, not only while it is in
+use, and its light was read from that, so its halo pulsed on and off
+without end at dusk and night (owner, 2026-12-12: "not appealing to look
+at"). The small teleporters, which light only while they beam, and their
+sparkle are unchanged.
 
 ## Version 0.77.0
 
