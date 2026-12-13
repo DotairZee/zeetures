@@ -440,6 +440,7 @@ static void DrawC2MenuBar() {
 	ShortcutsInWindows();
 	static bool s_open_new_world = false;
 	static bool s_open_save_as = false;
+	static bool s_open_save_base = false;
 static std::string s_set_aside_error;
 static bool s_set_aside_was_paused = false;
 
@@ -475,6 +476,10 @@ static bool s_set_aside_was_paused = false;
 			ImGuiUtils::SetTooltip("Saves the whole world now: creatures (bodies and minds), eggs, and objects. It also saves itself (Autosave, and when you quit).");
 		if (ImGui::MenuItem("Save World As...", nullptr, false, !engine.currentworlddir.empty()))
 			s_open_save_as = true;
+		if (ImGui::MenuItem("Save as Base World...", nullptr, false, !engine.currentworlddir.empty()))
+			s_open_save_base = true;
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Keeps this world as it is now as a starting point:\nNew World offers it under \"Start from\".");
 		if (ImGui::MenuItem("World Picker..."))
 			OpenWorldPicker();
 		if (ImGui::IsItemHovered())
@@ -852,6 +857,48 @@ static bool s_set_aside_was_paused = false;
 		if (ImGui::Button("Cancel")) {
 			s_name[0] = 0;
 			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+	// Save as Base World: the open world, as it is now, kept as a starting
+	// point for new worlds (WorldChooser.h)
+	if (s_open_save_base) {
+		ImGui::OpenPopup("Save as Base World");
+		s_open_save_base = false;
+	}
+	if (ImGui::BeginPopupModal("Save as Base World", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+		static char s_name[64] = "";
+		static std::string s_error, s_done;
+		if (ImGui::IsWindowAppearing()) {
+			ImGui::SetKeyboardFocusHere();
+			s_error.clear();
+			s_done.clear();
+		}
+		if (!s_done.empty()) {
+			ImGui::TextUnformatted(s_done.c_str());
+			if (ImGui::Button("OK")) {
+				s_done.clear();
+				ImGui::CloseCurrentPopup();
+			}
+		} else {
+			ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26);
+			ImGui::TextUnformatted("A base world is a starting point for new worlds. It keeps this world as it is now: its creatures, eggs, and objects, its preferences, and its kit layout.");
+			ImGui::PopTextWrapPos();
+			ImGui::Text("Name for the base world:");
+			bool enter = ImGui::InputText("##basename", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
+			if (!s_error.empty())
+				ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_error.c_str());
+			if (ImGui::Button("Save") || enter) {
+				if (SaveBaseWorld(s_name, s_error)) {
+					s_done = fmt::format("Saved. New World now offers \"{}\" to start from.", s_name);
+					s_name[0] = 0;
+				}
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Cancel")) {
+				s_name[0] = 0;
+				ImGui::CloseCurrentPopup();
+			}
 		}
 		ImGui::EndPopup();
 	}
@@ -3016,6 +3063,23 @@ static void DrawPreferences() {
 			ImGui::EndTabItem();
 		}
 		ImGui::EndTabBar();
+	}
+	// (owner, 2026-12-12: new worlds can start with these preferences)
+	if (!engine.currentworlddir.empty()) {
+		ImGui::Separator();
+		if (ImGui::Button("Use for new worlds"))
+			keepSettingsForNewWorlds();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("New worlds start with this world's preferences\n(keys are the same in every world already).\nA world made from a base world brings its own.");
+		if (newWorldSettingsKept()) {
+			ImGui::SameLine();
+			ImGui::TextDisabled("New worlds start with your preferences.");
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Use the defaults"))
+				forgetSettingsForNewWorlds();
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("New worlds start with the game's own preferences again.");
+		}
 	}
 	ImGui::End();
 }

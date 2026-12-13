@@ -284,9 +284,15 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // the machine's: until 2026-12-10 Preferences > World kept it in the world
 // open, where the launch never looked; a playtester ticked it in one world
 // and the world chooser's old choice kept opening)
+// (the keys, Preferences > Keys, became the machine's on 2026-12-12: owner,
+// after a playtester's new world lost hers; movedToMachine)
+static bool movedToMachine(const std::string& key) {
+	return key == "shortcuts" || key == "shortcuts-undo" || key == "mousewheel";
+}
+
 bool machineSetting(const std::string& key) {
 	return key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen";
+		   key == "tips-seen" || movedToMachine(key);
 }
 
 std::filesystem::path settingsFile() {
@@ -316,6 +322,8 @@ static std::filesystem::path::string_type s_answersDir; // (wide on Windows)
 static void forgetAnswers() {
 	s_answers.clear();
 }
+
+void writeSetting(const std::string& key, const std::string& value);
 
 std::string readSetting(const std::string& key) {
 	if (engine.currentworlddir.native() != s_answersDir) {
@@ -354,6 +362,21 @@ std::string readSetting(const std::string& key) {
 	}
 	auto it = f->second.find(key);
 	std::string v = it == f->second.end() ? "" : it->second;
+	// a key that was the world's until it became the machine's: the open
+	// world's choice, the first time it is asked for, becomes the machine's
+	if (v.empty() && movedToMachine(key) && !engine.currentworlddir.empty()) {
+		std::ifstream in(engine.currentworlddir / "settings.txt");
+		std::string line;
+		while (std::getline(in, line)) {
+			std::istringstream l(line);
+			std::string k, w;
+			if (l >> k >> w && k == key) {
+				writeSetting(key, w);
+				v = w;
+				break;
+			}
+		}
+	}
 	s_answers.emplace(key, v);
 	return v;
 }
@@ -446,9 +469,51 @@ void prepareWorldSettings(const std::filesystem::path& dir) {
 	forgetAnswers();
 }
 
+// Preferences > Use for new worlds (owner, 2026-12-12): the open world's
+// preferences, kept in the user data folder's new-world-settings.txt, are
+// where each new world starts (a base world brings its own instead)
+static std::filesystem::path newWorldSettingsFile() {
+	return getUserDataDir() / "new-world-settings.txt";
+}
+
+bool newWorldSettingsKept() {
+	return fs_exists(newWorldSettingsFile());
+}
+
+bool keepSettingsForNewWorlds() {
+	if (engine.currentworlddir.empty())
+		return false;
+	std::ifstream in(engine.currentworlddir / "settings.txt");
+	std::ofstream out(newWorldSettingsFile(), std::ios::binary);
+	if (!out)
+		return false;
+	out << "# the preferences each new world starts with (Preferences > Use for new worlds)\n";
+	std::string line;
+	while (std::getline(in, line)) {
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && k[0] != '#' && !machineSetting(k))
+			out << line << "\n";
+	}
+	return true;
+}
+
+void forgetSettingsForNewWorlds() {
+	std::error_code ec;
+	std::filesystem::remove(newWorldSettingsFile(), ec);
+}
+
 void startWorldSettings(const std::filesystem::path& dir) {
 	std::ofstream out(dir / "settings.txt", std::ios::binary);
 	out << "# this world's preferences: only those changed from the defaults\n";
+	std::ifstream in(newWorldSettingsFile());
+	std::string line;
+	while (std::getline(in, line)) {
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && k[0] != '#' && !machineSetting(k))
+			out << line << "\n";
+	}
 }
 
 static int s_babyWords = -1; // -1: not read yet

@@ -22,6 +22,14 @@ std::string WorldTemplateLabel(const std::filesystem::path& tmpl);
 bool IsPlayedWorld(const std::filesystem::path& tmpl);
 bool CreateWorld(const std::string& name, const std::filesystem::path& tmpl, std::string& error);
 
+// Base worlds (File > Save as Base World): the open world, as it is now,
+// kept as a starting point the new-world form offers first
+std::filesystem::path BaseWorldsDirectory();
+std::vector<std::filesystem::path> ListBaseWorlds();
+bool IsBaseWorld(const std::filesystem::path& tmpl);
+bool SaveBaseWorld(const std::string& name, std::string& error);
+bool RemoveBaseWorld(const std::filesystem::path& tmpl);
+
 // Copies what a world keeps beside its save (its photos, the genes of its
 // departed, its own Additions) into another world's folder: Save World As.
 bool CopyWorldExtras(const std::filesystem::path& from, const std::filesystem::path& to, std::string& error);

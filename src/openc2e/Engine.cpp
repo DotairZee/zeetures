@@ -2366,6 +2366,12 @@ static void runDirector() {
 					else if (amount < 0)
 						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
 				}
+		} else if (cmd == "savebase") { // savebase NAME: File > Save as Base World
+			std::string name, err;
+			std::getline(l >> std::ws, name);
+			fmt::print("* Director savebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err) ? "saved" : err);
+		} else if (cmd == "newworldprefs") { // Preferences > Use for new worlds
+			fmt::print("* Director newworldprefs: {}\n", keepSettingsForNewWorlds() ? "kept" : "failed");
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);

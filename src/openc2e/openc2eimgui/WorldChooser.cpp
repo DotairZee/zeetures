@@ -7,6 +7,7 @@
 #include "GameFolder.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Breeding.h"
+#include "WorldSave.h"
 #include "common/Random.h"
 #include "common/Ascii.h"
 #include "common/backend/Backend.h"
@@ -182,13 +183,92 @@ std::vector<fs::path> ListWorldTemplates() {
 		return a < b;
 	});
 	result.insert(result.end(), played.begin(), played.end());
+	// the player's own base worlds first (owner, 2026-12-12)
+	auto bases = ListBaseWorlds();
+	result.insert(result.begin(), bases.begin(), bases.end());
 	return result;
+}
+
+// Base worlds (a playtester, 2026-12-12: "create and save a base world, so
+// when you make a new world you can choose a base you've already
+// customized"): File > Save as Base World keeps the open world as it is now,
+// as Save World As would, in the user data folder's "Base Worlds"; the
+// new-world form offers each first, and a world made from one is a copy of
+// it, with its preferences and kit layout. Not its photos, the genes of its
+// departed, or its census: those are its own history.
+fs::path BaseWorldsDirectory() {
+	return getUserDataDir() / "Base Worlds";
+}
+
+std::vector<fs::path> ListBaseWorlds() {
+	std::vector<fs::path> result;
+	std::error_code ec;
+	for (auto& entry : fs::directory_iterator(BaseWorldsDirectory(), ec))
+		if (entry.is_directory(ec) && fs::exists(WorldFile(entry.path()), ec))
+			result.push_back(entry.path());
+	std::sort(result.begin(), result.end());
+	return result;
+}
+
+bool IsBaseWorld(const fs::path& tmpl) {
+	std::error_code ec;
+	return fs::is_directory(tmpl, ec) && tmpl.parent_path().lexically_normal() == BaseWorldsDirectory().lexically_normal();
+}
+
+static bool ValidWorldName(const std::string& name, std::string& error);
+
+bool SaveBaseWorld(const std::string& name, std::string& error) {
+	std::string ignored;
+	if (!ValidWorldName(name, ignored) && ignored != "There is already a world with that name.") {
+		error = ignored;
+		return false;
+	}
+	if (engine.currentworlddir.empty()) {
+		error = "No world is open.";
+		return false;
+	}
+	fs::path dir = BaseWorldsDirectory() / name;
+	std::error_code ec;
+	if (fs::exists(dir, ec)) {
+		error = "There is already a base world with that name.";
+		return false;
+	}
+	fs::create_directories(dir, ec);
+	if (!ec)
+		fs::copy_file(WorldFile(engine.currentworlddir), WorldFile(dir), ec);
+	for (const char* sub : {"Genetics", "Additions"})
+		if (!ec && fs::is_directory(engine.currentworlddir / sub))
+			fs::copy(engine.currentworlddir / sub, dir / sub, fs::copy_options::recursive, ec);
+	for (const char* file : {"settings.txt", "kits.ini"})
+		if (!ec && fs::exists(engine.currentworlddir / file))
+			fs::copy_file(engine.currentworlddir / file, dir / file, ec);
+	if (ec) {
+		error = fmt::format("Couldn't save the base world: {}", ec.message());
+		fs::remove_all(dir, ec);
+		return false;
+	}
+	if (!WorldSave::SaveWorldState(dir, error)) {
+		fs::remove_all(dir, ec);
+		return false;
+	}
+	fmt::print("* Saved base world '{}' from '{}'\n", name, engine.currentworld);
+	return true;
+}
+
+bool RemoveBaseWorld(const fs::path& tmpl) {
+	if (!IsBaseWorld(tmpl))
+		return false;
+	std::error_code ec;
+	fs::remove_all(tmpl, ec);
+	return !ec;
 }
 
 // How the new-world form names a world file: the game's fresh world,
 // Eden.sfc, is shown as "World" (owner, 2026-12-05: "just have World instead
 // of Eden")
 std::string WorldTemplateLabel(const fs::path& p) {
+	if (IsBaseWorld(p))
+		return p.filename().string() + "  (your base world)";
 	std::string label = p.filename().string();
 	if (to_ascii_lowercase(label) == "eden.sfc")
 		return "World  (a fresh Albia)";
@@ -238,6 +318,19 @@ bool CreateWorld(const std::string& name, const fs::path& tmpl, std::string& err
 		return false;
 	fs::path dir = GetWorldsDirectory() / name;
 	std::error_code ec;
+	// from a base world: a copy of it, its preferences and layout included
+	if (IsBaseWorld(tmpl)) {
+		fs::create_directories(GetWorldsDirectory(), ec);
+		if (!ec)
+			fs::copy(tmpl, dir, fs::copy_options::recursive, ec);
+		if (ec) {
+			error = fmt::format("Couldn't create the world: {}", ec.message());
+			fs::remove_all(dir, ec);
+			return false;
+		}
+		fmt::print("* Created world '{}' from base world '{}'\n", name, tmpl.filename().string());
+		return true;
+	}
 	fs::create_directories(dir, ec);
 	if (!ec)
 		fs::copy_file(tmpl, WorldFile(dir), fs::copy_options::overwrite_existing, ec);
@@ -402,6 +495,30 @@ std::string DrawNewWorldForm(bool reset) {
 				s_template = i;
 		}
 		ImGui::EndCombo();
+	}
+	// a base world of the player's own can be let go of here
+	// (asked once more first: it cannot be undone)
+	static fs::path s_removing;
+	if (!s_templates.empty() && IsBaseWorld(s_templates[s_template])) {
+		ImGui::SameLine();
+		if (s_removing != s_templates[s_template]) {
+			if (ImGui::SmallButton("Remove"))
+				s_removing = s_templates[s_template];
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Deletes this base world. Worlds made from it are not changed.");
+		} else {
+			ImGui::TextUnformatted("Delete it for good?");
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Delete")) {
+				RemoveBaseWorld(s_removing);
+				s_removing.clear();
+				s_templates = ListWorldTemplates();
+				s_template = 0;
+			}
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Keep"))
+				s_removing.clear();
+		}
 	}
 	if (!s_error.empty())
 		ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_error.c_str());

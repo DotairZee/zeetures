@@ -161,6 +161,12 @@ void writePlayerSetting(const std::string& key, const std::string& value);
 // defaults)
 void prepareWorldSettings(const std::filesystem::path& worldDir);
 void startWorldSettings(const std::filesystem::path& worldDir);
+// Preferences > Use for new worlds: the open world's preferences kept as
+// where new worlds start (startWorldSettings); whether some are kept; and
+// back to the defaults
+bool keepSettingsForNewWorlds();
+bool newWorldSettingsKept();
+void forgetSettingsForNewWorlds();
 
 // Autosave: minutes between automatic saves of the open world (0: only on
 // quit and when switching worlds). 5 unless the player chose otherwise
