@@ -209,7 +209,7 @@ The whole record is in the [[Chronicles Kit]].
 
 View > Creature's View, or the toolbar's Eye View, shows the world as the selected creature sees it. The view centres on whatever they are paying attention to, and a line beneath says what they are doing.
 
-The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight, in the creature's colouring.
+The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their head as it is drawn: a green-eyed norn sees through a green iris, a blue-eyed one through a blue. A breed whose head has no iris to read gets a colour chosen for its kind.
 
 - The pupil narrows in bright rooms and widens in the dark, and with fear.
 - The lids blink, droop when they are sleepy, and close when they sleep. File > Preferences > Creatures can stop the blinking, or keep the lids open.

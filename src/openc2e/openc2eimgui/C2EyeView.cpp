@@ -17,8 +17,12 @@
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
+#include "creatures/SkeletalCreature.h"
+#include "fileformats/ImageUtils.h"
 #include "Room.h"
+#include "historyManager.h"
 #include "common/Image.h"
+#include "common/creaturesImage.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/Language.h"
 #include "fileformats/genomeFile.h"
@@ -40,8 +44,8 @@ namespace Openc2eImgui {
 // with nothing in particular in mind, it shows where the creature is (the
 // creature itself is left out of the picture). The eye is alive: its pupil
 // narrows in bright rooms and widens in the dark and with fear; its lids
-// blink, droop as it grows sleepy and close when it sleeps; its iris takes
-// the creature's own pigment; its sight reddens and doubles when it is hurt
+// blink, droop as it grows sleepy and close when it sleeps; its iris and
+// lids take the colours of the creature's own eyes; its sight reddens and doubles when it is hurt
 // or ill, and ripples under water. A caption says what it is doing.
 
 static constexpr int VIEW_W = 320;
@@ -239,8 +243,139 @@ struct EyeLook {
 	float lid[3] = {205, 160, 110};
 };
 
-// the creature's eye: its kind's look, tinted by its own pigment genes
-// (C2: red, green and blue pigment amounts, 128 neutral)
+// The colours of the creature's own eyes, read from its head's picture
+// (Caitlin, playtesting, 2026-12-12: "change the iris colour to the actual
+// colour of the norn's eye"). Until then every norn's iris was one blue,
+// tinted by its pigment genes, and every grendel's amber; but C2 draws no
+// pigment on its creatures, so the eye in the world is whatever its breed's
+// head picture has: green, blue, orange, a grendel's red. The head looking
+// out (pose 8) is compared with the same pose with its eyes shut (+10):
+// what differs is the eye. The pupils are the two largest dark patches
+// there; the iris is the ring of pixels just round them that are neither
+// dark nor white, and its colour the most common hue in that ring (each
+// pixel counted by how vivid it is, the hues on either side half), so a
+// stray bit of fur or the lid's edge does not tint it. The lids are the
+// shut picture over the pupils. The picture is the one drawn (its age, a
+// newborn's brighter colours, a lightning scorch). False when the head has
+// no such pair of pictures, or no dark pupils in it.
+static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
+	auto* sc = dynamic_cast<SkeletalCreature*>(c);
+	std::shared_ptr<creaturesImage> head = sc ? sc->headSprite() : nullptr;
+	if (!head || head->numframes() < 19)
+		return false;
+	const Image& open = head->getImageForFrame(8);
+	const Image& shut = head->getImageForFrame(18);
+	if (!open || !shut || open.width != shut.width || open.height != shut.height)
+		return false;
+	for (const Image* im : {&open, &shut})
+		if (im->format != if_index8 && im->format != if_rgb555 && im->format != if_rgb565 && im->format != if_rgba32 && im->format != if_bgr24)
+			return false;
+	const int w = open.width, h = open.height, n = w * h;
+	std::vector<Color> o(n), s(n);
+	std::vector<char> seen(n, 0), eye(n, 0), dark(n, 0), pupil(n, 0);
+	for (int i = 0; i < n; i++) {
+		o[i] = ImageUtils::GetPixelColor(open, i % w, i / w);
+		s[i] = ImageUtils::GetPixelColor(shut, i % w, i / w);
+		// (see-through: no alpha, or the 16-bit and palette pictures' black)
+		bool solid = open.format == if_rgba32 ? o[i].a > 128 : (o[i].r | o[i].g | o[i].b) != 0;
+		eye[i] = solid && std::abs(o[i].r - s[i].r) + std::abs(o[i].g - s[i].g) + std::abs(o[i].b - s[i].b) > 60;
+		dark[i] = eye[i] && std::max({o[i].r, o[i].g, o[i].b}) < 70;
+	}
+	// the pupils: the two largest dark patches (each at least a third the
+	// size of the largest), not the dark specks of fur drawn a little
+	// differently in the two pictures
+	std::vector<std::vector<int>> patches;
+	for (int i = 0; i < n; i++) {
+		if (!dark[i] || seen[i])
+			continue;
+		std::vector<int> patch, todo{i};
+		seen[i] = 1;
+		while (!todo.empty()) {
+			int j = todo.back();
+			todo.pop_back();
+			patch.push_back(j);
+			int x = j % w, y = j / w;
+			for (auto [nx, ny] : {std::pair{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}})
+				if (nx >= 0 && nx < w && ny >= 0 && ny < h && dark[ny * w + nx] && !seen[ny * w + nx])
+					seen[ny * w + nx] = 1, todo.push_back(ny * w + nx);
+		}
+		patches.push_back(std::move(patch));
+	}
+	std::sort(patches.begin(), patches.end(), [](auto& a, auto& b) { return a.size() > b.size(); });
+	if (patches.empty() || patches[0].size() < 4)
+		return false;
+	float lidSum[3] = {0, 0, 0};
+	int lidN = 0;
+	for (size_t k = 0; k < patches.size() && k < 2; k++) {
+		if (patches[k].size() < std::max<size_t>(4, patches[0].size() / 3))
+			break;
+		for (int j : patches[k]) {
+			pupil[j] = 1;
+			if ((s[j].r | s[j].g | s[j].b) != 0)
+				lidSum[0] += s[j].r, lidSum[1] += s[j].g, lidSum[2] += s[j].b, lidN++;
+		}
+	}
+	// the ring: within two pixels of a pupil, neither dark nor white; its
+	// pixels by hue, in twelve bins, weighted by how vivid each is
+	float weight[12] = {}, sum[12][3] = {};
+	bool any = false;
+	for (int i = 0; i < n; i++) {
+		if (!eye[i] || pupil[i] || dark[i])
+			continue;
+		const Color& p = o[i];
+		int hi = std::max({p.r, p.g, p.b}), lo = std::min({p.r, p.g, p.b}), chroma = hi - lo;
+		if (lo > 150 && chroma < 80)
+			continue; // the white of the eye
+		bool nearPupil = false;
+		int x = i % w, y = i / w;
+		for (int dy = -2; dy <= 2 && !nearPupil; dy++)
+			for (int dx = -2; dx <= 2 && !nearPupil; dx++)
+				nearPupil = x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && pupil[(y + dy) * w + x + dx];
+		if (!nearPupil)
+			continue;
+		float hue = 0;
+		if (chroma > 0) {
+			if (hi == p.r)
+				hue = std::fmod((float)(p.g - p.b) / chroma + 6.0f, 6.0f);
+			else if (hi == p.g)
+				hue = (float)(p.b - p.r) / chroma + 2.0f;
+			else
+				hue = (float)(p.r - p.g) / chroma + 4.0f;
+		}
+		int bin = std::clamp((int)(hue * 2.0f), 0, 11);
+		float wt = chroma + 1.0f;
+		weight[bin] += wt;
+		sum[bin][0] += p.r * wt, sum[bin][1] += p.g * wt, sum[bin][2] += p.b * wt;
+		any = true;
+	}
+	if (!any)
+		return false;
+	int best = 0;
+	float bestScore = -1;
+	for (int b = 0; b < 12; b++)
+		if (float score = weight[b] + 0.5f * (weight[(b + 11) % 12] + weight[(b + 1) % 12]); score > bestScore)
+			bestScore = score, best = b;
+	float total = 0, col[3] = {0, 0, 0};
+	for (int b : {(best + 11) % 12, best, (best + 1) % 12}) {
+		total += weight[b];
+		for (int k = 0; k < 3; k++)
+			col[k] += sum[b][k];
+	}
+	// (a ring a few pixels wide is drawn shaded; the eye here is all iris,
+	// and drawn darker still at its rim: its colour lifted to be seen)
+	float most = std::max({col[0], col[1], col[2]}) / total;
+	float lift = most > 0 && most < 210.0f ? 210.0f / most : 1.0f;
+	for (int k = 0; k < 3; k++)
+		iris[k] = std::clamp(col[k] / total * lift, 0.0f, 255.0f);
+	if (lidN > 0)
+		for (int k = 0; k < 3; k++)
+			lid[k] = lidSum[k] / lidN;
+	return true;
+}
+
+// the creature's eye: its kind's look, in its own eyes' colours (above);
+// for a head they cannot be read from, a guess: its kind's, tinted by its
+// pigment genes (C2: red, green and blue pigment amounts, 128 neutral)
 EyeLook lookOf(Agent* c, Creature* cr) {
 	EyeLook l;
 	int genus = c ? c->genus : 1;
@@ -253,6 +388,20 @@ EyeLook lookOf(Agent* c, Creature* cr) {
 		l.iris[0] = 150, l.iris[1] = 40, l.iris[2] = 35; // deep red
 		l.lid[0] = 135, l.lid[1] = 115, l.lid[2] = 105;
 	}
+	// (developer aid, for pictures: OPENC2E_EYE_GUESS=1 shows the guess)
+	static const bool guessOnly = devenv("OPENC2E_EYE_GUESS") != nullptr;
+	if (!guessOnly && eyeColoursOf(c, l.iris, l.lid)) {
+		// (developer aid: with OPENC2E_OPEN_EYE_VIEW, what was read, and from which picture)
+		if (devenv("OPENC2E_OPEN_EYE_VIEW"))
+			if (auto* sc = dynamic_cast<SkeletalCreature*>(c); sc && sc->headSprite())
+				fmt::print("* Eye view: {} head {} iris {:.0f},{:.0f},{:.0f} lid {:.0f},{:.0f},{:.0f}\n", world.history->findMoniker(AgentRef(c)),
+					sc->headSprite()->getName(), l.iris[0], l.iris[1], l.iris[2], l.lid[0], l.lid[1], l.lid[2]);
+		return l;
+	}
+	if (devenv("OPENC2E_OPEN_EYE_VIEW"))
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(c); sc && sc->headSprite())
+			fmt::print("* Eye view: {} head {} ({} pictures, {}x{} format {}): its eyes could not be read, a guess\n", world.history->findMoniker(AgentRef(c)), sc->headSprite()->getName(),
+				sc->headSprite()->numframes(), sc->headSprite()->getImageForFrame(8).width, sc->headSprite()->getImageForFrame(8).height, (int)sc->headSprite()->getImageForFrame(8).format);
 	if (cr && cr->getGenome()) {
 		float pig[3] = {0, 0, 0};
 		int n[3] = {0, 0, 0};
@@ -272,6 +421,8 @@ EyeLook lookOf(Agent* c, Creature* cr) {
 
 struct EyeState {
 	AgentRef who;
+	bool lookRead = false;
+	const creaturesImage* head = nullptr; // the head picture its look was read from
 	EyeLook look;
 	float pupil = 0.5f; // 0 narrow .. 1 wide, eased
 	float open = 1.0f; // lids: 1 wide open .. 0 shut, eased
@@ -295,10 +446,20 @@ static void drawThroughEye(ImTextureID view, ImVec2 o, ImVec2 size, Agent* c, Cr
 	EyeState& e = s_eye;
 	if (e.who != world.selectedcreature) {
 		e.who = world.selectedcreature;
-		e.look = lookOf(c, cr);
+		e.lookRead = false; // (read just below)
 		e.pupil = 0.5f;
 		e.open = 1.0f;
 	}
+	// its look: read when it is chosen, and again when its head is drawn
+	// anew (grown up, wet, scorched...)
+	auto* skel = dynamic_cast<SkeletalCreature*>(c);
+	const creaturesImage* head = skel ? skel->headSprite().get() : nullptr;
+	if (!e.lookRead || head != e.head) {
+		e.head = head;
+		e.lookRead = true;
+		e.look = lookOf(c, cr);
+	}
+
 	auto* oc = dynamic_cast<oldCreature*>(cr);
 	auto drive = [&](int i) { return oc ? oc->getDrive(i) / 255.0f : 0.0f; };
 	bool asleep = cr && cr->isAsleep();
