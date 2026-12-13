@@ -2442,13 +2442,14 @@ static void runDirector() {
 					{
 						std::string pic;
 						if (auto* sp = dynamic_cast<SpritePart*>(a->part(0)); sp && sp->getSprite())
-							pic = fmt::format(" sprite {} first {} plane {}", sp->getSprite()->getName(), sp->getFirstImg(), sp->getZOrder());
+							pic = fmt::format(" sprite {} first {} plane {} bhvr {} {}", sp->getSprite()->getName(), sp->getFirstImg(), sp->getZOrder(), a->clac[0], a->c2touch);
 						// (a creature: its moniker, life stage and sex too)
 						if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && ca->getCreature())
 							if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
 								pic += fmt::format(" moniker {} stage {} {}{}", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), oc->isFemale() ? "female" : "male", oc->isAlive() ? "" : " dead");
 						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
-							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic);
+							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic + fmt::format(" vel {:.1f},{:.1f} timer {} ov50 {} room {}", a->velx, a->vely, a->timerrate, a->var[50].hasInt() ? a->var[50].getInt() : -999,
+																   [&] { auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f); return r ? fmt::format("{} ({}-{}, {}-{}, type {})", r->id, r->x_left, r->x_right, r->y_left_ceiling, r->y_left_floor, r->type) : std::string("none"); }()));
 					}
 		} else if (cmd == "hand") { // the hand's pointer on a creature (by moniker), DX DY from its middle, without a click
 			std::string who;
