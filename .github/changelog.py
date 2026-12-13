@@ -717,6 +717,17 @@ VERSIONS = [
      "choice in File > Preferences > Creatures: \"Newborns have more vibrant colours.\" Ticked, as before, "
      "babies are drawn in richer colours until they grow into children; unticked, in their breed's own "
      "colours."),
+    ("0.77.0", "4e75bbea",
+     "Night lights: the glow bugs, the temple's braziers, the lab's flickering lamps, the volcano's flame jet, "
+     "the teleporters as they beam, the jellyfish and the cave mushrooms give light after dark, and a creature "
+     "left glowing by lightning lights the dark round them as they go. Doozers teach the names of things, as "
+     "in Creatures 2, without the blank bubble that taught \"stay,\" and the Agent Injector has a Doozer that "
+     "comes to the hand. Base worlds: File > Save as Base World keeps a world as it is to start new ones from; "
+     "Preferences > Use for new worlds starts new worlds with your preferences, and your keys are the same in "
+     "every world. Help > Report a Crash zips the crash file and logs for a report. From a playtester: the "
+     "Creature's View's iris in the creature's own eye colour, illness, starving, dehydration and poisoning in "
+     "the Life Story, a search box in Biochemistry, nouns apart from the other words in the Mind Kit, and the "
+     "Doctor's medicine brought to the hand."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
