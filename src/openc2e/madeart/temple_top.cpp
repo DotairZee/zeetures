@@ -215,25 +215,111 @@ void mechanismMask(const Pic& a, Mask& keep, Mask& cable) {
 					cable[size_t(y) * w + x] = 1;
 }
 
-// the two cables, as the painted ones are where they meet them (y 562):
-// two black columns with a soft one on their west side, over p from row
-// `from` down
-const int CABLE_COLS[2] = {4221, 4261};
-void cables(Pic& p, int x0, int from) {
-	const std::pair<int, float> cols[3] = {{-1, 0.65f}, {0, 1.0f}, {1, 1.0f}};
-	for (int cx : CABLE_COLS)
-		for (auto [dx, k] : cols) {
-			int x = cx + dx - x0;
-			if (x < 0 || x >= p.w)
-				continue;
-			for (int y = std::max(0, from); y < p.h; y++) {
-				auto& c = p.at(x, y);
-				const float ink[3] = {14, 12, 10};
-				for (int i = 0; i < 3; i++)
-					c[i] = c[i] * (1 - k) + ink[i] * k;
+// The lift's two ropes, nearer each other (owner, 2026-12-13: "the ropes
+// for the pulley are too wide apart. make them about 5-10 pixels closer").
+// They hung 40 px apart from the wheel's rim (their middles at 4221.7 and
+// 4261.7) and went straight down to where the background's own ropes
+// carry on under the mechanism (y 562), down the shaft to the pulley at
+// its foot (y 1095), the left one plumb, the right one leaning in. Now each
+// runs straight from the wheel, 8 px nearer (middles 4226.7 and 4258.7,
+// about the wheel's middle, 4243), to its old place at the foot pulley:
+// 32 px apart under the wheel, 30 at the slab, 25 at the foot. Above the
+// mechanism's foot they are drawn (black, as before); below it the
+// background's own ropes are moved over to the new lines, row by row: the
+// stone behind them filled in, and each rope's own pixels (what they add
+// to that stone) put back where the rope now runs.
+const int ROPE_FOOT_Y = 1095;
+const float ROPE_TOP[2] = {4226.7f, 4258.7f}; // their middles at PC_Y0
+const float ROPE_FOOT[2] = {4223.0f, 4246.2f}; // and at ROPE_FOOT_Y, where the background has them
+float ropeAt(int i, float y) {
+	return ROPE_TOP[i] + (ROPE_FOOT[i] - ROPE_TOP[i]) * (y - PC_Y0) / (ROPE_FOOT_Y - PC_Y0);
+}
+// the background's ropes below the mechanism: their middles, measured
+float paintedRopeAt(int i, float y) {
+	return i == 0 ? 4223.0f : 4262.0f - 0.032f * (y - 600);
+}
+
+// the ropes from the wheel down to the mechanism's foot, over p (rows from
+// PC_Y0): black, 2.65 px wide (as the two black columns with a soft one on
+// their west side that were drawn before)
+void cables(Pic& p, int x0, int rows) {
+	const float ink[3] = {14, 12, 10};
+	for (int i = 0; i < 2; i++)
+		for (int y = 0; y < std::min(rows, p.h); y++) {
+			const float c = ropeAt(i, y + PC_Y0 + 0.5f) - x0, l = c - 1.325f, r = c + 1.325f;
+			for (int x = std::max(0, int(std::floor(l))); x < std::min(p.w, int(std::ceil(r)) + 1); x++) {
+				const float k = std::clamp(std::min(x + 1.0f, r) - std::max(float(x), l), 0.0f, 1.0f);
+				if (k <= 0)
+					continue;
+				auto& col = p.at(x, y);
+				for (int j = 0; j < 3; j++)
+					col[j] = col[j] * (1 - k) + ink[j] * k;
 				p.al(x, y) = std::max(p.al(x, y), k);
 			}
 		}
+}
+
+// below the mechanism (MY1 to ROPE_FOOT_Y): the background's ropes moved
+// over to the new lines, into p's rows from `top`
+void movedRopes(Pic& p, int top) {
+	Pic s = rgb(MX0, MY1, MX1, ROPE_FOOT_Y);
+	if (!s.w)
+		return;
+	const int w = s.w, h = s.h;
+	const float HALF = 3.0f; // each rope and its soft edges: its middle +-3
+	Mask old(size_t(w) * h, 0);
+	for (int y = 0; y < h; y++)
+		for (int i = 0; i < 2; i++) {
+			const float c = paintedRopeAt(i, y + MY1 + 0.5f) - MX0;
+			for (int x = 0; x < w; x++)
+				if (std::fabs(x + 0.5f - c) <= HALF + 0.5f)
+					old[size_t(y) * w + x] = 1;
+		}
+	Pic plate = s;
+	inpaint(plate, old);
+	// the stone's grain over the filled strips, from the stone beside them
+	// (east of the left rope, east of the right: never on either rope)
+	for (int y = 1; y < h - 1; y++)
+		for (int x = 0; x < w; x++) {
+			if (!old[size_t(y) * w + x])
+				continue;
+			const int from = x + (x + MX0 < 4235 ? 11 : 14);
+			if (from < 1 || from >= w - 1)
+				continue;
+			for (int k = 0; k < 3; k++) {
+				float grain = s.at(from, y)[k] - (s.at(from, y - 1)[k] + s.at(from, y + 1)[k] + s.at(from - 1, y)[k] + s.at(from + 1, y)[k]) / 4;
+				plate.at(x, y)[k] += 0.6f * grain;
+			}
+		}
+	for (int y = 0; y < h && y + top < p.h; y++) {
+		const float wy = y + MY1 + 0.5f;
+		for (int x = 0; x < w; x++) {
+			std::array<float, 3> c = plate.at(x, y);
+			bool on = old[size_t(y) * w + x];
+			for (int i = 0; i < 2; i++) {
+				const float now = ropeAt(i, wy) - MX0, was = paintedRopeAt(i, wy) - MX0;
+				if (std::fabs(x + 0.5f - now) > HALF + 0.5f)
+					continue;
+				on = true;
+				// the rope's own pixels, from where it was (between two columns)
+				const float sx = x + (was - now);
+				const int x0 = int(std::floor(sx)), x1 = x0 + 1;
+				const float f = sx - x0;
+				for (int k = 0; k < 3; k++) {
+					auto add = [&](int xx) {
+						if (xx < 0 || xx >= w || std::fabs(xx + 0.5f - was) > HALF + 0.5f)
+							return 0.0f;
+						return s.at(xx, y)[k] - plate.at(xx, y)[k];
+					};
+					c[k] += add(x0) * (1 - f) + add(x1) * f;
+				}
+			}
+			if (on) {
+				p.at(x, y + top) = c;
+				p.al(x, y + top) = 1;
+			}
+		}
+	}
 }
 
 std::vector<Rgba> oldPlace() {
@@ -259,14 +345,15 @@ std::vector<Rgba> oldPlace() {
 					float grain = G(x, y)[k] - (G(x, y - 1)[k] + G(x, y + 1)[k] + G(x - 1, y)[k] + G(x + 1, y)[k]) / 4;
 					filled.at(x, y)[k] += 0.6f * grain;
 				}
-	Pic out(w, MY1 - PC_Y0);
+	Pic out(w, ROPE_FOOT_Y - PC_Y0);
 	const int off = MY0 - PC_Y0;
 	for (int y = 0; y < h; y++)
 		for (int x = 0; x < w; x++) {
 			out.at(x, y + off) = filled.at(x, y);
 			out.al(x, y + off) = hole[size_t(y) * w + x] ? 1.0f : 0.0f;
 		}
-	cables(out, MX0, 0);
+	cables(out, MX0, MY1 - PC_Y0);
+	movedRopes(out, MY1 - PC_Y0);
 	return {rgbaOf(out)};
 }
 

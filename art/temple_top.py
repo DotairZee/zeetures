@@ -16,6 +16,10 @@ floor, onto the slab, and:
   lift's two cables carried on up to the new pulley's wheel (its middle at
   y 196; the pulley on its swan-neck bracket is our own drawing,
   art/temple_pulley.py, owner 2026-11-27, variant A weathered by the desert).
+  Since 2026-12-13 the engine's port (madeart/temple_top.cpp) draws the two
+  ropes 8 px nearer each other, down to the shaft's foot pulley (y 1095),
+  moving the background's own ropes under the slab; this recipe keeps the
+  earlier picture.
 - ztbc and ztbl: the great bell (x 4577-4747, y 113-278), which swings. ztbc
   paints the bell out of the background (the sky either side carried
   across, the stones either side of its skirt carried inward); ztbl is the

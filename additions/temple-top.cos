@@ -101,6 +101,11 @@ next
 *    plane 1300: behind the cage and behind creatures walking past). The
 *    cables leave the wheel's middle (y 196); the cage's top at the new stop
 *    is at 229, the wheel's foot at 219.
+*    The two ropes hang 8 px nearer each other than the background's own
+*    (owner, 2026-12-13: "the ropes for the pulley are too wide apart"):
+*    ztpc draws them from the wheel to the pulley at the shaft's foot
+*    (y 1095), the background's ropes under the slab moved over to them
+*    (madeart/temple_top.cpp), so the picture reaches down the shaft.
 enum 2 3 270 kill targ next
 enum 2 3 271 kill targ next
 inst new: simp ztpc 1 0 -45 0 setv cls2 2 3 270 setv attr 0 mvto 4210 196 slow
