@@ -728,9 +728,11 @@ VERSIONS = [
      "Creature's View's iris in the creature's own eye colour, illness, starving, dehydration and poisoning in "
      "the Life Story, a search box in Biochemistry, nouns apart from the other words in the Mind Kit, and the "
      "Doctor's medicine brought to the hand."),
-    ("0.77.1", "1a233ea3",
-     "The big teleporter by the incubator no longer flashes on and off after dark: it gives no light of its "
-     "own. The small teleporters still light up while they beam someone away."),
+    ("0.77.1", "f622d04e",
+     "The night lights can be turned off: untick \"Lights after dark\" in File > Preferences > World, under "
+     "Weather (on unless you untick it; each world keeps its own choice). The big teleporter by the incubator "
+     "no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light "
+     "up while they beam someone away."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
