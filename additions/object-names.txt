@@ -74,7 +74,7 @@
 2 15 8 Violet berries
 2 15 9 Spiky red berries
 
-# ---- ours (additions/food.cos, area-plants.cos, bloom.cos, labtreat.cos)
+# ---- ours (additions/food.cos, area-plants.cos, seed-shooters.cos, bloom.cos, labtreat.cos)
 2 4 141 Fruit bush; grows 2 25 141-144
 2 25 141 Dewberries
 2 25 142 Sunplum
@@ -88,6 +88,10 @@
 2 25 152 Stone-speckled plum
 2 4 153 Pearl-drop sea-willow
 2 25 153 Pearl-drop
+2 21 251 Bell-gourd seed
+2 21 253 Pearl-drop seed
+2 9 251 Bell-gourd seed shooter
+2 9 253 Sea-willow seed shooter
 2 24 210 Wildflowers
 2 25 210 Barrel cactus
 2 6 210 Mushroom

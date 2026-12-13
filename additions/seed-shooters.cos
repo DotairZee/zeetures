@@ -1,0 +1,194 @@
+* Seed shooters for the plants of the glass domes and the glass sphere
+* (openc2e Creatures 2 project, our own script; the pictures are the
+* game's cactus seed launchers' and our own plants', from the player's own
+* copy). Run by openc2e after the world loads, every load; safe to repeat.
+*
+* Owner, 2026-12-13: "remember the plants we created for domed areas--the
+* ones that mimic what tomatoes can do? we need seed shooters for them
+* (similar to the one in image 3)", that is, the game's cactus seed
+* launchers (2 9 1 and 2 9 23, launchers.cos). The Terrarium Bell-Gourd
+* (area-plants.cos, plant 2 4 151) gets one in the biodomes, the
+* Pearl-Drop Sea-Willow (2 4 153) one in the willow garden in the glass
+* sphere.
+*
+* The shooter (2 9 251, the Bell-Gourd's, in the cactus launcher's picture,
+* clau; 2 9 253, the Sea-Willow's, in the other cactus launcher's, slau)
+* works as the game's launchers do: a push (by a creature or the hand)
+* fires three seeds up out of its mouth and away west, one after another,
+* and creatures can carry it anywhere (attributes 199). While it fires it
+* cannot be picked up or pushed again (192, as the game's own). It is a
+* kept object (OV99 = 7461), made once in a world: if one of its kind is
+* already there (saved with the world), none is made.
+*
+* The seed (2 21 251, the bell-gourd's; 2 21 253, the pearl-drop's) is its
+* fruit's last picture, eaten down to the seed (zgdf or zswf, picture 9).
+* Once it lies still, not carried, it takes root by its plant's own rules
+* (area-plants.cos: on dry ground with some soil, in the plant's own place,
+* not within 30 px of another of its kind, and not where three already grow
+* within 400 px; distances across the map's wrap the short way round; nor
+* where its shooter would hide it), and
+* the new plant starts from the beginning. A seed that cannot root lies
+* there, a small snack (as the other seeds: starch 40, fat 30, protein
+* 10, hunger 30 less), and rots into the soil after about five minutes.
+* Its OV00: 0 in the air or not yet tried, 1 lying. Put down again (by a
+* creature or the hand), it tries again where it lands.
+
+* The Terrarium Bell-Gourd's seed shooter
+scrp 2 9 251 1
+  doif carr eq 0
+    doif grav eq 0
+      stim writ from 0 255 0 0 36 30 45 30 0 0 0 0
+      setv attr 192
+      setv var0 posl setv var1 posb addv var0 16 subv var1 20
+      reps 3
+        inst anim [01234567]
+        new: simp zgdf 10 0 3000 0 setv cls2 2 21 251 setv attr 195 bhvr 0 67 setv aero 1 setv accg 2 setv rest 30 setv size 30 pose 9 setv ov00 0 setv ov99 7461
+        mvto var0 var1 slim
+        rndv var9 -25 -15 setv vely var9
+        * (westward, 10 to 100 px: the lift's shaft opens east of it)
+        rndv var9 -14 -5 setv velx var9
+        setv grav 1 tick 20
+        slow
+        targ ownr anim [6543210] snde laun over
+      repe
+      setv attr 199
+    endi
+  endi
+  setv actv 0
+endm
+scrp 2 9 251 6
+  doif wall eq 3 snde drp3 endi
+endm
+scrp 2 21 251 9
+  doif carr ne 0 stop endi
+  doif grav ne 0 stop endi
+  doif ov00 eq 1 addv ontr 5 kill ownr stop endi
+  setv ov00 1 tick 3000
+  doif rtyp ne 2 and intr ge 10
+    setv var9 0 setv var8 0 setv var7 0
+    setv var1 posx setv var2 posy
+    * only in its own place, where it can be seen (var7)
+    doif var2 ge 1950 and var2 le 2200 doif var1 ge 1700 and var1 le 2420 setv var7 1 endi endi
+    * not within 30 px of another of its kind (var8), nor where three already grow within 400 px (var9)
+    enum 2 4 151
+      setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+      setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+      doif var4 lt 150
+        doif var3 lt 400 addv var9 1 endi
+        doif var3 lt 30 setv var8 1 endi
+      endi
+    next
+    * nor behind a shooter (its plant would grow hidden by it)
+    enum 2 9 251
+      setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi
+      setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+      doif var3 lt 40 and var4 lt 60 setv var8 1 endi
+    next
+    targ ownr
+    doif var7 eq 0 setv var9 9 endi
+    doif var8 eq 1 setv var9 9 endi
+    doif var9 lt 3
+      setv var1 posl setv var2 post subv var2 24
+      inst new: simp zgdp 22 0 1000 0 setv cls2 2 4 151 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+      targ ownr
+      kill ownr
+    endi
+  endi
+endm
+* (put down again by a creature or the hand: it may root where it lands)
+scrp 2 21 251 5
+  setv ov00 0 tick 20
+endm
+scrp 2 21 251 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+
+* The Pearl-Drop Sea-Willow's seed shooter
+scrp 2 9 253 1
+  doif carr eq 0
+    doif grav eq 0
+      stim writ from 0 255 0 0 36 30 45 30 0 0 0 0
+      setv attr 192
+      setv var0 posl setv var1 posb addv var0 16 subv var1 20
+      reps 3
+        inst anim [01234567]
+        new: simp zswf 10 0 3000 0 setv cls2 2 21 253 setv attr 195 bhvr 0 67 setv aero 1 setv accg 2 setv rest 30 setv size 30 pose 9 setv ov00 0 setv ov99 7461
+        mvto var0 var1 slim
+        rndv var9 -25 -15 setv vely var9
+        * (westward, 35 to 170 px, past its plants: the lift's shaft opens east of it)
+        rndv var9 -18 -8 setv velx var9
+        setv grav 1 tick 20
+        slow
+        targ ownr anim [6543210] snde laun over
+      repe
+      setv attr 199
+    endi
+  endi
+  setv actv 0
+endm
+scrp 2 9 253 6
+  doif wall eq 3 snde drp3 endi
+endm
+scrp 2 21 253 9
+  doif carr ne 0 stop endi
+  doif grav ne 0 stop endi
+  doif ov00 eq 1 addv ontr 5 kill ownr stop endi
+  setv ov00 1 tick 3000
+  doif rtyp ne 2 and intr ge 10
+    setv var9 0 setv var8 0 setv var7 0
+    setv var1 posx setv var2 posy
+    * only in its own place, where it can be seen (var7)
+    doif var2 ge 880 and var2 le 1080 doif var1 ge 8150 setv var7 1 endi doif var1 le 330 setv var7 1 endi endi
+    * not within 30 px of another of its kind (var8), nor where three already grow within 400 px (var9)
+    enum 2 4 153
+      setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+      setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+      doif var4 lt 150
+        doif var3 lt 400 addv var9 1 endi
+        doif var3 lt 30 setv var8 1 endi
+      endi
+    next
+    * nor behind a shooter (its plant would grow hidden by it)
+    enum 2 9 253
+      setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi
+      setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+      doif var3 lt 40 and var4 lt 60 setv var8 1 endi
+    next
+    targ ownr
+    doif var7 eq 0 setv var9 9 endi
+    doif var8 eq 1 setv var9 9 endi
+    doif var9 lt 3
+      setv var1 posl setv var2 post subv var2 24
+      inst new: simp zswp 22 0 1000 0 setv cls2 2 4 153 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+      targ ownr
+      kill ownr
+    endi
+  endi
+endm
+* (put down again by a creature or the hand: it may root where it lands)
+scrp 2 21 253 5
+  setv ov00 0 tick 20
+endm
+scrp 2 21 253 12
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+endm
+
+* The shooters, made once in a world: the Bell-Gourd's on the floor of the
+* west biodome, where none of its plants grows yet (its two are in the east
+* one); the Sea-Willow's on the willow garden's floor in the glass sphere,
+* between its plants and the lift (dropped onto the floor: falling, it
+* settles there).
+setv var0 0
+enum 2 9 251 setv var0 1 next
+doif var0 eq 0
+  inst new: simp clau 8 0 4000 0 setv cls2 2 9 251 setv attr 199 bhvr 1 0 setv ov99 7461 mvto 1900 2080 setv grav 1 slow
+endi
+setv var0 0
+enum 2 9 253 setv var0 1 next
+doif var0 eq 0
+  inst new: simp slau 8 0 4200 0 setv cls2 2 9 253 setv attr 199 bhvr 1 0 setv ov99 7461 mvto 8320 970 setv grav 1 slow
+endi
+* (a kept object comes back from a save without its click: a click fires
+* it, as the game's launchers, BHVR 1)
+enum 2 9 251 bhvr 1 0 next
+enum 2 9 253 bhvr 1 0 next

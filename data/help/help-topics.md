@@ -969,6 +969,8 @@ Three food plants each grow in one place only, and spread there by themselves:
 
 Their fruit feeds a creature as well as a tomato does, but only while it is ripe: once it goes soft it cannot be eaten. A plant keeps a fruit hanging on each side and grows another when one falls or is picked; after six it withers away. A fallen fruit that rots, or is eaten down to its seed, may root a new plant where it lies, if it is still on its plant's own patch and there is room. Only a few grow in each place at once. The last one to wither leaves a seedling where it stood, so a place is never without them for long.
 
+Two seed shooters, like the cactus seed launchers, grow more of them: one in the glass domes for the bell-gourd, and one in the glass sphere for the sea-willow. A push fires three seeds, and a seed that comes to rest on its plant's own patch, where there is room, takes root there; one that cannot lies as a small snack, then rots away. Creatures can carry the shooters anywhere, but their seeds root only in their own places.
+
 ### Plants of the old world
 
 - **Tomato and nut plants** grow, fruit, and wither, in the caves and the desert. Their fruit is food only while it is fresh; once it shrivels, it cannot be eaten. Where the soil suits them they seed a new plant, and otherwise they rot back into the soil.
