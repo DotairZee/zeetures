@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1187 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1188 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 12 December 2026
+- [Unreleased](#unreleased): 2 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,18 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Help: waving and their own tongue, rewritten by a playtester
+
+[`79f6e1fe`](https://github.com/DotairZee/zeetures/commit/79f6e1fecd7072987031771f046dbf88e7ebd404)
+
+Caitlin's rewrite of "Wave to get their attention" and "Their own tongue",
+corrected where it differed from the game: a wave is back and forth, not
+just fast; the head-following choice is a dropdown; what the hand holds
+while waving takes the attention; things done with an object are done with
+the hand; the wave ends out of earshot, not past 100 pixels; teaching
+machines rather than doozers (an add-on); their own tongue always means the
+same; only adolescents and older make up words.
 
 #### Text: periods and commas inside closing quotation marks
 
