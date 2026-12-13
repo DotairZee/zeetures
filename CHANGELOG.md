@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1188 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1193 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 12 December 2026
+- [Unreleased](#unreleased): 7 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
@@ -192,6 +192,102 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 12 December 2026
+
+#### Health Kit Doctor: a medicine comes to the hand, wherever the player is
+
+[`41890782`](https://github.com/DotairZee/zeetures/commit/41890782db72489e17bdbbb155cb62d07ee17a56)
+
+A playtester found that a medicine brought in from the Doctor page
+appeared by the incubator, as the Agent Injector's objects do, far from
+the creature it was for. Its button is now "Take one in the hand": the
+first new object the hand can carry is picked up, as a right-click
+does, so the player can take it to the creature at once (the line says
+"Codliver oil is in the hand. Take it to your creature and encourage
+them to take it."). With the hand already holding something, it is put
+beside the creature the kit shows instead, and the line says so. This
+covers the game's own medicine COBs, the volcanic fruit and Zeetures's
+own medicines.
+
+KitCobShelf takes intoHand (off unless asked), so the Breeder's Kit's
+aphrodisiacs and the Agent Injector's objects behave as before.
+
+#### Mind Kit Words: the words they know split into nouns and the rest
+
+[`0e656492`](https://github.com/DotairZee/zeetures/commit/0e65649287555ae683d7d9497d583f03b12b6a11)
+
+A playtester asked for "Words they know" to be split into nouns and
+verbs/everything else. Under its count, "Nouns (N)" lists C2's words for
+kinds of things (16-55, "me" first) and "Verbs and other words (N)" the
+rest: its verbs (0-15) and its words for feelings, "yes," "no," "look,"
+"what," and "very" (56 on). Each heading's tooltip says what is in it.
+
+#### Science Kit Biochemistry: a search box for the chemical list, clearer hints
+
+[`9c1d40e8`](https://github.com/DotairZee/zeetures/commit/9c1d40e8c509898ad04a831de2e33bdbd87a37bc)
+
+A playtester asked for a search box that filters the chemical list, as
+the Syringe's has. While it has text, the list is every chemical whose
+name or number has it in it, from every group (the group chooser says
+"All groups"); Enter adds the first match to the graph; x or choosing a
+group clears it.
+
+The two hints under the chooser were hard to read ("Six shown" was read
+as "Sex shown"): "Click a chemical to graph it (up to 6)" is now "Click
+a chemical in the list to add it to the graph (six at most).", and "Six
+shown: click one above to make room" is now "The graph is full. Click a
+name under the graph to take it off." The legend's tooltip says "Click
+to take it off the graph". The hint has a line of its own beneath the
+search box.
+
+#### Life Story: illness, starving, dehydration and poisoning
+
+[`55a85938`](https://github.com/DotairZee/zeetures/commit/55a85938ed16145033390453691a520a663e185b)
+
+A playtester asked for these to be recorded as the other life events
+are. Each is told once as it begins and once as it ends:
+
+- Illness (Disease.cpp, where it is caught and got over): "Fell ill
+  with a cough (strain B)." and "Got over a cough (strain B)."
+- Starving: Hunger 216 or more, what already counts as starving in the
+  census and as starvation at death; over below 128. "Began to
+  starve." / "Was no longer starving."
+- Dehydrated: Thirst 180 or more; over below 110. A stock genome's
+  Thirst tops out near 207 even with its chemical held at 255, so
+  Hunger's line would never be crossed. "Became dehydrated." / "Was no
+  longer dehydrated."
+- Poisoned: heavy metals 50 or more (as the mind takes them), or
+  cyanide, belladonna, geddonase, glycotoxin or an unknown toxin 40 or
+  more; over once all are under 16, where heavy metals stop hurting.
+  Illness's own toxins are left to the illness. "Was poisoned with
+  cyanide." / "Was clear of cyanide."
+
+c2Creature::watchHealth looks every 50 ticks; the gap between each
+onset and its end keeps a creature at the edge from being told again
+and again. Its state is not saved: the first look after a load or a
+birth takes it from the creature's own story, so a load neither
+repeats a beginning nor tells an end whose beginning was never told.
+
+#### Creature's View: the iris in the colour of the creature's own eyes
+
+[`6198893b`](https://github.com/DotairZee/zeetures/commit/6198893b81194825c3a84a3e88cbcb79d1466c57)
+
+A playtester asked for the iris to be "the actual colour of the norn's
+eye". It was a guess: every norn's iris started from one blue and every
+grendel's from amber, tinted by the pigment genes, which C2 never draws
+on a creature, so a green-eyed norn looked out through a blue iris.
+
+The eye's colours are now read from the head picture as it is drawn:
+the front pose with eyes open is compared with the same pose shut; what
+differs is the eye. The two largest dark patches there are the pupils,
+the ring of pixels round them (neither dark nor white) is the iris, and
+its colour is the most common hue in that ring, weighted by how vivid
+each pixel is, so a stray bit of fur does not tint it. The colour is
+lifted to be seen in the view's shaded ring. The lids take the shut
+picture's colour over the pupils. It is read again when the head is
+drawn anew (grown up, wet, scorched). A head with no such pair of
+pictures or no dark pupils (the Bony Grendel's) keeps the old guess.
+OPENC2E_OPEN_EYE_VIEW prints what was read; OPENC2E_EYE_GUESS=1 shows
+the guess, for pictures.
 
 #### Help: waving and their own tongue, rewritten by a playtester
 
