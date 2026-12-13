@@ -59,6 +59,8 @@
 #include <vector>
 
 namespace Weather {
+int cloudLift(); // (mock-up switches, below)
+bool rainbowBehind();
 
 namespace {
 
@@ -1216,7 +1218,7 @@ float deckField(float dx, float y, int period) {
 	// the deck from the top of the world down to a ragged underside about
 	// 330 px down: over the sky, above the tall things along the surface
 	// (lower, it hid the dead tree's trunk), thickest in its middle
-	float under = 330.0f + (pnoise(sx, 150.0f, 3.0f, 21, period) - 0.5f) * 140.0f;
+	float under = 330.0f - cloudLift() + (pnoise(sx, 150.0f, 3.0f, 21, period) - 0.5f) * 140.0f;
 	float v = std::clamp((y + 30.0f) / 80.0f, 0.0f, 1.0f) * std::clamp((under - y) / 100.0f, 0.0f, 1.0f);
 	return n * (0.45f + 0.55f * v) * std::clamp((under - y) / 40.0f, 0.0f, 1.0f);
 }
@@ -1259,7 +1261,7 @@ std::shared_ptr<creaturesImage> makeCloudTile(int tile, float density, int perio
 			if (a <= 0 || !dither(x, y, a))
 				continue;
 			// lighter tops and edges, darker heavy bellies
-			float belly = std::clamp((f - cut) / 0.35f, 0.0f, 1.0f) * std::clamp(y / 330.0f, 0.0f, 1.0f);
+			float belly = std::clamp((f - cut) / 0.35f, 0.0f, 1.0f) * std::clamp(y / (330.0f - cloudLift()), 0.0f, 1.0f);
 			float top[3] = {222 - 40 * dark, 226 - 38 * dark, 236 - 30 * dark};
 			float bot[3] = {150 - 80 * dark, 156 - 80 * dark, 172 - 76 * dark};
 			float t = std::clamp(0.25f + belly * 0.9f, 0.0f, 1.0f);
@@ -1392,7 +1394,7 @@ void strike(Places& P, bool nearView) {
 	Bolt b;
 	b.gx = (float)x;
 	b.gy = P.s0[x];
-	float topY = std::min(260.0f, b.gy - 80.0f);
+	float topY = std::min(260.0f - cloudLift(), b.gy - 80.0f);
 	float topX = b.gx + rand_float(-120, 120);
 	std::vector<std::pair<float, float>> main;
 	boltPath(main, topX, topY, b.gx, b.gy, 0.18f);
@@ -3258,6 +3260,103 @@ static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
 	return sh->second;
 }
 
+// mock-up switches (owner, 2026-12-13, to compare before deciding):
+// OPENC2E_CLOUD_LIFT=N raises the cloud deck's underside N px (and the
+// bolts' tops with it); OPENC2E_RAINBOW_BEHIND=1 draws the rainbow before
+// the objects, so every object is in front of it
+int cloudLift() {
+	static const int lift = devenv("OPENC2E_CLOUD_LIFT") ? std::clamp(atoi(devenv("OPENC2E_CLOUD_LIFT")), 0, 250) : 0;
+	return lift;
+}
+bool rainbowBehind() {
+	static const bool behind = devenv("OPENC2E_RAINBOW_BEHIND") != nullptr;
+	return behind;
+}
+
+void drawRainbow(RenderTarget* surface, MetaRoom* m, Places* P, int vx, int vy, int vw, int vh) {
+	// the rainbow the temple bell brings after a shower (its Easter eggs,
+	// above): seven dithered bands in an arc over the temple, only where the
+	// painted sky shows, fading in over 10 s and out over 15 s
+	if (s_rainbowUntil && world.worldtickcount < s_rainbowUntil) {
+		const unsigned int now = world.worldtickcount;
+		const float ramp = std::min({1.0f, (now - s_rainbowFrom) / 100.0f, (s_rainbowUntil - now) / 150.0f});
+		const int level = (int)std::lround(ramp * 10);
+		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> rbTiles;
+		static const Places* rbFor = nullptr;
+		static float rbX = -1, rbY = -1;
+		static float rbR = -1, rbB = -1;
+		if (rbFor != P || rbX != s_rainbowX || rbY != s_rainbowY || rbR != s_rainbowR || rbB != s_rainbowBand) {
+			rbR = s_rainbowR;
+			rbB = s_rainbowBand;
+			rbTiles.clear();
+			rbFor = P;
+			rbX = s_rainbowX;
+			rbY = s_rainbowY;
+		}
+		const int T = 256;
+		const float CX = s_rainbowX - P->mx, CY = s_rainbowY - P->my, RO = s_rainbowR, BAND = s_rainbowBand;
+		const float strength = BAND < 9.0f ? 0.36f : 0.5f; // (the far one paler)
+		const float RI = RO - 7 * BAND;
+		static const int bands[7][3] = {{232, 64, 60}, {242, 150, 52}, {244, 228, 84}, {92, 200, 92}, {72, 132, 232}, {92, 80, 200}, {150, 84, 204}};
+		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
+			for (int tx = (int)std::floor(vx / (float)T); tx <= (int)std::floor((vx + vw) / (float)T); tx++) {
+				// (a tile the arc misses: nothing)
+				float nx = std::clamp(CX, (float)tx * T, (float)tx * T + T), ny = std::clamp(CY, (float)ty * T, (float)ty * T + T);
+				float near = std::hypot(nx - CX, ny - CY);
+				float far = 0;
+				for (int cx : {tx * T, tx * T + T})
+					for (int cy : {ty * T, ty * T + T})
+						far = std::max(far, std::hypot(cx - CX, cy - CY));
+				if (near > RO || far < RI || ty * T > CY)
+					continue;
+				auto& slot = rbTiles[{tx, ty}];
+				if (slot.first != level) {
+					Image im = newImage(T, T);
+					bool any = false;
+					for (int yy = 0; yy < T; yy++)
+						for (int xx = 0; xx < T; xx++) {
+							int x = tx * T + xx, y = ty * T + yy;
+							float d = std::hypot(x - CX, y - CY);
+							if (d >= RO || d <= RI || y >= CY)
+								continue;
+							float tt = (RO - d) / (RO - RI);
+							float w = std::sqrt(std::sin(3.14159f * tt)) * std::clamp((CY - 0.25f * RO - y) / (0.35f * RO), 0.0f, 1.0f);
+							int c = ((x % P->W) + P->W) % P->W;
+							if (w <= 0 || y < 0 || y >= P->H || !P->precip.get(c, y))
+								continue;
+							// (only where the painted sky shows: the sky's own trace,
+							// pixel by pixel, or its coarser cells as before)
+							const int sky = SkyTint::isSky(m, x + P->mx, y + P->my);
+							if (sky == 0)
+								continue;
+							if (sky < 0) {
+								float out = SkyTint::outdoors(m, x + P->mx, y + P->my, x + P->mx + 1, y + P->my + 1);
+								if (out >= 0 && out < 0.6f)
+									continue;
+							}
+							if (!dither(xx, yy, strength * w * level / 10.0f))
+								continue;
+							const int* col = bands[std::clamp((int)(tt * 7), 0, 6)];
+							put(im, xx, yy, col[0], col[1], col[2]);
+							any = true;
+						}
+					slot = {level, any ? picture("zeetures weather rainbow", {im}) : nullptr};
+				}
+				if (slot.second)
+					surface->renderCreaturesImage(*slot.second, 0, tx * T - vx, ty * T - vy);
+			}
+	}
+}
+
+void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
+	if (engine.version != 2 || !on() || !surface || !m || !rainbowBehind())
+		return;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	drawRainbow(surface, m, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
+}
+
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	if (engine.version != 2 || !on() || !surface || !m)
 		return;
@@ -3887,78 +3986,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			}
 	}
 
-	// the rainbow the temple bell brings after a shower (its Easter eggs,
-	// above): seven dithered bands in an arc over the temple, only where the
-	// painted sky shows, fading in over 10 s and out over 15 s
-	if (s_rainbowUntil && world.worldtickcount < s_rainbowUntil) {
-		const unsigned int now = world.worldtickcount;
-		const float ramp = std::min({1.0f, (now - s_rainbowFrom) / 100.0f, (s_rainbowUntil - now) / 150.0f});
-		const int level = (int)std::lround(ramp * 10);
-		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> rbTiles;
-		static const Places* rbFor = nullptr;
-		static float rbX = -1, rbY = -1;
-		static float rbR = -1, rbB = -1;
-		if (rbFor != P || rbX != s_rainbowX || rbY != s_rainbowY || rbR != s_rainbowR || rbB != s_rainbowBand) {
-			rbR = s_rainbowR;
-			rbB = s_rainbowBand;
-			rbTiles.clear();
-			rbFor = P;
-			rbX = s_rainbowX;
-			rbY = s_rainbowY;
-		}
-		const int T = 256;
-		const float CX = s_rainbowX - P->mx, CY = s_rainbowY - P->my, RO = s_rainbowR, BAND = s_rainbowBand;
-		const float strength = BAND < 9.0f ? 0.36f : 0.5f; // (the far one paler)
-		const float RI = RO - 7 * BAND;
-		static const int bands[7][3] = {{232, 64, 60}, {242, 150, 52}, {244, 228, 84}, {92, 200, 92}, {72, 132, 232}, {92, 80, 200}, {150, 84, 204}};
-		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
-			for (int tx = (int)std::floor(vx / (float)T); tx <= (int)std::floor((vx + vw) / (float)T); tx++) {
-				// (a tile the arc misses: nothing)
-				float nx = std::clamp(CX, (float)tx * T, (float)tx * T + T), ny = std::clamp(CY, (float)ty * T, (float)ty * T + T);
-				float near = std::hypot(nx - CX, ny - CY);
-				float far = 0;
-				for (int cx : {tx * T, tx * T + T})
-					for (int cy : {ty * T, ty * T + T})
-						far = std::max(far, std::hypot(cx - CX, cy - CY));
-				if (near > RO || far < RI || ty * T > CY)
-					continue;
-				auto& slot = rbTiles[{tx, ty}];
-				if (slot.first != level) {
-					Image im = newImage(T, T);
-					bool any = false;
-					for (int yy = 0; yy < T; yy++)
-						for (int xx = 0; xx < T; xx++) {
-							int x = tx * T + xx, y = ty * T + yy;
-							float d = std::hypot(x - CX, y - CY);
-							if (d >= RO || d <= RI || y >= CY)
-								continue;
-							float tt = (RO - d) / (RO - RI);
-							float w = std::sqrt(std::sin(3.14159f * tt)) * std::clamp((CY - 0.25f * RO - y) / (0.35f * RO), 0.0f, 1.0f);
-							int c = ((x % P->W) + P->W) % P->W;
-							if (w <= 0 || y < 0 || y >= P->H || !P->precip.get(c, y))
-								continue;
-							// (only where the painted sky shows: the sky's own trace,
-							// pixel by pixel, or its coarser cells as before)
-							const int sky = SkyTint::isSky(m, x + P->mx, y + P->my);
-							if (sky == 0)
-								continue;
-							if (sky < 0) {
-								float out = SkyTint::outdoors(m, x + P->mx, y + P->my, x + P->mx + 1, y + P->my + 1);
-								if (out >= 0 && out < 0.6f)
-									continue;
-							}
-							if (!dither(xx, yy, strength * w * level / 10.0f))
-								continue;
-							const int* col = bands[std::clamp((int)(tt * 7), 0, 6)];
-							put(im, xx, yy, col[0], col[1], col[2]);
-							any = true;
-						}
-					slot = {level, any ? picture("zeetures weather rainbow", {im}) : nullptr};
-				}
-				if (slot.second)
-					surface->renderCreaturesImage(*slot.second, 0, tx * T - vx, ty * T - vy);
-			}
-	}
+	// (behind the objects instead, when asked: drawRainbow, from the world's drawing)
+	if (!rainbowBehind())
+		drawRainbow(surface, m, P, vx, vy, vw, vh);
 
 	// the clouds, over everything (owner, 2026-11-27), drifting with the wind
 	float want = cloudFor(sp, s_hail) * mix;

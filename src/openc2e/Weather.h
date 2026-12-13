@@ -80,6 +80,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 // draw() leaves them out when this has drawn them this frame
 const unsigned int FLOOD_PLANE = 8001;
 void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
+// the rainbow, behind every object (mock-up switch OPENC2E_RAINBOW_BEHIND;
+// drawn after the background, before the objects)
+void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
 // the heatwave's shimmer: whether the world should be drawn off-screen so
 // it can be (Engine::drawWorld), and the copy onto the window with the air

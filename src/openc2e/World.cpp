@@ -1341,6 +1341,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passRight = m->wraparound() && (int)m->width() - (adjustx - (int)m->x()) < surface->getWidth() + seamReach;
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
+	if (!only_creature && cam == engine.camera.get())
+		Weather::drawRainbowBehind(surface, m, adjustx, adjusty);
+
 	// render all the agents
 	keepRendersSorted();
 	bool floods = only_creature || cam != engine.camera.get(); // (drawn, or not to be)
