@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1205 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1206 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.77.1](#version-0771): 2 commits, 12 December 2026
+- [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
 - [0.77.0](#version-0770): 17 commits, 12 December 2026
 - [0.76.1](#version-0761): 9 commits, 12 December 2026
 - [0.76.0](#version-0760): 3 commits, 12 December 2026
@@ -190,7 +190,20 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Version 0.77.1
 
-The big teleporter by the incubator no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light up while they beam someone away.
+The night lights can be turned off: untick "Lights after dark" in File > Preferences > World, under Weather (on unless you untick it; each world keeps its own choice). The big teleporter by the incubator no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light up while they beam someone away.
+
+### 13 December 2026
+
+#### Preferences &gt; World: Lights after dark, to turn the night lights off
+
+[`f622d04e`](https://github.com/DotairZee/zeetures/commit/f622d04e7df7d4af554b2aaa4380303b79978750)
+
+The light of creatures left glowing by lightning and of the objects that
+give it (glow bugs, braziers, lamps, the volcano's jet, teleporters,
+jellyfish, mushrooms) can be turned off (owner, 2026-12-13); on unless
+unticked. A tick box under Weather, kept with each world as
+"night-lights"; turned off, the filter's patches are put back and no
+halos are drawn.
 
 ### 12 December 2026
 
