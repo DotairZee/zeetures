@@ -387,36 +387,84 @@ static void BiochemistryPage() {
 		bool remove = ImGui::Selectable(label.c_str(), false, 0, ImVec2(150, 0));
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Click to stop showing it");
+			ImGuiUtils::SetTooltip("Click to take it off the graph");
 		if (remove) {
 			shown.erase(shown.begin() + s);
 			break;
 		}
 	}
 
-	// choosing: group, then chemical
+	// choosing: group, then chemical, or a search across every group
+	// (Caitlin, playtesting, 2026-12-12: "a search box that filters the
+	// chemical list", as the Syringe's has): while the box has text the list
+	// is every chemical whose name or number has it in it, and the group is
+	// set aside; cleared, the group's list is back. Enter adds the first.
 	const auto& groups = KitChemicalGroups();
+	static std::array<char, 48> search{};
+	std::string q = lowerCase(search.data());
+	q.erase(0, q.find_first_not_of(' '));
+	q.erase(q.find_last_not_of(' ') + 1);
 	ImGui::Separator();
 	ImGui::SetNextItemWidth(160);
-	if (ImGui::BeginCombo("##group", groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
+	const char* shownGroup = !q.empty() ? "All groups" : groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str();
+	if (ImGui::BeginCombo("##group", shownGroup)) {
 		for (size_t g = 0; g < groups.size(); g++)
-			if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
-				group = (int)g;
+			if (ImGui::Selectable(groups[g].first.c_str(), q.empty() && (int)g == group))
+				group = (int)g, search[0] = 0, q.clear(); // (a group chosen: the search is done)
 		ImGui::EndCombo();
 	}
 	KitHelpSign("Chemicals");
 	ImGui::SameLine();
 	sortByNameCheckbox("bsort");
+	// the search box, as wide as the list, and its clear button
+	const float listWidth = 480;
+	const float clearWidth = ImGui::CalcTextSize("x").x + ImGui::GetStyle().FramePadding.x * 2;
+	ImGui::SetNextItemWidth(listWidth - clearWidth - ImGui::GetStyle().ItemSpacing.x);
+	const bool entered = ImGui::InputTextWithHint("##bsearch", "Search chemicals", search.data(), search.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter adds the first one to the graph.");
 	ImGui::SameLine();
-	ImGui::TextDisabled(shown.size() < MAX_SHOWN ? "Click a chemical to graph it (up to 6)" : "Six shown: click one above to make room");
-	if (!groups.empty() && ImGui::BeginListBox("##chems", ImVec2(480, 120))) {
-		for (int chem : groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second)) {
+	ImGui::BeginDisabled(search[0] == 0);
+	if (ImGui::SmallButton("x##bclear"))
+		search[0] = 0;
+	ImGui::EndDisabled();
+	if (search[0] != 0 && ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Clear the search: back to the group's list");
+	std::vector<int> listed;
+	if (q.empty()) {
+		if (!groups.empty())
+			listed = groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second);
+	} else {
+		std::set<int> every;
+		for (auto& [name, members] : groups)
+			every.insert(members.begin(), members.end());
+		std::vector<int> found;
+		for (int ch : every)
+			if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+				found.push_back(ch);
+		listed = groupChemicals(found);
+	}
+	auto add = [&](int chem) {
+		if (std::find(shown.begin(), shown.end(), chem) == shown.end() && shown.size() < MAX_SHOWN)
+			shown.push_back(chem);
+	};
+	if (entered && !q.empty() && !listed.empty() && listed[0] != 0)
+		add(listed[0]);
+	// (until 2026-12-12 "Click a chemical to graph it (up to 6)" and "Six
+	// shown: click one above to make room", which Caitlin read as "Sex
+	// shown")
+	ImGui::TextDisabled(shown.size() < MAX_SHOWN ? "Click a chemical in the list to add it to the graph (six at most)."
+												 : "The graph is full. Click a name under the graph to take it off.");
+	if (!groups.empty() && ImGui::BeginListBox("##chems", ImVec2(listWidth, 120))) {
+		if (!q.empty() && listed.empty())
+			ImGui::TextDisabled("No chemical has \"%s\" in its name or number.", q.c_str());
+		for (int chem : listed) {
 			if (chem == 0)
 				continue; // not a chemical: 0 stands for none in the genes
 			bool on = std::find(shown.begin(), shown.end(), chem) != shown.end();
 			std::string label = fmt::format("{:3d}  {}  ({})", chem, chemName(chem), (int)c->getChemical(chem));
-			if (ImGui::Selectable(label.c_str(), on) && !on && shown.size() < MAX_SHOWN)
-				shown.push_back(chem);
+			if (ImGui::Selectable(label.c_str(), on) && !on)
+				add(chem);
 		}
 		ImGui::EndListBox();
 	}

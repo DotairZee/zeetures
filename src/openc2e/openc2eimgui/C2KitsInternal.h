@@ -118,8 +118,9 @@ std::vector<std::string> KitAppletDataFiles(const std::string& sub, const std::s
 
 // The COBs of an Applet Data subfolder as tiles (each one's own picture and
 // name; click one to read about it, then add it to the world). added: the
-// message after adding, with {} for its name.
-void KitCobShelf(const char* subfolder, const char* hint, const char* added);
+// message after adding, with {} for its name. intoHand: the new object goes
+// into the hand, wherever the player is (the Doctor's medicines).
+void KitCobShelf(const char* subfolder, const char* hint, const char* added, bool intoHand = false);
 
 // ---- creatures and their records ----
 // every living C1/C2 creature in the world

@@ -915,6 +915,8 @@ void c2Creature::tick() {
 		PROFILE_SCOPE("creature: consciousness");
 		updateConsciousness();
 	}
+	if (ticks % 50 == 0)
+		watchHealth();
 
 	// developer aid: with OPENC2E_WATCH_CREATURES, organ health every 400 ticks
 	static const bool watchorgans = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
@@ -1772,6 +1774,68 @@ void c2Creature::updateConsciousness() {
 	// keep lying down: the faint again whenever it ends
 	if (parentagent->vmStopped() && !parentagent->carriedby)
 		parentagent->queueScript(70);
+#endif
+}
+
+// Starving, dehydrated and poisoned, in its life story (Caitlin,
+// playtesting, 2026-12-12), looked at every 50 ticks. Each is told once as
+// it begins and once as it ends, with a gap between the two levels so a
+// creature hovering at the edge is not told again and again:
+// - starving: Hunger (drive 2) 216 or more, what counts as starvation at
+//   death; over below 128, fed enough to be merely hungry
+// - dehydrated: Thirst (drive 15) 180 or more; over below 110 (a stock
+//   genome's Thirst tops out near 207 even with its chemical at the most,
+//   so Hunger's 216 would never be reached)
+// - poisoned: heavy metals (140) 50 or more, as the mind takes them (see
+//   Exposure.h), or cyanide, belladonna, geddonase, glycotoxin or an
+//   unknown toxin (141, 143-145, 236-239) 40 or more; over once every one
+//   of them is under 16, where heavy metals stop hurting. (Illness's own
+//   toxins, 232-235, are the illness: Disease.cpp tells those.)
+void c2Creature::watchHealth() {
+#ifndef _CREATURE_STANDALONE
+	if (!alive || !parentagent)
+		return;
+	const std::string mon = world.history->findMoniker(genome);
+	if (!world.history->hasMoniker(mon))
+		return;
+	auto& story = world.history->getMoniker(mon).story;
+	// the first look, after a load or a birth: each one as its story left
+	// it, so a load neither tells a beginning again nor an end whose
+	// beginning was never told
+	if (!healthWatched) {
+		healthWatched = true;
+		bool found[3] = {false, false, false};
+		for (auto it = story.rbegin(); it != story.rend(); ++it) {
+			if (!found[0] && (it->kind == storyEntry::starving || it->kind == storyEntry::fed))
+				found[0] = true, starvingNow = it->kind == storyEntry::starving;
+			if (!found[1] && (it->kind == storyEntry::dehydrated || it->kind == storyEntry::rehydrated))
+				found[1] = true, dehydratedNow = it->kind == storyEntry::dehydrated;
+			if (!found[2] && (it->kind == storyEntry::poisoned || it->kind == storyEntry::poisonGone))
+				found[2] = true, poisonNow = it->kind == storyEntry::poisoned ? atoi(it->detail.c_str()) : 0;
+		}
+	}
+	static const int poisons[] = {140, 141, 143, 144, 145, 236, 237, 238, 239};
+	const bool starving = starvingNow ? drives[2] >= 128 : drives[2] >= 216;
+	const bool dehydrated = dehydratedNow ? drives[15] >= 110 : drives[15] >= 180;
+	int poison = poisonNow;
+	if (poisonNow) {
+		if (std::all_of(std::begin(poisons), std::end(poisons), [&](int ch) { return chemicals[ch] < 16; }))
+			poison = 0;
+	} else {
+		int most = 0;
+		for (int ch : poisons)
+			if (chemicals[ch] >= (ch == 140 ? 50 : 40) && chemicals[ch] > most)
+				most = chemicals[ch], poison = ch;
+	}
+	if (starving != starvingNow)
+		world.history->tell(mon, starving ? storyEntry::starving : storyEntry::fed);
+	if (dehydrated != dehydratedNow)
+		world.history->tell(mon, dehydrated ? storyEntry::dehydrated : storyEntry::rehydrated);
+	if (poison != poisonNow)
+		world.history->tell(mon, poison ? storyEntry::poisoned : storyEntry::poisonGone, "", std::to_string(poison ? poison : poisonNow));
+	starvingNow = starving;
+	dehydratedNow = dehydrated;
+	poisonNow = poison;
 #endif
 }
 

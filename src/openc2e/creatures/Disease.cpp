@@ -183,6 +183,7 @@ void catchIt(const Body& b, const Strain& s, const char* how) {
 	if (watching())
 		fmt::print("* DISEASE {} caught {} ({}) at {:.0f},{:.0f}\n", b.moniker, s.name(), how, b.cx, b.cy);
 	announce(lifeLogEntry::fellIll, b.moniker, b.c, s);
+	world.history->tell(b.moniker, storyEntry::fellIll, "", s.name());
 	Kinds::noteCaught(b.c); // (near a grendel lately: it learns to be wary)
 }
 
@@ -392,6 +393,7 @@ void tick() {
 				if (watching())
 					fmt::print("* DISEASE {} got over {} after {} ticks\n", b.moniker, s->name(), world.worldtickcount - it->since);
 				announce(lifeLogEntry::recovered, b.moniker, b.c, *s);
+				world.history->tell(b.moniker, storyEntry::gotWell, "", s->name());
 				Remembered& r = s_remembered[b.moniker][s->id];
 				r.times++;
 				if (r.times >= 2)
