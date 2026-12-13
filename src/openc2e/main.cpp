@@ -41,6 +41,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #else
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
@@ -164,6 +165,30 @@ static void connectOutput() {
 }
 #endif
 
+#ifndef _WIN32
+// Linux and macOS (owner, 2026-12-12, Help > Report a Crash): opened from the
+// desktop, where the output went nowhere (/dev/null, or the system's
+// journal), it goes to zeetures-log.txt in the user folder as on Windows,
+// the last session's kept as zeetures-log-previous.txt. Started from a
+// terminal, or with the output sent to a file or a pipe, it stays there.
+static void connectOutput() {
+	struct stat st;
+	if (isatty(STDOUT_FILENO) || (fstat(STDOUT_FILENO, &st) == 0 && (S_ISREG(st.st_mode) || S_ISFIFO(st.st_mode))))
+		return;
+	try {
+		std::filesystem::path log = storageBaseDirectory() / "zeetures-log.txt";
+		std::filesystem::path previous = storageBaseDirectory() / "zeetures-log-previous.txt";
+		std::error_code ec;
+		std::filesystem::remove(previous, ec);
+		std::filesystem::rename(log, previous, ec);
+		if (freopen(log.c_str(), "a", stdout))
+			setvbuf(stdout, nullptr, _IOFBF, 64 * 1024);
+		freopen(log.c_str(), "a", stderr);
+	} catch (std::exception&) {
+	}
+}
+#endif
+
 // The log: written out once a second, so a crash loses at most a second of it
 // (it is quiet now, and a file's buffer could hold minutes). On Windows the
 // file is also started afresh if it grows past 20 MB in one session.
@@ -191,6 +216,9 @@ static void tendLog() {
 #undef main
 
 int main(int argc, char* argv[]) {
+#ifndef _WIN32
+	connectOutput();
+#endif
 #ifdef _WIN32
 	connectOutput();
 	try {

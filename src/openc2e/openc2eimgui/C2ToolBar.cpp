@@ -36,6 +36,7 @@
 #include "PixelText.h"
 #include "WordEditor.h"
 #include "WorldChooser.h"
+#include "CrashReport.h"
 #include "common/backend/Backend.h"
 #include "WorldSave.h"
 #include "Weather.h"
@@ -703,6 +704,10 @@ static bool s_set_aside_was_paused = false;
 			SetHelpOpen(true);
 		if (ImGui::MenuItem("Tip of the Day"))
 			OpenTipOfTheDay();
+		if (ImGui::MenuItem("Report a Crash..."))
+			OpenCrashReport();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Zips the crash file and logs onto your Desktop\nfor you to send on the report page.");
 		if (ImGui::MenuItem(FORK_NAME " on GitHub"))
 			SDL_OpenURL(FORK_WEB);
 		if (ImGui::MenuItem("openC2e on the Web"))
@@ -820,6 +825,7 @@ static bool s_set_aside_was_paused = false;
 	}
 
 	DrawPreferences();
+	DrawCrashReport();
 
 	// Save World As: a new world folder from the same starting world file,
 	// with the current state saved into it; the session continues there

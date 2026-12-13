@@ -116,7 +116,8 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
 - **The wrong game folder.** File > Preferences > World > Creatures 2 folder chooses another, used from the next start.
-- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. On Windows, the file zeetures-log.txt in Documents\My Games holds the program's messages from its last run, and zeetures-log-previous.txt the run before; if the game froze and you closed it, send zeetures-log-previous.txt from after you start it again (or zeetures-log.txt if you have not). If it crashed, zeetures-crash.dmp in the same folder is a report of the moment it happened: please send it, too.
+- **Reporting a crash.** If Zeetures crashed or froze, start it again and choose Help > Report a Crash. **Make the report** puts a zip file on your Desktop with the crash file and the logs of the last run and this one; **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed), where you say what you were doing and drag the zip into the box. The logs say what the game was doing and name your worlds, your creatures, and your computer's folders; nothing is sent until you send it.
+- **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
 
 ## What differs from Creatures 2
 
@@ -1536,4 +1537,4 @@ In it:
 
 Zeetures moves genomes that nothing uses any more to the Trash when a world opens.
 
-One folder up, game-folder.txt holds the place of your Creatures 2, and on Windows zeetures-log.txt the messages of the last run (zeetures-log-previous.txt, the run before), and zeetures-crash.dmp, a report of the last crash.
+One folder up, game-folder.txt holds the place of your Creatures 2, zeetures-log.txt the messages of this run (zeetures-log-previous.txt, the run before; on Linux and macOS when Zeetures was opened from the desktop), and on Windows zeetures-crash.dmp, a report of the last crash.
