@@ -1016,6 +1016,63 @@ void oldCreature::hearPraise(bool good) {
 		fmt::print("* PRAISE \"{}\" unid {}: chemicals {} {}, {} {}, {} {}, {} {}\n", s.command, parentagent->getUNID(), s.chem[0], s.amount[0], s.chem[1], s.amount[1], s.chem[2], s.amount[2], s.chem[3], s.amount[3]);
 }
 
+// What lightning's gifts do to a stimulus felt (owner, 2026-12-13): a
+// beast-friend feels no sting or bite from critters (a beehive stings
+// whoever disturbs it); a featherweight hit by another creature is knocked
+// back, and hurt the more (they lose pushes and fights)
+static bool harmChem(int ch) {
+	return ch == 18 || ch == 31; // pain, injury
+}
+
+static void struckCosts(oldCreature* self, Agent* body, StimulusEvent& felt) {
+	Agent* src = felt.source.get();
+	if (!src || !body || src == body)
+		return;
+	const bool critter = src->family == 2 && (src->genus == 16 || src->genus == 17 || (src->category >= 17 && src->category <= 20));
+	if (critter && Lightning::beastFriend(body))
+		for (size_t k = 0; k < 4; k++)
+			if (harmChem(felt.chem[k]))
+				felt.amount[k] = 0;
+	if (src->family == 4 && Lightning::featherweight(body)) {
+		bool hit = false;
+		for (size_t k = 0; k < 4; k++)
+			if (harmChem(felt.chem[k]) && felt.amount[k] > 0) {
+				felt.amount[k] = std::min(255, (int)std::lround(felt.amount[k] * 1.3f));
+				hit = true;
+			}
+		if (hit) {
+			body->velx = body->x + body->getWidth() / 2.0f < src->x + src->getWidth() / 2.0f ? -5.0f : 5.0f;
+			body->vely = -4.0f;
+		}
+	}
+	(void)self;
+}
+
+// the Hive mind (Hive.h): a member in pain, the others of its hive near it
+// feel a little of it (owner, 2026-12-13)
+static void hivePain(oldCreature* self, Agent* body, const StimulusEvent& felt) {
+	int pain = 0;
+	for (size_t k = 0; k < 4; k++)
+		if (harmChem(felt.feltChem[k]) && felt.feltAmount[k] > 0)
+			pain += felt.feltAmount[k];
+	if (pain <= 0 || !world.history)
+		return;
+	const std::string mon = world.history->findMoniker(self->getGenome());
+	const std::string hive = Experiments::hiveOf(mon);
+	if (hive.empty())
+		return;
+	const float bx = body->x + body->getWidth() / 2.0f, by = body->y + body->getHeight() / 2.0f;
+	const unsigned char share = (unsigned char)std::min(40, pain / 4);
+	for (auto& a : world.agents) {
+		auto* ca = a && a.get() != body && !a->isDying() && a->family == 4 ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		if (!oc || !oc->isAlive() || std::fabs(a->x + a->getWidth() / 2.0f - bx) > 600 || std::fabs(a->y + a->getHeight() / 2.0f - by) > 400)
+			continue;
+		if (Experiments::hiveOf(world.history->findMoniker(oc->getGenome())) == hive && share > 0)
+			oc->addChemical(1, share); // (Pain)
+	}
+}
+
 void oldCreature::handleStimulus(const StimulusEvent& s) {
 	// Only active with a pluggable mind; the original brain path still
 	// ignores stimuli, as before.
@@ -1024,9 +1081,13 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 	if (!alive)
 		return;
 	StimulusEvent felt = s;
+	if (engine.version == 2 && felt.source)
+		struckCosts(this, parentagent, felt);
 	MealWatch::before(this, parentagent, felt); // (developer aid)
 	applyStimulusChemistry(felt);
 	MealWatch::after(this, felt);
+	if (engine.version == 2)
+		hivePain(this, parentagent, felt);
 	// a creature harmed or helped may mark whoever did it with a scent
 	// (pheromones.txt mark rules)
 	if (engine.version == 2 && felt.source) {
@@ -1297,6 +1358,10 @@ MindPerception oldCreature::buildPerception() {
 	static const bool noMindGenes = devenv("OPENC2E_NO_MIND_GENES") != nullptr; // (to compare: every mind gene average)
 	if (!noMindGenes)
 		p.mindGenes = mindGenes.z;
+	// fearless (Lightning.h): slow to learn from pain and danger, so they
+	// walk into water, fights and grendels (owner, 2026-12-13)
+	if (Lightning::fearless(parentagent))
+		p.mindGenes[MG_DANGER] = std::min(p.mindGenes[MG_DANGER], -2.5f);
 	p.season = (int)world.season;
 	p.timeOfDay = (int)world.timeofday;
 	p.seasonalStrength = SeasonalRhythm::strength(Pheromones::seasonalZ(parentagent, seasonalZ)); // (its rules may set it: a recipe)
@@ -1308,18 +1373,29 @@ MindPerception oldCreature::buildPerception() {
 	p.electrophile = Lightning::electrophile(parentagent);
 	p.plantEater = Lightning::plantEater(parentagent);
 	p.brainDaze = BrainOrgan::daze(this);
+	// dazed by lightning: learns slowly and chooses less surely (owner,
+	// 2026-12-13), and loses their way (the brain's symptoms, below)
+	const bool struckDazed = Lightning::dazed(parentagent);
+	if (struckDazed)
+		p.brainDaze = std::max(p.brainDaze, 0.5f);
 	p.wordHearings = machineWordHearings;
 	p.wordHearingsCategory = machineWordCategory;
 	machineWordHearings = 0;
 	p.brainLearning = BrainOrgan::learning(this);
 	p.stressLearning = BrainOrgan::stressLearning(this);
 	p.brainSymptoms = BrainOrgan::symptoms(this);
+	if (struckDazed)
+		p.brainSymptoms = std::max(p.brainSymptoms, 0.35f);
 	p.brainFearScale = BrainOrgan::fearScale(this);
 	p.female = female;
 	p.genus = (int)genus;
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)
 		p.drives[i] = getDrive(i);
+	// weatherproof (Lightning.h): the body still feels the cold and heat
+	// (and is harmed by bitter cold and fierce heat), but the mind is not told
+	if (engine.version == 2 && Lightning::weatherproof(parentagent))
+		p.drives[3] = p.drives[4] = 0;
 	p.chemicals = chemicals;
 
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f;

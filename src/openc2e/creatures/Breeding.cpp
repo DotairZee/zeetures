@@ -793,6 +793,8 @@ bool layLoneEgg(CreatureAgent* a) {
 	// (whatever the population: grendels come first, as at the egg, EGGL)
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
 		return false;
+	if (Lightning::agelessNow(world.history->findMoniker(mum->getGenome()))) // (no young while ageless)
+		return false;
 	std::string mon = world.history->findMoniker(mum->getGenome());
 	CrossReport rep;
 	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *mum->getGenome(), mon, mon, &rep);
@@ -840,6 +842,9 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	else if (!test && !Lightning::brideFound(world.history->findMoniker(mum->getGenome()), world.history->findMoniker(dad->getGenome())) &&
 			 (Lightning::infertile(world.history->findMoniker(mum->getGenome())) || Lightning::infertile(world.history->findMoniker(dad->getGenome()))))
 		why = "Frankenstein's creature has no young";
+	// ageless (Lightning.h): no young while it lasts (owner, 2026-12-13)
+	else if (!test && (Lightning::agelessNow(world.history->findMoniker(mum->getGenome())) || Lightning::agelessNow(world.history->findMoniker(dad->getGenome()))))
+		why = "an ageless one has no young";
 	else if (kinBarred(a, b))
 		why = "close kin, and an unrelated partner is alive";
 	else if (!test && Relationships::mateFactor(a, b) <= 0.0f)

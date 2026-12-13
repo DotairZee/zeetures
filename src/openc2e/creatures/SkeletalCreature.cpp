@@ -2489,8 +2489,10 @@ void SkeletalCreature::landed(float height) {
 		return;
 	std::shared_ptr<Room> r = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2);
 	bool water = r && r->type == 2;
-	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f, 0.0f, 255.0f);
-	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f, 0.0f, 255.0f);
+	// (a giant falls harder: Lightning.h)
+	const float heavier = Lightning::fallFactor(this);
+	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
+	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	if (oc && pain > 0)
 		oc->addChemical(1, (unsigned char)pain);

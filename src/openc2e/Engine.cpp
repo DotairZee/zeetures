@@ -2118,6 +2118,12 @@ static void runDirector() {
 			} else if (what == "list") {
 				for (auto& f : Lightning::inForce(who.get()))
 					fmt::print("* Director lightning list {}: {} ({}) {}{}\n", mon, f.key, f.name, f.ticksLeft, f.inherit ? " inherit" : "");
+			} else if (what == "drives") { // "lightning drives": the chosen one's drives and Life (to see what changes cost)
+				auto* oc = dynamic_cast<oldCreature*>(ca->getCreature());
+				std::string d;
+				for (int i = 1; i <= 17 && oc; i++)
+					d += fmt::format(" {}", (int)oc->getChemical((unsigned char)i));
+				fmt::print("* Director lightning drives {}:{} life {} stage {} age {}\n", mon, d, oc ? (int)oc->getChemical(76) : -1, oc ? (int)oc->getStage() : -1, oc ? oc->getAge() : 0);
 			} else if (what == "scale") {
 				float k = 1;
 				l >> k;

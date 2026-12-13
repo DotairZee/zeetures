@@ -51,9 +51,9 @@ TEST(Lightning, FoundByKeyOrName) {
 }
 
 TEST(Lightning, Descriptions) {
-	EXPECT_EQ(Lightning::describe("Ageless"), "Stops ageing for a while. (About an hour.)");
-	EXPECT_EQ(Lightning::describe("Dancing"), "Breaks into a jig. (A few seconds.)");
-	EXPECT_EQ(Lightning::describe("Charged"), "Full of static: creatures that come close get small shocks. (About a minute.)");
+	EXPECT_EQ(Lightning::describe("Ageless"), "Stops ageing for a while, and has no young while it lasts. Afterwards they age twice as fast until they have caught up, and an old one may age to death. (About an hour.)");
+	EXPECT_EQ(Lightning::describe("Dancing"), "Breaks into a jig, cheering those near them; afterwards they are tired and hungry. (A few seconds.)");
+	EXPECT_EQ(Lightning::describe("Charged"), "Full of static: creatures that come close get small shocks, and like them the less for it. (About a minute.)");
 	EXPECT_EQ(Lightning::describe("Strange blood"), "Their next baby will be born with a few new mutations.");
 	EXPECT_EQ(Lightning::describe("nonsense"), "");
 }

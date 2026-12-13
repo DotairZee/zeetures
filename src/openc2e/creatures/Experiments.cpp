@@ -25,6 +25,7 @@
 #include "creatures/Assimilation.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/Disease.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Recipes.h"
@@ -807,6 +808,34 @@ void recipeTick() {
 	}
 }
 
+// the Healer recipe's cost (owner, 2026-12-13): tending the ill, a healer
+// now and then catches what they tend (one chance in thirty, each five
+// seconds near one who is ill)
+void healerCatches() {
+	if (s_recipes.empty() || !world.history)
+		return;
+	for (auto& [mon, list] : s_recipes) {
+		if (std::none_of(list.begin(), list.end(), [](const RecipeOn& r) { return r.key == "healer" && r.on; }))
+			continue;
+		std::shared_ptr<Agent> a = world.history->hasMoniker(mon) ? world.history->getMoniker(mon).owner.lock() : nullptr;
+		oldCreature* c = a && !a->isDying() ? creatureOf(a.get()) : nullptr;
+		if (!c || !c->isAlive() || frozen(a.get()))
+			continue;
+		for (auto& b : world.agents) {
+			oldCreature* o = b && b != a && !b->isDying() && b->family == 4 ? creatureOf(b.get()) : nullptr;
+			if (!o || !o->isAlive())
+				continue;
+			if (std::fabs(b->x - a->x) > 80 || std::fabs(b->y - a->y) > 60)
+				continue;
+			auto ill = Disease::illnessesOf(monikerOf(b.get()));
+			if (!ill.empty() && rand_float(0, 1) < 1.0f / 30.0f) {
+				Disease::catchSome(a.get(), ill.front().strain);
+				break;
+			}
+		}
+	}
+}
+
 // developer aid: OPENC2E_WATCH_RECIPES=MON,MON,... (monikers or names):
 // every 100 ticks, each one's place, feelings and those of the creatures
 // near it, to compare a creature with a recipe against one without
@@ -1156,8 +1185,10 @@ void tick() {
 	}
 	podTick();
 	afterTick();
-	if (world.tickcount % RECIPE_STEP == 0)
+	if (world.tickcount % RECIPE_STEP == 0) {
 		recipeTick();
+		healerCatches();
+	}
 	Assimilation::tick(); // (after the recipes: a germ is carried by one)
 	watchRecipes();
 	// (the counter, as the count or the power changes: the player's power

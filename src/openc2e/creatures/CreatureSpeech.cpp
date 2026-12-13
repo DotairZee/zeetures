@@ -778,6 +778,10 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 	// dazed or thriving brain, stress
 	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
 	int gain = (int)std::lround(amount * stageLearning((int)c->getStage()) * readiness);
+	// heard from a backwards talker, the word is picked up backwards (owner,
+	// 2026-12-13: Lightning.h)
+	if (gain > 0 && h.speaker && h.speaker != c->getAgent() && Lightning::backwards(h.speaker))
+		Lightning::heardBackwards(c, word);
 	// a baby's first words: each hearing goes as far as the curve's best
 	// for them (FIRST_WORD_HEARINGS in place of a baby's 5)
 	if (!relearning && !knew && (int)c->getStage() == 0 && wordsKnown(c) < FIRST_WORDS)
@@ -1905,6 +1909,30 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 		};
 		u.shown = reverseWords(u.shown);
 		u.spoken = reverseWords(u.spoken);
+	} else if (auto picked = Lightning::backwardsWords(creature); !picked.empty()) {
+		// words picked up backwards from a backwards talker: those come out
+		// backwards (whole words only)
+		auto flip = [&](std::string t) {
+			for (int w : picked) {
+				if (w < 0 || (size_t)w >= engine.wordlist.size())
+					continue;
+				std::string word = engine.wordlist[w];
+				if (auto tr = engine.wordlist_translations.find(word); tr != engine.wordlist_translations.end())
+					word = tr->second; // (as said in the words in use)
+				std::string back(word.rbegin(), word.rend());
+				if (word.empty())
+					continue;
+				for (size_t at = 0; (at = t.find(word, at)) != std::string::npos; at += word.size()) {
+					const bool startOk = at == 0 || !std::isalpha((unsigned char)t[at - 1]);
+					const bool endOk = at + word.size() >= t.size() || !std::isalpha((unsigned char)t[at + word.size()]);
+					if (startOk && endOk)
+						t.replace(at, word.size(), back);
+				}
+			}
+			return t;
+		};
+		u.shown = flip(u.shown);
+		u.spoken = flip(u.spoken);
 	}
 	oldCreature* self = creatureOf(creature);
 	if (self) {

@@ -17,6 +17,8 @@
  */
 
 #include "Relationships.h"
+#include "creatures/Experiments.h"
+#include "creatures/Lightning.h"
 #include "creatures/Kinds.h"
 #include "BrainOrgan.h"
 #include "common/devenv.h"
@@ -106,8 +108,10 @@ void move(Bond& b, float x) {
 	b.affinity = std::clamp(b.affinity + x * AFFINITY_SHARE * std::max(0.1f, room), -1.0f, 1.0f);
 }
 
-void relabel(Bond& b) {
-	if (!b.friend_ && b.affinity > 0.5f && b.familiarity > 0.3f)
+// (harder: one slow to make friends, a Wanderer or a Food-finder, owner
+// 2026-12-13: they need to like the other more, and know them better)
+void relabel(Bond& b, bool harder = false) {
+	if (!b.friend_ && b.affinity > (harder ? 0.7f : 0.5f) && b.familiarity > (harder ? 0.5f : 0.3f))
 		b.friend_ = true;
 	else if (b.friend_ && b.affinity < 0.35f)
 		b.friend_ = false;
@@ -121,7 +125,10 @@ void relabel(Bond& b) {
 // (and remembers it for its dreams: Dreams.h)
 void relabelAndTell(oldCreature* c, const std::string& self, const std::string& other, Bond& b, bool wasFeared) {
 	bool wasFriend = b.friend_, wasEnemy = b.enemy;
-	relabel(b);
+	bool harder = Lightning::foodFinder(c->getAgent());
+	for (auto& r : Experiments::recipesOf(self))
+		harder |= r.key == "wanderer";
+	relabel(b, harder);
 	if (!wasFriend && b.friend_) {
 		world.history->tell(self, storyEntry::befriended, other);
 		Dreams::noteBond(c, other, true);

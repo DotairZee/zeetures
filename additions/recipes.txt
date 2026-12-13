@@ -47,6 +47,7 @@ recipe predator
 name Predator aura
 summary Others flee them.
 about Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
+about They pay for it in company: everyone keeps away, and they grow lonely.
 group Presence
 strain 25
 option strength How strong
@@ -65,12 +66,15 @@ scent dread-{self} spread 0.08 fade 0.08
 [strength=faint] {who} smell dread-{self} avoid for fear 1
 [strength=faint] {who} smell dread-{self} avoid 1.5 when here>0.3
 {who} smell dread-{self} chem 10 2 when here>0.4
+# the cost (owner, 2026-12-13)
+self feel 8 1 when 8<120
 end
 
 recipe calming
 name Calming presence
 summary Eases fear and pain.
 about A soothing scent hangs about them while they are awake. Those near them grow less afraid and feel less pain, and the frightened seek them out.
+about Easing others costs them: they take on some of the stress they soothe.
 group Presence
 strain 15
 option strength How strong
@@ -87,12 +91,15 @@ self emit calm-{self} 1 when awake
 [strength=gentle] others smell calm-{self} chem 10 -1
 [strength=gentle] others smell calm-{self} chem 1 -0.5
 [seek=seek] others smell calm-{self} follow for fear 1 when 10>80
+# the cost (owner, 2026-12-13)
+self feel 17 1 when others>0 and 17<120
 end
 
 recipe contagion
 name Mood contagion
 summary Their moods spread.
 about When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them.
+about It runs both ways: they catch the fear, anger, and cheer of those near them, too.
 group Presence
 strain 20
 option moods Which moods
@@ -111,12 +118,23 @@ rules
 [moods=all,dark] others smell fury-{self} chem 12 3
 [moods=all,cheer] others smell glee-{self} chem 17 -3
 [moods=all,cheer] others smell glee-{self} chem 8 -1
+# the cost (owner, 2026-12-13)
+[moods=all,fear,dark] scent worry-{self} fade 0.08
+[moods=all,fear,dark] others emit worry-{self} 1 when 10>120
+[moods=all,fear,dark] self smell worry-{self} chem 10 2
+[moods=all,dark] scent rage-{self} fade 0.08
+[moods=all,dark] others emit rage-{self} 1 when 12>120
+[moods=all,dark] self smell rage-{self} chem 12 2
+[moods=all,cheer] scent cheer-{self} fade 0.08
+[moods=all,cheer] others emit cheer-{self} 1 when content>0.7
+[moods=all,cheer] self smell cheer-{self} chem 17 -2
 end
 
 recipe mimicry
 name Mimicry
 summary Smells like another kind.
 about They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel.
+about Their own kind smell something not quite right about them, and now and then turn them away.
 group Presence
 strain 20
 option kind Smells like
@@ -130,12 +148,18 @@ self mask boney-kind
 self mask grouchy-kind
 self mask ettin-kind
 self emit {kind}-kind 1
+# the cost (owner, 2026-12-13)
+scent odd-{self} fade 0.1
+self emit odd-{self} 1
+kin smell odd-{self} avoid 0.6 when here>0.3
+kin smell odd-{self} chem 12 1 when here>0.5
 end
 
 recipe thrall
 name Thrall scent
 summary Others serve them.
 about Those who smell this creature want to serve them, following them about, bringing them food, and standing up for them when they are hurt. Over about an hour in their company, the servants grow used to the scent and the spell weakens; time apart renews it.
+about Those who serve them neglect themselves, growing hungry and worn out, and the one served grows lazy.
 group Presence
 strain 30
 option who Who serves them
@@ -153,6 +177,10 @@ scent thrall-{self} fade 0.03 habituate {wears}
 [strength=faint] self emit thrall-{self} 1 when others>0
 [strength=strong] {who} smell thrall-{self} serve emitter follow bring-food guard 2 when here>0.05
 [strength=faint] {who} smell thrall-{self} serve emitter follow bring-food guard 1 when here>0.2
+# the cost (owner, 2026-12-13)
+{who} smell thrall-{self} chem 3 0.5 when here>0.2
+{who} smell thrall-{self} chem 6 0.5 when here>0.2
+self feel 6 1 when 6<120
 end
 
 recipe assimilation
@@ -189,6 +217,7 @@ recipe seasonal
 name Seasonal habits
 summary Hibernates, gathers.
 about The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold.
+about Winter takes its toll: they come out of it thin and very hungry in spring.
 group Habits
 strain 15
 option rhythm Rhythm
@@ -202,12 +231,15 @@ rules
 self seasonal {rhythm}
 [winter=both,sleep] self feel 7 2 when winter and night
 [winter=both,huddle] self smell {kin}-kind follow for cold 1.5 even-own when winter and awake
+# the cost (owner, 2026-12-13)
+self feel 3 2 when spring and 3<160
 end
 
 recipe wanderer
 name Wanderer
 summary Never settles.
 about They move on from wherever they have been lately, and grow restless when they keep still.
+about Always moving on, they need longer to count another as a friend.
 group Habits
 strain 15
 option pull How restless
@@ -241,6 +273,7 @@ recipe healer
 name Healer
 summary Tends the ill.
 about The healer answers the ill, the hurt, the young, and the old of every kind, going to them, comforting them, and bringing them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness.
+about Tending the ill, they now and then catch what they tend.
 group Bonds and care
 strain 20
 option who Whom they tend
@@ -264,6 +297,7 @@ recipe guardian
 name Guardian
 summary Defends the young.
 about Whoever hurts a baby or a child carries a scent for half a minute. The guardian goes after them and strikes them, whatever their size, and between times keeps near the young.
+about Guarding wears them out: they tire and hunger sooner, and fights hurt them more.
 group Bonds and care
 strain 25
 option whose Whose young
@@ -277,12 +311,17 @@ scent harmed-{self} fade 0.1
 {whose}@baby-child mark harm harmed-{self} 1 300
 self smell harmed-{self} follow 3 defend
 [between=near] self smell {kin}-care follow 2 when 1<40
+# the cost (owner, 2026-12-13)
+self feel 1 2 when hurt
+self feel 6 0.5 when awake and 6<150
+self feel 3 0.3 when 3<150
 end
 
 recipe hive
 name Hive mind
 summary Learns as one.
 about They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
+about They share pain as well: when one of the hive is hurt, those near them feel a little of it.
 group Bonds and care
 strain 30
 option reach Reach

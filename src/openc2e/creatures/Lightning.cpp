@@ -31,6 +31,10 @@
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Temperament.h"
 #include "creatures/oldCreature.h"
+#include "creatures/Pheromones.h"
+#include "Map.h"
+#include "Room.h"
+#include "Weather.h"
 #include "historyManager.h"
 
 #include <algorithm>
@@ -48,7 +52,7 @@ namespace {
 int s_strange = -1; // -1: not read yet
 
 // C2 chemicals (drive d is chemical d + 1)
-enum Chem { PAIN = 1, HUNGER = 3, COLD = 4, HOT = 5, TIRED = 6, SLEEPY = 7, LONELY = 8, FEAR = 10, ANGER = 12, SEX = 13, LIFE = 76, DANCING = 171 };
+enum Chem { PAIN = 1, HUNGER = 3, COLD = 4, HOT = 5, TIRED = 6, SLEEPY = 7, LONELY = 8, CROWDED = 9, FEAR = 10, BORED = 11, ANGER = 12, SEX = 13, INJURY = 14, THIRST = 16, STRESS = 17, LIFE = 76, DANCING = 171 };
 
 // The odds (copies of Home, 2026-11-26: storms keep forming over the
 // desert's top, and a creature there was struck about nine times in 100
@@ -76,7 +80,7 @@ enum Timed { SCORCH, GLOW, CHARGE, ELECTRO, FAST, SLOW, WIRED, SIZE, AGELESS, CO
 const unsigned int DURATION[NUM_TIMED] = {3000, 6000, 600, 6000, 600, 1200, 3000, 6000, 36000, 3000, 3000, 36000, 1800, 6000, 1800, 3000, 600, 100};
 // (saved keys; Ageless was "frozen" until 2026-12-11, still read: the
 // Cryolab's freezing is another thing)
-const char* const TIMED_KEY[NUM_TIMED] = {"scorched", "glowing", "charged", "machines", "fast", "slow", "wired", "size", "ageless", "contrary", "fearless", "stormshy",
+const char* const TIMED_KEY[NUM_TIMED] = {"scorched", "glowing", "Frizzled and sooty from the strike, and their skin smarts a little.", "machines", "fast", "slow", "wired", "size", "ageless", "contrary", "fearless", "stormshy",
 	"backwards", "pitch", "parrot", "rod", "magnetic", "dancing"};
 
 enum Power { HEALER, GREEN, POLYGLOT, WATER, STORMSENSE, FEATHER, BEAST, SPARK, LEADER, FOODFINDER, WEATHERPROOF, LUCKY, NUM_POWERS };
@@ -115,7 +119,32 @@ struct Struck {
 	std::string match; // the other Frankenstein's creature it found (both mortal now): they die together
 	Look shownLook = NONE;
 	float shownSize = 1.0f;
+	// Consequences (owner, 2026-12-13; see "the costs" in tick): the drives
+	// as they were at the last step (-1: not yet), and the fractions carried
+	// from one step's scaling to the next (not saved)
+	std::array<int, 18> lastDrive = [] {
+		std::array<int, 18> a;
+		a.fill(-1);
+		return a;
+	}();
+	std::array<float, 18> driveCarry{};
+	float hiddenHunger = 0, hiddenSleep = 0; // machine-mad: needs not felt near machines (not saved)
+	std::map<std::string, float> contraryBack; // others' feeling for it when it turned contrary
+	unsigned int acheUntil = 0; // a headache after a knockout (saved)
+	std::string beloved; // lovestruck: the one it fell for (saved) ...
+	unsigned int belovedAt = 0; // ... and when
+	float ageDebt = 0; // ageless: world ticks of ageing to catch up afterwards (saved)
+	int lastLife = -1;
+	bool wiredWas = false, danceWas = false; // (to know when they end)
+	bool glowRules = false; // its glow's scent rules added (Pheromones; not saved: added again)
+	unsigned int parrotHeard = 0; // the last parrot echo others were annoyed by
 };
+// words a creature picked up backwards from a backwards talker: it says
+// them backwards too until then (world tick; saved)
+std::map<std::string, std::map<int, unsigned int>> s_backHabit;
+const unsigned int BACK_HABIT_TICKS = 36000; // about an hour
+const unsigned int LOVE_WAIT = 3000, LOVE_LONELY = 36000; // unrequited after five minutes; lonely for an hour
+const unsigned int ACHE_TICKS = 3000; // a headache for five minutes after a knockout
 std::map<std::string, Struck> s_struck; // by moniker
 std::map<std::string, int> s_germline; // moniker -> extra mutations owed to its next child
 std::vector<AgentRef> s_seenBolts;
@@ -240,11 +269,34 @@ void say(Agent* a, oldCreature* c, const std::string& meaning) {
 }
 
 // the effects that run while they last, or end
+// how `other` (a moniker) feels about `mon` now, or nothing if unknown
+bool feelingOf(const std::string& other, const std::string& mon, float& out) {
+	if (!world.history || !world.history->hasMoniker(other))
+		return false;
+	std::shared_ptr<Agent> a = world.history->getMoniker(other).owner.lock();
+	oldCreature* o = a ? creatureOf(a.get()) : nullptr;
+	const Bond* b = o ? Relationships::bondOf(o, mon) : nullptr;
+	if (!b)
+		return false;
+	out = b->affinity;
+	return true;
+}
+
+// Contrary over: its feelings turned back; a friendship it soured while
+// contrary stays as soured as the friend's feeling for it fell (owner,
+// 2026-12-13)
 void endContrary(oldCreature* c, Struck& s) {
+	const std::string mon = monikerOf(c);
 	for (auto& [other, was] : s.contraryWas)
-		if (auto it = c->bonds.find(other); it != c->bonds.end())
-			it->second.affinity = was;
+		if (auto it = c->bonds.find(other); it != c->bonds.end()) {
+			float back = 0, then = 0;
+			const bool known = s.contraryBack.count(other) && feelingOf(other, mon, back);
+			then = known ? s.contraryBack[other] : 0.0f;
+			const float fell = known ? std::max(0.0f, then - back) : 0.0f;
+			it->second.affinity = std::clamp(was - fell, -1.0f, 1.0f);
+		}
 	s.contraryWas.clear();
+	s.contraryBack.clear();
 }
 
 // Frankenstein's creature: its records and nature (risen, or made so by a test)
@@ -333,8 +385,8 @@ void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::stri
 // them (then the timed ones); and the keys the Cryolab and the developer
 // aids know them and the gifts by
 enum Instant { KNOCKOUT, FORGET, KNOW, TEMPERAMENT, TIMESLIP, MUTAGEN, RAVENOUS, THROWN, HEAL, FEVER, OVERDUE, LOVESTRUCK, INSIGHT, NUM_INSTANT };
-const char* const INSTANT_KEY[NUM_INSTANT] = {"knockout", "forget", "know", "temperament", "timeslip", "mutagen", "ravenous", "thrown", "heal", "fever", "overdue", "lovestruck", "insight"};
-const char* const POWER_KEY[NUM_POWERS] = {"healer", "greenthumb", "polyglot", "waterbreather", "weatherwise", "featherweight", "beastfriend", "sparkhands", "leader", "foodfinder",
+const char* const INSTANT_KEY[NUM_INSTANT] = {"knockout", "forget", "Knocked out cold for a while, with a headache when they come round.", "temperament", "timeslip", "mutagen", "ravenous", "thrown", "heal", "fever", "overdue", "lovestruck", "insight"};
+const char* const POWER_KEY[NUM_POWERS] = {"healer", "greenthumb", "Ill creatures close by are cured, and now and then the healer catches what they cure.", "waterbreather", "weatherwise", "featherweight", "beastfriend", "sparkhands", "leader", "foodfinder",
 	"weatherproof", "lucky"};
 
 // what an effect did (for its life story), or why it could not
@@ -377,6 +429,8 @@ bool doInstant(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& 
 					list->back().cause = "knocked out by lightning";
 			d.detail = "was knocked out";
 			d.told = true;
+			// and a headache once they come round (owner, 2026-12-13)
+			s_struck[mon].acheUntil = world.tickcount + ACHE_TICKS + 600;
 			return true;
 		case FORGET: {
 			if (known.empty()) {
@@ -418,6 +472,12 @@ bool doInstant(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& 
 			int to = stage >= 6 ? 5 : stage == 0 ? 1 : (rand_float(0, 1) < 0.8f ? stage + 1 : stage - 1);
 			WorldSave::RequestLifeStage(agent, to);
 			d.detail = to > stage ? "was jolted older" : "was jolted younger";
+			// jolted younger, they lose a few of their words (owner, 2026-12-13)
+			if (to < stage && !known.empty()) {
+				Done lost;
+				if (doInstant(agent, c, mon, FORGET, lost))
+					d.detail += ", and " + lost.detail;
+			}
 			return true;
 		}
 		case MUTAGEN: {
@@ -479,6 +539,9 @@ bool doInstant(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& 
 				Bond& bond = c->bonds[other];
 				bond.affinity = std::min(1.0f, bond.affinity + 0.6f);
 				bond.lastContact = world.worldtickcount;
+				// if their love is not returned, they grow lonely (owner, 2026-12-13)
+				s_struck[mon].beloved = other;
+				s_struck[mon].belovedAt = world.tickcount;
 				d.detail = "fell for";
 				d.other = other;
 				return true;
@@ -493,6 +556,7 @@ bool doInstant(std::shared_ptr<Agent> agent, oldCreature* c, const std::string& 
 			}
 			for (int w : half)
 				c->vocab[w] = (unsigned char)(WORD_KNOWN + 10);
+			addChem(c, SLEEPY, 120); // (all that learning at once tires the mind: owner, 2026-12-13)
 			d.detail = fmt::format("suddenly understood {} words they had half learned", half.size());
 			return true;
 		}
@@ -533,6 +597,8 @@ bool doTimed(oldCreature* c, Struck& s, int t, long ticks, bool inherit, int var
 			for (auto& [other, b] : c->bonds) {
 				s.contraryWas[other] = b.affinity;
 				b.affinity = -b.affinity;
+				if (float back = 0; feelingOf(other, monikerOf(c), back))
+					s.contraryBack[other] = back;
 			}
 			d.detail = "turned contrary";
 			break;
@@ -732,6 +798,161 @@ bool strange() {
 void setStrange(bool on) {
 	s_strange = on ? 1 : 0;
 	writePlayerSetting("strange-lightning", on ? "1" : "0");
+}
+
+// ---- the costs (owner, 2026-12-13) ------------------------------------------
+// What lightning's changes cost a creature, each step (ten ticks) while it
+// has them. Drives rise and fall at their own pace in the body: a change
+// scales a drive's rise (giant, quick-footed and glowing: hungrier; tiny:
+// eats less but feels the cold more; polyglot: sleepier; water-breather:
+// thirstier out of the water) or its fall (lucky: meals go further; a
+// storm-shy one in a storm, or a glowing one asleep at night: meals and
+// sleep do less). Machine-mad, near machines, does not feel hunger or
+// sleepiness rise; it all comes back once they are away.
+void costs(Agent* a, oldCreature* c, Struck& s, bool stormNear, bool nearMachine) {
+	const unsigned int now = world.tickcount;
+	const bool night = world.timeofday >= 4;
+	std::array<float, 18> up, down;
+	up.fill(1.0f);
+	down.fill(1.0f);
+	if (on(&s, SIZE)) {
+		if (s.size > 1.0f)
+			up[HUNGER] *= 1.4f;
+		else
+			up[HUNGER] *= 0.6f, up[COLD] *= 1.5f;
+	}
+	if (on(&s, FAST))
+		up[HUNGER] *= 1.5f;
+	if (on(&s, GLOW))
+		up[HUNGER] *= 1.15f;
+	if (hasPower(&s, POLYGLOT))
+		up[SLEEPY] *= 1.3f, up[TIRED] *= 1.3f;
+	if (hasPower(&s, WATER)) {
+		std::shared_ptr<Room> r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f);
+		if (!r || r->type != 2)
+			up[THIRST] *= 1.5f;
+	}
+	if (hasPower(&s, LUCKY))
+		down[HUNGER] *= 1.5f; // (what it eats goes further)
+	if (on(&s, SKYFEAR) && stormNear)
+		down[HUNGER] *= 0.5f, down[TIRED] *= 0.5f, down[SLEEPY] *= 0.5f;
+	if (on(&s, GLOW) && night && c->isAsleep())
+		down[TIRED] *= 0.6f, down[SLEEPY] *= 0.6f;
+	const bool hiding = on(&s, ELECTRO) && nearMachine;
+	for (int ch : {HUNGER, COLD, TIRED, SLEEPY, THIRST}) {
+		const int v = c->getChemical((unsigned char)ch), last = s.lastDrive[ch];
+		if (last >= 0 && v != last) {
+			const int dv = v - last;
+			float want = (float)v;
+			if (dv > 0 && hiding && (ch == HUNGER || ch == SLEEPY)) {
+				(ch == HUNGER ? s.hiddenHunger : s.hiddenSleep) += (float)dv;
+				want = (float)last;
+			} else if (dv > 0 && up[ch] != 1.0f)
+				want = last + dv * up[ch] + s.driveCarry[ch];
+			else if (dv < 0 && down[ch] != 1.0f)
+				want = last + dv * down[ch] + s.driveCarry[ch];
+			const int got = std::clamp((int)std::lround(want), 0, 255);
+			s.driveCarry[ch] = std::clamp(want - got, -1.0f, 1.0f);
+			if (got != v)
+				setChem(c, ch, got);
+		}
+		s.lastDrive[ch] = c->getChemical((unsigned char)ch);
+	}
+	// what machine-mad did not feel comes back once they are away
+	if (!hiding && (s.hiddenHunger > 0 || s.hiddenSleep > 0)) {
+		const float h = std::min(s.hiddenHunger, 6.0f), z = std::min(s.hiddenSleep, 6.0f);
+		addChem(c, HUNGER, (int)std::lround(h));
+		addChem(c, SLEEPY, (int)std::lround(z));
+		s.hiddenHunger -= h, s.hiddenSleep -= z;
+		s.lastDrive[HUNGER] = c->getChemical(HUNGER), s.lastDrive[SLEEPY] = c->getChemical(SLEEPY);
+	}
+	// scorched: their skin smarts
+	if (on(&s, SCORCH) && c->getChemical(PAIN) < 30)
+		addChem(c, PAIN, 3);
+	// a headache after being knocked out, once they come round
+	if (s.acheUntil && now < s.acheUntil && !c->isUnconscious() && c->getChemical(PAIN) < 50)
+		addChem(c, PAIN, 4);
+	else if (s.acheUntil && now >= s.acheUntil)
+		s.acheUntil = 0;
+	// wide awake over: they sleep long and deep
+	if (s.wiredWas && !on(&s, WIRED)) {
+		addChem(c, SLEEPY, 200);
+		addChem(c, TIRED, 150);
+	}
+	s.wiredWas = on(&s, WIRED);
+	// a dance over: tired and hungry
+	if (s.danceWas && !on(&s, DANCE)) {
+		addChem(c, TIRED, 60);
+		addChem(c, HUNGER, 40);
+	}
+	s.danceWas = on(&s, DANCE);
+	// ageless: the ageing put off is caught up afterwards, at twice its pace,
+	// for as long as it was put off; an old one may age to death
+	if (on(&s, AGELESS))
+		s.ageDebt += 10.0f, s.lastLife = -1;
+	else if (s.ageDebt > 0 && !s.frankenstein) {
+		const int life = c->getChemical(LIFE);
+		if (s.lastLife >= 0 && life < s.lastLife)
+			setChem(c, LIFE, life - (s.lastLife - life));
+		s.lastLife = c->getChemical(LIFE);
+		// a grown one's Life has run down already (most genomes have no
+		// switch from adult to old on it): the debt is a chance instead, about
+		// one life stage for an hour put off, and senile, that stage is death
+		if (life <= 5 && c->getStage() >= adult && rand_float(0, 1) < 10.0f / 36000.0f) {
+			c->ageCreature();
+			if (!c->isAlive())
+				return;
+		}
+		s.ageDebt = std::max(0.0f, s.ageDebt - 10.0f);
+	}
+	// weatherproof: they feel neither cold nor heat (the mind is not told:
+	// CreatureAI), but bitter cold and fierce heat still harm the body
+	if (hasPower(&s, WEATHERPROOF) && std::max(c->getChemical(COLD), c->getChemical(HOT)) > 150)
+		addChem(c, INJURY, 2);
+	// lovestruck and not loved back: lonely for a while
+	if (!s.beloved.empty() && now - s.belovedAt > LOVE_WAIT) {
+		float back = 0;
+		const bool known = feelingOf(s.beloved, monikerOf(c), back);
+		if (!known || back >= 0.3f || now - s.belovedAt > LOVE_WAIT + LOVE_LONELY)
+			s.beloved.clear(); // (loved back, gone, or over it)
+		else if (now % 100 == 0)
+			addChem(c, LONELY, 6);
+	}
+	// glowing: at night grendels see the light and come to it (its own
+	// scent rules while it glows)
+	const bool glowWanted = on(&s, GLOW);
+	if (glowWanted != s.glowRules) {
+		const std::string mon = monikerOf(c);
+		if (glowWanted)
+			Pheromones::addRuleSet(mon, "lightning:glowing",
+				"scent glow-{self} spread 0.1 fade 0.1\n"
+				"self emit glow-{self} 2 when night\n"
+				"grendel smell glow-{self} follow 1.5 when night and awake\n");
+		else
+			Pheromones::removeRuleSet(mon, "lightning:glowing");
+		s.glowRules = glowWanted;
+	}
+	// glowing at night: the light keeps those asleep near them from resting well
+	if (on(&s, GLOW) && night && now % 50 == 0)
+		for (auto& b : world.agents) {
+			oldCreature* o = b && b.get() != a && !b->isDying() && b->family == 4 ? creatureOf(b.get()) : nullptr;
+			if (!o || !o->isAlive() || !o->isAsleep())
+				continue;
+			if (std::fabs(cx(b.get()) - cx(a)) < 150 && std::fabs(cy(b.get()) - cy(a)) < 100) {
+				addChem(o, SLEEPY, 3);
+				addChem(o, TIRED, 3);
+			}
+		}
+	// featherweight: blown about by the wind (its room's air, and a wind
+	// storm out under the sky)
+	if (hasPower(&s, FEATHER) && now % 20 == 0) {
+		std::shared_ptr<Room> r = world.map->roomAt(cx(a), cy(a));
+		float push = r ? r->windx * 0.05f : 0.0f;
+		if (Weather::on() && Weather::spell() == Weather::WINDSTORM && Weather::openSky(cx(a), a->y + 6.0f))
+			push += 2.5f * Weather::mixNow();
+		if (std::fabs(push) > 0.3f)
+			a->velx = std::clamp(a->velx + push, -8.0f, 8.0f);
+	}
 }
 
 void reset() {
@@ -990,6 +1211,10 @@ void tick() {
 			monikerData& m = world.history->getMoniker(mon);
 			if (!m.died)
 				continue;
+			if (s.glowRules) { // (a glow's scent rules go with its life)
+				Pheromones::removeRuleSet(mon, "lightning:glowing");
+				s.glowRules = false;
+			}
 			bool bodyGone = !m.owner || m.owner->isDying();
 			auto ends = [&](Timer& t) {
 				if (t.span == LIFETIME || (t.span == FOREVER && bodyGone))
@@ -1051,16 +1276,6 @@ void tick() {
 			setChem(c, LIFE, s->lifeHold);
 		if (!on(s, CONTRARY) && !s->contraryWas.empty())
 			endContrary(c, *s);
-		if (hasPower(s, WEATHERPROOF)) {
-			setChem(c, COLD, 0);
-			setChem(c, HOT, 0);
-		}
-		if (hasPower(s, LUCKY)) {
-			int h = c->getChemical(HUNGER);
-			if (s->lastHunger >= 0 && h < s->lastHunger - 8)
-				setChem(c, HUNGER, h - (s->lastHunger - h) / 2); // what it ate goes further
-			s->lastHunger = c->getChemical(HUNGER);
-		}
 		// featherweight: a third of its gravity while it lasts, then back
 		if (hasPower(s, FEATHER) && !s->featherOn) {
 			s->accgWas = a->accg;
@@ -1094,11 +1309,14 @@ void tick() {
 				addChem(c, FEAR, 15);
 		}
 		// storms: dreaded, drawn, or felt coming
+		bool stormNear = false;
 		if (on(s, SKYFEAR) || on(s, ROD) || hasPower(s, STORMSENSE))
 			for (auto& b : world.agents) {
 				if (!b || b->isDying() || b->family != 2 || b->genus != 14 || b->species != 2)
 					continue;
 				float dx = cx(b.get()) - cx(a.get()), dy = cy(b.get()) - cy(a.get());
+				if (std::fabs(dx) < 700 && std::fabs(dy) < 800)
+					stormNear = true;
 				if (on(s, SKYFEAR) && std::fabs(dx) < 600 && std::fabs(dy) < 700)
 					addChem(c, FEAR, 25);
 				if (on(s, ROD) && std::fabs(dx) < 1500 && std::fabs(dx) > 20)
@@ -1107,21 +1325,44 @@ void tick() {
 					s->warnedAt = now;
 					say(a.get(), c, "name:15"); // "weather!"
 				}
+				// weatherwise: anxious as one comes (owner, 2026-12-13)
+				if (hasPower(s, STORMSENSE) && std::fabs(dx) < 700 && std::fabs(dy) < 800) {
+					addChem(c, FEAR, 4);
+					addChem(c, STRESS, 2);
+				}
 			}
 		// things near it, every so often
 		bool magnetic = on(s, MAGNETIC);
 		bool spark = hasPower(s, SPARK) && now % 150 == 0, green = hasPower(s, GREEN), beast = hasPower(s, BEAST);
-		if (magnetic || spark || green || beast)
+		const bool machineMad = on(s, ELECTRO);
+		bool nearMachine = false;
+		if (magnetic || spark || green || beast || machineMad)
 			for (auto& b : world.agents) {
 				if (!b || b->isDying() || b->family != 2 || b->carriedby || b->invehicle)
 					continue;
 				float dx = cx(a.get()) - cx(b.get()), dy = cy(a.get()) - cy(b.get());
 				float d = std::hypot(dx, dy);
-				if (magnetic && d < 250 && d > 20 && (b->attr & 64) && (b->attr & 128) && b->getWidth() < 60)
+				// (and bugs and critters drift too: owner, 2026-12-13)
+				const bool critter = b->category >= 17 && b->category <= 20;
+				if (magnetic && d < 250 && d > 20 && (((b->attr & 64) && (b->attr & 128) && b->getWidth() < 60) || critter))
 					b->velx = std::clamp(b->velx + (dx < 0 ? -1.5f : 1.5f), -6.0f, 6.0f);
 				if (spark && d < 80 && electric(b->category)) {
 					b->queueScript(1, a.get());
 					spark = false;
+					// a machine starting up beside them may catch them (owner, 2026-12-13)
+					if (rand_float(0, 1) < 0.25f) {
+						addChem(c, PAIN, 40);
+						addChem(c, INJURY, 15);
+					}
+				}
+				if (machineMad && d < 150 && electric(b->category))
+					nearMachine = true;
+				// green thumb: the bees gather round them, and now and then sting
+				// (owner, 2026-12-13; not a beast-friend)
+				if (green && b->genus == 17 && d < 300 && d > 15) {
+					b->velx = std::clamp(b->velx + (dx < 0 ? -0.8f : 0.8f), -4.0f, 4.0f);
+					if (d < 45 && !hasPower(s, BEAST) && rand_float(0, 1) < 0.03f)
+						addChem(c, PAIN, 35);
 				}
 				if (green && d < GREEN_REACH && (b->category == 4 || b->category == 24) && b->timerrate)
 					greened.insert(b.get());
@@ -1131,7 +1372,16 @@ void tick() {
 		// others near it: static shocks, healing, following, fearing
 		bool charged = on(s, CHARGE), healer = hasPower(s, HEALER) && now % 100 == 0, leader = hasPower(s, LEADER) && now % 100 == 0,
 			 feared = s->frankenstein && now % 200 == 0;
-		if (charged || healer || leader || feared) {
+		// (consequences, owner 2026-12-13: a storm keeps others from a
+		// lightning rod; a dance cheers those near; a squeaky voice draws
+		// babies and a croaky one draws mates; a parrot's echo annoys; a
+		// leader's followers crowd them)
+		const bool rodFeared = on(s, ROD) && stormNear && now % 50 == 0, dancing = on(s, DANCE), voice = on(s, PITCH) && now % 100 == 0,
+				   echoed = on(s, PARROT) && s->parrotAt && s->parrotAt != s->parrotHeard;
+		if (echoed)
+			s->parrotHeard = s->parrotAt;
+		int crowd = 0;
+		if (charged || healer || leader || feared || rodFeared || dancing || voice || echoed) {
 			std::string mon = monikerOf(c);
 			for (auto& [b, d] : all) {
 				if (b == a.get())
@@ -1143,12 +1393,41 @@ void tick() {
 					if (!last || now - last >= SHOCK_AGAIN) {
 						last = now;
 						addChem(d, PAIN, 60);
+						// and they like it the less for it (owner, 2026-12-13)
+						Bond& sore = d->bonds[mon];
+						sore.affinity = std::max(-1.0f, sore.affinity - 0.04f);
 						if (watching())
 							fmt::print("* LIGHTNING static: {} shocked {}\n", mon, other);
 					}
 				}
-				if (healer && std::fabs(dx) < 60 && std::fabs(dy) < 60 && Disease::isIll(other))
+				if (healer && std::fabs(dx) < 60 && std::fabs(dy) < 60 && Disease::isIll(other)) {
+					// the healer may catch what they cure (owner, 2026-12-13)
+					auto ill = Disease::illnessesOf(other);
+					if (!ill.empty() && rand_float(0, 1) < 0.2f)
+						Disease::catchSome(a.get(), ill.front().strain);
 					Disease::cure(other);
+				}
+				if (leader && std::fabs(dx) < 150 && std::fabs(dy) < 100)
+					crowd++;
+				if (rodFeared && std::fabs(dx) < 250 && std::fabs(dy) < 150) {
+					Bond& wary = d->bonds[mon];
+					wary.fear = std::min(0.4f, wary.fear + 0.02f);
+				}
+				if (dancing && every10 && std::fabs(dx) < 200 && std::fabs(dy) < 120) {
+					addChem(d, BORED, -3);
+					addChem(d, LONELY, -1);
+				}
+				if (voice && std::fabs(dx) < 300 && std::fabs(dy) < 150 && b->genus == a->genus) {
+					Bond& heard = d->bonds[mon];
+					if (s->pitch > 1.0f && (int)d->getStage() <= 1)
+						heard.affinity = std::min(0.8f, heard.affinity + 0.01f); // (babies like a high voice)
+					else if (s->pitch < 1.0f && (int)d->getStage() >= 3 && (int)c->getStage() >= 3 && d->isFemale() != c->isFemale())
+						heard.affinity = std::min(0.8f, heard.affinity + 0.01f); // (a deep voice draws mates)
+				}
+				if (echoed && std::fabs(dx) < 300 && std::fabs(dy) < 150) {
+					Bond& tired = d->bonds[mon];
+					tired.affinity = std::max(-1.0f, tired.affinity - 0.01f);
+				}
 				if (leader && std::fabs(dx) < 300 && std::fabs(dy) < 200) {
 					Bond& bond = d->bonds[mon];
 					bond.affinity = std::min(1.0f, bond.affinity + 0.01f);
@@ -1165,6 +1444,9 @@ void tick() {
 				}
 			}
 		}
+		if (crowd >= 3)
+			addChem(c, CROWDED, 3); // (a leader's followers crowd them)
+		costs(a.get(), c, *s, stormNear, nearMachine);
 	}
 	// Green thumb (owner, 2026-12-11: "100% faster"): a plant near one runs
 	// its own timer twice as fast (C2's plants grow, flower and fruit in
@@ -1206,6 +1488,7 @@ void tick() {
 		for (auto it = s_struck.begin(); it != s_struck.end();) {
 			const Struck& s = it->second;
 			bool any = s.frankenstein || !s.match.empty() || anyPower(&s) || s.featherOn || s.shownLook != NONE || s.shownSize != 1.0f || !s.contraryWas.empty() ||
+					   s.acheUntil || !s.beloved.empty() || s.ageDebt > 0 || s.glowRules || s.wiredWas || s.danceWas || s.hiddenHunger > 0 || s.hiddenSleep > 0 ||
 					   (s.lastSurprise && now - s.lastSurprise < SURPRISE_AGAIN) || now - s.lastStruck < 1000;
 			for (int t = 0; t < NUM_TIMED; t++)
 				any = any || s.timed[t].on();
@@ -1241,7 +1524,59 @@ float sizeFactor(Agent* creature) {
 
 float paceFactor(Agent* creature) {
 	const Struck* s = find(creature);
-	return on(s, FAST) ? 2.0f : on(s, SLOW) ? 0.5f : 1.0f;
+	// (a giant is a little slower on their feet: owner, 2026-12-13)
+	return (on(s, FAST) ? 2.0f : on(s, SLOW) ? 0.5f : 1.0f) * (on(s, SIZE) && s->size > 1.0f ? 0.85f : 1.0f);
+}
+
+float fallFactor(Agent* creature) {
+	const Struck* s = find(creature);
+	return on(s, SIZE) && s->size > 1.0f ? 1.3f : 1.0f;
+}
+
+bool dazed(Agent* creature) {
+	return on(find(creature), SLOW);
+}
+
+bool fearless(Agent* creature) {
+	return on(find(creature), FEARLESS);
+}
+
+bool weatherproof(Agent* creature) {
+	return hasPower(find(creature), WEATHERPROOF);
+}
+
+bool beastFriend(Agent* creature) {
+	return hasPower(find(creature), BEAST);
+}
+
+bool featherweight(Agent* creature) {
+	return hasPower(find(creature), FEATHER);
+}
+
+bool agelessNow(const std::string& moniker) {
+	auto it = s_struck.find(moniker);
+	return it != s_struck.end() && on(&it->second, AGELESS);
+}
+
+void heardBackwards(oldCreature* listener, int word) {
+	if (listener && word >= 0)
+		s_backHabit[monikerOf(listener)][word] = world.tickcount + BACK_HABIT_TICKS;
+}
+
+std::vector<int> backwardsWords(Agent* speaker) {
+	std::vector<int> out;
+	oldCreature* c = speaker ? creatureOf(speaker) : nullptr;
+	auto it = c ? s_backHabit.find(monikerOf(c)) : s_backHabit.end();
+	if (it == s_backHabit.end())
+		return out;
+	for (auto w = it->second.begin(); w != it->second.end();)
+		if (world.tickcount >= w->second)
+			w = it->second.erase(w);
+		else
+			out.push_back(w->first), ++w;
+	if (it->second.empty())
+		s_backHabit.erase(it);
+	return out;
 }
 
 float pitchFactor(Agent* creature) {
@@ -1267,7 +1602,8 @@ float learnFactor(oldCreature* listener) {
 	auto it = s_struck.find(monikerOf(listener));
 	if (it == s_struck.end())
 		return 1.0f;
-	return (hasPower(&it->second, POLYGLOT) || it->second.frankenstein) ? 3.0f : 1.0f;
+	// (a parrot learns by echoing; a dazed one slowly: owner, 2026-12-13)
+	return ((hasPower(&it->second, POLYGLOT) || it->second.frankenstein) ? 3.0f : 1.0f) * (on(&it->second, PARROT) ? 1.5f : 1.0f) * (on(&it->second, SLOW) ? 0.5f : 1.0f);
 }
 
 float teachFactor(Agent* speaker) {
@@ -1379,48 +1715,48 @@ const std::vector<EffectInfo>& catalogue() {
 		{"forget", "Forgetful", "Forgets one to three of the words they know best.", K::INSTANT, 0},
 		{"know", "Sudden word", "Suddenly knows a word they had never learned.", K::INSTANT, 0},
 		{"temperament", "Changed temperament", "One side of their temperament shifts a long way, one way or the other.", K::INSTANT, 0},
-		{"timeslip", "Time slip", "Jolted a life stage older, or now and then younger.", K::INSTANT, 0},
+		{"timeslip", "Time slip", "Jolted a life stage older, or now and then younger; made younger, they lose a few words.", K::INSTANT, 0},
 		{"mutagen", "Strange blood", "Their next baby will be born with a few new mutations.", K::INSTANT, 0},
 		{"ravenous", "Ravenous", "Suddenly very hungry.", K::INSTANT, 0},
 		{"thrown", "Thrown", "Thrown into the air, and a little hurt.", K::INSTANT, 0},
 		{"heal", "Shocked well", "An illness is cured.", K::INSTANT, 0},
 		{"fever", "Fever", "Comes down with an illness.", K::INSTANT, 0},
 		{"overdue", "Overdue", "A mother carrying an egg is ready to lay it at once.", K::INSTANT, 0},
-		{"lovestruck", "Lovestruck", "Falls for the nearest grown one of their kind and the other sex.", K::INSTANT, 0},
-		{"insight", "Insight", "Every word they had half learned is suddenly understood.", K::INSTANT, 0},
+		{"lovestruck", "Lovestruck", "Falls for the nearest grown one of their kind and the other sex; if their love is not returned, they grow lonely.", K::INSTANT, 0},
+		{"insight", "Insight", "Every word they had half learned is suddenly understood, and they are left very sleepy.", K::INSTANT, 0},
 		// last a while
 		{"scorched", "Scorched", "Frizzled and sooty from the strike; only their look.", K::TIMED, DURATION[SCORCH]},
-		{"glowing", "Glowing", "Glows pale and bright, and lights the dark round them at night; only their look.", K::TIMED, DURATION[GLOW]},
-		{"charged", "Charged", "Full of static: creatures that come close get small shocks.", K::TIMED, DURATION[CHARGE]},
-		{"machines", "Machine-mad", "Drawn to machines and anything electric.", K::TIMED, DURATION[ELECTRO]},
-		{"fast", "Quick-footed", "Walks twice as fast.", K::TIMED, DURATION[FAST]},
-		{"slow", "Dazed", "Walks at half their pace.", K::TIMED, DURATION[SLOW]},
-		{"wired", "Wide awake", "Feels no tiredness or sleepiness.", K::TIMED, DURATION[WIRED]},
-		{"giant", "Giant", "A third bigger than they were.", K::TIMED, DURATION[SIZE]},
-		{"tiny", "Tiny", "Shrunk to three quarters of their size.", K::TIMED, DURATION[SIZE]},
-		{"ageless", "Ageless", "Stops ageing for a while.", K::TIMED, DURATION[AGELESS]},
-		{"contrary", "Contrary", "Their feelings for others are turned round: friends seem foes, and foes friends.", K::TIMED, DURATION[CONTRARY]},
-		{"fearless", "Fearless", "Feels no fear.", K::TIMED, DURATION[FEARLESS]},
-		{"stormshy", "Storm-shy", "Afraid of storm clouds.", K::TIMED, DURATION[SKYFEAR]},
-		{"backwards", "Backwards", "Their words come out backwards.", K::TIMED, DURATION[BACKWARDS]},
-		{"squeaky", "Squeaky", "Their voice is higher.", K::TIMED, DURATION[PITCH]},
-		{"croaky", "Croaky", "Their voice is deeper.", K::TIMED, DURATION[PITCH]},
-		{"parrot", "Parrot", "Says back what they hear.", K::TIMED, DURATION[PARROT]},
-		{"rod", "Lightning rod", "Storm clouds drift towards this creature.", K::TIMED, DURATION[ROD]},
-		{"magnetic", "Magnetic", "Small things nearby drift towards this creature.", K::TIMED, DURATION[MAGNETIC]},
-		{"dancing", "Dancing", "Breaks into a jig.", K::TIMED, DURATION[DANCE]},
+		{"glowing", "Glowing", "Glows pale and bright, and lights the dark round them at night. The light costs them a little more food, keeps those asleep near them from resting well, and draws grendels to them after dark.", K::TIMED, DURATION[GLOW]},
+		{"charged", "Charged", "Full of static: creatures that come close get small shocks, and like them the less for it.", K::TIMED, DURATION[CHARGE]},
+		{"machines", "Machine-mad", "Drawn to machines and anything electric. Near machines they forget to eat and sleep, and it all catches up with them once they are away.", K::TIMED, DURATION[ELECTRO]},
+		{"fast", "Quick-footed", "Walks twice as fast, and gets hungry half as fast again.", K::TIMED, DURATION[FAST]},
+		{"slow", "Dazed", "Walks at half their pace, learns slowly, and loses their way more easily.", K::TIMED, DURATION[SLOW]},
+		{"wired", "Wide awake", "Feels no tiredness or sleepiness; without sleep their mind does not keep what it has grown, and when it wears off they sleep long and deep.", K::TIMED, DURATION[WIRED]},
+		{"giant", "Giant", "A third bigger than they were: hungrier, a little slower on their feet, and falls hurt them more.", K::TIMED, DURATION[SIZE]},
+		{"tiny", "Tiny", "Shrunk to three quarters of their size: they eat less, but feel the cold more.", K::TIMED, DURATION[SIZE]},
+		{"ageless", "Ageless", "Stops ageing for a while, and has no young while it lasts. Afterwards they age twice as fast until they have caught up, and an old one may age to death.", K::TIMED, DURATION[AGELESS]},
+		{"contrary", "Contrary", "Their feelings for others are turned round: friends seem foes, and foes friends. A friendship they sour while contrary stays soured.", K::TIMED, DURATION[CONTRARY]},
+		{"fearless", "Fearless", "Feels no fear, and is slow to learn what is dangerous: they walk into water, fights, and grendels.", K::TIMED, DURATION[FEARLESS]},
+		{"stormshy", "Storm-shy", "Afraid of storm clouds; while a storm is near, they eat and sleep badly.", K::TIMED, DURATION[SKYFEAR]},
+		{"backwards", "Backwards", "Their words come out backwards, and those who learn words from them pick them up backwards too.", K::TIMED, DURATION[BACKWARDS]},
+		{"squeaky", "Squeaky", "Their voice is higher, and babies are drawn to them.", K::TIMED, DURATION[PITCH]},
+		{"croaky", "Croaky", "Their voice is deeper, and draws the other sex to them.", K::TIMED, DURATION[PITCH]},
+		{"parrot", "Parrot", "Says back what they hear, which helps them learn words, but annoys those near them.", K::TIMED, DURATION[PARROT]},
+		{"rod", "Lightning rod", "Storm clouds drift towards this creature, and others keep away from them in a storm.", K::TIMED, DURATION[ROD]},
+		{"magnetic", "Magnetic", "Small things nearby drift towards this creature, bugs and critters too.", K::TIMED, DURATION[MAGNETIC]},
+		{"dancing", "Dancing", "Breaks into a jig, cheering those near them; afterwards they are tired and hungry.", K::TIMED, DURATION[DANCE]},
 		// gifts
 		{"healer", "Healing touch", "Ill creatures close by are cured.", K::POWER, POWER_TICKS},
-		{"greenthumb", "Green thumb", "Plants close by grow and bear their fruit, seeds and flowers twice as fast.", K::POWER, POWER_TICKS},
-		{"polyglot", "Polyglot", "Learns words three times as fast, and others learn words from them twice as fast.", K::POWER, POWER_TICKS},
-		{"waterbreather", "Water-breather", "Can breathe under water.", K::POWER, POWER_TICKS},
-		{"weatherwise", "Weatherwise", "Senses a storm coming and says so.", K::POWER, POWER_TICKS},
-		{"featherweight", "Featherweight", "Falls slowly, as light as a feather.", K::POWER, POWER_TICKS},
-		{"beastfriend", "Beast-friend", "Small animals nearby, such as bees and butterflies, stop and stay.", K::POWER, POWER_TICKS},
-		{"sparkhands", "Spark-hands", "Machines nearby now and then switch on by themselves.", K::POWER, POWER_TICKS},
-		{"leader", "Leader", "Others nearby grow fond of this creature.", K::POWER, POWER_TICKS},
-		{"foodfinder", "Food-finder", "Can smell the nearest food, wherever it is.", K::POWER, POWER_TICKS},
-		{"weatherproof", "Weatherproof", "Feels neither cold nor heat.", K::POWER, POWER_TICKS},
+		{"greenthumb", "Green thumb", "Plants close by grow and bear their fruit, seeds and flowers twice as fast; the bees gather round them, and now and then sting.", K::POWER, POWER_TICKS},
+		{"polyglot", "Polyglot", "Learns words three times as fast, and others learn words from them twice as fast; all that learning makes them sleepier.", K::POWER, POWER_TICKS},
+		{"waterbreather", "Water-breather", "Can breathe under water, but gets thirsty faster out of it.", K::POWER, POWER_TICKS},
+		{"weatherwise", "Weatherwise", "Senses a storm coming and says so, and is anxious until it has passed.", K::POWER, POWER_TICKS},
+		{"featherweight", "Featherweight", "Falls slowly, as light as a feather. The wind blows them about, and a blow from another creature knocks them back and hurts them more.", K::POWER, POWER_TICKS},
+		{"beastfriend", "Beast-friend", "Small animals nearby, such as bees and butterflies, stop and stay, and bees and other critters never sting or bite them.", K::POWER, POWER_TICKS},
+		{"sparkhands", "Spark-hands", "Machines nearby now and then switch on by themselves, sometimes catching them as they start.", K::POWER, POWER_TICKS},
+		{"leader", "Leader", "Others nearby grow fond of this creature, and their followers crowd round them.", K::POWER, POWER_TICKS},
+		{"foodfinder", "Food-finder", "Can smell the nearest food, wherever it is; so busy finding food, they take longer to make friends.", K::POWER, POWER_TICKS},
+		{"weatherproof", "Weatherproof", "Feels neither cold nor heat; but bitter cold and fierce heat still harm them, without their knowing why.", K::POWER, POWER_TICKS},
 		{"lucky", "Lucky", "Their meals go half as far again.", K::POWER, POWER_TICKS},
 		// raised from the dead
 		{"frankenstein", "Frankenstein's creature",
@@ -1776,7 +2112,19 @@ void save(std::ostream& out) {
 	for (auto& [mon, n] : s_germline)
 		if (n > 0)
 			out << "lightning-germline " << mon << " " << n << "\n";
+	for (auto& [mon, words] : s_backHabit)
+		for (auto& [w, until] : words)
+			if (until > world.tickcount)
+				out << "lightning-backwards-word " << mon << " " << w << " " << (until - world.tickcount) << "\n";
 	for (auto& [mon, s] : s_struck) {
+		// the costs that outlast the change: a headache, a love not returned,
+		// ageing to catch up
+		if (s.acheUntil > world.tickcount)
+			out << "lightning-ache " << mon << " " << (s.acheUntil - world.tickcount) << "\n";
+		if (!s.beloved.empty())
+			out << "lightning-beloved " << mon << " " << s.beloved << " " << (world.tickcount - s.belovedAt) << "\n";
+		if (s.ageDebt > 0)
+			out << "lightning-age-debt " << mon << " " << s.ageDebt << "\n";
 		if (s.frankenstein)
 			out << "lightning-frankenstein " << mon << " " << s.lifeHold << "\n";
 		if (!s.match.empty())
@@ -1794,6 +2142,34 @@ void save(std::ostream& out) {
 
 bool readLine(const std::string& key, std::istringstream& line) {
 	std::string mon;
+	if (key == "lightning-backwards-word") {
+		int w = -1;
+		unsigned int left = 0;
+		if (line >> mon >> w >> left && w >= 0)
+			s_backHabit[mon][w] = world.tickcount + left;
+		return true;
+	}
+	if (key == "lightning-ache") {
+		unsigned int left = 0;
+		if (line >> mon >> left)
+			s_struck[mon].acheUntil = world.tickcount + left;
+		return true;
+	}
+	if (key == "lightning-beloved") {
+		std::string who;
+		unsigned int ago = 0;
+		if (line >> mon >> who >> ago) {
+			s_struck[mon].beloved = who;
+			s_struck[mon].belovedAt = world.tickcount > ago ? world.tickcount - ago : 0;
+		}
+		return true;
+	}
+	if (key == "lightning-age-debt") {
+		float d = 0;
+		if (line >> mon >> d)
+			s_struck[mon].ageDebt = d;
+		return true;
+	}
 	if (key == "lightning-last-risen") {
 		line >> s_lastRisenSex;
 		return true;

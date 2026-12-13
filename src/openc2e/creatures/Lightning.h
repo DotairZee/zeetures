@@ -46,6 +46,18 @@ float sizeFactor(Agent* creature); // drawn bigger or smaller (1: as usual)
 float paceFactor(Agent* creature); // walks faster or slower (1: as usual)
 float pitchFactor(Agent* creature); // its voice higher or lower (1: as usual)
 bool backwards(Agent* creature); // its words come out reversed
+// What lightning's changes cost (owner, 2026-12-13; the rest is in tick):
+float fallFactor(Agent* creature); // a fall hurts this much more (a giant)
+bool dazed(Agent* creature); // its mind slow to learn and easily lost
+bool fearless(Agent* creature); // its mind slow to learn what is dangerous
+bool weatherproof(Agent* creature); // its mind not told of cold or heat
+bool beastFriend(Agent* creature); // critters' stings and bites do not hurt it
+bool featherweight(Agent* creature); // knocked back by a blow, and it hurts more
+bool agelessNow(const std::string& moniker); // ageless now: no young
+// a backwards talker's words, picked up backwards by a listener, who says
+// them backwards too for about an hour
+void heardBackwards(oldCreature* listener, int word);
+std::vector<int> backwardsWords(Agent* speaker);
 bool parrotNow(Agent* creature); // says back what it hears (and it may now)
 float learnFactor(oldCreature* listener); // learns words this much faster
 float teachFactor(Agent* speaker); // others learn from it this much faster
