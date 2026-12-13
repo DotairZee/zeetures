@@ -230,6 +230,10 @@ How the brain grows, holds up, and wears (researched 2026-11-26; several entries
 - Vygotsky, L. S. (1934/1986). *Thought and Language* (A. Kozulin, Trans.). MIT Press. Children's private speech: talking themselves through what they do, which turns inward as they grow. Informed: children, and less often adolescents, saying to themselves what they set about ("push toy...").
   - Since then: Winsler, A. (2009). Still talking to ourselves after all these years: a review of current research on private speech. In A. Winsler, C. Fernyhough & I. Montero (Eds.), *Private Speech, Executive Functioning, and the Development of Verbal Self-Regulation* (pp. 3-41). Cambridge University Press. Private speech peaks in the preschool years and helps with hard tasks.
 
+## Illness and immunity
+
+- Active and passive immunity, as taught in general immunology: antibody given from outside (a mother's, an infusion's) protects at once but fades within weeks (IgG's half-life is about three weeks) and leaves no immune memory; memory comes only from the body's own response to the antigen; and antibody given early can blunt that response (as maternal antibodies blunt infants' vaccine responses). No single source was recorded: this came from general knowledge, at a playtester's question (2026-12-13). Informed: given antibodies that fade faster and teach the immune system nothing, and immunity credited by the share of the antibody the body made itself.
+
 ## The world
 
 - Davidson, E. A., & Janssens, I. A. (2006). Temperature sensitivity of soil carbon decomposition and feedbacks to climate change. *Nature, 440*, 165-173. Decomposition speeding up with warmth, roughly doubling for each step of warming (from memory, not looked up again). Informed organic nutrient breaking down faster in warm rooms.
