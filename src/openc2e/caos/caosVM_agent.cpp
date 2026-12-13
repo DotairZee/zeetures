@@ -24,6 +24,7 @@
 #include "Blackboard.h"
 #include "Bubble.h"
 #include "Engine.h" // C2 hack in POSE
+#include <cmath>
 #include "Map.h"
 #include "PointerAgent.h"
 #include "Room.h" // LIML/LIMT etc
@@ -1196,6 +1197,19 @@ void v_SHOW(caosVM* vm) {
 	vm->result.setInt(vm->targ->visible ? 1 : 0);
 }
 
+// C1 and C2 knew positions only in whole pixels, and their scripts compare
+// them exactly: the Halloween pack's skeleton falls until "posb eq flor",
+// which a bottom at 2268.23 never met, so it stayed in its falling script
+// with the hand unable to take it, for good (a playtester's video,
+// 2026-12-13). There, positions are whole pixels (rounded down); C3 and DS
+// keep their fractions.
+static void setPosition(caosVM* vm, float v) {
+	if (engine.version <= 2)
+		vm->result.setInt((int)std::floor(v));
+	else
+		vm->result.setFloat(v);
+}
+
 /**
  POSX (float)
  %status maybe
@@ -1206,7 +1220,7 @@ void v_SHOW(caosVM* vm) {
 void v_POSX(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x + (vm->targ->getWidth() / 2.0f));
+	setPosition(vm, vm->targ->x + (vm->targ->getWidth() / 2.0f));
 }
 
 /**
@@ -1219,7 +1233,7 @@ void v_POSX(caosVM* vm) {
 void v_POSY(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y + (vm->targ->getHeight() / 2.0f));
+	setPosition(vm, vm->targ->y + (vm->targ->getHeight() / 2.0f));
 }
 
 /**
@@ -1365,7 +1379,7 @@ void v_POSL(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x);
+	setPosition(vm, vm->targ->x);
 }
 
 /**
@@ -1379,7 +1393,7 @@ void v_POST(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y);
+	setPosition(vm, vm->targ->y);
 }
 
 /**
@@ -1393,7 +1407,7 @@ void v_POSR(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x + vm->targ->getWidth());
+	setPosition(vm, vm->targ->x + vm->targ->getWidth());
 }
 
 /**
@@ -1407,7 +1421,7 @@ void v_POSB(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y + vm->targ->getHeight());
+	setPosition(vm, vm->targ->y + vm->targ->getHeight());
 }
 
 /**
