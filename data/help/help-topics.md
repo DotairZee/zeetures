@@ -1246,7 +1246,7 @@ Every gene in the genome, by organ: reactions, receptors, emitters, half-lives, 
 
 ### Biochemistry
 
-A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical to show it, and click its name under the graph to take it off.
+A graph of up to six chemicals over the last two minutes. Choose a group, then click a chemical in the list to add it to the graph, and click its name under the graph to take it off. To find one, type part of its name or its number in the search box: the list shows every chemical that matches, from every group, and Enter adds the first one. Clear the box (x) to see the group's list again.
 
 The groups follow the [[Chemicals]] topic: each drive comes with its Increase and Decrease, and All has every chemical. The **?** beside the groups opens that topic, which says what each chemical does. Tick **A-Z** to list a group in alphabetical order; the choice is shared with the Syringe.
 
