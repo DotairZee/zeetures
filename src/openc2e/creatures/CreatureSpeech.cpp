@@ -311,7 +311,7 @@ static std::map<std::filesystem::path, std::map<std::string, std::string>> s_set
 // the game's time). Emptied when any setting is written, a file is read
 // again, or the open world changes.
 static std::unordered_map<std::string, std::string> s_answers;
-static std::string s_answersDir;
+static std::filesystem::path::string_type s_answersDir; // (wide on Windows)
 
 static void forgetAnswers() {
 	s_answers.clear();
