@@ -76,6 +76,14 @@ bool moveToTrash(const std::filesystem::path& file);
 // already (grendels come first at the population limit: EGGL)
 bool layLoneEgg(CreatureAgent* mum);
 
+// eggs in water (owner, 2026-12-13): a norn egg lying in water waits for dry
+// land before it grows, as in Creatures 2, unless this world's Preferences >
+// World > "Eggs grow and hatch in water" is ticked (off unless ticked; kept
+// with the world as "eggs-in-water"). The egg's script asks RTYP, and a norn
+// egg (2 5 2) is then told it is on dry ground.
+bool eggsInWater();
+void setEggsInWater(bool on);
+
 // Insemination (Breeder's Kit, owner 2026-11-20): she conceives from a
 // donor's genes, any creature of her kind, male or female, living, departed
 // or a genome file. Her own readiness is checked (adolescent or older, not

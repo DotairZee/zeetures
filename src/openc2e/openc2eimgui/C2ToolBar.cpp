@@ -16,6 +16,7 @@
 #include "HelpWindow.h"
 #include "TipOfTheDay.h"
 #include "Updater.h"
+#include "creatures/Breeding.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
@@ -2966,6 +2967,14 @@ static void DrawPreferences() {
 			ImGui::Checkbox("All creatures fertile", &world.allFertile);
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Unticked, no creature conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.");
+			// (owner, 2026-12-13: off by default)
+			{
+				bool wet = eggsInWater();
+				if (ImGui::Checkbox("Eggs grow and hatch in water", &wet))
+					setEggsInWater(wet);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Unticked, a norn egg lying in water waits for dry land before it grows, as in Creatures 2.\nTicked, it grows and hatches where it lies, and the baby must find their way out of the water. For this world.");
+			}
 			int limit = populationLimit();
 			bool on = limit > 0;
 			if (ImGui::Checkbox("Limit the number of creatures", &on)) {

@@ -25,6 +25,7 @@
 #include "Room.h"
 #include "World.h"
 #include "caosVM.h"
+#include "creatures/Breeding.h"
 #include "common/throw_ifnot.h"
 
 #include <algorithm>
@@ -254,6 +255,8 @@ void v_RTYP_c2(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->roomAt(vm->targ->x + (vm->targ->getWidth() / 2.0f), vm->targ->y + (vm->targ->getHeight() / 2.0f));
 	if (!r)
 		vm->result.setInt(-1);
+	else if (r->type == 2 && vm->targ->family == 2 && vm->targ->genus == 5 && vm->targ->species == 2 && eggsInWater())
+		vm->result.setInt(0); // (a norn egg in water grows there, if this world says so: Breeding.h)
 	else {
 		vm->result.setInt(r->type);
 	}

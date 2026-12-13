@@ -814,6 +814,14 @@ bool layLoneEgg(CreatureAgent* a) {
 	return true;
 }
 
+bool eggsInWater() {
+	return readPlayerSetting("eggs-in-water") == "1";
+}
+
+void setEggsInWater(bool on) {
+	writePlayerSetting("eggs-in-water", on ? "1" : "0");
+}
+
 bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	if (!a || !b || engine.version != 2 || a == b)
 		return false;
