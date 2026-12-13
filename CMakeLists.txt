@@ -324,6 +324,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/HandMovable.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
+	src/openc2e/madeart/shooter_labels.cpp
 	src/openc2e/madeart/potion_lift.cpp
 	src/openc2e/madeart/sauna.cpp
 	src/openc2e/madeart/head_box.cpp

@@ -11,10 +11,16 @@
 * Pearl-Drop Sea-Willow (2 4 153) one in the willow garden in the glass
 * sphere.
 *
-* The shooter (2 9 251, the Bell-Gourd's, in the cactus launcher's picture,
-* clau; 2 9 253, the Sea-Willow's, in the other cactus launcher's, slau)
+* The shooter (2 9 251, the Bell-Gourd's, in the cactus launcher's picture
+* with a bell-gourd on its label, zgdl; 2 9 253, the Sea-Willow's, in the
+* other cactus launcher's with a pearl-drop on it, zswl: both made on the
+* player's machine from the game's own, madeart/shooter_labels.cpp)
 * works as the game's launchers do: a push (by a creature or the hand)
 * fires three seeds up out of its mouth and away west, one after another,
+* each starting in the horn's mouth (the seed's picture sits at the foot of
+* its 48 x 24 frame, so the frame's top-left is 16 px in and 17 px above
+* the shooter's top; owner, 2026-12-13, a screencast: placed from the
+* shooter's foot, each seed showed for a moment on the floor below it),
 * and creatures can carry it anywhere (attributes 199). While it fires it
 * cannot be picked up or pushed again (192, as the game's own). It is a
 * kept object (OV99 = 7461), made once in a world: if one of its kind is
@@ -39,7 +45,7 @@ scrp 2 9 251 1
     doif grav eq 0
       stim writ from 0 255 0 0 36 30 45 30 0 0 0 0
       setv attr 192
-      setv var0 posl setv var1 posb addv var0 16 subv var1 20
+      setv var0 posl setv var1 post addv var0 16 subv var1 17
       reps 3
         inst anim [01234567]
         new: simp zgdf 10 0 3000 0 setv cls2 2 21 251 setv attr 195 bhvr 0 67 setv aero 1 setv accg 2 setv rest 30 setv size 30 pose 9 setv ov00 0 setv ov99 7461
@@ -109,7 +115,7 @@ scrp 2 9 253 1
     doif grav eq 0
       stim writ from 0 255 0 0 36 30 45 30 0 0 0 0
       setv attr 192
-      setv var0 posl setv var1 posb addv var0 16 subv var1 20
+      setv var0 posl setv var1 post addv var0 16 subv var1 17
       reps 3
         inst anim [01234567]
         new: simp zswf 10 0 3000 0 setv cls2 2 21 253 setv attr 195 bhvr 0 67 setv aero 1 setv accg 2 setv rest 30 setv size 30 pose 9 setv ov00 0 setv ov99 7461
@@ -181,13 +187,29 @@ endm
 setv var0 0
 enum 2 9 251 setv var0 1 next
 doif var0 eq 0
-  inst new: simp clau 8 0 4000 0 setv cls2 2 9 251 setv attr 199 bhvr 1 0 setv ov99 7461 mvto 1900 2080 setv grav 1 slow
+  inst new: simp zgdl 8 0 4000 0 setv cls2 2 9 251 setv attr 199 bhvr 1 0 setv ov99 7461 setv ov98 2 mvto 1900 2080 setv grav 1 slow
 endi
 setv var0 0
 enum 2 9 253 setv var0 1 next
 doif var0 eq 0
-  inst new: simp slau 8 0 4200 0 setv cls2 2 9 253 setv attr 199 bhvr 1 0 setv ov99 7461 mvto 8320 970 setv grav 1 slow
+  inst new: simp zswl 8 0 4200 0 setv cls2 2 9 253 setv attr 199 bhvr 1 0 setv ov99 7461 setv ov98 2 mvto 8320 970 setv grav 1 slow
 endi
+* A shooter made before its label showed its own fruit (the cactus
+* launchers' pictures, until 2026-12-13; OV98 not 2) is made again in the
+* new picture where it stands, unless the hand or a creature is carrying
+* it (then at a later load; MOVS 1 or 4).
+enum 2 9 251
+  doif ov98 ne 2 doif movs ne 1 doif movs ne 4
+    setv var1 posl setv var2 post kill targ
+    inst new: simp zgdl 8 0 4000 0 setv cls2 2 9 251 setv attr 199 bhvr 1 0 setv ov99 7461 setv ov98 2 mvto var1 var2 setv grav 1 slow
+  endi endi endi
+next
+enum 2 9 253
+  doif ov98 ne 2 doif movs ne 1 doif movs ne 4
+    setv var1 posl setv var2 post kill targ
+    inst new: simp zswl 8 0 4200 0 setv cls2 2 9 253 setv attr 199 bhvr 1 0 setv ov99 7461 setv ov98 2 mvto var1 var2 setv grav 1 slow
+  endi endi endi
+next
 * (a kept object comes back from a save without its click: a click fires
 * it, as the game's launchers, BHVR 1)
 enum 2 9 251 bhvr 1 0 next
