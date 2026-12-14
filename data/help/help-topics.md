@@ -1362,6 +1362,7 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
 - **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
+- **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.
 
 ### Three lists
 
