@@ -212,7 +212,7 @@ The whole record is in the [[Chronicles Kit]].
 
 View > Creature's View, or the toolbar's Eye View, shows the world as the selected creature sees it. The view centres on whatever they are paying attention to, and a line beneath says what they are doing.
 
-The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their head as it is drawn: a green-eyed norn sees through a green iris, a blue-eyed one through a blue. A breed whose head has no iris to read gets a colour chosen for its kind.
+The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their head as it is drawn: a green-eyed norn sees through a green iris, a blue-eyed one through a blue. Their pigment genes shift it a little, so two of one breed can differ here, as Creatures 2 never showed in the world. A breed whose head has no iris to read gets a colour chosen for its kind.
 
 - The pupil narrows in bright rooms and widens in the dark, and with fear.
 - The lids blink, droop when they are sleepy, and close when they sleep. File > Preferences > Creatures can stop the blinking, or keep the lids open.
@@ -764,7 +764,7 @@ Each is a small bottle that comes to the hand (or beside the creature shown, if 
 
 ### Organs
 
-Each organ has its health now and a lasting strength. Whatever harms an organ lowers its health, and it mends by itself, but only back up to its lasting strength. That falls a little whenever harm is not mended in time, and slowly with age, and it never comes back. An organ whose lasting strength runs out fails, and the creature dies.
+Each organ has its health now and a lasting strength. Whatever harms an organ lowers its health, and it mends by itself, but only back up to its lasting strength. That falls a little whenever harm is not mended in time, and slowly with age, and it never comes back. An organ whose lasting strength runs out fails, and the creature dies. Their Life Story then says what wore it down most in the time before: a chemical such as Heavy Metals or Lactate, a lack of energy, or age.
 
 - **What harms them:** running out of energy (from hunger, or no air) harms every organ. Heavy metals wear the bones. With **Illness can damage organs** ticked, each germ harms the organs it reaches.
 - **What helps them mend:** food, so they never run short of energy; calm, as stress slows mending; and **Prostaglandin**, which the body makes when it is hurt. The [[Science Kit]]'s Syringe can give it (it is in the Immune and Medicinal lists). Vitamin C helps the bones and the spleen mend, and vitamin E the gonads and the womb.

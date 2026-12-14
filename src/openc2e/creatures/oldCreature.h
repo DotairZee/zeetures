@@ -33,6 +33,7 @@
 
 #include <cassert>
 #include <map>
+#include <map>
 #include <memory>
 
 // c1/c2
@@ -458,6 +459,11 @@ class c2Organ {
 	float lifeforce, shorttermlifeforce, longtermlifeforce;
 	float zeroenergydamage; // short-term life force lost per activation without enough ATP
 	int injuryTenthShown = 10; // (OPENC2E_WATCH_INJURY; 10: never injured)
+	// what has harmed it lately, for the Life Story to say why it failed
+	// (Caitlin, playtesting, 2026-12-13; owner: "6: a"): the short-term life
+	// force lost to each cause, fading by half in about 1,400 activations
+	int injuryChem = -1; // this activation's main injury receptor's chemical (harmByChem)
+	float injuryChemGives = 0; // and how much it gave
 
 	// locuses
 	unsigned char damagerate, repairrate, clockrate, injurytoapply;
@@ -496,6 +502,24 @@ class c2Organ {
 	const std::vector<std::shared_ptr<c2Reaction>>& getReactions() const { return reactions; }
 
 	void applyInjury(float);
+	// what has harmed it most lately: HARM_ENERGY (no energy), HARM_AGE (its
+	// life force wearing away), a chemical (an injury receptor's), or
+	// HARM_NONE
+	static constexpr int HARM_NONE = -3, HARM_ENERGY = -1, HARM_AGE = -2;
+	float harmEnergy = 0, harmAge = 0;
+	std::map<int, float> harmByChem; // injury, by the chemical of the receptor giving most
+	int mainHarm() const {
+		int best = HARM_NONE;
+		float most = 0;
+		if (harmEnergy > most)
+			best = HARM_ENERGY, most = harmEnergy;
+		if (harmAge > most)
+			best = HARM_AGE, most = harmAge;
+		for (auto& [chem, lost] : harmByChem)
+			if (lost > most)
+				best = chem, most = lost;
+		return best;
+	}
 	void restoreLifeforce(float shortterm, float longterm) {
 		shorttermlifeforce = shortterm;
 		longtermlifeforce = longterm;

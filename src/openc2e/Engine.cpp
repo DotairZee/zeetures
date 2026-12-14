@@ -2409,6 +2409,26 @@ static void runDirector() {
 					else if (amount < 0)
 						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
 				}
+		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to)
+			std::string who;
+			l >> who;
+			for (auto& a : world.agents) {
+				auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+				auto* c2 = ca ? dynamic_cast<c2Creature*>(ca->getCreature()) : nullptr;
+				if (!c2 || world.history->findMoniker(c2->getGenome()) != who)
+					continue;
+				const auto& organs = c2->getOrgans();
+				for (size_t i = 0; i < organs.size(); i++) {
+					auto& o = organs[i];
+					if (o->getInitialLifeforce() <= 0)
+						continue;
+					std::string chems;
+					for (auto& [ch, lost] : o->harmByChem)
+						chems += fmt::format(" {}:{:.1f}", ch, lost);
+					fmt::print("* Director harm {} organ {}: long-term {:.0f}% short-term {:.0f}%; energy {:.1f} age {:.1f}{}; main {}\n", who, i,
+						100 * o->getLongTermLifeforce() / o->getInitialLifeforce(), 100 * o->getShortTermLifeforce() / o->getInitialLifeforce(), o->harmEnergy, o->harmAge, chems, o->mainHarm());
+				}
+			}
 		} else if (cmd == "savebase") { // savebase NAME: File > Save as Base World
 			std::string name, err;
 			std::getline(l >> std::ws, name);

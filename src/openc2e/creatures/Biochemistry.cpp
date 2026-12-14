@@ -810,6 +810,16 @@ void c2Organ::tick() {
 
 		ticked = true;
 
+		// (what has harmed it lately fades: c2Organ::mainHarm)
+		const float fade = 0.9995f;
+		harmEnergy *= fade;
+		harmAge *= fade;
+		for (auto it = harmByChem.begin(); it != harmByChem.end();)
+			if ((it->second *= fade) < 0.001f)
+				it = harmByChem.erase(it);
+			else
+				++it;
+
 		// chem 99 = ATP, chem 100 = ADP (hardcoded)
 		unsigned char atplevel = parent->getChemical(99);
 		if (atplevel >= energycost) {
@@ -827,6 +837,7 @@ void c2Organ::tick() {
 		} else {
 			// not enough energy: the organ does nothing this activation and is
 			// damaged by the genome's "damage due to zero energy"
+			harmEnergy += std::min(zeroenergydamage, shorttermlifeforce);
 			shorttermlifeforce -= zeroenergydamage;
 			if (shorttermlifeforce < 0.0f)
 				shorttermlifeforce = 0.0f;
@@ -859,9 +870,12 @@ void c2Organ::tick() {
 		// as in C2 (its organs stayed at their low after the illness), and an
 		// organ at 0 is death.
 		if (injurytoapply > 0 && Disease::organHarm()) {
+			const float was = shorttermlifeforce;
 			shorttermlifeforce -= injurytoapply * (lifeforce / (255.0f * 55.0f));
 			if (shorttermlifeforce < 0.0f)
 				shorttermlifeforce = 0.0f;
+			if (injuryChem >= 0)
+				harmByChem[injuryChem] += was - shorttermlifeforce;
 			// developer aid: OPENC2E_WATCH_INJURY prints an organ's first injury,
 			// and each time its long-term life force falls past another tenth
 			static const bool watchInjury = devenv("OPENC2E_WATCH_INJURY") != nullptr;
@@ -887,14 +901,17 @@ void c2Organ::tick() {
 		clockrate = 0;
 	if (repairratereceptors != 0)
 		repairrate = 0;
-	if (injuryreceptors != 0)
+	if (injuryreceptors != 0) {
 		injurytoapply = 0;
+		injuryChem = -1, injuryChemGives = 0;
+	}
 
 	for (auto& receptor : receptors)
 		processReceptor(receptor, ticked);
 
 	// *** decay life force
 	if (ticked) {
+		harmAge += longtermlifeforce * (1.0f / 100000.0f);
 		shorttermlifeforce -= shorttermlifeforce * (1.0f / 100000.0f);
 		longtermlifeforce -= longtermlifeforce * (1.0f / 100000.0f);
 	}
@@ -1351,7 +1368,13 @@ void c2Organ::processReceptor(c2Receptor& d, bool checkchem) {
 
 	if (f == 0 && g.organ == 1 && g.tissue == 3 && g.locus == 0) // evil check for "Die if non-zero!" locus
 		return;
-	else if (d.receptors)
+	// (the injury receptor giving most: what is harming the organ)
+	if (d.locus == &injurytoapply) {
+		const float gives = d.receptors ? (float)f / *d.receptors : (float)f;
+		if (gives > injuryChemGives)
+			injuryChem = g.chemical, injuryChemGives = gives;
+	}
+	if (d.receptors)
 		*d.locus += (f / *d.receptors);
 	else
 		*d.locus = f;

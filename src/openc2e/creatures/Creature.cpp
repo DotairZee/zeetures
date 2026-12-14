@@ -29,6 +29,7 @@
 #include "GenomeTraits.h"
 
 #include "Catalogue.h"
+#include "ChemicalNamesManager.h"
 #include "Engine.h"
 #include "CreatureAgent.h"
 #include "World.h"
@@ -1731,8 +1732,22 @@ void c2Creature::updateConsciousness() {
 			// "organ failure" at Hunger ~100, glycogen and fat at 0)
 			else if (chemicals[72] < 10 && chemicals[74] < 10 && chemicals[75] < 10)
 				diedof = "starvation";
-			else
+			else {
+				// what wore the organ down (Caitlin, playtesting, 2026-12-13:
+				// the Life Story said only "organ failure"; owner: "6: a")
 				diedof = "organ failure";
+				static ChemicalNamesManager chemNames;
+				const int harm = o->mainHarm();
+				if (harm == c2Organ::HARM_AGE)
+					diedof = "organ failure: worn out with age";
+				else if (harm == c2Organ::HARM_ENERGY)
+					diedof = "organ failure: no energy to work on";
+				else if (harm >= 0) {
+					const auto& names = chemNames.getChemicalNames();
+					std::string name = harm < (int)names.size() ? names[harm] : fmt::format("chemical {}", harm);
+					diedof = fmt::format("organ failure: harmed by {}", name);
+				}
+			}
 			// where it died (its middle and room), to map where drownings
 			// and starvation happen (owner, 2026-11-14)
 			{
