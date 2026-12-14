@@ -1706,6 +1706,12 @@ std::string World::generateMoniker(std::string basename) {
 
 int World::findCategory(unsigned char family, unsigned char genus, unsigned short species) {
 	if (engine.version < 3) {
+		// Zeetures's steam sauna (additions/sauna.cos: the sphere's parts,
+		// 2 3 280-299, and its valve, 2 8 201) is a machine, not "nature"
+		// and a "dispensor" (Caitlin, playtesting, 2026-12-13; owner: "sounds
+		// good"). The mind takes a machine as it does a dispenser (pressed).
+		if (family == 2 && ((genus == 3 && species >= 280 && species <= 299) || (genus == 8 && species == 201)))
+			return 35; // (3 9 0: "machine")
 		if (family == 2 && genus == 1 && species == 1)
 			return genus; // 2 1 1 (hand) -> 1
 		if (family == 2 && genus > 1 && genus < 26)

@@ -3095,8 +3095,69 @@ static void DrawPreferences() {
 			keepSettingsForNewWorlds();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("New worlds start with this world's preferences\n(keys are the same in every world already).\nA world made from a base world brings its own.");
-		if (newWorldSettingsKept()) {
+		// copy them to another world, or every other (Caitlin, playtesting,
+		// 2026-12-13; owner: "sounds good")
+		ImGui::SameLine();
+		static std::vector<WorldEntry> s_copyWorlds;
+		static std::string s_copyTo; // a world's name; "*" every other world
+		static std::string s_copyNote;
+		if (ImGui::Button("Copy to...")) {
+			s_copyWorlds.clear();
+			for (auto& w : ListWorlds())
+				if (w.dir != engine.currentworlddir)
+					s_copyWorlds.push_back(w);
+			s_copyNote.clear();
+			ImGui::OpenPopup("##copyprefs");
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Give another world, or every other world, these preferences.");
+		if (ImGui::BeginPopup("##copyprefs")) {
+			if (s_copyWorlds.empty())
+				ImGui::TextDisabled("There are no other worlds.");
+			else {
+				ImGui::TextDisabled("Give these preferences to:");
+				for (auto& w : s_copyWorlds)
+					if (ImGui::Selectable(w.name.c_str()))
+						s_copyTo = w.name;
+				if (s_copyWorlds.size() > 1) {
+					ImGui::Separator();
+					if (ImGui::Selectable("Every other world"))
+						s_copyTo = "*";
+				}
+			}
+			ImGui::EndPopup();
+		}
+		if (!s_copyTo.empty()) {
+			ImGui::OpenPopup("Copy preferences?");
+		}
+		if (ImGui::BeginPopupModal("Copy preferences?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+			const bool every = s_copyTo == "*";
+			ImGui::TextUnformatted(every ? fmt::format("Replace the preferences of all {} other worlds with these?", s_copyWorlds.size()).c_str()
+										 : fmt::format("Replace {}'s preferences with these?", s_copyTo).c_str());
+			ImGui::TextDisabled("Keys are the same in every world already; kit layouts are not changed.");
+			if (ImGui::Button("Copy")) {
+				int done = 0, failed = 0;
+				for (auto& w : s_copyWorlds)
+					if (every || w.name == s_copyTo)
+						(copySettingsToWorld(w.dir) ? done : failed)++;
+				s_copyNote = failed ? fmt::format("Couldn't copy to {} world{}.", failed, failed == 1 ? "" : "s")
+									: every ? fmt::format("Copied to {} worlds.", done)
+											: fmt::format("Copied to {}.", s_copyTo);
+				s_copyTo.clear();
+				ImGui::CloseCurrentPopup();
+			}
 			ImGui::SameLine();
+			if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+				s_copyTo.clear();
+				ImGui::CloseCurrentPopup();
+			}
+			ImGui::EndPopup();
+		}
+		if (!s_copyNote.empty()) {
+			ImGui::SameLine();
+			ImGui::TextDisabled("%s", s_copyNote.c_str());
+		}
+		if (newWorldSettingsKept()) {
 			ImGui::TextDisabled("New worlds start with your preferences.");
 			ImGui::SameLine();
 			if (ImGui::SmallButton("Use the defaults"))

@@ -167,6 +167,9 @@ void startWorldSettings(const std::filesystem::path& worldDir);
 bool keepSettingsForNewWorlds();
 bool newWorldSettingsKept();
 void forgetSettingsForNewWorlds();
+// Preferences > Copy these preferences to...: the open world's preferences
+// replace another world's (false if they could not be written)
+bool copySettingsToWorld(const std::filesystem::path& worldDir);
 
 // Autosave: minutes between automatic saves of the open world (0: only on
 // quit and when switching worlds). 5 unless the player chose otherwise

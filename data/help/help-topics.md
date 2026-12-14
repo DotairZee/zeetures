@@ -221,7 +221,7 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 ## Preferences
 
-File > Preferences gathers the settings in one window, in seven sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Only your keys, which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
+File > Preferences gathers the settings in one window, in seven sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. Only your keys, which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
@@ -419,6 +419,20 @@ A creature takes a name of a thing to mean the kind of thing in view when they h
 - **A new word for a thing they already have a word for** is often taken to be for something else. The more words they know, the more often.
 - **Verbs and feelings** teach most when heard while doing or feeling them: "eat" while eating, "hungry" while hungry.
 - **Teaching machines** show the thing, so their nouns are never mistaken.
+
+### Which word for which thing
+
+Creatures know things by kind, not one by one. Every object belongs to one of Creatures 2's kinds, and a word taught for one thing is the word for its whole kind. **To see an object's kind, hold the hand over it:** its label shows the word (your own, if you changed the words in File > Preferences > Words).
+
+Most kinds are easy to tell apart: food, drink, toy, egg, plant, critter, bug, and the rest. These are the ones that are easy to mix up:
+
+- **Dispenser:** a thing made to give something out when it is pushed or pulled, such as food, a drink, or a treat.
+- **Nature:** what Creatures 2 counts as part of the land itself. It made some of its places' fixtures this kind, and a few of them do things too, so a thing that gives out treats can be nature rather than dispenser. Go by the label, not the look.
+- **Machine:** a device that does something when pressed, such as Zeetures's steam sauna (its valve and the sphere). Creatures treat a machine as they do a dispenser: something to push.
+- **Implement:** a tool or a gadget, such as a seed shooter.
+- **Mover:** a vehicle.
+
+When a thing has the label of a kind you did not expect, teach the word on its label: that is the word the creature will hear and use for it.
 
 ### Talk grows with the words they know
 
@@ -790,7 +804,7 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 ### Learning
 
 - **Reward and Punishment (52, 53):** what the creature feels as approval and disapproval. Zeetures's mind learns from them: a tickle, a slap, or a need met.
-- **Reinforcement, Reward Echo, and Punish Echo (54, 57, 58):** made from Reward and Punishment, for Creatures 2's own brain. Zeetures's mind does not use them.
+- **Reinforcement, Reward Echo, and Punish Echo (54, 57, 58):** Creatures 2's own brain made these from Reward and Punishment, to strengthen what it had just learned. Zeetures's mind learns from Reward and Punishment themselves, so in a Zeetures creature these rise and fall but change nothing. The Science Kit says so when the pointer is over one.
 - **ConASH, DecASH1, and DecASH2 (55, 56, 59):** released by parts of Creatures 2's brain as they gain loose connections, and read back by the same parts, to guide new ones. Not used by Zeetures's mind.
 - **tyrosine and triptophan (168, 169):** read by Creatures 2's brain; one of the wild plants gives them. Not used by Zeetures's mind.
 

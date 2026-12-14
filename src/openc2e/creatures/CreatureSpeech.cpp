@@ -498,6 +498,29 @@ bool keepSettingsForNewWorlds() {
 	return true;
 }
 
+// Preferences > Copy these preferences to... (Caitlin, playtesting,
+// 2026-12-13: "save these preferences to, and then maybe a dropdown for the
+// world"; owner: "sounds good"): the open world's preferences replace
+// another world's (its keys, shared by every world, and its kit layout are
+// left as they are)
+bool copySettingsToWorld(const std::filesystem::path& dir) {
+	if (engine.currentworlddir.empty() || dir.empty() || dir == engine.currentworlddir || !fs_exists(dir))
+		return false;
+	std::ifstream in(engine.currentworlddir / "settings.txt");
+	std::ofstream out(dir / "settings.txt", std::ios::binary);
+	if (!out)
+		return false;
+	out << "# this world's preferences: only those changed from the defaults\n";
+	std::string line;
+	while (std::getline(in, line)) {
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && k[0] != '#' && !machineSetting(k))
+			out << line << "\n";
+	}
+	return (bool)out;
+}
+
 void forgetSettingsForNewWorlds() {
 	std::error_code ec;
 	std::filesystem::remove(newWorldSettingsFile(), ec);

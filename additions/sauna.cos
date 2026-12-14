@@ -47,7 +47,8 @@
 * in front of everything (9100). The pictures: art/sauna.py (drawn from
 * scratch) and madeart/sauna.cpp (cut from the background).
 *
-* Classes: the valve 2 8 201 (a machine to a creature); the sauna's parts
+* Classes: the valve 2 8 201 (a machine to a creature; it and the parts are
+* shown and known as "machine", World::findCategory); the sauna's parts
 * 2 3 280-298: 280 the hatch, 281 the backdrop under the sphere, 282 the
 * lift's base, 283 its post, 284 the shell over the opening, 285 the
 * porthole's glow, 286 the shell round the porthole, 287 its pane, 288 the

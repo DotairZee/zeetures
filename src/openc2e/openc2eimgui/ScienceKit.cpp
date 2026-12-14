@@ -36,6 +36,30 @@ static std::string chemName(int i) {
 	return (i >= 0 && i < (int)n.size()) ? n[i] : fmt::format("<{}>", i);
 }
 
+// a word on the chemicals a player may wonder about, under the pointer in
+// the lists (Caitlin, playtesting, 2026-12-13: "what is Reward Echo?"; owner:
+// "sounds good"). Help: Chemicals.
+static const char* chemNote(int i) {
+	switch (i) {
+	case 54:
+	case 57:
+	case 58:
+		return "Made from Reward and Punishment, for the brain Creatures 2 came with.\nZeetures's mind learns from Reward and Punishment themselves, so it\ndoes not use this one. Help: Chemicals.";
+	case 55:
+	case 56:
+	case 59:
+		return "Made and read by parts of Creatures 2's own brain as they grow\nconnections. Zeetures's mind does not use it. Help: Chemicals.";
+	case 132:
+		return "A breed pack's (the Canny Norns'): another connection-growing signal\nfor Creatures 2's brain. Creatures 2's own creatures never make it.\nHelp: Chemicals, The unnamed chemicals.";
+	case 197:
+		return "A breed pack's (the Kai Norns'): tells the brain broodiness has eased.\nHelp: Chemicals, The unnamed chemicals.";
+	default:
+		if (i >= 200 && i <= 216)
+			return "A drive's echo, a breed pack's (the Canny Norns', and the Kai and\nGoat Norns made from them): when that drive is eased, besides Reward,\nits echo tells the brain which one. Creatures 2's own creatures never\nmake it. Help: Chemicals, The unnamed chemicals.";
+		return nullptr;
+	}
+}
+
 static std::string lowerCase(std::string s) {
 	for (auto& ch : s)
 		ch = (char)std::tolower((unsigned char)ch);
@@ -465,6 +489,8 @@ static void BiochemistryPage() {
 			std::string label = fmt::format("{:3d}  {}  ({})", chem, chemName(chem), (int)c->getChemical(chem));
 			if (ImGui::Selectable(label.c_str(), on) && !on)
 				add(chem);
+			if (const char* n = chemNote(chem); n && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", n);
 		}
 		ImGui::EndListBox();
 	}
@@ -871,6 +897,8 @@ static void SyringePage() {
 				chemSwatch(ch);
 				if (ImGui::Selectable(label.c_str(), ch == chosen))
 					chosen = ch, picked = true;
+				if (const char* n = chemNote(ch); n && ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("%s", n);
 			}
 			ImGui::EndListBox();
 		}
