@@ -758,6 +758,13 @@ VERSIONS = [
      "Devilish Critter comes one at a time, falling objects no longer stick, yes-or-no boxes open in the "
      "middle of the game, an add-on's removal works even when its own script fails, and a script that moves "
      "the camera with nothing selected no longer crashes the game."),
+    ("0.80.0", "2af7f1ed",
+     "From a playtester's suggestions: preferences can be saved as a file, keys included, and loaded into any "
+     "world (File > Preferences > Save to a file and Load from a file). Each world keeps its own keys again, "
+     "and a new world starts with the keys you set most recently. New World chooses the preferences a world "
+     "starts with: a base world's own, those kept for new worlds, the usual ones, or a file. Save as Base "
+     "World fills in the base world you started from and can replace it. Creatures who are asleep or "
+     "unconscious say nothing, and the unconscious hear nothing, so a teaching computer teaches them nothing."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
