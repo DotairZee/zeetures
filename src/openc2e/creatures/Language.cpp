@@ -836,7 +836,7 @@ int itemNamesKnown(oldCreature* c) {
 
 void hearItemName(oldCreature* c, const std::string& word, unsigned int type, int amount) {
 	const size_t mostNames = 40;
-	if (!c || word.empty() || !type || !c->isAlive() || c->isAsleep())
+	if (!c || word.empty() || !type || !c->isAlive() || c->isAsleep() || c->isUnconscious())
 		return;
 	const int stage = stageOf(c);
 	const bool knew = itemNameMeans(c, word) == type;

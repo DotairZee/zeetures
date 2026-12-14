@@ -775,7 +775,7 @@ The [[Health Kit]] shows the weakest organs, and the [[Science Kit]] every organ
 
 ### Unconscious
 
-A creature out of energy falls down with stars round their head. Give them food (drop it on the creature), or an injection from the [[Science Kit]]'s Syringe, and mend the cause: out of the water, warm, fed. If nothing is done, their organs wear and they may die. Even then, for half a minute, the [[Science Kit]] may bring them back.
+A creature out of energy falls down with stars round their head. Until they come round they hear nothing and say nothing, as when asleep, so a teaching computer beside them teaches them nothing. Give them food (drop it on the creature), or an injection from the [[Science Kit]]'s Syringe, and mend the cause: out of the water, warm, fed. If nothing is done, their organs wear and they may die. Even then, for half a minute, the [[Science Kit]] may bring them back.
 
 ### Watching it spread
 

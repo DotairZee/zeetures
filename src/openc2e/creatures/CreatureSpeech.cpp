@@ -785,7 +785,7 @@ void hearWord(oldCreature* c, int word, int amount) {
 }
 
 void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) {
-	if (!c || !isWord(word) || !c->isAlive() || c->isAsleep())
+	if (!c || !isWord(word) || !c->isAlive() || c->isAsleep() || c->isUnconscious()) // (unconscious hears no more than asleep)
 		return;
 	if (c->vocab.size() < engine.wordlist.size())
 		c->vocab.resize(engine.wordlist.size(), 0);
@@ -869,7 +869,7 @@ std::string ownNameFor(oldCreature* c, int category) {
 
 void hearOwnName(oldCreature* c, const std::string& word, int category, int amount) {
 	const size_t mostNames = 40;
-	if (!c || word.empty() || category < 1 || category > 35 || !c->isAlive() || c->isAsleep())
+	if (!c || word.empty() || category < 1 || category > 35 || !c->isAlive() || c->isAsleep() || c->isUnconscious())
 		return;
 	bool knew = ownNameMeans(c, word) == category;
 	int more = (int)std::lround(amount * stageLearning((int)c->getStage()));
@@ -1007,7 +1007,7 @@ void hearMachineWord(Agent* machine, int word, bool aloud) {
 		if (!a || a->isDying() || Experiments::frozen(a.get()))
 			continue;
 		oldCreature* c = creatureOf(a.get());
-		if (!c || !c->isAlive() || c->isAsleep())
+		if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious())
 			continue;
 		float cx = centreX(a.get()), cy = centreY(a.get());
 		float dx = std::max({0.0f, left - cx, cx - right}), dy = std::max({0.0f, top - cy, cy - bottom});
@@ -1907,6 +1907,11 @@ void tickReply(Agent* creature, oldCreature* c) {
 void creatureSays(Agent* creature, int stage, const Utterance& said) {
 	if (!creature || said.shown.empty() || engine.version >= 3)
 		return;
+	// a creature asleep, unconscious or dead says nothing: not the learning
+	// computer's words back, not a need, not a reply (owner, 2026-12-13: "when
+	// a creature is asleep or unconscious ... it cannot speak")
+	if (oldCreature* sc = creatureOf(creature); sc && (!sc->isAlive() || sc->isAsleep() || sc->isUnconscious()))
+		return;
 	if (oldCreature* sc = creatureOf(creature))
 		BrainOrgan::spoke(sc); // (an answer makes a turn: BrainOrgan.h)
 	Utterance u = said;
@@ -2028,7 +2033,8 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 		// no voice for this creature: the bubble alone
 	}
 	if (watching())
-		fmt::print("* SAYS {} {} {} (stage {}): \"{}\" ({}){}\n", (int)creature->family, (int)creature->genus, creature->getUNID(), stage, u.shown, u.spoken, Bubble::hiddenRider(creature) ? " out of sight, no bubble" : "");
+		fmt::print("* SAYS {} {} {} {} (stage {}): \"{}\" ({}){}\n", (int)creature->family, (int)creature->genus, creature->getUNID(),
+			self ? world.history->findMoniker(self->getGenome()) : "", stage, u.shown, u.spoken, Bubble::hiddenRider(creature) ? " out of sight, no bubble" : "");
 }
 
 static int thingOf() {
@@ -2126,7 +2132,7 @@ void testThenAnswers() {
 		picked = true;
 		for (auto& a : world.agents) {
 			oldCreature* c = a && a->family == 4 && a->genus == 1 ? creatureOf(a.get()) : nullptr;
-			if (!c || !c->isAlive() || c->isAsleep() || !c->getMind() || (int)c->getStage() < youngest || (int)c->getStage() > oldest || (int)subjects.size() >= most)
+			if (!c || !c->isAlive() || c->isAsleep() || c->isUnconscious() || !c->getMind() || (int)c->getStage() < youngest || (int)c->getStage() > oldest || (int)subjects.size() >= most)
 				continue;
 			subjects.push_back({AgentRef(a), (int)c->getStage()});
 		}
