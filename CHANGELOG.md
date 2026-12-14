@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1242 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1245 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 13 December 2026
+- [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
 - [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
@@ -196,6 +197,60 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 13 December 2026
+
+#### Version 0.80.0
+
+[`14765e31`](https://github.com/DotairZee/zeetures/commit/14765e31ea248ce62d90f7d41d8b29aa18ef4c2f)
+
+## Version 0.80.0
+
+From a playtester's suggestions: preferences can be saved as a file, keys included, and loaded into any world (File > Preferences > Save to a file and Load from a file). Each world keeps its own keys again, and a new world starts with the keys you set most recently. New World chooses the preferences a world starts with: a base world's own, those kept for new worlds, the usual ones, or a file. Save as Base World fills in the base world you started from and can replace it. Creatures who are asleep or unconscious say nothing, and the unconscious hear nothing, so a teaching computer teaches them nothing.
+
+### 13 December 2026
+
+#### Preferences files, keys per world again, and Replace for base worlds
+
+[`2af7f1ed`](https://github.com/DotairZee/zeetures/commit/2af7f1edaef7b453b3836d8da07cfb677329edd1)
+
+From Caitlin's playtesting notes (2026-12-13); the owner chose the design.
+
+- Keys (Preferences &gt; Keys, and the mouse wheel) are each world's own
+  again, like its other preferences. A world opened for the first time
+  since takes the keys every world shared, in place of any older list of
+  its own ("keys-own 1" marks it). The user data folder keeps the keys
+  set most recently in any world; a new world starts with those when its
+  preferences bring none.
+- File &gt; Preferences &gt; Save to a file... writes the open world's
+  preferences, keys included, as a text file anywhere; Load from a
+  file... asks, then saves the world and opens it again with them.
+- New World has a Preferences choice: a base world's own, those kept for
+  new worlds, the usual ones, or from a file.
+- Save as Base World fills in the base world the open world came from
+  (or was last saved as; base-world.txt) and offers to replace one of
+  that name. The new one is saved beside it and swapped in only once it
+  is whole.
+- Use for new worlds and Copy to... now carry the keys too.
+- Director cues replacebase, baseof, prefsfile, keys; OPENC2E_TEST_CREATE_WORLD
+  takes a third field for the preferences; OPENC2E_OPEN_KITS newworld,
+  savebase, savebase-replace.
+
+#### Asleep or unconscious creatures say nothing, and the unconscious hear nothing
+
+[`4b29e5b5`](https://github.com/DotairZee/zeetures/commit/4b29e5b5c7a671889b6942de86b8558155016d0d)
+
+The owner saw an unconscious creature repeating the learning computer's
+words and talking with the creatures around it (2026-12-13: "make it so
+that when a creature is asleep or unconscious that it cannot speak").
+Fainting clears the asleep flag, so the unconscious slipped past every
+check that kept sleepers quiet and deaf.
+
+- creatureSays, through which every utterance goes (the teaching machine's
+  words said back, needs, replies, babble, SAY, the lightning parrot),
+  says nothing for a creature asleep, unconscious or dead.
+- Hearing words, names for things and item names, and the teaching
+  machine's lessons, skip the unconscious as they already skipped sleepers.
+- OPENC2E_WATCH_SPEECH's SAYS lines name the speaker.
+- Help, Unconscious: they hear and say nothing until they come round.
 
 #### Version 0.79.0
 
