@@ -2433,6 +2433,20 @@ static void runDirector() {
 			std::string name, err;
 			std::getline(l >> std::ws, name);
 			fmt::print("* Director savebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err) ? "saved" : err);
+		} else if (cmd == "replacebase") { // replacebase NAME: Save as Base World, then Replace
+			std::string name, err;
+			std::getline(l >> std::ws, name);
+			fmt::print("* Director replacebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err, true) ? "replaced" : err);
+		} else if (cmd == "baseof") { // baseof: the base world Save as Base World offers
+			fmt::print("* Director baseof: '{}'\n", Openc2eImgui::BaseWorldOf(engine.currentworlddir));
+		} else if (cmd == "prefsfile") { // prefsfile save|load PATH: Preferences > Save to a file / Load from a file (load: at the next opening, no restart)
+			std::string how, path, err;
+			l >> how;
+			std::getline(l >> std::ws, path);
+			bool ok = how == "save" ? savePreferencesFile(path, err) : loadPreferencesFileAtNextOpen(path, err);
+			fmt::print("* Director prefsfile {} {}: {}\n", how, path, ok ? "done" : err);
+		} else if (cmd == "keys") { // keys: this world's keys, as read, and Save World's
+			fmt::print("* Director keys: '{}' wheel '{}'; save is '{}'\n", readPlayerSetting("shortcuts"), readPlayerSetting("mousewheel"), Openc2eImgui::ShortcutText("save"));
 		} else if (cmd == "copyprefs") { // copyprefs WORLD: Preferences > Copy to... that world
 			std::string name;
 			std::getline(l >> std::ws, name);
@@ -4007,15 +4021,22 @@ bool Engine::initialSetup() {
 		for (auto& t : Openc2eImgui::ListWorldTemplates())
 			fmt::print("* TEMPLATE {} ({})\n", Openc2eImgui::WorldTemplateLabel(t), t.string());
 
-	// developer aid: OPENC2E_TEST_CREATE_WORLD="NAME" (or "NAME|world file")
-	// makes world NAME as the new-world form does, from the first world
-	// Creatures 2 itself played (or the file given), and opens it
+	// developer aid: OPENC2E_TEST_CREATE_WORLD="NAME" (or "NAME|world file",
+	// or "NAME|world file|PREFS", PREFS "usual" or a preferences file) makes
+	// world NAME as the new-world form does, from the first world Creatures 2
+	// itself played (or the file given), and opens it
 	if (const char* cw = devenv("OPENC2E_TEST_CREATE_WORLD"); cw && version == 2) {
 		std::string nm = cw;
 		fs::path tmpl;
+		std::optional<fs::path> prefs;
 		if (size_t bar = nm.find('|'); bar != std::string::npos) {
 			tmpl = nm.substr(bar + 1);
 			nm = nm.substr(0, bar);
+			if (std::string t = tmpl.string(); t.find('|') != std::string::npos) {
+				std::string p = t.substr(t.find('|') + 1);
+				prefs = p == "usual" ? fs::path() : fs::path(p);
+				tmpl = t.substr(0, t.find('|'));
+			}
 		} else
 			for (auto& t : Openc2eImgui::ListWorldTemplates())
 				if (Openc2eImgui::IsPlayedWorld(t)) {
@@ -4023,7 +4044,7 @@ bool Engine::initialSetup() {
 					break;
 				}
 		std::string err;
-		if (!Openc2eImgui::FindWorld(nm) && !tmpl.empty() && !Openc2eImgui::CreateWorld(nm, tmpl, err))
+		if (!Openc2eImgui::FindWorld(nm) && !tmpl.empty() && !Openc2eImgui::CreateWorld(nm, tmpl, err, prefs))
 			fmt::print("* TEST CREATE WORLD failed: {}\n", err);
 		cmdline_world = nm;
 	}

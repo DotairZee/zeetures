@@ -20,15 +20,24 @@ std::vector<std::filesystem::path> ListWorldTemplates();
 std::string WorldTemplateLabel(const std::filesystem::path& tmpl);
 // a world file Creatures 2 itself played (in its Documents folder)
 bool IsPlayedWorld(const std::filesystem::path& tmpl);
-bool CreateWorld(const std::string& name, const std::filesystem::path& tmpl, std::string& error);
+// prefs: where its preferences come from (CreatureSpeech.h,
+// startWorldSettingsFrom): a file, or an empty path for the defaults; none
+// given, a base world's own, or those kept for new worlds (Preferences > Use
+// for new worlds), or the defaults
+bool CreateWorld(const std::string& name, const std::filesystem::path& tmpl, std::string& error, const std::optional<std::filesystem::path>& prefs = std::nullopt);
 
 // Base worlds (File > Save as Base World): the open world, as it is now,
 // kept as a starting point the new-world form offers first
 std::filesystem::path BaseWorldsDirectory();
 std::vector<std::filesystem::path> ListBaseWorlds();
 bool IsBaseWorld(const std::filesystem::path& tmpl);
-bool SaveBaseWorld(const std::string& name, std::string& error);
+// replace: one of that name may be replaced (otherwise that is an error);
+// the old one goes only once the new one is saved
+bool SaveBaseWorld(const std::string& name, std::string& error, bool replace = false);
 bool RemoveBaseWorld(const std::filesystem::path& tmpl);
+// the base world a world was made from, or last saved as ("" none): what
+// Save as Base World offers to replace
+std::string BaseWorldOf(const std::filesystem::path& worlddir);
 
 // Copies what a world keeps beside its save (its photos, the genes of its
 // departed, its own Additions) into another world's folder: Save World As.

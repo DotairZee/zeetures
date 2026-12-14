@@ -20,6 +20,8 @@
 #include <imgui.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_process.h>
+#include <SDL3/SDL_dialog.h>
+#include <mutex>
 #include <cstdio>
 #include <ctime>
 #include <sstream>
@@ -204,7 +206,7 @@ std::vector<fs::path> ListBaseWorlds() {
 	std::vector<fs::path> result;
 	std::error_code ec;
 	for (auto& entry : fs::directory_iterator(BaseWorldsDirectory(), ec))
-		if (entry.is_directory(ec) && fs::exists(WorldFile(entry.path()), ec))
+		if (entry.is_directory(ec) && entry.path().filename().string()[0] != '.' && fs::exists(WorldFile(entry.path()), ec))
 			result.push_back(entry.path());
 	std::sort(result.begin(), result.end());
 	return result;
@@ -217,22 +219,26 @@ bool IsBaseWorld(const fs::path& tmpl) {
 
 static bool ValidWorldName(const std::string& name, std::string& error);
 
-bool SaveBaseWorld(const std::string& name, std::string& error) {
-	std::string ignored;
-	if (!ValidWorldName(name, ignored) && ignored != "There is already a world with that name.") {
-		error = ignored;
-		return false;
-	}
-	if (engine.currentworlddir.empty()) {
-		error = "No world is open.";
-		return false;
-	}
-	fs::path dir = BaseWorldsDirectory() / name;
+// which base world a world came from (base-world.txt in its folder, the
+// name alone; Caitlin, playtesting, 2026-12-13: she edits a base world by
+// opening a world made from it and saving it as that base again)
+std::string BaseWorldOf(const fs::path& dir) {
+	std::ifstream in(dir / "base-world.txt");
+	std::string name;
+	std::getline(in, name);
+	if (!name.empty() && name.back() == '\r')
+		name.pop_back();
+	return name;
+}
+
+static void SetBaseWorldOf(const fs::path& dir, const std::string& name) {
+	std::ofstream out(dir / "base-world.txt", std::ios::binary);
+	out << name << "\n";
+}
+
+// the open world, as it is now, into folder dir
+static bool SaveBaseWorldInto(const fs::path& dir, std::string& error) {
 	std::error_code ec;
-	if (fs::exists(dir, ec)) {
-		error = "There is already a base world with that name.";
-		return false;
-	}
 	fs::create_directories(dir, ec);
 	if (!ec)
 		fs::copy_file(WorldFile(engine.currentworlddir), WorldFile(dir), ec);
@@ -251,7 +257,57 @@ bool SaveBaseWorld(const std::string& name, std::string& error) {
 		fs::remove_all(dir, ec);
 		return false;
 	}
-	fmt::print("* Saved base world '{}' from '{}'\n", name, engine.currentworld);
+	return true;
+}
+
+// (Replace: Caitlin, playtesting, 2026-12-13, editing her base world: "If
+// it's possible to do a 'replace' save thing that would take away that extra
+// step"; owner: yes, with the name filled in. The new one is saved beside the
+// old, as ".saving NAME", and swapped in only once it is whole.)
+bool SaveBaseWorld(const std::string& name, std::string& error, bool replace) {
+	std::string ignored;
+	if (!ValidWorldName(name, ignored) && ignored != "There is already a world with that name.") {
+		error = ignored;
+		return false;
+	}
+	if (engine.currentworlddir.empty()) {
+		error = "No world is open.";
+		return false;
+	}
+	fs::path dir = BaseWorldsDirectory() / name;
+	std::error_code ec;
+	bool exists = fs::exists(dir, ec);
+	if (exists && !replace) {
+		error = "There is already a base world with that name.";
+		return false;
+	}
+	if (!exists) {
+		if (!SaveBaseWorldInto(dir, error))
+			return false;
+	} else {
+		// (names have no dots, so these are never a base world's own)
+		fs::path saving = BaseWorldsDirectory() / (".saving " + name), old = BaseWorldsDirectory() / (".old " + name);
+		fs::remove_all(saving, ec);
+		fs::remove_all(old, ec);
+		if (!SaveBaseWorldInto(saving, error))
+			return false;
+		fs::rename(dir, old, ec);
+		if (!ec) {
+			fs::rename(saving, dir, ec);
+			if (ec) {
+				std::error_code ec2;
+				fs::rename(old, dir, ec2); // (the old one back)
+			}
+		}
+		if (ec) {
+			error = fmt::format("Couldn't replace the base world: {}", ec.message());
+			fs::remove_all(saving, ec);
+			return false;
+		}
+		fs::remove_all(old, ec);
+	}
+	SetBaseWorldOf(engine.currentworlddir, name);
+	fmt::print("* {} base world '{}' from '{}'\n", exists ? "Replaced" : "Saved", name, engine.currentworld);
 	return true;
 }
 
@@ -314,7 +370,7 @@ static bool ValidWorldName(const std::string& name, std::string& error) {
 	return true;
 }
 
-bool CreateWorld(const std::string& name, const fs::path& tmpl, std::string& error) {
+bool CreateWorld(const std::string& name, const fs::path& tmpl, std::string& error, const std::optional<fs::path>& prefs) {
 	if (!ValidWorldName(name, error))
 		return false;
 	fs::path dir = GetWorldsDirectory() / name;
@@ -329,7 +385,11 @@ bool CreateWorld(const std::string& name, const fs::path& tmpl, std::string& err
 			fs::remove_all(dir, ec);
 			return false;
 		}
-		fmt::print("* Created world '{}' from base world '{}'\n", name, tmpl.filename().string());
+		// remembered (BaseWorldOf); its preferences, unless others were chosen
+		SetBaseWorldOf(dir, tmpl.filename().string());
+		if (prefs)
+			startWorldSettingsFrom(dir, *prefs);
+		fmt::print("* Created world '{}' from base world '{}'{}\n", name, tmpl.filename().string(), prefs ? " with other preferences" : "");
 		return true;
 	}
 	fs::create_directories(dir, ec);
@@ -357,8 +417,12 @@ bool CreateWorld(const std::string& name, const fs::path& tmpl, std::string& err
 				genomes++;
 		}
 	}
-	// its preferences start at the defaults (CreatureSpeech.h)
-	startWorldSettings(dir);
+	// its preferences: those chosen, or kept for new worlds, or the defaults
+	// (CreatureSpeech.h)
+	if (prefs)
+		startWorldSettingsFrom(dir, *prefs);
+	else
+		startWorldSettings(dir);
 	fmt::print("* Created world '{}' from {}{}\n", name, tmpl.filename().string(), genomes ? fmt::format(" (with {} creatures' genomes)", genomes) : "");
 	return true;
 }
@@ -374,8 +438,9 @@ bool CopyWorldExtras(const fs::path& from, const fs::path& to, std::string& erro
 			return false;
 		}
 	}
-	// its preferences and kit layout too (CreatureSpeech.h)
-	for (const char* name : {"settings.txt", "kits.ini"}) {
+	// its preferences and kit layout too (CreatureSpeech.h), and the base
+	// world it came from
+	for (const char* name : {"settings.txt", "kits.ini", "base-world.txt"}) {
 		std::error_code ec;
 		if (fs::exists(from / name, ec))
 			fs::copy_file(from / name, to / name, fs::copy_options::overwrite_existing, ec);
@@ -462,9 +527,27 @@ void RelaunchIntoWorld(const std::string& name) {
 // The new-world form, shared by the start-up chooser and the File menu.
 // Returns the created world's name, or "" while still being filled in.
 // With reset = true it only clears the form and draws nothing.
+// New World > Preferences > From a file...: the file the open dialog chose
+// (from its own thread)
+static std::mutex s_prefsPickMutex;
+static std::vector<std::string> s_prefsPicked;
+static void prefsFilePicked(void*, const char* const* files, int) {
+	if (!files || !*files)
+		return;
+	std::lock_guard<std::mutex> lock(s_prefsPickMutex);
+	s_prefsPicked.push_back(*files);
+}
+
 std::string DrawNewWorldForm(bool reset) {
 	static char s_name[64] = "";
 	static int s_template = 0;
+	// where its preferences come from (Caitlin, playtesting, 2026-12-13:
+	// "save preferences, and a base world, separately"; owner chose this):
+	// "own" a base world's, "kept" those kept for new worlds, "usual" the
+	// defaults, "file" the file chosen
+	static std::string s_prefs;
+	static fs::path s_prefsFile;
+	static std::string s_prefsFileError;
 	static std::string s_error;
 	static std::vector<fs::path> s_templates;
 	static bool s_focus = false;
@@ -474,6 +557,8 @@ std::string DrawNewWorldForm(bool reset) {
 		s_templates = ListWorldTemplates();
 		s_template = 0;
 		s_error.clear();
+		s_prefs.clear();
+		s_prefsFileError.clear();
 		if (reset) {
 			s_name[0] = 0;
 			// starting from the fresh Albia (no base world of the player's
@@ -531,10 +616,73 @@ std::string DrawNewWorldForm(bool reset) {
 				s_removing.clear();
 		}
 	}
+	// its preferences
+	{
+		const bool base = !s_templates.empty() && IsBaseWorld(s_templates[s_template]);
+		struct Choice {
+			std::string id, label, tip;
+		};
+		std::vector<Choice> choices;
+		if (base)
+			choices.push_back({"own", "Its own", "The base world's own preferences and keys."});
+		if (newWorldSettingsKept())
+			choices.push_back({"kept", "Kept for new worlds", "The preferences and keys kept with Use for new worlds\n(File > Preferences)."});
+		choices.push_back({"usual", "The usual", "Every preference as the game comes,\nwith the keys you set most recently."});
+		if (!s_prefsFile.empty())
+			choices.push_back({"file", s_prefsFile.stem().string(), s_prefsFile.string()});
+		// the first, unless the one chosen is still offered
+		if (std::none_of(choices.begin(), choices.end(), [&](auto& c) { return c.id == s_prefs; }))
+			s_prefs = choices[0].id;
+		{
+			std::lock_guard<std::mutex> lock(s_prefsPickMutex);
+			for (auto& f : s_prefsPicked) {
+				if (isPreferencesFile(f)) {
+					s_prefsFile = f;
+					s_prefs = "file";
+					s_prefsFileError.clear();
+				} else
+					s_prefsFileError = fmt::format("{} isn't a Zeetures preferences file.", fs::path(f).filename().string());
+			}
+			s_prefsPicked.clear();
+		}
+		ImGui::Text("Preferences:");
+		ImGui::SetNextItemWidth(260);
+		std::string shown;
+		for (auto& c : choices)
+			if (c.id == s_prefs)
+				shown = c.label;
+		if (ImGui::BeginCombo("##prefs", shown.c_str())) {
+			for (auto& c : choices) {
+				if (ImGui::Selectable(c.label.c_str(), c.id == s_prefs))
+					s_prefs = c.id;
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("%s", c.tip.c_str());
+			}
+			ImGui::Separator();
+			if (ImGui::Selectable("From a file...")) {
+				static const SDL_DialogFileFilter filters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
+				static std::string where;
+				where = (getUserDataDir() / "Preferences").string() + "/";
+				SDL_ShowOpenFileDialog(prefsFilePicked, nullptr, nullptr, filters, 2, fs::is_directory(getUserDataDir() / "Preferences") ? where.c_str() : nullptr, false);
+			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Preferences saved with File > Preferences > Save to a file.");
+			ImGui::EndCombo();
+		}
+		if (!s_prefsFileError.empty())
+			ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_prefsFileError.c_str());
+	}
 	if (!s_error.empty())
 		ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_error.c_str());
 	if ((ImGui::Button("Create World") || enter) && !s_templates.empty()) {
-		if (CreateWorld(s_name, s_templates[s_template], s_error)) {
+		std::optional<fs::path> prefs; // ("own", and "kept" for a world that is not a base world: as before)
+		if (s_prefs == "usual")
+			prefs = fs::path();
+		else if (s_prefs == "file")
+			prefs = s_prefsFile;
+		else if (s_prefs == "kept" && IsBaseWorld(s_templates[s_template]))
+			prefs = newWorldSettingsFile();
+		if (CreateWorld(s_name, s_templates[s_template], s_error, prefs)) {
 			std::string created = s_name;
 			s_name[0] = 0;
 			return created;

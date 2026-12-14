@@ -10,6 +10,7 @@
 #include <cstring>
 #include <array>
 #include <functional>
+#include <mutex>
 #include <fstream>
 
 #include "C2KitsInternal.h"
@@ -18,6 +19,7 @@
 #include "Updater.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureSpeech.h"
+#include "PathResolver.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
 #include "creatures/Lightning.h"
@@ -29,6 +31,7 @@
 #include <SDL3/SDL_misc.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
+#include <SDL3/SDL_dialog.h>
 #include "GameFolder.h"
 
 #include "AgentInjector.h"
@@ -438,12 +441,107 @@ void SaveWorldNow() {
 	s_open_save_message = true;
 }
 
+// File > Preferences > Save to a file / Load from a file (CreatureSpeech.h,
+// savePreferencesFile): the files the dialogs chose (from their own
+// threads), the one waiting to be confirmed, and how the last went
+namespace {
+std::mutex s_prefsFileMutex;
+std::vector<std::string> s_prefsSaveTo, s_prefsLoadFrom;
+std::string s_prefsLoadAsk; // a file to load, once confirmed
+std::string s_prefsFileNote;
+
+void prefsSaveChosen(void*, const char* const* files, int) {
+	if (!files || !*files)
+		return;
+	std::lock_guard<std::mutex> lock(s_prefsFileMutex);
+	s_prefsSaveTo.push_back(*files);
+}
+
+void prefsLoadChosen(void*, const char* const* files, int) {
+	if (!files || !*files)
+		return;
+	std::lock_guard<std::mutex> lock(s_prefsFileMutex);
+	s_prefsLoadFrom.push_back(*files);
+}
+
+const SDL_DialogFileFilter kPrefsFilters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
+
+void AskSavePreferencesFile() {
+	std::error_code ec;
+	std::filesystem::path dir = getUserDataDir() / "Preferences";
+	std::filesystem::create_directories(dir, ec);
+	static std::string where;
+	where = (dir / (engine.currentworld + " preferences.txt")).string();
+	SDL_ShowSaveFileDialog(prefsSaveChosen, nullptr, nullptr, kPrefsFilters, 2, where.c_str());
+}
+
+void AskLoadPreferencesFile() {
+	static std::string where;
+	where = (getUserDataDir() / "Preferences").string() + "/";
+	std::error_code ec;
+	SDL_ShowOpenFileDialog(prefsLoadChosen, nullptr, nullptr, kPrefsFilters, 2, std::filesystem::is_directory(getUserDataDir() / "Preferences", ec) ? where.c_str() : nullptr, false);
+}
+
+// every frame: a file chosen is saved, or asked about before it is loaded
+void PreferenceFilesTick() {
+	{
+		std::lock_guard<std::mutex> lock(s_prefsFileMutex);
+		for (std::string f : s_prefsSaveTo) {
+			if (std::filesystem::path(f).extension().empty())
+				f += ".txt";
+			std::string err;
+			s_prefsFileNote = savePreferencesFile(f, err) ? fmt::format("Saved to {}.", std::filesystem::path(f).filename().string()) : err;
+		}
+		s_prefsSaveTo.clear();
+		for (auto& f : s_prefsLoadFrom) {
+			if (isPreferencesFile(f)) {
+				s_prefsLoadAsk = f;
+				s_prefsFileNote.clear();
+			} else
+				s_prefsFileNote = fmt::format("{} isn't a Zeetures preferences file.", std::filesystem::path(f).filename().string());
+		}
+		s_prefsLoadFrom.clear();
+	}
+	if (!s_prefsLoadAsk.empty() && !ImGui::IsPopupOpen("Load preferences?"))
+		ImGui::OpenPopup("Load preferences?");
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (ImGui::BeginPopupModal("Load preferences?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+		ImGui::TextUnformatted(fmt::format("Give {} the preferences in \"{}\"?", engine.currentworld, std::filesystem::path(s_prefsLoadAsk).stem().string()).c_str());
+		ImGui::TextDisabled("They replace this world's, keys included. The world is saved and opens again with them.");
+		if (ImGui::Button("Load")) {
+			std::string err;
+			std::string file = s_prefsLoadAsk;
+			s_prefsLoadAsk.clear();
+			ImGui::CloseCurrentPopup();
+			if (loadPreferencesFileAtNextOpen(file, err))
+				RelaunchIntoWorld(engine.currentworld);
+			else
+				s_prefsFileNote = err;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+			s_prefsLoadAsk.clear();
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::EndPopup();
+	}
+}
+} // namespace
+
 // Items that openc2e can't do yet are shown grayed out, as C2 itself does.
 static void DrawC2MenuBar() {
 	ShortcutsInWindows();
+	PreferenceFilesTick();
 	static bool s_open_new_world = false;
 	static bool s_open_save_as = false;
 	static bool s_open_save_base = false;
+	// (developer aids: OPENC2E_OPEN_KITS="newworld" or "savebase" opens that
+	// window once the world is up; "savebase-replace" presses its Save too)
+	if (static int frames = 0; devenv("OPENC2E_OPEN_KITS") && ++frames == 60) {
+		std::string k = devenv("OPENC2E_OPEN_KITS");
+		s_open_new_world |= k.find("newworld") != std::string::npos;
+		s_open_save_base |= k.find("savebase") != std::string::npos;
+	}
 static std::string s_set_aside_error;
 static bool s_set_aside_was_paused = false;
 
@@ -877,10 +975,20 @@ static bool s_set_aside_was_paused = false;
 	if (ImGui::BeginPopupModal("Save as Base World", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
 		static char s_name[64] = "";
 		static std::string s_error, s_done;
+		static std::string s_replacing; // a base world of the name given, asked about
 		if (ImGui::IsWindowAppearing()) {
 			ImGui::SetKeyboardFocusHere();
 			s_error.clear();
 			s_done.clear();
+			s_replacing.clear();
+			// the base world this one came from, or was last saved as, offered
+			// (to replace it: Caitlin, 2026-12-13; owner: "with the name
+			// filled in")
+			std::string base = BaseWorldOf(engine.currentworlddir);
+			if (!base.empty())
+				snprintf(s_name, sizeof(s_name), "%s", base.c_str());
+			if (const char* k = devenv("OPENC2E_OPEN_KITS"); k && strstr(k, "savebase-replace") && !base.empty())
+				s_replacing = base;
 		}
 		if (!s_done.empty()) {
 			ImGui::TextUnformatted(s_done.c_str());
@@ -894,17 +1002,38 @@ static bool s_set_aside_was_paused = false;
 			ImGui::PopTextWrapPos();
 			ImGui::Text("Name for the base world:");
 			bool enter = ImGui::InputText("##basename", s_name, sizeof(s_name), ImGuiInputTextFlags_EnterReturnsTrue);
+			if (ImGui::IsItemEdited())
+				s_replacing.clear();
 			if (!s_error.empty())
 				ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_error.c_str());
-			if (ImGui::Button("Save") || enter) {
-				if (SaveBaseWorld(s_name, s_error)) {
-					s_done = fmt::format("Saved. New World now offers \"{}\" to start from.", s_name);
+			bool save = false, replace = false;
+			if (s_replacing.empty()) {
+				save = ImGui::Button("Save") || enter;
+				// a base world of that name already: asked before it is replaced
+				std::error_code ec;
+				if (save && s_name[0] && std::filesystem::is_directory(BaseWorldsDirectory() / s_name, ec)) {
+					s_replacing = s_name;
+					s_error.clear();
+					save = false;
+				}
+			} else {
+				ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26);
+				ImGui::TextUnformatted(fmt::format("There is already a base world called \"{}\". Replace it with this world as it is now? Worlds made from it are not changed.", s_replacing).c_str());
+				ImGui::PopTextWrapPos();
+				replace = ImGui::Button("Replace") || enter;
+			}
+			if (save || replace) {
+				bool replaced = replace;
+				if (SaveBaseWorld(s_name, s_error, replace)) {
+					s_done = replaced ? fmt::format("Replaced. New World now starts \"{}\" from this world as it is now.", s_name) : fmt::format("Saved. New World now offers \"{}\" to start from.", s_name);
 					s_name[0] = 0;
 				}
+				s_replacing.clear();
 			}
 			ImGui::SameLine();
 			if (ImGui::Button("Cancel")) {
 				s_name[0] = 0;
+				s_replacing.clear();
 				ImGui::CloseCurrentPopup();
 			}
 		}
@@ -2124,8 +2253,11 @@ std::string s_keysNote; // a refusal, or a key taken from another action
 std::vector<Binding>& bindings() {
 	static std::vector<Binding> b;
 	static bool loaded = false;
-	if (!loaded) {
+	static std::filesystem::path loadedFor; // (each world has its own keys: read again for another)
+	if (!loaded || loadedFor != engine.currentworlddir) {
 		loaded = true;
+		loadedFor = engine.currentworlddir;
+		b.clear();
 		std::string t = readPlayerSetting("shortcuts");
 		if (t.empty()) {
 			b = kUsualKeys;
@@ -2290,8 +2422,10 @@ static const WheelAction kUsualWheel[4] = {WHEEL_UPDOWN, WHEEL_SIDEWAYS, WHEEL_Z
 static WheelAction* wheelActions() {
 	static WheelAction w[4];
 	static bool loaded = false;
-	if (!loaded) {
+	static std::filesystem::path loadedFor; // (each world's own, as the keys)
+	if (!loaded || loadedFor != engine.currentworlddir) {
 		loaded = true;
+		loadedFor = engine.currentworlddir;
 		std::copy(kUsualWheel, kUsualWheel + 4, w);
 		std::string t = readPlayerSetting("mousewheel");
 		int v[4];
@@ -3094,7 +3228,7 @@ static void DrawPreferences() {
 		if (ImGui::Button("Use for new worlds"))
 			keepSettingsForNewWorlds();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("New worlds start with this world's preferences\n(keys are the same in every world already).\nA world made from a base world brings its own.");
+			ImGuiUtils::SetTooltip("New worlds start with this world's preferences and keys,\nunless you choose others when you make one.\nA world made from a base world brings its own.");
 		// copy them to another world, or every other (Caitlin, playtesting,
 		// 2026-12-13; owner: "sounds good")
 		ImGui::SameLine();
@@ -3134,7 +3268,7 @@ static void DrawPreferences() {
 			const bool every = s_copyTo == "*";
 			ImGui::TextUnformatted(every ? fmt::format("Replace the preferences of all {} other worlds with these?", s_copyWorlds.size()).c_str()
 										 : fmt::format("Replace {}'s preferences with these?", s_copyTo).c_str());
-			ImGui::TextDisabled("Keys are the same in every world already; kit layouts are not changed.");
+			ImGui::TextDisabled("Keys too; kit layouts are not changed.");
 			if (ImGui::Button("Copy")) {
 				int done = 0, failed = 0;
 				for (auto& w : s_copyWorlds)
@@ -3156,6 +3290,21 @@ static void DrawPreferences() {
 		if (!s_copyNote.empty()) {
 			ImGui::SameLine();
 			ImGui::TextDisabled("%s", s_copyNote.c_str());
+		}
+		// saved as a file anywhere, and loaded from one (Caitlin, playtesting,
+		// 2026-12-13: "Caitlin's Shortcuts", backed up on her external drive)
+		if (ImGui::Button("Save to a file..."))
+			AskSavePreferencesFile();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Saves these preferences, keys included, as a file you can keep anywhere,\nto load into any world, or to start a new world with.");
+		ImGui::SameLine();
+		if (ImGui::Button("Load from a file..."))
+			AskLoadPreferencesFile();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Gives this world the preferences saved in a file, keys included.\nIt asks first; the world is then saved and opens again with them.");
+		if (!s_prefsFileNote.empty()) {
+			ImGui::SameLine();
+			ImGui::TextDisabled("%s", s_prefsFileNote.c_str());
 		}
 		if (newWorldSettingsKept()) {
 			ImGui::TextDisabled("New worlds start with your preferences.");

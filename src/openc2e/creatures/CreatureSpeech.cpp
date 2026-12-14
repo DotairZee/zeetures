@@ -284,15 +284,22 @@ std::map<int, AgentRef> bubbles; // each speaker's bubble, by UNID
 // the machine's: until 2026-12-10 Preferences > World kept it in the world
 // open, where the launch never looked; a playtester ticked it in one world
 // and the world chooser's old choice kept opening)
-// (the keys, Preferences > Keys, became the machine's on 2026-12-12: owner,
-// after a playtester's new world lost hers; movedToMachine)
-static bool movedToMachine(const std::string& key) {
+// (the keys, Preferences > Keys, were the machine's from 2026-12-12, after a
+// playtester's new world lost hers, until 2026-12-13, when each world kept
+// its own again (owner, choosing among the designs for Caitlin's "save
+// preferences as a file", so that, say, a parent and a child can each have
+// theirs): keySetting. A world opened since keeps its own, marked
+// "keys-own 1"; the user data folder's settings.txt keeps the keys last set
+// in any world, which a new world starts with when its preferences bring none
+// (pinKeys))
+static bool keySetting(const std::string& key) {
 	return key == "shortcuts" || key == "shortcuts-undo" || key == "mousewheel";
 }
+static const char* const kKeysOwn = "keys-own";
 
 bool machineSetting(const std::string& key) {
 	return key == "default-world" || key == "default-world-opening" || key == "update-auto" || key == "update-check" || key == "words-all-worlds" || key == "tips-at-launch" ||
-		   key == "tips-seen" || movedToMachine(key);
+		   key == "tips-seen";
 }
 
 std::filesystem::path settingsFile() {
@@ -362,27 +369,20 @@ std::string readSetting(const std::string& key) {
 	}
 	auto it = f->second.find(key);
 	std::string v = it == f->second.end() ? "" : it->second;
-	// a key that was the world's until it became the machine's: the open
-	// world's choice, the first time it is asked for, becomes the machine's
-	if (v.empty() && movedToMachine(key) && !engine.currentworlddir.empty()) {
-		std::ifstream in(engine.currentworlddir / "settings.txt");
-		std::string line;
-		while (std::getline(in, line)) {
-			std::istringstream l(line);
-			std::string k, w;
-			if (l >> k >> w && k == key) {
-				writeSetting(key, w);
-				v = w;
-				break;
-			}
-		}
-	}
 	s_answers.emplace(key, v);
 	return v;
 }
 
+static void writeSettingIn(const std::filesystem::path& file, const std::string& key, const std::string& value);
+
 void writeSetting(const std::string& key, const std::string& value) {
-	std::filesystem::path file = settingsFileFor(key);
+	writeSettingIn(settingsFileFor(key), key, value);
+	// keys set in a world are also the latest keys (keySetting)
+	if (keySetting(key) && !engine.currentworlddir.empty())
+		writeSettingIn(settingsFile(), key, value);
+}
+
+static void writeSettingIn(const std::filesystem::path& file, const std::string& key, const std::string& value) {
 	std::vector<std::string> lines;
 	{
 		std::ifstream in(file);
@@ -394,7 +394,8 @@ void writeSetting(const std::string& key, const std::string& value) {
 				lines.push_back(line);
 		}
 	}
-	lines.push_back(key + " " + value);
+	if (!value.empty()) // (an empty value: the line goes, as it reads the same)
+		lines.push_back(key + " " + value);
 	{
 		std::ofstream out(file, std::ios::binary);
 		for (auto& l : lines)
@@ -438,41 +439,130 @@ void writePlayerSetting(const std::string& key, const std::string& value) {
 	writeSetting(key, value);
 }
 
+// A settings file's "key value" lines, without its comments and without the
+// machine's settings (which a world's never holds)
+static std::vector<std::string> preferenceLines(const std::filesystem::path& file) {
+	std::vector<std::string> lines;
+	std::ifstream in(file);
+	std::string line;
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back(); // (a file edited on Windows)
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && k[0] != '#' && !machineSetting(k))
+			lines.push_back(line);
+	}
+	return lines;
+}
+
+static const char* const kWorldHeader = "# this world's preferences: only those changed from the defaults\n";
+
+static bool writeLines(const std::filesystem::path& file, const char* header, const std::vector<std::string>& lines) {
+	std::ofstream out(file, std::ios::binary);
+	if (!out)
+		return false;
+	out << header;
+	for (auto& l : lines)
+		out << l << "\n";
+	return (bool)out;
+}
+
+static bool hasKey(const std::vector<std::string>& lines, const std::string& key) {
+	for (auto& line : lines) {
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && k == key)
+			return true;
+	}
+	return false;
+}
+
+// A world's keys are its own (keySetting): one whose preferences do not say
+// so yet (opened first since 2026-12-13, or made from preferences that bring
+// no keys) takes the latest keys, those last set in any world
+static void pinKeys(const std::filesystem::path& dir) {
+	std::vector<std::string> lines = preferenceLines(dir / "settings.txt");
+	if (hasKey(lines, kKeysOwn))
+		return;
+	std::vector<std::string> kept;
+	for (auto& line : lines) {
+		std::istringstream l(line);
+		std::string k;
+		if (l >> k && !keySetting(k))
+			kept.push_back(line);
+	}
+	for (auto& line : preferenceLines(settingsFile())) {
+		std::istringstream l(line);
+		std::string k, v;
+		if (l >> k >> v && keySetting(k))
+			kept.push_back(line);
+	}
+	kept.push_back(std::string(kKeysOwn) + " 1");
+	writeLines(dir / "settings.txt", kWorldHeader, kept);
+	s_settings.clear();
+	forgetAnswers();
+}
+
+// Preferences > Load from a file: kept beside the world's settings until it
+// opens again (the world is saved and opened again with them, so nothing
+// read already keeps the old ones)
+static std::filesystem::path pendingSettingsFile(const std::filesystem::path& dir) {
+	return dir / "settings-from-file.txt";
+}
+
 // A world opened for the first time since preferences moved into worlds
 // (2026-11-27) takes a copy of the shared settings and layout, so it plays
 // on as before; a world made since starts with none (CreateWorld writes its
 // empty settings.txt), that is, every default.
 void prepareWorldSettings(const std::filesystem::path& dir) {
 	std::error_code ec;
-	if (dir.empty() || fs_exists(dir / "settings.txt"))
+	if (dir.empty())
 		return;
-	std::ofstream out(dir / "settings.txt", std::ios::binary);
-	out << "# this world's preferences: only those changed from the defaults\n";
-	std::ifstream in(settingsFile());
-	std::string line;
-	int n = 0;
-	while (std::getline(in, line)) {
-		std::istringstream l(line);
-		std::string k;
-		if (l >> k && !machineSetting(k) && k[0] != '#') {
+	if (fs_exists(pendingSettingsFile(dir))) {
+		std::filesystem::rename(pendingSettingsFile(dir), dir / "settings.txt", ec);
+		fmt::print("* Preferences: this world takes those loaded from a file{}\n", ec ? fmt::format(" (couldn't: {})", ec.message()) : "");
+		// their keys are now the latest keys too (keySetting)
+		std::vector<std::string> lines = preferenceLines(dir / "settings.txt");
+		if (!ec && hasKey(lines, kKeysOwn))
+			for (const char* key : {"shortcuts", "shortcuts-undo", "mousewheel"}) {
+				std::string v;
+				for (auto& line : lines) {
+					std::istringstream l(line);
+					std::string k, w;
+					if (l >> k >> w && k == key)
+						v = w;
+				}
+				writeSettingIn(settingsFile(), key, v);
+			}
+		s_settings.clear();
+		forgetAnswers();
+	}
+	if (!fs_exists(dir / "settings.txt")) {
+		std::ofstream out(dir / "settings.txt", std::ios::binary);
+		out << kWorldHeader;
+		int n = 0;
+		for (auto& line : preferenceLines(settingsFile())) {
 			out << line << "\n";
 			n++;
 		}
+		bool kits = false;
+		if (!fs_exists(dir / "kits.ini") && fs_exists(getUserDataDir() / "kits.ini")) {
+			std::filesystem::copy_file(getUserDataDir() / "kits.ini", dir / "kits.ini", ec);
+			kits = !ec;
+		}
+		fmt::print("* Preferences: this world takes a copy of the shared ones ({} settings{})\n", n, kits ? ", and the kit layout" : "");
+		s_settings.clear();
+		forgetAnswers();
 	}
-	bool kits = false;
-	if (!fs_exists(dir / "kits.ini") && fs_exists(getUserDataDir() / "kits.ini")) {
-		std::filesystem::copy_file(getUserDataDir() / "kits.ini", dir / "kits.ini", ec);
-		kits = !ec;
-	}
-	fmt::print("* Preferences: this world takes a copy of the shared ones ({} settings{})\n", n, kits ? ", and the kit layout" : "");
-	s_settings.clear();
-	forgetAnswers();
+	pinKeys(dir);
 }
 
 // Preferences > Use for new worlds (owner, 2026-12-12): the open world's
 // preferences, kept in the user data folder's new-world-settings.txt, are
-// where each new world starts (a base world brings its own instead)
-static std::filesystem::path newWorldSettingsFile() {
+// where each new world starts unless another set is chosen (a base world
+// brings its own)
+std::filesystem::path newWorldSettingsFile() {
 	return getUserDataDir() / "new-world-settings.txt";
 }
 
@@ -483,42 +573,17 @@ bool newWorldSettingsKept() {
 bool keepSettingsForNewWorlds() {
 	if (engine.currentworlddir.empty())
 		return false;
-	std::ifstream in(engine.currentworlddir / "settings.txt");
-	std::ofstream out(newWorldSettingsFile(), std::ios::binary);
-	if (!out)
-		return false;
-	out << "# the preferences each new world starts with (Preferences > Use for new worlds)\n";
-	std::string line;
-	while (std::getline(in, line)) {
-		std::istringstream l(line);
-		std::string k;
-		if (l >> k && k[0] != '#' && !machineSetting(k))
-			out << line << "\n";
-	}
-	return true;
+	return writeLines(newWorldSettingsFile(), "# the preferences each new world starts with (Preferences > Use for new worlds)\n", preferenceLines(engine.currentworlddir / "settings.txt"));
 }
 
 // Preferences > Copy these preferences to... (Caitlin, playtesting,
 // 2026-12-13: "save these preferences to, and then maybe a dropdown for the
-// world"; owner: "sounds good"): the open world's preferences replace
-// another world's (its keys, shared by every world, and its kit layout are
-// left as they are)
+// world"; owner: "sounds good"): the open world's preferences, keys
+// included, replace another world's (its kit layout is left as it is)
 bool copySettingsToWorld(const std::filesystem::path& dir) {
 	if (engine.currentworlddir.empty() || dir.empty() || dir == engine.currentworlddir || !fs_exists(dir))
 		return false;
-	std::ifstream in(engine.currentworlddir / "settings.txt");
-	std::ofstream out(dir / "settings.txt", std::ios::binary);
-	if (!out)
-		return false;
-	out << "# this world's preferences: only those changed from the defaults\n";
-	std::string line;
-	while (std::getline(in, line)) {
-		std::istringstream l(line);
-		std::string k;
-		if (l >> k && k[0] != '#' && !machineSetting(k))
-			out << line << "\n";
-	}
-	return (bool)out;
+	return writeLines(dir / "settings.txt", kWorldHeader, preferenceLines(engine.currentworlddir / "settings.txt"));
 }
 
 void forgetSettingsForNewWorlds() {
@@ -527,16 +592,61 @@ void forgetSettingsForNewWorlds() {
 }
 
 void startWorldSettings(const std::filesystem::path& dir) {
-	std::ofstream out(dir / "settings.txt", std::ios::binary);
-	out << "# this world's preferences: only those changed from the defaults\n";
-	std::ifstream in(newWorldSettingsFile());
-	std::string line;
-	while (std::getline(in, line)) {
-		std::istringstream l(line);
-		std::string k;
-		if (l >> k && k[0] != '#' && !machineSetting(k))
-			out << line << "\n";
+	startWorldSettingsFrom(dir, newWorldSettingsFile());
+}
+
+void startWorldSettingsFrom(const std::filesystem::path& dir, const std::filesystem::path& from) {
+	writeLines(dir / "settings.txt", kWorldHeader, from.empty() ? std::vector<std::string>{} : preferenceLines(from));
+	pinKeys(dir);
+}
+
+// Preferences > Save to a file / Load from a file (Caitlin, playtesting,
+// 2026-12-13: preferences "saved as a file that I back up onto my external
+// hard drive, I just call it 'Caitlin's Shortcuts'"; owner chose files, with
+// keys kept per world): the open world's preferences, keys included, as a
+// text file anywhere. Not its kit layout or password.
+static const char* const kFileHeader = "# Zeetures preferences";
+
+bool savePreferencesFile(const std::filesystem::path& file, std::string& error) {
+	if (engine.currentworlddir.empty()) {
+		error = "No world is open.";
+		return false;
 	}
+	std::vector<std::string> lines = preferenceLines(engine.currentworlddir / "settings.txt");
+	if (!hasKey(lines, kKeysOwn))
+		lines.push_back(std::string(kKeysOwn) + " 1");
+	if (!writeLines(file, (std::string(kFileHeader) + " (File > Preferences > Load from a file)\n").c_str(), lines)) {
+		error = fmt::format("Couldn't write {}.", file.filename().string());
+		return false;
+	}
+	fmt::print("* Preferences saved to {} ({} settings)\n", file.string(), lines.size());
+	return true;
+}
+
+bool isPreferencesFile(const std::filesystem::path& file) {
+	std::ifstream in(file);
+	std::string first;
+	if (!std::getline(in, first))
+		return false;
+	// a file saved here, or a world's own settings.txt or the new-world ones
+	return first.rfind(kFileHeader, 0) == 0 || first.rfind("# this world's preferences", 0) == 0 || first.rfind("# the preferences each new world starts with", 0) == 0;
+}
+
+bool loadPreferencesFileAtNextOpen(const std::filesystem::path& file, std::string& error) {
+	if (engine.currentworlddir.empty()) {
+		error = "No world is open.";
+		return false;
+	}
+	if (!isPreferencesFile(file)) {
+		error = fmt::format("{} isn't a Zeetures preferences file.", file.filename().string());
+		return false;
+	}
+	if (!writeLines(pendingSettingsFile(engine.currentworlddir), kWorldHeader, preferenceLines(file))) {
+		error = "Couldn't write this world's preferences.";
+		return false;
+	}
+	fmt::print("* Preferences from {}: this world takes them when it opens again\n", file.string());
+	return true;
 }
 
 static int s_babyWords = -1; // -1: not read yet

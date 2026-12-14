@@ -161,14 +161,27 @@ void writePlayerSetting(const std::string& key, const std::string& value);
 // defaults)
 void prepareWorldSettings(const std::filesystem::path& worldDir);
 void startWorldSettings(const std::filesystem::path& worldDir);
-// Preferences > Use for new worlds: the open world's preferences kept as
-// where new worlds start (startWorldSettings); whether some are kept; and
-// back to the defaults
+// a new world's preferences from a file (a world's settings.txt, the
+// new-world ones, or one saved with savePreferencesFile); an empty path: the
+// defaults. Either way, keys the file brings none of are the latest keys
+// set in any world (each world keeps its own keys).
+void startWorldSettingsFrom(const std::filesystem::path& worldDir, const std::filesystem::path& from);
+std::filesystem::path newWorldSettingsFile();
+// Preferences > Save to a file / Load from a file: the open world's
+// preferences, keys included, written to a text file anywhere; whether a
+// file is one; and one taken by the open world when it opens again (the
+// caller saves the world and opens it again)
+bool savePreferencesFile(const std::filesystem::path& file, std::string& error);
+bool isPreferencesFile(const std::filesystem::path& file);
+bool loadPreferencesFileAtNextOpen(const std::filesystem::path& file, std::string& error);
+// Preferences > Use for new worlds: the open world's preferences, keys
+// included, kept as where new worlds start (startWorldSettings); whether
+// some are kept; and back to the defaults
 bool keepSettingsForNewWorlds();
 bool newWorldSettingsKept();
 void forgetSettingsForNewWorlds();
-// Preferences > Copy these preferences to...: the open world's preferences
-// replace another world's (false if they could not be written)
+// Preferences > Copy these preferences to...: the open world's preferences,
+// keys included, replace another world's (false if they could not be written)
 bool copySettingsToWorld(const std::filesystem::path& worldDir);
 
 // Autosave: minutes between automatic saves of the open world (0: only on
