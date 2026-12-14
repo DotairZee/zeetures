@@ -94,6 +94,7 @@
 #include <imgui_internal.h>
 #include "openc2eimgui/Openc2eImGui.h"
 #include "openc2eimgui/C2Kits.h"
+#include "openc2eimgui/AgentInjector.h"
 #include "openc2eimgui/C2ToolBar.h"
 #include "openc2eimgui/HelpWindow.h"
 #include "Scriptorium.h"
@@ -2412,8 +2413,17 @@ static void runDirector() {
 			std::string name, err;
 			std::getline(l >> std::ws, name);
 			fmt::print("* Director savebase {}: {}\n", name, Openc2eImgui::SaveBaseWorld(name, err) ? "saved" : err);
+		} else if (cmd == "copyprefs") { // copyprefs WORLD: Preferences > Copy to... that world
+			std::string name;
+			std::getline(l >> std::ws, name);
+			auto w = Openc2eImgui::FindWorld(name);
+			fmt::print("* Director copyprefs {}: {}\n", name, w && copySettingsToWorld(w->dir) ? "copied" : "failed");
 		} else if (cmd == "newworldprefs") { // Preferences > Use for new worlds
 			fmt::print("* Director newworldprefs: {}\n", keepSettingsForNewWorlds() ? "kept" : "failed");
+		} else if (cmd == "injecthand") { // injecthand NAME: Add to world with "Into the hand" ticked
+			std::string name;
+			std::getline(l >> std::ws, name);
+			Openc2eImgui::DirectorAddByHand(name);
 		} else if (cmd == "inject" || cmd == "uninject") { // inject NAME / uninject NAME: the Agent Injector's Add to world / Remove from world
 			std::string name;
 			std::getline(l >> std::ws, name);
@@ -2471,11 +2481,13 @@ static void runDirector() {
 						if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && ca->getCreature())
 							if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
 								pic += fmt::format(" moniker {} stage {} {}{}", world.history->findMoniker(oc->getGenome()), (int)oc->getStage(), oc->isFemale() ? "female" : "male", oc->isAlive() ? "" : " dead");
-						fmt::print("* Director find {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, a->x, a->y, a->getWidth(), a->getHeight(),
+						fmt::print("* Director find {} {} {} {} at {:.0f},{:.0f} {}x{} attr {} actv {} carried {}{}\n", (int)a->family, (int)a->genus, (int)a->species, fmt::ptr(a.get()), a->x, a->y, a->getWidth(), a->getHeight(),
 							(int)a->attr, (int)a->actv, a->carriedby ? 1 : 0, pic + fmt::format(" vel {:.1f},{:.1f} timer {} ov50 {} room {}", a->velx, a->vely, a->timerrate, a->var[50].hasInt() ? a->var[50].getInt() : -999,
 																   [&] { auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f); return r ? fmt::format("{} ({}-{}, {}-{}, type {})", r->id, r->x_left, r->x_right, r->y_left_ceiling, r->y_left_floor, r->type) : std::string("none"); }())
 																   // (the script it is running, if any, and whether it LOCKed)
-																   + (a->vm && a->vm->currentscript ? fmt::format(" script {}{}{} va00 {} va01 {}", a->vm->currentscript->scrp, a->vm->lock ? " locked" : "", a->vm->isBlocking() ? " waiting" : "", a->vm->var[0].dump(), a->vm->var[1].dump()) : std::string()));
+																   + (a->vm && a->vm->currentscript ? fmt::format(" script {}{}{} va00 {} va01 {}", a->vm->currentscript->scrp, a->vm->lock ? " locked" : "", a->vm->isBlocking() ? " waiting" : "", a->vm->var[0].dump(), a->vm->var[1].dump()) : std::string())
+														   // (and its first object variables)
+														   + fmt::format(" ov00-03 {} {} {} {}", a->var[0].dump(), a->var[1].dump(), a->var[2].dump(), a->var[3].dump()));
 					}
 		} else if (cmd == "hand") { // the hand's pointer on a creature (by moniker), DX DY from its middle, without a click
 			std::string who;
@@ -2533,16 +2545,19 @@ static void runDirector() {
 			std::string first;
 			l >> first;
 			bool at = false;
-			if (first == "on") { // "click on F G S": the middle of the first object of that kind
+			if (first == "on") { // "click on F G S [DX DY]": the middle of the first object of that kind (or DX, DY from its corner)
 				int f, g, sp;
-				if (l >> f >> g >> sp)
+				if (l >> f >> g >> sp) {
+					float dx = 0, dy = 0;
+					const bool offset = (bool)(l >> dx >> dy);
 					for (auto& a : world.agents)
 						if (a && a->family == f && a->genus == g && a->species == sp) {
-							cx = a->x + a->getWidth() / 2.0f;
-							cy = a->y + a->getHeight() / 2.0f;
+							cx = offset ? a->x + dx : a->x + a->getWidth() / 2.0f;
+							cy = offset ? a->y + dy : a->y + a->getHeight() / 2.0f;
 							at = true;
 							break;
 						}
+				}
 			} else if (first == "followed") { // "click followed": the middle of the creature the view follows
 				if (AgentRef f = engine.camera->trackedAgent()) {
 					cx = f->x + f->getWidth() / 2.0f;
@@ -3787,7 +3802,31 @@ void Engine::applyScriptPatches(bool quiet) {
 					find = rest;
 				} else if (key == "replace" && f >= 0 && !find.empty()) {
 					auto sc = world.scriptorium->getScript(f, g, sp, ev);
-					size_t at = sc ? sc->code.find(find) : std::string::npos;
+					// the script's own text: scripts parsed together (a
+					// COB's, as it is added) each keep the whole text, the
+					// other scripts and the install script too, so a patch
+					// ran the install script again (two more Devilish
+					// Critter helpers, 2026-12-13) and could change another
+					// script's text. From its SCRP to the next SCRP, ISCR,
+					// RSCR or ENDM.
+					std::string own = sc ? sc->code : std::string();
+					if (sc) {
+						const std::string head = fmt::format("scrp {} {} {} {} ", f, g, sp, ev);
+						const std::string padded = " " + own + " ";
+						size_t h = padded.find(" " + head);
+						if (h != std::string::npos) {
+							size_t from = h + 1 + head.size(), to = padded.size();
+							for (const char* w : {" scrp ", " iscr ", " rscr ", " endm "})
+								to = std::min(to, padded.find(w, from - 1));
+							own = padded.substr(from, to > from ? to - from : 0);
+						}
+					}
+					// (already in: a replacement may hold its find text, as
+					// "inst mvby ... slow" does, and was put in again at each
+					// injection, a dozen times a load)
+					if (sc && own.find(rest) != std::string::npos)
+						continue;
+					size_t at = sc ? own.find(find) : std::string::npos;
 					if (at == std::string::npos) {
 						// nothing to say when the patch is already in (this
 						// load's COB injections apply the patches as they go;
@@ -3795,13 +3834,13 @@ void Engine::applyScriptPatches(bool quiet) {
 						// applied earlier this load and changed again by a
 						// later patch of the same script, or is for a script
 						// this world doesn't have (an add-on not installed)
-						if (!sc || sc->code.find(rest) != std::string::npos || patchesApplied.count(fmt::format("{} {} {} {}|{}", f, g, sp, ev, find)))
+						if (!sc || own.find(rest) != std::string::npos || patchesApplied.count(fmt::format("{} {} {} {}|{}", f, g, sp, ev, find)))
 							continue;
 						if (!quiet)
 							fmt::print("* Script patch for scrp {} {} {} {}: text not found (already patched, or another version); skipped\n", f, g, sp, ev);
 						continue;
 					}
-					std::string code = sc->code;
+					std::string code = own;
 					code.replace(at, find.size(), rest);
 					std::string text = fmt::format("scrp {} {} {} {} {}", f, g, sp, ev, code);
 					if (text.find("endm") == std::string::npos)

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <ctime>
 #include <map>
+#include <regex>
 #include <set>
 #include "creatures/CreatureSpeech.h"
 
@@ -13,6 +14,10 @@
 #include "C2KitsInternal.h"
 #include "CobManager.h"
 #include "PathResolver.h"
+#include "Scriptorium.h"
+#include "caosScript.h"
+#include "Map.h"
+#include "Room.h"
 #include "common/Ascii.h"
 #include "Engine.h"
 #include "ImGuiUtils.h"
@@ -193,74 +198,197 @@ static std::string todayText() {
 // incubator) stays there. Kept in settings.txt ("injector-into-hand").
 static bool s_into_hand = false;
 
+// "Into the hand" brings what was added to where the player is looking
+// (Caitlin, playtesting, 2026-12-13: the launchers, the penguin, the Pop
+// Rocket and the UFO Lander went to spots of their own, and the view jumped
+// there; owner: "1: a"). Some packs make their objects a tick or two after
+// they are added (the Halloween pack's helpers), so what is new is watched
+// for a moment, then:
+// - the first the hand can carry goes into the hand, wherever it was put;
+// - one that cannot be carried is set down in view, unless it needs its
+//   place: it hangs (no physics: a wasps' nest, the cage swing), is in
+//   water (the penguin), is one of several made together (a swing and its
+//   chain), or its own scripts move it to set spots;
+// - a pack that spreads many objects about (plants, grass) is left as it is.
+// The view stays put, unless nothing came into view: then it goes to the
+// first new object, as without "Into the hand".
+struct IntoHandWatch {
+	bool active = false;
+	std::string name;
+	std::set<std::weak_ptr<Agent>, std::owner_less<std::weak_ptr<Agent>>> before;
+	uint32_t until = 0; // the world tick it ends at
+	bool intoHand = false; // (without it, the view just goes to the first new object)
+	int camx = 0, camy = 0; // the view when it was added
+};
+static IntoHandWatch s_watch;
+
+// its own scripts move it to a set spot ("mvto 2971 1798")
+static bool movesItselfToSetSpots(Agent* a) {
+	static const std::regex mvto("(^|[\\s,])mvto\\s+-?\\d+\\s+-?\\d+", std::regex::icase);
+	for (unsigned short event = 0; event < 256; event++)
+		if (auto sc = world.scriptorium->getScript(a->family, a->genus, a->species, event); sc && std::regex_search(sc->code, mvto))
+			return true;
+	return false;
+}
+
+static void finishIntoHand() {
+	s_watch.active = false;
+	PointerAgent* hand = world.hand();
+	std::vector<std::shared_ptr<Agent>> fresh;
+	for (auto& a : world.agents) {
+		if (!a || a->isDying() || s_watch.before.count(a) || (a->family != 2 && a->family != 3) || a->injectedFrom != s_watch.name)
+			continue; // (made by this pack: its install script, or what that made since)
+		if (a->carriedby || a->invehicle || a->getWidth() < 8 || a->getHeight() < 8 || (a->family == 2 && a->genus == 1))
+			continue; // (carried, riding, or a helper)
+		fresh.push_back(a);
+	}
+	s_watch.before.clear();
+	Camera* cam = engine.camera.get();
+	if (cam && cam->trackedAgent())
+		cam = nullptr; // (the view follows a creature: left to it)
+	auto goTo = [&](Agent* a) {
+		if (cam)
+			cam->moveToGlobal((int)(a->x + a->getWidth() / 2) - (int)cam->getWidth() / 2, (int)(a->y + a->getHeight() / 2) - (int)cam->getHeight() / 2, jump);
+	};
+	// not into the hand: the view goes to the new object, so the player
+	// sees where it went (Caitlin, playtesting, 2026-12-11: most objects
+	// could not be found)
+	if (!s_watch.intoHand) {
+		if (!fresh.empty())
+			goTo(fresh.front().get());
+		return;
+	}
+	// (a pack's own script may have moved the view since: back)
+	if (cam && ((int)cam->getX() != s_watch.camx || (int)cam->getY() != s_watch.camy))
+		cam->moveToGlobal(s_watch.camx, s_watch.camy, jump);
+	if (fresh.empty()) {
+		s_list_message = fmt::format("{} cannot go into the hand: it puts its objects into the world itself.", s_watch.name);
+		return;
+	}
+	const float vx = cam ? (float)cam->getX() : 0, vy = cam ? (float)cam->getY() : 0;
+	const float vw = cam ? (float)cam->getWidth() : 0, vh = cam ? (float)cam->getHeight() : 0;
+	auto inView = [&](Agent* a) {
+		return a->x >= vx && a->y >= vy && a->x + a->getWidth() <= vx + vw && a->y + a->getHeight() <= vy + vh;
+	};
+	const bool many = fresh.size() > 3; // (spread about the world)
+	int fixedCount = 0;
+	for (auto& a : fresh)
+		if (!(a->attr & 2))
+			fixedCount++;
+	bool took = false, shown = false;
+	std::vector<std::string> kept; // why each left in its place was
+	for (auto& a : fresh) {
+		std::string why;
+		if (a->attr & 2) { // the hand can carry it
+			if (!took && hand && !hand->carrying) {
+				a->queueScript(4, hand); // (picked up, as a right-click does)
+				took = shown = true;
+				fmt::print("* Into the hand: {} {} {} picked up\n", (int)a->family, (int)a->genus, a->species);
+				continue;
+			}
+			if (hand && hand->carrying && !took)
+				why = "the hand is already holding something";
+		}
+		if (why.empty() && inView(a.get())) {
+			shown = true;
+			continue;
+		}
+		if (why.empty()) {
+			auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() - 1);
+			if (many)
+				why = "spread about";
+			else if (r && r->type == 2)
+				why = "in water";
+			else if (!(a->attr & 128))
+				why = "hangs where it is";
+			else if (!(a->attr & 2) && fixedCount > 1)
+				why = "one of several made together";
+			else if (movesItselfToSetSpots(a.get()))
+				why = "moves itself to set spots";
+		}
+		if (why.empty() && cam) {
+			// a free spot in the middle of the view, in a room, where it falls
+			// to the floor
+			const float ox = a->x, oy = a->y;
+			if (a->tryMoveToPlaceAround(vx + vw / 2 - a->getWidth() / 2, vy + vh / 2 - a->getHeight() / 2) && inView(a.get())) {
+				shown = true;
+				fmt::print("* Into the hand: {} {} {} set down in view at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, a->x, a->y);
+				continue;
+			}
+			a->moveTo(ox, oy);
+			why = "no room for it here";
+		}
+		fmt::print("* Into the hand: {} {} {} left at {:.0f},{:.0f} ({})\n", (int)a->family, (int)a->genus, a->species, a->x, a->y, why);
+		kept.push_back(why);
+	}
+	if (shown) {
+		if (!kept.empty())
+			s_list_message = fmt::format("Some of {}'s objects have places of their own, so they are there.", s_watch.name);
+		return;
+	}
+	// nothing came into view: the view goes to the first new one
+	goTo(fresh.front().get());
+	s_list_message = kept.front() == "the hand is already holding something"
+						 ? fmt::format("The hand is already holding something, so {} is where it was put.", s_watch.name)
+						 : fmt::format("{} has a place of its own, so it is there and not in the hand.", s_watch.name);
+}
+
+static void intoHandTick() {
+	if (!s_watch.active)
+		return;
+	if (engine.version != 2 || world.agents.empty()) {
+		s_watch.active = false;
+		return;
+	}
+	if (world.tickcount >= s_watch.until || world.paused)
+		finishIntoHand();
+}
+
 static void addByHand(const CobManager::CobFileInfo& o) {
-	std::set<Agent*> before;
-	for (auto& a : world.agents)
-		before.insert(a.get());
+	// Zeetures's own objects (the Doozer, owner 2026-12-12: "make it inject
+	// into the hand") always go into the hand
+	const bool watch = engine.version == 2 && world.hand();
+	if (watch) {
+		if (s_watch.active)
+			finishIntoHand();
+		s_watch.before.clear();
+		for (auto& a : world.agents)
+			if (a)
+				s_watch.before.insert(a);
+	}
 	try {
 		s_object_injector.inject(o, true);
 		CobManager::noteUsed(o.name);
 	} catch (std::exception& e) {
 		s_list_message = fmt::format("Couldn't add {}: {}", o.name, e.what());
+		s_watch.before.clear();
 		return;
 	}
-	PointerAgent* hand = world.hand();
-	// not into the hand: the view goes to the new object, so the player
-	// sees where it went (Caitlin, playtesting, 2026-12-11: most objects
-	// could not be found). The first new one big enough to see; one riding
-	// in a vehicle or carried is passed over. Into the hand, the view stays,
-	// unless the object has a place of its own and so is not in the hand.
-	auto showNew = [&]() {
-		if (engine.version != 2 || !engine.camera || engine.camera->trackedAgent())
-			return false;
-		for (auto& a : world.agents) {
-			if (!a || before.count(a.get()) || (a->family != 2 && a->family != 3) || a->carriedby || a->invehicle)
-				continue;
-			if (a->getWidth() < 8 || a->getHeight() < 8)
-				continue; // (an invisible helper)
-			Camera* cam = engine.camera.get();
-			cam->moveToGlobal((int)(a->x + a->getWidth() / 2) - (int)cam->getWidth() / 2, (int)(a->y + a->getHeight() / 2) - (int)cam->getHeight() / 2, jump);
-			return true;
-		}
-		return false;
-	};
-	// Zeetures's own objects (the Doozer, owner 2026-12-12: "make it inject
-	// into the hand") always go into the hand
-	const bool intoHand = s_into_hand || o.zeetures;
-	if (!intoHand)
-		showNew();
-	if (!intoHand || engine.version != 2 || !hand)
-		return;
-	Agent* incubator = nullptr;
-	for (auto& a : world.agents)
-		if (a && a->family == 3 && a->genus == 7 && a->species == 1) {
-			incubator = a.get();
-			break;
-		}
-	if (!incubator)
-		return;
-	const float ix = incubator->x + incubator->getWidth() / 2.0f, iy = incubator->y + incubator->getHeight() / 2.0f;
-	for (auto& a : world.agents) {
-		if (!a || before.count(a.get()) || a->family != 2 || !(a->attr & 2) || a->carriedby || a->invehicle)
-			continue;
-		const float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
-		if (std::fabs(cx - ix) > 900.0f || std::fabs(cy - iy) > 700.0f)
-			continue; // (a place of its own)
-		if (hand->carrying) {
-			s_list_message = fmt::format("The hand is already holding something, so {} is by the incubator.", o.name);
-			return;
-		}
-		a->queueScript(4, hand); // (picked up, as a right-click does)
+	if (watch) {
+		s_watch.active = true;
+		s_watch.name = o.name;
+		s_watch.intoHand = s_into_hand || o.zeetures;
+		s_watch.camx = engine.camera ? (int)engine.camera->getX() : 0;
+		s_watch.camy = engine.camera ? (int)engine.camera->getY() : 0;
+		s_watch.until = world.tickcount + 5; // (half a second)
+	}
+}
+
+// the director's "inject NAME hand": Add to world as the player does, into the hand
+void DirectorAddByHand(const std::string& name) {
+	s_object_injector.update();
+	auto it = std::find_if(s_object_injector.objects.begin(), s_object_injector.objects.end(), [&](auto& o) { return o.name == name; });
+	if (it == s_object_injector.objects.end()) {
+		std::string all;
+		for (auto& o : s_object_injector.objects)
+			all += " [" + o.name + "]";
+		fmt::print("* Director inject {} hand: no such object; there are{}\n", name, all);
 		return;
 	}
-	// nothing to pick up by the incubator: the object went to a place of its
-	// own (the penguin, the scorpion, the anteater), or makes its objects
-	// later; the view goes to it if it can be seen, and the line says why
-	// the hand is empty (Caitlin, 2026-12-11: "doesn't do anything")
-	if (showNew())
-		s_list_message = fmt::format("{} has a place of its own, so it is there and not in the hand.", o.name);
-	else
-		s_list_message = fmt::format("{} cannot go into the hand: it puts its objects into the world itself.", o.name);
+	const bool was = s_into_hand;
+	s_into_hand = true;
+	addByHand(*it);
+	s_into_hand = was;
 }
 
 static void buildIntoWorlds(const CobManager::CobFileInfo& o) {
@@ -449,6 +577,7 @@ void DrawAgentInjectorChip() {
 }
 
 void DrawAgentInjector() {
+	intoHandTick();
 	// developer aid: OPENC2E_TEST_IMPORT_OBJECTS="a.cob;b.zip" opens the
 	// injector and imports those files as if picked
 	static bool testImport = true;

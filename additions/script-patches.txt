@@ -279,8 +279,8 @@ replace doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 en
 scrp 2 25 16 12
 find rndv ov00 1 4 mulv ov00 3 pose ov00 base ov00 snde chwp tick 20
 replace doif pose eq 2 rndv ov00 1 4 mulv ov00 3 pose ov00 base ov00 snde chwp tick 600
-find 79 20 37 150 scrp 2 25 16 9
-replace 79 20 37 150 endi scrp 2 25 16 9
+find stim writ from 0 255 0 0 73 80 74 20 79 20 37 150
+replace stim writ from 0 255 0 0 73 80 74 20 79 20 37 150 endi
 
 * Lightning strikes (owner, 2026-11-26). The storm cloud (2 14 2) throws a
 * bolt of five segments (2 14 4) and gives a creature touching one +200 Pain
@@ -388,6 +388,63 @@ replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
 scrp 2 6 2 5
 find targ ownr addv ov00 20 stop
 replace targ ownr addv ov00 20 pose 0 stop
+
+* A disturbed wasps' nest always sends a wasp out (Caitlin, playtesting,
+* 2026-12-13: "I hear the noise. Nothing comes out of it"; the owner: "fix
+* the wasp nest so it makes wasps"). The Wasps Nests pack's nest (2 16 3)
+* made a wasp only if it could see a creature, so the hand alone got a buzz
+* and nothing else. Now one always comes out; with no creature to chase it
+* buzzes about near the nest for as long as a chasing wasp would, then goes
+* back in (it went straight back in, too quick to see).
+scrp 2 16 3 256
+find gsub crea doif var9 eq 1 gsub wasp endi
+replace gsub wasp
+
+scrp 2 17 7 9
+find else targ ownr setv attr 0 setv ov00 1 stop endi
+replace else targ ownr rndv var0 -100 100 rndv var1 -100 100 setv var2 1 endi
+
+* The Halloween pack's Devilish Critter comes one at a time (Caitlin,
+* playtesting, 2026-12-13: "like the Doozer"; owner: "3: a"). Its helper
+* (2 1 96) made five, one at each of five set spots; it now makes one, at the
+* first spot (or in the hand, with the Agent Injector's "Into the hand").
+scrp 2 1 96 9
+find mesg wrt+ targ 256 5245 2268 0 mesg wrt+ targ 256 6160 876 0 mesg wrt+ targ 256 5671 1159 0 mesg wrt+ targ 256 2023 1734 0 mesg wrt+ targ 256 6741 2207 0 tick 0
+replace mesg wrt+ targ 256 5245 2268 0 tick 0
+
+* The Halloween pack's objects no longer move the view when they appear
+* (Caitlin, playtesting, 2026-12-13: the view jumped away). Their helpers
+* (2 1 95-99) make them a moment after they are added and then sent the view
+* to them (SYS: CAMT); the Agent Injector shows a new object itself, or puts
+* it into the hand. (setv va99 0: nothing, in the place of the view's move)
+scrp 2 1 95 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 96 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 97 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 98 256
+find mesg writ targ 500 sys: camt
+replace mesg writ targ 500 setv va99 0
+
+scrp 2 1 99 256
+find setv grav 1 sys: camt
+replace setv grav 1 setv va99 0
+
+* Honey is sweet (Caitlin, playtesting, 2026-12-13: "in C1 it helped with
+* pleasure ... it's a lovely junk food"). A helping from the game's honey pot
+* (2 6 2) gave only starch and less hunger; it now also eases the need for
+* pleasure by 30, as much as most of the game's toys. Old Albia's honey pot
+* (2 6 402, c1-food.txt) already gives some, as in Creatures 1.
+scrp 2 6 2 12
+find stim writ from 0 255 0 0 73 100 37 100 0 0 0 0
+replace stim writ from 0 255 0 0 73 100 37 100 36 30 0 0
 
 * Nuts feed (owner, 2026-12-10, from an audit of the Ecology Kit's Analyse
 * page). The nut's eat script (2 25 6, from the nut plant 2 4 4) sends its
