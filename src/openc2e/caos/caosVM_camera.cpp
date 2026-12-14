@@ -540,6 +540,9 @@ void c_SYS_CMRA(caosVM* vm) {
 */
 void c_SYS_CAMT(caosVM* vm) {
 	// TODO: does CAMT behave like this in c1/c2?
+	// (no target: an error, not a crash; a COB's install script runs with
+	// the selected creature as its target, and there may be none)
+	valid_agent(vm->targ);
 	int xpos = (int)(vm->targ->x - (vm->getCamera()->getWidth() / 2.0f) + (vm->targ->getWidth() / 2.0f));
 	int ypos = (int)(vm->targ->y - (vm->getCamera()->getHeight() / 2.0f) + (vm->targ->getHeight() / 2.0f));
 	vm->getCamera()->moveTo(xpos, ypos);
