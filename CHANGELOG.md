@@ -1,11 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1227 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1242 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 13 December 2026
+- [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
 - [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
 - [0.77.0](#version-0770): 17 commits, 12 December 2026
@@ -188,6 +190,177 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 13 December 2026
+
+#### Version 0.79.0
+
+[`f2f0fee3`](https://github.com/DotairZee/zeetures/commit/f2f0fee3e7e361d60a2ae6eca9b41ffcf0154054)
+
+## Version 0.79.0
+
+From a playtester's suggestions: the Agent Injector's Into the hand brings what you add into view, into the hand if it can be carried (objects with places of their own stay there and the view goes to them), and Remove one... takes out a single added object with a click. A death from organ failure says in the Life Story what wore the organ down (a chemical, no energy, or age). Creature's View eyes are shifted a little by pigment genes. File > Preferences can copy its settings to other worlds. The fresh world is Eden again, and is the name offered for a world made from it. The sauna is a machine; Help explains which word goes with which kind of object, and the Science Kit says what the echo chemicals are. Honey gives pleasure as well as food. Fixes: the cage swing's buttons work, the wasps' nest makes wasps, the Devilish Critter comes one at a time, falling objects no longer stick, yes-or-no boxes open in the middle of the game, an add-on's removal works even when its own script fails, and a script that moves the camera with nothing selected no longer crashes the game.
+
+### 13 December 2026
+
+#### Help: the Agent Injector's Remove one...
+
+[`75339664`](https://github.com/DotairZee/zeetures/commit/75339664a69f94249b4ef2c90735d9ede8db3acd)
+
+#### Agent Injector: Remove one...; the fresh world is Eden again
+
+[`bcfef13d`](https://github.com/DotairZee/zeetures/commit/bcfef13d9b762ea58e501bdae5012db7d59b2f08)
+
+- Remove one... (a playtester's suggestion; owner, having seen the hand's
+  pick mode: "yes, build it"): the hand picks an object, outlined with its
+  pack's name beside the pointer, and the one clicked goes if it was added
+  from the injector or made by one that was. Anything else says so and the
+  picking goes on; a right click, Esc, or the button again stops. It takes
+  out a single water fountain without the rest.
+- New World: the game's fresh world is shown as "Eden (a fresh Albia)"
+  again, and a world made from it is offered the name Eden (Eden 2 and on
+  if taken), as in Creatures 1 (owner, 2026-12-13, in place of 2026-12-05's
+  "World").
+- Director: removeone F G S, removeone pick.
+
+#### Life Story says why an organ failed; Creature's View eyes shift by pigment
+
+[`23bc07a0`](https://github.com/DotairZee/zeetures/commit/23bc07a02268989d304a4c5809ac5757cd96b716)
+
+From a playtester's suggestions, 2026-12-13 (owner's picks 6a and 7a):
+- Each C2 organ keeps what has harmed it lately (short-term life force lost
+  to no energy, to its wearing away with age, and to each injury receptor's
+  chemical, fading by half in about 1,400 activations). A death put down to
+  "organ failure" now says which: "organ failure: harmed by Heavy Metals",
+  "...: no energy to work on", or "...: worn out with age". Drowning,
+  starvation and illness are named as before.
+- Creature's View: the eye colour read from the head picture is shifted by
+  half the creature's pigment genes, keeping its lightness, so two of one
+  breed can differ. The world's drawing is unchanged.
+- Director: harm WHO prints each organ's record.
+
+#### Into the hand brings objects into view; script patches patch one script
+
+[`fa7218c5`](https://github.com/DotairZee/zeetures/commit/fa7218c5c342a127440cd08708ee314b19f7a7bf)
+
+Agent Injector, "Into the hand" (playtester's suggestion, owner's pick 1a):
+what a pack makes is watched for half a second, as some packs make their
+objects a tick later. The first the hand can carry goes into the hand,
+wherever it was put; one that cannot be carried is set down in view unless
+it needs its place (hangs, in water, one of several made together, or its
+own scripts move it to set spots); a pack spread about the world is left
+as it is. The view stays, unless nothing came into view.
+
+Script patches: scripts parsed together (a COB's, as it is added) each keep
+the whole text, the install script too, so every patch of one ran the
+install script again (three Devilish Critter helpers, seven pies from five
+spots). A patch now works on its own script's text only, and one already in
+is not put in again (some went in a dozen times a load). The fungus patch
+that reached into the next script now stays in its own.
+
+New patches:
+- Wasps' nest: a disturbed nest always sends a wasp out; with no creature
+  to chase it buzzes about, then goes back in.
+- Honey (2 6 2): also eases the need for pleasure by 30.
+- Devilish Critter: one at a time. The Halloween pack's helpers no longer
+  move the view when their objects appear.
+
+Director: injecthand NAME, copyprefs WORLD, click on F G S DX DY; find
+prints each object's identity and OV00-OV03.
+
+#### Sauna is a machine; Copy preferences to other worlds; Help on object words
+
+[`25ed90e3`](https://github.com/DotairZee/zeetures/commit/25ed90e3bddd79b2634ef0b5a3b9ff3f72c20cac)
+
+From a playtester's suggestions, 2026-12-13:
+- The steam sauna (2 3 280-299 and its valve 2 8 201) is category 35,
+  "machine", instead of "nature" and "dispensor". The mind already takes a
+  machine as it does a dispenser.
+- Preferences &gt; Copy to...: the open world's preferences replace another
+  world's, or every other world's, after a yes-or-no box.
+- Help, Learning to talk: "Which word for which thing" (hover the hand to see
+  an object's kind; dispenser, nature, machine, implement, mover).
+- Help and Science Kit: what Reward Echo and the other echo chemicals are;
+  the kit's chemical lists show a note under the pointer.
+
+#### SYS: CAMT with no target is a script error, not a crash
+
+[`b502d4ad`](https://github.com/DotairZee/zeetures/commit/b502d4adac98008652cc2272d4a8cb8530254684)
+
+A COB's install script runs with the selected creature as its target, and
+with none selected a script ending in SYS: CAMT crashed the game.
+
+#### Cage Swing: its panel's start and stop buttons work from the hand
+
+[`bbf42d2c`](https://github.com/DotairZee/zeetures/commit/bbf42d2c44044b3da0897cfc9014f52437079fa1)
+
+C2 lets the hand use a compound object's creature knobs as well as its own,
+but its own come first. The Cage Swing's creature knob is the whole cage,
+and its hand knobs (the panel's buttons) lie inside it, so every click
+started the swing and none could stop it. In C2 the hand's knobs (3-5) are
+now checked before the creature ones (0-2).
+
+#### Kits: each kit's drawing time in the OPENC2E_TICKRATE profile
+
+[`d6cc3827`](https://github.com/DotairZee/zeetures/commit/d6cc3827c37853e00db716e7f97dc14cfdc96783)
+
+#### Agent Injector: when an object's removal script fails, its added ones go anyway
+
+[`ae640e85`](https://github.com/DotairZee/zeetures/commit/ae640e85c2114fbf2ed4f09a38b66a91505b670f)
+
+The Flying Saucer's removal script begins with the creature it last beamed
+up; with none yet it stopped at once (invalid TARG) and removed nothing, so
+Remove from world did nothing. When a removal script returns an error, the
+objects added from the injector (marked injectedFrom) are killed, and the
+injector's line says so. A playtester's video (0.77.1).
+
+#### Director: find prints the script an object is running, its lock and wait
+
+[`63021851`](https://github.com/DotairZee/zeetures/commit/630218519516f5c3244610604d3b6e221fb51382)
+
+#### C1/C2 positions are whole pixels: falling objects no longer stick
+
+[`52a5772a`](https://github.com/DotairZee/zeetures/commit/52a5772aafdbc66bcc32c76b92d505ed779ad11e)
+
+POSX, POSY, POSL, POST, POSR and POSB gave fractions, which C1 and C2
+never had, and their scripts compare positions exactly. The Halloween
+pack's skeleton (and devilish critter) falls in a LOCKed loop until
+"posb eq flor": a bottom at 2268.23 never equalled the floor's 2268, so it
+stayed in that loop with ATTR 192, which the hand cannot pick up, for good.
+In a test, 3 of 17 skeletons stuck so for over a minute; now none after 40
+seconds. A playtester's video (0.77.1). C3 and DS keep fractions.
+
+#### Creature's View: an eye colour counts for how particular it is to the eye
+
+[`6242bab3`](https://github.com/DotairZee/zeetures/commit/6242bab384682e9e23e4c6fd2b94a71708b6e0b8)
+
+Where a head's iris is only a thin rim, the lid's and the fur's colours
+round the pupil outweighed it: a Bruin male's blue eyes read orange. Each
+hue in the ring now scores by how much of it there is and how much of it
+is in the eye rather than the rest of the head. Checked on 30 adult heads
+(the game's breeds and five breed packs): two read better, the others the
+same. A playtester's report (0.77.1): two creatures' eyes the wrong colour;
+their breeds are not among those checked.
+
+#### Yes-or-no boxes open in the middle of the game window, on top of kits
+
+[`29fc014b`](https://github.com/DotairZee/zeetures/commit/29fc014bc9cc54f4098b91c0ce0c5bfa40a27012)
+
+A box (a modal) reopened where kits.ini last had it, which could be off the
+screen, and with kits in their own windows a kit's window could cover it.
+The game dimmed and waited for an answer the player could not see: a
+playtester's Agent Injector "Build into every world?" box, 0.77.1, after
+which she had to close the game. Every modal now opens centered on the game
+window, gets an OS window of its own on top when a kit's window overlaps it,
+and the injector's box also closes with Esc. Tests in KitWindowsTest.
+
+#### Director: inject and uninject cues (the Agent Injector's add and remove)
+
+[`d9720055`](https://github.com/DotairZee/zeetures/commit/d9720055f5d446ef2f0c769dfb30c011f764d3d1)
 
 ## Version 0.78.0
 
