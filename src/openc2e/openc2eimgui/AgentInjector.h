@@ -12,5 +12,7 @@ void DrawAgentInjector();
 void DrawAgentInjectorChip();
 // the director's "inject NAME hand" (the Add to world button, into the hand)
 void DirectorAddByHand(const std::string& name);
+// the director's "removeone F G S" (Remove one..., on the first of that kind)
+void DirectorRemoveOne(int family, int genus, int species);
 
 } // namespace Openc2eImgui

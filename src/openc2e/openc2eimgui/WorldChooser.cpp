@@ -264,14 +264,15 @@ bool RemoveBaseWorld(const fs::path& tmpl) {
 }
 
 // How the new-world form names a world file: the game's fresh world,
-// Eden.sfc, is shown as "World" (owner, 2026-12-05: "just have World instead
-// of Eden")
+// Eden.sfc, is shown as "Eden" (a playtester, 2026-12-13: "the fresh, fresh
+// Albia with no preferences or anything like that would be Eden"; owner:
+// "go ahead and change to Eden", in place of 2026-12-05's "World")
 std::string WorldTemplateLabel(const fs::path& p) {
 	if (IsBaseWorld(p))
 		return p.filename().string() + "  (your base world)";
 	std::string label = p.filename().string();
 	if (to_ascii_lowercase(label) == "eden.sfc")
-		return "World  (a fresh Albia)";
+		return "Eden  (a fresh Albia)";
 	if (IsPlayedWorld(p) || to_ascii_lowercase(label) == "world.sfc")
 		label += "  (played in Creatures 2)";
 	return label;
@@ -473,8 +474,18 @@ std::string DrawNewWorldForm(bool reset) {
 		s_templates = ListWorldTemplates();
 		s_template = 0;
 		s_error.clear();
-		if (reset)
+		if (reset) {
 			s_name[0] = 0;
+			// starting from the fresh Albia (no base world of the player's
+			// own comes first), the name offered is Eden, as in Creatures 1:
+			// "Eden 2" and on if there is one already
+			if (!s_templates.empty() && to_ascii_lowercase(s_templates[0].filename().string()) == "eden.sfc") {
+				std::string offer = "Eden";
+				for (int n = 2; FindWorld(offer) && n < 100; n++)
+					offer = fmt::format("Eden {}", n);
+				snprintf(s_name, sizeof(s_name), "%s", offer.c_str());
+			}
+		}
 	}
 	if (reset)
 		return ""; // reset only; may be called outside an ImGui frame

@@ -1,6 +1,7 @@
 #include "AgentInjector.h"
 #include "common/devenv.h"
 #include "Agent.h"
+#include "creatures/CreatureAgent.h"
 #include "Camera.h"
 #include "PointerAgent.h"
 #include <cmath>
@@ -198,6 +199,90 @@ static std::string todayText() {
 // incubator) stays there. Kept in settings.txt ("injector-into-hand").
 static bool s_into_hand = false;
 
+// "Remove one..." (Caitlin, playtesting, 2026-12-13: C1's add-ons came with
+// removers of their own, and one water fountain could not be taken out
+// without the rest; owner, having seen the hand's pick mode: "yes, build
+// it"): the hand picks an object, as the Ecology Kit's "Choose an object"
+// does, and the one clicked goes, if it was added from the injector (or made
+// by one that was). A click on anything else says so and keeps picking; a
+// right click, Esc, or the button again stops.
+static bool s_removing = false;
+static std::string kindWord(int category, bool plural); // (below)
+
+static bool removable(Agent* a) {
+	return a && !a->isDying() && (a->family == 2 || a->family == 3) && !a->injectedFrom.empty() && a != world.hand();
+}
+
+static void removeOne(Agent* a) {
+	if (!removable(a))
+		return;
+	std::string from = a->injectedFrom;
+	fmt::print("* Remove one: {} {} {} ({}) at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, from, a->x, a->y);
+	a->kill();
+	int left = 0;
+	for (auto& b : world.agents)
+		if (b && !b->isDying() && b->injectedFrom == from)
+			left++;
+	s_list_message = left ? fmt::format("One {} object removed; {} left in the world.", from, left)
+						  : fmt::format("The last {} object removed.", from);
+}
+
+static void armRemoveOne() {
+	s_removing = true;
+	PointerAgent::pickNext = [](Agent* a) {
+		if (!a) { // (a right click)
+			s_removing = false;
+			return;
+		}
+		if (removable(a)) {
+			s_removing = false;
+			removeOne(a);
+			return;
+		}
+		s_list_message = "That was not added from the Agent Injector, so it stays. Click one that was, or right-click to stop.";
+		armRemoveOne();
+	};
+}
+
+static void stopRemoveOne() {
+	s_removing = false;
+	PointerAgent::pickNext = nullptr;
+}
+
+// while picking: the object under the pointer outlined, with its name and
+// whether a click removes it, beside the pointer
+static void removeOneOverlay() {
+	if (!s_removing)
+		return;
+	if (!PointerAgent::pickNext) { // (something else took the hand's pick)
+		s_removing = false;
+		return;
+	}
+	if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+		stopRemoveOne();
+		return;
+	}
+	auto* hand = world.hand();
+	if (!hand || ImGui::GetIO().WantCaptureMouse)
+		return;
+	int px = hand->pointerX(), py = hand->pointerY();
+	Agent* under = world.agentAt(px, py, true);
+	if (!under || under == hand || dynamic_cast<CreatureAgent*>(under))
+		return;
+	const bool ok = removable(under);
+	ImVec2 m = ImGui::GetMousePos();
+	float sc = engine.zoom / std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+	ImVec2 a0(m.x + (under->x - px) * sc, m.y + (under->y - py) * sc);
+	ImVec2 a1(a0.x + under->getWidth() * sc, a0.y + under->getHeight() * sc);
+	ImDrawList* fg = ImGui::GetForegroundDrawList();
+	fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), IM_COL32(0, 0, 0, 160), 4, 0, 4);
+	fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), ok ? IM_COL32(255, 120, 100, 255) : IM_COL32(150, 150, 150, 255), 4, 0, 2);
+	ImGui::BeginTooltip();
+	ImGui::TextUnformatted(ok ? fmt::format("{} ({})", under->injectedFrom, kindWord(under->category, false)).c_str() : kindWord(under->category, false).c_str());
+	ImGui::TextDisabled(ok ? "Click to remove it" : "Not added from the injector");
+	ImGui::EndTooltip();
+}
+
 // "Into the hand" brings what was added to where the player is looking
 // (Caitlin, playtesting, 2026-12-13: the launchers, the penguin, the Pop
 // Rocket and the UFO Lander went to spots of their own, and the view jumped
@@ -372,6 +457,22 @@ static void addByHand(const CobManager::CobFileInfo& o) {
 		s_watch.camy = engine.camera ? (int)engine.camera->getY() : 0;
 		s_watch.until = world.tickcount + 5; // (half a second)
 	}
+}
+
+// the director's "removeone F G S": Remove one..., then a click on the first of that kind
+void DirectorRemoveOne(int f, int g, int sp) {
+	if (f < 0) {
+		armRemoveOne();
+		return;
+	}
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && a->family == f && a->genus == g && a->species == sp) {
+			fmt::print("* Director removeone {} {} {}: {}\n", f, g, sp, removable(a.get()) ? "removable" : "not added from the injector");
+			removeOne(a.get());
+			fmt::print("* Director removeone: {}\n", s_list_message);
+			return;
+		}
+	fmt::print("* Director removeone {} {} {}: none\n", f, g, sp);
 }
 
 // the director's "inject NAME hand": Add to world as the player does, into the hand
@@ -578,6 +679,7 @@ void DrawAgentInjectorChip() {
 
 void DrawAgentInjector() {
 	intoHandTick();
+	removeOneOverlay();
 	// developer aid: OPENC2E_TEST_IMPORT_OBJECTS="a.cob;b.zip" opens the
 	// injector and imports those files as if picked
 	static bool testImport = true;
@@ -1017,6 +1119,22 @@ void DrawAgentInjector() {
 						ImGuiUtils::SetTooltip("Runs the object's own removal script: every one of it goes, not only those you added");
 				} else
 					ImGuiUtils::DisabledButton("Remove from world");
+				ImGui::SameLine();
+				const bool was = s_removing;
+				if (was)
+					ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+				if (ImGui::Button("Remove one...")) {
+					if (s_removing)
+						stopRemoveOne();
+					else {
+						armRemoveOne();
+						s_list_message = "Click the object to remove: one added from the injector. Right-click or Esc to stop.";
+					}
+				}
+				if (was)
+					ImGui::PopStyleColor();
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Click this, then click one object in the world to take out\n(any added from the injector, from any pack)");
 			}
 			if (set == SET_INJECTOR) {
 				if (ImGui::Button("Build into every world"))

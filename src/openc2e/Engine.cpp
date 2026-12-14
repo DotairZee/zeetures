@@ -2440,6 +2440,14 @@ static void runDirector() {
 			fmt::print("* Director copyprefs {}: {}\n", name, w && copySettingsToWorld(w->dir) ? "copied" : "failed");
 		} else if (cmd == "newworldprefs") { // Preferences > Use for new worlds
 			fmt::print("* Director newworldprefs: {}\n", keepSettingsForNewWorlds() ? "kept" : "failed");
+		} else if (cmd == "removeone") { // removeone F G S: the Agent Injector's Remove one..., the first of that kind clicked
+			std::string first;
+			l >> first;
+			int g = 0, sp = 0;
+			if (first == "pick") // "removeone pick": the button pressed, the hand picking
+				Openc2eImgui::DirectorRemoveOne(-1, 0, 0);
+			else if (l >> g >> sp)
+				Openc2eImgui::DirectorRemoveOne(atoi(first.c_str()), g, sp);
 		} else if (cmd == "injecthand") { // injecthand NAME: Add to world with "Into the hand" ticked
 			std::string name;
 			std::getline(l >> std::ws, name);

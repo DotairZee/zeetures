@@ -68,7 +68,7 @@ Albia is much larger than the window, and it has no ends: go far enough east and
 
 Each world is its own copy of Albia, with its own creatures and history. When Zeetures starts, it asks which to open.
 
-- **New World** (File menu, or the first window): name it, and choose what to start from. World is a fresh Albia; your base worlds come first, and other worlds you have installed are listed, too.
+- **New World** (File menu, or the first window): name it, and choose what to start from. Eden is a fresh Albia, and the name offered for a world made from it; your base worlds come first, and other worlds you have installed are listed, too.
 - **Save as Base World** (File menu): keeps the world you are playing, as it is now, as a starting point for new worlds: its creatures, eggs, and objects, its preferences, and its kit layout, but not its photos or history. Set up a world the way you like (objects added, plants placed, preferences chosen), save it as a base, and every world you make from it starts that way. Under "Start from," a base world has a Remove button, which asks before deleting it; worlds made from it are not changed.
 - **A world you played in Creatures 2** is listed as well, marked "played in Creatures 2" (Zeetures finds the ones the original game saved in its Documents folder). Its creatures come with it: each keeps their name, sex, age and life stage, their parents and birth, their body's chemistry (hunger, illness), and the words they knew. Each starts with a fresh Zeetures mind. A creature that was pregnant comes in without their unborn baby, for now.
 - **Open World** (File menu): switches worlds. The one you leave is saved first.
