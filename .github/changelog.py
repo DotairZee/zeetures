@@ -746,6 +746,18 @@ VERSIONS = [
      "the Gelsemium's flowers; the dome lift's callers stand beside the lift; the chameleon is behind "
      "creatures; the temple lift's ropes are closer together; the potion lift's cables are in front of the "
      "machine's flask."),
+    ("0.79.0", "75339664",
+     "From a playtester's suggestions: the Agent Injector's Into the hand brings what you add into view, into "
+     "the hand if it can be carried (objects with places of their own stay there and the view goes to them), "
+     "and Remove one... takes out a single added object with a click. A death from organ failure says in the "
+     "Life Story what wore the organ down (a chemical, no energy, or age). Creature's View eyes are shifted a "
+     "little by pigment genes. File > Preferences can copy its settings to other worlds. The fresh world is "
+     "Eden again, and is the name offered for a world made from it. The sauna is a machine; Help explains "
+     "which word goes with which kind of object, and the Science Kit says what the echo chemicals are. Honey "
+     "gives pleasure as well as food. Fixes: the cage swing's buttons work, the wasps' nest makes wasps, the "
+     "Devilish Critter comes one at a time, falling objects no longer stick, yes-or-no boxes open in the "
+     "middle of the game, an add-on's removal works even when its own script fails, and a script that moves "
+     "the camera with nothing selected no longer crashes the game."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
