@@ -1,11 +1,13 @@
 name: nightly
 
-# A nightly build of Zeetures, this fork (owner, 2026-11-15): each night, if anything
-# has been committed since the last nightly, build it and replace the
-# "nightly" pre-release with the new build (Linux, Windows, macOS on Apple
-# Silicon and Intel, and 32-bit Linux and Windows). Run by hand (Actions > nightly >
-# Run workflow) to build now, changed or not; run on another branch, it
-# builds everything but publishes nothing.
+# The release build of Zeetures, this fork (owner, 2026-11-15; named for the
+# nightly builds it once made): build every system and replace the "nightly"
+# pre-release with the new build (Linux, Windows, macOS on Apple Silicon and
+# Intel, and 32-bit Linux and Windows). Run only when asked (owner,
+# 2026-12-14: "you can turn off the automatic nightlies. just update when I
+# tell ya to"): by tools/release/release.sh, or by hand (Actions > nightly >
+# Run workflow). Run on another branch, it builds everything but publishes
+# nothing.
 #
 # Players' downloads (owner, 2026-11-20: no command line): Zeetures-Setup.exe
 # (Windows installer, 64- and 32-bit), Zeetures-macOS.dmg (one app for
@@ -13,8 +15,6 @@ name: nightly
 # (Linux), beside the plain archives. Scripts: packaging/.
 
 on:
-  schedule:
-    - cron: "0 9 * * *" # 09:00 UTC, the small hours in Montana
   workflow_dispatch:
 
 permissions:
