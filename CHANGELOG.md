@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1262 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1263 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 15 December 2026
+- [Unreleased](#unreleased): 3 commits, 15 December 2026
 - [0.81.0](#version-0810): 16 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
@@ -198,6 +198,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Achievements Kit: a smaller window the player can size
+
+[`33f03fce`](https://github.com/DotairZee/zeetures/commit/33f03fceebc903e4acbb8a19fb9906c94c3d2063)
+
+The owner found the kit's window too big (it opened at about 755 x 560).
+It now opens at 540 x 400 and can be resized; the list fills it.
+
+- KitDef gains a size: a resizable kit's size when first opened (the
+  others keep 960 x 360).
+- The ten category buttons become one dropdown ("All kinds"), on the same
+  line as the Show checkboxes.
+- The two summary lines become one ("36 of 100 earned here (33 already
+  true); 0 in all your worlds"); when tracking began and the secrets still
+  hidden moved to its tooltip.
+- No header row; badges 18 px across instead of 26; descriptions and dates
+  wrap to the window's width; progress bars fill the Earned column with
+  the count on them.
 
 #### Merge the achievements work into creature-mind
 
