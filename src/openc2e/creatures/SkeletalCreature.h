@@ -291,8 +291,33 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		unsigned int wantedAt = 0;
 		unsigned int airLooked = 0;
 		float airStraight = 0, airWay = 0;
+		// the middle of its body when this tick began (gliding between ticks)
+		float tickX = 0, tickY = 0;
 	} water;
 	bool swimming() const { return water.on; }
+	// phase 3, looks (Swimming.cpp): where the water's surface is at it (-1:
+	// not in water), worked out each tick; how far it is drawn from where it
+	// is, gliding between ticks while it swims; and its ripples and splashes
+	float waterLine = -1;
+	void updateWaterLine();
+	bool swimGlide(int& gx, int& gy) const;
+	struct SwimFx {
+		struct Ripple {
+			float x, y, size, born; // born: game seconds (SwimFx::now)
+		};
+		struct Drop {
+			float x, y, vx, vy, born; // px, px a second (up -)
+		};
+		std::vector<Ripple> ripples;
+		std::vector<Drop> drops;
+		unsigned int lastRipple = 0;
+	} swimFx;
+	static float fxNow();
+	void swimRipple(float x, float y, float size);
+	void swimSplash(float x, float y, float strength);
+	void renderSwimFx(class RenderTarget* renderer, float ox, float oy, bool drops);
+	void swimSound(const char* name);
+	static void underWaterTint(float depth, struct RenderOptions& o); // (0 at the surface, 1 deep)
 	void swimEnd();
 	static int swimCycleLength(bool surface);
 	// the middle of its body (between its neck and hips), in the world

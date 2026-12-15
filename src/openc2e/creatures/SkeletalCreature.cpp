@@ -896,6 +896,19 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
+	// in water: its ripples (behind it) and drops (in front), and its parts
+	// below the surface drawn bluer and darker, the deeper the more, cut
+	// at the surface line (Swimming.cpp); a swimmer is drawn gliding
+	// between ticks (swimGlide). (fxX, fxY: where the world's 0, 0 is drawn.)
+	const float fxX = (float)xoffset - (int)x, fxY = (float)yoffset - (int)y;
+	if (int gx, gy; !displaycore && swimGlide(gx, gy))
+		xoffset += gx, yoffset += gy;
+	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, false);
+	const bool wet = engine.version == 2 && waterLine >= 0 && !unclip.on && !displaycore;
+	const float lineY = waterLine + fxY; // (the surface, where it is drawn)
+
 	unsigned int orderbuf[17];
 	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 0; j < 17; j++) {
@@ -926,7 +939,23 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
-		renderer->renderCreaturesImage(images[i], ourpose, partx[i] + adjustx + xoffset, party[i] + adjusty + yoffset, render_opts);
+		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
+		const float pw = (float)images[i]->width(ourpose), ph = (float)images[i]->height(ourpose);
+		if (!wet || py + ph <= lineY)
+			renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
+		else {
+			RenderOptions under = render_opts;
+			underWaterTint((py + ph / 2 - lineY) / 300.0f, under);
+			if (py >= lineY)
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
+			else { // (across the surface: above it as it is, below it tinted)
+				renderer->setClip(Rect2f(px - 2, py - 2, pw + 4, lineY - (py - 2)));
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
+				renderer->setClip(Rect2f(px - 2, lineY, pw + 4, py + ph + 2 - lineY));
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
+				renderer->setClip(Rect2f{});
+			}
+		}
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
@@ -940,6 +969,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			renderer->renderLine(atx, aty - 1, atx, aty + 1, color);
 		}
 	}
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, true);
 }
 
 float SkeletalCreature::footX() {
@@ -2061,6 +2092,7 @@ void SkeletalCreature::physicsTick() {
 
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	updateWaterLine(); // (drawn bluer under the surface: Swimming.cpp)
 	if (carriedby)
 		lastCarriedTick = world.tickcount;
 	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet

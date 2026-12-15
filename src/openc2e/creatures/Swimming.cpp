@@ -53,8 +53,11 @@
 #include "Map.h"
 #include "Room.h"
 #include "SwimPhysics.h"
+#include "PathResolver.h"
+#include "SoundManager.h"
 #include "World.h"
 #include "AgentHelpers.h"
+#include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
 #include "creatures/Creature.h"
@@ -724,6 +727,9 @@ bool SkeletalCreature::swimTick() {
 		water.since = world.tickcount;
 		if (s_forceSkill >= 0 && oc)
 			oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = std::clamp(s_forceSkill, 0.0f, 1.0f);
+		water.tickX = mx, water.tickY = my;
+		if (c.open && water.vy > 3) // (it fell in)
+			swimSplash(mx, c.surface, (water.vy - 3) / 12);
 		falling = false;
 		fallTracking = false;
 		velx = vely = 0;
@@ -733,6 +739,7 @@ bool SkeletalCreature::swimTick() {
 				c.open ? "" : " (under a ceiling)", swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size());
 	}
 	const bool awake = !creature->isAsleep() && !(oc && oc->isUnconscious());
+	water.tickX = water.x, water.tickY = water.y; // (drawn gliding from here: swimGlide)
 
 	// climbing out onto a ledge
 	if (water.climb >= 0) {
@@ -797,6 +804,7 @@ bool SkeletalCreature::swimTick() {
 			float ledge = awake && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
 			if (ledge >= 0) {
 				water.climb = 0;
+				swimRipple(water.x, c.surface, 0.9f);
 				water.fromX = water.x;
 				water.fromY = water.y;
 				water.toX = front + dir * 6;
@@ -819,6 +827,13 @@ bool SkeletalCreature::swimTick() {
 		setSwimPose(false, (int)(world.tickcount / 2), way ? -45.0f : -70.0f, water.east);
 	else
 		setSwimPose(true, awake ? (int)(world.tickcount / (way ? 2 : 3)) : 1, 0, water.east);
+	// ripples spreading from it at the surface: paddling, treading water, or limp
+	if (!deep && world.tickcount >= swimFx.lastRipple + (!awake ? 30u : way ? 6u : 12u)) {
+		swimRipple(water.x, c.surface, !awake ? 0.35f : way ? 0.8f : 0.5f);
+		// a stroke now and then is heard (every one would be a racket)
+		if (awake && way && (world.tickcount + getUNID()) % 30 < 6)
+			swimSound(((world.tickcount / 30) & 1) ? "lap1" : "lap2");
+	}
 	float mx, my;
 	if (bodyMiddle(mx, my))
 		moveTo(x + water.x - mx, y + water.y - my);
@@ -1081,6 +1096,8 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 
 	// back at the surface (or never under): paddling
 	if (!want && c.open && (!water.under || water.y - floatLine < SwimPhysics::SWIM_UP_DEPTH + 6)) {
+		if (water.under && water.underTicks > 5)
+			swimSplash(water.x, c.surface, 0.2f); // (breaking the surface)
 		if (water.under && s_watch)
 			fmt::print("* WATCH SWIM t{} unid {} surfaces at {:.0f},{:.0f} after {} ticks under, breath {:.2f}\n", world.tickcount, getUNID(), water.x, water.y, water.underTicks, breath);
 		water.under = false;
@@ -1090,8 +1107,15 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		water.under = true;
 		water.underTicks = 0;
 		water.pitch = 0;
+		if (c.open && water.y - c.surface < 40)
+			swimSplash(water.x, c.surface, 0.15f); // (going under)
 	}
 	water.underTicks++;
+	// bubbles now and then (C2's own bubble sounds)
+	if (water.underTicks % 50 == 25) {
+		static const char* bubbles[] = {"bub_", "bub3", "bub4", "bub5"};
+		swimSound(bubbles[(world.tickcount / 50 + getUNID()) % 4]);
+	}
 	if (want && (int)want->getUNID() != water.diveFor) {
 		water.diveFor = (int)want->getUNID();
 		if (s_watch)
@@ -1178,6 +1202,154 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		fmt::print("* WATCH SWIM t{} unid {} under at {:.0f},{:.0f} pitch {:.0f} for {} breath {:.2f}{}{}\n", world.tickcount, getUNID(), water.x, water.y, water.pitch,
 			want ? fmt::format("{} {} {}", (int)want->family, (int)want->genus, want->species) : std::string("air"), breath, c.open ? "" : " (under a ceiling)", awake ? "" : " (limp)");
 	return true;
+}
+
+// ---- phase 3: looks ----
+//
+// Under water a creature's parts are drawn bluer and darker, more so the
+// deeper they are, clipped at the surface (render, SkeletalCreature.cpp);
+// a swimmer glides between ticks rather than jumping ten times a second; a
+// swimmer at the surface spreads ripples, and one that falls in, breaks the
+// surface from a dive or goes under splashes. Ripples and drops are drawn
+// lines, not pictures, and are only drawn: nothing touches them.
+
+namespace {
+constexpr float RIPPLE_LIFE = 1.6f; // seconds
+constexpr float RIPPLE_GROWS = 44.0f; // px across, each way, over its life, at size 1
+constexpr float DROP_LIFE = 1.2f; // seconds at most
+constexpr float DROP_FALL = 650.0f; // px a second each second
+} // namespace
+
+// game seconds, between ticks too (paused, they stand still; a fast-run
+// recording sees them as a player would)
+float SkeletalCreature::fxNow() {
+	return ((float)world.tickcount + drawnTickFraction()) * (float)world.ticktime / 1000.0f;
+}
+
+void SkeletalCreature::updateWaterLine() {
+	waterLine = -1;
+	if (engine.version != 2 || !world.map || !calculated || carriedby || invehicle)
+		return;
+	float px = water.x, py = water.y;
+	if (!water.on) { // (wading, walking the seabed, or a frog norn: by its feet)
+		px = x + getWidth() / 2.0f, py = y + getHeight() - 6.0f;
+		std::shared_ptr<Room> r = world.map->roomAt(px, py);
+		if (!r || r->type != 2)
+			return;
+	}
+	WaterColumn c;
+	if (waterColumn(px, py, c))
+		waterLine = c.surface;
+}
+
+// how far back along this tick's move it is drawn (as World::drawWorld
+// draws vehicles): a swimmer moves a few px a tick
+bool SkeletalCreature::swimGlide(int& gx, int& gy) const {
+	gx = gy = 0;
+	if (!water.on || carriedby || invehicle || !smoothMovement())
+		return false;
+	const float dx = water.x - water.tickX, dy = water.y - water.tickY;
+	if (std::fabs(dx) > 64 || std::fabs(dy) > 64)
+		return false;
+	const float g = std::clamp(1.0f - drawnTickFraction(), 0.0f, 1.0f);
+	gx = -(int)std::lround(dx * g);
+	gy = -(int)std::lround(dy * g);
+	return true;
+}
+
+void SkeletalCreature::swimRipple(float rx, float ry, float size) {
+	const float now = fxNow();
+	auto& v = swimFx.ripples;
+	v.erase(std::remove_if(v.begin(), v.end(), [&](const SwimFx::Ripple& r) { return now - r.born > RIPPLE_LIFE; }), v.end());
+	if (v.size() < 12)
+		v.push_back({rx, ry, size, now});
+	swimFx.lastRipple = world.tickcount;
+}
+
+// drops thrown up from (x, y), the surface, by something hitting the water
+// (strength 0 to 1: a hard fall in)
+void SkeletalCreature::swimSplash(float sx, float sy, float strength) {
+	const float now = fxNow();
+	auto& v = swimFx.drops;
+	v.erase(std::remove_if(v.begin(), v.end(), [&](const SwimFx::Drop& d) { return now - d.born > DROP_LIFE; }), v.end());
+	strength = std::clamp(strength, 0.0f, 1.0f);
+	const int n = 6 + (int)(18 * strength);
+	unsigned int seed = world.tickcount * 2654435761u + getUNID();
+	auto rnd = [&] {
+		seed = seed * 1664525u + 1013904223u;
+		return (seed >> 8) / 16777216.0f;
+	};
+	for (int i = 0; i < n && v.size() < 40; i++) {
+		const float side = rnd() < 0.5f ? -1.0f : 1.0f;
+		v.push_back({sx + side * (2 + 18 * rnd()), sy, side * (25 + 110 * rnd()), -(120 + 260 * rnd()) * (0.5f + 0.5f * strength), now});
+	}
+	swimRipple(sx, sy, 0.8f + 0.8f * strength);
+	swimSound(strength > 0.3f ? "bubf" : (seed & 0x100) ? "lap1" : "lap2");
+}
+
+// what is behind it (drops false: the far half of each ripple) or in front
+// (the near half, and the drops), drawn with the world's point (X, Y) at
+// (X + ox, Y + oy). (Lines two px thick, light: thinner ones were lost in
+// the sea's own surface, 2026-12-15.)
+void SkeletalCreature::renderSwimFx(RenderTarget* renderer, float ox, float oy, bool drops) {
+	const float now = fxNow();
+	for (const auto& r : swimFx.ripples) {
+		const float t = (now - r.born) / RIPPLE_LIFE;
+		if (t < 0 || t >= 1)
+			continue;
+		const float rx = 10 + RIPPLE_GROWS * r.size * std::sqrt(t), ry = rx * 0.22f;
+		const Color c{225, 240, 255, (uint8_t)(200 * (1 - t))};
+		const int segs = 16;
+		const float from = drops ? 0.0f : 3.14159265f; // (the near half is the lower)
+		float px = r.x + rx * std::cos(from) + ox, py = r.y + ry * std::sin(from) + oy;
+		for (int k = 1; k <= segs; k++) {
+			const float a = from + 3.14159265f * k / segs;
+			const float nx = r.x + rx * std::cos(a) + ox, ny = r.y + ry * std::sin(a) + oy;
+			renderer->renderLine(px, py, nx, ny, c);
+			renderer->renderLine(px, py + 1, nx, ny + 1, c);
+			px = nx, py = ny;
+		}
+	}
+	if (!drops)
+		return;
+	for (const auto& d : swimFx.drops) {
+		const float t = now - d.born;
+		if (t < 0 || t > DROP_LIFE)
+			continue;
+		const float vy = d.vy + DROP_FALL * t, py = d.y + d.vy * t + 0.5f * DROP_FALL * t * t;
+		if (py > d.y + 2 && vy > 0)
+			continue; // (back in the water)
+		const float px = d.x + d.vx * t;
+		const float sp = std::max(1.0f, std::hypot(d.vx, vy));
+		const float lx = 6 * d.vx / sp, ly = 6 * vy / sp;
+		const Color c{235, 245, 255, (uint8_t)(250 * (1 - 0.6f * t / DROP_LIFE))};
+		for (int k = 0; k < 2; k++) {
+			renderer->renderLine(px + ox + k, py + oy, px + ox + k - lx, py + oy - ly, c);
+			renderer->renderLine(px + ox + k, py + oy + 1, px + ox + k - lx, py + oy + 1 - ly, c);
+		}
+	}
+}
+
+// A sound of the water at it, from the player's own game (nothing of ours:
+// C2's splash effect, lapping water and bubbles; quiet where the game has
+// no such clip). Played apart from its own sounds, which it goes on making.
+void SkeletalCreature::swimSound(const char* name) {
+	if (engine.version != 2 || world.paused)
+		return;
+	Sound s = soundmanager.playSound(name, false);
+	if (s)
+		s.setPosition(x, y, getWidth(), getHeight());
+	if (s_watch)
+		fmt::print("* WATCH SWIM t{} unid {} sound {} ({})\n", world.tickcount, getUNID(), name, findSoundFile(std::string(name) + ".wav").empty() ? "the game has none" : "found");
+}
+
+// the colour a part under water is drawn with, `depth` (0 at the surface,
+// 1 300 px down and more) below it
+void SkeletalCreature::underWaterTint(float depth, RenderOptions& o) {
+	depth = std::clamp(depth, 0.0f, 1.0f);
+	o.tintr = (uint8_t)(165 - 85 * depth);
+	o.tintg = (uint8_t)(198 - 80 * depth);
+	o.tintb = (uint8_t)(232 - 62 * depth);
 }
 
 /* vim: set noet: */
