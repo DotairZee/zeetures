@@ -691,6 +691,24 @@ bool SkeletalCreature::swimTick() {
 		WaterColumn c;
 		if (!calculated || !bodyMiddle(mx, my) || !waterColumn(mx, my, c) || !SwimPhysics::deepEnough(c.surface, c.bed) || my < c.surface - 2)
 			return false;
+		// Under a ceiling: only with its feet in the water too, having
+		// fallen in or come from water joined to it (not leaning through a
+		// wall from a dry room beside it: Home's rooms 14 and 155, beside
+		// water behind shut doors, rooms 31 and 154), and where there is a
+		// way through the water to air (a sealed pocket, as room 31, is
+		// walked as before swimming).
+		if (!c.open) {
+			std::shared_ptr<Room> feet = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2.0f);
+			std::shared_ptr<Room> wet = world.map->roomAt(mx, my);
+			if (!feet || feet->type != 2 || !wet || wet->type != 2)
+				return false;
+			if (!falling && downfootroom && downfootroom->type != 2 && !(world.map->hasDoor(downfootroom, wet) && world.map->getDoorPerm(downfootroom, wet) >= (int)size))
+				return false;
+			std::vector<std::pair<float, float>> pts;
+			float len;
+			if (!swimRoute(mx, my, -1, 0, pts, len))
+				return false;
+		}
 		water = Water();
 		water.on = true;
 		water.x = mx;
@@ -835,7 +853,7 @@ struct WaterNet {
 	std::vector<std::shared_ptr<Room>> rooms;
 	struct Link {
 		int to;
-		float x, y; // the middle of the doorway
+		float x0, y0, x1, y1; // the doorway, end to end
 	};
 	std::vector<std::vector<Link>> links;
 	struct Air {
@@ -851,33 +869,49 @@ struct WaterNet {
 	}
 };
 
-// the middle of the doorway between two rooms, side by side or one on the other
-bool doorway(Room& a, Room& b, float& px, float& py) {
+// the doorway between two rooms, side by side or one on the other, end
+// to end (less 14 px at each end: a swimmer passes through, not at its edge)
+bool doorway(Room& a, Room& b, WaterNet::Link& l) {
+	auto inset = [&] {
+		const float len = std::hypot(l.x1 - l.x0, l.y1 - l.y0), in = std::min(14.0f, len / 2 - 0.5f);
+		if (len > 0 && in > 0) {
+			const float ux = (l.x1 - l.x0) / len, uy = (l.y1 - l.y0) / len;
+			l.x0 += ux * in, l.y0 += uy * in, l.x1 -= ux * in, l.y1 -= uy * in;
+		}
+		return true;
+	};
 	for (int side = 0; side < 2; side++) {
-		Room& l = side ? b : a;
-		Room& r = side ? a : b;
-		if (std::abs((int)l.x_right - (int)r.x_left) <= 2) {
-			const float ex = (float)r.x_left;
-			const float top = std::max(ceilingAt(l, ex), ceilingAt(r, ex)), bottom = std::min(l.floorYatX(ex), r.floorYatX(ex));
+		Room& w = side ? b : a;
+		Room& e = side ? a : b;
+		if (std::abs((int)w.x_right - (int)e.x_left) <= 2) {
+			const float ex = (float)e.x_left;
+			const float top = std::max(ceilingAt(w, ex), ceilingAt(e, ex)), bottom = std::min(w.floorYatX(ex), e.floorYatX(ex));
 			if (bottom > top) {
-				px = ex, py = (top + bottom) / 2;
-				return true;
+				l.x0 = l.x1 = ex, l.y0 = top, l.y1 = bottom;
+				return inset();
 			}
 		}
 	}
 	const float lo = (float)std::max(a.x_left, b.x_left), hi = (float)std::min(a.x_right, b.x_right);
 	if (hi > lo) {
 		const float m = (lo + hi) / 2;
-		if (std::fabs(a.floorYatX(m) - ceilingAt(b, m)) <= 4) {
-			px = m, py = ceilingAt(b, m);
-			return true;
-		}
-		if (std::fabs(b.floorYatX(m) - ceilingAt(a, m)) <= 4) {
-			px = m, py = ceilingAt(a, m);
-			return true;
+		for (int side = 0; side < 2; side++) {
+			Room& upper = side ? b : a;
+			Room& lower = side ? a : b;
+			if (std::fabs(upper.floorYatX(m) - ceilingAt(lower, m)) <= 4) {
+				l.x0 = lo, l.y0 = ceilingAt(lower, lo), l.x1 = hi, l.y1 = ceilingAt(lower, hi);
+				return inset();
+			}
 		}
 	}
 	return false;
+}
+
+// the point of a doorway nearest (x, y)
+void nearestOn(const WaterNet::Link& l, float x, float y, float& px, float& py) {
+	const float dx = l.x1 - l.x0, dy = l.y1 - l.y0, len2 = dx * dx + dy * dy;
+	const float t = len2 > 0 ? std::clamp(((x - l.x0) * dx + (y - l.y0) * dy) / len2, 0.0f, 1.0f) : 0.0f;
+	px = l.x0 + dx * t, py = l.y0 + dy * t;
 }
 
 WaterNet& waterNet() {
@@ -897,9 +931,9 @@ WaterNet& waterNet() {
 	for (size_t i = 0; i < n.rooms.size(); i++) {
 		Room& a = *n.rooms[i];
 		for (size_t j = 0; j < n.rooms.size(); j++) {
-			float px, py;
-			if (i != j && world.map->hasDoor(n.rooms[i], n.rooms[j]) && doorway(a, *n.rooms[j], px, py))
-				n.links[i].push_back({(int)j, px, py});
+			WaterNet::Link l{(int)j, 0, 0, 0, 0};
+			if (i != j && world.map->hasDoor(n.rooms[i], n.rooms[j]) && doorway(a, *n.rooms[j], l))
+				n.links[i].push_back(l);
 		}
 		for (float x = (float)a.x_left + 12; x <= (float)a.x_right - 12; x += 8) {
 			const float top = ceilingAt(a, x);
@@ -954,8 +988,10 @@ bool SkeletalCreature::swimRoute(float x, float y, float gx, float gy, std::vect
 		for (auto& l : n.links[u]) {
 			if (done[l.to] || world.map->getDoorPerm(n.rooms[u], n.rooms[l.to]) < (int)size)
 				continue;
-			if (float d = dist[u] + std::hypot(l.x - px[u], l.y - py[u]); d < dist[l.to])
-				dist[l.to] = d, prev[l.to] = u, px[l.to] = l.x, py[l.to] = l.y;
+			float lx, ly; // (through the doorway where it is nearest)
+			nearestOn(l, px[u], py[u], lx, ly);
+			if (float d = dist[u] + std::hypot(lx - px[u], ly - py[u]); d < dist[l.to])
+				dist[l.to] = d, prev[l.to] = u, px[l.to] = lx, py[l.to] = ly;
 		}
 	}
 	if (bestRoom < 0)
@@ -1083,7 +1119,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	// moved, sliding along what it meets: the middle of its body, its
 	// front, top and bottom in water or (open water) the air just above it
 	std::shared_ptr<Room> here = world.map->roomAt(water.x, water.y);
-	const float fx = (water.east ? 1 : -1) * std::cos(water.pitch * PI / 180), fy = std::sin(water.pitch * PI / 180);
+	const float fx = (water.east ? 1 : -1) * std::cos(water.pitch * PI / 180), fy = std::sin(water.pitch * PI / 180); // (the way it faces)
 	// (or the air just over open water: for the middle of its body, a dry
 	// room lying on the water there, as Home's west sea's strip of waves,
 	// room 131; for its front and top, any air near the surface)
@@ -1099,18 +1135,21 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		std::shared_ptr<Room> below = world.map->roomAt(px, floor + 2);
 		return !middle || (floor - py < 45 && below && below->type == 2);
 	};
-	auto fits = [&](float nx, float ny) {
+	// (its front: the way it moves, as it slides along a wall, not the way it faces)
+	auto fits = [&](float mx, float my) {
+		const float nx = water.x + mx, ny = water.y + my, d = std::hypot(mx, my);
 		std::shared_ptr<Room> mid = world.map->roomAt(nx, ny);
 		if (!clear(here, nx, ny, true))
 			return false;
-		return clear(mid, nx + fx * 16, ny + fy * 16, false) && clear(mid, nx, ny - 8, false) && clear(mid, nx, ny + 8, false);
+		const float ux = d > 0 ? mx / d : fx, uy = d > 0 ? my / d : fy;
+		return clear(mid, nx + ux * 16, ny + uy * 16, false) && clear(mid, nx, ny - 8, false) && clear(mid, nx, ny + 8, false);
 	};
 	const float moved = std::hypot(b.vx, b.vy);
-	if (fits(water.x + b.vx, water.y + b.vy))
+	if (fits(b.vx, b.vy))
 		water.x += b.vx, water.y += b.vy;
-	else if (fits(water.x + b.vx, water.y))
+	else if (fits(b.vx, 0))
 		water.x += b.vx, b.vy = 0;
-	else if (fits(water.x, water.y + b.vy))
+	else if (fits(0, b.vy))
 		water.y += b.vy, b.vx = 0;
 	else
 		b.vx = b.vy = 0;
