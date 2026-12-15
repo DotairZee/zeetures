@@ -1943,6 +1943,8 @@ void Engine::update() {
 //                     "uninject NAME": its Remove from world
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
 //                     (a moniker or a name; "all": every creature)
+//   mind WHO LINE     a line of saved mind state added to that creature's mind (NOW: its mind's tick, HEREX
+//                     and HEREY where it is; WHO may be "selected")
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
 //   die [oldage]      the creature chosen dies (of old age)
 //   find F G S        prints where each object of that kind is (0: any)
@@ -2435,6 +2437,26 @@ static void runDirector() {
 					else if (amount < 0)
 						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
 				}
+		} else if (cmd == "mind") { // "mind WHO LINE": a line of saved mind state added to that creature's mind (as a save's), NOW in it read as its mind's tick and HEREX, HEREY as its middle: "mind Pip swimlink 7137 856 7318 859 3 0"
+			std::string who, rest;
+			l >> who;
+			std::getline(l, rest);
+			for (auto& a : world.agents) {
+				auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+				auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+				if (!oc || !oc->getMind())
+					continue;
+				std::string mon = world.history->findMoniker(oc->getGenome());
+				if (who == "selected" ? world.selectedcreature.lock() != a : who != "all" && mon != who && (!world.history->hasMoniker(mon) || world.history->getMoniker(mon).name != who))
+					continue;
+				std::string line = rest;
+				const std::pair<const char*, int> tokens[] = {{"NOW", (int)(oc->getTicks() / 4)}, {"HEREX", (int)(a->x + a->getWidth() / 2)}, {"HEREY", (int)(a->y + a->getHeight() / 2)}};
+				for (auto& [token, value] : tokens)
+					for (size_t at; (at = line.find(token)) != std::string::npos;)
+						line.replace(at, std::string(token).size(), std::to_string(value));
+				oc->getMind()->loadState(line + "\n");
+				fmt::print("* Director mind {}:{}\n", who, line);
+			}
 		} else if (cmd == "harm") { // "harm WHO": each organ's life force and what has harmed it lately (the cause a failure would be put down to)
 			std::string who;
 			l >> who;

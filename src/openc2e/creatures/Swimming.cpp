@@ -455,6 +455,36 @@ bool SkeletalCreature::swimDemoTick() {
 	}
 	if ((int)getUNID() != unid)
 		return false;
+	// developer aid: OPENC2E_SWIM_POSES=DIR with the demo holds it still,
+	// 150 px under, in each frame of the under-water stroke, pitched each
+	// way (facing east, then west: up, steeply up, up, level, down, steeply
+	// down, down), two ticks each, and saves a picture of the window at
+	// each: DIR/pose-FACING-PITCH-FRAME.bmp. Then it stops the demo.
+	static const char* posesDir = devenv("OPENC2E_SWIM_POSES");
+	if (posesDir) {
+		static const int pitches[] = {-90, -60, -30, 0, 30, 60, 90};
+		const int n = swimCycleLength(false), total = 2 * 7 * n;
+		const int k = (int)(world.tickcount - start) / 2;
+		if (k >= total) {
+			if (k == total && (world.tickcount - start) % 2 == 0)
+				fmt::print("* SWIM POSES done\n");
+			return true;
+		}
+		const bool east = k < 7 * n;
+		const int pitch = pitches[(k % (7 * n)) / n], frame = k % n;
+		setSwimPose(false, frame, (float)pitch, east);
+		float mx, my;
+		if (bodyMiddle(mx, my))
+			moveTo(x + sx - mx, y + sy + 150 - my);
+		if (engine.camera) {
+			if (engine.camera->trackedAgent())
+				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+			engine.camera->moveToGlobal((int)sx - (int)engine.camera->getWidth() / 2, (int)(sy + 150) - (int)engine.camera->getHeight() / 2, jump);
+		}
+		if ((world.tickcount - start) % 2 == 1)
+			get_backend()->requestScreenshot(fmt::format("{}/pose-{}-{:+03d}-{}.bmp", posesDir, east ? "east" : "west", pitch, frame));
+		return true;
+	}
 	struct Step {
 		float seconds;
 		bool paddle;
@@ -846,14 +876,20 @@ bool SkeletalCreature::swimTick() {
 		lookForWayOut(c);
 
 	// which way: toward something its mind is going for; across the water
-	// the way its mind walks, if it means to swim and sees a way out on that
-	// side, or knows a crossing that way (phase 4: mindSwimTo); else out of
-	// the water; else as its mind walks
+	// to the far side of a crossing its mind knows and is making (mindSwimTo:
+	// the way to it, not the way it faces, for the shore's edges turn a
+	// walker round as it steps off, 2026-12-15); across the water the way
+	// its mind walks, if it means to swim and sees a way out on that side;
+	// else out of the water; else as its mind walks
 	int way = 0;
 	if (awake) {
-		const bool knows = oc && oc->mindSwimTo >= 0 && (oc->mindSwimTo < water.x) == (water.wish < 0);
-		const bool crossing = oc && oc->mindIntoWater && water.wish && ((water.wish < 0 ? water.outWest : water.outEast) || knows);
-		if ((water.wishApproach || crossing) && water.wish)
+		const bool knows = oc && oc->mindIntoWater && oc->mindSwimTo >= 0 && std::fabs(oc->mindSwimTo - water.x) > 40;
+		const bool crossing = oc && oc->mindIntoWater && water.wish && (water.wish < 0 ? water.outWest : water.outEast);
+		if (water.wishApproach && water.wish)
+			way = water.wish;
+		else if (knows)
+			way = oc->mindSwimTo < water.x ? -1 : 1;
+		else if (crossing)
 			way = water.wish;
 		else if (water.outWay)
 			way = std::fabs(water.outX - water.x) < 2 ? 0 : (water.outX < water.x ? -1 : 1);
@@ -919,8 +955,9 @@ bool SkeletalCreature::swimTick() {
 		moveTo(x + water.x - mx, y + water.y - my);
 	if (s_watch && world.tickcount % 20 == 0) {
 		auto* c2 = dynamic_cast<oldCreature*>(creature);
-		fmt::print("* WATCH SWIM t{} unid {} at {:.0f},{:.0f} depth {:.0f} way {} out {} {:.0f} wish {}{}; mouth {:.0f} under, breath {:.2f}, afloat {}\n", world.tickcount, getUNID(), water.x, water.y,
-			water.y - c.surface, way, water.outWay, water.outX, water.wish, water.wishApproach ? " approach" : "", y + attachmentY(1, 1) - c.surface, c2 ? c2->breathLeft() : 1.0f, water.afloat);
+		fmt::print("* WATCH SWIM t{} unid {} at {:.0f},{:.0f} depth {:.0f} way {} out {} {:.0f} wish {}{}{}; mouth {:.0f} under, breath {:.2f}, afloat {}\n", world.tickcount, getUNID(), water.x, water.y,
+			water.y - c.surface, way, water.outWay, water.outX, water.wish, water.wishApproach ? " approach" : "",
+			oc && oc->mindSwimTo >= 0 ? fmt::format(" crossing to {:.0f}{}", oc->mindSwimTo, oc->mindIntoWater ? "" : " (not meaning to swim)") : std::string(), y + attachmentY(1, 1) - c.surface, c2 ? c2->breathLeft() : 1.0f, water.afloat);
 	}
 	return true;
 }
