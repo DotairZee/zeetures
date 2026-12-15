@@ -1357,7 +1357,7 @@ MindPerception oldCreature::buildPerception() {
 	p.temperament = temperament.z;
 	static const bool noMindGenes = devenv("OPENC2E_NO_MIND_GENES") != nullptr; // (to compare: every mind gene average)
 	if (!noMindGenes)
-		p.mindGenes = mindGenes.z;
+		std::copy_n(mindGenes.z.begin(), p.mindGenes.size(), p.mindGenes.begin()); // (the mind's eight: swimming is the body's, Swimming.cpp)
 	// fearless (Lightning.h): slow to learn from pain and danger, so they
 	// walk into water, fights and grendels (owner, 2026-12-13)
 	if (Lightning::fearless(parentagent))

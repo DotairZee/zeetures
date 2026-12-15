@@ -57,6 +57,8 @@
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
 #include "creatures/Creature.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/MindGenes.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 
@@ -465,6 +467,17 @@ constexpr int CLIMB_TICKS = 10;
 constexpr float HALF_WIDTH = 18; // px: from the middle of its body to its front, paddling
 const bool s_watch = devenv("OPENC2E_WATCH_SWIM") != nullptr; // developer aid: what each swimmer does
 const bool s_noSwim = devenv("OPENC2E_NO_SWIM") != nullptr; // developer aid: deep water as before swimming (to compare)
+// developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's three skills to s
+// (0 to 1) as it goes in, for trying novices and strong swimmers
+const float s_forceSkill = devenv("OPENC2E_SWIM_SKILL") ? (float)std::atof(devenv("OPENC2E_SWIM_SKILL")) : -1.0f;
+constexpr float WATCH_RANGE_X = 400, WATCH_RANGE_Y = 250; // px: how near another must be to learn by watching
+
+// its learning pace and ceiling (its Swimming gene and age)
+void paceOf(Creature* c, float& rate, float& ceil) {
+	const float z = c && dynamic_cast<oldCreature*>(c) ? dynamic_cast<oldCreature*>(c)->mindGenes.z[MG_SWIMMING] : 0.0f;
+	rate = SwimPhysics::learnRate(z, c ? (int)c->getStage() : 3);
+	ceil = SwimPhysics::ceiling(z);
+}
 } // namespace
 
 // The water at or a little below (x, y): its surface (the top of the water
@@ -507,15 +520,18 @@ bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	return true;
 }
 
-// Whether it can paddle from fromX to toX at height y: the same room, a
-// doorway it fits through, or onto a floor no higher than that (walking
-// out of the water)
-bool SkeletalCreature::swimPassable(float fromX, float toX, float y) const {
+// Whether it can paddle from fromX to toX at height y, in water whose
+// surface is at `surface`: the same room, a doorway it fits through, or
+// onto a beach (a dry floor no higher than that and no deeper than wading
+// water: walking out of the water)
+bool SkeletalCreature::swimPassable(float fromX, float toX, float y, float surface) const {
 	std::shared_ptr<Room> a = world.map->roomAt(fromX, y), b = world.map->roomAt(toX, y);
 	if (!b)
 		return false;
 	if (b->type != 2 && b->floorYatX(toX) < y - 6)
 		return false; // (the ground beside the water)
+	if (b->type != 2 && b->floorYatX(toX) > surface + SwimPhysics::WADE_DEPTH)
+		return false; // (a dry room beside the water below its surface, as east of Home's west sea, room 200: no way out by paddling)
 	if (!a || a == b)
 		return true;
 	return world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) >= size;
@@ -526,13 +542,13 @@ bool SkeletalCreature::swimPassable(float fromX, float toX, float y) const {
 // floor is a ledge within reach.
 // (Water above the surface there is a sealed pocket, as under the east
 // dock, room 31: passed over.)
-float SkeletalCreature::ledgeAt(float x, float surface) const {
-	for (float yy = surface - 1; yy >= surface - SwimPhysics::MOST_REACH - 4; yy -= 2) {
+float SkeletalCreature::ledgeAt(float x, float surface, float reach) const {
+	for (float yy = surface - 1; yy >= surface - reach - 4; yy -= 2) {
 		std::shared_ptr<Room> r = world.map->roomAt(x, yy);
 		if (!r || r->type == 2)
 			continue;
 		const float f = r->floorYatX(x);
-		return SwimPhysics::climbable(surface, f) ? f : -1;
+		return SwimPhysics::climbable(surface, f, reach) ? f : -1;
 	}
 	return -1;
 }
@@ -546,37 +562,95 @@ bool SkeletalCreature::groundAt(float x, float y) {
 	return !r || (r->type != 2 && r->floorYatX(x) < y);
 }
 
-// The nearest way out along the surface: a ledge to climb onto, or water
-// shallow enough to stand in; within 600 px each way.
+// The nearest way out along the surface that it notices: a ledge it can
+// climb onto, or water shallow enough to stand in; within 600 px each way
+// if it remembers it, else as far as it looks (SwimPhysics::sightAlong).
 void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 	water.outLooked = world.tickcount;
 	water.outWay = 0;
 	float best = 1e9f;
+	const SwimPhysics::Skill& k = swimSkill();
+	const float reach = SwimPhysics::reach(k), sight = SwimPhysics::sightAlong(k);
+	auto noticed = [&](float cx, float cy) { return std::fabs(cx - water.x) <= sight || SwimPhysics::remembers(k, cx, cy); };
 	for (int way : {-1, 1}) {
 		float x = water.x, y = here.surface + 6;
 		for (int step = 0; step < 60; step++) {
 			const float nx = x + way * 10;
 			WaterColumn c;
 			const bool found = waterColumn(nx, y, c);
-			if (!swimPassable(x, nx, y) || groundAt(nx, here.surface - 6) || (found && !c.open)) {
-				if (ledgeAt(nx + way * 6, here.surface) >= 0)
+			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - 6) || (found && !c.open)) {
+				if (float f = ledgeAt(nx + way * 6, here.surface, reach); f >= 0 && noticed(nx, f))
 					if (float d = std::fabs(nx - water.x); d < best)
 						best = d, water.outWay = way, water.outX = nx;
 				break;
 			}
 			x = nx;
 			if (!found || !SwimPhysics::deepEnough(c.surface, c.bed)) {
-				if (float d = std::fabs(x - water.x); d < best)
-					best = d, water.outWay = way, water.outX = x;
+				if (noticed(x, here.surface))
+					if (float d = std::fabs(x - water.x); d < best)
+						best = d, water.outWay = way, water.outX = x;
 				break;
 			}
 		}
 	}
 }
 
+SwimPhysics::Skill& SkeletalCreature::swimSkill() {
+	static SwimPhysics::Skill skilled{1, 1, 1, {}};
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	return oc ? oc->swimSkill : skilled;
+}
+
+// Each tick it swims: practice (afloat; `moved` px paddled, or tried to), and, every
+// second, what creatures near enough to watch learn from it.
+void SkeletalCreature::swimLearnTick(float moved) {
+	float rate, ceil;
+	paceOf(creature, rate, ceil);
+	SwimPhysics::Skill& k = swimSkill();
+	SwimPhysics::learnAfloat(k, rate, ceil);
+	SwimPhysics::learnStroke(k, rate, ceil, moved);
+	if (world.tickcount < water.watchedAt + 10)
+		return;
+	const float ticks = water.watchedAt ? std::min(20.0f, (float)(world.tickcount - water.watchedAt)) : 10.0f;
+	water.watchedAt = world.tickcount;
+	for (auto& a : world.agents) {
+		auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		auto* other = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		if (!other || a.get() == this || !other->isAlive() || other->isAsleep() || other->isUnconscious())
+			continue;
+		if (std::fabs(a->x + a->getWidth() / 2.0f - water.x) > WATCH_RANGE_X || std::fabs(a->y + a->getHeight() / 2.0f - water.y) > WATCH_RANGE_Y)
+			continue;
+		float r, cl;
+		paceOf(other, r, cl);
+		SwimPhysics::learnByWatching(other->swimSkill, k, r, cl, ticks);
+	}
+}
+
+// It found its way out at (x, y) (the floor it stands on, or the
+// shallows' surface): it remembers that, and so does anyone watching.
+void SkeletalCreature::swimLearnExit(float ex, float ey) {
+	float rate, ceil;
+	paceOf(creature, rate, ceil);
+	SwimPhysics::learnExit(swimSkill(), rate, ceil, {ex, ey}, true);
+	for (auto& a : world.agents) {
+		auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		auto* other = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		if (!other || a.get() == this || !other->isAlive() || other->isAsleep() || other->isUnconscious())
+			continue;
+		if (std::fabs(a->x + a->getWidth() / 2.0f - ex) > WATCH_RANGE_X || std::fabs(a->y + a->getHeight() / 2.0f - ey) > WATCH_RANGE_Y)
+			continue;
+		float r, cl;
+		paceOf(other, r, cl);
+		SwimPhysics::learnExit(other->swimSkill, r, cl, {ex, ey}, false);
+	}
+}
+
 void SkeletalCreature::stopSwimming(const char* why, float floorY, float standX) {
 	const float mx = water.x, my = water.y;
 	const bool east = water.east;
+	const bool out = water.climb >= 0 || std::string(why).rfind("shallow", 0) == 0;
+	if (out && creature && creature->isAlive())
+		swimLearnExit(floorY >= 0 ? standX : mx, floorY >= 0 ? floorY : my);
 	water = Water();
 	swimEnd();
 	calculated = false;
@@ -593,7 +667,8 @@ void SkeletalCreature::stopSwimming(const char* why, float floorY, float standX)
 	if (!carriedby && !invehicle)
 		falling = true; // (its feet find the floor)
 	if (s_watch)
-		fmt::print("* WATCH SWIM t{} unid {} out at {:.0f},{:.0f} ({})\n", world.tickcount, getUNID(), x, y, why);
+		fmt::print("* WATCH SWIM t{} unid {} out at {:.0f},{:.0f} ({}); skill {:.2f} {:.2f} {:.2f}, {} ways out known\n", world.tickcount, getUNID(), x, y, why,
+			swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().exits.size());
 }
 
 bool SkeletalCreature::swimTick() {
@@ -620,12 +695,15 @@ bool SkeletalCreature::swimTick() {
 		water.vx = std::clamp(velx, -6.0f, 6.0f) * 0.3f;
 		water.east = posedirection != 1;
 		water.since = world.tickcount;
+		if (s_forceSkill >= 0 && oc)
+			oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = std::clamp(s_forceSkill, 0.0f, 1.0f);
 		falling = false;
 		fallTracking = false;
 		velx = vely = 0;
 		downfootroom.reset();
 		if (s_watch)
-			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed);
+			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}; skill {:.2f} {:.2f} {:.2f}, {} ways out known\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed,
+				swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().exits.size());
 	}
 	const bool awake = !creature->isAsleep() && !(oc && oc->isUnconscious());
 
@@ -666,22 +744,27 @@ bool SkeletalCreature::swimTick() {
 	if (way)
 		water.east = way > 0;
 
-	// up and down, then across
+	// up and down, then across: a novice rides low and bobs, tires, pushes
+	// up weakly and paddles slowly (SwimPhysics.h)
+	const SwimPhysics::Skill& k = swimSkill();
+	water.afloat++;
+	const float floatLine = c.surface + SwimPhysics::ridesLow(k, water.afloat, world.tickcount);
 	SwimPhysics::Body b{water.y, water.vy, water.vx};
-	SwimPhysics::stepUpDown(b, c.surface, c.bed, awake);
-	SwimPhysics::stepAcross(b, way, stagePace(creature->getStage()));
+	SwimPhysics::stepUpDown(b, floatLine, c.bed, awake ? SwimPhysics::swimUpPush(k) : 0.0f);
+	SwimPhysics::stepAcross(b, way, stagePace(creature->getStage()) * SwimPhysics::paddlePace(k));
 	water.y = b.y;
 	water.vy = b.vy;
 	water.vx = b.vx;
+	const float effort = std::fabs(b.vx); // (paddling against a wall is practice too)
 	const float probeY = std::max(water.y, c.surface + 4);
 	if (water.vx != 0) {
 		const float dir = water.vx > 0 ? 1.0f : -1.0f;
 		const float front = water.x + dir * HALF_WIDTH, to = front + water.vx;
 		WaterColumn ahead;
 		const bool covered = waterColumn(to, probeY, ahead) && !ahead.open; // (water under a ceiling, as under a dock)
-		if (!swimPassable(front, to, probeY) || covered || (water.y - c.surface < 12 && groundAt(to, c.surface - 6))) {
+		if (!swimPassable(front, to, probeY, c.surface) || covered || (water.y - c.surface < 30 && groundAt(to, c.surface - 6))) {
 			// a ledge in reach: climbing out, if it is at the surface
-			float ledge = awake && water.y - c.surface < 12 ? ledgeAt(to + dir * 6, c.surface) : -1;
+			float ledge = awake && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
 			if (ledge >= 0) {
 				water.climb = 0;
 				water.fromX = water.x;
@@ -698,9 +781,10 @@ bool SkeletalCreature::swimTick() {
 		} else
 			water.x += water.vx;
 	}
+	swimLearnTick(water.climb < 0 ? effort : 0.0f);
 
 	// the pose: paddling at the surface; swimming up from deeper
-	const bool deep = water.y - c.surface > SwimPhysics::SWIM_UP_DEPTH;
+	const bool deep = water.y - floatLine > SwimPhysics::SWIM_UP_DEPTH;
 	if (deep && awake)
 		setSwimPose(false, (int)(world.tickcount / 2), way ? -45.0f : -70.0f, water.east);
 	else
@@ -708,9 +792,11 @@ bool SkeletalCreature::swimTick() {
 	float mx, my;
 	if (bodyMiddle(mx, my))
 		moveTo(x + water.x - mx, y + water.y - my);
-	if (s_watch && world.tickcount % 20 == 0)
-		fmt::print("* WATCH SWIM t{} unid {} at {:.0f},{:.0f} depth {:.0f} way {} out {} {:.0f} wish {}{}\n", world.tickcount, getUNID(), water.x, water.y,
-			water.y - c.surface, way, water.outWay, water.outX, water.wish, water.wishApproach ? " approach" : "");
+	if (s_watch && world.tickcount % 20 == 0) {
+		auto* c2 = dynamic_cast<oldCreature*>(creature);
+		fmt::print("* WATCH SWIM t{} unid {} at {:.0f},{:.0f} depth {:.0f} way {} out {} {:.0f} wish {}{}; mouth {:.0f} under, breath {:.2f}, afloat {}\n", world.tickcount, getUNID(), water.x, water.y,
+			water.y - c.surface, way, water.outWay, water.outX, water.wish, water.wishApproach ? " approach" : "", y + attachmentY(1, 1) - c.surface, c2 ? c2->breathLeft() : 1.0f, water.afloat);
+	}
 	return true;
 }
 

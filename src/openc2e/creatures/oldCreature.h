@@ -30,6 +30,7 @@
 #include "Relationships.h"
 #include "Temperament.h"
 #include "MindGenes.h"
+#include "SwimPhysics.h"
 
 #include <cassert>
 #include <map>
@@ -313,6 +314,8 @@ class oldCreature : public Creature {
 	std::array<float, NUM_TRAITS> geneShift{};
 	// the mind's own heritable settings (MindGenes.h); saved
 	MindGenes mindGenes;
+	// how well it swims, learned (SwimPhysics.h, Swimming.cpp); saved
+	SwimPhysics::Skill swimSkill;
 	void refreshTemperament();
 	// the part a child takes after (born + drift; the genes' part travels
 	// with the genome itself)

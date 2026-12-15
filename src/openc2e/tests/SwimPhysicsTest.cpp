@@ -77,3 +77,71 @@ TEST(SwimPhysics, FromDeepItFloatsUpWithoutLeapingOut) {
 	EXPECT_LT(fastest, 6.0f); // up no faster than 60 px a second
 	EXPECT_NEAR(b.y, 720, 1.0f);
 }
+
+// ---- learning to swim ----
+
+TEST(SwimSkill, AnAverageAdultPaddlesAfterFiveDunks) {
+	Skill k;
+	const float rate = learnRate(0, 4), ceil = ceiling(0);
+	for (int dunk = 0; dunk < 5; dunk++) {
+		learnAfloat(k, rate, ceil, 300); // half a minute afloat
+		learnStroke(k, rate, ceil, 250); // paddling about 250 px
+		learnExit(k, rate, ceil, {6500.0f + dunk, 654}, true);
+	}
+	EXPECT_NEAR(k.stayUp, 0.6f, 0.08f);
+	EXPECT_NEAR(k.stroke, 0.6f, 0.15f);
+	EXPECT_GT(k.wayOut, 0.4f);
+	EXPECT_EQ(k.exits.size(), 1u); // (the same dock each time)
+}
+
+TEST(SwimSkill, GenesSetPaceAndCeiling) {
+	EXPECT_GT(learnRate(2, 4), 1.9f * learnRate(0, 4));
+	EXPECT_LT(learnRate(-2, 4), 0.6f * learnRate(0, 4));
+	EXPECT_FLOAT_EQ(ceiling(2), 1.0f);
+	EXPECT_FLOAT_EQ(ceiling(-2), 0.5f);
+	Skill k;
+	learnAfloat(k, learnRate(-2, 4), ceiling(-2), 100000);
+	EXPECT_LE(k.stayUp, 0.5f); // a poor swimmer's line never gets past it
+}
+
+TEST(SwimSkill, TheYoungLearnFasterTheOldSlower) {
+	EXPECT_GT(learnRate(0, 0), learnRate(0, 4));
+	EXPECT_LT(learnRate(0, 6), learnRate(0, 4));
+}
+
+TEST(SwimSkill, WatchingTeachesOnlyUpToTheSwimmerWatched) {
+	Skill me, them;
+	them.stayUp = them.stroke = 0.4f;
+	learnByWatching(me, them, 1, 1, 100000);
+	EXPECT_NEAR(me.stayUp, 0.4f, 0.01f);
+	EXPECT_NEAR(me.stroke, 0.4f, 0.01f);
+	Skill worse;
+	learnByWatching(me, worse, 1, 1, 1000);
+	EXPECT_NEAR(me.stayUp, 0.4f, 0.01f); // (nothing unlearned)
+}
+
+TEST(SwimSkill, WaysOutRememberedTheNewestKept) {
+	Skill k;
+	for (int i = 0; i < MOST_EXITS + 2; i++)
+		learnExit(k, 1, 1, {i * 500.0f, 600}, i % 2 == 0);
+	EXPECT_EQ((int)k.exits.size(), MOST_EXITS);
+	EXPECT_FALSE(remembers(k, 0, 600));
+	EXPECT_TRUE(remembers(k, (MOST_EXITS + 1) * 500.0f + 30, 640));
+}
+
+TEST(SwimSkill, NovicesRideLowTireAndClimbLess) {
+	Skill novice, strong{1, 1, 1, {}};
+	EXPECT_FLOAT_EQ(ridesLow(strong, 1000, 7), 0);
+	EXPECT_GT(ridesLow(strong, 100000, 7), 40); // (in time even a strong swimmer tires)
+	float lowest = 0;
+	for (unsigned int t = 0; t < 40; t++)
+		lowest = std::max(lowest, ridesLow(novice, 10, t));
+	EXPECT_GT(lowest, 15);
+	EXPECT_GT(ridesLow(novice, endurance(novice) + 1000, 0), ridesLow(novice, 10, 0) + 40);
+	EXPECT_LT(endurance(novice), 1000u); // about a minute
+	EXPECT_GT(endurance(strong), 6000u); // ten minutes and more
+	EXPECT_LT(reach(novice), 50); // the east dock (39 px) yes, the west sea's rocks (90) no
+	EXPECT_GE(reach(strong), 90);
+	EXPECT_LT(paddlePace(novice), 0.5f * paddlePace(strong));
+	EXPECT_LT(sightAlong(novice), 200);
+}

@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include "SwimPhysics.h"
+
 #include "AnimatablePart.h"
 #include "CreatureAgent.h"
 #include "fileformats/attFile.h"
@@ -145,8 +147,11 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool open = false; // air above the surface (not a ceiling): only there does it swim
 	};
 	static bool waterColumn(float x, float y, WaterColumn& c);
-	bool swimPassable(float fromX, float toX, float y) const;
-	float ledgeAt(float x, float surface) const; // a floor to climb out onto at x, or -1
+	bool swimPassable(float fromX, float toX, float y, float surface) const;
+	float ledgeAt(float x, float surface, float reach) const; // a floor to climb out onto at x, or -1
+	SwimPhysics::Skill& swimSkill(); // its own (oldCreature's), or a skilled one's
+	void swimLearnTick(float moved); // learning while it swims, and others' from watching
+	void swimLearnExit(float x, float y); // its way out (and its watchers')
 	static bool groundAt(float x, float y);
 	void lookForWayOut(const WaterColumn& here);
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
@@ -249,6 +254,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float x = 0, y = 0, vx = 0, vy = 0;
 		bool east = true;
 		unsigned int since = 0; // the tick it went in
+		unsigned int afloat = 0; // ticks in the water this time (it tires: SwimPhysics::ridesLow)
+		unsigned int watchedAt = 0; // the tick others last learned from watching it
 		// what its mind would have it do (set by tick: the walk's way, -1
 		// west, 1 east, 0 none; and whether that is toward something)
 		int wish = 0;

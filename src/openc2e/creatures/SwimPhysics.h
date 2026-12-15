@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace SwimPhysics {
 
@@ -35,11 +36,12 @@ struct Body {
 };
 
 // one tick up and down: floatLine is the surface's y; bed the bottom's
-inline void stepUpDown(Body& b, float floatLine, float bed, bool canSwim) {
+// push: how hard it swims up when deep (0: it cannot, asleep or unconscious; 1: skilled)
+inline void stepUpDown(Body& b, float floatLine, float bed, float push) {
 	const float depth = b.y - floatLine;
 	float a = -std::clamp(FLOAT_PULL * depth, -MOST_LIFT, MOST_LIFT);
-	if (canSwim && depth > SWIM_UP_DEPTH)
-		a -= SWIM_UP;
+	if (depth > SWIM_UP_DEPTH)
+		a -= SWIM_UP * push;
 	b.vy = (b.vy + a) * DRAG_UP;
 	b.y += b.vy;
 	if (b.y > bed - 8) { // (on the bottom)
@@ -60,8 +62,117 @@ inline bool deepEnough(float surface, float bed) {
 
 // whether a floor at floorY, beside water whose surface is at `surface`,
 // is a ledge a swimmer can climb out onto
-inline bool climbable(float surface, float floorY) {
-	return floorY <= surface - LEAST_REACH && floorY >= surface - MOST_REACH;
+inline bool climbable(float surface, float floorY, float most = MOST_REACH) {
+	return floorY <= surface - LEAST_REACH && floorY >= surface - most;
+}
+
+// ---- learning to swim (owner, 2026-12-14: progressive stages over
+// experience, with genetic aptitude, learning by watching, and age) ----
+//
+// Three skills, each from 0 (never swum) toward its ceiling, each learned
+// from its own practice:
+//   stayUp  staying up: from time afloat. A novice floats low, bobbing,
+//           its mouth now and then under, and tires: after a while
+//           treading water it sinks lower, under, and must find a way out
+//           or run out of breath. A practised swimmer floats high and
+//           keeps going for many minutes.
+//   stroke  paddling: from distance paddled (or tried: against a wall too).
+//           Speed, the push up from deep,
+//           and how high a ledge it can climb onto.
+//   wayOut  finding the way out: from hauling out. How far along the water
+//           it notices a way out; and the ways out it has used (or seen
+//           another use) it remembers, and heads for from anywhere in range.
+// Pace: the Swimming gene (a z-score) doubles or halves it at +-2 and sets
+// the ceiling (0.5 to 1: some never become strong swimmers); the young
+// learn faster, the old slower. Watching a better swimmer nearby teaches a
+// little of its staying up and stroke, and watching it haul out teaches
+// that way out. An average adult paddles competently (0.6) after about five
+// half-minute dunks.
+
+struct Exit {
+	float x = 0, y = 0; // where it stood after climbing out (its floor), or the shallows' surface
+};
+
+struct Skill {
+	float stayUp = 0, stroke = 0, wayOut = 0;
+	std::vector<Exit> exits; // the most recent last
+};
+
+constexpr int MOST_EXITS = 8;
+constexpr float STAYUP_PER_TICK = 0.0012f; // share of the way to the ceiling, each tick afloat
+constexpr float STROKE_PER_PX = 0.0017f; // the same, each px paddled
+constexpr float WAYOUT_PER_EXIT = 0.25f; // the same, each haul-out (watched: a third of it)
+constexpr float WATCH_PER_TICK = 0.0002f; // the same, each tick watching a better swimmer
+
+// the best it can become, by its Swimming gene
+inline float ceiling(float z) {
+	return std::clamp(0.75f + 0.125f * z, 0.5f, 1.0f);
+}
+
+// how fast it learns, by its Swimming gene and life stage (0 baby to 6 senile)
+inline float learnRate(float z, int stage) {
+	static const float byStage[] = {1.6f, 1.4f, 1.15f, 1.0f, 0.85f, 0.65f, 0.5f};
+	return std::pow(2.0f, 0.5f * std::clamp(z, -2.0f, 2.0f)) * byStage[std::clamp(stage, 0, 6)];
+}
+
+inline void toward(float& v, float to, float share) {
+	if (to > v)
+		v += (to - v) * std::min(share, 1.0f);
+}
+
+inline void learnAfloat(Skill& k, float rate, float ceil, float ticks = 1) {
+	toward(k.stayUp, ceil, STAYUP_PER_TICK * rate * ticks);
+}
+inline void learnStroke(Skill& k, float rate, float ceil, float px) {
+	toward(k.stroke, ceil, STROKE_PER_PX * rate * std::fabs(px));
+}
+
+// a way out remembered (and, its own or watched, learned from)
+inline void learnExit(Skill& k, float rate, float ceil, Exit e, bool own) {
+	toward(k.wayOut, ceil, WAYOUT_PER_EXIT * rate * (own ? 1.0f : 1.0f / 3));
+	k.exits.erase(std::remove_if(k.exits.begin(), k.exits.end(), [&](const Exit& o) { return std::fabs(o.x - e.x) < 60 && std::fabs(o.y - e.y) < 60; }), k.exits.end());
+	k.exits.push_back(e);
+	if ((int)k.exits.size() > MOST_EXITS)
+		k.exits.erase(k.exits.begin());
+}
+
+// watching one better than it (ticks: how long since it last learned so)
+inline void learnByWatching(Skill& k, const Skill& them, float rate, float ceil, float ticks) {
+	toward(k.stayUp, std::min(them.stayUp, ceil), WATCH_PER_TICK * rate * ticks);
+	toward(k.stroke, std::min(them.stroke, ceil), WATCH_PER_TICK * rate * ticks);
+}
+
+inline bool remembers(const Skill& k, float x, float y) {
+	for (const Exit& e : k.exits)
+		if (std::fabs(e.x - x) < 60 && std::fabs(e.y - y) < 100)
+			return true;
+	return false;
+}
+
+// what the player is told (the Mind Kit: "In deep water they paddle."),
+// by staying up and stroke together
+inline const char* stageName(const Skill& k) {
+	const float s = (k.stayUp + k.stroke) / 2;
+	if (s <= 0 && k.wayOut <= 0)
+		return "have never been in";
+	return s < 0.2f ? "flounder" : s < 0.45f ? "paddle" : s < 0.75f ? "swim" : "swim strongly";
+}
+
+// what the skills do
+inline float paddlePace(const Skill& k) { return 0.35f + 0.65f * k.stroke; } // of PADDLE_SPEED
+inline float swimUpPush(const Skill& k) { return 0.4f + 0.6f * k.stroke; } // of SWIM_UP
+inline float reach(const Skill& k) { return 45 + (MOST_REACH - 45) * k.stroke; } // px above the surface it can climb to
+inline float sightAlong(const Skill& k) { return 120 + 480 * k.wayOut; } // px along the surface it notices a way out
+inline unsigned int endurance(const Skill& k) { return (unsigned int)(600 + 6000 * k.stayUp); } // ticks afloat before it tires
+// how far below the float line it rides: low, bobbing, and when tired lower
+// still (tired: ticks afloat; t: the world's tick, for the bob)
+inline float ridesLow(const Skill& k, unsigned int tired, unsigned int t) {
+	const float novice = 1 - k.stayUp;
+	float low = 12 * novice + 8 * novice * std::sin(t * 0.55f);
+	const unsigned int e = endurance(k);
+	if (tired > e)
+		low += std::min(45.0f, (tired - e) * 0.05f);
+	return low;
 }
 
 } // namespace SwimPhysics
