@@ -483,12 +483,9 @@ struct KnownEye {
 };
 static const KnownEye knownEyes[] = {
 	// a dark brown iris with only a line of the white's shading round it,
-	// which was read (lavender, or a pale blue), or the fur (a tan): the
-	// Brown Mouse males' and the White Haired Pixie females'
-	{"a00a", 64, 32, 150, 64, 34},
-	{"a01a", 80, 41, 150, 61, 33},
-	{"a03a", 92, 58, 150, 64, 49},
-	{"a05a", 92, 52, 150, 64, 49},
+	// which was read (a pale blue), or the fur (a tan): the White Haired
+	// Pixie females' (not the Brown Mouse males', whose thin lavender-blue
+	// ring round their dark iris is theirs and read: owner, 2026-12-15)
 	{"a40b", 48, 34, 150, 94, 51},
 	{"a41b", 52, 40, 150, 98, 55},
 	{"a43b", 64, 48, 150, 105, 55},
@@ -529,7 +526,7 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3], bool asDrawn = f
 		Color d = sc->headDrawnColour(Color{k->r, k->g, k->b, 255});
 		iris[0] = d.r, iris[1] = d.g, iris[2] = d.b;
 		// (a dark iris no lighter for it: the newborn's brighter colours
-		// made a Brown Mouse's brown a bright red, a Worker's maroon a
+		// made a White Haired Pixie's brown an orange, a Worker's maroon a
 		// scarlet, where their heads are drawn a dark red-brown)
 		const float own = std::max({k->r, k->g, k->b}), now = std::max({iris[0], iris[1], iris[2]});
 		if (own <= 150 && now > own)
