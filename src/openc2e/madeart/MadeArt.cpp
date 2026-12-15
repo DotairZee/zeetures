@@ -7,6 +7,7 @@
 #include "common/creaturesImage.h"
 #include "common/case_insensitive_filesystem.h"
 
+#include <array>
 #include <set>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_filesystem.h>
@@ -178,6 +179,24 @@ bool replacesGame(const std::string& name) {
 	for (const char* ext : {".s16", ".c16", ".png"})
 		if (fs::exists(getUserDataDir() / "Overrides" / "Images" / (name + ext), ec))
 			return false;
+	return true;
+}
+
+static std::map<std::string, std::array<uint8_t, 3>>& eyeColours() {
+	static std::map<std::string, std::array<uint8_t, 3>> r;
+	return r;
+}
+
+RegisterEyeColour::RegisterEyeColour(const std::string& name, uint8_t r, uint8_t g, uint8_t b) {
+	eyeColours()[lower(name)] = {r, g, b};
+}
+
+bool eyeColour(const std::string& name, uint8_t rgb[3]) {
+	auto it = eyeColours().find(lower(name));
+	if (it == eyeColours().end() || !replacesGame(it->first))
+		return false;
+	for (int i = 0; i < 3; i++)
+		rgb[i] = it->second[i];
 	return true;
 }
 

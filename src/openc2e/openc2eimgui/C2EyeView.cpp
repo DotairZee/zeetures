@@ -19,6 +19,7 @@
 #include "creatures/oldCreature.h"
 #include "creatures/SkeletalCreature.h"
 #include "fileformats/ImageUtils.h"
+#include "madeart/MadeArt.h"
 #include "Room.h"
 #include "historyManager.h"
 #include "common/Image.h"
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -256,9 +258,16 @@ struct EyeLook {
 // dark nor white, and its colour the most common hue in that ring (each
 // pixel counted by how vivid it is, the hues on either side half), so a
 // stray bit of fur or the lid's edge does not tint it. The lids are the
-// shut picture over the pupils. The picture is the one drawn (its age, a
-// newborn's brighter colours, a lightning scorch). False when the head has
-// no such pair of pictures, or no dark pupils in it.
+// shut picture over the pupils. The pictures are those found for its
+// breed, age and sex, as they are in the file; the colours read are then
+// taken through the colour steps the head is drawn with (a newborn's
+// brighter colours, the old's grey, wet, a lightning scorch, frost), so
+// the eye has the head's look. Read from the head as drawn, those steps
+// and the growth scaling changed which hue won: a newborn of the "mi"
+// pack read green, not yellow; soaked, frozen, scorched or scaled heads
+// of several breeds read the lid's or the fur's colour (2026-12-14). False
+// when the head has no such pair of pictures, or neither dark pupils nor a
+// colour particular to the eye in it.
 // a colour's hue, 0 to 6 (red, yellow, green, cyan, blue, magenta)
 static float hueOf(const Color& p) {
 	int hi = std::max({p.r, p.g, p.b}), lo = std::min({p.r, p.g, p.b}), chroma = hi - lo;
@@ -271,9 +280,11 @@ static float hueOf(const Color& p) {
 	return (float)(p.r - p.g) / chroma + 4.0f;
 }
 
-static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
+// (asDrawn, for the developer aid OPENC2E_EYE_AUDIT: read from the head
+// as drawn, as before 2026-12-14)
+static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) {
 	auto* sc = dynamic_cast<SkeletalCreature*>(c);
-	std::shared_ptr<creaturesImage> head = sc ? sc->headSprite() : nullptr;
+	std::shared_ptr<creaturesImage> head = !sc ? nullptr : asDrawn ? sc->headSprite() : sc->headSourceSprite();
 	if (!head || head->numframes() < 19)
 		return false;
 	const Image& open = head->getImageForFrame(8);
@@ -315,11 +326,13 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 		patches.push_back(std::move(patch));
 	}
 	std::sort(patches.begin(), patches.end(), [](auto& a, auto& b) { return a.size() > b.size(); });
-	if (patches.empty() || patches[0].size() < 4)
-		return false;
+	// none: the colour most particular to the eye anywhere in it, if one
+	// is (the Grouchy grendel's red slits: read only now and then from a
+	// picture scaled for its age, its kind's amber guess otherwise)
+	const bool noPupils = patches.empty() || patches[0].size() < 4;
 	float lidSum[3] = {0, 0, 0};
 	int lidN = 0;
-	for (size_t k = 0; k < patches.size() && k < 2; k++) {
+	for (size_t k = 0; !noPupils && k < patches.size() && k < 2; k++) {
 		if (patches[k].size() < std::max<size_t>(4, patches[0].size() / 3))
 			break;
 		for (int j : patches[k]) {
@@ -339,7 +352,7 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 		int hi = std::max({p.r, p.g, p.b}), lo = std::min({p.r, p.g, p.b}), chroma = hi - lo;
 		if (lo > 150 && chroma < 80)
 			continue; // the white of the eye
-		bool nearPupil = false;
+		bool nearPupil = noPupils;
 		int x = i % w, y = i / w;
 		for (int dy = -2; dy <= 2 && !nearPupil; dy++)
 			for (int dx = -2; dx <= 2 && !nearPupil; dx++)
@@ -371,28 +384,56 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3]) {
 		elsewhere[std::clamp((int)(hueOf(p) * 2.0f), 0, 11)] += chroma + 1.0f;
 	}
 	int best = 0;
-	float bestScore = -1;
+	float bestScore = -1, bestShare = 0;
 	for (int b = 0; b < 12; b++) {
 		float ring = weight[b] + 0.5f * (weight[(b + 11) % 12] + weight[(b + 1) % 12]);
 		float rest = elsewhere[b] + 0.5f * (elsewhere[(b + 11) % 12] + elsewhere[(b + 1) % 12]);
 		if (float score = ring > 0 ? ring * ring / (ring + rest) : 0; score > bestScore)
-			bestScore = score, best = b;
+			bestScore = score, best = b, bestShare = ring > 0 ? ring / (ring + rest) : 0;
 	}
+	if (noPupils && bestShare < 0.6f)
+		return false; // (most of it the head's colours: no eye to be read)
 	float total = 0, col[3] = {0, 0, 0};
 	for (int b : {(best + 11) % 12, best, (best + 1) % 12}) {
 		total += weight[b];
 		for (int k = 0; k < 3; k++)
 			col[k] += sum[b][k];
 	}
+	// (coloured as the head is drawn, above)
+	auto drawn = [&](float r, float g, float b, float out[3]) {
+		auto byte = [](float v) { return (uint8_t)std::clamp(v, 0.0f, 255.0f); };
+		Color d = Color{byte(r), byte(g), byte(b), 255};
+		if (!asDrawn)
+			d = sc->headDrawnColour(d);
+		out[0] = d.r, out[1] = d.g, out[2] = d.b;
+	};
 	// (a ring a few pixels wide is drawn shaded; the eye here is all iris,
-	// and drawn darker still at its rim: its colour lifted to be seen)
+	// and drawn darker still at its rim: its colour lifted to be seen;
+	// then coloured, so a scorched or soaked eye is darker, a newborn's
+	// brighter)
 	float most = std::max({col[0], col[1], col[2]}) / total;
 	float lift = most > 0 && most < 210.0f ? 210.0f / most : 1.0f;
-	for (int k = 0; k < 3; k++)
-		iris[k] = std::clamp(col[k] / total * lift, 0.0f, 255.0f);
+	drawn(col[0] / total * lift, col[1] / total * lift, col[2] / total * lift, iris);
 	if (lidN > 0)
-		for (int k = 0; k < 3; k++)
-			lid[k] = lidSum[k] / lidN;
+		drawn(lidSum[0] / lidN, lidSum[1] / lidN, lidSum[2] / lidN, lid);
+	return true;
+}
+
+// the eye's colours (readEyeColours), or for a head of Zeetures's own
+// that says what its eyes were painted (MadeArt::eyeColour: the female
+// ettin's glossy red, which has no dark pupil to read round; read, it gave
+// the lid's tan), that colour, lifted and coloured as a read one is
+static bool eyeColoursOf(Agent* c, float iris[3], float lid[3], bool asDrawn = false) {
+	const bool read = readEyeColours(c, iris, lid, asDrawn);
+	auto* sc = dynamic_cast<SkeletalCreature*>(c);
+	uint8_t painted[3];
+	if (asDrawn || !sc || !sc->headSourceSprite() || !MadeArt::eyeColour(sc->headSourceSprite()->getName(), painted))
+		return read;
+	float most = std::max({painted[0], painted[1], painted[2]});
+	float lift = most > 0 && most < 210.0f ? 210.0f / most : 1.0f;
+	auto byte = [](float v) { return (uint8_t)std::clamp(v, 0.0f, 255.0f); };
+	Color d = sc->headDrawnColour(Color{byte(painted[0] * lift), byte(painted[1] * lift), byte(painted[2] * lift), 255});
+	iris[0] = d.r, iris[1] = d.g, iris[2] = d.b;
 	return true;
 }
 
@@ -647,7 +688,65 @@ static void drawThroughEye(ImTextureID view, ImVec2 o, ImVec2 size, Agent* c, Cr
 	dl->PopClipRect();
 }
 
+// developer aid: OPENC2E_EYE_AUDIT=folder, once the world has run a
+// little (OPENC2E_EYE_AUDIT_TICK, 40 ticks), writes for every creature its
+// head looking out (frame 8) as found and as drawn, and with its eyes shut
+// as found (PPM), and a line in eyes.txt: the iris and lid read from the
+// head as drawn (before 2026-12-14) and as now
+static void eyeAudit() {
+	static bool done = false;
+	const char* dir = devenv("OPENC2E_EYE_AUDIT");
+	static const unsigned int at = devenv("OPENC2E_EYE_AUDIT_TICK") ? (unsigned int)atoi(devenv("OPENC2E_EYE_AUDIT_TICK")) : 40;
+	if (done || !dir || world.tickcount < at)
+		return;
+	done = true;
+	std::filesystem::create_directories(dir);
+	FILE* out = fopen((std::filesystem::path(dir) / "eyes.txt").string().c_str(), "w");
+	if (!out)
+		return;
+	auto ppm = [&](const Image& im, const std::string& name) {
+		FILE* f = fopen((std::filesystem::path(dir) / name).string().c_str(), "wb");
+		if (!f)
+			return;
+		fprintf(f, "P6\n%d %d\n255\n", im.width, im.height);
+		for (int y = 0; y < im.height; y++)
+			for (int x = 0; x < im.width; x++) {
+				Color p = ImageUtils::GetPixelColor(im, x, y);
+				bool solid = im.format == if_rgba32 ? p.a > 128 : (p.r | p.g | p.b) != 0;
+				unsigned char rgb[3] = {solid ? p.r : (uint8_t)255, solid ? p.g : (uint8_t)0, solid ? p.b : (uint8_t)255};
+				fwrite(rgb, 1, 3, f);
+			}
+		fclose(f);
+	};
+	int n = 0;
+	for (auto& a : world.agents) {
+		auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr;
+		Creature* cr = sc ? sc->getCreature() : nullptr;
+		if (!sc || !cr || !sc->headSprite() || sc->headSprite()->numframes() < 9)
+			continue;
+		n++;
+		float wasIris[3] = {0, 0, 0}, wasLid[3] = {0, 0, 0}, nowIris[3] = {0, 0, 0}, nowLid[3] = {0, 0, 0};
+		bool was = eyeColoursOf(a.get(), wasIris, wasLid, true);
+		bool now = eyeColoursOf(a.get(), nowIris, nowLid);
+		float pf[3];
+		pigmentOf(cr, pf);
+		std::string key = fmt::format("{:03d}", n);
+		ppm(sc->headSourceSprite()->getImageForFrame(8), key + "-found.ppm");
+		if (sc->headSourceSprite()->numframes() > 18)
+			ppm(sc->headSourceSprite()->getImageForFrame(18), key + "-found-shut.ppm");
+		ppm(sc->headSprite()->getImageForFrame(8), key + "-drawn.ppm");
+		fmt::print(out, "{} {} genus {} stage {} head {} ({}x{} as found, {}x{} drawn) was {} {:.0f},{:.0f},{:.0f} now {} {:.0f},{:.0f},{:.0f} pigment x{:.2f},{:.2f},{:.2f}\n",
+			key, world.history->findMoniker(AgentRef(a)), (int)a->genus, (int)cr->getStage(), sc->headSprite()->getName(),
+			sc->headSourceSprite()->getImageForFrame(8).width, sc->headSourceSprite()->getImageForFrame(8).height,
+			sc->headSprite()->getImageForFrame(8).width, sc->headSprite()->getImageForFrame(8).height,
+			was ? "read" : "guess", wasIris[0], wasIris[1], wasIris[2], now ? "read" : "guess", nowIris[0], nowIris[1], nowIris[2], pf[0], pf[1], pf[2]);
+	}
+	fclose(out);
+	fmt::print("* Eye audit: {} creatures, in {}\n", n, dir);
+}
+
 void DrawEyeView() {
+	eyeAudit();
 	// developer aid: OPENC2E_OPEN_EYE_VIEW=1 selects the first norn and
 	// opens this view (for headless snapshots); =2 a grendel, =3 an ettin
 	static bool test_opened = false;

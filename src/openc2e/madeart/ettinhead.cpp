@@ -286,6 +286,8 @@ std::vector<Rgba> femaleHead() {
 } // namespace
 
 static Register a60a("a60a", femaleHead, true);
+// (its eyes' red, the ramp's middle, for Creature's View)
+static RegisterEyeColour a60aEyes("a60a", uint8_t(EYE_RAMP[2][0]), uint8_t(EYE_RAMP[2][1]), uint8_t(EYE_RAMP[2][2]));
 static RegisterBodyData a60aAtt("a60a.att", [] { return gameFile("Body Data", "a20a.att"); });
 
 } // namespace MadeArt

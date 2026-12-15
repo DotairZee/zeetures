@@ -31,6 +31,9 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
+// the same, for one colour (0-255 each, not clamped)
+void MuteColour(float& r, float& g, float& b, float grey, float lift);
+void TingeColour(float& r, float& g, float& b, int tr, int tg, int tb, float amount);
 
 Color GetPixelColor(const Image& image, unsigned int x, unsigned int y);
 

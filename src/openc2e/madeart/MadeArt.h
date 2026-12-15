@@ -83,6 +83,15 @@ struct RegisterBodyData {
 	RegisterBodyData(const std::string& file, TextMaker maker);
 };
 
+// The iris colour a made head was painted with (the female ettin's red,
+// ettinhead.cpp), for Creature's View, which reads a creature's eye colour
+// from its head's pictures but cannot find these eyes: glossy, with no dark
+// pupil (2026-12-14). eyeColour is false unless the made head is in use.
+struct RegisterEyeColour {
+	RegisterEyeColour(const std::string& name, uint8_t r, uint8_t g, uint8_t b);
+};
+bool eyeColour(const std::string& name, uint8_t rgb[3]);
+
 // the made file to read for this body-data file name ("a60a.att"), written
 // on first use; empty if there is no recipe, it can't be made, or the player
 // has their own in Overrides/Body Data

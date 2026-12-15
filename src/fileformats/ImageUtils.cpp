@@ -129,6 +129,20 @@ Image Stipple(const Image& oldimage) {
 	return newimage;
 }
 
+void MuteColour(float& r, float& g, float& b, float grey, float lift) {
+	float l = 0.299f * r + 0.587f * g + 0.114f * b;
+	r += (l - r) * grey, g += (l - g) * grey, b += (l - b) * grey;
+	r += (255 - r) * lift, g += (255 - g) * lift, b += (255 - b) * lift;
+}
+
+void TingeColour(float& r, float& g, float& b, int tr, int tg, int tb, float amount) {
+	// the target colour at this pixel's lightness, mixed in
+	const float tl = std::max(1.0f, 0.299f * tr + 0.587f * tg + 0.114f * tb);
+	float l = 0.299f * r + 0.587f * g + 0.114f * b;
+	float k = l / tl;
+	r += (tr * k - r) * amount, g += (tg * k - g) * amount, b += (tb * k - b) * amount;
+}
+
 Image Mute(const Image& src, float grey, float lift) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;
@@ -139,11 +153,7 @@ Image Mute(const Image& src, float grey, float lift) {
 	const int bpp = rgba ? 4 : 2;
 	out.data = shared_array<uint8_t>(n * bpp);
 	std::memcpy(out.data.data(), src.data.data(), n * bpp);
-	auto mute = [&](float& r, float& g, float& b) {
-		float l = 0.299f * r + 0.587f * g + 0.114f * b;
-		r += (l - r) * grey, g += (l - g) * grey, b += (l - b) * grey;
-		r += (255 - r) * lift, g += (255 - g) * lift, b += (255 - b) * lift;
-	};
+	auto mute = [&](float& r, float& g, float& b) { MuteColour(r, g, b, grey, lift); };
 	for (size_t i = 0; i < n; i++) {
 		uint8_t* p = out.data.data() + i * bpp;
 		if (rgba) {
@@ -184,13 +194,7 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	const int bpp = rgba ? 4 : 2;
 	out.data = shared_array<uint8_t>(n * bpp);
 	std::memcpy(out.data.data(), src.data.data(), n * bpp);
-	const float tl = std::max(1.0f, 0.299f * tr + 0.587f * tg + 0.114f * tb);
-	auto tinge = [&](float& r, float& g, float& b) {
-		// the target colour at this pixel's lightness, mixed in
-		float l = 0.299f * r + 0.587f * g + 0.114f * b;
-		float k = l / tl;
-		r += (tr * k - r) * amount, g += (tg * k - g) * amount, b += (tb * k - b) * amount;
-	};
+	auto tinge = [&](float& r, float& g, float& b) { TingeColour(r, g, b, tr, tg, tb, amount); };
 	for (size_t i = 0; i < n; i++) {
 		uint8_t* p = out.data.data() + i * bpp;
 		if (rgba) {

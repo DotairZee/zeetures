@@ -59,6 +59,7 @@ bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
 #include "caosValue.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
+#include "fileformats/ImageUtils.h"
 #include "common/io/FileReader.h"
 #include "common/io/IOException.h"
 #include "common/throw_ifnot.h"
@@ -760,6 +761,24 @@ void SkeletalCreature::skeletonInit() {
 		}
 
 		images[i] = tintBodySprite(images[i]);
+		// the colour steps below, on its picture and, for the head, kept
+		// (headDrawnColour): Creature's View reads the eye from the
+		// picture as found and colours what it read by these, so a tint
+		// colours the eye but never decides which pixels are the eye
+		if (i == 1) {
+			headSource = images[i];
+			headSteps.clear();
+		}
+		auto mute = [&](float grey, float lift) {
+			images[i] = world.gallery->muted(images[i], grey, lift);
+			if (i == 1)
+				headSteps.push_back({false, grey, lift, 0, 0});
+		};
+		auto tinge = [&](int r, int g, int b, float amount) {
+			images[i] = world.gallery->tinged(images[i], r, g, b, amount);
+			if (i == 1)
+				headSteps.push_back({true, amount, (float)r, (float)g, (float)b});
+		};
 
 		// a breed drawn at one age only, scaled to the life stage: the
 		// pictures and every joint point together, so the parts still meet
@@ -776,7 +795,7 @@ void SkeletalCreature::skeletonInit() {
 		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))
-			images[i] = world.gallery->muted(images[i], grey, lift);
+			mute(grey, lift);
 		// An old creature of a breed with no old-age pictures (the C1 norns
 		// Brown Mouse, White Haired Pixie, Horse; Kai) shows its younger
 		// pictures, scaled: they get a lighter version of the senile grey,
@@ -796,9 +815,9 @@ void SkeletalCreature::skeletonInit() {
 			return t;
 		}();
 		if (c1Gray)
-			images[i] = world.gallery->muted(images[i], 0.55f, 0.08f);
+			mute(0.55f, 0.08f);
 		else if (oldWithoutArt && oldTint[0] > 0.0f)
-			images[i] = world.gallery->muted(images[i], oldTint[0], oldTint[1]);
+			mute(oldTint[0], oldTint[1]);
 		// Babies are drawn more vivid (owner, 2026-11-14: babies "more
 		// vibrant"; chose +100% of the options shown, "subtlety is not
 		// needed"): their pictures' colours are pushed away from grey by
@@ -810,25 +829,25 @@ void SkeletalCreature::skeletonInit() {
 			return e ? (float)atof(e) : 1.0f;
 		}();
 		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
-			images[i] = world.gallery->muted(images[i], -babyVivid, 0.0f);
+			mute(-babyVivid, 0.0f);
 		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 		// while, glowing (pale and shining) for a night, or Frankenstein's
 		// creature's grey-green pallor. (The gallery's colour tint fills C2
 		// pictures' see-through parts with black; muting and tingeing keep them.)
 		if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
-			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 120, 80, 45, 0.55f), 0.1f, -0.3f);
+			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f);
 		else if (look == Lightning::GLOWING)
-			images[i] = world.gallery->tinged(world.gallery->muted(images[i], 0.25f, 0.55f), 255, 245, 190, 0.35f);
+			mute(0.25f, 0.55f), tinge(255, 245, 190, 0.35f);
 		else if (look == Lightning::PALLID)
-			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 110, 160, 105, 0.7f), 0.15f, 0.0f);
+			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f);
 		// wet (WeatherCreatures.cpp: rain, or water): darker, a little
 		// richer, as soaked fur and skin are, until it dries
 		if (int wet = Weather::wetLook(this); wet > 0)
-			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 24, 22, 30, 0.14f * wet), -0.08f * wet, 0.0f);
+			tinge(24, 22, 30, 0.14f * wet), mute(-0.08f * wet, 0.0f);
 		// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
 		// paler, fading after it is let out (owner, 2026-12-10)
 		if (float k = Experiments::frost(this); k > 0)
-			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 140, 228, 255, 0.62f * k), 0.25f * k, 0.12f * k);
+			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k);
 	}
 }
 
@@ -850,6 +869,18 @@ void SetNewbornsVivid(bool on) {
 		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
 			if (sc->getCreature() && sc->getCreature()->getStage() == 0)
 				sc->skeletonInit();
+}
+
+Color SkeletalCreature::headDrawnColour(Color c) const {
+	float r = c.r, g = c.g, b = c.b;
+	for (const HeadStep& s : headSteps) {
+		if (s.tinge)
+			ImageUtils::TingeColour(r, g, b, (int)s.b, (int)s.c, (int)s.d, s.a);
+		else
+			ImageUtils::MuteColour(r, g, b, s.a, s.b);
+	}
+	auto byte = [](float v) { return (uint8_t)std::clamp(v, 0.0f, 255.0f); };
+	return Color{byte(r), byte(g), byte(b), c.a};
 }
 
 std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr<creaturesImage> s) {

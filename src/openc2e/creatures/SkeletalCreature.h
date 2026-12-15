@@ -21,11 +21,13 @@
 
 #include "AnimatablePart.h"
 #include "CreatureAgent.h"
+#include "common/Color.h"
 #include "fileformats/attFile.h"
 #include "fileformats/genomeFile.h"
 
 #include <cassert>
 #include <memory>
+#include <vector>
 
 class creaturesImage;
 
@@ -69,6 +71,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	std::shared_ptr<creaturesImage> images[17];
 	float partk[17] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; // each part's growth scale (stage growth)
 	bool oldWithoutArt = false; // old, and its breed has no old-age pictures (a lighter grey; skeletonInit)
+	std::shared_ptr<creaturesImage> headSource; // (headSourceSprite)
+	struct HeadStep {
+		bool tinge; // a tinge (amount a toward colour b, c, d), else muted (grey a, lift b)
+		float a, b, c, d;
+	};
+	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order
 	attFile att[17];
 
 	int width, height, adjustx, adjusty;
@@ -256,6 +264,13 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// its head's pictures (part a, slot 1; frame 8 faces the viewer), for a thought
 	// bubble's picture of it
 	std::shared_ptr<creaturesImage> headSprite() { return images[1]; }
+	// the head's pictures as found for its breed, age and sex (before the
+	// growth scaling and the colour steps headSprite has: newborn vivid,
+	// old and senile greys, wet, lightning, frost), and one colour taken
+	// through those colour steps, as the head is drawn (Creature's View:
+	// the eye is read from the first, its colours shown as the second)
+	std::shared_ptr<creaturesImage> headSourceSprite() { return headSource ? headSource : images[1]; }
+	Color headDrawnColour(Color c) const;
 	// the push hand: slide along the ground for a few ticks (dir 1 east,
 	// -1 west), fast at first, easing off; walls and floors as for walking
 	void shove(int dir) {
