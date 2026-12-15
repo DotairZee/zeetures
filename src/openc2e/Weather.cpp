@@ -3817,6 +3817,13 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	// move them, and draw them
 	const Color rainCol = sp == TORRENTIAL ? Color{188, 198, 220, 255} : Color{208, 216, 232, 255};
 	const Color dustCol = {214, 196, 150, 255};
+	// (the ones gone are replaced after this loop, to move from the next
+	// frame: replaced in it, each moved at once by the whole frame's step,
+	// and with the sea's surface just under the top of the view each new
+	// drop landed in its first move, for ever, and the game hung; seen with
+	// the camera under the sea, in rain, at OPENC2E_FAST's long steps,
+	// 2026-12-15)
+	std::vector<std::pair<uint8_t, bool>> replace;
 	for (size_t i = 0; i < s_parts.size();) {
 		Particle& p = s_parts[i];
 		p.phase += sec * 2.0f;
@@ -3861,7 +3868,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			s_parts.pop_back();
 			// one the view moved away from comes back anywhere in the new
 			// view, already falling or blowing; one that landed, from above
-			spawn(k, left);
+			replace.push_back({k, left});
 			continue;
 		}
 		auto [sx, sy] = toScreen(p.x, p.y);
@@ -3892,6 +3899,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		(void)ox;
 		i++;
 	}
+	for (auto [k, anywhere] : replace)
+		spawn(k, anywhere);
 	// splashes (rain) and hailstones lying a while
 	for (size_t i = 0; i < s_splashes.size();) {
 		Splash& s = s_splashes[i];
