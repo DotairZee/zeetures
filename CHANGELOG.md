@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1265 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1266 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 15 December 2026
+- [Unreleased](#unreleased): 3 commits, 15 December 2026
 - [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
@@ -198,6 +198,20 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Typing bubble no longer vanishes mid-word
+
+[`154b9686`](https://github.com/DotairZee/zeetures/commit/154b96866fbc34574a5b41dfa0261a4c750d1fe9)
+
+A tester's report: the hand's typing bubble sometimes went away part-way
+through a word, the rest of the line going into a new bubble, at least
+once every session. The Bubble's timeout was never set for the typing
+bubble (only speech bubbles were given one), so it started with whatever
+the memory held and Bubble::tick killed it when that count ran out. In a
+copy of Home, 30 of 60 typing bubbles began with a leftover count (6 at 4
+ticks, one at 49, others in the hundreds or billions); with the timeout
+(and leftside) set in the constructor, all 60 begin at 0 and a typing
+bubble lasts until Return, Backspace to empty, or lost focus.
 
 #### Cryolab's view follows its cabinet; creatures can press the memorial stone
 
