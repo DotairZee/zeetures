@@ -512,3 +512,24 @@ replace setv velx ov50
 scrp 2 19 8 6
 find setv ov50 -2 endi tick 1
 replace setv ov50 -2 endi setv velx ov50 tick 20
+
+* "Stay" on the verb computer (3 3 1; Caitlin, 2026-12-14: in the word list,
+* but no machine taught it). The computer gains an 18th word: the word list
+* (verb-computer-stay.cos) adds "stay" after "why", its scripts step on to it
+* and round from it, and its picture (frames 88 to 91, made from the game's
+* own acmp.s16 by madeart/verb_computer_stay.cpp) shows for it.
+scrp 3 3 1 1
+find doif from ne pntr addv obv0 1 doif obv0 gt 16
+replace doif from ne pntr addv obv0 1 doif obv0 gt 17
+
+scrp 3 3 1 1
+find doif var0 gt 45 addv obv0 1 doif obv0 gt 16 setv obv0 0 endi else doif obv0 eq 0 setv obv0 16
+replace doif var0 gt 45 addv obv0 1 doif obv0 gt 17 setv obv0 0 endi else doif obv0 eq 0 setv obv0 17
+
+scrp 3 3 1 1
+find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
+replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0
+
+scrp 3 3 1 2
+find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
+replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0

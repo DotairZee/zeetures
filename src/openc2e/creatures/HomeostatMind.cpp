@@ -341,6 +341,15 @@ struct Params {
 	// 2026-12-04: "far more suggestible", as a young animal to a parent)
 	float imprintObey = 1.75f;
 	int heardTicks = 24; // about 10 s
+	// "stay" (verb 0; Caitlin, 2026-12-14: in the word list but never
+	// taught, and meaning nothing): stand still where it is, watching what
+	// it watches (C2's quiescent action, decision 0), for about 16 s at
+	// full pull for most of it, done over and over rather than once. No
+	// genome has an instinct for it, so each creature has one as strong
+	// as its own obedience to the other verbs (applyInstinct), praised and
+	// slapped as they are; one with no obedience instincts ignores it.
+	int stayTicks = 40;
+	float stayObey = 2.0f; // its pull, against obey's
 	int praiseTicks = 30;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
 	// "then eat food"): a line from the hand that answers a need it has just
@@ -2709,6 +2718,7 @@ class HomeostatMind : public CreatureMind {
 		float effect() const { return (value * weight + approvalSum) / (weight + tries); }
 	};
 	std::vector<Nudge> nudges;
+	static inline const std::string kOurStay = "zeetures:stay"; // ("stay": Params::stayTicks)
 	std::map<std::string, std::pair<int, float>> savedNudges; // signature -> tries, approval (until the gene is read again)
 	std::vector<size_t> episodeNudges; // the nudges whose situation held when this episode began
 	float episodeApprovalStart = 0;
@@ -2828,17 +2838,22 @@ class HomeostatMind : public CreatureMind {
 	// the action a heard verb names, for this decision (the walks the world
 	// lends go for left and right, its sleep for rest)
 	static int wordOf(int decision) { return decision == 26 ? 10 : decision == 27 ? 11 : decision == 25 ? 9 : decision; }
+	static constexpr int STAY_VERB = 0;
+	static bool isStay(const Nudge& n) { return n.verbs.size() == 1 && n.verbs[0] == STAY_VERB; }
+	// how long what was heard holds (mind ticks): "stay" longer
+	int heardSpan(const MindPerception& p) const { return p.heardVerb == STAY_VERB ? prm.stayTicks : prm.heardTicks; }
 	bool nudgeHolds(const Nudge& n, const MindPerception& p, int category, int decision) const {
 		if (!n.verbs.empty() || !n.nouns.empty()) {
-			if (p.heardAge < 0 || p.heardAge >= prm.heardTicks)
+			if (p.heardAge < 0 || p.heardAge >= heardSpan(p))
 				return false;
 			if (!n.verbs.empty() && std::find(n.verbs.begin(), n.verbs.end(), p.heardVerb) == n.verbs.end())
 				return false;
 			if (!n.nouns.empty() && std::find(n.nouns.begin(), n.nouns.end(), p.heardNoun) == n.nouns.end())
 				return false;
 			// to the thing named; "come" with none named, to the hand; nothing
-			// else is done to the hand unasked
-			if (category >= 0) {
+			// else is done to the hand unasked ("stay": still, watching
+			// whatever it watches, the hand too)
+			if (category >= 0 && !isStay(n)) {
 				const int meant = p.heardNoun >= 0 ? p.heardNoun : p.heardVerb == 4 ? 1 : -1;
 				if (meant >= 0 ? category != meant : category == 1)
 					return false;
@@ -3457,8 +3472,9 @@ class HomeostatMind : public CreatureMind {
 				if (nudgeHolds(n, p, category, decision)) {
 					if (n.verbs.empty() && n.nouns.empty())
 						c.score += prm.innateNudge * n.effect();
-					else // told to: fading, and by its temper and sociability
-						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
+					else // told to: fading, and by its temper and sociability ("stay": kept
+						// up, fading only in its last quarter)
+						c.score += prm.obey * n.effect() * (isStay(n) ? prm.stayObey * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / prm.stayTicks)) : (1.0f - (float)p.heardAge / prm.heardTicks) * (heardDone > 0 ? 0.25f : 1.0f)) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
 								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
 			// called: to look at what it was called to
@@ -6301,6 +6317,9 @@ class HomeostatMind : public CreatureMind {
 				n.approvalSum = it->second.second;
 				savedNudges.erase(it);
 			}
+			// (a genome's own "stay" takes the place of ours)
+			if (isStay(n))
+				nudges.erase(std::remove_if(nudges.begin(), nudges.end(), [](const Nudge& o) { return o.signature == kOurStay; }), nudges.end());
 			nudges.push_back(n);
 			activeInstincts++;
 			MIND_LOG("[homeostat] creature {} instinct: {} nudged {}{}{} (strength {:.2f}, weight {:.1f})\n", p.creatureId, actionName(inst.decision),
@@ -6308,6 +6327,24 @@ class HomeostatMind : public CreatureMind {
 				[&] { std::string w; for (int c : categories) w += fmt::format(" seeing {}", c); return w; }(),
 				[&] { std::string w; for (int s : senses) w += fmt::format(" when sense {}", s); return w; }(),
 				inst.strength, n.weight);
+			// its first obedience instinct (heard verb k: do k, rewarded)
+			// brings "stay" with it at the same strength (Params::stayTicks)
+			if (inst.reward && verbs.size() == 1 && verbs[0] > STAY_VERB && verbs[0] <= 13 && wordOf(inst.decision) == verbs[0] && nouns.empty() && categories.empty() && senses.empty() &&
+				std::none_of(nudges.begin(), nudges.end(), [](const Nudge& o) { return isStay(o); })) {
+				Nudge stay;
+				stay.signature = kOurStay;
+				stay.decision = 0;
+				stay.verbs = {STAY_VERB};
+				stay.value = n.value;
+				stay.weight = n.weight;
+				if (auto it = savedNudges.find(kOurStay); it != savedNudges.end()) {
+					stay.tries = it->second.first;
+					stay.approvalSum = it->second.second;
+					savedNudges.erase(it);
+				}
+				nudges.push_back(stay);
+				MIND_LOG("[homeostat] creature {} instinct: stay when told (strength {:.2f}, as its obedience)\n", p.creatureId, inst.strength);
+			}
 			return;
 		}
 		std::array<float, NUM_DRIVES> delta{};

@@ -339,6 +339,7 @@ Each hearing makes a word more familiar, until it is known. One hearing only tak
 
 - **Teaching machines and laptops:** a press says the word twice. Three or four presses, a little apart, teach it to a child, adolescent, youth, or adult looking at the screen or standing close. Babies need more. Others in earshot learn it more slowly. Children and adolescents come back to a teaching machine by themselves while it still teaches them new words, the slow to learn as much as the quick; once they know its words, it is just another toy.
 - **Doozers,** the little critters that hop about Albia: push one, or click it, and it says the name of a thing or a kind of creature three times. Creatures close to it learn the word as from a teaching machine. Creatures set them off by themselves, too, playing with them.
+- **The verb computer** teaches the verbs, "yes," "no," "look," "what," and "why," eighteen words in all.
 - **Choosing a word:** right-click the verb computer or the feelings computer for a list of its words, and click one: the computer turns to it, shows it, and says it. A tick marks the words the selected creature knows, and a dot the ones they are learning.
 - **The laptop:** click it to open it; it says a word as it opens and stays open. Click it again to shut it. Right-click picks it up, open or shut.
 - **The hand:** as above when they are looking at what you name, or, from childhood, when the hand holds or points at it. A word is taken to be the hand's only when the creature is looking at the hand. Overheard, or with nothing to look at, it takes longer.
@@ -351,6 +352,8 @@ The [[Mind Kit]]'s Words page lists what the selected creature knows, and what t
 ### Telling them what to do
 
 The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right, eat,** and **hit**. Use one alone, or with the name of a thing: "push toy," "get food," "come." On its own, "come" means to the hand.
+
+**"Stay"** asks a creature to stand still where they are for about fifteen seconds, watching what they were watching (you, if they turned to look). Every creature that follows the other verbs follows "stay" just as readily, and a tickle or a slap teaches it as with the rest. A strong need (pain, fear, hunger) still pulls them away. The verb computer teaches it, as its last word.
 
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 

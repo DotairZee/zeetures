@@ -1,0 +1,9 @@
+* "Stay" on the verb computer (openc2e Creatures 2 project; Caitlin,
+* 2026-12-14: "stay" was in the word list, but no machine taught it).
+* any world: it changes the computer by kind, not Eden's map.
+* The computer (3 3 1) held 17 verbs, loaded once when the world was made
+* (BBD: VOCB); "stay" (word 0) goes after them as its 18th. Safe to repeat.
+* Its scripts and its picture: script-patches.txt.
+enum 3 3 1
+  bbd: vocb 17 0 1
+next
