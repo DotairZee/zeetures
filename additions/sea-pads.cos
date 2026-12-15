@@ -109,6 +109,7 @@ scrp 2 1 163 9
   untl var5 ge 28
   setv vely 1
   setv ov95 0
+  achv [splashdown]
   targ ownr
   kill ownr
 endm

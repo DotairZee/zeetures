@@ -86,7 +86,7 @@ static bool s_show_standard = true;
 static bool s_show_pointer = true;
 static bool s_show_applets = true;
 static bool s_show_favorites = true;
-static bool s_show_special = true; // (its band is drawn only once the Cryolab is unlocked)
+static bool s_show_special = true; // (the Achievements Kit's medal, then the Cryolab's snowflake once unlocked)
 
 static bool readFlag(const char* key, bool def) {
 	std::string v = readPlayerSetting(key);
@@ -643,7 +643,7 @@ static bool s_set_aside_was_paused = false;
 				writeFlag("toolbar-applets", s_show_applets);
 			if (ImGui::MenuItem("Favourites", nullptr, &s_show_favorites))
 				writeFlag("toolbar-favourites", s_show_favorites);
-			if (IsCryolabUnlocked() && ImGui::MenuItem("Special", nullptr, &s_show_special))
+			if (ImGui::MenuItem("Special", nullptr, &s_show_special))
 				writeFlag("toolbar-special", s_show_special);
 			ImGui::EndMenu();
 		}
@@ -740,8 +740,10 @@ static bool s_set_aside_was_paused = false;
 			OpenC2Kit("chronicles");
 		if (ImGui::MenuItem("Ecology Kit", nullptr, false, IsC2KitAvailable("ecology")))
 			OpenC2Kit("ecology");
+		ImGui::Separator();
+		if (ImGui::MenuItem("Achievements Kit", nullptr, false, IsC2KitAvailable("achievements")))
+			OpenC2Kit("achievements");
 		if (IsCryolabUnlocked()) {
-			ImGui::Separator();
 			if (ImGui::MenuItem("Cryolab", nullptr, false, IsC2KitAvailable("cryolab")))
 				OpenC2Kit("cryolab");
 		}
@@ -1214,8 +1216,10 @@ static bool s_set_aside_was_paused = false;
 // is kept in settings.txt ("toolbar-layout", rows split by ';', bands by
 // ','). Bands hidden under View > Toolbars keep their places. The Cryolab's
 // snowflake is a band of its own, Special, after the Applets (owner, 2026-12-12: "part
-// of its own set that is movable independent of other toolkits"), drawn once
-// the Cryolab is unlocked in the world (owner: the band named "Special").
+// of its own set that is movable independent of other toolkits"; the band
+// named "Special"). Since 2026-12-14 the band is always there, led by the
+// Achievements Kit's medal; the snowflake joins it once the Cryolab is
+// unlocked in the world.
 enum { BAND_STANDARD, BAND_POINTER, BAND_APPLETS, BAND_FAVOURITES, BAND_SPECIAL, BAND_COUNT };
 static const char* const BAND_KEYS[BAND_COUNT] = {"standard", "pointer", "applets", "favourites", "special"};
 static const char* const BAND_NAMES[BAND_COUNT] = {"Standard", "Pointer", "Applets", "Favourites", "Special"};
@@ -1231,7 +1235,7 @@ static bool BandShown(int b) {
 		case BAND_STANDARD: return s_show_standard;
 		case BAND_POINTER: return s_show_pointer;
 		case BAND_APPLETS: return s_show_applets;
-		case BAND_SPECIAL: return s_show_special && IsCryolabUnlocked();
+		case BAND_SPECIAL: return s_show_special;
 		default: return s_show_favorites;
 	}
 }
@@ -1834,11 +1838,21 @@ void DrawC2Toolbar() {
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
 		};
-		// the Special band (BandShown: once it is unlocked in this world):
-		// its snowflake, ringed for a while when it first unlocks, and usable
-		// only while a creature is frozen
+		// the Special band: the Achievements Kit's medal (owner, 2026-12-14:
+		// "the first of the kit grouping that the Cryolab, when unlocked,
+		// appears on"), then, once the Cryolab is unlocked in this world, its
+		// snowflake, ringed for a while when it first unlocks, and usable only
+		// while a creature is frozen
 		auto bandSpecial = [&] {
 		{
+			Texture medal = AchievementsIcon();
+			bool clicked = medal ? ToolButton(TextureRect{medal, 0, 0, 22, 21}, IsC2KitAvailable("achievements"), "Achievements") : ImGui::Button("Achievements");
+			if (clicked)
+				ToggleC2Kit("achievements");
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				ImGuiUtils::SetTooltip("Achievements Kit: what this world, and you in every world, have achieved");
+		}
+		if (IsCryolabUnlocked()) {
 			Texture snow = CryolabIcon();
 			bool can = IsC2KitAvailable("cryolab");
 			bool clicked = snow ? ToolButton(TextureRect{snow, 0, 0, 22, 21}, can, "Cryolab") : ImGui::Button("Cryolab");
@@ -2826,10 +2840,8 @@ static void DrawPreferences() {
 			PrefCheck("Applets", s_show_applets, "toolbar-applets");
 			ImGui::SameLine(0, 18);
 			PrefCheck("Favourites", s_show_favorites, "toolbar-favourites");
-			if (IsCryolabUnlocked()) {
-				ImGui::SameLine(0, 18);
-				PrefCheck("Special", s_show_special, "toolbar-special");
-			}
+			ImGui::SameLine(0, 18);
+			PrefCheck("Special", s_show_special, "toolbar-special");
 			PrefCheck("Text labels under the buttons", s_text_labels, "text-labels");
 			// the tip of the day at launch (TipOfTheDay.h; owner, 2026-12-03)
 			ImGui::SeparatorText("Tips");

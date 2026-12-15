@@ -21,6 +21,7 @@
 #include "common/devenv.h"
 #include <set>
 #include "Agent.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #ifndef _WIN32
 #include <dlfcn.h>
@@ -501,6 +502,10 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 			// C2: our bushes' rotten fruit may make its eater ill
 			if (event == 12 && engine.version == 2 && family == 2 && genus == 25 && species == 149 && dynamic_cast<CreatureAgent*>(from))
 				Disease::ateRotten(from);
+			// (what a creature ate, for achievements: from the hand, rotten,
+			// a barrel cactus's fruit, a medicine)
+			if (event == 12 && engine.version == 2 && family == 2 && dynamic_cast<CreatureAgent*>(from))
+				Achievements::ate(this, from);
 			lastScript = event;
 			zotstack();
 			vm->setVariables(one, two);

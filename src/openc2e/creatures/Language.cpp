@@ -1,4 +1,5 @@
 #include "Language.h"
+#include "creatures/Achievements.h"
 #include "creatures/Dreams.h"
 
 #include "Agent.h"
@@ -844,6 +845,8 @@ void hearItemName(oldCreature* c, const std::string& word, unsigned int type, in
 	// what the word meant before, and the thing's other names, grow fainter
 	// (the young keep to one name, as with names of their own)
 	strengthenItemName(c->itemNames, word, type, more, stage <= 2 ? more : more / 2, mostNames);
+	if (!knew && itemNameMeans(c, word) == type && amount == HEAR_HAND) // (a name you taught it: What's My Name?)
+		Achievements::note("whats_my_name", world.history->findMoniker(c->getGenome()), word);
 	if (!knew && itemNameMeans(c, word) == type && watching())
 		fmt::print("* LEARNS \"{}\" for one kind of {}: {}\n", word, listWord(Language::wordOfKind(std::max(0, kindOfType(type)))), world.history->findMoniker(c->getGenome()));
 }

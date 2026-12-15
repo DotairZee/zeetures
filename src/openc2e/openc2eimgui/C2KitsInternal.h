@@ -32,6 +32,9 @@ void DrawGraveyardKit();
 void DrawMindKit(); // MindKit.cpp
 void DrawEcologyKit(); // EcologyKit.cpp
 void DrawCryolabKit(); // CryolabKit.cpp
+void DrawAchievementsKit(); // AchievementsKit.cpp
+void SetUpAchievements(); // (the kit's opener and the chime: once)
+void TickAchievementChime(); // each frame
 void EcologyKitTick(); // records the Monitor's pinned rooms, whatever is open
 void OpenGraveyardAt(const std::string& moniker); // the Graveyard Kit at that creature's stone
 void OpenFamilyOf(const std::string& moniker); // the Owner's Kit's Family page for that creature, living or dead

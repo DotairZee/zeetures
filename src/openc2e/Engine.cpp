@@ -38,6 +38,7 @@
 #include <SDL3/SDL_keyboard.h>
 
 #include "Blackboard.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include "creatures/Assimilation.h"
@@ -4157,6 +4158,7 @@ bool Engine::initialSetup() {
 		Exposure::reset();
 		Lightning::reset();
 		Experiments::reset();
+		Achievements::reset();
 		Hive::reset();
 		Weather::reset();
 		BrainOrgan::reset();
@@ -4165,6 +4167,8 @@ bool Engine::initialSetup() {
 		HandMovable::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
+		// (a world with no save of ours, played in Creatures 2: Welcome Back)
+		Achievements::setFromCreatures2(!WorldSave::HasSavedState(currentworlddir) && world.worldtickcount > 0);
 		try {
 			WorldSave::LoadWorldState(currentworlddir);
 			WorldSave::SetAsideIncompleteSave(currentworlddir);
@@ -4259,6 +4263,7 @@ bool Engine::initialSetup() {
 		// those marked "* any world" in their opening comment; its own
 		// folder's additions (below) run anyway.
 		bool edenMap = worldStartedFromEden(currentworlddir);
+		Achievements::setEdenMap(edenMap);
 		for (auto& s : Additions::scripts()) {
 			if (s.text.find_first_not_of(" \t\r\n") == std::string::npos)
 				continue;
@@ -4305,8 +4310,10 @@ bool Engine::initialSetup() {
 		HandMovable::afterAdditions();
 	// the Cryolab's unlock: the cabinet and its counter made anew just now,
 	// and a world new to it has its splices counted (Experiments.h)
-	if (version == 2 && !currentworlddir.empty())
+	if (version == 2 && !currentworlddir.empty()) {
 		Experiments::afterLoad();
+		Achievements::afterLoad(); // (a world new to them: its records credited)
+	}
 
 	applyScriptPatches(false);
 

@@ -258,6 +258,7 @@ scrp 3 2 151 9
         setv var1 posl addv var1 posr divv var1 2
         doif var1 ge 690 doif var1 le 800 doif posb ge 1330 doif posb le 1445
           setv velx 14 setv vely -5 setv ov94 1
+          achv [through_the_lock]
         endi endi endi endi
       next
     endi

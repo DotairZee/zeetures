@@ -50,6 +50,7 @@ scrp 2 3 254 1
   targ from
   doif fmly eq 4
     stim writ targ 30 255 0 0 42 80 0 0 0 0 0 0
+    achv [moments_peace]
     setv var9 1
   endi
   targ ownr

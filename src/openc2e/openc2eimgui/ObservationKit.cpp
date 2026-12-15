@@ -6,6 +6,7 @@
 // note pops up over the world when one goes off.
 
 #include "C2EyeView.h"
+#include "creatures/Achievements.h"
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
 #include "Agent.h"
@@ -654,6 +655,7 @@ void KitAlarmsTick() {
 			bool& tripped = al.tripped[a.get()];
 			if (cond && !tripped) {
 				tripped = true;
+				Achievements::note("keeping_watch", world.history->findMoniker(AgentRef(a.get())));
 				AlarmEvent e;
 				e.text = fmt::format("{}: {} {} {} ({})", name, chemName(al.chem), al.above ? "above" : "below", al.level, v);
 				e.when = KitDateText(world.worldtickcount);

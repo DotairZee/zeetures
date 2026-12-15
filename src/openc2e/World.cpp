@@ -27,6 +27,7 @@
 #include "Blackboard.h"
 #include "CallButton.h"
 #include "creatures/BrainOrgan.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include "creatures/Lightning.h"
@@ -520,6 +521,7 @@ void World::tick() {
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
 		Experiments::tick(); // (the Cryolab's unlock)
+		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
 		BrainOrgan::tick();

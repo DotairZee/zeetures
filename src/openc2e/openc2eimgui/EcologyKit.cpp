@@ -19,6 +19,7 @@
 // world file's values unless a script sets them. Scents include food smell.
 
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "C2Kits.h"
 #include "common/devenv.h"
 #include "C2ToolBar.h"
@@ -956,6 +957,7 @@ static struct {
 static void analyseObject(Agent* a) {
 	if (!a)
 		return;
+	Achievements::note("soil_scientist");
 	s_choosing = false;
 	PointerAgent::pickNext = nullptr;
 	s_analysed = a;

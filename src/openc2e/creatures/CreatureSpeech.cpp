@@ -18,6 +18,7 @@
 
 #include "CreatureSpeech.h"
 #include "HandWave.h"
+#include "creatures/Achievements.h"
 #include "creatures/Kinds.h"
 #include "BrainOrgan.h"
 #include "Lightning.h"
@@ -1008,6 +1009,8 @@ void hearOwnName(oldCreature* c, const std::string& word, int category, int amou
 			c->ownNames.erase(least);
 	}
 	if (!knew && ownNameMeans(c, word) == category) {
+		if (amount == HEAR_HAND) // (a name you taught it: What's My Name?)
+			Achievements::note("whats_my_name", world.history->findMoniker(c->getGenome()), word);
 		if (wordsKnown(c) == 0 && ownNamesKnown(c) == 1)
 			world.history->tell(world.history->findMoniker(c->getGenome()), storyEntry::firstWord, "", word);
 		if (watching())
@@ -2117,6 +2120,15 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 				if (agrees) {
 					Language::agreed(c, word, category);
 					Language::agreed(self, word, category);
+					// three or more living creatures call it so: a colony's
+					// own word (Achievements: A Word of Their Own)
+					int sayIt = 0;
+					for (auto& a : world.agents)
+						if (oldCreature* o = a && !a->isDying() ? creatureOf(a.get()) : nullptr)
+							if (ownNameFor(o, category) == word && ++sayIt >= 3)
+								break;
+					if (sayIt >= 3)
+						Achievements::note("word_of_their_own", world.history->findMoniker(c->getGenome()), word);
 				}
 			}
 		}

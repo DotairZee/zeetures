@@ -18,6 +18,7 @@
  */
 
 #include "PointerAgent.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "common/devenv.h"
 #include "openc2eimgui/WordPicker.h"
@@ -33,6 +34,7 @@
 #include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
+#include "historyManager.h"
 #include "caosVM.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
@@ -272,6 +274,7 @@ void PointerAgent::drop(AgentRef a) {
 				if (overlap) {
 					food->queueScript(12, AgentRef(other));
 					fmt::print("* Hand-fed {} to an unconscious creature\n", food->identify());
+					Achievements::note("hand_to_mouth", world.history->findMoniker(AgentRef(other)));
 					break;
 				}
 			}

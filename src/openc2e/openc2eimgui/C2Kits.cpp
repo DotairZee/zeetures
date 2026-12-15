@@ -1,4 +1,5 @@
 #include "C2Kits.h"
+#include "creatures/Achievements.h"
 #include "fileformats/pngImage.h"
 #include "common/io/SpanReader.h"
 #include "EmbeddedFiles.h"
@@ -87,6 +88,8 @@ static const KitDef s_kits[] = {
 	{"ecology", "Ecology Kit", "Ecology", 1, DrawEcologyKit},
 	// (its own snowflake, not one of the game's pictures: -1)
 	{"cryolab", "Cryolab", "Cryolab", -1, DrawCryolabKit},
+	// (its own medal: -2)
+	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit},
 };
 
 struct KitState {
@@ -156,6 +159,26 @@ Texture CryolabIcon() {
 	return t;
 }
 
+Texture AchievementsIcon() {
+	static Texture t;
+	static bool tried = false;
+	if (!tried) {
+		tried = true;
+		auto bytes = EmbeddedFile("achievements.png");
+		try {
+			if (!bytes.empty()) {
+				SpanReader r(bytes);
+				auto images = ReadPngFile(r);
+				if (!images.empty())
+					t = get_backend()->createTextureFromImage(images[0]);
+			}
+		} catch (std::exception& e) {
+			fmt::print("* Achievements Kit: its toolbar picture: {}\n", e.what());
+		}
+	}
+	return t;
+}
+
 // the highlight round the snowflake once the Cryolab unlocks: until it is
 // clicked, or for two minutes (real time)
 static uint32_t s_cryolabHighlightUntil = 0;
@@ -182,6 +205,8 @@ void OpenC2Kit(const char* id) {
 	st.open = true;
 	st.minimized = false;
 	s_focus_next = id;
+	if (std::strcmp(id, "achievements") != 0)
+		Achievements::noteItem("every_kit", id);
 	ImGui::MarkIniSettingsDirty();
 }
 
@@ -236,7 +261,7 @@ void KitAllNoticeSwitches() {
 		{"Health", {{lifeLogEntry::fellIll, "Illness"}, {lifeLogEntry::recovered, "Recovery"}, {lifeLogEntry::unconscious, "Fainting"}, {lifeLogEntry::cameRound, "Coming round"}}},
 		{"Deaths", {{lifeLogEntry::death, "Deaths"}, {lifeLogEntry::together, "Grew old together"}}},
 		{"Changes", {{lifeLogEntry::changed, "Changes made in the Owner's Kit"}}},
-		{"The world", {{lifeLogEntry::milestone, "Something new unlocked"}}},
+		{"The world", {{lifeLogEntry::milestone, "Something new unlocked"}, {lifeLogEntry::achievement, "Achievements"}}},
 	};
 	for (auto& r : rows) {
 		ImGui::SeparatorText(r.kit);
@@ -1410,6 +1435,8 @@ void KitCobShelf(const char* subfolder, const char* hint, const char* added, boo
 		}
 		ImGui::Spacing();
 		if (ImGui::Button(intoHand_ ? "Take one in the hand" : "Add to the world")) {
+			if (std::string(subfolder) == "Aphrodisiacs")
+				Achievements::note("encouragement");
 			try {
 				std::set<Agent*> before;
 				if (intoHand_)
@@ -1619,6 +1646,11 @@ static Texture appletIcons() {
 }
 
 static void drawAppletIcon(int icon, ImVec2 p, float size) {
+	if (icon == -2) { // (the Achievements Kit's medal)
+		if (Texture s = AchievementsIcon())
+			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
+		return;
+	}
 	if (icon < 0) { // (the Cryolab's snowflake)
 		if (Texture s = CryolabIcon())
 			ImGui::GetWindowDrawList()->AddImage(s.as<ImTextureID>(), p, p + ImVec2(size, size * 21 / 22));
@@ -1703,7 +1735,9 @@ void DrawC2Kits() {
 	if (!s_opener) {
 		s_opener = true;
 		Experiments::setKitOpener([] { OpenC2Kit("cryolab"); });
+		SetUpAchievements();
 	}
+	TickAchievementChime();
 	for (auto& k : s_kits) {
 		auto& st = s_state[k.id];
 		// (the Cryolab closes when its creature is let out)

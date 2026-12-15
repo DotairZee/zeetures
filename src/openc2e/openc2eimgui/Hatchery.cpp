@@ -1,4 +1,5 @@
 #include "Hatchery.h"
+#include "creatures/Achievements.h"
 #include "common/devenv.h"
 
 /*
@@ -363,6 +364,8 @@ static void TakeC2Egg(size_t index, bool incubator) {
 	std::string err;
 	if (incubator) {
 		if (PutC2EggInIncubator(genomes, gender, egg.frame, token, err)) {
+			if (egg.imported || (egg.species >= 0 && FindBreed(egg.species, egg.slot) && FindBreed(egg.species, egg.slot)->imported))
+				Achievements::note("new_blood");
 			egg.taken = true;
 			egg.placed = NowSeconds();
 			NotePlaced(egg.label, egg.placed);
@@ -372,11 +375,14 @@ static void TakeC2Egg(size_t index, bool incubator) {
 		fmt::print("* Hatchery: incubator: {}\n", err);
 	}
 	std::string why = err;
+	bool importedBreed = egg.imported || (egg.species >= 0 && FindBreed(egg.species, egg.slot) && FindBreed(egg.species, egg.slot)->imported);
 	if (!LayC2Egg(genomes, gender, egg.frame, token, err)) {
 		fmt::print("Couldn't hatch egg {}: {}\n", egg.breed, err);
 		s_status = fmt::format("Couldn't place the {} egg: {}", egg.breed, err);
 		return;
 	}
+	if (importedBreed)
+		Achievements::note("new_blood");
 	egg.taken = true;
 	egg.placed = NowSeconds();
 	NotePlaced(egg.label, egg.placed);

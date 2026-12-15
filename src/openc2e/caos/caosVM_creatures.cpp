@@ -19,6 +19,7 @@
 
 #include "Engine.h"
 #include "common/devenv.h"
+#include "creatures/Achievements.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
@@ -2431,4 +2432,19 @@ void v_MTHX(caosVM* vm) {
 */
 void v_MTHY(caosVM* vm) {
 	vm->result.setFloat(0); // TODO
+}
+
+/**
+ ACHV (command) key (string)
+ %status ok
+ %variants c2
+
+ Zeetures: tells the achievements that something happened (creatures/Achievements.h): earns the achievement named by key (its key, as "splashdown"), or counts one toward it. If TARG is a creature, they are the one who did it. Our own Additions scripts use it; an unknown key does nothing.
+*/
+void c_ACHV(caosVM* vm) {
+	VM_PARAM_STRING(key)
+	std::string mon;
+	if (vm->targ && dynamic_cast<CreatureAgent*>(vm->targ.get()) && world.history)
+		mon = world.history->findMoniker(vm->targ);
+	Achievements::note(key, mon);
 }

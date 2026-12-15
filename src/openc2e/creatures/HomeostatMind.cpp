@@ -1264,6 +1264,8 @@ class HomeostatMind : public CreatureMind {
 		pendingMoments.clear();
 		out.lessons.swap(pendingLessons);
 		pendingLessons.clear();
+		out.happened.swap(pendingHappened);
+		pendingHappened.clear();
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
 		out.curiositySatisfied = pendingCuriosity;
@@ -2061,6 +2063,12 @@ class HomeostatMind : public CreatureMind {
 			if (adviceWatched())
 				fmt::print("[homeostat] creature {} t{}: ADVICE taken up after {} ticks: {} category {}\n", p.creatureId, p.tick, p.tick - advice.tick, actionName(choice.decision), choice.category);
 		}
+		// (marked for achievements: the Shee statue sought when troubled, an
+		// ettin's egg put down at the incubator)
+		if (choice.category == Language::SHEE_KIND && (d[FEAR] > 0.4f || d[LONELY] > 0.4f || d[PAIN] > 0.4f))
+			pendingHappened.push_back("shees_shelter");
+		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 3)
+			pendingHappened.push_back("special_delivery");
 		current = choice;
 		inEpisode = true;
 		fellAsleep = false;
@@ -2073,6 +2081,7 @@ class HomeostatMind : public CreatureMind {
 						obeyed.clear();
 					obeyed.push_back(i);
 					obeyedTick = p.tick;
+					pendingHappened.push_back("do_as_told");
 					if (devenv("OPENC2E_WATCH_OBEY"))
 						fmt::print("[homeostat] creature {} t{}: OBEYS {} (effect {:+.2f}, {} tries)\n", p.creatureId, p.tick, actionName(choice.decision), nudges[i].effect(), nudges[i].tries);
 				}
@@ -4761,6 +4770,7 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::vector<std::string> pendingThought; // from the end of an episode (a surprise)
 	std::vector<MindMoment> pendingMoments; // from the end of an episode (its dreams)
+	std::vector<std::string> pendingHappened; // MindOutput::happened
 	std::vector<MindLesson> pendingLessons; // from the end of an episode on a thing (its hive)
 	std::string pendingThoughtKey;
 	// What it is thinking as it starts something new: why it chose it.
@@ -4885,6 +4895,8 @@ class HomeostatMind : public CreatureMind {
 			r.visits++;
 			if (r.visits == 1 && roomNow >= 0)
 				satisfyCuriosity(p, 1.0f, "room", p.room);
+			if (r.visits == 1 && std::count_if(rooms.begin(), rooms.end(), [](auto& kv) { return kv.second.visits > 0; }) >= 25)
+				pendingHappened.push_back("well_travelled");
 			if (p.room == exploreFloorTarget)
 				exploreFloorTarget = -1;
 			if (!r.first)
@@ -6721,6 +6733,7 @@ class HomeostatMind : public CreatureMind {
 			adviceTried++;
 			if (eased > 0.02f) {
 				adviceGood++;
+				pendingHappened.push_back("sound_advice");
 				// it says so, and listening was worth it
 				if ((int)p.stage >= 1) {
 					// (what eased it: the thing's word, or the action's when

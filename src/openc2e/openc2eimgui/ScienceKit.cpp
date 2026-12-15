@@ -4,6 +4,7 @@
 // always available (owner, 2026-11-09).
 
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "C2KitsInternal.h"
 #include "common/devenv.h"
 #include "creatures/BrainOrgan.h"
@@ -1079,6 +1080,7 @@ static void SyringePage() {
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Inject", ImVec2(120, 0)) && since >= 1.9f) {
 		pressed = ImGui::GetTime();
+		Achievements::note("sharp_scratch");
 		if (mode == 0 && current)
 			injectMixture(*current, current->name);
 		else if (mode == 2)
