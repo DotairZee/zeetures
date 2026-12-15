@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1257 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1258 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 13 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 14 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -195,6 +195,20 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 15 December 2026
+
+#### Creature's View: Brown Mouse males' eyes read lavender-blue again
+
+[`cd5b82d0`](https://github.com/DotairZee/zeetures/commit/cd5b82d07a96a9df60a45df56bcc6bf6af1bb3cc)
+
+6c4c53eb gave the Brown Mouse males' heads (a00a, a01a, a03a, a05a) a
+dark brown from the table of heads the reading cannot tell, taking the
+thin lavender-blue ring round their dark iris for the white's shading.
+The owner: "Brown Mouse males actually do have that thin lavender-blue."
+Their four entries are gone, so the ring is read as before (a lineup of
+every age: the same colours as before 6c4c53eb, 142,132,255 newborn to
+162,160,173 senile). The White Haired Pixie females keep their brown.
 
 ### 14 December 2026
 
