@@ -162,6 +162,13 @@ inline const char* stageName(const Skill& k) {
 
 // what the skills do
 inline float paddlePace(const Skill& k) { return 0.35f + 0.65f * k.stroke; } // of PADDLE_SPEED
+// Carrying something, its hands are full and only its legs swim (owner,
+// 2026-12-15: "it slows down their swimming, since they can't use their
+// arms"): along and under water at this share of its pace, and it pushes up
+// to the surface a little more weakly.
+constexpr float CARRY_PACE = 0.55f;
+constexpr float CARRY_UP = 0.8f;
+inline float carryPace(bool carrying) { return carrying ? CARRY_PACE : 1.0f; }
 inline float swimUpPush(const Skill& k) { return 0.4f + 0.6f * k.stroke; } // of SWIM_UP
 inline float reach(const Skill& k) { return 45 + (MOST_REACH - 45) * k.stroke; } // px above the surface it can climb to
 inline float sightAlong(const Skill& k) { return 120 + 480 * k.wayOut; } // px along the surface it notices a way out

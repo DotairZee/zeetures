@@ -78,6 +78,8 @@ namespace {
 constexpr int PARTS = 14;
 constexpr unsigned int FIRST_ROW = 16; // the first turned picture's pose
 constexpr float NATIVE_SLACK = 25; // a picture as drawn wins over a turned one within this
+constexpr float ELBOW_SLACK = 10; // a forearm may point this far behind its upper arm, no more
+constexpr float ELBOW_SLACK_LEVEL = 35; // level under water: the glide's as the owner chose, ~30
 
 float angleOf(float dx, float dy) {
 	float a = std::atan2(dy, dx) * 180.0f / 3.14159265f;
@@ -143,17 +145,25 @@ Pose stroke(float arm, float hand, float thigh, float shin, float foot, float ta
 }
 
 // under water: glide, arms draw in, reach with the knees bent (the feet a
-// quarter turn anticlockwise), kick, sweep back
+// quarter turn anticlockwise), kick, sweep back. Climbing or diving
+// (pitched LEVEL_PITCH or more), the feet are a quarter turn anticlockwise
+// in every frame, toward the knee, and the glide and sweep back bend their
+// elbows forward (levelArms: as they were, level); owner, 2026-12-15: the
+// feet were "rotated too much" climbing and diving, the sweep back's elbow
+// bent backwards, and level the poses as they were.
+constexpr float LEVEL_PITCH = 15;
 const std::vector<Pose>& underCycle() {
 	static const std::vector<Pose> cycle = {
-		stroke(165, 175, 180, 180, 180, 185),
+		stroke(165, 160, 180, 180, 180, 185),
 		stroke(110, 70, 160, 200, 190, 175),
 		stroke(25, 5, 125, 225, 200, 165, -1),
 		stroke(15, 0, 175, 180, 180, 195),
-		stroke(70, 115, 180, 180, 180, 185),
+		stroke(80, 60, 180, 180, 180, 185),
 	};
 	return cycle;
 }
+// level: the glide's and sweep back's arms as first made (arm, forearm; -1 the cycle's)
+constexpr float levelArms[5][2] = {{165, 175}, {-1, -1}, {-1, -1}, {-1, -1}, {70, 115}};
 
 struct Limb {
 	float a, b, c;
@@ -172,7 +182,7 @@ Pose paddle(Limb nearArm, Limb farArm, Limb nearLeg, Limb farLeg) {
 
 // at the surface: reach and pull in turn, the legs kicking in turn
 const std::vector<Pose>& surfaceCycle() {
-	static const Limb REACH{35, 15, 0}, PULL{115, 135, 0}, MID{75, 70, 0};
+	static const Limb REACH{35, 15, 0}, PULL{115, 100, 0}, MID{75, 70, 0}; // (the elbows bent forward)
 	static const Limb KICK{150, 165, 175}, LIFT{110, 140, 150}, LEGMID{130, 150, 165};
 	static const std::vector<Pose> cycle = {
 		paddle(REACH, PULL, KICK, LIFT),
@@ -290,14 +300,26 @@ void SkeletalCreature::makeSwimFrames() {
 }
 
 // The picture for part i pointing `deg` (facing east; mirrored facing west).
-unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, int notch) const {
+// elbow: for a forearm, its upper arm's axis as drawn (-1 none): only
+// pictures that bend the elbow forward, or nearly straight, are taken.
+unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, int notch, float elbow, float slack) const {
 	const float want = east ? deg : std::fmod(540.0f - deg, 360.0f);
 	std::vector<const SwimChoice*> c;
+	auto bendsRight = [&](float axis) {
+		if (elbow < 0)
+			return true;
+		float b = std::fmod(axis - elbow + 540.0f, 360.0f) - 180.0f; // (+: clockwise on screen)
+		if (!east)
+			b = -b; // (mirrored)
+		return b <= slack && b >= -170.0f;
+	};
 	for (auto& s : swimChoices[i])
-		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)))
+		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis))
 			c.push_back(&s);
+	if (c.empty() && elbow >= 0)
+		return swimPick(i, deg, east, lock, notch, -1, slack);
 	if (c.empty() && lock >= 0)
-		return swimPick(i, deg, east, -1, notch);
+		return swimPick(i, deg, east, -1, notch, elbow, slack);
 	if (c.empty())
 		return east ? 1 : 5;
 	auto nearest = [&](bool nativeOnly) {
@@ -339,7 +361,23 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 	const bool keep = calculated && bodyMiddle(mx, my);
 	const auto& cycle = surface ? surfaceCycle() : underCycle();
 	const int n = (int)cycle.size();
-	const Pose& p = cycle[((frame % n) + n) % n];
+	Pose p = cycle[((frame % n) + n) % n];
+	if (!surface) {
+		const int f = ((frame % n) + n) % n;
+		if (std::fabs(pitch) < LEVEL_PITCH) {
+			if (levelArms[f][0] >= 0)
+				for (int side : {LARM, RARM}) {
+					p.part[side].deg = levelArms[f][0];
+					p.part[side == LARM ? LHAND : RHAND].deg = levelArms[f][1];
+				}
+		} else
+			p.part[LFOOT].notch = p.part[RFOOT].notch = -1;
+	}
+	if (carrying) // (holding it before the chest, both arms; the legs swim on)
+		for (int side : {LARM, RARM}) {
+			p.part[side].deg = surface ? 70 : 65;
+			p.part[side == LARM ? LHAND : RHAND].deg = surface ? 20 : 15;
+		}
 	swim.on = true;
 	swim.surface = surface;
 	swim.frame = ((frame % n) + n) % n;
@@ -353,7 +391,13 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 		const Aim& a = p.part[east ? i : otherSide(i)];
 		if (a.deg < 0)
 			continue;
-		pose[i] = swimPick(i, std::fmod(a.deg + swim.pitch + 720.0f, 360.0f), east, a.lock, a.notch);
+		float elbow = -1; // (a forearm: the axis of the upper arm just chosen)
+		if (i == LHAND || i == RHAND)
+			for (auto& s : swimChoices[i == LHAND ? LARM : RARM])
+				if (s.row == pose[i == LHAND ? LARM : RARM])
+					elbow = s.axis;
+		const float slack = !surface && std::fabs(pitch) < LEVEL_PITCH ? ELBOW_SLACK_LEVEL : ELBOW_SLACK;
+		pose[i] = swimPick(i, std::fmod(a.deg + swim.pitch + 720.0f, 360.0f), east, a.lock, a.notch, elbow, slack);
 	}
 	recalculateSkeleton();
 	// the middle of the body stays where it was (not a foot, as walking)
@@ -366,7 +410,7 @@ void SkeletalCreature::swimEnd() {
 	swim.on = false;
 }
 
-// developer aid: OPENC2E_SWIM_DEMO="x,y[,genus]" takes the first living
+// developer aid: OPENC2E_SWIM_DEMO="x,y[,genus[,carry]]" takes the first living
 // creature (of that genus: 0 norn, 1 grendel, 2 ettin) and swims it on a
 // set route with the middle of its body starting at (x, y), the water's
 // surface: paddling east, tipping into a dive, diving, levelling out,
@@ -382,8 +426,9 @@ bool SkeletalCreature::swimDemoTick() {
 	static int genus = -1, unid = -1;
 	static unsigned int start = 0;
 	static float cx = 0, cy = 0;
+	static int carryIt = 0;
 	if (unid < 0) {
-		if (sscanf(spec, "%f,%f,%d", &sx, &sy, &genus) < 2)
+		if (sscanf(spec, "%f,%f,%d,%d", &sx, &sy, &genus, &carryIt) < 2)
 			return false;
 		if (!creature->isAlive() || carriedby || invehicle || (genus >= 0 && (int)creature->getGenus() != genus))
 			return false;
@@ -392,6 +437,21 @@ bool SkeletalCreature::swimDemoTick() {
 		cx = sx;
 		cy = sy;
 		fmt::print("* SWIM DEMO creature {} genus {} from {},{}\n", unid, (int)creature->getGenus(), sx, sy);
+		// (",1" after the genus: it swims holding the nearest thing it can carry)
+		if (carryIt && !carrying) {
+			std::shared_ptr<Agent> best;
+			float bestd = 1e9f;
+			for (auto& a : world.agents)
+				if (a && a.get() != this && !dynamic_cast<CreatureAgent*>(a.get()) && !a->carriedby && (a->attr & 2)) {
+					const float d = std::hypot(a->x - x, a->y - y);
+					if (d < bestd)
+						bestd = d, best = a;
+				}
+			if (best) {
+				carry(AgentRef(best));
+				fmt::print("* SWIM DEMO carrying {} {} {}\n", (int)best->family, (int)best->genus, (int)best->species);
+			}
+		}
 	}
 	if ((int)getUNID() != unid)
 		return false;
@@ -787,10 +847,12 @@ bool SkeletalCreature::swimTick() {
 
 	// which way: toward something its mind is going for; across the water
 	// the way its mind walks, if it means to swim and sees a way out on that
-	// side (phase 4); else out of the water; else as its mind walks
+	// side, or knows a crossing that way (phase 4: mindSwimTo); else out of
+	// the water; else as its mind walks
 	int way = 0;
 	if (awake) {
-		const bool crossing = oc && oc->mindIntoWater && water.wish && (water.wish < 0 ? water.outWest : water.outEast);
+		const bool knows = oc && oc->mindSwimTo >= 0 && (oc->mindSwimTo < water.x) == (water.wish < 0);
+		const bool crossing = oc && oc->mindIntoWater && water.wish && ((water.wish < 0 ? water.outWest : water.outEast) || knows);
 		if ((water.wishApproach || crossing) && water.wish)
 			way = water.wish;
 		else if (water.outWay)
@@ -804,8 +866,9 @@ bool SkeletalCreature::swimTick() {
 	// up and down, then across: a novice rides low and bobs, tires, pushes
 	// up weakly and paddles slowly (SwimPhysics.h)
 	SwimPhysics::Body b{water.y, water.vy, water.vx};
-	SwimPhysics::stepUpDown(b, floatLine, c.bed, awake ? SwimPhysics::swimUpPush(k) : 0.0f);
-	SwimPhysics::stepAcross(b, way, stagePace(creature->getStage()) * SwimPhysics::paddlePace(k));
+	const bool full = (bool)carrying; // (its hands full: legs only)
+	SwimPhysics::stepUpDown(b, floatLine, c.bed, awake ? SwimPhysics::swimUpPush(k) * (full ? SwimPhysics::CARRY_UP : 1.0f) : 0.0f);
+	SwimPhysics::stepAcross(b, way, stagePace(creature->getStage()) * SwimPhysics::paddlePace(k) * SwimPhysics::carryPace(full));
 	water.y = b.y;
 	water.vy = b.vy;
 	water.vx = b.vx;
@@ -1059,7 +1122,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	SwimPhysics::Skill& k = swimSkill();
 	const float breath = oc ? oc->breathLeft() : 1.0f;
-	const float speed = SwimPhysics::UNDER_SPEED * stagePace(creature->getStage()) * SwimPhysics::divePace(k);
+	const float speed = SwimPhysics::UNDER_SPEED * stagePace(creature->getStage()) * SwimPhysics::divePace(k) * SwimPhysics::carryPace((bool)carrying);
 	if (!water.under && breath >= 0.95f)
 		water.toAir = false; // (it has breathed)
 

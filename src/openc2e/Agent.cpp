@@ -22,6 +22,7 @@
 #include <set>
 #include "Agent.h"
 #include "creatures/Experiments.h"
+#include "creatures/SkeletalCreature.h"
 #ifndef _WIN32
 #include <dlfcn.h>
 #include <execinfo.h>
@@ -2274,7 +2275,10 @@ void Agent::adjustCarried(float unusedxoffset, float unusedyoffset) {
 		carriedpoint = paintedTopMiddle(cs);
 	xoffset -= carriedpoint.first;
 	yoffset -= carriedpoint.second;
-	if (byCreature) {
+	// (not a swimmer's: diving or climbing, its hands go below its box,
+	// and what it held was pushed up off them, behind it; 2026-12-15)
+	auto* swimmer = byCreature ? dynamic_cast<SkeletalCreature*>(this) : nullptr;
+	if (byCreature && !(swimmer && swimmer->swimPosed())) {
 		float paintedBottom = y + yoffset + paintedOf(cs).bottom;
 		float feet = y + getHeight();
 		if (paintedBottom > feet)

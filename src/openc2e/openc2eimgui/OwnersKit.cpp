@@ -2028,9 +2028,10 @@ void MindGenesPage() {
 			bar(p, std::min(300.0f, avail), pc, IM_COL32(70, 120, 190, 255), fmt::format("At ease in deep water {}%", pc),
 				"How well they swim, and how their swims have gone: good swims ease them in the water,\nones that left them short of breath set them against it (faster for those quick to learn about being Under water).\nAt 40% they go in on purpose, for what they want in it or past it; at 70% just to swim.");
 			ImGui::Dummy(ImVec2(std::min(300.0f, avail), h));
-			KitNote("They %s deep water%s. %s", feel,
+			const std::string across = v.crossings ? fmt::format(" They know {} way{} across.", v.crossings, v.crossings == 1 ? "" : "s") : std::string();
+			KitNote("They %s deep water%s. %s%s", feel,
 				v.swims ? fmt::format(" ({} swim{} so far)", v.swims, v.swims == 1 ? "" : "s").c_str() : "",
-				v.swimsByChoice ? "They go in by choice." : "They go in only by accident.");
+				v.swimsByChoice ? "They go in by choice." : "They go in only by accident.", across.c_str());
 		}
 	}
 }

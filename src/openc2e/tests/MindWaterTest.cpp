@@ -26,6 +26,8 @@ struct Pond {
 	float breath = 1.0f;
 	unsigned char tired = 0;
 	bool foodPastWater = false;
+	float x = 0;
+	std::vector<SeenSwim> seenSwims;
 
 	MindPerception perceive() {
 		MindPerception p;
@@ -43,6 +45,8 @@ struct Pond {
 		p.swimming = swimming;
 		p.inWater = swimming;
 		p.breath = breath;
+		p.x = x;
+		p.seenSwims = seenSwims;
 		p.waterEast = !swimming;
 		if (foodPastWater) {
 			SeenAgent food;
@@ -61,7 +65,9 @@ struct Pond {
 		if (tick == 0)
 			mind->born(perceive());
 		tick++;
-		return mind->tick(perceive());
+		MindOutput out = mind->tick(perceive());
+		seenSwims.clear();
+		return out;
 	}
 	// a swim of `ticks` mind ticks whose breath falls to `low`
 	void swim(unsigned int ticks, float low) {
@@ -171,3 +177,67 @@ TEST(MindWater, FoodPastTheWaterIsWantedOnlyBySwimmers) {
 }
 
 } // namespace
+
+// A swim from dry land to land far enough along is a way across, learned
+// by swimming it and by watching another swim it (owner, 2026-12-15), and
+// saved; a short dip is not one.
+TEST(MindWater, CrossingsAreLearnedAndSaved) {
+	Pond pond;
+	for (int t = 0; t < 3; t++)
+		pond.step();
+	pond.swimming = true;
+	for (int t = 0; t < 30; t++) {
+		pond.x += 15;
+		pond.step();
+	}
+	pond.swimming = false;
+	pond.step(); // out at x 450
+	pond.x = 1000;
+	pond.seenSwims.push_back({1000, 0, 1600, 0});
+	pond.step();
+	pond.seenSwims.push_back({1600, 0, 1650, 0}); // (too short to count)
+	pond.step();
+	EXPECT_EQ(pond.view().crossings, 2);
+	const std::string saved = pond.mind->saveState();
+	EXPECT_NE(saved.find("swimlink 0 0 450 0 1 0"), std::string::npos) << saved.substr(0, 400);
+	EXPECT_NE(saved.find("swimlink 1000 0 1600 0 0 0"), std::string::npos);
+	Pond other;
+	other.step();
+	other.mind->loadState(saved);
+	EXPECT_EQ(other.view().crossings, 2);
+}
+
+// Being carried in is no way across of its own.
+TEST(MindWater, NoCrossingFromBeingDroppedIn) {
+	Pond pond;
+	pond.step();
+	pond.x = 0;
+	pond.swimming = true;
+	pond.tick += 50; // (long off its feet: lifted and dropped in)
+	for (int t = 0; t < 30; t++) {
+		pond.x += 15;
+		pond.step();
+	}
+	pond.swimming = false;
+	pond.step();
+	EXPECT_EQ(pond.view().crossings, 0);
+}
+
+// Food remembered past a crossing it knows: a good swimmer sets off across
+// (and means to go in), a novice does not (owner, 2026-12-15: routes
+// across water).
+TEST(MindWater, SwimmersCrossForFoodTheyRemember) {
+	for (int k = 0; k < 3; k++) { // a good swimmer; a novice; a good swimmer that knows no crossing
+		Pond pond;
+		pond.skill = k == 1 ? 0.1f : 0.9f;
+		pond.step();
+		pond.mind->loadState(std::string(k == 2 ? "" : "swimlink 0 0 600 0 3 0\n") + "food 650 0 0 1 3 -1\n");
+		int intoWater = 0;
+		for (int t = 0; t < 80; t++)
+			intoWater += pond.step().intoWater ? 1 : 0;
+		if (k == 0)
+			EXPECT_GT(intoWater, 0) << "a good swimmer goes in to cross for the food";
+		else
+			EXPECT_EQ(intoWater, 0) << (k == 1 ? "a novice stays out" : "no crossing known: it stays out");
+	}
+}

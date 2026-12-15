@@ -143,6 +143,13 @@ struct SeenRide {
 	int decision = 0;
 };
 
+// A swim across deep water another creature was seen to make
+// (oldCreature::watchSwim): where it went in from dry land, and where it
+// climbed out (the middle of its body, as MindPerception x and y)
+struct SeenSwim {
+	float fromX = 0, fromY = 0, toX = 0, toY = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -270,6 +277,7 @@ struct MindPerception {
 	// nearest dry room lies through open doors (10 west, 11 east, -1 up,
 	// 1 down, 0 none found) and how many rooms away
 	bool inWater = false;
+	bool falling = false; // in the air (fell or stepped off an edge)
 	float breath = 1.0f; // breath left while under water (1 full, 0 none: suffocating)
 	bool waterWest = false, waterEast = false; // the room through the door on that side is water (or a fall lands in water)
 	// swimming (Swimming.cpp): afloat or diving in deep water, and how well
@@ -317,6 +325,7 @@ struct MindPerception {
 	// lift rides it watched others take since the last mind tick (learned
 	// as its own rides are: HomeostatMind::learnRide)
 	std::vector<SeenRide> seenRides;
+	std::vector<SeenSwim> seenSwims; // swims across, seen since the last tick
 	// the hand has just patted or slapped it
 	bool handPat = false, handSlap = false;
 	// the hand has just said "yes" (+) or "no" (-) to it, a word it knows:
@@ -397,6 +406,10 @@ struct MindOutput {
 	// something past the water's edge, it steps off into it, and in the
 	// water it swims on the way it walks
 	bool intoWater = false;
+	// swimming across to there (world x), a crossing it knows: the engine
+	// swims it on the way it walks though it sees no way out that side yet;
+	// -1 none
+	float swimToX = -1;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -483,6 +496,7 @@ struct MindView {
 	float waterFeel = 0, waterEase = 0;
 	bool swimsByChoice = false;
 	int swims = 0;
+	int crossings = 0; // ways across deep water it knows
 
 	// how its last few choices turned out, oldest first: what it did, how
 	// long it took, why it stopped and what happened to its needs

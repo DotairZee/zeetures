@@ -1304,6 +1304,57 @@ void oldCreature::watchRide() {
 	}
 }
 
+// Its own swim across deep water, as others see it (owner, 2026-12-15:
+// creatures learn ways across water by watching): at going in from dry land
+// (walked or stepped in, not carried or dropped in), who has it in sight,
+// awake, on dry land and within 150 px up or down; at climbing out onto
+// land at least 150 px along from where it went in (not into a vehicle,
+// nor lifted out), each of them learns the crossing (their next mind tick:
+// seenSwims), as its own swims teach it (HomeostatMind::learnSwimLink).
+void oldCreature::watchSwim() {
+	auto* sk = dynamic_cast<SkeletalCreature*>(parentagent);
+	if (!sk)
+		return;
+	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	if (!sk->swimming()) {
+		if (swimWatch.on) {
+			swimWatch.on = false;
+			int n = 0;
+			if (swimWatch.from && isAlive() && !parentagent->invehicle && !parentagent->carriedby && std::fabs(cx - swimWatch.fromX) >= 150.0f)
+				for (auto& w : swimWatch.watchers)
+					if (auto* ca = w ? dynamic_cast<CreatureAgent*>(w.get()) : nullptr)
+						if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->isAlive())
+							oc->seenSwims.push_back({swimWatch.fromX, swimWatch.fromY, cx, cy}), n++;
+			if (n && devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM t{} unid {} SEEN crossing from {:.0f},{:.0f} to {:.0f},{:.0f}; {} watched\n", world.tickcount, parentagent->getUNID(), swimWatch.fromX, swimWatch.fromY, cx, cy, n);
+			swimWatch.watchers.clear();
+		}
+		if (!parentagent->carriedby && !parentagent->invehicle && !parentagent->falling) {
+			swimWatch.dryX = cx, swimWatch.dryY = cy;
+			swimWatch.dryTick = world.tickcount;
+		}
+		return;
+	}
+	if (swimWatch.on)
+		return;
+	swimWatch.on = true;
+	swimWatch.from = !(sk->carriedTick() && world.tickcount <= sk->carriedTick() + 50) && world.tickcount <= swimWatch.dryTick + 40;
+	swimWatch.fromX = swimWatch.dryX, swimWatch.fromY = swimWatch.dryY;
+	swimWatch.watchers.clear();
+	if (!swimWatch.from)
+		return;
+	for (auto& a : world.agents) {
+		auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		auto* osk = ca ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr;
+		if (!oc || oc == this || !oc->isAlive() || oc->isAsleep() || a->invehicle || a->carriedby || (osk && osk->swimming()))
+			continue;
+		if (std::fabs(a->y + a->getHeight() / 2.0f - swimWatch.fromY) > 150.0f || !oc->agentInSight(AgentRef(parentagent)))
+			continue;
+		swimWatch.watchers.push_back(a);
+	}
+}
+
 void oldCreature::endWave(const char* why) {
 	wavedAt = false;
 	waveSince = waveLast = 0;
@@ -1629,6 +1680,8 @@ MindPerception oldCreature::buildPerception() {
 	}
 	p.seenRides.swap(seenRides);
 	seenRides.clear();
+	p.seenSwims.swap(seenSwims);
+	seenSwims.clear();
 	if (wavedAt) {
 		p.attentionOnHand = true;
 		p.heldCategory = waveCategory();
@@ -2087,6 +2140,7 @@ MindPerception oldCreature::buildPerception() {
 			p.breathesWater = breathesWater();
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
 				p.swimming = sk->swimming();
+			p.falling = parentagent->falling && !p.carried && !p.riding;
 			p.swimSkill = (swimSkill.stayUp + swimSkill.stroke + swimSkill.wayOut) / 3.0f;
 			p.diveSkill = swimSkill.under;
 			p.inWater = here->type == 2;
@@ -2501,6 +2555,7 @@ void oldCreature::tickMind() {
 
 	updateWave();
 	watchRide();
+	watchSwim();
 	chooseAgents();
 	// waved at: the hand (or what it holds: waveFocus) is the one thing it
 	// attends to, in sight or not (it stays while the hand and it are in
@@ -2561,6 +2616,7 @@ void oldCreature::tickMind() {
 	wasriding = p.riding;
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
 	mindIntoWater = out.intoWater;
+	mindSwimTo = out.swimToX;
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
 	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)

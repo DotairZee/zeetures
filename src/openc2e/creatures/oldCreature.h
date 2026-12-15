@@ -248,6 +248,17 @@ class oldCreature : public Creature {
 	} rideWatch;
 	std::vector<SeenRide> seenRides;
 	void watchRide();
+	// a swim across deep water, as others see it (watchSwim): where it was
+	// last on dry land, and who saw it go in from there (they learn the
+	// crossing when it climbs out far enough along). Not saved.
+	struct SwimWatch {
+		bool on = false, from = false;
+		float dryX = 0, dryY = 0, fromX = 0, fromY = 0;
+		unsigned int dryTick = 0;
+		std::vector<AgentRef> watchers;
+	} swimWatch;
+	std::vector<SeenSwim> seenSwims;
+	void watchSwim();
 	// waved at (creatures/HandWave.h): the hand has been waved by its head
 	// for a while, so its attention is on the hand, over everything else
 	// (its head turned to it: SkeletalCreature::lookAtHand), until it is
@@ -320,6 +331,7 @@ class oldCreature : public Creature {
 	// to something, it steps off the edge into it (SkeletalCreature), and
 	// in the water it swims on the way it walks (Swimming.cpp)
 	bool mindIntoWater = false;
+	float mindSwimTo = -1; // (MindOutput::swimToX)
 	void refreshTemperament();
 	// the part a child takes after (born + drift; the genes' part travels
 	// with the genome itself)

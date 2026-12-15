@@ -139,7 +139,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	};
 	std::vector<SwimChoice> swimChoices[14];
 	void makeSwimFrames();
-	unsigned int swimPick(int part, float deg, bool east, int lock, int notch) const;
+	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10) const;
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
 	bool swimTick(); // physicsTick, while it swims: true when it moved it
 	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
@@ -296,6 +296,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float tickX = 0, tickY = 0;
 	} water;
 	bool swimming() const { return water.on; }
+	unsigned int carriedTick() const { return lastCarriedTick; } // (last carried, by the hand or another)
+	bool swimPosed() const { return swim.on; } // (drawn in a swim pose: swimming, or the swim demo)
 	// deep water at (x, y) (or a little below): its surface, and whether
 	// there is air above it (for the mind: what lies in the water)
 	static bool deepWaterAt(float x, float y, float& surface, bool& open);
