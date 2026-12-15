@@ -156,26 +156,34 @@ constexpr float LEVEL_PITCH = 15;
 // the feet's notch (- a quarter turn anticlockwise facing east: toward the
 // knee; 0 the game's foot as it is) in each frame of the stroke (glide,
 // draw in, reach, kick, sweep back), by pitch: the nearest of -90 (straight
-// up), -60, -30, level, 30, 60, 90 (straight down). The owner marked them
-// on a sheet of every direction (2026-12-15: "rotate forward one notch",
-// "rotate backward one notch"); nine of its pictures had been taken a tick
-// late and showed the next frame, and the marks are put to the frames they
-// showed. Six it never showed keep their turn: the glide at -90, the reach
-// at -30, 30 and 90, the kick level and the draw in at 60.
-constexpr int underFeet[7][5] = {
-	{-1, -1, -1, 0, 0},    // -90
+// up) to 90 (straight down) by 15 degrees, or level under LEVEL_PITCH. The
+// same facing west, mirrored. The owner marked them on sheets of every
+// direction (2026-12-15): first by 30 degrees ("rotate forward one notch",
+// "rotate backward one notch"; nine of that sheet's pictures showed the
+// next frame, and its marks are put to the frames they showed), then by 15
+// ("rotate back", "rotate forward"). Cells never shown on a sheet kept
+// their turn from before ("rotate them one notch counter-clockwise" in the
+// reach; a quarter toward the knee climbing and diving).
+constexpr int underFeet[13][5] = {
+	{0, -1, -1, 0, 0},     // -90
+	{-1, -1, -1, -1, -1},  // -75
 	{-1, -1, -1, -1, -1},  // -60
+	{0, 0, -1, 0, 0},      // -45
 	{0, -1, -1, 0, 0},     // -30
+	{0, -1, -1, 0, 0},     // -15
 	{0, -1, -1, 0, 0},     // level
+	{-1, -1, -1, -1, -1},  // 15
 	{-1, -1, -1, -1, -1},  // 30
-	{0, -1, -1, 0, 0},     // 60
+	{0, 0, -1, 0, 0},      // 45
+	{0, 0, -1, 0, 0},      // 60
+	{0, 0, -1, 0, 0},      // 75
 	{0, -1, -1, 0, 0},     // 90
 };
 int underFeetRow(float pitch) {
 	if (std::fabs(pitch) < LEVEL_PITCH)
-		return 3;
-	const int row = std::clamp((int)std::lround(pitch / 30.0f) + 3, 0, 6);
-	return row != 3 ? row : pitch < 0 ? 2 : 4; // (15-29 degrees: the 30s')
+		return 6;
+	const int row = std::clamp((int)std::lround(pitch / 15.0f) + 6, 0, 12);
+	return row != 6 ? row : pitch < 0 ? 5 : 7; // (never level at LEVEL_PITCH or more)
 }
 const std::vector<Pose>& underCycle() {
 	static const std::vector<Pose> cycle = {
