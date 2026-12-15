@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1256 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1257 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 12 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 13 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,59 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### Creature's View: eyes read with the shut picture laid over the open one
+
+[`6c4c53eb`](https://github.com/DotairZee/zeetures/commit/6c4c53eb09fe4b4111e46258470c34fc7ed56a42)
+
+The owner, on the eye colours left wrong after 87de5a4b: "the Horse
+norns being off is bothersome! see what you can do to make it so this
+works with every breed's eyes without breaking any."
+
+The eye is found where the head's eyes-open picture (frame 8) differs
+from its eyes-shut one (frame 18). In 27 of the 144 head pictures of the
+game's breeds and the breed packs, the shut picture is drawn a pixel or
+two off from the open one (the newborn Horse male's two rows up), and in
+six it is a size of its own. Laid square, the fur's outline all round the
+head differed, and was read as eye: the newborn Horse's eye region was
+557 pixels, not 187, and its green read orange; the Bulbous grendel
+females' red read their skin's green; six heads (the Bulbous and Boney
+grendels', the newborn Brown Mouse female's and Golden Desert female's
+among them) could not be read at all and had their kind's guess. The
+shut picture is now laid over the open one where the two match best,
+within three pixels (square kept unless another place is strictly
+better). Every other head's reading moves by a few points of shade at
+most.
+
+Eyes without dark pupils need eight pixels of their colour to be read:
+the Boney grendel's small white eyes, once readable, gave four pixels of
+skin, a peach; they keep the grendel's guess.
+
+Some heads the reading still cannot tell, whatever the rule: a dark
+brown iris with only a line of the white's shading round it (Brown
+Mouse males read lavender, White Haired Pixie females a pale blue or
+their fur's tan), the Worker ettin male's maroon (its rim's salmon), and
+the Midsummer females' olive under a heavy lid (the lid's orange fur; no
+white below the eye to tell iris from lid). Every rule tried that fixed
+them broke others (Forest's and Ron's grey bands, Golden Desert's orange,
+the Frog's yellow, the Horse's green rim on its dark iris). These 13
+pictures have their colour sampled from the picture itself, in a table
+in C2EyeView.cpp, used only while the head found is that picture (name
+and size), and coloured as the head is drawn. The dark irises are kept
+dark (a brown, a maroon), not lifted to the brightness of a coloured
+ring, and no colour step makes them lighter (the newborn's brighter
+colours made a Brown Mouse's brown a bright red, a Worker's maroon a
+scarlet, where their heads are drawn a dark red-brown).
+
+Checked by eye on every head picture, zoomed, against its reading; then
+lineups of every breed and pack, both sexes, every age (268 creatures),
+before and after: 40 changed, all of them above (the Brown Mouse male and
+White Haired Pixie female at every age now brown, the Worker male
+maroon, the Midsummer female gold, the Bulbous grendels and the newborn
+Horse male, Brown Mouse female and Golden Desert female read), and the
+Emerald male's green a shade deeper. The Home world's creatures, in all
+40 runs: none changed but that Emerald's shade. (Santa has no head
+pictures in the game's data: no lineup.)
 
 #### Eggs that are hatching count against the population limit
 
