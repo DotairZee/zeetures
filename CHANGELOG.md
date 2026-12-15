@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1249 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1250 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 5 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 6 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,34 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### "Stay" works, and the verb computer teaches it
+
+[`f1eb532f`](https://github.com/DotairZee/zeetures/commit/f1eb532f6e5fac7f5bc832f7cb0c4e3ca718a718)
+
+"Stay" (verb 0) was in the word list, but no machine taught it and it meant
+nothing: no genome has an instinct for it. Now:
+
+- The mind: each creature gets a "stay" instinct with its first obedience
+  instinct, at the same strength (a genome's own takes its place). Told
+  "stay", a creature that knows the word stands still where it is, watching
+  what it was watching (the quiescent action), for about 16 s (stayTicks 40
+  mind ticks), at full pull until the last quarter and done over and over
+  rather than once (stayObey 2x obey). A strong need still pulls it away.
+  Praise and slaps teach it as with the other verbs. The record is saved as
+  "nudge zeetures:stay".
+- The verb computer (3 3 1) gains an 18th word: verb-computer-stay.cos adds
+  "stay" after "why" (BBD: VOCB, safe to repeat), script patches step on to
+  it and round from it, and show its picture.
+- Its picture: acmp.s16 is made again with four frames after the game's 88
+  (madeart/verb_computer_stay.cpp, ported from art/verb_computer_stay.py):
+  "yes"'s standing figure, still, with a red spot at its feet and a tick
+  above its head, pulsing in "stop"'s reds. The game's own frames are
+  unchanged; the port matches the recipe pixel for pixel.
+
+Tested in the HandTest world (three runs each, six norns spoken to): after
+"stay" those who heard moved a median of about 10 px over the next 20 s,
+after "hello" about 150 px; 8 obeyed each run.
 
 #### Doozer and water fountain built into every world
 
