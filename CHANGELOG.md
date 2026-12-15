@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1264 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1265 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 15 December 2026
+- [Unreleased](#unreleased): 2 commits, 15 December 2026
 - [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
@@ -198,6 +198,25 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Cryolab's view follows its cabinet; creatures can press the memorial stone
+
+[`1e90fe69`](https://github.com/DotairZee/zeetures/commit/1e90fe69a4954350c9c9e876c86c31e54ed67db6)
+
+The Cryolab's unlock swung the view to the cryo cabinet's usual place
+(4395, 1500), and its notice kept that place; both now go to the
+cabinet's middle wherever it stands (Experiments::cabinetMiddle), its
+usual place only if it is missing. The memorial stone's "Together" notice
+and its tablet already went by the stone itself, wherever it was moved.
+
+The memorial stone (2 3 254) is made to be pressed only by creatures,
+never the hand (owner, 2026-11-15), so it is not activateable; the rule
+that refuses a creature's activation of an object that is not
+(2026-11-21, for the submarine) refused every creature's press of it, so
+its comfort and its tablet never came. It is excepted. Tested on ZH-FAM:
+a creature pressing the stone moved to the forest floor had Loneliness
+Decrease 41 and the tablet opened above the stone there; the cabinet
+moved to 2400,1200 and the unlock swung the view to its middle.
 
 #### 0.81.0 takes in the last commits; README hours
 
