@@ -630,6 +630,7 @@ static bool senileTint(float& grey, float& lift) {
 void SkeletalCreature::skeletonInit() {
 	glide = Glide(); // (its pictures and joints may change)
 	walkCycle = WalkCycle();
+	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
 
@@ -830,6 +831,9 @@ void SkeletalCreature::skeletonInit() {
 		if (float k = Experiments::frost(this); k > 0)
 			images[i] = world.gallery->muted(world.gallery->tinged(images[i], 140, 228, 255, 0.62f * k), 0.25f * k, 0.12f * k);
 	}
+	// swimming: its turned pictures, from these (Swimming.cpp)
+	if (swim.on)
+		makeSwimFrames();
 }
 
 static int s_newbornsVivid = -1; // -1: not read yet
@@ -892,8 +896,10 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 0; j < 17; j++) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount())
 			continue; // CV hackery
 
@@ -911,14 +917,10 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			mirror = true;
 		}
 
-		// adjust for pregnancy/facial expressions/etc as necessary
-		if (part->parent == -1) { // body
-			ourpose += (pregnancy * (engine.version < 3 ? 10 : 16));
-		} else if (i == 1) { // head
-			ourpose += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + (facialexpression * (engine.version < 3 ? 20 : 32));
-		} else if (i == 16) { // hair
-			ourpose += 0; // TODO: 16 * hair
-		}
+		// adjust for pregnancy/facial expressions/etc as necessary (hair:
+		// TODO 16 * hair); a swim pose's turned picture
+		(void)part;
+		ourpose = pictureFrame(i, ourpose);
 
 		assert(images[i]);
 
@@ -1045,6 +1047,13 @@ int SkeletalCreature::attachmentY(unsigned int part, unsigned int id) {
 }
 
 void SkeletalCreature::recalculateSkeleton() {
+	// (a swim pose's turned pictures, made again after skeletonInit)
+	if (!swimFramesMade)
+		for (int i = 0; i < 14; i++)
+			if (pose[i] >= 16) {
+				makeSwimFrames();
+				break;
+			}
 	glideBegin();
 	int lowestx = 0, lowesty = 0, highestx = 0, highesty = 0;
 
@@ -1088,11 +1097,12 @@ void SkeletalCreature::recalculateSkeleton() {
 			if (y < lowesty) {
 				lowesty = y;
 			}
-			if (x + (int)images[i]->width(pose[i]) > highestx) {
-				highestx = x + images[i]->width(pose[i]);
+			const unsigned int f = pose[i] >= 16 ? pictureFrame(i, pose[i]) : pose[i];
+			if (x + (int)images[i]->width(f) > highestx) {
+				highestx = x + images[i]->width(f);
 			}
-			if (y + (int)images[i]->height(pose[i]) > highesty) {
-				highesty = y + images[i]->height(pose[i]);
+			if (y + (int)images[i]->height(f) > highesty) {
+				highesty = y + images[i]->height(f);
 			}
 		}
 	}
@@ -1103,7 +1113,8 @@ void SkeletalCreature::recalculateSkeleton() {
 	drawnheight = std::max(1, highesty - lowesty);
 
 	// TODO: muh, we should cooperate with physics system etc
-	if (!carriedby && !invehicle && calculated) {
+	// (swimming: the middle of the body is kept instead, setSwimPose)
+	if (!carriedby && !invehicle && calculated && !swim.on) {
 		int orig_footpart = (downfoot_left ? 11 : 12);
 		float oldbottom = y + height; // height is the lower foot's y, from the last calculation
 		// adjust location to match foot
@@ -1839,6 +1850,8 @@ void SkeletalCreature::setGaitGene(unsigned int gaitdrive) { // TODO: not sure i
 }
 
 void SkeletalCreature::tick() {
+	if (swimDemoTick())
+		return; // (developer aid: swum on a set route, nothing else)
 	{
 		PROFILE_SCOPE("creature: agent tick (physics, scripts)");
 		Agent::tick();
@@ -2398,17 +2411,15 @@ unsigned int SkeletalCreature::getFaceSpriteFrame() {
 // the body part whose picture is drawn at a world point (the frontmost, as
 // drawn), or -1 where the creature is see-through
 int SkeletalCreature::partUnder(float wx, float wy) {
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 16; j >= 0; j--) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount() || !images[i])
 			continue;
 		if (engine.version == 1 && (i == 6 || i == 13))
 			continue;
-		unsigned int frame = pose[i];
-		if (cee_bodyparts[i].parent == -1)
-			frame += pregnancy * (engine.version < 3 ? 10 : 16);
-		else if (i == 1)
-			frame += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + facialexpression * (engine.version < 3 ? 20 : 32);
+		unsigned int frame = pictureFrame(i, pose[i]);
 		if (frame >= images[i]->numframes())
 			continue;
 		int px = (int)std::floor(wx - (x + partx[i] + adjustx)), py = (int)std::floor(wy - (y + party[i] + adjusty));
@@ -2443,7 +2454,7 @@ int SkeletalCreature::handleClick(float clickx, float clicky) {
 		// round the hips, then the whole body and legs, then this)
 		if (bodyOrLeg(p) && att[0].nolines > pose[0] && att[0].noattachments[pose[0]] >= 6) {
 			float hx = x + (attachmentX(0, 1) + attachmentX(0, 2)) / 2.0f, hy = y + (attachmentY(0, 1) + attachmentY(0, 2)) / 2.0f;
-			unsigned int bf = pose[0] + pregnancy * (engine.version < 3 ? 10 : 16);
+			unsigned int bf = pictureFrame(0, pose[0]);
 			float r = (bf < images[0]->numframes() ? images[0]->height(bf) : 30) / 2.0f;
 			if ((clickx - hx) * (clickx - hx) + (clicky - hy) * (clicky - hy) <= r * r)
 				return 0; // spank

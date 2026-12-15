@@ -129,6 +129,31 @@ Image Stipple(const Image& oldimage) {
 	return newimage;
 }
 
+Image QuarterTurn(const Image& src, int quarters) {
+	quarters = ((quarters % 4) + 4) % 4;
+	if (quarters == 0 || !src)
+		return src;
+	const int bpp = src.format == if_index8 ? 1 : src.format == if_rgba32 ? 4 : (src.format == if_bgr24 || src.format == if_rgb24) ? 3 : 2;
+	const int w = src.width, h = src.height;
+	Image out = src;
+	out.width = quarters == 2 ? w : h;
+	out.height = quarters == 2 ? h : w;
+	out.data = shared_array<uint8_t>((size_t)w * h * bpp);
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			// where (x, y) goes: a quarter clockwise is (h-1-y, x)
+			int nx, ny;
+			if (quarters == 1)
+				nx = h - 1 - y, ny = x;
+			else if (quarters == 2)
+				nx = w - 1 - x, ny = h - 1 - y;
+			else
+				nx = y, ny = w - 1 - x;
+			std::memcpy(out.data.data() + ((size_t)ny * out.width + nx) * bpp, src.data.data() + ((size_t)y * w + x) * bpp, bpp);
+		}
+	return out;
+}
+
 Image Mute(const Image& src, float grey, float lift) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;

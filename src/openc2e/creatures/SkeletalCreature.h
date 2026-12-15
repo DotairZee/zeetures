@@ -121,6 +121,29 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
 	std::string dataString(unsigned int _stage, bool sprite, unsigned int dataspecies, unsigned int databreed);
 
+	// C2 swimming (Swimming.cpp): each part's pictures turned in quarters
+	// (from swimBase; the body's after each pregnancy's set), and what
+	// each part could show in a swim pose: its pose, the way its joint line
+	// points (degrees: 0 east, 90 down), whether it is a picture as drawn,
+	// and the picture it is turned from
+	bool swimFramesMade = false;
+	unsigned int swimBase[14] = {}, swimSets[14] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	struct SwimChoice {
+		unsigned int row;
+		float axis;
+		bool native;
+		unsigned int src;
+	};
+	std::vector<SwimChoice> swimChoices[14];
+	void makeSwimFrames();
+	unsigned int swimPick(int part, float deg, bool east, int lock, int notch) const;
+	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
+	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
+	// a turned picture)
+	unsigned int pictureFrame(int part, unsigned int p) const;
+	// the parts in the order they are drawn (swimming: the head last)
+	const unsigned int* drawOrder(unsigned int buf[17]) const;
+
 	unsigned int gaiti = 0; // (was left unset: a fresh or loaded creature read its gait gene past its 8 poses once)
 	float paceCredit = 0; // C2: walking pace by life stage (stagePace)
 	int approachUnid = -1, approachTurns = 0; // approaching: what, and how often it has turned back for it lately
@@ -194,6 +217,21 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	creatureAppearanceGene* appearanceGene(int part) { return part >= 0 && part < 6 ? appearancegenes[part] : nullptr; }
 
 	unsigned int getPose(unsigned int i) { return pose[i]; }
+	// C2: posed swimming (Swimming.cpp): the surface's dog paddle or the
+	// stroke under water (frame: its step of the cycle; pitch: degrees,
+	// nose down +, the stroke turned to it), facing east or west. The
+	// middle of the body stays where it was. swimEnd: a pose set after it
+	// is an ordinary one again.
+	struct Swim {
+		bool on = false, surface = false;
+		int frame = 0;
+		float pitch = 0;
+	} swim;
+	void setSwimPose(bool surface, int frame, float pitch, bool east);
+	void swimEnd();
+	static int swimCycleLength(bool surface);
+	// the middle of its body (between its neck and hips), in the world
+	bool bodyMiddle(float& mx, float& my) const;
 	// everything posing changes, to put a creature back exactly as it was
 	// after posing it for a picture (portraits)
 	struct PoseMemo {

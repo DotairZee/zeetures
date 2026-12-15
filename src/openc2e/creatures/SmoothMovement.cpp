@@ -482,6 +482,13 @@ void SkeletalCreature::glideBegin() {
 	glide.pending = false;
 	if (!smoothMovement() || !glide.have || !calculated || posedirection != glide.dir)
 		return;
+	// not into, out of or between swim poses: a pose number between a
+	// turned picture and another means nothing (Swimming.cpp)
+	if (swim.on)
+		return;
+	for (int i = 0; i < PARTS; i++)
+		if (glide.to[i] >= 16 || pose[i] >= 16)
+			return;
 	bool same = true;
 	for (int i = 0; i < PARTS; i++)
 		same = same && pose[i] == glide.to[i];
@@ -630,6 +637,8 @@ bool SkeletalCreature::drawnNeck(float& nx, float& ny) const {
 // drawn in its pose.
 bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yoffset) {
 	glideSettle(); // (a pose a script set this tick)
+	if (swim.on)
+		return false;
 	// developer aid: OPENC2E_WATCH_GLIDE prints each time a drawn creature's
 	// neck jumps more than 8 px from one frame to the next (within 60 ms)
 	if (static const bool watch = devenv("OPENC2E_WATCH_GLIDE") != nullptr; watch && engine.version == 2 && glide.have) {
