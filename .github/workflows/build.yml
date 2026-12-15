@@ -40,9 +40,37 @@ jobs:
     - name: "CHANGELOG.md up to date"
       run: python3 .github/changelog.py --check
 
+  # Which Mac runs the Mac jobs (owner, 2026-12-14: "setup the MacBook as
+  # the primary runner, but move to GitHub if it's not available (i.e., not
+  # on), and don't let the Mac build stop you from releasing the other
+  # builds"): his MacBook (a self-hosted runner, labels zh-mac) while its
+  # heartbeat, the repository variable ZH_MAC_SEEN (Unix seconds, set every 2
+  # minutes while the runner is up), is under 5 minutes old; otherwise
+  # GitHub's macos-latest. Never for a pull request: code from others never runs on
+  # the MacBook.
+  runner:
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.pick.outputs.mac }}
+    steps:
+    - id: pick
+      env:
+        SEEN: ${{ vars.ZH_MAC_SEEN }}
+      run: |
+        now=$(date +%s)
+        if [ "${{ github.event_name }}" != pull_request ] && [ -n "$SEEN" ] && [ $((now - SEEN)) -lt 300 ]; then
+          echo "The MacBook was seen $((now - SEEN)) s ago: the Mac jobs run on it."
+          echo 'mac=["self-hosted","macOS","ARM64","zh-mac"]' >> "$GITHUB_OUTPUT"
+        else
+          echo "The MacBook has not been seen lately (${SEEN:-never}): the Mac jobs run on GitHub's."
+          echo 'mac="macos-latest"' >> "$GITHUB_OUTPUT"
+        fi
+
   build:
     name: build-${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    needs: runner
+    # (macos-latest: the MacBook or GitHub's, as the runner job chose)
+    runs-on: ${{ matrix.os == 'macos-latest' && fromJSON(needs.runner.outputs.mac) || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +78,10 @@ jobs:
     steps:
     - name: "Check out source"
       uses: actions/checkout@v3
+    # (on the MacBook: kept awake through the job; the runner ends it after)
+    - name: Keep the MacBook awake
+      if: runner.environment == 'self-hosted'
+      run: caffeinate -i -t 7200 &
     - name: "Install dependencies (Ubuntu)"
       if: "startsWith(matrix.os, 'ubuntu-')"
       run: sudo apt-get update && sudo apt-get install libpng-dev zlib1g-dev libsdl3-dev
