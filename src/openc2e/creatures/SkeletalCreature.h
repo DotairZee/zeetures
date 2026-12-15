@@ -138,6 +138,17 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void makeSwimFrames();
 	unsigned int swimPick(int part, float deg, bool east, int lock, int notch) const;
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
+	bool swimTick(); // physicsTick, while it swims: true when it moved it
+	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
+	struct WaterColumn {
+		float surface = 0, bed = 0;
+		bool open = false; // air above the surface (not a ceiling): only there does it swim
+	};
+	static bool waterColumn(float x, float y, WaterColumn& c);
+	bool swimPassable(float fromX, float toX, float y) const;
+	float ledgeAt(float x, float surface) const; // a floor to climb out onto at x, or -1
+	static bool groundAt(float x, float y);
+	void lookForWayOut(const WaterColumn& here);
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
 	unsigned int pictureFrame(int part, unsigned int p) const;
@@ -228,6 +239,31 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float pitch = 0;
 	} swim;
 	void setSwimPose(bool surface, int frame, float pitch, bool east);
+	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
+	// floats, its head above the surface, and paddles (to the nearest way
+	// out unless its mind has it going for something), climbs out onto a
+	// ledge within reach, and stands where the water is shallow. Moved by
+	// the middle of its body (x, y), not by its feet.
+	struct Water {
+		bool on = false;
+		float x = 0, y = 0, vx = 0, vy = 0;
+		bool east = true;
+		unsigned int since = 0; // the tick it went in
+		// what its mind would have it do (set by tick: the walk's way, -1
+		// west, 1 east, 0 none; and whether that is toward something)
+		int wish = 0;
+		bool wishApproach = false;
+		// the nearest way out, looked for every few ticks: its way (0: none
+		// found) and x
+		int outWay = 0;
+		float outX = 0;
+		unsigned int outLooked = 0;
+		// climbing out: ticks done of `climbTicks`, from and to (the middle
+		// of its body), and the floor and x it stands on at the end
+		int climb = -1;
+		float fromX = 0, fromY = 0, toX = 0, toY = 0, floorY = 0, standX = 0;
+	} water;
+	bool swimming() const { return water.on; }
 	void swimEnd();
 	static int swimCycleLength(bool surface);
 	// the middle of its body (between its neck and hips), in the world

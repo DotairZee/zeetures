@@ -29,10 +29,13 @@
  *    head drawn last; the arm then covers the face only on a climb's reach
  *    and kick, and a little on a dive's reach).
  *
- *  This file has the pictures, the choosing and the poses. What moves a
- *  creature through water (floating, sinking, the stroke's push, getting in
- *  and out) is not here yet: until it is, nothing in play swims, and
- *  OPENC2E_SWIM_DEMO shows the poses on a set route.
+ *  This file has the pictures, the choosing and the poses, and (phase 1 of
+ *  the water physics, "Water physics plan.md" in previews/swim-poses) what
+ *  a creature does in deep water: it floats with its head above the
+ *  surface and paddles, climbs out onto a ledge within reach, and stands
+ *  up where the water gets shallow (swimTick; the sums in SwimPhysics.h).
+ *  Diving, and choosing to go in, come later. OPENC2E_SWIM_DEMO shows the
+ *  poses on a set route.
  *
  *  Turned pictures: for each part but the head, its pictures 0-7 (0-3
  *  facing east, 4-7 west) turned a quarter clockwise, a half, and a quarter
@@ -47,10 +50,14 @@
 
 #include "Camera.h"
 #include "Engine.h"
+#include "Map.h"
+#include "Room.h"
+#include "SwimPhysics.h"
 #include "World.h"
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
 #include "creatures/Creature.h"
+#include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 
 #include <algorithm>
@@ -440,6 +447,270 @@ bool SkeletalCreature::swimDemoTick() {
 			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 		engine.camera->moveToGlobal((int)cx - (int)engine.camera->getWidth() / 2, (int)cy - (int)engine.camera->getHeight() / 2, jump);
 	}
+	return true;
+}
+
+// ---- phase 1: floating, paddling, climbing out ----
+
+namespace {
+float ceilingAt(const Room& r, float x) {
+	const float w = std::max(1.0f, (float)r.x_right - (float)r.x_left);
+	const float t = std::clamp((x - (float)r.x_left) / w, 0.0f, 1.0f);
+	return (float)r.y_left_ceiling + ((float)r.y_right_ceiling - (float)r.y_left_ceiling) * t;
+}
+bool open(const std::shared_ptr<Room>& a, const std::shared_ptr<Room>& b) {
+	return a == b || (world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) > 0);
+}
+constexpr int CLIMB_TICKS = 10;
+constexpr float HALF_WIDTH = 18; // px: from the middle of its body to its front, paddling
+const bool s_watch = devenv("OPENC2E_WATCH_SWIM") != nullptr; // developer aid: what each swimmer does
+const bool s_noSwim = devenv("OPENC2E_NO_SWIM") != nullptr; // developer aid: deep water as before swimming (to compare)
+} // namespace
+
+// The water at or a little below (x, y): its surface (the top of the water
+// rooms joined above, open floors between), its bed, and whether there is
+// air above the surface.
+bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
+	if (!world.map)
+		return false;
+	std::shared_ptr<Room> r;
+	for (int dy = 0; dy <= 48 && !r; dy += 4)
+		if (std::shared_ptr<Room> q = world.map->roomAt(x, y + dy); q && q->type == 2)
+			r = q;
+	if (!r)
+		return false;
+	std::shared_ptr<Room> top = r;
+	for (int k = 0; k < 8; k++) {
+		std::shared_ptr<Room> above = world.map->roomAt(x, ceilingAt(*top, x) - 2);
+		if (!above || above->type != 2 || !open(top, above))
+			break;
+		top = above;
+	}
+	c.surface = ceilingAt(*top, x);
+	std::shared_ptr<Room> air = world.map->roomAt(x, c.surface - 2);
+	c.open = air && air->type != 2 && open(top, air) && air->floorYatX(x) >= c.surface - 3;
+	// a dry strip on the water, thinner than a creature's head and
+	// shoulders, is drawn as water: its top is the surface (Home's west sea,
+	// room 131, y 682-720: its waves are drawn there)
+	if (c.open && air->floorYatX(x) - ceilingAt(*air, x) < 45) {
+		c.surface = ceilingAt(*air, x);
+		c.open = true;
+	}
+	std::shared_ptr<Room> bottom = r;
+	for (int k = 0; k < 8; k++) {
+		std::shared_ptr<Room> below = world.map->roomAt(x, bottom->floorYatX(x) + 2);
+		if (!below || below->type != 2 || !open(bottom, below))
+			break;
+		bottom = below;
+	}
+	c.bed = bottom->floorYatX(x);
+	return true;
+}
+
+// Whether it can paddle from fromX to toX at height y: the same room, a
+// doorway it fits through, or onto a floor no higher than that (walking
+// out of the water)
+bool SkeletalCreature::swimPassable(float fromX, float toX, float y) const {
+	std::shared_ptr<Room> a = world.map->roomAt(fromX, y), b = world.map->roomAt(toX, y);
+	if (!b)
+		return false;
+	if (b->type != 2 && b->floorYatX(toX) < y - 6)
+		return false; // (the ground beside the water)
+	if (!a || a == b)
+		return true;
+	return world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) >= size;
+}
+
+// A floor at x it could climb out onto from water whose surface is at
+// `surface`, or -1: the first dry room above the surface there, if its
+// floor is a ledge within reach.
+// (Water above the surface there is a sealed pocket, as under the east
+// dock, room 31: passed over.)
+float SkeletalCreature::ledgeAt(float x, float surface) const {
+	for (float yy = surface - 1; yy >= surface - SwimPhysics::MOST_REACH - 4; yy -= 2) {
+		std::shared_ptr<Room> r = world.map->roomAt(x, yy);
+		if (!r || r->type == 2)
+			continue;
+		const float f = r->floorYatX(x);
+		return SwimPhysics::climbable(surface, f) ? f : -1;
+	}
+	return -1;
+}
+
+// Whether (x, y) is ground (rock, or below a dry room's floor): a ledge
+// that juts out over the water stops a swimmer at the surface, whose head
+// and shoulders are above it (east of the boat, room 142's floor rises to
+// a ledge at x 7094 over the water of room 148).
+bool SkeletalCreature::groundAt(float x, float y) {
+	std::shared_ptr<Room> r = world.map->roomAt(x, y);
+	return !r || (r->type != 2 && r->floorYatX(x) < y);
+}
+
+// The nearest way out along the surface: a ledge to climb onto, or water
+// shallow enough to stand in; within 600 px each way.
+void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
+	water.outLooked = world.tickcount;
+	water.outWay = 0;
+	float best = 1e9f;
+	for (int way : {-1, 1}) {
+		float x = water.x, y = here.surface + 6;
+		for (int step = 0; step < 60; step++) {
+			const float nx = x + way * 10;
+			WaterColumn c;
+			const bool found = waterColumn(nx, y, c);
+			if (!swimPassable(x, nx, y) || groundAt(nx, here.surface - 6) || (found && !c.open)) {
+				if (ledgeAt(nx + way * 6, here.surface) >= 0)
+					if (float d = std::fabs(nx - water.x); d < best)
+						best = d, water.outWay = way, water.outX = nx;
+				break;
+			}
+			x = nx;
+			if (!found || !SwimPhysics::deepEnough(c.surface, c.bed)) {
+				if (float d = std::fabs(x - water.x); d < best)
+					best = d, water.outWay = way, water.outX = x;
+				break;
+			}
+		}
+	}
+}
+
+void SkeletalCreature::stopSwimming(const char* why, float floorY, float standX) {
+	const float mx = water.x, my = water.y;
+	const bool east = water.east;
+	water = Water();
+	swimEnd();
+	calculated = false;
+	setPose(std::string(1, east ? '2' : '3') + std::string(14, '1'));
+	float nx, ny;
+	if (floorY >= 0) {
+		// the lower foot on that floor, the middle of its body over standX
+		const float feet = (float)std::max(attachmentY(11, 1), attachmentY(12, 1));
+		if (bodyMiddle(nx, ny))
+			moveTo(x + standX - nx, floorY - 1 - feet);
+	} else if (bodyMiddle(nx, ny))
+		moveTo(x + mx - nx, y + my - ny);
+	velx = vely = 0;
+	if (!carriedby && !invehicle)
+		falling = true; // (its feet find the floor)
+	if (s_watch)
+		fmt::print("* WATCH SWIM t{} unid {} out at {:.0f},{:.0f} ({})\n", world.tickcount, getUNID(), x, y, why);
+}
+
+bool SkeletalCreature::swimTick() {
+	if (engine.version != 2 || !world.map || !creature || s_noSwim)
+		return false;
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	// (the dead sink, as before; a creature that breathes water is at home
+	// under it and walks the bed, as before)
+	if (carriedby || invehicle || heldByScript() || !creature->isAlive() || (oc && oc->breathesWater())) {
+		if (water.on)
+			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : !creature->isAlive() ? "died" : "breathes water");
+		return false;
+	}
+	if (!water.on) {
+		float mx, my;
+		WaterColumn c;
+		if (!calculated || !bodyMiddle(mx, my) || !waterColumn(mx, my, c) || !c.open || !SwimPhysics::deepEnough(c.surface, c.bed) || my < c.surface - 2)
+			return false; // (water under a ceiling, as Home's seabed below the submarine, is walked as before: diving is for later)
+		water = Water();
+		water.on = true;
+		water.x = mx;
+		water.y = my;
+		water.vy = std::clamp(vely, -5.0f, 20.0f); // (the water breaks its fall)
+		water.vx = std::clamp(velx, -6.0f, 6.0f) * 0.3f;
+		water.east = posedirection != 1;
+		water.since = world.tickcount;
+		falling = false;
+		fallTracking = false;
+		velx = vely = 0;
+		downfootroom.reset();
+		if (s_watch)
+			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed);
+	}
+	const bool awake = !creature->isAsleep() && !(oc && oc->isUnconscious());
+
+	// climbing out onto a ledge
+	if (water.climb >= 0) {
+		const float t = (float)++water.climb / CLIMB_TICKS;
+		const float e = t * t * (3 - 2 * t);
+		water.x = water.fromX + (water.toX - water.fromX) * e;
+		water.y = water.fromY + (water.toY - water.fromY) * e;
+		setSwimPose(false, t < 0.5f ? 2 : 3, -60, water.east);
+		float mx, my;
+		if (bodyMiddle(mx, my))
+			moveTo(x + water.x - mx, y + water.y - my);
+		if (water.climb >= CLIMB_TICKS)
+			stopSwimming("climbed out", water.floorY, water.standX);
+		return true;
+	}
+
+	WaterColumn c;
+	if (!waterColumn(water.x, water.y, c) || !c.open || !SwimPhysics::deepEnough(c.surface, c.bed)) {
+		stopSwimming("shallow, or out of the water"); // (it stands, or falls back in)
+		return true;
+	}
+	if (world.tickcount >= water.outLooked + 10 || water.outLooked == 0)
+		lookForWayOut(c);
+
+	// which way: toward something its mind is going for; else out of the
+	// water; else as its mind walks
+	int way = 0;
+	if (awake) {
+		if (water.wishApproach && water.wish)
+			way = water.wish;
+		else if (water.outWay)
+			way = std::fabs(water.outX - water.x) < 2 ? 0 : (water.outX < water.x ? -1 : 1);
+		else
+			way = water.wish;
+	}
+	if (way)
+		water.east = way > 0;
+
+	// up and down, then across
+	SwimPhysics::Body b{water.y, water.vy, water.vx};
+	SwimPhysics::stepUpDown(b, c.surface, c.bed, awake);
+	SwimPhysics::stepAcross(b, way, stagePace(creature->getStage()));
+	water.y = b.y;
+	water.vy = b.vy;
+	water.vx = b.vx;
+	const float probeY = std::max(water.y, c.surface + 4);
+	if (water.vx != 0) {
+		const float dir = water.vx > 0 ? 1.0f : -1.0f;
+		const float front = water.x + dir * HALF_WIDTH, to = front + water.vx;
+		WaterColumn ahead;
+		const bool covered = waterColumn(to, probeY, ahead) && !ahead.open; // (water under a ceiling, as under a dock)
+		if (!swimPassable(front, to, probeY) || covered || (water.y - c.surface < 12 && groundAt(to, c.surface - 6))) {
+			// a ledge in reach: climbing out, if it is at the surface
+			float ledge = awake && water.y - c.surface < 12 ? ledgeAt(to + dir * 6, c.surface) : -1;
+			if (ledge >= 0) {
+				water.climb = 0;
+				water.fromX = water.x;
+				water.fromY = water.y;
+				water.toX = front + dir * 6;
+				water.toY = ledge - 12;
+				water.floorY = ledge;
+				water.standX = front + dir * 22;
+				water.east = dir > 0;
+				if (s_watch)
+					fmt::print("* WATCH SWIM t{} unid {} climbs out at {:.0f} onto floor {:.0f}\n", world.tickcount, getUNID(), water.standX, ledge);
+			}
+			water.vx = 0;
+		} else
+			water.x += water.vx;
+	}
+
+	// the pose: paddling at the surface; swimming up from deeper
+	const bool deep = water.y - c.surface > SwimPhysics::SWIM_UP_DEPTH;
+	if (deep && awake)
+		setSwimPose(false, (int)(world.tickcount / 2), way ? -45.0f : -70.0f, water.east);
+	else
+		setSwimPose(true, awake ? (int)(world.tickcount / (way ? 2 : 3)) : 1, 0, water.east);
+	float mx, my;
+	if (bodyMiddle(mx, my))
+		moveTo(x + water.x - mx, y + water.y - my);
+	if (s_watch && world.tickcount % 20 == 0)
+		fmt::print("* WATCH SWIM t{} unid {} at {:.0f},{:.0f} depth {:.0f} way {} out {} {:.0f} wish {}{}\n", world.tickcount, getUNID(), water.x, water.y,
+			water.y - c.surface, way, water.outWay, water.outX, water.wish, water.wishApproach ? " approach" : "");
 	return true;
 }
 

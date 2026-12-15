@@ -1901,7 +1901,8 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
-	lookAtHand();
+	if (!water.on)
+		lookAtHand();
 
 	// TODO: every 2 ticks = correct? what about the engine var?
 	ticks++;
@@ -1911,7 +1912,7 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !dropEdgeStop() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -1982,7 +1983,11 @@ void SkeletalCreature::tick() {
 		if (watchwalk && (walking || approaching) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH WALK t{} unid {} walking {} approaching {} edgeStop {} falling {} at {:.0f},{:.0f}\n", world.tickcount, unid,
 				walking, approaching, edgeStop, (bool)falling, x, y);
-		if ((walking || approaching) && !edgeStop) {
+		// swimming: the way it would walk is the way it paddles (swimTick)
+		if (water.on) {
+			water.wish = (walking || approaching) && !edgeStop ? (direction == 2 ? 1 : direction == 3 ? -1 : 0) : 0;
+			water.wishApproach = approaching && approachtarget;
+		} else if ((walking || approaching) && !edgeStop) {
 			if (engine.version == 2) {
 				walkSteps(walking && !approaching ? 0.5f : 1.0f);
 			} else {
@@ -2022,7 +2027,7 @@ void SkeletalCreature::tick() {
 	// (one a script holds stays where the script put it, in the air too: a
 	// norn the Flying Saucer beams up hangs under it, set higher with MCRT
 	// until it touches it, rather than stood back on its floor each time)
-	if (!heldByScript()) {
+	if (!heldByScript() && !water.on) {
 		if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
 			snapDownFoot();
 		else
@@ -2056,6 +2061,9 @@ void SkeletalCreature::physicsTick() {
 
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet
+	if (swimTick())
+		return;
 	// C2: one a script holds (MOVS 4: carried; FRZN 1: "no longer receives
 	// updates", as the C2 CAOS guide has it) is moved by that script alone:
 	// it does not fall between the script's moves. The Puffer Fish moves the
