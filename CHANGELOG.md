@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1258 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1259 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 14 commits, 13 December 2026 to 15 December 2026
+- [Unreleased](#unreleased): 15 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,37 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Buffered soil, plant refuges, and teal pods and trumpet flowers that seed
+
+[`cbb192b6`](https://github.com/DotairZee/zeetures/commit/cbb192b6745f33c0a775df4267aa14928d32ce8c)
+
+The forest floor under the treehouse went bare in the owner's world: the
+nutrient cycle carried rooms' whole mineral stores downhill into the rooms
+at the bottom of the map, which had no way out, refilled rooms short of
+organic from nothing, turned decay into minerals one for one, and counted
+deaths twice; minerals reached 204-255 against plants' bands of 180-200,
+and teal pod plants and trumpet flowers died out everywhere.
+
+Soil (owner's choice, option C of the proposal): organic above a room's
+own level decays (x1.5 per +50 warmth), 30% becoming minerals; nothing
+refills organic; minerals stay within 25 of the room's own level, settle
+back, and only the surplus leaches downhill or away to ground water. Old
+worlds come back into band on the first tick. Deaths feed the soil once
+(the game's +50). New CAOS INTB, the room's own mineral level; fruit bushes
+grow by how much richer than usual the soil is (usual ground as before).
+
+Plants: plant-refuges.cos gives each place of the game's pear, teal pod,
+trumpet, tomato and nut plants two young plants when none of its kind is
+left there. Teal pods and trumpets only seeded on event 20, which nothing
+raises; insects' pollination (message 100) and a wind watcher (2 1 176)
+now make them seed. A bite scatters their seeds instead of withering them
+(owner's choice). Trumpet seeds that landed were never handled and never
+rooted, and seedlings from the flower's own seed got no timer: both fixed.
+
+Tested on ZH-FAM, three copies of the owner's world for ten fast minutes
+each: every room back in band (72 of 176 off before); teal pods 4 to 12-18,
+pears 4 to 7-9, nut plants 2 to 10; the old build stayed bare.
 
 #### Creature's View: Brown Mouse males' eyes read lavender-blue again
 
