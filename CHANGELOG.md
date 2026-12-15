@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1254 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1255 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 10 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 11 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,63 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### Creature's View: eye colour read from the head as found, then tinted
+
+[`87de5a4b`](https://github.com/DotairZee/zeetures/commit/87de5a4b0a5bbac170dbba255c2ceb71a1f3280d)
+
+A playtester (0.77.1) saw two creatures' eyes in the wrong colour. The
+iris was read from the head picture as drawn, after Zeetures' own colour
+steps and growth scaling, and those steps changed which hue in the ring
+round the pupil won, not just its shade. Every newborn Midsummer norn
+read green, not yellow (the newborn's brighter colours); old and senile
+Midsummer and Kai norns read grey; soaked, frozen and scorched heads
+and heads scaled for a life stage their breed has no pictures for read the
+lid's or the fur's colour. Of the 130 readable heads of the game's breeds
+and five breed packs, these looks put the iris more than 30 degrees of hue
+off: newborn 5, old 3, senile 2, soaked 8, scorched 38, frozen 16, scaled
+to 0.9 5, to 1.05 1.
+
+The eye is now read from the head picture found for the breed, age and
+sex (SkeletalCreature::headSourceSprite: before scaling and colouring),
+and the colour read is lifted as before, then taken through the same
+colour steps the head is drawn with (headDrawnColour: newborn, old and
+senile greys, the C1 faces' grey, wet, lightning, frost; ImageUtils
+MuteColour and TingeColour, now shared with Mute and Tinge). A scorched
+or soaked eye is darker and a frozen one icy, but a tint no longer decides
+which pixels are the iris.
+
+Two heads the reading could not see, checked in lineups of every breed:
+- The Grouchy grendel's red slit eyes have no dark pupils; it got its
+  kind's amber guess, or red now and then from a picture scaled for its
+  age. With no pupils, the colour most particular to the eye anywhere in
+  it is used when at least 0.6 of that colour on the head is in the eye:
+  red at every age. No other head is changed by this.
+- The female ettin's head is Zeetures' own (ettinhead.cpp), its eyes a
+  glossy red with no dark pupil: read, they gave the lid's tan (the young,
+  whose scaled pictures read nothing, had the ettin's red guess). Made
+  heads can now say what colour they painted the eyes (MadeArt::
+  RegisterEyeColour, eyeColour; only while the made head is in use).
+
+Not changed: dark brown eyes with no coloured rim (White Haired Pixie and
+Purple Mountain females, a newborn Horse) still read the lid's or the
+shaded white's colour; no rule found separates them from breeds whose
+iris matches their fur (Midsummer, Kai).
+
+Re-check: lineups of every breed and pack, both sexes, all seven ages
+(266 creatures), changed 15: the newborn Midsummer's yellow and the old
+Kai's blue come back, the female ettin (six ages) and the newborn
+female Grouchy grendel read red, the Brown Mouse newborn's lavender is a
+blue-violet, three senile greys moved a little and a senile Midsummer's
+pale green is brown; a newborn Horse went from yellow to
+orange (the picture's green-brown eye reads orange either way). A copy
+of a played Home world (100 creatures) changed none.
+
+The help text's line on this went in with 18386b76.
+
+Developer aid: OPENC2E_EYE_AUDIT=folder (OPENC2E_EYE_AUDIT_TICK, 40)
+writes every creature's head as found and as drawn and the iris read the
+old way and the new.
 
 #### Cacti: juicy seeds, Spikeocausius in the desert, its launcher on the tree deck
 
