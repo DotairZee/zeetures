@@ -2039,11 +2039,11 @@ void BreedsPage() {
 	}
 	if (ImGui::Button("Import files...")) {
 		static const SDL_DialogFileFilter filters[] = {{"Breed packs (zip, installer exe, COB, sprites, body data, genomes, eggs, exported creatures)", "zip;exe;cob;s16;c16;png;att;gen;gno;egg;exp"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(BreedFilesChosen, nullptr, nullptr, filters, 2, nullptr, true);
+		SDL_ShowOpenFileDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Import a folder..."))
-		SDL_ShowOpenFolderDialog(BreedFilesChosen, nullptr, nullptr, nullptr, false);
+		SDL_ShowOpenFolderDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), nullptr, false);
 	ImGui::SameLine();
 	if (ImGui::Button("Rescan"))
 		KnownBreeds(true);

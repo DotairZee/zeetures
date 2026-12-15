@@ -663,7 +663,7 @@ std::string DrawNewWorldForm(bool reset) {
 				static const SDL_DialogFileFilter filters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
 				static std::string where;
 				where = (getUserDataDir() / "Preferences").string() + "/";
-				SDL_ShowOpenFileDialog(prefsFilePicked, nullptr, nullptr, filters, 2, fs::is_directory(getUserDataDir() / "Preferences") ? where.c_str() : nullptr, false);
+				SDL_ShowOpenFileDialog(prefsFilePicked, nullptr, ImGuiUtils::DialogParent(), filters, 2, fs::is_directory(getUserDataDir() / "Preferences") ? where.c_str() : nullptr, false);
 			}
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Preferences saved with File > Preferences > Save to a file.");

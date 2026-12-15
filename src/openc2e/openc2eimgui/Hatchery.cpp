@@ -1301,7 +1301,7 @@ static void DrawNursery() {
 		ImGui::SameLine();
 		if (ImGui::Button(import)) {
 			static const SDL_DialogFileFilter filters[] = {{"Creatures 2 genomes, eggs, and exported creatures", "gen;egg;exp"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, nullptr, filters, 2, nullptr, true);
+			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg), or an exported creature (.exp) anywhere on disk.");

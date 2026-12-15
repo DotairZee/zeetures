@@ -26,7 +26,15 @@ static inline ImVec2 operator/(const ImVec2& lhs, double rhs) {
 	return ImVec2(lhs.x / rhs, lhs.y / rhs);
 }
 
+struct SDL_Window;
+
 namespace ImGuiUtils {
+
+// The window a file dialog belongs to (SDL_Show*FileDialog's window): the
+// one with the keyboard, else the game's first window. Without one, Windows
+// can open the dialog behind the game (Caitlin, playtesting, 2026-12-14:
+// Load from a file "opens behind the game .exe").
+SDL_Window* DialogParent();
 
 void Image(Texture texture);
 

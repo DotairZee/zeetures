@@ -16,6 +16,8 @@
 #include <map>
 #include <string>
 #include <unordered_map>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_video.h>
 
 namespace ImGuiUtils {
 
@@ -189,3 +191,13 @@ void ForgetOutsidePlaces() {
 }
 
 } // namespace ImGuiUtils
+
+SDL_Window* ImGuiUtils::DialogParent() {
+	if (SDL_Window* w = SDL_GetKeyboardFocus())
+		return w;
+	int n = 0;
+	SDL_Window** all = SDL_GetWindows(&n);
+	SDL_Window* first = all && n > 0 ? all[0] : nullptr;
+	SDL_free(all);
+	return first;
+}

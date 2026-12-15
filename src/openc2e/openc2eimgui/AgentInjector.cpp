@@ -848,7 +848,7 @@ void DrawAgentInjector() {
 		ImGui::SameLine(listW + detailW + ImGui::GetStyle().ItemSpacing.x - 80);
 		if (ImGui::Button("Import...")) {
 			static const SDL_DialogFileFilter filters[] = {{"Objects (COB files, zips, add-on installers)", "cob;zip;exe"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ObjectFilesChosen, nullptr, nullptr, filters, 2, nullptr, true);
+			SDL_ShowOpenFileDialog(ObjectFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");

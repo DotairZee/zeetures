@@ -425,7 +425,7 @@ void ExportCreatureMenuItem() {
 void ImportCreatureMenuItem() {
 	if (ImGui::MenuItem("Import Creature...")) {
 		static const SDL_DialogFileFilter filters[] = {{"Exported creatures (zex, exp)", "zex;exp"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(chosen, nullptr, nullptr, filters, 2, nullptr, false);
+		SDL_ShowOpenFileDialog(chosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, false);
 	}
 }
 
@@ -476,7 +476,7 @@ void ImportCreatureTick() {
 			static std::string where;
 			where = (dir / ((safe.empty() ? std::string("creature") : safe) + ".zex")).string();
 			static const SDL_DialogFileFilter filters[] = {{"Zeetures exported creatures (zex)", "zex"}};
-			SDL_ShowSaveFileDialog(chosenExport, nullptr, nullptr, filters, 1, where.c_str());
+			SDL_ShowSaveFileDialog(chosenExport, nullptr, ImGuiUtils::DialogParent(), filters, 1, where.c_str());
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::SameLine();

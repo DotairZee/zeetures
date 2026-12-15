@@ -472,14 +472,14 @@ void AskSavePreferencesFile() {
 	std::filesystem::create_directories(dir, ec);
 	static std::string where;
 	where = (dir / (engine.currentworld + " preferences.txt")).string();
-	SDL_ShowSaveFileDialog(prefsSaveChosen, nullptr, nullptr, kPrefsFilters, 2, where.c_str());
+	SDL_ShowSaveFileDialog(prefsSaveChosen, nullptr, ImGuiUtils::DialogParent(), kPrefsFilters, 2, where.c_str());
 }
 
 void AskLoadPreferencesFile() {
 	static std::string where;
 	where = (getUserDataDir() / "Preferences").string() + "/";
 	std::error_code ec;
-	SDL_ShowOpenFileDialog(prefsLoadChosen, nullptr, nullptr, kPrefsFilters, 2, std::filesystem::is_directory(getUserDataDir() / "Preferences", ec) ? where.c_str() : nullptr, false);
+	SDL_ShowOpenFileDialog(prefsLoadChosen, nullptr, ImGuiUtils::DialogParent(), kPrefsFilters, 2, std::filesystem::is_directory(getUserDataDir() / "Preferences", ec) ? where.c_str() : nullptr, false);
 }
 
 // every frame: a file chosen is saved, or asked about before it is loaded
