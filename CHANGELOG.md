@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1255 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1256 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 11 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 12 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,20 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### Eggs that are hatching count against the population limit
+
+[`a45975d9`](https://github.com/DotairZee/zeetures/commit/a45975d9773ec68bc3f508e63fe6eeb3675ea22f)
+
+A norn egg checked the limit when it started to crack, but its creature
+existed only some 110 ticks later, so every egg checking meanwhile saw the
+same count. After a load all eggs shared one timer and retried in step, and
+at the first death thirteen hatched together (the owner's world: 111 of
+100). Now an egg whose hatching has started (its timer LOCKed) counts as a
+creature in EGGL and HATL; the check and the LOCK are one INST step; eggs
+restarted at load, and eggs kept waiting by a full world, wait a random
+time. Tested: a Home copy at 100 with limit 110 and every egg forced to
+check on one tick gave exactly 10 births.
 
 #### Creature's View: eye colour read from the head as found, then tinted
 
