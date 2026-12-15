@@ -43,6 +43,10 @@ void spliced(Agent* by, const std::string& mum, const std::string& dad);
 void risen(const std::string& moniker, const std::string& was = "");
 
 bool unlocked();
+// where the cryo cabinet's middle is now (true), or its usual place (false:
+// not in the world): the view and the Cryolab's notice go there, wherever
+// the cabinet has been put
+bool cabinetMiddle(float& x, float& y);
 int splices();
 void setSplices(int n); // (developer aid; may unlock)
 void unlock(const std::string& reason); // (developer aid: "test"); at the next tick

@@ -28,6 +28,7 @@
 #include "creatures/Thoughts.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
+#include "creatures/Experiments.h"
 #include "creatures/Comfort.h"
 #include "creatures/CreatureMind.h"
 #include "Bubble.h"
@@ -600,11 +601,15 @@ static void followEntry(const lifeLogEntry& e) {
 		Achievements::openKitAt(e.child);
 		return;
 	}
-	// something new in the world (the Cryolab): the view goes there
+	// something new in the world (the Cryolab): the view goes there; to the
+	// cryo cabinet wherever it stands now, if it has been moved since
 	if (e.kind == lifeLogEntry::milestone) {
-		if (e.x >= 0 && engine.camera) {
+		float x = (float)e.x, y = (float)e.y;
+		if (e.name == "The Cryolab")
+			Experiments::cabinetMiddle(x, y);
+		if (x >= 0 && engine.camera) {
 			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
-			engine.camera->moveTo((int)(e.x - engine.camera->getWidth() / 2.0f), (int)(e.y - engine.camera->getHeight() / 2.0f), smoothscroll);
+			engine.camera->moveTo((int)(x - engine.camera->getWidth() / 2.0f), (int)(y - engine.camera->getHeight() / 2.0f), smoothscroll);
 		}
 		return;
 	}

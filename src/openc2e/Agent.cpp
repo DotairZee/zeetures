@@ -364,7 +364,12 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 	// "addv attr 4" to match, and in Home the submarine's ATTR ran down past
 	// zero (-68: every bit set, physics among them), so it fell through the
 	// world (owner, 2026-11-21). Switch OPENC2E_ACTIVATE_ANYTHING.
-	if (engine.version <= 2 && (event == 1 || event == 2) && !activateable() && dynamic_cast<CreatureAgent*>(from)) {
+	// The memorial stone (2 3 254, memorial.cos) is the one made to be
+	// pressed only by creatures, never the hand (owner, 2026-11-15), so it is
+	// not activateable and this refused every creature's press of it: its
+	// comfort and its tablet never came (found 2026-12-15).
+	const bool creaturesOnly = family == 2 && genus == 3 && species == 254;
+	if (engine.version <= 2 && (event == 1 || event == 2) && !activateable() && !creaturesOnly && dynamic_cast<CreatureAgent*>(from)) {
 		static const bool anything = devenv("OPENC2E_ACTIVATE_ANYTHING") != nullptr;
 		static const bool watchRefused = devenv("OPENC2E_WATCH_REFUSED") != nullptr;
 		if (watchRefused)

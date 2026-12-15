@@ -248,6 +248,8 @@ bool riseEvidence() {
 	return false;
 }
 
+bool cabMiddleNow(float& x, float& y); // (below)
+
 void doUnlock(const std::string& reason) {
 	if (s_unlocked)
 		return;
@@ -263,10 +265,13 @@ void doUnlock(const std::string& reason) {
 	}
 	wakeCabinet();
 	showCount();
-	// the view swings to the cabinet
+	// the view swings to the cabinet, wherever it stands now (owner,
+	// 2026-12-15: a moved cabinet is followed, not its usual place)
+	float cx, cy;
+	cabMiddleNow(cx, cy);
 	if (engine.camera) {
 		engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
-		engine.camera->moveTo((int)(CABINET_X - engine.camera->getWidth() / 2.0f), (int)(CABINET_Y - engine.camera->getHeight() / 2.0f), smoothscroll);
+		engine.camera->moveTo((int)(cx - engine.camera->getWidth() / 2.0f), (int)(cy - engine.camera->getHeight() / 2.0f), smoothscroll);
 	}
 	// a notice on the status bar, and a line in the world's history
 	// (player-visible: British spelling)
@@ -277,8 +282,8 @@ void doUnlock(const std::string& reason) {
 	e.cause = reason == "frankenstein" ? "Lightning has raised the dead, and the cryo cabinet in the domed lab has woken."
 			  : reason == "splices"	? "Twenty-five splices in the gene lab have woken the cryo cabinet in the domed lab."
 									: "The cryo cabinet in the domed lab has woken.";
-	e.x = (int)CABINET_X;
-	e.y = (int)CABINET_Y;
+	e.x = (int)cx;
+	e.y = (int)cy;
 	world.history->lifelog.push_back(e);
 	world.history->notices.push_back(e);
 	s_highlight = true;
@@ -295,6 +300,17 @@ std::shared_ptr<Agent> cached(AgentRef& ref, const int c[3]) {
 
 std::shared_ptr<Agent> cabinet() {
 	return cached(s_cab, CABINET);
+}
+
+bool cabMiddleNow(float& x, float& y) {
+	if (auto cab = cabinet()) {
+		x = cab->x + cab->getWidth() / 2.0f;
+		y = cab->y + cab->getHeight() / 2.0f;
+		return true;
+	}
+	x = CABINET_X;
+	y = CABINET_Y;
+	return false;
 }
 
 int ov(const std::shared_ptr<Agent>& a, int i) {
@@ -1048,6 +1064,10 @@ void afterTick() {
 }
 
 } // namespace
+
+bool cabinetMiddle(float& x, float& y) {
+	return cabMiddleNow(x, y);
+}
 
 void reset() {
 	s_splices = 0;
