@@ -1991,8 +1991,8 @@ void MindGenesPage() {
 	// how well they swim, learned (SwimPhysics.h; owner, 2026-12-14)
 	{
 		const SwimPhysics::Skill& k = c->swimSkill;
-		const int cols = avail >= 3 * 150 + 2 * gap ? 3 : 1;
-		const float width = std::min(cols == 3 ? 180.0f : 300.0f, (avail - (cols - 1) * gap) / cols);
+		const int cols = avail >= 4 * 150 + 3 * gap ? 4 : avail >= 2 * 150 + gap ? 2 : 1;
+		const float width = std::min(cols > 1 ? 180.0f : 300.0f, (avail - (cols - 1) * gap) / cols);
 		ImGui::Dummy(ImVec2(0, rowGap));
 		ImVec2 origin = ImGui::GetCursorScreenPos();
 		const float ceil = SwimPhysics::ceiling(c->mindGenes.z[MG_SWIMMING]);
@@ -2004,13 +2004,15 @@ void MindGenesPage() {
 			{"Staying up", k.stayUp, "Learnt by time in deep water. Beginners float low, their mouth at the water, and tire within a minute or two; good swimmers float high for ten minutes and more."},
 			{"Stroke", k.stroke, "Learnt by paddling. Speed, swimming up from deep water, and how high a ledge they can climb out onto."},
 			{"Finding the way out", k.wayOut, "Learnt by climbing out. How far along the water they notice a way out; ways out they have used, or seen another use, they remember."},
+			{"Diving", k.under, "Learnt by time under water. How fast they swim under water, and how well they judge their breath: beginners come up with half of it left; good divers stay down until they need the rest to get back."},
 		};
-		for (int i = 0; i < 3; i++) {
+		const int n = (int)std::size(rows);
+		for (int i = 0; i < n; i++) {
 			ImVec2 p(origin.x + (i % cols) * (width + gap), origin.y + (i / cols) * (h + rowGap));
 			bar(p, width, (int)std::lround(100.0f * rows[i].v), IM_COL32(70, 120, 190, 255), fmt::format("{} {}%", rows[i].label, (int)std::lround(100.0f * rows[i].v)),
 				fmt::format("{}\nThe most they can reach, by their Swimming gene: {}%.", rows[i].tip, (int)std::lround(100.0f * ceil)));
 		}
-		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, ((2 + cols) / cols) * (h + rowGap)));
+		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, ((n + cols - 1) / cols) * (h + rowGap)));
 		const size_t known = k.exits.size();
 		KitNote("In deep water they %s.%s", SwimPhysics::stageName(k),
 			known ? fmt::format(" They know {} way{} out of the water.", known, known == 1 ? "" : "s").c_str() : "");

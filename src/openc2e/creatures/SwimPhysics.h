@@ -95,6 +95,7 @@ struct Exit {
 
 struct Skill {
 	float stayUp = 0, stroke = 0, wayOut = 0;
+	float under = 0; // diving (phase 2): see below
 	std::vector<Exit> exits; // the most recent last
 };
 
@@ -140,6 +141,7 @@ inline void learnExit(Skill& k, float rate, float ceil, Exit e, bool own) {
 inline void learnByWatching(Skill& k, const Skill& them, float rate, float ceil, float ticks) {
 	toward(k.stayUp, std::min(them.stayUp, ceil), WATCH_PER_TICK * rate * ticks);
 	toward(k.stroke, std::min(them.stroke, ceil), WATCH_PER_TICK * rate * ticks);
+	toward(k.under, std::min(them.under, ceil), WATCH_PER_TICK * rate * ticks);
 }
 
 inline bool remembers(const Skill& k, float x, float y) {
@@ -173,6 +175,69 @@ inline float ridesLow(const Skill& k, unsigned int tired, unsigned int t) {
 	if (tired > e)
 		low += std::min(45.0f, (tired - e) * 0.05f);
 	return low;
+}
+
+// ---- diving (phase 2) ----
+//
+// Under water a swimmer strokes along its heading (east or west, pitched
+// nose down + or up -), turning toward where it is going no faster than
+// TURN_RATE a tick, easing to its speed under water; stroking it floats up
+// a little, and limp (asleep, unconscious) it drifts up and slows. It goes
+// under for what its mind is going for when that is under water, and swims
+// to air when its breath says so; in water under a ceiling it is under
+// throughout, and finds its way to air through the water.
+//
+// The fourth skill, diving (`under`), comes from time under water: how fast
+// it swims there, and how well it judges its breath. A novice comes up with
+// half its breath left, reckoning the way back as the straight line to the
+// air; a practised diver stays down until it needs what is left to get
+// back, with a margin, and reckons the way back as it really is (round
+// rocks and under ceilings).
+
+constexpr float UNDER_SPEED = 4.2f; // px/tick (42 px a second), a strong adult's
+constexpr float DIVE_EASE = 0.25f; // share of the way to that speed each tick
+constexpr float TURN_RATE = 8.0f; // degrees a tick at most
+constexpr float MOST_PITCH = 80.0f; // degrees: steeper than this it turns over instead
+constexpr float DIVE_LIFT = 0.04f; // px/tick^2: stroking, it floats up this much
+constexpr float LIMP_LIFT = 0.15f; // px/tick^2: limp, it drifts up
+constexpr float LIMP_MOST = 2.0f; // px/tick: no faster than this
+constexpr float DIVE_PER_TICK = 0.003f; // share of the way to the ceiling, each tick under water
+
+inline void learnUnder(Skill& k, float rate, float ceil, float ticks = 1) {
+	toward(k.under, ceil, DIVE_PER_TICK * rate * ticks);
+}
+
+inline float divePace(const Skill& k) { return 0.35f + 0.65f * k.under; } // of UNDER_SPEED
+
+// its pitch turned toward `want`, no more than TURN_RATE
+inline float turnToward(float pitch, float want) {
+	want = std::clamp(want, -MOST_PITCH, MOST_PITCH);
+	return pitch + std::clamp(want - pitch, -TURN_RATE, TURN_RATE);
+}
+
+// one tick stroking along (dx, dy) (a unit heading, down +) at `speed`
+inline void stepDive(Body& b, float dx, float dy, float speed) {
+	b.vx += (dx * speed - b.vx) * DIVE_EASE;
+	b.vy += (dy * speed - b.vy) * DIVE_EASE - DIVE_LIFT;
+}
+
+// one tick limp under water
+inline void stepLimp(Body& b) {
+	b.vx *= 0.9f;
+	b.vy = std::max(b.vy * 0.9f - LIMP_LIFT, -LIMP_MOST);
+}
+
+// how far it reckons it is to air: the straight line, or (practised) the
+// way through the water
+inline float reckonToAir(const Skill& k, float straight, float way) {
+	return straight + std::max(0.0f, way - straight) * k.under;
+}
+
+// whether it heads for air now: its breath left (1 full, 0 none), the
+// ticks it reckons the way to air takes, and how many ticks a full breath lasts
+inline bool headsForAir(const Skill& k, float breathLeft, float ticksToAir, float breathTicks) {
+	const float reserve = 0.1f + 0.4f * (1 - k.under);
+	return breathLeft < reserve + 1.25f * ticksToAir / std::max(1.0f, breathTicks);
 }
 
 } // namespace SwimPhysics

@@ -130,7 +130,7 @@ TEST(SwimSkill, WaysOutRememberedTheNewestKept) {
 }
 
 TEST(SwimSkill, NovicesRideLowTireAndClimbLess) {
-	Skill novice, strong{1, 1, 1, {}};
+	Skill novice, strong{1, 1, 1, 1, {}};
 	EXPECT_FLOAT_EQ(ridesLow(strong, 1000, 7), 0);
 	EXPECT_GT(ridesLow(strong, 100000, 7), 40); // (in time even a strong swimmer tires)
 	float lowest = 0;
@@ -144,4 +144,66 @@ TEST(SwimSkill, NovicesRideLowTireAndClimbLess) {
 	EXPECT_GE(reach(strong), 90);
 	EXPECT_LT(paddlePace(novice), 0.5f * paddlePace(strong));
 	EXPECT_LT(sightAlong(novice), 200);
+}
+
+// ---- diving (phase 2) ----
+
+TEST(SwimDive, StrokingEasesToItsSpeedAlongItsHeading) {
+	Body b{1000, 0, 0};
+	const float r = 40 * 3.14159265f / 180;
+	for (int i = 0; i < 30; i++)
+		stepDive(b, std::cos(r), std::sin(r), UNDER_SPEED);
+	EXPECT_NEAR(b.vx, UNDER_SPEED * std::cos(r), 0.05f);
+	EXPECT_NEAR(b.vy, UNDER_SPEED * std::sin(r) - DIVE_LIFT / DIVE_EASE, 0.05f); // (a little buoyant)
+	EXPECT_GT(b.vy, 2.0f); // (but still going down)
+}
+
+TEST(SwimDive, ItTurnsGraduallyAndNeverStraightDown) {
+	EXPECT_FLOAT_EQ(turnToward(0, 60), TURN_RATE);
+	EXPECT_FLOAT_EQ(turnToward(0, -3), -3);
+	float p = 0;
+	for (int i = 0; i < 30; i++)
+		p = turnToward(p, 90);
+	EXPECT_FLOAT_EQ(p, MOST_PITCH);
+}
+
+TEST(SwimDive, LimpItDriftsUpSlowly) {
+	Body b{1000, 3, 2};
+	for (int i = 0; i < 60; i++)
+		stepLimp(b);
+	EXPECT_LT(b.vy, -1.4f); // (it settles at 1.5 px a tick)
+	EXPECT_GE(b.vy, -LIMP_MOST);
+	EXPECT_NEAR(b.vx, 0, 0.01f);
+}
+
+TEST(SwimDive, NovicesComeUpEarlyAndMisjudgeTheWayBack) {
+	Skill novice, diver;
+	diver.under = 1;
+	// air 100 px straight up: a novice turns for it with half its breath
+	// left; a practised diver stays down far longer
+	const float nearTicks = 100 / (UNDER_SPEED * divePace(novice));
+	EXPECT_TRUE(headsForAir(novice, 0.55f, nearTicks, 800));
+	EXPECT_FALSE(headsForAir(novice, 0.9f, nearTicks, 800));
+	EXPECT_FALSE(headsForAir(diver, 0.3f, 100 / UNDER_SPEED, 800));
+	EXPECT_TRUE(headsForAir(diver, 0.1f, 100 / UNDER_SPEED, 800));
+	// under a ceiling: air 80 px up as the crow flies, 600 px round by the
+	// water; only the diver reckons with the long way
+	EXPECT_FLOAT_EQ(reckonToAir(novice, 80, 600), 80);
+	EXPECT_FLOAT_EQ(reckonToAir(diver, 80, 600), 600);
+	EXPECT_TRUE(headsForAir(diver, 0.3f, reckonToAir(diver, 80, 600) / UNDER_SPEED, 800));
+	EXPECT_FALSE(headsForAir(diver, 0.3f, 80 / UNDER_SPEED, 800)); // (where the short way is the way)
+	EXPECT_LT(divePace(novice), 0.4f * divePace(diver) + 0.01f);
+}
+
+TEST(SwimDive, DivingIsLearntUnderWaterAndByWatching) {
+	Skill k;
+	for (int t = 0; t < 300; t++) // half a minute under, all told
+		learnUnder(k, learnRate(0, 3), ceiling(0));
+	EXPECT_GT(k.under, 0.4f * ceiling(0));
+	EXPECT_LE(k.under, ceiling(0));
+	Skill watcher, diver;
+	diver.under = 1;
+	learnByWatching(watcher, diver, 1, 1, 600);
+	EXPECT_GT(watcher.under, 0.05f);
+	EXPECT_LT(watcher.under, 0.2f);
 }

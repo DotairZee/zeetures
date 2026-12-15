@@ -144,16 +144,22 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
 	struct WaterColumn {
 		float surface = 0, bed = 0;
-		bool open = false; // air above the surface (not a ceiling): only there does it swim
+		bool open = false; // air above the surface (not a ceiling): only there does it float and paddle (under a ceiling it dives: diveTick)
 	};
 	static bool waterColumn(float x, float y, WaterColumn& c);
 	bool swimPassable(float fromX, float toX, float y, float surface) const;
 	float ledgeAt(float x, float surface, float reach) const; // a floor to climb out onto at x, or -1
 	SwimPhysics::Skill& swimSkill(); // its own (oldCreature's), or a skilled one's
-	void swimLearnTick(float moved); // learning while it swims, and others' from watching
+	void swimLearnTick(float moved, bool under); // learning while it swims, and others' from watching
 	void swimLearnExit(float x, float y); // its way out (and its watchers')
 	static bool groundAt(float x, float y);
 	void lookForWayOut(const WaterColumn& here);
+	// diving (phase 2): the way through the water from (x, y) to air (gx < 0)
+	// or to (gx, gy): the points to pass (doorways, then the end), and its
+	// length; false if there is none
+	bool swimRoute(float x, float y, float gx, float gy, std::vector<std::pair<float, float>>& points, float& length) const;
+	bool swimmableFrom(const std::shared_ptr<Room>& here, float x, float y) const;
+	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
 	unsigned int pictureFrame(int part, unsigned int p) const;
@@ -269,6 +275,17 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		// of its body), and the floor and x it stands on at the end
 		int climb = -1;
 		float fromX = 0, fromY = 0, toX = 0, toY = 0, floorY = 0, standX = 0;
+		// under water (diving, phase 2): its pitch (degrees, nose down +),
+		// whether it is making for air (its breath says so: until it has
+		// breathed again), and ticks under this time
+		bool under = false;
+		float pitch = 0;
+		bool toAir = false;
+		unsigned int underTicks = 0;
+		// what it last dived for, and when it last reckoned the way to air
+		int diveFor = -1;
+		unsigned int airLooked = 0;
+		float airStraight = 0, airWay = 0;
 	} water;
 	bool swimming() const { return water.on; }
 	void swimEnd();

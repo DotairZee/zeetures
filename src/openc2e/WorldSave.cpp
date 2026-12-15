@@ -745,8 +745,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	out << "lifespan-scale " << fmt::format("{:.3f}", c->lifespanScale) << "\n";
 	out << "mind-genes " << MindGeneSet::toLine(c->mindGenes) << "\n";
 	// how well it swims, and the ways out of water it knows (SwimPhysics.h)
-	if (c->swimSkill.stayUp > 0 || c->swimSkill.stroke > 0 || c->swimSkill.wayOut > 0)
-		out << fmt::format("swim-skill {:.4f} {:.4f} {:.4f}\n", c->swimSkill.stayUp, c->swimSkill.stroke, c->swimSkill.wayOut);
+	if (c->swimSkill.stayUp > 0 || c->swimSkill.stroke > 0 || c->swimSkill.wayOut > 0 || c->swimSkill.under > 0)
+		out << fmt::format("swim-skill {:.4f} {:.4f} {:.4f} {:.4f}\n", c->swimSkill.stayUp, c->swimSkill.stroke, c->swimSkill.wayOut, c->swimSkill.under);
 	for (const auto& e : c->swimSkill.exits)
 		out << fmt::format("swim-exit {:.0f} {:.0f}\n", e.x, e.y);
 	if (c->toyComforts > 0)
@@ -1088,7 +1088,7 @@ struct SavedCreature {
 	std::string seasonal; // its seasonal rhythm (SeasonalRhythm); empty: keep the one it has
 	std::string lifespanScale; // its own pace of ageing; empty (saves before 0.18.3): keep the one drawn now
 	std::string mindGenes; // MindGenes.h; empty (saves before 0.20.0): keep the ones drawn now
-	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0; // SwimPhysics::Skill (none: never swum)
+	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0, swimUnder = 0; // SwimPhysics::Skill (none: never swum; diving, the fourth, came later)
 	std::vector<std::pair<float, float>> swimExits;
 	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
 	bool imprinted = false; // imprinted on the hand as a baby (oldCreature::imprintedOnHand)
@@ -1247,6 +1247,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	c->swimSkill.stayUp = std::clamp(s.swimStayUp, 0.0f, 1.0f);
 	c->swimSkill.stroke = std::clamp(s.swimStroke, 0.0f, 1.0f);
 	c->swimSkill.wayOut = std::clamp(s.swimWayOut, 0.0f, 1.0f);
+	c->swimSkill.under = std::clamp(s.swimUnder, 0.0f, 1.0f);
 	c->swimSkill.exits.clear();
 	for (auto [ex, ey] : s.swimExits)
 		if ((int)c->swimSkill.exits.size() < SwimPhysics::MOST_EXITS)
@@ -1562,7 +1563,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 	else if (key == "mind-genes")
 		std::getline(l, c->mindGenes);
 	else if (key == "swim-skill")
-		l >> c->swimStayUp >> c->swimStroke >> c->swimWayOut;
+		l >> c->swimStayUp >> c->swimStroke >> c->swimWayOut >> c->swimUnder; // (three before diving: it stays 0)
 	else if (key == "swim-exit") {
 		float ex, ey;
 		if (l >> ex >> ey)
