@@ -265,9 +265,12 @@ void World::setFocus(CompoundPart* p) {
 	if (focusagent) {
 		CompoundAgent* c = dynamic_cast<CompoundAgent*>(focusagent.get());
 		assert(c);
-		CompoundPart* p = c->part(focuspart);
-		if (p && p->canGainFocus())
-			p->loseFocus();
+		CompoundPart* old = c->part(focuspart);
+		if (old && old->canGainFocus()) {
+			if (dynamic_cast<Bubble*>(c))
+				Bubble::typingEnds = p ? fmt::format("focus taken by {} {} {} part {}", (int)p->getParent()->family, (int)p->getParent()->genus, (int)p->getParent()->species, p->id) : "focus cleared";
+			old->loseFocus();
+		}
 	}
 
 	if (!p)

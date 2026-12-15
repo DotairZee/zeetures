@@ -46,6 +46,10 @@ class Bubble : public CompoundAgent {
 
 	void setTimeout(unsigned int i);
 	void tick();
+	void kill() override;
+	// developer aid (OPENC2E_WATCH_SPEECH): why the hand's bubble being typed
+	// in ends, printed as it goes
+	static std::string typingEnds;
 
 	static Bubble* newBubble(Agent* parent, bool speech, std::string text);
 	// BBLE (C2 scripts): an object's own bubble (see Bubble.cpp)

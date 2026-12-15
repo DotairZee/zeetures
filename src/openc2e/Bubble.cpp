@@ -101,7 +101,18 @@ void Bubble::tick() {
 	}
 }
 
+std::string Bubble::typingEnds;
+
+void Bubble::kill() {
+	static const bool watch = devenv("OPENC2E_WATCH_SPEECH") != nullptr;
+	if (watch && ourPart && ourPart->editable && !isDying())
+		fmt::print("* TYPING BUBBLE \"{}\" ended: {} (tick {})\n", ourPart->text, typingEnds.empty() ? "killed (not by focus, Return or Backspace)" : typingEnds, world.tickcount);
+	typingEnds.clear();
+	CompoundAgent::kill();
+}
+
 void Bubble::turnIntoSpeech() {
+	typingEnds = "Return";
 	newBubble((Agent*)world.hand(), true, getText());
 	// creatures in earshot of the hand hear the words in it (CreatureSpeech)
 	hearSpeech((Agent*)world.hand(), getText(), HEAR_HAND);
@@ -259,11 +270,13 @@ void BubblePart::handleRawKey(uint8_t key) {
 	switch (key) {
 		case OPENC2E_KEY_BACKSPACE:
 			if (text.size() == 0) {
+				Bubble::typingEnds = "Backspace to empty";
 				loseFocus();
 				return;
 			}
 			setText(PixelText::dropLast(text));
 			if (text.size() == 0) {
+				Bubble::typingEnds = "Backspace to empty";
 				loseFocus();
 				return;
 			}
