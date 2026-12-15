@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1250 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1251 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 6 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 7 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,26 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### Doozer and water fountain back in the injector; built-in, placed once
+
+[`9e9657fc`](https://github.com/DotairZee/zeetures/commit/9e9657fce28ad49888597adfb2b45d0ba7f44fb8)
+
+The owner did not want a fountain added to every world after all, so both
+objects leave the built-in list and are offered in the Agent Injector again,
+as before 948b1224. (The one-time merge of new built-in names into a
+player's own list stays, now seeding every name built in so far as offered.)
+
+A player who builds one of Zeetures's own add-only objects into every world
+themselves (the Doozer or the fountain) no longer gets a fresh one by the
+incubator at each load, unsaved, so that a moved fountain went back and a
+world with one added by hand had two. It is placed once in each world, as
+if added by hand, and kept where it goes; worlds record it
+("builtin-placed" in the save). Tested on ZH-FAM: placed once, a moved
+fountain stayed put over three loads, a hand-added one was kept with no
+second.
+
+Also a director cue, "letters TEXT": typing without Return.
 
 #### "Stay" works, and the verb computer teaches it
 
