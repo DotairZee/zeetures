@@ -58,6 +58,15 @@ Bubble::Bubble(unsigned char family, unsigned char genus, unsigned short species
 	ourPart->textheight = theight;
 
 	ourPart->editable = false;
+	// Never set before for the hand's typing bubble (only speech bubbles
+	// were given a timeout), so it started with whatever the memory held:
+	// in a copy of Home, half of 60 typing bubbles began with a leftover
+	// count, some as low as 4 ticks, and went away part-way through a
+	// word, the rest of the line going into a new bubble (a playtester,
+	// 2026-12-14/15, "at least once every time I play"). No timeout: a
+	// typing bubble lasts until Return, Backspace to empty or lost focus.
+	timeout = 0;
+	leftside = false;
 }
 
 void Bubble::setText(std::string s) {
