@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1259 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1262 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 15 commits, 13 December 2026 to 15 December 2026
+- [Unreleased](#unreleased): 2 commits, 15 December 2026
+- [0.81.0](#version-0810): 16 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +198,72 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Merge the achievements work into creature-mind
+
+[`9a684633`](https://github.com/DotairZee/zeetures/commit/9a684633358f2d7824277bfe3714b8137da6288a)
+
+#### Version 0.81.0
+
+[`cf1dc354`](https://github.com/DotairZee/zeetures/commit/cf1dc354c4f4bd410e0c75713ff868c47f703bd4)
+
+## Version 0.81.0
+
+Achievements: a hundred to earn, in ten kinds from care and breeding to rare happenings and the long haul, some of them secret until earned. The Achievements Kit (the medal at the head of the Special toolbar, or Tools > Achievements Kit) shows what this world has earned, when and by whom, and what you have earned in any world. Each one earned is a gold notice with a little chime. Old worlds are credited at once with what their records already show.
+
+### 15 December 2026
+
+#### Achievements: 100 to earn, an Achievements Kit, gold notices
+
+[`52618571`](https://github.com/DotairZee/zeetures/commit/52618571bc30d4869cb6bc8d92e77f2afba36b05)
+
+The owner asked for achievements (2026-12-14) and chose: each world keeps
+its own and the player's book keeps every one earned in any world; a kit of
+their own, first in the toolbar's Special band; old worlds credited with what
+their records prove; secrets hidden until earned.
+
+- creatures/Achievements.h/.cpp: the table of 100 in ten categories (care,
+  breeding, life, words, places, ecology, kits, grendels and ettins, rare,
+  long haul), each with stars, an optional count, an optional hint (secrets)
+  and the preference some need (strange lightning, grendel personalities,
+  Zeetures weather). Detection reads new life-log entries and life-story
+  entries as they are made, looks at the world once a minute (census,
+  records, generations, words, friends, kinds, calendar, hatchings), and
+  every 20 ticks at where creatures are (Eden's waterfall tunnel, volcano
+  passage and temple top), the Spinnomosa's launcher's carrier, the
+  creeping plants' starting places, glowing creatures at night and ettins'
+  hoards. Saved per world (achievement-\* lines in the world's state), and
+  in the player's book, achievements.txt in the user folder (not written
+  while any developer or test switch is set).
+- Old worlds: at the first load with no record, a quiet pass over the life
+  log, life stories and world credits what is already true ("Already
+  true"), with one notice for them all. A world started in Creatures 2
+  earns Welcome Back.
+- Hooks: eating (Agent::fireScript event 12), hand-feeding, vehicles
+  (submarine, flying fox, sauna seat), weather (each sky, snow, blooms),
+  lightning (struck eggs and plants, gifts, backwards speech), defending
+  (grendel personalities), the colony's own words and names learned from
+  the hand, stimuli from the hand (tickle, slap), and the kits (Breeder's,
+  Hatchery, Observation, Science, Ecology, aphrodisiacs, each kit opened).
+  The creature mind stays engine-free: MindOutput::happened carries what
+  it noticed (obeyed, good advice, Shee shelter, well travelled, a
+  delivery to the incubator).
+- New C2 CAOS command ACHV \[key\], used by sea-pads.cos (splashdown),
+  westlock.cos (through the lock), memorial.cos (a moment's peace) and
+  goldfish-spawning.cos (something fishy).
+- lifeLogEntry::achievement: gold status-bar notices with a three-note
+  chime (zbl2-zbl4); a fresh one goes ahead of illnesses for five minutes;
+  a click opens the kit at it; a Preferences switch under The world.
+- openc2eimgui/AchievementsKit.cpp: This world and All worlds pages,
+  category buttons and Show filters, badges (earned, already true, secret,
+  not yet), progress bars, names that go to the creature.
+- Toolbar: the Special band is always shown, led by the kit's medal (our
+  own art, art/toolbar_medal.py, data/toolbar/achievements.png); the
+  Cryolab's snowflake follows once unlocked. Tools &gt; Achievements Kit.
+- Help: the Achievements Kit topic, and its mentions under the toolbar,
+  notices, kits and where things are kept.
+- tests/AchievementsTest.cpp: the table (100, ten per category, unique
+  keys and names, hints only for secrets) and the saved record's round trip.
 
 #### Buffered soil, plant refuges, and teal pods and trumpet flowers that seed
 
