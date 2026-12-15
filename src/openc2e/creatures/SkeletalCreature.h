@@ -141,7 +141,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
 	unsigned int pictureFrame(int part, unsigned int p) const;
-	// the parts in the order they are drawn (swimming: the head last)
+	// the parts in the order they are drawn
 	const unsigned int* drawOrder(unsigned int buf[17]) const;
 
 	unsigned int gaiti = 0; // (was left unset: a fresh or loaded creature read its gait gene past its 8 poses once)

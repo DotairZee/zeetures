@@ -23,7 +23,11 @@
  *    quarter further anticlockwise ("rotate them one notch counter-clockwise");
  *  - the head only as drawn (its faces are never turned), at a set angle:
  *    looking ahead under water, up at the surface, down or up as it dives
- *    or climbs; and drawn last, over the near arm, so the face shows.
+ *    or climbs;
+ *  - the parts drawn in the game's own order, the near arm over the head
+ *    (owner, 2026-12-14: "Arm over the head", after a comparison with the
+ *    head drawn last; the arm then covers the face only on a climb's reach
+ *    and kick, and a little on a dive's reach).
  *
  *  This file has the pictures, the choosing and the poses. What moves a
  *  creature through water (floating, sinking, the stroke's push, getting in
@@ -191,16 +195,11 @@ unsigned int SkeletalCreature::pictureFrame(int i, unsigned int p) const {
 	return p;
 }
 
+// (swimming too: the near arm over the head, as the owner chose; to draw
+// the head last instead, put part 1 at the end of buf when swim.on)
 const unsigned int* SkeletalCreature::drawOrder(unsigned int buf[17]) const {
-	const unsigned int* z = cee_zorder[posedirection < 4 ? posedirection : 0];
-	if (!swim.on)
-		return z;
-	int k = 0;
-	for (int j = 0; j < 17; j++)
-		if (z[j] != 1)
-			buf[k++] = z[j];
-	buf[k] = 1; // the head last, over the near arm
-	return buf;
+	(void)buf;
+	return cee_zorder[posedirection < 4 ? posedirection : 0];
 }
 
 void SkeletalCreature::makeSwimFrames() {
@@ -360,7 +359,7 @@ void SkeletalCreature::swimEnd() {
 // surface: paddling east, tipping into a dive, diving, levelling out,
 // swimming along, turning up, climbing, breaking the surface, paddling; then
 // the same back west, and again. Nothing else moves it (no physics, no mind,
-// no chemistry), and the camera follows it. The route is the one of
+// no chemistry), and the view is kept centred on it. The route is the one of
 // "Swim transitions.mp4" in previews/swim-poses.
 bool SkeletalCreature::swimDemoTick() {
 	static const char* spec = devenv("OPENC2E_SWIM_DEMO");
@@ -379,8 +378,6 @@ bool SkeletalCreature::swimDemoTick() {
 		start = world.tickcount;
 		cx = sx;
 		cy = sy;
-		if (engine.camera)
-			engine.camera->trackAgent(AgentRef(this), 0, 0, flexible, none);
 		fmt::print("* SWIM DEMO creature {} genus {} from {},{}\n", unid, (int)creature->getGenus(), sx, sy);
 	}
 	if ((int)getUNID() != unid)
@@ -436,6 +433,13 @@ bool SkeletalCreature::swimDemoTick() {
 	float mx, my;
 	if (bodyMiddle(mx, my))
 		moveTo(x + cx - mx, y + cy - my);
+	// the view centred on it (following a creature the view keeps to
+	// lets it swim out of view, and the world may be following another)
+	if (engine.camera) {
+		if (engine.camera->trackedAgent())
+			engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
+		engine.camera->moveToGlobal((int)cx - (int)engine.camera->getWidth() / 2, (int)cy - (int)engine.camera->getHeight() / 2, jump);
+	}
 	return true;
 }
 
