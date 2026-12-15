@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1245 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1246 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 13 December 2026
+- [Unreleased](#unreleased): 2 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -195,6 +195,28 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 14 December 2026
+
+#### CI: Mac jobs on the MacBook when it is up, and the release not waiting on the Mac
+
+[`5de18a97`](https://github.com/DotairZee/zeetures/commit/5de18a972f6c029d1f2961a514a63e32770d769f)
+
+Owner, 2026-12-14: "setup the MacBook as the primary runner, but move to
+GitHub if it's not available (i.e., not on), and don't let the Mac build
+stop you from releasing the other builds."
+
+- A runner job in build.yml and nightly.yml picks the Mac: the MacBook's
+  self-hosted runner (labels self-hosted, macOS, ARM64, zh-mac) while the
+  repository variable ZH_MAC_SEEN, its heartbeat, is under five minutes
+  old, otherwise GitHub's macos-latest / macos-15. Pull requests never run
+  on the MacBook. On the MacBook, caffeinate keeps it awake through a job.
+- The nightly's release job no longer waits for the Mac: Windows and Linux
+  are published at once, with the previous Mac disk image kept and a note
+  that tonight's follows. release-mac then uploads the disk image, adds its
+  line to zeetures-update.txt and removes the note, only if the release is
+  still tonight's. macos-fallback (GitHub's Intel Mac) now says whether it
+  built, as macos does.
 
 ### 13 December 2026
 
