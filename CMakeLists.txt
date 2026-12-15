@@ -336,6 +336,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/volcano_trunk.cpp
 	src/openc2e/madeart/westlock_rock.cpp
 	src/openc2e/madeart/verb_computer_stay.cpp
+	src/openc2e/madeart/shee_statue.cpp
 	src/openc2e/madeart/treelift_top.cpp
 	src/openc2e/madeart/tube_short.cpp
 	src/openc2e/madeart/volcano_passage.cpp

@@ -74,6 +74,11 @@
 2 15 8 Violet berries
 2 15 9 Spiky red berries
 
+# ---- the Shee's (owner and Caitlin, 2026-12-14: the laptop showed as
+# "Tool", the statue as nothing; additions/throne-statue.cos)
+2 19 6-8 Shee statue
+2 9 28 Shee laptop
+
 # ---- ours (additions/food.cos, area-plants.cos, seed-shooters.cos, bloom.cos, labtreat.cos)
 2 4 141 Fruit bush; grows 2 25 141-144
 2 25 141 Dewberries

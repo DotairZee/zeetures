@@ -37,6 +37,7 @@
 
 #include "Comfort.h"
 #include "CreatureMind.h"
+#include "Language.h"
 #include "common/devenv.h"
 #include "Temperament.h"
 
@@ -6724,7 +6725,7 @@ class HomeostatMind : public CreatureMind {
 				if ((int)p.stage >= 1) {
 					// (what eased it: the thing's word, or the action's when
 					// it was done to nothing)
-					const int what = advice.category >= 0 && advice.category < 40 ? 16 + advice.category : wordOf(advice.decision);
+					const int what = advice.category >= 0 && advice.category < 40 ? Language::wordOfKind(advice.category) : wordOf(advice.decision);
 					ackSay = need == HUNGER ? std::string("yum") : fmt::format("eased:{}:{}", need, what);
 					ackUntil = p.tick + (unsigned int)prm.ackTicks;
 				}

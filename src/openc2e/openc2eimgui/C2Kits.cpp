@@ -29,6 +29,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/Disease.h"
+#include "creatures/Language.h"
 #include "creatures/Medicine.h"
 #include "imageManager.h"
 #include "AgentHelpers.h"
@@ -960,7 +961,7 @@ void KitLookAt(const std::shared_ptr<Agent>& a) {
 }
 
 std::string KitCategoryNoun(int category) {
-	size_t w = 16 + (size_t)category;
+	size_t w = category >= 0 ? (size_t)Language::wordOfKind(category) : 0;
 	std::string s = category >= 0 && w < engine.wordlist.size() ? engine.wordlist[w] : "";
 	while (!s.empty() && (s.back() == ' ' || s.back() == '\r' || s.back() == '\n'))
 		s.pop_back();

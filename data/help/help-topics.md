@@ -338,7 +338,7 @@ Children, and now and then adolescents, say to themselves what they are setting 
 Each hearing makes a word more familiar, until it is known. One hearing only takes a word part of the way, however it is said. At best (looking at what the word names, or at you, and spoken to) a baby needs two hearings for each of their first eight words and five after that, a child four, an adolescent or youth three, an adult four, the old five, and the senile seven. A creature with a bright brain, or one quick to learn new words, needs fewer; a dazed or slow one needs more. Saying a word again straight away adds only about a third, so say it a few times with a little pause between. A baby turns to look at you when you speak to them (unless they are busy with a thing near them, which they keep watching), and so does a creature you call by name; what you name is still taken to be what they were looking at a moment before, so you can name a thing several times without their turning to you getting in the way.
 
 - **Teaching machines and laptops:** a press says the word twice. Three or four presses, a little apart, teach it to a child, adolescent, youth, or adult looking at the screen or standing close. Babies need more. Others in earshot learn it more slowly. Children and adolescents come back to a teaching machine by themselves while it still teaches them new words, the slow to learn as much as the quick; once they know its words, it is just another toy.
-- **Doozers,** the little critters that hop about Albia: push one, or click it, and it says the name of a thing or a kind of creature three times. Creatures close to it learn the word as from a teaching machine. Creatures set them off by themselves, too, playing with them.
+- **Doozers,** the little critters that hop about Albia: push one, or click it, and it says the name of a thing or a kind of creature three times (now and then "Shee," for the statue on its throne). Creatures close to it learn the word as from a teaching machine. Creatures set them off by themselves, too, playing with them.
 - **The verb computer** teaches the verbs, "yes," "no," "look," "what," and "why," eighteen words in all.
 - **Choosing a word:** right-click the verb computer or the feelings computer for a list of its words, and click one: the computer turns to it, shows it, and says it. A tick marks the words the selected creature knows, and a dot the ones they are learning.
 - **The laptop:** click it to open it; it says a word as it opens and stays open. Click it again to shut it. Right-click picks it up, open or shut.
@@ -1073,7 +1073,7 @@ Swimmers drown if they cannot get out, so there are ways out everywhere. The sub
 ### Worth finding
 
 - **The memorial stone** in the arcade west of the incubator. Only creatures can press it, and it comforts them.
-- **The throne statue** in the west cave, which calms everyone about it, and heals those close by.
+- **The Shee statue** on its throne in the west cave, which calms everyone about it, and heals those close by. Creatures see it as a thing of its own and call it "Shee": say the word near them and they look at it, and one that finds its calm may come back to it when afraid, lonely, or hurt.
 - **The path behind the waterfall** west of the incubator's pond, and the passage from the volcano to the potion room.
 - **The lab's treat dispenser.**
 - **The two cactus seed launchers,** hidden at the west end of the glass tube under the Gelsemium pit, for creatures with the determination to carry them to the desert.

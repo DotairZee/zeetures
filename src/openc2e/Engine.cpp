@@ -771,6 +771,30 @@ void Engine::update() {
 				fmt::print(stderr, "Autosave failed: {}\n", err);
 		}
 	}
+	// developer aid: OPENC2E_WATCH_SHEE prints every 10 s how many creatures
+	// are in the Shee statue's cave and how many look at the statue (its
+	// body, 2 19 8: additions/throne-statue.cos), with what they do
+	if (static const bool watchShee = devenv("OPENC2E_WATCH_SHEE") != nullptr; watchShee && worldready && world.tickcount % 100 == 0) {
+		int inCave = 0, looking = 0;
+		std::map<int, int> doing;
+		for (auto& a : world.agents) {
+			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			if (!ca || a->isDying() || !ca->getCreature() || !ca->getCreature()->isAlive())
+				continue;
+			const float cx = a->x + a->getWidth() / 2.0f, cy = a->y + a->getHeight() / 2.0f;
+			if (cx > 900 && cx < 1700 && cy > 1900 && cy < 2330)
+				inCave++;
+			Agent* f = ca->getCreature()->getAttentionFocus().get();
+			if (f && f->family == 2 && f->genus == 19 && f->species == 8) {
+				looking++;
+				doing[ca->getCreature()->getDecisionId()]++;
+			}
+		}
+		std::string d;
+		for (auto& [k, n] : doing)
+			d += fmt::format(" {}:{}", k, n);
+		fmt::print("* SHEE tick {}: {} in the cave, {} looking at the statue (decisions{})\n", world.tickcount, inCave, looking, d);
+	}
 	// developer aid: OPENC2E_TEST_KILL=N kills the selected creature at world
 	// tick N, or "+N" N ticks into the session (headless; OPENC2E_TEST_DEATH
 	// needs the Owner's Kit drawn)
@@ -1421,7 +1445,7 @@ void Engine::update() {
 		}
 		std::string th;
 		for (auto& [cat, m] : things) {
-			std::string w = 16 + (size_t)cat < wordlist.size() ? wordlist[16 + cat] : std::string("?");
+			std::string w = (size_t)Language::wordOfKind(cat) < wordlist.size() ? wordlist[Language::wordOfKind(cat)] : std::string("?");
 			while (!w.empty() && (w.back() == ' ' || w.back() == '\r'))
 				w.pop_back();
 			th += fmt::format(" {}({}):{}", cat, w, m);

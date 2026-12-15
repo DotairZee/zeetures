@@ -533,3 +533,12 @@ replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi
 scrp 3 3 1 2
 find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
 replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0
+
+* Doozers say "Shee" (owner, 2026-12-14). A doozer's word board (3 3 10)
+* fills places 0 to 34 with the names of things and kinds of creature and
+* picks a place from 0 to 35, so one time in 36 it chose the empty place
+* (Blackboard.cpp says nothing for it). "Shee" (word 55, the statue on its
+* throne: Language::SHEE_WORD) goes in that place.
+scrp 3 3 10 7
+find bbd: vocb 31 51 4 rndv ov00 0 35
+replace bbd: vocb 31 51 4 bbd: vocb 35 55 1 rndv ov00 0 35

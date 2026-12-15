@@ -237,7 +237,7 @@ static float settling(oldCreature* c, const ::WordMemory& m) {
 			m.lastHeard = now();
 			m.stability = v >= WORD_STRENGTH_KNOWN ? 8.0f : 1.0f;
 			if (isNoun(word)) {
-				m.guess = (signed char)(word - 16);
+				m.guess = (signed char)Language::kindOfWord(word);
 				m.sure = (unsigned char)std::min(255, v);
 				m.things = 3;
 				m.types = 3;
@@ -298,7 +298,7 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 		if (h.source == FROM_MACHINE || h.source == FROM_MACHINE_FAR) {
 			// a teaching machine shows the thing with the word
 			int guess = m.guess, sure = m.sure;
-			updateGuess(guess, sure, word - 16);
+			updateGuess(guess, sure, Language::kindOfWord(word));
 			m.guess = (signed char)guess, m.sure = (unsigned char)sure;
 			how = " (shown by a machine)";
 		} else {
@@ -360,7 +360,7 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 						else if (type != m.firstType && m.types < 3 && broadensAt(stage)) {
 							m.types++;
 							if (watching() && m.types == 2)
-								fmt::print("* BROADENS \"{}\" to all {}: {}\n", listWord(word), listWord(16 + (m.guess >= 0 ? m.guess : word - 16)),
+								fmt::print("* BROADENS \"{}\" to all {}: {}\n", listWord(word), listWord(m.guess >= 0 ? Language::wordOfKind(m.guess) : word),
 									world.history->findMoniker(c->getGenome()));
 						}
 					}
@@ -398,7 +398,7 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	// reached)
 	if (watching() && got > 0)
 		fmt::print("* HEARS {} \"{}\" x{:.2f}{}{}\n", c->getGenome() ? world.history->findMoniker(c->getGenome()) : std::string(), listWord(word), k, how,
-			isNoun(word) && word != 16 && m.guess >= 0 ? fmt::format(", takes it for {} ({})", listWord(16 + m.guess), (int)m.sure) : std::string());
+			isNoun(word) && word != 16 && m.guess >= 0 ? fmt::format(", takes it for {} ({})", listWord(Language::wordOfKind(m.guess)), (int)m.sure) : std::string());
 	return got;
 }
 
@@ -592,7 +592,7 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 				n.type = focusType;
 				n.coined = true;
 				if (watching())
-					fmt::print("* COINS \"{}\" for one kind of {}: {}\n", word, listWord(16 + kind), world.history->findMoniker(c->getGenome()));
+					fmt::print("* COINS \"{}\" for one kind of {}: {}\n", word, listWord(Language::wordOfKind(kind)), world.history->findMoniker(c->getGenome()));
 				return n;
 			}
 		}
@@ -628,7 +628,7 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 				n.word = w;
 				n.borrowed = true;
 				if (watching())
-					fmt::print("* STRETCHES \"{}\" to {}: {}\n", listWord(w), listWord(16 + kind), world.history->findMoniker(c->getGenome()));
+					fmt::print("* STRETCHES \"{}\" to {}: {}\n", listWord(w), listWord(Language::wordOfKind(kind)), world.history->findMoniker(c->getGenome()));
 				return n;
 			}
 		}
@@ -665,7 +665,7 @@ Naming nameFor(Agent* creature, oldCreature* c, int kind, bool mayCoin) {
 			n.own = word;
 			n.coined = true;
 			if (watching())
-				fmt::print("* COINS \"{}\" for {}: {}\n", word, listWord(16 + kind), world.history->findMoniker(c->getGenome()));
+				fmt::print("* COINS \"{}\" for {}: {}\n", word, listWord(Language::wordOfKind(kind)), world.history->findMoniker(c->getGenome()));
 		}
 	}
 	return n;
@@ -845,7 +845,7 @@ void hearItemName(oldCreature* c, const std::string& word, unsigned int type, in
 	// (the young keep to one name, as with names of their own)
 	strengthenItemName(c->itemNames, word, type, more, stage <= 2 ? more : more / 2, mostNames);
 	if (!knew && itemNameMeans(c, word) == type && watching())
-		fmt::print("* LEARNS \"{}\" for one kind of {}: {}\n", word, listWord(16 + std::max(0, kindOfType(type))), world.history->findMoniker(c->getGenome()));
+		fmt::print("* LEARNS \"{}\" for one kind of {}: {}\n", word, listWord(Language::wordOfKind(std::max(0, kindOfType(type)))), world.history->findMoniker(c->getGenome()));
 }
 
 std::string callsThing(oldCreature* c, Agent* thing, bool* itemName) {

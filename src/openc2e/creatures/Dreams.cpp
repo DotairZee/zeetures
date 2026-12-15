@@ -421,7 +421,7 @@ std::string itemWord(const std::string& item) {
 		if (k == MIND_ROTTEN_FRUIT)
 			return "rotten fruit";
 		if (k >= 0 && (size_t)(16 + k) < engine.wordlist.size()) {
-			std::string w = engine.wordlist[16 + k];
+			std::string w = engine.wordlist[Language::wordOfKind(k)];
 			while (!w.empty() && w.back() == ' ')
 				w.pop_back();
 			return w;

@@ -236,7 +236,7 @@ std::string showWord(Agent* creature, oldCreature* c, int w) {
 	std::string word = isWord(w) ? trim(engine.wordlist[w]) : std::string();
 	// (a thing by what it takes its words to mean)
 	if (w > 16 && w < 56 && c) {
-		Language::Naming n = Language::nameFor(creature, c, w - 16, false);
+		Language::Naming n = Language::nameFor(creature, c, Language::kindOfWord(w), false);
 		if (!n.own.empty())
 			return n.own;
 		if (n.word >= 0)
@@ -244,7 +244,7 @@ std::string showWord(Agent* creature, oldCreature* c, int w) {
 		return attemptWord(creature, c, w);
 	}
 	if (w >= 16 && w < 56)
-		if (std::string own = ownNameFor(c, w - 16); !own.empty())
+		if (std::string own = ownNameFor(c, Language::kindOfWord(w)); !own.empty())
 			return own;
 	if (canSay(c, w))
 		return word;
@@ -1201,7 +1201,7 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 				continue;
 			std::string shown, spoken;
 			if (w > 16 && w < 56) {
-				Language::Naming n = Language::nameFor(creature, c, w - 16, true);
+				Language::Naming n = Language::nameFor(creature, c, Language::kindOfWord(w), true);
 				if (!n.own.empty() && n.type) {
 					shown = spoken = n.own; // (a name for the very thing it is looking at)
 					u.items.push_back({n.own, n.type});
@@ -1209,7 +1209,7 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 					shown = spoken = n.own;
 					if (n.unsure)
 						shown += "?";
-					u.own.push_back({n.own, w - 16});
+					u.own.push_back({n.own, Language::kindOfWord(w)});
 				} else if (n.word >= 0) {
 					spoken = trim(engine.wordlist[n.word]);
 					shown = spoken + (n.unsure ? "?" : "");
@@ -1342,15 +1342,15 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		else
 			verb = W_LOOK;
 		std::vector<int> w = kind == "self" ? std::vector<int>{verb} : std::vector<int>{W_ME, verb};
-		if (focus && focus->category >= 0 && focus->category < 40 && isWord(16 + focus->category))
-			w.push_back(16 + focus->category);
+		if (focus && focus->category >= 0 && focus->category < 40 && isWord(Language::wordOfKind(focus->category)))
+			w.push_back(Language::wordOfKind(focus->category));
 		ways.push_back({w, kind == "self" ? 0 : 1});
 		if (kind == "self")
 			end = "...";
 	} else if (kind == "name") {
 		// a thing's name (owner, 2026-11-20: the young learn words by hearing
 		// others name things): C2's noun for category a follows its 16 verbs
-		int w = 16 + a;
+		int w = Language::wordOfKind(a);
 		if (a < 0 || a > 39 || !isWord(w))
 			return u;
 		ways = {{{w}, 0}, {{W_LOOK, w}, 1}};
@@ -1365,8 +1365,8 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		// or a name of its own for a thing (so names pass on)
 		std::vector<int> named;
 		for (int category = 1; category <= 35; category++)
-			if (!ownNameFor(c, category).empty() && isWord(16 + category))
-				named.push_back(16 + category);
+			if (!ownNameFor(c, category).empty() && isWord(Language::wordOfKind(category)))
+				named.push_back(Language::wordOfKind(category));
 		if (!named.empty() && rand_float(0, 1) < 0.25f) {
 			say({named[rand_size_t(0, named.size() - 1)]}, "?");
 			return u;
@@ -1421,7 +1421,7 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		// babies learn the names of things first; Language.h)
 		bool itemName = false;
 		if (key > 16 && key < 56) {
-			Language::Naming n = Language::nameFor(creature, c, key - 16, false);
+			Language::Naming n = Language::nameFor(creature, c, Language::kindOfWord(key), false);
 			itemName = !n.own.empty() && n.type;
 		}
 		if (!itemName && !knowsWord(c, key) && !(wordAttempts() && key >= 0 && (size_t)key < c->vocab.size() && c->vocab[key] >= ATTEMPT_START))
@@ -2226,7 +2226,7 @@ void testThenAnswers() {
 	// fruit; OPENC2E_TEST_THEN_HUNGER: how hungry it is made, 200 of 255)
 	static const int thing = thingOf();
 	static const int hunger = devenv("OPENC2E_TEST_THEN_HUNGER") ? std::clamp(atoi(devenv("OPENC2E_TEST_THEN_HUNGER")), 0, 255) : 200;
-	const int thingWord = 16 + thing;
+	const int thingWord = Language::wordOfKind(thing);
 	// (OPENC2E_TEST_THEN_NEED=D, OPENC2E_TEST_THEN_VERB=V: another need, its
 	// chemical D + 1 raised in place of Hunger's, and the verb advised in
 	// place of "eat": "then push toy" for boredom)

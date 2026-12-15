@@ -171,6 +171,7 @@ static std::string describe(Agent* a) {
 				{"badplant", "a harmful plant"},
 				{"badbug", "a harmful bug"},
 				{"badcritter", "a harmful critter"},
+				{"shee", "the Shee statue"}, // (its word: Language::SHEE_KIND)
 				{"mover", "a vehicle"},
 				{"mediabox", "a media box"},
 				{"leftright", "a sign"},
@@ -688,6 +689,11 @@ void DrawEyeView() {
 		// what it looks at, centred (owner, 2026-11-18: no brackets)
 		tx = crx + wrapDelta(crx, focus->x + focus->getWidth() / 2.0f);
 		ty = focus->y + focus->getHeight() / 2.0f;
+		// the Shee statue's face, not its middle (Caitlin, 2026-12-14): its
+		// body (2 19 8, additions/throne-statue.cos) reaches from its head,
+		// eyes 18 px down, to the throne's foot
+		if (focus->family == 2 && focus->genus == 19 && focus->species == 8)
+			ty = focus->y + 18.0f;
 	}
 	// glide there (jump when a new creature is chosen or the target is far)
 	float gdx = wrapDelta(s_cx, tx), gdy = ty - s_cy;

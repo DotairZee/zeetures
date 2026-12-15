@@ -1715,6 +1715,15 @@ int World::findCategory(unsigned char family, unsigned char genus, unsigned shor
 		// good"). The mind takes a machine as it does a dispenser (pressed).
 		if (family == 2 && ((genus == 3 && species >= 280 && species <= 299) || (genus == 8 && species == 201)))
 			return 35; // (3 9 0: "machine")
+		// The Shee statue on its throne (owner and Caitlin, 2026-12-14): its
+		// body, 2 19 8 (additions/throne-statue.cos), is a thing creatures
+		// see and go to, of the kind C2 leaves unused and its word "Shee"
+		// (Language::SHEE_KIND); its eyes and lit hands, 2 19 6 and 2 19 7,
+		// were "badcritters" in C2 and are now only parts of it
+		if (family == 2 && genus == 19 && species == 8)
+			return 34; // (Language::SHEE_KIND)
+		if (family == 2 && genus == 19 && (species == 6 || species == 7))
+			return -1;
 		if (family == 2 && genus == 1 && species == 1)
 			return genus; // 2 1 1 (hand) -> 1
 		if (family == 2 && genus > 1 && genus < 26)

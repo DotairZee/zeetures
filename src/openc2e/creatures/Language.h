@@ -39,6 +39,23 @@ class oldCreature;
 
 namespace Language {
 
+// ---- the words for kinds of thing ----
+// C2's word for each of its 40 kinds of thing (categories) is the kind + 16
+// ("button", 18, for kind 2), save one pair (owner and Caitlin, 2026-12-14):
+// "Shee" (55, C2's word for kind 39, a Shee as a creature, of which there
+// are none) names the Shee statue on its throne, an ordinary object of the
+// kind C2 leaves unnamed and unused (34, whose own word slot, 50, is
+// blank). Kind 39 takes that blank word in turn, so the pairing stays one
+// to one. Every change between a kind and its word goes through these.
+constexpr int SHEE_KIND = 34; // (World::findCategory: the statue, 2 19 8)
+constexpr int SHEE_WORD = 55;
+constexpr int wordOfKind(int kind) {
+	return kind == SHEE_KIND ? SHEE_WORD : kind == 39 ? 16 + SHEE_KIND : 16 + kind;
+}
+constexpr int kindOfWord(int word) {
+	return word == SHEE_WORD ? SHEE_KIND : word == 16 + SHEE_KIND ? 39 : word - 16;
+}
+
 // Preferences > Creatures > Language: whether words fade ("language-fading"
 // in settings.txt, on unless 0)
 bool fading();

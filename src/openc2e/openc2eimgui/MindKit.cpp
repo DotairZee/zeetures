@@ -99,7 +99,7 @@ std::string thing(int category) {
 		return "healing fruit";
 	if (category == MIND_ROTTEN_FRUIT)
 		return "rotten fruit";
-	size_t w = 16 + (size_t)std::max(0, category);
+	size_t w = (size_t)Language::wordOfKind(std::max(0, category));
 	if (category >= 0 && w < engine.wordlist.size()) {
 		std::string s = engine.wordlist[w];
 		while (!s.empty() && (s.back() == ' ' || s.back() == '\r' || s.back() == '\n'))
@@ -990,8 +990,8 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 		if (known && i > 16 && i < 56) {
 			if (m.guess < 0)
 				sound += (sound.empty() ? "" : ", ") + word(i);
-			else if (m.guess != (int)i - 16)
-				mixed += fmt::format("{}\"{}\" (takes it for {})", mixed.empty() ? "" : ", ", word(i), word(16 + m.guess));
+			else if (m.guess != Language::kindOfWord((int)i))
+				mixed += fmt::format("{}\"{}\" (takes it for {})", mixed.empty() ? "" : ", ", word(i), word(Language::wordOfKind(m.guess)));
 			else if (m.sure < 120)
 				unsure += (unsure.empty() ? "" : ", ") + word(i);
 		}
@@ -1045,7 +1045,7 @@ void LanguagePart(oldCreature* c, const std::function<std::string(size_t)>& word
 		for (auto& [key, places] : uses) {
 			Name n;
 			n.word = key.first;
-			n.thing = (size_t)(16 + key.second) < engine.wordlist.size() ? word(16 + key.second) : "something";
+			n.thing = (size_t)Language::wordOfKind(key.second) < engine.wordlist.size() ? word(Language::wordOfKind(key.second)) : "something";
 			int most = 0;
 			for (auto& [place, k] : places) {
 				n.users += k;
@@ -1119,7 +1119,7 @@ void WordsPage(oldCreature* c) {
 		for (auto& [category, v] : for_) {
 			if (v < 24)
 				continue;
-			std::string thing = (size_t)(16 + category) < engine.wordlist.size() ? word(16 + category) : std::string();
+			std::string thing = (size_t)Language::wordOfKind(category) < engine.wordlist.size() ? word(Language::wordOfKind(category)) : std::string();
 			bool knows = ownNameMeans(c, name) == category;
 			own.push_back(fmt::format("\"{}\": {}{}", name, thing.empty() ? "something" : thing, knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))));
 		}
@@ -1173,7 +1173,7 @@ void WordsPage(oldCreature* c) {
 					continue;
 				anyItem = true;
 				int kind = Language::kindOfType(type);
-				std::string thing = kind >= 0 && (size_t)(16 + kind) < engine.wordlist.size() ? word(16 + kind) : std::string();
+				std::string thing = kind >= 0 && (size_t)Language::wordOfKind(kind) < engine.wordlist.size() ? word(Language::wordOfKind(kind)) : std::string();
 				bool knows = Language::itemNameMeans(c, name) == type;
 				ImGui::BulletText("%s", fmt::format("\"{},\" a kind of {}{}", name, thing.empty() ? "thing" : thing,
 											 knows ? "" : fmt::format(" (learning, {:.0f}%)", std::min(99.0f, 100.0f * v / WORD_KNOWN))).c_str());
