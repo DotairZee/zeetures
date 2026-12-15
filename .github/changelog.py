@@ -765,6 +765,12 @@ VERSIONS = [
      "starts with: a base world's own, those kept for new worlds, the usual ones, or a file. Save as Base "
      "World fills in the base world you started from and can replace it. Creatures who are asleep or "
      "unconscious say nothing, and the unconscious hear nothing, so a teaching computer teaches them nothing."),
+    ("0.81.0", "52618571",
+     "Achievements: a hundred to earn, in ten kinds from care and breeding to rare happenings and the long "
+     "haul, some of them secret until earned. The Achievements Kit (the medal at the head of the Special "
+     "toolbar, or Tools > Achievements Kit) shows what this world has earned, when and by whom, and what you "
+     "have earned in any world. Each one earned is a gold notice with a little chime. Old worlds are credited "
+     "at once with what their records already show."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
