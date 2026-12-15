@@ -4160,6 +4160,7 @@ bool Engine::initialSetup() {
 	patchesApplied.clear(); // (script patches applied during this load)
 	if (version == 2) {
 		missingBuiltinCobs.clear();
+		CobManager::mergeShippedBuiltins();
 		auto names = CobManager::readNameList(CobManager::builtinListFile());
 		if (!names.empty()) {
 			CobManager cobs;

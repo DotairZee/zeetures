@@ -104,6 +104,10 @@ std::vector<Script> scripts() {
 	return out;
 }
 
+std::string builtinText(const std::string& name) {
+	return builtinsApply() ? builtin(name) : std::string();
+}
+
 void ensureUserCopy(const std::string& name) {
 	fs::path p = userPath(name);
 	std::error_code ec;

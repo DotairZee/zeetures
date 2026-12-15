@@ -44,6 +44,9 @@ class CobManager {
 	// uninstalled-cobs.txt in the user data folder (left out of the
 	// injector; the COB files themselves are kept).
 	static std::filesystem::path builtinListFile();
+	// names Zeetures later adds to its built-in list reach a player who has
+	// a list of their own, once (CobManager.cpp); run before the list is read
+	static void mergeShippedBuiltins();
 	static std::filesystem::path uninstalledListFile();
 	// objects from this COB in the world that the player added by hand
 	// become like built-in ones: no longer saved with the world (the

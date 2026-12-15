@@ -125,6 +125,61 @@ fs::path CobManager::builtinListFile() {
 	return getUserDataDir() / "Additions" / "builtin-cobs.txt";
 }
 
+// A player's own builtin-cobs.txt (made the first time they build an object
+// in or take one out in the Agent Injector) replaces the built-in list, so
+// names Zeetures adds to that list later never reached them (owner,
+// 2026-12-14: the Doozer and the water fountain, built in for everyone).
+// Each name the built-in list has is now offered to the player's list once:
+// added to it unless they have uninstalled that object, and recorded in
+// builtin-cobs-seen.txt, so one they then take out stays out. A list from
+// before this record began counts every name built in by then as seen
+// (kAddedSinceRecord aside), so nothing they took out earlier comes back.
+void CobManager::mergeShippedBuiltins() {
+	static const char* const kAddedSinceRecord[] = {"Doozer", "Water fountain"};
+	const fs::path mine = builtinListFile();
+	std::error_code ec;
+	if (engine.version != 2 || !fs::exists(mine, ec))
+		return;
+	std::vector<std::string> shipped;
+	{
+		std::istringstream in(Additions::builtinText("builtin-cobs.txt"));
+		std::string line;
+		while (std::getline(in, line))
+			if (auto n = trimmedName(line); !n.empty())
+				shipped.push_back(n);
+	}
+	if (shipped.empty())
+		return;
+	const fs::path seenFile = mine.parent_path() / "builtin-cobs-seen.txt";
+	std::vector<std::string> seen;
+	if (fs::exists(seenFile, ec))
+		seen = readNameList(seenFile);
+	else
+		for (auto& n : shipped)
+			if (std::find(std::begin(kAddedSinceRecord), std::end(kAddedSinceRecord), n) == std::end(kAddedSinceRecord))
+				seen.push_back(n);
+	const auto have = readNameList(mine);
+	const auto uninstalled = readNameList(uninstalledListFile());
+	bool changed = !fs::exists(seenFile, ec);
+	for (auto& n : shipped) {
+		if (std::find(seen.begin(), seen.end(), n) != seen.end())
+			continue;
+		seen.push_back(n);
+		changed = true;
+		if (std::find(have.begin(), have.end(), n) == have.end() && std::find(uninstalled.begin(), uninstalled.end(), n) == uninstalled.end()) {
+			addToNameList(mine, n, "built in by Zeetures");
+			fmt::print("* Built-in object \"{}\": added to your own builtin-cobs.txt\n", n);
+		}
+	}
+	if (changed) {
+		std::ofstream out(seenFile, std::ios::binary);
+		out << "# The names in Zeetures's own builtin-cobs.txt already offered to\n"
+			<< "# yours (each once, so one you take out stays out).\n";
+		for (auto& n : seen)
+			out << n << "\n";
+	}
+}
+
 fs::path CobManager::uninstalledListFile() {
 	return getUserDataDir() / "uninstalled-cobs.txt";
 }
