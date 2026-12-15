@@ -202,6 +202,16 @@ scrp 2 5 2 9
 find endi subv attr 3 anim [45645645633645644563]
 replace endi lock tick 900 subv attr 3 anim [45645645633645644563]
 
+* A norn egg checks the limit and starts hatching in one go (2026-12-14).
+* A hatching egg counts against the population limit (EGGL), seen by its
+* LOCK, so the check and the LOCK are made one step (INST): an egg cut off
+* by its time slice between the two would let the next egg see a free place
+* that was already taken. An egg kept waiting by a full world tries again
+* after 900-1500 ticks, not all of them at 1200 in step.
+scrp 2 5 2 9
+find else doif totl 4 1 0 ge eggl tick 1200 stop endi lock tick 900
+replace else inst doif totl 4 1 0 ge eggl slow rndv var0 900 1500 tick var0 stop endi lock slow tick 900
+
 * Lifts rest half as long after arriving (owner, 2026-11-19). Each of the
 * world's lifts (3 2 0-4) on arriving sets itself busy (OBV0) and starts a
 * 30-tick timer that frees it; until then an activation does nothing. In a

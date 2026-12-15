@@ -1020,10 +1020,23 @@ static int nornsAllowedUnderLimit() {
 	int limit = populationLimit();
 	if (limit <= 0)
 		return noPopulationCap;
+	// Eggs already hatching hold their place (owner, 2026-12-14: 111
+	// creatures with the limit at 100). An egg checks the limit when it starts
+	// to crack, and its creature exists only some 110 ticks later; meanwhile
+	// it is still an egg, unseen by TOTL, so every egg that checked in that
+	// time saw the same count: after a load, at the first death, thirteen
+	// norns hatched at once. A hatching egg (the norn egg's and the grendel
+	// pile's timers, 2 5 2 9 and 2 5 4 9, LOCK their hatching) counts here
+	// as the creature it is about to be.
 	int others = 0;
-	for (auto& a : world.agents)
-		if (a && a->family == 4 && a->genus != 1 && !a->isDying())
+	for (auto& a : world.agents) {
+		if (!a || a->isDying())
+			continue;
+		if (a->family == 4 && a->genus != 1)
 			others++;
+		else if (a->family == 2 && a->genus == 5 && a->vm && a->vm->currentscript && a->vm->lock)
+			others++;
+	}
 	return std::max(0, limit - others);
 }
 

@@ -7,8 +7,12 @@
 * water still wait for dry land, as in C2.
 * any world: it changes objects by kind, not Eden's map, so it runs on every
 * world (other Additions run only on worlds started from Eden.sfc).
+* (Each at its own time, 300-900 ticks, owner, 2026-12-14: with all set to
+* 600 they checked the limit on one tick, and with the world full, kept
+* checking together, 1200 ticks apart, until a place opened for all.)
 enum 2 5 2
   doif pose lt 7
-    tick 600
+    rndv var0 300 900
+    tick var0
   endi
 next
