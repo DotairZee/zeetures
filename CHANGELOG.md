@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1253 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1254 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 9 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 10 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,17 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### Cacti: juicy seeds, Spikeocausius in the desert, its launcher on the tree deck
+
+[`18386b76`](https://github.com/DotairZee/zeetures/commit/18386b76e8033e507b20ad7adbf208a9de2e2acd)
+
+Both cactus seeds now also give Thirst Decrease 30 and Water 30 (a second
+stimulus). A new world keeps Spikeocausius only, at its four desert spots,
+grown and kept; the Spinnomosa and loose cactus seeds go. The
+Spikeocausius launcher starts on the dead tree's deck at the desert's east
+end; the Spinnomosa launcher stays in the glass tube. Cacti are no longer
+cleared at every load, so ones grown in play survive.
 
 #### The Shee statue is a thing creatures see and call "Shee"
 
