@@ -6,8 +6,7 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Versions
 
-- [Unreleased](#unreleased): 3 commits, 15 December 2026
-- [0.81.0](#version-0810): 16 commits, 13 December 2026 to 15 December 2026
+- [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -193,9 +192,9 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
+## Version 0.81.0
 
-Changes since the last version.
+Achievements: a hundred to earn, in ten kinds from care and breeding to rare happenings and the long haul, some of them secret until earned. The Achievements Kit (the medal at the head of the Special toolbar, or Tools > Achievements Kit; a window you can size) shows what this world has earned, when and by whom, and what you have earned in any world. Each one earned is a gold notice with a little chime. Old worlds are credited at once with what their records already show. Also: soil that holds steady (old worlds' worn-out ground recovers), plants that come back where they died out, teal pods and trumpet flowers that seed again; hatching eggs kept within the population limit; juicy cactus seeds, the Spikeocausius in the desert and its launcher on the tree deck; truer eye colours in Creature's View; "Stay" taught by the verb computer; the Shee statue known as "Shee"; the Doozer and water fountain built into every world; file dialogs in front of the game window.
 
 ### 15 December 2026
 
@@ -224,12 +223,6 @@ It now opens at 540 x 400 and can be resized; the list fills it.
 #### Version 0.81.0
 
 [`cf1dc354`](https://github.com/DotairZee/zeetures/commit/cf1dc354c4f4bd410e0c75713ff868c47f703bd4)
-
-## Version 0.81.0
-
-Achievements: a hundred to earn, in ten kinds from care and breeding to rare happenings and the long haul, some of them secret until earned. The Achievements Kit (the medal at the head of the Special toolbar, or Tools > Achievements Kit) shows what this world has earned, when and by whom, and what you have earned in any world. Each one earned is a gold notice with a little chime. Old worlds are credited at once with what their records already show.
-
-### 15 December 2026
 
 #### Achievements: 100 to earn, an Achievements Kit, gold notices
 
