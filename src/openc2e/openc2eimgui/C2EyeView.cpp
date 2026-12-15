@@ -29,6 +29,7 @@
 #include "fileformats/genomeFile.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <fmt/format.h>
@@ -289,20 +290,67 @@ static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) 
 		return false;
 	const Image& open = head->getImageForFrame(8);
 	const Image& shut = head->getImageForFrame(18);
-	if (!open || !shut || open.width != shut.width || open.height != shut.height)
+	if (!open || !shut)
 		return false;
 	for (const Image* im : {&open, &shut})
 		if (im->format != if_index8 && im->format != if_rgb555 && im->format != if_rgb565 && im->format != if_rgba32 && im->format != if_bgr24)
 			return false;
 	const int w = open.width, h = open.height, n = w * h;
-	std::vector<Color> o(n), s(n);
-	std::vector<char> seen(n, 0), eye(n, 0), dark(n, 0), pupil(n, 0);
-	for (int i = 0; i < n; i++) {
+	const int sw = shut.width, sh = shut.height;
+	// (see-through: no alpha, or the 16-bit and palette pictures' black)
+	auto solidIn = [](const Image& im, const Color& p) { return im.format == if_rgba32 ? p.a > 128 : (p.r | p.g | p.b) != 0; };
+	std::vector<Color> o(n), shutPx(sw * sh);
+	for (int i = 0; i < n; i++)
 		o[i] = ImageUtils::GetPixelColor(open, i % w, i / w);
-		s[i] = ImageUtils::GetPixelColor(shut, i % w, i / w);
-		// (see-through: no alpha, or the 16-bit and palette pictures' black)
-		bool solid = open.format == if_rgba32 ? o[i].a > 128 : (o[i].r | o[i].g | o[i].b) != 0;
-		eye[i] = solid && std::abs(o[i].r - s[i].r) + std::abs(o[i].g - s[i].g) + std::abs(o[i].b - s[i].b) > 60;
+	for (int i = 0; i < sw * sh; i++)
+		shutPx[i] = ImageUtils::GetPixelColor(shut, i % sw, i / sw);
+	// the eyes-shut picture laid over the open one where they match best,
+	// within three pixels: in many heads it is drawn a pixel or two off (a
+	// newborn Horse's two rows), or is a size of its own, and laid square
+	// the fur's outline all round the head differed and was read as eye (a
+	// newborn Horse's green eyes read orange; a Bulbous grendel female's
+	// red read her skin's green; six heads, among them the Bulbous and
+	// Boney grendels' and the newborn Brown Mouse female's, not read at all)
+	int offX = 0, offY = 0;
+	{
+		long long bestTot = -1, bestCnt = 1;
+		auto tryOffset = [&](int dx, int dy) {
+			long long tot = 0, cnt = 0;
+			for (int y = 0; y < h; y++) {
+				int syy = y + dy;
+				if (syy < 0 || syy >= sh)
+					continue;
+				for (int x = 0; x < w; x++) {
+					int sxx = x + dx;
+					if (sxx < 0 || sxx >= sw)
+						continue;
+					const Color &a = o[y * w + x], &b = shutPx[syy * sw + sxx];
+					if (!solidIn(open, a) || !solidIn(shut, b))
+						continue;
+					tot += std::abs(a.r - b.r) + std::abs(a.g - b.g) + std::abs(a.b - b.b);
+					cnt++;
+				}
+			}
+			// (most of the head overlapping; square first, kept unless
+			// another lies strictly better)
+			if (cnt * 10 >= (long long)n * 3 && (bestTot < 0 || tot * bestCnt < bestTot * cnt))
+				bestTot = tot, bestCnt = cnt, offX = dx, offY = dy;
+		};
+		tryOffset(0, 0);
+		for (int dy = -3; dy <= 3; dy++)
+			for (int dx = -3; dx <= 3; dx++)
+				if (dx || dy)
+					tryOffset(dx, dy);
+		if (bestTot < 0)
+			return false;
+	}
+	std::vector<Color> s(n);
+	std::vector<char> seen(n, 0), eye(n, 0), dark(n, 0), pupil(n, 0), under(n, 0);
+	for (int i = 0; i < n; i++) {
+		int sxx = i % w + offX, syy = i / w + offY;
+		under[i] = sxx >= 0 && sxx < sw && syy >= 0 && syy < sh; // (the shut picture covers it)
+		s[i] = under[i] ? shutPx[syy * sw + sxx] : Color{0, 0, 0, 0};
+		eye[i] = solidIn(open, o[i]) && under[i] && std::abs(o[i].r - s[i].r) + std::abs(o[i].g - s[i].g) + std::abs(o[i].b - s[i].b) > 60;
 		dark[i] = eye[i] && std::max({o[i].r, o[i].g, o[i].b}) < 70;
 	}
 	// the pupils: the two largest dark patches (each at least a third the
@@ -344,6 +392,7 @@ static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) 
 	// the ring: within two pixels of a pupil, neither dark nor white; its
 	// pixels by hue, in twelve bins, weighted by how vivid each is
 	float weight[12] = {}, sum[12][3] = {};
+	int count[12] = {};
 	bool any = false;
 	for (int i = 0; i < n; i++) {
 		if (!eye[i] || pupil[i] || dark[i])
@@ -362,6 +411,7 @@ static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) 
 		int bin = std::clamp((int)(hueOf(p) * 2.0f), 0, 11);
 		float wt = chroma + 1.0f;
 		weight[bin] += wt;
+		count[bin]++;
 		sum[bin][0] += p.r * wt, sum[bin][1] += p.g * wt, sum[bin][2] += p.b * wt;
 		any = true;
 	}
@@ -393,6 +443,10 @@ static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) 
 	}
 	if (noPupils && bestShare < 0.6f)
 		return false; // (most of it the head's colours: no eye to be read)
+	// (nor from a few pixels: the Boney grendel's small white eyes, once
+	// laid over their shut picture, gave four of skin, a peach)
+	if (noPupils && count[(best + 11) % 12] + count[best] + count[(best + 1) % 12] < 8)
+		return false;
 	float total = 0, col[3] = {0, 0, 0};
 	for (int b : {(best + 11) % 12, best, (best + 1) % 12}) {
 		total += weight[b];
@@ -419,15 +473,72 @@ static bool readEyeColours(Agent* c, float iris[3], float lid[3], bool asDrawn) 
 	return true;
 }
 
-// the eye's colours (readEyeColours), or for a head of Zeetures's own
-// that says what its eyes were painted (MadeArt::eyeColour: the female
-// ettin's glossy red, which has no dark pupil to read round; read, it gave
-// the lid's tan), that colour, lifted and coloured as a read one is
+// heads of the game's breeds and of breed packs whose eyes the reading
+// cannot tell, by the colour sampled from each picture (2026-12-15), used
+// while the head found is that picture (its name and size)
+struct KnownEye {
+	const char* head;
+	int w, h;
+	uint8_t r, g, b; // (as found; a dark iris brought up to 150 to be seen, a ring to 210 as a read one is)
+};
+static const KnownEye knownEyes[] = {
+	// a dark brown iris with only a line of the white's shading round it,
+	// which was read (lavender, or a pale blue), or the fur (a tan): the
+	// Brown Mouse males' and the White Haired Pixie females'
+	{"a00a", 64, 32, 150, 64, 34},
+	{"a01a", 80, 41, 150, 61, 33},
+	{"a03a", 92, 58, 150, 64, 49},
+	{"a05a", 92, 52, 150, 64, 49},
+	{"a40b", 48, 34, 150, 94, 51},
+	{"a41b", 52, 40, 150, 98, 55},
+	{"a43b", 64, 48, 150, 105, 55},
+	{"a45b", 64, 48, 150, 107, 56},
+	// the Worker ettin male's maroon (read, its rim's salmon)
+	{"a20a", 48, 44, 150, 11, 5},
+	// the Midsummer females' olive, under a heavy lid whose orange fur was
+	// read instead (their males' is read: much the same gold)
+	{"a40mi", 88, 44, 210, 179, 56},
+	{"a41mi", 92, 48, 210, 174, 44},
+	{"a43mi", 108, 52, 210, 173, 38},
+	{"a45mi", 108, 52, 210, 179, 51},
+};
+
+static const KnownEye* knownEyeOf(const std::shared_ptr<creaturesImage>& head) {
+	if (!head || head->numframes() < 9)
+		return nullptr;
+	std::string name = head->getName();
+	std::transform(name.begin(), name.end(), name.begin(), [](unsigned char ch) { return (char)std::tolower(ch); });
+	const Image& open = head->getImageForFrame(8);
+	for (const KnownEye& k : knownEyes)
+		if (name == k.head && open.width == k.w && open.height == k.h)
+			return &k;
+	return nullptr;
+}
+
+// the eye's colours (readEyeColours); for a head above, its colour,
+// coloured as the head is drawn; or for a head of Zeetures's own that says
+// what its eyes were painted (MadeArt::eyeColour: the female ettin's
+// glossy red, which has no dark pupil to read round; read, it gave the
+// lid's tan), that colour, lifted and coloured as a read one is
 static bool eyeColoursOf(Agent* c, float iris[3], float lid[3], bool asDrawn = false) {
 	const bool read = readEyeColours(c, iris, lid, asDrawn);
 	auto* sc = dynamic_cast<SkeletalCreature*>(c);
+	if (asDrawn || !sc)
+		return read;
+	if (const KnownEye* k = knownEyeOf(sc->headSourceSprite())) {
+		Color d = sc->headDrawnColour(Color{k->r, k->g, k->b, 255});
+		iris[0] = d.r, iris[1] = d.g, iris[2] = d.b;
+		// (a dark iris no lighter for it: the newborn's brighter colours
+		// made a Brown Mouse's brown a bright red, a Worker's maroon a
+		// scarlet, where their heads are drawn a dark red-brown)
+		const float own = std::max({k->r, k->g, k->b}), now = std::max({iris[0], iris[1], iris[2]});
+		if (own <= 150 && now > own)
+			for (int i = 0; i < 3; i++)
+				iris[i] *= own / now;
+		return true;
+	}
 	uint8_t painted[3];
-	if (asDrawn || !sc || !sc->headSourceSprite() || !MadeArt::eyeColour(sc->headSourceSprite()->getName(), painted))
+	if (!sc->headSourceSprite() || !MadeArt::eyeColour(sc->headSourceSprite()->getName(), painted))
 		return read;
 	float most = std::max({painted[0], painted[1], painted[2]});
 	float lift = most > 0 && most < 210.0f ? 210.0f / most : 1.0f;
