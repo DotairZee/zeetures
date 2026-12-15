@@ -74,6 +74,7 @@ struct KitDef {
 	int icon; // picture in the game's applet toolbar strip (22 x 21 each)
 	void (*draw)();
 	bool resizable = false; // a list the player may size; otherwise fits its page
+	ImVec2 size = ImVec2(960, 360); // (a resizable kit's size when first opened)
 };
 
 static const KitDef s_kits[] = {
@@ -89,7 +90,7 @@ static const KitDef s_kits[] = {
 	// (its own snowflake, not one of the game's pictures: -1)
 	{"cryolab", "Cryolab", "Cryolab", -1, DrawCryolabKit},
 	// (its own medal: -2)
-	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit},
+	{"achievements", "Achievements Kit", "Achievements", -2, DrawAchievementsKit, true, ImVec2(540, 400)},
 };
 
 struct KitState {
@@ -1764,7 +1765,7 @@ void DrawC2Kits() {
 		}
 		bool open = true;
 		if (k.resizable)
-			ImGui::SetNextWindowSize(ImVec2(960, 360), ImGuiCond_FirstUseEver);
+			ImGui::SetNextWindowSize(k.size, ImGuiCond_FirstUseEver);
 		ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar;
 		if (!k.resizable)
 			flags |= ImGuiWindowFlags_AlwaysAutoResize;

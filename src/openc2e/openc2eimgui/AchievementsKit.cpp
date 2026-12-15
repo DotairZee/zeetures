@@ -15,6 +15,8 @@
 #include "creatures/CreatureAgent.h"
 #include "historyManager.h"
 
+#include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <fmt/format.h>
@@ -35,36 +37,36 @@ const ImU32 GREY = IM_COL32(80, 80, 86, 255);
 const ImVec4 GOLD_TEXT(0.90f, 0.72f, 0.28f, 1);
 const ImVec4 LINK(0.47f, 0.67f, 0.90f, 1);
 
-// its badge, a circle 26 px across at the cursor: gold with a star
+// its badge, a circle 18 px across at the cursor: gold with a star
 // (earned), gold with a tick (found already true), grey with "?" (a secret),
 // or an empty ring (not yet)
 void badge(int kind) {
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	const float r = 12;
+	const float r = 8;
 	ImVec2 c(p.x + r + 1, p.y + r + 2);
 	if (kind == 0 || kind == 1) {
-		dl->AddCircleFilled(c, r, GOLD, 24);
-		dl->AddCircle(c, r, GOLD_DARK, 24, 2);
+		dl->AddCircleFilled(c, r, GOLD, 20);
+		dl->AddCircle(c, r, GOLD_DARK, 20, 1.5f);
 		if (kind == 0) {
 			ImVec2 pts[10];
 			for (int k = 0; k < 10; k++) {
-				float a = -1.5708f + 3.14159f * k / 5.0f, rr = k % 2 == 0 ? 7.5f : 3.2f;
+				float a = -1.5708f + 3.14159f * k / 5.0f, rr = k % 2 == 0 ? 5.5f : 2.3f;
 				pts[k] = ImVec2(c.x + std::cos(a) * rr, c.y + std::sin(a) * rr + 0.5f);
 			}
 			dl->AddConcavePolyFilled(pts, 10, IM_COL32(255, 248, 210, 255));
 		} else {
-			dl->AddLine(ImVec2(c.x - 5, c.y), ImVec2(c.x - 1.5f, c.y + 4), IM_COL32(70, 50, 10, 255), 2.5f);
-			dl->AddLine(ImVec2(c.x - 1.5f, c.y + 4), ImVec2(c.x + 5.5f, c.y - 5), IM_COL32(70, 50, 10, 255), 2.5f);
+			dl->AddLine(ImVec2(c.x - 3.5f, c.y), ImVec2(c.x - 1, c.y + 3), IM_COL32(70, 50, 10, 255), 2);
+			dl->AddLine(ImVec2(c.x - 1, c.y + 3), ImVec2(c.x + 4, c.y - 3.5f), IM_COL32(70, 50, 10, 255), 2);
 		}
 	} else if (kind == 2) {
 		dl->AddCircleFilled(c, r, GREY, 24);
 		ImVec2 ts = ImGui::CalcTextSize("?");
 		dl->AddText(ImVec2(c.x - ts.x / 2, c.y - ts.y / 2), IM_COL32(180, 180, 180, 255), "?");
 	} else {
-		dl->AddCircle(c, r - 1, GREY, 24, 2);
+		dl->AddCircle(c, r - 1, GREY, 20, 1.5f);
 	}
-	ImGui::Dummy(ImVec2(2 * r + 4, 2 * r + 4));
+	ImGui::Dummy(ImVec2(2 * r + 2, 2 * r + 4));
 }
 
 std::shared_ptr<Agent> bodyOf(const std::string& mon) {
@@ -87,47 +89,35 @@ std::string nameOf(const std::string& mon) {
 	return mon;
 }
 
+// one line: the kind shown (a dropdown), and which to show
 void filters() {
-	// the categories
-	auto button = [](const char* label, bool on) {
-		if (on)
-			ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
-		bool clicked = ImGui::SmallButton(label);
-		if (on)
-			ImGui::PopStyleColor();
-		return clicked;
-	};
-	if (button("All", s_category < 0))
-		s_category = -1;
-	for (int c = 0; c < Achievements::NUM_CATEGORIES; c++) {
-		ImGui::SameLine();
-		if (button(Achievements::categoryName(c), s_category == c))
-			s_category = c;
-		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("%s", Achievements::categoryTitle(c));
+	ImGui::SetNextItemWidth(150);
+	if (ImGui::BeginCombo("##kind", s_category < 0 ? "All kinds" : Achievements::categoryTitle(s_category))) {
+		if (ImGui::Selectable("All kinds", s_category < 0))
+			s_category = -1;
+		for (int c = 0; c < Achievements::NUM_CATEGORIES; c++)
+			if (ImGui::Selectable(Achievements::categoryTitle(c), s_category == c))
+				s_category = c;
+		ImGui::EndCombo();
 	}
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextUnformatted("Show:");
-	ImGui::SameLine();
+	ImGui::SameLine(0, 14);
 	ImGui::Checkbox("Earned", &s_showEarned);
-	ImGui::SameLine(0, 18);
+	ImGui::SameLine(0, 10);
 	ImGui::Checkbox("Not yet", &s_showNotYet);
-	ImGui::SameLine(0, 18);
+	ImGui::SameLine(0, 10);
 	ImGui::Checkbox("Secrets", &s_showSecrets);
 }
 
 // the list: allWorlds false for this world's page
 void list(bool allWorlds) {
 	const auto& book = Achievements::book();
-	const ImGuiStyle& st = ImGui::GetStyle();
-	const float rowH = 30;
-	if (!ImGui::BeginTable("achievements", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(740, 430)))
+	// (it fills the window, which the player sizes)
+	ImVec2 avail = ImGui::GetContentRegionAvail();
+	if (!ImGui::BeginTable("achievements", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_PadOuterX, ImVec2(0, std::max(avail.y, 120.0f))))
 		return;
-	ImGui::TableSetupScrollFreeze(0, 1);
-	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 28);
-	ImGui::TableSetupColumn("Achievement", ImGuiTableColumnFlags_WidthFixed, 470);
-	ImGui::TableSetupColumn("Earned", ImGuiTableColumnFlags_WidthStretch);
-	ImGui::TableHeadersRow();
+	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 20);
+	ImGui::TableSetupColumn("Achievement", ImGuiTableColumnFlags_WidthStretch);
+	ImGui::TableSetupColumn("Earned", ImGuiTableColumnFlags_WidthFixed, 150);
 	std::string scrollTo = s_scrollTo;
 	for (auto& d : Achievements::table()) {
 		if (s_category >= 0 && d.category != s_category && scrollTo != d.key)
@@ -145,7 +135,7 @@ void list(bool allWorlds) {
 			if (hidden && !s_showSecrets)
 				continue;
 		}
-		ImGui::TableNextRow(0, rowH + 6);
+		ImGui::TableNextRow();
 		ImGui::TableNextColumn();
 		badge(done ? (e && e->alreadyTrue ? 1 : 0) : hidden ? 2 : 3);
 		if (scrollTo == d.key) {
@@ -155,7 +145,9 @@ void list(bool allWorlds) {
 		ImGui::TableNextColumn();
 		if (hidden) {
 			ImGui::TextDisabled("? ? ?");
-			ImGui::TextDisabled("A secret. %s", d.hint);
+			ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+			ImGui::TextWrapped("A secret. %s", d.hint);
+			ImGui::PopStyleColor();
 		} else {
 			if (done)
 				ImGui::TextColored(GOLD_TEXT, "%s", d.name);
@@ -165,15 +157,16 @@ void list(bool allWorlds) {
 			ImGui::TextDisabled("%s", std::string(d.stars, '*').c_str());
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("%s", d.stars == 1 ? "Easy" : d.stars == 2 ? "Takes a while" : d.stars == 3 ? "Takes days, or luck" : "Rare, or long-haul");
-			if (done)
-				ImGui::TextUnformatted(d.description);
-			else
-				ImGui::TextDisabled("%s", d.description);
+			if (!done)
+				ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+			ImGui::TextWrapped("%s", d.description);
+			if (!done)
+				ImGui::PopStyleColor();
 		}
 		ImGui::TableNextColumn();
 		if (allWorlds) {
 			if (inBook != book.end()) {
-				ImGui::TextUnformatted(inBook->second.date.c_str());
+				ImGui::TextWrapped("%s", inBook->second.date.c_str());
 				ImGui::TextColored(LINK, "%s", inBook->second.world.c_str());
 			} else if (d.needs != Achievements::Needs::NONE && !Achievements::needsMet(d.needs)) {
 				ImGui::TextDisabled("%s", Achievements::needsWords(d.needs));
@@ -184,7 +177,7 @@ void list(bool allWorlds) {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Found in this world's records when its achievements began");
 			} else
-				ImGui::TextUnformatted(KitDateText(e->tick).c_str());
+				ImGui::TextWrapped("%s", KitDateText(e->tick).c_str());
 			if (!e->moniker.empty()) {
 				std::string who = nameOf(e->moniker) + (e->detail.empty() ? "" : " (" + e->detail + ")");
 				auto body = bodyOf(e->moniker);
@@ -201,14 +194,10 @@ void list(bool allWorlds) {
 			ImGui::TextDisabled("%s", Achievements::needsWords(d.needs));
 		} else if (d.target > 1 && !hidden) {
 			int n = Achievements::progress(d.key);
-			ImGui::SetNextItemWidth(150);
-			ImGui::ProgressBar((float)n / d.target, ImVec2(150, 0), "");
-			ImGui::SameLine();
-			ImGui::Text("%d / %d", n, d.target);
+			ImGui::ProgressBar((float)n / d.target, ImVec2(-FLT_MIN, 0), fmt::format("{} / {}", n, d.target).c_str());
 		} else if (inBook != book.end()) {
 			ImGui::TextDisabled("Earned in %s", inBook->second.world.c_str());
 		}
-		(void)st;
 	}
 	ImGui::EndTable();
 }
@@ -219,17 +208,19 @@ void thisWorldPage() {
 		return;
 	}
 	int found = Achievements::alreadyTrueCount();
-	std::string since = Achievements::since() > 0 ? KitDateText(Achievements::since()) : std::string();
-	KitNote("%s: %d of %d earned%s.", Achievements::worldName().c_str(), Achievements::earnedCount(), (int)Achievements::table().size(),
-		found > 0 ? fmt::format(", {} found already true when tracking began ({})", found, since).c_str() : "");
-	int hidden = Achievements::secretsHidden();
-	KitNote("In all your worlds: %d.  Secrets still hidden: %d.", (int)Achievements::book().size(), hidden);
+	KitNote("%d of %d earned here%s; %d in all your worlds.", Achievements::earnedCount(), (int)Achievements::table().size(),
+		found > 0 ? fmt::format(" ({} already true)", found).c_str() : "", (int)Achievements::book().size());
+	if (ImGui::IsItemHovered()) {
+		std::string since = Achievements::since() > 0 ? KitDateText(Achievements::since()) : std::string("the start");
+		ImGuiUtils::SetTooltip("%s: achievements kept since %s. \"Already true\": found in the world's records then. Secrets still hidden: %d.",
+			Achievements::worldName().c_str(), since.c_str(), Achievements::secretsHidden());
+	}
 	filters();
 	list(false);
 }
 
 void allWorldsPage() {
-	KitNote("Each achievement the first time you earned it, in any world: %d of %d.", (int)Achievements::book().size(), (int)Achievements::table().size());
+	KitNote("%d of %d earned in any of your worlds (each the first time).", (int)Achievements::book().size(), (int)Achievements::table().size());
 	if (!Achievements::bookWritable())
 		KitNoteColored(ImVec4(0.9f, 0.6f, 0.3f, 1), "A developer switch is set: nothing earned now is written here.");
 	filters();
