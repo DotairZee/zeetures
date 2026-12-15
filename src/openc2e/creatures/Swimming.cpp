@@ -19,10 +19,10 @@
  *  - at the surface, a dog paddle, head up, arms and legs in turn;
  *  - the feet always the game's foot picture at angle 0, turned whichever
  *    quarter points closest ("use that paddle feet sprite in whatever needed
- *    rotation for all aspects of swimming"), and under water a quarter
- *    further anticlockwise, toward the knee, in the frames and at the
- *    pitches the owner marked (underFeet; first only in the reach: "rotate
- *    them one notch counter-clockwise");
+ *    rotation for all aspects of swimming"); under water turned by the
+ *    leg (footByLeg: "when the leg is extended, so is the foot; when the
+ *    leg is bending, so does the foot"), which matched nearly all the
+ *    owner's marks on a norn (underFeet, kept to compare);
  *  - the head only as drawn (its faces are never turned), at a set angle:
  *    looking ahead under water, up at the surface, down or up as it dives
  *    or climbs;
@@ -147,7 +147,7 @@ Pose stroke(float arm, float hand, float thigh, float shin, float foot, float ta
 }
 
 // under water: glide, arms draw in, reach with the knees bent, kick, sweep
-// back. The feet are turned by pitch and frame (underFeet), and climbing
+// back. The feet follow the leg (footByLeg), and climbing
 // or diving (pitched LEVEL_PITCH or more) the glide and sweep back bend
 // their elbows forward (levelArms: as they were, level); owner,
 // 2026-12-15: the sweep back's elbow bent backwards, and level the arms as
@@ -386,6 +386,39 @@ bool SkeletalCreature::bodyMiddle(float& mx, float& my) const {
 	return true;
 }
 
+// the feet under water, by the owner's rule (2026-12-15): "when the leg is
+// extended, so is the foot; when the leg is bending, so does the foot".
+// A knee drawn bent more than FOOT_BENT degrees (the shin chosen, against
+// the thigh chosen) keeps its foot at the angle it has to the shin
+// standing (the breed's own pictures: foot 0 against shin 0), flexed; a
+// straighter knee turns it a quarter further, toes along the shin. Tried
+// against the owner's marks on a norn (underFeet, every 15 degrees, both
+// ways): it chose the same foot in 128 of 130 cells, all but the draw in
+// at 60 degrees diving (marked straight, its knee drawn bent 53-57).
+// OPENC2E_SWIM_FEET_TABLE: underFeet instead (to compare).
+constexpr float FOOT_BENT = 40;
+bool SkeletalCreature::footByLeg(int i, bool east, float& want) const {
+	static const bool table = devenv("OPENC2E_SWIM_FEET_TABLE") != nullptr;
+	if (table)
+		return false;
+	auto drawn = [&](int part, unsigned int row) {
+		for (auto& c : swimChoices[part])
+			if (c.row == row)
+				return c.axis;
+		return -1.0f;
+	};
+	const int shinPart = i == LFOOT ? LSHIN : RSHIN, thighPart = i == LFOOT ? LTHIGH : RTHIGH;
+	const float restFoot = drawn(i, 0), restShin = drawn(shinPart, 0); // (facing east, as the game draws them standing)
+	float shin = drawn(shinPart, pose[shinPart]), thigh = drawn(thighPart, pose[thighPart]);
+	if (restFoot < 0 || restShin < 0 || shin < 0 || thigh < 0)
+		return false;
+	if (!east) // (to facing east's angles; swimPick mirrors back)
+		shin = std::fmod(540.0f - shin, 360.0f), thigh = std::fmod(540.0f - thigh, 360.0f);
+	const float bend = std::fmod(shin - thigh + 540.0f, 360.0f) - 180.0f; // (+: the shin folded back from the thigh)
+	want = std::fmod(shin + (restFoot - restShin) + (bend > FOOT_BENT ? 0.0f : 90.0f) + 1080.0f, 360.0f);
+	return true;
+}
+
 void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool east) {
 	if (engine.version != 2)
 		return;
@@ -430,7 +463,11 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 				if (s.row == pose[i == LHAND ? LARM : RARM])
 					elbow = s.axis;
 		const float slack = !surface && std::fabs(pitch) < LEVEL_PITCH ? ELBOW_SLACK_LEVEL : ELBOW_SLACK;
-		pose[i] = swimPick(i, std::fmod(a.deg + swim.pitch + 720.0f, 360.0f), east, a.lock, a.notch, elbow, slack);
+		float foot;
+		if (!surface && (i == LFOOT || i == RFOOT) && a.lock >= 0 && footByLeg(i, east, foot))
+			pose[i] = swimPick(i, foot, east, a.lock, 0);
+		else
+			pose[i] = swimPick(i, std::fmod(a.deg + swim.pitch + 720.0f, 360.0f), east, a.lock, a.notch, elbow, slack);
 	}
 	recalculateSkeleton();
 	// the middle of the body stays where it was (not a foot, as walking)
@@ -506,6 +543,17 @@ bool SkeletalCreature::swimDemoTick() {
 		const bool east = k < rows * n;
 		const int pitch = -90 + step * ((k % (rows * n)) / n), frame = k % n;
 		setSwimPose(false, frame, (float)pitch, east);
+		if ((world.tickcount - start) % 4 == 0) { // (each part's axis as drawn: thigh, shin, foot, near leg then far)
+			auto axisOf = [&](int i) {
+				for (auto& c : swimChoices[i])
+					if (c.row == pose[i])
+						return c.axis;
+				return -1.0f;
+			};
+			fmt::print("* SWIM POSES axes {} {:+d} {} near {:.0f} {:.0f} {:.0f} far {:.0f} {:.0f} {:.0f}\n", east ? "east" : "west", pitch, frame,
+				axisOf(east ? RTHIGH : LTHIGH), axisOf(east ? RSHIN : LSHIN), axisOf(east ? RFOOT : LFOOT),
+				axisOf(east ? LTHIGH : RTHIGH), axisOf(east ? LSHIN : RSHIN), axisOf(east ? LFOOT : RFOOT));
+		}
 		float mx, my;
 		if (bodyMiddle(mx, my))
 			moveTo(x + sx - mx, y + sy + 150 - my);

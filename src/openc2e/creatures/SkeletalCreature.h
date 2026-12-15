@@ -140,6 +140,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	std::vector<SwimChoice> swimChoices[14];
 	void makeSwimFrames();
 	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10) const;
+	bool footByLeg(int foot, bool east, float& want) const; // (a foot under water, by its knee)
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
 	bool swimTick(); // physicsTick, while it swims: true when it moved it
 	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
