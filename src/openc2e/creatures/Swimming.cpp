@@ -19,8 +19,10 @@
  *  - at the surface, a dog paddle, head up, arms and legs in turn;
  *  - the feet always the game's foot picture at angle 0, turned whichever
  *    quarter points closest ("use that paddle feet sprite in whatever needed
- *    rotation for all aspects of swimming"), and in the stroke's reach a
- *    quarter further anticlockwise ("rotate them one notch counter-clockwise");
+ *    rotation for all aspects of swimming"), and under water a quarter
+ *    further anticlockwise, toward the knee, in the frames and at the
+ *    pitches the owner marked (underFeet; first only in the reach: "rotate
+ *    them one notch counter-clockwise");
  *  - the head only as drawn (its faces are never turned), at a set angle:
  *    looking ahead under water, up at the surface, down or up as it dives
  *    or climbs;
@@ -144,19 +146,42 @@ Pose stroke(float arm, float hand, float thigh, float shin, float foot, float ta
 	return p;
 }
 
-// under water: glide, arms draw in, reach with the knees bent (the feet a
-// quarter turn anticlockwise), kick, sweep back. Climbing or diving
-// (pitched LEVEL_PITCH or more), the feet are a quarter turn anticlockwise
-// in every frame, toward the knee, and the glide and sweep back bend their
-// elbows forward (levelArms: as they were, level); owner, 2026-12-15: the
-// feet were "rotated too much" climbing and diving, the sweep back's elbow
-// bent backwards, and level the poses as they were.
+// under water: glide, arms draw in, reach with the knees bent, kick, sweep
+// back. The feet are turned by pitch and frame (underFeet), and climbing
+// or diving (pitched LEVEL_PITCH or more) the glide and sweep back bend
+// their elbows forward (levelArms: as they were, level); owner,
+// 2026-12-15: the sweep back's elbow bent backwards, and level the arms as
+// they were.
 constexpr float LEVEL_PITCH = 15;
+// the feet's notch (- a quarter turn anticlockwise facing east: toward the
+// knee; 0 the game's foot as it is) in each frame of the stroke (glide,
+// draw in, reach, kick, sweep back), by pitch: the nearest of -90 (straight
+// up), -60, -30, level, 30, 60, 90 (straight down). The owner marked them
+// on a sheet of every direction (2026-12-15: "rotate forward one notch",
+// "rotate backward one notch"); nine of its pictures had been taken a tick
+// late and showed the next frame, and the marks are put to the frames they
+// showed. Six it never showed keep their turn: the glide at -90, the reach
+// at -30, 30 and 90, the kick level and the draw in at 60.
+constexpr int underFeet[7][5] = {
+	{-1, -1, -1, 0, 0},    // -90
+	{-1, -1, -1, -1, -1},  // -60
+	{0, -1, -1, 0, 0},     // -30
+	{0, -1, -1, 0, 0},     // level
+	{-1, -1, -1, -1, -1},  // 30
+	{0, -1, -1, 0, 0},     // 60
+	{0, -1, -1, 0, 0},     // 90
+};
+int underFeetRow(float pitch) {
+	if (std::fabs(pitch) < LEVEL_PITCH)
+		return 3;
+	const int row = std::clamp((int)std::lround(pitch / 30.0f) + 3, 0, 6);
+	return row != 3 ? row : pitch < 0 ? 2 : 4; // (15-29 degrees: the 30s')
+}
 const std::vector<Pose>& underCycle() {
 	static const std::vector<Pose> cycle = {
 		stroke(165, 160, 180, 180, 180, 185),
 		stroke(110, 70, 160, 200, 190, 175),
-		stroke(25, 5, 125, 225, 200, 165, -1),
+		stroke(25, 5, 125, 225, 200, 165),
 		stroke(15, 0, 175, 180, 180, 195),
 		stroke(80, 60, 180, 180, 180, 185),
 	};
@@ -370,8 +395,8 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 					p.part[side].deg = levelArms[f][0];
 					p.part[side == LARM ? LHAND : RHAND].deg = levelArms[f][1];
 				}
-		} else
-			p.part[LFOOT].notch = p.part[RFOOT].notch = -1;
+		}
+		p.part[LFOOT].notch = p.part[RFOOT].notch = underFeet[underFeetRow(pitch)][f];
 	}
 	if (carrying) // (holding it before the chest, both arms; the legs swim on)
 		for (int side : {LARM, RARM}) {
@@ -457,21 +482,21 @@ bool SkeletalCreature::swimDemoTick() {
 		return false;
 	// developer aid: OPENC2E_SWIM_POSES=DIR with the demo holds it still,
 	// 150 px under, in each frame of the under-water stroke, pitched each
-	// way (facing east, then west: up, steeply up, up, level, down, steeply
-	// down, down), two ticks each, and saves a picture of the window at
+	// way (facing east, then west: from -90, straight up, to 90, straight
+	// down, by 30 degrees or OPENC2E_SWIM_POSES_STEP), four ticks each, and saves a picture of the window at
 	// each: DIR/pose-FACING-PITCH-FRAME.bmp. Then it stops the demo.
 	static const char* posesDir = devenv("OPENC2E_SWIM_POSES");
 	if (posesDir) {
-		static const int pitches[] = {-90, -60, -30, 0, 30, 60, 90};
-		const int n = swimCycleLength(false), total = 2 * 7 * n;
-		const int k = (int)(world.tickcount - start) / 2;
+		static const int step = std::clamp(devenv("OPENC2E_SWIM_POSES_STEP") ? std::atoi(devenv("OPENC2E_SWIM_POSES_STEP")) : 30, 5, 90); // (degrees between pitches)
+		const int rows = 180 / step + 1, n = swimCycleLength(false), total = 2 * rows * n;
+		const int k = (int)(world.tickcount - start) / 4;
 		if (k >= total) {
-			if (k == total && (world.tickcount - start) % 2 == 0)
+			if (k == total && (world.tickcount - start) % 4 == 0)
 				fmt::print("* SWIM POSES done\n");
 			return true;
 		}
-		const bool east = k < 7 * n;
-		const int pitch = pitches[(k % (7 * n)) / n], frame = k % n;
+		const bool east = k < rows * n;
+		const int pitch = -90 + step * ((k % (rows * n)) / n), frame = k % n;
 		setSwimPose(false, frame, (float)pitch, east);
 		float mx, my;
 		if (bodyMiddle(mx, my))
@@ -481,7 +506,7 @@ bool SkeletalCreature::swimDemoTick() {
 				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			engine.camera->moveToGlobal((int)sx - (int)engine.camera->getWidth() / 2, (int)(sy + 150) - (int)engine.camera->getHeight() / 2, jump);
 		}
-		if ((world.tickcount - start) % 2 == 1)
+		if ((world.tickcount - start) % 4 == 2) // (in the middle: a picture is taken at the next drawing)
 			get_backend()->requestScreenshot(fmt::format("{}/pose-{}-{:+03d}-{}.bmp", posesDir, east ? "east" : "west", pitch, frame));
 		return true;
 	}
