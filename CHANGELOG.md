@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1251 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1253 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 7 commits, 13 December 2026 to 14 December 2026
+- [Unreleased](#unreleased): 9 commits, 13 December 2026 to 14 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -197,6 +197,49 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 14 December 2026
+
+#### The Shee statue is a thing creatures see and call "Shee"
+
+[`788a153a`](https://github.com/DotairZee/zeetures/commit/788a153aca2beedfddcc0bb5cb6712e71a7b8d23)
+
+A playtester (Caitlin, 2026-12-14) found the statue on its throne
+unlabelled and never seen as anything, and "Shee" a word nothing in the
+world was. The owner chose: name it, make it a thing to look at with
+Creature's View on its face, keep it an ordinary object (not a creature
+kind), have doozers say it; no word of its own.
+
+- The statue is in the game's background; its body is now an object of
+  its own, 2 19 8 (throne-statue.cos), with a clear picture made by the
+  engine (zshe) from its head to the throne's foot. It is of the kind C2
+  leaves unnamed and unused (34); its eyes and lit hands (2 19 6, 2 19 7),
+  which C2 counted as "badcritters", are no longer seen. The calm and the
+  healing now come from the body, so they are credited to the statue.
+- Words: the kind's word is "Shee" (55), C2's word for a Shee creature,
+  of which there are none; kind 39 takes kind 34's blank word, one to one.
+  Every change between a kind and its word goes through
+  Language::wordOfKind / kindOfWord.
+- Doozers' word boards fill their empty 36th place with "Shee".
+- The Ecology Kit names the Shee statue and the Shee laptop (was "Tool").
+- Creature's View aims at the statue's face.
+- Developer aid: OPENC2E_WATCH_SHEE counts creatures in the cave and
+  those looking at the statue.
+
+Tested on ZH-FAM (Home copy, ten creatures moved to the cave): the hand's
+"shee" reaches them as noun 34, up to five look at the statue at once, and
+they answer "Shee!"; the eyes light while creatures are close. Unprompted
+they rarely look at it yet (none in three minutes).
+
+#### Speech watch: say how a typing bubble ended
+
+[`cce1b5f8`](https://github.com/DotairZee/zeetures/commit/cce1b5f85196330f180522861b2f740cf203d87c)
+
+Developer aid for a tester's report that the hand's typing bubble sometimes
+vanishes mid-sentence, the rest of the line going into a new bubble. With
+OPENC2E_WATCH_SPEECH each typing bubble prints how it ended: Return,
+Backspace to empty, keyboard focus taken (by which part) or cleared, or
+killed some other way. Not yet reproduced: three-minute typing runs on
+ZH-FAM, with the hand still, roaming the world, and with an autosave each
+minute, ended every bubble by Return.
 
 #### Doozer and water fountain back in the injector; built-in, placed once
 
