@@ -7,6 +7,7 @@
 // Data; our layout.
 
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "Agent.h"
 #include "common/devenv.h"
 #include "Breeds.h"
@@ -539,6 +540,8 @@ static void InseminationPage() {
 		donor.seasonal = hasT ? &dz : nullptr;
 		std::string why;
 		s_insemOk = inseminate(mumAgent, donor, why);
+		if (s_insemOk)
+			Achievements::note("helping_hand", mumMon);
 		s_insemMessage = s_insemOk ? fmt::format("{0} is pregnant with {1}'s genes. {0} lays their egg as usual.", KitCreatureName(a), donor.label)
 								   : fmt::format("Not done: {}.", why);
 	}
@@ -1984,6 +1987,8 @@ void BreedsPage() {
 				if (sex == 0) // either: at random among the sexes it has
 					sex = b->male && b->female ? rand_int32(1, 2) : b->female ? 2 : b->male ? 1 : rand_int32(1, 2);
 				if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
+					if (b->imported)
+						Achievements::note("new_blood");
 					s_breed_message = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", BreedLabel(*b));
 					fmt::print("* {}\n", s_breed_message);
 				}

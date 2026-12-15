@@ -17,6 +17,7 @@
  */
 
 #include "Relationships.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Lightning.h"
 #include "creatures/Kinds.h"
@@ -380,6 +381,9 @@ void felt(Agent* creature, oldCreature* c, Agent* source, const std::array<int, 
 				continue;
 			w->defendFrom = AgentRef(source);
 			w->defendUntil = now + DEFEND_TICKS;
+			// a Bulbous grendel, won over, stands up for a norn (Change of Heart)
+			if (Kinds::personalities() && ag->genus == 2 && Kinds::isBulbous(w) && world.history->hasMoniker(victim) && world.history->getMoniker(victim).genus == 1)
+				Achievements::note("change_of_heart", monikerOf(w));
 			w->defendFor = victim;
 			w->defendWeight = 0;
 		}

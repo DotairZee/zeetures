@@ -19,6 +19,8 @@
 
 #include "historyManager.h"
 
+#include "creatures/Achievements.h"
+
 #include <cstdint>
 #include <cstdlib>
 
@@ -304,6 +306,7 @@ void historyManager::tell(const std::string& mon, int kind, const std::string& o
 	e.other = other;
 	e.detail = detail;
 	getMoniker(mon).story.push_back(e);
+	Achievements::noteStory(mon, e);
 }
 
 void historyManager::logLife(int kind, const std::string& mon, int stage, bool oldage) {

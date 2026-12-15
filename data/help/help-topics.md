@@ -184,7 +184,7 @@ The Hatchery, the Agent Injector, and the kits. See [[About the kits]].
 
 ### Special
 
-Buttons the world unlocks as you play, each shown once it is unlocked; until then the toolbar is not shown.
+The [[Achievements Kit]]'s medal, and then buttons the world unlocks as you play, each shown once it is unlocked.
 
 ## The status bar and notices
 
@@ -198,7 +198,7 @@ From left to right, along the foot of the window:
 
 ### Notices
 
-Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, and changes of shape appear here as they happen.
+Births, deaths, pregnancies, eggs laid, illnesses and recoveries, faints, changes of shape, and achievements (in gold, with a little chime) appear here as they happen.
 
 - **Click** one to go there: to the egg, the creature, or their gravestone.
 - **Right-click** one to dismiss it, to clear them all, or to open the life log.
@@ -1106,6 +1106,7 @@ Open kits from the Tools menu or the Applets toolbar.
 - All creatures at once: [[Observation Kit]].
 - The past: [[Chronicles Kit]], [[Graveyard Kit]].
 - The place: [[Ecology Kit]]. Things to add to it: [[Agent Injector]].
+- What you have done: [[Achievements Kit]].
 
 ## Hatchery
 
@@ -1427,6 +1428,34 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 
 **Who needs this now:** for anything that eases a need (food eases hunger, say), which creatures need it most right now, by name, and how many of them there are. If the one you are analysing is eaten or taken away, the page turns to another of its kind, or says there are none left.
 
+## Achievements Kit
+
+A hundred things to do and to see, from a first hatching to a dynasty twenty generations deep, in ten kinds: care, breeding, life, words, places, ecology, kits, grendels and ettins, rare happenings, and the long haul. Open it from the medal on the Special toolbar, or Tools > Achievements Kit.
+
+### This world
+
+Each world keeps its own: which have been earned, when, and by whom. Click a creature's name to go to them.
+
+- **The badges:** a gold star for one earned, a gold tick for one found already true when the world's achievements began, a grey question mark for a secret, and an empty ring for one not yet earned.
+- **Secrets** show only a hint until they are earned, in any of your worlds.
+- **Stars** after a name say how hard it is: one is easy; four, rare or long in the making.
+- **Counting up:** some count toward a number (tickles, kinds of weather, hatchings); a bar shows how far.
+- **Needs:** a few happen only with a setting on (Lightning has strange effects, Grendel and ettin personalities, Zeetures weather); with it off, the kit says so.
+- **The buttons along the top** show one kind at a time; **Show** hides those earned, not yet earned, or secret.
+
+### All worlds
+
+Every achievement you have earned in any world, with the date and the world where you first earned it.
+
+### Old worlds
+
+A world first opened since achievements came in has them from then on. Nothing that happened before is lost, but nothing is guessed either: what its records still show (its census, its records, its life log, its creatures' life stories, its year) is credited at once, marked "Already true", with one notice for them all. A creature brought in from another world brings no achievements with them; what they do here counts.
+
+### Good to know
+
+- An achievement's notice opens the kit at it. To hide the notices, untick **Achievements** in File > Preferences > Status Bar.
+- The list of every world's is a file in the game's user folder, achievements.txt (see [[Where things are kept]]).
+
 ## Cryolab
 @hidden-until cryolab
 
@@ -1562,6 +1591,7 @@ In it:
 - **Worlds:** a folder for each world, with its save, photos, its settings (settings.txt), and where its kits are (kits.ini). Copy a folder to keep a spare. To take a world to another computer, take the Genetics, Images, Body Data, Objects, and Sounds folders, too.
 - **Genetics, Images, Body Data, Objects, Sounds:** what you have imported, and your creatures' genomes.
 - **settings.txt:** which world opens at launch, the updates, and whether words carry across worlds (each world's other settings are in its own folder).
+- **achievements.txt:** every achievement you have earned, the first time in any world (each world keeps its own as well).
 - **Additions:** your own versions of Zeetures's world scripts, used in place of the built-in ones of the same name.
 - **pheromones.txt:** scents, if you have made your own. See [[Scents]].
 

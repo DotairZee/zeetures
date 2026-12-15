@@ -383,6 +383,12 @@ struct MindOutput {
 	// actions on things just ended, with what each felt need did (a hive's
 	// members learn them: Hive.h)
 	std::vector<MindLesson> lessons;
+	// things just done worth marking, each a plain name the engine knows
+	// (Achievements.h): "do_as_told" (did what it was told), "sound_advice"
+	// (advice taken turned out well), "shees_shelter" (went to the Shee
+	// statue when troubled), "well_travelled" (remembers 25 places),
+	// "special_delivery" (an ettin put an egg down at the incubator)
+	std::vector<std::string> happened;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):

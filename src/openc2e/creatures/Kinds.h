@@ -123,6 +123,8 @@ void shiftBelow(float y0, float dy);
 // for the Health Kit and Help: what its kind is, and what that means for it
 // ("Bulbous grendel" and its traits), and its fertility now
 std::string kindName(oldCreature* c);
+// each ettin's hoard: its moniker, and the spot (Achievements: The Hoard)
+std::vector<std::pair<std::string, std::pair<float, float>>> hoards();
 std::vector<std::string> traits(oldCreature* c);
 
 } // namespace Kinds

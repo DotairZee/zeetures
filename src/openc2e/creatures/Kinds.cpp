@@ -654,6 +654,13 @@ void tick() {
 	Pheromones::setPlaceEmissions(places);
 }
 
+std::vector<std::pair<std::string, std::pair<float, float>>> hoards() {
+	std::vector<std::pair<std::string, std::pair<float, float>>> out;
+	for (auto& [mon, spot] : s_hoards)
+		out.push_back({mon, {spot.x, spot.y}});
+	return out;
+}
+
 void reset() {
 	s_wary.clear();
 	s_nearGrendel.clear();

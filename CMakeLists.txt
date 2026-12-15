@@ -378,6 +378,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Dreams.cpp
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Lightning.cpp
+	src/openc2e/creatures/Achievements.cpp
 	src/openc2e/creatures/Experiments.cpp
 	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/Assimilation.cpp
@@ -449,6 +450,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/GraveyardKit.cpp
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
+	src/openc2e/openc2eimgui/AchievementsKit.cpp
 	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
 	src/openc2e/openc2eimgui/TipOfTheDay.cpp
@@ -504,6 +506,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
+	src/openc2e/tests/AchievementsTest.cpp
 	src/openc2e/tests/LightningTest.cpp
 	src/openc2e/tests/RecipesTest.cpp
 	src/openc2e/tests/HiveTest.cpp
@@ -578,6 +581,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png
 	${SRC}/data/toolbar/cryolab.png
+	${SRC}/data/toolbar/achievements.png
 	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
 	${SRC}/data/help/tips.txt

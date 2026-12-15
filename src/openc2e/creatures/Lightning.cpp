@@ -26,6 +26,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
 #include "creatures/Exposure.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
@@ -656,6 +657,7 @@ int givePower(const std::string& mon, Struck& s) {
 	int p = (int)rand_size_t(0, NUM_POWERS - 1);
 	s.powers[p].set(POWER_TICKS, false);
 	tell(mon, "came away with a gift");
+	Achievements::noteItem("collector_of_gifts", POWER_NAME[p], mon);
 	if (watching())
 		fmt::print("* LIGHTNING {}: power {}\n", mon, POWER_NAME[p]);
 	return p;
@@ -731,8 +733,10 @@ void strikeThing(Agent* a) {
 		std::string baby = genomeNameFromInt(a->var[0].getInt());
 		if (watching())
 			fmt::print("* LIGHTNING struck an egg ({}) at {:.0f},{:.0f}\n", baby, a->x, a->y);
-		if (strange() && !baby.empty())
+		if (strange() && !baby.empty()) {
 			Exposure::addUnbornMutations(baby, (int)rand_size_t(2, 4));
+			Achievements::noteStruckEgg(baby); // (Born Different, when it hatches)
+		}
 		return;
 	}
 	// a plant: it grows on, and fruits (its own timer, run on); at most once
@@ -743,9 +747,11 @@ void strikeThing(Agent* a) {
 	fruited[a] = now;
 	if (watching())
 		fmt::print("* LIGHTNING struck a plant ({} {} {}) at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, a->x, a->y);
-	if (strange())
+	if (strange()) {
 		for (int i = 0; i < 6; i++)
 			a->queueScript(9);
+		Achievements::note("struck_lucky");
+	}
 }
 
 void strikeRect(Agent* bolt, float x0, float y0, float x1, float y1) {
@@ -1559,8 +1565,10 @@ bool agelessNow(const std::string& moniker) {
 }
 
 void heardBackwards(oldCreature* listener, int word) {
-	if (listener && word >= 0)
+	if (listener && word >= 0) {
 		s_backHabit[monikerOf(listener)][word] = world.tickcount + BACK_HABIT_TICKS;
+		Achievements::note("sdrawkcab", monikerOf(listener));
+	}
 }
 
 std::vector<int> backwardsWords(Agent* speaker) {

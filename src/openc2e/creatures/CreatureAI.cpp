@@ -18,6 +18,7 @@
  */
 
 #include "SpritePart.h"
+#include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include <set>
@@ -1562,6 +1563,7 @@ MindPerception oldCreature::buildPerception() {
 	for (auto& s : pendingstimuli)
 		if (engine.version == 2 && s.numbered && (s.id == 1 || s.id == 3)) {
 			(s.id == 1 ? p.handPat : p.handSlap) = true;
+			Achievements::note(s.id == 1 ? "good_norn" : "firm_but_fair", world.history->findMoniker(getGenome()));
 			// (developer aid: OPENC2E_WATCH_TOUCH prints each)
 			if (static const bool watchTouch = devenv("OPENC2E_WATCH_TOUCH") != nullptr; watchTouch)
 				fmt::print("* TOUCH unid {} t{}: {}\n", parentagent->getUNID(), world.tickcount, s.id == 1 ? "pat" : "slap");
@@ -2532,6 +2534,8 @@ void oldCreature::tickMind() {
 	}
 	wasriding = p.riding;
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
+	for (auto& h : out.happened) // (Achievements.h)
+		Achievements::note(h, world.history->findMoniker(getGenome()));
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
 	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)

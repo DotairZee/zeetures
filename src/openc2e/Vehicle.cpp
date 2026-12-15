@@ -18,6 +18,7 @@
  */
 
 #include "Vehicle.h"
+#include "creatures/Achievements.h"
 #include "common/devenv.h"
 #include "Lift.h"
 #include "creatures/SkeletalCreature.h"
@@ -28,6 +29,7 @@
 #include "Map.h"
 #include "Room.h"
 #include "World.h"
+#include "historyManager.h"
 
 #include <algorithm>
 #include <cassert>
@@ -140,6 +142,16 @@ void Vehicle::carry(AgentRef passenger) {
 			cabinleft, cabinright, cabintop, cabinbottom, (int)passenger->family, (int)passenger->genus, passenger->species, beforex, passenger->x);
 	passengers.push_back(passenger);
 	passenger->invehicle = this;
+	// a creature aboard the submarine, the flying fox's basket, or the
+	// sauna's seat (Achievements.h)
+	if (engine.version == 2 && passenger->family == 4 && world.history) {
+		const char* what = family == 3 && genus == 1 && species == 2 ? "down_below"
+						   : family == 3 && genus == 2 && species == 150 ? "hanging_basket"
+						   : family == 2 && genus == 3 && species == 296 ? "sweat_it_out"
+																		  : nullptr;
+		if (what)
+			Achievements::note(what, world.history->findMoniker(passenger));
+	}
 	// drawn at the cabin's plane now: put back in its place in the drawing order
 	passenger->setZOrder(passenger->zorder);
 

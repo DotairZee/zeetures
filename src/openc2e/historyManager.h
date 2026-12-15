@@ -177,9 +177,12 @@ struct lifeLogEntry {
 					   // of a living creature, cause says whose line it is (owner, 2026-11-27)
 		milestone = 11, // something new in the world (the Cryolab unlocked: Experiments.h): name
 						// what, cause the words, x and y where to look
-		cryolab = 12 }; // the Cryolab's doings (Experiments.h, Assimilation.h): frozen, thawed and
+		cryolab = 12, // the Cryolab's doings (Experiments.h, Assimilation.h): frozen, thawed and
 						// changed, raised, a recipe passed down or run out, a hive joined, assimilated
 						// or cured; cause the words. In the history only, not a notice
+		achievement = 13 }; // an achievement earned (Achievements.h): name its name, child its key,
+							// cause the words, moniker who did it (or empty); with no key, the
+							// ones a world's records proved when its tracking began
 	int kind = birth;
 	unsigned int tick = 0; // world tick count
 	std::string moniker;

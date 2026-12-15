@@ -19,6 +19,7 @@
  */
 
 #include "Weather.h"
+#include "creatures/Achievements.h"
 
 #include "Agent.h"
 #include "Bubble.h"
@@ -127,6 +128,8 @@ void begin(int s, bool withHail, unsigned int length) {
 	s_until = world.worldtickcount + length;
 	s_mix = 0.0f;
 	fmt::print("* Weather: {}{} for {} ticks\n", NAMES[s], withHail ? " (with hail)" : "", length);
+	if (s >= 0 && s < SPELL_COUNT)
+		Achievements::noteItem("every_sky", NAMES[s]); // (Every Sky: each kind seen)
 }
 
 unsigned int spellLength(int s) {
@@ -2030,6 +2033,7 @@ void startBloom(bool torrential) {
 	if (season == 3)
 		return; // (winter: the rain soaks in)
 	s_bloomKind = season == 0 ? 0 : season == 1 ? 1 : 2;
+	Achievements::note("after_the_rain");
 	s_bloomLeft = torrential ? 14 : 5;
 	s_bloomNext = std::max(1u, world.worldtickcount) + 300;
 	fmt::print("* Weather: the {} bloom begins\n", s_bloomKind == 0 ? "wildflower" : s_bloomKind == 1 ? "cactus" : "mushroom");
@@ -2982,8 +2986,11 @@ void stage2Tick() {
 		s_puddle = std::min(1.0f, s_puddle + rainNow() / 900.0f); // (about a minute and a half of heavy rain to fill)
 	else if (s_spell != SNOW)
 		s_puddle = std::max(0.0f, s_puddle - (s_spell == HEATWAVE ? 3.0f : 1.0f) / 2400.0f);
-	if (s_spell == SNOW && s_mix > 0.5f)
+	if (s_spell == SNOW && s_mix > 0.5f) {
 		s_frost = std::min(1.0f, s_frost + 1.0f / 1200.0f);
+		if (s_frost > 0.5f) // (snow lying: Snowed In)
+			Achievements::note("snowed_in");
+	}
 	else
 		s_frost = std::max(0.0f, s_frost - 1.0f / 1800.0f);
 	seaIceTick();

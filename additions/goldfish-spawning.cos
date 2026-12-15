@@ -49,6 +49,7 @@ scrp 2 1 175 9
         rndv var3 0 4
         doif var2 gt 0 doif var3 eq 0
           setv ov70 1
+          achv [something_fishy]
           setv var6 posx
           setv var7 posy
           rndv var9 2 4

@@ -26,6 +26,7 @@ bool IsC2KitAvailable(const char* id);
 // and menu item show), and its snowflake (our own art, data/toolbar)
 bool IsCryolabUnlocked();
 Texture CryolabIcon();
+Texture AchievementsIcon(); // (its own medal: the Achievements Kit's button)
 // the Cryolab's toolbar button asks for a highlight once it is unlocked
 // (until clicked, or for two minutes)
 bool CryolabHighlighted();

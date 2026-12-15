@@ -5,6 +5,7 @@
 // notes are kept with the world (WorldSave, monikerData).
 
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "UiFont.h"
 #include "Agent.h"
 #include "common/devenv.h"
@@ -480,6 +481,7 @@ static const char* kindWord(int kind) {
 		case lifeLogEntry::ancestor: return "Ancestor";
 		case lifeLogEntry::milestone: return "Unlocked";
 		case lifeLogEntry::cryolab: return "Cryolab";
+		case lifeLogEntry::achievement: return "Achievement";
 		default: return "Pregnant";
 	}
 }
@@ -496,6 +498,8 @@ static const char* genusWord(int genus) {
 static std::string entryName(const lifeLogEntry& e) {
 	if (e.kind == lifeLogEntry::together) // "4 norns"
 		return fmt::format("{} {}s", e.stage, genusWord(e.genus));
+	if (e.kind == lifeLogEntry::achievement) // its name, not who earned it
+		return e.name;
 	if (world.history->hasMoniker(e.moniker) && !world.history->getMoniker(e.moniker).name.empty())
 		return world.history->getMoniker(e.moniker).name;
 	if (!e.name.empty())
@@ -525,6 +529,7 @@ static std::string entryDetail(const lifeLogEntry& e) {
 		case lifeLogEntry::together: return fmt::format("{} hatched together, grew old together, and reached the end together", e.cause);
 		case lifeLogEntry::ancestor: return e.cause;
 		case lifeLogEntry::milestone: return e.cause;
+		case lifeLogEntry::achievement: return e.cause;
 		case lifeLogEntry::cryolab: {
 			// (as the other lines read: from a small letter)
 			std::string d = e.cause;
@@ -588,6 +593,11 @@ static void followEntry(const lifeLogEntry& e) {
 			stone->queueScript(1, world.hand());
 		} else
 			OpenC2KitAt("chronicles", "History");
+		return;
+	}
+	// an achievement: the Achievements Kit, at it
+	if (e.kind == lifeLogEntry::achievement) {
+		Achievements::openKitAt(e.child);
 		return;
 	}
 	// something new in the world (the Cryolab): the view goes there
@@ -806,10 +816,17 @@ void DrawLifeNotices(float room) {
 	std::vector<char> ill(s_notices.size()); // (asked once a frame: a world keeps hundreds)
 	for (size_t i = 0; i < s_notices.size(); i++)
 		ill[i] = stillIll(s_notices[i]);
-	std::vector<int> order; // still ill (newest first), then the rest, newest first
-	for (int pass = 1; pass >= 0; pass--)
+	// an achievement earned in the last five minutes of play (newest first),
+	// then still ill (newest first), then the rest, newest first: a new
+	// achievement is not hidden behind a world's illnesses
+	auto fresh = [&](int i) {
+		const lifeLogEntry& e = s_notices[i];
+		return e.kind == lifeLogEntry::achievement && world.worldtickcount >= e.tick && world.worldtickcount - e.tick < 3000;
+	};
+	std::vector<int> order;
+	for (int pass = 2; pass >= 0; pass--)
 		for (int i = (int)s_notices.size() - 1; i >= 0; i--)
-			if (ill[i] == pass)
+			if ((fresh(i) ? 2 : ill[i] ? 1 : 0) == pass)
 				order.push_back(i);
 	std::vector<int> onBar; // (always at least one)
 	for (int i : order) {
@@ -878,6 +895,7 @@ void DrawLifeNotices(float room) {
 															: e.kind == lifeLogEntry::changed			? ImVec4(0.16f, 0.44f, 0.50f, 1)
 															: e.kind == lifeLogEntry::together			? ImVec4(0.42f, 0.36f, 0.56f, 1)
 															: e.kind == lifeLogEntry::milestone		? ImVec4(0.18f, 0.50f, 0.62f, 1)
+															: e.kind == lifeLogEntry::achievement	? ImVec4(0.72f, 0.55f, 0.12f, 1)
 																										  : ImVec4(0.70f, 0.30f, 0.50f, 1);
 		ImGui::PushStyleColor(ImGuiCol_Button, col);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(col.x + 0.12f, col.y + 0.12f, col.z + 0.12f, 1));
@@ -894,6 +912,7 @@ void DrawLifeNotices(float room) {
 			// what a click does (followEntry)
 			const char* does = e.kind == lifeLogEntry::together ? "go to the memorial stone and read it"
 							   : e.kind == lifeLogEntry::milestone ? "go there"
+							   : e.kind == lifeLogEntry::achievement ? "open the Achievements Kit there"
 							   : e.kind == lifeLogEntry::eggLaid ? "go to the egg (or the baby, once it hatches)"
 							   : e.kind == lifeLogEntry::death ? "open their page in the Graveyard Kit"
 							   : e.kind == lifeLogEntry::pregnancy ? "go to them and open the Breeder's Kit"
