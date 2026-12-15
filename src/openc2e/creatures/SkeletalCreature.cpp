@@ -2061,6 +2061,8 @@ void SkeletalCreature::physicsTick() {
 
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	if (carriedby)
+		lastCarriedTick = world.tickcount;
 	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet
 	if (swimTick())
 		return;

@@ -60,6 +60,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool fallTracking = false, fallOwn = false;
 	float fallTopY = 0;
 	unsigned int lastHeldTick = 0, lastScriptMoveTick = 0;
+	unsigned int lastCarriedTick = 0; // (carried, by the hand or another: not riding a vehicle)
 	void landed(float height);
 	bool downfoot_left;
 	std::shared_ptr<class Room> downfootroom;
@@ -282,8 +283,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float pitch = 0;
 		bool toAir = false;
 		unsigned int underTicks = 0;
-		// what it last dived for, and when it last reckoned the way to air
+		// what it last dived for (its UNID, for the watch), what its mind
+		// last went for under water and when (the mind's wish comes and goes
+		// from tick to tick), and when it last reckoned the way to air
 		int diveFor = -1;
+		AgentRef wanted;
+		unsigned int wantedAt = 0;
 		unsigned int airLooked = 0;
 		float airStraight = 0, airWay = 0;
 	} water;

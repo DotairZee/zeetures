@@ -471,6 +471,9 @@ const bool s_noSwim = devenv("OPENC2E_NO_SWIM") != nullptr; // developer aid: de
 // developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's three skills to s
 // (0 to 1) as it goes in, for trying novices and strong swimmers
 const float s_forceSkill = devenv("OPENC2E_SWIM_SKILL") ? (float)std::atof(devenv("OPENC2E_SWIM_SKILL")) : -1.0f;
+// developer aid: OPENC2E_SWIM_AS_DROPPED=1 counts a creature a script
+// moves (MVTO) into water under a ceiling as dropped there by the hand
+const bool s_asDropped = devenv("OPENC2E_SWIM_AS_DROPPED") != nullptr;
 constexpr float WATCH_RANGE_X = 400, WATCH_RANGE_Y = 250; // px: how near another must be to learn by watching
 
 // its learning pace and ceiling (its Swimming gene and age)
@@ -691,18 +694,20 @@ bool SkeletalCreature::swimTick() {
 		WaterColumn c;
 		if (!calculated || !bodyMiddle(mx, my) || !waterColumn(mx, my, c) || !SwimPhysics::deepEnough(c.surface, c.bed) || my < c.surface - 2)
 			return false;
-		// Under a ceiling: only with its feet in the water too, having
-		// fallen in or come from water joined to it (not leaning through a
-		// wall from a dry room beside it: Home's rooms 14 and 155, beside
-		// water behind shut doors, rooms 31 and 154), and where there is a
-		// way through the water to air (a sealed pocket, as room 31, is
-		// walked as before swimming).
+		// Under a ceiling it swims only when dropped there (by the hand,
+		// or another that carried it), its feet in the water too, and where
+		// there is a way through the water to air. Otherwise such water is
+		// walked as before swimming: Home's seabed below the submarine,
+		// where the submarine sets creatures down to explore on a held
+		// breath; and a creature against the wall of a dry room beside water
+		// behind shut doors (rooms 14 and 155) is not swimming through it.
 		if (!c.open) {
+			const bool dropped = (lastCarriedTick && world.tickcount <= lastCarriedTick + 50) || (s_asDropped && lastScriptMoveTick && world.tickcount <= lastScriptMoveTick + 50);
+			if (!dropped)
+				return false;
 			std::shared_ptr<Room> feet = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2.0f);
 			std::shared_ptr<Room> wet = world.map->roomAt(mx, my);
 			if (!feet || feet->type != 2 || !wet || wet->type != 2)
-				return false;
-			if (!falling && downfootroom && downfootroom->type != 2 && !(world.map->hasDoor(downfootroom, wet) && world.map->getDoorPerm(downfootroom, wet) >= (int)size))
 				return false;
 			std::vector<std::pair<float, float>> pts;
 			float len;
@@ -1039,6 +1044,12 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 					if (float d = std::hypot(a->x + a->getWidth() / 2.0f - water.x, a->y + a->getHeight() / 2.0f - water.y); d < bd)
 						bd = d, t = a.get();
 		}
+		// (what it went for a moment ago still counts: going for something,
+		// the mind's wish is there one tick and not the next)
+		if (t)
+			water.wanted = AgentRef(t), water.wantedAt = world.tickcount;
+		else if (water.wanted && world.tickcount < water.wantedAt + 15)
+			t = water.wanted.get();
 		if (t) {
 			const float cx = t->x + t->getWidth() / 2.0f, cy = t->y + t->getHeight() / 2.0f;
 			std::shared_ptr<Room> tr = world.map->roomAt(cx, cy);
