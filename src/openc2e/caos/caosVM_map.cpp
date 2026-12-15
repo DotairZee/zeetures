@@ -922,6 +922,23 @@ CAOS_LVALUE_ROOM_SIMPLE(ONTR, r->ontr)
 CAOS_LVALUE_ROOM_SIMPLE(INTR, r->intr)
 
 /**
+ INTB (integer)
+ %status maybe
+ %variants c2
+
+ openc2e (Zeetures): the inorganic nutrient (INTR) the target's room keeps
+ to, its own level from the world file. The nutrient cycle holds INTR
+ within 25 of it (World::tickNutrients), so INTR less INTB says how much
+ richer or poorer the soil is than usual (fruit bushes grow by it).
+*/
+void v_INTB(caosVM* vm) {
+	valid_agent(vm->targ);
+	std::shared_ptr<Room> r = roomForAirOf(vm->targ);
+	THROW_IFNOT(r);
+	vm->result.setInt(r->intrBase >= 0 ? r->intrBase : r->intr);
+}
+
+/**
  PRES (variable)
  %status maybe
  %variants c2

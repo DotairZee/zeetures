@@ -552,3 +552,29 @@ replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi
 scrp 3 3 10 7
 find bbd: vocb 31 51 4 rndv ov00 0 35
 replace bbd: vocb 31 51 4 bbd: vocb 35 55 1 rndv ov00 0 35
+
+* A trumpet flower grown from the flower's own seed grows (2026-12-14). The
+* seed (2 21 4) made the plant without starting its timer, so it stood as
+* a seedling for good, never flowering or seeding; the launcher's seed
+* (2 21 5) starts it (tick 10), as here now. Found while the buffered soil
+* was built (nutrient-model-proposal.md): trumpet flowers had died out.
+scrp 2 21 4 9
+find rndv var0 1 4 setv ov01 var0 kill ownr
+replace rndv var0 1 4 setv ov01 var0 tick 10 kill ownr
+
+* A trumpet flower's own seed takes root (2026-12-14). The seed (2 21 4)
+* drifts on the wind, falls when it touches a ceiling (state 1), and on
+* reaching the floor was marked state 3, which nothing handles; its rooting
+* (state 2: on the ground, not carried, a new plant) was never reached, so
+* the flower's own seeds never grew (a fresh world, 7 minutes flat out with
+* the wind pollinating: 7 seeds landed, none rooted). Now a seed reaching
+* the floor stops there (GRAV 0: resting, it was still counted as falling)
+* and roots where the launcher's seeds do (2 21 5: inorganic nutrient
+* 70-180), not in water and not where five trumpet flowers already grow
+* within 500 px; otherwise it rots back into the soil.
+scrp 2 21 4 6
+find doif wall eq 3 setv ov00 3 endi
+replace doif wall eq 3 setv ov00 2 setv grav 0 tick 20 endi
+scrp 2 21 4 9
+find doif ov00 eq 2 doif carr eq 0 doif grav eq 0 inst setv var0 posl setv var1 post new: simp trum 28
+replace doif ov00 eq 2 doif carr eq 0 doif grav eq 0 setv var4 0 doif rtyp eq 2 setv var4 1 endi doif intr lt 70 setv var4 1 endi doif intr gt 180 setv var4 1 endi setv rnge 500 setv var5 0 esee 2 24 3 addv var5 1 next targ ownr doif var5 ge 5 setv var4 1 endi doif var4 eq 1 addv ontr 5 kill ownr stop endi inst setv var0 posl setv var1 post new: simp trum 28

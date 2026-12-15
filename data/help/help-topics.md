@@ -956,8 +956,8 @@ Albia is a map of rooms, joined by doorways, and each has its own conditions. Th
 - **Temperature:** spreads from fires, the volcano, and heaters. Creatures feel cold and heat, and huddle for warmth in winter.
 - **Air pressure and wind:** see [[Time, seasons, and weather]].
 - **Radiation:** see [[Radiation and heavy metals]].
-- **Organic nutrients:** rotting food and the dead feed the soil. They break down into minerals, faster where it is warm, and seep downhill.
-- **Inorganic nutrients (minerals):** fruit bushes (not those in pots) grow faster where there are more, and draw them up.
+- **Organic nutrients:** rotting food and the dead feed the soil. Above a room's usual level they break down, faster where it is warm, and a part of them becomes minerals. They stay where they are, except in water.
+- **Inorganic nutrients (minerals):** each room's soil keeps close to its own level, which decides the plants that grow there. It is richer for a while where things have died and rotted, and poorer where bushes feed, but never strays far, and its surplus washes downhill and away. Fruit bushes (not those in pots) grow faster where the soil is richer than usual, and draw it up.
 
 See any of them on the [[Ecology Kit]]'s map, and watch up to seven rooms on its Monitor.
 
@@ -998,7 +998,7 @@ Two seed shooters, like the cactus seed launchers, grow more of them: one in the
 - **Aubergines** grow in the growing pods, only where the soil is just right. They are good food.
 - **Cave fungus** grows back about a minute after it is eaten.
 - **Berries** keep growing back in a few patches. Most are plain food and some are medicine, but some poison, and some make a creature drowsy or drunk.
-- **Flowers and their seeds** are a little food, too. A creature can take a bite of a grown trumpet flower (sweet nectar), spiky flowering plant (its spikes prick a little), or teal pod plant, and the plant then withers away. The seeds of all three, and the cactus's seeds, make a small snack. The puffball's drifting spores are not food.
+- **Flowers and their seeds** are a little food, too. A creature can take a bite of a grown trumpet flower (sweet nectar), spiky flowering plant (its spikes prick a little), or teal pod plant. The spiky plant then withers away; the trumpet flower and the teal pod plant scatter their seeds instead, so grazing spreads them, and wither only after their last seeds. The wind and the insects make them seed now and then, too. The seeds of all three, and the cactus's seeds, make a small snack. The puffball's drifting spores are not food.
 
 ### Harmful plants
 
@@ -1025,7 +1025,8 @@ None grow in winter. Each lasts half an hour to an hour, then wilts away.
 
 ### Soil, light, and storms
 
-- **Soil:** bushes grow faster where the soil holds more minerals, and use a little up with every bud. Potted bushes grow at the same pace anywhere. Rotting fruit and the dead feed the soil, and it turns to minerals faster where it is warm. See [[Light, warmth, air, and soil]], and the soil on the [[Ecology Kit]]'s map.
+- **Soil:** bushes grow faster where the soil is richer than usual, and use a little up with every bud. Potted bushes grow at the same pace anywhere. Rotting fruit and the dead feed the soil, faster where it is warm, but each place's soil stays close to its own, so the plants that belong there keep growing.
+- **Plants come back:** if pear plants, teal pod plants, trumpet flowers, tomatoes, or nut plants die out in one of their places, two young plants grow there again when the world is next opened. See [[Light, warmth, air, and soil]], and the soil on the [[Ecology Kit]]'s map.
 - **Lightning:** a struck plant grows on at once, and may fruit. See [[Time, seasons, and weather]].
 
 ### Good food and rotten food

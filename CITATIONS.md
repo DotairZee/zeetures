@@ -237,6 +237,8 @@ How the brain grows, holds up, and wears (researched 2026-11-26; several entries
 ## The world
 
 - Davidson, E. A., & Janssens, I. A. (2006). Temperature sensitivity of soil carbon decomposition and feedbacks to climate change. *Nature, 440*, 165-173. Decomposition speeding up with warmth, roughly doubling for each step of warming (from memory, not looked up again). Informed organic nutrient breaking down faster in warm rooms.
+  - Since then: Bond-Lamberty, B., & Thomson, A. (2010). Temperature-associated increases in the global soil respiration record. *Nature, 464*, 579-582. [PubMed](https://pubmed.ncbi.nlm.nih.gov/20336143/) Field soils' sensitivity is gentler, a Q10 of about 1.5, than the doubling often assumed. Informed: since 2026-12-14 (the buffered soil) decay speeds up 1.5 times for each 50 degrees of game warmth, not twice.
+- Organic matter decay as first-order pools, scaled for temperature and moisture: review of soil and residue nitrogen mineralization models, *Nitrogen 2*(2), 8 (2021). [Link](https://mdpi.com/2504-3129/2/2/8) And mineral nitrogen in the Daisy soil model's technical manual, ch. 7 (nitrate does not bind to soil and leaches with water; plant uptake). [PDF](https://daisy.ku.dk/technical-manual/chapter_7_Mineral_Nitrogen.pdf) Informed: the buffered soil (2026-12-14): organic matter decaying at a steady fraction, most of it lost as it decays and only part becoming minerals, organic matter staying put while the minerals' surplus leaches downhill and away, and each room's soil held near its own level (buffering and weathering, and too much being as bad as too little, from general soil science, not recorded). See nutrient-model-proposal.md in the project notes.
 
 ## Chemicals
 

@@ -1929,25 +1929,41 @@ void World::tickRadiation() {
 	}
 }
 
-// C2's nutrient cycle (owner's choices, 2026-11-17: a full cycle, the dead
-// feeding the soil, nutrients seeping downhill with water, saved with the
-// world). The game's own scripts add organic nutrient (ONTR) to a room as
-// things rot there and let some plants and fungi feed on it; some plants
-// need inorganic nutrient (INTR) within a range to live. Every 50 ticks:
-// - organic nutrient above the room's own level (the world file's) breaks
-//   down into inorganic, about half in one game season at the comfortable
-//   105, twice as fast for each 50 warmer (a quarter to four times);
-// - both seep through open doorways: downhill (a room whose floor is lower)
-//   a little each step, level rooms even out slowly, water rooms mix;
-// - each room settles slowly back toward its own levels (surplus leaches
-//   away, a shortfall is made good), so the game's plant habitats hold.
-// Scripts' changes are taken up as they come. Kept 0-255.
+// C2's nutrient cycle: buffered soil (owner's choice, 2026-12-14, option C
+// of nutrient-model-proposal.md; it replaces the cycle of 2026-11-17).
+//
+// In C2 as shipped the engine leaves both numbers alone: scripts add organic
+// nutrient (ONTR) as things rot and die (+5, +50) and fungi and snails eat
+// it, while inorganic nutrient (INTR, minerals) is never written at all,
+// only read: a habitat map, each plant's seed rooting only within its own
+// band (pears 90-180, trumpet flowers 70-180, tomatoes 70-100, ...). The
+// cycle of 2026-11-17 let minerals wander: downhill seepage carried rooms'
+// whole stores into the rooms at the bottom of the map, which had no way
+// out, rooms short of organic were refilled from nothing, and decay turned
+// organic into minerals one for one. The forest floor under the treehouse
+// reached 204-255 and every plant there died out.
+//
+// Now, as in real soil (first-order decay, most of a dead thing's carbon
+// breathed out, organic matter staying put, mobile minerals leaching with
+// water, soils buffered by their rock), every 50 ticks:
+// - organic above the room's own level (the world file's; its humus, which
+//   does not decay) decays, about half in a game season at 105, x1.5 for
+//   each 50 warmer (field soils' Q10 of about 1.5); 30% of what decays
+//   becomes minerals and the rest leaves the world. Nothing refills a room
+//   short of organic; organic moves only in water (rooms mixing).
+// - minerals stay within 25 of the room's own level (the soil's buffering:
+//   richer for a while where things died, poorer where bushes feed) and
+//   settle back toward it; only the surplus above it leaches, downhill
+//   through open doorways, or, from a room with no way down, away to the
+//   ground water; water rooms mix their surpluses.
+// Scripts' changes are taken up as they come (and held to the band).
 void World::tickNutrients() {
 	static unsigned int counter = 0;
 	static const bool off = devenv("OPENC2E_NO_NUTRIENT_CYCLE") != nullptr; // (A/B testing)
 	if (off || ++counter % 50 != 0 || !map || engine.version != 2)
 		return;
-	const float breakdown = 0.0005f, settle = 0.0005f, seepDown = 0.002f, seepLevel = 0.001f, mixWater = 0.003f;
+	const float decay = 0.0005f, mineralYield = 0.3f, settle = 0.002f, leach = 0.002f, mixWater = 0.003f;
+	const float band = 25.0f;
 	const auto& rooms = map->getRooms();
 	for (auto& r : rooms) {
 		if (r->ontrBase < 0)
@@ -1969,16 +1985,18 @@ void World::tickNutrients() {
 	auto floorOf = [](const Room& r) { return (float)std::max(r.y_left_floor, r.y_right_floor); };
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
-		// breakdown of the surplus, faster where warm
-		float warm = std::clamp(std::pow(2.0f, ((float)r.temp - 105.0f) / 50.0f), 0.25f, 4.0f);
-		float surplus = std::max(0.0f, r.ontrf - (float)r.ontrBase);
-		float made = breakdown * warm * surplus;
-		o[i] -= made;
-		in[i] += made;
-		// settling back toward the room's own levels
-		o[i] += settle * ((float)r.ontrBase - r.ontrf) * (r.ontrf < r.ontrBase ? 1.0f : 0.0f);
-		in[i] += settle * ((float)r.intrBase - r.intrf);
-		// seeping through open doorways
+		// decay of the organic surplus, faster where warm; a part of it
+		// becomes minerals
+		float warm = std::clamp(std::pow(1.5f, ((float)r.temp - 105.0f) / 50.0f), 0.3f, 3.0f);
+		float decayed = decay * warm * std::max(0.0f, r.ontrf - (float)r.ontrBase);
+		o[i] -= decayed;
+		in[i] += mineralYield * decayed;
+		// minerals settle back toward the room's own level
+		float surplus = r.intrf - (float)r.intrBase;
+		in[i] -= settle * surplus;
+		// through open doorways: water rooms mix (organic, and the minerals'
+		// surpluses); the mineral surplus leaches downhill
+		bool wayDown = false;
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
@@ -1987,32 +2005,34 @@ void World::tickNutrients() {
 				continue;
 			size_t j = it->second;
 			float open = std::min(door.perm, 255) / 255.0f;
-			float rate;
-			if (r.type == 2 && n->type == 2)
-				rate = mixWater; // water mixes: half each way
-			else if (floorOf(*n) > floorOf(r) + 20.0f)
-				rate = seepDown; // downhill, one way
-			else if (std::fabs(floorOf(*n) - floorOf(r)) <= 20.0f)
-				rate = seepLevel;
-			else
-				continue; // uphill: nothing
-			bool oneWay = !(r.type == 2 && n->type == 2) && floorOf(*n) > floorOf(r) + 20.0f;
-			float dO = rate * open * (oneWay ? r.ontrf : 0.5f * (r.ontrf - n->ontrf));
-			float dI = rate * open * (oneWay ? r.intrf : 0.5f * (r.intrf - n->intrf));
-			if (dO > 0) {
-				o[i] -= dO;
-				o[j] += dO;
-			}
-			if (dI > 0) {
-				in[i] -= dI;
-				in[j] += dI;
+			if (r.type == 2 && n->type == 2) {
+				float dO = mixWater * open * 0.5f * (r.ontrf - n->ontrf);
+				float dI = mixWater * open * 0.5f * (surplus - (n->intrf - (float)n->intrBase));
+				if (dO > 0) {
+					o[i] -= dO;
+					o[j] += dO;
+				}
+				if (dI > 0) {
+					in[i] -= dI;
+					in[j] += dI;
+				}
+			} else if (floorOf(*n) > floorOf(r) + 20.0f) {
+				wayDown = true;
+				if (surplus > 0) {
+					float d = leach * open * surplus;
+					in[i] -= d;
+					in[j] += d;
+				}
 			}
 		}
+		if (!wayDown && r.type != 2 && surplus > 0)
+			in[i] -= leach * surplus; // to the ground water
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
+		float lo = std::max(0.0f, (float)r.intrBase - band), hi = std::min(255.0f, (float)r.intrBase + band);
 		r.ontrf = std::clamp(o[i], 0.0f, 255.0f);
-		r.intrf = std::clamp(in[i], 0.0f, 255.0f);
+		r.intrf = std::clamp(in[i], lo, hi);
 		r.ontr = (int)std::lround(r.ontrf);
 		r.intr = (int)std::lround(r.intrf);
 	}

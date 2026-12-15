@@ -43,14 +43,17 @@ scrp 2 4 141 9
   endi
   setv var8 ov00 mulv var8 4 addv var8 sean pose var8
   * the soil (the nutrient cycle; owner, 2026-11-17: "modestly"): each
-  * step the bush earns 75 to 125 growth (OV06) by the room's inorganic
-  * nutrient (0 to 50 and up), and a bud for each 100, so bare soil grows
-  * a quarter slower and rich soil a quarter faster; each bud draws one
-  * unit of inorganic nutrient up. A potted bush (OV05 = 1, on decks and
-  * ledges) grows in its pot's soil at the usual pace.
-  setv var1 intr
-  doif var1 gt 50 setv var1 50 endi
-  doif var1 lt 0 setv var1 0 endi
+  * step the bush earns growth (OV06), and a bud for each 100, by how much
+  * richer or poorer the room's minerals are than its usual level (INTR
+  * less INTB, which the soil keeps within 25; owner, 2026-12-14, the
+  * buffered soil): 125 on usual ground (what nearly every room gave
+  * before, by INTR 0-50 and up: 75-125), up to 150 where things have died
+  * and enriched it, down to 100 where bushes have drawn it down; each bud
+  * draws one unit of inorganic nutrient up. A potted bush (OV05 = 1, on decks
+  * and ledges) grows in its pot's soil at the pace it always had (100).
+  setv var1 intr subv var1 intb addv var1 50
+  doif var1 gt 75 setv var1 75 endi
+  doif var1 lt 25 setv var1 25 endi
   doif ov05 eq 1 setv var1 25 endi
   addv ov06 75 addv ov06 var1
   doif ov06 ge 100 subv ov06 100 gsub bud endi
