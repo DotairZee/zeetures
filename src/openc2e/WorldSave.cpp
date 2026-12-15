@@ -275,6 +275,8 @@ static void writeObjectBody(std::ostream& out, Agent* ag, std::map<Agent*, int>&
 }
 
 static void saveInjected(std::ostream& out, int& count) {
+	for (auto& name : world.builtinPlaced)
+		out << "builtin-placed " << escapeLine(name) << "\n";
 	for (auto& name : world.injectedCobs) {
 		out << "injected " << escapeLine(name) << "\n";
 		// and its scripts, so it works without its COB file
@@ -1643,6 +1645,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 	world.allFertile = true; // (saves made before the setting have every creature fertile)
 	world.injectedCobs.clear();
 	world.injectedScripts.clear();
+	world.builtinPlaced.clear();
 	if (!HasSavedState(worlddir))
 		return false;
 	fs::path savedir = worlddir / "save";
@@ -1805,6 +1808,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			int color;
 			if (l >> room >> color)
 				ecologypins.push_back({room, color});
+		} else if (key == "builtin-placed" && !c && !e && !io) {
+			world.builtinPlaced.insert(unescapeLine(restOfLine(l)));
 		} else if (key == "injected" && !c && !e && !io) {
 			injectedCobs.push_back(unescapeLine(restOfLine(l)));
 		} else if (key == "injscript" && !c && !e && !io) {

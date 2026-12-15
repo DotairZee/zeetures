@@ -1362,7 +1362,8 @@ Adds objects (COBs) to the world: toys, plants, food, machines, and anything els
 - **Details** for the chosen one: what it is, whether you imported it or it came with the game or with Zeetures, how many you have added to this world, and what kinds of thing it makes.
 - **Double-click,** or **Add to world,** to add one. Objects you add are saved with the world.
 - **Into the hand:** tick it and a new object comes to the hand instead of the incubator, unless it has a place of its own (the Stone of Ancient Knowledge goes to its spot).
-- **Doozer** and **Water fountain,** added by Zeetures, are built into every world (the Built into every world tab): each load sets one of each down by the incubator. The doozer teaches the names of things; the hand can move the fountain, unlike the one the world starts with. Ones you added yourself before stay where they are. Take them out of every world and they come back to the injector, where a new one always comes to the hand.
+- **Doozer:** one of the game's own doozers, the little critters that teach the names of things, added by Zeetures. It always comes to the hand.
+- **Water fountain:** one of the game's own water fountains, for creatures to drink from, added by Zeetures. It always comes to the hand, and the hand can move it afterwards, unlike the fountain the world starts with. Built into every world, either is put in each world once, and then kept where it goes, like one you added.
 - **Remove from world** runs the object's own removal script, so every one of it goes, not only yours.
 - **Remove one...** takes out a single object: press it, then click the object in the world. The hand outlines what is under it and says whether a click removes it. Only objects added from the injector (or made by one that was) can go this way; right-click or press Esc to stop.
 

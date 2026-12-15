@@ -116,6 +116,10 @@ class World {
 	// their scripts (one CAOS script per entry), saved with the world so the
 	// objects keep working without the COB file (owner, 2026-11-10)
 	std::map<std::string, std::vector<std::string>> injectedScripts;
+	// C2: built-in objects already placed in this world, once (Zeetures's
+	// own that only add, as the Doozer: CobManager::placedOncePerWorld);
+	// saved with the world
+	std::set<std::string> builtinPlaced;
 
 	// C1/C2 favorite places (camera bookmarks) from the world file; six slots,
 	// unused ones have empty names

@@ -1938,6 +1938,8 @@ void Engine::update() {
 //   shot FILE         a picture of the window (BMP)
 //   font F            the world's letters: original, 12, 10 or 8 (saved)
 //   type TEXT         the letters typed on the keyboard, then Return
+//   letters TEXT      letters typed on the keyboard, without Return ("type"
+//                     adds Return)
 //   uitype TEXT       the letters typed into the kits and menus (the text box
 //                     clicked with uiclick), without Return
 //   savewords NAME    the words in use saved as a custom list
@@ -2725,6 +2727,12 @@ static void runDirector() {
 			for (auto& p : WordLists::customPresets())
 				all += " [" + p.name + "]";
 			fmt::print("* Director: saved words as \"{}\": {}; custom lists:{}\n", name, ok ? "yes" : "no", all);
+		} else if (cmd == "letters") { // letters typed on the keyboard (UTF-8), without Return
+			std::string text;
+			std::getline(l, text);
+			text.erase(0, text.find_first_not_of(" \t"));
+			for (char32_t u : PixelText::decode(text))
+				engine.handleTypedLetter(u);
 		} else if (cmd == "type") { // letters typed on the keyboard (UTF-8), then Return
 			std::string text;
 			std::getline(l, text);
@@ -4170,6 +4178,14 @@ bool Engine::initialSetup() {
 				if (it == cobs.objects.end()) {
 					fmt::print("* Built-in object \"{}\": no COB for it\n", name);
 					missingBuiltinCobs.push_back(name);
+					continue;
+				}
+				// placed once in each world, then kept (CobManager.h)
+				try {
+					if (CobManager::placeOncePerWorld(*it))
+						continue;
+				} catch (std::exception& e) {
+					fmt::print("* Built-in object \"{}\" failed: {}\n", name, e.what());
 					continue;
 				}
 				// this world already has ones the player added by hand (saved

@@ -27,10 +27,3 @@ Stone of Ancient Knowledge
 # the Metamorph Device (Life Kit), in the gene splicer room as one device
 # with a switch for its two versions (owner, 2026-11-19; metamorph.cos)
 Metamorph Device
-
-# Zeetures's own objects (zeetures-art/objects; owner, 2026-12-14: out of
-# the injector and into every world): the Doozer, which says the names of
-# things for the young to learn, and a water fountain to drink from. One of
-# each is set down by the incubator at each load.
-Doozer
-Water fountain

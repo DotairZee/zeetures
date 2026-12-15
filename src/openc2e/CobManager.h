@@ -56,6 +56,14 @@ class CobManager {
 	// (makes some and kills none), so a built-in one would leave another
 	// set at each load if what it made were kept
 	static bool installOnlyAdds(const CobFileInfo& info);
+	// C2: a built-in object placed once in each world, then kept like one
+	// added by hand (saved where it is, its scripts with it), rather than
+	// made anew at each load: Zeetures's own that only add, as the Doozer and
+	// the water fountain, when a player builds one in (2026-12-14: a moved
+	// fountain went back to the incubator at each load, and a world with one
+	// added by hand got a second). Places it now if this world has none yet;
+	// true if it is one.
+	static bool placeOncePerWorld(const CobFileInfo& info);
 	Image getPicture(const CobFileInfo& info);
 	// byHand: added from the Agent Injector, so the objects it makes are
 	// saved with the world and its scripts installed again at each load

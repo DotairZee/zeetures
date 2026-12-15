@@ -497,6 +497,20 @@ static void buildIntoWorlds(const CobManager::CobFileInfo& o) {
 		s_list_message = fmt::format("Couldn't write {}.", CobManager::builtinListFile().string());
 		return;
 	}
+	// (one placed once in each world: CobManager.h)
+	try {
+		const bool had = std::any_of(world.agents.begin(), world.agents.end(), [&](auto& a) { return a && a->injectedFrom == o.name; });
+		if (CobManager::placeOncePerWorld(o)) {
+			s_list_message = had ? fmt::format("{} is built into every world. The one you added here stays.", o.name)
+								 : fmt::format("{} is built into every world, and was added to this one now.", o.name);
+			readLists();
+			return;
+		}
+	} catch (std::exception& e) {
+		s_list_message = fmt::format("{} is built into every world from the next load (adding it now failed: {}).", o.name, e.what());
+		readLists();
+		return;
+	}
 	int n = CobManager::adoptHandAdded(o.name);
 	if (n == 0) {
 		try {
