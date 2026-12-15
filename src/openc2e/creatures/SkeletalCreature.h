@@ -271,6 +271,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		// found) and x
 		int outWay = 0;
 		float outX = 0;
+		bool outWest = false, outEast = false; // a way out noticed on that side (crossing on purpose)
 		unsigned int outLooked = 0;
 		// climbing out: ticks done of `climbTicks`, from and to (the middle
 		// of its body), and the floor and x it stands on at the end
@@ -295,6 +296,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float tickX = 0, tickY = 0;
 	} water;
 	bool swimming() const { return water.on; }
+	// deep water at (x, y) (or a little below): its surface, and whether
+	// there is air above it (for the mind: what lies in the water)
+	static bool deepWaterAt(float x, float y, float& surface, bool& open);
 	// phase 3, looks (Swimming.cpp): where the water's surface is at it (-1:
 	// not in water), worked out each tick; how far it is drawn from where it
 	// is, gliding between ticks while it swims; and its ripples and splashes

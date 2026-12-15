@@ -1415,6 +1415,27 @@ MindPerception oldCreature::buildPerception() {
 		// (2 3 4, attr 0) is run only by its two doors, which close the sea
 		// door first; a norn activating it directly drained the chamber with
 		// the doors shut (owner, 2026-11-09)
+		// in deep water, out of reach on foot: reachable by swimming if the
+		// creature is in that water already, or it would step off into
+		// water going toward it; by diving if it lies under the surface
+		// (swimming, phase 4: the mind decides whether it will). Open water
+		// only: what is under a ceiling is left alone.
+		bool wet = false, swimReach = false, under = false;
+		if (engine.version == 2 && world.map && !a->carriedby && !dynamic_cast<CreatureAgent*>(a.get())) {
+			float surface;
+			bool open;
+			if (SkeletalCreature::deepWaterAt(ax, ay, surface, open) && open) {
+				wet = true;
+				under = ay > surface + 30.0f;
+				if (!reachable) {
+					auto* sk = dynamic_cast<SkeletalCreature*>(parentagent);
+					if (sk && sk->swimming())
+						swimReach = true;
+					else if (float sx; std::shared_ptr<Room> here = senseRoom(parentagent, cx, cy, sx))
+						swimReach = here->type != 2 && walkOffEndsInWater(*here, ax > cx, std::max(1, parentagent->size));
+				}
+			}
+		}
 		bool activatable = engine.version > 2 || (a->attr & 4);
 		// another creature can always be acted on (kiss, tickle, push: the
 		// world's creature-on-creature scripts), whatever its attributes
@@ -1430,6 +1451,9 @@ MindPerception oldCreature::buildPerception() {
 		sa.y = ay;
 		sa.edible = edibleNow(a.get());
 		sa.reachable = reachable;
+		sa.wet = wet;
+		sa.swimReach = swimReach;
+		sa.under = under;
 		sa.activatable = activatable;
 		sa.carryable = engine.version > 2 || (a->attr & 1); // C2 attr 1: creatures may pick it up
 		// Food that cannot be eaten as it is now is not offered to the mind to
@@ -2061,6 +2085,10 @@ MindPerception oldCreature::buildPerception() {
 			// cave behind its waterfall)
 			p.breath = breathLeft();
 			p.breathesWater = breathesWater();
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
+				p.swimming = sk->swimming();
+			p.swimSkill = (swimSkill.stayUp + swimSkill.stroke + swimSkill.wayOut) / 3.0f;
+			p.diveSkill = swimSkill.under;
 			p.inWater = here->type == 2;
 			if (!p.inWater)
 				if (std::shared_ptr<Room> feet = world.map->roomAt(sx, parentagent->y + parentagent->getHeight() - 2))
@@ -2532,6 +2560,7 @@ void oldCreature::tickMind() {
 	}
 	wasriding = p.riding;
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
+	mindIntoWater = out.intoWater;
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
 	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)

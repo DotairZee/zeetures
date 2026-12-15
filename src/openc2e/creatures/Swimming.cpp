@@ -575,6 +575,7 @@ bool SkeletalCreature::groundAt(float x, float y) {
 void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 	water.outLooked = world.tickcount;
 	water.outWay = 0;
+	water.outWest = water.outEast = false;
 	float best = 1e9f;
 	const SwimPhysics::Skill& k = swimSkill();
 	const float reach = SwimPhysics::reach(k), sight = SwimPhysics::sightAlong(k);
@@ -586,20 +587,33 @@ void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 			WaterColumn c;
 			const bool found = waterColumn(nx, y, c);
 			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - 6) || (found && !c.open)) {
-				if (float f = ledgeAt(nx + way * 6, here.surface, reach); f >= 0 && noticed(nx, f))
+				if (float f = ledgeAt(nx + way * 6, here.surface, reach); f >= 0 && noticed(nx, f)) {
+					(way < 0 ? water.outWest : water.outEast) = true;
 					if (float d = std::fabs(nx - water.x); d < best)
 						best = d, water.outWay = way, water.outX = nx;
+				}
 				break;
 			}
 			x = nx;
 			if (!found || !SwimPhysics::deepEnough(c.surface, c.bed)) {
-				if (noticed(x, here.surface))
+				if (noticed(x, here.surface)) {
+					(way < 0 ? water.outWest : water.outEast) = true;
 					if (float d = std::fabs(x - water.x); d < best)
 						best = d, water.outWay = way, water.outX = x;
+				}
 				break;
 			}
 		}
 	}
+}
+
+bool SkeletalCreature::deepWaterAt(float x, float y, float& surface, bool& open) {
+	WaterColumn c;
+	if (!world.map || !waterColumn(x, y, c) || !SwimPhysics::deepEnough(c.surface, c.bed))
+		return false;
+	surface = c.surface;
+	open = c.open;
+	return true;
 }
 
 SwimPhysics::Skill& SkeletalCreature::swimSkill() {
@@ -692,6 +706,9 @@ bool SkeletalCreature::swimTick() {
 			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : !creature->isAlive() ? "died" : "breathes water");
 		return false;
 	}
+	// (developer aid: on land too, so its mind knows it can swim)
+	if (s_forceSkill >= 0 && oc)
+		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = std::clamp(s_forceSkill, 0.0f, 1.0f);
 	if (!water.on) {
 		float mx, my;
 		WaterColumn c;
@@ -725,8 +742,6 @@ bool SkeletalCreature::swimTick() {
 		water.vx = std::clamp(velx, -6.0f, 6.0f) * 0.3f;
 		water.east = posedirection != 1;
 		water.since = world.tickcount;
-		if (s_forceSkill >= 0 && oc)
-			oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = std::clamp(s_forceSkill, 0.0f, 1.0f);
 		water.tickX = mx, water.tickY = my;
 		if (c.open && water.vy > 3) // (it fell in)
 			swimSplash(mx, c.surface, (water.vy - 3) / 12);
@@ -735,8 +750,8 @@ bool SkeletalCreature::swimTick() {
 		velx = vely = 0;
 		downfootroom.reset();
 		if (s_watch)
-			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}{}; skill {:.2f} {:.2f} {:.2f} {:.2f}, {} ways out known\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed,
-				c.open ? "" : " (under a ceiling)", swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size());
+			fmt::print("* WATCH SWIM t{} unid {} in at {:.0f},{:.0f} surface {:.0f} bed {:.0f}{}{}; skill {:.2f} {:.2f} {:.2f} {:.2f}, {} ways out known\n", world.tickcount, getUNID(), mx, my, c.surface, c.bed,
+				c.open ? "" : " (under a ceiling)", oc && oc->mindIntoWater && !(lastCarriedTick && world.tickcount <= lastCarriedTick + 50) ? " (on purpose)" : "", swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size());
 	}
 	const bool awake = !creature->isAsleep() && !(oc && oc->isUnconscious());
 	water.tickX = water.x, water.tickY = water.y; // (drawn gliding from here: swimGlide)
@@ -770,11 +785,13 @@ bool SkeletalCreature::swimTick() {
 	if (world.tickcount >= water.outLooked + 10 || water.outLooked == 0)
 		lookForWayOut(c);
 
-	// which way: toward something its mind is going for; else out of the
-	// water; else as its mind walks
+	// which way: toward something its mind is going for; across the water
+	// the way its mind walks, if it means to swim and sees a way out on that
+	// side (phase 4); else out of the water; else as its mind walks
 	int way = 0;
 	if (awake) {
-		if (water.wishApproach && water.wish)
+		const bool crossing = oc && oc->mindIntoWater && water.wish && (water.wish < 0 ? water.outWest : water.outEast);
+		if ((water.wishApproach || crossing) && water.wish)
 			way = water.wish;
 		else if (water.outWay)
 			way = std::fabs(water.outX - water.x) < 2 ? 0 : (water.outX < water.x ? -1 : 1);

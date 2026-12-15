@@ -1985,7 +1985,9 @@ void SkeletalCreature::tick() {
 			// breathe in (it walked off the east dock's end reaching for an
 			// object there, and sank; 2026-11-12). It touches what it can
 			// from the edge.
-			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(dynamic_cast<oldCreature*>(creature) && dynamic_cast<oldCreature*>(creature)->breathesWater())) {
+			// (unless its mind means to swim: swimming, phase 4)
+			auto* swimmer = dynamic_cast<oldCreature*>(creature);
+			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(swimmer && (swimmer->breathesWater() || swimmer->mindIntoWater))) {
 				bool east = direction == 2;
 				float fx = footX();
 				float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;

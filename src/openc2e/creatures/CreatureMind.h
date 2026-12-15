@@ -54,6 +54,11 @@ struct SeenAgent {
 	float x = 0, y = 0; // the agent's centre, in world pixels
 	float edible = 0; // scent: how nourishing its eat script is, 0-1 (see edibleScent)
 	bool reachable = true; // overlaps the creature's height, so walking can reach it
+	// in deep water (C2 room type 2: its middle), and so not reachable on
+	// foot but by swimming (the creature is in that water, or it lies over
+	// the edge it would step off toward it); under: below the surface, so
+	// only by diving (swimming, phase 4: the mind decides whether it will)
+	bool wet = false, swimReach = false, under = false;
 	bool activatable = true; // its attributes let it be activated (C1/C2 attr 4)
 	bool carryable = true; // creatures may pick it up (C1/C2 attr 1)
 	// it can be eaten as it is now: false for food that cannot be yet or any
@@ -267,6 +272,11 @@ struct MindPerception {
 	bool inWater = false;
 	float breath = 1.0f; // breath left while under water (1 full, 0 none: suffocating)
 	bool waterWest = false, waterEast = false; // the room through the door on that side is water (or a fall lands in water)
+	// swimming (Swimming.cpp): afloat or diving in deep water, and how well
+	// it swims (0-1: its staying up, stroke and finding the way out, on
+	// average) and dives
+	bool swimming = false;
+	float swimSkill = 0, diveSkill = 0;
 	float dropWest = 0, dropEast = 0; // how far the floor drops stepping through that side (0: no drop)
 	// a wall right ahead on that side: the foot is at the room's edge and no
 	// doorway it fits through goes on at walking height (nor a drop)
@@ -383,6 +393,10 @@ struct MindOutput {
 	// actions on things just ended, with what each felt need did (a hive's
 	// members learn them: Hive.h)
 	std::vector<MindLesson> lessons;
+	// it is willing to go into deep water (swimming, phase 4): walking up to
+	// something past the water's edge, it steps off into it, and in the
+	// water it swims on the way it walks
+	bool intoWater = false;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -463,6 +477,12 @@ struct MindView {
 	};
 	std::vector<PlaceMemory> places;
 	std::vector<std::pair<std::string, float>> longing; // creatures it longs to find again, 0-1
+	// deep water (swimming, phase 4): how it feels about it from its swims
+	// (-1 dreads it .. 1 at home), its ease there (0-1, with how well it
+	// swims), whether that is enough to go in by choice, and swims counted
+	float waterFeel = 0, waterEase = 0;
+	bool swimsByChoice = false;
+	int swims = 0;
 
 	// how its last few choices turned out, oldest first: what it did, how
 	// long it took, why it stopped and what happened to its needs

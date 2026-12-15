@@ -316,6 +316,10 @@ class oldCreature : public Creature {
 	MindGenes mindGenes;
 	// how well it swims, learned (SwimPhysics.h, Swimming.cpp); saved
 	SwimPhysics::Skill swimSkill;
+	// its mind will go into deep water now (swimming, phase 4): walking up
+	// to something, it steps off the edge into it (SkeletalCreature), and
+	// in the water it swims on the way it walks (Swimming.cpp)
+	bool mindIntoWater = false;
 	void refreshTemperament();
 	// the part a child takes after (born + drift; the genes' part travels
 	// with the genome itself)
