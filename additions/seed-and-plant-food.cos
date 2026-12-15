@@ -10,7 +10,8 @@
 *
 * - Seeds, eaten whole: the trumpet flower's (2 21 4, and 2 21 5 from its
 *   launcher), the cactus's (2 21 6), and the spiky flowering plant's
-*   (2 21 8): starch 40, fat 30, protein 10, hunger decrease 30. The
+*   (2 21 8): starch 40, fat 30, protein 10, hunger decrease 30 (the
+*   cacti's also quench thirst: below). The
 *   puffball's drifting spores (2 21 7) stay as they are, not food.
 * - Plants, a bite while grown, after which the plant withers as it does
 *   at the end of its life (its own withering pictures):
@@ -36,8 +37,16 @@ endm
 scrp 2 21 5 12
   snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
 endm
+* The cacti's seeds are juicy (owner, 2026-12-14): besides their food,
+* Thirst Decrease (50) 30 and Water (97) 30, in a second stimulus (one
+* takes four chemicals). The Spikeocausius's (2 21 6) as the other seeds
+* above; the Spinnomosa's (2 21 2) keep the game's own (starch 50, fever
+* toxin 5, hunger decrease 50).
 scrp 2 21 6 12
-  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr
+  snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 stim writ from 0 255 0 0 50 30 97 30 0 0 0 0 kill ownr
+endm
+scrp 2 21 2 12
+  snde chwp stim writ from 30 255 0 0 73 50 235 5 37 50 0 0 stim writ from 0 255 0 0 50 30 97 30 0 0 0 0 kill ownr
 endm
 scrp 2 21 8 12
   snde chwp stim writ from 0 255 0 0 73 40 74 30 79 10 37 30 kill ownr

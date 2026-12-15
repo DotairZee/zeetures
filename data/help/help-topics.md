@@ -212,7 +212,7 @@ The whole record is in the [[Chronicles Kit]].
 
 View > Creature's View, or the toolbar's Eye View, shows the world as the selected creature sees it. The view centres on whatever they are paying attention to, and a line beneath says what they are doing.
 
-The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their head as it is drawn: a green-eyed norn sees through a green iris, a blue-eyed one through a blue. Their pigment genes shift it a little, so two of one breed can differ here, as Creatures 2 never showed in the world. A breed whose head has no iris to read gets a colour chosen for its kind.
+The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their breed's head picture for their age and coloured as their head is drawn (a newborn's brighter colours, the grey of old age, wet, scorched or frozen): a green-eyed norn sees through a green iris, a blue-eyed one through a blue. Their pigment genes shift it a little, so two of one breed can differ here, as Creatures 2 never showed in the world. A breed whose head has no iris to read gets a colour chosen for its kind.
 
 - The pupil narrows in bright rooms and widens in the dark, and with fear.
 - The lids blink, droop when they are sleepy, and close when they sleep. File > Preferences > Creatures can stop the blinking, or keep the lids open.
@@ -1003,7 +1003,7 @@ Two seed shooters, like the cactus seed launchers, grow more of them: one in the
 ### Harmful plants
 
 - **The flytrap** snaps shut on a creature that pushes it: a sharp pain.
-- **Cacti** prick a creature that pushes them, with pain and a touch of fever, and throw out seeds. Zeetures clears away the cacti the world starts with, but seeds from the launchers can grow new ones. See [[Getting about, and new places]].
+- **Cacti** prick a creature that pushes them, with pain (and the Spinnomosa a touch of fever too), and throw out seeds. Their seeds are juicy: food, and something to drink. A new world starts with Spikeocausius cacti in the desert; the Spinnomosa grows only where its seed launcher's seeds take root. See [[Getting about, and new places]].
 - **Death caps** feed on rich soil in the caves and gardens, and drop poisonous mushrooms.
 - **Puffballs** burst into drifting spores that grow new puffballs where they land. They do no harm.
 
@@ -1076,7 +1076,7 @@ Swimmers drown if they cannot get out, so there are ways out everywhere. The sub
 - **The Shee statue** on its throne in the west cave, which calms everyone about it, and heals those close by. Creatures see it as a thing of its own and call it "Shee": say the word near them and they look at it, and one that finds its calm may come back to it when afraid, lonely, or hurt.
 - **The path behind the waterfall** west of the incubator's pond, and the passage from the volcano to the potion room.
 - **The lab's treat dispenser.**
-- **The two cactus seed launchers,** hidden at the west end of the glass tube under the Gelsemium pit, for creatures with the determination to carry them to the desert.
+- **The two cactus seed launchers:** the Spinnomosa's, hidden at the west end of the glass tube under the Gelsemium pit, for creatures with the determination to carry it to the desert, and the Spikeocausius's, on the deck round the dead tree at the desert's east end.
 - **The gene splicer** in the gene lab. It has power when a world opens; the button in the domed lab turns it off and on (green on, red off). Put a creature in each pod and press the console: the egg is a splice of both, and they do not survive it. With only one pod filled, the egg is a clone. The baby's family tree shows the two they were spliced from as their parents.
 - **The Metamorph Device** in the splicer room turns the creature in its cabin into one of the opposite sex, made from their own genome: it lays an egg at the gene lab's chute, where the splicer's eggs come out. The lever chooses how the old one ends: at once, or by poison. Only the hand can work it. The new creature's family tree shows one parent, their former self.
 

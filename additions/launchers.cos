@@ -1,11 +1,57 @@
-* The cactus seed launchers (openc2e Creatures 2 project, our own script).
+* The cactus seed launchers, and the cacti a world starts with (openc2e
+* Creatures 2 project, our own script).
+*
+* The cacti (owner, 2026-12-14). Eden starts with both kinds mixed on the
+* sand of the desert above the incubator, some of them twice over in one
+* place: Spinnomosa (2 15 1, sprite cact) and Spikeocausius (2 15 4, cac2),
+* and a stray Spikeocausius seed (2 21 6) below. A new world (one without
+* our kept Spikeocausius launcher yet) keeps only Spikeocausius, one at each
+* of its four places, grown and ready to seed (as its seed's script leaves
+* a grown one: pose 6, OV00 1, one to three volleys in OV01; kept objects,
+* OV99 7461, so the world's save keeps them, as its own); the
+* Spinnomosa and the loose seeds go. Cacti grown in a world are kept; until
+* now removals.cos cleared every cactus at every load.
+setv var0 0
+enum 2 9 23 doif ov99 eq 7461 setv var0 1 endi next
+doif var0 eq 0
+  enum 2 15 1 kill targ next
+  enum 2 15 4 kill targ next
+  enum 2 21 2 kill targ next
+  enum 2 21 6 kill targ next
+  setv var1 0
+  reps 4
+    doif var1 eq 0 setv var2 4946 setv var3 523 endi
+    doif var1 eq 1 setv var2 5523 setv var3 510 endi
+    doif var1 eq 2 setv var2 5619 setv var3 525 endi
+    doif var1 eq 3 setv var2 5663 setv var3 506 endi
+    inst
+    new: simp cac2 13 0 900 0
+    setv cls2 2 15 4
+    setv attr 196
+    bhvr 1 15
+    mvto var2 var3
+    pose 6
+    setv ov00 1
+    rndv ov01 1 3
+    setv ov99 7461
+    rndv var4 800 1500
+    tick var4
+    slow
+    addv var1 1
+  repe
+endi
+
 * The game's two launchers, 2 9 1 (sprite clau, fires cactus seeds 2 21 2)
 * and 2 9 23 (slau, fires 2 21 6), start in and above the desert (x 5238 on
 * the sand, x 5749 on a shelf). The owner wants creatures to bring them to
-* the desert only with real effort (2026-11-09), so a world starts with both
-* hidden at the west end of the glass tube under the Gelsemium pit (room
-* 189, floor about y 1085 there), some 4000 px from the desert; the way out
-* is the sand ramp up to the pit walkway. Creatures can carry them (attr 199).
+* the desert only with real effort (2026-11-09), so a world starts with the
+* Spinnomosa's (2 9 1) hidden at the west end of the glass tube under the
+* Gelsemium pit (room 189, floor about y 1085 there), some 4000 px from the
+* desert; the way out is the sand ramp up to the pit walkway. The
+* Spikeocausius's (2 9 23) starts on the deck round the dead tree at the
+* desert's east end (room 138, x 5735-6192, floor 462), at its west end by
+* the lift's ropes (owner, 2026-12-14, with a marked screenshot; it was by
+* the other in the tube). Creatures can carry them (attr 199).
 * They are kept objects (OV99 = 7461; openc2e saves them with the world), so
 * wherever creatures take them, they stay. At each load: if a kept launcher
 * of that kind is already in the world, the world file's own copy is
@@ -28,7 +74,7 @@ enum 2 9 23 doif ov99 eq 7461 setv var0 1 endi next
 doif var0 eq 1
   enum 2 9 23 doif ov99 ne 7461 kill targ endi next
 else
-  enum 2 9 23 mvto 948 1030 setv ov99 7461 next
+  enum 2 9 23 mvto 5750 420 setv ov99 7461 next
 endi
 enum 2 9 23 setv grav 1 bhvr 1 0 next
 
