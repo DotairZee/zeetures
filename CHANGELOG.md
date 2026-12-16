@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1292 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1293 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 16 December 2026
+- [Unreleased](#unreleased): 2 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,37 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### MerNorns breathe in the sea again; water-breathers swim like the rest
+
+[`c8aebc03`](https://github.com/DotairZee/zeetures/commit/c8aebc035653e7eaf0fa0d580e2ffe4e75afcafa)
+
+Adult MerNorns (pictures by Wafuru, genome by Lis Morris) suffocated in
+the sea. Their genome breathes air everywhere as children and only in
+water as adults, by an air emitter that fires when the air sense is
+empty. Water-breathing was read once per life, as "any emitter not on the
+air sense", so a MerNorn counted as a water-breather from birth, its head
+was never under water, and the air sense never emptied. Breathing is now
+read from the genome at each life stage (readBreathing), and a creature
+whose genome breathes water has an empty air sense whenever its body is
+in the water.
+
+Creatures that breathe only water (adult MerNorns) stay in it: they do
+not hop or climb out, do not wade out up a ramp (an edge stop where the
+water ahead grows shallow), hop into water from raised planks at once,
+and out of it press for water as one dried out would. They do not see
+vehicles as things to use, and GPAS does not gather them: the
+submarine's rescue watcher took one from the west sea's surface, as
+though drowning, and it suffocated aboard.
+
+Every creature that breathes water (MerNorns, Frog Norns) now swims like
+the rest, born the best of swimmers, never tiring afloat, and in spells
+of its own walks the bed instead, as before (owner: "amphibians \*can\*
+also walk on the seabed, if they like"). A swimmer counts as in the
+water even where its swimming pose lies above the surface.
+
+Developer aids: the director follows a creature by name; a test import
+shows no popup; WATCH DRYING prints the rooms at the middle and feet.
 
 #### Version 0.82.2
 
