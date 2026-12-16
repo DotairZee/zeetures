@@ -776,6 +776,10 @@ VERSIONS = [
      "the Spikeocausius in the desert and its launcher on the tree deck; truer eye colours in Creature's "
      "View; \"Stay\" taught by the verb computer; the Shee statue known as \"Shee\"; the Doozer and water "
      "fountain built into every world; file dialogs in front of the game window."),
+    ("0.81.1", "154b9686",
+     "Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line "
+     "went into a new bubble); creatures can press the memorial stone again, for its comfort and its "
+     "tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
