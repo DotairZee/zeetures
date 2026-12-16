@@ -131,15 +131,17 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// and the picture it is turned from
 	bool swimFramesMade = false;
 	unsigned int swimBase[14] = {}, swimSets[14] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	float swimSoleTurn[14][8] = {}; // (a foot: from its joints' axis to its sole, heel to toes, by picture)
 	struct SwimChoice {
 		unsigned int row;
 		float axis;
 		bool native;
 		unsigned int src;
+		bool eighth = false; // (a foot turned by an odd eighth: under water only)
 	};
 	std::vector<SwimChoice> swimChoices[14];
 	void makeSwimFrames();
-	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10) const;
+	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10, bool eighths = false) const;
 	bool footByLeg(int foot, bool east, float& want) const; // (a foot under water, by its knee)
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
 	bool swimTick(); // physicsTick, while it swims: true when it moved it

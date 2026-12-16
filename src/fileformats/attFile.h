@@ -27,10 +27,10 @@ class Reader;
 
 class attFile {
   public:
-	// (rows 16-39: room for rows openc2e adds after reading, as the C2 swim
+	// (rows 16-71: room for rows openc2e adds after reading, as the C2 swim
 	// poses' turned pictures do; a file's own rows are at most 16)
-	std::array<std::array<unsigned int, 12>, 40> attachments = {};
-	std::array<unsigned int, 40> noattachments = {};
+	std::array<std::array<unsigned int, 12>, 72> attachments = {};
+	std::array<unsigned int, 72> noattachments = {};
 	unsigned int nolines = 0;
 	std::vector<uint8_t> extra_data;
 };

@@ -43,9 +43,11 @@
  *  facing east, 4-7 west) turned a quarter clockwise, a half, and a quarter
  *  anticlockwise, after its own (for the body, after each pregnancy's
  *  set). A part's pose 16 + 8 * turn + picture names one (turn 0 a quarter
- *  clockwise, 1 a half, 2 a quarter anticlockwise); its joint row is that
- *  row of its body data (attFile has room for them). Made the first time a
- *  creature swims, and again whenever its pictures are made again.
+ *  clockwise, 1 a half, 2 a quarter anticlockwise; a foot also 3-6, by
+ *  45, 135, 225 and 315 degrees, turned the RotSprite way so no pixel is
+ *  blended); its joint row is that row of its body data (attFile has room
+ *  for them). Made the first time a creature swims, and again whenever its
+ *  pictures are made again.
  */
 
 #include "SkeletalCreature.h"
@@ -272,6 +274,50 @@ void SkeletalCreature::makeSwimFrames() {
 		const unsigned int n = old->numframes();
 		if (n < 8)
 			continue;
+		// a foot's sole: the joints (ankle to its other point) need not run
+		// heel to toes (a grendel's foot is drawn L-shaped, its other point
+		// at the claws' tips), so it is found in the picture: the long line
+		// of what is drawn, pointing to the end away from the ankle
+		if (i == LFOOT || i == RFOOT)
+			for (unsigned int src = 0; src < 8; src++) {
+				const Image& im = old->images[src];
+				auto& j = att[i].attachments[src];
+				if (!im || att[i].noattachments[src] < 4)
+					continue;
+				const int bpp = im.format == if_index8 ? 1 : im.format == if_rgba32 ? 4 : (im.format == if_bgr24 || im.format == if_rgb24) ? 3 : 2;
+				auto drawnAt = [&](int x, int y) {
+					const uint8_t* q = im.data.data() + ((size_t)y * im.width + x) * bpp;
+					if (bpp == 4)
+						return q[3] != 0;
+					for (int b = 0; b < bpp; b++)
+						if (q[b])
+							return true;
+					return false;
+				};
+				double n0 = 0, mx = 0, my = 0;
+				for (int y = 0; y < im.height; y++)
+					for (int x = 0; x < im.width; x++)
+						if (drawnAt(x, y))
+							n0++, mx += x, my += y;
+				if (n0 < 4)
+					continue;
+				mx /= n0, my /= n0;
+				double xx = 0, yy = 0, xy = 0;
+				for (int y = 0; y < im.height; y++)
+					for (int x = 0; x < im.width; x++)
+						if (drawnAt(x, y))
+							xx += (x - mx) * (x - mx), yy += (y - my) * (y - my), xy += (x - mx) * (y - my);
+				const double t = 0.5 * std::atan2(2 * xy, xx - yy);
+				float ux = (float)std::cos(t), uy = (float)std::sin(t);
+				const float jx = (float)(int)j[0], jy = (float)(int)j[1];
+				if (ux * ((float)mx - jx) + uy * ((float)my - jy) < 0) // (away from the ankle)
+					ux = -ux, uy = -uy;
+				const float dx = (float)(int)j[2] - jx, dy = (float)(int)j[3] - jy;
+				if (dx || dy)
+					swimSoleTurn[i][src] = std::fmod(angleOf(ux, uy) - angleOf(dx, dy) + 540.0f, 360.0f) - 180.0f;
+				if (devenv("OPENC2E_SWIM_POSES"))
+					fmt::print("* SWIM SOLE part {} picture {} joints {:.0f} sole {:.0f}\n", i, src, angleOf(dx, dy), angleOf(ux, uy));
+			}
 		const unsigned int sets = i == 0 ? std::clamp(n / 10, 1u, 4u) : 1u;
 		auto img = std::make_shared<creaturesImage>(old->getName());
 		img->images = old->images;
@@ -279,6 +325,17 @@ void SkeletalCreature::makeSwimFrames() {
 			for (int t = 0; t < 3; t++)
 				for (unsigned int src = 0; src < 8; src++)
 					img->images.push_back(ImageUtils::QuarterTurn(old->images[s * 10 + src], t + 1));
+		// a foot, also by odd eighths (45, 135, 225 and 315 degrees
+		// clockwise; the owner's tilt rule wants a slight tilt the quarters
+		// cannot give): turned about its picture's middle, pixel art kept
+		// whole (ImageUtils::PixelTurn)
+		const bool eighths = (i == LFOOT || i == RFOOT) && !devenv("OPENC2E_SWIM_FEET_QUARTERS");
+		int radius[4][8] = {};
+		if (eighths)
+			for (int e = 0; e < 4; e++)
+				for (unsigned int src = 0; src < 8; src++)
+					img->images.push_back(ImageUtils::PixelTurn(old->images[src], ((int)old->width(src) - 1) / 2, ((int)old->height(src) - 1) / 2,
+						(float)((45 + 90 * e) * M_PI / 180), radius[e][src]));
 		swimBase[i] = n;
 		swimSets[i] = sets;
 		images[i] = img;
@@ -303,6 +360,21 @@ void SkeletalCreature::makeSwimFrames() {
 					to[k + 1] = (unsigned int)ny;
 				}
 			}
+		if (eighths)
+			for (int e = 0; e < 4; e++)
+				for (unsigned int src = 0; src < 8; src++) {
+					const unsigned int row = FIRST_ROW + (3 + e) * 8 + src;
+					const int cx = ((int)old->width(src) - 1) / 2, cy = ((int)old->height(src) - 1) / 2, R = radius[e][src];
+					const float a = (float)((45 + 90 * e) * M_PI / 180), c = std::cos(a), sn = std::sin(a);
+					auto& from = att[i].attachments[src];
+					auto& to = att[i].attachments[row];
+					att[i].noattachments[row] = att[i].noattachments[src];
+					for (unsigned int k = 0; k + 1 < from.size(); k += 2) {
+						const float u = (float)((int)from[k] - cx), v = (float)((int)from[k + 1] - cy);
+						to[k] = (unsigned int)std::max(0L, std::lround(R + c * u - sn * v));
+						to[k + 1] = (unsigned int)std::max(0L, std::lround(R + sn * u + c * v));
+					}
+				}
 	}
 	// what each part could show, and which way each points
 	for (int i = 0; i < PARTS; i++) {
@@ -323,11 +395,12 @@ void SkeletalCreature::makeSwimFrames() {
 			if (dx == 0 && dy == 0)
 				return;
 			const unsigned int src = row < FIRST_ROW ? row : (row - FIRST_ROW) % 8;
-			swimChoices[i].push_back({row, angleOf(dx, dy), row < FIRST_ROW, src});
+			swimChoices[i].push_back({row, angleOf(dx, dy), row < FIRST_ROW, src, row >= FIRST_ROW + 24});
 		};
 		for (unsigned int row = 0; row < 8; row++)
 			add(row);
-		for (unsigned int row = FIRST_ROW; row < FIRST_ROW + 24; row++)
+		const unsigned int made = (unsigned int)images[i]->numframes() - swimBase[i]; // (24, or 56 with a foot's eighths)
+		for (unsigned int row = FIRST_ROW; row < FIRST_ROW + std::min(made, 56u); row++)
 			add(row);
 	}
 }
@@ -335,7 +408,7 @@ void SkeletalCreature::makeSwimFrames() {
 // The picture for part i pointing `deg` (facing east; mirrored facing west).
 // elbow: for a forearm, its upper arm's axis as drawn (-1 none): only
 // pictures that bend the elbow forward, or nearly straight, are taken.
-unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, int notch, float elbow, float slack) const {
+unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, int notch, float elbow, float slack, bool eighths) const {
 	const float want = east ? deg : std::fmod(540.0f - deg, 360.0f);
 	std::vector<const SwimChoice*> c;
 	auto bendsRight = [&](float axis) {
@@ -347,12 +420,12 @@ unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, i
 		return b <= slack && b >= -170.0f;
 	};
 	for (auto& s : swimChoices[i])
-		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis))
+		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis) && (eighths || !s.eighth))
 			c.push_back(&s);
 	if (c.empty() && elbow >= 0)
-		return swimPick(i, deg, east, lock, notch, -1, slack);
+		return swimPick(i, deg, east, lock, notch, -1, slack, eighths);
 	if (c.empty() && lock >= 0)
-		return swimPick(i, deg, east, -1, notch, elbow, slack);
+		return swimPick(i, deg, east, -1, notch, elbow, slack, eighths);
 	if (c.empty())
 		return east ? 1 : 5;
 	auto nearest = [&](bool nativeOnly) {
@@ -395,10 +468,19 @@ bool SkeletalCreature::bodyMiddle(float& mx, float& my) const {
 // against the owner's marks on a norn (underFeet, every 15 degrees, both
 // ways): it chose the same foot in 128 of 130 cells, all but the draw in
 // at 60 degrees diving (marked straight, its knee drawn bent 53-57).
-// OPENC2E_SWIM_FEET_TABLE: underFeet instead (to compare).
-constexpr float FOOT_BENT = 40;
+// Then the owner's change (2026-12-15): "when legs are straight, only a
+// slight forward-tilted foot. when they are bent, the ankle is also bent":
+// straight, the sole (measured in the picture, heel to toes) along the
+// shin tilted FOOT_TILT forward; bent, a quarter round from the shin. The
+// quarter turns alone could not give a grendel's straight climbing kick a
+// slight tilt (28 degrees forward or 62 back), so a foot is also turned
+// by eighths (OPENC2E_SWIM_FEET_QUARTERS: quarters only, to compare).
+// OPENC2E_SWIM_FEET_TABLE: underFeet instead (to compare);
+// OPENC2E_SWIM_FEET_TILT: another tilt.
+constexpr float FOOT_BENT = 40, FOOT_TILT = 20;
 bool SkeletalCreature::footByLeg(int i, bool east, float& want) const {
 	static const bool table = devenv("OPENC2E_SWIM_FEET_TABLE") != nullptr;
+	static const float tilt = devenv("OPENC2E_SWIM_FEET_TILT") ? (float)std::atof(devenv("OPENC2E_SWIM_FEET_TILT")) : FOOT_TILT;
 	if (table)
 		return false;
 	auto drawn = [&](int part, unsigned int row) {
@@ -408,14 +490,19 @@ bool SkeletalCreature::footByLeg(int i, bool east, float& want) const {
 		return -1.0f;
 	};
 	const int shinPart = i == LFOOT ? LSHIN : RSHIN, thighPart = i == LFOOT ? LTHIGH : RTHIGH;
-	const float restFoot = drawn(i, 0), restShin = drawn(shinPart, 0); // (facing east, as the game draws them standing)
 	float shin = drawn(shinPart, pose[shinPart]), thigh = drawn(thighPart, pose[thighPart]);
-	if (restFoot < 0 || restShin < 0 || shin < 0 || thigh < 0)
+	if (shin < 0 || thigh < 0)
 		return false;
-	if (!east) // (to facing east's angles; swimPick mirrors back)
+	if (!east) // (to facing east's angles)
 		shin = std::fmod(540.0f - shin, 360.0f), thigh = std::fmod(540.0f - thigh, 360.0f);
 	const float bend = std::fmod(shin - thigh + 540.0f, 360.0f) - 180.0f; // (+: the shin folded back from the thigh)
-	want = std::fmod(shin + (restFoot - restShin) + (bend > FOOT_BENT ? 0.0f : 90.0f) + 1080.0f, 360.0f);
+	// the sole: the knee bent, the ankle bent, a quarter round toward the
+	// front of the leg; else along the shin, tilted forward a little
+	float sole = shin - (bend > FOOT_BENT ? 90.0f : tilt);
+	// to the joints' axis swimPick compares (facing west: its own picture,
+	// mirrored; swimPick mirrors the angle back)
+	sole += east ? -swimSoleTurn[i][0] : swimSoleTurn[i][4];
+	want = std::fmod(sole + 1080.0f, 360.0f);
 	return true;
 }
 
@@ -465,7 +552,7 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 		const float slack = !surface && std::fabs(pitch) < LEVEL_PITCH ? ELBOW_SLACK_LEVEL : ELBOW_SLACK;
 		float foot;
 		if (!surface && (i == LFOOT || i == RFOOT) && a.lock >= 0 && footByLeg(i, east, foot))
-			pose[i] = swimPick(i, foot, east, a.lock, 0);
+			pose[i] = swimPick(i, foot, east, a.lock, 0, -1, 10, true);
 		else
 			pose[i] = swimPick(i, std::fmod(a.deg + swim.pitch + 720.0f, 360.0f), east, a.lock, a.notch, elbow, slack);
 	}

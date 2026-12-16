@@ -56,3 +56,18 @@ TEST(QuarterTurn, FourQuartersComeBack) {
 		for (int x = 0; x < 3; x++)
 			EXPECT_EQ(at(t, x, y), at(src, x, y));
 }
+
+// ImageUtils::PixelTurn: the swim feet's eighth turns keep the pixel art's
+// own colours (nothing blended) and turn about the pivot's middle
+TEST(PixelTurn, KeepsColoursAndPivot) {
+	Image src = numbered();
+	for (float deg : {45.0f, 135.0f, 225.0f, 315.0f}) {
+		int r = 0;
+		Image t = ImageUtils::PixelTurn(src, 1, 0, deg * 3.14159265f / 180, r);
+		ASSERT_EQ(t.width, 2 * r + 1);
+		EXPECT_EQ(at(t, r, r), 2); // (pixel (1, 0) is numbered 2)
+		for (int y = 0; y < t.height; y++)
+			for (int x = 0; x < t.width; x++)
+				EXPECT_LE(at(t, x, y), 6);
+	}
+}

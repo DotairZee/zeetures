@@ -28,6 +28,13 @@ Image Scale(const Image& image, float k);
 // pixel (cx, cy), in a square whose middle pixel that is (its side is
 // 2 * radius + 1, radius returned): area sampled, as Scale
 Image Turn(const Image& image, int cx, int cy, float angle, int& radius);
+// the same turn for pixel art, nothing blended: the picture is enlarged
+// eight times by Scale2x (each pixel split in four, corners taking a
+// neighbour's colour where two edges meet, so diagonal lines stay
+// smooth), turned, and each new pixel takes the colour at its middle (the
+// RotSprite method). A pixel (x, y) moves to (radius + c(x-cx) - s(y-cy),
+// radius + s(x-cx) + c(y-cy)), c and s the angle's cosine and sine.
+Image PixelTurn(const Image& image, int cx, int cy, float angle, int& radius);
 // Colours muted toward grey and lightened a little (C2: a senile creature's
 // sprites, owner 2026-11-13): grey is the share of the way to each pixel's
 // own grey, lift how far toward white. Transparent pixels stay so.

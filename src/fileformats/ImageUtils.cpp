@@ -326,6 +326,64 @@ Image Scale(const Image& src, float k) {
 	return out;
 }
 
+// Scale2x: the picture twice the size, each pixel E split in four; a
+// corner takes the colour of its two neighbours (above or below, left or
+// right) when they match each other and not the other two
+static Image Scale2x(const Image& src, int bpp) {
+	const int w = src.width, h = src.height;
+	Image out = src;
+	out.width = w * 2;
+	out.height = h * 2;
+	out.data = shared_array<uint8_t>((size_t)w * h * 4 * bpp);
+	const uint8_t* in = src.data.data();
+	auto at = [&](int x, int y) {
+		x = std::clamp(x, 0, w - 1), y = std::clamp(y, 0, h - 1);
+		return in + ((size_t)y * w + x) * bpp;
+	};
+	auto same = [&](const uint8_t* a, const uint8_t* b) { return std::memcmp(a, b, bpp) == 0; };
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			const uint8_t *E = at(x, y), *B = at(x, y - 1), *D = at(x - 1, y), *F = at(x + 1, y), *H = at(x, y + 1);
+			const uint8_t* c[4] = {E, E, E, E};
+			if (!same(B, H) && !same(D, F)) {
+				if (same(D, B)) c[0] = D;
+				if (same(B, F)) c[1] = F;
+				if (same(D, H)) c[2] = D;
+				if (same(H, F)) c[3] = F;
+			}
+			for (int k = 0; k < 4; k++)
+				std::memcpy(out.data.data() + ((size_t)(2 * y + k / 2) * out.width + 2 * x + k % 2) * bpp, c[k], bpp);
+		}
+	return out;
+}
+
+Image PixelTurn(const Image& src, int cx, int cy, float angle, int& radius) {
+	const int dx = std::max(cx, src.width - 1 - cx), dy = std::max(cy, src.height - 1 - cy);
+	const int R = (int)std::ceil(std::hypot((float)dx, (float)dy)) + 1;
+	radius = R;
+	const int side = 2 * R + 1;
+	const int bpp = src.format == if_index8 ? 1 : src.format == if_rgba32 ? 4 : (src.format == if_bgr24 || src.format == if_rgb24) ? 3 : 2;
+	Image out = src;
+	out.width = out.height = side;
+	out.data = shared_array<uint8_t>((size_t)side * side * bpp);
+	std::memset(out.data.data(), 0, (size_t)side * side * bpp);
+	if (!src)
+		return out;
+	const Image big = Scale2x(Scale2x(Scale2x(src, bpp), bpp), bpp); // (eight times)
+	const float c = std::cos(angle), s = std::sin(angle);
+	for (int oy = 0; oy < side; oy++)
+		for (int ox = 0; ox < side; ox++) {
+			// the new pixel's middle, from the pivot pixel's middle, turned back
+			const float u = (float)(ox - R), v = (float)(oy - R);
+			const float px = c * u + s * v + cx + 0.5f, py = -s * u + c * v + cy + 0.5f;
+			const int bx = (int)std::floor(px * 8), by = (int)std::floor(py * 8);
+			if (bx < 0 || by < 0 || bx >= big.width || by >= big.height)
+				continue;
+			std::memcpy(out.data.data() + ((size_t)oy * side + ox) * bpp, big.data.data() + ((size_t)by * big.width + bx) * bpp, bpp);
+		}
+	return out;
+}
+
 Image Turn(const Image& src, int cx, int cy, float angle, int& radius) {
 	const int dx = std::max(cx, src.width - 1 - cx), dy = std::max(cy, src.height - 1 - cy);
 	const int R = (int)std::ceil(std::hypot((float)dx, (float)dy)) + 1;
