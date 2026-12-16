@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1285 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1286 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 7 commits, 15 December 2026
+- [Unreleased](#unreleased): 8 commits, 15 December 2026
 - [0.81.1](#version-0811): 11 commits, 15 December 2026
 - [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
@@ -199,6 +199,41 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### Haul out of the water; amphibians; west sea changes; bubbles under haze
+
+[`7889c68a`](https://github.com/DotairZee/zeetures/commit/7889c68a7fa32eebc38ca9d076f2a817de7aca24)
+
+Climbing out (owner, 2026-12-15, from the mock-ups):
+- Swimmers haul themselves out onto a ledge: hands up on it, three
+  heaves, the near knee up, then standing (15 ticks; "twice as fast" as
+  the first mock-up). A weak swimmer may slip back and try again later.
+- Amphibians hop out: a crouch, a spring with arms reaching, and a
+  landing. A walking amphibian that bumps a wall at the water's edge
+  hops out too. OPENC2E_CLIMB_STYLE=hop|glide for testing;
+  OPENC2E_SHOT_CLIMBS films a climb and the moments after.
+
+Amphibians (merged from the swimming work; Caitlin's idea): amphibians
+dry out on land, faint when dry, and die if left dry; water, rain, and
+puddles wet them again. Drying is saved with the world. Three new
+achievements (Back to the Water, Fish Out of Water, Saved by the Rain);
+the achievements table may now grow past a hundred.
+
+West sea (owner's annotated screenshot and video, 2026-12-15):
+- The submarine no longer sweeps up swimmers.
+- The west airlock is no longer automatic: either door can be pressed,
+  by a creature beside it or by the hand, to send a creature through,
+  sea to pool or pool to sea.
+- The shelf current beside the airlock and the west sea's two jump pads
+  are gone.
+- The west dock: its floor is closed to the water below and level with
+  the planks, so swimmers under it no longer bounce up through it;
+  water under a closed ceiling counts as covered, and nobody climbs out
+  from under one.
+
+Speech bubbles under snow haze are copied back only where the bubble's
+picture is drawn, not their whole box, which showed as a moving clear
+outline around each bubble.
 
 #### Merge swimming into creature-mind
 
