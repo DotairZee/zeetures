@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1287 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1288 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 9 commits, 15 December 2026
+- [Unreleased](#unreleased): 1 commits, 15 December 2026
+- [0.82.0](#version-0820): 9 commits, 15 December 2026
 - [0.81.1](#version-0811): 11 commits, 15 December 2026
 - [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
@@ -197,6 +198,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 15 December 2026
+
+#### Version 0.82.0
+
+[`3d8828a6`](https://github.com/DotairZee/zeetures/commit/3d8828a690b0ae335c70805d6eedeabd11d1923d)
+
+## Version 0.82.0
+
+Creatures swim: they float, paddle and dive, judge their breath, learn to swim by experience, watching and age, remember ways across water, and haul themselves out onto ledges and docks. Amphibians: Frog Norns and others who breathe water dry out on land over three days, faint when dry, and are saved by water, rain or puddles, and they hop out of the water. The west sea's airlock is pressed from either side instead of working by itself; the submarine no longer sweeps up swimmers; the west sea's current and jump pads are gone, and swimmers no longer bounce up through the west dock. Three new achievements; speech bubbles no longer carry a clear box through snow haze; a fix for a Windows crash in the sound thread and a weather hang.
 
 ### 15 December 2026
 
