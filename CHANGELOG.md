@@ -1,14 +1,14 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1268 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1285 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 15 December 2026
-- [0.81.1](#version-0811): 3 commits, 15 December 2026
-- [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
+- [Unreleased](#unreleased): 7 commits, 15 December 2026
+- [0.81.1](#version-0811): 11 commits, 15 December 2026
+- [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
@@ -200,6 +200,35 @@ Changes since the last version.
 
 ### 15 December 2026
 
+#### Merge swimming into creature-mind
+
+[`0ab138e1`](https://github.com/DotairZee/zeetures/commit/0ab138e1faa905a20840507465e9a11856c7590f)
+
+\# Conflicts:
+\#	src/fileformats/ImageUtils.cpp
+\#	src/openc2e/creatures/CreatureAI.cpp
+\#	src/openc2e/creatures/CreatureMind.h
+
+#### C2: under water a straight leg's foot tilts slightly forward, and feet turn by eighths
+
+[`97e53539`](https://github.com/DotairZee/zeetures/commit/97e53539c688e05eb6d9dd97bdbd9872abf85243)
+
+The owner's change to the leg rule: "when legs are straight, only a
+slight forward-tilted foot. when they are bent, the ankle is also bent."
+A straight leg's sole (measured from each foot picture's drawn pixels,
+heel to toes) now runs along the shin tilted 20 degrees forward; a knee
+bent past 40 degrees turns the foot a quarter round from the shin.
+
+Quarter turns alone could not give that slight tilt everywhere (a
+grendel's climbing kick had only 28 degrees forward or 62 back), so a
+foot's pictures are also turned by 45, 135, 225 and 315 degrees when
+they are made, offered only to the under-water feet. The turn is
+ImageUtils::PixelTurn: the picture enlarged eight times by Scale2x,
+turned, and sampled at each new pixel's middle (the RotSprite method),
+so no colour is blended. attFile has room for the extra joint rows
+(16-71). OPENC2E_SWIM_FEET_QUARTERS turns the eighths off and
+OPENC2E_SWIM_FEET_TILT sets another tilt, to compare.
+
 #### SDL_mixer: three upstream crash fixes (a Windows crash in the sound thread)
 
 [`2220b35c`](https://github.com/DotairZee/zeetures/commit/2220b35c35ab25dfc9ad5f514061ff4ec895d4f8)
@@ -229,6 +258,58 @@ is probably a sound device change.
 
 [`0a97b976`](https://github.com/DotairZee/zeetures/commit/0a97b97631cd44834c155081c9b96e51cd6588e6)
 
+#### C2: under water a swimmer's feet follow the leg, not a table of marks
+
+[`fe3541e0`](https://github.com/DotairZee/zeetures/commit/fe3541e0b491aefeca22f249de1040ebf3efdeeb)
+
+The owner's principle for the feet: "when the leg is extended, so is the
+foot; when the leg is bending, so does the foot". footByLeg reads the
+thigh and shin pictures just chosen: a knee drawn bent more than 40
+degrees keeps the foot at the angle it has to the shin standing (foot
+picture 0 against shin picture 0, the breed's own), flexed; a straighter
+knee turns it a quarter further, toes along the shin. The nearest of the
+foot's four quarter turns is shown.
+
+Checked against the owner's marked table (underFeet, every 15 degrees of
+pitch, five frames, both facings) in the engine: the norn's near foot is
+the same in 128 of 130 cells; the two that differ are the draw in at 60
+degrees diving, marked straight with the knee drawn bent 53-57. The
+grendel and ettin, whose art differs, change more (57 and 14 near feet);
+the table was marked on a norn only. OPENC2E_SWIM_FEET_TABLE=1 uses the
+table instead, to compare. The stills aid (OPENC2E_SWIM_POSES) also logs
+each leg's thigh, shin and foot angle as drawn.
+
+#### Weather: a hang when every new raindrop landed in the frame it was made
+
+[`fce3f8d1`](https://github.com/DotairZee/zeetures/commit/fce3f8d172b1078e0d4c6472f4b884f8f24e7188)
+
+A raindrop that landed or left the view was replaced at the end of the
+list the drawing loop was walking, so the new drop was moved in the same
+frame by the whole frame's step. Where the sea's surface (or anything
+rain stops at) was just under the top of the view, each new drop landed
+in that first move and was replaced again, without end; each landing
+also added a splash, so memory grew as well. Seen with the camera under
+the sea in rain, in OPENC2E_FAST's long steps (swim stills: about one run
+in three hung at 100% CPU; under gdb, World::drawWorld &gt; Weather::draw,
+in the particle loop and in the splash list's growth). Gone drops are now
+replaced after the loop and move from the next frame: six runs at once,
+none hung.
+
+#### C2: swim feet set every 15 degrees of pitch, as the owner marked them
+
+[`b0b66e65`](https://github.com/DotairZee/zeetures/commit/b0b66e65087560022c70a7da20d43d3a15e390c0)
+
+The feet's table (underFeet) had a row every 30 degrees, so a mark at one
+pitch spread to the pitches either side (a mark at -90 also turned -75).
+It now has a row every 15 degrees (the nearest; level under LEVEL_PITCH,
+as before), and the owner's marks on a sheet by 15 degrees (2026-12-15:
+"rotate back", "rotate forward"; the same facing east, mirrored):
+- back (toes along the leg): the glide at -90; the glide, draw in, kick
+  and sweep back at -45; the draw in at 45, 60 and 75;
+- forward (toward the knee): the kick and sweep back at -75.
+Every other cell is as it was: the sheet by 15 degrees, before and after,
+differs in those ten only, on a norn and a grendel, facing either way.
+
 ## Version 0.81.1
 
 Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line went into a new bubble); creatures can press the memorial stone again, for its comfort and its tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands.
@@ -249,6 +330,51 @@ ticks, one at 49, others in the hundreds or billions); with the timeout
 (and leftside) set in the constructor, all 60 begin at 0 and a typing
 bubble lasts until Return, Backspace to empty, or lost focus.
 
+#### C2: swim feet turned as the owner marked them, frame by frame and by pitch
+
+[`2fed4fb1`](https://github.com/DotairZee/zeetures/commit/2fed4fb13e9e35762d81bee2b85438150f9d0410)
+
+The owner marked a sheet of the under-water stroke in every direction
+(pitch -90 to 90 by 30, each of its five frames): turn this foot back a
+notch, turn that one forward a notch. The feet's notch is now a table by
+pitch (the nearest of the seven) and frame (underFeet) instead of "a
+quarter toward the knee climbing or diving, and in the reach". Climbing
+straight up, the kick and sweep back point their toes along the leg;
+climbing at 30 degrees, and diving at 60 and 90, so do the glide, kick
+and sweep back; level, the draw in turns its foot toward the knee; at
+-60 and 30 every frame keeps the turn.
+
+Nine of the sheet's pictures had been taken a tick late and showed the
+next frame: OPENC2E_SWIM_POSES changed the pose every two ticks and asked
+for the picture on the second, which the next drawing could miss. Each
+mark is put to the frame its picture showed (found by comparing it with
+steady pictures), and six cells the sheet never showed keep their turn.
+The aid now holds each pose four ticks and asks in the middle, and takes
+OPENC2E_SWIM_POSES_STEP for the degrees between pitches.
+
+#### C2: a swimmer making a crossing heads for its far side, not the way it faces
+
+[`1a5af764`](https://github.com/DotairZee/zeetures/commit/1a5af76438e77477184c4552299b10b4c79e2594)
+
+In the water, a creature paddles the way its body faces as it walks. The
+shore's edge objects (C2's own, which turn a walker round before the
+drop) turned a norn setting off on a learned crossing back toward its
+own bank as it stepped off, and it climbed straight out again: four
+tries, four misses. Now a creature whose mind is making a crossing
+(mindSwimTo) swims toward the crossing's far side whichever way it faces,
+until it is within 40 px of it. In a copy of Home, a hungry norn crosses
+the west sea (about 590 px) to the west dock, and a norn watching from
+the bank learns the crossing.
+
+Developer aids:
+- Director "mind WHO LINE": a line of saved mind state added to a
+  creature's mind (NOW: its mind's tick; HEREX, HEREY: its middle; WHO
+  may be "selected"), to give it a crossing or a meal to remember.
+- OPENC2E_SWIM_POSES=DIR with OPENC2E_SWIM_DEMO: the demo swimmer held in
+  each frame of the under-water stroke, facing east and west, pitched
+  -90 to 90 by 30, with a picture of the window at each.
+- OPENC2E_WATCH_SWIM lines say where a crossing is headed.
+
 #### Cryolab's view follows its cabinet; creatures can press the memorial stone
 
 [`1e90fe69`](https://github.com/DotairZee/zeetures/commit/1e90fe69a4954350c9c9e876c86c31e54ed67db6)
@@ -267,6 +393,161 @@ its comfort and its tablet never came. It is excepted. Tested on ZH-FAM:
 a creature pressing the stone moved to the forest floor had Loneliness
 Decrease 41 and the tablet opened above the stone there; the cabinet
 moved to 2400,1200 and the unlock swung the view to its middle.
+
+#### C2: swim poses fixed, carrying while swimming, and learned ways across water
+
+[`9b437e34`](https://github.com/DotairZee/zeetures/commit/9b437e349dfccb966158b58d516a357675bffe26)
+
+Poses (owner's picks from a before-and-after sheet):
+- Climbing or diving (pitched 15 degrees or more), the feet are a quarter
+  turn toward the knee in every under-water frame, and the glide and
+  sweep back bend their elbows forward. Level, the poses are as before.
+- No forearm points more than 10 degrees behind its upper arm (35 level,
+  where the owner kept the glide's): the sweep back's bent 45-82 degrees
+  backwards climbing. The paddle's pull bends forward too.
+
+Carrying:
+- A swimmer holding something keeps both arms before its chest, the
+  legs swimming on, and goes at 55% of its pace (pushing up to the
+  surface at 80%): its hands are full.
+- What it holds stays at its hands: the rule that keeps a carried thing
+  above its carrier's feet used the standing creature's box, and pushed
+  it off a diving swimmer's hands.
+- OPENC2E_SWIM_DEMO takes ",1" after the genus: the demo swimmer holds
+  the nearest thing it can carry.
+
+Routes and water:
+- A plain walk that comes to deep water on its side stops there. Walks
+  are chosen away from water, but one under way walked on into the next
+  room and off the shore: novices' swims in an hour of Home fell from
+  107 to 49 (four copies each).
+- Place-map steps made in deep water or falling into it are marked wet
+  (saved; older saves read them as dry) and never used on a route.
+- Ways across deep water (swim links, saved) are learned from its own
+  swims from dry land to land at least 150 px along, and from watching
+  another make one (oldCreature::watchSwim, seenSwims). A creature that
+  will swim plans routes to remembered food over them, costed by length
+  and how uneasy it is in the water; it walks to where the crossing goes
+  in, sets off, and swims on toward the far side while its breath and
+  time last (MindOutput::swimToX: the engine swims it on that way though
+  it sees no way out yet). A crossing missed or given up counts against
+  it. In the water, a creature at ease enough now keeps swimming the way
+  it walks (phase 4 meant to; its intoWater was cleared in the water).
+- The Mind Kit says how many ways across they know.
+- MindWater tests: crossings learned and saved, none from being dropped
+  in; a good swimmer crosses for food it remembers, a novice and one that
+  knows no crossing do not (143 pass).
+
+#### C2: creatures choose to swim and dive, and learn how deep water feels (swimming, phase 4)
+
+[`4fcf3a32`](https://github.com/DotairZee/zeetures/commit/4fcf3a32f3c564a337b257dd30fa19ea3d202dc2)
+
+- The mind learns how it feels about deep water (-1 dreads it .. 1 at
+  home) from how each swim went: a good one (breath never below half)
+  eases it, more for a longer one; one that left it short of breath sets
+  it against the water, the lower the breath the more. Paced by its
+  readiness to learn about being under water (mind gene); seeing another
+  struggle for breath in the water makes it warier. Saved (waterfeel).
+- Its ease in deep water is its swimming skill times that feel, plus a
+  little boldness. At 40% it goes in on purpose: for what it wants in the
+  water or past the edge (the engine marks such things wet, reachable by
+  swimming, and under the surface), diving for them if it dives well
+  enough. At 70% it also wanders in to swim. Never babies, nor the tired.
+  Its ordinary routes still never lead into water.
+- The engine lets a creature whose mind means to go in step off the edge
+  (MindOutput::intoWater), and such a swimmer crosses the way its mind
+  walks when it sees a way out on that side.
+- At the surface, breathing, a creature at ease in the water is in less
+  of a hurry to leave it.
+- The Mind Kit's Genes tab shows its ease in deep water, how it feels
+  about it, its swims, and whether it goes in by choice.
+- MindWater tests (5): novices stay out, good swimmers are willing; they
+  go in only for something; good and bad swims; saved; food past the
+  water wanted only by swimmers. OPENC2E_SWIM_SKILL now applies on land
+  too, and OPENC2E_WATCH_SWIM marks swims begun on purpose.
+
+#### C2: swimmers look wet: tinted under water, gliding, ripples, splashes and sounds (swimming, phase 3)
+
+[`3924949a`](https://github.com/DotairZee/zeetures/commit/3924949ae77c4090243c37f7ae5d8f50523b3dcb)
+
+- Parts below the surface line are drawn bluer and darker, the deeper the
+  more; a part across the line is drawn twice, clipped at it. The line is
+  the swimmer's water column, or the column at the feet of a creature
+  standing in water (wading, the seabed). RenderOptions gains a colour
+  tint (SDL texture colour mod).
+- A swimmer is drawn gliding between ticks at the player's creature frame
+  rate, as walkers are; what it carries, its speech and its halo follow.
+- Ripples spread from swimmers at the surface (far half behind, near half
+  in front); falling in throws up drops by how hard it hit; surfacing,
+  going under and hauling out make small splashes. Drawn lines only.
+- Water sounds from the player's own game at runtime, silent where it
+  lacks them: bubf for a hard fall in, lap1/lap2 for small splashes and
+  some strokes, bubbles under water. OPENC2E_WATCH_SWIM lists each.
+
+#### C2: under a ceiling, swim only when dropped there; divers keep their target
+
+[`842d208d`](https://github.com/DotairZee/zeetures/commit/842d208d19a3c46e92c2dd623988888944633dcf)
+
+- Home's seabed below the east sea's ceiling is where the submarine sets
+  creatures down (its stations at x 6225 and 6700) to explore on a held
+  breath. Diving had them swim off to the open sea instead. Water under a
+  ceiling is now swum only by a creature dropped there (by the hand, or
+  another that carried it: SkeletalCreature::lastCarriedTick) with a way
+  to air, or one that dived there; otherwise it is walked as before.
+- The mind's wish to go for something comes and goes from tick to tick,
+  so a swimmer going for something below flipped between diving and
+  paddling each tick at the surface. What it went for in the last 15
+  ticks still counts.
+- Developer aid: OPENC2E_SWIM_AS_DROPPED=1 counts a script's move into
+  water under a ceiling as a drop, for testing.
+
+#### C2: divers pass doorways where nearest; no swimming through shut walls
+
+[`15df776a`](https://github.com/DotairZee/zeetures/commit/15df776a1a385b88d86574a5842f531a95ef772b)
+
+Two faults the Home census found in diving:
+
+- A diver was aimed at the middle of each doorway. Where water rooms meet
+  along a tall doorway (Home's east sea, rooms 123, 153 and 154 at x
+  6391), a diver on the boundary switched between rooms each tick, and so
+  between "down to the doorway's middle" and "up", and stayed there until
+  it drowned. Doorways are now kept end to end and passed where nearest
+  (14 px in from each end), and the probe ahead of a diver sliding along a
+  wall points the way it moves, not the way it faces.
+- A creature walking against the wall of a dry room beside water behind
+  shut doors (rooms 14 and 155, beside 31 and 154) had its body in the
+  water and began swimming there: in the sealed pocket under the dock it
+  pressed against the ceiling until it starved; from room 155 it swam out
+  through a shut wall. Swimming under a ceiling now begins only with its
+  feet in the water too, having fallen in or come from water joined to it
+  by a doorway it fits through, and where the water has a way to air; a
+  sealed pocket is walked as before.
+
+#### C2: creatures dive, judge their breath and find their way to air (swimming, phase 2)
+
+[`c6c7e8d1`](https://github.com/DotairZee/zeetures/commit/c6c7e8d14e776221ddf8361e623e90863ebf92e8)
+
+A swimmer now goes under water for what its mind is going for when that
+lies under the surface, strokes to it along a route through the water
+rooms (doorways it fits through), and makes for air when its breath says
+so; in water under a ceiling it is under throughout and finds the way to
+the nearest open surface. Under water it turns gradually (8 degrees a
+tick, never steeper than 80), surges after each kick, slides along walls,
+and drifts up limp when asleep or unconscious. Back near the surface it
+hands over to phase 1's floating and paddling.
+
+Diving is a fourth learned skill (SwimPhysics::Skill::under), learned
+from time under water, by watching, and paced by the Swimming gene and
+age like the others: how fast it swims under water, and how well it
+judges its breath. A novice turns for air with half its breath left and
+reckons the way back as the straight line; a practised diver stays down
+until it needs what is left, with a margin, and reckons the real way
+round rocks and under ceilings.
+
+Saved as a fourth value on swim-skill lines (older lines load with 0).
+The Mind Kit's Genes tab shows a Diving bar. Developer aid:
+OPENC2E_SWIM_GO_FOR="family genus species" sends every swimmer after the
+nearest object of that kind. Tests: SwimDive (5).
 
 #### 0.81.0 takes in the last commits; README hours
 
@@ -407,6 +688,44 @@ every age: the same colours as before 6c4c53eb, 142,132,255 newborn to
 
 ### 14 December 2026
 
+#### C2: creatures learn to swim by experience, watching, genes and age
+
+[`1b136c4b`](https://github.com/DotairZee/zeetures/commit/1b136c4bb48ca6b9a68393424e81f6f4371458db)
+
+Swimming is no longer full skill at once (owner, 2026-12-14: progressive
+stages over experience; model 3 with genetic aptitude, learning by
+watching, and age). Three skills, each from 0, learned from its own
+practice (SwimPhysics.h):
+- staying up, from time in deep water: a novice floats low, its mouth at
+  the water, bobbing, and tires after about a minute (then rides lower
+  and goes under); a strong swimmer floats high for ten minutes and more;
+- stroke, from paddling (against a wall too): speed (a third of a strong
+  swimmer's at first), the push up from deep water, and how high a
+  ledge it can climb out onto (45 px at first, up to 95);
+- finding the way out, from climbing or wading out: how far along the
+  water it notices a way out (120 px at first, up to 600), and up to 8
+  ways out remembered, headed for from anywhere in range.
+Pace: a new mind gene, Swimming (a readiness, beside Under water),
+doubles or halves it at the extremes and sets the ceiling (50% to 100%);
+babies learn 1.6 times as fast as adults, the old about half as fast.
+Watching a better swimmer within 400 px teaches a little of its staying
+up and stroke; watching one climb out teaches that way out. An average
+adult paddles competently after about five half-minute dunks.
+
+Genes files and saves with eight mind genes still load: the Swimming gene
+is drawn at random, the same each load (seeded by the line), until saved.
+Skills and ways out are saved with each creature (swim-skill, swim-exit).
+The Mind Kit's Genes tab shows the three skills, the most the creature
+can reach, and its stage ("In deep water they paddle.").
+
+Also: a dry room beside the water whose floor is more than wading depth
+below the surface is a wall to a swimmer, not a way out (Home's west sea,
+rooms 125 and 200: swimmers drifted into them, fell back in, and did so
+again and again).
+
+Developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's skills to s as it
+goes in.
+
 #### Creature's View: eyes read with the shut picture laid over the open one
 
 [`6c4c53eb`](https://github.com/DotairZee/zeetures/commit/6c4c53eb09fe4b4111e46258470c34fc7ed56a42)
@@ -459,6 +778,35 @@ Horse male, Brown Mouse female and Golden Desert female read), and the
 Emerald male's green a shade deeper. The Home world's creatures, in all
 40 runs: none changed but that Emerald's shade. (Santa has no head
 pictures in the game's data: no lineup.)
+
+#### C2: creatures float, paddle and climb out of deep water (swimming, phase 1)
+
+[`7da8caf9`](https://github.com/DotairZee/zeetures/commit/7da8caf95cf5a79607191df3f5a47685e20e4f94)
+
+A creature in deep water (over 55 px) with open air above it now swims
+instead of sinking to the bed. It is moved by the middle of its body, not
+its feet (swimTick, from physicsTick; foot snapping, steps and looking at
+the hand are off meanwhile):
+- buoyancy pulls the body's middle to the surface, where its head and
+  shoulders are above the water, at most 0.5 px/tick^2, with water drag;
+  from deep it also swims up (the underwater stroke, pitched up), so it
+  surfaces from 200 px down in about 6 seconds without leaping out;
+  asleep or unconscious it floats without strokes;
+- at the surface it dog-paddles at 14 px a second (an adult; the young at
+  their life stage's pace) toward the nearest way out along the surface,
+  unless its mind has it going for something; else the way its mind walks;
+- at a wall with a floor from level with the water to 95 px above it
+  within reach (a dock, a shore, rocks), it climbs out in a second and
+  stands on that floor; where the water is 55 px deep or less it stands
+  and wades, as before.
+Water under a ceiling (the seabed below the submarine, sealed pockets) is
+walked as before, as are frog norns' waters; the dead sink; the carried,
+held and those in vehicles do not swim. A dry strip under 45 px thick on
+the water counts as water (Home's west sea draws its waves on one).
+
+The sums are in SwimPhysics.h, with tests (SwimPhysicsTest). Developer
+aids: OPENC2E_WATCH_SWIM prints each swimmer's way in, progress and way
+out; OPENC2E_NO_SWIM turns swimming off, to compare.
 
 #### Eggs that are hatching count against the population limit
 
@@ -531,6 +879,21 @@ Developer aid: OPENC2E_EYE_AUDIT=folder (OPENC2E_EYE_AUDIT_TICK, 40)
 writes every creature's head as found and as drawn and the iris read the
 old way and the new.
 
+#### C2: swimmers drawn in the game's own order, the near arm over the head
+
+[`94df4877`](https://github.com/DotairZee/zeetures/commit/94df4877e0ba9b20b4e43293ede2c6aa32f88ae6)
+
+The swim poses drew the head last, so the near arm passed behind it. The
+owner chose the game's own order instead ("Arm over the head", after a
+comparison of every swim frame both ways): it differs only on a climb's
+reach and kick, where the arm now crosses the face, and a little on a
+dive's reach.
+
+The swim demo (OPENC2E_SWIM_DEMO) keeps the view centred on its swimmer
+each tick, and stops the view following anything else: following a
+creature let it swim out of view, and a grendel's dive west left the
+view behind.
+
 #### Cacti: juicy seeds, Spikeocausius in the desert, its launcher on the tree deck
 
 [`18386b76`](https://github.com/DotairZee/zeetures/commit/18386b76e8033e507b20ad7adbf208a9de2e2acd)
@@ -541,6 +904,38 @@ grown and kept; the Spinnomosa and loose cactus seeds go. The
 Spikeocausius launcher starts on the dead tree's deck at the desert's east
 end; the Spinnomosa launcher stays in the glass tube. Cacti are no longer
 cleared at every load, so ones grown in play survive.
+
+#### C2: swim poses in the engine (not yet used in play)
+
+[`f5a0cdb4`](https://github.com/DotairZee/zeetures/commit/f5a0cdb4847f943eaea5ff44eaac15402119bfbf)
+
+The swim poses approved on still pictures (previews/swim-poses) are now
+built in the engine (Swimming.cpp). The first time a creature swims,
+each part's pictures 0-7 (all but the head) are also turned a quarter
+clockwise, a half, and a quarter anticlockwise, whole pixels only
+(ImageUtils::QuarterTurn), with their joint rows turned alike (attFile
+has room for 40 rows; a file's own are at most 16). A part's pose
+16 + 8 \* turn + picture names a turned picture; pictureFrame() finds the
+frame drawn (the body's after each pregnancy's set) for drawing, layout
+and hit tests. They are made again whenever skeletonInit makes the
+pictures again.
+
+setSwimPose(surface, frame, pitch, east) poses a creature in the surface
+dog paddle (4 steps) or the underwater breaststroke (5 steps), turned to
+the pitch: for each part, the picture whose joint line points closest to
+the pose's direction, a picture as drawn winning within 25 degrees. The
+feet are always foot picture 0, turned whichever quarter points closest,
+a quarter further anticlockwise in the stroke's reach. The head is never
+turned (looking ahead under water, up at the surface, down or up by the
+pitch) and is drawn last, over the near arm. Facing west mirrors the
+pose (the left limbs are the near ones). The middle of the body stays
+put as the pose changes (not a foot); smooth movement does not glide
+into, out of or between swim poses.
+
+Nothing in play swims yet: that waits for water physics. Developer aid
+OPENC2E_SWIM_DEMO="x,y\[,genus\]" swims one creature on the route of the
+previews (paddle, dive, level, climb, surface; east then west), nothing
+else moving it, the camera on it.
 
 #### The Shee statue is a thing creatures see and call "Shee"
 
