@@ -75,6 +75,12 @@
 #include <fmt/core.h>
 #include <vector>
 
+// (MSVC defines M_PI only with _USE_MATH_DEFINES: the Windows builds of
+// 0.82.0 failed on it, as Agent.cpp once did)
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 extern unsigned int cee_zorder[4][17];
 
 namespace {
