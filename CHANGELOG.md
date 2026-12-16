@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1266 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1267 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 3 commits, 15 December 2026
+- [Unreleased](#unreleased): 1 commits, 15 December 2026
+- [0.81.1](#version-0811): 3 commits, 15 December 2026
 - [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
@@ -196,6 +197,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 15 December 2026
+
+#### Version 0.81.1
+
+[`0a97b976`](https://github.com/DotairZee/zeetures/commit/0a97b97631cd44834c155081c9b96e51cd6588e6)
+
+## Version 0.81.1
+
+Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line went into a new bubble); creatures can press the memorial stone again, for its comfort and its tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands.
 
 ### 15 December 2026
 
