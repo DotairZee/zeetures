@@ -46,6 +46,7 @@ struct Entry {
 	MetaRoom* metaroom;
 	int from, into; // (the rooms, for the watch)
 	Room* fromRoom;
+	bool hop = false; // (a place on raised planks to hop down from: waterToHopInto)
 };
 std::vector<Entry> s_entries;
 // the rooms creatures have stood in this session (noteWalked): a way in
@@ -64,6 +65,35 @@ void checkWorld() {
 		s_reachableDone = false;
 	}
 	s_lastTick = world.tickcount;
+}
+
+// the bottom edge of a room at x (its floor points may stand above it)
+float bottomAt(const Room& r, float x) {
+	const float t = r.x_right > r.x_left ? std::clamp((x - r.x_left) / (float)(r.x_right - r.x_left), 0.0f, 1.0f) : 0.0f;
+	return r.y_left_floor + ((float)r.y_right_floor - (float)r.y_left_floor) * t;
+}
+
+// (waterToHopInto, once the reachable water is known)
+bool hopWater(float x, float feet, float& surface) {
+	std::shared_ptr<Room> on = world.map->roomAt(x, feet - 2);
+	if (!on || on->type == 2 || bottomAt(*on, x) - feet < 8)
+		return false; // (not on raised planks)
+	for (float y = feet + 2; y <= feet + HOP_DROP; y += 2) {
+		std::shared_ptr<Room> r = world.map->roomAt(x, y);
+		if (!r)
+			return false; // rock
+		if (r->type != 2)
+			continue; // open air
+		if (!countedWater(r.get()) || !s_reachable.count(r.get()))
+			return false;
+		// deep enough to land in
+		std::shared_ptr<Room> deep = world.map->roomAt(x, y + 24);
+		if (!deep || deep->type != 2)
+			return false;
+		surface = y;
+		return true;
+	}
+	return false;
 }
 
 void findReachable() {
@@ -100,6 +130,19 @@ void findReachable() {
 				todo.push_back(o.get());
 		});
 	}
+	// and places on raised planks over that water, to hop down from (an
+	// amphibian: the incubator's pool lies wholly under its boardwalk, with
+	// no edge to walk in at, and frogs paced the boardwalk over it until they
+	// fainted, 20 of 42 in a day's test; 2026-12-15)
+	for (auto& r : world.map->getRooms())
+		if (r && r->type != 2 && !r->floorpoints.empty())
+			for (float x = r->x_left + 15.0f; x <= r->x_right - 15.0f; x += 30.0f) {
+				const float feet = r->floorYatX(x);
+				float surface;
+				if (hopWater(x, feet, surface))
+					s_entries.push_back({x, feet, world.map->metaRoomAt((unsigned int)std::max(0.0f, x), (unsigned int)std::max(0.0f, feet - 5.0f)), (int)r->id,
+						(int)world.map->roomAt(x, surface + 2)->id, r.get(), true});
+			}
 	s_reachableAt = world.tickcount;
 	s_reachableDone = true;
 }
@@ -112,6 +155,13 @@ bool reachableWater(Room* r) {
 	if (!s_reachableDone || world.tickcount < s_reachableAt || world.tickcount >= s_reachableAt + 500)
 		findReachable();
 	return r && countedWater(r) && s_reachable.count(r) > 0;
+}
+
+bool waterToHopInto(float x, float feet, float& surface) {
+	if (!world.map)
+		return false;
+	reachableWater(nullptr); // (worked out again when due)
+	return hopWater(x, feet, surface);
 }
 
 bool inWater(Agent* a) {
@@ -148,7 +198,14 @@ bool nearestWater(Agent* a, float& wx, float& wy) {
 	for (auto& e : s_entries) {
 		if (e.metaroom != m || (anyWalked && !s_walked.count(e.fromRoom)))
 			continue;
-		const float d = std::fabs(e.x - cx) + 3.0f * std::fabs(e.y - feet);
+		// (across the seam of a world that wraps, as the mind walks it: a frog
+		// at the seam, x 8352 = 0, chose water west of it from the east side
+		// and water east of it from the west side, and paced across the
+		// seam until it fainted; 2026-12-16)
+		float dx = std::fabs(e.x - cx);
+		if (m->wraparound())
+			dx = std::min(dx, (float)m->width() - dx);
+		const float d = dx + 3.0f * std::fabs(e.y - feet);
 		if (best < 0 || d < best) {
 			best = d;
 			wx = e.x;
@@ -199,7 +256,7 @@ void tickWorld() {
 	if (!listed && devenv("OPENC2E_WATCH_DRYING")) {
 		listed = true;
 		for (auto& e : s_entries)
-			fmt::print("* DRYING way in at {:.0f},{:.0f} from room {} into {}\n", e.x, e.y, e.from, e.into);
+			fmt::print("* DRYING way in at {:.0f},{:.0f} from room {} into {}{}\n", e.x, e.y, e.from, e.into, e.hop ? " (hop down)" : "");
 		for (auto& r : world.map->getRooms())
 			if (r && r->type == 2)
 			{

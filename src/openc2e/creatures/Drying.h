@@ -3,8 +3,8 @@
 // Amphibians dry out (Caitlin's idea, owner approved 2026-12-15). A
 // creature that breathes water (oldCreature::breathesWater: Frog Norns V3
 // by Alex, or the lightning's water-breather gift) dries out on land: its
-// dryness (0 wet .. 1 dried out) rises from nothing to full over one game
-// day (18000 ticks, half an hour at normal speed), raising its Suffocation
+// dryness (0 wet .. 1 dried out) rises from nothing to full over three game
+// days (54000 ticks, an hour and a half at normal speed), raising its Suffocation
 // (chemical 15, drive 14) with it. Back in the water it is wet again at
 // once, and standing in the rain does the same. Smaller water helps partway:
 // each drink from a water fountain or pump takes off a quarter, and standing
@@ -46,6 +46,14 @@ bool inWater(Agent* creature);
 // how it is being wetted now: 0 not at all, 1 in a puddle (partway), 2 in
 // water or the rain (all the way at once)
 int wetting(Agent* creature);
+// The water an amphibian standing on a raised floor at (x, feet) can hop
+// down into: reachable water (so it can walk or hop out again) whose surface
+// lies within HOP_DROP px straight below, with nothing but open air between
+// (the incubator's boardwalk over its pool, a dock over the sea). The floor
+// must stand above its room's bottom there: a floor that is its room's
+// bottom is a wall between rooms, not planks over water. Gives the surface.
+constexpr float HOP_DROP = 80.0f;
+bool waterToHopInto(float x, float feet, float& surface);
 // the nearest counted water's surface in the creature's own map area (by
 // distance, the height counting thrice), for the mind's trip back to the
 // water; false if there is none

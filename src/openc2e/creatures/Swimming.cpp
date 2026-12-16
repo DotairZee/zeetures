@@ -51,6 +51,7 @@
  */
 
 #include "SkeletalCreature.h"
+#include "creatures/Drying.h"
 
 #include "Camera.h"
 #include "Engine.h"
@@ -1086,6 +1087,41 @@ bool SkeletalCreature::climbTick() {
 			stopSwimming("hopped out", water.floorY, water.standX);
 		return true;
 	}
+	if (water.climbStyle == 3) {
+		// hopping in (amphibianHopIn): a crouch, then a hop up and out in an
+		// arc down into the water, ripples where it goes in
+		const int crouch = 3, arc = 9;
+		if (t <= crouch) {
+			setSwimPose(true, 0, 0, water.east, HOP_CROUCH);
+			put(water.fromX, water.fromY + 2.0f * t);
+			return true;
+		}
+		const float u = std::min(1.0f, (float)(t - crouch) / arc);
+		const float y0 = water.fromY + 2.0f * crouch, y1 = water.toY, peak = y0 - 22;
+		const float a = u < 0.3f ? (u / 0.3f) : (1 - u) / 0.7f;
+		const float y = u < 0.3f ? y0 + (peak - y0) * (1 - (1 - a) * (1 - a)) : y1 + (peak - y1) * (1 - (1 - a) * (1 - a));
+		const float before = water.y;
+		setSwimPose(true, 0, u < 0.3f ? -30 : 45, water.east, HOP_STRETCH);
+		put(water.fromX + (water.toX - water.fromX) * ease(u), y);
+		if (before < water.floorY && water.y >= water.floorY)
+			swimRipple(water.x, water.floorY, 1.0f);
+		if (u >= 1) {
+			// in: it sinks to the bed and walks it, as amphibians do
+			const bool east = water.east;
+			water = Water();
+			swimEnd();
+			calculated = false;
+			setPose(std::string(1, east ? '2' : '3') + std::string(14, '1'));
+			velx = vely = 0;
+			falling = true;
+			if (s_watch) {
+				auto* oc = dynamic_cast<oldCreature*>(creature);
+				fmt::print("* WATCH SWIM t{} unid {} in the water at {:.0f},{:.0f} (hopped in; in water {}, dryness {:.2f})\n", world.tickcount, getUNID(), x, y,
+					Drying::inWater(this) ? "yes" : "no", oc ? oc->dryness : -1.0f);
+			}
+		}
+		return true;
+	}
 	if (water.climbStyle == 2) {
 		// hauling out: hands up on the ledge, then pulled up in three heaves
 		// (a moment's hold after each), the near knee up, and standing; half
@@ -1180,6 +1216,48 @@ bool SkeletalCreature::amphibianHopOut() {
 	return true;
 }
 
+// A drying amphibian walking on raised planks over water it can get into
+// (Drying::waterToHopInto: the incubator's boardwalk over its pool, a dock
+// over the sea) crouches and hops down into it, forward and in an arc: the
+// hop out, backwards. The incubator's pool lies wholly under its boardwalk,
+// with no edge to walk in at, and frogs paced the boardwalk over it until
+// they fainted (20 of 42 in a day's test of Home; 2026-12-15).
+bool SkeletalCreature::amphibianHopIn() {
+	if (world.tickcount < hopInAgain || falling || eyesclosed || creature->isAsleep())
+		return false;
+	hopInAgain = world.tickcount + 4; // (looked for a few times a second)
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	if (!oc || oc->isUnconscious() || oc->dryness < 0.3f || Drying::inWater(this))
+		return false;
+	float mx, my;
+	if (!bodyMiddle(mx, my))
+		return false;
+	const float feet = y + getHeight(), dir = posedirection == 0 ? 1.0f : -1.0f;
+	float surface, landing;
+	if (!Drying::waterToHopInto(mx, feet, surface))
+		return false;
+	// a little ahead if there is water there too, under the same planks (at
+	// the west dock's end, a frog hopped ahead onto the shore: the check from
+	// the dock's height passed through the shore's floor; 2026-12-16)
+	const float ahead = mx + dir * 30.0f;
+	const bool samePlanks = world.map->roomAt(ahead, feet - 2) == world.map->roomAt(mx, feet - 2);
+	landing = samePlanks && Drying::waterToHopInto(ahead, feet, landing) ? ahead : mx;
+	water = Water();
+	water.on = true;
+	water.x = water.fromX = mx;
+	water.y = water.fromY = my;
+	water.toX = landing;
+	water.toY = surface + 26.0f; // (its middle just under the surface)
+	water.floorY = surface;
+	water.east = dir > 0;
+	water.climb = 0;
+	water.climbStyle = 3;
+	hopInAgain = world.tickcount + 200;
+	if (s_watch)
+		fmt::print("* WATCH SWIM t{} unid {} hops into the water at {:.0f},{:.0f} from {:.0f},{:.0f}\n", world.tickcount, getUNID(), landing, surface, mx, feet);
+	return true;
+}
+
 bool SkeletalCreature::swimTick() {
 	if (engine.version != 2 || !world.map || !creature || s_noSwim)
 		return false;
@@ -1192,8 +1270,8 @@ bool SkeletalCreature::swimTick() {
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	// (the dead sink, as before; a creature that breathes water is at home
 	// under it and walks the bed, as before)
-	// (an amphibian hopping out: amphibianHopOut)
-	if (oc && oc->breathesWater() && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut()))
+	// (an amphibian hopping out: amphibianHopOut; or in: amphibianHopIn)
+	if (oc && oc->breathesWater() && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
 		return climbTick();
 	if (carriedby || invehicle || heldByScript() || !creature->isAlive() || (oc && oc->breathesWater())) {
 		if (water.on)

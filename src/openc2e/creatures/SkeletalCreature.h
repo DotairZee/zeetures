@@ -264,9 +264,10 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void setSwimPose(bool surface, int frame, float pitch, bool east, int climbPose = 0); // (climbPose: one of the climbing-out poses, Swimming.cpp)
 	bool climbTick(); // one tick of climbing out (water.climb >= 0)
 	void startClimb(float ledge, float front, float dir, float surface); // climbing out onto the floor at `ledge` from the water's edge at `front`
-	bool amphibianHopOut(); // an amphibian walking the bed against a wall with a ledge above the water: hopping out
+	bool amphibianHopOut();
+	bool amphibianHopIn(); // an amphibian walking the bed against a wall with a ledge above the water: hopping out
 	int climbShotFrame = 0, climbShotsLeft = 0; // (developer aid: OPENC2E_SHOT_CLIMBS)
-	unsigned int hopWalledSeen = 0; // (walledCount when amphibianHopOut last looked)
+	unsigned int hopWalledSeen = 0, hopInAgain = 0; // (walledCount when amphibianHopOut last looked)
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
 	// floats, its head above the surface, and paddles (to the nearest way
 	// out unless its mind has it going for something), climbs out onto a
