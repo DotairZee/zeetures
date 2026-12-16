@@ -268,6 +268,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool amphibianHopIn(); // an amphibian walking the bed against a wall with a ledge above the water: hopping out
 	int climbShotFrame = 0, climbShotsLeft = 0; // (developer aid: OPENC2E_SHOT_CLIMBS)
 	unsigned int hopWalledSeen = 0, hopInAgain = 0; // (walledCount when amphibianHopOut last looked)
+	bool walksTheBed(); // a creature that breathes water: walking the bed this while, not swimming
+	unsigned int bedSpellUntil = 0;
+	bool bedWalking = false;
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
 	// floats, its head above the surface, and paddles (to the nearest way
 	// out unless its mind has it going for something), climbs out onto a

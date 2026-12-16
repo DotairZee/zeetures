@@ -629,9 +629,20 @@ void c2Creature::updateUnderwater() {
 	if (underwater && parentagent->invehicle)
 		underwater = false;
 	// a creature that breathes water (owner, 2026-11-11: frog norns are
-	// amphibious) keeps its air: no breath held, no bubbles
-	if (underwater && breathesWater())
+	// amphibious) holds no breath and blows no bubbles. One whose genome
+	// breathes water has an empty air sense with its body in the water,
+	// its head under or not: an adult MerNorn's air comes from that sense
+	// running empty (readBreathing; a frog's from the always-on sense, so
+	// it makes no difference to frogs). Going by the head, a MerNorn
+	// standing on the incubator pool's shallow bed, its head above the
+	// surface, suffocated in the water (2026-12-16). The lightning's
+	// water-breathing keeps the air sense as it was.
+	if (breathesWater()) {
+		readBreathing();
+		if (genomeWater && !parentagent->invehicle && (underwater || Drying::inWater(parentagent)))
+			senses[9] = 0;
 		underwater = false;
+	}
 	if (underwater) {
 		underwaterTicks++;
 		if (breathHeld < breathTicks)
@@ -1725,9 +1736,13 @@ void c2Creature::updateDrying() {
 		dryness = std::max(0.0f, dryness - 1.0f / Drying::PUDDLE_TICKS);
 	else
 		dryness = std::min(1.0f, dryness + fast / Drying::DRY_TICKS);
-	if (watchDrying > 0 && world.tickcount % watchDrying == 0)
-		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
-			parentagent->x + parentagent->getWidth() / 2.0f, parentagent->y + parentagent->getHeight(), driedOut ? " (dried out)" : "");
+	if (watchDrying > 0 && world.tickcount % watchDrying == 0) {
+		// (the rooms at its middle and feet, and its size)
+		const float cx = parentagent->x + parentagent->getWidth() / 2.0f;
+		auto mid = world.map->roomAt(cx, parentagent->y + parentagent->getHeight() / 2.0f), feet = world.map->roomAt(cx, parentagent->y + parentagent->getHeight() - 2.0f);
+		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f} rooms {}/{} (type {}) size {}x{}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
+			cx, parentagent->y + parentagent->getHeight(), mid ? (int)mid->id : -1, feet ? (int)feet->id : -1, mid ? (int)mid->type : -1, parentagent->getWidth(), parentagent->getHeight(), driedOut ? " (dried out)" : "");
+	}
 	// its Suffocation (chemical 15 and drive 14, so it shows at once) at
 	// least as high as its dryness, and down with it as it is wetted
 	const unsigned char level = (unsigned char)std::lround(dryness * 255.0f);
@@ -2033,44 +2048,79 @@ bool c2Creature::breathesWater() {
 	if (parentagent && Lightning::waterBreather(parentagent))
 		return true; // (a power from lightning: Lightning.h)
 #endif
-	if (waterbreather < 0) {
-		waterbreather = 0;
-		// C2's bodies get their oxygen (chemical 95) from air (96), which an
-		// emitter makes from the air sense (creature, sensorimotor, locus 9,
-		// which the engine empties under water). A body whose air or oxygen
-		// does not depend on that sense breathes water: some emitter makes
-		// air or oxygen from anything else (the Frog Norn pack moved its air
-		// emitter to the always-on sense, locus 0), or nothing reads the air
-		// sense at all. Read from the genome as it is, so old genomes need no
-		// changes (owner, 2026-11-11).
-		if (engine.version == 2 && genome) {
-			bool fromAirSense = false, fromElsewhere = false, airSenseRead = false;
-			std::string why;
-			for (auto& g : genome->genes) {
-				auto* e = dynamic_cast<bioEmitterGene*>(g.get());
-				if (!e)
-					continue;
-				bool airSense = e->organ == 1 && e->tissue == 4 && e->locus == 9;
-				airSenseRead = airSenseRead || airSense;
-				if (e->chemical == 95 || e->chemical == 96) {
-					(airSense ? fromAirSense : fromElsewhere) = true;
-					if (!airSense)
-						why += fmt::format(" [emitter {} {} {} makes {}, switch-on {}]", (int)e->organ, (int)e->tissue, (int)e->locus, (int)e->chemical, (int)e->header.switchontime);
-				}
-			}
-			waterbreather = (fromElsewhere || !airSenseRead) ? 1 : 0;
-			(void)fromAirSense;
-			if (waterbreather) {
-				// (its looks' breeds, part by part: where the gene came from)
-				std::string looks;
-				for (auto& g : genome->genes)
-					if (auto* a = dynamic_cast<creatureAppearanceGene*>(g.get()))
-						looks += fmt::format(" {}:{}{}", (int)a->part, geneBreedSpecies(a->species), breedSlotName(geneBreedSlot(a->species, a->variant)));
-				fmt::print("* {} breathes water as well as air (its genome's air does not come from the air sense){}{} looks{}\n", world.history->findMoniker(genome), airSenseRead ? "" : " [nothing reads the air sense]", why, looks);
-			}
+	readBreathing();
+	return genomeWater;
+}
+
+bool c2Creature::breathesAir() {
+	readBreathing();
+	return genomeAir;
+}
+
+// C2's bodies get their oxygen (chemical 95) from air (96), which an
+// emitter makes from the air sense (creature, sensorimotor, locus 9), full
+// in the air and emptied under water (updateUnderwater). What a creature
+// breathes is read from the air and oxygen emitters its organs have now:
+// each is tried with the air sense full (out of the water) and empty (under
+// it). One on the always-on sense (locus 0) makes air everywhere (the Frog
+// Norn pack's genome); one on anything else is taken to work everywhere; and
+// if nothing reads the air sense at all, the water makes no difference. Read
+// from the genome as it is, so old genomes need no changes (owner,
+// 2026-11-11), and again as it ages: a later gene for the same emitter takes
+// it over (c2Organ::processGenes), and the MerNorn pack (Wafuru and Lis
+// Morris) uses that to breathe air as babies, both as children, and only
+// water from youth. Read once for life, a MerNorn counted as breathing water
+// from birth, so its air sense was never emptied under water, and the
+// adults, whose air comes from the air sense running empty, suffocated in
+// the sea (owner, 2026-12-16).
+void c2Creature::readBreathing() {
+	if (breathingStage == (int)stage || engine.version != 2 || organs.empty())
+		return;
+	const bool first = breathingStage < 0, wasWater = genomeWater, wasAir = genomeAir;
+	breathingStage = (int)stage;
+	bool water = false, air = false, airSenseRead = false;
+	std::string why;
+	auto fires = [](const bioEmitterGene& g, int f) {
+		if (g.invert)
+			f = 255 - f;
+		return g.digital ? f > g.threshold : (f - (int)g.threshold) * (int)g.gain / 255 > 0;
+	};
+	for (auto& o : organs)
+		for (auto& e : o->getEmitters()) {
+			if (!e.data || !e.locus)
+				continue;
+			const bioEmitterGene& g = *e.data;
+			const bool airSense = e.locus == &senses[9];
+			airSenseRead = airSenseRead || airSense;
+			if ((g.chemical != 95 && g.chemical != 96) || g.gain == 0)
+				continue;
+			bool onLand, underWater;
+			if (airSense)
+				onLand = fires(g, 255), underWater = fires(g, 0);
+			else if (e.locus == &senses[0])
+				onLand = underWater = fires(g, 255);
+			else
+				onLand = underWater = true;
+			air = air || onLand;
+			water = water || underWater;
+			if (underWater)
+				why += fmt::format(" [emitter {} {} {} makes {}{}]", (int)g.organ, (int)g.tissue, (int)g.locus, (int)g.chemical, g.invert ? ", inverted" : "");
 		}
+	if (!airSenseRead)
+		water = air = true, why += " [nothing reads the air sense]";
+	genomeWater = water;
+	genomeAir = air;
+	if ((first && water) || (!first && (water != wasWater || air != wasAir))) {
+		std::string mon = world.history->findMoniker(genome);
+		const char* what = !water ? "no longer breathes water" : air ? "breathes water as well as air" : "breathes only water now";
+		// (its looks' breeds, part by part: where the gene came from)
+		std::string looks;
+		if (first)
+			for (auto& g : genome->genes)
+				if (auto* a = dynamic_cast<creatureAppearanceGene*>(g.get()))
+					looks += fmt::format(" {}:{}{}", (int)a->part, geneBreedSpecies(a->species), breedSlotName(geneBreedSlot(a->species, a->variant)));
+		fmt::print("* {} {} (stage {}){}{}\n", mon, what, (int)stage, why, looks.empty() ? "" : " looks" + looks);
 	}
-	return waterbreather == 1;
 }
 
 void oldCreature::addGene(gene* g) {

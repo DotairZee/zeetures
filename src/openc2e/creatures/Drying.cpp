@@ -12,6 +12,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/Pheromones.h"
 #include "creatures/oldCreature.h"
+#include "creatures/SkeletalCreature.h"
 #include "common/devenv.h"
 
 #include <fmt/core.h>
@@ -167,6 +168,12 @@ bool waterToHopInto(float x, float feet, float& surface) {
 bool inWater(Agent* a) {
 	if (!a || !world.map)
 		return false;
+	// swimming at the surface, its body drawn in the swimming pose is short
+	// and may lie wholly in the air room over the water: it is in the water
+	// all the same (an adult MerNorn afloat there was not, and suffocated;
+	// 2026-12-16)
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(a); sk && sk->swimming())
+		return true;
 	const float cx = a->x + a->getWidth() / 2.0f;
 	const float mid = a->y + a->getHeight() / 2.0f, feet = a->y + a->getHeight();
 	if (countedWater(world.map->roomAt(cx, mid).get()) || countedWater(world.map->roomAt(cx, feet - 2).get()))

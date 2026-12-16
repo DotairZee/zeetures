@@ -514,7 +514,11 @@ void ImportCreatureTick() {
 		std::string msg;
 		ImportExportedCreature(f, msg);
 		s_message = msg;
-		ImGui::OpenPopup("Import Creature");
+		// (not for the developer aid's import: the pop-up covered the
+		// middle of the screen in filmed tests)
+		const char* t = devenv("OPENC2E_TEST_IMPORT_CREATURE");
+		if (!t || f != t)
+			ImGui::OpenPopup("Import Creature");
 	}
 	if (ImGui::BeginPopupModal("Import Creature", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
 		// (wrapped: the message names a whole file path; owner, 2026-11-27:

@@ -21,6 +21,8 @@
 #include "common/devenv.h"
 #include "Vehicle.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/oldCreature.h"
 #include "World.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
@@ -162,6 +164,12 @@ void c_GPAS_c2(caosVM* vm) {
 		static const bool noRegrabWait = devenv("OPENC2E_NO_REGRAB_WAIT") != nullptr;
 		if (!noRegrabWait && a->lastLetOutBy.get() == v && world.tickcount - a->lastLetOutTick < 100)
 			continue;
+		// one that breathes only water (an adult MerNorn) is not taken out of
+		// it: the submarine's rescue watcher gathered one swimming at the west
+		// sea's dock, as though drowning, and it suffocated aboard (2026-12-16)
+		if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()))
+			if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->breathesOnlyWater())
+				continue;
 
 		if (agentsTouching(a.get(), v)) {
 			v->addCarried(a);

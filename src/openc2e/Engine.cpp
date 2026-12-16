@@ -1898,7 +1898,8 @@ void Engine::update() {
 //   zoom Z            the view's zoom (keeps the middle where it is)
 //   cam X Y           the view's middle jumps to world X, Y
 //   pan X Y           the view's middle glides to world X, Y
-//   follow MONIKER    the view follows that creature ("follow off" stops)
+//   follow MONIKER    the view follows that creature, by moniker or name
+//                     ("follow off" stops)
 //   followkind F G S  the view follows the first object of that kind (a
 //                     lift, say), once there is one
 //   followstyle S     how the view follows: edge or center (saved, as in
@@ -2008,9 +2009,19 @@ static void runDirector() {
 	}
 	double t = (engine.get_ticks_msec() - startMs) / 1000.0;
 	auto creature = [](const std::string& mon) -> AgentRef {
-		if (!world.history || !world.history->hasMoniker(mon))
+		if (!world.history)
 			return AgentRef();
-		return world.history->getMoniker(mon).owner;
+		if (world.history->hasMoniker(mon))
+			return world.history->getMoniker(mon).owner;
+		// or by its name (an imported creature's moniker is new each run)
+		for (auto& a : world.agents)
+			if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
+				if (ca->getCreature()) {
+					const std::string m = world.history->findMoniker(ca->getCreature()->getGenome());
+					if (world.history->hasMoniker(m) && world.history->getMoniker(m).name == mon)
+						return AgentRef(a.get());
+				}
+		return AgentRef();
 	};
 	auto middleTo = [](float x, float y, panstyle style) {
 		// (the camera's size is in world pixels already, zoom included: dividing

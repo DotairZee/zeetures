@@ -33,6 +33,7 @@
 #include "SkeletalCreature.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
+#include "creatures/Drying.h"
 #include "creatures/Lightning.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
@@ -2030,6 +2031,29 @@ void SkeletalCreature::tick() {
 					edgeStop = true;
 			}
 		}
+		// C2: one that breathes only water (an adult MerNorn) walking the bed
+		// stops where its next step would take it out of the water, or into
+		// water too shallow to be in: where the bed rises onto a beach, or
+		// into a dry room beside the water (owner, 2026-12-16: MerNorns
+		// walked out of the sea, and up the incubator pool's east ramp, and
+		// suffocated). The water ahead must stand 20 px over the bed.
+		if ((walking || approaching) && !edgeStop && engine.version == 2 && !falling)
+			if (auto* oc = dynamic_cast<oldCreature*>(creature); oc && oc->breathesOnlyWater() && Drying::inWater(this)) {
+				const float ahead = x + getWidth() / 2.0f + (direction == 2 ? 30.0f : -30.0f);
+				const float feet = y + getHeight();
+				// from below the feet up: the first water there, and how deep
+				int depth = 0;
+				bool found = false;
+				for (float yy = feet + 30.0f; yy >= feet - 60.0f && depth < 20; yy -= 2.0f) {
+					auto r = world.map->roomAt(ahead, yy);
+					if (r && r->type == 2)
+						found = true, depth += 2;
+					else if (found)
+						break;
+				}
+				if (depth < 20)
+					edgeStop = true;
+			}
 		// C2: nor does a walk step out over the end of a floor that is walled
 		// over a drop (dropEdgeStop)
 		if ((walking || approaching) && !edgeStop && engine.version == 2 && dropEdgeStop())

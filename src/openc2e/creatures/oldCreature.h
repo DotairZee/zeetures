@@ -117,7 +117,9 @@ class oldCreature : public Creature {
 	unsigned char getChemical(unsigned char id) { return chemicals[id]; }
 	void setChemicalLevel(unsigned char id, unsigned char v) { chemicals[id] = v; } // world loading
 	virtual float breathLeft() const { return 1.0f; } // 1 = full breath, 0 = none left (under water)
-	virtual bool breathesWater() { return false; } // amphibious (C2: see c2Creature)
+	virtual bool breathesWater() { return false; } // can breathe under water (C2: see c2Creature)
+	virtual bool breathesAir() { return true; } // can breathe out of it (not an adult MerNorn)
+	bool breathesOnlyWater() { return breathesWater() && !breathesAir(); }
 	// C2: out of energy for a while, the creature falls unconscious (see
 	// c2Creature::updateConsciousness): it lies still and does not think
 	bool unconscious = false;
@@ -523,6 +525,7 @@ class c2Organ {
 
 	size_t getReceptorCount() { return receptors.size(); }
 	size_t getEmitterCount() { return emitters.size(); }
+	const std::vector<c2Emitter>& getEmitters() const { return emitters; }
 	size_t getReactionCount() { return reactions.size(); }
 	const std::vector<std::shared_ptr<c2Reaction>>& getReactions() const { return reactions; }
 
@@ -572,11 +575,14 @@ class c2Creature : public oldCreature {
 	// how long it has been under water without a break (c2Creature::tick:
 	// its suffocation rises with it)
 	unsigned int underwaterTicks = 0; // (constexpr: std::min takes it by reference, and a debug build then needs a definition)
-	// Breathes water as well as air: its genome has no emitter on the air
-	// sense (C2: creature, sensorimotor, locus 9), so being under water
-	// raises no suffocation in its body (the Frog Norn pack's genome; every
-	// stock genome has one). Read from the genome once.
-	int waterbreather = -1;
+	// What it breathes, read from the air and oxygen emitters its organs
+	// have at its age (c2Creature::readBreathing): water, air, or both. Read
+	// again as it ages, since a later gene takes over an earlier one's
+	// emitter (MerNorns breathe air as babies, both as children, and water
+	// only from youth).
+	int breathingStage = -1;
+	bool genomeWater = false, genomeAir = true;
+	void readBreathing();
 	unsigned int noEnergyTicks = 0, recoveringTicks = 0; // (updateConsciousness)
 	bool kickstartPrimed = false; // (kickstart)
 	void updateConsciousness();
@@ -626,6 +632,7 @@ class c2Creature : public oldCreature {
 
   public:
 	bool breathesWater() override;
+	bool breathesAir() override;
 
   protected:
 	void updateUnderwater();

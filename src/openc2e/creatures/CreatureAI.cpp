@@ -1570,6 +1570,11 @@ MindPerception oldCreature::buildPerception() {
 					sa.familiarity = b->familiarity;
 				}
 			}
+		// one that breathes only water (an adult MerNorn) does not see a
+		// vehicle as a thing to use: a lift, a boat or the submarine takes it
+		// out of the water, where it suffocates (2026-12-16; GPAS too)
+		if (engine.version == 2 && dynamic_cast<Vehicle*>(a.get()) && breathesOnlyWater())
+			return;
 		p.visible.push_back(sa);
 	};
 	// the volcanic bushes' fruit is seen apart (MIND_HEALING_FRUIT): the one
@@ -2150,6 +2155,11 @@ MindPerception oldCreature::buildPerception() {
 			p.breath = breathLeft();
 			p.breathesWater = breathesWater();
 			p.dryness = p.breathesWater ? dryness : 0.0f;
+			// one that breathes only water (an adult MerNorn), out of it, is
+			// as pressed as one dried out: it suffocates on land in under a
+			// minute, long before it would dry (owner, 2026-12-16)
+			if (p.breathesWater && !breathesAir() && !Drying::inWater(parentagent))
+				p.dryness = 1.0f;
 			if (p.dryness >= 0.3f && !Drying::nearestWater(parentagent, p.waterX, p.waterY))
 				p.waterX = p.waterY = -1;
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))

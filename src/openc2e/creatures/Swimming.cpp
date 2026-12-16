@@ -52,6 +52,7 @@
 
 #include "SkeletalCreature.h"
 #include "creatures/Drying.h"
+#include "creatures/Lightning.h"
 
 #include "Camera.h"
 #include "Engine.h"
@@ -1106,7 +1107,8 @@ bool SkeletalCreature::climbTick() {
 		if (before < water.floorY && water.y >= water.floorY)
 			swimRipple(water.x, water.floorY, 1.0f);
 		if (u >= 1) {
-			// in: it sinks to the bed and walks it, as amphibians do
+			// in: it falls into the water, and swims (swimTick) where it is
+			// deep enough
 			const bool east = water.east;
 			water = Water();
 			swimEnd();
@@ -1175,10 +1177,11 @@ bool SkeletalCreature::climbTick() {
 	return true;
 }
 
-// An amphibian walks the bed (it breathes there); walking into the wall
-// below a ledge that is in reach above the water, it kicks up and hops out
-// (owner, 2026-12-15: "definitely B for amphibians"). Before, a wall under
-// the water's edge stopped it for good.
+// An amphibian walking the bed (as it likes, walksTheBed, or in water too
+// shallow to swim in); walking into the wall below a ledge that is in
+// reach above the water, it kicks up and hops out (owner, 2026-12-15:
+// "definitely B for amphibians"). Before, a wall under the water's edge
+// stopped it for good.
 bool SkeletalCreature::amphibianHopOut() {
 	if (walledCount == hopWalledSeen)
 		return false;
@@ -1186,7 +1189,8 @@ bool SkeletalCreature::amphibianHopOut() {
 	if (!(walking || approaching) || eyesclosed || creature->isAsleep())
 		return false;
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	if (!oc || oc->isUnconscious())
+	// (one that breathes only water, an adult MerNorn, stays in it)
+	if (!oc || oc->isUnconscious() || oc->breathesOnlyWater())
 		return false;
 	float mx, my;
 	if (!bodyMiddle(mx, my))
@@ -1227,7 +1231,8 @@ bool SkeletalCreature::amphibianHopIn() {
 		return false;
 	hopInAgain = world.tickcount + 4; // (looked for a few times a second)
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	if (!oc || oc->isUnconscious() || oc->dryness < 0.3f || Drying::inWater(this))
+	// (one that breathes only water hops in at once: it suffocates out of it)
+	if (!oc || oc->isUnconscious() || (oc->dryness < 0.3f && !oc->breathesOnlyWater()) || Drying::inWater(this))
 		return false;
 	float mx, my;
 	if (!bodyMiddle(mx, my))
@@ -1258,6 +1263,22 @@ bool SkeletalCreature::amphibianHopIn() {
 	return true;
 }
 
+// A creature that breathes water swims like the rest, or sinks and walks
+// the bed as it did before, as it likes (owner, 2026-12-16: "amphibians
+// *can* also walk on the seabed, if they like"): spells of each, of half a
+// minute to a minute and a half, two in five of them on the bed.
+bool SkeletalCreature::walksTheBed() {
+	if (world.tickcount >= bedSpellUntil) {
+		const unsigned int h = (getUNID() * 2654435761u) ^ (world.tickcount * 40503u);
+		const bool was = bedWalking;
+		bedWalking = (h >> 7) % 100 < 40;
+		bedSpellUntil = world.tickcount + 300 + (h >> 13) % 600;
+		if (s_watch && bedWalking != was)
+			fmt::print("* WATCH SWIM t{} unid {} {} for {} ticks\n", world.tickcount, getUNID(), bedWalking ? "walks the bed" : "swims", bedSpellUntil - world.tickcount);
+	}
+	return bedWalking;
+}
+
 bool SkeletalCreature::swimTick() {
 	if (engine.version != 2 || !world.map || !creature || s_noSwim)
 		return false;
@@ -1268,19 +1289,35 @@ bool SkeletalCreature::swimTick() {
 			get_backend()->requestScreenshot(fmt::format("{}/climb-{}-{:03}.png", shots, getUNID(), ++climbShotFrame));
 		}
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	// (the dead sink, as before; a creature that breathes water is at home
-	// under it and walks the bed, as before)
-	// (an amphibian hopping out: amphibianHopOut; or in: amphibianHopIn)
-	if (oc && oc->breathesWater() && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
+	// (the dead sink, as before)
+	// (an amphibian hopping out from the bed: amphibianHopOut; or in off
+	// raised planks: amphibianHopIn)
+	const bool breather = oc && oc->breathesWater();
+	if (breather && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
 		return climbTick();
-	if (carriedby || invehicle || heldByScript() || !creature->isAlive() || (oc && oc->breathesWater())) {
+	if (carriedby || invehicle || heldByScript() || !creature->isAlive()) {
 		if (water.on)
-			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : !creature->isAlive() ? "died" : "breathes water");
+			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : "died");
 		return false;
 	}
 	// (developer aid: on land too, so its mind knows it can swim)
 	if (s_forceSkill >= 0 && oc)
 		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = std::clamp(s_forceSkill, 0.0f, 1.0f);
+	// A creature whose genome breathes water (Frog Norns, MerNorns) swims
+	// like the rest (owner, 2026-12-16: "all creatures should swim like the
+	// rest"; before, it sank and walked the bed), and is born to it: the
+	// best of swimmers, from the first (not the lightning's water-breathing,
+	// which passes). Its swim needs no air: it dives with a full breath
+	// (breathLeft), and it never tires afloat.
+	else if (breather && !Lightning::waterBreather(this))
+		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = 1.0f;
+	// and it walks the bed when it likes (walksTheBed): it sinks, and walks
+	if (breather && walksTheBed()) {
+		if (water.on && water.climb < 0)
+			stopSwimming("walks the bed");
+		if (!water.on)
+			return false;
+	}
 	if (!water.on) {
 		float mx, my;
 		WaterColumn c;
@@ -1338,7 +1375,8 @@ bool SkeletalCreature::swimTick() {
 		return true;
 	}
 	const SwimPhysics::Skill& k = swimSkill();
-	water.afloat++;
+	if (!breather || water.afloat < 600) // (one that breathes water never tires: endurance)
+		water.afloat++;
 	const float floatLine = c.surface + SwimPhysics::ridesLow(k, water.afloat, world.tickcount);
 	// under water: diving for something, making for air, or under a ceiling
 	if (diveTick(c, awake, floatLine))
@@ -1351,7 +1389,8 @@ bool SkeletalCreature::swimTick() {
 	// the way to it, not the way it faces, for the shore's edges turn a
 	// walker round as it steps off, 2026-12-15); across the water the way
 	// its mind walks, if it means to swim and sees a way out on that side;
-	// else out of the water; else as its mind walks
+	// else out of the water (not one that breathes water: it is at home in
+	// it, and goes where its mind walks); else as its mind walks
 	int way = 0;
 	if (awake) {
 		const bool knows = oc && oc->mindIntoWater && oc->mindSwimTo >= 0 && std::fabs(oc->mindSwimTo - water.x) > 40;
@@ -1362,7 +1401,7 @@ bool SkeletalCreature::swimTick() {
 			way = oc->mindSwimTo < water.x ? -1 : 1;
 		else if (crossing)
 			way = water.wish;
-		else if (water.outWay)
+		else if (water.outWay && !breather)
 			way = std::fabs(water.outX - water.x) < 2 ? 0 : (water.outX < water.x ? -1 : 1);
 		else
 			way = water.wish;
@@ -1399,8 +1438,9 @@ bool SkeletalCreature::swimTick() {
 		if (!passable || covered || ground) {
 			// a ledge in reach: climbing out, if it is at the surface
 			// (not from under a ceiling: the floor over it is not a ledge, and
-			// climbing "out" up through a dock's planks it fell back through)
-			float ledge = awake && c.open && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
+			// climbing "out" up through a dock's planks it fell back through;
+			// and never one that breathes only water, an adult MerNorn)
+			float ledge = awake && c.open && !(oc && oc->breathesOnlyWater()) && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
 			if (ledge >= 0 && world.tickcount >= water.climbAgain)
 				startClimb(ledge, front, dir, c.surface);
 			water.vx = 0;
