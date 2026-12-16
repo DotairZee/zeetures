@@ -527,7 +527,7 @@ See a creature's needs as their body makes them in the [[Health Kit]] (Drives), 
 
 Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), and any creature given the water-breather gift by lightning. They never drown, but out of the water they slowly dry out, and their want of air rises as they do. (Thanks to Caitlin for the idea.)
 
-- **Once a day, back to the water.** A full game day on land (half an hour at normal speed) dries them out completely.
+- **Every few days, back to the water.** Three game days on land (an hour and a half at normal speed) dry them out completely.
 - **Getting wet again.** A pond, the sea, or a flash flood makes them wet again at once, and so does standing in the rain. A drink from a water fountain or pump helps a quarter of the way, and standing in a rain puddle helps a little at a time.
 - **They smell the water.** Ponds, seas and standing floods give off a scent of water, and a drying amphibian follows it, the drier the more urgently.
 - **Dried out, they faint.** Carry them to water and they come round; left dry for five minutes, they die of drying out.

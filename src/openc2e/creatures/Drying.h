@@ -24,7 +24,10 @@ class oldCreature;
 
 namespace Drying {
 
-constexpr float DAY_TICKS = 18000.0f; // full dryness from wet, out of water
+// full dryness from wet, out of water: three game days (owner, 2026-12-15;
+// at one day, a day's test of Home had 17 of 42 amphibians die of it, and
+// at three days none did)
+constexpr float DRY_TICKS = 3 * 18000.0f;
 constexpr float DRINK_SHARE = 0.25f; // a drink from a fountain or pump
 constexpr float PUDDLE_TICKS = 300.0f; // a puddle takes off full dryness in this
 constexpr unsigned int DRIED_OUT_DIES = 3000; // ticks dried out before it dies

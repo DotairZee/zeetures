@@ -1724,7 +1724,7 @@ void c2Creature::updateDrying() {
 	else if (wet == 1)
 		dryness = std::max(0.0f, dryness - 1.0f / Drying::PUDDLE_TICKS);
 	else
-		dryness = std::min(1.0f, dryness + fast / Drying::DAY_TICKS);
+		dryness = std::min(1.0f, dryness + fast / Drying::DRY_TICKS);
 	if (watchDrying > 0 && world.tickcount % watchDrying == 0)
 		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
 			parentagent->x + parentagent->getWidth() / 2.0f, parentagent->y + parentagent->getHeight(), driedOut ? " (dried out)" : "");
