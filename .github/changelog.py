@@ -791,6 +791,10 @@ VERSIONS = [
      "Windows crash in the sound thread and a weather hang."),
     ("0.82.1", "6e4d97ff",
      "Windows: 0.82.0 for Windows, which did not build (the Windows downloads stayed at 0.81.1)."),
+    ("0.82.2", "b0c81787",
+     "Amphibians find their way back to the water: a drying frog on a boardwalk or dock over water hops "
+     "down into it instead of fainting on the planks, and frogs near the world's edge no longer walk away "
+     "from water just across it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
