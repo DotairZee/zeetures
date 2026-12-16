@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1289 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1290 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 15 December 2026 to 16 December 2026
+- [Unreleased](#unreleased): 1 commits, 16 December 2026
+- [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
 - [0.81.1](#version-0811): 11 commits, 15 December 2026
 - [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
@@ -198,6 +199,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 16 December 2026
+
+#### Version 0.82.1
+
+[`ecd1e667`](https://github.com/DotairZee/zeetures/commit/ecd1e66786dcfaca8c0991f2426526893ec0df25)
+
+## Version 0.82.1
+
+Windows: 0.82.0 for Windows, which did not build (the Windows downloads stayed at 0.81.1).
 
 ### 16 December 2026
 
