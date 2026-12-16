@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1267 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1268 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 15 December 2026
+- [Unreleased](#unreleased): 2 commits, 15 December 2026
 - [0.81.1](#version-0811): 3 commits, 15 December 2026
 - [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
@@ -199,6 +199,31 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 15 December 2026
+
+#### SDL_mixer: three upstream crash fixes (a Windows crash in the sound thread)
+
+[`2220b35c`](https://github.com/DotairZee/zeetures/commit/2220b35c35ab25dfc9ad5f514061ff4ec895d4f8)
+
+A tester's crash dump (0.81.0, Windows): an access violation on SDL's
+playback thread in RecoverWasapiIfLost, calling IAudioClient_Stop after the
+device failed. The WASAPI client object's memory held mixed float audio
+(identical left/right pairs), so something in the audio stack had written
+mixed sound over it. Our code only drives SDL_mixer; three crash fixes made
+upstream since the vendored 3.2.2 are taken here, each marked in the source:
+
+- 4aab76ed (#869): lock each track while mixing it. Before, the mixer read
+  a track's state unlocked while the main thread changed it; we set every
+  playing sound's 3D position (panning) and gain from the main thread.
+- 33fe7b12 (#855): a play limit before the start position no longer makes
+  the byte count negative.
+- 52011be7 (#852): MIX_StopTrack(t, 0) is safe when a stopped callback
+  destroys the track.
+
+Our track-stopped callback takes only its own leaf lock (s_stopped_mutex),
+so the new track lock cannot deadlock with it. Tested on ZH-FAM: Home for
+260 seconds with sound (4,880 sounds started, no stall), 114 tests, saves
+check ok. Not reproduced: there is no Windows machine here, and the trigger
+is probably a sound device change.
 
 #### Version 0.81.1
 
