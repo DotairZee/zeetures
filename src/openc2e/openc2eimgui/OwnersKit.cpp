@@ -2008,9 +2008,55 @@ void MindGenesPage() {
 				about ? fmt::format("{}\n{}\n{}", about, ends, AVERAGE) : fmt::format("{}\n{}", ends, AVERAGE));
 		}
 		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, rows * (h + rowGap) + headingH));
-		KitNote("Their mind's own settings (teal) and how readily they learn about what hurts, what feeds them, being under water, and others (violet), passed on from their parents.");
+		KitNote("Their mind's own settings (teal) and how readily they learn about what hurts, what feeds them, being under water, others, and swimming (violet), passed on from their parents.");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Passed on like their seasonal rhythm; what they learn is not passed on,\nbut a line quick to learn what keeps it alive tends to last.");
+	}
+	// how well they swim, learned (SwimPhysics.h; owner, 2026-12-14)
+	{
+		const SwimPhysics::Skill& k = c->swimSkill;
+		const int cols = avail >= 4 * 150 + 3 * gap ? 4 : avail >= 2 * 150 + gap ? 2 : 1;
+		const float width = std::min(cols > 1 ? 180.0f : 300.0f, (avail - (cols - 1) * gap) / cols);
+		ImGui::Dummy(ImVec2(0, rowGap));
+		ImVec2 origin = ImGui::GetCursorScreenPos();
+		const float ceil = SwimPhysics::ceiling(c->mindGenes.z[MG_SWIMMING]);
+		struct {
+			const char* label;
+			float v;
+			const char* tip;
+		} rows[] = {
+			{"Staying up", k.stayUp, "Learnt by time in deep water. Beginners float low, their mouth at the water, and tire within a minute or two; good swimmers float high for ten minutes and more."},
+			{"Stroke", k.stroke, "Learnt by paddling. Speed, swimming up from deep water, and how high a ledge they can climb out onto."},
+			{"Finding the way out", k.wayOut, "Learnt by climbing out. How far along the water they notice a way out; ways out they have used, or seen another use, they remember."},
+			{"Diving", k.under, "Learnt by time under water. How fast they swim under water, and how well they judge their breath: beginners come up with half of it left; good divers stay down until they need the rest to get back."},
+		};
+		const int n = (int)std::size(rows);
+		for (int i = 0; i < n; i++) {
+			ImVec2 p(origin.x + (i % cols) * (width + gap), origin.y + (i / cols) * (h + rowGap));
+			bar(p, width, (int)std::lround(100.0f * rows[i].v), IM_COL32(70, 120, 190, 255), fmt::format("{} {}%", rows[i].label, (int)std::lround(100.0f * rows[i].v)),
+				fmt::format("{}\nThe most they can reach, by their Swimming gene: {}%.", rows[i].tip, (int)std::lround(100.0f * ceil)));
+		}
+		ImGui::Dummy(ImVec2(cols * width + (cols - 1) * gap, ((n + cols - 1) / cols) * (h + rowGap)));
+		const size_t known = k.exits.size();
+		KitNote("In deep water they %s.%s", SwimPhysics::stageName(k),
+			known ? fmt::format(" They know {} way{} out of the water.", known, known == 1 ? "" : "s").c_str() : "");
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Learnt by swimming and by watching others swim, faster when young and with\na good Swimming gene. What they learn is theirs alone, not passed on.");
+		// how they feel about deep water, from their swims (swimming, phase 4)
+		MindView v;
+		if (CreatureMind* mind = c->getMind(); mind && mind->view(v)) {
+			const char* feel = v.waterFeel <= -0.5f ? "dread" : v.waterFeel <= -0.15f ? "are wary of" : v.waterFeel < 0.15f ? "are unsure of" : v.waterFeel < 0.5f ? "are easy in" : "love";
+			const int pc = (int)std::lround(100.0f * v.waterEase);
+			ImGui::Dummy(ImVec2(0, rowGap));
+			ImVec2 p = ImGui::GetCursorScreenPos();
+			bar(p, std::min(300.0f, avail), pc, IM_COL32(70, 120, 190, 255), fmt::format("At ease in deep water {}%", pc),
+				"How well they swim, and how their swims have gone: good swims ease them in the water,\nones that left them short of breath set them against it (faster for those quick to learn about being Under water).\nAt 40% they go in on purpose, for what they want in it or past it; at 70% just to swim.");
+			ImGui::Dummy(ImVec2(std::min(300.0f, avail), h));
+			const std::string across = v.crossings ? fmt::format(" They know {} way{} across.", v.crossings, v.crossings == 1 ? "" : "s") : std::string();
+			KitNote("They %s deep water%s. %s%s", feel,
+				v.swims ? fmt::format(" ({} swim{} so far)", v.swims, v.swims == 1 ? "" : "s").c_str() : "",
+				v.swimsByChoice ? "They go in by choice." : "They go in only by accident.", across.c_str());
+		}
 	}
 }
 

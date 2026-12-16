@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include "SwimPhysics.h"
+
 #include "AnimatablePart.h"
 #include "CreatureAgent.h"
 #include "common/Color.h"
@@ -60,6 +62,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool fallTracking = false, fallOwn = false;
 	float fallTopY = 0;
 	unsigned int lastHeldTick = 0, lastScriptMoveTick = 0;
+	unsigned int lastCarriedTick = 0; // (carried, by the hand or another: not riding a vehicle)
 	void landed(float height);
 	bool downfoot_left;
 	std::shared_ptr<class Room> downfootroom;
@@ -128,6 +131,52 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool renderGliding(class RenderTarget* renderer, int xoffset, int yoffset);
 
 	std::string dataString(unsigned int _stage, bool sprite, unsigned int dataspecies, unsigned int databreed);
+
+	// C2 swimming (Swimming.cpp): each part's pictures turned in quarters
+	// (from swimBase; the body's after each pregnancy's set), and what
+	// each part could show in a swim pose: its pose, the way its joint line
+	// points (degrees: 0 east, 90 down), whether it is a picture as drawn,
+	// and the picture it is turned from
+	bool swimFramesMade = false;
+	unsigned int swimBase[14] = {}, swimSets[14] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+	float swimSoleTurn[14][8] = {}; // (a foot: from its joints' axis to its sole, heel to toes, by picture)
+	struct SwimChoice {
+		unsigned int row;
+		float axis;
+		bool native;
+		unsigned int src;
+		bool eighth = false; // (a foot turned by an odd eighth: under water only)
+	};
+	std::vector<SwimChoice> swimChoices[14];
+	void makeSwimFrames();
+	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10, bool eighths = false) const;
+	bool footByLeg(int foot, bool east, float& want) const; // (a foot under water, by its knee)
+	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)
+	bool swimTick(); // physicsTick, while it swims: true when it moved it
+	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
+	struct WaterColumn {
+		float surface = 0, bed = 0;
+		bool open = false; // air above the surface (not a ceiling): only there does it float and paddle (under a ceiling it dives: diveTick)
+	};
+	static bool waterColumn(float x, float y, WaterColumn& c);
+	bool swimPassable(float fromX, float toX, float y, float surface) const;
+	float ledgeAt(float x, float surface, float reach) const; // a floor to climb out onto at x, or -1
+	SwimPhysics::Skill& swimSkill(); // its own (oldCreature's), or a skilled one's
+	void swimLearnTick(float moved, bool under); // learning while it swims, and others' from watching
+	void swimLearnExit(float x, float y); // its way out (and its watchers')
+	static bool groundAt(float x, float y);
+	void lookForWayOut(const WaterColumn& here);
+	// diving (phase 2): the way through the water from (x, y) to air (gx < 0)
+	// or to (gx, gy): the points to pass (doorways, then the end), and its
+	// length; false if there is none
+	bool swimRoute(float x, float y, float gx, float gy, std::vector<std::pair<float, float>>& points, float& length) const;
+	bool swimmableFrom(const std::shared_ptr<Room>& here, float x, float y) const;
+	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
+	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
+	// a turned picture)
+	unsigned int pictureFrame(int part, unsigned int p) const;
+	// the parts in the order they are drawn
+	const unsigned int* drawOrder(unsigned int buf[17]) const;
 
 	unsigned int gaiti = 0; // (was left unset: a fresh or loaded creature read its gait gene past its 8 poses once)
 	float paceCredit = 0; // C2: walking pace by life stage (stagePace)
@@ -202,6 +251,94 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	creatureAppearanceGene* appearanceGene(int part) { return part >= 0 && part < 6 ? appearancegenes[part] : nullptr; }
 
 	unsigned int getPose(unsigned int i) { return pose[i]; }
+	// C2: posed swimming (Swimming.cpp): the surface's dog paddle or the
+	// stroke under water (frame: its step of the cycle; pitch: degrees,
+	// nose down +, the stroke turned to it), facing east or west. The
+	// middle of the body stays where it was. swimEnd: a pose set after it
+	// is an ordinary one again.
+	struct Swim {
+		bool on = false, surface = false;
+		int frame = 0;
+		float pitch = 0;
+	} swim;
+	void setSwimPose(bool surface, int frame, float pitch, bool east);
+	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
+	// floats, its head above the surface, and paddles (to the nearest way
+	// out unless its mind has it going for something), climbs out onto a
+	// ledge within reach, and stands where the water is shallow. Moved by
+	// the middle of its body (x, y), not by its feet.
+	struct Water {
+		bool on = false;
+		float x = 0, y = 0, vx = 0, vy = 0;
+		bool east = true;
+		unsigned int since = 0; // the tick it went in
+		unsigned int afloat = 0; // ticks in the water this time (it tires: SwimPhysics::ridesLow)
+		unsigned int watchedAt = 0; // the tick others last learned from watching it
+		// what its mind would have it do (set by tick: the walk's way, -1
+		// west, 1 east, 0 none; and whether that is toward something)
+		int wish = 0;
+		bool wishApproach = false;
+		// the nearest way out, looked for every few ticks: its way (0: none
+		// found) and x
+		int outWay = 0;
+		float outX = 0;
+		bool outWest = false, outEast = false; // a way out noticed on that side (crossing on purpose)
+		unsigned int outLooked = 0;
+		// climbing out: ticks done of `climbTicks`, from and to (the middle
+		// of its body), and the floor and x it stands on at the end
+		int climb = -1;
+		float fromX = 0, fromY = 0, toX = 0, toY = 0, floorY = 0, standX = 0;
+		// under water (diving, phase 2): its pitch (degrees, nose down +),
+		// whether it is making for air (its breath says so: until it has
+		// breathed again), and ticks under this time
+		bool under = false;
+		float pitch = 0;
+		bool toAir = false;
+		unsigned int underTicks = 0;
+		// what it last dived for (its UNID, for the watch), what its mind
+		// last went for under water and when (the mind's wish comes and goes
+		// from tick to tick), and when it last reckoned the way to air
+		int diveFor = -1;
+		AgentRef wanted;
+		unsigned int wantedAt = 0;
+		unsigned int airLooked = 0;
+		float airStraight = 0, airWay = 0;
+		// the middle of its body when this tick began (gliding between ticks)
+		float tickX = 0, tickY = 0;
+	} water;
+	bool swimming() const { return water.on; }
+	unsigned int carriedTick() const { return lastCarriedTick; } // (last carried, by the hand or another)
+	bool swimPosed() const { return swim.on; } // (drawn in a swim pose: swimming, or the swim demo)
+	// deep water at (x, y) (or a little below): its surface, and whether
+	// there is air above it (for the mind: what lies in the water)
+	static bool deepWaterAt(float x, float y, float& surface, bool& open);
+	// phase 3, looks (Swimming.cpp): where the water's surface is at it (-1:
+	// not in water), worked out each tick; how far it is drawn from where it
+	// is, gliding between ticks while it swims; and its ripples and splashes
+	float waterLine = -1;
+	void updateWaterLine();
+	bool swimGlide(int& gx, int& gy) const;
+	struct SwimFx {
+		struct Ripple {
+			float x, y, size, born; // born: game seconds (SwimFx::now)
+		};
+		struct Drop {
+			float x, y, vx, vy, born; // px, px a second (up -)
+		};
+		std::vector<Ripple> ripples;
+		std::vector<Drop> drops;
+		unsigned int lastRipple = 0;
+	} swimFx;
+	static float fxNow();
+	void swimRipple(float x, float y, float size);
+	void swimSplash(float x, float y, float strength);
+	void renderSwimFx(class RenderTarget* renderer, float ox, float oy, bool drops);
+	void swimSound(const char* name);
+	static void underWaterTint(float depth, struct RenderOptions& o); // (0 at the surface, 1 deep)
+	void swimEnd();
+	static int swimCycleLength(bool surface);
+	// the middle of its body (between its neck and hips), in the world
+	bool bodyMiddle(float& mx, float& my) const;
 	// everything posing changes, to put a creature back exactly as it was
 	// after posing it for a picture (portraits)
 	struct PoseMemo {

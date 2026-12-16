@@ -631,6 +631,7 @@ static bool senileTint(float& grey, float& lift) {
 void SkeletalCreature::skeletonInit() {
 	glide = Glide(); // (its pictures and joints may change)
 	walkCycle = WalkCycle();
+	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
 
@@ -849,6 +850,9 @@ void SkeletalCreature::skeletonInit() {
 		if (float k = Experiments::frost(this); k > 0)
 			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k);
 	}
+	// swimming: its turned pictures, from these (Swimming.cpp)
+	if (swim.on)
+		makeSwimFrames();
 }
 
 static int s_newbornsVivid = -1; // -1: not read yet
@@ -923,8 +927,23 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
+	// in water: its ripples (behind it) and drops (in front), and its parts
+	// below the surface drawn bluer and darker, the deeper the more, cut
+	// at the surface line (Swimming.cpp); a swimmer is drawn gliding
+	// between ticks (swimGlide). (fxX, fxY: where the world's 0, 0 is drawn.)
+	const float fxX = (float)xoffset - (int)x, fxY = (float)yoffset - (int)y;
+	if (int gx, gy; !displaycore && swimGlide(gx, gy))
+		xoffset += gx, yoffset += gy;
+	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, false);
+	const bool wet = engine.version == 2 && waterLine >= 0 && !unclip.on && !displaycore;
+	const float lineY = waterLine + fxY; // (the surface, where it is drawn)
+
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 0; j < 17; j++) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount())
 			continue; // CV hackery
 
@@ -942,20 +961,32 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			mirror = true;
 		}
 
-		// adjust for pregnancy/facial expressions/etc as necessary
-		if (part->parent == -1) { // body
-			ourpose += (pregnancy * (engine.version < 3 ? 10 : 16));
-		} else if (i == 1) { // head
-			ourpose += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + (facialexpression * (engine.version < 3 ? 20 : 32));
-		} else if (i == 16) { // hair
-			ourpose += 0; // TODO: 16 * hair
-		}
+		// adjust for pregnancy/facial expressions/etc as necessary (hair:
+		// TODO 16 * hair); a swim pose's turned picture
+		(void)part;
+		ourpose = pictureFrame(i, ourpose);
 
 		assert(images[i]);
 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
-		renderer->renderCreaturesImage(images[i], ourpose, partx[i] + adjustx + xoffset, party[i] + adjusty + yoffset, render_opts);
+		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
+		const float pw = (float)images[i]->width(ourpose), ph = (float)images[i]->height(ourpose);
+		if (!wet || py + ph <= lineY)
+			renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
+		else {
+			RenderOptions under = render_opts;
+			underWaterTint((py + ph / 2 - lineY) / 300.0f, under);
+			if (py >= lineY)
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
+			else { // (across the surface: above it as it is, below it tinted)
+				renderer->setClip(Rect2f(px - 2, py - 2, pw + 4, lineY - (py - 2)));
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
+				renderer->setClip(Rect2f(px - 2, lineY, pw + 4, py + ph + 2 - lineY));
+				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
+				renderer->setClip(Rect2f{});
+			}
+		}
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
@@ -969,6 +1000,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			renderer->renderLine(atx, aty - 1, atx, aty + 1, color);
 		}
 	}
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, true);
 }
 
 float SkeletalCreature::footX() {
@@ -1076,6 +1109,13 @@ int SkeletalCreature::attachmentY(unsigned int part, unsigned int id) {
 }
 
 void SkeletalCreature::recalculateSkeleton() {
+	// (a swim pose's turned pictures, made again after skeletonInit)
+	if (!swimFramesMade)
+		for (int i = 0; i < 14; i++)
+			if (pose[i] >= 16) {
+				makeSwimFrames();
+				break;
+			}
 	glideBegin();
 	int lowestx = 0, lowesty = 0, highestx = 0, highesty = 0;
 
@@ -1119,11 +1159,12 @@ void SkeletalCreature::recalculateSkeleton() {
 			if (y < lowesty) {
 				lowesty = y;
 			}
-			if (x + (int)images[i]->width(pose[i]) > highestx) {
-				highestx = x + images[i]->width(pose[i]);
+			const unsigned int f = pose[i] >= 16 ? pictureFrame(i, pose[i]) : pose[i];
+			if (x + (int)images[i]->width(f) > highestx) {
+				highestx = x + images[i]->width(f);
 			}
-			if (y + (int)images[i]->height(pose[i]) > highesty) {
-				highesty = y + images[i]->height(pose[i]);
+			if (y + (int)images[i]->height(f) > highesty) {
+				highesty = y + images[i]->height(f);
 			}
 		}
 	}
@@ -1134,7 +1175,8 @@ void SkeletalCreature::recalculateSkeleton() {
 	drawnheight = std::max(1, highesty - lowesty);
 
 	// TODO: muh, we should cooperate with physics system etc
-	if (!carriedby && !invehicle && calculated) {
+	// (swimming: the middle of the body is kept instead, setSwimPose)
+	if (!carriedby && !invehicle && calculated && !swim.on) {
 		int orig_footpart = (downfoot_left ? 11 : 12);
 		float oldbottom = y + height; // height is the lower foot's y, from the last calculation
 		// adjust location to match foot
@@ -1870,6 +1912,8 @@ void SkeletalCreature::setGaitGene(unsigned int gaitdrive) { // TODO: not sure i
 }
 
 void SkeletalCreature::tick() {
+	if (swimDemoTick())
+		return; // (developer aid: swum on a set route, nothing else)
 	{
 		PROFILE_SCOPE("creature: agent tick (physics, scripts)");
 		Agent::tick();
@@ -1919,7 +1963,8 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
-	lookAtHand();
+	if (!water.on)
+		lookAtHand();
 
 	// TODO: every 2 ticks = correct? what about the engine var?
 	ticks++;
@@ -1929,7 +1974,7 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !dropEdgeStop() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -1971,7 +2016,9 @@ void SkeletalCreature::tick() {
 			// breathe in (it walked off the east dock's end reaching for an
 			// object there, and sank; 2026-11-12). It touches what it can
 			// from the edge.
-			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(dynamic_cast<oldCreature*>(creature) && dynamic_cast<oldCreature*>(creature)->breathesWater())) {
+			// (unless its mind means to swim: swimming, phase 4)
+			auto* swimmer = dynamic_cast<oldCreature*>(creature);
+			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(swimmer && (swimmer->breathesWater() || swimmer->mindIntoWater))) {
 				bool east = direction == 2;
 				float fx = footX();
 				float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;
@@ -2000,7 +2047,11 @@ void SkeletalCreature::tick() {
 		if (watchwalk && (walking || approaching) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH WALK t{} unid {} walking {} approaching {} edgeStop {} falling {} at {:.0f},{:.0f}\n", world.tickcount, unid,
 				walking, approaching, edgeStop, (bool)falling, x, y);
-		if ((walking || approaching) && !edgeStop) {
+		// swimming: the way it would walk is the way it paddles (swimTick)
+		if (water.on) {
+			water.wish = (walking || approaching) && !edgeStop ? (direction == 2 ? 1 : direction == 3 ? -1 : 0) : 0;
+			water.wishApproach = approaching && approachtarget;
+		} else if ((walking || approaching) && !edgeStop) {
 			if (engine.version == 2) {
 				walkSteps(walking && !approaching ? 0.5f : 1.0f);
 			} else {
@@ -2040,7 +2091,7 @@ void SkeletalCreature::tick() {
 	// (one a script holds stays where the script put it, in the air too: a
 	// norn the Flying Saucer beams up hangs under it, set higher with MCRT
 	// until it touches it, rather than stood back on its floor each time)
-	if (!heldByScript()) {
+	if (!heldByScript() && !water.on) {
 		if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
 			snapDownFoot();
 		else
@@ -2074,6 +2125,12 @@ void SkeletalCreature::physicsTick() {
 
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	updateWaterLine(); // (drawn bluer under the surface: Swimming.cpp)
+	if (carriedby)
+		lastCarriedTick = world.tickcount;
+	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet
+	if (swimTick())
+		return;
 	// C2: one a script holds (MOVS 4: carried; FRZN 1: "no longer receives
 	// updates", as the C2 CAOS guide has it) is moved by that script alone:
 	// it does not fall between the script's moves. The Puffer Fish moves the
@@ -2429,17 +2486,15 @@ unsigned int SkeletalCreature::getFaceSpriteFrame() {
 // the body part whose picture is drawn at a world point (the frontmost, as
 // drawn), or -1 where the creature is see-through
 int SkeletalCreature::partUnder(float wx, float wy) {
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 16; j >= 0; j--) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount() || !images[i])
 			continue;
 		if (engine.version == 1 && (i == 6 || i == 13))
 			continue;
-		unsigned int frame = pose[i];
-		if (cee_bodyparts[i].parent == -1)
-			frame += pregnancy * (engine.version < 3 ? 10 : 16);
-		else if (i == 1)
-			frame += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + facialexpression * (engine.version < 3 ? 20 : 32);
+		unsigned int frame = pictureFrame(i, pose[i]);
 		if (frame >= images[i]->numframes())
 			continue;
 		int px = (int)std::floor(wx - (x + partx[i] + adjustx)), py = (int)std::floor(wy - (y + party[i] + adjusty));
@@ -2474,7 +2529,7 @@ int SkeletalCreature::handleClick(float clickx, float clicky) {
 		// round the hips, then the whole body and legs, then this)
 		if (bodyOrLeg(p) && att[0].nolines > pose[0] && att[0].noattachments[pose[0]] >= 6) {
 			float hx = x + (attachmentX(0, 1) + attachmentX(0, 2)) / 2.0f, hy = y + (attachmentY(0, 1) + attachmentY(0, 2)) / 2.0f;
-			unsigned int bf = pose[0] + pregnancy * (engine.version < 3 ? 10 : 16);
+			unsigned int bf = pictureFrame(0, pose[0]);
 			float r = (bf < images[0]->numframes() ? images[0]->height(bf) : 30) / 2.0f;
 			if ((clickx - hx) * (clickx - hx) + (clicky - hy) * (clicky - hy) <= r * r)
 				return 0; // spank

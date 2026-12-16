@@ -59,7 +59,7 @@ attFile ReadAttFile(Reader& in) {
 	size_t p = 0;
 
 	// parse lines
-	while (att.nolines < att.attachments.size()) {
+	while (att.nolines < 16) {
 		while (_is_space_or_newline_at(bytes, p)) {
 			p++;
 		}

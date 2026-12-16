@@ -16,6 +16,10 @@ Image Tint(const Image& image, uint8_t r, uint8_t g, uint8_t b, uint8_t rotation
 // every other pixel made transparent, in a checkerboard: the see-through
 // look of the C2 era, which had no alpha blending (the invisible hand)
 Image Stipple(const Image& image);
+// the image turned a quarter clockwise `quarters` times (1 a quarter
+// clockwise, 2 a half, 3 a quarter anticlockwise): every pixel moved
+// whole, nothing resampled, so nothing is lost
+Image QuarterTurn(const Image& image, int quarters);
 // the image scaled by k (each side rounded to whole pixels): area sampled,
 // with on/off transparency kept (a pixel is opaque where at least half of
 // what it covers was); 16-bit and RGBA sprites are averaged, others nearest
@@ -24,6 +28,13 @@ Image Scale(const Image& image, float k);
 // pixel (cx, cy), in a square whose middle pixel that is (its side is
 // 2 * radius + 1, radius returned): area sampled, as Scale
 Image Turn(const Image& image, int cx, int cy, float angle, int& radius);
+// the same turn for pixel art, nothing blended: the picture is enlarged
+// eight times by Scale2x (each pixel split in four, corners taking a
+// neighbour's colour where two edges meet, so diagonal lines stay
+// smooth), turned, and each new pixel takes the colour at its middle (the
+// RotSprite method). A pixel (x, y) moves to (radius + c(x-cx) - s(y-cy),
+// radius + s(x-cx) + c(y-cy)), c and s the angle's cosine and sine.
+Image PixelTurn(const Image& image, int cx, int cy, float angle, int& radius);
 // Colours muted toward grey and lightened a little (C2: a senile creature's
 // sprites, owner 2026-11-13): grey is the share of the way to each pixel's
 // own grey, lift how far toward white. Transparent pixels stay so.

@@ -25,6 +25,7 @@
 #include <filesystem>
 #include <fmt/core.h>
 #include <fstream>
+#include <functional>
 #include <random>
 #include <sstream>
 
@@ -33,22 +34,23 @@ namespace MindGeneSet {
 namespace {
 
 // the internal keys (genes.csv's columns); the player sees labels[]
-const char* names[NUM_MIND_GENES] = {"learning", "decisiveness", "patience", "wanderlust", "danger", "food", "water", "company"};
+const char* names[NUM_MIND_GENES] = {"learning", "decisiveness", "patience", "wanderlust", "danger", "food", "water", "company", "swimming"};
 // what the Mind Kit's bars say (owner, 2026-12-02: design option C, plain
 // questions, so that "water" is not read as swimming nor "company" as
 // liking crowds); the four readinesses sit under the heading "Quick to
 // learn..."
-const char* labels[NUM_MIND_GENES] = {"Learning", "Decisiveness", "Patience", "Wanderlust", "What hurts", "What feeds them", "Under water", "Others"};
+const char* labels[NUM_MIND_GENES] = {"Learning", "Decisiveness", "Patience", "Wanderlust", "What hurts", "What feeds them", "Under water", "Others", "Swimming"};
 const char* lows[NUM_MIND_GENES] = {"slow to learn", "hesitant", "impatient", "homebody", "slow to learn what hurts", "slow to learn what feeds them",
-	"slow to learn what leaves them gasping", "slow to learn what others' company does to them"};
+	"slow to learn what leaves them gasping", "slow to learn what others' company does to them", "slow to learn to swim"};
 const char* highs[NUM_MIND_GENES] = {"quick to learn", "decisive", "patient", "wanderer", "quick to learn what hurts", "quick to learn what feeds them",
-	"quick to learn what leaves them gasping", "quick to learn what others' company does to them"};
+	"quick to learn what leaves them gasping", "quick to learn what others' company does to them", "quick to learn to swim"};
 // the needs behind each readiness (HomeostatMind::applyTemperament)
 const char* abouts[NUM_MIND_GENES] = {nullptr, nullptr, nullptr, nullptr,
 	"Pain, injury, and fear: how fast they learn what causes them and what eases them.",
 	"Hunger and thirst: how fast they learn what to eat and drink.",
 	"Running short of air: how fast they learn what leaves them gasping, such as staying under water.",
-	"Loneliness, crowding, and anger: how fast they learn what other creatures' company does to them."};
+	"Loneliness, crowding, and anger: how fast they learn what other creatures' company does to them.",
+	"Deep water: how fast they learn to stay up, paddle, and find their way out, by swimming or by watching others swim, and how good a swimmer they can become."};
 
 std::mt19937& rng() {
 	static std::mt19937 g{std::random_device{}()};
@@ -122,9 +124,21 @@ std::string toLine(const MindGenes& m) {
 bool fromLine(const std::string& line, MindGenes& m) {
 	std::istringstream in(line);
 	MindGenes r;
-	for (auto& v : r.z)
-		if (!(in >> v))
-			return false;
+	int read = 0;
+	for (; read < NUM_MIND_GENES; read++)
+		if (!(in >> r.z[read]))
+			break;
+	if (read < OLD_MIND_GENES)
+		return false;
+	// a line from before a gene was added: that one drawn at random, but
+	// the same each time the line is read (seeded by the line), so it does
+	// not change between loads until the creature is saved again
+	if (read < NUM_MIND_GENES) {
+		std::mt19937 g((unsigned int)std::hash<std::string>{}(line));
+		std::normal_distribution<float> n(0.0f, 1.0f);
+		for (int i = read; i < NUM_MIND_GENES; i++)
+			r.z[i] = n(g);
+	}
 	for (auto& v : r.z)
 		v = std::clamp(v, -2.0f, 2.0f);
 	m = r;

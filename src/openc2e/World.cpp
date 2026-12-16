@@ -1301,7 +1301,14 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			float dx, dy;
 			auto shifted = [&](Agent* by, int what) {
 				auto* sc = dynamic_cast<SkeletalCreature*>(by);
-				if (!sc || !(what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy)))
+				if (!sc)
+					return;
+				// (a swimmer is drawn gliding as a whole: Swimming.cpp)
+				if (int sx, sy; sc->swimGlide(sx, sy)) {
+					gx = sx, gy = sy;
+					return;
+				}
+				if (!(what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy)))
 					return;
 				gx = (int)std::lround(dx);
 				gy = (int)std::lround(dy);

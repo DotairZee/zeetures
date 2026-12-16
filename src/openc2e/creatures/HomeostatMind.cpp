@@ -683,6 +683,42 @@ struct Params {
 	// searches the room, walking away from the ones it has tried (in the
 	// airlock's west end the land door is out of sight)
 	unsigned int triedFor = 400;
+
+	// Choosing the water (swimming, phase 4; owner, 2026-12-15). How it
+	// feels about deep water (waterFeel: -1 dreads it .. 1 at home) is
+	// learned from how its own swims went, at the pace of its readiness to
+	// learn about water (mind gene), and a little from seeing others
+	// struggle in it. Its ease in deep water (0-1) is how well it swims (the
+	// engine's skills, learned by practice) times how it feels, plus a
+	// little boldness. At swimWill or more it goes in on purpose: for what
+	// it wants in the water or past it, and across water on its way; it
+	// dives for what lies under the surface if it dives well enough too. At
+	// swimForFun or more it wanders in as well. A novice never does: it
+	// first learns to swim by falling in.
+	float swimWill = 0.4f;
+	float swimForFun = 0.7f;
+	float swimDiveWill = 0.35f;
+	float swimTired = 0.6f; // tired or sleepy past this: it stays out
+	float swimBold = 0.05f; // boldness's share of its ease
+	float waterFeelRate = 0.25f; // a swim moves its feel this share of the way (times its readiness)
+	float waterFeelGood = 0.5f; // its breath never fell below this: a good swim
+	float waterFeelBad = 0.25f; // below this: a bad one (worse, the lower)
+	float waterFeelTicks = 40.0f; // a good swim this long (mind ticks) counts in full
+	float waterFeelSeen = 0.06f; // seeing another suffocate in the water
+	// at the surface, breathing, a creature at ease in the water is in no
+	// hurry to leave: escaping is worth (1 - this x its ease) of the usual
+	float swimEscapeEase = 0.8f;
+	// Ways across deep water (owner, 2026-12-15: routes across water, learned
+	// by swimming them and by watching): a swim from dry land to land at
+	// least swimLinkMin px along is a crossing (swimLinkMax kept). On a route
+	// it costs its length x (swimCostBase - its ease in the water); a trip
+	// across is given up short of breath (swimTripBreath) or after
+	// swimTripTicks mind ticks.
+	float swimLinkMin = 150.0f;
+	size_t swimLinkMax = 24;
+	float swimCostBase = 2.5f;
+	float swimTripBreath = 0.5f;
+	unsigned int swimTripTicks = 300;
 	float searchShare = 0.6f; // searching: this share of the escape's worth
 	// Devices that flooded the creature (it was dry, used one, and was in water
 	// soon after): not used again while dry near where that happened (the
@@ -916,6 +952,7 @@ struct Candidate {
 	bool boatCall = false; // pressing a button to call a boat
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
+	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
 };
@@ -1245,6 +1282,8 @@ class HomeostatMind : public CreatureMind {
 		}
 		for (auto& r : p.seenRides)
 			learnSeenRide(p, r);
+		for (auto& sw : p.seenSwims)
+			learnSwimLink(p, sw.fromX, sw.fromY, sw.toX, sw.toY, true);
 		wrapW = p.wrapWidth;
 		// a brain short of energy (BrainOrgan.h): learns more slowly and
 		// chooses less surely
@@ -1259,7 +1298,10 @@ class HomeostatMind : public CreatureMind {
 		}
 		applyTemperament(p.temperament, p.mindGenes, p.creatureId);
 		noteWordHearings(p);
+		learnWater(p);
 		MindOutput out = tickChoose(p);
+		out.intoWater = goingIn(p) || stayingIn(p);
+		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
 		out.moments.swap(pendingMoments);
 		pendingMoments.clear();
 		out.lessons.swap(pendingLessons);
@@ -1280,6 +1322,8 @@ class HomeostatMind : public CreatureMind {
 		viewTick = p.tick;
 		viewX = p.x;
 		viewY = p.y;
+		viewWaterEase = waterEase(p);
+		viewSwimsByChoice = willSwim(p);
 		if (moodLog.empty() || p.tick >= moodLog.back().tick + 5) {
 			int strongest = -1;
 			float most = 0;
@@ -1313,6 +1357,11 @@ class HomeostatMind : public CreatureMind {
 		v.content = contentOf(viewD);
 		v.x = viewX;
 		v.y = viewY;
+		v.waterFeel = waterFeel;
+		v.waterEase = viewWaterEase;
+		v.swimsByChoice = viewSwimsByChoice;
+		v.swims = swims;
+		v.crossings = (int)swimLinks.size();
 		v.choseAt = viewChose;
 		v.busy = inEpisode;
 		for (size_t k = 0; k < viewCandidates.size(); k++) {
@@ -1978,6 +2027,8 @@ class HomeostatMind : public CreatureMind {
 				MIND_LOG("[homeostat] creature {} t{}: {}@{} walked into a wall going {} at x {:.0f}; stops\n", p.creatureId, p.tick,
 					actionName(current.decision), current.category, p.walledDir == 10 ? "west" : "east", p.x);
 				endEpisode(p, d, D, "walled", true);
+			} else if (shoreStop(p)) {
+				endEpisode(p, d, D, "water ahead");
 			} else if (finished || objectGone || stalled || episodeTicks >= limit) {
 				endEpisode(p, d, D, finished ? "finished" : objectGone ? "object gone" : stalled ? "stalled" : "time", stalled);
 			} else {
@@ -2070,6 +2121,14 @@ class HomeostatMind : public CreatureMind {
 		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 3)
 			pendingHappened.push_back("special_delivery");
 		current = choice;
+		// at the water's edge, setting off across a crossing it knows
+		if (choice.swimLink >= 0 && choice.swimLink < (int)swimLinks.size() && !p.inWater && std::fabs(dxTo(p, swimLinks[choice.swimLink].fromX)) <= prm.atPlace) {
+			swimTrip = choice.swimLink;
+			swimTripFrom = p.tick;
+			MIND_LOG("[homeostat] creature {} t{}: sets off across the water from {:.0f},{:.0f} for {:.0f},{:.0f}\n", p.creatureId, p.tick, p.x, p.y, swimLinks[swimTrip].toX, swimLinks[swimTrip].toY);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING sets off from {:.0f},{:.0f} for {:.0f},{:.0f} (used {}, failed {})\n", p.creatureId, p.x, p.y, swimLinks[swimTrip].toX, swimLinks[swimTrip].toY, swimLinks[swimTrip].uses, swimLinks[swimTrip].fails);
+		}
 		inEpisode = true;
 		fellAsleep = false;
 		episodeNudges.clear();
@@ -2218,6 +2277,10 @@ class HomeostatMind : public CreatureMind {
 	// creatures, the save was 28 MB; 2026-11-13)
 	std::string saveState() const override {
 		std::string s = fmt::format("statever 9\nvalence {}\nmood {}\nepisodes {}\nstimuli {}\n", valence, mood, episodes, stimuliSeen);
+		if (swims > 0 || waterFeel != 0.0f)
+			s += fmt::format("waterfeel {:.4g} {}\n", waterFeel, swims);
+		for (auto& sl : swimLinks)
+			s += fmt::format("swimlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", sl.fromX, sl.fromY, sl.toX, sl.toY, sl.uses, sl.fails);
 		s += "drift";
 		for (float f : drift)
 			s += fmt::format(" {:.4g}", f);
@@ -2291,7 +2354,7 @@ class HomeostatMind : public CreatureMind {
 			s += fmt::format("callbtn {} {} {} {}\n", cb.x, cb.y, cb.worked, cb.failed);
 		for (auto& [from, edges] : placeMap)
 			for (auto& e : edges)
-				s += fmt::format("pedge {} {} {} {} {} {:.0f} {} {}\n", from.first, from.second, e.to.first, e.to.second, e.dir, e.cost, e.uses, e.fails);
+				s += fmt::format("pedge {} {} {} {} {} {:.0f} {} {} {}\n", from.first, from.second, e.to.first, e.to.second, e.dir, e.cost, e.uses, e.fails, e.wet ? 1 : 0);
 		s += fmt::format("fallrate {}\n", fallHurtPerPx);
 		for (auto& f : painfulDrops)
 			s += fmt::format("pdrop {:.0f} {:.0f} {} {}\n", f.x, f.y, f.dir, f.hurt);
@@ -2325,6 +2388,21 @@ class HomeostatMind : public CreatureMind {
 			l >> what;
 			if (what == "statever")
 				l >> version;
+			else if (what == "waterfeel") {
+				float f;
+				int n = 0;
+				l >> f >> n;
+				if (!l.fail() && std::isfinite(f)) {
+					waterFeel = std::clamp(f, -1.0f, 1.0f);
+					swims = std::max(0, n);
+				}
+			}
+			else if (what == "swimlink") {
+				SwimLink sl;
+				l >> sl.fromX >> sl.fromY >> sl.toX >> sl.toY >> sl.uses >> sl.fails;
+				if (!l.fail() && swimLinks.size() < prm.swimLinkMax)
+					swimLinks.push_back(sl);
+			}
 			else if (what == "wordprogress") {
 				int category;
 				float wp;
@@ -2361,6 +2439,9 @@ class HomeostatMind : public CreatureMind {
 				PlaceEdge e;
 				l >> from.first >> from.second >> e.to.first >> e.to.second >> e.dir >> e.cost >> e.uses >> e.fails;
 				if (l && (e.dir == 10 || e.dir == 11) && placeEdges < prm.placeEdgeMax) {
+					int wet = 0;
+					if (l >> wet) // (saves from before 2026-12-15 have none)
+						e.wet = wet != 0;
 					placeMap[from].push_back(e);
 					placeEdges++;
 				}
@@ -2940,9 +3021,20 @@ class HomeostatMind : public CreatureMind {
 		float cost = 0; // pixels covered
 		int uses = 0; // times taken (0: only inferred, the way back along a level floor)
 		int fails = 0; // tries that met a wall or got nowhere
+		// made in deep water, or falling into it: never on a route (a way
+		// across water is a swim link; once routes walked creatures off the
+		// west shore, 2026-12-15)
+		bool wet = false;
 	};
 	std::map<Cell, std::vector<PlaceEdge>> placeMap;
 	size_t placeEdges = 0;
+	bool mapWet = false, lastWet = false; // in deep water in the cell it was in; last tick
+	struct RecentEdge {
+		Cell from, to;
+		int dir = 0;
+		unsigned int tick = 0;
+	};
+	std::vector<RecentEdge> recentEdges; // the last few steps between cells, newest last
 	Cell mapCell{0, 0};
 	bool mapCellValid = false;
 	float mapX = 0, mapY = 0;
@@ -2971,6 +3063,26 @@ class HomeostatMind : public CreatureMind {
 	unsigned int boatTryTick = 0;
 	unsigned int boatFlipUntil = 0; // until then, use the other action than learned/guessed
 	bool wasInWater = false;
+	// deep water (swimming, phase 4): its feel for it, the swim under way
+	// (its lowest breath, since when), and swims counted
+	float waterFeel = 0;
+	// ways across deep water it knows (learnSwimLink; saved), the one it is
+	// crossing now (swimTrip, since swimTripFrom), and where it was last on
+	// dry land on its feet (the start of a swim)
+	struct SwimLink {
+		float fromX = 0, fromY = 0, toX = 0, toY = 0;
+		int uses = 0, fails = 0;
+	};
+	std::vector<SwimLink> swimLinks;
+	int swimTrip = -1;
+	unsigned int swimTripFrom = 0;
+	float swimDryX = 0, swimDryY = 0, swimInX = 0, swimInY = 0;
+	unsigned int swimDryTick = 0;
+	bool swimInFromLand = false;
+	bool swimNow = false;
+	float swimLowBreath = 1;
+	unsigned int swimFrom = 0;
+	int swims = 0;
 	bool waterRaw = false;
 	unsigned int waterRawSince = 0;
 	ExitLink lastObjectUse; // the most recent object action, for exit learning
@@ -3036,6 +3148,8 @@ class HomeostatMind : public CreatureMind {
 	std::vector<std::array<float, NUM_DRIVES>> viewEase;
 	std::array<float, NUM_DRIVES> viewDrives{};
 	float viewD = 0, viewX = 0, viewY = 0;
+	float viewWaterEase = 0;
+	bool viewSwimsByChoice = false;
 	unsigned int viewChose = 0, viewTick = 0;
 	struct MoodSample {
 		unsigned int tick;
@@ -3515,7 +3629,7 @@ class HomeostatMind : public CreatureMind {
 						continue; // (waved at: its attention is held on the hand, or what it holds)
 					else if (a.decision == prm.eatDecision && !s.eatable)
 						continue; // (see SeenAgent::eatable)
-					else if ((s.reachable && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||
+					else if (((s.reachable || (s.swimReach && willSwim(p, s.under))) && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||
 						// (called to look at it, or told to come to it: over its
 						// head too, as the hand mostly is)
 						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span) ||
@@ -3525,8 +3639,9 @@ class HomeostatMind : public CreatureMind {
 				// plain wandering never walks off dry land into water (food,
 				// forage and seeking trips already check; the pond's new ramp let
 				// wandering norns walk in and wade there, regression batch reg3)
+				// (a swimmer at home in the water wanders in: swimsForFun)
 				int dir = (a.decision == 26) ? 10 : (a.decision == 27) ? 11 : a.decision;
-				if ((dir == 10 || dir == 11) && waterAhead(p, dir))
+				if ((dir == 10 || dir == 11) && waterSide(p, dir) && !swimsForFun(p))
 					continue;
 				// nor walks into a wall right ahead (owner, 2026-11-10)
 				if ((dir == 10 || dir == 11) && wallAhead(p, dir))
@@ -3700,10 +3815,12 @@ class HomeostatMind : public CreatureMind {
 		}
 		return {(int)std::floor(x / prm.cellWidth), (int)std::floor(y / prm.cellHeight)};
 	}
-	void addEdge(Cell from, Cell to, int dir, float cost, bool taken) {
+	void addEdge(Cell from, Cell to, int dir, float cost, bool taken, bool wet = false) {
 		auto& edges = placeMap[from];
 		for (auto& e : edges)
 			if (e.to == to && e.dir == dir) {
+				if (wet)
+					e.wet = true;
 				if (taken) {
 					int n = std::min(e.uses, 9);
 					e.cost = (e.cost * n + cost) / (n + 1);
@@ -3714,7 +3831,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		if (placeEdges >= prm.placeEdgeMax)
 			return;
-		edges.push_back({to, dir, cost, taken ? 1 : 0, 0});
+		edges.push_back({to, dir, cost, taken ? 1 : 0, 0, wet});
 		placeEdges++;
 	}
 	// Every tick: a step from one cell into the next under the creature's
@@ -3726,25 +3843,42 @@ class HomeostatMind : public CreatureMind {
 	// creatures walked into that wall for ever; owner, 2026-11-13.)
 	void updatePlaceMap(const MindPerception& p) {
 		Cell c = cellOf(p.x, p.y);
+		const bool wet = p.inWater || p.swimming;
+		// into deep water just now: the steps down that brought it there
+		// (off a dock, a shore) are wet too, the newest first
+		if (wet && !lastWet)
+			for (auto it = recentEdges.rbegin(); it != recentEdges.rend() && p.tick <= it->tick + 10 && it->to.second > it->from.second; ++it)
+				for (auto& e : placeMap[it->from])
+					if (e.to == it->to && e.dir == it->dir)
+						e.wet = true;
+		lastWet = wet;
 		if (!mapCellValid || p.riding || p.carried || p.scriptMoved) {
 			mapCell = c;
 			mapX = p.x;
 			mapY = p.y;
+			mapWet = wet;
 			mapCellValid = !p.riding && !p.carried && !p.scriptMoved;
 			return;
 		}
-		if (c == mapCell)
+		if (c == mapCell) {
+			mapWet = mapWet || wet;
 			return;
+		}
 		bool walking = inEpisode && (current.category >= 0 || current.decision == 10 || current.decision == 11 || current.decision == 26 || current.decision == 27);
 		float mx = -dxTo(p, mapX), my = p.y - mapY; // how far it came
 		if (walking && std::fabs(mx) + std::fabs(my) < prm.cellWidth * 3) { // (no more in one go: a teleport)
 			int dir = mx < -2.0f ? 10 : mx > 2.0f ? 11 : (current.decision == 10 || current.decision == 11) ? current.decision : 0;
 			if (dir) {
-				addEdge(mapCell, c, dir, std::fabs(mx) + std::fabs(my), true);
+				const bool w = mapWet || wet;
+				addEdge(mapCell, c, dir, std::fabs(mx) + std::fabs(my), true, w);
 				if (std::fabs(my) < prm.cellHeight * 0.3f)
-					addEdge(c, mapCell, dir == 10 ? 11 : 10, std::fabs(mx), false);
+					addEdge(c, mapCell, dir == 10 ? 11 : 10, std::fabs(mx), false, w);
+				recentEdges.push_back({mapCell, c, dir, p.tick});
+				if (recentEdges.size() > 6)
+					recentEdges.erase(recentEdges.begin());
 			}
 		}
+		mapWet = wet;
 		mapCell = c;
 		mapX = p.x;
 		mapY = p.y;
@@ -3757,7 +3891,10 @@ class HomeostatMind : public CreatureMind {
 		struct Step {
 			int dir = 0, category = -1, decision = -1;
 			int lift = -1; // a learned lift ride (index in links): walk to it, call it, ride it
+			int swim = -1; // a learned crossing (index in swimLinks): walk to where it goes in, swim it
 		};
+		const bool canSwim = !p.inWater && willSwim(p);
+		const float swimCost = prm.swimCostBase - waterEase(p);
 		Cell start = cellOf(p.x, p.y);
 		std::map<Cell, float> dist;
 		std::map<Cell, Step> first;
@@ -3781,8 +3918,8 @@ class HomeostatMind : public CreatureMind {
 			};
 			if (auto it = placeMap.find(cell); it != placeMap.end())
 				for (auto& e : it->second) {
-					if (e.fails > e.uses + 2)
-						continue; // tried and failed too often
+					if (e.fails > e.uses + 2 || e.wet)
+						continue; // tried and failed too often; in or into deep water
 					if (cell == start && (isBlocked(p, e.dir) || wallAhead(p, e.dir) || waterAhead(p, e.dir)))
 						continue;
 					relax(e.to, e.cost * (1.0f + 0.5f * e.fails) * (e.uses == 0 ? 1.5f : 1.0f), {e.dir, -1, -1});
@@ -3824,6 +3961,16 @@ class HomeostatMind : public CreatureMind {
 				step.lift = (int)i;
 				relax(cellOf(l.x, l.toY), prm.floorChangeDistance, step);
 			}
+			// crossings of deep water, by a creature that will swim
+			for (size_t i = 0; canSwim && i < swimLinks.size(); i++) {
+				const SwimLink& sl = swimLinks[i];
+				Cell from = cellOf(sl.fromX, sl.fromY);
+				if (sl.fails > sl.uses + 1 || from.second != cell.second || std::abs(from.first - cell.first) > 1)
+					continue;
+				Step step;
+				step.swim = (int)i;
+				relax(cellOf(sl.toX, sl.toY), std::fabs(sl.toX - sl.fromX) * swimCost * (sl.uses == 0 ? 1.5f : 1.0f), step);
+			}
 		}
 		// the meal best worth its way
 		int bestIdx = -1;
@@ -3852,8 +3999,17 @@ class HomeostatMind : public CreatureMind {
 					}
 				}
 		}
-		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0))
+		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0 && bestStep.swim < 0))
 			return false;
+		// a crossing: walk to where it goes in, then in, the way across
+		if (bestStep.swim >= 0) {
+			const SwimLink& sl = swimLinks[bestStep.swim];
+			const bool there = std::fabs(dxTo(p, sl.fromX)) <= prm.atPlace;
+			const int dir = there ? (dxTo(p, sl.toX) < 0 ? 10 : 11) : (dxTo(p, sl.fromX) < 0 ? 10 : 11);
+			if (isBlocked(p, dir) || wallAhead(p, dir))
+				return false;
+			bestStep.dir = dir;
+		}
 		// a lift ride: get to the lift, ride it if it is here, else call it
 		if (bestStep.lift >= 0) {
 			const Link& l = links[bestStep.lift];
@@ -3908,6 +4064,7 @@ class HomeostatMind : public CreatureMind {
 		c.chain = true;
 		c.food = true;
 		c.route = true;
+		c.swimLink = bestStep.swim;
 		out.push_back(c);
 		return true;
 	}
@@ -4522,6 +4679,9 @@ class HomeostatMind : public CreatureMind {
 							r.feelSum[i] += feelBase[i] / feelBaseTicks * seenTicks;
 					}
 					r.feelTicks += seenTicks;
+					// struggling for breath in deep water: it is warier of it
+					if (dm.water && dm.felt[SUFFOCATE] && dm.delta[SUFFOCATE] > 0.02f)
+						waterFeel = std::max(-1.0f, waterFeel - std::min(1.0f, w * prm.waterFeelSeen * prm.driveLearning[SUFFOCATE] / prm.watchShare) * (1.0f + waterFeel));
 					break;
 				}
 				case Demo::FALL:
@@ -4535,8 +4695,159 @@ class HomeostatMind : public CreatureMind {
 		}
 		demoSeen = board.seq;
 	}
-	bool waterAhead(const MindPerception& p, int dir) const {
+	// A plain walk come to deep water on its side stops there (walks are
+	// chosen away from water, waterAhead, but one under way walked on into
+	// the next room and off the shore; 2026-12-15), unless it means to go
+	// in (goingIn) or is on its way to a crossing it knows.
+	// On its way to where a crossing goes in, it stops there, to set off
+	// (or not) as it chooses again, rather than walk on into the water.
+	bool shoreStop(const MindPerception& p) const {
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		if (current.category >= 0 || (dir != 10 && dir != 11) || p.inWater || p.falling)
+			return false;
+		if (current.swimLink >= 0)
+			return current.swimLink != swimTrip && current.swimLink < (int)swimLinks.size() && std::fabs(dxTo(p, swimLinks[current.swimLink].fromX)) <= prm.atPlace && episodeTicks > 0;
+		return waterSide(p, dir) && !goingIn(p);
+	}
+	// deep water on that side (from dry land)
+	bool waterSide(const MindPerception& p, int dir) const {
 		return !p.inWater && ((dir == 10 && p.waterWest) || (dir == 11 && p.waterEast));
+	}
+	// (its ways on foot never lead into water: a swimmer goes in only for
+	// something there, goingIn; one at ease enough wanders in, swimsForFun.
+	// Once its routes walked swimmers off the west shore, back out and in
+	// again, and again, 2026-12-15.)
+	bool waterAhead(const MindPerception& p, int dir) const {
+		return waterSide(p, dir);
+	}
+
+	// ---- Choosing the water (swimming, phase 4) ----
+	float waterEase(const MindPerception& p) const {
+		if (p.breathesWater)
+			return 1.0f;
+		return std::clamp(p.swimSkill * (0.6f + 0.4f * waterFeel) + prm.swimBold * appliedTemperament[0], 0.0f, 1.0f);
+	}
+	// it will go into deep water now (dive: and under it)
+	bool willSwim(const MindPerception& p, bool dive = false, float least = -1) const {
+		if (p.breathesWater)
+			return true;
+		if (p.stage < child || p.asleep || p.carried || p.riding)
+			return false;
+		if (std::max(p.drives[TIRED], p.drives[SLEEPY]) >= prm.swimTired * 255.0f)
+			return false;
+		return waterEase(p) >= (least >= 0 ? least : prm.swimWill) && (!dive || p.diveSkill >= prm.swimDiveWill);
+	}
+	bool swimsForFun(const MindPerception& p) const {
+		return willSwim(p, false, prm.swimForFun);
+	}
+	// it means to go into the water now: what it is going for lies in the
+	// water or past its edge (and it will swim, and dive if it lies under),
+	// or it wanders in, at ease enough to swim for its own sake
+	bool goingIn(const MindPerception& p) const {
+		if (!inEpisode || p.inWater)
+			return false;
+		if (current.swimLink >= 0 && current.swimLink == swimTrip)
+			return willSwim(p); // (a crossing it knows)
+		// (the thing itself, or one of its kind: the engine picks which)
+		if (episodeAgent || current.category >= 0) {
+			for (auto& v : p.visible)
+				if (episodeAgent ? v.agent == episodeAgent : v.category == current.category)
+					return (v.wet || v.swimReach) && willSwim(p, v.under);
+			return false;
+		}
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		return current.category < 0 && (dir == 10 || dir == 11) && waterSide(p, dir) && swimsForFun(p);
+	}
+	// in the water, swimming on the way it walks: across a crossing it
+	// knows, or, at ease enough, for the swim (the engine then crosses if it
+	// sees a way out that side, or knows one: swimToX)
+	bool stayingIn(const MindPerception& p) const {
+		if (!inEpisode || !p.swimming || current.category >= 0)
+			return false;
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		return (dir == 10 || dir == 11) && (swimTrip >= 0 || swimsForFun(p));
+	}
+	// A way across deep water: its own swim from dry land to land far
+	// enough along (learnWater), or another's it watched (seenSwims; owner,
+	// 2026-12-15: learning crossings by watching). Only a creature that will
+	// swim uses one (addRouteToFood); one seen counts as untried.
+	void learnSwimLink(const MindPerception& p, float fx, float fy, float tx, float ty, bool seen) {
+		if (std::fabs(tx - fx) < prm.swimLinkMin)
+			return;
+		for (auto& sl : swimLinks)
+			if (std::fabs(sl.fromX - fx) < prm.cellWidth && std::fabs(sl.fromY - fy) < prm.sameLevel && std::fabs(sl.toX - tx) < prm.cellWidth && std::fabs(sl.toY - ty) < prm.sameLevel) {
+				if (!seen)
+					sl.uses++;
+				return;
+			}
+		if (swimLinks.size() >= prm.swimLinkMax) {
+			auto least = std::min_element(swimLinks.begin(), swimLinks.end(), [](const SwimLink& a, const SwimLink& b) { return a.uses - a.fails < b.uses - b.fails; });
+			const int at = (int)(least - swimLinks.begin());
+			if (swimTrip == at)
+				swimTrip = -1;
+			else if (swimTrip > at)
+				swimTrip--;
+			swimLinks.erase(least);
+		}
+		swimLinks.push_back({fx, fy, tx, ty, seen ? 0 : 1, 0});
+		MIND_LOG("[homeostat] creature {} t{}: learned a way across the water{}: from {:.0f},{:.0f} to {:.0f},{:.0f}\n", p.creatureId, p.tick, seen ? " by watching" : "", fx, fy, tx, ty);
+		if (devenv("OPENC2E_WATCH_SWIM"))
+			fmt::print("* WATCH SWIM creature {} learned a crossing{} from {:.0f},{:.0f} to {:.0f},{:.0f}\n", p.creatureId, seen ? " by watching" : "", fx, fy, tx, ty);
+	}
+	// how a swim went, as it ends: a good one (its breath never low) eases it
+	// in the water, more for a longer one; a bad one (its breath ran low:
+	// sinking, lost, caught under) sets it against the water, the more the
+	// lower its breath fell
+	void learnWater(const MindPerception& p) {
+		if (p.breathesWater)
+			return;
+		if (!p.swimming && !p.inWater && !p.carried && !p.riding && !p.falling) {
+			swimDryX = p.x, swimDryY = p.y;
+			swimDryTick = p.tick;
+		}
+		// a crossing set off on that never got it into the water
+		if (swimTrip >= 0 && !swimNow && !p.inWater && current.swimLink != swimTrip && p.tick > swimTripFrom + 20)
+			swimTrip = -1;
+		if (p.swimming) {
+			if (!swimNow) {
+				swimNow = true;
+				swimLowBreath = 1.0f;
+				swimFrom = p.tick;
+				swimInFromLand = p.tick <= swimDryTick + 6;
+				swimInX = swimDryX, swimInY = swimDryY;
+			}
+			swimLowBreath = std::min(swimLowBreath, p.breath);
+			return;
+		}
+		if (!swimNow)
+			return;
+		swimNow = false;
+		swims++;
+		// out on dry land far enough along: a way across
+		if (swimInFromLand && !p.inWater && !p.carried && !p.riding)
+			learnSwimLink(p, swimInX, swimInY, p.x, p.y, false);
+		if (swimTrip >= 0 && swimTrip < (int)swimLinks.size()) {
+			SwimLink& sl = swimLinks[swimTrip];
+			const bool there = std::fabs(dxTo(p, sl.toX)) < prm.cellWidth && std::fabs(p.y - sl.toY) < prm.sameLevel;
+			(there ? sl.uses : sl.fails)++;
+			MIND_LOG("[homeostat] creature {} t{}: {} across the water at {:.0f},{:.0f} (for {:.0f},{:.0f})\n", p.creatureId, p.tick, there ? "got" : "did not get", p.x, p.y, sl.toX, sl.toY);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING {} at {:.0f},{:.0f} (for {:.0f},{:.0f})\n", p.creatureId, there ? "made" : "missed, out", p.x, p.y, sl.toX, sl.toY);
+		}
+		swimTrip = -1;
+		float rate = prm.waterFeelRate * prm.driveLearning[SUFFOCATE], to = 0;
+		if (swimLowBreath >= prm.waterFeelGood) {
+			to = 1.0f;
+			rate *= std::min(1.0f, (float)(p.tick - swimFrom) / prm.waterFeelTicks);
+		} else if (swimLowBreath < prm.waterFeelBad) {
+			to = -1.0f;
+			rate *= 1.0f + (prm.waterFeelBad - swimLowBreath) / prm.waterFeelBad;
+		} else
+			rate *= 0.5f; // (a close thing: back toward neither)
+		const float was = waterFeel;
+		waterFeel = std::clamp(waterFeel + std::clamp(rate, 0.0f, 1.0f) * (to - waterFeel), -1.0f, 1.0f);
+		MIND_LOG("[homeostat] creature {} t{}: out of deep water after {} ticks, breath fell to {:.2f}: feels {:.2f} about it (was {:.2f}), ease {:.2f}\n", p.creatureId, p.tick,
+			p.tick - swimFrom, swimLowBreath, waterFeel, was, waterEase(p));
 	}
 	bool wallAhead(const MindPerception& p, int dir) const {
 		return (dir == 10 && p.wallWest) || (dir == 11 && p.wallEast);
@@ -4641,13 +4952,32 @@ class HomeostatMind : public CreatureMind {
 			return;
 		Expectation clear;
 		clear.delta[SUFFOCATE] = -d[SUFFOCATE];
-		float worth = predictedRelief(d, D, clear) + prm.escapeUrgency + prm.escapeBreathUrgency * (1.0f - p.breath) * (1.0f - p.breath);
+		// (at the surface, breathing, a swimmer at ease there is in no hurry)
+		const float urgency = prm.escapeUrgency * (p.swimming && p.breath >= 0.95f ? 1.0f - prm.swimEscapeEase * waterEase(p) : 1.0f);
+		float worth = predictedRelief(d, D, clear) + urgency + prm.escapeBreathUrgency * (1.0f - p.breath) * (1.0f - p.breath);
 		auto mark = [&](size_t from) {
 			for (size_t i = from; i < out.size(); i++) {
 				out[i].escape = true;
 				out[i].chain = true; // no drive learning from the steps themselves
 			}
 		};
+		// across the water, by a crossing it knows: on toward the far side
+		// while its breath and strength last
+		if (swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.swimming) {
+			const SwimLink& sl = swimLinks[swimTrip];
+			if (p.breath >= prm.swimTripBreath && p.tick < swimTripFrom + prm.swimTripTicks) {
+				Candidate c{-1, dxTo(p, sl.toX) < 0 ? 10 : 11, 0, worth, 0, worth};
+				c.swimLink = swimTrip;
+				out.push_back(c);
+				mark(out.size() - 1);
+				return;
+			}
+			MIND_LOG("[homeostat] creature {} t{}: gives up crossing the water (breath {:.2f}, {} ticks); out the nearest way\n", p.creatureId, p.tick, p.breath, p.tick - swimTripFrom);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING given up (breath {:.2f}, {} ticks)\n", p.creatureId, p.breath, p.tick - swimTripFrom);
+			swimLinks[swimTrip].fails++;
+			swimTrip = -1;
+		}
 		auto tried = [&](const AgentRef& a) {
 			for (auto& t : triedDevices)
 				if (t.first && t.first == a && p.tick < t.second + prm.triedFor)
@@ -5404,7 +5734,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		};
 		for (auto& n : p.roomsNear) {
-			if ((n.side != 10 && n.side != 11) || (n.water && !p.inWater))
+			if ((n.side != 10 && n.side != 11) || (n.water && !p.inWater && !swimsForFun(p)))
 				continue;
 			auto r = rooms.find(n.id);
 			if (r != rooms.end())
@@ -6513,7 +6843,7 @@ class HomeostatMind : public CreatureMind {
 				// stood at the pond's edge for about two minutes reaching for
 				// food floating in it, three tries for each kind it saw)
 				bool pastWater = false;
-				if (episodeAgent && !p.inWater && !p.breathesWater)
+				if (episodeAgent && !p.inWater && !p.breathesWater && !willSwim(p))
 					for (auto& v : p.visible)
 						if (v.agent == episodeAgent) {
 							float dx = dxTo(p, v.x);

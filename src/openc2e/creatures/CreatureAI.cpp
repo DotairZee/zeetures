@@ -1305,6 +1305,57 @@ void oldCreature::watchRide() {
 	}
 }
 
+// Its own swim across deep water, as others see it (owner, 2026-12-15:
+// creatures learn ways across water by watching): at going in from dry land
+// (walked or stepped in, not carried or dropped in), who has it in sight,
+// awake, on dry land and within 150 px up or down; at climbing out onto
+// land at least 150 px along from where it went in (not into a vehicle,
+// nor lifted out), each of them learns the crossing (their next mind tick:
+// seenSwims), as its own swims teach it (HomeostatMind::learnSwimLink).
+void oldCreature::watchSwim() {
+	auto* sk = dynamic_cast<SkeletalCreature*>(parentagent);
+	if (!sk)
+		return;
+	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	if (!sk->swimming()) {
+		if (swimWatch.on) {
+			swimWatch.on = false;
+			int n = 0;
+			if (swimWatch.from && isAlive() && !parentagent->invehicle && !parentagent->carriedby && std::fabs(cx - swimWatch.fromX) >= 150.0f)
+				for (auto& w : swimWatch.watchers)
+					if (auto* ca = w ? dynamic_cast<CreatureAgent*>(w.get()) : nullptr)
+						if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->isAlive())
+							oc->seenSwims.push_back({swimWatch.fromX, swimWatch.fromY, cx, cy}), n++;
+			if (n && devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM t{} unid {} SEEN crossing from {:.0f},{:.0f} to {:.0f},{:.0f}; {} watched\n", world.tickcount, parentagent->getUNID(), swimWatch.fromX, swimWatch.fromY, cx, cy, n);
+			swimWatch.watchers.clear();
+		}
+		if (!parentagent->carriedby && !parentagent->invehicle && !parentagent->falling) {
+			swimWatch.dryX = cx, swimWatch.dryY = cy;
+			swimWatch.dryTick = world.tickcount;
+		}
+		return;
+	}
+	if (swimWatch.on)
+		return;
+	swimWatch.on = true;
+	swimWatch.from = !(sk->carriedTick() && world.tickcount <= sk->carriedTick() + 50) && world.tickcount <= swimWatch.dryTick + 40;
+	swimWatch.fromX = swimWatch.dryX, swimWatch.fromY = swimWatch.dryY;
+	swimWatch.watchers.clear();
+	if (!swimWatch.from)
+		return;
+	for (auto& a : world.agents) {
+		auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		auto* osk = ca ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr;
+		if (!oc || oc == this || !oc->isAlive() || oc->isAsleep() || a->invehicle || a->carriedby || (osk && osk->swimming()))
+			continue;
+		if (std::fabs(a->y + a->getHeight() / 2.0f - swimWatch.fromY) > 150.0f || !oc->agentInSight(AgentRef(parentagent)))
+			continue;
+		swimWatch.watchers.push_back(a);
+	}
+}
+
 void oldCreature::endWave(const char* why) {
 	wavedAt = false;
 	waveSince = waveLast = 0;
@@ -1358,7 +1409,7 @@ MindPerception oldCreature::buildPerception() {
 	p.temperament = temperament.z;
 	static const bool noMindGenes = devenv("OPENC2E_NO_MIND_GENES") != nullptr; // (to compare: every mind gene average)
 	if (!noMindGenes)
-		p.mindGenes = mindGenes.z;
+		std::copy_n(mindGenes.z.begin(), p.mindGenes.size(), p.mindGenes.begin()); // (the mind's eight: swimming is the body's, Swimming.cpp)
 	// fearless (Lightning.h): slow to learn from pain and danger, so they
 	// walk into water, fights and grendels (owner, 2026-12-13)
 	if (Lightning::fearless(parentagent))
@@ -1416,6 +1467,27 @@ MindPerception oldCreature::buildPerception() {
 		// (2 3 4, attr 0) is run only by its two doors, which close the sea
 		// door first; a norn activating it directly drained the chamber with
 		// the doors shut (owner, 2026-11-09)
+		// in deep water, out of reach on foot: reachable by swimming if the
+		// creature is in that water already, or it would step off into
+		// water going toward it; by diving if it lies under the surface
+		// (swimming, phase 4: the mind decides whether it will). Open water
+		// only: what is under a ceiling is left alone.
+		bool wet = false, swimReach = false, under = false;
+		if (engine.version == 2 && world.map && !a->carriedby && !dynamic_cast<CreatureAgent*>(a.get())) {
+			float surface;
+			bool open;
+			if (SkeletalCreature::deepWaterAt(ax, ay, surface, open) && open) {
+				wet = true;
+				under = ay > surface + 30.0f;
+				if (!reachable) {
+					auto* sk = dynamic_cast<SkeletalCreature*>(parentagent);
+					if (sk && sk->swimming())
+						swimReach = true;
+					else if (float sx; std::shared_ptr<Room> here = senseRoom(parentagent, cx, cy, sx))
+						swimReach = here->type != 2 && walkOffEndsInWater(*here, ax > cx, std::max(1, parentagent->size));
+				}
+			}
+		}
 		bool activatable = engine.version > 2 || (a->attr & 4);
 		// another creature can always be acted on (kiss, tickle, push: the
 		// world's creature-on-creature scripts), whatever its attributes
@@ -1431,6 +1503,9 @@ MindPerception oldCreature::buildPerception() {
 		sa.y = ay;
 		sa.edible = edibleNow(a.get());
 		sa.reachable = reachable;
+		sa.wet = wet;
+		sa.swimReach = swimReach;
+		sa.under = under;
 		sa.activatable = activatable;
 		sa.carryable = engine.version > 2 || (a->attr & 1); // C2 attr 1: creatures may pick it up
 		// Food that cannot be eaten as it is now is not offered to the mind to
@@ -1607,6 +1682,8 @@ MindPerception oldCreature::buildPerception() {
 	}
 	p.seenRides.swap(seenRides);
 	seenRides.clear();
+	p.seenSwims.swap(seenSwims);
+	seenSwims.clear();
 	if (wavedAt) {
 		p.attentionOnHand = true;
 		p.heldCategory = waveCategory();
@@ -2063,6 +2140,11 @@ MindPerception oldCreature::buildPerception() {
 			// cave behind its waterfall)
 			p.breath = breathLeft();
 			p.breathesWater = breathesWater();
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
+				p.swimming = sk->swimming();
+			p.falling = parentagent->falling && !p.carried && !p.riding;
+			p.swimSkill = (swimSkill.stayUp + swimSkill.stroke + swimSkill.wayOut) / 3.0f;
+			p.diveSkill = swimSkill.under;
 			p.inWater = here->type == 2;
 			if (!p.inWater)
 				if (std::shared_ptr<Room> feet = world.map->roomAt(sx, parentagent->y + parentagent->getHeight() - 2))
@@ -2475,6 +2557,7 @@ void oldCreature::tickMind() {
 
 	updateWave();
 	watchRide();
+	watchSwim();
 	chooseAgents();
 	// waved at: the hand (or what it holds: waveFocus) is the one thing it
 	// attends to, in sight or not (it stays while the hand and it are in
@@ -2536,6 +2619,8 @@ void oldCreature::tickMind() {
 	MindOutput out = [&] { PROFILE_SCOPE("creature: mind"); return mind->tick(p); }();
 	for (auto& h : out.happened) // (Achievements.h)
 		Achievements::note(h, world.history->findMoniker(getGenome()));
+	mindIntoWater = out.intoWater;
+	mindSwimTo = out.swimToX;
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
 	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)

@@ -427,6 +427,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/SimpleAgent.cpp
 	src/openc2e/creatures/SkeletalCreature.cpp
 	src/openc2e/creatures/SmoothMovement.cpp
+	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
 	src/openc2e/SoundManager.cpp
 	src/openc2e/Vehicle.cpp
@@ -515,6 +516,9 @@ add_executable(test_openc2e
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
+	src/openc2e/tests/QuarterTurnTest.cpp
+	src/openc2e/tests/SwimPhysicsTest.cpp
+	src/openc2e/tests/MindWaterTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)
