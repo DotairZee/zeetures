@@ -126,6 +126,8 @@ bool parseCondition(const std::string& t, Condition& c) {
 		c.kind = Condition::Night;
 	else if (t == "wary") // has learned to link grendels with falling ill (Kinds.h)
 		c.kind = Condition::Wary;
+	else if (t == "amphibious") // breathes water: an amphibian (Drying.h)
+		c.kind = Condition::Amphibious;
 	else if (t == "empty") // carrying nothing
 		c.kind = Condition::Empty;
 	else if (t == "hurt") // harmed in the last few seconds

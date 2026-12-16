@@ -23,6 +23,7 @@
 
 #include "Agent.h"
 #include "Bubble.h"
+#include "SpritePart.h"
 #include "Camera.h"
 #include "PointerAgent.h"
 #include "creatures/Creature.h"
@@ -2526,6 +2527,23 @@ const std::vector<Puddle>& puddlesFor(const Places& P) {
 	return s_puddles[&P] = out;
 }
 
+bool inPuddle(Agent* a) {
+	if (engine.version != 2 || !a || !world.map || s_puddle <= 0.15f || s_frost > 0.3f) // (in a cold snap the puddles freeze)
+		return false;
+	const float cx = a->x + a->getWidth() / 2.0f, feet = a->y + a->getHeight();
+	MetaRoom* m = world.map->metaRoomAt((unsigned int)cx, (unsigned int)feet);
+	Places* P = m ? placesFor(m) : nullptr;
+	if (!P)
+		return false;
+	const float px = cx - P->mx;
+	for (const Puddle& q : puddlesFor(*P)) {
+		const float half = q.w * 0.5f * std::sqrt(s_puddle), mid = q.x0 + q.w * 0.5f;
+		if (std::fabs(px - mid) <= half && std::fabs(feet - P->my - P->s0[(int)mid]) < 10)
+			return true;
+	}
+	return false;
+}
+
 const std::vector<Puddle>& poolsFor(const Places& P) {
 	auto it = s_pools.find(&P);
 	if (it != s_pools.end())
@@ -4108,6 +4126,59 @@ void setHazeOnScreen(bool on) {
 // with the world when the view scrolls. It is multiplied by the time of
 // day's outdoor light (SkyTint), as the world under it is; speech bubbles
 // are copied back over it, clear, as the world draw leaves them.
+// A bubble picture's drawn pixels, as runs along its rows (kept for each
+// picture and frame): its clear pixels are 0 (C2's 16-bit sprites, and
+// colour 0 of 8-bit ones) or have no alpha (PNG); null if the picture's
+// format is none of those
+struct BubbleRun {
+	int x, y, w;
+};
+const std::vector<BubbleRun>* bubbleRuns(SpritePart* sp) {
+	static std::map<std::pair<const creaturesImage*, unsigned int>, std::vector<BubbleRun>> cache;
+	const std::shared_ptr<creaturesImage> pic = sp->getSprite();
+	if (!pic)
+		return nullptr;
+	const unsigned int frame = sp->getCurrentSprite();
+	const auto key = std::make_pair(pic.get(), frame);
+	if (auto it = cache.find(key); it != cache.end())
+		return &it->second;
+	const Image& im = pic->getImageForFrame(frame);
+	if (!im)
+		return nullptr;
+	auto clear = [&](int x, int y) {
+		const uint8_t* d = im.data.data();
+		switch (im.format) {
+			case if_rgb565:
+			case if_rgb555: {
+				const size_t i = (size_t(y) * im.width + x) * 2;
+				return d[i] == 0 && d[i + 1] == 0;
+			}
+			case if_index8:
+				return d[size_t(y) * im.width + x] == 0;
+			case if_rgba32:
+				return d[(size_t(y) * im.width + x) * 4 + 3] == 0;
+			default:
+				return false;
+		}
+	};
+	if (im.format != if_rgb565 && im.format != if_rgb555 && im.format != if_index8 && im.format != if_rgba32)
+		return nullptr;
+	std::vector<BubbleRun> runs;
+	for (int y = 0; y < im.height; y++)
+		for (int x = 0; x < im.width;) {
+			if (clear(x, y)) {
+				x++;
+				continue;
+			}
+			int e = x;
+			while (e < im.width && !clear(e, y))
+				e++;
+			runs.push_back({x, y, e - x});
+			x = e;
+		}
+	return &(cache[key] = std::move(runs));
+}
+
 void drawHazeOnScreen(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
 	if (engine.version != 2 || !on() || s_spell != SNOW || s_mix <= 0.02f || !window || zoom <= 0.0f)
 		return;
@@ -4163,14 +4234,25 @@ void drawHazeOnScreen(RenderTarget* window, RenderTarget* drawn, float zoom, int
 			if (slot.second)
 				window->renderCreaturesImage(*slot.second, 0, zx * TS - offX, zy * TS - offY);
 		}
-	// speech bubbles, clear: copied again from the world as drawn
+	// speech bubbles, clear: copied again from the world as drawn, only
+	// where the bubble's own picture is (its whole box was copied, and the
+	// clear corners and the space around the tail showed as a box without
+	// haze, moving with the bubble; owner's video, 2026-12-15)
 	if (drawn)
 		for (auto& ag : world.agents)
 			if (ag && !ag->isDying() && dynamic_cast<Bubble*>(ag.get())) {
 				float bx = ag->x - camx, by = ag->y - camy, bw = (float)ag->getWidth(), bh = (float)ag->getHeight();
 				if (bx + bw < 0 || by + bh < 0 || bx > drawn->getWidth() || by > drawn->getHeight())
 					continue;
-				window->blitRenderTargetPart(drawn, Rect2f(bx, by, bw, bh), Rect2f(bx * zoom, by * zoom, bw * zoom, bh * zoom));
+				auto* sp = dynamic_cast<SpritePart*>(static_cast<CompoundAgent*>(ag.get())->part(0));
+				const std::vector<BubbleRun>* runs = sp ? bubbleRuns(sp) : nullptr;
+				if (!runs) {
+					window->blitRenderTargetPart(drawn, Rect2f(bx, by, bw, bh), Rect2f(bx * zoom, by * zoom, bw * zoom, bh * zoom));
+					continue;
+				}
+				const float px = bx + sp->x, py = by + sp->y;
+				for (const BubbleRun& r : *runs)
+					window->blitRenderTargetPart(drawn, Rect2f(px + r.x, py + r.y, (float)r.w, 1.0f), Rect2f((px + r.x) * zoom, (py + r.y) * zoom, r.w * zoom, zoom));
 			}
 }
 

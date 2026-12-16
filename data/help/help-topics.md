@@ -523,6 +523,17 @@ Every creature has seventeen needs, made by their own chemistry: pain, pleasure 
 
 See a creature's needs as their body makes them in the [[Health Kit]] (Drives), and as their mind feels them in the [[Mind Kit]] (Feelings). The season and their life stage change some of them.
 
+### Amphibians and water
+
+Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), and any creature given the water-breather gift by lightning. They never drown, but out of the water they slowly dry out, and their want of air rises as they do. (Thanks to Caitlin for the idea.)
+
+- **Once a day, back to the water.** A full game day on land (half an hour at normal speed) dries them out completely.
+- **Getting wet again.** A pond, the sea, or a flash flood makes them wet again at once, and so does standing in the rain. A drink from a water fountain or pump helps a quarter of the way, and standing in a rain puddle helps a little at a time.
+- **They smell the water.** Ponds, seas and standing floods give off a scent of water, and a drying amphibian follows it, the drier the more urgently.
+- **Dried out, they faint.** Carry them to water and they come round; left dry for five minutes, they die of drying out.
+
+The [[Observation Kit]] names an amphibian's ailment "drying out" once their want of air is high.
+
 ### Fear and comfort
 
 Fear comes with hurts, frights, strangers, and others they have learned to fear. It fades by itself in time, and faster:
@@ -629,7 +640,7 @@ A creature ages as their Life chemical runs down. The organ called **Time's arro
 
 ### Death
 
-Creatures die of old age, starvation, illness, poison, drowning, or an organ failing. The life log and the gravestone give the cause. A dead body lies for a while and then floats away. The creature's genes are kept, so the creature can still be a parent: see the [[Breeder's Kit]]'s Insemination page. See also the [[Graveyard Kit]].
+Creatures die of old age, starvation, illness, poison, drowning (or, for amphibians, drying out), or an organ failing. The life log and the gravestone give the cause. A dead body lies for a while and then floats away. The creature's genes are kept, so the creature can still be a parent: see the [[Breeder's Kit]]'s Insemination page. See also the [[Graveyard Kit]].
 
 ## How the brain grows
 
@@ -1061,7 +1072,7 @@ The rules are in the plain-text file pheromones.txt. Its own notes explain every
 
 Creatures learn each lift, boat, and teleporter by riding it, and remember where it goes. Click a call button to send for one, and click the lift or boat itself to set it off.
 
-- **The submarine** can be called to any of its three docks with the button there, and takes swimmers aboard as it passes.
+- **The submarine** can be called to any of its three docks with the button there.
 - **The flying fox,** a basket on a rope, runs between the deck west of the stone arch and the desert lift's scaffold.
 - **The glass tube** from the domed lab to the gene lab is walked.
 - **The lab lift,** a glass pod in the domed lab's shaft, stops at three floors.
@@ -1069,7 +1080,7 @@ Creatures learn each lift, boat, and teleporter by riding it, and remember where
 
 ### Ways out of the sea
 
-Swimmers drown if they cannot get out, so there are ways out everywhere. The submarine picks them up; jump pads on the sea bed throw them in an arc onto the nearest shore; the west sea's airlock draws in everyone near it and lets them out in a pool; the east sea's airlock works by itself when someone is in it; and a boat moored at the end of a dock catches those who step off it.
+Creatures swim, and learn to swim better, so most find their own way out: to a beach, or up onto a ledge or a dock. The west sea's airlock is a door between the sea bed and the incubator pool: a creature at either door can press it to go through, or press a door with the hand to send the creature nearest it through. The east sea's airlock works by itself when someone is in it, the jump pad on the east sea bed throws swimmers onto the nearest shore, and a boat moored at the end of a dock catches those who step off it.
 
 ### Worth finding
 
@@ -1430,7 +1441,7 @@ What any object does to creatures, read from its own scripts. Click **Choose an 
 
 ## Achievements Kit
 
-A hundred things to do and to see, from a first hatching to a dynasty twenty generations deep, in ten kinds: care, breeding, life, words, places, ecology, kits, grendels and ettins, rare happenings, and the long haul. Open it from the medal on the Special toolbar, or Tools > Achievements Kit.
+More than a hundred things to do and to see, from a first hatching to a dynasty twenty generations deep, in ten kinds: care, breeding, life, words, places, ecology, kits, grendels and ettins, rare happenings, and the long haul. Open it from the medal on the Special toolbar, or Tools > Achievements Kit.
 
 ### This world
 

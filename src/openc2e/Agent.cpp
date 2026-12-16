@@ -338,6 +338,7 @@ std::shared_ptr<script> Agent::findScript(unsigned short event) {
 #include "creatures/CreatureAgent.h"
 #include "creatures/Disease.h"
 #include "creatures/MealWatch.h"
+#include "creatures/Drying.h"
 bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosValue two) {
 	static const bool watcheat = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 	if (watcheat && event == 12 && engine.version == 2 && family == 2)
@@ -378,6 +379,10 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 		if (!anything)
 			return false;
 	}
+	// a creature drinking from a water fountain or pump: an amphibian is a
+	// little less dry for it (Drying.h)
+	if (engine.version == 2 && (event == 1 || event == 2 || event == 12) && family == 2 && genus == 7 && (species == 1 || species == 2) && dynamic_cast<CreatureAgent*>(from))
+		Drying::drank(from);
 
 	switch (event) {
 		case 0: // deactivate

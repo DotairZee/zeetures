@@ -376,7 +376,7 @@ static void DetailsPage() {
 				if (on)
 					now += (now.empty() ? "" : ", ") + std::string(word), nowN += weight;
 			};
-			ail(c->getDrive(14) >= 51, "drowning", 4);
+			ail(c->getDrive(14) >= 51, c->breathesWater() ? "drying out" : "drowning", 4); // (an amphibian on land: Drying.h)
 			ail(c->getDrive(2) >= 254, "starvation", 3);
 			ail(c->getDrive(15) >= 254, "dehydrated", 3);
 			if (!mon.empty() && !Disease::strains().empty()) {

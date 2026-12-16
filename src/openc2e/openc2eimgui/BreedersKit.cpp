@@ -1876,6 +1876,9 @@ void BreedsPage() {
 			ImGui::TextDisabled("From %s", b->source.c_str());
 		if (const char* by = b->imported ? PackCredit(b->source) : nullptr)
 			ImGui::TextWrapped("By %s", by);
+		// amphibians dry out on land (Drying.h; Caitlin's idea, 2026-12-15)
+		if (b->imported && to_ascii_lowercase(b->source).find("frog") != std::string::npos)
+			KitNote("Amphibious: they breathe water, and dry out on land. Once a day they must get back to the water (a pond, the sea, a flood or the rain), or they faint and then die. A drink from a fountain and rain puddles help a little.");
 		if (b->kind >= 0 && b->kind != b->species)
 			KitNote("Its pictures are filed in the %s set (slot %s): the pack's authors put them there.", BreedSpeciesName(b->species),
 				breedSlotName(b->slot).c_str());

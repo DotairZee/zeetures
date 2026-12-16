@@ -327,6 +327,12 @@ class oldCreature : public Creature {
 	MindGenes mindGenes;
 	// how well it swims, learned (SwimPhysics.h, Swimming.cpp); saved
 	SwimPhysics::Skill swimSkill;
+	// Amphibians dry out (Drying.h): how dry it is (0 wet .. 1 dried out),
+	// and, fainted from it, how long it has lain dried out (saved)
+	float dryness = 0.0f;
+	unsigned int driedOutTicks = 0;
+	bool driedOut = false;
+	float drynessShown = -1.0f; // (its Suffocation follows it down as it is wetted; not saved)
 	// its mind will go into deep water now (swimming, phase 4): walking up
 	// to something, it steps off the edge into it (SkeletalCreature), and
 	// in the water it swims on the way it walks (Swimming.cpp)
@@ -623,6 +629,7 @@ class c2Creature : public oldCreature {
 
   protected:
 	void updateUnderwater();
+	void updateDrying(); // (Drying.h)
 	unsigned char gaitloci[16];
 	unsigned char drives[17];
 	unsigned char mutationchance, mutationdegree;

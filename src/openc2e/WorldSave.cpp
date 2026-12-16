@@ -752,6 +752,8 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 		out << fmt::format("swim-exit {:.0f} {:.0f}\n", e.x, e.y);
 	if (c->toyComforts > 0)
 		out << "toy-comforts " << c->toyComforts << "\n"; // (Comfort.h)
+	if (c->dryness > 0 || c->driedOutTicks > 0)
+		out << fmt::format("drying {:.5f} {}\n", c->dryness, c->driedOutTicks); // (an amphibian: Drying.h)
 	if (c->imprintedOnHand)
 		out << "imprinted 1\n"; // (oldCreature::imprintedOnHand)
 	if (c->fertilityOverride >= 0)
@@ -1093,6 +1095,8 @@ struct SavedCreature {
 	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0, swimUnder = 0; // SwimPhysics::Skill (none: never swum; diving, the fourth, came later)
 	std::vector<std::pair<float, float>> swimExits;
 	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
+	float dryness = 0; // an amphibian's dryness, 0-1 (Drying.h)
+	unsigned int driedOutTicks = 0;
 	bool imprinted = false; // imprinted on the hand as a baby (oldCreature::imprintedOnHand)
 	int fertility = -1; // the owner's setting: -1 the world's, 0 fertile, 1 infertile
 	float x = 0, y = 0;
@@ -1255,6 +1259,9 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		if ((int)c->swimSkill.exits.size() < SwimPhysics::MOST_EXITS)
 			c->swimSkill.exits.push_back({ex, ey});
 	c->toyComforts = s.toyComforts;
+	c->dryness = std::clamp(s.dryness, 0.0f, 1.0f);
+	c->driedOutTicks = s.driedOutTicks;
+	c->driedOut = false; // (fainted again at once if still dried out)
 	c->imprintedOnHand = s.imprinted;
 	c->fertilityOverride = s.fertility;
 	for (auto& line : s.bonds) {
@@ -1573,6 +1580,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 	}
 	else if (key == "toy-comforts")
 		l >> c->toyComforts;
+	else if (key == "drying")
+		l >> c->dryness >> c->driedOutTicks;
 	else if (key == "imprinted")
 		l >> c->imprinted;
 	else if (key == "fertility")
@@ -2094,6 +2103,8 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.lifespanScale = fmt::format("{:.3f}", c->lifespanScale);
 		s.mindGenes = MindGeneSet::toLine(c->mindGenes);
 		s.toyComforts = c->toyComforts;
+		s.dryness = c->dryness;
+		s.driedOutTicks = c->driedOutTicks;
 		s.imprinted = c->imprintedOnHand;
 		s.fertility = c->fertilityOverride;
 		std::shared_ptr<genomeFile> genome = c->getGenome();

@@ -261,7 +261,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		int frame = 0;
 		float pitch = 0;
 	} swim;
-	void setSwimPose(bool surface, int frame, float pitch, bool east);
+	void setSwimPose(bool surface, int frame, float pitch, bool east, int climbPose = 0); // (climbPose: one of the climbing-out poses, Swimming.cpp)
+	bool climbTick(); // one tick of climbing out (water.climb >= 0)
+	void startClimb(float ledge, float front, float dir, float surface); // climbing out onto the floor at `ledge` from the water's edge at `front`
+	bool amphibianHopOut(); // an amphibian walking the bed against a wall with a ledge above the water: hopping out
+	int climbShotFrame = 0, climbShotsLeft = 0; // (developer aid: OPENC2E_SHOT_CLIMBS)
+	unsigned int hopWalledSeen = 0; // (walledCount when amphibianHopOut last looked)
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
 	// floats, its head above the surface, and paddles (to the nearest way
 	// out unless its mind has it going for something), climbs out onto a
@@ -288,6 +293,13 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		// of its body), and the floor and x it stands on at the end
 		int climb = -1;
 		float fromX = 0, fromY = 0, toX = 0, toY = 0, floorY = 0, standX = 0;
+		// how (owner, 2026-12-15: the glide was "smooth and weird"): 0 the
+		// glide, 1 hopping out (amphibians: after `riseTicks` kicking up to
+		// the surface from the bed), 2 hauling out (grab, pull, knee; a weak
+		// swimmer may slip back); not trying again before `climbAgain`
+		int climbStyle = 0, riseTicks = 0;
+		bool slips = false;
+		unsigned int climbAgain = 0;
 		// under water (diving, phase 2): its pitch (degrees, nose down +),
 		// whether it is making for air (its breath says so: until it has
 		// breathed again), and ticks under this time

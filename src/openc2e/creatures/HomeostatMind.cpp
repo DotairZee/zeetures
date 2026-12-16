@@ -408,6 +408,21 @@ struct Params {
 	// reachable food is in view, walk or ride toward stronger smell. Valued
 	// as this share of the relief eating smelled food is expected to bring.
 	float scentFollowShare = 0.5f;
+	// Amphibians drying out (Drying.h; Caitlin's idea, 2026-12-15): following
+	// the water's scent is worth this times its dryness squared on top, as a
+	// drowning creature's escape is worth more than its want of air alone,
+	// so a frog half dry heads for the water and one nearly dried out drops
+	// almost anything for it
+	std::string dryingScent = "water";
+	float dryingUrgency = 0.5f;
+	// and a planned trip to the water (addDryingTrip), from this dryness,
+	// worth dryingTripWant times its dryness squared: the scent alone is too
+	// faint far from the water to lead a frog back in time (a game day's
+	// test, 2026-12-15: 22 of 42 frogs died of it)
+	float dryingTripFrom = 0.35f;
+	float dryingTripWant = 0.9f;
+	float dryingAwake = 0.5f; // (dryingAwake)
+	unsigned int dryingTripKeep = 2000; // (addDryingTrip)
 	float scentStronger = 1.1f; // a side must smell this much stronger than here
 	float scentFloorStep = 300.0f; // how far up or down a floor change aims
 	// Scents with behaviour rules (pheromones.txt): an urge tied to a drive
@@ -1820,7 +1835,7 @@ class HomeostatMind : public CreatureMind {
 		// hunger, water, or a place or need that has just woken it keep it
 		// from dropping off where it stands, as they keep it from choosing
 		// sleep (it dropped off and was woken again every second or so)
-		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || bedtimeHungry(d) || (p.inWater && !p.breathesWater);
+		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || bedtimeHungry(d) || (p.inWater && !p.breathesWater) || dryingAwake(p);
 
 		// Dropped off where it stood: a very sleepy body's own reflex (event
 		// 69, which interrupts whatever it was doing). It is a sleep like any
@@ -2053,7 +2068,7 @@ class HomeostatMind : public CreatureMind {
 
 		// Choose the next action.
 		std::vector<Candidate> candidates = evaluate(p, d, D);
-		if (p.tick < noSleepUntil || badSleepAt(p) || (p.inWater && !p.breathesWater) || starvingAwake(d) || bedtimeHungry(d)) // (never sleep in water, unless it breathes it)
+		if (p.tick < noSleepUntil || badSleepAt(p) || (p.inWater && !p.breathesWater) || starvingAwake(d) || bedtimeHungry(d) || dryingAwake(p)) // (never sleep in water, unless it breathes it)
 			candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
 								 [&](const Candidate& c) { return c.category < 0 && c.decision == prm.sleepDecision; }),
 				candidates.end());
@@ -5358,6 +5373,31 @@ class HomeostatMind : public CreatureMind {
 	// travelHalf pixels, and the stronger the need (`need`, 0-1) the more
 	// patient the creature (a straight per-pixel cost made any mate across
 	// the world worth less than nothing).
+	// Amphibians drying out (Drying.h): back to the water, by a planned
+	// route, to the nearest water it can get into (the engine's
+	// Drying::nearestWater), walking off the shore into it (addGoTo lets this
+	// trip in). The water chosen is kept for the trip (dryingTripKeep ticks):
+	// chosen afresh on each floor, a lift's two stops can each have another
+	// nearest, and it rode up and down between them (2026-12-15).
+	float dryTripX = -1, dryTripY = -1;
+	unsigned int dryTripAt = 0;
+	void addDryingTrip(const MindPerception& p, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (!p.breathesWater || p.inWater || p.dryness < prm.dryingTripFrom) {
+			dryTripX = -1;
+			return;
+		}
+		if (p.carried || p.riding)
+			return;
+		if (dryTripX < 0 || p.tick >= dryTripAt + prm.dryingTripKeep) {
+			if (p.waterX < 0)
+				return;
+			dryTripX = p.waterX;
+			dryTripY = p.waterY;
+			dryTripAt = p.tick;
+		}
+		addGoTo(p, prm.dryingTripWant * p.dryness * p.dryness, dryTripX, dryTripY, "water", canWest, canEast, out, p.dryness);
+	}
+
 	void addGoTo(const MindPerception& p, float want, float x, float y, const std::string& why, bool canWest, bool canEast, std::vector<Candidate>& out, float need = 0.0f) {
 		if (want < prm.seekMinWant)
 			return;
@@ -5367,7 +5407,8 @@ class HomeostatMind : public CreatureMind {
 			if (std::fabs(dx) < prm.seekArrived)
 				return;
 			int decision = dx < 0 ? 10 : 11;
-			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision) || waterAhead(p, decision) || wallAhead(p, decision) ||
+			const bool intoWater = why == "water" && p.breathesWater; // (a drying amphibian's trip: in it goes)
+			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision) || (waterAhead(p, decision) && !intoWater) || wallAhead(p, decision) ||
 				cliffAhead(p, decision, y))
 				return;
 			Candidate c{-1, decision, std::fabs(dx), want, 0, 0};
@@ -5973,6 +6014,7 @@ class HomeostatMind : public CreatureMind {
 		addFoodSeek(p, d, D, canWest, canEast, out);
 		addScentFollow(p, d, D, canWest, canEast, out);
 		addScentUrges(p, d, D, canWest, canEast, out);
+		addDryingTrip(p, canWest, canEast, out);
 		addShare(p, d, canWest, canEast, out);
 		addDefend(p, d, out);
 		addCompanion(p, d, D, canWest, canEast, out);
@@ -6259,6 +6301,8 @@ class HomeostatMind : public CreatureMind {
 				want = predictedRelief(d, D, typical) * prm.scentFollowShare;
 			} else
 				want = u.weight * prm.pheromoneWantScale;
+			if (u.scent == prm.dryingScent && p.breathesWater && !u.avoid)
+				want += prm.dryingUrgency * p.dryness * p.dryness;
 			// a tend urge with no drive of its own is for when nothing is
 			// pressing: it shrinks as the creature's most pressing need grows
 			if (u.tend && u.drive < 0) {
@@ -7175,9 +7219,32 @@ class HomeostatMind : public CreatureMind {
 			changes.empty() ? " (no drive change)" : changes, effects.empty() ? " nothing" : effects, feltText.empty() ? " nothing" : feltText, D, valence);
 	}
 
+	unsigned int dryWatchTick = 0; // (OPENC2E_WATCH_DRYING, below)
+	// an amphibian more than half dry, out of the water, stays awake to get
+	// back to it (Drying.h); in the water it sleeps as it likes
+	bool dryingAwake(const MindPerception& p) const {
+		return p.breathesWater && !p.inWater && p.dryness >= prm.dryingAwake;
+	}
 	void logChoice(const MindPerception& p, const Candidate& choice, const std::vector<Candidate>& candidates, float D) {
 		// developer aid: OPENC2E_WATCH_CANDS (1, or a creature id) prints every
 		// candidate of each choice, with the walls and blocked ways sensed
+		// (OPENC2E_WATCH_DRYING: an amphibian over half dry, its three best
+		// choices and the urge it went with, every 200 ticks; Drying.h)
+		static const bool watchDrying = devenv("OPENC2E_WATCH_DRYING") != nullptr;
+		if (watchDrying && p.breathesWater && p.dryness > 0.5f && p.tick >= dryWatchTick + 200) {
+			dryWatchTick = p.tick;
+			std::vector<Candidate> best = candidates;
+			std::sort(best.begin(), best.end(), [](const Candidate& a, const Candidate& b) { return a.score > b.score; });
+			std::string top;
+			for (size_t i = 0; i < best.size() && i < 3; i++)
+				top += fmt::format(" {}{}{}@{}={:+.3f}", best[i].urge.empty() ? "" : best[i].urge + ":", best[i].place.empty() ? "" : "place:" + best[i].place + ":", actionName(best[i].decision), best[i].category, best[i].score);
+			std::string water = "none";
+			for (auto& u : p.scentUrges)
+				if (u.scent == prm.dryingScent)
+					water = fmt::format("here {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f}", u.here, u.west, u.east, u.up, u.down);
+			fmt::print("[drying] creature {} t{} dry {:.2f} at {:.0f},{:.0f}: chose {}{}{} | top{} | water {} | to {:.0f},{:.0f}\n", p.creatureId, p.tick, p.dryness, p.x, p.y,
+				choice.urge.empty() ? "" : choice.urge + ":", choice.place.empty() ? "" : "place:" + choice.place + ":", actionName(choice.decision), top, water, p.waterX, p.waterY);
+		}
 		static const char* watchCands = devenv("OPENC2E_WATCH_CANDS");
 		const bool watch = watchCands && (std::string(watchCands) == "1" || std::to_string(p.creatureId) == watchCands);
 		if (!mindLogOn() && !watch)

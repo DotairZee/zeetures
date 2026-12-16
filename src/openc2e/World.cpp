@@ -28,6 +28,7 @@
 #include "CallButton.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Achievements.h"
+#include "creatures/Drying.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include "creatures/Lightning.h"
@@ -497,6 +498,10 @@ void World::tick() {
 				season = 0;
 				year++;
 			}
+			// developer aid: OPENC2E_WATCH_CALENDAR prints each step of the clock
+			static const bool watchCalendar = devenv("OPENC2E_WATCH_CALENDAR") != nullptr;
+			if (watchCalendar)
+				fmt::print("* CALENDAR t{} part {} day {} season {} year {}\n", worldtickcount, timeofday, dayofseason + 1, season, year);
 		}
 	}
 
@@ -524,6 +529,7 @@ void World::tick() {
 		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
+		Drying::tickWorld(); // (the water's scent, for amphibians drying out)
 		BrainOrgan::tick();
 		Kinds::tick(); // (grendels' and ettins' roles)
 		tickBreathBubbles();

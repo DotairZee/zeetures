@@ -36,6 +36,9 @@
 #include "PointerAgent.h"
 #include "common/Random.h"
 #include "Room.h"
+#include "creatures/Achievements.h"
+#include "Weather.h"
+#include "creatures/Drying.h"
 #include "SkeletalCreature.h"
 #include "MetaRoom.h"
 #include "Lift.h"
@@ -867,6 +870,7 @@ void c2Creature::tick() {
 		}
 	}
 	updateUnderwater();
+	updateDrying();
 	if (dunk && dunked == parentagent && world.tickcount % 100 == 0) {
 		float headx = parentagent->x + parentagent->getWidth() / 2.0f, heady = parentagent->y + 10.0f;
 		std::shared_ptr<Room> feet;
@@ -1692,6 +1696,91 @@ void c2Creature::setUnconscious(bool u) {
 #endif
 }
 
+// Amphibians dry out (Drying.h): out of the water a creature that breathes
+// it grows drier over a game day, its Suffocation rising with it; water,
+// rain, drinks and puddles wet it again. Dried out, it faints, and left so
+// it dies.
+void c2Creature::updateDrying() {
+#ifndef _CREATURE_STANDALONE
+	if (!alive || !parentagent || engine.version != 2)
+		return;
+	Drying::noteWalked(parentagent);
+	if (!breathesWater()) {
+		dryness = 0; // (the lightning's gift, worn off)
+		driedOut = false;
+		return;
+	}
+	// developer aids: OPENC2E_TEST_DRYING=N dries amphibians N times as fast
+	// (0.5: half as fast; above 1 the dried out also die N times as soon); OPENC2E_WATCH_DRYING=N
+	// prints each amphibian's dryness every N ticks
+	static const float fast = devenv("OPENC2E_TEST_DRYING") ? std::max(0.1f, (float)atof(devenv("OPENC2E_TEST_DRYING"))) : 1.0f;
+	static const int watchDrying = devenv("OPENC2E_WATCH_DRYING") ? atoi(devenv("OPENC2E_WATCH_DRYING")) : 0;
+	const int wet = Drying::wetting(parentagent);
+	// (achievement: half dry or more, it reached the water on their own feet)
+	if (wet == 2 && dryness >= 0.5f && !driedOut && !parentagent->carriedby && Drying::inWater(parentagent))
+		Achievements::note("back_to_the_water", world.history->findMoniker(genome));
+	if (wet == 2)
+		dryness = 0;
+	else if (wet == 1)
+		dryness = std::max(0.0f, dryness - 1.0f / Drying::PUDDLE_TICKS);
+	else
+		dryness = std::min(1.0f, dryness + fast / Drying::DAY_TICKS);
+	if (watchDrying > 0 && world.tickcount % watchDrying == 0)
+		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
+			parentagent->x + parentagent->getWidth() / 2.0f, parentagent->y + parentagent->getHeight(), driedOut ? " (dried out)" : "");
+	// its Suffocation (chemical 15 and drive 14, so it shows at once) at
+	// least as high as its dryness, and down with it as it is wetted
+	const unsigned char level = (unsigned char)std::lround(dryness * 255.0f);
+	if (drynessShown >= 0 && dryness < drynessShown) {
+		chemicals[15] = std::min(chemicals[15], level);
+		drives[14] = std::min(drives[14], level);
+	}
+	if (chemicals[15] < level)
+		chemicals[15] = level;
+	if (drives[14] < level)
+		drives[14] = level;
+	drynessShown = dryness;
+
+	std::string mon = world.history->findMoniker(genome);
+	if (!driedOut) {
+		if (dryness < 0.5f)
+			driedOutTicks = 0;
+		if (dryness >= 1.0f) {
+			driedOut = true; // (driedOutTicks carries on from a save)
+			unconscious = true;
+			recoveringTicks = 0;
+			asleep = false;
+			parentagent->queueScript(70); // C2's faint: lying down, groaning
+			world.history->logLife(lifeLogEntry::unconscious, mon, (int)stage);
+			world.history->tell(mon, storyEntry::unconscious);
+			fmt::print("* {} fell unconscious (dried out, out of the water a day)\n", mon);
+		}
+		return;
+	}
+	if (dryness < 0.5f) { // wet again: in the water, the rain, or near enough
+		driedOut = false;
+		driedOutTicks = 0;
+		unconscious = false;
+		noEnergyTicks = 0;
+		world.history->logLife(lifeLogEntry::cameRound, mon, (int)stage);
+		world.history->tell(mon, storyEntry::cameRound);
+		const bool byRain = !Drying::inWater(parentagent) && Weather::rainingOn(parentagent);
+		Achievements::note("fish_out_of_water", mon);
+		if (byRain)
+			Achievements::note("saved_by_the_rain", mon);
+		fmt::print("* {} came round (wet again{})\n", mon, byRain ? ", by the rain" : "");
+		return;
+	}
+	if (++driedOutTicks * std::max(1.0f, fast) >= Drying::DRIED_OUT_DIES) {
+		diedof = "drying out";
+		fmt::print("* {} died of drying out (left dry {} ticks)\n", mon, driedOutTicks);
+		driedOut = false;
+		unconscious = false;
+		die();
+	}
+#endif
+}
+
 void c2Creature::updateConsciousness() {
 #ifndef _CREATURE_STANDALONE
 	if (!alive || !parentagent)
@@ -1707,7 +1796,9 @@ void c2Creature::updateConsciousness() {
 	// death: an organ has failed
 	for (auto& o : organs)
 		if (o->getInitialLifeforce() > 0.0f && o->getLongTermLifeforce() <= 0.5f) {
-			if (breathHeld >= breathTicks)
+			if (driedOut)
+				diedof = "drying out"; // (an amphibian left on land: Drying.h)
+			else if (breathHeld >= breathTicks)
 				diedof = "drowning";
 			else if (drives[2] >= 216) // hunger (C2 drive 2) at 0.85 or more
 				diedof = "starvation";
@@ -1750,6 +1841,13 @@ void c2Creature::updateConsciousness() {
 			die();
 			return;
 		}
+	// dried out (an amphibian, Drying.h): it lies where it fainted until it
+	// is wet again (updateDrying brings it round) or it dies of it
+	if (driedOut) {
+		if (parentagent->vmStopped() && !parentagent->carriedby)
+			parentagent->queueScript(70);
+		return;
+	}
 	unsigned char atp = chemicals[99];
 	std::string mon = world.history->findMoniker(genome);
 	if (!unconscious) {

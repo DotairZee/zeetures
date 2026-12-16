@@ -26,6 +26,14 @@
 * the airlock, the shelf current and the submarine leave it alone). A pad
 * that has been carried out of the water throws as the game's script did.
 * The pads on land (mode 0) and mode 3 are unchanged.
+* The west sea's two pads are gone (owner, 2026-12-15: "get rid of the
+* two springs"): the one on the rock in the open water (830, 938) and the
+* one on the seabed (461, 1254). Swimmers float and swim out now. The east
+* seabed's pad stays.
+enum 2 13 1
+  doif posl lt 1200 and post gt 850 and post lt 1300 kill targ endi
+next
+
 enum 2 1 163 kill targ next
 scrp 2 1 163 9
   tick 0

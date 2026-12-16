@@ -18,6 +18,7 @@
  */
 
 #include "SpritePart.h"
+#include "creatures/Drying.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
@@ -766,13 +767,21 @@ static std::shared_ptr<Room> walkOnFrom(const Room& r, bool east, int fit, bool 
 // doorway, or a floor that opens down into it, a few rooms down)? Used to
 // stop a creature walking up to an object over the end of a dock (it walked
 // off the east dock's end reaching for an object there and sank; 2026-11-12).
+std::shared_ptr<Room> walkOffWaterRoom(const Room& r, bool east, int fit, bool shallowToo = false);
 bool walkOffEndsInWater(const Room& r, bool east, int fit) {
+	return walkOffWaterRoom(r, east, fit) != nullptr;
+}
+
+// The water room that stepping off room r on one side ends in (as
+// walkOffEndsInWater), or none: Drying.h asks it which water a creature can
+// get into, shallow water too if asked (the pond).
+std::shared_ptr<Room> walkOffWaterRoom(const Room& r, bool east, int fit, bool shallowToo) {
 	const float w = wrapWidth();
 	float ns = 0.0f;
 	std::shared_ptr<Room> n = walkOnFrom(r, east, fit, false, true, w, ns);
 	for (int depth = 0; n && depth < 4; depth++) {
-		if (n->deepWater())
-			return true;
+		if (n->deepWater() || (shallowToo && n->type == 2))
+			return n;
 		std::shared_ptr<Room> below;
 		float nf = std::max(n->y_left_floor, n->y_right_floor);
 		for (auto& [m, d2] : n->getDoors())
@@ -780,7 +789,7 @@ bool walkOffEndsInWater(const Room& r, bool east, int fit) {
 				below = m;
 		n = below;
 	}
-	return false;
+	return nullptr;
 }
 
 // Is the end of room r on one side a wall over a drop: no way on at this size
@@ -2140,6 +2149,9 @@ MindPerception oldCreature::buildPerception() {
 			// cave behind its waterfall)
 			p.breath = breathLeft();
 			p.breathesWater = breathesWater();
+			p.dryness = p.breathesWater ? dryness : 0.0f;
+			if (p.dryness >= 0.3f && !Drying::nearestWater(parentagent, p.waterX, p.waterY))
+				p.waterX = p.waterY = -1;
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
 				p.swimming = sk->swimming();
 			p.falling = parentagent->falling && !p.carried && !p.riding;

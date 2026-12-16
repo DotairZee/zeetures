@@ -126,6 +126,11 @@ float sightFactor(Agent* creature);
 // where there is none): a dip in the open ground that torrential rain has
 // filled, where creatures wade
 float floodDepthAt(float x, float y);
+// the rain (or hail) falling on the creature now, under the open sky
+// (Drying.h: it wets an amphibian through)
+bool rainingOn(Agent* creature);
+// the creature stands in a rain puddle, not a frozen one (Drying.h)
+bool inPuddle(Agent* creature);
 
 void save(std::ostream& out);
 bool readLine(const std::string& key, std::istringstream& line);

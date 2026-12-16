@@ -56,7 +56,7 @@
 #   CONDITIONS: ill (has an illness), CHEM>N, CHEM<N (body chemicals; a drive's own chemical is
 #        its drive number plus one: 1 Pain ... 3 Hunger ... 8 Loneliness,
 #        10 Fear, 13 Sex Drive), carrying, empty (carrying nothing), dead,
-#        asleep, awake, day, night, wary (fell ill soon after being near a
+#        asleep, awake, day, night, amphibious (breathes water), wary (fell ill soon after being near a
 #        grendel); joined with
 #        "and". For smell rules also here>X and here<X: the scent's strength
 #        where the creature is (0-1), for "dose bands": one scent, different
@@ -285,3 +285,10 @@ any@child-old smell bell follow for bored 1 when awake
 # where the weather is.
 scent rain spread 0.04 fade 0.25
 any smell rain avoid for cold 1 when awake
+
+# Amphibians dry out (Drying.h; Caitlin's idea, owner 2026-12-15): ponds,
+# seas and standing flash floods smell of water, carried far through the
+# rooms, and an amphibian follows it as its Suffocation (drying out) grows,
+# the way the hungry follow food. Other creatures pay it no mind.
+scent water spread 0.2 fade 0.008
+any smell water follow for suffocate 2 when amphibious

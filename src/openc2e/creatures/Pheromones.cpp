@@ -124,6 +124,7 @@ std::vector<Rule> rules; // the file's and every rule set's, as run
 bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false, anyGermRule = false;
 std::vector<PlaceEmission> placeEmissions;
 std::vector<PlaceEmission> weatherEmissions;
+std::vector<PlaceEmission> waterEmissions;
 std::vector<MarkOn> marks;
 bool loaded = false;
 // which channels each agent (by UNID) gave off in the last step
@@ -276,6 +277,10 @@ bool holds(const std::vector<Condition>& when, Agent* a, oldCreature* c, float h
 				break;
 			case Condition::Wary:
 				if (!c || !Kinds::wary(c))
+					return false;
+				break;
+			case Condition::Amphibious:
+				if (!c || !c->breathesWater())
 					return false;
 				break;
 			case Condition::Empty:
@@ -792,6 +797,8 @@ void tick() {
 		lays.push_back(&pe);
 	for (auto& pe : weatherEmissions)
 		lays.push_back(&pe);
+	for (auto& pe : waterEmissions)
+		lays.push_back(&pe);
 	for (PlaceEmission* ppe : lays) {
 		PlaceEmission& pe = *ppe;
 		int ch = channelIndex(pe.scent);
@@ -1069,6 +1076,10 @@ void setPlaceEmissions(const std::vector<PlaceEmission>& e) {
 
 void setWeatherEmissions(const std::vector<PlaceEmission>& e) {
 	weatherEmissions = e;
+}
+
+void setWaterEmissions(const std::vector<PlaceEmission>& e) {
+	waterEmissions = e;
 }
 
 void markFor(Agent* a, const std::string& scent, float strength, unsigned int ticks) {

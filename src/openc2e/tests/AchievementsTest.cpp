@@ -11,7 +11,9 @@
 
 TEST(Achievements, TableIsComplete) {
 	const auto& t = Achievements::table();
-	ASSERT_EQ(t.size(), 100u); // (the owner asked for a hundred)
+	// (the owner asked for a hundred, ten of each kind, then: "as we add new
+	// features, feel free to add achievements", 2026-12-15)
+	ASSERT_GE(t.size(), 100u);
 	std::set<std::string> keys, names;
 	int perCategory[Achievements::NUM_CATEGORIES] = {};
 	for (auto& d : t) {
@@ -33,7 +35,7 @@ TEST(Achievements, TableIsComplete) {
 		EXPECT_EQ(Achievements::find(d.key), &d);
 	}
 	for (int c = 0; c < Achievements::NUM_CATEGORIES; c++)
-		EXPECT_EQ(perCategory[c], 10) << Achievements::categoryTitle(c);
+		EXPECT_GE(perCategory[c], 10) << Achievements::categoryTitle(c);
 	EXPECT_EQ(Achievements::find("no_such_thing"), nullptr);
 }
 

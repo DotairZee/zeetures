@@ -101,6 +101,7 @@ struct Condition {
 		Day,
 		Night,
 		Wary,
+		Amphibious, // breathes water (Drying.h)
 		Empty,
 		Season, // `level`: 0 spring ... 3 winter
 		OthersAbove,

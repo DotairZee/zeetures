@@ -73,6 +73,10 @@ const std::vector<Def>& table() {
 		{"remembered", LIFE, "Remembered", "Write an epitaph in the Graveyard Kit.", "", false, NO, 1, 1},
 		{"not_today", LIFE, "Not Today", "Bring a newly dead creature back with the Science Kit.", "", false, NO, 1, 2},
 		{"gone_together", LIFE, "Gone Together", "Four who hatched together die of old age together.", "Something about the memorial stone, and four old friends.", true, NO, 1, 4},
+		// amphibians drying out (Drying.h; Caitlin's idea, 2026-12-15)
+		{"back_to_the_water", LIFE, "Back to the Water", "A drying amphibian makes their own way back to the water.", "", false, NO, 1, 2},
+		{"fish_out_of_water", LIFE, "Fish Out of Water", "An amphibian who dried out and fainted is wet again in time, and comes round.", "", false, NO, 1, 3},
+		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
 		// the mind and words
 		{"first_word", WORDS, "First Word", "A creature learns their first word.", "", false, NO, 1, 1},
 		{"chatterbox", WORDS, "Chatterbox", "A creature knows twelve words, and starts to put them together.", "", false, NO, 1, 2},
@@ -89,7 +93,7 @@ const std::vector<Def>& table() {
 		{"hanging_basket", PLACES, "Hanging Basket", "A creature rides the flying fox.", "", false, NO, 1, 2},
 		{"behind_the_water", PLACES, "Behind the Water", "A creature walks the path behind the waterfall.", "", false, NO, 1, 2},
 		{"splashdown", PLACES, "Splashdown", "A jump pad throws a swimmer onto the shore.", "", false, NO, 1, 2},
-		{"through_the_lock", PLACES, "Through the Lock", "The west sea's airlock lets a creature out into the pool.", "", false, NO, 1, 2},
+		{"through_the_lock", PLACES, "Through the Lock", "A creature goes through the west sea's airlock.", "", false, NO, 1, 2},
 		{"hot_foot", PLACES, "Hot Foot", "A creature walks the passage between the volcano and the potion room.", "", false, NO, 1, 3},
 		{"top_of_the_temple", PLACES, "Top of the Temple", "A creature reaches the temple's top floor.", "", false, NO, 1, 2},
 		{"sweat_it_out", PLACES, "Sweat It Out", "A creature sits in the steam sauna.", "", false, NO, 1, 1},

@@ -269,3 +269,20 @@ room 233 7380 340 7530 693 room 233 4 room 233 5 room 233 6 room 233 7 room 233 
 ssfc 233 2 0 44 150 0
 setv door 0 142 233 255
 setv door 0 233 143 255
+
+* The west sea's dock (room 133, x 300-410, its floor the planks, 682
+* rising to 630 at its east end)
+* stood on an open door into the strip of waves under it (room 131): in the
+* game nothing stood on it (a creature sank into the sea). Swimming, one
+* fell through into the waves, climbed back up onto the planks it was under,
+* and fell through again, over and over (owner's video, 2026-12-15). The
+* planks hold now: creatures walk out on the dock and the boat lets its
+* passengers out onto it.
+* Its floor was the water's surface (682), 36 px under the planks drawn
+* (their top at 646), and ran on past the planks' end (x 362), rising to
+* 630 in the air at the room's east side: one standing on the dock stood in
+* the water under the planks, and swimmers climbed out into mid-air. Now it
+* is the planks' top to their end, then slopes down to the water at the
+* room's east side, where a swimmer hauls itself out.
+setv door 3 133 131 0
+ssfc 133 3 0 36 62 36 110 0

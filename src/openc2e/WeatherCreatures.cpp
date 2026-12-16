@@ -272,4 +272,15 @@ float sightFactor(Agent* creature) {
 	return 1.0f - 0.5f * mixNow();
 }
 
+bool rainingOn(Agent* a) {
+	if (engine.version != 2 || !a || !world.map || !on())
+		return false;
+	const int s = (int)spell();
+	const float mix = mixNow();
+	const bool hailing = s == THUNDERSTORM && hail() && mix > 0.2f;
+	if (rainOf(s) * mix <= 0.05f && !hailing)
+		return false;
+	return openSky(a->x + a->getWidth() / 2.0f, a->y + 6.0f);
+}
+
 } // namespace Weather

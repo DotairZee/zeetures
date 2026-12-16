@@ -228,6 +228,37 @@ const std::vector<Pose>& surfaceCycle() {
 	return cycle;
 }
 
+// Climbing out (owner, 2026-12-15, after the glide out of the water was
+// "smooth and weird"). Angles as everywhere here: screen degrees facing
+// east, 0 ahead, 90 down, 270 up (the body from the hips to the neck, a
+// limb from its joint out); the near limbs the right ones.
+enum { CLIMB_GRAB = 1, CLIMB_PULL, CLIMB_KNEE, HOP_CROUCH, HOP_STRETCH, HOP_LAND };
+Pose climbPoseOf(int which) {
+	struct Angles {
+		float body, arm, hand, nearThigh, nearShin, farThigh, farShin, foot;
+	};
+	static const Angles poses[] = {
+		{},
+		{300, 300, 330, 100, 95, 95, 90, 90},   // grab: upright at the wall, hands up over the ledge, legs hanging
+		{320, 100, 75, 110, 100, 120, 100, 90}, // pull: the chest up over the ledge, hands pressing down on it
+		{345, 95, 85, 20, 100, 125, 100, 90},   // knee: the near knee up onto the ledge, the far leg hanging
+		{320, 120, 60, 40, 130, 40, 130, 90},   // hop, gathered: knees up under it
+		{325, 320, 330, 160, 170, 165, 170, 170}, // hop, in the air: reaching ahead and up, legs out behind
+		{0, 60, 80, 50, 120, 55, 120, 90},      // hop, landing: knees bent, arms out to catch itself
+	};
+	const Angles& a = poses[std::clamp(which, 1, 6)];
+	Pose p;
+	p.part[BODY].deg = a.body;
+	p.part[TAIL].deg = p.part[TAILTIP].deg = 180;
+	p.part[LARM].deg = p.part[RARM].deg = a.arm;
+	p.part[LHAND].deg = p.part[RHAND].deg = a.hand;
+	p.part[RTHIGH].deg = a.nearThigh, p.part[RSHIN].deg = a.nearShin;
+	p.part[LTHIGH].deg = a.farThigh, p.part[LSHIN].deg = a.farShin;
+	p.part[LFOOT].deg = p.part[RFOOT].deg = a.foot;
+	p.part[LFOOT].lock = p.part[RFOOT].lock = FEET_LOCK;
+	return p;
+}
+
 // the head's picture (facing east) for a pitch (degrees, nose down +):
 // 0 looks furthest down, 3 up
 unsigned int headFor(float pitch) {
@@ -506,7 +537,7 @@ bool SkeletalCreature::footByLeg(int i, bool east, float& want) const {
 	return true;
 }
 
-void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool east) {
+void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool east, int climbPose) {
 	if (engine.version != 2)
 		return;
 	makeSwimFrames();
@@ -514,7 +545,9 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 	const bool keep = calculated && bodyMiddle(mx, my);
 	const auto& cycle = surface ? surfaceCycle() : underCycle();
 	const int n = (int)cycle.size();
-	Pose p = cycle[((frame % n) + n) % n];
+	Pose p = climbPose ? climbPoseOf(climbPose) : cycle[((frame % n) + n) % n];
+	if (climbPose)
+		surface = true; // (its angles are as the surface's; the head by `pitch`)
 	if (!surface) {
 		const int f = ((frame % n) + n) % n;
 		if (std::fabs(pitch) < LEVEL_PITCH) {
@@ -538,7 +571,7 @@ void SkeletalCreature::setSwimPose(bool surface, int frame, float pitch, bool ea
 	posedirection = east ? 0 : 1;
 	for (int i = 0; i < PARTS; i++) {
 		if (i == 1) {
-			pose[i] = (surface ? 3 : headFor(pitch)) + (east ? 0 : 4);
+			pose[i] = (surface && !climbPose ? 3 : headFor(pitch)) + (east ? 0 : 4);
 			continue;
 		}
 		const Aim& a = p.part[east ? i : otherSide(i)];
@@ -772,7 +805,10 @@ bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	// room 131, y 682-720: its waves are drawn there)
 	if (c.open && air->floorYatX(x) - ceilingAt(*air, x) < 45) {
 		c.surface = ceilingAt(*air, x);
-		c.open = true;
+		// (open only where the strip's top is: under a dock whose planks
+		// close it, room 133 over 131, it is water under a ceiling)
+		std::shared_ptr<Room> over = world.map->roomAt(x, c.surface - 2);
+		c.open = !over || over == air || open(air, over);
 	}
 	std::shared_ptr<Room> bottom = r;
 	for (int k = 0; k < 8; k++) {
@@ -840,11 +876,16 @@ void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 	auto noticed = [&](float cx, float cy) { return std::fabs(cx - water.x) <= sight || SwimPhysics::remembers(k, cx, cy); };
 	for (int way : {-1, 1}) {
 		float x = water.x, y = here.surface + 6;
+		bool lastOpen = here.open; // (air over the water it has looked along so far)
 		for (int step = 0; step < 60; step++) {
 			const float nx = x + way * 10;
 			WaterColumn c;
 			const bool found = waterColumn(nx, y, c);
-			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - 6) || (found && !c.open)) {
+			// (under a ceiling, it looks on along the covered water to open
+			// water; from open water, covered water ahead is the end)
+			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - 6) || (found && !c.open && lastOpen)) {
+				if (!lastOpen)
+					break; // (no climbing out from under a ceiling)
 				if (float f = ledgeAt(nx + way * 6, here.surface, reach); f >= 0 && noticed(nx, f)) {
 					(way < 0 ? water.outWest : water.outEast) = true;
 					if (float d = std::fabs(nx - water.x); d < best)
@@ -853,6 +894,8 @@ void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 				break;
 			}
 			x = nx;
+			if (found)
+				lastOpen = c.open;
 			if (!found || !SwimPhysics::deepEnough(c.surface, c.bed)) {
 				if (noticed(x, here.surface)) {
 					(way < 0 ? water.outWest : water.outEast) = true;
@@ -953,12 +996,199 @@ void SkeletalCreature::stopSwimming(const char* why, float floorY, float standX)
 			swimSkill().stayUp, swimSkill().stroke, swimSkill().wayOut, swimSkill().under, swimSkill().exits.size());
 }
 
+// How a swimmer gets out onto a ledge (owner, 2026-12-15, from the mock-ups:
+// the old glide was "smooth and weird"): amphibians hop out, everyone else
+// hauls itself out (grab, pull, knee). Developer aid: OPENC2E_CLIMB_STYLE
+// =hop has every swimmer hop out, =glide brings the old glide back.
+static int climbStyleFor(bool amphibian) {
+	static const char* e = devenv("OPENC2E_CLIMB_STYLE");
+	if (e && std::string(e) == "hop")
+		return 1;
+	if (amphibian)
+		return 1;
+	return e && std::string(e) == "glide" ? 0 : 2;
+}
+
+void SkeletalCreature::startClimb(float ledge, float front, float dir, float surface) {
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	const bool amphibian = oc && oc->breathesWater();
+	water.climb = 0;
+	water.climbStyle = climbStyleFor(amphibian);
+	swimRipple(water.x, surface, 0.9f);
+	water.fromX = water.x;
+	water.fromY = water.y;
+	water.toX = front + dir * 6;
+	water.toY = ledge - 12;
+	water.floorY = ledge;
+	water.standX = front + dir * 22;
+	water.east = dir > 0;
+	// (from the bed: kicking up to the surface first, 12 px a tick)
+	water.riseTicks = water.climbStyle == 1 ? std::max(0, (int)std::ceil((water.y - (surface + 8)) / 12.0f)) : 0;
+	// a weak swimmer hauling itself out may not make it this time
+	const float stroke = swimSkill().stroke;
+	water.slips = water.climbStyle == 2 && stroke < 0.35f && ((getUNID() + world.tickcount / 64) % 3) != 0;
+	if (s_watch)
+		fmt::print("* WATCH SWIM t{} unid {} climbs out at {:.0f} onto floor {:.0f} ({}{})\n", world.tickcount, getUNID(), water.standX, ledge,
+			water.climbStyle == 1 ? "hops" : water.climbStyle == 2 ? "hauls" : "glides", water.slips ? ", and slips back" : "");
+}
+
+bool SkeletalCreature::climbTick() {
+	const int t = ++water.climb;
+	// developer aid: OPENC2E_SHOT_CLIMBS=folder pictures every tick of each
+	// climb out (the view on the climber), for looking at how it moves
+	static const char* shots = devenv("OPENC2E_SHOT_CLIMBS");
+	if (shots && engine.camera) {
+		if (t == 1)
+			engine.camera->moveToGlobal((int)water.fromX - (int)engine.camera->getWidth() / 2, (int)water.fromY - (int)engine.camera->getHeight() / 2 - 40, jump);
+		get_backend()->requestScreenshot(fmt::format("{}/climb-{}-{:03}.png", shots, getUNID(), t));
+		climbShotFrame = t; // (and on for a while after, as it stands: swimTick)
+		climbShotsLeft = 50;
+	}
+	auto ease = [](float u) { u = std::clamp(u, 0.0f, 1.0f); return u * u * (3 - 2 * u); };
+	auto put = [&](float px, float py) {
+		water.x = px, water.y = py;
+		float mx, my;
+		if (bodyMiddle(mx, my))
+			moveTo(x + water.x - mx, y + water.y - my);
+	};
+	const float dir = water.east ? 1.0f : -1.0f;
+	if (water.climbStyle == 1) {
+		// hopping out (amphibians): kicking up from the bed, gathering at the
+		// surface, then a hop in an arc onto the ledge
+		const int rise = water.riseTicks, crouch = 3, arc = 10;
+		if (t <= rise) {
+			setSwimPose(false, t / 2, -80, water.east);
+			put(water.fromX, water.fromY - 12.0f * t);
+			return true;
+		}
+		const float sy = water.fromY - 12.0f * rise;
+		if (t <= rise + crouch) {
+			setSwimPose(true, 0, 0, water.east, HOP_CROUCH);
+			put(water.fromX, sy + 2.0f * (t - rise));
+			return true;
+		}
+		const float u = (float)(t - rise - crouch) / arc;
+		// (y1: its middle standing on the ledge, about where the glide ended)
+		const float y0 = sy + 2.0f * crouch, y1 = water.toY - 8;
+		const float peak = std::min(y0, y1) - 18;
+		// (a parabola through y0, peak and y1, its top two fifths of the way)
+		const float a = u < 0.4f ? (u / 0.4f) : (1 - u) / 0.6f;
+		const float y = u < 0.4f ? y0 + (peak - y0) * (1 - (1 - a) * (1 - a)) : y1 + (peak - y1) * (1 - (1 - a) * (1 - a));
+		setSwimPose(true, 0, u < 0.4f ? -30 : 10, water.east, u < 0.7f ? HOP_STRETCH : HOP_LAND);
+		put(water.fromX + (water.standX - water.fromX) * ease(u), y);
+		if (u >= 1)
+			stopSwimming("hopped out", water.floorY, water.standX);
+		return true;
+	}
+	if (water.climbStyle == 2) {
+		// hauling out: hands up on the ledge, then pulled up in three heaves
+		// (a moment's hold after each), the near knee up, and standing; half
+		// the ticks it first took (owner, 2026-12-15: "twice as fast")
+		const int grab = 3, heave = 2, pull = 3 * heave, knee = 3;
+		const float gx = water.fromX + dir * 4, gy = water.fromY - 4;
+		const float px = water.toX - dir * 4, py = water.floorY - 20;
+		if (t <= grab) {
+			setSwimPose(true, 0, 0, water.east, CLIMB_GRAB);
+			const float u = ease((float)t / grab);
+			put(water.fromX + (gx - water.fromX) * u, water.fromY + (gy - water.fromY) * u + ((t & 2) ? 1.0f : 0.0f));
+			return true;
+		}
+		if (t <= grab + pull) {
+			const int k = t - grab - 1, h = k / heave, in = k % heave;
+			// each heave rising, then held a tick
+			const float done = (h + std::min(1.0f, (in + 1) / (float)(heave - 1))) / 3.0f;
+			if (water.slips && h == 2) {
+				// not strong enough: sliding back into the water
+				setSwimPose(true, 0, 0, water.east, CLIMB_GRAB);
+				const float back = (float)(in + 1) / heave;
+				put(gx + (water.fromX - gx) * back, gy + 2.0f / 3.0f * (py - gy) + (water.fromY - (gy + 2.0f / 3.0f * (py - gy))) * back);
+				if (in + 1 >= heave) {
+					water.climb = -1;
+					water.climbStyle = 0;
+					water.climbAgain = world.tickcount + 60;
+					swimRipple(water.x, water.fromY - 10, 0.7f);
+					if (s_watch)
+						fmt::print("* WATCH SWIM t{} unid {} slips back into the water\n", world.tickcount, getUNID());
+				}
+				return true;
+			}
+			setSwimPose(true, 0, 0, water.east, CLIMB_PULL);
+			put(gx + (px - gx) * done, gy + (py - gy) * done);
+			return true;
+		}
+		const float u = ease((float)(t - grab - pull) / knee);
+		setSwimPose(true, 0, 0, water.east, CLIMB_KNEE);
+		put(px + (water.toX + dir * 10 - px) * u, py + (water.floorY - 24 - py) * u);
+		if (t >= grab + pull + knee)
+			stopSwimming("climbed out", water.floorY, water.standX);
+		return true;
+	}
+	// the glide, as it was
+	const float u = (float)t / CLIMB_TICKS;
+	const float e = ease(u);
+	setSwimPose(false, u < 0.5f ? 2 : 3, -60, water.east);
+	put(water.fromX + (water.toX - water.fromX) * e, water.fromY + (water.toY - water.fromY) * e);
+	if (t >= CLIMB_TICKS)
+		stopSwimming("climbed out", water.floorY, water.standX);
+	return true;
+}
+
+// An amphibian walks the bed (it breathes there); walking into the wall
+// below a ledge that is in reach above the water, it kicks up and hops out
+// (owner, 2026-12-15: "definitely B for amphibians"). Before, a wall under
+// the water's edge stopped it for good.
+bool SkeletalCreature::amphibianHopOut() {
+	if (walledCount == hopWalledSeen)
+		return false;
+	hopWalledSeen = walledCount;
+	if (!(walking || approaching) || eyesclosed || creature->isAsleep())
+		return false;
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	if (!oc || oc->isUnconscious())
+		return false;
+	float mx, my;
+	if (!bodyMiddle(mx, my))
+		return false;
+	WaterColumn c;
+	if (!waterColumn(mx, my, c) || !c.open || my < c.surface)
+		return false;
+	const float dir = posedirection == 0 ? 1.0f : -1.0f;
+	// the water's edge that way, at the surface (within 60 px)
+	float front = mx;
+	for (int i = 0; i < 12; i++) {
+		WaterColumn a;
+		if (!waterColumn(front + dir * 5, c.surface + 6, a) || !a.open || std::fabs(a.surface - c.surface) > 4)
+			break;
+		front += dir * 5;
+	}
+	if (std::fabs(front - mx) >= 60)
+		return false;
+	const float ledge = ledgeAt(front + dir * 8, c.surface, SwimPhysics::MOST_REACH);
+	if (ledge < 0)
+		return false;
+	water = Water();
+	water.on = true;
+	water.x = mx;
+	water.y = my;
+	startClimb(ledge, front, dir, c.surface);
+	return true;
+}
+
 bool SkeletalCreature::swimTick() {
 	if (engine.version != 2 || !world.map || !creature || s_noSwim)
 		return false;
+	// (OPENC2E_SHOT_CLIMBS: the pictures go on after a climb, as it stands)
+	if (climbShotsLeft > 0 && water.climb < 0)
+		if (const char* shots = devenv("OPENC2E_SHOT_CLIMBS")) {
+			climbShotsLeft--;
+			get_backend()->requestScreenshot(fmt::format("{}/climb-{}-{:03}.png", shots, getUNID(), ++climbShotFrame));
+		}
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	// (the dead sink, as before; a creature that breathes water is at home
 	// under it and walks the bed, as before)
+	// (an amphibian hopping out: amphibianHopOut)
+	if (oc && oc->breathesWater() && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut()))
+		return climbTick();
 	if (carriedby || invehicle || heldByScript() || !creature->isAlive() || (oc && oc->breathesWater())) {
 		if (water.on)
 			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : !creature->isAlive() ? "died" : "breathes water");
@@ -1015,19 +1245,8 @@ bool SkeletalCreature::swimTick() {
 	water.tickX = water.x, water.tickY = water.y; // (drawn gliding from here: swimGlide)
 
 	// climbing out onto a ledge
-	if (water.climb >= 0) {
-		const float t = (float)++water.climb / CLIMB_TICKS;
-		const float e = t * t * (3 - 2 * t);
-		water.x = water.fromX + (water.toX - water.fromX) * e;
-		water.y = water.fromY + (water.toY - water.fromY) * e;
-		setSwimPose(false, t < 0.5f ? 2 : 3, -60, water.east);
-		float mx, my;
-		if (bodyMiddle(mx, my))
-			moveTo(x + water.x - mx, y + water.y - my);
-		if (water.climb >= CLIMB_TICKS)
-			stopSwimming("climbed out", water.floorY, water.standX);
-		return true;
-	}
+	if (water.climb >= 0)
+		return climbTick();
 
 	WaterColumn c;
 	if (!waterColumn(water.x, water.y, c) || !SwimPhysics::deepEnough(c.surface, c.bed)) {
@@ -1082,23 +1301,24 @@ bool SkeletalCreature::swimTick() {
 		const float dir = water.vx > 0 ? 1.0f : -1.0f;
 		const float front = water.x + dir * HALF_WIDTH, to = front + water.vx;
 		WaterColumn ahead;
-		const bool covered = waterColumn(to, probeY, ahead) && !ahead.open; // (water under a ceiling, as under a dock)
-		if (!swimPassable(front, to, probeY, c.surface) || covered || (water.y - c.surface < 30 && groundAt(to, c.surface - 6))) {
+		// (water under a ceiling, as under a dock, stops a swimmer coming from
+		// open water, who climbs onto the dock from its side; one already
+		// under it swims on out: blocked there, its only way on was to climb
+		// up through the planks onto the dock, where it did not hold, and it
+		// bobbed up and down under the west sea's dock for good; Caitlin's
+		// world, 2026-12-15)
+		const bool covered = c.open && waterColumn(to, probeY, ahead) && !ahead.open;
+		const bool passable = swimPassable(front, to, probeY, c.surface), ground = water.y - c.surface < 30 && groundAt(to, c.surface - 6);
+		if (s_watch && (!passable || covered || ground) && world.tickcount % 20 == 0)
+			fmt::print("* WATCH SWIM t{} unid {} blocked going {} at {:.0f}:{}{}{}\n", world.tickcount, getUNID(), dir > 0 ? "east" : "west", to, passable ? "" : " not passable",
+				covered ? " covered" : "", ground ? " ground" : "");
+		if (!passable || covered || ground) {
 			// a ledge in reach: climbing out, if it is at the surface
-			float ledge = awake && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
-			if (ledge >= 0) {
-				water.climb = 0;
-				swimRipple(water.x, c.surface, 0.9f);
-				water.fromX = water.x;
-				water.fromY = water.y;
-				water.toX = front + dir * 6;
-				water.toY = ledge - 12;
-				water.floorY = ledge;
-				water.standX = front + dir * 22;
-				water.east = dir > 0;
-				if (s_watch)
-					fmt::print("* WATCH SWIM t{} unid {} climbs out at {:.0f} onto floor {:.0f}\n", world.tickcount, getUNID(), water.standX, ledge);
-			}
+			// (not from under a ceiling: the floor over it is not a ledge, and
+			// climbing "out" up through a dock's planks it fell back through)
+			float ledge = awake && c.open && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
+			if (ledge >= 0 && world.tickcount >= water.climbAgain)
+				startClimb(ledge, front, dir, c.surface);
 			water.vx = 0;
 		} else
 			water.x += water.vx;
