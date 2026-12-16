@@ -242,6 +242,8 @@ static void TrackStopped(MIX_Track *track)
 
 static void ApplyFade(MIX_Track *track, int channels, float *pcm, int frames)
 {
+    SDL_assert(frames >= 0);
+
     // !!! FIXME: this is probably pretty naive.
 
     if (track->fade_direction == 0) {
@@ -412,6 +414,9 @@ static void SDLCALL TrackGetCallback(void *userdata, SDL_AudioStream *stream, in
                 const Sint64 newpos = (Sint64)(track->position + frames_read);
                 if (newpos >= maxpos) {  // we read past the end of the fade out or maxframes, we need to clamp.
                     br -= (int)(((newpos - maxpos) * raw_channels) * sizeof(float));
+                    if (br < 0) {  // (Zeetures: SDL_mixer 33fe7b12, #855)
+                        br = 0;
+                    }
                     frames_read = br / (sizeof (float) * raw_channels);
                     end_of_audio = true;
                 }
@@ -574,9 +579,10 @@ static void SDLCALL MixerCallback(void *userdata, SDL_AudioStream *stream, int a
         int group_bytes = 0;
         MIX_Track *next_track = NULL;
         for (MIX_Track *track = group->tracks; track; track = next_track) {
+            LockTrack(track);  // (Zeetures: SDL_mixer 4aab76ed, #869: lock tracks while mixing them)
             next_track = track->group_next;  // this won't save you from a callback going totally rogue, but it'll deal with the current track leaving the group.
 
-            track->currently_mixing = true;
+            track->currently_inuse = true;
 
             const int to_be_read = (additional_amount / SDL_AUDIO_FRAMESIZE(mixer->spec)) * SDL_AUDIO_FRAMESIZE(track->output_spec);
             const int br = SDL_GetAudioStreamData(track->output_stream, getbuf, to_be_read);
@@ -610,8 +616,11 @@ static void SDLCALL MixerCallback(void *userdata, SDL_AudioStream *stream, int a
                 }
             }
 
-            track->currently_mixing = false;
-            if (track->destroy_requested) {  // callback asked to destroy the track while we were still using it.
+            track->currently_inuse = false;
+            const bool destroy_requested = track->destroy_requested;  // save this off just in case, but if the callback destroyed the track, _nothing_ else should touch it once this unlocks.
+            UnlockTrack(track);
+
+            if (destroy_requested) {  // callback asked to destroy the track while we were still using it.
                 MIX_DestroyTrack(track);  // actually kill it now.
             }
         }
@@ -1515,7 +1524,7 @@ void MIX_DestroyTrack(MIX_Track *track)
     // handle the case where someone destroys a track during a mixer callback.  :O
     //  tracks are not currently reference-counted like MIX_Audio objects are, but
     //  we'll catch this specific case for now.
-    if (track->currently_mixing) {
+    if (track->currently_inuse) {
         track->destroy_requested = true;
         UnlockMixer(mixer);
         return;
@@ -2399,7 +2408,9 @@ static void StopTrack(MIX_Track *track, Sint64 fadeOut)
             if (track->internal_stream) {
                 SDL_ClearAudioStream(track->internal_stream);  // make sure we don't leave old data hanging around.
             }
+            track->currently_inuse = true;  // (Zeetures: SDL_mixer 52011be7, #852)
             TrackStopped(track);
+            track->currently_inuse = false;
         } else {
             track->total_fade_frames = fadeOut;
             track->fade_frames = fadeOut;
@@ -2408,6 +2419,10 @@ static void StopTrack(MIX_Track *track, Sint64 fadeOut)
         }
     }
     UnlockTrack(track);
+
+    if (track->destroy_requested) {  // callback asked to destroy the track while we were still touching it.
+        MIX_DestroyTrack(track);  // actually kill it now.
+    }
 }
 
 bool MIX_StopTrack(MIX_Track *track, Sint64 fade_out_frames)
