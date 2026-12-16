@@ -780,6 +780,15 @@ VERSIONS = [
      "Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line "
      "went into a new bubble); creatures can press the memorial stone again, for its comfort and its "
      "tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands."),
+    ("0.82.0", "3dd826d8",
+     "Creatures swim: they float, paddle and dive, judge their breath, learn to swim by experience, "
+     "watching and age, remember ways across water, and haul themselves out onto ledges and docks. "
+     "Amphibians: Frog Norns and others who breathe water dry out on land over three days, faint when dry, "
+     "and are saved by water, rain or puddles, and they hop out of the water. The west sea's airlock is "
+     "pressed from either side instead of working by itself; the submarine no longer sweeps up swimmers; "
+     "the west sea's current and jump pads are gone, and swimmers no longer bounce up through the west dock. "
+     "Three new achievements; speech bubbles no longer carry a clear box through snow haze; a fix for a "
+     "Windows crash in the sound thread and a weather hang."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
