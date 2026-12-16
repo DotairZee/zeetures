@@ -789,6 +789,8 @@ VERSIONS = [
      "the west sea's current and jump pads are gone, and swimmers no longer bounce up through the west dock. "
      "Three new achievements; speech bubbles no longer carry a clear box through snow haze; a fix for a "
      "Windows crash in the sound thread and a weather hang."),
+    ("0.82.1", "6e4d97ff",
+     "Windows: 0.82.0 for Windows, which did not build (the Windows downloads stayed at 0.81.1)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
