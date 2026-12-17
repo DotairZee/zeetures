@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1307 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1308 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 16 commits, 16 December 2026 to 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -200,6 +201,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 17 December 2026
+
+#### Version 0.83.0
+
+[`1ee99162`](https://github.com/DotairZee/zeetures/commit/1ee99162accbe3c1a8c13e3943c68f4cf987cf7e)
+
+## Version 0.83.0
+
+MerNorns (Wafuru; genome by Lis Morris) are fetched with the other breed packs, and only the breeds are installed from the packs, not their objects (the Kai Norns' milk vendor is gone from the Agent Injector). MerNorns breathe in the sea, grow legs on land and their tail back in the water, and anything with a fish's tail, crossbreeds included, always swims and never walks the seabed. Creatures find their way back to the water over walks, drops and lifts, and keep to the lift they chose. Snow without any haze or tint: only falling and lying snow. Zeetures's own Flood Volcano (after Jay Dino's) in the Agent Injector, replacing the original wherever it is found. Creatures learn the name of a thing they are holding; suffocation falls fast once a creature can breathe; waving catches attention in two seconds; history search in the Chronicles Kit.
 
 ### 17 December 2026
 
