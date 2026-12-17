@@ -13,8 +13,10 @@
 // without it the water is a plain stipple of the same dark teal.
 //
 // zfaw and zfae are the west and east airlocks' water, ten pictures each
-// as the sea airlock's (C2's wacv): 0 full, 9 drained to a film on the
-// floor, a wavy surface on top; the same water as the cavern's.
+// as the sea airlock's (C2's wacv): 0 full, 8 the last of it on the floor,
+// a wavy surface on top; the same water as the cavern's. 9, drained, is
+// empty (owner, 2026-12-17: "I don't like the little blue lines you have in
+// the airlocks when they are not flooded"; it was a film on the floor).
 //
 // The addition draws zfvw at plane 9000, in front of the volcano's
 // foreground vents (8999), and moves the COB's waves to 9001 above it.
@@ -199,7 +201,7 @@ static const std::vector<Column> eastChamber = {
 	{8228, 2068, 2214}, {8244, 2077, 2223}, {8276, 2096, 2243}, {8308, 2114, 2264}, {8340, 2128, 2286}, {8352, 2134, 2293}};
 
 // ten pictures of a chamber's water, all the size of the chamber's box:
-// 0 full to its top, then lower, 9 a film on the floor
+// 0 full to its top, then lower, 9 none (drained)
 static std::vector<Rgba> chamberWater(const std::vector<Column>& c) {
 	FloodPixels water;
 	int x0 = c.front().x, x1 = c.back().x;
@@ -213,6 +215,10 @@ static std::vector<Rgba> chamberWater(const std::vector<Column>& c) {
 	std::vector<Rgba> out;
 	for (int f = 0; f < 10; f++) {
 		Rgba im(W, H);
+		if (f == 9) { // (drained: nothing left)
+			out.push_back(std::move(im));
+			continue;
+		}
 		// the surface: the chamber's top when full, then down in nine steps
 		// to the shallowest part of its floor (9: only a film)
 		// (a level surface: where the ceiling slopes, as the east one's does,
@@ -224,8 +230,6 @@ static std::vector<Rgba> chamberWater(const std::vector<Column>& c) {
 			// the surface's ripple (a pixel or two either way)
 			const float wave = 1.2f * std::sin(x * 0.21f + f * 0.9f) + 0.8f * std::sin(x * 0.07f + 1.3f);
 			float surf = std::max(top, level + wave);
-			if (f == 9)
-				surf = bottom - 3 + wave * 0.5f;
 			for (int y = (int)std::ceil(surf); y <= (int)bottom; y++) {
 				uint8_t* p = im.at(x - x0, y - y0);
 				const float d = y - surf;

@@ -64,6 +64,9 @@
 * - The far-east lift's balcony is open on its west side again (door 174 to
 *   173, 255; edges.cos makes it 150 against the fall to the floor, which is
 *   now water): creatures may walk off it into the water.
+*   The water under it (room 167) reaches only to the waves (y 1897), not
+*   to the balcony's floor (1845), so a swimmer climbs out onto the balcony
+*   from its west side (owner, 2026-12-17).
 
 enum 2 1 171 kill targ next
 enum 2 1 172 kill targ next
@@ -92,6 +95,10 @@ scrp 2 1 171 9
   else
     doif totl 2 3 267 gt 0 gsub undo endi
     gsub unrust
+    * (room 167 up to the balcony's floor again)
+    doif room 167 1 eq 1897
+      room 167 room 167 0 1845 room 167 2 room 167 3 room 167 4 room 167 5 room 167 6 room 167 7 room 167 8 room 167 9 room 167 12 room 167 13 room 167 14 room 167 15 room 167 16 room 167 17 room 167 19
+    endi
   endi
   stop
 subr make
@@ -109,9 +116,12 @@ subr make
   enum 2 3 21001 anim [012345678R] next
   enum 2 3 278 anim [012345678R] next
   enum 2 3 268 anim [012345678R] next
-  new: simp zvdr 5 0 2 0 setv cls2 2 9 220 setv attr 4 setv rnge 120 setv ov00 0 pose 4 mvto 6290 2076
+  * (bhvr 1 3, the outer doors: the hand's click presses them, as the
+  * hatches; owner, 2026-12-17: "I cannot use the hand to open or close
+  * any of the hatches")
+  new: simp zvdr 5 0 2 0 setv cls2 2 9 220 setv attr 4 bhvr 1 3 setv rnge 120 setv ov00 0 pose 4 mvto 6290 2076
   new: simp zfaw 10 0 8999 0 setv cls2 2 3 265 setv attr 16 setv ov00 1 pose 9 mvto 6463 2085 setv rtyp 0
-  new: simp dor2 5 0 7 0 setv cls2 2 9 221 setv attr 4 setv rnge 120 setv ov00 0 pose 4 mvto 8326 2119
+  new: simp dor2 5 0 7 0 setv cls2 2 9 221 setv attr 4 bhvr 1 3 setv rnge 120 setv ov00 0 pose 4 mvto 8326 2119
   new: simp zfae 10 0 8999 0 setv cls2 2 3 266 setv attr 16 setv ov00 1 pose 9 mvto 8228 2068 setv rtyp 0
   enum 2 9 10 pose 0 setv ov00 1 next
   enum 2 9 211 pose 0 setv ov00 1 next
@@ -128,6 +138,15 @@ subr keep
   enum 2 3 14 show 0 tick 0 next
   targ ownr
   setv door 0 174 173 255
+  * the water under the far-east lift's balcony (room 167) up to the
+  * waves only, as in the rest of the cavern (y 1897), not to the
+  * balcony's floor (1845), where its swimmers floated above the water
+  * drawn (owner, 2026-12-17). Under the balcony it is water under a
+  * ceiling, as under the west sea's dock: a swimmer coming east climbs
+  * onto the balcony from its side, 52 px up.
+  doif room 167 1 ne 1897
+    room 167 room 167 0 1897 room 167 2 room 167 3 room 167 4 room 167 5 room 167 6 room 167 7 room 167 8 room 167 9 room 167 12 room 167 13 room 167 14 room 167 15 room 167 16 room 167 17 room 167 19
+  endi
   gsub wet
   * a little Water for each creature in it
   enum 4 0 0
