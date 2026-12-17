@@ -1359,10 +1359,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passRight = m->wraparound() && (int)m->width() - (adjustx - (int)m->x()) < surface->getWidth() + seamReach;
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
-	if (!only_creature && cam == engine.camera.get()) {
-		Weather::drawSnowCast(surface, m, *bkgd, destx, desty, adjustx, adjusty);
+	if (!only_creature && cam == engine.camera.get())
 		Weather::drawRainbowBehind(surface, m, adjustx, adjusty);
-	}
 
 	// render all the agents
 	keepRendersSorted();
@@ -1431,7 +1429,6 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 				render->render(surface, newx - (int)m->width(), newy);
 		}
 	}
-	Weather::endSnowCast();
 	if (!lit) {
 		if (!only_creature && cam == engine.camera.get())
 			Weather::draw(surface, m, adjustx, adjusty);

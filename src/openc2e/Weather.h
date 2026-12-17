@@ -20,13 +20,11 @@
 // picture test misses), used only on a world with Eden's map.
 
 #include <iosfwd>
-#include <memory>
 #include <sstream>
 #include <string>
 
 class MetaRoom;
 class RenderTarget;
-class creaturesImage;
 class Room;
 class Agent;
 
@@ -88,29 +86,10 @@ void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty
 // in front of the distant background")
 void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 
-// snow's cold cast (owner, 2026-12-16, in place of the snow haze: "1
-// combined with some version of 3 ... selective with the cold color"): a
-// paler, colder copy of the background faded in over it while it snows,
-// as strongly as the view is open air (all of it from half the view open),
-// bright warm colours (lamps, lit windows, fires) kept as they are; on the
-// background only, so creatures and objects keep their own colours
-void drawSnowCast(RenderTarget* surface, MetaRoom* m, creaturesImage& background, int destx, int desty, int adjustx, int adjusty);
-// the same cast over the objects drawn after it in that view (scenery laid
-// over the background, the waterfalls, plants and machines), so they match
-// the background around them: how strong it is now (0 outside the main
-// view's drawing, which endSnowCast closes), whether an agent takes it (not
-// creatures, speech bubbles or the hand, which keep their own colours), and
-// a frame's cold copy (made once, kept)
-float snowCastNow();
-void endSnowCast();
-bool takesSnowCast(Agent* a);
-std::shared_ptr<creaturesImage> coldFrame(const std::shared_ptr<creaturesImage>& sprite, unsigned int frame);
-
 // the heatwave's shimmer: whether the world should be drawn off-screen so
 // it can be (Engine::drawWorld), and the copy onto the window with the air
 // over the open ground wavering (the world drawn 1:1 into `world`, the view's
 // top left corner at world camx, camy, scaled by zoom)
-
 bool shimmering();
 void shimmer(RenderTarget* window, RenderTarget* world, float zoom, int camx, int camy);
 

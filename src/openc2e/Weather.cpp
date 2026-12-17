@@ -183,8 +183,6 @@ struct Places {
 	std::vector<uint8_t> s0kind;
 	Bits precip; // where rain, hail and snow can be
 	Bits wind; // where the wind blows
-	std::vector<int> hazeBottom; // per column: the snow haze down to here
-	std::vector<int> hazeFade; // per column: where it starts fading out (dithered) toward hazeBottom
 	std::vector<uint8_t> lum; // the background's brightness (for the planks test)
 	// weather stage 2: dips in the open ground that a flash flood fills
 	// (Weather.h, floodDepthAt), and the state of each flood
@@ -788,7 +786,7 @@ void build(Places& P, MetaRoom* m) {
 	for (int x = 0; x < W; x++)
 		for (int y = 0; y < std::min(H, (int)P.s0[x]); y++)
 			P.wind.set(x, y, true);
-	// (room 63, under the long rope bridge, is open air for the snow haze;
+	// (room 63, under the long rope bridge, counts as open air here;
 	// the wind is kept above the bridge's walking line further down)
 	const std::vector<unsigned int> underWalkways = P.eden ? std::vector<unsigned int>{12, 63} : std::vector<unsigned int>{};
 	const std::vector<unsigned int> bridges = P.eden ? std::vector<unsigned int>{4, 5, 6, 138, 193, 218} : std::vector<unsigned int>{};
@@ -818,12 +816,10 @@ void build(Places& P, MetaRoom* m) {
 				P.wind.set(x, y, (open && !belowWalk) || (!rock && P.wind.get(x, y)));
 			}
 	}
-	// the open air, per column (once the snow haze's reach; now how much of
-	// the view snow's cold cast counts as outdoors): through the open air
-	// from the top, under platforms and bridges too (gaps of a plank's thickness passed), down
-	// to the true ground and 40 px into its face; not under a roof
-	P.hazeBottom.assign(W, 0);
-	P.hazeFade.assign(W, 0);
+	// the open air, per column, for the wind: through the open air from
+	// the top, under platforms and bridges too (gaps of a plank's thickness
+	// passed), down to the true ground; not under a roof (once also the
+	// snow haze's reach, removed 2026-12-16)
 	// (Eden: the valley under the long rope bridge, from the big waterfall to
 	// the incubator's wall, is open air down to its floor, though the map
 	// marks some of it indoor and has thick floor lines across it; owner,
@@ -847,10 +843,6 @@ void build(Places& P, MetaRoom* m) {
 			else if (++gap > 24)
 				break;
 		}
-		// (fading out over 70 px from the last open air, into the ground's face:
-		// owner, 2026-11-27, "dither and fade" rather than cut off)
-		P.hazeFade[x] = last < 0 ? 0 : last - 10;
-		P.hazeBottom[x] = last < 0 ? 0 : std::min(H, last + 60);
 		// the wind (dust, leaves and fog) only in that same air: open from
 		// the sky down through bridges and platforms to the true ground,
 		// never below it in caves and rooms the map calls outdoors (owner,
@@ -869,64 +861,9 @@ void build(Places& P, MetaRoom* m) {
 					P.wind.set(x, y, false);
 			}
 	}
-	// Eden's volcano (owner, 2026-11-27, circling it): the haze covers the
-	// rims' rock from their tops down to the walks beside them (the bridge
-	// level west, y 712; the beach east, y 600), and in the crater it ends
-	// at the walkway creatures walk on, not deep in the rock below it
-	if (P.eden) {
-		for (int x = std::max(0, 7380 - P.mx); x <= std::min(W - 1, 8230 - P.mx); x++) {
-			const int wx = x + P.mx;
-			int& hb = P.hazeBottom[x];
-			int& hf = P.hazeFade[x];
-			if (wx >= 7580 && wx <= 8005) {
-				hb = (int)walkY((float)wx) - P.my + 4;
-				hf = hb - 50;
-			} else {
-				hb = std::max(hb, (wx < 7580 ? 712 : 600) - P.my);
-				hf = std::max(hf, hb - 60);
-			}
-		}
-	}
-	// the reach smoothed along the map, so the haze shows no seams: a median
-	// over 25 columns takes out narrow notches (where room shapes leave a
-	// gap under a bridge, the haze stopped just under its deck for a few
-	// columns: a dark line down the valley), then an average over 41 turns
-	// real steps (a cliff beside open air) into short slopes rather than
-	// vertical edges (owner, 2026-11-27: "watch for patchiness")
-	{
-		auto smooth = [&](std::vector<int>& v) {
-			std::vector<int> med(W), out(W);
-			std::vector<int> win;
-			for (int x = 0; x < W; x++) {
-				win.clear();
-				for (int k = -12; k <= 12; k++)
-					win.push_back(v[std::clamp(x + k, 0, W - 1)]);
-				std::nth_element(win.begin(), win.begin() + win.size() / 2, win.end());
-				med[x] = win[win.size() / 2];
-			}
-			for (int x = 0; x < W; x++) {
-				long sum = 0;
-				for (int k = -20; k <= 20; k++)
-					sum += med[std::clamp(x + k, 0, W - 1)];
-				out[x] = (int)(sum / 41);
-			}
-			v.swap(out);
-		};
-		smooth(P.hazeBottom);
-		smooth(P.hazeFade);
-	}
-	// developer aid: OPENC2E_WEATHER_HAZE=x0,x1 prints each column's snow
-	// haze reach there, with its first surface
-	if (const char* e = devenv("OPENC2E_WEATHER_HAZE")) {
-		int x0 = 0, x1 = 0;
-		if (sscanf(e, "%d,%d", &x0, &x1) == 2)
-			for (int x = std::max(0, x0); x <= std::min(W - 1, x1); x++)
-				fmt::print("* Weather haze x {} reaches {} (fade from {}), first surface {} kind {}\n", x, P.hazeBottom[x], P.hazeFade[x], (int)P.s0[x], (int)P.s0kind[x]);
-	}
 	// the long rope bridge over the waterfall valley (rooms 4, 5 and 6): the
 	// wind blows only above its walking line, not through the valley under
-	// it (owner, 2026-11-27, "limited to above the walking area of the bridge");
-	// after the snow haze is worked out, which still reaches the valley floor
+	// it (owner, 2026-11-27, "limited to above the walking area of the bridge")
 	if (P.eden)
 		for (auto& rr : rooms) {
 			Room* r = rr.get();
@@ -3235,170 +3172,6 @@ void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adju
 	if (!P)
 		return;
 	drawRainbow(surface, m, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
-}
-
-// snow's cold copy of a 16-bit colour: muted a third toward grey, then a
-// fifth of the way to a pale blue-white, red down a little and blue up;
-// bright, strongly coloured warm colours (red to yellow: lamps, lit
-// windows, fires) kept, fading in from half saturation and half bright
-static uint16_t coldColour(uint16_t v, bool is565) {
-	if (v == 0)
-		return 0; // see-through
-	float r, g, b;
-	if (is565)
-		r = ((v >> 11) & 31) / 31.f, g = ((v >> 5) & 63) / 63.f;
-	else
-		r = ((v >> 10) & 31) / 31.f, g = ((v >> 5) & 31) / 31.f;
-	b = (v & 31) / 31.f;
-	const float mx = std::max({r, g, b}), mn = std::min({r, g, b});
-	const float sat = mx > 0 ? (mx - mn) / mx : 0;
-	auto ramp = [](float x, float a0, float a1) { return std::clamp((x - a0) / (a1 - a0), 0.f, 1.f); };
-	const float keep = (r >= g && g >= b) ? ramp(sat, 0.5f, 0.85f) * ramp(mx, 0.55f, 0.9f) : 0.f;
-	const float luma = 0.299f * r + 0.587f * g + 0.114f * b;
-	float cr = (r * 0.65f + luma * 0.35f) * 0.82f + 0.80f * 0.18f;
-	float cg = (g * 0.65f + luma * 0.35f) * 0.82f + 0.86f * 0.18f;
-	float cb = (b * 0.65f + luma * 0.35f) * 0.82f + 0.97f * 0.18f;
-	cr *= 0.96f;
-	cb = std::min(1.f, cb * 1.04f);
-	r = r * keep + cr * (1 - keep), g = g * keep + cg * (1 - keep), b = b * keep + cb * (1 - keep);
-	const unsigned R = (unsigned)std::lround(std::clamp(r, 0.f, 1.f) * 31), B = (unsigned)std::lround(std::clamp(b, 0.f, 1.f) * 31);
-	const unsigned G = (unsigned)std::lround(std::clamp(g, 0.f, 1.f) * (is565 ? 63 : 31));
-	uint16_t out = is565 ? (uint16_t)((R << 11) | (G << 5) | B) : (uint16_t)((R << 10) | (G << 5) | B);
-	return out ? out : (uint16_t)(1 << 5); // opaque black must not turn see-through
-}
-
-// a picture's cold copy (16-bit or RGBA; nothing for others): 16-bit
-// pictures through a table of all 65536 colours, made once per format
-static bool coldImage(const Image& src, Image& out) {
-	if (!src)
-		return false;
-	const size_t n = (size_t)src.width * src.height;
-	if (src.format == if_rgb565 || src.format == if_rgb555) {
-		static std::vector<uint16_t> tables[2];
-		const int t = src.format == if_rgb565 ? 0 : 1;
-		if (tables[t].empty()) {
-			tables[t].resize(65536);
-			for (int v = 0; v < 65536; v++)
-				tables[t][v] = coldColour((uint16_t)v, t == 0);
-		}
-		out = src;
-		out.data = shared_array<uint8_t>(n * 2);
-		const uint8_t* s = src.data.data();
-		uint8_t* d = out.data.data();
-		for (size_t i = 0; i < n; i++) {
-			uint16_t v;
-			std::memcpy(&v, s + i * 2, 2);
-			v = tables[t][v];
-			std::memcpy(d + i * 2, &v, 2);
-		}
-		return true;
-	}
-	if (src.format == if_rgba32) {
-		out = src;
-		out.data = shared_array<uint8_t>(n * 4);
-		const uint8_t* s = src.data.data();
-		uint8_t* d = out.data.data();
-		for (size_t i = 0; i < n; i++) {
-			const uint8_t* p = s + i * 4;
-			// (through the 16-bit colour nearest it: close enough for a cast)
-			const uint16_t v = (uint16_t)(((p[0] >> 3) << 11) | ((p[1] >> 2) << 5) | (p[2] >> 3));
-			const uint16_t c = coldColour(v ? v : (uint16_t)(1 << 5), true);
-			d[i * 4] = (uint8_t)(((c >> 11) & 31) * 255 / 31);
-			d[i * 4 + 1] = (uint8_t)(((c >> 5) & 63) * 255 / 63);
-			d[i * 4 + 2] = (uint8_t)((c & 31) * 255 / 31);
-			d[i * 4 + 3] = p[3];
-		}
-		return true;
-	}
-	return false;
-}
-
-static float s_castNow = 0; // the cast's strength while the main view's world is drawn
-
-float snowCastNow() {
-	return s_castNow;
-}
-
-void endSnowCast() {
-	s_castNow = 0;
-}
-
-bool takesSnowCast(Agent* a) {
-	if (!a || dynamic_cast<CreatureAgent*>(a) || dynamic_cast<Bubble*>(a) || a == (Agent*)world.hand())
-		return false;
-	// (what a creature or the hand carries goes with it)
-	Agent* by = a->carriedby.get();
-	return !(by && (dynamic_cast<CreatureAgent*>(by) || by == (Agent*)world.hand()));
-}
-
-std::shared_ptr<creaturesImage> coldFrame(const std::shared_ptr<creaturesImage>& sprite, unsigned int frame) {
-	struct Kept {
-		std::weak_ptr<creaturesImage> of; // (an address may be reused once a sprite file is let go)
-		std::shared_ptr<creaturesImage> cold;
-	};
-	static std::map<std::pair<const creaturesImage*, unsigned int>, Kept> kept;
-	if (!sprite || frame >= sprite->numframes())
-		return nullptr;
-	const auto key = std::make_pair(sprite.get(), frame);
-	if (auto it = kept.find(key); it != kept.end() && it->second.of.lock() == sprite)
-		return it->second.cold;
-	Kept k{sprite, nullptr};
-	Image im;
-	if (coldImage(sprite->getImageForFrame(frame), im))
-		k.cold = picture("zeetures weather snow cast " + sprite->getName(), {im});
-	return (kept[key] = std::move(k)).cold;
-}
-
-void drawSnowCast(RenderTarget* surface, MetaRoom* m, creaturesImage& background, int destx, int desty, int adjustx, int adjusty) {
-	s_castNow = 0;
-	if (engine.version != 2 || !on() || !surface || !m)
-		return;
-	Places* P = placesFor(m);
-	if (!P)
-		return;
-	// how strong: the spell's mix, times how much of the view is open air
-	// (sampled every 8 columns), eased so panning in and out of doors
-	// turns it up and down over a second or so rather than at once
-	float want = 0;
-	if (s_spell == SNOW && s_mix > 0.02f) {
-		const int vw = surface->getWidth(), vh = surface->getHeight();
-		const int vx = adjustx - P->mx, vy = adjusty - P->my;
-		double open = 0;
-		int n = 0;
-		for (int sx = 0; sx < vw; sx += 8, n++) {
-			const int c = ((sx + vx) % P->W + P->W) % P->W;
-			open += std::clamp(P->hazeFade[c] - vy, 0, vh) / (double)vh;
-		}
-		want = s_mix * std::min(1.0f, n ? (float)(open / n) / 0.5f : 0.f);
-	}
-	static float shown = 0;
-	static auto last = std::chrono::steady_clock::now();
-	const auto now = std::chrono::steady_clock::now();
-	const float sec = std::min(0.25f, std::chrono::duration<float>(now - last).count());
-	last = now;
-	shown += (want - shown) * std::min(1.0f, sec * 1.5f);
-	if (devenv("OPENC2E_SNOW_CAST_NOW"))
-		shown = want; // (a test's screenshot: no easing in)
-	if (shown < 0.01f)
-		return;
-	// the cold copy, made once per background
-	static const creaturesImage* coldFor = nullptr;
-	static std::shared_ptr<creaturesImage> cold;
-	if (coldFor != &background) {
-		coldFor = &background;
-		cold = nullptr;
-		Image im;
-		if (coldImage(background.getImageForFrame(0), im))
-			cold = picture("zeetures weather snow cast", {im});
-	}
-	if (!cold)
-		return;
-	s_castNow = std::clamp(shown, 0.f, 1.f);
-	RenderOptions o;
-	o.alpha = (uint8_t)std::lround(s_castNow * 255);
-	surface->renderCreaturesImage(*cold, 0, destx, desty, o);
-	if (m->wraparound())
-		surface->renderCreaturesImage(*cold, 0, destx + (int)m->width(), desty, o);
 }
 
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
