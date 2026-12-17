@@ -70,8 +70,12 @@ namespace Language {
 struct Hearing;
 }
 void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h);
-// what the hand is showing: what it holds, or the thing it points at
+// what the hand is showing: what it holds, or the thing it points at (a
+// thing a creature holds counts)
 Agent* handShows();
+// what the hand is showing this creature: as handShows, but what it holds
+// itself when the hand is at its face, on the thing or on its body
+Agent* handShowsTo(Agent* listener);
 void learnAllWords(oldCreature* c); // Stone of Knowledge (SYS: CMND 32777), VOCB
 int wordsKnown(oldCreature* c);
 

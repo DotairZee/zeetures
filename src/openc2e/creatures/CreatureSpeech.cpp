@@ -1071,7 +1071,7 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 	Agent* about = nullptr;
 	Agent* speakerFocus = sc ? sc->getAttentionFocus().get() : nullptr;
 	if (speaker == (Agent*)world.hand())
-		about = handShows();
+		about = nullptr; // (what it shows each listener: handShowsTo, below)
 	else if (sc)
 		about = speakerFocus && !speakerFocus->isDying() ? speakerFocus : nullptr;
 	for (auto& a : world.agents) {
@@ -1101,7 +1101,7 @@ void hearWords(Agent* speaker, const std::vector<int>& heard, int amount, const 
 		h.speaker = speaker;
 		h.kin = kin;
 		h.source = speaker == (Agent*)world.hand() ? Language::FROM_HAND : Language::FROM_CREATURE;
-		h.about = about;
+		h.about = speaker == (Agent*)world.hand() ? handShowsTo(a.get()) : about;
 		h.directed = directed; // (the hand: named, or close by)
 		for (int w : heard)
 			hearWord(c, w, got, h);
@@ -1518,11 +1518,22 @@ void handSaysAgain() {
 // Being spoken to (a player, 2026-11-22: "the baby not looking at me, and
 // there being no response to anything I say"; C2's manual has norns look,
 // repeat and obey). Words are learned in hearWords, before this.
+
+// (held by a creature, not the hand or a vehicle: a thing that can be
+// shown. Until 2026-12-16 anything carried was passed over, so a thing a
+// creature held was never what the hand showed, and the word went to
+// whatever lay behind the pointer: Caitlin, naming a held item, got "?"
+// "almost every time", and a held ball's "toy" was taken for the
+// implement behind the norn.)
+static bool heldByCreature(Agent* a) {
+	return a && a->carriedby && creatureOf(a->carriedby.get()) && !a->invehicle;
+}
+
 // what the hand is showing: what it holds, or points at: the thing drawn
 // under the pointer's tip, the topmost (a playtester, 2026-12-04: in the
 // crowded nursery "everything gets crowded together", and the hand meant
 // one thing and got another), else the smallest thing there (creatures in
-// front, and scenery, don't count)
+// front, and scenery, don't count); a thing a creature holds counts
 Agent* handShows() {
 	Agent* hand = (Agent*)world.hand();
 	if (!hand)
@@ -1532,7 +1543,7 @@ Agent* handShows() {
 		const int px = (int)world.hand()->pointerX(), py = (int)world.hand()->pointerY();
 		for (CompoundPart* p : world.zorder) {
 			Agent* a = p->getParent();
-			if (!a || a == hand || a->isDying() || a->category < 2 || a->category > 35 || a->invisible() || a->carriedby || !a->part(0))
+			if (!a || a == hand || a->isDying() || a->category < 2 || a->category > 35 || a->invisible() || (a->carriedby && !heldByCreature(a)) || !a->part(0))
 				continue;
 			auto* sp = dynamic_cast<SpritePart*>(p);
 			const int ax = px - (int)a->x - p->x, ay = py - (int)a->y - p->y;
@@ -1544,7 +1555,7 @@ Agent* handShows() {
 		const float px = world.hand()->pointerX(), py = world.hand()->pointerY();
 		float least = 1e9f;
 		for (auto& a : world.agents) {
-			if (!a || a->isDying() || a->category < 2 || a->category > 35 || a->invisible() || a->carriedby || !a->part(0))
+			if (!a || a->isDying() || a->category < 2 || a->category > 35 || a->invisible() || (a->carriedby && !heldByCreature(a.get())) || !a->part(0))
 				continue;
 			const float w = a->getWidth(), h = a->getHeight();
 			if (px >= a->x - 10 && px <= a->x + w + 10 && py >= a->y - 10 && py <= a->y + h + 10 && w * h < least)
@@ -1552,6 +1563,34 @@ Agent* handShows() {
 		}
 	}
 	return shown;
+}
+
+Agent* handShowsTo(Agent* listener) {
+	Agent* hand = (Agent*)world.hand();
+	if (!hand)
+		return nullptr;
+	if (Agent* held = hand->carrying.get())
+		return held;
+	// what it holds itself: shown it with the hand on the thing; or at its
+	// face or on its body with its eyes on the thing (the Creature's View
+	// showing it). At its face, its eyes elsewhere (on the hand, waved at),
+	// the hand means itself, as before.
+	if (listener) {
+		Agent* own = listener->carrying.get();
+		if (own && !own->isDying() && own->category >= 2 && own->category <= 35) {
+			const float px = world.hand()->pointerX(), py = world.hand()->pointerY();
+			float headX, headY;
+			HandWave::headOf(listener, headX, headY);
+			auto over = [&](Agent* a, float margin) {
+				return px >= a->x - margin && px <= a->x + a->getWidth() + margin && py >= a->y - margin && py <= a->y + a->getHeight() + margin;
+			};
+			oldCreature* lc = creatureOf(listener);
+			const bool eyesOnIt = lc && lc->getAttentionFocus().get() == own && !lc->wavedAt;
+			if (over(own, 10) || (eyesOnIt && (std::hypot(px - headX, py - headY) <= HandWave::AT_FACE || over(listener, 0))))
+				return own;
+		}
+	}
+	return handShows();
 }
 
 HandLine readHandLine(const std::string& spaced, const std::function<bool(const std::string&)>& listed, const std::set<std::string>& names) {
@@ -1703,7 +1742,13 @@ void answerHand(const std::string& text) {
 		float headX, headY;
 		HandWave::headOf(l.a, headX, headY);
 		const bool atFace = std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY) <= HandWave::AT_FACE;
-		Agent* const shown = shownByHand && (!atFace || shownByHand->carriedby.get() == hand) ? shownByHand : nullptr;
+		// (or what it holds itself, the hand on the thing, or at its face or
+		// on its body with its eyes on the thing: handShowsTo; Caitlin,
+		// 2026-12-16)
+		Agent* const ownHeld = l.a->carrying.get() ? handShowsTo(l.a) : nullptr;
+		Agent* const shown = ownHeld && ownHeld->carriedby.get() == l.a ? ownHeld
+						   : shownByHand && (!atFace || shownByHand->carriedby.get() == hand) ? shownByHand
+																						  : nullptr;
 		const int shownCategory = shown && shown != hand && shown->category >= 2 && shown->category <= 35 ? shown->category : -1;
 		oldCreature::Spoken s;
 		int named = -1; // the thing it takes a strange name to be for

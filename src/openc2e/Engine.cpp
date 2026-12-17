@@ -1950,6 +1950,8 @@ void Engine::update() {
 //                     "click on F G S" at the middle of an object of that kind,
 //                     "click followed" on the creature followed, "click here"
 //                     where the hand is
+//   hold WHO F G S    that creature picks up the nearest object of that kind
+//                     (its pickup, as the creature's "get" runs it)
 //   hand WHO DX DY    the hand's pointer DX, DY from the middle of that
 //                     creature (a moniker or a name), without a click
 //                     (then "type" speaks there)
@@ -2616,6 +2618,25 @@ static void runDirector() {
 				fmt::print("* Director hand on {} (unid {}, stage {}) at {:.0f},{:.0f}\n", who, a->getUNID(), oc ? (int)oc->getStage() : -1, hx, hy);
 			} else
 				fmt::print("* Director hand: no creature {}\n", who);
+		} else if (cmd == "hold") { // a creature picks up the nearest object of a kind, as its "get" does (the object's pickup, from it)
+			std::string who;
+			int f = 0, g = 0, sp = 0;
+			l >> who >> f >> g >> sp;
+			AgentRef a = creature(who);
+			if (!a && world.history)
+				for (auto& [mon, m] : world.history->all())
+					if (m.owner && !m.died && !m.name.empty() && m.name == who)
+						a = m.owner;
+			Agent* best = nullptr;
+			float least = 1e9f;
+			for (auto& o : world.agents)
+				if (a && o && o.get() != a.get() && !o->isDying() && (!f || o->family == f) && (!g || o->genus == g) && (!sp || o->species == sp) && !o->carriedby)
+					if (float d = std::hypot(o->x - a->x, o->y - a->y); d < least)
+						least = d, best = o.get();
+			if (best && best->fireScript(4, a.get(), caosValue(), caosValue()))
+				fmt::print("* Director hold: {} holds {} {} {} (category {}): {}\n", who, (int)best->family, (int)best->genus, best->species, best->category, a->carrying.get() == best ? "carried" : "not carried");
+			else
+				fmt::print("* Director hold: {} could not pick up {} {} {}\n", who, f, g, sp);
 		} else if (cmd == "rename") { // a creature's name (by moniker), as the Owner's Kit sets it
 			std::string who, name;
 			l >> who;

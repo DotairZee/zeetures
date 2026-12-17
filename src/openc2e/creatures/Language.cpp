@@ -316,7 +316,9 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 			const bool aboutNothing = h.source == FROM_CREATURE && !about;
 			if (aboutNothing)
 				thing = nullptr;
-			else if (stage <= 0 || !about)
+			// (a thing it holds itself, shown it by the hand: that, for a
+			// baby too, whose eyes are on it; Caitlin, 2026-12-16)
+			else if (!about || (stage <= 0 && about->carriedby.get() != listener))
 				thing = focus;
 			else
 				thing = about;
