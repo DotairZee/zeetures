@@ -340,6 +340,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/treelift_top.cpp
 	src/openc2e/madeart/tube_short.cpp
 	src/openc2e/madeart/volcano_passage.cpp
+	src/openc2e/madeart/flood_volcano.cpp
 	src/openc2e/madeart/ettinhead.cpp
 	src/openc2e/madeart/golden_desert_heads.cpp
 	src/openc2e/madeart/npcore.cpp

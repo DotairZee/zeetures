@@ -1,0 +1,463 @@
+* The volcano flooded: Zeetures's own additions for Flood Volcano v2.0, a
+* COB by Jay Dino (openc2e Creatures 2 project, our own script; owner,
+* 2026-12-16). Run by openc2e after the world loads (Additions folder); safe
+* to repeat. Nothing here happens unless the COB is in the world: a watcher
+* (2 1 171) makes it all when the COB's water appears (its panels, 2 3
+* 21000), even in the middle of a game, and takes it all away again when
+* the COB is removed. The COB's own objects and scripts are not changed,
+* only hidden and drawn again.
+*
+* - The water. The COB fills the volcano with six rectangles of stippled
+*   water, which also covered its rock walls and the rooms beside it. They
+*   are hidden (SHOW 0; kept, as the COB's remover needs them) and the same
+*   water is drawn again in the cavern's shape as the owner outlined it:
+*   along its walls, at the two hatches and over the lava (zfvw, made on the
+*   player's machine, madeart/flood_volcano.cpp). It is drawn in front of
+*   the volcano's foreground vents (plane 8999), as water is in the sea
+*   airlock, so they are under water too; the COB's waves stay on top, and
+*   the surface runs on to the cavern's east corner (zfvs, 2 3 268).
+* - Two airlocks. The volcano's two hatches (2 9 10 in the southwest, 2 9
+*   211 to the potion room's passage) opened straight onto dry rooms, with
+*   no water coming out. While the COB is in, each becomes the inner door of
+*   an airlock that works as the sea airlock by the submarine does (C2's 2 9
+*   7, 2 9 8 and 2 3 4, airlock.cos, airlock-interlock.cos): a chamber
+*   between the hatch and a second door, flooded when the hatch opens and
+*   drained (its water sinks, bubbles rising) when the outer door opens;
+*   never both doors open; a creature in the chamber is let out to the dry
+*   side, and one in the water by the hatch is let in.
+*   - West: room 212 (x 6430-6600) is the chamber; the outer door (2 9 220,
+*     the hatch's picture mirrored, zvdr) stands at its west end, its post
+*     on the doorway (6430-6463). Every door swings open away from its
+*     chamber (owner, 2026-12-16), so this one opens west, behind the egg
+*     layer (plane 2; the egg layer is 3).
+*   - East: the passage to the potion room (room 213, x 8240-8352) is the
+*     chamber; the outer door (2 9 221, dor2) stands at the world's seam,
+*     which is the passage's end: its post straddles the seam and its shut
+*     disc reaches about 50 px into the potion room, where the owner marked
+*     it. A doorway can only be at a room's edge, so creatures are stopped
+*     at the seam itself.
+*   The bushes just outside the two outer doors are taken away meanwhile.
+*   Their water: zfaw and zfae (2 3 265, 266), ten pictures each, full to
+*   drained, as the sea airlock's (wacv). They are made again at every load,
+*   drained, with the hatches shut and the outer doors open.
+* - The volcano's floor bushes become rust kelp (zfbr, art/seaplant.py: the
+*   kelp clump in rust colours; OV08 1), stage, age and picture kept. Their
+*   fruit look like the sea's (zfrk) and are the volcano's in all else (the
+*   EDTA against heavy metals; food.cos). They are volcanic bushes again
+*   when the COB is removed.
+* - The volcano's fire vent's flame (2 3 14, vflm) is hidden and quiet.
+* - The far-east lift's balcony is open on its west side again (door 174 to
+*   173, 255; edges.cos makes it 150 against the fall to the floor, which is
+*   now water): creatures may walk off it into the water.
+
+enum 2 1 171 kill targ next
+enum 2 1 172 kill targ next
+enum 2 3 265 kill targ next
+enum 2 3 266 kill targ next
+enum 2 3 267 kill targ next
+enum 2 3 268 kill targ next
+enum 2 9 220 kill targ next
+enum 2 9 221 kill targ next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 171 setv attr 16 mvto 5000 1360 tick 20 slow
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 172 setv attr 16 mvto 5000 1370 tick 5 slow
+
+* The watcher, every 2 seconds: makes or takes away, keeps the COB's
+* panels hidden, the bushes in their look, and lets creatures through the
+* airlocks (OV00 counts down after it has, as the sea airlock's watcher's).
+* All at once (INST): it looks over every creature and bush, which at C2's
+* few lines a tick took longer than its 2 seconds.
+scrp 2 1 171 9
+  inst
+  doif totl 2 3 21000 gt 0
+    doif totl 2 3 267 eq 0 gsub make endi
+    gsub keep
+    gsub cycle
+  else
+    doif totl 2 3 267 gt 0 gsub undo endi
+    gsub unrust
+  endi
+  stop
+subr make
+  new: simp zfvw 1 0 9000 0 setv cls2 2 3 267 setv attr 16 mvto 6583 1900
+  new: simp zfvs 9 0 9001 0 setv cls2 2 3 268 setv attr 16 mvto 8248 1880
+  * (the COB's waves and ours set going together, so they move as one)
+  enum 2 3 21001 anim [012345678R] next
+  enum 2 3 268 anim [012345678R] next
+  new: simp zvdr 5 0 2 0 setv cls2 2 9 220 setv attr 4 setv rnge 120 setv ov00 0 pose 4 mvto 6290 2076
+  new: simp zfaw 10 0 8999 0 setv cls2 2 3 265 setv attr 16 setv ov00 1 pose 9 mvto 6463 2085 setv rtyp 0
+  new: simp dor2 5 0 7 0 setv cls2 2 9 221 setv attr 4 setv rnge 120 setv ov00 0 pose 4 mvto 8326 2119
+  new: simp zfae 10 0 8999 0 setv cls2 2 3 266 setv attr 16 setv ov00 1 pose 9 mvto 8228 2068 setv rtyp 0
+  enum 2 9 10 pose 0 setv ov00 1 next
+  enum 2 9 211 pose 0 setv ov00 1 next
+  setv door 0 162 212 255
+  setv door 1 212 163 0
+  setv door 0 167 213 0
+  setv door 0 213 105 255
+  targ ownr
+  retn
+subr keep
+  enum 2 3 21000 show 0 next
+  enum 2 3 21002 show 0 next
+  enum 2 3 21001 plne 9001 next
+  enum 2 3 14 show 0 tick 0 next
+  targ ownr
+  setv door 0 174 173 255
+  * the bushes just outside the outer doors go (owner, 2026-12-16): the
+  * machine-cave bush by the egg layer (6322, 2133) and the far west
+  * workshop bush past the seam (32, 2202), with the fruit still on them;
+  * food.cos plants them again at load, and undo, below, when the COB goes
+  enum 2 4 141
+    setv var0 0
+    doif posl eq 6322 doif post eq 2133 setv var0 1 endi endi
+    doif posl eq 32 doif post eq 2202 setv var0 1 endi endi
+    doif var0 eq 1 kill targ endi
+  next
+  enum 2 25 0
+    setv var0 0
+    doif attr eq 0
+      doif posx gt 6322 doif posx lt 6478 doif posy gt 2133 doif posy lt 2241 setv var0 1 endi endi endi endi
+      doif posx gt 32 doif posx lt 188 doif posy gt 2202 doif posy lt 2330 setv var0 1 endi endi endi endi
+    endi
+    doif var0 eq 1 kill targ endi
+  next
+  targ ownr
+  * a volcanic bush (full form, not potted) standing in the water below
+  * the volcano's upper rooms becomes rust kelp, one at a time
+  reps 8
+    setv var0 0
+    enum 2 4 141
+      doif ov02 eq 2 doif ov08 ne 1 doif ov05 ne 1 doif ov07 eq 0
+        doif posl gt 6600 doif posr lt 8240 doif post gt 1900 doif rtyp eq 2
+          setv var0 1 setv var1 posl setv var2 post setv var3 ov00 setv var4 ov01 setv var5 ov06 setv var6 pose
+        endi endi endi endi
+      endi endi endi endi
+    next
+    targ ownr
+    doif var0 eq 1
+      enum 2 4 141 doif posl eq var1 doif post eq var2 kill targ endi endi next
+      new: simp zfbr 12 0 -10 0 setv cls2 2 4 141 setv attr 0 setv rnge 150
+      setv ov00 var3 setv ov01 var4 setv ov02 2 setv ov03 2 setv ov04 -10 setv ov05 0 setv ov06 var5 setv ov07 0 setv ov08 1 setv ov99 7461
+      mvto var1 var2 pose var6 tick 250
+      targ ownr
+    endi
+  repe
+  retn
+subr unrust
+  reps 8
+    setv var0 0
+    enum 2 4 141
+      doif ov08 eq 1
+        setv var0 1 setv var1 posl setv var2 post setv var3 ov00 setv var4 ov01 setv var5 ov06 setv var6 pose
+      endi
+    next
+    targ ownr
+    doif var0 eq 1
+      enum 2 4 141 doif posl eq var1 doif post eq var2 kill targ endi endi next
+      new: simp zfbv 12 0 -10 0 setv cls2 2 4 141 setv attr 0 setv rnge 150
+      setv ov00 var3 setv ov01 var4 setv ov02 2 setv ov03 2 setv ov04 -10 setv ov05 0 setv ov06 var5 setv ov07 0 setv ov99 7461
+      mvto var1 var2 pose var6 tick 250
+      targ ownr
+    endi
+  repe
+  retn
+subr undo
+  * the chambers dry, the new pieces gone, the hatches open (the passage's
+  * doors, volcano-passage.cos), the balcony's railing shut again
+  enum 2 3 265 setv rtyp 0 next
+  enum 2 3 266 setv rtyp 0 next
+  enum 2 3 265 kill targ next
+  enum 2 3 266 kill targ next
+  enum 2 3 267 kill targ next
+  enum 2 3 268 kill targ next
+  enum 2 9 220 kill targ next
+  enum 2 9 221 kill targ next
+  enum 2 9 10 doif ov00 eq 1 pose 4 setv ov00 0 endi next
+  enum 2 9 211 doif ov00 eq 1 pose 4 setv ov00 0 endi next
+  enum 2 3 14 show 1 tick 100 next
+  targ ownr
+  setv door 0 162 212 255
+  setv door 1 212 163 255
+  setv door 0 167 213 255
+  setv door 0 213 105 255
+  setv door 0 174 173 150
+  * the two bushes outside the airlocks again, full grown, as food.cos
+  * plants them
+  setv var0 0 setv var1 0
+  enum 2 4 141
+    doif posl eq 6322 doif post eq 2133 setv var0 1 endi endi
+    doif posl eq 32 doif post eq 2202 setv var1 1 endi endi
+  next
+  targ ownr
+  doif var0 eq 0
+    new: simp zfbm 12 0 -10 0 setv cls2 2 4 141 setv attr 0 setv rnge 150 mvto 6322 2133 setv ov05 0 setv ov07 0 setv ov00 2 setv ov01 150 setv ov02 1 setv ov03 2 setv ov04 -10 setv ov99 7461 setv var8 sean addv var8 8 pose var8 tick 250
+    targ ownr
+  endi
+  doif var1 eq 0
+    new: simp zfps 12 0 1000 0 setv cls2 2 4 141 setv attr 0 setv rnge 150 mvto 32 2202 setv ov05 1 setv ov00 2 setv ov01 150 setv ov02 0 setv ov03 2 setv ov04 1000 setv ov99 7461 setv var8 sean addv var8 8 pose var8 tick 250
+    targ ownr
+  endi
+  retn
+subr cycle
+  doif ov00 gt 0
+    subv ov00 1
+  else
+    * who is where: var0 in the west chamber, var1 in the water by the west
+    * hatch, var2 in the east chamber, var3 in the water by the east hatch
+    setv var0 0 setv var1 0 setv var2 0 setv var3 0
+    enum 4 0 0
+      doif dead eq 0
+        doif posx gt 6430 doif posx lt 6600 doif posb gt 2085 doif posb lt 2300 setv var0 1 endi endi endi endi
+        doif posx ge 6600 doif posx lt 6760 doif posb gt 1990 doif posb lt 2300 setv var1 1 endi endi endi endi
+        doif posx gt 8240 doif posx lt 8352 doif posb gt 2032 doif posb lt 2320 setv var2 1 endi endi endi endi
+        doif posx gt 8060 doif posx le 8240 doif posb gt 1900 doif posb lt 2300 setv var3 1 endi endi endi endi
+      endi
+    next
+    targ ownr
+    setv var4 0
+    doif var0 eq 1
+      enum 2 9 220 doif ov00 eq 1 mesg writ targ 0 setv var4 1 endi next
+    else
+      doif var1 eq 1
+        enum 2 9 10 doif ov00 eq 1 mesg writ targ 0 setv var4 1 endi next
+      endi
+    endi
+    doif var2 eq 1
+      enum 2 9 221 doif ov00 eq 1 mesg writ targ 0 setv var4 1 endi next
+    else
+      doif var3 eq 1
+        enum 2 9 211 doif ov00 eq 1 mesg writ targ 0 setv var4 1 endi next
+      endi
+    endi
+    targ ownr
+    doif var4 eq 1 setv ov00 4 endi
+  endi
+  retn
+endm
+
+* Never both doors of an airlock open (as airlock-interlock.cos for the
+* sea's): the one that does not fit the water is shut.
+scrp 2 1 172 9
+  inst
+  doif totl 2 3 265 gt 0
+    setv var0 1 setv var1 1 setv var2 1
+    enum 2 9 10 setv var0 ov00 next
+    enum 2 9 220 setv var1 ov00 next
+    enum 2 3 265 setv var2 ov00 next
+    targ ownr
+    doif var0 eq 0
+      doif var1 eq 0
+        doif var2 eq 0
+          enum 2 9 220 mesg writ targ 0 next
+        else
+          enum 2 9 10 mesg writ targ 0 next
+        endi
+      endi
+    endi
+    targ ownr
+  endi
+  doif totl 2 3 266 gt 0
+    setv var0 1 setv var1 1 setv var2 1
+    enum 2 9 211 setv var0 ov00 next
+    enum 2 9 221 setv var1 ov00 next
+    enum 2 3 266 setv var2 ov00 next
+    targ ownr
+    doif var0 eq 0
+      doif var1 eq 0
+        doif var2 eq 0
+          enum 2 9 221 mesg writ targ 0 next
+        else
+          enum 2 9 211 mesg writ targ 0 next
+        endi
+      endi
+    endi
+    targ ownr
+  endi
+endm
+
+* The doors. OV00 0 open, 1 shut, set as a door starts to move (a message
+* cuts short a script that is running: the interlock, sending its message
+* again until the door was shut, kept starting its shutting over); pictures
+* 0 shut, 4 open. A hatch (the
+* inner door) opens onto the cavern's water: the outer door shuts first,
+* the chamber floods, then it opens. An outer door opens onto dry land: the
+* hatch shuts first, the chamber drains. Pressed while open, a door shuts.
+* Without the COB the hatches are the passage's doors again: pressed, they
+* open (volcano-passage.cos).
+scrp 2 9 10 1
+  doif totl 2 3 265 eq 0
+    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255 endi
+    setv actv 0 stop
+  endi
+  doif ov00 eq 0
+    setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 220 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 265 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255 setv actv 0
+endm
+scrp 2 9 10 2
+  doif totl 2 3 265 eq 0
+    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 1 212 163 255 endi
+    setv actv 0 stop
+  endi
+  doif ov00 eq 0
+    setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 220 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 265 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255 setv actv 0
+endm
+scrp 2 9 211 1
+  doif totl 2 3 266 eq 0
+    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255 endi
+    setv actv 0 stop
+  endi
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 221 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 266 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255 setv actv 0
+endm
+scrp 2 9 211 2
+  doif totl 2 3 266 eq 0
+    doif ov00 eq 1 anim [01234] over snde dor1 setv ov00 0 setv door 0 167 213 255 endi
+    setv actv 0 stop
+  endi
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 221 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 266 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255 setv actv 0
+endm
+scrp 2 9 220 1
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 162 212 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 10 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 265 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255 setv actv 0
+endm
+scrp 2 9 220 2
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 162 212 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 10 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 265 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255 setv actv 0
+endm
+scrp 2 9 220 0
+  setv actv 0
+endm
+scrp 2 9 221 1
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 213 105 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 211 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 266 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255 setv actv 0
+endm
+scrp 2 9 221 2
+  doif ov00 eq 0
+    setv ov00 1 setv door 0 213 105 0 snde dor1 anim [43210] over setv actv 0 stop
+  endi
+  setv var0 0
+  enum 2 9 211 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 8 endi
+  setv var0 0
+  enum 2 3 266 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
+  targ ownr
+  doif var0 eq 1 wait 10 endi
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255 setv actv 0
+endm
+scrp 2 9 221 0
+  setv actv 0
+endm
+
+* The chambers' water (as the sea airlock's machine, 2 3 4): pressed when
+* full it drains, the room dry at once (OV00 1); pressed when drained it
+* fills, the room water when it is full (OV00 0). Bubbles rise either way.
+scrp 2 3 265 1
+  doif ov00 eq 0
+    inst
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 6480 2165 mesg writ targ 8
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 6540 2160 mesg writ targ 8
+    targ ownr
+    anim [0123456789] setv ov00 1 setv rtyp 0
+    slow
+  else
+    anim [98765] over
+    inst
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 6480 2165 mesg writ targ 8
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 6540 2160 mesg writ targ 8
+    targ ownr
+    anim [43210]
+    slow
+    setv ov00 0 wait 5 setv rtyp 2
+  endi
+  setv actv 0
+endm
+scrp 2 3 266 1
+  doif ov00 eq 0
+    inst
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 8250 2150 mesg writ targ 8
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 8305 2190 mesg writ targ 8
+    targ ownr
+    anim [0123456789] setv ov00 1 setv rtyp 0
+    slow
+  else
+    anim [98765] over
+    inst
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 8250 2150 mesg writ targ 8
+    new: simp bubs 10 0 8000 0 setv cls2 2 1 27 mvto 8305 2190 mesg writ targ 8
+    targ ownr
+    anim [43210]
+    slow
+    setv ov00 0 wait 5 setv rtyp 2
+  endi
+  setv actv 0
+endm

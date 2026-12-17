@@ -137,6 +137,10 @@ subr bud
       setv var6 sean mulv var6 6
       setv var7 sean addv var7 141
       setv var9 ov02
+      * a rust kelp's (OV08 1: the flooded volcano's, volcano-waterlocks.cos)
+      * look like the sea's fruit and are the volcano's in all else (owner,
+      * 2026-12-16): 12 here, then OV02 2 and OV08 1 on the fruit
+      doif ov08 eq 1 setv var9 12 endi
       * fruit draw just in front of their bush (OV04 is the bush's plane;
       * 1400 for a bush from before planes were kept)
       setv var8 1400
@@ -145,12 +149,17 @@ subr bud
       doif var9 eq 5
         new: simp zfrk 6 var6 var8 0
       else
-        new: simp zfrt 6 var6 var8 0
+        doif var9 eq 12
+          new: simp zfrk 6 var6 var8 0
+        else
+          new: simp zfrt 6 var6 var8 0
+        endi
       endi
       setv cls2 2 25 var7
       setv attr 0
       bhvr 0 0
       setv ov02 var9
+      doif ov02 eq 12 setv ov02 2 setv ov08 1 endi
       mvto var2 var4
       tick 600
       slow
@@ -184,6 +193,7 @@ scrp 2 25 141 9
         * where the old one's was)
         setv var1 0
         doif ov02 eq 5 addv var1 4 endi
+        doif ov08 eq 1 addv var1 4 endi
         mulv var1 2
         setv var2 posl setv var3 post setv var4 ov02
         inst new: simp zfrr 2 var1 1400 0
@@ -216,6 +226,7 @@ scrp 2 25 142 9
         * where the old one's was)
         setv var1 1
         doif ov02 eq 5 addv var1 4 endi
+        doif ov08 eq 1 addv var1 4 endi
         mulv var1 2
         setv var2 posl setv var3 post setv var4 ov02
         inst new: simp zfrr 2 var1 1400 0
@@ -248,6 +259,7 @@ scrp 2 25 143 9
         * where the old one's was)
         setv var1 2
         doif ov02 eq 5 addv var1 4 endi
+        doif ov08 eq 1 addv var1 4 endi
         mulv var1 2
         setv var2 posl setv var3 post setv var4 ov02
         inst new: simp zfrr 2 var1 1400 0
@@ -280,6 +292,7 @@ scrp 2 25 144 9
         * where the old one's was)
         setv var1 3
         doif ov02 eq 5 addv var1 4 endi
+        doif ov08 eq 1 addv var1 4 endi
         mulv var1 2
         setv var2 posl setv var3 post setv var4 ov02
         inst new: simp zfrr 2 var1 1400 0
@@ -559,12 +572,18 @@ next
 * of it, grows instead on the open sea floor to the west, where the three
 * clams lay (owner's choice; picture's top-left at 6592, 1004, its holdfast
 * on the floor at y 1111); the clams make room, below.
+* (Not in the volcano, below its upper rooms: when Flood Volcano v2.0 fills
+* it, its bushes become rust kelp instead, volcano-waterlocks.cos.)
 reps 20
   setv var0 0
   enum 2 4 141
     doif rtyp eq 2
       doif ov02 ne 5
-        setv var0 1 setv var1 posl setv var2 post setv var3 ov00 setv var4 ov01 setv var6 pose
+        setv var5 1
+        doif posl gt 6400 doif post gt 1780 setv var5 0 endi endi
+        doif var5 eq 1
+          setv var0 1 setv var1 posl setv var2 post setv var3 ov00 setv var4 ov01 setv var6 pose
+        endi
       endi
     endi
   next

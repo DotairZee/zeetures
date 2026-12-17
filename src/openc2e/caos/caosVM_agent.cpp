@@ -1177,8 +1177,12 @@ void v_TOTL(caosVM* vm) {
 /**
  SHOW (command) visibility (integer)
  %status maybe
+ %variants c2 c3 cv sm
  
  Sets visibility of the TARG agent to cameras. 0 = invisible, 1 = visible.
+ In C2, openc2e's own (C2 has no SHOW): the world additions hide a COB's
+ pictures they draw again themselves, such as Flood Volcano v2.0's water
+ panels, redrawn in the shape of the volcano's cavern (2026-12-16).
 */
 void c_SHOW(caosVM* vm) {
 	VM_VERIFY_SIZE(1)
@@ -1191,6 +1195,7 @@ void c_SHOW(caosVM* vm) {
 /**
  SHOW (integer)
  %status maybe
+ %variants c2 c3 cv sm
 */
 void v_SHOW(caosVM* vm) {
 	valid_agent(vm->targ);
