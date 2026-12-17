@@ -578,3 +578,31 @@ replace doif wall eq 3 setv ov00 2 setv grav 0 tick 20 endi
 scrp 2 21 4 9
 find doif ov00 eq 2 doif carr eq 0 doif grav eq 0 inst setv var0 posl setv var1 post new: simp trum 28
 replace doif ov00 eq 2 doif carr eq 0 doif grav eq 0 setv var4 0 doif rtyp eq 2 setv var4 1 endi doif intr lt 70 setv var4 1 endi doif intr gt 180 setv var4 1 endi setv rnge 500 setv var5 0 esee 2 24 3 addv var5 1 next targ ownr doif var5 ge 5 setv var4 1 endi doif var4 eq 1 addv ontr 5 kill ownr stop endi inst setv var0 posl setv var1 post new: simp trum 28
+
+* The volcano's lava under water (owner, 2026-12-16; volcano-waterlocks.cos,
+* after Jay Dino's Flood Volcano v2.0). Its flame (2 3 14) and its two
+* kinds of lava bubble (2 3 15, 2 3 16) heat the creatures near them
+* (Hotness Increase, Coldness Decrease) whatever the room; while the
+* volcano is flooded (room type 2) they do not, as with that COB. A world
+* that once had the COB has its versions of these scripts, which heat only
+* in a room of type 1: the volcano's rooms are type 0 (Eden's) once the
+* flood is gone, so they never heated again. That test becomes "not water"
+* too.
+scrp 2 3 14 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 14 9
+find stim shou 10 9 100 0 22 100 0 0 0 0 0 0
+replace doif rtyp ne 2 stim shou 10 9 100 0 22 100 0 0 0 0 0 0 endi
+scrp 2 3 15 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 15 9
+find stim shou 30 255 0 0 22 50 38 50 0 0 0 0
+replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi
+scrp 2 3 16 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 16 9
+find stim shou 30 255 0 0 22 50 38 50 0 0 0 0
+replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi

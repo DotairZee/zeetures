@@ -177,6 +177,117 @@ void CobManager::mergeShippedBuiltins() {
 	}
 }
 
+const std::vector<CobManager::Replacement>& CobManager::replacements() {
+	static std::vector<Replacement> list;
+	static bool read = false;
+	if (read)
+		return list;
+	read = true;
+	auto kinds = [](const std::string& text) {
+		std::vector<std::array<int, 3>> out;
+		std::istringstream in(text);
+		std::string one;
+		while (std::getline(in, one, ',')) {
+			std::array<int, 3> k{};
+			std::istringstream w(one);
+			if (w >> k[0] >> k[1] >> k[2])
+				out.push_back(k);
+		}
+		return out;
+	};
+	std::istringstream in(Additions::builtinText("replaced-cobs.txt"));
+	std::string line;
+	while (std::getline(in, line)) {
+		line = trimmedName(line);
+		std::vector<std::string> part;
+		size_t at = 0;
+		while (true) {
+			size_t bar = line.find('|', at);
+			part.push_back(trimmedName(line.substr(at, bar == std::string::npos ? std::string::npos : bar - at)));
+			if (bar == std::string::npos)
+				break;
+			at = bar + 1;
+		}
+		if (part.size() != 4 || part[0].empty() || part[2].empty())
+			continue;
+		list.push_back({part[0], part[2], kinds(part[1]), kinds(part[3])});
+	}
+	return list;
+}
+
+bool CobManager::isReplaced(const std::string& name) {
+	for (auto& r : replacements())
+		if (r.original == name)
+			return true;
+	return false;
+}
+
+void CobManager::replaceInBuiltinList() {
+	const fs::path mine = builtinListFile();
+	std::error_code ec;
+	if (engine.version != 2 || !fs::exists(mine, ec))
+		return; // (Zeetures's own list never names an original)
+	const auto have = readNameList(mine);
+	for (auto& r : replacements()) {
+		if (std::find(have.begin(), have.end(), r.original) == have.end())
+			continue;
+		removeFromNameList(mine, r.original);
+		addToNameList(mine, r.ours, "built in by Zeetures in place of " + r.original);
+		fmt::print("* Built-in object \"{}\": replaced by Zeetures's \"{}\" in your builtin-cobs.txt\n", r.original, r.ours);
+	}
+}
+
+void CobManager::replaceInWorld() {
+	if (engine.version != 2)
+		return;
+	CobManager cobs;
+	bool listed = false;
+	for (auto& r : replacements()) {
+		auto isKind = [](Agent* a, const std::vector<std::array<int, 3>>& kinds) {
+			for (auto& k : kinds)
+				if (a->family == k[0] && a->genus == k[1] && a->species == k[2])
+					return true;
+			return false;
+		};
+		std::vector<std::shared_ptr<Agent>> old;
+		bool haveOurs = false;
+		for (auto& a : world.agents) {
+			if (!a || a->isDying())
+				continue;
+			if (a->injectedFrom == r.original || isKind(a.get(), r.originalKinds))
+				old.push_back(a);
+			else if (a->injectedFrom == r.ours || isKind(a.get(), r.ourKinds))
+				haveOurs = true;
+		}
+		if (old.empty())
+			continue;
+		// (its own remover is not run: the replacement takes over what it
+		// changed, such as the Flood Volcano's rooms, and puts it back
+		// properly when it is removed in turn)
+		for (auto& a : old)
+			a->kill();
+		fmt::print("* Replaced \"{}\" in this world ({} of its objects taken away)\n", r.original, old.size());
+		if (haveOurs)
+			continue;
+		if (!listed) {
+			cobs.update();
+			listed = true;
+		}
+		auto it = std::find_if(cobs.objects.begin(), cobs.objects.end(), [&](auto& o) { return o.name == r.ours; });
+		if (it == cobs.objects.end()) {
+			fmt::print("* Replacing \"{}\": no COB for Zeetures's \"{}\"\n", r.original, r.ours);
+			continue;
+		}
+		try {
+			cobs.inject(*it, true); // (as if added by hand: saved with the world)
+			noteUsed(r.ours);
+			fmt::print("* Replaced \"{}\" with Zeetures's \"{}\"\n", r.original, r.ours);
+		} catch (std::exception& e) {
+			fmt::print("* Replacing \"{}\" with \"{}\" failed: {}\n", r.original, r.ours, e.what());
+		}
+	}
+}
+
 fs::path CobManager::uninstalledListFile() {
 	return getUserDataDir() / "uninstalled-cobs.txt";
 }
@@ -268,6 +379,14 @@ void CobManager::update() {
 				std::string userdir = getUserDataDir().lexically_normal().string();
 				o.imported = cob.lexically_normal().string().rfind(userdir, 0) == 0;
 				o.zeetures = isZeeturesObjectFile(cob);
+				// one of Zeetures's own comes to the hand if the hand can
+				// carry what it makes (the Doozer, the fountain); one that
+				// changes the world (the Flood Volcano) stays where it is
+				if (o.zeetures) {
+					size_t at = lower.find("setv attr");
+					int attr = 0;
+					o.toHand = at != std::string::npos && sscanf(lower.c_str() + at + 9, "%d", &attr) == 1 && (attr & 2);
+				}
 			}
 		}
 	}

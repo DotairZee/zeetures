@@ -3,6 +3,7 @@
 #include "common/Image.h"
 
 #include <filesystem>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,8 @@ class CobManager {
 		bool imported = false;
 		// one Zeetures ships (zeetures-art/objects): it goes into the hand
 		bool zeetures = false;
+		// one of those, whose objects the hand can carry: always into the hand
+		bool toHand = false;
 	};
 
 	std::vector<CobFileInfo> objects;
@@ -48,6 +51,21 @@ class CobManager {
 	// a list of their own, once (CobManager.cpp); run before the list is read
 	static void mergeShippedBuiltins();
 	static std::filesystem::path uninstalledListFile();
+	// C2 (owner, 2026-12-16, a standing rule): a COB that Zeetures has its
+	// own version of is replaced by that version wherever it is found: not
+	// offered in the Agent Injector, swapped in the player's built-in list,
+	// and in a world that has its objects, those go and Zeetures's comes.
+	// The pairs are in Zeetures's own replaced-cobs.txt (Additions), never
+	// the player's copy: "original | its objects' classifiers | Zeetures's
+	// | its objects' classifiers".
+	struct Replacement {
+		std::string original, ours;
+		std::vector<std::array<int, 3>> originalKinds, ourKinds;
+	};
+	static const std::vector<Replacement>& replacements();
+	static bool isReplaced(const std::string& name);
+	static void replaceInBuiltinList();
+	static void replaceInWorld();
 	// objects from this COB in the world that the player added by hand
 	// become like built-in ones: no longer saved with the world (the
 	// built-in list makes them anew at each load). Returns how many.

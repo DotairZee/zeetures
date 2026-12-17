@@ -165,7 +165,8 @@ static void hideListed() {
 	auto hidden = CobManager::readNameList(getUserDataDir() / "Additions" / "hidden-cobs.txt"); // (or the built-in one: Additions.h)
 	auto& objs = s_object_injector.objects;
 	objs.erase(std::remove_if(objs.begin(), objs.end(), [&](auto& o) {
-		return std::find(hidden.begin(), hidden.end(), o.name) != hidden.end();
+		// (and ones Zeetures has its own version of: CobManager.h)
+		return std::find(hidden.begin(), hidden.end(), o.name) != hidden.end() || CobManager::isReplaced(o.name);
 	}),
 		objs.end());
 	if (s_object_selected_index >= objs.size())
@@ -452,7 +453,7 @@ static void addByHand(const CobManager::CobFileInfo& o) {
 	if (watch) {
 		s_watch.active = true;
 		s_watch.name = o.name;
-		s_watch.intoHand = s_into_hand || o.zeetures;
+		s_watch.intoHand = s_into_hand || o.toHand;
 		s_watch.camx = engine.camera ? (int)engine.camera->getX() : 0;
 		s_watch.camy = engine.camera ? (int)engine.camera->getY() : 0;
 		s_watch.until = world.tickcount + 5; // (half a second)
@@ -1109,7 +1110,7 @@ void DrawAgentInjector() {
 				}
 				ImGui::PopStyleColor();
 				ImGui::SameLine();
-				if (o.zeetures) {
+				if (o.toHand) {
 					// (Zeetures's own objects always come to the hand)
 					bool always = true;
 					ImGui::BeginDisabled();

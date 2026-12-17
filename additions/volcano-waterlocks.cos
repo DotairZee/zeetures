@@ -1,24 +1,39 @@
-* The volcano flooded: Zeetures's own additions for Flood Volcano v2.0, a
-* COB by Jay Dino (openc2e Creatures 2 project, our own script; owner,
+* The volcano flooded (openc2e Creatures 2 project, our own script; owner,
 * 2026-12-16). Run by openc2e after the world loads (Additions folder); safe
-* to repeat. Nothing here happens unless the COB is in the world: a watcher
-* (2 1 171) makes it all when the COB's water appears (its panels, 2 3
-* 21000), even in the middle of a game, and takes it all away again when
-* the COB is removed. The COB's own objects and scripts are not changed,
-* only hidden and drawn again.
+* to repeat. Nothing here happens unless the volcano is flooded: by
+* Zeetures's own Flood Volcano from the Agent Injector (its keeper, 2 3 277;
+* scripts/make_floodvolcano_cob.py), which is after Jay Dino's Flood
+* Volcano v2.0 COB, or by that COB itself (its panels, 2 3 21000), which
+* Zeetures swaps for its own when it finds it (replaced-cobs.txt). A
+* watcher (2 1 171) makes it all when either appears, even in the middle
+* of a game, and takes it all away again when it goes, the volcano's rooms
+* back as they were.
 *
+* - The rooms. The volcano's upper rooms (163, 167-170) and the lava rooms
+*   below them (164-166) are water (room type 2), warm (heat source and
+*   temperature 130, the COB's "75-80 degrees F") and without radiation,
+*   kept so every 2 seconds, as the COB's panels kept them. (The COB left
+*   the lava rooms' radiation on; its readme has the flood calm it.) Every
+*   creature in that water is given a little Water (chemical 97, 40 every 2
+*   seconds), as the COB's panels gave whoever touched them. When the flood
+*   goes, the rooms get their own settings back (Eden's: type 0, the heat
+*   source of 169 and the radiation sources of 164-167); the COB's remover
+*   made them type 1 and left the heat sources at 130.
 * - The water. The COB fills the volcano with six rectangles of stippled
 *   water, which also covered its rock walls and the rooms beside it. They
-*   are hidden (SHOW 0; kept, as the COB's remover needs them) and the same
-*   water is drawn again in the cavern's shape as the owner outlined it:
+*   are hidden (SHOW 0; kept, as the COB's remover needs them). Zeetures's
+*   own makes none. The water is drawn in the cavern's shape as the owner
+*   outlined it:
 *   along its walls, at the two hatches and over the lava (zfvw, made on the
 *   player's machine, madeart/flood_volcano.cpp). It is drawn in front of
 *   the volcano's foreground vents (plane 8999), as water is in the sea
-*   airlock, so they are under water too; the COB's waves stay on top, and
-*   the surface runs on to the cavern's east corner (zfvs, 2 3 268).
+*   airlock, so they are under water too. The waves on top are C2's own
+*   (wav5, 128 px pieces from x 6840, plane 9001): the COB's, or, for
+*   Zeetures's own, the same made here (2 3 278); the surface runs on to
+*   the cavern's east corner (zfvs, 2 3 268).
 * - Two airlocks. The volcano's two hatches (2 9 10 in the southwest, 2 9
 *   211 to the potion room's passage) opened straight onto dry rooms, with
-*   no water coming out. While the COB is in, each becomes the inner door of
+*   no water coming out. While the volcano is flooded, each becomes the inner door of
 *   an airlock that works as the sea airlock by the submarine does (C2's 2 9
 *   7, 2 9 8 and 2 3 4, airlock.cos, airlock-interlock.cos): a chamber
 *   between the hatch and a second door, flooded when the hatch opens and
@@ -44,7 +59,7 @@
 *   kelp clump in rust colours; OV08 1), stage, age and picture kept. Their
 *   fruit look like the sea's (zfrk) and are the volcano's in all else (the
 *   EDTA against heavy metals; food.cos). They are volcanic bushes again
-*   when the COB is removed.
+*   when the flood goes.
 * - The volcano's fire vent's flame (2 3 14, vflm) is hidden and quiet.
 * - The far-east lift's balcony is open on its west side again (door 174 to
 *   173, 255; edges.cos makes it 150 against the fall to the floor, which is
@@ -56,6 +71,7 @@ enum 2 3 265 kill targ next
 enum 2 3 266 kill targ next
 enum 2 3 267 kill targ next
 enum 2 3 268 kill targ next
+enum 2 3 278 kill targ next
 enum 2 9 220 kill targ next
 enum 2 9 221 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 171 setv attr 16 mvto 5000 1360 tick 20 slow
@@ -68,7 +84,8 @@ inst new: simp blnk 1 0 0 0 setv cls2 2 1 172 setv attr 16 mvto 5000 1370 tick 5
 * few lines a tick took longer than its 2 seconds.
 scrp 2 1 171 9
   inst
-  doif totl 2 3 21000 gt 0
+  setv var9 totl 2 3 21000 addv var9 totl 2 3 277
+  doif var9 gt 0
     doif totl 2 3 267 eq 0 gsub make endi
     gsub keep
     gsub cycle
@@ -80,8 +97,17 @@ scrp 2 1 171 9
 subr make
   new: simp zfvw 1 0 9000 0 setv cls2 2 3 267 setv attr 16 mvto 6583 1900
   new: simp zfvs 9 0 9001 0 setv cls2 2 3 268 setv attr 16 mvto 8248 1880
-  * (the COB's waves and ours set going together, so they move as one)
+  * the waves, C2's own, unless the COB brought its own
+  doif totl 2 3 21001 eq 0
+    setv var1 6840
+    reps 11
+      new: simp wav5 9 0 9001 0 setv cls2 2 3 278 setv attr 16 mvto var1 1880
+      addv var1 128
+    repe
+  endi
+  * (all set going together, so they move as one)
   enum 2 3 21001 anim [012345678R] next
+  enum 2 3 278 anim [012345678R] next
   enum 2 3 268 anim [012345678R] next
   new: simp zvdr 5 0 2 0 setv cls2 2 9 220 setv attr 4 setv rnge 120 setv ov00 0 pose 4 mvto 6290 2076
   new: simp zfaw 10 0 8999 0 setv cls2 2 3 265 setv attr 16 setv ov00 1 pose 9 mvto 6463 2085 setv rtyp 0
@@ -102,10 +128,18 @@ subr keep
   enum 2 3 14 show 0 tick 0 next
   targ ownr
   setv door 0 174 173 255
+  gsub wet
+  * a little Water for each creature in it
+  enum 4 0 0
+    doif dead eq 0 doif posx gt 6583 doif posx lt 8240 doif posy gt 1905 doif rtyp eq 2
+      stim writ targ 0 255 0 0 97 40 0 0 0 0 0 0
+    endi endi endi endi endi
+  next
+  targ ownr
   * the bushes just outside the outer doors go (owner, 2026-12-16): the
   * machine-cave bush by the egg layer (6322, 2133) and the far west
   * workshop bush past the seam (32, 2202), with the fruit still on them;
-  * food.cos plants them again at load, and undo, below, when the COB goes
+  * food.cos plants them again at load, and undo, below, when the flood goes
   enum 2 4 141
     setv var0 0
     doif posl eq 6322 doif post eq 2133 setv var0 1 endi endi
@@ -169,8 +203,10 @@ subr undo
   enum 2 3 266 kill targ next
   enum 2 3 267 kill targ next
   enum 2 3 268 kill targ next
+  enum 2 3 278 kill targ next
   enum 2 9 220 kill targ next
   enum 2 9 221 kill targ next
+  gsub dry
   enum 2 9 10 doif ov00 eq 1 pose 4 setv ov00 0 endi next
   enum 2 9 211 doif ov00 eq 1 pose 4 setv ov00 0 endi next
   enum 2 3 14 show 1 tick 100 next
@@ -196,6 +232,48 @@ subr undo
     new: simp zfps 12 0 1000 0 setv cls2 2 4 141 setv attr 0 setv rnge 150 mvto 32 2202 setv ov05 1 setv ov00 2 setv ov01 150 setv ov02 0 setv ov03 2 setv ov04 1000 setv ov99 7461 setv var8 sean addv var8 8 pose var8 tick 250
     targ ownr
   endi
+  retn
+* the flooded rooms' settings, through a marker at each room's middle
+* (C2 sets a room's through an object in it): 163, 168, 169, 170, 167,
+* then the lava rooms 164, 165, 166
+subr wet
+  setv var1 0
+  reps 8
+    gsub spot
+    new: simp blnk 1 0 0 0 setv attr 16 mvto var2 var3
+    setv rtyp 2 setv temp 130 setv hsrc 130 setv radn 0 setv rsrc 0
+    kill targ
+    addv var1 1
+  repe
+  targ ownr
+  retn
+* and back to their own (Eden's)
+subr dry
+  setv var1 0
+  reps 8
+    gsub spot
+    new: simp blnk 1 0 0 0 setv attr 16 mvto var2 var3
+    setv rtyp 0 setv hsrc 0 setv rsrc 0
+    doif var1 eq 2 setv hsrc 120 endi
+    doif var1 eq 4 setv rsrc 20 endi
+    doif var1 eq 5 setv rsrc 50 endi
+    doif var1 eq 6 setv rsrc 100 endi
+    doif var1 eq 7 setv rsrc 50 endi
+    kill targ
+    addv var1 1
+  repe
+  targ ownr
+  retn
+* room var1's middle into var2, var3
+subr spot
+  doif var1 eq 0 setv var2 6765 setv var3 2148 endi
+  doif var1 eq 1 setv var2 7110 setv var3 2065 endi
+  doif var1 eq 2 setv var2 7512 setv var3 2065 endi
+  doif var1 eq 3 setv var2 7888 setv var3 2065 endi
+  doif var1 eq 4 setv var2 8140 setv var3 2122 endi
+  doif var1 eq 5 setv var2 7110 setv var3 2316 endi
+  doif var1 eq 6 setv var2 7512 setv var3 2316 endi
+  doif var1 eq 7 setv var2 7888 setv var3 2316 endi
   retn
 subr cycle
   doif ov00 gt 0
@@ -281,7 +359,7 @@ endm
 * inner door) opens onto the cavern's water: the outer door shuts first,
 * the chamber floods, then it opens. An outer door opens onto dry land: the
 * hatch shuts first, the chamber drains. Pressed while open, a door shuts.
-* Without the COB the hatches are the passage's doors again: pressed, they
+* Without the flood the hatches are the passage's doors again: pressed, they
 * open (volcano-passage.cos).
 scrp 2 9 10 1
   doif totl 2 3 265 eq 0

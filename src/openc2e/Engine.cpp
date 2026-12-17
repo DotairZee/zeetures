@@ -4254,6 +4254,7 @@ bool Engine::initialSetup() {
 	if (version == 2) {
 		missingBuiltinCobs.clear();
 		CobManager::mergeShippedBuiltins();
+		CobManager::replaceInBuiltinList();
 		auto names = CobManager::readNameList(CobManager::builtinListFile());
 		if (!names.empty()) {
 			CobManager cobs;
@@ -4300,6 +4301,12 @@ bool Engine::initialSetup() {
 			}
 		}
 	}
+
+	// C2: a COB Zeetures has its own version of, in this world, swapped for
+	// that version (CobManager.h; owner, 2026-12-16), before the additions,
+	// which may build on it
+	if (version == 2)
+		CobManager::replaceInWorld();
 
 	// C2: Creatures 1's map under the map, when installed and open here
 	// (C1Layer.h)
