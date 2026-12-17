@@ -941,7 +941,7 @@ Every so often, about once a day, the season chooses the weather for the whole w
 - **Thunderstorms:** heavy cloud, slanting rain, and lightning. A summer storm may bring hail, which bounces and lies a while.
 - **Torrential rain:** very heavy rain under dark cloud, most in autumn.
 - **Fog:** banks drifting low over the ground, in the cooler seasons.
-- **Snow,** only in winter: flakes falling, a cold white haze over the outdoors, and snow lying on the ground the longer it falls.
+- **Snow,** only in winter: flakes falling, the outdoors turning paler and colder (lamps and lit rooms keep their warm light), and snow lying on the ground the longer it falls.
 - **A heatwave,** only in summer: warm, bleached light and clear skies.
 - **A wind storm:** dust and leaves blowing past.
 
