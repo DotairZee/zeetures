@@ -848,6 +848,8 @@ static bool s_set_aside_was_paused = false;
 		ImGui::TextUnformatted("by DotairZee, developed alongside Claude (Anthropic's AI)");
 		// (owner, 2026-12-03)
 		ImGui::TextUnformatted("Lead playtester: Caitlin Koi");
+		// (owner, 2026-12-17: "credit \"Plague Bunni\" as a playtester")
+		ImGui::TextUnformatted("Playtester: Plague Bunni");
 		// (owner, 2026-11-15: "this build is a labor of love by an old fan";
 		// British spelling, as all the game's own text)
 		ImGui::TextUnformatted("A labour of love by an old fan.");
