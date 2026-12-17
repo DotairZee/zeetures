@@ -884,7 +884,9 @@ void c2Creature::tick() {
 	}
 	updateUnderwater();
 	updateDrying();
-	if (dunk && dunked == parentagent && world.tickcount % 100 == 0) {
+	// (OPENC2E_TEST_DUNK_EVERY=N: printed every N ticks instead)
+	static const unsigned int dunkEvery = devenv("OPENC2E_TEST_DUNK_EVERY") ? std::max(1, atoi(devenv("OPENC2E_TEST_DUNK_EVERY"))) : 100;
+	if (dunk && dunked == parentagent && world.tickcount % dunkEvery == 0) {
 		float headx = parentagent->x + parentagent->getWidth() / 2.0f, heady = parentagent->y + 10.0f;
 		std::shared_ptr<Room> feet;
 		if (SkeletalCreature* sc = dynamic_cast<SkeletalCreature*>(parentagent)) {
@@ -961,6 +963,29 @@ void c2Creature::tick() {
 			world.history->findMoniker(genome), world.tickcount, (int)chemicals[3], (int)chemicals[70], (int)chemicals[72],
 			(int)chemicals[73], (int)chemicals[74], (int)chemicals[75], (int)chemicals[98], (int)chemicals[99], (int)chemicals[100],
 			(int)chemicals[69], (int)chemicals[68], (int)chemicals[95], (int)chemicals[90], (int)chemicals[96], (int)chemicals[179], breathHeld, brainDaze, unconscious ? " (unconscious)" : "");
+
+	// Breathing again (Caitlin, 2026-12-16: suffocation "drops only a little
+	// faster than it rises"; owner: it should fall fast once it has air, as
+	// hunger falls after eating). With air, Suffocation (chemical 15 and
+	// drive 14) falls from full to nothing in RECOVER_TICKS, whatever the
+	// genome's lactate still makes of it; down to its dryness, for one that
+	// breathes water and is drying (updateDrying keeps it at least that).
+	// It has air with its breath not held under water, and the air sense
+	// at a level its genome makes air from (readBreathing): full, for those
+	// that breathe air; empty, for those that breathe water (in the water,
+	// or anywhere for one with a land form: updateUnderwater).
+	{
+		constexpr int RECOVER_TICKS = 60; // (6 s at normal speed)
+		const bool hasAir = underwaterTicks == 0 && (senses[9] >= 128 ? genomeAir : genomeWater);
+		const unsigned char floorLevel = breathesWater() ? (unsigned char)std::lround(dryness * 255.0f) : 0;
+		const int step = (255 + RECOVER_TICKS - 1) / RECOVER_TICKS;
+		if (hasAir) {
+			if (chemicals[15] > floorLevel)
+				chemicals[15] = (unsigned char)std::max((int)floorLevel, (int)chemicals[15] - step);
+			if (drives[14] > floorLevel)
+				drives[14] = (unsigned char)std::max((int)floorLevel, (int)drives[14] - step);
+		}
+	}
 
 	// Drowning (owner, 2026-12-03: "suffocation slowly rising over those
 	// three minutes"): under water its Suffocation drive (14) rises steadily
