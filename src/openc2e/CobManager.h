@@ -64,6 +64,9 @@ class CobManager {
 	};
 	static const std::vector<Replacement>& replacements();
 	static bool isReplaced(const std::string& name);
+	// one script of a COB, any ENDM before its last made STOP (the old
+	// engines ran each script on its own: an ENDM in its middle stopped it)
+	static std::string oneScript(const std::string& text);
 	static void replaceInBuiltinList();
 	static void replaceInWorld();
 	// objects from this COB in the world that the player added by hand

@@ -513,6 +513,47 @@ void CobManager::inject(const CobFileInfo& info, bool byHand) {
 	}
 }
 
+// One script of a COB, with any ENDM before its last made STOP. The old
+// engines took each of a COB's scripts on its own, and an ENDM in the middle
+// of one stopped it there; the multi-vendors (derk5482, BoBCoB) end each
+// case of their dispensing script that way ("...,mvto var1 var0,endm,else,
+// doif pose eq 5,..."). Here a COB's scripts are read as one text, where the
+// first ENDM ends the script: the rest of it ran as install script, and its
+// ENDM stopped that before the vendor was made (a playtester, 2026-12-17:
+// "cobs that don't show up in the game").
+std::string CobManager::oneScript(const std::string& text) {
+	std::vector<size_t> ends;
+	int depth = 0; // inside [a string]
+	bool quoted = false; // inside "a string"
+	for (size_t i = 0; i < text.size(); i++) {
+		char c = text[i];
+		if (quoted) {
+			if (c == '"')
+				quoted = false;
+			continue;
+		}
+		if (c == '"' && depth == 0) {
+			quoted = true;
+			continue;
+		}
+		if (c == '[')
+			depth++;
+		else if (c == ']' && depth > 0)
+			depth--;
+		if (depth || i + 4 > text.size())
+			continue;
+		auto sep = [](char ch) { return ch == ',' || std::isspace((unsigned char)ch); };
+		if ((i == 0 || sep(text[i - 1])) && (i + 4 == text.size() || sep(text[i + 4])) && to_ascii_lowercase(text.substr(i, 4)) == "endm")
+			ends.push_back(i);
+	}
+	if (ends.size() < 2)
+		return text;
+	std::string out = text;
+	for (size_t k = 0; k + 1 < ends.size(); k++)
+		out.replace(ends[k], 4, "stop");
+	return out;
+}
+
 static std::string c2AgentCaos(const std::filesystem::path& filename, const std::string& name, bool withInstall) {
 	std::string idata;
 	c2cobfile cobfile(filename);
@@ -563,10 +604,10 @@ static std::string c2AgentCaos(const std::filesystem::path& filename, const std:
 	}
 
 	for (auto s : a.scripts) {
-		idata += s + "\n";
+		idata += CobManager::oneScript(s) + "\n";
 	}
 	if (withInstall)
-		idata += "iscr," + a.installscript + "\n";
+		idata += "iscr," + CobManager::oneScript(a.installscript) + "\n";
 	return idata;
 }
 
@@ -605,7 +646,7 @@ bool CobManager::reinstallScripts(const std::string& agentname, std::string& err
 	if (auto saved = world.injectedScripts.find(agentname); saved != world.injectedScripts.end() && !saved->second.empty()) {
 		std::string idata;
 		for (auto& s : saved->second)
-			idata += s + "\n";
+			idata += CobManager::oneScript(s) + "\n";
 		std::string result = engine.executeNetwork(idata);
 		if (!result.empty()) {
 			error = result;
@@ -653,7 +694,7 @@ std::string CobManager::remove(const CobFileInfo& info, bool byHand) {
 		}
 		cobAgentBlock a(*block);
 
-		rdata = a.removescript;
+		rdata = oneScript(a.removescript);
 	}
 
 	rdata += "\nrscr\n";

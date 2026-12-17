@@ -2476,7 +2476,21 @@ void v_TCAR(caosVM* vm) {
 void c_EDIT(caosVM* vm) {
 	valid_agent(vm->targ);
 
-	world.hand()->editAgent = vm->targ;
+	PointerAgent* hand = world.hand();
+	// C2: an object the hand can pick up goes into the hand, as the
+	// original injector's did. The multi-vendors (derk5482, BoBCoB) make
+	// theirs with no place at all and EDIT it: it stuck to the pointer
+	// only once the mouse moved over the world and only a right click let
+	// go, and meanwhile fell from 0,0 into the far corner of the map (a
+	// playtester, 2026-12-17: "i can't get them to go to my hand")
+	if (engine.version == 2 && vm->targ->mouseable() && !hand->carrying) {
+		vm->targ->moveTo(hand->pointerX(), hand->pointerY());
+		vm->targ->queueScript(4, hand); // (picked up, as a right click does)
+		return;
+	}
+	hand->editAgent = vm->targ;
+	// (at the pointer now, not where its script made it)
+	vm->targ->moveTo(hand->pointerX(), hand->pointerY());
 }
 
 /**

@@ -321,12 +321,19 @@ static void finishIntoHand() {
 	s_watch.active = false;
 	PointerAgent* hand = world.hand();
 	std::vector<std::shared_ptr<Agent>> fresh;
+	bool inHand = false; // (its own script put it there: EDIT, the multi-vendors)
 	for (auto& a : world.agents) {
 		if (!a || a->isDying() || s_watch.before.count(a) || (a->family != 2 && a->family != 3) || a->injectedFrom != s_watch.name)
 			continue; // (made by this pack: its install script, or what that made since)
+		if (hand && a->carriedby == AgentRef(hand))
+			inHand = true;
 		if (a->carriedby || a->invehicle || a->getWidth() < 8 || a->getHeight() < 8 || (a->family == 2 && a->genus == 1))
 			continue; // (carried, riding, or a helper)
 		fresh.push_back(a);
+	}
+	if (inHand) {
+		s_watch.before.clear();
+		return;
 	}
 	s_watch.before.clear();
 	Camera* cam = engine.camera.get();

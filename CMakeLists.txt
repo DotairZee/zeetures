@@ -521,6 +521,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/QuarterTurnTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp
+	src/openc2e/tests/CobScriptTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)
