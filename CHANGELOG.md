@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1294 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1295 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 3 commits, 16 December 2026
+- [Unreleased](#unreleased): 4 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,28 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Creatures find their way back to water, and keep to the lift they chose
+
+[`453c1b8b`](https://github.com/DotairZee/zeetures/commit/453c1b8b9e8464eeb0d445c480ea1d6db9969b10)
+
+Amphibians drying out now plan a route back to the water over a map of
+rooms, walks, drops and lifts (Drying::waterTripStep), instead of heading
+for the nearest water in a straight line. The route is judged from where
+the creature stands (its foot, when its middle is in sealed rock beside
+the hollow tree's lift), and on the way the scent of water is not
+followed off the route. When the next step is a lift, the mind goes to
+that lift, calls it and rides it.
+
+For every creature, a lift chosen for a change of floor is kept: it walks
+to that lift and stops there, waits only for a lift it called (or one
+called already), and gives up after a while. In Home copies creatures
+rode lifts to another floor about 35% more often and ate about 10% more.
+Frogs drying out fainted about 4 times a day in copies, down from 18.
+
+Dev aids: OPENC2E_WATCH_ROUTE=1|2, OPENC2E_WATCH_RIDES (RIDE DONE and
+RIDE GAVE UP lines), OPENC2E_NO_LIFT_KEEP (the old lift choice, to
+compare).
 
 #### MerNorns grow legs on land and their tail back in the sea
 
