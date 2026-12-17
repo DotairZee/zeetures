@@ -109,7 +109,7 @@ float range() {
 }
 
 uint64_t holdMs() {
-	static const uint64_t ms = (uint64_t)envFloat("OPENC2E_WAVE_MS", 2500.0f);
+	static const uint64_t ms = (uint64_t)envFloat("OPENC2E_WAVE_MS", 2000.0f);
 	return ms;
 }
 

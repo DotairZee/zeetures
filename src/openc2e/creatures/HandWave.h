@@ -44,7 +44,8 @@ uint64_t nowMs();
 // "let's try doubling it")
 float range();
 // for this long (ms) it turns to the hand (OPENC2E_WAVE_MS; "a minimum of
-// 2.5 or 3 full seconds")
+// 2.5 or 3 full seconds"; 2 since 2026-12-16, on her word: "just
+// sliiiightly sooner")
 uint64_t holdMs();
 
 } // namespace HandWave
