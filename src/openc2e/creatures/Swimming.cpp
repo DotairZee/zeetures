@@ -51,6 +51,7 @@
  */
 
 #include "SkeletalCreature.h"
+#include "creatures/Achievements.h"
 #include "creatures/Drying.h"
 #include "creatures/Lightning.h"
 
@@ -62,6 +63,7 @@
 #include "PathResolver.h"
 #include "SoundManager.h"
 #include "World.h"
+#include "historyManager.h"
 #include "AgentHelpers.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
@@ -1312,6 +1314,15 @@ void SkeletalCreature::landLegsTick() {
 	landLegsFor = 0;
 	landLegs = want;
 	skeletonInit();
+	// (achievements: legs on land; the tail again, back in the water)
+	if (world.history) {
+		const std::string mon = world.history->findMoniker(creature->getGenome());
+		if (want == 1) {
+			Achievements::note("sea_legs", mon);
+			grewLegs = true;
+		} else if (grewLegs)
+			Achievements::note("ebb_and_flow", mon);
+	}
 	if (s_watch)
 		fmt::print("* WATCH SWIM t{} unid {} {} at {:.0f},{:.0f}\n", world.tickcount, getUNID(), want ? "grows legs" : "grows its tail", x + getWidth() / 2.0f, y + getHeight());
 }

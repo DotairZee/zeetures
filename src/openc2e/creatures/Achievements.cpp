@@ -76,6 +76,10 @@ const std::vector<Def>& table() {
 		// amphibians drying out (Drying.h; Caitlin's idea, 2026-12-15)
 		{"back_to_the_water", LIFE, "Back to the Water", "A drying amphibian makes their own way back to the water.", "", false, NO, 1, 2},
 		{"fish_out_of_water", LIFE, "Fish Out of Water", "An amphibian who dried out and fainted is wet again in time, and comes round.", "", false, NO, 1, 3},
+		// a fish's tail (MerNorns, by Wafuru and Lis Morris, and their
+		// crossbreeds: SkeletalCreature::landLegsTick; owner, 2026-12-17)
+		{"sea_legs", LIFE, "Sea Legs", "A creature with a fish's tail walks out of the water and grows legs.", "", false, NO, 1, 2},
+		{"ebb_and_flow", LIFE, "Ebb and Flow", "A creature who grew legs on land goes back into the water and grows their tail again.", "", false, NO, 1, 3},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
 		// the mind and words
 		{"first_word", WORDS, "First Word", "A creature learns their first word.", "", false, NO, 1, 1},
@@ -87,6 +91,7 @@ const std::vector<Def>& table() {
 		{"do_as_told", WORDS, "Do as You're Told", "A creature does what you told them to, in words.", "", false, NO, 1, 1},
 		{"sound_advice", WORDS, "Sound Advice", "A creature takes your answer as advice, tries it, and it goes well.", "", false, NO, 1, 2},
 		{"word_of_their_own", WORDS, "A Word of Their Own", "Your creatures settle on a word of their own making for something.", "", false, NO, 1, 3},
+		{"help_yourself", WORDS, "Help Yourself", "A creature works out that a machine makes food, and goes back to it for more.", "", false, NO, 1, 2},
 		{"shees_shelter", WORDS, "Shee's Shelter", "A troubled creature goes to the Shee statue of their own accord.", "", false, NO, 1, 3},
 		// the world and places
 		{"down_below", PLACES, "Down Below", "A creature rides the submarine.", "", false, NO, 1, 2},

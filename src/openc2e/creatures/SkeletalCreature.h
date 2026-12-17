@@ -283,6 +283,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// skeletonInit from the pictures its genes give it, not the land legs)
 	bool tailLegs = false;
 	unsigned int landLegsFor = 0; // ticks the other form has been called for
+	bool grewLegs = false; // has grown legs on land (Achievements: ebb_and_flow)
 	unsigned int bedSpellUntil = 0;
 	bool bedWalking = false;
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
