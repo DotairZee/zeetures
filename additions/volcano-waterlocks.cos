@@ -295,6 +295,11 @@ subr spot
   doif var1 eq 7 setv var2 7888 setv var3 2316 endi
   retn
 subr cycle
+  * (an airlock's busy mark wears off, should a door's script have
+  * been cut short before it cleared it)
+  enum 2 3 265 doif ov01 gt 0 subv ov01 1 endi next
+  enum 2 3 266 doif ov01 gt 0 subv ov01 1 endi next
+  targ ownr
   doif ov00 gt 0
     subv ov00 1
   else
@@ -378,6 +383,13 @@ endm
 * inner door) opens onto the cavern's water: the outer door shuts first,
 * the chamber floods, then it opens. An outer door opens onto dry land: the
 * hatch shuts first, the chamber drains. Pressed while open, a door shuts.
+* One changeover at a time (Plague Bunni, 2026-12-17: the door by the egg
+* layer showed both doors open, and norns could not get from land into the
+* water): while a door is opening, its chamber's water's OV01 is set, and
+* a press of either door is let go. The watcher, which let a creature in
+* the chamber out to the dry side, flipped the chamber back to dry two
+* seconds after a creature on its way to the water had opened the hatch;
+* when a door has opened, the watcher now waits 6 seconds.
 * Without the flood the hatches are the passage's doors again: pressed, they
 * open (volcano-passage.cos).
 scrp 2 9 10 1
@@ -386,8 +398,20 @@ scrp 2 9 10 1
     setv actv 0 stop
   endi
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 265 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 1 setv actv 0 stop endi endi
+  enum 2 3 265 setv ov01 3 setv ov02 1 next targ ownr
   setv var0 0
   enum 2 9 220 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -396,7 +420,11 @@ scrp 2 9 10 1
   enum 2 3 265 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 265 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 10 2
   doif totl 2 3 265 eq 0
@@ -404,8 +432,20 @@ scrp 2 9 10 2
     setv actv 0 stop
   endi
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 1 212 163 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 265 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 1 setv actv 0 stop endi endi
+  enum 2 3 265 setv ov01 3 setv ov02 1 next targ ownr
   setv var0 0
   enum 2 9 220 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -414,7 +454,11 @@ scrp 2 9 10 2
   enum 2 3 265 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 1 212 163 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 265 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 211 1
   doif totl 2 3 266 eq 0
@@ -422,8 +466,20 @@ scrp 2 9 211 1
     setv actv 0 stop
   endi
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 266 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 1 setv actv 0 stop endi endi
+  enum 2 3 266 setv ov01 3 setv ov02 1 next targ ownr
   setv var0 0
   enum 2 9 221 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -432,7 +488,11 @@ scrp 2 9 211 1
   enum 2 3 266 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 266 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 211 2
   doif totl 2 3 266 eq 0
@@ -440,8 +500,20 @@ scrp 2 9 211 2
     setv actv 0 stop
   endi
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 167 213 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 266 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 1 setv actv 0 stop endi endi
+  enum 2 3 266 setv ov01 3 setv ov02 1 next targ ownr
   setv var0 0
   enum 2 9 221 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -450,12 +522,28 @@ scrp 2 9 211 2
   enum 2 3 266 doif ov00 eq 1 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 167 213 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 266 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 220 1
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 162 212 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 265 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 2 setv actv 0 stop endi endi
+  enum 2 3 265 setv ov01 3 setv ov02 2 next targ ownr
   setv var0 0
   enum 2 9 10 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -464,12 +552,28 @@ scrp 2 9 220 1
   enum 2 3 265 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 265 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 220 2
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 162 212 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 265 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 2 setv actv 0 stop endi endi
+  enum 2 3 265 setv ov01 3 setv ov02 2 next targ ownr
   setv var0 0
   enum 2 9 10 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -478,15 +582,31 @@ scrp 2 9 220 2
   enum 2 3 265 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 162 212 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 265 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 220 0
   setv actv 0
 endm
 scrp 2 9 221 1
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 213 105 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 266 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 2 setv actv 0 stop endi endi
+  enum 2 3 266 setv ov01 3 setv ov02 2 next targ ownr
   setv var0 0
   enum 2 9 211 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -495,12 +615,28 @@ scrp 2 9 221 1
   enum 2 3 266 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 266 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 221 2
   doif ov00 eq 0
+    * (a creature's press on an open door is let go: one in the water
+    * by the hatch, pressing it to get out, shut it again each time the
+    * watcher opened it for them; the hand still shuts it)
+    setv var0 0 targ from doif fmly eq 4 setv var0 1 endi targ ownr
+    doif var0 eq 1 setv actv 0 stop endi
     setv ov00 1 setv door 0 213 105 0 snde dor1 anim [43210] over setv actv 0 stop
   endi
+  * (one changeover at a time: a press of the other door while this
+  * airlock is changing over is let go; OV01 of its water, and OV02
+  * the door changing it, 1 the hatch, 2 the outer door. This door
+  * pressed again starts its own over, as before.)
+  setv var0 0 setv var1 0 enum 2 3 266 setv var0 ov01 setv var1 ov02 next targ ownr
+  doif var0 gt 0 doif var1 ne 2 setv actv 0 stop endi endi
+  enum 2 3 266 setv ov01 3 setv ov02 2 next targ ownr
   setv var0 0
   enum 2 9 211 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
@@ -509,7 +645,11 @@ scrp 2 9 221 2
   enum 2 3 266 doif ov00 eq 0 mesg writ targ 0 setv var0 1 endi next
   targ ownr
   doif var0 eq 1 wait 10 endi
-  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255 setv actv 0
+  setv ov00 0 snde dor1 anim [01234] over setv door 0 213 105 255
+  * (done; and the watcher waits before changing it over again,
+  * so whoever pressed has time to go through)
+  enum 2 3 266 setv ov01 0 next enum 2 1 171 setv ov00 3 next targ ownr
+  setv actv 0
 endm
 scrp 2 9 221 0
   setv actv 0
