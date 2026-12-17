@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1309 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1310 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 17 December 2026
+- [Unreleased](#unreleased): 3 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
@@ -203,6 +203,39 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Old COBs: an ENDM mid-script stops it; EDIT puts the object in the hand
+
+[`0d69c354`](https://github.com/DotairZee/zeetures/commit/0d69c354d2f2bec4b7bc14253968585d9640ccc9)
+
+A playtester found that the multi-vendors (derk5482, made with BoBCoB)
+"don't show up in the game, or if they do ... i can't get them to go to
+my hand". Two general causes, not the vendors' own:
+
+- An ENDM in the middle of one of a COB's scripts. The old engines took
+  each script of a COB on its own, and an ENDM there stopped it; BoBCoB
+  ends each case of a script that way ("...,mvto var1 var0,endm,else,doif
+  pose eq 5,..."). Here a COB's scripts are read as one text, where the
+  first ENDM ends the script: the rest spilled into the install script,
+  whose next ENDM stopped it before the vendor was made, with no error.
+  CobManager::oneScript makes any ENDM before a script's last a STOP (not
+  inside \[strings\] or "strings"), for a COB's event, install and removal
+  scripts and the copies saved with a world.
+- EDIT. Their install script makes the object with no place and EDITs
+  it: it stuck to the pointer only once the mouse moved over the world,
+  only a right click let it go, and meanwhile it fell from 0,0 into the
+  map's top-left corner. In C2, EDIT now puts an object the hand can move
+  into the hand (as a right click picks it up); otherwise it is at the
+  pointer at once. The injector's "Into the hand" counts one its own
+  script put in the hand.
+
+The multi-vendors are not built in (owner: "I don't want those
+multi-vendors to be added to the game by default, but I do want you to
+figure out the principle behind why they aren't working").
+
+Tests: the six multi-vendors injected all appeared (the first in the
+hand); the Drink vendor clicked four times gave four drinks in turn.
+CobScriptTest (2); 148 unit tests; check_saves ok.
 
 #### Help &gt; About: Plague Bunni, playtester
 
