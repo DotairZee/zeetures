@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1297 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1298 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 6 commits, 16 December 2026
+- [Unreleased](#unreleased): 7 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,17 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Snow: no overlay at all, only falling and lying snow
+
+[`cda220bc`](https://github.com/DotairZee/zeetures/commit/cda220bce2a33ad64876265f19d1a7362cb80d58)
+
+The cold cast (d8469e7e) is removed at the owner's request: they did not
+like the tint, and it slowed the game down (a second, cold copy of every
+object drawn over it each frame). Snow is now the falling flakes and the
+snow lying on floors and ground, with no haze or tint. The per-column
+reach of open air that the haze and the cast used is gone as well; the
+same walk down each column still keeps the wind above the true ground.
 
 #### Help: snow turns the outdoors paler and colder
 
