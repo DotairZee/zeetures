@@ -18,6 +18,7 @@
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Disease.h"
+#include "creatures/Drying.h"
 
 #include <algorithm>
 #include <cstring>
@@ -74,7 +75,7 @@ const ColDef COLS[] = {
 	{"doing", "Doing", "Doing", "What they are doing this moment (changes often)", 0, false, WORDS},
 	{"sleep", "Awake", "Awake or asleep", "Awake, asleep, or unconscious", 0, false},
 	{"health", "Health", "Health", "Held back by their weakest organ: the one most likely to kill them if it fails. The Health Kit says which organ it is.", 1, true, BAR},
-	{"ill", "Ailment", "Ailment", "What ails them, if anything: an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (from a fifth of the way to suffocating, as it kills)", 1, true},
+	{"ill", "Ailment", "Ailment", "What ails them, if anything: unconscious, an illness (a grendel: the germs they carry), starvation or dehydration (hunger or thirst at the full), or drowning (in the water, from a fifth of the way to suffocating, as it kills; out of it, short of breath)", 1, true},
 	{"preg", "Pregnant", "Pregnant", "Carrying an egg, and for how long", 1, true},
 	{"weakest", "Weakest organ", "Weakest organ", "The organ with the least strength left", 1, false, WORDS},
 	{"immune", "Immune to", "Immune to", "Illnesses their antibodies keep off for now", 1, false, WORDS},
@@ -376,7 +377,13 @@ static void DetailsPage() {
 				if (on)
 					now += (now.empty() ? "" : ", ") + std::string(word), nowN += weight;
 			};
-			ail(c->getDrive(14) >= 51, c->breathesWater() ? "drying out" : "drowning", 4); // (an amphibian on land: Drying.h)
+			// unconscious first (Plague Bunni, 2026-12-17: the notices say
+			// so, but they fill up with the ill)
+			ail(c->isUnconscious(), "unconscious", 5);
+			// (an amphibian on land: Drying.h.) Drowning only in the water
+			// (Plague Bunni, 2026-12-17: "drowning" for norns not drowning);
+			// out of it, short of breath
+			ail(c->getDrive(14) >= 51, c->breathesWater() ? "drying out" : c->headUnderWater() || Drying::inWater(a.get()) ? "drowning" : "short of breath", 4);
 			ail(c->getDrive(2) >= 254, "starvation", 3);
 			ail(c->getDrive(15) >= 254, "dehydrated", 3);
 			if (!mon.empty() && !Disease::strains().empty()) {

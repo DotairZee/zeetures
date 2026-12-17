@@ -637,6 +637,8 @@ class c2Creature : public oldCreature {
 	bool breathesWater() override;
 	bool breathesAir() override;
 	bool hasLandForm() override;
+	// its head under water now (the Observation Kit: drowning)
+	bool headUnderWater() const { return underwaterTicks > 0; }
 
   protected:
 	void updateUnderwater();
