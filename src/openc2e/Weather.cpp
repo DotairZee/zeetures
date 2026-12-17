@@ -818,8 +818,9 @@ void build(Places& P, MetaRoom* m) {
 				P.wind.set(x, y, (open && !belowWalk) || (!rock && P.wind.get(x, y)));
 			}
 	}
-	// the snow haze, per column: through the open air from the top, under
-	// platforms and bridges too (gaps of a plank's thickness passed), down
+	// the open air, per column (once the snow haze's reach; now how much of
+	// the view snow's cold cast counts as outdoors): through the open air
+	// from the top, under platforms and bridges too (gaps of a plank's thickness passed), down
 	// to the true ground and 40 px into its face; not under a roof
 	P.hazeBottom.assign(W, 0);
 	P.hazeFade.assign(W, 0);
@@ -1078,31 +1079,6 @@ Places* placesFor(MetaRoom* m) {
 const float BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 inline bool dither(int x, int y, float a) {
 	return a > (BAYER[y & 3][x & 3] + 0.5f) / 16.0f;
-}
-
-// The snow haze's own order (owner's screencast, 2026-12-09: the snow
-// overlay flickered at every zoom). The 4 x 4 order above puts all of its
-// first four dots on even columns of even rows, so the haze's 5 dots in 16
-// sat almost all on one pixel of each 2 x 2 square. Whatever passes the
-// picture on in 2 x 2 squares of color (the system's screen recorder does,
-// taking each square's color from one pixel; a USB display link may too)
-// then took that color from a haze dot on every square, or on none, as the
-// view scrolled by an odd or an even number of pixels: the whole hazed
-// outdoors went grey and back, frame to frame. Here each group of four
-// (rank / 4) has one pixel of each place in the 2 x 2 square, so every
-// place is hazed alike at any scroll; the strength steps are the same 16 as
-// dither's, and at full haze (5 groups) no two dots touch side by side.
-const uint8_t HAZE_ORDER[8][8] = {
-	{44, 13, 40, 21, 4, 61, 36, 1},
-	{18, 63, 2, 51, 46, 27, 14, 55},
-	{60, 25, 28, 33, 16, 57, 32, 5},
-	{38, 15, 62, 7, 58, 11, 42, 31},
-	{0, 49, 24, 41, 20, 45, 12, 53},
-	{30, 47, 6, 39, 54, 3, 34, 23},
-	{52, 17, 56, 29, 8, 37, 48, 9},
-	{22, 59, 10, 35, 50, 19, 26, 43}};
-inline bool hazeDither(int x, int y, float a) {
-	return a > ((HAZE_ORDER[y & 7][x & 7] >> 2) + 0.5f) / 16.0f;
 }
 
 Image newImage(int w, int h) {
@@ -3167,123 +3143,6 @@ void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty
 	s_floodsDrawnFrame = s_frame + 1; // (draw() counts this frame next)
 }
 
-// How much snow haze each pixel of a 256 px tile of the map takes (0-1),
-// worked out once per tile and kept: down each column to its reach, fading
-// over the last 70 px; and sideways from a column that reaches further, so a
-// step between columns thins out instead of ending in a line. Tiles are
-// keyed by where they are (not wrapped); each column is the world's own,
-// wrapped.
-bool s_hazeOnScreen = false; // a zoomed view: the snow haze drawn on the window instead (drawHazeOnScreen)
-
-static const std::vector<float>& hazeShare(const Places* P, int wtx, int ty) {
-	static std::map<std::pair<int, int>, std::vector<float>> shares;
-	static const Places* sharesFor = nullptr;
-	if (sharesFor != P) {
-		shares.clear();
-		sharesFor = P;
-	}
-	const int T = 256;
-	auto sh = shares.find({wtx, ty});
-	if (sh == shares.end()) {
-						// (sideways over 400 px, dithering away: owner,
-						// 2026-12-03, the haze's left and right edges "too
-						// stark", then "a greater distance"; it was 64. Worked out a row at a time, a
-						// pass each way that lets the haze fall off by 1/R a
-						// column, so the wider fade costs less than before.)
-						const int R = 400;
-						auto col = [&](int c) { return ((c % P->W) + P->W) % P->W; };
-						auto vert = [&](int c, int y) {
-							int bottom = P->hazeBottom[c], fade = P->hazeFade[c];
-							if (y >= bottom)
-								return 0.0f;
-							return y <= fade ? 1.0f : 1.0f - (float)(y - fade) / std::max(1, bottom - fade);
-						};
-						std::vector<float> share(size_t(T) * T, 0.0f);
-						// the deepest reach within R columns of the tile
-						int reach = 0;
-						for (int c = wtx * T - R; c < wtx * T + T + R; c++)
-							reach = std::max(reach, P->hazeBottom[col(c)]);
-						const int N = T + 2 * R;
-						std::vector<float> row(N);
-						for (int yy = 0; yy < T; yy++) {
-							int y = ty * T + yy;
-							if (y >= reach)
-								break;
-							for (int i = 0; i < N; i++)
-								row[i] = vert(col(wtx * T - R + i), y);
-							for (int i = 1; i < N; i++)
-								row[i] = std::max(row[i], row[i - 1] - 1.0f / R);
-							for (int i = N - 2; i >= 0; i--)
-								row[i] = std::max(row[i], row[i + 1] - 1.0f / R);
-							for (int xx = 0; xx < T; xx++) {
-								int c = col(wtx * T + xx);
-								float v = std::max(0.0f, row[R + xx]);
-								// (Eden: the valley under the long rope bridge ends
-								// on the east along the owner's line, from x 3901
-								// under the bridge to 3834 at the valley floor,
-								// short of the stone arches (owner, 2026-11-27).
-								// Full up to that line, then fading over 90 px into
-								// the rock face, along a wavy edge, not a ruler
-								// line: the owner's pick of four (2026-12-03,
-								// previews/snow-haze-east). Fading over the 400 px
-								// before it ended in a hard line all the same, as
-								// the haze's dither has only five steps and the
-								// last, one dot in 16, still reads as haze.)
-								if (P->eden) {
-									const int wx = c + P->mx, wy = y + P->my;
-									// (2026-12-07, the owner circling the snow haze: above the
-									// arches, from the long rope bridge's level, y 600, down to
-									// 860, it fades the same way but over 300 px, from x 3940;
-									// easing into the 90 px fade below between y 860 and 1000;
-									// and nothing east of the line any more, where the 400 px
-									// sideways spread from the valley ran on past x 4300 down
-									// the pillar by the arches and ended in a hard line)
-									if (wy > 600 && wy < 1770 && wx > 3300 && wx < 4900) {
-										const float xc = 3901.0f + (3834.0f - 3901.0f) * std::max(0, wy - 860) / 670.0f;
-										const float up = std::clamp((1000.0f - wy) / 140.0f, 0.0f, 1.0f);
-										const float x0 = xc + (3940.0f - xc) * up, f = 90.0f + 210.0f * up;
-										const float wob = 16.0f * std::sin(wy / 41.0f) + 9.0f * std::sin(wy / 13.0f + 1.7f);
-										const float k = std::clamp((x0 + f + wob * (1 + up) - wx) / f, 0.0f, 1.0f);
-										const float in = std::clamp((wy - 600.0f) / 40.0f, 0.0f, 1.0f); // (no line at y 600)
-										// (above the arches, nothing taken east of x 4700, easing in
-										// from 4400: those columns' own haze, down to about y 650,
-										// would otherwise end in a line at the edge of this)
-										const float back = up * std::clamp((wx - 4400.0f) / 300.0f, 0.0f, 1.0f);
-										v *= 1.0f - in * (1.0f - back) * (1.0f - k);
-									}
-									// and the same on the west, at the potion cave's
-									// mouth (x 2235 under the bridge to 2275 at the
-									// valley floor): full to it, fading over 90 px
-									// into the cave (owner, 2026-12-03: "do the
-									// same"); it ended in a hard line at x 2225, the
-									// last step of the sideways fade from the valley
-									// (2026-12-07, the owner circling it again: and nothing west
-									// of the line, where a strip down the rooms left of the
-									// jungle, about x 1860-1900, kept its haze; above them, y
-									// 600-860, it fades over 300 px from x 2200, easing into
-									// the 90 px fade below as on the east)
-									if (wy > 600 && wy < 1770 && wx > 1400 && wx < 2700) {
-										const float xw = 2235.0f + (2275.0f - 2235.0f) * std::max(0, wy - 860) / 790.0f;
-										const float up = std::clamp((1000.0f - wy) / 140.0f, 0.0f, 1.0f);
-										const float x0 = xw + (2200.0f - xw) * up, f = 90.0f + 210.0f * up;
-										const float wob = 16.0f * std::sin(wy / 37.0f + 0.6f) + 9.0f * std::sin(wy / 11.0f + 2.9f);
-										const float k = std::clamp((wx - (x0 - f + wob * (1 + up))) / f, 0.0f, 1.0f);
-										const float in = std::clamp((wy - 600.0f) / 40.0f, 0.0f, 1.0f);
-										// (and above them nothing taken west of x 1400, easing in from
-										// 1700: the columns there have their own haze down to about
-										// y 690)
-										const float back = up * std::clamp((1700.0f - wx) / 300.0f, 0.0f, 1.0f);
-										v *= 1.0f - in * (1.0f - back) * (1.0f - k);
-									}
-								}
-								share[size_t(yy) * T + xx] = v;
-							}
-						}
-		sh = shares.emplace(std::make_pair(wtx, ty), std::move(share)).first;
-	}
-	return sh->second;
-}
-
 // The cloud deck hangs 100 px higher than it did, so it hides less of the
 // sky and the scenery, in every weather but fog, whose deck stays low
 // (owner, 2026-12-13, after before-and-after pictures: "they hang too low,
@@ -3376,6 +3235,170 @@ void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adju
 	if (!P)
 		return;
 	drawRainbow(surface, m, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
+}
+
+// snow's cold copy of a 16-bit colour: muted a third toward grey, then a
+// fifth of the way to a pale blue-white, red down a little and blue up;
+// bright, strongly coloured warm colours (red to yellow: lamps, lit
+// windows, fires) kept, fading in from half saturation and half bright
+static uint16_t coldColour(uint16_t v, bool is565) {
+	if (v == 0)
+		return 0; // see-through
+	float r, g, b;
+	if (is565)
+		r = ((v >> 11) & 31) / 31.f, g = ((v >> 5) & 63) / 63.f;
+	else
+		r = ((v >> 10) & 31) / 31.f, g = ((v >> 5) & 31) / 31.f;
+	b = (v & 31) / 31.f;
+	const float mx = std::max({r, g, b}), mn = std::min({r, g, b});
+	const float sat = mx > 0 ? (mx - mn) / mx : 0;
+	auto ramp = [](float x, float a0, float a1) { return std::clamp((x - a0) / (a1 - a0), 0.f, 1.f); };
+	const float keep = (r >= g && g >= b) ? ramp(sat, 0.5f, 0.85f) * ramp(mx, 0.55f, 0.9f) : 0.f;
+	const float luma = 0.299f * r + 0.587f * g + 0.114f * b;
+	float cr = (r * 0.65f + luma * 0.35f) * 0.82f + 0.80f * 0.18f;
+	float cg = (g * 0.65f + luma * 0.35f) * 0.82f + 0.86f * 0.18f;
+	float cb = (b * 0.65f + luma * 0.35f) * 0.82f + 0.97f * 0.18f;
+	cr *= 0.96f;
+	cb = std::min(1.f, cb * 1.04f);
+	r = r * keep + cr * (1 - keep), g = g * keep + cg * (1 - keep), b = b * keep + cb * (1 - keep);
+	const unsigned R = (unsigned)std::lround(std::clamp(r, 0.f, 1.f) * 31), B = (unsigned)std::lround(std::clamp(b, 0.f, 1.f) * 31);
+	const unsigned G = (unsigned)std::lround(std::clamp(g, 0.f, 1.f) * (is565 ? 63 : 31));
+	uint16_t out = is565 ? (uint16_t)((R << 11) | (G << 5) | B) : (uint16_t)((R << 10) | (G << 5) | B);
+	return out ? out : (uint16_t)(1 << 5); // opaque black must not turn see-through
+}
+
+// a picture's cold copy (16-bit or RGBA; nothing for others): 16-bit
+// pictures through a table of all 65536 colours, made once per format
+static bool coldImage(const Image& src, Image& out) {
+	if (!src)
+		return false;
+	const size_t n = (size_t)src.width * src.height;
+	if (src.format == if_rgb565 || src.format == if_rgb555) {
+		static std::vector<uint16_t> tables[2];
+		const int t = src.format == if_rgb565 ? 0 : 1;
+		if (tables[t].empty()) {
+			tables[t].resize(65536);
+			for (int v = 0; v < 65536; v++)
+				tables[t][v] = coldColour((uint16_t)v, t == 0);
+		}
+		out = src;
+		out.data = shared_array<uint8_t>(n * 2);
+		const uint8_t* s = src.data.data();
+		uint8_t* d = out.data.data();
+		for (size_t i = 0; i < n; i++) {
+			uint16_t v;
+			std::memcpy(&v, s + i * 2, 2);
+			v = tables[t][v];
+			std::memcpy(d + i * 2, &v, 2);
+		}
+		return true;
+	}
+	if (src.format == if_rgba32) {
+		out = src;
+		out.data = shared_array<uint8_t>(n * 4);
+		const uint8_t* s = src.data.data();
+		uint8_t* d = out.data.data();
+		for (size_t i = 0; i < n; i++) {
+			const uint8_t* p = s + i * 4;
+			// (through the 16-bit colour nearest it: close enough for a cast)
+			const uint16_t v = (uint16_t)(((p[0] >> 3) << 11) | ((p[1] >> 2) << 5) | (p[2] >> 3));
+			const uint16_t c = coldColour(v ? v : (uint16_t)(1 << 5), true);
+			d[i * 4] = (uint8_t)(((c >> 11) & 31) * 255 / 31);
+			d[i * 4 + 1] = (uint8_t)(((c >> 5) & 63) * 255 / 63);
+			d[i * 4 + 2] = (uint8_t)((c & 31) * 255 / 31);
+			d[i * 4 + 3] = p[3];
+		}
+		return true;
+	}
+	return false;
+}
+
+static float s_castNow = 0; // the cast's strength while the main view's world is drawn
+
+float snowCastNow() {
+	return s_castNow;
+}
+
+void endSnowCast() {
+	s_castNow = 0;
+}
+
+bool takesSnowCast(Agent* a) {
+	if (!a || dynamic_cast<CreatureAgent*>(a) || dynamic_cast<Bubble*>(a) || a == (Agent*)world.hand())
+		return false;
+	// (what a creature or the hand carries goes with it)
+	Agent* by = a->carriedby.get();
+	return !(by && (dynamic_cast<CreatureAgent*>(by) || by == (Agent*)world.hand()));
+}
+
+std::shared_ptr<creaturesImage> coldFrame(const std::shared_ptr<creaturesImage>& sprite, unsigned int frame) {
+	struct Kept {
+		std::weak_ptr<creaturesImage> of; // (an address may be reused once a sprite file is let go)
+		std::shared_ptr<creaturesImage> cold;
+	};
+	static std::map<std::pair<const creaturesImage*, unsigned int>, Kept> kept;
+	if (!sprite || frame >= sprite->numframes())
+		return nullptr;
+	const auto key = std::make_pair(sprite.get(), frame);
+	if (auto it = kept.find(key); it != kept.end() && it->second.of.lock() == sprite)
+		return it->second.cold;
+	Kept k{sprite, nullptr};
+	Image im;
+	if (coldImage(sprite->getImageForFrame(frame), im))
+		k.cold = picture("zeetures weather snow cast " + sprite->getName(), {im});
+	return (kept[key] = std::move(k)).cold;
+}
+
+void drawSnowCast(RenderTarget* surface, MetaRoom* m, creaturesImage& background, int destx, int desty, int adjustx, int adjusty) {
+	s_castNow = 0;
+	if (engine.version != 2 || !on() || !surface || !m)
+		return;
+	Places* P = placesFor(m);
+	if (!P)
+		return;
+	// how strong: the spell's mix, times how much of the view is open air
+	// (sampled every 8 columns), eased so panning in and out of doors
+	// turns it up and down over a second or so rather than at once
+	float want = 0;
+	if (s_spell == SNOW && s_mix > 0.02f) {
+		const int vw = surface->getWidth(), vh = surface->getHeight();
+		const int vx = adjustx - P->mx, vy = adjusty - P->my;
+		double open = 0;
+		int n = 0;
+		for (int sx = 0; sx < vw; sx += 8, n++) {
+			const int c = ((sx + vx) % P->W + P->W) % P->W;
+			open += std::clamp(P->hazeFade[c] - vy, 0, vh) / (double)vh;
+		}
+		want = s_mix * std::min(1.0f, n ? (float)(open / n) / 0.5f : 0.f);
+	}
+	static float shown = 0;
+	static auto last = std::chrono::steady_clock::now();
+	const auto now = std::chrono::steady_clock::now();
+	const float sec = std::min(0.25f, std::chrono::duration<float>(now - last).count());
+	last = now;
+	shown += (want - shown) * std::min(1.0f, sec * 1.5f);
+	if (devenv("OPENC2E_SNOW_CAST_NOW"))
+		shown = want; // (a test's screenshot: no easing in)
+	if (shown < 0.01f)
+		return;
+	// the cold copy, made once per background
+	static const creaturesImage* coldFor = nullptr;
+	static std::shared_ptr<creaturesImage> cold;
+	if (coldFor != &background) {
+		coldFor = &background;
+		cold = nullptr;
+		Image im;
+		if (coldImage(background.getImageForFrame(0), im))
+			cold = picture("zeetures weather snow cast", {im});
+	}
+	if (!cold)
+		return;
+	s_castNow = std::clamp(shown, 0.f, 1.f);
+	RenderOptions o;
+	o.alpha = (uint8_t)std::lround(s_castNow * 255);
+	surface->renderCreaturesImage(*cold, 0, destx, desty, o);
+	if (m->wraparound())
+		surface->renderCreaturesImage(*cold, 0, destx + (int)m->width(), desty, o);
 }
 
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
@@ -3948,7 +3971,7 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	}
 
 	// snow lying on the open ground, deeper the longer it snows, and a cold
-	// white haze over the outdoors (owner, 2026-11-27: "a muting/white overlay")
+	// snow lying on the floors and ground under the open sky
 	static float lying = 0;
 	if (sp == SNOW)
 		lying = std::min(8.0f, lying + sec * 0.25f * mix);
@@ -3967,55 +3990,6 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 			surface->renderLine((float)sx, (float)sy - h * 0.45f, (float)sx, (float)sy + 1, Color{196, 208, 228, 255});
 		}
 	}
-	if (sp == SNOW && mix > 0.02f && !s_hazeOnScreen) {
-		// (a checker of pale pixels over the outdoors: the open air and the
-		// ground's face just below its surface, none under rock or roofs;
-		// made per tile, from the weather's own map, so it is even
-		// everywhere: owner, 2026-11-27, "watch for patchiness")
-		// (tiles keyed by where they are drawn, not wrapped: the world is
-		// not a whole number of tiles wide, so a view across Eden's east
-		// edge, which wraps round to its west end, showed a tile's worth of
-		// the west end shifted 96 px, and a 96 px strip with no haze at all,
-		// owner, 2026-11-27; each column is the world's own, wrapped)
-		static std::map<std::pair<int, int>, std::pair<int, std::shared_ptr<creaturesImage>>> tiles;
-		static const Places* tilesFor = nullptr;
-		if (tilesFor != P) {
-			tiles.clear();
-			tilesFor = P;
-		}
-		// (at 100%; zoomed, drawHazeOnScreen draws it on the window)
-		const int T = 256, level = (int)std::lround(mix * 10);
-		const int key = level;
-		for (int ty = std::max(0, vy / T); ty <= (vy + vh) / T && ty * T < P->H; ty++)
-			for (int tx = (int)std::floor(vx / (float)T); tx <= (int)std::floor((vx + vw) / (float)T); tx++) {
-				const int wtx = tx;
-				auto& slot = tiles[{wtx, ty}];
-				if (slot.first != key || (!slot.second && level > 0 && slot.first == 0)) {
-					// how much haze each pixel takes (0-1), worked out once per
-					// tile and kept: down each column to its reach, fading over
-					// the last 70 px; and sideways from a column that reaches
-					// further, fading over 64 px, so a step between columns (a
-					// cliff beside open air) thins out instead of ending in a
-					// line (owner, 2026-11-27: "watch for patchiness")
-					const std::vector<float>& shareV = hazeShare(P, wtx, ty);
-					Image im = newImage(T, T);
-					bool any = false;
-					const float a = 0.34f * (level / 10.0f);
-					for (int yy = 0; yy < T; yy++)
-						for (int xx = 0; xx < T; xx++) {
-							float k = shareV[size_t(yy) * T + xx];
-							if (k > 0 && hazeDither(xx, yy, a * k)) {
-								put(im, xx, yy, 232, 238, 248);
-								any = true;
-							}
-						}
-					slot = {key, any ? picture("zeetures weather snow haze", {im}) : nullptr};
-				}
-				if (slot.second)
-					surface->renderCreaturesImage(*slot.second, 0, tx * T - vx, ty * T - vy);
-			}
-	}
-
 	// (the rainbow is not drawn here: drawRainbowBehind draws it from the
 	// world's drawing, after the background and before every object)
 
@@ -4110,150 +4084,6 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		s_rainSound.stop();
 		s_rainSound = {};
 	}
-}
-
-void setHazeOnScreen(bool on) {
-	s_hazeOnScreen = on;
-}
-
-// The snow haze for a zoomed view (owner, 2026-12-03: "make it so the
-// checkering doesn't clump at different zoom levels"). A zoomed view is the
-// world drawn 1:1 and then scaled onto the window, which turned the haze's
-// 4 x 4 checker of world pixels into uneven rows and columns. Zoomed, the
-// haze is drawn on the window after that, a checker of the window's own
-// pixels: each pixel takes the haze of the world pixel under it, and the
-// checker is laid from the world's corner at the view's zoom, so it moves
-// with the world when the view scrolls. It is multiplied by the time of
-// day's outdoor light (SkyTint), as the world under it is; speech bubbles
-// are copied back over it, clear, as the world draw leaves them.
-// A bubble picture's drawn pixels, as runs along its rows (kept for each
-// picture and frame): its clear pixels are 0 (C2's 16-bit sprites, and
-// colour 0 of 8-bit ones) or have no alpha (PNG); null if the picture's
-// format is none of those
-struct BubbleRun {
-	int x, y, w;
-};
-const std::vector<BubbleRun>* bubbleRuns(SpritePart* sp) {
-	static std::map<std::pair<const creaturesImage*, unsigned int>, std::vector<BubbleRun>> cache;
-	const std::shared_ptr<creaturesImage> pic = sp->getSprite();
-	if (!pic)
-		return nullptr;
-	const unsigned int frame = sp->getCurrentSprite();
-	const auto key = std::make_pair(pic.get(), frame);
-	if (auto it = cache.find(key); it != cache.end())
-		return &it->second;
-	const Image& im = pic->getImageForFrame(frame);
-	if (!im)
-		return nullptr;
-	auto clear = [&](int x, int y) {
-		const uint8_t* d = im.data.data();
-		switch (im.format) {
-			case if_rgb565:
-			case if_rgb555: {
-				const size_t i = (size_t(y) * im.width + x) * 2;
-				return d[i] == 0 && d[i + 1] == 0;
-			}
-			case if_index8:
-				return d[size_t(y) * im.width + x] == 0;
-			case if_rgba32:
-				return d[(size_t(y) * im.width + x) * 4 + 3] == 0;
-			default:
-				return false;
-		}
-	};
-	if (im.format != if_rgb565 && im.format != if_rgb555 && im.format != if_index8 && im.format != if_rgba32)
-		return nullptr;
-	std::vector<BubbleRun> runs;
-	for (int y = 0; y < im.height; y++)
-		for (int x = 0; x < im.width;) {
-			if (clear(x, y)) {
-				x++;
-				continue;
-			}
-			int e = x;
-			while (e < im.width && !clear(e, y))
-				e++;
-			runs.push_back({x, y, e - x});
-			x = e;
-		}
-	return &(cache[key] = std::move(runs));
-}
-
-void drawHazeOnScreen(RenderTarget* window, RenderTarget* drawn, float zoom, int camx, int camy) {
-	if (engine.version != 2 || !on() || s_spell != SNOW || s_mix <= 0.02f || !window || zoom <= 0.0f)
-		return;
-	MetaRoom* m = engine.camera ? engine.camera->getMetaRoom() : nullptr;
-	Places* P = placesFor(m);
-	if (!P)
-		return;
-	const int TS = 256, level = (int)std::lround(s_mix * 10);
-	const auto light = SkyTint::currentLight();
-	const int lr = (int)std::lround(232 * light[0]), lg = (int)std::lround(238 * light[1]), lb = (int)std::lround(248 * light[2]);
-	struct Key {
-		int level, zoom, r, g, b;
-		bool operator!=(const Key& o) const { return level != o.level || zoom != o.zoom || r != o.r || g != o.g || b != o.b; }
-	};
-	const Key want{level, (int)std::lround(zoom * 1000), lr, lg, lb};
-	static std::map<std::pair<int, int>, std::pair<Key, std::shared_ptr<creaturesImage>>> tiles;
-	static const Places* tilesFor = nullptr;
-	static float tilesZoom = 0;
-	if (tilesFor != P || tilesZoom != zoom) {
-		tiles.clear();
-		tilesFor = P;
-		tilesZoom = zoom;
-	}
-	// the window pixel s shows the haze at zoomed coordinate s + off
-	const int offX = (int)std::lround((camx - P->mx) * zoom), offY = (int)std::lround((camy - P->my) * zoom);
-	const int W = window->getWidth(), H = window->getHeight();
-	const float a = 0.34f * (level / 10.0f);
-	for (int zy = (int)std::floor(offY / (float)TS); zy <= (int)std::floor((offY + H) / (float)TS); zy++)
-		for (int zx = (int)std::floor(offX / (float)TS); zx <= (int)std::floor((offX + W) / (float)TS); zx++) {
-			auto& slot = tiles[{zx, zy}];
-			if (!slot.second || slot.first != want) {
-				Image im = newImage(TS, TS);
-				bool any = false;
-				for (int v = 0; v < TS; v++) {
-					const int Y = zy * TS + v;
-					const int wy = (int)std::floor((Y + 0.5f) / zoom);
-					if (wy < 0 || wy >= P->H)
-						continue;
-					const int ty = wy / 256, yy = wy % 256;
-					for (int u = 0; u < TS; u++) {
-						const int X = zx * TS + u;
-						const int wx = (int)std::floor((X + 0.5f) / zoom);
-						const int wtx = (int)std::floor(wx / 256.0f), xx = wx - wtx * 256;
-						float k = hazeShare(P, wtx, ty)[size_t(yy) * 256 + xx];
-						if (k > 0 && hazeDither(X, Y, a * k)) {
-							put(im, u, v, lr, lg, lb);
-							any = true;
-						}
-					}
-				}
-				slot = {want, any ? picture("zeetures weather snow haze (zoomed)", {im}) : nullptr};
-			}
-			if (slot.second)
-				window->renderCreaturesImage(*slot.second, 0, zx * TS - offX, zy * TS - offY);
-		}
-	// speech bubbles, clear: copied again from the world as drawn, only
-	// where the bubble's own picture is (its whole box was copied, and the
-	// clear corners and the space around the tail showed as a box without
-	// haze, moving with the bubble; owner's video, 2026-12-15)
-	if (drawn)
-		for (auto& ag : world.agents)
-			if (ag && !ag->isDying() && dynamic_cast<Bubble*>(ag.get())) {
-				float bx = ag->x - camx, by = ag->y - camy, bw = (float)ag->getWidth(), bh = (float)ag->getHeight();
-				if (bx + bw < 0 || by + bh < 0 || bx > drawn->getWidth() || by > drawn->getHeight())
-					continue;
-				auto* sp = dynamic_cast<SpritePart*>(static_cast<CompoundAgent*>(ag.get())->part(0));
-				const std::vector<BubbleRun>* runs = sp ? bubbleRuns(sp) : nullptr;
-				if (!runs) {
-					window->blitRenderTargetPart(drawn, Rect2f(bx, by, bw, bh), Rect2f(bx * zoom, by * zoom, bw * zoom, bh * zoom));
-					continue;
-				}
-				const float px = bx + sp->x, py = by + sp->y;
-				for (const BubbleRun& r : *runs)
-					window->blitRenderTargetPart(drawn, Rect2f(px + r.x, py + r.y, (float)r.w, 1.0f), Rect2f((px + r.x) * zoom, (py + r.y) * zoom, r.w * zoom, zoom));
-			}
 }
 
 bool shimmering() {

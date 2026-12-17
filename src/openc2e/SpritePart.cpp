@@ -2,11 +2,13 @@
 
 #include "Agent.h"
 #include "Engine.h"
+#include "Weather.h"
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/throw_ifnot.h"
 #include "imageManager.h"
 
+#include <cmath>
 #include <fmt/core.h>
 
 SpritePart::SpritePart(Agent* p, unsigned int _id, std::string spritefile, unsigned int fimg,
@@ -67,6 +69,12 @@ void SpritePart::partRender(RenderTarget* renderer, int xoffset, int yoffset) {
 		render_opts.overridden_drawheight = parent->strc_height;
 	}
 	renderer->renderCreaturesImage(getSprite(), getCurrentSprite(), xoffset + x, yoffset + y, render_opts);
+	// snow's cold cast over it, as over the background behind (Weather.h)
+	if (const float k = Weather::snowCastNow(); k > 0 && Weather::takesSnowCast(parent))
+		if (auto cold = Weather::coldFrame(getSprite(), getCurrentSprite())) {
+			render_opts.alpha = (uint8_t)std::lround(alpha * k);
+			renderer->renderCreaturesImage(*cold, 0, xoffset + x, yoffset + y, render_opts);
+		}
 }
 
 void SpritePart::setFrameNo(unsigned int f) {
