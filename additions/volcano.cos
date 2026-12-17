@@ -24,7 +24,13 @@ setv door 0 167 166 100
 * was in, and would at once be put back on the pit's bottom; a falling one
 * lands on the floor under it, as when dropped by the hand. Only what is
 * in this world's map (its top above y 2400): what lies under it is in
-* Creatures 1's map, when that is there (C1Layer.h).
+* Creatures 1's map, when that is there (C1Layer.h). Objects only if they
+* can get there by themselves: they fall (attr 128) or a creature or the
+* hand can carry them (1, 2). Scenery a script put there on purpose stays:
+* Flood Volcano v2.0 (by Jay Dino) fills the volcano with water panels
+* (2 3 21000, 300x500 from y 1900, attr 80), and lifting four of them
+* 260 px left a second band of water over the upper rooms and the lava
+* floor dry (owner's screenshot, 2026-12-16).
 enum 2 1 147 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 147 setv attr 16 mvto 5000 1310 tick 20 slow
 scrp 2 1 147 9
@@ -41,11 +47,12 @@ scrp 2 1 147 9
     endi endi endi endi
   next
   enum 2 0 0
-    doif posl lt 8040 doif posr gt 6930 doif posb gt 2284 doif post lt 2400
+    setv var2 attr andv var2 131
+    doif var2 ne 0 doif posl lt 8040 doif posr gt 6930 doif posb gt 2284 doif post lt 2400
       setv var0 posb subv var0 post
       setv var1 2140 subv var1 var0
       mvto posl var1
-    endi endi endi endi
+    endi endi endi endi endi
   next
 endm
 
