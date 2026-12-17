@@ -35,7 +35,9 @@ int _atoi_at(const std::vector<uint8_t>& bytes, size_t* p) {
 	return value;
 }
 bool _is_eoi_at(const std::vector<uint8_t>& bytes, size_t p) {
-	return p >= bytes.size();
+	// (a DOS end-of-file mark, Ctrl-Z, ends the file too, as some old
+	// editors left one)
+	return p >= bytes.size() || bytes[p] == 0x1a;
 }
 bool _skip_newline_at(const std::vector<uint8_t>& bytes, size_t p) {
 	if (p < bytes.size() && bytes[p] == '\n') {
@@ -63,7 +65,7 @@ attFile ReadAttFile(Reader& in) {
 		while (_is_space_or_newline_at(bytes, p)) {
 			p++;
 		}
-		if (!_isdigit_at(bytes, p)) {
+		if (!_isdigit_at(bytes, p) && !(p < bytes.size() && bytes[p] == '-' && _isdigit_at(bytes, p + 1))) {
 			break;
 		}
 
@@ -78,6 +80,12 @@ attFile ReadAttFile(Reader& in) {
 			if (_skip_newline_at(bytes, p)) {
 				break;
 			}
+			// (a minus sign: a point left of or above the picture, as some
+			// breed packs' files have; taken as the picture's edge, 0, as
+			// the points are unsigned)
+			const bool negative = p < bytes.size() && bytes[p] == '-' && _isdigit_at(bytes, p + 1);
+			if (negative)
+				p++;
 			if (!_isdigit_at(bytes, p)) {
 				throw std::runtime_error(fmt::format("Expected digit, found {:?}\n", (char)bytes[p]));
 			}
@@ -86,6 +94,8 @@ attFile ReadAttFile(Reader& in) {
 			}
 
 			int x = _atoi_at(bytes, &p);
+			if (negative)
+				x = 0;
 			att.attachments[att.nolines][att.noattachments[att.nolines]] = x;
 			att.noattachments[att.nolines]++;
 		}

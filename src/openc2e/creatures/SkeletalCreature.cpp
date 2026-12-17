@@ -66,6 +66,7 @@ bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
 #include "common/throw_ifnot.h"
 #include "imageManager.h"
 
+#include <set>
 #include <tuple>
 #include <array>
 #include <cmath>
@@ -809,11 +810,41 @@ void SkeletalCreature::skeletonInit() {
 			throw Exception(fmt::format("SkeletalCreature couldn't find body data for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, creature->getStage()));
 
 		// load ATT file
-		try {
-			FileReader attfile(attpath);
-			att[i] = ReadAttFile(attfile);
-		} catch (const IOException&) {
-			throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
+		// A file that can't be read (a breed pack's, with a stray character
+		// or a short line) is passed over for another of the part's: its
+		// other ages and variants, then a norn's. Its error went uncaught
+		// in the creature's tick, so a creature growing into that age
+		// crashed the game, at every load (GitHub issue #2, 0.82.2 on
+		// Windows: ReadAttFile from skeletonInit from creatureAged).
+		auto readAtt = [&](const decltype(attpath)& path, attFile& out) {
+			try {
+				FileReader attfile(path);
+				out = ReadAttFile(attfile);
+				return true;
+			} catch (const std::exception& e) {
+				static std::set<std::string> told;
+				if (told.insert(path.string()).second)
+					fmt::print(stderr, "warning: body data {} can't be read ({}); using another\n", path.string(), e.what());
+				return false;
+			}
+		};
+		if (!readAtt(attpath, att[i])) {
+			bool found = false;
+			for (int sp : {(int)spe, 0}) {
+				for (int v = sp == spe ? partvariant : 0; v > -1 && !found; v = v > 26 ? 25 : v - 1)
+					for (int st = creature->getStage(); st > -1 && !found; st--)
+						for (bool fem : {foundfemale, !foundfemale}) {
+							auto other = findBodyDataFile(x + dataString(st, fem, sp, v) + ".att");
+							if (!found && !other.empty() && other != attpath && readAtt(other, att[i])) {
+								found = true;
+								break;
+							}
+						}
+				if (found)
+					break;
+			}
+			if (!found)
+				throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
 		}
 
 		images[i] = tintBodySprite(images[i]);
