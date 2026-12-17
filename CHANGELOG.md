@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1295 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1296 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 4 commits, 16 December 2026
+- [Unreleased](#unreleased): 5 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,34 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Snow: a cold cast in place of the snow haze
+
+[`d8469e7e`](https://github.com/DotairZee/zeetures/commit/d8469e7eec025c30ee517968d4fd98716c8c3a24)
+
+The dotted snow haze over the outdoors is gone. Its reach was worked out
+per column and smoothed sideways, so it could not follow decks, bridges
+and cliffs: it ran on past roofs (the incubator deck) and needed a
+hand-placed patch for each spot. Falling snow and snow lying on surfaces
+are unchanged.
+
+In its place, while it snows, a paler, colder copy of the background is
+faded in over it. The strength follows how much of the view is open air
+(the old per-column reach), reaching full at half the view outdoors, and
+eases in and out over about a second as the view pans. The copy is made
+once per background, through a table of all 65536 16-bit colours:
+colours are muted a third toward grey and moved a fifth of the way to a
+pale blue-white, while bright, strongly coloured warm colours (lamps,
+lit windows, fires) are kept.
+
+Objects drawn over the background take the same cast, each frame's cold
+copy made once and kept, so the scenery pieces laid over the background,
+waterfalls and plants match the background around them. Creatures,
+speech bubbles, the hand and what a creature or the hand carries keep
+their own colours. Remote cameras and creature photos have no cast.
+
+Developer switch: OPENC2E_SNOW_CAST_NOW=1 shows the cast at once, with
+no easing (screenshots).
 
 #### Creatures find their way back to water, and keep to the lift they chose
 
