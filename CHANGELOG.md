@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1305 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1306 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 14 commits, 16 December 2026
+- [Unreleased](#unreleased): 15 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,54 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Flood Volcano in the Agent Injector; originals replaced by ours
+
+[`3c733274`](https://github.com/DotairZee/zeetures/commit/3c733274b6a9a9b7dc2b7b32bf7a4914c552f67f)
+
+Zeetures's own Flood Volcano, after Jay Dino's Flood Volcano v2.0, is in
+the Agent Injector (art/sprites/objects/Flood Volcano.cob, written by
+scripts/make_floodvolcano_cob.py; owner, 2026-12-16). Nothing of Jay
+Dino's COB is used: ours makes only an unseen keeper in the middle of the
+volcano (2 3 277), and volcano-waterlocks.cos floods the volcano while it
+is there, as it did for the COB's panels. For ours it makes the waves
+itself (C2's own wav5, 2 3 278). Its picture is drawn in the script.
+Removing it takes the keeper away, and the volcano drains.
+
+The volcano's rooms (163-170) are kept as water every 2 s: type 2, heat
+source and temperature 130, no radiation, as the COB's panels kept the
+upper ones; its lava rooms (164-166) lose their radiation too (the COB
+left it on, though its readme says the flood calms it). Creatures in the
+water get a little Water (chemical 97), as from the COB's panels. When
+the flood goes, the rooms get Eden's settings back: type 0, room 169's
+heat source 120, and radiation sources 50, 100 and 50 in 164-166 and 20
+in 167. The COB's own remover left them as type 1 with heat source 130.
+script-patches.txt: the lava's flame and bubbles (2 3 14, 15, 16) heat
+creatures only while the room is not water, in the game's scripts and in
+the COB's versions (which heated only in type-1 rooms, so never again
+once the flood was gone).
+
+A standing rule (owner, 2026-12-16): a COB that Zeetures has its own
+version of is replaced by it wherever it is found. additions/replaced-
+cobs.txt pairs them (original | its classifiers | ours | its
+classifiers; only Zeetures's own copy is read). The original is not
+offered in the Agent Injector; a player's builtin-cobs.txt that names it
+names ours instead; and a world with its objects loses them at load and
+gets ours, added as if by hand so it is saved (CobManager::replacements,
+replaceInBuiltinList, replaceInWorld).
+
+The injector put every Zeetures object into the hand; now only one whose
+objects the hand can carry (CobFileInfo::toHand), so for the Flood
+Volcano the view goes to the volcano.
+
+README credits Jay Dino.
+
+Tests (Home copies on ZH-FAM): ours added and removed, every room's
+settings back as before; a world saved with Jay Dino's COB, loaded: 20
+of its objects taken away and ours added, then saved, loaded again (one
+keeper) and removed, rooms restored; a builtin-cobs.txt naming the
+original now names ours, which is injected. 146 unit tests; check_saves
+ok. Not seen on screen: the injector's list, and the view on Add.
 
 #### Flood Volcano: water in the cavern's shape, two airlocks, rust kelp
 
