@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1314 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1317 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [Unreleased](#unreleased): 4 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
@@ -204,6 +204,46 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Observation Kit: unconscious, and drowning only in the water
+
+[`8cff816a`](https://github.com/DotairZee/zeetures/commit/8cff816a281ef541735634bfebe361f256d1970c)
+
+Plague Bunni (2026-12-17): the Ailment column now shows "unconscious"
+first (the notices say so, but fill up with the ill), and "drowning"
+only for a creature in the water or with its head under it; out of it,
+the same reading says "short of breath".
+
+#### C2: put creatures lost outside the rooms back on a floor
+
+[`e6097256`](https://github.com/DotairZee/zeetures/commit/e6097256a3a67d39faa682eb1496af5d679bed2e)
+
+Plague Bunni (2026-12-17): two norns stuck in the sky above the water.
+A creature whose foot was in no room was left where it was, for good.
+After a second out of every room (not carried, not riding), it is now
+put back where its foot last stood, if that is still a room, or else on
+the floor of the nearest room (x wrapped into the world, y kept within
+it, dry land before water). The old test world's 2SNV, at x 78 million,
+lands on a floor and walks on.
+
+#### Flood Volcano airlocks: one changeover at a time, no hatch flapping
+
+[`b578ef45`](https://github.com/DotairZee/zeetures/commit/b578ef45280f563c224ef2b359b3494fcade9270)
+
+Plague Bunni (2026-12-17): after flooding, the west airlock by the egg
+layer could show both doors open, and norns could not get from land into
+the water.
+
+- A press of the other door while one is changing over is let go (OV01
+  of the chamber's water marks it busy, OV02 which door); the same door
+  pressed again restarts its own changeover, as before. The watcher
+  wears the mark off.
+- When a door has opened, the watcher waits 6 seconds before changing
+  the airlock over again, so a creature on its way to the water is not
+  drained back out.
+- A creature's press on an open door is let go: one in the water,
+  trying devices to get out, shut the hatch each time it was opened for
+  it. The hand still shuts it.
 
 #### Version 0.83.1
 
