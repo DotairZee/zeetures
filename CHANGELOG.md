@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1311 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1312 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 4 commits, 17 December 2026
+- [Unreleased](#unreleased): 5 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
@@ -203,6 +203,17 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Sprites: a PNG with fewer pictures than the game's sprite of that name gives way to it
+
+[`38721331`](https://github.com/DotairZee/zeetures/commit/387213316d19bdb83760016ede3f252bd1767246)
+
+A PNG sprite comes before the game's .s16 of the same name, so an
+add-on's art can use one. A PNG with fewer pictures than the game's own
+cannot stand in for it: the scripts ask for pictures it lacks, and C2
+shows the last one there is. A one-picture eggs.png made every Hatchery
+egg that one big picture, too big for the incubator (GitHub issue #1).
+The game's .s16 is used instead, with a warning.
 
 #### Flood Volcano: hatches answer the hand; dry airlocks bare; east swimmers climb out
 
