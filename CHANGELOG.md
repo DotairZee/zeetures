@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1302 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1303 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 11 commits, 16 December 2026
+- [Unreleased](#unreleased): 12 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,37 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### A creature with a fish's tail always swims, and has legs on land
+
+[`34478250`](https://github.com/DotairZee/zeetures/commit/3447825074377410452957ea77b3ca7f073456ba)
+
+Whether a creature has the MerNorn lower half is read from the leg
+pictures its genes give it, not from its breed, so a crossbreed that
+inherits the tail has it too. The MerNorn pack (Wafuru) draws its youths'
+and adults' tail as the legs: in each side view one shin picture (d or g)
+holds the tail and the other is empty. Ordinary legs draw both shins in
+every view. SkeletalCreature::skeletonInit reads this from the shins it
+loads (not from land legs) and keeps it as tailLegs (hasTail).
+
+A creature with the tail:
+- always swims, as a born swimmer, and never walks the seabed (frogs and
+  other water-breathers still do, in spells, as before), including in
+  closed water such as the seabed under the submarine, and with no way up
+  to air when it breathes water;
+- has legs on land whatever it breathes (landLegsTick), so a tailed
+  crossbreed with air-breathing genes does not drag its tail on land.
+
+If its genes switch its legs to another breed's at a later stage, the
+tail rule goes with the tail pictures. Help: the Amphibians and water
+topic says so.
+
+Tests (Home copies): an imported MerNorn grown to youth in the west sea
+swam, walked on land legs and slept at the surface, never walking the
+bed; with every norn given the tail pictures on its own air-breathing
+genes, 88 had the tail, 27 went into the water, 96 tail/legs changes, no
+bed walking while tailed, no drowning. OPENC2E_WATCH_SWIM prints when a
+creature gains or loses the tail, with the leg pictures.
 
 #### Suffocation falls fast once a creature can breathe again
 
