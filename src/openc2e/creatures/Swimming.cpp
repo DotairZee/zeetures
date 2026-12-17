@@ -1286,7 +1286,7 @@ bool SkeletalCreature::walksTheBed() {
 // water for 8 ticks, so the waterline does not flicker it.
 void SkeletalCreature::landLegsTick() {
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	if (engine.version != 2 || !world.map || !oc || !oc->hasLandForm()) {
+	if (engine.version != 2 || !world.map || !oc || !(oc->hasLandForm() || tailLegs)) {
 		if (landLegs == 1) {
 			landLegs = -1;
 			skeletonInit();
@@ -1346,10 +1346,12 @@ bool SkeletalCreature::swimTick() {
 	// best of swimmers, from the first (not the lightning's water-breathing,
 	// which passes). Its swim needs no air: it dives with a full breath
 	// (breathLeft), and it never tires afloat.
-	else if (breather && !Lightning::waterBreather(this))
+	// So is one with a fish's tail (hasTail), whatever it breathes.
+	else if ((breather && !Lightning::waterBreather(this)) || tailLegs)
 		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = 1.0f;
 	// and it walks the bed when it likes (walksTheBed): it sinks, and walks
-	if (breather && walksTheBed()) {
+	// (never one with a fish's tail: it always swims; owner, 2026-12-16)
+	if (breather && !tailLegs && walksTheBed()) {
 		if (water.on && water.climb < 0)
 			stopSwimming("walks the bed");
 		if (!water.on)
@@ -1369,7 +1371,8 @@ bool SkeletalCreature::swimTick() {
 		// behind shut doors (rooms 14 and 155) is not swimming through it.
 		if (!c.open) {
 			const bool dropped = (lastCarriedTick && world.tickcount <= lastCarriedTick + 50) || (s_asDropped && lastScriptMoveTick && world.tickcount <= lastScriptMoveTick + 50);
-			if (!dropped)
+			// (one with a fish's tail swims there too)
+			if (!dropped && !tailLegs)
 				return false;
 			std::shared_ptr<Room> feet = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2.0f);
 			std::shared_ptr<Room> wet = world.map->roomAt(mx, my);
@@ -1377,7 +1380,8 @@ bool SkeletalCreature::swimTick() {
 				return false;
 			std::vector<std::pair<float, float>> pts;
 			float len;
-			if (!swimRoute(mx, my, -1, 0, pts, len))
+			// (no way up to air: fine for a tail that breathes water)
+			if (!swimRoute(mx, my, -1, 0, pts, len) && !(tailLegs && breather))
 				return false;
 		}
 		water = Water();

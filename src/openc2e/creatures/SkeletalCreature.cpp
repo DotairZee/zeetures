@@ -679,6 +679,32 @@ void SkeletalCreature::skeletonInit() {
 			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
 	}
 
+	// A fish's tail drawn as the legs, as the MerNorn pack (Wafuru) draws
+	// its youths and adults: in each side view one shin picture (d or g)
+	// holds the tail and the other is empty, the leg on the far side having
+	// none. Ordinary legs draw both shins in every view. Read from the
+	// pictures the genes give it, whatever breed it is, so a crossbreed
+	// with the tail has it too; not from land legs (kept as read before).
+	std::shared_ptr<creaturesImage> shinLeft, shinRight;
+	auto tailInLegs = [](const std::shared_ptr<creaturesImage>& l, const std::shared_ptr<creaturesImage>& r) {
+		auto empty = [](const std::shared_ptr<creaturesImage>& im, unsigned int f) {
+			if (f >= im->numframes())
+				return false;
+			const Image& p = im->getImageForFrame(f);
+			if (p.format != if_rgb565 && p.format != if_rgb555)
+				return false;
+			const uint8_t* d = p.data.data();
+			for (size_t k = 0, n = (size_t)p.width * p.height * 2; k < n; k++)
+				if (d[k])
+					return false;
+			return true;
+		};
+		int oneSided = 0;
+		for (unsigned int f = 0; f < 8; f++)
+			oneSided += empty(l, f) != empty(r, f);
+		return oneSided >= 6;
+	};
+
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
 			if (i == 6 || i == 13)
@@ -753,6 +779,15 @@ void SkeletalCreature::skeletonInit() {
 		}
 		if (!images[i])
 			throw Exception(fmt::format("SkeletalCreature couldn't find an image for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, (int)creature->getStage()));
+		if (x == 'd' || x == 'g') {
+			(x == 'd' ? shinLeft : shinRight) = images[i];
+			if (shinLeft && shinRight && landLegs != 1 && engine.version == 2) {
+				const bool was = tailLegs;
+				tailLegs = tailInLegs(shinLeft, shinRight);
+				if (tailLegs != was && devenv("OPENC2E_WATCH_SWIM"))
+					fmt::print("* WATCH SWIM t{} unid {} {} a tail (its legs' pictures {} and {}, stage {})\n", world.tickcount, getUNID(), tailLegs ? "has" : "no longer has", shinLeft->getName(), shinRight->getName(), (int)creature->getStage());
+			}
+		}
 
 		// find relevant ATT data: the body data that goes with the sprite
 		// found (same sex, age and breed). Looking it up as male only gave

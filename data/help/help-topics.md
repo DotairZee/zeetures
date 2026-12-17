@@ -534,6 +534,8 @@ Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex 
 
 The [[Observation Kit]] names an amphibian's ailment "drying out" once their want of air is high.
 
+A creature whose legs are a fish's tail, as a MerNorn's are from youth (MerNorns by Wafuru, genome by Lis Morris), always swims and never walks along the seabed, and so does any crossbreed that inherits the tail. On land, the tail turns to legs.
+
 ### Fear and comfort
 
 Fear comes with hurts, frights, strangers, and others they have learned to fear. It fades by itself in time, and faster:
