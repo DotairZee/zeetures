@@ -43,6 +43,7 @@
 #include <climits>
 #include <map>
 #include <set>
+#include <sstream>
 
 using namespace ImGuiUtils;
 namespace fs = std::filesystem;
@@ -224,16 +225,13 @@ static void RegistrationPage() {
 			age.c_str(), st == 4 || st == 5 ? "n" : "", stageWord(st));
 	}
 
-	// notes
-	static char notes[1024];
-	static monikerData* noting = nullptr;
-	if (noting != m) {
-		noting = m;
-		std::snprintf(notes, sizeof(notes), "%s", m->notes.c_str());
-	}
+	// notes: wrapped at the box's width, with a scroll bar when they pass
+	// its height (Caitlin, 2026-12-16: "all of the writing stays on the top
+	// line and goes out of bounds"); the rest of the tab's height, at least
+	// four lines
 	ImGui::TextDisabled("Notes");
-	if (ImGui::InputTextMultiline("##notes", notes, sizeof(notes), ImVec2(-FLT_MIN, 60)))
-		m->notes = notes;
+	const float notesHeight = std::max(ImGui::GetTextLineHeight() * 4 + ImGui::GetStyle().FramePadding.y * 2, ImGui::GetContentRegionAvail().y - 4);
+	ImGuiUtils::InputTextWrapped("##notes", m->notes, 1023, ImVec2(-1, notesHeight));
 }
 
 // ---- Photographs --------------------------------------------------------------------
@@ -658,6 +656,39 @@ void WorldHistoryPage() {
 		KitNote("No births, deaths, or pregnancies yet. They are recorded here as they happen.");
 		return;
 	}
+	// a word search (Caitlin, 2026-12-16): the entries with every word typed
+	// somewhere in their when, what, who, or details, in any case and order
+	static char search[64] = "";
+	auto lower = [](std::string t) {
+		for (auto& ch : t)
+			ch = (char)std::tolower((unsigned char)ch);
+		return t;
+	};
+	std::vector<std::string> words;
+	{
+		std::istringstream in(lower(search));
+		for (std::string w; in >> w;)
+			words.push_back(w);
+	}
+	// (worked out again when the search or the history changes, and once a
+	// second for a name changed: a world's history runs to thousands)
+	static std::vector<char> hits;
+	static std::string hitsFor;
+	static size_t hitsSize = 0;
+	static uint64_t hitsAt = 0;
+	const uint64_t nowMs = ImGui::GetTime() * 1000;
+	if (!words.empty() && (hitsFor != lower(search) || hitsSize != log.size() || nowMs - hitsAt > 1000)) {
+		hitsFor = lower(search), hitsSize = log.size(), hitsAt = nowMs;
+		hits.assign(log.size(), 1);
+		for (size_t i = 0; i < log.size(); i++) {
+			const lifeLogEntry& e = log[i];
+			const std::string text = lower(KitDateText(e.tick) + " " + kindWord(e.kind) + " " + entryName(e) + " " + entryDetail(e));
+			for (auto& w : words)
+				if (text.find(w) == std::string::npos)
+					hits[i] = 0;
+		}
+	}
+	auto matches = [&](size_t i) { return words.empty() || (i < hits.size() && hits[i]); };
 	ImGuiTableFlags flags = ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit;
 	// fixed columns, the kit fitting them (owner, 2026-11-20: the Details
 	// column half as wide, its full text on hovering; before, 2026-11-13, the
@@ -668,7 +699,31 @@ void WorldHistoryPage() {
 	float tableW = st.ScrollbarSize + 6;
 	for (float w : colW)
 		tableW += w + st.CellPadding.x * 2 + 1;
-	if (ImGui::BeginTable("log", 5, flags, ImVec2(tableW, 430))) {
+	// the search box, as wide as the list, its clear button, and how many match
+	int shown = 0;
+	for (size_t i = 0; i < log.size(); i++)
+		shown += matches(i) ? 1 : 0;
+	const std::string count = words.empty() ? std::string() : fmt::format("{} of {}", shown, log.size());
+	const float clearWidth = ImGui::CalcTextSize("x").x + st.FramePadding.x * 2;
+	const float countWidth = 90;
+	ImGui::SetNextItemWidth(tableW - clearWidth - countWidth - st.ItemSpacing.x * 2);
+	ImGui::InputTextWithHint("##historysearch", "Search the history", search, sizeof(search));
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Type words to list only the entries that have them all, in their date, kind, name, or details\n(a name, \"died\", \"egg\", \"spring\"...)");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(search[0] == 0);
+	if (ImGui::SmallButton("x##clearhistory"))
+		search[0] = 0;
+	ImGui::EndDisabled();
+	if (search[0] != 0 && ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Clear the search: the whole history again");
+	ImGui::SameLine();
+	ImGui::TextDisabled("%s", count.c_str());
+	if (!words.empty() && shown == 0)
+		KitNote("No entries have all of those words.");
+	// (the list as much shorter as the search row is tall: the kit keeps its size)
+	const float listH = 430 - ImGui::GetFrameHeightWithSpacing() - (!words.empty() && shown == 0 ? ImGui::GetTextLineHeightWithSpacing() : 0);
+	if (ImGui::BeginTable("log", 5, flags, ImVec2(tableW, listH))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("When", 0, colW[0]);
 		ImGui::TableSetupColumn("What", 0, colW[1]); // room for "Unconscious"
@@ -678,6 +733,8 @@ void WorldHistoryPage() {
 		ImGui::TableHeadersRow();
 		for (int i = (int)log.size() - 1; i >= 0; i--) {
 			auto& e = log[i];
+			if (!matches((size_t)i))
+				continue;
 			ImGui::PushID(i);
 			ImGui::TableNextRow();
 			ImGui::TableNextColumn();

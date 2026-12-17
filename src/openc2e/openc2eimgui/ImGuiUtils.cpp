@@ -16,6 +16,8 @@
 #include <map>
 #include <string>
 #include <unordered_map>
+#include <vector>
+#include <algorithm>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_video.h>
 
@@ -201,3 +203,99 @@ SDL_Window* ImGuiUtils::DialogParent() {
 	SDL_free(all);
 	return first;
 }
+
+namespace ImGuiUtils {
+
+namespace {
+struct WrapBox {
+	std::string shown; // as on screen (our line breaks in it)
+	std::vector<char> soft; // which line breaks in it are ours
+	std::string value; // the text (our line breaks as the spaces they were)
+	float width = -1;
+	std::vector<char> buf;
+};
+std::unordered_map<ImGuiID, WrapBox> s_wrapBoxes;
+
+// the text laid out at `width`: spaces turned into line breaks where a line
+// would pass it (the same length, so places in it stay where they were)
+void wrapText(std::string& t, std::vector<char>& soft, float width) {
+	soft.assign(t.size(), 0);
+	size_t lineStart = 0, lastSpace = std::string::npos;
+	for (size_t i = 0; i < t.size(); i++) {
+		if (t[i] == '\n') {
+			lineStart = i + 1, lastSpace = std::string::npos;
+			continue;
+		}
+		if (t[i] == ' ')
+			lastSpace = i;
+		if (lastSpace != std::string::npos && ImGui::CalcTextSize(t.data() + lineStart, t.data() + i + 1).x > width) {
+			t[lastSpace] = '\n';
+			soft[lastSpace] = 1;
+			lineStart = lastSpace + 1, lastSpace = std::string::npos;
+		}
+	}
+}
+
+int wrapBoxCallback(ImGuiInputTextCallbackData* data) {
+	auto* box = (WrapBox*)data->UserData;
+	const std::string now(data->Buf, (size_t)data->BufTextLen);
+	if (now != box->shown) {
+		// an edit: the part that changed lies between the parts before and
+		// after it that did not; our breaks keep to those parts (a line break
+		// in what was typed or pasted is the writer's own)
+		const std::string& was = box->shown;
+		size_t p = 0;
+		while (p < was.size() && p < now.size() && was[p] == now[p])
+			p++;
+		size_t q = 0;
+		while (q < was.size() - p && q < now.size() - p && was[was.size() - 1 - q] == now[now.size() - 1 - q])
+			q++;
+		std::string value = now;
+		for (size_t k = 0; k < p; k++)
+			if (box->soft[k])
+				value[k] = ' ';
+		for (size_t k = 0; k < q; k++)
+			if (box->soft[was.size() - 1 - k])
+				value[now.size() - 1 - k] = ' ';
+		box->value = value;
+	}
+	// laid out again (after an edit, or the box's width changed)
+	std::string t = box->value;
+	wrapText(t, box->soft, box->width);
+	if (t != now) {
+		std::memcpy(data->Buf, t.data(), t.size());
+		data->BufDirty = true;
+	}
+	box->shown = t;
+	return 0;
+}
+} // namespace
+
+bool InputTextWrapped(const char* label, std::string& value, size_t maxLen, const ImVec2& size) {
+	const ImGuiID id = ImGui::GetID(label);
+	WrapBox& box = s_wrapBoxes[id];
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float boxWidth = size.x > 0 ? size.x : ImGui::GetContentRegionAvail().x + size.x;
+	// (inside the frame, less room for the scroll bar)
+	const float width = std::max(20.0f, boxWidth - style.FramePadding.x * 2 - style.ScrollbarSize - 2);
+	const bool active = ImGui::GetActiveID() == id;
+	if (box.buf.size() != maxLen + 1)
+		box.buf.assign(maxLen + 1, 0);
+	// not being typed in: laid out afresh from the text, when it or the
+	// width changed (a creature chosen, the window resized)
+	if (!active && (value != box.value || width != box.width || box.shown.size() != box.value.size())) {
+		box.value = value.substr(0, maxLen);
+		box.shown = box.value;
+		wrapText(box.shown, box.soft, width);
+		std::memcpy(box.buf.data(), box.shown.c_str(), box.shown.size() + 1);
+	}
+	box.width = width;
+	ImGui::InputTextMultiline(label, box.buf.data(), box.buf.size(), ImVec2(boxWidth, size.y), ImGuiInputTextFlags_CallbackAlways, wrapBoxCallback, &box);
+	if (box.value != value) {
+		value = box.value;
+		return true;
+	}
+	return false;
+}
+
+} // namespace ImGuiUtils

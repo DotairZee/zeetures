@@ -92,4 +92,13 @@ bool ImageButton(TextureRect texture, bool enabled = true, ImVec2 size = ImVec2(
 // tall (as tall as the lists beside it)
 bool ImageButtonFit(TextureRect tex, bool enabled, float side);
 
+// A text box of several lines whose lines wrap at the box's width, with a
+// scroll bar once they pass its height (ImGui 1.91's InputTextMultiline
+// keeps each line on one line: the Owner's Kit's Notes ran out of the box;
+// Caitlin, 2026-12-16). Lines break at spaces: a space turned into a line
+// break on screen, a space again in `value`, so the cursor never moves for
+// it; a line break typed is kept. A word wider than the box stays whole.
+// At most maxLen bytes. True when `value` changed.
+bool InputTextWrapped(const char* label, std::string& value, size_t maxLen, const ImVec2& size);
+
 } // namespace ImGuiUtils

@@ -1164,7 +1164,7 @@ A creature as a person: who they are, whom they come from, and whom they love.
 - **Photo:** their latest, or a button to take their first.
 - **Born, died, parents, children, and moniker,** the code that is their own for ever.
 - **Life stage:** make them older or younger. They change a stage at a time, as natural ageing does, and keep their memories, chemistry, and health.
-- **Notes:** write whatever you like about them.
+- **Notes:** write whatever you like about them. Long lines wrap to fit the box, and a scroll bar appears once there is more than it shows.
 - **Register this birth:** seals their record. The name can still be changed.
 
 ### Photos
@@ -1398,7 +1398,7 @@ The history of the whole world.
 
 ### History
 
-Every birth, death, pregnancy, egg, illness, recovery, faint, and change, newest first, with its date. Go takes you there, and Grave to the stone. Rest the pointer on a line too long for its column to read it all.
+Every birth, death, pregnancy, egg, illness, recovery, faint, and change, newest first, with its date. Go takes you there, and Grave to the stone. Rest the pointer on a line too long for its column to read it all. Type words in the search box above the list to see only the entries that have them all, in their date, kind, name, or details (a creature's name, "died", "spring"); the x clears it.
 
 ### Statistics
 
