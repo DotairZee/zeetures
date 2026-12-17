@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1306 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1307 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 15 commits, 16 December 2026
+- [Unreleased](#unreleased): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -200,6 +200,39 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 17 December 2026
+
+#### MerNorns fetched by default; breed packs install only the breed
+
+[`32137780`](https://github.com/DotairZee/zeetures/commit/3213778041cfd561b43adc7a8f43cbf158d5b89d)
+
+MerNorns (Wafuru, pictures; genome by Lis Morris) join the breed packs
+fetched from the Eem Foo archive the first time a Creatures 2 world runs
+(owner: "now that we have all this swimming stuff in place, I want you to
+have mernorns included as a breed by default"), in their own slot m (me
+if it is taken). The archive's zip holds only the pack's installer,
+mernorns.exe, so the importer now opens an installer or zip found inside
+a zip (the Breeder's Kit's own import of that zip works too). The
+breed's genome is its sample creature Aqua's; Piscean's comes with it.
+
+A pack fetched by default installs only the breed (owner: "I don't want
+you to install anything other than the breed, even though there is a COB
+in the package"): ImportBreedPackQuietly leaves out the pack's COBs, the
+MerNorns' emergency.COB and the Kai Norns' milk vendor. The Breeder's
+Kit's own import still installs a pack's objects.
+
+The Kai Norns' "Baby's Milk vendor" is no longer offered in the Agent
+Injector (hidden-cobs.txt; owner: "remove Baby's Milk vendor from the
+Agent Injector"), for players whose Kai import already put it in their
+Objects folder.
+
+README and help: eight packs; only the breeds are installed.
+
+Tests: a new home with the Kai and MerNorn packs from a folder imported
+both (Mer in slot m, aqua.gen and piscean.gen; Kai in ka), with no COB
+added to Objects; with milk.cob there, the injector had no "Baby's Milk
+vendor" and still had Flood Volcano. 146 unit tests; check_saves ok.
 
 ### 16 December 2026
 
