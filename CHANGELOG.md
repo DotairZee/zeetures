@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1317 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1321 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 4 commits, 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [0.84.0](#version-0840): 7 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
@@ -204,6 +205,85 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Version 0.84.0
+
+[`e0db4225`](https://github.com/DotairZee/zeetures/commit/e0db422546c1a32e0b3003346078e7b8ffa6bffa)
+
+Plague Bunni's reports: full creatures leave food for the hungry,
+machines learned as food makers (the cheese machine), the Flood Volcano
+airlocks, creatures lost outside the rooms, the Observation Kit's
+ailments, the glass tube's bubble; and three new achievements.
+
+## Version 0.84.0
+
+Plague Bunni's reports. Full creatures find food unpleasant and leave it for the hungry. Creatures learn which machines make food, the cheese machine among them, and go back to them when hungry; hungry creatures with nothing to eat try dispensers. The Flood Volcano's airlocks change over one at a time, never showing both doors open, and creatures get through them both ways. Creatures lost outside the rooms (stuck in the sky) are put back on a floor. The Observation Kit shows unconscious, and drowning only in the water. Norns walking the seabed no longer seem to pass through the glass tube's bubble. New achievements: Sea Legs, Ebb and Flow, and Help Yourself.
+
+### 17 December 2026
+
+#### Achievements: Sea Legs, Ebb and Flow, Help Yourself
+
+[`d30b5c4f`](https://github.com/DotairZee/zeetures/commit/d30b5c4f37d8004fbf9be5cbaeb6f4aca408a212)
+
+The owner (2026-12-17): keep adding achievements with new features, for
+MerNorns, for example.
+
+- Sea Legs (Life, 2 stars): a creature with a fish's tail walks out of
+  the water and grows legs (SkeletalCreature::landLegsTick). MerNorns
+  are by Wafuru (pictures) and Lis Morris (genome); crossbreeds with the
+  tail count too.
+- Ebb and Flow (Life, 3 stars): one who grew legs on land goes back into
+  the water and grows their tail again.
+- Help Yourself (Words, 2 stars): a creature works out that a machine
+  makes food, and goes back to it for more (a food maker that worked a
+  second time). Earned in each of four test runs.
+
+#### Mind: full creatures leave food; machines learned as food makers
+
+[`84b8d23d`](https://github.com/DotairZee/zeetures/commit/84b8d23d97f97eceb6e16e9ed4fc523bde6b6268)
+
+Plague Bunni (2026-12-17): norns ate every piece of food in front of
+them, hungry or not, and never used the cheese dispenser; only ettins
+worked dispensers, for their pull to machines.
+
+- Full: below fullHunger (0.25) of the body's own hunger, eating is
+  expected to be unpleasant, up to fullCost (0.02). By the body's
+  hunger, not as it is felt: autumn appetite and eating ahead of need
+  raised a norn with no hunger at all to 0.48 felt. In autumn it is full
+  a little later (by the season's appetite share). The healing fruit is
+  eaten all the same. In 24,000-tick runs of the test Home (four each),
+  meals by creatures with Hunger under 13 fell from 55% to 39% of all
+  meals, under 64 from 70% to 52%; more food lay about at the end, and
+  the hungry and starving counts stayed about the same, with no deaths
+  from starvation.
+- Food makers: a device worked (push, pull, stop; not lifts, their
+  buttons, doors or boats) and followed, once the creature is at it, by
+  food that was not there when it got there, within 180 px of it, is
+  remembered as making food (saved, "foodmaker" lines; at most 8, and 8
+  dispensers that gave nothing). Hungry, with no food in sight, working
+  it is expected to ease hunger (more with each time it worked; half for
+  the same kind of device elsewhere). Three tries with nothing and it is
+  forgotten. A hungry creature (0.4+) with nothing to eat in sight is
+  drawn to dispensers (C2's category 8) not yet found to give nothing.
+  In the same runs, 6 to 13 norns a run learned the cheese machine (2 8
+  1) and ate 4 to 29 cheeses (0 to 9 before); others learned the west
+  lab's fish-egg pump and plants that drop fruit when pushed.
+- The mind log gives felt and body hunger with each choice.
+- OPENC2E_MIND_PARAMS takes fullHunger, fullCost, makerMeal,
+  makerTryPull and makerTryHunger.
+
+#### Glass tube: the seabed ends at the bubble's tip
+
+[`164c7a6c`](https://github.com/DotairZee/zeetures/commit/164c7a6cbf287d390dc65383153532a2e7bdfd8c)
+
+Plague Bunni (2026-12-17, a screenshot): norns walked through the glass
+bubble at the tube's west end, between the sea and the tube. A norn
+walking the seabed went on east into the pocket under the bubble's tip
+(room 315), its foot under the tube, before it was turned back, and it
+was drawn inside the bubble as it paced back and forth. The pocket is
+now shut from the sea too (the glass and the rock fill it), so the
+seabed ends at the tip. In two long runs, no creature crossed between
+the tube and the sea either way.
 
 #### Observation Kit: unconscious, and drowning only in the water
 
