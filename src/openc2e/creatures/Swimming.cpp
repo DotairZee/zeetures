@@ -1279,6 +1279,43 @@ bool SkeletalCreature::walksTheBed() {
 	return bedWalking;
 }
 
+// One with a land form (an adult MerNorn, oldCreature::hasLandForm) has
+// its fish's tail in the water and legs out of it (owner, 2026-12-16): its
+// tail is drawn as its leg parts (c-h), so out of the water those are drawn
+// from its childhood's legs, grown to its size (skeletonInit). The form changes once it has been in or out of the
+// water for 8 ticks, so the waterline does not flicker it.
+void SkeletalCreature::landLegsTick() {
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	if (engine.version != 2 || !world.map || !oc || !oc->hasLandForm()) {
+		if (landLegs == 1) {
+			landLegs = -1;
+			skeletonInit();
+		}
+		landLegs = -1;
+		return;
+	}
+	if (paused)
+		return;
+	const int want = water.on || Drying::inWater(this) ? 0 : 1;
+	if (landLegs < 0) {
+		landLegs = want;
+		if (want)
+			skeletonInit();
+		return;
+	}
+	if (want == landLegs) {
+		landLegsFor = 0;
+		return;
+	}
+	if (++landLegsFor < 8)
+		return;
+	landLegsFor = 0;
+	landLegs = want;
+	skeletonInit();
+	if (s_watch)
+		fmt::print("* WATCH SWIM t{} unid {} {} at {:.0f},{:.0f}\n", world.tickcount, getUNID(), want ? "grows legs" : "grows its tail", x + getWidth() / 2.0f, y + getHeight());
+}
+
 bool SkeletalCreature::swimTick() {
 	if (engine.version != 2 || !world.map || !creature || s_noSwim)
 		return false;

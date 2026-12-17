@@ -269,6 +269,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	int climbShotFrame = 0, climbShotsLeft = 0; // (developer aid: OPENC2E_SHOT_CLIMBS)
 	unsigned int hopWalledSeen = 0, hopInAgain = 0; // (walledCount when amphibianHopOut last looked)
 	bool walksTheBed(); // a creature that breathes water: walking the bed this while, not swimming
+	void landLegsTick(); // one with a land form (an adult MerNorn): legs out of the water, its tail in it
+	int landLegs = -1; // (-1 none; 0 its tail; 1 legs)
+	unsigned int landLegsFor = 0; // ticks the other form has been called for
 	unsigned int bedSpellUntil = 0;
 	bool bedWalking = false;
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it

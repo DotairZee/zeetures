@@ -42,6 +42,11 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
+// the mean colour of its opaque pixels (added to the sums r, g, b, with
+// their count in n), and each opaque pixel's channels multiplied by kr, kg,
+// kb (a picture recoloured to another's mean colour, shading kept)
+void AddColours(const Image& image, double& r, double& g, double& b, double& n);
+Image ScaleChannels(const Image& image, float kr, float kg, float kb);
 // the same, for one colour (0-255 each, not clamped)
 void MuteColour(float& r, float& g, float& b, float grey, float lift);
 void TingeColour(float& r, float& g, float& b, int tr, int tg, int tb, float amount);

@@ -637,9 +637,11 @@ void c2Creature::updateUnderwater() {
 	// standing on the incubator pool's shallow bed, its head above the
 	// surface, suffocated in the water (2026-12-16). The lightning's
 	// water-breathing keeps the air sense as it was.
+	// One with a land form breathes on land too: its air comes from the air
+	// sense running empty, so the sense is kept empty everywhere.
 	if (breathesWater()) {
 		readBreathing();
-		if (genomeWater && !parentagent->invehicle && (underwater || Drying::inWater(parentagent)))
+		if (hasLandForm() || (genomeWater && !parentagent->invehicle && (underwater || Drying::inWater(parentagent))))
 			senses[9] = 0;
 		underwater = false;
 	}
@@ -2054,7 +2056,20 @@ bool c2Creature::breathesWater() {
 
 bool c2Creature::breathesAir() {
 	readBreathing();
-	return genomeAir;
+	return genomeAir || hasLandForm();
+}
+
+// A genome that breathes only water (the MerNorn pack's adults) is a
+// water-breather in the water and an air-breather on land, its tail turned
+// to legs there (owner, 2026-12-16: "water-breathers in water, and then
+// air-breathers on land"; SkeletalCreature::landLegsTick). So it breathes in
+// both, as an amphibian, and dries out on land as one (Drying.h): the sea
+// stays its home. Developer aid: OPENC2E_NO_LAND_FORM keeps it to the water,
+// as the pack wrote it.
+bool c2Creature::hasLandForm() {
+	static const bool off = devenv("OPENC2E_NO_LAND_FORM") != nullptr;
+	readBreathing();
+	return genomeWater && !genomeAir && !off;
 }
 
 // C2's bodies get their oxygen (chemical 95) from air (96), which an

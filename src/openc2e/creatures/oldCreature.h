@@ -118,7 +118,10 @@ class oldCreature : public Creature {
 	void setChemicalLevel(unsigned char id, unsigned char v) { chemicals[id] = v; } // world loading
 	virtual float breathLeft() const { return 1.0f; } // 1 = full breath, 0 = none left (under water)
 	virtual bool breathesWater() { return false; } // can breathe under water (C2: see c2Creature)
-	virtual bool breathesAir() { return true; } // can breathe out of it (not an adult MerNorn)
+	virtual bool breathesAir() { return true; } // can breathe out of it
+	// a genome that breathes only water (an adult MerNorn) gets a land form:
+	// legs and air on land (c2Creature::hasLandForm, SkeletalCreature::landLegsTick)
+	virtual bool hasLandForm() { return false; }
 	bool breathesOnlyWater() { return breathesWater() && !breathesAir(); }
 	// C2: out of energy for a while, the creature falls unconscious (see
 	// c2Creature::updateConsciousness): it lies still and does not think
@@ -633,6 +636,7 @@ class c2Creature : public oldCreature {
   public:
 	bool breathesWater() override;
 	bool breathesAir() override;
+	bool hasLandForm() override;
 
   protected:
 	void updateUnderwater();

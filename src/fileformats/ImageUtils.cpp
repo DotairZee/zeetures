@@ -209,6 +209,66 @@ Image Mute(const Image& src, float grey, float lift) {
 	return out;
 }
 
+// one pixel of a 16-bit or 32-bit picture, read and written as 0-255
+// channels (false: see-through)
+static bool readPixel(const Image& src, const uint8_t* p, float& r, float& g, float& b) {
+	if (src.format == if_rgba32) {
+		if (p[3] == 0)
+			return false;
+		r = p[0], g = p[1], b = p[2];
+		return true;
+	}
+	uint16_t v;
+	std::memcpy(&v, p, 2);
+	if (v == 0)
+		return false;
+	if (src.format == if_rgb565)
+		r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
+	else
+		r = ((v >> 10) & 31) * 255 / 31.f, g = ((v >> 5) & 31) * 255 / 31.f;
+	b = (v & 31) * 255 / 31.f;
+	return true;
+}
+
+void AddColours(const Image& src, double& r, double& g, double& b, double& n) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return;
+	const int bpp = rgba ? 4 : 2;
+	for (size_t i = 0, count = (size_t)src.width * src.height; i < count; i++) {
+		float pr, pg, pb;
+		if (readPixel(src, src.data.data() + i * bpp, pr, pg, pb))
+			r += pr, g += pg, b += pb, n++;
+	}
+}
+
+Image ScaleChannels(const Image& src, float kr, float kg, float kb) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return src;
+	Image out = src;
+	const size_t n = (size_t)src.width * src.height;
+	const int bpp = rgba ? 4 : 2;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (size_t i = 0; i < n; i++) {
+		uint8_t* p = out.data.data() + i * bpp;
+		float r, g, b;
+		if (!readPixel(src, p, r, g, b))
+			continue;
+		const unsigned int R = (unsigned int)std::clamp(r * kr, 0.f, 255.f), G = (unsigned int)std::clamp(g * kg, 0.f, 255.f), B = (unsigned int)std::clamp(b * kb, 0.f, 255.f);
+		if (rgba) {
+			p[0] = (uint8_t)R, p[1] = (uint8_t)G, p[2] = (uint8_t)B;
+			continue;
+		}
+		uint16_t v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+		if (v == 0)
+			v = 1 << 5; // opaque black must not turn transparent
+		std::memcpy(p, &v, 2);
+	}
+	return out;
+}
+
 Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;

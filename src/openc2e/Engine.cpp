@@ -1898,7 +1898,8 @@ void Engine::update() {
 //   zoom Z            the view's zoom (keeps the middle where it is)
 //   cam X Y           the view's middle jumps to world X, Y
 //   pan X Y           the view's middle glides to world X, Y
-//   follow MONIKER    the view follows that creature, by moniker or name
+//   follow MONIKER    the view follows that creature, by moniker or name, or
+//                     "marked", the creature a caos cue marked with OV97 = 1
 //                     ("follow off" stops)
 //   followkind F G S  the view follows the first object of that kind (a
 //                     lift, say), once there is one
@@ -2013,6 +2014,13 @@ static void runDirector() {
 			return AgentRef();
 		if (world.history->hasMoniker(mon))
 			return world.history->getMoniker(mon).owner;
+		// "marked": the creature a caos cue marked with OV97 = 1 (one it made)
+		if (mon == "marked") {
+			for (auto& a : world.agents)
+				if (a && dynamic_cast<CreatureAgent*>(a.get()) && a->var[97].hasInt() && a->var[97].getInt() == 1)
+					return AgentRef(a.get());
+			return AgentRef();
+		}
 		// or by its name (an imported creature's moniker is new each run)
 		for (auto& a : world.agents)
 			if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)

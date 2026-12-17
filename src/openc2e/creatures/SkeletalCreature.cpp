@@ -644,7 +644,26 @@ void SkeletalCreature::skeletonInit() {
 	// creature does. By the head's breed, as the faces go with the head.
 	// parts turning into another breed (Assimilation.h: drawn as the
 	// master's breed, part by part, until its genes are rewritten)
-	const Assimilation::Breed turned = engine.version == 2 ? Assimilation::looksOf(this) : Assimilation::Breed();
+	Assimilation::Breed turned = engine.version == 2 ? Assimilation::looksOf(this) : Assimilation::Breed();
+	// On land, one with a land form (an adult MerNorn) walks on legs
+	// (landLegsTick): C2's own H norn legs, read from the player's game and
+	// recoloured to its body in memory (owner, 2026-12-16, after seeing
+	// them beside an H norn of the same age: the pack draws legs only for
+	// its babies and children). Developer aid: OPENC2E_LAND_LEGS=h draws the
+	// H legs as they are, and =child its own breed's child legs, recoloured
+	// and sized as H's are to their body. Not while its legs are turning
+	// into another breed's.
+	static const std::string legsFrom = [] { const char* e = devenv("OPENC2E_LAND_LEGS"); return std::string(e ? e : ""); }();
+	int legsStage = -1; // (the stage the legs' pictures are looked for from)
+	bool legsMatched = false; // (recoloured to its body)
+	int bodyFoundStage = -1, bodySpe = 0, bodyVar = 0; // (the body's pictures, as found)
+	bool bodyFemale = false;
+	if (landLegs == 1 && !turned.have[2]) {
+		if (legsFrom == "child")
+			legsStage = std::min(1, (int)creature->getStage()), legsMatched = true;
+		else
+			turned.have[2] = true, turned.speciesByte[2] = 0, turned.slotByte[2] = 'h' - 'a', legsMatched = legsFrom != "h";
+	}
 	auto regionOf = [](char x) {
 		return (x == 'a' || x >= 'o') ? 0 : x == 'b' ? 1 : (x >= 'c' && x <= 'h') ? 2 : (x >= 'i' && x <= 'l') ? 3 : (x == 'm' || x == 'n') ? 4 : -1;
 	};
@@ -705,7 +724,7 @@ void SkeletalCreature::skeletonInit() {
 		while (!images[i]) {
 			int var = partvariant;
 			while (var > -1 && !images[i]) {
-				int stage_to_try = creature->getStage();
+				int stage_to_try = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 				while (stage_to_try > -1 && !images[i]) {
 					images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
 					if (images[i]) {
@@ -763,6 +782,22 @@ void SkeletalCreature::skeletonInit() {
 		}
 
 		images[i] = tintBodySprite(images[i]);
+		// land legs (H norn's, or its childhood's): recoloured to its body's
+		// mean colour now, the shading kept (owner, 2026-12-16)
+		if (legsMatched && regionOf(x) == 2 && images[0]) {
+			double br = 0, bg = 0, bb = 0, bn = 0, lr = 0, lg = 0, lb = 0, ln = 0;
+			for (unsigned int f = 0; f < images[0]->numframes(); f++)
+				ImageUtils::AddColours(images[0]->getImageForFrame(f), br, bg, bb, bn);
+			for (unsigned int f = 0; f < images[i]->numframes(); f++)
+				ImageUtils::AddColours(images[i]->getImageForFrame(f), lr, lg, lb, ln);
+			if (bn > 0 && ln > 0 && lr > 0 && lg > 0 && lb > 0) {
+				const float kr = (float)((br / bn) / (lr / ln)), kg = (float)((bg / bn) / (lg / ln)), kb = (float)((bb / bn) / (lb / ln));
+				std::vector<Image> frames;
+				for (unsigned int f = 0; f < images[i]->numframes(); f++)
+					frames.push_back(ImageUtils::ScaleChannels(images[i]->getImageForFrame(f), kr, kg, kb));
+				images[i] = imageManager::fromFrames(images[i]->getName() + "-landlegs", std::move(frames));
+			}
+		}
 		// the colour steps below, on its picture and, for the head, kept
 		// (headDrawnColour): Creature's View reads the eye from the
 		// picture as found and colours what it read by these, so a tint
@@ -787,8 +822,25 @@ void SkeletalCreature::skeletonInit() {
 		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, foundstage, creature->getStage())
 								 : stageScale(spe, foundfemale, foundvar, creature->getStage());
 		k *= proportionFit(x, spe, foundfemale, foundvar, foundstage); // (young drawn as a shrunk adult)
+		// land legs from its childhood (legsStage), sized as C2's own H
+		// norn's legs are to its body, at the stage they share nearest its
+		// own, against its body as drawn (owner, 2026-12-16: grown by the
+		// stage growth, they were "way too big")
+		if (legsStage >= 0 && regionOf(x) == 2 && bodyFoundStage >= 0) {
+			const int h = 'h' - 'a';
+			for (int a = std::min(4, (int)creature->getStage()); a >= 0; a--) {
+				const float hLeg = partSetSize(x, 0, foundfemale, a, h), hBody = partSetSize('b', 0, foundfemale, a, h);
+				const float ownLeg = partSetSize(x, spe, foundfemale, foundstage, foundvar), ownBody = partSetSize('b', bodySpe, bodyFemale, bodyFoundStage, bodyVar);
+				if (hLeg > 0 && hBody > 0 && ownLeg > 0 && ownBody > 0) {
+					k = hLeg / hBody * ownBody * partk[0] / ownLeg / Lightning::sizeFactor(this); // (the body's k has the lightning's in it)
+					break;
+				}
+			}
+		}
 		k *= Lightning::sizeFactor(this); // (grown or shrunk by lightning)
 		partk[i] = k;
+		if (i == 0)
+			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {
 			images[i] = world.gallery->scaled(images[i], k);
 			for (auto& pose : att[i].attachments)
@@ -1919,6 +1971,8 @@ void SkeletalCreature::tick() {
 		PROFILE_SCOPE("creature: agent tick (physics, scripts)");
 		Agent::tick();
 	}
+
+	landLegsTick();
 
 	if (paused) {
 		// (frozen in the cryo cabinet: its slow clock, Experiments.h)
