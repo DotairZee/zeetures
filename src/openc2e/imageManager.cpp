@@ -190,8 +190,20 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 		// wfal, the waterfall without its rock) comes before the game's
 		if (MadeArt::replacesGame(name))
 			img = MadeArt::make(name);
-		if (!img)
+		if (!img) {
 			img = tryOpenImage(name + ".png");
+			// a PNG with fewer pictures than the game's own sprite of that
+			// name cannot stand in for it: the scripts ask for pictures it
+			// lacks, and C2 shows the last one there is for each. A one-
+			// picture eggs.png in a player's Images folder made every
+			// Hatchery egg that one big picture (GitHub issue #1)
+			if (img) {
+				if (auto game = tryOpenImage(name + ".s16"); game && game->numframes() > img->numframes()) {
+					fmt::print(stderr, "warning: {}.png has {} picture(s), fewer than the game's {}.s16 ({}); using {}.s16\n", name, img->numframes(), name, game->numframes(), name);
+					img = game;
+				}
+			}
+		}
 		if (!img)
 			img = tryOpenImage(name + ".s16");
 		// Zeetures: a picture made from the game's own (madeart/), when the
