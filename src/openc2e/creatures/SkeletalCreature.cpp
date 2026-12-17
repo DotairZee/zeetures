@@ -70,6 +70,7 @@ bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
 #include <tuple>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <cassert>
 #include <cstring>
 #include <stdint.h>
@@ -1383,6 +1384,69 @@ void SkeletalCreature::recalculateSkeleton() {
 		snapDownFoot();*/
 }
 
+// A creature lost outside the rooms (C2). Physics leaves one whose foot is
+// in no room where it is, after a warning, and one outside the map
+// altogether too: it hung in the air for good. Plague Bunni, 2026-12-17:
+// two norns stuck in the sky above the water; the old test world's 2SNV
+// was at x 78 million, y 36,839, far past the map. After a second out of
+// every room (not carried, not riding), it is put back: where its foot last
+// stood, if that is still in a room, or else on the floor of the room
+// nearest to where it is (its x wrapped into the world, its y kept within
+// it), dry land before water.
+bool SkeletalCreature::rescueLost(int footpart) {
+	if (engine.version != 2 || carriedby || invehicle || !world.map)
+		return false;
+	if (++lostTicks < 10)
+		return false;
+	lostTicks = 0;
+	MetaRoom* fm = world.map->getFallbackMetaroom();
+	if (!fm)
+		return false;
+	const float fx = x + attachmentX(footpart, 1), fy = y + attachmentY(footpart, 1);
+	// (where it last stood, unless never set; on that room's floor)
+	float tx = (float)lastgoodfootx, ty = (float)lastgoodfooty;
+	std::shared_ptr<Room> to;
+	if (lastgoodfootx != 0 || lastgoodfooty != 0)
+		to = world.map->roomAt(tx, ty);
+	if (to) {
+		tx = std::clamp(tx, (float)to->x_left + 2.0f, (float)to->x_right - 2.0f);
+		ty = to->floorYatX(tx);
+	} else {
+		float wx = fx, wy = fy;
+		const float left = (float)fm->x(), w = (float)fm->width();
+		if (fm->wraparound() && w > 0) {
+			wx = std::fmod(wx - left, w);
+			if (wx < 0)
+				wx += w;
+			wx += left;
+		}
+		wx = std::clamp(wx, left, left + w - 1);
+		wy = std::clamp(wy, (float)fm->y(), (float)(fm->y() + fm->height() - 1));
+		float best = std::numeric_limits<float>::max();
+		for (auto& r : world.map->getRooms()) {
+			if (!r)
+				continue;
+			const float cx = std::clamp(wx, (float)r->x_left + 2.0f, (float)r->x_right - 2.0f);
+			const float floorY = r->floorYatX(cx);
+			float d = std::hypot(cx - wx, floorY - wy) + (r->type == 2 ? 1e6f : 0.0f);
+			if (d < best)
+				best = d, to = r, tx = cx, ty = floorY;
+		}
+	}
+	if (!to)
+		return false;
+	const float fromx = fx, fromy = fy;
+	moveTo(tx - attachmentX(footpart, 1), ty - attachmentY(footpart, 1));
+	velx = 0;
+	vely = 0;
+	lastgoodfootx = (int)tx;
+	lastgoodfooty = (int)ty;
+	downfootroom = to;
+	fmt::print(stderr, "* {} was lost outside the rooms at {:.0f},{:.0f}; put back on the floor of room {} at {:.0f},{:.0f}\n",
+		world.history ? world.history->findMoniker(creature->getGenome()) : std::string("?"), fromx, fromy, to->id, tx, ty);
+	return true;
+}
+
 void SkeletalCreature::snapDownFoot() {
 	// TODO: this isn't very well thought-out.
 
@@ -1396,8 +1460,10 @@ void SkeletalCreature::snapDownFoot() {
 		// out there: find the wrapping metaroom it belongs to
 		m = world.map->wrappingMetaRoomNear(footx, y);
 	}
-	if (!m)
-		return; // TODO: exceptiony death
+	if (!m) {
+		rescueLost(orig_footpart);
+		return;
+	}
 
 	// In a wrapping world (C2's Albia joins its east and west edges) openc2e
 	// wraps an agent by its top-left corner, so a creature near the east edge
@@ -1661,7 +1727,7 @@ void SkeletalCreature::snapDownFoot() {
 				static int said = 0;
 				if (said < 20 && ++said)
 					fmt::print(stderr, "Creature out of room system at ({}, {})!{}\n", footx, footy, said == 20 ? " (no more of these this run)" : "");
-				// TODO: exceptiony death?
+				rescueLost(orig_footpart);
 				return;
 			}
 			watchRoom("accept", downfootroom, here);
@@ -1706,7 +1772,7 @@ void SkeletalCreature::snapDownFoot() {
 			static int said = 0;
 			if (said < 20 && ++said)
 				fmt::print(stderr, "no down foot room! ({}, {}){}\n", footx, footy, said == 20 ? " (no more of these this run)" : "");
-			// TODO: exceptiony death
+			rescueLost(orig_footpart);
 			return;
 		}
 	}
@@ -1803,6 +1869,7 @@ void SkeletalCreature::snapDownFoot() {
 
 	lastgoodfootx = footx - wrapshift; // kept in the creature's own (unwrapped) terms
 	lastgoodfooty = footy;
+	lostTicks = 0;
 
 	// Falling through a floor a creature is light enough to pass (C2: its size
 	// against the floor value or the permeability of the door below). A 2008

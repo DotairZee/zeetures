@@ -55,6 +55,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// walking the last time (10 west, 11 east), for the mind
 	unsigned int walledCount = 0;
 	int walledDir = 0;
+	// ticks in a row with its foot in no room (rescueLost)
+	unsigned int lostTicks = 0;
+	bool rescueLost(int footpart);
 	int fallStuck = 0; // ticks falling without moving (part of its box in rock): eased sideways
 	// Falls of its own (owner, 2026-11-13: creatures should learn not to walk
 	// off ledges): a fall it walked into, not one from the hand, a vehicle or
