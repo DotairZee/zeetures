@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1298 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1302 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 7 commits, 16 December 2026
+- [Unreleased](#unreleased): 11 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,76 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Suffocation falls fast once a creature can breathe again
+
+[`cfd087f0`](https://github.com/DotairZee/zeetures/commit/cfd087f095238ea5dff7b92def08962e41fee9bc)
+
+Caitlin: suffocation "drops only a little faster than it rises"; the
+owner agreed it should fall fast once the creature has air, as hunger
+falls after eating. Out of the water the genome's lactate let it fall
+about as slowly as drowning raised it (a norn surfacing at 84 took some
+550 ticks to reach 0).
+
+With air, Suffocation (chemical 15 and drive 14) now falls from full to
+nothing in 60 ticks (6 s): the same norn went from 103 to 0 in about 25
+ticks. "With air" follows what its genome breathes (readBreathing):
+breath not held under water and the air sense full, for those that
+breathe air; the air sense empty, for those that breathe water (in the
+water, or anywhere with a land form). One that breathes water and is
+drying out falls only to its dryness, which keeps it at least that.
+
+Developer aid: OPENC2E_TEST_DUNK_EVERY=N prints the dunked creature's
+breathing every N ticks.
+
+#### Creatures learn the name of a thing they are holding
+
+[`149ec5f8`](https://github.com/DotairZee/zeetures/commit/149ec5f894c2cbc0838494bc4b4895d69f9744df)
+
+Caitlin: taught the name of an item they held, creatures answered "?"
+almost every time, even with their attention caught and the Creature's
+View showing the item; "hand" worked. The hand's "what am I showing"
+passed over anything carried, so with a norn holding a ball the word
+went to whatever lay behind the pointer: in a headless repro, "toy"
+was taken for the implement behind the norn.
+
+Now a thing a creature holds counts as shown when the hand is on it,
+and its own held thing counts when the hand is at its face or on its
+body while its eyes are on the thing (handShowsTo, per listener). With
+the hand at the face of a creature watching the hand, the hand still
+means itself. A baby holding the thing takes the word for it too. In
+the same repro "toy" is now taken for the toy each time, the "?" comes
+only at the first lesson (a word it has never heard), and the norn says
+"toy" from the third.
+
+Developer aid: the director's "hold WHO F G S", a creature picking up
+the nearest object of a kind as its "get" does.
+
+#### History search in the Chronicles Kit; Owner's Kit notes wrap
+
+[`728554e7`](https://github.com/DotairZee/zeetures/commit/728554e74c7390b8ccc53d454d133f3babdc55fd)
+
+Two of Caitlin's notes:
+- Chronicles Kit &gt; History has a search box: only the entries with every
+  word typed in their date, kind, name or details are listed, with a
+  count ("56 of 7381") and a clear button. The matches are worked out
+  again only when the search or the history changes (and once a second,
+  for a renamed creature), since a world's history runs to thousands.
+- Owner's Kit &gt; Registration: the Notes wrap at the box's width and get
+  a scroll bar once they pass its height; before, every note stayed on
+  one line and ran out of the box. ImGui 1.91 has no wrapping text box,
+  so ImGuiUtils::InputTextWrapped turns the space where a line breaks
+  into a line break on screen (a space again in the note), which keeps
+  the text's length and the cursor where they are.
+
+#### Waving catches a creature's attention in two seconds
+
+[`526491dc`](https://github.com/DotairZee/zeetures/commit/526491dc86d2ac06c8f3cd3a2ca95bcff36450f3)
+
+Caitlin asked for it "just sliiiightly sooner": the hand now needs to
+wave by a creature's head for 2 seconds instead of 2.5 before its
+attention is held on the hand (OPENC2E_WAVE_MS still overrides). The
+Help page says two seconds.
 
 #### Snow: no overlay at all, only falling and lying snow
 
