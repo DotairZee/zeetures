@@ -495,6 +495,26 @@ struct Params {
 	// food less pleasant when full (alliesthesia): below this hunger, eating's
 	// expected ease of other drives scales with hunger, down to satedLiking
 	float satiationHunger = 0.35f, satedLiking = 0.2f;
+	// full (Plague Bunni, 2026-12-17: norns ate every piece of food in front
+	// of them, hungry or not, leaving none for the hungry): below fullHunger,
+	// eating is expected to be unpleasant, up to fullCost when not hungry at
+	// all, as satiety ends a meal (Cabanac 1971's alliesthesia, past neutral)
+	float fullHunger = 0.25f, fullCost = 0.02f;
+	// Food makers (owner, 2026-12-17: Bunni's norns never used the cheese
+	// dispenser; only ettins, for their pull to machines). A device worked
+	// (push, pull, stop) and soon followed by food that was not there
+	// before, within makerNear of it, is remembered as making food (at most
+	// makerMax, saved): when hungry with no food in sight, working it is
+	// expected to ease hunger by makerMeal (times uses / (uses + 1); half
+	// for the same kind of device elsewhere). Judged for makerWindow mind
+	// ticks after the choice; three tries with nothing and it is forgotten.
+	// A hungry creature with nothing to eat in sight is drawn to dispensers
+	// (C2's category 8) not yet found to give nothing: makerTryPull times
+	// hunger, from makerTryHunger.
+	unsigned int makerWindow = 150;
+	float makerNear = 180.0f, makerMeal = 0.3f, makerTryPull = 0.06f, makerTryHunger = 0.4f;
+	size_t makerMax = 8;
+	int dispenserCategory = 8;
 	// autumn appetite: the share of the way to full hunger added to how
 	// hungry it feels in autumn, times its seasonal strength, at most the max
 	float autumnAppetite = 0.2f, autumnAppetiteMax = 0.45f;
@@ -966,6 +986,7 @@ struct Candidate {
 	bool food = false; // heading for a remembered food place
 	bool forage = false; // searching for food
 	bool escape = false; // getting out of water
+	bool maker = false; // working a device that has made food
 	bool boatCall = false; // pressing a button to call a boat
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
@@ -991,6 +1012,13 @@ struct TravelLink {
 	int category = -1, decision = -1;
 	int uses = 0;
 	int fails = 0; // tries that took it nowhere (not saved)
+};
+
+struct FoodMaker {
+	float x = 0, y = 0; // where the device was
+	int category = -1, decision = -1;
+	int uses = 0; // times food came of it
+	int fails = 0; // tries in a row with nothing
 };
 
 struct ExitLink {
@@ -1497,7 +1525,9 @@ class HomeostatMind : public CreatureMind {
 		if (!noSeasons && p.season == 2) {
 			float a = std::min(prm.autumnAppetiteMax, prm.autumnAppetite * p.seasonalStrength);
 			d[HUNGER] += (1.0f - d[HUNGER]) * a;
-		}
+			autumnShare = a;
+		} else
+			autumnShare = 0.0f;
 		// Seasonal behavior (owner, 2026-11-16: "A, B, and E", with "life
 		// stage as a mediating factor"; Temperament.h, SeasonalRhythm),
 		// each times the creature's seasonal strength and its life stage's
@@ -1560,6 +1590,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 		float D = overallDrive(d);
+		lastFeltHunger = d[HUNGER];
 		lastTickForView = p.tick;
 
 		for (auto& h : habituation)
@@ -1639,6 +1670,7 @@ class HomeostatMind : public CreatureMind {
 			bl.rides++;
 			MIND_LOG("[homeostat] creature {} t{}: boat ride with {} took it {:.0f} px\n", p.creatureId, p.tick, actionName(rideDecision), -dxTo(p, rideStartX));
 		}
+		judgeFoodMaker(p);
 		// travel links: a device use followed by a ride (or a floor change)
 		// that ends somewhere quite different
 		if (pendingLink.category >= 0) {
@@ -2221,6 +2253,28 @@ class HomeostatMind : public CreatureMind {
 			lastObjectUse = {p.x, p.y, choice.category, choice.decision, 0};
 			lastObjectUseTick = p.tick;
 		}
+		// food makers: a device (not food, not a creature) worked: is food
+		// made by it? (working the same one again while it is judged goes on
+		// being judged, from the first)
+		// (not a way of getting about: lifts, their buttons, doors, boats.
+		// Food comes and goes with them: lift buttons were "learned" as food
+		// makers from what riders brought. A plant shaken for its fruit, or
+		// the west lab's pump of fish eggs, is.)
+		const bool getsAbout = choice.category == prm.boatCategory ||
+			std::find(prm.escapeDevices.begin(), prm.escapeDevices.end(), choice.category) != prm.escapeDevices.end();
+		if (choice.category >= 0 && !getsAbout && choice.decision >= 1 && choice.decision <= 3 && episodeAgent.get())
+			for (auto& s : p.visible)
+				if (s.agent == episodeAgent && s.who.empty() && s.edible < 0.05f) {
+					bool again = pendingMaker.category == choice.category && pendingMaker.decision == choice.decision &&
+						std::fabs(wrapD(s.x - pendingMaker.x)) < 60.0f && std::fabs(s.y - pendingMaker.y) < 60.0f;
+					if (!again) {
+						pendingMaker = {s.x, s.y, choice.category, choice.decision, 0, 0};
+						pendingMakerTick = p.tick;
+						makerReached = false;
+						makerFoodBefore.clear();
+					}
+					break;
+				}
 		episodeTicks = 0;
 		closest = 1e9f;
 		lastProgress = 0;
@@ -2374,6 +2428,8 @@ class HomeostatMind : public CreatureMind {
 			s += fmt::format("boat {} {} {}\n", decision, bl.dx, bl.rides);
 		for (auto& tl : travelLinks)
 			s += fmt::format("tlink {} {} {} {} {} {} {}\n", tl.fromX, tl.fromY, tl.toX, tl.toY, tl.category, tl.decision, tl.uses);
+		for (auto& m : foodMakers)
+			s += fmt::format("foodmaker {:.0f} {:.0f} {} {} {} {}\n", m.x, m.y, m.category, m.decision, m.uses, m.fails);
 		for (auto& cb : callButtons)
 			s += fmt::format("callbtn {} {} {} {}\n", cb.x, cb.y, cb.worked, cb.failed);
 		for (auto& [from, edges] : placeMap)
@@ -2517,6 +2573,11 @@ class HomeostatMind : public CreatureMind {
 					}
 					metAt[who] = m;
 				}
+			} else if (what == "foodmaker") {
+				FoodMaker m;
+				l >> m.x >> m.y >> m.category >> m.decision >> m.uses >> m.fails;
+				if (l && foodMakers.size() < 2 * prm.makerMax && m.category >= 0 && m.decision >= 1 && m.decision <= 3)
+					foodMakers.push_back(m);
 			} else if (what == "tlink") {
 				TravelLink tl;
 				l >> tl.fromX >> tl.fromY >> tl.toX >> tl.toY >> tl.category >> tl.decision >> tl.uses;
@@ -2742,7 +2803,8 @@ class HomeostatMind : public CreatureMind {
 			{"wordCuriosity", &prm.wordCuriosity}, {"wordPrior", &prm.wordPrior}, {"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn},
 			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
-			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight}};
+			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
+			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -2993,6 +3055,13 @@ class HomeostatMind : public CreatureMind {
 	std::vector<std::pair<AgentRef, unsigned int>> triedDevices; // passed over while escaping, and when
 	std::map<int, BoatLink> boatLinks; // decision -> learned ride
 	std::vector<TravelLink> travelLinks;
+	float lastFeltHunger = 0; // (the mind log: hunger as felt when it last chose)
+	float autumnShare = 0; // the autumn appetite now (fullHunger: full a little later)
+	std::vector<FoodMaker> foodMakers; // devices that made food (and dispensers that gave none)
+	FoodMaker pendingMaker; // the device being worked, while it is judged
+	unsigned int pendingMakerTick = 0;
+	bool makerReached = false; // got to it
+	std::vector<Agent*> makerFoodBefore; // the food around it when chosen (only compared)
 
 	// ---- Sense of place: rooms remembered ----
 	struct RoomSighting {
@@ -3444,6 +3513,104 @@ class HomeostatMind : public CreatureMind {
 		return d;
 	}
 
+	// food (not a creature) close to where a device is
+	bool isFoodAround(const SeenAgent& f, float x, float y) const {
+		return f.who.empty() && f.edible >= 0.05f && f.eatable && std::fabs(wrapD(f.x - x)) < prm.makerNear && std::fabs(f.y - y) < prm.makerNear;
+	}
+
+	// the food maker remembered for this device here (exact), or else for
+	// its kind and use elsewhere (elsewhere: only one that has made food)
+	const FoodMaker* foodMakerFor(int category, int decision, float x, float y, bool* exact) const {
+		const FoodMaker* other = nullptr;
+		for (auto& m : foodMakers)
+			if (m.category == category && m.decision == decision) {
+				if (std::fabs(wrapD(m.x - x)) < 200.0f && std::fabs(m.y - y) < prm.sameLevel) {
+					*exact = true;
+					return &m;
+				}
+				if (m.uses > 0 && (!other || m.uses > other->uses))
+					other = &m;
+			}
+		*exact = false;
+		return other;
+	}
+
+	void judgeFoodMaker(const MindPerception& p) {
+		if (pendingMaker.category < 0)
+			return;
+		// (what food is there is noted on getting to it: food that came
+		// into sight on the way there is not of its making)
+		if (!makerReached && std::fabs(dxTo(p, pendingMaker.x)) < 120.0f && std::fabs(p.y - pendingMaker.y) < prm.sameLevel) {
+			makerReached = true;
+			for (auto& f : p.visible)
+				if (isFoodAround(f, pendingMaker.x, pendingMaker.y))
+					makerFoodBefore.push_back(f.agent.get());
+			return;
+		}
+		auto find = [&]() -> FoodMaker* {
+			for (auto& m : foodMakers)
+				if (m.category == pendingMaker.category && m.decision == pendingMaker.decision &&
+					std::fabs(wrapD(m.x - pendingMaker.x)) < 200.0f && std::fabs(m.y - pendingMaker.y) < prm.sameLevel)
+					return &m;
+			return nullptr;
+		};
+		// (makerMax of each: makers, and dispensers that gave nothing. One
+		// list for both let the makers push out the duds, and hungry norns
+		// pressed the medicine cabinet over and over: 500 times in a run.)
+		auto add = [&](const FoodMaker& m) {
+			const bool dud = m.uses == 0;
+			if ((size_t)std::count_if(foodMakers.begin(), foodMakers.end(), [&](auto& f) { return (f.uses == 0) == dud; }) >= prm.makerMax) {
+				// (the least used maker, or the oldest dud)
+				auto worst = foodMakers.end();
+				for (auto it = foodMakers.begin(); it != foodMakers.end(); ++it)
+					if ((it->uses == 0) == dud && (worst == foodMakers.end() || (!dud && it->uses < worst->uses)))
+						worst = it;
+				if (worst != foodMakers.end())
+					foodMakers.erase(worst);
+			}
+			foodMakers.push_back(m);
+		};
+		if (makerReached)
+			for (auto& f : p.visible)
+				if (isFoodAround(f, pendingMaker.x, pendingMaker.y) &&
+					std::find(makerFoodBefore.begin(), makerFoodBefore.end(), f.agent.get()) == makerFoodBefore.end()) {
+					if (FoodMaker* m = find()) {
+						// (back to it for more, and it worked: an achievement)
+						if (++m->uses == 2)
+							pendingHappened.push_back("help_yourself");
+						m->fails = 0;
+					} else {
+						FoodMaker learned = pendingMaker;
+						learned.uses = 1;
+						add(learned);
+					}
+					MIND_LOG("[homeostat] creature {} t{}: {}@{} at {:.0f},{:.0f} made food (category {})\n", p.creatureId, p.tick,
+						actionName(pendingMaker.decision), pendingMaker.category, pendingMaker.x, pendingMaker.y, f.category);
+					pendingMaker.category = -1;
+					return;
+				}
+		if (p.tick >= pendingMakerTick + prm.makerWindow) {
+			if (makerReached) {
+				if (FoodMaker* m = find()) {
+					if (++m->fails >= 3 && m->uses > 0) {
+						MIND_LOG("[homeostat] creature {} t{}: forgot {}@{} at {:.0f},{:.0f} as a food maker\n", p.creatureId, p.tick,
+							actionName(m->decision), m->category, m->x, m->y);
+						// (a dispenser stays, as one that gives nothing; anything else is let go)
+						if (m->category == prm.dispenserCategory)
+							m->uses = 0;
+						else
+							foodMakers.erase(foodMakers.begin() + (m - foodMakers.data()));
+					}
+				} else if (pendingMaker.category == prm.dispenserCategory) {
+					FoodMaker dud = pendingMaker;
+					dud.fails = 1;
+					add(dud);
+				}
+			}
+			pendingMaker.category = -1;
+		}
+	}
+
 	// 1. Overall drive: severe needs dominate several mild ones.
 	float overallDrive(const std::array<float, NUM_DRIVES>& d) const {
 		float sum = 0.0f;
@@ -3524,7 +3691,13 @@ class HomeostatMind : public CreatureMind {
 			if (s.newWords > 0.0f)
 				newWordsAt[s.category] = std::max(newWordsAt[s.category], s.newWords);
 		const int span = callSpan(prm, p, d);
-		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr) {
+		// food it could eat in sight (food makers: worked only without)
+		bool foodInView = false;
+		for (auto& s : p.visible)
+			if (s.who.empty() && s.eatable && s.edible >= 0.05f && (s.reachable || s.swimReach))
+				foodInView = true;
+		// (seen: the object itself, for where it is)
+		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr, const SeenAgent* seen = nullptr) {
 			// what smells of poison is never eaten (a grendel's single bite of
 			// the game's cyanide berries was enough to collapse it)
 			if (decision == prm.eatDecision && edible < 0.0f)
@@ -3592,6 +3765,30 @@ class HomeostatMind : public CreatureMind {
 						sated.delta[i] *= liking;
 				c.want = predictedRelief(d, D, sated);
 			}
+			// full: unpleasant (fullHunger), by the body's own hunger, as a
+			// full stomach is felt (the season's appetite and eating ahead of
+			// need raise how hungry it feels: a norn with no hunger at all
+			// felt 0.48 and ate; in autumn it is full a little later)
+			// (not a cure: the healing fruit is eaten full or not)
+			if (!noAlliesthesia && decision == prm.eatDecision && (category < 36 || category > 39) && category != MIND_HEALING_FRUIT) {
+				const float full = prm.fullHunger * (1.0f - autumnShare);
+				if (bodyHunger < full)
+					c.want = std::min(c.want, 0.0f) - prm.fullCost * (1.0f - bodyHunger / full);
+			}
+			// a device that has made food (foodMakers), when hungry with none
+			// in sight; an untried dispenser, when hungrier
+			float makerPull = 0.0f;
+			if (seen && seen->who.empty() && seen->edible < 0.05f && decision >= 1 && decision <= 3 && !foodInView && d[HUNGER] >= prm.satiationHunger) {
+				bool exact = false;
+				const FoodMaker* m = foodMakerFor(category, decision, seen->x, seen->y, &exact);
+				if (m && m->uses > 0) {
+					Expectation made = e;
+					made.delta[HUNGER] = std::min(made.delta[HUNGER], -prm.makerMeal * m->uses / (m->uses + 1.0f) * (exact ? 1.0f : 0.5f));
+					c.want = std::max(c.want, predictedRelief(d, D, made));
+					c.maker = true;
+				} else if (!(m && exact) && category == prm.dispenserCategory && decision != 3 && d[HUNGER] >= prm.makerTryHunger)
+					makerPull = prm.makerTryPull * d[HUNGER];
+			}
 			static const bool countCuriosity = devenv("OPENC2E_COUNT_CURIOSITY") != nullptr;
 			if (countCuriosity || known < prm.firstTries || !record)
 				c.novelty = curiosity / std::sqrt(1.0f + known);
@@ -3615,6 +3812,7 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (inEpisodeJustEnded && category == current.category && decision == current.decision)
 				c.score += prm.commitment;
+			c.score += makerPull;
 			const auto& z = appliedTemperament;
 			for (auto& n : nudges)
 				if (nudgeHolds(n, p, category, decision)) {
@@ -3658,7 +3856,7 @@ class HomeostatMind : public CreatureMind {
 						// head too, as the hand mostly is)
 						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span) ||
 						(a.decision == 4 && p.heardVerb == 4 && p.heardAge >= 0 && p.heardAge < prm.heardTicks && s.category == (p.heardNoun >= 0 ? p.heardNoun : 1) && std::fabs(s.y - p.y) < 160.0f))
-						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s);
+						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s, &s);
 			} else {
 				// plain wandering never walks off dry land into water (food,
 				// forage and seeking trips already check; the pond's new ramp let
@@ -7393,10 +7591,10 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < NUM_DRIVES; i++)
 			if (p.drives[i] >= 64)
 				needs += fmt::format(" {} {}", DRIVE_NAMES[i], (int)p.drives[i]);
-		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | food map {}\n",
+		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}\n",
 			p.creatureId, p.tick, !choice.place.empty() ? fmt::format("place:{}:{}", choice.place, actionName(choice.decision)) : !choice.urge.empty() ? fmt::format("{}:{}", choice.urge, actionName(choice.decision)) : choice.route ? fmt::format("route:{}", actionName(choice.decision)) : choice.boatCall ? fmt::format("callboat:{}", actionName(choice.decision)) : choice.escape ? fmt::format("escape:{}", actionName(choice.decision)) : choice.food ? fmt::format("food:{}", actionName(choice.decision)) : choice.forage ? fmt::format("forage:{}", actionName(choice.decision)) : choice.scent ? fmt::format("scent:{}", actionName(choice.decision)) : choice.seekCategory >= 0 ? fmt::format("seek{}:{}", choice.seekCategory, actionName(choice.decision)) : actionName(choice.decision),
 			choice.who.empty() ? fmt::format("{}", choice.category) : fmt::format("{}:{}", choice.category, choice.who), choice.want, choice.novelty,
-			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f),
+			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f), lastFeltHunger, bodyHunger,
 			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }());
 		if (watch) {
 			std::string all;
