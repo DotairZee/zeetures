@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1312 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1313 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 5 commits, 17 December 2026
+- [Unreleased](#unreleased): 6 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
@@ -203,6 +203,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Body data that can't be read is passed over, not a crash
+
+[`330e738b`](https://github.com/DotairZee/zeetures/commit/330e738b17c6043a33349ae665244b208ffe6fa4)
+
+A creature growing into an age whose body data (.att) file the parser
+rejected crashed the game, at every load: ReadAttFile's error was not
+caught in the creature's tick (GitHub issue #2, 0.82.2 on Windows,
+symbolized from the crash dump: ReadAttFile &lt; skeletonInit &lt;
+creatureAged &lt; ageCreature). At load, such creatures were dropped from
+the world instead.
+
+- skeletonInit catches any error reading a part's file, warns once per
+  file, and uses another of the part's: its other ages, variants and
+  sex, then a norn's.
+- The parser takes a minus sign (as the picture's edge, 0) and a DOS
+  end-of-file mark (Ctrl-Z), which some breed packs' files have.
+- Tests: AttFile (4).
 
 #### Sprites: a PNG with fewer pictures than the game's sprite of that name gives way to it
 
