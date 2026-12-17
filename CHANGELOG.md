@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1313 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1314 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 6 commits, 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [0.83.1](#version-0831): 6 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
@@ -201,6 +202,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 17 December 2026
+
+#### Version 0.83.1
+
+[`5b17a665`](https://github.com/DotairZee/zeetures/commit/5b17a6651af92bff0e748fcae8057b8c9fa79b3e)
+
+## Version 0.83.1
+
+Fixes. A creature growing into an age whose body data a breed pack left unreadable no longer crashes the game at every load (GitHub issue #2): another of the breed's files is used. A picture of the same name with too few frames no longer replaces a game sprite, which made a Hatchery egg one huge picture (GitHub issue #1). The Flood Volcano's airlock hatches open and shut with the hand, the dry airlocks lose their blue line, and swimmers at its east end float on the water and climb onto the balcony. Old COBs that end a script part way with ENDM, such as the multi-vendors, work, and EDIT puts the new object in the hand. Plague Bunni is credited as a playtester.
 
 ### 17 December 2026
 
