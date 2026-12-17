@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1303 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1305 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 12 commits, 16 December 2026
+- [Unreleased](#unreleased): 14 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,88 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### Flood Volcano: water in the cavern's shape, two airlocks, rust kelp
+
+[`ebef2f35`](https://github.com/DotairZee/zeetures/commit/ebef2f358ba4639a2f767b047096485cda1b8a4d)
+
+When Flood Volcano v2.0 (a COB by Jay Dino) is in the world, Zeetures
+fits the volcano around its water (additions/volcano-waterlocks.cos, the
+owner's design, 2026-12-16). A watcher (2 1 171, every 2 s, INST) makes
+it all when the COB's water panels (2 3 21000) appear, even mid-game, and
+takes it all away when they go. Nothing of it is kept in saves; it is
+made again at every load. The COB's own objects and scripts are not
+changed, only hidden and drawn again.
+
+- Water in the cavern's shape. The COB's six rectangles of stippled water
+  covered the volcano's rock walls and the rooms beside it. They are
+  hidden (SHOW 0, kept for the COB's remover), and the same water is
+  drawn again inside the outline the owner drew: along the cavern's
+  walls, at the hatches and over the lava (zfvw, 2 3 267). It is made on
+  the player's machine (madeart/flood_volcano.cpp): a stipple with the
+  panels' pattern and shades as measured, nothing read from the COB. It
+  is drawn at plane 9000, in front of the volcano's foreground vents
+  (8999) as the sea airlock's water is, so they are under water too; the
+  COB's waves move to 9001, and the surface runs on to the cavern's east
+  corner (zfvs, 2 3 268: the first 18 px of C2's own wav5).
+- Two airlocks. The volcano's hatches (2 9 10, 2 9 211) opened straight
+  onto dry rooms. Each is now the inner door of an airlock that works as
+  the sea airlock does: a hatch opens once its chamber is flooded and the
+  outer door shut; an outer door opens once the chamber is drained (its
+  water sinks, bubbles rising) and the hatch shut; an interlock (2 1 172)
+  never leaves both open; the watcher lets a creature in a chamber out to
+  the dry side, and one in the water by a hatch in. West: room 212, outer
+  door 2 9 220 (the hatch's picture mirrored, zvdr) at the chamber's west
+  end, behind the egg layer. East: the passage to the potion room (room
+  213), outer door 2 9 221 (dor2) at the world's seam, the passage's end
+  (a doorway can only be at a room's edge). Every door swings away from
+  its chamber. Their water (zfaw, zfae; 2 3 265, 266) has ten pictures,
+  full to drained, the surface level as it rises under the east
+  passage's sloping ceiling, up to the line the owner drew. A door sets
+  its state before it moves: a message cuts short a running script, and
+  the interlock's, sent again until the door was shut, kept starting its
+  shutting over. Without the COB the hatches open as before.
+- Rust kelp. The volcano's floor bushes become the kelp clump in rust
+  colours (zfbr, art/seaplant.py --rust; OV08 1), stage, age and picture
+  kept. Their fruit look like the sea's (zfrk) and are the volcano's in
+  all else (OV02 2: EDTA against heavy metals), and rot as sea fruit
+  (food.cos). food.cos's rule that a bush standing in water becomes kelp
+  leaves the volcano to this. They are volcanic bushes again when the
+  COB goes.
+- The bushes just outside the two outer doors (6322/2133 by the egg
+  layer, 32/2202 past the seam) are taken away with their unripe fruit,
+  and planted again, full grown, when the COB goes.
+- The fire vent's flame (2 3 14, vflm) is hidden and quiet.
+- The far-east lift's balcony is open on its west side (door 174 to 173,
+  255; edges.cos makes it 150 against the fall to a dry floor):
+  creatures may walk off it into the water.
+
+SHOW now works in C2 scripts (openc2e's own; C2 has no SHOW).
+
+Tests (Home copies, Flood Volcano injected and removed with the
+Director): everything made within 2 s and gone, bushes and doors back,
+after removal; both airlocks cycled both ways by script and by the
+watcher; the race of the watcher and a press, which left both east
+doors open, now settles. 146 unit tests; check_saves ok.
+
+#### The volcano pit's watcher leaves scenery scripts put there
+
+[`78ed910b`](https://github.com/DotairZee/zeetures/commit/78ed910bf329ee5864a3d2be8db16e1bcb03c628)
+
+The volcano-pit watcher (additions/volcano.cos, 2 1 147) lifts objects
+that sink below the floor in the pit out of it every 2 seconds. It lifted
+every family-2 object there, so it also moved scenery a script placed on
+purpose. Flood Volcano v2.0 (a COB by Jay Dino) fills the volcano with
+six stippled water panels (2 3 21000, 300x500 from y 1900, attr 80); four
+of them were lifted 260 px, which drew a second band of water over the
+volcano's upper rooms and left the lava floor dry, and its lava-floor
+water pieces (2 3 21002) were lifted too.
+
+Now only objects that can get there by themselves are lifted: those that
+fall (attr 128) or that a creature or the hand can carry (1, 2).
+
+Tests (Home copy, Flood Volcano injected): every panel stays at y 1900
+and every piece at 2300; a ball moved into the pit is still lifted out.
 
 #### A creature with a fish's tail always swims, and has legs on land
 
