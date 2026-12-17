@@ -805,6 +805,14 @@ VERSIONS = [
      "replacing the original wherever it is found. Creatures learn the name of a thing they are holding; "
      "suffocation falls fast once a creature can breathe; waving catches attention in two seconds; history "
      "search in the Chronicles Kit."),
+    ("0.83.1", "330e738b",
+     "Fixes. A creature growing into an age whose body data a breed pack left unreadable no longer crashes "
+     "the game at every load (GitHub issue #2): another of the breed's files is used. A picture of the "
+     "same name with too few frames no longer replaces a game sprite, which made a Hatchery egg one huge "
+     "picture (GitHub issue #1). The Flood Volcano's airlock hatches open and shut with the hand, the dry "
+     "airlocks lose their blue line, and swimmers at its east end float on the water and climb onto the "
+     "balcony. Old COBs that end a script part way with ENDM, such as the multi-vendors, work, and EDIT puts "
+     "the new object in the hand. Plague Bunni is credited as a playtester."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
