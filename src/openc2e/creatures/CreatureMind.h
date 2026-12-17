@@ -215,7 +215,8 @@ struct MindPerception {
 	bool inRoom = true; // inside the room map (false: inside the ground, about to be lifted out)
 	bool breathesWater = false; // amphibious (its genome raises no suffocation under water)
 	float dryness = 0; // an amphibian on land: 0 wet .. 1 dried out (Drying.h)
-	float waterX = -1, waterY = -1; // drying: the nearest water's surface in its map area (Drying::nearestWater); -1 none
+	float waterX = -1, waterY = -1; // drying: the next step of the trip back to the water (Drying::waterTripStep); -1 none
+	float waterLiftX = -1, waterLiftToY = -1; // drying: that step's lift on this floor, and the stop's floor it rides to; -1 none
 	// food smell (C2, World::tickFoodScent): in this room, and the strongest
 	// through the doors on each side
 	float scentHere = 0, scentWest = 0, scentEast = 0, scentUp = 0, scentDown = 0;

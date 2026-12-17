@@ -772,6 +772,14 @@ bool walkOffEndsInWater(const Room& r, bool east, int fit) {
 	return walkOffWaterRoom(r, east, fit) != nullptr;
 }
 
+// The dry room walking off room r on one side goes on into (a fall down
+// included), or none where that side is a wall: the walks in Drying's map
+// for the trip back to the water. The seam is crossed as the walk crosses it.
+std::shared_ptr<Room> walkOnRoom(const Room& r, bool east, int fit) {
+	float ns = 0.0f;
+	return walkOnFrom(r, east, fit, true, true, wrapWidth(), ns);
+}
+
 // The water room that stepping off room r on one side ends in (as
 // walkOffEndsInWater), or none: Drying.h asks it which water a creature can
 // get into, shallow water too if asked (the pond).
@@ -779,6 +787,34 @@ std::shared_ptr<Room> walkOffWaterRoom(const Room& r, bool east, int fit, bool s
 	const float w = wrapWidth();
 	float ns = 0.0f;
 	std::shared_ptr<Room> n = walkOnFrom(r, east, fit, false, true, w, ns);
+	// Planks over the water beside: a floor that ends level with the top of
+	// a pool, where a dry room above the pool holds raised planks a step up,
+	// is walked onto the planks, not into the pool. The incubator's ramp
+	// (room 113) ends at x 1170 level with its pool's top (1352), under the
+	// boardwalk's planks (room 109, 1319): this was taken for a way into the
+	// pool, and drying frogs across the world aimed for it and walked up onto
+	// the boardwalk again and again until they fainted (2026-12-16).
+	if (n && n->type == 2) {
+		const float bx = east ? (float)r.x_right : (float)r.x_left;
+		const float fy = walkFloorAt(const_cast<Room&>(r), bx, fit);
+		const float rc = (r.x_left + r.x_right) / 2.0f;
+		bool planks = false;
+		r.forEachDoor([&](const std::shared_ptr<Room>& m, const RoomDoor& door) {
+			if (planks || door.perm < fit || m->type == 2 || m->floorpoints.empty())
+				return;
+			float s = seamShift(*m, rc, w);
+			if (east ? m->x_left + s + 2 < r.x_right : m->x_right + s > r.x_left + 2)
+				return; // not on that side
+			const float mx = bx - s;
+			float t = m->x_right > m->x_left ? (mx - m->x_left) / (float)(m->x_right - m->x_left) : 0;
+			const float bottom = m->y_left_floor + (m->y_right_floor - (float)m->y_left_floor) * std::clamp(t, 0.0f, 1.0f);
+			const float mf = m->floorYatX(mx);
+			if (mf <= fy && mf >= fy - 40 && bottom - mf >= 8)
+				planks = true;
+		});
+		if (planks)
+			return nullptr;
+	}
 	for (int depth = 0; n && depth < 4; depth++) {
 		if (n->deepWater() || (shallowToo && n->type == 2))
 			return n;
@@ -2160,8 +2196,8 @@ MindPerception oldCreature::buildPerception() {
 			// minute, long before it would dry (owner, 2026-12-16)
 			if (p.breathesWater && !breathesAir() && !Drying::inWater(parentagent))
 				p.dryness = 1.0f;
-			if (p.dryness >= 0.3f && !Drying::nearestWater(parentagent, p.waterX, p.waterY))
-				p.waterX = p.waterY = -1;
+			if (p.dryness >= 0.3f && !Drying::waterTripStep(parentagent, p.waterX, p.waterY, &p.waterLiftX, &p.waterLiftToY))
+				p.waterX = p.waterY = p.waterLiftX = p.waterLiftToY = -1;
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
 				p.swimming = sk->swimming();
 			p.falling = parentagent->falling && !p.carried && !p.riding;

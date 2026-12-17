@@ -1770,7 +1770,7 @@ void c2Creature::updateDrying() {
 			parentagent->queueScript(70); // C2's faint: lying down, groaning
 			world.history->logLife(lifeLogEntry::unconscious, mon, (int)stage);
 			world.history->tell(mon, storyEntry::unconscious);
-			fmt::print("* {} fell unconscious (dried out, out of the water a day)\n", mon);
+			fmt::print("* {} fell unconscious (dried out, too long out of the water)\n", mon);
 		}
 		return;
 	}

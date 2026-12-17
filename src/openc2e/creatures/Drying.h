@@ -54,10 +54,16 @@ int wetting(Agent* creature);
 // bottom is a wall between rooms, not planks over water. Gives the surface.
 constexpr float HOP_DROP = 80.0f;
 bool waterToHopInto(float x, float feet, float& surface);
-// the nearest counted water's surface in the creature's own map area (by
-// distance, the height counting thrice), for the mind's trip back to the
-// water; false if there is none
-bool nearestWater(Agent* creature, float& x, float& y);
+// The trip back to the water: the next place to make for on the way to the
+// way in that the shortest route reaches (over the map of walks and lifts:
+// Drying.cpp), for the mind's trip (HomeostatMind addDryingTrip). It is the
+// far end of the walk on this floor, a lift to get to, the stop to ride to
+// from beside the lift (at least a floor change away), or the way in. The
+// way in chosen is kept for a while (a lift's two stops could each have
+// another nearest). False if no water can be reached. When the step is a
+// lift on this floor, liftX is its x and liftToY the floor of the stop the
+// route rides to (else -1): the mind works that lift and no other.
+bool waterTripStep(Agent* creature, float& x, float& y, float* liftX = nullptr, float* liftToY = nullptr);
 // a creature stands in the room under its feet (every creature, each tick
 // of its own: the ways into the water that count start from rooms walked)
 void noteWalked(Agent* creature);

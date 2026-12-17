@@ -422,7 +422,6 @@ struct Params {
 	float dryingTripFrom = 0.35f;
 	float dryingTripWant = 0.9f;
 	float dryingAwake = 0.5f; // (dryingAwake)
-	unsigned int dryingTripKeep = 2000; // (addDryingTrip)
 	float scentStronger = 1.1f; // a side must smell this much stronger than here
 	float scentFloorStep = 300.0f; // how far up or down a floor change aims
 	// Scents with behaviour rules (pheromones.txt): an urge tied to a drive
@@ -529,6 +528,9 @@ struct Params {
 	float routeMaxCost = 9000.0f;
 	float hungerPatience = 6.0f;
 	float floorChangeDistance = 400.0f;
+	// a lift chosen for a change of floor and reached is waited for this
+	// long (brain ticks) before another may be chosen (workLift)
+	unsigned int liftWait = 200;
 	// Foraging: hungry, nothing in sight, nothing remembered worth the trip,
 	// no smell to follow: search, heading for the part of this floor visited
 	// least recently, keeping the heading for a while.
@@ -967,6 +969,7 @@ struct Candidate {
 	bool boatCall = false; // pressing a button to call a boat
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
+	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip)
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
@@ -2044,6 +2047,11 @@ class HomeostatMind : public CreatureMind {
 				endEpisode(p, d, D, "walled", true);
 			} else if (shoreStop(p)) {
 				endEpisode(p, d, D, "water ahead");
+			} else if (!std::isnan(current.stopX) && current.category < 0 &&
+					   (std::fabs(dxTo(p, current.stopX)) < 20.0f || (wrapD(current.stopX - episodeStartX) > 0) != (dxTo(p, current.stopX) > 0))) {
+				// (at the lift, or past it: a walk ran its time and overshot,
+				// and the frog paced to and fro past the lift at x 3589)
+				endEpisode(p, d, D, "arrived");
 			} else if (finished || objectGone || stalled || episodeTicks >= limit) {
 				endEpisode(p, d, D, finished ? "finished" : objectGone ? "object gone" : stalled ? "stalled" : "time", stalled);
 			} else {
@@ -2054,6 +2062,7 @@ class HomeostatMind : public CreatureMind {
 		// Riding a lift (or another vehicle): stay put until it lets us off,
 		// then remember where it took us.
 		if (p.riding) {
+			chosenLift = ChosenLift();
 			if (!riding) {
 				riding = true;
 				rideFromX = p.x;
@@ -5373,30 +5382,105 @@ class HomeostatMind : public CreatureMind {
 	// travelHalf pixels, and the stronger the need (`need`, 0-1) the more
 	// patient the creature (a straight per-pixel cost made any mate across
 	// the world worth less than nothing).
-	// Amphibians drying out (Drying.h): back to the water, by a planned
-	// route, to the nearest water it can get into (the engine's
-	// Drying::nearestWater), walking off the shore into it (addGoTo lets this
-	// trip in). The water chosen is kept for the trip (dryingTripKeep ticks):
+	// Amphibians drying out (Drying.h): back to the water by the shortest
+	// route to water it can get into, a step at a time (the engine's
+	// Drying::waterTripStep: along this floor, to a lift and up or down in
+	// it, to the way in), walking off the shore into it (addGoTo lets this
+	// trip in). The engine keeps the water chosen for the trip (here, before:
 	// chosen afresh on each floor, a lift's two stops can each have another
-	// nearest, and it rode up and down between them (2026-12-15).
-	float dryTripX = -1, dryTripY = -1;
-	unsigned int dryTripAt = 0;
+	// nearest, and it rode up and down between them, 2026-12-15). Before the
+	// route (2026-12-16) it aimed straight at the nearest water and took any
+	// lift going the right way: frogs rode the hollow tree's lift between its
+	// stops until they fainted.
 	void addDryingTrip(const MindPerception& p, bool canWest, bool canEast, std::vector<Candidate>& out) {
-		if (!p.breathesWater || p.inWater || p.dryness < prm.dryingTripFrom) {
-			dryTripX = -1;
+		if (!p.breathesWater || p.inWater || p.dryness < prm.dryingTripFrom || p.carried || p.riding || p.waterX < 0)
+			return;
+		const float want = prm.dryingTripWant * p.dryness * p.dryness;
+		MIND_LOG("[drying] creature {} t{} trip at {:.0f},{:.0f}: step {:.0f},{:.0f} lift {:.0f} to {:.0f} (dx {:.0f})\n", p.creatureId, p.tick, p.x, p.y, p.waterX, p.waterY, p.waterLiftX,
+			p.waterLiftToY, p.waterLiftX >= 0 ? dxTo(p, p.waterLiftX) : 0.0f);
+		if (want >= prm.seekMinWant && p.waterLiftX >= 0 && std::fabs(dxTo(p, p.waterLiftX)) < prm.atPlace * 1.5f) {
+			addRouteLift(p, want, canWest, canEast, out);
 			return;
 		}
-		if (p.carried || p.riding)
-			return;
-		if (dryTripX < 0 || p.tick >= dryTripAt + prm.dryingTripKeep) {
-			if (p.waterX < 0)
-				return;
-			dryTripX = p.waterX;
-			dryTripY = p.waterY;
-			dryTripAt = p.tick;
-		}
-		addGoTo(p, prm.dryingTripWant * p.dryness * p.dryness, dryTripX, dryTripY, "water", canWest, canEast, out, p.dryness);
+		const size_t before = out.size();
+		addGoTo(p, want, p.waterX, p.waterY, "water", canWest, canEast, out, p.dryness);
+		if (p.waterLiftX >= 0)
+			for (size_t i = before; i < out.size(); i++)
+				if (out[i].category < 0 && (out[i].decision == 10 || out[i].decision == 11))
+					out[i].stopX = p.waterLiftX;
 	}
+	// At a lift chosen for a change of floor, that lift and no other: in it
+	// when it is here, going the way a ride learned from it went (else
+	// either way: activate 1 and 2 go opposite ways); else its call button,
+	// pressed again only now and then; else waiting for it. `dir` +1 down,
+	// -1 up. Used by the trip back to the water at the lift its route rides
+	// (p.waterLiftX) and by every floor change once its lift is reached
+	// (addFloorChange, chosenLift). Before, the floor change picked its lift
+	// afresh at every choice: a frog at the foot of the x 2397 lift pressed
+	// its button, and while the pod was on its way chose a ride it had once
+	// watched 1200 px east, and dried out on the walk (2026-12-16; in a
+	// day's copies, most faints by lifts were at this one's stops and the
+	// x 3589 one's). Owner, 2026-12-16: the same for every creature.
+	// It waits only for a lift it has called (or another may have: it is
+	// called on its way), never for one with no button in reach that nobody
+	// called: in Home copies creatures gave up such waits about 260 times
+	// each, at the foot of the x 3589 and x 4600 lifts and the hollow tree's
+	// stops. False when it can do nothing about this lift from here.
+	unsigned int liftCalledAt = 0;
+	float liftCalledX = NAN;
+	bool workLift(const MindPerception& p, float want, float liftX, float dir, const std::string& place, std::vector<Candidate>& out) {
+		const SeenAgent* lift = nullptr;
+		const SeenAgent* button = nullptr;
+		for (auto& s : p.visible) {
+			if (s.category == prm.liftCategory && std::fabs(dxTo(p, s.x) - dxTo(p, liftX)) < 100.0f && (!lift || std::fabs(s.y - p.y) < std::fabs(lift->y - p.y)))
+				lift = &s;
+			if (s.category == prm.buttonCategory && s.reachable && s.activatable && std::fabs(s.y - p.y) < prm.sameLevel &&
+				(!button || std::fabs(dxTo(p, s.x)) < std::fabs(dxTo(p, button->x))))
+				button = &s;
+		}
+		auto add = [&](int category, int decision, float share) {
+			Candidate c{category, decision, 0, want * share, 0, want * share};
+			c.chain = true;
+			c.place = place;
+			out.push_back(c);
+		};
+		if (liftAtHand(p, lift)) {
+			int decision = -1;
+			for (auto& l : links)
+				if (std::fabs(l.x - lift->x) < prm.atPlace * 2.0f && std::fabs(l.fromY - p.y) <= prm.sameLevel && std::fabs(l.toY - l.fromY) > prm.sameLevel)
+					decision = (l.toY - l.fromY) * dir > 0 ? l.decision : 3 - l.decision;
+			if (decision == 1 || decision == 2)
+				add(prm.liftCategory, decision, 1.0f);
+			else {
+				add(prm.liftCategory, 1, 0.6f);
+				add(prm.liftCategory, 2, 0.6f);
+			}
+			return true;
+		}
+		const bool calledThis = !std::isnan(liftCalledX) && std::fabs(wrapD(liftCalledX - liftX)) < 100.0f && p.tick < liftCalledAt + prm.liftWait;
+		if (button && (!calledThis || p.tick >= liftCalledAt + 60)) {
+			liftCalledAt = p.tick, liftCalledX = liftX;
+			add(prm.buttonCategory, 1, 0.9f);
+			return true;
+		}
+		if (!calledThis)
+			return false;
+		add(-1, 0, 0.8f); // (waiting for it)
+		return true;
+	}
+	void addRouteLift(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (!workLift(p, want, p.waterLiftX, p.waterLiftToY > p.y ? 1.0f : -1.0f, "water", out))
+			addGoTo(p, want, p.waterX, p.waterY, "water", canWest, canEast, out, p.dryness); // (a lift it cannot call: as any floor change)
+	}
+	// the lift a floor change chose and reached (x, the floor it was reached
+	// on, which way, when): waited for until prm.liftWait has passed, then
+	// left alone for as long again
+	struct ChosenLift {
+		float x = NAN, y = 0, dir = 0;
+		unsigned int at = 0;
+	} chosenLift;
+	float leftLiftX = NAN, leftLiftY = 0;
+	unsigned int leftLiftAt = 0;
 
 	void addGoTo(const MindPerception& p, float want, float x, float y, const std::string& why, bool canWest, bool canEast, std::vector<Candidate>& out, float need = 0.0f) {
 		if (want < prm.seekMinWant)
@@ -6301,8 +6385,14 @@ class HomeostatMind : public CreatureMind {
 				want = predictedRelief(d, D, typical) * prm.scentFollowShare;
 			} else
 				want = u.weight * prm.pheromoneWantScale;
-			if (u.scent == prm.dryingScent && p.breathesWater && !u.avoid)
+			if (u.scent == prm.dryingScent && p.breathesWater && !u.avoid) {
+				// (on the trip back by its route, addDryingTrip, the scent is
+				// not followed: it led frogs off the route, away from the
+				// lift it was taking them to, 2026-12-16)
+				if (!p.inWater && p.dryness >= prm.dryingTripFrom && p.waterX >= 0)
+					continue;
 				want += prm.dryingUrgency * p.dryness * p.dryness;
+			}
 			// a tend urge with no drive of its own is for when nothing is
 			// pressing: it shrinks as the creature's most pressing need grows
 			if (u.tend && u.drive < 0) {
@@ -6459,6 +6549,9 @@ class HomeostatMind : public CreatureMind {
 	void addFloorChange(const MindPerception& p, float want, float targetY, int target, bool canWest, bool canEast, std::vector<Candidate>& out, float targetX = NAN) {
 		float direction = targetY > p.y ? 1.0f : -1.0f; // +1 down, -1 up
 		const bool aimed = !std::isnan(targetX);
+		// (OPENC2E_NO_LIFT_KEEP: lifts chosen afresh each time, and walks to
+		// them not stopped there, as before 2026-12-16, to compare)
+		static const bool noLiftKeep = devenv("OPENC2E_NO_LIFT_KEEP") != nullptr;
 		auto walkTo = [&](float x) {
 			int decision = dxTo(p, x) < 0 ? 10 : 11;
 			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))
@@ -6467,7 +6560,41 @@ class HomeostatMind : public CreatureMind {
 			c.score = want - prm.seekDistanceCost * std::fabs(dxTo(p, x));
 			c.seekCategory = target;
 			c.chain = true;
+			if (!noLiftKeep)
+				c.stopX = x; // (a walk to a lift ends there, not past it)
 			out.push_back(c);
+		};
+		// the lift chosen and reached already, this way from this floor:
+		// kept to until it comes (workLift), or walked back to
+		if (!noLiftKeep && !std::isnan(chosenLift.x)) {
+			if (p.tick >= chosenLift.at + prm.liftWait) {
+				MIND_LOG("[homeostat] creature {} t{}: gave up waiting for the lift at x {:.0f}\n", p.creatureId, p.tick, chosenLift.x);
+				if (static const bool watch = devenv("OPENC2E_WATCH_RIDES") != nullptr; watch)
+					fmt::print("* RIDE GAVE UP t{} creature {} at x {:.0f}, y {:.0f}\n", p.tick, p.creatureId, chosenLift.x, chosenLift.y);
+				leftLiftX = chosenLift.x, leftLiftY = chosenLift.y, leftLiftAt = p.tick;
+				chosenLift = ChosenLift();
+			} else if (std::fabs(chosenLift.y - p.y) <= prm.sameLevel && chosenLift.dir == direction) {
+				if (std::fabs(dxTo(p, chosenLift.x)) >= prm.atPlace * 1.5f) {
+					walkTo(chosenLift.x);
+					return;
+				}
+				if (workLift(p, want, chosenLift.x, direction, "", out))
+					return;
+				chosenLift = ChosenLift(); // (nothing to do about it from here)
+			} else
+				chosenLift = ChosenLift();
+		}
+		// reached a lift: kept to from now on (not one just given up on)
+		auto choose = [&](float x) {
+			if (noLiftKeep)
+				return false;
+			if (!std::isnan(leftLiftX) && p.tick < leftLiftAt + prm.liftWait && std::fabs(wrapD(x - leftLiftX)) < prm.atPlace * 2.0f &&
+				std::fabs(leftLiftY - p.y) <= prm.sameLevel)
+				return false;
+			if (!workLift(p, want, x, direction, "", out))
+				return false;
+			chosenLift.x = x, chosenLift.y = p.y, chosenLift.dir = direction, chosenLift.at = p.tick;
+			return true;
 		};
 		auto actOn = [&](int category, int decision, float share) {
 			Candidate c{category, decision, 0, want * share, 0, 0};
@@ -6520,6 +6647,8 @@ class HomeostatMind : public CreatureMind {
 		if (link) {
 			if (std::fabs(dxTo(p, link->x)) > prm.atPlace)
 				walkTo(link->x);
+			else if (choose(link->x))
+				;
 			else if (liftHere)
 				actOn(prm.liftCategory, link->decision, 1.0f);
 			else if (button)
@@ -6530,6 +6659,8 @@ class HomeostatMind : public CreatureMind {
 		if (lift) {
 			if (std::fabs(dxTo(p, lift->x)) > prm.atPlace)
 				walkTo(lift->x);
+			else if (choose(lift->x))
+				;
 			else if (liftHere) {
 				actOn(prm.liftCategory, 1, 0.6f);
 				actOn(prm.liftCategory, 2, 0.6f);
@@ -6606,6 +6737,10 @@ class HomeostatMind : public CreatureMind {
 
 	void learnRide(const MindPerception& p) {
 		float dy = p.y - rideFromY;
+		// (OPENC2E_WATCH_RIDES: each ride that changed floor, and each lift
+		// given up on: workLift)
+		if (std::fabs(dy) >= prm.minRide && devenv("OPENC2E_WATCH_RIDES"))
+			fmt::print("* RIDE DONE t{} creature {} at x {:.0f} from y {:.0f} to {:.0f}\n", p.tick, p.creatureId, rideFromX, rideFromY, p.y);
 		// A ride is credited to the creature's last action on the lift only if
 		// that worked it (activate 1 or 2, deactivate). A creature that bit or
 		// picked at the cave lift as another's ride moved it learned "eat the
