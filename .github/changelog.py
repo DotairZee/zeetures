@@ -795,6 +795,16 @@ VERSIONS = [
      "Amphibians find their way back to the water: a drying frog on a boardwalk or dock over water hops "
      "down into it instead of fainting on the planks, and frogs near the world's edge no longer walk away "
      "from water just across it."),
+    ("0.83.0", "32137780",
+     "MerNorns (Wafuru; genome by Lis Morris) are fetched with the other breed packs, and only the breeds are "
+     "installed from the packs, not their objects (the Kai Norns' milk vendor is gone from the Agent Injector). "
+     "MerNorns breathe in the sea, grow legs on land and their tail back in the water, and anything with a "
+     "fish's tail, crossbreeds included, always swims and never walks the seabed. Creatures find their way back "
+     "to the water over walks, drops and lifts, and keep to the lift they chose. Snow without any haze or tint: "
+     "only falling and lying snow. Zeetures's own Flood Volcano (after Jay Dino's) in the Agent Injector, "
+     "replacing the original wherever it is found. Creatures learn the name of a thing they are holding; "
+     "suffocation falls fast once a creature can breathe; waving catches attention in two seconds; history "
+     "search in the Chronicles Kit."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
