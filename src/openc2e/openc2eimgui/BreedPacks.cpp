@@ -4,7 +4,9 @@
 // Round Table, from Nornenmeister's V2); since 2026-11-27 also the
 // C1-in-C2 Grendel (RudeDog) and Kai (Wafuru, genome Lis Morris), Scorpio
 // (Wafuru, genome Mannkind), Goat Norns (Angela Allan) and Midsummer Norns
-// (Martina Hilsenbeck and Amanora, genome Katira). Zeetures does not carry or host
+// (Martina Hilsenbeck and Amanora, genome Katira); since 2026-12-16 MerNorns
+// (Wafuru, genome Lis Morris). Only the breed is installed, never a pack's
+// objects (COBs). Zeetures does not carry or host
 // them: on the player's machine, the first time a C2 world runs without
 // them, it fetches each from the community archive that already hosts it
 // (eem.foo) with the system's curl, and imports it as the owner's Home has
@@ -84,7 +86,7 @@ const Pack kPacks[] = {
 	// (owner, 2026-11-27: Kai, Scorpio and Goat Norns too, labelled so in
 	// the breed list; a breed whose slot is taken goes to the first two
 	// letters of its name: Kai's k and Goat's g are C2's own norns)
-	{"Kai Norns", "Wafuru (pictures, and the milk bottle); genome by Lis Morris", "https://eem.foo/archive/downloads/64e8-kai-norns-repacked",
+	{"Kai Norns", "Wafuru (pictures); genome by Lis Morris", "https://eem.foo/archive/downloads/64e8-kai-norns-repacked",
 		"https://eem.foo/archive/downloads/64e8?download=true", "C2-KaiNorns-Repacked.zip", "nadia.gen", "PK", "Kai", false, false, "ka"},
 	{"Scorpio Norns", "Wafuru (pictures and body data); genome by Mannkind", "https://eem.foo/archive/downloads/7d35-scorpio-exe",
 		"https://eem.foo/archive/downloads/7d35?download=true", "7d35-scorpio.zip", "scrp.gen", "PK", "Scorpio", false, false, "sc"},
@@ -94,6 +96,12 @@ const Pack kPacks[] = {
 	// slot w, and moved into the norns')
 	{"Midsummer Norns", "Martina Hilsenbeck (Nimue) and Amanora; genome by Katira", "https://eem.foo/archive/downloads/45de-midsummer-norns",
 		"https://eem.foo/archive/downloads/45de?download=true", "45de-Midsummer Norns.zip", "mids.gen", "PK", "Midsummer", false, false, "mi"},
+	// (owner, 2026-12-16: "now that we have all this swimming stuff in
+	// place, I want you to have mernorns included as a breed by default";
+	// the zip holds the pack's installer, mernorns.exe; its genome is its
+	// sample creature Aqua's, and its emergency.COB is left out)
+	{"MerNorns", "Wafuru (pictures); genome by Lis Morris", "https://eem.foo/archive/downloads/c659-mer-norns",
+		"https://eem.foo/archive/downloads/c659?download=true", "c659-mernorns.zip", "aqua.gen", "PK", "Mer", false, false, "me"},
 };
 constexpr int kCount = sizeof(kPacks) / sizeof(kPacks[0]);
 

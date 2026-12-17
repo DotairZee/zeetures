@@ -1571,7 +1571,7 @@ Zeetures reads the add-ons players have made for Creatures 2 for more than twent
 - **If it is already installed,** it says so.
 - **Its eggs** go on the [[Hatchery]]'s shelf, and its objects to the [[Agent Injector]].
 
-Seven packs are fetched the first time, from the Eem Foo archive: Boney Grendels (Creature Labs), Frog Norns V3 (Alex of Norns of the Round Table, from Nornenmeister's V2), the C1-in-C2 Grendel (RudeDog), whose female's body data is mended as it is installed, Kai Norns (Wafuru; genome by Lis Morris), Scorpio Norns (Wafuru; genome by Mannkind), Goat Norns (Angela Allan), and Midsummer Norns (Martina Hilsenbeck (Nimue) and Amanora; genome by Katira). A breed whose slot is already taken goes to a slot named by the first two letters of its name: the Kai Norns to ka and the Goat Norns to go.
+Eight packs are fetched the first time, from the Eem Foo archive: Boney Grendels (Creature Labs), Frog Norns V3 (Alex of Norns of the Round Table, from Nornenmeister's V2), the C1-in-C2 Grendel (RudeDog), whose female's body data is mended as it is installed, Kai Norns (Wafuru; genome by Lis Morris), Scorpio Norns (Wafuru; genome by Mannkind), Goat Norns (Angela Allan), Midsummer Norns (Martina Hilsenbeck (Nimue) and Amanora; genome by Katira), and MerNorns (Wafuru; genome by Lis Morris). Only the breeds are installed from these: an object that comes in the pack, such as the Kai Norns' milk vendor, is left out. A breed whose slot is already taken goes to a slot named by the first two letters of its name: the Kai Norns to ka and the Goat Norns to go.
 
 ### Objects
 

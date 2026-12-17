@@ -13,3 +13,7 @@ Game State Controller
 # its ten pump and fountain scripts are already in this release's world,
 # word for word (checked 2026-11-12): injecting it changes nothing
 Drinking Update
+# the Kai Norns pack's milk vendor for orphaned babies (Wafuru), which the
+# pack puts in the Objects folder: not offered (owner, 2026-12-16: "remove
+# Baby's Milk vendor from the Agent Injector")
+Baby's Milk vendor

@@ -64,6 +64,7 @@ const char* PackCredit(const std::string& source) {
 		{"goatnorn", "Angela Allan"},
 		{"Kai", "Wafuru (pictures, and the milk bottle); genome by Lis Morris"},
 		{"Scorpio", "Wafuru (pictures and body data); genome by Mannkind"},
+		{"mernorns", "Wafuru (pictures); genome by Lis Morris"},
 		{"Boney", "Creature Labs, an official Creatures 2 release; updated by Lis Morris"},
 		{"C1inC2Grendel", "RudeDog (pictures and body data, the female's mended here); genome by Zeetures, from the game's own grendel"},
 	};
@@ -947,8 +948,28 @@ static void gather(const fs::path& path, ImportPlan& plan) {
 	std::string ext = to_ascii_lowercase(path.extension().string());
 	if (ext == ".zip") {
 		std::string err;
+		size_t first = plan.files.size();
 		if (!readZip(readAll(path), plan.files, err))
 			plan.problems.push_back(fmt::format("{}: {}", path.filename().string(), err));
+		// an installer or zip inside it is opened too (the MerNorns' zip
+		// holds only mernorns.exe, an old add-on installer)
+		for (size_t i = first; i < plan.files.size();) {
+			std::string inner = to_ascii_lowercase(fs::path(plan.files[i].name).extension().string());
+			if (inner != ".exe" && inner != ".zip") {
+				i++;
+				continue;
+			}
+			std::vector<uint8_t> data = std::move(plan.files[i].data);
+			std::string name = plan.files[i].name;
+			plan.files.erase(plan.files.begin() + i);
+			std::vector<ImportFile> got;
+			std::string ierr, zerr;
+			if ((inner == ".exe" && readInstaller(data, got, ierr)) || readZip(data, got, zerr)) {
+				for (auto& f : got)
+					plan.files.push_back(std::move(f));
+			} else
+				plan.problems.push_back(fmt::format("{}: {}", fs::path(name).filename().string(), inner == ".exe" ? ierr : zerr));
+		}
 		return;
 	}
 	if (ext == ".exe") { // a self-extracting zip, or an old add-on installer (read, never run)
@@ -1394,6 +1415,11 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 	bool ok = plan && !plan->groups.empty();
 	if (ok) {
 		std::snprintf(plan->name, sizeof(plan->name), "%s", name.c_str());
+		// only the breed: not the objects that come with a pack (owner,
+		// 2026-12-16: "I don't want you to install anything other than the
+		// breed, even though there is a COB in the package"; the Kai Norns'
+		// milk vendor, the MerNorns' emergency kit)
+		plan->cobs.clear();
 		for (auto& g : plan->groups) {
 			g.install = true;
 			if (inPlaceOfGame) {
