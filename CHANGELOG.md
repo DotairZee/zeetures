@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1293 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1294 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 16 December 2026
+- [Unreleased](#unreleased): 3 commits, 16 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
 - [0.82.0](#version-0820): 9 commits, 15 December 2026
@@ -202,6 +202,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 16 December 2026
+
+#### MerNorns grow legs on land and their tail back in the sea
+
+[`1e7c9e31`](https://github.com/DotairZee/zeetures/commit/1e7c9e315bbefafe83be5aa6a1acbfd8ad94e18c)
+
+A genome that breathes only water (the MerNorn pack's adults) now has a
+land form: it breathes in the water and on land, as an amphibian, and
+dries out on land as one, so the sea stays its home. Eight ticks after
+it leaves the water its tail turns to legs, and back again eight ticks
+after it goes in. The pack draws legs only for its babies and children,
+so on land it walks on C2's own H norn legs, read from the player's game
+and recoloured to its body in memory; nothing is copied.
+
+Developer aids: OPENC2E_NO_LAND_FORM keeps it to the water as the pack
+wrote it; OPENC2E_LAND_LEGS=h draws the H legs as they are, and =child
+its own breed's child legs, recoloured and sized as H's are to their
+body. The director's follow takes "marked", the creature a caos cue
+marked with OV97 = 1.
 
 #### MerNorns breathe in the sea again; water-breathers swim like the rest
 
