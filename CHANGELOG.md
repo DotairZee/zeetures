@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1327 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1328 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [Unreleased](#unreleased): 2 commits, 17 December 2026
 - [0.84.2](#version-0842): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
@@ -207,6 +207,23 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Hand: praise and punish signs only over the selected creature
+
+[`ac1c1dd6`](https://github.com/DotairZee/zeetures/commit/ac1c1dd67e1f593230a7b3574bc4ddba8036533a)
+
+The owner: "I don't want to see the praise or punish hands when hovering
+over a creature unless that creature is selected." With Preferences &gt;
+"Tickle and slap only the selected creature" (on unless unticked), a
+click on a creature that is not selected only selects it, so the hand's
+angel and devil signs over it promised a praise or punishment the click
+would not give. They now show only over the selected creature while that
+setting is on (as before with it off, when the click does tickle or
+slap). The setting's tooltip says so.
+
+Checked with a director run and OPENC2E_WATCH_HAND_SIGN: the hand under
+4XLZ's middle shows the devil sign while 4XLZ is selected; the same spot
+once another creature is selected shows none.
 
 #### Version 0.84.2
 
