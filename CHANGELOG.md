@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1325 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1326 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 17 December 2026
+- [Unreleased](#unreleased): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
@@ -206,6 +206,26 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Flood Volcano: flooded at once when a world loads
+
+[`4d3d3f80`](https://github.com/DotairZee/zeetures/commit/4d3d3f80257dd7c05294476ac3d51fffa5366cb2)
+
+The owner saw the Flood Volcano reload at every launch: its water
+appeared late and the creatures in it were moved. Its watcher (2 1 171,
+volcano-waterlocks.cos) builds the flood (the volcano's rooms made water,
+its pictures, the airlocks) from its timer, first fired 20 ticks after
+the world loads; until then the volcano's rooms were the world file's dry
+ones, so creatures saved swimming in it fell to its floor.
+
+The engine now runs that watcher's timer script once right after the
+additions, as its tick would (what it makes is saved as made in play).
+
+A world saved with the volcano flooded and creatures in its water,
+reloaded: before, room 170 was type 0 at the first tick, two of the three
+creatures in mid-water fell to the floor (y ~1940 -&gt; 2155) and the tint
+came at tick 20; now the rooms are water (type 2) at the first tick and
+every creature is in the water where it was saved, tinted from tick 0.
 
 #### Underwater tint: judged by the foot's room, and eased in and out
 
