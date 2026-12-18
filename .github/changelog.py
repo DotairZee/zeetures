@@ -856,6 +856,10 @@ VERSIONS = [
      "has no copies of now stays that way. Eggs grow and hatch in water unless Preferences > World says "
      "they wait for dry land, and the Health Kit's Colour section lists everything changing a "
      "creature's look, such as being soaked, scorched or greyed by age."),
+    ("0.88.0", "9cba5287",
+     "Amphibians drying out on land show it on a Dryness bar of their own in the Health Kit, and their "
+     "Suffocation stays at nothing in water and on land; the Observation Kit's drying-out warning and "
+     "the help follow it. The Owner's Kit's notes wrap a long word too (both reported by Caitlin)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
