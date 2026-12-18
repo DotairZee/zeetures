@@ -1057,8 +1057,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
 	if (fx)
 		renderSwimFx(renderer, fxX, fxY, false);
-	const bool wet = engine.version == 2 && waterLine >= 0 && !unclip.on && !displaycore;
-	const float lineY = waterLine + fxY; // (the surface, where it is drawn)
+	const bool wet = engine.version == 2 && tintLine >= 0 && tintShown > 0 && !unclip.on && !displaycore;
+	const float lineY = tintLine + fxY; // (the surface, where it is drawn)
 
 	unsigned int orderbuf[17];
 	const unsigned int* order = drawOrder(orderbuf);
@@ -1096,7 +1096,7 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
 		else {
 			RenderOptions under = render_opts;
-			underWaterTint((py + ph / 2 - lineY) / 300.0f, under);
+			underWaterTint((py + ph / 2 - lineY) / 300.0f, under, tintShown);
 			if (py >= lineY)
 				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
 			else { // (across the surface: above it as it is, below it tinted)
@@ -2336,7 +2336,21 @@ void SkeletalCreature::physicsTick() {
 
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
-	updateWaterLine(); // (drawn bluer under the surface: Swimming.cpp)
+	{
+		const float before = waterLine;
+		updateWaterLine(); // (drawn bluer under the surface: Swimming.cpp)
+		watchWaterLine(before);
+		// (in over 4 ticks, out over 7: a step out and back in again within
+		// a few ticks only dims it a little)
+		constexpr float TINT_IN = 0.25f, TINT_OUT = 0.15f;
+		if (waterLine >= 0) {
+			tintLine = waterLine;
+			tintShown = std::min(1.0f, tintShown + TINT_IN);
+		} else if ((tintShown = std::max(0.0f, tintShown - TINT_OUT)) <= 0.0f)
+			tintLine = -1;
+		if (carriedby || invehicle)
+			tintShown = 0, tintLine = -1;
+	}
 	if (carriedby)
 		lastCarriedTick = world.tickcount;
 	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet

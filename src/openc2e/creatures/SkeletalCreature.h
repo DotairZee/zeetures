@@ -347,7 +347,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// not in water), worked out each tick; how far it is drawn from where it
 	// is, gliding between ticks while it swims; and its ripples and splashes
 	float waterLine = -1;
+	// the tint as drawn: eased in and out over a few ticks (tintShown 0-1),
+	// at the last water line found (tintLine), so a creature stepping in
+	// and out of the shallows at the water's edge fades rather than blinks
+	float tintShown = 0, tintLine = -1;
 	void updateWaterLine();
+	void watchWaterLine(float before); // (OPENC2E_WATCH_TINT)
 	bool swimGlide(int& gx, int& gy) const;
 	struct SwimFx {
 		struct Ripple {
@@ -365,7 +370,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void swimSplash(float x, float y, float strength);
 	void renderSwimFx(class RenderTarget* renderer, float ox, float oy, bool drops);
 	void swimSound(const char* name);
-	static void underWaterTint(float depth, struct RenderOptions& o); // (0 at the surface, 1 deep)
+	static void underWaterTint(float depth, struct RenderOptions& o, float amount = 1.0f); // (0 at the surface, 1 deep; amount 0 none, 1 full)
 	void swimEnd();
 	static int swimCycleLength(bool surface);
 	// the middle of its body (between its neck and hips), in the world

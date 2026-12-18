@@ -1912,15 +1912,42 @@ void SkeletalCreature::updateWaterLine() {
 	if (engine.version != 2 || !world.map || !calculated || carriedby || invehicle)
 		return;
 	float px = water.x, py = water.y;
-	if (!water.on) { // (wading, walking the seabed, or a frog norn: by its feet)
-		px = x + getWidth() / 2.0f, py = y + getHeight() - 6.0f;
-		std::shared_ptr<Room> r = world.map->roomAt(px, py);
-		if (!r || r->type != 2)
-			return;
+	if (!water.on) {
+		// wading, walking the seabed, or a frog norn: by the room its foot
+		// stands in (the walking's own, downfootroom), from just above that
+		// room's floor; or, for one in deeper than its middle, by that. (It
+		// was a point 6 px above the bottom of its picture, which some
+		// walking poses carry below the floor: a creature on the dry floor
+		// round the submarine (room 146) had the sea under the floor (150)
+		// tint its feet every other tick, and a seabed walker's point went
+		// into the rock and lost its tint; 2026-12-17.)
+		px = x + getWidth() / 2.0f;
+		std::shared_ptr<Room> r = downfootroom;
+		if (r && r->type == 2)
+			py = std::max((float)std::min(r->y_left_ceiling, r->y_right_ceiling), r->floorYatX(px) - 4.0f);
+		else {
+			py = y + getHeight() / 2.0f;
+			r = world.map->roomAt(px, py);
+			if (!r || r->type != 2)
+				return;
+		}
 	}
 	WaterColumn c;
 	if (waterColumn(px, py, c))
 		waterLine = c.surface;
+}
+
+// developer aid: OPENC2E_WATCH_TINT prints each creature's underwater tint
+// going on or off (its water line found or lost), with where it was probed
+void SkeletalCreature::watchWaterLine(float before) {
+	static const bool on = devenv("OPENC2E_WATCH_TINT") != nullptr;
+	if (!on || (before >= 0) == (waterLine >= 0))
+		return;
+	const float px = x + getWidth() / 2.0f, py = y + getHeight() - 6.0f;
+	std::shared_ptr<Room> r = world.map ? world.map->roomAt(px, py) : nullptr;
+	std::shared_ptr<Room> mid = world.map ? world.map->roomAt(px, y + getHeight() / 2.0f) : nullptr;
+	fmt::print("* WATCH TINT t{} unid {} {} at {:.0f},{:.0f} size {:.0f}x{:.0f} swimming {} feet room {} (type {}) middle room {} (type {})\n", world.tickcount, getUNID(),
+		waterLine >= 0 ? "on" : "off", px, py, (float)getWidth(), (float)getHeight(), water.on ? 1 : 0, r ? (int)r->id : -1, r ? (int)r->type : -1, mid ? (int)mid->id : -1, mid ? (int)mid->type : -1);
 }
 
 // how far back along this tick's move it is drawn (as World::drawWorld
@@ -2026,11 +2053,13 @@ void SkeletalCreature::swimSound(const char* name) {
 
 // the colour a part under water is drawn with, `depth` (0 at the surface,
 // 1 300 px down and more) below it
-void SkeletalCreature::underWaterTint(float depth, RenderOptions& o) {
+void SkeletalCreature::underWaterTint(float depth, RenderOptions& o, float amount) {
 	depth = std::clamp(depth, 0.0f, 1.0f);
-	o.tintr = (uint8_t)(165 - 85 * depth);
-	o.tintg = (uint8_t)(198 - 80 * depth);
-	o.tintb = (uint8_t)(232 - 62 * depth);
+	amount = std::clamp(amount, 0.0f, 1.0f);
+	auto mix = [amount](float tint) { return (uint8_t)std::lround(255.0f + (tint - 255.0f) * amount); };
+	o.tintr = mix(165 - 85 * depth);
+	o.tintg = mix(198 - 80 * depth);
+	o.tintb = mix(232 - 62 * depth);
 }
 
 /* vim: set noet: */
