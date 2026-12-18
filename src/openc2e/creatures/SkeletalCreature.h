@@ -186,6 +186,23 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	int approachUnid = -1, approachTurns = 0; // approaching: what, and how often it has turned back for it lately
 	unsigned int approachTurnedAt = 0;
 	static float stagePace(int stage);
+  public:
+	// C2: what its walking pace is made of now, each a factor of the usual
+	// pace (1: no change): its life stage, its Energy trait, Cryolab and
+	// lightning traits (Quick-footed, Dazed, Giant), its health (dazed, its
+	// brain's age) and the weather (a heatwave, a windstorm). walkSteps
+	// walks at total(); the Health Kit's Body tab shows each.
+	struct Pace {
+		float age = 1, energy = 1, traits = 1, health = 1, weather = 1;
+		float total() const { return age * energy * traits * health * weather; }
+	};
+	Pace paceNow();
+	// how big it is drawn, whatever its pose: its body's and head's pictures'
+	// average frame size, each by its growth scale (its life stage; Giant or
+	// Tiny in it). The Health Kit's Body tab compares creatures by it.
+	float drawnSize() const;
+
+  protected:
 	float nextStepIn = 0; // while a walk's step is taken: ticks until its next (0: not a step)
 	bool walkSteps(float share);
 	// C2: a walk's stride, the feet's distance apart as its weight goes onto

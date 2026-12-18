@@ -32,6 +32,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "creatures/Achievements.h"
 
 #include <algorithm>
 #include <array>
@@ -1710,6 +1711,33 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 			names += (names.empty() ? "" : ", ") + std::string(e ? e->name : o.key.c_str());
 		}
 		fmt::print("* EXPERIMENTS: {} hatched with {} passed down ({}): {}\n", mon, o.key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
+	}
+	// shown by the baby but by neither parent: it came from a parent's
+	// recessive trait (owner, 2026-12-17: the Skipped a Generation
+	// achievement)
+	if (!names.empty() && world.history && world.history->hasMoniker(mon)) {
+		const monikerData& m = world.history->getMoniker(mon);
+		auto parentShows = [&](const std::string& key) {
+			for (const std::string& p : {m.mother, m.father}) {
+				if (p.empty())
+					continue;
+				if (key.rfind("recipe:", 0) == 0) {
+					for (auto& r : recipesOf(p))
+						if (r.key == key.substr(7))
+							return true;
+				} else
+					for (auto& f : Lightning::inForceOf(p))
+						if (f.key == key)
+							return true;
+			}
+			return false;
+		};
+		for (auto& o : owed)
+			if (!o.carried && !parentShows(o.key)) {
+				fmt::print("* EXPERIMENTS: {} shows {}, which neither parent shows (from a recessive trait)\n", mon, o.key);
+				Achievements::note("skipped_generation", mon);
+				break;
+			}
 	}
 	if (!names.empty())
 		chronicle(mon, "Hatched with what their line passes down: " + names);

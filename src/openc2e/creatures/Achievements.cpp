@@ -125,6 +125,8 @@ const std::vector<Def>& table() {
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},
 		{"cold_feet", KITS, "Cold Feet", "Freeze a creature in the cryo cabinet and thaw them.", "", false, NO, 1, 3},
 		{"hand_me_down", KITS, "Hand-Me-Down", "A Cryolab change passes down to a creature's young.", "", false, NO, 1, 4},
+		// (owner, 2026-12-17: recessive traits; Experiments::hatched)
+		{"skipped_generation", KITS, "Skipped a Generation", "A baby hatches showing a recessive trait that neither parent shows.", "", false, NO, 1, 4},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},

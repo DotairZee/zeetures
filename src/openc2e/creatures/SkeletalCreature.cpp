@@ -2517,15 +2517,36 @@ void SkeletalCreature::stepTiredness() {
 // tick), slow in infancy and old age, briskest as a youth, and by
 // temperament: energetic creatures walk a little faster. `share` is how much
 // of two ticks this call stands for. Says whether it took a step.
+float SkeletalCreature::drawnSize() const {
+	float size = 0;
+	for (int i : {0, 1}) {
+		const auto& img = images[i];
+		if (!img || !img->numframes())
+			continue;
+		float sum = 0;
+		for (unsigned int f = 0; f < img->numframes(); f++)
+			sum += (img->width(f) + img->height(f)) / 2.0f;
+		size += sum / img->numframes() * partk[i];
+	}
+	return size;
+}
+
+SkeletalCreature::Pace SkeletalCreature::paceNow() {
+	Pace p;
+	p.age = stagePace((int)creature->getStage());
+	if (auto* oc = dynamic_cast<oldCreature*>(creature))
+		p.energy = oc->temperament.factor(ENERGY, 0.12f);
+	p.traits = Lightning::paceFactor(this);
+	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
+	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
+	return p;
+}
+
 bool SkeletalCreature::walkSteps(float share) {
 	// TODO: we shouldn't bother with this unless it changed?
 	setGaitGene(creature->getGait());
 	// TODO: we should only do this if we're moving :-P
-	float energy = 1.0f;
-	if (auto* oc = dynamic_cast<oldCreature*>(creature))
-		energy = oc->temperament.factor(ENERGY, 0.12f);
-	const float pace = stagePace((int)creature->getStage()) * energy * share * Lightning::paceFactor(this) * (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)) // (dazed, or its brain's age showing: slow)
-		* Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
+	const float pace = paceNow().total() * share;
 	bool stepped = false;
 	paceCredit += pace;
 	while (paceCredit >= 1.0f) {

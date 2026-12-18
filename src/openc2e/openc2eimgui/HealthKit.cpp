@@ -20,6 +20,12 @@
 #include "creatures/Recipes.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Kinds.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/Temperament.h"
+#include "creatures/BrainOrgan.h"
+#include "Weather.h"
+#include "Breeds.h"
+#include "creatures/BreedSlots.h"
 #include "Agent.h"
 #include "World.h"
 #include "Engine.h"
@@ -362,24 +368,146 @@ static void DoctorPage() {
 	KitCobShelf("Medicine", "Click a medicine to see what it is.", "{} added. Encourage your creature to take it.", true);
 }
 
+// how long a trait has left (minutes under an hour and a half, then hours:
+// as the Cryolab's In force list words it)
+static std::string timeLeftWords(long ticks) {
+	if (ticks == Lightning::LIFETIME)
+		return "for life";
+	if (ticks == Lightning::FOREVER)
+		return "forever";
+	long minutes = std::max(0L, ticks) / 600; // (ten ticks a second)
+	return minutes < 1	  ? std::string("under a minute left")
+		   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
+						  : fmt::format("{} hours left", (minutes + 30) / 60);
+}
+
+// ---- Body --------------------------------------------------------------------------
+// (owner, 2026-12-17, from a playtester's question: where it shows that a
+// creature is bigger or faster, from the Cryolab or naturally.) Its walking
+// pace and what changes it (SkeletalCreature::paceNow, as it walks), its
+// drawn size against the others of its kind and age, and the breeds its
+// parts are drawn from, named, without their pictures (owner: the sprite
+// set information, not pictures of the sprites).
+
+static void BodyPage() {
+	Agent* a = KitCreatureAgent();
+	auto* sk = dynamic_cast<SkeletalCreature*>(a);
+	c2Creature* c = KitCreature();
+	if (!sk || !c) {
+		ImGui::TextDisabled("Choose a creature to see their body.");
+		return;
+	}
+	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
+	static const char* kinds[] = {"norn", "grendel", "ettin", "geat"};
+	const int stage = std::clamp((int)c->getStage(), 0, 6);
+	const char* kind = kinds[std::clamp((int)c->getGenus() - 1, 0, 3)];
+	// (kept compact: owner, 2026-12-17, "be economical with space use in
+	// the tab"; the traits themselves are in the kit's yellow line above)
+	auto signedPc = [](float f) { return (int)std::lround((f - 1.0f) * 100); };
+
+	// walking pace: a bar of its own (not KitBar's: pace is not a level that
+	// is good full), one colour, a mark at the usual pace, up to 300%; then
+	// only what changes it, on one line
+	KitHeading("Walking pace");
+	const SkeletalCreature::Pace pace = sk->paceNow();
+	{
+		const float width = 300, h = ImGui::GetFrameHeight(), most = 3.0f;
+		const ImVec2 p = ImGui::GetCursorScreenPos();
+		ImDrawList* dl = ImGui::GetWindowDrawList();
+		dl->AddRectFilled(p, p + ImVec2(width, h), ImGui::GetColorU32(ImGuiCol_FrameBg), 2);
+		dl->AddRectFilled(p, p + ImVec2(std::max(2.0f, width * std::clamp(pace.total() / most, 0.0f, 1.0f)), h), IM_COL32(70, 140, 220, 255), 2);
+		const float mark = p.x + width / most;
+		dl->AddLine(ImVec2(mark, p.y - 2), ImVec2(mark, p.y + h + 2), IM_COL32(255, 255, 255, 200), 2);
+		const std::string label = fmt::format("{}% of the usual pace", (int)std::lround(pace.total() * 100));
+		const ImVec2 tp = p + ImVec2(6, (h - ImGui::CalcTextSize(label.c_str()).y) / 2);
+		dl->AddText(tp + ImVec2(1, 1), IM_COL32(0, 0, 0, 170), label.c_str());
+		dl->AddText(tp, IM_COL32(255, 255, 255, 255), label.c_str());
+		ImGui::Dummy(ImVec2(width, h));
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("The white mark is the usual pace: a healthy adult's of average Energy, on a calm day.\nAge: babies and the old walk slower, youths briskest. Energy: inborn, and shaped while young\n(the Owner's Kit's Temperament page).");
+	}
+	{
+		std::vector<std::string> why;
+		auto add = [&](const std::string& what, float f) {
+			if (signedPc(f) != 0)
+				why.push_back(fmt::format("{} {:+d}%", what, signedPc(f)));
+		};
+		add(std::string("Age (") + stages[stage] + ")", pace.age);
+		add("Energy", pace.energy);
+		std::string traits;
+		for (auto& f : Lightning::inForce(a))
+			if (f.key == "fast" || f.key == "slow" || f.key == "giant") // (a giant: a little slower)
+				traits += (traits.empty() ? "" : ", ") + f.name;
+		add(traits.empty() ? "Traits" : traits, pace.traits);
+		add(BrainOrgan::daze(c) > 0 ? "Dazed" : "Brain's age", pace.health);
+		add(Weather::spell() == Weather::HEATWAVE ? "Heatwave" : pace.weather > 1.0f ? "Wind at their back" : "Into the wind", pace.weather);
+		std::string line;
+		for (auto& w : why)
+			line += (line.empty() ? "" : ", ") + w;
+		ImGui::TextWrapped("%s", line.empty() ? "Nothing changes it now." : line.c_str());
+	}
+
+	// size: against the others of its kind at its life stage in this world,
+	// by the size they are drawn (their breeds' pictures, scaled to the
+	// stage; pose apart), those grown or shrunk by a trait left out
+	KitHeading("Size");
+	{
+		float sum = 0;
+		int n = 0;
+		for (auto& o : world.agents) {
+			auto* osk = dynamic_cast<SkeletalCreature*>(o.get());
+			Creature* oc = osk ? osk->getCreature() : nullptr;
+			if (oc && osk != sk && (int)oc->getStage() == stage && oc->getGenus() == c->getGenus() && Lightning::sizeFactor(o.get()) == 1.0f && osk->drawnSize() > 0) {
+				sum += osk->drawnSize();
+				n++;
+			}
+		}
+		const float own = sk->drawnSize(), size = Lightning::sizeFactor(a);
+		std::string line;
+		if (n == 0 || own <= 0)
+			line = fmt::format("No other {} {}s to compare with.", stages[stage], kind);
+		else {
+			const int pc = signedPc(own / (sum / n));
+			line = pc == 0 ? fmt::format("Average for {} {}s ({} others).", stages[stage], kind, n)
+						   : fmt::format("{}% {} than the average {} {} ({} others).", std::abs(pc), pc > 0 ? "bigger" : "smaller", stages[stage], kind, n);
+		}
+		if (size != 1.0f)
+			line += fmt::format(" ({} {:+d}% of it.)", size > 1.0f ? "Giant:" : "Tiny:", signedPc(size));
+		ImGui::TextWrapped("%s", line.c_str());
+	}
+
+	// the breeds its parts are drawn from (by its appearance genes), each
+	// with the parts it gives, on a line
+	KitHeading("Breeds");
+	{
+		static const char* partNames[] = {"head", "body", "legs", "arms", "tail"};
+		std::vector<std::pair<std::string, std::string>> breeds; // (breed, its parts)
+		for (int i = 0; i < 5; i++) {
+			auto* g = sk->appearanceGene(i);
+			if (!g)
+				continue;
+			const BreedInfo* b = FindBreed(g->species, g->variant);
+			const std::string label = b ? BreedLabel(*b) : fmt::format("{} breed {}", BreedSpeciesName(g->species), breedSlotName(g->variant));
+			auto it = std::find_if(breeds.begin(), breeds.end(), [&](auto& x) { return x.first == label; });
+			if (it == breeds.end())
+				breeds.push_back({label, partNames[i]});
+			else
+				it->second += std::string(", ") + partNames[i];
+		}
+		for (auto& [breed, parts] : breeds)
+			ImGui::TextWrapped("%s: %s", breed.c_str(), parts.c_str());
+		if (breeds.size() > 1 && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Each part's look comes from its own gene, from one parent or the other,\nand each breed is drawn at its own size.");
+	}
+}
+
 void DrawHealthKit() {
 	KitCreatureHeader();
 	// what lightning has done to it, by name, and nothing at all until it has
 	// (owner, 2026-11-26: "I want it to be a surprise"; Lightning.h); resting
 	// the pointer on a name says what it does (owner, 2026-11-26)
 	if (Agent* a = KitCreatureAgent()) {
-		// (minutes under an hour and a half, then hours: as the Cryolab's In
-		// force list words it)
-		auto leftWords = [](long ticks) -> std::string {
-			if (ticks == Lightning::LIFETIME)
-				return "for life";
-			if (ticks == Lightning::FOREVER)
-				return "forever";
-			long minutes = std::max(0L, ticks) / 600; // (ten ticks a second)
-			return minutes < 1	  ? std::string("under a minute left")
-				   : minutes < 90 ? fmt::format("{} minute{} left", minutes, minutes == 1 ? "" : "s")
-								  : fmt::format("{} hours left", (minutes + 30) / 60);
-		};
+		auto leftWords = timeLeftWords;
 		// lightning's effects and gifts with the time each has left, at the
 		// creature's own pace (owner, 2026-12-11); Frankenstein's creature
 		// and Strange blood run on no clock, so they stand alone
@@ -472,6 +600,10 @@ void DrawHealthKit() {
 		}
 		if (KitTab("Drives")) {
 			DrivesPage();
+			ImGui::EndTabItem();
+		}
+		if (KitTab("Body")) {
+			BodyPage();
 			ImGui::EndTabItem();
 		}
 		if (KitTab("Doctor")) {
