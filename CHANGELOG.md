@@ -6,8 +6,9 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 ## Versions
 
-- [Unreleased](#unreleased): 4 commits, 17 December 2026
-- [0.84.1](#version-0841): 10 commits, 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [0.84.1](#version-0841): 3 commits, 17 December 2026
+- [0.84.0](#version-0840): 7 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
@@ -213,50 +214,6 @@ Changes since the last version.
 Fixes: walks to a place stop there instead of pacing past it; food walks
 keep their way; a drying amphibian's Suffocation reading holds steady.
 
-#### Mind: walks stop at their place; food walks keep their way
-
-[`874b288a`](https://github.com/DotairZee/zeetures/commit/874b288a41d6637922ae3d0536496f97da11c710)
-
-Walks toward a known place ran their 12 ticks (about 650 px) and went past
-it, then turned and went past it the other way: a norn paced past its food
-place at x 4200 nine times in 200 ticks, never arriving, so the empty place
-never lost its confidence; a creature in pain paced past its favourite
-place. Walks to a food place, a favourite or other place (addGoTo), a thing's
-last-seen place, a teleporter or lift when starving, and a new lift to try
-now end on reaching or passing it (stopX, as walks to a route's lift did).
-
-A frog at the top of the x 2397 lift went west on its food map and east on
-the food smell, eight times in 300 ticks, the two a few hundredths apart.
-A walk for food (a remembered place, a smell, a search) the other way from
-the last one costs turnBackCost (0.05) for turnBackTicks (36) after it;
-planned routes neither pay nor set it, and a blocked or walled way lifts it.
-
-Home, 4 copies each of 12,000 ticks against 0.84.0: food walks that turned
-back on the last 39-46% -&gt; 13-19%; walks that arrived 590-705 -&gt; 2580-2820;
-meals, hungry, starving, food in reach and wall bumps about the same; no
-deaths from starvation in either.
-
-#### Drying amphibians: Suffocation held at their dryness after the chemistry too
-
-[`c8c510ea`](https://github.com/DotairZee/zeetures/commit/c8c510eab50fe21169b9b0fcf9a0d1289ebb244c)
-
-The dryness floor on Suffocation (chemical 15 and drive 14) was set before
-the biochemistry, which runs every second tick and lowered it by about a
-fifth, so a drying amphibian's reading on land swung between its dryness
-and four fifths of it (150 and 120 at 0.59 dry) every tick or two.
-holdDryingFloor() now sets the floor both in updateDrying and after
-tickBiochemistry. Home, amphibians dried 15 times as fast for 4000 ticks:
-the largest change between ticks on land is now 1 (was about 30).
-
-#### Version 0.84.0
-
-[`e0db4225`](https://github.com/DotairZee/zeetures/commit/e0db422546c1a32e0b3003346078e7b8ffa6bffa)
-
-Plague Bunni's reports: full creatures leave food for the hungry,
-machines learned as food makers (the cheese machine), the Flood Volcano
-airlocks, creatures lost outside the rooms, the Observation Kit's
-ailments, the glass tube's bubble; and three new achievements.
-
 ## Version 0.84.1
 
 Fixes. Creatures walking to a place stop when they get there instead of pacing back and forth past it, and a creature heading for food no longer turns back at every step between a remembered meal and a smell the other way. A drying amphibian's Suffocation reading holds steady instead of jumping about.
@@ -306,6 +263,12 @@ Plague Bunni's reports: full creatures leave food for the hungry,
 machines learned as food makers (the cheese machine), the Flood Volcano
 airlocks, creatures lost outside the rooms, the Observation Kit's
 ailments, the glass tube's bubble; and three new achievements.
+
+## Version 0.84.0
+
+Plague Bunni's reports. Full creatures find food unpleasant and leave it for the hungry. Creatures learn which machines make food, the cheese machine among them, and go back to them when hungry; hungry creatures with nothing to eat try dispensers. The Flood Volcano's airlocks change over one at a time, never showing both doors open, and creatures get through them both ways. Creatures lost outside the rooms (stuck in the sky) are put back on a floor. The Observation Kit shows unconscious, and drowning only in the water. Norns walking the seabed no longer seem to pass through the glass tube's bubble. New achievements: Sea Legs, Ebb and Flow, and Help Yourself.
+
+### 17 December 2026
 
 #### Achievements: Sea Legs, Ebb and Flow, Help Yourself
 
