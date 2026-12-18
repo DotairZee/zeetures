@@ -520,6 +520,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
+	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp

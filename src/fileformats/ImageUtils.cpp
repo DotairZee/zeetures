@@ -360,6 +360,128 @@ Image Speckle(const Image& src, float density, uint32_t seed) {
 	return out;
 }
 
+// Lichtenberg figures over a picture (owner, 2026-12-18: the glowing look,
+// "the Lichtenberg figures--but in violet"): fern-like branching lines, as
+// lightning leaves on skin, with a bright core and a coloured edge, drawn
+// only on its opaque pixels. The same seed gives the same figures, in
+// proportion to the picture's size, in every frame; as frames differ in shape
+// the figures shift with each pose, so a creature moving seems to crackle.
+Image Lichtenberg(const Image& src, uint32_t seed, int cr, int cg, int cb, int er, int eg, int eb) {
+	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
+	const bool rgba = src.format == if_rgba32;
+	if (!sixteen && !rgba)
+		return src;
+	const int W = (int)src.width, H = (int)src.height, bpp = rgba ? 4 : 2;
+	auto opaque = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= W || y >= H)
+			return false;
+		const uint8_t* p = src.data.data() + ((size_t)y * W + x) * bpp;
+		if (rgba)
+			return p[3] != 0;
+		uint16_t v;
+		std::memcpy(&v, p, 2);
+		return v != 0;
+	};
+	int n = 0;
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++)
+			n += opaque(x, y);
+	if (n < 30)
+		return src; // (too small to carry a figure)
+	uint32_t st = seed * 2654435761u + 12345u;
+	auto rnd = [&]() {
+		st ^= st << 13, st ^= st >> 17, st ^= st << 5;
+		return (st & 0xffffff) / 16777216.0f;
+	};
+	// how much of the core's colour and of the edge's each pixel takes
+	std::vector<float> core((size_t)W * H, 0.0f), edge((size_t)W * H, 0.0f);
+	auto plot = [&](int x, int y, float a) {
+		if (!opaque(x, y))
+			return;
+		float& c = core[(size_t)y * W + x];
+		c = std::max(c, a);
+		for (int dy = -2; dy <= 2; dy++)
+			for (int dx = -2; dx <= 2; dx++) {
+				const int d2 = dx * dx + dy * dy;
+				if (d2 == 0 || d2 > 5 || !opaque(x + dx, y + dy))
+					continue;
+				float& e = edge[(size_t)(y + dy) * W + (x + dx)];
+				e = std::max(e, a * (d2 <= 2 ? 0.85f : 0.45f));
+			}
+	};
+	auto line = [&](float x0, float y0, float x1, float y1, float a) {
+		const int steps = (int)std::ceil(std::max(std::fabs(x1 - x0), std::fabs(y1 - y0)));
+		for (int i = 0; i <= steps; i++) {
+			const float t = steps ? (float)i / steps : 0;
+			plot((int)std::lround(x0 + (x1 - x0) * t), (int)std::lround(y0 + (y1 - y0) * t), a);
+		}
+	};
+	// each figure a trunk whose branches branch again, finer each time
+	struct Branch {
+		float x, y, angle, length;
+		int depth;
+	};
+	std::vector<Branch> branches;
+	const int count = std::clamp(n / 450, 1, 3);
+	const float size = (float)std::max(W, H);
+	for (int i = 0; i < count; i++)
+		for (int t = 0; t < 60; t++) { // (a start on the picture itself)
+			const float x = rnd() * W, y = rnd() * H;
+			if (opaque((int)x, (int)y)) {
+				branches.push_back({x, y, rnd() * 6.2832f, size * (0.45f + rnd() * 0.2f), 0});
+				break;
+			}
+		}
+	for (size_t i = 0; i < branches.size(); i++) { // (branches are added as it goes)
+		Branch b = branches[i];
+		const float step = 2.2f, a = b.depth == 0 ? 1.0f : b.depth == 1 ? 0.8f : 0.6f;
+		for (float d = 0; d < b.length; d += step) {
+			const float turn = b.angle + (rnd() - 0.5f) * 1.1f;
+			const float nx = b.x + std::cos(turn) * step, ny = b.y + std::sin(turn) * step;
+			line(b.x, b.y, nx, ny, a);
+			b.x = nx, b.y = ny;
+			if (b.x < -2 || b.y < -2 || b.x > W + 2 || b.y > H + 2)
+				break;
+			if (b.depth < 3 && rnd() < 0.28f)
+				branches.push_back({b.x, b.y, b.angle + (rnd() < 0.5f ? -1 : 1) * (0.5f + rnd() * 0.6f), (b.length - d) * 0.55f, b.depth + 1});
+		}
+	}
+	Image out = src;
+	out.data = shared_array<uint8_t>((size_t)W * H * bpp);
+	std::memcpy(out.data.data(), src.data.data(), (size_t)W * H * bpp);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const float c = core[(size_t)y * W + x], e = edge[(size_t)y * W + x];
+			if (c <= 0 && e <= 0)
+				continue;
+			uint8_t* p = out.data.data() + ((size_t)y * W + x) * bpp;
+			float r, g, b;
+			uint16_t v = 0;
+			if (rgba)
+				r = p[0], g = p[1], b = p[2];
+			else {
+				std::memcpy(&v, p, 2);
+				if (src.format == if_rgb565)
+					r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
+				else
+					r = ((v >> 10) & 31) * 255 / 31.f, g = ((v >> 5) & 31) * 255 / 31.f;
+				b = (v & 31) * 255 / 31.f;
+			}
+			r += (er - r) * e, g += (eg - g) * e, b += (eb - b) * e; // the edge
+			r += (cr - r) * c, g += (cg - g) * c, b += (cb - b) * c; // the core
+			if (rgba) {
+				p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b;
+				continue;
+			}
+			const unsigned int R = (unsigned int)r, G = (unsigned int)g, B = (unsigned int)b;
+			v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+			if (v == 0)
+				v = 1 << 5; // opaque black must not turn transparent
+			std::memcpy(p, &v, 2);
+		}
+	return out;
+}
+
 Image Scale(const Image& src, float k) {
 	const int w = std::max(1, (int)std::lround(src.width * k));
 	const int h = std::max(1, (int)std::lround(src.height * k));

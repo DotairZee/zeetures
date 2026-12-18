@@ -392,6 +392,24 @@ std::shared_ptr<creaturesImage> imageManager::speckled(const std::shared_ptr<cre
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::lichtenberg(const std::shared_ptr<creaturesImage>& oldimage, uint32_t seed, Color core, Color edge) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, uint32_t, uint64_t>, Entry> cache;
+	const uint64_t colours = ((uint64_t)core.r << 40) | ((uint64_t)core.g << 32) | ((uint64_t)core.b << 24) | ((uint64_t)edge.r << 16) | ((uint64_t)edge.g << 8) | edge.b;
+	auto key = std::make_tuple(oldimage.get(), seed, colours);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Lichtenberg(oldimage->images[i], seed, core.r, core.g, core.b, edge.r, edge.g, edge.b);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::tint(const std::shared_ptr<creaturesImage>& oldimage,
 	unsigned char r, unsigned char g, unsigned char b,
 	unsigned char rotation, unsigned char swap) {

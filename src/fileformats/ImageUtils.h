@@ -45,6 +45,10 @@ Image Tinge(const Image& image, int r, int g, int b, float amount);
 // dark specks over the opaque parts (a speckled creature: Heredity.h),
 // density 0-1 of 2x2-pixel cells, set by seed and the cell's place
 Image Speckle(const Image& image, float density, uint32_t seed);
+// Lichtenberg figures (branching lightning lines) over its opaque pixels:
+// a core and an edge of the given colours (the glowing look); the same seed,
+// the same figures
+Image Lichtenberg(const Image& image, uint32_t seed, int coreR, int coreG, int coreB, int edgeR, int edgeG, int edgeB);
 // the mean colour of its opaque pixels (added to the sums r, g, b, with
 // their count in n), and each opaque pixel's channels multiplied by kr, kg,
 // kb (a picture recoloured to another's mean colour, shading kept)

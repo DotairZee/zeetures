@@ -968,13 +968,28 @@ void SkeletalCreature::skeletonInit() {
 		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
 			mute(-babyVivid, 0.0f);
 		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
-		// while, glowing (pale and shining) for a night, or Frankenstein's
-		// creature's grey-green pallor. (The gallery's colour tint fills C2
-		// pictures' see-through parts with black; muting and tingeing keep them.)
+		// while, glowing (crackling with lightning) for a night, or
+		// Frankenstein's creature's grey-green pallor. (The gallery's colour
+		// tint fills C2 pictures' see-through parts with black; muting and
+		// tingeing keep them.)
+		// Glowing (owner, 2026-12-18: "the Lichtenberg figures--but in
+		// violet"): violet Lichtenberg figures, the branching lines lightning
+		// leaves on skin, over a slight lift that keeps its own colours, never
+		// on the face (the head, and Creatures Village's ears). It was a pale
+		// gold wash that looked too like the albino colour morph. The figures
+		// are set by its moniker, so each creature has its own.
 		if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
 			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f);
-		else if (look == Lightning::GLOWING)
-			mute(0.25f, 0.55f), tinge(255, 245, 190, 0.35f);
+		else if (look == Lightning::GLOWING) {
+			mute(-0.15f, 0.08f);
+			if (x != 'a' && x != 'o' && x != 'p') {
+				const std::string mon = world.history ? world.history->findMoniker(creature->getGenome()) : std::string();
+				uint32_t seed = 2166136261u; // (FNV-1a of the moniker and the part)
+				for (char ch : mon + x)
+					seed = (seed ^ (uint8_t)ch) * 16777619u;
+				images[i] = world.gallery->lichtenberg(images[i], seed, Color{246, 228, 255, 255}, Color{160, 90, 255, 255});
+			}
+		}
 		else if (look == Lightning::PALLID)
 			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f);
 		// wet (WeatherCreatures.cpp: rain, or water): darker, a little

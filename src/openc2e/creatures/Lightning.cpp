@@ -1735,7 +1735,7 @@ const std::vector<EffectInfo>& catalogue() {
 		{"insight", "Insight", "Every word they had half learned is suddenly understood, and they are left very sleepy.", K::INSTANT, 0},
 		// last a while
 		{"scorched", "Scorched", "Frizzled and sooty from the strike, and their skin smarts a little.", K::TIMED, DURATION[SCORCH]},
-		{"glowing", "Glowing", "Glows pale and bright, and lights the dark round them at night. The light costs them a little more food, keeps those asleep near them from resting well, and draws grendels to them after dark.", K::TIMED, DURATION[GLOW]},
+		{"glowing", "Glowing", "Marked with violet lightning patterns on the body, never the face, and lights the dark round them at night. The light costs them a little more food, keeps those asleep near them from resting well, and draws grendels to them after dark.", K::TIMED, DURATION[GLOW]},
 		{"charged", "Charged", "Full of static: creatures that come close get small shocks, and like them the less for it.", K::TIMED, DURATION[CHARGE]},
 		{"machines", "Machine-mad", "Drawn to machines and anything electric. Near machines they forget to eat and sleep, and it all catches up with them once they are away.", K::TIMED, DURATION[ELECTRO]},
 		{"fast", "Quick-footed", "Walks twice as fast, and gets hungry half as fast again.", K::TIMED, DURATION[FAST]},

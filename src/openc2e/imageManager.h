@@ -50,6 +50,8 @@ class imageManager {
 	std::shared_ptr<creaturesImage> tinged(const std::shared_ptr<creaturesImage>& image, int r, int g, int b, float amount);
 	// dark specks over it (ImageUtils::Speckle), cached
 	std::shared_ptr<creaturesImage> speckled(const std::shared_ptr<creaturesImage>& image, float density, uint32_t seed);
+	// Lichtenberg figures over it (ImageUtils::Lichtenberg), cached
+	std::shared_ptr<creaturesImage> lichtenberg(const std::shared_ptr<creaturesImage>& image, uint32_t seed, Color core, Color edge);
 	// a picture made of the given frames (openc2e: our own art drawn as a
 	// game picture, e.g. thought bubbles' symbols)
 	static std::shared_ptr<creaturesImage> fromFrames(const std::string& name, std::vector<Image> frames);
