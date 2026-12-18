@@ -813,11 +813,6 @@ VERSIONS = [
      "airlocks lose their blue line, and swimmers at its east end float on the water and climb onto the "
      "balcony. Old COBs that end a script part way with ENDM, such as the multi-vendors, work, and EDIT puts "
      "the new object in the hand. Plague Bunni is credited as a playtester."),
-    ("0.84.1", "874b288a",
-     "Fixes. Creatures walking to a place stop when they get there instead of pacing back and forth "
-     "past it, and a creature heading for food no longer turns back at every step between a "
-     "remembered meal and a smell the other way. A drying amphibian's Suffocation reading holds "
-     "steady instead of jumping about."),
     ("0.84.0", "d30b5c4f",
      "Plague Bunni's reports. Full creatures find food unpleasant and leave it for the hungry. Creatures "
      "learn which machines make food, the cheese machine among them, and go back to them when hungry; "
@@ -826,6 +821,11 @@ VERSIONS = [
      "outside the rooms (stuck in the sky) are put back on a floor. The Observation Kit shows "
      "unconscious, and drowning only in the water. Norns walking the seabed no longer seem to pass "
      "through the glass tube's bubble. New achievements: Sea Legs, Ebb and Flow, and Help Yourself."),
+    ("0.84.1", "874b288a",
+     "Fixes. Creatures walking to a place stop when they get there instead of pacing back and forth "
+     "past it, and a creature heading for food no longer turns back at every step between a "
+     "remembered meal and a smell the other way. A drying amphibian's Suffocation reading holds "
+     "steady instead of jumping about."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
