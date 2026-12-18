@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1326 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1327 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 3 commits, 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [0.84.2](#version-0842): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
@@ -204,6 +205,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 17 December 2026
+
+#### Version 0.84.2
+
+[`87bf8ef4`](https://github.com/DotairZee/zeetures/commit/87bf8ef4005d83cda8e9146fc610aa2df09046cd)
+
+## Version 0.84.2
+
+Fixes. The Flood Volcano is flooded the moment a world opens, so the creatures swimming in it stay where they were instead of dropping to its floor while its water appears. A creature's blue tint under water no longer blinks on and off as it walks the seabed or the water's edge.
 
 ### 17 December 2026
 
