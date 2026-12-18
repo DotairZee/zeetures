@@ -4364,6 +4364,34 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	// C2: watchers that build what a world saved with them in place needs,
+	// run once now rather than at their first timer tick: the Flood
+	// Volcano's (2 1 171, volcano-waterlocks.cos) makes the volcano's rooms
+	// water. Left to its tick, 2 s in, the volcano was dry meanwhile: its
+	// water drawn late, and the creatures saved in it fell to its floor
+	// (owner, 2026-12-17).
+	if (version == 2) {
+		static const unsigned short runNow[][3] = {{2, 1, 171}};
+		for (auto& c : runNow) {
+			std::vector<std::shared_ptr<Agent>> found;
+			for (auto& a : world.agents)
+				if (a && !a->isDying() && a->family == c[0] && a->genus == c[1] && a->species == c[2])
+					found.push_back(a);
+			for (auto& a : found) {
+				std::shared_ptr<script> s = a->findScript(9);
+				if (!s)
+					continue;
+				// (as its tick would: what it makes is saved as made in play)
+				try {
+					caosVM vm(a);
+					vm.runEntirely(s);
+				} catch (Exception& e) {
+					fmt::print(stderr, "* Watcher {} {} {} at load failed: {}\n", c[0], c[1], c[2], e.prettyPrint());
+				}
+			}
+		}
+	}
+
 	// C2: the way down to Creatures 1's map, as this world's is (C1Layer.h)
 	if (version == 2)
 		C1Layer::afterAdditions();
