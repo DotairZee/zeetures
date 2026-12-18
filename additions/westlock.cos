@@ -93,7 +93,8 @@ inst new: simp zwrk 1 0 1550 0 setv cls2 2 3 249 setv attr 0 mvto 573 1245 slow
 * 3. The car: its box (48 x 110, bottom at the low point's floor) is where
 *    it picks up. OV00 its state (0 waiting, 1 sea door opening, 2 stepping
 *    in, 3 going down, 4 draining, 5 to the land door, 6 letting out), OV01 a
-*    count of ticks, OV02 set once the sea door has shut behind it.
+*    count of ticks, OV02 set once the sea door has shut behind it, OV03 the
+*    door the hand opened empty (state 10: 1 the sea door, 2 the land door).
 enum 3 2 151 kill targ next
 inst
 new: vhcl zwcr 1 0
@@ -103,7 +104,7 @@ cabn 0 0 48 110
 cabp 1501
 setv attr 16
 bhvr 0 0
-setv ov00 0 setv ov01 0 setv ov02 0
+setv ov00 0 setv ov01 0 setv ov02 0 setv ov03 0
 mvto 604 1245
 tick 1
 slow
@@ -289,12 +290,32 @@ scrp 3 2 151 9
     enum 2 3 247 pose 0 next
     setv ov00 0 setv ov01 0 setv ov02 0
   endi
+  * the hand pressed a door with no creature by it (owner, 2026-12-17:
+  * the doors "just open"): it opens and shuts again, empty (OV03 1 the
+  * sea door, 2 the land door)
+  doif ov00 eq 10
+    doif ov01 eq 1
+      doif ov03 eq 1 enum 2 3 247 snde dor1 anim [2345] next endi
+      doif ov03 eq 2 enum 2 3 248 snde dor1 anim [1234] next endi
+    endi
+    doif ov01 eq 40
+      doif ov03 eq 1 enum 2 3 247 snde dor1 anim [54321] next endi
+      doif ov03 eq 2 enum 2 3 248 snde dor1 anim [3210] next endi
+    endi
+    doif ov01 lt 50 stop endi
+    enum 2 3 247 pose 0 next
+    enum 2 3 248 pose 0 next
+    setv ov00 0 setv ov01 0 setv ov03 0
+  endi
 endm
 
 * The doors: a press, by a creature or the hand, starts a trip if the car
 * is waiting. A creature pressing goes through itself (if it is at the
 * door); the hand's press takes the creature nearest the door's side, if
-* any. (Each enum on its own: NEXT sets TARG back to the door.)
+* any, and with none there the door opens and shuts again, empty. Neither
+* door has a light (owner, 2026-12-17: the sea door's ready/busy lamp was
+* taken off its picture). (Each enum on its own: NEXT sets TARG back to
+* the door.)
 scrp 2 3 247 1
   inst
   * (a creature: itself, at the door; the hand: any creature near it)
@@ -315,7 +336,10 @@ scrp 2 3 247 1
       endi
     endi
   next
-  doif var0 eq 0 stop endi
+  doif var0 eq 0
+    doif var7 eq 0 enum 3 2 151 setv ov00 10 setv ov01 0 setv ov03 1 next endi
+    stop
+  endi
   pose 1
   enum 3 2 151 setv ov00 1 setv ov01 0 next
 endm
@@ -339,7 +363,10 @@ scrp 2 3 248 1
       endi
     endi
   next
-  doif var0 eq 0 stop endi
+  doif var0 eq 0
+    doif var7 eq 0 enum 3 2 151 setv ov00 10 setv ov01 0 setv ov03 2 next endi
+    stop
+  endi
   enum 3 2 151 setv ov00 7 setv ov01 0 next
 endm
 
