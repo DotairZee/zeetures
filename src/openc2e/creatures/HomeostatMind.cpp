@@ -250,6 +250,16 @@ struct Params {
 	float temperature = 0.015f; // softmax base temperature
 	float arousalFocus = 2.0f; // high D lowers temperature
 	float commitment = 0.01f; // bonus for repeating the current choice
+	// Keeping a way on a food walk (2026-12-17): a frog at the top of the
+	// x 2397 lift went west on its food map (a remembered place), then east
+	// on the food smell, eight times over in 300 ticks, each 12-tick walk
+	// weighed afresh and the two a few hundredths apart. A walk the other
+	// way for food (a remembered place, a smell, a search) costs
+	// turnBackCost for turnBackTicks after the last such walk; a planned
+	// route neither pays it nor sets it (it may have to double back to a
+	// lift), nor does a walk once the way it was going is blocked.
+	float turnBackCost = 0.05f;
+	unsigned int turnBackTicks = 36;
 	float distanceCost = 0.00002f; // per pixel to the object
 	int maxEpisodeTicks = 12; // looping actions are evaluated this often
 	// Sleep: the world's sleep script keeps the creature asleep and resting
@@ -990,7 +1000,7 @@ struct Candidate {
 	bool boatCall = false; // pressing a button to call a boat
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
-	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip)
+	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip; a food place: addFoodSeek)
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
@@ -2131,7 +2141,18 @@ class HomeostatMind : public CreatureMind {
 		senseCrowds(p, d, D, candidates);
 		if (candidates.empty())
 			return out;
+		auto foodWalk = [](const Candidate& c) { return c.category < 0 && (c.decision == 10 || c.decision == 11) && (c.food || c.scent || c.forage) && !c.route; };
+		if (foodWalkDir != 0 && p.tick <= foodWalkTick + prm.turnBackTicks && !isBlocked(p, foodWalkDir) && !wallAhead(p, foodWalkDir))
+			for (auto& c : candidates)
+				if (foodWalk(c) && c.decision != foodWalkDir)
+					c.score -= prm.turnBackCost;
 		Candidate choice = pick(candidates, D);
+		if (foodWalk(choice)) {
+			if (foodWalkDir != 0 && choice.decision != foodWalkDir && p.tick <= foodWalkTick + prm.turnBackTicks)
+				MIND_LOG("[homeostat] creature {} t{}: turns back on its food walk\n", p.creatureId, p.tick);
+			foodWalkDir = choice.decision;
+			foodWalkTick = p.tick;
+		}
 		noteChoiceForView(candidates, choice, d, D);
 		// Asleep but not choosing to sleep (an interrupted sleep script, or
 		// a world saved mid-sleep): wake up first, or no other action can run.
@@ -2804,7 +2825,7 @@ class HomeostatMind : public CreatureMind {
 			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
 			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
 			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
-			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger}};
+			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -3357,6 +3378,8 @@ class HomeostatMind : public CreatureMind {
 	unsigned int exploreFloorSince = 0; // since when
 	float pendingCuriosity = 0; // MindOutput::curiositySatisfied, for the next tick
 	unsigned int starveLeaveTick = 0; // the latest try at leaving for food (see starveLeaveHunger)
+	int foodWalkDir = 0; // the way of the latest walk for food (10 west, 11 east; see turnBackCost)
+	unsigned int foodWalkTick = 0;
 	float starveLeaveX = 0, starveLeaveY = 0;
 
 	// East-west distances the short way round a wrapping world (C2's joins
@@ -4389,6 +4412,11 @@ class HomeostatMind : public CreatureMind {
 				Candidate c{-1, decision, std::fabs(dxTo(p, bestSame->x)), wantSame, 0, wantSame};
 				c.chain = true;
 				c.food = true;
+				// (the walk ends at the place, not past it: a norn walked past
+				// its food place at x 4200 and back, 650 px a walk, nine times
+				// in 200 ticks, never arriving, so the empty place never lost
+				// its confidence; 2026-12-17)
+				c.stopX = bestSame->x;
 				out.push_back(c);
 				return;
 			}
@@ -4513,6 +4541,7 @@ class HomeostatMind : public CreatureMind {
 				int decision = dxTo(p, lift->x) < 0 ? 10 : 11;
 				if (!((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))) {
 					Candidate c{-1, decision, std::fabs(dxTo(p, lift->x)), want * 0.7f, 0, want * 0.7f};
+					c.stopX = lift->x;
 					c.seekCategory = prm.liftCategory;
 					c.food = true;
 					c.place = "leave:Hunger";
@@ -4556,6 +4585,7 @@ class HomeostatMind : public CreatureMind {
 		if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))
 			return;
 		Candidate c{-1, decision, std::fabs(dx), want * 0.8f, 0, want * 0.8f};
+		c.stopX = tx;
 		c.seekCategory = prm.teleporterCategory;
 		c.food = true;
 		c.place = "leave:Hunger";
@@ -5696,6 +5726,10 @@ class HomeostatMind : public CreatureMind {
 			Candidate c{-1, decision, std::fabs(dx), want, 0, 0};
 			c.score = want / (1.0f + std::fabs(dx) / (prm.travelHalf * (1.0f + prm.hungerPatience * need * need)));
 			c.chain = true;
+			// (it ends there, not past it: a creature in pain walked to and fro
+			// past its favourite place at x 2350, 2137 to 2578, for 100 ticks;
+			// 2026-12-17)
+			c.stopX = x;
 			out.push_back(c);
 		} else
 			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out, x);
@@ -6145,6 +6179,7 @@ class HomeostatMind : public CreatureMind {
 						Candidate c{-1, decision, std::fabs(dx), w, 0, 0};
 						c.score = w / (1.0f + std::fabs(dx) / prm.travelHalf);
 						c.chain = true;
+						c.stopX = frontier->x;
 						out.push_back(c);
 					}
 				} else if (liftAtHand(p, frontier)) {
@@ -6271,6 +6306,7 @@ class HomeostatMind : public CreatureMind {
 			Candidate c{-1, decision, std::fabs(dx), want, 0, 0};
 			c.score = want - prm.seekDistanceCost * std::fabs(dx);
 			c.seekCategory = category;
+			c.stopX = place.x;
 			out.push_back(c);
 		}
 		for (int category : forget) {
