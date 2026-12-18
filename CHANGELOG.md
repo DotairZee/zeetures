@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1329 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1330 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 3 commits, 17 December 2026
+- [Unreleased](#unreleased): 4 commits, 17 December 2026
 - [0.84.2](#version-0842): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
@@ -207,6 +207,40 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Health Kit: a Body tab (walking pace, size, breeds); Skipped a Generation
+
+[`b3030bc8`](https://github.com/DotairZee/zeetures/commit/b3030bc84864220c6d4c16d2872591af0ddf4f1b)
+
+From a playtester's question (where it shows that a creature is bigger or
+faster, from the Cryolab or naturally), the owner asked for a Body tab in
+the Health Kit, kept compact:
+- Walking pace: a bar against the usual pace (a mark at 100%, up to
+  300%), then what changes it on one line: age, Energy, Quick-footed,
+  Dazed or Giant, a daze or the brain's age, and the weather.
+  SkeletalCreature::paceNow() is the walk's own sum (walkSteps now walks
+  at paceNow().total()), so the tab and the walk agree.
+- Size: how much bigger or smaller it is drawn than the average of its
+  kind at its life stage in the world (those changed by Giant or Tiny left
+  out), with Giant's or Tiny's share. SkeletalCreature::drawnSize(): its
+  body's and head's pictures' average frame size by their growth scale,
+  whatever its pose.
+- Breeds: the breed each part is drawn from (its appearance genes), named
+  as the Breeder's Kit names them, grouped ("Pixie (Norn j): head, arms");
+  no pictures.
+The traits themselves stay in the kit's yellow line above the tabs.
+
+Achievement "Skipped a Generation" (Kits, 4 stars): a baby hatches
+showing a recessive trait that neither parent shows (Experiments::hatched
+checks the parents at hatching).
+
+Checked: screenshots of the tab for 4XLZ with Quick-footed, Giant and a
+recessive Tiny (188% pace; 77% bigger than the 5 other adolescent norns,
+Giant's +30% of it; three breeds) and for an ordinary adult (108%, Energy
++8%; average for adult norns). Four carrier pairs bred with
+"experiment carry ... fast forever", "conceive" and "lay": four babies
+hatched showing Quick-footed and the achievement was earned. Unit tests:
+152 pass.
 
 #### Carried traits called recessive: "Carries recessive Giant trait"
 
