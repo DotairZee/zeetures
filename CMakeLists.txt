@@ -433,6 +433,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
 	src/openc2e/SoundManager.cpp
+	src/openc2e/SoundReport.cpp
 	src/openc2e/Vehicle.cpp
 	src/openc2e/VoiceData.cpp
 	src/openc2e/World.cpp

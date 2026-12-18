@@ -2,6 +2,8 @@
 
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "SoundReport.h"
+#include "World.h"
 #include "common/devenv.h"
 
 #include <SDL3/SDL_filesystem.h>
@@ -185,6 +187,41 @@ std::string urlEncode(const std::string& s) {
 	return o;
 }
 
+// ---- the sound report ----
+
+bool s_soundOpen = false;
+std::string s_soundMade, s_soundError;
+
+bool makeSoundReport() {
+	s_soundError.clear();
+	std::time_t now = std::time(nullptr);
+	char date[32];
+	std::strftime(date, sizeof date, "%Y-%m-%d %H%M", std::localtime(&now));
+	fs::path out = reportFolder() / fmt::format("Zeetures sound report {}.txt", date);
+	std::string text = SoundReport::text(systemText());
+	std::ofstream f(out, std::ios::binary);
+	f << text;
+	if (!f) {
+		s_soundError = "Couldn't write " + out.string();
+		return false;
+	}
+	s_soundMade = out.string();
+	fmt::print("* Sound report: {}\n", s_soundMade);
+	return true;
+}
+
+void openSoundIssuePage() {
+	std::string name = s_soundMade.empty() ? std::string("the report") : fs::path(s_soundMade).filename().string();
+	std::string body = fmt::format(
+		"**Which sounds don't you hear?** (the sea, machines, creatures, ...)\n\n\n\n"
+		"**Speakers or headphones?** And if you know it, what your computer's sound settings call them (stereo, 5.1, 7.1 ...):\n\n\n\n"
+		"**The report:** drag \"{}\" from your Desktop into this box.\n\n"
+		"({})\n",
+		name, systemText());
+	std::string url = fmt::format("{}?title={}&body={}", kIssuePage, urlEncode("Sound: "), urlEncode(body));
+	SDL_OpenURL(url.c_str());
+}
+
 void openIssuePage() {
 	std::string name = s_made.empty() ? std::string("the report") : fs::path(s_made).filename().string();
 	std::string body = fmt::format(
@@ -197,6 +234,59 @@ void openIssuePage() {
 }
 
 } // namespace
+
+void OpenSoundReport() {
+	s_soundOpen = true;
+	s_soundMade.clear();
+	s_soundError.clear();
+}
+
+void DrawSoundReport() {
+	// developer aid: OPENC2E_TEST_SOUND_REPORT=TICKS makes a report once
+	// the world has run that many ticks (and opens the window)
+	static long testAt = devenv("OPENC2E_TEST_SOUND_REPORT") ? std::atol(devenv("OPENC2E_TEST_SOUND_REPORT")) : -1;
+	if (testAt >= 0 && world.worldtickcount >= (unsigned long)testAt) {
+		testAt = -1;
+		OpenSoundReport();
+		makeSoundReport();
+	}
+	if (!s_soundOpen)
+		return;
+	ImGui::SetNextWindowSizeConstraints(ImVec2(420, 0), ImVec2(620, FLT_MAX));
+	if (!ImGui::Begin("Sound Report", &s_soundOpen, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
+		ImGui::End();
+		return;
+	}
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 34);
+	ImGui::TextUnformatted("If you don't hear some of the world's sounds, this report helps the people who make Zeetures find out why.");
+	ImGui::Spacing();
+	ImGui::TextUnformatted("1. Play for a while where the sounds are missing, then make the report: a text file on your Desktop.");
+	ImGui::TextUnformatted("2. Open the report page (on GitHub, which needs a free account), say which sounds you don't hear, and drag the file into the box.");
+	ImGui::Spacing();
+	ImGui::SeparatorText("What goes in it");
+	ImGui::BulletText("your sound device and its speaker setup (stereo, 5.1 ...)");
+	ImGui::BulletText("your sound settings and the size of the view");
+	ImGui::BulletText("the last few hundred sounds the world asked for, and whether each played");
+	ImGui::TextDisabled("It names the game's sound files and your sound devices; nothing else, and nothing is sent until you send it.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	if (ImGui::Button("Make the report"))
+		makeSoundReport();
+	ImGui::SameLine();
+	if (ImGui::Button("Open the report page"))
+		openSoundIssuePage();
+	if (!s_soundMade.empty()) {
+		ImGui::Text("Made: %s", fs::path(s_soundMade).filename().string().c_str());
+		ImGui::SameLine();
+		if (ImGui::SmallButton("Show it")) {
+			std::string folder = "file://" + fs::path(s_soundMade).parent_path().string();
+			SDL_OpenURL(folder.c_str());
+		}
+	}
+	if (!s_soundError.empty())
+		ImGui::TextColored(ImVec4(0.8f, 0.2f, 0.2f, 1.0f), "%s", s_soundError.c_str());
+	ImGui::End();
+}
 
 void OpenCrashReport() {
 	s_open = true;

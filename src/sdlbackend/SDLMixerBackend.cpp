@@ -220,15 +220,47 @@ void SDLMixerBackend::audio_channel_set_volume(AudioChannel source, float v) {
 
 static void audio_channel_set_pan(AudioChannel source, float pan) {
 	audio_channel_to_track(source, [&](auto* track) {
-		// assumes mono audio that has been duplicated to two channels
-		// (not always true, there are a few game WAV files that are stereo. but
-		// we can't handle panning true stereo without writing our own logic.)
-		MIX_Point3D position;
-		position.x = SDL_clamp(pan, -1, 1);
-		position.y = 0;
-		position.z = 0;
-		MIX_SetTrack3DPosition(track, &position);
+		// Front left and right only, by gains (owner, 2026-12-18: Bunni
+		// heard few of the world's sounds). MIX_SetTrack3DPosition(x = pan,
+		// 0, 0) put the sound level with the listener's ears, so any pan
+		// at all was fully to one side: hard left or right in stereo, and
+		// on a device set up as 5.1 or 7.1, the side or rear speakers,
+		// which many players don't have. Now the far side keeps a quarter
+		// even at a full pan (a screen's width away, where it has faded
+		// out anyway); at the screen's edge, pan 0.5, it keeps 62%.
+		const float p = SDL_clamp(pan, -1.0f, 1.0f);
+		MIX_StereoGains gains;
+		gains.left = p > 0 ? 1.0f - 0.75f * p : 1.0f;
+		gains.right = p < 0 ? 1.0f + 0.75f * p : 1.0f;
+		MIX_SetTrackStereo(track, &gains);
 	});
+}
+
+std::string SDLMixerBackend::describe() {
+	std::string out = fmt::format("driver {}", SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "(none)");
+	SDL_AudioSpec mixer;
+	if (s_mixer && MIX_GetMixerFormat(s_mixer.get(), &mixer))
+		out += fmt::format("; mixing {} channels at {} Hz ({})", mixer.channels, mixer.freq, sdl_audioformat_to_string(mixer.format));
+	else
+		out += "; no mixer";
+	SDL_AudioSpec dev;
+	int frames = 0;
+	if (SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &dev, &frames))
+		out += fmt::format("; the default output: {} channels{} at {} Hz, {} frames a buffer", dev.channels,
+			dev.channels == 6 ? " (5.1)" : dev.channels == 8 ? " (7.1)" : dev.channels == 4 ? " (quad)" : dev.channels == 2 ? " (stereo)" : dev.channels == 1 ? " (mono)" : "", dev.freq, frames);
+	int n = 0;
+	if (SDL_AudioDeviceID* ids = SDL_GetAudioPlaybackDevices(&n)) {
+		out += fmt::format("\nplayback devices ({}):", n);
+		for (int i = 0; i < n; i++) {
+			const char* name = SDL_GetAudioDeviceName(ids[i]);
+			SDL_AudioSpec spec;
+			int f = 0;
+			std::string ch = SDL_GetAudioDeviceFormat(ids[i], &spec, &f) ? fmt::format(", {} channels", spec.channels) : "";
+			out += fmt::format("\n  {}{}", name ? name : "(unnamed)", ch);
+		}
+		SDL_free(ids);
+	}
+	return out;
 }
 
 void SDLMixerBackend::audio_channel_set_pan(AudioChannel source, float pan) {

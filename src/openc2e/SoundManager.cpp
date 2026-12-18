@@ -147,6 +147,7 @@ void SoundManager::updateVolume(SoundData& s) {
 			// TODO: Does this sound right?
 			float pan = clamp(distx / screen_width, -1, 1);
 			get_audio_backend()->audio_channel_set_pan(s.handle, pan);
+			s.lastPan = pan;
 		} else if (!room) {
 			// TODO: think about volume when positioning outside-metaroom agents
 			volume = 0;
@@ -164,6 +165,15 @@ void SoundManager::updateVolume(SoundData& s) {
 	}
 
 	get_audio_backend()->audio_channel_set_volume(s.handle, volume);
+	s.lastVolume = volume;
+}
+
+bool SoundManager::levelsOf(Sound s, float& volume, float& pan) {
+	SoundData* d = getSoundData(s);
+	if (!d)
+		return false;
+	volume = d->lastVolume, pan = d->lastPan;
+	return true;
 }
 
 void SoundManager::updateVolumes() {

@@ -33,6 +33,8 @@ class SoundManager {
 	// world's other sounds (isMuted/setMuted)
 	bool areVoicesMutedByPlayer() const { return voices_muted; }
 	void setVoicesMutedByPlayer(bool muted);
+	// a sound's volume and pan as last set (Help > Sound Report)
+	bool levelsOf(Sound s, float& volume, float& pan);
 
   private:
 	friend class Sound;
@@ -53,6 +55,7 @@ class SoundManager {
 		float y = 0;
 		float width = 0;
 		float height = 0;
+		float lastVolume = -1, lastPan = 0; // (as last set: SoundReport)
 
 		std::chrono::time_point<std::chrono::steady_clock> fade_start{};
 		fmilliseconds fade_length{};

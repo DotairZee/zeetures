@@ -28,6 +28,7 @@
 #include "World.h"
 #include "caosScript.h"
 #include "caosVM.h"
+#include "SoundReport.h"
 #include "common/Random.h"
 #include "common/devenv.h"
 #include "common/throw_ifnot.h"
@@ -93,11 +94,15 @@ void c_SNDE(caosVM* vm) {
 	VM_PARAM_STRING(filename)
 
 	valid_agent(vm->targ);
-	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ))
+	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ)) {
+		SoundReport::note(filename, SoundReport::Outcome::OFF_SCREEN, "SNDE");
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
+	}
 	float pitch;
-	if (!coughHeard(vm->targ, pitch))
+	if (!coughHeard(vm->targ, pitch)) {
+		SoundReport::note(filename, SoundReport::Outcome::NOT_HEARD, "SNDE");
 		return;
+	}
 	vm->targ->playAudio(filename, false, false, pitch);
 }
 
@@ -121,8 +126,10 @@ void c_SNDC(caosVM* vm) {
 	VM_PARAM_STRING(filename)
 
 	valid_agent(vm->targ);
-	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ))
+	if (engine.camera->getMetaRoom() != world.map->metaRoomAt(vm->targ->x, vm->targ->y) || !agentOnCamera(vm->targ)) {
+		SoundReport::note(filename, SoundReport::Outcome::OFF_SCREEN, "SNDC");
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
+	}
 	vm->targ->playAudio(filename, true, false);
 }
 

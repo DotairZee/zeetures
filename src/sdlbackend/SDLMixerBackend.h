@@ -50,6 +50,7 @@ class SDLMixerBackend : public AudioBackend {
 
 	void audio_channel_set_volume(AudioChannel, float);
 	void audio_channel_set_pan(AudioChannel, float pan);
+	std::string describe() override;
 	void audio_channel_fade_out(AudioChannel, int32_t milliseconds);
 	AudioState audio_channel_get_state(AudioChannel);
 	void audio_channel_stop(AudioChannel);

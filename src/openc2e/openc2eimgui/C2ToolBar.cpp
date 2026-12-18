@@ -811,6 +811,10 @@ static bool s_set_aside_was_paused = false;
 			OpenCrashReport();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Zips the crash file and logs onto your Desktop\nfor you to send on the report page.");
+		if (ImGui::MenuItem("Sound Report..."))
+			OpenSoundReport();
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Missing sounds? Writes what the world asked to play,\nand your sound device, to a file on your Desktop\nfor you to send on the report page.");
 		if (ImGui::MenuItem(FORK_NAME " on GitHub"))
 			SDL_OpenURL(FORK_WEB);
 		if (ImGui::MenuItem("openC2e on the Web"))
@@ -931,6 +935,7 @@ static bool s_set_aside_was_paused = false;
 
 	DrawPreferences();
 	DrawCrashReport();
+	DrawSoundReport();
 
 	// Save World As: a new world folder from the same starting world file,
 	// with the current state saved into it; the session continues there

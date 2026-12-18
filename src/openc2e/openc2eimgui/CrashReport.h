@@ -6,4 +6,8 @@
 namespace Openc2eImgui {
 void OpenCrashReport();
 void DrawCrashReport();
+// Help > Sound Report (owner, 2026-12-18): SoundReport.h's text written to
+// a file on the Desktop, and the issue page opened, as above
+void OpenSoundReport();
+void DrawSoundReport();
 } // namespace Openc2eImgui

@@ -21,6 +21,7 @@
 #include "common/devenv.h"
 #include <set>
 #include "Agent.h"
+#include "SoundReport.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/SkeletalCreature.h"
@@ -664,6 +665,9 @@ void Agent::playAudio(std::string filename, bool controlled, bool loop, float pi
 
 	sound.stop();
 	sound = soundmanager.playSound(filename, loop, pitch);
+	const char* by = controlled ? (loop ? "SNDL" : "SNDC") : "SNDE";
+	if (!sound)
+		SoundReport::note(filename, noAudioDevice() ? SoundReport::Outcome::NO_DEVICE : SoundReport::Outcome::MISSING, by);
 	if (!sound && !noAudioDevice()) {
 		// (once per sound: C2's own toy 2 13 2 asks for drp1, which the game
 		// never shipped, each time it lands; real C2 says nothing)
@@ -672,6 +676,11 @@ void Agent::playAudio(std::string filename, bool controlled, bool loop, float pi
 			unhandledException(fmt::format("Couldn't play sound '{}' (not reported again)", filename), false);
 	}
 	updateAudio(sound);
+	if (sound) {
+		float volume = -1, pan = 0;
+		soundmanager.levelsOf(sound, volume, pan);
+		SoundReport::note(filename, SoundReport::Outcome::PLAYED, by, volume, pan);
+	}
 	if (!controlled) {
 		sound = {};
 	}
