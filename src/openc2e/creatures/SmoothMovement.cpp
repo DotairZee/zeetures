@@ -635,7 +635,7 @@ bool SkeletalCreature::drawnNeck(float& nx, float& ny) const {
 
 // Draws it between two poses; false when it is not (or not gliding), to be
 // drawn in its pose.
-bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yoffset, bool wet, float lineY) {
+bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yoffset, bool wet) {
 	glideSettle(); // (a pose a script set this tick)
 	if (swim.on)
 		return false;
@@ -715,11 +715,11 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 			frame += ((eyesclosed || blinkticks > 0) ? 10 : 0) + facialexpression * 20;
 		const int step = (int)std::lround(turn / STEP);
 		if (step == 0) {
-			drawPartInWater(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet, lineY);
+			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
 			continue;
 		}
 		Turned& t = turned(images[i], frame, cx, cy, step);
-		drawPartInWater(renderer, t.image, 0, sx - t.radius, sy - t.radius, RenderOptions{}, wet, lineY);
+		drawPart(renderer, t.image, 0, sx - t.radius, sy - t.radius, RenderOptions{}, wet);
 	}
 	return true;
 }

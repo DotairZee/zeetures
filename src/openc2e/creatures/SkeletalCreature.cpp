@@ -1057,23 +1057,15 @@ std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr
 	return s;
 }
 
-void SkeletalCreature::drawPartInWater(RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const RenderOptions& opts, bool wet, float lineY) {
-	const float pw = (float)image->width(frame), ph = (float)image->height(frame);
-	if (!wet || py + ph <= lineY) {
+void SkeletalCreature::drawPart(RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const RenderOptions& opts, bool wet) {
+	if (!wet) {
 		renderer->renderCreaturesImage(image, frame, px, py, opts);
 		return;
 	}
-	RenderOptions under = opts;
-	underWaterTint((py + ph / 2 - lineY) / 300.0f, under, tintShown);
-	if (py >= lineY)
-		renderer->renderCreaturesImage(image, frame, px, py, under);
-	else { // (across the surface: above it as it is, below it tinted)
-		renderer->setClip(Rect2f(px - 2, py - 2, pw + 4, lineY - (py - 2)));
-		renderer->renderCreaturesImage(image, frame, px, py, opts);
-		renderer->setClip(Rect2f(px - 2, lineY, pw + 4, py + ph + 2 - lineY));
-		renderer->renderCreaturesImage(image, frame, px, py, under);
-		renderer->setClip(Rect2f{});
-	}
+	constexpr float SOAKED = 0.45f; // (of the full underwater colour)
+	RenderOptions soaked = opts;
+	underWaterTint(0.0f, soaked, tintShown * SOAKED);
+	renderer->renderCreaturesImage(image, frame, px, py, soaked);
 }
 
 void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) {
@@ -1100,23 +1092,21 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	} unclip{renderer, Experiments::cabinetClip(this, d0, d1, d2, d3)};
 	if (unclip.on)
 		renderer->setClip(Rect2f(xoffset + d0 - (int)x, yoffset + d1 - (int)y, d2 - d0, d3 - d1));
-	// (under water: drawn with its tint below the surface)
-	const bool wet = engine.version == 2 && tintLine >= 0 && tintShown > 0 && !unclip.on && !displaycore;
-	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet, tintLine + (float)(yoffset - (int)y)))
+	// (soaked from a swim: tinted all over until dry)
+	const bool wet = engine.version == 2 && tintedAllOver() && !unclip.on && !displaycore;
+	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
-	// in water: its ripples (behind it) and drops (in front), and its parts
-	// below the surface drawn bluer and darker, the deeper the more, cut
-	// at the surface line (Swimming.cpp); a swimmer is drawn gliding
-	// between ticks (swimGlide). (fxX, fxY: where the world's 0, 0 is drawn.)
+	// in water: its ripples (behind it) and drops (in front) (Swimming.cpp);
+	// a swimmer is drawn gliding between ticks (swimGlide). (fxX, fxY: where
+	// the world's 0, 0 is drawn.)
 	const float fxX = (float)xoffset - (int)x, fxY = (float)yoffset - (int)y;
 	if (int gx, gy; !displaycore && swimGlide(gx, gy))
 		xoffset += gx, yoffset += gy;
 	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
 	if (fx)
 		renderSwimFx(renderer, fxX, fxY, false);
-	const float lineY = tintLine + fxY; // (the surface, where it is drawn)
 
 	unsigned int orderbuf[17];
 	const unsigned int* order = drawOrder(orderbuf);
@@ -1149,7 +1139,7 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
 		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
-		drawPartInWater(renderer, images[i], ourpose, px, py, render_opts, wet, lineY);
+		drawPart(renderer, images[i], ourpose, px, py, render_opts, wet);
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
@@ -2381,18 +2371,23 @@ void SkeletalCreature::physicsTick() {
 		lastHeldTick = world.tickcount;
 	{
 		const float before = waterLine;
-		updateWaterLine(); // (drawn bluer under the surface: Swimming.cpp)
+		updateWaterLine(); // (where the surface is: Swimming.cpp)
 		watchWaterLine(before);
-		// (in over 4 ticks, out over 7: a step out and back in again within
-		// a few ticks only dims it a little)
-		constexpr float TINT_IN = 0.25f, TINT_OUT = 0.15f;
-		if (waterLine >= 0) {
-			tintLine = waterLine;
-			tintShown = std::min(1.0f, tintShown + TINT_IN);
-		} else if ((tintShown = std::max(0.0f, tintShown - TINT_OUT)) <= 0.0f)
-			tintLine = -1;
-		if (carriedby || invehicle)
-			tintShown = 0, tintLine = -1;
+		// the soaked tint: on from swimming or going under (not riding or
+		// carried, as in the submarine), in over 4 ticks; out of the water
+		// it follows Weather's wetness (wet for about 30 seconds, then dry
+		// about 90 seconds later), carried or riding too
+		constexpr float TINT_IN = 0.25f;
+		const bool under = engine.version == 2 && !carriedby && !invehicle && waterLine >= 0 && (swim.on || y >= waterLine);
+		if (under)
+			soakTint = true;
+		if (soakTint) {
+			const float w = under ? 1.0f : Weather::wetness(this);
+			tintShown = std::min(w, tintShown + TINT_IN);
+			if (w <= 0.0f)
+				soakTint = false, tintShown = 0;
+		} else
+			tintShown = 0;
 	}
 	if (carriedby)
 		lastCarriedTick = world.tickcount;

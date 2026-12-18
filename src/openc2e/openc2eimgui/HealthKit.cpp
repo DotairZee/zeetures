@@ -547,8 +547,8 @@ static void BodyPage() {
 		// anything that changes the appearance of the creature")
 		if (auto* sc = dynamic_cast<SkeletalCreature*>(a)) {
 			std::vector<std::string> looks = sc->looksDrawn();
-			if (sc->tintedUnderwater())
-				looks.push_back("Blue-green under the water");
+			if (sc->tintedAllOver())
+				looks.push_back("Blue-green from swimming, fading as they dry");
 			if (!looks.empty()) {
 				ImGui::TextWrapped("Also changing how they look:");
 				for (auto& l : looks)

@@ -132,14 +132,13 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void attachmentBetween(int part, int id, float p, float& ox, float& oy) const;
 	float turnBetween(int part, float p, int& frame) const;
 	bool drawnSkeleton(float poses[14], float jx[14], float jy[14], float& bx, float& by) const;
-	// wet: drawn with the underwater tint below lineY (the surface, where it
-	// is drawn), as render's own drawing is (drawPartInWater)
-	bool renderGliding(class RenderTarget* renderer, int xoffset, int yoffset, bool wet, float lineY);
-	// one part's picture, tinted below the surface when wet (above it as it
-	// is; one across it, clipped in two). Both ways of drawing a creature
-	// use it: drawn without it, a creature on the seabed lost its tint
-	// whenever smooth movement eased a pose change (Caitlin, 2026-12-18).
-	void drawPartInWater(class RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const struct RenderOptions& opts, bool wet, float lineY);
+	// wet: drawn with the soaked tint, as render's own drawing is (drawPart)
+	bool renderGliding(class RenderTarget* renderer, int xoffset, int yoffset, bool wet);
+	// one part's picture, with the soaked tint when wet. Both ways of
+	// drawing a creature use it: drawn without it, a creature under water
+	// lost its tint whenever smooth movement eased a pose change (Caitlin,
+	// 2026-12-18).
+	void drawPart(class RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const struct RenderOptions& opts, bool wet);
 
 	std::string dataString(unsigned int _stage, bool sprite, unsigned int dataspecies, unsigned int databreed);
 
@@ -372,10 +371,15 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// not in water), worked out each tick; how far it is drawn from where it
 	// is, gliding between ticks while it swims; and its ripples and splashes
 	float waterLine = -1;
-	// the tint as drawn: eased in and out over a few ticks (tintShown 0-1),
-	// at the last water line found (tintLine), so a creature stepping in
-	// and out of the shallows at the water's edge fades rather than blinks
-	float tintShown = 0, tintLine = -1;
+	// the soaked tint: a light blue-green all over, from swimming or going
+	// under until dry again (soakTint), eased in over a few ticks and, out
+	// of the water, fading with Weather's wetness (tintShown 0-1). It was
+	// drawn below the surface line only, whose changes made a creature
+	// flash; owner, 2026-12-18: "there's no reason for creatures to have
+	// some body parts "wet" (i.e., tinted) vs. others not", and of four
+	// looks tried, a lighter blue-green all over.
+	float tintShown = 0;
+	bool soakTint = false;
 	void updateWaterLine();
 	void watchWaterLine(float before); // (OPENC2E_WATCH_TINT)
 	bool swimGlide(int& gx, int& gy) const;
@@ -475,10 +479,10 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// appearance of the creature"): for the player, "Soaked: darker until
 	// they dry". Read from what was drawn, not from the state, so a look
 	// left on by mistake shows here too. The inherited colour morphs are
-	// listed apart (Heredity::shownNames), and the blue-green under water
-	// is drawn as it swims (tintedUnderwater).
+	// listed apart (Heredity::shownNames), and the soaked tint is drawn as
+	// it goes (tintedAllOver).
 	const std::vector<std::string>& looksDrawn() const { return drawnLooks; }
-	bool tintedUnderwater() const { return tintShown > 0 && tintLine >= 0; }
+	bool tintedAllOver() const { return tintShown > 0 && soakTint; }
 	// the push hand: slide along the ground for a few ticks (dir 1 east,
 	// -1 west), fast at first, easing off; walls and floors as for walking
 	void shove(int dir) {
