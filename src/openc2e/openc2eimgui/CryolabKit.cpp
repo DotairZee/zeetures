@@ -309,7 +309,7 @@ void drawHowLong() {
 	ImGui::SameLine();
 	ImGui::Checkbox("Pass down to their young", &s_inherit);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Their babies may be born with it too: one baby in three from each parent who has it. One in six carries it unseen:\nit does nothing to them, but they pass it on at the same odds, so it can skip a generation. Babies bred, spliced,\nor laid alone; one remade by the Metamorph keeps what they had.");
+		ImGuiUtils::SetTooltip("Their babies may be born with it too: one baby in three from each parent who has it. One in six carries it as a recessive trait:\nit does nothing to them, but they pass it on at the same odds, so it can skip a generation. Babies bred, spliced,\nor laid alone; one remade by the Metamorph keeps what they had.");
 }
 
 // a recipe: what it does, its options, how long, and its rules
@@ -577,7 +577,7 @@ void drawInForce(Agent* who, bool canChange) {
 		std::string list;
 		for (auto& c : carried)
 			list += (list.empty() ? "" : ", ") + c.name + " (" + leftWords(c.ticksLeft) + ")";
-		ImGui::TextDisabled("Carried unseen: %s. It does nothing to them, but their young may have it.", list.c_str());
+		ImGui::TextDisabled("Carries recessive traits: %s. They do nothing to them, but their young may have them.", list.c_str());
 		ImGui::PopTextWrapPos();
 	}
 }

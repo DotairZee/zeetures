@@ -399,10 +399,12 @@ void DrawHealthKit() {
 			std::string title = Experiments::recipeTitle(r.key, r.options);
 			about.push_back("A Cryolab recipe: " + title + (r.inherit ? ", passed down" : "") + ". " + (rec ? rec->about : std::string()));
 		}
-		// what it carries unseen, passed down by chance (Experiments.h)
+		// what it carries unseen, passed down by chance (Experiments.h),
+		// called a recessive trait (owner, 2026-12-17: "Carries recessive
+		// Giant trait.")
 		for (auto& c : Experiments::carriedBy(a)) {
-			names.push_back("Carries " + c.name + " unseen");
-			about.push_back("Passed down from their line, but it does nothing to them. Each of their babies has a one-in-three chance to show it, and a one-in-six chance to carry it unseen in turn.");
+			names.push_back("Carries recessive " + c.name + " trait");
+			about.push_back("A recessive trait passed down from their line: it does nothing to them. Each of their babies has a one-in-three chance to show it, and a one-in-six chance to carry it as a recessive trait in turn.");
 		}
 		// being turned by another's Assimilation (Assimilation.h)
 		if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature()) {

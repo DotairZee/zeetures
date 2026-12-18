@@ -1714,7 +1714,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	if (!names.empty())
 		chronicle(mon, "Hatched with what their line passes down: " + names);
 	if (!unseen.empty())
-		chronicle(mon, "Hatched carrying, unseen, what their line passes down: " + unseen + ". It does nothing to them, but their young may have it");
+		chronicle(mon, "Hatched carrying recessive traits from their line: " + unseen + ". They do nothing to them, but their young may have them");
 }
 
 std::string carriedName(const std::string& key, const std::string& options) {
