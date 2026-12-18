@@ -927,8 +927,8 @@ void SkeletalCreature::skeletonInit() {
 				else
 					mute(st.a, st.b);
 			}
-			if (look.speckle > 0)
-				images[i] = world.gallery->speckled(images[i], look.speckle, look.seed + (uint32_t)x);
+			if (look.rosettes > 0)
+				images[i] = world.gallery->rosetted(images[i], look.rosettes, look.seed + (uint32_t)x);
 		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))

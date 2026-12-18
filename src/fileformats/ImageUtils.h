@@ -42,9 +42,9 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
-// dark specks over the opaque parts (a speckled creature: Heredity.h),
-// density 0-1 of 2x2-pixel cells, set by seed and the cell's place
-Image Speckle(const Image& image, float density, uint32_t seed);
+// the speckled morph's jaguar print over the opaque parts (Heredity.h): dark
+// rings round rust-brown middles, opacity 0-1, the same for the same seed
+Image Rosettes(const Image& image, float opacity, uint32_t seed);
 // Lichtenberg figures (branching lightning lines) over its opaque pixels:
 // a core and an edge of the given colours (the glowing look); the same seed,
 // the same figures

@@ -310,43 +310,100 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	return out;
 }
 
-Image Speckle(const Image& src, float density, uint32_t seed) {
+// The speckled morph's jaguar print (owner, 2026-12-18, from a picture of
+// one): thick, uneven dark rings open on one side (C and horseshoe shapes,
+// some broken in two) round a rust-brown middle that shows through the gap,
+// with a few solid blobs between, over the picture's opaque pixels only.
+// The rust is shaded by the picture's own light and dark, so the print
+// follows its modelling. opacity (0-1) is how strongly both cover its own
+// colours. The same seed gives the same print, in place, in every frame.
+Image Rosettes(const Image& src, float opacity, uint32_t seed) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;
-	if ((!sixteen && !rgba) || density <= 0)
+	if ((!sixteen && !rgba) || opacity <= 0)
 		return src;
-	Image out = src;
-	const int bpp = rgba ? 4 : 2;
-	const size_t n = (size_t)src.width * src.height;
-	out.data = shared_array<uint8_t>(n * bpp);
-	std::memcpy(out.data.data(), src.data.data(), n * bpp);
-	const uint32_t cut = (uint32_t)(density * 65536.0f);
-	for (int y = 0; y < (int)src.height; y++)
-		for (int x = 0; x < (int)src.width; x++) {
-			// a cell darkened or not, by its place (a small hash)
-			uint32_t h = seed ^ ((uint32_t)(x / 2) * 73856093u) ^ ((uint32_t)(y / 2) * 19349663u);
-			h ^= h >> 13, h *= 0x5bd1e995u, h ^= h >> 15;
-			if ((h & 0xffff) >= cut)
+	const int W = (int)src.width, H = (int)src.height, bpp = rgba ? 4 : 2;
+	auto opaque = [&](int x, int y) {
+		if (x < 0 || y < 0 || x >= W || y >= H)
+			return false;
+		const uint8_t* p = src.data.data() + ((size_t)y * W + x) * bpp;
+		if (rgba)
+			return p[3] != 0;
+		uint16_t v;
+		std::memcpy(&v, p, 2);
+		return v != 0;
+	};
+	auto hash = [&](int a, int b, int k) {
+		uint32_t h = seed ^ (uint32_t)a * 73856093u ^ (uint32_t)b * 19349663u ^ (uint32_t)k * 83492791u;
+		h ^= h >> 13, h *= 0x5bd1e995u, h ^= h >> 15;
+		return (h & 0xffff) / 65536.0f;
+	};
+	std::vector<float> dark((size_t)W * H, 0.0f), rust((size_t)W * H, 0.0f);
+	auto put = [&](std::vector<float>& v, int x, int y) {
+		if (opaque(x, y))
+			v[(size_t)y * W + x] = 1.0f;
+	};
+	auto angleApart = [](float a, float b) { return std::fabs(std::remainder(a - b, 6.2832f)); };
+	// one rosette or blob a cell, the rows staggered
+	const int cell = 14;
+	for (int cy = -1; cy <= H / cell + 1; cy++)
+		for (int cx = -1; cx <= W / cell + 1; cx++) {
+			const float mx = (cx + 0.35f + 0.3f * hash(cx, cy, 2) + 0.5f * (((cy % 2) + 2) % 2)) * cell;
+			const float my = (cy + 0.35f + 0.3f * hash(cx, cy, 3)) * cell;
+			if (hash(cx, cy, 1) > 0.8f) { // a solid blob
+				const float r = 1.6f + hash(cx, cy, 4) * 1.0f, sx = 0.8f + hash(cx, cy, 5) * 0.5f;
+				for (int y = (int)(my - r - 2); y <= (int)(my + r + 2); y++)
+					for (int x = (int)(mx - r * 1.4f - 2); x <= (int)(mx + r * 1.4f + 2); x++)
+						if (std::hypot((x + 0.5f - mx) / sx, y + 0.5f - my) <= r)
+							put(dark, x, y);
 				continue;
-			uint8_t* p = out.data.data() + ((size_t)y * src.width + x) * bpp;
+			}
+			// a ring: its radius and thickness uneven round it, open at a
+			// gap (and sometimes broken across), its middle rust-brown,
+			// set a little toward the gap
+			const float R = 4.2f + hash(cx, cy, 6) * 1.4f, T = R * (0.55f + hash(cx, cy, 7) * 0.2f);
+			const float p1 = hash(cx, cy, 8) * 6.2832f, p2 = hash(cx, cy, 9) * 6.2832f, p3 = hash(cx, cy, 10) * 6.2832f;
+			const float gap = hash(cx, cy, 11) * 6.2832f, gapHalf = 0.35f + hash(cx, cy, 12) * 0.45f;
+			const bool broken = hash(cx, cy, 13) < 0.35f;
+			const float gap2 = gap + 3.1416f + (hash(cx, cy, 14) - 0.5f) * 1.4f;
+			const float fx = mx + std::cos(gap) * R * 0.2f, fy = my + std::sin(gap) * R * 0.2f;
+			for (int y = (int)(my - R - T - 2); y <= (int)(my + R + T + 2); y++)
+				for (int x = (int)(mx - R - T - 2); x <= (int)(mx + R + T + 2); x++) {
+					const float dx = x + 0.5f - mx, dy = y + 0.5f - my, d = std::hypot(dx, dy), th = std::atan2(dy, dx);
+					const float r = R * (1 + 0.1f * std::sin(3 * th + p1) + 0.05f * std::sin(5 * th + p2));
+					const float t = T * (0.6f + 0.55f * (0.5f + 0.5f * std::sin(th + p3)));
+					const bool open = angleApart(th, gap) < gapHalf || (broken && angleApart(th, gap2) < 0.25f);
+					if (!open && d >= r - t * 0.65f && d <= r + t * 0.35f)
+						put(dark, x, y);
+					else if ((d < r - t * 0.5f || (open && d < r)) && std::hypot(x + 0.5f - fx, y + 0.5f - fy) < r * 0.78f)
+						put(rust, x, y);
+				}
+		}
+	Image out = src;
+	out.data = shared_array<uint8_t>((size_t)W * H * bpp);
+	std::memcpy(out.data.data(), src.data.data(), (size_t)W * H * bpp);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const float a = dark[(size_t)y * W + x] * opacity, f = rust[(size_t)y * W + x] * opacity;
+			if (a <= 0 && f <= 0)
+				continue;
+			uint8_t* p = out.data.data() + ((size_t)y * W + x) * bpp;
 			float r, g, b;
 			uint16_t v = 0;
-			if (rgba) {
-				if (p[3] == 0)
-					continue;
+			if (rgba)
 				r = p[0], g = p[1], b = p[2];
-			} else {
+			else {
 				std::memcpy(&v, p, 2);
-				if (v == 0)
-					continue;
 				if (src.format == if_rgb565)
 					r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
 				else
 					r = ((v >> 10) & 31) * 255 / 31.f, g = ((v >> 5) & 31) * 255 / 31.f;
 				b = (v & 31) * 255 / 31.f;
 			}
-			// darkened to a quarter, a little warm (a pepper fleck)
-			r = r * 0.25f + 10, g = g * 0.25f + 7, b = b * 0.25f + 6;
+			const float lum = (r * 0.3f + g * 0.59f + b * 0.11f) / 160.0f;
+			r += (std::min(255.f, 190 * lum) - r) * f, g += (std::min(255.f, 95 * lum) - g) * f, b += (std::min(255.f, 35 * lum) - b) * f;
+			r += (28 - r) * a, g += (18 - g) * a, b += (16 - b) * a;
+			r = std::clamp(r, 0.f, 255.f), g = std::clamp(g, 0.f, 255.f), b = std::clamp(b, 0.f, 255.f);
 			if (rgba) {
 				p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b;
 				continue;

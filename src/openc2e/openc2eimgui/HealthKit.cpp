@@ -520,6 +520,10 @@ static void BodyPage() {
 				continue;
 			const int n = Heredity::copies(mon, l.key);
 			tip += fmt::format("{}{}: {} cop{}. {}", tip.empty() ? "" : "\n", l.name, n, n == 1 ? "y" : "ies", l.description);
+			if (std::string(l.key) == "speckled") { // (its boldness, from print depth too)
+				const int d = Heredity::copies(mon, "printdepth");
+				tip += fmt::format("\nPrint depth: {} cop{}, so the print is {}.", d, d == 1 ? "y" : "ies", Heredity::Morphs::printWord(Heredity::Morphs::printStrength(mon)));
+			}
 		}
 		if (!tip.empty() && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s\nA creature has two copies of each colour gene, one from each parent.", tip.c_str());

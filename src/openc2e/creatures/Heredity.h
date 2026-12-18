@@ -19,8 +19,9 @@
  * are already hidden in a population and can come out through breeding.
  *
  * The first genes are the colour morphs (Morphs below: SkeletalCreature
- * draws them). A new gene is one more Locus in loci() and, if it changes
- * the body, something that reads copies() or strength().
+ * draws them), and print depth, which sets how bold speckled's print is.
+ * A new gene is one more Locus in loci() and, if it changes the body,
+ * something that reads copies() or strength().
  *
  * Kept with the world (heredity-... lines). C2's exported creatures (.exp)
  * cannot carry it: an imported creature is rolled as a founder.
@@ -135,7 +136,7 @@ namespace Morphs {
 // How a creature's pictures are recoloured for its morphs, part by part
 // (C2's body part letters, 'a' head ... 'n' tail tip). Each step is a mute
 // (grey share, lift) or a tinge (colour, amount), as SkeletalCreature's own
-// steps are; speckle is dark specks over the part (density 0-1).
+// steps are; rosettes is the jaguar print over the part (its opacity 0-1).
 struct Step {
 	bool tinge = false;
 	float a = 0, b = 0; // mute: grey, lift; tinge: amount
@@ -143,12 +144,17 @@ struct Step {
 };
 struct PartLook {
 	std::vector<Step> steps;
-	float speckle = 0;
+	float rosettes = 0;
 	uint32_t seed = 0;
 };
 PartLook lookFor(Agent* creature, char part);
 // the parts a piebald creature has white, by its moniker ("abcd...")
 std::string piebaldParts(const std::string& moniker);
+// a speckled creature's jaguar print, how strongly it shows: 0 (none), 0.3,
+// 0.5, 0.75 or 1, a step for each copy of speckled and of print depth; and
+// the word for it ("faint", "soft", "bold", "full")
+float printStrength(const std::string& moniker);
+const char* printWord(float strength);
 // any morph shows (the kits' Body tab, the achievements)
 bool anyShown(const std::string& moniker);
 } // namespace Morphs

@@ -42,7 +42,12 @@ const std::vector<Locus>& loci() {
 		{"piebald", "Piebald", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"White patches: some parts of the body are white, set from birth.", "colour"},
 		{"speckled", "Speckled", nullptr, DOMINANT, 0.00025f, 0.008f,
-			"Peppered with small dark specks. Shows with one copy.", "colour"},
+			"A jaguar print on the body, never the face: thick dark rings round a rust-brown middle. Shows with one copy; how bold it is comes from its copies and the print depth gene's, faint to full.", "colour"},
+		// (owner, 2026-12-18: the print's strength "depending on a gene
+		// function") common in founders and unseen on its own: each copy,
+		// with each copy of speckled, makes a print a step bolder
+		{"printdepth", "Print depth", nullptr, PARTIAL, 0.00025f, 0.35f,
+			"How bold a jaguar print is: each copy makes it a step bolder. Unseen without the print.", "pattern"},
 	};
 	return all;
 }
@@ -151,7 +156,9 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 		const int n = copies(moniker, l.key);
 		if (!showsWith(l, n))
 			continue;
-		std::string name = l.dominance == PARTIAL && n == 1 ? l.partName : l.name;
+		std::string name = l.dominance == PARTIAL && n == 1 && l.partName ? l.partName : l.name;
+		if (std::string(l.key) == "speckled")
+			name += fmt::format(" ({} print)", Morphs::printWord(Morphs::printStrength(moniker)));
 		if (albino && std::string(l.key) != "albino" && std::string(l.group) == "colour")
 			name += " (hidden by albino)";
 		out.push_back(name);
@@ -309,6 +316,8 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 			Achievements::noteItem("morph_collector", l.key, moniker);
 	if (strength(moniker, "albino") > 0)
 		Achievements::note("albino_hatched", moniker);
+	if (Morphs::printStrength(moniker) >= 1.0f && strength(moniker, "albino") == 0)
+		Achievements::note("full_print", moniker);
 	// a recessive morph from two parents who do not show it: both carried it
 	if (!world.history || !world.history->hasMoniker(moniker))
 		return;
@@ -400,14 +409,17 @@ bool readLine(const std::string& key, std::istringstream& l) {
 	if (!(l >> who))
 		return true;
 	Genotype g;
-	for (auto& lo : loci())
-		g[lo.key] = Pair{0, 0};
 	while (l >> w) {
 		const size_t eq = w.find('=');
 		if (eq == std::string::npos || w.size() != eq + 3 || !findLocus(w.substr(0, eq)))
 			continue;
 		g[w.substr(0, eq)] = Pair{(uint8_t)(w[eq + 1] == '1'), (uint8_t)(w[eq + 2] == '1')};
 	}
+	// (a gene added since it was saved, as print depth on 2026-12-18:
+	// rolled as a founder's, so an old world's creatures get it too)
+	for (auto& lo : loci())
+		if (!g.count(lo.key))
+			g[lo.key] = founderPair(who, lo);
 	(key == "heredity" ? s_genes : s_unborn)[who] = g;
 	return true;
 }
@@ -450,6 +462,20 @@ std::string piebaldParts(const std::string& moniker) {
 	return out;
 }
 
+// The print's strength (owner, 2026-12-18): its copies of speckled and of
+// print depth added, one step each, so 1 copy in all is faint and 4 full.
+float printStrength(const std::string& moniker) {
+	const int print = copies(moniker, "speckled");
+	if (print == 0)
+		return 0;
+	static const float levels[] = {0.3f, 0.5f, 0.75f, 1.0f};
+	return levels[std::clamp(print + copies(moniker, "printdepth"), 1, 4) - 1];
+}
+
+const char* printWord(float k) {
+	return k >= 1.0f ? "full" : k >= 0.75f ? "bold" : k >= 0.5f ? "soft" : "faint";
+}
+
 bool anyShown(const std::string& moniker) {
 	return !shownNames(moniker, "colour").empty();
 }
@@ -477,8 +503,10 @@ PartLook lookFor(Agent* creature, char part) {
 		tinge(240, 196, 40, 0.5f * k);
 	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos)
 		mute(1.0f, 0.66f), tinge(255, 250, 240, 0.15f);
-	if (strength(mon, "speckled") > 0) {
-		look.speckle = 0.09f;
+	// the jaguar print (owner, 2026-12-18), never on the face: the head and
+	// Creatures Village's ears
+	if (float k = printStrength(mon); k > 0 && part != 'a' && part != 'o' && part != 'p') {
+		look.rosettes = k;
 		look.seed = hashOf(mon + "/speckled");
 	}
 	return look;
