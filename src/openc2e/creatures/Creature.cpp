@@ -918,6 +918,7 @@ void c2Creature::tick() {
 		PROFILE_SCOPE("creature: biochemistry");
 		tickBiochemistry();
 	}
+	holdDryingFloor();
 	// after mating, desire rests a while (Breeding.cpp matedNow)
 	if (satedUntil > world.tickcount && chemicals[13] > 32)
 		chemicals[13] = 32;
@@ -1734,6 +1735,21 @@ void c2Creature::setUnconscious(bool u) {
 #endif
 }
 
+// An amphibian's Suffocation (chemical 15 and drive 14, so it shows at
+// once) is at least as high as its dryness. Held both before and after the
+// chemistry, which runs every second tick and lowered it by about a fifth
+// each time: on land a drying amphibian's reading swung between its dryness
+// and four fifths of it, 150 to 120 at 0.59 dry, every tick or two.
+void c2Creature::holdDryingFloor() {
+	if (!alive || !breathesWater() || dryness <= 0)
+		return;
+	const unsigned char level = (unsigned char)std::lround(dryness * 255.0f);
+	if (chemicals[15] < level)
+		chemicals[15] = level;
+	if (drives[14] < level)
+		drives[14] = level;
+}
+
 // Amphibians dry out (Drying.h): out of the water a creature that breathes
 // it grows drier over a game day, its Suffocation rising with it; water,
 // rain, drinks and puddles wet it again. Dried out, it faints, and left so
@@ -1777,10 +1793,7 @@ void c2Creature::updateDrying() {
 		chemicals[15] = std::min(chemicals[15], level);
 		drives[14] = std::min(drives[14], level);
 	}
-	if (chemicals[15] < level)
-		chemicals[15] = level;
-	if (drives[14] < level)
-		drives[14] = level;
+	holdDryingFloor();
 	drynessShown = dryness;
 
 	std::string mon = world.history->findMoniker(genome);

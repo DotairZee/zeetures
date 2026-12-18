@@ -643,6 +643,7 @@ class c2Creature : public oldCreature {
   protected:
 	void updateUnderwater();
 	void updateDrying(); // (Drying.h)
+	void holdDryingFloor(); // (after the chemistry: its Suffocation not below its dryness)
 	unsigned char gaitloci[16];
 	unsigned char drives[17];
 	unsigned char mutationchance, mutationdegree;
