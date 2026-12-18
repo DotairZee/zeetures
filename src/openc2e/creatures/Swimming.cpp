@@ -1923,13 +1923,29 @@ void SkeletalCreature::updateWaterLine() {
 		// into the rock and lost its tint; 2026-12-17.)
 		px = x + getWidth() / 2.0f;
 		std::shared_ptr<Room> r = downfootroom;
-		if (r && r->type == 2)
+		// (its walking foot over a wall's edge, in the room beyond, which
+		// its middle is not over: owner, 2026-12-17, a seabed walker pressed
+		// against the rock east of the west sea had its foot in the pool
+		// beyond, room 110, whose floor read at its own x was inside the
+		// rock, and lost its tint; or in the dry room over the pool, 111)
+		const bool overEdge = r && (px < r->x_left || px > r->x_right);
+		if (r && r->type == 2 && !overEdge)
 			py = std::max((float)std::min(r->y_left_ceiling, r->y_right_ceiling), r->floorYatX(px) - 4.0f);
 		else {
-			py = y + getHeight() / 2.0f;
-			r = world.map->roomAt(px, py);
-			if (!r || r->type != 2)
-				return;
+			// the water it stands in by its own middle, at its feet, if it
+			// is well inside that room (its ceiling 10 px or more above
+			// them; a creature on a dry floor over water dips its feet only
+			// just under the water room's ceiling)
+			const float feet = y + getHeight() - 6.0f;
+			std::shared_ptr<Room> under = world.map->roomAt(px, feet);
+			if (under && under->type == 2 && under != r && feet - std::max(under->y_left_ceiling, under->y_right_ceiling) >= 10.0f)
+				r = under, py = std::max((float)std::min(under->y_left_ceiling, under->y_right_ceiling), under->floorYatX(px) - 4.0f);
+			else {
+				py = y + getHeight() / 2.0f;
+				r = world.map->roomAt(px, py);
+				if (!r || r->type != 2)
+					return;
+			}
 		}
 	}
 	WaterColumn c;
@@ -1946,8 +1962,9 @@ void SkeletalCreature::watchWaterLine(float before) {
 	const float px = x + getWidth() / 2.0f, py = y + getHeight() - 6.0f;
 	std::shared_ptr<Room> r = world.map ? world.map->roomAt(px, py) : nullptr;
 	std::shared_ptr<Room> mid = world.map ? world.map->roomAt(px, y + getHeight() / 2.0f) : nullptr;
-	fmt::print("* WATCH TINT t{} unid {} {} at {:.0f},{:.0f} size {:.0f}x{:.0f} swimming {} feet room {} (type {}) middle room {} (type {})\n", world.tickcount, getUNID(),
-		waterLine >= 0 ? "on" : "off", px, py, (float)getWidth(), (float)getHeight(), water.on ? 1 : 0, r ? (int)r->id : -1, r ? (int)r->type : -1, mid ? (int)mid->id : -1, mid ? (int)mid->type : -1);
+	fmt::print("* WATCH TINT t{} unid {} {} at {:.0f},{:.0f} size {:.0f}x{:.0f} swimming {} feet room {} (type {}) middle room {} (type {}) walking foot's room {} (type {}){}{}{}\n", world.tickcount, getUNID(),
+		waterLine >= 0 ? "on" : "off", px, py, (float)getWidth(), (float)getHeight(), water.on ? 1 : 0, r ? (int)r->id : -1, r ? (int)r->type : -1, mid ? (int)mid->id : -1, mid ? (int)mid->type : -1,
+		downfootroom ? (int)downfootroom->id : -1, downfootroom ? (int)downfootroom->type : -1, calculated ? "" : " (not placed)", carriedby ? " (carried)" : "", invehicle ? " (in a vehicle)" : "");
 }
 
 // how far back along this tick's move it is drawn (as World::drawWorld
