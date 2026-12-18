@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1340 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1344 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.87.1](#version-0871): 4 commits, 18 December 2026
 - [0.87.0](#version-0870): 4 commits, 18 December 2026
 - [0.86.0](#version-0860): 5 commits, 17 December 2026 to 18 December 2026
 - [0.85.0](#version-0850): 4 commits, 17 December 2026
@@ -210,6 +211,72 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 18 December 2026
+
+#### Version 0.87.1
+
+[`a7c3f9bf`](https://github.com/DotairZee/zeetures/commit/a7c3f9bf9190a5c542a734b084553fdaba2b4cd3)
+
+## Version 0.87.1
+
+Fixes 0.87.0 giving creatures colour genes at random as a world loaded: a gene a saved creature has no copies of now stays that way. Eggs grow and hatch in water unless Preferences > World says they wait for dry land, and the Health Kit's Colour section lists everything changing a creature's look, such as being soaked, scorched or greyed by age.
+
+### 18 December 2026
+
+#### Health Kit: the Colour section lists everything changing a creature's look
+
+[`8ff1ef02`](https://github.com/DotairZee/zeetures/commit/8ff1ef02e288c8602adcfb1d9f3b179f100be344)
+
+The owner asked that the Body tab's Colour section include anything that
+changes a creature's appearance, after a norn looked darker than another
+with the same head while the section said "The usual colours of their
+breeds."
+
+skeletonInit now records each look it draws besides the breeds' own
+pictures (SkeletalCreature::looksDrawn): greyed by old age, extra-vivid
+while a baby, scorched, glowing, the pallor of one brought back to life,
+damp or soaked, frosted from the cryo cabinet, and grown or shrunk by
+lightning; and tintedUnderwater for the tint drawn while swimming. The
+section says "Their genes: ..." and then "Also changing how they look:"
+with one line each. It reads what was drawn, not the state, so a look
+left on by mistake shows there too.
+
+Checked in a copy of the owner's world: a norn given scorched shows
+"Scorched by lightning: sooty and browned for a while".
+
+#### Heredity: a gene a saved line leaves out has no copies
+
+[`a8008d40`](https://github.com/DotairZee/zeetures/commit/a8008d407b695c1b3b606d13cf63d678e6ea78f1)
+
+Saves write only the genes a creature has copies of. 0.87.0 (e132b003)
+read every gene a line left out as one added since the save and rolled
+it as a founder's, so at each load creatures with no copies of a colour
+morph could be given a founder's copies, including creatures born in the
+world to parents without them.
+
+Saves now start with a heredity-loci line naming the genes they know;
+a known gene left out of a line has no copies, and only a gene the save
+did not know of (print depth, in a world saved before it) is rolled as a
+founder's, when first asked for. A save without the line knew the seven
+colour morphs. Worlds already loaded in 0.87.0 keep the copies it gave.
+
+Tests: HeredityLoadTest (no copies stay none through a save; an old save
+rolls only the new gene). check_saves ok.
+
+#### Eggs grow and hatch in water by default
+
+[`6ee83039`](https://github.com/DotairZee/zeetures/commit/6ee830395aba81468638272a037d2bf718f79ac5)
+
+The owner asked that eggs can hatch in water. Preferences &gt; World &gt;
+"Eggs grow and hatch in water" (added 2026-12-13, off unless ticked) is
+now on unless unticked: a world with no "eggs-in-water" line has it on,
+and "eggs-in-water 0" keeps the Creatures 2 rule (a norn egg in water
+waits for dry land). The tooltip, the egg state the kits show ("in
+water: it hatches once it is on dry land" only when that rule holds),
+and the eggs-hatch-anywhere addition's notes follow.
+
+Tested on a copy of Home: a norn egg moved into the pond (room 19,
+water) hatched within 20 seconds of its timer by default, and stayed
+growing (pose 3) for 80 seconds with the box unticked.
 
 #### Version 0.87.0
 
