@@ -818,8 +818,8 @@ bool layLoneEgg(CreatureAgent* a) {
 	return true;
 }
 
-bool eggsInWater() {
-	return readPlayerSetting("eggs-in-water") == "1";
+bool eggsInWater() { // (on unless unticked: owner, 2026-12-18)
+	return readPlayerSetting("eggs-in-water") != "0";
 }
 
 void setEggsInWater(bool on) {

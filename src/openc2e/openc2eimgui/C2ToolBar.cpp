@@ -3238,13 +3238,13 @@ static void DrawPreferences() {
 						ImGuiUtils::SetTooltip("Unticked, no %s conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.%s", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
 			}
-			// (owner, 2026-12-13: off by default)
+			// (owner, 2026-12-13; on by default since 2026-12-18)
 			{
 				bool wet = eggsInWater();
 				if (ImGui::Checkbox("Eggs grow and hatch in water", &wet))
 					setEggsInWater(wet);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Unticked, a norn egg lying in water waits for dry land before it grows, as in Creatures 2.\nTicked, it grows and hatches where it lies, and the baby must find their way out of the water. For this world.");
+					ImGuiUtils::SetTooltip("Ticked, a norn egg lying in water grows and hatches where it lies, and the baby must find their way out of the water.\nUnticked, it waits for dry land before it grows, as in Creatures 2. For this world.");
 			}
 			int limit = populationLimit();
 			bool on = limit > 0;

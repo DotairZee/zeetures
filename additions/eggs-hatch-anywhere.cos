@@ -4,7 +4,8 @@
 * (their timers were stopped). Every norn egg that has not hatched gets its
 * timer set again at every load (a running timer only loses part of one
 * step; CARR cannot be asked here, as it reads the script's owner). Eggs in
-* water still wait for dry land, as in C2.
+* water hatch there too, unless Preferences > World says they wait for dry
+* land, as in C2 (Breeding.h).
 * any world: it changes objects by kind, not Eden's map, so it runs on every
 * world (other Additions run only on worlds started from Eden.sfc).
 * (Each at its own time, 300-900 ticks, owner, 2026-12-14: with all set to

@@ -27,6 +27,7 @@
 #include "common/Ascii.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
+#include "creatures/Breeding.h" // eggsInWater
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
@@ -1153,7 +1154,7 @@ std::string KitEggState(Agent* egg) {
 	if (egg->carriedby)
 		return "being carried";
 	auto room = roomContainingAgent(AgentRef(egg));
-	if (room && room->type == 2)
+	if (room && room->type == 2 && !(eggsInWater() && egg->family == 2 && egg->genus == 5 && egg->species == 2))
 		return "in water: it hatches once it is on dry land";
 	if (egg->timerrate == 0)
 		return "not counting down yet";

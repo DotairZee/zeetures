@@ -76,11 +76,13 @@ bool moveToTrash(const std::filesystem::path& file);
 // already (grendels come first at the population limit: EGGL)
 bool layLoneEgg(CreatureAgent* mum);
 
-// eggs in water (owner, 2026-12-13): a norn egg lying in water waits for dry
-// land before it grows, as in Creatures 2, unless this world's Preferences >
-// World > "Eggs grow and hatch in water" is ticked (off unless ticked; kept
-// with the world as "eggs-in-water"). The egg's script asks RTYP, and a norn
-// egg (2 5 2) is then told it is on dry ground.
+// eggs in water (owner, 2026-12-13; on by default since 2026-12-18: "make
+// it so eggs can hatch in water"): a norn egg lying in water grows and
+// hatches where it lies, unless this world's Preferences > World > "Eggs
+// grow and hatch in water" is unticked (kept with the world as
+// "eggs-in-water", "0" when unticked; a world without it has it on). Then
+// it waits for dry land before it grows, as in Creatures 2. The egg's script
+// asks RTYP, and a norn egg (2 5 2) is told it is on dry ground.
 bool eggsInWater();
 void setEggsInWater(bool on);
 
