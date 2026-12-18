@@ -1,0 +1,489 @@
+/*
+ * Heredity.cpp
+ * openc2e (Zeetures)
+ *
+ * Zeetures' own inherited genes: see Heredity.h.
+ */
+
+#include "Heredity.h"
+
+#include "Agent.h"
+#include "World.h"
+#include "common/Random.h"
+#include "creatures/Achievements.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/oldCreature.h"
+#include "historyManager.h"
+
+#include <algorithm>
+#include <fmt/core.h>
+#include <map>
+#include <ostream>
+
+namespace Heredity {
+
+// Rates (owner, 2026-12-17: morphs by rare mutation, spreading through
+// families): a new variant arises in about one egg in 2,000 per gene, so
+// about one egg in 300 brings a new one of the seven; a founder has about
+// one copy in 25 of each recessive morph (one in 12 carries it; one in 600
+// shows it), fewer of those that show with one copy.
+const std::vector<Locus>& loci() {
+	static const std::vector<Locus> all = {
+		{"albino", "Albino", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"No colour at all: white, with pinkish skin. Hides every other colour morph.", "colour"},
+		{"leucistic", "Leucistic", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"Pale, washed-out colours.", "colour"},
+		{"melanistic", "Melanistic", "Dusky", PARTIAL, 0.00025f, 0.012f,
+			"Dark, nearly black. One copy makes a creature dusky, two make it melanistic.", "colour"},
+		{"erythristic", "Erythristic", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"Reddened colours.", "colour"},
+		{"xanthic", "Xanthic", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"Golden-yellow colours.", "colour"},
+		{"piebald", "Piebald", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"White patches: some parts of the body are white, set from birth.", "colour"},
+		{"speckled", "Speckled", nullptr, DOMINANT, 0.00025f, 0.008f,
+			"Peppered with small dark specks. Shows with one copy.", "colour"},
+	};
+	return all;
+}
+
+const Locus* findLocus(const std::string& key) {
+	for (auto& l : loci())
+		if (key == l.key)
+			return &l;
+	return nullptr;
+}
+
+namespace {
+
+using Genotype = std::map<std::string, Pair>; // by locus key
+std::map<std::string, Genotype> s_genes; // by moniker
+std::map<std::string, Genotype> s_unborn; // by the child's genome name
+using Traits = std::map<std::string, Trait>; // by key
+std::map<std::string, Traits> s_traits; // by moniker
+std::map<std::string, Traits> s_unbornTraits; // by the child's genome name
+
+uint32_t hashOf(const std::string& s) { // (FNV-1a: the same on every system)
+	uint32_t h = 2166136261u;
+	for (unsigned char c : s)
+		h = (h ^ c) * 16777619u;
+	return h;
+}
+
+// a founder's copies: the same every time for the same moniker, so a
+// creature seen before the world is saved is not rolled differently later
+Pair founderPair(const std::string& moniker, const Locus& l) {
+	Pair p{};
+	for (int i = 0; i < 2; i++) {
+		const uint32_t h = hashOf(moniker + "/" + l.key + "/" + std::to_string(i));
+		p[i] = (h % 100000) < (uint32_t)(l.founder * 100000) ? 1 : 0;
+	}
+	return p;
+}
+
+Genotype& genotypeOf(const std::string& moniker) {
+	auto it = s_genes.find(moniker);
+	if (it != s_genes.end()) {
+		// (a gene added since it was recorded: rolled for it now)
+		if (it->second.size() < loci().size())
+			for (auto& l : loci())
+				if (!it->second.count(l.key))
+					it->second[l.key] = founderPair(moniker, l);
+		return it->second;
+	}
+	Genotype& g = s_genes[moniker];
+	for (auto& l : loci())
+		g[l.key] = founderPair(moniker, l);
+	return g;
+}
+
+std::string monikerOf(Agent* a) {
+	auto* ca = dynamic_cast<CreatureAgent*>(a);
+	oldCreature* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+	return c && world.history ? world.history->findMoniker(c->getGenome()) : std::string();
+}
+
+bool showsWith(const Locus& l, int n) {
+	return l.dominance == RECESSIVE ? n == 2 : n > 0;
+}
+
+} // namespace
+
+int copies(const std::string& moniker, const std::string& locus) {
+	if (moniker.empty() || !findLocus(locus))
+		return 0;
+	const Pair& p = genotypeOf(moniker)[locus];
+	return p[0] + p[1];
+}
+
+int copies(Agent* creature, const std::string& locus) {
+	return copies(monikerOf(creature), locus);
+}
+
+float strength(const std::string& moniker, const std::string& locus) {
+	const Locus* l = findLocus(locus);
+	if (!l)
+		return 0;
+	const int n = copies(moniker, locus);
+	if (!showsWith(*l, n))
+		return 0;
+	return l->dominance == PARTIAL && n == 1 ? 0.5f : 1.0f;
+}
+
+float strength(Agent* creature, const std::string& locus) {
+	return strength(monikerOf(creature), locus);
+}
+
+bool carries(const std::string& moniker, const std::string& locus) {
+	const Locus* l = findLocus(locus);
+	const int n = copies(moniker, locus);
+	return l && n > 0 && !showsWith(*l, n);
+}
+
+std::vector<std::string> shownNames(const std::string& moniker, const char* group) {
+	std::vector<std::string> out;
+	if (moniker.empty())
+		return out;
+	const bool albino = strength(moniker, "albino") > 0;
+	for (auto& l : loci()) {
+		if (group && std::string(group) != l.group)
+			continue;
+		const int n = copies(moniker, l.key);
+		if (!showsWith(l, n))
+			continue;
+		std::string name = l.dominance == PARTIAL && n == 1 ? l.partName : l.name;
+		if (albino && std::string(l.key) != "albino" && std::string(l.group) == "colour")
+			name += " (hidden by albino)";
+		out.push_back(name);
+	}
+	return out;
+}
+
+std::vector<std::string> carriedNames(const std::string& moniker, const char* group) {
+	std::vector<std::string> out;
+	if (moniker.empty())
+		return out;
+	for (auto& l : loci())
+		if ((!group || std::string(group) == l.group) && carries(moniker, l.key))
+			out.push_back(l.name);
+	return out;
+}
+
+// ---- traits -------------------------------------------------------------------
+
+void giveTrait(const std::string& moniker, const std::string& key, Dominance d, long ticks, const std::string& options, int copies) {
+	if (moniker.empty() || key.empty())
+		return;
+	Trait t{key, d, ticks, options, copies > 0 ? std::min(copies, 2) : d == RECESSIVE ? 2 : 1};
+	s_traits[moniker][key] = t;
+	fmt::print("* HEREDITY: {} given the {} gene for {} ({} cop{})\n", moniker, d == RECESSIVE ? "recessive" : "dominant", key, t.copies, t.copies == 1 ? "y" : "ies");
+}
+
+bool takeTrait(const std::string& moniker, const std::string& key) {
+	auto it = s_traits.find(moniker);
+	if (it == s_traits.end() || !it->second.erase(key))
+		return false;
+	if (it->second.empty())
+		s_traits.erase(it);
+	fmt::print("* HEREDITY: {} no longer has the gene for {}\n", moniker, key);
+	return true;
+}
+
+const Trait* traitOf(const std::string& moniker, const std::string& key) {
+	auto it = s_traits.find(moniker);
+	if (it == s_traits.end())
+		return nullptr;
+	auto t = it->second.find(key);
+	return t == it->second.end() ? nullptr : &t->second;
+}
+
+std::vector<Trait> traitsOf(const std::string& moniker) {
+	std::vector<Trait> out;
+	if (auto it = s_traits.find(moniker); it != s_traits.end())
+		for (auto& [k, t] : it->second)
+			out.push_back(t);
+	return out;
+}
+
+void giveTraitUnborn(const std::string& genome, const Trait& t) {
+	if (genome.empty() || t.copies <= 0)
+		return;
+	auto& u = s_unbornTraits[genome];
+	auto it = u.find(t.key);
+	if (it == u.end())
+		u[t.key] = t;
+	else
+		it->second.copies = std::min(2, it->second.copies + t.copies);
+}
+
+std::vector<Trait> unbornTraitsOf(const std::string& genome) {
+	std::vector<Trait> out;
+	if (auto it = s_unbornTraits.find(genome); it != s_unbornTraits.end())
+		for (auto& [k, t] : it->second)
+			out.push_back(t);
+	return out;
+}
+
+void forgetUnborn(const std::string& genome) {
+	s_unborn.erase(genome);
+	s_unbornTraits.erase(genome);
+}
+
+// a child's traits: one copy from each parent, each at random of the two
+// that parent has (a parent without the gene gives none)
+void conceivedTraits(const std::string& child, const std::string& mum, const std::string& dad) {
+	Traits out;
+	for (const std::string* p : {&mum, &dad}) {
+		if (p->empty())
+			continue;
+		auto it = s_traits.find(*p);
+		if (it == s_traits.end())
+			continue;
+		for (auto& [k, t] : it->second) {
+			const int passed = t.copies >= 2 ? 1 : t.copies == 1 ? (rand_bool() ? 1 : 0) : 0;
+			if (!passed)
+				continue;
+			auto o = out.find(k);
+			if (o == out.end()) {
+				Trait n = t;
+				n.copies = 1;
+				out[k] = n;
+			} else
+				o->second.copies = std::min(2, o->second.copies + 1);
+		}
+	}
+	if (out.empty())
+		s_unbornTraits.erase(child);
+	else
+		s_unbornTraits[child] = out;
+}
+
+void conceived(const std::string& child, const std::string& mum, const std::string& dad, bool remade) {
+	if (child.empty())
+		return;
+	if (remade && !mum.empty()) { // (the Metamorph Device: the same creature remade)
+		s_unborn[child] = genotypeOf(mum);
+		if (auto it = s_traits.find(mum); it != s_traits.end())
+			s_unbornTraits[child] = it->second;
+		return;
+	}
+	conceivedTraits(child, mum, dad);
+	Genotype g;
+	for (auto& l : loci()) {
+		auto fromParent = [&](const std::string& p) -> uint8_t {
+			uint8_t v;
+			if (p.empty() || !world.history || !world.history->hasMoniker(p))
+				v = rand_float(0, 1) < l.founder ? 1 : 0; // (no parent known: as a founder's)
+			else
+				v = genotypeOf(p)[l.key][rand_bool() ? 1 : 0];
+			if (v == 0 && rand_float(0, 1) < l.mutation) {
+				v = 1;
+				fmt::print("* HEREDITY: a new {} gene arose in {}\n", l.key, child);
+			}
+			return v;
+		};
+		g[l.key] = Pair{fromParent(mum), fromParent(dad)};
+	}
+	s_unborn[child] = g;
+}
+
+void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
+	if (moniker.empty())
+		return;
+	auto it = s_unborn.find(moniker);
+	if (it != s_unborn.end()) {
+		s_genes[moniker] = it->second;
+		s_unborn.erase(it);
+	}
+	if (auto t = s_unbornTraits.find(moniker); t != s_unbornTraits.end()) {
+		s_traits[moniker] = t->second;
+		s_unbornTraits.erase(t);
+	}
+	const std::vector<std::string> shown = shownNames(moniker, "colour");
+	if (shown.empty())
+		return;
+	fmt::print("* HEREDITY: {} hatched {}\n", moniker, describe(moniker));
+	Achievements::note("colour_morph", moniker);
+	for (auto& l : loci()) // (each morph seen, toward Every Colour; dusky counts as melanistic)
+		if (std::string(l.group) == "colour" && strength(moniker, l.key) > 0 && (strength(moniker, "albino") == 0 || std::string(l.key) == "albino"))
+			Achievements::noteItem("morph_collector", l.key, moniker);
+	if (strength(moniker, "albino") > 0)
+		Achievements::note("albino_hatched", moniker);
+	// a recessive morph from two parents who do not show it: both carried it
+	if (!world.history || !world.history->hasMoniker(moniker))
+		return;
+	const monikerData& m = world.history->getMoniker(moniker);
+	if (m.mother.empty() || m.father.empty() || m.mother == m.father)
+		return;
+	for (auto& l : loci())
+		if (l.dominance == RECESSIVE && std::string(l.group) == "colour" && copies(moniker, l.key) == 2 && carries(m.mother, l.key) && carries(m.father, l.key)) {
+			fmt::print("* HEREDITY: {} shows {} from two carriers ({} and {})\n", moniker, l.key, m.mother, m.father);
+			Achievements::note("hidden_inheritance", moniker);
+			break;
+		}
+}
+
+void risen(const std::string& moniker, const std::string& was) {
+	if (moniker.empty() || was.empty() || moniker == was)
+		return;
+	if (auto it = s_genes.find(was); it != s_genes.end())
+		s_genes[moniker] = it->second;
+	if (auto it = s_traits.find(was); it != s_traits.end())
+		s_traits[moniker] = it->second;
+}
+
+void setPair(const std::string& moniker, const std::string& locus, Pair p) {
+	if (!moniker.empty() && findLocus(locus))
+		genotypeOf(moniker)[locus] = p;
+}
+
+std::string describe(const std::string& moniker) {
+	std::string out;
+	for (auto& l : loci()) {
+		const Pair& p = genotypeOf(moniker)[l.key];
+		if (p[0] + p[1] == 0)
+			continue;
+		out += fmt::format("{}{} {}/{}", out.empty() ? "" : ", ", l.key, p[0] ? "v" : "+", p[1] ? "v" : "+");
+	}
+	for (auto& t : traitsOf(moniker))
+		out += fmt::format("{}{} ({}, {} cop{})", out.empty() ? "" : ", ", t.key, t.dominance == RECESSIVE ? "recessive" : "dominant", t.copies, t.copies == 1 ? "y" : "ies");
+	return out.empty() ? "no variants" : out;
+}
+
+void reset() {
+	s_genes.clear();
+	s_unborn.clear();
+	s_traits.clear();
+	s_unbornTraits.clear();
+}
+
+// heredity MONIKER locus=ab locus=ab ...; heredity-unborn GENOME locus=ab ...
+// (only the variants: a gene not listed is +/+)
+void save(std::ostream& out) {
+	auto line = [&](const char* key, const std::string& who, const Genotype& g) {
+		std::string genes;
+		for (auto& [k, p] : g)
+			if (p[0] || p[1])
+				genes += fmt::format(" {}={}{}", k, (int)p[0], (int)p[1]);
+		out << key << " " << who << (genes.empty() ? " -" : genes) << "\n";
+	};
+	for (auto& [mon, g] : s_genes)
+		line("heredity", mon, g);
+	for (auto& [gen, g] : s_unborn)
+		line("heredity-unborn", gen, g);
+	// heredity-trait WHO KEY dominant|recessive COPIES TICKS OPTIONS
+	auto traitLines = [&](const char* key, const std::map<std::string, Traits>& all) {
+		for (auto& [who, ts] : all)
+			for (auto& [k, t] : ts)
+				out << key << " " << who << " " << k << " " << (t.dominance == RECESSIVE ? "recessive" : "dominant") << " " << t.copies << " " << t.ticks << " " << (t.options.empty() ? "-" : t.options) << "\n";
+	};
+	traitLines("heredity-trait", s_traits);
+	traitLines("heredity-trait-unborn", s_unbornTraits);
+}
+
+bool readLine(const std::string& key, std::istringstream& l) {
+	if (key == "heredity-trait" || key == "heredity-trait-unborn") {
+		std::string who, dom, options;
+		Trait t;
+		if (l >> who >> t.key >> dom >> t.copies >> t.ticks && t.copies > 0) {
+			l >> options;
+			t.options = options == "-" ? "" : options;
+			t.dominance = dom == "recessive" ? RECESSIVE : DOMINANT;
+			t.copies = std::min(2, t.copies);
+			(key == "heredity-trait" ? s_traits : s_unbornTraits)[who][t.key] = t;
+		}
+		return true;
+	}
+	if (key != "heredity" && key != "heredity-unborn")
+		return false;
+	std::string who, w;
+	if (!(l >> who))
+		return true;
+	Genotype g;
+	for (auto& lo : loci())
+		g[lo.key] = Pair{0, 0};
+	while (l >> w) {
+		const size_t eq = w.find('=');
+		if (eq == std::string::npos || w.size() != eq + 3 || !findLocus(w.substr(0, eq)))
+			continue;
+		g[w.substr(0, eq)] = Pair{(uint8_t)(w[eq + 1] == '1'), (uint8_t)(w[eq + 2] == '1')};
+	}
+	(key == "heredity" ? s_genes : s_unborn)[who] = g;
+	return true;
+}
+
+// ---- Colour morphs ------------------------------------------------------------
+namespace Morphs {
+
+// the white patches a piebald creature can have, as groups of parts
+// (C2's letters: a head, b body, c-e left leg, f-h right leg, i-j left arm,
+// k-l right arm, m-n tail), set from its moniker
+std::string piebaldParts(const std::string& moniker) {
+	struct Patch {
+		const char* parts;
+		int odds; // in 100
+	};
+	static const Patch patches[] = {
+		{"eh", 70}, // white feet
+		{"dg", 35}, // and shins (stockings)
+		{"a", 45}, // a white face
+		{"n", 60}, // a white tail tip
+		{"m", 25}, // and tail
+		{"jl", 45}, // white hands (forearms)
+		{"ik", 20}, // and upper arms
+		{"b", 12}, // a white body
+	};
+	std::string out;
+	const uint32_t h = hashOf(moniker + "/piebald");
+	int i = 0;
+	for (auto& p : patches) {
+		const uint32_t roll = (h >> (i * 4)) ^ hashOf(moniker + std::to_string(i));
+		// (stockings only over white feet, the whole tail only with its tip,
+		// upper arms only with the hands)
+		const bool needs = (i == 1 && out.find('e') == std::string::npos) || (i == 4 && out.find('n') == std::string::npos) || (i == 6 && out.find('j') == std::string::npos);
+		if (!needs && (int)(roll % 100) < p.odds)
+			out += p.parts;
+		i++;
+	}
+	if (out.empty())
+		out = "eh"; // (at least white feet)
+	return out;
+}
+
+bool anyShown(const std::string& moniker) {
+	return !shownNames(moniker, "colour").empty();
+}
+
+PartLook lookFor(Agent* creature, char part) {
+	PartLook look;
+	const std::string mon = monikerOf(creature);
+	if (mon.empty())
+		return look;
+	auto mute = [&](float grey, float lift) { look.steps.push_back({false, grey, lift}); };
+	auto tinge = [&](int r, int g, int b, float amount) { look.steps.push_back({true, amount, 0, r, g, b}); };
+	if (strength(mon, "albino") > 0) {
+		// no pigment: white, the skin's pink showing through, hiding the rest
+		mute(1.0f, 0.62f);
+		tinge(255, 214, 214, 0.22f);
+		return look;
+	}
+	if (float k = strength(mon, "leucistic"); k > 0)
+		mute(0.55f * k, 0.38f * k);
+	if (float k = strength(mon, "melanistic"); k > 0)
+		tinge(24, 20, 26, 0.62f * k), mute(0.25f * k, -0.42f * k);
+	if (float k = strength(mon, "erythristic"); k > 0)
+		tinge(196, 58, 36, 0.5f * k);
+	if (float k = strength(mon, "xanthic"); k > 0)
+		tinge(240, 196, 40, 0.5f * k);
+	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos)
+		mute(1.0f, 0.66f), tinge(255, 250, 240, 0.15f);
+	if (strength(mon, "speckled") > 0) {
+		look.speckle = 0.09f;
+		look.seed = hashOf(mon + "/speckled");
+	}
+	return look;
+}
+
+} // namespace Morphs
+
+} // namespace Heredity

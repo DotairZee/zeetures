@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+class genomeFile;
+
 namespace Openc2eImgui {
 
 struct BreedInfo {
@@ -64,6 +66,7 @@ const BreedInfo* FindBreed(int species, int slot);
 // the breed a C2 genome looks like (its head's appearance gene), named as
 // the Breeder's Kit names it ("Golden Desert"); empty if it can't be read
 std::string BreedNameOfGenome(const std::vector<uint8_t>& genome);
+std::string BreedNameOfGenome(const ::genomeFile& genome); // (its head's breed, as above)
 
 // breeds.txt in the user data folder: one line per imported breed
 void SaveBreedRegistry();

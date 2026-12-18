@@ -25,6 +25,7 @@
 #include "creatures/BrainOrgan.h"
 #include "Weather.h"
 #include "Breeds.h"
+#include "creatures/Heredity.h"
 #include "creatures/BreedSlots.h"
 #include "Agent.h"
 #include "World.h"
@@ -400,7 +401,7 @@ static void BodyPage() {
 	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 	static const char* kinds[] = {"norn", "grendel", "ettin", "geat"};
 	const int stage = std::clamp((int)c->getStage(), 0, 6);
-	const char* kind = kinds[std::clamp((int)c->getGenus() - 1, 0, 3)];
+	const char* kind = kinds[std::clamp((int)c->getGenus(), 0, 3)]; // (the genus gene: 0 norn, 1 grendel, 2 ettin, 3 geat)
 	// (kept compact: owner, 2026-12-17, "be economical with space use in
 	// the tab"; the traits themselves are in the kit's yellow line above)
 	auto signedPc = [](float f) { return (int)std::lround((f - 1.0f) * 100); };
@@ -498,6 +499,35 @@ static void BodyPage() {
 			ImGui::TextWrapped("%s: %s", breed.c_str(), parts.c_str());
 		if (breeds.size() > 1 && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Each part's look comes from its own gene, from one parent or the other,\nand each breed is drawn at its own size.");
+	}
+
+	// colour morphs (Heredity.h; owner, 2026-12-17): what shows, and what
+	// they carry unseen, on one line each; the genes' story in the tooltip
+	KitHeading("Colour");
+	{
+		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
+		auto list = [](const std::vector<std::string>& v) {
+			std::string s;
+			for (auto& x : v)
+				s += (s.empty() ? "" : ", ") + x;
+			return s;
+		};
+		const std::vector<std::string> shown = Heredity::shownNames(mon, "colour"), carried = Heredity::carriedNames(mon, "colour");
+		ImGui::TextWrapped("%s", shown.empty() ? "The usual colours of their breeds." : (list(shown) + ".").c_str());
+		std::string tip;
+		for (auto& l : Heredity::loci()) {
+			if (std::string(l.group) != "colour" || Heredity::copies(mon, l.key) == 0)
+				continue;
+			const int n = Heredity::copies(mon, l.key);
+			tip += fmt::format("{}{}: {} cop{}. {}", tip.empty() ? "" : "\n", l.name, n, n == 1 ? "y" : "ies", l.description);
+		}
+		if (!tip.empty() && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s\nA creature has two copies of each colour gene, one from each parent.", tip.c_str());
+		if (!carried.empty()) {
+			ImGui::TextWrapped("Carries recessive %s: unseen, but their young may show %s.", list(carried).c_str(), carried.size() == 1 ? "it" : "them");
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.");
+		}
 	}
 }
 

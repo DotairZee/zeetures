@@ -34,6 +34,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
+#include "creatures/Heredity.h"
 #include "creatures/Lightning.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
@@ -913,6 +914,21 @@ void SkeletalCreature::skeletonInit() {
 			for (auto& pose : att[i].attachments)
 				for (auto& v : pose)
 					v = (unsigned int)std::lround(v * k);
+		}
+		// colour morphs (Heredity.h; owner, 2026-12-17): its own inherited
+		// colouring, before age, lightning and the weather change it.
+		// OPENC2E_NO_MORPHS (developer aid) draws every creature without.
+		static const bool noMorphs = devenv("OPENC2E_NO_MORPHS") != nullptr;
+		if (!noMorphs) {
+			const Heredity::Morphs::PartLook look = Heredity::Morphs::lookFor(this, x);
+			for (const auto& st : look.steps) {
+				if (st.tinge)
+					tinge(st.r, st.g, st.bl, st.a);
+				else
+					mute(st.a, st.b);
+			}
+			if (look.speckle > 0)
+				images[i] = world.gallery->speckled(images[i], look.speckle, look.seed + (uint32_t)x);
 		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))

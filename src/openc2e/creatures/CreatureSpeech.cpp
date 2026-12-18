@@ -361,10 +361,19 @@ std::string readSetting(const std::string& key) {
 		std::ifstream in(file);
 		std::string line;
 		while (std::getline(in, line)) {
+			if (!line.empty() && line.back() == '\r')
+				line.pop_back(); // (a file edited on Windows)
 			std::istringstream l(line);
 			std::string k, v;
-			if (l >> k >> v)
-				m.emplace(k, v); // (the first line for a key, as before)
+			if (l >> k >> v) {
+				// the rest of the line, spaces and all (a naming pattern,
+				// "{name} G{gen}", or a list of names: "Ada, Bea")
+				std::string rest;
+				std::getline(l, rest);
+				while (!rest.empty() && std::isspace((unsigned char)rest.back()))
+					rest.pop_back();
+				m.emplace(k, v + rest); // (the first line for a key, as before)
+			}
 		}
 		f = s_settings.emplace(file, std::move(m)).first;
 	}

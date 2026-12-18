@@ -33,6 +33,7 @@
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "creatures/Achievements.h"
+#include "creatures/Heredity.h"
 
 #include <algorithm>
 #include <array>
@@ -109,60 +110,17 @@ struct After {
 std::map<std::string, After> s_after;
 // how cyan each creature is drawn now (the pod's and those fading)
 std::map<Agent*, std::pair<AgentRef, float>> s_drawn;
-// what the unborn are owed (passed down from a parent), by genome name
-struct Owed {
-	std::string key; // a Lightning key, or "recipe:KEY"
-	long ticks = 0;
-	std::string options; // (a recipe's)
-	bool carried = false; // carried unseen (see Fate below), not shown
-};
-// what each creature carries unseen, passed down but not shown (owner,
-// 2026-12-13: carriers, so a change can skip a generation): it does nothing
-// to them, and they pass it on at the same odds as one who shows it. Its
-// time runs out when a shown one's would (by the world's clock: a carrier's
-// copy is not slowed in the cabinet); a lifetime's ends with them, and
-// forever's rises with them
-struct Carried {
-	std::string key; // a Lightning key, or "recipe:KEY"
-	long span = 0; // LIFETIME or FOREVER; 0: until `until`
-	unsigned long until = 0; // (world.worldtickcount)
-	std::string options;
-	long ticksLeft() const { return span ? span : (long)until - (long)world.worldtickcount; }
-};
-std::map<std::string, std::vector<Carried>> s_carriers;
-void carry(const std::string& mon, const std::string& key, long ticks, const std::string& options) {
-	auto& list = s_carriers[mon];
-	list.erase(std::remove_if(list.begin(), list.end(), [&](const Carried& c) { return c.key == key; }), list.end());
-	Carried c;
-	c.key = key;
-	c.options = options;
-	if (ticks < 0)
-		c.span = ticks;
-	else
-		c.until = world.worldtickcount + (unsigned long)std::max(0L, ticks);
-	list.push_back(c);
-}
-
-// Passed down by chance (owner, 2026-12-13: a low likelihood, a third,
-// with carriers), after a dominant trait with reduced penetrance: from each
-// parent who shows a change or carries it, the change is passed to half
-// their young, and shows in two of those three; so one baby in three shows
-// it, one in six carries it unseen, and half are free of it. A baby with two
-// such parents is rolled for each: it shows the change if either roll
-// shows it (five in nine), and otherwise carries it if either carries it.
-enum class Fate { FREE, CARRIED, SHOWN };
-const float PASS_SHOWN = 1.0f / 3.0f, PASS_CARRIED = 1.0f / 6.0f;
-Fate rollFate() {
-	const float r = rand_float(0, 1);
-	return r < PASS_SHOWN ? Fate::SHOWN : r < PASS_SHOWN + PASS_CARRIED ? Fate::CARRIED : Fate::FREE;
-}
+// (What a creature passes down was kept here until 2026-12-17: what the
+// unborn were owed, what each creature carried unseen, and fixed odds for
+// passing it on. It is genes now, in Heredity.h; a world saved before has
+// its old lines made into genes as it loads, readLine below.)
 // recipes in force, by moniker (phase 4): their clocks count down as
 // Lightning's do (a tenth while frozen); `on` while its rules run
 struct RecipeOn {
 	std::string key, options;
 	float left = 0;
 	long span = 0; // 0: `left`; LIFETIME or FOREVER
-	bool inherit = false;
+	bool inherit = false; // (unused since 2026-12-17: its gene, Heredity.h)
 	bool on = false; // (its rules added to Pheromones)
 	long ticksLeft() const { return span ? span : (long)std::ceil(left); }
 };
@@ -170,7 +128,6 @@ std::map<std::string, std::vector<RecipeOn>> s_recipes;
 const unsigned int RECIPE_STEP = 50; // recipes' clocks are looked at every 5 seconds
 const char* const KIND_WORDS[] = {"lightning", "zap", "raise", "repair", "undo", "recipe", "unrecipe", "cure"};
 const int NUM_KIND_WORDS = (int)(sizeof(KIND_WORDS) / sizeof(KIND_WORDS[0]));
-std::map<std::string, std::vector<Owed>> s_unborn;
 // whom each creature has imprinted on (moniker, or "hand"), by moniker
 std::map<std::string, std::string> s_imprints;
 
@@ -627,15 +584,23 @@ void release() {
 			continue;
 		}
 		switch (ch.kind) {
-			case ChangeKind::LIGHTNING: ok = Lightning::apply(who, ch.key, ch.ticks, ch.inherit, &what); break;
+			case ChangeKind::LIGHTNING: ok = Lightning::apply(who, ch.key, ch.ticks, false, &what); break; // (passed down: a gene, below)
 			case ChangeKind::ZAP:
 				c->addChemical(1, 200); // (the jolt itself)
 				ok = ch.key.empty() || Lightning::apply(who, ch.key, Lightning::NATURE, false, &what);
 				break;
-			case ChangeKind::UNDO: ok = Lightning::undo(who.get(), ch.key, &what); break;
-			case ChangeKind::RECIPE: ok = giveRecipe(mon, ch.key, ch.options, ch.ticks, ch.inherit, &what); break;
+			case ChangeKind::UNDO:
+				ok = Lightning::undo(who.get(), ch.key, &what);
+				// (the gene that passed it down goes too: undone, it is gone
+				// from their line)
+				if (ok)
+					Heredity::takeTrait(mon, ch.key);
+				break;
+			case ChangeKind::RECIPE: ok = giveRecipe(mon, ch.key, ch.options, ch.ticks, false, &what); break;
 			case ChangeKind::UNDO_RECIPE:
 				ok = takeRecipe(mon, ch.key);
+				if (ok)
+					Heredity::takeTrait(mon, "recipe:" + ch.key);
 				if (!ok)
 					what = "they did not have it";
 				// Assimilation undone: every creature it turned is cured
@@ -661,18 +626,26 @@ void release() {
 			default: break;
 		}
 		(ok ? made : refused).push_back(ok ? changeName(ch) : changeName(ch) + " (" + what + ")");
-		// with "Pass down to its young" ticked, a baby she carries may take
-		// it too, at the odds of any baby of hers (Fate)
-		const Fate fate = ok && ch.inherit && who->babymoniker != 0 && (ch.kind == ChangeKind::LIGHTNING || ch.kind == ChangeKind::RECIPE) ? rollFate() : Fate::FREE;
-		if (fate != Fate::FREE && ch.kind == ChangeKind::LIGHTNING)
-			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({ch.key, ch.ticks, "", fate == Fate::CARRIED});
-		if (fate != Fate::FREE && ch.kind == ChangeKind::RECIPE) {
-			// (its options as given: a hive's name put in, so the baby joins her hive)
+		// with "Pass down to their young" ticked, it is written into their
+		// genes (Heredity.h: dominant, one copy, or recessive, two, as the
+		// player chose; owner, 2026-12-17), and a baby she carries may have
+		// the copy she passes it
+		if (ok && ch.inherit && (ch.kind == ChangeKind::LIGHTNING || ch.kind == ChangeKind::RECIPE)) {
+			// (a recipe's options as given: a hive's name put in, so the young join her hive)
 			std::string options = ch.options;
-			for (auto& r : recipesOf(mon))
-				if (r.key == ch.key)
-					options = r.options;
-			s_unborn[genomeNameFromInt(who->babymoniker)].push_back({"recipe:" + ch.key, ch.ticks, options, fate == Fate::CARRIED});
+			if (ch.kind == ChangeKind::RECIPE)
+				for (auto& r : recipesOf(mon))
+					if (r.key == ch.key)
+						options = r.options;
+			std::string key = ch.kind == ChangeKind::RECIPE ? "recipe:" + ch.key : ch.key;
+			if (ch.kind == ChangeKind::LIGHTNING) // (the effect's own key: "size" made as giant or tiny)
+				for (auto& f : Lightning::inForce(who.get()))
+					if (f.key == ch.key || (ch.key == "size" && (f.key == "giant" || f.key == "tiny")))
+						key = f.key;
+			const Heredity::Dominance d = ch.recessive ? Heredity::RECESSIVE : Heredity::DOMINANT;
+			Heredity::giveTrait(mon, key, d, ch.ticks, options);
+			if (who->babymoniker != 0 && (ch.recessive || rand_bool()))
+				Heredity::giveTraitUnborn(genomeNameFromInt(who->babymoniker), Heredity::Trait{key, d, ch.ticks, options, 1});
 		}
 		if (watching())
 			fmt::print("* EXPERIMENTS: {} {}: {}\n", changeName(ch), ok ? "made" : "refused", what);
@@ -763,23 +736,6 @@ void deactivate(const std::string& mon, RecipeOn& r) {
 // those run out taken away; at death a lifetime's end and forever's wait
 // (they go with it if it rises), and go when the body has gone
 void recipeTick() {
-	// what each carries unseen: run out, or gone with their life (a
-	// lifetime's), or with their body (forever's, which may rise)
-	for (auto it = s_carriers.begin(); it != s_carriers.end();) {
-		const std::string& mon = it->first;
-		monikerData* m = world.history->hasMoniker(mon) ? &world.history->getMoniker(mon) : nullptr;
-		std::shared_ptr<Agent> a = m ? m->owner.lock() : nullptr;
-		const bool died = !m || m->died, bodyGone = !a || a->isDying();
-		auto& list = it->second;
-		list.erase(std::remove_if(list.begin(), list.end(), [&](const Carried& c) {
-			const bool end = c.span == 0 ? c.ticksLeft() <= 0 : c.span == Lightning::FOREVER ? died && bodyGone : died;
-			if (end)
-				fmt::print("* EXPERIMENTS: {} no longer carries {}\n", mon, c.key);
-			return end;
-		}),
-			list.end());
-		it = list.empty() ? s_carriers.erase(it) : std::next(it);
-	}
 	for (auto it = s_recipes.begin(); it != s_recipes.end();) {
 		const std::string& mon = it->first;
 		auto& list = it->second;
@@ -1095,8 +1051,6 @@ void reset() {
 	s_loaded = Loaded();
 	s_after.clear();
 	s_drawn.clear();
-	s_unborn.clear();
-	s_carriers.clear();
 	s_recipes.clear();
 	s_imprints.clear();
 	Assimilation::reset();
@@ -1240,6 +1194,7 @@ void spliced(Agent* by, const std::string& mum, const std::string& dad) {
 void risen(const std::string& moniker, const std::string& was) {
 	if (engine.version != 2)
 		return;
+	Heredity::risen(moniker, was);
 	// its recipes kept forever rise with it (owner, 2026-12-11); a
 	// lifetime's ended with that life
 	if (auto it = s_recipes.find(was); it != s_recipes.end() && !was.empty() && was != moniker) {
@@ -1256,16 +1211,6 @@ void risen(const std::string& moniker, const std::string& was) {
 			activate(moniker, list.back());
 			fmt::print("* EXPERIMENTS: {}'s {} rose with it as {}\n", was, r.key, moniker);
 		}
-	}
-	// what it carried unseen forever rises with it too
-	if (auto it = s_carriers.find(was); it != s_carriers.end() && !was.empty() && was != moniker) {
-		std::vector<Carried> kept;
-		for (auto& c : it->second)
-			if (c.span == Lightning::FOREVER)
-				kept.push_back(c);
-		s_carriers.erase(it);
-		if (!kept.empty())
-			s_carriers[moniker] = kept;
 	}
 	Assimilation::risen(moniker, was); // (its turning, or those it turned)
 	if (s_unlocked)
@@ -1600,9 +1545,9 @@ void setChangeTicks(size_t i, long ticks) {
 		s_changes[i].ticks = ticks;
 }
 
-void setChangeInherit(size_t i, bool inherit) {
+void setChangeInherit(size_t i, bool inherit, bool recessive) {
 	if (i < s_changes.size() && (s_changes[i].kind == ChangeKind::LIGHTNING || s_changes[i].kind == ChangeKind::RECIPE))
-		s_changes[i].inherit = inherit;
+		s_changes[i].inherit = inherit, s_changes[i].recessive = inherit && recessive;
 }
 
 int strain() {
@@ -1642,85 +1587,54 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 	// one remade by the Metamorph Device is the same creature: it keeps what
 	// it shows and what it carries, with no roll
 	const bool remade = !mum.empty() && mum == dad && world.history && world.history->metamorphGenomes.count(child);
-	std::vector<Owed>& owed = s_unborn[child];
-	// each change of a parent's, rolled once for that parent (Fate): the
-	// baby takes the most a roll gives it
-	auto take = [&](const std::string& key, long ticks, const std::string& options, Fate fate) {
-		if (fate == Fate::FREE)
-			return;
-		auto o = std::find_if(owed.begin(), owed.end(), [&](const Owed& x) { return x.key == key; });
-		if (o == owed.end())
-			owed.push_back({key, ticks, options, fate == Fate::CARRIED});
-		else if (o->carried && fate == Fate::SHOWN)
-			*o = {key, ticks, options, false};
-	};
-	int shown = 0, carried = 0;
-	// (a lone egg, or the Metamorph's, has one parent: rolled once)
-	for (int i = 0; i < 2; i++) {
-		const std::string& p = i == 0 ? mum : dad;
-		if (p.empty() || (i == 1 && dad == mum))
-			continue;
-		for (auto& f : Lightning::inForceOf(p))
-			if (f.inherit)
-				take(f.key, f.ticksLeft, "", remade ? Fate::SHOWN : rollFate());
-		for (auto& f : recipesOf(p))
-			if (f.inherit)
-				take("recipe:" + f.key, f.ticksLeft, f.options, remade ? Fate::SHOWN : rollFate());
-		auto cit = s_carriers.find(p);
-		if (cit != s_carriers.end())
-			for (auto& c : cit->second)
-				if (c.ticksLeft() != 0)
-					take(c.key, c.ticksLeft(), c.options, remade ? Fate::CARRIED : rollFate());
-	}
-	for (auto& o : owed)
-		(o.carried ? carried : shown)++;
-	if (owed.empty())
-		s_unborn.erase(child);
-	else
-		fmt::print("* EXPERIMENTS: {} conceived; {} change{} passed down from {}{}{}\n", child, shown + carried, shown + carried == 1 ? "" : "s", mum, dad != mum ? " and " + dad : "",
-			carried ? fmt::format(" ({} carried unseen)", carried) : std::string());
+	// what passes down is in their genes now (Heredity.h: the colour
+	// morphs, and the Cryolab's changes; owner, 2026-12-17)
+	Heredity::conceived(child, mum, dad, remade);
 }
 
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
-	auto it = s_unborn.find(genome);
-	if (it == s_unborn.end() || !baby)
+	Heredity::hatched(baby, genome);
+	if (!baby)
 		return;
-	std::vector<Owed> owed = it->second;
-	s_unborn.erase(it);
 	std::string mon = monikerOf(baby.get()), names, unseen;
-	for (auto& o : owed) {
+	std::vector<std::string> shownKeys;
+	for (auto& t : Heredity::traitsOf(mon)) {
 		std::string what;
-		if (o.carried) {
+		if (!t.shows()) {
 			// carried unseen: nothing done to them, kept to pass on
-			carry(mon, o.key, o.ticks, o.options);
-			unseen += (unseen.empty() ? "" : ", ") + carriedName(o.key, o.options);
-			fmt::print("* EXPERIMENTS: {} hatched carrying {} unseen ({})\n", mon, o.key, Lightning::durationName(o.ticks));
+			unseen += (unseen.empty() ? "" : ", ") + carriedName(t.key, t.options);
+			fmt::print("* EXPERIMENTS: {} hatched carrying {} unseen (recessive, one copy)\n", mon, t.key);
 			continue;
 		}
-		if (o.key.rfind("recipe:", 0) == 0) {
-			std::string key = o.key.substr(7);
-			bool ok = giveRecipe(mon, key, o.options, o.ticks, true, &what);
+		bool ok;
+		if (t.key.rfind("recipe:", 0) == 0) {
+			std::string key = t.key.substr(7);
+			ok = giveRecipe(mon, key, t.options, t.ticks, false, &what);
 			if (ok)
-				names += (names.empty() ? "" : ", ") + recipeTitle(key, o.options);
-			fmt::print("* EXPERIMENTS: {} hatched with the recipe {} passed down ({}): {}\n", mon, key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
-			continue;
+				names += (names.empty() ? "" : ", ") + recipeTitle(key, t.options);
+		} else {
+			ok = Lightning::apply(baby, t.key, t.ticks, false, &what);
+			if (ok) {
+				const Lightning::EffectInfo* e = Lightning::findEffect(t.key);
+				names += (names.empty() ? "" : ", ") + std::string(e ? e->name : t.key.c_str());
+			}
 		}
-		bool ok = Lightning::apply(baby, o.key, o.ticks, true, &what);
-		if (ok) {
-			const Lightning::EffectInfo* e = Lightning::findEffect(o.key);
-			names += (names.empty() ? "" : ", ") + std::string(e ? e->name : o.key.c_str());
-		}
-		fmt::print("* EXPERIMENTS: {} hatched with {} passed down ({}): {}\n", mon, o.key, Lightning::durationName(o.ticks), ok ? "given" : "refused, " + what);
+		if (ok)
+			shownKeys.push_back(t.key);
+		fmt::print("* EXPERIMENTS: {} hatched showing {} ({}, {} cop{}; {}): {}\n", mon, t.key, t.dominance == Heredity::RECESSIVE ? "recessive" : "dominant", t.copies, t.copies == 1 ? "y" : "ies",
+			Lightning::durationName(t.ticks), ok ? "given" : "refused, " + what);
 	}
 	// shown by the baby but by neither parent: it came from a parent's
 	// recessive trait (owner, 2026-12-17: the Skipped a Generation
 	// achievement)
-	if (!names.empty() && world.history && world.history->hasMoniker(mon)) {
+	if (!shownKeys.empty() && world.history && world.history->hasMoniker(mon)) {
 		const monikerData& m = world.history->getMoniker(mon);
 		auto parentShows = [&](const std::string& key) {
 			for (const std::string& p : {m.mother, m.father}) {
 				if (p.empty())
 					continue;
+				if (const Heredity::Trait* t = Heredity::traitOf(p, key); t && t->shows())
+					return true;
 				if (key.rfind("recipe:", 0) == 0) {
 					for (auto& r : recipesOf(p))
 						if (r.key == key.substr(7))
@@ -1732,9 +1646,9 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 			}
 			return false;
 		};
-		for (auto& o : owed)
-			if (!o.carried && !parentShows(o.key)) {
-				fmt::print("* EXPERIMENTS: {} shows {}, which neither parent shows (from a recessive trait)\n", mon, o.key);
+		for (auto& k : shownKeys)
+			if (!parentShows(k)) {
+				fmt::print("* EXPERIMENTS: {} shows {}, which neither parent shows (from a recessive trait)\n", mon, k);
 				Achievements::note("skipped_generation", mon);
 				break;
 			}
@@ -1754,11 +1668,9 @@ std::string carriedName(const std::string& key, const std::string& options) {
 
 std::vector<CarriedInfo> carriedBy(const std::string& moniker) {
 	std::vector<CarriedInfo> out;
-	auto it = s_carriers.find(moniker);
-	if (it != s_carriers.end())
-		for (auto& c : it->second)
-			if (c.ticksLeft() != 0)
-				out.push_back({c.key, carriedName(c.key, c.options), c.ticksLeft()});
+	for (auto& t : Heredity::traitsOf(moniker))
+		if (!t.shows())
+			out.push_back({t.key, carriedName(t.key, t.options), t.ticks});
 	return out;
 }
 
@@ -1769,7 +1681,7 @@ std::vector<CarriedInfo> carriedBy(Agent* creature) {
 bool giveCarried(const std::string& moniker, const std::string& key, long ticks) {
 	if (moniker.empty() || (key.rfind("recipe:", 0) == 0 ? !Recipes::find(key.substr(7)) : !Lightning::findEffect(key)))
 		return false;
-	carry(moniker, key, ticks, "");
+	Heredity::giveTrait(moniker, key, Heredity::RECESSIVE, ticks, "", 1);
 	return true;
 }
 
@@ -1779,18 +1691,10 @@ std::string tryOdds(const std::string& mum, const std::string& dad, int n) {
 	std::map<std::string, std::array<int, 3>> tally;
 	for (int i = 0; i < n; i++) {
 		const std::string child = fmt::format("odds-trial-{}", i);
-		conceived(child, mum, dad);
-		std::set<std::string> seen;
-		auto it = s_unborn.find(child);
-		if (it != s_unborn.end())
-			for (auto& o : it->second) {
-				tally[o.key][o.carried ? 1 : 0]++;
-				seen.insert(o.key);
-			}
-		for (auto& [k, t] : tally)
-			if (!seen.count(k))
-				t[2]++;
-		s_unborn.erase(child);
+		Heredity::conceivedTraits(child, mum, dad);
+		for (auto& t : Heredity::unbornTraitsOf(child))
+			tally[t.key][t.shows() ? 0 : 1]++;
+		Heredity::forgetUnborn(child);
 	}
 	std::string out;
 	for (auto& [k, t] : tally)
@@ -1807,7 +1711,7 @@ std::vector<RecipeInForce> recipesOf(const std::string& moniker) {
 		return out;
 	for (auto& r : it->second) {
 		const Recipes::Recipe* rec = Recipes::find(r.key);
-		out.push_back({r.key, rec ? rec->name : r.key, r.options, r.ticksLeft(), r.inherit});
+		out.push_back({r.key, rec ? rec->name : r.key, r.options, r.ticksLeft(), Heredity::traitOf(moniker, "recipe:" + r.key) != nullptr}); // (passed down: its gene)
 	}
 	return out;
 }
@@ -1856,7 +1760,8 @@ bool giveRecipe(const std::string& mon, const std::string& key, const std::strin
 		r.options.clear();
 	r.span = ticks < 0 ? ticks : 0;
 	r.left = ticks > 0 ? (float)ticks : 0;
-	r.inherit = inherit;
+	if (inherit) // (passed down: a dominant gene, Heredity.h)
+		Heredity::giveTrait(mon, "recipe:" + key, Heredity::DOMINANT, ticks, r.options, 1);
 	auto& list = s_recipes[mon];
 	list.push_back(r);
 	activate(mon, list.back());
@@ -1954,10 +1859,12 @@ bool joinHive(const std::string& joiner, const std::string& member, const std::s
 		chosen["hive"] = hive;
 		const std::string key = r.key, options = Recipes::writeChosen(chosen);
 		const long ticks = r.ticksLeft();
-		const bool inherit = r.inherit;
 		std::string w;
-		if (!giveRecipe(joiner, key, options, ticks, inherit, &w))
+		if (!giveRecipe(joiner, key, options, ticks, false, &w))
 			return fail("refused");
+		// (passed down in the member: the joiner has the gene too, as the member has it)
+		if (const Heredity::Trait* t = Heredity::traitOf(member, "recipe:" + key))
+			Heredity::giveTrait(joiner, t->key, t->dominance, t->ticks, options, t->copies);
 		if (why)
 			*why = w;
 		std::shared_ptr<Agent> m = world.history->hasMoniker(member) ? world.history->getMoniker(member).owner.lock() : nullptr;
@@ -1983,7 +1890,7 @@ void save(std::ostream& out) {
 	if (s_pod != Pod::EMPTY && !s_mon.empty()) {
 		out << "experiment-pod " << (s_pod == Pod::LOADED ? "loaded" : "frozen") << " " << s_mon << " " << s_frozenTicks << " " << (s_dead ? 1 : 0) << "\n";
 		for (auto& c : s_changes) {
-			out << "experiment-change " << KIND_WORDS[(int)c.kind] << " " << (c.key.empty() ? "-" : c.key) << " " << c.ticks << " " << (c.inherit ? 1 : 0);
+			out << "experiment-change " << KIND_WORDS[(int)c.kind] << " " << (c.key.empty() ? "-" : c.key) << " " << c.ticks << " " << (c.inherit ? (c.recessive ? 2 : 1) : 0); // (2: passed down, recessive)
 			if (!c.options.empty())
 				out << " " << c.options;
 			out << "\n";
@@ -1992,14 +1899,6 @@ void save(std::ostream& out) {
 	for (auto& [mon, af] : s_after)
 		if (af.active())
 			out << "experiment-after " << mon << " " << af.fadeLeft << " " << af.fadeTotal << " " << af.shiverLeft << " " << af.shockLeft << " " << af.koLeft << " " << (af.eased ? 1 : 0) << "\n";
-	for (auto& [genome, owed] : s_unborn)
-		for (auto& o : owed)
-			out << (o.carried ? "experiment-unborn-carried " : "experiment-unborn ") << genome << " " << o.key << " " << o.ticks << (o.options.empty() ? "" : " " + o.options) << "\n";
-	// carried unseen: MONIKER KEY TICKS_LEFT (-1 a lifetime, -2 forever) OPTIONS
-	for (auto& [mon, list] : s_carriers)
-		for (auto& c : list)
-			if (c.ticksLeft() != 0)
-				out << "experiment-carrier " << mon << " " << c.key << " " << c.ticksLeft() << " " << (c.options.empty() ? "-" : c.options) << "\n";
 	// recipes in force: MONIKER KEY TICKS_LEFT (-1 a lifetime, -2 forever) INHERIT OPTIONS
 	for (auto& [mon, list] : s_recipes)
 		for (auto& r : list)
@@ -2044,6 +1943,7 @@ bool readLine(const std::string& key, std::istringstream& line) {
 					c.kind = (ChangeKind)i;
 			c.key = k == "-" ? "" : k;
 			c.inherit = inherit != 0;
+			c.recessive = inherit == 2;
 			line >> c.options;
 			s_changes.push_back(c);
 		}
@@ -2059,13 +1959,19 @@ bool readLine(const std::string& key, std::istringstream& line) {
 		}
 		return true;
 	}
+	// (saves from before genes, 2026-12-17: what an egg was owed, shown or
+	// carried, becomes one copy, dominant or recessive; what a creature
+	// carried unseen, one recessive copy. A save's heredity-trait lines,
+	// read after these, come first.)
 	if (key == "experiment-unborn" || key == "experiment-unborn-carried") {
-		std::string genome;
-		Owed o;
-		if (line >> genome >> o.key >> o.ticks) {
-			line >> o.options;
-			o.carried = key == "experiment-unborn-carried";
-			s_unborn[genome].push_back(o);
+		std::string genome, options;
+		Heredity::Trait t;
+		if (line >> genome >> t.key >> t.ticks) {
+			line >> options;
+			t.options = options == "-" ? "" : options;
+			t.dominance = key == "experiment-unborn-carried" ? Heredity::RECESSIVE : Heredity::DOMINANT;
+			t.copies = 1;
+			Heredity::giveTraitUnborn(genome, t);
 		}
 		return true;
 	}
@@ -2074,7 +1980,7 @@ bool readLine(const std::string& key, std::istringstream& line) {
 		long ticks = 0;
 		if (line >> mon >> k >> ticks) {
 			line >> options;
-			carry(mon, k, ticks, options == "-" ? "" : options);
+			Heredity::giveTrait(mon, k, Heredity::RECESSIVE, ticks, options == "-" ? "" : options, 1);
 		}
 		return true;
 	}
@@ -2088,7 +1994,8 @@ bool readLine(const std::string& key, std::istringstream& line) {
 			r.options = options == "-" ? "" : options;
 			r.span = ticks < 0 ? ticks : 0;
 			r.left = ticks > 0 ? (float)ticks : 0;
-			r.inherit = inherit != 0;
+			if (inherit != 0) // (passed down, from before genes: a dominant gene)
+				Heredity::giveTrait(mon, "recipe:" + r.key, Heredity::DOMINANT, ticks, r.options, 1);
 			if (r.span || r.left > 0)
 				s_recipes[mon].push_back(r);
 		}

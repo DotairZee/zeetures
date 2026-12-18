@@ -42,6 +42,9 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
+// dark specks over the opaque parts (a speckled creature: Heredity.h),
+// density 0-1 of 2x2-pixel cells, set by seed and the cell's place
+Image Speckle(const Image& image, float density, uint32_t seed);
 // the mean colour of its opaque pixels (added to the sums r, g, b, with
 // their count in n), and each opaque pixel's channels multiplied by kr, kg,
 // kb (a picture recoloured to another's mean colour, shading kept)

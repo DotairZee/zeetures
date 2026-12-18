@@ -269,7 +269,23 @@ class historyManager {
 	Census& censusNow(); // (filled from the life log the first time)
 	// the Ecology Kit's pinned rooms (room number, pin color 1-7), kept with the world
 	std::vector<std::pair<unsigned int, int>> ecologypins;
-	std::string nextDefaultName(int genus);
+	// A new creature's name, by the player's naming pattern (Preferences >
+	// Creatures, "Names for new creatures"; owner, 2026-12-17), "{kind}
+	// {number}" ("Norn 0005") unless they set another. Takes the next number
+	// for its kind. Tokens: {kind} {breed} {number} {n} {name} {sex} {s}
+	// {gen} {mother} {father} {season} {year} {moniker}; see namePatternHelp.
+	std::string nextDefaultName(const std::string& moniker);
+	// the same with a pattern given (the Preferences' preview), without
+	// taking a number
+	std::string previewName(const std::string& moniker, const std::string& pattern);
+	void countDefaultName(int genus) { ++namecount[genus]; } // (a named creature counted)
+	// its generation: 1 with no parents on record, else one more than its
+	// older parent's
+	int generationOf(const std::string& moniker);
+	// the breed its body is drawn from, by name, or "" (set by the kits:
+	// Breeds.h knows breed names)
+	static std::string (*breedNameOf)(const std::string& moniker);
+	static const char* namePatternHelp();
 	// every moniker's records, living or not
 	std::map<std::string, monikerData>& all() { return monikers; }
 	// gives a creature's records back the moniker it was saved with (false if taken)

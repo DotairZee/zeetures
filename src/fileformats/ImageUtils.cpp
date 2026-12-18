@@ -310,6 +310,56 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	return out;
 }
 
+Image Speckle(const Image& src, float density, uint32_t seed) {
+	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
+	const bool rgba = src.format == if_rgba32;
+	if ((!sixteen && !rgba) || density <= 0)
+		return src;
+	Image out = src;
+	const int bpp = rgba ? 4 : 2;
+	const size_t n = (size_t)src.width * src.height;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	const uint32_t cut = (uint32_t)(density * 65536.0f);
+	for (int y = 0; y < (int)src.height; y++)
+		for (int x = 0; x < (int)src.width; x++) {
+			// a cell darkened or not, by its place (a small hash)
+			uint32_t h = seed ^ ((uint32_t)(x / 2) * 73856093u) ^ ((uint32_t)(y / 2) * 19349663u);
+			h ^= h >> 13, h *= 0x5bd1e995u, h ^= h >> 15;
+			if ((h & 0xffff) >= cut)
+				continue;
+			uint8_t* p = out.data.data() + ((size_t)y * src.width + x) * bpp;
+			float r, g, b;
+			uint16_t v = 0;
+			if (rgba) {
+				if (p[3] == 0)
+					continue;
+				r = p[0], g = p[1], b = p[2];
+			} else {
+				std::memcpy(&v, p, 2);
+				if (v == 0)
+					continue;
+				if (src.format == if_rgb565)
+					r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
+				else
+					r = ((v >> 10) & 31) * 255 / 31.f, g = ((v >> 5) & 31) * 255 / 31.f;
+				b = (v & 31) * 255 / 31.f;
+			}
+			// darkened to a quarter, a little warm (a pepper fleck)
+			r = r * 0.25f + 10, g = g * 0.25f + 7, b = b * 0.25f + 6;
+			if (rgba) {
+				p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b;
+				continue;
+			}
+			const unsigned int R = (unsigned int)r, G = (unsigned int)g, B = (unsigned int)b;
+			v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+			if (v == 0)
+				v = 1 << 5; // opaque black must not turn transparent
+			std::memcpy(p, &v, 2);
+		}
+	return out;
+}
+
 Image Scale(const Image& src, float k) {
 	const int w = std::max(1, (int)std::lround(src.width * k));
 	const int h = std::max(1, (int)std::lround(src.height * k));

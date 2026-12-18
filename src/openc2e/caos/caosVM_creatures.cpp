@@ -1397,7 +1397,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 			m.borntick = world.worldtickcount;
 			m.bornknown = true;
 			if (m.name.empty())
-				m.name = world.history->nextDefaultName(m.genus);
+				m.name = world.history->nextDefaultName(mon);
 			world.history->logLife(lifeLogEntry::birth, mon, (int)c->getStage());
 			BirthPortrait::schedule(AgentRef(a)); // its portrait, once placed
 		}

@@ -1403,9 +1403,14 @@ static void DrawNursery() {
 				ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kGold), "At the limit");
 			}
 		}
-		if (!world.allFertile) {
+		if (world.anyKindInfertile()) {
+			static const char* plural[] = {"norns", "grendels", "ettins"};
+			std::string off;
+			for (int k = 0; k < 3; k++)
+				if (!world.fertileKinds[k])
+					off += (off.empty() ? "" : ", ") + std::string(plural[k]);
 			ImGui::SameLine(0, 12);
-			ImGui::TextDisabled("Breeding off");
+			ImGui::TextDisabled("%s", world.anyKindInfertile() && !world.fertileKinds[0] && !world.fertileKinds[1] && !world.fertileKinds[2] ? "Breeding off" : ("Breeding off for " + off).c_str());
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Set in File > Preferences > World");

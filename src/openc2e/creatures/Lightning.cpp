@@ -28,6 +28,7 @@
 #include "creatures/Exposure.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
+#include "creatures/Heredity.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Temperament.h"
@@ -81,7 +82,7 @@ enum Timed { SCORCH, GLOW, CHARGE, ELECTRO, FAST, SLOW, WIRED, SIZE, AGELESS, CO
 const unsigned int DURATION[NUM_TIMED] = {3000, 6000, 600, 6000, 600, 1200, 3000, 6000, 36000, 3000, 3000, 36000, 1800, 6000, 1800, 3000, 600, 100};
 // (saved keys; Ageless was "frozen" until 2026-12-11, still read: the
 // Cryolab's freezing is another thing)
-const char* const TIMED_KEY[NUM_TIMED] = {"scorched", "glowing", "Frizzled and sooty from the strike, and their skin smarts a little.", "machines", "fast", "slow", "wired", "size", "ageless", "contrary", "fearless", "stormshy",
+const char* const TIMED_KEY[NUM_TIMED] = {"scorched", "glowing", "charged", "machines", "fast", "slow", "wired", "size", "ageless", "contrary", "fearless", "stormshy",
 	"backwards", "pitch", "parrot", "rod", "magnetic", "dancing"};
 
 enum Power { HEALER, GREEN, POLYGLOT, WATER, STORMSENSE, FEATHER, BEAST, SPARK, LEADER, FOODFINDER, WEATHERPROOF, LUCKY, NUM_POWERS };
@@ -386,8 +387,8 @@ void riseAsFrankenstein(std::shared_ptr<Agent> a, c2Creature* c, const std::stri
 // them (then the timed ones); and the keys the Cryolab and the developer
 // aids know them and the gifts by
 enum Instant { KNOCKOUT, FORGET, KNOW, TEMPERAMENT, TIMESLIP, MUTAGEN, RAVENOUS, THROWN, HEAL, FEVER, OVERDUE, LOVESTRUCK, INSIGHT, NUM_INSTANT };
-const char* const INSTANT_KEY[NUM_INSTANT] = {"knockout", "forget", "Knocked out cold for a while, with a headache when they come round.", "temperament", "timeslip", "mutagen", "ravenous", "thrown", "heal", "fever", "overdue", "lovestruck", "insight"};
-const char* const POWER_KEY[NUM_POWERS] = {"healer", "greenthumb", "Ill creatures close by are cured, and now and then the healer catches what they cure.", "waterbreather", "weatherwise", "featherweight", "beastfriend", "sparkhands", "leader", "foodfinder",
+const char* const INSTANT_KEY[NUM_INSTANT] = {"knockout", "forget", "know", "temperament", "timeslip", "mutagen", "ravenous", "thrown", "heal", "fever", "overdue", "lovestruck", "insight"};
+const char* const POWER_KEY[NUM_POWERS] = {"healer", "greenthumb", "polyglot", "waterbreather", "weatherwise", "featherweight", "beastfriend", "sparkhands", "leader", "foodfinder",
 	"weatherproof", "lucky"};
 
 // what an effect did (for its life story), or why it could not
@@ -1719,7 +1720,7 @@ const std::vector<EffectInfo>& catalogue() {
 	using K = Kind;
 	static const std::vector<EffectInfo> list = {
 		// happen once
-		{"knockout", "Knocked out", "Knocked out cold for a while.", K::INSTANT, 0},
+		{"knockout", "Knocked out", "Knocked out cold for a while, with a headache when they come round.", K::INSTANT, 0},
 		{"forget", "Forgetful", "Forgets one to three of the words they know best.", K::INSTANT, 0},
 		{"know", "Sudden word", "Suddenly knows a word they had never learned.", K::INSTANT, 0},
 		{"temperament", "Changed temperament", "One side of their temperament shifts a long way, one way or the other.", K::INSTANT, 0},
@@ -1733,7 +1734,7 @@ const std::vector<EffectInfo>& catalogue() {
 		{"lovestruck", "Lovestruck", "Falls for the nearest grown one of their kind and the other sex; if their love is not returned, they grow lonely.", K::INSTANT, 0},
 		{"insight", "Insight", "Every word they had half learned is suddenly understood, and they are left very sleepy.", K::INSTANT, 0},
 		// last a while
-		{"scorched", "Scorched", "Frizzled and sooty from the strike; only their look.", K::TIMED, DURATION[SCORCH]},
+		{"scorched", "Scorched", "Frizzled and sooty from the strike, and their skin smarts a little.", K::TIMED, DURATION[SCORCH]},
 		{"glowing", "Glowing", "Glows pale and bright, and lights the dark round them at night. The light costs them a little more food, keeps those asleep near them from resting well, and draws grendels to them after dark.", K::TIMED, DURATION[GLOW]},
 		{"charged", "Charged", "Full of static: creatures that come close get small shocks, and like them the less for it.", K::TIMED, DURATION[CHARGE]},
 		{"machines", "Machine-mad", "Drawn to machines and anything electric. Near machines they forget to eat and sleep, and it all catches up with them once they are away.", K::TIMED, DURATION[ELECTRO]},
@@ -1754,7 +1755,7 @@ const std::vector<EffectInfo>& catalogue() {
 		{"magnetic", "Magnetic", "Small things nearby drift towards this creature, bugs and critters too.", K::TIMED, DURATION[MAGNETIC]},
 		{"dancing", "Dancing", "Breaks into a jig, cheering those near them; afterwards they are tired and hungry.", K::TIMED, DURATION[DANCE]},
 		// gifts
-		{"healer", "Healing touch", "Ill creatures close by are cured.", K::POWER, POWER_TICKS},
+		{"healer", "Healing touch", "Ill creatures close by are cured, and now and then the healer catches what they cure.", K::POWER, POWER_TICKS},
 		{"greenthumb", "Green thumb", "Plants close by grow and bear their fruit, seeds and flowers twice as fast; the bees gather round them, and now and then sting.", K::POWER, POWER_TICKS},
 		{"polyglot", "Polyglot", "Learns words three times as fast, and others learn words from them twice as fast; all that learning makes them sleepier.", K::POWER, POWER_TICKS},
 		{"waterbreather", "Water-breather", "Can breathe under water, but gets thirsty faster out of it.", K::POWER, POWER_TICKS},
@@ -1816,6 +1817,19 @@ std::string roughly(unsigned int ticks) {
 }
 
 } // namespace
+
+std::vector<std::string> unknownKeys() {
+	std::vector<std::string> out;
+	auto check = [&](const char* const* keys, int n) {
+		for (int i = 0; i < n; i++)
+			if (std::string(keys[i]) != "size" && std::string(keys[i]) != "pitch" && !findEffect(keys[i])) // ("size" is giant and tiny, "pitch" squeaky and croaky)
+				out.push_back(keys[i]);
+	};
+	check(TIMED_KEY, NUM_TIMED);
+	check(INSTANT_KEY, NUM_INSTANT);
+	check(POWER_KEY, NUM_POWERS);
+	return out;
+}
 
 const EffectInfo* findEffect(const std::string& keyOrName) {
 	std::string k = lower(keyOrName);
@@ -1903,15 +1917,20 @@ bool apply(std::shared_ptr<Agent> agent, const std::string& key, long ticks, boo
 		// (the slot first: it sets the variant, and the order a call's
 		// arguments are worked out in is not fixed, so "giant" could shrink)
 		int slot = timedSlot(e->key, variant);
-		ok = doTimed(c, s, slot, ticks, inherit, variant, d);
+		ok = doTimed(c, s, slot, ticks, false, variant, d);
 	}
 	else if (int p = indexOf(POWER_KEY, NUM_POWERS, e->key); p >= 0) {
-		s.powers[p].set(ticks == NATURE ? (long)POWER_TICKS : ticks, inherit);
+		s.powers[p].set(ticks == NATURE ? (long)POWER_TICKS : ticks, false);
 		d.detail = fmt::format("was given the gift: {}", e->name);
 		ok = true;
 	}
 	if (!ok)
 		return fail(d.detail.empty() ? "cannot happen now" : d.detail);
+	// passed down: a dominant gene (Heredity.h; owner, 2026-12-17: what
+	// passes down is in the genes, not a mark on the effect). The Cryolab
+	// gives its own genes, dominant or recessive, and passes false here.
+	if (inherit && e->kind != Kind::INSTANT)
+		Heredity::giveTrait(mon, e->key, Heredity::DOMINANT, ticks, "", 1);
 	refreshLook(agent.get(), s);
 	std::string other = d.other.empty() ? "" : world.history->hasMoniker(d.other) && !world.history->getMoniker(d.other).name.empty() ? world.history->getMoniker(d.other).name : d.other;
 	if (what)
@@ -2061,11 +2080,11 @@ std::vector<InForce> inForceOf(const std::string& mon) {
 		for (int t = 0; t < NUM_TIMED; t++)
 			if (s.timed[t].on()) {
 				std::string key = timedKey(s, t);
-				out.push_back({key, findEffect(key)->name, s.timed[t].ticksLeft(), s.timed[t].inherit});
+				out.push_back({key, findEffect(key)->name, s.timed[t].ticksLeft(), Heredity::traitOf(mon, key) != nullptr}); // (passed down: its gene)
 			}
 		for (int p = 0; p < NUM_POWERS; p++)
 			if (s.powers[p].on())
-				out.push_back({POWER_KEY[p], POWER_NAME[p], s.powers[p].ticksLeft(), s.powers[p].inherit});
+				out.push_back({POWER_KEY[p], POWER_NAME[p], s.powers[p].ticksLeft(), Heredity::traitOf(mon, POWER_KEY[p]) != nullptr});
 	}
 	if (auto g = s_germline.find(mon); g != s_germline.end() && g->second > 0)
 		out.push_back({"mutagen", "Strange blood", LIFETIME, false});
@@ -2218,7 +2237,9 @@ bool readLine(const std::string& key, std::istringstream& line) {
 		std::string inherit;
 		if (line >> mon >> p >> left && p >= 0 && p < NUM_POWERS && left != 0) {
 			line >> inherit;
-			s_struck[mon].powers[p].set(left, inherit == "inherit");
+			s_struck[mon].powers[p].set(left, false);
+			if (inherit == "inherit") // (passed down, from before genes: a dominant gene)
+				Heredity::giveTrait(mon, POWER_KEY[p], Heredity::DOMINANT, left, "", 1);
 		}
 		return true;
 	}
@@ -2233,13 +2254,15 @@ bool readLine(const std::string& key, std::istringstream& line) {
 			for (int t = 0; t < NUM_TIMED; t++)
 				if (what == TIMED_KEY[t]) {
 					Struck& s = s_struck[mon];
-					s.timed[t].set(left, inherit == "inherit");
+					s.timed[t].set(left, false);
 					if (t == SIZE)
 						s.size = v > 0 ? v : 1.0f;
 					else if (t == PITCH)
 						s.pitch = v > 0 ? v : 1.0f;
 					else if (t == AGELESS)
 						s.lifeHold = (int)v;
+					if (inherit == "inherit") // (passed down, from before genes: a dominant gene)
+						Heredity::giveTrait(mon, timedKey(s, t), Heredity::DOMINANT, left, "", 1);
 				}
 		}
 		return true;

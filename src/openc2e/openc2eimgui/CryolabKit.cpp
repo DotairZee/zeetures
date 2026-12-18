@@ -76,6 +76,7 @@ std::map<std::string, Recipes::Chosen> s_options; // each recipe's options as la
 bool s_scrollToChosen = false;
 int s_span = 1; // (an hour)
 bool s_inherit = false; // "Pass down to their young": off unless ticked
+bool s_recessive = false; // passed down as a recessive gene, else dominant (owner, 2026-12-17)
 std::string s_said; // the last answer (a zap's roll, a refusal), shown under the buttons
 ImVec4 s_saidColor;
 
@@ -309,7 +310,22 @@ void drawHowLong() {
 	ImGui::SameLine();
 	ImGui::Checkbox("Pass down to their young", &s_inherit);
 	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Their babies may be born with it too: one baby in three from each parent who has it. One in six carries it as a recessive trait:\nit does nothing to them, but they pass it on at the same odds, so it can skip a generation. Babies bred, spliced,\nor laid alone; one remade by the Metamorph keeps what they had.");
+		ImGuiUtils::SetTooltip("Written into their genes, so their young can inherit it, as dominant or recessive (chosen beside this).\nA creature has two copies of each gene, one from each parent. Babies bred, spliced, or laid alone;\none remade by the Metamorph keeps what they had.");
+	// how it is inherited (Heredity.h; owner, 2026-12-17: the player chooses)
+	if (s_inherit) {
+		ImGui::SameLine();
+		int which = s_recessive ? 1 : 0;
+		ImGui::SetNextItemWidth(110);
+		static const char* kinds[] = {"Dominant", "Recessive"};
+		if (ImGui::BeginCombo("##passkind", kinds[which])) {
+			for (int i = 0; i < 2; i++)
+				if (ImGui::Selectable(kinds[i], i == which))
+					s_recessive = i == 1;
+			ImGui::EndCombo();
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Dominant: they get one copy, and one copy shows it. About half their young show it;\nthose without it cannot pass it on.\n\nRecessive: they get two copies, and it shows only with two. Their young with an ordinary\nmate all carry it unseen (it does nothing to them), and it shows again when two carriers\nbreed: about one baby in four. It can skip generations.");
+	}
 }
 
 // a recipe: what it does, its options, how long, and its rules
@@ -360,7 +376,8 @@ void drawRecipe(const Recipes::Recipe& r, Agent* who, bool dead, bool canChange)
 		c.options = Recipes::writeChosen(chosen);
 		c.ticks = SPANS[s_span].ticks;
 		c.inherit = s_inherit;
-		add(c, fmt::format("{} will be written in at the thaw{}.", Experiments::recipeTitle(r.key, c.options), c.inherit ? ", and passed down" : ""));
+		c.recessive = s_inherit && s_recessive;
+		add(c, fmt::format("{} will be written in at the thaw{}.", Experiments::recipeTitle(r.key, c.options), c.inherit ? c.recessive ? ", and passed down as a recessive gene" : ", and passed down as a dominant gene" : ""));
 	}
 	if (!canChange || dead)
 		ImGui::EndDisabled();
@@ -395,7 +412,8 @@ void drawChosen(Agent* who, bool dead, bool canChange) {
 		c.key = e->key;
 		c.ticks = lasts ? SPANS[s_span].ticks : 0;
 		c.inherit = lasts && s_inherit;
-		add(c, fmt::format("{} will be made at the thaw{}.", e->name, c.inherit ? ", and passed down" : ""));
+		c.recessive = c.inherit && s_recessive;
+		add(c, fmt::format("{} will be made at the thaw{}.", e->name, c.inherit ? c.recessive ? ", and passed down as a recessive gene" : ", and passed down as a dominant gene" : ""));
 	}
 	if (!canChange || dead)
 		ImGui::EndDisabled();
@@ -466,7 +484,7 @@ void drawQueue(bool canChange) {
 			line += ", " + span;
 		}
 		if (c.inherit)
-			line += ", passed down";
+			line += c.recessive ? ", passed down (recessive)" : ", passed down (dominant)";
 		// (a line too long for the pane wraps, its strain beneath it)
 		std::string strain = fmt::format("(strain {})", Experiments::changeStrain(c));
 		const float x = ImGui::GetCursorPosX();
@@ -569,7 +587,7 @@ void drawInForce(Agent* who, bool canChange) {
 		ImGui::PopTextWrapPos();
 		ImGui::PopID();
 	}
-	// carried unseen (passed down by chance, Experiments.h): it does nothing
+	// carried unseen (one copy of a recessive gene, Heredity.h): it does nothing
 	// to them, so no undo; their young may have it
 	if (!carried.empty()) {
 		ImGui::Spacing();
@@ -645,6 +663,7 @@ void DrawCryolabKit() {
 		stay = Experiments::stayNumber();
 		s_said.clear();
 		s_inherit = false;
+		s_recessive = false;
 		s_span = 1;
 	}
 	const bool dead = !c->isAlive();

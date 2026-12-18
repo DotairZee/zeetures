@@ -62,6 +62,17 @@ std::string BreedLabel(const BreedInfo& b) {
 	return fmt::format("{} breed {}", BreedSpeciesName(b.species), breedSlotName(b.slot));
 }
 
+std::string BreedNameOfGenome(const genomeFile& g) {
+	for (auto& gp : g.genes)
+		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()); a && a->part == 0) {
+			int species = geneBreedSpecies(a->species), slot = geneBreedSlot(a->species, a->variant);
+			if (const BreedInfo* b = FindBreed(species, slot))
+				return !b->name.empty() ? b->name : BreedLabel(*b);
+			return fmt::format("{} breed {}", BreedSpeciesName(species), breedSlotName(slot));
+		}
+	return {};
+}
+
 std::string BreedNameOfGenome(const std::vector<uint8_t>& bytes) {
 	try {
 		if (bytes.size() < 8 || std::memcmp(bytes.data(), "dna2", 4) != 0)
@@ -69,13 +80,7 @@ std::string BreedNameOfGenome(const std::vector<uint8_t>& bytes) {
 		genomeFile g;
 		SpanReader r(std::span<const uint8_t>(bytes.data(), bytes.size()));
 		r >> g;
-		for (auto& gp : g.genes)
-			if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()); a && a->part == 0) {
-				int species = geneBreedSpecies(a->species), slot = geneBreedSlot(a->species, a->variant);
-				if (const BreedInfo* b = FindBreed(species, slot))
-					return !b->name.empty() ? b->name : BreedLabel(*b);
-				return fmt::format("{} breed {}", BreedSpeciesName(species), breedSlotName(slot));
-			}
+		return BreedNameOfGenome(g);
 	} catch (std::exception&) {
 	}
 	return {};

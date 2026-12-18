@@ -131,8 +131,9 @@ struct Change {
 	ChangeKind kind = ChangeKind::LIGHTNING;
 	std::string key; // a Lightning catalogue key (LIGHTNING, UNDO; ZAP: what it rolled, "" only the jolt), or a recipe's
 	long ticks = 0; // how long (Lightning's durations)
-	bool inherit = false; // "Pass down to its young"
+	bool inherit = false; // "Pass down to its young": written into their genes (Heredity.h)
 	std::string options; // a recipe's chosen options ("who=kin,strength=faint"; Recipes::readChosen)
+	bool recessive = false; // passed down as a recessive gene (two copies), else dominant (one)
 };
 std::string changeName(const Change& c); // for the player ("Giant", "Random zap: Polyglot", ...)
 int changeStrain(const Change& c); // what it adds to the heart's strain
@@ -141,7 +142,7 @@ const std::vector<Change>& changes(); // in the order they will be made
 bool addChange(const Change& c, std::string* why = nullptr);
 void removeChange(size_t i);
 void setChangeTicks(size_t i, long ticks);
-void setChangeInherit(size_t i, bool inherit);
+void setChangeInherit(size_t i, bool inherit, bool recessive = false);
 int strain(); // the changes' strain on its heart, and the thaw's
 const int STRAIN_KNOCKOUT = 60; // knocked out on waking at this or more
 const int QUICK_THAW_STRAIN = 20;
@@ -201,12 +202,12 @@ void clearImprint(const std::string& moniker);
 void conceived(const std::string& childGenome, const std::string& mum, const std::string& dad);
 // it hatched (NEW: CREA): given what it was owed
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome);
-// Passed down by chance (owner, 2026-12-13): from each parent who shows a
-// change or carries it, one baby in three shows it, one in six carries it
-// unseen, and half are free of it (a baby with two such parents is rolled
-// for each). One remade by the Metamorph Device keeps what it had. What a
-// creature carries unseen does nothing to it, and it passes it on at the
-// same odds, so a change may skip a generation.
+// Passed down as genes (Heredity.h; owner, 2026-12-17, replacing the fixed
+// odds of 2026-12-13): two copies, one from each parent, dominant or
+// recessive as the Cryolab's player chose. One remade by the Metamorph
+// Device keeps what it had. What a creature carries unseen (one copy of a
+// recessive gene) does nothing to it, and it passes it on, so a change may
+// skip a generation. carriedBy: those, from its genes.
 struct CarriedInfo {
 	std::string key, name; // (a Lightning key, or "recipe:KEY")
 	long ticksLeft = 0; // or Lightning::LIFETIME / FOREVER

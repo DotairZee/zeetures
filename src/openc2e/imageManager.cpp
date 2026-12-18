@@ -375,6 +375,23 @@ std::shared_ptr<creaturesImage> imageManager::tinged(const std::shared_ptr<creat
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::speckled(const std::shared_ptr<creaturesImage>& oldimage, float density, uint32_t seed) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, uint32_t, int>, Entry> cache;
+	auto key = std::make_tuple(oldimage.get(), seed, (int)std::lround(density * 1000));
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Speckle(oldimage->images[i], density, seed); // (the same specks in every frame: less flicker as it moves)
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::tint(const std::shared_ptr<creaturesImage>& oldimage,
 	unsigned char r, unsigned char g, unsigned char b,
 	unsigned char rotation, unsigned char swap) {

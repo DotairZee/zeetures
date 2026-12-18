@@ -107,6 +107,10 @@ struct EffectInfo {
 };
 const std::vector<EffectInfo>& catalogue();
 const EffectInfo* findEffect(const std::string& keyOrName); // (either, any case), or null
+// the effects' and gifts' own keys that name nothing in the catalogue (a
+// test: on 2026-12-13 three keys were overwritten by descriptions, and
+// Charged, Sudden word and Polyglot could not be found)
+std::vector<std::string> unknownKeys();
 
 // How long a chosen effect lasts, in world ticks (ten a second), or one of
 // these. A lifetime ends when it dies; forever is kept if it rises from the

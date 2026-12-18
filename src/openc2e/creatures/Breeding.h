@@ -143,7 +143,7 @@ bool kinBarred(CreatureAgent* a, CreatureAgent* b);
 bool c1NornLine(CreatureAgent* c);
 
 // Whether the owner's settings let it breed: its own Breeder's Kit setting
-// if it has one, else the world's (the Hatchery's "All creatures fertile").
+// if it has one, else the world's for its kind (Preferences > World).
 bool fertileBySetting(const class oldCreature* c);
 
 // A life stage's share of full fertility (0 baby ... 6 senile).

@@ -127,6 +127,11 @@ const std::vector<Def>& table() {
 		{"hand_me_down", KITS, "Hand-Me-Down", "A Cryolab change passes down to a creature's young.", "", false, NO, 1, 4},
 		// (owner, 2026-12-17: recessive traits; Experiments::hatched)
 		{"skipped_generation", KITS, "Skipped a Generation", "A baby hatches showing a recessive trait that neither parent shows.", "", false, NO, 1, 4},
+		// colour morphs (Heredity.h; owner, 2026-12-17)
+		{"colour_morph", BREEDING, "A Different Colour", "A baby hatches showing a colour morph.", "", false, NO, 1, 2},
+		{"hidden_inheritance", BREEDING, "Hidden Inheritance", "A baby shows a recessive colour morph that both parents carried unseen.", "", false, NO, 1, 3},
+		{"albino_hatched", BREEDING, "Snow White", "An albino baby hatches.", "", false, NO, 1, 4},
+		{"morph_collector", BREEDING, "Every Colour", "Creatures showing five different colour morphs have hatched in this world.", "", false, NO, 5, 4},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},

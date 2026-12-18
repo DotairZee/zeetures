@@ -381,6 +381,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Lightning.cpp
 	src/openc2e/creatures/Achievements.cpp
 	src/openc2e/creatures/Experiments.cpp
+	src/openc2e/creatures/Heredity.cpp
 	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/Assimilation.cpp
 	src/openc2e/creatures/MealWatch.cpp

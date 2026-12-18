@@ -478,7 +478,7 @@ bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 bool fertileBySetting(const oldCreature* c) {
 	if (!c)
 		return false;
-	return c->fertilityOverride >= 0 ? c->fertilityOverride == 0 : world.allFertile;
+	return c->fertilityOverride >= 0 ? c->fertilityOverride == 0 : world.kindFertile(const_cast<oldCreature*>(c)->getGenus());
 }
 
 static fs::path departedDir() {
@@ -700,8 +700,12 @@ std::string inseminationBlock(CreatureAgent* mumAgent) {
 		return "they are too young: creatures carry eggs from adolescence";
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
 		return "they are already pregnant";
-	if (!fertileBySetting(mum))
-		return "their Infertile box is ticked (Reproductive tab)";
+	if (!fertileBySetting(mum)) {
+		if (mum->fertilityOverride >= 0)
+			return "their Infertile box is ticked (Reproductive tab)";
+		static const char* kinds[] = {"norns", "grendels", "ettins", "norns"}; // (geats follow norns)
+		return fmt::format("breeding is off for {} (Preferences, World tab)", kinds[std::min(3, (int)mum->getGenus())]);
+	}
 	return "";
 }
 

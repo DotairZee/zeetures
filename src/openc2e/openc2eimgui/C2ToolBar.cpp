@@ -14,6 +14,7 @@
 #include <fstream>
 
 #include "C2KitsInternal.h"
+#include "historyManager.h"
 #include "HelpWindow.h"
 #include "TipOfTheDay.h"
 #include "Updater.h"
@@ -2984,6 +2985,114 @@ static void DrawPreferences() {
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Words not heard for a while fade, unless heard again after a pause or slept on;\na settled word is kept for life, and a forgotten one comes back quickly.\nUntick, and nothing fades. See Help > Learning to talk.");
 			}
+			// names for new creatures (historyManager.h nextDefaultName;
+			// owner, 2026-12-17: the player's own pattern and names, in
+			// place of "Norn 0005"); settings of this world
+			ImGui::SeparatorText("Names for new creatures");
+			if (world.history) {
+				static std::filesystem::path forWorld;
+				static char pattern[128], female[1024], male[1024];
+				static int order = 0;
+				auto toBuf = [](char* buf, size_t n, std::string v) {
+					std::replace(v.begin(), v.end(), ',', '\n');
+					for (size_t i = 0; i + 1 < v.size(); i++) // (", " between names)
+						if (v[i] == '\n' && v[i + 1] == ' ')
+							v.erase(i + 1, 1);
+					std::snprintf(buf, n, "%s", v.c_str());
+				};
+				if (forWorld != engine.currentworlddir) {
+					forWorld = engine.currentworlddir;
+					std::snprintf(pattern, sizeof(pattern), "%s", readPlayerSetting("name-pattern").c_str());
+					toBuf(female, sizeof(female), readPlayerSetting("names-female"));
+					toBuf(male, sizeof(male), readPlayerSetting("names-male"));
+					order = readPlayerSetting("names-order") == "in order" ? 1 : 0;
+				}
+				auto listSetting = [](const char* buf) {
+					std::string v;
+					for (const char* c = buf; *c; c++)
+						v += *c == '\n' ? ',' : *c;
+					return v;
+				};
+				static const std::pair<const char*, const char*> presets[] = {
+					{"{kind} {number}", "Norn 0005 (as before)"},
+					{"{breed} {number}", "Pixie 0005"},
+					{"{name}", "Your own names"},
+					{"{name} {mother}", "Your own name and their mother's"},
+					{"{name} G{gen}", "Your own name and their generation"},
+					{"{breed} {s}{gen}-{n}", "Pixie F3-5"},
+					{"{season} {kind} {n}", "Spring Norn 5"},
+				};
+				ImGui::SetNextItemWidth(200);
+				if (ImGui::BeginCombo("##namepreset", "Start from...")) {
+					for (auto& [pat, label] : presets)
+						if (ImGui::Selectable(label, std::string(pattern) == pat || (!*pattern && std::string(pat) == "{kind} {number}"))) {
+							std::snprintf(pattern, sizeof(pattern), "%s", pat);
+							writePlayerSetting("name-pattern", pattern);
+						}
+					ImGui::EndCombo();
+				}
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(260);
+				ImGui::InputTextWithHint("Pattern", "{kind} {number}", pattern, sizeof(pattern));
+				if (ImGui::IsItemDeactivatedAfterEdit())
+					writePlayerSetting("name-pattern", pattern);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("How a new creature is named when they hatch. Words in braces are filled in:\n%s", historyManager::namePatternHelp());
+				const bool usesNames = std::string(pattern).find("{name}") != std::string::npos;
+				if (usesNames) {
+					ImGui::TextDisabled("Your names, one per line (or separated by commas):");
+					ImGui::BeginGroup();
+					ImGui::TextUnformatted("Female");
+					ImGui::InputTextMultiline("##namesf", female, sizeof(female), ImVec2(170, ImGui::GetTextLineHeight() * 5));
+					if (ImGui::IsItemDeactivatedAfterEdit())
+						writePlayerSetting("names-female", listSetting(female));
+					ImGui::EndGroup();
+					ImGui::SameLine(0, 12);
+					ImGui::BeginGroup();
+					ImGui::TextUnformatted("Male");
+					ImGui::InputTextMultiline("##namesm", male, sizeof(male), ImVec2(170, ImGui::GetTextLineHeight() * 5));
+					if (ImGui::IsItemDeactivatedAfterEdit())
+						writePlayerSetting("names-male", listSetting(male));
+					ImGui::EndGroup();
+					ImGui::SameLine(0, 12);
+					ImGui::BeginGroup();
+					ImGui::TextUnformatted("Order");
+					if (ImGui::RadioButton("Any, at random", order == 0))
+						order = 0, writePlayerSetting("names-order", "random");
+					if (ImGui::RadioButton("Down the list", order == 1))
+						order = 1, writePlayerSetting("names-order", "in order");
+					ImGui::TextDisabled("(the least used name comes\nnext, so the list goes round;\na name taken gets II, III...)");
+					ImGui::EndGroup();
+				}
+				// what a creature here would be called (the selected one, else any)
+				{
+					std::string mon;
+					if (auto* c = world.selectedcreature.get())
+						if (monikerData* m = KitRecordsOf(c))
+							mon = m->getMonikerName();
+					if (mon.empty())
+						for (auto& a : KitLivingCreatures())
+							if (monikerData* m = KitRecordsOf(a.get())) {
+								mon = m->getMonikerName();
+								break;
+							}
+					// (worked out again only when something changes, so a
+					// random name does not flicker)
+					static std::string lastKey, shown;
+					const std::string key = mon + "|" + pattern + "|" + female + "|" + male + "|" + std::to_string(order);
+					if (key != lastKey) {
+						lastKey = key;
+						shown = mon.empty() ? "" : world.history->previewName(mon, listSetting(pattern));
+						if (!mon.empty()) {
+							const monikerData& m = world.history->getMoniker(mon);
+							shown = fmt::format("{}  (as {} would be named, were they hatching now)", shown, m.name.empty() ? mon : m.name);
+						}
+					}
+					if (!shown.empty())
+						ImGui::TextDisabled("Example: %s", shown.c_str());
+				}
+				ImGui::TextDisabled("Creatures already named keep their names.");
+			}
 			ImGui::SeparatorText("Science Kit");
 			{
 				bool capped = MixturesCapped();
@@ -3112,9 +3221,18 @@ static void DrawPreferences() {
 				}
 			}
 			ImGui::SeparatorText("Creatures in this world");
-			ImGui::Checkbox("All creatures fertile", &world.allFertile);
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Unticked, no creature conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.");
+			// fertility by kind (owner, 2026-12-17; one "All creatures
+			// fertile" until then)
+			{
+				ImGui::TextUnformatted("Fertile:");
+				static const char* kinds[] = {"Norns", "Grendels", "Ettins"};
+				for (int k = 0; k < 3; k++) {
+					ImGui::SameLine(0, 12);
+					ImGui::Checkbox(kinds[k], &world.fertileKinds[k]);
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("Unticked, no %s conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.%s", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
+				}
+			}
 			// (owner, 2026-12-13: off by default)
 			{
 				bool wet = eggsInWater();

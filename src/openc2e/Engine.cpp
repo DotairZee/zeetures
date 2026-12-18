@@ -40,6 +40,7 @@
 #include "Blackboard.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
+#include "creatures/Heredity.h"
 #include "creatures/Hive.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Recipes.h"
@@ -2264,6 +2265,8 @@ static void runDirector() {
 				while (l >> arg)
 					if (arg == "inherit")
 						c.inherit = true;
+					else if (arg == "recessive") // (passed down as a recessive gene)
+						c.inherit = c.recessive = true;
 					else
 						Lightning::durationNamed(arg, c.ticks);
 				if (c.kind == Experiments::ChangeKind::ZAP)
@@ -2287,6 +2290,8 @@ static void runDirector() {
 				while (l >> arg)
 					if (arg == "inherit")
 						c.inherit = true;
+					else if (arg == "recessive") // (passed down as a recessive gene)
+						c.inherit = c.recessive = true;
 					else if (size_t eq = arg.find('='); eq != std::string::npos)
 						chosen[arg.substr(0, eq)] = arg.substr(eq + 1);
 					else
@@ -2435,6 +2440,59 @@ static void runDirector() {
 						fmt::print("* Director experiment reader: kind {} (1 norn, 2 ettin, 3 grendel), racing {}\n", a->var[0].hasInt() ? a->var[0].getInt() : -1, a->var[1].hasInt() ? a->var[1].getInt() : -1);
 			}
 			fmt::print("* Director experiment: {} splices, {}\n", Experiments::splices(), Experiments::unlocked() ? "unlocked" : "locked");
+		} else if (cmd == "tintof") { // "tintof WHO": their water line (the tint), the walking foot's room and where they are
+			std::string who;
+			l >> who;
+			if (auto a = creature(who).lock())
+				if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get())) {
+					auto fr = sk->footRoom();
+					fmt::print("* Director tintof {}: water line {:.0f}, middle x {:.0f}, walking foot's room {} (type {})\n", who, sk->waterLine, a->x + a->getWidth() / 2.0f, fr ? (int)fr->id : -1, fr ? (int)fr->type : -1);
+				}
+		} else if (cmd == "fertile") { // "fertile N G E": the World tab's Fertile boxes (1 ticked) for norns, grendels and ettins
+			int n = 1, g = 1, e = 1;
+			l >> n >> g >> e;
+			world.fertileKinds[0] = n != 0, world.fertileKinds[1] = g != 0, world.fertileKinds[2] = e != 0;
+			fmt::print("* Director fertile: norns {}, grendels {}, ettins {}\n", n, g, e);
+		} else if (cmd == "keeponly") { // "keeponly WHO...": every other creature removed from the world (a clear stage for close-ups)
+			std::set<Agent*> keep;
+			for (std::string who; l >> who;)
+				if (auto a = creature(who).lock())
+					keep.insert(a.get());
+			int gone = 0;
+			for (auto& a : world.agents)
+				if (a && dynamic_cast<CreatureAgent*>(a.get()) && !keep.count(a.get()) && !a->isDying()) {
+					a->kill();
+					gone++;
+				}
+			fmt::print("* Director keeponly: {} creatures removed\n", gone);
+		} else if (cmd == "putat") { // "putat WHO X Y": WHO's middle at world X, their feet at Y
+			std::string who;
+			float px = 0, py = 0;
+			if (l >> who >> px >> py)
+				if (auto a = creature(who).lock())
+					a->moveTo(px - a->getWidth() / 2.0f, py - a->getHeight());
+		} else if (cmd == "beside") { // "beside WHO OTHER DX": WHO put DX to the side of OTHER, at their height
+			std::string who, other;
+			float dx = 0;
+			if (l >> who >> other >> dx)
+				if (auto a = creature(who).lock())
+					if (auto o = creature(other).lock())
+						a->moveTo(o->x + dx, o->y + o->getHeight() - a->getHeight());
+		} else if (cmd == "heredity") { // "heredity WHO LOCUS AB" (as 11): their two copies set, and redrawn; "heredity WHO": printed
+			std::string who, locus, ab;
+			l >> who;
+			std::string mon = who;
+			if (world.history && !world.history->hasMoniker(who))
+				for (auto& [m, d] : world.history->all())
+					if (d.name == who)
+						mon = m;
+			if (l >> locus >> ab && ab.size() == 2) {
+				Heredity::setPair(mon, locus, Heredity::Pair{(uint8_t)(ab[0] == '1'), (uint8_t)(ab[1] == '1')});
+				if (auto a = creature(mon).lock())
+					if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()))
+						sk->skeletonInit();
+			}
+			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
 		} else if (cmd == "chem") { // "chem WHO N AMOUNT": chemical N raised (or, negative, lowered) in that creature, "all" for every one
 			std::string who;
 			int chem = 0, amount = 0;
@@ -4215,6 +4273,7 @@ bool Engine::initialSetup() {
 		Exposure::reset();
 		Lightning::reset();
 		Experiments::reset();
+		Heredity::reset();
 		Achievements::reset();
 		Hive::reset();
 		Weather::reset();

@@ -30,6 +30,7 @@
 #include "creatures/Disease.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
+#include "creatures/Heredity.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -889,7 +890,10 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	out << "camera " << engine.camera->getX() << " " << engine.camera->getY() << " " << engine.zoom << "\n"; // the view's top left and zoom
 	// the hand's mode: invisible, push (owner, 2026-11-14: start as it was)
 	out << "hand " << (world.handInvisible ? 1 : 0) << " " << (world.handPush ? 1 : 0) << "\n";
-	out << "all-fertile " << (world.allFertile ? 1 : 0) << "\n"; // the Hatchery's setting
+	// fertility by kind (norns, grendels, ettins), and the one switch it
+	// replaced, for versions before it (all of them on, or not)
+	out << "fertile-kinds " << world.fertileKinds[0] << " " << world.fertileKinds[1] << " " << world.fertileKinds[2] << "\n";
+	out << "all-fertile " << (world.anyKindInfertile() ? 0 : 1) << "\n";
 	// the favourite places (owner, 2026-11-22: those a player added were lost),
 	// the world file's own among them, so one taken off stays off
 	out << "favourite-places\n";
@@ -930,6 +934,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Exposure::save(out);
 	Lightning::save(out); // (extra mutations owed to children)
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
+	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
@@ -1675,7 +1680,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 bool LoadWorldState(const fs::path& worlddir) {
 	s_view = SavedView();
 	s_roomTemps.clear();
-	world.allFertile = true; // (saves made before the setting have every creature fertile)
+	world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = true; // (saves made before the setting have every creature fertile)
 	world.injectedCobs.clear();
 	world.injectedScripts.clear();
 	world.builtinPlaced.clear();
@@ -1733,10 +1738,14 @@ bool LoadWorldState(const fs::path& worlddir) {
 			l >> camx >> camy;
 			if (!(l >> camzoom)) // saved before the zoom was
 				camzoom = 1.0f;
-		} else if (key == "all-fertile") {
+		} else if (key == "all-fertile") { // (saves before fertility by kind; fertile-kinds, after it, wins)
 			int v = 1;
 			if (l >> v)
-				world.allFertile = v != 0;
+				world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = v != 0;
+		} else if (key == "fertile-kinds") {
+			int a = 1, b = 1, c = 1;
+			if (l >> a >> b >> c)
+				world.fertileKinds[0] = a != 0, world.fertileKinds[1] = b != 0, world.fertileKinds[2] = c != 0;
 		} else if (key == "favourite-places") {
 			world.favoriteplaces.clear(); // (older saves have no such line: the world file's stay)
 		} else if (key == "favourite-place") {
@@ -1805,6 +1814,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Lightning::readLine(key, l);
 		} else if (key.rfind("experiment-", 0) == 0) {
 			Experiments::readLine(key, l);
+		} else if (key.rfind("heredity", 0) == 0) {
+			Heredity::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {
 			Achievements::readLine(key, l);
 		} else if (key.rfind("weather-", 0) == 0) {

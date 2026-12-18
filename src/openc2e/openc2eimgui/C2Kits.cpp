@@ -21,6 +21,7 @@
 #include "Camera.h"
 #include "creatures/Creature.h"
 #include "historyManager.h"
+#include "Breeds.h"
 #include "CobManager.h"
 #include "PointerAgent.h"
 #include "common/Ascii.h"
@@ -405,6 +406,13 @@ static void SetUpKitSettings() {
 	if (done)
 		return;
 	done = true;
+	// the {breed} of the player's naming pattern (historyManager.h)
+	historyManager::breedNameOf = [](const std::string& mon) -> std::string {
+		if (!world.history || !world.history->hasMoniker(mon))
+			return "";
+		auto g = world.history->getMoniker(mon).genome.lock();
+		return g ? BreedNameOfGenome(*g) : "";
+	};
 	OpenTestKits();
 	if (s_test_kits)
 		return;
@@ -1705,7 +1713,7 @@ static void GiveDefaultNames() {
 			return;
 		for (auto& a : KitLivingCreatures())
 			if (monikerData* m = KitRecordsOf(a.get()); m && m->name.empty())
-				m->name = world.history->nextDefaultName(m->genus);
+				m->name = world.history->nextDefaultName(m->getMonikerName());
 		return;
 	}
 	world.history->namesgiven = true;
@@ -1717,9 +1725,10 @@ static void GiveDefaultNames() {
 		return std::tie(x.first->borntick, x.second) < std::tie(y.first->borntick, y.second);
 	});
 	for (auto& [m, mon] : all) {
-		std::string n = world.history->nextDefaultName(m->genus);
 		if (m->name.empty())
-			m->name = n;
+			m->name = world.history->nextDefaultName(m->getMonikerName());
+		else
+			world.history->countDefaultName(m->genus);
 	}
 }
 

@@ -109,7 +109,7 @@ static void ReproductivePage() {
 	KitBar(c->getFertile() / 255.0f, female ? "Fertility" : "Fertility (sperm)", BW);
 	// the owner's fertility switch for this creature (owner, 2026-11-14:
 	// under its fertility reading): ticked, it cannot conceive or father; it
-	// overrides the Hatchery's "All creatures fertile" until set back
+	// overrides Preferences > World's fertility for its kind until set back
 	{
 		bool infertile = !fertileBySetting(c);
 		if (ImGui::Checkbox("Infertile", &infertile))
@@ -118,12 +118,12 @@ static void ReproductivePage() {
 			ImGuiUtils::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let their fertility cycle carry on.");
 		ImGui::SameLine(0, 12);
 		if (c->fertilityOverride >= 0) {
-			if (ImGui::SmallButton("Follow the Hatchery"))
+			if (ImGui::SmallButton("Follow their kind's setting"))
 				c->fertilityOverride = -1;
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Their own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
+				ImGuiUtils::SetTooltip("Their own setting is in use. Click to follow Preferences > World's fertility for their kind again.");
 		} else
-			ImGui::TextDisabled(world.allFertile ? "(as the Hatchery)" : "(as the Hatchery: none fertile)");
+			ImGui::TextDisabled(world.kindFertile(c->getGenus()) ? "(as set for their kind)" : "(as set for their kind: not fertile)");
 	}
 	if (female)
 		KitBar(c->getReceptive() / 255.0f, "Receptiveness", BW);

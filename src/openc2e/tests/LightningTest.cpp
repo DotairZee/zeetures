@@ -41,6 +41,11 @@ TEST(Lightning, CatalogueIsComplete) {
 	EXPECT_EQ(raise, 1);
 }
 
+TEST(Lightning, EveryKeyIsInTheCatalogue) {
+	for (auto& k : Lightning::unknownKeys())
+		ADD_FAILURE() << "no catalogue entry for the key \"" << k << "\"";
+}
+
 TEST(Lightning, FoundByKeyOrName) {
 	ASSERT_NE(Lightning::findEffect("ageless"), nullptr);
 	EXPECT_STREQ(Lightning::findEffect("Ageless")->key, "ageless");

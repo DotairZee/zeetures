@@ -299,7 +299,7 @@ void Creature::born() {
 			m.borntick = world.worldtickcount;
 			m.bornknown = true;
 			if (m.name.empty())
-				m.name = world.history->nextDefaultName(m.genus);
+				m.name = world.history->nextDefaultName(mon);
 			world.history->logLife(lifeLogEntry::birth, mon, (int)stage);
 			if (engine.musicmanager) // (C2's Birth piece, if it hatched in view)
 				engine.musicmanager->creatureBorn(parentagent);
