@@ -860,6 +860,9 @@ VERSIONS = [
      "Amphibians drying out on land show it on a Dryness bar of their own in the Health Kit, and their "
      "Suffocation stays at nothing in water and on land; the Observation Kit's drying-out warning and "
      "the help follow it. The Owner's Kit's notes wrap a long word too (both reported by Caitlin)."),
+    ("0.88.1", "03c66e38",
+     "Fixes creatures under water flashing out of their underwater tint for a moment whenever they "
+     "changed pose with smooth movement on (reported by Caitlin)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
