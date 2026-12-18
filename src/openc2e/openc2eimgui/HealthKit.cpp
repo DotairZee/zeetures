@@ -513,7 +513,7 @@ static void BodyPage() {
 			return s;
 		};
 		const std::vector<std::string> shown = Heredity::shownNames(mon, "colour"), carried = Heredity::carriedNames(mon, "colour");
-		ImGui::TextWrapped("%s", shown.empty() ? "The usual colours of their breeds." : (list(shown) + ".").c_str());
+		ImGui::TextWrapped("%s", shown.empty() ? "Their genes: the usual colours of their breeds." : ("Their genes: " + list(shown) + ".").c_str());
 		std::string tip;
 		for (auto& l : Heredity::loci()) {
 			if (std::string(l.group) != "colour" || Heredity::copies(mon, l.key) == 0)
@@ -531,6 +531,19 @@ static void BodyPage() {
 			ImGui::TextWrapped("Carries recessive %s: unseen, but their young may show %s.", list(carried).c_str(), carried.size() == 1 ? "it" : "them");
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.");
+		}
+		// everything else that changes how they look, as they were last
+		// drawn (owner, 2026-12-18: "the Colour section should include
+		// anything that changes the appearance of the creature")
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a)) {
+			std::vector<std::string> looks = sc->looksDrawn();
+			if (sc->tintedUnderwater())
+				looks.push_back("Blue-green under the water");
+			if (!looks.empty()) {
+				ImGui::TextWrapped("Also changing how they look:");
+				for (auto& l : looks)
+					ImGui::BulletText("%s", l.c_str());
+			}
 		}
 	}
 }

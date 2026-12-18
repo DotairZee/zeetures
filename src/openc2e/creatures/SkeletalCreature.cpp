@@ -636,6 +636,11 @@ void SkeletalCreature::skeletonInit() {
 	glide = Glide(); // (its pictures and joints may change)
 	walkCycle = WalkCycle();
 	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
+	drawnLooks.clear();
+	auto drawn = [this](const char* what) {
+		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
+			drawnLooks.push_back(what);
+	};
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
 
@@ -906,6 +911,8 @@ void SkeletalCreature::skeletonInit() {
 			}
 		}
 		k *= Lightning::sizeFactor(this); // (grown or shrunk by lightning)
+		if (const float f = Lightning::sizeFactor(this); f != 1.0f)
+			drawn(f > 1.0f ? "Grown larger by lightning" : "Shrunk by lightning");
 		partk[i] = k;
 		if (i == 0)
 			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
@@ -932,7 +939,7 @@ void SkeletalCreature::skeletonInit() {
 		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))
-			mute(grey, lift);
+			mute(grey, lift), drawn("Greyed by old age");
 		// An old creature of a breed with no old-age pictures (the C1 norns
 		// Brown Mouse, White Haired Pixie, Horse; Kai) shows its younger
 		// pictures, scaled: they get a lighter version of the senile grey,
@@ -952,9 +959,9 @@ void SkeletalCreature::skeletonInit() {
 			return t;
 		}();
 		if (c1Gray)
-			mute(0.55f, 0.08f);
+			mute(0.55f, 0.08f), drawn("Greyed by old age");
 		else if (oldWithoutArt && oldTint[0] > 0.0f)
-			mute(oldTint[0], oldTint[1]);
+			mute(oldTint[0], oldTint[1]), drawn("Greyed by old age");
 		// Babies are drawn more vivid (owner, 2026-11-14: babies "more
 		// vibrant"; chose +100% of the options shown, "subtlety is not
 		// needed"): their pictures' colours are pushed away from grey by
@@ -966,7 +973,7 @@ void SkeletalCreature::skeletonInit() {
 			return e ? (float)atof(e) : 1.0f;
 		}();
 		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
-			mute(-babyVivid, 0.0f);
+			mute(-babyVivid, 0.0f), drawn("Extra-vivid colours while a baby (Preferences > Creatures)");
 		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 		// while, glowing (crackling with lightning) for a night, or
 		// Frankenstein's creature's grey-green pallor. (The gallery's colour
@@ -979,9 +986,9 @@ void SkeletalCreature::skeletonInit() {
 		// gold wash that looked too like the albino colour morph. The figures
 		// are set by its moniker, so each creature has its own.
 		if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
-			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f);
+			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f), drawn("Scorched by lightning: sooty and browned for a while");
 		else if (look == Lightning::GLOWING) {
-			mute(-0.15f, 0.08f);
+			mute(-0.15f, 0.08f), drawn("Glowing from lightning: violet lightning patterns on the body for a night");
 			if (x != 'a' && x != 'o' && x != 'p') {
 				const std::string mon = world.history ? world.history->findMoniker(creature->getGenome()) : std::string();
 				uint32_t seed = 2166136261u; // (FNV-1a of the moniker and the part)
@@ -991,15 +998,15 @@ void SkeletalCreature::skeletonInit() {
 			}
 		}
 		else if (look == Lightning::PALLID)
-			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f);
+			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f), drawn("The grey-green pallor of a creature brought back to life");
 		// wet (WeatherCreatures.cpp: rain, or water): darker, a little
 		// richer, as soaked fur and skin are, until it dries
 		if (int wet = Weather::wetLook(this); wet > 0)
-			tinge(24, 22, 30, 0.14f * wet), mute(-0.08f * wet, 0.0f);
+			tinge(24, 22, 30, 0.14f * wet), mute(-0.08f * wet, 0.0f), drawn(wet >= 2 ? "Soaked: darker until they dry" : "Damp: a little darker until they dry");
 		// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
 		// paler, fading after it is let out (owner, 2026-12-10)
 		if (float k = Experiments::frost(this); k > 0)
-			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k);
+			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k), drawn("Frosted from the cryo cabinet: icy blue, fading");
 	}
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)

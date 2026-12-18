@@ -76,6 +76,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
 	std::shared_ptr<creaturesImage> images[17];
 	float partk[17] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; // each part's growth scale (stage growth)
+	std::vector<std::string> drawnLooks; // (looksDrawn)
 	bool oldWithoutArt = false; // old, and its breed has no old-age pictures (a lighter grey; skeletonInit)
 	std::shared_ptr<creaturesImage> headSource; // (headSourceSprite)
 	struct HeadStep {
@@ -461,6 +462,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// the eye is read from the first, its colours shown as the second)
 	std::shared_ptr<creaturesImage> headSourceSprite() { return headSource ? headSource : images[1]; }
 	Color headDrawnColour(Color c) const;
+	// what changes its look besides its breeds' pictures, as skeletonInit
+	// last drew it (the Health Kit's Colour section; owner, 2026-12-18:
+	// "the Colour section should include anything that changes the
+	// appearance of the creature"): for the player, "Soaked: darker until
+	// they dry". Read from what was drawn, not from the state, so a look
+	// left on by mistake shows here too. The inherited colour morphs are
+	// listed apart (Heredity::shownNames), and the blue-green under water
+	// is drawn as it swims (tintedUnderwater).
+	const std::vector<std::string>& looksDrawn() const { return drawnLooks; }
+	bool tintedUnderwater() const { return tintShown > 0 && tintLine >= 0; }
 	// the push hand: slide along the ground for a few ticks (dir 1 east,
 	// -1 west), fast at first, easing off; walls and floors as for walking
 	void shove(int dir) {
