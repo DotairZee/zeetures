@@ -836,6 +836,14 @@ VERSIONS = [
      "carries without showing is now called recessive, and the new Skipped a Generation achievement is "
      "earned when a baby shows one that neither parent shows. The hand shows its praise and punish "
      "signs only over the selected creature, since a click on any other creature just selects it."),
+    ("0.86.0", "2ab7751f",
+     "Creatures inherit colour morphs (albino, leucistic, melanistic, erythristic, xanthic, piebald and "
+     "speckled) through a new layer of genes, dominant or recessive, and the Cryolab's changes passed "
+     "down are genes too: the player chooses dominant or recessive. Breeding can be switched off by kind "
+     "(norns, grendels, ettins), and players can make their own names for new creatures, with their own "
+     "name lists, generation, sex and parents. Sounds pan on the front speakers only, so surround setups "
+     "no longer lose them, and Help has a Sound Report. The west sea's airlock has no lamps and opens to "
+     "the hand, and a creature against the wall beside it keeps its underwater tint."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
