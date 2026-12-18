@@ -2956,7 +2956,7 @@ static void DrawPreferences() {
 				if (ImGui::Checkbox("Tickle and slap only the selected creature", &only))
 					SetHandTouchesSelectedOnly(only);
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Clicking a creature that is not selected only selects it, so switching between creatures\nnever praises or punishes what they are doing. Click again to tickle or slap.");
+					ImGuiUtils::SetTooltip("Clicking a creature that is not selected only selects it, so switching between creatures\nnever praises or punishes what they are doing. Click again to tickle or slap.\nThe hand shows its praise and punish signs only over the selected creature.");
 			}
 			// babies' first words (CreatureSpeech.h babyWords; owner,
 			// 2026-11-26: on and off, apart from the experimental language)

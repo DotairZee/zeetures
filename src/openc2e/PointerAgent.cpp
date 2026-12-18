@@ -379,7 +379,11 @@ void PointerAgent::tick() {
 		}
 
 		// overlay magic for c1/c2 - angel, devil, generic overlay
-		if (a && parent && dynamic_cast<SkeletalCreature*>(parent)) {
+		// (C2: not over a creature that is not selected while the hand only
+		// selects one with a click, HandTouchesSelectedOnly: the click
+		// would neither praise nor punish it; owner, 2026-12-17)
+		const bool signs = !(engine.version == 2 && parent && HandTouchesSelectedOnly() && world.selectedcreature.get() != parent);
+		if (a && parent && dynamic_cast<SkeletalCreature*>(parent) && signs) {
 			// the part under the cursor belongs to a SkeletalCreature
 			int scriptid = a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
 			if (devenv("OPENC2E_WATCH_HAND_SIGN"))
