@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1331 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1336 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.86.0](#version-0860): 5 commits, 17 December 2026 to 18 December 2026
 - [0.85.0](#version-0850): 4 commits, 17 December 2026
 - [0.84.2](#version-0842): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
@@ -206,6 +207,134 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 18 December 2026
+
+#### Version 0.86.0
+
+[`e86934b6`](https://github.com/DotairZee/zeetures/commit/e86934b6c162974e684534a9c5f919798dec1a1c)
+
+Colour morphs on a new layer of genes, Cryolab changes passed down as
+dominant or recessive genes, fertility by kind, players' own names for
+new creatures, sound panning on the front speakers and Help &gt; Sound
+Report, and the west sea airlock's doors and wall tint.
+
+## Version 0.86.0
+
+Creatures inherit colour morphs (albino, leucistic, melanistic, erythristic, xanthic, piebald and speckled) through a new layer of genes, dominant or recessive, and the Cryolab's changes passed down are genes too: the player chooses dominant or recessive. Breeding can be switched off by kind (norns, grendels, ettins), and players can make their own names for new creatures, with their own name lists, generation, sex and parents. Sounds pan on the front speakers only, so surround setups no longer lose them, and Help has a Sound Report. The west sea's airlock has no lamps and opens to the hand, and a creature against the wall beside it keeps its underwater tint.
+
+### 18 December 2026
+
+#### Sound: pan on the front speakers; Help &gt; Sound Report
+
+[`2ab7751f`](https://github.com/DotairZee/zeetures/commit/2ab7751f6b9fb99f98dfeaa66dcde4053f8b224d)
+
+A player (Bunni) heard few of the world's sounds. Panning used
+MIX_SetTrack3DPosition(x = pan, 0, 0), which puts the sound level with
+the listener's ears: any pan at all came out fully on one side, hard
+left or right in stereo, and on a device set up as 5.1 or 7.1 on the
+side or rear speakers, which many players don't have. Pan now uses
+MIX_SetTrackStereo: front left and right only, the far side kept at a
+quarter at full pan (a screen's width away) and 62% at the screen's
+edge.
+
+Help &gt; Sound Report... (SoundReport.h, beside Report a Crash): the last
+400 sounds the world asked for and what became of each (played, with
+its volume and pan; not played: off screen, muffled, no such file, no
+audio device), a tally per sound file, the audio driver, the mixer's and
+the default output's channels (5.1 and 7.1 named), the playback devices,
+the sound settings and the view's size and zoom. Written as "Zeetures
+sound report DATE.txt" on the Desktop; the button opens a GitHub issue
+("Sound: ") asking which sounds are missing and whether speakers or
+headphones. AudioBackend::describe() gives the device in words;
+SoundManager::levelsOf a sound's volume and pan as last set.
+OPENC2E_TEST_SOUND_REPORT=TICKS makes one after that many ticks.
+
+#### Heredity: colour morphs, Cryolab changes as genes, fertility by kind, own names
+
+[`8de62996`](https://github.com/DotairZee/zeetures/commit/8de629963641bb0cb2eb96a5a9e54bd3dae26c5d)
+
+A new layer of genetics (creatures/Heredity.h), beside the genome, for
+traits Zeetures adds. Each creature has two copies of each gene, one
+from each parent; a gene is dominant (one copy shows it), recessive (two
+copies) or partial (one copy shows half). Saved with the world (heredity,
+heredity-unborn, heredity-trait and heredity-trait-unborn lines).
+
+Colour morphs (an idea from Bunni): albino, leucistic, melanistic (partial;
+one copy is "dusky"), erythristic, xanthic, piebald (recessive) and
+speckled (dominant). Founders of a world are given copies by a fixed hash
+of their moniker (about 4% carry each recessive one); new copies arise
+by mutation at 1 in 4,000 per copy. Drawn per body part
+(SkeletalCreature): mute and tinge steps, piebald's white patches on
+parts picked by moniker, and speckled's fine dark flecks
+(ImageUtils::Speckle, cached by imageManager::speckled with one seed per
+part so it does not shimmer). The Health Kit's Body tab lists the colours
+shown, and recessive ones carried unseen. Achievements: A Different
+Colour, Hidden Inheritance (both parents carried it unseen), Snow White
+(an albino hatched), Every Colour (five morphs in one world).
+
+Cryolab changes passed down are genes now (owner, 2026-12-17), not a
+per-creature record. "Pass down to their young" gains a choice:
+dominant (they get one copy; about half their young show it) or
+recessive (two copies; with an ordinary mate all their young carry it
+unseen, and two carriers have about one baby in four who shows it).
+Undoing a change takes its gene away. Saves from before are converted:
+an egg owed a change gets a dominant copy, one carrying it a recessive
+copy, a carrier a recessive copy, and a recipe or Lightning effect
+passed down a dominant gene. Removed: Experiments' Owed, Carried,
+carriers and their expiry, and the 1-in-3 / 1-in-6 odds.
+
+Fixed: three Lightning key names (TIMED_KEY "charged", INSTANT_KEY
+"know", POWER_KEY "polyglot") had been overwritten by descriptions in
+c753aaac; the descriptions went to the catalogue. Test:
+Lightning.EveryKeyIsInTheCatalogue.
+
+Fertility by kind: the World tab's "All creatures fertile" is now
+"Fertile: Norns / Grendels / Ettins" (geats follow norns). Saved as
+fertile-kinds (all-fertile kept for older versions). The Hatchery, the
+Breeders' Kit and insemination name the kind switched off. Fixed: the
+Body tab named the kind from the genus minus one.
+
+Names for new creatures (Preferences, Creatures tab): a pattern with
+{kind} {breed} {number} {n} {name} {sex} {s} {gen} {mother} {father}
+{season} {year} {moniker}, presets to start from, the player's own
+female and male name lists (the least used comes next, at random or
+down the list), a name taken gets II, III..., and an example for the
+selected creature. Fixed with it: a setting's value was read to its
+first space only; it is read to the line's end now.
+
+Developer aids: director cues heredity, beside, putat, keeponly,
+fertile, tintof; "experiment add/recipe ... recessive";
+OPENC2E_NO_MORPHS draws creatures without morphs.
+
+#### Underwater tint stays on a walker pressed against a wall
+
+[`14726555`](https://github.com/DotairZee/zeetures/commit/1472655524face77d98e498ff1ef59dbb524c766)
+
+A creature walking on the west sea's seabed against the rock to the east
+had its walking foot over the room's edge, in the pool beyond (room 110)
+or the dry room over it (111). The water line was read from that foot's
+room at the creature's own x, inside the rock, so the tint flickered off.
+
+updateWaterLine now ignores the walking foot's room when the creature's
+middle is not over it, and falls back to the water room at its feet (well
+inside it: 10 px or more under that room's ceiling), then its middle.
+Pressed against that wall in six test runs, the tint stayed on (before:
+it blinked off and on every few ticks). OPENC2E_WATCH_TINT also logs the
+walking foot's room now.
+
+#### Westlock: no lamp on either door; the hand opens them too
+
+[`0e4706fc`](https://github.com/DotairZee/zeetures/commit/0e4706fca64f22382ee47f97bea41529d4c152fb)
+
+The airlock between the west sea's seabed and the pool to its east had a
+lamp on its sea door only. Neither door has a light now (art/westlock.py
+draws the sea door without one; zwsd.png regenerated, six frames kept).
+
+A click by the hand on a door with no creature beside it now runs the car
+through its cycle (state 10): that door opens, stays open about 40 ticks,
+and shuts (OV03 = 1 for the sea door, 2 for the land door). Creatures
+already opened them by pressing; that is unchanged.
 
 ### 17 December 2026
 
