@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1344 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1347 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.88.0](#version-0880): 3 commits, 18 December 2026
 - [0.87.1](#version-0871): 4 commits, 18 December 2026
 - [0.87.0](#version-0870): 4 commits, 18 December 2026
 - [0.86.0](#version-0860): 5 commits, 17 December 2026 to 18 December 2026
@@ -211,6 +212,66 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 18 December 2026
+
+#### Version 0.88.0
+
+[`77cccd5c`](https://github.com/DotairZee/zeetures/commit/77cccd5ca7090493bcb26d9a16fcc42b8550f00d)
+
+## Version 0.88.0
+
+Amphibians drying out on land show it on a Dryness bar of their own in the Health Kit, and their Suffocation stays at nothing in water and on land; the Observation Kit's drying-out warning and the help follow it. The Owner's Kit's notes wrap a long word too (both reported by Caitlin).
+
+### 18 December 2026
+
+#### Amphibians: dryness has its own bar; Suffocation stays at nothing
+
+[`9cba5287`](https://github.com/DotairZee/zeetures/commit/9cba52877423dd107361b6b00172ecf629192e57)
+
+Caitlin saw a frog norn's Suffocation sit at a small, steady level and
+took it for a fault with its breathing. It was the drying of 2026-12-15:
+out of water an amphibian's Suffocation (chemical 15, drive 14) was held
+at its dryness, which fills over three game days, so for minutes it looks
+constant. A frog breathes on land all the same. The owner chose a
+"Separate Dryness bar".
+
+- Dryness no longer touches Suffocation: holdDryingFloor and the
+  wetting clamp in updateDrying are gone, and breathing again lowers
+  Suffocation to nothing for every creature.
+- Health Kit, Drives: an amphibian has a Dryness bar in the free place
+  after the drives, with a tooltip on drying and wetting.
+- Observation Kit: "drying out" comes from dryness (a fifth or more),
+  not from Suffocation.
+- The mind: the water's scent, followed for Suffocate by a drying
+  amphibian (pheromones.txt), is judged on its dryness in that drive's
+  place, so frogs head back to the water as before.
+- Help: Amphibians and water, and the Health Kit's Drives.
+
+Checked in copies of Home (frog from frog.gen, dried 40 times as fast):
+on land its dryness rose to 0.18 with Suffocation at 0 (0.87.1: 26 at
+0.10), and it walked into the water by itself; in the sea both 0. A
+plain norn held under the sea still suffocates (6 to 191 over 1400
+ticks, then faints). 172 unit tests; check_saves ok (Home).
+
+#### Owner's Kit: Notes wrap a long word too
+
+[`7246caf4`](https://github.com/DotairZee/zeetures/commit/7246caf455ed1a4137190e19dceeba4ad8dade47)
+
+Caitlin's notes still ran off in one line: the soft wrap of 2026-12-16
+broke lines only at spaces (a space shown as a line break, so the text
+kept its length), and her note had none ("asdfasdf..."), so the whole of
+it stayed on one line and scrolled out of the box.
+
+The layout is now TextWrap (openc2eimgui/TextWrap.cpp, apart from ImGui
+so it can be tested): a line breaks at its last space as before, and a
+line with no space to break at breaks between two letters (never inside
+a UTF-8 character), with a line break of ours that the saved notes never
+have. The box maps the cursor and selection across those breaks, takes
+Backspace or Delete at one as the letter beside it, and holds room for
+them (twice maxLen), cutting a paste back to maxLen.
+
+Checked in a copy of Home: typed into a norn's Notes, Caitlin's kind of
+text wraps mid-word and ordinary words wrap at spaces (0.87.1 scrolled
+the line out of sight). 10 TextWrap unit tests.
 
 #### Version 0.87.1
 
