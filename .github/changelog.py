@@ -830,6 +830,12 @@ VERSIONS = [
      "Fixes. The Flood Volcano is flooded the moment a world opens, so the creatures swimming in it "
      "stay where they were instead of dropping to its floor while its water appears. A creature's "
      "blue tint under water no longer blinks on and off as it walks the seabed or the water's edge."),
+    ("0.85.0", "b3030bc8",
+     "The Health Kit has a Body tab: a creature's walking pace and what changes it, how big they are "
+     "against others of their kind and age, and the breeds their parts come from. A trait a creature "
+     "carries without showing is now called recessive, and the new Skipped a Generation achievement is "
+     "earned when a baby shows one that neither parent shows. The hand shows its praise and punish "
+     "signs only over the selected creature, since a click on any other creature just selects it."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
