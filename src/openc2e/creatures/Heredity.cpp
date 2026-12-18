@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <fmt/core.h>
 #include <map>
+#include <set>
 #include <ostream>
 
 namespace Heredity {
@@ -64,6 +65,10 @@ namespace {
 using Genotype = std::map<std::string, Pair>; // by locus key
 std::map<std::string, Genotype> s_genes; // by moniker
 std::map<std::string, Genotype> s_unborn; // by the child's genome name
+// the genes the save being read knew of (its heredity-loci line): one of
+// these missing from a creature's line has no copies; one the save did not
+// know of is rolled as a founder's when first asked for (genotypeOf)
+std::set<std::string> s_savedLoci;
 using Traits = std::map<std::string, Trait>; // by key
 std::map<std::string, Traits> s_traits; // by moniker
 std::map<std::string, Traits> s_unbornTraits; // by the child's genome name
@@ -362,6 +367,7 @@ std::string describe(const std::string& moniker) {
 void reset() {
 	s_genes.clear();
 	s_unborn.clear();
+	s_savedLoci.clear();
 	s_traits.clear();
 	s_unbornTraits.clear();
 }
@@ -369,6 +375,12 @@ void reset() {
 // heredity MONIKER locus=ab locus=ab ...; heredity-unborn GENOME locus=ab ...
 // (only the variants: a gene not listed is +/+)
 void save(std::ostream& out) {
+	// (the genes this save knows of, first: a gene added later is then told
+	// from one a creature has no copies of, as only copies are written)
+	std::string known;
+	for (auto& l : loci())
+		known += (known.empty() ? "" : ",") + std::string(l.key);
+	out << "heredity-loci " << known << "\n";
 	auto line = [&](const char* key, const std::string& who, const Genotype& g) {
 		std::string genes;
 		for (auto& [k, p] : g)
@@ -403,6 +415,14 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		}
 		return true;
 	}
+	if (key == "heredity-loci") {
+		std::string list;
+		l >> list;
+		std::stringstream ss(list);
+		for (std::string k; std::getline(ss, k, ',');)
+			s_savedLoci.insert(k);
+		return true;
+	}
 	if (key != "heredity" && key != "heredity-unborn")
 		return false;
 	std::string who, w;
@@ -415,11 +435,20 @@ bool readLine(const std::string& key, std::istringstream& l) {
 			continue;
 		g[w.substr(0, eq)] = Pair{(uint8_t)(w[eq + 1] == '1'), (uint8_t)(w[eq + 2] == '1')};
 	}
-	// (a gene added since it was saved, as print depth on 2026-12-18:
-	// rolled as a founder's, so an old world's creatures get it too)
-	for (auto& lo : loci())
-		if (!g.count(lo.key))
-			g[lo.key] = founderPair(who, lo);
+	// Only copies are written, so a gene the save knew of and the line leaves
+	// out has none. A save without a heredity-loci line (before 2026-12-18)
+	// knew the seven colour morphs. A gene the save did not know of (print
+	// depth, in a world saved before it) is left out here, and genotypeOf
+	// rolls it as a founder's. (0.87.0 rolled every gene a line left out,
+	// so a creature with no copies got a founder's on each load.)
+	static const char* const firstLoci[] = {"albino", "leucistic", "melanistic", "erythristic", "xanthic", "piebald", "speckled"};
+	for (auto& lo : loci()) {
+		if (g.count(lo.key))
+			continue;
+		const bool knew = s_savedLoci.empty() ? std::find_if(std::begin(firstLoci), std::end(firstLoci), [&](const char* k) { return std::string(k) == lo.key; }) != std::end(firstLoci) : s_savedLoci.count(lo.key) > 0;
+		if (knew)
+			g[lo.key] = Pair{0, 0};
+	}
 	(key == "heredity" ? s_genes : s_unborn)[who] = g;
 	return true;
 }
