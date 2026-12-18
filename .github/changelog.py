@@ -844,6 +844,13 @@ VERSIONS = [
      "name lists, generation, sex and parents. Sounds pan on the front speakers only, so surround setups "
      "no longer lose them, and Help has a Sound Report. The west sea's airlock has no lamps and opens to "
      "the hand, and a creature against the wall beside it keeps its underwater tint."),
+    ("0.87.0", "11489d9a",
+     "The speckled colour morph is now a jaguar print, kept off the face: dark rings open on one side "
+     "round rust-brown middles, with a few solid spots between. How bold it is comes from a new gene, "
+     "print depth: each copy of speckled or print depth makes it a step bolder, from faint to full, and "
+     "the new Full Print achievement goes to a baby with all four. Creatures glowing from lightning are "
+     "marked with violet branching lightning patterns on the body, never the face, instead of a pale "
+     "wash that looked like albino."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
