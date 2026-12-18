@@ -851,6 +851,11 @@ VERSIONS = [
      "the new Full Print achievement goes to a baby with all four. Creatures glowing from lightning are "
      "marked with violet branching lightning patterns on the body, never the face, instead of a pale "
      "wash that looked like albino."),
+    ("0.87.1", "8ff1ef02",
+     "Fixes 0.87.0 giving creatures colour genes at random as a world loaded: a gene a saved creature "
+     "has no copies of now stays that way. Eggs grow and hatch in water unless Preferences > World says "
+     "they wait for dry land, and the Health Kit's Colour section lists everything changing a "
+     "creature's look, such as being soaked, scorched or greyed by age."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
