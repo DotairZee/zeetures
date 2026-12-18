@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1347 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1349 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.88.1](#version-0881): 2 commits, 18 December 2026
 - [0.88.0](#version-0880): 3 commits, 18 December 2026
 - [0.87.1](#version-0871): 4 commits, 18 December 2026
 - [0.87.0](#version-0870): 4 commits, 18 December 2026
@@ -212,6 +213,38 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 18 December 2026
+
+#### Version 0.88.1
+
+[`e6a8c615`](https://github.com/DotairZee/zeetures/commit/e6a8c6150be7a70d26901b2157e519d5b7aba002)
+
+## Version 0.88.1
+
+Fixes creatures under water flashing out of their underwater tint for a moment whenever they changed pose with smooth movement on (reported by Caitlin).
+
+### 18 December 2026
+
+#### Smooth movement: creatures under water keep their tint while a pose eases
+
+[`03c66e38`](https://github.com/DotairZee/zeetures/commit/03c66e3897a40d79085f7752a82efc2d8d37d950)
+
+Caitlin reported a frog norn flashing on the seabed, and the owner
+filmed it on 0.87.1: a norn standing on the floor of the flooded volcano
+lost its underwater tint for about a fifth of a second every few seconds.
+With Preferences' smooth movement on, a creature whose pose is easing
+from one to the next is drawn by renderGliding, which drew its parts with
+no underwater tint at all; render's own drawing tints them. So each eased
+pose change (turning to face out, reaching for a toy) drew it untinted.
+
+The tinting is now one function, drawPartInWater (below the surface
+tinted, above it as it is, one across it clipped in two), and both ways of
+drawing use it; renderGliding is given render's wet and surface line.
+
+Checked on a copy of the owner's world with smooth movement on, the
+camera on the volcano's pool: the old build drew five creatures there
+untinted 1,609 times in 150 seconds while their tint was full; the fixed
+build's 100 shots of the seabed norn over 10 seconds keep its tint
+throughout. Unit tests 172 pass.
 
 #### Version 0.88.0
 
