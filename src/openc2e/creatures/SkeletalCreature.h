@@ -132,7 +132,14 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void attachmentBetween(int part, int id, float p, float& ox, float& oy) const;
 	float turnBetween(int part, float p, int& frame) const;
 	bool drawnSkeleton(float poses[14], float jx[14], float jy[14], float& bx, float& by) const;
-	bool renderGliding(class RenderTarget* renderer, int xoffset, int yoffset);
+	// wet: drawn with the underwater tint below lineY (the surface, where it
+	// is drawn), as render's own drawing is (drawPartInWater)
+	bool renderGliding(class RenderTarget* renderer, int xoffset, int yoffset, bool wet, float lineY);
+	// one part's picture, tinted below the surface when wet (above it as it
+	// is; one across it, clipped in two). Both ways of drawing a creature
+	// use it: drawn without it, a creature on the seabed lost its tint
+	// whenever smooth movement eased a pose change (Caitlin, 2026-12-18).
+	void drawPartInWater(class RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const struct RenderOptions& opts, bool wet, float lineY);
 
 	std::string dataString(unsigned int _stage, bool sprite, unsigned int dataspecies, unsigned int databreed);
 

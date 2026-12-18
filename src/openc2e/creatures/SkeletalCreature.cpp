@@ -1057,6 +1057,25 @@ std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr
 	return s;
 }
 
+void SkeletalCreature::drawPartInWater(RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const RenderOptions& opts, bool wet, float lineY) {
+	const float pw = (float)image->width(frame), ph = (float)image->height(frame);
+	if (!wet || py + ph <= lineY) {
+		renderer->renderCreaturesImage(image, frame, px, py, opts);
+		return;
+	}
+	RenderOptions under = opts;
+	underWaterTint((py + ph / 2 - lineY) / 300.0f, under, tintShown);
+	if (py >= lineY)
+		renderer->renderCreaturesImage(image, frame, px, py, under);
+	else { // (across the surface: above it as it is, below it tinted)
+		renderer->setClip(Rect2f(px - 2, py - 2, pw + 4, lineY - (py - 2)));
+		renderer->renderCreaturesImage(image, frame, px, py, opts);
+		renderer->setClip(Rect2f(px - 2, lineY, pw + 4, py + ph + 2 - lineY));
+		renderer->renderCreaturesImage(image, frame, px, py, under);
+		renderer->setClip(Rect2f{});
+	}
+}
+
 void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) {
 	// nowhere near the picture (the world is drawn three times for its
 	// wraparound): none of its parts would be drawn (performance,
@@ -1081,7 +1100,9 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	} unclip{renderer, Experiments::cabinetClip(this, d0, d1, d2, d3)};
 	if (unclip.on)
 		renderer->setClip(Rect2f(xoffset + d0 - (int)x, yoffset + d1 - (int)y, d2 - d0, d3 - d1));
-	if (!displaycore && renderGliding(renderer, xoffset, yoffset))
+	// (under water: drawn with its tint below the surface)
+	const bool wet = engine.version == 2 && tintLine >= 0 && tintShown > 0 && !unclip.on && !displaycore;
+	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet, tintLine + (float)(yoffset - (int)y)))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
@@ -1095,7 +1116,6 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
 	if (fx)
 		renderSwimFx(renderer, fxX, fxY, false);
-	const bool wet = engine.version == 2 && tintLine >= 0 && tintShown > 0 && !unclip.on && !displaycore;
 	const float lineY = tintLine + fxY; // (the surface, where it is drawn)
 
 	unsigned int orderbuf[17];
@@ -1129,22 +1149,7 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
 		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
-		const float pw = (float)images[i]->width(ourpose), ph = (float)images[i]->height(ourpose);
-		if (!wet || py + ph <= lineY)
-			renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
-		else {
-			RenderOptions under = render_opts;
-			underWaterTint((py + ph / 2 - lineY) / 300.0f, under, tintShown);
-			if (py >= lineY)
-				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
-			else { // (across the surface: above it as it is, below it tinted)
-				renderer->setClip(Rect2f(px - 2, py - 2, pw + 4, lineY - (py - 2)));
-				renderer->renderCreaturesImage(images[i], ourpose, px, py, render_opts);
-				renderer->setClip(Rect2f(px - 2, lineY, pw + 4, py + ph + 2 - lineY));
-				renderer->renderCreaturesImage(images[i], ourpose, px, py, under);
-				renderer->setClip(Rect2f{});
-			}
-		}
+		drawPartInWater(renderer, images[i], ourpose, px, py, render_opts, wet, lineY);
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
