@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1328 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1329 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 2 commits, 17 December 2026
+- [Unreleased](#unreleased): 3 commits, 17 December 2026
 - [0.84.2](#version-0842): 3 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
@@ -207,6 +207,21 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Carried traits called recessive: "Carries recessive Giant trait"
+
+[`6009fea3`](https://github.com/DotairZee/zeetures/commit/6009fea374a78466ec7d42cddc24154e7621a3ba)
+
+The owner: change "Carries Giant unseen" to "Carries recessive Giant
+trait." What a creature carries without showing it (passed down from its
+line, Experiments.h) is now called a recessive trait wherever the player
+reads it: the Health Kit's line and its tooltip, the Cryolab's "Pass down
+to its young" tooltip and its list of what the frozen creature carries,
+and the life story line at hatching. Code and developer aids still say
+"unseen".
+
+Checked: the Health Kit for 4XLZ after the director's "experiment carry
+4XLZ giant forever" reads "Carries recessive Giant trait" (screenshot).
 
 #### Hand: praise and punish signs only over the selected creature
 
