@@ -1,6 +1,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include "ImGuiUtils.h"
+#include "TextWrap.h"
 
 #include "Engine.h"
 #include "PathResolver.h"
@@ -209,64 +210,72 @@ namespace ImGuiUtils {
 namespace {
 struct WrapBox {
 	std::string shown; // as on screen (our line breaks in it)
-	std::vector<char> soft; // which line breaks in it are ours
-	std::string value; // the text (our line breaks as the spaces they were)
+	std::vector<char> kind; // what each byte of it is (TextWrap)
+	std::string value; // the text (our line breaks taken out)
+	size_t maxLen = 0;
 	float width = -1;
+	bool laidOut = false;
 	std::vector<char> buf;
 };
 std::unordered_map<ImGuiID, WrapBox> s_wrapBoxes;
 
-// the text laid out at `width`: spaces turned into line breaks where a line
-// would pass it (the same length, so places in it stay where they were)
-void wrapText(std::string& t, std::vector<char>& soft, float width) {
-	soft.assign(t.size(), 0);
-	size_t lineStart = 0, lastSpace = std::string::npos;
-	for (size_t i = 0; i < t.size(); i++) {
-		if (t[i] == '\n') {
-			lineStart = i + 1, lastSpace = std::string::npos;
-			continue;
-		}
-		if (t[i] == ' ')
-			lastSpace = i;
-		if (lastSpace != std::string::npos && ImGui::CalcTextSize(t.data() + lineStart, t.data() + i + 1).x > width) {
-			t[lastSpace] = '\n';
-			soft[lastSpace] = 1;
-			lineStart = lastSpace + 1, lastSpace = std::string::npos;
-		}
-	}
+TextWrap::Layout layOut(const WrapBox& box) {
+	return TextWrap::Wrap(box.value, box.width, [](const char* b, const char* e) { return ImGui::CalcTextSize(b, e).x; });
 }
 
 int wrapBoxCallback(ImGuiInputTextCallbackData* data) {
 	auto* box = (WrapBox*)data->UserData;
 	const std::string now(data->Buf, (size_t)data->BufTextLen);
+	// the cursor and selection in the writer's text
+	size_t cursor, selStart, selEnd;
 	if (now != box->shown) {
 		// an edit: the part that changed lies between the parts before and
 		// after it that did not; our breaks keep to those parts (a line break
 		// in what was typed or pasted is the writer's own)
-		const std::string& was = box->shown;
-		size_t p = 0;
-		while (p < was.size() && p < now.size() && was[p] == now[p])
-			p++;
-		size_t q = 0;
-		while (q < was.size() - p && q < now.size() - p && was[was.size() - 1 - q] == now[now.size() - 1 - q])
-			q++;
-		std::string value = now;
-		for (size_t k = 0; k < p; k++)
-			if (box->soft[k])
-				value[k] = ' ';
-		for (size_t k = 0; k < q; k++)
-			if (box->soft[was.size() - 1 - k])
-				value[now.size() - 1 - k] = ' ';
+		const std::vector<char> kind = TextWrap::KindsAfterEdit(box->shown, box->kind, now);
+		std::string value = TextWrap::Unwrap(now, kind);
+		cursor = TextWrap::ShownToValue(kind, (size_t)data->CursorPos);
+		if (TextWrap::RemovedOnlyWordBreaks(box->shown, box->kind, now)) {
+			// Backspace or Delete at the start of a line we broke inside a
+			// word: the letter beside it goes, as in any other text box
+			if (ImGui::IsKeyDown(ImGuiKey_Delete)) {
+				value.erase(cursor, TextWrap::CharAt(value, cursor));
+			} else {
+				const size_t n = TextWrap::CharBefore(value, cursor);
+				value.erase(cursor - n, n);
+				cursor -= n;
+			}
+		}
+		if (value.size() > box->maxLen) {
+			// too long (the box holds more than maxLen for our breaks): what
+			// was just typed or pasted, before the cursor, is cut back
+			size_t cut = value.size() - box->maxLen;
+			size_t from = cursor >= cut ? cursor - cut : 0;
+			while (from > 0 && (((unsigned char)value[from]) & 0xC0) == 0x80)
+				from--, cut++;
+			value.erase(from, cut);
+			cursor = from;
+		}
 		box->value = value;
+		selStart = selEnd = cursor;
+	} else {
+		cursor = TextWrap::ShownToValue(box->kind, (size_t)data->CursorPos);
+		selStart = TextWrap::ShownToValue(box->kind, (size_t)data->SelectionStart);
+		selEnd = TextWrap::ShownToValue(box->kind, (size_t)data->SelectionEnd);
 	}
 	// laid out again (after an edit, or the box's width changed)
-	std::string t = box->value;
-	wrapText(t, box->soft, box->width);
-	if (t != now) {
-		std::memcpy(data->Buf, t.data(), t.size());
+	TextWrap::Layout l = layOut(*box);
+	if (l.shown != now && l.shown.size() < (size_t)data->BufSize) {
+		std::memcpy(data->Buf, l.shown.c_str(), l.shown.size() + 1);
+		data->BufTextLen = (int)l.shown.size();
 		data->BufDirty = true;
+		const bool collapsed = data->SelectionStart == data->SelectionEnd;
+		data->CursorPos = (int)TextWrap::ValueToShown(l.kind, cursor);
+		data->SelectionStart = collapsed ? data->CursorPos : (int)TextWrap::ValueToShown(l.kind, selStart);
+		data->SelectionEnd = collapsed ? data->CursorPos : (int)TextWrap::ValueToShown(l.kind, selEnd);
 	}
-	box->shown = t;
+	box->shown = std::move(l.shown);
+	box->kind = std::move(l.kind);
 	return 0;
 }
 } // namespace
@@ -279,15 +288,20 @@ bool InputTextWrapped(const char* label, std::string& value, size_t maxLen, cons
 	// (inside the frame, less room for the scroll bar)
 	const float width = std::max(20.0f, boxWidth - style.FramePadding.x * 2 - style.ScrollbarSize - 2);
 	const bool active = ImGui::GetActiveID() == id;
-	if (box.buf.size() != maxLen + 1)
-		box.buf.assign(maxLen + 1, 0);
+	// room for the text and a line break of ours after every letter at most
+	if (box.buf.size() != maxLen * 2 + 1)
+		box.buf.assign(maxLen * 2 + 1, 0), box.laidOut = false;
+	box.maxLen = maxLen;
 	// not being typed in: laid out afresh from the text, when it or the
 	// width changed (a creature chosen, the window resized)
-	if (!active && (value != box.value || width != box.width || box.shown.size() != box.value.size())) {
+	if (!active && (!box.laidOut || value != box.value || width != box.width)) {
 		box.value = value.substr(0, maxLen);
-		box.shown = box.value;
-		wrapText(box.shown, box.soft, width);
+		box.width = width;
+		TextWrap::Layout l = layOut(box);
+		box.shown = std::move(l.shown);
+		box.kind = std::move(l.kind);
 		std::memcpy(box.buf.data(), box.shown.c_str(), box.shown.size() + 1);
+		box.laidOut = true;
 	}
 	box.width = width;
 	ImGui::InputTextMultiline(label, box.buf.data(), box.buf.size(), ImVec2(boxWidth, size.y), ImGuiInputTextFlags_CallbackAlways, wrapBoxCallback, &box);

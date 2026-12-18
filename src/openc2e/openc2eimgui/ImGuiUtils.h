@@ -96,9 +96,11 @@ bool ImageButtonFit(TextureRect tex, bool enabled, float side);
 // scroll bar once they pass its height (ImGui 1.91's InputTextMultiline
 // keeps each line on one line: the Owner's Kit's Notes ran out of the box;
 // Caitlin, 2026-12-16). Lines break at spaces: a space turned into a line
-// break on screen, a space again in `value`, so the cursor never moves for
-// it; a line break typed is kept. A word wider than the box stays whole.
-// At most maxLen bytes. True when `value` changed.
+// break on screen, a space again in `value`; a line break typed is kept. A
+// word wider than the box breaks between two letters, with a line break of
+// ours that `value` never has (Caitlin, 2026-12-18: a note typed without
+// spaces still ran out of the box). At most maxLen bytes. True when `value`
+// changed.
 bool InputTextWrapped(const char* label, std::string& value, size_t maxLen, const ImVec2& size);
 
 } // namespace ImGuiUtils
