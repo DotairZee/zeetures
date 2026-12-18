@@ -826,6 +826,10 @@ VERSIONS = [
      "past it, and a creature heading for food no longer turns back at every step between a "
      "remembered meal and a smell the other way. A drying amphibian's Suffocation reading holds "
      "steady instead of jumping about."),
+    ("0.84.2", "4d3d3f80",
+     "Fixes. The Flood Volcano is flooded the moment a world opens, so the creatures swimming in it "
+     "stay where they were instead of dropping to its floor while its water appears. A creature's "
+     "blue tint under water no longer blinks on and off as it walks the seabed or the water's edge."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
