@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1324 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1325 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 17 December 2026
+- [Unreleased](#unreleased): 2 commits, 17 December 2026
 - [0.84.1](#version-0841): 3 commits, 17 December 2026
 - [0.84.0](#version-0840): 7 commits, 17 December 2026
 - [0.83.1](#version-0831): 6 commits, 17 December 2026
@@ -206,6 +206,31 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 17 December 2026
+
+#### Underwater tint: judged by the foot's room, and eased in and out
+
+[`28bcc66f`](https://github.com/DotairZee/zeetures/commit/28bcc66f794af4ce135b4cb205097f5c161fa652)
+
+The owner saw the underwater tint blink off and on. A creature not
+swimming (wading, walking the seabed, a frog norn) was tinted by the room
+at a point 6 px above the bottom of its picture, which some walking poses
+carry below the floor: a creature on the dry floor round the submarine
+(room 146) had the sea under that floor (150) tint its feet every other
+tick, and waterColumn's search up to 48 px down from the point found it.
+It is now judged by the room its foot stands in (downfootroom, the
+walking's own), probed just above that room's floor, or by its middle
+when that is in water.
+
+Creatures stepping in and out at the water's edge still cross between a
+water room and a dry one; the tint now eases in over 4 ticks and out over
+7 (tintShown, at the last water line, tintLine), so a step out and back
+dims it rather than switching it off.
+
+Home, 4000 ticks, amphibians drying 10 times as fast: tint going off and
+back within 5 ticks 58 -&gt; 21 times (another run 32, all at water's edges,
+where the fade keeps 25-85% of the tint). A frog put on the seabed left of
+the submarine stays tinted (screenshots). Developer aid: OPENC2E_WATCH_TINT
+prints each creature's tint going on or off.
 
 #### Version 0.84.1
 
