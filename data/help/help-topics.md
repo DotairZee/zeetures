@@ -525,14 +525,14 @@ See a creature's needs as their body makes them in the [[Health Kit]] (Drives), 
 
 ### Amphibians and water
 
-Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), and any creature given the water-breather gift by lightning. They never drown, but out of the water they slowly dry out, and their want of air rises as they do. (Thanks to Caitlin for the idea.)
+Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), and any creature given the water-breather gift by lightning. They never drown, and they breathe as well on land as in the water, but out of the water they slowly dry out. The [[Health Kit]]'s Drives page shows how dry they are, on a Dryness bar after their drives. (Thanks to Caitlin for the idea.)
 
 - **Every few days, back to the water.** Three game days on land (an hour and a half at normal speed) dry them out completely.
 - **Getting wet again.** A pond, the sea, or a flash flood makes them wet again at once, and so does standing in the rain. A drink from a water fountain or pump helps a quarter of the way, and standing in a rain puddle helps a little at a time.
 - **They smell the water.** Ponds, seas and standing floods give off a scent of water, and a drying amphibian follows it, the drier the more urgently.
 - **Dried out, they faint.** Carry them to water and they come round; left dry for five minutes, they die of drying out.
 
-The [[Observation Kit]] names an amphibian's ailment "drying out" once their want of air is high.
+The [[Observation Kit]] names an amphibian's ailment "drying out" once they are a fifth of the way to dry.
 
 A creature whose legs are a fish's tail, as a MerNorn's are from youth (MerNorns by Wafuru, genome by Lis Morris), always swims and never walks along the seabed, and so does any crossbreed that inherits the tail. On land, the tail turns to legs.
 
@@ -1229,7 +1229,7 @@ How a creature's body is, and what to do about it.
 
 ### Drives
 
-All seventeen needs as their body makes them. The longer and redder the bar, the stronger the need. See [[What creatures need]].
+All seventeen needs as their body makes them. The longer and redder the bar, the stronger the need. See [[What creatures need]]. An amphibian has an eighteenth bar, **Dryness**: how far they have dried out on land (see [[What creatures need]], Amphibians and water).
 
 ### Doctor
 

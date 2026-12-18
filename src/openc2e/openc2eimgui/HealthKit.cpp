@@ -356,6 +356,16 @@ static void DrivesPage() {
 				n += "  <";
 			KitBar(c->getDrive(i) / 255.0f, n.c_str(), 192, true);
 		}
+		// an amphibian's dryness, in the free place after the drives
+		// (Drying.h; its Suffocation stays at nothing while it breathes:
+		// Caitlin took a want of air that rose with it for a fault, and the
+		// owner asked for a "Separate Dryness bar", 2026-12-18)
+		if (c->breathesWater()) {
+			ImGui::TableNextColumn();
+			KitBar(c->dryness, "Dryness", 192, true);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("They breathe water and air, but dry out on land: fully dry after three days, when they faint.\nA pond, the sea, a flood or the rain wets them again at once; a drink or a rain puddle helps a little.");
+		}
 		ImGui::EndTable();
 	}
 	KitNote("The longer and redder the bar, the stronger the need.");

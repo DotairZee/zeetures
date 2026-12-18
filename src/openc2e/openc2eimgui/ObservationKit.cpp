@@ -380,10 +380,14 @@ static void DetailsPage() {
 			// unconscious first (Plague Bunni, 2026-12-17: the notices say
 			// so, but they fill up with the ill)
 			ail(c->isUnconscious(), "unconscious", 5);
-			// (an amphibian on land: Drying.h.) Drowning only in the water
-			// (Plague Bunni, 2026-12-17: "drowning" for norns not drowning);
-			// out of it, short of breath
-			ail(c->getDrive(14) >= 51, c->breathesWater() ? "drying out" : c->headUnderWater() || Drying::inWater(a.get()) ? "drowning" : "short of breath", 4);
+			// Drowning only in the water (Plague Bunni, 2026-12-17:
+			// "drowning" for norns not drowning); out of it, short of breath.
+			// An amphibian on land dries out instead (Drying.h), read from
+			// its dryness: its Suffocation stays at nothing (2026-12-18)
+			if (c->breathesWater())
+				ail(c->dryness >= 0.2f, "drying out", 4);
+			else
+				ail(c->getDrive(14) >= 51, c->headUnderWater() || Drying::inWater(a.get()) ? "drowning" : "short of breath", 4);
 			ail(c->getDrive(2) >= 254, "starvation", 3);
 			ail(c->getDrive(15) >= 254, "dehydrated", 3);
 			if (!mon.empty() && !Disease::strains().empty()) {

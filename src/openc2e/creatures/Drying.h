@@ -4,8 +4,11 @@
 // creature that breathes water (oldCreature::breathesWater: Frog Norns V3
 // by Alex, or the lightning's water-breather gift) dries out on land: its
 // dryness (0 wet .. 1 dried out) rises from nothing to full over three game
-// days (54000 ticks, an hour and a half at normal speed), raising its Suffocation
-// (chemical 15, drive 14) with it. Back in the water it is wet again at
+// days (54000 ticks, an hour and a half at normal speed). It breathes all
+// the while: its Suffocation stays at nothing, and the Health Kit shows its
+// dryness as a bar of its own (until 2026-12-18 it raised Suffocation, which
+// Caitlin took for a fault with its breathing; owner: "Separate Dryness
+// bar"). Back in the water it is wet again at
 // once, and standing in the rain does the same. Smaller water helps partway:
 // each drink from a water fountain or pump takes off a quarter, and standing
 // in a rain puddle (not a frozen one) takes it all off over half a minute.

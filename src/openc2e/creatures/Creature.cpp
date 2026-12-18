@@ -918,7 +918,6 @@ void c2Creature::tick() {
 		PROFILE_SCOPE("creature: biochemistry");
 		tickBiochemistry();
 	}
-	holdDryingFloor();
 	// after mating, desire rests a while (Breeding.cpp matedNow)
 	if (satedUntil > world.tickcount && chemicals[13] > 32)
 		chemicals[13] = 32;
@@ -969,8 +968,8 @@ void c2Creature::tick() {
 	// faster than it rises"; owner: it should fall fast once it has air, as
 	// hunger falls after eating). With air, Suffocation (chemical 15 and
 	// drive 14) falls from full to nothing in RECOVER_TICKS, whatever the
-	// genome's lactate still makes of it; down to its dryness, for one that
-	// breathes water and is drying (updateDrying keeps it at least that).
+	// genome's lactate still makes of it. (An amphibian drying on land
+	// breathes all the same: its dryness is its own, not its Suffocation's.)
 	// It has air with its breath not held under water, and the air sense
 	// at a level its genome makes air from (readBreathing): full, for those
 	// that breathe air; empty, for those that breathe water (in the water,
@@ -978,13 +977,10 @@ void c2Creature::tick() {
 	{
 		constexpr int RECOVER_TICKS = 60; // (6 s at normal speed)
 		const bool hasAir = underwaterTicks == 0 && (senses[9] >= 128 ? genomeAir : genomeWater);
-		const unsigned char floorLevel = breathesWater() ? (unsigned char)std::lround(dryness * 255.0f) : 0;
 		const int step = (255 + RECOVER_TICKS - 1) / RECOVER_TICKS;
 		if (hasAir) {
-			if (chemicals[15] > floorLevel)
-				chemicals[15] = (unsigned char)std::max((int)floorLevel, (int)chemicals[15] - step);
-			if (drives[14] > floorLevel)
-				drives[14] = (unsigned char)std::max((int)floorLevel, (int)drives[14] - step);
+			chemicals[15] = (unsigned char)std::max(0, (int)chemicals[15] - step);
+			drives[14] = (unsigned char)std::max(0, (int)drives[14] - step);
 		}
 	}
 
@@ -1735,23 +1731,8 @@ void c2Creature::setUnconscious(bool u) {
 #endif
 }
 
-// An amphibian's Suffocation (chemical 15 and drive 14, so it shows at
-// once) is at least as high as its dryness. Held both before and after the
-// chemistry, which runs every second tick and lowered it by about a fifth
-// each time: on land a drying amphibian's reading swung between its dryness
-// and four fifths of it, 150 to 120 at 0.59 dry, every tick or two.
-void c2Creature::holdDryingFloor() {
-	if (!alive || !breathesWater() || dryness <= 0)
-		return;
-	const unsigned char level = (unsigned char)std::lround(dryness * 255.0f);
-	if (chemicals[15] < level)
-		chemicals[15] = level;
-	if (drives[14] < level)
-		drives[14] = level;
-}
-
 // Amphibians dry out (Drying.h): out of the water a creature that breathes
-// it grows drier over a game day, its Suffocation rising with it; water,
+// it grows drier over three game days (the Health Kit's Dryness); water,
 // rain, drinks and puddles wet it again. Dried out, it faints, and left so
 // it dies.
 void c2Creature::updateDrying() {
@@ -1786,15 +1767,10 @@ void c2Creature::updateDrying() {
 		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f} rooms {}/{} (type {}) size {}x{}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
 			cx, parentagent->y + parentagent->getHeight(), mid ? (int)mid->id : -1, feet ? (int)feet->id : -1, mid ? (int)mid->type : -1, parentagent->getWidth(), parentagent->getHeight(), driedOut ? " (dried out)" : "");
 	}
-	// its Suffocation (chemical 15 and drive 14, so it shows at once) at
-	// least as high as its dryness, and down with it as it is wetted
-	const unsigned char level = (unsigned char)std::lround(dryness * 255.0f);
-	if (drynessShown >= 0 && dryness < drynessShown) {
-		chemicals[15] = std::min(chemicals[15], level);
-		drives[14] = std::min(drives[14], level);
-	}
-	holdDryingFloor();
-	drynessShown = dryness;
+	// (its dryness is shown as itself, the Health Kit's Dryness bar: it
+	// raised Suffocation until 2026-12-18, when Caitlin took the want of air
+	// of a frog that can breathe for a fault with its breathing; owner:
+	// "Separate Dryness bar")
 
 	std::string mon = world.history->findMoniker(genome);
 	if (!driedOut) {

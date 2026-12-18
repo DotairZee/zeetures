@@ -6616,7 +6616,17 @@ class HomeostatMind : public CreatureMind {
 			if (u.drive >= 0 && u.drive < NUM_DRIVES) {
 				Expectation typical;
 				typical.delta[u.drive] = -prm.pheromoneRelief * u.weight;
-				want = predictedRelief(d, D, typical) * prm.scentFollowShare;
+				// the water's scent, followed for Suffocate by a drying
+				// amphibian (pheromones.txt): its dryness raised that drive
+				// until 2026-12-18, and now has a bar of its own while the
+				// drive stays at nothing (owner: "Separate Dryness bar"), so
+				// the water's relief is judged on its dryness, as before
+				if (u.scent == prm.dryingScent && p.breathesWater && u.drive == SUFFOCATE && p.dryness > d[SUFFOCATE]) {
+					std::array<float, NUM_DRIVES> dry = d;
+					dry[SUFFOCATE] = std::min(1.0f, p.dryness);
+					want = predictedRelief(dry, overallDrive(dry), typical) * prm.scentFollowShare;
+				} else
+					want = predictedRelief(d, D, typical) * prm.scentFollowShare;
 			} else
 				want = u.weight * prm.pheromoneWantScale;
 			if (u.scent == prm.dryingScent && p.breathesWater && !u.avoid) {

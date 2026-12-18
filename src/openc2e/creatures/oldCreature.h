@@ -337,7 +337,6 @@ class oldCreature : public Creature {
 	float dryness = 0.0f;
 	unsigned int driedOutTicks = 0;
 	bool driedOut = false;
-	float drynessShown = -1.0f; // (its Suffocation follows it down as it is wetted; not saved)
 	// its mind will go into deep water now (swimming, phase 4): walking up
 	// to something, it steps off the edge into it (SkeletalCreature), and
 	// in the water it swims on the way it walks (Swimming.cpp)
@@ -643,7 +642,6 @@ class c2Creature : public oldCreature {
   protected:
 	void updateUnderwater();
 	void updateDrying(); // (Drying.h)
-	void holdDryingFloor(); // (after the chemistry: its Suffocation not below its dryness)
 	unsigned char gaitloci[16];
 	unsigned char drives[17];
 	unsigned char mutationchance, mutationdegree;
