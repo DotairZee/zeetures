@@ -316,7 +316,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 			Achievements::noteItem("morph_collector", l.key, moniker);
 	if (strength(moniker, "albino") > 0)
 		Achievements::note("albino_hatched", moniker);
-	if (Morphs::printStrength(moniker) >= 1.0f && strength(moniker, "albino") == 0)
+	if (Morphs::printStrength(moniker) >= 0.75f && strength(moniker, "albino") == 0)
 		Achievements::note("full_print", moniker);
 	// a recessive morph from two parents who do not show it: both carried it
 	if (!world.history || !world.history->hasMoniker(moniker))
@@ -463,17 +463,18 @@ std::string piebaldParts(const std::string& moniker) {
 }
 
 // The print's strength (owner, 2026-12-18): its copies of speckled and of
-// print depth added, one step each, so 1 copy in all is faint and 4 full.
+// print depth added, one step each, so 1 copy in all is faint and 4 full;
+// full is 75%, never solid ("let's not have 100%").
 float printStrength(const std::string& moniker) {
 	const int print = copies(moniker, "speckled");
 	if (print == 0)
 		return 0;
-	static const float levels[] = {0.3f, 0.5f, 0.75f, 1.0f};
+	static const float levels[] = {0.3f, 0.45f, 0.6f, 0.75f};
 	return levels[std::clamp(print + copies(moniker, "printdepth"), 1, 4) - 1];
 }
 
 const char* printWord(float k) {
-	return k >= 1.0f ? "full" : k >= 0.75f ? "bold" : k >= 0.5f ? "soft" : "faint";
+	return k >= 0.75f ? "full" : k >= 0.6f ? "bold" : k >= 0.45f ? "soft" : "faint";
 }
 
 bool anyShown(const std::string& moniker) {

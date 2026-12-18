@@ -62,7 +62,7 @@ TEST(JaguarPrint, DrawsOnlyOnOpaquePixels) {
 TEST(JaguarPrint, StrongerWithOpacity) {
 	const Image src = disc(60, 60);
 	long last = 0;
-	for (float k : {0.3f, 0.5f, 0.75f, 1.0f}) {
+	for (float k : {0.3f, 0.45f, 0.6f, 0.75f}) {
 		const long m = moved(src, ImageUtils::Rosettes(src, k, 99));
 		EXPECT_GT(m, last) << k;
 		last = m;
@@ -87,12 +87,12 @@ TEST(JaguarPrint, StrengthStepsWithEachCopy) {
 	};
 	EXPECT_EQ(set(0, 2), 0.0f); // (print depth alone shows nothing)
 	EXPECT_EQ(set(1, 0), 0.3f);
-	EXPECT_EQ(set(1, 1), 0.5f);
-	EXPECT_EQ(set(2, 0), 0.5f);
-	EXPECT_EQ(set(1, 2), 0.75f);
-	EXPECT_EQ(set(2, 1), 0.75f);
-	EXPECT_EQ(set(2, 2), 1.0f);
+	EXPECT_EQ(set(1, 1), 0.45f);
+	EXPECT_EQ(set(2, 0), 0.45f);
+	EXPECT_EQ(set(1, 2), 0.6f);
+	EXPECT_EQ(set(2, 1), 0.6f);
+	EXPECT_EQ(set(2, 2), 0.75f);
 	EXPECT_STREQ(Heredity::Morphs::printWord(0.3f), "faint");
-	EXPECT_STREQ(Heredity::Morphs::printWord(1.0f), "full");
+	EXPECT_STREQ(Heredity::Morphs::printWord(0.75f), "full");
 	Heredity::reset();
 }

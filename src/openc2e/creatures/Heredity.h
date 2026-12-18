@@ -151,7 +151,7 @@ PartLook lookFor(Agent* creature, char part);
 // the parts a piebald creature has white, by its moniker ("abcd...")
 std::string piebaldParts(const std::string& moniker);
 // a speckled creature's jaguar print, how strongly it shows: 0 (none), 0.3,
-// 0.5, 0.75 or 1, a step for each copy of speckled and of print depth; and
+// 0.45, 0.6 or 0.75, a step for each copy of speckled and of print depth; and
 // the word for it ("faint", "soft", "bold", "full")
 float printStrength(const std::string& moniker);
 const char* printWord(float strength);
