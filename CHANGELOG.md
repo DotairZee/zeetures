@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1336 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1340 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.87.0](#version-0870): 4 commits, 18 December 2026
 - [0.86.0](#version-0860): 5 commits, 17 December 2026 to 18 December 2026
 - [0.85.0](#version-0850): 4 commits, 17 December 2026
 - [0.84.2](#version-0842): 3 commits, 17 December 2026
@@ -209,6 +210,78 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 18 December 2026
+
+#### Version 0.87.0
+
+[`f3eb1ca6`](https://github.com/DotairZee/zeetures/commit/f3eb1ca6fb80063f43c2b6e86008a22aa71b7e4c)
+
+## Version 0.87.0
+
+The speckled colour morph is now a jaguar print, kept off the face: dark rings open on one side round rust-brown middles, with a few solid spots between. How bold it is comes from a new gene, print depth: each copy of speckled or print depth makes it a step bolder, from faint to full, and the new Full Print achievement goes to a baby with all four. Creatures glowing from lightning are marked with violet branching lightning patterns on the body, never the face, instead of a pale wash that looked like albino.
+
+### 18 December 2026
+
+#### Heredity: the jaguar print tops out at 75%
+
+[`11489d9a`](https://github.com/DotairZee/zeetures/commit/11489d9aa2e48bc701d9b39b8b369dcf58ae4790)
+
+The owner asked for no fully solid print. The four steps of print
+strength (copies of speckled and print depth, one to four in all) are
+now 30%, 45%, 60% and 75%, evenly spaced, so each copy still shows.
+The words ("faint", "soft", "bold", "full") and the Full Print
+achievement follow the new top step.
+
+#### Heredity: speckled is a jaguar print, its strength set by a new gene
+
+[`e132b003`](https://github.com/DotairZee/zeetures/commit/e132b0035f567e61cce1ca122f1866379c63df33)
+
+The speckled colour morph drew fine dark specks over the whole body,
+face included. It is now a jaguar print, never on the face: thick,
+uneven dark rings open on one side (C and horseshoe shapes, some broken
+in two) round a rust-brown middle that shows through the gap, with a few
+solid blobs between, after a reference picture from the owner.
+
+How strongly the print covers the creature's own colours comes from its
+genes: its copies of speckled and of a new gene, print depth, added
+together, one step a copy. One copy in all is faint (30%), two soft
+(50%), three bold (75%), four full (100%).
+
+- Print depth (key "printdepth", group "pattern") is common in founders
+  (35% a copy) and unseen on its own, so most prints vary by family and
+  the boldest come from breeding. It is not a colour morph: it stays out
+  of the colour lists and Every Colour.
+- A world saved before print depth existed rolls it as a founder's for
+  each creature when the world loads (saved heredity lines used to leave
+  a missing gene at no copies).
+- ImageUtils::Rosettes replaces ImageUtils::Speckle; imageManager's
+  rosetted replaces speckled, cached by source, seed and opacity. The
+  rust is shaded by the picture's own light and dark.
+- The Health kit names the print's boldness ("Speckled (bold print)"),
+  and its tooltip gives the print depth copies.
+- New achievement Full Print: a baby hatches with two copies of each.
+- Tests: JaguarPrintTest (opaque pixels only, stronger with opacity, same
+  seed same print, the strength steps with each copy).
+
+#### Lightning: glowing creatures get violet Lichtenberg figures
+
+[`7bd4a7a0`](https://github.com/DotairZee/zeetures/commit/7bd4a7a08b79ac7cc88ff790d6c7853cda7ce3a3)
+
+The glowing look was a pale gold wash (lift 0.55) that looked too like
+the albino colour morph. Glowing creatures now keep their own colours
+under a slight lift, with violet Lichtenberg figures (fern-like branching
+lines, as lightning leaves on skin) over every part but the head (and
+Creatures Village's ears), so the face stays clear.
+
+- ImageUtils::Lichtenberg draws the figures on a picture's opaque pixels
+  only: a pale lavender core with a violet edge. The same seed gives the
+  same figures in every frame, in proportion to its size; pictures too
+  small for a figure are left as they are.
+- imageManager::lichtenberg caches the result by source and colours.
+- The seed comes from the creature's moniker and the part, so each
+  creature has its own figures.
+- The Cryolab and lightning catalogue text now describes the new look.
+- Tests: LichtenbergTest (opaque pixels only, same seed same figures,
+  tiny pictures untouched).
 
 #### Version 0.86.0
 
