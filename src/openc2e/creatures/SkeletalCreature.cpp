@@ -1098,6 +1098,8 @@ std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr
 }
 
 void SkeletalCreature::drawPart(RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const RenderOptions& opts, bool wet) {
+	if (Starfreckle::noting() && image && frame < image->numframes()) // (covers a starfreckled glow drawn before it)
+		Starfreckle::noteCover(image, frame, px, py, opts.mirror, (int)std::lround(image->width(frame) * opts.scale), (int)std::lround(image->height(frame) * opts.scale));
 	if (!wet) {
 		renderer->renderCreaturesImage(image, frame, px, py, opts);
 		return;

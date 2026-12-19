@@ -561,22 +561,81 @@ struct Drawn {
 	unsigned int frame;
 	int x, y;
 	float alpha;
+	size_t coverFrom; // (the covers drawn after it: s_covers from here on)
+};
+struct Cover {
+	std::shared_ptr<creaturesImage> image;
+	unsigned int frame;
+	int x, y, w, h;
+	bool mirror;
 };
 struct Halo {
 	float x, y, r, k;
 };
 std::vector<Drawn> s_drawn;
 std::vector<Halo> s_halos;
+std::vector<Cover> s_covers;
+
+// the glow's picture with the pixels under later pictures left out, or
+// false if none of them covers it
+bool uncovered(const Drawn& d, Image& out) {
+	const Image& src = d.image->images[d.frame];
+	if (src.format != if_rgba32 || !src.data)
+		return false;
+	const int W = (int)src.width, H = (int)src.height;
+	std::vector<const Cover*> over;
+	for (size_t j = d.coverFrom; j < s_covers.size(); j++) {
+		const Cover& c = s_covers[j];
+		if (c.x < d.x + W && d.x < c.x + c.w && c.y < d.y + H && d.y < c.y + c.h)
+			over.push_back(&c);
+	}
+	if (over.empty())
+		return false;
+	out = rgbaOf(W, H);
+	std::memcpy(out.data.data(), src.data.data(), (size_t)W * H * 4);
+	bool any = false;
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			uint8_t* p = out.data.data() + ((size_t)y * W + x) * 4;
+			if (p[3] == 0)
+				continue;
+			const int sx = d.x + x, sy = d.y + y;
+			for (const Cover* c : over) {
+				if (sx < c->x || sy < c->y || sx >= c->x + c->w || sy >= c->y + c->h)
+					continue;
+				const int cw = (int)c->image->width(c->frame), ch = (int)c->image->height(c->frame);
+				int u = (int)((long)(sx - c->x) * cw / c->w), v = (int)((long)(sy - c->y) * ch / c->h);
+				if (c->mirror)
+					u = cw - 1 - u;
+				if (u >= 0 && v >= 0 && u < cw && v < ch && !c->image->transparentAt(c->frame, u, v)) {
+					p[3] = 0, any = true;
+					break;
+				}
+			}
+		}
+	return any;
+}
 } // namespace
 
 void beginDraw() {
 	s_drawn.clear();
 	s_halos.clear();
+	s_covers.clear();
+}
+
+bool noting() {
+	static const bool off = devenv("OPENC2E_FRECKLE_NO_COVER") != nullptr; // (developer aid: as before, to compare)
+	return !off && !s_drawn.empty();
+}
+
+void noteCover(const std::shared_ptr<creaturesImage>& image, unsigned int frame, int x, int y, bool mirror, int drawW, int drawH) {
+	if (!s_drawn.empty() && image && frame < image->numframes() && drawW > 0 && drawH > 0)
+		s_covers.push_back({image, frame, x, y, drawW, drawH, mirror});
 }
 
 void noteGlow(const std::shared_ptr<creaturesImage>& image, unsigned int frame, int x, int y, float alpha) {
 	if (image && alpha > 0.01f && frame < image->numframes() && image->width(frame) > 1)
-		s_drawn.push_back({image, frame, x, y, alpha});
+		s_drawn.push_back({image, frame, x, y, alpha, s_covers.size()});
 }
 
 void noteHalo(float x, float y, float radius, float strength) {
@@ -614,12 +673,21 @@ void drawAfterNight(RenderTarget* surface, float dark) {
 			RenderOptions opt;
 			opt.additive = true;
 			opt.alpha = (uint8_t)std::lround(std::clamp(d.alpha * dark, 0.0f, 1.0f) * 255);
-			if (opt.alpha > 2)
+			if (opt.alpha <= 2)
+				continue;
+			Image part;
+			if (uncovered(d, part)) {
+				creaturesImage shown;
+				shown.images = {part};
+				shown.textures.resize(1);
+				surface->renderCreaturesImage(shown, 0, d.x, d.y, opt);
+			} else
 				surface->renderCreaturesImage(d.image, d.frame, d.x, d.y, opt);
 		}
 	}
 	s_drawn.clear();
 	s_halos.clear();
+	s_covers.clear();
 }
 
 } // namespace Starfreckle

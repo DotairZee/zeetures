@@ -107,6 +107,13 @@ float eyeStrength(float strength, float surge);
 void beginDraw();
 void noteGlow(const std::shared_ptr<creaturesImage>& image, unsigned int frame, int x, int y, float alpha);
 void noteHalo(float x, float y, float radius, float strength);
+// Whatever is drawn in front of a glowing part covers its glow (owner,
+// 2026-12-19: the lights were "layered over objects and scenery that is in
+// front of the creature"): once a glow is noted, every picture drawn after
+// it is noted too (where, and how big on the screen), and drawAfterNight
+// leaves out the glow's pixels under any picture drawn after it.
+bool noting();
+void noteCover(const std::shared_ptr<creaturesImage>& image, unsigned int frame, int x, int y, bool mirror, int drawW, int drawH);
 void drawAfterNight(RenderTarget* surface, float dark);
 
 } // namespace Starfreckle
