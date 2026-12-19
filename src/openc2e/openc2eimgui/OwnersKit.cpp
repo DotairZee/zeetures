@@ -1319,8 +1319,7 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 			fitText(name, cw - 4).c_str());
 		// and their age (at death, for the dead), in days, if there is room
 		if (m && end.y - at.y >= 2 * fs + pad + 4) {
-			const unsigned int days = KitAgeTicks(*m) / (3600 * 5);
-			std::string age = fmt::format("{}{} day{}", died ? "aged " : "age ", days, days == 1 ? "" : "s");
+			std::string age = (died ? "aged " : "age ") + KitDayCount(KitAgeTicks(*m));
 			dl->AddText(font, fs, at + ImVec2(2, std::min(y, pad) + fs + 2), died ? IM_COL32(210, 120, 120, 255) : gray, fitText(age, cw - 4).c_str());
 		}
 		return false;

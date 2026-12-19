@@ -112,19 +112,6 @@ void KitToggleFahrenheit() {
 	s_fahrenheit = !s_fahrenheit;
 	ImGui::MarkIniSettingsDirty();
 }
-
-// ages in hours and minutes of play instead of the world's days (Bunni,
-// playtesting, 2026-12-18): a click on the Health Kit's Life stage
-static bool s_age_hours = false;
-
-bool KitAgeInHours() {
-	return s_age_hours;
-}
-
-void KitToggleAgeInHours() {
-	s_age_hours = !s_age_hours;
-	ImGui::MarkIniSettingsDirty();
-}
 static std::string s_focus_next; // kit to bring to the front on its next draw
 static std::map<std::string, ImVec2> s_move_to; // MoveC2KitTo, on its next draw
 
@@ -311,8 +298,6 @@ static void KitsReadLine(ImGuiContext*, ImGuiSettingsHandler*, void* entry, cons
 	if (entry == &s_settings_entry) {
 		if (sscanf(line, "Fahrenheit=%d", &v) == 1)
 			s_fahrenheit = v != 0;
-		else if (sscanf(line, "AgeInHours=%d", &v) == 1)
-			s_age_hours = v != 0;
 		else if (std::strncmp(line, "Alarm=", 6) == 0)
 			KitAlarmsReadLine(line + 6);
 		else if (sscanf(line, "NoticeOff=%d", &v) == 1)
@@ -327,7 +312,7 @@ static void KitsReadLine(ImGuiContext*, ImGuiSettingsHandler*, void* entry, cons
 }
 
 static void KitsWriteAll(ImGuiContext*, ImGuiSettingsHandler* handler, ImGuiTextBuffer* buf) {
-	buf->appendf("[%s][settings]\nFahrenheit=%d\nAgeInHours=%d\n", handler->TypeName, s_fahrenheit ? 1 : 0, s_age_hours ? 1 : 0);
+	buf->appendf("[%s][settings]\nFahrenheit=%d\n", handler->TypeName, s_fahrenheit ? 1 : 0);
 	KitAlarmsWrite(buf);
 	for (int kind : s_notices_off)
 		buf->appendf("NoticeOff=%d\n", kind);
@@ -831,18 +816,26 @@ unsigned int KitAgeTicks(monikerData& m) {
 	return now >= m.borntick ? now - m.borntick : 0;
 }
 
-std::string KitAgeText(unsigned int ticks, bool withMinutes) {
-	unsigned int parts = ticks / TICKS_PER_PART;
-	unsigned int days = parts / PARTS_PER_DAY;
-	parts %= PARTS_PER_DAY;
-	unsigned int minutes = ticks / 600; // C2 runs 10 world ticks a second
-	std::string played = minutes >= 60 ? fmt::format("{} hour{} {} min", minutes / 60, minutes / 60 == 1 ? "" : "s", minutes % 60) : fmt::format("{} min", minutes);
-	std::string game = days ? fmt::format("{} day{} {} part{}", days, days == 1 ? "" : "s", parts, parts == 1 ? "" : "s")
-					   : parts ? fmt::format("{} part{} of a day", parts, parts == 1 ? "" : "s")
-							   : std::string("under a part of a day");
-	if (s_age_hours)
-		return withMinutes ? fmt::format("{} of play ({})", played, game) : played;
-	return withMinutes ? fmt::format("{} ({} of play)", game, played) : game;
+// (owner, 2026-12-19: "40.2 days old / 20h 6m": the world's days to a
+// tenth, a part being a fifth of a day, and the time it is in play at
+// normal speed, always both; was "40 days 1 part", with the minutes of play
+// in some places)
+std::string KitDayCount(unsigned int ticks) {
+	const unsigned int tenths = ticks / (TICKS_PER_PART * PARTS_PER_DAY / 10); // (rounded down)
+	if (tenths == 0)
+		return "under 0.1 days";
+	return fmt::format("{}.{} day{}", tenths / 10, tenths % 10, tenths == 10 ? "" : "s");
+}
+
+std::string KitPlayTime(unsigned int ticks) {
+	const unsigned int minutes = ticks / 600; // C2 runs 10 world ticks a second
+	if (minutes >= 60)
+		return fmt::format("{}h {}m", minutes / 60, minutes % 60);
+	return minutes ? fmt::format("{}m", minutes) : std::string("under 1m");
+}
+
+std::string KitAgeText(unsigned int ticks, bool old) {
+	return fmt::format("{}{} / {}", KitDayCount(ticks), old ? " old" : "", KitPlayTime(ticks));
 }
 
 std::string KitDateText(unsigned int tick) {

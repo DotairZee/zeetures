@@ -114,9 +114,6 @@ const KitGeneNote* KitNoteFor(gene* g);
 // Temperatures: Celsius or Fahrenheit (click a temperature to switch; kept
 // in kits.ini)
 bool KitFahrenheit();
-// ages as hours and minutes of play rather than the world's days and parts
-bool KitAgeInHours();
-void KitToggleAgeInHours();
 void KitToggleFahrenheit();
 
 // Applet Data files of one kind in a subfolder ("Medicine", ".cob")
@@ -140,7 +137,9 @@ const char* KitSpeciesWord(Agent* a); // "norn", "grendel", "ettin"
 // ages and dates: C2 time runs a part of the day per 3600 world ticks, 5
 // parts a day, 4 days a season, 4 seasons a year
 unsigned int KitAgeTicks(monikerData& m);
-std::string KitAgeText(unsigned int ticks, bool minutes = true); // "2 days 3 parts (54 min of play)"
+std::string KitAgeText(unsigned int ticks, bool old = false); // "40.2 days / 20h 6m" (old: "40.2 days old / ...")
+std::string KitDayCount(unsigned int ticks); // "40.2 days"
+std::string KitPlayTime(unsigned int ticks); // "20h 6m" of play at normal speed
 std::string KitDateText(unsigned int worldtick); // "Summer, day 3, year 001"
 // a creature's health, 0-1: its weakest organ's short-term life force
 // against that organ's start (what failing kills it; the status bar shows

@@ -133,9 +133,7 @@ static void IllnessCard(c2Creature* c, const Disease::Strain& s, const Disease::
 	Disease::Defence d;
 	if (auto g = c->getGenome())
 		d = Disease::defenceAgainst(*g, s.antigen);
-	std::string longest = KitAgeText(Disease::longestIllnessTicks(), false);
-	if (size_t z = longest.find(" 0 parts"); z != std::string::npos)
-		longest.erase(z);
+	std::string longest = KitAgeText(Disease::longestIllnessTicks());
 	// the chemicals it names, with where the Science Kit lists them
 	std::vector<int> named = {s.toxin, antigen, antibody};
 	for (int ch : d.alsoMakes)
@@ -270,15 +268,10 @@ static void FitnessPage() {
 		static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 		int st = (int)c->getStage();
 		monikerData* m = KitRecordsOf(a);
-		std::string age = m ? KitAgeText(KitAgeTicks(*m), false) : std::string();
+		std::string age = m ? KitAgeText(KitAgeTicks(*m), true) : std::string();
 		KitStatTile("stage", "Life stage", st >= 0 && st < 7 ? stages[st] : "?", "", age.c_str(), IM_COL32(170, 200, 240, 255), tw);
-		if (ImGui::IsItemClicked())
-			KitToggleAgeInHours();
-		if (m && ImGui::IsItemHovered()) {
-			const bool hours = KitAgeInHours();
-			ImGuiUtils::SetTooltip("Age: %s.\nA day in the world is 5 parts, 30 minutes of play at normal speed.\nClick for %s.", KitAgeText(KitAgeTicks(*m), true).c_str(),
-				hours ? "days and parts" : "hours of play");
-		}
+		if (m && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Their age in the world's days, then the time it took in play.\nA day in the world is 30 minutes of play at normal speed.");
 	}
 
 	// illness (Disease.h; owner, 2026-11-21): what it has, how far its
