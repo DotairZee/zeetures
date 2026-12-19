@@ -281,6 +281,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/LayerTools.cpp
 	src/openc2e/openc2eimgui/WordPicker.cpp
 	src/openc2e/openc2eimgui/TextWrap.cpp
+	src/openc2e/openc2eimgui/FamilyRelations.cpp
 	src/openc2e/bytecode.cpp
 	src/openc2e/creatures/c2eBrain.cpp
 	src/openc2e/CallButton.cpp
@@ -534,6 +535,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/TextWrapTest.cpp
 	src/openc2e/tests/BreedImportTest.cpp
 	src/openc2e/tests/DataFolderTest.cpp
+	src/openc2e/tests/FamilyRelationsTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

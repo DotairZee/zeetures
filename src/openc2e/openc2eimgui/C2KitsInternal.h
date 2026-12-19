@@ -185,6 +185,10 @@ void KitAlarmsTick();
 void BreedPacksTick(); // BreedPacks.cpp: Zeetures's recommended breed packs, fetched and imported
 void KitAlarmsReadLine(const char* line);
 void KitAlarmsWrite(ImGuiTextBuffer* buf);
+// ---- the family tree's folded branches, per creature (Owner's Kit), kept in
+// kits.ini as "TreeFold=MONIKER up:A,down:B" ----
+void KitTreeFoldsReadLine(const char* line);
+void KitTreeFoldsWrite(ImGuiTextBuffer* buf);
 
 // ---- which notices show on the status bar (owner, 2026-11-21: "there should
 // be a checkbox in the kit that determines whether the notification should

@@ -1184,12 +1184,15 @@ Click a small photo to see it, and Delete to remove it.
 
 ### Family
 
-A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
+A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Beside the creature are their brothers and sisters and their mates. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 
 - **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
 - **Hover over a card** to pick out its lines. The lines for a second way two creatures are related, across several generations, show only then.
 - **The small - button** above or below the card under the pointer hides that creature's ancestors or descendants; **+** and a number on a card brings them back, and **Show every branch** brings them all back.
-- **Many children** with no young of their own are set out in a block under their parent.
+- **Brothers and sisters** have a blue band along the top of their card: the whole width for a full brother or sister, half of it for a half one, on the side of the parent they share. Half brothers and sisters on the mother's side are at the far left, those on the father's side at the far right. They fold away with the creature's ancestors.
+- **Mates,** everyone the creature had young with, have a pink band along the foot of their card and stand to the right of the creature, with their young together below between them. They fold away with the creature's descendants. Only the creature's own brothers, sisters and mates are shown; **Go** on a living one's card selects them, and the tree becomes theirs.
+- **Many children,** or many brothers and sisters, with no young of their own shown are set out in a block.
+- **Folded branches stay folded** for each creature's tree, when another tree is opened and the next time the world is opened.
 - **Click a photo** to see it large, and page through that creature's photos with the arrows or thumbnails. Back, Esc, or a click outside returns.
 - **Go,** on a living creature's card, selects them and goes to them.
 

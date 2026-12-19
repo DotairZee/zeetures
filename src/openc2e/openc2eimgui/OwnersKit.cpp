@@ -11,6 +11,7 @@
 #include "common/devenv.h"
 #include "C2Kits.h"
 #include "C2KitsInternal.h"
+#include "FamilyRelations.h"
 #include "WorldSave.h"
 #include "Camera.h"
 #include "Engine.h"
@@ -1155,6 +1156,13 @@ struct FamilyCard {
 	bool canUp = false, canDown = false, hidUp = false, hidDown = false;
 	int hiddenUp = 0, hiddenDown = 0;
 	bool died = false; // (when laid out: a death lays the tree out again)
+	// this creature's brother or sister: 1 full, 2 half on its mother's side,
+	// 3 on its father's, 4 through its sole parent (a clone's); 0 not one
+	int sibling = 0;
+	bool mate = false; // had young with this creature
+	// beside this creature only, as a sibling or mate: not otherwise in the
+	// tree (no branch of its own to fold)
+	bool side = false;
 	float mid() const { return at.x + size.x / 2; }
 };
 
@@ -1303,6 +1311,27 @@ static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	ImU32 edge = c.self ? IM_COL32(255, 220, 120, 255) : !m ? IM_COL32(70, 70, 78, 255) : died ? IM_COL32(150, 95, 95, 255) : IM_COL32(90, 90, 100, 255);
 	dl->AddRectFilled(at, end, m ? IM_COL32(30, 30, 34, 255) : IM_COL32(24, 24, 27, 255), 4 * k);
 	dl->AddRect(at, end, edge, 4 * k, 0, std::max(1.0f, (c.self ? 2.0f : 1.0f) * k));
+	// a sibling: a band along the top, the whole width for a full one, half
+	// for a half one (on the side of the parent they share); a mate: a pink
+	// band along the foot (the Relationships page's mate colour). Drawn at
+	// every zoom, so they still tell apart as names or boxes.
+	{
+		const float band = std::max(2.0f, 3 * k), inset = std::max(2.0f, 4 * k);
+		if (c.sibling) {
+			float x0 = at.x + inset, x1 = end.x - inset, half = (x1 - x0) / 2;
+			if (c.sibling == 2)
+				x1 = x0 + half;
+			else if (c.sibling == 3)
+				x0 = x1 - half;
+			else if (c.sibling == 4) {
+				x0 += half / 2;
+				x1 -= half / 2;
+			}
+			dl->AddRectFilled(ImVec2(x0, at.y + 1), ImVec2(x1, at.y + 1 + band), IM_COL32(110, 185, 205, 255));
+		}
+		if (c.mate)
+			dl->AddRectFilled(ImVec2(at.x + inset, end.y - 1 - band), ImVec2(end.x - inset, end.y - 1), IM_COL32(240, 90, 150, 255));
+	}
 	ImFont* font = ImGui::GetFont();
 	float fs = ImGui::GetFontSize();
 	const float pad = PAD * k, line = LINE_H * k, tw = THUMB_W * k, th = THUMB_H * k, cw = CARD_W * k;
@@ -1422,13 +1451,67 @@ struct FamilyLayout {
 	float width = 0, height = 0;
 	int up = 0, down = 0; // generations shown above and below this creature
 	int ancestors = 0, descendants = 0; // known creatures shown
+	int siblings = 0, halfSiblings = 0, mates = 0; // this creature's, shown (wherever their card is)
+	int sideSiblings = 0; // siblings with a card only as such (not also an ancestor or descendant)
+	int siblingsFolded = 0, matesFolded = 0; // this creature's, out of sight with its ancestors or descendants
 	int self = 0; // this creature's card
 };
 
-// branches folded away: whose ancestors, whose descendants are out of sight
-// (for the creature whose tree it is; cleared when another's is shown)
+// branches folded away: whose ancestors, whose descendants are out of sight,
+// for the creature whose tree is shown (s_treeSubject); each creature's are
+// kept while the world is open, and in kits.ini (owner, 2026-12-19: "Keep
+// folds open": they were cleared whenever another creature's tree opened)
 static std::set<std::string> s_hideUp, s_hideDown;
 static unsigned int s_hideVersion = 0;
+static std::string s_treeSubject;
+static std::map<std::string, std::pair<std::set<std::string>, std::set<std::string>>> s_treeFolds; // by tree
+
+// the shown tree's folds changed: kept for it, and the layout redone
+static void foldsChanged() {
+	s_hideVersion++;
+	if (!s_treeSubject.empty()) {
+		if (s_hideUp.empty() && s_hideDown.empty())
+			s_treeFolds.erase(s_treeSubject);
+		else
+			s_treeFolds[s_treeSubject] = {s_hideUp, s_hideDown};
+	}
+	if (ImGui::GetCurrentContext())
+		ImGui::MarkIniSettingsDirty();
+}
+
+// another creature's tree: its own folds, as it was left
+static void showTreeOf(const std::string& self) {
+	s_treeSubject = self;
+	s_hideUp.clear();
+	s_hideDown.clear();
+	if (auto it = s_treeFolds.find(self); it != s_treeFolds.end()) {
+		s_hideUp = it->second.first;
+		s_hideDown = it->second.second;
+	}
+	s_hideVersion++;
+}
+
+void KitTreeFoldsReadLine(const char* line) {
+	std::string l = line;
+	const size_t sp = l.find(' ');
+	if (sp == std::string::npos || sp == 0)
+		return;
+	auto& f = s_treeFolds[l.substr(0, sp)];
+	FamilyRelations::parseFoldList(l.substr(sp + 1), f.first, f.second);
+	if (f.first.empty() && f.second.empty())
+		s_treeFolds.erase(l.substr(0, sp));
+}
+
+void KitTreeFoldsWrite(ImGuiTextBuffer* buf) {
+	for (auto& [mon, f] : s_treeFolds) {
+		// (creatures no longer on record: left out)
+		if (world.history && !world.history->hasMoniker(mon))
+			continue;
+		std::string list = FamilyRelations::foldList(f.first, f.second);
+		if (!list.empty())
+			buf->appendf("TreeFold=%s %s\n", mon.c_str(), list.c_str());
+	}
+}
 
 // "great-", "great-great-", "3x great-"
 static std::string greats(int n) {
@@ -1684,7 +1767,6 @@ static FamilyLayout layOutFamily(const std::string& self) {
 			}
 		}
 		cards[index[a]].roles = ancestorRoles(upWays[a]);
-		capRoles(cards[index[a]]);
 	}
 	std::map<std::string, std::set<int>> downWays;
 	downWays[self] = {0};
@@ -1697,9 +1779,81 @@ static FamilyLayout layOutFamily(const std::string& self) {
 					downWays[d].insert(w + 1);
 		monikerData* dr = recordOf(d);
 		cards[index[d]].roles = descendantRoles(downWays[d], femaleOf(dr), dr && dr->metamorph && dr->mother == self);
-		capRoles(cards[index[d]]);
 	}
 	cards[me].roles = {"This creature"};
+
+	// its brothers and sisters, and its mates, in its own row (owner,
+	// 2026-12-19: "Add siblings and mates"). This creature's only: an
+	// ancestor's siblings and mates (aunts, great-uncles, step-grandparents)
+	// would multiply a tree of hundreds; the Go button on a living one's
+	// card shows its own tree. Siblings hang from the parents, so they fold
+	// away with this creature's ancestors; mates go down to the young they
+	// had together, so they fold away with its descendants. One already in
+	// the tree another way (inbreeding) keeps its card and gains the role.
+	FamilyRelations::Records recs;
+	for (auto& [mon, r] : world.history->all()) {
+		auto& p = recs[mon];
+		p.mother = r.mother;
+		p.father = r.father;
+		p.born = r.borntick;
+		p.metamorph = r.metamorph;
+		p.spliced = r.spliced;
+	}
+	const auto sibs = FamilyRelations::siblingsOf(recs, self);
+	const auto mates = FamilyRelations::matesOf(recs, self);
+	std::vector<int> sideSibs[3]; // half on the mother's side, full, half on the father's
+	std::vector<int> sideMates;
+	int sibsHidden = 0, matesHidden = 0;
+	for (auto& s : sibs) {
+		if (s_hideUp.count(self)) {
+			sibsHidden += !index.count(s.mon);
+			L.siblingsFolded++;
+			continue;
+		}
+		const int kind = s.kind == FamilyRelations::SiblingKind::full ? 1 : s.kind == FamilyRelations::SiblingKind::halfMother ? 2 : s.kind == FamilyRelations::SiblingKind::halfFather ? 3 : 4;
+		const int female = femaleOf(recordOf(s.mon));
+		std::string role = kind == 1 ? (female == 1 ? "Sister" : female == 0 ? "Brother" : "Sibling")
+									 : (female == 1 ? "Half-sister" : female == 0 ? "Half-brother" : "Half-sibling");
+		if (kind == 2)
+			role += " (mother's side)";
+		else if (kind == 3)
+			role += " (father's side)";
+		int ci;
+		if (auto it = index.find(s.mon); it != index.end())
+			ci = it->second;
+		else {
+			ci = addCard(s.mon);
+			cards[ci].side = true;
+			sideSibs[kind == 1 ? 1 : kind == 3 ? 2 : 0].push_back(ci);
+			L.sideSiblings++;
+		}
+		cards[ci].sibling = kind;
+		cards[ci].roles.push_back(role);
+		L.siblings++;
+		L.halfSiblings += kind != 1;
+	}
+	for (auto& mt : mates) {
+		if (s_hideDown.count(self)) {
+			matesHidden += !index.count(mt.mon);
+			L.matesFolded++;
+			continue;
+		}
+		std::string role = fmt::format("{} ({} {})", mt.allSpliced ? "Gene-lab partner" : "Mate", mt.children, mt.children == 1 ? "child" : "children");
+		int ci;
+		if (auto it = index.find(mt.mon); it != index.end())
+			ci = it->second;
+		else {
+			ci = addCard(mt.mon);
+			cards[ci].side = true;
+			sideMates.push_back(ci);
+		}
+		cards[ci].mate = true;
+		cards[ci].roles.push_back(role);
+		L.mates++;
+	}
+	for (size_t i = 0; i < cards.size(); i++)
+		if ((int)i != me)
+			capRoles(cards[i]);
 
 	// an unknown parent (one of a pair not on record) gets a card of its own
 	// above its child
@@ -1744,7 +1898,7 @@ static FamilyLayout layOutFamily(const std::string& self) {
 	std::vector<std::vector<std::pair<int, float>>> over(cards.size()); // its children's cards, and its side of them
 	for (size_t i = 0; i < cards.size(); i++) {
 		monikerData* r = recordOf(cards[i].mon);
-		if (!r || cards[i].gen < 0)
+		if (!r || cards[i].gen < 0 || cards[i].side) // (siblings beside this creature: the parents stay over it)
 			continue;
 		for (auto& p : parentsOf(cards[i].mon))
 			if (auto pi = index.find(p); pi != index.end() && cards[pi->second].gen > cards[i].gen)
@@ -1752,6 +1906,39 @@ static FamilyLayout layOutFamily(const std::string& self) {
 	}
 	for (auto& u : unknownOf)
 		over[u.card].push_back({u.child, u.mother ? -0.5f : 0.5f});
+
+	// this creature's row: half siblings on its mother's side at the far
+	// left, then its full siblings, oldest first; itself; its mates, in the
+	// order of their first young together; half siblings on its father's
+	// side at the far right. More than four siblings of a kind go in a block
+	// of two lines (a squarer one, as children's blocks are, set the row of
+	// young far below: 30 half siblings four lines deep put a creature's
+	// children three card-heights further down); mates stay in line (lines
+	// run down from each to its young).
+	{
+		auto place = [&](const std::vector<int>& group, bool block, float& edge, bool left) {
+			if (group.empty())
+				return;
+			const int n = (int)group.size();
+			const int cols = block && n > 4 ? std::max(4, (n + 1) / 2) : n;
+			const float wide = (float)std::min(n, cols);
+			const float x0 = left ? edge - wide : edge;
+			edge = left ? x0 : edge + wide;
+			for (int j = 0; j < n; j++) {
+				FamilyCard& c = cards[group[j]];
+				xs[group[j]] = x0 + (j % cols) + 0.5f;
+				if (cols < n) {
+					c.sub = j / cols;
+					c.inBlock = true;
+				}
+			}
+		};
+		float left = xs[me] - 0.5f, right = xs[me] + 0.5f;
+		place(sideSibs[1], true, left, true);
+		place(sideSibs[0], true, left, true);
+		place(sideMates, false, right, false);
+		place(sideSibs[2], true, right, false);
+	}
 	for (int g = 1; g <= top; g++) {
 		std::vector<int> row;
 		std::vector<float> want;
@@ -1802,10 +1989,39 @@ static FamilyLayout layOutFamily(const std::string& self) {
 			if (cards[pi].gen == g + 1)
 				parents.push_back(pi);
 		std::stable_sort(parents.begin(), parents.end(), [&](int a, int b) { return xs[a] < xs[b]; });
-		std::vector<Item> items;
+		// (this creature's young by each mate beside it: under the middle
+		// of the two, a mate's nearest; any others under it)
+		struct Group {
+			float at;
+			std::vector<int> ks;
+		};
+		std::vector<Group> groups;
 		for (int pi : parents) {
 			auto ks = under[pi];
 			std::stable_sort(ks.begin(), ks.end(), [&](int a, int b) { return recordOf(cards[a].mon)->borntick < recordOf(cards[b].mon)->borntick; });
+			if (pi != me) {
+				groups.push_back({xs[pi], ks});
+				continue;
+			}
+			std::vector<Group> mineByMate;
+			for (int k : ks) {
+				monikerData* kr = recordOf(cards[k].mon);
+				const std::string other = kr->mother == self ? kr->father : kr->mother;
+				float at = xs[me];
+				if (auto it = index.find(other); other != self && it != index.end() && cards[it->second].mate && cards[it->second].gen == 0)
+					at = (xs[me] + xs[it->second]) / 2;
+				auto g = std::find_if(mineByMate.begin(), mineByMate.end(), [&](const Group& x) { return x.at == at; });
+				if (g == mineByMate.end())
+					mineByMate.push_back({at, {k}});
+				else
+					g->ks.push_back(k);
+			}
+			std::stable_sort(mineByMate.begin(), mineByMate.end(), [](const Group& a, const Group& b) { return a.at < b.at; });
+			groups.insert(groups.end(), mineByMate.begin(), mineByMate.end());
+		}
+		std::vector<Item> items;
+		for (auto& grp : groups) {
+			const auto& ks = grp.ks;
 			std::vector<Item> mine;
 			Item block;
 			for (int k : ks) {
@@ -1826,7 +2042,7 @@ static FamilyLayout layOutFamily(const std::string& self) {
 			float total = 0;
 			for (auto& it : mine)
 				total += it.width();
-			float at = xs[pi] - total / 2;
+			float at = grp.at - total / 2;
 			for (auto& it : mine) {
 				it.want = at + it.width() / 2;
 				at += it.width();
@@ -1881,11 +2097,11 @@ static FamilyLayout layOutFamily(const std::string& self) {
 		c.at.y = L.rowTop[c.row] + c.sub * (rowH[c.row] + SUB_GAP);
 		monikerData* m = recordOf(c.mon);
 		c.died = m && m->died;
-		if (m && c.gen >= 0) {
+		if (m && c.gen >= 0 && !c.side) {
 			c.canUp = !parentsOf(c.mon).empty();
 			c.hidUp = c.canUp && s_hideUp.count(c.mon);
 		}
-		if (m && c.gen <= 0) {
+		if (m && c.gen <= 0 && !c.side) {
 			c.canDown = !childrenOf(c.mon).empty();
 			c.hidDown = c.canDown && s_hideDown.count(c.mon);
 		}
@@ -1895,7 +2111,11 @@ static FamilyLayout layOutFamily(const std::string& self) {
 		if (c.hidDown)
 			for (auto& d : reach(c.mon, false))
 				c.hiddenDown += !index.count(d);
-		if (m && !c.self)
+		if (c.self) { // (its siblings fold with its ancestors, its mates with its descendants)
+			c.hiddenUp += sibsHidden;
+			c.hiddenDown += matesHidden;
+		}
+		if (m && !c.self && !c.side)
 			(c.gen > 0 ? L.ancestors : L.descendants)++;
 	}
 	L.width = maxX - minX;
@@ -1999,7 +2219,13 @@ static FamilyLayout layOutFamily(const std::string& self) {
 			auto pi = index.find(p);
 			if (pi == index.end())
 				continue;
-			const bool tree = cards[i].gen >= 0 ? upHang.count(p) && upHang[p] == ch : downHang.count(ch) && downHang[ch] == p;
+			bool tree = cards[i].gen >= 0 ? upHang.count(p) && upHang[p] == ch : downHang.count(ch) && downHang[ch] == p;
+			// a sibling's lines from the parents it shares with this
+			// creature; a mate's to the young they had together
+			if (cards[i].side && cards[i].sibling && cards[pi->second].gen == 1 && upHang.count(p) && upHang[p] == self)
+				tree = true;
+			if (cards[pi->second].mate && cards[i].gen == -1 && cards[pi->second].gen == 0)
+				tree = true;
 			route(pi->second, (int)i, tree);
 		}
 	}
@@ -2139,15 +2365,12 @@ static void FamilyPage() {
 	// opened, someone in the tree dies, or another creature's tree is shown
 	// (a big family takes a moment to lay out; drawing it is quick)
 	static FamilyLayout L;
-	static std::string s_laidOut, s_subject, s_centreOn;
+	static std::string s_laidOut, s_centreOn;
 	static unsigned int s_laidLineage = 0, s_laidHide = 0;
 	static const historyManager* s_laidHistory = nullptr;
 	static int s_centreFrames = 0;
-	if (self != s_subject) { // another creature's tree: all of it, centred on them
-		s_subject = self;
-		s_hideUp.clear();
-		s_hideDown.clear();
-		s_hideVersion++;
+	if (self != s_treeSubject) { // another creature's tree: with its own folds, centred on them
+		showTreeOf(self);
 		s_centreOn = self;
 		s_centreFrames = 3;
 	}
@@ -2173,7 +2396,8 @@ static void FamilyPage() {
 		s_laidHistory = world.history.get();
 		if (L.up >= 10)
 			Achievements::note("deep_roots", self);
-		if (L.ancestors + L.descendants >= 100)
+		// (relatives by blood: siblings count, mates do not)
+		if (L.ancestors + L.descendants + L.sideSiblings >= 100)
 			Achievements::note("family_reunion", self);
 	}
 	// developer aid: OPENC2E_TEST_ALBUM=1 zooms in on this creature's photo
@@ -2194,14 +2418,8 @@ static void FamilyPage() {
 			s_treeScale = std::clamp(atoi(z) / 100.0f, TREE_MIN_ZOOM, TREE_MAX_ZOOM);
 		}
 		if (const char* f = devenv("OPENC2E_TEST_TREE_FOLD")) {
-			std::stringstream ss(f);
-			std::string item;
-			while (std::getline(ss, item, ','))
-				if (item.rfind("up:", 0) == 0)
-					s_hideUp.insert(item.substr(3));
-				else if (item.rfind("down:", 0) == 0)
-					s_hideDown.insert(item.substr(5));
-			s_hideVersion++;
+			FamilyRelations::parseFoldList(f, s_hideUp, s_hideDown);
+			foldsChanged();
 			L = layOutFamily(self);
 		}
 	}
@@ -2217,11 +2435,18 @@ static void FamilyPage() {
 			engineered = true;
 
 	// how far it reaches, and the branches folded away
-	if (L.up > 0 || L.down > 0 || !s_hideUp.empty() || !s_hideDown.empty()) {
+	if (L.up > 0 || L.down > 0 || L.siblings > 0 || L.mates > 0 || !s_hideUp.empty() || !s_hideDown.empty()) {
 		auto gens = [](int n) { return fmt::format("{} generation{}", n, n == 1 ? "" : "s"); };
 		std::string reach;
 		if (L.up > 0)
 			reach = fmt::format("{} ancestor{} over {} back", L.ancestors, L.ancestors == 1 ? "" : "s", gens(L.up));
+		if (L.siblings > 0) { // "1 half-sibling", "33 siblings (30 half)"
+			reach += fmt::format("{}{} {}sibling{}", reach.empty() ? "" : "; ", L.siblings, L.halfSiblings == L.siblings ? "half-" : "", L.siblings == 1 ? "" : "s");
+			if (L.halfSiblings > 0 && L.halfSiblings < L.siblings)
+				reach += fmt::format(" ({} half)", L.halfSiblings);
+		}
+		if (L.mates > 0)
+			reach += fmt::format("{}{} mate{}", reach.empty() ? "" : "; ", L.mates, L.mates == 1 ? "" : "s");
 		if (L.down > 0)
 			reach += fmt::format("{}{} descendant{} over {} down", reach.empty() ? "" : "; ", L.descendants, L.descendants == 1 ? "" : "s", gens(L.down));
 		ImGui::AlignTextToFramePadding();
@@ -2231,7 +2456,7 @@ static void FamilyPage() {
 			if (ImGui::SmallButton("Show every branch")) {
 				s_hideUp.clear();
 				s_hideDown.clear();
-				s_hideVersion++;
+				foldsChanged();
 			}
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Open the branches hidden with the small - buttons");
@@ -2362,10 +2587,14 @@ static void FamilyPage() {
 				std::string who = recordOf(c.mon) ? recordName(recordOf(c.mon)) : c.mon;
 				if (hov) {
 					ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+					// (this creature's siblings go with its ancestors, its
+					// mates with its descendants)
+					const char* what = upward ? (c.self && L.siblings + L.siblingsFolded > 0 ? "ancestors and siblings" : "ancestors")
+											  : (c.self && L.mates + L.matesFolded > 0 ? "descendants and mates" : "descendants");
 					if (hid)
-						ImGuiUtils::SetTooltip("Show %s's %s (%d more)", who.c_str(), upward ? "ancestors" : "descendants", n);
+						ImGuiUtils::SetTooltip("Show %s's %s (%d more)", who.c_str(), what, n);
 					else
-						ImGuiUtils::SetTooltip("Hide %s's %s", who.c_str(), upward ? "ancestors" : "descendants");
+						ImGuiUtils::SetTooltip("Hide %s's %s", who.c_str(), what);
 				}
 				if (clicked) {
 					auto& set = upward ? s_hideUp : s_hideDown;
@@ -2373,7 +2602,7 @@ static void FamilyPage() {
 						set.erase(c.mon);
 					else
 						set.insert(c.mon);
-					s_hideVersion++;
+					foldsChanged();
 					s_centreOn = c.mon;
 					s_centreFrames = 3;
 				}
