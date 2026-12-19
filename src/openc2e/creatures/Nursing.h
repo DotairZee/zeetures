@@ -108,12 +108,18 @@ const int LAYING_STIMULUS = 29;
 const int PARENT_CELL = 17;
 
 bool off(); // OPENC2E_NO_NURSING
-// every breed nurses (Preferences, "Mothers and fathers nurse their babies":
-// the world's "nursing" setting, on unless "0"; owner, 2026-12-19). Off,
-// only babies whose genome digests Milk (Kai-type) still nurse, as their
-// genes call for; the Oxytocin-at-hatching rule stays either way.
-bool everyone();
-void setEveryone(bool on);
+// which kinds nurse (Preferences, "Nursing": a box each for norns, grendels
+// and ettins, as Fertile has; the world's "nursing-norn", "nursing-grendel"
+// and "nursing-ettin" settings, each off unless "1": the owner, 2026-12-19,
+// "have nursing checked off by default for all species").
+// Geats follow norns. A kind unticked: only its babies whose genome digests
+// Milk (Kai-type) still nurse, as their genes call for; the
+// Oxytocin-at-hatching rule stays either way.
+// kind: 0 norns, 1 grendels, 2 ettins
+bool kindNurses(int kind);
+void setKindNurses(int kind, bool on);
+// the kind (0-2) for a genus: 1 norns (and 4, geats), 2 grendels, 3 ettins
+int kindOfGenus(int genus);
 // the sound a nursing baby makes, each second they suckle: a stock C2 sound
 // and its pitch, by kind (genus)
 struct Sound {

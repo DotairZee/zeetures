@@ -36,12 +36,21 @@ bool off() {
 	return o;
 }
 
-bool everyone() {
-	return readPlayerSetting("nursing") != "0";
+namespace {
+const char* const KIND_KEYS[3] = {"nursing-norn", "nursing-grendel", "nursing-ettin"};
 }
 
-void setEveryone(bool on) {
-	writePlayerSetting("nursing", on ? "1" : "0");
+int kindOfGenus(int genus) {
+	return genus == 2 ? 1 : genus == 3 ? 2 : 0;
+}
+
+bool kindNurses(int kind) {
+	return kind >= 0 && kind <= 2 && readPlayerSetting(KIND_KEYS[kind]) == "1"; // (off by default)
+}
+
+void setKindNurses(int kind, bool on) {
+	if (kind >= 0 && kind <= 2)
+		writePlayerSetting(KIND_KEYS[kind], on ? "1" : "0");
 }
 
 // (the owner, 2026-12-19, asked for a sucking sound while babies nurse, and
@@ -453,9 +462,9 @@ void scan() {
 		const std::string& mother = b.d->mother;
 		const bool around = motherAround(mother, live);
 		const Facts& bf = factsOf(bmon, b.c);
-		// (nursing switched off in Preferences: only babies whose genes need
-		// milk nurse)
-		if (!bf.kai && !everyone())
+		// (their kind's nursing switched off in Preferences: only babies
+		// whose genes need milk nurse)
+		if (!bf.kai && !kindNurses(kindOfGenus(b.a->genus)))
 			continue;
 		Live* nurser = nullptr;
 		Role role = NONE;

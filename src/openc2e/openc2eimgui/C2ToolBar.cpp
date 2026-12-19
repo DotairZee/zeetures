@@ -2853,12 +2853,21 @@ static void DrawPreferences() {
 			}
 			// (Nursing.h; owner, 2026-12-19: on by default, and Kai-type babies
 			// always nurse)
+			// (a box each, as Fertile has, all unticked by default: owner,
+			// 2026-12-19)
 			{
-				bool nurse = Nursing::everyone();
-				if (ImGui::Checkbox("Mothers and fathers nurse their babies", &nurse))
-					Nursing::setEveryone(nurse);
-				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Ticked, every mother nurses their own baby, and fathers nurse babies whose mother is not around.\nUnticked, only babies whose genes need milk, such as Kai Norns, are nursed; other babies live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.");
+				ImGui::TextUnformatted("Nursing:");
+				static const char* kinds[] = {"Norns", "Grendels", "Ettins"};
+				for (int k = 0; k < 3; k++) {
+					ImGui::SameLine(0, 12);
+					bool nurse = Nursing::kindNurses(k);
+					if (ImGui::Checkbox(fmt::format("{}##nursing", kinds[k]).c_str(), &nurse))
+						Nursing::setKindNurses(k, nurse);
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("Ticked, %s mothers nurse their own babies, and %s fathers nurse babies whose mother is not around.\nUnticked, only %s babies whose genes need milk, such as Kai Norns, are nursed; the others live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.%s",
+							k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin",
+							k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
+				}
 			}
 			int limit = populationLimit();
 			bool on = limit > 0;
