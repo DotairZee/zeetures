@@ -799,6 +799,201 @@ def seg_suck_transient(
     return apply_fades(sig, 0.001, 0.005, sr)
 
 
+def seg_suck_draw(
+    dur=0.095,
+    f_start=500.0,
+    f_end=1350.0,
+    q=2.8,
+    lp_mult=1.55,
+    hp_hz=180.0,
+    slurp_depth=0.0,
+    slurp_lp_hz=65.0,
+    f_wobble=0.0,
+    gain=1.0,
+    rng=None,
+    sr=SR,
+):
+    """Damp, breathy negative-pressure suction draw with rising bandpass center.
+
+    Uses a soft attack that swells toward the end of the pull and tapers
+    cleanly right into the seal-break click. Optional fast chaotic AM flutter
+    (and slight frequency wobble) gives a wetter, slurpier pull.
+    """
+    if rng is None:
+        rng = np.random.default_rng(7)
+    n = max(24, int(round(dur * sr)))
+    raw = rng.standard_normal(n)
+
+    # Upward center-frequency sweep with optional chaotic wobble.
+    f_arr = eval_curve([(0.0, f_start), (0.85, f_end), (1.0, f_end * 0.98)], n)
+    if f_wobble > 0.0:
+        wob = smooth_noise(rng, n, lp_hz=slurp_lp_hz * 0.75, sr=sr)
+        f_arr = np.clip(f_arr + f_wobble * (f_end - f_start) * wob, f_start * 0.85, f_end * 1.12)
+
+    main = bandpass_tv(raw, f_arr, np.full(n, float(q)), sr)
+    # Subtle lower cavity resonance for close, damp hollowness.
+    sub = bandpass_tv(raw, f_arr * 0.58, np.full(n, max(1.8, float(q) * 0.75)), sr)
+    sig = main + 0.24 * sub
+
+    # Dampen upper hiss so the draw stays wet and low-mid rather than sandy.
+    sig = biquad_lp(sig, min(sr * 0.45, f_end * lp_mult), q=0.7071, sr=sr)
+    sig = biquad_hp(sig, hp_hz, q=0.7071, sr=sr)
+
+    # Soft attack swelling to a peak around ~80% of the draw, then closing.
+    t = np.linspace(0.0, 1.0, n, dtype=np.float64)
+    u_rise = np.clip(t / 0.82, 0.0, 1.0)
+    u_fall = np.clip((t - 0.82) / 0.18, 0.0, 1.0)
+    env = np.where(
+        t < 0.82,
+        0.10 + 0.90 * (np.maximum(0.0, np.sin(0.5 * math.pi * u_rise)) ** 1.15),
+        np.maximum(0.0, np.cos(0.5 * math.pi * u_fall)) ** 1.4,
+    )
+    if slurp_depth > 0.0:
+        # Fast irregular amplitude flutter ("slurp") from filtered noise + rough AM.
+        n_mod = smooth_noise(rng, n, lp_hz=slurp_lp_hz, sr=sr)
+        ts = np.arange(n, dtype=np.float64) / sr
+        bub_hz = float(rng.uniform(34.0, 48.0))
+        bub = 0.5 * (1.0 + np.cos(TWO_PI * bub_hz * ts + 0.9 * smooth_noise(rng, n, lp_hz=22.0, sr=sr)))
+        flutter = 0.55 * np.clip(0.55 + 0.42 * n_mod, 0.10, 1.15) + 0.45 * (0.20 + 0.80 * bub)
+        env *= (1.0 - slurp_depth) + slurp_depth * flutter
+
+    sig = peak_norm(sig * env, gain)
+    return apply_fades(sig, 0.002, 0.004, sr)
+
+
+def seg_suck_click(
+    dur=0.0072,
+    f_hz=3200.0,
+    q=10.0,
+    burst_ms=2.2,
+    gain=1.0,
+    rng=None,
+    sr=SR,
+):
+    """Short 3-8 ms wet seal-break click built on seg_click."""
+    if rng is None:
+        rng = np.random.default_rng(8)
+    sig = seg_click(dur=dur, f_hz=f_hz, q=q, palatal=False, burst_ms=burst_ms, gain=1.0, rng=rng, sr=sr)
+    # Keep ringing centered on f_hz by taming the upper 1.65*f_hz harmonic skirt.
+    sig = biquad_lp(sig, min(sr * 0.45, f_hz * 1.38), q=0.7071, sr=sr)
+    sig = biquad_hp(sig, max(400.0, f_hz * 0.40), q=0.7071, sr=sr)
+    sig = peak_norm(sig, gain)
+    return apply_fades(sig, 0.0004, min(0.0018, dur * 0.25), sr)
+
+
+def seg_suck_gulp(
+    dur=0.110,
+    f0_start=380.0,
+    f0_end=310.0,
+    click_hz=1800.0,
+    click_q=7.0,
+    click_gain=0.45,
+    vtable=NORN_VOWELS,
+    vowel="u",
+    f1_hz=None,
+    lp_hz=1050.0,
+    tilt_hz=520.0,
+    fry=0.05,
+    jitter=1.6,
+    shimmer=0.06,
+    breathiness=0.08,
+    gain=1.0,
+    rng=None,
+    sr=SR,
+):
+    """Short voiced swallow/gulp ("glk") with falling pitch and small start click."""
+    if rng is None:
+        rng = np.random.default_rng(9)
+    n = max(16, int(round(dur * sr)))
+    out = np.zeros(n, dtype=np.float64)
+
+    # Small glottal/wet click right at the start of the swallow.
+    c_dur = min(0.006, dur * 0.08)
+    clk = seg_suck_click(dur=c_dur, f_hz=click_hz, q=click_q, burst_ms=1.6, gain=click_gain, rng=rng, sr=sr)
+    out[: min(n, clk.size)] += clk[: min(n, clk.size)]
+
+    # Quick voiced blip with falling pitch, dampened so it sounds internal.
+    v_start = min(n - 8, max(2, int(round(0.003 * sr))))
+    v_dur = (n - v_start) / float(sr)
+    f_glide = {0: float(f1_hz)} if f1_hz is not None else None
+    v_seg = seg_voiced(
+        dur=v_dur,
+        f0=[(0.0, f0_start), (0.35, f0_start * 0.94), (1.0, f0_end)],
+        vowel=vowel,
+        rng=rng,
+        vtable=vtable,
+        f_glide=f_glide,
+        f_db=(0.0, -9.0, -20.0, -30.0),
+        jitter=jitter,
+        shimmer=shimmer,
+        tilt_hz=tilt_hz,
+        oq=0.62,
+        breathiness=breathiness,
+        fry=fry,
+        preemph=0.0,
+        gain=1.0,
+        fade_in=0.004,
+        fade_out=0.012,
+        env_curve=[(0.0, 0.0), (0.18, 1.0), (0.55, 0.72), (1.0, 0.0)],
+        sr=sr,
+    )
+    v_seg = biquad_lp4(v_seg, lp_hz, sr=sr)
+    v_seg = peak_norm(v_seg, 1.0)
+    end_v = min(n, v_start + v_seg.size)
+    out[v_start:end_v] += v_seg[: end_v - v_start]
+
+    return apply_fades(peak_norm(out, gain), 0.001, 0.006, sr)
+
+
+def build_suckle_cycle(pulls, gulp=None, total_dur=0.80, rng=None, sr=SR):
+    """Assemble pull-then-click pairs and an optional gulp into a 0.8 s loop cycle.
+
+    Each pull dict holds start_s, draw_dur, f_start, f_end, q, draw_gain,
+    optional draw kwargs (lp_mult, hp_hz, slurp_depth, slurp_lp_hz, f_wobble),
+    and clicks: list of (offset_s, dur_s, f_hz, q, db_above_draw).
+    """
+    if rng is None:
+        rng = np.random.default_rng(10)
+    items = []
+    for p in pulls:
+        d_gain = float(p.get("draw_gain", 1.0))
+        draw = seg_suck_draw(
+            dur=p["draw_dur"],
+            f_start=p["f_start"],
+            f_end=p["f_end"],
+            q=p.get("q", 2.8),
+            lp_mult=p.get("lp_mult", 1.55),
+            hp_hz=p.get("hp_hz", 180.0),
+            slurp_depth=p.get("slurp_depth", 0.0),
+            slurp_lp_hz=p.get("slurp_lp_hz", 65.0),
+            f_wobble=p.get("f_wobble", 0.0),
+            gain=d_gain,
+            rng=rng,
+            sr=sr,
+        )
+        t0 = float(p["start_s"])
+        items.append((t0, draw))
+        # Cap click peak explicitly to at most +6 dB above the draw's peak.
+        for off_s, c_dur, c_f, c_q, c_db in p["clicks"]:
+            capped_db = min(5.8, float(c_db))
+            clk = seg_suck_click(
+                dur=c_dur,
+                f_hz=c_f,
+                q=c_q,
+                burst_ms=p.get("burst_ms", 1.8),
+                gain=d_gain * db_to_lin(capped_db),
+                rng=rng,
+                sr=sr,
+            )
+            items.append((t0 + float(off_s), clk))
+    if gulp is not None:
+        g_kw = dict(gulp)
+        g_start = g_kw.pop("start_s")
+        g_seg = seg_suck_gulp(rng=rng, sr=sr, **g_kw)
+        items.append((float(g_start), g_seg))
+    return mix_segments(total_dur, items, sr=sr)
+
+
 def seg_silence(dur, sr=SR):
     return np.zeros(max(0, int(round(dur * sr))), dtype=np.float64)
 
@@ -1277,16 +1472,21 @@ RECIPES = {
         (0.980, seg_lip_smack(0.038, hp_hz=1150, pop_hz=2300, pre_click=True, gain=0.96, rng=r)),
     ])),
 
-    # Suckle: 60-80 ms two-part transient + quiet raspy "mn" 10 dB below (peak -9 dBFS, <=0.35 s)
-    "esuk": _ettin_emo(0.40, lambda r: mix_segments(0.40, [
-        (0.000, seg_suck_transient(0.078, f_start=620, f_end=2100, q=1.8, thump_hz=150, thump_gain=0.10,
-                                   gain=1.0, rng=r)),
-        (0.078, seg_voiced(0.070, [(0.0, 262), (0.6, 250), (1.0, 232)], "m", r,
-                           nasal=True, nasal_pole=260, nasal_zero=1200,
-                           jitter=1.8, shimmer=0.07, tilt_hz=2200, breathiness=0.12,
-                           fry=0.24, gain=0.045,
-                           env_curve=[(0.0, 0.0), (0.22, 1.0), (0.78, 0.72), (1.0, 0.0)])),
-    ]), peak_db=-9.0),
+    # Suckle: ettin dry lapping-tongue cycles (0.8 s loop, peak -11 dBFS)
+    "esuk": _ettin_emo(0.80, lambda r: build_suckle_cycle(
+        pulls=[
+            dict(start_s=0.003, draw_dur=0.064, f_start=330, f_end=1020, q=3.2, lp_mult=1.35, hp_hz=200,
+                 draw_gain=1.00, burst_ms=2.0,
+                 clicks=[(0.064, 0.0064, 1720, 8.0, 4.6), (0.099, 0.0060, 2060, 8.5, 2.6)]),
+            dict(start_s=0.305, draw_dur=0.068, f_start=350, f_end=1080, q=3.2, lp_mult=1.35, hp_hz=200,
+                 draw_gain=1.04, burst_ms=2.0,
+                 clicks=[(0.068, 0.0066, 1780, 8.0, 4.8), (0.104, 0.0060, 2120, 8.5, 2.8)]),
+        ],
+        gulp=dict(start_s=0.585, dur=0.108, f0_start=272, f0_end=215, click_hz=1550, click_q=7.0,
+                  click_gain=0.45, vtable=ETTIN_VOWELS, vowel="u", f1_hz=270, lp_hz=850, tilt_hz=450,
+                  fry=0.10, jitter=1.6, shimmer=0.05, breathiness=0.08, gain=0.92),
+        total_dur=0.80, rng=r,
+    ), peak_db=-11.0),
 
     "esnr": _ettin_emo(1.60, lambda r: mix_segments(1.60, [
         (0.000, seg_fricative("inhale", 0.80, f_hz=[(0.0, 750), (0.5, 1150), (1.0, 820)], q=1.6,
@@ -1419,28 +1619,53 @@ RECIPES = {
         (1.210, seg_lip_smack(0.036, hp_hz=850, pop_hz=1950, pre_click=True, gain=0.92, rng=r)),
     ])),
 
-    # Suckle: slurpier 80 ms transient (0.4-2.5 kHz) + low growled gulp 8 dB below (peak -9 dBFS, <=0.35 s)
-    "gsuk": _grendel_emo(0.42, lambda r: mix_segments(0.42, [
-        (0.000, seg_suck_transient(0.080, f_start=500, f_end=2500, q=1.8, thump_hz=115, thump_gain=0.10,
-                                   slurpy=True, gain=1.0, rng=r)),
-        (0.082, seg_voiced(0.115, [(0.0, 98), (0.5, 90), (1.0, 82)], "o", r,
-                           vtable=GRENDEL_VOWELS,
-                           f_glide={1: f2_trans(950, pre=780, post=880)},
-                           f_db=GRENDEL_F_DB,
-                           jitter=3.8, shimmer=0.14, tilt_hz=4000,
-                           breathiness=0.28, fry=0.50, tremolo=(24.0, 0.30), gain=0.075,
-                           env_curve=[(0.0, 0.0), (0.18, 1.0), (0.78, 0.72), (1.0, 0.0)])),
-    ]), peak_db=-9.0),
+    # Suckle: grendel deep slurpy cycles with growled gulp (0.8 s loop, peak -10 dBFS)
+    "gsuk": _grendel_emo(0.80, lambda r: build_suckle_cycle(
+        pulls=[
+            dict(start_s=0.003, draw_dur=0.112, f_start=260, f_end=880, q=2.5, lp_mult=1.40, hp_hz=140,
+                 slurp_depth=0.55, slurp_lp_hz=60.0, f_wobble=0.08,
+                 draw_gain=1.00, burst_ms=2.3,
+                 clicks=[(0.110, 0.0074, 2150, 8.5, 4.0)]),
+            dict(start_s=0.295, draw_dur=0.118, f_start=280, f_end=960, q=2.5, lp_mult=1.40, hp_hz=140,
+                 slurp_depth=0.65, slurp_lp_hz=65.0, f_wobble=0.09,
+                 draw_gain=1.08, burst_ms=2.3,
+                 clicks=[(0.116, 0.0076, 2320, 8.5, 4.2)]),
+        ],
+        gulp=dict(start_s=0.565, dur=0.138, f0_start=202, f0_end=150, click_hz=1250, click_q=6.5,
+                  click_gain=0.45, vtable=GRENDEL_VOWELS, vowel="u", f1_hz=200, lp_hz=620, tilt_hz=320,
+                  fry=0.24, jitter=2.6, shimmer=0.09, breathiness=0.14, gain=1.05),
+        total_dur=0.80, rng=r,
+    ), peak_db=-10.0),
 
-    # --- D. Norn sound: 70 ms two-part transient (1-4 kHz) + "mm" 12 dB below (peak -10 dBFS, <=0.35 s) ---
-    "nsuk": _norn_emo(0.32, lambda r: mix_segments(0.32, [
-        (0.000, seg_suck_transient(0.078, f_start=1100, f_end=3400, q=1.8, thump_hz=280, thump_gain=0.05,
-                                   gain=1.0, rng=r)),
-        (0.078, seg_voiced(0.070, [(0.0, 515), (0.5, 528), (1.0, 512)], "m", r,
-                           vtable=NORN_VOWELS, nasal=True, nasal_pole=480, nasal_zero=1500,
-                           jitter=1.0, shimmer=0.03, tilt_hz=2200, breathiness=0.06,
-                           gain=0.034, env_curve=[(0.0, 0.0), (0.22, 1.0), (0.80, 0.65), (1.0, 0.0)])),
-    ]), peak_db=-10.0),
+    # --- D. Norn suckle: light, small pulls with higher clicks (0.8 s loop, peak -12 dBFS) ---
+    "nsuk": _norn_emo(0.80, lambda r: build_suckle_cycle(
+        pulls=[
+            dict(start_s=0.003, draw_dur=0.105, f_start=520, f_end=1280, q=2.9, lp_mult=1.28, hp_hz=260,
+                 slurp_depth=0.18, slurp_lp_hz=45.0,
+                 draw_gain=1.00, burst_ms=2.3,
+                 clicks=[(0.103, 0.0072, 3220, 11.5, 4.0)]),
+            dict(start_s=0.300, draw_dur=0.110, f_start=560, f_end=1360, q=2.9, lp_mult=1.28, hp_hz=260,
+                 slurp_depth=0.20, slurp_lp_hz=45.0,
+                 draw_gain=1.05, burst_ms=2.3,
+                 clicks=[(0.108, 0.0072, 3380, 11.5, 4.4)]),
+        ],
+        gulp=dict(start_s=0.595, dur=0.105, f0_start=382, f0_end=312, click_hz=1850, click_q=7.5,
+                  click_gain=0.40, vtable=NORN_VOWELS, vowel="m", f1_hz=360, lp_hz=1000, tilt_hz=600,
+                  fry=0.04, jitter=1.2, shimmer=0.04, breathiness=0.07, gain=0.90),
+        total_dur=0.80, rng=r,
+    ), peak_db=-12.0),
+
+}
+
+# The suckles (owner's picks of 2026-12-19, round 2 variant A each) are
+# seeded with their audition names, so the shipped files are the very ones
+# heard in "suckling round 2.wav"
+SEED_AS = {"nsuk": "nsuk_a", "gsuk": "gsuk_a", "esuk": "esuk_a"}
+
+SUCK_DESCRIPTIONS = {
+    "nsuk": "norn: 2 light rising pulls (520-1420 Hz) with 3.3 kHz clicks + soft ~350 Hz gulp",
+    "gsuk": "grendel: 2 deep slurpy pulls (260-960 Hz) with 2.2 kHz clicks + growled ~175 Hz gulp",
+    "esuk": "ettin: 2 short dry lapping pulls (50-66 ms) with double clicks (1.7/2.1 kHz) + ~250 Hz gulp",
 }
 
 
@@ -1460,7 +1685,7 @@ PHRASES = [
 
 def render_sound(name):
     rec = RECIPES[name]
-    rng = make_rng(name)
+    rng = make_rng(SEED_AS.get(name, name))
     raw = rec["fn"](rng)
     return post_process(raw, rec["kind"], rec["peak_db"], lp4_hz=rec.get("lp4_hz"))
 
@@ -1519,15 +1744,19 @@ def write_previews(outdir, rendered):
 
     suck_groups = ["nsuk", "gsuk", "esuk"]
     suck_events = []
+    suck_lines = []
     cur = 0.0
     for gi, name in enumerate(suck_groups):
         sig = rendered[name]
+        suck_lines.append(f"{name}: {cur:.3f} s  {SUCK_DESCRIPTIONS[name]}")
         for k in range(5):
             suck_events.append((cur + k * 1.0, sig))
         cur += 5.0
         if gi < len(suck_groups) - 1:
             cur += 1.5
     write_wav_16(os.path.join(outdir, "suckling.wav"), mix_segments(cur, suck_events))
+    with open(os.path.join(outdir, "suckling.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(suck_lines) + "\n")
 
     ng_order = ["gyl1", "gyl2", "gyl3", "gsne", "gcof", "gks1", "gks2", "gsuk", "nsuk"]
     ng_chunks = []
