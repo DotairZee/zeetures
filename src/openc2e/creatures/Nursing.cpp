@@ -47,12 +47,12 @@ void setEveryone(bool on) {
 // (the owner, 2026-12-19, asked for a sucking sound while babies nurse, and
 // chose from looped samples: norns, and geats with them, a soft lip smack;
 // grendels "gslp". Ettins have only a few sounds of their own (ecof, edie,
-// elaf, eshv) and none for this: the lip smack, deeper.)
+// elaf, eshv) and none for this: the owner chose "lap1", a lapping sound.)
 Sound suckleSound(int genus) {
 	if (genus == 2)
 		return {"gslp", 1.0f};
 	if (genus == 3)
-		return {"kis1", 0.8f};
+		return {"lap1", 1.0f};
 	return {"kis1", 1.0f};
 }
 
