@@ -866,6 +866,14 @@ VERSIONS = [
     ("0.89.0", "fd801cfd",
      "Creatures that swim or go under the water turn a light blue-green all over, fading as they dry, "
      "instead of being tinted only below the surface line."),
+    ("0.90.0", "3a67f86c",
+     "Caitlin and Bunni's batch: a Sound tab with volume sliders, a speed list, ages in days and hours, "
+     "and family trees with every generation, siblings and mates; grendels and ettins breed; three new "
+     "colours (axanthic, monochrome in inherited tones, and Starfreckle, rings of light that glow after "
+     "dark); a Baby's Milk vendor for every baby, after Lis Morris's, and Kai Norn parents who stay near "
+     "their young; the medicine cabinet, its medicines and the cryo cabinet redrawn, the cabinet moved "
+     "to the arcade; a choice of where Zeetures keeps its data; and rooms an object changes kept with "
+     "the world's save."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
