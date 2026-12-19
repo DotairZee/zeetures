@@ -20,6 +20,7 @@
 #include "Updater.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/Nursing.h"
 #include "PathResolver.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
@@ -2849,6 +2850,15 @@ static void DrawPreferences() {
 					setEggsInWater(wet);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, a norn egg lying in water grows and hatches where it lies, and the baby must find their way out of the water.\nUnticked, it waits for dry land before it grows, as in Creatures 2. For this world.");
+			}
+			// (Nursing.h; owner, 2026-12-19: on by default, and Kai-type babies
+			// always nurse)
+			{
+				bool nurse = Nursing::everyone();
+				if (ImGui::Checkbox("Mothers and fathers nurse their babies", &nurse))
+					Nursing::setEveryone(nurse);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, every mother nurses their own baby, and fathers nurse babies whose mother is not around.\nUnticked, only babies whose genes need milk, such as Kai Norns, are nursed; other babies live on solid food\nand the Baby's Milk vendor, as in Creatures 2. For this world. See Help > Nursing.");
 			}
 			int limit = populationLimit();
 			bool on = limit > 0;

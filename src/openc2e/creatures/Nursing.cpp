@@ -11,6 +11,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "common/devenv.h"
+#include "creatures/CreatureSpeech.h" // readPlayerSetting
 #include "creatures/Achievements.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
@@ -34,6 +35,18 @@ bool off() {
 	static const bool o = devenv("OPENC2E_NO_NURSING") != nullptr;
 	return o;
 }
+
+bool everyone() {
+	return readPlayerSetting("nursing") != "0";
+}
+
+void setEveryone(bool on) {
+	writePlayerSetting("nursing", on ? "1" : "0");
+}
+
+// (a soft lip smack, repeated: suckling; the owner, 2026-12-19, asked for a
+// sucking sound while babies nurse)
+const char* const SUCKLE_SOUND = "kis1";
 
 // ---- the genome's part ---------------------------------------------------------
 
@@ -432,6 +445,10 @@ void scan() {
 		const std::string& mother = b.d->mother;
 		const bool around = motherAround(mother, live);
 		const Facts& bf = factsOf(bmon, b.c);
+		// (nursing switched off in Preferences: only babies whose genes need
+		// milk nurse)
+		if (!bf.kai && !everyone())
+			continue;
 		Live* nurser = nullptr;
 		Role role = NONE;
 		if (around) {
@@ -517,8 +534,7 @@ void scan() {
 				s.offset = (east ? -1.0f : 1.0f) * (0.3f * widthOf(nurser->a) + 0.3f * widthOf(b.a));
 				holdTogether(s, b.a, nurser->a);
 				suckling(b.a, true, east);
-				if (wantsMilk)
-					b.a->playAudio("drnk", true, false);
+				b.a->playAudio(SUCKLE_SOUND, true, false);
 				fmt::print("* NURSING t{}: {} nurses at {} ({}{}; hunger {:.2f}, store {:.2f} of {:.0f} sips, rich milk {})\n", world.tickcount, bmon, nurser->mon,
 					role == MOTHER ? "mother" : "wet nurse", wantsMilk ? (s.kaiMilk ? ", milk" : ", nourishment") : ", comfort only", hunger,
 					storeOf(nurser->mon, nurser->c), supplyFor(Heredity::copies(nurser->mon, "richmilk")).store, Heredity::copies(nurser->mon, "richmilk"));
@@ -589,8 +605,10 @@ void tick() {
 		s.lastDose = world.tickcount;
 		Live b{s.babyAgent.get(), creatureOf(s.babyAgent.get()), it->first, nullptr};
 		Live n{s.nurserAgent.get(), creatureOf(s.nurserAgent.get()), s.nurser, nullptr};
-		if (usable(b.a, b.c) && usable(n.a, n.c))
+		if (usable(b.a, b.c) && usable(n.a, n.c)) {
 			dose(s, b, n);
+			b.a->playAudio(SUCKLE_SOUND, true, false);
+		}
 	}
 }
 

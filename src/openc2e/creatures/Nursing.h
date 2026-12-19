@@ -108,6 +108,14 @@ const int LAYING_STIMULUS = 29;
 const int PARENT_CELL = 17;
 
 bool off(); // OPENC2E_NO_NURSING
+// every breed nurses (Preferences, "Mothers and fathers nurse their babies":
+// the world's "nursing" setting, on unless "0"; owner, 2026-12-19). Off,
+// only babies whose genome digests Milk (Kai-type) still nurse, as their
+// genes call for; the Oxytocin-at-hatching rule stays either way.
+bool everyone();
+void setEveryone(bool on);
+// the sound a nursing baby makes, each second they suckle (a stock C2 sound)
+extern const char* const SUCKLE_SOUND;
 
 // ---- the genome's part (pure: unit tests) -----------------------------------
 // it digests Milk (DIGE 194) for this sex
