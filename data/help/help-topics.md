@@ -1183,9 +1183,12 @@ Click a small photo to see it, and Delete to remove it.
 
 ### Family
 
-A family tree with photos: parents, grandparents, children, and grandchildren, living and dead.
+A family tree with photos, living and dead: every ancestor the world's records reach above the creature, a row for each generation, and every descendant below. Each card says how they are related, and the dead are shown with the age they died at. A creature related more than one way (when cousins have young together) has one card, which says every way; hover over it for all of them.
 
-- **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move, and the button to fit the whole tree.
+- **Ctrl and wheel** to zoom, **wheel, two fingers, or the middle button** to move. **Fit** shows the whole tree and **Centre** brings the creature back to the middle. Far out, the cards show just names (hover for more), then just boxes; click a card to zoom in on it.
+- **Hover over a card** to pick out its lines. The lines for a second way two creatures are related, across several generations, show only then.
+- **The small - button** above or below the card under the pointer hides that creature's ancestors or descendants; **+** and a number on a card brings them back, and **Show every branch** brings them all back.
+- **Many children** with no young of their own are set out in a block under their parent.
 - **Click a photo** to see it large, and page through that creature's photos with the arrows or thumbnails. Back, Esc, or a click outside returns.
 - **Go,** on a living creature's card, selects them and goes to them.
 

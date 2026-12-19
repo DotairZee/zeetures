@@ -34,6 +34,8 @@
 #include "Bubble.h"
 
 #include <algorithm>
+#include <array>
+#include <chrono>
 #include <cctype>
 #include <cstring>
 #include <filesystem>
@@ -41,6 +43,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <climits>
+#include <cmath>
+#include <functional>
 #include <map>
 #include <set>
 #include <sstream>
@@ -1126,20 +1130,31 @@ static std::string fitText(std::string t, float w) {
 	return t + "..";
 }
 
-// The tree is laid out as cards in rows, one row per generation. A creature
-// shows up once however many ways it is related (a mother who is also the
-// father's mother): its card says every way, and lines from it go to each
-// of its children shown.
-static const float CARD_W = 184, CARD_GAP = 14, ROW_GAP = 34, THUMB_W = 56, THUMB_H = 42, LINE_H = 15, PAD = 5;
+// The tree is laid out as cards in rows, one row per generation: every
+// ancestor the records reach above this creature, every descendant below
+// (owner, 2026-12-18: "I want it to literally show all generations!"). A
+// creature shows up once however many ways it is related (a mother who is
+// also the father's mother): its card says every way, and lines from it go
+// to each of its children shown.
+static const float CARD_W = 184, CARD_GAP = 14, ROW_GAP = 34, SUB_GAP = 14, THUMB_W = 56, THUMB_H = 42, LINE_H = 15, PAD = 5;
+// below this zoom the cards are drawn plainer: name only, then boxes only
+static const float TREE_COMPACT = 0.55f, TREE_BOXES = 0.2f, TREE_MIN_ZOOM = 0.1f, TREE_MAX_ZOOM = 2.0f;
 
 struct FamilyCard {
 	std::string mon; // empty for an unknown parent
 	std::vector<std::string> roles; // how it is related, in order
+	std::vector<std::string> allRoles; // (every way, when there are too many for the card)
 	int gen = 0; // generations above (positive) or below this creature
-	float want = 0; // where it would like to be (card middle, in columns)
 	int row = 0; // visual row (top first)
+	int sub = 0; // in a block of children (many with no children of their own): its line in the block
+	bool inBlock = false;
 	ImVec2 at, size; // relative to the tree's top-left
 	bool self = false;
+	// the branch above (ancestors) or below (descendants) it can be folded
+	// away; hidden: how many are out of sight while it is
+	bool canUp = false, canDown = false, hidUp = false, hidDown = false;
+	int hiddenUp = 0, hiddenDown = 0;
+	bool died = false; // (when laid out: a death lays the tree out again)
 	float mid() const { return at.x + size.x / 2; }
 };
 
@@ -1174,13 +1189,6 @@ static int femaleOf(monikerData* m) { // 1 female, 0 male, -1 not known
 static std::string roleText(const std::vector<std::string>& roles) {
 	if (roles.empty())
 		return "";
-	auto has = [&](const char* r) { return std::find(roles.begin(), roles.end(), r) != roles.end(); };
-	if (roles.size() == 2 && has("Mother") && has("Father"))
-		return "Cloned from";
-	if (roles.size() == 2 && has("Mother's mother") && has("Father's mother"))
-		return "Grandmother on both sides";
-	if (roles.size() == 2 && has("Mother's father") && has("Father's father"))
-		return "Grandfather on both sides";
 	std::string t = roles[0];
 	const size_t also = roles.size() - 1; // the roles after "also"
 	for (size_t i = 1; i < roles.size(); i++) {
@@ -1194,14 +1202,46 @@ static std::string roleText(const std::vector<std::string>& roles) {
 // the card's text: name and relation beside the thumbnail, then its life
 struct CardText {
 	std::string name, role, status, when;
+	std::string aged; // the dead: their age when they died
 	float roleH = LINE_H;
 };
+
+// text broken into lines at spaces, or just after a hyphen ("great-great-"
+// then "grandmother"), never inside a word unless one is wider than a line
+static std::string wrapWords(const std::string& text, float width) {
+	std::vector<std::string> words; // each with the space or hyphen after it
+	std::string cur;
+	for (char ch : text) {
+		cur += ch;
+		if (ch == ' ' || ch == '-') {
+			words.push_back(cur);
+			cur.clear();
+		}
+	}
+	if (!cur.empty())
+		words.push_back(cur);
+	auto trimmed = [](std::string t) {
+		while (!t.empty() && t.back() == ' ')
+			t.pop_back();
+		return t;
+	};
+	std::string out, line;
+	for (auto& w : words) {
+		if (line.empty() || ImGui::CalcTextSize(trimmed(line + w).c_str()).x <= width)
+			line += w;
+		else {
+			out += trimmed(line) + "\n";
+			line = w;
+		}
+	}
+	return out + trimmed(line);
+}
 
 // (measured at the tree's zoom k, with the font scaled to match)
 static CardText cardText(const FamilyCard& c, float k = 1) {
 	CardText t;
-	t.role = roleText(c.roles);
-	t.roleH = std::max(LINE_H * k, ImGui::CalcTextSize(t.role.c_str(), nullptr, false, (CARD_W - THUMB_W - 3 * PAD) * k).y);
+	t.role = wrapWords(roleText(c.roles), (recordOf(c.mon) ? CARD_W - THUMB_W - 3 * PAD : CARD_W - 2 * PAD) * k);
+	t.roleH = std::max(LINE_H * k, ImGui::CalcTextSize(t.role.c_str()).y);
 	if (monikerData* m = recordOf(c.mon)) {
 		t.name = recordName(m);
 		auto [status, when] = recordStatus(m);
@@ -1213,40 +1253,90 @@ static CardText cardText(const FamilyCard& c, float k = 1) {
 		if (auto k = d.find(", year "); k != std::string::npos)
 			d.replace(k, 7, ", yr ");
 		t.when = m->died ? "died " + d : when;
+		// their age when they died (owner, 2026-12-18: "The age of deceased
+		// creatures does not show in family trees"), in the certificate's
+		// and the Graveyard Kit's words; born and died ticks are kept in
+		// every record of the dead
+		if (m->died) {
+			std::string age = KitAgeText(KitAgeTicks(*m), false);
+			t.aged = (m->bornknown ? "aged " : "aged at least ") + age;
+		}
 	}
 	return t;
 }
 
 static ImVec2 cardSize(const FamilyCard& c) {
 	CardText t = cardText(c);
-	if (!recordOf(c.mon)) // unknown: the relation, then "unknown"
+	monikerData* m = recordOf(c.mon);
+	if (!m) // unknown: the relation, then "unknown"
 		return ImVec2(CARD_W, PAD * 2 + t.roleH + LINE_H);
 	float top = std::max(THUMB_H, LINE_H + t.roleH);
-	return ImVec2(CARD_W, PAD + top + PAD + 2 * LINE_H + PAD);
+	return ImVec2(CARD_W, PAD + top + PAD + (m->died ? 3 : 2) * LINE_H + PAD);
 }
 
 // one card: a small photo (click to zoom in), name, relation, life; drawn
 // at the tree's zoom k (the child window's font is scaled to match)
-static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
+// photos read from disk this frame: a big tree brought into view loads its
+// thumbnails a few at a time rather than stalling on hundreds at once
+static int s_photoLoads = 0;
+static int s_photoLoadsFrame = -1;
+
+static Texture treePhoto(const fs::path& path, bool* waiting) {
+	if (s_photoLoadsFrame != ImGui::GetFrameCount()) {
+		s_photoLoadsFrame = ImGui::GetFrameCount();
+		s_photoLoads = 0;
+	}
+	if (!s_photos.count(path.string()) && ++s_photoLoads > 6) {
+		*waiting = true;
+		return Texture();
+	}
+	return KitPhotoTexture(path);
+}
+
+// (true when its relation was cut short to fit)
+static bool drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImU32 gray = IM_COL32(150, 150, 150, 255), gold = IM_COL32(205, 180, 125, 255);
 	monikerData* m = recordOf(c.mon);
 	ImVec2 at = o + sc(c.at, k), end = at + sc(c.size, k);
-	dl->AddRectFilled(at, end, IM_COL32(30, 30, 34, 255), 4 * k);
-	dl->AddRect(at, end, c.self ? IM_COL32(255, 220, 120, 255) : IM_COL32(90, 90, 100, 255), 4 * k, 0, std::max(1.0f, (c.self ? 2.0f : 1.0f) * k));
-	CardText t = cardText(c, k);
+	const bool died = m && m->died;
+	ImU32 edge = c.self ? IM_COL32(255, 220, 120, 255) : !m ? IM_COL32(70, 70, 78, 255) : died ? IM_COL32(150, 95, 95, 255) : IM_COL32(90, 90, 100, 255);
+	dl->AddRectFilled(at, end, m ? IM_COL32(30, 30, 34, 255) : IM_COL32(24, 24, 27, 255), 4 * k);
+	dl->AddRect(at, end, edge, 4 * k, 0, std::max(1.0f, (c.self ? 2.0f : 1.0f) * k));
 	ImFont* font = ImGui::GetFont();
 	float fs = ImGui::GetFontSize();
 	const float pad = PAD * k, line = LINE_H * k, tw = THUMB_W * k, th = THUMB_H * k, cw = CARD_W * k;
+	// zoomed far out: boxes alone, then the name alone (hover for the rest)
+	if (k < TREE_BOXES)
+		return false;
+	if (k < TREE_COMPACT) {
+		std::string name = m ? recordName(m) : "unknown";
+		// (a default name too long: its number, "Norn 0668" as "0668")
+		if (ImGui::CalcTextSize(name.c_str()).x > cw - 4 && name.find(' ') != std::string::npos)
+			name = name.substr(name.rfind(' ') + 1);
+		float y = std::max(1.0f, (end.y - at.y - fs) / 2);
+		dl->AddText(font, fs, at + ImVec2(2, std::min(y, pad)), m ? (died ? IM_COL32(210, 170, 170, 255) : IM_COL32(235, 235, 235, 255)) : gray,
+			fitText(name, cw - 4).c_str());
+		// and their age (at death, for the dead), in days, if there is room
+		if (m && end.y - at.y >= 2 * fs + pad + 4) {
+			const unsigned int days = KitAgeTicks(*m) / (3600 * 5);
+			std::string age = fmt::format("{}{} day{}", died ? "aged " : "age ", days, days == 1 ? "" : "s");
+			dl->AddText(font, fs, at + ImVec2(2, std::min(y, pad) + fs + 2), died ? IM_COL32(210, 120, 120, 255) : gray, fitText(age, cw - 4).c_str());
+		}
+		return false;
+	}
+	CardText t = cardText(c, k);
 	if (!m) {
-		dl->AddText(font, fs, at + ImVec2(pad + 1, pad), gold, t.role.c_str(), nullptr, cw - 2 * pad);
-		dl->AddText(font, fs, at + ImVec2(pad + 1, pad + t.roleH), gray, "unknown");
-		return;
+		dl->AddText(font, fs, at + ImVec2(pad + 1, pad), gold, t.role.c_str());
+		dl->AddText(font, fs, at + ImVec2(pad + 1, std::max(pad + line, c.size.y * k - pad - line)), gray, "unknown");
+		return false;
 	}
 	ImGui::PushID(c.mon.c_str());
+	bool cut = false;
 	int n = (int)m->photos.size();
 	ImVec2 tp = at + ImVec2(pad, pad);
-	Texture tex = n ? KitPhotoTexture(engine.currentworlddir / m->photos[n - 1]) : Texture();
+	bool waiting = false;
+	Texture tex = n ? treePhoto(engine.currentworlddir / m->photos[n - 1], &waiting) : Texture();
 	if (tex) {
 		dl->AddImage(tex.as<ImTextureID>(), tp, tp + ImVec2(tw, th));
 		if (n > 1) { // how many there are
@@ -1258,7 +1348,7 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 		}
 	} else {
 		dl->AddRectFilled(tp, tp + ImVec2(tw, th), IM_COL32(18, 18, 20, 255));
-		const char* none = n ? "missing" : "none";
+		const char* none = waiting ? "" : n ? "missing" : "none";
 		ImVec2 ns = ImGui::CalcTextSize(none);
 		dl->AddText(font, fs, tp + ImVec2((tw - ns.x) / 2, (th - ns.y) / 2), IM_COL32(110, 110, 110, 255), none);
 	}
@@ -1279,11 +1369,34 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 	float goW = go ? ImGui::CalcTextSize("Go").x + ImGui::GetStyle().FramePadding.x * 2 + 4 * k : 0;
 	dl->AddText(font, fs, at + ImVec2(tx, pad), m->died ? IM_COL32(200, 200, 200, 255) : IM_COL32(240, 240, 240, 255),
 		fitText(t.name, cw - tx - pad - goW).c_str());
-	dl->AddText(font, fs, at + ImVec2(tx, pad + line), gold, t.role.c_str(), nullptr, cw - tx - pad);
-	float y = pad + std::max(th, line + t.roleH) + pad;
+	// its life at the card's foot; the relation between, as many lines of
+	// it as there is room for (the card was measured at 100%: another zoom's
+	// font may wrap it longer)
+	float y = c.size.y * k - pad - (m->died ? 3 : 2) * line;
+	{
+		std::stringstream lines(t.role);
+		std::string ln;
+		float ry = pad + line;
+		cut = false;
+		const float lh = ImGui::GetTextLineHeight();
+		while (std::getline(lines, ln)) {
+			const bool more = lines.peek() != EOF;
+			const float limit = std::max(y - pad, th + pad); // (beside the photo, at least)
+			if (ry + lh > limit + 1)
+				break;
+			if (more && ry + 2 * lh > limit + 1) { // the last line there is room for
+				ln = fitText(ln + "..", cw - tx - pad);
+				cut = true;
+			}
+			dl->AddText(font, fs, at + ImVec2(tx, ry), gold, ln.c_str());
+			ry += lh;
+		}
+	}
 	ImU32 sub = m->died ? IM_COL32(210, 120, 120, 255) : gray;
 	dl->AddText(font, fs, at + ImVec2(pad + 1, y), sub, fitText(t.status, cw - 2 * pad).c_str());
 	dl->AddText(font, fs, at + ImVec2(pad + 1, y + line), sub, fitText(t.when, cw - 2 * pad).c_str());
+	if (!t.aged.empty())
+		dl->AddText(font, fs, at + ImVec2(pad + 1, y + 2 * line), sub, fitText(t.aged, cw - 2 * pad).c_str());
 	if (go) {
 		ImGui::SetCursorScreenPos(at + ImVec2(cw - pad - goW + 4 * k, pad - 2 * k));
 		if (ImGui::SmallButton("Go"))
@@ -1292,254 +1405,608 @@ static void drawCard(const FamilyCard& c, ImVec2 o, bool interactive, float k) {
 			ImGuiUtils::SetTooltip("Select %s and go to them", t.name.c_str());
 	}
 	ImGui::PopID();
+	return cut;
 }
+
+// a line from a parent's card down to a child's (in tree units)
+struct FamilyLine {
+	int p = 0, c = 0; // parent card, child card
+	bool tree = true; // false: another way the two are related (inbreeding), drawn fainter
+	std::vector<ImVec2> pts;
+	ImVec2 lo, hi; // its bounds
+};
 
 struct FamilyLayout {
 	std::vector<FamilyCard> cards;
-	std::vector<std::pair<int, int>> edges; // parent card, child card
+	std::vector<FamilyLine> lines;
 	std::vector<float> rowTop, rowBottom;
 	float width = 0, height = 0;
+	int up = 0, down = 0; // generations shown above and below this creature
+	int ancestors = 0, descendants = 0; // known creatures shown
+	int self = 0; // this creature's card
 };
 
+// branches folded away: whose ancestors, whose descendants are out of sight
+// (for the creature whose tree it is; cleared when another's is shown)
+static std::set<std::string> s_hideUp, s_hideDown;
+static unsigned int s_hideVersion = 0;
+
+// "great-", "great-great-", "3x great-"
+static std::string greats(int n) {
+	return n <= 0 ? "" : n == 1 ? "great-" : n == 2 ? "great-great-" : fmt::format("{}x great-", n);
+}
+
+static std::string capital(std::string s) {
+	if (!s.empty())
+		s[0] = (char)std::toupper((unsigned char)s[0]);
+	return s;
+}
+
+// An ancestor's relation, from every way it is one: {generations up, side,
+// last}. Side: 1 through the mother, 2 the father, 3 through a sole parent
+// (a clone's), 4 through a former self (the Metamorph Device). Last: 1 it
+// is a mother, 0 a father, 2 a sole parent.
+static std::vector<std::string> ancestorRoles(const std::set<std::array<int, 3>>& ways) {
+	static const char* const prefix[] = {"", "Mother's", "Father's", "Parent's", "Former self's"};
+	auto noun = [](int last) { return last == 1 ? "mother" : last == 0 ? "father" : "parent"; };
+	std::vector<std::string> out;
+	std::set<std::pair<int, int>> done; // {generations, last} said "on both sides"
+	for (auto& w : ways) {
+		const int d = w[0], side = w[1], last = w[2];
+		if (d == 1) {
+			out.push_back(side == 1 ? "Mother" : side == 2 ? "Father" : side == 3 ? "Sole parent" : "Former self");
+			continue;
+		}
+		const bool both = (side == 1 || side == 2) && ways.count({d, 1, last}) && ways.count({d, 2, last});
+		if (both) {
+			if (done.insert({d, last}).second)
+				out.push_back(capital(greats(d - 2) + "grand" + noun(last)) + " on both sides");
+			continue;
+		}
+		if (d == 2)
+			out.push_back(fmt::format("{} {}", prefix[std::clamp(side, 1, 4)], last == 2 ? "sole parent" : noun(last)));
+		else
+			out.push_back(capital(greats(d - 2) + "grand" + noun(last)) + (side == 1 ? " (mother's side)" : side == 2 ? " (father's side)" : ""));
+	}
+	return out;
+}
+
+// a descendant's: generations down, and whether it is this creature's own
+// later self (the Metamorph Device)
+static std::vector<std::string> descendantRoles(const std::set<int>& ways, int female, bool laterSelf) {
+	std::vector<std::string> out;
+	const char* kid = female == 1 ? "daughter" : female == 0 ? "son" : "child";
+	for (int d : ways) {
+		if (d == 1 && laterSelf)
+			out.push_back("Later self");
+		else
+			out.push_back(capital(greats(d - 2) + (d >= 2 ? "grand" : "") + kid));
+	}
+	return out;
+}
+
+// many ways (a long-inbred line): the nearest, then how many more (all of
+// them on hovering the card)
+static void capRoles(FamilyCard& c) {
+	if (c.roles.size() > 2) {
+		c.allRoles = c.roles;
+		c.roles = {c.roles[0], fmt::format("related in {} more ways", c.allRoles.size() - 1)};
+	}
+}
+
+// Places a row's items, in order, as near where each wants to be as they
+// can be without overlapping (least squares: the pool-adjacent-violators
+// way). In columns (a card and its gap); widths in columns too.
+static std::vector<float> packRow(const std::vector<float>& want, const std::vector<float>& width) {
+	const size_t n = want.size();
+	std::vector<float> c(n, 0); // each one's least distance from the first
+	for (size_t i = 1; i < n; i++)
+		c[i] = c[i - 1] + (width[i - 1] + width[i]) / 2;
+	struct Pool {
+		double sum;
+		int n;
+		double mean() const { return sum / n; }
+	};
+	std::vector<Pool> pools;
+	for (size_t i = 0; i < n; i++) {
+		pools.push_back({want[i] - c[i], 1});
+		while (pools.size() > 1 && pools[pools.size() - 2].mean() > pools.back().mean()) {
+			pools[pools.size() - 2].sum += pools.back().sum;
+			pools[pools.size() - 2].n += pools.back().n;
+			pools.pop_back();
+		}
+	}
+	std::vector<float> x;
+	for (auto& p : pools)
+		for (int i = 0; i < p.n; i++)
+			x.push_back((float)p.mean() + c[x.size()]);
+	return x;
+}
+
+// Lays the cards out a row per generation, this creature's alone in its
+// row, working outward: each ancestor wants to be over its children shown
+// (a mother to the left, a father to the right), each descendant under the
+// parent it hangs from (the nearest way it is related; any other way gets a
+// line of its own), brothers and sisters side by side, oldest first; then
+// each row is packed as tight as it goes, so a family of hundreds is only
+// as wide as its widest generation.
 static FamilyLayout layOutFamily(const std::string& self) {
 	FamilyLayout L;
 	auto& cards = L.cards;
 	std::map<std::string, int> index;
-	const float col = CARD_W + CARD_GAP;
-	// a known creature gets one card, however many roles; an unknown parent
-	// gets its own
-	auto add = [&](const std::string& mon, const std::string& role, float want) -> int {
-		if (!mon.empty() && index.count(mon)) {
-			FamilyCard& c = cards[index[mon]];
-			c.roles.push_back(role);
-			c.want = (c.want * (c.roles.size() - 1) + want) / c.roles.size(); // between its places
-			return index[mon];
-		}
+	auto addCard = [&](const std::string& mon) {
 		FamilyCard c;
-		c.mon = recordOf(mon) ? mon : "";
-		c.roles = {role};
-		c.want = want;
+		c.mon = mon;
 		cards.push_back(c);
-		if (!c.mon.empty())
+		if (!mon.empty())
 			index[mon] = (int)cards.size() - 1;
 		return (int)cards.size() - 1;
 	};
-	std::vector<std::pair<int, int>> unknownOf; // an unknown parent's card, the child's
-	auto parentsOf = [](const std::string& mon) -> std::pair<std::string, std::string> {
-		monikerData* r = recordOf(mon);
-		auto known = [](const std::string& p) { return recordOf(p) ? p : std::string(); };
-		return r ? std::make_pair(known(r->mother), known(r->father)) : std::make_pair(std::string(), std::string());
+	// every creature's children, oldest first
+	std::map<std::string, std::vector<std::string>> kidsOf;
+	for (auto& [mon, r] : world.history->all()) {
+		if (!r.mother.empty() && r.mother != mon)
+			kidsOf[r.mother].push_back(mon);
+		if (!r.father.empty() && r.father != r.mother && r.father != mon)
+			kidsOf[r.father].push_back(mon);
+	}
+	for (auto& [p, ks] : kidsOf)
+		std::stable_sort(ks.begin(), ks.end(), [](auto& x, auto& y) { return recordOf(x)->borntick < recordOf(y)->borntick; });
+	// its known parents, mother first (a sole parent once)
+	auto parentsOf = [](const std::string& mon) {
+		std::vector<std::string> v;
+		if (monikerData* r = recordOf(mon)) {
+			if (r->mother != mon && recordOf(r->mother))
+				v.push_back(r->mother);
+			if (r->father != mon && r->father != r->mother && recordOf(r->father))
+				v.push_back(r->father);
+		}
+		return v;
 	};
-	int me = add(self, "This creature", 2.0f);
-	cards[me].self = true;
-	// parents and grandparents; when only one of a pair is known, the other
-	// shows as unknown
-	auto [mother, father] = parentsOf(self);
-	auto addPair = [&](const std::string& mo, const std::string& fa, const char* mrole, const char* frole, float mw, float fw, int child) {
-		if (mo.empty() && fa.empty())
-			return;
-		int a = add(mo, mrole, mw), b = add(fa, frole, fw);
-		if (cards[a].mon.empty())
-			unknownOf.push_back({a, child});
-		if (cards[b].mon.empty())
-			unknownOf.push_back({b, child});
+	auto childrenOf = [&](const std::string& mon) -> const std::vector<std::string>& {
+		static const std::vector<std::string> none;
+		auto it = kidsOf.find(mon);
+		return it == kidsOf.end() ? none : it->second;
 	};
-	// one parent only (owner, 2026-11-27): a creature changed by the
-	// Metamorph Device shows its former self, a clone the one it was copied
-	// from, as a single card above it, that one's parents above that
-	monikerData* selfRec = recordOf(self);
-	if (!mother.empty() && mother == father) {
-		const bool changed = selfRec && selfRec->metamorph;
-		int p = add(mother, changed ? "Former self" : "Sole parent", 2.0f);
-		auto [pm, pf] = parentsOf(mother);
-		if (pm == pf && !pm.empty())
-			add(pm, changed ? "Former self's sole parent" : "Parent's sole parent", 2.0f);
-		else
-			addPair(pm, pf, changed ? "Former self's mother" : "Parent's mother", changed ? "Former self's father" : "Parent's father", 1.5f, 2.5f, p);
-	} else {
-		addPair(mother, father, "Mother", "Father", 1.0f, 3.0f, me);
-		if (!mother.empty()) {
-			auto [mm, mf] = parentsOf(mother);
-			addPair(mm, mf, "Mother's mother", "Mother's father", 0.5f, 1.5f, index[mother]);
+	// everyone reachable through a creature, up or down (to count a folded
+	// branch)
+	auto reach = [&](const std::string& from, bool upward) {
+		std::set<std::string> seen;
+		std::vector<std::string> todo = {from};
+		while (!todo.empty()) {
+			std::string x = todo.back();
+			todo.pop_back();
+			for (auto& y : upward ? parentsOf(x) : childrenOf(x))
+				if (y != from && seen.insert(y).second)
+					todo.push_back(y);
 		}
-		if (!father.empty()) {
-			auto [fm, ff] = parentsOf(father);
-			addPair(fm, ff, "Father's mother", "Father's father", 2.5f, 3.5f, index[father]);
-		}
-	}
-	// children, oldest first
-	std::vector<std::string> children;
-	for (auto& [mon, r] : world.history->all())
-		if (!mon.empty() && mon != self && (r.mother == self || r.father == self))
-			children.push_back(mon);
-	std::sort(children.begin(), children.end(), [](auto& x, auto& y) { return recordOf(x)->borntick < recordOf(y)->borntick; });
-	for (auto& ch : children) {
-		monikerData* cr = recordOf(ch);
-		int f = femaleOf(cr);
-		// (the creature this one became in the Metamorph Device)
-		if (cr->metamorph && cr->mother == self)
-			add(ch, "Later self", 2.0f);
-		else
-			add(ch, f == 1 ? "Daughter" : f == 0 ? "Son" : "Child", 2.0f);
-	}
-	for (auto& ch : children) { // a child of a child here is also a grandchild
-		monikerData* r = recordOf(ch);
-		if (std::find(children.begin(), children.end(), r->mother) != children.end() || std::find(children.begin(), children.end(), r->father) != children.end()) {
-			int f = femaleOf(r);
-			cards[index[ch]].roles.push_back(f == 1 ? "Granddaughter" : f == 0 ? "Grandson" : "Grandchild");
-		}
-	}
+		return seen;
+	};
 
-	// the lines: every parent shown to every child shown
-	for (size_t i = 0; i < cards.size(); i++) {
-		monikerData* r = recordOf(cards[i].mon);
-		if (!r)
+	// ancestors, breadth first; upKids: each one's children among them
+	std::vector<std::string> upOrder = {self};
+	std::set<std::string> upSet = {self};
+	std::map<std::string, std::vector<std::string>> upKids;
+	for (size_t i = 0; i < upOrder.size(); i++) {
+		const std::string x = upOrder[i];
+		if (s_hideUp.count(x))
 			continue;
-		for (auto& p : {r->mother, r->father})
-			if (!p.empty() && p != cards[i].mon && index.count(p) && !(&p == &r->father && r->father == r->mother)) // (one line from a sole parent)
-				L.edges.push_back({index[p], (int)i});
-	}
-	for (auto& [u, child] : unknownOf)
-		L.edges.push_back({u, child});
-
-	// generations: an ancestor sits just above its lowest child shown, a
-	// descendant just below its lowest parent shown
-	std::set<int> below; // this creature's descendants
-	for (auto& ch : children)
-		below.insert(index[ch]);
-	const int none = INT_MIN;
-	std::vector<int> gen(cards.size(), none);
-	gen[me] = 0;
-	for (size_t pass = 0; pass <= cards.size(); pass++)
-		for (auto& [p, c] : L.edges) {
-			if (gen[c] != none && !below.count(c) && !below.count(p))
-				gen[p] = std::max(gen[p] == none ? INT_MIN + 1 : gen[p], gen[c] + 1);
-			if (gen[p] != none && below.count(c))
-				gen[c] = gen[c] == none ? gen[p] - 1 : std::min(gen[c], gen[p] - 1);
+		for (auto& p : parentsOf(x)) {
+			upKids[p].push_back(x);
+			if (upSet.insert(p).second)
+				upOrder.push_back(p);
 		}
-	for (size_t i = 0; i < cards.size(); i++)
-		cards[i].gen = gen[i] == none ? 0 : gen[i];
+	}
+	// generations: an ancestor sits a row above its highest child shown
+	std::map<std::string, int> upGen;
+	std::function<int(const std::string&)> genUp = [&](const std::string& a) -> int {
+		if (auto it = upGen.find(a); it != upGen.end())
+			return it->second;
+		upGen[a] = 0; // (a loop in damaged records ends here)
+		int g = 0;
+		for (auto& k : upKids[a])
+			g = std::max(g, genUp(k) + 1);
+		return upGen[a] = g;
+	};
+	// descendants, the same way down (none that is also an ancestor, which
+	// only damaged records could give)
+	std::vector<std::string> downOrder = {self};
+	std::set<std::string> downSet = {self};
+	std::map<std::string, std::vector<std::string>> downParents;
+	for (size_t i = 0; i < downOrder.size(); i++) {
+		const std::string x = downOrder[i];
+		if (s_hideDown.count(x))
+			continue;
+		for (auto& ch : childrenOf(x)) {
+			if (upSet.count(ch))
+				continue;
+			downParents[ch].push_back(x);
+			if (downSet.insert(ch).second)
+				downOrder.push_back(ch);
+		}
+	}
+	std::map<std::string, int> downGen;
+	std::function<int(const std::string&)> genDown = [&](const std::string& d) -> int {
+		if (auto it = downGen.find(d); it != downGen.end())
+			return it->second;
+		downGen[d] = 0;
+		int g = 0;
+		for (auto& p : downParents[d])
+			g = std::max(g, genDown(p) + 1);
+		return downGen[d] = g;
+	};
 
-	// rows, top first; this creature's own children go four to a row
+	// the cards: this creature, its ancestors nearest first, its descendants
+	const int me = addCard(self);
+	cards[me].self = true;
+	L.self = me;
+	std::vector<std::string> ups(upOrder.begin() + 1, upOrder.end());
+	std::stable_sort(ups.begin(), ups.end(), [&](auto& a, auto& b) { return genUp(a) < genUp(b); });
+	// each hangs from the first of its children a row below it
+	std::map<std::string, std::string> upHang;
+	for (auto& a : ups)
+		for (auto& k : upKids[a])
+			if (genUp(k) == genUp(a) - 1 && (k == self || upHang.count(k))) {
+				upHang[a] = k;
+				break;
+			}
+	for (auto& a : ups)
+		if (upHang.count(a))
+			cards[addCard(a)].gen = genUp(a);
+	std::vector<std::string> downs(downOrder.begin() + 1, downOrder.end());
+	std::stable_sort(downs.begin(), downs.end(), [&](auto& a, auto& b) { return genDown(a) < genDown(b); });
+	std::map<std::string, std::string> downHang; // from the first of its parents a row above
+	for (auto& d : downs)
+		for (auto& p : downParents[d])
+			if (genDown(p) == genDown(d) - 1 && (p == self || downHang.count(p))) {
+				downHang[d] = p;
+				break;
+			}
+	for (auto& d : downs)
+		if (downHang.count(d))
+			cards[addCard(d)].gen = -genDown(d);
+
+	// how each is related, from the ways its children (up) or parents
+	// (down) are
+	std::map<std::string, std::set<std::array<int, 3>>> upWays;
+	upWays[self].insert({0, 0, -1});
+	for (auto& a : ups) {
+		if (!index.count(a))
+			continue;
+		for (auto& x : upKids[a]) {
+			monikerData* xr = recordOf(x);
+			if (!xr || !upWays.count(x))
+				continue;
+			const bool sole = xr->mother == xr->father;
+			const int last = sole ? 2 : a == xr->mother ? 1 : 0;
+			for (auto& w : upWays[x]) {
+				const int side = w[0] > 0 ? w[1] : sole ? (xr->metamorph ? 4 : 3) : last == 1 ? 1 : 2;
+				upWays[a].insert({w[0] + 1, side, last});
+			}
+		}
+		cards[index[a]].roles = ancestorRoles(upWays[a]);
+		capRoles(cards[index[a]]);
+	}
+	std::map<std::string, std::set<int>> downWays;
+	downWays[self] = {0};
+	for (auto& d : downs) {
+		if (!index.count(d))
+			continue;
+		for (auto& p : downParents[d])
+			if (downWays.count(p))
+				for (int w : downWays[p])
+					downWays[d].insert(w + 1);
+		monikerData* dr = recordOf(d);
+		cards[index[d]].roles = descendantRoles(downWays[d], femaleOf(dr), dr && dr->metamorph && dr->mother == self);
+		capRoles(cards[index[d]]);
+	}
+	cards[me].roles = {"This creature"};
+
+	// an unknown parent (one of a pair not on record) gets a card of its own
+	// above its child
+	struct Unknown {
+		int card, child;
+		bool mother;
+	};
+	std::vector<Unknown> unknownOf;
+	{
+		std::vector<std::string> withParents = {self};
+		for (auto& a : ups)
+			if (index.count(a))
+				withParents.push_back(a);
+		for (auto& x : withParents) {
+			const int xi = index[x];
+			monikerData* xr = recordOf(x);
+			if (s_hideUp.count(x) || !xr || xr->mother == xr->father)
+				continue;
+			const bool hasM = recordOf(xr->mother) != nullptr, hasF = recordOf(xr->father) != nullptr;
+			if (hasM == hasF) // (both known, or neither: none shown)
+				continue;
+			int u = addCard("");
+			cards[u].gen = cards[xi].gen + 1;
+			auto& ways = upWays[x];
+			auto w = ways.empty() ? std::array<int, 3>{0, 0, -1} : *ways.begin();
+			const int last = hasM ? 0 : 1;
+			const int side = w[0] > 0 ? w[1] : last == 1 ? 1 : 2;
+			cards[u].roles = ancestorRoles({std::array<int, 3>{w[0] + 1, side, last}});
+			unknownOf.push_back({u, xi, !hasM});
+		}
+	}
 	int top = 0, bottom = 0;
 	for (auto& c : cards) {
 		top = std::max(top, c.gen);
 		bottom = std::min(bottom, c.gen);
 	}
-	int row = 0;
-	std::vector<std::vector<int>> rows;
-	for (int g = top; g >= bottom; g--) {
-		std::vector<int> in;
-		for (size_t i = 0; i < cards.size(); i++)
-			if (cards[i].gen == g)
-				in.push_back((int)i);
-		if (in.empty())
+	L.up = top;
+	L.down = -bottom;
+	std::vector<float> xs(cards.size(), 0); // in columns
+
+	// above: each ancestor over the children it has shown, mother to the left
+	std::vector<std::vector<std::pair<int, float>>> over(cards.size()); // its children's cards, and its side of them
+	for (size_t i = 0; i < cards.size(); i++) {
+		monikerData* r = recordOf(cards[i].mon);
+		if (!r || cards[i].gen < 0)
 			continue;
-		if (g == -1) { // children: in rows of four, centered
-			for (size_t k = 0; k < in.size(); k += 4) {
-				std::vector<int> part(in.begin() + k, in.begin() + std::min(in.size(), k + 4));
-				for (size_t j = 0; j < part.size(); j++)
-					cards[part[j]].want = 2.0f - (part.size() - 1) / 2.0f + j;
-				rows.push_back(part);
-			}
-			continue;
-		}
-		if (g < -1) // further down: under their parents
-			for (int i : in) {
-				float sum = 0;
-				int n = 0;
-				for (auto& [p, c] : L.edges)
-					if (c == i) {
-						sum += cards[p].want;
-						n++;
-					}
-				if (n)
-					cards[i].want = sum / n;
-			}
-		rows.push_back(in);
+		for (auto& p : parentsOf(cards[i].mon))
+			if (auto pi = index.find(p); pi != index.end() && cards[pi->second].gen > cards[i].gen)
+				over[pi->second].push_back({(int)i, r->mother == r->father ? 0.0f : p == r->mother ? -0.5f : 0.5f});
 	}
-	// place each row: sorted by where its cards want to be, never
-	// overlapping, shifted as little as possible
-	float minX = 0, maxX = 4 * col - CARD_GAP;
-	for (auto& r : rows) {
-		std::sort(r.begin(), r.end(), [&](int a, int b) { return cards[a].want < cards[b].want; });
-		std::vector<float> x(r.size());
-		for (size_t k = 0; k < r.size(); k++) {
-			x[k] = cards[r[k]].want * col - CARD_W / 2;
-			if (k)
-				x[k] = std::max(x[k], x[k - 1] + col);
+	for (auto& u : unknownOf)
+		over[u.card].push_back({u.child, u.mother ? -0.5f : 0.5f});
+	for (int g = 1; g <= top; g++) {
+		std::vector<int> row;
+		std::vector<float> want;
+		for (size_t i = 0; i < cards.size(); i++)
+			if (cards[i].gen == g) {
+				float sum = 0;
+				for (auto& [ch, side] : over[i])
+					sum += xs[ch] + side;
+				row.push_back((int)i);
+				want.push_back(over[i].empty() ? 0 : sum / over[i].size());
+			}
+		std::vector<int> order(row.size());
+		for (size_t i = 0; i < order.size(); i++)
+			order[i] = (int)i;
+		std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return want[a] < want[b]; });
+		std::vector<float> w, wd;
+		for (int o : order) {
+			w.push_back(want[o]);
+			wd.push_back(1);
 		}
-		float shift = 0;
-		for (size_t k = 0; k < r.size(); k++)
-			shift += (cards[r[k]].want * col - CARD_W / 2) - x[k];
-		shift /= r.size();
-		for (size_t k = 0; k < r.size(); k++) {
-			cards[r[k]].at.x = x[k] + shift;
-			minX = std::min(minX, cards[r[k]].at.x);
-			maxX = std::max(maxX, cards[r[k]].at.x + CARD_W);
+		std::vector<float> x = packRow(w, wd);
+		for (size_t i = 0; i < order.size(); i++)
+			xs[row[order[i]]] = x[i];
+	}
+
+	// below: each one's children side by side under it, oldest first; those
+	// with none of their own shown go in a block, a few abreast, when there
+	// are more than four (as the tree's first rows of children went four to
+	// a row), rather than in one row as wide as all of them
+	std::set<std::string> hasKidsShown;
+	for (auto& d : downs)
+		if (index.count(d))
+			for (auto& p : downParents[d])
+				hasKidsShown.insert(p);
+	std::map<int, std::vector<int>> under; // a parent's card: the children hanging from it
+	for (auto& d : downs)
+		if (index.count(d))
+			under[index[downHang[d]]].push_back(index[d]);
+	struct Item {
+		std::vector<int> cards; // one, or a block's
+		int cols = 1;
+		float want = 0;
+		float width() const { return (float)std::min((int)cards.size(), cols); }
+	};
+	for (int g = -1; g >= bottom; g--) {
+		std::vector<int> parents; // the row above's, left to right
+		for (auto& [pi, ks] : under)
+			if (cards[pi].gen == g + 1)
+				parents.push_back(pi);
+		std::stable_sort(parents.begin(), parents.end(), [&](int a, int b) { return xs[a] < xs[b]; });
+		std::vector<Item> items;
+		for (int pi : parents) {
+			auto ks = under[pi];
+			std::stable_sort(ks.begin(), ks.end(), [&](int a, int b) { return recordOf(cards[a].mon)->borntick < recordOf(cards[b].mon)->borntick; });
+			std::vector<Item> mine;
+			Item block;
+			for (int k : ks) {
+				if (hasKidsShown.count(cards[k].mon))
+					mine.push_back({{k}});
+				else
+					block.cards.push_back(k);
+			}
+			if (block.cards.size() > 4) {
+				block.cols = std::clamp((int)std::ceil(std::sqrt((double)block.cards.size())), 4, 8);
+				mine.push_back(block);
+			} else // a few: in birth order with the rest
+				for (int k : ks)
+					if (!hasKidsShown.count(cards[k].mon)) {
+						auto at = std::find_if(mine.begin(), mine.end(), [&](const Item& it) { return recordOf(cards[it.cards[0]].mon)->borntick > recordOf(cards[k].mon)->borntick; });
+						mine.insert(at, Item{{k}});
+					}
+			float total = 0;
+			for (auto& it : mine)
+				total += it.width();
+			float at = xs[pi] - total / 2;
+			for (auto& it : mine) {
+				it.want = at + it.width() / 2;
+				at += it.width();
+				items.push_back(it);
+			}
 		}
+		std::vector<float> w, wd;
+		for (auto& it : items) {
+			w.push_back(it.want);
+			wd.push_back(it.width());
+		}
+		std::vector<float> x = packRow(w, wd);
+		for (size_t i = 0; i < items.size(); i++) {
+			const Item& it = items[i];
+			const int n = (int)it.cards.size(), wide = (int)it.width();
+			for (int j = 0; j < n; j++) {
+				FamilyCard& c = cards[it.cards[j]];
+				xs[it.cards[j]] = x[i] - wide / 2.0f + (j % it.cols) + 0.5f;
+				if (n > 1) {
+					c.sub = j / it.cols;
+					c.inBlock = true;
+				}
+			}
+		}
+	}
+
+	// rows, top first
+	const float col = CARD_W + CARD_GAP;
+	const int nrows = top - bottom + 1;
+	std::vector<float> rowH(nrows, 0);
+	std::vector<int> rowSubs(nrows, 0);
+	float minX = 0, maxX = CARD_W;
+	for (size_t i = 0; i < cards.size(); i++) {
+		FamilyCard& c = cards[i];
+		c.row = top - c.gen;
+		c.size = cardSize(c);
+		c.at.x = xs[i] * col - CARD_W / 2;
+		rowH[c.row] = std::max(rowH[c.row], c.size.y);
+		rowSubs[c.row] = std::max(rowSubs[c.row], c.sub);
+		minX = std::min(minX, c.at.x);
+		maxX = std::max(maxX, c.at.x + CARD_W);
 	}
 	float y = 0;
-	for (auto& r : rows) {
-		float h = 0;
-		for (int i : r) {
-			cards[i].row = row;
-			cards[i].size = cardSize(cards[i]);
-			cards[i].at.x -= minX;
-			cards[i].at.y = y;
-			h = std::max(h, cards[i].size.y);
-		}
+	for (int r = 0; r < nrows; r++) {
 		L.rowTop.push_back(y);
-		L.rowBottom.push_back(y + h);
-		y += h + ROW_GAP;
-		row++;
+		y += rowH[r] + rowSubs[r] * (rowH[r] + SUB_GAP);
+		L.rowBottom.push_back(y);
+		y += ROW_GAP;
+	}
+	for (auto& c : cards) {
+		c.at.x -= minX;
+		c.at.y = L.rowTop[c.row] + c.sub * (rowH[c.row] + SUB_GAP);
+		monikerData* m = recordOf(c.mon);
+		c.died = m && m->died;
+		if (m && c.gen >= 0) {
+			c.canUp = !parentsOf(c.mon).empty();
+			c.hidUp = c.canUp && s_hideUp.count(c.mon);
+		}
+		if (m && c.gen <= 0) {
+			c.canDown = !childrenOf(c.mon).empty();
+			c.hidDown = c.canDown && s_hideDown.count(c.mon);
+		}
+		if (c.hidUp)
+			for (auto& a : reach(c.mon, true))
+				c.hiddenUp += !index.count(a);
+		if (c.hidDown)
+			for (auto& d : reach(c.mon, false))
+				c.hiddenDown += !index.count(d);
+		if (m && !c.self)
+			(c.gen > 0 ? L.ancestors : L.descendants)++;
 	}
 	L.width = maxX - minX;
 	L.height = y - ROW_GAP;
-	return L;
-}
 
-// a line from a parent's card down to a child's, going around any cards in
-// the rows between
-static void familyLine(const FamilyLayout& L, const FamilyCard& p, const FamilyCard& c, ImVec2 o, float k) {
-	ImDrawList* dl = ImGui::GetWindowDrawList();
-	const ImU32 col = IM_COL32(170, 150, 110, 255);
-	float ax = p.mid(), bx = c.mid();
-	float below = (L.rowBottom[p.row] + L.rowTop[p.row + 1]) / 2; // the gap under the parent's row
-	float above = (L.rowBottom[c.row - 1] + L.rowTop[c.row]) / 2; // the gap over the child's
-	auto clear = [&](float x) {
-		for (auto& k : L.cards)
-			if (k.row > p.row && k.row < c.row && x > k.at.x - 6 && x < k.at.x + k.size.x + 6)
+	// the lines: every parent shown to every child shown; the one each hangs
+	// from is the tree's own, any other a second way they are related
+	std::vector<std::vector<std::pair<float, float>>> rowSpans(nrows); // the cards across each row
+	for (auto& c : cards)
+		rowSpans[c.row].push_back({c.at.x, c.at.x + c.size.x});
+	for (auto& r : rowSpans) {
+		std::sort(r.begin(), r.end());
+		r.erase(std::unique(r.begin(), r.end()), r.end());
+	}
+	auto clear = [&](float x, int r0, int r1) { // no card across x in rows r0-r1
+		for (int r = r0; r <= r1; r++) {
+			auto& sp = rowSpans[r];
+			auto it = std::lower_bound(sp.begin(), sp.end(), x - 6, [](const std::pair<float, float>& s, float v) { return s.second < v; });
+			if (it != sp.end() && it->first < x + 6)
 				return false;
+		}
 		return true;
 	};
-	std::vector<ImVec2> pts = {ImVec2(ax, p.at.y + p.size.y)};
-	if (clear(ax)) {
-		pts.push_back(ImVec2(ax, above));
-	} else if (clear(bx)) {
-		pts.push_back(ImVec2(ax, below));
-		pts.push_back(ImVec2(bx, below));
-	} else { // a lane between cards, nearest the middle
-		float best = 0, bestd = 1e9f, want = (ax + bx) / 2;
-		std::vector<float> lanes = {-CARD_GAP / 2, L.width + CARD_GAP / 2};
-		for (auto& k : L.cards) {
-			lanes.push_back(k.at.x - CARD_GAP / 2);
-			lanes.push_back(k.at.x + k.size.x + CARD_GAP / 2);
+	// each card's track: its place in its row, in turn
+	const int TRACKS = 4;
+	std::vector<int> track_(cards.size(), 0);
+	{
+		std::vector<int> byX(cards.size());
+		for (size_t i = 0; i < byX.size(); i++)
+			byX[i] = (int)i;
+		std::stable_sort(byX.begin(), byX.end(), [&](int a, int b) { return cards[a].row != cards[b].row ? cards[a].row < cards[b].row : cards[a].at.x < cards[b].at.x; });
+		for (size_t i = 0, n = 0; i < byX.size(); i++, n++) {
+			if (i && cards[byX[i]].row != cards[byX[i - 1]].row)
+				n = 0;
+			track_[byX[i]] = (int)(n % TRACKS);
 		}
-		for (float x : lanes)
-			if (clear(x) && std::abs(x - want) < bestd) {
-				best = x;
-				bestd = std::abs(x - want);
-			}
-		pts.push_back(ImVec2(ax, below));
-		pts.push_back(ImVec2(best, below));
-		pts.push_back(ImVec2(best, above));
 	}
-	pts.push_back(ImVec2(bx, pts.back().y));
-	pts.push_back(ImVec2(bx, c.at.y));
-	for (auto& q : pts)
-		q = o + sc(q, k);
-	dl->AddPolyline(pts.data(), (int)pts.size(), col, 0, std::max(1.0f, 2 * k));
+	auto route = [&](int pi, int ci, bool tree) {
+		const FamilyCard& p = cards[pi];
+		const FamilyCard& c = cards[ci];
+		if (c.row <= p.row)
+			return;
+		FamilyLine ln;
+		ln.p = pi;
+		ln.c = ci;
+		ln.tree = tree;
+		const float ax = p.mid();
+		// across the gaps between rows on the parent's own track (one of
+		// several), so the lines from neighbours run apart and each
+		// parent's read as one
+		auto track = [&](int r) { return L.rowBottom[r] + (L.rowTop[r + 1] - L.rowBottom[r]) * (1 + track_[pi]) / (TRACKS + 1); };
+		const float below = track(p.row); // the gap under the parent's row
+		const float above = track(c.row - 1); // the gap over the child's
+		// into a block: down the gap at its column's left, then across
+		const float bx = c.inBlock ? c.at.x - CARD_GAP / 2 : c.mid();
+		auto& pts = ln.pts;
+		pts.push_back(ImVec2(ax, p.at.y + p.size.y));
+		if (c.row == p.row + 1 || clear(ax, p.row + 1, c.row - 1)) {
+			pts.push_back(ImVec2(ax, above));
+		} else if (clear(bx, p.row + 1, c.row - 1)) {
+			pts.push_back(ImVec2(ax, below));
+			pts.push_back(ImVec2(bx, below));
+		} else { // a lane between the cards of the rows between, nearest the middle
+			const float want = (ax + bx) / 2;
+			std::vector<float> lanes = {-CARD_GAP / 2, L.width + CARD_GAP / 2};
+			for (int r = p.row + 1; r < c.row; r++)
+				for (auto& s : rowSpans[r]) {
+					lanes.push_back(s.first - CARD_GAP / 2);
+					lanes.push_back(s.second + CARD_GAP / 2);
+				}
+			std::sort(lanes.begin(), lanes.end(), [&](float a, float b) { return std::abs(a - want) < std::abs(b - want); });
+			float best = lanes.back();
+			for (float x : lanes)
+				if (clear(x, p.row + 1, c.row - 1)) {
+					best = x;
+					break;
+				}
+			pts.push_back(ImVec2(ax, below));
+			pts.push_back(ImVec2(best, below));
+			pts.push_back(ImVec2(best, above));
+		}
+		pts.push_back(ImVec2(bx, pts.back().y));
+		if (c.inBlock) {
+			const float cy = c.at.y + c.size.y / 2;
+			pts.push_back(ImVec2(bx, cy));
+			pts.push_back(ImVec2(c.at.x, cy));
+		} else
+			pts.push_back(ImVec2(bx, c.at.y));
+		ln.lo = ln.hi = pts[0];
+		for (auto& q : pts) {
+			ln.lo = ImVec2(std::min(ln.lo.x, q.x), std::min(ln.lo.y, q.y));
+			ln.hi = ImVec2(std::max(ln.hi.x, q.x), std::max(ln.hi.y, q.y));
+		}
+		L.lines.push_back(std::move(ln));
+	};
+	for (size_t i = 0; i < cards.size(); i++) {
+		const std::string& ch = cards[i].mon;
+		if (ch.empty())
+			continue;
+		for (auto& p : parentsOf(ch)) {
+			auto pi = index.find(p);
+			if (pi == index.end())
+				continue;
+			const bool tree = cards[i].gen >= 0 ? upHang.count(p) && upHang[p] == ch : downHang.count(ch) && downHang[ch] == p;
+			route(pi->second, (int)i, tree);
+		}
+	}
+	for (auto& u : unknownOf)
+		route(u.card, u.child, true);
+	return L;
 }
 
 // the zoomed-in photo over the tree: it grows out of the thumbnail; arrows
@@ -1669,7 +2136,47 @@ static void FamilyPage() {
 	if (!m)
 		return;
 	std::string self = m->getName();
-	FamilyLayout L = layOutFamily(self);
+	// the layout, kept until the lineage changes, a branch is folded or
+	// opened, someone in the tree dies, or another creature's tree is shown
+	// (a big family takes a moment to lay out; drawing it is quick)
+	static FamilyLayout L;
+	static std::string s_laidOut, s_subject, s_centreOn;
+	static unsigned int s_laidLineage = 0, s_laidHide = 0;
+	static const historyManager* s_laidHistory = nullptr;
+	static int s_centreFrames = 0;
+	if (self != s_subject) { // another creature's tree: all of it, centred on them
+		s_subject = self;
+		s_hideUp.clear();
+		s_hideDown.clear();
+		s_hideVersion++;
+		s_centreOn = self;
+		s_centreFrames = 3;
+	}
+	bool fresh = self == s_laidOut && s_laidLineage == historyManager::lineageGeneration && s_laidHide == s_hideVersion && s_laidHistory == world.history.get();
+	if (fresh)
+		for (auto& c : L.cards)
+			if (monikerData* r = recordOf(c.mon); r && r->died != c.died) {
+				fresh = false;
+				break;
+			}
+	// developer aid: OPENC2E_TEST_TREE_TIMING prints how long laying out and
+	// drawing take
+	static const bool timing = devenv("OPENC2E_TEST_TREE_TIMING") != nullptr;
+	if (!fresh) {
+		auto t0 = std::chrono::steady_clock::now();
+		L = layOutFamily(self);
+		if (timing)
+			fmt::print("* Family tree of {}: {} cards, {} lines, laid out in {:.1f} ms\n", self, L.cards.size(), L.lines.size(),
+				std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+		s_laidOut = self;
+		s_laidLineage = historyManager::lineageGeneration;
+		s_laidHide = s_hideVersion;
+		s_laidHistory = world.history.get();
+		if (L.up >= 10)
+			Achievements::note("deep_roots", self);
+		if (L.ancestors + L.descendants >= 100)
+			Achievements::note("family_reunion", self);
+	}
 	// developer aid: OPENC2E_TEST_ALBUM=1 zooms in on this creature's photo
 	static bool testAlbum = devenv("OPENC2E_TEST_ALBUM") != nullptr;
 	if (testAlbum && !m->photos.empty()) {
@@ -1677,28 +2184,60 @@ static void FamilyPage() {
 		zoomTo(self, (int)m->photos.size() - 1, ImVec2(), ImVec2());
 		s_zoomStart = -10; // already grown
 	}
-	// developer aid: OPENC2E_TEST_TREE_ZOOM=60 starts the tree at 60%
-	static bool zoomEnv = true;
+	// developer aids: OPENC2E_TEST_TREE_ZOOM=60 starts the tree at 60% ("fit":
+	// all of it in view); OPENC2E_TEST_TREE_FOLD="up:MONIKER,down:MONIKER"
+	// folds those branches
+	static bool zoomEnv = true, fitEnv = false;
 	if (zoomEnv) {
 		zoomEnv = false;
-		if (const char* z = devenv("OPENC2E_TEST_TREE_ZOOM"))
-			s_treeScale = std::clamp(atoi(z) / 100.0f, 0.25f, 2.0f);
+		if (const char* z = devenv("OPENC2E_TEST_TREE_ZOOM")) {
+			fitEnv = std::string(z) == "fit";
+			s_treeScale = std::clamp(atoi(z) / 100.0f, TREE_MIN_ZOOM, TREE_MAX_ZOOM);
+		}
+		if (const char* f = devenv("OPENC2E_TEST_TREE_FOLD")) {
+			std::stringstream ss(f);
+			std::string item;
+			while (std::getline(ss, item, ','))
+				if (item.rfind("up:", 0) == 0)
+					s_hideUp.insert(item.substr(3));
+				else if (item.rfind("down:", 0) == 0)
+					s_hideDown.insert(item.substr(5));
+			s_hideVersion++;
+			L = layOutFamily(self);
+		}
 	}
 	if (!s_zoom.empty() && !recordOf(s_zoom))
 		s_zoom.clear();
 	bool zoomed = !s_zoom.empty();
-	bool parents = false;
-	for (auto& c : L.cards)
-		if (c.gen > 0)
-			parents = true;
-	bool children = false;
-	for (auto& c : L.cards)
-		if (c.gen < 0)
-			children = true;
+	const FamilyCard& me = L.cards[L.self];
+	const bool parents = L.up > 0 || me.hidUp;
+	const bool children = L.down > 0 || me.hidDown;
 	bool engineered = false;
 	for (auto& e : m->events)
 		if (e.eventno == 2)
 			engineered = true;
+
+	// how far it reaches, and the branches folded away
+	if (L.up > 0 || L.down > 0 || !s_hideUp.empty() || !s_hideDown.empty()) {
+		auto gens = [](int n) { return fmt::format("{} generation{}", n, n == 1 ? "" : "s"); };
+		std::string reach;
+		if (L.up > 0)
+			reach = fmt::format("{} ancestor{} over {} back", L.ancestors, L.ancestors == 1 ? "" : "s", gens(L.up));
+		if (L.down > 0)
+			reach += fmt::format("{}{} descendant{} over {} down", reach.empty() ? "" : "; ", L.descendants, L.descendants == 1 ? "" : "s", gens(L.down));
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextDisabled("%s", capital(reach).c_str());
+		if (!s_hideUp.empty() || !s_hideDown.empty()) {
+			ImGui::SameLine();
+			if (ImGui::SmallButton("Show every branch")) {
+				s_hideUp.clear();
+				s_hideDown.clear();
+				s_hideVersion++;
+			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Open the branches hidden with the small - buttons");
+		}
+	}
 
 	// the view: as big as the tree at 100% up to what the screen allows,
 	// then scrollbars; the zoom changes what is in it, not its size (and a
@@ -1711,10 +2250,16 @@ static void FamilyPage() {
 	float viewH = std::min(height, room);
 	if (zoomed)
 		viewH = std::max(viewH, std::min(room, 470.0f));
+	auto fitScale = [&] { return std::clamp(std::floor(std::min(viewW / L.width, viewH / height) * 20) / 20, TREE_MIN_ZOOM, TREE_MAX_ZOOM); };
+	if (fitEnv) {
+		fitEnv = false;
+		s_treeScale = fitScale();
+	}
 	float contentW = std::max(L.width * k, viewW), contentH = height * k;
 	const float bar = ImGui::GetStyle().ScrollbarSize;
 	bool barX = contentW > viewW + 0.5f, barY = contentH > viewH + 0.5f;
 	ImGuiWindowFlags flags = ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_HorizontalScrollbar;
+	auto drawStart = std::chrono::steady_clock::now();
 	ImGui::BeginChild("tree", ImVec2(viewW + (barY ? bar : 0), viewH + (barX ? bar : 0)), false, flags);
 	if (zoomed)
 		ImGui::SetScrollY(s_zoomTreeScroll);
@@ -1729,33 +2274,147 @@ static void FamilyPage() {
 	else
 		ImGui::SetWindowFontScale(k);
 	ImVec2 start = ImGui::GetCursorScreenPos();
-	ImVec2 o = start + ImVec2((contentW - L.width * k) / 2, 0);
+	const float offX = (contentW - L.width * k) / 2;
+	ImVec2 o = start + ImVec2(offX, 0);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	for (auto& [p, c] : L.edges) {
-		const FamilyCard& pc = L.cards[p];
-		const FamilyCard& cc = L.cards[c];
-		if (cc.row <= pc.row)
-			continue;
-		// this creature's children past the first row of them go without
-		// lines, which would only cross the cards above them
-		if (pc.self && cc.gen == -1 && cc.row > pc.row + 1)
-			continue;
-		familyLine(L, pc, cc, o, k);
-	}
-	for (auto& c : L.cards)
-		drawCard(c, o, !zoomed, k);
-	for (auto& c : L.cards)
-		if (c.self) {
-			ImVec2 q = o + sc(c.at, k);
-			if (!parents) {
-				std::string why = engineered ? "No parents: they hatched from an egg the Hatchery or Breeder's Kit laid." : "No parents recorded.";
-				float w = std::min(c.at.x - 16, 240.0f) * k;
-				if (w > 80 * k)
-					dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(q.x - w - 12 * k, q.y + 4 * k), IM_COL32(140, 140, 140, 255), why.c_str(), nullptr, w);
+	// centre a card in the view (a new tree on its creature; a branch
+	// folded or opened, or a card clicked at a far zoom, on that card);
+	// for a few frames, as the scroll range follows the content's size
+	if (s_centreFrames > 0 && !zoomed) {
+		s_centreFrames--;
+		for (auto& c : L.cards)
+			if (!c.mon.empty() && c.mon == s_centreOn) {
+				ImGui::SetScrollX(std::max(0.0f, offX + c.mid() * k - viewW / 2));
+				ImGui::SetScrollY(std::max(0.0f, (c.at.y + c.size.y / 2) * k - viewH / 2));
+				break;
 			}
-			if (!children)
-				dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), q + ImVec2(0, (c.size.y + 8) * k), IM_COL32(140, 140, 140, 255), m->died ? "No children." : "No children yet.");
+	}
+	// only what is in view is drawn: a family of hundreds stays quick
+	const ImVec2 clip0 = ImGui::GetWindowPos() - ImVec2(12, 12), clip1 = ImGui::GetWindowPos() + ImGui::GetWindowSize() + ImVec2(12, 12);
+	auto inView = [&](ImVec2 a, ImVec2 b) { return b.x >= clip0.x && a.x <= clip1.x && b.y >= clip0.y && a.y <= clip1.y; };
+	std::vector<int> shown;
+	for (size_t i = 0; i < L.cards.size(); i++) {
+		ImVec2 a = o + sc(L.cards[i].at, k);
+		if (inView(a, a + sc(L.cards[i].size, k)))
+			shown.push_back((int)i);
+	}
+	// the card under the pointer: its lines stand out (which of a crowd of
+	// lines are its parents' and children's)
+	int hovered = -1;
+	const bool overTree = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+	if (overTree && !zoomed)
+		for (int i : shown) {
+			ImVec2 a = o + sc(L.cards[i].at, k), b = a + sc(L.cards[i].size, k);
+			if (ImGui::IsMouseHoveringRect(a - ImVec2(0, 12 * k), b + ImVec2(0, 12 * k), false))
+				hovered = i;
 		}
+	const float lineW = std::max(1.0f, 2 * k);
+	for (int pass = 0; pass < 3; pass++) // the second ways, the tree's, then the highlighted
+		for (auto& ln : L.lines) {
+			const bool lit = hovered >= 0 && (ln.p == hovered || ln.c == hovered);
+			if ((pass == 2) != lit || (!lit && (pass == 1) != ln.tree))
+				continue;
+			// a second way that spans generations (inbreeding) goes round
+			// the rows between: shown only for the card under the pointer,
+			// as a crowd of them hides the tree (each card says every way)
+			if (!lit && !ln.tree && L.cards[ln.c].row - L.cards[ln.p].row > 1)
+				continue;
+			if (!inView(o + sc(ln.lo, k), o + sc(ln.hi, k)))
+				continue;
+			std::vector<ImVec2> pts(ln.pts.size());
+			for (size_t i = 0; i < pts.size(); i++)
+				pts[i] = o + sc(ln.pts[i], k);
+			ImU32 col = lit ? IM_COL32(255, 215, 130, 255) : ln.tree ? IM_COL32(170, 150, 110, 255) : IM_COL32(125, 112, 88, 190);
+			dl->AddPolyline(pts.data(), (int)pts.size(), col, 0, lit ? std::max(1.5f, 2.5f * k) : ln.tree ? lineW : std::max(1.0f, 1.2f * k));
+		}
+	const bool full = k >= TREE_COMPACT; // whole cards (else names or boxes)
+	bool hoveredCut = false; // (its relation shortened on the card)
+	for (int i : shown)
+		if (drawCard(L.cards[i], o, !zoomed && full, k) && i == hovered)
+			hoveredCut = true;
+	// the small buttons that hide and show a card's branch: above it for its
+	// ancestors, below for its descendants; "-" on the card under the
+	// pointer, "+" and how many are hidden on a folded one
+	if (full && !zoomed)
+		for (int i : shown) {
+			const FamilyCard& c = L.cards[i];
+			for (int upward = 1; upward >= 0; upward--) {
+				if (!(upward ? c.canUp : c.canDown))
+					continue;
+				const bool hid = upward ? c.hidUp : c.hidDown;
+				if (!hid && i != hovered)
+					continue;
+				const int n = upward ? c.hiddenUp : c.hiddenDown;
+				std::string label = hid ? fmt::format("+{}", n) : "-";
+				ImVec2 ts = ImGui::CalcTextSize(label.c_str());
+				float h = std::round(ts.y + 2 * k + 2), w = std::max(h + 4, ts.x + 10 * k);
+				ImVec2 at = o + sc(c.at, k);
+				ImVec2 p0(std::round(at.x + 10 * k), std::round(upward ? at.y - h + 3 * k : at.y + c.size.y * k - 3 * k)), p1 = p0 + ImVec2(w, h);
+				ImGui::SetCursorScreenPos(p0);
+				ImGui::PushID(i);
+				ImGui::PushID(upward);
+				const bool clicked = ImGui::InvisibleButton("fold", ImVec2(w, h));
+				const bool hov = ImGui::IsItemHovered();
+				ImGui::PopID();
+				ImGui::PopID();
+				dl->AddRectFilled(p0, p1, hov ? IM_COL32(78, 70, 52, 255) : IM_COL32(44, 42, 38, 255), h / 2);
+				dl->AddRect(p0, p1, IM_COL32(170, 150, 110, 255), h / 2);
+				dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), p0 + ImVec2(std::round((w - ts.x) / 2), std::round((h - ts.y) / 2)), IM_COL32(235, 220, 180, 255), label.c_str());
+				std::string who = recordOf(c.mon) ? recordName(recordOf(c.mon)) : c.mon;
+				if (hov) {
+					ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+					if (hid)
+						ImGuiUtils::SetTooltip("Show %s's %s (%d more)", who.c_str(), upward ? "ancestors" : "descendants", n);
+					else
+						ImGuiUtils::SetTooltip("Hide %s's %s", who.c_str(), upward ? "ancestors" : "descendants");
+				}
+				if (clicked) {
+					auto& set = upward ? s_hideUp : s_hideDown;
+					if (hid)
+						set.erase(c.mon);
+					else
+						set.insert(c.mon);
+					s_hideVersion++;
+					s_centreOn = c.mon;
+					s_centreFrames = 3;
+				}
+			}
+		}
+	// every way a card is related, when there were too many for it
+	if (full && hovered >= 0 && !zoomed && !ImGui::IsAnyItemHovered() && (hoveredCut || !L.cards[hovered].allRoles.empty())) {
+		const FamilyCard& c = L.cards[hovered];
+		std::string all;
+		for (auto& r : c.allRoles.empty() ? c.roles : c.allRoles)
+			all += (all.empty() ? "" : "\n") + r;
+		ImGuiUtils::SetTooltip("%s", all.c_str());
+	}
+	// zoomed far out: who a card is, on hovering; a click zooms in on it
+	if (!full && hovered >= 0 && !zoomed) {
+		const FamilyCard& c = L.cards[hovered];
+		CardText t = cardText(c);
+		if (recordOf(c.mon)) {
+			std::string tip = fmt::format("{}\n{}\n{}{}{}", t.name, t.role, t.status, t.when.empty() ? "" : ", " + t.when, t.aged.empty() ? "" : "\n" + t.aged);
+			ImGuiUtils::SetTooltip("%s", tip.c_str());
+			ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+				s_treeScale = 1;
+				s_centreOn = c.mon;
+				s_centreFrames = 3;
+			}
+		} else
+			ImGuiUtils::SetTooltip("%s: unknown", t.role.c_str());
+	}
+	if (inView(o + sc(me.at, k) - ImVec2(260 * k, 0), o + sc(me.at + me.size, k) + ImVec2(0, 30 * k))) {
+		ImVec2 q = o + sc(me.at, k);
+		if (!parents) {
+			std::string why = engineered ? "No parents: they hatched from an egg the Hatchery or Breeder's Kit laid." : "No parents recorded.";
+			float w = std::min(me.at.x - 16, 240.0f) * k;
+			if (w > 80 * k)
+				dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(q.x - w - 12 * k, q.y + 4 * k), IM_COL32(140, 140, 140, 255), why.c_str(), nullptr, w);
+		}
+		if (!children)
+			dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), q + ImVec2(0, (me.size.y + 8) * k), IM_COL32(140, 140, 140, 255), m->died ? "No children." : "No children yet.");
+	}
 	ImGui::SetCursorScreenPos(start);
 	ImGui::Dummy(ImVec2(contentW, contentH));
 	if (zoomFont)
@@ -1767,7 +2426,7 @@ static void FamilyPage() {
 		familyZoom(r0, r1);
 	} else {
 		s_zoomTreeScroll = ImGui::GetScrollY();
-		bool over = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+		bool over = overTree;
 		// Ctrl and the wheel zoom, keeping the spot under the pointer in place,
 		// in small steps (7% a notch; a trackpad's pinch-scroll by its own
 		// amount); the wheel alone, or two fingers on a trackpad, move the
@@ -1780,7 +2439,7 @@ static void FamilyPage() {
 			ImGui::SetScrollY(ImGui::GetScrollY() - io.MouseWheel * speed);
 		}
 		if (over && io.KeyCtrl && io.MouseWheel != 0) {
-			float nk = std::clamp(std::round(k * std::pow(1.07f, io.MouseWheel) * 100) / 100, 0.25f, 2.0f);
+			float nk = std::clamp(std::round(k * std::pow(1.07f, io.MouseWheel) * 100) / 100, TREE_MIN_ZOOM, TREE_MAX_ZOOM);
 			if (nk != k) {
 				ImVec2 view0 = ImGui::GetWindowPos() + ImGui::GetStyle().WindowPadding;
 				ImVec2 mouse = io.MousePos - view0;
@@ -1806,22 +2465,32 @@ static void FamilyPage() {
 		}
 	}
 	ImGui::EndChild();
+	if (static int frames = 0; timing && ++frames % 120 == 0)
+		fmt::print("* Family tree drawn in {:.2f} ms at {:.0f}% ({} cards in view)\n",
+			std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - drawStart).count(), k * 100, shown.size());
 	// a hint, and the zoom as a percentage on the right
 	ImGui::TextDisabled(zoomed ? "Arrows or thumbnails: other photos. Back, Esc, or a click outside: the tree."
-							   : "Click a photo to see it big. Ctrl+wheel: zoom. Wheel: move.");
+					   : full  ? "Click a photo to see it big. Ctrl+wheel: zoom. Wheel: move."
+							   : "Click a card to zoom in on it. Ctrl+wheel: zoom. Wheel: move.");
 	if (!zoomed) {
 		const float sliderW = 150;
-		ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - sliderW - 50));
-		if (ImGui::SmallButton("Fit")) { // the whole tree in view
-			float fit = std::min(viewW / L.width, viewH / height);
-			s_treeScale = std::clamp(std::floor(fit * 20) / 20, 0.25f, 2.0f);
+		const float buttonsW = ImGui::CalcTextSize("Centre").x + ImGui::CalcTextSize("Fit").x + ImGui::GetStyle().FramePadding.x * 4 + ImGui::GetStyle().ItemSpacing.x * 2;
+		ImGui::SameLine(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowContentRegionMax().x - sliderW - buttonsW - 8));
+		if (ImGui::SmallButton("Centre")) {
+			s_centreOn = self;
+			s_centreFrames = 3;
 		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Bring %s back to the middle of the view", recordName(m).c_str());
+		ImGui::SameLine();
+		if (ImGui::SmallButton("Fit")) // the whole tree in view
+			s_treeScale = fitScale();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Zoom so the whole tree fits");
 		ImGui::SameLine();
 		int pct = (int)std::lround(s_treeScale * 100);
 		ImGui::SetNextItemWidth(sliderW);
-		if (ImGui::SliderInt("##treezoom", &pct, 25, 200, "%d%%"))
+		if (ImGui::SliderInt("##treezoom", &pct, (int)std::lround(TREE_MIN_ZOOM * 100), (int)std::lround(TREE_MAX_ZOOM * 100), "%d%%"))
 			s_treeScale = pct / 100.0f;
 	}
 }

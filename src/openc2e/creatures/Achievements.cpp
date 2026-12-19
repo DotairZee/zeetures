@@ -125,6 +125,9 @@ const std::vector<Def>& table() {
 		{"lab_wakes", KITS, "The Lab Wakes", "Unlock the Cryolab.", "", false, NO, 1, 4},
 		{"cold_feet", KITS, "Cold Feet", "Freeze a creature in the cryo cabinet and thaw them.", "", false, NO, 1, 3},
 		{"hand_me_down", KITS, "Hand-Me-Down", "A Cryolab change passes down to a creature's young.", "", false, NO, 1, 4},
+		// (owner, 2026-12-18: family trees that show every generation; OwnersKit.cpp FamilyPage)
+		{"deep_roots", KITS, "Deep Roots", "Open a family tree in the Owner's Kit that reaches ten generations back.", "", false, NO, 1, 3},
+		{"family_reunion", KITS, "Family Reunion", "Open a family tree in the Owner's Kit with a hundred relatives in it.", "", false, NO, 1, 2},
 		// (owner, 2026-12-17: recessive traits; Experiments::hatched)
 		{"skipped_generation", KITS, "Skipped a Generation", "A baby hatches showing a recessive trait that neither parent shows.", "", false, NO, 1, 4},
 		// colour morphs (Heredity.h; owner, 2026-12-17)

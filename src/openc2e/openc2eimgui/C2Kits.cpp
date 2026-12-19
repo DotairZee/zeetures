@@ -368,6 +368,15 @@ static void OpenTestKits() {
 				break;
 			}
 		}
+	// OPENC2E_TEST_SELECT=moniker:XXXX: that creature
+	if (const char* sel = devenv("OPENC2E_TEST_SELECT"); sel && std::string(sel).rfind("moniker:", 0) == 0 && world.history)
+		for (auto& a : world.agents) {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+			if (ca && world.history->findMoniker(ca->getCreature()->getGenome()) == std::string(sel).substr(8)) {
+				world.selectedcreature = a;
+				break;
+			}
+		}
 	for (int pass = 0; pass < 2 && !world.selectedcreature; pass++) // a norn, or else any creature
 		for (auto& a : world.agents)
 			if (a && dynamic_cast<CreatureAgent*>(a.get()) && (pass == 1 || a->genus == 1)) {
@@ -385,6 +394,10 @@ static void OpenTestKits() {
 			if (devenv("OPENC2E_KITS_MINIMIZED"))
 				s_state[k.id].minimized = true;
 		}
+	// OPENC2E_TEST_FAMILY_OF=XXXX: the Owner's Kit's family tree of that
+	// creature, living or dead (as the Graveyard Kit's button opens it)
+	if (const char* fam = devenv("OPENC2E_TEST_FAMILY_OF"); fam && world.history && world.history->hasMoniker(fam))
+		OpenFamilyOf(fam);
 }
 
 static std::string s_want_page; // a page to turn to (OpenC2KitAt)
