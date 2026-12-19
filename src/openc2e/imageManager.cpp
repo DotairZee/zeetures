@@ -20,8 +20,10 @@
 #include "imageManager.h"
 #include "common/devenv.h"
 
+#include "creatures/BreedSlots.h"
 #include "madeart/MadeArt.h"
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <tuple>
 
@@ -172,6 +174,14 @@ std::shared_ptr<creaturesImage> imageManager::getBackground(const std::string& n
 std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, bool quietIfMissing) {
 	if (name.empty())
 		return std::shared_ptr<creaturesImage>(); // empty sprites definitely don't exist
+
+	// breed files changed (a breed installed, removed or moved): body-part
+	// pictures are read again, so a creature hatched in a slot another
+	// breed left wears the new breed's, not the old one a living creature
+	// still holds (those keep theirs)
+	if (breedFilesChangedSince(breedFilesSeen))
+		for (auto it = images.begin(); it != images.end();)
+			it = isBreedFileStem(it->first) ? images.erase(it) : std::next(it);
 
 	// step one: see if the image is already in the gallery
 	std::map<std::string, std::weak_ptr<creaturesImage> >::iterator i = images.find(name);
@@ -327,15 +337,28 @@ std::shared_ptr<creaturesImage> imageManager::stipple(const std::shared_ptr<crea
 }
 
 std::shared_ptr<creaturesImage> imageManager::scaled(const std::shared_ptr<creaturesImage>& oldimage, float k) {
-	static std::map<std::pair<std::string, int>, std::weak_ptr<creaturesImage>> cache;
-	auto key = std::make_pair(oldimage->getName(), (int)std::lround(k * 1000));
-	if (auto hit = cache[key].lock())
-		return hit;
+	// keyed by the source image itself, checked against a weak reference
+	// (as muted below): keyed by name, a breed put in a slot another breed
+	// left was drawn scaled from the old breed's picture while a creature
+	// still held that, and one creature's recoloured land legs ("-landlegs",
+	// made for each creature) were given to the next
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::pair<const creaturesImage*, int>, Entry> cache;
+	auto key = std::make_pair(oldimage.get(), (int)std::lround(k * 1000));
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	// (entries whose pictures are gone, dropped now and then)
+	if (cache.size() > 4096)
+		for (auto it = cache.begin(); it != cache.end();)
+			it = it->second.result.expired() ? cache.erase(it) : std::next(it);
 	auto img = std::make_shared<creaturesImage>(oldimage->getName());
 	img->images.resize(oldimage->images.size());
 	for (size_t i = 0; i < img->images.size(); ++i)
 		img->images[i] = ImageUtils::Scale(oldimage->images[i], k);
-	cache[key] = img;
+	cache[key] = Entry{oldimage, img};
 	return img;
 }
 

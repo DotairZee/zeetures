@@ -55,3 +55,37 @@ inline void setGeneBreed(B& speciesByte, B& slotByte, int species, int slot) {
 }
 
 static constexpr int BREED_SLOTS = 16384; // what a genome can name (see above)
+
+// "a04k": a body-part picture's or body data's name without its extension
+// (part a-q, species and sex 0-7, life stage 0-6, slot), in any case
+inline bool isBreedFileStem(const std::string& stem) {
+	if (stem.size() < 4 || stem.size() > 6)
+		return false;
+	char part = (char)(stem[0] | 0x20);
+	if (part < 'a' || part > 'q' || stem[1] < '0' || stem[1] > '7' || stem[2] < '0' || stem[2] > '6')
+		return false;
+	int slot = breedSlotFromName(stem.substr(3));
+	return slot >= 0 && slot < BREED_SLOTS;
+}
+
+// Breed files changed: a breed was installed, removed or moved, or the
+// folders were scanned again (Breeds.cpp, KnownBreeds(true)). Caches of
+// body-part pictures, body data and breed sizes kept by file name or slot
+// start again then, so a breed put in a slot another breed left shows its
+// own pictures, in the kits and on creatures hatched after (a player's
+// report, 2026-12-18: the Hatchery showed the removed breed's pictures).
+inline unsigned& breedFilesGenerationRef() {
+	static unsigned generation = 0;
+	return generation;
+}
+inline void breedFilesChanged() {
+	breedFilesGenerationRef()++;
+}
+// true once after each change, for a cache that keeps `seen` (start it at 0)
+inline bool breedFilesChangedSince(unsigned& seen) {
+	unsigned now = breedFilesGenerationRef();
+	if (seen == now)
+		return false;
+	seen = now;
+	return true;
+}

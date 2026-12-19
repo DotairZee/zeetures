@@ -234,6 +234,9 @@ static bool stageScaleOn() {
 // sprite at an age, or 0 if there is none
 static float partSetSize(char part, int species, bool female, int age, int breed) {
 	static std::map<std::tuple<char, int, bool, int, int>, float> cache;
+	static unsigned seen = 0; // (by slot: forgotten when breed files change, BreedSlots.h)
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	auto key = std::make_tuple(part, species, female, age, breed);
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;
@@ -277,6 +280,9 @@ struct StageGrowth {
 };
 static const StageGrowth& stageGrowth(int species) {
 	static std::map<int, StageGrowth> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	if (auto it = cache.find(species); it != cache.end())
 		return it->second;
 	StageGrowth best;
@@ -429,6 +435,9 @@ static int oneSetDrawnAge(int species, bool female, int breed) {
 		// grew, while its female was taken as a child and grew past him
 		// (owner, 2026-11-27). Boney grendels come out adult either way.
 		static std::map<std::pair<int, int>, int> cache;
+		static unsigned seen = 0;
+		if (breedFilesChangedSince(seen))
+			cache.clear();
 		if (auto it = cache.find({species, breed}); it != cache.end())
 			return it->second;
 		static const char parts[] = "abcdefghijkl";
@@ -538,6 +547,9 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 	if (g.breed < 0 || g.species != species || g.breed == breed)
 		return 1.0f;
 	static std::map<std::tuple<int, bool, int, int>, std::map<char, float>> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	auto key = std::make_tuple(species, female, breed, foundstage);
 	auto it = cache.find(key);
 	if (it == cache.end()) {
@@ -1195,6 +1207,9 @@ struct HeadShape {
 };
 HeadShape headShape(const creaturesImage* img, unsigned int frame) {
 	static std::map<std::pair<const creaturesImage*, unsigned int>, HeadShape> cache;
+	static unsigned seen = 0; // (a picture read again may take an old one's address)
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	auto key = std::make_pair(img, frame);
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;

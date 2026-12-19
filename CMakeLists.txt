@@ -530,6 +530,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/CobScriptTest.cpp
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
+	src/openc2e/tests/BreedImportTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

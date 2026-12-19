@@ -138,6 +138,10 @@ static bool s_scanned = false;
 std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 	if (s_scanned && !rescan)
 		return s_breeds;
+	// every install, removal, move and Rescan comes here: pictures and body
+	// data cached by file name or slot are read again (BreedSlots.h)
+	if (s_scanned)
+		breedFilesChanged();
 	s_scanned = true;
 	std::map<std::pair<int, int>, BreedInfo> found;
 	fs::path user;

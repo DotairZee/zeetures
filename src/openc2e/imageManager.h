@@ -31,6 +31,7 @@ class imageManager {
   protected:
 	friend class Openc2eTestHelper;
 	std::map<std::string, std::weak_ptr<creaturesImage> > images;
+	unsigned breedFilesSeen = 0; // (BreedSlots.h: body-part pictures are forgotten when breed files change)
 	void addImage(std::shared_ptr<creaturesImage>);
 	shared_array<Color> default_palette;
 
@@ -42,7 +43,7 @@ class imageManager {
 	std::shared_ptr<creaturesImage> getCharsetDta(imageformat format, uint32_t bgcolor,
 		uint32_t textcolor, uint32_t aliascolor);
 	std::shared_ptr<creaturesImage> stipple(const std::shared_ptr<creaturesImage>& image);
-	// every picture scaled by k (cached by name and k)
+	// every picture scaled by k (cached by the image itself and k)
 	std::shared_ptr<creaturesImage> scaled(const std::shared_ptr<creaturesImage>& image, float k);
 	// muted toward grey and lightened (ImageUtils::Mute), cached
 	std::shared_ptr<creaturesImage> muted(const std::shared_ptr<creaturesImage>& image, float grey, float lift);

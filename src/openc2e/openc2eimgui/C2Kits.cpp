@@ -22,6 +22,7 @@
 #include "creatures/Creature.h"
 #include "historyManager.h"
 #include "Breeds.h"
+#include "creatures/BreedSlots.h"
 #include "CobManager.h"
 #include "PointerAgent.h"
 #include "common/Ascii.h"
@@ -479,6 +480,21 @@ Texture KitPicture(const std::string& name) {
 // colour, as the kits' applet pictures have it)
 static const std::vector<Texture>& kitSprites(const std::string& name, bool ownKey) {
 	static std::map<std::string, std::vector<Texture>> caches[2];
+	// Breed files changed (BreedSlots.h): the body-part pictures are read
+	// again, so a breed put in a slot another breed left shows its own on
+	// the Breeds page, not the removed one's (a player's report,
+	// 2026-12-18). The old textures are kept two frames more: this frame's
+	// drawing may still use them.
+	static unsigned seen = 0;
+	static std::vector<std::map<std::string, std::vector<Texture>>> retired;
+	static int retiredFrame = 0;
+	if (!retired.empty() && ImGui::GetFrameCount() > retiredFrame + 1)
+		retired.clear();
+	if (breedFilesChangedSince(seen)) {
+		retired.push_back(std::move(caches[1]));
+		caches[1].clear();
+		retiredFrame = ImGui::GetFrameCount();
+	}
 	auto& cache = caches[ownKey ? 1 : 0];
 	auto it = cache.find(name);
 	if (it != cache.end())

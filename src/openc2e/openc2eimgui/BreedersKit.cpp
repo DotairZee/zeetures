@@ -17,10 +17,13 @@
 #include "PathResolver.h"
 #include "common/case_insensitive_filesystem.h"
 #include "World.h"
+#include "common/creaturesImage.h"
+#include "imageManager.h"
 #include "creatures/Breeding.h"
 #include "common/Ascii.h"
 #include "common/Random.h"
 #include "creatures/BreedSlots.h"
+#include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
@@ -613,6 +616,9 @@ const int FULL_FRAME = 8;
 // a part's picture file stem and its body data, the given breed's or a fallback's
 bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att) {
 	static std::map<std::string, attFile> attCache;
+	static unsigned seen = 0; // (by file name: read again when breed files change, BreedSlots.h)
+	if (breedFilesChangedSince(seen))
+		attCache.clear();
 	int standard = species == 0 ? breedSlotFromName("h") : 0;
 	for (int sl : {slot, standard})
 		for (int st = stage; st >= 0; st--) {
@@ -725,6 +731,10 @@ struct ImportGroup {
 	// game's own breed there (the Frog Norns V3 pack in C2's frog norn slot
 	// l; BreedPacks.cpp)
 	bool inPlaceOfGame = false;
+	// a stray file or two from another slot, not a breed (BreedImportRules.h):
+	// left out unless the player ticks it; strayParts says what it holds
+	bool stray = false;
+	std::string strayParts;
 	bool duplicate() const { return sameAs >= 0 && sameFiles == (int)files.size(); }
 };
 
@@ -1170,6 +1180,52 @@ static void planImport(const std::vector<std::string>& picked) {
 				g.fromSpecies = g.species;
 				g.species = 0;
 			}
+	// stray files from another slot, not a breed of their own: left out
+	// (BreedImportRules.h), before slots are chosen, so they take none
+	{
+		std::set<std::pair<int, int>> used; // (the pack's own sets and slots)
+		for (size_t i : plan->genomes)
+			for (auto& k : GenomeAppearanceSlots(plan->files[i].data))
+				used.insert(k);
+		for (size_t i : plan->eggs)
+			C2EggWithGenomes(plan->files[i].data, [&](const std::vector<uint8_t>& g) {
+				for (auto& k : GenomeAppearanceSlots(g))
+					used.insert(k);
+				return g;
+			});
+		std::vector<PackSlotGroup> facts;
+		for (auto& g : plan->groups) {
+			PackSlotGroup f;
+			f.usedByGenome = used.count({g.srcSpecies(), g.slot}) > 0;
+			for (size_t i : g.files) {
+				f.files++;
+				if (to_ascii_lowercase(fs::path(plan->files[i].name).extension().string()) == ".att")
+					f.bodyData++;
+				else
+					f.parts.insert((char)(plan->files[i].name[0] | 0x20));
+			}
+			facts.push_back(f);
+		}
+		auto stray = StrayBreedGroups(facts);
+		for (size_t gi = 0; gi < plan->groups.size(); gi++) {
+			if (!stray[gi])
+				continue;
+			auto& g = plan->groups[gi];
+			g.stray = true;
+			g.install = false;
+			g.asked = true; // (no question about its slot)
+			std::set<std::string> regions;
+			for (char c : facts[gi].parts)
+				regions.insert(partName(c));
+			for (auto& r : regions)
+				g.strayParts += (g.strayParts.empty() ? "" : ", ") + r;
+			fmt::print("* Breed import: left out {} set slot {} ({} file{}: {}; no body data, no genome uses it)\n", BreedSpeciesName(g.srcSpecies()),
+				breedSlotName(g.slot), g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts);
+		}
+		// listed after the breeds, so if the player ticks one, the breeds keep
+		// their slots (settleTargets: the first in the list keeps its choice)
+		std::stable_partition(plan->groups.begin(), plan->groups.end(), [](const ImportGroup& g) { return !g.stray; });
+	}
 	for (auto& g : plan->groups) {
 		findSameBreed(*plan, g);
 		if (!slotFree(g.species, g.target, plan.get(), &g)) {
@@ -1421,7 +1477,9 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 		// milk vendor, the MerNorns' emergency kit)
 		plan->cobs.clear();
 		for (auto& g : plan->groups) {
-			g.install = true;
+			g.install = !g.stray;
+			if (!g.install)
+				continue;
 			if (inPlaceOfGame) {
 				g.target = g.slot;
 				g.inPlaceOfGame = true;
@@ -1440,10 +1498,28 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 	return ok;
 }
 
+// The files a breed installed that no other imported breed lists: a pack's
+// genomes, eggs and objects are listed with every breed of the pack, and
+// removing one of them deleted the others' genomes and eggs too (the Duck
+// Norns' stray second breed took the pack's three genomes and two eggs with
+// it; a player's report, 2026-12-18)
+static std::vector<std::string> filesOnlyOf(const BreedInfo& b) {
+	std::vector<std::string> out;
+	for (auto& f : b.files) {
+		bool shared = false;
+		for (auto& k : KnownBreeds())
+			if (k.imported && !(k.species == b.species && k.slot == b.slot))
+				shared |= std::find(k.files.begin(), k.files.end(), f) != k.files.end();
+		if (!shared)
+			out.push_back(f);
+	}
+	return out;
+}
+
 static void removeBreed(const BreedInfo& b) {
 	fs::path main = getUserDataDir();
 	int n = 0;
-	for (auto& f : b.files) {
+	for (auto& f : filesOnlyOf(b)) {
 		std::error_code ec;
 		if (f.find("..") != std::string::npos || fs::path(f).is_absolute())
 			continue; // only ever files inside the user data folder
@@ -1595,7 +1671,7 @@ static void ImportReview() {
 		ImGui::PushID((int)gi);
 		ImGui::Checkbox("##install", &g.install);
 		ImGui::SameLine();
-		ImGui::Text("%s breed %s, %d files ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size());
+		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(70);
 		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
@@ -1607,7 +1683,13 @@ static void ImportReview() {
 		}
 		ImGui::SameLine();
 		const BreedInfo* same = g.sameAs >= 0 ? FindBreed(g.species, g.sameAs) : nullptr;
-		if (g.duplicate() && same)
+		if (g.stray && !g.install) {
+			ImGui::TextDisabled("(left out: stray files, not a breed)");
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
+									   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
+					(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
+		} else if (g.duplicate() && same)
 			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), "(already installed as %s)", BreedLabel(*same).c_str());
 		else if (g.target == g.slot)
 			ImGui::TextDisabled("(its own slot is free)");
@@ -1670,6 +1752,12 @@ void BreedsPage() {
 	}
 	static int sel_species = -1, sel_slot = -1;
 	auto& breeds = KnownBreeds();
+	// breed files changed since the last frame (installed, removed, moved,
+	// rescanned): what the fields below remember of a breed by its slot is
+	// set afresh, or a breed put in a slot another left showed that one's
+	// name to rename (BreedSlots.h)
+	static unsigned s_breedsSeen = 0;
+	const bool breedsChanged = breedFilesChangedSince(s_breedsSeen);
 	// developer aid: OPENC2E_TEST_BREED_SELECT="species,slot letter" (e.g.
 	// "0,l") shows that breed on the Breeds page
 	if (const char* t = devenv("OPENC2E_TEST_BREED_SELECT")) {
@@ -1699,8 +1787,8 @@ void BreedsPage() {
 			}
 			planImport(packs);
 			for (auto& g : s_plan->groups)
-				fmt::print("* Breed plan: species {} slot {} -> {} ({} files) clash {} same as {} ({} files) install {}\n", g.species, breedSlotName(g.slot),
-					g.target < 0 ? "-" : breedSlotName(g.target), g.files.size(), g.clash, g.sameAs < 0 ? "-" : breedSlotName(g.sameAs), g.sameFiles, g.install);
+				fmt::print("* Breed plan: species {} slot {} -> {} ({} files) clash {} same as {} ({} files) install {} stray {}\n", g.species, breedSlotName(g.slot),
+					g.target < 0 ? "-" : breedSlotName(g.target), g.files.size(), g.clash, g.sameAs < 0 ? "-" : breedSlotName(g.sameAs), g.sameFiles, g.install, g.stray);
 			for (auto& q : s_plan->slotQuestions)
 				fmt::print("* Breed plan: {} use species {} slot {}: {} moved to {} (remap {})\n", q.genomes, q.species, breedSlotName(q.slot), q.breed,
 					breedSlotName(q.movedTo), q.remap);
@@ -1718,11 +1806,14 @@ void BreedsPage() {
 			for (auto& b : s_plan->brain)
 				fmt::print("* Breed import brain: {}\n", b);
 			for (auto& g : s_plan->groups)
-				fmt::print("* Breed import: species {} slot {} -> {} ({} files)\n", g.species, breedSlotName(g.slot), breedSlotName(g.target), g.files.size());
-			if (!s_plan->groups.empty()) {
-				sel_species = s_plan->groups[0].species;
-				sel_slot = s_plan->groups[0].target;
-			}
+				fmt::print("* Breed import: species {} slot {} -> {} ({} files){}\n", g.species, breedSlotName(g.slot), breedSlotName(g.target), g.files.size(),
+					g.install ? "" : " (left out)");
+			for (auto& g : s_plan->groups)
+				if (g.install) {
+					sel_species = g.species;
+					sel_slot = g.target;
+					break;
+				}
 			installPlan(*s_plan);
 			s_plan.reset();
 			fmt::print("* {}\n", s_breed_message);
@@ -1735,6 +1826,68 @@ void BreedsPage() {
 					if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()))
 						fmt::print("* rewritten genome ({} bytes): appearance part {} species {} slot {}\n", g.size(), (int)a->part, geneBreedSpecies(a->species), breedSlotName(geneBreedSlot(a->species, a->variant)));
 			}
+		}
+	}
+	// developer aid: OPENC2E_TEST_BREED_SWAP="pack;other pack" imports the
+	// first pack and shows it, then 60 frames later removes it and puts the
+	// second pack's breed in the same slot, printing a fingerprint of the
+	// slot's head picture as the gallery has it each time (what a creature
+	// hatched then would wear). The Breeds page should then show the second
+	// (a player's report, 2026-12-18: it showed the removed breed's).
+	if (const char* t = devenv("OPENC2E_TEST_BREED_SWAP")) {
+		static int step = 0, frames = 0, swapSpecies = -1, swapSlot = -1;
+		static std::vector<std::shared_ptr<creaturesImage>> held; // (as a living creature of the first breed holds its pictures)
+		const std::string list = t;
+		const size_t semi = list.find(';');
+		auto fingerprint = [&](const char* when) {
+			const BreedInfo* b = FindBreed(swapSpecies, swapSlot);
+			if (!b || b->stages.empty())
+				return;
+			for (bool female : {false, true}) {
+				std::string stem = fmt::format("a{}{}{}", swapSpecies + (female ? 4 : 0), *b->stages.begin(), breedSlotName(swapSlot));
+				auto img = world.gallery ? world.gallery->getImage(stem, true) : nullptr;
+				if (!img || !img->numframes())
+					continue;
+				held.push_back(img);
+				const ::Image& im = img->getImageForFrame(0);
+				const size_t bytes = (size_t)im.width * im.height * (im.format == if_rgba32 ? 4 : 2);
+				unsigned long sum = 0;
+				for (size_t k = 0; k < bytes; k++)
+					sum = sum * 31 + im.data.data()[k];
+				fmt::print("* Breed swap {}: {} ({}) picture {} {}x{} fingerprint {:x}\n", when, BreedLabel(*b), b->source, stem, im.width, im.height, sum);
+			}
+		};
+		auto install = [&](const std::string& pack, int slot) {
+			planImport({pack});
+			bool first = true;
+			for (auto& g : s_plan->groups) {
+				if (!g.install)
+					continue;
+				if (first && slot >= 0)
+					g.target = slot;
+				if (first) {
+					swapSpecies = g.species;
+					swapSlot = g.target;
+				}
+				g.install = first;
+				first = false;
+			}
+			installPlan(*s_plan);
+			s_plan.reset();
+			sel_species = swapSpecies;
+			sel_slot = swapSlot;
+		};
+		if (step == 0 && semi != std::string::npos) {
+			step = 1;
+			install(list.substr(0, semi), -1);
+			fingerprint("first");
+		} else if (step == 1 && ++frames == 60) {
+			step = 2;
+			fingerprint("first, still");
+			if (const BreedInfo* b = FindBreed(swapSpecies, swapSlot))
+				removeBreed(BreedInfo(*b));
+			install(list.substr(semi + 1), swapSlot);
+			fingerprint("second");
 		}
 	}
 	if (sel_species < 0 && !breeds.empty()) {
@@ -1916,7 +2069,7 @@ void BreedsPage() {
 		if (b->imported && b->kind == 0 && b->species != 0) {
 			static char letter[8] = "";
 			static const BreedInfo* forBreed = nullptr;
-			if (forBreed != b) {
+			if (forBreed != b || breedsChanged) {
 				forBreed = b;
 				int d = DefaultNornSlotFor(*b);
 				std::snprintf(letter, sizeof(letter), "%s", d >= 0 ? breedSlotName(d).c_str() : "");
@@ -1946,7 +2099,7 @@ void BreedsPage() {
 		if (b->imported && !(b->kind == 0 && b->species != 0)) {
 			static char slotName[8] = "";
 			static const BreedInfo* forMove = nullptr;
-			if (forMove != b) {
+			if (forMove != b || breedsChanged) {
 				forMove = b;
 				slotName[0] = 0;
 			}
@@ -2033,7 +2186,7 @@ void BreedsPage() {
 		if (b->imported) {
 			static char rename[64];
 			static int renaming = -1;
-			if (renaming != b->species * 1000 + b->slot) {
+			if (renaming != b->species * 1000 + b->slot || breedsChanged) {
 				renaming = b->species * 1000 + b->slot;
 				std::snprintf(rename, sizeof(rename), "%s", b->name.c_str());
 			}
@@ -2049,7 +2202,10 @@ void BreedsPage() {
 			if (ImGui::Button("Remove..."))
 				ImGui::OpenPopup("remove");
 			if (ImGui::BeginPopup("remove")) {
-				ImGui::Text("Delete the %d files this breed installed in your data folder?", (int)b->files.size());
+				const int own = (int)filesOnlyOf(*b).size();
+				ImGui::Text("Delete the %d file%s this breed installed in your data folder?", own, own == 1 ? "" : "s");
+				if (own < (int)b->files.size())
+					ImGui::TextDisabled("(The %d its pack's other breeds use too are kept.)", (int)b->files.size() - own);
 				ImGui::TextDisabled("Creatures wearing it will use another breed's parts.");
 				if (ImGui::Button("Delete them")) {
 					removeBreed(*b);
