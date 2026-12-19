@@ -32,7 +32,7 @@
  *  Kit's Doctor page; a creature takes one by eating it. A medicine already
  *  in the blood is topped up to at most 180 by another dose, never more.
  *
- *  The medicine cabinet (2 8 200, a dispenser, beside the incubator;
+ *  The medicine cabinet (2 8 200, a dispenser, in the arcade under the incubator;
  *  owner, 2026-12-02: "creatures can push it and the hand can click it",
  *  one dose a time, a cooldown shown by its lamp;
  *  additions/medicine-cabinet.cos) asks here what to give, and the engine

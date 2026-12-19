@@ -1,12 +1,15 @@
-* The medicine cabinet beside the incubator (openc2e Creatures 2 project, our
+* The medicine cabinet in the stone arcade (openc2e Creatures 2 project, our
 * own script and our own art from art/medicine_cabinet.py; owner, 2026-12-02:
 * bring back Creatures 1's medicines, as a cabinet in the world that
 * "creatures can push and the hand can click for one dose, with a
 * cooldown"; the spot beside the incubator and the steel finish chosen from
 * mock-ups; redrawn 2026-12-19 as a chemist's steel cabinet standing flat
 * on the floor, its shelves and buttons showing the bottles it gives). It
-* stands on the incubator cave's floor between the mushrooms
-* and the incubator (2 8 200, a dispenser to creatures; sprite zmcl; plane
+* stood on the incubator cave's floor between the mushrooms and the
+* incubator until 2026-12-19, when the owner moved it to the stone arcade
+* under the incubator, in the west bay just right of the punching bag
+* (additions/arcade-swap.cos), so Baby's Milk has the incubator's side
+* (2 8 200, a dispenser to creatures; sprite zmcl; plane
 * 1, behind nearly everything: owner, 2026-12-05, "send the medicine
 * dispenser back behind basically all objects", as food and plants at
 * plane 1000 were drawn behind it), with the cough syrup, fever drops, and
@@ -18,8 +21,8 @@
 * troubles it (or that medicine is already working in it); the hand's click
 * doses the worst-off creature standing at the cabinet, or with nobody ill
 * there drops a bottle of the next medicine in turn into the tray (while
-* fewer than two lie about). It stands with its base 1 pixel into the soil
-* (the floor there is at y 866, where a bottle comes to rest). The lamp on
+* fewer than two lie about). It stands with its base on the arcade floor
+* (y 1175, where a bottle comes to rest). The lamp on
 * top is green when ready and the tray lights while it gives; it is ready
 * again as soon as the dose is out (owner, 2026-12-03: the minute's rest it
 * had was unnecessary).
@@ -40,7 +43,12 @@
 * the pictures and counts the cooldown down (no timer script here: one that
 * fired on the same tick as a click took the click's place). Run by openc2e
 * after the world loads (Additions folder); made anew each load, so old
-* worlds get it too.
+* worlds get it too. It cannot be carried, and as an object the Additions
+* make it is never saved with a world (WorldSave), so no player can have
+* moved it: in every world it stood at its first spot (4856,743) until it
+* moved to the arcade (owner, 2026-12-19, who asked that only objects a
+* player had not moved go to the new places: the punching bag,
+* additions/arcade-swap.cos, keeps a player's spot).
 
 enum 2 8 200 kill targ next
 
@@ -50,7 +58,7 @@ setv cls2 2 8 200
 setv attr 4
 bhvr 1 1
 pose 0
-mvto 4856 743
+mvto 4404 1052
 setv ov00 0
 setv ov01 0
 setv ov03 0

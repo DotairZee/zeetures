@@ -9,8 +9,8 @@
 *
 * The vendor itself is made by the Agent Injector's "Baby's Milk"
 * (art/sprites/objects/Baby's Milk.cob, from scripts/make_milk_cob.py). It
-* stands beside the incubator, between the medicine cabinet and the
-* incubator, its feet 3 px into the soil. This file holds the scripts only,
+* stands beside the incubator (where the medicine cabinet stood until it
+* moved to the arcade, 2026-12-19), its feet 3 px into the soil. This file holds the scripts only,
 * run after every world load (Additions folder), so vendors and bottles
 * already in a world keep working and get any changes.
 *
