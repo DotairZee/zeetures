@@ -874,6 +874,12 @@ VERSIONS = [
      "their young; the medicine cabinet, its medicines and the cryo cabinet redrawn, the cabinet moved "
      "to the arcade; a choice of where Zeetures keeps its data; and rooms an object changes kept with "
      "the world's save."),
+    ("0.91.0", "18d3088c",
+     "Nursing and voices: mothers nurse their babies and fathers nurse orphans, with a Rich milk gene and "
+     "a Preferences box for each kind (Kai Norns, after Lis Morris and Wafuru, always nurse, their "
+     "mothers broody from hatching); ettins speak a new tongue of their own, and grendels and ettins "
+     "have their own cries for what they borrowed from norns, all made from scratch; suckling sounds for "
+     "each kind; and young MerNorns' legs no longer drawn too big."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
