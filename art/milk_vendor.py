@@ -20,12 +20,32 @@ used or shown to it.
                                          domed base, with a side lever
     art/milk_vendor/bottle_frames.png    the bottle: full, half, empty
 
+Variations of 2026-12-19, after the owner's review ("give me variations on
+the milk dome--and note that it should lie flat on the ground, rather than
+rounded at its base"; "have agy redraw the milk bottle sprites, as well").
+agy was out of image quota (429), so these were drawn by Nano Banana 3
+(the nano-banana plugin, at the owner's word) from our brief and C's own
+master as the reference; masters, prompts and make_frames.py are in
+previews/kai-milk/masters in the project folder. C's dome, lamps, handles
+and lever on a base that stands flat on the floor:
+
+    art/milk_vendor/vendor_D_frames.png  D: on a stone-and-brass plinth
+    art/milk_vendor/vendor_E_frames.png  E: on a straight-sided drum
+    art/milk_vendor/vendor_F_frames.png  F: on a flat-footed cabinet
+    art/milk_vendor/vendor_G_frames.png  G: narrow (60 x 92 frames), on
+                                         small square feet; its hatch is
+                                         at x 30, so the drop in
+                                         milk-vendor.cos would be posl + 22
+    art/milk_vendor/bottle_P_frames.png  bottle P: straight, with marks
+    art/milk_vendor/bottle_Q_frames.png  bottle Q: round, ribbed like the dome
+    art/milk_vendor/bottle_R_frames.png  bottle R: slim, with a brass band
+
 C is the one in the game (narrow enough for its spot, and it reads as a
 baby's bottle at a glance); A and B are kept here as the designs compared
 (previews/kai-milk/ in the project folder). The hatch is at x 29-54, y
 66-90 of the 84 x 92 frame (C), its sill on the floor.
 
-    python3 art/milk_vendor.py [A|B|C]
+    python3 art/milk_vendor.py [A-G] [P|Q|R]
 
 writes art/sprites/zmkv.png and art/sprites/zmkb.png (frames stacked top to
 bottom, counted in a tEXt chunk, as lift.py's write_png).
@@ -42,6 +62,7 @@ OUT = os.path.join(HERE, 'sprites')
 
 def frames(path, w, h, n):
     sheet = Image.open(path).convert('RGBA')
+    w = w or sheet.width // n   # (0: as wide as the sheet holds)
     assert sheet.size == (w * n, h), (path, sheet.size)
     return [sheet.crop((i * w, 0, (i + 1) * w, h)) for i in range(n)]
 
@@ -59,8 +80,9 @@ def write_png(path, pics):
 
 if __name__ == '__main__':
     design = sys.argv[1] if len(sys.argv) > 1 else 'C'
-    vendor = frames(os.path.join(SRC, f'vendor_{design}_frames.png'), 84, 92, 10)
-    bottle = frames(os.path.join(SRC, 'bottle_frames.png'), 16, 24, 3)
+    flask = sys.argv[2] if len(sys.argv) > 2 else ''
+    vendor = frames(os.path.join(SRC, f'vendor_{design}_frames.png'), 0, 92, 10)
+    bottle = frames(os.path.join(SRC, f'bottle_{flask}_frames.png' if flask else 'bottle_frames.png'), 16, 24, 3)
     write_png(os.path.join(OUT, 'zmkv.png'), vendor)
     write_png(os.path.join(OUT, 'zmkb.png'), bottle)
-    print(f"wrote art/sprites/zmkv.png (design {design}) and art/sprites/zmkb.png")
+    print(f"wrote art/sprites/zmkv.png (design {design}, {vendor[0].width} x 92) and art/sprites/zmkb.png (bottle {flask or 'as shipped'})")
