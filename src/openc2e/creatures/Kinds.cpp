@@ -22,6 +22,7 @@
 #include "World.h"
 #include "common/devenv.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/Pheromones.h"
 #include "creatures/oldCreature.h"
@@ -108,6 +109,15 @@ bool watching() {
 	return w;
 }
 
+int watchSteps() {
+	static const int n = [] {
+		const char* e = devenv("OPENC2E_WATCH_KINDS");
+		int v = e ? atoi(e) : 0;
+		return v > 1 ? v : 1500;
+	}();
+	return n;
+}
+
 bool reproGenes(const genomeFile* g) {
 	if (!g)
 		return false;
@@ -136,6 +146,24 @@ bool isBulbous(oldCreature* c) {
 
 bool sterileGenes(oldCreature* c) {
 	return c && (c->getGenus() == 1 || c->getGenus() == 2) && !reproGenes(c->getGenome().get()) && !isC1(c);
+}
+
+bool kissInstinct(oldCreature* c, InnateInstinct& inst) {
+	if (!c || off() || isC1(c))
+		return false;
+	const int genus = c->getGenus(); // (genus gene: 1 grendel, 2 ettin)
+	if (genus != 1 && genus != 2)
+		return false;
+	inst = InnateInstinct();
+	inst.conditions.push_back({InnateCondition::Drive, 12}); // Sex drive
+	// one of its kind: creatures are seen as category 35 + their agent genus
+	// (grendels 2, ettins 3), one more than the genus gene
+	inst.conditions.push_back({InnateCondition::Attention, 36 + genus});
+	inst.decision = 1; // activate 1 on a creature: the kiss
+	inst.reward = true;
+	inst.strength = 0.8f;
+	inst.signature = "kinds-kiss";
+	return true;
 }
 
 bool isC1Genome(const genomeFile* g) {

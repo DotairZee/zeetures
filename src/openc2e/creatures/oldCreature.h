@@ -302,6 +302,7 @@ class oldCreature : public Creature {
 	// (chemical 13) is held at or under 32 until this world tick (Breeding.cpp
 	// matedNow; not saved, a short spell)
 	unsigned int satedUntil = 0;
+	bool kindsKissGiven = false; // Kinds::kissInstinct handed to the mind (this session; the mind keeps it)
 	// its own pace of ageing (owner, 2026-11-20): the Life chemical (76)
 	// decays as if its half-life were this many times the genome's, so its
 	// lifespan is about this many times its genome's. Drawn at hatching,

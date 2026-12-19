@@ -8,6 +8,7 @@
 class Agent;
 class genomeFile;
 class oldCreature;
+struct InnateInstinct;
 
 // Grendels and ettins, each with a role of their own (owner, 2026-11-26:
 // "let's do it!", from reports/Grendel and ettin roles.md; our own design,
@@ -49,6 +50,7 @@ bool off();
 bool personalities(); // the world's setting
 void setPersonalities(bool on);
 bool watching();
+int watchSteps(); // OPENC2E_WATCH_KINDS=N: its status every N biochemistry steps (1500)
 
 // genes: a reproductive receptor that is switched on (Boney grendels, norns;
 // not C2's grendel or ettin)
@@ -108,6 +110,15 @@ int gameKeeps(int agentGenus); // 2 grendels, 3 ettins
 // the world). CAOS HSEX.
 int hatchSex(int agentGenus);
 void setGameKeeps(int agentGenus, int n);
+
+// the instinct to kiss one of its own kind when longing for a mate (the Sex
+// drive), for grendels and ettins (not C1 grendels, who have their lone
+// eggs) while this module is on: their C2 genes have none, as they have no
+// Sex drive of their own. Our own: one condition on the drive, the act aimed
+// at a creature of its kind (category 35 + agent genus), rewarded about as
+// strongly as a norn's genes make theirs. False (inst untouched) when it
+// has no such need.
+bool kissInstinct(oldCreature* c, InnateInstinct& inst);
 
 // steps a pregnancy lasts for kinds whose genes cannot carry one
 const int GESTATION_STEPS = 1500; // biochemistry steps (5 a second): 5 minutes

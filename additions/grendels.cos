@@ -162,6 +162,15 @@ scrp 2 1 25 9
   subr gren inst rndv var0 0 5 mulv var0 8 new: simp eggs 8 var0 2 0 setv cls2 2 5 3 setv attr 196 bhvr 1 0 new: gene tokn gren tokn gren ov00 setv ov01 1 pose 3 mvto 6308 2090 slim setv grav 1 tick 50 slow retn
   subr ettn inst rndv var0 0 5 mulv var0 8 new: simp eggs 8 var0 2 0 setv cls2 2 5 3 setv attr 196 bhvr 1 0 new: gene tokn ettn tokn ettn ov00 setv ov01 1 pose 3 mvto 6308 2090 slim setv grav 1 tick 50 slow retn
 endm
+* Ettins mate as grendels do (players' report, 2026-12-19: grendels and
+* ettins did not breed with breeding on). The world's kiss script mates two
+* norns itself, and sends any other kind's partner message 200 to do it;
+* grendels have a script for that (the Bony Grendel Update's, built in),
+* ettins had none, so no ettin's kiss ever came to a mating. MATE takes the
+* kisser (FROM) as the partner.
+scrp 4 3 0 200
+  mate
+endm
 * The pile it left: of its eggs waiting unhatched at the chute (OV01 1,
 * picture 3, at x 6308), one is kept and the rest cleared away (73 in
 * Home). The gene splicer's eggs (OV01 0, at 6300 and 6310) are not

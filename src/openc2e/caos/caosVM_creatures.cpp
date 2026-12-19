@@ -23,6 +23,7 @@
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
+#include "creatures/Kinds.h"
 #include "MetaRoom.h"
 #include "Map.h"
 #include "AgentHelpers.h"
@@ -1504,7 +1505,11 @@ void c_LTCY(caosVM* vm) {
  %status maybe
 
  The TARG creature and _IT_ mate. In C2 the world's kiss script (activate 1
- or 2 on a creature, between a willing grown pair) runs it. If one is female
+ or 2 on a creature, between a willing grown pair) runs it for norns; for
+ other kinds the kiss sends the partner message 200, whose script (grendels:
+ the Bony Grendel Update's; ettins: grendels.cos) runs MATE. There _IT_ is
+ the partner's own attention, often something else, so the kisser (FROM) is
+ taken when _IT_ is not a creature of the other sex. If one is female
  and one male, she is fertile and receptive (her reproductive loci, set by
  her chemistry) and not already pregnant, and he is fertile, she conceives:
  the baby's genome is made from both (crossGenomes: crossover and gentle
@@ -1517,9 +1522,33 @@ void c_LTCY(caosVM* vm) {
 void c_MATE(caosVM* vm) {
 	CreatureAgent* a = dynamic_cast<CreatureAgent*>(vm->targ.get());
 	THROW_IFNOT(a);
-	// with no creature in attention, nothing (BunchaStuff's "Sex it up"
-	// sends every norn the kiss message, whatever it is looking at)
-	CreatureAgent* b = dynamic_cast<CreatureAgent*>(vm->_it_.get());
+	// the partner: _IT_, or else the creature that sent the message (a
+	// grendel's or ettin's kiss reaches its partner as message 200, run
+	// while the partner attends to whatever it was looking at: four in five
+	// of grendels' kisses came to nothing, 2026-12-19). With no creature
+	// in either, nothing (BunchaStuff's "Sex it up" sends every norn the
+	// kiss message, whatever it is looking at).
+	auto otherSex = [a](Agent* x) -> CreatureAgent* {
+		auto* cb = dynamic_cast<CreatureAgent*>(x);
+		if (!cb || cb == a || !cb->getCreature() || !a->getCreature() || !cb->getCreature()->isAlive())
+			return nullptr;
+		return cb->getCreature()->isFemale() != a->getCreature()->isFemale() ? cb : nullptr;
+	};
+	Agent* fromAgent = vm->from.hasAgent() ? vm->from.getAgent().get() : nullptr;
+	CreatureAgent* b = otherSex(vm->_it_.get());
+	if (!b)
+		b = otherSex(fromAgent);
+	if (!b)
+		b = dynamic_cast<CreatureAgent*>(vm->_it_.get()); // (as before: tryConceive says why not)
+	if (Kinds::watching()) {
+		auto mon = [](Agent* x) {
+			auto* ca = dynamic_cast<CreatureAgent*>(x);
+			return ca && ca->getCreature() && world.history ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string(x ? "object" : "none");
+		};
+		fmt::print("* KINDS MATE t{} script {} {} {} {}: targ {} it {} from {}: with {}\n", world.tickcount, vm->currentscript ? (int)vm->currentscript->fmly : -1,
+			vm->currentscript ? (int)vm->currentscript->gnus : -1, vm->currentscript ? (int)vm->currentscript->spcs : -1,
+			vm->currentscript ? (int)vm->currentscript->scrp : -1, mon(vm->targ.get()), mon(vm->_it_.get()), mon(fromAgent), mon(b ? dynamic_cast<Agent*>(b) : nullptr));
+	}
 	if (!b)
 		return;
 	tryConceive(a, b);

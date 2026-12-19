@@ -158,10 +158,12 @@ void c2Creature::kindsStep() {
 		return;
 	}
 	kindsSteps++;
-	if (Kinds::watching() && kindsSteps % 1500 == 0 && parentagent->genus >= 2)
-		fmt::print("* KINDS {} genus {} {} stage {}: fertile {} receptive {} sex chem {} desire {:.0f} drive {} pregnant {} gestation {} mate alive {} sterile genes {}\n",
-			world.history ? world.history->findMoniker(genome) : std::string(), (int)parentagent->genus, female ? "female" : "male", (int)stage, (int)fertile,
-			(int)receptive, (int)chemicals[13], kindsDesire, (int)drives[12], (int)pregnant, kindsGestation, Kinds::mateAlive(parentagent->genus, !female), Kinds::sterileGenes(this));
+	// (OPENC2E_WATCH_KINDS=N: every N steps, 1500 if not a number)
+	if (Kinds::watching() && kindsSteps % Kinds::watchSteps() == 0 && parentagent->genus >= 2)
+		fmt::print("* KINDS t{} {} genus {} {} stage {} at {:.0f},{:.0f}: fertile {} receptive {} sex chem {} desire {:.0f} drive {} pregnant {} gestation {} mate alive {} sterile genes {}\n",
+			world.tickcount, world.history ? world.history->findMoniker(genome) : std::string(), (int)parentagent->genus, female ? "female" : "male", (int)stage,
+			parentagent->x, parentagent->y, (int)fertile, (int)receptive, (int)chemicals[13], kindsDesire, (int)drives[12], (int)pregnant, kindsGestation,
+			Kinds::mateAlive(parentagent->genus, !female), Kinds::sterileGenes(this));
 	if (Kinds::sterileGenes(this)) {
 		int st = (int)stage;
 		bool canMate = st >= 2 && st <= 5 && Kinds::mateAlive(parentagent->genus, !female);

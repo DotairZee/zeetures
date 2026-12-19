@@ -31,6 +31,7 @@
 #include "creatures/Comfort.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Breeding.h"
+#include "creatures/Kinds.h"
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Lightning.h"
@@ -2660,6 +2661,18 @@ void oldCreature::tickMind() {
 				fmt::print("* Instinct {} {}:{} -> action {} {} ({} conditions)\n", world.history ? world.history->findMoniker(genome) : std::string(),
 					inst.signature, why, inst.decision, kept ? "kept" : "skipped", inst.conditions.size());
 			unprocessedinstincts.pop_front();
+		}
+	}
+	// grendels' and ettins' C2 genes have no instinct pairing the Sex drive
+	// with a kiss, as a norn's do, so the longing Kinds gives them led
+	// nowhere: in 2026-12-19's tests, ettin pairs never once kissed and
+	// grendels only now and then, when bored (Kinds.h kissInstinct; the mind
+	// keeps it by its signature)
+	if (engine.version == 2 && !kindsKissGiven) {
+		InnateInstinct inst;
+		if (Kinds::kissInstinct(this, inst)) {
+			kindsKissGiven = true;
+			p.newInstincts.push_back(inst);
 		}
 	}
 
