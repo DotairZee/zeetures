@@ -559,6 +559,19 @@ static void BodyPage() {
 			}
 		}
 	}
+
+	// Rich milk (Heredity.h; Nursing.h, owner 2026-12-19): how much milk they
+	// give a baby they nurse, on one line; the gene's story in the tooltip
+	KitHeading("Nursing");
+	{
+		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
+		const int n = Heredity::copies(mon, "richmilk");
+		ImGui::TextWrapped("%s", n == 0 ? "Their genes: no Rich milk, so a modest top-up when they nurse." : n == 1 ? "Their genes: Rich milk (one copy), so more milk when they nurse." : "Their genes: Rich milk (two copies), so milk a baby can live on.");
+		if (ImGui::IsItemHovered()) {
+			const Heredity::Locus* l = Heredity::findLocus("richmilk");
+			ImGuiUtils::SetTooltip("%s\nMothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.", l ? l->description : "");
+		}
+	}
 }
 
 void DrawHealthKit() {

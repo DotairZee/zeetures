@@ -14,6 +14,8 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "fileformats/genomeFile.h"
+#include "openc2e/GenomeDigests.h"
 
 #include <algorithm>
 #include <fmt/core.h>
@@ -74,6 +76,17 @@ const std::vector<Locus>& loci() {
 			"Unseen unless the coat is monochrome. Two copies soften the tone: black to slate, chocolate to ash, rust to cream, fawn to sandy.", "tone"},
 		{"tonered", "Red tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
 			"Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.", "tone"},
+		// Rich milk (owner, 2026-12-19): how much milk a nurser gives
+		// (Nursing.h). Uncommon in founders, 0.15 a copy: about 72% of them
+		// have none (a modest top-up beside solid food), 26% one copy (more),
+		// 2% two (milk a baby can live on), so a world of twenty founders
+		// has a few good nursers to breed from and one in two has a rich
+		// one; rarer, and most worlds would have no line to build on;
+		// commoner, and breeding for it would not matter. A founder whose
+		// genome is Kai-type (it digests Milk) always has two copies
+		// (founderPair): the Kai Norns' babies live on milk.
+		{"richmilk", "Rich milk", nullptr, PARTIAL, 0.00025f, 0.15f,
+			"How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.", "care"},
 	};
 	return all;
 }
@@ -105,9 +118,44 @@ uint32_t hashOf(const std::string& s) { // (FNV-1a: the same on every system)
 	return h;
 }
 
+// a Kai-type genome (one that digests Milk, DIGE 194: GenomeDigests.h),
+// for the founder rule below; set by the unit tests
+bool (*s_kaiCheck)(const std::string&) = nullptr;
+
+bool kaiFounder(const std::string& moniker) {
+	if (s_kaiCheck)
+		return s_kaiCheck(moniker);
+	if (!world.history || moniker.empty())
+		return false;
+	std::shared_ptr<genomeFile> g;
+	int gender = 0;
+	if (world.history->hasMoniker(moniker)) {
+		g = world.history->getMoniker(moniker).genome.lock();
+		gender = world.history->getMoniker(moniker).gender;
+	}
+	if (!g)
+		g = world.history->goneGenome(moniker);
+	if (!g) {
+		try {
+			g = world.loadGenome(moniker);
+		} catch (std::exception&) {
+		}
+	}
+	if (!g)
+		return false;
+	// (by their own sex, if it is known; else either)
+	if (gender == 1 || gender == 2)
+		return genomeDigests(*g, 194, gender == 2);
+	return genomeDigests(*g, 194, true) || genomeDigests(*g, 194, false);
+}
+
 // a founder's copies: the same every time for the same moniker, so a
-// creature seen before the world is saved is not rolled differently later
+// creature seen before the world is saved is not rolled differently later.
+// A Kai-type founder always has two copies of Rich milk (owner, 2026-12-19):
+// Hatchery eggs, imported creatures and old worlds' creatures alike.
 Pair founderPair(const std::string& moniker, const Locus& l) {
+	if (std::string(l.key) == "richmilk" && kaiFounder(moniker))
+		return Pair{1, 1};
 	Pair p{};
 	for (int i = 0; i < 2; i++) {
 		const uint32_t h = hashOf(moniker + "/" + l.key + "/" + std::to_string(i));
@@ -193,6 +241,8 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 			name += fmt::format(" ({})", Morphs::toneOf(moniker).key);
 		if (std::string(l.key) == "starfreckle")
 			name += n == 1 ? " (soft)" : " (bright)";
+		if (std::string(l.key) == "richmilk")
+			name += n == 1 ? " (one copy)" : " (two copies)";
 		// (its lights show through albino: Starfreckle.h)
 		if (albino && std::string(l.key) != "albino" && std::string(l.key) != "starfreckle" && std::string(l.group) == "colour")
 			name += " (hidden by albino)";
@@ -315,7 +365,7 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 		auto fromParent = [&](const std::string& p) -> uint8_t {
 			uint8_t v;
 			if (p.empty() || !world.history || !world.history->hasMoniker(p))
-				v = rand_float(0, 1) < l.founder ? 1 : 0; // (no parent known: as a founder's)
+				v = (std::string(l.key) == "richmilk" && kaiFounder(child)) || rand_float(0, 1) < l.founder ? 1 : 0; // (no parent known: as a founder's)
 			else
 				v = genotypeOf(p)[l.key][rand_bool() ? 1 : 0];
 			if (v == 0 && rand_float(0, 1) < l.mutation) {
@@ -341,6 +391,9 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 		s_traits[moniker] = t->second;
 		s_unbornTraits.erase(t);
 	}
+	// two copies of Rich milk (Land of Milk)
+	if (copies(moniker, "richmilk") == 2)
+		Achievements::note("land_of_milk", moniker);
 	const std::vector<std::string> shown = shownNames(moniker, "colour");
 	if (shown.empty())
 		return;
@@ -380,6 +433,10 @@ void risen(const std::string& moniker, const std::string& was) {
 		s_genes[moniker] = it->second;
 	if (auto it = s_traits.find(was); it != s_traits.end())
 		s_traits[moniker] = it->second;
+}
+
+void setKaiCheck(bool (*check)(const std::string& moniker)) {
+	s_kaiCheck = check;
 }
 
 void setPair(const std::string& moniker, const std::string& locus, Pair p) {

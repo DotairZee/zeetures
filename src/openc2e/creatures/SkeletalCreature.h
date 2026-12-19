@@ -536,6 +536,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// pose's own angle when it goes
 	void lookAtHand();
 	unsigned int poseHead = 0; // the head's pose as the pose itself set it
+	// nursing (Nursing.h): a baby suckling faces its nurser (east or west)
+	// and its head bobs between two of its own angles; off, the pose's own
+	// head comes back
+	void setSuckling(bool on, bool east, bool bob = true); // (bob false: only turned to face, as a nurser is)
+	bool isSuckling() const { return suckling; }
+	// the picture's width as last drawn (the agent's box is 50 px wide from
+	// x; the picture starts at x and can be far wider)
+	int pictureWidth() const { return drawnwidth; }
+	void suckleTick();
+	bool suckling = false, suckleEast = false, suckleBob = true;
 	bool headOnHand = false; // the head turned to the hand now
 	std::string headState() const; // (developer aid: why the head is or is not on the hand)
 	// the foot's height (the foot on the ground), in world terms

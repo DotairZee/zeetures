@@ -390,6 +390,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/MealWatch.cpp
 	src/openc2e/creatures/Kinds.cpp
 	src/openc2e/creatures/KinSenses.cpp
+	src/openc2e/creatures/Nursing.cpp
 	src/openc2e/creatures/Thoughts.cpp
 	src/openc2e/creatures/Relationships.cpp
 	src/openc2e/creatures/Comfort.cpp
@@ -527,6 +528,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KinSensesTest.cpp
+	src/openc2e/tests/NursingTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
 	src/openc2e/tests/HeredityLoadTest.cpp

@@ -258,6 +258,21 @@ struct MindPerception {
 		float need = 0;
 	};
 	Companion companion;
+	// nursing (owner, 2026-12-19; creatures/Nursing.h). A baby's nurser: its
+	// mother, or a father as a wet nurse when its mother is not around;
+	// whether they feed it (else comfort only: a Kai baby at a nurser with no
+	// milk for it), the sips they could give now (0: none ready), where they
+	// are when in sight,
+	// and whether it is in contact with them or nursing now. A nurser's baby
+	// nursing at them now. A wet-nurse father's hungry motherless baby close
+	// by (its hunger 0-1).
+	struct Nurse {
+		std::string who; // a moniker; "" none
+		AgentRef agent;
+		bool mother = false, feeds = false, seen = false, contact = false, nursing = false;
+		float x = 0, y = 0, milk = 0, hunger = 0;
+	};
+	Nurse nurse, nursingBaby, orphan;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind
 	// asked for (CreatureMind::wantedSignatures), by moniker: here and through
 	// the doorways each way

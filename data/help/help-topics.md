@@ -737,6 +737,15 @@ The child's genome is made from both parents', switching from one to the other a
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
 - At the limit on creatures, norns' eggs wait; grendels' and ettins' come first.
 
+### Nursing
+
+A mother nurses their own baby from the day the baby hatches until the baby grows into a child. When the baby is hungry, they go to their mother, settle close beside them, face them, and suckle, and the mother stays still while they feed. The milk comes out of the mother's own body: a nursing mother grows hungrier, and one with nothing left in them has no milk to give. Each feed also comforts the baby a little.
+
+- **Rich milk** is a gene that sets how much milk a creature gives. With no copies (most creatures), their milk is a modest top-up beside solid food; one copy gives more; two copies give milk a baby can live on. It is inherited like the colour genes, one copy from each parent, and the Body tab of the [[Health Kit]] shows it.
+- **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
+- **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby.
+- Any baby can still be fed from the Baby's Milk vendor beside the incubator.
+
 ### Helping
 
 The [[Breeder's Kit]] shows readiness, has aphrodisiacs, and can inseminate a female with any creature's genes. The [[Hatchery]]'s Breeds page can lay an egg of any breed you have.
@@ -881,7 +890,7 @@ Every creature carries 256 chemicals, each at a level from 0 to 255. Their genes
 Creatures 2 names 152 chemicals and leaves 100 unnamed (shown by number). Its own creatures use none of them, but some breed packs do, and Zeetures shows their names:
 
 - **The Canny Norns,** and the Kai and Goat Norns made from them: **SeaASH** (132), a third connection-growing signal like ConASH, and an **Echo** for each drive (200-216, Pain Echo to Stress Echo): when a drive is eased, besides Reward, its echo tells the brain which one. Names from the Canny Norns' own chemical list.
-- **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for their baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when they lay, which makes them broody and pauses their cycle; **Maternal Pheromone** (196), the scent that tells a baby their mother is near; **Milk** (194), from the baby's mother or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
+- **The Kai Norns** (Joelle Vara and Lis Morris), whose mothers nurse their babies: **Broodiness** (199), the mother's drive to care for their baby, with **Broodiness Increase** (192), **Broodiness Decrease** (193), and **Broodiness Echo** (197); **Oxytocin** (198), released in a mother when their baby hatches (in Zeetures; in the pack, when they lay), which makes them broody and pauses their cycle; **Maternal Pheromone** (196), the scent that tells a baby they are nursing; **Milk** (194), from a Kai nurser or the milk vendor; and **Milk Byproducts** (195), half-digested milk. Names from the pack's own list.
 - **The Scorpio Norns:** **Food Reserve** (65), Hunger Decrease kept back after a meal and turned into starch when hungry again. **Stray Signal** (149), in the Scorpio and Midsummer Norns, is released by the brain and read by nothing. Names ours.
 - **Zeetures's own medicines** use three more: **Cough Suppressant** (160), **Fever Reducer** (161), and **Pain Reliever** (162), given by the cough syrup, fever drops, and painkiller. While one is in the blood it takes away its symptom's chemical (histamine B, fever toxin, or pain), and it fades over a few minutes. The [[Science Kit]]'s Syringe can give them, too (Medicinal list). See [[Illness and medicine]].
 

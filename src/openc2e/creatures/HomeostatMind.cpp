@@ -473,6 +473,14 @@ struct Params {
 	// imprint's strength (as a scent urge for a drive), at least
 	// companionWant x strength; out of sight, its own scent is followed
 	float companionNear = 110.0f, companionRelief = 0.5f, companionWant = 0.15f;
+	// Nursing (MindPerception::nurse, Nursing.h): a baby hungry from
+	// nurseHunger (0-1) expects nursing to ease its hunger by nurseRelief
+	// (all of it with two sips ready, less with fewer, so food close by can
+	// win over a nurser with little to give), and while it nurses it is held
+	// by nurseStay plus its hunger; a nurser stays put while a baby nurses at
+	// them by nurserStay; a wet-nurse father goes to a hungry motherless baby
+	// in sight by wetNursePull times its hunger (modest: about a scent urge)
+	float nurseHunger = 0.12f, nurseRelief = 0.5f, nurseStay = 0.3f, nurserStay = 0.3f, wetNursePull = 0.12f;
 	// a healer (tend any-kind) tends one in pain from this much (0-1)
 	float tendPain = 0.25f;
 	float tendCalmPower = 2.0f; // a tend urge without a drive: times (1 - most pressing need)^this
@@ -6336,6 +6344,7 @@ class HomeostatMind : public CreatureMind {
 		addShare(p, d, canWest, canEast, out);
 		addDefend(p, d, out);
 		addCompanion(p, d, D, canWest, canEast, out);
+		addNursing(p, d, D, canWest, canEast, out);
 		addForage(p, d, D, canWest, canEast, out);
 		addStarveLeave(p, d, D, canWest, canEast, out);
 		addMateSeek(p, d, D, canWest, canEast, out);
@@ -6582,6 +6591,61 @@ class HomeostatMind : public CreatureMind {
 		if (watch && p.tick % 20 == 0)
 			fmt::print("[homeostat] creature {} t{}: IMPRINTED on {} ({}), want {:.3f}\n", p.creatureId, p.tick, cp.who,
 				cp.seen ? fmt::format("in sight, {:.0f} px", std::fabs(dxTo(p, cp.x))) : std::string("out of sight"), want);
+	}
+
+	// Nursing (owner, 2026-12-19; MindPerception::nurse, Nursing.h). A hungry
+	// baby takes its nurser for food, as it takes a milk bottle: it goes to
+	// them, and once beside them stays while it nurses (the engine nurses it
+	// on contact). What it expects is inborn, as a newborn's rooting and
+	// suckling are, not learned: nursing eases its hunger, by as much as the
+	// milk its nurser has ready allows (none ready: not sought). Held as a step (chain), so nothing about
+	// watching a creature is learned from it. A nurser stays put while a baby
+	// nurses at them; a wet-nurse father is drawn, modestly, to a hungry baby
+	// in sight that has no mother about.
+	void addNursing(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (p.carried || p.riding)
+			return;
+		static const bool watch = devenv("OPENC2E_WATCH_NURSING") != nullptr;
+		auto stay = [&](const MindPerception::Nurse& n, float want, const char* why) {
+			const SeenAgent* s = seenWho(p, n.who);
+			if (!s)
+				return;
+			Candidate c{s->category, 0, s->distance, want, 0, want}; // (quiescent: still, watching them)
+			c.target = s->agent;
+			c.who = s->who;
+			c.chain = true;
+			c.urge = std::string(why) + n.who;
+			out.push_back(c);
+			if (watch && p.tick % 10 == 0)
+				fmt::print("[homeostat] creature {} t{}: NURSE {}{} want {:.3f}\n", p.creatureId, p.tick, why, n.who, want);
+		};
+		const auto& n = p.nurse;
+		if (!n.who.empty()) {
+			if (n.nursing)
+				stay(n, prm.nurseStay + d[HUNGER], "nursing:");
+			else if (n.feeds && d[HUNGER] >= prm.nurseHunger && n.milk > 0) {
+				// (as good as a meal with two sips or more ready; with less, food
+				// nearby can win)
+				Expectation milk;
+				milk.delta[HUNGER] = -prm.nurseRelief * std::min(1.0f, 0.3f + 0.35f * n.milk);
+				const float want = predictedRelief(d, D, milk);
+				if (n.contact)
+					stay(n, want, "nurse:");
+				else if (n.seen) {
+					addGoTo(p, want, n.x, n.y, "nurse:" + n.who, canWest, canEast, out, d[HUNGER]);
+					if (watch && p.tick % 10 == 0)
+						fmt::print("[homeostat] creature {} t{}: NURSE seek {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, n.who, std::fabs(dxTo(p, n.x)), want);
+				}
+			}
+		}
+		if (!p.nursingBaby.who.empty())
+			stay(p.nursingBaby, prm.nurserStay, "nursed:");
+		const auto& o = p.orphan;
+		if (!o.who.empty() && o.seen && p.nursingBaby.who.empty()) {
+			addGoTo(p, prm.wetNursePull * o.hunger, o.x, o.y, "wetnurse:" + o.who, canWest, canEast, out);
+			if (watch && p.tick % 10 == 0)
+				fmt::print("[homeostat] creature {} t{}: WET NURSE pull to {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, o.who, std::fabs(dxTo(p, o.x)), prm.wetNursePull * o.hunger);
+		}
 	}
 
 	// Sharing (owner's idea, 2026-11-11: share with friends): not hungry

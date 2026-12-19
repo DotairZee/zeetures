@@ -61,6 +61,7 @@
 #include "Temperament.h"
 #include "BrainProfiles.h"
 #include "KinSenses.h"
+#include "Nursing.h"
 #include <map>
 #include <optional>
 #include <sstream>
@@ -1299,6 +1300,12 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 		s.feltSenseIntensity = g->intensity;
 		for (unsigned int i = 0; i < 4; i++) {
 			if (g->drives[i] != 0 && g->drives[i] != 255 && g->amounts[i] > 0) {
+				// laying gives no Oxytocin: a mother gets it when her baby
+				// hatches (Nursing.h; OPENC2E_NO_NURSING: as the genome says)
+				if (engine.version == 2 && Nursing::dropFromStimulus(s.id, g->drives[i])) {
+					fmt::print("* NURSING t{}: laying's Oxytocin {} left out (it comes at hatching)\n", world.tickcount, (int)g->amounts[i]);
+					continue;
+				}
 				addChemical(g->drives[i], g->amounts[i]);
 				s.feltChem[i] = g->drives[i];
 				s.feltAmount[i] = g->amounts[i];
@@ -2177,6 +2184,32 @@ MindPerception oldCreature::buildPerception() {
 					}
 				}
 			}
+			// nursing (Nursing.h): a baby's nurser, a nurser's baby nursing
+			// now, and a wet-nurse father's hungry motherless baby close by
+			if (engine.version == 2 && isAlive() && !p.self.empty()) {
+				auto where = [&](const std::string& who, bool& seen, float& x, float& y) {
+					for (auto& s : p.visible)
+						if (s.who == who) {
+							seen = true;
+							x = s.x, y = s.y;
+						}
+				};
+				Nursing::ForBaby fb;
+				if ((int)getStage() == 0 && Nursing::forBaby(p.self, fb)) {
+					p.nurse.who = fb.who;
+					p.nurse.agent = fb.agent;
+					p.nurse.feeds = fb.feeds;
+					p.nurse.contact = fb.contact;
+					p.nurse.nursing = fb.nursing;
+					p.nurse.mother = fb.mother;
+					p.nurse.milk = fb.milk;
+					where(fb.who, p.nurse.seen, p.nurse.x, p.nurse.y);
+				}
+				if (Nursing::nursingNow(p.self, p.nursingBaby.who, p.nursingBaby.agent))
+					where(p.nursingBaby.who, p.nursingBaby.seen, p.nursingBaby.x, p.nursingBaby.y);
+				if (Nursing::hungryOrphanNear(p.self, p.orphan.who, p.orphan.agent, p.orphan.hunger))
+					where(p.orphan.who, p.orphan.seen, p.orphan.x, p.orphan.y);
+			}
 			// water ahead on either side (to stay out of seas when walking)
 			for (auto& [n, door] : here->getDoors()) {
 				if (door.perm < fit || !n->deepWater())
@@ -2547,8 +2580,11 @@ void oldCreature::updateBrainCells(MindPerception& p) {
 			if (!me.empty() && !them.empty() && world.history->hasMoniker(me) && world.history->hasMoniker(them)) {
 				monikerData& m = world.history->getMoniker(me);
 				monikerData& t = world.history->getMoniker(them);
-				if (m.mother == them || m.father == them)
-					set(17, 255); // my parent
+				if (m.mother == them || m.father == them) {
+					// (not for a baby whose genes make milk from it: Nursing.h)
+					if (Nursing::parentCellByProximity(this))
+						set(17, 255); // my parent
+				}
 				else if (t.mother == me || t.father == me)
 					set(18, 255); // my child
 				else if ((!m.mother.empty() && (m.mother == t.mother || m.mother == t.father)) || (!m.father.empty() && (m.father == t.father || m.father == t.mother)))
@@ -2562,10 +2598,14 @@ void oldCreature::updateBrainCells(MindPerception& p) {
 		lastItDistance = -1;
 		itOtherSex = false;
 	}
-	// family close by and in sight, as well as IT (KinSenses.h)
+	// family close by and in sight, as well as IT (KinSenses.h); a baby
+	// whose genes make milk from "parent nearby" has that cell lit only
+	// while it nurses at a nurser who has milk for it (Nursing.h)
 	for (int k = 0; k < 3; k++)
-		if (kinNear[k])
+		if (kinNear[k] && (KinSenses::SIBLING + k != Nursing::PARENT_CELL || Nursing::parentCellByProximity(this)))
 			set(KinSenses::SIBLING + k, 255);
+	if (Nursing::milkCellLit(this))
+		set(Nursing::PARENT_CELL, 255);
 	if (KinSenses::youngForOppositeSex((int)stage) ? (otherSexNear || itOtherSex) : mateInSight)
 		set(19, 255);
 	{

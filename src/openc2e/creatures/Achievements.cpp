@@ -55,6 +55,10 @@ const std::vector<Def>& table() {
 		{"brood_watch", CARE, "Close Beside", "A broody parent stays close beside their baby (a breed with a broodiness drive, such as the Kai Norns).", "", false, NO, 1, 2},
 		// (additions/milk-vendor.cos, ACHV: the Baby's Milk vendor's bottles)
 		{"bottle_fed", CARE, "Bottle-Fed", "A baby drinks milk from a bottle from the Baby's Milk vendor.", "", false, NO, 1, 1},
+		// (Nursing.cpp: mothers and wet nurses nursing babies)
+		{"first_feed", CARE, "First Feed", "A baby nurses for the first time.", "", false, NO, 1, 1},
+		{"wet_nurse", CARE, "Wet Nurse", "A father nurses a baby whose mother is not around.", "", false, NO, 1, 2},
+		{"weaned", CARE, "Weaned", "A baby who nursed at least three times grows into a child.", "", false, NO, 1, 2},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},
 		{"second_generation", BREEDING, "Second Generation", "A baby hatches whose parents both hatched in this world.", "", false, NO, 1, 2},
@@ -139,6 +143,8 @@ const std::vector<Def>& table() {
 		{"hidden_inheritance", BREEDING, "Hidden Inheritance", "A baby shows a recessive colour morph that both parents carried unseen.", "", false, NO, 1, 3},
 		{"albino_hatched", BREEDING, "Snow White", "An albino baby hatches.", "", false, NO, 1, 4},
 		{"axanthic_hatched", BREEDING, "Slate Grey", "An axanthic baby hatches: no yellow or red, only slate greys and blues.", "", false, NO, 1, 4},
+		// (Heredity.cpp: the Rich milk gene, Nursing.h)
+		{"land_of_milk", BREEDING, "Land of Milk", "A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.", "", false, NO, 1, 2},
 		{"monochrome_hatched", BREEDING, "Dyed in the Wool", "A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.", "", false, NO, 1, 4},
 		{"starfreckle_surge", BREEDING, "Lit from Within", "A starfreckled creature's lights surge to full brightness after dark.", "", false, NO, 1, 3},
 		{"full_print", BREEDING, "Full Print", "A baby hatches with the boldest jaguar print: two copies of speckled and two of print depth.", "", false, NO, 1, 4},

@@ -19,8 +19,10 @@
  * are already hidden in a population and can come out through breeding.
  *
  * The first genes are the colour morphs (Morphs below: SkeletalCreature
- * draws them), print depth, which sets how bold speckled's print is, and
- * the three tone genes, which set a monochrome coat's tone.
+ * draws them), print depth, which sets how bold speckled's print is, the
+ * three tone genes, which set a monochrome coat's tone, and Rich milk
+ * (group "care"), how much milk a nurser gives (Nursing.h); a Kai-type
+ * founder (its genome digests Milk) always has two copies of that.
  * A new gene is one more Locus in loci() and, if it changes the body,
  * something that reads copies() or strength().
  *
@@ -123,6 +125,11 @@ void forgetUnborn(const std::string& genome); // (the odds trials)
 // the traits alone of a child conceived by MUM and DAD (their colours left
 // alone: no new genes arise), for the odds trials
 void conceivedTraits(const std::string& child, const std::string& mum, const std::string& dad);
+
+// how a founder's genome is told Kai-type (it digests Milk: GenomeDigests.h)
+// for the Rich milk founder rule; null: the world's genomes (unit tests set
+// their own)
+void setKaiCheck(bool (*check)(const std::string& moniker));
 
 // developer aids (the director's "heredity" cue) and the kits
 void setPair(const std::string& moniker, const std::string& locus, Pair p);

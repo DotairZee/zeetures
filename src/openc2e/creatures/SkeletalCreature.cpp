@@ -2271,6 +2271,8 @@ void SkeletalCreature::tick() {
 
 	if (!water.on)
 		lookAtHand();
+	if (suckling && !water.on)
+		suckleTick();
 
 	// TODO: every 2 ticks = correct? what about the engine var?
 	ticks++;
@@ -3044,6 +3046,44 @@ void setHeadFollowsHand(int mode) {
 // own angle comes back.
 std::string SkeletalCreature::headState() const {
 	return fmt::format("dir {} head pose {} (own {}) eyes {} approaching {}", posedirection, pose[1], poseHead, eyesclosed ? "closed" : "open", approaching);
+}
+
+void SkeletalCreature::setSuckling(bool on, bool east, bool bob) {
+	if (suckling && !on && pose[1] != poseHead) {
+		pose[1] = poseHead;
+		recalculateSkeleton();
+	}
+	suckling = on;
+	suckleEast = east;
+	suckleBob = bob;
+}
+
+// Suckling (Nursing.h): facing its nurser, its head angled forward and a
+// little up, then level, about three times a second; drawn from its own
+// pictures (no new art)
+void SkeletalCreature::suckleTick() {
+	if (engine.version != 2 || !creature || !creature->isAlive() || eyesclosed)
+		return;
+	bool changed = false;
+	const unsigned int want = suckleEast ? 0 : 1;
+	if (posedirection != want) {
+		// (every part turned round, angles kept; a part facing out or away,
+		// C2's one front and one back picture, 8 and 9, turned level)
+		auto turned = [&](unsigned int p) { return p < 8 ? p % 4 + want * 4 : 1 + want * 4; };
+		for (int i = 0; i < SkeletalPartCount(); i++)
+			pose[i] = turned(pose[i]);
+		poseHead = turned(poseHead);
+		posedirection = want;
+		direction = suckleEast ? 2 : 3;
+		changed = true;
+	}
+	const unsigned int head = suckleBob ? ((ticks / 3) % 2 ? 2u : 1u) + posedirection * 4 : poseHead;
+	if (pose[1] != head) {
+		pose[1] = head;
+		changed = true;
+	}
+	if (changed)
+		recalculateSkeleton();
 }
 
 void SkeletalCreature::lookAtHand() {

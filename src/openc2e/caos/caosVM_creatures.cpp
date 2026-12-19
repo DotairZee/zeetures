@@ -22,6 +22,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
+#include "creatures/Nursing.h"
 #include "creatures/Hive.h"
 #include "creatures/Kinds.h"
 #include "MetaRoom.h"
@@ -1413,6 +1414,9 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	// what its parents' lightning passes down (the Cryolab's "Pass down to
 	// its young", Experiments.h)
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
+	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
+	if (!world.history->quiet)
+		Nursing::hatched(AgentRef(a).lock(), realmoniker);
 
 	vm->setTarg(a);
 }

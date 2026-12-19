@@ -43,6 +43,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Heredity.h"
+#include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
 #include "creatures/Hive.h"
 #include "creatures/Assimilation.h"
@@ -2514,6 +2515,47 @@ static void runDirector() {
 						sk->skeletonInit();
 			}
 			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+		} else if (cmd == "nurse") { // "nurse WHO": their nursing printed (Rich milk, store, nurser: Nursing.h); "nurse WHO store F": their store of milk set to F (0-1) of full; "nurse WHO hatched": as if WHO had just hatched (their mother's Oxytocin, once); "nurse BABY with NURSER [DX]": BABY put DX px (default 30) beside NURSER's middle on BABY's side, their feet level, and made hungry (Hunger 200); "nurse all": every creature in the world printed
+			std::string who, what, other;
+			l >> who;
+			if (who == "all") { // ("nurse all": every creature in the world)
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow()))
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a))
+						if (world.history && ca->getCreature())
+							if (std::string m = world.history->findMoniker(ca->getCreature()->getGenome()); !m.empty())
+								fmt::print("* NURSE {} genus {}: {}\n", m, (int)a->genus, Nursing::describe(m));
+				who.clear();
+			}
+			auto monOf = [&](const std::string& w) {
+				std::string mon = w;
+				if (world.history && !world.history->hasMoniker(w))
+					for (auto& [m, d] : world.history->all())
+						if (d.name == w)
+							mon = m;
+				return mon;
+			};
+			const std::string mon = monOf(who);
+			if (l >> what) {
+				float f = 0;
+				if (what == "store" && l >> f)
+					Nursing::setStore(mon, f);
+				else if (what == "hatched")
+					Nursing::hatched(creature(mon).lock(), mon);
+				else if (what == "with" && l >> other) {
+					float dx = 30;
+					l >> dx;
+					if (auto b = creature(mon).lock())
+						if (auto n = creature(monOf(other)).lock()) {
+							const float side = b->x + b->getWidth() / 2.0f < n->x + n->getWidth() / 2.0f ? -1.0f : 1.0f;
+							b->moveTo(n->x + n->getWidth() / 2.0f + side * dx - b->getWidth() / 2.0f, n->y + n->getHeight() - b->getHeight());
+							if (auto* ca = dynamic_cast<CreatureAgent*>(b.get()))
+								if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()))
+									oc->addChemical(3, 200);
+						}
+				}
+			}
+			if (!who.empty())
+				fmt::print("* NURSE {}: {}\n", mon, Nursing::describe(mon));
 		} else if (cmd == "freckle") { // "freckle WHO hold F": starfreckle's surge held at F (-1: let go); "freckle eyes N": the eyes' glow (Starfreckle::EyeGlow), every creature redrawn
 			std::string who, what;
 			float f = 0;
@@ -4439,6 +4481,7 @@ bool Engine::initialSetup() {
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
+		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();
 		Weather::reset();
