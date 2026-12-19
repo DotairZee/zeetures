@@ -622,8 +622,8 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 		// fish's tail (the MerNorns' youths and adults), against its oldest
 		// young legs above the one shown, or else left as drawn. Measured
 		// against the tail, a MerNorn baby's and child's legs (drawn the
-		// size of C2's own norn's) came out 1.4 times as big (owner,
-		// 2026-12-19: "way too big", a baby by the incubator).
+		// size of C2's own norn's) came out 1.4 times as big (the owner's
+		// report of 2026-12-19, a baby by the incubator).
 		int legsAdult = adult;
 		if (adult >= 0 && legSetIsTail(species, female, adult, breed)) {
 			legsAdult = -1;
