@@ -87,9 +87,9 @@ const int FIRST_SPECIES = 201, COUNT = 3;
 // time, so a bottle lying in the tray hid the cabinet from every creature
 const int CABINET_GENUS = 8, CABINET_SPECIES = 200;
 // the cabinet's three buttons in its picture (x0, y0, x1, y1, inclusive):
-// cough syrup, fever drops, painkiller, as C_BUTTONS in
-// art/medicine_cabinet.py prints them (keep the two the same)
-#define CABINET_BUTTONS {12, 84, 25, 95}, {29, 84, 42, 95}, {46, 84, 59, 95}
+// cough syrup, fever drops, painkiller, as `art/medicine_cabinet.py
+// --from-masters` prints them (keep the two the same)
+#define CABINET_BUTTONS {25, 84, 34, 93}, {39, 84, 48, 93}, {54, 84, 63, 93}
 // doses taken close together top a medicine up to this, never past it
 const int mostInBlood = 180;
 

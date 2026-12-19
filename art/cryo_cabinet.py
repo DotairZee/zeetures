@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 """The domed lab's cryo cabinet, its dry-ice fog, and its reader on the lab's
 green monitor (owner, 2026-12-11: the experimentation chamber's pod is the
-cryo cabinet, style 4 of the second round of mock-ups). Drawn procedurally
-from scratch (numpy and Pillow, 4x supersampled, fixed seeds); no picture
-is read to make the sprites. Drawn through Antigravity's CLI from our brief
-(tools/mockups/experiment-chamber/ingame/brief.md in the project folder:
-sizes, frames, the room's palette, where it stands), checked and placed in
-the game by us.
+cryo cabinet, style 4 of the second round of mock-ups; redrawn 2026-12-19
+as option C of the redraws, the industrial freezer cabinet on a plain steel
+plinth, the hazard stripes taken off at the owner's request). zcrf, zcrb,
+and zcrc are drawn procedurally from scratch (numpy and Pillow, 4x
+supersampled, fixed seeds; no picture is read to make them), first drawn
+through Antigravity's CLI from our brief (tools/mockups/experiment-chamber/
+ingame/brief.md in the project folder), checked and placed in the game by
+us.
 
   zcry  22 frames, 100 x 176: the cabinet, two layers (additions/
         cryo-chamber.cos draws part 0 behind a creature inside, part 1 in
-        front). 0-3 the back: the cabinet with its door away, the inside
-        dark, flickering on, lit, cryo (cyan, frost). 4-21 the front with
-        the doorway cut out, and the door: 4 shut and dark; 5 screen on,
-        lamp amber; 6 seals lit; 7 bolts back, vapor; 8 door unsealed;
-        9-13 swinging open on its left hinges (20-100 degrees); 14 open;
-        15 shut and sealed; 16-19 frost spreading over the window; 20-21
-        frozen (a slow shimmer; the window's middle clearer, so a creature
-        behind it shows). Plinth bottom at y 175, body x 10-89.
+        front). Cut from three masters (the cabinet shut, open, and
+        frozen, drawn by Nano Banana 3 on 2026-12-19 from our earlier
+        masters; kept in the project folder, not committed) by
+        zcry_from_masters(); the frames are committed as
+        art/cryo_cabinet/zcry_frames.png and generate_zcry() reads them.
+        0-3 the back: the cabinet with its door away, the inside dark,
+        flickering on, lit, cryo (cyan, frost). 4-21 the front with the
+        doorway cut out, and the door: 4 shut and dark; 5 screen on, lamp
+        amber; 6 seals lit; 7 seals lit, vapor; 8 door unsealed (lamp
+        green); 9-13 swinging open on its left hinges (20-100 degrees);
+        14 open; 15 shut and sealed (lamp cyan); 16-19 frost spreading
+        over the window; 20-21 frozen (a slow shimmer; the window glass
+        partly clear, so a creature behind it shows). Plinth bottom at
+        y 175, body x 13-88, doorway x 25-76, y 40-160 (DOORWAY_1X).
   zcrf  16 frames, 240 x 60: fog rolling out along the floor from the
         cabinet's base (floor line y 48, plinth x 80-159): 0 first jets,
         1-5 rolling out both ways, 6-8 churning, 9-15 thinning away. No
@@ -29,13 +37,17 @@ the game by us.
         The reader's 64 pictures (zcrt) are made from these on the
         player's machine, with outlines of the real creatures from their
         own game (art/cryo_reader.py, madeart/cryo_reader.cpp).
-  zcrc  28 frames, 16 x 11: the splice counter laid over the cabinet's
-        small upper-right screen (0-25 the count, 26 unlocked, 27 off).
+  zcrc  28 frames, 15 x 10: the splice counter laid over the cabinet's
+        screen at the top right (0-25 the count, 26 unlocked, 27 off).
 
     python3 art/cryo_cabinet.py OUT_DIR [REF_DIR]
+    python3 art/cryo_cabinet.py --from-masters MASTER_DIR
 
-writes OUT_DIR/zcry.png, zcrf.png, zcrb.png, zcrc.png (frames stacked, counted in an
-openc2e-frames tEXt chunk; art/sprites has them) and preview sheets; the
+the second cuts zcry's frames again from MASTER_DIR's cryo-shut.png,
+cryo-open.png, and cryo-frozen.png into art/cryo_cabinet/zcry_frames.png.
+The first writes OUT_DIR/zcry.png, zcrf.png, zcrb.png, zcrc.png (frames
+stacked, counted in an openc2e-frames tEXt chunk; art/sprites has them) and
+preview sheets; the
 previews that show the room use REF_DIR's spot-1x.png and monitor-1x.png
 if given (crops of the player's own game, never committed).
 """
@@ -220,23 +232,44 @@ def warp_rgba_quad(src_arr, dst_w, dst_h, dst_quad):
 # ---------------------------------------------------------------------------
 # SPRITE 1: zcry.png — Cryo Cabinet (22 frames of 100 x 176 px)
 # ---------------------------------------------------------------------------
+#
+# The industrial freezer cabinet (owner, 2026-12-19: option C of the redraw
+# mock-ups, "Industrial freezer cabinet", "but remove the black and yellow
+# stripes at the bottom"). Drawn by Nano Banana 3 (the nano-banana plug-in;
+# Antigravity's image quota had run out) from our brief: the domed lab and
+# the console beside the cabinet described in words and colours sampled from
+# earlier in-game shots; nothing of Gameware's art was shown to it. Three
+# masters, registered to the pixel: shut, open (the door swung out to the
+# left, the empty chamber lit) and frozen (the window frosted, the chamber
+# glowing cyan); each was edited so the plinth is plain steel, and the shut
+# one so the control panel's small screen is big enough for the splice
+# counter (whose panel, with its knobs and lamp, is put on the other two).
+# They are in the project folder (previews/redraws-2026-12-19/masters/ship,
+# cryo-shut.png, cryo-open.png, cryo-frozen.png; about 2 MB each, not
+# committed). `--from-masters DIR` cuts the 22 frames from them into
+# art/cryo_cabinet/zcry_frames.png, which is committed; making the sprites
+# reads that sheet.
+#
+# The layers (additions/cryo-chamber.cos): part 0 (frames 0-3) is the
+# cabinet with the open master's chamber in its doorway, dark, flickering
+# on, lit, or glowing cold; part 1 (frames 4-21) is the front with the
+# doorway cut out and the door, drawn over a creature inside. The window's
+# glass is partly see-through (shut 62% opaque; frozen, the frost opaque and
+# the clear middle 45%), so a creature inside shows through it. Part 1's
+# poses: 0 shut, dark, lamp off; 1 lamp amber; 2 the door's seals lit; 3
+# vapor at the seams; 4 the lamp green, the door unsealed; 5-9 the door
+# swinging open on its left hinges (20, 40, 60, 80 and 100 degrees: the shut
+# door warped in perspective, then the open door turned back); 10 open (the
+# open master); 11 shut, lamp cyan; 12-15 frost spreading in from the
+# window's edges and over the top and plinth; 16 and 17 frozen (a slow
+# shimmer).
 
 CAB_W, CAB_H = 100, 176
-# Key 1x coordinates (consistent across back & front layers)
-BODY_X0, BODY_X1 = 11.3, 79.0   # Front face width ~68 px
-SIDE_X1 = 89.0                  # Right 3D side face: x 79..89 (body total x 10..89 with plinth)
-PLINTH_X0 = 10.35
-TOP_Y = 26.0
-PLINTH_Y0, PLINTH_Y1 = 160.0, 176.0
-
-# Door & doorway cavity 1x coords
-DOOR_X0, DOOR_X1 = 14.5, 76.5   # 62 px wide, center x=45.5
-DOOR_Y0, DOOR_Y1 = 58.0, 158.0  # 100 px tall, center y=108.0
-CAV_X0, CAV_X1 = 18.0, 73.0     # 55 px wide cavity (fits 55x90 creature cleanly)
-CAV_Y0, CAV_Y1 = 62.0, 157.0    # 95 px tall cavity
-WIN_X0, WIN_X1 = 22.5, 68.5     # 46 px wide window
-WIN_Y0, WIN_Y1 = 67.0, 148.0    # 81 px tall window
-WIN_R = 7.5
+ZCRY_SHEET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cryo_cabinet", "zcry_frames.png")
+# the cabinet in the frame (the doorway, the body, the small screen: also in
+# creatures/Experiments.cpp and additions/cryo-chamber.cos)
+DOORWAY_1X = (24.6, 40.2, 76.4, 160.1)   # x0, y0, x1, y1
+BODY_1X = (13.4, 87.6)
 
 
 def make_grid(w=CAB_W, h=CAB_H, s=S):
@@ -246,1230 +279,229 @@ def make_grid(w=CAB_W, h=CAB_H, s=S):
     return np.meshgrid(xs, ys)
 
 
-def paint_metal_texture(X, Y, seed=101):
-    """Chunky 1990s painted gray industrial metal base albedo + micro-grain."""
-    H, W = X.shape
-    grain = make_fbm(H, W, [(2.0 * S, 0.35), (6.0 * S, 0.40), (18.0 * S, 0.25)], seed)
-    speck = make_noise(H, W, 1.0 * S, seed + 555)
-    scuff = make_fbm(H, W, [(4.0 * S, 0.5), (12.0 * S, 0.5)], seed + 999)
-    # Base warm-neutral gray (slightly warmer on upper-left, cooler toward bottom-right)
-    ny = np.clip((Y - TOP_Y) / (PLINTH_Y0 - TOP_Y), 0.0, 1.0)
-    nx = np.clip((X - BODY_X0) / (BODY_X1 - BODY_X0), 0.0, 1.0)
-    light = 0.66 - 0.14 * ny - 0.07 * nx + 0.05 * np.exp(-((nx - 0.25) ** 2 + (ny - 0.15) ** 2) * 3.0)
-    tex = light + (grain - 0.5) * 0.12 + (speck - 0.5) * 0.05
-    # Slight warm highlight tint top-left, cool shadow tint bottom-right
-    warm = (1.0 - 0.6 * ny) * (1.0 - 0.5 * nx)
-    r = tex + 0.018 * warm - 0.014 * (1.0 - warm)
-    g = tex + 0.015 * warm - 0.008 * (1.0 - warm)
-    b = tex - 0.012 * warm + 0.012 * (1.0 - warm)
-    # Subtle brownish-gray wear spots near bottom edges
-    wear = smoothstep(0.65, 0.92, scuff) * smoothstep(0.65, 1.0, ny) * 0.14
-    r = r - wear * 0.15
-    g = g - wear * 0.25
-    b = b - wear * 0.38
-    return np.stack([np.clip(r, 0, 1), np.clip(g, 0, 1), np.clip(b, 0, 1)], axis=2)
-
-
-def draw_rivet(canvas, X, Y, cx, cy, rad=1.8, dark_side=False):
-    """Draw a 3D dome-headed metal rivet with drop shadow and top-left specular."""
-    # Soft drop shadow offset bottom-right
-    ds = np.hypot(X - (cx + 0.55), Y - (cy + 0.65))
-    sh = (1.0 - smoothstep(rad * 0.65, rad * 1.35, ds)) * 0.45
-    blend_layer_inplace(canvas, (0.06, 0.07, 0.08), sh)
-
-    # Rivet dome
-    dx = (X - cx) / rad
-    dy = (Y - cy) / rad
-    r2 = dx * dx + dy * dy
-    d = np.sqrt(np.maximum(r2, 0.0))
-    mask = 1.0 - smoothstep(0.88, 1.06, d)
-    nz = np.sqrt(np.maximum(1.0 - np.minimum(r2, 1.0), 0.0))
-    # Upper-left light direction
-    lx, ly, lz = -0.45, -0.60, 0.66
-    ndotl = np.clip(dx * lx + dy * ly + nz * lz, 0.0, 1.0)
-    # Half-vector specular
-    hx, hy, hz = -0.26, -0.35, 0.90
-    spec = np.clip(dx * hx + dy * hy + nz * hz, 0.0, 1.0) ** 14
-    base = 0.22 if dark_side else 0.34
-    gain = 0.30 if dark_side else 0.46
-    lum = base + gain * ndotl + (0.28 if not dark_side else 0.14) * spec
-    rgb = np.stack([
-        np.clip(lum * 1.02, 0, 1),
-        np.clip(lum * 1.01, 0, 1),
-        np.clip(lum * 0.98 + 0.02 * (1.0 - ndotl), 0, 1),
-    ], axis=2)
-    blend_layer_inplace(canvas, rgb, mask)
-
-
-def draw_curved_pipe(canvas, X, Y):
-    """Curved gray iron pipe hooking over top cap from left-front toward back-right."""
-    # Pipe centerline: vertical riser at x=30, y=26->16, semicircle arch centered (41, 16) r=11
-    # descending at x=52, y=16->26
-    cx, cy, R_arch = 41.0, 16.5, 11.0
-    r_pipe = 4.6
-
-    # Distance to horseshoe spine + local tangent & cross-section coord
-    # Split into left riser (y >= cy, x <= cx), arch (y < cy), right riser (y >= cy, x > cx)
-    # Compute distance and normalized radial vector across pipe cross-section
-    d_left = np.where(Y >= cy, np.abs(X - (cx - R_arch)), 1e6)
-    d_left = np.where(Y <= 26.5, d_left, 1e6)
-    d_right = np.where((Y >= cy) & (Y <= 26.5), np.abs(X - (cx + R_arch)), 1e6)
-
-    ang = np.arctan2(Y - cy, X - cx)  # negative in upper half
-    rad_from_c = np.hypot(X - cx, Y - cy)
-    d_arch = np.where(Y < cy, np.abs(rad_from_c - R_arch), 1e6)
-
-    # Combine smoothly via min
-    d_spine = np.minimum(d_arch, np.minimum(d_left, d_right))
-    # Cross-section signed coordinate u in [-1, 1] perpendicular to spine (negative = upper/left)
-    u_left = (X - (cx - R_arch)) / r_pipe
-    u_right = (X - (cx + R_arch)) / r_pipe
-    u_arch = -(rad_from_c - R_arch) / r_pipe  # outer edge is negative (top-lit)
-    u = np.where(d_arch <= np.minimum(d_left, d_right), u_arch,
-                 np.where(d_left <= d_right, u_left, u_right))
-
-    # Normal in 3D across cylindrical cross-section
-    u_c = np.clip(u, -1.0, 1.0)
-    nz = np.sqrt(np.maximum(1.0 - u_c * u_c, 0.0))
-    # Outward cross-section direction in 2D
-    nx_arch = np.cos(ang)
-    ny_arch = np.sin(ang)
-    nx = np.where(d_arch <= np.minimum(d_left, d_right), -u_c * nx_arch, u_c)
-    ny = np.where(d_arch <= np.minimum(d_left, d_right), -u_c * ny_arch, 0.0)
-
-    # Right leg recedes into back (slightly darker/shadowed)
-    depth_fade = smoothstep(42.0, 56.0, X)
-    # Lighting from upper-left
-    ndotl = np.clip(nx * (-0.52) + ny * (-0.65) + nz * 0.55, 0.0, 1.0)
-    spec = np.clip(nx * (-0.30) + ny * (-0.42) + nz * 0.85, 0.0, 1.0) ** 10
-    noise = make_fbm(X.shape[0], X.shape[1], [(2.0 * S, 0.5), (6.0 * S, 0.5)], 303)
-
-    # Mask: clip cleanly at top cap y <= 26.2
-    pipe_mask = (1.0 - smoothstep(r_pipe - 0.35, r_pipe + 0.35, d_spine)) * (1.0 - smoothstep(25.8, 26.4, Y))
-    # Coupling collar ring around apex-right (ang ~ -1.05 rad)
-    collar_ring = (np.abs(ang - (-1.05)) < 0.14) & (Y < cy) & (d_arch < r_pipe + 0.8)
-    collar_mask = (1.0 - smoothstep(r_pipe + 0.35, r_pipe + 0.9, d_arch)) * \
-                  (1.0 - smoothstep(0.09, 0.15, np.abs(ang - (-1.05)))) * (Y < cy)
-    pipe_mask = np.maximum(pipe_mask, collar_mask)
-
-    lum = (0.14 + 0.52 * ndotl + 0.42 * spec + (noise - 0.5) * 0.07) * (1.0 - 0.38 * depth_fade)
-    lum = np.where(collar_ring, lum * 0.85 + 0.08 * spec, lum)
-    # Subtle dark outline rim
-    rim = smoothstep(r_pipe - 1.0, r_pipe, d_spine) * 0.35
-    lum = np.clip(lum - rim * 0.25, 0.05, 0.96)
-    rgb = np.stack([lum * 1.01, lum * 1.01, lum * 0.99 + 0.015 * (1.0 - ndotl)], axis=2)
-    blend_layer_inplace(canvas, rgb, pipe_mask)
-
-    # Base flanged collar on left riser sitting on top cap (x 24.5..35.5, y 23.0..26.3)
-    d_fl = sdf_rrect(X, Y, 24.2, 23.2, 35.8, 26.2, 1.0)
-    fl_m = 1.0 - smoothstep(-0.25, 0.25, d_fl)
-    fx = (X - 30.0) / 5.8
-    fnz = np.sqrt(np.maximum(1.0 - np.clip(fx * fx, 0, 1), 0.0))
-    fl_lum = 0.20 + 0.48 * np.clip(-fx * 0.55 + fnz * 0.75, 0, 1) + 0.32 * (np.clip(-fx * 0.3 + fnz * 0.9, 0, 1) ** 10)
-    fl_rgb = np.stack([fl_lum * 1.02, fl_lum * 1.01, fl_lum * 0.98], axis=2)
-    blend_layer_inplace(canvas, fl_rgb, fl_m)
-
-
-def build_cabinet_shell(X, Y):
-    """Build the shared cabinet outer shell (pipe, top cap, front body, right side, plinth).
-    Identical outer silhouette for both back layer (0-3) and front layer (4-21).
-    """
-    H, W = X.shape
-    canvas = np.zeros((H, W, 4), dtype=np.float32)
-
-    # 1. Curved top pipe (behind top cap lip)
-    draw_curved_pipe(canvas, X, Y)
-
-    metal = paint_metal_texture(X, Y, seed=101)
-
-    # 2. Shaded 3D right side face (x 78.5..89.0, y 27.5..161.5)
-    # Slight perspective taper at top right (y_top slopes from 26.0 at x=79 to 28.5 at x=89)
-    side_top = TOP_Y + 0.24 * np.clip(X - BODY_X1, 0.0, 10.0)
-    side_bot = PLINTH_Y0 + 1.0 - 0.08 * np.clip(X - BODY_X1, 0.0, 10.0)
-    d_side = np.maximum(
-        np.maximum(BODY_X1 - 1.0 - X, X - SIDE_X1),
-        np.maximum(side_top - Y, Y - side_bot)
-    )
-    side_mask = 1.0 - smoothstep(-0.25, 0.25, d_side)
-    side_nx = np.clip((X - BODY_X1) / (SIDE_X1 - BODY_X1), 0.0, 1.0)
-    side_ny = np.clip((Y - TOP_Y) / (PLINTH_Y0 - TOP_Y), 0.0, 1.0)
-    side_shade = (0.36 - 0.08 * side_ny - 0.06 * side_nx)
-    side_rgb = metal * side_shade[:, :, None] * np.array([0.92, 0.95, 1.00], dtype=np.float32)
-    # Subtle side access panels (matching mockup)
-    for (py0, py1) in [(41.0, 58.0), (128.0, 149.0)]:
-        dp = sdf_rrect(X, Y, 81.5, py0, 87.5, py1, 1.0)
-        seam = np.exp(-((dp / 0.55) ** 2)) * 0.45
-        hi = np.exp(-(((dp + 0.6) / 0.5) ** 2)) * (X < 84.5) * 0.14
-        side_rgb = np.clip(side_rgb * (1.0 - seam[:, :, None]) + hi[:, :, None], 0, 1)
-    blend_layer_inplace(canvas, side_rgb, side_mask)
-
-    # 3. Main front cabinet body (x 11..79, y 26..161)
-    d_body = sdf_rrect(X, Y, BODY_X0, TOP_Y, BODY_X1, PLINTH_Y0 + 1.0, 2.2)
-    body_mask = 1.0 - smoothstep(-0.25, 0.25, d_body)
-
-    # 3D beveled edge lighting around front face perimeter
-    bevel_w = 2.6
-    in_bevel = smoothstep(-bevel_w, 0.0, d_body)
-    # Gradient pointing outward near edges
-    left_edge = (1.0 - smoothstep(0.0, 3.0, X - BODY_X0))
-    right_edge = (1.0 - smoothstep(0.0, 3.5, BODY_X1 - X))
-    top_edge = (1.0 - smoothstep(0.0, 3.5, Y - TOP_Y))
-    bot_edge = (1.0 - smoothstep(0.0, 3.0, (PLINTH_Y0 + 1.0) - Y))
-
-    body_rgb = metal.copy()
-    # Warm top-left highlight bevel, cool dark right/bottom bevel
-    body_rgb += (0.14 * left_edge + 0.18 * top_edge)[:, :, None] * np.array([1.05, 1.03, 0.96], dtype=np.float32)
-    body_rgb *= (1.0 - 0.30 * right_edge - 0.18 * bot_edge)[:, :, None]
-    # Crisp vertical corner highlight at x ~ 78.2 before dropping into dark right side
-    corner_hi = np.exp(-(((X - (BODY_X1 - 1.2)) / 0.9) ** 2)) * 0.09
-    body_rgb += corner_hi[:, :, None]
-    # Dark outer rim outline (subtle 1990s grounded edge)
-    outer_rim = smoothstep(-0.7, 0.1, d_body) * 0.32
-    body_rgb *= (1.0 - outer_rim)[:, :, None]
-    blend_layer_inplace(canvas, np.clip(body_rgb, 0, 1), body_mask)
-
-    # 4. Chunky beveled top cap molding (y 25.2..30.8, x 10.4..80.0 front + side cap)
-    d_cap_side = np.maximum(
-        np.maximum(BODY_X1 - 0.5 - X, X - (SIDE_X1 + 0.3)),
-        np.maximum((TOP_Y - 0.5 + 0.24 * np.clip(X - BODY_X1, 0, 10)) - Y,
-                   Y - (TOP_Y + 4.5 + 0.24 * np.clip(X - BODY_X1, 0, 10)))
-    )
-    cap_side_m = 1.0 - smoothstep(-0.25, 0.25, d_cap_side)
-    blend_layer_inplace(canvas, metal * 0.34, cap_side_m)
-
-    d_cap = sdf_rrect(X, Y, BODY_X0 - 0.6, TOP_Y - 0.8, BODY_X1 + 0.5, TOP_Y + 4.5, 1.4)
-    cap_m = 1.0 - smoothstep(-0.25, 0.25, d_cap)
-    cap_y = np.clip((Y - (TOP_Y - 0.8)) / 5.3, 0.0, 1.0)
-    # Bright warm overhead top face transitioning into rounded front lip and dark underside groove
-    cap_shade = 1.25 - 0.32 * cap_y + 0.16 * np.exp(-((cap_y - 0.25) / 0.18) ** 2)
-    cap_rgb = metal * cap_shade[:, :, None] * np.array([1.03, 1.02, 0.97], dtype=np.float32)
-    cap_rgb *= (1.0 - 0.28 * smoothstep(BODY_X1 - 2.0, BODY_X1 + 0.5, X))[:, :, None]
-    blend_layer_inplace(canvas, np.clip(cap_rgb, 0, 1), cap_m)
-    # Shadow groove right under the top cap
-    groove = np.exp(-(((Y - (TOP_Y + 5.0)) / 0.85) ** 2)) * \
-             (X >= BODY_X0 - 0.2) * (X <= BODY_X1 + 0.2) * 0.55
-    blend_layer_inplace(canvas, (0.07, 0.08, 0.09), groove)
-
-    # 5. Recessed riveted base plinth (y 160..175.5, x 10.0..89.0)
-    # Dark shadow neck between body and plinth
-    neck_m = (1.0 - smoothstep(-0.2, 0.2, sdf_rrect(X, Y, PLINTH_X0 + 0.4, 159.5, SIDE_X1, 162.5, 0.5)))
-    blend_layer_inplace(canvas, (0.11, 0.12, 0.13), neck_m * 0.85)
-
-    # Right side of plinth (bottom rests solidly on floor row y=175)
-    pl_side_bot = PLINTH_Y1 - 0.04 * np.clip(X - BODY_X1, 0.0, 10.0)
-    d_pl_side = np.maximum(
-        np.maximum(BODY_X1 - 0.5 - X, X - SIDE_X1),
-        np.maximum(161.2 - Y, Y - pl_side_bot)
-    )
-    pl_side_m = 1.0 - smoothstep(-0.25, 0.25, d_pl_side)
-    pl_side_rgb = metal * 0.28 * np.array([0.90, 0.94, 1.02], dtype=np.float32)
-    blend_layer_inplace(canvas, np.clip(pl_side_rgb, 0, 1), pl_side_m)
-
-    # Front face of plinth (x 10.0..79.5, y 161.0..175.5)
-    d_pl = sdf_rrect(X, Y, PLINTH_X0, 161.0, BODY_X1 + 0.4, PLINTH_Y1, 1.2)
-    pl_m = 1.0 - smoothstep(-0.25, 0.25, d_pl)
-    py_n = np.clip((Y - 161.0) / (PLINTH_Y1 - 161.0), 0.0, 1.0)
-    pl_shade = 0.62 - 0.16 * py_n + 0.26 * np.exp(-((py_n - 0.09) / 0.08) ** 2)
-    pl_rgb = metal * pl_shade[:, :, None] * np.array([0.96, 0.98, 1.01], dtype=np.float32)
-    pl_rgb *= (1.0 - 0.26 * smoothstep(BODY_X1 - 2.2, BODY_X1 + 0.4, X))[:, :, None]
-    pl_rgb *= (1.0 - 0.30 * smoothstep(-0.7, 0.2, d_pl))[:, :, None]
-    blend_layer_inplace(canvas, np.clip(pl_rgb, 0, 1), pl_m)
-
-    # Plinth rivets (5 across front, 2 on shaded side)
-    for rx in [16.5, 30.8, 45.0, 59.2, 73.5]:
-        draw_rivet(canvas, X, Y, rx, 168.5, rad=2.0, dark_side=False)
-    for rx in [82.5, 86.5]:
-        draw_rivet(canvas, X, Y, rx, 168.0, rad=1.4, dark_side=True)
-
-    # Subtle industrial corner rivets on main front body corners
-    for (rx, ry) in [(13.5, 33.5), (76.2, 33.5), (13.5, 55.5), (76.2, 55.5)]:
-        draw_rivet(canvas, X, Y, rx, ry, rad=1.05, dark_side=False)
-
-    return canvas
-
-
-def draw_top_instruments(canvas, X, Y, gauge_ang_l, gauge_ang_r, crt_mode, lamp_mode, lamp_pulse=1.0):
-    """Draw the two white dial gauges, small CRT readout, and status lamp on top section."""
-    # --- Two round white dial gauges ---
-    for (gx, gy, nang) in [(22.5, 44.0, gauge_ang_l), (37.0, 44.0, gauge_ang_r)]:
-        rad = 6.2
-        # Drop shadow
-        ds = np.hypot(X - (gx + 0.7), Y - (gy + 0.8))
-        blend_layer_inplace(canvas, (0.05, 0.06, 0.07), (1.0 - smoothstep(rad * 0.75, rad * 1.18, ds)) * 0.55)
-
-        dx = X - gx
-        dy = Y - gy
-        d = np.hypot(dx, dy)
-        # Outer metallic bevel ring
-        ring_m = 1.0 - smoothstep(rad - 0.25, rad + 0.25, d)
-        ang = np.arctan2(dy, dx)
-        bevel_l = 0.5 + 0.45 * np.cos(ang + 2.3)  # bright top-left
-        bevel_lum = 0.20 + 0.44 * bevel_l
-        # Dark recessed inner rim
-        in_rim = smoothstep(rad - 2.1, rad - 1.3, d) * (1.0 - smoothstep(rad - 1.3, rad - 0.6, d))
-        bevel_lum = bevel_lum * (1.0 - 0.55 * in_rim)
-        bevel_rgb = np.stack([bevel_lum * 1.01, bevel_lum * 1.01, bevel_lum * 0.99], axis=2)
-        blend_layer_inplace(canvas, np.clip(bevel_rgb, 0, 1), ring_m)
-
-        # Cream-white dial face (r = 4.4)
-        face_r = 4.4
-        face_m = 1.0 - smoothstep(face_r - 0.25, face_r + 0.25, d)
-        # Subtle inner shadow at top of recessed dial
-        top_sh = smoothstep(-face_r, face_r * 0.6, dy) * 0.16 + 0.84
-        vign = 1.0 - 0.18 * smoothstep(face_r * 0.55, face_r, d)
-        face_rgb = np.stack([
-            np.clip(0.93 * top_sh * vign, 0, 1),
-            np.clip(0.91 * top_sh * vign, 0, 1),
-            np.clip(0.86 * top_sh * vign, 0, 1),
-        ], axis=2)
-        blend_layer_inplace(canvas, face_rgb, face_m)
-
-        # Radial tick marks around perimeter (9 ticks from -135° to +135° relative to up)
-        tick_a = np.zeros_like(d)
-        for ti in range(9):
-            ta = math.radians(-135.0 + ti * 33.75 - 90.0)
-            tx0, ty0 = gx + math.cos(ta) * 2.9, gy + math.sin(ta) * 2.9
-            tx1, ty1 = gx + math.cos(ta) * 4.0, gy + math.sin(ta) * 4.0
-            dt = sdf_segment(X, Y, tx0, ty0, tx1, ty1)
-            tick_a = np.maximum(tick_a, 1.0 - smoothstep(0.18, 0.42, dt))
-        blend_layer_inplace(canvas, (0.20, 0.20, 0.22), tick_a * face_m * 0.85)
-
-        # Small red danger arc near upper-right ticks
-        arc_ang = (ang + math.pi * 2.0) % (math.pi * 2.0)
-        # upper-right is around -30°..+35° => 5.6..6.28 or 0..0.6
-        in_red = ((ang > -0.75) & (ang < 0.45)) & (np.abs(d - 3.6) < 0.45)
-        blend_layer_inplace(canvas, (0.76, 0.22, 0.18), in_red.astype(np.float32) * face_m * 0.65)
-
-        # Gauge needle (angle in degrees, 0 = straight up, positive = clockwise)
-        na = math.radians(nang - 90.0)
-        nx1, ny1 = gx + math.cos(na) * 3.5, gy + math.sin(na) * 3.5
-        nx0, ny0 = gx - math.cos(na) * 0.9, gy - math.sin(na) * 0.9
-        dn = sdf_segment(X, Y, nx0, ny0, nx1, ny1)
-        needle_m = (1.0 - smoothstep(0.24, 0.50, dn)) * face_m
-        blend_layer_inplace(canvas, (0.58, 0.12, 0.10), needle_m)
-
-        # Center hub pin
-        hub_m = 1.0 - smoothstep(0.65, 0.95, d)
-        blend_layer_inplace(canvas, (0.18, 0.18, 0.20), hub_m)
-
-        # Curved glass specular highlight in upper-left
-        spec_d = np.hypot((dx + 1.5) / 2.2, (dy + 1.6) / 1.4)
-        spec_m = (1.0 - smoothstep(0.4, 1.1, spec_d)) * face_m * 0.34
-        blend_layer_inplace(canvas, (1.0, 1.0, 0.98), spec_m)
-
-    # --- Small gray CRT bezel + screen ---
-    bx0, by0, bx1, by1 = 48.0, 35.0, 71.0, 51.5
-    # Drop shadow
-    d_bsh = sdf_rrect(X - 0.8, Y - 0.9, bx0, by0, bx1, by1, 2.8)
-    blend_layer_inplace(canvas, (0.04, 0.05, 0.06), (1.0 - smoothstep(-0.3, 1.2, d_bsh)) * 0.55)
-
-    # Outer dark gray rounded CRT housing
-    d_bz = sdf_rrect(X, Y, bx0, by0, bx1, by1, 2.6)
-    bz_m = 1.0 - smoothstep(-0.25, 0.25, d_bz)
-    bny = np.clip((Y - by0) / (by1 - by0), 0.0, 1.0)
-    bnx = np.clip((X - bx0) / (bx1 - bx0), 0.0, 1.0)
-    bz_lum = 0.34 - 0.10 * bny - 0.06 * bnx + 0.10 * (1.0 - smoothstep(0.0, 1.6, Y - by0))
-    bz_lum *= (1.0 - 0.35 * smoothstep(-0.8, 0.1, d_bz))
-    bz_rgb = np.stack([bz_lum * 0.98, bz_lum * 1.00, bz_lum * 0.98], axis=2)
-    blend_layer_inplace(canvas, np.clip(bz_rgb, 0, 1), bz_m)
-
-    # Inner recessed CRT screen (15 x 10 px: x 51..66, y 37.5..47.5)
-    sx0, sy0, sx1, sy1 = 51.0, 37.6, 66.2, 47.4
-    d_scr = sdf_rrect(X, Y, sx0, sy0, sx1, sy1, 2.0)
-    scr_m = 1.0 - smoothstep(-0.25, 0.25, d_scr)
-    # Dark inner shadow frame around screen
-    in_fr = (1.0 - smoothstep(-0.2, 0.9, d_scr)) * (1.0 - scr_m)
-    blend_layer_inplace(canvas, (0.08, 0.10, 0.09), in_fr * 0.85)
-
-    scx, scy = 0.5 * (sx0 + sx1), 0.5 * (sy0 + sy1)
-    sr = np.hypot((X - scx) / 8.0, (Y - scy) / 5.5)
-    scan = 0.90 + 0.10 * np.cos(Y * math.pi * 2.0)
-
-    if crt_mode == "off":
-        # Dark olive-gray glass
-        base_g = np.clip(0.32 - 0.12 * sr, 0.10, 0.38)
-        scr_rgb = np.stack([base_g * 0.78, base_g * 0.96, base_g * 0.74], axis=2)
-    elif crt_mode == "flicker":
-        # Waking up: uneven medium-bright green
-        glow = np.clip(1.0 - 0.45 * sr, 0.25, 1.0) * scan
-        scr_rgb = np.stack([0.16 * glow, 0.68 * glow, 0.18 * glow], axis=2)
-    else:
-        # Bright active green phosphor matching mockup
-        glow = np.clip(1.0 - 0.38 * sr, 0.35, 1.0) * scan
-        hot = np.exp(-((X - scx) ** 2 / 24.0 + (Y - (scy - 0.5)) ** 2 / 12.0))
-        scr_rgb = np.stack([
-            np.clip(0.18 * glow + 0.40 * hot, 0, 1),
-            np.clip(0.84 * glow + 0.22 * hot, 0, 1),
-            np.clip(0.22 * glow + 0.36 * hot, 0, 1),
-        ], axis=2)
-        # Subtle phosphor wave trace across mini CRT (no text)
-        wy = scy + 1.1 * np.sin((X - sx0) * 0.85) * np.exp(-((X - scx) / 6.0) ** 2)
-        trace = np.exp(-((Y - wy) / 0.55) ** 2) * 0.35
-        scr_rgb = np.clip(scr_rgb + trace[:, :, None] * np.array([0.4, 0.9, 0.4], dtype=np.float32), 0, 1)
-
-    # Glass highlight in upper-left of CRT
-    gh = np.exp(-(((X - (sx0 + 3.8)) / 3.0) ** 2 + ((Y - (sy0 + 2.2)) / 1.6) ** 2)) * 0.30
-    scr_rgb = np.clip(scr_rgb + gh[:, :, None], 0, 1)
-    blend_layer_inplace(canvas, scr_rgb, scr_m)
-
-    # Soft green bezel spill when CRT is on
-    if crt_mode in ("on", "flicker"):
-        spill_str = 0.20 if crt_mode == "on" else 0.10
-        spill = np.exp(-np.maximum(d_scr, 0.0) / 1.8) * (1.0 - scr_m) * bz_m * spill_str
-        add_glow_inplace(canvas, (0.18, 0.92, 0.22), spill)
-
-    # --- Status lamp (lower-right of CRT bezel) ---
-    lx, ly, lr = 66.8, 49.4, 1.65
-    dl = np.hypot(X - lx, Y - ly)
-    # Dark socket ring
-    blend_layer_inplace(canvas, (0.10, 0.11, 0.11), (1.0 - smoothstep(lr + 0.1, lr + 0.65, dl)) * 0.85)
-    lm = 1.0 - smoothstep(lr - 0.25, lr + 0.20, dl)
-    lcore = np.exp(-((dl / 0.85) ** 2))
-    lhalo = np.exp(-((dl / 3.2) ** 2)) * 0.42 * lamp_pulse
-
-    if lamp_mode == "off":
-        lrgb = np.stack([0.28 + 0.15 * lcore, 0.12 + 0.06 * lcore, 0.10 + 0.05 * lcore], axis=2)
-        blend_layer_inplace(canvas, lrgb, lm)
-    elif lamp_mode == "amber":
-        lrgb = np.stack([
-            np.clip(0.95 + 0.15 * lcore, 0, 1),
-            np.clip(0.55 + 0.42 * lcore, 0, 1),
-            np.clip(0.08 + 0.45 * lcore, 0, 1),
-        ], axis=2)
-        blend_layer_inplace(canvas, lrgb, lm)
-        add_glow_inplace(canvas, (1.0, 0.62, 0.12), lhalo)
-    elif lamp_mode == "green":
-        lrgb = np.stack([
-            np.clip(0.18 + 0.65 * lcore, 0, 1),
-            np.clip(0.88 + 0.15 * lcore, 0, 1),
-            np.clip(0.24 + 0.55 * lcore, 0, 1),
-        ], axis=2)
-        blend_layer_inplace(canvas, lrgb, lm)
-        add_glow_inplace(canvas, (0.22, 0.98, 0.35), lhalo)
-    elif lamp_mode == "cyan":
-        lrgb = np.stack([
-            np.clip(0.24 + 0.72 * lcore, 0, 1),
-            np.clip(0.86 + 0.14 * lcore, 0, 1),
-            np.clip(0.98 + 0.02 * lcore, 0, 1),
-        ], axis=2)
-        blend_layer_inplace(canvas, lrgb, lm)
-        add_glow_inplace(canvas, (0.28, 0.90, 1.00), lhalo)
-
-
-def render_back_cavity(X, Y, mode):
-    """Render the recessed chamber interior inside the doorway cavity.
-    mode: 0=dark, 1=flicker, 2=lit, 3=cryo active
-    """
-    H, W = X.shape
-    cav = np.zeros((H, W, 4), dtype=np.float32)
-
-    # Outer cavity bounds (1 px oversized so front-layer doorway masks it with zero seam)
-    d_cav = sdf_rrect(X, Y, CAV_X0 - 1.0, CAV_Y0 - 1.0, CAV_X1 + 1.0, CAV_Y1 + 1.0, 6.0)
-    cav_m = 1.0 - smoothstep(-0.25, 0.25, d_cav)
-
-    # Back wall inner rect in perspective
-    bx0, by0, bx1, by1 = 24.5, 70.0, 66.5, 146.5
-
-    # Determine which wall region each pixel belongs to (using corner diagonals)
-    t_left = (X - CAV_X0) / max(bx0 - CAV_X0, 1e-6)
-    t_right = (CAV_X1 - X) / max(CAV_X1 - bx1, 1e-6)
-    t_top = (Y - CAV_Y0) / max(by0 - CAV_Y0, 1e-6)
-    t_bot = (CAV_Y1 - Y) / max(CAV_Y1 - by1, 1e-6)
-
-    min_t = np.minimum(np.minimum(t_left, t_right), np.minimum(t_top, t_bot))
-    is_back = (X >= bx0) & (X <= bx1) & (Y >= by0) & (Y <= by1)
-    is_ceil = (~is_back) & (t_top == min_t)
-    is_floor = (~is_back) & (t_bot == min_t)
-    is_lwall = (~is_back) & (t_left == min_t)
-    is_rwall = (~is_back) & (t_right == min_t)
-
-    grain = make_fbm(H, W, [(2.5 * S, 0.45), (8.0 * S, 0.55)], 707)
-
-    # Base cool metallic chamber albedo
-    albedo = np.full((H, W, 3), 0.24, dtype=np.float32)
-    albedo += (grain[:, :, None] - 0.5) * 0.05
-    # Tint cool steel blue-gray
-    albedo *= np.array([0.92, 0.96, 1.04], dtype=np.float32)
-
-    # Shade walls differently for 3D box depth
-    albedo = np.where(is_lwall[:, :, None], albedo * 0.62, albedo)
-    albedo = np.where(is_rwall[:, :, None], albedo * 0.85, albedo)
-    albedo = np.where(is_ceil[:, :, None], albedo * 0.55, albedo)
-    albedo = np.where(is_floor[:, :, None], albedo * 0.72, albedo)
-
-    # Back wall vertical panel seam lines (2 crisp grooves at x=38.5 and x=52.5)
-    for sx in [38.5, 52.5]:
-        seam = np.exp(-(((X - sx) / 0.55) ** 2)) * is_back
-        hi = np.exp(-(((X - (sx + 0.7)) / 0.45) ** 2)) * is_back
-        albedo = albedo * (1.0 - 0.48 * seam[:, :, None]) + 0.05 * hi[:, :, None]
-
-    # Subtle horizontal molding line on back wall
-    h_seam = np.exp(-(((Y - 108.0) / 0.6) ** 2)) * is_back
-    albedo *= (1.0 - 0.30 * h_seam[:, :, None])
-
-    # Two small vent louver slots on the back wall (upper-left & upper-right, or top & bottom)
-    for (vx0, vy0, vx1, vy1) in [(28.0, 82.0, 36.0, 89.5), (55.0, 82.0, 63.0, 89.5)]:
-        dv = sdf_rrect(X, Y, vx0, vy0, vx1, vy1, 1.0)
-        vm = (1.0 - smoothstep(-0.2, 0.2, dv)) * is_back
-        # Dark louver slats inside
-        slat = smoothstep(0.25, 0.65, np.sin((Y - vy0) * 3.1) * 0.5 + 0.5)
-        vent_col = (0.06 + 0.14 * slat)[:, :, None] * np.array([0.88, 0.94, 1.0], dtype=np.float32)
-        albedo = albedo * (1.0 - vm[:, :, None]) + vent_col * vm[:, :, None]
-
-    # Ribbed floor grate (perspective-converging ribs + horizontal slats on floor trapezoid)
-    # Map floor pixel (X, Y) -> perspective (u_fl in [0,1], v_fl in [0,1])
-    v_fl = np.clip((Y - by1) / max(CAV_Y1 - by1, 1e-6), 0.0, 1.0)
-    fl_x0 = bx0 + (CAV_X0 - bx0) * v_fl
-    fl_x1 = bx1 + (CAV_X1 - bx1) * v_fl
-    u_fl = np.clip((X - fl_x0) / np.maximum(fl_x1 - fl_x0, 1e-4), 0.0, 1.0)
-    # 9 vertical grate ribs + 4 crossbars
-    rib_x = smoothstep(0.32, 0.55, np.abs(np.cos(u_fl * math.pi * 9.0)))
-    rib_y = smoothstep(0.65, 0.85, np.abs(np.cos(v_fl * math.pi * 3.5)))
-    grate = np.maximum(rib_x, rib_y)
-    # Deep dark sump under the grate bars
-    fl_col = (0.05 + 0.25 * grate)[:, :, None] * np.array([0.92, 0.96, 1.02], dtype=np.float32)
-    albedo = np.where(is_floor[:, :, None], fl_col, albedo)
-
-    # Corner AO darkening where back wall meets side walls/floor/ceiling
-    ao_x = np.minimum(np.abs(X - bx0), np.abs(X - bx1))
-    ao_y = np.minimum(np.abs(Y - by0), np.abs(Y - by1))
-    ao = 1.0 - 0.35 * np.exp(-np.minimum(ao_x, ao_y) / 2.2)
-    albedo *= ao[:, :, None]
-
-    # Top light strip geometry along ceiling (x 27..64, y 64.5..67.5)
-    d_strip = sdf_rrect(X, Y, 27.0, 64.5, 64.0, 67.6, 1.1)
-    strip_m = 1.0 - smoothstep(-0.25, 0.25, d_strip)
-
-    # Illumination from overhead strip depending on mode
-    # Distance below light strip
-    dy_l = np.maximum(Y - 66.0, 0.0)
-    dx_l = (X - 45.5) / 26.0
-    cone = np.exp(-(dy_l / 62.0)) * np.exp(-(dx_l ** 2) * 0.85)
-    # Floor grate catches downward specular reflection
-    fl_bounce = is_floor.astype(np.float32) * grate * 0.45
-
-    if mode == 0:  # Dark, off
-        lit = albedo * 0.46
-        # Unlit frosted light diffuser bar
-        lit = lit * (1.0 - strip_m[:, :, None]) + np.array([0.20, 0.22, 0.24]) * strip_m[:, :, None]
-    elif mode == 1:  # Flickering on (dim, half-lit cool white strip)
-        half_lit = smoothstep(55.0, 32.0, X) * 0.75 + 0.15
-        lit = albedo * (0.52 + 0.95 * cone[:, :, None] * half_lit[:, :, None])
-        lit += fl_bounce[:, :, None] * 0.12 * np.array([0.85, 0.93, 1.0])
-        strip_col = (0.35 + 0.60 * half_lit)[:, :, None] * np.array([0.82, 0.93, 1.0], dtype=np.float32)
-        lit = lit * (1.0 - strip_m[:, :, None]) + strip_col * strip_m[:, :, None]
-        # Soft halo around lit part of strip
-        shalo = np.exp(-np.maximum(d_strip, 0.0) / 3.5) * half_lit * 0.25
-        lit += shalo[:, :, None] * np.array([0.75, 0.90, 1.0], dtype=np.float32)
-    elif mode == 2:  # Lit: bright cool white overhead light
-        light_col = np.array([0.88, 0.96, 1.04], dtype=np.float32)
-        lit = albedo * (0.68 + 1.85 * cone[:, :, None] * light_col)
-        lit += fl_bounce[:, :, None] * 0.26 * light_col
-        # Soft bright wash on upper back wall
-        wash = np.exp(-(((Y - 76.0) / 24.0) ** 2 + ((X - 45.5) / 24.0) ** 2)) * is_back * 0.22
-        lit += wash[:, :, None] * light_col
-        # Bright glowing white-blue strip
-        lit = lit * (1.0 - strip_m[:, :, None]) + np.array([0.95, 0.98, 1.0]) * strip_m[:, :, None]
-        shalo = np.exp(-np.maximum(d_strip, 0.0) / 4.5) * 0.42
-        lit += shalo[:, :, None] * np.array([0.82, 0.94, 1.0], dtype=np.float32)
-    else:  # mode == 3: Cryo active — glowing cold cyan, frost crystals on back wall & grate, cyan haze
-        cyan = np.array([0.38, 0.88, 1.02], dtype=np.float32)
-        lit = albedo * np.array([0.52, 0.94, 1.16], dtype=np.float32) * (0.85 + 1.65 * cone[:, :, None])
-        # Ambient internal cyan glow (luminous soft blue-cyan chamber)
-        rad_glow = np.exp(-(((X - 45.5) / 26.0) ** 2 + ((Y - 104.0) / 48.0) ** 2)) * 0.42
-        lit += rad_glow[:, :, None] * np.array([0.24, 0.80, 0.98], dtype=np.float32)
-        lit += fl_bounce[:, :, None] * 0.44 * cyan
-
-        # Delicate crystalline frost clinging to edges, corners, vents, and floor grate (cleaner center)
-        frost_n = make_fbm(H, W, [(1.0 * S, 0.42), (2.6 * S, 0.36), (7.0 * S, 0.22)], 1303)
-        edge_dist = np.minimum(np.minimum(X - CAV_X0, CAV_X1 - X), np.minimum(Y - CAV_Y0, CAV_Y1 - Y))
-        edge_frost = smoothstep(11.0, 1.5, edge_dist)
-        floor_frost = is_floor.astype(np.float32) * (0.50 + 0.50 * grate)
-        vent_frost = (np.exp(-((X - 32.0) ** 2 + (Y - 86.0) ** 2) / 42.0) +
-                      np.exp(-((X - 59.0) ** 2 + (Y - 86.0) ** 2) / 42.0)) * 0.58
-        frost_zone = np.maximum(edge_frost, np.maximum(floor_frost, vent_frost))
-        cryst = smoothstep(0.48, 0.78, frost_n * 0.65 + 0.55 * frost_zone) * smoothstep(0.08, 0.35, frost_zone + 0.12 * frost_n)
-        frost_col = np.array([0.80, 0.96, 1.0], dtype=np.float32)
-        lit = lit * (1.0 - 0.58 * cryst[:, :, None]) + frost_col * (0.58 * cryst[:, :, None])
-
-        # Bright cyan light strip
-        lit = lit * (1.0 - strip_m[:, :, None]) + np.array([0.80, 0.98, 1.0]) * strip_m[:, :, None]
-        shalo = np.exp(-np.maximum(d_strip, 0.0) / 5.5) * 0.55
-        lit += shalo[:, :, None] * np.array([0.32, 0.90, 1.0], dtype=np.float32)
-
-        # Smooth faint cold cyan mist/haze filling the cavity (stronger low near floor grate)
-        haze_n = make_fbm(H, W, [(7.0 * S, 0.5), (18.0 * S, 0.5)], 1309)
-        haze = 0.14 + 0.10 * haze_n + 0.16 * smoothstep(122.0, 157.0, Y)
-        lit = lit * (1.0 - haze[:, :, None]) + np.array([0.52, 0.90, 1.0]) * haze[:, :, None]
-
-    # Inner shadow from doorway rim
-    rim_sh = smoothstep(3.5, 0.0, -d_cav) * 0.42
-    lit *= (1.0 - rim_sh[:, :, None])
-
-    cav[:, :, :3] = np.clip(lit, 0.0, 1.0)
-    cav[:, :, 3] = cav_m
-    return cav
-
-
-def draw_door_frame_and_glass(X, Y, door_x0, door_y0, door_x1, door_y1,
-                              win_x0, win_y0, win_x1, win_y1,
-                              glass_mode="dormant", frost_amt=0.0, shimmer=0,
-                              show_handle=True, bolts_retracted=False,
-                              dark_side_mult=1.0, seed_offset=0):
-    """Render the cabinet door (metal frame, rubber window gasket, handle, bolts, semi-transparent glass).
-    Returns RGBA float32 array.
-    """
-    H, W = X.shape
-    door = np.zeros((H, W, 4), dtype=np.float32)
-
-    d_door = sdf_rrect(X, Y, door_x0, door_y0, door_x1, door_y1, 3.6)
-    d_win = sdf_rrect(X, Y, win_x0, win_y0, win_x1, win_y1, WIN_R)
-
-    door_m = 1.0 - smoothstep(-0.25, 0.25, d_door)
-    win_m = 1.0 - smoothstep(-0.25, 0.25, d_win)
-    frame_m = np.clip(door_m * (1.0 - win_m), 0.0, 1.0)
-
-    # 1. Semi-transparent window glass inside d_win <= 0
-    if glass_mode != "none":
-        gx = (X - 0.5 * (win_x0 + win_x1)) / max(0.5 * (win_x1 - win_x0), 1.0)
-        gy = (Y - 0.5 * (win_y0 + win_y1)) / max(0.5 * (win_y1 - win_y0), 1.0)
-        # Soft diagonal reflection streak across upper-left to mid-right
-        diag = (gx * 0.72 + gy * 0.52)
-        refl1 = np.exp(-(((diag + 0.32) / 0.24) ** 2)) * smoothstep(0.65, -0.55, gy)
-        refl2 = np.exp(-(((diag - 0.12) / 0.10) ** 2)) * 0.45 * smoothstep(0.8, -0.4, gy)
-        refl = np.clip(refl1 + refl2, 0.0, 1.0)
-        edge_vign = smoothstep(-6.5, 0.0, d_win)
-
-        if glass_mode == "dormant":
-            # Dark smoky industrial glass (alpha ~155-170 = 0.61-0.67)
-            smudge = make_fbm(H, W, [(4.0 * S, 0.5), (14.0 * S, 0.5)], 404)
-            g_rgb = np.stack([
-                0.10 + 0.22 * refl + 0.04 * smudge,
-                0.12 + 0.24 * refl + 0.05 * smudge,
-                0.13 + 0.25 * refl + 0.05 * smudge,
-            ], axis=2)
-            g_rgb *= (1.0 - 0.35 * edge_vign[:, :, None])
-            g_a = (0.61 + 0.08 * edge_vign + 0.06 * refl) * win_m
-        elif glass_mode == "waking":
-            smudge = make_fbm(H, W, [(4.0 * S, 0.5), (14.0 * S, 0.5)], 404)
-            g_rgb = np.stack([
-                0.11 + 0.24 * refl + 0.03 * smudge,
-                0.14 + 0.26 * refl + 0.04 * smudge,
-                0.16 + 0.28 * refl + 0.04 * smudge,
-            ], axis=2)
-            g_a = (0.55 + 0.07 * edge_vign + 0.05 * refl) * win_m
-        elif glass_mode == "clear":
-            # Clear-ish glass (alpha ~105-115 = 0.41-0.45) so lit interior shines clearly
-            g_rgb = np.stack([
-                0.42 + 0.46 * refl,
-                0.50 + 0.44 * refl,
-                0.54 + 0.42 * refl,
-            ], axis=2)
-            g_a = (0.37 + 0.09 * edge_vign + 0.11 * refl) * win_m
-        elif glass_mode == "open_glass":
-            # Clear slightly tinted glass for swinging door
-            g_rgb = np.stack([
-                0.45 + 0.42 * refl,
-                0.54 + 0.40 * refl,
-                0.58 + 0.38 * refl,
-            ], axis=2)
-            g_a = (0.32 + 0.10 * edge_vign + 0.10 * refl) * win_m
-        else:  # "freezing" or "frozen"
-            # Organic crystalline frost creeping inward from frame & corners:
-            # frost_amt = 0.25, 0.50, 0.75, 1.00 clearly spreads inward step by step!
-            inward = np.maximum(-d_win, 0.0)
-            # Corner boost so frost gathers thickest in the four corners
-            corner_boost = np.clip((gx * gx + gy * gy) * 0.62, 0.0, 1.0)
-            f_fine = make_fbm(H, W, [(0.9 * S, 0.38), (2.5 * S, 0.36), (6.5 * S, 0.26)], 808)
-            f_cryst = make_noise(H, W, 0.7 * S, 819)
-
-            # Progressive reach from edge inward:
-            # 0.25 -> ~4.5 px, 0.50 -> ~8.0 px, 0.75 -> ~11.5 px, 1.00 -> ~14.5 px (keeping oval center clearer!)
-            reach = 1.2 + 13.3 * frost_amt
-            edge_factor = np.clip(1.0 - inward / max(reach, 0.5), 0.0, 1.0)
-            # Crisp organic frost front growing from frame & corners
-            frost_field = edge_factor * (0.95 + 0.25 * corner_boost) + (f_fine - 0.50) * 0.48
-            heavy_frost = smoothstep(0.28, 0.66, frost_field) * smoothstep(0.0, 0.15, frost_amt)
-            # Keep central oval visibly clearer (alpha ~ 95-115 => 0.37-0.45) so frozen creature reads clearly!
-            center_clear = smoothstep(0.45, 0.92, np.hypot(gx * 1.15, gy * 1.02))
-            heavy_frost *= (0.18 + 0.82 * center_clear)
-
-            # Pale icy cyan tint across the clearer middle glass (chills the creature behind it nicely)
-            center_film = (0.30 + 0.12 * f_fine) * (0.35 + 0.65 * frost_amt)
-
-            pulse = 1.0 + (0.05 if shimmer == 1 else -0.02) if glass_mode == "frozen" else 1.0
-            # Luminous cyan-white frosted glass (crisp cyan glow in center, snowy white-cyan in heavy frost)
-            ice_rgb = np.stack([
-                np.clip((0.52 + 0.44 * heavy_frost + 0.12 * f_cryst + 0.14 * refl) * pulse, 0, 1),
-                np.clip((0.88 + 0.12 * heavy_frost + 0.07 * f_cryst + 0.08 * refl) * pulse, 0, 1),
-                np.clip((0.98 + 0.02 * heavy_frost + 0.05 * refl) * pulse, 0, 1),
-            ], axis=2)
-
-            # Soft icy cyan inner glow ring around window perimeter
-            rim_glow = smoothstep(6.0, 0.0, inward) * frost_amt * 0.28
-            ice_rgb = np.clip(ice_rgb + rim_glow[:, :, None] * np.array([0.18, 0.65, 0.85]), 0, 1)
-
-            # Sparkles on frozen steady frames (20 vs 21 in different places)
-            if glass_mode == "frozen":
-                rng = np.random.default_rng(2020 if shimmer == 0 else 2021)
-                spark = np.zeros_like(inward)
-                for _ in range(16):
-                    ang = rng.uniform(0, 2 * math.pi)
-                    rad_f = rng.uniform(0.58, 0.95)
-                    sx = 0.5 * (win_x0 + win_x1) + math.cos(ang) * 0.48 * (win_x1 - win_x0) * rad_f
-                    sy = 0.5 * (win_y0 + win_y1) + math.sin(ang) * 0.48 * (win_y1 - win_y0) * rad_f
-                    dx_s = np.abs(X - sx)
-                    dy_s = np.abs(Y - sy)
-                    star = np.exp(-((dx_s / 0.50) ** 2 + (dy_s / 1.65) ** 2)) + \
-                           np.exp(-((dx_s / 1.65) ** 2 + (dy_s / 0.50) ** 2))
-                    spark = np.maximum(spark, np.clip(star * 0.92, 0, 1))
-                ice_rgb = np.clip(ice_rgb + spark[:, :, None], 0, 1)
-                heavy_frost = np.clip(heavy_frost + spark * 0.45, 0, 1)
-
-            # Alpha: ~0.38-0.44 (97-112) in clearer middle so creature reads well, ~0.82-0.91 in heavy frosted edges
-            g_a = np.clip(center_film + 0.50 * heavy_frost + 0.08 * refl, 0.0, 0.91) * win_m
-            g_rgb = ice_rgb
-
-        blend_layer_inplace(door, np.clip(g_rgb, 0, 1), g_a)
-
-    # 2. Metal door panel frame (opaque)
-    metal = paint_metal_texture(X, Y, seed=202 + seed_offset) * dark_side_mult
-    # 3D beveled outer edge of door panel
-    l_bev = 1.0 - smoothstep(0.0, 2.2, X - door_x0)
-    t_bev = 1.0 - smoothstep(0.0, 2.2, Y - door_y0)
-    r_bev = 1.0 - smoothstep(0.0, 2.5, door_x1 - X)
-    b_bev = 1.0 - smoothstep(0.0, 2.5, door_y1 - Y)
-    fr_rgb = metal.copy()
-    fr_rgb += (0.14 * l_bev + 0.16 * t_bev)[:, :, None] * np.array([1.04, 1.02, 0.96], dtype=np.float32)
-    fr_rgb *= (1.0 - 0.26 * r_bev - 0.22 * b_bev)[:, :, None]
-
-    # Raised dark rubber/steel window gasket bezel (2.2 px wide around window opening)
-    gasket_outer = 1.0 - smoothstep(1.9, 2.5, d_win)
-    gasket_m = np.clip(gasket_outer * (1.0 - win_m), 0.0, 1.0)
-    # Round bevel shading across gasket width
-    gt = np.clip(d_win / 2.3, 0.0, 1.0)
-    # Lighting on gasket (brighter along bottom-right inner lip, darker top-left inner lip)
-    g_hi = np.sin(gt * math.pi) * (0.28 + 0.16 * smoothstep(win_x0, win_x1, X) + 0.14 * smoothstep(win_y0, win_y1, Y))
-    gasket_rgb = np.stack([g_hi * 0.92, g_hi * 0.95, g_hi * 0.98], axis=2) + 0.12
-    # Subtle recess shadow outside the gasket on the door metal
-    g_sh = (1.0 - smoothstep(2.2, 3.6, d_win)) * (1.0 - gasket_outer) * 0.26
-    fr_rgb *= (1.0 - g_sh)[:, :, None]
-    fr_rgb = fr_rgb * (1.0 - gasket_m[:, :, None]) + np.clip(gasket_rgb, 0, 1) * gasket_m[:, :, None]
-
-    # Cyan bounce light on inner window bezel when frozen/freezing
-    if frost_amt > 0.01:
-        b_glow = np.exp(-np.maximum(d_win, 0.0) / 3.0) * frost_amt * 0.28 * (1.0 - win_m)
-        fr_rgb = np.clip(fr_rgb + b_glow[:, :, None] * np.array([0.22, 0.80, 1.0]), 0, 1)
-
-    # Crisp dark outline around door outer edge
-    d_rim = smoothstep(-0.65, 0.1, d_door) * 0.42
-    fr_rgb *= (1.0 - d_rim)[:, :, None]
-    blend_layer_inplace(door, np.clip(fr_rgb, 0, 1), frame_m)
-
-    # 3. Handle on door's right stile (cleanly placed between top & middle locking bolts: y=83..100)
-    if show_handle:
-        hx0, hx1 = door_x1 - 4.7, door_x1 - 2.0
-        hy0, hy1 = 83.0, 100.0
-        # Handle shadow
-        d_hsh = sdf_rrect(X - 0.7, Y - 0.7, hx0, hy0, hx1, hy1, 1.0)
-        blend_layer_inplace(door, (0.04, 0.05, 0.06), (1.0 - smoothstep(-0.2, 0.8, d_hsh)) * 0.50 * frame_m)
-        # Mounting brackets at top & bottom of handle
-        for by_m in [hy0 + 1.2, hy1 - 1.2]:
-            d_br = sdf_rrect(X, Y, hx0 - 0.4, by_m - 1.4, hx1 + 0.4, by_m + 1.4, 0.7)
-            bm = 1.0 - smoothstep(-0.2, 0.2, d_br)
-            blend_layer_inplace(door, (0.24 * dark_side_mult, 0.25 * dark_side_mult, 0.26 * dark_side_mult), bm)
-        # Handle vertical grip bar (cylindrical shading)
-        d_bar = sdf_rrect(X, Y, hx0 + 0.3, hy0 + 0.5, hx1 - 0.3, hy1 - 0.5, 0.9)
-        bar_m = 1.0 - smoothstep(-0.2, 0.2, d_bar)
-        bhx = (X - 0.5 * (hx0 + hx1)) / 1.1
-        b_lum = (0.20 + 0.42 * np.clip(1.0 - np.abs(bhx + 0.35), 0, 1)) * dark_side_mult
-        blend_layer_inplace(door, np.stack([b_lum, b_lum, b_lum * 1.02], axis=2), bar_m)
-
-    return door
-
-
-def draw_door_bolts_and_hinges(canvas, X, Y, door_shift_x=0.0, door_shift_y=0.0,
-                               bolts_retracted=False, door_open=False, frost_amt=0.0):
-    """Draw the left hinges (always anchored to cabinet left edge) and the 3 locking bolts/sockets."""
-    # --- Two chunky knuckle hinges on left edge (x 12.2..16.2, y 75..88 and y 131..144) ---
-    for (hy0, hy1) in [(75.0, 88.0), (131.0, 144.0)]:
-        # Drop shadow
-        d_hs = sdf_rrect(X - 0.6, Y - 0.6, 12.2, hy0, 16.0, hy1, 0.9)
-        blend_layer_inplace(canvas, (0.04, 0.05, 0.05), (1.0 - smoothstep(-0.2, 0.6, d_hs)) * 0.55)
-        # Barrel cylinder
-        d_h = sdf_rrect(X, Y, 12.2, hy0, 15.8, hy1, 0.8)
-        hm = 1.0 - smoothstep(-0.2, 0.2, d_h)
-        hx = (X - 14.0) / 1.8
-        hnz = np.sqrt(np.maximum(1.0 - np.clip(hx * hx, 0, 1), 0.0))
-        hlum = 0.16 + 0.42 * np.clip(-hx * 0.5 + hnz * 0.75, 0, 1) + 0.18 * (np.clip(-hx * 0.3 + hnz * 0.9, 0, 1) ** 8)
-        # 3 knuckle divider grooves
-        knuck = np.zeros_like(hlum)
-        for ky in [hy0 + 3.2, hy0 + 6.5, hy0 + 9.8]:
-            knuck = np.maximum(knuck, np.exp(-(((Y - ky) / 0.38) ** 2)))
-        hlum *= (1.0 - 0.55 * knuck)
-        blend_layer_inplace(canvas, np.stack([hlum, hlum, hlum * 1.01], axis=2), hm)
-
-    # --- Three locking bolt keeper sockets on cabinet right edge (x 75.5..78.5) ---
-    bolt_ys = [69.5, 113.0, 147.0]
-    for by in bolt_ys:
-        # Keeper socket housing on cabinet right frame
-        d_sock = sdf_rrect(X, Y, 75.4, by - 2.4, 78.6, by + 2.4, 0.7)
-        sm = 1.0 - smoothstep(-0.2, 0.2, d_sock)
-        blend_layer_inplace(canvas, (0.24, 0.25, 0.27), sm)
-        # Dark socket hole inside (clearly visible when bolt is retracted or door is open!)
-        d_hole = sdf_rrect(X, Y, 75.8, by - 1.45, 78.1, by + 1.45, 0.4)
-        hm = 1.0 - smoothstep(-0.2, 0.2, d_hole)
-        blend_layer_inplace(canvas, (0.04, 0.05, 0.06), hm)
-
-        if not door_open:
-            # Draw the sliding steel bolt cylinder on the door
-            # Locked: spans x 71.2..77.9 (engaged into socket)
-            # Retracted: slides clearly left to x 68.0..74.0 (exposing dark socket on frame!)
-            bx0 = (68.0 if bolts_retracted else 71.2) + door_shift_x
-            bx1 = (74.0 if bolts_retracted else 77.9) + door_shift_x
-            by_c = by + door_shift_y
-
-            # Bolt guide bracket on door edge
-            d_gb = sdf_rrect(X, Y, 70.0 + door_shift_x, by_c - 2.3, 74.6 + door_shift_x, by_c + 2.3, 0.6)
-            gbm = 1.0 - smoothstep(-0.2, 0.2, d_gb)
-            blend_layer_inplace(canvas, (0.30, 0.31, 0.33), gbm)
-
-            # Bright brushed steel bolt pin
-            d_pin = sdf_rrect(X, Y, bx0, by_c - 1.35, bx1, by_c + 1.35, 0.6)
-            pm = 1.0 - smoothstep(-0.2, 0.2, d_pin)
-            py_n = (Y - by_c) / 1.35
-            plum = 0.46 + 0.48 * np.clip(1.0 - np.abs(py_n + 0.35), 0, 1)
-            blend_layer_inplace(canvas, np.stack([plum * 0.98, plum, plum * 1.04], axis=2), pm)
-
-            # Dark tip outline so bolt edge reads crisply
-            tip = np.exp(-(((X - bx1) / 0.35) ** 2)) * pm * 0.48
-            blend_layer_inplace(canvas, (0.08, 0.09, 0.10), tip)
-
-    # Subtle frosty rime dusting on hinges & bolts when frozen
-    if frost_amt > 0.05:
-        rime_n = make_fbm(X.shape[0], X.shape[1], [(1.2 * S, 0.5), (3.5 * S, 0.5)], 909)
-        for (hy0, hy1) in [(75.0, 88.0), (131.0, 144.0)]:
-            dh = sdf_rrect(X, Y, 12.0, hy0 - 0.5, 16.0, hy0 + 3.0, 0.8)
-            rm = (1.0 - smoothstep(-0.2, 0.5, dh)) * smoothstep(0.35, 0.72, rime_n) * frost_amt * 0.7
-            blend_layer_inplace(canvas, (0.86, 0.96, 1.0), rm)
-
-
-def draw_rime_on_cabinet(canvas, X, Y, frost_amt):
-    """Add delicate crystalline icy rime gathering along door's lower edge, corners, and plinth lip."""
-    if frost_amt <= 0.01:
-        return
-    H, W = X.shape
-    rn = make_fbm(H, W, [(0.8 * S, 0.48), (2.2 * S, 0.32), (6.0 * S, 0.20)], 1404)
-    cryst = make_noise(H, W, 0.65 * S, 1488)
-
-    # 1. Delicate crystalline rime hugging the door's bottom bevel & lower corners (y 154..158.5)
-    door_bot = np.exp(-(((Y - 157.8) / (1.4 + 1.4 * frost_amt)) ** 2)) * \
-               smoothstep(13.5, 16.5, X) * smoothstep(77.5, 74.5, X)
-    door_cor = (np.exp(-(((X - 16.0) / 4.2) ** 2 + ((Y - 156.2) / 5.5) ** 2)) +
-                np.exp(-(((X - 75.0) / 4.2) ** 2 + ((Y - 156.2) / 5.5) ** 2))) * 0.65
-    zone_door = np.maximum(door_bot, door_cor)
-    r_door = smoothstep(0.45, 0.78, rn * 0.62 + zone_door * (0.45 + 0.32 * frost_amt)) * \
-             smoothstep(0.18, 0.55, zone_door) * (0.38 + 0.44 * frost_amt)
-
-    # 2. Frost crust along the top bevel lip of the base plinth (y 160.5..164.5) leaving rivets clearly visible!
-    pl_top = np.exp(-(((Y - 161.6) / (1.2 + 1.1 * frost_amt)) ** 2)) * \
-             smoothstep(10.0, 13.0, X) * smoothstep(80.0, 77.0, X)
-    r_pl = smoothstep(0.42, 0.76, rn * 0.58 + pl_top * (0.48 + 0.34 * frost_amt)) * \
-           smoothstep(0.22, 0.60, pl_top) * (0.36 + 0.42 * frost_amt)
-
-    # 3. Tiny wispy frost tendrils creeping slightly down plinth front (never covering the rivets at y=168.5)
-    drips = np.exp(-(((Y - 163.8) / 2.2) ** 2)) * smoothstep(0.58, 0.88, rn) * \
-            smoothstep(12.0, 18.0, X) * smoothstep(78.0, 72.0, X) * smoothstep(0.35, 1.0, frost_amt) * 0.45
-
-    rime = np.clip(np.maximum(np.maximum(r_door, r_pl), drips) * canvas[:, :, 3], 0.0, 0.76)
-    rime_rgb = np.stack([
-        0.78 + 0.18 * rn + 0.06 * cryst,
-        0.93 + 0.07 * rn + 0.04 * cryst,
-        1.00 * np.ones_like(rn),
-    ], axis=2)
-    blend_layer_inplace(canvas, np.clip(rime_rgb, 0, 1), rime)
-
-
-def draw_seam_vapor(canvas, X, Y, intensity, seed=505, spread=1.0):
-    """Draw little white wispy jets of cold vapor hissing out from the door's seams."""
-    if intensity <= 0.01:
-        return
-    H, W = X.shape
-    vn = make_fbm(H, W, [(1.6 * S, 0.45), (4.5 * S, 0.35), (10.0 * S, 0.20)], seed)
-    vapor = np.zeros((H, W), dtype=np.float32)
-
-    # Plume emitter points along right seam, top seam, bottom seam, and left seam
-    puffs = [
-        # (cx, cy, rx, ry, weight)
-        (77.2 + 2.0 * spread, 68.0, 4.8 * spread, 3.6 * spread, 0.90),
-        (77.6 + 2.8 * spread, 84.0, 5.4 * spread, 4.2 * spread, 0.95),
-        (77.8 + 3.0 * spread, 102.0, 5.8 * spread, 4.6 * spread, 1.00),
-        (77.6 + 2.8 * spread, 122.0, 5.4 * spread, 4.4 * spread, 0.95),
-        (77.2 + 2.2 * spread, 144.0, 5.0 * spread, 4.0 * spread, 0.92),
-        (28.0, 56.8 - 1.3 * spread, 7.5 * spread, 2.8 * spread, 0.72),
-        (46.0, 56.6 - 1.5 * spread, 8.0 * spread, 3.0 * spread, 0.78),
-        (64.0, 56.8 - 1.3 * spread, 7.0 * spread, 2.8 * spread, 0.74),
-        (26.0, 159.4 + 1.4 * spread, 8.0 * spread, 3.2 * spread, 0.86),
-        (46.0, 159.6 + 1.5 * spread, 8.5 * spread, 3.4 * spread, 0.92),
-        (65.0, 159.4 + 1.4 * spread, 8.0 * spread, 3.2 * spread, 0.88),
-        (13.2 - 1.2 * spread, 106.0, 3.5 * spread, 6.5 * spread, 0.58),
-    ]
-    for (px, py, rx, ry, wt) in puffs:
-        d = np.hypot((X - px) / max(rx, 0.5), (Y - py) / max(ry, 0.5))
-        blob = (1.0 - smoothstep(0.15, 1.15, d)) * wt
-        vapor = np.maximum(vapor, blob)
-
-    # Modulate with organic wispy noise
-    wisp = vapor * smoothstep(0.24, 0.78, vn + 0.30 * vapor) * intensity
-    # Soft white-cool-cyan vapor color
-    v_rgb = np.stack([
-        0.92 + 0.06 * vn,
-        0.96 + 0.04 * vn,
-        1.00 * np.ones_like(vn),
-    ], axis=2)
-    blend_layer_inplace(canvas, v_rgb, np.clip(wisp, 0.0, 0.85))
-
-
-def render_swinging_door(X, Y, angle_deg):
-    """Render the real 3D door swinging open toward the viewer on its left hinges (x=14.5).
-    angle_deg: 20, 40, 60, 80, 100.
-    Uses exact perspective projection of front face, inner face, and thickness edges (5 px thick).
-    """
-    H, W = X.shape
-    out = np.zeros((H, W, 4), dtype=np.float32)
-
-    # Door local dimensions (1x)
-    DW = DOOR_X1 - DOOR_X0  # 62.0
-    DH = DOOR_Y1 - DOOR_Y0  # 100.0
-    T = 5.0                 # Door thickness in px
-
-    # Build local supersampled door textures (front face, inner face, right thickness edge, top/bottom edges)
-    tw, th = int(round(DW * S)), int(round(DH * S))
-    tt = int(round(T * S))
-    lx, ly = make_grid(int(round(DW)), int(round(DH)), S)
-    # Local window coords relative to door origin
-    lwx0, lwy0 = WIN_X0 - DOOR_X0, WIN_Y0 - DOOR_Y0
-    lwx1, lwy1 = WIN_X1 - DOOR_X0, WIN_Y1 - DOOR_Y0
-
-    theta = math.radians(angle_deg)
-    # Lighting modulation as door rotates relative to upper-left light (-0.42, -0.55, 0.72)
-    fnx, fnz = -math.sin(theta), math.cos(theta)
-    front_light = np.clip(0.50 + 0.58 * max(0.0, fnx * (-0.42) + fnz * 0.72), 0.38, 1.12)
-    inner_light = np.clip(0.32 + 0.45 * max(0.0, (-fnx) * (-0.42) + (-fnz) * 0.72), 0.30, 0.82)
-    edge_light = np.clip(0.42 + 0.55 * max(0.0, math.cos(theta) * (-0.42) + math.sin(theta) * 0.72), 0.38, 1.05)
-
-    # 1. Front face texture
-    front_tex = draw_door_frame_and_glass(
-        lx, ly, 0.0, 0.0, DW, DH, lwx0, lwy0, lwx1, lwy1,
-        glass_mode="open_glass", show_handle=False, dark_side_mult=float(front_light), seed_offset=0
-    )
-    # Add grab handle bar on front face (y 83..100 -> local y 25..42)
-    hx0, hx1 = DW - 4.7, DW - 2.0
-    hy0, hy1 = 25.0, 42.0
-    d_hbar = sdf_rrect(lx, ly, hx0, hy0, hx1, hy1, 0.9)
-    blend_layer_inplace(front_tex, (0.22 * front_light, 0.24 * front_light, 0.25 * front_light),
-                        1.0 - smoothstep(-0.2, 0.2, d_hbar))
-
-    # 2. Inner face texture (visible past 90 deg: cool shaded metal + dark rubber perimeter gasket)
-    inner_tex = draw_door_frame_and_glass(
-        lx, ly, 0.0, 0.0, DW, DH, lwx0, lwy0, lwx1, lwy1,
-        glass_mode="open_glass", show_handle=False, dark_side_mult=float(inner_light), seed_offset=31
-    )
-    # Dark perimeter pressure gasket ring on inner face
-    d_ig = np.abs(sdf_rrect(lx, ly, 2.2, 2.2, DW - 2.2, DH - 2.2, 2.8))
-    blend_layer_inplace(inner_tex, (0.10, 0.11, 0.12), (1.0 - smoothstep(0.6, 1.2, d_ig)) * 0.85)
-
-    # 3. Right thickness edge texture (width T, height DH)
-    ex, ey = make_grid(int(round(T)), int(round(DH)), S)
-    e_metal = paint_metal_texture(ex + 70.0, ey + DOOR_Y0, seed=606) * float(edge_light)
-    edge_tex = np.ones((th, tt, 4), dtype=np.float32)
-    edge_tex[:, :, :3] = np.clip(e_metal, 0, 1)
-    # Rubber seal strip groove running vertically down inner side of thickness edge
-    seal_g = np.exp(-(((ex - 1.1) / 0.55) ** 2)) * 0.65
-    edge_tex[:, :, :3] *= (1.0 - seal_g[:, :, None])
-    # Front-edge chamfer highlight
-    edge_tex[:, :, :3] += np.exp(-(((ex - (T - 0.6)) / 0.55) ** 2))[:, :, None] * 0.14
-    # Three retracted locking bolt faceplates on the edge!
-    for by in [69.5 - DOOR_Y0, 113.0 - DOOR_Y0, 147.0 - DOOR_Y0]:
-        db = sdf_rrect(ex, ey, 1.8, by - 1.8, 4.0, by + 1.8, 0.6)
-        bm = 1.0 - smoothstep(-0.2, 0.2, db)
-        blend_layer_inplace(edge_tex, (0.14, 0.15, 0.16), bm)
-        dp = np.hypot(ex - 2.9, ey - by)
-        blend_layer_inplace(edge_tex, (0.62 * edge_light, 0.64 * edge_light, 0.67 * edge_light),
-                            1.0 - smoothstep(0.8, 1.1, dp))
-
-    # 4. Top & bottom thickness edges (width DW, height T)
-    tx, ty = make_grid(int(round(DW)), int(round(T)), S)
-    top_tex = np.ones((tt, tw, 4), dtype=np.float32)
-    top_tex[:, :, :3] = np.clip(paint_metal_texture(tx + DOOR_X0, ty + DOOR_Y0, seed=611) * 1.15, 0, 1)
-    bot_tex = np.ones((tt, tw, 4), dtype=np.float32)
-    bot_tex[:, :, :3] = np.clip(paint_metal_texture(tx + DOOR_X0, ty + DOOR_Y1, seed=612) * 0.45, 0, 1)
-
-    # --- Perspective projection of 3D door box ---
-    # Pivot around front-left hinge axis: (u=0, w=T) at world (DOOR_X0, y, z=0)
-    # Local coords: u in [0, DW], y in [DOOR_Y0, DOOR_Y1], w in [0, T] (w=T front, w=0 inner)
-    D_cam = 840.0
-    x_cam = 20.0
-    y_cam = 74.0  # Slightly above door vertical center (108), gives subtle from-above view
-
-    def proj(u, y_world, w):
-        # Rotate around hinge pin (u=0, w=T) toward viewer (+Z)
-        # Front face (w=T) lies along (+cos(theta), +sin(theta))
-        # Inner offset (T - w) goes inward (-normal_front) = (+sin(theta), -cos(theta))
-        dw_in = T - w
-        xw = DOOR_X0 + u * math.cos(theta) + dw_in * math.sin(theta)
-        zw = u * math.sin(theta) - dw_in * math.cos(theta)
-        sc = D_cam / (D_cam - zw)
-        xp = (x_cam + (xw - x_cam) * sc) * S
-        yp = (y_cam + (y_world - y_cam) * sc) * S
-        return (xp, yp)
-
-    # 8 corners: F=front (w=T), B=back/inner (w=0), L=hinge (u=0), R=outer (u=DW), T=top, D=down/bottom
-    FLT = proj(0.0, DOOR_Y0, T)
-    FRT = proj(DW,  DOOR_Y0, T)
-    FRD = proj(DW,  DOOR_Y1, T)
-    FLD = proj(0.0, DOOR_Y1, T)
-
-    BLT = proj(0.0, DOOR_Y0, 0.0)
-    BRT = proj(DW,  DOOR_Y0, 0.0)
-    BRD = proj(DW,  DOOR_Y1, 0.0)
-    BLD = proj(0.0, DOOR_Y1, 0.0)
-
-    # Subtle drop shadow cast on cabinet body near hinge
-    # Draw faces in correct back-to-front painter's order!
-    if angle_deg < 90.0:
-        # Front face is facing viewer; right thickness edge is also facing viewer.
-        # Top edge may be slightly visible if camera is above top (y_cam=72 > DOOR_Y0=58, so bottom edge is slightly visible at top? No: y_cam=72 is below y=58, so underside of top edge isn't visible, top of bottom edge isn't visible; actually at y=58 we look slightly UP at top, at y=158 we look slightly DOWN at bottom! Let's check signed area of top/bottom quads to only draw front-facing thickness caps.)
-        def signed_area(q):
-            a = 0.0
-            for i in range(4):
-                x0, y0 = q[i]
-                x1, y1 = q[(i + 1) % 4]
-                a += x0 * y1 - x1 * y0
-            return 0.5 * a
-
-        # Right thickness edge: outer side u=DW, from inner (w=0) to front (w=T)
-        # Quad [TL=BRT, TR=FRT, BR=FRD, BL=BRD] -> wait: as we look at right edge from +X/+Z,
-        # inner (BRT) is on right/back and front (FRT) is on left/front? Let's check X coords at 40 deg:
-        # FRT.x = 14.5 + 62*0.766 = 62.0; BRT.x = 62.0 + 5*0.643 = 65.2 (BRT is to the RIGHT of FRT!).
-        # So left-to-right on screen is FRT -> BRT!
-        # That means right edge quad [TL, TR, BR, BL] = [FRT, BRT, BRD, FRD] (with ex=0 at front? wait edge_tex has seal at ex=1.1 (inner) and highlight at ex=T-0.6 (front), so swap left-right: [BRT, FRT, FRD, BRD] or flip edge_tex!)
-        edge_flipped = edge_tex[:, ::-1, :]  # Now left (ex=0) is front (w=T), right (ex=T) is inner (w=0)
-        q_right = [FRT, BRT, BRD, FRD]
-        q_front = [FLT, FRT, FRD, FLD]
-        q_top = [BLT, BRT, FRT, FLT]
-        q_bot = [FLD, FRD, BRD, BLD]
-
-        # Back-to-front: top/bot caps (if facing camera), then right thickness edge, then front face?
-        # Wait: at angle < 90, front face is closer on the left and right edge is on the right — neither overlaps the other except along the shared seam FRT-FRD!
-        if signed_area(q_top) > 1.0:
-            out = blend_over(out, warp_rgba_quad(top_tex, W, H, q_top))
-        if signed_area(q_bot) > 1.0:
-            out = blend_over(out, warp_rgba_quad(bot_tex, W, H, q_bot))
-        out = blend_over(out, warp_rgba_quad(edge_flipped, W, H, q_right))
-        out = blend_over(out, warp_rgba_quad(front_tex, W, H, q_front))
-    else:
-        # Past 90 degrees (e.g. 100 deg):
-        # Now the INNER face is visible (facing right-and-slightly-toward-viewer),
-        # and the RIGHT thickness edge is on the LEFT/front of the door!
-        # Check X coords at 100 deg:
-        # FLT.x = 14.5, BLT.x = 14.5 + 5*0.985 = 19.4
-        # FRT.x = 14.5 - 10.8 = 3.7, BRT.x = 3.7 + 4.9 = 8.6
-        # So from left to right on screen: FRT (3.7) -> BRT (8.6) -> BLT (19.4)!
-        # Inner face spans BRT (left) to BLT (right) (mirrored u: u=DW on left, u=0 on right)
-        inner_flipped = inner_tex[:, ::-1, :]
-        q_inner = [BRT, BLT, BLD, BRD]
-        edge_flipped = edge_tex[:, ::-1, :]  # ex=0 front (FRT, left), ex=T inner (BRT, right)
-        q_right = [FRT, BRT, BRD, FRD]
-
-        out = blend_over(out, warp_rgba_quad(inner_flipped, W, H, q_inner))
-        out = blend_over(out, warp_rgba_quad(edge_flipped, W, H, q_right))
-
-    # Protruding 3D metallic grab handle silhouette sticking out from front face near outer edge!
-    # Handle stands off front face by +2.4 px along front normal (-sin(theta), cos(theta))
-    if angle_deg >= 35.0:
-        h_u = DW - 3.6
-        hp_top_base = proj(h_u, DOOR_Y0 + 25.5, T)
-        hp_bot_base = proj(h_u, DOOR_Y0 + 41.5, T)
-        hp_top_tip  = proj(h_u, DOOR_Y0 + 25.5, T + 1.8)
-        hp_bot_tip  = proj(h_u, DOOR_Y0 + 41.5, T + 1.8)
-        # Convert back to 1x coords for SDF drawing
-        p0 = (hp_top_base[0] / S, hp_top_base[1] / S)
-        p1 = (hp_top_tip[0] / S,  hp_top_tip[1] / S)
-        p2 = (hp_bot_tip[0] / S,  hp_bot_tip[1] / S)
-        p3 = (hp_bot_base[0] / S, hp_bot_base[1] / S)
-        dh = np.minimum(
-            sdf_segment(X, Y, p0[0], p0[1], p1[0], p1[1]),
-            np.minimum(
-                sdf_segment(X, Y, p1[0], p1[1], p2[0], p2[1]),
-                sdf_segment(X, Y, p2[0], p2[1], p3[0], p3[1])
-            )
-        )
-        hm = 1.0 - smoothstep(0.65, 1.05, dh)
-        blend_layer_inplace(out, (0.28, 0.30, 0.32), hm)
-        # Tiny bright highlight along handle bar
-        dh_bar = sdf_segment(X, Y, p1[0], p1[1], p2[0], p2[1])
-        blend_layer_inplace(out, (0.55, 0.57, 0.59), (1.0 - smoothstep(0.2, 0.55, dh_bar)) * 0.6)
-
+# In the masters' pixels (756 x 1344; the body x 131-624, rows 91-1260, the
+# open door reaching x 44): rows 91-1260 become the frame's 176, the body
+# centred on x 50.5 (so the open door just fits the frame's left edge).
+M_SCALE = 176.0 / 1170.0
+M_X0 = 377.5 - 50.5 / M_SCALE
+M_Y0 = 91.0
+M_HOLE = (207, 360, 548, 1155, 22)      # the doorway (x0, y0, x1, y1, corner)
+M_DOOR = (203, 355, 552, 1162, 18)      # the door's panel, shut
+M_WINDOW = (297, 448, 465, 1085, 30)    # its window's glass
+M_HINGE_X = 203.0
+M_PANEL = (350, 255, 540, 340)          # the control panel (from the shut master)
+M_LAMP = (405.0, 280.0)                 # the status lamp's middle
+M_SCREEN = (432, 262, 532, 330)         # the small screen's bezel
+M_CAMERA = 4000.0                       # distance for the swinging door's perspective
+WIN_ALPHA_SHUT = 0.62
+WIN_ALPHA_FROST = 0.45
+
+
+def _rr(shape, rect, soft=1.5):
+    """1 inside a rounded rectangle (x0, y0, x1, y1, corner), softened."""
+    h, w = shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    x0, y0, x1, y1, r = rect
+    d = sdf_rrect(xs + 0.5, ys + 0.5, x0, y0, x1 + 1, y1 + 1, r)
+    return np.clip(0.5 - d / max(soft, 1e-3), 0, 1)[:, :, None], d
+
+
+def _mix(a, b, m):
+    return a * (1.0 - m) + b * m
+
+
+def _with_alpha(arr, m, alpha):
+    """arr with its alpha set to `alpha` (a number or an array) where m is 1."""
+    out = arr.copy()
+    out[:, :, 3:4] = arr[:, :, 3:4] * (1 - m) + np.minimum(arr[:, :, 3:4], alpha) * m
     return out
 
 
+def _lamp(arr, mode):
+    """The status lamp off, amber (as drawn), green or cyan."""
+    out = arr.copy()
+    h, w = arr.shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot(xs - M_LAMP[0], ys - M_LAMP[1])
+    rgb = arr[:, :, :3]
+    glow = np.clip(((rgb[:, :, 0] - rgb[:, :, 2]) - 0.12) / 0.3, 0, 1) * np.clip((26 - r) / 8, 0, 1)
+    lum = rgb.max(axis=2)
+    tint = {"off": (0.42, 0.42, 0.40), "amber": None, "green": (0.62, 1.0, 0.55), "cyan": (0.55, 0.95, 1.0)}[mode]
+    if tint is None:
+        return out
+    col = lum[:, :, None] * np.array(tint, np.float32)[None, None, :]
+    if mode == "off":
+        col = col * 0.8 + 0.08
+    out[:, :, :3] = _mix(rgb, np.clip(col, 0, 1), glow[:, :, None])
+    return out
+
+
+def _vapor(shape, amount, seed):
+    """Soft white wisps along the door's seams (an RGBA layer)."""
+    h, w = shape[:2]
+    rng = np.random.default_rng(seed)
+    x0, y0, x1, y1, _ = M_DOOR
+    a = np.zeros((h // 4 + 1, w // 4 + 1), np.float32)
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32) * 4
+    spots = [(x0 + rng.uniform(-8, 4), rng.uniform(y0 + 40, y1 - 40)) for _ in range(6)]
+    spots += [(x1 + rng.uniform(-4, 8), rng.uniform(y0 + 40, y1 - 40)) for _ in range(6)]
+    spots += [(rng.uniform(x0 + 60, x1 - 60), y0 + rng.uniform(-6, 2)) for _ in range(3)]
+    for sx, sy in spots:
+        sig = rng.uniform(22, 34)
+        dx = rng.uniform(-10, 10)
+        # a wisp: wide, drifting up and out from the seam
+        a = a + np.exp(-(((xs - sx - dx) / (sig * 1.6)) ** 2 + ((ys - sy + sig * 0.4) / (sig * 1.1)) ** 2)) * rng.uniform(0.35, 0.6)
+    a = np.clip(a, 0, 1)
+    a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR), np.float32) / 255.0
+    lay = np.zeros((h, w, 4), np.float32)
+    lay[:, :, :3] = (0.93, 0.97, 1.0)
+    lay[:, :, 3] = np.clip(a * amount, 0, 1)
+    return lay
+
+
+def _over(dst, src):
+    """src over dst (straight-alpha float RGBA)."""
+    sa, da = src[:, :, 3:4], dst[:, :, 3:4]
+    oa = sa + da * (1 - sa)
+    rgb = np.where(oa > 1e-4, (src[:, :, :3] * sa + dst[:, :, :3] * da * (1 - sa)) / np.maximum(oa, 1e-4), 0)
+    return np.concatenate([rgb, oa], axis=2)
+
+
+def _seal_glow(shape, amount):
+    _, d = _rr(shape, M_DOOR)
+    g = np.exp(-(np.abs(d) / 6.0) ** 2) * amount
+    lay = np.zeros(shape[:2] + (4,), np.float32)
+    lay[:, :, :3] = (0.55, 0.92, 1.0)
+    lay[:, :, 3] = g
+    return lay
+
+
+def _swung(door, angle):
+    """The shut door (its own crop, RGBA) turned `angle` degrees out on its
+    left hinges, in perspective: (layer, x offset) in master pixels."""
+    x0, y0, x1, y1, _ = M_DOOR
+    w = x1 + 1 - x0
+    th = math.radians(angle)
+    f = M_CAMERA / (M_CAMERA - w * math.sin(th))
+    cx, cy = 377.5, (y0 + y1 + 1) / 2.0
+    xf = cx + (x0 + w * math.cos(th) - cx) * f
+    yt, yb = cy + (y0 - cy) * f, cy + (y1 + 1 - cy) * f
+    left = int(math.floor(min(x0, xf))) - 2
+    top = int(math.floor(yt)) - 2
+    ww = int(math.ceil(max(x0, xf))) + 2 - left
+    hh = int(math.ceil(yb)) + 2 - top
+    quad = [(x0 - left, y0 - top), (xf - left, yt - top), (xf - left, yb - top), (x0 - left, y1 + 1 - top)]
+    lay = warp_rgba_quad(door, ww, hh, quad)
+    # turned toward the light from the upper left, a little brighter
+    lay[:, :, :3] = np.clip(lay[:, :, :3] * (1.0 + 0.10 * math.sin(th)), 0, 1)
+    return lay, left, top
+
+
+def _place(shape, lay, left, top):
+    out = np.zeros(shape[:2] + (4,), np.float32)
+    h, w = lay.shape[:2]
+    H, W = shape[:2]
+    sx0, sy0 = max(0, -left), max(0, -top)
+    dx0, dy0 = max(0, left), max(0, top)
+    dx1, dy1 = min(W, left + w), min(H, top + h)
+    out[dy0:dy1, dx0:dx1] = lay[sy0:sy0 + dy1 - dy0, sx0:sx0 + dx1 - dx0]
+    return out
+
+
+def zcry_from_masters(master_dir):
+    """The 22 frames (100 x 176 PIL images) from the three masters."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import master_cut as mc
+    shut = mc.load(os.path.join(master_dir, "cryo-shut.png"))
+    opened = mc.load(os.path.join(master_dir, "cryo-open.png"))
+    frozen = mc.load(os.path.join(master_dir, "cryo-frozen.png"))
+    shape = shut.shape
+    panel = mc.feather_rect(shape, *M_PANEL, soft=4.0)
+    opened = _mix(opened, shut, panel)
+    frozen = _mix(frozen, shut, panel)
+
+    hole, _ = _rr(shape, M_HOLE)
+    door_m, _ = _rr(shape, M_DOOR)
+    win_m, win_d = _rr(shape, M_WINDOW)
+
+    # part 0: the shut cabinet with the open master's chamber in its doorway
+    inside = opened[:, :, :3]
+    lit = _mix(shut, opened, door_m)
+    dark = lit.copy()
+    dark[:, :, :3] = _mix(lit[:, :, :3], inside * 0.38 + inside.mean(axis=2, keepdims=True) * 0.04, door_m)
+    flicker = lit.copy()
+    flicker[:, :, :3] = _mix(lit[:, :, :3], inside * 0.68, door_m)
+    cold = lit.copy()
+    cold_rgb = np.clip(inside * np.array([1.4, 2.6, 3.0]) + np.array([0.05, 0.12, 0.16]), 0, 1)
+    cold[:, :, :3] = _mix(lit[:, :, :3], cold_rgb, door_m)
+    backs = [dark, flicker, lit, cold]
+
+    # part 1: the front. The shut and frozen pictures with see-through glass
+    shut_t = _with_alpha(shut, win_m, WIN_ALPHA_SHUT)
+    frost = np.clip((frozen[:, :, :3].min(axis=2, keepdims=True) - 0.45) / 0.35, 0, 1)
+    frozen_t = _lamp(_with_alpha(frozen, win_m, WIN_ALPHA_FROST + (1 - WIN_ALPHA_FROST) * frost), "cyan")
+    # the front without its door (open master's doorway cut out, for the
+    # swinging door to go over), and the open picture itself
+    frame_only = _with_alpha(shut_t, door_m, 0.0)
+    open_front = _with_alpha(opened, hole, 0.0)
+    # the shut door alone, to be turned
+    x0, y0, x1, y1, _ = M_DOOR
+    door = _with_alpha(shut_t, 1 - door_m, 0.0)[y0:y1 + 1, x0:x1 + 1].copy()
+    # the open door alone (left of the hinge in the open master), turned back
+    h, w = shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    top_edge = 390 - (xs - 75) * 33.0 / 128.0
+    bot_edge = 1258 - (xs - 85) * 93.0 / 118.0
+    od_m = ((xs <= M_HINGE_X) & ((xs < 131) | ((ys >= top_edge - 3) & (ys <= bot_edge + 3)))).astype(np.float32)[:, :, None]
+    open_door = _with_alpha(opened, 1 - od_m, 0.0)
+
+    fronts = []
+    fronts.append(_lamp(shut_t, "off"))                                     # 0
+    fronts.append(shut_t)                                                   # 1
+    fronts.append(_over(shut_t, _seal_glow(shape, 0.85)))                   # 2
+    fronts.append(_over(_over(shut_t, _seal_glow(shape, 0.7)), _vapor(shape, 0.85, 701)))  # 3
+    unsealed = _lamp(shut_t, "green")
+    gap = np.exp(-(((xs - (x1 + 1)) / 3.0) ** 2)) * ((ys > y0) & (ys < y1)).astype(np.float32)
+    unsealed[:, :, :3] *= (1 - 0.6 * gap)[:, :, None]
+    fronts.append(_over(unsealed, _vapor(shape, 0.6, 702)))                 # 4
+    base_open = _lamp(frame_only, "green")
+    for k, ang in enumerate((20, 40, 60, 80)):                              # 5-8
+        lay, left, top = _swung(door, ang)
+        fr = _over(base_open, _place(shape, lay, left, top))
+        if k < 2:
+            fr = _over(fr, _vapor(shape, 0.35 - 0.15 * k, 703 + k))
+        fronts.append(fr)
+    # 9: the open door turned back to about 100 degrees (squeezed toward the hinge)
+    od = open_door.copy()
+    sq = np.zeros_like(od)
+    k = 0.63
+    src_x = M_HINGE_X - (M_HINGE_X - xs) / k
+    inside_x = (src_x >= 0) & (xs <= M_HINGE_X)
+    sx = np.clip(np.round(src_x).astype(int), 0, w - 1)
+    sq[inside_x] = od[ys.astype(int)[inside_x], sx[inside_x]]
+    fronts.append(_over(base_open, sq))
+    fronts.append(_lamp(open_front, "green"))                               # 10
+    fronts.append(_lamp(shut_t, "cyan"))                                    # 11
+    dn = np.clip(-win_d / 84.0, 0, 1)[:, :, None]                           # 0 at the glass's edge, 1 deep inside
+    for reach in (0.2, 0.4, 0.65, 1.0):                                     # 12-15
+        m = win_m * np.clip((reach * 1.15 - dn) / 0.15, 0, 1) + (1 - win_m) * reach
+        fronts.append(_mix(_lamp(shut_t, "cyan"), frozen_t, m))
+    shimmer = frozen_t.copy()                                               # 16, 17
+    rng = np.random.default_rng(717)
+    sparkle = (rng.random(shape[:2]) > 0.985).astype(np.float32)[:, :, None] * frost * win_m
+    shimmer[:, :, :3] = np.clip(shimmer[:, :, :3] * (1 + 0.07 * win_m) + sparkle * 0.35, 0, 1)
+    fronts += [frozen_t, shimmer]
+
+    pics = backs + fronts
+    assert len(pics) == 22
+    return [mc.cut(p, M_X0, M_Y0, M_SCALE, CAB_W, CAB_H) for p in pics]
+
+
 def generate_zcry():
-    """Generate all 22 frames (100 x 176 RGBA) of the cryo cabinet sprite sheet."""
-    X, Y = make_grid(CAB_W, CAB_H, S)
-    base_shell = build_cabinet_shell(X, Y)
-
-    # Doorway cutout mask (fully transparent inside cavity on front layer frames 4-21)
-    d_cav_cut = sdf_rrect(X, Y, CAV_X0, CAV_Y0, CAV_X1, CAV_Y1, 5.5)
-    cav_cut_m = 1.0 - smoothstep(-0.25, 0.25, d_cav_cut)
-
-    # Pre-build recessed doorframe lip (visible on front layer around the open doorway)
-    front_shell = base_shell.copy()
-    # Darken the doorway interior rim bevel (1.5 px border right around doorway cutout)
-    lip_m = (1.0 - smoothstep(-0.2, 1.6, d_cav_cut)) * (1.0 - cav_cut_m)
-    blend_layer_inplace(front_shell, (0.14, 0.15, 0.16), lip_m * 0.80)
-    # Cut doorway cavity cleanly to alpha = 0!
-    front_shell[:, :, 3] *= (1.0 - cav_cut_m)
-
-    frames = []
-
-    # ---- Back layer: frames 0..3 ----
-    for back_mode in range(4):
-        fr = base_shell.copy()
-        # Keep top instruments consistent with the cabinet state for cleanliness (front covers them anyway)
-        if back_mode == 0:
-            draw_top_instruments(fr, X, Y, -130, -125, "off", "off")
-        elif back_mode == 1:
-            draw_top_instruments(fr, X, Y, 35, 42, "on", "amber")
-        elif back_mode == 2:
-            draw_top_instruments(fr, X, Y, -25, -18, "on", "green")
-        else:
-            draw_top_instruments(fr, X, Y, 52, 58, "on", "cyan")
-
-        # Draw recessed interior cavity
-        cav = render_back_cavity(X, Y, back_mode)
-        # Mask cavity cleanly to exact doorway opening
-        cav[:, :, 3] *= cav_cut_m
-        fr = blend_over(fr, cav)
-        # Thin beveled doorway lip around cavity
-        blend_layer_inplace(fr, (0.15, 0.16, 0.17), lip_m * 0.78)
-        frames.append(downsample_rgba(fr, CAB_W, CAB_H))
-
-    # ---- Front layer: frames 4..21 ----
-    # Spec table for each front frame 4..21:
-    # (frame_idx, gL, gR, crt, lamp, lamp_pulse, door_state, glass_mode, frost_amt, shimmer, bolts_ret, seal_glow, vapor_int, vapor_spread)
-    specs = [
-        # 4: dormant, door closed
-        (4,  -132, -126, "off",     "off",   1.0, ("closed", 0.0),  "dormant",  0.00, 0, False, 0.0, 0.00, 1.0),
-        # 5: waking
-        (5,  -112, -104, "flicker", "amber", 0.9, ("closed", 0.0),  "waking",   0.00, 0, False, 0.0, 0.00, 1.0),
-        # 6: seals energizing
-        (6,    40,   48, "on",      "amber", 1.0, ("closed", 0.0),  "waking",   0.00, 0, False, 1.0, 0.00, 1.0),
-        # 7: bolts slide back, little jets of vapor hiss from seams
-        (7,    12,   18, "on",      "amber", 1.0, ("closed", 0.0),  "clear",    0.00, 0, True,  0.25, 0.58, 0.85),
-        # 8: door pops out ~1 px (dark gap, drop shadow, more vapor)
-        (8,   -18,  -12, "on",      "amber", 1.0, ("popped", 0.0),  "clear",    0.00, 0, True,  0.0, 0.88, 1.15),
-        # 9-13: door swings open 20, 40, 60, 80, 100 deg; vapor thins away
-        (9,   -42,  -36, "on",      "amber", 1.0, ("swing",  20.0), "open_glass", 0.0, 0, True, 0.0, 0.62, 1.35),
-        (10,  -55,  -48, "on",      "amber", 1.0, ("swing",  40.0), "open_glass", 0.0, 0, True, 0.0, 0.38, 1.50),
-        (11,  -62,  -56, "on",      "amber", 1.0, ("swing",  60.0), "open_glass", 0.0, 0, True, 0.0, 0.20, 1.65),
-        (12,  -66,  -60, "on",      "amber", 1.0, ("swing",  80.0), "open_glass", 0.0, 0, True, 0.0, 0.09, 1.75),
-        (13,  -68,  -62, "on",      "green", 0.9, ("swing", 100.0), "open_glass", 0.0, 0, True, 0.0, 0.00, 1.0),
-        # 14: open, steady (same geometry as 13, no vapor, lamp green)
-        (14,  -68,  -62, "on",      "green", 1.0, ("swing", 100.0), "open_glass", 0.0, 0, True, 0.0, 0.00, 1.0),
-        # 15: closed and sealed again, clear-ish glass, lamp amber
-        (15,   32,   38, "on",      "amber", 1.0, ("closed", 0.0),  "clear",    0.00, 0, False, 0.0, 0.00, 1.0),
-        # 16-19: freezing (25%, 50%, 75%, 100% frost, lamp cyan, rime gathers)
-        (16,   44,   50, "on",      "cyan",  0.85, ("closed", 0.0), "freezing", 0.25, 0, False, 0.0, 0.00, 1.0),
-        (17,   52,   58, "on",      "cyan",  0.92, ("closed", 0.0), "freezing", 0.50, 0, False, 0.0, 0.00, 1.0),
-        (18,   58,   64, "on",      "cyan",  0.98, ("closed", 0.0), "freezing", 0.75, 0, False, 0.0, 0.00, 1.0),
-        (19,   62,   68, "on",      "cyan",  1.00, ("closed", 0.0), "freezing", 1.00, 0, False, 0.0, 0.00, 1.0),
-        # 20-21: active, frozen, steady (shimmer pair)
-        (20,   64,   70, "on",      "cyan",  0.92, ("closed", 0.0), "frozen",   1.00, 0, False, 0.0, 0.00, 1.0),
-        (21,   64,   70, "on",      "cyan",  1.10, ("closed", 0.0), "frozen",   1.00, 1, False, 0.0, 0.00, 1.0),
-    ]
-
-    for (fidx, gL, gR, crt, lamp, lpulse, dstate, gmode, frost, shimmer, bret, seal_g, vap_i, vap_sp) in specs:
-        fr = front_shell.copy()
-        draw_top_instruments(fr, X, Y, gL, gR, crt, lamp, lamp_pulse=lpulse)
-
-        kind, ang = dstate
-        if kind in ("closed", "popped"):
-            sx = -1.1 if kind == "popped" else 0.0
-            sy = 0.8 if kind == "popped" else 0.0
-
-            # Dark recessed door seam line on cabinet face
-            d_seam = sdf_rrect(X, Y, DOOR_X0 - 0.5, DOOR_Y0 - 0.5, DOOR_X1 + 0.5, DOOR_Y1 + 0.5, 4.0)
-            seam_m = (1.0 - smoothstep(-0.2, 0.8, np.abs(d_seam))) * (1.0 - cav_cut_m)
-            blend_layer_inplace(fr, (0.06, 0.07, 0.08), seam_m * 0.85)
-
-            if kind == "popped":
-                # Dark gap & soft drop shadow cast right and below popped door
-                d_gap = sdf_rrect(X - 1.2, Y - 1.3, DOOR_X0 + sx, DOOR_Y0 + sy, DOOR_X1 + sx, DOOR_Y1 + sy, 3.6)
-                sh_m = (1.0 - smoothstep(-0.2, 2.2, d_gap)) * (1.0 - cav_cut_m) * 0.62
-                blend_layer_inplace(fr, (0.03, 0.04, 0.05), sh_m)
-
-            door = draw_door_frame_and_glass(
-                X, Y, DOOR_X0 + sx, DOOR_Y0 + sy, DOOR_X1 + sx, DOOR_Y1 + sy,
-                WIN_X0 + sx, WIN_Y0 + sy, WIN_X1 + sx, WIN_Y1 + sy,
-                glass_mode=gmode, frost_amt=frost, shimmer=shimmer,
-                show_handle=True, bolts_retracted=bret
-            )
-            # Re-position handle slightly cleanly on closed door (handled inside draw_door_frame_and_glass)
-            fr = blend_over(fr, door)
-
-            # Glowing seal line around door perimeter (frame 6, fading on 7)
-            if seal_g > 0.01:
-                d_sl = np.abs(sdf_rrect(X, Y, DOOR_X0, DOOR_Y0, DOOR_X1, DOOR_Y1, 3.6))
-                core = np.exp(-((d_sl / 0.65) ** 2)) * seal_g
-                halo = np.exp(-((d_sl / 2.6) ** 2)) * seal_g * 0.50
-                add_glow_inplace(fr, (0.35, 0.92, 1.00), core)
-                add_glow_inplace(fr, (0.12, 0.72, 0.95), halo)
-
-            # Hinges and 3 locking bolts/sockets
-            draw_door_bolts_and_hinges(fr, X, Y, door_shift_x=sx, door_shift_y=sy,
-                                       bolts_retracted=bret, door_open=False, frost_amt=frost)
-
-            # Rime on lower door edge & plinth (frames 16-21)
-            if frost > 0.01:
-                draw_rime_on_cabinet(fr, X, Y, frost)
-                # Subtle cold cyan glow halo around frozen window
-                d_w = sdf_rrect(X, Y, WIN_X0, WIN_Y0, WIN_X1, WIN_Y1, WIN_R)
-                w_halo = np.exp(-np.maximum(d_w, 0.0) / 5.5) * (d_w > 0) * frost * 0.16 * lpulse
-                add_glow_inplace(fr, (0.28, 0.85, 1.00), w_halo)
-
-            # Seam vapor hiss (frames 7-8)
-            if vap_i > 0.01:
-                draw_seam_vapor(fr, X, Y, vap_i, seed=500 + fidx * 17, spread=vap_sp)
-        else:
-            # Swinging / open door (frames 9-14)
-            # Dark recessed door frame groove + empty bolt sockets on cabinet
-            d_seam = sdf_rrect(X, Y, DOOR_X0 - 0.5, DOOR_Y0 - 0.5, DOOR_X1 + 0.5, DOOR_Y1 + 0.5, 4.0)
-            seam_m = (1.0 - smoothstep(-0.2, 0.7, np.abs(d_seam))) * (1.0 - cav_cut_m)
-            blend_layer_inplace(fr, (0.07, 0.08, 0.09), seam_m * 0.80)
-            draw_door_bolts_and_hinges(fr, X, Y, bolts_retracted=True, door_open=True)
-
-            # Thinning vapor from open doorway seams (frames 9-12)
-            if vap_i > 0.01:
-                draw_seam_vapor(fr, X, Y, vap_i, seed=500 + fidx * 17, spread=vap_sp)
-
-            # 3D swinging door composited over cabinet & hinges
-            sw_door = render_swinging_door(X, Y, ang)
-            fr = blend_over(fr, sw_door)
-
-            # Re-draw hinge knuckles cleanly gripping the pivot edge
-            for (hy0, hy1) in [(75.0, 88.0), (131.0, 144.0)]:
-                d_h = sdf_rrect(X, Y, 12.6, hy0, 15.6, hy1, 0.8)
-                hm = 1.0 - smoothstep(-0.2, 0.2, d_h)
-                hx = (X - 14.1) / 1.5
-                hnz = np.sqrt(np.maximum(1.0 - np.clip(hx * hx, 0, 1), 0.0))
-                hlum = 0.18 + 0.42 * np.clip(-hx * 0.5 + hnz * 0.75, 0, 1)
-                blend_layer_inplace(fr, np.stack([hlum, hlum, hlum * 1.01], axis=2), hm)
-
-        frames.append(downsample_rgba(fr, CAB_W, CAB_H))
-
-    return frames
-
+    """The 22 frames, from the committed frame sheet."""
+    sheet = Image.open(ZCRY_SHEET).convert("RGBA")
+    assert sheet.size == (CAB_W, CAB_H * 22), sheet.size
+    return [sheet.crop((0, i * CAB_H, CAB_W, (i + 1) * CAB_H)) for i in range(22)]
 
 # ---------------------------------------------------------------------------
 # SPRITE 2: zcrf.png — Rolling Dry-Ice Fog (16 frames of 240 x 60 px)
@@ -2089,9 +1121,10 @@ def generate_zcrb():
 # SPRITE 4: zcrc.png — the cabinet's splice counter (28 frames)
 # ---------------------------------------------------------------------------
 
-# The cabinet's small screen (draw_top_instruments: sx 51.0-66.2, sy 37.6-47.4,
-# corners 2.0), in the cabinet sprite's pixels; the counter covers it exactly
-CNT_X0, CNT_Y0, CNT_W, CNT_H = 51, 37, 16, 11
+# The cabinet's small screen's bezel (M_SCREEN in the masters, x 58.7-73.9,
+# y 25.7-36.1 of the frame), in the cabinet sprite's pixels; the counter
+# covers it exactly
+CNT_X0, CNT_Y0, CNT_W, CNT_H = 59, 26, 15, 10
 
 # 3 x 5 digits, rows top to bottom, "#" lit
 DIGITS = {
@@ -2118,28 +1151,28 @@ SNOWFLAKE = [
 
 
 def counter_mask():
-    """The screen's pixels (more than half covered), CNT_H x CNT_W."""
-    X, Y = make_grid(CNT_W, CNT_H, S)
-    d = sdf_rrect(X + CNT_X0, Y + CNT_Y0, 51.0, 37.6, 66.2, 47.4, 2.0)
-    cov = (d < 0).astype(np.float32).reshape(CNT_H, S, CNT_W, S).mean(axis=(1, 3))
-    return cov > 0.5
+    """The counter's pixels: the whole bezel but its corners, CNT_H x CNT_W."""
+    m = np.ones((CNT_H, CNT_W), bool)
+    for y, x in ((0, 0), (0, CNT_W - 1), (CNT_H - 1, 0), (CNT_H - 1, CNT_W - 1)):
+        m[y, x] = False
+    return m
 
 
 def generate_zcrc(zcry_frames):
     """The splice counter on the cabinet's small screen (2 3 303 in
     additions/cryo-chamber.cos, laid exactly over it): 0-25 the number of
     two-creature splices so far ("00"-"25") with a bar filling toward the 25
-    needed, 26 unlocked (a snowflake), 27 the screen off (as the dark
-    cabinet's). Green phosphor on the screen's own glass; 16 x 11, opaque
-    only on the screen."""
+    needed, 26 unlocked (a snowflake), 27 the screen off (the cabinet's own
+    dark screen). Green phosphor on a lit glass inside the screen's bezel
+    (the bezel's own pixels kept); 15 x 10, the bezel's whole size."""
     m = counter_mask()
     crop = (CNT_X0, CNT_Y0, CNT_X0 + CNT_W, CNT_Y0 + CNT_H)
     off = np.asarray(zcry_frames[4].crop(crop)).astype(np.float32) / 255.0
-    lit = np.asarray(zcry_frames[5].crop(crop)).astype(np.float32) / 255.0
     ys, xs = np.mgrid[0:CNT_H, 0:CNT_W]
+    glass = (xs >= 1) & (xs <= CNT_W - 2) & (ys >= 1) & (ys <= CNT_H - 2)
     # the glass, lit but dim so the digits stand out; scanlines
-    field = lit[:, :, :3] * 0.50 + np.array([0.0, 0.03, 0.0])
-    field *= np.where(ys % 2 == 0, 1.0, 0.86)[:, :, None]
+    field = np.where(glass[:, :, None], off[:, :, :3] * 0.35 + np.array([0.03, 0.13, 0.06]), off[:, :, :3])
+    field *= np.where(glass & (ys % 2 == 0), 1.0, np.where(glass, 0.86, 1.0))[:, :, None]
     on = np.array([0.62, 1.00, 0.58])     # a lit stroke
     dim = np.array([0.10, 0.36, 0.11])    # the bar's unlit part
 
@@ -2152,9 +1185,10 @@ def generate_zcrc(zcry_frames):
     def glow(level):
         """A stroke's soft spill onto the glass around it."""
         g = np.zeros_like(level)
+        p = np.pad(level, 1)
         for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            g = np.maximum(g, np.roll(np.roll(level, dy, 0), dx, 1))
-        return np.clip(g - level, 0, 1) * 0.22
+            g = np.maximum(g, p[1 + dy:1 + dy + CNT_H, 1 + dx:1 + dx + CNT_W])
+        return np.clip(g - level, 0, 1) * 0.22 * glass
 
     frames = []
     for n in range(26):
@@ -2165,26 +1199,27 @@ def generate_zcrc(zcry_frames):
             for r, row in enumerate(DIGITS[ch]):
                 for c, v in enumerate(row):
                     if v == "#":
-                        level[2 + r, x0 + k * 4 + c] = 1.0
+                        level[1 + r, x0 + k * 4 + c] = 1.0
         rgb = field + glow(level)[:, :, None] * on + level[:, :, None] * (on - field)
-        # the bar: 11 px at x 3-13, row 8, lit in proportion to 25
+        # the bar: 11 px at x 2-12, row 7, lit in proportion to 25
         filled = n * 11 // 25
         for i in range(11):
             col = on * 0.85 if i < filled else dim
-            rgb[8, 3 + i] = col
+            rgb[7, 2 + i] = col
         frames.append(finish(rgb))
     # 26: unlocked
     level = np.zeros((CNT_H, CNT_W), np.float32)
     for r, row in enumerate(SNOWFLAKE):
         for c, v in enumerate(row):
             if v == "#":
-                level[2 + r, 5 + c] = 1.0
+                level[1 + r, 4 + c] = 1.0
     ice = np.array([0.70, 1.00, 0.86])
     rgb = field + glow(level)[:, :, None] * ice + level[:, :, None] * (ice - field)
     frames.append(finish(rgb))
     # 27: off, the cabinet's own dark screen
     frames.append(finish(off[:, :, :3]))
     return frames
+
 
 # ---------------------------------------------------------------------------
 # Previews (for visual verification)
@@ -2293,11 +1328,11 @@ def build_previews(out_dir, ref_dir, zcry_frames, zcrf_frames, zcrt_frames):
         p = spot.copy()
         # Back layer at (85, 48)
         p.alpha_composite(zcry_frames[bi], (85, 48))
-        # Stand-in creature between layers in panel 3 (standing at cavity floor y=157 of cabinet)
+        # Stand-in creature between layers in panel 3 (standing on the cabin's floor, y 154)
         if has_crea:
-            # Cabinet cavity horizontal center is x=45.5 -> left = 45.5 - 27.5 = 18 -> room x = 85 + 18 = 103
-            # Cavity floor is y=157 -> top = 157 - 90 = 67 -> room y = 48 + 67 = 115
-            p.alpha_composite(standin, (85 + 18, 48 + 67))
+            # the doorway's middle is x 50.5 -> left = 50.5 - 27.5 = 23
+            # the cabin's floor is y 154 -> top = 154 - 90 = 64
+            p.alpha_composite(standin, (85 + 23, 48 + 64))
         # Front layer at (85, 48)
         p.alpha_composite(zcry_frames[fi], (85, 48))
         # Fog frame 7 at (15, 176)
@@ -2337,8 +1372,17 @@ def build_previews(out_dir, ref_dir, zcry_frames, zcrf_frames, zcrt_frames):
 # ---------------------------------------------------------------------------
 
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--from-masters":
+        frames = zcry_from_masters(sys.argv[2])
+        os.makedirs(os.path.dirname(ZCRY_SHEET), exist_ok=True)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import master_cut
+        master_cut.write_frames(ZCRY_SHEET, frames)
+        print("wrote", ZCRY_SHEET)
+        return
     if len(sys.argv) < 2:
-        print("Usage: python3 cryo_cabinet.py OUT_DIR [REF_DIR]", file=sys.stderr)
+        print("Usage: python3 cryo_cabinet.py OUT_DIR [REF_DIR]\n"
+              "       python3 cryo_cabinet.py --from-masters MASTER_DIR", file=sys.stderr)
         sys.exit(1)
 
     out_dir = sys.argv[1]
@@ -2346,7 +1390,7 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     ref_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(script_dir, "ref")
 
-    print("Generating zcry.png (22 frames, 100x176)...")
+    print("Reading zcry (22 frames, 100x176) from art/cryo_cabinet/zcry_frames.png...")
     zcry_frames = generate_zcry()
     save_spritesheet(zcry_frames, os.path.join(out_dir, "zcry.png"))
 
@@ -2358,7 +1402,7 @@ def main():
     zcrt_frames = generate_zcrb()
     save_spritesheet(zcrt_frames, os.path.join(out_dir, "zcrb.png"))
 
-    print("Generating zcrc.png (28 frames, 16x11)...")
+    print("Generating zcrc.png (28 frames, 15x10)...")
     save_spritesheet(generate_zcrc(zcry_frames), os.path.join(out_dir, "zcrc.png"))
 
     print("Generating previews...")

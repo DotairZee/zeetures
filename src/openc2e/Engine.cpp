@@ -1964,7 +1964,8 @@ void Engine::update() {
 //   hold WHO F G S    that creature picks up the nearest object of that kind
 //                     (its pickup, as the creature's "get" runs it)
 //   eat WHO F G S     that creature eats the nearest object of that kind (its
-//                     eat script, as the creature's "eat" sends it)
+//                     eat script, as the creature's "eat" sends it); "push
+//                     WHO F G S" pushes it (its activate 1 script)
 //   hand WHO DX DY    the hand's pointer DX, DY from the middle of that
 //                     creature (a moniker or a name), without a click
 //                     (then "type" speaks there)
@@ -2797,7 +2798,8 @@ static void runDirector() {
 				fmt::print("* Director hold: {} holds {} {} {} (category {}): {}\n", who, (int)best->family, (int)best->genus, best->species, best->category, a->carrying.get() == best ? "carried" : "not carried");
 			else
 				fmt::print("* Director hold: {} could not pick up {} {} {}\n", who, f, g, sp);
-		} else if (cmd == "eat") { // "eat WHO F G S": that creature eats the nearest object of that kind (the object's eat script, 12, from them, as their "eat" sends it)
+		} else if (cmd == "eat" || cmd == "push") { // "eat WHO F G S": that creature eats the nearest object of that kind (the object's eat script, 12, from them, as their "eat" sends it); "push WHO F G S": pushes it (its activate 1 script, 1, from them, as their "push" sends it)
+			const int script = cmd == "push" ? 1 : 12;
 			std::string who;
 			int f = 0, g = 0, sp = 0;
 			l >> who >> f >> g >> sp;
@@ -2812,10 +2814,10 @@ static void runDirector() {
 				if (a && o && o.get() != a.get() && !o->isDying() && (!f || o->family == f) && (!g || o->genus == g) && (!sp || o->species == sp))
 					if (float d = std::hypot(o->x - a->x, o->y - a->y); d < least)
 						least = d, best = o.get();
-			if (best && best->fireScript(12, a.get(), caosValue(), caosValue()))
-				fmt::print("* Director eat: {} eats from {} {} {} at {:.0f},{:.0f}\n", who, (int)best->family, (int)best->genus, best->species, best->x, best->y);
+			if (best && best->fireScript(script, a.get(), caosValue(), caosValue()))
+				fmt::print("* Director {}: {} {} {} {} {} at {:.0f},{:.0f}\n", cmd, who, script == 1 ? "pushes" : "eats from", (int)best->family, (int)best->genus, best->species, best->x, best->y);
 			else
-				fmt::print("* Director eat: {} could not eat {} {} {}\n", who, f, g, sp);
+				fmt::print("* Director {}: {} could not {} {} {} {}\n", cmd, who, cmd, f, g, sp);
 		} else if (cmd == "rename") { // a creature's name (by moniker), as the Owner's Kit sets it
 			std::string who, name;
 			l >> who;

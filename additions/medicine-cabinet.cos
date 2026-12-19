@@ -3,7 +3,9 @@
 * bring back Creatures 1's medicines, as a cabinet in the world that
 * "creatures can push and the hand can click for one dose, with a
 * cooldown"; the spot beside the incubator and the steel finish chosen from
-* mock-ups). It stands on the incubator cave's floor between the mushrooms
+* mock-ups; redrawn 2026-12-19 as a chemist's steel cabinet standing flat
+* on the floor, its shelves and buttons showing the bottles it gives). It
+* stands on the incubator cave's floor between the mushrooms
 * and the incubator (2 8 200, a dispenser to creatures; sprite zmcl; plane
 * 1, behind nearly everything: owner, 2026-12-05, "send the medicine
 * dispenser back behind basically all objects", as food and plants at

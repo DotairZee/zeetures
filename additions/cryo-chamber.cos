@@ -1,7 +1,8 @@
 * The domed lab's cryo cabinet (openc2e Creatures 2 project, our own script
 * and our own art from art/cryo_cabinet.py; owner, 2026-12-11: the
-* experimentation chamber's pod is the cryo cabinet, v2 style 4 of the
-* mock-ups, standing on the lab floor right of the glass lift). The engine
+* experimentation chamber's pod is the cryo cabinet, standing on the lab
+* floor right of the glass lift; redrawn 2026-12-19 as an industrial freezer
+* cabinet, option C of the redraw mock-ups, with a plain steel plinth). The engine
 * (creatures/Experiments.cpp) drives it once the Cryolab is unlocked: it
 * takes a grown creature the hand lets go of over it into its cabin, shuts
 * and freezes it at a click (this script's activate 2), holds the creature
@@ -19,16 +20,18 @@
 * on the player's machine from their own background (art/
 * dome_wall_patch.py, madeart/dome_wall_patch.cpp).
 *
-* The cabinet (2 8 210, sprite zcry, 80 px wide at x 4355-4434, its plinth on
+* The cabinet (2 8 210, sprite zcry, 75 px wide at x 4358-4433, its plinth on
 * the lab floor at y 1544) is two layers on one sprite: part 0 (pictures
 * 0-3, plane 1410) the cabinet with its door away, the inside chamber dark,
 * flickering, lit, or glowing cold; part 1 (pictures 4-21, plane 1460) its
-* front with the doorway cut out, and the door. Both are behind creatures
+* front with the doorway cut out (x 25-76, y 40-160 of the picture), and
+* the door, its window's glass partly see-through. Both are behind creatures
 * walking past (1500); a creature shown inside later goes between them
 * (CABP 1430, as the lab lift's riders). Part 1's poses: 0 shut and dark,
-* 1-4 waking (screen on, seals lit, bolts back, door unsealed), 5-9 the door
-* swinging open, 10 open, 11 shut and sealed, 12-15 frost spreading over the
-* window, 16 and 17 frozen (a slow shimmer).
+* 1-4 waking (lamp amber, seals lit, vapor at the seams, lamp green and the
+* door unsealed), 5-9 the door swinging open, 10 open, 11 shut and sealed
+* (lamp cyan), 12-15 frost spreading over the window, 16 and 17 frozen (a
+* slow shimmer).
 * The fog (2 3 300, sprite zcrf, 16 pictures, plane 1700, in front of
 * creatures) rolls out along the floor from the cabinet's base when it
 * freezes, then thins away; it is made for that and removes itself.
@@ -47,14 +50,14 @@
 * being made (the heart racing; a scan line and the head, arms, legs and
 * body flashing in turn; static and torn rows; a ripple; a bright flash).
 *
-* The splice counter (2 3 303, sprite zcrc, 16 x 11, plane 1465, just in
+* The splice counter (2 3 303, sprite zcrc, 15 x 10, plane 1465, just in
 * front of the cabinet's front at 1460) is laid exactly over the cabinet's
-* small upper-right screen (x 4396-4411, y 1405-1415). Before the Cryolab
-* is unlocked it shows how many two-creature gene splices there have been
-* in this world, of the 25 needed: poses 0-25 the count ("00"-"25", with a
-* bar under it filling toward 25), 26 unlocked (a snowflake), 27 the
-* screen off (as the dark cabinet's). This script makes it anew at pose 0
-* every load.
+* screen at the top right and its bezel (x 4404-4418, y 1394-1403). Before
+* the Cryolab is unlocked it shows how many two-creature gene splices
+* there have been in this world, of the 25 needed: poses 0-25 the count
+* ("00"-"25", with a bar under it filling toward 25), 26 unlocked (a
+* snowflake), 27 the screen off (as the dark cabinet's). This script makes
+* it anew at pose 0 every load.
 * CONTRACT with the engine (creatures/Experiments.cpp): it finds 2 3 303
 * and sets its POSE to min(count, 25) when the count of two-creature
 * splices in this world changes, and on load (after the Additions have
@@ -104,9 +107,10 @@ new: part 0 0 0 0 1410
 new: part 1 0 0 4 1460
 part 0
 cabp 1430
-* the cabin: the doorway's opening, its floor the grating (the engine
-* boards only what the hand gives it, never what is dropped near it)
-cabn 20 63 72 154
+* the cabin: the doorway's opening (x 25-76, from y 40), its floor the
+* grating (the engine boards only what the hand gives it, never what is
+* dropped near it)
+cabn 25 42 76 154
 setv attr 0
 bhvr 0 0
 setv ov00 0 setv ov01 0 setv ov02 0
@@ -129,7 +133,7 @@ new: simp zcrc 28 0 1465 0
 setv cls2 2 3 303
 setv attr 0
 pose 0
-mvto 4396 1405
+mvto 4404 1394
 slow
 
 * open the door (when dormant)

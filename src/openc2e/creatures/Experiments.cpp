@@ -84,10 +84,10 @@ unsigned int s_stateTicks = 0; // in this state
 bool s_quick = false; // (thawing) quickly
 std::vector<Change> s_changes;
 AgentRef s_cab, s_reader; // (found again when gone)
-// the cabinet's doorway (art/cryo_cabinet.py: DOOR_X0-X1 14.5-76.5, DOOR_Y0-Y1
-// 58-158 of its picture): the creature in it stands in its middle, and is
-// drawn only within it, as the cabinet's front and door would hide the rest
-const float DOOR_X0 = 15, DOOR_X1 = 76, DOOR_Y0 = 58, DOOR_Y1 = 158;
+// the cabinet's doorway (art/cryo_cabinet.py: DOORWAY_1X x 24.6-76.4, y
+// 40.2-160.1 of its picture): the creature in it stands in its middle, and
+// is drawn only within it, as the cabinet's front and door would hide the rest
+const float DOOR_X0 = 25, DOOR_X1 = 76, DOOR_Y0 = 40, DOOR_Y1 = 160;
 Agent* s_cabined = nullptr; // the creature in the cabinet (cabinetClip), or null
 float s_door[4] = {0, 0, 0, 0}; // its doorway in the world: x0, y0, x1, y1
 std::string s_status; // a line for the status bar
@@ -301,9 +301,10 @@ void say(const std::string& text) {
 		fmt::print("* EXPERIMENTS says: {}\n", text);
 }
 
-// the cabinet's body (x 10-89 of its 100), from its top to its plinth
+// the cabinet's body (x 13-88 of its 100, art/cryo_cabinet.py BODY_1X), from
+// its top to its plinth
 bool overCabinet(const std::shared_ptr<Agent>& cab, float x, float y) {
-	return x >= cab->x + 10 && x <= cab->x + 90 && y >= cab->y + 20 && y <= cab->y + 176;
+	return x >= cab->x + 13 && x <= cab->x + 88 && y >= cab->y + 20 && y <= cab->y + 176;
 }
 
 // set down beside the cabinet, on the lab floor, right of it (left of it is

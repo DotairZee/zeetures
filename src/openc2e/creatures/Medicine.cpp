@@ -180,8 +180,8 @@ const int givingPicture = 1, restingPicture = 2, readyPicture = 0, firstButtonPi
 // The three buttons on its control strip, each a small picture of its
 // medicine (owner, 2026-12-02: "have each button be a small representation
 // of each medicine, and clickable to get each one"): where they are in the
-// picture (x0, y0, x1, y1, inclusive), as C_BUTTONS in
-// art/medicine_cabinet.py prints them; keep the two the same.
+// picture (x0, y0, x1, y1, inclusive), as `art/medicine_cabinet.py
+// --from-masters` prints them; keep the two the same.
 const int buttonRect[COUNT][4] = {CABINET_BUTTONS};
 
 // the button (0-2) under a point of the world, or -1
