@@ -24,6 +24,7 @@
 #include "Creature.h"
 #include "CreatureMind.h"
 #include "Dreams.h"
+#include "KinSenses.h"
 #include "LanguageMemory.h"
 
 #include <cstdint>
@@ -128,6 +129,15 @@ class oldCreature : public Creature {
 	bool unconscious = false;
 	bool isUnconscious() const { return unconscious; }
 	bool mateInSight = false; // the sight cell for a possible mate (feedSensoryCells)
+	// family close by (KinSenses.h; feedSensoryCells): a sibling, a parent,
+	// a child; for the young, one of its genus and the other sex close by,
+	// and IT (what it attends to) of its genus and the other sex
+	bool kinNear[3] = {false, false, false};
+	bool otherSexNear = false, itOtherSex = false;
+	// genome drives beyond C2's 17 that keep it near its young (KinSenses.h;
+	// read from its instincts as they switch on, so not saved)
+	std::vector<KinSenses::DriveBond> driveBonds;
+	bool keepNearYoung(std::string& who, float& x, float& y, bool& seen, float& weight);
 	virtual void setUnconscious(bool u) { unconscious = u; } // UNCS (CAOS); c2Creature faints or brings round
 	virtual std::vector<float> getOrganState() { return {}; }
 	virtual void setOrganState(const std::vector<float>&) {}

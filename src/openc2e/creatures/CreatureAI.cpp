@@ -60,6 +60,7 @@
 #include "oldCreature.h"
 #include "Temperament.h"
 #include "BrainProfiles.h"
+#include "KinSenses.h"
 #include <map>
 #include <optional>
 #include <sstream>
@@ -95,26 +96,108 @@ void oldCreature::feedSensoryCells() {
 	if (oldLobe* sit = brain->getLobeByTissue(5); sit && sit->getNoNeurons() > 19) {
 		// looked for on the mind's cadence (every 4 ticks), not every tick:
 		// a scan of every agent, run by every creature (performance,
-		// 2026-11-13); creatures only, and the cheap tests first
+		// 2026-11-13); creatures only, and the cheap tests first. With it,
+		// family and (for the young) the other sex close by (KinSenses.h)
+		const bool young = KinSenses::youngForOppositeSex((int)stage);
 		if (ticks % 4 == 0) {
 			mateInSight = false;
+			kinNear[0] = kinNear[1] = kinNear[2] = false;
+			otherSexNear = false;
+			const bool kin = !KinSenses::off() && world.history;
+			std::string me, myMother, myFather;
+			if (kin) {
+				me = world.history->findMoniker(genome);
+				if (world.history->hasMoniker(me)) {
+					monikerData& m = world.history->getMoniker(me);
+					myMother = m.mother;
+					myFather = m.father;
+				}
+			}
+			const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
 			for (auto& a : world.agents) {
-				if (!a || a->family != 4 || a.get() == parentagent || a->genus != parentagent->genus)
+				if (!a || a->family != 4 || a.get() == parentagent)
+					continue;
+				const bool otherSexOfGenus = a->genus == parentagent->genus;
+				const bool close = kin && KinSenses::closeBy(a->x + a->getWidth() / 2.0f - cx, a->y + a->getHeight() / 2.0f - cy);
+				if (!close && (mateInSight || !otherSexOfGenus))
 					continue;
 				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
-				if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive() || ca->getCreature()->isFemale() == female)
+				if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive())
 					continue;
-				if (!agentInSight(AgentRef(a)))
-					continue;
-				if (kinBarred(parent, ca))
-					continue; // close kin, with someone else to choose (Breeding.h)
-				mateInSight = true;
-				break;
+				bool sighted = false, looked = false;
+				auto inSight = [&] {
+					if (!looked)
+						sighted = agentInSight(AgentRef(a)), looked = true;
+					return sighted;
+				};
+				if (otherSexOfGenus && ca->getCreature()->isFemale() != female) {
+					if (young && close && !otherSexNear && inSight())
+						otherSexNear = true;
+					// close kin, with someone else to choose (Breeding.h)
+					if (!mateInSight && inSight() && !kinBarred(parent, ca))
+						mateInSight = true;
+				}
+				if (close && !me.empty()) {
+					std::string them = world.history->findMoniker(ca->getCreature()->getGenome());
+					if (!world.history->hasMoniker(them))
+						continue;
+					monikerData& t = world.history->getMoniker(them);
+					int rel = KinSenses::relation(me, myMother, myFather, them, t.mother, t.father);
+					if (KinSenses::kinCloseBy((int)stage, rel) && !kinNear[rel - KinSenses::SIBLING] && inSight())
+						kinNear[rel - KinSenses::SIBLING] = true;
+				}
 			}
 		}
-		oldNeuron* cell = sit->getNeuron(19);
-		cell->state = cell->output = mateInSight ? 255 : 0;
+		oldNeuron* cell = sit->getNeuron(KinSenses::OPPOSITE_SEX);
+		cell->state = cell->output = (young ? (otherSexNear || itOtherSex) : mateInSight) ? 255 : 0;
 	}
+}
+
+// A genome drive bond (KinSenses.h): while its drive is up, its own young
+// (a baby or a child it is the mother or father of) to keep near: the one
+// in sight, else the nearest; where it is, whether it is in sight, and how
+// strongly (0-1). False: no bond up, or no young of its own.
+bool oldCreature::keepNearYoung(std::string& who, float& x, float& y, bool& seen, float& weight) {
+	if (driveBonds.empty() || KinSenses::bondsOff() || !brain || !world.history)
+		return false;
+	oldLobe* drive = brain->getLobeByTissue(1);
+	if (!drive)
+		return false;
+	std::vector<int> levels;
+	for (auto& b : driveBonds)
+		levels.push_back(b.cell >= 0 && (unsigned int)b.cell < drive->getNoNeurons() ? drive->getNeuron(b.cell)->state : 0);
+	weight = KinSenses::bondWeight(driveBonds, levels);
+	if (weight <= 0)
+		return false;
+	const std::string me = world.history->findMoniker(genome);
+	if (me.empty())
+		return false;
+	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	float best = 1e18f;
+	bool bestSeen = false;
+	for (auto& a : world.agents) {
+		auto* ca = a && a->family == 4 && a.get() != parentagent && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+		oldCreature* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+		if (!oc || !oc->isAlive() || (int)oc->getStage() > 1 || Experiments::frozen(a.get()))
+			continue;
+		std::string them = world.history->findMoniker(oc->getGenome());
+		if (!world.history->hasMoniker(them))
+			continue;
+		monikerData& t = world.history->getMoniker(them);
+		if (t.mother != me && t.father != me)
+			continue;
+		float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
+		float d = std::hypot(ax - cx, ay - cy);
+		bool inSight = agentInSight(AgentRef(a));
+		if ((inSight && !bestSeen) || (inSight == bestSeen && d < best)) {
+			best = d;
+			bestSeen = inSight;
+			who = them;
+			x = ax, y = ay;
+		}
+	}
+	seen = bestSeen;
+	return best < 1e17f;
 }
 
 // C1/C2 under a mind: the involuntary actions (reflexes) the genes trigger
@@ -2051,6 +2134,38 @@ MindPerception oldCreature::buildPerception() {
 					}
 				}
 			}
+			// a genome's own drive that keeps it near its young (KinSenses.h;
+			// the Kai Norns' broodiness), unless it is imprinted on someone:
+			// kept as an imprint is
+			if (p.companion.who.empty() && !driveBonds.empty() && isAlive() && !isAsleep() && !unconscious && !parentagent->carriedby && !parentagent->invehicle) {
+				MindPerception::Companion young;
+				if (keepNearYoung(young.who, young.x, young.y, young.seen, young.weight)) {
+					young.need = young.weight;
+					p.companion = young;
+					if (!young.seen) {
+						MindPerception::SignatureSense ss;
+						ss.who = young.who;
+						ss.here = Pheromones::signatureIn(*here, young.who);
+						for (auto& [n, door] : here->getDoors()) {
+							if (door.perm < fit)
+								continue;
+							float* side;
+							if (westOf(*n))
+								side = &ss.west;
+							else if (eastOf(*n))
+								side = &ss.east;
+							else if (std::max(n->y_left_floor, n->y_right_floor) <= ceiling + 2)
+								side = &ss.up;
+							else if (std::min(n->y_left_ceiling, n->y_right_ceiling) + 2 >= floor)
+								side = &ss.down;
+							else
+								continue;
+							*side = std::max(*side, Pheromones::signatureIn(*n, young.who));
+						}
+						p.signatures.push_back(ss);
+					}
+				}
+			}
 			// water ahead on either side (to stay out of seas when walking)
 			for (auto& [n, door] : here->getDoors()) {
 				if (door.perm < fit || !n->deepWater())
@@ -2429,11 +2544,18 @@ void oldCreature::updateBrainCells(MindPerception& p) {
 					set(16, 255); // my brother or sister
 			}
 		}
+		// (the young's cell 19: IT is of its genus and the other sex)
+		itOtherSex = ca && ca->getCreature() && it->genus == parentagent->genus && ca->getCreature()->isFemale() != female;
 	} else {
 		lastIt = AgentRef();
 		lastItDistance = -1;
+		itOtherSex = false;
 	}
-	if (mateInSight)
+	// family close by and in sight, as well as IT (KinSenses.h)
+	for (int k = 0; k < 3; k++)
+		if (kinNear[k])
+			set(KinSenses::SIBLING + k, 255);
+	if (KinSenses::youngForOppositeSex((int)stage) ? (otherSexNear || itOtherSex) : mateInSight)
 		set(19, 255);
 	{
 		int dir = (p.currentDecision == 26) ? 10 : (p.currentDecision == 27) ? 11 : p.currentDecision;
@@ -2651,9 +2773,20 @@ void oldCreature::tickMind() {
 					lobes[i].role.empty() ? "" : " " + lobes[i].role);
 			fmt::print("* Instinct lobes {}:{}\n", world.history ? world.history->findMoniker(genome) : std::string(), t);
 		}
+		// genome drives beyond C2's 17 that keep it near its young (KinSenses.h)
+		const unsigned int driveCells = lobes.size() > 1 ? lobes[1].cells : 0, attentionCells = lobes.size() > 7 ? lobes[7].cells : 0;
+		const std::set<int> fed = KinSenses::bondsOff() ? std::set<int>() : KinSenses::fedDriveCells(*genome, driveCells);
 		while (!unprocessedinstincts.empty()) {
 			InnateInstinct inst;
 			std::string why;
+			if (KinSenses::DriveBond b; KinSenses::driveBond(*unprocessedinstincts.front(), driveCells, attentionCells, fed, b)) {
+				auto same = std::find_if(driveBonds.begin(), driveBonds.end(), [&](const KinSenses::DriveBond& o) { return o.cell == b.cell; });
+				if (same == driveBonds.end()) {
+					driveBonds.push_back(b);
+					fmt::print("* {} keeps near its young while its drive cell {} is up (instinct strength {:.2f})\n", world.history ? world.history->findMoniker(genome) : std::string(), b.cell, b.strength);
+				} else
+					same->strength = std::max(same->strength, b.strength);
+			}
 			bool kept = translateInstinct(unprocessedinstincts.front(), inst, parentagent->genus, lobes, debug ? &why : nullptr);
 			if (kept)
 				p.newInstincts.push_back(inst);

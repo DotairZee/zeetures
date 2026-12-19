@@ -6561,6 +6561,16 @@ class HomeostatMind : public CreatureMind {
 		Expectation company;
 		company.delta[LONELY] = -prm.companionRelief * cp.weight;
 		float want = std::max(predictedRelief(d, D, company), prm.companionWant * cp.weight);
+		if (cp.need > 0) {
+			// a need of its own (a broody mother's for her young), weighed
+			// as one of its drives is (weight 1, as Fear or Tired): being
+			// near eases it. (Weighed as loneliness, a comfort need at half
+			// weight, its pull was 0.02-0.34 and made no measurable
+			// difference to where a broody mother went: 2026-12-19.)
+			const float n = std::clamp(cp.need, 0.0f, 1.0f);
+			const float with = std::pow(std::pow(D, prm.driveExpM) + std::pow(n, prm.driveExpN), 1.0f / prm.driveExpM);
+			want = std::max(want, with - D);
+		}
 		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
 		const std::string label = "imprint:" + cp.who;
 		if (cp.seen) {

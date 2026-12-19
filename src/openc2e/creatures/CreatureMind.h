@@ -252,6 +252,10 @@ struct MindPerception {
 		float weight = 0;
 		bool seen = false;
 		float x = 0, y = 0;
+		// a need of its own (0-1) that only being near eases, weighed as
+		// one of its drives: a genome's drive to keep near its young
+		// (KinSenses.h); 0 for an imprint
+		float need = 0;
 	};
 	Companion companion;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind

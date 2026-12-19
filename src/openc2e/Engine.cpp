@@ -56,6 +56,7 @@
 #include <climits>
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
+#include "creatures/oldBrain.h"
 #include "creatures/Creature.h"
 #include "CobManager.h"
 
@@ -2531,6 +2532,71 @@ static void runDirector() {
 						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
 					else if (who != "all") // (0: only shown)
 						fmt::print("* Director chem {} {}: {}\n", mon, chem, (int)oc->getChemical((unsigned char)chem));
+				}
+		} else if (cmd == "hatch") { // "hatch GENOME SEX X Y NAME [MOTHER [FATHER]]": a creature made from Genetics/GENOME.gen (4 letters; SEX 1 male, 2 female) at world X, Y (its feet), named NAME, with those creatures (monikers or names, "-" none) as its parents
+			std::string gen, name, mother, father;
+			int sex = 0;
+			float hx = 0, hy = 0;
+			if (l >> gen >> sex >> hx >> hy >> name && gen.size() == 4) {
+				l >> mother >> father;
+				for (auto& a : world.agents)
+					if (a && a->var[97].hasInt() && a->var[97].getInt() == 77)
+						a->var[97].setInt(0);
+				try {
+					world.executeInitScriptText("director", fmt::format("new: crea tokn {} {} setv ov97 77", gen, sex));
+				} catch (std::exception& e) {
+					fmt::print("* Director hatch {}: {}\n", gen, e.what());
+				}
+				for (auto& a : world.agents) {
+					auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+					if (!ca || !ca->getCreature() || !a->var[97].hasInt() || a->var[97].getInt() != 77)
+						continue;
+					a->var[97].setInt(0);
+					a->moveTo(hx - a->getWidth() / 2.0f, hy - a->getHeight());
+					std::string mon = world.history->findMoniker(ca->getCreature()->getGenome());
+					monikerData& m = world.history->getMoniker(mon);
+					m.name = name;
+					auto parentOf = [&](const std::string& who) {
+						if (who.empty() || who == "-")
+							return std::string();
+						if (AgentRef p = creature(who))
+							if (auto* pc = dynamic_cast<CreatureAgent*>(p.get()); pc && pc->getCreature())
+								return world.history->findMoniker(pc->getCreature()->getGenome());
+						return who;
+					};
+					m.mother = parentOf(mother);
+					m.father = parentOf(father);
+					fmt::print("* Director hatch {}: {} \"{}\" {} at {:.0f},{:.0f}, mother {} father {}\n", gen, mon, name, sex == 2 ? "female" : "male", hx, hy,
+						m.mother.empty() ? "-" : m.mother, m.father.empty() ? "-" : m.father);
+				}
+			}
+		} else if (cmd == "chems") { // "chems WHO N,N,...": prints those chemicals of that creature (a moniker or a name; "all"), with its life stage, where it is, its sense cells 16-19 and drive cell 17 (the genome bridge's)
+			std::string who, list;
+			if (l >> who >> list)
+				for (auto& a : world.agents) {
+					auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+					if (!oc)
+						continue;
+					std::string mon = world.history->findMoniker(oc->getGenome());
+					std::string nm = world.history->hasMoniker(mon) ? world.history->getMoniker(mon).name : std::string();
+					if (who != "all" && mon != who && nm != who)
+						continue;
+					std::string out;
+					std::istringstream ls(list);
+					for (std::string n; std::getline(ls, n, ',');)
+						if (!n.empty())
+							out += fmt::format(" {}={}", n, (int)oc->getChemical((unsigned char)std::clamp(std::atoi(n.c_str()), 0, 255)));
+					std::string cells;
+					if (oldBrain* b = oc->getBrain()) {
+						if (oldLobe* s = b->getLobeByTissue(5))
+							for (unsigned int n = 16; n < 20 && n < s->getNoNeurons(); n++)
+								cells += fmt::format(" s{}={}", n, (int)s->getNeuron(n)->output);
+						if (oldLobe* d = b->getLobeByTissue(1); d && d->getNoNeurons() > 17)
+							cells += fmt::format(" d17={}", (int)d->getNeuron(17)->state);
+					}
+					fmt::print("* CHEMS t{} {} \"{}\" {} stage {} at {:.0f},{:.0f} {}:{}{}\n", world.tickcount, mon, nm, oc->isFemale() ? "F" : "M", (int)oc->getStage(),
+						a->x + a->getWidth() / 2.0f, a->y + a->getHeight(), oc->isAlive() ? "alive" : "dead", out, cells);
 				}
 		} else if (cmd == "mind") { // "mind WHO LINE": a line of saved mind state added to that creature's mind (as a save's), NOW in it read as its mind's tick and HEREX, HEREY as its middle: "mind Pip swimlink 7137 856 7318 859 3 0"
 			std::string who, rest;
