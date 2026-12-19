@@ -16,6 +16,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
 #include "creatures/Heredity.h"
+#include "creatures/KindSounds.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
@@ -58,11 +59,9 @@ void setKindNurses(int kind, bool on) {
 // grendels "gslp". Ettins have only a few sounds of their own (ecof, edie,
 // elaf, eshv) and none for this: the owner chose "lap1", a lapping sound.)
 Sound suckleSound(int genus) {
-	if (genus == 2)
-		return {"gslp", 1.0f};
-	if (genus == 3)
-		return {"lap1", 1.0f};
-	return {"kis1", 1.0f};
+	// (since 2026-12-19 each kind's own, made from scratch: nsuk, gsuk, esuk;
+	// the sounds above when ours are missing. KindSounds.h)
+	return {KindSounds::suckle(genus), 1.0f};
 }
 
 // ---- the genome's part ---------------------------------------------------------

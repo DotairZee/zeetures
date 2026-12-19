@@ -20,6 +20,7 @@
 #include "Updater.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "PathResolver.h"
 #include "creatures/Disease.h"
@@ -2868,6 +2869,14 @@ static void DrawPreferences() {
 							k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin",
 							k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
+			}
+			// (KindSounds.h; owner, 2026-12-19: the ettin tongue by default)
+			{
+				bool classic = KindSounds::classicEttinVoice();
+				if (ImGui::Checkbox("Ettins keep their classic voice", &classic))
+					KindSounds::setClassicEttinVoice(classic);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, ettins speak as in Creatures 2: the norns' syllables in a lower voice, and their speech bubbles read like norn speech.\nUnticked, they speak their own tongue of clicks, grunts, and gravelly mutters, and their bubbles spell it (\"klok-ekek-oktk!\").\nFor this world. See Help > Talking to creatures.");
 			}
 			int limit = populationLimit();
 			bool on = limit > 0;

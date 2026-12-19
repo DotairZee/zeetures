@@ -18,6 +18,7 @@
  */
 
 #include "CreatureAgent.h"
+#include "KindSounds.h"
 
 #include "Catalogue.h"
 #include "Creature.h"
@@ -61,7 +62,10 @@ void CreatureAgent::setCreature(Creature* c) {
 				getAgent()->setVoice("grendel");
 				break;
 			case 3:
-				getAgent()->setVoice("ettin");
+				// (the ettin tongue, unless the world keeps the game's ettin
+				// voice: KindSounds.h)
+				if (!KindSounds::setEttinVoice(getAgent()))
+					getAgent()->setVoice("ettin");
 				break;
 		}
 	} else {

@@ -133,6 +133,7 @@ If you know the original game, these are the main differences.
 - **Eggs hatch wherever they lie**, not only in the incubator, as long as they are on dry land (or in water too, if you tick that in Preferences).
 - **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 - **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
+- **Each kind's own voice.** Ettins speak a tongue of their own, and grendels and ettins have their own cries where they once borrowed the norns'. See [[Talking to creatures]].
 - **Exporting** saves a creature whole, mind and all, in Zeetures's own file (.zex), which the original game cannot read. See [[Breeds, objects, and genomes]].
 
 # The window
@@ -226,7 +227,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -322,6 +323,12 @@ Type while a creature is near and press Return. Every creature that is awake wit
 ### Their own tongue
 
 Creatures are born without any language skills. Until they learn words from you, from teaching machines and doozers, or from other creatures, they speak Nornish (or the grendel and ettin dialects), otherwise known as "Bibble." It sounds like gibberish, but it is not: each sound always means the same thing. Learned words and their own tongue mix in one sentence, so you can hear a creature's language grow. If not taught the human word for an object, an adolescent or older creature may give it a name of their own, and other creatures can learn these words. To see which words a creature has learned, which may be mixed up with the wrong object, which they have made up, and which are spreading across the colony, go to [[Mind Kit]] > Words.
+
+Ettins have a tongue all their own: low clicks, grunts, and gravelly mutters, as befits old tinkerers ("tokk", "hurr", "klok-ekek-oktk!"). Their speech bubbles spell each sound in full. To hear them as in Creatures 2, speaking the norns' syllables in a lower voice, tick **Ettins keep their classic voice** in File > Preferences > World (for this world).
+
+### Each kind's own cries
+
+Norns, grendels, and ettins each cry out in their own voice. In Creatures 2, ettins borrowed the norns' yelps, sneeze, giggles, and kisses, and grendels laughed when hurt and shivered for a sneeze or a cough; in Zeetures each kind has its own, and its own sound while nursing. Norns sound as they always have. These sounds are Zeetures's own, made from scratch.
 
 ### First words and first tries
 

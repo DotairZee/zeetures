@@ -1946,6 +1946,12 @@ void Engine::update() {
 //                     "unturn" (the frozen one's cure waiting for the thaw)
 //   inject NAME       the Agent Injector's Add to world (by its name in the list);
 //                     "uninject NAME": its Remove from world
+//   event WHO N [FOCUS]  that creature runs its script for event N now (3 a
+//                     slap, 2 a tickle, 64 a flinch, 66 a sneeze, 67 a
+//                     cough), its attention first put on FOCUS, another
+//                     creature (17 then kisses them); with
+//                     OPENC2E_WATCH_KIND_SOUNDS, to hear each kind's own
+//                     sounds (KindSounds.h)
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
 //                     (a moniker or a name; "all": every creature; "marked":
 //                     see follow); AMOUNT 0 prints its level
@@ -2570,6 +2576,24 @@ static void runDirector() {
 						if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()))
 							sk->holdFreckleSurge(f);
 				}
+			}
+		} else if (cmd == "event") { // "event WHO N [FOCUS]": see above
+			std::string who, focus;
+			int ev = -1;
+			if (l >> who >> ev && ev >= 0 && ev < 256) {
+				AgentRef a = creature(who);
+				auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+				if (ca && ca->getCreature() && !a->isDying()) {
+					if (l >> focus) {
+						if (AgentRef f = creature(focus))
+							ca->getCreature()->setAttentionFocus(f);
+						else
+							focus += " (not found)";
+					}
+					fmt::print("* Director event {} {}{}\n", who, ev, focus.empty() ? "" : " on " + focus);
+					a->queueScript((unsigned short)ev);
+				} else
+					fmt::print("* Director event: no creature {}\n", who);
 			}
 		} else if (cmd == "chem") { // "chem WHO N AMOUNT": chemical N raised (or, negative, lowered) in that creature, "all" for every one
 			std::string who;

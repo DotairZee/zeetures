@@ -33,6 +33,7 @@
 #include "common/devenv.h"
 #include "common/throw_ifnot.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/KindSounds.h"
 
 #include <limits.h>
 #include <memory>
@@ -103,7 +104,8 @@ void c_SNDE(caosVM* vm) {
 		SoundReport::note(filename, SoundReport::Outcome::NOT_HEARD, "SNDE");
 		return;
 	}
-	vm->targ->playAudio(filename, false, false, pitch);
+	// (a grendel's or ettin's own sound in place of the norns': KindSounds.h)
+	vm->targ->playAudio(KindSounds::forScript(vm->targ.get(), filename, KindSounds::eventOf(vm)), false, false, pitch);
 }
 
 /**
@@ -130,7 +132,7 @@ void c_SNDC(caosVM* vm) {
 		SoundReport::note(filename, SoundReport::Outcome::OFF_SCREEN, "SNDC");
 		return; // TODO: is it correct behaviour for only onscreen agents to play?
 	}
-	vm->targ->playAudio(filename, true, false);
+	vm->targ->playAudio(KindSounds::forScript(vm->targ.get(), filename, KindSounds::eventOf(vm)), true, false);
 }
 
 /**

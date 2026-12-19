@@ -19,6 +19,7 @@
 #include "CreatureSpeech.h"
 #include "HandWave.h"
 #include "creatures/Achievements.h"
+#include "creatures/KindSounds.h"
 #include "creatures/Kinds.h"
 #include "BrainOrgan.h"
 #include "Lightning.h"
@@ -58,6 +59,8 @@
 #include <unordered_map>
 #include <sstream>
 #include <vector>
+
+bool agentOnCamera(Agent* targ, bool checkall = false); // caosVM_camera.cpp
 
 namespace {
 
@@ -848,8 +851,9 @@ std::string nativeWord(Agent* creature, const std::string& word) {
 	std::string out;
 	for (auto& e : creature->voice->GetSyllablesFor(word)) {
 		// the game's syllable sounds are named for the syllable, then where
-		// it falls in a word (Doh0, Doh1, DohE; Do_0 for "do")
-		std::string syl = lower(e.name.substr(0, 3));
+		// it falls in a word (Doh0, Doh1, DohE; Do_0 for "do"); the ettin
+		// tongue's are spelt in full (VoiceEntry::shown: "klok", "oktk")
+		std::string syl = lower(e.shown.empty() ? e.name.substr(0, 3) : e.shown);
 		syl.erase(std::remove(syl.begin(), syl.end(), '_'), syl.end());
 		if (syl.empty())
 			continue;
@@ -1855,11 +1859,11 @@ void answerHand(const std::string& text) {
 			l.c->hearPraise(praise > 0);
 			// a giggle for "yes" and a yelp for "no", as C1's creatures gave,
 			// so the player hears it was taken as praise or blame (Caitlin,
-			// 2026-12-04); grendels and ettins laugh in their own voices
+			// 2026-12-04); grendels and ettins laugh and yelp in their own
+			// voices (KindSounds.h: the yelps, 2026-12-19)
 			static const char* const giggles[] = {"gig1", "gig2", "gig3"};
-			static const char* const yelps[] = {"ow!1", "ow!2", "ow!3"};
 			const size_t pick = rand_size_t(0, 2);
-			const char* sound = praise < 0 ? yelps[pick] : l.a->genus == 2 ? "glaf" : l.a->genus == 3 ? "elaf" : giggles[pick];
+			const std::string sound = praise < 0 ? KindSounds::yelp(l.a->genus, (int)pick) : l.a->genus == 2 ? "glaf" : l.a->genus == 3 ? "elaf" : giggles[pick];
 			l.a->playAudio(sound, true, false, voicePitch((int)l.c->getStage()));
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
@@ -2205,6 +2209,9 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 	}
 	try {
 		creature->speak(u.spoken.empty() ? u.shown : u.spoken, voicePitch(stage) * Lightning::pitchFactor(creature), voicePace(stage));
+		// (Tinker's Tongue: an ettin heard speaking the ettin tongue)
+		if (KindSounds::speaksOurTongue(creature) && agentOnCamera(creature))
+			Achievements::note("tinkers_tongue", self && world.history ? world.history->findMoniker(self->getGenome()) : "");
 	} catch (std::exception&) {
 		// no voice for this creature: the bubble alone
 	}

@@ -160,6 +160,9 @@ const std::vector<Def>& table() {
 		{"change_of_heart", GRENDELS, "Change of Heart", "A Bulbous grendel won over by a norn stands up for them.", "A grendel, a norn, and a long kindness.", true, PE, 1, 4},
 		{"the_hoard", GRENDELS, "The Hoard", "An ettin's hoard holds ten gadgets and toys.", "", false, PE, 1, 3},
 		{"special_delivery", GRENDELS, "Special Delivery", "An ettin carries a stray egg to the incubator.", "", false, PE, 1, 2},
+		// (KindSounds.cpp: the ettin tongue, and each kind's own sneeze)
+		{"tinkers_tongue", GRENDELS, "Tinker's Tongue", "Hear an ettin speak in the ettin tongue.", "", false, NO, 1, 1},
+		{"bless_you", GRENDELS, "Bless You!", "Hear a norn, a grendel, and an ettin sneeze.", "", false, NO, 3, 2},
 		{"lair_born", GRENDELS, "Lair Born", "A grendel or ettin hatches to parents of their own kind.", "", false, PE, 1, 3},
 		// rare events and secrets
 		{"bolt_from_the_blue", RARE, "Bolt from the Blue", "A creature is struck by lightning.", "", false, NO, 1, 2},

@@ -55,6 +55,12 @@ VoiceData::VoiceData(Reader& in) {
 	}
 }
 
+VoiceData::VoiceData(std::vector<VoiceEntry> entries, std::vector<uint32_t> lookup)
+	: voices(std::move(entries)), lookup_table(std::move(lookup)) {
+	if (voices.size() != NUM_VOICE_FILES || lookup_table.size() != 3 * 27)
+		throw Exception(fmt::format("invalid voice table: {} entries, {} lookup values", voices.size(), lookup_table.size()));
+}
+
 // c2e stores this data in the catalogue
 VoiceData::VoiceData(std::string tagname) {
 	if (!catalogue.hasTag(tagname))
