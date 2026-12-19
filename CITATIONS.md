@@ -242,6 +242,6 @@ How the brain grows, holds up, and wears (researched 2026-11-26; several entries
 
 ## Chemicals
 
-- Vara, J. (Wafuru), & Morris, L. *Kai Norns* (breed pack for Creatures 2; readme kais.rtf and its chemical list). Names and uses of the slots the pack reserved: Broodiness, its Increase, Decrease, and Echo, Oxytocin, Maternal Pheromone, Milk, and Milk Byproducts. Informed: those names in the kits and the Chemicals help.
+- Vara, J. (Wafuru), & Morris, L. *Kai Norns* (breed pack for Creatures 2; readme kais.rtf and its chemical list). Names and uses of the slots the pack reserved: Broodiness, its Increase, Decrease, and Echo, Oxytocin, Maternal Pheromone, Milk, and Milk Byproducts. Informed: those names in the kits and the Chemicals help; and Lis Morris's Baby's Milk vendor (milk.cob, 1999, in the pack), its scripts read for its play (a press drops a bottle; five sips, each Hunger Decrease and Milk), which Zeetures's Baby's Milk follows with scripts and pictures of its own.
 - Double, C., & Morris, L. *Canny Norns* (genome for Creatures 2, v1.2; its chemical list). SeaASH and the drive echoes (Pain Echo to Stress Echo). Informed: those names, and the Chemicals help's account of them.
 - Creatures 2's own genomes (norn, ettin, grendel) and chemical list, read with Zeetures's genome reader: what each chemical's reactions, receptors, and emitters do. Informed: the Chemicals help topic. Food Reserve (65) and Stray Signal (149), used by the Scorpio and Midsummer Norns, are named from their use; neither pack names them.

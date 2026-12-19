@@ -27,6 +27,7 @@
 #include "MetaRoom.h"
 #include "Map.h"
 #include "AgentHelpers.h"
+#include "GenomeDigests.h"
 #include "World.h"
 #include "BirthPortrait.h"
 #include "WorldSave.h"
@@ -2476,4 +2477,21 @@ void c_ACHV(caosVM* vm) {
 	if (vm->targ && dynamic_cast<CreatureAgent*>(vm->targ.get()) && world.history)
 		mon = world.history->findMoniker(vm->targ);
 	Achievements::note(key, mon);
+}
+
+/**
+ DIGE (integer) creature (agent) chemical (integer)
+ %status ok
+ %variants c2
+
+ Zeetures: 1 if the creature's genes break the chemical down (one of their reaction genes, expressed and for their sex, takes it in, and their half-lives do not clear it at once), else 0; 0 for anything that is not a creature. A Kai norn digests Milk (194). Most other creatures clear it at once (half-life 0) and get nothing from it; a hybrid can keep it (half-life 248) with no reaction to use it, and it would stay in them for good. The Baby's Milk vendor's bottles ask before they give Milk (additions/milk-vendor.cos).
+*/
+void v_DIGE(caosVM* vm) {
+	VM_PARAM_INTEGER(chemical)
+	VM_PARAM_AGENT(creature)
+	int yes = 0;
+	if (auto* ca = dynamic_cast<CreatureAgent*>(creature.get()); ca && ca->getCreature())
+		if (auto g = ca->getCreature()->getGenome())
+			yes = genomeDigests(*g, chemical, ca->getCreature()->isFemale()) ? 1 : 0;
+	vm->result.setInt(yes);
 }

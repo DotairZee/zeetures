@@ -1,0 +1,113 @@
+* The Baby's Milk vendor (openc2e Creatures 2 project; owner, 2026-12-19: "I
+* would like to include the milk vendor, but I want to redo the sprites for
+* it"). Zeetures's own version of Lis Morris's "Baby's Milk vendor" (milk.cob,
+* 1999, from her Kai Norns pack), which feeds Kai babies: they cannot digest
+* solid food until they are children, and live on Milk (chemical 194). The
+* scripts are ours, with the same play; the pictures are ours (drawn by agy,
+* art/milk_vendor.py); nothing of the original COB is used. Zeetures swaps
+* the original for this one wherever it finds it (replaced-cobs.txt).
+*
+* The vendor itself is made by the Agent Injector's "Baby's Milk"
+* (art/sprites/objects/Baby's Milk.cob, from scripts/make_milk_cob.py). This
+* file holds the scripts only, run after every world load (Additions
+* folder), so vendors and bottles already in a world keep working and get
+* any changes.
+*
+*   2 8 480 the vendor (sprite zmkv, 10 pictures: 0 at rest, 1-9 a press).
+*           Pressed by a creature or clicked by the hand, it plays its
+*           press, beeps and drops a bottle out of its hatch, unless six
+*           bottles are already about (then it only beeps).
+*   2 6 480 a bottle of milk (sprite zmkb: 0 full, 1 half, 2 empty). A
+*           creature drinks from it by eating it: five sips (OBV0 counts
+*           them). Each sip gives Hunger Decrease (37) 75 and, to a creature
+*           whose genes digest Milk (a Kai norn: DIGE, the engine reads their
+*           reaction genes), Milk (194) 100, as the original does. Every
+*           other creature gets what that Milk would have become instead:
+*           Glucose (70) 60, Fat (74) 20 and Protein (79) 30, all of which
+*           their genes do digest. Most creatures clear Milk at once
+*           (half-life 0) and would get nothing from it; a crossbreed can
+*           keep the Kai's half-life for it (248, which never runs out)
+*           with no reaction to break it down, and it would stay in them
+*           for good (the Kai pack's own notes warn of this). DIGE answers
+*           yes only to genes with the reaction and a half-life above 0.
+*           Emptied, it can no longer be drunk, and it vanishes once it
+*           lands (or after five seconds).
+* A baby's first sip earns the achievement "Bottle-Fed".
+*
+* Sounds are the player's own game's (beep, drnk, drop: C2's Sounds
+* folder); none is shipped.
+
+* pressed by a creature or clicked by the hand
+scrp 2 8 480 1
+* (locked: a creature pressing again does not start it over before it drops the bottle)
+  lock
+  snde beep
+  anim [0123456789]
+  over
+  pose 0
+  setv actv 0
+  doif totl 2 6 480 lt 6
+    setv var0 posl
+    addv var0 34
+    setv var1 posb
+    subv var1 30
+    inst
+    new: simp zmkb 3 0 1600 0
+    setv cls2 2 6 480
+    setv attr 195
+    bhvr 0 64
+    setv accg 3
+    setv grav 1
+    setv rest 10
+    setv aero 1
+    mvto var0 var1
+    slow
+  endi
+endm
+
+* a creature drinks: one sip
+scrp 2 6 480 12
+  doif obv0 lt 5
+    snde drnk
+    doif dige from 194 eq 1
+      stim writ from 0 255 0 0 37 75 194 100 0 0 0 0
+    else
+      stim writ from 0 255 0 0 37 75 70 60 74 20 79 30
+    endi
+    targ from
+    doif fmly eq 4
+      doif cage eq 0
+        achv [bottle_fed]
+      endi
+    endi
+    targ ownr
+    addv obv0 1
+    doif obv0 ge 5
+      pose 2
+      bhvr 0 0
+      tick 50
+    else
+      doif obv0 ge 2
+        pose 1
+      endi
+    endi
+  endi
+  setv actv 0
+endm
+
+* landing: a clink, and an empty one vanishes
+scrp 2 6 480 6
+  doif wall eq 3
+    snde drop
+    doif obv0 ge 5
+      tick 10
+    endi
+  endi
+endm
+
+* an empty bottle's time is up
+scrp 2 6 480 9
+  doif obv0 ge 5
+    kill ownr
+  endi
+endm

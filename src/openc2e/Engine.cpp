@@ -1944,7 +1944,8 @@ void Engine::update() {
 //   inject NAME       the Agent Injector's Add to world (by its name in the list);
 //                     "uninject NAME": its Remove from world
 //   chem WHO N AMOUNT a chemical raised (negative: lowered) in that creature
-//                     (a moniker or a name; "all": every creature)
+//                     (a moniker or a name; "all": every creature; "marked":
+//                     see follow); AMOUNT 0 prints its level
 //   mind WHO LINE     a line of saved mind state added to that creature's mind (NOW: its mind's tick, HEREX
 //                     and HEREY where it is; WHO may be "selected")
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
@@ -1960,6 +1961,8 @@ void Engine::update() {
 //                     where the hand is
 //   hold WHO F G S    that creature picks up the nearest object of that kind
 //                     (its pickup, as the creature's "get" runs it)
+//   eat WHO F G S     that creature eats the nearest object of that kind (its
+//                     eat script, as the creature's "eat" sends it)
 //   hand WHO DX DY    the hand's pointer DX, DY from the middle of that
 //                     creature (a moniker or a name), without a click
 //                     (then "type" speaks there)
@@ -2517,8 +2520,8 @@ static void runDirector() {
 					auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 					if (!oc)
 						continue;
-					if (who != "all") {
-						std::string mon = world.history->findMoniker(oc->getGenome());
+					std::string mon = world.history->findMoniker(oc->getGenome());
+					if (who != "all" && !(who == "marked" && creature(who).get() == a.get())) {
 						if (mon != who && (!world.history->hasMoniker(mon) || world.history->getMoniker(mon).name != who))
 							continue;
 					}
@@ -2526,6 +2529,8 @@ static void runDirector() {
 						oc->addChemical((unsigned char)chem, (unsigned char)std::min(amount, 255));
 					else if (amount < 0)
 						oc->subChemical((unsigned char)chem, (unsigned char)std::min(-amount, 255));
+					else if (who != "all") // (0: only shown)
+						fmt::print("* Director chem {} {}: {}\n", mon, chem, (int)oc->getChemical((unsigned char)chem));
 				}
 		} else if (cmd == "mind") { // "mind WHO LINE": a line of saved mind state added to that creature's mind (as a save's), NOW in it read as its mind's tick and HEREX, HEREY as its middle: "mind Pip swimlink 7137 856 7318 859 3 0"
 			std::string who, rest;
@@ -2710,6 +2715,25 @@ static void runDirector() {
 				fmt::print("* Director hold: {} holds {} {} {} (category {}): {}\n", who, (int)best->family, (int)best->genus, best->species, best->category, a->carrying.get() == best ? "carried" : "not carried");
 			else
 				fmt::print("* Director hold: {} could not pick up {} {} {}\n", who, f, g, sp);
+		} else if (cmd == "eat") { // "eat WHO F G S": that creature eats the nearest object of that kind (the object's eat script, 12, from them, as their "eat" sends it)
+			std::string who;
+			int f = 0, g = 0, sp = 0;
+			l >> who >> f >> g >> sp;
+			AgentRef a = creature(who);
+			if (!a && world.history)
+				for (auto& [mon, m] : world.history->all())
+					if (m.owner && !m.died && !m.name.empty() && m.name == who)
+						a = m.owner;
+			Agent* best = nullptr;
+			float least = 1e9f;
+			for (auto& o : world.agents)
+				if (a && o && o.get() != a.get() && !o->isDying() && (!f || o->family == f) && (!g || o->genus == g) && (!sp || o->species == sp))
+					if (float d = std::hypot(o->x - a->x, o->y - a->y); d < least)
+						least = d, best = o.get();
+			if (best && best->fireScript(12, a.get(), caosValue(), caosValue()))
+				fmt::print("* Director eat: {} eats from {} {} {} at {:.0f},{:.0f}\n", who, (int)best->family, (int)best->genus, best->species, best->x, best->y);
+			else
+				fmt::print("* Director eat: {} could not eat {} {} {}\n", who, f, g, sp);
 		} else if (cmd == "rename") { // a creature's name (by moniker), as the Owner's Kit sets it
 			std::string who, name;
 			l >> who;

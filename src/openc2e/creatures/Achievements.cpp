@@ -51,6 +51,8 @@ const std::vector<Def>& table() {
 		{"well_stocked", CARE, "Well Stocked", "Give cough syrup, fever drops, and a painkiller.", "", false, NO, 3, 2},
 		{"heavy_going", CARE, "Heavy Going", "A creature is cleared of heavy metals.", "", false, NO, 1, 3},
 		{"the_nursery", CARE, "The Nursery", "Ten babies alive at once.", "", false, NO, 1, 3},
+		// (additions/milk-vendor.cos, ACHV: the Baby's Milk vendor's bottles)
+		{"bottle_fed", CARE, "Bottle-Fed", "A baby drinks milk from a bottle from the Baby's Milk vendor.", "", false, NO, 1, 1},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},
 		{"second_generation", BREEDING, "Second Generation", "A baby hatches whose parents both hatched in this world.", "", false, NO, 1, 2},

@@ -12,3 +12,8 @@
 # Jay Dino's Flood Volcano v2.0: Zeetures's Flood Volcano is after it
 # (scripts/make_floodvolcano_cob.py, additions/volcano-waterlocks.cos)
 Flood Volcano v2.0 | 2 3 21000, 2 3 21001, 2 3 21002 | Flood Volcano | 2 3 277
+
+# Lis Morris's Baby's Milk vendor (milk.cob, 1999, from her Kai Norns pack):
+# Zeetures's Baby's Milk is after it, with pictures of its own
+# (scripts/make_milk_cob.py, additions/milk-vendor.cos, art/milk_vendor.py)
+Baby's Milk vendor | 2 8 53200, 2 6 53200 | Baby's Milk | 2 8 480, 2 6 480

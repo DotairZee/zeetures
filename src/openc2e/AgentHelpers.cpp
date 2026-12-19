@@ -29,6 +29,8 @@
 #include "AgentHelpers.h"
 #include "caosScript.h"
 #include "Scriptorium.h"
+#include "GenomeDigests.h"
+#include "fileformats/genomeFile.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -689,3 +691,32 @@ float edibleNow(Agent* a) {
 	return scent;
 }
 
+
+bool genomeDigests(const genomeFile& g, int chemical, bool female) {
+	if (chemical <= 0 || chemical > 255)
+		return false;
+	auto forThem = [female](const gene& x) {
+		return !x.header.flags.notexpressed && !(female && x.header.flags.maleonly) && !(!female && x.header.flags.femaleonly);
+	};
+	// A chemical whose half-life is 0 is gone the moment it arrives, before
+	// any reaction can use it (a Kai hybrid can carry the Tummy's reaction
+	// with the other parent's half-lives, which have Milk at 0). The last
+	// half-life gene is the one a creature uses (oldCreature::addGene).
+	const bioHalfLivesGene* halves = nullptr;
+	for (auto& gp : g.genes)
+		if (auto* h = dynamic_cast<const bioHalfLivesGene*>(gp.get()); h && forThem(*h))
+			halves = h;
+	if (halves && halves->halflives[chemical] == 0)
+		return false;
+	for (auto& gp : g.genes) {
+		auto* r = dynamic_cast<const bioReactionGene*>(gp.get());
+		if (!r || !forThem(*r))
+			continue;
+		// (the first two are what it takes in, the last two what it makes;
+		// an amount of 0 counts as 1, as the reactions run them)
+		for (int k = 0; k < 2; k++)
+			if (r->reactant[k] == chemical)
+				return true;
+	}
+	return false;
+}
