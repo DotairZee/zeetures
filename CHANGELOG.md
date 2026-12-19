@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1351 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1378 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [Unreleased](#unreleased): 1 commits, 19 December 2026
+- [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
 - [0.89.0](#version-0890): 2 commits, 18 December 2026
 - [0.88.1](#version-0881): 2 commits, 18 December 2026
 - [0.88.0](#version-0880): 3 commits, 18 December 2026
@@ -213,7 +214,683 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 Changes since the last version.
 
+### 19 December 2026
+
+#### Version 0.90.0
+
+[`01b7db33`](https://github.com/DotairZee/zeetures/commit/01b7db336a2461e1596e80c2054dd21fd243ebc0)
+
+## Version 0.90.0
+
+Caitlin and Bunni's batch: a Sound tab with volume sliders, a speed list, ages in days and hours, and family trees with every generation, siblings and mates; grendels and ettins breed; three new colours (axanthic, monochrome in inherited tones, and Starfreckle, rings of light that glow after dark); a Baby's Milk vendor for every baby, after Lis Morris's, and Kai Norn parents who stay near their young; the medicine cabinet, its medicines and the cryo cabinet redrawn, the cabinet moved to the arcade; a choice of where Zeetures keeps its data; and rooms an object changes kept with the world's save.
+
+### 19 December 2026
+
+#### A medicine cabinet or punching bag a player moved stays where they put it
+
+[`3a67f86c`](https://github.com/DotairZee/zeetures/commit/3a67f86c63672653a6ace51134945b8514494051)
+
+With "Make all stationary objects movable", a player may have moved the
+medicine cabinet or the punching bag. Their saved moves still name the old
+places as home, so the cabinet, now made at the arcade, would not have been
+found and put back where the player left it, and Put All Back would have
+sent both to their old places. Such moves now take the new homes; where the
+player left them is unchanged.
+
+#### Baby's Milk goes beside the incubator unless "Into the hand" is ticked
+
+[`5fce4d21`](https://github.com/DotairZee/zeetures/commit/5fce4d21ea73dbea367cfebf540de867b984e2ac)
+
+Zeetures's own objects that the hand can carry always came to the hand, so
+Baby's Milk never went to its place beside the incubator. One whose install
+puts it at a place of its own now goes there, and the player may still tick
+"Into the hand" for it. Set down by the hand, Baby's Milk now rests 3 px into
+the floor, as it stands at its place, instead of on the floor line.
+
+Also: the director's "injectadd NAME" adds with "Into the hand" unticked, and
+the load's message about room changes now names the world's objects.
+
+#### Every object's room changes are kept with the world's save
+
+[`6256afac`](https://github.com/DotairZee/zeetures/commit/6256afac2b365620d12d57fc3ae6e892098ff5e4)
+
+Room changes made during play were kept only for objects added from the
+Agent Injector. Now any object saved with the world keeps the rooms it
+changed, the world's own included (an airlock's doors, a machine that opens
+a way), so after a reload the rooms match the objects, as the Flood Volcano's
+do. Objects the Additions make at each load, and scripts with no object,
+are still left out, since the load makes their changes again. After 90
+seconds of play, a save and a reload, every room, floor and door in the
+Full world matched.
+
+#### Starfreckle's lights no longer show through things in front of the creature
+
+[`c5fae7a4`](https://github.com/DotairZee/zeetures/commit/c5fae7a47a254a6c068451a503dea8fa0b6e07e8)
+
+The glow is drawn after the night's darkness so the night never dims it,
+which also put it over every object and piece of scenery standing in front
+of the creature, such as a bridge post. Now everything drawn after a glowing
+part is noted, and the glow's pixels under any of it are left out, so a post,
+a pillar, another creature or the creature's own nearer limb hides the
+lights as it hides the body. The soft light cast round a surging creature is
+unchanged. OPENC2E_FRECKLE_NO_COVER shows the old drawing, to compare.
+
+#### Move the medicine cabinet to the arcade beside the punching bag
+
+[`5c1bbc83`](https://github.com/DotairZee/zeetures/commit/5c1bbc8348ce0a3d9601e39e56274b1946645dc2)
+
+The punching bag in the stone arcade's west bay moves left to stand just
+right of the twisted pillar, and the medicine cabinet now stands in the
+same bay, close to the foreground pillar on its right, so Baby's Milk has
+the incubator's side to itself. A punching bag that a player has moved
+elsewhere stays where it is. The cabinet can't be carried and is made anew
+at each load, so in every world it moves.
+
+#### Redraw the medicine cabinet, the medicines, and the cryo cabinet
+
+[`8812c031`](https://github.com/DotairZee/zeetures/commit/8812c031eeac408ec52e7c4178b33ee89af9e686)
+
+The medicine cabinet is the chemist's steel cabinet the owner chose, now
+standing flat on the cave floor without its stubby feet. Its shelves and
+its three buttons show the new bottles it gives (cough syrup, fever drops,
+painkiller, in that order), and it keeps its green ready lamp and its lit
+tray while giving. The cabinet is narrower (64 px of its 88 px frame), so
+the button rectangles in Medicine.h move to match the new art.
+
+The medicines are the chemist's bottles redrawn: an amber syrup bottle
+with a black cap and red band, a cobalt dropper with a white collar and
+blue band, and a white tablet tub with a green lid and white cross.
+
+The cryo cabinet is the industrial freezer cabinet on a plain steel
+plinth (no hazard stripes), with every state kept: dark, waking, lit,
+open and shut, frost spreading, and frozen with the creature showing
+through the window. Its doorway is now x 25-76, y 40-160 of the picture,
+so the cabin (CABN) changes from 20 63 72 154 to 25 42 76 154 and the
+engine's doorway clip and body hit box follow. The splice counter moves
+onto the cabinet's larger screen (15 x 10 at 4404, 1394).
+
+The new art is cut from masters drawn with Nano Banana 3 (edits of our
+own earlier masters; the masters stay in the project folder). A new
+art/master_cut.py holds the shared cutting helpers; medicine_cabinet.py,
+medicines.py, and cryo_cabinet.py take --from-masters MASTER_DIR to cut
+the frames again, and otherwise build the shipped sprites from the small
+committed frame sheets (art/medicine_cabinet/zmcl_frames.png,
+art/medicines/zmdb_frames.png, art/cryo_cabinet/zcry_frames.png). The old
+procedural drawing code is in the history (19cc9d90, 54484504).
+
+The director gains a "push WHO F G S" cue beside "eat", for testing
+machines a creature presses.
+
+#### Achievements: put the milk vendor's comment back over Bottle-Fed
+
+[`0312fa67`](https://github.com/DotairZee/zeetures/commit/0312fa6710f3a4fed29882363efebcd107277dff)
+
+#### Baby's Milk: design G beside the incubator, and milk good for every baby
+
+[`14eb3c85`](https://github.com/DotairZee/zeetures/commit/14eb3c8545f2e0d576ca00592cdb90808e02d1bd)
+
+- The vendor is now design G (four small square feet) with bottle Q (round
+  and ribbed: full, half and empty). It stands beside the incubator,
+  between the medicine cabinet and the incubator, with its feet 3 px into
+  the soil, and drops its bottle out of the hatch.
+- A vendor left at the arcade by the morning's build moves to the new spot
+  when the world loads. Vendors and bottles in saved worlds get back what
+  creatures may do with them (a saved world forgets it), and empty bottles
+  left over are taken away.
+- Milk is good for every baby, not just Kai babies. Each of a bottle's five
+  sips eases hunger at once and gives food that needs no digesting (Kai
+  babies still get real Milk). It eases loneliness and fear a little and
+  rewards the baby. It also gives a little of each antibody, never past
+  30: like a mother's first milk, this lowers the chance of catching an
+  illness for a while and fades away. It never makes a baby immune and
+  never cures one.
+- Only babies want milk. The engine reads a food's age test
+  ("doif cage eq 0") from its eating script, and children and grown
+  creatures no longer see that food as something to eat. One made to drink
+  gets only a little punishment, and the bottle stays as it was.
+- The description and help text are updated to match.
+
+After Lis Morris's Baby's Milk vendor (Kai Norns pack, 1999), with
+scripts and pictures of our own.
+
+#### Add the Starfreckle color gene: rings of light that glow after dark
+
+[`98fbbd99`](https://github.com/DotairZee/zeetures/commit/98fbbd99a6910f67ffbd1b88e54eb2a7f41c4730)
+
+A new partly dominant color gene, Starfreckle. It draws small open rings
+of separate one-pixel dots, plus lone dots between them, along set paths:
+from the forehead over the head and down the spine to the tail tip, down
+the outside of each arm to the back of the hand, and down the front of
+each leg to the top of the foot. The left and right limbs share a layout.
+By day the dots are faint pale marks in the creature's pictures. After
+dark a glow layer is added over the night filter, so the night never dims
+it: calm while awake, dim while asleep, and brighter with two copies than
+with one.
+
+A surge of strong feeling brings the dots to full brightness and casts a
+soft light around the creature. The surge follows the stronger of
+adrenaline (chemical 172) and fear (10, counted at 85%), rises within
+half a second and fades back over about four seconds. With two copies, a
+full surge also puts a faint glow around the eyes. That eye glow is one
+separate piece (Starfreckle::eyeGlow, DEFAULT_EYES), so it can be swapped
+for another style or dropped without touching the rest.
+
+The marks show through albino and every other color gene, and count
+toward Every Colour. Founders carry it at 0.008 a copy, with mutation at
+0.00025, as rare as speckled. Older worlds roll it for their creatures
+as founders. New achievement: Lit from Within, a starfreckled creature
+surging after dark. New director cues for tests: "freckle WHO hold F" and
+"freckle eyes N". Unit tests cover inheritance, saves, surge and fade,
+glow strengths and the marks. The monochrome inheritance test now allows
+for a rare mutation.
+
+#### Monochrome colour morph: one natural tone, shaded by region, recessive
+
+[`9b92ed03`](https://github.com/DotairZee/zeetures/commit/9b92ed03971f46feb3eaaddd8c0f98807e65c9f3)
+
+A new recessive colour gene, monochrome (owner, 2026-12-19: look B of the
+mock-ups, "shaded by region"). The whole coat takes one natural pigment
+tone at each pixel's own lightness, so the creature's light and shade stay:
+feet, hands and tail tip at about 0.6 of the tone, shins and tail a little
+dark, thighs and upper arms slightly, and the body lighter toward its lower
+edge (the belly). Eyes, near-black pixels (pupils, mouth, outlines) and
+most pink bare skin on the hands and feet are kept. Same founder and
+mutation odds as the other recessive colours.
+
+The tone comes from three new recessive genes, brown, dilute and red
+(group "tone", half of founders' copies, unseen without the coat), as the
+self colours of cats and rabbits do: black; brown gives chocolate, dilute
+slate, red rust; two of them ash, fawn or cream; all three sandy. Every
+creature passes its tone genes on, so two monochrome parents of one tone
+share its recessive genes and mostly have young of that tone, while a
+parent hiding one can give another.
+
+Monochrome is the base coat, drawn first on the picture as found
+(ImageUtils::Monochrome, cached by imageManager::monochrome with one
+shading for all of a part's frames); albino hides it, and leucistic,
+dusky and melanistic, erythristic, xanthic, axanthic, piebald and the
+jaguar print change it as they change a breed's own colours. The Body
+tab names the tone ("Monochrome (chocolate)") and its tooltip gives the
+tone genes. Worlds saved before it roll the four new genes as founders'.
+New achievement Dyed in the Wool: a monochrome baby hatches; it counts
+toward Every Colour. Tests: MonochromeTest.
+
+#### Achievement Close Beside: a broody parent stays close to their baby
+
+[`f3538b54`](https://github.com/DotairZee/zeetures/commit/f3538b543ed5290ec7b4cf7c511d67638980eaa3)
+
+A new care achievement for breeds whose genome carries a broodiness drive
+(such as Lis Morris's Kai Norns): earned when a parent whose drive bond is
+up has their own baby in sight within 200 px.
+
+#### Baby's Milk: flat-based dome variations and new bottles to choose from
+
+[`9c61b25c`](https://github.com/DotairZee/zeetures/commit/9c61b25c87a4c20450f173376e4ec808dcd995e7)
+
+The owner asked for variations on the milk dome that lie flat on the
+ground instead of sitting on a rounded base, and for the milk bottle to be
+redrawn. agy was out of image quota (429), so at the owner's word these
+were drawn by Nano Banana 3 from our brief, with design C's own master as
+the reference. Original art only; nothing of Lis Morris's or Gameware's.
+
+New frame sheets in art/milk_vendor/: vendors D (stone-and-brass plinth),
+E (straight-sided drum), F (flat-footed cabinet) and G (narrow, 60 x 92
+frames, on small square feet), each with the same 10-frame press as C;
+bottles P (straight, with measuring marks), Q (round, ribbed like the
+dome) and R (slim, with a brass band), each full, half and empty, every
+state drawn by the model. art/milk_vendor.py now takes a vendor letter
+A-G and a bottle letter P-R, and reads the frame width from the sheet.
+
+The shipped vendor (C) and bottle are unchanged; the owner has not chosen
+yet. The masters, prompts and frame cutter are in the project folder's
+previews/kai-milk/masters.
+
+#### Kai Norns care: babies sense family close by, and a broody mother keeps near her young
+
+[`f20f8578`](https://github.com/DotairZee/zeetures/commit/f20f85784fb44fa306ff200d40e584e75d5c71b5)
+
+Lis Morris's Kai Norns (1999) feed their babies through the brain cells
+the genome bridge lights: a baby makes its own milk from seeing a parent
+(sense cell 17) and, for sons, the other sex (cell 19), and a mother's
+broodiness is a drive of the breed's own (drive cell 17) with an
+instinct to approach a creature. Under the mind none of this worked: cell
+17 was lit only while the baby attended to the parent (0-3% of the time
+in a full world), so a Kai baby beside its mother made almost no milk,
+and the broodiness instinct was dormant.
+- The family cells 16-18 are also lit by that relation close by and in
+  sight (the crowdedness sense's reach): for babies and children seeing a
+  parent or sibling, and at any age seeing its own young. Adolescents and
+  up see parents and siblings only as IT, as before, so the game's own
+  "maturing scatter from parents" does not crowd a youth beside its
+  mother.
+- Cell 19 for babies and children: any of its genus and the other sex
+  close by and in sight, or IT of its genus and the other sex (the CAOS
+  guide's meaning); from adolescence it stays the mate cell.
+- A genome drive past the game's 17, fed by a receptor, with an instinct
+  to approach a creature while it is up, becomes a bond: while the drive
+  is up, the creature keeps near its own young (as an imprint does),
+  weighed by the mind as one of its own drives.
+Nothing names a breed: any genome using these cells gets the same.
+Measured in headless copies of Full: a Kai baby beside its mother now
+has Milk 139-213 and Glucose about 210 (before: Milk 0-72, Glucose
+93-172); a broody mother whose baby is 500 px off is within 200 px of it
+41-50% of the time (without the bond: 4-20%). Stock babies beside a
+parent now make Parent Pheromone, which their genes turn into a little
+NFP and Fear Decrease; hunger, glucose and growth unchanged. Kai
+Children make Bile Acid and digest solid food as they should (no change
+needed).
+OPENC2E_NO_KIN_NEAR and OPENC2E_NO_DRIVE_BONDS turn the two parts off for
+comparison. New director cues: hatch (a creature from a genome, with
+parents on record) and chems (chemicals and the family cells).
+
+#### Baby's Milk vendor, after Lis Morris's, with new pictures
+
+[`0b871563`](https://github.com/DotairZee/zeetures/commit/0b87156318ce5d805ce610d31294587d0a8df8f7)
+
+Adds Zeetures's own version of Lis Morris's Baby's Milk vendor (milk.cob,
+1999, from her Kai Norns pack) as the Agent Injector object "Baby's Milk".
+The pictures are new and drawn by Antigravity (design C of three: a
+teat-topped milk dome on a domed base with a side lever, 84x92 with a
+10-frame press, and a 16x24 bottle shown full, half and empty). The scripts
+are our own and play the same way: pressing the vendor animates it, beeps
+and drops a bottle (no more than six about at once; the press is locked so a
+creature pressing again does not restart it). A creature drinks from a
+bottle five times, and an empty bottle vanishes once it lands.
+
+- Each sip gives Hunger Decrease (37) 75. A creature whose genes digest Milk
+  (a Kai norn) also gets Milk (194) 100, as the original does. Any other
+  creature gets what the milk would have become instead: Glucose (70) 60,
+  Fat (74) 20 and Protein (79) 30. Most genomes clear Milk at once (half-life
+  0), and a crossbreed can keep it for good with no reaction to digest it.
+- New C2 CAOS command DIGE creature chemical: 1 if one of the creature's
+  expressed reaction genes for their sex takes the chemical in and their
+  half-lives do not clear it at once (genomeDigests, GenomeDigests.h), with
+  unit tests (DigestsTest).
+- The vendor stands in the westmost arch of the arcade under the incubator
+  (4296,1086), between the twisted pillar and the punch ball.
+- Replaces the original in worlds and built-in lists (replaced-cobs.txt:
+  2 8 53200 and 2 6 53200 to 2 8 480 and 2 6 480); the original stays hidden
+  from the injector. Object names "Milk vendor" and "Bottle of milk".
+- Achievement "Bottle-Fed": a baby drinks from one of its bottles.
+- Help: the Agent Injector's list and the breed packs' note.
+- Director cue "eat WHO F G S" (that creature eats the nearest object of a
+  kind), and "chem WHO N 0" now prints the level.
+- The game's own beep, drnk and drop sounds are used by name; none are
+  shipped. scripts/make_milk_cob.py writes the COB; art/milk_vendor.py cuts
+  the sprites.
+
+#### Room changes made by injected objects are kept in the world's save
+
+[`194a97d6`](https://github.com/DotairZee/zeetures/commit/194a97d661ad8f8de78a3cbbf8971d2cac35a20c)
+
+Changelog: Old objects that reshape the world keep working after a reload.
+When an object added from the Agent Injector changes rooms (Volcano Garden
+turns the volcano into a lake), takes away links between rooms, sets doors
+or takes scripts away, those changes are now saved with the world and put
+back when it loads, before and after the Flood Volcano alike.
+
+A load builds the room map again from the world file and then runs the
+Additions, so only objects were kept: after saveworld and a reload Volcano
+Garden's rooms were back as the world file has them (room 164 at ceiling
+2234 and type 0, where the garden made it 2196 and water), under the
+garden's own pictures.
+
+- MapEdits (new): every change the room-map commands make during play
+  (C2 ROOM, SSFC, DELN, SETV DOOR, DOOR, RTYP, SETV RTYP, the room values
+  TEMP, LITE, RADN, ONTR, INTR, PRES, HSRC, LSRC, RSRC, PSRC, and RMNR and
+  RMND set) is compared before and after, part by part: a room's values
+  (the last one set wins, field by field), its floor line (the last SSFC),
+  and each one-way link from a room (there or not, and its permeability).
+  Only what actually changed counts.
+- Who changed it decides what is kept. A change made by an object added
+  from the Agent Injector (Agent::injectedFrom), or by a COB's install or
+  removal script run from it (CobManager::inject and remove, by hand), is
+  kept. A change by anything else (the world's own objects, the Additions'
+  watchers, such as the Flood Volcano's) drops what was kept for that part,
+  since the load rebuilds it. Nothing is noted while a world loads.
+- Saved as map-room, map-floor and map-door lines in state.txt and put back
+  at load once the Additions and the watchers run at load (the Flood
+  Volcano's 2 1 171) have run. So the Flood Volcano, then the garden, and
+  the garden, then the Flood Volcano, both come back as they were live.
+  A room's temperature and nutrients are not put back this way: the save
+  already keeps every room's own (room-temp and nutrients lines). A room a
+  script made with a new number is made again.
+- Scripts taken away with SCRX by such objects (the garden's timer takes
+  away the volcano flame's, the hatch's and the lava bubbles') are saved as
+  map-scrx lines and taken away again at load once every script is in
+  (after the script patches). A script of that kind installed again during
+  play is forgotten. Scriptorium::delScript now says whether it removed one.
+- Saves without these lines load exactly as before.
+- Developer aids: director cues dumprooms X0,Y0,X1,Y1 (the rooms printed
+  now, as OPENC2E_DUMP_ROOMS does at the first tick) and quit.
+- Tests: MapEditsTest (compaction, who keeps what, the save's lines, a
+  CAOS round trip through save and replay, temperatures left alone, room
+  values set through an object, script removals). The objects tests share
+  Openc2eTestHelper from a header now.
+
+#### Family trees show siblings and mates, and keep their folds
+
+[`31e55d9a`](https://github.com/DotairZee/zeetures/commit/31e55d9a42cf4b3fd9181057160dadc1a84a66ad)
+
+The owner, on the design calls in e16e18de: "Add siblings and mates" and
+"Keep folds open".
+
+The Owner's Kit's family tree now shows, in the creature's own row, its
+brothers and sisters and its mates. Siblings are everyone sharing a parent
+on record with it: full ones (the same parents, or the same sole parent)
+and half ones, with "Brother", "Half-sister (mother's side)" and so on on
+the card, and a blue band along the card's top, the whole width for a full
+sibling and half of it for a half one, on the side of the parent they
+share. Mates are everyone it had young with, from the parent records:
+"Mate (3 children)", or "Gene-lab partner" when every one of their young
+was spliced, with a pink band along the card's foot (the Relationships
+page's mate colour). The bands show at every zoom, so they tell apart in
+the names-only and boxes-only views too. Half siblings on the mother's
+side stand at the far left, then the full ones oldest first, the
+creature, its mates in the order of their first young together, and half
+siblings on the father's side at the far right; more than four siblings of
+a kind go in a block two lines deep. Siblings' lines run from the parents
+they share; each mate's line runs down to their young together, which now
+hang under the middle of the two. A sibling or mate already in the tree
+another way (inbreeding) keeps its one card and gains the role. The line
+above the tree adds "33 siblings (30 half); 7 mates".
+
+Only the selected creature's siblings and mates are shown, not those of
+its ancestors or descendants: aunts, great-uncles and step-grandparents
+across 21 generations would multiply a tree of hundreds of cards. Go on a
+living sibling's or mate's card selects them, and the tree becomes theirs.
+Siblings fold away with the creature's ancestors and mates with its
+descendants (the "+N" counts them, and the button's tooltip says so); they
+get no fold buttons of their own. Family Reunion's hundred relatives now
+counts siblings, as relatives by blood, but not mates; Deep Roots is
+unchanged.
+
+Folded branches are kept for each creature's tree instead of being cleared
+when another creature's tree opens, and in the world's kits.ini
+("TreeFold=6QQD up:7MOQ"), so they are still folded the next time the world
+opens. Creatures no longer on record are left out when it is written.
+
+The sibling and mate finding and the fold text are in a new
+FamilyRelations.{h,cpp}, with 9 unit tests (full and half siblings, clones
+of one parent, the Metamorph Device's later self, mates in order, gene-lab
+partners, parents not on record, folds written and read). Help: the Family
+section describes siblings, mates and kept folds.
+
+Checked on copies of the Home test world, headless on ZH-FAM: Norn 1414
+(6QQD: 462 ancestors, 1 half-sibling), Norn 0057 (9QFR, dead: 33 siblings,
+30 of them half, 7 mates, 1,022 descendants; 1,065 cards laid out in 45
+ms), and Norn 1264 (3IYD: 16 half-siblings, 10 mates) at 100%, 35% and
+15%; a fold on 6QQD's mother kept after opening 3IYD's tree and after a
+restart. Unit tests 202 (201 pass, 1 skipped as before).
+
+#### Let players choose where Zeetures keeps its data
+
+[`ed53fd69`](https://github.com/DotairZee/zeetures/commit/ed53fd692dd07f8bda68c3fa14273deab9ec6b42)
+
+Players can now choose where Zeetures keeps its worlds, genomes, imported
+breeds, preferences, and logs. Preferences has a new Files tab, between Keys
+and Updates. It shows the data folder with Change... and Open folder buttons
+and the folder's size broken down by its biggest subfolders (counted on a
+background thread). It also has a separate place for world backups ("In the
+folder above" or a folder of their own), and the Creatures 2 game folder,
+which moved here from the World tab.
+
+Changing the folder opens a dialog that offers "Move everything there", "Use
+it as it is" (for a folder that already holds Zeetures data, such as a copy
+from another computer), or Cancel. A move saves the world first, then copies
+every file and checks each copy by size and byte for byte, with a progress bar
+and a Stop button. Only then does Zeetures switch, reopen the world from the
+new place, and remove the old copies. If anything fails, the copies are
+undone, nothing is removed, and the old folder stays in use. A copy cut short
+is marked as unfinished, so it is never taken for a complete one. Moving the
+world backups works the same way.
+
+On the first start, a Welcome window asks where to keep things: the usual
+place, somewhere else, or beside the program (portable). It also shows the
+Creatures 2 folder in use. The choice is stored in data-folder.txt in the
+usual place. A "zeetures-data" folder beside the program means portable mode
+and wins over everything else. If the chosen folder is missing at start (an
+unplugged drive, for example), Zeetures never starts afresh silently. It asks
+whether to look again, use the usual place this once, or choose another
+folder, and it quits rather than guess when it cannot ask.
+
+game-folder.txt, the logs, the crash dump (and so Help &gt; Report a Crash) now
+follow the chosen folder. Only data-folder.txt stays in the usual place, along
+with the log of a start that could not reach the chosen folder. Paths are
+handled as UTF-8 throughout, so folder names outside ASCII work on every
+system. Saving is held off while a move runs.
+
+#### Stuck critters, objects and creatures in the sky, and carried things drawn adrift
+
+[`f8faf518`](https://github.com/DotairZee/zeetures/commit/f8faf5189edea40d10e53fce31beefd70a9a42c1)
+
+Changelog: Things no longer hang in the sky or slide off on their own:
+objects stopped in mid-air fall, critters wedged in a floor are set free, a
+creature held by a script that never lets go is released, the treehouse
+spider finishes its walk, and what a creature carries stays in its hand on
+lifts and when it is thrown.
+
+A playtester saw a spider stuck on a pillar and sliding across the screen,
+an ant queen hovering, a norn and a burger at the top of the sky, and
+carried toys drawn well away from the creature holding them.
+
+- Physics (Agent::c2StoppedInTheAir): an object that physics stops while
+  nothing is under it (held against a ceiling or the top of the world with
+  no bounce) now falls instead of staying there for good; one stopped three
+  times in a row with a wall or floor through its box (an ant queen held up
+  by its top in the ground above, Eden (5554, 620), for good) is set inside
+  the room its middle is in. A resting
+  object against the top of the world with nothing under it falls, which
+  frees ones already saved there. OPENC2E_OLD_MIDAIR_STOP keeps the old
+  stops; OPENC2E_WATCH_MIDAIR prints each case.
+- Creatures held by FRZN 1 or MOVS 4 (SkeletalCreature::checkHeld) are let
+  go when the agent whose script took hold of them is gone, or when no
+  script has moved them for 1,500 ticks while nothing is under them.
+  OPENC2E_OLD_HELD keeps the old way.
+- The spider's (2 19 9) walk to its web's catch is LOCKed
+  (script-patches.txt): its activate script cut the walk short with its
+  speed still set, and with no physics it slid across the world for good.
+  spider-home.cos puts a stray spider back on its web at load.
+- Drawing: a carried object, a speech bubble and the selection halo now get
+  their carrier's whole-body glide (a creature riding a lift or carried by
+  a script, such as the sea pad's throw) as well as its pose shift. Before,
+  the creature was drawn back along its move and what it held was not: 212
+  frames in 6,000 ticks of a test world showed held things 7-24 px off the
+  hand. A carried object whose grip offset is 0 is now placed too.
+- Developer aids: OPENC2E_TRACK, OPENC2E_WATCH_STUCK (uses the physics
+  test c2FreeBelow for objects), OPENC2E_WATCH_HELD_DRAWN,
+  OPENC2E_OLD_HELD_GLIDE.
+
+#### Axanthic colour morph: slate greys and blues, recessive
+
+[`2b03b0ff`](https://github.com/DotairZee/zeetures/commit/2b03b0ffd8b807031bb4ce8709848bbe822c4bc5)
+
+A new recessive colour gene, axanthic (owner, 2026-12-19: look B of the
+mock-ups): no yellow or red, every colour greyed then washed with slate
+blue, as in axanthic reptiles and axolotls. It comes after erythristic and
+xanthic, so it takes their red and gold away; dusky or melanistic first
+makes it darker; albino hides it. Same founder and mutation odds as the
+other recessive colours. Worlds saved before it roll it as a founder's, as
+print depth was. New achievement Slate Grey: an axanthic baby hatches.
+
+#### Correct the count of lost grendel kisses: 12 of 16 (three in four), not 16 of 20
+
+[`8e8b58ea`](https://github.com/DotairZee/zeetures/commit/8e8b58ea02bc60ddab3c5b704463915ce16d124e)
+
+#### Script patches that only take words out are applied
+
+[`288918b9`](https://github.com/DotairZee/zeetures/commit/288918b9e46c7d0c214f4c7590187a20b3c63361)
+
+A patch counted as already in when its replacement was found in the
+script, but a replacement that only leaves words out is found in the
+unpatched text too, so five patches never applied: the kiss at the
+population limit (both kiss scripts; at the limit no kiss mated or eased
+desire, and grendel and ettin pairs could not breed there), the
+cliff-edge markers' arrows, and the jellyfish's timer. Now it is in only
+once the find text is gone, or the replacement holds it.
+
+#### Grendels and ettins breed when breeding is on: ettins can mate, kisses reach the partner, and both kinds long to kiss
+
+[`4b0a65dc`](https://github.com/DotairZee/zeetures/commit/4b0a65dc840d33b514da1d043a8830164ca1a05b)
+
+Three breaks in the chain, found in headless pairs (fresh Eden worlds, an
+adult male and female each): no ettin pair ever conceived, and grendel
+pairs only now and then.
+- Ettins had no script for the kiss's message 200, so an ettin's kiss
+  never mated (grendels have the Bony Grendel Update's); grendels.cos adds
+  one.
+- MATE in a message-200 script took \_IT_, the partner's own attention, as
+  the mate: 16 of 20 grendel kisses came to nothing. It now takes the
+  kisser (FROM) when \_IT_ is not a creature of the other sex.
+- Their C2 genes have no instinct pairing the Sex drive with a kiss, so
+  the longing Kinds gives them led nowhere (ettins never kissed). Grendels
+  and ettins (not C1 grendels) now get one from Kinds (kissInstinct), our
+  own, as strong as a norn's.
+After: grendel pairs 7 conceptions in 7 runs, ettins 3 in 6, norns 4 in
+6 (about 12,000 ticks each); eggs hatch as their own kind.
+OPENC2E_WATCH_KINDS=N prints each grendel's and ettin's state every N
+steps, and every MATE with its partner.
+
+#### Ages read "40.2 days old / 20h 6m"; Preferences tabs in a new order
+
+[`09acc427`](https://github.com/DotairZee/zeetures/commit/09acc42783c39bcfa2593405c70cd19552c85f7a)
+
+- Every age and length of time in the kits is the world's days to a tenth
+  (a part is a fifth of a day) and the time it took in play at normal
+  speed, both at once, instead of "40 days 1 part" (owner). The Health Kit's
+  Life stage tile says "old"; the click to switch to hours is gone, as both
+  show. Family tree cards in their small sizes give the days to a tenth.
+- Preferences tabs run World, Creatures, Words, Display, Sound, Status Bar,
+  Keys, Updates (owner).
+
+#### Family trees show every generation, and the age of the dead
+
+[`e16e18de`](https://github.com/DotairZee/zeetures/commit/e16e18de8284b75e20a1d279f1cfe2e01c50412a)
+
+The Owner's Kit's family tree showed parents, grandparents and children
+only (layOutFamily added those three by hand), and a dead relative's
+card gave only when they died. The owner: "The age of deceased creatures
+does not show in family trees" and "I want it to literally show all
+generations!"
+
+Every dead card now has a third line, "aged 20 days 3 parts" ("aged at
+least" for creatures first seen rather than born here), the wording of
+the certificate and the Graveyard Kit. Records of the dead have kept
+born and died ticks since they were first saved (2026-11-09), so old
+worlds show it too; nothing new is saved.
+
+The tree now reaches every ancestor the records hold above the creature
+and every descendant below, a row per generation. Laying it out:
+ancestors and descendants are found breadth first; each sits a row above
+its highest child shown (or below its lowest parent), and hangs from one
+card in the next row; rows are worked outward from the creature, each
+card wanting to be over its children (mother left, father right) or
+under its parent beside its brothers and sisters, oldest first, and each
+row packed by least squares (pool-adjacent-violators), so a tree is as
+wide as its widest generation. More than four children with none of
+their own go in a block a few abreast. Lines run on one of four tracks
+in each gap so neighbours' lines stay apart; a second way two creatures
+are related that spans generations goes round the rows between and
+shows only when one of its cards is hovered. (Tidy trees, tried first,
+put even the parents of a creature with 462 ancestors thousands of
+pixels apart.)
+
+Relations are worked out from every path: "Great-great-grandmother
+(mother's side)", "3x great-grandson", "Grandfather on both sides";
+more than two ways shows the nearest and "related in N more ways", all
+of them on hovering the card. Role text wraps at spaces and after
+hyphens, and is cut to the card's room at zooms whose font wraps it
+longer.
+
+The view: centred on the creature when its tree opens (Centre brings
+it back); zoom from 10% (was 25%) to 200%; below 55% the cards show
+name and age in days, below 20% boxes only, with a tooltip on hovering
+and a click zooming in on that card. A "-" button above or below the
+card under the pointer hides its ancestors or descendants ("+N" brings
+them back; "Show every branch" all). A line above the tree says how far
+it reaches ("462 ancestors over 21 generations back"). The layout is kept
+until the lineage, a fold or a death in the tree changes; only cards
+and lines in view are drawn, and photos load six a frame. On the Home
+test world: 463 cards and 896 lines laid out in about 20 ms, drawn in
+under 1 ms a frame with all of them in view.
+
+Achievements: Deep Roots (a tree reaching ten generations back) and
+Family Reunion (a tree with a hundred relatives). Help: the Family
+section describes the new tree.
+
+Developer aids: OPENC2E_TEST_SELECT=moniker:XXXX, OPENC2E_TEST_FAMILY_OF=
+XXXX, OPENC2E_TEST_TREE_ZOOM=fit, OPENC2E_TEST_TREE_FOLD="up:M,down:M",
+OPENC2E_TEST_TREE_TIMING.
+
+Checked on copies of the Home test world, headless: Norn 1414 (6QQD, 462
+ancestors over 21 generations) and Norn 0707 (1VGS, dead; 108 ancestors
+over 10 generations, 280 descendants over 10) at 100%, 60% with a folded
+branch, 35% and fit. Unit tests 172 pass.
+
+#### Breed import: stray files are not a second breed; a slot's new breed shows its own pictures
+
+[`41a0f1bf`](https://github.com/DotairZee/zeetures/commit/41a0f1bfe64103c85c99e7a72620816fbf5127c1)
+
+- A breed pack's stray file or two from another slot is no longer installed
+  as a breed of its own (Bunni: the Duck Norns pack, 223 files in the ettin
+  set's slot r and one female old-age arm in the grendel set's slot e,
+  became two breeds, the second with no body data). A group is stray when
+  it is not the pack's largest, no genome or egg of the pack uses its slot,
+  it has no body data, it covers at most two body regions, and it has at
+  most a tenth of the largest group's files (BreedImportRules.h). The
+  import review lists it unticked as "left out: stray files, not a breed",
+  after the breeds, with no slot question; ticking it installs it as
+  before. Recommended packs imported quietly leave it out. Two whole breeds
+  in one pack are unchanged.
+- Removing a breed deletes only the files no other imported breed lists: a
+  pack's genomes, eggs and objects are listed with every breed of the pack,
+  and removing the Duck Norns' stray second breed deleted the main breed's
+  three genomes and two eggs. The Remove dialog counts and says so.
+- A breed removed and another put in the same slot shows the new breed's
+  pictures (Bunni: the Breeds page showed the old breed's). Every install,
+  removal, move and Rescan now marks breed files as changed (BreedSlots.h,
+  from KnownBreeds(true)), and caches kept by file name or slot start
+  again: the Breeds page's part pictures (old textures kept two frames for
+  drawing in flight) and body data, the gallery's body-part pictures (so a
+  creature hatched afterwards wears the new breed even while one of the old
+  breed lives on), and SkeletalCreature's breed sizes, growth reference,
+  drawn ages, proportions and head shapes. The page's rename and move
+  fields are set afresh too (they showed the removed breed's name).
+- The gallery's scaled pictures are cached by the source picture itself,
+  not its name: a creature's recoloured land legs were handed to the next
+  creature, and a new breed's picture could be scaled from the old one's.
+- Developer aid OPENC2E_TEST_BREED_SWAP="pack;other pack": imports the
+  first, removes it 60 frames later and puts the second in its slot,
+  printing the slot's head pictures as the gallery has them. The import
+  review rows say "1 file", not "1 files".
+
+Checked headless on ZH-FAM: a copy of the Midsummer pack with one stray
+arm added planned and installed as one breed (the arm left out); the
+recommended packs plan as before. The swap (Scorpio, then Midsummer in
+norn slot s) showed and served Midsummer's pictures; with the change
+marker disabled, the same run showed Scorpio's pictures and name and the
+gallery served Scorpio's head, as reported. Unit tests: 182 run, 181 pass,
+1 skipped (9 new, BreedImportTest).
+
 ### 18 December 2026
+
+#### Preferences: Sound tab with volume sliders; speed list; ages in hours; longer name lists
+
+[`1627826e`](https://github.com/DotairZee/zeetures/commit/1627826e2fd5c5c76c2c5fa94ba62d4bd2849933)
+
+- Preferences has a Sound tab: ambient music, world sounds and bibble each
+  have their on/off switch and a 0-100% volume slider, applied on top of the
+  world's own volume and saved with the world's preferences (Bunni).
+- The toolbar's speed is a list of 1x to 10x in whole steps instead of the
+  spin box; the Faster and Slower keys step by one. Every toolbar list
+  (Speech History, Places, Zoom, Speed) shows five rows and scrolls.
+- Clicking the Health Kit's Life stage tile shows ages as hours and minutes
+  of play instead of days and parts, everywhere ages are shown; the tile's
+  tooltip gives both (Bunni). "Of play" times over an hour read in hours.
+- The name lists for naming new creatures take any number of names; pasted
+  lists were cut off at 1,024 characters (Bunni).
+- New wording for the tooltips of Use for new worlds, Save to a file and
+  Load from a file (Caitlin).
 
 #### Version 0.89.0
 
