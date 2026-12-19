@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1349 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1351 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 18 December 2026
+- [0.89.0](#version-0890): 2 commits, 18 December 2026
 - [0.88.1](#version-0881): 2 commits, 18 December 2026
 - [0.88.0](#version-0880): 3 commits, 18 December 2026
 - [0.87.1](#version-0871): 4 commits, 18 December 2026
@@ -213,6 +214,45 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 18 December 2026
+
+#### Version 0.89.0
+
+[`8588860b`](https://github.com/DotairZee/zeetures/commit/8588860b44803b87b562563a249af2a3654460d0)
+
+## Version 0.89.0
+
+Creatures that swim or go under the water turn a light blue-green all over, fading as they dry, instead of being tinted only below the surface line.
+
+### 18 December 2026
+
+#### Water look: a light blue-green all over from a swim until dry
+
+[`fd801cfd`](https://github.com/DotairZee/zeetures/commit/fd801cfd5495bf9d97f1e2c4786c4af1c16243a7)
+
+Creatures in water were tinted blue-green only below the surface line,
+cut across the body where the surface crossed it. The owner: "there's no
+reason for creatures to have some body parts "wet" (i.e., tinted) vs.
+others not". Shown four looks side by side (the old line; full
+blue-green all over; a lighter blue-green all over; the darker wet look
+only), the owner chose the lighter blue-green all over.
+
+Now a creature that swims or goes under (its head below the surface) is
+tinted all over at 45% of the underwater colour, eased in over 4 ticks.
+Out of the water the tint follows its wetness from Weather (full while
+wet, about 30 seconds, then fading to nothing as it dries, about 90
+seconds later), so it fades together with the darker wet look. Riding a
+lift or carried by the hand keeps a wet creature's tint until dry; one
+riding the submarine under water is not tinted. Wading with the head
+above the water gives no tint, only the wet look. With no surface line,
+the tint cannot flash as the line moves or a pose eases.
+
+drawPartInWater is now drawPart (the tint or not, no clipping at the
+line); tintLine is gone. The Colour section of the Health Kit's Body tab
+says "Blue-green from swimming, fading as they dry" while it shows.
+
+Checked on HandTest with a norn swimming in the east sea, then put on
+land: tint full while wet, fading from 30 to about 85 seconds out, gone
+when dry; no other creature tinted. Unit tests 172 pass.
 
 #### Version 0.88.1
 
