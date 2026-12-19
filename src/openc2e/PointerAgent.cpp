@@ -128,6 +128,20 @@ void PointerAgent::carry(AgentRef a) {
 // 2); not fitting there (in rock, or partly outside the rooms), at the
 // nearest place around that fits; and far from any room, in the nearest room,
 // on its floor. So nothing the hand lets go of is lost outside the rooms.
+// how far into the floor such an object stands (0: on the line)
+static float sinksInto(const Agent* a) {
+	static const struct {
+		int f, g, s;
+		float depth;
+	} sinks[] = {
+		{2, 8, 480, 3}, // Baby's Milk (art/sprites/objects/Baby's Milk.cob: MVTO 4938 777, 3 px into the soil)
+	};
+	for (auto& k : sinks)
+		if (a->family == k.f && a->genus == k.g && (int)a->species == k.s)
+			return k.depth;
+	return 0;
+}
+
 void SettleWhereLetGo(Agent* held) {
 	// (a fixed object the hand moves, HandMovable.h, settles too, though it
 	// may not collide: with its gravity on, the layer tools' default, it
@@ -199,6 +213,17 @@ void SettleWhereLetGo(Agent* held) {
 					held->moveTo(held->x, floory - h);
 				if (held->y == floory - h)
 					held->moveTo(held->x, held->y + HandMovable::restDepth(held));
+				report("on the floor");
+				return;
+			}
+			// An object whose picture stands a little into the ground, set
+			// down on the line, goes that far in, as it stood where it was
+			// put (owner, 2026-12-19, of Baby's Milk: it is "to sit lower on
+			// the ground by default ... so if it is picked up and dropped, it
+			// rests lower than it does now"). It has no gravity, so nothing
+			// lifts it back.
+			if (const float sink = sinksInto(held); sink > 0 && held->y == floory - h && held->validInRoomSystem()) {
+				held->moveTo(held->x, held->y + sink);
 				report("on the floor");
 				return;
 			}

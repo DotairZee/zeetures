@@ -484,7 +484,7 @@ void DirectorRemoveOne(int f, int g, int sp) {
 }
 
 // the director's "inject NAME hand": Add to world as the player does, into the hand
-void DirectorAddByHand(const std::string& name) {
+void DirectorAddByHand(const std::string& name, bool intoHand) {
 	s_object_injector.update();
 	auto it = std::find_if(s_object_injector.objects.begin(), s_object_injector.objects.end(), [&](auto& o) { return o.name == name; });
 	if (it == s_object_injector.objects.end()) {
@@ -495,7 +495,7 @@ void DirectorAddByHand(const std::string& name) {
 		return;
 	}
 	const bool was = s_into_hand;
-	s_into_hand = true;
+	s_into_hand = intoHand;
 	addByHand(*it);
 	s_into_hand = was;
 }

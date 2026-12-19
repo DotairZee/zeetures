@@ -25,6 +25,7 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <regex>
 #include <sstream>
 #include <set>
 #include <fmt/format.h>
@@ -383,11 +384,15 @@ void CobManager::update() {
 				o.zeetures = isZeeturesObjectFile(cob);
 				// one of Zeetures's own comes to the hand if the hand can
 				// carry what it makes (the Doozer, the fountain); one that
-				// changes the world (the Flood Volcano) stays where it is
+				// changes the world (the Flood Volcano) stays where it is,
+				// and one with a place of its own (its install puts it at a
+				// fixed spot: Baby's Milk beside the incubator) goes there,
+				// unless the player ticks "Into the hand" (owner, 2026-12-19)
 				if (o.zeetures) {
 					size_t at = lower.find("setv attr");
 					int attr = 0;
-					o.toHand = at != std::string::npos && sscanf(lower.c_str() + at + 9, "%d", &attr) == 1 && (attr & 2);
+					static const std::regex ownPlace("mvto\\s+-?[0-9]+\\s+-?[0-9]+");
+					o.toHand = at != std::string::npos && sscanf(lower.c_str() + at + 9, "%d", &attr) == 1 && (attr & 2) && !std::regex_search(lower, ownPlace);
 				}
 			}
 		}

@@ -2688,10 +2688,10 @@ static void runDirector() {
 				Openc2eImgui::DirectorRemoveOne(-1, 0, 0);
 			else if (l >> g >> sp)
 				Openc2eImgui::DirectorRemoveOne(atoi(first.c_str()), g, sp);
-		} else if (cmd == "injecthand") { // injecthand NAME: Add to world with "Into the hand" ticked
+		} else if (cmd == "injecthand" || cmd == "injectadd") { // injecthand NAME: Add to world with "Into the hand" ticked; injectadd NAME: unticked
 			std::string name;
 			std::getline(l >> std::ws, name);
-			Openc2eImgui::DirectorAddByHand(name);
+			Openc2eImgui::DirectorAddByHand(name, cmd == "injecthand");
 		} else if (cmd == "inject" || cmd == "uninject") { // inject NAME / uninject NAME: the Agent Injector's Add to world / Remove from world
 			std::string name;
 			std::getline(l >> std::ws, name);
@@ -4622,7 +4622,7 @@ bool Engine::initialSetup() {
 	// whichever came first
 	if (version < 3 && !MapEdits::current().empty()) {
 		int n = MapEdits::current().replay(*world.map);
-		fmt::print("* Put back {} room change(s) made by objects added from the injector\n", n);
+		fmt::print("* Put back {} room change(s) made by the world's objects during play\n", n);
 	}
 
 	// C2: the way down to Creatures 1's map, as this world's is (C1Layer.h)
