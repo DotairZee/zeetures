@@ -4013,8 +4013,12 @@ void Engine::applyScriptPatches(bool quiet) {
 					}
 					// (already in: a replacement may hold its find text, as
 					// "inst mvby ... slow" does, and was put in again at each
-					// injection, a dozen times a load)
-					if (sc && own.find(rest) != std::string::npos)
+					// injection, a dozen times a load). A replacement that only
+					// leaves words out is found in the unpatched text too: while
+					// the find text is still there, and the replacement does not
+					// hold it, it is not in yet (the kiss at the population
+					// limit was never patched until 2026-12-19)
+					if (sc && own.find(rest) != std::string::npos && (own.find(find) == std::string::npos || rest.find(find) != std::string::npos))
 						continue;
 					size_t at = sc ? own.find(find) : std::string::npos;
 					if (at == std::string::npos) {
