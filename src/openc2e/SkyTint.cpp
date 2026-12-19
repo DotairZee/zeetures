@@ -10,6 +10,7 @@
 #include "Room.h"
 #include "Agent.h"
 #include "creatures/Lightning.h"
+#include "creatures/Starfreckle.h"
 #include "creatures/CreatureSpeech.h"
 #include "CompoundAgent.h"
 #include "SpritePart.h"
@@ -1156,6 +1157,9 @@ void draw(RenderTarget* surface, MetaRoom* m, int destx, int desty) {
 	const int wrapW = m->wraparound() ? (int)m->width() : 0;
 	drawHalos(surface, glowsHere, destx, desty, wrapW, dark);
 	drawHalos(surface, glowsUnder, destx, desty + (int)m->height(), wrapW, dark);
+	// starfreckled creatures' lights (Starfreckle.h), over the darkness so it
+	// never dims them, as strong as the night is dark
+	Starfreckle::drawAfterNight(surface, dark);
 }
 
 } // namespace SkyTint

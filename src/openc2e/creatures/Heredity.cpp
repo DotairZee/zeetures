@@ -51,6 +51,11 @@ const std::vector<Locus>& loci() {
 			"White patches: some parts of the body are white, set from birth.", "colour"},
 		{"speckled", "Speckled", nullptr, DOMINANT, 0.00025f, 0.008f,
 			"A jaguar print on the body, never the face: thick dark rings round a rust-brown middle. Shows with one copy; how bold it is comes from its copies and the print depth gene's, faint to full.", "colour"},
+		// (owner, 2026-12-19: style C of the bioluminescent mock-ups; drawn
+		// by Starfreckle.h) one copy glows softly, two brighter; as rare as
+		// speckled, the other color that shows with one copy
+		{"starfreckle", "Starfreckle", nullptr, PARTIAL, 0.00025f, 0.008f,
+			"Tiny rings of light along the head, spine and tail and down the arms and legs, as on a firefly or a lanternfish: faint pale marks by day, a soft glow after dark, and a bright surge with a soft light about them when they are frightened or excited. One copy glows softly, two brighter. Shows through every other colour.", "colour"},
 		// (owner, 2026-12-18: the print's strength "depending on a gene
 		// function") common in founders and unseen on its own: each copy,
 		// with each copy of speckled, makes a print a step bolder
@@ -186,7 +191,10 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 			name += fmt::format(" ({} print)", Morphs::printWord(Morphs::printStrength(moniker)));
 		if (std::string(l.key) == "monochrome")
 			name += fmt::format(" ({})", Morphs::toneOf(moniker).key);
-		if (albino && std::string(l.key) != "albino" && std::string(l.group) == "colour")
+		if (std::string(l.key) == "starfreckle")
+			name += n == 1 ? " (soft)" : " (bright)";
+		// (its lights show through albino: Starfreckle.h)
+		if (albino && std::string(l.key) != "albino" && std::string(l.key) != "starfreckle" && std::string(l.group) == "colour")
 			name += " (hidden by albino)";
 		out.push_back(name);
 	}
@@ -338,8 +346,8 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 		return;
 	fmt::print("* HEREDITY: {} hatched {}\n", moniker, describe(moniker));
 	Achievements::note("colour_morph", moniker);
-	for (auto& l : loci()) // (each morph seen, toward Every Colour; dusky counts as melanistic)
-		if (std::string(l.group) == "colour" && strength(moniker, l.key) > 0 && (strength(moniker, "albino") == 0 || std::string(l.key) == "albino"))
+	for (auto& l : loci()) // (each morph seen, toward Every Colour; dusky counts as melanistic; starfreckle shows through albino)
+		if (std::string(l.group) == "colour" && strength(moniker, l.key) > 0 && (strength(moniker, "albino") == 0 || std::string(l.key) == "albino" || std::string(l.key) == "starfreckle"))
 			Achievements::noteItem("morph_collector", l.key, moniker);
 	if (strength(moniker, "albino") > 0)
 		Achievements::note("albino_hatched", moniker);

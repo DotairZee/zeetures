@@ -384,6 +384,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Achievements.cpp
 	src/openc2e/creatures/Experiments.cpp
 	src/openc2e/creatures/Heredity.cpp
+	src/openc2e/creatures/Starfreckle.cpp
 	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/Assimilation.cpp
 	src/openc2e/creatures/MealWatch.cpp
@@ -531,6 +532,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/HeredityLoadTest.cpp
 	src/openc2e/tests/JaguarPrintTest.cpp
 	src/openc2e/tests/MonochromeTest.cpp
+	src/openc2e/tests/StarfreckleTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp

@@ -716,6 +716,8 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 		const int step = (int)std::lround(turn / STEP);
 		if (step == 0) {
 			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
+			if (freckleDrawing) // (starfreckle's glow; none on a part drawn turned)
+				noteFreckles(i, frame, sx - cx, sy - cy);
 			continue;
 		}
 		Turned& t = turned(images[i], frame, cx, cy, step);

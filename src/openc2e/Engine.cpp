@@ -43,6 +43,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Heredity.h"
+#include "creatures/Starfreckle.h"
 #include "creatures/Hive.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Recipes.h"
@@ -2512,6 +2513,21 @@ static void runDirector() {
 						sk->skeletonInit();
 			}
 			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+		} else if (cmd == "freckle") { // "freckle WHO hold F": starfreckle's surge held at F (-1: let go); "freckle eyes N": the eyes' glow (Starfreckle::EyeGlow), every creature redrawn
+			std::string who, what;
+			float f = 0;
+			if (l >> who >> what) {
+				if (who == "eyes") {
+					Starfreckle::setEyeGlow(std::atoi(what.c_str()));
+					for (auto& a : world.agents)
+						if (auto* sk = a ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+							sk->skeletonInit();
+				} else if (what == "hold" && l >> f) {
+					if (auto a = creature(who).lock())
+						if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()))
+							sk->holdFreckleSurge(f);
+				}
+			}
 		} else if (cmd == "chem") { // "chem WHO N AMOUNT": chemical N raised (or, negative, lowered) in that creature, "all" for every one
 			std::string who;
 			int chem = 0, amount = 0;

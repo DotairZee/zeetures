@@ -88,6 +88,14 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	};
 	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order
 	attFile att[17];
+	// starfreckle (Starfreckle.h): its strength (0, 0.5, 1), each part's glow
+	// picture and the eyes', the surge now (0-1), its achievement noted, and
+	// whether this drawing notes the glow
+	float freckleK = 0, freckleSurge = 0;
+	std::shared_ptr<creaturesImage> freckleGlow[17], freckleEyes;
+	bool freckleSurgeNoted = false, freckleDrawing = false;
+	void noteFreckles(int part, unsigned int frame, int px, int py);
+	void noteFreckleHalo(int xoffset, int yoffset);
 
 	int width, height, adjustx, adjusty;
 	int drawnwidth = 50, drawnheight = 100;
@@ -275,6 +283,11 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static bool bodyOrLeg(int part); // the body, a thigh, shin or foot (spank, push)
 
 	void skeletonInit();
+	// developer aid (the director's "freckle" cue): starfreckle's surge held
+	// at f (0-1), or left to its feelings again (-1)
+	void holdFreckleSurge(float f) { freckleHold = f; }
+	float freckleSurgeNow() const { return freckleSurge; }
+	float freckleHold = -1;
 	void recalculateSkeleton();
 	// the appearance gene expressed for a body part (0 head, 1 body, 2 legs,
 	// 3 arms, 4 tail), or null

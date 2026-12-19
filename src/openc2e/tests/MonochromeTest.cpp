@@ -167,8 +167,9 @@ TEST(Monochrome, RecessiveInheritance) {
 		shown += Heredity::strength(c, "monochrome") > 0;
 		carried += Heredity::carries(c, "monochrome");
 	}
-	EXPECT_EQ(shown, 0);
-	EXPECT_EQ(carried, n);
+	// (all but a rare mutation: 1 in 4,000 a copy)
+	EXPECT_LE(shown, 3);
+	EXPECT_GE(carried, n - 3);
 	shown = 0;
 	for (int i = 0; i < n; i++) {
 		const std::string c = "B" + std::to_string(i);

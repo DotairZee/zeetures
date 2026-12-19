@@ -33,6 +33,7 @@
 #include "creatures/Hive.h"
 #include "creatures/Lightning.h"
 #include "creatures/Kinds.h"
+#include "creatures/Starfreckle.h"
 #include "SkyTint.h"
 #include "Weather.h"
 
@@ -1332,6 +1333,7 @@ void World::keepRendersSorted() {
 }
 
 void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of, unsigned int photo_extras) {
+	Starfreckle::beginDraw(); // (starfreckle's lights are noted afresh as the creatures are drawn)
 	assert(surface);
 	surface->renderClear();
 

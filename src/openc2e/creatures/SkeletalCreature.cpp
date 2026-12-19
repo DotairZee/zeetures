@@ -35,6 +35,9 @@
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
 #include "creatures/Heredity.h"
+#include "creatures/Starfreckle.h"
+#include "creatures/Achievements.h"
+#include "SkyTint.h"
 #include "creatures/Lightning.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Experiments.h"
@@ -649,6 +652,14 @@ void SkeletalCreature::skeletonInit() {
 	walkCycle = WalkCycle();
 	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
 	drawnLooks.clear();
+	// starfreckle's lights (Starfreckle.h): its strength (0, 0.5 one copy,
+	// 1 two), and each part's glow, made below
+	for (auto& g : freckleGlow)
+		g.reset();
+	freckleEyes.reset();
+	freckleK = 0;
+	if (engine.version == 2 && !devenv("OPENC2E_NO_MORPHS"))
+		freckleK = Heredity::strength(this, "starfreckle");
 	auto drawn = [this](const char* what) {
 		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
 			drawnLooks.push_back(what);
@@ -952,6 +963,19 @@ void SkeletalCreature::skeletonInit() {
 			}
 			if (look.rosettes > 0)
 				images[i] = world.gallery->rosetted(images[i], look.rosettes, look.seed + (uint32_t)x);
+			// starfreckle (owner, 2026-12-19), last, so its marks show
+			// through every other color, albino's too: faint pale marks
+			// drawn in (one copy fainter), and the glow to add after dark
+			if (freckleK > 0 && x >= 'a' && x <= 'n' && images[i]) {
+				std::vector<std::array<int, 2>> joints;
+				for (size_t f = 0; f < images[i]->numframes(); f++)
+					joints.push_back(f < att[i].nolines && f < att[i].attachments.size() ? std::array<int, 2>{(int)att[i].attachments[f][0], (int)att[i].attachments[f][1]} : std::array<int, 2>{-1, -1});
+				const Starfreckle::PartPictures pics = Starfreckle::picturesFor(images[i], x, joints, freckleK >= 1 ? 0.75f : 0.5f);
+				images[i] = pics.day;
+				freckleGlow[i] = pics.glow;
+				if (x == 'a')
+					freckleEyes = pics.eyes;
+			}
 		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))
@@ -1084,6 +1108,23 @@ void SkeletalCreature::drawPart(RenderTarget* renderer, const std::shared_ptr<cr
 	renderer->renderCreaturesImage(image, frame, px, py, soaked);
 }
 
+// starfreckle's glow (Starfreckle.h): where each part's glow goes, noted as
+// the part is drawn, for SkyTint::draw to add over the night's darkness
+void SkeletalCreature::noteFreckles(int i, unsigned int frame, int px, int py) {
+	if (i < 0 || i >= 17 || !freckleGlow[i])
+		return;
+	const bool asleep = creature && creature->isAsleep();
+	Starfreckle::noteGlow(freckleGlow[i], frame, px, py, Starfreckle::glowStrength(freckleK, freckleSurge, asleep));
+	if (i == 1 && freckleEyes && !eyesclosed && blinkticks <= 0) // (the eyes' glow: a separate piece)
+		Starfreckle::noteGlow(freckleEyes, frame, px, py, Starfreckle::eyeStrength(freckleK, freckleSurge));
+}
+
+void SkeletalCreature::noteFreckleHalo(int xoffset, int yoffset) {
+	const float k = Starfreckle::haloStrength(freckleK, freckleSurge);
+	if (k > 0)
+		Starfreckle::noteHalo(xoffset + getWidth() / 2.0f, yoffset + getHeight() / 2.0f, std::max(getWidth(), getHeight()) * 0.75f, k);
+}
+
 void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) {
 	// nowhere near the picture (the world is drawn three times for its
 	// wraparound): none of its parts would be drawn (performance,
@@ -1110,6 +1151,11 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		renderer->setClip(Rect2f(xoffset + d0 - (int)x, yoffset + d1 - (int)y, d2 - d0, d3 - d1));
 	// (soaked from a swim: tinted all over until dry)
 	const bool wet = engine.version == 2 && tintedAllOver() && !unclip.on && !displaycore;
+	// starfreckle's glow (Starfreckle.h), noted as each part is drawn: not
+	// in the cryo cabinet's clip, nor in a swim pose's turned pictures
+	const bool freckles = freckleDrawing = freckleK > 0 && !unclip.on && !displaycore && !swim.on;
+	if (freckles)
+		noteFreckleHalo(xoffset, yoffset);
 	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
@@ -1156,6 +1202,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		render_opts.mirror = mirror;
 		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
 		drawPart(renderer, images[i], ourpose, px, py, render_opts, wet);
+		if (freckles && !mirror)
+			noteFreckles(i, ourpose, px, py);
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
@@ -2174,6 +2222,22 @@ void SkeletalCreature::tick() {
 
 	// (and out cold, for as long as it is: owner, 2026-11-22)
 	auto* oc = dynamic_cast<oldCreature*>(creature);
+	// starfreckle's surge (Starfreckle.h): up with strong feeling, fading
+	// back over a few seconds (a C2 tick is a tenth of a second)
+	if (freckleK > 0) {
+		const bool alive = creature->isAlive();
+		freckleSurge = alive && oc ? Starfreckle::surgeStep(freckleSurge, Starfreckle::arousal(oc->getChemical(172), oc->getChemical(10)), 0.1f) : 0.0f;
+		if (freckleHold >= 0)
+			freckleSurge = freckleHold;
+		if (freckleSurge >= 0.99f && !freckleSurgeNoted) {
+			const auto c = SkyTint::currentLight();
+			if ((3.0f - c[0] - c[1] - c[2]) / 3.0f / 0.55f > 0.5f) { // (after dark)
+				freckleSurgeNoted = true;
+				if (world.history)
+					Achievements::note("starfreckle_surge", world.history->findMoniker(creature->getGenome()));
+			}
+		}
+	}
 	eyesclosed = creature->isAsleep() || !creature->isAlive() || (oc && oc->isUnconscious());
 
 	// blink every 3-8 seconds (C2 ticks 10 times a second), eyes shut for
