@@ -1,5 +1,6 @@
-"""The Baby's Milk vendor's pictures (zmkv, 10 frames of 84 x 92) and its
-bottles' (zmkb, 3 frames of 16 x 24), for additions/milk-vendor.cos
+"""The Baby's Milk vendor's pictures (zmkv, 10 frames of 60 x 92: design G)
+and its bottles' (zmkb, 3 frames of 16 x 24: bottle Q), for
+additions/milk-vendor.cos
 (owner, 2026-12-19: "I would like to include the milk vendor, but I want to
 redo the sprites for it, because I do not like them or think that they fit
 well graphically in the game").
@@ -35,20 +36,23 @@ and lever on a base that stands flat on the floor:
     art/milk_vendor/vendor_G_frames.png  G: narrow (60 x 92 frames), on
                                          small square feet; its hatch is
                                          at x 30, so the drop in
-                                         milk-vendor.cos would be posl + 22
+                                         milk-vendor.cos is posl + 22
     art/milk_vendor/bottle_P_frames.png  bottle P: straight, with marks
     art/milk_vendor/bottle_Q_frames.png  bottle Q: round, ribbed like the dome
     art/milk_vendor/bottle_R_frames.png  bottle R: slim, with a brass band
 
-C is the one in the game (narrow enough for its spot, and it reads as a
-baby's bottle at a glance); A and B are kept here as the designs compared
-(previews/kai-milk/ in the project folder). The hatch is at x 29-54, y
-66-90 of the 84 x 92 frame (C), its sill on the floor.
+G with bottle Q is the one in the game (owner, 2026-12-19: "G is great";
+the round, ribbed bottle; beside the incubator, where only a narrow vendor
+fits). C was the first in the game; A-F are kept here as the designs
+compared (previews/kai-milk/ in the project folder). G's frames keep the
+floor on their last row, as every design's do: it is set 3 px into the
+ground by its place (make_milk_cob.py), not by its pictures.
 
     python3 art/milk_vendor.py [A-G] [P|Q|R]
 
 writes art/sprites/zmkv.png and art/sprites/zmkb.png (frames stacked top to
-bottom, counted in a tEXt chunk, as lift.py's write_png).
+bottom, counted in a tEXt chunk, as lift.py's write_png). With no letters it
+writes what the game ships: G and Q.
 """
 import os
 import sys
@@ -79,8 +83,8 @@ def write_png(path, pics):
 
 
 if __name__ == '__main__':
-    design = sys.argv[1] if len(sys.argv) > 1 else 'C'
-    flask = sys.argv[2] if len(sys.argv) > 2 else ''
+    design = sys.argv[1] if len(sys.argv) > 1 else 'G'
+    flask = sys.argv[2] if len(sys.argv) > 2 else 'Q'
     vendor = frames(os.path.join(SRC, f'vendor_{design}_frames.png'), 0, 92, 10)
     bottle = frames(os.path.join(SRC, f'bottle_{flask}_frames.png' if flask else 'bottle_frames.png'), 16, 24, 3)
     write_png(os.path.join(OUT, 'zmkv.png'), vendor)

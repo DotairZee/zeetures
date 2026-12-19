@@ -62,3 +62,25 @@ TEST(FoodSmell, StimulusToTargIsNotFood) {
 	TestAgent b(2, 25, 251);
 	EXPECT_GT(edibleScent(&b), 0.5f);
 }
+
+TEST(FoodSmell, FoodForTheYoungOnly) {
+	// the Baby's Milk bottles' way (additions/milk-vendor.cos): what feeds
+	// sits inside a test of the eater's age; the older ones get something
+	// that is not food in the "else"
+	install("scrp 2 6 253 12 targ from doif fmly ne 4 targ ownr stop endi doif cage eq 0 targ ownr doif obv0 lt 5 "
+			"stim writ from 0 255 0 0 37 75 70 50 71 10 80 15 endi else targ ownr stim writ from 0 255 0 0 53 8 0 0 0 0 0 0 endi endm");
+	TestAgent milk(2, 6, 253);
+	EXPECT_EQ(foodMaxStage(&milk), 0);
+	EXPECT_GT(edibleScent(&milk), 0.5f);
+	// "lt 2": babies and children
+	install("scrp 2 6 254 12 targ from doif cage lt 2 stim writ from 0 255 0 0 73 100 0 0 0 0 0 0 endi endm");
+	TestAgent young(2, 6, 254);
+	EXPECT_EQ(foodMaxStage(&young), 1);
+	// food for every age, and food in the "else" of an age test, is for any age
+	install("scrp 2 6 255 12 stim writ from 0 255 0 0 73 100 0 0 0 0 0 0 endm");
+	TestAgent any(2, 6, 255);
+	EXPECT_EQ(foodMaxStage(&any), 255);
+	install("scrp 2 6 256 12 targ from doif cage eq 0 snde drnk else stim writ from 0 255 0 0 73 100 0 0 0 0 0 0 endi endm");
+	TestAgent older(2, 6, 256);
+	EXPECT_EQ(foodMaxStage(&older), 255);
+}

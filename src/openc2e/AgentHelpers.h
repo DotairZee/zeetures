@@ -51,6 +51,13 @@ std::shared_ptr<Room> roomContainingAgent(AgentRef agent);
 // how nourishing an object's eat script makes it smell, 0-1
 float edibleScent(Agent* a);
 float edibleNow(Agent* a);
+// Food for the young only: the oldest life stage (CAGE, 0 a baby) the food
+// feeds, read from its eat script as the scent is. Its feeding stimuli sit
+// inside a test of the eater's age ("doif cage eq 0", "lt N", "le N":
+// TARG is the eater, FROM, in an eat script), as the Baby's Milk bottles'
+// do (additions/milk-vendor.cos). 255 if it feeds any age. An older
+// creature's mind does not take it for food (CreatureAI.cpp).
+int foodMaxStage(Agent* a);
 
 // What one of an object's scripts gives creatures through its stimuli, read
 // from the script's own text (the Ecology Kit's Analyse page): each STIM with

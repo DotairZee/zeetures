@@ -11,11 +11,16 @@ zmkv, art/milk_vendor.py), and the vendor's and bottles' scripts are in
 additions/milk-vendor.cos, run at every load. Zeetures swaps Lis Morris's
 COB for this one wherever it finds it (additions/replaced-cobs.txt).
 
-It stands in the westmost arch of the arcade under the incubator cave, the
-nearest free floor to the incubator (the cave itself has no gap wide enough
-between its pump, plants, medicine cabinet, incubator and computer): between
-the twisted pillar and the punch ball, its base on the arcade floor (1178).
-"Into the hand" takes it to the hand instead (the hand can move it).
+It stands beside the incubator, on the incubator cave's own floor (y 866)
+between the medicine cabinet and the incubator (owner, 2026-12-19: design
+G, narrow enough for the 58 px there; "have the base sit 3 pixels lower into
+the ground"). Its pictures keep the floor on their last row, as every
+design's do, so the place sets it 3 px into the soil: MVTO to y 777 (a 92 px
+frame), at rest (GRAV 0), so physics does not lift it back onto the floor
+line. Carried off and let go by the hand, it falls and stands on the floor
+wherever it lands. A vendor placed in the arcade's westmost arch by the
+first build (4296, 1086) is moved here by additions/milk-vendor.cos.
+"Into the hand" takes it to the hand instead.
 
 It carries no picture: the injector draws the vendor's own first picture
 (CobManager::getPicture). Run from the repository's top folder after changing
@@ -25,18 +30,21 @@ import struct
 
 NAME = "Baby's Milk"
 DESCRIPTION = (
-    "A nursery machine that gives out bottles of milk. Press it, or let a "
-    "baby press it, and it drops a bottle to drink from five times. Kai "
-    "babies, who cannot eat solid food until they are children, live on its "
-    "milk; other creatures are nourished by it too. After Lis Morris's "
-    "Baby's Milk vendor, with pictures of our own.")
-# the vendor: its base on the arcade floor (y 1178), in the westmost arch
-# (the frame at x 4296-4380, the machine itself 4305-4372, between the
-# pillar and the punch ball); the hand may carry it (attr 198: physics,
-# collisions, activateable, carried by the hand), creatures may press it
-# (bhvr 1 1), and the hand's click presses it too
+    "A nursery machine that gives out bottles of milk, for babies. Press it, "
+    "or let a baby press it, and it drops a bottle to drink from five times. "
+    "Milk fills a baby up at once, eases loneliness and fear a little, and "
+    "for a while helps keep illness away. Kai babies, who cannot eat solid "
+    "food until they are children, live on it. Children and grown creatures "
+    "do not want it. After Lis Morris's Baby's Milk vendor, with pictures of "
+    "our own.")
+# the vendor: beside the incubator (the frame at x 4938-4998, the machine
+# itself 4946-4992, its lever out to 4996; the cabinet ends at 4944 and the
+# incubator's tube starts at 5000), its feet 3 px into the soil (frame
+# bottom 869, the floor 866), resting (grav 0); the hand may carry it (attr
+# 198: physics, collisions, activateable, carried by the hand), creatures
+# may press it (bhvr 1 1), and the hand's click presses it too
 INSTALL = ("inst,new: simp zmkv 10 0 200 0,setv cls2 2 8 480,setv attr 198,"
-           "bhvr 1 1,setv accg 3,setv grav 1,mvto 4296 1086,endm")
+           "bhvr 1 1,setv accg 3,mvto 4938 777,setv grav 0,endm")
 REMOVE = "inst,enum 2 8 480,kill targ,next,enum 2 6 480,kill targ,next,endm"
 
 

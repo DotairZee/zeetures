@@ -1040,8 +1040,9 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, const std::vector<Agen
 	for (auto& a : possibles) {
 		float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
 		float cost = std::fabs(ax - cx) + 4.0f * std::fabs(ay - cy);
-		// (asked once: it reads the object's food information, 2026-12-12)
-		const float now = edibleNow(a.get());
+		// (asked once: it reads the object's food information, 2026-12-12;
+		// food for the young only is none to an older one: foodMaxStage)
+		const float now = (int)getStage() > foodMaxStage(a.get()) ? 0.0f : edibleNow(a.get());
 		// one the creature cannot walk to (behind a wall) only if nothing else
 		if (here && !walkableTo(here, (float)a->x, a->x + a->getWidth(), fit))
 			cost += 5000.0f;
@@ -1645,6 +1646,13 @@ MindPerception oldCreature::buildPerception() {
 		static const bool eatUnready = devenv("OPENC2E_EAT_UNREADY") != nullptr, ignoreTouch = devenv("OPENC2E_IGNORE_TOUCH") != nullptr;
 		if (engine.version <= 2 && !eatUnready && !dynamic_cast<CreatureAgent*>(a.get()))
 			sa.eatable = !(a->c2touch >= 0 && !(a->c2touch & 64) && !ignoreTouch) && !(edibleScent(a.get()) > 0.0f && sa.edible <= 0.0f);
+		// Food for the young only (the Baby's Milk bottles: foodMaxStage) is
+		// not food to an older creature: it neither smells of food to them
+		// nor is offered to eat (owner, 2026-12-19: milk for babies only)
+		if (engine.version <= 2 && (int)getStage() > foodMaxStage(a.get())) {
+			sa.edible = 0.0f;
+			sa.eatable = false;
+		}
 		// (developer aid: OPENC2E_WATCH_EATABLE says, once per kind, why food
 		// with a food scent is not offered to eat)
 		if (static const bool watchEatable = devenv("OPENC2E_WATCH_EATABLE") != nullptr; watchEatable && !sa.eatable && edibleScent(a.get()) > 0.0f) {

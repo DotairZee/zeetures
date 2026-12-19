@@ -280,6 +280,8 @@ struct FoodInfo {
 	// stood as the richest food in sight and gave nothing: 108 bites in a
 	// 10-minute test, by creatures at Hunger 233 on average (2026-12-02).
 	std::vector<std::vector<VarTest>> varTests;
+	// the oldest life stage it feeds (foodMaxStage): 255, any
+	int maxStage = 255;
 };
 } // namespace
 
@@ -335,6 +337,10 @@ static const FoodInfo& foodInfo(Agent* a) {
 	std::vector<int> conds;
 	std::vector<std::optional<VarTest>> tests;
 	bool anyUntested = false; // a feeding stimulus inside no variable test
+	// beside each condition, the oldest life stage it lets through if it
+	// tests the eater's age ("doif cage eq 0": babies only), else 255
+	std::vector<int> ages;
+	int oldestFed = -1; // the oldest stage any feeding stimulus is given to
 	static const std::set<std::string> ops = {"eq", "ne", "gt", "ge", "lt", "le"};
 	for (size_t i = 0; i < tok.size(); i++) {
 		if (tok[i] == "doif") {
@@ -343,6 +349,15 @@ static const FoodInfo& foodInfo(Agent* a) {
 				conds.push_back(n);
 			else
 				conds.push_back(-1);
+			// (one comparison only, as below)
+			int age = 255;
+			if (i + 3 < tok.size() && tok[i + 1] == "cage" && number(tok[i + 3], n) && n >= 0 && !(i + 4 < tok.size() && (tok[i + 4] == "and" || tok[i + 4] == "or"))) {
+				if (tok[i + 2] == "eq" || tok[i + 2] == "le")
+					age = n;
+				else if (tok[i + 2] == "lt")
+					age = n - 1;
+			}
+			ages.push_back(age);
 			// (one comparison only: "doif ov00 gt 0", not one joined by
 			// "and" or "or")
 			std::optional<VarTest> t;
@@ -357,11 +372,13 @@ static const FoodInfo& foodInfo(Agent* a) {
 			conds.back() = -1;
 			if (tests.back())
 				tests.back()->negate();
+			ages.back() = 255; // (the older ones: no upper limit)
 			continue;
 		}
 		if (tok[i] == "endi" && !conds.empty()) {
 			conds.pop_back();
 			tests.pop_back();
+			ages.pop_back();
 			continue;
 		}
 		if (tok[i] != "stim" || i + 1 >= tok.size())
@@ -396,6 +413,10 @@ static const FoodInfo& foodInfo(Agent* a) {
 		if (here <= 0)
 			continue;
 		total = std::max(total, here); // the most one bite gives
+		int oldest = 255;
+		for (int a : ages)
+			oldest = std::min(oldest, a);
+		oldestFed = std::max(oldestFed, oldest);
 		int pose = -1;
 		for (int c : conds)
 			if (c >= 0)
@@ -416,14 +437,16 @@ static const FoodInfo& foodInfo(Agent* a) {
 	info.anyPose = anyFeeding || info.poses.empty();
 	if (anyUntested)
 		info.varTests.clear();
+	if (oldestFed >= 0)
+		info.maxStage = oldestFed;
 	info.scent = poison ? -1.0f : std::clamp(total / 255.0f, 0.0f, 1.0f);
 	static const bool watch = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 	if (watch) {
 		std::string ps;
 		for (int q : info.poses)
 			ps += fmt::format(" {}", q);
-		fmt::print("* WATCH SCENT {} {} {} category {} edible {:.2f}{}\n", (int)a->family, (int)a->genus, a->species, a->category, info.scent,
-			info.anyPose ? std::string("") : " in poses" + ps);
+		fmt::print("* WATCH SCENT {} {} {} category {} edible {:.2f}{}{}\n", (int)a->family, (int)a->genus, a->species, a->category, info.scent,
+			info.anyPose ? std::string("") : " in poses" + ps, info.maxStage < 255 ? fmt::format(" up to stage {}", info.maxStage) : std::string());
 	}
 	return cache[sc.get()] = info;
 }
@@ -654,6 +677,10 @@ static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string
 // from the scripts, it also works for add-on objects. Cached per script.
 float edibleScent(Agent* a) {
 	return foodInfo(a).scent;
+}
+
+int foodMaxStage(Agent* a) {
+	return foodInfo(a).maxStage;
 }
 
 // Edible scent as the object is now (2026-11-14: of 1,767 meals in 51

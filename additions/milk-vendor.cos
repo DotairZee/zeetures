@@ -3,39 +3,90 @@
 * it"). Zeetures's own version of Lis Morris's "Baby's Milk vendor" (milk.cob,
 * 1999, from her Kai Norns pack), which feeds Kai babies: they cannot digest
 * solid food until they are children, and live on Milk (chemical 194). The
-* scripts are ours, with the same play; the pictures are ours (drawn by agy,
+* scripts are ours; the pictures are ours (design G and bottle Q,
 * art/milk_vendor.py); nothing of the original COB is used. Zeetures swaps
 * the original for this one wherever it finds it (replaced-cobs.txt).
 *
 * The vendor itself is made by the Agent Injector's "Baby's Milk"
-* (art/sprites/objects/Baby's Milk.cob, from scripts/make_milk_cob.py). This
-* file holds the scripts only, run after every world load (Additions
-* folder), so vendors and bottles already in a world keep working and get
-* any changes.
+* (art/sprites/objects/Baby's Milk.cob, from scripts/make_milk_cob.py). It
+* stands beside the incubator, between the medicine cabinet and the
+* incubator, its feet 3 px into the soil. This file holds the scripts only,
+* run after every world load (Additions folder), so vendors and bottles
+* already in a world keep working and get any changes.
 *
-*   2 8 480 the vendor (sprite zmkv, 10 pictures: 0 at rest, 1-9 a press).
-*           Pressed by a creature or clicked by the hand, it plays its
-*           press, beeps and drops a bottle out of its hatch, unless six
-*           bottles are already about (then it only beeps).
-*   2 6 480 a bottle of milk (sprite zmkb: 0 full, 1 half, 2 empty). A
-*           creature drinks from it by eating it: five sips (OBV0 counts
-*           them). Each sip gives Hunger Decrease (37) 75 and, to a creature
-*           whose genes digest Milk (a Kai norn: DIGE, the engine reads their
-*           reaction genes), Milk (194) 100, as the original does. Every
-*           other creature gets what that Milk would have become instead:
-*           Glucose (70) 60, Fat (74) 20 and Protein (79) 30, all of which
-*           their genes do digest. Most creatures clear Milk at once
-*           (half-life 0) and would get nothing from it; a crossbreed can
-*           keep the Kai's half-life for it (248, which never runs out)
-*           with no reaction to break it down, and it would stay in them
-*           for good (the Kai pack's own notes warn of this). DIGE answers
-*           yes only to genes with the reaction and a half-life above 0.
+*   2 8 480 the vendor (sprite zmkv, 10 pictures of 60 x 92: 0 at rest, 1-9
+*           a press). Pressed by a creature or clicked by the hand, it plays
+*           its press, beeps and drops a bottle out of its hatch (x 30 of
+*           the picture), unless six bottles are already about (then it only
+*           beeps).
+*   2 6 480 a bottle of milk (sprite zmkb: 0 full, 1 half, 2 empty), for
+*           babies only (owner, 2026-12-19: milk good for all babies, not
+*           just Kai). A baby drinks from it by eating it: five sips (OBV0
+*           counts them). Each sip, to any baby:
+*           - food: Hunger Decrease (37) 75 and, to a baby whose genes
+*             digest Milk (a Kai norn: DIGE, the engine reads their
+*             reaction genes), Milk (194) 100, as the original does. Every
+*             other baby gets milk's goodness already digested: Glucose
+*             (70) 50, Fatty Acid (71) 20 and Amino Acid (80) 15, which no
+*             baby needs bile for (Kai babies make none until they are
+*             children, and stock genomes use it up on fat and protein).
+*             Most creatures clear Milk at once (half-life 0) and would get
+*             nothing from it; a crossbreed can keep the Kai's half-life for
+*             it (248, which never runs out) with no reaction to break it
+*             down, and it would stay in them for good. DIGE answers yes
+*             only to genes with the reaction and a half-life above 0.
+*           - comfort, as being fed by a parent: Loneliness Decrease (42)
+*             16, Fear Decrease (44) 12 and Reward (52) 16 (a hand's pat
+*             gives Loneliness Decrease 16 and Reward 32 in the game's
+*             genomes, a creature's pat Loneliness Decrease 32), so a baby
+*             learns the bottle is good.
+*           - protection, as a mother's first milk: each of the eight
+*             antibodies (240-247) raised by up to 6, but never past 30.
+*             Antibody put in from outside is passive immunity
+*             (creatures/Disease.cpp: "given"): it lowers the chance of
+*             catching that strain (by half at 30), fades by half every 15
+*             minutes on top of its own half-life, and teaches the body
+*             nothing. 30 is half the level that keeps a strain out (60)
+*             and a third of what ends an illness (90), so milk never makes
+*             a creature immune or cures it.
+*           A child or older creature does not want it: their minds do not
+*           take it for food (the engine reads "doif cage eq 0" around the
+*           food below: AgentHelpers.cpp, foodMaxStage), and one made to
+*           drink gets nothing from it but a little Punishment (53) 8, and
+*           leaves the bottle as it was.
 *           Emptied, it can no longer be drunk, and it vanishes once it
 *           lands (or after five seconds).
 * A baby's first sip earns the achievement "Bottle-Fed".
 *
 * Sounds are the player's own game's (beep, drnk, drop: C2's Sounds
 * folder); none is shipped.
+
+* A vendor placed by the build of 2026-12-19 morning stood in the westmost
+* arch of the arcade under the incubator (left edge x 4296, base on the
+* arcade floor at y 1178); one still there goes to its place beside the
+* incubator. One the player has carried elsewhere stays where it is.
+enum 2 8 480
+  doif posl ge 4290 and posl le 4302
+    doif posb ge 1170 and posb le 1182
+      mvto 4938 777
+      setv grav 0
+    endi
+  endi
+next
+
+* What creatures may do with them is not kept by a saved world (BHVR comes
+* back unknown, which lets creatures eat an empty bottle): set again at each
+* load. An empty bottle left over is taken away.
+enum 2 8 480
+  bhvr 1 1
+next
+enum 2 6 480
+  doif obv0 ge 5
+    kill targ
+  else
+    bhvr 0 64
+  endi
+next
 
 * pressed by a creature or clicked by the hand
 scrp 2 8 480 1
@@ -48,7 +99,7 @@ scrp 2 8 480 1
   setv actv 0
   doif totl 2 6 480 lt 6
     setv var0 posl
-    addv var0 34
+    addv var0 22
     setv var1 posb
     subv var1 30
     inst
@@ -65,32 +116,56 @@ scrp 2 8 480 1
   endi
 endm
 
-* a creature drinks: one sip
+* a creature drinks: one sip, for a baby; nothing for anyone older
 scrp 2 6 480 12
-  doif obv0 lt 5
-    snde drnk
-    doif dige from 194 eq 1
-      stim writ from 0 255 0 0 37 75 194 100 0 0 0 0
-    else
-      stim writ from 0 255 0 0 37 75 70 60 74 20 79 30
-    endi
-    targ from
-    doif fmly eq 4
-      doif cage eq 0
-        achv [bottle_fed]
-      endi
-    endi
+* (all at once: a sip that ran over several ticks was cut short by the
+* next, and only its first antibodies were given)
+  inst
+  targ from
+  doif fmly ne 4
     targ ownr
-    addv obv0 1
-    doif obv0 ge 5
-      pose 2
-      bhvr 0 0
-      tick 50
-    else
-      doif obv0 ge 2
-        pose 1
+    setv actv 0
+    stop
+  endi
+  doif cage eq 0
+    targ ownr
+    doif obv0 lt 5
+      snde drnk
+      doif dige from 194 eq 1
+        stim writ from 0 255 0 0 37 75 194 100 0 0 0 0
+      else
+        stim writ from 0 255 0 0 37 75 70 50 71 20 80 15
+      endi
+      stim writ from 0 255 0 0 42 16 44 12 52 16 0 0
+      targ from
+      setv var0 240
+      reps 8
+        setv var1 30
+        subv var1 chem var0
+        doif var1 gt 6
+          setv var1 6
+        endi
+        doif var1 gt 0
+          chem var0 var1
+        endi
+        addv var0 1
+      repe
+      achv [bottle_fed]
+      targ ownr
+      addv obv0 1
+      doif obv0 ge 5
+        pose 2
+        bhvr 0 0
+        tick 50
+      else
+        doif obv0 ge 2
+          pose 1
+        endi
       endi
     endi
+  else
+    targ ownr
+    stim writ from 0 255 0 0 53 8 0 0 0 0 0 0
   endi
   setv actv 0
 endm
