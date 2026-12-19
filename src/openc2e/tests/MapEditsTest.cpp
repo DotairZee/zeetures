@@ -2,6 +2,7 @@
 // (MapEdits.h): what is noted and what is forgotten, the save's lines, and
 // the replay at load.
 #include "common/creaturesImage.h"
+#include "openc2e/Agent.h"
 #include "openc2e/Map.h"
 #include "openc2e/MapEdits.h"
 #include "openc2e/MetaRoom.h"
@@ -302,6 +303,27 @@ TEST_F(MapEditsTest, NothingIsNotedWhileNotRecordingOrForAnotherScript) {
 	setRecording(true);
 	runC2("room 1 0 0 100 80 2 0 0 0 173 200 71 108 0 0 0 7 1 setv door 0 1 2 0");
 	EXPECT_TRUE(current().empty());
+}
+
+// (owner, 2026-12-19: kept "across the board") the world's own objects'
+// changes are kept as the injected ones' are; the Additions' objects' and
+// a script's with no object are not
+TEST_F(MapEditsTest, EverySavedObjectsChangesAreKept) {
+	auto sprite = Openc2eTestHelper::addBlnkSprite();
+	runC2("new: simp blnk 1 0 0 0 setv cls2 2 3 4");
+	std::shared_ptr<Agent> made;
+	for (auto& a : world.agents)
+		if (a && a->family == 2 && a->genus == 3 && a->species == 4)
+			made = a;
+	ASSERT_TRUE(made);
+	{
+		caosVM vm(made);
+		EXPECT_TRUE(playersChange(&vm)); // (the world's own)
+		made->fromAddition = true;
+		EXPECT_FALSE(playersChange(&vm)); // (one the Additions make)
+	}
+	EXPECT_FALSE(playersChange(nullptr));
+	made->kill();
 }
 
 TEST_F(MapEditsTest, RoomValuesSetThroughAnObjectAreNoted) {

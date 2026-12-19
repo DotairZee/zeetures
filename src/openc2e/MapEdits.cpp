@@ -342,8 +342,13 @@ PlayerCobScope::~PlayerCobScope() {
 bool playersChange(caosVM* vm) {
 	if (s_playerCob > 0)
 		return true;
+	// (owner, 2026-12-19: room changes are kept "across the board", as the
+	// Flood Volcano's are made to load properly: every object saved with the
+	// world keeps the rooms it changed, the world's own as well as the
+	// injected; only the objects the Additions make at each load, whose
+	// changes that load makes again, and scripts with no object, are not)
 	Agent* owner = vm ? (Agent*)vm->owner : nullptr;
-	return owner && !owner->injectedFrom.empty();
+	return owner && !owner->fromAddition;
 }
 
 void Watch::start(caosVM* vm) {

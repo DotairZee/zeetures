@@ -31,12 +31,14 @@ class caosVM;
 //  - a room's floor line (SSFC), the last one set;
 //  - each one-way link from a room to another: there or not, and how open
 //    (DELN, SETV DOOR, DOOR, RMND, RMNR), the last state.
-// Who made the change decides what is kept. A change made by an object the
-// player added from the Agent Injector (Agent::injectedFrom), or by a COB's
-// install or removal script run from it, is kept. Any other change (the
-// world's own objects, the Additions' watchers, such as the Flood Volcano's)
-// drops what was kept for that part, since the load's rebuild puts those
-// back itself; a "change" that leaves a value as it was (a watcher passing a
+// Who made the change decides what is kept. A change made by any object
+// saved with the world (owner, 2026-12-19: "apply that change across the
+// board"): one the player added from the Agent Injector, or the world's own
+// (an airlock's doors, a machine that opens a way), or by a COB's install or
+// removal script run from the injector, is kept. A change made by an object
+// the Additions make at each load (their watchers, such as the Flood
+// Volcano's), or by a script with no object, drops what was kept for that
+// part, since the load makes those again itself; a "change" that leaves a value as it was (a watcher passing a
 // room's other values back with ROOM) changes nothing. Nothing is noted while
 // a world loads (the Additions, the built-in objects, the replay itself).
 //
@@ -165,7 +167,8 @@ class Watch {
 	void start(caosVM* vm);
 };
 
-// whether a change made now, by this script, is the player's (kept)
+// whether a change made now, by this script, is kept: its object is saved
+// with the world (not one the Additions make), or a COB from the injector
 bool playersChange(caosVM* vm);
 
 } // namespace MapEdits
