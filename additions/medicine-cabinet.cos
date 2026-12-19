@@ -43,12 +43,10 @@
 * the pictures and counts the cooldown down (no timer script here: one that
 * fired on the same tick as a click took the click's place). Run by openc2e
 * after the world loads (Additions folder); made anew each load, so old
-* worlds get it too. It cannot be carried, and as an object the Additions
-* make it is never saved with a world (WorldSave), so no player can have
-* moved it: in every world it stood at its first spot (4856,743) until it
-* moved to the arcade (owner, 2026-12-19, who asked that only objects a
-* player had not moved go to the new places: the punching bag,
-* additions/arcade-swap.cos, keeps a player's spot).
+* worlds get it too. A cabinet a player has moved with the hand (Preferences,
+* "Make all stationary objects movable") is put back where they left it after
+* this runs (HandMovable.cpp, which also gives it its new home here: owner,
+* 2026-12-19, only one a player has not moved goes to the new place).
 
 enum 2 8 200 kill targ next
 

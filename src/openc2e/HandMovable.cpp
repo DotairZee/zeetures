@@ -572,6 +572,29 @@ void readLine(const std::string& key, std::istringstream& l) {
 					}
 				}
 			}
+			// Objects the game itself has since moved to a new home (owner,
+			// 2026-12-19: the medicine cabinet to the arcade beside the
+			// punching bag, the bag left to the pillar; "only change those in
+			// any player's current world if they have not themselves moved
+			// them elsewhere"): one the hand moved keeps the place it was put,
+			// and its home, where Put All Back sends it, and where it is found
+			// once the Additions make it again, is the new one.
+			static const struct {
+				int f, g, s;
+				float fromx, fromy, tox, toy;
+			} rehomed[] = {
+				{2, 8, 200, 4856, 743, 4404, 1052}, // the medicine cabinet (medicine-cabinet.cos)
+				{2, 13, 8, 4349, 1084, 4272, 1084}, // the punching bag (arcade-swap.cos)
+			};
+			for (auto& r : rehomed)
+				if (m.f == r.f && m.g == r.g && m.s == r.s && std::fabs(m.home.x - r.fromx) < 2.0f && std::fabs(m.home.y - r.fromy) < 2.0f) {
+					auto at = [&](auto& look) { return std::fabs(look.x - r.fromx) < 2.0f && std::fabs(look.y - r.fromy) < 2.0f; };
+					if (at(m.now))
+						m.now.x = r.tox, m.now.y = r.toy;
+					if (m.pending && at(m.target))
+						m.target.x = r.tox, m.target.y = r.toy;
+					m.home.x = r.tox, m.home.y = r.toy;
+				}
 			s_moves.push_back(m);
 		}
 	} else if (key == "handaction") {
