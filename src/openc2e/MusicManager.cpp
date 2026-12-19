@@ -19,6 +19,8 @@
 
 #include "MusicManager.h"
 
+#include <algorithm>
+
 #include "Engine.h"
 #include "PathResolver.h"
 #include "SoundManager.h"
@@ -80,6 +82,11 @@ void MusicManager::midi_set_volume(float volume) {
 	updateVolumes();
 }
 
+void MusicManager::setPlayerVolume(float volume) {
+	player_volume = std::clamp(volume, 0.0f, 1.0f);
+	updateVolumes();
+}
+
 bool MusicManager::isMuted() {
 	return music_muted;
 }
@@ -100,9 +107,9 @@ void MusicManager::setMIDIMuted(bool muted) {
 }
 
 void MusicManager::updateVolumes() {
-	mng_music->setVolume(music_muted ? 0 : music_volume);
-	get_audio_backend()->midi_set_volume(isMIDIMuted() ? 0 : midi_volume);
-	get_audio_backend()->audio_channel_set_volume(creatures1_channel, music_muted ? 0 : music_volume * 0.8);
+	mng_music->setVolume(music_muted ? 0 : music_volume * player_volume);
+	get_audio_backend()->midi_set_volume(isMIDIMuted() ? 0 : midi_volume * player_volume);
+	get_audio_backend()->audio_channel_set_volume(creatures1_channel, music_muted ? 0 : music_volume * player_volume * 0.8);
 }
 
 void MusicManager::playTrack(std::string track) {

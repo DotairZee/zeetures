@@ -272,6 +272,13 @@ static void FitnessPage() {
 		monikerData* m = KitRecordsOf(a);
 		std::string age = m ? KitAgeText(KitAgeTicks(*m), false) : std::string();
 		KitStatTile("stage", "Life stage", st >= 0 && st < 7 ? stages[st] : "?", "", age.c_str(), IM_COL32(170, 200, 240, 255), tw);
+		if (ImGui::IsItemClicked())
+			KitToggleAgeInHours();
+		if (m && ImGui::IsItemHovered()) {
+			const bool hours = KitAgeInHours();
+			ImGuiUtils::SetTooltip("Age: %s.\nA day in the world is 5 parts, 30 minutes of play at normal speed.\nClick for %s.", KitAgeText(KitAgeTicks(*m), true).c_str(),
+				hours ? "days and parts" : "hours of play");
+		}
 	}
 
 	// illness (Disease.h; owner, 2026-11-21): what it has, how far its

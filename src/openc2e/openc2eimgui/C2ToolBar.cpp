@@ -89,6 +89,14 @@ static bool s_show_applets = true;
 static bool s_show_favorites = true;
 static bool s_show_special = true; // (the Achievements Kit's medal, then the Cryolab's snowflake once unlocked)
 
+// the toolbar's lists show five rows at most, with a scroll bar for the rest
+// (owner, 2026-12-18)
+static void ToolbarListRows() {
+	const ImGuiStyle& st = ImGui::GetStyle();
+	const float h = (ImGui::GetFontSize() + st.ItemSpacing.y) * 5 - st.ItemSpacing.y + st.WindowPadding.y * 2;
+	ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(FLT_MAX, h));
+}
+
 static bool readFlag(const char* key, bool def) {
 	std::string v = readPlayerSetting(key);
 	return v.empty() ? def : v != "0";
@@ -96,6 +104,18 @@ static bool readFlag(const char* key, bool def) {
 
 static void writeFlag(const char* key, bool on) {
 	writePlayerSetting(key, on ? "1" : "0");
+}
+
+// Preferences > Sound: the player's level for each kind of sound, 0-100
+// (Bunni, playtesting, 2026-12-18; owner: in Preferences, not the Sound menu)
+static int readVolume(const char* key) {
+	std::string v = readPlayerSetting(key);
+	return v.empty() ? 100 : std::clamp(atoi(v.c_str()), 0, 100);
+}
+
+static void applyVolumes() {
+	engine.musicmanager->setPlayerVolume(readVolume("volume-music") / 100.0f);
+	soundmanager.setPlayerVolumes(readVolume("volume-world") / 100.0f, readVolume("volume-bibble") / 100.0f);
 }
 
 // Camera > Smooth Scrolling
@@ -1477,6 +1497,7 @@ static void LoadViewSettings() {
 	engine.musicmanager->setMIDIMuted(!music);
 	soundmanager.setMuted(!readFlag("world-sounds", !soundmanager.isMuted()));
 	soundmanager.setVoicesMutedByPlayer(!readFlag("bibble", !soundmanager.areVoicesMutedByPlayer()));
+	applyVolumes();
 }
 
 void DrawC2Toolbar() {
@@ -1907,6 +1928,7 @@ void DrawC2Toolbar() {
 		const auto& hist = speechHistory();
 		std::string toSay = hist.empty() ? std::string() : hist.front().text;
 		std::string picked;
+		ToolbarListRows();
 		if (ImGui::BeginCombo("##Speech History:", toSay.c_str())) {
 			if (hist.empty())
 				ImGui::TextDisabled("Nothing said yet");
@@ -1938,6 +1960,7 @@ void DrawC2Toolbar() {
 		if (s_place >= (int)world.favoriteplaces.size() || (s_place < (int)world.favoriteplaces.size() && world.favoriteplaces[s_place].name.empty()))
 			s_place = places.empty() ? 0 : places[0];
 		const char* preview = places.empty() ? "" : world.favoriteplaces[s_place].name.c_str();
+		ToolbarListRows();
 		bool placesOpen = ImGui::BeginCombo("##Places:", preview);
 		if (ImGui::IsItemHovered() && !placesOpen)
 			ImGuiUtils::SetTooltip("Places: your favourite places; choose one to go there");
@@ -1983,86 +2006,42 @@ void DrawC2Toolbar() {
 		ImGui::SetNextItemWidth(70);
 		static const float s_zooms[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.5f, 2.0f, 3.0f};
 		std::string zoomLabel = fmt::format("{:.0f}%", engine.zoom * 100);
+		ToolbarListRows();
 		if (ImGui::BeginCombo("##Zoom", zoomLabel.c_str())) {
-			for (float z : s_zooms)
+			for (float z : s_zooms) {
 				if (ImGui::Selectable(fmt::format("{:.0f}%", z * 100).c_str(), std::fabs(engine.zoom - z) < 0.01f))
 					engine.setZoom(z);
+				if (std::fabs(engine.zoom - z) < 0.01f)
+					ImGui::SetItemDefaultFocus();
+			}
 			ImGui::EndCombo();
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Zoom: the size of the view (also Ctrl+wheel; Ctrl+0 for actual size)");
 		// game speed, beside the zoom (owner, 2026-11-14: on the toolbar,
-		// not in a menu; arrows change it by 0.5 up to 10x, or type a
-		// number): 0.5x (slow) to 10x
+		// not in a menu; owner, 2026-12-18: a list of 1x to 10x, a whole
+		// step each, in place of the arrows and typed number)
 		{
-			auto speedText = [](float s) { return fmt::format("{:g}x", std::round(s * 10.0f) / 10.0f); };
-			auto setSpeed = [](float s) { engine.speed = std::clamp(std::round(s * 10.0f) / 10.0f, 0.5f, 10.0f); };
 			ImGui::Text("Speed:");
-			static char s_speedBuf[16] = "1x";
-			static bool s_speedEditing = false;
-			if (!s_speedEditing)
-				snprintf(s_speedBuf, sizeof s_speedBuf, "%s", speedText(engine.speed).c_str());
-			// one field with its arrows stacked inside its right end, a spin
-			// box (owner, 2026-11-14: "stacked on top of each other and in
-			// the same field as the one that has the number")
-			const float arrowW = 15.0f;
-			ImGui::SetNextItemWidth(46 + arrowW);
-			ImGui::SetNextItemAllowOverlap(); // the arrows drawn over its right end take their own clicks
-			if (ImGui::InputText("##Speed", s_speedBuf, sizeof s_speedBuf, ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll)) {
-				std::string t = s_speedBuf;
-				t.erase(std::remove_if(t.begin(), t.end(), [](char ch) { return ch == 'x' || ch == 'X' || ch == ' '; }), t.end());
-				char* end = nullptr;
-				float v = std::strtof(t.c_str(), &end);
-				if (end != t.c_str() && v > 0)
-					setSpeed(v);
-			}
-			s_speedEditing = ImGui::IsItemActive();
-			if (ImGui::IsItemDeactivated())
-				s_speedEditing = false;
-			auto speedTip = [&]() {
-				std::string tip = "Game speed: how fast the world runs (1x is normal). The arrows change it by 0.5, or type a number from 0.5 to 10.";
+			const int now = std::clamp((int)std::lround(engine.speed), 1, 10);
+			ImGui::SetNextItemWidth(56);
+			ToolbarListRows();
+			const bool open = ImGui::BeginCombo("##Speed", fmt::format("{}x", now).c_str());
+			if (ImGui::IsItemHovered() && !open) {
+				std::string tip = "Game speed: how fast the world runs (1x is normal, up to 10x).";
 				if (engine.speed > 1.0f && engine.measuredSpeed < engine.speed * 0.9f)
 					tip += fmt::format("\nThe world is busy and is running at about {:.1f}x.", engine.measuredSpeed);
 				ImGuiUtils::SetTooltip("%s", tip.c_str());
-			};
-			ImVec2 fmin = ImGui::GetItemRectMin(), fmax = ImGui::GetItemRectMax();
-			bool fieldHovered = ImGui::IsItemHovered();
-			ImVec2 after = ImGui::GetCursorScreenPos();
-			ImDrawList* dl = ImGui::GetWindowDrawList();
-			float bx = fmax.x - arrowW, midY = (fmin.y + fmax.y) * 0.5f;
-			// a thin line between the number and the arrows, and between the arrows
-			ImU32 lineCol = ImGui::GetColorU32(ImGuiCol_Border);
-			dl->AddLine(ImVec2(bx, fmin.y + 2), ImVec2(bx, fmax.y - 2), lineCol);
-			dl->AddLine(ImVec2(bx + 2, midY), ImVec2(fmax.x - 2, midY), lineCol);
-			bool anyArrowHovered = false;
-			auto arrow = [&](const char* id, bool up, bool enabled, const char* tip) {
-				ImVec2 a(bx + 1, up ? fmin.y + 1 : midY), b(fmax.x - 1, up ? midY : fmax.y - 1);
-				ImGui::SetCursorScreenPos(a);
-				ImGui::BeginDisabled(!enabled);
-				bool pressed = ImGui::InvisibleButton(id, ImVec2(b.x - a.x, b.y - a.y), ImGuiButtonFlags_PressedOnClick);
-				ImGui::EndDisabled();
-				bool hov = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
-				anyArrowHovered |= hov;
-				if (enabled && (hov || ImGui::IsItemActive()))
-					dl->AddRectFilled(a, b, ImGui::GetColorU32(ImGui::IsItemActive() ? ImGuiCol_ButtonActive : ImGuiCol_ButtonHovered), 2.0f);
-				float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f, r = 3.0f;
-				ImU32 col = ImGui::GetColorU32(enabled ? ImGuiCol_Text : ImGuiCol_TextDisabled);
-				if (up)
-					dl->AddTriangleFilled(ImVec2(cx - r, cy + r * 0.6f), ImVec2(cx + r, cy + r * 0.6f), ImVec2(cx, cy - r * 0.6f), col);
-				else
-					dl->AddTriangleFilled(ImVec2(cx - r, cy - r * 0.6f), ImVec2(cx + r, cy - r * 0.6f), ImVec2(cx, cy + r * 0.6f), col);
-				if (hov)
-					ImGuiUtils::SetTooltip("%s", tip);
-				return pressed && enabled;
-			};
-			if (arrow("##speedup", true, engine.speed < 10.0f, "Faster (+0.5)"))
-				setSpeed(engine.speed + 0.5f);
-			if (arrow("##speeddown", false, engine.speed > 0.5f, "Slower (-0.5)"))
-				setSpeed(engine.speed - 0.5f);
-			if (fieldHovered && !anyArrowHovered)
-				speedTip();
-			ImGui::SetCursorScreenPos(after);
-			ImGui::Dummy(ImVec2(0, 0));
+			}
+			if (open) {
+				for (int v = 1; v <= 10; v++) {
+					if (ImGui::Selectable(fmt::format("{}x", v).c_str(), v == now))
+						engine.speed = (float)v;
+					if (v == now)
+						ImGui::SetItemDefaultFocus(); // (scrolled to on opening)
+				}
+				ImGui::EndCombo();
+			}
 		}
 		};
 
@@ -2160,8 +2139,8 @@ const std::vector<ActionDef>& actionDefs() {
 			 }
 		 }},
 		{"pause", "World", "Pause and play", [] { world.paused = !world.paused; }},
-		{"faster", "World", "Faster", [] { engine.speed = std::clamp(std::round((engine.speed + 0.5f) * 10.0f) / 10.0f, 0.5f, 10.0f); }},
-		{"slower", "World", "Slower", [] { engine.speed = std::clamp(std::round((engine.speed - 0.5f) * 10.0f) / 10.0f, 0.5f, 10.0f); }},
+		{"faster", "World", "Faster", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) + 1, 1, 10); }},
+		{"slower", "World", "Slower", [] { engine.speed = (float)std::clamp((int)std::lround(engine.speed) - 1, 1, 10); }},
 		{"zoomin", "View", "Zoom in", [] { engine.zoomStep(1); }},
 		{"zoomout", "View", "Zoom out", [] { engine.zoomStep(-1); }},
 		{"actualsize", "View", "Actual size", [] { engine.setZoom(1.0f); }},
@@ -2707,7 +2686,7 @@ static void DrawPreferences() {
 	bool words = shownTab == "Words";
 	static bool wasWords = false;
 	// (no narrower than its row of tabs)
-	static const char* const tabNames[] = {"Display", "Creatures", "Words", "World", "Status Bar", "Keys", "Updates"};
+	static const char* const tabNames[] = {"Display", "Sound", "Creatures", "Words", "World", "Status Bar", "Keys", "Updates"};
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tabsW = st.WindowPadding.x * 2;
 	for (const char* n : tabNames)
@@ -2862,6 +2841,64 @@ static void DrawPreferences() {
 			}
 			ImGui::EndTabItem();
 		}
+		if (tab("Sound")) {
+			// each kind of sound: on or off (as File > Sound) and how loud
+			struct Row {
+				const char* name;
+				const char* flag;
+				const char* level;
+				const char* tip;
+			};
+			static const Row rows[] = {
+				{"Ambient music", "ambient-music", "volume-music", "The world's music"},
+				{"World sounds", "world-sounds", "volume-world", "Machines, objects, creatures' noises: every sound but music and speech"},
+				{"Bibble", "bibble", "volume-bibble", "Creatures' speech"},
+			};
+			// (a drag sets the level at once and saves it when let go:
+			// settings.txt is written once, not every frame)
+			static int levels[3];
+			if (!ImGui::IsAnyItemActive())
+				for (int i = 0; i < 3; i++)
+					levels[i] = readVolume(rows[i].level);
+			if (ImGui::BeginTable("sound", 2, ImGuiTableFlags_SizingFixedFit)) {
+				for (int i = 0; i < 3; i++) {
+					const Row& row = rows[i];
+					ImGui::TableNextRow();
+					ImGui::TableNextColumn();
+					const std::string key = row.flag;
+					bool on = key == "ambient-music" ? !engine.musicmanager->isMuted()
+							: key == "world-sounds"  ? !soundmanager.isMuted()
+													 : !soundmanager.areVoicesMutedByPlayer();
+					if (ImGui::Checkbox(row.name, &on)) {
+						if (key == "ambient-music") {
+							engine.musicmanager->setMuted(!on);
+							engine.musicmanager->setMIDIMuted(!on);
+						} else if (key == "world-sounds") {
+							soundmanager.setMuted(!on);
+						} else {
+							soundmanager.setVoicesMutedByPlayer(!on);
+						}
+						writeFlag(row.flag, on);
+					}
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("%s", row.tip);
+					ImGui::TableNextColumn();
+					ImGui::BeginDisabled(!on);
+					ImGui::SetNextItemWidth(200);
+					if (ImGui::SliderInt(fmt::format("##{}", row.level).c_str(), &levels[i], 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp)) {
+						engine.musicmanager->setPlayerVolume(levels[0] / 100.0f);
+						soundmanager.setPlayerVolumes(levels[1] / 100.0f, levels[2] / 100.0f);
+					}
+					if (ImGui::IsItemDeactivatedAfterEdit())
+						writePlayerSetting(row.level, std::to_string(levels[i]));
+					ImGui::EndDisabled();
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("How loud, from silent to full (also on or off under File > Sound)");
+				}
+				ImGui::EndTable();
+			}
+			ImGui::EndTabItem();
+		}
 		if (tab("Creatures")) {
 			ImGui::SeparatorText("Bubbles");
 			bool bubbles = speechBubblesShown();
@@ -2996,26 +3033,41 @@ static void DrawPreferences() {
 			ImGui::SeparatorText("Names for new creatures");
 			if (world.history) {
 				static std::filesystem::path forWorld;
-				static char pattern[128], female[1024], male[1024];
+				// (the name lists grow as long as the player likes: Bunni,
+				// playtesting, 2026-12-18, pasting a long list)
+				static char pattern[128];
+				static std::string female, male;
 				static int order = 0;
-				auto toBuf = [](char* buf, size_t n, std::string v) {
+				auto toBuf = [](std::string v) {
 					std::replace(v.begin(), v.end(), ',', '\n');
 					for (size_t i = 0; i + 1 < v.size(); i++) // (", " between names)
 						if (v[i] == '\n' && v[i + 1] == ' ')
 							v.erase(i + 1, 1);
-					std::snprintf(buf, n, "%s", v.c_str());
+					return v;
+				};
+				auto lines = [](const char* id, std::string& text) {
+					auto grow = [](ImGuiInputTextCallbackData* d) {
+						if (d->EventFlag == ImGuiInputTextFlags_CallbackResize) {
+							auto* str = (std::string*)d->UserData;
+							str->resize(d->BufTextLen);
+							d->Buf = str->data();
+						}
+						return 0;
+					};
+					ImGui::InputTextMultiline(id, text.data(), text.capacity() + 1, ImVec2(170, ImGui::GetTextLineHeight() * 5), ImGuiInputTextFlags_CallbackResize, grow, &text);
 				};
 				if (forWorld != engine.currentworlddir) {
 					forWorld = engine.currentworlddir;
 					std::snprintf(pattern, sizeof(pattern), "%s", readPlayerSetting("name-pattern").c_str());
-					toBuf(female, sizeof(female), readPlayerSetting("names-female"));
-					toBuf(male, sizeof(male), readPlayerSetting("names-male"));
+					female = toBuf(readPlayerSetting("names-female"));
+					male = toBuf(readPlayerSetting("names-male"));
 					order = readPlayerSetting("names-order") == "in order" ? 1 : 0;
 				}
-				auto listSetting = [](const char* buf) {
+				auto listSetting = [](const std::string& text) {
 					std::string v;
-					for (const char* c = buf; *c; c++)
-						v += *c == '\n' ? ',' : *c;
+					for (char c : text)
+						if (c != '\r') // (pasted from Windows)
+							v += c == '\n' ? ',' : c;
 					return v;
 				};
 				static const std::pair<const char*, const char*> presets[] = {
@@ -3048,14 +3100,14 @@ static void DrawPreferences() {
 					ImGui::TextDisabled("Your names, one per line (or separated by commas):");
 					ImGui::BeginGroup();
 					ImGui::TextUnformatted("Female");
-					ImGui::InputTextMultiline("##namesf", female, sizeof(female), ImVec2(170, ImGui::GetTextLineHeight() * 5));
+					lines("##namesf", female);
 					if (ImGui::IsItemDeactivatedAfterEdit())
 						writePlayerSetting("names-female", listSetting(female));
 					ImGui::EndGroup();
 					ImGui::SameLine(0, 12);
 					ImGui::BeginGroup();
 					ImGui::TextUnformatted("Male");
-					ImGui::InputTextMultiline("##namesm", male, sizeof(male), ImVec2(170, ImGui::GetTextLineHeight() * 5));
+					lines("##namesm", male);
 					if (ImGui::IsItemDeactivatedAfterEdit())
 						writePlayerSetting("names-male", listSetting(male));
 					ImGui::EndGroup();
@@ -3365,7 +3417,7 @@ static void DrawPreferences() {
 		if (ImGui::Button("Use for new worlds"))
 			keepSettingsForNewWorlds();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("New worlds start with this world's preferences and keys,\nunless you choose others when you make one.\nA world made from a base world brings its own.");
+			ImGuiUtils::SetTooltip("Sets current preferences and keys as default for every new world.\nBase world preferences are not changed.");
 		// copy them to another world, or every other (Caitlin, playtesting,
 		// 2026-12-13; owner: "sounds good")
 		ImGui::SameLine();
@@ -3433,12 +3485,12 @@ static void DrawPreferences() {
 		if (ImGui::Button("Save to a file..."))
 			AskSavePreferencesFile();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Saves these preferences, keys included, as a file you can keep anywhere,\nto load into any world, or to start a new world with.");
+			ImGuiUtils::SetTooltip("Saves current preferences and keys to a .txt file\nfor loading into any Zeetures world.");
 		ImGui::SameLine();
 		if (ImGui::Button("Load from a file..."))
 			AskLoadPreferencesFile();
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip("Gives this world the preferences saved in a file, keys included.\nIt asks first; the world is then saved and opens again with them.");
+			ImGuiUtils::SetTooltip("Replaces current preferences and keys using a pre-saved .txt file.");
 		if (!s_prefsFileNote.empty()) {
 			ImGui::SameLine();
 			ImGui::TextDisabled("%s", s_prefsFileNote.c_str());

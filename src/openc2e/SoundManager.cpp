@@ -1,4 +1,5 @@
 #include "SoundManager.h"
+#include <algorithm>
 #include <filesystem>
 #include <cstring>
 #include <fstream>
@@ -43,6 +44,12 @@ bool SoundManager::isMuted() {
 
 void SoundManager::setMuted(bool muted) {
 	sound_effects_muted = muted;
+	updateVolumes();
+}
+
+void SoundManager::setPlayerVolumes(float world, float voice) {
+	player_world_volume = std::clamp(world, 0.0f, 1.0f);
+	player_voice_volume = std::clamp(voice, 0.0f, 1.0f);
 	updateVolumes();
 }
 
@@ -108,6 +115,7 @@ void SoundManager::updateVolume(SoundData& s) {
 	// creature speech has its own switch; muting the world's sounds leaves
 	// it alone, and the reverse
 	float volume = (s.is_creature_voice ? voices_muted : sound_effects_muted) ? 0 : sound_effects_volume;
+	volume *= s.is_creature_voice ? player_voice_volume : player_world_volume;
 
 	if (s.is_creature_voice && areCreatureVoicesMuted()) {
 		volume = 0;

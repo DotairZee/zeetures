@@ -105,7 +105,7 @@ class Engine {
 	bool done;
 	bool dorendering, fastticks, refreshdisplay;
 	// game speed (owner, 2026-11-13: fast forward up to 10x; 2026-11-14:
-	// on the toolbar, in steps of 0.5 or typed, 0.5 to 10): world ticks run
+	// on the toolbar; 2026-12-18: a list of 1x to 10x, whole steps): world ticks run
 	// this many times as often; 1 is the game's own pace
 	float speed = 1.0f;
 	float measuredSpeed = 1.0f; // the pace the world actually reached lately (a busy world may not keep up)

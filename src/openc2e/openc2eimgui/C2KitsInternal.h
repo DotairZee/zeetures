@@ -114,6 +114,9 @@ const KitGeneNote* KitNoteFor(gene* g);
 // Temperatures: Celsius or Fahrenheit (click a temperature to switch; kept
 // in kits.ini)
 bool KitFahrenheit();
+// ages as hours and minutes of play rather than the world's days and parts
+bool KitAgeInHours();
+void KitToggleAgeInHours();
 void KitToggleFahrenheit();
 
 // Applet Data files of one kind in a subfolder ("Medicine", ".cob")

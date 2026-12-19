@@ -33,6 +33,11 @@ class SoundManager {
 	// world's other sounds (isMuted/setMuted)
 	bool areVoicesMutedByPlayer() const { return voices_muted; }
 	void setVoicesMutedByPlayer(bool muted);
+	// the player's own levels (Preferences > Sound), 0-1, on top of the
+	// world's (CAOS) volume: world sounds and creature speech apart
+	float playerWorldVolume() const { return player_world_volume; }
+	float playerVoiceVolume() const { return player_voice_volume; }
+	void setPlayerVolumes(float world, float voice);
 	// a sound's volume and pan as last set (Help > Sound Report)
 	bool levelsOf(Sound s, float& volume, float& pan);
 
@@ -72,6 +77,8 @@ class SoundManager {
 	bool sound_effects_muted = false;
 	bool voices_muted = false;
 	float sound_effects_volume = 1.0;
+	float player_world_volume = 1.0;
+	float player_voice_volume = 1.0;
 
 	float viewpoint_center_x;
 	float viewpoint_center_y;

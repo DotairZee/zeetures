@@ -40,6 +40,10 @@ class MusicManager {
 	float getVolume();
 	void setVolume(float volume);
 	float getMIDIVolume();
+	// the player's own music level (Preferences > Sound), 0-1, on top of the
+	// world's (CAOS) volume
+	float playerVolume() const { return player_volume; }
+	void setPlayerVolume(float volume);
 	void midi_set_volume(float volume);
 	bool isMuted();
 	void setMuted(bool muted);
@@ -66,6 +70,7 @@ class MusicManager {
 	bool music_muted = false;
 	float music_volume = 1.0;
 	float midi_volume = 1.0;
+	float player_volume = 1.0;
 
 	AudioChannel creatures1_channel;
 	uint32_t creatures1_ticks_until_next_sound;
