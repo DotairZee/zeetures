@@ -40,6 +40,9 @@ const std::vector<Locus>& loci() {
 			"Reddened colours.", "colour"},
 		{"xanthic", "Xanthic", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"Golden-yellow colours.", "colour"},
+		// (owner, 2026-12-19: look B of the mock-ups, slate)
+		{"axanthic", "Axanthic", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"No yellow or red: slate greys and blues, as in axanthic reptiles and axolotls. Hides reddened and golden colours.", "colour"},
 		{"piebald", "Piebald", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"White patches: some parts of the body are white, set from birth.", "colour"},
 		{"speckled", "Speckled", nullptr, DOMINANT, 0.00025f, 0.008f,
@@ -321,6 +324,8 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 			Achievements::noteItem("morph_collector", l.key, moniker);
 	if (strength(moniker, "albino") > 0)
 		Achievements::note("albino_hatched", moniker);
+	else if (strength(moniker, "axanthic") > 0)
+		Achievements::note("axanthic_hatched", moniker);
 	if (Morphs::printStrength(moniker) >= 0.75f && strength(moniker, "albino") == 0)
 		Achievements::note("full_print", moniker);
 	// a recessive morph from two parents who do not show it: both carried it
@@ -531,6 +536,10 @@ PartLook lookFor(Agent* creature, char part) {
 		tinge(196, 58, 36, 0.5f * k);
 	if (float k = strength(mon, "xanthic"); k > 0)
 		tinge(240, 196, 40, 0.5f * k);
+	// (after the red and gold, so it takes them away: every colour greyed,
+	// then a slate blue over it; dusky or melanistic first makes it darker)
+	if (strength(mon, "axanthic") > 0)
+		mute(1.0f, 0.0f), tinge(78, 100, 138, 0.45f);
 	if (strength(mon, "piebald") > 0 && piebaldParts(mon).find(part) != std::string::npos)
 		mute(1.0f, 0.66f), tinge(255, 250, 240, 0.15f);
 	// the jaguar print (owner, 2026-12-18), never on the face: the head and
