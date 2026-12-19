@@ -1524,7 +1524,7 @@ void c_MATE(caosVM* vm) {
 	THROW_IFNOT(a);
 	// the partner: _IT_, or else the creature that sent the message (a
 	// grendel's or ettin's kiss reaches its partner as message 200, run
-	// while the partner attends to whatever it was looking at: four in five
+	// while the partner attends to whatever it was looking at: three in four
 	// of grendels' kisses came to nothing, 2026-12-19). With no creature
 	// in either, nothing (BunchaStuff's "Sex it up" sends every norn the
 	// kiss message, whatever it is looking at).
