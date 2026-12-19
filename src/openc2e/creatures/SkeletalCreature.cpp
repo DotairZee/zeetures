@@ -215,6 +215,61 @@ creatureAppearanceGene* SkeletalCreature::appearanceGeneForPart(char x) {
 	return 0;
 }
 
+// A fish's tail drawn as the legs, as the MerNorn pack (Wafuru) draws its
+// youths and adults: in each side view one shin picture (d or g) holds the
+// tail and the other is empty, the leg on the far side having none.
+// Ordinary legs draw both shins in every view.
+static bool tailInLegs(const std::shared_ptr<creaturesImage>& l, const std::shared_ptr<creaturesImage>& r) {
+	if (!l || !r)
+		return false;
+	auto empty = [](const std::shared_ptr<creaturesImage>& im, unsigned int f) {
+		if (f >= im->numframes())
+			return false;
+		const Image& p = im->getImageForFrame(f);
+		if (p.format != if_rgb565 && p.format != if_rgb555)
+			return false;
+		const uint8_t* d = p.data.data();
+		for (size_t k = 0, n = (size_t)p.width * p.height * 2; k < n; k++)
+			if (d[k])
+				return false;
+		return true;
+	};
+	int oneSided = 0;
+	for (unsigned int f = 0; f < 8; f++)
+		oneSided += empty(l, f) != empty(r, f);
+	return oneSided >= 6;
+}
+
+// whether a breed's leg pictures at an age draw that tail (its shins, the
+// female's or else the male's, as partSetSize finds them)
+static bool legSetIsTail(int species, bool female, int age, int breed) {
+	static std::map<std::tuple<int, bool, int, int>, bool> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
+	auto key = std::make_tuple(species, female, age, breed);
+	if (auto it = cache.find(key); it != cache.end())
+		return it->second;
+	bool tail = false;
+	for (bool f : {female, false}) {
+		auto shin = [&](char part) {
+			std::string name(1, part);
+			name += (char)('0' + species + (f ? 4 : 0));
+			name += (char)('0' + age);
+			name += breedSlotName(breed);
+			return world.gallery->getImage(name, true);
+		};
+		auto l = shin('d'), r = shin('g');
+		if (l && r) {
+			tail = tailInLegs(l, r);
+			break;
+		}
+		if (!f)
+			break;
+	}
+	return cache[key] = tail;
+}
+
 
 // Life-stage scaling for breeds drawn at one age only (owner, 2026-11-10).
 // The engine picks a creature's sprites by life stage, falling back to the
@@ -563,6 +618,20 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 		for (int a = 4; a > foundstage && adult < 0; a--)
 			if (bodySetSize(species, female, a, breed) > 0)
 				adult = a;
+		// The legs against the breed's own grown-up legs: where those draw a
+		// fish's tail (the MerNorns' youths and adults), against its oldest
+		// young legs above the one shown, or else left as drawn. Measured
+		// against the tail, a MerNorn baby's and child's legs (drawn the
+		// size of C2's own norn's) came out 1.4 times as big (owner,
+		// 2026-12-19: "way too big", a baby by the incubator).
+		int legsAdult = adult;
+		if (adult >= 0 && legSetIsTail(species, female, adult, breed)) {
+			legsAdult = -1;
+			for (int a = adult - 1; a > foundstage && legsAdult < 0; a--)
+				if (partSetSize('c', species, female, a, breed) > 0 && !legSetIsTail(species, female, a, breed))
+					legsAdult = a;
+		}
+		auto isLeg = [](char c) { return c >= 'c' && c <= 'h'; };
 		if (adult >= 0) {
 			static const char parts[] = "abcdefghijklmn";
 			int n = 0;
@@ -592,14 +661,17 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 				}
 			};
 			for (const char* p = parts; *p; p++) {
-				float young = partSetSize(*p, species, female, foundstage, breed), grown = partSetSize(*p, species, female, adult, breed);
-				float ryoung = referencePartSize(*p, g, foundstage), rgrown = referencePartSize(*p, g, adult);
+				const int grownAge = isLeg(*p) ? legsAdult : adult; // (a partner is a leg too)
+				if (grownAge < 0)
+					continue;
+				float young = partSetSize(*p, species, female, foundstage, breed), grown = partSetSize(*p, species, female, grownAge, breed);
+				float ryoung = referencePartSize(*p, g, foundstage), rgrown = referencePartSize(*p, g, grownAge);
 				if (young <= 0 || grown <= 0 || ryoung <= 0 || rgrown <= 0)
 					continue;
 				static const bool unpaired = devenv("OPENC2E_PROPORTION_UNPAIRED") != nullptr; // (each part alone, as before: to compare)
 				if (char q = unpaired ? '\0' : partner(*p)) {
-					float qyoung = partSetSize(q, species, female, foundstage, breed), qgrown = partSetSize(q, species, female, adult, breed);
-					float qryoung = referencePartSize(q, g, foundstage), qrgrown = referencePartSize(q, g, adult);
+					float qyoung = partSetSize(q, species, female, foundstage, breed), qgrown = partSetSize(q, species, female, grownAge, breed);
+					float qryoung = referencePartSize(q, g, foundstage), qrgrown = referencePartSize(q, g, grownAge);
 					if (qyoung > 0 && qgrown > 0 && qryoung > 0 && qrgrown > 0) {
 						young += qyoung;
 						grown += qgrown;
@@ -622,8 +694,9 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 			if (n < 4)
 				fit.clear();
 			else {
-				fmt::print("* PROPORTIONS species {} {} breed {} age {} (against its age {}):{}\n", species, female ? "female" : "male",
-					breedSlotName(breed), foundstage, adult, shown);
+				fmt::print("* PROPORTIONS species {} {} breed {} age {} (against its age {}{}):{}\n", species, female ? "female" : "male",
+					breedSlotName(breed), foundstage, adult,
+					legsAdult == adult ? std::string() : legsAdult < 0 ? std::string("; its legs a tail there, left as drawn") : fmt::format("; its legs a tail there, against its age {}", legsAdult), shown);
 			}
 		}
 		it = cache.emplace(key, std::move(fit)).first;
@@ -710,31 +783,10 @@ void SkeletalCreature::skeletonInit() {
 			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
 	}
 
-	// A fish's tail drawn as the legs, as the MerNorn pack (Wafuru) draws
-	// its youths and adults: in each side view one shin picture (d or g)
-	// holds the tail and the other is empty, the leg on the far side having
-	// none. Ordinary legs draw both shins in every view. Read from the
-	// pictures the genes give it, whatever breed it is, so a crossbreed
-	// with the tail has it too; not from land legs (kept as read before).
+	// A fish's tail drawn as the legs (tailInLegs): read from the pictures
+	// the genes give it, whatever breed it is, so a crossbreed with the
+	// tail has it too; not from land legs (kept as read before).
 	std::shared_ptr<creaturesImage> shinLeft, shinRight;
-	auto tailInLegs = [](const std::shared_ptr<creaturesImage>& l, const std::shared_ptr<creaturesImage>& r) {
-		auto empty = [](const std::shared_ptr<creaturesImage>& im, unsigned int f) {
-			if (f >= im->numframes())
-				return false;
-			const Image& p = im->getImageForFrame(f);
-			if (p.format != if_rgb565 && p.format != if_rgb555)
-				return false;
-			const uint8_t* d = p.data.data();
-			for (size_t k = 0, n = (size_t)p.width * p.height * 2; k < n; k++)
-				if (d[k])
-					return false;
-			return true;
-		};
-		int oneSided = 0;
-		for (unsigned int f = 0; f < 8; f++)
-			oneSided += empty(l, f) != empty(r, f);
-		return oneSided >= 6;
-	};
 
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
