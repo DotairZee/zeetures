@@ -200,6 +200,11 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	// fall or stand itself on a floor while it is held (MOVS reads 4).
 	// Caitlin, playtesting, 2026-12-11.
 	bool movsheld : 1;
+	// (who set FRZN 1 or MOVS 4 on it, when another agent's script did; a
+	// creature whose holder is gone is let go: SkeletalCreature::checkHeld)
+	AgentRef heldBy;
+	bool heldByOther = false;
+	void noteHolder(Agent* by, bool held);
 	bool visible : 1;
 	bool displaycore : 1;
 	bool outofroomsystem = false; // physics found it outside the room map (see markOutOfRoomSystem)
@@ -240,6 +245,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool falling : 1; // TODO: icky hack, possibly
 	bool moved_last_tick : 1; // TODO: icky hack
+	unsigned char wedgedStops = 0; // C2: physics stops in a row with its box across a wall (see physicsTickC2)
 	std::weak_ptr<class Room> roomcache[5];
 
 	float range = 0;
@@ -334,6 +340,9 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool validInRoomSystem();
 	bool validInRoomSystem(Point p, float w, float h, int testperm);
+	bool c2FreeBelow(int px = 2); // C2: nothing under the box for px (a test only)
+	bool c2BoxAcrossWall(); // C2: a wall runs through the box (a test only)
+	void c2StoppedInTheAir(bool landed);
 
 	virtual void tick();
 	virtual void kill();

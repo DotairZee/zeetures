@@ -2379,9 +2379,50 @@ void SkeletalCreature::watchWalk(const char* when) {
 		downfoot_left ? "L" : "R", x + attachmentX(fp, 1), y + attachmentY(fp, 1), attachmentY(11, 1), attachmentY(12, 1), walledCount, x + partx[0] + adjustx + att[0].attachments[pose[0]][0]);
 }
 
+// C2: a creature a script holds (FRZN 1 or MOVS 4: heldByScript) stays
+// exactly where the script puts it, so one whose script stopped before it let
+// go hung there for good: a norn frozen or held in the sky never came down
+// (2026-12-18, a player's picture of a norn at the top of the sky over the
+// east sea; a norn set FRZN 1 or MOVS 4 at the top of the world hung there,
+// still changing poses, for as long as the test ran). It is let go, and
+// falls, when the agent whose script took hold of it is gone (a Puffer Fish
+// or a Flying Saucer removed or killed while holding it), or when no script
+// has moved it (MVTO, MVBY, MCRT) for 1,500 ticks (about two and a half
+// minutes) while there is nothing under it. (Its own poses still shift its
+// box a little, so where it is says nothing.) The Flying Saucer and the Puffer Fish move what
+// they hold, and let go well within that. OPENC2E_OLD_HELD=1 keeps the old
+// way (to compare).
+void SkeletalCreature::checkHeld() {
+	static const bool old = devenv("OPENC2E_OLD_HELD") != nullptr;
+	if (!heldByScript()) {
+		heldStillTicks = 0;
+		return;
+	}
+	const char* why = nullptr;
+	if (heldByOther && !heldBy)
+		why = "the agent holding it is gone";
+	else if (lastScriptMoveTick + 1 >= world.tickcount)
+		heldStillTicks = 0; // (moved by a script: MVTO, MVBY, MCRT)
+	else if (++heldStillTicks >= 1500 && c2FreeBelow(2))
+		why = "held in the air, unmoved by any script, for 1,500 ticks";
+	if (!why || old)
+		return;
+	fmt::print("* {} let go at ({:.0f}, {:.0f}): {} (FRZN {}, MOVS {})\n", identify(), x, y, why, frozen ? 1 : 0, movsheld ? 4 : 0);
+	frozen = false;
+	movsheld = false;
+	noteHolder(nullptr, false);
+	heldStillTicks = 0;
+	velx = 0;
+	vely = 0;
+	falling = true;
+	scriptMoved(); // (its feet find their room afresh)
+}
+
 void SkeletalCreature::physicsTick() {
 	// TODO: mmh
 
+	if (engine.version == 2)
+		checkHeld();
 	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
 	{

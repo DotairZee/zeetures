@@ -606,3 +606,18 @@ replace doif rtyp ne 2
 scrp 2 3 16 9
 find stim shou 30 255 0 0 22 50 38 50 0 0 0 0
 replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi
+
+* The spider by the treehouse web (2 19 9; owner, 2026-12-18, a player's
+* report: "the spider moves horizontally across the screen on its own at
+* times", and a picture of it stuck on a pillar by the Incubator). When its
+* web (2 3 19) catches a critter, the spider's message script walks it down
+* to the catch and back up by speeds (VELX, VELY) it sets and clears on each
+* leg. The spider can be activated (ATTR 4), and its activate script cut the
+* walk short with a speed still set: with no physics and no collisions it
+* then slid on across the world for good, and the next catch walked it all
+* the way back. The walk is now LOCKed, as the C2 CAOS guide has it for a
+* script that must not be interrupted. (spider-home.cos sets a spider found
+* away from home back on its web at load.)
+scrp 2 19 9 256
+find base 9 anim [012R] setv vely 2 loop
+replace lock base 9 anim [012R] setv vely 2 loop

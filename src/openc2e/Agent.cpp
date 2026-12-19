@@ -819,6 +819,86 @@ bool Agent::validInRoomSystem(Point p, float w, float h, int testperm) {
 	return true;
 }
 
+// (FRZN 1 or MOVS 4 set by a script: which agent's, if not this one's own)
+void Agent::noteHolder(Agent* by, bool held) {
+	if (held && by && by != this) {
+		heldBy = AgentRef(by);
+		heldByOther = true;
+	} else if (!held) {
+		heldBy = AgentRef();
+		heldByOther = false;
+	}
+}
+
+// C2: whether this object's box could move down px with nothing in the way
+// (a floor, a floor line crossed from above, a doorway it does not fit
+// through, the rock): only a test, it moves nothing. An object resting on
+// something answers false; one stopped in the open air, true.
+bool Agent::c2FreeBelow(int px) {
+	if (!world.map)
+		return false;
+	struct TestOnly {
+		bool was = s_nudging;
+		TestOnly() { s_nudging = true; }
+		~TestOnly() { s_nudging = was; }
+	} testOnly;
+	MetaRoom* m = world.map->metaRoomAt(x, y);
+	if (!m)
+		return false;
+	// (lying on a floor line: the search below starts on the line and does
+	// not always see it)
+	{
+		float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
+		if (std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1); r && r->floorpoints.size() && std::fabs(r->floorYatX(cx) - bottom) <= (float)px + 1.0f)
+			return false;
+	}
+	int keepdir = lastcollidedirection;
+	int dx = 0, dy = px;
+	Point deltapt(0, 0);
+	double delta = 1000000000;
+	bool collided = false;
+	for (unsigned int i = 0; i < 4 && !collided; i++)
+		findCollisionInDirection(i, m, boundingBoxPoint(i), dx, dy, deltapt, delta, collided, true);
+	lastcollidedirection = keepdir;
+	return !collided;
+}
+
+// C2: whether a wall, floor or closed doorway runs through this object's
+// box: the line from the middle of its top to the middle of its bottom, or
+// from the middle of its left side to the middle of its right, meets one (a
+// test only). validInRoomSystem's lines between neighbouring side middles
+// miss a small box held across a floor by its top alone.
+bool Agent::c2BoxAcrossWall() {
+	if (!world.map)
+		return false;
+	struct TestOnly {
+		bool was = s_nudging;
+		TestOnly() { s_nudging = true; }
+		~TestOnly() { s_nudging = was; }
+	} testOnly;
+	MetaRoom* m = world.map->metaRoomAt(x, y);
+	if (!m)
+		return false;
+	int keepdir = lastcollidedirection;
+	bool collided = false;
+	for (unsigned int i = 0; i < 2 && !collided; i++) {
+		// (1 px in from each edge: a box resting on a floor touches it)
+		Point src = boundingBoxPoint(i == 0 ? 2 : 0), dest = boundingBoxPoint(i == 0 ? 3 : 1);
+		if (i == 0)
+			src.y += 1, dest.y -= 1;
+		else
+			src.x += 1, dest.x -= 1;
+		int dx = (int)dest.x - (int)src.x, dy = (int)dest.y - (int)src.y;
+		if (dx <= 0 && dy <= 0)
+			continue;
+		Point deltapt(0, 0);
+		double delta = 1000000000;
+		findCollisionInDirection(i == 0 ? 3 : 1, m, src, dx, dy, deltapt, delta, collided, true);
+	}
+	lastcollidedirection = keepdir;
+	return collided;
+}
+
 void Agent::physicsTick() {
 	if (engine.version == 1)
 		return; // C1 has no physics, and different attributes.
@@ -1378,6 +1458,84 @@ void Agent::fallingPassC2(bool addGravity) {
 		dragStepC2(r->type == 2);
 }
 
+// C2: physics has just stopped this object: it did not move for two ticks,
+// or it came down on something too slowly to bounce (landed). Some such
+// stops are no rest at all:
+// - (not landed) one held still against a ceiling or a wall, in the open
+//   air: an object
+//   given its speed while touching a ceiling (no bounce, as it had not moved
+//   the tick before) stopped there for good, under the top of the world or a
+//   room's ceiling, as a C2 object at rest stays where it is until something
+//   moves it. It falls instead (nothing under it: c2FreeBelow), straight
+//   down. (Fruit that hangs on its plant never moved, and is not touched.)
+// - one wedged with its box across a solid wall or floor, trying to move
+//   every tick and stopped every time: an ant queen (2 17 3) hovered for
+//   good with its top in the ground of the room above (2026-12-18, (5554,
+//   620), across rooms 11 and 15 of Eden: its top in room 11 held it up,
+//   and its timer moved it 3 px back and forth there). After three stops in
+//   a row with its box across a wall (moving between them or not) it is
+//   set inside the room its middle is in (or, if it does not fit there, at
+//   the nearest place it fits).
+// OPENC2E_OLD_MIDAIR_STOP=1 keeps the old stops (to compare);
+// OPENC2E_WATCH_MIDAIR=1 prints each case.
+void Agent::c2StoppedInTheAir(bool landed) {
+	static const bool old = devenv("OPENC2E_OLD_MIDAIR_STOP") != nullptr;
+	static const bool watch = devenv("OPENC2E_WATCH_MIDAIR") != nullptr;
+	if (engine.version != 2 || !world.map || carriedby || invehicle || outofroomsystem)
+		return;
+	if (!landed && sufferphysics() && accg > 0 && c2FreeBelow(2)) {
+		if (watch)
+			fmt::print("* MIDAIR t{} {} stopped at ({:.0f}, {:.0f}) with nothing under it{}\n", world.tickcount, identify(), x, y, old ? "" : ": falls");
+		if (!old) {
+			falling = true;
+			velx = 0;
+			vely = 0;
+		}
+		wedgedStops = 0;
+		return;
+	}
+	if (family == 2 && suffercollisions() && sufferphysics() && (!validInRoomSystem() || c2BoxAcrossWall())) {
+		if (wedgedStops < 255)
+			wedgedStops++;
+		if (wedgedStops >= 3) {
+			// (into the room its middle is in, if it fits there; else to
+			// the nearest place it fits, as for one partly in the rock)
+			float w = getWidth(), h = getHeight(), cx = x + w / 2.0f, nx = x, ny = y;
+			std::shared_ptr<Room> r = world.map->roomAt(cx, y + h / 2.0f);
+			if (r) {
+				float top = r->top.pointAtX(cx).y, bottom = r->bottom.pointAtX(cx).y;
+				if (y < top + 1)
+					ny = top + 1;
+				else if (y + h > bottom - 1)
+					ny = bottom - 1 - h;
+				if (x < (float)r->x_left + 1)
+					nx = (float)r->x_left + 1;
+				else if (x + w > (float)r->x_right - 1)
+					nx = (float)r->x_right - 1 - w;
+			}
+			if (watch)
+				fmt::print("* MIDAIR t{} {} stopped again and again at ({:.0f}, {:.0f}) across a wall{}\n", world.tickcount, identify(), x, y,
+					old ? std::string() : fmt::format(": set at ({:.0f}, {:.0f})", nx, ny));
+			if (!old) {
+				wedgedStops = 0;
+				if (nx != x || ny != y) {
+					float wasx = x, wasy = y;
+					moveTo(nx, ny);
+					if (c2BoxAcrossWall() || !validInRoomSystem()) {
+						moveTo(wasx, wasy);
+						markOutOfRoomSystem();
+					} else {
+						fmt::print("* {} was held across a wall at ({:.0f}, {:.0f}): set inside its room at ({:.0f}, {:.0f})\n", identify(), wasx, wasy, x, y);
+						falling = true;
+					}
+				} else
+					markOutOfRoomSystem();
+			}
+		}
+	} else
+		wedgedStops = 0;
+}
+
 void Agent::physicsTickC2() {
 	if (outofroomsystem && healOutOfRoomSystem())
 		return;
@@ -1419,6 +1577,14 @@ void Agent::physicsTickC2() {
 				size < world.map->getDoorPerm(r, below))
 				falling = true;
 		}
+		// and one at rest against the top of the world with nothing under
+		// it, which no world puts there: thrown or flung up, it stopped
+		// under the map's top edge and stayed (2026-12-18, a player's
+		// picture: a burger high over the east beach) and was saved so
+		// (see c2StoppedInTheAir)
+		if (!falling && accg > 0)
+			if (MetaRoom* m = world.map->metaRoomAt(x + getWidth() / 2.0f, y + getHeight() / 2.0f); m && y <= (float)m->y() + 2.0f && c2FreeBelow(2))
+				falling = true;
 	}
 
 	// C2: an object at rest with part of itself in the rock is set back
@@ -1676,6 +1842,7 @@ void Agent::physicsTickC2() {
 					velx = 0;
 					vely = 0;
 					stopped = true;
+					c2StoppedInTheAir(true); // (landed: on what?)
 				}
 			}
 			queueScript(6, 0, downward);
@@ -1701,6 +1868,7 @@ void Agent::physicsTickC2() {
 				velx = 0;
 				vely = 0;
 				stopped = true;
+				c2StoppedInTheAir(false);
 			}
 			moved_last_tick = false;
 		} else {
@@ -2309,7 +2477,9 @@ void Agent::adjustCarried(float unusedxoffset, float unusedyoffset) {
 			yoffset -= (int)std::ceil(paintedBottom - feet);
 	}
 
-	if (xoffset != 0 || yoffset != 0)
+	// (C2: also when the grip is the carrier's own corner; it was left where
+	// it last was, and stayed there as the carrier moved on)
+	if (xoffset != 0 || yoffset != 0 || engine.version == 2)
 		carrying->moveTo(x + xoffset, y + yoffset, true);
 }
 

@@ -682,6 +682,7 @@ void s_MOVS(caosVM* vm) {
 			vm->targ->vely = 0;
 		}
 		vm->targ->movsheld = held;
+		vm->targ->noteHolder(vm->owner.get(), held || vm->targ->frozen);
 		if (!held)
 			if (auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get()))
 				sc->scriptMoved(); // (its feet find their room afresh)

@@ -1,0 +1,25 @@
+* The treehouse web's spider back home (openc2e Creatures 2 project, our own
+* script; a player's report, 2026-12-18: the spider slid across the screen
+* on its own, and was seen stuck on a pillar by the Incubator). Run by
+* openc2e after the world loads (Additions folder); safe to repeat.
+*
+* The spider (2 19 9) lives at the top of its web (2 3 19), its top-left at
+* 1937, 304, and walks down only while it fetches a catch
+* (script-patches.txt now keeps that walk from being cut short). One found
+* anywhere else at load, or still moving, was left there by an interrupted
+* walk (no script runs on after a load): it is set back at home, still, and
+* its web made ready to catch again.
+enum 2 19 9
+  doif posl ne 1937 or post ne 304 or velx ne 0 or vely ne 0
+    setv velx 0
+    setv vely 0
+    mvto 1937 304
+    base 9
+    pose 0
+    setv actv 0
+    setv var0 1
+  endi
+next
+doif var0 eq 1
+  enum 2 3 19 setv ov00 0 next
+endi

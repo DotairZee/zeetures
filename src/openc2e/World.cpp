@@ -84,6 +84,7 @@
 #include <cassert>
 #include <filesystem>
 #include <fmt/core.h>
+#include <array>
 #include <sstream>
 #include <limits.h> // for MAXINT
 #include <memory>
@@ -611,6 +612,95 @@ void World::tick() {
 				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {} attr {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, a->getAttributes(), line, sprites);
 			}
 		}
+	}
+
+	// developer aid: OPENC2E_TRACK="F G S[;F G S...]" prints, every
+	// OPENC2E_TRACK_EVERY ticks (default 10), each object of those kinds (0:
+	// any): where it is, its speed, attributes, whether it falls, what
+	// carries it or it rides, the rooms at its middle and its bottom with
+	// that room's floor there, and the last script it ran
+	if (static const char* track = devenv("OPENC2E_TRACK"); track && map) {
+		static const int every = devenv("OPENC2E_TRACK_EVERY") ? std::max(1, atoi(devenv("OPENC2E_TRACK_EVERY"))) : 10;
+		static std::vector<std::array<int, 3>> kinds = [] {
+			std::vector<std::array<int, 3>> v;
+			std::stringstream ss(devenv("OPENC2E_TRACK"));
+			std::string item;
+			while (std::getline(ss, item, ';')) {
+				std::array<int, 3> k{};
+				if (sscanf(item.c_str(), "%d %d %d", &k[0], &k[1], &k[2]) == 3)
+					v.push_back(k);
+			}
+			return v;
+		}();
+		if (tickcount % every == 0)
+			for (auto& a : agents) {
+				if (!a || a->isDying())
+					continue;
+				bool match = false;
+				for (auto& k : kinds)
+					if ((!k[0] || k[0] == a->family) && (!k[1] || k[1] == a->genus) && (!k[2] || k[2] == (int)a->species))
+						match = true;
+				// (OPENC2E_TRACK_MARKED: only those a script marked with OV97)
+				static const bool markedOnly = devenv("OPENC2E_TRACK_MARKED") != nullptr;
+				if (!match || (markedOnly && !(a->var[97].hasInt() && a->var[97].getInt() != 0)))
+					continue;
+				float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+				auto mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
+				auto at = map->roomAt(cx, bottom - 1);
+				fmt::print("* TRACK t{} {} {} {} unid {} at ({:.0f},{:.0f}) {}x{} vel {:.1f},{:.1f} attr {} falling {} {}{} mid room {} bottom room {} floor {:.0f} script {} out {}\n",
+					tickcount, (int)a->family, (int)a->genus, a->species, a->getUNID(), a->x, a->y, a->getWidth(), a->getHeight(), (float)a->velx, (float)a->vely, a->getAttributes(),
+					(int)a->falling, a->carriedby ? fmt::format("carried by {} {} {} ", (int)a->carriedby->family, (int)a->carriedby->genus, a->carriedby->species) : std::string(),
+					a->invehicle ? fmt::format("riding {} {} {} ", (int)a->invehicle->family, (int)a->invehicle->genus, a->invehicle->species) : std::string(),
+					mid ? (int)mid->id : -1, at ? (int)at->id : -1, at ? at->floorYatX(cx) : -1.0f, a->getLastScript(), (int)a->outofroomsystem);
+			}
+	}
+
+	// developer aid: OPENC2E_WATCH_STUCK=N lists, every N ticks, what hangs
+	// where nothing holds it: creatures (not carried or riding) whose feet
+	// are in no room or more than 20 px over the floor under them, and
+	// objects that fall (physics) resting with nothing under them (as
+	// physics sees it: Agent::c2FreeBelow; most are fruit hanging on its
+	// plant, put there by the plant) or with their middle in no room, with
+	// how long each has been so
+	if (static const int stuckEvery = devenv("OPENC2E_WATCH_STUCK") ? atoi(devenv("OPENC2E_WATCH_STUCK")) : 0; stuckEvery > 0 && map && tickcount % stuckEvery == 0) {
+		static std::map<int, std::pair<unsigned int, std::pair<float, float>>> since; // unid: first seen, where
+		std::set<int> seen;
+		for (auto& a : agents) {
+			if (!a || a->isDying() || a->carriedby || a->invehicle)
+				continue;
+			const bool creature = a->family == 4;
+			if (!creature && !(a->family == 2 && a->sufferphysics()))
+				continue;
+			float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+			if (MetaRoom* m = map->metaRoomAt(a->x, a->y); m && m->wraparound() && cx >= m->x() + (int)m->width())
+				cx -= m->width();
+			auto at = map->roomAt(cx, bottom - 1);
+			auto mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
+			std::string why;
+			if (!at && !mid)
+				why = "in no room";
+			else if (at) {
+				float line = at->floorpoints.size() ? at->floorYatX(cx) : 1e9f;
+				float edge = at->bottom.pointAtX(cx).y;
+				float under = std::min(line >= bottom - 1 ? line : 1e9f, edge);
+				if (creature) {
+					if (!a->falling && under - bottom > 20 && under < 1e8f)
+						why = fmt::format("{:.0f} px over room {}'s floor", under - bottom, at->id);
+				} else if (!a->falling && a->accg > 0 && a->c2FreeBelow(2))
+					why = fmt::format("resting on nothing in room {}", at->id);
+			}
+			if (why.empty())
+				continue;
+			int id = a->getUNID();
+			seen.insert(id);
+			auto it = since.find(id);
+			if (it == since.end() || std::hypot(it->second.second.first - a->x, it->second.second.second - a->y) > 4)
+				it = since.insert_or_assign(id, std::make_pair(tickcount, std::make_pair(a->x, a->y))).first;
+			fmt::print("* STUCK t{} {} {} {} unid {} at ({:.0f},{:.0f}) {}x{} vel {:.1f},{:.1f} attr {} falling {} {} for {} ticks script {}\n", tickcount, (int)a->family, (int)a->genus,
+				a->species, id, a->x, a->y, a->getWidth(), a->getHeight(), (float)a->velx, (float)a->vely, a->getAttributes(), (int)a->falling, why, tickcount - it->second.first, a->getLastScript());
+		}
+		for (auto it = since.begin(); it != since.end();)
+			it = seen.count(it->first) ? std::next(it) : since.erase(it);
 	}
 
 	// C2: free objects that have left the room system (fallen out of the
@@ -1295,38 +1385,11 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	// jumps)
 	const float glide = 1.0f - engine.tickFraction();
 	const bool smooth = SkeletalCreature::smoothMovement();
-	auto glideOffset = [&](renderable* r, int& gx, int& gy) {
+	// how far back an agent is drawn as a whole: a creature a script carries
+	// along, a vehicle and what rides in it
+	auto ownGlide = [&](Agent* a, int& gx, int& gy) {
 		gx = gy = 0;
-		auto* p = dynamic_cast<CompoundPart*>(r);
-		if (!p)
-			return;
-		Agent* a = p->getParent();
-		// what a creature drawn between poses (SmoothMovement.cpp) carries,
-		// its speech, and the selected one's halo (2 1 3), go with it
-		if (smooth) {
-			float dx, dy;
-			auto shifted = [&](Agent* by, int what) {
-				auto* sc = dynamic_cast<SkeletalCreature*>(by);
-				if (!sc)
-					return;
-				// (a swimmer is drawn gliding as a whole: Swimming.cpp)
-				if (int sx, sy; sc->swimGlide(sx, sy)) {
-					gx = sx, gy = sy;
-					return;
-				}
-				if (!(what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy)))
-					return;
-				gx = (int)std::lround(dx);
-				gy = (int)std::lround(dy);
-			};
-			if (a->carriedby)
-				shifted(a->carriedby.get(), 0);
-			else if (a->floatingagent)
-				shifted(a->floatingagent.get(), 1);
-			else if (a->family == 2 && a->genus == 1 && a->species == 3)
-				shifted(selectedcreature.get(), 2);
-		}
-		if (glide <= 0)
+		if (!a || glide <= 0)
 			return;
 		// a creature carried along by a script (the stream under the cave
 		// lift's dock moves it a few px every tick) glides too, rather than
@@ -1349,6 +1412,56 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			return;
 		gx = -(int)std::lround(dx * glide);
 		gy = -(int)std::lround(dy * glide);
+	};
+	auto glideOffset = [&](renderable* r, int& gx, int& gy) {
+		gx = gy = 0;
+		auto* p = dynamic_cast<CompoundPart*>(r);
+		if (!p)
+			return;
+		Agent* a = p->getParent();
+		// what a creature drawn between poses (SmoothMovement.cpp) carries,
+		// its speech, and the selected one's halo (2 1 3), go with it
+		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
+					  a->family == 2 && a->genus == 1 && a->species == 3 ? selectedcreature.get() : nullptr;
+		if (smooth && with) {
+			float dx, dy;
+			auto* sc = dynamic_cast<SkeletalCreature*>(with);
+			// (a swimmer is drawn gliding as a whole: Swimming.cpp)
+			if (int sx, sy; sc && sc->swimGlide(sx, sy)) {
+				gx = sx, gy = sy;
+				return;
+			}
+			const int what = a->carriedby ? 0 : a->floatingagent ? 1 : 2;
+			if (sc && (what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy))) {
+				gx = (int)std::lround(dx);
+				gy = (int)std::lround(dy);
+			}
+		}
+		// and with the glide of what carries it, or what it floats on, as a
+		// whole: a creature riding a lift or a boat, or carried along by a
+		// script, was drawn back along the move while what it held stayed
+		// ahead of it, up to a whole tick's move (the sea pads' throw moves
+		// one up to 40 px a tick; a playtester: "toys ... can be seen moving
+		// a fair distance away from the creature that is carrying it")
+		int ox, oy;
+		ownGlide(with ? with : a, ox, oy);
+		// developer aid: OPENC2E_WATCH_HELD_DRAWN=N prints a carried object
+		// drawn more than N px from where its carrier's hand is drawn (the
+		// carrier's glide as a whole left out, as before 2026-12-18)
+		if (static const int heldDrawn = devenv("OPENC2E_WATCH_HELD_DRAWN") ? atoi(devenv("OPENC2E_WATCH_HELD_DRAWN")) : 0; heldDrawn > 0 && a->carriedby && std::hypot(ox, oy) > heldDrawn) {
+			static unsigned int lastTick = 0, said = 0;
+			if (world.tickcount != lastTick || said < 1) {
+				said = world.tickcount != lastTick ? 0 : said + 1;
+				lastTick = world.tickcount;
+				fmt::print("* HELD DRAWN t{} {} {} {} by {} {} {}: carrier glides {},{} as a whole\n", world.tickcount, (int)a->family, (int)a->genus, a->species,
+					(int)a->carriedby->family, (int)a->carriedby->genus, a->carriedby->species, ox, oy);
+			}
+		}
+		static const bool oldHeldGlide = devenv("OPENC2E_OLD_HELD_GLIDE") != nullptr; // (to compare)
+		if (with && oldHeldGlide)
+			return;
+		gx += ox;
+		gy += oy;
 	};
 
 	// the passes over a world whose ends join: where the objects are, and a

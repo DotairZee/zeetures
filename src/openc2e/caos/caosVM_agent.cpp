@@ -2509,6 +2509,7 @@ void s_FRZN(caosVM* vm) {
 
 	valid_agent(vm->targ);
 	vm->targ->frozen = newvalue.getInt();
+	vm->targ->noteHolder(vm->owner.get(), vm->targ->frozen || vm->targ->movsheld);
 }
 
 /**

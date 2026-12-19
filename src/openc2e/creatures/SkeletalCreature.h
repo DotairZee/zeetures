@@ -65,6 +65,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool fallTracking = false, fallOwn = false;
 	float fallTopY = 0;
 	unsigned int lastHeldTick = 0, lastScriptMoveTick = 0;
+	// (checkHeld: how long a held creature has gone unmoved by any script)
+	unsigned int heldStillTicks = 0;
+	void checkHeld();
 	unsigned int lastCarriedTick = 0; // (carried, by the hand or another: not riding a vehicle)
 	void landed(float height);
 	bool downfoot_left;
