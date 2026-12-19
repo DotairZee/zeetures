@@ -34,6 +34,7 @@
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_dialog.h>
 #include "GameFolder.h"
+#include "FilesPreferences.h"
 
 #include "AgentInjector.h"
 #include "C2Kits.h"
@@ -1502,6 +1503,7 @@ static void LoadViewSettings() {
 
 void DrawC2Toolbar() {
 	GameFolder::pollChooseAnother(SDL_GetKeyboardFocus());
+	PollFilesPreferences();
 	// developer aid: OPENC2E_VIEW="labels,tips,smooth" starts with Text
 	// Labels, ToolTips for Objects and Smooth Scrolling on (headless tests)
 	static bool s_view_aid = [] {
@@ -2686,7 +2688,7 @@ static void DrawPreferences() {
 	bool words = shownTab == "Words";
 	static bool wasWords = false;
 	// (no narrower than its row of tabs)
-	static const char* const tabNames[] = {"World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Updates"};
+	static const char* const tabNames[] = {"World", "Creatures", "Words", "Display", "Sound", "Status Bar", "Keys", "Files", "Updates"};
 	const ImGuiStyle& st = ImGui::GetStyle();
 	float tabsW = st.WindowPadding.x * 2;
 	for (const char* n : tabNames)
@@ -2915,10 +2917,7 @@ static void DrawPreferences() {
 				writePlayerSetting("breed-packs", packs ? "on" : "off");
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Boney Grendels, Frog Norns V3, the C1-in-C2 Grendel, and Kai, Scorpio, Goat, and Midsummer Norns, fetched from the community archive the first time a world runs without them (from the next start)");
-			if (ImGui::Button("Creatures 2 folder..."))
-				GameFolder::chooseAnother(SDL_GetKeyboardFocus());
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Choose another Creatures 2 folder for the next start (the chooser opens at the one in use)");
+			// (the Creatures 2 folder is chosen in the Files tab: owner, 2026-12-19)
 			ImGui::EndTabItem();
 		}
 		if (tab("Creatures")) {
@@ -3403,6 +3402,11 @@ static void DrawPreferences() {
 		}
 		if (tab("Keys")) {
 			DrawKeysPreferences();
+			ImGui::EndTabItem();
+		}
+		// where everything is kept (FilesPreferences.h; owner, 2026-12-19)
+		if (tab("Files")) {
+			DrawFilesPreferences();
 			ImGui::EndTabItem();
 		}
 		if (tab("Updates")) {

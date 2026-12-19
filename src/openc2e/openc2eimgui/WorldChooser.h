@@ -43,7 +43,8 @@ std::string BaseWorldOf(const std::filesystem::path& worlddir);
 // departed, its own Additions) into another world's folder: Save World As.
 bool CopyWorldExtras(const std::filesystem::path& from, const std::filesystem::path& to, std::string& error);
 
-// Restarts openc2e with --world <name> (C1/C2 worlds load once, at start-up).
+// Restarts openc2e with --world <name> (C1/C2 worlds load once, at start-up);
+// an empty name starts it at the world chooser.
 void RelaunchIntoWorld(const std::string& name);
 
 // The new-world form; returns the created world's name once created.

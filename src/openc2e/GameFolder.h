@@ -27,7 +27,7 @@ std::filesystem::path find();
 // folder. Remembers the choice. Empty if the player chose Quit.
 std::filesystem::path ask();
 
-// File > Creatures 2 Folder: choose another folder, used from the next
+// Preferences > Files > Choose another...: another folder, used from the next
 // start. pollChooseAnother() shows the result; call it once a frame.
 void chooseAnother(SDL_Window* window);
 void pollChooseAnother(SDL_Window* window);

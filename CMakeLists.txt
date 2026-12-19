@@ -413,6 +413,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/parseException.cpp
 	src/openc2e/partzorder.cpp
 	src/openc2e/GameFolder.cpp
+	src/openc2e/DataFolder.cpp
 	src/openc2e/PathResolver.cpp
 	src/openc2e/physics.cpp
 	src/openc2e/PointerAgent.cpp
@@ -444,6 +445,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/C1ToolBar.cpp
 	src/openc2e/openc2eimgui/C2EyeView.cpp
 	src/openc2e/openc2eimgui/CrashReport.cpp
+	src/openc2e/openc2eimgui/FilesPreferences.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp
 	src/openc2e/openc2eimgui/BreedPacks.cpp
 	src/openc2e/openc2eimgui/Breeds.cpp
@@ -531,6 +533,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
 	src/openc2e/tests/BreedImportTest.cpp
+	src/openc2e/tests/DataFolderTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

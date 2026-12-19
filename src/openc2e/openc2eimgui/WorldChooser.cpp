@@ -462,8 +462,12 @@ static std::vector<std::string> RelaunchArgs(const std::string& name) {
 			continue;
 		args.push_back(orig[i]);
 	}
-	args.push_back("--world");
-	args.push_back(name);
+	// (no name: the world chooser, as at a start; after Preferences > Files
+	// switched to a folder without this world)
+	if (!name.empty()) {
+		args.push_back("--world");
+		args.push_back(name);
+	}
 	return args;
 }
 

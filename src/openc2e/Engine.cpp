@@ -31,6 +31,8 @@
 
 #include "Additions.h"
 #include "GameFolder.h"
+#include "DataFolder.h"
+#include "openc2eimgui/FilesPreferences.h"
 #include "AgentHelpers.h"
 #include "madeart/MadeArt.h"
 
@@ -1970,6 +1972,12 @@ void Engine::update() {
 //   uitype TEXT       the letters typed into the kits and menus (the text box
 //                     clicked with uiclick), without Return
 //   savewords NAME    the words in use saved as a custom list
+//   datafolder PATH   as if Preferences > Files > Change... chose PATH (the
+//                     move dialog opens; "usual": Move back there);
+//                     "backupsfolder PATH" the same for world backups
+//                     ("usual": back in the folder above)
+//   datamove B        a press of the move dialog's button: move, asis,
+//                     cancel or ok
 //   teachwords        every creature learns every word (to test speech)
 //   hearall N         every creature hears the hand say word N to it (to
 //                     compare how creatures learn)
@@ -2818,6 +2826,15 @@ static void runDirector() {
 			text.erase(0, text.find_first_not_of(" \t"));
 			ImGui::GetIO().AddInputCharactersUTF8(text.c_str());
 			fmt::print("* Director uitype \"{}\": {}\n", text, ImGui::GetIO().WantTextInput ? "a text box has the keyboard" : "no text box has the keyboard");
+		} else if (cmd == "datafolder" || cmd == "backupsfolder") { // datafolder PATH: as if Preferences > Files > Change... chose PATH ("usual": Move back there); backupsfolder PATH: the world backups' Somewhere else... ("usual": the folder above)
+			std::string path;
+			std::getline(l, path);
+			path.erase(0, path.find_first_not_of(" \t"));
+			Openc2eImgui::FilesTestChoose(cmd == "backupsfolder", path);
+		} else if (cmd == "datamove") { // datamove move|asis|cancel|ok: a press of the move dialog's button
+			std::string b;
+			l >> b;
+			Openc2eImgui::FilesTestAnswer(b);
 		} else if (cmd == "saveworld") { // as Save the world
 			Openc2eImgui::SaveWorldNow();
 		} else if (cmd == "camera") { // prints where the view is (and the creature followed)
@@ -4059,8 +4076,12 @@ void Engine::applyScriptPatches(bool quiet) {
 bool Engine::initialSetup() {
 	assert(data_directories.size() > 0);
 
-	// finally, add our cache directory to the end
-	data_directories.push_back(storageDirectory());
+	// finally, add our cache directory to the end; on the first start (the
+	// player's, nothing kept anywhere yet) once they have said where it goes
+	// (DataFolder.h): asked in the game's window, before anything is read
+	const bool welcome = version == 2 && preferred_backend != "null" && !cmdline_norun && DataFolder::welcomeWanted();
+	if (!welcome)
+		data_directories.push_back(storageDirectory());
 
 	// initialize backends
 	if (cmdline_norun)
@@ -4072,7 +4093,7 @@ bool Engine::initialSetup() {
 		throw Exception("No such backend " + preferred_backend);
 	// Kits in their own windows (experimental, File > Preferences > Display):
 	// asked for before the window opens, as it can choose the window system
-	if (version == 2 && readPlayerSetting("kit-windows") == "1")
+	if (version == 2 && !welcome && readPlayerSetting("kit-windows") == "1")
 		b->setUiWindows(true);
 	int window_width = OPENC2E_DEFAULT_WIDTH, window_height = OPENC2E_DEFAULT_HEIGHT;
 	if (const char* size = getenv("OPENC2E_WINDOW_SIZE")) // developer aid, e.g. 1200x950
@@ -4084,6 +4105,14 @@ bool Engine::initialSetup() {
 	setBackend(b);
 	possible_backends.clear();
 	Openc2eImGui::Init();
+	if (welcome) {
+		if (!Openc2eImgui::RunWelcome()) {
+			fmt::print("* Quit at the first start's question\n");
+			get_backend()->shutdown();
+			return false;
+		}
+		data_directories.push_back(storageDirectory());
+	}
 
 	// -s (silent): no audio device at all. Only muting at the start was not
 	// enough: the player's own sound choices in settings.txt are loaded

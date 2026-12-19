@@ -15,6 +15,7 @@
  */
 
 #include "PathResolver.h"
+#include "DataFolder.h"
 
 #include <SDL3/SDL_filesystem.h>
 
@@ -471,32 +472,35 @@ fs::path homeDirectory() {
 		p = fs::path("/tmp"); // sigh
 	}
 #else
-	TCHAR szPath[_MAX_PATH];
-	SHGetSpecialFolderPath(NULL, szPath, CSIDL_PERSONAL, TRUE);
+	// (the wide version: a Documents folder whose name has letters outside
+	// the system's code page, a user name in Greek, say, was mangled)
+	wchar_t szPath[MAX_PATH];
+	SHGetSpecialFolderPathW(NULL, szPath, CSIDL_PERSONAL, TRUE);
 
 	p = fs::path(szPath);
 	if (!fs::exists(p) || !fs::is_directory(p))
-		throw Exception("Windows reported that your My Documents folder is at '" + p.string() + "' but there's no directory there!");
+		throw Exception("Windows reported that your My Documents folder is at '" + DataFolder::utf8(p) + "' but there's no directory there!");
 #endif
 
 	return p;
 }
 
 fs::path storageBaseDirectory() {
-#ifdef _WIN32
-	fs::path dirname = "My Games";
-#elif defined(__APPLE__)
-	fs::path dirname = "Documents/openc2e Data";
-#else
-	fs::path dirname = ".openc2e";
-#endif
-
-	// main storage dir
-	fs::path p = homeDirectory() / dirname;
-	if (!fs::exists(p))
+	// main storage dir: the usual place, the folder the player chose, or
+	// zeetures-data beside the program (DataFolder.h)
+	fs::path p = DataFolder::base();
+	if (p.empty())
+		p = DataFolder::usualBase(); // (throws if there is no home folder)
+	std::error_code ec;
+	if (!fs::exists(p, ec)) {
+		// a chosen folder is never made again here: gone while Zeetures runs
+		// (a drive taken out), a fresh one would be taken for it next time
+		const DataFolder::Where w = DataFolder::where();
+		if (w != DataFolder::Where::USUAL && w != DataFolder::Where::USUAL_THIS_TIME)
+			throw Exception("Your Zeetures folder " + DataFolder::utf8(p) + " is not there any more (was its drive taken out?). Put it back and start Zeetures again.");
 		fs::create_directories(p);
-	else if (!fs::is_directory(p))
-		throw Exception("Your openc2e data directory " + p.string() + " is a file, not a directory. That's bad.");
+	} else if (!fs::is_directory(p, ec))
+		throw Exception("Your openc2e data directory " + DataFolder::utf8(p) + " is a file, not a directory. That's bad.");
 	return p;
 }
 

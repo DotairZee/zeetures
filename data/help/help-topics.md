@@ -115,7 +115,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 - **A creature is unconscious.** They have run out of energy. Food dropped on them is eaten for them. See [[Illness and medicine]].
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
 - **An add-on does not look right.** Its pictures may be missing: import the whole package, not only its COB. See [[Breeds, objects, and genomes]].
-- **The wrong game folder.** File > Preferences > World > Creatures 2 folder chooses another, used from the next start.
+- **The wrong game folder.** File > Preferences > Files > Choose another... (under The Creatures 2 game folder) chooses another, used from the next start.
 - **Reporting a crash.** If Zeetures crashed or froze, start it again and choose Help > Report a Crash. **Make the report** puts a zip file on your Desktop with the crash file and the logs of the last run and this one; **Open the report page** opens a new report on the project's GitHub page (a free GitHub account is needed), where you say what you were doing and drag the zip into the box. The logs say what the game was doing and name your worlds, your creatures, and your computer's folders; nothing is sent until you send it.
 - **Reporting a bug.** Help > Zeetures on GitHub opens the project's page. Say which version you have (Help > About Zeetures) and what you did. The file zeetures-log.txt in the user folder (Documents\My Games on Windows, Documents/openc2e Data on a Mac, .openc2e in your home folder on Linux) holds the program's messages from this run, and zeetures-log-previous.txt the run before. Help > Report a Crash gathers them for you.
 
@@ -221,14 +221,15 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 
 ## Preferences
 
-File > Preferences gathers the settings in one window, in seven sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
+File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; Zeetures's recommended breed packs; and your Creatures 2 folder.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
+- **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
 - **Updates:** checking for new versions and installing them by themselves, and a button to check now.
 
 The toolbars, bubbles, and full screen stay in their menus, too, to flip while you play; the halo is on the toolbar and in the Camera menu, and sound is under File > Sound.
@@ -1596,11 +1597,15 @@ A creature in a slot past the original game's own cannot go back to it.
 
 ## Where things are kept
 
-Your worlds, settings, and add-ons are in your Zeetures folder, apart from the game:
+Your worlds, settings, and add-ons are in your Zeetures folder, apart from the game. The usual place is:
 
 - **Windows:** Documents\My Games\Creatures 2
 - **Linux:** ~/.openc2e/Creatures 2
 - **Mac:** ~/Documents/openc2e Data/Creatures 2
+
+The first time Zeetures starts, it asks where to keep them: the usual place, somewhere else (another drive, say), or beside the program (portable: a folder called zeetures-data next to Zeetures, for playing from a USB stick on any computer). File > Preferences > Files changes it later with **Change...**: everything is copied to the new folder and each copy checked against its original; only then does Zeetures switch to it (saving the world first and opening it again from there), and the old copies are removed. If anything goes wrong on the way, nothing is removed and the old folder stays in use. **Use it as it is** switches to a folder that already holds Zeetures' things, another computer's or a copy on a USB stick, without copying anything. World backups can have a folder of their own, too.
+
+If your chosen folder is missing when Zeetures starts (its drive is not plugged in), Zeetures asks whether to look again, use the usual place just this once, or choose another folder; it never starts afresh by itself. A small file in the usual place, data-folder.txt, remembers the folder you chose: delete it to go back to the usual place.
 
 In it:
 
@@ -1613,4 +1618,4 @@ In it:
 
 Zeetures moves genomes that nothing uses any more to the Trash when a world opens.
 
-One folder up, game-folder.txt holds the place of your Creatures 2, zeetures-log.txt the messages of this run (zeetures-log-previous.txt, the run before; on Linux and macOS when Zeetures was opened from the desktop), and on Windows zeetures-crash.dmp, a report of the last crash.
+One folder up (in the folder you chose, if you chose one), game-folder.txt holds the place of your Creatures 2, zeetures-log.txt the messages of this run (zeetures-log-previous.txt, the run before; on Linux and macOS when Zeetures was opened from the desktop), and on Windows zeetures-crash.dmp, a report of the last crash.

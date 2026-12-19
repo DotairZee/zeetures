@@ -22,6 +22,7 @@
  *
  */
 
+#include "DataFolder.h"
 #include "WorldSave.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
@@ -841,6 +842,12 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 // The previous save is untouched: everything is written to save.new/ first
 // and swapped in only at the end.
 bool SaveWorldState(const fs::path& worlddir, std::string& error) {
+	// (nothing is saved into a folder being copied to another place: the
+	// world was saved just before, and opens again from there)
+	if (DataFolder::moving()) {
+		error = "Zeetures is moving your things to another folder; the world was saved just before.";
+		return false;
+	}
 	try {
 		return SaveWorldStateUnguarded(worlddir, error);
 	} catch (std::exception& e) {

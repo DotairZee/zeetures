@@ -116,7 +116,7 @@ void remember(const fs::path& folder) {
 		return;
 	std::ofstream out(file, std::ios::binary | std::ios::trunc);
 	out << "# The Creatures 2 folder Zeetures plays from. Change it with\n"
-		   "# File > Creatures 2 Folder, or write another folder on the next line.\n"
+		   "# File > Preferences > Files, or write another folder on the next line.\n"
 		<< utf8(folder) << "\n";
 	if (out)
 		fmt::print("* Remembered the Creatures 2 folder in {}\n", utf8(file));

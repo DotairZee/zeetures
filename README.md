@@ -39,7 +39,9 @@ Your worlds, saves, and settings are kept in the user folder, never in the game'
 * **Windows:** `Documents\My Games\Creatures 2`
 * **macOS:** `~/Documents/openc2e Data/Creatures 2`
 
-One level up from those (for example `~/.openc2e`) is `game-folder.txt`, the Creatures 2 folder Zeetures remembered, and on Windows `zeetures-log.txt`, the program's messages from this run or the last, with `zeetures-log-previous.txt` the run before it (after the game froze and was closed, that one holds what happened), useful with a bug report; after a crash, `zeetures-crash.dmp` there, too (a minidump of the moment it happened).
+Those are the usual places. The first time Zeetures starts it asks where to keep everything: the usual place, another folder (another drive, say), or beside the program (portable: a `zeetures-data` folder next to it, which always wins). File > Preferences > Files moves everything later: it copies, checks every file against its original, switches, and only then removes the old copies; if anything fails, the old folder stays in use. A small `data-folder.txt` in the usual place remembers the chosen folder (delete it to go back), and world backups can have a folder of their own.
+
+One level up from those (for example `~/.openc2e`, or the folder chosen) is `game-folder.txt`, the Creatures 2 folder Zeetures remembered, and on Windows `zeetures-log.txt`, the program's messages from this run or the last, with `zeetures-log-previous.txt` the run before it (after the game froze and was closed, that one holds what happened), useful with a bug report; after a crash, `zeetures-crash.dmp` there, too (a minidump of the moment it happened).
 
 ### On a Mac
 
