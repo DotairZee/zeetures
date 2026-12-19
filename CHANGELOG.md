@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1378 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1389 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 19 December 2026
+- [0.91.0](#version-0910): 11 commits, 19 December 2026
 - [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
 - [0.89.0](#version-0890): 2 commits, 18 December 2026
 - [0.88.1](#version-0881): 2 commits, 18 December 2026
@@ -215,6 +216,198 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 19 December 2026
+
+#### Version 0.91.0
+
+[`e5db3578`](https://github.com/DotairZee/zeetures/commit/e5db357897a3540d123337c203eba2a98f252c69)
+
+Nursing for every kind with the Rich milk gene and per-kind Preferences
+boxes (Kai Norns always nurse), each kind's own voice (a from-scratch
+ettin tongue, and grendel and ettin cries for sounds they borrowed from
+norns), suckling sounds, and young MerNorns' legs drawn at their size.
+About 394 hours of work.
+
+## Version 0.91.0
+
+Nursing and voices: mothers nurse their babies and fathers nurse orphans, with a Rich milk gene and a Preferences box for each kind (Kai Norns, after Lis Morris and Wafuru, always nurse, their mothers broody from hatching); ettins speak a new tongue of their own, and grendels and ettins have their own cries for what they borrowed from norns, all made from scratch; suckling sounds for each kind; and young MerNorns' legs no longer drawn too big.
+
+### 19 December 2026
+
+#### MerNorns: the legs fit's comment cites the report, not a quote
+
+[`18d3088c`](https://github.com/DotairZee/zeetures/commit/18d3088c616620fcc1fb2a3928b8b11bb66f3cba)
+
+#### MerNorns: baby and child legs no longer sized against the tail
+
+[`95c30ced`](https://github.com/DotairZee/zeetures/commit/95c30ced8c706fc9c8b1a53e0350b862649e463e)
+
+The young-proportions fit (proportionFit) scales each part of a breed's
+young set so it shrinks toward the breed's own adult set as C2's H norn
+does. A MerNorn's grown-up "legs" (stage 3, slot m) are the fish's tail,
+about twice the size of H's adult legs, so its baby and child legs
+(drawn the same size as H's) were scaled up by the clamp's 1.4, thighs,
+shins and feet: far too big beside an H norn (owner's report, a baby by
+the incubator). Adolescents, drawn from the child pictures, had them too.
+
+Now a set whose shins draw the tail (tailInLegs, the same rule
+skeletonInit uses, now a shared function; legSetIsTail reads it from the
+pictures) is not used for the legs: they are measured against the
+breed's oldest young legs above the one shown (a baby against its
+child's), or else left as drawn (a child, an adolescent). Head, body,
+arms and tail parts are fitted as before. Any breed or crossbreed with
+the tail is covered. The PROPORTIONS line says when its legs are a tail.
+
+Checked on ZH-FAM with the pack's pictures in a test home: MerNorns of
+both sexes at stages 0-6 beside H norns, on land and in the sea, at 100%
+and 75% zoom. Legs 1.40 -&gt; 1.00 at stages 0-2; youth to senile (land
+legs, the tail) unchanged.
+
+#### Each kind's own voice: the ettin tongue and grendel and ettin cries
+
+[`a45c46e0`](https://github.com/DotairZee/zeetures/commit/a45c46e078a1e8b4375f4dc362c55b8cfe964da3)
+
+KindSounds (creatures/KindSounds.h) puts the sounds in art/sprites to use,
+each falling back to the game's sound when ours is missing:
+
+- Ettins speak a tongue of their own: a 32-entry voice table built in
+  code (VoiceData gains a constructor from a table), with the bubble
+  spelling each syllable in full (VoiceEntry::shown). A Preferences box,
+  "Ettins keep their classic voice" (per world, off by default), keeps
+  the game's ettin.vce voice and re-voices living ettins at once.
+- SNDE and SNDC swap the sounds world scripts ask for, by the target's
+  kind and the event of its own running script: ettins' borrowed ow!,
+  flinch, snee, gig and kis1/kis2 become eow, eflc, esne, egl and eks;
+  grendels' laugh when hurt becomes a yelp (gyl), their shiver for a
+  sneeze or cough becomes gsne or gcof, their kisses gks1/gks2. Norns
+  keep every sound; tckl, spnk and punc are not touched.
+- The "no" yelps and the nursing suckle use each kind's own (nsuk,
+  gsuk, esuk).
+- Achievements: Tinker's Tongue (hear an ettin speak its tongue) and
+  Bless You! (hear a norn, a grendel and an ettin sneeze).
+- Help: the ettin tongue, each kind's cries, and the new Preferences box.
+- Director cue "event WHO N \[FOCUS\]" queues a creature's script for an
+  event, and OPENC2E_WATCH_KIND_SOUNDS logs each substitution.
+- Unit tests for the table voice and the fallbacks.
+
+#### Creature voices: ship each kind's own sounds
+
+[`d8fca6d7`](https://github.com/DotairZee/zeetures/commit/d8fca6d750fded679c0f7d0207b93a7cf6ebe676)
+
+The 42 sounds art/creature_voice.py makes, generated and committed into
+art/sprites (installed as zeetures-art): the ettin tongue's 21 syllables,
+the ettins' own cries (pain, flinch, sneeze, giggle, kiss, suckle, snore),
+the grendels' (pain, sneeze, cough, kiss, suckle) and the norns' suckle.
+All are synthesized from scratch; no game audio is read or used.
+
+The suckles are redone as the owner asked ("more like sucking"): a
+one-second loopable cycle of two damp rising draws, each ending in a wet
+click, and a low gulp; norns lightest, grendels deeper and slurpier,
+ettins dry lapping clicks. The owner picked variant A of each from the
+audition; they are seeded with their audition names, so the shipped
+files are the ones heard. Running the script with no names renders
+exactly the 42 shipped files.
+
+#### Creature voices: a from-scratch synthesizer for an audition set
+
+[`15539088`](https://github.com/DotairZee/zeetures/commit/1553908863b62ae18ae61c3c05486747ffe4e775)
+
+art/creature_voice.py makes 42 sounds by synthesis alone (numpy): a
+glottal-pulse voice with jitter, fry and breath through parallel moving
+formant filters, plus synthesized stops, tongue clicks, fricatives, lip
+smacks and wet sucks, low-passed and leveled per kind. No game audio is
+read; the game's sounds were only measured to match their character.
+
+- an ettin tongue of 21 syllables for the 28 voice slots (tokk, klok,
+  hurr, oktk ...), spelt as they sound for the speech bubble;
+- the cries ettins borrow from norns now: pain (eow1-3), flinch (eflc),
+  sneeze (esne), giggles (egl1-3), kisses (eks1, eks2), and a snore
+  (esnr);
+- the grendels' gaps: pain (gyl1-3, they laugh when hurt now), sneeze
+  (gsne) and cough (gcof) (both their shiver now), kisses (gks1, gks2);
+- nursing sounds for all three kinds (nsuk, gsuk, esuk).
+
+--previews also writes the listening files (speech samples timed as the
+engine voices speech, emotions, suckling, norn and grendel gaps). Not
+wired into the game yet: the owner picks first.
+
+#### Nursing: a Preferences box for each kind, off by default
+
+[`8e4bad75`](https://github.com/DotairZee/zeetures/commit/8e4bad75cac18f8fadf82950855a0371c3daceff)
+
+The owner asked for boxes like Fertile's: Preferences, Creatures in this
+world, "Nursing: Norns Grendels Ettins" (geats follow norns), kept as the
+world's nursing-norn, nursing-grendel and nursing-ettin settings, and all
+unticked unless set to "1" ("have nursing checked off by default for all
+species"). Babies whose genome digests Milk (Kai-type) are always nursed,
+whatever the boxes say. The single "Mothers and fathers nurse their
+babies" box is gone (never released). Help text updated.
+252 tests pass.
+
+#### Nursing: ettin babies suckle with "lap1"
+
+[`510bce3c`](https://github.com/DotairZee/zeetures/commit/510bce3caefd6f56c20d177cb1d1a6ca49b0c81f)
+
+The owner's pick from three samples.
+
+#### Nursing: a suckling sound for each kind
+
+[`e97679dd`](https://github.com/DotairZee/zeetures/commit/e97679ddc9c2c8c32cc46af751c3b5e0d6116620)
+
+The owner chose from looped samples: norns (and geats) keep the soft lip
+smack "kis1"; grendels suckle with "gslp". Ettins have only a few sounds
+of their own in C2 (ecof, edie, elaf, eshv) and none for this, so for
+now they use the lip smack at 0.8 pitch, pending the owner's pick.
+252 tests pass.
+
+#### Nursing: a Preferences switch and a suckling sound
+
+[`f578360d`](https://github.com/DotairZee/zeetures/commit/f578360d777d71a1d392aae23da10c42dcbd84d2)
+
+"Mothers and fathers nurse their babies" (Preferences, Creatures in this
+world; on by default, kept as the world's "nursing" setting). Unticked,
+only babies whose genome digests Milk (Kai-type) are still nursed, as
+their genes call for; other babies live on solid food and the Baby's
+Milk vendor. A nursing baby now plays a soft lip smack (stock "kis1")
+when a session starts and each second they suckle, in place of "drnk"
+at the start of a feed. Help text updated.
+
+Tested on ZH-FAM, Full copy: unticked, a stock baby beside their mother
+had no nurser while a Kai baby still nursed; ticked, both nursed.
+252 tests pass.
+
+#### Add nursing and the Rich milk gene
+
+[`d0cdbd75`](https://github.com/DotairZee/zeetures/commit/d0cdbd75638b462ef2dd2af376b8e500868d2a31)
+
+Mothers nurse their own babies from hatching to Child, and fathers wet-nurse
+babies of their own genus whose mother is not around (dead, gone, frozen, or
+none on record). Milk reaches a baby only while it nurses in contact with a
+nurser, and it comes out of the nurser's body: each sip takes Glucose 50, fat
+20, and protein 15 from them. A Kai-type baby (genome digests Milk 194) gets
+real Milk only from a Kai-type nurser and comfort from anyone else; other
+babies get Baby's Milk's ready nourishment from any nurser.
+
+- Rich milk: a new PARTIAL heredity locus (group "care", founder 0.15 a copy,
+  mutation 0.00025) that sets a nurser's store and refill rate (1 sip at
+  0.3/min, 2 at 0.6/min, 3 at 1.2/min). Kai-type founders always get two
+  copies, including Hatchery eggs and older saves' creatures. Shown in the
+  Health Kit Body tab and in kits' gene lists.
+- Kai mothers' Oxytocin: laying (stimulus 29) no longer gives Oxytocin 198 to
+  any genome; a mother whose genome makes a drive chemical from it gets the
+  laying amount when their baby hatches, and nurses while it lasts.
+- The genome's "parent nearby" milk route (sense cell 17 to Maternal
+  Pheromone to Milk) is lit only during a Kai-milk nursing session for babies
+  whose genome has it; stock babies keep proximity comfort.
+- Mind: a hungry baby treats a nurser with milk ready as food and goes to
+  them; nurser and baby stay put while nursing; a wet-nurse father gets a
+  modest pull toward a hungry motherless baby in sight.
+- Body: baby and nurser face each other, the baby's head bobs; "drnk" plays
+  at the start of a feed.
+- Achievements: First Feed, Wet Nurse, Weaned, Land of Milk. Help:
+  "Nursing" under Breeding and eggs. CITATIONS: Kai Norns entry extended.
+- OPENC2E_NO_NURSING turns it all off; OPENC2E_WATCH_NURSING prints doses
+  and mind urges. Director cue "nurse" (describe, store, hatched, with, all).
+- Unit tests: NursingTest (8).
 
 #### Version 0.90.0
 
