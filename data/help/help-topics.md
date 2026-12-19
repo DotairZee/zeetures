@@ -745,7 +745,7 @@ A mother nurses their own baby from the day the baby hatches until the baby grow
 - **Fathers as wet nurses:** a baby whose mother is not around (dead, gone from the world, or unknown, as with an egg from the [[Hatchery]]) is nursed by a father: any male who has fathered young. A father with a hungry baby like that nearby goes to them. While a baby's mother is alive in the world, no father nurses them, and a mother nurses only their own baby.
 - **Kai Norns** (genome by Lis Morris, pictures by Wafuru) cannot digest solid food until they are children, and only a Kai Norn's milk feeds them. A Kai baby nursed by anyone else is comforted but not fed, so a Kai orphan needs a Kai father or the Baby's Milk vendor. Kai Norns hatch with two copies of Rich milk. A Kai mother turns broody and stops coming into season when their baby hatches, not when they lay, and nurses for about twenty minutes of play, about as long as the baby stays a baby.
 - Any baby can still be fed from the Baby's Milk vendor beside the incubator.
-- A nursing baby makes a soft suckling sound.
+- A nursing baby makes a soft suckling sound, each kind in their own way.
 - **Switching it off:** untick *Mothers and fathers nurse their babies* in Preferences (for this world) and only babies whose genes need milk, such as Kai Norns, are still nursed. Other babies then live on solid food and the Baby's Milk vendor, as in Creatures 2.
 
 ### Helping

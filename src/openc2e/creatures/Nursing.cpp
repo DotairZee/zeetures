@@ -44,9 +44,17 @@ void setEveryone(bool on) {
 	writePlayerSetting("nursing", on ? "1" : "0");
 }
 
-// (a soft lip smack, repeated: suckling; the owner, 2026-12-19, asked for a
-// sucking sound while babies nurse)
-const char* const SUCKLE_SOUND = "kis1";
+// (the owner, 2026-12-19, asked for a sucking sound while babies nurse, and
+// chose from looped samples: norns, and geats with them, a soft lip smack;
+// grendels "gslp". Ettins have only a few sounds of their own (ecof, edie,
+// elaf, eshv) and none for this: the lip smack, deeper.)
+Sound suckleSound(int genus) {
+	if (genus == 2)
+		return {"gslp", 1.0f};
+	if (genus == 3)
+		return {"kis1", 0.8f};
+	return {"kis1", 1.0f};
+}
 
 // ---- the genome's part ---------------------------------------------------------
 
@@ -534,7 +542,8 @@ void scan() {
 				s.offset = (east ? -1.0f : 1.0f) * (0.3f * widthOf(nurser->a) + 0.3f * widthOf(b.a));
 				holdTogether(s, b.a, nurser->a);
 				suckling(b.a, true, east);
-				b.a->playAudio(SUCKLE_SOUND, true, false);
+				const Sound snd = suckleSound(b.a->genus);
+				b.a->playAudio(snd.name, true, false, snd.pitch);
 				fmt::print("* NURSING t{}: {} nurses at {} ({}{}; hunger {:.2f}, store {:.2f} of {:.0f} sips, rich milk {})\n", world.tickcount, bmon, nurser->mon,
 					role == MOTHER ? "mother" : "wet nurse", wantsMilk ? (s.kaiMilk ? ", milk" : ", nourishment") : ", comfort only", hunger,
 					storeOf(nurser->mon, nurser->c), supplyFor(Heredity::copies(nurser->mon, "richmilk")).store, Heredity::copies(nurser->mon, "richmilk"));
@@ -607,7 +616,8 @@ void tick() {
 		Live n{s.nurserAgent.get(), creatureOf(s.nurserAgent.get()), s.nurser, nullptr};
 		if (usable(b.a, b.c) && usable(n.a, n.c)) {
 			dose(s, b, n);
-			b.a->playAudio(SUCKLE_SOUND, true, false);
+			const Sound snd = suckleSound(b.a->genus);
+			b.a->playAudio(snd.name, true, false, snd.pitch);
 		}
 	}
 }

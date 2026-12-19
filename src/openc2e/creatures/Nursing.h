@@ -114,8 +114,13 @@ bool off(); // OPENC2E_NO_NURSING
 // genes call for; the Oxytocin-at-hatching rule stays either way.
 bool everyone();
 void setEveryone(bool on);
-// the sound a nursing baby makes, each second they suckle (a stock C2 sound)
-extern const char* const SUCKLE_SOUND;
+// the sound a nursing baby makes, each second they suckle: a stock C2 sound
+// and its pitch, by kind (genus)
+struct Sound {
+	const char* name;
+	float pitch;
+};
+Sound suckleSound(int genus);
 
 // ---- the genome's part (pure: unit tests) -----------------------------------
 // it digests Milk (DIGE 194) for this sex
