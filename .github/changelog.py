@@ -863,6 +863,9 @@ VERSIONS = [
     ("0.88.1", "03c66e38",
      "Fixes creatures under water flashing out of their underwater tint for a moment whenever they "
      "changed pose with smooth movement on (reported by Caitlin)."),
+    ("0.89.0", "fd801cfd",
+     "Creatures that swim or go under the water turn a light blue-green all over, fading as they dry, "
+     "instead of being tinted only below the surface line."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
