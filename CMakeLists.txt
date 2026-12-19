@@ -530,6 +530,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/RenderOrderTest.cpp
 	src/openc2e/tests/HeredityLoadTest.cpp
 	src/openc2e/tests/JaguarPrintTest.cpp
+	src/openc2e/tests/MonochromeTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp

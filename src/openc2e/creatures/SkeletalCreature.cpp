@@ -940,6 +940,10 @@ void SkeletalCreature::skeletonInit() {
 		static const bool noMorphs = devenv("OPENC2E_NO_MORPHS") != nullptr;
 		if (!noMorphs) {
 			const Heredity::Morphs::PartLook look = Heredity::Morphs::lookFor(this, x);
+			// (the monochrome coat first, on the picture as found: it keeps
+			// the eyes, so the head's steps for Creature's View are unchanged)
+			if (const auto& m = look.mono; m.on)
+				images[i] = world.gallery->monochrome(images[i], m.r, m.g, m.b, m.value, m.belly, m.keepSkin, m.keepEyes);
 			for (const auto& st : look.steps) {
 				if (st.tinge)
 					tinge(st.r, st.g, st.bl, st.a);

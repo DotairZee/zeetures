@@ -534,6 +534,9 @@ static void BodyPage() {
 				const int d = Heredity::copies(mon, "printdepth");
 				tip += fmt::format("\nPrint depth: {} cop{}, so the print is {}.", d, d == 1 ? "y" : "ies", Heredity::Morphs::printWord(Heredity::Morphs::printStrength(mon)));
 			}
+			if (std::string(l.key) == "monochrome") // (its tone, from the tone genes)
+				tip += fmt::format("\nTone genes (two copies of one show): brown {}, dilute {}, red {}, so the tone is {}.", Heredity::copies(mon, "tonebrown"),
+					Heredity::copies(mon, "tonedilute"), Heredity::copies(mon, "tonered"), Heredity::Morphs::toneOf(mon).key);
 		}
 		if (!tip.empty() && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("%s\nA creature has two copies of each colour gene, one from each parent.", tip.c_str());

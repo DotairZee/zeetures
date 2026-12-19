@@ -45,6 +45,16 @@ Image Tinge(const Image& image, int r, int g, int b, float amount);
 // the speckled morph's jaguar print over the opaque parts (Heredity.h): dark
 // rings round rust-brown middles, opacity 0-1, the same for the same seed
 Image Rosettes(const Image& image, float opacity, uint32_t seed);
+// the monochrome morph's coat (Heredity.h, Morphs::Mono): every opaque
+// pixel the tone r, g, b at its own lightness against `mean` (the part's
+// middle lightness, from AddMidLuminance over all its frames; 0: this
+// picture's), times value, the lower rows up to 1 + belly lighter; near-black
+// pixels, and with keepEyes irises and the whites by them, kept; with
+// keepSkin pink bare skin mostly kept
+Image Monochrome(const Image& image, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes, float mean);
+// the lightness of its mid-toned opaque pixels (50-230), added to sum, with
+// their count in n
+void AddMidLuminance(const Image& image, double& sum, double& n);
 // Lichtenberg figures (branching lightning lines) over its opaque pixels:
 // a core and an edge of the given colours (the glowing look); the same seed,
 // the same figures

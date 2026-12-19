@@ -415,6 +415,28 @@ std::shared_ptr<creaturesImage> imageManager::rosetted(const std::shared_ptr<cre
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::monochrome(const std::shared_ptr<creaturesImage>& oldimage, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, int, int>, Entry> cache;
+	const int look = ((int)std::lround(value * 100) << 10) | ((int)std::lround(belly * 100) << 2) | (keepSkin ? 2 : 0) | (keepEyes ? 1 : 0);
+	auto key = std::make_tuple(oldimage.get(), (r << 16) | (g << 8) | b, look);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	double sum = 0, n = 0;
+	for (auto& im : oldimage->images)
+		ImageUtils::AddMidLuminance(im, sum, n);
+	const float mean = n > 0 ? (float)(sum / n) : 128.0f;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Monochrome(oldimage->images[i], r, g, b, value, belly, keepSkin, keepEyes, mean);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::lichtenberg(const std::shared_ptr<creaturesImage>& oldimage, uint32_t seed, Color core, Color edge) {
 	struct Entry {
 		std::weak_ptr<creaturesImage> source, result;

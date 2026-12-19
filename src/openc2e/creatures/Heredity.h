@@ -19,7 +19,8 @@
  * are already hidden in a population and can come out through breeding.
  *
  * The first genes are the colour morphs (Morphs below: SkeletalCreature
- * draws them), and print depth, which sets how bold speckled's print is.
+ * draws them), print depth, which sets how bold speckled's print is, and
+ * the three tone genes, which set a monochrome coat's tone.
  * A new gene is one more Locus in loci() and, if it changes the body,
  * something that reads copies() or strength().
  *
@@ -142,12 +143,39 @@ struct Step {
 	float a = 0, b = 0; // mute: grey, lift; tinge: amount
 	int r = 0, g = 0, bl = 0;
 };
+// The monochrome coat (owner, 2026-12-19: look B of the mock-ups, "shaded
+// by region"), drawn before the steps on the picture as found: every
+// pixel takes the tone at its own lightness, the part's value scaled
+// (darker points), the body lighter toward its lower edge (the belly); the
+// eyes, near-black pixels and, on hands and feet, pink bare skin kept.
+struct Mono {
+	bool on = false;
+	int r = 0, g = 0, b = 0; // the tone
+	float value = 1.0f; // the part's lightness, as a share of the tone's
+	float belly = 0.0f; // how much lighter the lowest part of the picture is
+	bool keepSkin = false; // hands and feet: pink bare skin kept
+	bool keepEyes = false; // the head: irises and the whites round them kept
+};
 struct PartLook {
+	Mono mono;
 	std::vector<Step> steps;
 	float rosettes = 0;
 	uint32_t seed = 0;
 };
 PartLook lookFor(Agent* creature, char part);
+// the same for a moniker (lookFor reads the creature's moniker)
+PartLook lookForMoniker(const std::string& moniker, char part);
+// A monochrome creature's tone, from its three tone genes (brown, dilute,
+// red; each recessive, unseen without the monochrome coat), as in the
+// self colours of cats and rabbits: black; brown makes chocolate, dilute
+// slate, red rust; two of them ash, fawn or cream; all three sandy.
+struct Tone {
+	const char* key; // "chocolate"
+	int r, g, b;
+};
+const Tone& toneOf(const std::string& moniker);
+// the eight, by brown + 2 dilute + 4 red (0 black ... 7 sandy)
+const std::vector<Tone>& tones();
 // the parts a piebald creature has white, by its moniker ("abcd...")
 std::string piebaldParts(const std::string& moniker);
 // a speckled creature's jaguar print, how strongly it shows: 0 (none), 0.3,

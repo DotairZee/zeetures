@@ -51,6 +51,9 @@ class imageManager {
 	std::shared_ptr<creaturesImage> tinged(const std::shared_ptr<creaturesImage>& image, int r, int g, int b, float amount);
 	// the jaguar print over it (ImageUtils::Rosettes), cached
 	std::shared_ptr<creaturesImage> rosetted(const std::shared_ptr<creaturesImage>& image, float opacity, uint32_t seed);
+	// the monochrome coat (ImageUtils::Monochrome), one shading for all its
+	// frames (their middle lightness together), cached
+	std::shared_ptr<creaturesImage> monochrome(const std::shared_ptr<creaturesImage>& image, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes);
 	// Lichtenberg figures over it (ImageUtils::Lichtenberg), cached
 	std::shared_ptr<creaturesImage> lichtenberg(const std::shared_ptr<creaturesImage>& image, uint32_t seed, Color core, Color edge);
 	// a picture made of the given frames (openc2e: our own art drawn as a

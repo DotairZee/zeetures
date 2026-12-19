@@ -43,6 +43,10 @@ const std::vector<Locus>& loci() {
 		// (owner, 2026-12-19: look B of the mock-ups, slate)
 		{"axanthic", "Axanthic", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"No yellow or red: slate greys and blues, as in axanthic reptiles and axolotls. Hides reddened and golden colours.", "colour"},
+		// (owner, 2026-12-19: look B of the mock-ups, "shaded by region";
+		// its tone comes from the tone genes below)
+		{"monochrome", "Monochrome", nullptr, RECESSIVE, 0.00025f, 0.04f,
+			"One natural tone all over, such as cream, rust, chocolate or slate: darker at the feet, hands and tail tip, lighter on the belly, the eyes and bare skin unchanged. The tone comes from three tone genes, so it runs in families.", "colour"},
 		{"piebald", "Piebald", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"White patches: some parts of the body are white, set from birth.", "colour"},
 		{"speckled", "Speckled", nullptr, DOMINANT, 0.00025f, 0.008f,
@@ -52,6 +56,19 @@ const std::vector<Locus>& loci() {
 		// with each copy of speckled, makes a print a step bolder
 		{"printdepth", "Print depth", nullptr, PARTIAL, 0.00025f, 0.35f,
 			"How bold a jaguar print is: each copy makes it a step bolder. Unseen without the print.", "pattern"},
+		// A monochrome coat's tone (2026-12-19): three recessive genes, as
+		// the self colours of cats and rabbits are set by a few genes (B
+		// brown, D dilute, O or E red), not one gene with a colour each.
+		// Common in founders (half the copies) and unseen without the
+		// coat, so every creature passes a tone on: two monochrome
+		// parents of one tone share its recessive genes and mostly have
+		// young of their tone; a parent that hides one can give another.
+		{"tonebrown", "Brown tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
+			"Unseen unless the coat is monochrome. Two copies make the tone brown: black to chocolate, slate to ash, rust to fawn, cream to sandy.", "tone"},
+		{"tonedilute", "Dilute tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
+			"Unseen unless the coat is monochrome. Two copies soften the tone: black to slate, chocolate to ash, rust to cream, fawn to sandy.", "tone"},
+		{"tonered", "Red tone", nullptr, RECESSIVE, 0.00025f, 0.5f,
+			"Unseen unless the coat is monochrome. Two copies warm the tone: black to rust, chocolate to fawn, slate to cream, ash to sandy.", "tone"},
 	};
 	return all;
 }
@@ -167,6 +184,8 @@ std::vector<std::string> shownNames(const std::string& moniker, const char* grou
 		std::string name = l.dominance == PARTIAL && n == 1 && l.partName ? l.partName : l.name;
 		if (std::string(l.key) == "speckled")
 			name += fmt::format(" ({} print)", Morphs::printWord(Morphs::printStrength(moniker)));
+		if (std::string(l.key) == "monochrome")
+			name += fmt::format(" ({})", Morphs::toneOf(moniker).key);
 		if (albino && std::string(l.key) != "albino" && std::string(l.group) == "colour")
 			name += " (hidden by albino)";
 		out.push_back(name);
@@ -324,8 +343,12 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 			Achievements::noteItem("morph_collector", l.key, moniker);
 	if (strength(moniker, "albino") > 0)
 		Achievements::note("albino_hatched", moniker);
-	else if (strength(moniker, "axanthic") > 0)
-		Achievements::note("axanthic_hatched", moniker);
+	else {
+		if (strength(moniker, "axanthic") > 0)
+			Achievements::note("axanthic_hatched", moniker);
+		if (strength(moniker, "monochrome") > 0)
+			Achievements::note("monochrome_hatched", moniker);
+	}
 	if (Morphs::printStrength(moniker) >= 0.75f && strength(moniker, "albino") == 0)
 		Achievements::note("full_print", moniker);
 	// a recessive morph from two parents who do not show it: both carried it
@@ -515,9 +538,34 @@ bool anyShown(const std::string& moniker) {
 	return !shownNames(moniker, "colour").empty();
 }
 
+// The tones (2026-12-19), by brown + 2 dilute + 4 red. Natural pigment
+// colours, matched to the mock-up the owner picked (monochromatic-2.png,
+// look B): each is the colour of the coat at the part's middle lightness.
+const std::vector<Tone>& tones() {
+	static const std::vector<Tone> all = {
+		{"black", 50, 46, 44},
+		{"chocolate", 106, 72, 50},
+		{"slate", 102, 112, 124},
+		{"ash", 148, 142, 134},
+		{"rust", 166, 90, 52},
+		{"fawn", 188, 148, 106},
+		{"cream", 230, 214, 180},
+		{"sandy", 206, 180, 134},
+	};
+	return all;
+}
+
+const Tone& toneOf(const std::string& moniker) {
+	const int i = (strength(moniker, "tonebrown") > 0 ? 1 : 0) + (strength(moniker, "tonedilute") > 0 ? 2 : 0) + (strength(moniker, "tonered") > 0 ? 4 : 0);
+	return tones()[i];
+}
+
 PartLook lookFor(Agent* creature, char part) {
+	return lookForMoniker(monikerOf(creature), part);
+}
+
+PartLook lookForMoniker(const std::string& mon, char part) {
 	PartLook look;
-	const std::string mon = monikerOf(creature);
 	if (mon.empty())
 		return look;
 	auto mute = [&](float grey, float lift) { look.steps.push_back({false, grey, lift}); };
@@ -527,6 +575,29 @@ PartLook lookFor(Agent* creature, char part) {
 		mute(1.0f, 0.62f);
 		tinge(255, 214, 214, 0.22f);
 		return look;
+	}
+	// the monochrome coat (owner, 2026-12-19: look B, "shaded by region"),
+	// first, on the picture as found: it is the base coat, and the morphs
+	// below change it as they would the breed's own colours (leucistic
+	// paler, dusky or melanistic darker, erythristic and xanthic warmer,
+	// axanthic greys it slate, piebald patches and the print over it)
+	if (strength(mon, "monochrome") > 0) {
+		const Tone& t = toneOf(mon);
+		Mono& m = look.mono;
+		m.on = true;
+		m.r = t.r, m.g = t.g, m.b = t.b;
+		switch (part) { // (C2's letters, as piebaldParts below)
+			case 'e': case 'h': case 'j': case 'l': // (feet; forearms and hands)
+				m.value = 0.62f, m.keepSkin = true;
+				break;
+			case 'n': m.value = 0.62f; break; // (the tail tip)
+			case 'm': m.value = 0.8f; break; // (the tail)
+			case 'd': case 'g': m.value = 0.78f; break; // (shins, a little dark)
+			case 'c': case 'f': case 'i': case 'k': m.value = 0.9f; break; // (thighs, upper arms)
+			case 'b': m.belly = 0.45f; break; // (the body: a lighter belly)
+			case 'a': m.keepEyes = true; break;
+			default: break;
+		}
 	}
 	if (float k = strength(mon, "leucistic"); k > 0)
 		mute(0.55f * k, 0.38f * k);

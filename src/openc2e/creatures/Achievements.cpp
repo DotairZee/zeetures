@@ -138,6 +138,7 @@ const std::vector<Def>& table() {
 		{"hidden_inheritance", BREEDING, "Hidden Inheritance", "A baby shows a recessive colour morph that both parents carried unseen.", "", false, NO, 1, 3},
 		{"albino_hatched", BREEDING, "Snow White", "An albino baby hatches.", "", false, NO, 1, 4},
 		{"axanthic_hatched", BREEDING, "Slate Grey", "An axanthic baby hatches: no yellow or red, only slate greys and blues.", "", false, NO, 1, 4},
+		{"monochrome_hatched", BREEDING, "Dyed in the Wool", "A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.", "", false, NO, 1, 4},
 		{"full_print", BREEDING, "Full Print", "A baby hatches with the boldest jaguar print: two copies of speckled and two of print depth.", "", false, NO, 1, 4},
 		{"morph_collector", BREEDING, "Every Colour", "Creatures showing five different colour morphs have hatched in this world.", "", false, NO, 5, 4},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},

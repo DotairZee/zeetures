@@ -417,6 +417,123 @@ Image Rosettes(const Image& src, float opacity, uint32_t seed) {
 	return out;
 }
 
+static float lumaOf(float r, float g, float b) {
+	return 0.299f * r + 0.587f * g + 0.114f * b;
+}
+
+static void writePixel(const Image& src, uint8_t* p, float r, float g, float b) {
+	const unsigned int R = (unsigned int)std::clamp(r, 0.f, 255.f), G = (unsigned int)std::clamp(g, 0.f, 255.f), B = (unsigned int)std::clamp(b, 0.f, 255.f);
+	if (src.format == if_rgba32) {
+		p[0] = (uint8_t)R, p[1] = (uint8_t)G, p[2] = (uint8_t)B;
+		return;
+	}
+	uint16_t v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+	if (v == 0)
+		v = 1 << 5; // opaque black must not turn transparent
+	std::memcpy(p, &v, 2);
+}
+
+void AddMidLuminance(const Image& src, double& sum, double& n) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return;
+	const int bpp = rgba ? 4 : 2;
+	for (size_t i = 0, count = (size_t)src.width * src.height; i < count; i++) {
+		float r, g, b;
+		if (!readPixel(src, src.data.data() + i * bpp, r, g, b))
+			continue;
+		const float l = lumaOf(r, g, b);
+		if (l > 50 && l < 230) // (not the outlines or the brightest highlights)
+			sum += l, n++;
+	}
+}
+
+// The monochrome coat (owner, 2026-12-19: look B of the mock-ups, "shaded
+// by region"). Each opaque pixel takes the tone at a lightness from its
+// own: v = (its lightness / the part's middle lightness)^0.6, times the
+// part's value, and on the body times up to 1 + belly toward the lowest
+// rows. v under 1 darkens the tone toward black; over 1 lightens it toward
+// white (white at 2.2). Kept as they were: near-black pixels (pupils, the
+// mouth, outlines), on the head the irises (clearly blue or green) and
+// the whites within 6 pixels of them, and with keepSkin pink bare skin,
+// mostly (60%).
+Image Monochrome(const Image& src, int tr, int tg, int tb, float value, float belly, bool keepSkin, bool keepEyes, float mean) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return src;
+	const int W = (int)src.width, H = (int)src.height, bpp = rgba ? 4 : 2;
+	const size_t n = (size_t)W * H;
+	std::vector<float> R(n), G(n), B(n), L(n, -1.0f);
+	int top = H, bottom = -1;
+	double sum = 0, count = 0;
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const size_t i = (size_t)y * W + x;
+			if (!readPixel(src, src.data.data() + i * bpp, R[i], G[i], B[i]))
+				continue;
+			L[i] = lumaOf(R[i], G[i], B[i]);
+			top = std::min(top, y), bottom = std::max(bottom, y);
+		}
+	if (bottom < 0)
+		return src;
+	if (mean <= 0) {
+		AddMidLuminance(src, sum, count);
+		mean = count > 0 ? (float)(sum / count) : 128.0f;
+	}
+	auto smooth01 = [](float t) {
+		t = std::clamp(t, 0.0f, 1.0f);
+		return t * t * (3 - 2 * t);
+	};
+	std::vector<uint8_t> iris(keepEyes ? n : 0, 0);
+	if (keepEyes)
+		for (size_t i = 0; i < n; i++)
+			if (L[i] >= 0 && (B[i] - std::max(R[i], G[i]) > 25 || G[i] - std::max(R[i], B[i]) > 30))
+				iris[i] = 1;
+	Image out = src;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (int y = 0; y < H; y++) {
+		// the body's belly: lighter over the lower part of the picture
+		const float t = bottom > top ? (float)(y - top) / (bottom - top) : 0.5f;
+		const float rowValue = value * (1.0f + belly * smooth01((t - 0.5f) / 0.4f));
+		for (int x = 0; x < W; x++) {
+			const size_t i = (size_t)y * W + x;
+			if (L[i] < 0)
+				continue;
+			const float chroma = std::max({R[i], G[i], B[i]}) - std::min({R[i], G[i], B[i]});
+			float keep = smooth01((50 - L[i]) / 18) * smooth01((40 - chroma) / 20);
+			if (keepEyes) {
+				if (iris[i])
+					keep = 1;
+				else if (L[i] > 205 && chroma < 40) // (an eye's white, next to its iris)
+					for (int dy = -6; dy <= 6 && keep < 1; dy++)
+						for (int dx = -6; dx <= 6; dx++) {
+							const int xx = x + dx, yy = y + dy;
+							if (xx >= 0 && yy >= 0 && xx < W && yy < H && iris[(size_t)yy * W + xx]) {
+								keep = 1;
+								break;
+							}
+						}
+			}
+			if (keepSkin && R[i] - B[i] > 25 && L[i] > 120 && R[i] - G[i] < 90) // (pink bare skin)
+				keep = std::max(keep, 0.6f);
+			if (keep >= 1)
+				continue; // (as it was)
+			const float v = std::pow(L[i] / mean, 0.6f) * rowValue;
+			float r, g, b;
+			if (v <= 1)
+				r = tr * v, g = tg * v, b = tb * v;
+			else {
+				const float k = std::min(1.0f, (v - 1) / 1.2f);
+				r = tr + (255 - tr) * k, g = tg + (255 - tg) * k, b = tb + (255 - tb) * k;
+			}
+			r += (R[i] - r) * keep, g += (G[i] - g) * keep, b += (B[i] - b) * keep;
+			writePixel(src, out.data.data() + i * bpp, r, g, b);
+		}
+	}
+	return out;
+}
+
 // Lichtenberg figures over a picture (owner, 2026-12-18: the glowing look,
 // "the Lichtenberg figures--but in violet"): fern-like branching lines, as
 // lightning leaves on skin, with a bright core and a coloured edge, drawn
