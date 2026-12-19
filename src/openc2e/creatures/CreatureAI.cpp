@@ -2142,6 +2142,9 @@ MindPerception oldCreature::buildPerception() {
 				if (keepNearYoung(young.who, young.x, young.y, young.seen, young.weight)) {
 					young.need = young.weight;
 					p.companion = young;
+					// a broody parent close beside their young (Close Beside)
+					if (young.seen && std::hypot(young.x - (parentagent->x + parentagent->getWidth() / 2.0f), young.y - (parentagent->y + parentagent->getHeight() / 2.0f)) < 200.0f)
+						Achievements::note("brood_watch", world.history->findMoniker(getGenome()));
 					if (!young.seen) {
 						MindPerception::SignatureSense ss;
 						ss.who = young.who;
