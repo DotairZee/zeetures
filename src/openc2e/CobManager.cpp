@@ -5,6 +5,7 @@
 #include "Agent.h"
 #include "Camera.h"
 #include "Engine.h"
+#include "MapEdits.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "common/creaturesImage.h"
@@ -23,6 +24,7 @@
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <set>
 #include <fmt/format.h>
@@ -492,7 +494,13 @@ void CobManager::inject(const CobFileInfo& info, bool byHand) {
 	const int camx = cam ? (int)cam->getX() : 0, camy = cam ? (int)cam->getY() : 0;
 	const AgentRef camTracked = cam ? cam->trackedAgent() : AgentRef();
 	// idata += "rscr\n";
+	// (room changes its scripts make are the player's, kept with the world:
+	// MapEdits.h)
+	std::optional<MapEdits::PlayerCobScope> players;
+	if (byHand)
+		players.emplace();
 	std::string result = engine.executeNetwork(idata);
+	players.reset();
 	if (cam && engine.version == 2 && ((int)cam->getX() != camx || (int)cam->getY() != camy) && !camTracked) {
 		fmt::print("* Inject {}: the view kept where it was (its script moved it to {},{})\n", info.name, cam->getX(), cam->getY());
 		cam->moveToGlobal(camx, camy, jump);
@@ -698,7 +706,11 @@ std::string CobManager::remove(const CobFileInfo& info, bool byHand) {
 	}
 
 	rdata += "\nrscr\n";
+	std::optional<MapEdits::PlayerCobScope> players; // (as for inject)
+	if (byHand)
+		players.emplace();
 	std::string result = engine.executeNetwork(rdata);
+	players.reset();
 	std::string note;
 	if (result.size()) {
 		fmt::print("warning: removal returned data (error?): {}\n", result);

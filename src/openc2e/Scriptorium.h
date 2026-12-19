@@ -43,7 +43,8 @@ class Scriptorium {
 
   public:
 	void addScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event, std::shared_ptr<script> s);
-	void delScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event);
+	// (false if there was no such script)
+	bool delScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event);
 	std::shared_ptr<script> getScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event);
 	// whether this kind of agent (or its genus) has a script for the event
 	// itself, not one inherited from its family or from every agent

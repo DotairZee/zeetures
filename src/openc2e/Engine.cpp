@@ -77,6 +77,7 @@
 #include "SFCFile.h"
 #include "SoundManager.h"
 #include "SpritePart.h"
+#include "MapEdits.h"
 #include "World.h"
 #include "caosScript.h" // for executeNetwork()
 #include "caosVM.h"
@@ -1949,6 +1950,10 @@ void Engine::update() {
 //   c1open 0|1        Preferences' Old Albia box unticked or ticked
 //   die [oldage]      the creature chosen dies (of old age)
 //   find F G S        prints where each object of that kind is (0: any)
+//   dumprooms X0,Y0,X1,Y1  prints the rooms over that area, as
+//                     OPENC2E_DUMP_ROOMS does at the first tick
+//   quit              ends the run (saved only as quitting saves: not with
+//                     --no-autosave)
 //   click X Y         the hand's left button at world X, Y (rclick: right);
 //                     "click on F G S" at the middle of an object of that kind,
 //                     "click followed" on the creature followed, "click here"
@@ -1983,6 +1988,8 @@ void Engine::update() {
 //                     compare how creatures learn)
 //   wordsall          prints each creature's words known and temperament
 // For recording scripted shots with OPENC2E_RECORD.
+static void dumpRooms(int x0, int y0, int x1, int y1); // (below)
+
 static void runDirector() {
 	static const char* file = devenv("OPENC2E_DIRECTOR");
 	if (!file || !engine.worldready || !engine.camera)
@@ -2835,6 +2842,16 @@ static void runDirector() {
 			std::string b;
 			l >> b;
 			Openc2eImgui::FilesTestAnswer(b);
+		} else if (cmd == "dumprooms") { // dumprooms X0,Y0,X1,Y1: as OPENC2E_DUMP_ROOMS, now
+			std::string area;
+			int x0, y0, x1, y1;
+			if (l >> area && sscanf(area.c_str(), "%d,%d,%d,%d", &x0, &y0, &x1, &y1) == 4) {
+				fmt::print("* Director dumprooms {}\n", area);
+				dumpRooms(x0, y0, x1, y1);
+				fmt::print("* Director dumprooms end\n");
+			}
+		} else if (cmd == "quit") {
+			engine.done = true;
 		} else if (cmd == "saveworld") { // as Save the world
 			Openc2eImgui::SaveWorldNow();
 		} else if (cmd == "camera") { // prints where the view is (and the creature followed)
@@ -2905,6 +2922,40 @@ static void runDirector() {
 	}
 }
 
+// developer aid: the rooms overlapping an area with their floors, C2 values
+// and doors (with permeability), printed (OPENC2E_DUMP_ROOMS at the first
+// tick; the director's dumprooms cue at any time)
+static void dumpRooms(int x0, int y0, int x1, int y1) {
+	for (unsigned int i = 0; i < world.map->getMetaRoomCount(); i++) {
+		MetaRoom* mr = world.map->getMetaRoom(i);
+		if (mr)
+			fmt::print("* MetaRoom {}: x {} y {} size {}x{} (background {}x{}) wraps {}\n", i, mr->x(), mr->y(), mr->width(), mr->height(), mr->fullwidth(), mr->fullheight(), mr->wraparound());
+	}
+	for (unsigned int id = 0, found = 0; found < world.map->getRoomCount() && id < 100000; id++) {
+		{
+			auto r = world.map->getRoom(id);
+			if (!r)
+				continue;
+			found++;
+			if ((int)r->x_right < x0 || (int)r->x_left > x1 || (int)std::max(r->y_left_floor, r->y_right_floor) < y0 || (int)std::min(r->y_left_ceiling, r->y_right_ceiling) > y1)
+				continue;
+			fmt::print("* Room {} type {}: x {}-{}, ceiling {}/{}, floor {}/{}, floorvalue {}, dropstatus {}, floorpoints {}, temp {} lite {} radn {} pres {} ontr {} intr {} sources heat {} light {} radiation {} pressure {} wind {},{}\n",
+				r->id, r->type, r->x_left, r->x_right, r->y_left_ceiling, r->y_right_ceiling,
+				r->y_left_floor, r->y_right_floor, r->floorvalue, r->dropstatus, r->floorpoints.size(),
+				r->temp, r->lite, r->radn, r->pres, r->ontr, r->intr, r->hsrc, r->lsrc, r->rsrc, r->psrc, r->windx, r->windy);
+			if (r->floorpoints.size()) {
+				std::string fp;
+				for (auto& pt : r->floorpoints)
+					fp += fmt::format(" ({}, {})", pt.first, pt.second);
+				fmt::print("    floorpoints (x from left wall, height above room bottom):{}\n", fp);
+			}
+			for (auto& d : r->getDoors())
+				fmt::print("    door to room {} (x {}-{}, floor {}/{}): perm {}\n", d.first->id,
+					d.first->x_left, d.first->x_right, d.first->y_left_floor, d.first->y_right_floor, d.second.perm);
+		}
+	}
+}
+
 bool Engine::tick() {
 	runDirector();
 	// developer aid: OPENC2E_SNAPSHOTS="x,y,file;x,y,file" moves the camera to
@@ -2945,36 +2996,8 @@ bool Engine::tick() {
 		if (const char* c = devenv("OPENC2E_DUMP_CHEMICALS"))
 			DumpChemicalUses(c);
 		int x0, y0, x1, y1;
-		if (const char* s = devenv("OPENC2E_DUMP_ROOMS"); s && sscanf(s, "%d,%d,%d,%d", &x0, &y0, &x1, &y1) == 4) {
-			for (unsigned int i = 0; i < world.map->getMetaRoomCount(); i++) {
-				MetaRoom* mr = world.map->getMetaRoom(i);
-				if (mr)
-					fmt::print("* MetaRoom {}: x {} y {} size {}x{} (background {}x{}) wraps {}\n", i, mr->x(), mr->y(), mr->width(), mr->height(), mr->fullwidth(), mr->fullheight(), mr->wraparound());
-			}
-			for (unsigned int id = 0, found = 0; found < world.map->getRoomCount() && id < 100000; id++) {
-				{
-					auto r = world.map->getRoom(id);
-					if (!r)
-						continue;
-					found++;
-					if ((int)r->x_right < x0 || (int)r->x_left > x1 || (int)std::max(r->y_left_floor, r->y_right_floor) < y0 || (int)std::min(r->y_left_ceiling, r->y_right_ceiling) > y1)
-						continue;
-					fmt::print("* Room {} type {}: x {}-{}, ceiling {}/{}, floor {}/{}, floorvalue {}, dropstatus {}, floorpoints {}, temp {} lite {} radn {} pres {} ontr {} intr {} sources heat {} light {} radiation {} pressure {} wind {},{}\n",
-						r->id, r->type, r->x_left, r->x_right, r->y_left_ceiling, r->y_right_ceiling,
-						r->y_left_floor, r->y_right_floor, r->floorvalue, r->dropstatus, r->floorpoints.size(),
-						r->temp, r->lite, r->radn, r->pres, r->ontr, r->intr, r->hsrc, r->lsrc, r->rsrc, r->psrc, r->windx, r->windy);
-					if (r->floorpoints.size()) {
-						std::string fp;
-						for (auto& pt : r->floorpoints)
-							fp += fmt::format(" ({}, {})", pt.first, pt.second);
-						fmt::print("    floorpoints (x from left wall, height above room bottom):{}\n", fp);
-					}
-					for (auto& d : r->getDoors())
-						fmt::print("    door to room {} (x {}-{}, floor {}/{}): perm {}\n", d.first->id,
-							d.first->x_left, d.first->x_right, d.first->y_left_floor, d.first->y_right_floor, d.second.perm);
-				}
-			}
-		}
+		if (const char* s = devenv("OPENC2E_DUMP_ROOMS"); s && sscanf(s, "%d,%d,%d,%d", &x0, &y0, &x1, &y1) == 4)
+			dumpRooms(x0, y0, x1, y1);
 	}
 
 	static size_t snapshot_index = 0;
@@ -4259,6 +4282,7 @@ bool Engine::initialSetup() {
 		get_backend()->setWindowTitle(currentworld + " - " + (version == 1 ? "Creatures" : "Zeetures"));
 	}
 
+	MapEdits::setRecording(false); // (nothing a load does is noted: MapEdits.h)
 	fmt::print("* Executing initial scripts...\n");
 	if (cmdline_bootstrap.size() == 0) {
 		world.executeBootstrap(false);
@@ -4484,6 +4508,15 @@ bool Engine::initialSetup() {
 		}
 	}
 
+	// C1/C2: the room changes the player's objects made during play (an old
+	// COB's lake: MapEdits.h), put back now that the additions and the
+	// watchers above have made theirs, so the rooms are as they were saved
+	// whichever came first
+	if (version < 3 && !MapEdits::current().empty()) {
+		int n = MapEdits::current().replay(*world.map);
+		fmt::print("* Put back {} room change(s) made by objects added from the injector\n", n);
+	}
+
 	// C2: the way down to Creatures 1's map, as this world's is (C1Layer.h)
 	if (version == 2)
 		C1Layer::afterAdditions();
@@ -4500,6 +4533,13 @@ bool Engine::initialSetup() {
 	}
 
 	applyScriptPatches(false);
+
+	// C1/C2: scripts the player's objects took away during play (SCRX in an
+	// old COB: MapEdits.h), taken away again now that every script is in
+	if (version < 3 && !MapEdits::current().removedScripts.empty()) {
+		int n = MapEdits::current().replayScripts(*world.scriptorium);
+		fmt::print("* Took away {} script(s) objects added from the injector had taken away\n", n);
+	}
 
 	// developer aid: OPENC2E_TEST_SEASON=n (0 spring, 1 summer, 2 autumn,
 	// 3 winter) sets the season after loading, for testing seasonal
@@ -4541,6 +4581,9 @@ bool Engine::initialSetup() {
 		WorldSave::ApplySavedClimate();
 	}
 
+	// from here on, room changes made by scripts are noted (MapEdits.h)
+	MapEdits::setRecording(version < 3);
+
 	return true;
 }
 
@@ -4566,6 +4609,7 @@ void Engine::shutdown() {
 			fmt::print(stderr, "Auto-save failed: {}\n", err);
 	}
 	worldready = false;
+	MapEdits::setRecording(false);
 
 	// first kill all world state, then start killing backend components
 	world.shutdown();

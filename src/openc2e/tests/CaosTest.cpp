@@ -4,30 +4,12 @@
 #include "openc2e/caosScript.h"
 #include "openc2e/caosVM.h"
 #include "openc2e/imageManager.h"
+#include "openc2e/tests/Openc2eTestHelper.h"
 
 #include <gtest/gtest-spi.h>
 #include <stdint.h>
 #include <gtest/gtest.h>
 
-class Openc2eTestHelper {
-  public:
-	static std::shared_ptr<creaturesImage> addBlnkSprite() {
-		shared_array<uint8_t> pureblack(2 * 41 * 18);
-		std::vector<Image> images(2);
-		for (size_t i = 0; i < images.size(); ++i) {
-			images[i].width = 41;
-			images[i].height = 18;
-			images[i].format = if_rgb565;
-			images[i].data = pureblack;
-		}
-
-		std::shared_ptr<creaturesImage> img(new creaturesImage("blnk"));
-		img->images = images;
-
-		world.gallery->addImage(img);
-		return img;
-	}
-};
 
 static void run_script(const std::string& dialect, const std::string& s) {
 	caosScript script(dialect, "");

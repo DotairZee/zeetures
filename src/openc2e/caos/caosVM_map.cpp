@@ -21,6 +21,7 @@
 #include "AgentHelpers.h"
 #include "Engine.h" // version
 #include "Map.h"
+#include "MapEdits.h"
 #include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
@@ -61,8 +62,9 @@ static std::shared_ptr<Room> roomForAirOf(const AgentRef& agent) {
 					 get, \
 					 set)
 
+// (a value set during play is noted for the world's save: MapEdits.h)
 #define CAOS_LVALUE_ROOM_SIMPLE(name, expr) \
-	CAOS_LVALUE_TARG_ROOM(name, (void)0, expr, expr = newvalue)
+	CAOS_LVALUE_TARG_ROOM(name, (void)0, expr, MapEdits::Watch watch_(vm, {r}); expr = newvalue)
 
 /**
  ADDM (integer) x (integer) y (integer) width (integer) height (integer) background (string)
@@ -223,6 +225,7 @@ void c_RTYP(caosVM* vm) {
 
 	std::shared_ptr<Room> room = world.map->getRoom(roomid);
 	THROW_IFNOT(room);
+	MapEdits::Watch watch(vm, {room});
 	room->type = roomtype;
 }
 
@@ -279,8 +282,8 @@ void c_SETV_RTYP(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->roomAt(vm->targ->x + (vm->targ->getWidth() / 2.0f), vm->targ->y + (vm->targ->getHeight() / 2.0f));
 	if (!r)
 		return; // TODO: correct behaviour?
-	else
-		r->type = roomtype;
+	MapEdits::Watch watch(vm, {r});
+	r->type = roomtype;
 }
 
 /**
@@ -303,6 +306,7 @@ void c_DOOR(caosVM* vm) {
 	THROW_IFNOT(r1);
 	THROW_IFNOT(r2);
 
+	MapEdits::Watch watch(vm, {r1, r2});
 	world.map->setDoorPerm(r1, r2, perm);
 }
 
@@ -1027,6 +1031,7 @@ void c_SETV_DOOR(caosVM* vm) {
 	std::shared_ptr<Room> r2 = world.map->getRoom(room2);
 	THROW_IFNOT(r1);
 	THROW_IFNOT(r2);
+	MapEdits::Watch watch(vm, {r1, r2});
 	world.map->setDoorPerm(r1, r2, perm);
 }
 
@@ -1088,6 +1093,7 @@ void c_ROOM(caosVM* vm) {
 	VM_PARAM_INTEGER(left)
 	VM_PARAM_INTEGER(roomno)
 
+	MapEdits::Watch watch(vm, roomno);
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	if (!r) {
 		std::shared_ptr<Room> r2(new Room(left, right, top, top, bottom, bottom));
@@ -1131,6 +1137,7 @@ void c_ROOM_c2(caosVM* vm) {
 	VM_PARAM_INTEGER(left)
 	VM_PARAM_INTEGER(roomno)
 
+	MapEdits::Watch watch(vm, roomno);
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	if (!r) {
 		// a new room: made in the metaroom around its middle, with the id
@@ -1309,6 +1316,7 @@ void c_SSFC(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	THROW_IFNOT(r);
 
+	MapEdits::Watch watch(vm, {r});
 	r->floorpoints.clear();
 
 	int lastx = -1;
@@ -1397,6 +1405,7 @@ void s_RMNR(caosVM* vm) {
 	THROW_IFNOT(door >= 1 && door <= (int)links.size());
 	std::shared_ptr<Room> to = world.map->getRoom(newvalue);
 	THROW_IFNOT(to);
+	MapEdits::Watch watch(vm, {r});
 	world.map->relinkNeighbour(r, links[door - 1], to);
 }
 
@@ -1428,6 +1437,7 @@ void s_RMND(caosVM* vm) {
 	std::shared_ptr<Room> r;
 	auto links = sideLinks(room, direction, r);
 	THROW_IFNOT(door >= 1 && door <= (int)links.size());
+	MapEdits::Watch watch(vm, {r});
 	world.map->setOwnDoorPerm(r, links[door - 1], newvalue);
 }
 /**
@@ -1444,6 +1454,7 @@ void c_DELN_c2(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->getRoom(room);
 	THROW_IFNOT(r);
 	THROW_IFNOT(direction >= 0 && direction <= 3);
+	MapEdits::Watch watch(vm, {r});
 	world.map->removeNeighbours(r, direction);
 }
 

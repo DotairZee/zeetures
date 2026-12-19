@@ -406,6 +406,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/imageManager.cpp
 	src/openc2e/Lift.cpp
 	src/openc2e/Map.cpp
+	src/openc2e/MapEdits.cpp
 	src/openc2e/MetaRoom.cpp
 	src/openc2e/MusicManager.cpp
 	src/openc2e/net/socket.cpp
@@ -536,6 +537,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/BreedImportTest.cpp
 	src/openc2e/tests/DataFolderTest.cpp
 	src/openc2e/tests/FamilyRelationsTest.cpp
+	src/openc2e/tests/MapEditsTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)

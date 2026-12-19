@@ -54,6 +54,7 @@
 #include "SpritePart.h"
 #include "World.h"
 #include "Map.h"
+#include "MapEdits.h"
 #include "Room.h"
 #include "caosValue.h"
 #include "caosVM.h"
@@ -935,6 +936,9 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	if (world.map)
 		for (auto& r : world.map->getRooms())
 			out << fmt::format("room-temp {} {:.2f}\n", r->id, r->tempf >= 0 ? r->tempf : (float)r->temp);
+	// room changes the player's objects made (MapEdits.h): map-room,
+	// map-floor and map-door lines, put back at load after the additions
+	MapEdits::current().write(out);
 	// bacteria and disease (Disease.h): strains, germs in rooms, who is ill
 	Disease::save(out);
 	// radiation doses (Exposure.h): creatures', and babies' before birth
@@ -1687,6 +1691,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 bool LoadWorldState(const fs::path& worlddir) {
 	s_view = SavedView();
 	s_roomTemps.clear();
+	MapEdits::current().clear(); // (filled from map- lines; Engine puts them back after the additions)
 	world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = true; // (saves made before the setting have every creature fertile)
 	world.injectedCobs.clear();
 	world.injectedScripts.clear();
@@ -1851,6 +1856,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			SavedNutrients n;
 			if (l >> n.room >> n.ontr >> n.intr >> n.ontrBase >> n.intrBase)
 				nutrients.push_back(n);
+		} else if (key.rfind("map-", 0) == 0 && !c && !e && !io) {
+			MapEdits::current().readLine(key, l);
 		} else if (key == "room-temp") {
 			unsigned int room;
 			float t;

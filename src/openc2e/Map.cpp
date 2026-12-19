@@ -157,6 +157,16 @@ void Map::relinkNeighbour(const std::shared_ptr<Room>& r, const std::shared_ptr<
 	r->doors[newroom] = d;
 }
 
+void Map::setOwnDoor(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& other, int perm, bool everOpen) {
+	RoomDoor& d = r->doors[other];
+	d.perm = perm;
+	d.everOpen = d.everOpen || everOpen || perm > 0;
+}
+
+void Map::removeOwnDoor(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& other) {
+	r->doors.erase(other);
+}
+
 int Map::getDoorPerm(const std::shared_ptr<Room>& r1, const std::shared_ptr<Room>& r2) {
 	if (!hasDoor(r1, r2)) {
 		throw Exception("Door doesn't exist!");

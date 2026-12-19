@@ -81,6 +81,10 @@ class Map {
 	void setOwnDoorPerm(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& other, int perm);
 	// r's link to oldroom now leads to newroom, keeping its permeability
 	void relinkNeighbour(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& oldroom, const std::shared_ptr<Room>& newroom);
+	// r's own link to other set to exactly this, or taken away (other's
+	// link back unchanged; MapEdits puts back a saved world's links)
+	void setOwnDoor(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& other, int perm, bool everOpen);
+	void removeOwnDoor(const std::shared_ptr<Room>& r, const std::shared_ptr<Room>& other);
 
 	unsigned int getMetaRoomCount();
 	std::shared_ptr<Room> getRoom(unsigned int);
