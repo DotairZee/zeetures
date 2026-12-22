@@ -15,6 +15,12 @@
 // A pointer to a folder that is not there (a drive unplugged) is never
 // silently replaced by a fresh start: the player is asked (startUp).
 //
+// On Windows the usual place, Documents\My Games, is not ours alone: other
+// games keep their saves there. So only our own things (isOurs) are ever
+// counted, copied or removed. Until 0.91.0 a move, or a first start with
+// another folder chosen, took everything in My Games with it (a player's
+// report, 2026-12-22).
+//
 // What stays in the usual place whatever is chosen: the pointer itself, and
 // the log of a start that could not reach the chosen folder (the player
 // chose "the usual place this time", or quit at that question).
@@ -72,6 +78,10 @@ bool isEmptyFolder(const std::filesystem::path& folder);
 // whether a folder holds a copy that was cut short
 bool holdsUnfinishedCopy(const std::filesystem::path& folder);
 
+// whether a name at the top of a base folder is one Zeetures makes: a
+// per-game folder, the remembered game folder, the pointers, the logs...
+bool isOurs(const std::filesystem::path& name);
+
 struct Resolved {
 	std::filesystem::path base;
 	Where where = Where::USUAL;
@@ -108,11 +118,14 @@ struct Made {
 // The quick checks, without looking inside: to is not from, nor inside it,
 // nor around it.
 bool checkTarget(const std::filesystem::path& from, const std::filesystem::path& to, std::string& err);
-// Lists what moving from into to would copy. skipTop: names at the top of
+// Lists what moving from into to would copy: of a base folder, only what is
+// ours at its top (Take::OURS); of a folder that is all ours (the usual
+// Backups folder), everything. skipTop: names at the top of
 // from that are left out (the pointer, logs...). Fails, saying why, when to
 // is from, one is inside the other, or a file is already there (except the
 // logs, which are left as they are).
-bool makePlan(const std::filesystem::path& from, const std::filesystem::path& to, const std::vector<std::string>& skipTop, Plan& plan, std::string& err);
+enum class Take { OURS, EVERYTHING };
+bool makePlan(const std::filesystem::path& from, const std::filesystem::path& to, const std::vector<std::string>& skipTop, Plan& plan, std::string& err, Take take = Take::OURS);
 // Copies every file of the plan, then compares each copy with its original
 // (size, then every byte). On any failure (or progress.cancel) what it made
 // is removed again and it returns false.
@@ -133,7 +146,8 @@ struct Removal {
 Removal removeOld(const Plan& plan, bool removeFrom);
 
 // the list of old copies to remove, left in the new folder for the next
-// start (kLeftoversName)
+// start (kLeftoversName). Reading it leaves out what is not ours, so a list
+// 0.90.0 or 0.91.0 wrote removes nobody else's files
 bool writeLeftovers(const Plan& plan, std::string& err);
 bool readLeftovers(const std::filesystem::path& base, Plan& plan);
 

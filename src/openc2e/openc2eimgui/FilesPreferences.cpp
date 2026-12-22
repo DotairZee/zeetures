@@ -119,6 +119,8 @@ void startSizeScan() {
 		std::uintmax_t rest = 0;
 		forEachEntry(base, [&](const fs::directory_entry& e) {
 			std::error_code ec;
+			if (!DataFolder::isOurs(e.path().filename()))
+				return; // (another game's, in Documents\My Games)
 			if (e.is_directory(ec) && u8(e.path().filename()) == game) {
 				forEachEntry(e.path(), [&](const fs::directory_entry& g) {
 					std::error_code e2;
@@ -305,6 +307,7 @@ void openAsk(bool backups, const fs::path& chosen, bool special) {
 			s_job.toDefault = special;
 			s_job.target = special ? DataFolder::defaultBackupsFolder() : chosen;
 			s_job.holds = !DataFolder::isEmptyFolder(s_job.target);
+			s_job.fromDefault = s_job.from == DataFolder::defaultBackupsFolder();
 		}
 	} catch (std::exception& e) {
 		s_job.problem = e.what();
@@ -351,8 +354,9 @@ void startMove() {
 	auto w = std::make_shared<Worker>();
 	s_job.worker = w;
 	const fs::path from = s_job.from, to = s_job.target;
-	std::thread([w, from, to] {
-		if (DataFolder::makePlan(from, to, {DataFolder::kPointerName, DataFolder::kLeftoversName}, w->plan, w->err))
+	const DataFolder::Take take = s_job.backups ? DataFolder::Take::EVERYTHING : DataFolder::Take::OURS;
+	std::thread([w, from, to, take] {
+		if (DataFolder::makePlan(from, to, {DataFolder::kPointerName, DataFolder::kLeftoversName}, w->plan, w->err, take))
 			w->ok = DataFolder::copyAndCheck(w->plan, w->progress, w->made, w->err);
 		w->finished = true;
 	}).detach();
@@ -374,7 +378,6 @@ void finishMove() {
 		return failed(w->err);
 	std::string err;
 	if (s_job.backups) {
-		s_job.fromDefault = s_job.from == DataFolder::defaultBackupsFolder();
 		if (!DataFolder::setChosenBackupsFolder(s_job.toDefault ? fs::path() : s_job.target, err)) {
 			DataFolder::undo(w->made);
 			return failed(err);
@@ -464,6 +467,19 @@ void drawAsk() {
 		ImGui::PopTextWrapPos();
 		return;
 	}
+	// (backups in a folder the player chose, which may hold other things, are
+	// not moved out of it: nothing tells them from the rest)
+	if (b && !s_job.fromDefault) {
+		ImGui::TextDisabled("What is in %s now stays there.", u8(s_job.from).c_str());
+		ImGui::Spacing();
+		if (pressed("Keep them there", "move"))
+			useAsItIs();
+		ImGui::SameLine();
+		if (pressed("Cancel", "cancel"))
+			setStage(STAGE_NONE);
+		ImGui::PopTextWrapPos();
+		return;
+	}
 	SizeResult sz = sizeNow();
 	if (b)
 		ImGui::TextDisabled("The backups are copied there and checked, file by file; then the old copies are removed.");
@@ -471,7 +487,7 @@ void drawAsk() {
 		ImGui::TextDisabled("%s copied there and checked, file by file; then the old copies are removed.",
 			sz.have ? (DataFolder::sizeText(sz.total) + " is").c_str() : "Everything is");
 	if (!b)
-		ImGui::TextDisabled("Zeetures saves the world first and opens it again from the new place.");
+		ImGui::TextDisabled("Only Zeetures' own things are moved. Zeetures saves the world first and opens it again from the new place.");
 	ImGui::TextDisabled("If anything goes wrong, nothing is removed and the old folder stays in use.");
 	ImGui::Spacing();
 	// (backups may go into a folder with other things in it; files of the
@@ -738,10 +754,18 @@ std::string keepThingsIn(const fs::path& target, Where w) {
 	DataFolder::moveLogTo(target);
 	DataFolder::removeOld(plan, false);
 	// portable on a computer that had nothing of Zeetures' before: the usual
-	// place this start made goes again (it holds only this start's own files)
+	// place this start made goes again (our own files, then the folder if
+	// that leaves it empty)
 	if (w == Where::PORTABLE && DataFolder::usualMadeThisRun()) {
+		std::vector<fs::path> ours;
+		forEachEntry(from, [&](const fs::directory_entry& e) {
+			if (DataFolder::isOurs(e.path().filename()))
+				ours.push_back(e.path());
+		});
 		std::error_code ec;
-		fs::remove_all(from, ec);
+		for (auto& p : ours)
+			fs::remove_all(p, ec);
+		fs::remove(from, ec);
 	}
 	fmt::print("* Zeetures folder: {} ({} at the first start)\n", u8(target), w == Where::PORTABLE ? "portable, chosen" : "chosen");
 	std::fflush(stdout);

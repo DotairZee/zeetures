@@ -192,6 +192,54 @@ TEST(DataFolder, CopyCheckSwitchThenRemove) {
 
 // a failure part way through the copy: nothing of the old folder is touched,
 // what was copied is gone again, and the pointer still names the old folder
+// Documents\\My Games on Windows is every game's: a move took them all along
+// (a player's report, 2026-12-22)
+TEST(DataFolder, OtherGamesStayWhereTheyAre) {
+	TempDir t;
+	const fs::path usual = t.p / "My Games", to = t.p / "D" / "Zeetures";
+	makeHome(usual);
+	writeFile(usual / "Skyrim" / "Saves" / "save1.ess", "dragons");
+	writeFile(usual / "Terraria" / "Creatures 2" / "world.wld", "not ours either");
+	writeFile(usual / "desktop.ini", "[x]");
+	Plan plan;
+	std::string err;
+	ASSERT_TRUE(makePlan(usual, to, {kPointerName, kLeftoversName}, plan, err)) << err;
+	for (auto& f : plan.files)
+		EXPECT_TRUE(isOurs(*f.begin())) << f;
+	for (auto& d : plan.dirs)
+		EXPECT_TRUE(isOurs(*d.begin())) << d;
+	Progress pr;
+	Made made;
+	ASSERT_TRUE(copyAndCheck(plan, pr, made, err)) << err;
+	EXPECT_FALSE(fs::exists(to / "Skyrim"));
+	EXPECT_TRUE(fs::exists(to / "Creatures 2" / "Worlds" / "Home" / "save" / "state.txt"));
+	EXPECT_TRUE(fs::exists(to / "game-folder.txt"));
+	EXPECT_TRUE(removeOld(plan, false).kept.empty());
+	EXPECT_FALSE(fs::exists(usual / "Creatures 2"));
+	EXPECT_EQ(readFile(usual / "Skyrim" / "Saves" / "save1.ess"), "dragons");
+	EXPECT_EQ(readFile(usual / "Terraria" / "Creatures 2" / "world.wld"), "not ours either");
+	EXPECT_TRUE(fs::exists(usual / "desktop.ini"));
+}
+
+// a list of old copies left by 0.90.0 or 0.91.0, which had taken them all
+TEST(DataFolder, AnOldListRemovesNobodyElsesFiles) {
+	TempDir t;
+	const fs::path usual = t.p / "My Games", to = t.p / "D" / "Zeetures";
+	makeHome(usual);
+	writeFile(usual / "Skyrim" / "Saves" / "save1.ess", "dragons");
+	Plan plan, back;
+	std::string err;
+	ASSERT_TRUE(makePlan(usual, to, {kPointerName}, plan, err, Take::EVERYTHING)) << err;
+	fs::create_directories(to);
+	ASSERT_TRUE(writeLeftovers(plan, err)) << err;
+	ASSERT_TRUE(readLeftovers(to, back));
+	EXPECT_EQ(back.files.size(), back.sizes.size());
+	EXPECT_EQ(back.files.size() + 1, plan.files.size());
+	removeOld(back, false);
+	EXPECT_FALSE(fs::exists(usual / "Creatures 2"));
+	EXPECT_EQ(readFile(usual / "Skyrim" / "Saves" / "save1.ess"), "dragons");
+}
+
 TEST(DataFolder, FailureMidwayLeavesTheOldFolderInUse) {
 	NoHooks restore;
 	TempDir t;

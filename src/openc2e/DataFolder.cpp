@@ -242,6 +242,14 @@ bool holdsUnfinishedCopy(const fs::path& folder) {
 	return there(folder / kUnfinishedName);
 }
 
+bool isOurs(const fs::path& name) {
+	// (the game folders holdsData looks for; openc2e's for other games stay,
+	// where openc2e finds them)
+	static const char* const names[] = {"Creatures 2", "Creatures 1", "game-folder.txt", kPointerName, kBackupsPointerName, kLeftoversName, kUnfinishedName,
+		"zeetures-log.txt", "zeetures-log-previous.txt", "zeetures-crash.dmp"};
+	return std::any_of(std::begin(names), std::end(names), [&](const char* n) { return sameName(name, fs::path(n)); });
+}
+
 bool isEmptyFolder(const fs::path& folder) {
 	std::error_code ec;
 	if (!isDir(folder))
@@ -309,7 +317,7 @@ bool checkTarget(const fs::path& from, const fs::path& to, std::string& err) {
 	return true;
 }
 
-bool makePlan(const fs::path& from, const fs::path& to, const std::vector<std::string>& skipTop, Plan& plan, std::string& err) {
+bool makePlan(const fs::path& from, const fs::path& to, const std::vector<std::string>& skipTop, Plan& plan, std::string& err, Take take) {
 	plan = Plan{};
 	plan.from = from;
 	plan.to = to;
@@ -335,7 +343,7 @@ bool makePlan(const fs::path& from, const fs::path& to, const std::vector<std::s
 		const fs::path rel = it->path().lexically_relative(from);
 		std::error_code e2;
 		const bool isDirectory = it->is_directory(e2);
-		if (it.depth() == 0 && (std::find(skipTop.begin(), skipTop.end(), utf8(rel)) != skipTop.end() || utf8(rel) == kLeftoversName || utf8(rel) == kUnfinishedName)) {
+		if (it.depth() == 0 && ((take == Take::OURS && !isOurs(rel)) || std::find(skipTop.begin(), skipTop.end(), utf8(rel)) != skipTop.end() || utf8(rel) == kLeftoversName || utf8(rel) == kUnfinishedName)) {
 			if (isDirectory)
 				it.disable_recursion_pending();
 			continue;
@@ -656,6 +664,12 @@ bool readLeftovers(const fs::path& base, Plan& plan) {
 		if (tab == std::string::npos)
 			continue;
 		const std::string kind = line.substr(0, tab), rest = line.substr(tab + 1);
+		// (the path is after the last tab: "file SIZE PATH", "dir PATH")
+		if (kind != "from") {
+			const fs::path rel = fromUtf8(rest.substr(rest.rfind('\t') + 1));
+			if (rel.empty() || !isOurs(*rel.begin()))
+				continue;
+		}
 		if (kind == "from")
 			plan.from = fromUtf8(rest);
 		else if (kind == "dir")
