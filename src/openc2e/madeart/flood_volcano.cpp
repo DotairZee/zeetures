@@ -248,7 +248,7 @@ static std::vector<Rgba> chamberWater(const std::vector<Column>& c) {
 	return out;
 }
 
-static Register zfvw("zfvw", [] {
+static std::vector<Rgba> cavernWater() {
 	FloodPixels water;
 	const int n = sizeof(cavern) / sizeof(cavern[0]);
 	int y1 = 0;
@@ -273,6 +273,49 @@ static Register zfvw("zfvw", [] {
 				continue;
 			for (int y = std::max(CAVERN_Y, top); y <= bottom; y++)
 				water.at(x, y, im.at(x - CAVERN_X, y - CAVERN_Y));
+		}
+	}
+	return std::vector<Rgba>{im};
+}
+
+static Register zfvw("zfvw", cavernWater);
+
+// zvgw: the same water over the part of Volcano Garden's lake that the
+// cavern's does not reach (its western end, and slivers along its bed), so
+// with both in a world the whole lake is under it; owner, 2026-12-21. A
+// picture of its own, shown only with the garden (volcano-garden.cos): zfvw
+// keeps the shape it has. The lake's outline is read from the player's own
+// copy of the garden's picture (vsmp.s16, at 6484, 1943): frame 1 is the
+// stipple the COB lays over its lake, and the blue around that in frame 0 is
+// the lake's edge.
+static Register zvgw("zvgw", [] {
+	const std::vector<Rgba> garden = playerSprite("vsmp");
+	const int GX = 6484, GY = 1943;
+	if (garden.size() < 2 || garden[1].w != garden[0].w || garden[1].h != garden[0].h)
+		return std::vector<Rgba>{Rgba(1, 1)};
+	const Rgba cavernIm = cavernWater()[0];
+	const Rgba &land = garden[0], &lake = garden[1];
+	FloodPixels water;
+	Rgba im(land.w, land.h);
+	for (int x = 0; x < land.w; x++) {
+		// the lake's column, its edge a pixel or two past the stipple
+		int top = -1, bottom = -1;
+		for (int cx = std::max(0, x - 2); cx <= std::min(land.w - 1, x + 2); cx++)
+			for (int y = 0; y < lake.h; y++)
+				if (lake.at(cx, y)[3]) {
+					top = top < 0 ? y : std::min(top, y);
+					bottom = std::max(bottom, y);
+				}
+		if (top < 0)
+			continue;
+		for (int y = std::max(0, top - 4); y <= std::min(land.h - 1, bottom + 4); y++) {
+			const uint8_t* p = land.at(x, y);
+			if (!p[3] || p[2] <= p[0] + 60 || p[2] <= 90)
+				continue; // (sand, rock)
+			const int wx = x + GX, wy = y + GY, cx = wx - CAVERN_X, cy = wy - CAVERN_Y;
+			if (cx >= 0 && cy >= 0 && cx < cavernIm.w && cy < cavernIm.h && cavernIm.at(cx, cy)[3])
+				continue; // (under the cavern's water already)
+			water.at(wx, wy, im.at(x, y));
 		}
 	}
 	return std::vector<Rgba>{im};

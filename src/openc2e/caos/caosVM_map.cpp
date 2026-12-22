@@ -1458,4 +1458,17 @@ void c_DELN_c2(caosVM* vm) {
 	world.map->removeNeighbours(r, direction);
 }
 
+/**
+ RMOG (command) room (integer)
+ %status maybe
+ %variants c2
+
+ (An openc2e extension.) Puts the given room back as the world file and the world additions have it: its edges, values, floor line and links to and from other rooms, whatever scripts have changed since. Undoes what an added object did to a room when its own remover does not (Volcano Garden's lake). Does nothing for a room made during play.
+*/
+void c_RMOG(caosVM* vm) {
+	VM_PARAM_INTEGER(room)
+
+	MapEdits::restoreOriginal(*world.map, (unsigned int)room);
+}
+
 /* vim: set noet: */

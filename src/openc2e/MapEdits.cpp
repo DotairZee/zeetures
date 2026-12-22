@@ -199,6 +199,21 @@ void Log::write(std::ostream& out) const {
 	}
 }
 
+// The doorways of the volcano's two hatches and of the outer doors its
+// airlocks have while it is flooded. The Additions make those doors again at
+// every load, always the same way (volcano-passage.cos: open;
+// volcano-waterlocks.cos: hatches shut, outer doors open), so a doorway kept
+// from play did not fit its door: a world saved with an airlock changed over
+// came back with the hatches shut and their doorways open (2026-12-21). What
+// a save has for them is passed over.
+static bool doorwayMadeAtLoad(unsigned int from, unsigned int to) {
+	static const unsigned int pairs[][2] = {{162, 212}, {212, 163}, {167, 213}, {213, 105}};
+	for (auto& p : pairs)
+		if ((from == p[0] && to == p[1]) || (from == p[1] && to == p[0]))
+			return true;
+	return false;
+}
+
 bool Log::readLine(const std::string& key, std::istream& l) {
 	if (key == "map-room") {
 		unsigned int id;
@@ -237,7 +252,15 @@ bool Log::readLine(const std::string& key, std::istream& l) {
 	if (key == "map-scrx") {
 		std::array<int, 4> k;
 		if (l >> k[0] >> k[1] >> k[2] >> k[3])
-			removedScripts.insert(k);
+		{
+			// (Volcano Garden took away the push script of the volcano's
+			// southwest hatch and the timers of its flame, lava and steam.
+			// They stay now, script-patches.txt, so a world saved before
+			// that gets them back; owner, 2026-12-21)
+			static const std::set<std::array<int, 4>> garden = {{2, 9, 10, 1}, {2, 3, 14, 9}, {2, 3, 15, 9}, {2, 3, 16, 9}, {2, 3, 17, 9}};
+			if (!garden.count(k))
+				removedScripts.insert(k);
+		}
 		return true;
 	}
 	if (key == "map-door") {
@@ -253,7 +276,8 @@ bool Log::readLine(const std::string& key, std::istream& l) {
 			d.perm = std::atoi(perm.c_str());
 			d.everOpen = everOpen != 0;
 		}
-		doors[{from, to}] = d;
+		if (!doorwayMadeAtLoad(from, to))
+			doors[{from, to}] = d;
 		return true;
 	}
 	return false;
@@ -318,6 +342,62 @@ int Log::replay(Map& map) const {
 Log& current() {
 	static Log log;
 	return log;
+}
+
+static std::map<unsigned int, RoomState> s_originals;
+
+void noteOriginals(const Map& map) {
+	s_originals.clear();
+	for (auto& r : const_cast<Map&>(map).getRooms())
+		if (r)
+			s_originals[r->id] = capture(r);
+}
+
+bool restoreOriginal(Map& map, unsigned int room) {
+	auto it = s_originals.find(room);
+	std::shared_ptr<Room> r = map.getRoom(room);
+	if (!r || it == s_originals.end())
+		return false;
+	const RoomState& o = it->second;
+	r->setBounds(o.value[Left], o.value[Right], o.value[Top], o.value[Top], o.value[Bottom], o.value[Bottom]);
+	for (int f = Type; f < FieldCount; f++)
+		if (f != Temperature && f != Organic && f != Inorganic)
+			setField(*r, f, o.value[f]);
+	r->ontr = r->ontrBase >= 0 ? r->ontrBase : o.value[Organic];
+	r->intr = r->intrBase >= 0 ? r->intrBase : o.value[Inorganic];
+	r->floorpoints = o.floor;
+
+	Log& log = current();
+	log.rooms.erase(room);
+	log.floors.erase(room);
+	// one link, from one room to another, as it was
+	auto link = [&](unsigned int from, unsigned int to) {
+		if (doorwayMadeAtLoad(from, to))
+			return;
+		auto a = map.getRoom(from), b = map.getRoom(to);
+		auto s = s_originals.find(from);
+		if (!a || !b || s == s_originals.end())
+			return;
+		auto d = s->second.doors.find(to);
+		if (d != s->second.doors.end() && d->second.present)
+			map.setOwnDoor(a, b, d->second.perm, d->second.everOpen);
+		else
+			map.removeOwnDoor(a, b);
+		log.doors.erase({from, to});
+	};
+	std::set<unsigned int> others;
+	for (auto& kv : o.doors)
+		others.insert(kv.first);
+	for (auto& kv : capture(r).doors)
+		others.insert(kv.first);
+	for (auto& [id, s] : s_originals)
+		if (s.doors.count(room))
+			others.insert(id);
+	for (unsigned int other : others) {
+		link(room, other);
+		link(other, room);
+	}
+	return true;
 }
 
 static bool s_recording = false;

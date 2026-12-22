@@ -137,6 +137,17 @@ class Log {
 // this world's record
 Log& current();
 
+// The rooms as the world file and the Additions have them, noted at each load
+// before the watchers and what the save puts back (Engine::initialSetup), so
+// a COB's own can be undone (RMOG; Volcano Garden's remover left its lake;
+// owner, 2026-12-21).
+void noteOriginals(const Map& map);
+// Puts one room back so: its edges, values, floor line and links both ways,
+// and forgets what was kept for it. Its temperature stays, and its nutrients
+// go back to the level they settle toward. The doorways of the volcano's
+// hatches and airlocks are left to their doors. False if it was not noted.
+bool restoreOriginal(Map& map, unsigned int room);
+
 // whether changes are noted (off until a world has finished loading)
 bool recording();
 void setRecording(bool on);

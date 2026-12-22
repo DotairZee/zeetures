@@ -149,8 +149,7 @@ Rgba backgroundRegion(int x0, int y0, int x1, int y1) {
 	return out;
 }
 
-std::vector<Rgba> gameSprite(const std::string& name) {
-	S16 s = readS16(findGameImageFile(name + ".s16"));
+static std::vector<Rgba> spriteFrames(const S16& s) {
 	std::vector<Rgba> out;
 	for (auto& f : s.frames) {
 		Rgba im(f.w, f.h);
@@ -164,6 +163,14 @@ std::vector<Rgba> gameSprite(const std::string& name) {
 		out.push_back(std::move(im));
 	}
 	return out;
+}
+
+std::vector<Rgba> gameSprite(const std::string& name) {
+	return spriteFrames(readS16(findGameImageFile(name + ".s16")));
+}
+
+std::vector<Rgba> playerSprite(const std::string& name) {
+	return spriteFrames(readS16(findImageFile(name + ".s16")));
 }
 
 Register::Register(const std::string& name, Maker maker, bool replaces) {

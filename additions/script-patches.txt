@@ -621,3 +621,19 @@ replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi
 scrp 2 19 9 256
 find base 9 anim [012R] setv vely 2 loop
 replace lock base 9 anim [012R] setv vely 2 loop
+
+* Volcano Garden (the owner's 1999 COB; pictures Christian Herwitz, scripts
+* Jay Dino): its timer, once, killed the volcano's southwest hatch (2 9 10),
+* the lava's bubbles and the steam (2 3 15 to 17), took their scripts and the
+* flame's away, and opened the hatch's doorway for good. Under the Flood
+* Volcano that left the west airlock with no inner door, and none of it came
+* back when the garden was removed. The hatch stays now, a regular one with
+* the garden alone and the airlock's with both, and volcano-garden.cos hides
+* the rest while the garden is there (owner, 2026-12-21).
+scrp 2 1 21067 9
+find enum 2 3 15 kill targ next enum 2 3 16 kill targ next enum 2 3 17 kill targ next enum 2 9 10 kill targ next setv door 1 212 163 255 scrx 2 9 10 1 scrx 2 3 14 9 scrx 2 3 15 9 scrx 2 3 16 9 scrx 2 3 17 9 targ ownr
+replace targ ownr
+* and it hides the two vents standing in its lake, where it killed them: they
+* are back when the garden goes
+find doif posl lt 7662 kill targ
+replace doif posl lt 7662 show 0

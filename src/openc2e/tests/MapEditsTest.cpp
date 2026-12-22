@@ -216,6 +216,30 @@ TEST(MapEditsLog, AnOldSaveHasNoLines) {
 // the save is written; the map is built again from scratch, the watcher's
 // own change made again at load (as our additions do), and the replay
 // brings back exactly the live rooms.
+// Volcano Garden took away the volcano's southwest hatch's push script; the
+// hatch stays now, so a world saved before that has it again
+TEST(MapEditsLog, TheVolcanoHatchKeepsItsScript) {
+	Log log;
+	for (const char* k : {"2 9 10 1", "2 3 14 9", "2 3 17 9", "2 3 99 9"}) {
+		std::istringstream l(k);
+		EXPECT_TRUE(log.readLine("map-scrx", l));
+	}
+	EXPECT_EQ(log.removedScripts.size(), 1u);
+	EXPECT_TRUE(log.removedScripts.count({2, 3, 99, 9}));
+}
+
+// the volcano's hatches and airlock doors are made again at every load, so
+// their doorways are not put back from a save (either way round)
+TEST(MapEditsLog, TheVolcanoAirlocksDoorwaysAreNotPutBack) {
+	Log log;
+	for (const char* k : {"212 163 255 1", "163 212 255 1", "162 212 0 1", "167 213 255 1", "105 213 0 1", "167 166 0 1"}) {
+		std::istringstream l(k);
+		EXPECT_TRUE(log.readLine("map-door", l));
+	}
+	ASSERT_EQ(log.doors.size(), 1u);
+	EXPECT_TRUE(log.doors.count({167, 166}));
+}
+
 TEST_F(MapEditsTest, ReplayBringsBackTheLiveRooms) {
 	{
 		PlayerCobScope players;
@@ -291,6 +315,28 @@ TEST_F(MapEditsTest, AReplayedRoomKeepsTheTemperatureTheSaveGives) {
 	EXPECT_EQ(r2->pres, 200);
 	EXPECT_EQ(r2->temp, 140);
 	EXPECT_EQ(r2->ontr, 33);
+}
+
+// RMOG: a room as it was before a COB changed it, with nothing kept for it
+TEST_F(MapEditsTest, ARoomIsPutBackAsItWas) {
+	noteOriginals(*world.map);
+	const RoomState one = capture(world.map->getRoom(1)), three = capture(world.map->getRoom(3));
+	{
+		PlayerCobScope players;
+		runC2("room 1 0 0 100 90 2 0 0 0 173 200 71 108 0 0 0 7 1 ssfc 1 2 0 10 100 20 deln 1 3 setv door 0 1 2 0");
+	}
+	EXPECT_FALSE(current().empty());
+	EXPECT_NE(capture(world.map->getRoom(1)).value, one.value);
+	runC2("rmog 1");
+	const RoomState back = capture(world.map->getRoom(1));
+	for (int f = 0; f < FieldCount; f++)
+		if (f != Temperature) // (it stays)
+			EXPECT_EQ(back.value[f], one.value[f]) << fieldName(f);
+	EXPECT_EQ(back.floor, one.floor);
+	EXPECT_EQ(back.doors, one.doors);
+	EXPECT_EQ(capture(world.map->getRoom(3)).doors, three.doors);
+	EXPECT_TRUE(current().empty());
+	runC2("rmog 999"); // (no such room: nothing)
 }
 
 TEST_F(MapEditsTest, NothingIsNotedWhileNotRecordingOrForAnotherScript) {

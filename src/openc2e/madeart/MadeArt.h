@@ -57,6 +57,10 @@ Rgba backgroundRegion(int x0, int y0, int x1, int y1);
 // Empty if missing.
 std::vector<Rgba> gameSprite(const std::string& name);
 
+// the same for a sprite an added object brought (a COB's, in the player's
+// Images folder; the game's folder if it was put there)
+std::vector<Rgba> playerSprite(const std::string& name);
+
 // a recipe: the frames of one picture, or none if it can't be made
 using Maker = std::function<std::vector<Rgba>()>;
 
