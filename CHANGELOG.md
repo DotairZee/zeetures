@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1389 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1394 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 19 December 2026
+- [Unreleased](#unreleased): 1 commits, 22 December 2026
+- [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
 - [0.91.0](#version-0910): 11 commits, 19 December 2026
 - [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
 - [0.89.0](#version-0890): 2 commits, 18 December 2026
@@ -214,6 +215,97 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Unreleased
 
 Changes since the last version.
+
+### 22 December 2026
+
+#### Version 0.92.0
+
+[`69a29bfa`](https://github.com/DotairZee/zeetures/commit/69a29bfa149cc1b8a1dd72edab92b2b9ed7a070a)
+
+Doors and airlocks to lock and lifts, vehicles, and teleporters to disable
+with a right-click, "sleepy?" and its answers, weather in photos, sleep under
+water for creatures that breathe it, the Volcano Garden with or without the
+Flood Volcano, and a move of Zeetures' folder that leaves other games'
+folders alone. About 397 hours of work.
+
+## Version 0.92.0
+
+Right-click to lock doors and airlocks, or to disable lifts, vehicles and teleporters; ask creatures how they feel ("sleepy?"); weather in photos; frog norns and grown MerNorns sleep under water, all from Caitlin's notes; and the Volcano Garden added beside the Flood Volcano or alone, with the right hatches, vents, bushes and lake, and removed cleanly. Moving Zeetures' folder on Windows no longer takes other games' folders out of My Games (found by Bunni).
+
+### 22 December 2026
+
+#### Moving Zeetures' folder leaves other games' folders alone
+
+[`609d9ffa`](https://github.com/DotairZee/zeetures/commit/609d9ffac76bbdeacc6b0d4c50827d9fad11a969)
+
+On Windows the usual place, Documents\My Games, is where many games keep
+their saves. Choosing another folder in Preferences, or anywhere but the
+usual place at the first start, copied everything in it and then removed the
+originals, other games' among them (0.90.0 and 0.91.0; reported by Plague
+Bunni). Only Zeetures' own things are now counted, copied, and removed:
+the Creatures 2 and Creatures 1 folders and the files it keeps beside them.
+A list of old copies those versions left for the next start is held to the
+same rule. World backups in a folder the player chose stay there when
+another is chosen, as nothing tells them from the folder's other files.
+
+#### Lock doors, disable vehicles; "sleepy?"; weather in photos
+
+[`06dc5679`](https://github.com/DotairZee/zeetures/commit/06dc5679d867829d0ec575a8e5571c35c6850212)
+
+From Caitlin's suggestions.
+
+- Right-click a door, lift, boat, the submarine, the flying fox, the cable
+  car, or a teleporter for a menu with one choice: lock or unlock a door,
+  disable or enable the others (ObjectLocks, LockMenu). A locked thing takes
+  no press from the hand, a creature, or another object, and a disabled
+  vehicle's callers do nothing. An open door is shut first; the two doors of
+  an airlock lock together (the submarine's dock, the west sea's airlock,
+  and the Flood Volcano's two). A trip under way is finished. Kept with the
+  world. Nothing marks what is locked. Achievement: Under Lock and Key.
+- Type a feeling with a question mark ("sleepy?") and the creatures that
+  hear it say how much they feel it: no, yes, or with very, really,
+  seriously, intensely, or extremely. Achievement: How Do You Feel?
+- Photos show the weather; a Weather box in the Owner's Kit, ticked as it
+  comes, turns it off. The boxes are in two rows.
+- Help: Locking doors, and turning lifts off; asking how they feel; photos.
+
+#### Sleep in water: creatures that breathe it sleep on
+
+[`16255c96`](https://github.com/DotairZee/zeetures/commit/16255c96839b12aa0fbecb689995ab9e93fa6f8f)
+
+Frog norns and MerNorns dropped off under water, asleep by choice or from
+sleepiness, and the mind woke them within a few ticks as if they were
+drowning. A creature that breathes water now sleeps its sleep out there
+(301 ticks in the test, from 4 to 6). One that breathes air is still woken
+at once, baby MerNorns among them: the pack's genome gives them the water
+only from youth. Reported by Caitlin.
+
+### 21 December 2026
+
+#### Volcano Garden: hatches, vents, bushes, the whole lake, and a clean removal
+
+[`c96b37d8`](https://github.com/DotairZee/zeetures/commit/c96b37d85586156a9f22fa12234861fb640cf56a)
+
+For players who add the 1999 COB "Volcano Garden" (pictures Christian
+Herwitz, scripts Jay Dino) themselves; it is not in the Agent Injector's
+lists. A watcher (volcano-garden.cos) follows whether it and the Flood
+Volcano are there, in whichever order they came or went:
+- With the flood, the hatches keep their airlocks; the garden alone has
+  regular hatches. Its timer no longer takes away the southwest hatch, the
+  lava's bubbles, the steam and the flame (script-patches.txt).
+- The two vents standing in its lake are hidden while it is there.
+- The volcano's bushes stand in front of its picture.
+- With the flood, all of its lake is under the water (zvgw, a second piece
+  of the flood's water, read from the player's own copy of the picture).
+  The flood alone looks as it did.
+- Removing it takes its lake and its room changes too, also in worlds it
+  was removed from before. New CAOS command RMOG puts a room back as the
+  world file and the additions have it.
+
+Also fixed:
+- ESCN did not see the world file's scenery.
+- A flooded world saved with an airlock changed over came back with its
+  hatches shut and their doorways open.
 
 ### 19 December 2026
 
