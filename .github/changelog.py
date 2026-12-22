@@ -880,6 +880,12 @@ VERSIONS = [
      "mothers broody from hatching); ettins speak a new tongue of their own, and grendels and ettins "
      "have their own cries for what they borrowed from norns, all made from scratch; suckling sounds for "
      "each kind; and young MerNorns' legs no longer drawn too big."),
+    ("0.92.0", "609d9ffa",
+     "Right-click to lock doors and airlocks, or to disable lifts, vehicles and teleporters; ask "
+     "creatures how they feel (\"sleepy?\"); weather in photos; frog norns and grown MerNorns sleep "
+     "under water, all from Caitlin's notes; and the Volcano Garden added beside the Flood Volcano or "
+     "alone, with the right hatches, vents, bushes and lake, and removed cleanly. Moving Zeetures' "
+     "folder on Windows no longer takes other games' folders out of My Games (found by Bunni)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
