@@ -123,6 +123,14 @@ struct Utterance {
 	std::vector<std::pair<std::string, unsigned int>> items; // and its names for particular things (itemNames), with their type
 };
 Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c);
+// Asked how strongly it feels a need ("sleepy?"), at a drive level of 0-255:
+// -1 "no", 0 "yes", 1-5 very, really, seriously, intensely, extremely. Asked,
+// it grades the whole of the feeling; a need it speaks of by itself is
+// strong already, so there the words start at 200 (phraseFor "need").
+int feelingAnswer(int level);
+// The need the hand asks about: a feeling's word among those understood
+// (word list numbers) in a line with a question mark; -1 none.
+int feelingAsked(const std::string& typed, const std::vector<int>& words);
 // One word of the game's word list (C2's SAY#): shown as the creature knows
 // it (or in its own tongue), and heard by those in earshot.
 Utterance wordUtterance(Agent* creature, oldCreature* c, int word);

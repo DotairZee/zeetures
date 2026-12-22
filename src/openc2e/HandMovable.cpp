@@ -23,6 +23,7 @@
 #include "SimpleAgent.h"
 #include "Engine.h"
 #include "Map.h"
+#include "ObjectLocks.h"
 #include "PointerAgent.h" // (SettleWhereLetGo)
 #include "Room.h"
 #include "World.h"
@@ -159,6 +160,8 @@ static bool addOnFixed(const Agent* a) {
 		return false;
 	const std::type_info& t = typeid(*a);
 	if (t != typeid(SimpleAgent) && t != typeid(CompoundAgent))
+		return false;
+	if (ObjectLocks::isDoor(a)) // (it joins its own two rooms, and no others)
 		return false;
 	const int g = a->genus;
 	if (a->family == 3)

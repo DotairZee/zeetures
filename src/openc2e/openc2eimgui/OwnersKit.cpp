@@ -69,16 +69,18 @@ static std::string recordName(monikerData* m);
 static unsigned int photoTick(const std::string& file);
 static std::string takePhoto(Agent* a, monikerData& m, bool lightning = false, unsigned int extras = 0);
 // what the Photos page's boxes add (World::PHOTO_*), kept with each world
-// (its settings.txt, "photo-show"; owner, 2026-12-01); none at first
+// (its settings.txt, "photo-show"; owner, 2026-12-01); the weather alone at
+// first (Caitlin, 2026-12-21), so its bit is kept the other way round: set
+// when unticked, and a world from before it has the weather in too
 // (developer aid: OPENC2E_PHOTO_EXTRAS=N, ticked for this run, not saved)
 static unsigned int photoExtras() {
 	if (static const char* pe = devenv("OPENC2E_PHOTO_EXTRAS"); pe)
 		return (unsigned int)atoi(pe);
-	return (unsigned int)atoi(readPlayerSetting("photo-show").c_str());
+	return (unsigned int)atoi(readPlayerSetting("photo-show").c_str()) ^ World::PHOTO_WEATHER;
 }
 static void setPhotoExtras(unsigned int bits) {
 	if (!devenv("OPENC2E_PHOTO_EXTRAS"))
-		writePlayerSetting("photo-show", std::to_string(bits));
+		writePlayerSetting("photo-show", std::to_string(bits ^ World::PHOTO_WEATHER));
 }
 
 // a seal for a registered birth: our own, drawn (red wax, a ribbon, a tick)
@@ -389,8 +391,9 @@ static void PhotosPage() {
 		ImGui::SameLine();
 		ImGui::TextDisabled("%s", message.c_str());
 	}
-	// what else is in the picture (owner, 2026-12-01; all off, as a world
-	// starts: the creature alone on the room's background; kept per world)
+	// what else is in the picture (owner, 2026-12-01; all off but the weather,
+	// as a world starts: the creature alone on the room's background; kept
+	// per world), in two rows
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("Show");
 	struct Box {
@@ -398,11 +401,22 @@ static void PhotosPage() {
 		unsigned int bit;
 		const char* tip;
 	};
+	const float firstBox = ImGui::GetCursorPosX() + ImGui::CalcTextSize("Show").x + ImGui::GetStyle().ItemSpacing.x * 2;
+	const float boxStep = ImGui::CalcTextSize("Thought bubbles").x + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.x * 3;
+	int box = 0;
 	for (Box b : {Box{"Objects", World::PHOTO_OBJECTS, "The things around them: food, toys, machines, plants, and the rest (what they hold is always in)"},
 			 Box{"Other creatures", World::PHOTO_OTHERS, "Other creatures nearby, and what they carry"},
+			 Box{"Weather", World::PHOTO_WEATHER, "The weather as the photo is taken: rain, snow, fog, clouds, lightning, and the rest"},
 			 Box{"Speech bubbles", World::PHOTO_SPEECH, "What they are saying as the photo is taken (and the others, when they are in it)"},
 			 Box{"Thought bubbles", World::PHOTO_THOUGHTS, "What they are thinking as the photo is taken, whatever View > Thought Bubbles is set to (and the others, when they are in it)"}}) {
-		ImGui::SameLine();
+		// (three to a row, the second row's under the first's)
+		if (box % 3 != 0)
+			ImGui::SameLine(firstBox + (box % 3) * boxStep);
+		else if (box == 0)
+			ImGui::SameLine(firstBox);
+		else
+			ImGui::SetCursorPosX(firstBox);
+		box++;
 		unsigned int extras = photoExtras();
 		bool on = (extras & b.bit) != 0;
 		if (ImGui::Checkbox(b.label, &on))

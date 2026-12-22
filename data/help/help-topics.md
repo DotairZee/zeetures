@@ -268,6 +268,15 @@ The hand is you, as far as creatures know. They can see it, hear it, be touched 
 - **You may not drop a thing** inside rock, or in a few places that would trap it: the hand shows that it cannot, and plays a sound.
 - **Things fall and bounce as in the original game.** Each bounce loses some speed, a landing slows a thing sliding along the floor, and a soft landing ends the fall where it is. In water things sink slowly and drift less far, creatures included.
 
+### Locking doors, and turning lifts off
+
+Right click a door, a lift, a boat, the submarine, or a teleporter for a menu with one choice.
+
+- **Doors: Lock.** A locked door stays shut to everyone, your own clicks included, until you unlock it. An open one shuts first. The two doors of an airlock lock together: the submarine's dock, the west sea's airlock, and the volcano's two. Locking the submarine doors keeps the grendels' side of them apart from the sea.
+- **Lifts, vehicles, and teleporters: Disable.** They stay where they are, and the buttons that call them do nothing, until you enable them again. One already on its way arrives first.
+- **Nothing marks them,** so if a door or a lift does not answer, right click it to see whether it needs to be unlocked or enabled.
+- **They stay as you leave them,** and are saved with the world.
+
 ### Moving machines and other fixed things
 
 With **Make all stationary objects movable** ticked (File > Preferences > World; unticked as it comes), the hand can move the things that are fixed in place: the machines and dispensers, the computers, the incubators, the clock and the calendar, the fountain and the pumps, the launchers, the ant nest and the doghouse, Old Albia's projector, jukebox, stove, beehives and the rest, and the fixed things that add-ons bring. Right-click one to pick it up, carry it where you like, and right-click again to put it down. The hand holds it where you took hold of it. A machine made of several pieces moves as one: the projector takes its picture with it, and the medicine maker its tap and button.
@@ -373,7 +382,9 @@ A verb is a suggestion, not an order. Whether a creature does it depends on:
 
 ### Answering them
 
-When a creature says what they need ("hungry," "tired"), or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
+**Ask how they feel.** Type a feeling with a question mark ("sleepy?", "Alice hungry?") and they tell you how strongly they feel it: "no," "yes sleepy," or, from least to most, "very," "really," "seriously," "intensely," or "extremely sleepy." They can only use the words they know, so a creature with none of the stronger ones tries for "very." One who does not know the feeling's word answers "?".
+
+When a creature says what they need ("hungry," "tired"), or tells you how strongly they feel it, or tells you what for when you ask "why," answer within about fifteen seconds by starting with **then**: "then eat food," "then rest." It is still a suggestion, but one they asked for.
 
 - **They weigh it more** than the same words said without "then."
 - **They take it as advice.** They come to expect that doing it will ease the need they spoke of, as they would from watching another creature do it: the young most, and those quick to learn by watching more than those slow to.
@@ -702,7 +713,7 @@ The [[Science Kit]]'s Physical page shows the brain organ with the others, and h
 
 ## Sleep and rest
 
-Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water.
+Sleepiness grows in the dark and with time, and only sleep cures it. Tiredness comes from effort, and rest cures it. A creature will not stay asleep while they are too hungry, or in water, unless they breathe it, as frog norns and grown MerNorns do.
 
 Most sleep at night, when outdoor light goes. The sleeping hear nothing, so speak to them once they are awake.
 
@@ -1195,8 +1206,9 @@ Take a photo frames the creature where they stand, on the room's background, wit
 - **Objects:** the things around them: food, toys, machines, and plants.
 - **Other creatures:** those nearby, with what they hold.
 - **Speech bubbles** and **Thought bubbles:** what they are saying or thinking as the photo is taken (and the others, too, when they are in it). The camera moves over to fit the bubble in. Thought bubbles appear even when View > Thought Bubbles is off.
+- **Weather:** the rain, snow, fog, clouds, and lightning of that moment, wherever the weather reaches them.
 
-All four start unticked, and each world remembers how you leave them. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
+Weather starts ticked and the others unticked, and each world remembers how you leave them. With Objects off, a few spots show the room as it is painted, where an object usually stands in front.
 
 Click a small photo to see it, and Delete to remove it.
 

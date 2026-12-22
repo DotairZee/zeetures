@@ -28,6 +28,8 @@
 #include "SpritePart.h"
 #include "Engine.h"
 #include "HandMovable.h"
+#include "ObjectLocks.h"
+#include "openc2eimgui/LockMenu.h"
 
 #include <cmath>
 #include "Map.h"
@@ -787,6 +789,10 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 					// reappear when the preference is unchecked")
 					if (Agent* m = world.agentAt(x, y, true); m && !HandMovable::movable(m) && Openc2eImgui::WordPickerFits(m))
 						Openc2eImgui::OpenWordPicker(m);
+					// a door, lift, vehicle or teleporter: lock or disable it
+					// (ObjectLocks.h)
+					else if (Agent* t = ObjectLocks::at(x, y))
+						Openc2eImgui::OpenLockMenu(t);
 				}
 			}
 		} else if (event.button == buttonmiddle) {

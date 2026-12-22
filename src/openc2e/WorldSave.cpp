@@ -26,6 +26,7 @@
 #include "WorldSave.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
+#include "ObjectLocks.h"
 #include <chrono>
 #include "common/devenv.h"
 #include "creatures/Disease.h"
@@ -951,6 +952,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	BrainOrgan::save(out); // (how dazed each creature is)
 	Kinds::save(out); // (wariness of grendels, ettins' hoards)
 	C1Layer::save(out); // (whether the layer under the map is open)
+	ObjectLocks::save(out); // (locked doors, disabled lifts: ObjectLocks.h)
 	HandMovable::save(out); // (fixed objects the hand moved: HandMovable.h)
 	// genomes made for eggs not yet hatched: spliced, or by the Metamorph
 	// Device (historyManager), so their creatures are recorded so
@@ -1840,6 +1842,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			C1Layer::readLine(key, l);
 		} else if (key == "handmoved" || key == "handaction" || key == "handnow") {
 			HandMovable::readLine(key, l);
+		} else if (key == "objectlock") {
+			ObjectLocks::readLine(l);
 		} else if (key == "spliced-genome") {
 			std::string g, mum, dad;
 			if (l >> g) {

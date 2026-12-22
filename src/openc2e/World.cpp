@@ -37,6 +37,7 @@
 #include "creatures/Starfreckle.h"
 #include "SkyTint.h"
 #include "Weather.h"
+#include "ObjectLocks.h"
 
 #include "Bubble.h"
 #include "creatures/Thoughts.h"
@@ -49,6 +50,7 @@
 #include "creatures/SkeletalCreature.h"
 #include "WorldSave.h"
 
+#include <optional>
 #include <algorithm>
 #include "Vehicle.h"
 
@@ -533,6 +535,7 @@ void World::tick() {
 		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
+		ObjectLocks::tick(); // (doors locked, lifts disabled: ObjectLocks.h)
 		Drying::tickWorld(); // (the water's scent, for amphibians drying out)
 		BrainOrgan::tick();
 		Kinds::tick(); // (grendels' and ettins' roles)
@@ -1476,16 +1479,33 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passRight = m->wraparound() && (int)m->width() - (adjustx - (int)m->x()) < surface->getWidth() + seamReach;
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
-	if (!only_creature && cam == engine.camera.get())
+	// the weather: in the window's view, and in a photo that asks for it
+	// (Caitlin, 2026-12-21: "taking a photo does not include weather"), as it
+	// is at that moment, the window's own rain and clouds left as they were
+	const bool photoWeather = only_creature && !bare && (photo_extras & PHOTO_WEATHER);
+	const bool weather = photoWeather || (!only_creature && cam == engine.camera.get());
+	bool weatherDue = photoWeather; // (a photo's, still to be drawn)
+	std::optional<Weather::InPhoto> inPhoto;
+	if (photoWeather)
+		inPhoto.emplace();
+	if (weather)
 		Weather::drawRainbowBehind(surface, m, adjustx, adjusty);
 
 	// render all the agents
 	keepRendersSorted();
-	bool floods = only_creature || cam != engine.camera.get(); // (drawn, or not to be)
+	bool floods = !weather; // (drawn, or not to be)
 	for (auto render : renders) {
 		if (!floods && render->getZOrder() >= Weather::FLOOD_PLANE) {
 			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
 			floods = true;
+		}
+		if (weatherDue) { // (in front of everything but speech bubbles, as in the window)
+			auto* p = dynamic_cast<CompoundPart*>(render);
+			Agent* owner = p ? p->getParent() : nullptr;
+			if (owner && (owner == (Agent*)world.hand() || typeid(*owner) == typeid(Bubble))) {
+				Weather::draw(surface, m, adjustx, adjusty);
+				weatherDue = false;
+			}
 		}
 		if (!lit) {
 			auto* p = dynamic_cast<CompoundPart*>(render);
@@ -1553,6 +1573,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		if (!only_creature) // (not in a photo)
 			Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 	}
+	if (weatherDue)
+		Weather::draw(surface, m, adjustx, adjusty);
+	inPhoto.reset();
 	if (only_creature && !bare && (photo_extras & PHOTO_THOUGHTS))
 		Thoughts::drawInPhoto(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, (photo_extras & PHOTO_OTHERS) ? nullptr : only_creature);
 

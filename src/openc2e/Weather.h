@@ -80,6 +80,16 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
 // draw() leaves them out when this has drawn them this frame
 const unsigned int FLOOD_PLANE = 8001;
 void drawFloodLayer(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty);
+// While one of these stands, drawing is for a photo (World::drawWorld): the
+// weather as it is at that moment, with rain or snow of its own filling the
+// photo's view, no time passing and no sound; the window's own weather is as
+// it was once it goes.
+struct InPhoto {
+	InPhoto();
+	~InPhoto();
+	InPhoto(const InPhoto&) = delete;
+	InPhoto& operator=(const InPhoto&) = delete;
+};
 // the rainbow, behind every object and creature: drawn after the
 // background, before the objects, so only the far painted sky is behind it
 // (owner, 2026-12-13: "the rainbows should all be behind scenery, and only

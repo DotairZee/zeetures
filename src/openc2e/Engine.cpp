@@ -19,6 +19,7 @@
 
 #include "C1Layer.h"
 #include "HandMovable.h"
+#include "ObjectLocks.h"
 #include "Profile.h"
 #include "common/UiPointer.h"
 #include "common/hangphase.h"
@@ -2973,6 +2974,12 @@ static void runDirector() {
 				ImGui::GetIO().AddMouseButtonEvent(0, false);
 				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
+		} else if (cmd == "lock" || cmd == "unlock") { // every object of kind F G S locked or disabled, or not (ObjectLocks.h)
+			int f, g, sp;
+			if (l >> f >> g >> sp)
+				for (auto& a : std::list<std::shared_ptr<Agent>>(world.agents.begin(), world.agents.end()))
+					if (a && a->family == f && a->genus == g && (int)a->species == sp)
+						ObjectLocks::setLocked(a.get(), cmd == "lock");
 		} else if (cmd == "putallback") { // Preferences > Objects > Put All Back (HandMovable.h)
 			HandMovable::putAllBack();
 		} else if (cmd == "ctrlkey") { // a letter pressed with Ctrl, as the Keys tab has it ("ctrlkey Z")
@@ -4513,6 +4520,7 @@ bool Engine::initialSetup() {
 		Kinds::reset();
 		C1Layer::reset();
 		HandMovable::reset();
+		ObjectLocks::reset();
 		// (a save that breaks the loader part way is kept aside, not
 		// overwritten by the next autosave; the world goes on from what loaded)
 		// (a world with no save of ours, played in Creatures 2: Welcome Back)
@@ -4707,6 +4715,8 @@ bool Engine::initialSetup() {
 	// made again at their places just now
 	if (version == 2)
 		HandMovable::afterAdditions();
+	if (version == 2)
+		ObjectLocks::afterAdditions();
 	// the Cryolab's unlock: the cabinet and its counter made anew just now,
 	// and a world new to it has its splices counted (Experiments.h)
 	if (version == 2 && !currentworlddir.empty()) {

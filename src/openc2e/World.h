@@ -189,7 +189,8 @@ class World {
 	enum PhotoExtras { PHOTO_OTHERS = 1,
 		PHOTO_SPEECH = 2,
 		PHOTO_THOUGHTS = 4,
-		PHOTO_OBJECTS = 8 };
+		PHOTO_OBJECTS = 8,
+		PHOTO_WEATHER = 16 };
 	// puts the drawing order right if a plane changed without a re-sort
 	void keepRendersSorted();
 	void drawWorld(class Camera* cam, RenderTarget* surface, bool skip_hand = false, Agent* only_creature = nullptr, bool bare = false, Agent* skip_agent = nullptr, Agent* skip_bubbles_of = nullptr, unsigned int photo_extras = 0);

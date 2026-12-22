@@ -364,3 +364,23 @@ TEST(ThenAnswers, UntriedAdviceFades) {
 		loaded->tick(perceive(t, false));
 	EXPECT_NEAR(loaded->expectedChange(6, 13, 2), told * 0.25f, std::fabs(told) * 0.05f);
 }
+
+// "sleepy?" (Caitlin, 2026-12-21): a feeling's word with a question mark asks
+// how strongly it is felt, and the answer grades the whole of it
+TEST(FeelingAnswers, AWordForAFeelingWithAQuestionMark) {
+	EXPECT_EQ(feelingAsked("sleepy?", {62}), 6);
+	EXPECT_EQ(feelingAsked("Alice, hungry ?", {58}), 2);
+	EXPECT_EQ(feelingAsked("sleepy", {62}), -1); // (no question)
+	EXPECT_EQ(feelingAsked("food?", {22}), -1); // (no feeling)
+	EXPECT_EQ(feelingAsked("yes?", {73}), -1); // (just past the feelings)
+	EXPECT_EQ(feelingAsked("sleepy?", {}), -1); // (a word it does not know)
+}
+
+TEST(FeelingAnswers, StrongerFeelingsGetStrongerWords) {
+	EXPECT_EQ(feelingAnswer(0), -1); // no
+	EXPECT_EQ(feelingAnswer(60), 0); // yes
+	EXPECT_EQ(feelingAnswer(100), 1); // very
+	EXPECT_EQ(feelingAnswer(255), 5); // extremely
+	for (int level = 1; level <= 255; level++)
+		EXPECT_GE(feelingAnswer(level), feelingAnswer(level - 1));
+}

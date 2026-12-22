@@ -18,6 +18,7 @@
 #include "UiFont.h"
 #include "LayerTools.h"
 #include "WordPicker.h"
+#include "LockMenu.h"
 #include "common/backend/Backend.h"
 #include "common/Exception.h"
 
@@ -74,6 +75,7 @@ void Update() {
 		Openc2eImgui::DrawHelpWindow();
 		Openc2eImgui::DrawTipOfTheDay();
 		Openc2eImgui::DrawWordPicker();
+		Openc2eImgui::DrawLockMenu();
 		Openc2eImgui::UpdaterTick();
 	}
 	if (ImGui::GetIO().MouseClicked[0] && ImGui::IsKeyDown(ImGuiMod_Shortcut)) {

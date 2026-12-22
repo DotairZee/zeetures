@@ -1187,6 +1187,24 @@ Utterance wordUtterance(Agent* creature, oldCreature* c, int word) {
 	return u;
 }
 
+int feelingAnswer(int level) {
+	static const int above[6] = {25, 90, 123, 156, 189, 222};
+	int much = -1;
+	while (much < 5 && level > above[much + 1])
+		much++;
+	return much;
+}
+
+int feelingAsked(const std::string& typed, const std::vector<int>& words) {
+	if (typed.find('?') == std::string::npos && typed.find("\uFF1F") == std::string::npos)
+		return -1; // (U+FF1F: the full-width question mark)
+	int need = -1;
+	for (int w : words)
+		if (w >= W_DRIVE0 && w <= W_DRIVE0 + 16)
+			need = w - W_DRIVE0;
+	return need;
+}
+
 Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c) {
 	Utterance u;
 	if (!creature || !c)
@@ -1308,6 +1326,19 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		w.push_back(W_DRIVE0 + a);
 		ways.push_back({w, (int)w.size() - 1});
 		end = b > 200 ? "!" : "";
+	} else if (kind == "asked") {
+		// asked how strongly it feels need a ("sleepy?"), at level b: "no",
+		// "yes sleepy", or how much, by the strongest of C2's words for it
+		// up to that which it knows ("really sleepy")
+		if (a < 0 || a > 16)
+			return u;
+		const int much = feelingAnswer(b);
+		int q = much < 0 ? W_NO : W_YES;
+		for (int i = much - 1; i >= 0 && q == W_YES; i--)
+			if (knowsWord(c, W_VERY + i) || i == 0)
+				q = W_VERY + i;
+		ways = {{q == W_NO ? std::vector<int>{W_NO} : std::vector<int>{q, W_DRIVE0 + a}, 0}};
+		end = much >= 4 ? "!" : "";
 	} else if (kind == "ow") {
 		ways = {{{W_PAIN}, 0}, {{W_HURT}, 0}, {{W_ME, W_HURT}, 1}};
 		end = "!";
@@ -1828,6 +1859,7 @@ void answerHand(const std::string& text) {
 		}
 		int praise = 0; // "yes" or "no", the last said (a word it knows)
 		int question = 0; // "what" or "why", the last asked
+		std::vector<int> knownWords; // (those it understood)
 		bool look = false;
 		int understood = s.noun >= 0 ? 1 : 0; // words it took in (a name of its own, or one being taught, counts)
 		for (auto& [at, w] : said) {
@@ -1835,6 +1867,7 @@ void answerHand(const std::string& text) {
 			if (!Language::understands(l.c, w))
 				continue;
 			understood++;
+			knownWords.push_back(w);
 			if (w == W_LOOK)
 				look = true;
 			else if (w == W_WHAT || w == W_WHY)
@@ -1853,6 +1886,13 @@ void answerHand(const std::string& text) {
 			} else if (w == W_YES || w == W_NO)
 				praise = w == W_YES ? 1 : -1;
 		}
+		// "sleepy?": how strongly it feels that (Caitlin, 2026-12-21: "if
+		// you type an adjective with a question mark ... the norns will
+		// reply with one of the intensifiers ... based on the level of the
+		// drive asked about")
+		const int feeling = question ? -1 : feelingAsked(text, knownWords);
+		if (feeling >= 0)
+			question = 5;
 		// "yes" praises it and "no" blames it, as a pat or slap does, less
 		// strongly (C2's manual: "Reward a creature", "Punish a creature")
 		if (praise != 0) {
@@ -1964,6 +2004,7 @@ void answerHand(const std::string& text) {
 		// the nearest two (or those named) say it back
 		if (rank < 2 || l.named) {
 			l.c->replyQuestion = question ? question : lookAt ? 3 : 0;
+			l.c->replyNeed = feeling;
 			// (understanding none of it, it shows it: "?", which is not "no",
 			// so a puzzled creature is told from an unwilling one)
 			if (understood <= 0 && !said.empty() && l.c->replyQuestion == 0 && naming.empty())
@@ -2002,6 +2043,16 @@ void tickReply(Agent* creature, oldCreature* c) {
 			u.spoken = "";
 		} else if (q == 1)
 			u = phraseFor("doing", creature, c);
+		else if (q == 5 && c->replyNeed >= 0) {
+			const int level = (int)c->getDrive((unsigned int)c->replyNeed);
+			u = phraseFor(fmt::format("asked:{}:{}", c->replyNeed, level), creature, c);
+			if (feelingAnswer(level) >= 0)
+				c->noteNeedRemark(c->replyNeed); // (so "then ..." can answer it)
+			if (stage > 0 || babyWords())
+				Achievements::note("how_do_you_feel", world.history ? world.history->findMoniker(c->getGenome()) : "");
+			if (watching())
+				fmt::print("* FEELING asked of unid {}: need {} at {}: \"{}\"\n", creature->getUNID(), c->replyNeed, level, u.shown);
+		}
 		else if (q == 3) {
 			// (its noun: the very thing asked about, so it can give that
 			// thing's own name, before its eyes are on it)
@@ -2040,7 +2091,7 @@ void tickReply(Agent* creature, oldCreature* c) {
 				c->noteNeedRemark(need); // (so "then ..." can answer it)
 		}
 		if (watching())
-			fmt::print("* ASKED \"{}\": unid {} decision {}\n", q == 1 ? "what" : q == 2 ? "why" : q == 3 ? "look" : "?", creature->getUNID(), c->getDecisionId());
+			fmt::print("* ASKED \"{}\": unid {} decision {}\n", q == 1 ? "what" : q == 2 ? "why" : q == 3 ? "look" : q == 5 ? "how much" : "?", creature->getUNID(), c->getDecisionId());
 		creatureSays(creature, stage, u);
 		return;
 	}

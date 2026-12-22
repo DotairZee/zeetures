@@ -3174,6 +3174,31 @@ void drawRainbowBehind(RenderTarget* surface, MetaRoom* m, int adjustx, int adju
 	drawRainbow(surface, m, P, adjustx - P->mx, adjusty - P->my, surface->getWidth(), surface->getHeight());
 }
 
+// (InPhoto: what the window's view keeps while a photo is drawn)
+static bool s_photo = false;
+static std::vector<Particle> s_keptParts;
+static std::vector<Splash> s_keptSplashes;
+static unsigned int s_keptFrame = 0, s_keptFloodsFrame = 0;
+
+InPhoto::InPhoto() {
+	s_photo = true;
+	s_keptParts.swap(s_parts);
+	s_parts.clear();
+	s_keptSplashes = s_splashes;
+	s_keptFrame = s_frame;
+	s_keptFloodsFrame = s_floodsDrawnFrame;
+}
+
+InPhoto::~InPhoto() {
+	s_parts.swap(s_keptParts);
+	s_keptParts.clear();
+	s_splashes.swap(s_keptSplashes);
+	s_keptSplashes.clear();
+	s_frame = s_keptFrame;
+	s_floodsDrawnFrame = s_keptFloodsFrame;
+	s_photo = false;
+}
+
 void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	if (engine.version != 2 || !on() || !surface || !m)
 		return;
@@ -3205,14 +3230,15 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 	static auto last = std::chrono::steady_clock::now();
 	auto now = std::chrono::steady_clock::now();
 	float dt = std::min(100.0f, std::chrono::duration<float, std::milli>(now - last).count());
-	last = now;
-	if (world.paused)
+	if (!s_photo)
+		last = now;
+	if (world.paused || s_photo)
 		dt = 0;
 	else if (world.ticktime > 0)
 		dt *= 100.0f / (float)world.ticktime;
 	// the weather frame rate (Preferences > Display): moved in steps, that
 	// many a second, held still between them (owner, 2026-12-01)
-	if (const int stepsPerSec = frameRate(); stepsPerSec > 0) {
+	if (const int stepsPerSec = frameRate(); stepsPerSec > 0 && !s_photo) {
 		static float owed = 0;
 		const float step = 1000.0f / stepsPerSec;
 		owed = std::min(owed + dt, 4 * step);
@@ -3846,6 +3872,8 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 		i++;
 	}
 
+	if (s_photo)
+		return;
 	// the rain's sound while rain falls in view
 	float rainHere = (sp == SHOWERS || sp == LIGHT_SHOWERS || sp == THUNDERSTORM || sp == TORRENTIAL) ? mix : 0.0f;
 	if (rainHere > 0.2f && wantRain > 20) {

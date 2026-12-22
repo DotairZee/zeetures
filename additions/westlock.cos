@@ -15,12 +15,15 @@
 * brass land door (2 3 248, zwld) in the west wall of the shallow pool just
 * east of it (room 110, x 669-1170, water 1352-1440; owner, 2026-11-16, its
 * place chosen from airlock-pool-exit-mockup2.png). An invisible car
-* (vehicle 3 2 151, zwcr) waits at the sea door. When a creature is at the
-* low point the sea door opens and the car takes it in, pulls it down fast
-* (as if sucked in), shuts the door behind it, drains the chamber for a
-* moment, and shoots it out of the land door into the pool, facing east;
-* the door shuts again. From the pool it wades east and walks out up the far
-* bank (room 113, then 108 and the rest of the world). While it rides, the
+* (vehicle 3 2 151, zwcr) waits at the sea door. When a creature, or the
+* hand, presses the sea door (since 2026-12-15; before, by itself when a
+* creature was at the low point) it opens and the car takes it in, pulls it
+* down fast (as if sucked in), shuts the door behind it, drains the chamber
+* for a moment, and shoots it out of the land door into the pool, facing
+* east; the door shuts again. A press of the land door takes one the other
+* way, out to the seabed. The pair can be locked (ObjectLocks.cpp). From the
+* pool it wades east and walks out up the far bank (room 113, then 108 and
+* the rest of the world). While it rides, the
 * rock (2 3 249, zwrk, cut from the player's own background) is drawn in
 * front of it, with the doorways left open.
 *

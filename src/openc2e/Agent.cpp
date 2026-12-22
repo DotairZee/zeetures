@@ -35,6 +35,7 @@
 #include "Camera.h"
 #include "Engine.h"
 #include "HandMovable.h"
+#include "ObjectLocks.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "PathResolver.h"
@@ -349,6 +350,8 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 	// Start running the specified script on the VM of this agent, with FROM set to the provided agent.
 
 	if (dying)
+		return false;
+	if (ObjectLocks::refuses(this, event, from)) // (locked, or disabled)
 		return false;
 
 	CreatureAgent* c = 0;

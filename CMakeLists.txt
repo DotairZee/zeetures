@@ -280,6 +280,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/WordEditor.cpp
 	src/openc2e/openc2eimgui/LayerTools.cpp
 	src/openc2e/openc2eimgui/WordPicker.cpp
+	src/openc2e/openc2eimgui/LockMenu.cpp
 	src/openc2e/openc2eimgui/TextWrap.cpp
 	src/openc2e/openc2eimgui/FamilyRelations.cpp
 	src/openc2e/bytecode.cpp
@@ -324,6 +325,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Additions.cpp
 	src/openc2e/C1Layer.cpp
 	src/openc2e/HandMovable.cpp
+	src/openc2e/ObjectLocks.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
 	src/openc2e/madeart/shooter_labels.cpp
@@ -521,6 +523,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/TemperamentLearningTest.cpp
 	src/openc2e/tests/MindGenesWordingTest.cpp
 	src/openc2e/tests/ThenAnswersTest.cpp
+	src/openc2e/tests/ObjectLocksTest.cpp
 	src/openc2e/tests/MedicineTest.cpp
 	src/openc2e/tests/AchievementsTest.cpp
 	src/openc2e/tests/LightningTest.cpp

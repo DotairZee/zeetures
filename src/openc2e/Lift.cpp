@@ -19,6 +19,8 @@
 
 #include "Lift.h"
 
+#include "ObjectLocks.h"
+
 #include <algorithm>
 #include <cmath>
 #include <fmt/core.h>
@@ -43,6 +45,8 @@ Lift::Lift(std::string spritefile, unsigned int firstimage, unsigned int imageco
 
 bool Lift::fireScript(unsigned short event, Agent* from, caosValue one, caosValue two) {
 	if (event == 1 || event == 2) {
+		if (ObjectLocks::refuses(this, event, from))
+			return false; // (disabled: before it chooses a stop, below)
 		if (!liftAvailable())
 			return false; // TODO: hack to make sure the lifts aren't activated when not ready
 	}
@@ -120,7 +124,7 @@ void Lift::tick() {
 		}
 	}
 
-	if (liftAvailable() && newbutton != currentbutton) {
+	if (liftAvailable() && newbutton != currentbutton && !ObjectLocks::locked(this)) {
 		currentbutton = newbutton;
 
 		if (liftBottom() < callbuttony[currentbutton])
