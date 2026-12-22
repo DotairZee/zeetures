@@ -26,6 +26,7 @@ struct Pond {
 	float breath = 1.0f;
 	unsigned char tired = 0;
 	bool foodPastWater = false;
+	bool dozing = false, asleep = false, breathesWater = false;
 	float x = 0;
 	std::vector<SeenSwim> seenSwims;
 
@@ -44,6 +45,10 @@ struct Pond {
 		p.diveSkill = dive;
 		p.swimming = swimming;
 		p.inWater = swimming;
+		p.asleep = asleep;
+		p.dozing = dozing;
+		p.actionFinished = !asleep; // (its sleep script runs on)
+		p.breathesWater = breathesWater;
 		p.breath = breath;
 		p.x = x;
 		p.seenSwims = seenSwims;
@@ -239,5 +244,24 @@ TEST(MindWater, SwimmersCrossForFoodTheyRemember) {
 			EXPECT_GT(intoWater, 0) << "a good swimmer goes in to cross for the food";
 		else
 			EXPECT_EQ(intoWater, 0) << (k == 1 ? "a novice stays out" : "no crossing known: it stays out");
+	}
+}
+
+// One asleep in the water is woken at once, before it drowns; one that
+// breathes water sleeps on (Caitlin, 2026-12-21: MerNorns and frog norns
+// woke within a second of dropping off there)
+TEST(MindWater, OnlyWaterBreathersSleepInWater) {
+	for (bool breathes : {false, true}) {
+		Pond p;
+		p.swimming = true;
+		p.breathesWater = breathes;
+		p.step();
+		p.dozing = true; // (drops off)
+		p.step();
+		p.asleep = true;
+		int woken = 0;
+		for (int t = 0; t < 10; t++)
+			woken += p.step().sleep == 0;
+		EXPECT_EQ(woken > 0, !breathes);
 	}
 }

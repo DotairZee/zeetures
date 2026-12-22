@@ -1929,8 +1929,10 @@ class HomeostatMind : public CreatureMind {
 			int urgent = wakeReason(d);
 			// asleep in water (it rose round the creature, or it dozed off in
 			// the shallows): wake at once, as for suffocation; two batch norns
-			// drowned asleep in the seas
-			if (p.inWater && urgent < 0)
+			// drowned asleep in the seas. (Not one that breathes water, which may
+			// choose to sleep in it: MerNorns and frog norns were woken within a
+			// second of dropping off there; a player's report, 2026-12-21)
+			if (p.inWater && !p.breathesWater && urgent < 0)
 				urgent = SUFFOCATE;
 			if (p.asleep)
 				fellAsleep = true;
