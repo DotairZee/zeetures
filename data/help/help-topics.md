@@ -1137,7 +1137,7 @@ Creatures can fly, if you choose. Nobody does until **File > Preferences > World
 The same list is in both places:
 
 - **One creature:** the [[Health Kit]], under Flight. It works at any age, whether they hatched here or were imported.
-- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature of that breed who hatches or arrives from then on has it, and you are asked whether to include those already living here. The breed's eggs wear a badge showing how they fly.
+- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature of that breed who hatches or arrives from then on has it, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they fly.
 
 The choices:
 
@@ -1212,7 +1212,7 @@ Every breed you have, by kind.
 - **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
 - **Lay an egg of this breed,** of either sex or the one you choose.
 - **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
-- **Flight:** whether the breed can fly, and how (see [[Flying]]). Its eggs wear a badge to show it. It can also be set on an egg's card.
+- **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
 - **Remove** an imported breed (its files only; creatures wearing it use another's parts).
 - **Import files** or **a folder:** see [[Breeds, objects, and genomes]].
 

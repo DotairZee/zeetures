@@ -619,6 +619,9 @@ set(EMBEDDED_FILES
 	${SRC}/data/hatchery/wall.png
 	${SRC}/data/hatchery/board.png
 	${SRC}/data/hatchery/nests.png
+	${SRC}/data/hatchery/flight-wingless.png
+	${SRC}/data/hatchery/flight-body-wings.png
+	${SRC}/data/hatchery/flight-arm-wings.png
 	${SRC}/data/hatchery/nests.txt
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png

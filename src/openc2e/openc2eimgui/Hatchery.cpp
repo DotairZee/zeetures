@@ -1026,9 +1026,10 @@ static float DrawShelves(float NW, float NH) {
 					DrawTexture(*e, ImVec2(cx - e->width / 2, ny + s_nest_rim - e->height + 20 - (sel ? 6 : 0)));
 			if (front)
 				DrawTexture(*front, ImVec2(cx - front->width / 2, ny));
-			// how its breed flies, if it is set to (owner, 2026-12-22)
+			// how its breed flies, if it is set to: on the front of the nest,
+			// clear of the egg (owner, 2026-12-23: "18, on the nest")
 			if (!egg.taken)
-				DrawFlightBadge(dl, ImVec2(cx + 19, ny + s_nest_rim - 4 - (sel ? 6 : 0)), 11, BreedFlightBadge(egg.species, egg.slot));
+				DrawFlightBadge(dl, ImVec2(cx, ny + s_nest_rim + 13), 9, BreedFlightBadge(egg.species, egg.slot));
 			DrawLabel(dl, egg.breed, sel, cx, SY + 28);
 		}
 		// where the shelf goes on out of sight, its end fades into the wall

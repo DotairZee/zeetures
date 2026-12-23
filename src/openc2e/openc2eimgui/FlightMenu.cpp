@@ -9,18 +9,24 @@
 
 #include "Agent.h"
 #include "C2KitsInternal.h"
+#include "EmbeddedFiles.h"
 #include "ImGuiUtils.h"
 #include "World.h"
+#include "common/backend/Backend.h"
+#include "common/io/SpanReader.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Flight.h"
 #include "creatures/FlightPhysics.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
+#include "fileformats/pngImage.h"
 #include "historyManager.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <fmt/format.h>
+#include <map>
 
 using namespace Flight;
 
@@ -36,46 +42,65 @@ static const char* styleTip(int style) {
 	}
 }
 
-// Drawn, not a picture, so that it is sharp at any size. Wingless: a figure
-// flying level, arms ahead. Wings on the body: a pair of wings spread about
-// a body. Wings for arms: a figure upright, its arms two wings.
+// The badges are three pictures, silhouettes of norns in flight that the
+// owner chose (2026-12-23, "D, each its own way"; data/hatchery/flight-*.png).
+// Each is made once for every size it is shown at, in the screen's own
+// pixels, so it is sharp however small: every pixel is the mean of those of
+// the picture it covers.
+static Texture flightBadge(int style, int size) {
+	static std::array<Image, STYLE_COUNT> pictures;
+	Image& big = pictures[style];
+	if (!big) {
+		const auto bytes = EmbeddedFile(fmt::format("flight-{}.png", styleKey(style)).c_str());
+		if (bytes.empty())
+			return {};
+		try {
+			SpanReader in(bytes);
+			big = ReadPngFile(in).at(0);
+		} catch (const std::exception& e) {
+			fmt::print("* The flight badge {}: {}\n", styleKey(style), e.what());
+			return {};
+		}
+	}
+	if (big.format != if_rgba32)
+		return {};
+	Image im;
+	im.width = im.height = size;
+	im.format = if_rgba32;
+	im.data = shared_array<uint8_t>((size_t)size * size * 4);
+	for (int y = 0; y < size; y++)
+		for (int x = 0; x < size; x++) {
+			const int x0 = x * big.width / size, x1 = std::max(x0 + 1, (x + 1) * big.width / size);
+			const int y0 = y * big.height / size, y1 = std::max(y0 + 1, (y + 1) * big.height / size);
+			unsigned int sum[4] = {};
+			for (int v = y0; v < y1; v++)
+				for (int u = x0; u < x1; u++) {
+					const uint8_t* p = big.data.data() + ((size_t)v * big.width + u) * 4;
+					for (int c = 0; c < 3; c++)
+						sum[c] += p[c] * p[3];
+					sum[3] += p[3];
+				}
+			uint8_t* q = &im.data[((size_t)y * size + x) * 4];
+			for (int c = 0; c < 3; c++)
+				q[c] = (uint8_t)(sum[3] ? sum[c] / sum[3] : 0);
+			q[3] = (uint8_t)(sum[3] / ((x1 - x0) * (y1 - y0)));
+		}
+	return get_backend()->createTextureFromImage(im);
+}
+
 void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
 	if (style <= NONE || style >= STYLE_COUNT)
 		return;
-	static const ImU32 back[STYLE_COUNT] = {0, IM_COL32(196, 78, 60, 255), IM_COL32(58, 118, 196, 255), IM_COL32(52, 140, 92, 255)};
-	const ImU32 ink = IM_COL32(255, 252, 240, 255);
-	dl->AddCircleFilled(c + ImVec2(0, r * 0.12f), r * 1.1f, IM_COL32(0, 0, 0, 90), 32);
-	dl->AddCircleFilled(c, r * 1.08f, IM_COL32(250, 240, 214, 255), 32);
-	dl->AddCircleFilled(c, r * 0.94f, back[style], 32);
-	auto at = [&](float x, float y) { return ImVec2(c.x + x * r, c.y + y * r); };
-	const float w = std::max(1.2f, r * 0.2f);
-	// a wing, from its joint out to its tip, with three feathers below
-	auto wing = [&](float side, float jx, float jy, float lift) {
-		const ImVec2 tip = at(side * (jx + 0.62f), jy - lift);
-		dl->AddTriangleFilled(at(side * jx, jy), tip, at(side * (jx + 0.46f), jy + 0.16f), ink);
-		dl->AddTriangleFilled(at(side * jx, jy), at(side * (jx + 0.5f), jy - lift * 0.3f), at(side * (jx + 0.28f), jy + 0.3f), ink);
-		dl->AddTriangleFilled(at(side * jx, jy), at(side * (jx + 0.3f), jy), at(side * (jx + 0.1f), jy + 0.38f), ink);
-	};
-	if (style == WINGLESS) {
-		dl->AddCircleFilled(at(0.28f, -0.2f), r * 0.19f, ink, 16);
-		dl->AddLine(at(0.12f, -0.02f), at(-0.34f, 0.12f), ink, w * 1.5f);
-		dl->AddLine(at(0.1f, 0.0f), at(0.72f, 0.02f), ink, w * 0.8f);
-		dl->AddLine(at(-0.3f, 0.1f), at(-0.7f, 0.24f), ink, w * 0.9f);
-		dl->AddLine(at(-0.2f, -0.28f), at(-0.62f, -0.18f), IM_COL32(255, 252, 240, 170), w * 0.5f);
-		dl->AddLine(at(-0.05f, 0.42f), at(-0.5f, 0.54f), IM_COL32(255, 252, 240, 170), w * 0.5f);
-	} else if (style == BODY_WINGS) {
-		for (float side : {-1.0f, 1.0f})
-			wing(side, 0.13f, -0.06f, 0.5f);
-		dl->AddCircleFilled(at(0, -0.16f), r * 0.14f, ink, 16);
-		dl->AddTriangleFilled(at(-0.14f, -0.06f), at(0.14f, -0.06f), at(0, 0.52f), ink);
-	} else {
-		dl->AddCircleFilled(at(0, -0.46f), r * 0.2f, ink, 16);
-		dl->AddLine(at(0, -0.24f), at(0, 0.26f), ink, w * 1.4f);
-		dl->AddLine(at(-0.03f, 0.22f), at(-0.16f, 0.66f), ink, w * 0.8f);
-		dl->AddLine(at(0.03f, 0.22f), at(0.16f, 0.66f), ink, w * 0.8f);
-		for (float side : {-1.0f, 1.0f})
-			wing(side, 0.08f, -0.14f, 0.12f);
-	}
+	static std::map<std::pair<int, int>, Texture> made;
+	const float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+	const int size = std::clamp((int)std::lround(2 * r * fb), 4, 256);
+	auto it = made.find({style, size});
+	if (it == made.end())
+		it = made.emplace(std::make_pair(style, size), flightBadge(style, size)).first;
+	if (!it->second)
+		return;
+	const ImVec2 at(std::round((c.x - r) * fb) / fb, std::round((c.y - r) * fb) / fb);
+	dl->AddImage(it->second.as<ImTextureID>(), at, at + ImVec2(size / fb, size / fb));
 }
 
 int BreedFlightBadge(int species, int slot) {
