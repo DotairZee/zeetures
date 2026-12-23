@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1403 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1404 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.93.0](#version-0930): 10 commits, 22 December 2026 to 23 December 2026
+- [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
 - [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
 - [0.91.0](#version-0910): 11 commits, 19 December 2026
 - [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
@@ -217,6 +217,14 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they inherit, with a tick box to turn it off. And Borg Norns (Matthew Holmes, Kate Skinner, Timothy Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and Assimilation by a blow.
 
 ### 23 December 2026
+
+#### Windows build: no variables called near or far
+
+[`42c13a83`](https://github.com/DotairZee/zeetures/commit/42c13a8309e25eed244401bc4ccad66c97ef7e18)
+
+The Windows headers define both words away, so the flight director aid that
+lists landing places did not compile there. Renamed, with two includes the
+tests relied on others for. No change in play.
 
 #### Windows and Mac builds: compare the hunted creature plainly
 
