@@ -49,6 +49,8 @@ class imageManager {
 	std::shared_ptr<creaturesImage> muted(const std::shared_ptr<creaturesImage>& image, float grey, float lift);
 	// moved toward a colour, keeping lightness and see-through parts (ImageUtils::Tinge)
 	std::shared_ptr<creaturesImage> tinged(const std::shared_ptr<creaturesImage>& image, int r, int g, int b, float amount);
+	// a creature's pigment genes over it (ImageUtils::Pigment), cached
+	std::shared_ptr<creaturesImage> pigmented(const std::shared_ptr<creaturesImage>& image, int r, int g, int b, int turn, int swap);
 	// the jaguar print over it (ImageUtils::Rosettes), cached
 	std::shared_ptr<creaturesImage> rosetted(const std::shared_ptr<creaturesImage>& image, float opacity, uint32_t seed);
 	// the monochrome coat (ImageUtils::Monochrome), one shading for all its

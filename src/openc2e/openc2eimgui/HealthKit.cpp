@@ -20,6 +20,7 @@
 #include "creatures/Recipes.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Kinds.h"
+#include "creatures/Pigment.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Temperament.h"
 #include "creatures/BrainOrgan.h"
@@ -36,6 +37,7 @@
 #include "SpritePart.h"
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
+#include "fileformats/ImageUtils.h"
 #include "fileformats/c2cobfile.h"
 #include "common/backend/Backend.h"
 
@@ -523,7 +525,7 @@ static void BodyPage() {
 			return s;
 		};
 		const std::vector<std::string> shown = Heredity::shownNames(mon, "colour"), carried = Heredity::carriedNames(mon, "colour");
-		ImGui::TextWrapped("%s", shown.empty() ? "Their genes: the usual colours of their breeds." : ("Their genes: " + list(shown) + ".").c_str());
+		ImGui::TextWrapped("%s", shown.empty() ? "Their genes: the usual coats of their breeds." : ("Their genes: " + list(shown) + ".").c_str());
 		std::string tip;
 		for (auto& l : Heredity::loci()) {
 			if (std::string(l.group) != "colour" || Heredity::copies(mon, l.key) == 0)
@@ -544,6 +546,45 @@ static void BodyPage() {
 			ImGui::TextWrapped("Carries recessive %s: unseen, but their young may show %s.", list(carried).c_str(), carried.size() == 1 ? "it" : "them");
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("One copy of a recessive gene does not show. Two carriers have about one baby in four that shows it,\nand one carrier with a creature that shows it, about one in two.");
+		}
+		// the tint of their pigment genes (Pigment.h; owner, 2026-12-23: "make
+		// sure the Body tab addresses tint"): in words, with a plain fur
+		// colour before and after, and the parents' that are in the world
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && c->getGenome()) {
+			const Pigment::Tint t = sc->tintDrawn();
+			const std::string w = Pigment::words(t);
+			const float h = ImGui::GetTextLineHeight();
+			ImVec2 p = ImGui::GetCursorScreenPos();
+			float r = 200, g = 140, b = 80; // (a norn's orange-brown)
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			dl->AddRectFilled(p, p + ImVec2(h, h), IM_COL32((int)r, (int)g, (int)b, 255), 2);
+			ImageUtils::PigmentColour(r, g, b, t.r, t.g, t.b, t.turn, t.swap);
+			dl->AddRectFilled(p + ImVec2(h + 3, 0), p + ImVec2(2 * h + 3, h), IM_COL32((int)r, (int)g, (int)b, 255), 2);
+			ImGui::Dummy(ImVec2(2 * h + 3, h));
+			bool hovered = ImGui::IsItemHovered();
+			ImGui::SameLine();
+			ImGui::TextWrapped("%s", w.empty() ? (t.none() ? "Tint: none, the usual colour genes." : "Tint: too slight to see.") : fmt::format("Tint: {} than a plain {}.", w, kind).c_str());
+			hovered = hovered || ImGui::IsItemHovered();
+			if (hovered) {
+				const Pigment::Amounts am = Pigment::amountsOf(*c->getGenome(), c->isFemale());
+				ImGuiUtils::SetTooltip("%s", fmt::format("Their pigment genes: red {:.0f}, green {:.0f}, blue {:.0f} (a plain {} has 134, 78, and 166).\nColours turned into one another: {}%. Red and blue swapped: {}%.\nTint is inherited gene by gene from both parents, and can mutate.\nThe squares show a plain orange-brown fur without and with it.",
+					am.colour[0], am.colour[1], am.colour[2], kind, t.turn * 100 / 128, t.swap * 100 / 128).c_str());
+			}
+			if (KitRecordsOf(a)) {
+				std::string of;
+				for (const std::string& pm : {KitRecordsOf(a)->mother, KitRecordsOf(a)->father}) {
+					if (pm.empty() || !world.history || !world.history->hasMoniker(pm))
+						continue;
+					auto pa = world.history->getMoniker(pm).owner.lock();
+					auto* ps = dynamic_cast<SkeletalCreature*>(pa.get());
+					if (!ps || !ps->getCreature())
+						continue;
+					const std::string pw = Pigment::words(ps->tintDrawn()), name = world.history->getMoniker(pm).name;
+					of += fmt::format("{}{}{}: {}", of.empty() ? "" : "; ", ps->getCreature()->isFemale() ? "mother" : "father", name.empty() ? "" : " " + name, pw.empty() ? "no tint to see" : pw);
+				}
+				if (!of.empty())
+					ImGui::TextWrapped("Their parents' tint: %s.", of.c_str());
+			}
 		}
 		// everything else that changes how they look, as they were last
 		// drawn (owner, 2026-12-18: "the Colour section should include

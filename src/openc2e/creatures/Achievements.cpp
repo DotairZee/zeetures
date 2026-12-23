@@ -148,6 +148,9 @@ const std::vector<Def>& table() {
 		// (Heredity.cpp: the Rich milk gene, Nursing.h)
 		{"land_of_milk", BREEDING, "Land of Milk", "A baby hatches with two copies of the Rich milk gene, enough milk to raise a baby on.", "", false, NO, 1, 2},
 		{"monochrome_hatched", BREEDING, "Dyed in the Wool", "A monochrome baby hatches: one natural tone all over, darker at the points and lighter on the belly.", "", false, NO, 1, 4},
+		// their pigment genes (Pigment.h; owner, 2026-12-23)
+		{"shade_of_their_own", BREEDING, "A Shade of Their Own", "A baby hatches clearly tinted by their colour genes.", "", false, NO, 1, 1},
+		{"new_shade", BREEDING, "Where Did That Come From?", "A baby hatches tinted a colour that neither of their parents shows.", "", false, NO, 1, 3},
 		{"starfreckle_surge", BREEDING, "Lit from Within", "A starfreckled creature's lights surge to full brightness after dark.", "", false, NO, 1, 3},
 		{"full_print", BREEDING, "Full Print", "A baby hatches with the boldest jaguar print: two copies of speckled and two of print depth.", "", false, NO, 1, 4},
 		{"morph_collector", BREEDING, "Every Colour", "Creatures showing five different colour morphs have hatched in this world.", "", false, NO, 5, 4},

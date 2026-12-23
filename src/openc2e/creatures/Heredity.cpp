@@ -12,6 +12,7 @@
 #include "common/Random.h"
 #include "creatures/Achievements.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/Pigment.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "fileformats/genomeFile.h"
@@ -379,6 +380,34 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 	s_unborn[child] = g;
 }
 
+// the tint of its pigment genes (Pigment.h), and one neither parent shows
+// (both of them in the world, to be compared)
+static void hatchedTint(Agent* baby, const std::string& moniker) {
+	auto showsOf = [](Agent* a, bool& known) {
+		auto* ca = dynamic_cast<CreatureAgent*>(a);
+		Creature* c = ca ? ca->getCreature() : nullptr;
+		known = c && c->getGenome();
+		return known ? Pigment::showsAs(Pigment::tintOf(*c->getGenome(), c->isFemale())) : Pigment::Shows();
+	};
+	bool known = false;
+	const Pigment::Shows own = showsOf(baby, known);
+	if (!known || own.word.empty() || own.strength < Pigment::FAINT)
+		return;
+	Achievements::note("shade_of_their_own", moniker);
+	if (!world.history || !world.history->hasMoniker(moniker))
+		return;
+	const monikerData& m = world.history->getMoniker(moniker);
+	for (const std::string& p : {m.mother, m.father}) {
+		if (p.empty() || !world.history->hasMoniker(p))
+			return;
+		auto a = world.history->getMoniker(p).owner.lock();
+		const Pigment::Shows theirs = showsOf(a.get(), known);
+		if (!known || theirs.word == own.word)
+			return;
+	}
+	Achievements::note("new_shade", moniker);
+}
+
 void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 	if (moniker.empty())
 		return;
@@ -394,6 +423,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
 	// two copies of Rich milk (Land of Milk)
 	if (copies(moniker, "richmilk") == 2)
 		Achievements::note("land_of_milk", moniker);
+	hatchedTint(baby.get(), moniker);
 	const std::vector<std::string> shown = shownNames(moniker, "colour");
 	if (shown.empty())
 		return;

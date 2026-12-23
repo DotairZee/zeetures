@@ -132,6 +132,7 @@ If you know the original game, these are the main differences.
 - **Germs.** The diseases the original manual described, and the game never had, are here.
 - **Eggs hatch wherever they lie**, not only in the incubator, as long as they are on dry land (or in water too, if you tick that in Preferences).
 - **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
+- **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 - **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
 - **Each kind's own voice.** Ettins speak a tongue of their own, and grendels and ettins have their own cries where they once borrowed the norns'. See [[Talking to creatures]].
 - **Exporting** saves a creature whole, mind and all, in Zeetures's own file (.zex), which the original game cannot read. See [[Breeds, objects, and genomes]].
@@ -213,7 +214,7 @@ The whole record is in the [[Chronicles Kit]].
 
 View > Creature's View, or the toolbar's Eye View, shows the world as the selected creature sees it. The view centres on whatever they are paying attention to, and a line beneath says what they are doing.
 
-The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their breed's head picture for their age and coloured as their head is drawn (a newborn's brighter colours, the grey of old age, wet, scorched or frozen): a green-eyed norn sees through a green iris, a blue-eyed one through a blue. Their pigment genes shift it a little, so two of one breed can differ here, as Creatures 2 never showed in the world. A breed whose head has no iris to read gets a colour chosen for its kind.
+The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse sight. The iris and lids take the colours of the creature's own eyes, read from their breed's head picture for their age and coloured as their head is drawn (a newborn's brighter colours, the grey of old age, wet, scorched or frozen): a green-eyed norn sees through a green iris, a blue-eyed one through a blue. Their pigment genes tint it as they do the rest of them (see [[Breeding and eggs]]), so two of one breed can differ. A breed whose head has no iris to read gets a colour chosen for its kind.
 
 - The pupil narrows in bright rooms and widens in the dark, and with fear.
 - The lids blink, droop when they are sleepy, and close when they sleep. File > Preferences > Creatures can stop the blinking, or keep the lids open.
@@ -747,6 +748,14 @@ When the world is at its limit, a willing pair of norns still mates, but no egg 
 
 The child's genome is made from both parents', switching from one to the other along its length, with a few small mutations. Their temperament, mind genes, and seasonal rhythm take after both, too. The mother carries the child, then lays an egg.
 
+### Their colours
+
+The pictures a creature is drawn with come from their breed, and their genes colour them. Every genome has pigment genes for red, green, and blue, and genes that turn the colours into one another. Creatures 2 creatures carry them too, but the original game never drew them. In Zeetures they show: a creature with the ordinary amounts looks as their breed always has, and one whose genes differ is tinted greener, redder, bluer, and so on.
+
+- A child inherits the pigment genes from both parents, and they can mutate, so families drift towards colours of their own over the generations.
+- The Body tab of the [[Health Kit]] says how a creature is tinted, and their parents too while they are in the world.
+- The colour morphs, such as albino and speckled, are other genes, and show over the tint.
+
 ### Eggs
 
 - An egg hatches where it lies after a while, or at once in the incubator. In water it waits until it is on dry land, unless "Eggs grow and hatch in water" is ticked in File > Preferences > World; then it hatches where it lies, and the baby must find their way out of the water.
@@ -1267,6 +1276,13 @@ How a creature's body is, and what to do about it.
 ### Drives
 
 All seventeen needs as their body makes them. The longer and redder the bar, the stronger the need. See [[What creatures need]]. An amphibian has an eighteenth bar, **Dryness**: how far they have dried out on land (see [[What creatures need]], Amphibians and water).
+
+### Body
+
+How they are built: walking pace, size against others of their age, the breeds each part comes from, and their milk.
+
+- **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
+- **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Doctor
 

@@ -269,6 +269,55 @@ Image ScaleChannels(const Image& src, float kr, float kg, float kb) {
 	return out;
 }
 
+void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int turn, int swap) {
+	auto shift = [](float v, int d) {
+		const float x = std::clamp(v / 255.0f, 0.0f, 1.0f);
+		return std::clamp(v + (float)d * 4 * x * (1 - x), 0.0f, 255.0f);
+	};
+	r = shift(r, dr), g = shift(g, dg), b = shift(b, db);
+	const float t = (float)turn / 128.0f, s = (float)swap / 128.0f;
+	const float r1 = b * t + r * (1 - t), g1 = r * t + g * (1 - t), b1 = g * t + b * (1 - t);
+	r = b1 * s + r1 * (1 - s), g = g1, b = r1 * s + b1 * (1 - s);
+}
+
+Image Pigment(const Image& src, int dr, int dg, int db, int turn, int swap) {
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return src;
+	Image out = src;
+	const size_t n = (size_t)src.width * src.height;
+	const int bpp = rgba ? 4 : 2;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	uint16_t was = 0, now = 0; // (neighbours are often the same colour)
+	for (size_t i = 0; i < n; i++) {
+		uint8_t* p = out.data.data() + i * bpp;
+		if (!rgba && was) {
+			uint16_t v;
+			std::memcpy(&v, p, 2);
+			if (v == was) {
+				std::memcpy(p, &now, 2);
+				continue;
+			}
+		}
+		float r, g, b;
+		if (!readPixel(src, p, r, g, b))
+			continue;
+		PigmentColour(r, g, b, dr, dg, db, turn, swap);
+		const unsigned int R = (unsigned int)std::lround(r), G = (unsigned int)std::lround(g), B = (unsigned int)std::lround(b);
+		if (rgba) {
+			p[0] = (uint8_t)R, p[1] = (uint8_t)G, p[2] = (uint8_t)B;
+			continue;
+		}
+		std::memcpy(&was, p, 2);
+		now = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+		if (now == 0)
+			now = 1 << 5; // opaque black must not turn transparent
+		std::memcpy(p, &now, 2);
+	}
+	return out;
+}
+
 Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;

@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include "Pigment.h"
 #include "SwimPhysics.h"
 
 #include "AnimatablePart.h"
@@ -85,7 +86,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	struct HeadStep {
 		bool tinge; // a tinge (amount a toward colour b, c, d), else muted (grey a, lift b)
 		float a, b, c, d;
+		Pigment::Tint pigment = {}; // or, when there is any, its pigment genes
 	};
+	Pigment::Tint pigment; // its pigment genes' tint, as last drawn (tintDrawn)
 	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order
 	attFile att[17];
 	// starfreckle (Starfreckle.h): its strength (0, 0.5, 1), each part's glow
@@ -489,6 +492,9 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// the eye is read from the first, its colours shown as the second)
 	std::shared_ptr<creaturesImage> headSourceSprite() { return headSource ? headSource : images[1]; }
 	Color headDrawnColour(Color c) const;
+	// the tint of its pigment genes it was last drawn with (Pigment.h; the
+	// Health Kit's Body page)
+	const Pigment::Tint& tintDrawn() const { return pigment; }
 	// what changes its look besides its breeds' pictures, as skeletonInit
 	// last drew it (the Health Kit's Colour section; owner, 2026-12-18:
 	// "the Colour section should include anything that changes the

@@ -733,6 +733,11 @@ void SkeletalCreature::skeletonInit() {
 	freckleK = 0;
 	if (engine.version == 2 && !devenv("OPENC2E_NO_MORPHS"))
 		freckleK = Heredity::strength(this, "starfreckle");
+	// (OPENC2E_NO_PIGMENT, developer aid: drawn without)
+	pigment = Pigment::Tint();
+	static const bool noPigment = devenv("OPENC2E_NO_PIGMENT") != nullptr;
+	if (engine.version == 2 && !noPigment && creature->getGenome())
+		pigment = Pigment::tintOf(*creature->getGenome(), creature->isFemale());
 	auto drawn = [this](const char* what) {
 		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
 			drawnLooks.push_back(what);
@@ -964,6 +969,13 @@ void SkeletalCreature::skeletonInit() {
 			if (i == 1)
 				headSteps.push_back({true, amount, (float)r, (float)g, (float)b});
 		};
+		// its pigment genes (Pigment.h; owner, 2026-12-23), before anything
+		// that happens to it. (Land legs took its body's colour above.)
+		if (!pigment.none() && !(legsMatched && regionOf(x) == 2)) {
+			images[i] = world.gallery->pigmented(images[i], pigment.r, pigment.g, pigment.b, pigment.turn, pigment.swap);
+			if (i == 1)
+				headSteps.push_back({false, 0, 0, 0, 0, pigment});
+		}
 
 		// a breed drawn at one age only, scaled to the life stage: the
 		// pictures and every joint point together, so the parts still meet
@@ -1128,7 +1140,9 @@ void SetNewbornsVivid(bool on) {
 Color SkeletalCreature::headDrawnColour(Color c) const {
 	float r = c.r, g = c.g, b = c.b;
 	for (const HeadStep& s : headSteps) {
-		if (s.tinge)
+		if (!s.pigment.none())
+			ImageUtils::PigmentColour(r, g, b, s.pigment.r, s.pigment.g, s.pigment.b, s.pigment.turn, s.pigment.swap);
+		else if (s.tinge)
 			ImageUtils::TingeColour(r, g, b, (int)s.b, (int)s.c, (int)s.d, s.a);
 		else
 			ImageUtils::MuteColour(r, g, b, s.a, s.b);

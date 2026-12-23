@@ -545,36 +545,17 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3], bool asDrawn = f
 	return true;
 }
 
-// the creature's pigment genes (C2: red, green and blue pigment amounts,
-// 128 neutral), as a factor on each of red, green and blue (1: none, or
-// neutral)
-static void pigmentOf(Creature* cr, float f[3]) {
-	f[0] = f[1] = f[2] = 1.0f;
-	if (!cr || !cr->getGenome())
-		return;
-	float pig[3] = {0, 0, 0};
-	int n[3] = {0, 0, 0};
-	for (auto& g : cr->getGenome()->genes)
-		if (auto* p = dynamic_cast<creaturePigmentGene*>(g.get()); p && p->color < 3) {
-			pig[p->color] += p->amount;
-			n[p->color]++;
-		}
-	for (int i = 0; i < 3; i++)
-		if (n[i])
-			f[i] = std::clamp((pig[i] / n[i]) / 128.0f, 0.4f, 1.8f);
-}
-
 // the creature's eye: its kind's look, in its own eyes' colours (above),
-// shifted a little by its pigment genes, so creatures of one breed differ
-// here as their genes do (Caitlin, playtesting, 2026-12-13: eye colours
-// varying from each breed's own; owner: "7: a"; the Creature's View only,
-// as C2 draws no pigment in the world: the shift is half the genes' and
-// keeps the colour's lightness); for a head they cannot be read from, a
-// guess: its kind's, tinted by its pigment genes in full
-EyeLook lookOf(Agent* c, Creature* cr) {
+// tinted by its pigment genes as its head is in the world (Pigment.h, by
+// headDrawnColour), so creatures of one breed differ here as their genes do
+// (Caitlin, playtesting, 2026-12-13: eye colours varying from each breed's
+// own; until 2026-12-23 the tint was here only); for a head they cannot be
+// read from, a guess: its kind's, tinted the same
+EyeLook lookOf(Agent* c, Creature*) {
 	EyeLook l;
-	float pf[3];
-	pigmentOf(cr, pf);
+	Pigment::Tint tint;
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(c))
+		tint = sc->tintDrawn();
 	int genus = c ? c->genus : 1;
 	if (genus == 2) {
 		l.kind = 1;
@@ -591,22 +572,16 @@ EyeLook lookOf(Agent* c, Creature* cr) {
 		// (developer aid: with OPENC2E_OPEN_EYE_VIEW, what was read, and from which picture)
 		if (devenv("OPENC2E_OPEN_EYE_VIEW"))
 			if (auto* sc = dynamic_cast<SkeletalCreature*>(c); sc && sc->headSprite())
-				fmt::print("* Eye view: {} head {} iris {:.0f},{:.0f},{:.0f} lid {:.0f},{:.0f},{:.0f} pigment x{:.2f},{:.2f},{:.2f}\n", world.history->findMoniker(AgentRef(c)),
-					sc->headSprite()->getName(), l.iris[0], l.iris[1], l.iris[2], l.lid[0], l.lid[1], l.lid[2], pf[0], pf[1], pf[2]);
-		const float before = l.iris[0] + l.iris[1] + l.iris[2];
-		float shifted[3], after = 0;
-		for (int i = 0; i < 3; i++)
-			after += shifted[i] = l.iris[i] * (1.0f + (pf[i] - 1.0f) * 0.5f);
-		for (int i = 0; i < 3; i++)
-			l.iris[i] = std::clamp(after > 0 ? shifted[i] * before / after : l.iris[i], 0.0f, 255.0f);
+				fmt::print("* Eye view: {} head {} iris {:.0f},{:.0f},{:.0f} lid {:.0f},{:.0f},{:.0f} tint {},{},{} turn {} swap {}\n", world.history->findMoniker(AgentRef(c)),
+					sc->headSprite()->getName(), l.iris[0], l.iris[1], l.iris[2], l.lid[0], l.lid[1], l.lid[2], tint.r, tint.g, tint.b, tint.turn, tint.swap);
 		return l;
 	}
 	if (devenv("OPENC2E_OPEN_EYE_VIEW"))
 		if (auto* sc = dynamic_cast<SkeletalCreature*>(c); sc && sc->headSprite())
 			fmt::print("* Eye view: {} head {} ({} pictures, {}x{} format {}): its eyes could not be read, a guess\n", world.history->findMoniker(AgentRef(c)), sc->headSprite()->getName(),
 				sc->headSprite()->numframes(), sc->headSprite()->getImageForFrame(8).width, sc->headSprite()->getImageForFrame(8).height, (int)sc->headSprite()->getImageForFrame(8).format);
-	for (int i = 0; i < 3; i++)
-		l.iris[i] = std::clamp(l.iris[i] * pf[i], 0.0f, 255.0f);
+	ImageUtils::PigmentColour(l.iris[0], l.iris[1], l.iris[2], tint.r, tint.g, tint.b, tint.turn, tint.swap);
+	ImageUtils::PigmentColour(l.lid[0], l.lid[1], l.lid[2], tint.r, tint.g, tint.b, tint.turn, tint.swap);
 	return l;
 }
 
@@ -836,18 +811,17 @@ static void eyeAudit() {
 		float wasIris[3] = {0, 0, 0}, wasLid[3] = {0, 0, 0}, nowIris[3] = {0, 0, 0}, nowLid[3] = {0, 0, 0};
 		bool was = eyeColoursOf(a.get(), wasIris, wasLid, true);
 		bool now = eyeColoursOf(a.get(), nowIris, nowLid);
-		float pf[3];
-		pigmentOf(cr, pf);
+		const Pigment::Tint& tint = sc->tintDrawn();
 		std::string key = fmt::format("{:03d}", n);
 		ppm(sc->headSourceSprite()->getImageForFrame(8), key + "-found.ppm");
 		if (sc->headSourceSprite()->numframes() > 18)
 			ppm(sc->headSourceSprite()->getImageForFrame(18), key + "-found-shut.ppm");
 		ppm(sc->headSprite()->getImageForFrame(8), key + "-drawn.ppm");
-		fmt::print(out, "{} {} genus {} stage {} head {} ({}x{} as found, {}x{} drawn) was {} {:.0f},{:.0f},{:.0f} now {} {:.0f},{:.0f},{:.0f} pigment x{:.2f},{:.2f},{:.2f}\n",
+		fmt::print(out, "{} {} genus {} stage {} head {} ({}x{} as found, {}x{} drawn) was {} {:.0f},{:.0f},{:.0f} now {} {:.0f},{:.0f},{:.0f} tint {},{},{} turn {} swap {}\n",
 			key, world.history->findMoniker(AgentRef(a)), (int)a->genus, (int)cr->getStage(), sc->headSprite()->getName(),
 			sc->headSourceSprite()->getImageForFrame(8).width, sc->headSourceSprite()->getImageForFrame(8).height,
 			sc->headSprite()->getImageForFrame(8).width, sc->headSprite()->getImageForFrame(8).height,
-			was ? "read" : "guess", wasIris[0], wasIris[1], wasIris[2], now ? "read" : "guess", nowIris[0], nowIris[1], nowIris[2], pf[0], pf[1], pf[2]);
+			was ? "read" : "guess", wasIris[0], wasIris[1], wasIris[2], now ? "read" : "guess", nowIris[0], nowIris[1], nowIris[2], tint.r, tint.g, tint.b, tint.turn, tint.swap);
 	}
 	fclose(out);
 	fmt::print("* Eye audit: {} creatures, in {}\n", n, dir);

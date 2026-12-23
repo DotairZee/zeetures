@@ -398,6 +398,27 @@ std::shared_ptr<creaturesImage> imageManager::tinged(const std::shared_ptr<creat
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::pigmented(const std::shared_ptr<creaturesImage>& oldimage, int r, int g, int b, int turn, int swap) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, int, int, int, int, int>, Entry> cache;
+	auto key = std::make_tuple(oldimage.get(), r, g, b, turn, swap);
+	if (auto it = cache.find(key); it != cache.end() && it->second.source.lock() == oldimage)
+		if (auto hit = it->second.result.lock())
+			return hit;
+	// (every family has tints of its own: those no longer drawn forgotten)
+	if (cache.size() >= 4096)
+		for (auto it = cache.begin(); it != cache.end();)
+			it = it->second.result.expired() ? cache.erase(it) : std::next(it);
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Pigment(oldimage->images[i], r, g, b, turn, swap);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::rosetted(const std::shared_ptr<creaturesImage>& oldimage, float opacity, uint32_t seed) {
 	struct Entry {
 		std::weak_ptr<creaturesImage> source, result;

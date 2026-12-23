@@ -42,6 +42,12 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
+// a creature's pigment genes (Pigment.h): each channel shifted by r, g, b in
+// the middle tones and less toward black and white, then the colours turned
+// into one another (red to green to blue to red) and red and blue swapped,
+// each 0 (none) to 128 (all the way). See-through stays so
+Image Pigment(const Image& image, int r, int g, int b, int turn, int swap);
+void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int turn, int swap);
 // the speckled morph's jaguar print over the opaque parts (Heredity.h): dark
 // rings round rust-brown middles, opacity 0-1, the same for the same seed
 Image Rosettes(const Image& image, float opacity, uint32_t seed);
