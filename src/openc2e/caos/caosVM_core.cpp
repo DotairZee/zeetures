@@ -122,6 +122,17 @@ void c_OUTV(caosVM* vm) {
 }
 
 /**
+ DDE: PUTB (command) val (bareword)
+ %status maybe
+ %variants c1 c2
+
+ Prints the given text to the output stream, as DDE: PUTS does.
+*/
+void c_DDE_PUTB(caosVM* vm) {
+	c_OUTS(vm);
+}
+
+/**
  GAME (variable) name (string)
  %status maybe
 

@@ -327,6 +327,13 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 			else
 				return fail("hive takes near or world, join and a weight, not " + f);
 		}
+	} else if (verb == "shield") {
+		r.kind = Rule::Shield;
+		if (r.who.object)
+			return fail("objects feel no blows");
+		if (!next(w) || !number(w))
+			return fail("shield needs a share, 0 to 1");
+		r.strength = std::clamp((float)atof(w.c_str()), 0.0f, 1.0f);
 	} else if (verb == "carry-germ") {
 		// "carry-germ NAME [pace ...] [spread ...] [parts ...] [antibodies
 		// on|off] [passes all|self] [mind serve|free]" (phase 7, 2026-12-11)
@@ -355,7 +362,7 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 				else
 					return fail("pace takes minutes, hour, day, season or 50 ticks or more");
 			} else if (f == "spread") {
-				r.germTouch = r.germSneeze = false;
+				r.germTouch = r.germSneeze = r.germBlow = false;
 				std::istringstream ws(v);
 				std::string way;
 				while (std::getline(ws, way, ','))
@@ -363,8 +370,10 @@ bool parseRule(const std::string& t, Rule& r, const Options& o, const std::funct
 						r.germTouch = true;
 					else if (way == "sneeze")
 						r.germSneeze = true;
+					else if (way == "blow")
+						r.germBlow = true;
 					else
-						return fail("spread takes touch and sneeze, not " + way);
+						return fail("spread takes touch, sneeze and blow, not " + way);
 			} else if (f == "parts") {
 				r.germParts.clear();
 				std::istringstream ws(v);

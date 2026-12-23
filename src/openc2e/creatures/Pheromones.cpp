@@ -31,6 +31,7 @@
 #include "Room.h"
 #include "World.h"
 #include "common/Random.h"
+#include "creatures/Collective.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/CreatureMind.h"
@@ -121,7 +122,7 @@ std::vector<Channel> channels;
 std::vector<Rule> fileRules; // pheromones.txt's
 std::vector<RuleSet> ruleSets;
 std::vector<Rule> rules; // the file's and every rule set's, as run
-bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false, anyGermRule = false;
+bool anySeasonal = false, anyMask = false, anyImprint = false, anyHeal = false, anyHiveRule = false, anyGermRule = false, anyShieldRule = false;
 std::vector<PlaceEmission> placeEmissions;
 std::vector<PlaceEmission> weatherEmissions;
 std::vector<PlaceEmission> waterEmissions;
@@ -348,10 +349,11 @@ void rebuild() {
 			r.set = (int)i;
 			rules.push_back(r);
 		}
-	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = anyShieldRule = false;
 	for (auto& r : rules) {
 		anyHiveRule |= r.kind == Rule::Hive;
 		anyGermRule |= r.kind == Rule::Germ;
+		anyShieldRule |= r.kind == Rule::Shield;
 		anySeasonal |= r.kind == Rule::Seasonal;
 		anyMask |= r.kind == Rule::Mask;
 		anyImprint |= r.kind == Rule::Imprint;
@@ -438,7 +440,7 @@ void loadText(const std::string& text) {
 	fileRules.clear();
 	ruleSets.clear();
 	rules.clear();
-	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = false;
+	anySeasonal = anyMask = anyImprint = anyHeal = anyHiveRule = anyGermRule = anyShieldRule = false;
 	marks.clear();
 	habit.clear();
 	emittedLast.clear();
@@ -1019,6 +1021,12 @@ float imprintFor(Agent* creature, oldCreature* c, int* on) {
 }
 
 bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
+	// (the collective: one hive the world wide, that no kiss brings in to)
+	if (creature && Collective::linked(creature)) {
+		if (out)
+			*out = HiveRule{Collective::GERM, true, 2, 1.0f};
+		return true;
+	}
 	if (!loaded)
 		load();
 	if (!anyHiveRule || !creature || !c)
@@ -1039,7 +1047,18 @@ bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
 bool anyHive() {
 	if (!loaded)
 		load();
-	return anyHiveRule;
+	return anyHiveRule || Collective::anyLinked();
+}
+
+float shieldFor(Agent* creature, oldCreature* c) {
+	if (!loaded)
+		load();
+	if (!anyShieldRule || !creature || !c)
+		return 1.0f;
+	for (auto& r : rules)
+		if (r.kind == Rule::Shield && matches(r, creature, c) && holds(r.when, creature, c))
+			return r.strength;
+	return 1.0f;
 }
 
 bool germFor(Agent* creature, oldCreature* c, GermRule* out) {
@@ -1054,6 +1073,7 @@ bool germFor(Agent* creature, oldCreature* c, GermRule* out) {
 				out->pace = r.germPace;
 				out->touch = r.germTouch;
 				out->sneeze = r.germSneeze;
+				out->blow = r.germBlow;
 				out->antibodies = r.germAntibodies;
 				out->passesAll = r.germPassesAll;
 				out->mind = r.germMind;

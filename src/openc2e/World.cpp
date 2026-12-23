@@ -26,6 +26,7 @@
 #include "Lift.h"
 #include "Blackboard.h"
 #include "CallButton.h"
+#include "creatures/Collective.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Achievements.h"
 #include "creatures/Drying.h"
@@ -530,6 +531,7 @@ void World::tick() {
 		Exposure::tick();
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
+		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
 		Achievements::tick();

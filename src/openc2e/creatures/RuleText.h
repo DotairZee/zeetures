@@ -42,7 +42,7 @@
 //                                             kind (the default), any kind,
 //                                             or none; Hive.h)
 //   WHO carry-germ NAME [pace TICKS|minutes|hour|day|season]
-//       [spread touch,sneeze] [parts tail,arms,legs,body,head]
+//       [spread touch,sneeze,blow] [parts tail,arms,legs,body,head]
 //       [antibodies on|off] [passes all|self] [mind serve|free] [when ...]
 //                                             (it carries a germ that turns
 //                                             others into its own breed, one
@@ -57,6 +57,9 @@
 //                                             "mind serve": the turned serve
 //                                             it, by the scent master-NAME's
 //                                             owner gives off; Assimilation.h)
+//   WHO shield SHARE [when ...]               (each blow from the same
+//                                             creature hurts SHARE (0-1) of
+//                                             the one before; Collective.h)
 // "tend": on reaching the scent's source, tickle it and bring it food or a
 // toy (its own kind's young, senile, ill or poisoned); "any-kind": of every
 // kind; "heal": its touch eases pain and may cure illness. With either, the
@@ -132,10 +135,10 @@ struct Who {
 struct Rule {
 	int line = 0;
 	Who who;
-	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint, Hive, Germ } kind = Emit;
+	enum Kind { Emit, Chem, Follow, Avoid, Mark, Feel, Mask, Seasonal, Imprint, Hive, Germ, Shield } kind = Emit;
 	std::string scent; // (none for Feel and Seasonal)
 	bool ownTrail = false; // the scent is "own-trail": its own signature scent
-	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1; Hive: the share
+	float strength = 0; // Emit, Mark: strength; Chem, Feel: amount a step; Follow/Avoid: weight; Seasonal: Z; Imprint: the bond, 0-1; Hive: the share; Shield: what is left of each blow after the last
 	int chem = 0; // Chem, Feel
 	int drive = -1; // Follow/Avoid: the drive the urge serves, or -1
 	std::vector<int> felt; // Mark: the felt chemicals that set it off
@@ -159,7 +162,7 @@ struct Rule {
 	// whether their minds serve its carrier
 	std::string germ;
 	unsigned int germPace = 18000;
-	bool germTouch = true, germSneeze = true, germAntibodies = false, germPassesAll = true, germMind = true;
+	bool germTouch = true, germSneeze = true, germBlow = false, germAntibodies = false, germPassesAll = true, germMind = true;
 	std::vector<int> germParts{4, 3, 2, 1, 0};
 	std::vector<int> bring;
 	float dropAt = 0.5f;

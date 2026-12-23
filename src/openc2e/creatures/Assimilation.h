@@ -102,6 +102,7 @@ struct Info {
 	bool germAlive = false, serving = false; // (as last seen)
 };
 bool infoOf(const std::string& moniker, Info* out = nullptr);
+bool curedOf(const std::string& moniker, const std::string& germ); // it cannot catch that germ again
 // how many a master has turning and turned (living)
 void countOf(const std::string& master, int* turning, int* turned);
 // for the player: "Being turned into Hebe's breed: 2 of 5 parts (tail,
@@ -121,6 +122,13 @@ void risen(const std::string& moniker, const std::string& was);
 // turning) now; the next part turned now
 bool infect(Agent* who, Agent* from, std::string* why = nullptr);
 bool turnNext(const std::string& moniker);
+
+// `by` struck `who`: a germ that spreads by blows ("spread blow") may take
+void blow(Agent* who, Agent* by);
+// ... and one of the collective did (Collective.h, which asks who may be
+// taken): it begins to turn into one of them, by the collective's own germ,
+// and at the end is given its genes; false and why if it cannot
+bool collectiveBlow(Agent* who, Agent* by, std::string* why = nullptr);
 
 // Genes (pure; tests): each appearance gene's part and breed bytes, in the
 // genome's order; every appearance gene of a part the breed has rewritten

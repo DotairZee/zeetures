@@ -226,7 +226,7 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-- **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+- **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
 - **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
@@ -750,11 +750,12 @@ The child's genome is made from both parents', switching from one to the other a
 
 ### Their colours
 
-The pictures a creature is drawn with come from their breed, and their genes colour them. Every genome has pigment genes for red, green, and blue, and genes that turn the colours into one another. Creatures 2 creatures carry them too, but the original game never drew them. In Zeetures they show: a creature with the ordinary amounts looks as their breed always has, and one whose genes differ is tinted greener, redder, bluer, and so on.
+The pictures a creature is drawn with come from their breed, and their genes colour them. Every genome has pigment genes for red, green, and blue, and genes that turn the colours into one another. In Zeetures they show: a creature with the ordinary amounts looks as their breed always has, and one whose genes differ is tinted greener, redder, bluer, and so on.
 
 - A child inherits the pigment genes from both parents, and they can mutate, so families drift towards colours of their own over the generations.
 - The Body tab of the [[Health Kit]] says how a creature is tinted, and their parents too while they are in the world.
 - The colour morphs, such as albino and speckled, are other genes, and show over the tint.
+- To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
 
 ### Eggs
 
@@ -1571,6 +1572,7 @@ Presence:
 - Their own kind smell something not quite right about them, and now and then turn them away. **Mimicry.** They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel. *Smells like:* a grendel, an ettin, or a norn.
 - Those who serve them neglect themselves, and the one served grows lazy. **Thrall scent.** Those who smell this creature follow them about, bring them food, and stand up for them when they are hurt. *Who serves them:* every creature, or their own kind. *How strong:* strong or faint. *The spell:* fades over about an hour in their company (time apart renews it), or never fades.
 - **Assimilation.** A germ that turns others into the carrier's own breed: see below.
+- Learning to shield themselves takes strength: they tire and hunger sooner. **Shield.** Each time the same creature strikes them it hurts them less, until it hardly hurts at all; a day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever. *How quickly:* each blow hurts half as much, or a quarter less.
 
 Habits:
 
@@ -1589,7 +1591,7 @@ Bonds and care:
 The creature given Assimilation carries a germ that turns others into their own breed. It passes by touch, and by sneezes, to creatures of any kind: a grendel's germ turns a norn into a grendel's breed. A creature already of that breed cannot catch it. A creature who catches it changes one body part at a time: the tail, the arms, the legs, the body, and last the head. While they change, they sneeze. Once every part has changed, their genes change too: they keep their name and their memories, but their young are born the breed they were turned into (bred as any genes are, so a mate of another breed has a say). From their first changed part their mind falls under the spell: they follow the one who turned them, bring that one food, and stand up for that one when hurt, more strongly with each part.
 
 - *How fast:* a part each game day, every few minutes, or each season.
-- *It spreads:* by touch and sneezes, or by touch only.
+- *It spreads:* by touch and sneezes, by touch only, or by a blow (half the time the carrier strikes someone; nobody sneezes).
 - *Who passes it on:* the one given it and every creature they turn, or the one given it alone.
 - *Antibodies:* it cannot be fought off, or a creature's body fights the germ as it fights an illness; once their antibodies are up the change stops where it is, and the antibodies keep the germ away while they last.
 - *Their minds:* the turned serve the carrier, or keep their own minds.
@@ -1626,6 +1628,19 @@ Zeetures reads the add-ons players have made for Creatures 2 for more than twent
 - **Its eggs** go on the [[Hatchery]]'s shelf, and its objects to the [[Agent Injector]].
 
 Eight packs are fetched the first time, from the Eem Foo archive: Boney Grendels (Creature Labs), Frog Norns V3 (Alex of Norns of the Round Table, from Nornenmeister's V2), the C1-in-C2 Grendel (RudeDog), whose female's body data is mended as it is installed, Kai Norns (Wafuru; genome by Lis Morris), Scorpio Norns (Wafuru; genome by Mannkind), Goat Norns (Angela Allan), Midsummer Norns (Martina Hilsenbeck (Nimue) and Amanora; genome by Katira), and MerNorns (Wafuru; genome by Lis Morris). Only the breeds are installed from these: an object that comes in the pack is left out. The Kai Norns' milk vendor has a version of Zeetures's own in the Agent Injector, Baby's Milk. A breed whose slot is already taken goes to a slot named by the first two letters of its name: the Kai Norns to ka and the Goat Norns to go.
+
+### The collective
+
+Some breeds come as one. The Borg Norns (genetics by Matthew Holmes, sprites by Kate Skinner, and body data by Timothy Judge; their own COBs by Bill Murray and Jeff Croops) do not come with Zeetures, but if you import them, their way of life is ready for them. It needs none of their COBs, nor a program beside the game, for Zeetures reads it from their genes. Whoever has the genes has the life: hatched, imported, bred, or turned.
+
+- **They are one.** What one of them learns, all of them learn, however far apart. They seldom feel lonely, and do not hurt each other.
+- **They assimilate.** A blow from one of them turns another creature, one part at a time over a few minutes: arms, tail, legs, body, and last the head. The turned keep their names and their memories, and their genes become the collective's, so their young may be born to it. Now and then one of them goes after somebody, or beams across the world to them. Norns are taken unless you say otherwise: once one of the collective has been in your world, File > Preferences > World has ticks for norns, grendels, and ettins. A creature in a lift or another vehicle is safe.
+- **They adapt.** Each blow from the same attacker hurts any of them half as much as the last, until it does nothing. A day without one, and they must learn that attacker again. One attacker in five is turned for their trouble.
+- **They mend themselves,** fastest while they sleep: wounds, poisons, and illnesses.
+- **The link can be lost,** to lightning, or seldom by itself. One cut off is hurt and lonely until another of them stands close for a while. Left alone for a game day, they become their own person, and assimilate nobody.
+- **To free one who was turned:** freeze them in the [[Cryolab]], and undo the assimilation under **In force now**. Their own looks and genes come back, and the collective cannot take them again.
+
+The [[Health Kit]] says who is linked, cut off, free, or being turned, and who carries only some of the genes. The breed's assimilation, controller, and removal COBs are left out of the [[Agent Injector]], since Zeetures does what they were for; the Doozer and the Probe are there if your pack has them.
 
 ### Objects
 

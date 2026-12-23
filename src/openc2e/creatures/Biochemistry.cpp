@@ -29,6 +29,7 @@
 #include "oldCreature.h"
 #include "Disease.h"
 #include "Medicine.h"
+#include "creatures/Collective.h"
 #include "creatures/Kinds.h"
 #include "creatures/Pheromones.h"
 #include "historyManager.h"
@@ -52,6 +53,8 @@ int oldCreature::bodyAtWork = 0;
 void oldCreature::addChemical(unsigned char id, unsigned char val) {
 	if (id == 0)
 		return;
+	if (id == Collective::LINK_BREAKER && Collective::eases(parentagent, id))
+		return; // (Collective.h)
 	const unsigned char before = chemicals[id];
 
 	// clipping..

@@ -8,6 +8,7 @@
 #include "World.h"
 #include "common/Random.h"
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Experiments.h"
@@ -38,6 +39,7 @@ const float SNEEZE_REACH = 160.0f, SNEEZE_HEIGHT = 90.0f; // (as an illness's sn
 const int HISTAMINE_A = 232, HISTAMINE_DOSE = 16; // a step while it turns (sneezing: as an illness)
 const int ANTIGEN_DOSE = 3; // a step while it turns, with antibodies on
 const float SERVE_A_PART = 0.4f; // its pull to the master, for each part turned (up to 2)
+const float BLOW_CHANCE = 0.5f; // a carrier's blow, for a germ that spreads by blows
 const char* const MIND_ORIGIN = "assimilated";
 
 struct Record {
@@ -48,11 +50,15 @@ struct Record {
 	float progress = 0; // world ticks toward the next part
 	bool turned = false, stopped = false;
 	std::vector<GeneBreed> original; // its own genes, once rewritten
+	Collective::GeneGraft graft; // the collective's genes it was given (Collective.h)
 	// (as last seen: not saved)
 	bool germAlive = false, serving = false;
 };
 std::map<std::string, Record> s_records; // by moniker
 std::map<std::string, std::set<std::string>> s_cured; // moniker -> germs it was cured of
+// genes taken out of a living creature: kept until the next world load, in
+// case anything still points at one
+std::vector<std::unique_ptr<gene>> s_goneGenes;
 std::map<std::string, std::string> s_mind; // moniker -> its serving rules, as added
 
 // who passes a germ on now (found every step)
@@ -70,6 +76,21 @@ struct Germ {
 	Breed breed;
 };
 std::map<std::string, Germ> s_germs;
+
+// the collective's (Collective.h): caught by a blow and no other way, a
+// part each couple of minutes, arms first; it lives while any of them is
+// linked, and they are all its masters
+const Pheromones::GermRule& collectiveRule() {
+	static const Pheromones::GermRule rule = [] {
+		Pheromones::GermRule r;
+		r.name = Collective::GERM;
+		r.pace = 1200;
+		r.touch = r.sneeze = r.antibodies = r.passesAll = r.mind = false;
+		r.parts = {ARMS, TAIL, LEGS, BODY, HEAD};
+		return r;
+	}();
+	return rule;
+}
 
 bool watching() {
 	static const bool w = devenv("OPENC2E_WATCH_ASSIMILATION") != nullptr;
@@ -94,6 +115,8 @@ std::shared_ptr<Agent> agentOf(const std::string& mon) {
 
 // its name for the player, or "the norn" (mid-sentence)
 std::string nameOf(const std::string& mon) {
+	if (mon == Collective::GERM)
+		return "the collective";
 	if (world.history && world.history->hasMoniker(mon) && !world.history->getMoniker(mon).name.empty())
 		return world.history->getMoniker(mon).name;
 	auto a = agentOf(mon);
@@ -192,9 +215,12 @@ bool canCatch(Agent* a, oldCreature* c, const std::string& mon, const std::strin
 		return fail(it->second.turned ? "already turned" : "already turning");
 	if (auto it = s_cured.find(mon); it != s_cured.end() && it->second.count(germ))
 		return fail("cured of it");
+	const bool one = germ == Collective::GERM;
+	if (Collective::linkOf(a) != Collective::Link::NONE)
+		return fail("one of the collective");
 	if (rule.antibodies && c->getChemical((unsigned char)(240 + ANTIGEN)) >= IMMUNE_ANTIBODY)
 		return fail("immune");
-	if (alreadyOf(c, target))
+	if (!one && alreadyOf(c, target))
 		return fail("already that breed");
 	return true;
 }
@@ -211,13 +237,17 @@ void catchIt(Agent* a, const std::string& mon, const Carrier& from, const char* 
 		r.germ = from.germ;
 		r.order = from.rule.parts.empty() ? std::vector<int>{TAIL, ARMS, LEGS, BODY, HEAD} : from.rule.parts;
 		r.target = from.breed;
+		r.germAlive = true;
 		s_records[mon] = r;
 		fmt::print("* ASSIMILATION t{} {} caught {} from {} ({}) at {:.0f},{:.0f}\n", world.tickcount, mon, from.germ, from.mon, how, a->x + a->getWidth() / 2.0f,
 			a->y + a->getHeight() / 2.0f);
 	}
 	// (life story; player-visible: British)
 	std::string by = nameOf(from.mon);
-	tellStory(mon, "Caught the germ of assimilation from " + by);
+	if (from.germ == Collective::GERM)
+		tellStory(mon, "Was struck by " + by + " of the collective, and began to turn into one of them");
+	else
+		tellStory(mon, "Caught the germ of assimilation from " + by);
 }
 
 // one more part turns; every part: its genes rewritten
@@ -235,6 +265,20 @@ void turnPart(Agent* a, oldCreature* c, const std::string& mon, Record& r) {
 			r.original = appearanceOf(*g);
 			int n = rewrite(*g, r.target);
 			r.turned = true;
+			if (r.germ == Collective::GERM) {
+				// (the collective's genes too, at work from now)
+				auto* c2 = dynamic_cast<c2Creature*>(c);
+				const size_t first = g->genes.size();
+				if (auto from = Collective::genomeToGive(); c2 && from && from != g)
+					r.graft = Collective::graft(*g, *from);
+				if (r.graft.any())
+					c2->takeGenes(first);
+				fmt::print("* ASSIMILATION t{} {} is one of the collective: {} appearance genes rewritten, {} genes given\n", world.tickcount, mon, n, r.graft.genes);
+				tellStory(mon, "Became one of the collective, genes and all: their young may be born to it");
+				Collective::joined(mon);
+				refreshLook(a);
+				return;
+			}
 			fmt::print("* ASSIMILATION t{} {} turned through: {} appearance gene{} rewritten as {}'s breed\n", world.tickcount, mon, n, n == 1 ? "" : "s", r.master);
 			tellStory(mon, "Was turned through into " + nameOf(r.master) + "'s breed, genes and all: their young will be born that breed");
 		}
@@ -343,6 +387,7 @@ const char* partName(int part) {
 
 void reset() {
 	s_records.clear();
+	s_goneGenes.clear();
 	s_cured.clear();
 	s_mind.clear(); // (every rule set goes at a world load)
 	s_carriers.clear();
@@ -426,6 +471,9 @@ void tick() {
 		if (!b.frozen)
 			s_carriers.push_back({AgentRef(b.a), b.mon, rule.name, b.mon, g.breed, rule});
 	}
+
+	if (Collective::anyLinked())
+		s_germs[Collective::GERM] = Germ{Collective::GERM, collectiveRule(), Breed()};
 
 	// each creature turning or turned
 	for (auto it = s_records.begin(); it != s_records.end();) {
@@ -537,6 +585,11 @@ void sneezed(Agent* sneezer) {
 		fmt::print("* ASSIMILATION t{} {} sneezed: {} in reach could catch it, {} caught\n", world.tickcount, src.mon, near, caught);
 }
 
+bool curedOf(const std::string& moniker, const std::string& germ) {
+	auto it = s_cured.find(moniker);
+	return it != s_cured.end() && it->second.count(germ);
+}
+
 bool infoOf(const std::string& moniker, Info* out) {
 	auto it = s_records.find(moniker);
 	if (it == s_records.end())
@@ -577,7 +630,8 @@ std::string describe(const std::string& moniker) {
 		return "";
 	const Record& r = it->second;
 	// (player-visible: British)
-	std::string whose = nameOf(r.master) + "'s breed";
+	const bool one = r.germ == Collective::GERM;
+	std::string whose = one ? std::string("one of the collective") : nameOf(r.master) + "'s breed";
 	if (r.turned)
 		return "Turned into " + whose + ", genes and all";
 	if (r.stopped)
@@ -586,7 +640,7 @@ std::string describe(const std::string& moniker) {
 	if (r.done)
 		s += " (" + partList(r) + ")";
 	if (!r.germAlive)
-		s += ", waiting (the germ is dormant)";
+		s += one ? ", waiting (none of the collective is left to finish it)" : ", waiting (the germ is dormant)";
 	return s;
 }
 
@@ -608,7 +662,17 @@ bool cure(const std::string& moniker, std::string* what) {
 		genes = restore(*c->getGenome(), r.original);
 		if (!genes)
 			fmt::print("* ASSIMILATION {}: its own genes could not be put back (its genome no longer matches)\n", moniker);
+		if (r.graft.any()) {
+			auto gone = Collective::ungraft(*c->getGenome(), r.graft);
+			if (auto* c2 = dynamic_cast<c2Creature*>(c))
+				c2->dropGenes(gone);
+			fmt::print("* ASSIMILATION {}: {} of the collective's genes taken out\n", moniker, gone.size());
+			for (auto& g : gone)
+				s_goneGenes.push_back(std::move(g));
+		}
 	}
+	if (r.germ == Collective::GERM)
+		Collective::freed(moniker, a.get());
 	if (a)
 		refreshLook(a.get());
 	fmt::print("* ASSIMILATION t{} {} cured of {} ({} of {} parts{})\n", world.tickcount, moniker, r.germ, r.done, r.order.size(), r.turned ? (genes ? ", its genes put back" : ", genes NOT put back") : "");
@@ -708,6 +772,33 @@ bool infect(Agent* who, Agent* from, std::string* why) {
 	return true;
 }
 
+bool collectiveBlow(Agent* who, Agent* by, std::string* why) {
+	oldCreature* c = creatureOf(who);
+	const std::string mon = monikerOf(who), bmon = monikerOf(by);
+	if (engine.version != 2 || !c || mon.empty() || bmon.empty())
+		return false;
+	Carrier src{AgentRef(by), bmon, Collective::GERM, Collective::GERM, drawnBreed(by), collectiveRule()};
+	if (!canCatch(who, c, mon, src.germ, src.rule, src.breed, why))
+		return false;
+	catchIt(who, mon, src, "a blow");
+	return true;
+}
+
+void blow(Agent* who, Agent* by) {
+	if (engine.version != 2 || s_carriers.empty() || !who || !by || who == by)
+		return;
+	for (auto& cr : s_carriers) {
+		if (cr.agent.get() != by || !cr.rule.blow)
+			continue;
+		const Carrier src = cr;
+		oldCreature* c = creatureOf(who);
+		const std::string mon = monikerOf(who);
+		if (canCatch(who, c, mon, src.germ, src.rule, src.breed) && rand_float(0, 1) < BLOW_CHANCE)
+			catchIt(who, mon, src, "a blow");
+		return;
+	}
+}
+
 bool turnNext(const std::string& moniker) {
 	auto it = s_records.find(moniker);
 	if (it == s_records.end() || it->second.turned)
@@ -783,6 +874,7 @@ std::vector<GeneBreed> readBreeds(const std::string& s) {
 
 // experiment-assim MON MASTER GERM DONE PROGRESS turning|stopped|turned ORDER TARGET
 // experiment-assim-genes MON PART:SPECIES:SLOT,...  (its own, once rewritten)
+// experiment-assim-graft MON GENES CHEM:WAS,... INDEX,...  (the collective's genes, given)
 // experiment-assim-cured MON GERM
 void save(std::ostream& out) {
 	for (auto& [mon, r] : s_records) {
@@ -797,6 +889,8 @@ void save(std::ostream& out) {
 			order.empty() ? "-" : order, writeBreeds(target));
 		if (r.turned)
 			out << "experiment-assim-genes " << mon << " " << writeBreeds(r.original) << "\n";
+		if (r.graft.any())
+			out << "experiment-assim-graft " << mon << " " << Collective::write(r.graft) << "\n";
 	}
 	for (auto& [mon, germs] : s_cured)
 		for (auto& g : germs)
@@ -810,6 +904,7 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		if (l >> mon >> r.master >> r.germ >> r.done >> r.progress >> state >> order >> target) {
 			r.turned = state == "turned";
 			r.stopped = state == "stopped";
+			r.germAlive = r.germ == Collective::GERM; // (until the next step looks)
 			std::stringstream ss(order);
 			std::string t;
 			while (std::getline(ss, t, ','))
@@ -833,6 +928,13 @@ bool readLine(const std::string& key, std::istringstream& l) {
 		if (l >> mon >> genes)
 			if (auto it = s_records.find(mon); it != s_records.end())
 				it->second.original = readBreeds(genes);
+		return true;
+	}
+	if (key == "experiment-assim-graft") {
+		std::string mon, rest;
+		if (l >> mon && std::getline(l, rest))
+			if (auto it = s_records.find(mon); it != s_records.end())
+				it->second.graft = Collective::read(rest);
 		return true;
 	}
 	if (key == "experiment-assim-cured") {

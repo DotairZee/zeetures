@@ -18,6 +18,8 @@
  */
 
 #include "SpritePart.h"
+#include "creatures/Assimilation.h"
+#include "creatures/Collective.h"
 #include "creatures/Drying.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
@@ -1190,7 +1192,9 @@ static void hivePain(oldCreature* self, Agent* body, const StimulusEvent& felt) 
 	if (pain <= 0 || !world.history)
 		return;
 	const std::string mon = world.history->findMoniker(self->getGenome());
-	const std::string hive = Experiments::hiveOf(mon);
+	// (the collective is one hive: Collective.h)
+	auto hiveOf = [](Agent* a, const std::string& m) { return Collective::linked(a) ? std::string(Collective::GERM) : Experiments::hiveOf(m); };
+	const std::string hive = hiveOf(body, mon);
 	if (hive.empty())
 		return;
 	const float bx = body->x + body->getWidth() / 2.0f, by = body->y + body->getHeight() / 2.0f;
@@ -1200,7 +1204,7 @@ static void hivePain(oldCreature* self, Agent* body, const StimulusEvent& felt) 
 		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		if (!oc || !oc->isAlive() || std::fabs(a->x + a->getWidth() / 2.0f - bx) > 600 || std::fabs(a->y + a->getHeight() / 2.0f - by) > 400)
 			continue;
-		if (Experiments::hiveOf(world.history->findMoniker(oc->getGenome())) == hive && share > 0)
+		if (hiveOf(a.get(), world.history->findMoniker(oc->getGenome())) == hive && share > 0)
 			oc->addChemical(1, share); // (Pain)
 	}
 }
@@ -1224,6 +1228,15 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 	// (pheromones.txt mark rules)
 	if (engine.version == 2 && felt.source) {
 		Pheromones::felt(parentagent, this, felt.source.get(), felt.feltChem, felt.feltAmount);
+		// a blow from another creature may assimilate it (Collective.h,
+		// Assimilation.h)
+		if (felt.source.get() != parentagent && dynamic_cast<CreatureAgent*>(felt.source.get()))
+			for (size_t k = 0; k < 4; k++)
+				if (harmChem(felt.feltChem[k]) && felt.feltAmount[k] > 0) {
+					Collective::blow(parentagent, felt.source.get());
+					Assimilation::blow(parentagent, felt.source.get());
+					break;
+				}
 		// and its feeling for whoever did it moves (Relationships.h)
 		Relationships::felt(parentagent, this, felt.source.get(), felt.feltChem, felt.feltAmount);
 	}
@@ -1278,6 +1291,16 @@ void oldCreature::handleStimulus(const StimulusEvent& s) {
 // Only the chemical part is used; brain-related gene fields are ignored.
 // Not implemented: the 'modulate' and 'addoffset' gene flags.
 void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
+	// a blow lessened (Collective.h: the collective's shields, the Shield
+	// recipe): asked once, when pain or injury comes from another creature
+	float hurts = -1;
+	auto lessened = [&](int chem, int amount, bool harm) {
+		if (engine.version != 2 || !s.source || (chem != 18 && chem != 31 && chem != 53))
+			return amount;
+		if (hurts < 0)
+			hurts = harm ? Collective::shield(parentagent, s.source.get()) : 1.0f;
+		return (int)std::lround((float)amount * hurts);
+	};
 	if (s.numbered) {
 		creatureStimulusGene* g = nullptr;
 		for (auto& gene : genome->genes) {
@@ -1298,6 +1321,9 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 			return;
 		s.feltSense = g->sensoryneuron;
 		s.feltSenseIntensity = g->intensity;
+		bool harm = false;
+		for (unsigned int i = 0; i < 4; i++)
+			harm |= harmChem(g->drives[i]) && g->amounts[i] > 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			if (g->drives[i] != 0 && g->drives[i] != 255 && g->amounts[i] > 0) {
 				// laying gives no Oxytocin: a mother gets it when her baby
@@ -1306,17 +1332,22 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 					fmt::print("* NURSING t{}: laying's Oxytocin {} left out (it comes at hatching)\n", world.tickcount, (int)g->amounts[i]);
 					continue;
 				}
-				addChemical(g->drives[i], g->amounts[i]);
+				const int amount = lessened(g->drives[i], g->amounts[i], harm);
+				addChemical(g->drives[i], (unsigned char)amount);
 				s.feltChem[i] = g->drives[i];
-				s.feltAmount[i] = g->amounts[i];
+				s.feltAmount[i] = amount;
 			}
 		}
 	} else {
 		s.feltSense = s.input;
 		s.feltSenseIntensity = s.intensity;
+		bool harm = false;
+		for (unsigned int i = 0; i < 4; i++)
+			harm |= harmChem(s.chem[i]) && s.amount[i] > 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			int chem = s.chem[i], amount = s.amount[i];
 			if (chem > 0 && chem < 255 && amount > 0) {
+				amount = lessened(chem, std::min(amount, 255), harm);
 				addChemical((unsigned char)chem, (unsigned char)std::min(amount, 255));
 				s.feltChem[i] = chem;
 				s.feltAmount[i] = std::min(amount, 255);

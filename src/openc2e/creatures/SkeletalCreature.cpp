@@ -31,6 +31,7 @@
 #include "Profile.h"
 #include "common/devenv.h"
 #include "SkeletalCreature.h"
+#include "creatures/Collective.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
@@ -736,7 +737,7 @@ void SkeletalCreature::skeletonInit() {
 	// (OPENC2E_NO_PIGMENT, developer aid: drawn without)
 	pigment = Pigment::Tint();
 	static const bool noPigment = devenv("OPENC2E_NO_PIGMENT") != nullptr;
-	if (engine.version == 2 && !noPigment && creature->getGenome())
+	if (engine.version == 2 && !noPigment && CreaturesTinted() && creature->getGenome())
 		pigment = Pigment::tintOf(*creature->getGenome(), creature->isFemale());
 	auto drawn = [this](const char* what) {
 		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
@@ -1111,6 +1112,10 @@ void SkeletalCreature::skeletonInit() {
 		// paler, fading after it is let out (owner, 2026-12-10)
 		if (float k = Experiments::frost(this); k > 0)
 			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k), drawn("Frosted from the cryo cabinet: icy blue, fading");
+		// the collective's lights (Collective.h): beaming, and a shield
+		if (int rgb[3]; engine.version == 2)
+			if (float k = Collective::glow(this, rgb); k > 0)
+				tinge(rgb[0], rgb[1], rgb[2], 0.75f * k);
 	}
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)
@@ -1134,6 +1139,20 @@ void SetNewbornsVivid(bool on) {
 	for (auto& a : world.agents)
 		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
 			if (sc->getCreature() && sc->getCreature()->getStage() == 0)
+				sc->skeletonInit();
+}
+
+bool CreaturesTinted() {
+	return readPlayerSetting("creature-tint") != "0"; // (kept answers: cheap)
+}
+
+void SetCreaturesTinted(bool on) {
+	if (CreaturesTinted() == on)
+		return;
+	writePlayerSetting("creature-tint", on ? "1" : "0");
+	for (auto& a : world.agents)
+		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+			if (sc->getCreature())
 				sc->skeletonInit();
 }
 

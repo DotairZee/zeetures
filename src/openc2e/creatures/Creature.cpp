@@ -214,6 +214,38 @@ void c2Creature::processGenes() {
 	}
 }
 
+void c2Creature::takeGenes(size_t first) {
+	std::shared_ptr<c2Organ> current;
+	for (size_t i = first; i < genome->genes.size(); i++) {
+		gene* g = genome->genes[i].get();
+		if (organGene* o = dynamic_cast<organGene*>(g); o && !o->isBrain()) {
+			// (as at birth: an organ is made whatever its switch-on stage)
+			current = nullptr;
+			if (isGeneExpressedAtAll(g) && organs.size() < 128) {
+				addingorgan = nullptr;
+				addGene(g);
+				current = organs.back();
+			}
+			continue;
+		}
+		if (!isGeneExpressed(g))
+			continue;
+		addingorgan = current;
+		addGene(g);
+	}
+	addingorgan = nullptr;
+	for (auto& organ : organs)
+		organ->processGenes();
+}
+
+void c2Creature::dropGenes(const std::vector<std::unique_ptr<gene>>& gone) {
+	auto isGone = [&](const gene* g) {
+		return std::any_of(gone.begin(), gone.end(), [&](const std::unique_ptr<gene>& x) { return x.get() == g; });
+	};
+	organs.erase(std::remove_if(organs.begin(), organs.end(), [&](const std::shared_ptr<c2Organ>& o) { return isGone(o->getGene()); }), organs.end());
+	unprocessedinstincts.erase(std::remove_if(unprocessedinstincts.begin(), unprocessedinstincts.end(), [&](creatureInstinctGene* g) { return isGone(g); }), unprocessedinstincts.end());
+}
+
 void c2eCreature::processGenes() {
 	// brain must be processed first (to create loci etc)
 	// organs should be processed last, because new ones will be created by normal processGenes()

@@ -13,6 +13,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Pigment.h"
+#include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "fileformats/genomeFile.h"
@@ -391,8 +392,8 @@ static void hatchedTint(Agent* baby, const std::string& moniker) {
 	};
 	bool known = false;
 	const Pigment::Shows own = showsOf(baby, known);
-	if (!known || own.word.empty() || own.strength < Pigment::FAINT)
-		return;
+	if (!known || own.word.empty() || own.strength < Pigment::FAINT || !CreaturesTinted())
+		return; // (or tints turned off in Preferences: nothing to see)
 	Achievements::note("shade_of_their_own", moniker);
 	if (!world.history || !world.history->hasMoniker(moniker))
 		return;

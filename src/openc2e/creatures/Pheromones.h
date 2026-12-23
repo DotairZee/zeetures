@@ -142,11 +142,14 @@ bool anyHive(); // (any hive rule at all: cheap to ask every tick)
 struct GermRule {
 	std::string name;
 	unsigned int pace = 18000;
-	bool touch = true, sneeze = true, antibodies = false, passesAll = true, mind = true;
+	bool touch = true, sneeze = true, blow = false, antibodies = false, passesAll = true, mind = true;
 	std::vector<int> parts;
 };
 bool germFor(Agent* creature, oldCreature* c, GermRule* out = nullptr);
 bool anyGerm(); // (any germ rule at all)
+// Shield ("WHO shield SHARE"): each blow from one attacker hurts this share
+// of the one before (1: no shield; Collective.h keeps the count)
+float shieldFor(Agent* creature, oldCreature* c);
 
 // Rule sets that belong to one creature (the Cryolab's recipes, Recipes.h;
 // plan, section 5): rules in the language of pheromones.txt (RuleText.h),

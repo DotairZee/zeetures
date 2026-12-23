@@ -592,6 +592,11 @@ bool StageGrowthForEveryBreed();
 // 2026-12-12; on unless "newborn-vivid" is 0 in settings.txt). Setting it
 // draws every baby again.
 bool NewbornsVivid();
+// creatures drawn in their pigment genes' colours (Pigment.h): Preferences >
+// Display (owner, 2026-12-22: "make tinting an option in the Preferences");
+// the player's own, on by default ("creature-tint 0" in settings.txt)
+bool CreaturesTinted();
+void SetCreaturesTinted(bool on); // (every creature drawn again)
 void SetNewbornsVivid(bool on);
 int BreedOneSetLooksAge(int species, int breed);
 

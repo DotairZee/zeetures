@@ -678,6 +678,11 @@ class c2Creature : public oldCreature {
 
   public:
 	c2Creature(std::shared_ptr<genomeFile> g, bool is_female, unsigned char _variant, CreatureAgent* a);
+	// genes added at its genome's end, from this one on, put to work now
+	// (those of its life stage and before: later ones join as it ages); and
+	// genes taken out of its genome put out of its body (Collective.h)
+	void takeGenes(size_t first);
+	void dropGenes(const std::vector<std::unique_ptr<gene>>& gone);
 
 	void tick();
 

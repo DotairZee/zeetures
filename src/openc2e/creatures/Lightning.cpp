@@ -21,6 +21,7 @@
 #include "caosValue.h"
 #include "common/Random.h"
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
@@ -699,6 +700,7 @@ void strikeCreature(std::shared_ptr<Agent> agent, oldCreature* c) {
 			riseAsFrankenstein(agent, c2, mon);
 		return;
 	}
+	Collective::struck(agent.get()); // (its link, if it is one of them)
 	// Frankenstein's creature struck again: the end of it
 	if (s.frankenstein) {
 		tell(mon, "");

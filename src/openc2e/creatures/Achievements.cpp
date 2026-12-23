@@ -154,6 +154,11 @@ const std::vector<Def>& table() {
 		{"starfreckle_surge", BREEDING, "Lit from Within", "A starfreckled creature's lights surge to full brightness after dark.", "", false, NO, 1, 3},
 		{"full_print", BREEDING, "Full Print", "A baby hatches with the boldest jaguar print: two copies of speckled and two of print depth.", "", false, NO, 1, 4},
 		{"morph_collector", BREEDING, "Every Colour", "Creatures showing five different colour morphs have hatched in this world.", "", false, NO, 5, 4},
+		// Borg Norns, for players who bring them (Collective.h)
+		{"first_contact", KITS, "First Contact", "One of the collective arrives in your world.", "Some breeds come as one.", true, NO, 1, 1},
+		{"one_of_us", KITS, "One of Us", "A creature is turned through into one of the collective.", "Some breeds do not take no for an answer.", true, NO, 1, 2},
+		{"we_have_adapted", KITS, "We Have Adapted", "The collective learns to shield against an attacker altogether.", "What strikes one of them teaches them all.", true, NO, 1, 3},
+		{"my_own_person", KITS, "My Own Person", "One cut off from the collective becomes their own person.", "Even one of many may be one of a kind.", true, NO, 1, 4},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},

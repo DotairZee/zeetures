@@ -24,6 +24,7 @@
 #include "common/UiPointer.h"
 #include "common/hangphase.h"
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/SkeletalCreature.h"
 #include <chrono>
 #include "Engine.h"
@@ -2359,6 +2360,11 @@ static void runDirector() {
 					auto ka = named(arg), kb = named(b);
 					fmt::print("* Director experiment kiss {} {}: {}\n", arg, b, ka && kb ? (Hive::kissed(ka.get(), kb.get()) ? "one joined" : "no one joined") : "no such creature");
 				}
+			} else if (what == "collective") { // "collective blow|beam|cut|free WHO [BY]" (Collective.h)
+				std::string b, how;
+				l >> how >> arg >> b;
+				auto ka = named(arg), kb = b.empty() ? nullptr : named(b);
+				fmt::print("* Director experiment collective {} {} {}: {}\n", how, arg, b, Collective::director(how, ka.get(), kb.get()) ? "done" : "could not");
 			} else if (what == "infect" || what == "turn" || what == "cure" || what == "assim") { // Assimilation (Assimilation.h)
 				std::string b;
 				l >> arg;
@@ -4515,6 +4521,7 @@ bool Engine::initialSetup() {
 		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();
+		Collective::reset();
 		Weather::reset();
 		BrainOrgan::reset();
 		Kinds::reset();

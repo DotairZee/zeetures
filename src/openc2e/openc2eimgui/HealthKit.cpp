@@ -10,6 +10,7 @@
 #include "CobManager.h"
 #include "PathResolver.h"
 #include "common/Ascii.h"
+#include "creatures/Collective.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -551,7 +552,9 @@ static void BodyPage() {
 		// sure the Body tab addresses tint"): in words, with a plain fur
 		// colour before and after, and the parents' that are in the world
 		if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && c->getGenome()) {
-			const Pigment::Tint t = sc->tintDrawn();
+			// (turned off in Preferences: what their genes would show)
+			const bool on = CreaturesTinted();
+			const Pigment::Tint t = on ? sc->tintDrawn() : Pigment::tintOf(*c->getGenome(), c->isFemale());
 			const std::string w = Pigment::words(t);
 			const float h = ImGui::GetTextLineHeight();
 			ImVec2 p = ImGui::GetCursorScreenPos();
@@ -564,6 +567,8 @@ static void BodyPage() {
 			bool hovered = ImGui::IsItemHovered();
 			ImGui::SameLine();
 			ImGui::TextWrapped("%s", w.empty() ? (t.none() ? "Tint: none, the usual colour genes." : "Tint: too slight to see.") : fmt::format("Tint: {} than a plain {}.", w, kind).c_str());
+			if (!on)
+				ImGui::TextWrapped("(Tints are turned off in File > Preferences > Creatures, so this does not show. Their young inherit it all the same.)");
 			hovered = hovered || ImGui::IsItemHovered();
 			if (hovered) {
 				const Pigment::Amounts am = Pigment::amountsOf(*c->getGenome(), c->isFemale());
@@ -579,7 +584,7 @@ static void BodyPage() {
 					auto* ps = dynamic_cast<SkeletalCreature*>(pa.get());
 					if (!ps || !ps->getCreature())
 						continue;
-					const std::string pw = Pigment::words(ps->tintDrawn()), name = world.history->getMoniker(pm).name;
+					const std::string pw = Pigment::words(on ? ps->tintDrawn() : ps->getCreature()->getGenome() ? Pigment::tintOf(*ps->getCreature()->getGenome(), ps->getCreature()->isFemale()) : Pigment::Tint()), name = world.history->getMoniker(pm).name;
 					of += fmt::format("{}{}{}: {}", of.empty() ? "" : "; ", ps->getCreature()->isFemale() ? "mother" : "father", name.empty() ? "" : " " + name, pw.empty() ? "no tint to see" : pw);
 				}
 				if (!of.empty())
@@ -647,6 +652,11 @@ void DrawHealthKit() {
 		for (auto& c : Experiments::carriedBy(a)) {
 			names.push_back("Carries recessive " + c.name + " trait");
 			about.push_back("A recessive trait passed down from their line: it does nothing to them. Each of their babies has a one-in-three chance to show it, and a one-in-six chance to carry it as a recessive trait in turn.");
+		}
+		// one of the collective (Collective.h)
+		if (std::string name, line = Collective::describe(a, &name); !line.empty()) {
+			names.push_back(name);
+			about.push_back(line);
 		}
 		// being turned by another's Assimilation (Assimilation.h)
 		if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature()) {

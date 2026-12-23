@@ -89,6 +89,13 @@ TEST(caos, c2_flat_next_in_doif) {
 	world.gallery = std::make_unique<imageManager>();
 }
 
+// a variable where a command should be is a forgotten SETV (the Borg Probe)
+TEST(caos, c2_forgotten_setv) {
+	auto sprite = Openc2eTestHelper::addBlnkSprite();
+	run_script("c2", "new: simp blnk 1 0 0 0 setv velx 5 reps 2 velx -2 repe dbg: asrt velx eq -2 kill targ endm");
+	run_script("c2", "new: simp blnk 1 0 0 0 setv va00 1 doif va00 eq 1 velx 3 else velx 4 endi dbg: asrt velx eq 3 kill targ endm");
+}
+
 TEST(caos, barewords) {
 	auto sprite = Openc2eTestHelper::addBlnkSprite();
 	run_script("c3", R"(

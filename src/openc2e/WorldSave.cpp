@@ -29,6 +29,7 @@
 #include "ObjectLocks.h"
 #include <chrono>
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/Disease.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
@@ -947,6 +948,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Lightning::save(out); // (extra mutations owed to children)
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
+	Collective::save(out); // (who has lost the link; blows they know)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
@@ -1828,6 +1830,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Lightning::readLine(key, l);
 		} else if (key.rfind("experiment-", 0) == 0) {
 			Experiments::readLine(key, l);
+		} else if (key == "collective") {
+			Collective::readLine(key, l);
 		} else if (key.rfind("heredity", 0) == 0) {
 			Heredity::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {

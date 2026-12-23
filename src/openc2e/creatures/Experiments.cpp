@@ -22,6 +22,7 @@
 #include "caosValue.h"
 #include "common/Random.h"
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/Assimilation.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
@@ -1196,6 +1197,7 @@ void risen(const std::string& moniker, const std::string& was) {
 	if (engine.version != 2)
 		return;
 	Heredity::risen(moniker, was);
+	Collective::risen(moniker, was);
 	// its recipes kept forever rise with it (owner, 2026-12-11); a
 	// lifetime's ended with that life
 	if (auto it = s_recipes.find(was); it != s_recipes.end() && !was.empty() && was != moniker) {

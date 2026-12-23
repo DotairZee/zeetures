@@ -675,6 +675,12 @@ void c_DEAD(caosVM* vm) {
  Determines whether the target Creature is alive (0) or dead (255 in c1/c2, 1 otherwise).
 */
 void v_DEAD(caosVM* vm) {
+	// (C2: asked of an object that is no creature, as a COB's hit script may,
+	// it is not dead)
+	if (engine.version < 3 && vm->targ && !dynamic_cast<CreatureAgent*>(vm->targ.get())) {
+		vm->result.setInt(0);
+		return;
+	}
 	Creature* c = vm->getTargCreature();
 
 	if (engine.version < 3 && !c->isAlive())

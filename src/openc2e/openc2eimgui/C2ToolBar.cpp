@@ -1,5 +1,6 @@
 #include <cfloat>
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/Experiments.h"
 #include "C2ToolBar.h"
 #include "C1Layer.h"
@@ -2870,6 +2871,20 @@ static void DrawPreferences() {
 							k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
 			}
+			// (Collective.h; owner, 2026-12-23: only for a world that has met
+			// a breed that assimilates, such as Borg Norns)
+			if (Collective::known()) {
+				ImGui::TextUnformatted("The collective assimilates:");
+				static const char* kinds[] = {"Norns", "Grendels", "Ettins"};
+				for (int k = 0; k < 3; k++) {
+					ImGui::SameLine(0, 12);
+					bool takes = Collective::takesKind(k);
+					if (ImGui::Checkbox(fmt::format("{}##collective", kinds[k]).c_str(), &takes))
+						Collective::setTakesKind(k, takes);
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns %s into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.", k == 0 ? "a norn" : k == 1 ? "a grendel" : "an ettin");
+				}
+			}
 			// (KindSounds.h; owner, 2026-12-19: the ettin tongue by default)
 			{
 				bool classic = KindSounds::classicEttinVoice();
@@ -3039,6 +3054,14 @@ static void DrawPreferences() {
 					SetNewbornsVivid(vivid);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Babies are drawn with richer colours, twice as saturated, until they grow into children.\nUntick to draw them in their breed's own colours.");
+			}
+			// (Pigment.h; owner, 2026-12-22: an option, on by default)
+			{
+				bool tinted = CreaturesTinted();
+				if (ImGui::Checkbox("Creatures are tinted by their colour genes", &tinted))
+					SetCreaturesTinted(tinted);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, a creature whose pigment genes differ from their kind's usual ones is drawn in the colours they ask for.\nUntick to draw every creature in their breed's own colours. The genes are inherited either way,\nand the Body tab of the Health Kit says what they would show. The colour morphs are not affected.");
 			}
 			// the hand (PointerAgent.h HandTouchesSelectedOnly; a playtester,
 			// 2026-12-10)

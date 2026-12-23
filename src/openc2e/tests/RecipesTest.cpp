@@ -248,7 +248,7 @@ TEST(Recipes, BuiltInRecipes) {
 	std::vector<std::string> errors;
 	auto all = Recipes::parse(builtin("recipes.txt"), &errors);
 	EXPECT_TRUE(errors.empty()) << errors[0];
-	ASSERT_EQ(all.size(), 12u);
+	ASSERT_EQ(all.size(), 13u);
 	std::set<std::string> ready, later;
 	for (auto& r : all) {
 		(r.later ? later : ready).insert(r.key);
@@ -258,7 +258,7 @@ TEST(Recipes, BuiltInRecipes) {
 		EXPECT_FALSE(r.group.empty()) << r.key;
 		EXPECT_EQ(r.about.back(), '.') << r.key;
 	}
-	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer", "thrall", "imprinting", "healer", "guardian", "hive", "assimilation"}));
+	EXPECT_EQ(ready, (std::set<std::string>{"predator", "calming", "contagion", "mimicry", "seasonal", "wanderer", "thrall", "shield", "imprinting", "healer", "guardian", "hive", "assimilation"}));
 	EXPECT_TRUE(later.empty());
 }
 

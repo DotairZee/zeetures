@@ -27,10 +27,12 @@
 # a kiss with a member brings another in); {hive} is the hive's name, kept
 # with the recipe (a new hive of its own, named for it, unless it is in one).
 # Assimilation (phase 7): "WHO carry-germ NAME pace minutes|hour|day|season
-# spread touch,sneeze parts tail,arms,legs,body,head antibodies on|off
+# spread touch,sneeze,blow parts tail,arms,legs,body,head antibodies on|off
 # passes all|self mind serve|free" (a germ that turns others into its
 # carrier's breed, part by part, then their genes; the turned serve the one
 # whose scent master-MONIKER they smell).
+# "WHO shield SHARE": each blow from the same creature hurts SHARE (0-1) of
+# the one before it, until a game day passes without one.
 #
 #   recipe KEY / name / summary / about / group / strain N / later
 #   option KEY LABEL
@@ -186,7 +188,7 @@ end
 recipe assimilation
 name Assimilation
 summary Converts others.
-about They carry a germ that passes by touch and sneezes and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
+about They carry a germ that passes by touch and sneezes, or by the blows they strike, and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
 group Presence
 strain 45
 option pace How fast
@@ -196,6 +198,7 @@ choice season season a part a season
 option spread It spreads
 choice both touch,sneeze by touch and sneezes
 choice touch touch by touch only
+choice blow blow by a blow
 option passes Who passes it on
 choice all all they and all they turn
 choice self self they alone
@@ -209,6 +212,22 @@ rules
 [mind=serve] scent master-{self} fade 0.03
 [mind=serve] self emit master-{self} 2 when others>0
 self carry-germ assimilation-{self} pace {pace} spread {spread} passes {passes} antibodies {antibodies} mind {mind}
+end
+
+recipe shield
+name Shield
+summary Learns to take a blow.
+about Each time the same creature strikes them, it hurts them less, until it hardly hurts at all. A day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever.
+about Learning to shield themselves takes strength: they tire and hunger sooner.
+group Presence
+strain 25
+option quick How quickly
+choice half 0.5 each blow hurts half as much
+choice slow 0.75 each blow hurts a quarter less
+rules
+self shield {quick}
+self feel 6 0.4 when awake and 6<140
+self feel 3 0.3 when 3<140
 end
 
 # ---- Habits: how it lives --------------------------------------------------------
