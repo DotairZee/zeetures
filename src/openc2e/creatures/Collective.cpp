@@ -342,9 +342,14 @@ void maybeHunt(const Body& b) {
 		hunt(b, *best);
 }
 
+bool aloft(Agent* a) { // (Flying.cpp: nobody beams out of, or into, the air)
+	auto* sc = dynamic_cast<SkeletalCreature*>(a);
+	return sc && sc->flying();
+}
+
 bool canBeam(const Body& b) {
 	return b.link == Link::LINKED && (int)b.c->getStage() >= 2 && !b.c->isAsleep() && !b.c->isUnconscious() && !b.a->carriedby && !b.a->invehicle && b.c->getPregnant() == 0 &&
-		   !Drying::inWater(b.a) && !Experiments::frozen(b.a);
+		   !Drying::inWater(b.a) && !Experiments::frozen(b.a) && !aloft(b.a);
 }
 
 void maybeBeam(const Body& b) {
@@ -353,7 +358,7 @@ void maybeBeam(const Body& b) {
 		return;
 	std::vector<const Body*> to;
 	for (auto& o : s_bodies) {
-		if (!mayTake(o) || Assimilation::infoOf(o.mon) || o.a->carriedby || Drying::inWater(o.a))
+		if (!mayTake(o) || Assimilation::infoOf(o.mon) || o.a->carriedby || Drying::inWater(o.a) || aloft(o.a))
 			continue;
 		const float d = std::hypot(midX(o.a) - midX(b.a), o.a->y - b.a->y);
 		if (d < BEAM_FROM)
@@ -384,7 +389,7 @@ void tickLights() {
 		if (l.beam && !l.moved && t >= BEAM_TICKS) {
 			l.moved = true;
 			auto to = l.to.lock();
-			if (to && !a->carriedby && !a->invehicle && moveBeside(a.get(), to.get())) {
+			if (to && !a->carriedby && !a->invehicle && !aloft(a.get()) && !aloft(to.get()) && moveBeside(a.get(), to.get())) {
 				look();
 				const Body *b = bodyOf(a.get()), *o = bodyOf(to.get());
 				if (b && o && mayTake(*o) && (int)o->c->getStage() > 0)

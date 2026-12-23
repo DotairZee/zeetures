@@ -23,6 +23,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
+#include "creatures/Flight.h"
 #include "PathResolver.h"
 #include "creatures/Disease.h"
 #include "creatures/Kinds.h"
@@ -2884,6 +2885,14 @@ static void DrawPreferences() {
 					if (ImGui::IsItemHovered())
 						ImGuiUtils::SetTooltip("Ticked, a blow from one of the collective (Borg Norns, and any creature with their genes) turns %s into one of them.\nUnticked, it is only a blow. For this world. See Help > Breeds, objects, and genomes.", k == 0 ? "a norn" : k == 1 ? "a grendel" : "an ettin");
 				}
+			}
+			// (Flight.h; owner, 2026-12-22: off by default)
+			{
+				bool fly = Flight::on();
+				if (ImGui::Checkbox("Creatures can fly", &fly))
+					Flight::setOn(fly);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them.\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.");
 			}
 			// (KindSounds.h; owner, 2026-12-19: the ettin tongue by default)
 			{

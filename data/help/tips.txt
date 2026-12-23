@@ -85,3 +85,4 @@ n02 | Help > Tip of the Day shows a tip whenever you like, and File > Preference
 n03 | Creatures dream of their own day. A dark, shaking dream bubble is a nightmare: a tickle, or a friend close by, soothes it. | Sleep and rest | mind:Feelings |  | 0.67
 t61 | Creatures inherit pigment genes from both parents, and are tinted by them. The Body tab of the Health Kit says how. | Breeding and eggs | health:Body |  | 0.93
 t62 | Import the Borg Norns, and they live as one: they learn together, shield together, and assimilate, with no COB needed. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.93
+t63 | Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery. | Flying |  |  | 0.93

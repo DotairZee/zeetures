@@ -1243,6 +1243,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	const bool freckles = freckleDrawing = freckleK > 0 && !unclip.on && !displaycore && !swim.on;
 	if (freckles)
 		noteFreckleHalo(xoffset, yoffset);
+	if (!displaycore && renderFlying(renderer, xoffset, yoffset, wet))
+		return;
 	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
@@ -2354,9 +2356,9 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
-	if (!water.on)
+	if (!water.on && !air.on)
 		lookAtHand();
-	if (suckling && !water.on)
+	if (suckling && !water.on && !air.on)
 		suckleTick();
 
 	// TODO: every 2 ticks = correct? what about the engine var?
@@ -2367,7 +2369,7 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !dropEdgeStop() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !air.on && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -2464,7 +2466,9 @@ void SkeletalCreature::tick() {
 			fmt::print("* WATCH WALK t{} unid {} walking {} approaching {} edgeStop {} falling {} at {:.0f},{:.0f}\n", world.tickcount, unid,
 				walking, approaching, edgeStop, (bool)falling, x, y);
 		// swimming: the way it would walk is the way it paddles (swimTick)
-		if (water.on) {
+		if (air.on) {
+			// (in the air: it goes where it set off for, flyTick)
+		} else if (water.on) {
 			water.wish = (walking || approaching) && !edgeStop ? (direction == 2 ? 1 : direction == 3 ? -1 : 0) : 0;
 			water.wishApproach = approaching && approachtarget;
 		} else if ((walking || approaching) && !edgeStop) {
@@ -2507,7 +2511,7 @@ void SkeletalCreature::tick() {
 	// (one a script holds stays where the script put it, in the air too: a
 	// norn the Flying Saucer beams up hangs under it, set higher with MCRT
 	// until it touches it, rather than stood back on its floor each time)
-	if (!heldByScript() && !water.on) {
+	if (!heldByScript() && !water.on && !air.on) {
 		if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
 			snapDownFoot();
 		else
@@ -2591,7 +2595,7 @@ void SkeletalCreature::physicsTick() {
 		// it follows Weather's wetness (wet for about 30 seconds, then dry
 		// about 90 seconds later), carried or riding too
 		constexpr float TINT_IN = 0.25f;
-		const bool under = engine.version == 2 && !carriedby && !invehicle && waterLine >= 0 && (swim.on || y >= waterLine);
+		const bool under = engine.version == 2 && !carriedby && !invehicle && waterLine >= 0 && ((swim.on && !air.on) || y >= waterLine);
 		if (under)
 			soakTint = true;
 		if (soakTint) {
@@ -2605,6 +2609,8 @@ void SkeletalCreature::physicsTick() {
 	if (carriedby)
 		lastCarriedTick = world.tickcount;
 	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet
+	if (flyTick())
+		return; // (or in the air: Flying.cpp)
 	if (swimTick())
 		return;
 	// C2: one a script holds (MOVS 4: carried; FRZN 1: "no longer receives

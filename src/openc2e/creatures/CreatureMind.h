@@ -33,6 +33,7 @@
 #include <array>
 #include <cmath>
 #include <memory>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -147,6 +148,22 @@ struct SeenRide {
 // (oldCreature::watchSwim): where it went in from dry land, and where it
 // climbed out (the middle of its body, as MindPerception x and y)
 struct SeenSwim {
+	float fromX = 0, fromY = 0, toX = 0, toY = 0;
+};
+
+// Flight (Flying.cpp): a way the engine finds it could fly from here: the
+// floor it would land on and the share of all its strength it takes; a
+// floor near enough to fly to; and a flight another creature was seen to
+// make (where from and to, as MindPerception x and y)
+struct FlightOffer {
+	float landY = 0, effort = 0, distance = 0;
+};
+struct FlightPerch {
+	int room = -1;
+	float x = 0, floor = 0, distance = 0;
+	bool practice = false; // a little way along its own floor: a baby's or beginner's flutter
+};
+struct SeenFlight {
 	float fromX = 0, fromY = 0, toX = 0, toY = 0;
 };
 
@@ -307,6 +324,15 @@ struct MindPerception {
 	// average) and dives
 	bool swimming = false;
 	float swimSkill = 0, diveSkill = 0;
+	// flight: in the air; whether it could set off now (it has the gene, is
+	// old enough, awake, dry, rested, and there is no storm); the strength
+	// it has left for it (0-1); whether it could fly to the floor under a
+	// point, and how; floors to fly to
+	bool flying = false, canFly = false;
+	float flyEnergy = 0;
+	std::function<bool(float x, float y, FlightOffer& offer)> flightWay;
+	std::vector<FlightPerch> perches;
+	std::vector<SeenFlight> seenFlights; // since the last tick
 	float dropWest = 0, dropEast = 0; // how far the floor drops stepping through that side (0: no drop)
 	// a wall right ahead on that side: the foot is at the room's edge and no
 	// doorway it fits through goes on at walking height (nor a drop)
@@ -438,6 +464,9 @@ struct MindOutput {
 	// swims it on the way it walks though it sees no way out that side yet;
 	// -1 none
 	float swimToX = -1;
+	// fly to the floor under (flyX, flyY)
+	bool fly = false;
+	float flyX = 0, flyY = 0;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -525,6 +554,7 @@ struct MindView {
 	bool swimsByChoice = false;
 	int swims = 0;
 	int crossings = 0; // ways across deep water it knows
+	int flightWays = 0, flights = 0; // flights it knows, and has made
 
 	// how its last few choices turned out, oldest first: what it did, how
 	// long it took, why it stopped and what happened to its needs

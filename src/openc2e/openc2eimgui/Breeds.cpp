@@ -1,5 +1,6 @@
 #include "Additions.h"
 #include "Breeds.h"
+#include "creatures/Flight.h"
 
 #include "PathResolver.h"
 #include "common/Ascii.h"
@@ -485,6 +486,7 @@ bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& er
 		}
 	SaveBreedRegistry();
 	KnownBreeds(true);
+	Flight::breedMoved(orig.species, orig.slot, toSpecies, slot); // (its flight setting)
 	return true;
 }
 

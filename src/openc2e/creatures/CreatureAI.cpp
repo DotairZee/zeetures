@@ -2391,6 +2391,23 @@ MindPerception oldCreature::buildPerception() {
 				p.waterX = p.waterY = p.waterLiftX = p.waterLiftToY = -1;
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
 				p.swimming = sk->swimming();
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent)) { // (flight: Flying.cpp)
+				p.flying = sk->flying();
+				p.flyEnergy = flyEnergy;
+				p.canFly = !p.flying && sk->canFly();
+				if (p.canFly) {
+					p.flightWay = [sk](float x, float y, FlightOffer& o) {
+						SkeletalCreature::FlightWay way;
+						if (!sk->flightWay(x, y, way))
+							return false;
+						o.landY = way.floorY, o.effort = way.effort, o.distance = way.length;
+						return true;
+					};
+					sk->flightPerches(p.perches);
+				}
+				p.seenFlights.swap(seenFlights);
+				seenFlights.clear();
+			}
 			p.falling = parentagent->falling && !p.carried && !p.riding;
 			p.swimSkill = (swimSkill.stayUp + swimSkill.stroke + swimSkill.wayOut) / 3.0f;
 			p.diveSkill = swimSkill.under;
@@ -2907,6 +2924,8 @@ void oldCreature::tickMind() {
 		Achievements::note(h, world.history->findMoniker(getGenome()));
 	mindIntoWater = out.intoWater;
 	mindSwimTo = out.swimToX;
+	if (out.fly)
+		mindFly = true, mindFlyX = out.flyX, mindFlyY = out.flyY;
 	if (out.noveltyOutcome != 0)
 		temperamentExperience(EXPERIENCE_EXPLORE, (float)out.noveltyOutcome);
 	// curiosity satisfied (C2: boredom decrease 45, need-for-pleasure decrease 36)

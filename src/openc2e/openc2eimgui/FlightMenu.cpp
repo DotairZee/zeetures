@@ -1,0 +1,221 @@
+/*
+ *  FlightMenu.cpp
+ *  openc2e (Zeetures)
+ *
+ *  Flight in the kits: see FlightMenu.h.
+ */
+
+#include "FlightMenu.h"
+
+#include "Agent.h"
+#include "C2KitsInternal.h"
+#include "EmbeddedFiles.h"
+#include "ImGuiUtils.h"
+#include "World.h"
+#include "common/backend/Backend.h"
+#include "common/io/SpanReader.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/Flight.h"
+#include "creatures/FlightPhysics.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/oldCreature.h"
+#include "fileformats/pngImage.h"
+#include "historyManager.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <fmt/format.h>
+#include <map>
+
+using namespace Flight;
+
+static const char* const OFF_TIP = "Tick \"Creatures can fly\" in File > Preferences > World first.";
+
+static const char* styleTip(int style) {
+	switch (style) {
+		case NONE: return "They stay on the ground, and pass on no flight.";
+		case WINGLESS: return "They rise and hover upright, then fly level with their arms ahead and legs behind.\nFor creatures with no wings.";
+		case BODY_WINGS: return "They climb and glide hung from their wings, arms and legs dangling.\nFor creatures whose wings are on their bodies.";
+		case ARM_WINGS: return "They beat their arms to rise, and sweep them from front to back to fly level.\nFor creatures whose arms are wings.";
+		default: return "This breed is left as it is: its creatures fly only if they inherit it or are set to one by one.";
+	}
+}
+
+// The badges are three pictures, silhouettes of norns in flight that the
+// owner chose (2026-12-23, "D, each its own way"; data/hatchery/flight-*.png).
+// Each is made once for every size it is shown at, in the screen's own
+// pixels, so it is sharp however small: every pixel is the mean of those of
+// the picture it covers.
+static Texture flightBadge(int style, int size) {
+	static std::array<Image, STYLE_COUNT> pictures;
+	Image& big = pictures[style];
+	if (!big) {
+		const auto bytes = EmbeddedFile(fmt::format("flight-{}.png", styleKey(style)).c_str());
+		if (bytes.empty())
+			return {};
+		try {
+			SpanReader in(bytes);
+			big = ReadPngFile(in).at(0);
+		} catch (const std::exception& e) {
+			fmt::print("* The flight badge {}: {}\n", styleKey(style), e.what());
+			return {};
+		}
+	}
+	if (big.format != if_rgba32)
+		return {};
+	Image im;
+	im.width = im.height = size;
+	im.format = if_rgba32;
+	im.data = shared_array<uint8_t>((size_t)size * size * 4);
+	for (int y = 0; y < size; y++)
+		for (int x = 0; x < size; x++) {
+			const int x0 = x * big.width / size, x1 = std::max(x0 + 1, (x + 1) * big.width / size);
+			const int y0 = y * big.height / size, y1 = std::max(y0 + 1, (y + 1) * big.height / size);
+			unsigned int sum[4] = {};
+			for (int v = y0; v < y1; v++)
+				for (int u = x0; u < x1; u++) {
+					const uint8_t* p = big.data.data() + ((size_t)v * big.width + u) * 4;
+					for (int c = 0; c < 3; c++)
+						sum[c] += p[c] * p[3];
+					sum[3] += p[3];
+				}
+			uint8_t* q = &im.data[((size_t)y * size + x) * 4];
+			for (int c = 0; c < 3; c++)
+				q[c] = (uint8_t)(sum[3] ? sum[c] / sum[3] : 0);
+			q[3] = (uint8_t)(sum[3] / ((x1 - x0) * (y1 - y0)));
+		}
+	return get_backend()->createTextureFromImage(im);
+}
+
+void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
+	if (style <= NONE || style >= STYLE_COUNT)
+		return;
+	static std::map<std::pair<int, int>, Texture> made;
+	const float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+	const int size = std::clamp((int)std::lround(2 * r * fb), 4, 256);
+	auto it = made.find({style, size});
+	if (it == made.end())
+		it = made.emplace(std::make_pair(style, size), flightBadge(style, size)).first;
+	if (!it->second)
+		return;
+	const ImVec2 at(std::round((c.x - r) * fb) / fb, std::round((c.y - r) * fb) / fb);
+	dl->AddImage(it->second.as<ImTextureID>(), at, at + ImVec2(size / fb, size / fb));
+}
+
+int BreedFlightBadge(int species, int slot) {
+	return on() && species >= 0 && slot >= 0 ? std::max(0, breedStyle(species, slot)) : 0;
+}
+
+// The list itself; true when another was picked. notSet: "Not set" (-1) too.
+static bool flightCombo(const char* id, int& style, bool notSet, float width) {
+	bool picked = false;
+	const float h = ImGui::GetFrameHeight();
+	ImGui::SetNextItemWidth(width);
+	if (ImGui::BeginCombo(id, styleName(style))) {
+		for (int s = notSet ? -1 : 0; s < STYLE_COUNT; s++) {
+			ImGui::PushID(s);
+			const ImVec2 p = ImGui::GetCursorScreenPos();
+			if (ImGui::Selectable("##style", s == style, 0, ImVec2(0, h)) && s != style)
+				style = s, picked = true;
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", styleTip(s));
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			DrawFlightBadge(dl, p + ImVec2(h / 2 + 1, h / 2), h * 0.38f, s);
+			dl->AddText(p + ImVec2(h + 6, (h - ImGui::GetFontSize()) / 2), ImGui::GetColorU32(ImGuiCol_Text), styleName(s));
+			ImGui::PopID();
+		}
+		ImGui::EndCombo();
+	} else if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("%s", on() ? styleTip(style) : OFF_TIP);
+	return picked;
+}
+
+void BreedFlightSetting(int species, int slot, const std::string& name, float width) {
+	static int askSpecies = -1, askSlot = -1, askStyle = -1;
+	static size_t askCount = 0;
+	const bool allowed = on();
+	int style = breedStyle(species, slot);
+	ImGui::PushID("breedflight");
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Flight:");
+	ImGui::SameLine();
+	if (!allowed)
+		ImGui::BeginDisabled();
+	const bool picked = flightCombo("##flight", style, true, width);
+	if (!allowed)
+		ImGui::EndDisabled();
+	if (picked) {
+		setBreedStyle(species, slot, style);
+		if (style >= 0 && (askCount = livingOfBreed(species, slot, style).size()) > 0) {
+			askSpecies = species, askSlot = slot, askStyle = style;
+			ImGui::OpenPopup("living");
+		}
+	}
+	if (ImGui::BeginPopup("living")) {
+		if (askSpecies != species || askSlot != slot)
+			ImGui::CloseCurrentPopup();
+		ImGui::Text("Every %s from now on: %s.", name.c_str(), styleName(askStyle));
+		ImGui::Text("Set the %d already living in this world too?", (int)askCount);
+		ImGui::TextDisabled("(Those you set by hand, or who inherited it, are left as they are.)");
+		if (ImGui::Button("Yes, them too")) {
+			giveToLiving(askSpecies, askSlot, askStyle);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Only new ones"))
+			ImGui::CloseCurrentPopup();
+		ImGui::EndPopup();
+	}
+	ImGui::PopID();
+}
+
+void CreatureFlightSection(Agent* a) {
+	auto* ca = dynamic_cast<CreatureAgent*>(a);
+	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+	if (!c || !world.history)
+		return;
+	const Gene gene = geneOf(a);
+	if (!on() && gene.source == NO_RECORD)
+		return; // (nothing to show, nor to set)
+	Openc2eImgui::KitHeading("Flight");
+	const std::string mon = world.history->findMoniker(c->getGenome());
+	int style = gene.style();
+	ImGui::PushID("creatureflight");
+	if (!on())
+		ImGui::BeginDisabled();
+	if (flightCombo("##flight", style, false, 190))
+		give(mon, (Style)style, BY_HAND);
+	if (!on())
+		ImGui::EndDisabled();
+	ImGui::PopID();
+	if (gene.power() > 0) {
+		ImGui::SameLine();
+		const float h = ImGui::GetFrameHeight();
+		const ImVec2 p = ImGui::GetCursorScreenPos();
+		DrawFlightBadge(ImGui::GetWindowDrawList(), p + ImVec2(h / 2, h / 2), h * 0.42f, gene.style());
+		ImGui::Dummy(ImVec2(h, h));
+	}
+	ImGui::TextWrapped("%s", describe(gene).c_str());
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("They have two copies of the gene, one from each parent, and pass one of them on to each of their young,\n"
+							   "with the wings, or lack of them, that goes with it. One copy makes a weak flier, two a strong one.\n"
+							   "Chosen here, both copies become the same, with the look they have now.\n"
+							   "Young they have afterwards inherit it; those already born, or conceived, do not change.");
+	if (gene.power() <= 0)
+		return;
+	const int skill = (int)std::lround(100 * c->flySkill), strength = (int)std::lround(100 * c->flyEnergy);
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(a)) {
+		const char* why = "";
+		const bool can = sk->flying() || sk->canFly(&why);
+		ImGui::TextWrapped("In the air they %s. Flying skill %d%%, strength for flying %d%%. %s", FlightPhysics::stageName(c->flySkill, c->flights, (int)c->getStage()), skill, strength,
+			sk->flying() ? "In the air now." : can ? "They could set off now." : fmt::format("Not flying now: {}.", why).c_str());
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Skill grows by flying, and by watching others who fly better. Strength is used up in the air,\n"
+								   "faster climbing or carrying something, and comes back with rest.\n"
+								   "Babies only flutter; they fly higher and longer as they grow, and lower and shorter again when old.\n"
+								   "The young learn fastest. Nobody sets off in a storm or from the water.");
+	}
+}
+
+/* vim: set noet: */

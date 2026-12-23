@@ -20,6 +20,7 @@
 #include "Engine.h"
 #include "World.h"
 #include "creatures/Experiments.h"
+#include "creatures/Flight.h"
 #include "creatures/Kinds.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
@@ -240,6 +241,11 @@ void c_NEW_GENE(caosVM* vm) {
 
 	CrossReport rep;
 	std::shared_ptr<genomeFile> child = crossGenomes(*m, *d, mumName, dadName, &rep);
+	// (one creature's genome copied by the Metamorph Device, 3 10 13: the same
+	// creature again)
+	const bool remade = mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13;
+	// flight (Flight.h): the copies it gets, and the look that goes with them
+	const Flight::Gene flight = Flight::conceive(*child, mumName, dadName, remade);
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		throw Exception("NEW: GENE: couldn't store the new genome");
@@ -251,11 +257,12 @@ void c_NEW_GENE(caosVM* vm) {
 	}
 	// one creature's genome copied by the Metamorph Device (3 10 13): its
 	// creature will be the first one changed
-	if (mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13)
+	if (remade)
 		world.history->metamorphGenomes[name] = mumName;
 	// what a parent's lightning passes down (the Cryolab's "Pass down to its
 	// young"): a splice's, or one the Metamorph remakes
 	Experiments::conceived(name, world.history->hasMoniker(mumName) ? mumName : "", world.history->hasMoniker(dadName) ? dadName : "");
+	Flight::conceived(name, flight);
 	destination->setInt(genomeNameToInt(name));
 }
 

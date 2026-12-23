@@ -33,6 +33,7 @@
 #include "creatures/Disease.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
+#include "creatures/Flight.h"
 #include "creatures/Heredity.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
@@ -753,6 +754,12 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	// how well it swims, and the ways out of water it knows (SwimPhysics.h)
 	if (c->swimSkill.stayUp > 0 || c->swimSkill.stroke > 0 || c->swimSkill.wayOut > 0 || c->swimSkill.under > 0)
 		out << fmt::format("swim-skill {:.4f} {:.4f} {:.4f} {:.4f}\n", c->swimSkill.stayUp, c->swimSkill.stroke, c->swimSkill.wayOut, c->swimSkill.under);
+	// how well it flies, the strength it has left for it, its flights, and
+	// where it flew from (Flying.cpp)
+	if (c->flights > 0 || c->flySkill > 0 || c->flyEnergy < 1)
+		out << fmt::format("fly-skill {:.4f} {:.3f} {}\n", c->flySkill, c->flyEnergy, c->flights);
+	if (c->flyHome.set)
+		out << fmt::format("fly-home {:.0f} {:.0f} {:.0f} {:.0f}\n", c->flyHome.x, c->flyHome.y, c->flyHome.landX, c->flyHome.landY);
 	for (const auto& e : c->swimSkill.exits)
 		out << fmt::format("swim-exit {:.0f} {:.0f}\n", e.x, e.y);
 	if (c->toyComforts > 0)
@@ -949,6 +956,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Collective::save(out); // (who has lost the link; blows they know)
+	Flight::save(out); // (who can fly, and how: Flight.h)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
@@ -1114,6 +1122,9 @@ struct SavedCreature {
 	std::string mindGenes; // MindGenes.h; empty (saves before 0.20.0): keep the ones drawn now
 	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0, swimUnder = 0; // SwimPhysics::Skill (none: never swum; diving, the fourth, came later)
 	std::vector<std::pair<float, float>> swimExits;
+	float flySkill = 0, flyEnergy = 1; // Flying.cpp
+	unsigned int flights = 0;
+	FlyHome flyHome;
 	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
 	float dryness = 0; // an amphibian's dryness, 0-1 (Drying.h)
 	unsigned int driedOutTicks = 0;
@@ -1274,6 +1285,10 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	c->swimSkill.stroke = std::clamp(s.swimStroke, 0.0f, 1.0f);
 	c->swimSkill.wayOut = std::clamp(s.swimWayOut, 0.0f, 1.0f);
 	c->swimSkill.under = std::clamp(s.swimUnder, 0.0f, 1.0f);
+	c->flySkill = std::clamp(s.flySkill, 0.0f, 1.0f);
+	c->flyEnergy = std::clamp(s.flyEnergy, 0.0f, 1.0f);
+	c->flights = s.flights;
+	c->flyHome = s.flyHome;
 	c->swimSkill.exits.clear();
 	for (auto [ex, ey] : s.swimExits)
 		if ((int)c->swimSkill.exits.size() < SwimPhysics::MOST_EXITS)
@@ -1593,6 +1608,10 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		std::getline(l, c->mindGenes);
 	else if (key == "swim-skill")
 		l >> c->swimStayUp >> c->swimStroke >> c->swimWayOut >> c->swimUnder; // (three before diving: it stays 0)
+	else if (key == "fly-skill")
+		l >> c->flySkill >> c->flyEnergy >> c->flights;
+	else if (key == "fly-home")
+		c->flyHome.set = (bool)(l >> c->flyHome.x >> c->flyHome.y >> c->flyHome.landX >> c->flyHome.landY);
 	else if (key == "swim-exit") {
 		float ex, ey;
 		if (l >> ex >> ey)
@@ -1834,6 +1853,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Collective::readLine(key, l);
 		} else if (key.rfind("heredity", 0) == 0) {
 			Heredity::readLine(key, l);
+		} else if (key.rfind("flight-", 0) == 0) {
+			Flight::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {
 			Achievements::readLine(key, l);
 		} else if (key.rfind("weather-", 0) == 0) {

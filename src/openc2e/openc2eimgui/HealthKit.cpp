@@ -28,6 +28,7 @@
 #include "Weather.h"
 #include "Breeds.h"
 #include "creatures/Heredity.h"
+#include "FlightMenu.h"
 #include "creatures/BreedSlots.h"
 #include "Agent.h"
 #include "World.h"
@@ -618,6 +619,7 @@ static void BodyPage() {
 			ImGuiUtils::SetTooltip("%s\nMothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.", l ? l->description : "");
 		}
 	}
+	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
 }
 
 void DrawHealthKit() {

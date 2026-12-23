@@ -20,6 +20,7 @@
 #pragma once
 
 #include "Pigment.h"
+#include "CreatureMind.h" // FlightPerch
 #include "SwimPhysics.h"
 
 #include "AnimatablePart.h"
@@ -195,6 +196,26 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// length; false if there is none
 	bool swimRoute(float x, float y, float gx, float gy, std::vector<std::pair<float, float>>& points, float& length) const;
 	bool swimmableFrom(const std::shared_ptr<Room>& here, float x, float y) const;
+	// C2 flight (Flying.cpp): the ways through the air from a point, by room
+	// (Flying.cpp's list of dry rooms): how far, through which doorway, up
+	// how much on the way
+	struct FlightField {
+		bool made = false;
+		unsigned int tick = 0, generation = 0;
+		float x = 0, y = 0;
+		std::vector<float> dist, px, py, up;
+		std::vector<int> prev;
+	};
+	mutable FlightField flightWays;
+	const FlightField& flightField(float x, float y) const;
+	void setFlyPose(int which, bool east, int ticks);
+	void stopFlying(const char* why, bool landed);
+	void comeDown(const char* why);
+	bool airFits(float nx, float ny) const;
+	void flyLearnTick();
+	void placeFlier();
+	bool flyTick(); // physicsTick, while it flies: true when it moved it
+	bool renderFlying(class RenderTarget* renderer, int xoffset, int yoffset, bool wet);
 	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
@@ -381,6 +402,41 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float tickX = 0, tickY = 0;
 	} water;
 	bool swimming() const { return water.on; }
+	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to
+	// floor: it crouches, climbs to topY, hovers (not on body wings),
+	// travels by `points` (the doorways to pass) to over its landing, comes
+	// down and lands
+	struct Air {
+		bool on = false;
+		enum Phase { CROUCHING, CLIMBING, HOVERING, TRAVELLING, DESCENDING, LANDING } phase = CROUCHING;
+		int style = 0; // Flight::Style
+		float power = 1; // 0.5 one copy of the gene, 1 two
+		float x = 0, y = 0, vx = 0, vy = 0, tickX = 0, tickY = 0;
+		bool east = true;
+		float stand = 0; // from the middle of its body to the soles of its feet
+		float fromX = 0, fromY = 0, goalX = 0, goalY = 0, topY = 0, floorY = 0; // (fromY, goalY, floorY: floors)
+		std::vector<std::pair<float, float>> points;
+		size_t at = 0;
+		unsigned int since = 0, beatFrom = 0;
+		int count = 0, stuck = 0;
+		float best = 1e9f;
+		bool tired = false, replanned = false, homeward = false;
+		// its pose: the parts' pictures it is easing from, since when and for
+		// how many ticks; wings for arms are never eased
+		unsigned int from[14] = {}, posed[14] = {}, posedAt = 0;
+		int poseKey = -1, poseTicks = 0;
+		bool wingsSnap = false;
+	} air;
+	bool flying() const { return air.on; }
+	struct FlightWay {
+		std::vector<std::pair<float, float>> points;
+		float floorX = 0, floorY = 0, length = 0, up = 0, effort = 0;
+	};
+	bool canFly(const char** why = nullptr) const;
+	bool flightWay(float gx, float gy, FlightWay& way) const; // to the floor under (gx, gy)
+	void flightPerches(std::vector<FlightPerch>& out) const;
+	void showFlight(float fromX, float fromY, float toX, float toY); // (to those watching)
+	bool takeOff(float gx, float gy, const char* why, bool homeward = false);
 	unsigned int carriedTick() const { return lastCarriedTick; } // (last carried, by the hand or another)
 	bool swimPosed() const { return swim.on; } // (drawn in a swim pose: swimming, or the swim demo)
 	// deep water at (x, y) (or a little below): its surface, and whether
