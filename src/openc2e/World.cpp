@@ -30,6 +30,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Drying.h"
 #include "creatures/Experiments.h"
+#include "creatures/Flight.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
 #include "creatures/Lightning.h"
@@ -532,6 +533,7 @@ void World::tick() {
 		Lightning::tick();
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
+		Flight::tick(); // (creatures new to the world, of a breed set to fly)
 		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)

@@ -726,4 +726,78 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 	return true;
 }
 
+// A flier drawn between two of its poses (Flying.cpp): each joint goes
+// straight from where the one pose has it to where the other does, and each
+// part turns between their angles, all about the middle of its body, which
+// is drawn gliding between ticks. Wings for arms go from pose to pose at
+// once (owner, 2026-12-22: few pictures between flaps, so that they look
+// strong).
+bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yoffset, bool wet) {
+	if (!air.on || !smoothMovement() || !swim.on || posedirection > 1)
+		return false;
+	const float t = air.poseTicks <= 0 ? 1.0f : std::clamp(((float)(world.tickcount - air.posedAt) + drawnTickFraction()) / (float)air.poseTicks, 0.0f, 1.0f);
+	float mx, my;
+	if (t >= 1.0f || !bodyMiddle(mx, my))
+		return false; // (all of the way there: drawn as it is)
+	auto snaps = [&](int i) { return air.wingsSnap && (i == 4 || i == 5 || i == 9 || i == 10); };
+	auto fromOf = [&](int i) { return snaps(i) ? pose[i] : air.from[i]; };
+	// where joint `id` of a part's picture is from its own joint
+	auto offset = [&](int part, int id, unsigned int row, float& ox, float& oy) {
+		auto& a = att[part].attachments[row];
+		ox = (float)(int)a[id * 2] - (float)(int)a[0];
+		oy = (float)(int)a[id * 2 + 1] - (float)(int)a[1];
+	};
+	auto between = [&](int part, int id, float& ox, float& oy) {
+		float ax, ay, bx, by;
+		offset(part, id, fromOf(part), ax, ay);
+		offset(part, id, pose[part], bx, by);
+		ox = ax + (bx - ax) * t, oy = ay + (by - ay) * t;
+	};
+	// the neck, from the middle of the body (half way from it to the hips)
+	float h1x, h1y, h2x, h2y;
+	between(0, 1, h1x, h1y);
+	between(0, 2, h2x, h2y);
+	int gx = 0, gy = 0;
+	swimGlide(gx, gy);
+	float jx[PARTS], jy[PARTS];
+	jx[0] = mx - (h1x + h2x) / 4 - (float)(int)x + (float)(xoffset + gx);
+	jy[0] = my - (h1y + h2y) / 4 - (float)(int)y + (float)(yoffset + gy);
+	for (int i = 1; i < PARTS; i++) {
+		float ox = 0, oy = 0;
+		if (JOINT[i] > 0 || PARENT[i] != 0)
+			between(PARENT[i], JOINT[i], ox, oy);
+		jx[i] = jx[PARENT[i]] + ox;
+		jy[i] = jy[PARENT[i]] + oy;
+	}
+	auto axisOf = [&](int part, unsigned int row, float& axis) {
+		for (auto& c : swimChoices[part])
+			if (c.row == row) {
+				axis = c.axis * PI / 180.0f;
+				return true;
+			}
+		return false;
+	};
+	for (int j = 0; j < 17; j++) {
+		const int i = (int)cee_zorder[posedirection][j];
+		if (i >= PARTS || !images[i])
+			continue;
+		const unsigned int a = fromOf(i), b = pose[i];
+		const unsigned int row = t < 0.5f ? a : b;
+		int step = 0;
+		if (float fa, fb; a != b && axisOf(i, a, fa) && axisOf(i, b, fb))
+			if (const float turn = wrapped(fb - fa); std::fabs(turn) <= MOST_TURN)
+				step = (int)std::lround((row == a ? turn * t : turn * (t - 1)) / STEP);
+		auto& at = att[i].attachments[row];
+		const int cx = (int)at[0], cy = (int)at[1], sx = (int)std::lround(jx[i]), sy = (int)std::lround(jy[i]);
+		const unsigned int frame = pictureFrame(i, row);
+		if (step == 0)
+			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
+		else {
+			Turned& p = turned(images[i], frame, cx, cy, step);
+			drawPart(renderer, p.image, 0, sx - p.radius, sy - p.radius, RenderOptions{}, wet);
+		}
+	}
+	return true;
+}
+
 /* vim: set noet: */

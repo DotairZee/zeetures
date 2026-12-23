@@ -227,7 +227,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can fly (see [[Flying]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -1128,6 +1128,38 @@ Creatures swim, and learn to swim better, so most find their own way out: to a b
 
 New walkways, bridges, and railings join places that were cut off, and close ledges that creatures fell from. Some were inspired by the Plato Project (JayD) and the Walls and Bridges Pack (Helen and NORNGod); none of their files are used.
 
+## Flying
+
+Creatures can fly, if you choose. Nobody does until **File > Preferences > World > Creatures can fly** is ticked and you have said who flies. The setting is for each world.
+
+### Choosing who flies, and how
+
+The same list is in both places:
+
+- **One creature:** the [[Health Kit]], under Flight. It works at any age, whether they hatched here or were imported.
+- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature of that breed who hatches or arrives from then on has it, and you are asked whether to include those already living here. The breed's eggs wear a badge showing how they fly.
+
+The choices:
+
+- **Cannot fly.**
+- **Wingless** (red badge): they rise and hover upright, then fly level with their arms ahead and legs behind.
+- **Wings on the body** (blue badge): they climb hung from their wings, limbs dangling, and glide down.
+- **Wings for arms** (green badge): they beat their arms to rise, and sweep them from front to back to fly level.
+- **Not set** (breeds only): the breed is left as it is.
+
+### Inheritance
+
+Flight is a gene. A creature has two copies, one from each parent. **Two copies** make a strong flier, and **one** a weak one: short, low flights that soon tire them. Each copy goes with a look, so a baby who flies by wings has the wings, and a baby who flies without them has none. When a winged and a wingless flier have young, each baby flies one way or the other and carries the other way unseen, and may pass it on. Flight never appears by chance.
+
+### When they fly and when they walk
+
+Each time a creature chooses what to do, they weigh flying against walking. Flying is tiring, so they walk to whatever is close by on their own floor, and fly for what they cannot reach on foot, for heights, and for long ways round. They also fly when bored, for the fun of it, and to get away from something frightening. They stay on the ground when tired, in a storm, in the water, or as a baby, and where no open way through is wide enough. Going up takes the most out of them, and gliding the least.
+
+- **Practice:** beginners waver and tire quickly. They improve by flying, and by watching others who can fly.
+- **Carrying things:** they can. With no wings, their arms are free, and they are not slowed. Wings on the body are weighed down, and those with wings for arms hold it with one and fly with the other, which is slowest of all.
+- **Finding their way:** they remember their flights apart from the ways they walk, so none of them mistakes a flight for a path.
+- **Turning flight off:** those in the air land, and one who had flown somewhere goes back to where they set off. Their genes are kept.
+
 # The kits
 
 ## About the kits
@@ -1179,6 +1211,7 @@ Every breed you have, by kind.
 - **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
 - **Lay an egg of this breed,** of either sex or the one you choose.
 - **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
+- **Flight:** whether the breed can fly, and how (see [[Flying]]). Its eggs wear a badge to show it. It can also be set on an egg's card.
 - **Remove** an imported breed (its files only; creatures wearing it use another's parts).
 - **Import files** or **a folder:** see [[Breeds, objects, and genomes]].
 
@@ -1267,6 +1300,10 @@ How a creature's body is, and what to do about it.
 ### Drives
 
 All seventeen needs as their body makes them. The longer and redder the bar, the stronger the need. See [[What creatures need]]. An amphibian has an eighteenth bar, **Dryness**: how far they have dried out on land (see [[What creatures need]], Amphibians and water).
+
+### Flight
+
+Whether they can fly and by what means, the copies of the gene they have, and how skilled and rested they are. Shown while **Creatures can fly** is ticked in File > Preferences > World. See [[Flying]].
 
 ### Doctor
 

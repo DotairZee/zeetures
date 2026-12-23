@@ -25,6 +25,8 @@
 #include "creatures/BreedSlots.h"
 #include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
+#include "FlightMenu.h"
+#include "creatures/Flight.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
 #include "historyManager.h"
@@ -1529,6 +1531,7 @@ static void removeBreed(const BreedInfo& b) {
 	for (auto& k : KnownBreeds())
 		if (k.species == b.species && k.slot == b.slot)
 			k.imported = false;
+	Flight::setBreedStyle(b.species, b.slot, -1); // (whatever is put there next starts afresh)
 	SaveBreedRegistry();
 	s_breed_message = fmt::format("Removed {} ({} files).", BreedLabel(b), n);
 	KnownBreeds(true);
@@ -2126,6 +2129,7 @@ void BreedsPage() {
 			KitNote("Moved from slot %s; its files and genomes were changed to match.", breedSlotName(b->origSlot).c_str());
 		ImGui::PopTextWrapPos();
 
+		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 170);
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for

@@ -33,6 +33,7 @@
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "creatures/Achievements.h"
+#include "creatures/Flight.h"
 #include "creatures/Heredity.h"
 
 #include <algorithm>
@@ -1196,6 +1197,7 @@ void risen(const std::string& moniker, const std::string& was) {
 	if (engine.version != 2)
 		return;
 	Heredity::risen(moniker, was);
+	Flight::risen(moniker, was);
 	// its recipes kept forever rise with it (owner, 2026-12-11); a
 	// lifetime's ended with that life
 	if (auto it = s_recipes.find(was); it != s_recipes.end() && !was.empty() && was != moniker) {
@@ -1595,6 +1597,7 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	Heredity::hatched(baby, genome);
+	Flight::hatched(genome);
 	if (!baby)
 		return;
 	std::string mon = monikerOf(baby.get()), names, unseen;

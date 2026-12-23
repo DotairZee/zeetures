@@ -441,6 +441,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/SkeletalCreature.cpp
 	src/openc2e/creatures/SmoothMovement.cpp
 	src/openc2e/creatures/Drying.cpp
+	src/openc2e/creatures/Flight.cpp
+	src/openc2e/creatures/Flying.cpp
 	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
 	src/openc2e/SoundManager.cpp
@@ -459,6 +461,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedPacks.cpp
 	src/openc2e/openc2eimgui/Breeds.cpp
 	src/openc2e/openc2eimgui/C2Kits.cpp
+	src/openc2e/openc2eimgui/FlightMenu.cpp
 	src/openc2e/openc2eimgui/HealthKit.cpp
 	src/openc2e/openc2eimgui/ObservationKit.cpp
 	src/openc2e/openc2eimgui/OwnersKit.cpp
@@ -543,6 +546,8 @@ add_executable(test_openc2e
 	src/openc2e/tests/StarfreckleTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
+	src/openc2e/tests/FlightTest.cpp
+	src/openc2e/tests/MindFlightTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp
 	src/openc2e/tests/CobScriptTest.cpp

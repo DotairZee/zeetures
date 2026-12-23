@@ -774,6 +774,19 @@ struct Params {
 	float swimCostBase = 2.5f;
 	float swimTripBreath = 0.5f;
 	unsigned int swimTripTicks = 300;
+	// Flying or walking (owner, 2026-12-22: "what will dictate whether a
+	// creature flies vs. walks in any given moment?"). Each choice weighs
+	// the two against each other: a flight takes flyCost x the share of its
+	// strength it needs off what the trip is worth, so it is for heights,
+	// gaps and long ways round; along its own floor it walks anything
+	// nearer than flyNear px. On a route, a flight counts as flyEffortPx px
+	// of walking for all its strength. flyFun: flying for its own sake, to
+	// somewhere near, when bored; flyFlee: up and away from what frightens
+	// it. A flight that came to nothing is not tried again for flyRetry.
+	float flyCost = 0.03f, flyNear = 600.0f, flyEffortPx = 900.0f;
+	float flyFun = 0.035f, flyFlee = 0.5f;
+	unsigned int flyRetry = 400;
+	size_t flightLinkMax = 40;
 	float searchShare = 0.6f; // searching: this share of the escape's worth
 	// Devices that flooded the creature (it was dry, used one, and was in water
 	// soon after): not used again while dry near where that happened (the
@@ -1009,6 +1022,8 @@ struct Candidate {
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
 	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip; a food place: addFoodSeek)
+	bool fly = false; // a flight, to the floor under (flyX, flyY)
+	float flyX = 0, flyY = 0;
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
@@ -1363,9 +1378,12 @@ class HomeostatMind : public CreatureMind {
 		applyTemperament(p.temperament, p.mindGenes, p.creatureId);
 		noteWordHearings(p);
 		learnWater(p);
+		learnFlights(p);
 		MindOutput out = tickChoose(p);
 		out.intoWater = goingIn(p) || stayingIn(p);
 		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
+		if (inEpisode && current.fly && !p.flying && !flew && episodeTicks <= 2)
+			out.fly = true, out.flyX = current.flyX, out.flyY = current.flyY;
 		out.moments.swap(pendingMoments);
 		pendingMoments.clear();
 		out.lessons.swap(pendingLessons);
@@ -1426,6 +1444,8 @@ class HomeostatMind : public CreatureMind {
 		v.swimsByChoice = viewSwimsByChoice;
 		v.swims = swims;
 		v.crossings = (int)swimLinks.size();
+		v.flightWays = (int)flightLinks.size();
+		v.flights = flightsMade;
 		v.choseAt = viewChose;
 		v.busy = inEpisode;
 		for (size_t k = 0; k < viewCandidates.size(); k++) {
@@ -2002,6 +2022,22 @@ class HomeostatMind : public CreatureMind {
 		// Is the current episode over?
 		if (inEpisode) {
 			episodeTicks++;
+			// in the air: until it lands (learnFlights). It never set off
+			// (nothing came of it in 3 ticks): not tried again for a while
+			if (p.flying || flew)
+				return out;
+			if (current.fly) {
+				if (!flightLanded && episodeTicks <= 3)
+					return out;
+				if (!flightLanded)
+					flightFailed(p, current.flyX, current.flyY);
+				endEpisode(p, d, D, flightLanded ? "landed" : "did not set off");
+			}
+			flightLanded = false;
+		}
+		if (p.flying || flew)
+			return out;
+		if (inEpisode) {
 			if (current.looking && (p.calledAge < 0 || p.calledAge >= callSpan(prm, p, d)))
 				endEpisode(p, d, D, "looked");
 		}
@@ -2208,6 +2244,15 @@ class HomeostatMind : public CreatureMind {
 		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 3)
 			pendingHappened.push_back("special_delivery");
 		current = choice;
+		// (developer aid: what each flight chosen is for, and the best choice on foot)
+		if (static const bool watch = devenv("OPENC2E_WATCH_FLIGHT") != nullptr; watch && choice.fly) {
+			const Candidate* foot = nullptr;
+			for (auto& c : candidates)
+				if (!c.fly && (!foot || c.score > foot->score))
+					foot = &c;
+			fmt::print("* WATCH FLIGHT creature {} t{} CHOOSES to fly to {:.0f},{:.0f} from {:.0f},{:.0f} for {}{} (score {:.4f}; best on foot {} {:.4f}; bored {:.2f} hungry {:.2f} tired {:.2f})\n", p.creatureId, p.tick, choice.flyX, choice.flyY, p.x, p.y,
+				choice.place.empty() ? "a trip" : choice.place, choice.food ? ", food" : "", choice.score, foot ? actionName(foot->decision) : "-", foot ? foot->score : 0.0f, d[BORED], d[HUNGER], d[TIRED]);
+		}
 		// at the water's edge, setting off across a crossing it knows
 		if (choice.swimLink >= 0 && choice.swimLink < (int)swimLinks.size() && !p.inWater && std::fabs(dxTo(p, swimLinks[choice.swimLink].fromX)) <= prm.atPlace) {
 			swimTrip = choice.swimLink;
@@ -2390,6 +2435,10 @@ class HomeostatMind : public CreatureMind {
 			s += fmt::format("waterfeel {:.4g} {}\n", waterFeel, swims);
 		for (auto& sl : swimLinks)
 			s += fmt::format("swimlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", sl.fromX, sl.fromY, sl.toX, sl.toY, sl.uses, sl.fails);
+		if (flightsMade > 0)
+			s += fmt::format("flights {}\n", flightsMade);
+		for (auto& fl : flightLinks)
+			s += fmt::format("flightlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", fl.fromX, fl.fromY, fl.toX, fl.toY, fl.uses, fl.fails);
 		s += "drift";
 		for (float f : drift)
 			s += fmt::format(" {:.4g}", f);
@@ -2513,6 +2562,17 @@ class HomeostatMind : public CreatureMind {
 				l >> sl.fromX >> sl.fromY >> sl.toX >> sl.toY >> sl.uses >> sl.fails;
 				if (!l.fail() && swimLinks.size() < prm.swimLinkMax)
 					swimLinks.push_back(sl);
+			}
+			else if (what == "flights") {
+				int n = 0;
+				if (l >> n)
+					flightsMade = std::max(0, n);
+			}
+			else if (what == "flightlink") {
+				SwimLink fl;
+				l >> fl.fromX >> fl.fromY >> fl.toX >> fl.toY >> fl.uses >> fl.fails;
+				if (!l.fail() && flightLinks.size() < prm.flightLinkMax)
+					flightLinks.push_back(fl);
 			}
 			else if (what == "wordprogress") {
 				int category;
@@ -3198,6 +3258,17 @@ class HomeostatMind : public CreatureMind {
 		int uses = 0, fails = 0;
 	};
 	std::vector<SwimLink> swimLinks;
+	// flights it knows (its own that got there, and ones it saw), apart from
+	// the place map, whose ways are for walking: used only while it can fly
+	std::vector<SwimLink> flightLinks;
+	int flightsMade = 0;
+	bool flew = false; // in the air since its flight began
+	float flewFromX = 0, flewFromY = 0;
+	struct FlyFailed {
+		float x = 0, y = 0;
+		unsigned int until = 0;
+	};
+	std::vector<FlyFailed> flyFailed;
 	int swimTrip = -1;
 	unsigned int swimTripFrom = 0;
 	float swimDryX = 0, swimDryY = 0, swimInX = 0, swimInY = 0;
@@ -3890,6 +3961,24 @@ class HomeostatMind : public CreatureMind {
 						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span) ||
 						(a.decision == 4 && p.heardVerb == 4 && p.heardAge >= 0 && p.heardAge < prm.heardTicks && s.category == (p.heardNoun >= 0 ? p.heardNoun : 1) && std::fabs(s.y - p.y) < 160.0f))
 						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s, &s);
+					else if (p.canFly && !s.reachable && !s.wet && a.decision != 0 && (s.activatable || a.decision > 3)) {
+						// out of reach on foot: fly to it, for what doing that
+						// with it is worth, less the flight
+						FlightOffer o;
+						if (!flightOffer(p, s.x, s.y, o) || o.landY - s.y > 70.0f || o.landY - s.y < -20.0f)
+							continue;
+						const size_t before = out.size();
+						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s, &s);
+						if (out.size() > before) {
+							Candidate c{-1, 0, s.distance, out.back().want, 0, out.back().score - prm.flyCost * o.effort};
+							out.pop_back();
+							c.chain = true;
+							c.food = a.decision == prm.eatDecision;
+							c.place = "reach";
+							flyTo(c, s.x, s.y);
+							out.push_back(c);
+						}
+					}
 			} else {
 				// plain wandering never walks off dry land into water (food,
 				// forage and seeking trips already check; the pond's new ramp let
@@ -3996,6 +4085,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 		addSeekCandidates(p, d, D, out);
+		addFlyAbout(p, d, D, out);
 		inEpisodeJustEnded = false;
 		return out;
 	}
@@ -4107,12 +4197,15 @@ class HomeostatMind : public CreatureMind {
 					if (e.to == it->to && e.dir == it->dir)
 						e.wet = true;
 		lastWet = wet;
-		if (!mapCellValid || p.riding || p.carried || p.scriptMoved) {
+		// (nor flown: the place map is of ways on foot, and a creature that
+		// had flown off a ledge would walk off it; flights are learned apart,
+		// learnFlights)
+		if (!mapCellValid || p.riding || p.carried || p.scriptMoved || p.flying) {
 			mapCell = c;
 			mapX = p.x;
 			mapY = p.y;
 			mapWet = wet;
-			mapCellValid = !p.riding && !p.carried && !p.scriptMoved;
+			mapCellValid = !p.riding && !p.carried && !p.scriptMoved && !p.flying;
 			return;
 		}
 		if (c == mapCell) {
@@ -4147,6 +4240,8 @@ class HomeostatMind : public CreatureMind {
 			int dir = 0, category = -1, decision = -1;
 			int lift = -1; // a learned lift ride (index in links): walk to it, call it, ride it
 			int swim = -1; // a learned crossing (index in swimLinks): walk to where it goes in, swim it
+			bool fly = false; // a flight from here, to (fx, fy)
+			float fx = 0, fy = 0;
 		};
 		const bool canSwim = !p.inWater && willSwim(p);
 		const float swimCost = prm.swimCostBase - waterEase(p);
@@ -4216,6 +4311,33 @@ class HomeostatMind : public CreatureMind {
 				step.lift = (int)i;
 				relax(cellOf(l.x, l.toY), prm.floorChangeDistance, step);
 			}
+			// flights, by a creature that can fly now: from here, to any
+			// remembered meal or the far end of a flight it knows, if the
+			// engine finds a way; from further on, by the ones it knows
+			if (p.canFly && cell == start) {
+				auto fly = [&](float x, float y, float more) {
+					FlightOffer o;
+					if (cellOf(x, y) == start || nearOnFoot(p, x, y) || !flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
+						return;
+					Step step;
+					step.fly = true, step.fx = x, step.fy = y;
+					relax(cellOf(x, y), more * (prm.flyEffortPx * o.effort + 100.0f), step);
+				};
+				for (auto& fp : foodPlaces)
+					if (p.tick >= fp.cooldownUntil)
+						fly(fp.x, fp.y, 1.0f);
+				for (auto& fl : flightLinks)
+					if (fl.fails <= fl.uses + 1)
+						fly(fl.toX, fl.toY, 1.0f);
+			} else if (p.canFly)
+				for (auto& fl : flightLinks) {
+					Cell from = cellOf(fl.fromX, fl.fromY);
+					if (fl.fails > fl.uses + 1 || from.second != cell.second || std::abs(from.first - cell.first) > 1)
+						continue;
+					Step step;
+					step.fly = true, step.fx = fl.toX, step.fy = fl.toY;
+					relax(cellOf(fl.toX, fl.toY), prm.floorChangeDistance + std::hypot(wrapD(fl.toX - fl.fromX), fl.toY - fl.fromY) * 1.5f, step);
+				}
 			// crossings of deep water, by a creature that will swim
 			for (size_t i = 0; canSwim && i < swimLinks.size(); i++) {
 				const SwimLink& sl = swimLinks[i];
@@ -4254,7 +4376,7 @@ class HomeostatMind : public CreatureMind {
 					}
 				}
 		}
-		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0 && bestStep.swim < 0))
+		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0 && bestStep.swim < 0 && !bestStep.fly))
 			return false;
 		// a crossing: walk to where it goes in, then in, the way across
 		if (bestStep.swim >= 0) {
@@ -4320,6 +4442,10 @@ class HomeostatMind : public CreatureMind {
 		c.food = true;
 		c.route = true;
 		c.swimLink = bestStep.swim;
+		if (bestStep.fly) {
+			c.category = -1, c.decision = 0;
+			flyTo(c, bestStep.fx, bestStep.fy);
+		}
 		out.push_back(c);
 		return true;
 	}
@@ -4387,8 +4513,10 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (!walkable && addRouteToFood(p, d, meal, out))
 				return; // a known way, step by step
-			if (walkable)
+			if (walkable) {
 				routeTarget = -1;
+				addFlight(p, wantSame, bestSame->x, bestSame->y, "", out, true);
+			}
 		}
 		// a known link toward the best place, if it saves a long way
 		{
@@ -5743,8 +5871,135 @@ class HomeostatMind : public CreatureMind {
 			out.push_back(c);
 		} else
 			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out, x);
+		if (why != "water")
+			addFlight(p, want, x, y, why, out);
 		for (size_t i = before; i < out.size(); i++)
 			out[i].place = why;
+	}
+
+	// ---- Flying (Flying.cpp does it; see Params::flyCost) ----
+	void flyTo(Candidate& c, float x, float y) const {
+		c.fly = true;
+		c.flyX = x;
+		c.flyY = y;
+	}
+	// whether it could fly there and mind to: enough strength, and no flight
+	// there came to nothing lately
+	bool flightOffer(const MindPerception& p, float x, float y, FlightOffer& o) const {
+		if (!p.canFly || !p.flightWay)
+			return false;
+		for (auto& f : flyFailed)
+			if (p.tick < f.until && std::fabs(wrapD(f.x - x)) < prm.cellWidth && std::fabs(f.y - y) < prm.sameLevel)
+				return false;
+		return p.flightWay(x, y, o) && o.effort <= 0.9f * p.flyEnergy;
+	}
+	void flightFailed(const MindPerception& p, float x, float y) {
+		flyFailed.erase(std::remove_if(flyFailed.begin(), flyFailed.end(), [&](const FlyFailed& f) { return p.tick >= f.until; }), flyFailed.end());
+		flyFailed.push_back({x, y, p.tick + prm.flyRetry});
+	}
+	// near, on this floor: on foot (unless its way there was found blocked,
+	// and it is more than a step or two)
+	bool nearOnFoot(const MindPerception& p, float x, float y) const {
+		const float dx = dxTo(p, x);
+		return std::fabs(y - p.y) <= prm.sameLevel && std::fabs(dx) < (isBlocked(p, dx < 0 ? 10 : 11) ? prm.cellWidth : prm.flyNear);
+	}
+	// A trip flown instead of walked: to another floor, or far along this
+	// one. Beside the walk or lift there, if there is one: the choice is
+	// between them.
+	bool addFlight(const MindPerception& p, float want, float x, float y, const std::string& why, std::vector<Candidate>& out, bool food = false) {
+		FlightOffer o;
+		if (want < prm.seekMinWant || !p.canFly)
+			return false;
+		const float dx = std::fabs(dxTo(p, x));
+		if (nearOnFoot(p, x, y))
+			return false;
+		if (!flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
+			return false;
+		Candidate c{-1, 0, dx, want, 0, 0};
+		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort;
+		if (c.score <= 0.0f)
+			return false;
+		c.chain = true;
+		c.food = food;
+		c.place = why;
+		flyTo(c, x, y);
+		out.push_back(c);
+		return true;
+	}
+	// For the fun of it when bored, somewhere it has been least; and up and
+	// away from what frightens it.
+	void addFlyAbout(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, std::vector<Candidate>& out) {
+		if (!p.canFly || p.perches.empty())
+			return;
+		const float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[THIRST]});
+		const float fun = prm.flyFun * (0.3f + d[BORED]) * std::clamp(1.0f + 0.4f * appliedTemperament[1], 0.4f, 1.8f) * (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f)) *
+						  std::clamp(1.0f - d[TIRED], 0.0f, 1.0f);
+		const FlightPerch* best = nullptr;
+		const FlightPerch* far = nullptr;
+		float bestNew = 0;
+		for (auto& q : p.perches) {
+			auto r = rooms.find(q.room);
+			const float nov = r == rooms.end() ? 1.0f : 0.3f + 0.7f * roomNovelty(r->second, p.tick);
+			const float worth = nov / (1.0f + q.distance / 1500.0f);
+			if (worth > bestNew)
+				bestNew = worth, best = &q;
+			if (!far || q.distance > far->distance)
+				far = &q;
+		}
+		if (best && fun * bestNew >= prm.seekMinWant)
+			addFlight(p, fun * bestNew, best->x, best->floor - 40.0f, "fun", out);
+		if (far && d[FEAR] > 0.35f) {
+			Expectation away;
+			away.delta[FEAR] = -prm.flyFlee * d[FEAR];
+			addFlight(p, predictedRelief(d, D, away), far->x, far->floor - 40.0f, "flee", out);
+		}
+	}
+	// Every tick: a flight begun, and one landed; those it saw. Kept apart
+	// from the walking map.
+	bool flightLanded = false;
+	void noteFlight(float fx, float fy, float tx, float ty, bool own) {
+		if (std::fabs(ty - fy) <= prm.sameLevel && std::fabs(wrapD(tx - fx)) < prm.flyNear)
+			return; // (it could as well have walked)
+		for (auto& l : flightLinks)
+			if (std::fabs(wrapD(l.fromX - fx)) < prm.cellWidth && std::fabs(l.fromY - fy) < prm.cellHeight && std::fabs(wrapD(l.toX - tx)) < prm.cellWidth && std::fabs(l.toY - ty) < prm.cellHeight) {
+				if (own)
+					l.uses++, l.fails = std::max(0, l.fails - 1);
+				return;
+			}
+		if (flightLinks.size() >= prm.flightLinkMax)
+			flightLinks.erase(std::min_element(flightLinks.begin(), flightLinks.end(), [](const SwimLink& a, const SwimLink& b) { return a.uses - a.fails < b.uses - b.fails; }));
+		flightLinks.push_back({fx, fy, tx, ty, own ? 1 : 0, 0});
+	}
+	void learnFlights(const MindPerception& p) {
+		for (auto& s : p.seenFlights)
+			noteFlight(s.fromX, s.fromY, s.toX, s.toY, false);
+		if (p.flying) {
+			if (!flew) {
+				flew = true;
+				flightsMade++;
+			}
+			return;
+		}
+		if (!flew) {
+			flewFromX = p.x, flewFromY = p.y; // (where it last stood)
+			return;
+		}
+		if (p.falling && !p.inWater)
+			return; // (its feet not down yet)
+		flew = false;
+		if (p.carried || p.riding || p.inWater)
+			return;
+		flightLanded = inEpisode && current.fly;
+		if (current.fly) {
+			if (std::fabs(dxTo(p, current.flyX)) < prm.cellWidth && std::fabs(current.flyY - p.y) < prm.sameLevel)
+				noteFlight(flewFromX, flewFromY, p.x, p.y, true);
+			else {
+				flightFailed(p, current.flyX, current.flyY);
+				for (auto& l : flightLinks)
+					if (std::fabs(wrapD(l.toX - current.flyX)) < prm.cellWidth && std::fabs(l.toY - current.flyY) < prm.cellHeight)
+						l.fails++;
+			}
+		}
 	}
 
 	// (1) Finding things again: for each wanted kind of thing out of sight
@@ -6057,6 +6312,10 @@ class HomeostatMind : public CreatureMind {
 	// (5) Exploring: curiosity about rooms next door it has never been in
 	// (or a known one not far along this floor), more when bored or curious
 	// by temperament, quieted by pressing needs.
+	bool fliesTo(const MindPerception& p, const RoomMemory& r) const {
+		FlightOffer o;
+		return flightOffer(p, r.x, r.floor - 40.0f, o) && std::fabs(o.landY - r.floor) < prm.sameLevel;
+	}
 	void addExplore(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
 		float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[SUFFOCATE], d[THIRST]});
 		float want = prm.exploreWant * (0.5f + d[BORED]) * std::clamp(1.0f + 0.5f * appliedTemperament[1], 0.3f, 2.0f) *
@@ -6120,7 +6379,7 @@ class HomeostatMind : public CreatureMind {
 				consider(id, r);
 				continue;
 			}
-			if (id == p.room || blockedRoom(id) || !floorChangeWay(p, r.floor > p.roomFloor ? 1.0f : -1.0f))
+			if (id == p.room || blockedRoom(id) || !(floorChangeWay(p, r.floor > p.roomFloor ? 1.0f : -1.0f) || fliesTo(p, r)))
 				continue;
 			float nov = roomNovelty(r, p.tick);
 			if (nov < prm.noveltyMin)
@@ -7241,9 +7500,10 @@ class HomeostatMind : public CreatureMind {
 		// object, so one action on many objects cannot crowd out the rest.
 		std::map<int, Candidate> bestPerAction;
 		for (auto& c : all) {
-			auto it = bestPerAction.find(c.decision);
+			const int act = c.fly ? 1000 : c.decision; // (flying: an action of its own)
+			auto it = bestPerAction.find(act);
 			if (it == bestPerAction.end() || c.score > it->second.score)
-				bestPerAction[c.decision] = c;
+				bestPerAction[act] = c;
 		}
 		std::vector<Candidate> cands;
 		for (auto& [decision, c] : bestPerAction)

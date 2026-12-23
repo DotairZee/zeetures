@@ -40,6 +40,12 @@
 
 // c1/c2
 
+// where a run of flights began, and where the last landed (floors)
+struct FlyHome {
+	bool set = false;
+	float x = 0, y = 0, landX = 0, landY = 0;
+};
+
 class oldCreature : public Creature {
   protected:
 	std::vector<std::pair<AgentRef, unsigned int>> passedover; // objects to notice last, until the tick given (see MindOutput::passOver)
@@ -345,6 +351,16 @@ class oldCreature : public Creature {
 	MindGenes mindGenes;
 	// how well it swims, learned (SwimPhysics.h, Swimming.cpp); saved
 	SwimPhysics::Skill swimSkill;
+	// flight (Flying.cpp): how well it flies, learned (0-1), the strength it
+	// has left for it (0-1), its flights, and the way home from where it
+	// flew to, should flight be turned off; saved
+	float flySkill = 0.0f, flyEnergy = 1.0f;
+	unsigned int flights = 0;
+	FlyHome flyHome;
+	// where its mind would have it fly (MindOutput::flyX), and why
+	bool mindFly = false;
+	std::vector<SeenFlight> seenFlights;
+	float mindFlyX = 0, mindFlyY = 0;
 	// Amphibians dry out (Drying.h): how dry it is (0 wet .. 1 dried out),
 	// and, fainted from it, how long it has lain dried out (saved)
 	float dryness = 0.0f;

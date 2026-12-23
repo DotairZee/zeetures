@@ -1971,9 +1971,9 @@ void SkeletalCreature::watchWaterLine(float before) {
 // draws vehicles): a swimmer moves a few px a tick
 bool SkeletalCreature::swimGlide(int& gx, int& gy) const {
 	gx = gy = 0;
-	if (!water.on || carriedby || invehicle || !smoothMovement())
+	if (!(water.on || air.on) || carriedby || invehicle || !smoothMovement())
 		return false;
-	const float dx = water.x - water.tickX, dy = water.y - water.tickY;
+	const float dx = air.on ? air.x - air.tickX : water.x - water.tickX, dy = air.on ? air.y - air.tickY : water.y - water.tickY; // (or in the air: Flying.cpp)
 	if (std::fabs(dx) > 64 || std::fabs(dy) > 64)
 		return false;
 	const float g = std::clamp(1.0f - drawnTickFraction(), 0.0f, 1.0f);

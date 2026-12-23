@@ -86,6 +86,13 @@ const std::vector<Def>& table() {
 		{"fish_out_of_water", LIFE, "Fish Out of Water", "An amphibian who dried out and fainted is wet again in time, and comes round.", "", false, NO, 1, 3},
 		// a fish's tail (MerNorns, by Wafuru and Lis Morris, and their
 		// crossbreeds: SkeletalCreature::landLegsTick; owner, 2026-12-17)
+		// (Flying.cpp, Flight.cpp)
+		{"first_flight", LIFE, "First Flight", "A creature takes to the air.", "", false, NO, 1, 1},
+		{"high_flier", LIFE, "High Flier", "A creature lands 400 pixels or more above where they took off.", "", false, NO, 1, 2},
+		{"air_mail", LIFE, "Air Mail", "A creature flies off carrying something.", "", false, NO, 1, 2},
+		{"every_which_way", LIFE, "Every Which Way", "See creatures fly all three ways: wingless, by the wings on their bodies, and by their winged arms.", "", false, NO, 3, 3},
+		{"born_to_fly", BREEDING, "Born to Fly", "A baby hatches who inherited flight.", "", false, NO, 1, 2},
+		{"two_ways_to_fly", BREEDING, "Two Ways to Fly", "A baby hatches with one kind of flight from their mother and another from their father.", "", false, NO, 1, 3},
 		{"sea_legs", LIFE, "Sea Legs", "A creature with a fish's tail walks out of the water and grows legs.", "", false, NO, 1, 2},
 		{"ebb_and_flow", LIFE, "Ebb and Flow", "A creature who grew legs on land goes back into the water and grows their tail again.", "", false, NO, 1, 3},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},

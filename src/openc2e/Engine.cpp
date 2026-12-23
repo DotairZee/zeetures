@@ -43,6 +43,8 @@
 #include "Blackboard.h"
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
+#include "creatures/BreedSlots.h"
+#include "creatures/Flight.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -2522,6 +2524,59 @@ static void runDirector() {
 						sk->skeletonInit();
 			}
 			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
+		} else if (cmd == "flight") { // "flight on|off": the Preferences box; "flight WHO": printed; "flight WHO STYLE": set, as by the Health Kit (none, wingless, body-wings, arm-wings); "flight WHO copies A B": their two copies; "flight WHO to X Y": sent there; "flight WHO skill F"; "flight WHO strength F"; "flight breed SPECIES SLOT STYLE": as by the Hatchery, those living too
+			std::string who, what;
+			l >> who >> what;
+			if (who == "on" || who == "off")
+				Flight::setOn(who == "on");
+			else if (who == "breed") {
+				std::string style;
+				int slot = 0;
+				l >> slot >> style;
+				const int s = Flight::styleFromKey(style), sp = atoi(what.c_str());
+				Flight::setBreedStyle(sp, slot, s);
+				fmt::print("* FLIGHT breed {} {}: {}; {} living set\n", sp, slot, Flight::styleName(s), s >= 0 ? Flight::giveToLiving(sp, slot, s) : 0);
+			} else if (auto a = creature(who).lock()) {
+				auto* sk = dynamic_cast<SkeletalCreature*>(a.get());
+				auto* oc = sk ? dynamic_cast<oldCreature*>(sk->getCreature()) : nullptr;
+				const std::string mon = oc && world.history ? world.history->findMoniker(oc->getGenome()) : std::string();
+				if (oc && Flight::styleFromKey(what) >= 0)
+					Flight::give(mon, (Flight::Style)Flight::styleFromKey(what), Flight::BY_HAND);
+				else if (oc && what == "copies") {
+					std::string x, y;
+					l >> x >> y;
+					Flight::Gene g = Flight::geneOf(mon);
+					const Flight::Look look = Flight::lookOf(*oc->getGenome());
+					g.copy = {Flight::Copy{(Flight::Style)std::max(0, Flight::styleFromKey(x)), look}, Flight::Copy{(Flight::Style)std::max(0, Flight::styleFromKey(y)), look}};
+					g.shown = g.copy[0].style == Flight::NONE ? 1 : 0;
+					g.source = Flight::BY_HAND;
+					Flight::setGene(mon, g);
+				} else if (oc && what == "to") {
+					if (l >> oc->mindFlyX >> oc->mindFlyY)
+						oc->mindFly = true;
+				} else if (oc && what == "look") { // "flight WHO look SPECIES SLOTNAME": every part of that breed
+					int sp = 0;
+					std::string slot;
+					if (l >> sp >> slot) {
+						for (auto& gp : oc->getGenome()->genes)
+							if (auto* g = dynamic_cast<creatureAppearanceGene*>(gp.get()))
+								setGeneBreed(g->species, g->variant, sp, breedSlotFromName(slot));
+						sk->skeletonInit();
+					}
+				} else if (oc && what == "skill")
+					l >> oc->flySkill;
+				else if (oc && what == "strength")
+					l >> oc->flyEnergy;
+				const char* why = "";
+				const bool can = sk && sk->canFly(&why);
+				fmt::print("* FLIGHT {}: {} skill {:.2f}, strength {:.2f}, {}\n", mon, Flight::describe(Flight::geneOf(mon)), oc ? oc->flySkill : 0.0f, oc ? oc->flyEnergy : 0.0f, can ? "can fly now" : why);
+				if (what == "perches") { // "flight WHO perches": the floors near enough to fly to
+					std::vector<FlightPerch> near;
+					sk->flightPerches(near);
+					for (auto& q : near)
+						fmt::print("* FLIGHT   room {} at {:.0f},{:.0f}, {:.0f} px\n", q.room, q.x, q.floor, q.distance);
+				}
+			}
 		} else if (cmd == "nurse") { // "nurse WHO": their nursing printed (Rich milk, store, nurser: Nursing.h); "nurse WHO store F": their store of milk set to F (0-1) of full; "nurse WHO hatched": as if WHO had just hatched (their mother's Oxytocin, once); "nurse BABY with NURSER [DX]": BABY put DX px (default 30) beside NURSER's middle on BABY's side, their feet level, and made hungry (Hunger 200); "nurse all": every creature in the world printed
 			std::string who, what, other;
 			l >> who;
@@ -4512,6 +4567,7 @@ bool Engine::initialSetup() {
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
+		Flight::reset();
 		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();
