@@ -699,7 +699,7 @@ void blow(Agent* creature, Agent* by) {
 		return;
 	if (take(creature, by))
 		says(by, bc, "you are one of us now");
-	if (bc->defendFor == GERM && bc->defendFrom == creature)
+	if (bc->defendFor == GERM && bc->defendFrom.lock().get() == creature)
 		bc->defendFrom.clear(), bc->defendUntil = 0; // (done with this one)
 }
 
