@@ -103,6 +103,7 @@ Zeetures can update itself, if it was installed with Zeetures-Setup.exe on Windo
 - **Installing automatically:** with "Install updates automatically" ticked in File > Preferences > Updates (it starts unticked), new versions are downloaded without asking and installed when you quit.
 - **Safety:** each download is checked against the release's own record of it, and thrown away if it does not match.
 - **Other copies:** the .zip and .tar.gz, or a copy built from the source, cannot update themselves. They are told about a new version, with a button to the download page.
+- **Not ready yet:** a new version is only offered once its download for your computer is there. If you look before that, Zeetures says it is on its way.
 
 The check asks GitHub, where Zeetures is published, and sends nothing about you or your worlds.
 
