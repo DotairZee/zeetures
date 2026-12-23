@@ -1,13 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1402 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1403 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 23 December 2026
-- [0.93.0](#version-0930): 8 commits, 22 December 2026 to 23 December 2026
+- [0.93.0](#version-0930): 10 commits, 22 December 2026 to 23 December 2026
 - [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
 - [0.91.0](#version-0910): 11 commits, 19 December 2026
 - [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
@@ -213,23 +212,24 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
+## Version 0.93.0
 
-Changes since the last version.
+Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they inherit, with a tick box to turn it off. And Borg Norns (Matthew Holmes, Kate Skinner, Timothy Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and Assimilation by a blow.
 
 ### 23 December 2026
+
+#### Windows and Mac builds: compare the hunted creature plainly
+
+[`f31dc106`](https://github.com/DotairZee/zeetures/commit/f31dc10656000b94e572f49948f20d46e772cdf9)
+
+Collective.cpp compared an AgentRef with a pointer, which GCC accepts and
+the Microsoft and Apple compilers find ambiguous. No change in play.
 
 #### Version 0.93.0
 
 [`a28be291`](https://github.com/DotairZee/zeetures/commit/a28be291256cb787f688acbce40059b52899434b)
 
 Flight, tints by the colour genes, and Borg Norns without a COB.
-
-## Version 0.93.0
-
-Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they inherit, with a tick box to turn it off. And Borg Norns (Matthew Holmes, Kate Skinner, Timothy Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and Assimilation by a blow.
-
-### 23 December 2026
 
 #### Merge flight: a heritable gene, three ways of flying, off by default
 
