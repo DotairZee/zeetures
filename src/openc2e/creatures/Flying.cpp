@@ -637,7 +637,7 @@ void SkeletalCreature::comeDown(const char* why) {
 			if (!found && world.map->roomAt(air.x + side * k * 20, air.y) && floorUnder(air.x + side * k * 20, air.y, size, room, floor))
 				found = true, at = air.x + side * k * 20;
 	if (s_watch)
-		fmt::print("* WATCH FLIGHT t{} unid {} comes down at {:.0f},{:.0f} ({})\n", world.tickcount, getUNID(), air.x, air.y, why);
+		fmt::print("* WATCH FLIGHT t{} unid {} comes down at {:.0f},{:.0f} ({}{})\n", world.tickcount, getUNID(), air.x, air.y, why, found ? fmt::format("; floor {:.0f} at {:.0f}", floor, at) : "; no floor under it");
 	if (!found) {
 		stopFlying(why, false);
 		return;
@@ -681,13 +681,17 @@ bool SkeletalCreature::flyTick() {
 		stopFlying(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : !creature->isAlive() ? "died" : "fainted", false);
 		return false;
 	}
+	// the water come up round it (an airlock filling): it swims
+	if (std::shared_ptr<Room> r = world.map->roomAt(air.x, air.y); r && r->type == 2) {
+		stopFlying("in the water", false);
+		return false;
+	}
 	air.tickX = air.x, air.tickY = air.y;
 	const unsigned int t = world.tickcount - air.since;
 	const bool glides = air.style == Flight::BODY_WINGS, beats = air.style == Flight::ARM_WINGS;
 	const FlightPhysics::Load load = FlightPhysics::load(air.style, (bool)carrying);
 	const FlightPhysics::Flier flier = FlightPhysics::flier(air.power, oc->flySkill, creature->getStage(), stagePace(creature->getStage()));
 	const float pace = FlightPhysics::pace(flier, oc->flyEnergy);
-	const float standY = air.goalY - air.stand;
 
 	if (air.phase == Air::CROUCHING) {
 		setFlyPose(CROUCH, air.east, 2);
@@ -717,7 +721,10 @@ bool SkeletalCreature::flyTick() {
 			return false;
 	}
 
-	// where to now, and how
+	// where to now, and how (worked out after coming down has chosen its
+	// floor: measured to the old one for a tick, a flier high over the new one
+	// never seemed to get nearer, gave up and dropped)
+	const float standY = air.goalY - air.stand;
 	float tx = air.x, ty = air.topY, speed = 0;
 	bool upright = true, hovering = false;
 	// (up: the way from here, at this height, not from the floor)
@@ -839,6 +846,8 @@ bool SkeletalCreature::flyTick() {
 				air.topY = air.y, air.phase = Air::TRAVELLING;
 		} else if (!air.replanned && flightWay(air.goalX, air.goalY - 10, way))
 			air.replanned = true, air.points = way.points, air.at = 0;
+		else if (air.tired) // (coming down already, and no way there either)
+			stopFlying("no way on", false);
 		else
 			comeDown("no way on");
 		if (!air.on)

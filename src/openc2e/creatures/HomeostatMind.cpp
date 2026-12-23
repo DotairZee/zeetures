@@ -1909,7 +1909,7 @@ class HomeostatMind : public CreatureMind {
 		// hunger, water, or a place or need that has just woken it keep it
 		// from dropping off where it stands, as they keep it from choosing
 		// sleep (it dropped off and was woken again every second or so)
-		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || bedtimeHungry(d) || (p.inWater && !p.breathesWater) || dryingAwake(p);
+		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || bedtimeHungry(d) || (p.inWater && !p.breathesWater) || dryingAwake(p) || p.flying; // (and not on the wing: it lands first)
 
 		// Dropped off where it stood: a very sleepy body's own reflex (event
 		// 69, which interrupts whatever it was doing). It is a sleep like any
@@ -5934,7 +5934,7 @@ class HomeostatMind : public CreatureMind {
 			return;
 		const float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[THIRST]});
 		const float fun = prm.flyFun * (0.3f + d[BORED]) * std::clamp(1.0f + 0.4f * appliedTemperament[1], 0.4f, 1.8f) * (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f)) *
-						  std::clamp(1.0f - d[TIRED], 0.0f, 1.0f);
+						  std::clamp(1.0f - std::max(d[TIRED], d[SLEEPY]), 0.0f, 1.0f);
 		const FlightPerch* best = nullptr;
 		const FlightPerch* far = nullptr;
 		float bestNew = 0;

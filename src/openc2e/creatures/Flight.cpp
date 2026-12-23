@@ -11,6 +11,7 @@
 #include "CreatureAgent.h"
 #include "CreatureSpeech.h" // readPlayerSetting
 #include "Engine.h"
+#include "SkeletalCreature.h"
 #include "World.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
@@ -18,6 +19,7 @@
 #include "common/devenv.h"
 
 #include <algorithm>
+#include <ctime>
 #include <fmt/format.h>
 #include <map>
 #include <random>
@@ -308,7 +310,58 @@ std::string describe(const Gene& gene) {
 // with no flight gene on record, of a breed with a setting, is given it. Those
 // already here when the world loaded, or when the setting was made, are not
 // (the Hatchery asks about them).
+// developer aid: OPENC2E_FLIGHT_CENSUS=N prints, every N ticks, how the
+// world and its fliers do: processor time a tick, those living and how many
+// are fliers, in the air (and the longest any has been), flights since it
+// started, skill and strength, and the means of their drives, to compare a
+// world with flight to the same one without.
+static void census(int every) {
+	static std::map<unsigned int, unsigned int> since; // in the air from this tick, by unid
+	static std::map<unsigned int, std::pair<unsigned int, unsigned int>> flown; // flights at first and now, by unid
+	static std::clock_t before = std::clock();
+	static unsigned int longest = 0, airTicks = 0, creatureTicks = 0;
+	const bool report = world.tickcount % every == 0;
+	int living = 0, fliers = 0, aloft = 0, asleep = 0, stuck = 0, styles[STYLE_COUNT] = {};
+	float skill = 0, strength = 0, drives[17] = {};
+	for (Agent* a : world.creaturesNow()) {
+		auto* sk = dynamic_cast<SkeletalCreature*>(a);
+		oldCreature* c = sk ? creatureOf(a) : nullptr;
+		if (!c || !c->isAlive())
+			continue;
+		living++, creatureTicks++;
+		const unsigned int id = a->getUNID();
+		if (sk->flying()) {
+			const unsigned int from = since.emplace(id, world.tickcount).first->second, up = world.tickcount - from;
+			aloft++, airTicks++, longest = std::max(longest, up), stuck += up > 1500;
+		} else
+			since.erase(id);
+		flown.emplace(id, std::make_pair(c->flights, c->flights)).first->second.second = c->flights;
+		if (!report)
+			continue;
+		asleep += c->isAsleep();
+		if (const int s = geneOf(a).style(); s != NONE)
+			fliers++, styles[s]++, skill += c->flySkill, strength += c->flyEnergy;
+		for (int d = 0; d < 17; d++)
+			drives[d] += c->getDrive(d);
+	}
+	if (!report)
+		return;
+	unsigned int flights = 0, flew = 0;
+	for (auto& [id, f] : flown)
+		flights += f.second - f.first, flew += f.second > f.first;
+	std::string means;
+	for (float d : drives)
+		means += fmt::format(" {:.0f}", d / std::max(1, living));
+	const std::clock_t now = std::clock();
+	fmt::print("* FLIGHT CENSUS t{} cpu {:.2f} ms/tick; living {} asleep {} fliers {} ({}/{}/{}); aloft {} ({:.2f}% of the time), longest {}, stuck {}; flights {} by {}; skill {:.2f} strength {:.2f}; drives{}\n", world.tickcount,
+		1000.0 * (now - before) / CLOCKS_PER_SEC / every, living, asleep, fliers, styles[1], styles[2], styles[3], aloft, 100.0f * airTicks / std::max(1u, creatureTicks), longest, stuck, flights, flew,
+		skill / std::max(1, fliers), strength / std::max(1, fliers), means);
+	before = now, longest = airTicks = creatureTicks = 0;
+}
+
 void tick() {
+	if (static const int every = devenv("OPENC2E_FLIGHT_CENSUS") ? std::max(1, atoi(devenv("OPENC2E_FLIGHT_CENSUS"))) : 0; every && engine.version == 2)
+		census(every);
 	if (engine.version != 2 || !world.history || world.tickcount % 10 != 0)
 		return;
 	for (auto& a : world.agents) {

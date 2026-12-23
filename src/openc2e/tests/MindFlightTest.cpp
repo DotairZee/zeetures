@@ -208,3 +208,15 @@ TEST(MindFlight, TheyPractiseWhereTheyAre) {
 }
 
 /* vim: set noet: */
+
+TEST(MindFlight, DoesNotDropOffOnTheWing) {
+	Ledge l;
+	l.hungry = 60; // (too hungry, it stays awake anyway)
+	l.step();
+	EXPECT_FALSE(l.step().resistSleep);
+	l.flying = true;
+	EXPECT_TRUE(l.step().resistSleep);
+	l.flying = false; // (landed: it may)
+	l.step();
+	EXPECT_FALSE(l.step().resistSleep);
+}

@@ -2524,12 +2524,26 @@ static void runDirector() {
 						sk->skeletonInit();
 			}
 			fmt::print("* HEREDITY {}: {}\n", mon, Heredity::describe(mon));
-		} else if (cmd == "flight") { // "flight on|off": the Preferences box; "flight WHO": printed; "flight WHO STYLE": set, as by the Health Kit (none, wingless, body-wings, arm-wings); "flight WHO copies A B": their two copies; "flight WHO to X Y": sent there; "flight WHO skill F"; "flight WHO strength F"; "flight breed SPECIES SLOT STYLE": as by the Hatchery, those living too
+		} else if (cmd == "flight") { // "flight on|off": the Preferences box; "flight WHO": printed; "flight WHO STYLE": set, as by the Health Kit (none, wingless, body-wings, arm-wings); "flight WHO copies A B": their two copies; "flight WHO to X Y": sent there; "flight WHO skill F"; "flight WHO strength F"; "flight breed SPECIES SLOT STYLE": as by the Hatchery, those living too; "flight all STYLE|mixed [SKILL]": everyone
 			std::string who, what;
 			l >> who >> what;
 			if (who == "on" || who == "off")
 				Flight::setOn(who == "on");
-			else if (who == "breed") {
+			else if (who == "all") { // "flight all STYLE|mixed [SKILL]": every creature in the world, one of the three in turn if mixed
+				float skill = -1;
+				l >> skill;
+				int n = 0;
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow()))
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a))
+						if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->getGenome() && world.history) {
+							const int s = what == "mixed" ? 1 + n % 3 : std::max(0, Flight::styleFromKey(what));
+							Flight::give(world.history->findMoniker(oc->getGenome()), (Flight::Style)s, Flight::BY_HAND);
+							if (skill >= 0)
+								oc->flySkill = skill;
+							n++;
+						}
+				fmt::print("* FLIGHT all: {} set\n", n);
+			} else if (who == "breed") {
 				std::string style;
 				int slot = 0;
 				l >> slot >> style;
