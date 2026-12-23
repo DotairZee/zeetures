@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1394 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1402 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 22 December 2026
+- [Unreleased](#unreleased): 1 commits, 23 December 2026
+- [0.93.0](#version-0930): 8 commits, 22 December 2026 to 23 December 2026
 - [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
 - [0.91.0](#version-0910): 11 commits, 19 December 2026
 - [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
@@ -216,7 +217,194 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 Changes since the last version.
 
+### 23 December 2026
+
+#### Version 0.93.0
+
+[`a28be291`](https://github.com/DotairZee/zeetures/commit/a28be291256cb787f688acbce40059b52899434b)
+
+Flight, tints by the colour genes, and Borg Norns without a COB.
+
+## Version 0.93.0
+
+Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they inherit, with a tick box to turn it off. And Borg Norns (Matthew Holmes, Kate Skinner, Timothy Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and Assimilation by a blow.
+
+### 23 December 2026
+
+#### Merge flight: a heritable gene, three ways of flying, off by default
+
+[`ae1ebe7b`](https://github.com/DotairZee/zeetures/commit/ae1ebe7b5086ea4419ffd4acd1062e164876c849)
+
+Brings in the flight branch, and keeps the collective's beams out of the air:
+nobody beams while flying, or to somebody who is.
+
+The README and the tips of the day tell of flight, with credit for the badge
+silhouettes: the Winged Emerald by Alien, and the Duck Norns by Tafgana with
+Alien and Rhanee.
+
+#### Borg Norns live by their genes, with no COB; tints can be turned off
+
+[`0929d7ac`](https://github.com/DotairZee/zeetures/commit/0929d7ac5e1e8dbfa92bd5895baac08299402463)
+
+A creature whose own genes make the collective's ID (chemical 81) and
+nanoprobes (83) is one of the collective, however it came: hatched, imported,
+bred, or turned. No Borg file ships or is fetched: the breed (genetics Matthew
+Holmes, sprites Kate Skinner, body data Timothy Judge; COBs Bill Murray and
+Jeff Croops) is the player's own to import, and the rules are our own, read
+from the genes (creatures/Collective.h).
+
+- One hive the world wide: what one learns, all learn. They do not hurt each
+  other, and are seldom lonely.
+- A blow from one assimilates: a part every few minutes, then the genes. The
+  collective's chemistry is grafted into the victim's genome and set working
+  in the living body, so its young may be born to it. Undone in the Cryolab,
+  every gene goes back, and it cannot be taken again. Norns by default;
+  grendels and ettins by Preferences &gt; World, once a world has met them.
+- Each blow from one attacker hurts any of them half as much as the last;
+  forgotten after a game day. One attacker in five is turned for it.
+- They mend themselves, go after somebody now and then, and beam to them.
+- The link is lost to lightning, or seldom by itself: hurt and lonely until
+  another stands close; after a game day, their own person.
+- Their genes turn their own ID and chemical 67 into pain without end, and
+  give most chemicals half-lives that never end; their COB dosed that away.
+  Here 67 does not build up in them, and pain, fear, and loneliness pass.
+
+The Cryolab's Assimilation can spread by a blow, and a new recipe, Shield,
+gives any creature the collective's way with an attacker. Four secret
+achievements. The Health Kit names the linked, the cut off, the free, and
+those who carry only some of the genes. The pack's own assimilation,
+controller, and removal COBs are left out of the Agent Injector.
+
+For old add-ons: C1 and C2 scripts that name a variable where a command
+should be ("velx -2") are read as a forgotten SETV instead of being refused
+(the Borg Probe), DDE: PUTB is accepted, and DEAD asked of something that is
+not a creature answers 0.
+
+Tests for the genes, the graft and its undoing, the rule's words, and the
+forgotten SETV; tried live with both packs, over a save and a reload.
+
+Tints: File &gt; Preferences &gt; Creatures has "Creatures are tinted by their colour
+genes", on by default. Unticked, every creature is drawn in their breed's own
+colours; the genes are inherited all the same, and the Health Kit's Body tab
+still says what they would show, with a note that tints are off. The help's
+account of tints no longer says what the original game drew. The tint
+achievements wait while tints are off.
+
+#### Flight: fixes from a long run with a hundred fliers
+
+[`d74e40e6`](https://github.com/DotairZee/zeetures/commit/d74e40e6479cc81927a812e4c4e069055274815f)
+
+A crowded world (101 creatures) run with everyone able to fly, beside the
+same world with nobody able to, turned up these:
+
+- Coming down from high over its floor (asleep, worn out, or in a storm), a
+  flier could give up after 26 ticks and drop the rest of the way, and be
+  hurt. Its height to go was worked out before its new landing was chosen, so
+  for one tick it was measured to the old one, and it never seemed to get
+  nearer after that.
+- A flier in the seabed airlock when it filled hung in the "air" of a room now
+  full of water, trying to come down over and over until it tired. It now
+  swims as soon as the water is round it.
+- A flier coming down with no way to its landing no longer tries the same way
+  down again and again: it lets go.
+- About one flight in six ended with the flier dropping off to sleep on the
+  wing. A very sleepy creature now lands first, and is less inclined to fly
+  for fun when sleepy, as it already was when tired.
+
+Developer aids: OPENC2E_FLIGHT_CENSUS=N prints, every N ticks, the processor
+time a tick, the fliers (how many, in the air, how long, how skilled), and the
+mean of every drive; the director's "flight all STYLE|mixed \[SKILL\]" makes
+everyone a flier. A test covers sleep on the wing.
+
+#### Flight badges: silhouettes of norns in flight, on the nests
+
+[`9b714ab0`](https://github.com/DotairZee/zeetures/commit/9b714ab05e824b795914218dfebe58f8c6298048)
+
+The badges that show how a breed or creature flies are now three pictures
+the owner chose, the same three everywhere: a norn in cream flying level
+on red (wingless), hanging from its wings on blue (wings on the body), and
+level with its wings swept down on green (wings for arms). They replace the
+stand-in figures drawn from lines.
+
+- On the Hatchery's shelf the badge is smaller (18 pixels, was 22) and sits
+  on the front of the nest, clear of the egg.
+- The same pictures are on the egg's card, in the flight list, and in the
+  Health Kit. Each is reduced once for every size it is shown at, in the
+  screen's own pixels, so it stays sharp.
+- Help says the nests wear the badge.
+
+The wings in the pictures are those of the Winged Emerald by Alien and of
+the Duck Norns by Tafgana with Alien and Rhanee.
+
+#### Creatures tinted by their pigment genes; the Body tab says how
+
+[`e4688d9e`](https://github.com/DotairZee/zeetures/commit/e4688d9e7319d784b688ba5096c7f42561d9955a)
+
+Creatures 2 creatures carry pigment genes (red, green, and blue) and
+pigment bleed genes, always inherited, crossed, and mutated, but nothing
+drew them: the engine tinted only Creatures 3's. Now they show
+(creatures/Pigment.h). The tint is measured from the amounts the game's
+own norns, grendels, and ettins carry, so creatures with the stock genes
+look just as before, and what shows is what a creature inherited that is
+different; a breed pack's genome left at neutral has none. The shift is
+greatest in the middle tones, so shading and whites stay
+(ImageUtils::Pigment).
+
+- Health Kit, Body: a Tint line under Colour, with a fur colour before and
+  after, the parents' tints, and the genes' amounts in the tooltip.
+- Creature's View: the eye takes the same tint as the head in the world.
+- Achievements: A Shade of Their Own, Where Did That Come From?
+- Help: "Their colours", the Health Kit's Body tab, and a tip.
+
 ### 22 December 2026
+
+#### Flight grows with age, as swimming does: babies flutter, and each life stage flies higher and longer
+
+[`481330a4`](https://github.com/DotairZee/zeetures/commit/481330a45d9102ecdb7b090c9195d1af61e6add9)
+
+- Babies are no longer grounded. With two copies of the gene they flutter: a
+  low hop and a little way along (with one copy they cannot leave the ground).
+- How high they can climb and how long they stay up rise with each life stage
+  until they are adults, and fall again when they are old and senile, who keep
+  their skill. Pace by life stage and faster learning when young are the ones
+  swimming uses.
+- How high they can climb grows with practice too, as a swimmer's reach does.
+- Babies and beginners practise where they are, a little way along their own
+  floor, for its own sake; flying for fun is a little more tempting.
+- The Health Kit says how they are getting on: they flutter, flap about, fly,
+  or fly strongly. Help explains it.
+
+#### Add flight: a heritable gene, three ways of flying, and creatures who choose when to fly
+
+[`0ef871b3`](https://github.com/DotairZee/zeetures/commit/0ef871b3abd87d56d90ef67e8790423b95a662e2)
+
+Creatures can fly when the player says so. Off until File &gt; Preferences &gt;
+World &gt; "Creatures can fly" is ticked; nobody has it by chance.
+
+- Three ways of flying, body poses only (no wing pictures are made or moved
+  apart from a breed's own, so creatures without wings can fly): wingless
+  (rise and hover upright, then level, arms ahead), wings on the body (hung
+  from the wings, climbing and gliding), and wings for arms (beating them,
+  one quick pose between the ends of a stroke).
+- The gene (Flight.h): two copies, one from each parent. One makes a weak
+  flier, two a strong one. Each copy remembers the look that goes with it, and
+  a baby's genome is given the look of the copy that shows, so young fly the
+  way they look. A flier carrying two kinds shows one and can pass on either.
+- Chosen from the same list everywhere: one creature in the Health Kit, or a
+  whole breed in the Hatchery (its egg's card or the Breeds page), which asks
+  whether to include those already living. A breed's eggs wear a badge.
+- Flying (Flying.cpp, FlightPhysics.h): take-off, a route through open
+  doorways, landing, tiredness, practice, learning by watching, wind, and
+  storms. Fliers can carry things: with wings on the body they fly slower,
+  and with wings for arms, which leaves one wing to fly with, slower still.
+- The mind weighs flying against walking at each choice: it flies for what it
+  cannot reach on foot, heights, long ways round, fun, and getting away, and
+  walks what is near. Flights are learned in a list of their own and never go
+  into the walking map.
+- Turned off, those in the air land, and one who had flown somewhere goes
+  back to where they set off. Genes, skill, and flights known are saved.
+- Smooth drawing between poses and ticks, a Flying topic in Help, six
+  achievements, a "flight" director cue, OPENC2E_WATCH_FLIGHT, and tests.
 
 #### Version 0.92.0
 
