@@ -886,7 +886,7 @@ VERSIONS = [
      "under water, all from Caitlin's notes; and the Volcano Garden added beside the Flood Volcano or "
      "alone, with the right hatches, vents, bushes and lake, and removed cleanly. Moving Zeetures' "
      "folder on Windows no longer takes other games' folders out of My Games (found by Bunni)."),
-    ("0.93.0", "ae1ebe7b",
+    ("0.93.0", "f31dc106",
      "Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on "
      "the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and "
      "the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they "
