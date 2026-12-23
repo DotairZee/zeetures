@@ -894,6 +894,9 @@ VERSIONS = [
      "Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked "
      "minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and "
      "Assimilation by a blow."),
+    ("0.93.1", "7c28a519",
+     "A new version is offered only once its download for your computer is there. Before, a release "
+     "still missing it told installed copies that they could not update themselves."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
