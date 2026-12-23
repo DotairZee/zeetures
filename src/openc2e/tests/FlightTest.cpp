@@ -5,6 +5,7 @@
 #include "creatures/FlightPhysics.h"
 #include "fileformats/genomeFile.h"
 
+#include <functional>
 #include <gtest/gtest.h>
 #include <memory>
 #include <random>

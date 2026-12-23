@@ -2591,9 +2591,9 @@ static void runDirector() {
 				const bool can = sk && sk->canFly(&why);
 				fmt::print("* FLIGHT {}: {} skill {:.2f}, strength {:.2f}, {}\n", mon, Flight::describe(Flight::geneOf(mon)), oc ? oc->flySkill : 0.0f, oc ? oc->flyEnergy : 0.0f, can ? "can fly now" : why);
 				if (what == "perches") { // "flight WHO perches": the floors near enough to fly to
-					std::vector<FlightPerch> near;
-					sk->flightPerches(near);
-					for (auto& q : near)
+					std::vector<FlightPerch> perches;
+					sk->flightPerches(perches);
+					for (auto& q : perches)
 						fmt::print("* FLIGHT   room {} at {:.0f},{:.0f}, {:.0f} px\n", q.room, q.x, q.floor, q.distance);
 				}
 			}

@@ -5936,7 +5936,7 @@ class HomeostatMind : public CreatureMind {
 		const float fun = prm.flyFun * (0.3f + d[BORED]) * std::clamp(1.0f + 0.4f * appliedTemperament[1], 0.4f, 1.8f) * (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f)) *
 						  std::clamp(1.0f - std::max(d[TIRED], d[SLEEPY]), 0.0f, 1.0f);
 		const FlightPerch* best = nullptr;
-		const FlightPerch* far = nullptr;
+		const FlightPerch* farthest = nullptr;
 		float bestNew = 0;
 		for (auto& q : p.perches) {
 			auto r = rooms.find(q.room);
@@ -5945,17 +5945,17 @@ class HomeostatMind : public CreatureMind {
 			const float worth = nov / (1.0f + q.distance / 1500.0f);
 			if (worth > bestNew)
 				bestNew = worth, best = &q;
-			if (!q.practice && (!far || q.distance > far->distance))
-				far = &q;
+			if (!q.practice && (!farthest || q.distance > farthest->distance))
+				farthest = &q;
 		}
 		// (the young practise for its own sake, bored or not)
 		const float want = fun * bestNew * (best && best->practice ? 1.0f + prm.flyPractice / prm.flyFun : 1.0f);
 		if (best && want >= prm.seekMinWant)
 			addFlight(p, want, best->x, best->floor - 40.0f, best->practice ? "practice" : "fun", out, false, best->practice);
-		if (far && d[FEAR] > 0.35f) {
+		if (farthest && d[FEAR] > 0.35f) {
 			Expectation away;
 			away.delta[FEAR] = -prm.flyFlee * d[FEAR];
-			addFlight(p, predictedRelief(d, D, away), far->x, far->floor - 40.0f, "flee", out);
+			addFlight(p, predictedRelief(d, D, away), farthest->x, farthest->floor - 40.0f, "flee", out);
 		}
 	}
 	// Every tick: a flight begun, and one landed; those it saw. Kept apart

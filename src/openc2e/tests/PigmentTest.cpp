@@ -5,6 +5,7 @@
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
 
+#include <cstdlib>
 #include <cstring>
 #include <gtest/gtest.h>
 
