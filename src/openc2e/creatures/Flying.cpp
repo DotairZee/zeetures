@@ -324,9 +324,10 @@ bool SkeletalCreature::flightWay(float gx, float gy, FlightWay& way) const {
 	way.up = f.up[g] + std::max(0.0f, f.py[g] - ey);
 	const Flight::Gene gene = Flight::geneOf(const_cast<SkeletalCreature*>(this));
 	const float down = std::max(0.0f, ey - my + way.up);
-	way.effort = FlightPhysics::effort(way.up + 40, std::max(0.0f, way.length - way.up), down, gene.style() == Flight::BODY_WINGS, gene.power(), oc->flySkill,
+	const FlightPhysics::Flier flier = FlightPhysics::flier(gene.power(), oc->flySkill, creature->getStage(), stagePace(creature->getStage()));
+	way.effort = FlightPhysics::effort(way.up + 40 * FlightPhysics::hop(flier), std::max(0.0f, way.length - way.up), down, gene.style() == Flight::BODY_WINGS, flier,
 		FlightPhysics::load(gene.style(), (bool)carrying));
-	return way.up <= FlightPhysics::mostRise(gene.power());
+	return way.up <= FlightPhysics::mostRise(flier);
 }
 
 // Whether it could set off now (why not, for the watch and the kits).
@@ -343,8 +344,8 @@ bool SkeletalCreature::canFly(const char** why) const {
 		return no("flight is off in Preferences");
 	if (!oc || Flight::geneOf(const_cast<SkeletalCreature*>(this)).style() == Flight::NONE)
 		return no("no flight in their genes");
-	if (creature->getStage() < child)
-		return no("too young");
+	if (creature->getStage() < child && Flight::geneOf(const_cast<SkeletalCreature*>(this)).power() < 1)
+		return no("too young"); // (a baby with one copy: not strong enough to leave the ground)
 	if (!creature->isAlive() || creature->isAsleep() || oc->isUnconscious() || creature->isZombie())
 		return no("not awake");
 	if (carriedby || invehicle || heldByScript() || paused)
@@ -465,7 +466,8 @@ bool SkeletalCreature::takeOff(float gx, float gy, const char* why, bool homewar
 	std::shared_ptr<Room> here = world.map->roomAt(mx, my);
 	const float top = here ? ceilingAt(*here, mx) + HEAD_ROOM : my;
 	float rise = glides ? 50 + 0.3f * across : 45 + 0.08f * across;
-	rise = std::min(rise, (glides ? 220.0f : 110.0f) * (air.power >= 1 ? 1.0f : 0.6f));
+	const FlightPhysics::Flier flier = FlightPhysics::flier(air.power, oc->flySkill, creature->getStage(), stagePace(creature->getStage()));
+	rise = std::min(rise, (glides ? 220.0f : 110.0f) * (air.power >= 1 ? 1.0f : 0.6f)) * FlightPhysics::hop(flier);
 	air.topY = std::min(my - 8, std::max(top, std::min(my - rise, firstY)));
 	air.phase = Air::CROUCHING;
 	air.best = 1e9f;
@@ -604,6 +606,19 @@ void SkeletalCreature::flightPerches(std::vector<FlightPerch>& out) const {
 			continue; // (here)
 		all.push_back({(int)room->id, at, floor, f.dist[i]});
 	}
+	// a baby, or a beginner, practises where it is: a little way along its own floor
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	if (oc && (creature->getStage() < child || oc->flySkill < 0.3f)) {
+		const float feet = y + const_cast<SkeletalCreature*>(this)->getHeight();
+		const float side = (world.tickcount / 100 + getUNID()) % 2 ? 1.0f : -1.0f;
+		std::shared_ptr<Room> room;
+		float floor;
+		for (float way : {side, -side})
+			if (const float at = mx + way * (creature->getStage() < child ? 70.0f : 130.0f); floorUnder(at, my, size, room, floor) && std::fabs(floor - feet) < 30) {
+				out.push_back({(int)room->id, at, floor, std::fabs(at - mx), true});
+				break;
+			}
+	}
 	std::sort(all.begin(), all.end(), [](const FlightPerch& a, const FlightPerch& b) { return a.distance < b.distance; });
 	for (size_t i = 0; i < all.size(); i++)
 		if (i < 3 || (i * 7 + world.tickcount / 100 + getUNID()) % 5 == 0)
@@ -670,7 +685,8 @@ bool SkeletalCreature::flyTick() {
 	const unsigned int t = world.tickcount - air.since;
 	const bool glides = air.style == Flight::BODY_WINGS, beats = air.style == Flight::ARM_WINGS;
 	const FlightPhysics::Load load = FlightPhysics::load(air.style, (bool)carrying);
-	const float pace = FlightPhysics::pace(air.power, oc->flySkill, oc->flyEnergy) * stagePace(creature->getStage());
+	const FlightPhysics::Flier flier = FlightPhysics::flier(air.power, oc->flySkill, creature->getStage(), stagePace(creature->getStage()));
+	const float pace = FlightPhysics::pace(flier, oc->flyEnergy);
 	const float standY = air.goalY - air.stand;
 
 	if (air.phase == Air::CROUCHING) {
@@ -800,7 +816,7 @@ bool SkeletalCreature::flyTick() {
 	// its strength, and what it feels like: tiring, and fun
 	const float cost = (gliding ? FlightPhysics::GLIDE_COST : hovering ? FlightPhysics::HOVER_COST : upright && dy > 0 ? (glides ? FlightPhysics::GLIDE_COST : FlightPhysics::HOVER_COST)
 																						   : climbing ? FlightPhysics::CLIMB_COST : 1.0f) * load.cost;
-	oc->flyEnergy = std::max(0.0f, oc->flyEnergy - cost / FlightPhysics::ticksAloft(air.power, oc->flySkill));
+	oc->flyEnergy = std::max(0.0f, oc->flyEnergy - cost / FlightPhysics::ticksAloft(flier));
 	if (t % 10 == 0) {
 		if (cost >= 1.0f || t % 20 == 0)
 			oc->addChemical(6, 1); // (Tiredness)

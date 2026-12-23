@@ -784,7 +784,8 @@ struct Params {
 	// somewhere near, when bored; flyFlee: up and away from what frightens
 	// it. A flight that came to nothing is not tried again for flyRetry.
 	float flyCost = 0.03f, flyNear = 600.0f, flyEffortPx = 900.0f;
-	float flyFun = 0.035f, flyFlee = 0.5f;
+	float flyFun = 0.05f, flyFlee = 0.5f;
+	float flyPractice = 0.12f; // added to the fun of it for a baby's or beginner's flutter
 	unsigned int flyRetry = 400;
 	size_t flightLinkMax = 40;
 	float searchShare = 0.6f; // searching: this share of the escape's worth
@@ -5906,17 +5907,17 @@ class HomeostatMind : public CreatureMind {
 	// A trip flown instead of walked: to another floor, or far along this
 	// one. Beside the walk or lift there, if there is one: the choice is
 	// between them.
-	bool addFlight(const MindPerception& p, float want, float x, float y, const std::string& why, std::vector<Candidate>& out, bool food = false) {
+	bool addFlight(const MindPerception& p, float want, float x, float y, const std::string& why, std::vector<Candidate>& out, bool food = false, bool practice = false) {
 		FlightOffer o;
 		if (want < prm.seekMinWant || !p.canFly)
 			return false;
 		const float dx = std::fabs(dxTo(p, x));
-		if (nearOnFoot(p, x, y))
+		if (!practice && nearOnFoot(p, x, y))
 			return false;
 		if (!flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
 			return false;
 		Candidate c{-1, 0, dx, want, 0, 0};
-		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort;
+		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort * (practice ? 0.3f : 1.0f); // (being tired out is part of practice)
 		if (c.score <= 0.0f)
 			return false;
 		c.chain = true;
@@ -5939,15 +5940,18 @@ class HomeostatMind : public CreatureMind {
 		float bestNew = 0;
 		for (auto& q : p.perches) {
 			auto r = rooms.find(q.room);
-			const float nov = r == rooms.end() ? 1.0f : 0.3f + 0.7f * roomNovelty(r->second, p.tick);
+			// (a baby's or beginner's practice is as good as somewhere new)
+			const float nov = r == rooms.end() || q.practice ? 1.0f : 0.3f + 0.7f * roomNovelty(r->second, p.tick);
 			const float worth = nov / (1.0f + q.distance / 1500.0f);
 			if (worth > bestNew)
 				bestNew = worth, best = &q;
-			if (!far || q.distance > far->distance)
+			if (!q.practice && (!far || q.distance > far->distance))
 				far = &q;
 		}
-		if (best && fun * bestNew >= prm.seekMinWant)
-			addFlight(p, fun * bestNew, best->x, best->floor - 40.0f, "fun", out);
+		// (the young practise for its own sake, bored or not)
+		const float want = fun * bestNew * (best && best->practice ? 1.0f + prm.flyPractice / prm.flyFun : 1.0f);
+		if (best && want >= prm.seekMinWant)
+			addFlight(p, want, best->x, best->floor - 40.0f, best->practice ? "practice" : "fun", out, false, best->practice);
 		if (far && d[FEAR] > 0.35f) {
 			Expectation away;
 			away.delta[FEAR] = -prm.flyFlee * d[FEAR];

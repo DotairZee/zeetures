@@ -1153,9 +1153,10 @@ Flight is a gene. A creature has two copies, one from each parent. **Two copies*
 
 ### When they fly and when they walk
 
-Each time a creature chooses what to do, they weigh flying against walking. Flying is tiring, so they walk to whatever is close by on their own floor, and fly for what they cannot reach on foot, for heights, and for long ways round. They also fly when bored, for the fun of it, and to get away from something frightening. They stay on the ground when tired, in a storm, in the water, or as a baby, and where no open way through is wide enough. Going up takes the most out of them, and gliding the least.
+Each time a creature chooses what to do, they weigh flying against walking. Flying is tiring, so they walk to whatever is close by on their own floor, and fly for what they cannot reach on foot, for heights, and for long ways round. They also fly when bored, for the fun of it, and to get away from something frightening. They stay on the ground when tired, in a storm, or in the water, and where no open way through is wide enough. Going up takes the most out of them, and gliding the least.
 
-- **Practice:** beginners waver and tire quickly. They improve by flying, and by watching others who can fly.
+- **Growing up:** babies can only flutter, a little way up and along (and not at all with one copy of the gene). Children make short, low flights, and each stage of life after that takes them higher and keeps them up longer, until they are adults. Old creatures fly lower, slower, and for less time, but keep their skill.
+- **Practice:** beginners waver, tire quickly, and cannot climb far. They improve by flying, and by watching others who can fly, and the young learn fastest. The Health Kit says how they are getting on: they flutter, flap about, fly, or fly strongly.
 - **Carrying things:** they can. With no wings, their arms are free, and they are not slowed. Wings on the body are weighed down, and those with wings for arms hold it with one and fly with the other, which is slowest of all.
 - **Finding their way:** they remember their flights apart from the ways they walk, so none of them mistakes a flight for a path.
 - **Turning flight off:** those in the air land, and one who had flown somewhere goes back to where they set off. Their genes are kept.

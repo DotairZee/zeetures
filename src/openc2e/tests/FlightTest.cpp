@@ -161,11 +161,40 @@ TEST(FlightPhysics, AStrokeKeepsItsAveragePace) {
 }
 
 TEST(FlightPhysics, AWeakFlierTiresSoonerAndPaysMore) {
-	EXPECT_LT(FlightPhysics::ticksAloft(0.5f, 0.5f), 0.5f * FlightPhysics::ticksAloft(1, 0.5f));
-	EXPECT_LT(FlightPhysics::mostRise(0.5f), FlightPhysics::mostRise(1));
+	const auto weak = FlightPhysics::flier(0.5f, 0.5f, 4, 1), strong = FlightPhysics::flier(1, 0.5f, 4, 1);
+	EXPECT_LT(FlightPhysics::ticksAloft(weak), 0.5f * FlightPhysics::ticksAloft(strong));
+	EXPECT_LT(FlightPhysics::mostRise(weak), FlightPhysics::mostRise(strong));
 	const auto l = FlightPhysics::load(WINGLESS, false);
-	EXPECT_GT(FlightPhysics::effort(100, 400, 0, false, 0.5f, 0.5f, l), 2 * FlightPhysics::effort(100, 400, 0, false, 1, 0.5f, l));
-	EXPECT_LT(FlightPhysics::effort(0, 0, 400, true, 1, 0.5f, l), FlightPhysics::effort(400, 0, 0, true, 1, 0.5f, l));
+	EXPECT_GT(FlightPhysics::effort(100, 400, 0, false, weak, l), 2 * FlightPhysics::effort(100, 400, 0, false, strong, l));
+	EXPECT_LT(FlightPhysics::effort(0, 0, 400, true, strong, l), FlightPhysics::effort(400, 0, 0, true, strong, l));
+}
+
+// higher and longer from baby to adult, and less again when old
+TEST(FlightPhysics, TheyGrowIntoItAndOutOfIt) {
+	auto at = [](int stage, float skill) { return FlightPhysics::flier(1, skill, stage, 1); };
+	for (int s = 1; s <= 4; s++) {
+		EXPECT_GT(FlightPhysics::mostRise(at(s, 0.5f)), FlightPhysics::mostRise(at(s - 1, 0.5f))) << s;
+		EXPECT_GT(FlightPhysics::ticksAloft(at(s, 0.5f)), FlightPhysics::ticksAloft(at(s - 1, 0.5f))) << s;
+	}
+	for (int s = 5; s <= 6; s++) {
+		EXPECT_LT(FlightPhysics::mostRise(at(s, 0.5f)), FlightPhysics::mostRise(at(s - 1, 0.5f))) << s;
+		EXPECT_LT(FlightPhysics::ticksAloft(at(s, 0.5f)), FlightPhysics::ticksAloft(at(s - 1, 0.5f))) << s;
+	}
+	// practice counts at every age
+	for (int s = 0; s < 7; s++)
+		EXPECT_GT(FlightPhysics::mostRise(at(s, 1)), 2 * FlightPhysics::mostRise(at(s, 0))) << s;
+	EXPECT_LT(FlightPhysics::mostRise(at(0, 1)), 100); // (a baby never gets far off the ground)
+	// a baby's flutter is within its strength, even its first
+	EXPECT_LT(FlightPhysics::effort(40 * FlightPhysics::hop(at(0, 0)), 70, 24, false, FlightPhysics::flier(1, 0, 0, 0.6f), FlightPhysics::load(WINGLESS, false)), 0.85f);
+}
+
+TEST(FlightPhysics, WhatTheyAreSaidToDo) {
+	EXPECT_STREQ(FlightPhysics::stageName(0, 0, 4), "have never been up");
+	EXPECT_STREQ(FlightPhysics::stageName(0.1f, 1, 4), "flutter");
+	EXPECT_STREQ(FlightPhysics::stageName(0.9f, 9, 0), "flutter"); // (a baby, however practised)
+	EXPECT_STREQ(FlightPhysics::stageName(0.3f, 3, 4), "flap about");
+	EXPECT_STREQ(FlightPhysics::stageName(0.5f, 5, 4), "fly");
+	EXPECT_STREQ(FlightPhysics::stageName(0.8f, 9, 4), "fly strongly");
 }
 
 /* vim: set noet: */

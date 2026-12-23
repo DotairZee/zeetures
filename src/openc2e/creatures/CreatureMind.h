@@ -161,6 +161,7 @@ struct FlightOffer {
 struct FlightPerch {
 	int room = -1;
 	float x = 0, floor = 0, distance = 0;
+	bool practice = false; // a little way along its own floor: a baby's or beginner's flutter
 };
 struct SeenFlight {
 	float fromX = 0, fromY = 0, toX = 0, toY = 0;

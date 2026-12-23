@@ -13,6 +13,7 @@
 #include "World.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Flight.h"
+#include "creatures/FlightPhysics.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -182,12 +183,13 @@ void CreatureFlightSection(Agent* a) {
 	if (auto* sk = dynamic_cast<SkeletalCreature*>(a)) {
 		const char* why = "";
 		const bool can = sk->flying() || sk->canFly(&why);
-		ImGui::TextWrapped("Flying skill %d%%, strength for flying %d%%. %s", skill, strength,
+		ImGui::TextWrapped("In the air they %s. Flying skill %d%%, strength for flying %d%%. %s", FlightPhysics::stageName(c->flySkill, c->flights, (int)c->getStage()), skill, strength,
 			sk->flying() ? "In the air now." : can ? "They could set off now." : fmt::format("Not flying now: {}.", why).c_str());
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Skill grows by flying, and by watching others who fly better. Strength is used up in the air,\n"
 								   "faster climbing or carrying something, and comes back with rest.\n"
-								   "Babies do not fly, and nobody sets off in a storm or from the water.");
+								   "Babies only flutter; they fly higher and longer as they grow, and lower and shorter again when old.\n"
+								   "The young learn fastest. Nobody sets off in a storm or from the water.");
 	}
 }
 

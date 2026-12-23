@@ -24,6 +24,7 @@ struct Ledge {
 	unsigned char hungry = 200;
 	std::vector<SeenAgent> seen;
 	std::vector<SeenFlight> seenFlights;
+	std::vector<FlightPerch> perches;
 	int asked = 0;
 
 	MindPerception perceive() {
@@ -44,6 +45,7 @@ struct Ledge {
 		p.canFly = canFly && !flying;
 		p.flyEnergy = 1.0f;
 		p.seenFlights = seenFlights;
+		p.perches = perches;
 		if (p.canFly)
 			p.flightWay = [this](float fx, float fy, FlightOffer& o) {
 				asked++;
@@ -192,6 +194,17 @@ TEST(MindFlight, AFlightThatComesToNothingIsLeftAWhile) {
 	Ledge l;
 	l.seen = {food(80, -300, false)};
 	EXPECT_LE(l.flights(300), 6); // (three ticks' asking, then not for 400)
+}
+
+// a baby or a beginner flutters along its own floor, though that is near
+// enough to walk; one who is past that does not
+TEST(MindFlight, TheyPractiseWhereTheyAre) {
+	for (bool practice : {true, false}) {
+		Ledge l;
+		l.hungry = 60;
+		l.perches = {{1, l.x + 70, l.y + 40, 70, practice}};
+		EXPECT_EQ(l.flights(200) > 0, practice);
+	}
 }
 
 /* vim: set noet: */

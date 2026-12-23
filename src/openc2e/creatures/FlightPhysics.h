@@ -24,20 +24,53 @@ constexpr float REST_TICKS = 700.0f; // ticks on the ground to get all of it bac
 // what flying costs, as shares of flying level
 constexpr float CLIMB_COST = 1.7f, HOVER_COST = 0.9f, GLIDE_COST = 0.25f;
 
+// ---- growing into it (owner, 2026-12-22: "make flight similarly progress
+// per life stage as we progress swimming") ----
+//
+// As with swimming (SwimPhysics.h): it is learned by doing it and by
+// watching, faster when young (SwimPhysics::learnRate); its pace is its life
+// stage's (SkeletalCreature::stagePace); and what it can do grows with
+// practice. Besides, wings and muscles grow and age: a baby can only
+// flutter, a little way up and along; a child makes short, low flights; it
+// flies higher and longer until it is grown; and the old come down lower
+// and sooner, though they keep their skill.
+struct Flier {
+	float power = 1, skill = 0; // its genes (Flight::Gene::power), its practice (0-1)
+	float pace = 1; // its life stage's
+	float rise = 1, stay = 1; // shares of an adult's height and time aloft
+};
+inline Flier flier(float power, float skill, int stage, float stagePace) {
+	static const float rise[7] = {0.06f, 0.25f, 0.55f, 0.85f, 1.0f, 0.75f, 0.45f};
+	static const float stay[7] = {0.4f, 0.6f, 0.8f, 0.95f, 1.0f, 0.8f, 0.6f};
+	const int s = std::clamp(stage, 0, 6);
+	return {power, std::clamp(skill, 0.0f, 1.0f), stagePace, rise[s], stay[s]};
+}
+
 // how far up one trip can take it: a weak flier (one copy of the gene) no
-// more than about three times its height
-inline float mostRise(float power) {
-	return power >= 1.0f ? 1200.0f : 220.0f;
+// more than about three times its height; a beginner less than half as far
+// as with practice
+inline float mostRise(const Flier& f) {
+	return (f.power >= 1.0f ? 1200.0f : 220.0f) * f.rise * (0.4f + 0.6f * f.skill);
+}
+// the first hop off the ground, as a share of an adult's
+inline float hop(const Flier& f) { return 0.5f + 0.5f * f.rise; }
+
+// how long it flies on all its strength
+inline float ticksAloft(const Flier& f) {
+	return FULL_TICKS * (f.power >= 1.0f ? 1.0f : 0.4f) * f.stay * (0.6f + 0.4f * f.skill);
 }
 
-// how long it flies on all its strength, by its genes and practice (0-1)
-inline float ticksAloft(float power, float skill) {
-	return FULL_TICKS * (power >= 1.0f ? 1.0f : 0.4f) * (0.6f + 0.4f * std::clamp(skill, 0.0f, 1.0f));
+// how fast: life stage, practice and tiredness (energy 0-1: slower in its last third)
+inline float pace(const Flier& f, float energy) {
+	return f.pace * (0.65f + 0.35f * f.skill) * (f.power >= 1.0f ? 1.0f : 0.85f) * (0.7f + 0.3f * std::clamp(energy * 3.0f, 0.0f, 1.0f));
 }
 
-// practice and tiredness (energy 0-1: slower in its last third)
-inline float pace(float power, float skill, float energy) {
-	return (0.65f + 0.35f * std::clamp(skill, 0.0f, 1.0f)) * (power >= 1.0f ? 1.0f : 0.85f) * (0.7f + 0.3f * std::clamp(energy * 3.0f, 0.0f, 1.0f));
+// what the player is told ("In the air they flap about."), as
+// SwimPhysics::stageName
+inline const char* stageName(float skill, int flights, int stage) {
+	if (flights <= 0 && skill <= 0)
+		return "have never been up";
+	return stage <= 0 || skill < 0.2f ? "flutter" : skill < 0.45f ? "flap about" : skill < 0.75f ? "fly" : "fly strongly";
 }
 
 // Carrying something (owner, 2026-12-22): wings for arms fly on one wing,
@@ -54,11 +87,11 @@ inline Load load(int style, bool carrying) {
 }
 
 // the share of all its strength a trip takes: px climbed, along and down
-inline float effort(float up, float across, float down, bool glides, float power, float skill, const Load& l) {
-	const float p = std::max(0.2f, pace(power, skill, 1.0f));
+inline float effort(float up, float across, float down, bool glides, const Flier& f, const Load& l) {
+	const float p = std::max(0.2f, pace(f, 1.0f));
 	const float ticks = std::max(0.0f, up) / (CLIMB_SPEED * p * l.climb) * CLIMB_COST + across / (LEVEL_SPEED * p * l.level) +
 						std::max(0.0f, down) / SINK_SPEED * (glides ? GLIDE_COST : HOVER_COST) + 12;
-	return ticks * l.cost / ticksAloft(power, skill);
+	return ticks * l.cost / ticksAloft(f);
 }
 
 // practice: a share of the way to all it can learn, each tick aloft, and
