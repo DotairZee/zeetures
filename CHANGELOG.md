@@ -1,11 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1404 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1406 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 23 December 2026
+- [0.93.1](#version-0931): 1 commits, 23 December 2026
 - [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
 - [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
 - [0.91.0](#version-0910): 11 commits, 19 December 2026
@@ -211,6 +213,36 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 23 December 2026
+
+#### Version 0.93.1
+
+[`1fc8ccfd`](https://github.com/DotairZee/zeetures/commit/1fc8ccfdb4afea1d47aba6f07dd9053c59a33ab2)
+
+Updates are offered once the file for the player's system is there.
+
+## Version 0.93.1
+
+A new version is offered only once its download for your computer is there. Before, a release still missing it told installed copies that they could not update themselves.
+
+### 23 December 2026
+
+#### Updates: a version is offered once its file for the player's system is there
+
+[`7c28a519`](https://github.com/DotairZee/zeetures/commit/7c28a5191de904d5eb241524619f73971b75e87b)
+
+When a release had no file for the player's system (its build unfinished or
+failed), an installed copy was told that it could not update itself, and the
+download page still had the old installer (a player on Windows, 2026-12-23).
+Now a check by itself says nothing until the file is listed, and one the
+player asks for says that the version is on its way, with Look Again. The
+"Install updates automatically" box in the update window is no longer greyed
+when an installed copy is up to date. Help says so.
 
 ## Version 0.93.0
 
