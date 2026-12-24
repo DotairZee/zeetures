@@ -2253,7 +2253,7 @@ class HomeostatMind : public CreatureMind {
 		// ettin's egg put down at the incubator)
 		if (choice.category == Language::SHEE_KIND && (d[FEAR] > 0.4f || d[LONELY] > 0.4f || d[PAIN] > 0.4f))
 			pendingHappened.push_back("shees_shelter");
-		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 3)
+		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 2) // (the genus gene: an ettin)
 			pendingHappened.push_back("special_delivery");
 		current = choice;
 		// (developer aid: what each flight chosen is for, and the best choice on foot)
