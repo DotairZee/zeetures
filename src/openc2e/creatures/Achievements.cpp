@@ -70,6 +70,8 @@ const std::vector<Def>& table() {
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
 		{"two_into_one", BREEDING, "Two into One", "A baby hatches from two creatures spliced in the gene splicer.", "", false, NO, 1, 2},
+		// (BreedTraits.cpp)
+		{"first_of_their_line", BREEDING, "First of Their Line", "An egg of a breed made in the Breed Builder hatches.", "", false, NO, 1, 2},
 		{"proud_parent", BREEDING, "Proud Parent", "One creature has ten children.", "", false, NO, 1, 3},
 		// life stages and lifespan
 		{"finding_feet", LIFE, "Finding Their Feet", "A creature grows into a child.", "", false, NO, 1, 1},
@@ -214,6 +216,12 @@ const std::vector<Def>& table() {
 		{"old_hands", LONG_HAUL, "Old Hands", "The world reaches its tenth year.", "", false, NO, 1, 4},
 		{"welcome_back", LONG_HAUL, "Welcome Back", "Open a world you played in Creatures 2.", "", false, NO, 1, 1},
 		{"pen_pal", LONG_HAUL, "Pen Pal", "Export a creature, and import one, in the same world.", "", false, NO, 1, 2},
+		// the Breed Builder
+		{"test_drive", KITS, "Test Drive", "Try out a breed of your own with Test in Game.", "", false, NO, 1, 1},
+		{"one_of_a_kind", KITS, "One of a Kind", "Install a breed you made in the Breed Builder.", "", false, NO, 1, 2},
+		{"a_good_egg", KITS, "A Good Egg", "Install a breed whose egg you designed.", "", false, NO, 1, 2},
+		{"house_rules", KITS, "House Rules", "Install a breed with rules of their own.", "", false, NO, 1, 3},
+		{"out_into_the_world", KITS, "Out into the World", "Export a breed of your own to share.", "", false, NO, 1, 2},
 		{"new_blood", LONG_HAUL, "New Blood", "Lay an egg of a breed you installed yourself.", "", false, NO, 1, 1},
 		{"keeper_of_the_kits", LONG_HAUL, "Keeper of the Kits", "Earn ninety of the others.", "", false, NO, 90, 4},
 	};

@@ -18,6 +18,7 @@
 #include "Pheromones.h"
 #include "SkeletalCreature.h"
 #include "SpritePart.h"
+#include "creatures/Achievements.h"
 #include "creatures/oldCreature.h"
 #include "TestCreatures.h"
 #include "VoiceData.h"
@@ -537,7 +538,9 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 	}
 	if (auto* sk = dynamic_cast<SkeletalCreature*>(a); sk && !t->founders.empty())
 		sk->skeletonInit(); // (drawn before its colour genes were known)
-	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, {}\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), c->isFemale() ? "female" : "male");
+	if (!s_forced)
+		Achievements::note("first_of_their_line", moniker);
+	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, flight {} + {}, {}\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), (int)Flight::geneOf(moniker).copy[0].style, (int)Flight::geneOf(moniker).copy[1].style, c->isFemale() ? "female" : "male");
 }
 
 // ---- the voice ---------------------------------------------------------------------

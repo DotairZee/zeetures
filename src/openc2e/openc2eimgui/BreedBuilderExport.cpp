@@ -12,6 +12,7 @@
 #include "Breeds.h"
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
 #include "creatures/Heredity.h"
@@ -193,6 +194,7 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 		fs::remove(part, ec);
 		return false;
 	}
+	Achievements::note("out_into_the_world");
 	msg = fmt::format("Exported {} ({:.1f} MB, {} files). Others import it in the Hatchery's Breeds tab.", to.string(), zip.size() / 1e6, files.size());
 	return true;
 }

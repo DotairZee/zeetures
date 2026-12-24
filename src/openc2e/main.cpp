@@ -271,7 +271,9 @@ int main(int argc, char* argv[]) {
 	}
 #endif
 	install_backtrace_printer();
-	SDL_SetAppMetadata("Zeetures", nullptr, "io.github.dotairzee.zeetures");
+	// (ZEETURES_APP_ID: a test copy's own, so the desktop tells it from the game)
+	const char* appId = getenv("ZEETURES_APP_ID");
+	SDL_SetAppMetadata("Zeetures", nullptr, appId && *appId ? appId : "io.github.dotairzee.zeetures");
 #if defined(__linux__)
 	startSampler();
 #endif

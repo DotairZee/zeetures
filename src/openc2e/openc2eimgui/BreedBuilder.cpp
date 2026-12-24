@@ -41,6 +41,7 @@
 #include "Engine.h"
 #include "Hatchery.h"
 #include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
@@ -1438,6 +1439,11 @@ bool Install(std::string& msg) {
 	Change();
 	s_proj.installed = fmt::format("{}", (long long)std::time(nullptr));
 	Changed();
+	Achievements::note("one_of_a_kind");
+	if (traits.egg.kind == BreedTraits::Egg::DRAWN)
+		Achievements::note("a_good_egg");
+	if (!traits.rules.empty() || std::any_of(traits.gifts.begin(), traits.gifts.end(), [](auto& g) { return g.key.rfind("recipe:", 0) == 0; }))
+		Achievements::note("house_rules");
 	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
 		breedSlotName(s_proj.slot));
 	return true;
@@ -1521,7 +1527,10 @@ bool TestInGame(std::string& msg) {
 	look.slot = slot;
 	for (auto& p : PARTS)
 		look.parts.insert(p.letter);
-	BreedTraits::install(s_proj.traits, s_proj.species, slot, TestCreatures::pictures(), ProjectFile);
+	BreedTraits::Traits traits = s_proj.traits;
+	if (traits.name.empty())
+		traits.name = s_proj.name;
+	BreedTraits::install(traits, s_proj.species, slot, TestCreatures::pictures(), ProjectFile);
 	auto genome = ReadGenome(GenomeWithBreed(s_testGenomes[s_testGenome].bytes, look));
 	if (!genome) {
 		msg = "That genome can't be read.";
@@ -1567,6 +1576,7 @@ bool TestInGame(std::string& msg) {
 	world.selectCreature(AgentRef(a).lock());
 	s_proj.tried = fmt::format("{}", (long long)std::time(nullptr));
 	ChangedText();
+	Achievements::note("test_drive");
 	msg = fmt::format("The hand holds a test {} {}: put them down anywhere.", female ? "female" : "male", s_proj.name);
 	return true;
 }
