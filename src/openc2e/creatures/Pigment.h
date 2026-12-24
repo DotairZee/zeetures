@@ -26,7 +26,10 @@ namespace Pigment {
 
 struct Tint {
 	int r = 0, g = 0, b = 0; // the shift of a middle tone (0-255 scale)
-	int turn = 0, swap = 0; // the bleed, each 0-128 (none to all the way)
+	// the bleed: how far the colours turn into one another, up to 128 (all the
+	// way) in either direction (above 0 with more of the gene than the stock,
+	// below 0 with less), and how far red and blue change places, 0-128
+	int turn = 0, swap = 0;
 	bool none() const { return !r && !g && !b && !turn && !swap; }
 	bool operator==(const Tint& o) const { return r == o.r && g == o.g && b == o.b && turn == o.turn && swap == o.swap; }
 };

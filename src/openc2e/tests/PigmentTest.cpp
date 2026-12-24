@@ -54,6 +54,30 @@ TEST(Pigment, AveragesTheGenesExpressed) {
 	EXPECT_EQ(m.rotation, 178);
 }
 
+// more and less rotation than the stock's turn the colours opposite ways
+TEST(Pigment, TurnsTheWayTheGeneSays) {
+	EXPECT_EQ(Pigment::tintOf(amounts(134, 78, 166, 203, 159), false).turn, 60);
+	EXPECT_EQ(Pigment::tintOf(amounts(134, 78, 166, 83, 159), false).turn, -60);
+	EXPECT_EQ(Pigment::tintOf(amounts(134, 78, 166, 255, 96), true).turn, 128);
+	float r = 200, g = 100, b = 50;
+	ImageUtils::PigmentColour(r, g, b, 0, 0, 0, 128, 0);
+	EXPECT_FLOAT_EQ(r, 100);
+	EXPECT_FLOAT_EQ(g, 50);
+	EXPECT_FLOAT_EQ(b, 200);
+	r = 200, g = 100, b = 50;
+	ImageUtils::PigmentColour(r, g, b, 0, 0, 0, -128, 0);
+	EXPECT_FLOAT_EQ(r, 50);
+	EXPECT_FLOAT_EQ(g, 200);
+	EXPECT_FLOAT_EQ(b, 100);
+}
+
+// a breed whose author says how it looks: the Hive-Mind Ettins ("Females are
+// pink and males are blue")
+TEST(Pigment, HiveMindEttinsArePinkAndBlue) {
+	EXPECT_EQ(Pigment::showsAs(Pigment::tintOf(amounts(255, 0, 115, 234, 254), true)).word, "pinker");
+	EXPECT_EQ(Pigment::showsAs(Pigment::tintOf(amounts(255, 0, 115, 123, 254), false)).word, "bluer");
+}
+
 TEST(Pigment, WordsForWhatShows) {
 	EXPECT_EQ(Pigment::words(Pigment::tintOf(amounts(134, 230, 166, 143, 159), false)), "greener");
 	EXPECT_EQ(Pigment::words(Pigment::Tint()), "");

@@ -2,6 +2,7 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 #include <cstring>
 #include "blkImage.h"
@@ -275,8 +276,9 @@ void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int tur
 		return std::clamp(v + (float)d * 4 * x * (1 - x), 0.0f, 255.0f);
 	};
 	r = shift(r, dr), g = shift(g, dg), b = shift(b, db);
-	const float t = (float)turn / 128.0f, s = (float)swap / 128.0f;
-	const float r1 = b * t + r * (1 - t), g1 = r * t + g * (1 - t), b1 = g * t + b * (1 - t);
+	const float t = (float)std::abs(turn) / 128.0f, s = (float)swap / 128.0f;
+	const bool on = turn > 0; // (the direction: see the header)
+	const float r1 = (on ? g : b) * t + r * (1 - t), g1 = (on ? b : r) * t + g * (1 - t), b1 = (on ? r : g) * t + b * (1 - t);
 	r = b1 * s + r1 * (1 - s), g = g1, b = r1 * s + b1 * (1 - s);
 }
 

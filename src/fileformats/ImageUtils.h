@@ -47,8 +47,9 @@ Image Tinge(const Image& image, int r, int g, int b, float amount);
 Image Overlay(const Image& image, const Image& over);
 // a creature's pigment genes (Pigment.h): each channel shifted by r, g, b in
 // the middle tones and less toward black and white, then the colours turned
-// into one another (red to green to blue to red) and red and blue swapped,
-// each 0 (none) to 128 (all the way). See-through stays so
+// into one another by turn, up to 128 (all the way): above 0 each takes the
+// next one's amount (red green's, green blue's, blue red's), below 0 the one
+// before's; and red and blue swapped, 0 to 128. See-through stays so
 Image Pigment(const Image& image, int r, int g, int b, int turn, int swap);
 void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int turn, int swap);
 // the speckled morph's jaguar print over the opaque parts (Heredity.h): dark
