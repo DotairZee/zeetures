@@ -13,3 +13,15 @@ Game State Controller
 # its ten pump and fountain scripts are already in this release's world,
 # word for word (checked 2026-11-12): injecting it changes nothing
 Drinking Update
+# the Kai Norns pack's milk vendor for orphaned babies (Lis Morris), which the
+# pack puts in the Objects folder: not offered (owner, 2026-12-16: "remove
+# Baby's Milk vendor from the Agent Injector"); since 2026-12-19 Zeetures's
+# own Baby's Milk takes its place (replaced-cobs.txt)
+Baby's Milk vendor
+# the Borg Norns' own COBs (Bill Murray and Jeff Croops): what they do is
+# built in for any creature with the breed's genes (creatures/Collective.h;
+# owner, 2026-12-23). Their Doozer and Probe are objects like any other
+BN Assimilate
+BN Assimilate G&E
+BN Controller
+BN Removal

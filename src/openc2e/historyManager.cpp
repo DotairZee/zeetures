@@ -19,6 +19,10 @@
 
 #include "historyManager.h"
 
+#include "creatures/Achievements.h"
+#include "creatures/CreatureSpeech.h" // (readPlayerSetting)
+#include <functional>
+
 #include <cstdint>
 #include <cstdlib>
 
@@ -147,6 +151,11 @@ void monikerData::cameBack() {
 	died = false;
 	diedtick = 0;
 	diedstage = -1;
+}
+
+void monikerData::wasExported() {
+	status = exported;
+	owner = AgentRef();
 }
 
 void monikerData::hasDied() {
@@ -300,6 +309,7 @@ void historyManager::tell(const std::string& mon, int kind, const std::string& o
 	e.other = other;
 	e.detail = detail;
 	getMoniker(mon).story.push_back(e);
+	Achievements::noteStory(mon, e);
 }
 
 void historyManager::logLife(int kind, const std::string& mon, int stage, bool oldage) {
@@ -329,6 +339,17 @@ void historyManager::logLife(int kind, const std::string& mon, int stage, bool o
 		}
 	lifelog.push_back(e);
 	notices.push_back(e);
+}
+
+void historyManager::chronicle(int kind, const std::string& mon, const std::string& cause) {
+	if (quiet || !hasMoniker(mon) || TestCreatures::is(mon))
+		return;
+	int stage = 0;
+	if (CreatureAgent* c = dynamic_cast<CreatureAgent*>(getMoniker(mon).owner.get()))
+		stage = (int)c->getCreature()->getStage();
+	logLife(kind, mon, stage);
+	lifelog.back().cause = cause;
+	notices.pop_back();
 }
 
 // The four who grew old together (owner, 2026-11-15): four norns that hatched
@@ -363,7 +384,7 @@ void historyManager::checkTogether(const lifeLogEntry& d) {
 	for (size_t i = 0; i < group.size(); i++) {
 		const lifeLogEntry& e = *group[i];
 		std::string n = hasMoniker(e.moniker) && !getMoniker(e.moniker).name.empty() ? getMoniker(e.moniker).name : !e.name.empty() ? e.name : e.moniker;
-		names += (i == 0 ? "" : i + 1 == group.size() ? " and " : ", ") + n;
+		names += (i == 0 ? "" : i + 1 < group.size() ? ", " : group.size() == 2 ? " and " : ", and ") + n;
 	}
 	lifeLogEntry t;
 	t.kind = lifeLogEntry::together;
@@ -408,9 +429,180 @@ static const char* defaultNameWord(int genus) {
 	}
 }
 
-std::string historyManager::nextDefaultName(int genus) {
-	unsigned int n = ++namecount[genus];
-	return fmt::format("{} {:04d}", defaultNameWord(genus), n);
+// ---- Names for new creatures (owner, 2026-12-17) -----------------------------
+// The player's pattern and name lists are settings of the world
+// (readPlayerSetting): "name-pattern", "names-female", "names-male" (names
+// separated by commas), "names-order" ("random" or "in order").
+
+std::string (*historyManager::breedNameOf)(const std::string& moniker) = nullptr;
+
+const char* historyManager::namePatternHelp() {
+	return "{kind}  Norn, Grendel or Ettin\n"
+		   "{breed}  the breed of their body, as the Breeder's Kit names it (or their kind)\n"
+		   "{number}  the next number for their kind, as 0005;  {n}  the same without the zeros\n"
+		   "{name}  the next of your own names (below), for their sex\n"
+		   "{sex}  Female or Male;  {s}  F or M\n"
+		   "{gen}  their generation: 1 with no parents on record\n"
+		   "{mother}  {father}  the first word of their mother's or father's name\n"
+		   "{season}  {year}  when they hatched\n"
+		   "{moniker}  their moniker, as 4XLZ\n"
+		   "A name already taken in this world gets II, III and so on after it.";
+}
+
+int historyManager::generationOf(const std::string& moniker) {
+	std::map<std::string, int> seen;
+	std::function<int(const std::string&, int)> gen = [&](const std::string& mon, int depth) -> int {
+		if (mon.empty() || depth > 64 || !hasMoniker(mon))
+			return 0;
+		if (auto it = seen.find(mon); it != seen.end())
+			return it->second;
+		const monikerData& m = getMoniker(mon);
+		const int g = 1 + std::max(gen(m.mother, depth + 1), gen(m.father, depth + 1));
+		seen[mon] = g;
+		return g;
+	};
+	return std::max(1, gen(moniker, 0));
+}
+
+static std::vector<std::string> nameList(const std::string& key) {
+	std::vector<std::string> out;
+	std::string s = readPlayerSetting(key), cur;
+	for (char ch : s + ",") {
+		if (ch == ',' || ch == '\n' || ch == ';') {
+			size_t a = cur.find_first_not_of(" \t"), b = cur.find_last_not_of(" \t");
+			if (a != std::string::npos)
+				out.push_back(cur.substr(a, b - a + 1));
+			cur.clear();
+		} else
+			cur += ch;
+	}
+	return out;
+}
+
+static std::string firstWord(const std::string& s) {
+	size_t a = s.find_first_not_of(' ');
+	if (a == std::string::npos)
+		return "";
+	size_t b = s.find(' ', a);
+	return s.substr(a, b == std::string::npos ? std::string::npos : b - a);
+}
+
+static std::string romanSuffix(int n) { // (2 -> " II")
+	static const char* r[] = {"", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"};
+	return n < 11 ? r[n] : fmt::format(" {}", n);
+}
+
+std::string historyManager::previewName(const std::string& moniker, const std::string& patternIn) {
+	const monikerData* m = hasMoniker(moniker) ? &getMoniker(moniker) : nullptr;
+	const int genus = m ? m->genus : 1;
+	// (its sex as recorded at birth; a creature hatched by script is named
+	// before that is recorded, so from the creature itself)
+	bool female = m && m->gender == 2;
+	if (m && m->gender != 1 && m->gender != 2) // (-1: not recorded yet)
+		if (auto* ca = dynamic_cast<CreatureAgent*>(m->owner.get()))
+			female = ca->getCreature() && ca->getCreature()->isFemale();
+	const std::string pattern = patternIn.empty() ? "{kind} {number}" : patternIn;
+	// the names taken in this world (living or not), for {name} and the numerals
+	std::map<std::string, int> taken;
+	for (auto& [mon, d] : monikers)
+		if (mon != moniker && !d.name.empty())
+			taken[d.name]++;
+	auto pickName = [&]() -> std::string {
+		std::vector<std::string> list = nameList(female ? "names-female" : "names-male");
+		if (list.empty())
+			list = nameList(female ? "names-male" : "names-female"); // (one list for both)
+		if (list.empty())
+			return defaultNameWord(genus);
+		const bool random = readPlayerSetting("names-order") != "in order";
+		// how often each is used already, as a word in a name ("Cal G2"
+		// uses Cal): the least used are next, so the list goes round
+		// (a list name may be two words, "Mary Lou")
+		std::map<std::string, int> used;
+		for (auto& [name, n] : taken) {
+			const std::string padded = " " + name + " ";
+			for (auto& l : list)
+				if (padded.find(" " + l + " ") != std::string::npos)
+					used[l] += n;
+		}
+		int fewest = INT32_MAX;
+		for (auto& n : list)
+			fewest = std::min(fewest, used.count(n) ? used[n] : 0);
+		std::vector<std::string> from;
+		for (auto& n : list)
+			if ((used.count(n) ? used[n] : 0) == fewest)
+				from.push_back(n);
+		return random ? from[rand_uint32(0, (uint32_t)from.size() - 1)] : from.front();
+	};
+	static const char* seasons[] = {"Spring", "Summer", "Autumn", "Winter"};
+	const unsigned int next = namecount[genus] + 1;
+	std::string out;
+	for (size_t i = 0; i < pattern.size(); i++) {
+		size_t close = pattern[i] == '{' ? pattern.find('}', i) : std::string::npos;
+		if (close == std::string::npos) {
+			out += pattern[i];
+			continue;
+		}
+		const std::string t = pattern.substr(i + 1, close - i - 1);
+		std::string v;
+		if (t == "kind")
+			v = defaultNameWord(genus);
+		else if (t == "breed") {
+			v = breedNameOf ? breedNameOf(moniker) : "";
+			if (v.empty())
+				v = defaultNameWord(genus);
+		} else if (t == "number")
+			v = fmt::format("{:04d}", next);
+		else if (t == "n")
+			v = fmt::format("{}", next);
+		else if (t == "name")
+			v = pickName();
+		else if (t == "sex")
+			v = female ? "Female" : "Male";
+		else if (t == "s")
+			v = female ? "F" : "M";
+		else if (t == "gen")
+			v = fmt::format("{}", generationOf(moniker));
+		else if (t == "mother" || t == "father") {
+			const std::string& p = m ? (t == "mother" ? m->mother : m->father) : std::string();
+			if (!p.empty() && hasMoniker(p)) {
+				const monikerData& pd = getMoniker(p);
+				v = firstWord(pd.name.empty() ? p : pd.name);
+			}
+		} else if (t == "season")
+			v = seasons[world.season % 4];
+		else if (t == "year")
+			v = fmt::format("{}", world.year);
+		else if (t == "moniker")
+			v = moniker;
+		else
+			v = "{" + t + "}"; // (not a token: kept as typed)
+		out += v;
+		i = close;
+	}
+	// spaces tidied (an empty {mother}), and a name taken given a numeral
+	std::string tidy;
+	for (char ch : out)
+		if (!(ch == ' ' && (tidy.empty() || tidy.back() == ' ')))
+			tidy += ch;
+	while (!tidy.empty() && tidy.back() == ' ')
+		tidy.pop_back();
+	if (tidy.empty())
+		tidy = fmt::format("{} {:04d}", defaultNameWord(genus), next);
+	if (taken.count(tidy)) {
+		int k = 2;
+		while (taken.count(tidy + romanSuffix(k)))
+			k++;
+		tidy += romanSuffix(k);
+	}
+	return tidy;
+}
+
+std::string historyManager::nextDefaultName(const std::string& moniker) {
+	const int genus = hasMoniker(moniker) ? getMoniker(moniker).genus : 1;
+	std::string name = previewName(moniker, readPlayerSetting("name-pattern"));
+	++namecount[genus];
+	fmt::print("* {} named {}{}\n", moniker, name, hasMoniker(moniker) && getMoniker(moniker).gender == 2 ? " (female)" : "");
+	return name;
 }
 
 bool historyManager::renameMoniker(const std::string& from, const std::string& to) {
@@ -431,4 +623,25 @@ monikerData& historyManager::addRecord(const std::string& mon, unsigned char gen
 	monikerData& m = monikers[mon];
 	m.initRecord(mon, genus, gender);
 	return m;
+}
+
+historyManager::Census& historyManager::censusNow() {
+	if (!census.known) {
+		census = Census();
+		census.known = true;
+		for (auto& e : lifelog) {
+			if (e.kind == lifeLogEntry::eggLaid)
+				census.eggs++;
+			else if (e.kind == lifeLogEntry::death)
+				census.deaths++;
+		}
+		for (auto& [mon, m] : monikers)
+			if (m.status == exported)
+				census.exported++;
+		for (auto& a : world.agents)
+			if (auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
+				if (ca->getCreature() && ca->getCreature()->isAlive())
+					census.alive++;
+	}
+	return census;
 }

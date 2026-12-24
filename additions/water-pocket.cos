@@ -95,10 +95,14 @@ inst new: simp zsbd 1 0 8002 0 setv cls2 2 3 221 setv attr 0 mvto 2200 2340 slow
 * piled up just past the shaft's east wall (x 2309, on the channel's bed);
 * creatures at the foot of the shaft saw food 40 px away and walked into
 * that wall for it again and again. Carryable objects (attr 1) in the
-* channel, the rock room over it or the pit are set down on the cave's
-* floor west of the shaft (room 100, floor y 2320), where they can be
-* reached.
+* channel, the rock room over it or the pit, not held by anyone (TCAR),
+* ride the stream as creatures do, each with a carrier of its own, and are
+* set down on the ledge at the wheel's top. (Until 2026-11-28 they were set
+* back on the cave's floor west of the shaft; a toy dog that walks by
+* itself walked back down the ramp and was set back, over and over, owner's
+* screencast: "make objects ride the stream".)
 enum 2 1 156 kill targ next
+enum 2 1 177 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 156 setv attr 16 mvto 5000 1330 tick 20 slow
 scrp 2 1 156 9
 * (all in one tick: without INST a C2 script runs 5 steps a tick, and this
@@ -108,16 +112,45 @@ scrp 2 1 156 9
   enum 2 0 0
     setv var0 attr
     andv var0 1
-    doif var0 eq 1 and posl gt 2308 and posx lt 3060 and posb gt 2300 and posb lt 2420
-      setv var1 posb
-      subv var1 post
-      setv var2 2320
-      subv var2 var1
-      subv var2 1
-      rndv var3 1900 2150
-      mvto var3 var2
-      setv velx 0
-      setv vely 0
+    doif var0 eq 1 and posl gt 2308 and posx lt 3060 and posb gt 2300 and posb lt 2420 and tcar eq 0
+*     (not one already riding: a carrier's OV00 is its rider; an inner
+*     ENUM's NEXT leaves TARG at OWNR, so it is set back)
+      setv var8 targ
+      setv var7 0
+      enum 2 1 158
+        doif ov00 eq var8
+          setv var7 1
+        endi
+      next
+      targ var8
+      doif var7 eq 0
+        new: simp blnk 1 0 0 0 setv cls2 2 1 158 setv attr 16 setv ov00 var8 mvto 5000 1330 tick 1
+        targ var8
+      endi
+    endi
+*   Behind the boulders and the railing at the wheel's top (x 2720-2945,
+*   drawn in front of everything) nothing can be seen or picked up: a player
+*   lost a launcher there (Bunni's report, 2026-12-23). The ride sets objects
+*   down just there, and creatures drop them there. One lying there, held by
+*   nobody, is slid along the ledge to its open part by a slider (2 1 177).
+    doif var0 eq 1 and posx gt 2715 and posx lt 2950 and posb gt 2125 and posb lt 2165 and tcar eq 0
+      setv var8 targ
+      setv var7 0
+      enum 2 1 158
+        doif ov00 eq var8
+          setv var7 1
+        endi
+      next
+      enum 2 1 177
+        doif ov00 eq var8
+          setv var7 1
+        endi
+      next
+      targ var8
+      doif var7 eq 0
+        new: simp blnk 1 0 0 0 setv cls2 2 1 177 setv attr 16 setv ov00 var8 rndv ov01 2580 2690 mvto 5000 1330 tick 1
+        targ var8
+      endi
     endi
   next
   enum 4 0 0
@@ -142,7 +175,44 @@ scrp 2 1 156 9
     endi
   next
 endm
-* The carrier: takes its creature (OV00) along, then is removed.
+* The slider: takes its object (OV00) west along the ledge, 6 px a tick, to
+* the open place it drew (OV01), and is removed; it lets go of one picked up on
+* the way.
+scrp 2 1 177 9
+  tick 0
+  inst
+  targ ov00
+  setv var2 posr
+  subv var2 posl
+  divv var2 2
+  setv var3 post
+  setv var1 posx
+  setv var7 0
+  loop
+    subv var1 6
+    setv var4 var1
+    subv var4 var2
+    doif tcar eq 0
+      mvto var4 var3
+      setv vely 0
+    else
+      setv var7 1
+    endi
+    wait 1
+    inst
+    targ ownr
+    doif var1 le ov01
+      setv var7 1
+    endi
+    targ ov00
+  untl var7 eq 1
+  doif tcar eq 0
+    setv vely 1
+  endi
+  targ ownr
+  kill ownr
+endm
+* The carrier: takes its creature or object (OV00) along, then is removed.
 scrp 2 1 158 9
 * The ride is not perfectly smooth (owner, 2026-11-15: "the slightest of
 * jerkiness ... not perfectly smooth, which comes off as unnatural"): the
@@ -314,7 +384,10 @@ scrp 2 1 158 9
     endi
   repe
   setv vely 1
-  setv ov90 0
+* (a creature's mark cleared; an object's own variables are left alone)
+  doif fmly eq 4
+    setv ov90 0
+  endi
   targ ownr
   kill ownr
 endm

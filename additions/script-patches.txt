@@ -202,6 +202,16 @@ scrp 2 5 2 9
 find endi subv attr 3 anim [45645645633645644563]
 replace endi lock tick 900 subv attr 3 anim [45645645633645644563]
 
+* A norn egg checks the limit and starts hatching in one go (2026-12-14).
+* A hatching egg counts against the population limit (EGGL), seen by its
+* LOCK, so the check and the LOCK are made one step (INST): an egg cut off
+* by its time slice between the two would let the next egg see a free place
+* that was already taken. An egg kept waiting by a full world tries again
+* after 900-1500 ticks, not all of them at 1200 in step.
+scrp 2 5 2 9
+find else doif totl 4 1 0 ge eggl tick 1200 stop endi lock tick 900
+replace else inst doif totl 4 1 0 ge eggl slow rndv var0 900 1500 tick var0 stop endi lock slow tick 900
+
 * Lifts rest half as long after arriving (owner, 2026-11-19). Each of the
 * world's lifts (3 2 0-4) on arriving sets itself busy (OBV0) and starts a
 * 30-tick timer that frees it; until then an activation does nothing. In a
@@ -233,3 +243,422 @@ replace dpas part 2 pose 0 tick 15
 scrp 2 2 21 1
 find setv var8 cmrx setv var9 cmry new: cbub anou 16 0 5
 replace setv actv 0 stop setv var8 cmrx setv var9 cmry new: cbub anou 16 0 5
+
+* The waterfall by the incubator's pond (2 3 1, scenery) calls out to the
+* creatures near it every five seconds: Fear Decrease 30 and Sleepiness
+* Increase 50. The creatures that gather at the incubator slept most of the
+* time (owner's screencast, 2026-11-22: a norn there asleep, on and on, at
+* 10x): in a copy of the owner's world 164 such calls in 3,000 ticks, against
+* about 75 the sleep script's stimulus could undo. It only calms now (owner:
+* "calming is better, drop sleepiness"; a fifth of it was tried first).
+scrp 2 3 1 9
+find stim shou 10 255 0 0 44 30 24 50
+replace stim shou 10 255 0 0 44 30 0 0
+
+* Raindrops (2 14 3, made by the clouds) go when they land: their collision
+* script removed one only when it struck a floor (WALL 3). One that came to
+* rest against the side of something, as on a rock's sloping face, stayed
+* there for good, a still drop in the air (owner's screenshot, 2026-11-22).
+* Now any landing removes it; only a floor cools the room, as before
+* (raindrops.cos also clears any drop that stops moving).
+scrp 2 14 3 6
+find doif wall eq 3 subv temp 5 kill ownr endi
+replace doif wall eq 3 subv temp 5 endi kill ownr
+
+* A kiss at the population limit (owner, 2026-11-26). C2's kiss scripts
+* (activate 1 and 2 on a creature) mate a willing grown pair only while the
+* norns number fewer than EGGL, so at the limit nothing came of a kiss and
+* desire never eased: crowds of would-be mates. Now they always mate (norns
+* by MATE, other kinds by their message 200); at the limit the engine makes
+* no egg but eases both their Sex drives (Breeding.cpp tryConceive).
+scrp 0 0 0 17
+find doif totl 4 1 0 lt eggl doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi endi
+replace doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi
+scrp 0 0 0 18
+find doif totl 4 1 0 lt eggl doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi endi
+replace doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi
+
+* The cave fungus (C2's own Fungi_Update.cob, 2 25 16; owner, 2026-11-26:
+* "gentler"). A bite only changed its picture and its timer made it whole
+* again two seconds later, and even a resting one fed whoever bit it, so it
+* was an endless meal (a crowd of 28 under the incubator lived on one). Now
+* only a whole fungus (pose 2) feeds, and a bite leaves it bitten for a
+* minute before it grows whole again: at most a meal a minute each. (Tried
+* too: each bite taking 5 from its room's organic nutrient; with the colony
+* spread out both kept hunger as low, this one lowest.)
+scrp 2 25 16 12
+find rndv ov00 1 4 mulv ov00 3 pose ov00 base ov00 snde chwp tick 20
+replace doif pose eq 2 rndv ov00 1 4 mulv ov00 3 pose ov00 base ov00 snde chwp tick 600
+find stim writ from 0 255 0 0 73 80 74 20 79 20 37 150
+replace stim writ from 0 255 0 0 73 80 74 20 79 20 37 150 endi
+
+* Lightning strikes (owner, 2026-11-26). The storm cloud (2 14 2) throws a
+* bolt of five segments (2 14 4) and gives a creature touching one +200 Pain
+* (C2's own stimulus), but it tested the touch against VAR8, which it never
+* set, so no creature was ever struck, in C2 too. Now each segment is kept
+* in VAR8 as it is made. (What else a strike can do: Lightning.h.)
+scrp 2 14 2 9
+find setv cls2 2 14 4 setv attr 64 rndv var9
+replace setv cls2 2 14 4 setv attr 64 setv var8 targ rndv var9
+
+* The ants' nest (2 16 1) stays still (owner's screencast, 2026-11-27: a
+* nest under the dome's balcony bouncing up and down). Its timer kicks it
+* upward (VELY -12) every two ticks without setting it falling; a resting
+* object in Creatures 2 does not move for that. Under Zeetures' falling rules
+* (move first, then gravity) each kick was a 12-15 px hop, and on open ground
+* the hops climbed: a nest set on the floor at 1320,520 reached the top of
+* the map within a minute, and a new world's nest was found at y 0. The kick
+* is left out. Nests already stranded in the sky are let fall (ant-nest.cos).
+scrp 2 16 1 9
+find stop endi setv vely -12 addv ov04 1
+replace stop endi addv ov04 1
+
+* Mushroom patches no longer give alcohol when pushed (playtester, 2026-12-04).
+* The patches by the incubators (2 25 16, from C2's Fungi Update) gave a
+* creature that pushed one the same as eating it, except that alcohol took
+* the place of one of the eating chemicals. Now a push gives what it did
+* without the alcohol; eating them is unchanged.
+scrp 2 25 16 1
+find 73 80 170 20
+replace 73 80 0 0
+
+* Death caps (2 15 6, the spotted toadstool in the east caves and elsewhere;
+* owner's screencast, 2026-12-04: "seemingly endless mushroom caps"). Each
+* push of a ripe one dropped a new cap (2 15 7) with no limit, and caps never
+* go, so a much-visited one piled up dozens (333 in the owner's world). Now a
+* ripe toadstool drops a cap only while fewer than three lie within 600 px
+* across and 200 px up or down of it; otherwise the push does nothing.
+* (death-caps.cos clears the piles already made.)
+scrp 2 15 6 1
+find doif pose eq 4 setv var0 posl
+replace setv var3 posx setv var4 posy setv var2 0 enum 2 15 7 setv var5 posx subv var5 var3 doif var5 lt 0 negv var5 endi setv var6 posy subv var6 var4 doif var6 lt 0 negv var6 endi doif var5 lt 600 and var6 lt 200 addv var2 1 endi next targ ownr doif var2 lt 3 and pose eq 4 setv var0 posl
+
+* New caps get the timer by which a cap lying away from every toadstool
+* rots away (owner, 2026-12-07; death-caps.cos).
+scrp 2 15 6 1
+find setv grav 1 targ ownr
+replace setv grav 1 tick 100 targ ownr
+
+* Pear plants (2 24 1) do not grow under water (owner, 2026-12-04, a
+* screenshot of a row of them on the sea floor). A pear seed (2 21 1) that
+* comes to rest in a water room no longer takes root there; it goes back to
+* the soil as one that finds the ground too poor does. (pear-plants.cos
+* clears the ones already growing under water.)
+scrp 2 21 1 9
+find doif intr ge 90 doif intr le 180 setv var9 ov09
+replace doif intr ge 90 and rtyp ne 2 doif intr le 180 setv var9 ov09
+
+* Nor in the sand of the glass tube under the west sea's east shore and of
+* the ramp up out of it to the Gelsemium pit (owner, 2026-12-06, a marked
+* screenshot: "those pear plants should not be able to grow in the sand
+* that is there"): the tube (x 840-1215, below the rock alcove's floor) and
+* the ramp (x 1215-1440). The rock alcove above, with its mushrooms, keeps
+* its soil. VAR9 is free here: the script sets it from OV09 straight after.
+* (pear-plants.cos clears the ones already growing there.)
+scrp 2 21 1 9
+find doif intr ge 90 and rtyp ne 2 doif
+replace setv var9 0 doif posx gt 840 doif posx lt 1215 doif posy gt 975 setv var9 1 endi endi endi doif posx ge 1215 doif posx lt 1440 doif posy gt 900 doif posy lt 1145 setv var9 1 endi endi endi endi doif intr ge 90 and rtyp ne 2 and var9 eq 0 doif
+
+* Trumpet flowers (2 24 3) can be eaten (owner, 2026-12-05: food in the
+* world's bare seeds and plants, seed-and-plant-food.cos, which gives them
+* an eat script and sets the world's own). They were made letting creatures
+* only push them (BHVR touch 1); now push and eat (65). Made from the
+* flower's seed (2 21 4) and its launcher's seed (2 21 5).
+scrp 2 21 4 9
+find setv cls2 2 24 3 setv attr 196 bhvr 1 1
+replace setv cls2 2 24 3 setv attr 196 bhvr 1 65
+scrp 2 21 5 9
+find setv cls2 2 24 3 setv attr 196 bhvr 1 1
+replace setv cls2 2 24 3 setv attr 196 bhvr 1 65
+*
+* C2's dinghy (3 6 2, the sea east of the volcano) sank a little at a time
+* (owner, 2026-12-09: "the raft ... sits below the surface of the water"; his
+* world had it 36 px below Eden's 590). Its rowing bobs it with two moves,
+* 3 px down then back up (or up then down), and the engine can pause a script
+* between the two. A save, or a message to the boat, landing in that gap
+* left it 3 px off for good, every time (36 px = 12 such). Both moves now run
+* in one instant, so nothing can come between them. boat-catch.cos puts a
+* sunk dinghy back at 590.
+scrp 3 6 2 1
+find mvby 0 var0 negv var0 mvby 0 var0
+replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
+scrp 3 6 2 2
+find mvby 0 var0 negv var0 mvby 0 var0
+replace inst mvby 0 var0 negv var0 mvby 0 var0 slow
+
+* A honey pot (2 6 2) put down under a beehive (2 16 2) stayed empty to look
+* at (Caitlin, playtesting, 2026-12-10: "nests do not refill empty honey
+* pots when the latter is placed under them"). The pot's drop script looks
+* for a hive just above it and adds twenty helpings, then stops there, before
+* the step that shows the pot full (pose 0); so the pot was refilled but
+* still showed empty until a creature took a first helping. Now it shows full
+* as soon as it is refilled. Which pots and hives, and how close, are the
+* game's own: any pot, under any hive (its middle within 50 px across, the
+* hive's bottom up to 300 px above the pot's middle).
+scrp 2 6 2 5
+find targ ownr addv ov00 20 stop
+replace targ ownr addv ov00 20 pose 0 stop
+
+* A disturbed wasps' nest always sends a wasp out (Caitlin, playtesting,
+* 2026-12-13: "I hear the noise. Nothing comes out of it"; the owner: "fix
+* the wasp nest so it makes wasps"). The Wasps Nests pack's nest (2 16 3)
+* made a wasp only if it could see a creature, so the hand alone got a buzz
+* and nothing else. Now one always comes out; with no creature to chase it
+* buzzes about near the nest for as long as a chasing wasp would, then goes
+* back in (it went straight back in, too quick to see).
+scrp 2 16 3 256
+find gsub crea doif var9 eq 1 gsub wasp endi
+replace gsub wasp
+
+scrp 2 17 7 9
+find else targ ownr setv attr 0 setv ov00 1 stop endi
+replace else targ ownr rndv var0 -100 100 rndv var1 -100 100 setv var2 1 endi
+
+* The Halloween pack's Devilish Critter comes one at a time (Caitlin,
+* playtesting, 2026-12-13: "like the Doozer"; owner: "3: a"). Its helper
+* (2 1 96) made five, one at each of five set spots; it now makes one, at the
+* first spot (or in the hand, with the Agent Injector's "Into the hand").
+scrp 2 1 96 9
+find mesg wrt+ targ 256 5245 2268 0 mesg wrt+ targ 256 6160 876 0 mesg wrt+ targ 256 5671 1159 0 mesg wrt+ targ 256 2023 1734 0 mesg wrt+ targ 256 6741 2207 0 tick 0
+replace mesg wrt+ targ 256 5245 2268 0 tick 0
+
+* The Halloween pack's objects no longer move the view when they appear
+* (Caitlin, playtesting, 2026-12-13: the view jumped away). Their helpers
+* (2 1 95-99) make them a moment after they are added and then sent the view
+* to them (SYS: CAMT); the Agent Injector shows a new object itself, or puts
+* it into the hand. (setv va99 0: nothing, in the place of the view's move)
+scrp 2 1 95 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 96 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 97 256
+find mvto _p1_ _p2_ sys: camt
+replace mvto _p1_ _p2_ setv va99 0
+
+scrp 2 1 98 256
+find mesg writ targ 500 sys: camt
+replace mesg writ targ 500 setv va99 0
+
+scrp 2 1 99 256
+find setv grav 1 sys: camt
+replace setv grav 1 setv va99 0
+
+* Honey is sweet (Caitlin, playtesting, 2026-12-13: "in C1 it helped with
+* pleasure ... it's a lovely junk food"). A helping from the game's honey pot
+* (2 6 2) gave only starch and less hunger; it now also eases the need for
+* pleasure by 30, as much as most of the game's toys. Old Albia's honey pot
+* (2 6 402, c1-food.txt) already gives some, as in Creatures 1.
+scrp 2 6 2 12
+find stim writ from 0 255 0 0 73 100 37 100 0 0 0 0
+replace stim writ from 0 255 0 0 73 100 37 100 36 30 0 0
+
+* Nuts feed (owner, 2026-12-10, from an audit of the Ecology Kit's Analyse
+* page). The nut's eat script (2 25 6, from the nut plant 2 4 4) sends its
+* food with "stim writ targ", and TARG in an event script is the object
+* itself, so a creature that ate a fresh nut got nothing, in Creatures 2 as
+* here. Now the eater gets it (FROM), with the game's own amounts (starch
+* 100, glucose 30, hunger decrease 80), whole (pose 0) or half-opened (1).
+scrp 2 25 6 12
+find doif pose eq 0 snde chwp pose 6 setv ov00 3 stim writ targ
+replace doif pose eq 0 snde chwp pose 6 setv ov00 3 stim writ from
+
+scrp 2 25 6 12
+find doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ targ
+replace doif pose eq 1 snde chwp pose 6 setv ov00 3 stim writ from
+
+* The frog's wall checks speak no more (Caitlin, playtesting, 2026-12-11: an
+* "obs0" bubble flashing in the middle of the screen at all times in one
+* world). C2's own Frog.cob (the grown frog, 2 20 18) turns around when it
+* comes within 50 px of a wall, and its script also shows "obs0" or "obs1"
+* there in a bubble in the middle of the view, a check its makers left in.
+* A frog stuck by a wall showed it every few ticks. The turn stays; the
+* bubble goes.
+scrp 2 20 18 9
+find bble [obs0] 5 0 1 gsub turn
+replace gsub turn
+
+scrp 2 20 18 9
+find bble [obs1] 5 0 1 gsub turn
+replace gsub turn
+
+* The Flying Saucer's timer no longer fails while it flies (Caitlin,
+* playtesting, 2026-12-11). C2's own Flying Saucer TNG.cob (3 1 4): far from
+* the norn it has come for, the timer unfreezes the creature chosen (NORN,
+* its TARG from then on) and goes on to "targ ov01", which then reads that
+* creature's OV01, not the saucer's; it is empty, so the script stopped on
+* an invalid target at every timer run on the way (25 to 40 errors a trip).
+* It now unfreezes the saucer's own norn (its OV01) and goes back to the
+* saucer, as the script's other branches do.
+scrp 3 1 4 9
+find targ norn doif frzn eq 1 setv frzn 0 endi else
+replace targ ov01 doif frzn eq 1 setv frzn 0 endi targ ownr else
+
+scrp 3 1 4 9
+find targ norn doif frzn eq 1 setv frzn 0 endi else
+replace targ ov01 doif frzn eq 1 setv frzn 0 endi targ ownr else
+
+* Its beam's script (3 1 4 256) likewise ended on an error at each
+* abduction: it removes the beam with "kill targ" and then sets the timer
+* with "tick 2", on that removed beam. The timer goes back to the saucer.
+scrp 3 1 4 256
+find rtar 2 11 9 kill targ tick 2 else
+replace rtar 2 11 9 kill targ targ ownr tick 2 else
+
+* A jellyfish never stops for good (owner, 2026-12-13: one "seems to be
+* stuck" at the west end of its sea room, by the pier). The game's
+* jellyfish (2 19 8) drifts at its OV50 (-2 or 2), set as velocity only by
+* a one-off timer after each bump (event 6, which turns it round); once its
+* velocity was lost (it was 0, timer stopped, in the owner's world) nothing
+* ever set it again. Now the bump sets the velocity at once, and the timer
+* keeps setting it every 2 seconds (jellyfish.cos starts any still).
+scrp 2 19 8 9
+find tick 0 setv velx ov50
+replace setv velx ov50
+
+scrp 2 19 8 6
+find setv ov50 -2 endi tick 1
+replace setv ov50 -2 endi setv velx ov50 tick 20
+
+* "Stay" on the verb computer (3 3 1; Caitlin, 2026-12-14: in the word list,
+* but no machine taught it). The computer gains an 18th word: the word list
+* (verb-computer-stay.cos) adds "stay" after "why", its scripts step on to it
+* and round from it, and its picture (frames 88 to 91, made from the game's
+* own acmp.s16 by madeart/verb_computer_stay.cpp) shows for it.
+scrp 3 3 1 1
+find doif from ne pntr addv obv0 1 doif obv0 gt 16
+replace doif from ne pntr addv obv0 1 doif obv0 gt 17
+
+scrp 3 3 1 1
+find doif var0 gt 45 addv obv0 1 doif obv0 gt 16 setv obv0 0 endi else doif obv0 eq 0 setv obv0 16
+replace doif var0 gt 45 addv obv0 1 doif obv0 gt 17 setv obv0 0 endi else doif obv0 eq 0 setv obv0 17
+
+scrp 3 3 1 1
+find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
+replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0
+
+scrp 3 3 1 2
+find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
+replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0
+
+* "Fly" and "swim" on the verb computer (owner, 2026-12-23; the engine's
+* creatures/NewVerbs.h). Each is there only while its option is on, so the
+* last word's place is in OV04 and the pictures of the places after "stay" in
+* OV05 and OV06, all three kept by the engine. (After "stay"'s own patches,
+* above: these find what they leave.)
+scrp 3 3 1 1
+find doif from ne pntr addv obv0 1 doif obv0 gt 17
+replace doif from ne pntr addv obv0 1 doif obv0 gt obv4
+
+scrp 3 3 1 1
+find doif var0 gt 45 addv obv0 1 doif obv0 gt 17 setv obv0 0 endi else doif obv0 eq 0 setv obv0 17
+replace doif var0 gt 45 addv obv0 1 doif obv0 gt obv4 setv obv0 0 endi else doif obv0 eq 0 setv obv0 obv4
+
+scrp 3 3 1 1
+find doif obv0 eq 17 setv var0 88 endi part 1 base var0
+replace doif obv0 eq 17 setv var0 88 endi doif obv0 eq 18 setv var0 obv5 endi doif obv0 eq 19 setv var0 obv6 endi part 1 base var0
+
+scrp 3 3 1 2
+find doif obv0 eq 17 setv var0 88 endi part 1 base var0
+replace doif obv0 eq 17 setv var0 88 endi doif obv0 eq 18 setv var0 obv5 endi doif obv0 eq 19 setv var0 obv6 endi part 1 base var0
+
+scrp 3 3 1 9
+find addv ov00 1 doif ov00 gt 16
+replace addv ov00 1 doif ov00 gt ov04
+
+* Doozers say "Shee" (owner, 2026-12-14). A doozer's word board (3 3 10)
+* fills places 0 to 34 with the names of things and kinds of creature and
+* picks a place from 0 to 35, so one time in 36 it chose the empty place
+* (Blackboard.cpp says nothing for it). "Shee" (word 55, the statue on its
+* throne: Language::SHEE_WORD) goes in that place.
+scrp 3 3 10 7
+find bbd: vocb 31 51 4 rndv ov00 0 35
+replace bbd: vocb 31 51 4 bbd: vocb 35 55 1 rndv ov00 0 35
+
+* A trumpet flower grown from the flower's own seed grows (2026-12-14). The
+* seed (2 21 4) made the plant without starting its timer, so it stood as
+* a seedling for good, never flowering or seeding; the launcher's seed
+* (2 21 5) starts it (tick 10), as here now. Found while the buffered soil
+* was built (nutrient-model-proposal.md): trumpet flowers had died out.
+scrp 2 21 4 9
+find rndv var0 1 4 setv ov01 var0 kill ownr
+replace rndv var0 1 4 setv ov01 var0 tick 10 kill ownr
+
+* A trumpet flower's own seed takes root (2026-12-14). The seed (2 21 4)
+* drifts on the wind, falls when it touches a ceiling (state 1), and on
+* reaching the floor was marked state 3, which nothing handles; its rooting
+* (state 2: on the ground, not carried, a new plant) was never reached, so
+* the flower's own seeds never grew (a fresh world, 7 minutes flat out with
+* the wind pollinating: 7 seeds landed, none rooted). Now a seed reaching
+* the floor stops there (GRAV 0: resting, it was still counted as falling)
+* and roots where the launcher's seeds do (2 21 5: inorganic nutrient
+* 70-180), not in water and not where five trumpet flowers already grow
+* within 500 px; otherwise it rots back into the soil.
+scrp 2 21 4 6
+find doif wall eq 3 setv ov00 3 endi
+replace doif wall eq 3 setv ov00 2 setv grav 0 tick 20 endi
+scrp 2 21 4 9
+find doif ov00 eq 2 doif carr eq 0 doif grav eq 0 inst setv var0 posl setv var1 post new: simp trum 28
+replace doif ov00 eq 2 doif carr eq 0 doif grav eq 0 setv var4 0 doif rtyp eq 2 setv var4 1 endi doif intr lt 70 setv var4 1 endi doif intr gt 180 setv var4 1 endi setv rnge 500 setv var5 0 esee 2 24 3 addv var5 1 next targ ownr doif var5 ge 5 setv var4 1 endi doif var4 eq 1 addv ontr 5 kill ownr stop endi inst setv var0 posl setv var1 post new: simp trum 28
+
+* The volcano's lava under water (owner, 2026-12-16; volcano-waterlocks.cos,
+* after Jay Dino's Flood Volcano v2.0). Its flame (2 3 14) and its two
+* kinds of lava bubble (2 3 15, 2 3 16) heat the creatures near them
+* (Hotness Increase, Coldness Decrease) whatever the room; while the
+* volcano is flooded (room type 2) they do not, as with that COB. A world
+* that once had the COB has its versions of these scripts, which heat only
+* in a room of type 1: the volcano's rooms are type 0 (Eden's) once the
+* flood is gone, so they never heated again. That test becomes "not water"
+* too.
+scrp 2 3 14 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 14 9
+find stim shou 10 9 100 0 22 100 0 0 0 0 0 0
+replace doif rtyp ne 2 stim shou 10 9 100 0 22 100 0 0 0 0 0 0 endi
+scrp 2 3 15 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 15 9
+find stim shou 30 255 0 0 22 50 38 50 0 0 0 0
+replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi
+scrp 2 3 16 9
+find doif rtyp eq 1
+replace doif rtyp ne 2
+scrp 2 3 16 9
+find stim shou 30 255 0 0 22 50 38 50 0 0 0 0
+replace doif rtyp ne 2 stim shou 30 255 0 0 22 50 38 50 0 0 0 0 endi
+
+* The spider by the treehouse web (2 19 9; owner, 2026-12-18, a player's
+* report: "the spider moves horizontally across the screen on its own at
+* times", and a picture of it stuck on a pillar by the Incubator). When its
+* web (2 3 19) catches a critter, the spider's message script walks it down
+* to the catch and back up by speeds (VELX, VELY) it sets and clears on each
+* leg. The spider can be activated (ATTR 4), and its activate script cut the
+* walk short with a speed still set: with no physics and no collisions it
+* then slid on across the world for good, and the next catch walked it all
+* the way back. The walk is now LOCKed, as the C2 CAOS guide has it for a
+* script that must not be interrupted. (spider-home.cos sets a spider found
+* away from home back on its web at load.)
+scrp 2 19 9 256
+find base 9 anim [012R] setv vely 2 loop
+replace lock base 9 anim [012R] setv vely 2 loop
+
+* Volcano Garden (the owner's 1999 COB; pictures Christian Herwitz, scripts
+* Jay Dino): its timer, once, killed the volcano's southwest hatch (2 9 10),
+* the lava's bubbles and the steam (2 3 15 to 17), took their scripts and the
+* flame's away, and opened the hatch's doorway for good. Under the Flood
+* Volcano that left the west airlock with no inner door, and none of it came
+* back when the garden was removed. The hatch stays now, a regular one with
+* the garden alone and the airlock's with both, and volcano-garden.cos hides
+* the rest while the garden is there (owner, 2026-12-21).
+scrp 2 1 21067 9
+find enum 2 3 15 kill targ next enum 2 3 16 kill targ next enum 2 3 17 kill targ next enum 2 9 10 kill targ next setv door 1 212 163 255 scrx 2 9 10 1 scrx 2 3 14 9 scrx 2 3 15 9 scrx 2 3 16 9 scrx 2 3 17 9 targ ownr
+replace targ ownr
+* and it hides the two vents standing in its lake, where it killed them: they
+* are back when the garden goes
+find doif posl lt 7662 kill targ
+replace doif posl lt 7662 show 0

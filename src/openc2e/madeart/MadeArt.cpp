@@ -7,6 +7,7 @@
 #include "common/creaturesImage.h"
 #include "common/case_insensitive_filesystem.h"
 
+#include <array>
 #include <set>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_filesystem.h>
@@ -148,8 +149,7 @@ Rgba backgroundRegion(int x0, int y0, int x1, int y1) {
 	return out;
 }
 
-std::vector<Rgba> gameSprite(const std::string& name) {
-	S16 s = readS16(findGameImageFile(name + ".s16"));
+static std::vector<Rgba> spriteFrames(const S16& s) {
 	std::vector<Rgba> out;
 	for (auto& f : s.frames) {
 		Rgba im(f.w, f.h);
@@ -165,6 +165,14 @@ std::vector<Rgba> gameSprite(const std::string& name) {
 	return out;
 }
 
+std::vector<Rgba> gameSprite(const std::string& name) {
+	return spriteFrames(readS16(findGameImageFile(name + ".s16")));
+}
+
+std::vector<Rgba> playerSprite(const std::string& name) {
+	return spriteFrames(readS16(findImageFile(name + ".s16")));
+}
+
 Register::Register(const std::string& name, Maker maker, bool replaces) {
 	recipes()[name] = std::move(maker);
 	replacing()[name] = replaces;
@@ -178,6 +186,24 @@ bool replacesGame(const std::string& name) {
 	for (const char* ext : {".s16", ".c16", ".png"})
 		if (fs::exists(getUserDataDir() / "Overrides" / "Images" / (name + ext), ec))
 			return false;
+	return true;
+}
+
+static std::map<std::string, std::array<uint8_t, 3>>& eyeColours() {
+	static std::map<std::string, std::array<uint8_t, 3>> r;
+	return r;
+}
+
+RegisterEyeColour::RegisterEyeColour(const std::string& name, uint8_t r, uint8_t g, uint8_t b) {
+	eyeColours()[lower(name)] = {r, g, b};
+}
+
+bool eyeColour(const std::string& name, uint8_t rgb[3]) {
+	auto it = eyeColours().find(lower(name));
+	if (it == eyeColours().end() || !replacesGame(it->first))
+		return false;
+	for (int i = 0; i < 3; i++)
+		rgb[i] = it->second[i];
 	return true;
 }
 

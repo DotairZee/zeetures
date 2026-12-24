@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+class genomeFile;
+
 namespace Openc2eImgui {
 
 struct BreedInfo {
@@ -42,6 +44,9 @@ struct BreedInfo {
 	// kept there for creatures hatched before, and not listed as a breed
 	int origSpecies = -1;
 	std::vector<std::string> files; // installed files, relative to the user data folder
+	// an earlier release of the Borg Norns than 8.3 (BorgNorns.h): kept, and
+	// drawn for creatures already living, but with no eggs (owner, 2026-12-23)
+	bool disabled = false;
 };
 
 const char* BreedSpeciesName(int species);
@@ -64,6 +69,7 @@ const BreedInfo* FindBreed(int species, int slot);
 // the breed a C2 genome looks like (its head's appearance gene), named as
 // the Breeder's Kit names it ("Golden Desert"); empty if it can't be read
 std::string BreedNameOfGenome(const std::vector<uint8_t>& genome);
+std::string BreedNameOfGenome(const ::genomeFile& genome); // (its head's breed, as above)
 
 // breeds.txt in the user data folder: one line per imported breed
 void SaveBreedRegistry();
@@ -87,6 +93,12 @@ int GenomeGenus(const std::vector<uint8_t>& genome);
 // the norn set, else that letter followed by a, b ... ("ka").
 int DefaultNornSlotFor(const BreedInfo& b);
 bool MoveBreedToNornSet(const BreedInfo& b, int slot, std::string& err);
+// every imported norn breed still filed in another kind's set, moved to the
+// norns' (owner, 2026-12-23: "if any norn breeds are being put in non-norn
+// slots, please make sure they go into norn slots!"). Imports have gone there
+// since 2026-11-11; this is for breeds installed before. The old files stay
+// for creatures hatched from them. Returns how many moved.
+int MoveNornBreedsHome();
 // an imported breed to another free slot, in its own set or another (its
 // picture and body-data files copied under the new names, the pack's
 // genomes and eggs changed to match, the registry updated; the old files

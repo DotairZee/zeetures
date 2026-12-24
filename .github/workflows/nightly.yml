@@ -1,11 +1,13 @@
 name: nightly
 
-# A nightly build of Zeetures, this fork (owner, 2026-11-15): each night, if anything
-# has been committed since the last nightly, build it and replace the
-# "nightly" pre-release with the new build (Linux, Windows, macOS on Apple
-# Silicon and Intel, and 32-bit Linux and Windows). Run by hand (Actions > nightly >
-# Run workflow) to build now, changed or not; run on another branch, it
-# builds everything but publishes nothing.
+# The release build of Zeetures, this fork (owner, 2026-11-15; named for the
+# nightly builds it once made): build every system and replace the "nightly"
+# pre-release with the new build (Linux, Windows, macOS on Apple Silicon and
+# Intel, and 32-bit Linux and Windows). Run only when asked (owner,
+# 2026-12-14: "you can turn off the automatic nightlies. just update when I
+# tell ya to"): by tools/release/release.sh, or by hand (Actions > nightly >
+# Run workflow). Run on another branch, it builds everything but publishes
+# nothing.
 #
 # Players' downloads (owner, 2026-11-20: no command line): Zeetures-Setup.exe
 # (Windows installer, 64- and 32-bit), Zeetures-macOS.dmg (one app for
@@ -13,8 +15,6 @@ name: nightly
 # (Linux), beside the plain archives. Scripts: packaging/.
 
 on:
-  schedule:
-    - cron: "0 9 * * *" # 09:00 UTC, the small hours in Montana
   workflow_dispatch:
 
 permissions:
@@ -141,6 +141,14 @@ jobs:
       with:
         name: windows
         path: zeetures-nightly-windows-x64.zip
+    # (the program's debug symbols, kept with the run and never published:
+    # they turn a player's crash report, zeetures-crash.dmp, into function
+    # names and lines; 2026-11-29)
+    - uses: actions/upload-artifact@v4
+      with:
+        name: windows-symbols
+        path: build/**/Zeetures.pdb
+        retention-days: 90
 
   # macOS: one universal program (Apple Silicon and Intel, macOS 10.15 and
   # later) as Zeetures.app in a disk image. GitHub's macOS runners were
@@ -148,16 +156,46 @@ jobs:
   # acquired by Runner"), so if this job does not finish, macos-fallback
   # builds the same on an Intel runner, a separate pool; and if both fail,
   # the release keeps the previous night's disk image (release, below).
+  # Which Mac runs the Mac jobs (owner, 2026-12-14: "setup the MacBook as
+  # the primary runner, but move to GitHub if it's not available (i.e., not
+  # on), and don't let the Mac build stop you from releasing the other
+  # builds"): his MacBook (a self-hosted runner, labels zh-mac) while its
+  # heartbeat, the repository variable ZH_MAC_SEEN (Unix seconds, set every 2
+  # minutes while the runner is up), is under 5 minutes old; otherwise
+  # GitHub's macos-15. Never for a pull request: code from others never runs on
+  # the MacBook.
+  runner:
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.pick.outputs.mac }}
+    steps:
+    - id: pick
+      env:
+        SEEN: ${{ vars.ZH_MAC_SEEN }}
+      run: |
+        now=$(date +%s)
+        if [ "${{ github.event_name }}" != pull_request ] && [ -n "$SEEN" ] && [ $((now - SEEN)) -lt 300 ]; then
+          echo "The MacBook was seen $((now - SEEN)) s ago: the Mac jobs run on it."
+          echo 'mac=["self-hosted","macOS","ARM64","zh-mac"]' >> "$GITHUB_OUTPUT"
+        else
+          echo "The MacBook has not been seen lately (${SEEN:-never}): the Mac jobs run on GitHub's."
+          echo 'mac="macos-15"' >> "$GITHUB_OUTPUT"
+        fi
+
   macos:
-    needs: check
+    needs: [check, runner]
     if: needs.check.outputs.build == 'true'
-    runs-on: macos-15
+    runs-on: ${{ fromJSON(needs.runner.outputs.mac) }}
     continue-on-error: true
     timeout-minutes: 90
     outputs:
       built: ${{ steps.done.outputs.built }}
     steps:
     - uses: actions/checkout@v4
+    # (on the MacBook: kept awake through the job; the runner ends it after)
+    - name: Keep the MacBook awake
+      if: runner.environment == 'self-hosted'
+      run: caffeinate -i -t 7200 &
     - name: Build and package
       run: packaging/macos/build.sh Zeetures-macOS.dmg
     - uses: actions/upload-artifact@v4
@@ -175,6 +213,8 @@ jobs:
     runs-on: macos-15-intel
     continue-on-error: true
     timeout-minutes: 90
+    outputs:
+      built: ${{ steps.done.outputs.built }}
     steps:
     - uses: actions/checkout@v4
     - name: Build and package
@@ -183,6 +223,8 @@ jobs:
       with:
         name: macos
         path: Zeetures-macOS.dmg
+    - id: done
+      run: echo "built=true" >> "$GITHUB_OUTPUT"
 
   # 32-bit builds (owner, 2026-11-15: it should run on 32-bit machines
   # too); allowed to fail like the other new ones
@@ -208,6 +250,14 @@ jobs:
       with:
         name: windows-32
         path: zeetures-nightly-windows-x86.zip
+    # (the program's debug symbols, kept with the run and never published:
+    # they turn a player's crash report, zeetures-crash.dmp, into function
+    # names and lines; 2026-11-29)
+    - uses: actions/upload-artifact@v4
+      with:
+        name: windows-32-symbols
+        path: build/**/Zeetures.pdb
+        retention-days: 90
 
   # The Windows installer: both builds in one Zeetures-Setup.exe (Inno Setup)
   windows-installer:
@@ -273,7 +323,9 @@ jobs:
           Zeetures-i686.AppImage
 
   release:
-    needs: [check, linux, linux-appimage, windows, windows-32, windows-installer, macos, macos-fallback, linux-32]
+    # (not the Mac: it is published without waiting for it, and release-mac
+    # adds tonight's disk image once it is built; owner, 2026-12-14)
+    needs: [check, linux, linux-appimage, windows, windows-32, windows-installer, linux-32]
     # (only the creature-mind branch publishes; other branches just build)
     if: always() && needs.check.outputs.build == 'true' && needs.linux.result == 'success' && github.ref_name == 'creature-mind'
     runs-on: ubuntu-latest
@@ -334,8 +386,12 @@ jobs:
           echo
           echo "**Which file:** Windows: \`Zeetures-Setup.exe\`. Mac (Apple Silicon or Intel): \`Zeetures-macOS.dmg\`. Linux: \`Zeetures-x86_64.AppImage\` (\`Zeetures-i686.AppImage\` on 32-bit). The one-time steps for each are under [Download and play](https://github.com/${GITHUB_REPOSITORY}#download-and-play). The .zip and .tar.gz files are the same programs unpacked, for those who prefer them."
           echo
-          if [ -s carried.txt ]; then
-            echo "**Kept from the previous nightly** ($(cat previous-title.txt 2>/dev/null)), because tonight's build of it did not finish (often no GitHub runner was free): $(sed 's/.*/`&`/' carried.txt | paste -sd, - | sed 's/,/, /g'). It does not have tonight's changes."
+          if grep -qx Zeetures-macOS.dmg carried.txt; then
+            echo "<!-- mac-pending -->**Mac:** \`Zeetures-macOS.dmg\` is the previous nightly's ($(cat previous-title.txt 2>/dev/null)) until tonight's Mac build finishes and replaces it."
+            echo
+          fi
+          if grep -vqx Zeetures-macOS.dmg carried.txt; then
+            echo "**Kept from the previous nightly** ($(cat previous-title.txt 2>/dev/null)), because tonight's build of it did not finish (often no GitHub runner was free): $(grep -vx Zeetures-macOS.dmg carried.txt | sed 's/.*/`&`/' | paste -sd, - | sed 's/,/, /g'). It does not have tonight's changes."
             echo
           fi
           echo "Every change since the fork, in technical detail: [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/CHANGELOG.md)."
@@ -386,4 +442,48 @@ jobs:
           if [ "$code" = 200 ] && [ "$i" -ge 3 ]; then exit 0; fi
         done
         echo "The release is not public."
+        exit 1
+
+  # The Mac's disk image, added to the release once it is built (on the
+  # MacBook, or GitHub's Apple Silicon or Intel Macs), with its line in the
+  # updater's file; the release went out without waiting for it. Only to
+  # tonight's release: if a later run has replaced it, nothing is changed.
+  release-mac:
+    needs: [check, release, macos, macos-fallback]
+    if: always() && needs.release.result == 'success' && (needs.macos.outputs.built == 'true' || needs.macos-fallback.outputs.built == 'true')
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - uses: actions/download-artifact@v4
+      with:
+        name: macos
+        path: mac
+    - name: Add the disk image to the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        git fetch -q origin "+refs/tags/nightly:refs/tags/nightly"
+        if [ "$(git rev-parse "refs/tags/nightly^{commit}")" != "$GITHUB_SHA" ]; then
+          echo "The nightly release is from another commit now; tonight's Mac build is not added."
+          exit 0
+        fi
+        dmg=mac/Zeetures-macOS.dmg
+        gh release upload nightly "$dmg" --clobber
+        gh release download nightly -p zeetures-update.txt -D old
+        { grep -v '^file Zeetures-macOS.dmg ' old/zeetures-update.txt
+          echo "file Zeetures-macOS.dmg $(stat -c %s "$dmg") $(sha256sum "$dmg" | cut -d' ' -f1)"; } > zeetures-update.txt
+        cat zeetures-update.txt
+        gh release upload nightly zeetures-update.txt --clobber
+        gh release view nightly --json body -q .body | grep -v '<!-- mac-pending -->' > notes.md
+        gh release edit nightly --notes-file notes.md
+        url="https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/Zeetures-macOS.dmg"
+        for i in 1 2 3 4 5 6; do
+          sleep 20
+          code=$(curl -sL -o /dev/null -w '%{http_code}' "$url" || true)
+          echo "Public download: $code"
+          [ "$code" = 200 ] && exit 0
+        done
+        echo "The disk image is not downloadable."
         exit 1

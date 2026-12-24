@@ -16,7 +16,16 @@
 *   chime (the triangle's sound, tri_) as they light; no threat at all.
 * OV00 is 1 while lit.
 
-scrp 2 19 6 9
+* The Shee statue (owner and Caitlin, 2026-12-14): the statue itself is in
+* the game's background, so creatures never saw it (only its eyes and lit
+* hands, which C2 counted as "badcritters"). Its body is now an object of its
+* own, 2 19 8: a clear picture (zshe, made by the engine) over the statue from
+* its head to the throne's foot, which creatures see, go to, and know by the
+* word "Shee" (the engine's kind 34; the eyes and hands are no longer seen).
+* The calm and the healing come from it, so a creature that goes to the
+* statue finds it eases fear, loneliness and pain. Made again at each load
+* (an addition's objects are not saved).
+scrp 2 19 8 9
   setv thrt 0
   setv rnge 500
   stim shou 100 255 0 0 44 30 42 20 0 0 0 0
@@ -37,24 +46,38 @@ scrp 2 19 6 9
     doif ov00 eq 0
       snde tri_
       setv ov00 1
-      pose 1
+      enum 2 19 6 pose 1 next
       enum 2 19 7 pose 1 next
     endi
   else
     doif ov00 eq 1
       setv ov00 0
-      targ ownr
-      pose 0
+      enum 2 19 6 pose 0 next
       enum 2 19 7 pose 0 next
     endi
   endi
   targ ownr
 endm
 
+* the eyes' own timer (the calm and healing, before 2026-12-14) is stopped
+scrp 2 19 6 9
+  tick 0
+endm
+
 enum 2 19 6
   setv thrt 0
   setv ov00 0
   pose 0
-  tick 20
+  tick 0
 next
 enum 2 19 7 pose 0 next
+enum 2 19 8 kill targ next
+inst
+new: simp zshe 1 0 1 0
+setv cls2 2 19 8
+setv attr 0
+setv thrt 0
+setv ov00 0
+mvto 1140 2040
+tick 20
+slow

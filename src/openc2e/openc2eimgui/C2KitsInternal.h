@@ -3,6 +3,7 @@
 // Shared pieces for the kit pages (C2Kits.cpp, HealthKit.cpp, ScienceKit.cpp).
 
 #include "ImGuiUtils.h"
+#include "AgentHelpers.h"
 
 #include <initializer_list>
 #include <string>
@@ -25,12 +26,20 @@ namespace Openc2eImgui {
 // loaded at runtime and never shipped. Pictures are cached by name.
 Texture KitPicture(const std::string& name); // a .bmp drawn as it is
 Texture KitPhotoTexture(const std::filesystem::path& path); // a photo in the world folder (cached)
+void KitLayoutFollowsWorld(); // C2Kits.cpp: after "Save World As", the copy's kits.ini
+void RemakeC1Genome(); // BreedPacks.cpp: the C1 grendels' genome, as the world's personalities setting asks
 void DrawGraveyardKit();
 void DrawMindKit(); // MindKit.cpp
 void DrawEcologyKit(); // EcologyKit.cpp
+void DrawCryolabKit(); // CryolabKit.cpp
+void DrawAchievementsKit(); // AchievementsKit.cpp
+void SetUpAchievements(); // (the kit's opener and the chime: once)
+void TickAchievementChime(); // each frame
 void EcologyKitTick(); // records the Monitor's pinned rooms, whatever is open
 void OpenGraveyardAt(const std::string& moniker); // the Graveyard Kit at that creature's stone
+void OpenFamilyOf(const std::string& moniker); // the Owner's Kit's Family page for that creature, living or dead
 const std::vector<Texture>& KitSprites(const std::string& name); // .s16 frames, transparent background
+const std::vector<Texture>& KitPartSprites(const std::string& name); // a creature part's frames, transparent as the world draws them
 
 // The files in a zip (stored or deflated), names without folders; false
 // with a reason if it is not a zip it can read (BreedersKit.cpp).
@@ -48,10 +57,20 @@ Agent* KitCreatureAgent();
 // ChemGroups (with "All" first).
 const std::vector<std::string>& KitChemicalNames();
 const std::vector<std::pair<std::string, std::vector<int>>>& KitChemicalGroups();
+// the groups a chemical is in, but All ("Digestive and Medicinal"), for
+// finding it in the Science Kit
+std::string KitChemicalGroupsOf(int chem);
+// a small "?" that opens the Help at a topic ("Chemicals"), as named in
+// data/help/help-topics.md; on the same line as what is before it
+void KitHelpSign(const char* topic);
 
 // For pages that need a creature: when none is selected, says so and
 // returns false.
 bool KitNeedsCreature();
+
+// the page the director's "kit ID PAGE" asked a kit without tabs to show
+// (the Cryolab: a change's key), taken once; "" if none
+std::string TakeKitPage(const char* id);
 
 // Draws a number in the kit's green LED digits (led.s16: 0-9, 10 blank,
 // 11 minus, 12 degrees C, 13 degrees F, 14 point) from a string of digits,
@@ -65,8 +84,9 @@ void KitBar(float level, const char* label, float width = 192, bool need = false
 // The kits' own look (one style for every page; no C2 panel art):
 // green, amber or red for a level 0-1 (a need is good when low)
 ImU32 KitLevelColor(float level, bool need = false);
-// a section heading: warm text with a faint rule under it
-void KitHeading(const char* text);
+// a section heading: warm text with a faint rule under it, and a "?" to a
+// help topic beside it if one is named
+void KitHeading(const char* text, const char* helpTopic = nullptr);
 // a temperament trait's bar in its own color (Owner's Kit, Temperament page)
 void TraitBar(int trait, int percent, const char* label, float width);
 // a reading in a small panel: heading, the value large with its unit, a
@@ -82,8 +102,9 @@ void KitCreaturePhoto(Agent* a, ImVec2 size);
 
 // Gene notes: the captions and comments C2's genetics files give each gene
 // (Genetics/norn.gno, gren.gno, ettn.gno, by the creature's genus). Notes
-// are matched by a gene's place among the genes of its kind, so they fit the
-// species' original genome; duplicated or deleted genes shift them. Caption
+// are matched by a gene's own number (the "which" byte of its header, kept
+// through crossing and duplication), or, where that has no note, by its place
+// among the genes of its kind. Caption
 // "HEART", comment in plain text (from RTF). Null when there is no note.
 struct KitGeneNote {
 	std::string caption, comment;
@@ -100,8 +121,9 @@ std::vector<std::string> KitAppletDataFiles(const std::string& sub, const std::s
 
 // The COBs of an Applet Data subfolder as tiles (each one's own picture and
 // name; click one to read about it, then add it to the world). added: the
-// message after adding, with {} for its name.
-void KitCobShelf(const char* subfolder, const char* hint, const char* added);
+// message after adding, with {} for its name. intoHand: the new object goes
+// into the hand, wherever the player is (the Doctor's medicines).
+void KitCobShelf(const char* subfolder, const char* hint, const char* added, bool intoHand = false);
 
 // ---- creatures and their records ----
 // every living C1/C2 creature in the world
@@ -115,7 +137,9 @@ const char* KitSpeciesWord(Agent* a); // "norn", "grendel", "ettin"
 // ages and dates: C2 time runs a part of the day per 3600 world ticks, 5
 // parts a day, 4 days a season, 4 seasons a year
 unsigned int KitAgeTicks(monikerData& m);
-std::string KitAgeText(unsigned int ticks, bool minutes = true); // "2 days 3 parts (54 min of play)"
+std::string KitAgeText(unsigned int ticks, bool old = false); // "40.2 days / 20h 6m" (old: "40.2 days old / ...")
+std::string KitDayCount(unsigned int ticks); // "40.2 days"
+std::string KitPlayTime(unsigned int ticks); // "20h 6m" of play at normal speed
 std::string KitDateText(unsigned int worldtick); // "Summer, day 3, year 001"
 // a creature's health, 0-1: its weakest organ's short-term life force
 // against that organ's start (what failing kills it; the status bar shows
@@ -128,7 +152,16 @@ std::string KitWhere(Agent* a);
 std::string KitWhereAt(float x, float y); // the same for a point in the world
 // a small picture (660 px wide, dimmed) of a metaroom's background, made
 // once per background; w and h are its size
-Texture KitMapPicture(MetaRoom* m, int& w, int& h);
+// (below: Old Albia's picture under it, once found, open or closed)
+Texture KitMapPicture(MetaRoom* m, int& w, int& h, bool below);
+// how far down the world KitMapPicture's picture reaches (Old Albia's too, if below)
+int KitMapHeight(MetaRoom* m, bool below);
+// whether the kits' maps show Old Albia: as their checkbox says, ticked
+// whenever Old Albia opens and unticked whenever it closes (never once it
+// has not been found)
+bool KitMapShowsBelow();
+// that checkbox, under a map of metaroom m (nothing unless found)
+void KitMapBelowCheckbox(MetaRoom* m);
 // selects a creature and moves the camera to it
 void KitGoTo(const std::shared_ptr<Agent>& a);
 // the game's word for a kind of thing (catalogue words 16 on: "Toy",
@@ -152,6 +185,10 @@ void KitAlarmsTick();
 void BreedPacksTick(); // BreedPacks.cpp: Zeetures's recommended breed packs, fetched and imported
 void KitAlarmsReadLine(const char* line);
 void KitAlarmsWrite(ImGuiTextBuffer* buf);
+// ---- the family tree's folded branches, per creature (Owner's Kit), kept in
+// kits.ini as "TreeFold=MONIKER up:A,down:B" ----
+void KitTreeFoldsReadLine(const char* line);
+void KitTreeFoldsWrite(ImGuiTextBuffer* buf);
 
 // ---- which notices show on the status bar (owner, 2026-11-21: "there should
 // be a checkbox in the kit that determines whether the notification should
@@ -160,7 +197,6 @@ void KitAlarmsWrite(ImGuiTextBuffer* buf);
 // life log; it only does not appear on the status bar. Kept in kits.ini.
 bool KitNoticeShown(int kind);
 // a row of checkboxes at the bottom of a kit, one per kind it owns
-void KitNoticeSwitches(std::initializer_list<std::pair<int, const char*>> kinds);
 
 // a page tab (ImGui::BeginTabItem; the test aid can pick one)
 bool KitTab(const char* label);
@@ -170,9 +206,15 @@ void WorldHistoryPage(); // Chronicles Kit (OwnersKit.cpp)
 void DrawChroniclesKit();
 
 void DrawHealthKit();
+void BreedsPage(); // BreedersKit.cpp: the Hatchery's Breeds tab
+void MindGenesPage(); // OwnersKit.cpp: the Mind Kit's Genes tab
+// the chemicals a script's stimuli give, by event (HealthKit.cpp)
+void KitChemicalReadings(const std::vector<std::pair<int, ::ScriptStimulus>>& readings);
 void DrawScienceKit();
 void DrawBreedersKit();
 void DrawOwnersKit();
+// photos lightning asked for (Lightning::takePhotoRequest), each frame
+void TakeRequestedPhotos();
 void DrawObservationKit();
 
 } // namespace Openc2eImgui

@@ -1,0 +1,432 @@
+* Three area food plants (openc2e Creatures 2 project; our own script and
+* our own art, art/area_plants/sprites.py). Run by openc2e after the world
+* loads, every load, and safe to repeat.
+*
+* Owner, 2026-12-05 (from a playtester's ideas): a food plant for each of
+* three places, each as nourishing as the tomato and living as the tomato
+* does: the Terrarium Bell-Gourd in the biodomes, the Stone-Speckled Plum at
+* the grey rock with the stone head, and the Pearl-Drop Sea-Willow in the
+* willow garden in the glass sphere by the sea. They self-seed (unlike our
+* fruit bushes, which do not spread): a fruit that lies uneaten until it
+* rots, or is eaten down to its seed, may root a new plant where it lies,
+* on dry ground with some soil, in its own place where it can be seen,
+* not within 30 px of another of its kind, and not where three of its kind
+* already grow within 400 px (a fruit that rolls out of its place just rots
+* away). Each place gets two plants whenever none of its own kind grows
+* there, so every world has them (dropped onto the floor: a small push down
+* starts an object falling).
+*
+* The plant (2 4 S, sprite P, 22 pictures): OV00 its state (0 growing, 1
+* fruiting, 5 withering) and OV01 how many fruits it has grown. Growing, it
+* steps through poses 0-6 (6 grown). Fruiting, it keeps a fruit hanging on
+* each side: when one is gone it regrows it (poses 7-10 on the left, 11-14
+* on the right), and the regrown fruit hangs ripe in its place (top-left 10
+* px left of and 5 px below the plant's, or 10 px right of and 20 px below).
+* After six fruits, and once both have dropped, it withers (15-21) and is
+* gone; the last of its kind in its place leaves a seedling where it
+* stood. It finds its hanging fruits by their place, so this survives saving.
+*
+* The fruit (2 25 S, sprite F, 10 pictures): OV00 its state (0 hanging, 1 on
+* the ground, 3 being eaten, 2 done). Hanging, it drops after a while, or
+* when picked. On the ground it ripens on (poses 0-2: ripe, riper,
+* overripe; only poses 0-1 can be eaten) and rots (3-4), then may root. One
+* bite feeds as a tomato does and leaves it eaten down to its seed (5-9),
+* which may root too. OV02 is left 0 (a fruit's OV02 = 2 is the volcanic
+* bushes' healing fruit to the creature code).
+*
+* Distances across the map's wrap (the willow garden spans it) are taken
+* the short way round.
+*
+* Plants and fruits are kept by the world save (OV99 = 7461).
+
+* The Terrarium Bell-Gourd, in the biodomes (plant 2 4 151, sprite zgdp; fruit 2 25 151, sprite zgdf)
+scrp 2 4 151 9
+  doif ov00 eq 0
+    doif pose lt 6 setv var0 pose addv var0 1 pose var0
+    else setv ov00 1
+    endi
+    stop
+  endi
+  doif ov00 eq 5
+    doif pose lt 21 setv var0 pose addv var0 1 pose var0 stop endi
+    * the last of its kind in its place leaves a seedling where it stood
+    setv var9 0
+    setv var1 posx setv var2 posy
+    enum 2 4 151
+      doif targ ne ownr
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var3 lt 400 and var4 lt 150 addv var9 1 endi
+      endi
+    next
+    targ ownr
+    doif var9 eq 0
+      setv var1 posl setv var2 post
+      inst new: simp zgdp 22 0 1000 0 setv cls2 2 4 151 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+      targ ownr
+    endi
+    addv ontr 5 kill ownr
+    stop
+  endi
+  * fruiting: regrowing a fruit, or looking for a side without one
+  doif pose ge 7 and pose lt 10 setv var0 pose addv var0 1 pose var0 stop endi
+  doif pose ge 11 and pose lt 14 setv var0 pose addv var0 1 pose var0 stop endi
+  setv var1 posl setv var2 post
+  doif pose eq 10
+    inst subv var1 10 addv var2 5 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  doif pose eq 14
+    inst addv var1 10 addv var2 20 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  * which sides still have a fruit hanging (var3 left, var4 right)
+  setv var3 0 setv var4 0
+  setv var5 posl subv var5 10 setv var6 post addv var6 5
+  setv var7 posl addv var7 10 setv var8 post addv var8 20
+  enum 2 25 151
+    doif ov00 eq 0
+      doif posl eq var5 and post eq var6 setv var3 1 endi
+      doif posl eq var7 and post eq var8 setv var4 1 endi
+    endi
+  next
+  doif ov01 lt 6
+    doif var3 eq 0 pose 7 stop endi
+    doif var4 eq 0 pose 11 stop endi
+  else
+    doif var3 eq 0 and var4 eq 0 setv ov00 5 pose 15 endi
+  endi
+  stop
+subr hang
+  new: simp zgdf 10 0 1100 0 setv cls2 2 25 151 setv attr 199 bhvr 0 67 setv size 50 mvto var1 var2 setv ov00 0 setv ov99 7461 rndv var9 500 1000 tick var9
+  retn
+endm
+scrp 2 25 151 4
+  doif ov00 eq 0 setv ov00 1 rndv var0 100 300 tick var0 endi
+endm
+scrp 2 25 151 9
+  doif ov00 eq 0
+    rndv var0 8 20 rndv var1 0 1 doif var1 eq 0 negv var0 endi setv velx var0 setv ov00 1
+    rndv var0 100 300 tick var0
+    stop
+  endi
+  doif ov00 eq 1
+    doif carr eq 0 and grav eq 0
+      doif pose lt 4
+        setv var0 pose addv var0 1 pose var0
+        doif pose gt 2 setv attr 64 bhvr 0 0 endi
+      else
+        setv ov00 2
+      endi
+    endi
+    stop
+  endi
+  doif ov00 eq 3
+    doif pose lt 9 setv attr 194 bhvr 0 0 setv var0 pose addv var0 1 pose var0
+    else setv ov00 2
+    endi
+    stop
+  endi
+  doif ov00 eq 2
+    doif carr ne 0 stop endi
+    doif rtyp ne 2 and intr ge 10
+      setv var9 0 setv var8 0 setv var7 0
+      setv var1 posx setv var2 posy
+      * only in its own place, where it can be seen (var7)
+      doif var2 ge 1950 and var2 le 2200 doif var1 ge 1700 and var1 le 2420 setv var7 1 endi endi
+      * not within 30 px of another of its kind (var8), nor where three already grow within 400 px (var9)
+      enum 2 4 151
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var4 lt 150
+          doif var3 lt 400 addv var9 1 endi
+          doif var3 lt 30 setv var8 1 endi
+        endi
+      next
+      targ ownr
+      doif var7 eq 0 setv var9 9 endi
+      doif var8 eq 1 setv var9 9 endi
+      doif var9 lt 3
+        setv var1 posl setv var2 post subv var2 24
+        inst new: simp zgdp 22 0 1000 0 setv cls2 2 4 151 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+        targ ownr
+      endi
+    endi
+    addv ontr 5 kill ownr
+  endi
+endm
+scrp 2 25 151 12
+  doif pose eq 0 snde chwp pose 5 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+  doif pose eq 1 snde chwp pose 6 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+endm
+
+* The Stone-Speckled Plum, at the grey rock with the stone head (plant 2 4 152, sprite zplp; fruit 2 25 152, sprite zplf)
+scrp 2 4 152 9
+  doif ov00 eq 0
+    doif pose lt 6 setv var0 pose addv var0 1 pose var0
+    else setv ov00 1
+    endi
+    stop
+  endi
+  doif ov00 eq 5
+    doif pose lt 21 setv var0 pose addv var0 1 pose var0 stop endi
+    * the last of its kind in its place leaves a seedling where it stood
+    setv var9 0
+    setv var1 posx setv var2 posy
+    enum 2 4 152
+      doif targ ne ownr
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var3 lt 400 and var4 lt 150 addv var9 1 endi
+      endi
+    next
+    targ ownr
+    doif var9 eq 0
+      setv var1 posl setv var2 post
+      inst new: simp zplp 22 0 1000 0 setv cls2 2 4 152 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+      targ ownr
+    endi
+    addv ontr 5 kill ownr
+    stop
+  endi
+  * fruiting: regrowing a fruit, or looking for a side without one
+  doif pose ge 7 and pose lt 10 setv var0 pose addv var0 1 pose var0 stop endi
+  doif pose ge 11 and pose lt 14 setv var0 pose addv var0 1 pose var0 stop endi
+  setv var1 posl setv var2 post
+  doif pose eq 10
+    inst subv var1 10 addv var2 5 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  doif pose eq 14
+    inst addv var1 10 addv var2 20 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  * which sides still have a fruit hanging (var3 left, var4 right)
+  setv var3 0 setv var4 0
+  setv var5 posl subv var5 10 setv var6 post addv var6 5
+  setv var7 posl addv var7 10 setv var8 post addv var8 20
+  enum 2 25 152
+    doif ov00 eq 0
+      doif posl eq var5 and post eq var6 setv var3 1 endi
+      doif posl eq var7 and post eq var8 setv var4 1 endi
+    endi
+  next
+  doif ov01 lt 6
+    doif var3 eq 0 pose 7 stop endi
+    doif var4 eq 0 pose 11 stop endi
+  else
+    doif var3 eq 0 and var4 eq 0 setv ov00 5 pose 15 endi
+  endi
+  stop
+subr hang
+  new: simp zplf 10 0 1100 0 setv cls2 2 25 152 setv attr 199 bhvr 0 67 setv size 50 mvto var1 var2 setv ov00 0 setv ov99 7461 rndv var9 500 1000 tick var9
+  retn
+endm
+scrp 2 25 152 4
+  doif ov00 eq 0 setv ov00 1 rndv var0 100 300 tick var0 endi
+endm
+scrp 2 25 152 9
+  doif ov00 eq 0
+    rndv var0 8 20 rndv var1 0 1 doif var1 eq 0 negv var0 endi setv velx var0 setv ov00 1
+    rndv var0 100 300 tick var0
+    stop
+  endi
+  doif ov00 eq 1
+    doif carr eq 0 and grav eq 0
+      doif pose lt 4
+        setv var0 pose addv var0 1 pose var0
+        doif pose gt 2 setv attr 64 bhvr 0 0 endi
+      else
+        setv ov00 2
+      endi
+    endi
+    stop
+  endi
+  doif ov00 eq 3
+    doif pose lt 9 setv attr 194 bhvr 0 0 setv var0 pose addv var0 1 pose var0
+    else setv ov00 2
+    endi
+    stop
+  endi
+  doif ov00 eq 2
+    doif carr ne 0 stop endi
+    doif rtyp ne 2 and intr ge 10
+      setv var9 0 setv var8 0 setv var7 0
+      setv var1 posx setv var2 posy
+      * only in its own place, where it can be seen (var7)
+      doif var2 ge 1950 and var2 le 2200 doif var1 ge 2560 and var1 le 2690 setv var7 1 endi endi
+      * not within 30 px of another of its kind (var8), nor where three already grow within 400 px (var9)
+      enum 2 4 152
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var4 lt 150
+          doif var3 lt 400 addv var9 1 endi
+          doif var3 lt 30 setv var8 1 endi
+        endi
+      next
+      targ ownr
+      doif var7 eq 0 setv var9 9 endi
+      doif var8 eq 1 setv var9 9 endi
+      doif var9 lt 3
+        setv var1 posl setv var2 post subv var2 24
+        inst new: simp zplp 22 0 1000 0 setv cls2 2 4 152 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+        targ ownr
+      endi
+    endi
+    addv ontr 5 kill ownr
+  endi
+endm
+scrp 2 25 152 12
+  doif pose eq 0 snde chwp pose 5 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+  doif pose eq 1 snde chwp pose 6 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+endm
+
+* The Pearl-Drop Sea-Willow, in the willow garden in the glass sphere (plant 2 4 153, sprite zswp; fruit 2 25 153, sprite zswf)
+scrp 2 4 153 9
+  doif ov00 eq 0
+    doif pose lt 6 setv var0 pose addv var0 1 pose var0
+    else setv ov00 1
+    endi
+    stop
+  endi
+  doif ov00 eq 5
+    doif pose lt 21 setv var0 pose addv var0 1 pose var0 stop endi
+    * the last of its kind in its place leaves a seedling where it stood
+    setv var9 0
+    setv var1 posx setv var2 posy
+    enum 2 4 153
+      doif targ ne ownr
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var3 lt 400 and var4 lt 150 addv var9 1 endi
+      endi
+    next
+    targ ownr
+    doif var9 eq 0
+      setv var1 posl setv var2 post
+      inst new: simp zswp 22 0 1000 0 setv cls2 2 4 153 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+      targ ownr
+    endi
+    addv ontr 5 kill ownr
+    stop
+  endi
+  * fruiting: regrowing a fruit, or looking for a side without one
+  doif pose ge 7 and pose lt 10 setv var0 pose addv var0 1 pose var0 stop endi
+  doif pose ge 11 and pose lt 14 setv var0 pose addv var0 1 pose var0 stop endi
+  setv var1 posl setv var2 post
+  doif pose eq 10
+    inst subv var1 10 addv var2 5 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  doif pose eq 14
+    inst addv var1 10 addv var2 20 gsub hang
+    targ ownr pose 6 addv ov01 1 slow stop
+  endi
+  * which sides still have a fruit hanging (var3 left, var4 right)
+  setv var3 0 setv var4 0
+  setv var5 posl subv var5 10 setv var6 post addv var6 5
+  setv var7 posl addv var7 10 setv var8 post addv var8 20
+  enum 2 25 153
+    doif ov00 eq 0
+      doif posl eq var5 and post eq var6 setv var3 1 endi
+      doif posl eq var7 and post eq var8 setv var4 1 endi
+    endi
+  next
+  doif ov01 lt 6
+    doif var3 eq 0 pose 7 stop endi
+    doif var4 eq 0 pose 11 stop endi
+  else
+    doif var3 eq 0 and var4 eq 0 setv ov00 5 pose 15 endi
+  endi
+  stop
+subr hang
+  new: simp zswf 10 0 1100 0 setv cls2 2 25 153 setv attr 199 bhvr 0 67 setv size 50 mvto var1 var2 setv ov00 0 setv ov99 7461 rndv var9 500 1000 tick var9
+  retn
+endm
+scrp 2 25 153 4
+  doif ov00 eq 0 setv ov00 1 rndv var0 100 300 tick var0 endi
+endm
+scrp 2 25 153 9
+  doif ov00 eq 0
+    rndv var0 8 20 rndv var1 0 1 doif var1 eq 0 negv var0 endi setv velx var0 setv ov00 1
+    rndv var0 100 300 tick var0
+    stop
+  endi
+  doif ov00 eq 1
+    doif carr eq 0 and grav eq 0
+      doif pose lt 4
+        setv var0 pose addv var0 1 pose var0
+        doif pose gt 2 setv attr 64 bhvr 0 0 endi
+      else
+        setv ov00 2
+      endi
+    endi
+    stop
+  endi
+  doif ov00 eq 3
+    doif pose lt 9 setv attr 194 bhvr 0 0 setv var0 pose addv var0 1 pose var0
+    else setv ov00 2
+    endi
+    stop
+  endi
+  doif ov00 eq 2
+    doif carr ne 0 stop endi
+    doif rtyp ne 2 and intr ge 10
+      setv var9 0 setv var8 0 setv var7 0
+      setv var1 posx setv var2 posy
+      * only in its own place, where it can be seen (var7)
+      doif var2 ge 880 and var2 le 1080 doif var1 ge 8150 setv var7 1 endi doif var1 le 330 setv var7 1 endi endi
+      * not within 30 px of another of its kind (var8), nor where three already grow within 400 px (var9)
+      enum 2 4 153
+        setv var3 posx subv var3 var1 doif var3 lt 0 negv var3 endi doif var3 gt 4176 setv var5 8352 subv var5 var3 setv var3 var5 endi
+        setv var4 posy subv var4 var2 doif var4 lt 0 negv var4 endi
+        doif var4 lt 150
+          doif var3 lt 400 addv var9 1 endi
+          doif var3 lt 30 setv var8 1 endi
+        endi
+      next
+      targ ownr
+      doif var7 eq 0 setv var9 9 endi
+      doif var8 eq 1 setv var9 9 endi
+      doif var9 lt 3
+        setv var1 posl setv var2 post subv var2 24
+        inst new: simp zswp 22 0 1000 0 setv cls2 2 4 153 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 mvto var1 var2 rndv var0 100 150 tick var0 slow
+        targ ownr
+      endi
+    endi
+    addv ontr 5 kill ownr
+  endi
+endm
+scrp 2 25 153 12
+  doif pose eq 0 snde chwp pose 5 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+  doif pose eq 1 snde chwp pose 6 setv ov00 3 addv attr 16 stim writ from 0 255 0 0 73 100 70 30 79 30 37 100 endi
+endm
+
+* The starting plants
+* The Terrarium Bell-Gourd, in the biodomes: two plants whenever none of its kind grows there
+setv var0 0
+enum 2 4 151
+  doif posx ge 1670 and posx le 2450 doif posy ge 1950 and posy le 2200 addv var0 1 endi endi
+next
+doif var0 eq 0
+  inst new: simp zgdp 22 0 1000 0 setv cls2 2 4 151 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 2040 2060 setv vely 2 rndv var1 100 150 tick var1 slow
+  inst new: simp zgdp 22 0 1000 0 setv cls2 2 4 151 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 2370 2060 setv vely 2 rndv var1 100 150 tick var1 slow
+endi
+* The Stone-Speckled Plum, at the grey rock with the stone head: two plants whenever none of its kind grows there
+setv var0 0
+enum 2 4 152
+  doif posx ge 2451 and posx le 2915 doif posy ge 1950 and posy le 2200 addv var0 1 endi endi
+next
+doif var0 eq 0
+  inst new: simp zplp 22 0 1000 0 setv cls2 2 4 152 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 2600 2060 setv vely 2 rndv var1 100 150 tick var1 slow
+  inst new: simp zplp 22 0 1000 0 setv cls2 2 4 152 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 2540 2060 setv vely 2 rndv var1 100 150 tick var1 slow
+endi
+* The Pearl-Drop Sea-Willow, in the willow garden in the glass sphere: two plants whenever none of its kind grows there
+setv var0 0
+enum 2 4 153
+  doif posy ge 880 and posy le 1080 doif posx ge 8080 addv var0 1 endi doif posx le 330 addv var0 1 endi endi
+next
+doif var0 eq 0
+  inst new: simp zswp 22 0 1000 0 setv cls2 2 4 153 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 8150 960 setv vely 2 rndv var1 100 150 tick var1 slow
+  inst new: simp zswp 22 0 1000 0 setv cls2 2 4 153 setv attr 196 bhvr 0 0 setv size 50 setv ov00 0 setv ov99 7461 pose 6 mvto 8260 960 setv vely 2 rndv var1 100 150 tick var1 slow
+endi

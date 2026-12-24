@@ -18,6 +18,8 @@
  */
 
 #include "Breeding.h"
+#include "CreatureSpeech.h"
+#include "Lightning.h"
 #include "common/devenv.h"
 #include "Exposure.h"
 #include "Temperament.h"
@@ -38,6 +40,10 @@
 #include "common/io/VectorWriter.h"
 #include "fileformats/genomeFile.h"
 #include "TestCreatures.h"
+#include "BreedSlots.h"
+#include "creatures/Experiments.h"
+#include "Flight.h"
+#include <cstring>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -120,8 +126,6 @@ void mutate(Record& r, int version) {
 		v += rand_bool() ? step : -step;
 	}
 	r.bytes[i] = (uint8_t)std::clamp(v, 0, 255);
-	if (r.bytes[7] < 255)
-		r.bytes[7]++; // the gene's generation
 }
 
 } // namespace
@@ -168,6 +172,12 @@ std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const
 		}
 		child.push_back(r);
 		if (canDup && rand_float(0, 1) < DUPLICATION_CHANCE * scale) {
+			// the copy is a generation on (the gene header's generation,
+			// byte 7); a mutation leaves it as it is. The brain places a
+			// duplicated lobe after the rest (BrainProfiles::laterLobe), so
+			// it does not renumber the lobes after it
+			if (r.bytes[7] < 255)
+				r.bytes[7]++;
 			child.push_back(r);
 			rep.duplications++;
 		}
@@ -387,6 +397,58 @@ bool closeKinUncached(const std::string& a, const std::string& b) {
 
 } // namespace
 
+namespace {
+
+bool c1NornSlot(int species, int slot) {
+	return species == 0 && slot >= 0 && slot < 26 && std::strchr("abcdefg", 'a' + slot);
+}
+
+bool c1NornGenes(const genomeFile* g) {
+	if (!g)
+		return false;
+	for (auto& gn : g->genes)
+		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gn.get()))
+			if (c1NornSlot(geneBreedSpecies(a->species), geneBreedSlot(a->species, a->variant)))
+				return true;
+	return false;
+}
+
+// an ancestor, by its moniker: a norn of a C1 breed
+bool c1NornAncestor(const std::string& m) {
+	if (!world.history->hasMoniker(m))
+		return false;
+	monikerData& d = world.history->getMoniker(m);
+	if (d.genus != 1)
+		return false;
+	std::shared_ptr<genomeFile> g = d.genome.lock();
+	if (!g)
+		g = world.history->goneGenome(m);
+	if (!g) {
+		Temperament t;
+		bool traits = false;
+		float seasonal = 0;
+		loadDepartedGenes(m, g, t, traits, seasonal);
+	}
+	if (g)
+		return c1NornGenes(g.get());
+	return d.variant >= 0 && c1NornSlot(0, d.variant);
+}
+
+} // namespace
+
+bool c1NornLine(CreatureAgent* c) {
+	Agent* body = dynamic_cast<Agent*>(c);
+	oldCreature* oc = c ? dynamic_cast<oldCreature*>(c->getCreature()) : nullptr;
+	if (!body || !oc || body->genus != 1)
+		return false;
+	if (c1NornGenes(oc->getGenome().get()))
+		return true;
+	for (auto& m : ancestorsOf(monikerOf(c)))
+		if (c1NornAncestor(m))
+			return true;
+	return false;
+}
+
 bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 	std::string ma = monikerOf(a), mb = monikerOf(b);
 	if (!closeKin(ma, mb))
@@ -399,7 +461,7 @@ bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 		if (!body || !cs)
 			continue;
 		for (auto& other : world.agents) {
-			if (!other || other.get() == body || other->isDying() || other->genus != body->genus)
+			if (!other || other.get() == body || other->isDying() || other->genus != body->genus || Experiments::frozen(other.get()))
 				continue;
 			CreatureAgent* ca = dynamic_cast<CreatureAgent*>(other.get());
 			oldCreature* co = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
@@ -418,7 +480,7 @@ bool kinBarred(CreatureAgent* a, CreatureAgent* b) {
 bool fertileBySetting(const oldCreature* c) {
 	if (!c)
 		return false;
-	return c->fertilityOverride >= 0 ? c->fertilityOverride == 0 : world.allFertile;
+	return c->fertilityOverride >= 0 ? c->fertilityOverride == 0 : world.kindFertile(const_cast<oldCreature*>(c)->getGenus());
 }
 
 static fs::path departedDir() {
@@ -491,8 +553,9 @@ bool loadDepartedGenes(const std::string& moniker, std::shared_ptr<genomeFile>& 
 	return true;
 }
 
-// a file to the system's Trash (recoverable); false if it could not be
-static bool moveToTrash(const fs::path& file) {
+// a file or folder to the system's Trash (recoverable); false if it could
+// not be (the World Picker deletes worlds with it)
+bool moveToTrash(const fs::path& file) {
 	std::error_code ec;
 #if defined(_WIN32)
 	// the Recycle Bin (SHFileOperation with undo)
@@ -541,9 +604,15 @@ static bool moveToTrash(const fs::path& file) {
 	if (ec) {
 		// another drive: copy, then remove
 		std::error_code ec2;
-		fs::copy_file(file, files / name, ec2);
-		if (!ec2)
-			fs::remove(file, ec2);
+		if (fs::is_directory(file, ec2)) {
+			fs::copy(file, files / name, fs::copy_options::recursive, ec2);
+			if (!ec2)
+				fs::remove_all(file, ec2);
+		} else {
+			fs::copy_file(file, files / name, ec2);
+			if (!ec2)
+				fs::remove(file, ec2);
+		}
 		if (ec2) {
 			fs::remove(info / (name + ".trashinfo"), ec2);
 			return false;
@@ -626,17 +695,21 @@ std::string inseminationBlock(CreatureAgent* mumAgent) {
 	oldCreature* mum = dynamic_cast<oldCreature*>(mumAgent->getCreature());
 	Agent* body = dynamic_cast<Agent*>(mumAgent);
 	if (!mum || !body || !mum->isAlive())
-		return "she is not alive";
+		return "they are not alive";
 	if (!mum->isFemale())
 		return "only a female can carry an egg";
 	if ((int)mum->getStage() < 2)
-		return "she is too young: creatures carry eggs from adolescence";
+		return "they are too young: creatures carry eggs from adolescence";
 	if (TestCreatures::is(mum))
-		return "she is a test creature from the Breed Builder";
+		return "they are a test creature from the Breed Builder";
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
-		return "she is already pregnant";
-	if (!fertileBySetting(mum))
-		return "her Infertile box is ticked (Reproductive tab)";
+		return "they are already pregnant";
+	if (!fertileBySetting(mum)) {
+		if (mum->fertilityOverride >= 0)
+			return "their Infertile box is ticked (Reproductive tab)";
+		static const char* kinds[] = {"norns", "grendels", "ettins", "norns"}; // (geats follow norns)
+		return fmt::format("breeding is off for {} (Preferences, World tab)", kinds[std::min(3, (int)mum->getGenus())]);
+	}
 	return "";
 }
 
@@ -657,7 +730,7 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 				break;
 			}
 		if (donorGenus != (int)mum->getGenus())
-			why = "the donor is not of her kind";
+			why = "the donor is not of their kind";
 	}
 	std::string mumMon = mum ? world.history->findMoniker(mum->getGenome()) : std::string();
 	std::string donorName = donor.moniker.empty() ? donor.label : donor.moniker;
@@ -667,6 +740,8 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	}
 	CrossReport rep;
 	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *donor.genome, mumMon, donor.moniker, &rep);
+	// flight (Flight.h): the copies it gets, and the look that goes with them
+	const Flight::Gene flight = Flight::conceive(*child, mumMon, donor.moniker, false);
 	std::string name = storeGenome(*child);
 	if (name.empty()) {
 		why = "the baby's genome could not be stored";
@@ -678,12 +753,19 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	Temperament donorT = donor.temperament ? *donor.temperament : Temperaments::roll();
 	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), donorT);
 	Temperaments::store(name, childTemperament);
+	// (a living donor's own; they are stored by a genome's name, never a
+	// creature's moniker, so a departed one's are drawn at random)
 	MindGenes donorM;
-	if (donor.moniker.empty() || !MindGeneSet::load(donor.moniker, donorM))
-		donorM = MindGeneSet::roll();
+	oldCreature* living = nullptr;
+	if (!donor.moniker.empty() && world.history->hasMoniker(donor.moniker))
+		if (auto* da = dynamic_cast<CreatureAgent*>(world.history->getMoniker(donor.moniker).owner.lock().get()))
+			living = dynamic_cast<oldCreature*>(da->getCreature());
+	donorM = living ? living->mindGenes : MindGeneSet::roll();
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, donorM));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
+	Experiments::conceived(name, mumMon, donor.moniker); // (lightning passed down, the Cryolab)
+	Flight::conceived(name, flight);
 	// her life story: pregnant, marked inseminated (the Chronicles Kit words
 	// it so); the donor's too, if it is a creature with a record
 	world.history->tell(mumMon, storyEntry::pregnant, donor.moniker, donor.moniker.empty() ? "inseminated:" + donor.label : "inseminated");
@@ -693,6 +775,72 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 		mumMon, donorName, name, rep.genes, rep.fromMum, rep.fromDad, rep.crossovers, rep.mutations, rep.duplications, rep.deletions, childSeasonal,
 		Temperaments::toLine(childTemperament));
 	return true;
+}
+
+// The world at its population limit, as the game's own scripts see it (the
+// norns at EGGL, which counts every creature: caosVM_variables.cpp)
+static bool atPopulationLimit() {
+	int limit = populationLimit();
+	if (limit <= 0)
+		return false;
+	int creatures = 0;
+	for (auto& a : world.agents)
+		if (a && a->family == 4 && !a->isDying())
+			creatures++;
+	return creatures >= limit;
+}
+
+// After a mating, with an egg or (at the population limit) without, desire
+// rests for both (owner, 2026-11-26: creatures should find each other to
+// mate, and explore): company raises the Sex drive again within about half
+// a minute, and a pair kissing at the limit was back at 200 in 70 mind
+// ticks, so desire alone held crowds together. Held under 32 for
+// OPENC2E_SATED_TICKS (developer aid) or 6000 world ticks, about ten minutes.
+static void matedNow(oldCreature* c) {
+	static const unsigned int ticks = devenv("OPENC2E_SATED_TICKS") ? (unsigned int)atoi(devenv("OPENC2E_SATED_TICKS")) : 6000u;
+	c->satedUntil = world.tickcount + ticks;
+	if (c->getChemical(13) > 32)
+		c->subChemical(13, (unsigned char)(c->getChemical(13) - 32));
+}
+
+bool layLoneEgg(CreatureAgent* a) {
+	oldCreature* mum = a ? dynamic_cast<oldCreature*>(a->getCreature()) : nullptr;
+	Agent* body = dynamic_cast<Agent*>(a);
+	if (!mum || !body || engine.version != 2 || !mum->isFemale() || !mum->getGenome() || TestCreatures::is(mum))
+		return false;
+	// (whatever the population: grendels come first, as at the egg, EGGL)
+	if (body->babymoniker != 0 || mum->getPregnant() != 0)
+		return false;
+	if (Lightning::agelessNow(world.history->findMoniker(mum->getGenome()))) // (no young while ageless)
+		return false;
+	std::string mon = world.history->findMoniker(mum->getGenome());
+	CrossReport rep;
+	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *mum->getGenome(), mon, mon, &rep);
+	// flight (Flight.h): the copies it gets, and the look that goes with them
+	const Flight::Gene flight = Flight::conceive(*child, mon, mon, false);
+	std::string name = storeGenome(*child);
+	if (name.empty())
+		return false;
+	float childSeasonal = SeasonalRhythm::child(mum->seasonalZ, mum->seasonalZ);
+	SeasonalRhythm::store(name, childSeasonal);
+	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), mum->inheritableTemperament());
+	Temperaments::store(name, childTemperament);
+	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, mum->mindGenes));
+	body->babymoniker = genomeNameToInt(name);
+	mum->setPregnant(255);
+	Experiments::conceived(name, mon, mon); // (lightning passed down, the Cryolab)
+	Flight::conceived(name, flight);
+	world.history->tell(mon, storyEntry::pregnant, mon, "alone");
+	fmt::print("* LONE EGG {}: conceived on her own, genome {} ({} genes, {} mutations)\n", mon, name, rep.genes, rep.mutations);
+	return true;
+}
+
+bool eggsInWater() { // (on unless unticked: owner, 2026-12-18)
+	return readPlayerSetting("eggs-in-water") != "0";
+}
+
+void setEggsInWater(bool on) {
+	writePlayerSetting("eggs-in-water", on ? "1" : "0");
 }
 
 bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
@@ -720,10 +868,27 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 		why = "she is set infertile";
 	else if (!fertileBySetting(dad))
 		why = "he is set infertile";
+	// Frankenstein's creatures (Lightning.h): two of them, a match, mortal
+	// and fertile again; one alone has no young
+	else if (!test && !Lightning::brideFound(world.history->findMoniker(mum->getGenome()), world.history->findMoniker(dad->getGenome())) &&
+			 (Lightning::infertile(world.history->findMoniker(mum->getGenome())) || Lightning::infertile(world.history->findMoniker(dad->getGenome()))))
+		why = "Frankenstein's creature has no young";
+	// ageless (Lightning.h): no young while it lasts (owner, 2026-12-13)
+	else if (!test && (Lightning::agelessNow(world.history->findMoniker(mum->getGenome())) || Lightning::agelessNow(world.history->findMoniker(dad->getGenome()))))
+		why = "an ageless one has no young";
 	else if (kinBarred(a, b))
 		why = "close kin, and an unrelated partner is alive";
 	else if (!test && Relationships::mateFactor(a, b) <= 0.0f)
 		why = "they dislike or fear each other";
+	// At the population limit a willing pair's kiss is still a mating, but
+	// no egg comes of it: it eases both their Sex drives (owner, 2026-11-26).
+	// C2's kiss script never mated at the limit, so desire, which company
+	// raises, stayed near its top in 68 of 80 creatures, and they gathered
+	// in crowds of would-be mates kissing to no end.
+	// (not grendels and ettins: they come before norns at the limit, owner,
+	// 2026-11-27; their eggs hatch whatever it, EGGL)
+	else if (!test && atPopulationLimit() && mumBody->genus != 2 && mumBody->genus != 3)
+		why = "the world is at its population limit";
 	else if (!test && mum->getFertile() == 0)
 		why = "she is not fertile";
 	else if (!test && dad->getFertile() == 0)
@@ -746,11 +911,29 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	if (why) {
 		fmt::print("* MATE {} and {}: no conception ({}; her fertile {} receptive {} stage {}, his fertile {} stage {})\n", mumMon, dadMon, why,
 			(int)mum->getFertile(), (int)mum->getReceptive(), (int)mum->getStage(), (int)dad->getFertile(), (int)dad->getStage());
+		if (std::string(why) == "the world is at its population limit") {
+			int herSex = mum->getChemical(13), hisSex = dad->getChemical(13); // (C2: drive d is chemical d + 1)
+			matedNow(mum);
+			matedNow(dad);
+			fmt::print("* MATE {} and {}: a kiss without an egg, Sex eased (hers {} to {}, his {} to {})\n", mumMon, dadMon, herSex,
+				(int)mum->getChemical(13), hisSex, (int)dad->getChemical(13));
+		}
 		return false;
 	}
 
 	CrossReport rep;
 	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *dad->getGenome(), mumMon, dadMon, &rep);
+	// a parent struck by lightning (Lightning.h) passes on strange changes
+	if (int owed = Lightning::takeGermline(mumMon) + Lightning::takeGermline(dadMon); owed > 0) {
+		int made = 0;
+		if (auto m = mutatedCopy(*child, owed, &made); m && made > 0) {
+			child = m;
+			rep.mutations += made;
+			fmt::print("* {} more mutation{} from lightning\n", made, made == 1 ? "" : "s");
+		}
+	}
+	// flight (Flight.h): the copies it gets, and the look that goes with them
+	const Flight::Gene flight = Flight::conceive(*child, mumMon, dadMon, false);
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		return false;
@@ -764,6 +947,10 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, dad->mindGenes));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);
+	Experiments::conceived(name, mumMon, dadMon); // (lightning passed down, the Cryolab)
+	Flight::conceived(name, flight);
+	matedNow(mum);
+	matedNow(dad);
 	Relationships::conceived(mumAgent, dadAgent);
 	world.history->tell(mumMon, storyEntry::pregnant, dadMon);
 	world.history->tell(dadMon, storyEntry::fathered, mumMon);

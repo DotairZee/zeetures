@@ -40,6 +40,9 @@
 #include "Engine.h"
 #include "Hatchery.h"
 #include "ImGuiUtils.h"
+#include "creatures/Experiments.h"
+#include "WorldSave.h"
+#include "creatures/Lightning.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
 #include "World.h"
@@ -1717,7 +1720,7 @@ void ProjectBar() {
 	}
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : MissingText(missing).c_str());
+		ImGuiUtils::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : MissingText(missing).c_str());
 	TestPopup();
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!missing.empty());
@@ -1725,22 +1728,22 @@ void ProjectBar() {
 		Install(s_message);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !missing.empty())
-		ImGui::SetTooltip("%s", MissingText(missing).c_str());
+		ImGuiUtils::SetTooltip("%s", MissingText(missing).c_str());
 	else if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Make the game's pictures and body data for every part and age, and add the breed to your data folder.");
+		ImGuiUtils::SetTooltip("Make the game's pictures and body data for every part and age, and add the breed to your data folder.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(s_proj.slot < 0 || !FindBreed(s_proj.species, s_proj.slot));
 	if (ImGui::Button("Lay an Egg"))
 		LayEgg(s_message);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.");
+		ImGuiUtils::SetTooltip("An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled();
 	ImGui::Button("Export Zip...");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("Coming later.");
+		ImGuiUtils::SetTooltip("Coming later.");
 }
 
 void PartsColumn() {
@@ -1801,7 +1804,7 @@ void PartsColumn() {
 		Changed();
 	}
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
+		ImGuiUtils::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
 	ImGui::TextColored(ImColor(GOLD), "Size in the game");
 	float autoPct = -1;
 	SizeScale(s_part, std::max(0, SourceAge(pt, s_age)), false, &autoPct);
@@ -1811,7 +1814,7 @@ void PartsColumn() {
 		Changed();
 	}
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Its joint-to-joint length matched to the reference breed's.");
+		ImGuiUtils::SetTooltip("Its joint-to-joint length matched to the reference breed's.");
 	ImGui::SameLine();
 	if (ImGui::RadioButton("##manual", !pt.autoSize) && pt.autoSize) {
 		Change();
@@ -1999,7 +2002,7 @@ void SpritesTab() {
 			s_key -= 4;
 	}
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
+		ImGuiUtils::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
 	if (s_part == 1) {
 		// the head: which face (the game's six feelings), eyes open or shut
 		auto faceDrawn = [&](int base) {
@@ -2332,6 +2335,20 @@ void DrawBreedBuilder() {
 		tellAt = 0;
 		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
 			fmt::print("* Breed Builder: the test creature is {} at {:.0f}, {:.0f}\n", t->getCreature()->isAlive() ? "alive" : "dead", dropped->x, dropped->y);
+		for (auto& m : world.agents)
+			if (m && m->family == 3 && m->genus == 10 && m->species == 13)
+				fmt::print("* Breed Builder: the Metamorph Device is {}\n", m->actv == 0 ? "idle again" : "BUSY");
+		float cx = 0, cy = 0;
+		if (dropped && !devenv("OPENC2E_TEST_KILL") && Experiments::cabinetMiddle(cx, cy)) {
+			dropped->moveTo(cx - dropped->getWidth() / 2.0f, cy - dropped->getHeight() / 2.0f);
+			bool answered = Experiments::handDropped(dropped.get(), world.hand());
+			fmt::print("* Breed Builder: the cryo cabinet {}\n", Experiments::podCreature() ? "TOOK THEM IN" : answered ? "refused" : "did not answer");
+		}
+		if (const char* k = devenv("OPENC2E_TEST_KILL"); k && dropped) {
+			std::string what;
+			bool up = Lightning::raise(dropped.lock(), &what);
+			fmt::print("* Breed Builder: raised {} ({}), {}\n", up, what, TestCreatures::is(dropped.get()) ? "still a test creature" : "NOW A REAL ONE");
+		}
 	}
 	if (testAt && world.tickcount > testAt) {
 		testAt = 0;
@@ -2348,7 +2365,7 @@ void DrawBreedBuilder() {
 		if (AgentRef held = world.hand()->carrying) {
 			world.hand()->dropCarried(held);
 			dropped = held;
-			tellAt = world.tickcount + 90;
+			tellAt = world.tickcount + 200;
 			engine.camera->trackAgent(held, 50, 50, flexible, none); // (for pictures)
 			// each way their genes could be passed on, none of which may work
 			auto* test = dynamic_cast<CreatureAgent*>(held.get());
@@ -2365,8 +2382,26 @@ void DrawBreedBuilder() {
 				fmt::print("* Breed Builder: mating {}, insemination {} ({})\n", conceived ? "WORKED" : "refused", given ? "WORKED" : "refused", why);
 				break;
 			}
-			std::string err = engine.executeNetwork(fmt::format("new: gene {} {} var0\n", genomeNameToInt(mon), genomeNameToInt(mon)));
-			fmt::print("* Breed Builder: splicing {} {} ({})\n", mon, err.empty() ? "WORKED" : "refused", err);
+			if (!devenv("OPENC2E_TEST_KILL"))
+				Experiments::unlock("test");
+			fmt::print("* Breed Builder: lone egg {}\n", layLoneEgg(test) ? "WORKED" : "refused");
+			std::string error;
+			bool exported = WorldSave::ExportCreature(held.lock(), engine.currentworlddir / "test.zex", error);
+			fmt::print("* Breed Builder: export {} ({})\n", exported ? "WORKED" : "refused", error);
+			// the machines that make genes: not taken in, by either way in, and
+			// the machines work on (looked at again at tellAt)
+			for (auto& m : world.agents) {
+				if (!m || m->family != 3 || m->genus != 10 || (m->species != 5 && m->species != 6 && m->species != 13))
+					continue;
+				float x = held->x, y = held->y;
+				held->moveTo(m->x + m->getWidth() / 2.0f - held->getWidth() / 2.0f, m->y + m->getHeight() / 2.0f - held->getHeight() / 2.0f);
+				m->addCarried(held);
+				fmt::print("* Breed Builder: machine 3 10 {} {}\n", m->species, held->invehicle ? "TOOK THEM IN" : "refused");
+				if (m->species != 13)
+					held->moveTo(x, y);
+				else // (left standing in the cabin, and the hand sets it going)
+					m->queueScript(1, AgentRef(world.hand()));
+			}
 		}
 	}
 	if (!tested) {

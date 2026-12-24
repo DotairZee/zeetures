@@ -857,6 +857,19 @@ void caosScript::parseloop(int state, void* info) {
 					continue;
 				}
 			}
+			// C1/C2: a variable where a command should be ("velx -2") is
+			// a forgotten SETV (the Borg Probe's, by its other lines): meant
+			// as one, rather than the whole script refused
+			if (oldDialect() && !d->find_command("cmd " + t->word()))
+				if (const cmdinfo* v = d->find_command("expr " + t->word()); v && v->savehandler && v->argc == 0) {
+					putBackToken(t);
+					caostoken setv;
+					setv.setWord("setv");
+					tokens->insert(tokens->begin() + curindex, setv);
+					for (size_t i = curindex; i < tokens->size(); i++)
+						(*tokens)[i].index = (int)i;
+					t = getToken(TOK_WORD);
+				}
 			putBackToken(t);
 			emitExpr(readExpr(CI_COMMAND));
 			emitOp(CAOS_YIELD, 0);

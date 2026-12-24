@@ -19,6 +19,7 @@
 
 #include "Agent.h"
 #include "Engine.h"
+#include "MapEdits.h"
 #include "Scriptorium.h"
 #include "World.h"
 #include "caosScript.h"
@@ -151,6 +152,9 @@ void c_SCRX(caosVM* vm) {
 	THROW_IFNOT(family >= 0);
 	THROW_IFNOT(family <= 255);
 	world.scriptorium->delScript(family, genus, species, event);
+	// (taken away by the player's object: again at load, MapEdits.h)
+	if (MapEdits::recording())
+		MapEdits::current().noteScriptRemoved(family, genus, species, event, MapEdits::playersChange(vm));
 }
 
 /**

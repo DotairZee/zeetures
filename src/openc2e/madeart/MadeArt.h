@@ -57,6 +57,10 @@ Rgba backgroundRegion(int x0, int y0, int x1, int y1);
 // Empty if missing.
 std::vector<Rgba> gameSprite(const std::string& name);
 
+// the same for a sprite an added object brought (a COB's, in the player's
+// Images folder; the game's folder if it was put there)
+std::vector<Rgba> playerSprite(const std::string& name);
+
 // a recipe: the frames of one picture, or none if it can't be made
 using Maker = std::function<std::vector<Rgba>()>;
 
@@ -83,6 +87,15 @@ struct RegisterBodyData {
 	RegisterBodyData(const std::string& file, TextMaker maker);
 };
 
+// The iris colour a made head was painted with (the female ettin's red,
+// ettinhead.cpp), for Creature's View, which reads a creature's eye colour
+// from its head's pictures but cannot find these eyes: glossy, with no dark
+// pupil (2026-12-14). eyeColour is false unless the made head is in use.
+struct RegisterEyeColour {
+	RegisterEyeColour(const std::string& name, uint8_t r, uint8_t g, uint8_t b);
+};
+bool eyeColour(const std::string& name, uint8_t rgb[3]);
+
 // the made file to read for this body-data file name ("a60a.att"), written
 // on first use; empty if there is no recipe, it can't be made, or the player
 // has their own in Overrides/Body Data
@@ -91,6 +104,10 @@ std::filesystem::path bodyDataFile(const std::string& file);
 // a game file's bytes, from the game's own folder only ("Body Data",
 // "a20a.att"); empty if missing
 std::string gameFile(const std::string& folder, const std::string& file);
+
+// whether the owner's new C1 norn faces are in this head picture
+// ("a45e": madeart/c1_faces.cpp; false for a game whose heads differ)
+bool c1FacesMade(const std::string& name);
 
 // whether a picture of this name can be made here (C2, a recipe for it)
 bool canMake(const std::string& name);

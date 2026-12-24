@@ -1,4 +1,5 @@
 #include "HelpWindow.h"
+#include "TipOfTheDay.h"
 #include "Updater.h"
 #include "Openc2eImGui.h"
 
@@ -15,6 +16,11 @@
 #include "Engine.h"
 #include "Hatchery.h"
 #include "MainMenu.h"
+#include "UiFont.h"
+#include "LayerTools.h"
+#include "WordPicker.h"
+#include "LockMenu.h"
+#include "common/backend/Backend.h"
 #include "common/Exception.h"
 
 #include <imgui.h>
@@ -27,6 +33,8 @@ void Init() {
 	// crashed here at startup)
 	if (!ImGui::GetCurrentContext())
 		return;
+	// (letters of any alphabet for the program's own windows: UiFont)
+	g_beforeUiFrame = Openc2eImgui::UiFontUpdate;
 	{
 		// {
 		// 	io.Fonts->Clear();
@@ -62,9 +70,14 @@ void Update() {
 			Openc2eImgui::DrawC2StatusBar();
 			Openc2eImgui::DrawC2ScrollBars();
 		}
+		Openc2eImgui::DrawLayerTools(); // (under the kits and windows)
 		Openc2eImgui::DrawEyeView();
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();
+		Openc2eImgui::DrawTipOfTheDay();
+		Openc2eImgui::DrawOldBorgNotice();
+		Openc2eImgui::DrawWordPicker();
+		Openc2eImgui::DrawLockMenu();
 		Openc2eImgui::UpdaterTick();
 	}
 	if (ImGui::GetIO().MouseClicked[0] && ImGui::IsKeyDown(ImGuiMod_Shortcut)) {

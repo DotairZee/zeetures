@@ -3,10 +3,15 @@
 // dDNA page and the syringe's advanced mode needed a power-up; here they are
 // always available (owner, 2026-11-09).
 
+#include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "C2KitsInternal.h"
 #include "common/devenv.h"
+#include "creatures/BrainOrgan.h"
 #include "creatures/BreedSlots.h"
+#include "creatures/CreatureSpeech.h"
 #include "PathResolver.h"
+#include "common/backend/Backend.h"
 #include "World.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
@@ -14,10 +19,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <fmt/format.h>
 #include <imgui.h>
 #include <map>
+#include <set>
 
 using namespace ImGuiUtils;
 
@@ -28,6 +37,91 @@ static std::string chemName(int i) {
 	return (i >= 0 && i < (int)n.size()) ? n[i] : fmt::format("<{}>", i);
 }
 
+// a word on the chemicals a player may wonder about, under the pointer in
+// the lists (Caitlin, playtesting, 2026-12-13: "what is Reward Echo?"; owner:
+// "sounds good"). Help: Chemicals.
+static const char* chemNote(int i) {
+	switch (i) {
+	case 54:
+	case 57:
+	case 58:
+		return "Made from Reward and Punishment, for the brain Creatures 2 came with.\nZeetures's mind learns from Reward and Punishment themselves, so it\ndoes not use this one. Help: Chemicals.";
+	case 55:
+	case 56:
+	case 59:
+		return "Made and read by parts of Creatures 2's own brain as they grow\nconnections. Zeetures's mind does not use it. Help: Chemicals.";
+	case 132:
+		return "A breed pack's (the Canny Norns'): another connection-growing signal\nfor Creatures 2's brain. Creatures 2's own creatures never make it.\nHelp: Chemicals, The unnamed chemicals.";
+	case 197:
+		return "A breed pack's (the Kai Norns'): tells the brain broodiness has eased.\nHelp: Chemicals, The unnamed chemicals.";
+	default:
+		if (i >= 200 && i <= 216)
+			return "A drive's echo, a breed pack's (the Canny Norns', and the Kai and\nGoat Norns made from them): when that drive is eased, besides Reward,\nits echo tells the brain which one. Creatures 2's own creatures never\nmake it. Help: Chemicals, The unnamed chemicals.";
+		return nullptr;
+	}
+}
+
+static std::string lowerCase(std::string s) {
+	for (auto& ch : s)
+		ch = (char)std::tolower((unsigned char)ch);
+	return s;
+}
+
+// A group's chemicals, in the group's own order (each drive with its Increase
+// and Decrease) or by name (owner, 2026-12-01, from a player's stream: "not
+// organized alphabetically"). The choice is shared by the Biochemistry and
+// Syringe pages and kept with the world's settings ("chemical-sort name").
+static bool& sortChemicalsByName() {
+	// (OPENC2E_TEST_CHEM_SORT: by name, for snapshots)
+	static bool byName = readPlayerSetting("chemical-sort") == "name" || devenv("OPENC2E_TEST_CHEM_SORT");
+	return byName;
+}
+
+static void sortByNameCheckbox(const char* id) {
+	bool& byName = sortChemicalsByName();
+	ImGui::PushID(id);
+	if (ImGui::Checkbox("A-Z", &byName))
+		writePlayerSetting("chemical-sort", byName ? "name" : "group");
+	ImGui::PopID();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Ticked: the list in alphabetical order. Unticked: by kind, each drive with its Increase and Decrease.");
+}
+
+// developer aid: OPENC2E_TEST_CHEM_GROUP=Drives opens that group on the
+// Biochemistry and Syringe pages (the Syringe on One chemical), for snapshots
+static void testChemGroup(int& group, int* mode = nullptr) {
+	const char* want = devenv("OPENC2E_TEST_CHEM_GROUP");
+	if (!want)
+		return;
+	static int framesB = 0, framesS = 0;
+	int& frames = mode ? framesS : framesB;
+	if (frames++ > 2)
+		return;
+	const auto& groups = KitChemicalGroups();
+	for (size_t g = 0; g < groups.size(); g++)
+		if (groups[g].first == want)
+			group = (int)g;
+	if (mode)
+		*mode = 1;
+}
+
+static std::vector<int> groupChemicals(const std::vector<int>& members) {
+	std::vector<int> out = members;
+	if (sortChemicalsByName()) {
+		// (unnamed chemicals, shown as <N>, after the named ones, by number)
+		std::stable_sort(out.begin(), out.end(), [&](int a, int b) {
+			std::string na = chemName(a), nb = chemName(b);
+			bool ua = !na.empty() && na[0] == '<', ub = !nb.empty() && nb[0] == '<';
+			if (ua != ub)
+				return ub;
+			if (ua)
+				return a < b;
+			return lowerCase(na) < lowerCase(nb);
+		});
+	}
+	return out;
+}
+
 // ---- Physical ------------------------------------------------------------------
 
 static void PhysicalPage() {
@@ -35,7 +129,8 @@ static void PhysicalPage() {
 		return;
 	c2Creature* c = KitCreature();
 	auto& organs = c->getOrgans();
-	ImGui::Text("%d organs. Hover a row for more.", (int)organs.size());
+	const bool brainOrgan = !BrainOrgan::off();
+	ImGui::Text("%d organs. Hover a row for more.", (int)organs.size() + (brainOrgan ? 1 : 0));
 	ImGui::SameLine();
 	ImGui::TextDisabled("(names from the species' gene notes)");
 	if (ImGui::BeginTable("organs", 6, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingFixedFit, ImVec2(660, 300))) {
@@ -76,9 +171,48 @@ static void PhysicalPage() {
 			ImGui::TableNextColumn();
 			ImGui::Text("%d / %d", (int)o->getReceptorCount(), (int)o->getEmitterCount());
 			if (hov || ImGui::IsItemHovered())
-				ImGui::SetTooltip("%sLife force now %.0f%%, long-term %.0f%%\nRepair rate %d, damage rate %d, injury to apply %d\nATP damage coefficient %d",
+				ImGuiUtils::SetTooltip("%sLife force now %.0f%%, long-term %.0f%%\nRepair rate %d, damage rate %d, injury to apply %d\nATP damage coefficient %d",
 					(note && !note->comment.empty()) ? (note->comment + "\n\n").c_str() : "",
 					st * 100, lt * 100, o->getRepairRate(), o->getDamageRate(), o->getInjuryToApply(), o->getATPDamageCoefficient());
+		}
+		// the brain organ (BrainOrgan.h): its health column shows how clear
+		// the brain is
+		if (brainOrgan) {
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::Text("Brain organ");
+			bool hov = ImGui::IsItemHovered();
+			ImGui::TableNextColumn();
+			float clear = 1.0f - BrainOrgan::daze(c);
+			ImVec4 col = clear > 0.75f ? ImVec4(0.3f, 0.8f, 0.3f, 1) : clear > 0.4f ? ImVec4(0.9f, 0.7f, 0.2f, 1) : ImVec4(0.9f, 0.3f, 0.2f, 1);
+			ImGui::PushStyleColor(ImGuiCol_PlotHistogram, col);
+			ImGui::ProgressBar(clear, ImVec2(124, 0), clear > 0.995f ? "clear" : fmt::format("dazed {:.0f}%", (1.0f - clear) * 100).c_str());
+			ImGui::PopStyleColor();
+			hov |= ImGui::IsItemHovered();
+			ImGui::TableNextColumn();
+			ImGui::Text("%d", BrainOrgan::clockRate);
+			ImGui::TableNextColumn();
+			ImGui::Text("%d", BrainOrgan::energyCost);
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("-");
+			ImGui::TableNextColumn();
+			ImGui::TextDisabled("-");
+			if (hov || ImGui::IsItemHovered()) {
+				std::string life;
+				if (!BrainOrgan::lifeOff() && c->brainLife.set) {
+					const auto& L = c->brainLife;
+					life = fmt::format("\n\nGrowth {:.0f} (more to keep in sleep: {:.1f})   Reserve {:.0f}   Damage {:.0f}\n"
+									   "Resilience {:.0f}   Stress {:.0f}%   Exercise {:.0f}%\n"
+									   "Learns at {:.0f}% of a newborn's rate for their age; signs of age {:.0f}%",
+						L.growth, L.pending, L.reserve, L.damage, L.resilience, L.stress * 100, std::min(100.0f, L.trophin / 25.0f),
+						BrainOrgan::learning(c) * 100, BrainOrgan::symptoms(c) * 100);
+				}
+				ImGuiUtils::SetTooltip("The brain. It runs half as often as the other organs, and costs a quarter less asleep.\n"
+								  "It is paid last, and only while ATP is 60 or more, so it never empties the store.\n"
+								  "Short of energy or glucose, a creature grows dazed: they learn more slowly, choose\n"
+								  "less surely, and walk slowly. The young are hit hardest. Once fed, it clears in minutes.%s",
+					life.c_str());
+			}
 		}
 		ImGui::EndTable();
 	}
@@ -145,7 +279,7 @@ static void DnaPage() {
 		bool inert = type == "Brain" && c->getMind();
 		bool open = ImGui::TreeNode(type.c_str(), "%s (%d)%s", type.c_str(), n, inert ? ": inert" : "");
 		if (inert && ImGui::IsItemHovered())
-			ImGui::SetTooltip("Inert: this creature's mind does not use its brain genes.\nThey are still passed on to its young, and would matter to a creature\nrunning the original brain.");
+			ImGuiUtils::SetTooltip("Inert: this creature's mind does not use their brain genes.\nThey are still passed on to the creature's young, and would matter to a creature\nrunning the original brain.");
 		if (!open)
 			continue;
 		if (inert)
@@ -238,6 +372,7 @@ static void BiochemistryPage() {
 	c2Creature* c = KitCreature();
 	static std::vector<int> shown = {99, 72, 172}; // ATP, glycogen, adrenaline
 	static int group = 0;
+	testChemGroup(group);
 
 	// the graph
 	ImVec2 p = ImGui::GetCursorScreenPos();
@@ -277,33 +412,86 @@ static void BiochemistryPage() {
 		bool remove = ImGui::Selectable(label.c_str(), false, 0, ImVec2(150, 0));
 		ImGui::PopStyleColor();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Click to stop showing it");
+			ImGuiUtils::SetTooltip("Click to take it off the graph");
 		if (remove) {
 			shown.erase(shown.begin() + s);
 			break;
 		}
 	}
 
-	// choosing: group, then chemical
+	// choosing: group, then chemical, or a search across every group
+	// (Caitlin, playtesting, 2026-12-12: "a search box that filters the
+	// chemical list", as the Syringe's has): while the box has text the list
+	// is every chemical whose name or number has it in it, and the group is
+	// set aside; cleared, the group's list is back. Enter adds the first.
 	const auto& groups = KitChemicalGroups();
+	static std::array<char, 48> search{};
+	std::string q = lowerCase(search.data());
+	q.erase(0, q.find_first_not_of(' '));
+	q.erase(q.find_last_not_of(' ') + 1);
 	ImGui::Separator();
 	ImGui::SetNextItemWidth(160);
-	if (ImGui::BeginCombo("##group", groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
+	const char* shownGroup = !q.empty() ? "All groups" : groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str();
+	if (ImGui::BeginCombo("##group", shownGroup)) {
 		for (size_t g = 0; g < groups.size(); g++)
-			if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
-				group = (int)g;
+			if (ImGui::Selectable(groups[g].first.c_str(), q.empty() && (int)g == group))
+				group = (int)g, search[0] = 0, q.clear(); // (a group chosen: the search is done)
 		ImGui::EndCombo();
 	}
+	KitHelpSign("Chemicals");
 	ImGui::SameLine();
-	ImGui::TextDisabled(shown.size() < MAX_SHOWN ? "Click a chemical to graph it (up to 6)" : "Six shown: click one above to make room");
-	if (!groups.empty() && ImGui::BeginListBox("##chems", ImVec2(480, 120))) {
-		for (int chem : groups[std::min<size_t>(group, groups.size() - 1)].second) {
+	sortByNameCheckbox("bsort");
+	// the search box, as wide as the list, and its clear button
+	const float listWidth = 480;
+	const float clearWidth = ImGui::CalcTextSize("x").x + ImGui::GetStyle().FramePadding.x * 2;
+	ImGui::SetNextItemWidth(listWidth - clearWidth - ImGui::GetStyle().ItemSpacing.x);
+	const bool entered = ImGui::InputTextWithHint("##bsearch", "Search chemicals", search.data(), search.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter adds the first one to the graph.");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(search[0] == 0);
+	if (ImGui::SmallButton("x##bclear"))
+		search[0] = 0;
+	ImGui::EndDisabled();
+	if (search[0] != 0 && ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Clear the search: back to the group's list");
+	std::vector<int> listed;
+	if (q.empty()) {
+		if (!groups.empty())
+			listed = groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second);
+	} else {
+		std::set<int> every;
+		for (auto& [name, members] : groups)
+			every.insert(members.begin(), members.end());
+		std::vector<int> found;
+		for (int ch : every)
+			if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+				found.push_back(ch);
+		listed = groupChemicals(found);
+	}
+	auto add = [&](int chem) {
+		if (std::find(shown.begin(), shown.end(), chem) == shown.end() && shown.size() < MAX_SHOWN)
+			shown.push_back(chem);
+	};
+	if (entered && !q.empty() && !listed.empty() && listed[0] != 0)
+		add(listed[0]);
+	// (until 2026-12-12 "Click a chemical to graph it (up to 6)" and "Six
+	// shown: click one above to make room", which Caitlin read as "Sex
+	// shown")
+	ImGui::TextDisabled(shown.size() < MAX_SHOWN ? "Click a chemical in the list to add it to the graph (six at most)."
+												 : "The graph is full. Click a name under the graph to take it off.");
+	if (!groups.empty() && ImGui::BeginListBox("##chems", ImVec2(listWidth, 120))) {
+		if (!q.empty() && listed.empty())
+			ImGui::TextDisabled("No chemical has \"%s\" in its name or number.", q.c_str());
+		for (int chem : listed) {
 			if (chem == 0)
 				continue; // not a chemical: 0 stands for none in the genes
 			bool on = std::find(shown.begin(), shown.end(), chem) != shown.end();
 			std::string label = fmt::format("{:3d}  {}  ({})", chem, chemName(chem), (int)c->getChemical(chem));
-			if (ImGui::Selectable(label.c_str(), on) && !on && shown.size() < MAX_SHOWN)
-				shown.push_back(chem);
+			if (ImGui::Selectable(label.c_str(), on) && !on)
+				add(chem);
+			if (const char* n = chemNote(chem); n && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", n);
 		}
 		ImGui::EndListBox();
 	}
@@ -311,11 +499,102 @@ static void BiochemistryPage() {
 
 // ---- Syringe ---------------------------------------------------------------------
 
+// Each chemical's color (owner, 2026-12-03: "make them associated with
+// colors that make sense wherever possible (e.g., hotness should be red,
+// coldness blue)"): a drive's own; its Increase the same, its Decrease paler;
+// the rest by what they are (water blue, oxygen cyan, energy yellow, toxins
+// a sickly green...); unnamed ones gray. A Custom mixture's liquid is tinted
+// by its chemicals' colors (mixtureTint).
+static ImU32 chemColor(int ch) {
+	struct C {
+		int ch;
+		uint8_t r, g, b;
+	};
+	static const C drives[] = {{1, 200, 30, 40}, {2, 240, 130, 190}, {3, 200, 120, 50}, {4, 70, 130, 240}, {5, 235, 50, 30}, {6, 110, 110, 150},
+		{7, 80, 70, 170}, {8, 120, 140, 175}, {9, 160, 150, 80}, {10, 110, 40, 140}, {11, 150, 150, 150}, {12, 230, 80, 20}, {13, 220, 60, 160},
+		{14, 150, 20, 30}, {15, 90, 150, 170}, {16, 110, 190, 240}, {17, 230, 170, 40}};
+	static const C others[] = {{52, 250, 210, 60}, {53, 140, 30, 60}, {54, 90, 200, 90}, {55, 60, 170, 160}, {56, 60, 150, 150}, {57, 240, 220, 130},
+		{58, 170, 80, 100}, {59, 60, 140, 140}, {68, 230, 220, 190}, {69, 220, 200, 150}, {70, 240, 190, 70}, {71, 230, 210, 120}, {72, 220, 170, 80},
+		{73, 235, 225, 200}, {74, 240, 220, 90}, {75, 245, 230, 150}, {76, 60, 200, 90}, {77, 200, 90, 90}, {78, 230, 210, 110}, {79, 200, 160, 120},
+		{80, 190, 150, 110}, {90, 140, 140, 150}, {92, 230, 220, 80}, {93, 200, 220, 120}, {95, 90, 200, 240}, {96, 200, 230, 250}, {97, 60, 150, 230},
+		{98, 255, 230, 60}, {99, 210, 240, 60}, {100, 170, 180, 90}, {101, 150, 40, 50}, {102, 210, 60, 60}, {104, 190, 200, 60}, {105, 240, 150, 180},
+		{106, 100, 110, 220}, {107, 200, 130, 200}, {108, 230, 170, 200}, {109, 170, 140, 170}, {110, 210, 140, 210}, {111, 190, 120, 200},
+		{112, 180, 160, 120}, {113, 240, 230, 160}, {114, 230, 90, 150}, {115, 190, 160, 230}, {116, 180, 150, 220}, {117, 200, 170, 230},
+		{118, 210, 180, 240}, {119, 190, 170, 220}, {120, 220, 150, 230}, {121, 150, 170, 90}, {122, 130, 150, 70}, {123, 160, 150, 100},
+		{140, 100, 100, 110}, {141, 100, 200, 60}, {143, 90, 40, 110}, {144, 130, 180, 60}, {145, 150, 200, 50}, {146, 210, 180, 130},
+		{150, 240, 170, 40}, {151, 250, 150, 30}, {152, 170, 190, 50}, {153, 210, 230, 240}, {154, 220, 180, 110}, {155, 190, 170, 220},
+		{156, 230, 140, 120}, {157, 200, 220, 230}, {158, 230, 240, 200}, {159, 250, 210, 40}, {168, 200, 180, 150}, {169, 180, 160, 200},
+		{170, 220, 180, 100}, {171, 250, 120, 200}, {172, 255, 120, 40}, {173, 180, 180, 140}, {174, 170, 190, 140}, {175, 180, 170, 150},
+		{176, 160, 160, 150}, {177, 150, 170, 210}, {178, 210, 190, 150}, {179, 180, 200, 120}, {180, 200, 160, 140}, {232, 230, 110, 110},
+		{233, 220, 100, 120}, {234, 130, 90, 190}, {235, 240, 90, 40}};
+	if (ch >= 1 && ch <= 51) {
+		const C& d = drives[(ch - 1) % 17];
+		if (ch <= 34)
+			return IM_COL32(d.r, d.g, d.b, 255);
+		// a Decrease: paler
+		return IM_COL32(d.r + (255 - d.r) * 45 / 100, d.g + (255 - d.g) * 45 / 100, d.b + (255 - d.b) * 45 / 100, 255);
+	}
+	for (auto& c : others)
+		if (c.ch == ch)
+			return IM_COL32(c.r, c.g, c.b, 255);
+	if (ch >= 236 && ch <= 239)
+		return IM_COL32(130, 170, 60, 255); // unknown toxins
+	if (ch >= 240 && ch <= 247)
+		return IM_COL32(230, 240, 255, 255); // antibodies
+	if (ch >= 248 && ch <= 255)
+		return IM_COL32(150, 220, 80, 255); // antigens
+	return IM_COL32(170, 170, 180, 255);
+}
+
+// a liquid's color from what is in it: a pale, clear base, tinted toward
+// the amount-weighted mix of its chemicals' colors, the more so the more
+// there is (full tint from 150 units)
+static ImU32 mixtureTint(const std::vector<std::pair<int, int>>& chems) {
+	float r = 0, g = 0, b = 0, total = 0;
+	for (auto& [ch, amt] : chems) {
+		ImU32 c = chemColor(ch);
+		float w = (float)std::max(0, amt);
+		r += w * (c & 0xFF), g += w * ((c >> 8) & 0xFF), b += w * ((c >> 16) & 0xFF);
+		total += w;
+	}
+	const float base[3] = {205, 218, 235};
+	if (total <= 0)
+		return IM_COL32((int)base[0], (int)base[1], (int)base[2], 255);
+	r /= total, g /= total, b /= total;
+	float t = 0.25f + 0.65f * std::min(1.0f, total / 150.0f);
+	return IM_COL32((int)(base[0] + (r - base[0]) * t), (int)(base[1] + (g - base[1]) * t), (int)(base[2] + (b - base[2]) * t), 255);
+}
+
+// a small swatch of a chemical's color before the next item
+static void chemSwatch(int ch) {
+	ImVec2 p = ImGui::GetCursorScreenPos();
+	float h = ImGui::GetTextLineHeight();
+	ImGui::GetWindowDrawList()->AddRectFilled(p + ImVec2(0, 2), p + ImVec2(h - 4, h - 2), chemColor(ch), 2);
+	ImGui::Dummy(ImVec2(h - 2, h));
+	ImGui::SameLine(0, 2);
+}
+
 struct Mixture {
 	std::string name, description;
 	ImU32 color;
 	std::vector<std::pair<int, int>> chems; // chemical, amount
 };
+
+static bool parseMixture(const std::vector<std::string>& l, Mixture& m) {
+	if (l.size() < 5)
+		return false;
+	try {
+		m.name = l[0];
+		m.description = l[1];
+		m.color = IM_COL32(std::stoi(l[2]), std::stoi(l[3]), std::stoi(l[4]), 255);
+		m.chems.clear();
+		for (size_t k = 5; k + 1 < l.size(); k += 2)
+			m.chems.push_back({std::stoi(l[k]), std::stoi(l[k + 1])});
+	} catch (...) {
+		return false;
+	}
+	return true;
+}
 
 static const std::vector<Mixture>& mixtures() {
 	static std::vector<Mixture> list;
@@ -327,44 +606,168 @@ static const std::vector<Mixture>& mixtures() {
 	if (path.empty())
 		return list;
 	for (auto& l : ReadVerticalBarSeparatedValuesFile(path)) {
-		if (l.size() < 5)
-			continue;
-		try {
-			Mixture m;
-			m.name = l[0];
-			m.description = l[1];
-			m.color = IM_COL32(std::stoi(l[2]), std::stoi(l[3]), std::stoi(l[4]), 255);
-			for (size_t k = 5; k + 1 < l.size(); k += 2)
-				m.chems.push_back({std::stoi(l[k]), std::stoi(l[k + 1])});
+		Mixture m;
+		if (parseMixture(l, m))
 			list.push_back(m);
-		} catch (...) {
-		}
 	}
 	return list;
+}
+
+// The player's own mixtures (owner, 2026-12-03: "whatever chemical mixture
+// we want", and savable): made on the Syringe's "Custom" page, listed
+// under "Yours" with the game's, kept in the user data folder's
+// my-mixtures.txt in the game's own ChemMixtures layout (name|description|
+// red|green|blue|chemical|amount|...), for every world.
+static std::filesystem::path myMixturesFile() {
+	return getUserDataDir() / "my-mixtures.txt";
+}
+
+static std::vector<Mixture>& myMixtures() {
+	static std::vector<Mixture> list;
+	static bool loaded = false;
+	if (!loaded) {
+		loaded = true;
+		std::error_code ec;
+		if (std::filesystem::exists(myMixturesFile(), ec))
+			for (auto& l : ReadVerticalBarSeparatedValuesFile(myMixturesFile())) {
+				Mixture m;
+				if (parseMixture(l, m))
+					list.push_back(m);
+			}
+	}
+	return list;
+}
+
+static bool saveMyMixtures() {
+	std::ofstream f(myMixturesFile(), std::ios::binary);
+	if (!f)
+		return false;
+	for (auto& m : myMixtures()) {
+		std::string name = m.name, desc = m.description;
+		for (std::string* t : {&name, &desc})
+			std::replace(t->begin(), t->end(), '|', '/');
+		f << name << "|" << desc << "|" << (int)(m.color & 0xFF) << "|" << (int)((m.color >> 8) & 0xFF) << "|" << (int)((m.color >> 16) & 0xFF);
+		for (auto& [ch, amt] : m.chems)
+			f << "|" << ch << "|" << amt;
+		f << "\r\n";
+	}
+	return (bool)f;
+}
+
+// A Custom mixture holds 255 cc in all, however many chemicals are in it (a
+// playtester, 2026-12-04: "only allow a total combination of 255cc ... the
+// more they add, the less of each can be mixed"; the owner: the cap one
+// chemical always had, with a Preferences tick to lift it). Your saved ones
+// that hold more are scaled down in proportion when used, and kept as made,
+// so lifting the cap gives them back whole. The game's own mixtures are as
+// they always were.
+static constexpr int MIXTURE_CAP = 255;
+
+bool MixturesCapped() {
+	return readPlayerSetting("mixture-cap") != "0";
+}
+
+void SetMixturesCapped(bool on) {
+	writePlayerSetting("mixture-cap", on ? "1" : "0");
+}
+
+static int mixtureTotal(const Mixture& m) {
+	int total = 0;
+	for (auto& [ch, amt] : m.chems)
+		total += amt;
+	return total;
+}
+
+// the mixture scaled down in proportion to fit the cap (each chemical keeps
+// at least 1 cc); as it is when it fits, or with the cap lifted
+static Mixture fitted(const Mixture& m) {
+	const int total = mixtureTotal(m);
+	if (!MixturesCapped() || total <= MIXTURE_CAP)
+		return m;
+	Mixture f = m;
+	int sum = 0;
+	for (auto& [ch, amt] : f.chems) {
+		amt = std::max(1, amt * MIXTURE_CAP / total);
+		sum += amt;
+	}
+	// (the 1 cc each keeps can overshoot: taken from the largest)
+	while (sum > MIXTURE_CAP) {
+		auto most = std::max_element(f.chems.begin(), f.chems.end(), [](auto& a, auto& b) { return a.second < b.second; });
+		if (most == f.chems.end() || most->second <= 1)
+			break;
+		most->second--, sum--;
+	}
+	return f;
+}
+
+static std::string mixtureContents(const Mixture& m) {
+	std::string what;
+	for (auto& [ch, amt] : m.chems)
+		what += fmt::format("{}{} {}", what.empty() ? "" : ", ", amt, chemName(ch));
+	return what;
 }
 
 static void SyringePage() {
 	if (!KitNeedsCreature())
 		return;
 	c2Creature* c = KitCreature();
-	static int mode = 0; // 0 a mixture, 1 one chemical
+	static int mode = 0; // 0 a mixture, 1 one chemical, 2 custom
 	static int mix = 0, group = 0, chem = 99, amount = 50;
 	static std::string message;
+	// custom: the mixture being made
+	static Mixture draft{"", "", IM_COL32(150, 210, 255, 255), {}};
+	static char draftName[64] = "";
+	testChemGroup(group, &mode);
 	auto& mixes = mixtures();
+	auto& mine = myMixtures();
+	// developer aid: OPENC2E_MIX_DEMO=own|list|pick shows the page with an
+	// example mixture made (and saved, for list; its chemical chooser open,
+	// for pick), and OPENC2E_MIX_SHOT=file takes a picture 40 frames on
+	static const char* demo = devenv("OPENC2E_MIX_DEMO");
+	static int demoFrames = 0;
+	static bool demoPick = false;
+	if (demo && demoFrames++ == 3) {
+		draft.chems = {{70, 80}, {72, 40}, {95, 60}, {98, 30}};
+		draft.color = mixtureTint(draft.chems);
+		snprintf(draftName, sizeof(draftName), "%s", "Pick-me-up");
+		mode = std::string(demo) == "list" ? 0 : 2;
+		if (std::string(demo) == "list") {
+			Mixture m = draft;
+			m.name = draftName;
+			m.description = "Made by you";
+			mine = {m};
+			mix = (int)mixes.size();
+		}
+		demoPick = std::string(demo) == "pick";
+	}
+	if (const char* shot = devenv("OPENC2E_MIX_SHOT"); shot && demoFrames == 40)
+		get_backend()->requestScreenshot(shot);
+	const Mixture* current = mix < (int)mixes.size() ? &mixes[mix] : mix - (int)mixes.size() < (int)mine.size() ? &mine[mix - (int)mixes.size()] : nullptr;
+	// (your own, fitted to the cap: shown and injected so; asMade is it as
+	// saved, kept here because a click in the list below changes mix during
+	// the frame, and mix then no longer names it)
+	static Mixture usedMine;
+	const Mixture* asMade = current;
+	if (current && mix >= (int)mixes.size() && MixturesCapped() && mixtureTotal(*current) > MIXTURE_CAP) {
+		usedMine = fitted(*current);
+		current = &usedMine;
+	}
 
 	// the syringe, filled to the dose in the mixture's color
 	ImVec2 p = ImGui::GetCursorScreenPos();
 	float fill;
 	ImU32 tint;
-	if (mode == 0 && mix < (int)mixes.size()) {
+	draft.color = mixtureTint(draft.chems); // (its liquid: its chemicals' colors)
+	const Mixture* filled = mode == 0 ? current : mode == 2 ? &draft : nullptr;
+	if (filled) {
 		int total = 0;
-		for (auto& [ch, amt] : mixes[mix].chems)
+		for (auto& [ch, amt] : filled->chems)
 			total += amt;
-		fill = std::min(1.0f, total / 1000.0f + 0.15f);
-		tint = mixes[mix].color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : mixes[mix].color;
+		fill = filled->chems.empty() ? 0.0f : mode == 2 && MixturesCapped() ? std::min(1.0f, total / (float)MIXTURE_CAP) : std::min(1.0f, total / 1000.0f + 0.15f);
+		tint = filled->color == IM_COL32(0, 0, 0, 255) ? IM_COL32(120, 120, 130, 255) : filled->color;
 	} else {
 		fill = amount / 255.0f;
-		tint = IM_COL32(150, 210, 255, 255);
+		tint = mixtureTint({{chem, amount}});
 	}
 	// Inject animates as in C2: the plunger presses down and the fluid goes
 	// down with it, then, after a moment, the syringe draws up the next dose
@@ -415,77 +818,274 @@ static void SyringePage() {
 	ImGui::RadioButton("A mixture", &mode, 0);
 	ImGui::SameLine();
 	ImGui::RadioButton("One chemical", &mode, 1);
-	if (mode == 0) {
-		if (ImGui::BeginListBox("##mixes", ImVec2(330, 90))) {
-			for (size_t i = 0; i < mixes.size(); i++)
-				if (ImGui::Selectable(mixes[i].name.c_str(), (int)i == mix))
-					mix = (int)i;
-			ImGui::EndListBox();
-		}
-		if (mix < (int)mixes.size()) {
-			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
-			ImGui::TextDisabled("%s", mixes[mix].description.c_str());
-			std::string what;
-			for (auto& [ch, amt] : mixes[mix].chems)
-				what += fmt::format("{}{} {}", what.empty() ? "" : ", ", amt, chemName(ch));
-			ImGui::TextWrapped("%s", what.c_str());
-			ImGui::PopTextWrapPos();
-		}
-	} else {
-		const auto& groups = KitChemicalGroups();
-		ImGui::SetNextItemWidth(160);
-		if (!groups.empty() && ImGui::BeginCombo("##sgroup", groups[std::min<size_t>(group, groups.size() - 1)].first.c_str())) {
+	ImGui::SameLine();
+	ImGui::RadioButton("Custom", &mode, 2);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Make a mixture of any chemicals, in any amounts, and save it to use again");
+	// (the "?" to the Chemicals help: here for a mixture, beside the group
+	// chooser for one chemical)
+	if (mode != 1)
+		KitHelpSign("Chemicals");
+	const auto& groups = KitChemicalGroups();
+	// a chemical list to choose from, by group (one chemical, and your own),
+	// or by a search across every group (Caitlin, 2026-12-10: "a search
+	// feature to find specific chemicals"): while the search box has text,
+	// the list is every chemical whose name or number has it in it, and the
+	// group is set aside; cleared, the group's list is back. Each chooser
+	// keeps its own search. A chemical's own list (inPopup) starts with an
+	// empty search, ready to type in.
+	auto chemicalChooser = [&](const char* id, int& chosen, float height, float width, bool inPopup) {
+		static std::map<std::string, std::array<char, 48>> searches;
+		auto& search = searches[id];
+		if (inPopup && ImGui::IsWindowAppearing())
+			search[0] = 0;
+		auto query = [&] {
+			std::string q = lowerCase(search.data());
+			q.erase(0, q.find_first_not_of(' '));
+			q.erase(q.find_last_not_of(' ') + 1);
+			return q;
+		};
+		ImGui::SetNextItemWidth(std::min(160.0f, width - 80));
+		const char* shownGroup = !query().empty() ? "All groups" : groups.empty() ? "" : groups[std::min<size_t>(group, groups.size() - 1)].first.c_str();
+		if (!groups.empty() && ImGui::BeginCombo(fmt::format("##group{}", id).c_str(), shownGroup)) {
 			for (size_t g = 0; g < groups.size(); g++)
-				if (ImGui::Selectable(groups[g].first.c_str(), (int)g == group))
-					group = (int)g;
+				if (ImGui::Selectable(groups[g].first.c_str(), query().empty() && (int)g == group))
+					group = (int)g, search[0] = 0; // (a group chosen: the search is done)
 			ImGui::EndCombo();
 		}
-		if (!groups.empty() && ImGui::BeginListBox("##schems", ImVec2(330, 120))) {
-			for (int ch : groups[std::min<size_t>(group, groups.size() - 1)].second) {
+		ImGui::SameLine();
+		sortByNameCheckbox(fmt::format("sort{}", id).c_str());
+		// the search box, as wide as the list, and its clear button
+		const float clearWidth = ImGui::CalcTextSize("x").x + ImGui::GetStyle().FramePadding.x * 2;
+		ImGui::SetNextItemWidth(width - clearWidth - ImGui::GetStyle().ItemSpacing.x);
+		if (inPopup && ImGui::IsWindowAppearing())
+			ImGui::SetKeyboardFocusHere(); // (once, as the list opens)
+		const bool entered = ImGui::InputTextWithHint(fmt::format("##search{}", id).c_str(), "Search chemicals", search.data(), search.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Type part of a chemical's name or its number to list the chemicals that match, from every group.\nEnter picks the first one.");
+		ImGui::SameLine();
+		ImGui::BeginDisabled(search[0] == 0);
+		if (ImGui::SmallButton(fmt::format("x##clear{}", id).c_str()))
+			search[0] = 0;
+		ImGui::EndDisabled();
+		if (search[0] != 0 && ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Clear the search: back to the group's list");
+		const std::string q = query();
+		std::vector<int> listed;
+		if (q.empty()) {
+			if (!groups.empty())
+				listed = groupChemicals(groups[std::min<size_t>(group, groups.size() - 1)].second);
+		} else {
+			std::set<int> every;
+			for (auto& [name, members] : groups)
+				every.insert(members.begin(), members.end());
+			std::vector<int> found;
+			for (int ch : every)
+				if (ch != 0 && (lowerCase(chemName(ch)).find(q) != std::string::npos || std::to_string(ch).find(q) != std::string::npos))
+					found.push_back(ch);
+			listed = groupChemicals(found);
+		}
+		bool picked = false;
+		if (entered && !q.empty() && !listed.empty())
+			chosen = listed[0], picked = true;
+		if (!groups.empty() && ImGui::BeginListBox(fmt::format("##list{}", id).c_str(), ImVec2(width, height))) {
+			if (!q.empty() && listed.empty())
+				ImGui::TextDisabled("No chemical has \"%s\" in its name or number.", q.c_str());
+			for (int ch : listed) {
+				if (ch == 0)
+					continue;
 				std::string label = fmt::format("{:3d}  {}  ({})", ch, chemName(ch), (int)c->getChemical(ch));
-				if (ImGui::Selectable(label.c_str(), ch == chem))
-					chem = ch;
+				chemSwatch(ch);
+				if (ImGui::Selectable(label.c_str(), ch == chosen))
+					chosen = ch, picked = true;
+				if (const char* n = chemNote(ch); n && ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("%s", n);
 			}
 			ImGui::EndListBox();
 		}
+		return picked;
+	};
+	if (mode == 0) {
+		if (ImGui::BeginListBox("##mixes", ImVec2(330, 110))) {
+			for (size_t i = 0; i < mixes.size(); i++)
+				if (ImGui::Selectable(mixes[i].name.c_str(), (int)i == mix))
+					mix = (int)i;
+			if (!mine.empty()) {
+				ImGui::SeparatorText("Yours");
+				for (size_t i = 0; i < mine.size(); i++) {
+					ImGui::PushID((int)i);
+					ImVec2 sw = ImGui::GetCursorScreenPos();
+					ImGui::GetWindowDrawList()->AddRectFilled(sw + ImVec2(0, 3), sw + ImVec2(10, 13), mine[i].color, 2);
+					ImGui::SetCursorScreenPos(sw + ImVec2(16, 0));
+					if (ImGui::Selectable(mine[i].name.c_str(), mix == (int)(mixes.size() + i)))
+						mix = (int)(mixes.size() + i);
+					ImGui::PopID();
+				}
+			}
+			ImGui::EndListBox();
+		}
+		if (current) {
+			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 330);
+			if (!current->description.empty())
+				ImGui::TextDisabled("%s", current->description.c_str());
+			ImGui::TextWrapped("%s", mixtureContents(*current).c_str());
+			if (current == &usedMine)
+				ImGui::TextDisabled("Scaled down to fit the syringe's %d cc (made with %d cc).", MIXTURE_CAP, mixtureTotal(*asMade));
+			ImGui::PopTextWrapPos();
+			if (mix >= (int)mixes.size()) {
+				if (ImGui::SmallButton("Change it")) {
+					draft = *current;
+					snprintf(draftName, sizeof(draftName), "%s", current->name.c_str());
+					mode = 2;
+				}
+				ImGui::SameLine();
+				if (ImGui::SmallButton("Delete")) {
+					message = fmt::format("Deleted {}.", current->name);
+					mine.erase(mine.begin() + (mix - (int)mixes.size()));
+					saveMyMixtures();
+					mix = 0;
+					current = nullptr;
+				}
+			}
+		}
+	} else if (mode == 1) {
+		chemicalChooser("one", chem, 120, 330, false);
 		ImGui::SetNextItemWidth(250);
 		ImGui::SliderInt("Amount", &amount, 1, 255);
+	} else {
+		// each chemical with its amount; the chemical's button opens a list
+		static int choosing = -1, openFor = -1;
+		int remove = -1;
+		const bool capped = MixturesCapped();
+		if (capped)
+			draft.chems = fitted(draft).chems; // (the cap ticked again on a bigger one)
+		int total = mixtureTotal(draft);
+		if (demoPick && demoFrames == 5)
+			openFor = 1;
+		if (ImGui::BeginChild("draft", ImVec2(330, ImGui::GetFrameHeightWithSpacing() * 5.2f), ImGuiChildFlags_Borders)) {
+			if (draft.chems.empty())
+				ImGui::TextDisabled("No chemicals yet: add one below.");
+			for (size_t i = 0; i < draft.chems.size(); i++) {
+				auto& [ch, amt] = draft.chems[i];
+				ImGui::PushID((int)i);
+				chemSwatch(ch);
+				if (ImGui::Button(fmt::format("{}##ch", chemName(ch)).c_str(), ImVec2(140, 0))) {
+					choosing = (int)i;
+					ImGui::OpenPopup("pick");
+				}
+				if (openFor == (int)i) {
+					choosing = openFor, openFor = -1;
+					ImGui::OpenPopup("pick");
+				}
+				// (the list opens under the chemical it changes)
+				ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, ImGui::GetItemRectMax().y), ImGuiCond_Appearing);
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(120);
+				// (as much as the syringe has room for: what the others leave)
+				const int room = capped ? std::clamp(MIXTURE_CAP - (total - amt), 1, 255) : 255;
+				const int was = amt;
+				ImGui::SliderInt("##amt", &amt, 1, room, "%d", ImGuiSliderFlags_AlwaysClamp);
+				total += amt - was;
+				ImGui::SameLine();
+				if (ImGui::SmallButton("x"))
+					remove = (int)i;
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Take this chemical out");
+				if (choosing == (int)i && ImGui::BeginPopup("pick")) {
+					// (only as wide as the names need: owner, 2026-12-03)
+					if (chemicalChooser("pick", ch, ImGui::GetTextLineHeightWithSpacing() * 8.5f, 240, true))
+						ImGui::CloseCurrentPopup();
+					ImGui::EndPopup();
+				}
+				ImGui::PopID();
+			}
+		}
+		ImGui::EndChild();
+		if (remove >= 0) {
+			total -= draft.chems[remove].second;
+			draft.chems.erase(draft.chems.begin() + remove);
+		}
+		const bool full = capped && total >= MIXTURE_CAP;
+		ImGui::BeginDisabled(full);
+		if (ImGui::SmallButton("Add a chemical")) {
+			draft.chems.push_back({chem, capped ? std::min(50, MIXTURE_CAP - total) : 50});
+			openFor = (int)draft.chems.size() - 1; // (its list opens at once)
+		}
+		ImGui::EndDisabled();
+		if (full && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("The syringe is full: lower an amount to make room");
+		ImGui::SameLine();
+		if (capped) {
+			if (full)
+				ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.4f, 1), "%d of %d cc: full", total, MIXTURE_CAP);
+			else
+				ImGui::TextDisabled("%d of %d cc", total, MIXTURE_CAP);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("A mixture holds %d cc in all, so the more chemicals in it, the less of each.\nFile > Preferences > Creatures can lift the limit.", MIXTURE_CAP);
+		} else
+			ImGui::TextDisabled("%d cc", total);
+		ImGui::SetNextItemWidth(220);
+		ImGui::InputTextWithHint("##mixname", "Name it to save it", draftName, sizeof(draftName));
+		ImGui::SameLine();
+		std::string name = draftName;
+		bool canSave = !name.empty() && !draft.chems.empty();
+		ImGui::BeginDisabled(!canSave);
+		if (ImGui::Button("Save")) {
+			Mixture m = draft;
+			m.name = name;
+			m.description = "Made by you";
+			auto it = std::find_if(mine.begin(), mine.end(), [&](const Mixture& o) { return o.name == name; });
+			if (it != mine.end())
+				*it = m;
+			else
+				mine.push_back(m);
+			message = saveMyMixtures() ? fmt::format("Saved {}: it is under Yours in A mixture.", name) : fmt::format("Couldn't save {}.", name);
+		}
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip(canSave ? "Keep it under Yours in A mixture (the same name replaces it)" : "Give it a name and at least one chemical to save it");
 	}
-	bool can = c->isAlive() || mode == 0; // the kick-start mixtures are for the dead
+	auto injectMixture = [&](const Mixture& m, const std::string& label) {
+		for (auto& [ch, amt] : m.chems)
+			c->addChemical((unsigned char)ch, (unsigned char)std::clamp(amt, 0, 255));
+		message = fmt::format("Injected {}.", label);
+		if (!c->isAlive()) {
+			int energy = 0, atp = 0;
+			for (auto& [ch, amt] : m.chems) {
+				if (ch == 98)
+					energy += amt;
+				if (ch == 99)
+					atp += amt;
+			}
+			switch (c->kickstart(energy, atp)) {
+				case c2Creature::revived:
+					message += " Their heart is beating! Keep their strength up until they come round.";
+					break;
+				case c2Creature::primed:
+					message += " Their body is ready.";
+					break;
+				case c2Creature::stillDead:
+					message += " Nothing happens.";
+					break;
+				case c2Creature::tooLate:
+					message += " It is too late.";
+					break;
+				case c2Creature::notDead:
+					break;
+			}
+		}
+	};
+	bool can = (c->isAlive() || mode != 1) && !(mode == 2 && draft.chems.empty()); // the kick-start mixtures are for the dead
 	if (!can)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Inject", ImVec2(120, 0)) && since >= 1.9f) {
 		pressed = ImGui::GetTime();
-		if (mode == 0 && mix < (int)mixes.size()) {
-			for (auto& [ch, amt] : mixes[mix].chems)
-				c->addChemical((unsigned char)ch, (unsigned char)std::clamp(amt, 0, 255));
-			message = fmt::format("Injected {}.", mixes[mix].name);
-			if (!c->isAlive()) {
-				int energy = 0, atp = 0;
-				for (auto& [ch, amt] : mixes[mix].chems) {
-					if (ch == 98)
-						energy += amt;
-					if (ch == 99)
-						atp += amt;
-				}
-				switch (c->kickstart(energy, atp)) {
-					case c2Creature::revived:
-						message += " Its heart is beating! Keep its strength up until it comes round.";
-						break;
-					case c2Creature::primed:
-						message += " Its body is ready.";
-						break;
-					case c2Creature::stillDead:
-						message += " Nothing happens.";
-						break;
-					case c2Creature::tooLate:
-						message += " It is too late.";
-						break;
-					case c2Creature::notDead:
-						break;
-				}
-			}
-		} else if (mode == 1) {
+		Achievements::note("sharp_scratch");
+		if (mode == 0 && current)
+			injectMixture(*current, current->name);
+		else if (mode == 2)
+			injectMixture(draft, draftName[0] ? std::string(draftName) : std::string("your mixture"));
+		else if (mode == 1) {
 			c->addChemical((unsigned char)chem, (unsigned char)amount);
 			message = fmt::format("Injected {} {}.", amount, chemName(chem));
 		}
@@ -509,13 +1109,13 @@ static void SyringePage() {
 			}
 		switch (c->kickstartState()) {
 			case c2Creature::stillDead:
-				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "It has only just died. While its body still lies there, %s and then %s may bring it back.", fuel.c_str(), spark.c_str());
+				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "They have only just died. While their body still lies there, %s and then %s may bring them back.", fuel.c_str(), spark.c_str());
 				break;
 			case c2Creature::primed:
-				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "Its body has fuel again. Now %s, quickly.", spark.c_str());
+				ImGui::TextColored(ImVec4(1, 0.75f, 0.45f, 1), "Their body has fuel again. Now %s, quickly.", spark.c_str());
 				break;
 			default:
-				ImGui::TextDisabled("It cannot be brought back.");
+				ImGui::TextDisabled("They cannot be brought back.");
 		}
 		ImGui::PopTextWrapPos();
 	}

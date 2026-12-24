@@ -30,9 +30,16 @@
 // Other copies (the .zip and .tar.gz, a build of one's own) can only be
 // told that a new version is out, with a button to the download page.
 //
+// A version whose list has no file for the player's system is not offered:
+// its build is not finished, or failed (a player on Windows, 2026-12-23, was
+// told that their installed copy could not update itself, and the download
+// page still had the old installer). A check by itself says nothing; one the
+// player asked for says that it is not ready yet.
+//
 // Player-visible text: British spelling.
 
 #include "Updater.h"
+#include "ImGuiUtils.h"
 
 #include "Engine.h"
 #include "PathResolver.h"
@@ -207,6 +214,17 @@ struct Install {
 	bool allUsers = false; // Windows: installed for every user
 };
 
+// the release's file for this system, however this copy came to be here
+const char* systemFile() {
+#if defined(_WIN32)
+	return "Zeetures-Setup.exe";
+#elif defined(__APPLE__)
+	return "Zeetures-macOS.dmg";
+#else
+	return sizeof(void*) == 8 ? "Zeetures-x86_64.AppImage" : "Zeetures-i686.AppImage";
+#endif
+}
+
 Install thisInstall() {
 	Install in;
 #if defined(_WIN32)
@@ -219,7 +237,7 @@ Install thisInstall() {
 	if (!fs::exists(dir / "unins000.exe", ec))
 		return in;
 	in.kind = Kind::windows;
-	in.file = "Zeetures-Setup.exe";
+	in.file = systemFile();
 	in.where = dir;
 	wchar_t pf[MAX_PATH];
 	if (GetEnvironmentVariableW(L"ProgramFiles", pf, MAX_PATH)) {
@@ -233,14 +251,14 @@ Install thisInstall() {
 	for (fs::path p = base; !p.empty() && p != p.parent_path(); p = p.parent_path())
 		if (p.extension() == ".app") {
 			in.kind = Kind::mac;
-			in.file = "Zeetures-macOS.dmg";
+			in.file = systemFile();
 			in.where = p;
 			break;
 		}
 #else
 	if (const char* ai = getenv("APPIMAGE"); ai && *ai) {
 		in.kind = Kind::appimage;
-		in.file = sizeof(void*) == 8 ? "Zeetures-x86_64.AppImage" : "Zeetures-i686.AppImage";
+		in.file = systemFile();
 		in.where = ai;
 	}
 #endif
@@ -266,7 +284,7 @@ bool newer(const std::string& a, const std::string& b) {
 
 // ---- the state, shared with the check's and the download's threads ----------------
 
-enum class State { idle, checking, upToDate, available, downloading, ready, failed };
+enum class State { idle, checking, upToDate, notYet, available, downloading, ready, failed }; // (notYet: a newer version, without a file for this system so far)
 std::mutex s_mutex;
 State s_state = State::idle;
 std::string s_version, s_sha, s_message;
@@ -317,7 +335,7 @@ void check() {
 			else if (key == "file") {
 				uint64_t n = 0;
 				std::string h;
-				if (l >> name >> n >> h && name == install().file)
+				if (l >> name >> n >> h && name == systemFile() && h.size() == 64)
 					size = n, sha = h;
 			}
 		}
@@ -329,13 +347,17 @@ void check() {
 		s_message = "Zeetures could not reach GitHub to check for a new version.";
 	} else if (!newer(version, ZeeturesVersion())) {
 		s_state = State::upToDate;
+	} else if (sha.empty()) {
+		s_state = State::notYet;
+		s_version = version;
 	} else {
 		s_state = State::available;
 		s_version = version;
 		s_size = size;
 		s_sha = sha;
 	}
-	fmt::print("* Update check: {} (this is {})\n", ok ? (version.empty() ? "no version given" : version) : "no answer", ZeeturesVersion());
+	fmt::print("* Update check: {} (this is {}){}\n", ok ? (version.empty() ? "no version given" : version) : "no answer", ZeeturesVersion(),
+		s_state == State::notYet ? fmt::format(", without {} so far", systemFile()) : "");
 }
 
 void download() {
@@ -397,10 +419,10 @@ void drawWindow() {
 		version = s_version;
 		message = s_message;
 		size = s_size;
-		canInstall = install().kind != Kind::none && s_sha.size() == 64;
+		canInstall = install().kind != Kind::none;
 	}
 	const ImVec2 screen = ImGui::GetMainViewport()->WorkSize;
-	ImGui::SetNextWindowPos(ImVec2(screen.x * 0.5f, 110), ImGuiCond_Appearing, ImVec2(0.5f, 0));
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos + ImVec2(screen.x * 0.5f, 110), ImGuiCond_Appearing, ImVec2(0.5f, 0));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(420, 0), ImVec2(520, FLT_MAX));
 	if (!ImGui::Begin("Zeetures Update", &s_window, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse)) {
 		ImGui::End();
@@ -415,6 +437,15 @@ void drawWindow() {
 			break;
 		case State::upToDate:
 			ImGui::Text("You have the newest version of Zeetures (%s).", ZeeturesVersion());
+			break;
+		case State::notYet:
+			ImGui::TextColored(gold, "Zeetures %s is on its way.", version.c_str());
+			ImGui::TextUnformatted("Its download for your computer is not ready yet. Try again later.");
+			if (ImGui::Button("Look Again"))
+				CheckForUpdatesNow();
+			ImGui::SameLine();
+			if (ImGui::Button("Close"))
+				s_window = false;
 			break;
 		case State::failed:
 			ImGui::TextUnformatted(message.c_str());
@@ -431,7 +462,7 @@ void drawWindow() {
 				if (ImGui::Button(fmt::format("Update Now ({})", sizeText(size)).c_str()))
 					startThread(download);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Downloads it now; you choose when to restart");
+					ImGuiUtils::SetTooltip("Downloads it now; you choose when to restart");
 			} else {
 				ImGui::TextDisabled("This copy cannot update itself (it was unpacked from a .zip or .tar.gz, or built from the source).");
 				if (ImGui::Button("Open the Download Page"))
@@ -476,18 +507,25 @@ void drawWindow() {
 	if (ImGui::Checkbox("Check for updates", &on))
 		writePlayerSetting("update-check", on ? "1" : "0");
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("When Zeetures starts, and every six hours while it runs");
+		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!on || !canInstall);
 	if (ImGui::Checkbox("Install updates automatically", &au))
 		writePlayerSetting("update-auto", au ? "1" : "0");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("Download new versions without asking, and install them when you quit");
+		ImGuiUtils::SetTooltip("Download new versions without asking, and install them when you quit");
 	ImGui::End();
 }
 
 } // namespace
+
+// a text's SHA-256, in hex (the World Picker's passwords)
+std::string Sha256Text(const std::string& text) {
+	Sha256 s;
+	s.add(reinterpret_cast<const uint8_t*>(text.data()), text.size());
+	return s.hex();
+}
 
 void UpdaterTick() {
 	if (engine.version != 2)
@@ -527,7 +565,7 @@ void UpdaterTick() {
 		std::lock_guard<std::mutex> lock(s_mutex);
 		state = s_state;
 		version = s_version;
-		canInstall = install().kind != Kind::none && s_sha.size() == 64;
+		canInstall = install().kind != Kind::none;
 	}
 	// what a check found: an automatic one says nothing unless there is
 	// something new, and with automatic installing it downloads it at once
@@ -543,7 +581,7 @@ void UpdaterTick() {
 		} else if (state == State::ready && s_installAtExit && !s_window) {
 			// (installed automatically: a word that it will be)
 			s_window = true;
-		} else if ((state == State::upToDate || state == State::failed) && s_manual)
+		} else if ((state == State::upToDate || state == State::notYet || state == State::failed) && s_manual)
 			s_window = true;
 	}
 	if (s_window)
@@ -563,15 +601,27 @@ void CheckForUpdatesNow() {
 void UpdaterMenuItems() {
 	if (ImGui::MenuItem("Check for Updates..."))
 		CheckForUpdatesNow();
-	bool on = checkOn(), au = autoOn();
-	if (ImGui::MenuItem("Check for Updates Automatically", nullptr, on))
-		writePlayerSetting("update-check", on ? "0" : "1");
-	if (ImGui::MenuItem("Install Updates Automatically", nullptr, au, on && install().kind != Kind::none))
-		writePlayerSetting("update-auto", au ? "0" : "1");
-	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip(install().kind == Kind::none ? "This copy cannot update itself: get new versions from the download page"
-													   : "Download new versions without asking, and install them when you quit");
 }
+
+// Preferences > Updates (owner, 2026-11-23: from the Help menu)
+void UpdaterPreferences() {
+	bool on = checkOn(), au = autoOn();
+	if (ImGui::Checkbox("Check for updates automatically", &on))
+		writePlayerSetting("update-check", on ? "1" : "0");
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("When Zeetures starts, and every six hours while it runs");
+	ImGui::BeginDisabled(!on || install().kind == Kind::none);
+	if (ImGui::Checkbox("Install updates automatically", &au))
+		writePlayerSetting("update-auto", au ? "1" : "0");
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip(install().kind == Kind::none ? "This copy cannot update itself: get new versions from the download page"
+													   : "Download new versions without asking, and install them when you quit");
+	ImGui::Spacing();
+	if (ImGui::Button("Check for updates now"))
+		CheckForUpdatesNow();
+}
+
 
 void UpdaterAtExit() {
 	fs::path file;

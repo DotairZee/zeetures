@@ -84,6 +84,8 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	virtual void physicsTick();
 	void physicsTickC2();
+	void dragStepC2(bool water);
+	void fallingPassC2(bool addGravity);
 
 	virtual void carry(AgentRef);
 	virtual void drop(AgentRef);
@@ -93,6 +95,12 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	virtual void adjustCarried(float xoffset, float yoffset);
 
   public:
+	// what it carries set at its grip again (after a script changed the
+	// carried object's picture; Engine::tick)
+	void reattachCarried() {
+		if (carrying && !dying)
+			adjustCarried(0, 0);
+	}
 	int emitca_index;
 	float emitca_amount;
 	std::map<unsigned int, std::shared_ptr<genomeFile> > genome_slots;
@@ -129,6 +137,10 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	AgentRef lastDroppedBy;
 	unsigned int lastDroppedTick = 0;
 	AgentRef invehicle;
+	// the vehicle that last let this out, and when (world ticks): GPAS does
+	// not take it straight back aboard (caosVM_vehicles.cpp)
+	AgentRef lastLetOutBy;
+	unsigned int lastLetOutTick = 0;
 
 	inline bool isDying() const {
 		return dying;
@@ -136,9 +148,15 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	// attr
 	unsigned int attr;
+	// the attributes it had when its running event script (not its timer)
+	// began: what a world save keeps if it is saved in the middle of that
+	// script (WorldSave.cpp, savedAttr), which will not run on after a load
+	unsigned int attrBeforeScript = 0;
 	// values which are always the same
 	bool carryable() { return attr & 1; }
-	bool mouseable() { return attr & 2; }
+	// the hand may pick it up: C2's attribute 2, or a fixed object freed by
+	// Preferences > "Make all stationary objects movable" (HandMovable.h)
+	bool mouseable();
 	bool activateable() { return attr & 4; }
 	bool greedycabin() { return attr & 8; }
 	bool invisible() { return attr & 16; }
@@ -176,7 +194,17 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	bool imsk_translated_char : 1;
 
 	bool paused : 1;
-	bool frozen : 1;
+	bool frozen : 1; // C2's FRZN: a C2 creature a script has frozen neither walks nor falls (SkeletalCreature::heldByScript)
+	// C2's SETV MOVS 4: a script carries this creature (the Puffer Fish
+	// holding one it brings up from the seabed): the creature does not walk,
+	// fall or stand itself on a floor while it is held (MOVS reads 4).
+	// Caitlin, playtesting, 2026-12-11.
+	bool movsheld : 1;
+	// (who set FRZN 1 or MOVS 4 on it, when another agent's script did; a
+	// creature whose holder is gone is let go: SkeletalCreature::checkHeld)
+	AgentRef heldBy;
+	bool heldByOther = false;
+	void noteHolder(Agent* by, bool held);
 	bool visible : 1;
 	bool displaycore : 1;
 	bool outofroomsystem = false; // physics found it outside the room map (see markOutOfRoomSystem)
@@ -217,6 +245,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool falling : 1; // TODO: icky hack, possibly
 	bool moved_last_tick : 1; // TODO: icky hack
+	unsigned char wedgedStops = 0; // C2: physics stops in a row with its box across a wall (see physicsTickC2)
 	std::weak_ptr<class Room> roomcache[5];
 
 	float range = 0;
@@ -311,6 +340,9 @@ class Agent : public std::enable_shared_from_this<Agent> {
 
 	bool validInRoomSystem();
 	bool validInRoomSystem(Point p, float w, float h, int testperm);
+	bool c2FreeBelow(int px = 2); // C2: nothing under the box for px (a test only)
+	bool c2BoxAcrossWall(); // C2: a wall runs through the box (a test only)
+	void c2StoppedInTheAir(bool landed);
 
 	virtual void tick();
 	virtual void kill();
@@ -326,12 +358,13 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	int getLastScript() const { return lastScript; }
 
 	int getUNID() const;
+	int knownUNID() const { return unid; } // (-1 if none given yet; never gives one: hang reports)
 	std::string identify() const;
 
 	void setAttributes(unsigned int a) { attr = a; }
 	unsigned int getAttributes() const { return attr; }
 
-	void playAudio(std::string filename, bool controlled, bool loop);
+	void playAudio(std::string filename, bool controlled, bool loop, float pitch = 1.0f);
 
 	void setSlot(unsigned int s, std::shared_ptr<genomeFile> g) { genome_slots[s] = g; }
 	std::shared_ptr<genomeFile> getSlot(unsigned int s) { return genome_slots[s]; }

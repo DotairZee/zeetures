@@ -29,6 +29,7 @@ class Lift : public Vehicle {
 	unsigned int currentbutton;
 	unsigned int newbutton;
 	std::vector<int> callbuttony;
+	int rampspeed = 0; // C2: px a tick while moving (Lift::tick), not saved
 
 	Lift(std::string spritefile, unsigned int firstimage, unsigned int imagecount);
 	void tick();

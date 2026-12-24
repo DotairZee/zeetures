@@ -6,6 +6,8 @@
 // ab ... (creatures/BreedSlots.h). C2's own art from the player's Applet
 // Data; our layout.
 
+#include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
 #include "Agent.h"
 #include "common/devenv.h"
 #include "Breeds.h"
@@ -15,11 +17,21 @@
 #include "PathResolver.h"
 #include "common/case_insensitive_filesystem.h"
 #include "World.h"
+#include "common/backend/Backend.h"
+#include "common/creaturesImage.h"
+#include "imageManager.h"
 #include "creatures/Breeding.h"
 #include "common/Ascii.h"
 #include "common/Random.h"
 #include "creatures/BreedSlots.h"
+#include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
+#include "FlightMenu.h"
+#include "creatures/BorgNorns.h"
+#include "creatures/Collective.h"
+#include "creatures/CreatureSpeech.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/Flight.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
 #include "historyManager.h"
@@ -31,9 +43,11 @@
 #include "fileformats/attFile.h"
 
 #include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_misc.h>
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
+#include <sstream>
 #include <fmt/format.h>
 #include <fstream>
 #include <functional>
@@ -61,7 +75,11 @@ const char* PackCredit(const std::string& source) {
 		{"goatnorn", "Angela Allan"},
 		{"Kai", "Wafuru (pictures, and the milk bottle); genome by Lis Morris"},
 		{"Scorpio", "Wafuru (pictures and body data); genome by Mannkind"},
+		{"mernorns", "Wafuru (pictures); genome by Lis Morris"},
+		{"LopEar", "Alex (Norns of the Round Table), after Wafuru's image and with Wafuru's permission"},
+		{"dorado", "Quetzal"},
 		{"Boney", "Creature Labs, an official Creatures 2 release; updated by Lis Morris"},
+		{"C1inC2Grendel", "RudeDog (pictures and body data, the female's mended here); genome by Zeetures, from the game's own grendel"},
 	};
 	std::string lower = source;
 	for (auto& c : lower)
@@ -104,21 +122,21 @@ static void ReproductivePage() {
 	KitBar(c->getFertile() / 255.0f, female ? "Fertility" : "Fertility (sperm)", BW);
 	// the owner's fertility switch for this creature (owner, 2026-11-14:
 	// under its fertility reading): ticked, it cannot conceive or father; it
-	// overrides the Hatchery's "All creatures fertile" until set back
+	// overrides Preferences > World's fertility for its kind until set back
 	{
 		bool infertile = !fertileBySetting(c);
 		if (ImGui::Checkbox("Infertile", &infertile))
 			c->fertilityOverride = infertile ? 1 : 0;
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let its fertility cycle carry on.");
+			ImGuiUtils::SetTooltip("Ticked, this creature cannot conceive or father young.\nUntick it to let their fertility cycle carry on.");
 		ImGui::SameLine(0, 12);
 		if (c->fertilityOverride >= 0) {
-			if (ImGui::SmallButton("Follow the Hatchery"))
+			if (ImGui::SmallButton("Follow their kind's setting"))
 				c->fertilityOverride = -1;
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Its own setting is in use. Click to follow the Hatchery's \"All creatures fertile\" again.");
+				ImGuiUtils::SetTooltip("Their own setting is in use. Click to follow Preferences > World's fertility for their kind again.");
 		} else
-			ImGui::TextDisabled(world.allFertile ? "(as the Hatchery)" : "(as the Hatchery: none fertile)");
+			ImGui::TextDisabled(world.kindFertile(c->getGenus()) ? "(as set for their kind)" : "(as set for their kind: not fertile)");
 	}
 	if (female)
 		KitBar(c->getReceptive() / 255.0f, "Receptiveness", BW);
@@ -143,8 +161,14 @@ static void ReproductivePage() {
 			continue;
 		KitHeading(want);
 		const auto& names = KitChemicalNames();
-		for (int chem : g.second)
+		for (int chem : g.second) {
+			// (not Sex Drive Increase and Decrease, which come and go in a
+			// moment, nor breed packs' chemicals at nothing: the group has
+			// them for the Science Kit)
+			if ((chem >= 18 && chem <= 51) || (chem >= 192 && chem <= 216 && c->getChemical(chem) == 0))
+				continue;
 			KitBar(c->getChemical(chem) / 255.0f, fmt::format("{} {}", chem < (int)names.size() ? names[chem] : std::string("?"), (int)c->getChemical(chem)).c_str(), W);
+		}
 	}
 }
 
@@ -169,9 +193,9 @@ static std::string kinship(const std::string& a, const std::string& b, bool bFem
 	auto [am, af] = parentsOf(a);
 	auto [bm, bf] = parentsOf(b);
 	if (b == am || b == af)
-		return bFemale ? "her mother" : "her father";
+		return bFemale ? "their mother" : "their father";
 	if (a == bm || a == bf)
-		return bFemale ? "her daughter" : "her son";
+		return bFemale ? "their daughter" : "their son";
 	std::set<std::string> ap, bp;
 	for (auto& x : {am, af})
 		if (!x.empty())
@@ -183,9 +207,9 @@ static std::string kinship(const std::string& a, const std::string& b, bool bFem
 	for (auto& x : ap)
 		shared += (int)bp.count(x);
 	if (shared == 2)
-		return bFemale ? "her sister" : "her brother";
+		return bFemale ? "their sister" : "their brother";
 	if (shared == 1)
-		return bFemale ? "her half-sister" : "her half-brother";
+		return bFemale ? "their half-sister" : "their half-brother";
 	std::set<std::string> ag, bg;
 	for (auto& x : ap)
 		for (auto& g : {parentsOf(x).first, parentsOf(x).second})
@@ -392,7 +416,7 @@ static void InseminationPage() {
 		s_insemMessage.clear();
 	if (donors.empty()) {
 		if (from == 0)
-			KitNote("No other %s old enough to give its genes (adolescent or older).", kind);
+			KitNote("No other %s old enough to give their genes (adolescent or older).", kind);
 		else if (from == 1)
 			KitNote("No departed %s's genes are kept yet: they are kept for creatures that die from now on.", kind);
 		else
@@ -472,7 +496,7 @@ static void InseminationPage() {
 		ImGui::TextDisabled("%s%s", d.moniker.c_str(), d.source == 1 ? ", departed" : "");
 	if (d.source != 2)
 		ImGui::Text("%s %s%s%s", d.female ? "Female" : "Male", kind, d.stage >= 0 && d.stage < 7 ? ", " : "", d.stage >= 0 && d.stage < 7 ? stages[d.stage] : "");
-	ImGui::TextColored(gold, "%s", d.source == 2 ? "donor (its genes)" : d.female ? "donor (her genes)" : "donor (his genes)");
+	ImGui::TextColored(gold, "%s", d.source == 2 ? "donor (its genes)" : "donor (their genes)");
 	ImGui::EndGroup();
 	ImGui::EndGroup();
 
@@ -530,7 +554,9 @@ static void InseminationPage() {
 		donor.seasonal = hasT ? &dz : nullptr;
 		std::string why;
 		s_insemOk = inseminate(mumAgent, donor, why);
-		s_insemMessage = s_insemOk ? fmt::format("{} is pregnant with {}'s genes. She lays her egg as usual.", KitCreatureName(a), donor.label)
+		if (s_insemOk)
+			Achievements::note("helping_hand", mumMon);
+		s_insemMessage = s_insemOk ? fmt::format("{0} is pregnant with {1}'s genes. {0} lays their egg as usual.", KitCreatureName(a), donor.label)
 								   : fmt::format("Not done: {}.", why);
 	}
 	ImGui::EndDisabled();
@@ -539,14 +565,14 @@ static void InseminationPage() {
 	if (!block.empty())
 		KitNoteColored(amber, "Not now: %s.", block.c_str());
 	else if (d.source != 2 && d.female)
-		KitNote("Two mothers: her egg crosses the two genomes as a mating does.");
+		KitNote("Two mothers: their egg crosses the two genomes as a mating does.");
 	else
-		KitNote("Her egg crosses the two genomes as a mating does.");
+		KitNote("Their egg crosses the two genomes as a mating does.");
 	if (testPress && (!block.empty() || !dg))
 		fmt::print("* TEST INSEMINATE: not pressed ({})\n", block.empty() ? "genes unreadable" : block);
 	if (!s_insemMessage.empty())
 		KitNoteColored(s_insemOk ? green : red, "%s", s_insemMessage.c_str());
-	KitNote("The donor is not touched: only a copy of its genes is used. She carries the egg and lays it as usual; the child's sex is chance.");
+	KitNote("The donor is not touched: only a copy of their genes is used. The mother carries the egg and lays it as usual; the child's sex is chance.");
 }
 
 // ---- Aphrodisiacs ----------------------------------------------------------------
@@ -559,7 +585,7 @@ static void AphrodisiacsPage() {
 
 // pictures of body-part files, by file name (first frame or a given frame)
 static Texture breedPicture(const std::string& file, int frame) {
-	auto& frames = KitSprites("Images/" + file);
+	auto& frames = KitPartSprites("Images/" + file);
 	if (frames.empty())
 		return {};
 	return frames[std::min<size_t>(frame, frames.size() - 1)];
@@ -598,11 +624,16 @@ const int FULL_FRONT_ORDER[14] = {6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1};
 const int FULL_FRAME = 8;
 
 // a part's picture file stem and its body data, the given breed's or a fallback's
-bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att) {
+bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att, int& foundStage) {
 	static std::map<std::string, attFile> attCache;
+	static unsigned seen = 0; // (by file name: read again when breed files change, BreedSlots.h)
+	if (breedFilesChangedSince(seen))
+		attCache.clear();
 	int standard = species == 0 ? breedSlotFromName("h") : 0;
 	for (int sl : {slot, standard})
 		for (int st = stage; st >= 0; st--) {
+			if (BorgNorns::leftOut(letter, species, female, st, sl))
+				continue;
 			std::string stem = fmt::format("{}{}{}{}", letter, species + (female ? 4 : 0), st, breedSlotName(sl));
 			std::string img;
 			for (const char* ext : {".png", ".s16", ".c16"})
@@ -610,6 +641,12 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 					img = stem + ext;
 			if (img.empty())
 				continue;
+			if (const attFile* mended = BorgNorns::joints(letter, species, female, st, sl)) {
+				image = img;
+				att = *mended;
+				foundStage = st;
+				return true;
+			}
 			auto it = attCache.find(stem);
 			if (it == attCache.end()) {
 				auto path = findBodyDataFile(stem + ".att");
@@ -624,11 +661,29 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 			}
 			image = img;
 			att = it->second;
+			foundStage = st;
 			return true;
 		}
 	return false;
 }
 } // namespace
+
+// the Borg Norns' limbs kept from childhood, gray as the engine draws them
+static Texture grayLimb(const std::string& limb, const std::string& body) {
+	static std::map<std::pair<std::string, std::string>, Texture> made;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		made.clear();
+	auto it = made.find({limb, body});
+	if (it == made.end()) {
+		auto picture = [](const std::string& f) { return world.gallery->getImage(f.substr(0, f.find('.')), true); };
+		auto gray = BorgNorns::machineGray(picture(limb), picture(body));
+		it = made.emplace(std::make_pair(limb, body), Texture()).first;
+		if (gray && gray->numframes() > (unsigned int)FULL_FRAME)
+			it->second = get_backend()->createTextureFromImage(gray->getImageForFrame(FULL_FRAME));
+	}
+	return it->second;
+}
 
 // Draws the breed's whole body facing the camera at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
@@ -636,10 +691,17 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 	Texture tex[14];
 	attFile att[14];
 	bool have[14] = {};
+	std::string bodyImage;
 	for (int i = 0; i < 14; i++) {
 		std::string img;
-		if (fullPartFiles(b.species, b.slot, FULL_PARTS[i].letter, female, stage, img, att[i])) {
-			tex[i] = breedPicture(img, FULL_FRAME);
+		int foundStage = stage;
+		if (fullPartFiles(b.species, b.slot, FULL_PARTS[i].letter, female, stage, img, att[i], foundStage)) {
+			if (i == 0)
+				bodyImage = img;
+			if (BorgNorns::childsLimb(FULL_PARTS[i].letter, foundStage, stage) && BorgNorns::isPack(b.species, b.slot))
+				tex[i] = grayLimb(img, bodyImage);
+			else
+				tex[i] = breedPicture(img, FULL_FRAME);
 			have[i] = (bool)tex[i];
 		}
 	}
@@ -712,6 +774,10 @@ struct ImportGroup {
 	// game's own breed there (the Frog Norns V3 pack in C2's frog norn slot
 	// l; BreedPacks.cpp)
 	bool inPlaceOfGame = false;
+	// a stray file or two from another slot, not a breed (BreedImportRules.h):
+	// left out unless the player ticks it; strayParts says what it holds
+	bool stray = false;
+	std::string strayParts;
 	bool duplicate() const { return sameAs >= 0 && sameFiles == (int)files.size(); }
 };
 
@@ -733,6 +799,11 @@ struct ImportPlan {
 	std::vector<std::string> brain; // its genome's brain add-ons and the roles they get (BrainProfiles.h)
 	std::vector<SlotQuestion> slotQuestions;
 	int asking = -1; // the group the slot dialog is asking about
+	// an earlier release of the Borg Norns than the latest (BorgNorns.h):
+	// its version, as far as it says; asked about first
+	bool oldBorg = false;
+	std::string borgVersion;
+	int replaces = -1; // the slot of an earlier one, which it takes
 };
 
 static std::unique_ptr<ImportPlan> s_plan;
@@ -935,8 +1006,28 @@ static void gather(const fs::path& path, ImportPlan& plan) {
 	std::string ext = to_ascii_lowercase(path.extension().string());
 	if (ext == ".zip") {
 		std::string err;
+		size_t first = plan.files.size();
 		if (!readZip(readAll(path), plan.files, err))
 			plan.problems.push_back(fmt::format("{}: {}", path.filename().string(), err));
+		// an installer or zip inside it is opened too (the MerNorns' zip
+		// holds only mernorns.exe, an old add-on installer)
+		for (size_t i = first; i < plan.files.size();) {
+			std::string inner = to_ascii_lowercase(fs::path(plan.files[i].name).extension().string());
+			if (inner != ".exe" && inner != ".zip") {
+				i++;
+				continue;
+			}
+			std::vector<uint8_t> data = std::move(plan.files[i].data);
+			std::string name = plan.files[i].name;
+			plan.files.erase(plan.files.begin() + i);
+			std::vector<ImportFile> got;
+			std::string ierr, zerr;
+			if ((inner == ".exe" && readInstaller(data, got, ierr)) || readZip(data, got, zerr)) {
+				for (auto& f : got)
+					plan.files.push_back(std::move(f));
+			} else
+				plan.problems.push_back(fmt::format("{}: {}", fs::path(name).filename().string(), inner == ".exe" ? ierr : zerr));
+		}
 		return;
 	}
 	if (ext == ".exe") { // a self-extracting zip, or an old add-on installer (read, never run)
@@ -1074,6 +1165,8 @@ static void findSlotQuestions(ImportPlan& plan) {
 	}
 }
 
+static const BreedInfo* oldBorgInstalled();
+
 static void planImport(const std::vector<std::string>& picked) {
 	auto plan = std::make_unique<ImportPlan>();
 	for (auto& p : picked) {
@@ -1131,12 +1224,67 @@ static void planImport(const std::vector<std::string>& picked) {
 	}
 	// a norn breed (by its first genome) filed in another picture set goes
 	// to the norn set (owner, 2026-11-11); a clash there asks for a letter
-	if (!plan->genomes.empty() && GenomeGenus(plan->files[plan->genomes[0]].data) == 0)
+	// (a pack with no genome file: the first genome in its eggs; 2026-12-23)
+	int genus = plan->genomes.empty() ? -1 : GenomeGenus(plan->files[plan->genomes[0]].data);
+	if (plan->genomes.empty())
+		for (size_t i : plan->eggs)
+			C2EggWithGenomes(plan->files[i].data, [&](const std::vector<uint8_t>& g) {
+				if (genus < 0)
+					genus = GenomeGenus(g);
+				return g;
+			});
+	if (genus == 0)
 		for (auto& g : plan->groups)
 			if (g.species != 0) {
 				g.fromSpecies = g.species;
 				g.species = 0;
 			}
+	// stray files from another slot, not a breed of their own: left out
+	// (BreedImportRules.h), before slots are chosen, so they take none
+	{
+		std::set<std::pair<int, int>> used; // (the pack's own sets and slots)
+		for (size_t i : plan->genomes)
+			for (auto& k : GenomeAppearanceSlots(plan->files[i].data))
+				used.insert(k);
+		for (size_t i : plan->eggs)
+			C2EggWithGenomes(plan->files[i].data, [&](const std::vector<uint8_t>& g) {
+				for (auto& k : GenomeAppearanceSlots(g))
+					used.insert(k);
+				return g;
+			});
+		std::vector<PackSlotGroup> facts;
+		for (auto& g : plan->groups) {
+			PackSlotGroup f;
+			f.usedByGenome = used.count({g.srcSpecies(), g.slot}) > 0;
+			for (size_t i : g.files) {
+				f.files++;
+				if (to_ascii_lowercase(fs::path(plan->files[i].name).extension().string()) == ".att")
+					f.bodyData++;
+				else
+					f.parts.insert((char)(plan->files[i].name[0] | 0x20));
+			}
+			facts.push_back(f);
+		}
+		auto stray = StrayBreedGroups(facts);
+		for (size_t gi = 0; gi < plan->groups.size(); gi++) {
+			if (!stray[gi])
+				continue;
+			auto& g = plan->groups[gi];
+			g.stray = true;
+			g.install = false;
+			g.asked = true; // (no question about its slot)
+			std::set<std::string> regions;
+			for (char c : facts[gi].parts)
+				regions.insert(partName(c));
+			for (auto& r : regions)
+				g.strayParts += (g.strayParts.empty() ? "" : ", ") + r;
+			fmt::print("* Breed import: left out {} set slot {} ({} file{}: {}; no body data, no genome uses it)\n", BreedSpeciesName(g.srcSpecies()),
+				breedSlotName(g.slot), g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts);
+		}
+		// listed after the breeds, so if the player ticks one, the breeds keep
+		// their slots (settleTargets: the first in the list keeps its choice)
+		std::stable_partition(plan->groups.begin(), plan->groups.end(), [](const ImportGroup& g) { return !g.stray; });
+	}
 	for (auto& g : plan->groups) {
 		findSameBreed(*plan, g);
 		if (!slotFree(g.species, g.target, plan.get(), &g)) {
@@ -1168,10 +1316,29 @@ static void planImport(const std::vector<std::string>& picked) {
 			}
 		}
 	}
+	{
+		std::vector<std::pair<std::string, std::vector<uint8_t>>> all;
+		for (auto& f : plan->files)
+			all.push_back({f.name, f.data});
+		const BorgNorns::Release borg = BorgNorns::releaseOf(all, plan->source);
+		plan->oldBorg = borg.borg && !borg.latest;
+		plan->borgVersion = borg.versionName();
+		if (plan->oldBorg)
+			for (auto& g : plan->groups)
+				g.install = false;
+		// the latest takes the place of an earlier one, slot and all
+		if (const BreedInfo* was = borg.borg && borg.latest ? oldBorgInstalled() : nullptr)
+			for (auto& g : plan->groups)
+				if (g.species == 0 && !g.stray) {
+					g.target = plan->replaces = was->slot;
+					g.install = g.asked = true;
+					break;
+				}
+	}
 	if (plan->groups.empty())
 		plan->problems.push_back(plan->genomes.empty() && plan->eggs.empty() && plan->cobs.empty()
 				? "No body-part pictures (like a04k.s16) were found, so there is no breed to install."
-				: "No body-part pictures (like a04k.s16): only its genomes, eggs and objects are installed. Its eggs go on the Hatchery's shelf.");
+				: "No body-part pictures (like a04k.s16): only its genomes, eggs, and objects are installed. Its eggs go on the Hatchery's shelf.");
 	s_plan = std::move(plan);
 }
 
@@ -1184,7 +1351,190 @@ static std::string renamed(const std::string& name, int target, int species) {
 }
 
 
+// Known faults in breed packs' body data, mended as they are installed
+// (owner, 2026-11-26 and 11-27). The C1-in-C2 Grendel (RudeDog; eem.foo 68a3),
+// female only (the male's body data is right throughout, and is what these
+// were checked against, picture by picture):
+// - left foot (e50b.att): the two points the wrong way round in pictures 0,
+//   3, 4 and 7, so the foot hung from its toes with its claw at the ankle;
+// - right shin (g50b.att): the four facing-left pictures (4-7) have their
+//   lines in reverse order, and the first and last also the wrong way round,
+//   so the near leg facing left bent at the wrong places;
+// - left upper arm (i50b.att): the two points the wrong way round in
+//   picture 6.
+// Each file is mended only if every listed line matches exactly, so a
+// corrected copy of the pack, or any other file, is left as it is.
+struct BodyDataMend {
+	const char* file;
+	const char* what;
+	std::map<int, std::pair<std::vector<int>, std::vector<int>>> lines; // line: as shipped, mended
+};
+static const std::vector<BodyDataMend> s_bodyDataMends = {
+	{"e50b.att", "the C1-in-C2 Grendel's left foot, pictures 0, 3, 4 and 7",
+		{{0, {{21, 17, 5, 3}, {5, 3, 21, 17}}},
+			{3, {{23, 1, 3, 14}, {3, 14, 23, 1}}},
+			{4, {{1, 18, 17, 4}, {17, 4, 1, 18}}},
+			{7, {{2, 0, 22, 13}, {22, 13, 2, 0}}}}},
+	{"g50b.att", "the C1-in-C2 Grendel's right shin, pictures 4-7",
+		{{4, {{4, 14, 8, 2}, {5, 7, 17, 3}}},
+			{5, {{3, 2, 6, 13}, {4, 3, 13, 12}}},
+			{6, {{4, 3, 13, 12}, {3, 2, 6, 13}}},
+			{7, {{17, 3, 5, 7}, {8, 2, 4, 14}}}}},
+	{"i50b.att", "the C1-in-C2 Grendel's left upper arm, picture 6",
+		{{6, {{2, 16, 10, 2}, {10, 2, 2, 16}}}}},
+};
+
+static std::vector<uint8_t> mendBodyData(const std::string& name, const std::vector<uint8_t>& data) {
+	const BodyDataMend* m = nullptr;
+	for (auto& c : s_bodyDataMends)
+		if (to_ascii_lowercase(name) == c.file)
+			m = &c;
+	if (!m)
+		return data;
+	std::string text(data.begin(), data.end());
+	std::vector<std::string> lines;
+	size_t at = 0;
+	while (at < text.size()) {
+		size_t end = text.find('\n', at);
+		lines.push_back(text.substr(at, end == std::string::npos ? std::string::npos : end + 1 - at));
+		if (end == std::string::npos)
+			break;
+		at = end + 1;
+	}
+	auto numbers = [](const std::string& l) {
+		std::vector<int> v;
+		std::istringstream in(l);
+		int n;
+		while (in >> n)
+			v.push_back(n);
+		return v;
+	};
+	for (auto& [i, fix] : m->lines)
+		if ((int)lines.size() <= i || numbers(lines[i]) != fix.first)
+			return data;
+	for (auto& [i, fix] : m->lines) {
+		std::string eol = lines[i].size() >= 2 && lines[i][lines[i].size() - 2] == '\r' ? "\r\n" : (lines[i].back() == '\n' ? "\n" : "");
+		std::string l;
+		for (int n : fix.second)
+			l += fmt::format("{:2d} ", n);
+		lines[i] = l + eol;
+	}
+	std::string out;
+	for (auto& l : lines)
+		out += l;
+	fmt::print("* Breed import: mended {} ({})\n", name, m->what);
+	return std::vector<uint8_t>(out.begin(), out.end());
+}
+
+static void removeBreed(const BreedInfo& b);
+
+// what has been done about an earlier Borg Norns on this computer, for every
+// world (settings.txt is each world's own): old-borgs.txt, "key value" lines
+static std::string oldBorgNote(const std::string& key) {
+	std::ifstream in(getUserDataDir() / "old-borgs.txt");
+	std::string line;
+	while (std::getline(in, line))
+		if (line.compare(0, key.size() + 1, key + " ") == 0)
+			return line.substr(key.size() + 1);
+	return {};
+}
+
+static void setOldBorgNote(const std::string& key, const std::string& value) {
+	std::string keep;
+	{
+		std::ifstream in(getUserDataDir() / "old-borgs.txt");
+		std::string line;
+		while (std::getline(in, line))
+			if (line.compare(0, key.size() + 1, key + " ") != 0)
+				keep += line + "\n";
+	}
+	std::ofstream(getUserDataDir() / "old-borgs.txt", std::ios::binary) << keep << key << " " << value << "\n";
+}
+
+static bool collectiveGenome(const std::vector<uint8_t>& data) {
+	try {
+		genomeFile g;
+		SpanReader r(std::span<const uint8_t>(data.data(), data.size()));
+		r >> g;
+		return Collective::genesOf(g, false) || Collective::genesOf(g, true);
+	} catch (...) {
+		return false;
+	}
+}
+
+// Borg Norns of an earlier version already living, once the latest is
+// installed in their slot (owner, 2026-12-23: "let their current older
+// version borgs get updated, as well; I don't want anyone to lose their
+// creatures"): once in each world, they are drawn afresh, and given the
+// collective's genes if their version had none. A child of one of them and
+// another breed has its own mixed look, and is left as it is.
+static void UpdateOldBorgs() {
+	static std::string looked; // the world last looked at
+	static unsigned files = 0; // (and the breeds as they were then)
+	const bool changed = breedFilesChangedSince(files);
+	if (!world.map || engine.currentworld.empty() || !world.history || (looked == engine.currentworld && !changed))
+		return;
+	looked = engine.currentworld;
+	const std::string was = oldBorgNote("updated");
+	if (was.empty())
+		return;
+	const BreedInfo* b = FindBreed(0, breedSlotFromName(was.substr(0, was.find(':'))));
+	if (!b || !BorgNorns::isPack(0, b->slot))
+		return;
+	const std::string mark = "|" + engine.currentworld + "|";
+	const std::string worlds = oldBorgNote("worlds");
+	if (worlds.find(mark) != std::string::npos)
+		return;
+	genomeFile latest;
+	const auto data = readAll(BreedDataSubdir(getUserDataDir(), "Genetics") / b->genome);
+	const bool genes = was.find(":genes") != std::string::npos && collectiveGenome(data);
+	if (genes) {
+		SpanReader r(std::span<const uint8_t>(data.data(), data.size()));
+		r >> latest;
+	}
+	int drawn = 0, given = 0;
+	for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+		auto* sk = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a) : nullptr;
+		auto* c = sk ? dynamic_cast<c2Creature*>(sk->getCreature()) : nullptr;
+		if (!c || !c->getGenome())
+			continue;
+		int parts = 0, borg = 0;
+		for (auto& gp : c->getGenome()->genes)
+			if (auto* g = dynamic_cast<creatureAppearanceGene*>(gp.get()); g && !g->header.flags.notexpressed)
+				parts++, borg += geneBreedSpecies(g->species) == 0 && geneBreedSlot(g->species, g->variant) == b->slot;
+		if (!borg)
+			continue;
+		if (genes && borg == parts && !Collective::genesOf(*c->getGenome(), c->isFemale())) {
+			const size_t first = c->getGenome()->genes.size();
+			if (Collective::graft(*c->getGenome(), latest).any()) {
+				c->takeGenes(first);
+				given++;
+			}
+		}
+		sk->skeletonInit();
+		drawn++;
+	}
+	fmt::print("* Breeds: {} Borg Norns of an earlier version brought up to 8.3 in {} ({} given genes)\n", drawn, engine.currentworld, given);
+	setOldBorgNote("worlds", worlds + mark);
+}
+
 static void installPlan(ImportPlan& plan) {
+	if (plan.oldBorg) { // (never installed, however it was asked for)
+		s_breed_message = "An earlier version of the Borg Norns was not installed: version 8.3 is needed.";
+		return;
+	}
+	if (const BreedInfo* was = plan.replaces >= 0 ? FindBreed(0, plan.replaces) : nullptr; was && was->disabled)
+		for (auto& g : plan.groups)
+			if (g.install && g.species == 0 && g.target == plan.replaces) {
+				// those already living wear this slot, so they change over with
+				// it; if the earlier version's genes were not yet the
+				// collective's, they are given them (UpdateOldBorgs)
+				const bool lacked = !collectiveGenome(readAll(BreedDataSubdir(getUserDataDir(), "Genetics") / was->genome));
+				setOldBorgNote("updated", fmt::format("{}:{}", breedSlotName(was->slot), lacked ? "genes" : "looks"));
+				setOldBorgNote("worlds", "");
+				removeBreed(BreedInfo(*was));
+				break;
+			}
 	fs::path main = getUserDataDir();
 	fs::path images = BreedDataSubdir(main, "Images"), bodyData = BreedDataSubdir(main, "Body Data");
 	fs::path genetics = BreedDataSubdir(main, "Genetics"), eggsDir = BreedDataSubdir(main, "Eggs");
@@ -1261,7 +1611,7 @@ static void installPlan(ImportPlan& plan) {
 		for (size_t i : g.files) {
 			auto& f = plan.files[i];
 			bool att = to_ascii_lowercase(fs::path(f.name).extension().string()) == ".att";
-			write(att ? bodyDataHere : imagesHere, renamed(f.name, g.target, g.fromSpecies >= 0 ? g.species : -1), f.data, b.files);
+			write(att ? bodyDataHere : imagesHere, renamed(f.name, g.target, g.fromSpecies >= 0 ? g.species : -1), att ? mendBodyData(f.name, f.data) : f.data, b.files);
 		}
 		b.files.insert(b.files.end(), shared.begin(), shared.end());
 		added.push_back(b);
@@ -1295,7 +1645,10 @@ static void installPlan(ImportPlan& plan) {
 // BreedPacks.cpp): its breeds named name, in their own slots in place of the
 // game's when inPlaceOfGame, else where the review would put them. A plan
 // the player has open in the kit is kept.
-bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bool inPlaceOfGame, std::string& message) {
+// (clashSlot: a slot name for a breed whose own slot is taken, "go"; owner,
+// 2026-11-27: "go with the first two letters of their breed name"; if it is
+// taken too, the first free slot, as before)
+bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bool inPlaceOfGame, std::string& message, const std::string& clashSlot) {
 	auto open = std::move(s_plan);
 	std::string openMessage = s_breed_message;
 	planImport({path});
@@ -1304,11 +1657,22 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 	bool ok = plan && !plan->groups.empty();
 	if (ok) {
 		std::snprintf(plan->name, sizeof(plan->name), "%s", name.c_str());
+		// only the breed: not the objects that come with a pack (owner,
+		// 2026-12-16: "I don't want you to install anything other than the
+		// breed, even though there is a COB in the package"; the Kai Norns'
+		// milk vendor, the MerNorns' emergency kit)
+		plan->cobs.clear();
 		for (auto& g : plan->groups) {
-			g.install = true;
+			g.install = !g.stray;
+			if (!g.install)
+				continue;
 			if (inPlaceOfGame) {
 				g.target = g.slot;
 				g.inPlaceOfGame = true;
+			} else if (!clashSlot.empty() && g.target != g.slot) {
+				int s = breedSlotFromName(clashSlot);
+				if (s >= 0 && slotFree(g.species, s, plan.get(), &g))
+					g.target = s;
 			}
 		}
 		installPlan(*plan);
@@ -1320,10 +1684,28 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 	return ok;
 }
 
+// The files a breed installed that no other imported breed lists: a pack's
+// genomes, eggs and objects are listed with every breed of the pack, and
+// removing one of them deleted the others' genomes and eggs too (the Duck
+// Norns' stray second breed took the pack's three genomes and two eggs with
+// it; a player's report, 2026-12-18)
+static std::vector<std::string> filesOnlyOf(const BreedInfo& b) {
+	std::vector<std::string> out;
+	for (auto& f : b.files) {
+		bool shared = false;
+		for (auto& k : KnownBreeds())
+			if (k.imported && !(k.species == b.species && k.slot == b.slot))
+				shared |= std::find(k.files.begin(), k.files.end(), f) != k.files.end();
+		if (!shared)
+			out.push_back(f);
+	}
+	return out;
+}
+
 static void removeBreed(const BreedInfo& b) {
 	fs::path main = getUserDataDir();
 	int n = 0;
-	for (auto& f : b.files) {
+	for (auto& f : filesOnlyOf(b)) {
 		std::error_code ec;
 		if (f.find("..") != std::string::npos || fs::path(f).is_absolute())
 			continue; // only ever files inside the user data folder
@@ -1333,6 +1715,7 @@ static void removeBreed(const BreedInfo& b) {
 	for (auto& k : KnownBreeds())
 		if (k.species == b.species && k.slot == b.slot)
 			k.imported = false;
+	Flight::setBreedStyle(b.species, b.slot, -1); // (whatever is put there next starts afresh)
 	SaveBreedRegistry();
 	s_breed_message = fmt::format("Removed {} ({} files).", BreedLabel(b), n);
 	KnownBreeds(true);
@@ -1356,6 +1739,96 @@ static void settleTargets(ImportPlan& plan) {
 		if (taken)
 			g.target = firstFreeSlot(g.species, &plan, &g);
 	}
+}
+
+// Where the latest Borg Norns are, as a link
+static void LatestBorgLink() {
+	ImGui::TextWrapped("Get version 8.3 from Eem Foo's Archive:");
+	if (ImGui::TextLink(BorgNorns::LATEST_PAGE))
+		SDL_OpenURL(BorgNorns::LATEST_PAGE);
+}
+
+// An earlier release of the Borg Norns is not installed (owner, 2026-12-23:
+// "do not allow players to install older versions of the borg norns"): the
+// player is sent to the latest. True while it says so; `done` when read.
+static bool OldBorgDialog(ImportPlan& plan, bool& done) {
+	if (!plan.oldBorg)
+		return false;
+	const char* title = "An earlier version of the Borg Norns";
+	if (!ImGui::IsPopupOpen(title))
+		ImGui::OpenPopup(title);
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return true;
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
+	if (plan.borgVersion.empty())
+		ImGui::TextWrapped("%s holds an earlier version of the Borg Norns, which Zeetures does not install.", plan.source.c_str());
+	else
+		ImGui::TextWrapped("%s holds version %s of the Borg Norns, which Zeetures does not install.", plan.source.c_str(), plan.borgVersion.c_str());
+	ImGui::Spacing();
+	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::Spacing();
+	LatestBorgLink();
+	ImGui::TextWrapped("Then import that file here.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	if (ImGui::Button("OK", ImVec2(90, 0))) {
+		done = true;
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+	return true;
+}
+
+static const BreedInfo* oldBorgInstalled() {
+	for (auto& b : KnownBreeds())
+		if (b.disabled)
+			return &b;
+	return nullptr;
+}
+
+// Those installed before that rule are switched off, and the player told
+// once (owner, 2026-12-23: "a pop-up that says they have been disabled and
+// send them to go get the latest version in a clickable link")
+void DrawOldBorgNotice() {
+	UpdateOldBorgs();
+	static int state = -1; // -1 not looked, 0 nothing to say, 1 saying it
+	if (state == 0 || engine.version != 2 || !world.map)
+		return;
+	const char* title = "Borg Norns switched off";
+	static std::string label, key;
+	if (state < 0) {
+		const BreedInfo* b = oldBorgInstalled();
+		state = 0;
+		if (!b)
+			return;
+		label = BreedLabel(*b);
+		key = breedSlotName(b->slot) + ":" + b->source;
+		fmt::print("* Breeds: {} is an earlier version of the Borg Norns: switched off\n", label);
+		if (oldBorgNote("told") == key)
+			return;
+		state = 1;
+	}
+	if (!ImGui::IsPopupOpen(title))
+		ImGui::OpenPopup(title);
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
+	ImGui::TextWrapped("%s, installed here, are an earlier version of the Borg Norns. They have been disabled: the Hatchery has no eggs of them. Any already living in your worlds are safe.", label.c_str());
+	ImGui::Spacing();
+	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::Spacing();
+	LatestBorgLink();
+	ImGui::TextWrapped("Then import it in the Hatchery, on the Breeds page. It takes the place of the earlier version, and your living Borg Norns are updated with it.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	if (ImGui::Button("OK", ImVec2(90, 0))) {
+		setOldBorgNote("told", key);
+		state = 0;
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
 }
 
 static void SlotDialog(ImportPlan& plan) {
@@ -1467,7 +1940,12 @@ static void ImportReview() {
 			ImGui::BulletText("%s", b.c_str());
 		ImGui::PopTextWrapPos();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
+			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
+	}
+	if (bool done = false; OldBorgDialog(plan, done)) {
+		if (done)
+			s_plan.reset();
+		return;
 	}
 	SlotDialog(plan);
 	for (size_t gi = 0; gi < plan.groups.size(); gi++) {
@@ -1475,9 +1953,12 @@ static void ImportReview() {
 		ImGui::PushID((int)gi);
 		ImGui::Checkbox("##install", &g.install);
 		ImGui::SameLine();
-		ImGui::Text("%s breed %s, %d files ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size());
+		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(70);
+		const bool fixed = plan.replaces >= 0 && g.target == plan.replaces; // (where the living ones are)
+		if (fixed)
+			ImGui::BeginDisabled();
 		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
 			for (int s = 0; s < BREED_SLOTS; s++)
 				if (s == g.target || slotFree(g.species, s, &plan, &g))
@@ -1485,9 +1966,19 @@ static void ImportReview() {
 						g.target = s;
 			ImGui::EndCombo();
 		}
+		if (fixed)
+			ImGui::EndDisabled();
 		ImGui::SameLine();
 		const BreedInfo* same = g.sameAs >= 0 ? FindBreed(g.species, g.sameAs) : nullptr;
-		if (g.duplicate() && same)
+		if (g.stray && !g.install) {
+			ImGui::TextDisabled("(left out: stray files, not a breed)");
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
+									   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
+					(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
+		} else if (plan.replaces >= 0 && g.target == plan.replaces)
+			ImGui::TextDisabled("(in place of your earlier version; those living are updated)");
+		else if (g.duplicate() && same)
 			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), "(already installed as %s)", BreedLabel(*same).c_str());
 		else if (g.target == g.slot)
 			ImGui::TextDisabled("(its own slot is free)");
@@ -1519,7 +2010,7 @@ static void ImportReview() {
 		ImGui::TextDisabled("Not used: %s", names.c_str());
 		ImGui::PopTextWrapPos();
 	}
-	ImGui::TextDisabled("Files go to your openc2e data folder, never the game's.");
+	ImGui::TextDisabled("Files go to your openC2e data folder, never the game's.");
 	bool any = plan.groups.empty() && (!plan.genomes.empty() || !plan.eggs.empty() || !plan.cobs.empty());
 	for (auto& g : plan.groups)
 		any |= g.install && g.target >= 0;
@@ -1536,7 +2027,9 @@ static void ImportReview() {
 		s_plan.reset();
 }
 
-static void BreedsPage() {
+// (the Hatchery's Breeds tab since 2026-12-01: every breed you have is about
+// starting a life, not about the selected creature; owner's kit audit)
+void BreedsPage() {
 	{
 		std::vector<std::string> picked;
 		{
@@ -1548,6 +2041,12 @@ static void BreedsPage() {
 	}
 	static int sel_species = -1, sel_slot = -1;
 	auto& breeds = KnownBreeds();
+	// breed files changed since the last frame (installed, removed, moved,
+	// rescanned): what the fields below remember of a breed by its slot is
+	// set afresh, or a breed put in a slot another left showed that one's
+	// name to rename (BreedSlots.h)
+	static unsigned s_breedsSeen = 0;
+	const bool breedsChanged = breedFilesChangedSince(s_breedsSeen);
 	// developer aid: OPENC2E_TEST_BREED_SELECT="species,slot letter" (e.g.
 	// "0,l") shows that breed on the Breeds page
 	if (const char* t = devenv("OPENC2E_TEST_BREED_SELECT")) {
@@ -1577,8 +2076,8 @@ static void BreedsPage() {
 			}
 			planImport(packs);
 			for (auto& g : s_plan->groups)
-				fmt::print("* Breed plan: species {} slot {} -> {} ({} files) clash {} same as {} ({} files) install {}\n", g.species, breedSlotName(g.slot),
-					g.target < 0 ? "-" : breedSlotName(g.target), g.files.size(), g.clash, g.sameAs < 0 ? "-" : breedSlotName(g.sameAs), g.sameFiles, g.install);
+				fmt::print("* Breed plan: species {} slot {} -> {} ({} files) clash {} same as {} ({} files) install {} stray {}\n", g.species, breedSlotName(g.slot),
+					g.target < 0 ? "-" : breedSlotName(g.target), g.files.size(), g.clash, g.sameAs < 0 ? "-" : breedSlotName(g.sameAs), g.sameFiles, g.install, g.stray);
 			for (auto& q : s_plan->slotQuestions)
 				fmt::print("* Breed plan: {} use species {} slot {}: {} moved to {} (remap {})\n", q.genomes, q.species, breedSlotName(q.slot), q.breed,
 					breedSlotName(q.movedTo), q.remap);
@@ -1596,11 +2095,14 @@ static void BreedsPage() {
 			for (auto& b : s_plan->brain)
 				fmt::print("* Breed import brain: {}\n", b);
 			for (auto& g : s_plan->groups)
-				fmt::print("* Breed import: species {} slot {} -> {} ({} files)\n", g.species, breedSlotName(g.slot), breedSlotName(g.target), g.files.size());
-			if (!s_plan->groups.empty()) {
-				sel_species = s_plan->groups[0].species;
-				sel_slot = s_plan->groups[0].target;
-			}
+				fmt::print("* Breed import: species {} slot {} -> {} ({} files){}\n", g.species, breedSlotName(g.slot), breedSlotName(g.target), g.files.size(),
+					g.install ? "" : " (left out)");
+			for (auto& g : s_plan->groups)
+				if (g.install) {
+					sel_species = g.species;
+					sel_slot = g.target;
+					break;
+				}
 			installPlan(*s_plan);
 			s_plan.reset();
 			fmt::print("* {}\n", s_breed_message);
@@ -1615,26 +2117,71 @@ static void BreedsPage() {
 			}
 		}
 	}
+	// developer aid: OPENC2E_TEST_BREED_SWAP="pack;other pack" imports the
+	// first pack and shows it, then 60 frames later removes it and puts the
+	// second pack's breed in the same slot, printing a fingerprint of the
+	// slot's head picture as the gallery has it each time (what a creature
+	// hatched then would wear). The Breeds page should then show the second
+	// (a player's report, 2026-12-18: it showed the removed breed's).
+	if (const char* t = devenv("OPENC2E_TEST_BREED_SWAP")) {
+		static int step = 0, frames = 0, swapSpecies = -1, swapSlot = -1;
+		static std::vector<std::shared_ptr<creaturesImage>> held; // (as a living creature of the first breed holds its pictures)
+		const std::string list = t;
+		const size_t semi = list.find(';');
+		auto fingerprint = [&](const char* when) {
+			const BreedInfo* b = FindBreed(swapSpecies, swapSlot);
+			if (!b || b->stages.empty())
+				return;
+			for (bool female : {false, true}) {
+				std::string stem = fmt::format("a{}{}{}", swapSpecies + (female ? 4 : 0), *b->stages.begin(), breedSlotName(swapSlot));
+				auto img = world.gallery ? world.gallery->getImage(stem, true) : nullptr;
+				if (!img || !img->numframes())
+					continue;
+				held.push_back(img);
+				const ::Image& im = img->getImageForFrame(0);
+				const size_t bytes = (size_t)im.width * im.height * (im.format == if_rgba32 ? 4 : 2);
+				unsigned long sum = 0;
+				for (size_t k = 0; k < bytes; k++)
+					sum = sum * 31 + im.data.data()[k];
+				fmt::print("* Breed swap {}: {} ({}) picture {} {}x{} fingerprint {:x}\n", when, BreedLabel(*b), b->source, stem, im.width, im.height, sum);
+			}
+		};
+		auto install = [&](const std::string& pack, int slot) {
+			planImport({pack});
+			bool first = true;
+			for (auto& g : s_plan->groups) {
+				if (!g.install)
+					continue;
+				if (first && slot >= 0)
+					g.target = slot;
+				if (first) {
+					swapSpecies = g.species;
+					swapSlot = g.target;
+				}
+				g.install = first;
+				first = false;
+			}
+			installPlan(*s_plan);
+			s_plan.reset();
+			sel_species = swapSpecies;
+			sel_slot = swapSlot;
+		};
+		if (step == 0 && semi != std::string::npos) {
+			step = 1;
+			install(list.substr(0, semi), -1);
+			fingerprint("first");
+		} else if (step == 1 && ++frames == 60) {
+			step = 2;
+			fingerprint("first, still");
+			if (const BreedInfo* b = FindBreed(swapSpecies, swapSlot))
+				removeBreed(BreedInfo(*b));
+			install(list.substr(semi + 1), swapSlot);
+			fingerprint("second");
+		}
+	}
 	if (sel_species < 0 && !breeds.empty()) {
 		sel_species = breeds[0].species;
 		sel_slot = breeds[0].slot;
-	}
-
-	// developer aid: OPENC2E_MOVE_NORN_BREEDS=1 moves every imported norn
-	// breed filed in another set into the norn set, at its default letter
-	static bool movedNorns = false;
-	if (!movedNorns && devenv("OPENC2E_MOVE_NORN_BREEDS")) {
-		movedNorns = true;
-		std::vector<BreedInfo> todo;
-		for (auto& b : KnownBreeds())
-			if (b.imported && b.kind == 0 && b.species != 0)
-				todo.push_back(b);
-		for (auto& b : todo) {
-			std::string err;
-			int slot = DefaultNornSlotFor(b);
-			bool ok = MoveBreedToNornSet(b, slot, err);
-			fmt::print("* MOVE NORN BREED {} ({} {}) -> norn {}: {}\n", b.name, BreedSpeciesName(b.species), breedSlotName(b.slot), breedSlotName(slot), ok ? "done" : err);
-		}
 	}
 
 	// developer aid: OPENC2E_MOVE_BREED="species,slot,toSpecies,toSlot" (slot
@@ -1778,8 +2325,17 @@ static void BreedsPage() {
 			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "No body data (.att) in this slot: creatures fall back to another breed's.");
 		if (b->imported && !b->source.empty())
 			ImGui::TextDisabled("From %s", b->source.c_str());
+		if (b->disabled) {
+			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "Disabled: an earlier version of the Borg Norns. It has no eggs.");
+			LatestBorgLink();
+		}
 		if (const char* by = b->imported ? PackCredit(b->source) : nullptr)
 			ImGui::TextWrapped("By %s", by);
+		// amphibians dry out on land (Drying.h; Caitlin's idea, 2026-12-15)
+		if (b->imported && to_ascii_lowercase(b->source).find("frog") != std::string::npos)
+			KitNote("Amphibious: they breathe water, and dry out on land. Every three days they must get back to the water (a pond, the sea, a flood or the rain), or they faint and then die. A drink from a fountain and rain puddles help a little.");
+		if (b->imported && to_ascii_lowercase(b->name).rfind("kai", 0) == 0)
+			KitNote("Their babies live on milk: they cannot digest solid food until they are children. Their mother nurses them. For one hatched without a mother, put a Baby's Milk vendor nearby (Agent Injector).");
 		if (b->kind >= 0 && b->kind != b->species)
 			KitNote("Its pictures are filed in the %s set (slot %s): the pack's authors put them there.", BreedSpeciesName(b->species),
 				breedSlotName(b->slot).c_str());
@@ -1791,7 +2347,7 @@ static void BreedsPage() {
 		if (b->imported && b->kind == 0 && b->species != 0) {
 			static char letter[8] = "";
 			static const BreedInfo* forBreed = nullptr;
-			if (forBreed != b) {
+			if (forBreed != b || breedsChanged) {
 				forBreed = b;
 				int d = DefaultNornSlotFor(*b);
 				std::snprintf(letter, sizeof(letter), "%s", d >= 0 ? breedSlotName(d).c_str() : "");
@@ -1821,7 +2377,7 @@ static void BreedsPage() {
 		if (b->imported && !(b->kind == 0 && b->species != 0)) {
 			static char slotName[8] = "";
 			static const BreedInfo* forMove = nullptr;
-			if (forMove != b) {
+			if (forMove != b || breedsChanged) {
 				forMove = b;
 				slotName[0] = 0;
 			}
@@ -1848,6 +2404,7 @@ static void BreedsPage() {
 			KitNote("Moved from slot %s; its files and genomes were changed to match.", breedSlotName(b->origSlot).c_str());
 		ImGui::PopTextWrapPos();
 
+		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 170);
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for
@@ -1882,7 +2439,7 @@ static void BreedsPage() {
 		if (layNow) {
 			auto genome = BreedBaseGenome(*b);
 			if (genome.empty()) {
-				s_breed_message = "No genome to start from (norn.gen, gren.gen or ettn.gen).";
+				s_breed_message = "No genome to start from (norn.gen, gren.gen, or ettn.gen).";
 			} else {
 				std::string err;
 				static int s_laid = 0;
@@ -1891,6 +2448,8 @@ static void BreedsPage() {
 				if (sex == 0) // either: at random among the sexes it has
 					sex = b->male && b->female ? rand_int32(1, 2) : b->female ? 2 : b->male ? 1 : rand_int32(1, 2);
 				if (LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("b{:02d}", s_laid++ % 100), err)) {
+					if (b->imported)
+						Achievements::note("new_blood");
 					s_breed_message = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", BreedLabel(*b));
 					fmt::print("* {}\n", s_breed_message);
 				}
@@ -1901,12 +2460,12 @@ static void BreedsPage() {
 		if (!canLay)
 			ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
+			ImGuiUtils::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
 				b->genome.empty() ? "the species' standard genome" : b->genome.c_str());
 		if (b->imported) {
 			static char rename[64];
 			static int renaming = -1;
-			if (renaming != b->species * 1000 + b->slot) {
+			if (renaming != b->species * 1000 + b->slot || breedsChanged) {
 				renaming = b->species * 1000 + b->slot;
 				std::snprintf(rename, sizeof(rename), "%s", b->name.c_str());
 			}
@@ -1922,7 +2481,10 @@ static void BreedsPage() {
 			if (ImGui::Button("Remove..."))
 				ImGui::OpenPopup("remove");
 			if (ImGui::BeginPopup("remove")) {
-				ImGui::Text("Delete the %d files this breed installed in your data folder?", (int)b->files.size());
+				const int own = (int)filesOnlyOf(*b).size();
+				ImGui::Text("Delete the %d file%s this breed installed in your data folder?", own, own == 1 ? "" : "s");
+				if (own < (int)b->files.size())
+					ImGui::TextDisabled("(The %d its pack's other breeds use too are kept.)", (int)b->files.size() - own);
 				ImGui::TextDisabled("Creatures wearing it will use another breed's parts.");
 				if (ImGui::Button("Delete them")) {
 					removeBreed(*b);
@@ -1946,15 +2508,15 @@ static void BreedsPage() {
 	}
 	if (ImGui::Button("Import files...")) {
 		static const SDL_DialogFileFilter filters[] = {{"Breed packs (zip, installer exe, COB, sprites, body data, genomes, eggs, exported creatures)", "zip;exe;cob;s16;c16;png;att;gen;gno;egg;exp"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(BreedFilesChosen, nullptr, nullptr, filters, 2, nullptr, true);
+		SDL_ShowOpenFileDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Import a folder..."))
-		SDL_ShowOpenFolderDialog(BreedFilesChosen, nullptr, nullptr, nullptr, false);
+		SDL_ShowOpenFolderDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), nullptr, false);
 	ImGui::SameLine();
 	if (ImGui::Button("Rescan"))
 		KnownBreeds(true);
-	KitNote("Slots run a-z, then aa ... zz, then aaa ... (16,384 for each species; a creature in a slot past iv cannot go back to the original game).");
+	KitNote("Slots run a-z, then aa ... zz, then aaa ... (16,384 for each species;\na creature in a slot past iv cannot go back to the original game).");
 }
 
 void DrawBreedersKit() {
@@ -1972,13 +2534,8 @@ void DrawBreedersKit() {
 			AphrodisiacsPage();
 			ImGui::EndTabItem();
 		}
-		if (KitTab("Breeds")) {
-			BreedsPage();
-			ImGui::EndTabItem();
-		}
 		ImGui::EndTabBar();
 	}
-	KitNoticeSwitches({{lifeLogEntry::birth, "Births"}, {lifeLogEntry::pregnancy, "Pregnancies"}, {lifeLogEntry::eggLaid, "Eggs laid"}});
 }
 
 } // namespace Openc2eImgui

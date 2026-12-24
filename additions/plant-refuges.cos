@@ -1,0 +1,82 @@
+* Refuges for the game's plants (openc2e Creatures 2 project, our own
+* script). Run by openc2e after the world loads, every load, and safe to
+* repeat (worlds started from Eden only: the places are Eden's).
+*
+* Owner, 2026-12-14 (with the buffered soil, nutrient-model-proposal.md):
+* the forest floor under the treehouse, full of plants in a new world, had
+* gone bare, and teal pod plants and trumpet flowers had died out in the
+* whole world. The game's plants live a short while and must seed again,
+* so a kind that dies out never comes back. Now each of the game's food
+* and flowering plants has its places from the world file, and a place
+* with none of its kind gets two plants again when the world is opened,
+* as Zeetures's own area plants do (area-plants.cos). They are made as the
+* game's own seeds make them (seedlings, growing), and kept by the world
+* save (OV99 7461; what they seed is saved as any plant is).
+*
+* The places (each plant's spots from Eden's own plants):
+* - the forest floor under the treehouse (x 3060-4543): pear plants (2 24
+*   1), teal pod plants (2 24 2) and trumpet flowers (2 24 3). (The strip
+*   west of x 3290 is kept clear by walkways.cos; the spots are east of it.)
+* - the pear plants' ledge west of the waterfall (x 1700-1900, y 1550-1720)
+* - the teal pods' slope at the top of the west (x 1450-2000, y 480-660)
+* - the tomato and nut cave (x 1550-1900, y 1150-1320): tomato plants (2 4
+*   1) and nut plants (2 4 4)
+* - the tomatoes' ledge in the east (x 5180-5560, y 760-880)
+
+* pear plants: the forest floor, and the ledge west of the waterfall
+setv var0 0
+enum 2 24 1 doif posx ge 3060 and posx le 4543 doif posy ge 2000 and posy le 2300 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp pear 57 0 1000 0 setv cls2 2 24 1 setv attr 196 bhvr 1 15 mvto 3306 2165 slim setv grav 1 rndv var8 30 100 tick var8 rndv ov03 1 2 rndv ov02 2 5 setv ov99 7461 slow
+  inst new: simp pear 57 0 1000 0 setv cls2 2 24 1 setv attr 196 bhvr 1 15 mvto 4135 2159 slim setv grav 1 rndv var8 30 100 tick var8 rndv ov03 1 2 rndv ov02 2 5 setv ov99 7461 slow
+endi
+setv var0 0
+enum 2 24 1 doif posx ge 1700 and posx le 1900 doif posy ge 1550 and posy le 1720 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp pear 57 0 1000 0 setv cls2 2 24 1 setv attr 196 bhvr 1 15 mvto 1776 1648 slim setv grav 1 rndv var8 30 100 tick var8 rndv ov03 1 2 rndv ov02 2 5 setv ov99 7461 slow
+  inst new: simp pear 57 0 1000 0 setv cls2 2 24 1 setv attr 196 bhvr 1 15 mvto 1827 1653 slim setv grav 1 rndv var8 30 100 tick var8 rndv ov03 1 2 rndv ov02 2 5 setv ov99 7461 slow
+endi
+
+* teal pod plants: the forest floor, and the slope at the top of the west
+setv var0 0
+enum 2 24 2 doif posx ge 3060 and posx le 4543 doif posy ge 2000 and posy le 2300 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp trif 47 0 4000 0 setv cls2 2 24 2 setv attr 196 bhvr 1 67 rndv ov01 1 3 mvto 3297 2213 rndv var1 100 300 tick var1 setv ov99 7461 slow
+  inst new: simp trif 47 0 4000 0 setv cls2 2 24 2 setv attr 196 bhvr 1 67 rndv ov01 1 3 mvto 3933 2207 rndv var1 100 300 tick var1 setv ov99 7461 slow
+endi
+setv var0 0
+enum 2 24 2 doif posx ge 1450 and posx le 2000 doif posy ge 480 and posy le 660 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp trif 47 0 4000 0 setv cls2 2 24 2 setv attr 196 bhvr 1 67 rndv ov01 1 3 mvto 1731 571 rndv var1 100 300 tick var1 setv ov99 7461 slow
+  inst new: simp trif 47 0 4000 0 setv cls2 2 24 2 setv attr 196 bhvr 1 67 rndv ov01 1 3 mvto 1884 571 rndv var1 100 300 tick var1 setv ov99 7461 slow
+endi
+
+* trumpet flowers: the forest floor
+setv var0 0
+enum 2 24 3 doif posx ge 3060 and posx le 4543 doif posy ge 2000 and posy le 2300 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp trum 28 0 3000 0 setv cls2 2 24 3 setv attr 196 bhvr 1 65 setv size 15 setv aero 1 setv accg 1 setv rest 100 mvto 3338 2205 rndv ov01 1 4 tick 10 setv ov99 7461 slow
+  inst new: simp trum 28 0 3000 0 setv cls2 2 24 3 setv attr 196 bhvr 1 65 setv size 15 setv aero 1 setv accg 1 setv rest 100 mvto 3847 2199 rndv ov01 1 4 tick 10 setv ov99 7461 slow
+endi
+
+* tomato plants: the cave, and the ledge in the east
+setv var0 0
+enum 2 4 1 doif posx ge 1550 and posx le 1900 doif posy ge 1150 and posy le 1320 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp toms 27 0 1000 0 setv cls2 2 4 1 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 1674 1252 rndv var1 100 150 tick var1 setv ov99 7461 slow
+  inst new: simp toms 27 0 1000 0 setv cls2 2 4 1 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 1724 1251 rndv var1 100 150 tick var1 setv ov99 7461 slow
+endi
+setv var0 0
+enum 2 4 1 doif posx ge 5180 and posx le 5560 doif posy ge 760 and posy le 880 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp toms 27 0 1000 0 setv cls2 2 4 1 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 5373 819 rndv var1 100 150 tick var1 setv ov99 7461 slow
+  inst new: simp toms 27 0 1000 0 setv cls2 2 4 1 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 5463 823 rndv var1 100 150 tick var1 setv ov99 7461 slow
+endi
+
+* nut plants: the cave
+setv var0 0
+enum 2 4 4 doif posx ge 1550 and posx le 1900 doif posy ge 1150 and posy le 1320 addv var0 1 endi endi next
+doif var0 eq 0
+  inst new: simp nuts 32 0 1000 0 setv cls2 2 4 4 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 1730 1248 rndv var1 100 150 tick var1 setv ov99 7461 slow
+  inst new: simp nuts 32 0 1000 0 setv cls2 2 4 4 setv attr 68 bhvr 0 0 setv size 50 setv ov00 0 mvto 1766 1244 rndv var1 100 150 tick var1 setv ov99 7461 slow
+endi

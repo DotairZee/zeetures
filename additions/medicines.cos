@@ -1,0 +1,37 @@
+* Zeetures's own medicines (openc2e Creatures 2 project, our own scripts and
+* our own art from art/medicines.py; owner, 2026-12-02, from a player's
+* stream: bring back Creatures 1's cough, fever, and pain medicines). Each
+* is a small bottle (sprite zmdb, one picture each), put beside a creature
+* from the Health Kit's Doctor page; a creature takes it by eating it.
+* They ease a symptom for a while and do not cure the illness.
+*
+* Each gives one medicine chemical of Zeetures's own (in slots Creatures 2
+* leaves unused); while it is in the blood the engine takes the symptom
+* chemical away and lets the medicine fade (creatures/Medicine.h):
+*   2 12 201 cough syrup: Cough Suppressant (160) 150 against histamine B
+*            (233, coughing); a sweet syrup, Glucose (70) 20
+*   2 12 202 fever drops: Fever Reducer (161) 150 against fever toxin (235);
+*            Hotness Decrease (39) 40 cools at once
+*   2 12 203 painkiller: Pain Reliever (162) 120 against pain (1); Pain
+*            Decrease (35) 60 eases it at once; Sleepiness Increase (24) 30,
+*            a little drowsy
+* Run by openc2e after the world loads (Additions folder): the scripts only;
+* bottles already in the world are kept.
+
+scrp 2 12 201 12
+  snde gulp
+  stim writ from 0 255 0 0 160 150 70 20 0 0 0 0
+  kill ownr
+endm
+
+scrp 2 12 202 12
+  snde gulp
+  stim writ from 0 255 0 0 161 150 39 40 0 0 0 0
+  kill ownr
+endm
+
+scrp 2 12 203 12
+  snde gulp
+  stim writ from 0 255 0 0 162 120 35 60 24 30 0 0
+  kill ownr
+endm

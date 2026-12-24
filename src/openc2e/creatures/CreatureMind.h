@@ -31,7 +31,9 @@
 #include "lifestage.h"
 
 #include <array>
+#include <cmath>
 #include <memory>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -53,8 +55,22 @@ struct SeenAgent {
 	float x = 0, y = 0; // the agent's centre, in world pixels
 	float edible = 0; // scent: how nourishing its eat script is, 0-1 (see edibleScent)
 	bool reachable = true; // overlaps the creature's height, so walking can reach it
+	// in deep water (C2 room type 2: its middle), and so not reachable on
+	// foot but by swimming (the creature is in that water, or it lies over
+	// the edge it would step off toward it); under: below the surface, so
+	// only by diving (swimming, phase 4: the mind decides whether it will)
+	bool wet = false, swimReach = false, under = false;
 	bool activatable = true; // its attributes let it be activated (C1/C2 attr 4)
 	bool carryable = true; // creatures may pick it up (C1/C2 attr 1)
+	// it can be eaten as it is now: false for food that cannot be yet or any
+	// more (our fruit still on the bush, a fruit past its feeding poses, a core
+	// or shell, an empty honey pot) and for what C2 marks as not to be eaten.
+	// (Added among the fields above in 0.60.0, it took the place of
+	// `reachable` in CreatureAI's list of values, which filled the fields in
+	// order: every creature saw reachable things as eatable and things it
+	// could not activate as out of reach, most food among them, and went
+	// hungry. CreatureAI now sets each by name.)
+	bool eatable = true;
 	// another creature: which one (its moniker), and what this creature
 	// feels about it (creatures/Relationships.h); empty for objects
 	std::string who;
@@ -73,6 +89,9 @@ struct SeenAgent {
 	bool ill = false; // ill (Disease.h): tended like the young (owner, 2026-11-21)
 	bool poisoned = false; // heavy metals over 50 (Exposure.h): tended too
 	float pain = 0; // its Pain drive, 0-1, as a carer can see it hurting
+	// a teaching machine (the world's computers): the share of the words it
+	// shows that this creature does not know yet, 0-1 (0 for anything else)
+	float newWords = 0;
 };
 
 // An instinct from the genome, translated into neutral terms (see
@@ -117,6 +136,38 @@ struct MindAction {
 	bool needsObject; // the script acts on the attended object (_it_, appr, aim:)
 };
 
+// A lift ride another creature was seen to take (oldCreature::watchRide):
+// from where it set off, the floor it was let off on, and the action on the
+// lift that set it going (1 push, 2 pull, 3 stop)
+struct SeenRide {
+	float x = 0, fromY = 0, toY = 0;
+	int decision = 0;
+};
+
+// A swim across deep water another creature was seen to make
+// (oldCreature::watchSwim): where it went in from dry land, and where it
+// climbed out (the middle of its body, as MindPerception x and y)
+struct SeenSwim {
+	float fromX = 0, fromY = 0, toX = 0, toY = 0;
+};
+
+// Flight (Flying.cpp): a way the engine finds it could fly from here: the
+// floor it would land on and the share of all its strength it takes; a
+// floor near enough to fly to; and a flight another creature was seen to
+// make (where from and to, as MindPerception x and y)
+struct FlightOffer {
+	float landY = 0, effort = 0, distance = 0;
+};
+struct FlightPerch {
+	int room = -1;
+	float x = 0, floor = 0, distance = 0;
+	bool practice = false; // a little way along its own floor: a baby's or beginner's flutter
+	bool covered = false; // out of the weather
+};
+struct SeenFlight {
+	float fromX = 0, fromY = 0, toX = 0, toY = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -125,6 +176,13 @@ struct MindPerception {
 	bool asleep = false;
 	bool dozing = false; // the body's own falling asleep (the reflex, event 69) is running
 	bool dreaming = false;
+	bool electrophile = false; // struck by lightning, drawn to machines for a while (Lightning.h)
+	bool plantEater = false; // Frankenstein's creature: eats only plants (Lightning.h)
+	float brainDaze = 0; // 0 clear .. 1 dazed: the brain short of energy (BrainOrgan.h)
+	float brainLearning = 1; // how fast its brain learns (BrainOrgan.h: Capacity)
+	float stressLearning = 1; // its stress's effect on learning, an inverted U (BrainOrgan.h)
+	float brainSymptoms = 0; // 0 .. 1: its brain's age showing (BrainOrgan.h)
+	float brainFearScale = 1; // how hard fear and pain strike it (BrainOrgan.h: Resilience)
 	bool female = false;
 	int genus = -1; // 1 norn, 2 grendel, 3 ettin
 	// Sense of place (owner, 2026-11-13): the room the creature is in (by its
@@ -165,11 +223,18 @@ struct MindPerception {
 	// and the friend's moniker
 	AgentRef defendFrom;
 	std::string defendFor;
+	// how hard it stands up for them (0: a friend, as usual; else a rule's
+	// weight, phase 5: a servant guarding its master, a guardian the young):
+	// more wanted, and less held back by its own fear of the foe
+	float defendWeight = 0;
 	bool carried = false; // held by the hand (or another agent): not moving by itself
 	int carryingCategory = -1; // the category of what this creature holds, or -1
 	bool scriptMoved = false; // moved by a script in the last few ticks (a stream, a launcher): not by its own power
 	bool inRoom = true; // inside the room map (false: inside the ground, about to be lifted out)
 	bool breathesWater = false; // amphibious (its genome raises no suffocation under water)
+	float dryness = 0; // an amphibian on land: 0 wet .. 1 dried out (Drying.h)
+	float waterX = -1, waterY = -1; // drying: the next step of the trip back to the water (Drying::waterTripStep); -1 none
+	float waterLiftX = -1, waterLiftToY = -1; // drying: that step's lift on this floor, and the stop's floor it rides to; -1 none
 	// food smell (C2, World::tickFoodScent): in this room, and the strongest
 	// through the doors on each side
 	float scentHere = 0, scentWest = 0, scentEast = 0, scentUp = 0, scentDown = 0;
@@ -182,9 +247,50 @@ struct MindPerception {
 		int drive = -1;
 		float weight = 1.0f;
 		bool tend = false; // its source (a baby, a child, the senile) is tickled and brought food or a toy
+		// things of these categories are carried up the scent and put down
+		// where it is at least dropAt (pheromones.txt "bring"; Kinds.h)
+		std::vector<int> bring;
+		float dropAt = 0.5f;
+		bool anyKind = false; // tended whatever its kind ("tend any-kind")
+		bool tendHurt = false; // the hurt are tended too (any-kind, or a healer's "heal")
+		// "serve emitter" (phase 5): its master, by moniker ("" if the
+		// scent's giver is not known), kept near ("follow") and brought food
+		bool serving = false;
+		std::string serve;
+		bool serveFollow = false, serveBring = false;
 		float here = 0, west = 0, east = 0, up = 0, down = 0;
 	};
 	std::vector<ScentUrge> scentUrges;
+	// whom it imprinted on (phase 5, the "imprint" rule; Experiments::
+	// imprintOf): a creature (moniker) or the hand, the rule's strength,
+	// and where it is when in sight (the hand: within reach of its senses);
+	// it keeps near, and follows its own scent when out of sight
+	struct Companion {
+		std::string who; // a moniker, or "hand"; "" none
+		float weight = 0;
+		bool seen = false;
+		float x = 0, y = 0;
+		// a need of its own (0-1) that only being near eases, weighed as
+		// one of its drives: a genome's drive to keep near its young
+		// (KinSenses.h); 0 for an imprint
+		float need = 0;
+	};
+	Companion companion;
+	// nursing (owner, 2026-12-19; creatures/Nursing.h). A baby's nurser: its
+	// mother, or a father as a wet nurse when its mother is not around;
+	// whether they feed it (else comfort only: a Kai baby at a nurser with no
+	// milk for it), the sips they could give now (0: none ready), where they
+	// are when in sight,
+	// and whether it is in contact with them or nursing now. A nurser's baby
+	// nursing at them now. A wet-nurse father's hungry motherless baby close
+	// by (its hunger 0-1).
+	struct Nurse {
+		std::string who; // a moniker; "" none
+		AgentRef agent;
+		bool mother = false, feeds = false, seen = false, contact = false, nursing = false;
+		float x = 0, y = 0, milk = 0, hunger = 0;
+	};
+	Nurse nurse, nursingBaby, orphan;
 	// signature scents (Pheromones::signatureIn) of the creatures the mind
 	// asked for (CreatureMind::wantedSignatures), by moniker: here and through
 	// the doorways each way
@@ -211,8 +317,30 @@ struct MindPerception {
 	// nearest dry room lies through open doors (10 west, 11 east, -1 up,
 	// 1 down, 0 none found) and how many rooms away
 	bool inWater = false;
+	bool falling = false; // in the air (fell or stepped off an edge)
 	float breath = 1.0f; // breath left while under water (1 full, 0 none: suffocating)
 	bool waterWest = false, waterEast = false; // the room through the door on that side is water (or a fall lands in water)
+	// swimming (Swimming.cpp): afloat or diving in deep water, and how well
+	// it swims (0-1: its staying up, stroke and finding the way out, on
+	// average) and dives
+	bool swimming = false;
+	float swimSkill = 0, diveSkill = 0;
+	bool canSwim = true; // (Preferences' "Creatures can swim", or born to it: NewVerbs.h)
+	int waterWay = 0; // told to swim: which way open water is, along this floor (-1 west, 1 east, 0 none near)
+	// flight: in the air; whether it could set off now (it has the gene, is
+	// old enough, awake, dry, rested, and there is no storm); the strength
+	// it has left for it (0-1); whether it could fly to the floor under a
+	// point, and how; floors to fly to
+	bool flying = false, canFly = false;
+	float flyEnergy = 0;
+	std::function<bool(float x, float y, FlightOffer& offer)> flightWay;
+	std::vector<FlightPerch> perches;
+	std::vector<SeenFlight> seenFlights; // since the last tick
+	// the weather, as a flier takes it (FlightWeather.h): how drawn it is to
+	// fly for fun (1 as on any day); what flights in weather like this have
+	// taught it (-1 to 1); how much it wants cover from a storm (0-1); how
+	// far it can see to fly somewhere it does not know (px, in fog)
+	float flyUrge = 1, flyMood = 0, flyCover = 0, flyReach = 1e9f;
 	float dropWest = 0, dropEast = 0; // how far the floor drops stepping through that side (0: no drop)
 	// a wall right ahead on that side: the foot is at the room's edge and no
 	// doorway it fits through goes on at walking height (nor a drop)
@@ -231,11 +359,39 @@ struct MindPerception {
 	// words for, -1 none, and mind ticks since (-1: nothing lately)
 	int heardVerb = -1, heardNoun = -1, heardAge = -1;
 	bool heardNamed = false;
+	// imprinted on the hand as a baby (oldCreature::imprintedOnHand): what
+	// the hand says weighs more
+	bool imprinted = false;
+	// the line answered a need it had just spoken of ("hungry", and the hand
+	// says "then eat food"): that need (C2 drive number), so the verb and
+	// noun are advice about it; -1 a plain suggestion, or nothing heard
+	int answeredNeed = -1;
 	// called to look at a thing (the hand that spoke or touched it, or what
 	// it named): its category, and mind ticks since
 	int calledCategory = -1, calledAge = -1;
+	// the call was the hand's "look": a stronger pull to look at it
+	bool calledToLook = false;
+	// waved at (oldCreature::wavedAt): its attention is held on the hand
+	// (category 1), over everything else; it chooses only among what it can
+	// do with the hand, or without anything (walking, resting)
+	bool attentionOnHand = false;
+	// what it is held on: 1 the hand, or the category of what the hand
+	// holds (oldCreature::waveFocus)
+	int heldCategory = 1;
+	// lift rides it watched others take since the last mind tick (learned
+	// as its own rides are: HomeostatMind::learnRide)
+	std::vector<SeenRide> seenRides;
+	std::vector<SeenSwim> seenSwims; // swims across, seen since the last tick
 	// the hand has just patted or slapped it
 	bool handPat = false, handSlap = false;
+	// the hand has just said "yes" (+) or "no" (-) to it, a word it knows:
+	// praise or blame as a pat or slap, less strongly (0 none)
+	float wordPraise = 0;
+	// a teaching machine's hearings that moved on a word it did not know yet,
+	// since the last tick, and that machine's category (-1 none): curiosity
+	// about words still to learn there (a player, 2026-11-30: the young should
+	// use the learning computer more by themselves, "slow to learn" or not)
+	int wordHearings = 0, wordHearingsCategory = -1;
 	// the chemicals this genome rewards and punishes learning with (those
 	// its decision lobe's first two chemical slots take: 52 and 53 in the
 	// game's genomes)
@@ -245,6 +401,24 @@ struct MindPerception {
 	const std::vector<std::pair<std::string, float>>* brainSettings = nullptr;
 };
 
+// An action of the mind's worth remembering (dreams: creatures/Dreams.h):
+// one that turned out far better or worse than doing nothing, or hurt
+struct MindMoment {
+	int category = -1, decision = 0;
+	std::string who; // a particular creature (moniker), or empty
+	float reward = 0; // how much easier its needs became on the whole
+	std::array<float, 17> change{}; // each need's change, 0-1 scale
+	bool surprise = false; // far better than it expected
+	bool hurt = false; // pain or injury rose
+};
+// What one finished action on a kind of thing did to each need it touched
+// (felt: told by the body, as a taste), for others to learn from: the hive
+// mind (phase 6, creatures/Hive.h) passes it to the hive's other members.
+struct MindLesson {
+	int category = -1, decision = 0;
+	std::array<float, 17> change{}; // each felt need's change, 0-1 scale
+	std::array<bool, 17> felt{};
+};
 struct MindOutput {
 	int attentionCategory = -1; // -1 = no change
 	int decision = -1; // -1 = no change; otherwise run creature event 16 + decision
@@ -275,6 +449,32 @@ struct MindOutput {
 	// well (+1) or badly (-1), or 0: what shapes a young creature's
 	// curiosity (Temperament.h, EXPERIENCE_EXPLORE)
 	int noveltyOutcome = 0;
+	// something new to it (a first visit to a room, a first sight of a kind
+	// of thing) satisfies its curiosity: this much (chemical units) eases its
+	// boredom and need for pleasure (C2: chemicals 45 and 36), or 0
+	float curiositySatisfied = 0;
+	// actions just ended that are worth remembering (its dreams replay them)
+	std::vector<MindMoment> moments;
+	// actions on things just ended, with what each felt need did (a hive's
+	// members learn them: Hive.h)
+	std::vector<MindLesson> lessons;
+	// things just done worth marking, each a plain name the engine knows
+	// (Achievements.h): "do_as_told" (did what it was told), "sound_advice"
+	// (advice taken turned out well), "shees_shelter" (went to the Shee
+	// statue when troubled), "well_travelled" (remembers 25 places),
+	// "special_delivery" (an ettin put an egg down at the incubator)
+	std::vector<std::string> happened;
+	// it is willing to go into deep water (swimming, phase 4): walking up to
+	// something past the water's edge, it steps off into it, and in the
+	// water it swims on the way it walks
+	bool intoWater = false;
+	// swimming across to there (world x), a crossing it knows: the engine
+	// swims it on the way it walks though it sees no way out that side yet;
+	// -1 none
+	float swimToX = -1;
+	// fly to the floor under (flyX, flyY)
+	bool fly = false;
+	float flyX = 0, flyY = 0;
 };
 
 // What a mind holds, for the Mind Kit (openc2e addition, owner 2026-11-11):
@@ -298,6 +498,7 @@ struct MindView {
 		std::string who; // a particular creature (moniker), or empty
 		float want = 0; // how much it expects its needs to ease
 		float novelty = 0; // the pull of the untried
+		float words = 0; // of which: curiosity about words still to learn there
 		float score = 0;
 		std::array<float, 17> ease{}; // want, split among the needs it eases
 		int tried = 0; // times it has done this to this kind of thing
@@ -354,6 +555,14 @@ struct MindView {
 	};
 	std::vector<PlaceMemory> places;
 	std::vector<std::pair<std::string, float>> longing; // creatures it longs to find again, 0-1
+	// deep water (swimming, phase 4): how it feels about it from its swims
+	// (-1 dreads it .. 1 at home), its ease there (0-1, with how well it
+	// swims), whether that is enough to go in by choice, and swims counted
+	float waterFeel = 0, waterEase = 0;
+	bool swimsByChoice = false;
+	int swims = 0;
+	int crossings = 0; // ways across deep water it knows
+	int flightWays = 0, flights = 0; // flights it knows, and has made
 
 	// how its last few choices turned out, oldest first: what it did, how
 	// long it took, why it stopped and what happened to its needs
@@ -391,11 +600,39 @@ class CreatureMind {
 	virtual std::string debugState() const { return {}; }
 	// a snapshot for the Mind Kit; false if this mind has none
 	virtual bool view(MindView&) const { return false; }
+	// how content it is now, 0-1 (the Mind Kit's measure), or -1 if this
+	// mind has none; cheap enough to ask every tick (the music follows it)
+	virtual float contentment() const { return -1; }
+	// how many places it knows (BrainOrgan: new ones add to its Reserve), or -1
+	virtual int placesKnown() const { return -1; }
+	// how well it knows a kind of thing, 0-1, from its own record of it (used
+	// often, with good outcomes, and not hurt doing it: creatures/Comfort.h),
+	// and how many times it has used it (tries); 0 for a mind with no records
+	virtual float familiarity(int category, int* tries = nullptr) const {
+		if (tries)
+			*tries = 0;
+		(void)category;
+		return 0.0f;
+	}
 	// World saving: the mind's learned state as text, and restoring it.
 	virtual std::string saveState() const { return {}; }
 	virtual void loadState(const std::string&) {}
+	// what it expects doing `decision` to a thing of `category` to do to
+	// need `drive` (its expected change, 0-1 scale: below 0 eases), tried or
+	// only told of; NAN if it has no such expectation (developer aids:
+	// OPENC2E_TEST_THEN)
+	virtual float expectedChange(int /*category*/, int /*decision*/, int /*drive*/) const { return std::nanf(""); }
 	// creatures (monikers) whose own scent it wants to smell next tick
 	virtual std::vector<std::string> wantedSignatures() const { return {}; }
+	// a dream of an action that went well (creatures/Dreams.h): what it
+	// expects doing `decision` to a thing of `category` to do moves a little
+	// toward what it did then (each need's change, 0-1 scale), by `strength`
+	virtual void rehearse(int /*category*/, int /*decision*/, const std::array<float, 17>& /*change*/, float /*strength*/) {}
+	// a lesson of another member of its hive (phase 6, Hive.h), rehearsed
+	// as if it were its own at a share (`strength`, 0-1: the hive's reach
+	// and weight): what it expects doing that to that kind of thing to do
+	// moves toward what the other felt, tried or not; never counted as a try
+	virtual void hiveLearn(const MindLesson& /*lesson*/, float /*strength*/) {}
 };
 
 // Returns nullptr for an empty or unknown name.

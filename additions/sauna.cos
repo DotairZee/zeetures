@@ -1,0 +1,598 @@
+* The steam sauna (openc2e Creatures 2 project, our own script; owner,
+* 2026-12-06: the twelfth of twenty ideas for the riveted iron sphere in the
+* background west of the incubator room, from a draft animation he marked up
+* and approved). Run by openc2e after the world loads (Additions folder);
+* safe to repeat.
+*
+* The bottom red valve under the sphere is the sauna's switch: a creature
+* pressing it, or the hand clicking it, turns it. Then:
+* 1. the iris hatch in the sphere's underside opens, the lift still down;
+* 2. the lift raises the creature up into the sphere, behind the opening's
+*    upper rim;
+* 3. the lift goes back down, empty; the creature stays inside, sitting with
+*    its head behind the porthole's glass;
+* 4. the hatch shuts and the sauna runs: the porthole glows hot and its glass
+*    fogs up, the two walkway valves turn wildly back and forth, small blasts
+*    of steam spurt from them and the bottom valve's shoots downward, and the
+*    barrels steam;
+* 5. the steam dies away and the hatch opens, the creature still inside;
+* 6. the lift rises, takes the creature and brings it down;
+* 7. it steps off and the hatch shuts.
+* Up to three creatures at a time (owner, 2026-12-08; one at a time before):
+* the one that pressed the valve and whoever else stands by the lift, three
+* in all at most. The valve does nothing while the sauna is in use. From the
+* hand, those taken are the ones standing by the lift; with none there the
+* valve turns and lets out a puff of steam. Inside, the first sits behind the
+* porthole's glass and the others beside it, out of sight behind the iron.
+*
+* The stay lasts 2 s to 10 s, longer the colder the coldest of them is (the
+* coldness drive, DRIV 3), and does each good for as long as it stays: each
+* second Coldness Decrease (38) 20, Pain Decrease (35) 10 and the need for
+* pleasure eased, Need for Pleasure Decrease (36) 8; once it is no longer
+* cold, Hotness Increase (22) 6. Shared, it is cramped (owner, 2026-12-08):
+* each second Crowdedness Increase (26) 4 with two inside and 9 with three.
+* Sharing it, they warm to each other: the engine's shared warmth (creatures
+* riding something warmed by the same thing at once, creatures/
+* Relationships.h), the more the colder each was, the crowding taking some
+* of it away; one shut in with a creature it dislikes or fears grows more
+* afraid and stressed instead.
+*
+* Planes: everything of the sauna's is drawn behind the world's own objects
+* and creatures (planes 18-42), the creature inside at 26: in front of the
+* hatch's warm interior (20), the lift (its post 23, base 24 and platform
+* 25: the base behind the platform; owner, 2026-12-07) and the porthole's
+* glow (20),
+* and behind the sphere's shell (zsso, zspo at 30: the background itself,
+* made on the player's machine) and the porthole's pane (31). The steam is
+* in front of everything (9100). The pictures: art/sauna.py (drawn from
+* scratch) and madeart/sauna.cpp (cut from the background).
+*
+* Classes: the valve 2 8 201 (a machine to a creature; it and the parts are
+* shown and known as "machine", World::findCategory); the sauna's parts
+* 2 3 280-298: 280 the hatch, 281 the backdrop under the sphere, 282 the
+* lift's base, 283 its post, 284 the shell over the opening, 285 the
+* porthole's glow, 286 the shell round the porthole, 287 its pane, 288 the
+* bottom valve's hub, 289 the walkway valves' hubs, 290 and 291 their
+* wheels (red, green), 292 the railing in front of them, 293-295 steam (a
+* puff, a blast, a jet), 296 the three seats inside (vehicles; OV00 the
+* seat's number, OV01 its x), 297 the lift (a
+* vehicle), 298 the sauna's clock (invisible).
+
+* (a creature left inside at the last save is let out by the lift)
+enum 4 0 0
+  doif posx gt 640 and posx lt 850 and posb gt 1560 and posb lt 1800
+    setv var1 posb subv var1 post
+    setv var2 1838 subv var2 var1
+    mvto 850 var2
+  endi
+next
+enum 2 8 201 kill targ next
+enum 2 3 0
+  doif spcs ge 280 and spcs le 298
+    kill targ
+  endi
+next
+
+inst
+new: simp zsub 1 0 18 0 setv cls2 2 3 281 setv attr 0 mvto 708 1753
+new: simp zsah 9 0 20 0 setv cls2 2 3 280 setv attr 0 pose 0 mvto 696 1719
+new: simp zslb 2 0 24 0 setv cls2 2 3 282 setv attr 0 pose 0 mvto 735 1816
+new: simp zsls 29 0 23 0 setv cls2 2 3 283 setv attr 0 pose 28 mvto 758 1731
+new: simp zsso 1 0 30 0 setv cls2 2 3 284 setv attr 0 mvto 690 1520
+new: simp zspg 2 0 20 0 setv cls2 2 3 285 setv attr 0 pose 0 mvto 652 1554
+new: simp zspo 1 0 30 0 setv cls2 2 3 286 setv attr 0 mvto 628 1548
+new: simp zspp 7 0 31 0 setv cls2 2 3 287 setv attr 0 pose 0 mvto 652 1554
+new: simp zsvh 1 0 19 0 setv cls2 2 3 288 setv attr 0 mvto 810 1758
+new: simp zswh 1 0 40 0 setv cls2 2 3 289 setv attr 0 mvto 816 1605
+new: simp zsrw 8 0 41 0 setv cls2 2 3 290 setv attr 0 pose 0 mvto 817 1607
+new: simp zsgw 8 0 41 0 setv cls2 2 3 291 setv attr 0 pose 0 mvto 845 1604
+new: simp zsrl 1 0 42 0 setv cls2 2 3 292 setv attr 0 mvto 816 1624
+* the valve: pressed by a creature, clicked by the hand (activate 1)
+new: simp zsvw 8 0 21 0 setv cls2 2 8 201 setv attr 4 bhvr 1 0 pose 0 mvto 810 1758 setv ov00 0
+* the seats inside, one for each creature: the first's cabin is the
+* porthole's width, so a creature there stays behind the glass; the other two
+* are east of it, behind the sphere's shell (zsso, 690-850). Each is placed
+* for its creature's height when it comes; kept out of the way, its cabin a
+* pixel, until then, so that nothing the hand lets go of is taken aboard.
+new: vhcl blnk 1 0
+setv cls2 2 3 296
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 666 100
+setv ov00 0 setv ov01 666
+new: vhcl blnk 1 0
+setv cls2 2 3 296
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 666 100
+setv ov00 1 setv ov01 742
+new: vhcl blnk 1 0
+setv cls2 2 3 296
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 666 100
+setv ov00 2 setv ov01 790
+* the lift: its platform's deck 4 px below the picture's top, at y 1830 down
+* and 1718 up (its cabin a pixel until it is used, as the seat's)
+new: vhcl zslp 1 0
+setv cls2 2 3 297
+new: part 0 0 0 0 25
+part 0
+cabp 26
+cabn 0 0 1 1
+setv attr 0
+mvto 720 1826
+* the clock: while the sauna runs (its OV00 1), the walkway valves and the
+* steam
+new: simp blnk 1 0 0 0 setv cls2 2 3 298 setv attr 16 mvto 800 1700 setv ov00 0 setv ov01 2 setv ov02 -2 tick 1
+slow
+
+* ---- the clock: wild valves and steam while the sauna runs (each tick,
+* all at once: run a few lines a tick, the wheels moved only every eighth
+* tick or so, slow and jerky; owner, 2026-12-07)
+scrp 2 3 298 9
+  inst
+  doif ov00 eq 0
+    stop
+  endi
+* each walkway wheel turns at its own speed (OV01 red, OV02 green: 1 or 2
+* frames a tick either way, each a 1/32 turn; the bottom valve turns 2),
+* now and then turning the other way at once
+  rndv var0 0 14
+  doif var0 eq 0
+    rndv ov01 -2 2
+    doif ov01 eq 0
+      setv ov01 2
+    endi
+  endi
+  rndv var0 0 14
+  doif var0 eq 0
+    rndv ov02 -2 2
+    doif ov02 eq 0
+      setv ov02 -2
+    endi
+  endi
+  setv var1 ov01
+  setv var2 ov02
+  enum 2 3 290
+    setv var0 pose addv var0 var1 addv var0 8 modv var0 8 pose var0
+  next
+  enum 2 3 291
+    setv var0 pose addv var0 var2 addv var0 8 modv var0 8 pose var0
+  next
+  targ ownr
+* the barrels' steam (about once in 8 ticks each, the jet the same and the
+* walkway blasts once in 12: the clock runs only for the stay, 2 to 10 s, so
+* rarer puffs left steam at the walkway valves alone; owner, 2026-12-07)
+  rndv var0 0 7
+  doif var0 eq 0
+    new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 580 1696 anim [01234567] tick 9
+  endi
+  rndv var0 0 7
+  doif var0 eq 0
+    new: simp zsst 8 0 9100 0 setv cls2 2 3 293 setv attr 0 mvto 899 1489 anim [01234567] tick 9
+  endi
+* small blasts from the walkway valves, and a jet down from the bottom one
+  rndv var0 0 11
+  doif var0 eq 0
+    new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 812 1598 anim [012345] tick 7
+  endi
+  rndv var0 0 11
+  doif var0 eq 0
+    new: simp zssb 6 0 9100 0 setv cls2 2 3 294 setv attr 0 mvto 850 1592 anim [012345] tick 7
+  endi
+  rndv var0 0 7
+  doif var0 eq 0
+    new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
+  endi
+endm
+
+* (steam gone when its pictures are)
+scrp 2 3 293 9
+  kill ownr
+endm
+scrp 2 3 294 9
+  kill ownr
+endm
+scrp 2 3 295 9
+  kill ownr
+endm
+
+* ---- the valve
+* (its OV10-OV12 the creatures taken, OV13 how many, OV14 a count used to
+* go through them, one by one: GSUB RIDER; OV15 the crowding)
+scrp 2 8 201 1
+  doif ov00 ne 0
+    setv actv 0
+    stop
+  endi
+  setv ov00 1
+  lock
+  setv ov10 0
+  setv ov11 0
+  setv ov12 0
+  setv ov13 0
+* the creatures: the one that pressed it, and the others standing by the
+* lift, three in all at most
+* (a creature is looked for among them all: FROM may be nothing at all, and
+* C2's CAOS cannot ask that)
+  setv var0 0
+  enum 4 0 0
+    doif targ eq from and dead eq 0
+      setv var0 targ
+    endi
+  next
+  targ ownr
+  doif var0 ne 0
+    setv ov10 var0
+    setv ov13 1
+  endi
+  enum 4 0 0
+    doif dead eq 0 and posx gt 690 and posx lt 870 and posb gt 1795 and posb lt 1850
+      setv var5 targ
+      targ ownr
+      doif ov13 lt 3 and var5 ne ov10 and var5 ne ov11 and var5 ne ov12
+        doif ov13 eq 0
+          setv ov10 var5
+        endi
+        doif ov13 eq 1
+          setv ov11 var5
+        endi
+        doif ov13 eq 2
+          setv ov12 var5
+        endi
+        addv ov13 1
+      endi
+    endi
+  next
+  enum 2 3 297 setv var1 targ next
+  enum 2 3 280 setv var3 targ next
+  enum 2 3 283 setv var4 targ next
+  enum 2 3 298 setv var9 targ next
+  targ ownr
+* the valve turns, about once round
+  anim [02460246024602460]
+  wait 17
+* with nobody to take in: a puff of steam, and that is all
+  doif ov13 eq 0
+    new: simp zssj 6 0 9100 0 setv cls2 2 3 295 setv attr 0 mvto 815 1786 anim [012345] tick 7
+    targ ownr
+    setv ov00 0
+    setv actv 0
+    unlk
+    stop
+  endi
+* 1. onto the lift, their feet on the deck about the cabin's middle (the
+* cabin only lifts feet that sink below its floor: a creature taken from the
+* walkway's steps rode up and down standing on nothing; owner, 2026-12-07),
+* and the hatch opens
+  targ var1
+  cabn 4 -150 94 4
+  targ ownr
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      gsub spot
+      targ var0
+      setv var6 posr subv var6 posl divv var6 2
+      setv var2 769 addv var2 var5 subv var2 var6
+      setv var5 posb subv var5 post
+      setv var6 1830 subv var6 var5
+      mvto var2 var6
+      spas var1 var0
+    endi
+    targ ownr
+    addv ov14 1
+  repe
+  targ var3
+  anim [12345678]
+  setv var7 9
+  gsub hold
+* 2. up into the sphere
+  setv var7 10
+  setv var8 1
+  gsub up
+* 3. each onto its seat, the first's head behind the porthole's glass (the
+* middle of the glass at y 1591, its head about a fifth of its height down),
+* and the lift back down
+  targ ownr
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      gsub seat
+      targ var0
+      setv var5 posb subv var5 post
+      setv var6 var5 mulv var6 17 divv var6 20 addv var6 1591
+      subv var6 200
+      targ var2
+      mvto ov01 var6
+      cabn 0 0 40 200
+      spas var2 var0
+    endi
+    targ ownr
+    addv ov14 1
+  repe
+  setv var7 12
+  setv var8 0
+  gsub down
+* 4. the hatch shuts, and the sauna runs
+  targ var3
+  anim [76543210]
+  wait 9
+  enum 2 3 285 pose 1 next
+  enum 2 3 287 anim [123456] next
+  targ var9
+  setv ov00 1
+* (the stay: 2 s, and up to 8 s more the colder the coldest of them is)
+  setv var7 0
+  targ ownr
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      targ var0
+      doif driv 3 gt var7
+        setv var7 driv 3
+      endi
+    endi
+    targ ownr
+    addv ov14 1
+  repe
+  mulv var7 8 divv var7 255 addv var7 2
+  reps var7
+    inst
+* (only those still on their seats: the hand may take one out. Two inside
+* are a little crowded, three more so: the valve's OV15 the crowding each
+* second)
+    setv var8 0
+    targ ownr
+    setv ov14 0
+    reps 3
+      gsub rider
+      doif var0 ne 0
+        gsub inside
+        targ var0
+        doif dead eq 0
+          addv var8 var6
+        endi
+      endi
+      targ ownr
+      addv ov14 1
+    repe
+    targ ownr
+    setv ov15 0
+    doif var8 eq 2
+      setv ov15 4
+    endi
+    doif var8 eq 3
+      setv ov15 9
+    endi
+    setv ov14 0
+    reps 3
+      gsub rider
+      doif var0 ne 0
+        gsub inside
+        targ var0
+        doif var6 eq 1 and dead eq 0
+          targ ownr
+          setv var2 ov15
+          stim writ var0 0 255 0 0 38 20 35 10 36 8 26 var2
+          targ var0
+          doif driv 3 lt 20
+            stim writ var0 0 255 0 0 22 6 0 0 0 0 0 0
+          endi
+        endi
+      endi
+      targ ownr
+      addv ov14 1
+    repe
+    slow
+    wait 10
+  repe
+* 5. the steam dies away, and the hatch opens
+  targ var9
+  setv ov00 0
+  enum 2 3 287 anim [6543210] next
+  enum 2 3 285 pose 0 next
+  enum 2 3 290 pose 0 next
+  enum 2 3 291 pose 0 next
+  wait 7
+  targ var3
+  anim [12345678]
+  wait 9
+* 6. the lift up for them, and down with them
+  setv var7 13
+  setv var8 0
+  gsub up
+* (their feet on the platform's deck, about the cabin's middle, before they
+* are taken: a seat holds its creature by its head, so a small creature came
+* down hanging below the deck; owner, 2026-12-07)
+  targ ownr
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      gsub inside
+      doif var6 eq 1
+        gsub spot
+        targ var0
+        setv var6 posr subv var6 posl divv var6 2
+        setv var2 769 addv var2 var5 subv var2 var6
+        setv var5 posb subv var5 post
+        setv var6 1718 subv var6 var5
+        mvto var2 var6
+        spas var1 var0
+      endi
+    endi
+    targ ownr
+    addv ov14 1
+  repe
+  enum 2 3 296
+    cabn 0 0 1 1
+    mvto 666 100
+  next
+  setv var7 13
+  setv var8 1
+  gsub down
+* 7. off the lift, and the hatch shuts
+  targ var1
+  dpas
+  cabn 0 0 1 1
+  targ var3
+  anim [76543210]
+  wait 9
+  targ ownr
+  setv ov00 0
+  setv ov10 0
+  setv ov11 0
+  setv ov12 0
+  setv ov13 0
+  setv actv 0
+  unlk
+  stop
+
+* VAR0 the creature taken whose number is the valve's OV14 (0-2), or 0
+* (none: fewer were taken, or it is gone); TARG left the valve
+  subr rider
+  targ ownr
+  setv var0 0
+  doif ov14 eq 0
+    setv var0 ov10
+  endi
+  doif ov14 eq 1
+    setv var0 ov11
+  endi
+  doif ov14 eq 2
+    setv var0 ov12
+  endi
+  retn
+* VAR5 where on the lift that one stands: the middle, then west, then east
+  subr spot
+  targ ownr
+  setv var5 0
+  doif ov14 eq 1
+    setv var5 -22
+  endi
+  doif ov14 eq 2
+    setv var5 22
+  endi
+  retn
+* VAR2 its seat (the seat whose OV00 is the valve's OV14)
+  subr seat
+  targ ownr
+  setv var6 ov14
+  enum 2 3 296
+    doif ov00 eq var6
+      setv var2 targ
+    endi
+  next
+  retn
+* VAR6 1 if the creature VAR0 is still on its seat (not taken out by the
+* hand), else 0 (VAR2 left its seat)
+  subr inside
+  gsub seat
+  setv var6 0
+  targ var2
+  setv var5 ov01
+  addv var5 20
+  targ var0
+  doif posb gt 1560 and posb lt 1760
+    subv var5 posx
+    doif var5 gt -40 and var5 lt 40
+      setv var6 1
+    endi
+  endi
+  retn
+* the creatures taken kept with their feet on the deck, VAR5 the lift's y
+* (the deck 4 px below it), while they are in the cabin and near it (not
+* once the hand has taken one): their poses change as they ride, and a
+* smaller one was left standing on nothing
+  subr feet
+  targ ownr
+  setv ov14 0
+  reps 3
+    gsub rider
+    doif var0 ne 0
+      targ var0
+      setv var6 var5 addv var6 4 subv var6 posb
+      doif posx gt 690 and posx lt 850 and var6 gt -30 and var6 lt 30
+        mvby 0 var6
+      endi
+    endi
+    targ ownr
+    addv ov14 1
+  repe
+  retn
+
+* the lift up into the sphere, or down to the floor, VAR7 px a tick (the
+* mockup's pace: 1.2 s up with the creatures, 1 s down empty, 0.9 s each way
+* to fetch them; each step at once, then a tick's wait); VAR1 the lift, VAR4
+* its post, whose picture follows the platform (28 down, 0 up); with VAR8 1
+* the creatures ride, their feet kept on the deck (GSUB FEET)
+  subr up
+  setv var5 1826
+* (the base shows once the platform leaves it: lowered, the platform covers
+* it, and its collar stood above the platform's back rim; owner, 2026-12-07)
+  enum 2 3 282 pose 1 next
+  loop
+    inst
+    subv var5 var7
+    doif var5 lt 1714
+      setv var5 1714
+    endi
+    targ var1
+    mvto 720 var5
+    setv var6 var5 subv var6 1714 divv var6 4
+    targ var4
+    pose var6
+    doif var8 eq 1
+      gsub feet
+    endi
+    slow
+    wait 1
+  untl var5 eq 1714
+  retn
+* VAR7 ticks waiting on the lowered lift, the creatures' feet kept on the
+* deck as above (they step about as they wait)
+  subr hold
+  reps var7
+    inst
+    setv var5 1826
+    gsub feet
+    slow
+    wait 1
+  repe
+  retn
+  subr down
+  setv var5 1714
+  loop
+    inst
+    addv var5 var7
+    doif var5 gt 1826
+      setv var5 1826
+    endi
+    targ var1
+    mvto 720 var5
+    setv var6 var5 subv var6 1714 divv var6 4
+    targ var4
+    pose var6
+    doif var8 eq 1
+      gsub feet
+    endi
+    slow
+    wait 1
+  untl var5 eq 1826
+  enum 2 3 282 pose 0 next
+  retn
+endm

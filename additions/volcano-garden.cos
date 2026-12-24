@@ -1,0 +1,170 @@
+* Volcano Garden by the volcano's hatches (openc2e Creatures 2 project, our
+* own script; owner, 2026-12-21). Run by openc2e after the world loads
+* (Additions folder); safe to repeat. Nothing here happens unless the world
+* has the owner's 1999 COB Volcano Garden (pictures Christian Herwitz,
+* scripts Jay Dino; its timer object, 2 1 21067). A watcher (2 1 173) looks
+* every 2 seconds, so it does not matter which of the garden and the Flood
+* Volcano is added first, or which goes first.
+*
+* - The hatches. With the Flood Volcano they are its airlocks, garden or no
+*   garden (volcano-waterlocks.cos); with the garden alone they are the
+*   volcano's regular hatches (volcano-passage.cos). The garden's own timer
+*   took the southwest hatch (2 9 10) and its push script away and opened its
+*   doorway for good, which left the west airlock with no inner door;
+*   script-patches.txt leaves that out, and the hatch is made again here in
+*   a world that lost it before.
+* - The garden's picture has that hatch painted into it, standing open, behind
+*   the real one, so a shut hatch still looked open. The garden is shown in
+*   a copy of its picture without the painted one (zvgd, 2 3 279, made on
+*   the player's machine from their own files, madeart/volcano_garden.cpp).
+* - Zeetures's bushes stay, in front of the garden (owner, 2026-12-21): they
+*   stand at plane -10 (food.cos) and the garden's picture, at 0, hid them.
+*   Its copy stands at -20. They are the volcano's fruit bushes with the
+*   garden alone and rust kelp with the flood, as volcano-waterlocks.cos has
+*   them.
+* - The ledge's floor (room 167) ended 15 px above the passage's at the east
+*   hatch, as the garden is older than the passage. It meets it again.
+* - The two vents standing in front of the pit (votu, scenery 1 0 0) are
+*   hidden while the garden is there, flood or no flood, and shown whenever it
+*   is not, whichever of the two goes first.
+* - With both, all of the garden's lake is under the flood's water: a second
+*   piece of it (zvgw, 2 3 330, madeart/flood_volcano.cpp) covers what the
+*   cavern's own (zfvw) does not reach. Without the garden there is only the
+*   cavern's own, in the shape it has always had.
+* - When the flood goes and the garden stays, the rooms are the garden's
+*   again (its lake, no radiation), not the bare volcano's.
+* - When the garden goes, all of it goes. Its own remover left its lake: the
+*   water's picture and the rooms it had reshaped. They are put back as they
+*   were (RMOG), and so are the lava's bubbles, the steam and the flame, which
+*   the garden's timer had taken away for good; they are only hidden and quiet
+*   meanwhile. A world the garden was removed from before this is put right
+*   when it loads.
+
+enum 2 1 173 kill targ next
+enum 2 3 279 kill targ next
+enum 2 3 330 kill targ next
+inst new: simp blnk 1 0 0 0 setv cls2 2 1 173 setv attr 16 setv ov00 0 setv ov01 0 mvto 5000 1380 tick 20 slow
+
+* OV00: what was last set up, 0 no garden, 1 the garden alone, 2 the garden
+* and the flood. OV01: 1 once this load has looked for a lake left behind.
+scrp 2 1 173 9
+  inst
+  setv var9 0
+  * (the flood is there once its water is, and gone once that is)
+  setv var8 totl 2 3 267
+  doif totl 2 1 21067 gt 0
+    setv var9 1
+    doif var8 gt 0 setv var9 2 endi
+  endi
+  doif var9 eq 0
+    setv var7 ov00
+    doif ov01 eq 0
+      escn 0 0 0 doif posl eq 6484 doif post eq 1943 setv var7 1 endi endi nscn
+      targ ownr
+    endi
+    doif var7 gt 0 gsub undo endi
+  else
+    gsub keep
+    doif var9 ne ov00
+      ssfc 167 5 0 233 90 210 165 208 180 202 200 190
+      doif var9 eq 1 gsub dry endi
+    endi
+  endi
+  setv ov00 var9
+  setv ov01 1
+  stop
+subr keep
+  doif totl 2 3 279 eq 0
+    new: simp zvgd 1 0 -20 0 setv cls2 2 3 279 setv attr 16 mvto 6484 1943
+  endi
+  enum 2 1 21067 show 0 next
+  doif var9 eq 2
+    doif totl 2 3 330 eq 0
+      new: simp zvgw 1 0 9000 0 setv cls2 2 3 330 setv attr 16 mvto 6484 1943
+    endi
+  else
+    enum 2 3 330 kill targ next
+  endi
+  enum 1 0 0
+    doif posl eq 7165 doif post eq 2153 show 0 endi endi
+    doif posl eq 7464 doif post eq 2116 show 0 endi endi
+  next
+  enum 2 3 14 show 0 tick 0 next
+  enum 2 3 15 show 0 tick 0 next
+  enum 2 3 16 show 0 tick 0 next
+  enum 2 3 17 show 0 tick 0 next
+  targ ownr
+  gsub hatch
+  retn
+subr undo
+  enum 2 3 279 kill targ next
+  enum 2 3 330 kill targ next
+  * (the lake's water, which the garden's remover leaves)
+  escn 0 0 0 doif posl eq 6484 doif post eq 1943 kill targ endi endi nscn
+  targ ownr
+  enum 1 0 0
+    doif posl eq 7165 doif post eq 2153 show 1 endi endi
+    doif posl eq 7464 doif post eq 2116 show 1 endi endi
+  next
+  targ ownr
+  rmog 143 rmog 233 rmog 172
+  rmog 163 rmog 164 rmog 165 rmog 166 rmog 167 rmog 168 rmog 169 rmog 170
+  * the flood's water again at once: its own watcher sets the rest
+  doif var8 gt 0
+    setv var1 0
+    reps 8
+      gsub spot
+      new: simp blnk 1 0 0 0 setv attr 16 mvto var2 var3
+      setv rtyp 2 kill targ
+      addv var1 1
+    repe
+  endi
+  gsub hatch
+  * the lava's bubbles and the steam; made again where the garden had taken
+  * them away for good
+  doif totl 2 3 15 eq 0 new: simp lava 9 0 0 0 setv cls2 2 3 15 setv attr 0 mvto 7533 2194 endi
+  doif totl 2 3 16 eq 0 new: simp lava 10 9 0 0 setv cls2 2 3 16 setv attr 0 mvto 7294 2176 endi
+  doif totl 2 3 17 eq 0 new: simp stea 10 0 9000 0 setv cls2 2 3 17 setv attr 0 mvto 7650 750 endi
+  enum 2 3 15 show 1 tick 17 next
+  enum 2 3 16 show 1 tick 14 next
+  enum 2 3 17 show 1 tick 47 next
+  * (the flame is the flood's to hide while it is there)
+  doif var8 eq 0 enum 2 3 14 show 1 tick 100 next endi
+  targ ownr
+  retn
+* the southwest hatch, where the garden's timer had taken it away
+subr hatch
+  doif totl 2 9 10 eq 0
+    new: simp dor2 5 0 1 0 setv cls2 2 9 10 setv attr 4 bhvr 1 3 setv rnge 120 setv ov00 0 pose 4 mvto 6556 2066
+    * (shut, as the airlock's inner door, when flooded)
+    doif var8 gt 0 pose 0 setv ov00 1 setv door 1 212 163 0 endi
+    targ ownr
+  endi
+  retn
+* the garden's own room settings, through a marker at each room's middle
+* (as volcano-waterlocks.cos): dry above, then its lake
+subr dry
+  setv var1 0
+  reps 8
+    gsub spot
+    new: simp blnk 1 0 0 0 setv attr 16 mvto var2 var3
+    setv hsrc 0 setv rsrc 0 setv radn 0
+    doif var1 ge 5 setv rtyp 2 else setv rtyp 0 endi
+    kill targ
+    addv var1 1
+  repe
+  targ ownr
+  retn
+* room var1's middle into var2, var3: 163, 168, 169, 170, 167, then the lake's
+* rooms 164, 165, 166 (inside each with the garden's edges or the volcano's)
+subr spot
+  doif var1 eq 0 setv var2 6765 setv var3 2148 endi
+  doif var1 eq 1 setv var2 7110 setv var3 2046 endi
+  doif var1 eq 2 setv var2 7512 setv var3 2046 endi
+  doif var1 eq 3 setv var2 7888 setv var3 2046 endi
+  doif var1 eq 4 setv var2 8140 setv var3 2122 endi
+  doif var1 eq 5 setv var2 7110 setv var3 2316 endi
+  doif var1 eq 6 setv var2 7512 setv var3 2316 endi
+  doif var1 eq 7 setv var2 7888 setv var3 2316 endi
+  retn
+endm

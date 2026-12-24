@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <string>
 
+class Agent;
 class Creature;
 
 namespace TestCreatures {
@@ -22,6 +23,13 @@ namespace TestCreatures {
 void add(const std::string& moniker);
 bool is(const std::string& moniker);
 bool is(Creature* c);
+bool is(Agent* a);
+// A save's text without the lines that name one of them: others' bonds,
+// stories, and memories of meeting them, illnesses, achievements. (Every such
+// record is a line of its own; their own records, of several lines, are never
+// written.)
+std::string without(const std::string& text);
+bool takeOutOf(const std::filesystem::path& file); // the same for a file; false: couldn't
 
 // the folder of their pictures (Images, Body Data); clearPictures empties it
 std::filesystem::path pictures();

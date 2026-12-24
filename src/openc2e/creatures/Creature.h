@@ -64,7 +64,7 @@ class Creature {
 	bool agentInSight(AgentRef a);
 	void chooseAgents();
 	// TODO: make pure virtual?
-	virtual AgentRef selectRepresentativeAgent(int type, std::vector<AgentRef> possibles) {
+	virtual AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles) {
 		(void)type;
 		(void)possibles;
 		return AgentRef();
@@ -122,6 +122,8 @@ class Creature {
 		return chosenagents[cat];
 	}
 	AgentRef getAttentionFocus() { return attention; }
+	void setAttentionFocus(AgentRef a) { attention = a; } // (developer aids: OPENC2E_TEST_LEARN)
+	Agent* getAgent() { return parentagent; }
 	int getAttentionId() { return attn; }
 	int getDecisionId() { return decn; }
 
@@ -129,9 +131,12 @@ class Creature {
 
 	void born();
 	void die();
+	void dieOf(const std::string& why) { diedof = why; die(); } // (struck by lightning: Lightning.h)
 	void dieOfOldAge() { diedofoldage = true; die(); } // (a developer aid: OPENC2E_TEST_TOGETHER)
+	bool diedOfOldAge() const { return diedofoldage; }
 
 	bool shouldProcessGene(gene*); // switches on at the current life stage
+	bool isGeneExpressedAtAll(gene*); // for its sex, and not switched off (any stage)
 	bool isGeneExpressed(gene*); // switched on at this or an earlier life stage
 };
 

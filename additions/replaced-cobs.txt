@@ -1,0 +1,19 @@
+# COBs that Zeetures has its own version of (openc2e Creatures 2 project;
+# owner, 2026-12-16: a standing rule). Zeetures replaces each original with
+# its own wherever it finds it: the original is not offered in the Agent
+# Injector, the player's built-in list names Zeetures's instead, and a world
+# with the original's objects loses them and gets Zeetures's (once; it is
+# then saved with the world, as if added by hand). Only Zeetures's own copy
+# of this list is read (CobManager::replacements). The originals' authors
+# are credited in Zeetures's versions.
+#
+# original's agent name | its objects' classifiers | Zeetures's | its objects' classifiers
+
+# Jay Dino's Flood Volcano v2.0: Zeetures's Flood Volcano is after it
+# (scripts/make_floodvolcano_cob.py, additions/volcano-waterlocks.cos)
+Flood Volcano v2.0 | 2 3 21000, 2 3 21001, 2 3 21002 | Flood Volcano | 2 3 277
+
+# Lis Morris's Baby's Milk vendor (milk.cob, 1999, from her Kai Norns pack):
+# Zeetures's Baby's Milk is after it, with pictures of its own
+# (scripts/make_milk_cob.py, additions/milk-vendor.cos, art/milk_vendor.py)
+Baby's Milk vendor | 2 8 53200, 2 6 53200 | Baby's Milk | 2 8 480, 2 6 480

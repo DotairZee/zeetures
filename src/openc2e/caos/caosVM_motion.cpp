@@ -23,10 +23,12 @@
 #include "Camera.h" // FLTX/FLTY
 #include "Engine.h" // version
 #include "Map.h"
+#include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
 #include "caosScript.h"
 #include "caosVM.h"
+#include "creatures/Experiments.h"
 #include "creatures/SkeletalCreature.h"
 #include "common/throw_ifnot.h"
 
@@ -93,6 +95,9 @@ void c_MVTO(caosVM* vm) {
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	float fx = vm->targ->x, fy = vm->targ->y;
 	vm->targ->moveTo(x, y);
 	watchScriptMove(vm, "MVTO", fx, fy);
@@ -112,6 +117,9 @@ void c_MVBY(caosVM* vm) {
 	VM_PARAM_FLOAT(x)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	float fx = vm->targ->x, fy = vm->targ->y;
 	vm->targ->moveTo(vm->targ->x + x, vm->targ->y + y);
 	watchScriptMove(vm, "MVBY", fx, fy);
@@ -296,18 +304,50 @@ void v_OBDT(caosVM* vm) {
 
 /**
  OBSV (integer) direction (integer)
- %status stub
+ %status maybe
  %variants c2
 
- Returns the permeability of the first door the TARG agent would collide with in
- the given direction.
+ Obstacle value: the door value of the edge of the target's room in the
+ given direction (0 = left, 1 = right, 2 = up, 3 = down), straight out from
+ the target's centre: the link to the room just past that edge, or 0 if
+ there is no such room or the room does not link to it (a wall). 0 too if
+ the target is not in a room.
 */
 void v_OBSV(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(direction)
+	VM_PARAM_INTEGER(direction)
 
 	valid_agent(vm->targ);
-	// TODO: implement
-	vm->result.setInt(INT_MAX);
+	THROW_IFNOT(direction >= 0 && direction <= 3);
+	float cx = vm->targ->x + vm->targ->getWidth() / 2.0f;
+	float cy = vm->targ->y + vm->targ->getHeight() / 2.0f;
+	std::shared_ptr<Room> r = world.map->roomAt(cx, cy);
+	if (!r) {
+		vm->result.setInt(0);
+		return;
+	}
+
+	// a point just past the edge, straight out from the centre
+	float px = cx, py = cy;
+	switch (direction) {
+		case 0: px = r->x_left - 1.0f; break;
+		case 1: px = r->x_right + 1.0f; break;
+		case 2: py = r->top.pointAtX(cx).y - 1.0f; break;
+		case 3: py = r->bottom.pointAtX(cx).y + 1.0f; break;
+	}
+	std::shared_ptr<Room> next = world.map->roomAt(px, py);
+	if (!next) { // past a wrapping metaroom's side edge: its other end
+		MetaRoom* m = world.map->metaRoomAt((unsigned int)cx, (unsigned int)cy);
+		if (m && m->wraparound()) {
+			if (px < m->x())
+				next = world.map->roomAt(px + m->width(), py);
+			else if (px >= m->x() + m->width())
+				next = world.map->roomAt(px - m->width(), py);
+		}
+	}
+	if (!next || next == r || !world.map->hasDoor(r, next))
+		vm->result.setInt(0);
+	else
+		vm->result.setInt(world.map->getDoorPerm(r, next));
 }
 
 /**
@@ -512,6 +552,9 @@ void c_VELO(caosVM* vm) {
 	VM_PARAM_FLOAT(velx)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	vm->targ->velx = velx;
 	vm->targ->vely = vely;
 
@@ -529,6 +572,9 @@ void c_MVSF(caosVM* vm) {
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 
 	if (!vm->targ->tryMoveToPlaceAround(x, y))
 		throw Exception(fmt::format("MVSF failed to find a safe place around ({}, {})", x, y));
@@ -604,6 +650,8 @@ void v_MOVS(caosVM* vm) {
 			r = 4;
 	} else if (vm->targ->invehicle)
 		r = 3;
+	else if (vm->targ->movsheld) // (carried by a script: SETV MOVS 4)
+		r = 4;
 	else if (vm->targ->floatable()) // TODO: good?
 		r = 2;
 	else
@@ -616,7 +664,29 @@ void s_MOVS(caosVM* vm) {
 	THROW_IFNOT(newvalue.hasInt());
 	valid_agent(vm->targ);
 
-	// TODO: implement MOVS setting
+	// C2: a script sets MOVS 4 on a creature it carries and 0 when it lets
+	// go. The Puffer Fish (2 20 13) grabs a creature in the sea with MOVS 4
+	// and moves it up with its own body (MVTO, once a timer run, about every
+	// fifth tick); C2's creature stays where it is put. Here MOVS was not
+	// set at all, so between the fish's moves the creature fell, up to 130
+	// px, and was pulled up again: 621 px of falls in a 29-tick carry, let go
+	// 200 px under the fish (Caitlin, playtesting, 2026-12-11: "it
+	// technically does work, it's just really glitchy"). A held creature now neither
+	// walks, falls nor stands itself on a floor (SkeletalCreature), and MOVS
+	// reads 4, so a second fish leaves it alone. The other values (the hand,
+	// a vehicle, floating) are the engine's own states: setting them lets go.
+	if (engine.version <= 2) {
+		bool held = newvalue.getInt() == 4;
+		if (held && !vm->targ->movsheld) {
+			vm->targ->velx = 0; // (carried now: not still falling as it was)
+			vm->targ->vely = 0;
+		}
+		vm->targ->movsheld = held;
+		vm->targ->noteHolder(vm->owner.get(), held || vm->targ->frozen);
+		if (!held)
+			if (auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get()))
+				sc->scriptMoved(); // (its feet find their room afresh)
+	}
 }
 
 /**
@@ -630,6 +700,9 @@ void c_FLTO(caosVM* vm) {
 	VM_PARAM_FLOAT(x)
 
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	vm->targ->floatTo(x, y);
 }
 
@@ -690,17 +763,29 @@ void v_FLTY(caosVM* vm) {
  ledges (2026-11-12); with its top at the pad's centre, its feet went
  70 px into the floor at the pad by the stone arch (3001,1257: floor 1285;
  2026-11-13).
+ A creature a script holds (FRZN 1 or MOVS 4) is put with its feet at y
+ itself, in the air if that is where y is (C2's MCRT takes away its limits
+ until SLIM, the C2 CAOS guide says). The Flying Saucer (3 1 4) beams up the
+ norn it has frozen with MCRT to the norn's own POSX and POSY + 1 each tick
+ (feet there: about half its height higher a time) until it touches the
+ saucer. Stood back on its floor every time, it never rose, and the saucer
+ hung over it for good (Caitlin, playtesting, 2026-12-11).
 */
 void c_MCRT(caosVM* vm) {
 	VM_VERIFY_SIZE(2)
 	VM_PARAM_FLOAT(y)
 	VM_PARAM_FLOAT(x)
 	valid_agent(vm->targ);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(vm->targ.get()))
+		return;
 	auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get());
 	if (sc) {
 		std::shared_ptr<Room> r = world.map ? world.map->roomAt(x, y) : nullptr;
 		x -= vm->targ->getWidth() / 2.0f;
-		if (r)
+		if (sc->heldByScript())
+			y -= vm->targ->getHeight();
+		else if (r)
 			y = r->floorYatX(x + vm->targ->getWidth() / 2.0f) - vm->targ->getHeight() - 1;
 	}
 	float fx = vm->targ->x, fy = vm->targ->y;

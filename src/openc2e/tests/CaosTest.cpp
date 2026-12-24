@@ -4,30 +4,12 @@
 #include "openc2e/caosScript.h"
 #include "openc2e/caosVM.h"
 #include "openc2e/imageManager.h"
+#include "openc2e/tests/Openc2eTestHelper.h"
 
 #include <gtest/gtest-spi.h>
 #include <stdint.h>
 #include <gtest/gtest.h>
 
-class Openc2eTestHelper {
-  public:
-	static std::shared_ptr<creaturesImage> addBlnkSprite() {
-		shared_array<uint8_t> pureblack(2 * 41 * 18);
-		std::vector<Image> images(2);
-		for (size_t i = 0; i < images.size(); ++i) {
-			images[i].width = 41;
-			images[i].height = 18;
-			images[i].format = if_rgb565;
-			images[i].data = pureblack;
-		}
-
-		std::shared_ptr<creaturesImage> img(new creaturesImage("blnk"));
-		img->images = images;
-
-		world.gallery->addImage(img);
-		return img;
-	}
-};
 
 static void run_script(const std::string& dialect, const std::string& s) {
 	caosScript script(dialect, "");
@@ -105,6 +87,13 @@ TEST(caos, c2_flat_next_in_doif) {
 	run_script("c2", "setv va00 0 enum 2 1 999 doif 1 eq 1 addv va00 1 next endi dbg: asrt va00 eq 0 endm");
 	run_script("c2", "enum 2 1 1000 kill targ next endm");
 	world.gallery = std::make_unique<imageManager>();
+}
+
+// a variable where a command should be is a forgotten SETV (the Borg Probe)
+TEST(caos, c2_forgotten_setv) {
+	auto sprite = Openc2eTestHelper::addBlnkSprite();
+	run_script("c2", "new: simp blnk 1 0 0 0 setv velx 5 reps 2 velx -2 repe dbg: asrt velx eq -2 kill targ endm");
+	run_script("c2", "new: simp blnk 1 0 0 0 setv va00 1 doif va00 eq 1 velx 3 else velx 4 endi dbg: asrt velx eq 3 kill targ endm");
 }
 
 TEST(caos, barewords) {

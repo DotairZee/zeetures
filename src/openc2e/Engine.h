@@ -42,7 +42,6 @@ class Engine {
 	unsigned int lasttimestamp;
 
 	bool w_down, a_down, s_down, d_down;
-	std::map<std::string, std::string> wordlist_translations;
 
 	bool cmdline_enable_sound;
 	bool cmdline_norun;
@@ -62,13 +61,17 @@ class Engine {
 	void handleMouseMove(BackendEvent& event);
 	void handleMouseButton(BackendEvent& event);
 	void handleTextInput(BackendEvent& event);
-	void handleRawKeyDown(BackendEvent& event);
 	void handleRawKeyUp(BackendEvent& event);
 
 	class peFile* exefile;
 	void loadGameData();
 
   public:
+	// a letter typed (any language), as from the keyboard
+	void handleTypedLetter(char32_t letter);
+	bool ctrlShortcut(int key);
+	bool swallowSpace = false; // the Space key was a shortcut: its letter is not speech // (an Openc2eKeycode)
+	void handleRawKeyDown(BackendEvent& event);
 	std::map<std::string, caosValue> eame_variables; // non-serialised
 
 	std::shared_ptr<class NetBackend> net;
@@ -86,7 +89,10 @@ class Engine {
 	std::shared_ptr<class RenderTarget> zoomtarget;
 
 	std::vector<std::string> wordlist;
+	std::map<std::string, std::string> wordlist_translations; // the game's English word -> the one in use (WordLists)
 	std::string translateWordlistWord(const std::string& s);
+	// the game's own word list in a language its program holds (en de fr it nl es; UTF-8)
+	std::vector<std::string> gameWordList(const std::string& lang);
 	class peFile* getExeFile() {
 		return exefile;
 	}
@@ -99,7 +105,7 @@ class Engine {
 	bool done;
 	bool dorendering, fastticks, refreshdisplay;
 	// game speed (owner, 2026-11-13: fast forward up to 10x; 2026-11-14:
-	// on the toolbar, in steps of 0.5 or typed, 0.5 to 10): world ticks run
+	// on the toolbar; 2026-12-18: a list of 1x to 10x, whole steps): world ticks run
 	// this many times as often; 1 is the game's own pace
 	float speed = 1.0f;
 	float measuredSpeed = 1.0f; // the pace the world actually reached lately (a busy world may not keep up)

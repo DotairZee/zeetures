@@ -18,9 +18,12 @@
  */
 
 #include "imageManager.h"
+#include "common/devenv.h"
 
+#include "creatures/BreedSlots.h"
 #include "madeart/MadeArt.h"
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <tuple>
 
@@ -172,6 +175,14 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 	if (name.empty())
 		return std::shared_ptr<creaturesImage>(); // empty sprites definitely don't exist
 
+	// breed files changed (a breed installed, removed or moved): body-part
+	// pictures are read again, so a creature hatched in a slot another
+	// breed left wears the new breed's, not the old one a living creature
+	// still holds (those keep theirs)
+	if (breedFilesChangedSince(breedFilesSeen))
+		for (auto it = images.begin(); it != images.end();)
+			it = isBreedFileStem(it->first) ? images.erase(it) : std::next(it);
+
 	// step one: see if the image is already in the gallery
 	std::map<std::string, std::weak_ptr<creaturesImage> >::iterator i = images.find(name);
 	if (i != images.end() && i->second.lock()) {
@@ -189,8 +200,20 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 		// wfal, the waterfall without its rock) comes before the game's
 		if (MadeArt::replacesGame(name))
 			img = MadeArt::make(name);
-		if (!img)
+		if (!img) {
 			img = tryOpenImage(name + ".png");
+			// a PNG with fewer pictures than the game's own sprite of that
+			// name cannot stand in for it: the scripts ask for pictures it
+			// lacks, and C2 shows the last one there is for each. A one-
+			// picture eggs.png in a player's Images folder made every
+			// Hatchery egg that one big picture (GitHub issue #1)
+			if (img) {
+				if (auto game = tryOpenImage(name + ".s16"); game && game->numframes() > img->numframes()) {
+					fmt::print(stderr, "warning: {}.png has {} picture(s), fewer than the game's {}.s16 ({}); using {}.s16\n", name, img->numframes(), name, game->numframes(), name);
+					img = game;
+				}
+			}
+		}
 		if (!img)
 			img = tryOpenImage(name + ".s16");
 		// Zeetures: a picture made from the game's own (madeart/), when the
@@ -220,6 +243,16 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 		throw Exception("Don't know how to load sprites for current engine type");
 	}
 
+	// developer aid (performance, 2026-12-12): with OPENC2E_WATCH_IMAGE_LOADS,
+	// each name loaded (or looked for and missing) more than once is printed
+	// at its 2nd, 10th, 100th and 1000th time: a picture nobody keeps is
+	// read from disk again each time it is asked for
+	if (static const bool watch = devenv("OPENC2E_WATCH_IMAGE_LOADS") != nullptr; watch) {
+		static std::map<std::string, int> loads;
+		int n = ++loads[name];
+		if (n == 2 || n == 10 || n == 100 || n == 1000)
+			fmt::print("* IMAGE LOADS {} {} times{}\n", name, n, img ? "" : " (missing)");
+	}
 	if (img) {
 		images[name] = img;
 	} else {
@@ -304,15 +337,28 @@ std::shared_ptr<creaturesImage> imageManager::stipple(const std::shared_ptr<crea
 }
 
 std::shared_ptr<creaturesImage> imageManager::scaled(const std::shared_ptr<creaturesImage>& oldimage, float k) {
-	static std::map<std::pair<std::string, int>, std::weak_ptr<creaturesImage>> cache;
-	auto key = std::make_pair(oldimage->getName(), (int)std::lround(k * 1000));
-	if (auto hit = cache[key].lock())
-		return hit;
+	// keyed by the source image itself, checked against a weak reference
+	// (as muted below): keyed by name, a breed put in a slot another breed
+	// left was drawn scaled from the old breed's picture while a creature
+	// still held that, and one creature's recoloured land legs ("-landlegs",
+	// made for each creature) were given to the next
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::pair<const creaturesImage*, int>, Entry> cache;
+	auto key = std::make_pair(oldimage.get(), (int)std::lround(k * 1000));
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	// (entries whose pictures are gone, dropped now and then)
+	if (cache.size() > 4096)
+		for (auto it = cache.begin(); it != cache.end();)
+			it = it->second.result.expired() ? cache.erase(it) : std::next(it);
 	auto img = std::make_shared<creaturesImage>(oldimage->getName());
 	img->images.resize(oldimage->images.size());
 	for (size_t i = 0; i < img->images.size(); ++i)
 		img->images[i] = ImageUtils::Scale(oldimage->images[i], k);
-	cache[key] = img;
+	cache[key] = Entry{oldimage, img};
 	return img;
 }
 
@@ -331,6 +377,101 @@ std::shared_ptr<creaturesImage> imageManager::muted(const std::shared_ptr<creatu
 	img->images.resize(oldimage->images.size());
 	for (size_t i = 0; i < img->images.size(); ++i)
 		img->images[i] = ImageUtils::Mute(oldimage->images[i], grey, lift);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::tinged(const std::shared_ptr<creaturesImage>& oldimage, int r, int g, int b, float amount) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, int, int>, Entry> cache;
+	auto key = std::make_tuple(oldimage.get(), (r << 16) | (g << 8) | b, (int)std::lround(amount * 1000));
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Tinge(oldimage->images[i], r, g, b, amount);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::pigmented(const std::shared_ptr<creaturesImage>& oldimage, int r, int g, int b, int turn, int swap) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, int, int, int, int, int>, Entry> cache;
+	auto key = std::make_tuple(oldimage.get(), r, g, b, turn, swap);
+	if (auto it = cache.find(key); it != cache.end() && it->second.source.lock() == oldimage)
+		if (auto hit = it->second.result.lock())
+			return hit;
+	// (every family has tints of its own: those no longer drawn forgotten)
+	if (cache.size() >= 4096)
+		for (auto it = cache.begin(); it != cache.end();)
+			it = it->second.result.expired() ? cache.erase(it) : std::next(it);
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Pigment(oldimage->images[i], r, g, b, turn, swap);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::rosetted(const std::shared_ptr<creaturesImage>& oldimage, float opacity, uint32_t seed) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, uint32_t, int>, Entry> cache;
+	auto key = std::make_tuple(oldimage.get(), seed, (int)std::lround(opacity * 1000));
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Rosettes(oldimage->images[i], opacity, seed); // (the same print in every frame)
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::monochrome(const std::shared_ptr<creaturesImage>& oldimage, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, int, int>, Entry> cache;
+	const int look = ((int)std::lround(value * 100) << 10) | ((int)std::lround(belly * 100) << 2) | (keepSkin ? 2 : 0) | (keepEyes ? 1 : 0);
+	auto key = std::make_tuple(oldimage.get(), (r << 16) | (g << 8) | b, look);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	double sum = 0, n = 0;
+	for (auto& im : oldimage->images)
+		ImageUtils::AddMidLuminance(im, sum, n);
+	const float mean = n > 0 ? (float)(sum / n) : 128.0f;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Monochrome(oldimage->images[i], r, g, b, value, belly, keepSkin, keepEyes, mean);
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::lichtenberg(const std::shared_ptr<creaturesImage>& oldimage, uint32_t seed, Color core, Color edge) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, uint32_t, uint64_t>, Entry> cache;
+	const uint64_t colours = ((uint64_t)core.r << 40) | ((uint64_t)core.g << 32) | ((uint64_t)core.b << 24) | ((uint64_t)edge.r << 16) | ((uint64_t)edge.g << 8) | edge.b;
+	auto key = std::make_tuple(oldimage.get(), seed, colours);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	img->images.resize(oldimage->images.size());
+	for (size_t i = 0; i < img->images.size(); ++i)
+		img->images[i] = ImageUtils::Lichtenberg(oldimage->images[i], seed, core.r, core.g, core.b, edge.r, edge.g, edge.b);
 	cache[key] = Entry{oldimage, img};
 	return img;
 }

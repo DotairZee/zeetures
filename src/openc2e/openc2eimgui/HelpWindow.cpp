@@ -14,6 +14,9 @@
 // Player-visible: British spelling.
 
 #include "HelpWindow.h"
+#include "creatures/Experiments.h"
+#include "Engine.h"
+#include "ImGuiUtils.h"
 
 #include "EmbeddedFiles.h"
 #include "common/Ascii.h"
@@ -45,9 +48,17 @@ struct Topic {
 	std::string group;
 	std::vector<Line> lines;
 	std::string plain; // its whole text, lower case, for the search
+	// "@hidden-until cryolab" under its title: not shown (in the list, the
+	// search, links, or the arrows) until the Cryolab is unlocked in the
+	// world open (Experiments.h)
+	std::string hiddenUntil;
 };
 
 std::vector<Topic> s_topics;
+
+bool hidden(const Topic& t) {
+	return t.hiddenUntil == "cryolab" && !(engine.version == 2 && Experiments::unlocked());
+}
 
 int findTopic(const std::string& title) {
 	for (size_t i = 0; i < s_topics.size(); i++)
@@ -111,6 +122,8 @@ void load() {
 			line.pop_back();
 		if (line.rfind("## ", 0) == 0) {
 			s_topics.push_back({line.substr(3), group, {}, {}});
+		} else if (line.rfind("@hidden-until ", 0) == 0 && !s_topics.empty()) {
+			s_topics.back().hiddenUntil = line.substr(14);
 		} else if (line.rfind("# ", 0) == 0)
 			group = line.substr(2);
 		else if (!line.empty() && !s_topics.empty())
@@ -146,7 +159,7 @@ int s_in_list = 0; // the topic the list was last scrolled to
 char s_search[64] = "";
 
 void goTo(int topic) {
-	if (topic < 0 || topic >= (int)s_topics.size() || topic == s_topic)
+	if (topic < 0 || topic >= (int)s_topics.size() || topic == s_topic || hidden(s_topics[topic]))
 		return;
 	s_back.push_back(s_topic);
 	s_topic = topic;
@@ -328,28 +341,32 @@ void OpenHelpHere() {
 		OpenHelpTopic(topic);
 }
 
+void OpenHelpForTest(const std::string& test) {
+	std::string t = test;
+	s_search[0] = 0;
+	if (size_t bar = t.find('|'); bar != std::string::npos) {
+		snprintf(s_search, sizeof(s_search), "%s", t.substr(bar + 1).c_str());
+		t = t.substr(0, bar);
+	}
+	OpenHelpTopic(t);
+}
+
 void DrawHelpWindow() {
 	// developer aid: OPENC2E_TEST_HELP="Topic" or "Topic|search words" opens
 	// it there, for snapshots
 	static bool tested = false;
 	if (const char* test = devenv("OPENC2E_TEST_HELP"); test && !tested) {
 		tested = true;
-		std::string t = test;
-		if (size_t bar = t.find('|'); bar != std::string::npos) {
-			snprintf(s_search, sizeof(s_search), "%s", t.substr(bar + 1).c_str());
-			t = t.substr(0, bar);
-		}
-		OpenHelpTopic(t);
+		OpenHelpForTest(test);
 	}
-	// F1 (handled here, where the keys reach ImGui even while typing in a box)
-	if (ImGui::IsKeyPressed(ImGuiKey_F1, false))
-		OpenHelpHere();
+	// (F1, or the key chosen for Help, is a shortcut: C2ToolBar.cpp, which
+	// lets the function keys through even while a box is typed in)
 	if (!s_open)
 		return;
 	load();
 	const ImVec2 screen = ImGui::GetMainViewport()->WorkSize;
 	ImGui::SetNextWindowSize(ImVec2(std::min(900.0f, screen.x * 0.94f), std::min(600.0f, screen.y * 0.8f)), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowPos(ImVec2(screen.x * 0.5f, screen.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->WorkPos + ImVec2(screen.x * 0.5f, screen.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 	ImGui::SetNextWindowSizeConstraints(ImVec2(520, 260), ImVec2(FLT_MAX, FLT_MAX));
 	if (s_focus) {
 		ImGui::SetNextWindowFocus();
@@ -366,6 +383,8 @@ void DrawHelpWindow() {
 	}
 	const std::vector<std::string> words = searchWords();
 	auto matches = [&](const Topic& t) {
+		if (hidden(t))
+			return false;
 		for (auto& w : words)
 			if (t.plain.find(w) == std::string::npos)
 				return false;
@@ -382,7 +401,7 @@ void DrawHelpWindow() {
 		s_search[0] = 0;
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Clear the search");
+		ImGuiUtils::SetTooltip("Clear the search");
 	ImGui::BeginChild("list", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	std::string group;
 	int shown = 0, first = -1;
@@ -438,20 +457,26 @@ void DrawHelpWindow() {
 	}
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("The topic before");
+		ImGuiUtils::SetTooltip("The topic before");
 	ImGui::SameLine();
-	ImGui::BeginDisabled(s_topic == 0);
+	// (stepping over topics not shown yet)
+	int above = s_topic - 1, below = s_topic + 1;
+	while (above >= 0 && hidden(s_topics[above]))
+		above--;
+	while (below < (int)s_topics.size() && hidden(s_topics[below]))
+		below++;
+	ImGui::BeginDisabled(above < 0);
 	if (ImGui::ArrowButton("##previous", ImGuiDir_Left))
-		goTo(s_topic - 1);
+		goTo(above);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("The topic above this in the list");
+		ImGuiUtils::SetTooltip("The topic above this in the list");
 	ImGui::EndDisabled();
 	ImGui::SameLine(0, 2);
-	ImGui::BeginDisabled(s_topic + 1 >= (int)s_topics.size());
+	ImGui::BeginDisabled(below >= (int)s_topics.size());
 	if (ImGui::ArrowButton("##next", ImGuiDir_Right))
-		goTo(s_topic + 1);
+		goTo(below);
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("The topic below this in the list");
+		ImGuiUtils::SetTooltip("The topic below this in the list");
 	ImGui::EndDisabled();
 	ImGui::BeginChild("text", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	if (s_to_top) {

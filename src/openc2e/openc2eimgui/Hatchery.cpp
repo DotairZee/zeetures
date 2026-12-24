@@ -1,4 +1,5 @@
 #include "Hatchery.h"
+#include "creatures/Achievements.h"
 #include "common/devenv.h"
 
 /*
@@ -23,6 +24,8 @@
 
 
 #include "Breeds.h"
+#include "FlightMenu.h"
+#include "creatures/Flight.h"
 #include "creatures/CreatureSpeech.h"
 #include "Agent.h"
 #include "C2Kits.h"
@@ -217,7 +220,7 @@ static void ImportGenome(const std::string& path) {
 			d = std::move(g);
 	}
 	if (d.size() < 8 || std::memcmp(d.data(), "dna2", 4) != 0) {
-		s_import_message = fmt::format("{} is not a Creatures 2 genome, egg or exported creature.", name);
+		s_import_message = fmt::format("{} is not a Creatures 2 genome, egg, or exported creature.", name);
 		return;
 	}
 	C2EggInfo egg;
@@ -363,6 +366,8 @@ static void TakeC2Egg(size_t index, bool incubator) {
 	std::string err;
 	if (incubator) {
 		if (PutC2EggInIncubator(genomes, gender, egg.frame, token, err)) {
+			if (egg.imported || (egg.species >= 0 && FindBreed(egg.species, egg.slot) && FindBreed(egg.species, egg.slot)->imported))
+				Achievements::note("new_blood");
 			egg.taken = true;
 			egg.placed = NowSeconds();
 			NotePlaced(egg.label, egg.placed);
@@ -372,11 +377,14 @@ static void TakeC2Egg(size_t index, bool incubator) {
 		fmt::print("* Hatchery: incubator: {}\n", err);
 	}
 	std::string why = err;
+	bool importedBreed = egg.imported || (egg.species >= 0 && FindBreed(egg.species, egg.slot) && FindBreed(egg.species, egg.slot)->imported);
 	if (!LayC2Egg(genomes, gender, egg.frame, token, err)) {
 		fmt::print("Couldn't hatch egg {}: {}\n", egg.breed, err);
 		s_status = fmt::format("Couldn't place the {} egg: {}", egg.breed, err);
 		return;
 	}
+	if (importedBreed)
+		Achievements::note("new_blood");
 	egg.taken = true;
 	egg.placed = NowSeconds();
 	NotePlaced(egg.label, egg.placed);
@@ -400,7 +408,7 @@ static void LoadC2Eggs() {
 	s_c2eggs.clear();
 	std::vector<const BreedInfo*> breeds;
 	for (auto& b : KnownBreeds())
-		if (b.parts.count('a') && b.parts.count('b')) // a head and a body
+		if (b.parts.count('a') && b.parts.count('b') && !b.disabled) // a head and a body
 			breeds.push_back(&b);
 	std::stable_sort(breeds.begin(), breeds.end(), [&](const BreedInfo* l, const BreedInfo* r) {
 		return l->group() != r->group() ? l->group() < r->group() : l->species != r->species ? l->species < r->species : l->slot < r->slot;
@@ -988,7 +996,8 @@ static float DrawShelves(float NW, float NH) {
 		}
 		if (hovered >= 0 && !st.pressed) {
 			const C2EggInfo& egg = s_c2eggs[items[hovered]];
-			ImGui::SetTooltip("%s\n%s", egg.label.c_str(),
+			const int flies = BreedFlightBadge(egg.species, egg.slot);
+			ImGuiUtils::SetTooltip("%s\n%s%s", egg.label.c_str(), flies ? fmt::format("Flight: {}\n", Flight::styleName(flies)).c_str() : "",
 				egg.taken ? "In the world now." : "Click to choose it; double-click to place it in the world.");
 		}
 
@@ -1017,6 +1026,10 @@ static float DrawShelves(float NW, float NH) {
 					DrawTexture(*e, ImVec2(cx - e->width / 2, ny + s_nest_rim - e->height + 20 - (sel ? 6 : 0)));
 			if (front)
 				DrawTexture(*front, ImVec2(cx - front->width / 2, ny));
+			// how its breed flies, if it is set to: on the front of the nest,
+			// clear of the egg (owner, 2026-12-23: "18, on the nest")
+			if (!egg.taken)
+				DrawFlightBadge(dl, ImVec2(cx, ny + s_nest_rim + 13), 9, BreedFlightBadge(egg.species, egg.slot));
 			DrawLabel(dl, egg.breed, sel, cx, SY + 28);
 		}
 		// where the shelf goes on out of sight, its end fades into the wall
@@ -1123,6 +1136,7 @@ static void DrawCard(float CW, float NH) {
 		ImVec2 sz(e->width * sc, e->height * sc);
 		ImVec2 at(mid - std::floor(sz.x / 2), p0.y + 14 + std::floor((110 - sz.y) / 2));
 		dl->AddImage(e->as<ImTextureID>(), at, at + sz);
+		DrawFlightBadge(dl, at + ImVec2(sz.x - 2, sz.y - 14), 17, BreedFlightBadge(egg.species, egg.slot));
 	}
 	ImGui::SetCursorPos(ImVec2(16, 134));
 	if (ImFont* f = NurseryFont(17)) {
@@ -1142,6 +1156,10 @@ static void DrawCard(float CW, float NH) {
 	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kGold), "%s", sub.c_str());
 	ImGui::Dummy(ImVec2(1, 6));
 	CardRow("Sex", egg.gender == 1 ? "male" : egg.gender == 2 ? "female" : egg.sexes == 1 ? "male (its breed has only male pictures)" : egg.sexes == 2 ? "female (its breed has only female pictures)" : "unknown until it hatches", CW);
+	if (b) {
+		ImGui::SetCursorPosX(16);
+		BreedFlightSetting(b->species, b->slot, egg.breed, CW - 90);
+	}
 	std::string genome;
 	if (egg.imported)
 		genome = egg.file.filename().string();
@@ -1192,14 +1210,14 @@ static void DrawCard(float CW, float NH) {
 		TakeC2Egg(s_selected, false);
 	ImGui::PopStyleColor();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("Lay it by the incubator. It hatches where it lies after a while, or at once if put in the incubator.");
+		ImGuiUtils::SetTooltip("Lay it by the incubator. It hatches where it lies after a while, or at once if put in the incubator.");
 	ImGui::SetCursorPos(ImVec2(16, NH - 48));
 	ImGui::PushStyleColor(ImGuiCol_Button, kTab);
 	if (ImGui::Button("Put in the incubator", ImVec2(CW - 32, 28)))
 		TakeC2Egg(s_selected, true);
 	ImGui::PopStyleColor();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("It hatches at once.");
+		ImGuiUtils::SetTooltip("It hatches at once.");
 	ImGui::EndDisabled();
 }
 
@@ -1297,14 +1315,14 @@ static void DrawNursery() {
 		}
 		ImGui::EndDisabled();
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGui::SetTooltip("Each click goes to the next creature's egg in the world that has not hatched\n(laid or taken from here; not the world's own grendel and ettin eggs).");
+			ImGuiUtils::SetTooltip("Each click goes to the next creature's egg in the world that has not hatched\n(laid or taken from here; not the world's own grendel and ettin eggs).");
 		ImGui::SameLine();
 		if (ImGui::Button(import)) {
-			static const SDL_DialogFileFilter filters[] = {{"Creatures 2 genomes, eggs and exported creatures", "gen;egg;exp"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, nullptr, filters, 2, nullptr, true);
+			static const SDL_DialogFileFilter filters[] = {{"Creatures 2 genomes, eggs, and exported creatures", "gen;egg;exp"}, {"All files", "*"}};
+			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg) or an exported creature (.exp) anywhere on disk.");
+			ImGuiUtils::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg), or an exported creature (.exp) anywhere on disk.");
 	}
 	ImGui::Dummy(ImVec2(1, 2));
 
@@ -1387,31 +1405,27 @@ static void DrawNursery() {
 		ImGui::Dummy(ImVec2(1, 2));
 		ImGui::AlignTextToFramePadding();
 		ImGui::Text("Creatures in the world: %d", norns);
-		// whether the world's creatures can breed at all (owner, 2026-11-14:
-		// on the same line, left of the limit); each creature's own setting in
-		// the Breeder's Kit overrides this
-		ImGui::SameLine(0, 24);
-		ImGui::Checkbox("All creatures fertile", &world.allFertile);
-		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Unticked, no creature conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.");
-		ImGui::SameLine(0, 24);
-		if (ImGui::Checkbox("Limit the number of creatures", &on))
-			setPopulationLimit(on ? std::max(norns, 16) : 0);
-		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Counts every creature: norns, grendels and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
+		// (the limit and fertility are set in Preferences > World now: owner,
+		// 2026-11-23; shown here)
 		if (on) {
-			ImGui::SameLine();
-			ImGui::TextUnformatted("at most");
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(110);
-			int v = limit;
-			if (ImGui::InputInt("##poplimit", &v, 1, 10))
-				setPopulationLimit(std::clamp(v, 2, 999));
+			ImGui::SameLine(0, 12);
+			ImGui::TextDisabled("(at most %d)", limit);
 			if (norns >= limit) {
 				ImGui::SameLine(0, 12);
 				ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kGold), "At the limit");
 			}
 		}
+		if (world.anyKindInfertile()) {
+			static const char* plural[] = {"norns", "grendels", "ettins"};
+			std::string off;
+			for (int k = 0; k < 3; k++)
+				if (!world.fertileKinds[k])
+					off += (off.empty() ? "" : ", ") + std::string(plural[k]);
+			ImGui::SameLine(0, 12);
+			ImGui::TextDisabled("%s", world.anyKindInfertile() && !world.fertileKinds[0] && !world.fertileKinds[1] && !world.fertileKinds[2] ? "Breeding off" : ("Breeding off for " + off).c_str());
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Set in File > Preferences > World");
 	}
 
 }
@@ -1452,6 +1466,12 @@ static void TestLineup() {
 	if (pauseAt >= 0 && (int)world.tickcount >= pauseAt) {
 		world.paused = true;
 		pauseAt = -2;
+		// OPENC2E_LINEUP_POSE="pose": each stands in that pose (a C2 pose
+		// string: direction, then the parts), e.g. side on, mid-stride
+		if (const char* pose = devenv("OPENC2E_LINEUP_POSE"))
+			for (auto& a : world.agents)
+				if (auto* sc = a ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+					sc->setPose(pose);
 		std::string where;
 		for (auto& a : world.agents)
 			if (a && a->family == 4)
@@ -1493,8 +1513,9 @@ static void TestLineup() {
 	auto [mum, dad] = WriteEggGenomes({genome}, token);
 	// a clear stretch of floor: plain objects there (bushes, toys) are
 	// removed (a test copy of the world only); scenery pieces (2 3, such as
-	// our rock overlays) stay
-	std::string script = fmt::format("enum 2 0 0 doif gnus ne 3 doif posx gt {} doif posx lt {} doif posy gt {} doif posy lt {} kill targ endi endi endi endi endi next\n",
+	// our rock overlays) stay; OPENC2E_LINEUP_KEEP leaves everything (to see
+	// creatures beside an object)
+	std::string script = devenv("OPENC2E_LINEUP_KEEP") ? std::string() : fmt::format("enum 2 0 0 doif gnus ne 3 doif posx gt {} doif posx lt {} doif posy gt {} doif posy lt {} kill targ endi endi endi endi endi next\n",
 		x0 - 120, x0 + (last - first) * gap + 200, y0 - 200, y0 + 300);
 	for (int st = first; st <= last; st++)
 		script += fmt::format("new: gene tokn {} tokn {} var9 new: crea var9 {} mvto {} {} ages {}\n", mum, dad, sex == "female" ? 2 : 1, x0 + (st - first) * gap, y0, st);
@@ -1521,7 +1542,9 @@ static void TestLineup() {
 				}
 			}
 		a->velx = a->vely = 0;
-		where += fmt::format(" {:.0f},{:.0f}+{}x{}", a->x, a->y, a->getWidth(), a->getHeight());
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()); sc && devenv("OPENC2E_REPORT_GAITS"))
+			sc->reportGaits(); // (every walk of its genome, worked out: SkeletalCreature::reportGaits)
+		where += fmt::format(" {:.0f},{:.0f}+{}x{} (unid {})", a->x, a->y, a->getWidth(), a->getHeight(), a->getUNID());
 	}
 	if (const char* shot = devenv("OPENC2E_LINEUP_SHOT")) {
 		int sx, sy;
@@ -1531,7 +1554,8 @@ static void TestLineup() {
 		}
 	}
 	fmt::print("* Lineup: {} ({}) at stages {}-{}{}; creatures at{}\n", BreedLabel(*found), sex, first, last, err.empty() ? "" : ": " + err, where);
-	pauseAt = (int)world.tickcount; // at once: posed, nothing to settle
+	// (OPENC2E_LINEUP_FREE: not paused, so they go about their lives)
+	pauseAt = devenv("OPENC2E_LINEUP_FREE") ? -2 : (int)world.tickcount; // at once: posed, nothing to settle
 }
 
 void LoadHatchery() {
@@ -1573,6 +1597,15 @@ void SetHatcheryOpen(bool value) {
 		s_hatchery_minimized = false; // opened again from the toolbar: shown
 }
 
+// the toolbar's button: closes it when open and showing (owner, 2026-11-24)
+bool IsHatcheryOpen() {
+	return s_hatchery_open;
+}
+
+void ToggleHatchery() {
+	SetHatcheryOpen(!(s_hatchery_open && !s_hatchery_minimized));
+}
+
 // C2: minimized to a chip on the status bar, like the kits (owner, 2026-11-11)
 void DrawHatcheryChip() {
 	if (engine.version != 2 || !s_hatchery_open || !s_hatchery_minimized)
@@ -1599,6 +1632,8 @@ void DrawHatchery() {
 		ImGui::SetNextWindowFocus();
 		s_hatchery_focus = false;
 	}
+	if (s_hatchery_open && !s_hatchery_minimized)
+		ImGuiUtils::KeepRightEdge("Hatchery");
 	if (s_hatchery_open && !s_hatchery_minimized && ImGui::Begin("Hatchery", &s_hatchery_open,
 								   ImGuiWindowFlags_NoScrollbar |
 								   ImGuiWindowFlags_NoScrollWithMouse |
@@ -1640,9 +1675,24 @@ void DrawHatchery() {
 			/* gender marker animation */
 			// TODO
 		} else if (engine.version == 2) {
-			DrawNursery();
+			// the eggs, and every breed you have (the Breeder's Kit's Breeds
+			// page until 2026-12-01: the owner's kit audit)
+			if (ImGui::BeginTabBar("hatchery")) {
+				if (KitTab("Eggs")) {
+					DrawNursery();
+					ImGui::EndTabItem();
+				}
+				if (KitTab("Breeds")) {
+					BreedsPage();
+					ImGui::EndTabItem();
+				}
+				ImGui::EndTabBar();
+			}
 		}
 
+		// (developer aid: OPENC2E_PRINT_KIT_RECT, as the kits do)
+		if (devenv("OPENC2E_PRINT_KIT_RECT"))
+			fmt::print("* KITRECT hatchery {:.0f} {:.0f} {:.0f} {:.0f}\n", ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, ImGui::GetWindowSize().x, ImGui::GetWindowSize().y);
 		ImGui::End();
 	}
 }

@@ -1,8 +1,13 @@
 #include "AgentInjector.h"
 #include "common/devenv.h"
 #include "Agent.h"
+#include "creatures/CreatureAgent.h"
+#include "Camera.h"
+#include "PointerAgent.h"
+#include <cmath>
 #include <ctime>
 #include <map>
+#include <regex>
 #include <set>
 #include "creatures/CreatureSpeech.h"
 
@@ -10,6 +15,10 @@
 #include "C2KitsInternal.h"
 #include "CobManager.h"
 #include "PathResolver.h"
+#include "Scriptorium.h"
+#include "caosScript.h"
+#include "Map.h"
+#include "Room.h"
 #include "common/Ascii.h"
 #include "Engine.h"
 #include "ImGuiUtils.h"
@@ -81,7 +90,7 @@ static std::string installObjectFile(const std::string& name, const std::vector<
 	} else if (ext == ".wav" || ext == ".mng") {
 		dir = getUserDataDir() / "Sounds";
 	} else {
-		return fmt::format("{}: left out (not an object, sprite or sound)", name);
+		return fmt::format("{}: left out (not an object, sprite, or sound)", name);
 	}
 	std::error_code ec;
 	fs::create_directories(dir, ec);
@@ -156,7 +165,8 @@ static void hideListed() {
 	auto hidden = CobManager::readNameList(getUserDataDir() / "Additions" / "hidden-cobs.txt"); // (or the built-in one: Additions.h)
 	auto& objs = s_object_injector.objects;
 	objs.erase(std::remove_if(objs.begin(), objs.end(), [&](auto& o) {
-		return std::find(hidden.begin(), hidden.end(), o.name) != hidden.end();
+		// (and ones Zeetures has its own version of: CobManager.h)
+		return std::find(hidden.begin(), hidden.end(), o.name) != hidden.end() || CobManager::isReplaced(o.name);
 	}),
 		objs.end());
 	if (s_object_selected_index >= objs.size())
@@ -181,18 +191,332 @@ static std::string todayText() {
 // neither in it nor installed, such as an old COB whose sprites came as
 // separate files) says so instead of stopping the game (owner's COBs,
 // 2026-11-20: six of them closed it)
+// "Into the hand" (owner, 2026-12-03): objects added from the injector
+// usually put themselves by the incubator, where C2's objects without a
+// place of their own go (the cheese, the freeze gun, the flying saucer...);
+// with this on, the hand picks the new object up instead, as a right-click
+// would (its pickup event). One that puts itself somewhere of its own (the
+// Stone of Knowledge, the Anteater, the wasps' nests: far from the
+// incubator) stays there. Kept in settings.txt ("injector-into-hand").
+static bool s_into_hand = false;
+
+// "Remove one..." (Caitlin, playtesting, 2026-12-13: C1's add-ons came with
+// removers of their own, and one water fountain could not be taken out
+// without the rest; owner, having seen the hand's pick mode: "yes, build
+// it"): the hand picks an object, as the Ecology Kit's "Choose an object"
+// does, and the one clicked goes, if it was added from the injector (or made
+// by one that was). A click on anything else says so and keeps picking; a
+// right click, Esc, or the button again stops.
+static bool s_removing = false;
+static std::string kindWord(int category, bool plural); // (below)
+
+static bool removable(Agent* a) {
+	return a && !a->isDying() && (a->family == 2 || a->family == 3) && !a->injectedFrom.empty() && a != world.hand();
+}
+
+static void removeOne(Agent* a) {
+	if (!removable(a))
+		return;
+	std::string from = a->injectedFrom;
+	fmt::print("* Remove one: {} {} {} ({}) at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, from, a->x, a->y);
+	a->kill();
+	int left = 0;
+	for (auto& b : world.agents)
+		if (b && !b->isDying() && b->injectedFrom == from)
+			left++;
+	s_list_message = left ? fmt::format("One {} object removed; {} left in the world.", from, left)
+						  : fmt::format("The last {} object removed.", from);
+}
+
+static void armRemoveOne() {
+	s_removing = true;
+	PointerAgent::pickNext = [](Agent* a) {
+		if (!a) { // (a right click)
+			s_removing = false;
+			return;
+		}
+		if (removable(a)) {
+			s_removing = false;
+			removeOne(a);
+			return;
+		}
+		s_list_message = "That was not added from the Agent Injector, so it stays. Click one that was, or right-click to stop.";
+		armRemoveOne();
+	};
+}
+
+static void stopRemoveOne() {
+	s_removing = false;
+	PointerAgent::pickNext = nullptr;
+}
+
+// while picking: the object under the pointer outlined, with its name and
+// whether a click removes it, beside the pointer
+static void removeOneOverlay() {
+	if (!s_removing)
+		return;
+	if (!PointerAgent::pickNext) { // (something else took the hand's pick)
+		s_removing = false;
+		return;
+	}
+	if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+		stopRemoveOne();
+		return;
+	}
+	auto* hand = world.hand();
+	if (!hand || ImGui::GetIO().WantCaptureMouse)
+		return;
+	int px = hand->pointerX(), py = hand->pointerY();
+	Agent* under = world.agentAt(px, py, true);
+	if (!under || under == hand || dynamic_cast<CreatureAgent*>(under))
+		return;
+	const bool ok = removable(under);
+	ImVec2 m = ImGui::GetMousePos();
+	float sc = engine.zoom / std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
+	ImVec2 a0(m.x + (under->x - px) * sc, m.y + (under->y - py) * sc);
+	ImVec2 a1(a0.x + under->getWidth() * sc, a0.y + under->getHeight() * sc);
+	ImDrawList* fg = ImGui::GetForegroundDrawList();
+	fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), IM_COL32(0, 0, 0, 160), 4, 0, 4);
+	fg->AddRect(a0 - ImVec2(3, 3), a1 + ImVec2(3, 3), ok ? IM_COL32(255, 120, 100, 255) : IM_COL32(150, 150, 150, 255), 4, 0, 2);
+	ImGui::BeginTooltip();
+	ImGui::TextUnformatted(ok ? fmt::format("{} ({})", under->injectedFrom, kindWord(under->category, false)).c_str() : kindWord(under->category, false).c_str());
+	ImGui::TextDisabled(ok ? "Click to remove it" : "Not added from the injector");
+	ImGui::EndTooltip();
+}
+
+// "Into the hand" brings what was added to where the player is looking
+// (Caitlin, playtesting, 2026-12-13: the launchers, the penguin, the Pop
+// Rocket and the UFO Lander went to spots of their own, and the view jumped
+// there; owner: "1: a"). Some packs make their objects a tick or two after
+// they are added (the Halloween pack's helpers), so what is new is watched
+// for a moment, then:
+// - the first the hand can carry goes into the hand, wherever it was put;
+// - one that cannot be carried is set down in view, unless it needs its
+//   place: it hangs (no physics: a wasps' nest, the cage swing), is in
+//   water (the penguin), is one of several made together (a swing and its
+//   chain), or its own scripts move it to set spots;
+// - a pack that spreads many objects about (plants, grass) is left as it is.
+// The view stays put, unless nothing came into view: then it goes to the
+// first new object, as without "Into the hand".
+struct IntoHandWatch {
+	bool active = false;
+	std::string name;
+	std::set<std::weak_ptr<Agent>, std::owner_less<std::weak_ptr<Agent>>> before;
+	uint32_t until = 0; // the world tick it ends at
+	bool intoHand = false; // (without it, the view just goes to the first new object)
+	int camx = 0, camy = 0; // the view when it was added
+};
+static IntoHandWatch s_watch;
+
+// its own scripts move it to a set spot ("mvto 2971 1798")
+static bool movesItselfToSetSpots(Agent* a) {
+	static const std::regex mvto("(^|[\\s,])mvto\\s+-?\\d+\\s+-?\\d+", std::regex::icase);
+	for (unsigned short event = 0; event < 256; event++)
+		if (auto sc = world.scriptorium->getScript(a->family, a->genus, a->species, event); sc && std::regex_search(sc->code, mvto))
+			return true;
+	return false;
+}
+
+static void finishIntoHand() {
+	s_watch.active = false;
+	PointerAgent* hand = world.hand();
+	std::vector<std::shared_ptr<Agent>> fresh;
+	bool inHand = false; // (its own script put it there: EDIT, the multi-vendors)
+	for (auto& a : world.agents) {
+		if (!a || a->isDying() || s_watch.before.count(a) || (a->family != 2 && a->family != 3) || a->injectedFrom != s_watch.name)
+			continue; // (made by this pack: its install script, or what that made since)
+		if (hand && a->carriedby == AgentRef(hand))
+			inHand = true;
+		if (a->carriedby || a->invehicle || a->getWidth() < 8 || a->getHeight() < 8 || (a->family == 2 && a->genus == 1))
+			continue; // (carried, riding, or a helper)
+		fresh.push_back(a);
+	}
+	if (inHand) {
+		s_watch.before.clear();
+		return;
+	}
+	s_watch.before.clear();
+	Camera* cam = engine.camera.get();
+	if (cam && cam->trackedAgent())
+		cam = nullptr; // (the view follows a creature: left to it)
+	auto goTo = [&](Agent* a) {
+		if (cam)
+			cam->moveToGlobal((int)(a->x + a->getWidth() / 2) - (int)cam->getWidth() / 2, (int)(a->y + a->getHeight() / 2) - (int)cam->getHeight() / 2, jump);
+	};
+	// not into the hand: the view goes to the new object, so the player
+	// sees where it went (Caitlin, playtesting, 2026-12-11: most objects
+	// could not be found)
+	if (!s_watch.intoHand) {
+		if (!fresh.empty())
+			goTo(fresh.front().get());
+		return;
+	}
+	// (a pack's own script may have moved the view since: back)
+	if (cam && ((int)cam->getX() != s_watch.camx || (int)cam->getY() != s_watch.camy))
+		cam->moveToGlobal(s_watch.camx, s_watch.camy, jump);
+	if (fresh.empty()) {
+		s_list_message = fmt::format("{} cannot go into the hand: it puts its objects into the world itself.", s_watch.name);
+		return;
+	}
+	const float vx = cam ? (float)cam->getX() : 0, vy = cam ? (float)cam->getY() : 0;
+	const float vw = cam ? (float)cam->getWidth() : 0, vh = cam ? (float)cam->getHeight() : 0;
+	auto inView = [&](Agent* a) {
+		return a->x >= vx && a->y >= vy && a->x + a->getWidth() <= vx + vw && a->y + a->getHeight() <= vy + vh;
+	};
+	const bool many = fresh.size() > 3; // (spread about the world)
+	int fixedCount = 0;
+	for (auto& a : fresh)
+		if (!(a->attr & 2))
+			fixedCount++;
+	bool took = false, shown = false;
+	std::vector<std::string> kept; // why each left in its place was
+	for (auto& a : fresh) {
+		std::string why;
+		if (a->attr & 2) { // the hand can carry it
+			if (!took && hand && !hand->carrying) {
+				a->queueScript(4, hand); // (picked up, as a right-click does)
+				took = shown = true;
+				fmt::print("* Into the hand: {} {} {} picked up\n", (int)a->family, (int)a->genus, a->species);
+				continue;
+			}
+			if (hand && hand->carrying && !took)
+				why = "the hand is already holding something";
+		}
+		if (why.empty() && inView(a.get())) {
+			shown = true;
+			continue;
+		}
+		if (why.empty()) {
+			auto r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() - 1);
+			if (many)
+				why = "spread about";
+			else if (r && r->type == 2)
+				why = "in water";
+			else if (!(a->attr & 128))
+				why = "hangs where it is";
+			else if (!(a->attr & 2) && fixedCount > 1)
+				why = "one of several made together";
+			else if (movesItselfToSetSpots(a.get()))
+				why = "moves itself to set spots";
+		}
+		if (why.empty() && cam) {
+			// a free spot in the middle of the view, in a room, where it falls
+			// to the floor
+			const float ox = a->x, oy = a->y;
+			if (a->tryMoveToPlaceAround(vx + vw / 2 - a->getWidth() / 2, vy + vh / 2 - a->getHeight() / 2) && inView(a.get())) {
+				shown = true;
+				fmt::print("* Into the hand: {} {} {} set down in view at {:.0f},{:.0f}\n", (int)a->family, (int)a->genus, a->species, a->x, a->y);
+				continue;
+			}
+			a->moveTo(ox, oy);
+			why = "no room for it here";
+		}
+		fmt::print("* Into the hand: {} {} {} left at {:.0f},{:.0f} ({})\n", (int)a->family, (int)a->genus, a->species, a->x, a->y, why);
+		kept.push_back(why);
+	}
+	if (shown) {
+		if (!kept.empty())
+			s_list_message = fmt::format("Some of {}'s objects have places of their own, so they are there.", s_watch.name);
+		return;
+	}
+	// nothing came into view: the view goes to the first new one
+	goTo(fresh.front().get());
+	s_list_message = kept.front() == "the hand is already holding something"
+						 ? fmt::format("The hand is already holding something, so {} is where it was put.", s_watch.name)
+						 : fmt::format("{} has a place of its own, so it is there and not in the hand.", s_watch.name);
+}
+
+static void intoHandTick() {
+	if (!s_watch.active)
+		return;
+	if (engine.version != 2 || world.agents.empty()) {
+		s_watch.active = false;
+		return;
+	}
+	if (world.tickcount >= s_watch.until || world.paused)
+		finishIntoHand();
+}
+
 static void addByHand(const CobManager::CobFileInfo& o) {
+	// Zeetures's own objects (the Doozer, owner 2026-12-12: "make it inject
+	// into the hand") always go into the hand
+	const bool watch = engine.version == 2 && world.hand();
+	if (watch) {
+		if (s_watch.active)
+			finishIntoHand();
+		s_watch.before.clear();
+		for (auto& a : world.agents)
+			if (a)
+				s_watch.before.insert(a);
+	}
 	try {
 		s_object_injector.inject(o, true);
 		CobManager::noteUsed(o.name);
 	} catch (std::exception& e) {
 		s_list_message = fmt::format("Couldn't add {}: {}", o.name, e.what());
+		s_watch.before.clear();
+		return;
 	}
+	if (watch) {
+		s_watch.active = true;
+		s_watch.name = o.name;
+		s_watch.intoHand = s_into_hand || o.toHand;
+		s_watch.camx = engine.camera ? (int)engine.camera->getX() : 0;
+		s_watch.camy = engine.camera ? (int)engine.camera->getY() : 0;
+		s_watch.until = world.tickcount + 5; // (half a second)
+	}
+}
+
+// the director's "removeone F G S": Remove one..., then a click on the first of that kind
+void DirectorRemoveOne(int f, int g, int sp) {
+	if (f < 0) {
+		armRemoveOne();
+		return;
+	}
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && a->family == f && a->genus == g && a->species == sp) {
+			fmt::print("* Director removeone {} {} {}: {}\n", f, g, sp, removable(a.get()) ? "removable" : "not added from the injector");
+			removeOne(a.get());
+			fmt::print("* Director removeone: {}\n", s_list_message);
+			return;
+		}
+	fmt::print("* Director removeone {} {} {}: none\n", f, g, sp);
+}
+
+// the director's "inject NAME hand": Add to world as the player does, into the hand
+void DirectorAddByHand(const std::string& name, bool intoHand) {
+	s_object_injector.update();
+	auto it = std::find_if(s_object_injector.objects.begin(), s_object_injector.objects.end(), [&](auto& o) { return o.name == name; });
+	if (it == s_object_injector.objects.end()) {
+		std::string all;
+		for (auto& o : s_object_injector.objects)
+			all += " [" + o.name + "]";
+		fmt::print("* Director inject {} hand: no such object; there are{}\n", name, all);
+		return;
+	}
+	const bool was = s_into_hand;
+	s_into_hand = intoHand;
+	addByHand(*it);
+	s_into_hand = was;
 }
 
 static void buildIntoWorlds(const CobManager::CobFileInfo& o) {
 	if (!CobManager::addToNameList(CobManager::builtinListFile(), o.name, "added from the Agent Injector, " + todayText())) {
 		s_list_message = fmt::format("Couldn't write {}.", CobManager::builtinListFile().string());
+		return;
+	}
+	// (one placed once in each world: CobManager.h)
+	try {
+		const bool had = std::any_of(world.agents.begin(), world.agents.end(), [&](auto& a) { return a && a->injectedFrom == o.name; });
+		if (CobManager::placeOncePerWorld(o)) {
+			s_list_message = had ? fmt::format("{} is built into every world. The one you added here stays.", o.name)
+								 : fmt::format("{} is built into every world, and was added to this one now.", o.name);
+			readLists();
+			return;
+		}
+	} catch (std::exception& e) {
+		s_list_message = fmt::format("{} is built into every world from the next load (adding it now failed: {}).", o.name, e.what());
+		readLists();
 		return;
 	}
 	int n = CobManager::adoptHandAdded(o.name);
@@ -360,6 +684,15 @@ void SetAgentInjectorOpen(bool is_open) {
 		s_agent_injector_minimized = false; // opened again from the toolbar: shown
 }
 
+// the toolbar's button: closes it when open and showing (owner, 2026-11-24)
+bool IsAgentInjectorOpen() {
+	return s_agent_injector_open;
+}
+
+void ToggleAgentInjector() {
+	SetAgentInjectorOpen(!(s_agent_injector_open && !s_agent_injector_minimized));
+}
+
 // C2: minimized to a chip on the status bar, like the kits (owner, 2026-11-11)
 void DrawAgentInjectorChip() {
 	if (engine.version != 2 || !s_agent_injector_open || !s_agent_injector_minimized)
@@ -371,6 +704,8 @@ void DrawAgentInjectorChip() {
 }
 
 void DrawAgentInjector() {
+	intoHandTick();
+	removeOneOverlay();
 	// developer aid: OPENC2E_TEST_IMPORT_OBJECTS="a.cob;b.zip" opens the
 	// injector and imports those files as if picked
 	static bool testImport = true;
@@ -392,6 +727,14 @@ void DrawAgentInjector() {
 			s_agent_injector_open = true;
 		}
 	}
+	// (and, with OPENC2E_TEST_INTO_HAND, says 50 ticks later what the hand holds)
+	static unsigned int handCheckAt = 0;
+	if (handCheckAt && world.tickcount == handCheckAt && world.hand()) {
+		Agent* c = world.hand()->carrying.get();
+		fmt::print("* Test inject: the hand holds {}\n", c ? fmt::format("{} {} {} at {:.0f},{:.0f}", (int)c->family, (int)c->genus, c->species, c->x, c->y) : std::string("nothing"));
+	}
+	if (devenv("OPENC2E_TEST_INTO_HAND") && devenv("OPENC2E_TEST_INJECT") && !handCheckAt && world.tickcount > 6)
+		handCheckAt = world.tickcount + 50;
 	// developer aid: OPENC2E_TEST_INJECT="Name;Name" adds those objects by
 	// hand once the world is running (for testing that they are saved)
 	static bool testInject = devenv("OPENC2E_TEST_INJECT") != nullptr;
@@ -411,7 +754,18 @@ void DrawAgentInjector() {
 				fmt::print("* Test inject: no object \"{}\"\n", name);
 			else {
 				try {
-					cobs.inject(*it, true);
+					// (OPENC2E_TEST_INTO_HAND: as the injector's Add, with
+					// "Into the hand" on; =0, with it off)
+					if (const char* ih = devenv("OPENC2E_TEST_INTO_HAND")) {
+						s_into_hand = std::string(ih) != "0";
+						s_list_message.clear();
+						addByHand(*it);
+						if (!s_list_message.empty())
+							fmt::print("* Test inject: \"{}\"\n", s_list_message);
+						if (engine.camera)
+							fmt::print("* Test inject: the view at {},{}\n", engine.camera->getX(), engine.camera->getY());
+					} else
+						cobs.inject(*it, true);
 					fmt::print("* Test inject: added \"{}\"\n", name);
 				} catch (std::exception& e) {
 					fmt::print("* Test inject: \"{}\" failed: {}\n", name, e.what());
@@ -434,6 +788,7 @@ void DrawAgentInjector() {
 	}
 	// fits what it holds (a remembered or default size cut off the lines
 	// under the buttons; owner, 2026-11-12)
+	ImGuiUtils::KeepRightEdge("Agent Injector");
 	if (ImGuiUtils::BeginWindow("Agent Injector", &s_agent_injector_open, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 		if (engine.version == 2 && KitTitleMinimizeButton())
 			s_agent_injector_minimized = true;
@@ -464,6 +819,7 @@ void DrawAgentInjector() {
 			std::string v = readPlayerSetting("injector-sort");
 			s_sort = v.empty() ? SORT_NAME : std::clamp(atoi(v.c_str()), 0, SORT_COUNT - 1);
 			s_tiles = readPlayerSetting("injector-view") == "tiles";
+			s_into_hand = readPlayerSetting("injector-into-hand") == "1";
 			// developer aid: OPENC2E_INJECTOR_VIEW="sort,tiles|list[,search]"
 			if (const char* v2 = devenv("OPENC2E_INJECTOR_VIEW")) {
 				std::string t = v2;
@@ -518,10 +874,10 @@ void DrawAgentInjector() {
 		ImGui::SameLine(listW + detailW + ImGui::GetStyle().ItemSpacing.x - 80);
 		if (ImGui::Button("Import...")) {
 			static const SDL_DialogFileFilter filters[] = {{"Objects (COB files, zips, add-on installers)", "cob;zip;exe"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ObjectFilesChosen, nullptr, nullptr, filters, 2, nullptr, true);
+			SDL_ShowOpenFileDialog(ObjectFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
 		}
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");
+			ImGuiUtils::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");
 
 		// the shown objects: matching the search, in the chosen order
 		std::string q = to_ascii_lowercase(std::string(s_search));
@@ -628,7 +984,7 @@ void DrawAgentInjector() {
 				if (on)
 					ImGui::PopStyleColor();
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("%s", tips[k]);
+					ImGuiUtils::SetTooltip("%s", tips[k]);
 				if (k < 2)
 					ImGui::SameLine(0, 4);
 			}
@@ -712,7 +1068,7 @@ void DrawAgentInjector() {
 				ImVec2 ks = ImGui::CalcTextSize(kw.c_str());
 				dl->AddText(at + ImVec2((TW - ks.x) / 2, 98), inWorld[o.name] ? GREEN : o.imported ? GOLD : DIM, kw.c_str());
 				if (hov)
-					ImGui::SetTooltip("%s\nDouble-click to add one to the world", o.name.c_str());
+					ImGuiUtils::SetTooltip("%s\nDouble-click to add one to the world", o.name.c_str());
 			}
 		}
 		ImGui::EndChild();
@@ -740,7 +1096,7 @@ void DrawAgentInjector() {
 				ImGui::SameLine(110);
 				ImGui::TextUnformatted(v.c_str());
 			};
-			row("From", o.imported ? "you (imported)" : "Creatures 2");
+			row("From", o.imported ? "you (imported)" : o.zeetures ? "Zeetures" : "Creatures 2");
 			row("Added", dateText(o.added));
 			row("In this world", inWorld[o.name] ? fmt::format("{} you added", inWorld[o.name]) : std::string("none you added"));
 			row("Makes", o.category >= 0 ? fmt::format("{} {} {}", o.family, o.genus, o.species) : std::string("scripts only"));
@@ -765,31 +1121,62 @@ void DrawAgentInjector() {
 				}
 				ImGui::PopStyleColor();
 				ImGui::SameLine();
+				if (o.toHand) {
+					// (Zeetures's own objects always come to the hand)
+					bool always = true;
+					ImGui::BeginDisabled();
+					ImGui::Checkbox("Into the hand", &always);
+					ImGui::EndDisabled();
+					if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+						ImGuiUtils::SetTooltip("This one always comes to the hand.");
+				} else {
+					if (ImGui::Checkbox("Into the hand", &s_into_hand))
+						writePlayerSetting("injector-into-hand", s_into_hand ? "1" : "0");
+					if (ImGui::IsItemHovered())
+						ImGuiUtils::SetTooltip("New objects come to the hand instead of the incubator,\nunless they have a place of their own (such as the Stone of Knowledge)");
+				}
 			}
 			if (set != SET_UNINSTALLED) {
 				if (o.is_removable) {
 					if (ImGui::Button("Remove from world"))
-						s_object_injector.remove(o, true);
+						if (std::string note = s_object_injector.remove(o, true); !note.empty())
+							s_list_message = note;
 					if (ImGui::IsItemHovered())
-						ImGui::SetTooltip("Runs the object's own removal script: every one of it goes, not only those you added");
+						ImGuiUtils::SetTooltip("Runs the object's own removal script: every one of it goes, not only those you added");
 				} else
 					ImGuiUtils::DisabledButton("Remove from world");
+				ImGui::SameLine();
+				const bool was = s_removing;
+				if (was)
+					ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+				if (ImGui::Button("Remove one...")) {
+					if (s_removing)
+						stopRemoveOne();
+					else {
+						armRemoveOne();
+						s_list_message = "Click the object to remove: one added from the injector. Right-click or Esc to stop.";
+					}
+				}
+				if (was)
+					ImGui::PopStyleColor();
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Click this, then click one object in the world to take out\n(any added from the injector, from any pack)");
 			}
 			if (set == SET_INJECTOR) {
 				if (ImGui::Button("Build into every world"))
 					s_confirm = "build";
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Every world gets it each time one loads, and it leaves the injector");
+					ImGuiUtils::SetTooltip("Every world gets it each time one loads, and it leaves the injector");
 				ImGui::SameLine();
 				if (ImGui::Button("Uninstall"))
 					s_confirm = "uninstall";
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Take it out of the injector (its file is kept; Reinstall puts it back)");
+					ImGuiUtils::SetTooltip("Take it out of the injector (its file is kept; Reinstall puts it back)");
 			} else if (set == SET_BUILTIN) {
 				if (ImGui::Button("Take out of every world"))
 					takeOutOfWorlds(o);
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Back to the injector; worlds stop getting it at each load");
+					ImGuiUtils::SetTooltip("Back to the injector; worlds stop getting it at each load");
 			} else {
 				ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
 				if (ImGui::Button("Reinstall"))
@@ -824,7 +1211,8 @@ void DrawAgentInjector() {
 					ImGui::CloseCurrentPopup();
 				}
 				ImGui::SameLine();
-				if (ImGui::Button("Cancel")) {
+				// (Esc as well: the box blocks the whole game until answered)
+				if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
 					s_confirm.clear();
 					ImGui::CloseCurrentPopup();
 				}

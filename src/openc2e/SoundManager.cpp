@@ -1,4 +1,5 @@
 #include "SoundManager.h"
+#include <algorithm>
 #include <filesystem>
 #include <cstring>
 #include <fstream>
@@ -8,6 +9,7 @@
 #include "PathResolver.h"
 #include "World.h"
 #include "caosValue.h"
+#include "common/Ascii.h"
 #include "common/math/ModularArithmetic.h"
 
 #include <fmt/core.h>
@@ -42,6 +44,12 @@ bool SoundManager::isMuted() {
 
 void SoundManager::setMuted(bool muted) {
 	sound_effects_muted = muted;
+	updateVolumes();
+}
+
+void SoundManager::setPlayerVolumes(float world, float voice) {
+	player_world_volume = std::clamp(world, 0.0f, 1.0f);
+	player_voice_volume = std::clamp(voice, 0.0f, 1.0f);
 	updateVolumes();
 }
 
@@ -107,6 +115,7 @@ void SoundManager::updateVolume(SoundData& s) {
 	// creature speech has its own switch; muting the world's sounds leaves
 	// it alone, and the reverse
 	float volume = (s.is_creature_voice ? voices_muted : sound_effects_muted) ? 0 : sound_effects_volume;
+	volume *= s.is_creature_voice ? player_voice_volume : player_world_volume;
 
 	if (s.is_creature_voice && areCreatureVoicesMuted()) {
 		volume = 0;
@@ -146,6 +155,7 @@ void SoundManager::updateVolume(SoundData& s) {
 			// TODO: Does this sound right?
 			float pan = clamp(distx / screen_width, -1, 1);
 			get_audio_backend()->audio_channel_set_pan(s.handle, pan);
+			s.lastPan = pan;
 		} else if (!room) {
 			// TODO: think about volume when positioning outside-metaroom agents
 			volume = 0;
@@ -163,6 +173,15 @@ void SoundManager::updateVolume(SoundData& s) {
 	}
 
 	get_audio_backend()->audio_channel_set_volume(s.handle, volume);
+	s.lastVolume = volume;
+}
+
+bool SoundManager::levelsOf(Sound s, float& volume, float& pan) {
+	SoundData* d = getSoundData(s);
+	if (!d)
+		return false;
+	volume = d->lastVolume, pan = d->lastPan;
+	return true;
 }
 
 void SoundManager::updateVolumes() {
@@ -178,7 +197,9 @@ void SoundManager::updateVolumes() {
 	}
 }
 
-Sound SoundManager::playSound(std::string name, bool loop) {
+static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch);
+
+Sound SoundManager::playSound(std::string name, bool loop, float pitch) {
 	if (name.size() == 0)
 		return {};
 
@@ -188,8 +209,34 @@ Sound SoundManager::playSound(std::string name, bool loop) {
 			return {}; // creatures 1 and 2 ignore non-existent audio clips
 		throw Exception(fmt::format("No such clip '{}.wav'", name));
 	}
+	if (pitch != 1.0f)
+		filename = pitchedClip(filename, name, pitch);
 
-	auto handle = get_audio_backend()->play_clip(filename, loop, true); // getNewSound sets its volume
+	// Looping clips with a start of their own (owner, 2026-12-05: a lift
+	// "should play the beginning of the lift sound when it starts, the middle
+	// of the lift sound while moving, and then the end of the lift sound when
+	// it stops"): the start plays once, then the part after it repeats, until
+	// FADE or STPC end it. Measured from the game's own clip (Lft2.wav,
+	// 11025 Hz, 114161 frames): its first 0.9 s are the lift setting off,
+	// ending in silence; after that a clatter repeats every 0.56 s, so the
+	// 16 beats from there (to frame 108970, the same silence again) loop
+	// without a seam. The clip itself has no stopping sound: the lift's fade
+	// is its end.
+	struct IntroLoop {
+		const char* name;
+		int64_t loop_start, loop_end;
+	};
+	static const IntroLoop introLoops[] = {{"lft2", 9917, 108970}};
+	AudioChannel handle{};
+	const IntroLoop* il = nullptr;
+	if (loop && pitch == 1.0f)
+		for (auto& c : introLoops)
+			if (to_ascii_lowercase(name) == c.name)
+				il = &c;
+	if (il)
+		handle = get_audio_backend()->play_clip_with_intro(filename, il->loop_start, il->loop_end, true);
+	else
+		handle = get_audio_backend()->play_clip(filename, loop, true); // getNewSound sets its volume
 	if (!handle) {
 		// note that more specific error messages can be thrown by implementations of play_clip
 		throw_exception("failed to load audio clip {:?}", filename.string());
@@ -201,8 +248,8 @@ Sound SoundManager::playSound(std::string name, bool loop) {
 // A copy of a PCM WAV clip resampled to play at `pitch` times its rate
 // (higher and shorter above 1), made once in the user data folder's "Voice
 // cache" and reused; the clip itself if it can't be made. For voices by a
-// creature's age (CreatureSpeech): made on the player's machine from their
-// own game's syllables.
+// creature's age (CreatureSpeech), and coughs varied (caosVM_sounds.cpp):
+// made on the player's machine from their own game's clips.
 static std::filesystem::path pitchedClip(const std::filesystem::path& clip, const std::string& name, float pitch) {
 	int pct = (int)std::lround(pitch * 100.0f);
 	if (pct == 100)

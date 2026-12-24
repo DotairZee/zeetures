@@ -18,23 +18,34 @@
  */
 
 #include "PointerAgent.h"
+#include "creatures/Achievements.h"
+#include "creatures/Experiments.h"
 #include "common/devenv.h"
+#include "openc2eimgui/WordPicker.h"
 
 #include "Camera.h"
 #include "DullPart.h"
 #include "SpritePart.h"
 #include "Engine.h"
+#include "HandMovable.h"
+#include "ObjectLocks.h"
+#include "openc2eimgui/LockMenu.h"
 
 #include <cmath>
 #include "Map.h"
 #include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
+#include "historyManager.h"
 #include "caosVM.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "Scriptorium.h"
 #include "creatures/SkeletalCreature.h"
+
+#include <algorithm>
+#include "creatures/HandWave.h"
+#include "creatures/CreatureSpeech.h"
 
 #include <cassert>
 #include <climits>
@@ -72,6 +83,8 @@ void shoveCreature(Agent* a, int dir) {
 // 1-2 for a shove east, the finger's click, and for a while a shove east
 // here was the west shove mirrored; frames 10-12 are the hand sprite's
 // pressing-east drawings, used nowhere else.)
+std::function<void(Agent*)> PointerAgent::pickNext;
+
 void PointerAgent::playShove(int dir) {
 	auto* sp = dynamic_cast<SpritePart*>(part(0));
 	if (engine.version != 2 || !sp)
@@ -97,6 +110,11 @@ void PointerAgent::finishInit() {
 }
 
 void PointerAgent::carry(AgentRef a) {
+	// a fixed object the setting lets the hand move (HandMovable.h): held
+	// by where it was grabbed (gripped at the click, rightClick), not by
+	// its picture's corner, so a large machine does not jump to the hand
+	if (a && HandMovable::movable(a.get()) && !HandMovable::gripped(a.get()))
+		HandMovable::grip(this, a.get());
 	Agent::carry(a);
 
 	int eve;
@@ -107,8 +125,165 @@ void PointerAgent::carry(AgentRef a) {
 	firePointerScript(eve, a); // Pointer Pickup
 }
 
+// how far into the floor an object stands whose picture is meant to go a
+// little into the ground (0: on the floor line)
+float SinksInto(const Agent* a) {
+	static const struct {
+		int f, g, s;
+		float depth;
+	} sinks[] = {
+		{2, 8, 480, 3}, // Baby's Milk (art/sprites/objects/Baby's Milk.cob: MVTO 4938 777, 3 px into the soil)
+	};
+	for (auto& k : sinks)
+		if (a->family == k.f && a->genus == k.g && (int)a->species == k.s)
+			return k.depth;
+	return 0;
+}
+
+// C2: something the hand lets go of is settled where it fits: below a room's
+// floor, on the floor (unless the room takes things as they are, drop status
+// 2); not fitting there (in rock, or partly outside the rooms), at the
+// nearest place around that fits; and far from any room, in the nearest room,
+// on its floor. So nothing the hand lets go of is lost outside the rooms.
+void SettleWhereLetGo(Agent* held) {
+	// (a fixed object the hand moves, HandMovable.h, settles too, though it
+	// may not collide: with its gravity on, the layer tools' default, it
+	// falls when let go; owner, 2026-12-06)
+	const bool fixed = HandMovable::stationary(held);
+	if ((!held->suffercollisions() && !fixed) || !world.map)
+		return;
+	// (and it stays where it is set down: one with physics, the cheese
+	// machine or the doghouse, was left to fall by itself, after its pieces
+	// had been put by it in the air, so the hopper or the post hung there;
+	// a playtester, 2026-12-10)
+	struct AtRest {
+		Agent* a;
+		bool fixed;
+		~AtRest() {
+			if (fixed) {
+				a->velx = a->vely = 0;
+				a->falling = false;
+			}
+		}
+	} atRest{held, fixed};
+	float w = held->getWidth(), h = held->getHeight();
+	const float x0 = held->x, y0 = held->y;
+	auto report = [&](const char* how) {
+		if (held->x != x0 || held->y != y0)
+			fmt::print("* The hand let go of {} at {:.0f},{:.0f}: set down {} at {:.0f},{:.0f}\n", held->identify(), x0, y0, how, held->x, held->y);
+	};
+	// a fixed object let go close to where it stood before the hand first
+	// moved it goes back exactly there (HandMovable::nearHome): Old Albia's
+	// computer, incubator and projector could not be put back (a
+	// playtester, 2026-12-10), the computer dropping from its counter to the
+	// floor below, the projector and incubator lifted far up out of rooms
+	// that do not take their whole box
+	if (float hx, hy; fixed && HandMovable::nearHome(held, hx, hy)) {
+		held->moveTo(hx, hy);
+		report("back where it stood");
+		return;
+	}
+	float bx = held->x + w / 2.0f;
+	std::shared_ptr<Room> r = world.map->roomAt(bx, held->y + h - 1);
+	if (!r)
+		r = world.map->roomAt(bx, held->y + h / 2.0f);
+	// (a fixed object over a room that takes things as they are is set down
+	// on its floor too: kept at rest wherever it was let go, the electric
+	// gate hung in the air over the treehouses' swamp; Caitlin, 2026-12-11)
+	if (r && (r->dropstatus != 2 || fixed)) {
+		float floory = r->floorYatX(bx);
+		// (a fixed object the hand moves is set down on the floor below it at
+		// once, with physics or not, so its pieces go with it)
+		if (floory < held->y + h || fixed) {
+			held->moveTo(held->x, floory - h);
+			// (pushed up a little if it does not yet fit; not a fixed object
+			// that does not collide, which stands anywhere, as it did at home)
+			// (by at most 50 px: it was held->y - floory + h, which only fell as
+			// it rose, so an object that never fit went up and up, through the
+			// room's ceiling into the one above: Old Albia's projector, 164 px)
+			while ((!fixed || held->suffercollisions()) && !held->validInRoomSystem() && floory - (held->y + h) < 50)
+				held->moveTo(held->x, held->y - 1);
+			// A fixed object stays on the floor it was let go over: where the
+			// room map does not take its whole box even a little higher (as
+			// at home, for many of them), on the line, and not at the nearest
+			// place that takes it, which for Old Albia's incubator was 340 px
+			// up, out of its room (a playtester, 2026-12-10). On the line, it
+			// goes as far into the floor as it stood at home, so it does not
+			// seem to hover there (HandMovable::restDepth; the playtester, of
+			// the incubator and the medicine cabinet).
+			if (fixed) {
+				if (!held->validInRoomSystem())
+					held->moveTo(held->x, floory - h);
+				if (held->y == floory - h)
+					held->moveTo(held->x, held->y + HandMovable::restDepth(held));
+				report("on the floor");
+				return;
+			}
+			// An object whose picture stands a little into the ground, set
+			// down on the line, goes that far in, as it stood where it was
+			// put (owner, 2026-12-19, of Baby's Milk: it is "to sit lower on
+			// the ground by default ... so if it is picked up and dropped, it
+			// rests lower than it does now"). One let go above the line
+			// falls onto it, and goes in when it lies still
+			// (Agent::physicsTickC2).
+			if (const float sink = SinksInto(held); sink > 0 && held->y == floory - h && held->validInRoomSystem()) {
+				held->moveTo(held->x, std::ceil(floory + sink) - h);
+				report("on the floor");
+				return;
+			}
+		}
+	}
+	if (held->validInRoomSystem()) {
+		report("on the floor");
+		return;
+	}
+	if (held->tryMoveToPlaceAround(held->x, held->y)) {
+		report("at the nearest place it fits");
+		return;
+	}
+	// far from any room: the nearest one (by its box), on its floor
+	std::shared_ptr<Room> best;
+	float bestd = 0, bestx = 0;
+	float cy = held->y + h / 2.0f;
+	for (auto& rm : world.map->getRooms()) {
+		if (!rm || rm->x_right - rm->x_left < w)
+			continue;
+		float x = std::clamp(bx, (float)rm->x_left + w / 2.0f, (float)rm->x_right - w / 2.0f);
+		float top = std::min(rm->y_left_ceiling, rm->y_right_ceiling), bottom = std::max(rm->y_left_floor, rm->y_right_floor);
+		float y = std::clamp(cy, top, bottom);
+		float d = (x - bx) * (x - bx) + (y - cy) * (y - cy);
+		if (!best || d < bestd) {
+			best = rm;
+			bestd = d;
+			bestx = x;
+		}
+	}
+	if (!best)
+		return;
+	float fx = bestx - w / 2.0f, fy = best->floorYatX(bestx) - h;
+	if (held->validInRoomSystem(Point(fx, fy), w, h, held->perm))
+		held->moveTo(fx, fy);
+	else
+		held->tryMoveToPlaceAround(fx, fy);
+	report(fmt::format("in the nearest room, {},", best->id).c_str());
+}
+
+void PointerAgent::adjustCarried(float xoffset, float yoffset) {
+	if (carrying && HandMovable::gripped(carrying.get())) {
+		HandMovable::follow(this, carrying.get());
+		return;
+	}
+	Agent::adjustCarried(xoffset, yoffset);
+}
+
 void PointerAgent::drop(AgentRef a) {
 	Agent::drop(a);
+	// (unless its gravity is off with the layer tools: then it stays exactly
+	// where it is let go)
+	if (engine.version == 2 && a && !HandMovable::staysPut(a.get()))
+		SettleWhereLetGo(a.get());
+	if (a)
+		HandMovable::letGo(a.get()); // (its pieces join it where it settled; the move kept for the save)
 
 	// Hand-feeding (C2; owner, 2026-11-11): food dropped on an unconscious
 	// creature is eaten for it: the food's own eat script (event 12) runs
@@ -128,6 +303,7 @@ void PointerAgent::drop(AgentRef a) {
 				if (overlap) {
 					food->queueScript(12, AgentRef(other));
 					fmt::print("* Hand-fed {} to an unconscious creature\n", food->identify());
+					Achievements::note("hand_to_mouth", world.history->findMoniker(AgentRef(other)));
 					break;
 				}
 			}
@@ -232,7 +408,11 @@ void PointerAgent::tick() {
 		}
 
 		// overlay magic for c1/c2 - angel, devil, generic overlay
-		if (a && parent && dynamic_cast<SkeletalCreature*>(parent)) {
+		// (C2: not over a creature that is not selected while the hand only
+		// selects one with a click, HandTouchesSelectedOnly: the click
+		// would neither praise nor punish it; owner, 2026-12-17)
+		const bool signs = !(engine.version == 2 && parent && HandTouchesSelectedOnly() && world.selectedcreature.get() != parent);
+		if (a && parent && dynamic_cast<SkeletalCreature*>(parent) && signs) {
 			// the part under the cursor belongs to a SkeletalCreature
 			int scriptid = a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
 			if (devenv("OPENC2E_WATCH_HAND_SIGN"))
@@ -325,6 +505,8 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 
 		if (editAgent)
 			editAgent->moveTo(pointerX(), pointerY());
+		// (waved in front of creatures: creatures/HandWave.h)
+		HandWave::sample((float)pointerX(), (float)pointerY());
 
 		// middle mouse button scrolling
 		if (event.button & buttonmiddle) {
@@ -337,8 +519,27 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 		/* mouse move events are (apparently - see eg C3 agent help) still handled with handle_events disabled, but nothing else */
 		return;
 	} else if (event.type == eventmousebuttondown) {
+		if (pickNext && (event.button == buttonleft || event.button == buttonright)) {
+			Agent* picked = event.button == buttonleft ? world.agentAt(x, y, true) : nullptr;
+			auto f = std::move(pickNext);
+			pickNext = nullptr;
+			f(picked);
+			return;
+		}
+		// the layer tools (HandMovable.h) go away at a left click outside
+		// their object, or a right click on another object (the owner,
+		// 2026-12-06); a right click on theirs picks it up, and they stay
+		if (Agent* t = HandMovable::toolsFor(); t && !carrying) {
+			bool onIt = x >= t->x && y >= t->y && x < t->x + t->getWidth() && y < t->y + t->getHeight();
+			if (event.button == buttonleft ? !onIt : (event.button == buttonright && !onIt && world.agentAt(x, y, false, false)))
+				HandMovable::hideTools();
+		}
 		// do our custom handling
 		if (event.button == buttonleft) {
+			// the cryo cabinet, once the Cryolab is unlocked: shuts and
+			// freezes, or opens the Cryolab (Experiments.h)
+			if (engine.version == 2 && !carrying && Experiments::handClick((float)x, (float)y))
+				return;
 			CompoundPart* a = world.partAt(x, y, true, false, true);
 			// C1/C2: clicking a creature selects it, also where something is
 			// drawn over it (its speech bubble, what it carries, the hand's
@@ -351,9 +552,13 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				Agent* parent = a->getParent();
 
 				// C1/C2: clicking a creature selects it (the click still goes
-				// on to tickle/slap as usual). C3/DS selection is script-driven.
-				if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent))
+				// on to tickle/slap as usual, unless HandTouchesSelectedOnly
+				// and it was not selected). C3/DS selection is script-driven.
+				bool onlySelects = false;
+				if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent)) {
+					onlySelects = world.selectedcreature.get() != parent && HandTouchesSelectedOnly();
 					world.selectCreature(AgentRef(parent).lock());
+				}
 
 				int eve = -1;
 
@@ -430,7 +635,9 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 							return;
 						}
 						// if the agent isn't paused, tell it to handle a click
-						int scriptid = a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
+						// (a creature only being selected: none, so the hand
+						// presses, below)
+						int scriptid = onlySelects ? -1 : a->handleClick(x - a->x - parent->x, y - a->y - parent->y);
 						if (scriptid != -1) {
 							// fire the script
 							// _p1_ is id of part for button clicks, according to Edynn code
@@ -462,6 +669,13 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 
 				if (eve != -1)
 					firePointerScript(eve, a->getParent());
+				// C1/C2: a click that only selects a creature (away from its
+				// head and bottom, so no pet or spank) presses, as the hand
+				// does on a button, so the selection shows (owner, 2026-12-10):
+				// the hand's own press (2 1 1 50), not the creature's 50,
+				// which is the tickle (its pat and giggle)
+				else if (engine.version < 3 && dynamic_cast<CreatureAgent*>(parent))
+					firePointerScript(50, this);
 			} else if (engine.version > 2) {
 				if (holdingWire) {
 					holdingWire = 0;
@@ -476,8 +690,19 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				return;
 			}
 
-			if (world.paused)
-				return; // TODO: wrong?
+			// (C2, paused: the hand still picks up and drops, at once, as
+			// the world's script queue waits for play; the object's own
+			// pickup or drop script runs when play goes on. A playtester,
+			// 2026-12-04: "allow picking up of creatures and movable
+			// objects while the game is paused")
+			if (world.paused && engine.version != 2)
+				return;
+			auto send = [&](Agent* to, unsigned short event) {
+				if (world.paused)
+					to->fireScript(event, this, {}, {});
+				else
+					to->queueScript(event, this);
+			};
 
 			// picking up and dropping are implictly handled by the scripts (well,
 			// messages) 4 and 5	TODO: check if this is correct behaviour, one issue
@@ -499,47 +724,31 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 					return;
 				}
 
+				// C2: the hand puts anything down anywhere (owner, 2026-12-05:
+				// "literally the hand should be able to drop anything
+				// anywhere"); where it is let go, it is settled where it fits
+				// (settleWhereLetGo, in drop). Before, the hand refused (the
+				// red sign and a bleep) in rooms that allowed nothing to be
+				// put down (drop status 0: the lift shafts, and all of the
+				// world below the swamp, whose rooms had none), over rock, and
+				// where the object's top left corner was outside the rooms.
 				bool allowdrop = true;
 
-				if (engine.version == 2) {
-					/* check dropstatus for the room we're dropping into */
-					MetaRoom* m = world.map->metaRoomAt(carrying->x, carrying->y);
-					if (m) {
-						std::shared_ptr<Room> r = m->roomAt(carrying->x, carrying->y);
-						if (r) {
-							if (r->dropstatus == 0)
-								allowdrop = false; // Never
-							else if (r->dropstatus == 1) { // Above-Floor
-								float floory = r->floorYatX(carrying->x);
-								if (floory < (carrying->y + carrying->getHeight())) {
-									// snap to above the floor
-									// TODO: snapping to above the floor isn't very well thought-out (eg, this will drop into vehicles)
-									carrying->y = floory - carrying->getHeight();
-									// try pushing upwards for a while if we're not validly in the room system
-									while (!carrying->validInRoomSystem() && carrying->y - floory + carrying->getHeight() < 50) {
-										carrying->y--;
-									}
-								}
-							}
-						} else
-							allowdrop = false;
-					} else
-						allowdrop = false;
-				}
-
 				/* deny drops which result in agents lying outside the room system */
-				if (allowdrop && carrying->suffercollisions()) {
+				if (engine.version != 2 && allowdrop && carrying->suffercollisions()) {
 					allowdrop = carrying->validInRoomSystem();
 				}
 
 				if (allowdrop) {
-					carrying->queueScript(5, this); // drop
+					// (held on to: dropped at once while paused)
+					std::shared_ptr<Agent> held = carrying.lock();
+					send(held.get(), 5); // drop
 
 					// TODO: is this the correct check?
-					if (carrying->sufferphysics() && carrying->suffercollisions()) {
+					if (held->sufferphysics() && held->suffercollisions() && !HandMovable::staysPut(held.get())) {
 						// TODO: do this in the pointer agent?
-						carrying->velx = velx;
-						carrying->vely = vely;
+						held->velx = velx;
+						held->vely = vely;
 					}
 				} else {
 					if (engine.version == 2) {
@@ -556,8 +765,36 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 				}
 			} else {
 				Agent* a = world.agentAt(x, y, false, true);
+				// a locked object (the layer tools' Lock position) is not
+				// picked up: its tools show, to unlock it
+				if (Agent* lk = engine.version == 2 ? HandMovable::lockedAt(x, y) : nullptr; lk && (!a || lk->getZOrder() >= a->getZOrder())) {
+					HandMovable::showTools(lk);
+					return;
+				}
+				// (frozen in the cryo cabinet: not taken out, Experiments.h)
+				if (a && Experiments::refusesPickup(a)) {
+					playAudio("excl", true, false);
+					return;
+				}
 				if (a) {
-					a->queueScript(4, this); // pickup
+					// (a fixed object the setting frees: gripped where the
+					// pointer is now, HandMovable.h)
+					if (HandMovable::movable(a))
+						HandMovable::grip(this, a);
+					send(a, 4); // pickup
+				} else if (engine.version == 2) {
+					// a teaching computer, which cannot be picked up: a list of
+					// its words to choose from (openc2eimgui/WordPicker.h).
+					// With Preferences > "Make all stationary objects movable"
+					// ticked, the hand picks the computer up instead, and the
+					// list does not open (owner, 2026-12-05: "it should only
+					// reappear when the preference is unchecked")
+					if (Agent* m = world.agentAt(x, y, true); m && !HandMovable::movable(m) && Openc2eImgui::WordPickerFits(m))
+						Openc2eImgui::OpenWordPicker(m);
+					// a door, lift, vehicle or teleporter: lock or disable it
+					// (ObjectLocks.h)
+					else if (Agent* t = ObjectLocks::at(x, y))
+						Openc2eImgui::OpenLockMenu(t);
 				}
 			}
 		} else if (event.button == buttonmiddle) {
@@ -574,3 +811,11 @@ void PointerAgent::handleEvent(BackendEvent& event) {
 }
 
 /* vim: set noet: */
+
+bool HandTouchesSelectedOnly() {
+	return readPlayerSetting("hand-touches-selected-only") != "0"; // (on unless unticked)
+}
+
+void SetHandTouchesSelectedOnly(bool on) {
+	writePlayerSetting("hand-touches-selected-only", on ? "1" : "0");
+}

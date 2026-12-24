@@ -1,0 +1,354 @@
+# Recipes for the Cryolab (our own design, owner 2026-12-10/11; the plan:
+# experiment-chamber-plan.md in the project folder, section 5). Built into
+# Zeetures; a recipes.txt in the player's Additions folder wins over this one.
+#
+# A recipe is a set of scent rules that belongs to one creature, given to it
+# in the cryo cabinet. Its rules are in the language of pheromones.txt (see
+# that file's notes and creatures/RuleText.h), with:
+#   self       the creature itself       others     every creature but it
+#   kin        others of its kind        strangers  creatures of other kinds
+#   {self}     its moniker (so each has scents of its own: dread-{self})
+#   {kin}      its kind: norn, grendel or ettin
+#   {OPTION}   an option's chosen value
+#   [OPTION=CHOICE,CHOICE] at the start of a line: kept only for those choices
+# and the newer words: conditions spring summer autumn winter, others>N,
+# content>X, hurt; "chem C -N" (eases it); "WHO feel CHEM AMOUNT" (no
+# scent); "WHO mask SCENT" (gives none of it off); "WHO seasonal Z" (its
+# seasonal rhythm); the scent own-trail (where it has been lately); and
+# "even-own" (smelled even while it gives that scent off itself).
+# The social words (phase 5): "smell S serve emitter [follow] [bring-food]
+# [guard] W" (whoever gives S off is served: kept near, brought food, stood
+# up for when hurt); "follow ... tend any-kind [heal]" (the needy and the
+# hurt of every kind tended; "heal": its touch eases pain and may cure);
+# "follow ... defend" (one marked with S, in sight, is gone after and hit);
+# "WHO imprint first-seen|creature|hand W" (bonds to the first it sees).
+# The hive mind (phase 6): "WHO hive NAME near|world join kin|any|none W"
+# (each finished action's outcome is learned by the hive's other members;
+# a kiss with a member brings another in); {hive} is the hive's name, kept
+# with the recipe (a new hive of its own, named for it, unless it is in one).
+# Assimilation (phase 7): "WHO carry-germ NAME pace minutes|hour|day|season
+# spread touch,sneeze,blow parts tail,arms,legs,body,head antibodies on|off
+# passes all|self mind serve|free" (a germ that turns others into its
+# carrier's breed, part by part, then their genes; the turned serve the one
+# whose scent master-MONIKER they smell).
+# "WHO shield SHARE": each blow from the same creature hurts SHARE (0-1) of
+# the one before it, until a game day passes without one.
+#
+#   recipe KEY / name / summary / about / group / strain N / later
+#   option KEY LABEL
+#   choice KEY VALUE LABEL      (VALUE "-" for none; the first is the default)
+#   rules ... end
+#
+# Names, summaries, labels and "about" are seen by the player: British
+# spelling. Chemicals: 1 Pain, 7 Sleepiness, 8 Loneliness, 10 Fear,
+# 11 Boredom, 12 Anger, 17 Stress.
+
+# ---- Presence: how others take it ----------------------------------------------
+
+recipe predator
+name Predator aura
+summary Others flee them.
+about Others smell danger on this creature. They keep out of the creature's way, and grow afraid when the creature comes close.
+about They pay for it in company: everyone keeps away, and they grow lonely.
+group Presence
+strain 25
+option strength How strong
+choice strong - strong
+choice faint - faint
+option who Who flees them
+choice everyone others every creature
+choice kin kin their own kind
+choice strangers strangers other kinds
+rules
+scent dread-{self} spread 0.08 fade 0.08
+[strength=strong] self emit dread-{self} 2
+[strength=faint] self emit dread-{self} 1
+[strength=strong] {who} smell dread-{self} avoid for fear 2
+[strength=strong] {who} smell dread-{self} avoid 3 when here>0.3
+[strength=faint] {who} smell dread-{self} avoid for fear 1
+[strength=faint] {who} smell dread-{self} avoid 1.5 when here>0.3
+{who} smell dread-{self} chem 10 2 when here>0.4
+# the cost (owner, 2026-12-13)
+self feel 8 1 when 8<120
+end
+
+recipe calming
+name Calming presence
+summary Eases fear and pain.
+about A soothing scent hangs about them while they are awake. Those near them grow less afraid and feel less pain, and the frightened seek them out.
+about Easing others costs them: they take on some of the stress they soothe.
+group Presence
+strain 15
+option strength How strong
+choice strong - strong
+choice gentle - gentle
+option seek The frightened
+choice seek - seek them out
+choice stay - stay where they are
+rules
+scent calm-{self} fade 0.05
+self emit calm-{self} 1 when awake
+[strength=strong] others smell calm-{self} chem 10 -2
+[strength=strong] others smell calm-{self} chem 1 -1
+[strength=gentle] others smell calm-{self} chem 10 -1
+[strength=gentle] others smell calm-{self} chem 1 -0.5
+[seek=seek] others smell calm-{self} follow for fear 1 when 10>80
+# the cost (owner, 2026-12-13)
+self feel 17 1 when others>0 and 17<120
+end
+
+recipe contagion
+name Mood contagion
+summary Their moods spread.
+about When they are frightened or furious, those near them catch the feeling; when they are content, their good cheer settles those around them.
+about It runs both ways: they catch the fear, anger, and cheer of those near them, too.
+group Presence
+strain 20
+option moods Which moods
+choice all - fear, anger and good cheer
+choice fear - fear only
+choice dark - fear and anger
+choice cheer - good cheer only
+rules
+[moods=all,fear,dark] scent fright-{self} fade 0.08
+[moods=all,dark] scent fury-{self} fade 0.08
+[moods=all,cheer] scent glee-{self} fade 0.08
+[moods=all,fear,dark] self emit fright-{self} 2 when 10>120
+[moods=all,dark] self emit fury-{self} 2 when 12>120
+[moods=all,cheer] self emit glee-{self} 2 when content>0.7
+[moods=all,fear,dark] others smell fright-{self} chem 10 3
+[moods=all,dark] others smell fury-{self} chem 12 3
+[moods=all,cheer] others smell glee-{self} chem 17 -3
+[moods=all,cheer] others smell glee-{self} chem 8 -1
+# the cost (owner, 2026-12-13)
+[moods=all,fear,dark] scent worry-{self} fade 0.08
+[moods=all,fear,dark] others emit worry-{self} 1 when 10>120
+[moods=all,fear,dark] self smell worry-{self} chem 10 2
+[moods=all,dark] scent rage-{self} fade 0.08
+[moods=all,dark] others emit rage-{self} 1 when 12>120
+[moods=all,dark] self smell rage-{self} chem 12 2
+[moods=all,cheer] scent cheer-{self} fade 0.08
+[moods=all,cheer] others emit cheer-{self} 1 when content>0.7
+[moods=all,cheer] self smell cheer-{self} chem 17 -2
+end
+
+recipe mimicry
+name Mimicry
+summary Smells like another kind.
+about They give off another kind's scent instead of their own, and others answer them by scent as if they were one of that kind: ettins keep clear of a norn who smells of grendel.
+about Their own kind smell something not quite right about them, and now and then turn them away.
+group Presence
+strain 20
+option kind Smells like
+choice grendel grendel a grendel
+choice ettin ettin an ettin
+choice norn norn a norn
+rules
+self mask norn-kind
+self mask grendel-kind
+self mask boney-kind
+self mask grouchy-kind
+self mask ettin-kind
+self emit {kind}-kind 1
+# the cost (owner, 2026-12-13)
+scent odd-{self} fade 0.1
+self emit odd-{self} 1
+kin smell odd-{self} avoid 0.6 when here>0.3
+kin smell odd-{self} chem 12 1 when here>0.5
+end
+
+recipe thrall
+name Thrall scent
+summary Others serve them.
+about Those who smell this creature want to serve them, following them about, bringing them food, and standing up for them when they are hurt. Over about an hour in their company, the servants grow used to the scent and the spell weakens; time apart renews it.
+about Those who serve them neglect themselves, growing hungry and worn out, and the one served grows lazy.
+group Presence
+strain 30
+option who Who serves them
+choice everyone others every creature
+choice kin kin their own kind
+option strength How strong
+choice strong - strong
+choice faint - faint
+option wears The spell
+choice hour 36000 fades in an hour
+choice never 0 never fades
+rules
+scent thrall-{self} fade 0.03 habituate {wears}
+[strength=strong] self emit thrall-{self} 2 when others>0
+[strength=faint] self emit thrall-{self} 1 when others>0
+[strength=strong] {who} smell thrall-{self} serve emitter follow bring-food guard 2 when here>0.05
+[strength=faint] {who} smell thrall-{self} serve emitter follow bring-food guard 1 when here>0.2
+# the cost (owner, 2026-12-13)
+{who} smell thrall-{self} chem 3 0.5 when here>0.2
+{who} smell thrall-{self} chem 6 0.5 when here>0.2
+self feel 6 1 when 6<120
+end
+
+recipe assimilation
+name Assimilation
+summary Converts others.
+about They carry a germ that passes by touch and sneezes, or by the blows they strike, and slowly turns others, of any kind, into their own breed: one body part at a time (tail, arms, legs, body, then head), and then the genes of the turned, so the young of the turned are born the carrier's breed. The turned keep their names and memories, but their minds fall under the carrier's spell, and they follow and serve the carrier. Undoing it here cures every creature the carrier turned; undoing it on one who was turned cures that one.
+group Presence
+strain 45
+option pace How fast
+choice day day a part a game day
+choice quick minutes a part every few minutes
+choice season season a part a season
+option spread It spreads
+choice both touch,sneeze by touch and sneezes
+choice touch touch by touch only
+choice blow blow by a blow
+option passes Who passes it on
+choice all all they and all they turn
+choice self self they alone
+option antibodies Antibodies
+choice no off cannot be fought off
+choice yes on can be fought off
+option mind Their minds
+choice serve serve the turned serve them
+choice free free the turned keep their minds
+rules
+[mind=serve] scent master-{self} fade 0.03
+[mind=serve] self emit master-{self} 2 when others>0
+self carry-germ assimilation-{self} pace {pace} spread {spread} passes {passes} antibodies {antibodies} mind {mind}
+end
+
+recipe shield
+name Shield
+summary Learns to take a blow.
+about Each time the same creature strikes them, it hurts them less, until it hardly hurts at all. A day without a blow, and they must learn that one again. Falls, stings, and hunger hurt as ever.
+about Learning to shield themselves takes strength: they tire and hunger sooner.
+group Presence
+strain 25
+option quick How quickly
+choice half 0.5 each blow hurts half as much
+choice slow 0.75 each blow hurts a quarter less
+rules
+self shield {quick}
+self feel 6 0.4 when awake and 6<140
+self feel 3 0.3 when 3<140
+end
+
+# ---- Habits: how it lives --------------------------------------------------------
+
+recipe seasonal
+name Seasonal habits
+summary Hibernates, gathers.
+about The seasons weigh on them more: they fatten in autumn, sleep long on winter nights, and huddle with their own kind for warmth in the cold.
+about Winter takes its toll: they come out of it thin and very hungry in spring.
+group Habits
+strain 15
+option rhythm Rhythm
+choice strong 2.5 strong
+choice mild 1.5 mild
+option winter In winter
+choice both - sleeps long and huddles
+choice sleep - sleeps long
+choice huddle - huddles
+rules
+self seasonal {rhythm}
+[winter=both,sleep] self feel 7 2 when winter and night
+[winter=both,huddle] self smell {kin}-kind follow for cold 1.5 even-own when winter and awake
+# the cost (owner, 2026-12-13)
+self feel 3 2 when spring and 3<160
+end
+
+recipe wanderer
+name Wanderer
+summary Never settles.
+about They move on from wherever they have been lately, and grow restless when they keep still.
+about Always moving on, they need longer to count another as a friend.
+group Habits
+strain 15
+option pull How restless
+choice restless 1.2 restless
+choice roving 2 never still
+rules
+self smell own-trail avoid {pull} when awake
+self feel 11 1 when 11<60
+end
+
+# ---- Bonds and care --------------------------------------------------------------
+
+recipe imprinting
+name Imprinting
+summary Bonds to the first they see.
+about When they wake, they bond to the first creature they see, or to the hand. They follow that one about and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch.
+group Bonds and care
+strain 15
+option on Bonds to
+choice first first-seen the first they see
+choice creature creature the first creature
+choice hand hand the hand
+option strength How strongly
+choice strong 0.9 strongly
+choice mild 0.6 mildly
+rules
+self imprint {on} {strength}
+end
+
+recipe healer
+name Healer
+summary Tends the ill.
+about The healer answers the ill, the hurt, the young, and the old of every kind, going to them, comforting them, and bringing them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness.
+about Tending the ill, they now and then catch what they tend.
+group Bonds and care
+strain 20
+option who Whom they tend
+choice all others every kind
+choice kin kin their own kind
+option touch Their touch
+choice healing heal heals
+choice plain - only comforts
+rules
+scent ache-{self} fade 0.05
+{who} emit ache-{self} 1 when 1>80
+[who=all] self smell ache-{self} follow 3.5 tend any-kind {touch}
+[who=kin] self smell ache-{self} follow 3.5 tend {touch}
+[who=all] self smell norn-care follow 3 tend any-kind {touch}
+[who=all] self smell grendel-care follow 3 tend any-kind {touch}
+[who=all] self smell ettin-care follow 3 tend any-kind {touch}
+[who=kin] self smell {kin}-care follow 3 tend {touch}
+end
+
+recipe guardian
+name Guardian
+summary Defends the young.
+about Whoever hurts a baby or a child carries a scent for half a minute. The guardian goes after them and strikes them, whatever their size, and between times keeps near the young.
+about Guarding wears them out: they tire and hunger sooner, and fights hurt them more.
+group Bonds and care
+strain 25
+option whose Whose young
+choice kin kin their own kind's
+choice all others every kind's
+option between Between times
+choice near - near the young
+choice free - goes their own way
+rules
+scent harmed-{self} fade 0.1
+{whose}@baby-child mark harm harmed-{self} 1 300
+self smell harmed-{self} follow 3 defend
+[between=near] self smell {kin}-care follow 2 when 1<40
+# the cost (owner, 2026-12-13)
+self feel 1 2 when hurt
+self feel 6 0.5 when awake and 6<150
+self feel 3 0.3 when 3<150
+end
+
+recipe hive
+name Hive mind
+summary Learns as one.
+about They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same. A kiss from one of the hive brings another in, and passed down, a family becomes one hive.
+about They share pain as well: when one of the hive is hurt, those near them feel a little of it.
+group Bonds and care
+strain 30
+option reach Reach
+choice near near within their scent
+choice world world the whole world
+option joins A kiss brings in
+choice kin kin their own kind
+choice everyone any any kind
+rules
+self hive {hive} {reach} join {joins}
+end

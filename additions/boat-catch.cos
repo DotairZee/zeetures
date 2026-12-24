@@ -17,7 +17,8 @@
 * only every 1200 ticks (2 minutes), so a creature caught this way sat in
 * the moored boat that long, with nothing to do: a passenger's mind waits
 * for the ride to end (owner's screencast 2026-11-13 15:55, the west boat).
-* The transit pod (3 6 3) is not a boat and is left out, and so is a
+* The transit pod (3 6 3) is not a boat and is left out (as is Creatures 1's
+* cable car, 3 6 160, c1-cablecar.txt: only C2's boats, 1 and 2), and so is a
 * creature flying over a boat from a sea jump pad (OV95, sea-pads.cos).
 * A creature is caught up to 40 px short of the boat's near end too: one
 * stepping off the east dock's end (x 6565) has its middle about 20 px west
@@ -34,6 +35,18 @@
 * dock's end, and it stepped off again: 43 times in 16 minutes, one creature
 * 18 times (some norns' genes make "west" walk east, so its mind never saw
 * the drop ahead). At 150 the doorway is too small for a creature (224).
+* While the sea is frozen over (the engine's weather sets this watcher's
+* OV00 to 1, 2026-11-27) the dock's end stays open: the ice is a floor. And
+* no one is taken aboard: the boats stay moored, held still by the engine
+* until the thaw (owner, 2026-11-28), so a creature stepping off the dock
+* onto the ice walks on.
+
+* C2's dinghy (3 6 2) back at its own height, Eden's 590 (its top): its
+* rowing's bob could leave it 3 px off each time a save or a message came
+* between the bob's two moves, and over many crossings it sank below the
+* water (owner, 2026-12-09; script-patches.txt now keeps the two moves
+* together). Its height never changes otherwise: it rows level.
+enum 3 6 2 doif post ne 590 setv var0 posl mvto var0 590 endi next
 
 enum 2 1 155 kill targ next
 inst
@@ -52,13 +65,14 @@ scrp 2 1 155 9
       setv var7 1
     endi endi endi endi
   next
-  doif var7 eq 1
+  doif var7 eq 1 or ov00 eq 1
     setv door 0 13 140 255
   else
     setv door 0 13 140 150
   endi
+  doif ov00 eq 0
   enum 3 6 0
-    doif spcs ne 3 doif ov01 eq 0 doif velx eq 0
+    doif spcs lt 3 doif ov01 eq 0 doif velx eq 0
       setv var0 posl setv var1 posr setv var2 post setv var3 posb
       setv var4 0
       setv var8 var0 subv var8 40
@@ -85,4 +99,5 @@ scrp 2 1 155 9
       endi
     endi endi endi
   next
+  endi
 endm

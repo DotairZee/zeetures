@@ -61,6 +61,10 @@ std::filesystem::path findImageFile(std::filesystem::path name);
 // Overrides, not the user data folder), for art made from the game's own
 // pictures (madeart/)
 std::filesystem::path findGameImageFile(std::filesystem::path name);
+// Zeetures's own art (zeetures-art beside the program) by its path there
+std::filesystem::path findZeeturesArtFile(std::filesystem::path relative);
+// a COB Zeetures ships beside the program (zeetures-art/objects)
+bool isZeeturesObjectFile(const std::filesystem::path& path);
 std::filesystem::path findOverlayDataFile(std::filesystem::path name);
 std::filesystem::path findSoundFile(std::filesystem::path name);
 
@@ -90,7 +94,9 @@ std::vector<std::filesystem::path> getBootstrapDirectories();
 std::vector<std::filesystem::path> getCatalogueDirectories();
 
 std::filesystem::path homeDirectory();
-// the user folder that holds the per-game ones (~/.openc2e, Documents\\My
-// Games, ~/Documents/openc2e Data), and the current game's folder in it
+// the user folder that holds the per-game ones (usually ~/.openc2e,
+// Documents\\My Games, ~/Documents/openc2e Data; or the folder the player
+// chose, or zeetures-data beside the program: DataFolder.h), and the
+// current game's folder in it
 std::filesystem::path storageBaseDirectory();
 std::filesystem::path storageDirectory();

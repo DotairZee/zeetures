@@ -172,4 +172,6 @@ endm
 * plane 1600 the cage is in front of creatures walking past; its riders,
 * drawn at the lift's plane + 1, still show inside it, and the tower's stone
 * pillars (8999) still cover both.
-enum 3 2 2 doif posx gt 4100 and posx lt 4300 plne 1600 endi next
+* At the temple's floors above it is behind creatures, who walk past in
+* front of it there (owner, 2026-12-03): lift-planes.cos sets its plane by
+* where it is.

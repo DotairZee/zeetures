@@ -35,7 +35,9 @@
  *
  */
 
+#include "Comfort.h"
 #include "CreatureMind.h"
+#include "Language.h"
 #include "common/devenv.h"
 #include "Temperament.h"
 
@@ -161,6 +163,17 @@ struct Params {
 	float learningRate = 0.3f; // delta rule
 	float individualPrior = 3.0f; // dealings with an individual before its own record counts half
 	float retreatFear = 0.3f; // a creature feared this much, close by, is backed away from
+	// Crowded this much (0-1), with this many others within crowdRadius px:
+	// it walks off toward the emptier side, expecting Crowded to fall by
+	// crowdRelief of itself
+	float crowdLeaveAt = 0.5f, crowdRadius = 250.0f, crowdRelief = 0.5f;
+	int crowdCount = 4;
+	// Crowd sense: whatever would leave it among crowdCount or more others
+	// (walking up to a creature in a crowd, acting on a thing in one, walking
+	// toward one within crowdAhead px, or staying put in one) is expected to
+	// raise Crowded by up to crowdJoin, less the more a survival need presses.
+	// 0 turns it off.
+	float crowdJoin = 1.0f, crowdAhead = 600.0f;
 	// Temperament's signature behaviours (owner, 2026-11-11: traits must show),
 	// each per unit of the trait's z-score: the bold drawn to strangers and the
 	// shy put off (scaled by how strange), the shy backing away from strangers
@@ -168,10 +181,25 @@ struct Params {
 	// hot-tempered hitting sooner (more when angry), the energetic pacing about
 	// and the placid settling when nothing presses.
 	float strangerBias = 0.02f, shyRetreat = 0.015f, socialFollow = 0.012f, temperHit = 0.03f, energyPace = 0.006f;
+	// struck by lightning, drawn to machines for a while (Lightning.h): pushing
+	// or pulling anything electric (buttons, dispensers, lifts, computers,
+	// media boxes, the incubator, teleporters, machines) pulls this much more
+	float electrophilePull = 0.12f;
+	float ettinMachinePull = 0.08f; // ettins and machines (Kinds.h)
+	float wonOverAffinity = 0.4f; // a grendel this fond of a norn does not hit it
 	int hitDecision = 13;
 	// temperament (reactivity): outcomes worse than expected are learned at
 	// this share of the rate, better ones at this share
 	float worseLearning = 1.0f, betterLearning = 1.0f;
+	// temperament and learning (Temperament.h, LearningChannel; owner,
+	// 2026-11-27), each 1 for an average creature: its first tries at a kind
+	// of thing (fading to 1 over about newThingsTries tries), all its own
+	// doing, a fear proved wrong, relearning what it knew well (after
+	// reversalAfter tries), what a slap teaches, and what hitting gets it
+	float newThingsLearning = 1.0f, ownLearning = 1.0f, fearFadeLearning = 1.0f, reversalLearning = 1.0f;
+	float slapLearning = 1.0f, fightLearning = 1.0f, placeLearning = 1.0f;
+	float newThingsTries = 3.0f;
+	int reversalAfter = 6;
 	// readiness to learn about each need (MindGenes.h: danger, food, water,
 	// company), times the learning rate for changes in that drive
 	std::array<float, 17> driveLearning{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
@@ -182,6 +210,13 @@ struct Params {
 	float watchShare = 1.0f / 3.0f;
 	float watchStranger = 0.35f; // one not of its family: this share of kin
 	std::array<float, 7> watchStage{1.0f, 1.0f, 0.8f, 0.6f, 0.45f, 0.35f, 0.25f}; // by the watcher's life stage
+	// The hive mind (phase 6, Hive.h): another member's finished action is
+	// learned as from its own doing at this share (times the hive's reach
+	// and weight), unseen, whatever its age: as if it had done it itself
+	// (at a half, members' expectations of a food they never ate moved no
+	// more than those of norns in a world without a hive, who see others
+	// eat it: 6 runs, 2026-12-11)
+	float hiveShare = 1.0f;
 	// pain, injury, fear and suffocation risen this much over watchHurtTicks
 	// in one room: others in sight see it hurt there
 	float watchHurtMin = 0.04f;
@@ -215,6 +250,16 @@ struct Params {
 	float temperature = 0.015f; // softmax base temperature
 	float arousalFocus = 2.0f; // high D lowers temperature
 	float commitment = 0.01f; // bonus for repeating the current choice
+	// Keeping a way on a food walk (2026-12-17): a frog at the top of the
+	// x 2397 lift went west on its food map (a remembered place), then east
+	// on the food smell, eight times over in 300 ticks, each 12-tick walk
+	// weighed afresh and the two a few hundredths apart. A walk the other
+	// way for food (a remembered place, a smell, a search) costs
+	// turnBackCost for turnBackTicks after the last such walk; a planned
+	// route neither pays it nor sets it (it may have to double back to a
+	// lift), nor does a walk once the way it was going is blocked.
+	float turnBackCost = 0.05f;
+	unsigned int turnBackTicks = 36;
 	float distanceCost = 0.00002f; // per pixel to the object
 	int maxEpisodeTicks = 12; // looping actions are evaluated this often
 	// Sleep: the world's sleep script keeps the creature asleep and resting
@@ -247,6 +292,16 @@ struct Params {
 	// time: the sleep script's stimuli felt restful, its drives never fell,
 	// and it never went looking for food.)
 	float starveAwake = 0.85f, exhausted = 0.97f;
+	// Eat before bed (owner, 2026-11-22: no cycle of being woken by hunger
+	// before a full sleep; "creatures should aim to avoid sleep until they
+	// have enough food"). A copy of the owner's world: of 49 sleeps hunger
+	// cut short, the sleeper had gone to bed at hunger 76% (the median) and
+	// was woken at 85%, while a whole sleep raises hunger only about 3%. So a
+	// sleepy creature at bedtimeHunger or more does not sleep, nor drop off
+	// where it stands, until it has eaten, unless exhausted; and once asleep,
+	// hunger wakes it only when its sleepiness is down to sleepFirst, or it
+	// is truly starving (starvingWake).
+	float bedtimeHunger = 0.6f, sleepFirst = 0.15f, starvingWake = 0.95f;
 	int maxObjectEpisodeTicks = 150; // actions on an object (walk there, then act): at most this long
 	int stallTicks = 25; // ...and given up if not getting closer for this long
 	float habituationRate = 0.7f; // multiplier after an uneventful interaction
@@ -282,10 +337,69 @@ struct Params {
 	// that instinct is judged by, as the nudges above: unpraised, obeying
 	// fades; slapped for not listening, it listens better next time.
 	float callPull = 0.25f;
+	float lookPull = 0.75f; // the hand's "look": the call pulls this much instead
 	int callTicks = 8; // mind ticks, about 3 s
+	// "look", or a thing it is told the word for while watching it (and a
+	// baby, spoken to, keeps watching what it was): its eyes held there
+	// about 12 s rather than 3 (owner, 2026-12-04, from a playtester's
+	// "just stay focused so I can use ctrl+S"), at full pull for most of
+	// it, unless a need this strong (pain, fear, hunger...) pulls it away
+	int lookTicks = 30;
+	float lookBreak = 0.6f;
 	float obey = 0.15f;
+	// imprinted on the hand as a baby (MindPerception::imprinted): what the
+	// hand says and calls it to weighs this much more, for life (Caitlin,
+	// 2026-12-04: "far more suggestible", as a young animal to a parent)
+	float imprintObey = 1.75f;
 	int heardTicks = 24; // about 10 s
+	// "stay" (verb 0; Caitlin, 2026-12-14: in the word list but never
+	// taught, and meaning nothing): stand still where it is, watching what
+	// it watches (C2's quiescent action, decision 0), for about 16 s at
+	// full pull for most of it, done over and over rather than once. No
+	// genome has an instinct for it, so each creature has one as strong
+	// as its own obedience to the other verbs (applyInstinct), praised and
+	// slapped as they are; one with no obedience instincts ignores it.
+	int stayTicks = 40;
+	float stayObey = 2.0f; // its pull, against obey's
+	// "fly" and "swim" (verbs 14 and 15; owner, 2026-12-23: NewVerbs.h): as
+	// "stay", each creature has them as strongly as its obedience to the
+	// other verbs. Told to fly, one that can sets off: to the thing named,
+	// or the hand, or a perch near by. Told to swim, it goes to water near
+	// by and in, and swims about for the rest of about 24 s; a novice goes
+	// too (it floats, if badly, and so it learns), but not one that has come
+	// to dread the water (swimDread), nor the tired (addTold).
+	int swimTicks = 60;
+	float toldPull = 2.0f, swimDread = -0.4f;
 	int praiseTicks = 30;
+	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
+	// "then eat food"): a line from the hand that answers a need it has just
+	// spoken of is advice about that need. It is learned as something seen
+	// in another creature's example is (watchShare, so its readiness to learn
+	// by watching, and its life stage's watchStage), scaled by its trust in
+	// the hand (handTrust): an expectation that the action eases that need,
+	// toward easing it by adviceRelief (at most the need's level), never
+	// counted as a try, and provisional: doing it then confirms or corrects
+	// it like any other experience, and tried and found wrong, what the
+	// advice added is taken back, so bad advice is unlearned at the first
+	// try (OPENC2E_TEST_THEN measures it). The suggestion also weighs
+	// answerWeight times a plain one. Taken up within adviceTicks, it was
+	// followed; whether the need then eased is what its trust follows.
+	float adviceRelief = 0.3f;
+	float answerWeight = 1.5f;
+	int adviceTicks = 60; // mind ticks, about 25 s
+	// What advice added and the creature has not tried fades: halved every
+	// adviceHalfLife mind ticks (750, about 5 minutes). Long enough to last
+	// until the need comes round again and it can try it (a fed norn is
+	// hungry again within minutes), short enough that a hint never tested
+	// does not harden into a belief; tried, it is learned as anything else.
+	float adviceHalfLife = 750.0f;
+	// It shows it understood: taking the advice up, a child or adolescent
+	// says the plan to itself (its private speech, "self"); when the need
+	// then eases, it says so ("yum", or "yes" and what eased it). Advice
+	// followed that eased the need is praise for listening, listenPraise
+	// (a "yes" is 0.5, a pat 1) to the instinct to do as it is told.
+	float listenPraise = 0.5f;
+	int ackTicks = 10; // mind ticks (4 s) to say it in
 	float approvalScale = 32.0f; // a change of this much reward minus punishment chemical is full approval
 	unsigned char senseOn = 64; // a sense cell at least this lit counts as the situation holding
 
@@ -313,6 +427,20 @@ struct Params {
 	// reachable food is in view, walk or ride toward stronger smell. Valued
 	// as this share of the relief eating smelled food is expected to bring.
 	float scentFollowShare = 0.5f;
+	// Amphibians drying out (Drying.h; Caitlin's idea, 2026-12-15): following
+	// the water's scent is worth this times its dryness squared on top, as a
+	// drowning creature's escape is worth more than its want of air alone,
+	// so a frog half dry heads for the water and one nearly dried out drops
+	// almost anything for it
+	std::string dryingScent = "water";
+	float dryingUrgency = 0.5f;
+	// and a planned trip to the water (addDryingTrip), from this dryness,
+	// worth dryingTripWant times its dryness squared: the scent alone is too
+	// faint far from the water to lead a frog back in time (a game day's
+	// test, 2026-12-15: 22 of 42 frogs died of it)
+	float dryingTripFrom = 0.35f;
+	float dryingTripWant = 0.9f;
+	float dryingAwake = 0.5f; // (dryingAwake)
 	float scentStronger = 1.1f; // a side must smell this much stronger than here
 	float scentFloorStep = 300.0f; // how far up or down a floor change aims
 	// Scents with behaviour rules (pheromones.txt): an urge tied to a drive
@@ -340,6 +468,30 @@ struct Params {
 	// defending a friend (addDefend): worth defendWant, less as its own most
 	// pressing need grows
 	float defendWant = 0.10f;
+	// (phase 5) a defence by a rule (a servant for its master, a guardian
+	// for the young: MindPerception::defendWeight w): worth defendWant x
+	// (1 + w), and its own fear of the foe holds it back only from
+	// defendBoldFear (a friend's: from 0.5)
+	float defendBoldFear = 0.85f;
+	// Serving a master (phase 5, "serve emitter"): with it in sight, kept
+	// within serveNear px (walking toward it, worth the urge), and food
+	// brought to it, worth the urge x (serveBringBase + its hunger)
+	float serveNear = 120.0f, serveBringBase = 0.3f;
+	// Imprinting (phase 5, MindPerception::companion): kept within
+	// companionNear px, worth easing loneliness by companionRelief x the
+	// imprint's strength (as a scent urge for a drive), at least
+	// companionWant x strength; out of sight, its own scent is followed
+	float companionNear = 110.0f, companionRelief = 0.5f, companionWant = 0.15f;
+	// Nursing (MindPerception::nurse, Nursing.h): a baby hungry from
+	// nurseHunger (0-1) expects nursing to ease its hunger by nurseRelief
+	// (all of it with two sips ready, less with fewer, so food close by can
+	// win over a nurser with little to give), and while it nurses it is held
+	// by nurseStay plus its hunger; a nurser stays put while a baby nurses at
+	// them by nurserStay; a wet-nurse father goes to a hungry motherless baby
+	// in sight by wetNursePull times its hunger (modest: about a scent urge)
+	float nurseHunger = 0.12f, nurseRelief = 0.5f, nurseStay = 0.3f, nurserStay = 0.3f, wetNursePull = 0.12f;
+	// a healer (tend any-kind) tends one in pain from this much (0-1)
+	float tendPain = 0.25f;
 	float tendCalmPower = 2.0f; // a tend urge without a drive: times (1 - most pressing need)^this
 	std::vector<int> bringCategories{6, 25, 13, MIND_HEALING_FRUIT}; // food, fruit, toys, healing fruit
 	float pheromoneWantScale = 0.1f;
@@ -370,6 +522,26 @@ struct Params {
 	// food less pleasant when full (alliesthesia): below this hunger, eating's
 	// expected ease of other drives scales with hunger, down to satedLiking
 	float satiationHunger = 0.35f, satedLiking = 0.2f;
+	// full (Plague Bunni, 2026-12-17: norns ate every piece of food in front
+	// of them, hungry or not, leaving none for the hungry): below fullHunger,
+	// eating is expected to be unpleasant, up to fullCost when not hungry at
+	// all, as satiety ends a meal (Cabanac 1971's alliesthesia, past neutral)
+	float fullHunger = 0.25f, fullCost = 0.02f;
+	// Food makers (owner, 2026-12-17: Bunni's norns never used the cheese
+	// dispenser; only ettins, for their pull to machines). A device worked
+	// (push, pull, stop) and soon followed by food that was not there
+	// before, within makerNear of it, is remembered as making food (at most
+	// makerMax, saved): when hungry with no food in sight, working it is
+	// expected to ease hunger by makerMeal (times uses / (uses + 1); half
+	// for the same kind of device elsewhere). Judged for makerWindow mind
+	// ticks after the choice; three tries with nothing and it is forgotten.
+	// A hungry creature with nothing to eat in sight is drawn to dispensers
+	// (C2's category 8) not yet found to give nothing: makerTryPull times
+	// hunger, from makerTryHunger.
+	unsigned int makerWindow = 150;
+	float makerNear = 180.0f, makerMeal = 0.3f, makerTryPull = 0.06f, makerTryHunger = 0.4f;
+	size_t makerMax = 8;
+	int dispenserCategory = 8;
 	// autumn appetite: the share of the way to full hunger added to how
 	// hungry it feels in autumn, times its seasonal strength, at most the max
 	float autumnAppetite = 0.2f, autumnAppetiteMax = 0.45f;
@@ -403,6 +575,9 @@ struct Params {
 	float routeMaxCost = 9000.0f;
 	float hungerPatience = 6.0f;
 	float floorChangeDistance = 400.0f;
+	// a lift chosen for a change of floor and reached is waited for this
+	// long (brain ticks) before another may be chosen (workLift)
+	unsigned int liftWait = 200;
 	// Foraging: hungry, nothing in sight, nothing remembered worth the trip,
 	// no smell to follow: search, heading for the part of this floor visited
 	// least recently, keeping the heading for a while.
@@ -490,12 +665,47 @@ struct Params {
 	// 1960). Rooms less novel than noveltyMin are not explored.
 	float noveltyReturn = 52000.0f;
 	float noveltyMin = 0.25f;
+	// Curiosity across floors (owner, 2026-12-09: "I love your curiosity
+	// suggestions--build it!"): rooms it knows of on another floor, never or
+	// rarely been in, draw it too, by a lift it has learned (ridden or watched)
+	// or one in sight, the more the more bored it is. Old Albia was known to
+	// most norns only as the room at the foot of the way down, and seldom
+	// gone to. exploreFloorReach: how far along the world such a room may
+	// be; exploreFloorTicks: how long a try may go on without getting there
+	// before that room is left alone for a while.
+	float exploreFloorReach = 4000.0f;
+	float exploreFloorWant = 1.0f;
+	unsigned int exploreFloorTicks = 1500;
+	// exploreStick: the room on another floor it is already trying for
+	// counts this much more than others (owner, 2026-12-10, fix (c): norns
+	// re-picked every 12 ticks and walked to and fro between rooms 1109, 40
+	// and 37). frontierLift: an untried lift in sight, or one whose far stop
+	// it has never been near, is as new as a room never seen (fix (a)).
+	// targetLandWeight: in choosing a ride toward a target, each pixel the
+	// ride lands above or below the target's floor costs this many pixels of
+	// walking (fix (b)).
+	float exploreStick = 1.6f;
+	float frontierLift = 1.0f;
+	float targetLandWeight = 2.0f;
+	// Satisfaction: a first visit to a room, or a first sight of a kind of
+	// thing, eases boredom and the need for pleasure a little (C2 chemicals
+	// 45 and 36, the toys' own), less the more of the world it knows:
+	// curiosityReward / sqrt(1 + curiosityFade * rooms visited); a new kind
+	// gives curiosityKindShare of that (Berlyne 1960: novelty as reward).
+	float curiosityReward = 40.0f;
+	float curiosityFade = 0.05f;
+	float curiosityKindShare = 0.5f;
 	// how much each life stage explores (baby .. senile): the young most
 	// (childhood as a time for exploring: Gopnik 2020)
 	std::array<float, 7> stageExplore{1.0f, 1.5f, 1.35f, 1.15f, 1.0f, 0.8f, 0.6f};
 	// a thought bubble of surprise when an action eases its needs this much
 	// more than it expected
 	float surpriseReward = 0.15f;
+	// worth remembering, for its dreams (Dreams.h): an action that eased its
+	// needs on the whole this much more (or less) than nothing, or raised
+	// pain and injury together this much
+	float momentReward = 0.08f;
+	float momentHurt = 0.06f;
 	float foragePass = 80.0f;
 	unsigned int forageStuckTicks = 60;
 	float foodTripGain = 100.0f;
@@ -537,6 +747,57 @@ struct Params {
 	// searches the room, walking away from the ones it has tried (in the
 	// airlock's west end the land door is out of sight)
 	unsigned int triedFor = 400;
+
+	// Choosing the water (swimming, phase 4; owner, 2026-12-15). How it
+	// feels about deep water (waterFeel: -1 dreads it .. 1 at home) is
+	// learned from how its own swims went, at the pace of its readiness to
+	// learn about water (mind gene), and a little from seeing others
+	// struggle in it. Its ease in deep water (0-1) is how well it swims (the
+	// engine's skills, learned by practice) times how it feels, plus a
+	// little boldness. At swimWill or more it goes in on purpose: for what
+	// it wants in the water or past it, and across water on its way; it
+	// dives for what lies under the surface if it dives well enough too. At
+	// swimForFun or more it wanders in as well. A novice never does: it
+	// first learns to swim by falling in.
+	float swimWill = 0.4f;
+	float swimForFun = 0.7f;
+	float swimDiveWill = 0.35f;
+	float swimTired = 0.6f; // tired or sleepy past this: it stays out
+	float swimBold = 0.05f; // boldness's share of its ease
+	float waterFeelRate = 0.25f; // a swim moves its feel this share of the way (times its readiness)
+	float waterFeelGood = 0.5f; // its breath never fell below this: a good swim
+	float waterFeelBad = 0.25f; // below this: a bad one (worse, the lower)
+	float waterFeelTicks = 40.0f; // a good swim this long (mind ticks) counts in full
+	float waterFeelSeen = 0.06f; // seeing another suffocate in the water
+	// at the surface, breathing, a creature at ease in the water is in no
+	// hurry to leave: escaping is worth (1 - this x its ease) of the usual
+	float swimEscapeEase = 0.8f;
+	// Ways across deep water (owner, 2026-12-15: routes across water, learned
+	// by swimming them and by watching): a swim from dry land to land at
+	// least swimLinkMin px along is a crossing (swimLinkMax kept). On a route
+	// it costs its length x (swimCostBase - its ease in the water); a trip
+	// across is given up short of breath (swimTripBreath) or after
+	// swimTripTicks mind ticks.
+	float swimLinkMin = 150.0f;
+	size_t swimLinkMax = 24;
+	float swimCostBase = 2.5f;
+	float swimTripBreath = 0.5f;
+	unsigned int swimTripTicks = 300;
+	// Flying or walking (owner, 2026-12-22: "what will dictate whether a
+	// creature flies vs. walks in any given moment?"). Each choice weighs
+	// the two against each other: a flight takes flyCost x the share of its
+	// strength it needs off what the trip is worth, so it is for heights,
+	// gaps and long ways round; along its own floor it walks anything
+	// nearer than flyNear px. On a route, a flight counts as flyEffortPx px
+	// of walking for all its strength. flyFun: flying for its own sake, to
+	// somewhere near, when bored; flyFlee: up and away from what frightens
+	// it. A flight that came to nothing is not tried again for flyRetry.
+	float flyCost = 0.03f, flyNear = 600.0f, flyEffortPx = 900.0f;
+	float flyFun = 0.05f, flyFlee = 0.5f;
+	float flyShelter = 0.18f; // to cover from a storm, at its strongest
+	float flyPractice = 0.12f; // added to the fun of it for a baby's or beginner's flutter
+	unsigned int flyRetry = 400;
+	size_t flightLinkMax = 40;
 	float searchShare = 0.6f; // searching: this share of the escape's worth
 	// Devices that flooded the creature (it was dry, used one, and was in water
 	// soon after): not used again while dry near where that happened (the
@@ -596,6 +857,9 @@ struct Params {
 	// (saved); a button that brought no boat counts against itself, and one
 	// with more failures than successes is not pressed for boats again.
 	unsigned int boatCallWait = 200;
+	// a wall within this of where it rode a boat from counts as a crossing
+	// (the boat away: a button may call it back)
+	float boatCallNear = 200.0f;
 	// A call button pressed blind (no lift in view, no known link) that brings
 	// no lift into view and no ride within this many ticks is a dud there
 	// (our boat switches are buttons too: two starving norns pressed one for
@@ -642,6 +906,25 @@ struct Params {
 	// Pressing survival needs quiet curiosity: at the strongest survival need
 	// s, novelty is scaled by 1 - survivalCuriosityDamp * s.
 	float survivalCuriosityDamp = 0.8f;
+	// Curiosity about words still to learn (a player, 2026-11-30: the young
+	// rarely use the learning computer by themselves; it should draw them,
+	// "slow to learn" or not; owner: build it). A teaching machine's
+	// hearings that moved on a word it did not know yet (MindPerception::
+	// wordHearings) are learning progress at that kind of thing (Oudeyer,
+	// Gottlieb & Lopes 2016; Kidd & Hayden 2015), counted in hearings, not in
+	// how much was learned, so a slow learner keeps the pull longer rather
+	// than losing it. wordProgress (0-1) rises with each press that taught
+	// something new and falls with each that taught nothing; pressing or
+	// pulling that kind of thing is worth wordCuriosity x wordProgress x the
+	// life stage's weight (machines teach babies little; the grown have
+	// less to learn), raised by boredom and a curious temper like all
+	// curiosity, quieted by a pressing need.
+	float wordCuriosity = 0.18f;
+	// before it has pressed a kind of teaching machine (or since its record
+	// faded away), one in sight with words still new to it counts as this
+	// much progress: a thing that talks is worth finding out about
+	float wordPrior = 0.5f;
+	float wordProgressRise = 0.4f, wordProgressFall = 0.6f;
 
 	Params() {
 		weights.fill(1.0f);
@@ -669,6 +952,18 @@ std::array<float, NUM_DRIVES> instinctFor(int decision) {
 			break;
 	}
 	return e;
+}
+
+// how long a call holds it (mind ticks): a "look" longer, while no need
+// presses (Params::lookTicks)
+template <class Drives>
+static int callSpan(const Params& prm, const MindPerception& p, const Drives& d) {
+	if (!p.calledToLook)
+		return prm.callTicks;
+	for (int i : {PAIN, FEAR, INJURY, HUNGER, THIRST, SUFFOCATE, COLD, HOT, SLEEPY})
+		if (d[i] >= prm.lookBreak)
+			return prm.callTicks;
+	return prm.lookTicks;
 }
 
 struct Expectation {
@@ -723,6 +1018,7 @@ struct Candidate {
 	float want; // predicted drop in D
 	float novelty;
 	float score;
+	float words = 0; // of the novelty: curiosity about words still to learn there
 	int seekCategory = -1; // >= 0: travelling toward where this category was last seen
 	bool chain = false; // a step toward something else (changing floors): no drive learning
 	bool scent = false; // following food smell
@@ -732,10 +1028,16 @@ struct Candidate {
 	bool food = false; // heading for a remembered food place
 	bool forage = false; // searching for food
 	bool escape = false; // getting out of water
+	bool maker = false; // working a device that has made food
 	bool boatCall = false; // pressing a button to call a boat
 	bool blindPress = false; // pressing a call button with no lift in view or known
 	bool route = false; // a step along a route on the place map
+	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip; a food place: addFoodSeek)
+	bool fly = false; // a flight, to the floor under (flyX, flyY)
+	float flyX = 0, flyY = 0;
+	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
+	bool told = false; // flying or swimming as it was told (addTold)
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
 };
 
@@ -755,6 +1057,13 @@ struct TravelLink {
 	int category = -1, decision = -1;
 	int uses = 0;
 	int fails = 0; // tries that took it nowhere (not saved)
+};
+
+struct FoodMaker {
+	float x = 0, y = 0; // where the device was
+	int category = -1, decision = -1;
+	int uses = 0; // times food came of it
+	int fails = 0; // tries in a row with nothing
 };
 
 struct ExitLink {
@@ -802,12 +1111,18 @@ class HomeostatMind : public CreatureMind {
 	//   "need"   now and then, a pressing need (the "express need" action
 	//            says it too, through SAYN)
 	//   "babble" babies and children, now and then, when content
+	//   "self"   children (adolescents less often), now and then, as they
+	//            set about something: what they are doing, to themselves
+	//            ("push toy..."; private speech, Vygotsky 1934, Winsler
+	//            2009), fading as they grow up
 	// Never asleep. A pause after anything said, and each kind of remark
 	// has its own longer pause.
 	struct SpeechState {
 		std::array<float, NUM_DRIVES> prev{};
 		bool havePrev = false;
 		unsigned int lastSaid = 0;
+		int lastDecision = -1;
+		unsigned int decisionSince = 0; // the mind tick it began
 		std::map<std::string, unsigned int> lastKind;
 		std::map<int, unsigned int> lastSeenKind; // creature category -> mind tick last in view
 	} speech;
@@ -825,7 +1140,16 @@ class HomeostatMind : public CreatureMind {
 		for (auto& v : p.visible)
 			if (v.category >= 36 && v.category <= 39)
 				seenNow[v.category] = true;
-		if (!p.asleep && s.havePrev && t >= s.lastSaid + 30) {
+		// about advice (Params::listenPraise): the plan said to itself while
+		// it sets about it, or the relief, before anything else
+		if (!ackSay.empty() && (p.asleep || t > ackUntil))
+			ackSay.clear();
+		if (!ackSay.empty() && (ackSay != "self" || (wordOf(p.currentDecision) == wordOf(ackDecision) && p.currentAttention == ackCategory))) {
+			say = ackSay;
+			ackSay.clear();
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE says \"{}\"\n", p.creatureId, t, say);
+		} else if (!p.asleep && s.havePrev && t >= s.lastSaid + 30) {
 			auto rose = [&](int i, float by) { return d[i] - s.prev[i] > by; };
 			auto fell = [&](int i, float by) { return s.prev[i] - d[i] > by; };
 			if ((rose(PAIN, 0.12f) || rose(INJURY, 0.12f)) && ready("ow", 15))
@@ -864,10 +1188,18 @@ class HomeostatMind : public CreatureMind {
 					say = fmt::format("need:{}:{}", best, (int)(level * 255));
 				else if ((int)p.stage <= 1 && overallDrive(d) < 0.3f && ready("babble", 200) && std::uniform_real_distribution<float>(0, 1)(rng) < 0.02f)
 					say = "babble";
+				else if (((int)p.stage == 1 || (int)p.stage == 2) && t <= s.decisionSince + 10 && p.currentDecision > 0 && p.currentDecision != 8 &&
+						 p.currentDecision != 25 && p.currentAttention >= 0 && ready("self", 300) &&
+						 std::uniform_real_distribution<float>(0, 1)(rng) < ((int)p.stage == 1 ? 0.15f : 0.05f))
+					say = "self";
 			}
 		}
 		for (auto& [cat, yes] : seenNow)
 			s.lastSeenKind[cat] = t;
+		if (p.currentDecision != s.lastDecision) {
+			s.lastDecision = p.currentDecision;
+			s.decisionSince = t;
+		}
 		s.prev = d;
 		s.havePrev = true;
 		if (!say.empty()) {
@@ -932,6 +1264,23 @@ class HomeostatMind : public CreatureMind {
 		prm.betterLearning = f(5, -0.1f);
 		// steadiness (6): sticks with what it is doing
 		prm.commitment *= f(6, 0.5f);
+		// how it learns (Temperament.h, LearningChannel; owner, 2026-11-27)
+		{
+			auto L = [&](int channel) { return Temperaments::learningFactor(z, channel); };
+			prm.newThingsLearning = L(Temperaments::LEARN_NEW_THINGS);
+			prm.ownLearning = L(Temperaments::LEARN_OWN_DOING);
+			for (int d : {PAIN, INJURY, FEAR})
+				prm.driveLearning[d] *= L(Temperaments::LEARN_DANGER);
+			prm.placeLearning = L(Temperaments::LEARN_PLACES);
+			prm.watchShare *= L(Temperaments::LEARN_WATCHING);
+			prm.watchStranger = std::min(1.0f, prm.watchStranger * L(Temperaments::LEARN_FROM_STRANGERS));
+			// (stronger habituation: each uneventful time dulls it more)
+			prm.habituationRate = std::pow(prm.habituationRate, L(Temperaments::LEARN_HABITUATION));
+			prm.fearFadeLearning = L(Temperaments::LEARN_FEAR_FADES);
+			prm.reversalLearning = L(Temperaments::LEARN_REVERSAL);
+			prm.slapLearning = L(Temperaments::LEARN_FROM_SLAPS);
+			prm.fightLearning = L(Temperaments::LEARN_FIGHTS);
+		}
 		// brain add-ons of a custom genome (BrainProfiles.h): their roles'
 		// settings, as multipliers
 		for (auto& [name, factor] : brainSettings) {
@@ -968,20 +1317,95 @@ class HomeostatMind : public CreatureMind {
 				prm.curiosity, prm.commitment, prm.worseLearning, prm.betterLearning);
 	}
 
+	float daze = 0.0f; // 0 clear .. 1 dazed (this tick's perception)
+	float brainLearn = 1.0f, brainSymptoms = 0.0f; // its brain's Capacity and Symptoms (BrainOrgan.h)
+	float stressLearn = 1.0f; // its stress now, sharpening or dulling its learning (BrainOrgan.h)
+	float dazedLearning() const { return (1.0f - 0.9f * daze) * brainLearn * stressLearn; }
+	int placesKnown() const override { return (int)rooms.size(); }
+	// Familiarity with a kind (Comfort.h), from its records of what each
+	// action on that kind did: how many times it has used it, how much that
+	// eased its needs on the whole (not counting fear and stress, which a
+	// comfort object eases itself, nor pain and injury, counted apart as
+	// harm), and the pain and injury it has come to expect from it. Not
+	// habituation, which makes the familiar dull.
+	float familiarity(int category, int* tries) const override {
+		int n = 0;
+		float good = 0, harm = 0;
+		for (auto it = expectations.lower_bound((category + 1) * 64); it != expectations.end() && it->first < (category + 2) * 64; ++it) {
+			const Expectation& e = it->second;
+			if (e.count <= 0)
+				continue;
+			float g = 0;
+			for (int i = 0; i < NUM_DRIVES; i++)
+				if (i != FEAR && i != STRESS && i != PAIN && i != INJURY)
+					g -= prm.weights[i] * e.delta[i];
+			n += e.count;
+			good += e.count * g;
+			harm = std::max(harm, std::max(0.0f, e.delta[PAIN]) + std::max(0.0f, e.delta[INJURY]));
+		}
+		if (tries)
+			*tries = n;
+		return Comfort::familiarity(n, n > 0 ? good / n : 0.0f, harm);
+	}
+	// its brain's age showing (BrainOrgan.h): now and then a place is
+	// forgotten, a room it has known or a place it ate (places go before
+	// words)
+	void forgetWithAge() {
+		if (brainSymptoms < 0.15f || std::uniform_real_distribution<float>(0, 1)(rng) >= brainSymptoms * 0.01f)
+			return;
+		if (!foodPlaces.empty() && std::uniform_real_distribution<float>(0, 1)(rng) < 0.3f) {
+			foodPlaces.erase(foodPlaces.begin() + std::uniform_int_distribution<size_t>(0, foodPlaces.size() - 1)(rng));
+			foodTrip = -1; // indices moved
+			return;
+		}
+		if (rooms.size() < 2)
+			return;
+		auto it = rooms.begin();
+		std::advance(it, std::uniform_int_distribution<size_t>(0, rooms.size() - 1)(rng));
+		if (it->first != roomNow)
+			rooms.erase(it);
+	}
+
 	MindOutput tick(const MindPerception& p) override {
 		if (!paramsOverridden) {
 			paramsOverridden = true;
 			overrideParams();
 		}
+		for (auto& r : p.seenRides)
+			learnSeenRide(p, r);
+		for (auto& sw : p.seenSwims)
+			learnSwimLink(p, sw.fromX, sw.fromY, sw.toX, sw.toY, true);
 		wrapW = p.wrapWidth;
+		// a brain short of energy (BrainOrgan.h): learns more slowly and
+		// chooses less surely
+		daze = std::clamp(p.brainDaze, 0.0f, 1.0f);
+		brainLearn = p.brainLearning;
+		stressLearn = p.stressLearning;
+		brainSymptoms = std::clamp(p.brainSymptoms, 0.0f, 1.0f);
+		forgetWithAge();
 		if (p.brainSettings && *p.brainSettings != brainSettings) {
 			brainSettings = *p.brainSettings;
 			temperamentApplied = false;
 		}
 		applyTemperament(p.temperament, p.mindGenes, p.creatureId);
+		noteWordHearings(p);
+		learnWater(p);
+		learnFlights(p);
 		MindOutput out = tickChoose(p);
+		out.intoWater = goingIn(p) || stayingIn(p);
+		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
+		if (inEpisode && current.fly && !p.flying && !flew && episodeTicks <= 2)
+			out.fly = true, out.flyX = current.flyX, out.flyY = current.flyY;
+		out.moments.swap(pendingMoments);
+		pendingMoments.clear();
+		out.lessons.swap(pendingLessons);
+		pendingLessons.clear();
+		out.happened.swap(pendingHappened);
+		pendingHappened.clear();
 		out.noveltyOutcome = pendingNovelty;
 		pendingNovelty = 0;
+		out.curiositySatisfied = pendingCuriosity;
+		pendingCuriosity = 0;
 		if (gaitWalk && (out.decision == 10 || out.decision == 11))
 			out.decision += 16; // walk-a / walk-b: the same way, by gait
 		out.say = chooseSpeech(p, normalize(p.drives));
@@ -992,6 +1416,8 @@ class HomeostatMind : public CreatureMind {
 		viewTick = p.tick;
 		viewX = p.x;
 		viewY = p.y;
+		viewWaterEase = waterEase(p);
+		viewSwimsByChoice = willSwim(p);
 		if (moodLog.empty() || p.tick >= moodLog.back().tick + 5) {
 			int strongest = -1;
 			float most = 0;
@@ -1013,6 +1439,8 @@ class HomeostatMind : public CreatureMind {
 		return worst > 0 ? std::clamp(1.0f - D / worst, 0.0f, 1.0f) : 1.0f;
 	}
 
+	float contentment() const override { return contentOf(viewD); }
+
 	bool view(MindView& v) const override {
 		v.tick = viewTick;
 		for (int i = 0; i < NUM_DRIVES && i < 17; i++) {
@@ -1023,6 +1451,13 @@ class HomeostatMind : public CreatureMind {
 		v.content = contentOf(viewD);
 		v.x = viewX;
 		v.y = viewY;
+		v.waterFeel = waterFeel;
+		v.waterEase = viewWaterEase;
+		v.swimsByChoice = viewSwimsByChoice;
+		v.swims = swims;
+		v.crossings = (int)swimLinks.size();
+		v.flightWays = (int)flightLinks.size();
+		v.flights = flightsMade;
 		v.choseAt = viewChose;
 		v.busy = inEpisode;
 		for (size_t k = 0; k < viewCandidates.size(); k++) {
@@ -1033,6 +1468,7 @@ class HomeostatMind : public CreatureMind {
 			o.who = c.who;
 			o.want = c.want;
 			o.novelty = c.novelty;
+			o.words = c.words;
 			o.score = c.score;
 			for (int i = 0; i < NUM_DRIVES && i < 17; i++)
 				o.ease[i] = viewEase[k][i];
@@ -1124,6 +1560,11 @@ class HomeostatMind : public CreatureMind {
 			pendingPassOver = AgentRef();
 		}
 		std::array<float, NUM_DRIVES> d = normalize(p.drives);
+		// how hard fear and pain strike it (BrainOrgan.h: Resilience)
+		d[FEAR] = std::min(1.0f, d[FEAR] * p.brainFearScale);
+		d[PAIN] = std::min(1.0f, d[PAIN] * p.brainFearScale);
+		bodyHunger = d[HUNGER]; // (as the body has them, before the season and anticipation)
+		bodySleepy = d[SLEEPY];
 		// Autumn appetite (owner, 2026-11-16: "should they eat more in autumn
 		// to get through winter?"; the strength inherited, Temperament.h,
 		// SeasonalRhythm): in autumn hunger is felt as if a share of the way
@@ -1134,7 +1575,9 @@ class HomeostatMind : public CreatureMind {
 		if (!noSeasons && p.season == 2) {
 			float a = std::min(prm.autumnAppetiteMax, prm.autumnAppetite * p.seasonalStrength);
 			d[HUNGER] += (1.0f - d[HUNGER]) * a;
-		}
+			autumnShare = a;
+		} else
+			autumnShare = 0.0f;
 		// Seasonal behavior (owner, 2026-11-16: "A, B, and E", with "life
 		// stage as a mediating factor"; Temperament.h, SeasonalRhythm),
 		// each times the creature's seasonal strength and its life stage's
@@ -1197,6 +1640,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 		float D = overallDrive(d);
+		lastFeltHunger = d[HUNGER];
 		lastTickForView = p.tick;
 
 		for (auto& h : habituation)
@@ -1276,6 +1720,7 @@ class HomeostatMind : public CreatureMind {
 			bl.rides++;
 			MIND_LOG("[homeostat] creature {} t{}: boat ride with {} took it {:.0f} px\n", p.creatureId, p.tick, actionName(rideDecision), -dxTo(p, rideStartX));
 		}
+		judgeFoodMaker(p);
 		// travel links: a device use followed by a ride (or a floor change)
 		// that ends somewhere quite different
 		if (pendingLink.category >= 0) {
@@ -1394,11 +1839,13 @@ class HomeostatMind : public CreatureMind {
 		static const bool noReachCheck = devenv("OPENC2E_NO_FOOD_REACH_CHECK") != nullptr; // (to compare)
 		for (auto& s : p.visible)
 			if (s.edible >= prm.foodSeeEdible) {
+				// (how sure a sighting makes it: its temperament, Temperament.h,
+				// LEARN_PLACES)
 				if (s.reachable || noReachCheck) {
-					rememberFood(s.x, s.y, p.tick, 0.6f, false, s.category);
+					rememberFood(s.x, s.y, p.tick, std::min(1.0f, 0.6f * prm.placeLearning), false, s.category);
 					foodInSight = true;
 				} else if (!knowsFoodNear(s.x, s.y))
-					rememberFood(s.x, s.y, p.tick, prm.unreachableFoodConfidence, false, s.category);
+					rememberFood(s.x, s.y, p.tick, std::min(1.0f, prm.unreachableFoodConfidence * prm.placeLearning), false, s.category);
 			}
 		for (auto& fp : foodPlaces) {
 			if (std::fabs(dxTo(p, fp.x)) < prm.foodArrived && std::fabs(fp.y - p.y) < prm.sameLevel && !foodInSight &&
@@ -1473,7 +1920,7 @@ class HomeostatMind : public CreatureMind {
 		// hunger, water, or a place or need that has just woken it keep it
 		// from dropping off where it stands, as they keep it from choosing
 		// sleep (it dropped off and was woken again every second or so)
-		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || (p.inWater && !p.breathesWater);
+		out.resistSleep = p.tick < wokenUntil || badSleepAt(p) || starvingAwake(d) || bedtimeHungry(d) || (p.inWater && !p.breathesWater) || dryingAwake(p) || p.flying; // (and not on the wing: it lands first)
 
 		// Dropped off where it stood: a very sleepy body's own reflex (event
 		// 69, which interrupts whatever it was doing). It is a sleep like any
@@ -1499,6 +1946,7 @@ class HomeostatMind : public CreatureMind {
 			episodeStartX = startX = p.x;
 			episodeStartY = startY = p.y;
 			startDrives = sleepStartDrives = d;
+			bedHunger = bodyHunger;
 			startD = D;
 			felt.fill(0.0f);
 			feltAny.fill(false);
@@ -1513,8 +1961,10 @@ class HomeostatMind : public CreatureMind {
 			int urgent = wakeReason(d);
 			// asleep in water (it rose round the creature, or it dozed off in
 			// the shallows): wake at once, as for suffocation; two batch norns
-			// drowned asleep in the seas
-			if (p.inWater && urgent < 0)
+			// drowned asleep in the seas. (Not one that breathes water, which may
+			// choose to sleep in it: MerNorns and frog norns were woken within a
+			// second of dropping off there; a player's report, 2026-12-21)
+			if (p.inWater && !p.breathesWater && urgent < 0)
 				urgent = SUFFOCATE;
 			if (p.asleep)
 				fellAsleep = true;
@@ -1548,6 +1998,14 @@ class HomeostatMind : public CreatureMind {
 
 		// Spoken to, or touched by the hand: think again what to do (a choice
 		// like any other: a starving creature may well go on eating)
+		fadeProvisional(p);
+		if (p.heardAge >= 0 && (lastHeardAge < 0 || p.heardAge < lastHeardAge) && p.answeredNeed >= 0)
+			takeAdvice(p, d); // (an answer to a need it spoke of)
+		if (advice.need >= 0 && !advice.followed && p.tick > advice.tick + (unsigned int)prm.adviceTicks) {
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE not taken up ({} category {})\n", p.creatureId, p.tick, actionName(advice.decision), advice.category);
+			advice = Advice();
+		}
 		if (p.heardAge < 0 || p.heardAge < lastHeardAge)
 			heardDone = 0; // something new said
 		lastHeardAge = p.heardAge;
@@ -1559,22 +2017,40 @@ class HomeostatMind : public CreatureMind {
 				endEpisode(p, d, D, "called");
 		}
 		// praise and blame for doing as it was told, or for not listening
-		if (p.handPat || p.handSlap) {
+		// (a "yes" or "no" it knows counts as a pat or slap, by half)
+		if (p.handPat || p.handSlap || p.wordPraise != 0) {
+			const float praise = p.handPat ? 1.0f : p.handSlap ? -1.0f : p.wordPraise;
 			if (!obeyed.empty() && p.tick < obeyedTick + prm.praiseTicks) {
 				for (size_t i : obeyed)
 					if (i < nudges.size())
-						nudges[i].approvalSum += p.handPat ? 1.0f : -1.0f;
+						nudges[i].approvalSum += praise;
 				obeyed.clear();
-			} else if (p.handSlap && p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge < prm.praiseTicks)
+			} else if (praise < 0 && p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge < prm.praiseTicks)
 				for (auto& n : nudges)
 					if (std::find(n.verbs.begin(), n.verbs.end(), p.heardVerb) != n.verbs.end())
-						n.approvalSum += 0.5f;
+						n.approvalSum += 0.5f * -praise;
 		}
 
 		// Is the current episode over?
 		if (inEpisode) {
 			episodeTicks++;
-			if (current.looking && (p.calledAge < 0 || p.calledAge >= prm.callTicks))
+			// in the air: until it lands (learnFlights). It never set off
+			// (nothing came of it in 3 ticks): not tried again for a while
+			if (p.flying || flew)
+				return out;
+			if (current.fly) {
+				if (!flightLanded && episodeTicks <= 3)
+					return out;
+				if (!flightLanded)
+					flightFailed(p, current.flyX, current.flyY);
+				endEpisode(p, d, D, flightLanded ? "landed" : "did not set off");
+			}
+			flightLanded = false;
+		}
+		if (p.flying || flew)
+			return out;
+		if (inEpisode) {
+			if (current.looking && (p.calledAge < 0 || p.calledAge >= callSpan(prm, p, d)))
 				endEpisode(p, d, D, "looked");
 		}
 		if (inEpisode) {
@@ -1669,6 +2145,13 @@ class HomeostatMind : public CreatureMind {
 				MIND_LOG("[homeostat] creature {} t{}: {}@{} walked into a wall going {} at x {:.0f}; stops\n", p.creatureId, p.tick,
 					actionName(current.decision), current.category, p.walledDir == 10 ? "west" : "east", p.x);
 				endEpisode(p, d, D, "walled", true);
+			} else if (shoreStop(p)) {
+				endEpisode(p, d, D, "water ahead");
+			} else if (!std::isnan(current.stopX) && current.category < 0 &&
+					   (std::fabs(dxTo(p, current.stopX)) < 20.0f || (wrapD(current.stopX - episodeStartX) > 0) != (dxTo(p, current.stopX) > 0))) {
+				// (at the lift, or past it: a walk ran its time and overshot,
+				// and the frog paced to and fro past the lift at x 3589)
+				endEpisode(p, d, D, "arrived");
 			} else if (finished || objectGone || stalled || episodeTicks >= limit) {
 				endEpisode(p, d, D, finished ? "finished" : objectGone ? "object gone" : stalled ? "stalled" : "time", stalled);
 			} else {
@@ -1679,6 +2162,7 @@ class HomeostatMind : public CreatureMind {
 		// Riding a lift (or another vehicle): stay put until it lets us off,
 		// then remember where it took us.
 		if (p.riding) {
+			chosenLift = ChosenLift();
 			if (!riding) {
 				riding = true;
 				rideFromX = p.x;
@@ -1693,7 +2177,7 @@ class HomeostatMind : public CreatureMind {
 
 		// Choose the next action.
 		std::vector<Candidate> candidates = evaluate(p, d, D);
-		if (p.tick < noSleepUntil || badSleepAt(p) || (p.inWater && !p.breathesWater) || starvingAwake(d)) // (never sleep in water, unless it breathes it)
+		if (p.tick < noSleepUntil || badSleepAt(p) || (p.inWater && !p.breathesWater) || starvingAwake(d) || bedtimeHungry(d) || dryingAwake(p)) // (never sleep in water, unless it breathes it)
 			candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
 								 [&](const Candidate& c) { return c.category < 0 && c.decision == prm.sleepDecision; }),
 				candidates.end());
@@ -1712,9 +2196,21 @@ class HomeostatMind : public CreatureMind {
 			candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [&](const Candidate& c) { return isFutile(p, c.category, c.decision); }),
 				candidates.end());
 		}
+		senseCrowds(p, d, D, candidates);
 		if (candidates.empty())
 			return out;
+		auto foodWalk = [](const Candidate& c) { return c.category < 0 && (c.decision == 10 || c.decision == 11) && (c.food || c.scent || c.forage) && !c.route; };
+		if (foodWalkDir != 0 && p.tick <= foodWalkTick + prm.turnBackTicks && !isBlocked(p, foodWalkDir) && !wallAhead(p, foodWalkDir))
+			for (auto& c : candidates)
+				if (foodWalk(c) && c.decision != foodWalkDir)
+					c.score -= prm.turnBackCost;
 		Candidate choice = pick(candidates, D);
+		if (foodWalk(choice)) {
+			if (foodWalkDir != 0 && choice.decision != foodWalkDir && p.tick <= foodWalkTick + prm.turnBackTicks)
+				MIND_LOG("[homeostat] creature {} t{}: turns back on its food walk\n", p.creatureId, p.tick);
+			foodWalkDir = choice.decision;
+			foodWalkTick = p.tick;
+		}
 		noteChoiceForView(candidates, choice, d, D);
 		// Asleep but not choosing to sleep (an interrupted sleep script, or
 		// a world saved mid-sleep): wake up first, or no other action can run.
@@ -1740,25 +2236,67 @@ class HomeostatMind : public CreatureMind {
 			starveLeaveX = p.x;
 			starveLeaveY = p.y;
 		}
+		if (advice.need >= 0 && !advice.followed && p.tick <= advice.tick + (unsigned int)prm.adviceTicks && choice.category == advice.category &&
+			wordOf(choice.decision) == wordOf(advice.decision)) {
+			advice.followed = true;
+			// (the young say the plan to themselves)
+			if ((int)p.stage == 1 || (int)p.stage == 2) {
+				ackSay = "self";
+				ackDecision = choice.decision;
+				ackCategory = choice.category;
+				ackUntil = p.tick + (unsigned int)prm.ackTicks;
+			}
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE taken up after {} ticks: {} category {}\n", p.creatureId, p.tick, p.tick - advice.tick, actionName(choice.decision), choice.category);
+		}
+		// (marked for achievements: the Shee statue sought when troubled, an
+		// ettin's egg put down at the incubator)
+		if (choice.category == Language::SHEE_KIND && (d[FEAR] > 0.4f || d[LONELY] > 0.4f || d[PAIN] > 0.4f))
+			pendingHappened.push_back("shees_shelter");
+		if (choice.urge == "bring:incubator:drop" && p.carryingCategory == 5 && p.genus == 3)
+			pendingHappened.push_back("special_delivery");
 		current = choice;
+		// (developer aid: what each flight chosen is for, and the best choice on foot)
+		if (static const bool watch = devenv("OPENC2E_WATCH_FLIGHT") != nullptr; watch && choice.fly) {
+			const Candidate* foot = nullptr;
+			for (auto& c : candidates)
+				if (!c.fly && (!foot || c.score > foot->score))
+					foot = &c;
+			fmt::print("* WATCH FLIGHT creature {} t{} CHOOSES to fly to {:.0f},{:.0f} from {:.0f},{:.0f} for {}{} (score {:.4f}; best on foot {} {:.4f}; bored {:.2f} hungry {:.2f} tired {:.2f})\n", p.creatureId, p.tick, choice.flyX, choice.flyY, p.x, p.y,
+				choice.place.empty() ? "a trip" : choice.place, choice.food ? ", food" : "", choice.score, foot ? actionName(foot->decision) : "-", foot ? foot->score : 0.0f, d[BORED], d[HUNGER], d[TIRED]);
+		}
+		// at the water's edge, setting off across a crossing it knows
+		if (choice.swimLink >= 0 && choice.swimLink < (int)swimLinks.size() && !p.inWater && std::fabs(dxTo(p, swimLinks[choice.swimLink].fromX)) <= prm.atPlace) {
+			swimTrip = choice.swimLink;
+			swimTripFrom = p.tick;
+			MIND_LOG("[homeostat] creature {} t{}: sets off across the water from {:.0f},{:.0f} for {:.0f},{:.0f}\n", p.creatureId, p.tick, p.x, p.y, swimLinks[swimTrip].toX, swimLinks[swimTrip].toY);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING sets off from {:.0f},{:.0f} for {:.0f},{:.0f} (used {}, failed {})\n", p.creatureId, p.x, p.y, swimLinks[swimTrip].toX, swimLinks[swimTrip].toY, swimLinks[swimTrip].uses, swimLinks[swimTrip].fails);
+		}
 		inEpisode = true;
 		fellAsleep = false;
 		episodeNudges.clear();
 		for (size_t i = 0; i < nudges.size(); i++)
-			if (nudgeHolds(nudges[i], p, choice.category, choice.decision)) {
+			if (nudgeHolds(nudges[i], p, choice.category, choice.decision) || (choice.told && nudges[i].verbs.size() == 1 && nudges[i].verbs[0] == p.heardVerb)) {
 				episodeNudges.push_back(i);
 				if (!nudges[i].verbs.empty()) {
 					if (obeyedTick != p.tick)
 						obeyed.clear();
 					obeyed.push_back(i);
 					obeyedTick = p.tick;
+					pendingHappened.push_back("do_as_told");
+					if (choice.told && choice.fly)
+						pendingHappened.push_back("cleared_for_take_off");
+					else if (choice.told && p.swimming)
+						pendingHappened.push_back("everybody_in");
 					if (devenv("OPENC2E_WATCH_OBEY"))
 						fmt::print("[homeostat] creature {} t{}: OBEYS {} (effect {:+.2f}, {} tries)\n", p.creatureId, p.tick, actionName(choice.decision), nudges[i].effect(), nudges[i].tries);
 				}
 			}
-		current.looking = choice.decision == 0 && choice.category >= 0 && choice.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks;
+		current.looking = choice.decision == 0 && choice.category >= 0 && choice.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < callSpan(prm, p, d);
 		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
-			fmt::print("[homeostat] creature {} t{}: LOOKS at category {}\n", p.creatureId, p.tick, choice.category);
+			fmt::print("[homeostat] creature {} t{}: LOOKS at category {} ({}, held {} mind ticks; pain {:.2f} fear {:.2f} hunger {:.2f} thirst {:.2f} sleepy {:.2f} cold {:.2f} hot {:.2f})\n", p.creatureId, p.tick, choice.category,
+				p.calledToLook ? "a look" : "a call", callSpan(prm, p, d), d[PAIN], d[FEAR], d[HUNGER], d[THIRST], d[SLEEPY], d[COLD], d[HOT]);
 		episodeApprovalStart = approvalNow(p);
 		if (choice.blindPress && !blindPending) {
 			blindPending = true;
@@ -1807,6 +2345,28 @@ class HomeostatMind : public CreatureMind {
 			lastObjectUse = {p.x, p.y, choice.category, choice.decision, 0};
 			lastObjectUseTick = p.tick;
 		}
+		// food makers: a device (not food, not a creature) worked: is food
+		// made by it? (working the same one again while it is judged goes on
+		// being judged, from the first)
+		// (not a way of getting about: lifts, their buttons, doors, boats.
+		// Food comes and goes with them: lift buttons were "learned" as food
+		// makers from what riders brought. A plant shaken for its fruit, or
+		// the west lab's pump of fish eggs, is.)
+		const bool getsAbout = choice.category == prm.boatCategory ||
+			std::find(prm.escapeDevices.begin(), prm.escapeDevices.end(), choice.category) != prm.escapeDevices.end();
+		if (choice.category >= 0 && !getsAbout && choice.decision >= 1 && choice.decision <= 3 && episodeAgent.get())
+			for (auto& s : p.visible)
+				if (s.agent == episodeAgent && s.who.empty() && s.edible < 0.05f) {
+					bool again = pendingMaker.category == choice.category && pendingMaker.decision == choice.decision &&
+						std::fabs(wrapD(s.x - pendingMaker.x)) < 60.0f && std::fabs(s.y - pendingMaker.y) < 60.0f;
+					if (!again) {
+						pendingMaker = {s.x, s.y, choice.category, choice.decision, 0, 0};
+						pendingMakerTick = p.tick;
+						makerReached = false;
+						makerFoodBefore.clear();
+					}
+					break;
+				}
 		episodeTicks = 0;
 		closest = 1e9f;
 		lastProgress = 0;
@@ -1821,13 +2381,65 @@ class HomeostatMind : public CreatureMind {
 		feltAny.fill(false);
 		if (chooseSleep)
 			sleepStartDrives = d;
+			bedHunger = bodyHunger;
 
 		if (choice.category >= 0)
 			out.attentionCategory = choice.category;
 		if (choice.target)
 			out.attentionAgent = choice.target;
 		out.decision = choice.decision;
+		// developer aid: OPENC2E_WATCH_KINDS prints each choice made for a
+		// "bring" urge (Kinds.h)
+		static const bool watchKinds = devenv("OPENC2E_WATCH_KINDS") != nullptr;
+		if (watchKinds && choice.urge.rfind("bring:", 0) == 0)
+			fmt::print("* KINDS creature {} t{}: {} ({} on category {}) at {:.0f},{:.0f}, carrying {}\n", p.creatureId, p.tick, choice.urge, actionName(choice.decision),
+				choice.category, p.x, p.y, p.carryingCategory);
 		return out;
+	}
+
+	// a dream of an action that went well (Dreams.h): its expectation moves a
+	// little toward what happened then; only one already learned
+	void rehearse(int category, int decision, const std::array<float, 17>& change, float strength) override {
+		auto it = expectations.find((category + 1) * 64 + decision);
+		if (it == expectations.end() || it->second.count == 0 || strength <= 0)
+			return;
+		Expectation& e = it->second;
+		const float k = std::min(1.0f, strength) * brainLearn;
+		for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+			if (change[i] != 0.0f)
+				e.delta[i] += k * (change[i] - e.delta[i]);
+		if (dreamWatched())
+			fmt::print("[homeostat] REHEARSE {} {} ({:.2f})\n", category, actionName(decision), k);
+	}
+	// a lesson from another member of its hive (Hive.h): learned as from
+	// its own doing at a share (as one seen is: watchOthers), tried or not,
+	// and not counted as a try
+	void hiveLearn(const MindLesson& l, float strength) override {
+		if (strength <= 0.0f || l.category < 0)
+			return;
+		const float w = prm.hiveShare * std::min(strength, 2.0f);
+		Expectation& e = expectation(l.category, l.decision);
+		float before = 0, after = 0;
+		int shown = -1;
+		for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+			if (l.felt[i]) {
+				const float was = e.delta[i];
+				e.delta[i] += std::min(1.0f, w * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (l.change[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning)) *
+							  (l.change[i] - e.delta[i]);
+				if (shown < 0 || std::fabs(l.change[i]) > std::fabs(l.change[shown])) {
+					shown = i;
+					before = was;
+					after = e.delta[i];
+				}
+			}
+		static const bool watch = devenv("OPENC2E_WATCH_HIVE") != nullptr;
+		if (watch && shown >= 0)
+			fmt::print("[homeostat] HIVE LEARN {} on category {}: expects {} {:+.3f} -> {:+.3f} (felt {:+.3f}, share {:.2f}, tried {})\n", actionName(l.decision), l.category,
+				DRIVE_NAMES[shown], before, after, l.change[shown], w, e.count);
+	}
+	float expectedChange(int category, int decision, int drive) const override {
+		auto it = expectations.find((category + 1) * 64 + decision);
+		return it == expectations.end() || drive < 0 || drive >= NUM_DRIVES ? std::nanf("") : it->second.delta[drive];
 	}
 
 	// World saving: one fact per line, readable and hand-editable.
@@ -1835,6 +2447,14 @@ class HomeostatMind : public CreatureMind {
 	// creatures, the save was 28 MB; 2026-11-13)
 	std::string saveState() const override {
 		std::string s = fmt::format("statever 9\nvalence {}\nmood {}\nepisodes {}\nstimuli {}\n", valence, mood, episodes, stimuliSeen);
+		if (swims > 0 || waterFeel != 0.0f)
+			s += fmt::format("waterfeel {:.4g} {}\n", waterFeel, swims);
+		for (auto& sl : swimLinks)
+			s += fmt::format("swimlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", sl.fromX, sl.fromY, sl.toX, sl.toY, sl.uses, sl.fails);
+		if (flightsMade > 0)
+			s += fmt::format("flights {}\n", flightsMade);
+		for (auto& fl : flightLinks)
+			s += fmt::format("flightlink {:.0f} {:.0f} {:.0f} {:.0f} {} {}\n", fl.fromX, fl.fromY, fl.toX, fl.toY, fl.uses, fl.fails);
 		s += "drift";
 		for (float f : drift)
 			s += fmt::format(" {:.4g}", f);
@@ -1842,6 +2462,8 @@ class HomeostatMind : public CreatureMind {
 		for (float f : habituation)
 			s += fmt::format(" {:.4g}", f);
 		s += "\n";
+		for (auto& [category, wp] : wordProgress)
+			s += fmt::format("wordprogress {} {:.4g}\n", category, wp);
 		for (auto& [key, e] : expectations) {
 			// (one never tried and with nothing in it is not written: as
 			// good as absent)
@@ -1888,6 +2510,10 @@ class HomeostatMind : public CreatureMind {
 		for (auto& fp : foodPlaces)
 			s += fmt::format("food {} {} {} {} {} {}\n", fp.x, fp.y, fp.tick, fp.confidence, fp.meals, fp.category);
 		s += fmt::format("restless {}\n", hungryTicks);
+		if (adviceTried > 0)
+			s += fmt::format("advice {} {}\n", adviceTried, adviceGood);
+		for (auto& [k, v] : provisional)
+			s += fmt::format("provisional {} {} {} {:.4g}\n", k / NUM_DRIVES / 64 - 1, (k / NUM_DRIVES) % 64, k % NUM_DRIVES, v);
 		if (gaitWalk)
 			s += "gaitwalk 1\n";
 		for (auto& e : exits)
@@ -1898,11 +2524,13 @@ class HomeostatMind : public CreatureMind {
 			s += fmt::format("boat {} {} {}\n", decision, bl.dx, bl.rides);
 		for (auto& tl : travelLinks)
 			s += fmt::format("tlink {} {} {} {} {} {} {}\n", tl.fromX, tl.fromY, tl.toX, tl.toY, tl.category, tl.decision, tl.uses);
+		for (auto& m : foodMakers)
+			s += fmt::format("foodmaker {:.0f} {:.0f} {} {} {} {}\n", m.x, m.y, m.category, m.decision, m.uses, m.fails);
 		for (auto& cb : callButtons)
 			s += fmt::format("callbtn {} {} {} {}\n", cb.x, cb.y, cb.worked, cb.failed);
 		for (auto& [from, edges] : placeMap)
 			for (auto& e : edges)
-				s += fmt::format("pedge {} {} {} {} {} {:.0f} {} {}\n", from.first, from.second, e.to.first, e.to.second, e.dir, e.cost, e.uses, e.fails);
+				s += fmt::format("pedge {} {} {} {} {} {:.0f} {} {} {}\n", from.first, from.second, e.to.first, e.to.second, e.dir, e.cost, e.uses, e.fails, e.wet ? 1 : 0);
 		s += fmt::format("fallrate {}\n", fallHurtPerPx);
 		for (auto& f : painfulDrops)
 			s += fmt::format("pdrop {:.0f} {:.0f} {} {}\n", f.x, f.y, f.dir, f.hurt);
@@ -1936,7 +2564,39 @@ class HomeostatMind : public CreatureMind {
 			l >> what;
 			if (what == "statever")
 				l >> version;
-			else if (what == "prior") {
+			else if (what == "waterfeel") {
+				float f;
+				int n = 0;
+				l >> f >> n;
+				if (!l.fail() && std::isfinite(f)) {
+					waterFeel = std::clamp(f, -1.0f, 1.0f);
+					swims = std::max(0, n);
+				}
+			}
+			else if (what == "swimlink") {
+				SwimLink sl;
+				l >> sl.fromX >> sl.fromY >> sl.toX >> sl.toY >> sl.uses >> sl.fails;
+				if (!l.fail() && swimLinks.size() < prm.swimLinkMax)
+					swimLinks.push_back(sl);
+			}
+			else if (what == "flights") {
+				int n = 0;
+				if (l >> n)
+					flightsMade = std::max(0, n);
+			}
+			else if (what == "flightlink") {
+				SwimLink fl;
+				l >> fl.fromX >> fl.fromY >> fl.toX >> fl.toY >> fl.uses >> fl.fails;
+				if (!l.fail() && flightLinks.size() < prm.flightLinkMax)
+					flightLinks.push_back(fl);
+			}
+			else if (what == "wordprogress") {
+				int category;
+				float wp;
+				l >> category >> wp;
+				if (l && category >= 0)
+					wordProgress[category] = std::clamp(wp, 0.0f, 1.0f);
+			} else if (what == "prior") {
 				int category, decision;
 				float prior;
 				l >> category >> decision >> prior;
@@ -1966,6 +2626,9 @@ class HomeostatMind : public CreatureMind {
 				PlaceEdge e;
 				l >> from.first >> from.second >> e.to.first >> e.to.second >> e.dir >> e.cost >> e.uses >> e.fails;
 				if (l && (e.dir == 10 || e.dir == 11) && placeEdges < prm.placeEdgeMax) {
+					int wet = 0;
+					if (l >> wet) // (saves from before 2026-12-15 have none)
+						e.wet = wet != 0;
 					placeMap[from].push_back(e);
 					placeEdges++;
 				}
@@ -2017,6 +2680,11 @@ class HomeostatMind : public CreatureMind {
 					}
 					metAt[who] = m;
 				}
+			} else if (what == "foodmaker") {
+				FoodMaker m;
+				l >> m.x >> m.y >> m.category >> m.decision >> m.uses >> m.fails;
+				if (l && foodMakers.size() < 2 * prm.makerMax && m.category >= 0 && m.decision >= 1 && m.decision <= 3)
+					foodMakers.push_back(m);
 			} else if (what == "tlink") {
 				TravelLink tl;
 				l >> tl.fromX >> tl.fromY >> tl.toX >> tl.toY >> tl.category >> tl.decision >> tl.uses;
@@ -2072,6 +2740,17 @@ class HomeostatMind : public CreatureMind {
 				l >> sig >> tries >> approval;
 				if (l)
 					savedNudges[sig] = {tries, approval};
+			} else if (what == "provisional") {
+				int category = 0, decision = 0, need = 0;
+				float v = 0;
+				l >> category >> decision >> need >> v;
+				if (l && category >= -1 && decision >= 0 && decision < 64 && need >= 0 && need < NUM_DRIVES && v < 0.0f)
+					provisional[((category + 1) * 64 + decision) * NUM_DRIVES + need] = v;
+			} else if (what == "advice") {
+				int tried = 0, good = 0;
+				l >> tried >> good;
+				if (l && tried >= 0 && good >= 0 && good <= tried)
+					adviceTried = tried, adviceGood = good;
 			} else if (what == "valence")
 				l >> valence;
 			else if (what == "mood")
@@ -2228,7 +2907,11 @@ class HomeostatMind : public CreatureMind {
 			return;
 		std::map<std::string, float*> known = {{"hungerPatience", &prm.hungerPatience}, {"travelHalf", &prm.travelHalf},
 			{"floorChangeDistance", &prm.floorChangeDistance}, {"routeMaxCost", &prm.routeMaxCost}, {"seekDistanceCost", &prm.seekDistanceCost},
-			{"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn}};
+			{"wordCuriosity", &prm.wordCuriosity}, {"wordPrior", &prm.wordPrior}, {"exploreWant", &prm.exploreWant}, {"noveltyMin", &prm.noveltyMin}, {"noveltyReturn", &prm.noveltyReturn},
+			{"crowdLeaveAt", &prm.crowdLeaveAt}, {"crowdRadius", &prm.crowdRadius}, {"crowdRelief", &prm.crowdRelief},
+			{"crowdJoin", &prm.crowdJoin}, {"crowdAhead", &prm.crowdAhead},
+			{"exploreFloorWant", &prm.exploreFloorWant}, {"exploreStick", &prm.exploreStick}, {"frontierLift", &prm.frontierLift}, {"targetLandWeight", &prm.targetLandWeight},
+			{"fullHunger", &prm.fullHunger}, {"fullCost", &prm.fullCost}, {"turnBackCost", &prm.turnBackCost}, {"makerMeal", &prm.makerMeal}, {"makerTryPull", &prm.makerTryPull}, {"makerTryHunger", &prm.makerTryHunger}};
 		std::stringstream ss(env);
 		std::string item;
 		while (std::getline(ss, item, ',')) {
@@ -2258,6 +2941,53 @@ class HomeostatMind : public CreatureMind {
 	int activeInstincts = 0, dormantInstincts = 0;
 	std::vector<std::pair<std::string, float>> brainSettings; // BrainProfiles: applied in applyTemperament
 	int pendingNovelty = 0; // MindOutput::noveltyOutcome, for the next tick
+	// curiosity about words still to learn (prm.wordCuriosity): progress at
+	// each kind of teaching machine (category, 0-1, saved), and its latest
+	// press: the new-word hearings that came of it (the machine speaks a
+	// little after the press), settled wordPressWindow mind ticks after it
+	std::map<int, float> wordProgress;
+	struct WordPress {
+		unsigned int at = 0;
+		int hearings = 0;
+		bool pending = false;
+	};
+	std::map<int, WordPress> wordPresses;
+	static constexpr unsigned int wordPressWindow = 30;
+	void settleWordPress(int category, WordPress& w) {
+		// two new-word hearings (a press says its word twice) is full progress
+		const float rate = std::min(1.0f, w.hearings / 2.0f);
+		float& wp = wordProgress[category];
+		wp += (rate > wp ? prm.wordProgressRise : prm.wordProgressFall) * (rate - wp);
+		if (wp < 0.02f)
+			wordProgress.erase(category);
+		w.hearings = 0;
+		w.pending = false;
+	}
+	void noteWordHearings(const MindPerception& p) {
+		const bool pressing = inEpisode && current.category >= 0 && (current.decision == 1 || current.decision == 2);
+		if (p.wordHearings > 0 && p.wordHearingsCategory >= 0) {
+			const int category = p.wordHearingsCategory;
+			WordPress& w = wordPresses[category];
+			if ((pressing && current.category == category) || w.pending)
+				w.hearings += p.wordHearings;
+			else {
+				// taught while near it, another pressing: a little drawn too
+				const float rate = std::min(1.0f, p.wordHearings / 2.0f);
+				float& wp = wordProgress[category];
+				if (rate > wp)
+					wp += 0.5f * prm.wordProgressRise * (rate - wp);
+			}
+		}
+		for (auto& [category, w] : wordPresses)
+			if (w.pending && p.tick >= w.at && p.tick - w.at > wordPressWindow)
+				settleWordPress(category, w);
+	}
+	// the life stage's weight for curiosity about words (machines teach
+	// babies little; the grown have little left to learn)
+	static float wordStageWeight(int stage) {
+		static const float w[7] = {0.3f, 1.0f, 1.0f, 0.6f, 0.3f, 0.2f, 0.1f};
+		return stage >= 0 && stage < 7 ? w[stage] : 0.3f;
+	}
 	// inborn nudges (Params::innateNudge): from instincts that name no drive
 	struct Nudge {
 		std::string signature;
@@ -2272,6 +3002,7 @@ class HomeostatMind : public CreatureMind {
 		float effect() const { return (value * weight + approvalSum) / (weight + tries); }
 	};
 	std::vector<Nudge> nudges;
+	static inline const std::string kOurStay = "zeetures:stay"; // ("stay": Params::stayTicks)
 	std::map<std::string, std::pair<int, float>> savedNudges; // signature -> tries, approval (until the gene is read again)
 	std::vector<size_t> episodeNudges; // the nudges whose situation held when this episode began
 	float episodeApprovalStart = 0;
@@ -2284,22 +3015,130 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::vector<size_t> obeyed; // the nudges of the last thing done as told, and when
 	unsigned int obeyedTick = 0;
+	// the last advice (Params::adviceRelief): the need it answered, the
+	// action, when, and whether it was taken up; and how advice has turned
+	// out (taken up, and the need eased), which its trust in the hand follows
+	struct Advice {
+		int need = -1, category = -1, decision = -1;
+		unsigned int tick = 0;
+		bool followed = false;
+	} advice;
+	int adviceTried = 0, adviceGood = 0;
+	// something to say about advice (Params::listenPraise): "self" (the plan,
+	// while doing it: that decision on that category) or a relief, until when
+	std::string ackSay;
+	int ackDecision = -1, ackCategory = -1;
+	unsigned int ackUntil = 0;
+	// what advice has added to expectations and doing has not yet borne out:
+	// (expectation key * NUM_DRIVES + need) -> its share (below 0). Tried
+	// and found wrong, it is taken back; borne out, it is the creature's own.
+	// (Saved, so it goes on fading after a load.)
+	std::map<int, float> provisional;
+	unsigned int provisionalAt = 0; // when it last faded
+	// untried advice fades (Params::adviceHalfLife): each share moves back
+	// toward nothing, and the expectation with it (never past expecting
+	// nothing of the action)
+	void fadeProvisional(const MindPerception& p) {
+		const unsigned int dt = provisionalAt && p.tick > provisionalAt ? p.tick - provisionalAt : 0;
+		provisionalAt = p.tick;
+		if (!dt || provisional.empty())
+			return;
+		const float keep = std::pow(0.5f, (float)dt / std::max(1.0f, prm.adviceHalfLife));
+		for (auto it = provisional.begin(); it != provisional.end();) {
+			const int need = it->first % NUM_DRIVES, key = it->first / NUM_DRIVES;
+			const float gone = it->second * (1.0f - keep); // (below 0, as the share is)
+			it->second -= gone;
+			if (auto e = expectations.find(key); e != expectations.end() && e->second.delta[need] < 0.0f)
+				e->second.delta[need] = std::min(0.0f, e->second.delta[need] - gone);
+			if (it->second > -0.001f)
+				it = provisional.erase(it);
+			else
+				++it;
+		}
+	}
+	// the episode ending now was the advice taken up, done to the end or
+	// until the need changed (cut short before that, it is not judged)
+	bool adviceDone(const char* why) const {
+		return advice.followed && advice.need >= 0 && advice.need < NUM_DRIVES && current.category == advice.category &&
+			   wordOf(current.decision) == wordOf(advice.decision) && (feltAny[advice.need] || std::string(why) == "finished");
+	}
+	static bool dreamWatched() {
+		static const bool watch = devenv("OPENC2E_WATCH_DREAMS") != nullptr;
+		return watch;
+	}
+	static bool adviceWatched() {
+		static const bool watch = devenv("OPENC2E_WATCH_ADVICE") != nullptr || devenv("OPENC2E_TEST_THEN") != nullptr;
+		return watch;
+	}
+	// how far it trusts what the hand tells it, about 0.25-1.5 (1: as far as
+	// it learns from watching another of its kind): how doing as it was told
+	// has felt (its obedience instincts' effect against their inborn
+	// strength) times how the hand's advice has turned out
+	float handTrust() const {
+		float sum = 0.0f;
+		int n = 0;
+		for (auto& nd : nudges)
+			if (!nd.verbs.empty() && nd.value > 0.0f) {
+				sum += std::clamp(nd.effect() / nd.value, 0.0f, 1.5f);
+				n++;
+			}
+		const float obeying = n > 0 ? sum / (float)n : 1.0f;
+		const float record = 2.0f * (adviceGood + 1.0f) / (adviceTried + 2.0f);
+		return std::clamp(obeying * record, 0.25f, 1.5f);
+	}
+	// the hand's answer to a need it spoke of: advice about that need
+	void takeAdvice(const MindPerception& p, const std::array<float, NUM_DRIVES>& d) {
+		const int need = p.answeredNeed;
+		if (need < 0 || need >= NUM_DRIVES || p.heardVerb < 0 || !p.actions)
+			return;
+		// the action the verb names (the world's walks for left and right,
+		// its sleep for rest), and what to: the thing named, or for "come"
+		// with none, the hand
+		const MindAction* act = nullptr;
+		for (auto& a : *p.actions)
+			if (wordOf(a.decision) == p.heardVerb && (!act || a.decision == p.heardVerb))
+				act = &a;
+		if (!act)
+			return;
+		const int category = !act->needsObject ? -1 : p.heardNoun >= 0 ? p.heardNoun : p.heardVerb == 4 ? 1 : -2;
+		if (category == -2)
+			return; // ("then eat": eat what? nothing to tie to the need)
+		const int stage = std::clamp((int)p.stage, 0, 6);
+		const float trust = handTrust();
+		const float w = prm.watchShare * trust * prm.watchStage[(size_t)stage];
+		Expectation& e = expectation(category, act->decision);
+		const float before = e.delta[need];
+		const float target = -std::min(prm.adviceRelief, std::max(0.05f, d[need]));
+		if (e.delta[need] > target)
+			e.delta[need] += std::min(1.0f, w * prm.learningRate * dazedLearning() * prm.driveLearning[need] * prm.betterLearning) * (target - e.delta[need]);
+		provisional[((category + 1) * 64 + act->decision) * NUM_DRIVES + need] += e.delta[need] - before;
+		advice = {need, category, act->decision, p.tick, false};
+		if (adviceWatched())
+			fmt::print("[homeostat] creature {} t{}: ADVICE for {} ({:.2f}): {} category {}; expects {} {:+.3f} -> {:+.3f} (trust {:.2f}, weight {:.3f}, {} of {} advice eased)\n",
+				p.creatureId, p.tick, DRIVE_NAMES[need], d[need], actionName(act->decision), category, DRIVE_NAMES[need], before, e.delta[need], trust, w, adviceGood, adviceTried);
+	}
 	int heardDone = 0, lastHeardAge = -1; // times it has done what was last said
 	bool calledIn = false; // this call has been answered (looked round, or not)
 	// the action a heard verb names, for this decision (the walks the world
 	// lends go for left and right, its sleep for rest)
 	static int wordOf(int decision) { return decision == 26 ? 10 : decision == 27 ? 11 : decision == 25 ? 9 : decision; }
+	static constexpr int STAY_VERB = 0;
+	static constexpr int FLY_VERB = 14, SWIM_VERB = 15; // (NewVerbs.h)
+	static bool isStay(const Nudge& n) { return n.verbs.size() == 1 && n.verbs[0] == STAY_VERB; }
+	// how long what was heard holds (mind ticks): "stay" longer
+	int heardSpan(const MindPerception& p) const { return p.heardVerb == STAY_VERB ? prm.stayTicks : p.heardVerb == SWIM_VERB ? prm.swimTicks : prm.heardTicks; }
 	bool nudgeHolds(const Nudge& n, const MindPerception& p, int category, int decision) const {
 		if (!n.verbs.empty() || !n.nouns.empty()) {
-			if (p.heardAge < 0 || p.heardAge >= prm.heardTicks)
+			if (p.heardAge < 0 || p.heardAge >= heardSpan(p))
 				return false;
 			if (!n.verbs.empty() && std::find(n.verbs.begin(), n.verbs.end(), p.heardVerb) == n.verbs.end())
 				return false;
 			if (!n.nouns.empty() && std::find(n.nouns.begin(), n.nouns.end(), p.heardNoun) == n.nouns.end())
 				return false;
 			// to the thing named; "come" with none named, to the hand; nothing
-			// else is done to the hand unasked
-			if (category >= 0) {
+			// else is done to the hand unasked ("stay": still, watching
+			// whatever it watches, the hand too)
+			if (category >= 0 && !isStay(n)) {
 				const int meant = p.heardNoun >= 0 ? p.heardNoun : p.heardVerb == 4 ? 1 : -1;
 				if (meant >= 0 ? category != meant : category == 1)
 					return false;
@@ -2324,6 +3163,13 @@ class HomeostatMind : public CreatureMind {
 	std::vector<std::pair<AgentRef, unsigned int>> triedDevices; // passed over while escaping, and when
 	std::map<int, BoatLink> boatLinks; // decision -> learned ride
 	std::vector<TravelLink> travelLinks;
+	float lastFeltHunger = 0; // (the mind log: hunger as felt when it last chose)
+	float autumnShare = 0; // the autumn appetite now (fullHunger: full a little later)
+	std::vector<FoodMaker> foodMakers; // devices that made food (and dispensers that gave none)
+	FoodMaker pendingMaker; // the device being worked, while it is judged
+	unsigned int pendingMakerTick = 0;
+	bool makerReached = false; // got to it
+	std::vector<Agent*> makerFoodBefore; // the food around it when chosen (only compared)
 
 	// ---- Sense of place: rooms remembered ----
 	struct RoomSighting {
@@ -2376,9 +3222,20 @@ class HomeostatMind : public CreatureMind {
 		float cost = 0; // pixels covered
 		int uses = 0; // times taken (0: only inferred, the way back along a level floor)
 		int fails = 0; // tries that met a wall or got nowhere
+		// made in deep water, or falling into it: never on a route (a way
+		// across water is a swim link; once routes walked creatures off the
+		// west shore, 2026-12-15)
+		bool wet = false;
 	};
 	std::map<Cell, std::vector<PlaceEdge>> placeMap;
 	size_t placeEdges = 0;
+	bool mapWet = false, lastWet = false; // in deep water in the cell it was in; last tick
+	struct RecentEdge {
+		Cell from, to;
+		int dir = 0;
+		unsigned int tick = 0;
+	};
+	std::vector<RecentEdge> recentEdges; // the last few steps between cells, newest last
 	Cell mapCell{0, 0};
 	bool mapCellValid = false;
 	float mapX = 0, mapY = 0;
@@ -2407,6 +3264,37 @@ class HomeostatMind : public CreatureMind {
 	unsigned int boatTryTick = 0;
 	unsigned int boatFlipUntil = 0; // until then, use the other action than learned/guessed
 	bool wasInWater = false;
+	// deep water (swimming, phase 4): its feel for it, the swim under way
+	// (its lowest breath, since when), and swims counted
+	float waterFeel = 0;
+	// ways across deep water it knows (learnSwimLink; saved), the one it is
+	// crossing now (swimTrip, since swimTripFrom), and where it was last on
+	// dry land on its feet (the start of a swim)
+	struct SwimLink {
+		float fromX = 0, fromY = 0, toX = 0, toY = 0;
+		int uses = 0, fails = 0;
+	};
+	std::vector<SwimLink> swimLinks;
+	// flights it knows (its own that got there, and ones it saw), apart from
+	// the place map, whose ways are for walking: used only while it can fly
+	std::vector<SwimLink> flightLinks;
+	int flightsMade = 0;
+	bool flew = false; // in the air since its flight began
+	float flewFromX = 0, flewFromY = 0;
+	struct FlyFailed {
+		float x = 0, y = 0;
+		unsigned int until = 0;
+	};
+	std::vector<FlyFailed> flyFailed;
+	int swimTrip = -1;
+	unsigned int swimTripFrom = 0;
+	float swimDryX = 0, swimDryY = 0, swimInX = 0, swimInY = 0;
+	unsigned int swimDryTick = 0;
+	bool swimInFromLand = false;
+	bool swimNow = false;
+	float swimLowBreath = 1;
+	unsigned int swimFrom = 0;
+	int swims = 0;
 	bool waterRaw = false;
 	unsigned int waterRawSince = 0;
 	ExitLink lastObjectUse; // the most recent object action, for exit learning
@@ -2472,6 +3360,8 @@ class HomeostatMind : public CreatureMind {
 	std::vector<std::array<float, NUM_DRIVES>> viewEase;
 	std::array<float, NUM_DRIVES> viewDrives{};
 	float viewD = 0, viewX = 0, viewY = 0;
+	float viewWaterEase = 0;
+	bool viewSwimsByChoice = false;
 	unsigned int viewChose = 0, viewTick = 0;
 	struct MoodSample {
 		unsigned int tick;
@@ -2538,6 +3428,8 @@ class HomeostatMind : public CreatureMind {
 	std::array<float, NUM_DRIVES> sleepStartDrives{};
 	unsigned int noSleepUntil = 0;
 	unsigned int wokenUntil = 0; // (woken by an urgent need: awake until then)
+	float bodyHunger = 0, bodySleepy = 0; // the body's own, this tick (0-1), before anticipation
+	float bedHunger = 0; // the body's hunger as it went to sleep
 	bool fellAsleep = false; // during the current sleep episode
 	bool sleepRefused = false; // the episode ending now was a refused sleep
 	float badSleepX = 0, badSleepY = 0; // where a sleep was cut short by cold or heat
@@ -2580,7 +3472,12 @@ class HomeostatMind : public CreatureMind {
 	}
 	std::map<int, unsigned int> exploreBlockedUntil; // room -> not explored toward until then
 	int exploreTarget = -1; // the room the latest explore trip heads for
+	int exploreFloorTarget = -1; // the room on another floor it is trying to get to
+	unsigned int exploreFloorSince = 0; // since when
+	float pendingCuriosity = 0; // MindOutput::curiositySatisfied, for the next tick
 	unsigned int starveLeaveTick = 0; // the latest try at leaving for food (see starveLeaveHunger)
+	int foodWalkDir = 0; // the way of the latest walk for food (10 west, 11 east; see turnBackCost)
+	unsigned int foodWalkTick = 0;
 	float starveLeaveX = 0, starveLeaveY = 0;
 
 	// East-west distances the short way round a wrapping world (C2's joins
@@ -2599,6 +3496,70 @@ class HomeostatMind : public CreatureMind {
 		return d;
 	}
 	float dxTo(const MindPerception& p, float x) const { return wrapD(x - p.x); }
+
+	// Crowd sense: the other creatures in sight within crowdRadius of (x, y),
+	// leaving out the one named (the creature acted on)
+	int othersAround(const MindPerception& p, float x, float y, const std::string& besides = "") const {
+		int n = 0;
+		for (auto& s : p.visible)
+			if (!s.who.empty() && s.who != besides && std::hypot(wrapD(s.x - x), s.y - y) < prm.crowdRadius)
+				n++;
+		return n;
+	}
+	// and those ahead on a walk west (10) or east (11), from `from` px on to
+	// crowdAhead, at about its height
+	int othersAhead(const MindPerception& p, int dir, float from = 0.0f) const {
+		int n = 0;
+		for (auto& s : p.visible) {
+			if (s.who.empty() || std::fabs(s.y - p.y) > 150.0f)
+				continue;
+			float ahead = dir == 10 ? -dxTo(p, s.x) : dxTo(p, s.x);
+			if (ahead > from && ahead < prm.crowdAhead)
+				n++;
+		}
+		return n;
+	}
+
+	// Crowds are crowding (owner, 2026-11-26: "I want creatures to be social,
+	// find each other to reduce loneliness and to mate--but also to
+	// explore"). Crowded rises only after a creature has joined a crowd, too
+	// late for joining to be learned as its cause, so they walked up to one
+	// another until 4 or more stood together in a third of all choices, and
+	// those who walked out walked into the next crowd. Whatever would leave it
+	// among crowdCount or more others is expected to raise Crowded; one or two
+	// companions cost nothing, and a pressing survival need (food among the
+	// crowd) outweighs it.
+	void senseCrowds(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, std::vector<Candidate>& cands) {
+		if (prm.crowdJoin <= 0.0f)
+			return;
+		float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[SUFFOCATE], d[THIRST]});
+		float weight = 1.0f - std::clamp(survival, 0.0f, 1.0f);
+		if (weight <= 0.0f)
+			return;
+		int here = othersAround(p, p.x, p.y);
+		auto cost = [&](int n) {
+			if (n < prm.crowdCount)
+				return 0.0f;
+			Expectation e;
+			e.delta[CROWDED] = prm.crowdJoin * std::min(1.0f, (float)(n - prm.crowdCount + 1) / (float)prm.crowdCount);
+			return weight * predictedRelief(d, D, e); // (negative)
+		};
+		for (auto& c : cands) {
+			if (c.escape || c.boatCall || c.who == "out of the crowd" || c.who.rfind("away from ", 0) == 0 || c.who.rfind("shy of ", 0) == 0)
+				continue;
+			int dir = c.decision == 26 ? 10 : c.decision == 27 ? 11 : c.decision;
+			int n = here;
+			if (c.category < 0 && (dir == 10 || dir == 11))
+				n = othersAhead(p, dir);
+			else if (c.category >= 0)
+				for (auto& s : p.visible)
+					if (s.category == c.category && (c.target ? s.agent == c.target : s.who.empty())) {
+						n = othersAround(p, s.x, s.y, s.who);
+						break;
+					}
+			c.score += cost(n);
+		}
+	}
 
 	bool isBlocked(const MindPerception& p, int decision) const {
 		int dir = decision == 26 ? 10 : decision == 27 ? 11 : decision;
@@ -2622,19 +3583,35 @@ class HomeostatMind : public CreatureMind {
 	bool starvingAwake(const std::array<float, NUM_DRIVES>& d) const {
 		return d[HUNGER] >= prm.starveAwake && d[SLEEPY] < prm.exhausted && d[TIRED] < prm.exhausted;
 	}
+	// too hungry to go to bed yet: eat first (see prm.bedtimeHunger). The
+	// body's own hunger, not hunger as anticipation makes it felt
+	bool bedtimeHungry(const std::array<float, NUM_DRIVES>& d) const {
+		static const bool off = devenv("OPENC2E_NO_BEDTIME_MEAL") != nullptr; // (to compare)
+		return !off && bodyHunger >= prm.bedtimeHunger && d[SLEEPY] < prm.exhausted && d[TIRED] < prm.exhausted;
+	}
+	// asleep: may hunger wake it yet? Not before the sleep has done most of
+	// its work, unless it is starving outright
+	bool hungerMayWake() const {
+		static const bool off = devenv("OPENC2E_NO_BEDTIME_MEAL") != nullptr;
+		// (starving already at bedtime, an exhausted creature, sleeps on: woken
+		// at once it dropped off again within seconds, again and again)
+		return off || bodySleepy <= prm.sleepFirst || (bodyHunger >= prm.starvingWake && bedHunger < prm.starvingWake);
+	}
 
 	// A bodily need that has risen sharply since falling asleep (hunger,
 	// cold, pain from a slap...), or -1. Boredom or loneliness do not wake.
 	int wakeReason(const std::array<float, NUM_DRIVES>& d) const {
 		int worst = -1;
 		for (int i : {PAIN, HUNGER, COLD, HOT, FEAR, INJURY, SUFFOCATE, THIRST}) {
+			if (i == HUNGER && !hungerMayWake())
+				continue;
 			if (d[i] >= prm.wakeLevel && d[i] - sleepStartDrives[i] >= prm.wakeRise && (worst < 0 || d[i] > d[worst]))
 				worst = i;
 		}
 		// starving and no longer near exhaustion: hunger wakes it (see
 		// starveAwake; one that slept because exhausted was woken as soon as
 		// it was a hair less so)
-		if (worst < 0 && starvingAwake(d) && std::max(d[SLEEPY], d[TIRED]) < prm.exhausted - prm.wakeRise)
+		if (worst < 0 && starvingAwake(d) && std::max(d[SLEEPY], d[TIRED]) < prm.exhausted - prm.wakeRise && hungerMayWake())
 			worst = HUNGER;
 		return worst;
 	}
@@ -2655,6 +3632,104 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < NUM_DRIVES; i++)
 			d[i] = raw[i] / 255.0f;
 		return d;
+	}
+
+	// food (not a creature) close to where a device is
+	bool isFoodAround(const SeenAgent& f, float x, float y) const {
+		return f.who.empty() && f.edible >= 0.05f && f.eatable && std::fabs(wrapD(f.x - x)) < prm.makerNear && std::fabs(f.y - y) < prm.makerNear;
+	}
+
+	// the food maker remembered for this device here (exact), or else for
+	// its kind and use elsewhere (elsewhere: only one that has made food)
+	const FoodMaker* foodMakerFor(int category, int decision, float x, float y, bool* exact) const {
+		const FoodMaker* other = nullptr;
+		for (auto& m : foodMakers)
+			if (m.category == category && m.decision == decision) {
+				if (std::fabs(wrapD(m.x - x)) < 200.0f && std::fabs(m.y - y) < prm.sameLevel) {
+					*exact = true;
+					return &m;
+				}
+				if (m.uses > 0 && (!other || m.uses > other->uses))
+					other = &m;
+			}
+		*exact = false;
+		return other;
+	}
+
+	void judgeFoodMaker(const MindPerception& p) {
+		if (pendingMaker.category < 0)
+			return;
+		// (what food is there is noted on getting to it: food that came
+		// into sight on the way there is not of its making)
+		if (!makerReached && std::fabs(dxTo(p, pendingMaker.x)) < 120.0f && std::fabs(p.y - pendingMaker.y) < prm.sameLevel) {
+			makerReached = true;
+			for (auto& f : p.visible)
+				if (isFoodAround(f, pendingMaker.x, pendingMaker.y))
+					makerFoodBefore.push_back(f.agent.get());
+			return;
+		}
+		auto find = [&]() -> FoodMaker* {
+			for (auto& m : foodMakers)
+				if (m.category == pendingMaker.category && m.decision == pendingMaker.decision &&
+					std::fabs(wrapD(m.x - pendingMaker.x)) < 200.0f && std::fabs(m.y - pendingMaker.y) < prm.sameLevel)
+					return &m;
+			return nullptr;
+		};
+		// (makerMax of each: makers, and dispensers that gave nothing. One
+		// list for both let the makers push out the duds, and hungry norns
+		// pressed the medicine cabinet over and over: 500 times in a run.)
+		auto add = [&](const FoodMaker& m) {
+			const bool dud = m.uses == 0;
+			if ((size_t)std::count_if(foodMakers.begin(), foodMakers.end(), [&](auto& f) { return (f.uses == 0) == dud; }) >= prm.makerMax) {
+				// (the least used maker, or the oldest dud)
+				auto worst = foodMakers.end();
+				for (auto it = foodMakers.begin(); it != foodMakers.end(); ++it)
+					if ((it->uses == 0) == dud && (worst == foodMakers.end() || (!dud && it->uses < worst->uses)))
+						worst = it;
+				if (worst != foodMakers.end())
+					foodMakers.erase(worst);
+			}
+			foodMakers.push_back(m);
+		};
+		if (makerReached)
+			for (auto& f : p.visible)
+				if (isFoodAround(f, pendingMaker.x, pendingMaker.y) &&
+					std::find(makerFoodBefore.begin(), makerFoodBefore.end(), f.agent.get()) == makerFoodBefore.end()) {
+					if (FoodMaker* m = find()) {
+						// (back to it for more, and it worked: an achievement)
+						if (++m->uses == 2)
+							pendingHappened.push_back("help_yourself");
+						m->fails = 0;
+					} else {
+						FoodMaker learned = pendingMaker;
+						learned.uses = 1;
+						add(learned);
+					}
+					MIND_LOG("[homeostat] creature {} t{}: {}@{} at {:.0f},{:.0f} made food (category {})\n", p.creatureId, p.tick,
+						actionName(pendingMaker.decision), pendingMaker.category, pendingMaker.x, pendingMaker.y, f.category);
+					pendingMaker.category = -1;
+					return;
+				}
+		if (p.tick >= pendingMakerTick + prm.makerWindow) {
+			if (makerReached) {
+				if (FoodMaker* m = find()) {
+					if (++m->fails >= 3 && m->uses > 0) {
+						MIND_LOG("[homeostat] creature {} t{}: forgot {}@{} at {:.0f},{:.0f} as a food maker\n", p.creatureId, p.tick,
+							actionName(m->decision), m->category, m->x, m->y);
+						// (a dispenser stays, as one that gives nothing; anything else is let go)
+						if (m->category == prm.dispenserCategory)
+							m->uses = 0;
+						else
+							foodMakers.erase(foodMakers.begin() + (m - foodMakers.data()));
+					}
+				} else if (pendingMaker.category == prm.dispenserCategory) {
+					FoodMaker dud = pendingMaker;
+					dud.fails = 1;
+					add(dud);
+				}
+			}
+			pendingMaker.category = -1;
+		}
 	}
 
 	// 1. Overall drive: severe needs dominate several mild ones.
@@ -2731,10 +3806,30 @@ class HomeostatMind : public CreatureMind {
 		float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[SUFFOCATE], d[THIRST]});
 		float curiosity = seasonalCuriosity * prm.curiosity * (1.0f + prm.boredomCuriosityGain * d[BORED]) * std::clamp(1.0f + 10.0f * valence, 0.2f, 1.5f)
 			* (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f));
-		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr) {
+		// the teaching machines in sight with words still new to it
+		std::map<int, float> newWordsAt;
+		for (auto& s : p.visible)
+			if (s.newWords > 0.0f)
+				newWordsAt[s.category] = std::max(newWordsAt[s.category], s.newWords);
+		const int span = callSpan(prm, p, d);
+		// food it could eat in sight (food makers: worked only without)
+		bool foodInView = false;
+		for (auto& s : p.visible)
+			if (s.who.empty() && s.eatable && s.edible >= 0.05f && (s.reachable || s.swimReach))
+				foodInView = true;
+		// (seen: the object itself, for where it is)
+		auto add = [&](int category, int decision, float distance, float edible, const SeenAgent* who = nullptr, const SeenAgent* seen = nullptr) {
 			// what smells of poison is never eaten (a grendel's single bite of
 			// the game's cyanide berries was enough to collapse it)
 			if (decision == prm.eatDecision && edible < 0.0f)
+				return;
+			// Frankenstein's creature eats only plants: fruit, seeds, leaves,
+			// roots, flowers (Shelley: "my food is not that of man")
+			if (p.plantEater && decision == prm.eatDecision && !(category == 4 || category == 21 || category == 22 || category == 23 || category == 24 || category == 25))
+				return;
+			// a grendel won over by a norn's kindness does not hit it (Kinds.h;
+			// owner, 2026-11-26); it still defends its friends (addDefend)
+			if (p.genus == 1 && decision == prm.hitDecision && who && who->genus == 0 && who->affinity >= prm.wonOverAffinity)
 				return;
 			Expectation& kind = expectation(category, decision);
 			Expectation blend = kind;
@@ -2791,11 +3886,45 @@ class HomeostatMind : public CreatureMind {
 						sated.delta[i] *= liking;
 				c.want = predictedRelief(d, D, sated);
 			}
+			// full: unpleasant (fullHunger), by the body's own hunger, as a
+			// full stomach is felt (the season's appetite and eating ahead of
+			// need raise how hungry it feels: a norn with no hunger at all
+			// felt 0.48 and ate; in autumn it is full a little later)
+			// (not a cure: the healing fruit is eaten full or not)
+			if (!noAlliesthesia && decision == prm.eatDecision && (category < 36 || category > 39) && category != MIND_HEALING_FRUIT) {
+				const float full = prm.fullHunger * (1.0f - autumnShare);
+				if (bodyHunger < full)
+					c.want = std::min(c.want, 0.0f) - prm.fullCost * (1.0f - bodyHunger / full);
+			}
+			// a device that has made food (foodMakers), when hungry with none
+			// in sight; an untried dispenser, when hungrier
+			float makerPull = 0.0f;
+			if (seen && seen->who.empty() && seen->edible < 0.05f && decision >= 1 && decision <= 3 && !foodInView && d[HUNGER] >= prm.satiationHunger) {
+				bool exact = false;
+				const FoodMaker* m = foodMakerFor(category, decision, seen->x, seen->y, &exact);
+				if (m && m->uses > 0) {
+					Expectation made = e;
+					made.delta[HUNGER] = std::min(made.delta[HUNGER], -prm.makerMeal * m->uses / (m->uses + 1.0f) * (exact ? 1.0f : 0.5f));
+					c.want = std::max(c.want, predictedRelief(d, D, made));
+					c.maker = true;
+				} else if (!(m && exact) && category == prm.dispenserCategory && decision != 3 && d[HUNGER] >= prm.makerTryHunger)
+					makerPull = prm.makerTryPull * d[HUNGER];
+			}
 			static const bool countCuriosity = devenv("OPENC2E_COUNT_CURIOSITY") != nullptr;
 			if (countCuriosity || known < prm.firstTries || !record)
 				c.novelty = curiosity / std::sqrt(1.0f + known);
 			else
 				c.novelty = curiosity * std::min(prm.lpMax, record->progress() / prm.lpScale);
+			// curiosity about words still to learn there (prm.wordCuriosity), with
+			// curiosity's boredom, temper and needs (against the default scale)
+			// (only while the machine in sight still has words new to it)
+			if (category >= 0 && (decision == 1 || decision == 2))
+				if (auto nw = newWordsAt.find(category); nw != newWordsAt.end() && nw->second > 0.0f) {
+					auto it = wordProgress.find(category);
+					const float progress = it != wordProgress.end() ? it->second : prm.wordPrior;
+					c.words = prm.wordCuriosity * wordStageWeight((int)p.stage) * progress * std::clamp(curiosity / 0.02f, 0.3f, 2.0f);
+					c.novelty += c.words;
+				}
 			c.score = c.want + c.novelty - prm.distanceCost * distance;
 			if (category >= 0 && category < (int)habituation.size()) {
 				// 4. habituation scales the pull of an object
@@ -2804,18 +3933,31 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (inEpisodeJustEnded && category == current.category && decision == current.decision)
 				c.score += prm.commitment;
+			c.score += makerPull;
 			const auto& z = appliedTemperament;
 			for (auto& n : nudges)
 				if (nudgeHolds(n, p, category, decision)) {
 					if (n.verbs.empty() && n.nouns.empty())
 						c.score += prm.innateNudge * n.effect();
-					else // told to: fading, and by its temper and sociability
-						c.score += prm.obey * n.effect() * (1.0f - (float)p.heardAge / prm.heardTicks) * (p.heardNamed ? 1.25f : 1.0f) * (heardDone > 0 ? 0.25f : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f);
+					else // told to: fading, and by its temper and sociability ("stay": kept
+						// up, fading only in its last quarter)
+						c.score += prm.obey * n.effect() * (isStay(n) ? prm.stayObey * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / prm.stayTicks)) : (1.0f - (float)p.heardAge / prm.heardTicks) * (heardDone > 0 ? 0.25f : 1.0f)) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f) *
+								   (p.answeredNeed >= 0 ? prm.answerWeight : 1.0f); // (an answer to a need it spoke of: more)
 				}
 			// called: to look at what it was called to
-			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks)
-				// (told to do something it knows the word for: less)
-				c.score += prm.callPull * (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge <= p.calledAge + 1 ? 0.35f : 1.0f) * (1.0f - 0.5f * p.calledAge / prm.callTicks) * (p.heardNamed ? 1.25f : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
+			if (decision == 0 && category >= 0 && category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span)
+				// (told to do something it knows the word for: less; a held
+				// look fades only in its last quarter)
+				c.score += (p.calledToLook ? prm.lookPull : prm.callPull) * (p.heardVerb >= 0 && p.heardAge >= 0 && p.heardAge <= p.calledAge + 1 ? 0.35f : 1.0f) *
+						   (span > prm.callTicks ? std::min(1.0f, 4.0f * (1.0f - (float)p.calledAge / span)) : 1.0f - 0.5f * p.calledAge / span) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) * std::clamp(1.0f + 0.2f * z[3], 0.5f, 1.5f);
+			if (p.electrophile && (decision == 1 || decision == 2) &&
+				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
+				c.score += prm.electrophilePull;
+			// ettins keep the world's machines going (Kinds.h): drawn to push
+			// and pull them, the more for boredom
+			if (p.genus == 2 && !p.electrophile && (decision == 1 || decision == 2) &&
+				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
+				c.score += prm.ettinMachinePull * (0.5f + d[BORED]);
 			if (who && !who->who.empty()) {
 				c.score += prm.strangerBias * z[0] * (1.0f - who->familiarity); // boldness
 				if (decision == prm.hitDecision)
@@ -2826,18 +3968,41 @@ class HomeostatMind : public CreatureMind {
 		for (auto& a : *p.actions) {
 			if (a.needsObject) {
 				for (auto& s : p.visible)
-					if ((s.reachable && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||
+					if (p.attentionOnHand && s.category != p.heldCategory)
+						continue; // (waved at: its attention is held on the hand, or what it holds)
+					else if (a.decision == prm.eatDecision && !s.eatable)
+						continue; // (see SeenAgent::eatable)
+					else if (((s.reachable || (s.swimReach && willSwim(p, s.under))) && (s.activatable || (a.decision != 1 && a.decision != 2 && a.decision != 3))) ||
 						// (called to look at it, or told to come to it: over its
 						// head too, as the hand mostly is)
-						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < prm.callTicks) ||
+						(a.decision == 0 && s.category == p.calledCategory && p.calledAge >= 0 && p.calledAge < span) ||
 						(a.decision == 4 && p.heardVerb == 4 && p.heardAge >= 0 && p.heardAge < prm.heardTicks && s.category == (p.heardNoun >= 0 ? p.heardNoun : 1) && std::fabs(s.y - p.y) < 160.0f))
-						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s);
+						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s, &s);
+					else if (p.canFly && !s.reachable && !s.wet && a.decision != 0 && (s.activatable || a.decision > 3)) {
+						// out of reach on foot: fly to it, for what doing that
+						// with it is worth, less the flight
+						FlightOffer o;
+						if (!flightOffer(p, s.x, s.y, o) || o.landY - s.y > 70.0f || o.landY - s.y < -20.0f)
+							continue;
+						const size_t before = out.size();
+						add(s.category, a.decision, s.distance, s.edible, (s.who.empty() && s.category != MIND_HEALING_FRUIT && s.category != MIND_ROTTEN_FRUIT) ? nullptr : &s, &s);
+						if (out.size() > before) {
+							Candidate c{-1, 0, s.distance, out.back().want, 0, out.back().score - prm.flyCost * o.effort};
+							out.pop_back();
+							c.chain = true;
+							c.food = a.decision == prm.eatDecision;
+							c.place = "reach";
+							flyTo(c, s.x, s.y);
+							out.push_back(c);
+						}
+					}
 			} else {
 				// plain wandering never walks off dry land into water (food,
 				// forage and seeking trips already check; the pond's new ramp let
 				// wandering norns walk in and wade there, regression batch reg3)
+				// (a swimmer at home in the water wanders in: swimsForFun)
 				int dir = (a.decision == 26) ? 10 : (a.decision == 27) ? 11 : a.decision;
-				if ((dir == 10 || dir == 11) && waterAhead(p, dir))
+				if ((dir == 10 || dir == 11) && waterSide(p, dir) && !swimsForFun(p))
 					continue;
 				// nor walks into a wall right ahead (owner, 2026-11-10)
 				if ((dir == 10 || dir == 11) && wallAhead(p, dir))
@@ -2905,7 +4070,40 @@ class HomeostatMind : public CreatureMind {
 			c.who = "away from " + s.who;
 			out.push_back(c);
 		}
+		// Crowded: get out of the crowd, toward the side with fewer others.
+		// Walking off eases Crowded only once the others are out of sight,
+		// too late for the walk to be credited with it, so without this a
+		// crowded creature never learns to leave (owner, 2026-11-26: a crowd
+		// of 28 under the incubator, 17 of them there for a whole run).
+		if (d[CROWDED] >= prm.crowdLeaveAt) {
+			int west = 0, east = 0;
+			for (auto& s : p.visible)
+				if (!s.who.empty() && s.distance < prm.crowdRadius)
+					(dxTo(p, s.x) < 0 ? west : east)++;
+			if (west + east >= prm.crowdCount) {
+				int first = west > east ? 11 : 10;
+				for (int dir : {first, 21 - first}) {
+					int ahead = dir == 11 ? east : west;
+					// (nor toward another crowd further on: between the two
+					// crowds of rooms 27 and 28 they walked back and forth,
+					// three in four back within 600 ticks, 2026-11-26)
+					if (ahead > (west + east) / 2 || othersAhead(p, dir, prm.crowdRadius) >= prm.crowdCount || waterAhead(p, dir) || wallAhead(p, dir) ||
+						isBlocked(p, dir) || cliffAhead(p, dir))
+						continue;
+					Expectation away;
+					away.delta[CROWDED] = -prm.crowdRelief * d[CROWDED];
+					Candidate c{-1, dir, 0, predictedRelief(d, D, away), 0, 0};
+					c.score = c.want;
+					c.chain = true;
+					c.who = "out of the crowd";
+					out.push_back(c);
+					break;
+				}
+			}
+		}
 		addSeekCandidates(p, d, D, out);
+		addFlyAbout(p, d, D, out);
+		addTold(p, out);
 		inEpisodeJustEnded = false;
 		return out;
 	}
@@ -2980,10 +4178,12 @@ class HomeostatMind : public CreatureMind {
 		}
 		return {(int)std::floor(x / prm.cellWidth), (int)std::floor(y / prm.cellHeight)};
 	}
-	void addEdge(Cell from, Cell to, int dir, float cost, bool taken) {
+	void addEdge(Cell from, Cell to, int dir, float cost, bool taken, bool wet = false) {
 		auto& edges = placeMap[from];
 		for (auto& e : edges)
 			if (e.to == to && e.dir == dir) {
+				if (wet)
+					e.wet = true;
 				if (taken) {
 					int n = std::min(e.uses, 9);
 					e.cost = (e.cost * n + cost) / (n + 1);
@@ -2994,7 +4194,7 @@ class HomeostatMind : public CreatureMind {
 			}
 		if (placeEdges >= prm.placeEdgeMax)
 			return;
-		edges.push_back({to, dir, cost, taken ? 1 : 0, 0});
+		edges.push_back({to, dir, cost, taken ? 1 : 0, 0, wet});
 		placeEdges++;
 	}
 	// Every tick: a step from one cell into the next under the creature's
@@ -3006,25 +4206,45 @@ class HomeostatMind : public CreatureMind {
 	// creatures walked into that wall for ever; owner, 2026-11-13.)
 	void updatePlaceMap(const MindPerception& p) {
 		Cell c = cellOf(p.x, p.y);
-		if (!mapCellValid || p.riding || p.carried || p.scriptMoved) {
+		const bool wet = p.inWater || p.swimming;
+		// into deep water just now: the steps down that brought it there
+		// (off a dock, a shore) are wet too, the newest first
+		if (wet && !lastWet)
+			for (auto it = recentEdges.rbegin(); it != recentEdges.rend() && p.tick <= it->tick + 10 && it->to.second > it->from.second; ++it)
+				for (auto& e : placeMap[it->from])
+					if (e.to == it->to && e.dir == it->dir)
+						e.wet = true;
+		lastWet = wet;
+		// (nor flown: the place map is of ways on foot, and a creature that
+		// had flown off a ledge would walk off it; flights are learned apart,
+		// learnFlights)
+		if (!mapCellValid || p.riding || p.carried || p.scriptMoved || p.flying) {
 			mapCell = c;
 			mapX = p.x;
 			mapY = p.y;
-			mapCellValid = !p.riding && !p.carried && !p.scriptMoved;
+			mapWet = wet;
+			mapCellValid = !p.riding && !p.carried && !p.scriptMoved && !p.flying;
 			return;
 		}
-		if (c == mapCell)
+		if (c == mapCell) {
+			mapWet = mapWet || wet;
 			return;
+		}
 		bool walking = inEpisode && (current.category >= 0 || current.decision == 10 || current.decision == 11 || current.decision == 26 || current.decision == 27);
 		float mx = -dxTo(p, mapX), my = p.y - mapY; // how far it came
 		if (walking && std::fabs(mx) + std::fabs(my) < prm.cellWidth * 3) { // (no more in one go: a teleport)
 			int dir = mx < -2.0f ? 10 : mx > 2.0f ? 11 : (current.decision == 10 || current.decision == 11) ? current.decision : 0;
 			if (dir) {
-				addEdge(mapCell, c, dir, std::fabs(mx) + std::fabs(my), true);
+				const bool w = mapWet || wet;
+				addEdge(mapCell, c, dir, std::fabs(mx) + std::fabs(my), true, w);
 				if (std::fabs(my) < prm.cellHeight * 0.3f)
-					addEdge(c, mapCell, dir == 10 ? 11 : 10, std::fabs(mx), false);
+					addEdge(c, mapCell, dir == 10 ? 11 : 10, std::fabs(mx), false, w);
+				recentEdges.push_back({mapCell, c, dir, p.tick});
+				if (recentEdges.size() > 6)
+					recentEdges.erase(recentEdges.begin());
 			}
 		}
+		mapWet = wet;
 		mapCell = c;
 		mapX = p.x;
 		mapY = p.y;
@@ -3037,7 +4257,12 @@ class HomeostatMind : public CreatureMind {
 		struct Step {
 			int dir = 0, category = -1, decision = -1;
 			int lift = -1; // a learned lift ride (index in links): walk to it, call it, ride it
+			int swim = -1; // a learned crossing (index in swimLinks): walk to where it goes in, swim it
+			bool fly = false; // a flight from here, to (fx, fy)
+			float fx = 0, fy = 0;
 		};
+		const bool canSwim = !p.inWater && willSwim(p);
+		const float swimCost = prm.swimCostBase - waterEase(p);
 		Cell start = cellOf(p.x, p.y);
 		std::map<Cell, float> dist;
 		std::map<Cell, Step> first;
@@ -3061,8 +4286,8 @@ class HomeostatMind : public CreatureMind {
 			};
 			if (auto it = placeMap.find(cell); it != placeMap.end())
 				for (auto& e : it->second) {
-					if (e.fails > e.uses + 2)
-						continue; // tried and failed too often
+					if (e.fails > e.uses + 2 || e.wet)
+						continue; // tried and failed too often; in or into deep water
 					if (cell == start && (isBlocked(p, e.dir) || wallAhead(p, e.dir) || waterAhead(p, e.dir)))
 						continue;
 					relax(e.to, e.cost * (1.0f + 0.5f * e.fails) * (e.uses == 0 ? 1.5f : 1.0f), {e.dir, -1, -1});
@@ -3104,6 +4329,43 @@ class HomeostatMind : public CreatureMind {
 				step.lift = (int)i;
 				relax(cellOf(l.x, l.toY), prm.floorChangeDistance, step);
 			}
+			// flights, by a creature that can fly now: from here, to any
+			// remembered meal or the far end of a flight it knows, if the
+			// engine finds a way; from further on, by the ones it knows
+			if (p.canFly && cell == start) {
+				auto fly = [&](float x, float y, float more) {
+					FlightOffer o;
+					if (cellOf(x, y) == start || nearOnFoot(p, x, y) || !flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
+						return;
+					Step step;
+					step.fly = true, step.fx = x, step.fy = y;
+					relax(cellOf(x, y), more * (prm.flyEffortPx * o.effort + 100.0f), step);
+				};
+				for (auto& fp : foodPlaces)
+					if (p.tick >= fp.cooldownUntil)
+						fly(fp.x, fp.y, 1.0f);
+				for (auto& fl : flightLinks)
+					if (fl.fails <= fl.uses + 1)
+						fly(fl.toX, fl.toY, 1.0f);
+			} else if (p.canFly)
+				for (auto& fl : flightLinks) {
+					Cell from = cellOf(fl.fromX, fl.fromY);
+					if (fl.fails > fl.uses + 1 || from.second != cell.second || std::abs(from.first - cell.first) > 1)
+						continue;
+					Step step;
+					step.fly = true, step.fx = fl.toX, step.fy = fl.toY;
+					relax(cellOf(fl.toX, fl.toY), prm.floorChangeDistance + std::hypot(wrapD(fl.toX - fl.fromX), fl.toY - fl.fromY) * 1.5f, step);
+				}
+			// crossings of deep water, by a creature that will swim
+			for (size_t i = 0; canSwim && i < swimLinks.size(); i++) {
+				const SwimLink& sl = swimLinks[i];
+				Cell from = cellOf(sl.fromX, sl.fromY);
+				if (sl.fails > sl.uses + 1 || from.second != cell.second || std::abs(from.first - cell.first) > 1)
+					continue;
+				Step step;
+				step.swim = (int)i;
+				relax(cellOf(sl.toX, sl.toY), std::fabs(sl.toX - sl.fromX) * swimCost * (sl.uses == 0 ? 1.5f : 1.0f), step);
+			}
 		}
 		// the meal best worth its way
 		int bestIdx = -1;
@@ -3132,8 +4394,17 @@ class HomeostatMind : public CreatureMind {
 					}
 				}
 		}
-		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0))
+		if (bestIdx < 0 || bestWant < prm.seekMinWant || (bestStep.dir == 0 && bestStep.category < 0 && bestStep.lift < 0 && bestStep.swim < 0 && !bestStep.fly))
 			return false;
+		// a crossing: walk to where it goes in, then in, the way across
+		if (bestStep.swim >= 0) {
+			const SwimLink& sl = swimLinks[bestStep.swim];
+			const bool there = std::fabs(dxTo(p, sl.fromX)) <= prm.atPlace;
+			const int dir = there ? (dxTo(p, sl.toX) < 0 ? 10 : 11) : (dxTo(p, sl.fromX) < 0 ? 10 : 11);
+			if (isBlocked(p, dir) || wallAhead(p, dir))
+				return false;
+			bestStep.dir = dir;
+		}
 		// a lift ride: get to the lift, ride it if it is here, else call it
 		if (bestStep.lift >= 0) {
 			const Link& l = links[bestStep.lift];
@@ -3145,7 +4416,7 @@ class HomeostatMind : public CreatureMind {
 				if (sa.category == prm.buttonCategory && sa.reachable && sa.activatable && std::fabs(sa.y - p.y) < prm.sameLevel)
 					button = &sa;
 			}
-			bool liftHere = lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+			bool liftHere = liftAtHand(p, lift); // (else it is called)
 			if (std::fabs(dxTo(p, l.x)) > prm.atPlace) {
 				int dir = dxTo(p, l.x) < 0 ? 10 : 11;
 				if (isBlocked(p, dir) || wallAhead(p, dir) || waterAhead(p, dir))
@@ -3188,6 +4459,11 @@ class HomeostatMind : public CreatureMind {
 		c.chain = true;
 		c.food = true;
 		c.route = true;
+		c.swimLink = bestStep.swim;
+		if (bestStep.fly) {
+			c.category = -1, c.decision = 0;
+			flyTo(c, bestStep.fx, bestStep.fy);
+		}
 		out.push_back(c);
 		return true;
 	}
@@ -3255,8 +4531,10 @@ class HomeostatMind : public CreatureMind {
 			}
 			if (!walkable && addRouteToFood(p, d, meal, out))
 				return; // a known way, step by step
-			if (walkable)
+			if (walkable) {
 				routeTarget = -1;
+				addFlight(p, wantSame, bestSame->x, bestSame->y, "", out, true);
+			}
 		}
 		// a known link toward the best place, if it saves a long way
 		{
@@ -3280,7 +4558,7 @@ class HomeostatMind : public CreatureMind {
 		if (bestSame && wantSame >= prm.seekMinWant && wantSame >= wantOther) {
 			startTrip(bestSame);
 			int decision = dxTo(p, bestSame->x) < 0 ? 10 : 11;
-			if (waterAhead(p, decision)) {
+			if (crossingAhead(p, decision)) {
 				Candidate t{};
 				t.food = true;
 				addBoatInstead(p, decision, wantSame, t, out);
@@ -3290,6 +4568,11 @@ class HomeostatMind : public CreatureMind {
 				Candidate c{-1, decision, std::fabs(dxTo(p, bestSame->x)), wantSame, 0, wantSame};
 				c.chain = true;
 				c.food = true;
+				// (the walk ends at the place, not past it: a norn walked past
+				// its food place at x 4200 and back, 650 px a walk, nine times
+				// in 200 ticks, never arriving, so the empty place never lost
+				// its confidence; 2026-12-17)
+				c.stopX = bestSame->x;
 				out.push_back(c);
 				return;
 			}
@@ -3414,6 +4697,7 @@ class HomeostatMind : public CreatureMind {
 				int decision = dxTo(p, lift->x) < 0 ? 10 : 11;
 				if (!((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))) {
 					Candidate c{-1, decision, std::fabs(dxTo(p, lift->x)), want * 0.7f, 0, want * 0.7f};
+					c.stopX = lift->x;
 					c.seekCategory = prm.liftCategory;
 					c.food = true;
 					c.place = "leave:Hunger";
@@ -3457,6 +4741,7 @@ class HomeostatMind : public CreatureMind {
 		if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))
 			return;
 		Candidate c{-1, decision, std::fabs(dx), want * 0.8f, 0, want * 0.8f};
+		c.stopX = tx;
 		c.seekCategory = prm.teleporterCategory;
 		c.food = true;
 		c.place = "leave:Hunger";
@@ -3524,7 +4809,7 @@ class HomeostatMind : public CreatureMind {
 			return false;
 		};
 		for (int dir : {10, 11})
-			if (waterAhead(p, dir) && !searchedLately(dir)) {
+			if (crossingAhead(p, dir) && !searchedLately(dir)) {
 				Candidate t{};
 				t.forage = true;
 				addBoatInstead(p, dir, want, t, out);
@@ -3771,7 +5056,7 @@ class HomeostatMind : public CreatureMind {
 					Expectation& e = expectation(dm.category, dm.decision);
 					for (int i = 0; i < NUM_DRIVES; i++)
 						if (dm.felt[i])
-							e.delta[i] += w * prm.learningRate * prm.driveLearning[i] * (dm.delta[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) *
+							e.delta[i] += w * prm.learningRate * dazedLearning() * prm.driveLearning[i] * (dm.delta[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) *
 										  (dm.delta[i] - e.delta[i]);
 					break;
 				}
@@ -3802,6 +5087,9 @@ class HomeostatMind : public CreatureMind {
 							r.feelSum[i] += feelBase[i] / feelBaseTicks * seenTicks;
 					}
 					r.feelTicks += seenTicks;
+					// struggling for breath in deep water: it is warier of it
+					if (dm.water && dm.felt[SUFFOCATE] && dm.delta[SUFFOCATE] > 0.02f)
+						waterFeel = std::max(-1.0f, waterFeel - std::min(1.0f, w * prm.waterFeelSeen * prm.driveLearning[SUFFOCATE] / prm.watchShare) * (1.0f + waterFeel));
 					break;
 				}
 				case Demo::FALL:
@@ -3815,11 +5103,245 @@ class HomeostatMind : public CreatureMind {
 		}
 		demoSeen = board.seq;
 	}
-	bool waterAhead(const MindPerception& p, int dir) const {
+	// A plain walk come to deep water on its side stops there (walks are
+	// chosen away from water, waterAhead, but one under way walked on into
+	// the next room and off the shore; 2026-12-15), unless it means to go
+	// in (goingIn) or is on its way to a crossing it knows.
+	// On its way to where a crossing goes in, it stops there, to set off
+	// (or not) as it chooses again, rather than walk on into the water.
+	bool shoreStop(const MindPerception& p) const {
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		if (current.category >= 0 || (dir != 10 && dir != 11) || p.inWater || p.falling)
+			return false;
+		if (current.swimLink >= 0)
+			return current.swimLink != swimTrip && current.swimLink < (int)swimLinks.size() && std::fabs(dxTo(p, swimLinks[current.swimLink].fromX)) <= prm.atPlace && episodeTicks > 0;
+		return waterSide(p, dir) && !goingIn(p);
+	}
+	// deep water on that side (from dry land)
+	bool waterSide(const MindPerception& p, int dir) const {
 		return !p.inWater && ((dir == 10 && p.waterWest) || (dir == 11 && p.waterEast));
+	}
+	// (its ways on foot never lead into water: a swimmer goes in only for
+	// something there, goingIn; one at ease enough wanders in, swimsForFun.
+	// Once its routes walked swimmers off the west shore, back out and in
+	// again, and again, 2026-12-15.)
+	bool waterAhead(const MindPerception& p, int dir) const {
+		return waterSide(p, dir);
+	}
+
+	// ---- Choosing the water (swimming, phase 4) ----
+	float waterEase(const MindPerception& p) const {
+		if (p.breathesWater)
+			return 1.0f;
+		return std::clamp(p.swimSkill * (0.6f + 0.4f * waterFeel) + prm.swimBold * appliedTemperament[0], 0.0f, 1.0f);
+	}
+	// it will go into deep water now (dive: and under it)
+	bool willSwim(const MindPerception& p, bool dive = false, float least = -1) const {
+		if (p.breathesWater)
+			return true;
+		if (p.stage < child || p.asleep || p.carried || p.riding)
+			return false;
+		if (!p.canSwim || std::max(p.drives[TIRED], p.drives[SLEEPY]) >= prm.swimTired * 255.0f)
+			return false;
+		return waterEase(p) >= (least >= 0 ? least : prm.swimWill) && (!dive || p.diveSkill >= prm.swimDiveWill);
+	}
+	bool swimsForFun(const MindPerception& p) const {
+		return willSwim(p, false, prm.swimForFun);
+	}
+	// told to swim, it will (Params::swimTicks)
+	bool swimsAsTold(const MindPerception& p) const {
+		return p.heardVerb == SWIM_VERB && p.heardAge >= 0 && p.heardAge < prm.swimTicks && (p.breathesWater || waterFeel > prm.swimDread) && willSwim(p, false, 0.0f);
+	}
+	// how strongly what it was just told, one of those two, pulls: as any
+	// obeyed verb (addCandidates), fading in its last quarter
+	float toldTo(const MindPerception& p, int verb) const {
+		if (p.heardVerb != verb || p.heardAge < 0 || p.heardAge >= heardSpan(p))
+			return 0.0f;
+		const auto& z = appliedTemperament;
+		for (auto& n : nudges)
+			if (n.verbs.size() == 1 && n.verbs[0] == verb)
+				return prm.obey * n.effect() * prm.toldPull * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / heardSpan(p))) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) *
+					   std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f);
+		return 0.0f;
+	}
+	void addTold(const MindPerception& p, std::vector<Candidate>& out) {
+		if (const float pull = toldTo(p, FLY_VERB); pull > 0.0f && p.canFly && heardDone == 0) {
+			const int meant = p.heardNoun >= 0 ? p.heardNoun : -1;
+			std::vector<std::pair<float, float>> to;
+			for (auto& s : p.visible)
+				if (s.category == meant)
+					to.push_back({s.x, s.y});
+			if (auto it = places.find(meant); to.empty() && meant >= 0 && it != places.end())
+				to.push_back({it->second.x, it->second.y});
+			const FlightPerch* best = nullptr; // (none named, or no way to it: somewhere not too near)
+			for (auto& q : p.perches)
+				if (!best || std::fabs(q.distance - 500.0f) < std::fabs(best->distance - 500.0f))
+					best = &q;
+			if (best)
+				to.push_back({best->x, best->floor - 40.0f});
+			for (auto& [x, y] : to) {
+				FlightOffer o;
+				if (!flightOffer(p, x, y, o))
+					continue;
+				Candidate c{-1, 0, o.distance, pull, 0, pull - prm.flyCost * o.effort};
+				c.chain = c.told = true;
+				c.place = "told";
+				flyTo(c, x, y);
+				out.push_back(c);
+				break;
+			}
+		}
+		if (p.heardVerb == SWIM_VERB && p.heardAge >= 0 && p.heardAge < prm.swimTicks && devenv("OPENC2E_WATCH_OBEY"))
+			fmt::print("[homeostat] creature {} t{}: told to SWIM {} ago, at {:.0f},{:.0f}: pull {:.3f}, will {}, water beside {}{}, near {}\n", p.creatureId, p.tick, p.heardAge, p.x, p.y, toldTo(p, SWIM_VERB), swimsAsTold(p), waterSide(p, 10) ? "west" : "",
+				waterSide(p, 11) ? "east" : "", p.waterWay);
+		if (const float pull = toldTo(p, SWIM_VERB); pull > 0.0f && swimsAsTold(p) && !p.flying)
+			for (int dir : {10, 11}) {
+				const bool in = p.swimming || p.inWater;
+				if (!in && !waterSide(p, dir) && p.waterWay != (dir == 10 ? -1 : 1))
+					continue;
+				if (isBlocked(p, dir) || wallAhead(p, dir))
+					continue;
+				Candidate c{-1, dir, 0, pull, 0, pull};
+				if (in && inEpisodeJustEnded && current.decision == dir)
+					c.score += prm.commitment;
+				c.chain = c.told = true;
+				out.push_back(c);
+			}
+	}
+	// it means to go into the water now: what it is going for lies in the
+	// water or past its edge (and it will swim, and dive if it lies under),
+	// or it wanders in, at ease enough to swim for its own sake
+	bool goingIn(const MindPerception& p) const {
+		if (!inEpisode || p.inWater)
+			return false;
+		if (current.swimLink >= 0 && current.swimLink == swimTrip)
+			return willSwim(p); // (a crossing it knows)
+		// (the thing itself, or one of its kind: the engine picks which)
+		if (episodeAgent || current.category >= 0) {
+			for (auto& v : p.visible)
+				if (episodeAgent ? v.agent == episodeAgent : v.category == current.category)
+					return (v.wet || v.swimReach) && willSwim(p, v.under);
+			return false;
+		}
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		return current.category < 0 && (dir == 10 || dir == 11) && waterSide(p, dir) && (swimsForFun(p) || (current.told && swimsAsTold(p)));
+	}
+	// in the water, swimming on the way it walks: across a crossing it
+	// knows, or, at ease enough, for the swim (the engine then crosses if it
+	// sees a way out that side, or knows one: swimToX)
+	bool stayingIn(const MindPerception& p) const {
+		if (!inEpisode || !p.swimming || current.category >= 0)
+			return false;
+		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
+		return (dir == 10 || dir == 11) && (swimTrip >= 0 || swimsForFun(p) || (current.told && swimsAsTold(p)));
+	}
+	// A way across deep water: its own swim from dry land to land far
+	// enough along (learnWater), or another's it watched (seenSwims; owner,
+	// 2026-12-15: learning crossings by watching). Only a creature that will
+	// swim uses one (addRouteToFood); one seen counts as untried.
+	void learnSwimLink(const MindPerception& p, float fx, float fy, float tx, float ty, bool seen) {
+		if (std::fabs(tx - fx) < prm.swimLinkMin)
+			return;
+		for (auto& sl : swimLinks)
+			if (std::fabs(sl.fromX - fx) < prm.cellWidth && std::fabs(sl.fromY - fy) < prm.sameLevel && std::fabs(sl.toX - tx) < prm.cellWidth && std::fabs(sl.toY - ty) < prm.sameLevel) {
+				if (!seen)
+					sl.uses++;
+				return;
+			}
+		if (swimLinks.size() >= prm.swimLinkMax) {
+			auto least = std::min_element(swimLinks.begin(), swimLinks.end(), [](const SwimLink& a, const SwimLink& b) { return a.uses - a.fails < b.uses - b.fails; });
+			const int at = (int)(least - swimLinks.begin());
+			if (swimTrip == at)
+				swimTrip = -1;
+			else if (swimTrip > at)
+				swimTrip--;
+			swimLinks.erase(least);
+		}
+		swimLinks.push_back({fx, fy, tx, ty, seen ? 0 : 1, 0});
+		MIND_LOG("[homeostat] creature {} t{}: learned a way across the water{}: from {:.0f},{:.0f} to {:.0f},{:.0f}\n", p.creatureId, p.tick, seen ? " by watching" : "", fx, fy, tx, ty);
+		if (devenv("OPENC2E_WATCH_SWIM"))
+			fmt::print("* WATCH SWIM creature {} learned a crossing{} from {:.0f},{:.0f} to {:.0f},{:.0f}\n", p.creatureId, seen ? " by watching" : "", fx, fy, tx, ty);
+	}
+	// how a swim went, as it ends: a good one (its breath never low) eases it
+	// in the water, more for a longer one; a bad one (its breath ran low:
+	// sinking, lost, caught under) sets it against the water, the more the
+	// lower its breath fell
+	void learnWater(const MindPerception& p) {
+		if (p.breathesWater)
+			return;
+		if (!p.swimming && !p.inWater && !p.carried && !p.riding && !p.falling) {
+			swimDryX = p.x, swimDryY = p.y;
+			swimDryTick = p.tick;
+		}
+		// a crossing set off on that never got it into the water
+		if (swimTrip >= 0 && !swimNow && !p.inWater && current.swimLink != swimTrip && p.tick > swimTripFrom + 20)
+			swimTrip = -1;
+		if (p.swimming) {
+			if (!swimNow) {
+				swimNow = true;
+				swimLowBreath = 1.0f;
+				swimFrom = p.tick;
+				swimInFromLand = p.tick <= swimDryTick + 6;
+				swimInX = swimDryX, swimInY = swimDryY;
+			}
+			swimLowBreath = std::min(swimLowBreath, p.breath);
+			return;
+		}
+		if (!swimNow)
+			return;
+		swimNow = false;
+		swims++;
+		// out on dry land far enough along: a way across
+		if (swimInFromLand && !p.inWater && !p.carried && !p.riding)
+			learnSwimLink(p, swimInX, swimInY, p.x, p.y, false);
+		if (swimTrip >= 0 && swimTrip < (int)swimLinks.size()) {
+			SwimLink& sl = swimLinks[swimTrip];
+			const bool there = std::fabs(dxTo(p, sl.toX)) < prm.cellWidth && std::fabs(p.y - sl.toY) < prm.sameLevel;
+			(there ? sl.uses : sl.fails)++;
+			MIND_LOG("[homeostat] creature {} t{}: {} across the water at {:.0f},{:.0f} (for {:.0f},{:.0f})\n", p.creatureId, p.tick, there ? "got" : "did not get", p.x, p.y, sl.toX, sl.toY);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING {} at {:.0f},{:.0f} (for {:.0f},{:.0f})\n", p.creatureId, there ? "made" : "missed, out", p.x, p.y, sl.toX, sl.toY);
+		}
+		swimTrip = -1;
+		float rate = prm.waterFeelRate * prm.driveLearning[SUFFOCATE], to = 0;
+		if (swimLowBreath >= prm.waterFeelGood) {
+			to = 1.0f;
+			rate *= std::min(1.0f, (float)(p.tick - swimFrom) / prm.waterFeelTicks);
+		} else if (swimLowBreath < prm.waterFeelBad) {
+			to = -1.0f;
+			rate *= 1.0f + (prm.waterFeelBad - swimLowBreath) / prm.waterFeelBad;
+		} else
+			rate *= 0.5f; // (a close thing: back toward neither)
+		const float was = waterFeel;
+		waterFeel = std::clamp(waterFeel + std::clamp(rate, 0.0f, 1.0f) * (to - waterFeel), -1.0f, 1.0f);
+		MIND_LOG("[homeostat] creature {} t{}: out of deep water after {} ticks, breath fell to {:.2f}: feels {:.2f} about it (was {:.2f}), ease {:.2f}\n", p.creatureId, p.tick,
+			p.tick - swimFrom, swimLowBreath, waterFeel, was, waterEase(p));
 	}
 	bool wallAhead(const MindPerception& p, int dir) const {
 		return (dir == 10 && p.wallWest) || (dir == 11 && p.wallEast);
+	}
+	// A way on by boat: water ahead, or a wall ahead with a boat within reach.
+	// Creatures 1's cable car (a boat to them, 3 6 160) waits at the end of a
+	// walkway with only air beyond, where the walkway's end is a wall: at the
+	// treehouse deck's west end and room 3's east end in C1's map (owner,
+	// 2026-12-04: "Norns riding alone"). So is a wall where it has ridden a
+	// boat from before, the boat away: then a button within reach may call it
+	// back (owner, 2026-12-04: a caller for the car at each station). A wall
+	// with neither is just a wall, as before.
+	bool boatInReach(const MindPerception& p) const {
+		for (auto& sa : p.visible)
+			if (sa.category == prm.boatCategory && sa.reachable)
+				return true;
+		return false;
+	}
+	bool rodeBoatFromHere(const MindPerception& p) const {
+		for (auto& tl : travelLinks)
+			if (tl.category == prm.boatCategory && std::fabs(dxTo(p, tl.fromX)) < prm.boatCallNear && std::fabs(tl.fromY - p.y) < prm.sameLevel)
+				return true;
+		return false;
+	}
+	bool crossingAhead(const MindPerception& p, int dir) const {
+		return waterAhead(p, dir) || (wallAhead(p, dir) && (boatInReach(p) || rodeBoatFromHere(p)));
 	}
 	void addBoatInstead(const MindPerception& p, int dir, float want, Candidate tmpl, std::vector<Candidate>& out) {
 		bool reachableBoat = false; // seen from below or above, a boat cannot be boarded
@@ -3898,13 +5420,32 @@ class HomeostatMind : public CreatureMind {
 			return;
 		Expectation clear;
 		clear.delta[SUFFOCATE] = -d[SUFFOCATE];
-		float worth = predictedRelief(d, D, clear) + prm.escapeUrgency + prm.escapeBreathUrgency * (1.0f - p.breath) * (1.0f - p.breath);
+		// (at the surface, breathing, a swimmer at ease there is in no hurry)
+		const float urgency = prm.escapeUrgency * (p.swimming && p.breath >= 0.95f ? 1.0f - prm.swimEscapeEase * waterEase(p) : 1.0f);
+		float worth = predictedRelief(d, D, clear) + urgency + prm.escapeBreathUrgency * (1.0f - p.breath) * (1.0f - p.breath);
 		auto mark = [&](size_t from) {
 			for (size_t i = from; i < out.size(); i++) {
 				out[i].escape = true;
 				out[i].chain = true; // no drive learning from the steps themselves
 			}
 		};
+		// across the water, by a crossing it knows: on toward the far side
+		// while its breath and strength last
+		if (swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.swimming) {
+			const SwimLink& sl = swimLinks[swimTrip];
+			if (p.breath >= prm.swimTripBreath && p.tick < swimTripFrom + prm.swimTripTicks) {
+				Candidate c{-1, dxTo(p, sl.toX) < 0 ? 10 : 11, 0, worth, 0, worth};
+				c.swimLink = swimTrip;
+				out.push_back(c);
+				mark(out.size() - 1);
+				return;
+			}
+			MIND_LOG("[homeostat] creature {} t{}: gives up crossing the water (breath {:.2f}, {} ticks); out the nearest way\n", p.creatureId, p.tick, p.breath, p.tick - swimTripFrom);
+			if (devenv("OPENC2E_WATCH_SWIM"))
+				fmt::print("* WATCH SWIM creature {} CROSSING given up (breath {:.2f}, {} ticks)\n", p.creatureId, p.breath, p.tick - swimTripFrom);
+			swimLinks[swimTrip].fails++;
+			swimTrip = -1;
+		}
 		auto tried = [&](const AgentRef& a) {
 			for (auto& t : triedDevices)
 				if (t.first && t.first == a && p.tick < t.second + prm.triedFor)
@@ -4026,6 +5567,9 @@ class HomeostatMind : public CreatureMind {
 		return -1;
 	}
 	std::vector<std::string> pendingThought; // from the end of an episode (a surprise)
+	std::vector<MindMoment> pendingMoments; // from the end of an episode (its dreams)
+	std::vector<std::string> pendingHappened; // MindOutput::happened
+	std::vector<MindLesson> pendingLessons; // from the end of an episode on a thing (its hive)
 	std::string pendingThoughtKey;
 	// What it is thinking as it starts something new: why it chose it.
 	void thinkAbout(const MindPerception& p, const Candidate& c, MindOutput& out) {
@@ -4147,6 +5691,12 @@ class HomeostatMind : public CreatureMind {
 		r.water = p.inWater;
 		if (p.room != roomNow) {
 			r.visits++;
+			if (r.visits == 1 && roomNow >= 0)
+				satisfyCuriosity(p, 1.0f, "room", p.room);
+			if (r.visits == 1 && std::count_if(rooms.begin(), rooms.end(), [](auto& kv) { return kv.second.visits > 0; }) >= 25)
+				pendingHappened.push_back("well_travelled");
+			if (p.room == exploreFloorTarget)
+				exploreFloorTarget = -1;
 			if (!r.first)
 				r.first = p.tick;
 			roomNow = p.room;
@@ -4216,6 +5766,16 @@ class HomeostatMind : public CreatureMind {
 			if (s.who.empty()) {
 				if (std::fabs(s.y - p.y) > prm.seekMaxHeight)
 					continue; // seen on another level: not "here"
+				if (!r.seen.count(s.category) && s.category >= 0 && roomNow >= 0) {
+					bool knownKind = false;
+					for (auto& [id, other] : rooms)
+						if (other.seen.count(s.category)) {
+							knownKind = true;
+							break;
+						}
+					if (!knownKind)
+						satisfyCuriosity(p, prm.curiosityKindShare, "kind", s.category);
+				}
 				RoomSighting& sg = r.seen[s.category];
 				if (!sg.last || p.tick > sg.last + prm.sightingGap)
 					sg.times++;
@@ -4266,6 +5826,106 @@ class HomeostatMind : public CreatureMind {
 	// travelHalf pixels, and the stronger the need (`need`, 0-1) the more
 	// patient the creature (a straight per-pixel cost made any mate across
 	// the world worth less than nothing).
+	// Amphibians drying out (Drying.h): back to the water by the shortest
+	// route to water it can get into, a step at a time (the engine's
+	// Drying::waterTripStep: along this floor, to a lift and up or down in
+	// it, to the way in), walking off the shore into it (addGoTo lets this
+	// trip in). The engine keeps the water chosen for the trip (here, before:
+	// chosen afresh on each floor, a lift's two stops can each have another
+	// nearest, and it rode up and down between them, 2026-12-15). Before the
+	// route (2026-12-16) it aimed straight at the nearest water and took any
+	// lift going the right way: frogs rode the hollow tree's lift between its
+	// stops until they fainted.
+	void addDryingTrip(const MindPerception& p, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (!p.breathesWater || p.inWater || p.dryness < prm.dryingTripFrom || p.carried || p.riding || p.waterX < 0)
+			return;
+		const float want = prm.dryingTripWant * p.dryness * p.dryness;
+		MIND_LOG("[drying] creature {} t{} trip at {:.0f},{:.0f}: step {:.0f},{:.0f} lift {:.0f} to {:.0f} (dx {:.0f})\n", p.creatureId, p.tick, p.x, p.y, p.waterX, p.waterY, p.waterLiftX,
+			p.waterLiftToY, p.waterLiftX >= 0 ? dxTo(p, p.waterLiftX) : 0.0f);
+		if (want >= prm.seekMinWant && p.waterLiftX >= 0 && std::fabs(dxTo(p, p.waterLiftX)) < prm.atPlace * 1.5f) {
+			addRouteLift(p, want, canWest, canEast, out);
+			return;
+		}
+		const size_t before = out.size();
+		addGoTo(p, want, p.waterX, p.waterY, "water", canWest, canEast, out, p.dryness);
+		if (p.waterLiftX >= 0)
+			for (size_t i = before; i < out.size(); i++)
+				if (out[i].category < 0 && (out[i].decision == 10 || out[i].decision == 11))
+					out[i].stopX = p.waterLiftX;
+	}
+	// At a lift chosen for a change of floor, that lift and no other: in it
+	// when it is here, going the way a ride learned from it went (else
+	// either way: activate 1 and 2 go opposite ways); else its call button,
+	// pressed again only now and then; else waiting for it. `dir` +1 down,
+	// -1 up. Used by the trip back to the water at the lift its route rides
+	// (p.waterLiftX) and by every floor change once its lift is reached
+	// (addFloorChange, chosenLift). Before, the floor change picked its lift
+	// afresh at every choice: a frog at the foot of the x 2397 lift pressed
+	// its button, and while the pod was on its way chose a ride it had once
+	// watched 1200 px east, and dried out on the walk (2026-12-16; in a
+	// day's copies, most faints by lifts were at this one's stops and the
+	// x 3589 one's). Owner, 2026-12-16: the same for every creature.
+	// It waits only for a lift it has called (or another may have: it is
+	// called on its way), never for one with no button in reach that nobody
+	// called: in Home copies creatures gave up such waits about 260 times
+	// each, at the foot of the x 3589 and x 4600 lifts and the hollow tree's
+	// stops. False when it can do nothing about this lift from here.
+	unsigned int liftCalledAt = 0;
+	float liftCalledX = NAN;
+	bool workLift(const MindPerception& p, float want, float liftX, float dir, const std::string& place, std::vector<Candidate>& out) {
+		const SeenAgent* lift = nullptr;
+		const SeenAgent* button = nullptr;
+		for (auto& s : p.visible) {
+			if (s.category == prm.liftCategory && std::fabs(dxTo(p, s.x) - dxTo(p, liftX)) < 100.0f && (!lift || std::fabs(s.y - p.y) < std::fabs(lift->y - p.y)))
+				lift = &s;
+			if (s.category == prm.buttonCategory && s.reachable && s.activatable && std::fabs(s.y - p.y) < prm.sameLevel &&
+				(!button || std::fabs(dxTo(p, s.x)) < std::fabs(dxTo(p, button->x))))
+				button = &s;
+		}
+		auto add = [&](int category, int decision, float share) {
+			Candidate c{category, decision, 0, want * share, 0, want * share};
+			c.chain = true;
+			c.place = place;
+			out.push_back(c);
+		};
+		if (liftAtHand(p, lift)) {
+			int decision = -1;
+			for (auto& l : links)
+				if (std::fabs(l.x - lift->x) < prm.atPlace * 2.0f && std::fabs(l.fromY - p.y) <= prm.sameLevel && std::fabs(l.toY - l.fromY) > prm.sameLevel)
+					decision = (l.toY - l.fromY) * dir > 0 ? l.decision : 3 - l.decision;
+			if (decision == 1 || decision == 2)
+				add(prm.liftCategory, decision, 1.0f);
+			else {
+				add(prm.liftCategory, 1, 0.6f);
+				add(prm.liftCategory, 2, 0.6f);
+			}
+			return true;
+		}
+		const bool calledThis = !std::isnan(liftCalledX) && std::fabs(wrapD(liftCalledX - liftX)) < 100.0f && p.tick < liftCalledAt + prm.liftWait;
+		if (button && (!calledThis || p.tick >= liftCalledAt + 60)) {
+			liftCalledAt = p.tick, liftCalledX = liftX;
+			add(prm.buttonCategory, 1, 0.9f);
+			return true;
+		}
+		if (!calledThis)
+			return false;
+		add(-1, 0, 0.8f); // (waiting for it)
+		return true;
+	}
+	void addRouteLift(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (!workLift(p, want, p.waterLiftX, p.waterLiftToY > p.y ? 1.0f : -1.0f, "water", out))
+			addGoTo(p, want, p.waterX, p.waterY, "water", canWest, canEast, out, p.dryness); // (a lift it cannot call: as any floor change)
+	}
+	// the lift a floor change chose and reached (x, the floor it was reached
+	// on, which way, when): waited for until prm.liftWait has passed, then
+	// left alone for as long again
+	struct ChosenLift {
+		float x = NAN, y = 0, dir = 0;
+		unsigned int at = 0;
+	} chosenLift;
+	float leftLiftX = NAN, leftLiftY = 0;
+	unsigned int leftLiftAt = 0;
+
 	void addGoTo(const MindPerception& p, float want, float x, float y, const std::string& why, bool canWest, bool canEast, std::vector<Candidate>& out, float need = 0.0f) {
 		if (want < prm.seekMinWant)
 			return;
@@ -4275,17 +5935,161 @@ class HomeostatMind : public CreatureMind {
 			if (std::fabs(dx) < prm.seekArrived)
 				return;
 			int decision = dx < 0 ? 10 : 11;
-			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision) || waterAhead(p, decision) || wallAhead(p, decision) ||
+			const bool intoWater = why == "water" && p.breathesWater; // (a drying amphibian's trip: in it goes)
+			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision) || (waterAhead(p, decision) && !intoWater) || wallAhead(p, decision) ||
 				cliffAhead(p, decision, y))
 				return;
 			Candidate c{-1, decision, std::fabs(dx), want, 0, 0};
 			c.score = want / (1.0f + std::fabs(dx) / (prm.travelHalf * (1.0f + prm.hungerPatience * need * need)));
 			c.chain = true;
+			// (it ends there, not past it: a creature in pain walked to and fro
+			// past its favourite place at x 2350, 2137 to 2578, for 100 ticks;
+			// 2026-12-17)
+			c.stopX = x;
 			out.push_back(c);
 		} else
-			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out);
+			addFloorChange(p, want * prm.floorChangeDiscount, y, -1, canWest, canEast, out, x);
+		if (why != "water")
+			addFlight(p, want, x, y, why, out);
 		for (size_t i = before; i < out.size(); i++)
 			out[i].place = why;
+	}
+
+	// ---- Flying (Flying.cpp does it; see Params::flyCost) ----
+	void flyTo(Candidate& c, float x, float y) const {
+		c.fly = true;
+		c.flyX = x;
+		c.flyY = y;
+	}
+	// whether it could fly there and mind to: enough strength, and no flight
+	// there came to nothing lately
+	bool flightOffer(const MindPerception& p, float x, float y, FlightOffer& o) const {
+		if (!p.canFly || !p.flightWay)
+			return false;
+		for (auto& f : flyFailed)
+			if (p.tick < f.until && std::fabs(wrapD(f.x - x)) < prm.cellWidth && std::fabs(f.y - y) < prm.sameLevel)
+				return false;
+		if (!p.flightWay(x, y, o) || o.effort > 0.9f * p.flyEnergy)
+			return false;
+		// (in fog: only as far as it can see, or where it has flown before)
+		return o.distance <= p.flyReach || std::any_of(flightLinks.begin(), flightLinks.end(), [&](const SwimLink& l) { return l.uses > 0 && std::fabs(wrapD(l.toX - x)) < 2 * prm.cellWidth && std::fabs(l.toY - y) < prm.cellHeight; });
+	}
+	void flightFailed(const MindPerception& p, float x, float y) {
+		flyFailed.erase(std::remove_if(flyFailed.begin(), flyFailed.end(), [&](const FlyFailed& f) { return p.tick >= f.until; }), flyFailed.end());
+		flyFailed.push_back({x, y, p.tick + prm.flyRetry});
+	}
+	// near, on this floor: on foot (unless its way there was found blocked,
+	// and it is more than a step or two)
+	bool nearOnFoot(const MindPerception& p, float x, float y) const {
+		const float dx = dxTo(p, x);
+		return std::fabs(y - p.y) <= prm.sameLevel && std::fabs(dx) < (isBlocked(p, dx < 0 ? 10 : 11) ? prm.cellWidth : prm.flyNear);
+	}
+	// A trip flown instead of walked: to another floor, or far along this
+	// one. Beside the walk or lift there, if there is one: the choice is
+	// between them.
+	bool addFlight(const MindPerception& p, float want, float x, float y, const std::string& why, std::vector<Candidate>& out, bool food = false, bool practice = false) {
+		FlightOffer o;
+		if (want < prm.seekMinWant || !p.canFly)
+			return false;
+		const float dx = std::fabs(dxTo(p, x));
+		if (!practice && nearOnFoot(p, x, y))
+			return false;
+		if (!flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
+			return false;
+		Candidate c{-1, 0, dx, want, 0, 0};
+		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort * (practice ? 0.3f : 1.0f) * (1.0f - p.flyMood); // (being tired out is part of practice; weather it has known go badly counts against it)
+		if (c.score <= 0.0f)
+			return false;
+		c.chain = true;
+		c.food = food;
+		c.place = why;
+		flyTo(c, x, y);
+		out.push_back(c);
+		return true;
+	}
+	// For the fun of it when bored, somewhere it has been least; and up and
+	// away from what frightens it.
+	void addFlyAbout(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, std::vector<Candidate>& out) {
+		if (!p.canFly || p.perches.empty())
+			return;
+		const float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[THIRST]});
+		const float fun = prm.flyFun * (0.3f + d[BORED]) * std::clamp(1.0f + 0.4f * appliedTemperament[1], 0.4f, 1.8f) * (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f)) *
+						  std::clamp(1.0f - std::max(d[TIRED], d[SLEEPY]), 0.0f, 1.0f) * p.flyUrge;
+		const FlightPerch* best = nullptr;
+		const FlightPerch* farthest = nullptr;
+		const FlightPerch* cover = nullptr;
+		float bestNew = 0;
+		for (auto& q : p.perches) {
+			auto r = rooms.find(q.room);
+			// (a baby's or beginner's practice is as good as somewhere new)
+			const float nov = r == rooms.end() || q.practice ? 1.0f : 0.3f + 0.7f * roomNovelty(r->second, p.tick);
+			const float worth = nov / (1.0f + q.distance / 1500.0f);
+			if (worth > bestNew)
+				bestNew = worth, best = &q;
+			if (q.covered && !q.practice && (!cover || q.distance < cover->distance))
+				cover = &q;
+			if (!q.practice && (!farthest || q.distance > farthest->distance))
+				farthest = &q;
+		}
+		// (the young practise for its own sake, bored or not)
+		const float want = fun * bestNew * (best && best->practice ? 1.0f + prm.flyPractice / prm.flyFun : 1.0f);
+		if (best && want >= prm.seekMinWant)
+			addFlight(p, want, best->x, best->floor - 40.0f, best->practice ? "practice" : "fun", out, false, best->practice);
+		// a storm come or coming, and no roof over it
+		if (cover && p.flyCover > 0.2f)
+			addFlight(p, prm.flyShelter * p.flyCover, cover->x, cover->floor - 40.0f, "shelter", out);
+		if (farthest && d[FEAR] > 0.35f) {
+			Expectation away;
+			away.delta[FEAR] = -prm.flyFlee * d[FEAR];
+			addFlight(p, predictedRelief(d, D, away), farthest->x, farthest->floor - 40.0f, "flee", out);
+		}
+	}
+	// Every tick: a flight begun, and one landed; those it saw. Kept apart
+	// from the walking map.
+	bool flightLanded = false;
+	void noteFlight(float fx, float fy, float tx, float ty, bool own) {
+		if (std::fabs(ty - fy) <= prm.sameLevel && std::fabs(wrapD(tx - fx)) < prm.flyNear)
+			return; // (it could as well have walked)
+		for (auto& l : flightLinks)
+			if (std::fabs(wrapD(l.fromX - fx)) < prm.cellWidth && std::fabs(l.fromY - fy) < prm.cellHeight && std::fabs(wrapD(l.toX - tx)) < prm.cellWidth && std::fabs(l.toY - ty) < prm.cellHeight) {
+				if (own)
+					l.uses++, l.fails = std::max(0, l.fails - 1);
+				return;
+			}
+		if (flightLinks.size() >= prm.flightLinkMax)
+			flightLinks.erase(std::min_element(flightLinks.begin(), flightLinks.end(), [](const SwimLink& a, const SwimLink& b) { return a.uses - a.fails < b.uses - b.fails; }));
+		flightLinks.push_back({fx, fy, tx, ty, own ? 1 : 0, 0});
+	}
+	void learnFlights(const MindPerception& p) {
+		for (auto& s : p.seenFlights)
+			noteFlight(s.fromX, s.fromY, s.toX, s.toY, false);
+		if (p.flying) {
+			if (!flew) {
+				flew = true;
+				flightsMade++;
+			}
+			return;
+		}
+		if (!flew) {
+			flewFromX = p.x, flewFromY = p.y; // (where it last stood)
+			return;
+		}
+		if (p.falling && !p.inWater)
+			return; // (its feet not down yet)
+		flew = false;
+		if (p.carried || p.riding || p.inWater)
+			return;
+		flightLanded = inEpisode && current.fly;
+		if (current.fly) {
+			if (std::fabs(dxTo(p, current.flyX)) < prm.cellWidth && std::fabs(current.flyY - p.y) < prm.sameLevel)
+				noteFlight(flewFromX, flewFromY, p.x, p.y, true);
+			else {
+				flightFailed(p, current.flyX, current.flyY);
+				for (auto& l : flightLinks)
+					if (std::fabs(wrapD(l.toX - current.flyX)) < prm.cellWidth && std::fabs(l.toY - current.flyY) < prm.cellHeight)
+						l.fails++;
+			}
+		}
 	}
 
 	// (1) Finding things again: for each wanted kind of thing out of sight
@@ -4418,7 +6222,7 @@ class HomeostatMind : public CreatureMind {
 	// A step toward the side where this creature's own scent is stronger
 	// than here (Pheromones signature scents). False if it is not smelled, or
 	// is strongest here (it is near: the usual looking takes over).
-	bool followSignature(const MindPerception& p, const std::string& who, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	bool followSignature(const MindPerception& p, const std::string& who, float want, bool canWest, bool canEast, std::vector<Candidate>& out, const char* why = "mate") {
 		static const bool off = devenv("OPENC2E_NO_SIGNATURES") != nullptr;
 		if (off)
 			return false;
@@ -4434,7 +6238,7 @@ class HomeostatMind : public CreatureMind {
 			for (auto& side : sides) {
 				if (side.scent <= ss.here * prm.scentStronger + 1e-6f)
 					break;
-				std::string label = "mate:" + who + ":scent";
+				std::string label = why + (":" + who) + ":scent";
 				if (side.kind == 10 || side.kind == 11) {
 					if (waterAhead(p, side.kind) || (side.kind == 10 && !canWest) || (side.kind == 11 && !canEast) || isBlocked(p, side.kind) || cliffAhead(p, side.kind))
 						continue;
@@ -4598,6 +6402,10 @@ class HomeostatMind : public CreatureMind {
 	// (5) Exploring: curiosity about rooms next door it has never been in
 	// (or a known one not far along this floor), more when bored or curious
 	// by temperament, quieted by pressing needs.
+	bool fliesTo(const MindPerception& p, const RoomMemory& r) const {
+		FlightOffer o;
+		return flightOffer(p, r.x, r.floor - 40.0f, o) && std::fabs(o.landY - r.floor) < prm.sameLevel;
+	}
 	void addExplore(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, bool canWest, bool canEast, std::vector<Candidate>& out) {
 		float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[SUFFOCATE], d[THIRST]});
 		float want = prm.exploreWant * (0.5f + d[BORED]) * std::clamp(1.0f + 0.5f * appliedTemperament[1], 0.3f, 2.0f) *
@@ -4642,21 +6450,177 @@ class HomeostatMind : public CreatureMind {
 			}
 		};
 		for (auto& n : p.roomsNear) {
-			if ((n.side != 10 && n.side != 11) || (n.water && !p.inWater))
+			if ((n.side != 10 && n.side != 11) || (n.water && !p.inWater && !swimsForFun(p)))
 				continue;
 			auto r = rooms.find(n.id);
 			if (r != rooms.end())
 				consider(n.id, r->second);
 		}
+		// rooms on other floors: the way there counts a floor change, and
+		// only with a way to change floors that way (a learned lift from this
+		// floor, or a lift in sight)
+		const RoomMemory* upDown = nullptr;
+		int upDownId = -1;
+		float upDownBest = 0.0f, upDownNovelty = 0.0f;
 		for (auto& [id, r] : rooms) {
-			if (r.water || std::fabs(r.floor - p.roomFloor) > prm.seekMaxHeight || std::fabs(dxTo(p, r.x)) > prm.exploreReach)
+			if (r.water || std::fabs(dxTo(p, r.x)) > (std::fabs(r.floor - p.roomFloor) > prm.seekMaxHeight ? prm.exploreFloorReach : prm.exploreReach))
 				continue;
-			consider(id, r);
+			if (std::fabs(r.floor - p.roomFloor) <= prm.seekMaxHeight) {
+				consider(id, r);
+				continue;
+			}
+			if (id == p.room || blockedRoom(id) || !(floorChangeWay(p, r.floor > p.roomFloor ? 1.0f : -1.0f) || fliesTo(p, r)))
+				continue;
+			float nov = roomNovelty(r, p.tick);
+			if (nov < prm.noveltyMin)
+				continue;
+			float score = nov / (1.0f + (std::fabs(dxTo(p, r.x)) + prm.floorChangeDistance) / prm.travelHalf);
+			if (id == exploreFloorTarget)
+				score *= prm.exploreStick; // (keep at it: fix (c))
+			if (score > upDownBest) {
+				upDownBest = score;
+				upDownNovelty = nov;
+				upDown = &r;
+				upDownId = id;
+			}
+		}
+		// a lift in sight that may lead somewhere new (fix (a)): as new as a
+		// room never seen, a floor change away. Its key in exploreBlockedUntil
+		// and exploreFloorTarget: -1000 less its x in 100s.
+		const SeenAgent* frontier = nullptr;
+		int frontierId = -1;
+		float frontierBest = 0.0f;
+		for (auto& s : p.visible) {
+			if (!(s.reachable || std::fabs(s.y - p.y) <= prm.seekMaxHeight) || !frontierLiftSeen(p, s))
+				continue;
+			int id = -1000 - (int)std::floor(s.x / 100.0f);
+			if (blockedRoom(id))
+				continue;
+			float score = prm.frontierLift / (1.0f + (std::fabs(dxTo(p, s.x)) + prm.floorChangeDistance) / prm.travelHalf);
+			if (id == exploreFloorTarget)
+				score *= prm.exploreStick;
+			if (score > frontierBest && score > upDownBest) {
+				frontierBest = score;
+				frontier = &s;
+				frontierId = id;
+			}
+		}
+		// the bored look further afield (another floor) more
+		float floorWant = prm.exploreFloorWant * (0.5f + d[BORED]);
+		// developer aid: OPENC2E_NO_CURIOSITY turns off both (to compare)
+		static const bool noCuriosity = devenv("OPENC2E_NO_CURIOSITY") != nullptr;
+		if (noCuriosity) {
+			upDown = nullptr;
+			frontier = nullptr;
+		}
+		if (frontier && frontierBest * floorWant > best) {
+			if (frontierId != exploreFloorTarget) {
+				exploreFloorTarget = frontierId;
+				exploreFloorSince = p.tick;
+			} else if (p.tick > exploreFloorSince + prm.exploreFloorTicks) {
+				exploreBlockedUntil[frontierId] = p.tick + prm.blockedTicks * 8;
+				MIND_LOG("[homeostat] creature {} t{}: could not work the lift at x {:.0f}; leaving it a while\n", p.creatureId, p.tick, frontier->x);
+				exploreFloorTarget = -1;
+				frontier = nullptr;
+			}
+			if (frontier) {
+				exploreTarget = frontierId;
+				float w = want * prm.frontierLift * floorWant;
+				static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+				if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+					fmt::print("[homeostat] creature {} t{}: CURIOUS about the lift at {:.0f},{:.0f} (where it goes is new; want {:.3f})\n", p.creatureId, p.tick,
+						frontier->x, frontier->y, w);
+				size_t before = out.size();
+				float dx = dxTo(p, frontier->x);
+				if (std::fabs(dx) > prm.atPlace) {
+					int decision = dx < 0 ? 10 : 11;
+					if (!((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))) {
+						Candidate c{-1, decision, std::fabs(dx), w, 0, 0};
+						c.score = w / (1.0f + std::fabs(dx) / prm.travelHalf);
+						c.chain = true;
+						c.stopX = frontier->x;
+						out.push_back(c);
+					}
+				} else if (liftAtHand(p, frontier)) {
+					// try what it does, either way
+					for (int decision : {1, 2}) {
+						Candidate c{prm.liftCategory, decision, 0, w * 0.6f, 0, 0};
+						c.score = c.want;
+						c.chain = true;
+						out.push_back(c);
+					}
+				} else {
+					// at another stop (out of reach): call it, as for a ride
+					// (addFloorChange; owner, 2026-12-11, see liftAtHand)
+					for (auto& sa : p.visible)
+						if (sa.category == prm.buttonCategory && sa.reachable && sa.activatable && std::fabs(sa.y - p.y) < prm.sameLevel && !dudButtonAt(p) &&
+							!isFutile(p, prm.buttonCategory, 1)) {
+							Candidate c{prm.buttonCategory, 1, sa.distance, w * 0.6f, 0, 0};
+							c.score = c.want;
+							c.chain = true;
+							out.push_back(c);
+							break;
+						}
+				}
+				for (size_t i = before; i < out.size(); i++)
+					out[i].place = "explore";
+				return;
+			}
+		}
+		if (upDown && upDownBest * floorWant > best) {
+			if (upDownId != exploreFloorTarget) {
+				exploreFloorTarget = upDownId;
+				exploreFloorSince = p.tick;
+			} else if (p.tick > exploreFloorSince + prm.exploreFloorTicks) {
+				// tried for long enough and not got there: leave it a while
+				exploreBlockedUntil[upDownId] = p.tick + prm.blockedTicks * 8;
+				MIND_LOG("[homeostat] creature {} t{}: could not get to room {} on another floor; leaving it a while\n", p.creatureId, p.tick, upDownId);
+				exploreFloorTarget = -1;
+				upDown = nullptr;
+			}
+			if (upDown) {
+				exploreTarget = upDownId;
+				static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+				if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+					fmt::print("[homeostat] creature {} t{}: CURIOUS about room {} at {:.0f},{:.0f} (another floor; novelty {:.2f}, want {:.3f})\n", p.creatureId, p.tick,
+						upDownId, upDown->x, upDown->floor, upDownNovelty, want * upDownNovelty * floorWant);
+				addGoTo(p, want * upDownNovelty * floorWant, upDown->x, upDown->floor - 40.0f, "explore", canWest, canEast, out, d[BORED]);
+				return;
+			}
 		}
 		if (target) {
 			exploreTarget = targetId;
 			addGoTo(p, want * bestNovelty, target->x, target->floor - 40.0f, "explore", canWest, canEast, out, d[BORED]);
 		}
+	}
+
+	// a way to change floors from here, down (+1) or up (-1): a lift ride
+	// learned from this floor, or a lift in sight
+	bool floorChangeWay(const MindPerception& p, float direction) const {
+		for (auto& l : links)
+			if (std::fabs(l.fromY - p.y) <= prm.sameLevel && (l.toY - l.fromY) * direction > 0)
+				return true;
+		for (auto& s : p.visible)
+			if (s.category == prm.liftCategory)
+				return true;
+		return false;
+	}
+
+	// what is new to it: a first visit to a room, a first sight of a kind of
+	// thing (MindOutput::curiositySatisfied)
+	void satisfyCuriosity(const MindPerception& p, float share, const char* what, int which) {
+		static const bool noCuriosity = devenv("OPENC2E_NO_CURIOSITY") != nullptr;
+		if (noCuriosity)
+			return;
+		int known = 0;
+		for (auto& [id, r] : rooms)
+			if (r.visits > 0)
+				known++;
+		float amount = prm.curiosityReward * share / std::sqrt(1.0f + prm.curiosityFade * (float)known);
+		pendingCuriosity = std::min(pendingCuriosity + amount, prm.curiosityReward);
+		static const char* watchCur = devenv("OPENC2E_WATCH_CURIOSITY");
+		if (watchCur && (std::string(watchCur) == "1" || std::to_string(p.creatureId) == watchCur))
+			fmt::print("[homeostat] creature {} t{}: NEW {} {} at {:.0f},{:.0f}: satisfied {:.1f} ({} rooms known)\n", p.creatureId, p.tick, what, which, p.x, p.y, amount, known);
 	}
 
 	// Seeking: for each remembered place whose category is out of sight, how
@@ -4701,6 +6665,7 @@ class HomeostatMind : public CreatureMind {
 			Candidate c{-1, decision, std::fabs(dx), want, 0, 0};
 			c.score = want - prm.seekDistanceCost * std::fabs(dx);
 			c.seekCategory = category;
+			c.stopX = place.x;
 			out.push_back(c);
 		}
 		for (int category : forget) {
@@ -4720,14 +6685,17 @@ class HomeostatMind : public CreatureMind {
 			}
 		}
 		if (bestCategory >= 0 && bestWant * prm.floorChangeDiscount >= prm.seekMinWant)
-			addFloorChange(p, bestWant * prm.floorChangeDiscount, places[bestCategory].y, bestCategory, canWest, canEast, out);
+			addFloorChange(p, bestWant * prm.floorChangeDiscount, places[bestCategory].y, bestCategory, canWest, canEast, out, places[bestCategory].x);
 
 		addEscape(p, d, D, canWest, canEast, out);
 		addFoodSeek(p, d, D, canWest, canEast, out);
 		addScentFollow(p, d, D, canWest, canEast, out);
 		addScentUrges(p, d, D, canWest, canEast, out);
+		addDryingTrip(p, canWest, canEast, out);
 		addShare(p, d, canWest, canEast, out);
 		addDefend(p, d, out);
+		addCompanion(p, d, D, canWest, canEast, out);
+		addNursing(p, d, D, canWest, canEast, out);
 		addForage(p, d, D, canWest, canEast, out);
 		addStarveLeave(p, d, D, canWest, canEast, out);
 		addMateSeek(p, d, D, canWest, canEast, out);
@@ -4767,7 +6735,7 @@ class HomeostatMind : public CreatureMind {
 		if (!best)
 			return;
 		if (best->kind == 10 || best->kind == 11) {
-			if (waterAhead(p, best->kind)) {
+			if (crossingAhead(p, best->kind)) {
 				Candidate t{};
 				t.scent = true;
 				addBoatInstead(p, best->kind, want, t, out);
@@ -4820,12 +6788,19 @@ class HomeostatMind : public CreatureMind {
 	}
 	unsigned int bookkeptTick = UINT_MAX;
 
-	bool addTend(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	// (phase 5, a healer's: anyKind, "tend any-kind": of every kind; hurt:
+	// those in pain too; then the one most in need first, else the nearest)
+	bool addTend(const MindPerception& p, float want, bool canWest, bool canEast, std::vector<Candidate>& out, bool anyKind = false, bool hurt = false) {
 		bringBookkeeping(p);
 		const SeenAgent* tendee = nullptr;
+		auto needy = [&](const SeenAgent& s) {
+			return s.stage == 0 || s.stage == 1 || s.stage == 6 || s.ill || s.poisoned || (hurt && s.pain >= prm.tendPain);
+		};
+		auto need = [&](const SeenAgent& s) { return (s.ill || s.poisoned ? 1.0f : 0.0f) + s.pain; };
 		for (auto& s : p.visible)
-			if (s.genus == p.genus && s.genus >= 0 && (s.stage == 0 || s.stage == 1 || s.stage == 6 || s.ill || s.poisoned) && s.reachable && !s.who.empty() &&
-				s.distance < prm.tendSee && (!tendee || s.distance < tendee->distance))
+			if ((anyKind ? s.genus >= 1 : s.genus == p.genus && s.genus >= 0) && needy(s) && s.reachable && !s.who.empty() && s.who != p.self &&
+				s.distance < prm.tendSee &&
+				(!tendee || ((anyKind || hurt) && need(s) != need(*tendee) ? need(s) > need(*tendee) : s.distance < tendee->distance)))
 				tendee = &s;
 		if (!tendee)
 			return false;
@@ -4909,10 +6884,11 @@ class HomeostatMind : public CreatureMind {
 		for (auto& s : p.visible)
 			if (s.agent == p.defendFrom && s.reachable)
 				foe = &s;
-		if (!foe || foe->fear >= 0.5f || foe->stage == 0)
+		const bool byRule = p.defendWeight > 0; // (phase 5: a servant's or a guardian's)
+		if (!foe || foe->fear >= (byRule ? prm.defendBoldFear : 0.5f) || foe->stage == 0)
 			return;
 		float pressing = std::max({d[PAIN], d[HUNGER], d[TIRED], d[SLEEPY], d[FEAR], d[INJURY], d[SUFFOCATE]});
-		float want = prm.defendWant * std::clamp(1.0f - pressing, 0.0f, 1.0f);
+		float want = prm.defendWant * (1.0f + p.defendWeight) * std::clamp(1.0f - pressing, 0.0f, 1.0f);
 		if (want < prm.seekMinWant)
 			return;
 		Candidate c{foe->category, prm.hitDecision, foe->distance, want, 0, 0};
@@ -4924,6 +6900,104 @@ class HomeostatMind : public CreatureMind {
 		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
 		if (watch)
 			fmt::print("[homeostat] creature {} t{}: DEFEND offered: {} hurt {}\n", p.creatureId, p.tick, foe->who, p.defendFor);
+	}
+
+	// the creature of that moniker in sight, or null
+	const SeenAgent* seenWho(const MindPerception& p, const std::string& who) const {
+		for (auto& s : p.visible)
+			if (s.who == who)
+				return &s;
+		return nullptr;
+	}
+
+	// Imprinting (phase 5; MindPerception::companion): it keeps near whom it
+	// imprinted on, a creature or the hand, worth easing its loneliness (the
+	// imprint makes it lonely apart: Pheromones); out of sight, a creature's
+	// own scent is followed
+	void addCompanion(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		const auto& cp = p.companion;
+		if (cp.who.empty() || cp.weight <= 0 || p.carried || p.riding)
+			return;
+		Expectation company;
+		company.delta[LONELY] = -prm.companionRelief * cp.weight;
+		float want = std::max(predictedRelief(d, D, company), prm.companionWant * cp.weight);
+		if (cp.need > 0) {
+			// a need of its own (a broody mother's for her young), weighed
+			// as one of its drives is (weight 1, as Fear or Tired): being
+			// near eases it. (Weighed as loneliness, a comfort need at half
+			// weight, its pull was 0.02-0.34 and made no measurable
+			// difference to where a broody mother went: 2026-12-19.)
+			const float n = std::clamp(cp.need, 0.0f, 1.0f);
+			const float with = std::pow(std::pow(D, prm.driveExpM) + std::pow(n, prm.driveExpN), 1.0f / prm.driveExpM);
+			want = std::max(want, with - D);
+		}
+		static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
+		const std::string label = "imprint:" + cp.who;
+		if (cp.seen) {
+			if (std::fabs(dxTo(p, cp.x)) <= prm.companionNear && std::fabs(cp.y - p.y) <= prm.sameLevel)
+				return; // (near enough)
+			addGoTo(p, want, cp.x, cp.y, label, canWest, canEast, out);
+		} else if (cp.who != "hand")
+			followSignature(p, cp.who, want, canWest, canEast, out, "imprint");
+		if (watch && p.tick % 20 == 0)
+			fmt::print("[homeostat] creature {} t{}: IMPRINTED on {} ({}), want {:.3f}\n", p.creatureId, p.tick, cp.who,
+				cp.seen ? fmt::format("in sight, {:.0f} px", std::fabs(dxTo(p, cp.x))) : std::string("out of sight"), want);
+	}
+
+	// Nursing (owner, 2026-12-19; MindPerception::nurse, Nursing.h). A hungry
+	// baby takes its nurser for food, as it takes a milk bottle: it goes to
+	// them, and once beside them stays while it nurses (the engine nurses it
+	// on contact). What it expects is inborn, as a newborn's rooting and
+	// suckling are, not learned: nursing eases its hunger, by as much as the
+	// milk its nurser has ready allows (none ready: not sought). Held as a step (chain), so nothing about
+	// watching a creature is learned from it. A nurser stays put while a baby
+	// nurses at them; a wet-nurse father is drawn, modestly, to a hungry baby
+	// in sight that has no mother about.
+	void addNursing(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
+		if (p.carried || p.riding)
+			return;
+		static const bool watch = devenv("OPENC2E_WATCH_NURSING") != nullptr;
+		auto stay = [&](const MindPerception::Nurse& n, float want, const char* why) {
+			const SeenAgent* s = seenWho(p, n.who);
+			if (!s)
+				return;
+			Candidate c{s->category, 0, s->distance, want, 0, want}; // (quiescent: still, watching them)
+			c.target = s->agent;
+			c.who = s->who;
+			c.chain = true;
+			c.urge = std::string(why) + n.who;
+			out.push_back(c);
+			if (watch && p.tick % 10 == 0)
+				fmt::print("[homeostat] creature {} t{}: NURSE {}{} want {:.3f}\n", p.creatureId, p.tick, why, n.who, want);
+		};
+		const auto& n = p.nurse;
+		if (!n.who.empty()) {
+			if (n.nursing)
+				stay(n, prm.nurseStay + d[HUNGER], "nursing:");
+			else if (n.feeds && d[HUNGER] >= prm.nurseHunger && n.milk > 0) {
+				// (as good as a meal with two sips or more ready; with less, food
+				// nearby can win)
+				Expectation milk;
+				milk.delta[HUNGER] = -prm.nurseRelief * std::min(1.0f, 0.3f + 0.35f * n.milk);
+				const float want = predictedRelief(d, D, milk);
+				if (n.contact)
+					stay(n, want, "nurse:");
+				else if (n.seen) {
+					addGoTo(p, want, n.x, n.y, "nurse:" + n.who, canWest, canEast, out, d[HUNGER]);
+					if (watch && p.tick % 10 == 0)
+						fmt::print("[homeostat] creature {} t{}: NURSE seek {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, n.who, std::fabs(dxTo(p, n.x)), want);
+				} else // (out of sight: by their own scent, as a parent looks for it)
+					followSignature(p, n.who, want, canWest, canEast, out, "nurse");
+			}
+		}
+		if (!p.nursingBaby.who.empty())
+			stay(p.nursingBaby, prm.nurserStay, "nursed:");
+		const auto& o = p.orphan;
+		if (!o.who.empty() && o.seen && p.nursingBaby.who.empty()) {
+			addGoTo(p, prm.wetNursePull * o.hunger, o.x, o.y, "wetnurse:" + o.who, canWest, canEast, out);
+			if (watch && p.tick % 10 == 0)
+				fmt::print("[homeostat] creature {} t{}: WET NURSE pull to {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, o.who, std::fabs(dxTo(p, o.x)), prm.wetNursePull * o.hunger);
+		}
 	}
 
 	// Sharing (owner's idea, 2026-11-11: share with friends): not hungry
@@ -4968,9 +7042,27 @@ class HomeostatMind : public CreatureMind {
 			if (u.drive >= 0 && u.drive < NUM_DRIVES) {
 				Expectation typical;
 				typical.delta[u.drive] = -prm.pheromoneRelief * u.weight;
-				want = predictedRelief(d, D, typical) * prm.scentFollowShare;
+				// the water's scent, followed for Suffocate by a drying
+				// amphibian (pheromones.txt): its dryness raised that drive
+				// until 2026-12-18, and now has a bar of its own while the
+				// drive stays at nothing (owner: "Separate Dryness bar"), so
+				// the water's relief is judged on its dryness, as before
+				if (u.scent == prm.dryingScent && p.breathesWater && u.drive == SUFFOCATE && p.dryness > d[SUFFOCATE]) {
+					std::array<float, NUM_DRIVES> dry = d;
+					dry[SUFFOCATE] = std::min(1.0f, p.dryness);
+					want = predictedRelief(dry, overallDrive(dry), typical) * prm.scentFollowShare;
+				} else
+					want = predictedRelief(d, D, typical) * prm.scentFollowShare;
 			} else
 				want = u.weight * prm.pheromoneWantScale;
+			if (u.scent == prm.dryingScent && p.breathesWater && !u.avoid) {
+				// (on the trip back by its route, addDryingTrip, the scent is
+				// not followed: it led frogs off the route, away from the
+				// lift it was taking them to, 2026-12-16)
+				if (!p.inWater && p.dryness >= prm.dryingTripFrom && p.waterX >= 0)
+					continue;
+				want += prm.dryingUrgency * p.dryness * p.dryness;
+			}
 			// a tend urge with no drive of its own is for when nothing is
 			// pressing: it shrinks as the creature's most pressing need grows
 			if (u.tend && u.drive < 0) {
@@ -4984,8 +7076,67 @@ class HomeostatMind : public CreatureMind {
 					u.scent, u.avoid ? "avoid" : "follow", want, u.here, u.west, u.east, u.up, u.down);
 			if (want < prm.seekMinWant)
 				continue;
+			// bring (Kinds.h): carrying a thing of these kinds, it is taken up
+			// the scent and put down where the scent is strong enough; empty
+			// handed, with the scent to follow, the nearest such thing is
+			// picked up (not where the scent is already strong: it is home)
+			if (!u.bring.empty() && !u.avoid) {
+				auto isOne = [&](int category) { return std::find(u.bring.begin(), u.bring.end(), category) != u.bring.end(); };
+				if (p.carryingCategory >= 0 && isOne(p.carryingCategory)) {
+					if (u.here >= u.dropAt) {
+						Candidate c{-1, 7, 0, want, 0, want}; // put it down here
+						c.chain = true;
+						c.urge = "bring:" + u.scent + ":drop";
+						out.push_back(c);
+						continue;
+					}
+					// (else carried along the trail, below)
+				} else {
+					if (p.carryingCategory >= 0 || u.here >= u.dropAt)
+						continue;
+					float trail = std::max({u.west, u.east, u.up, u.down});
+					if (trail <= u.here * prm.scentStronger + 0.01f)
+						continue; // no trail to carry it along
+					const SeenAgent* item = nullptr;
+					for (auto& s : p.visible)
+						if (isOne(s.category) && s.carryable && s.reachable && s.distance < prm.bringSearch && p.tick >= bringFailUntil[s.category] &&
+							(!item || s.distance < item->distance))
+							item = &s;
+					if (!item)
+						continue;
+					Candidate c{item->category, 6, item->distance, want, 0, 0}; // pick it up
+					c.score = want - prm.distanceCost * item->distance;
+					c.chain = true;
+					c.urge = "bring:" + u.scent;
+					out.push_back(c);
+					continue;
+				}
+			}
 			std::string label = (u.avoid ? "avoid:" : "follow:") + u.scent;
-			if (u.tend && !u.avoid && addTend(p, want, canWest, canEast, out))
+			// serving (phase 5, "serve emitter"): with its master in sight,
+			// it keeps near it and brings it food; out of sight, the scent
+			// itself (its master's own) is followed, below, if "follow"
+			if (u.serving)
+				if (const SeenAgent* m = u.serve.empty() ? nullptr : seenWho(p, u.serve)) {
+					static const bool watch = devenv("OPENC2E_WATCH_TEND") != nullptr;
+					bool added = false;
+					if (u.serveBring) {
+						bringBookkeeping(p);
+						added = addBring(p, *m, want * (prm.serveBringBase + m->hunger), "serve:", canWest, canEast, out, true);
+					}
+					if (u.serveFollow && std::fabs(dxTo(p, m->x)) > prm.serveNear) {
+						size_t before = out.size();
+						addGoTo(p, want, m->x, m->y, "serve:" + u.serve, canWest, canEast, out);
+						added |= out.size() > before;
+					}
+					if (watch && p.tick % 20 == 0)
+						fmt::print("[homeostat] creature {} t{}: SERVE {} in sight at {:.0f} px (its hunger {:.2f}), want {:.3f}{}\n", p.creatureId, p.tick, u.serve,
+							std::fabs(dxTo(p, m->x)), m->hunger, want, added ? "" : ", nothing to do");
+					continue; // (in sight: no need to follow the scent)
+				}
+			if (u.serving && !u.serveFollow)
+				continue; // (guarding or bringing only: nothing to follow)
+			if (u.tend && !u.avoid && addTend(p, want, canWest, canEast, out, u.anyKind, u.tendHurt))
 				continue; // one to tend is in sight: go to it rather than up the scent
 			// a step west or east, or a change of floor, toward the scent
 			auto go = [&](int kind, float w, const std::string& lab) {
@@ -5058,8 +7209,19 @@ class HomeostatMind : public CreatureMind {
 		}
 	}
 
-	void addFloorChange(const MindPerception& p, float want, float targetY, int target, bool canWest, bool canEast, std::vector<Candidate>& out) {
+	// targetX: where the target is along the world, if known (NAN: a floor
+	// up or down, anywhere). With it, the ride taken is the one that lands
+	// nearest the target, not the nearest ride from this floor (owner,
+	// 2026-12-10, fix (b): norns making for Old Albia's foot room walked
+	// east off the shaft 239 times in 241, to a ride that dropped 67 px a
+	// thousand pixels away), and an untried lift in sight is tried when it
+	// is nearer the way than any ride known.
+	void addFloorChange(const MindPerception& p, float want, float targetY, int target, bool canWest, bool canEast, std::vector<Candidate>& out, float targetX = NAN) {
 		float direction = targetY > p.y ? 1.0f : -1.0f; // +1 down, -1 up
+		const bool aimed = !std::isnan(targetX);
+		// (OPENC2E_NO_LIFT_KEEP: lifts chosen afresh each time, and walks to
+		// them not stopped there, as before 2026-12-16, to compare)
+		static const bool noLiftKeep = devenv("OPENC2E_NO_LIFT_KEEP") != nullptr;
 		auto walkTo = [&](float x) {
 			int decision = dxTo(p, x) < 0 ? 10 : 11;
 			if ((decision == 10 && !canWest) || (decision == 11 && !canEast) || isBlocked(p, decision))
@@ -5068,7 +7230,41 @@ class HomeostatMind : public CreatureMind {
 			c.score = want - prm.seekDistanceCost * std::fabs(dxTo(p, x));
 			c.seekCategory = target;
 			c.chain = true;
+			if (!noLiftKeep)
+				c.stopX = x; // (a walk to a lift ends there, not past it)
 			out.push_back(c);
+		};
+		// the lift chosen and reached already, this way from this floor:
+		// kept to until it comes (workLift), or walked back to
+		if (!noLiftKeep && !std::isnan(chosenLift.x)) {
+			if (p.tick >= chosenLift.at + prm.liftWait) {
+				MIND_LOG("[homeostat] creature {} t{}: gave up waiting for the lift at x {:.0f}\n", p.creatureId, p.tick, chosenLift.x);
+				if (static const bool watch = devenv("OPENC2E_WATCH_RIDES") != nullptr; watch)
+					fmt::print("* RIDE GAVE UP t{} creature {} at x {:.0f}, y {:.0f}\n", p.tick, p.creatureId, chosenLift.x, chosenLift.y);
+				leftLiftX = chosenLift.x, leftLiftY = chosenLift.y, leftLiftAt = p.tick;
+				chosenLift = ChosenLift();
+			} else if (std::fabs(chosenLift.y - p.y) <= prm.sameLevel && chosenLift.dir == direction) {
+				if (std::fabs(dxTo(p, chosenLift.x)) >= prm.atPlace * 1.5f) {
+					walkTo(chosenLift.x);
+					return;
+				}
+				if (workLift(p, want, chosenLift.x, direction, "", out))
+					return;
+				chosenLift = ChosenLift(); // (nothing to do about it from here)
+			} else
+				chosenLift = ChosenLift();
+		}
+		// reached a lift: kept to from now on (not one just given up on)
+		auto choose = [&](float x) {
+			if (noLiftKeep)
+				return false;
+			if (!std::isnan(leftLiftX) && p.tick < leftLiftAt + prm.liftWait && std::fabs(wrapD(x - leftLiftX)) < prm.atPlace * 2.0f &&
+				std::fabs(leftLiftY - p.y) <= prm.sameLevel)
+				return false;
+			if (!workLift(p, want, x, direction, "", out))
+				return false;
+			chosenLift.x = x, chosenLift.y = p.y, chosenLift.dir = direction, chosenLift.at = p.tick;
+			return true;
 		};
 		auto actOn = [&](int category, int decision, float share) {
 			Candidate c{category, decision, 0, want * share, 0, 0};
@@ -5078,27 +7274,51 @@ class HomeostatMind : public CreatureMind {
 		};
 		const SeenAgent* lift = nullptr;
 		const SeenAgent* button = nullptr;
+		float liftCost = 1e9f;
 		for (auto& s : p.visible) {
-			if (s.category == prm.liftCategory)
-				lift = &s;
+			// (aimed: the lift nearest the way to the target; else, as before,
+			// the last one seen)
+			if (s.category == prm.liftCategory) {
+				float cost = aimed ? std::fabs(dxTo(p, s.x)) + std::fabs(s.x - targetX) : 0.0f;
+				if (!aimed || cost < liftCost) {
+					lift = &s;
+					liftCost = cost;
+				}
+			}
 			// only a call button on this floor, within reach: far-east norns
 			// on a ledge pressed the call button of the deck below them over
 			// a thousand times
 			if (s.category == prm.buttonCategory && s.reachable && s.activatable && std::fabs(s.y - p.y) < prm.sameLevel)
 				button = &s;
 		}
-		// a known link from this floor in the right direction, nearest first
+		// a known link from this floor in the right direction: nearest first,
+		// or (aimed) the one landing nearest the target, a real change of
+		// floor only
 		const Link* link = nullptr;
+		float linkCost = 1e9f;
 		for (auto& l : links) {
 			if (std::fabs(l.fromY - p.y) > prm.sameLevel || (l.toY - l.fromY) * direction <= 0)
 				continue;
-			if (!link || std::fabs(dxTo(p, l.x)) < std::fabs(dxTo(p, link->x)))
+			if (aimed && std::fabs(l.toY - l.fromY) <= prm.sameLevel)
+				continue;
+			float cost = std::fabs(dxTo(p, l.x));
+			if (aimed)
+				cost += std::fabs(l.x - targetX) + prm.targetLandWeight * std::fabs(l.toY - targetY);
+			if (!link || cost < linkCost) {
 				link = &l;
+				linkCost = cost;
+			}
 		}
-		bool liftHere = lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+		// aimed, an untried lift in sight on the way beats a known ride that
+		// lands far from the target
+		if (aimed && link && lift && !knownLiftAt(lift->x, p.y) && liftCost + prm.floorChangeDistance < linkCost)
+			link = nullptr;
+		bool liftHere = liftAtHand(p, lift); // (else it is called)
 		if (link) {
 			if (std::fabs(dxTo(p, link->x)) > prm.atPlace)
 				walkTo(link->x);
+			else if (choose(link->x))
+				;
 			else if (liftHere)
 				actOn(prm.liftCategory, link->decision, 1.0f);
 			else if (button)
@@ -5109,6 +7329,8 @@ class HomeostatMind : public CreatureMind {
 		if (lift) {
 			if (std::fabs(dxTo(p, lift->x)) > prm.atPlace)
 				walkTo(lift->x);
+			else if (choose(lift->x))
+				;
 			else if (liftHere) {
 				actOn(prm.liftCategory, 1, 0.6f);
 				actOn(prm.liftCategory, 2, 0.6f);
@@ -5118,6 +7340,50 @@ class HomeostatMind : public CreatureMind {
 			actOn(prm.buttonCategory, 1, 0.5f);
 			out.back().blindPress = true;
 		}
+	}
+	// A lift it can work from where it stands: beside it, and within its
+	// reach (its picture overlapping the creature's height, no wall between;
+	// CreatureAI's `reachable`), as working one needs (the world's activate
+	// scripts first walk the creature until it touches the object). This
+	// used to be "its middle within sameLevel of the creature's", but the lab
+	// lift's two platform stops are only 119 px apart (y 1739 and 1858), so
+	// creatures on the right platform took the pod waiting at the left one,
+	// just below their feet, for theirs: they tried to work it, could not
+	// reach it, and stood in the shaft for minutes instead of calling it,
+	// while only creatures at its own stop rode it (owner, 2026-12-11: "seems
+	// to only take one creature at a time"). In a 2.5-minute Full copy 29 of
+	// 41 creature activations of the pod were from the floor above it, and
+	// none of the 63 on the world's own lifts were out of reach, so for them
+	// this changes nothing; the starving last resort (lift->reachable)
+	// already judged a lift this way. (OPENC2E_LIFT_BY_LEVEL: the old test,
+	// to compare)
+	bool liftAtHand(const MindPerception& p, const SeenAgent* lift) const {
+		static const bool byLevel = devenv("OPENC2E_LIFT_BY_LEVEL") != nullptr;
+		if (byLevel)
+			return lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && std::fabs(lift->y - p.y) < prm.sameLevel;
+		return lift && std::fabs(dxTo(p, lift->x)) < prm.atPlace * 1.5f && lift->reachable;
+	}
+
+	// a ride learned from this lift (at this x, from this floor)
+	bool knownLiftAt(float x, float y) const {
+		for (auto& l : links)
+			if (std::fabs(l.x - x) < prm.atPlace * 2.0f && std::fabs(l.fromY - y) <= prm.sameLevel && std::fabs(l.toY - l.fromY) > prm.sameLevel)
+				return true;
+		return false;
+	}
+	// a lift in sight that may lead somewhere new: no ride learned from it on
+	// this floor, or each ride learned from it (by watching another, say)
+	// lands where it has never been
+	bool frontierLiftSeen(const MindPerception& p, const SeenAgent& s) const {
+		if (s.category != prm.liftCategory || !s.activatable)
+			return false;
+		for (auto& l : links) {
+			if (std::fabs(l.x - s.x) >= prm.atPlace * 2.0f || std::fabs(l.fromY - p.y) > prm.sameLevel || std::fabs(l.toY - l.fromY) <= prm.sameLevel)
+				continue;
+			if (visited.count({(int)std::floor(l.x / prm.visitBinWidth), (int)std::floor(l.toY / prm.visitBinHeight)}))
+				return false; // it has been where this ride goes
+		}
+		return true;
 	}
 	bool dudButtonAt(const MindPerception& p) const {
 		for (auto& d : dudButtons)
@@ -5141,6 +7407,10 @@ class HomeostatMind : public CreatureMind {
 
 	void learnRide(const MindPerception& p) {
 		float dy = p.y - rideFromY;
+		// (OPENC2E_WATCH_RIDES: each ride that changed floor, and each lift
+		// given up on: workLift)
+		if (std::fabs(dy) >= prm.minRide && devenv("OPENC2E_WATCH_RIDES"))
+			fmt::print("* RIDE DONE t{} creature {} at x {:.0f} from y {:.0f} to {:.0f}\n", p.tick, p.creatureId, rideFromX, rideFromY, p.y);
 		// A ride is credited to the creature's last action on the lift only if
 		// that worked it (activate 1 or 2, deactivate). A creature that bit or
 		// picked at the cave lift as another's ride moved it learned "eat the
@@ -5161,9 +7431,33 @@ class HomeostatMind : public CreatureMind {
 			actionName(lastLiftDecision), rideFromX, rideFromY, p.y);
 	}
 
+	// A ride watched (owner, 2026-12-09: creatures "learn by watching another
+	// ride the elevator"): learned as its own (learnRide), from the floor the
+	// rider set off from, which it was on.
+	void learnSeenRide(const MindPerception& p, const SeenRide& r) {
+		if (std::fabs(r.toY - r.fromY) < prm.minRide || r.decision < 1 || r.decision > 3)
+			return;
+		for (auto& l : links)
+			if (std::fabs(l.x - r.x) < prm.atPlace && std::fabs(l.fromY - r.fromY) < prm.sameLevel && std::fabs(l.toY - r.toY) < prm.sameLevel && l.decision == r.decision)
+				return; // (known already)
+		links.push_back({r.x, r.fromY, r.toY, r.decision, 1});
+		MIND_LOG("[homeostat] creature {} learned a ride by watching: {} at x {:.0f} takes one from y {:.0f} to y {:.0f}\n", p.creatureId, actionName(r.decision), r.x, r.fromY, r.toY);
+		if (devenv("OPENC2E_WATCH_RIDES"))
+			fmt::print("* RIDE LEARNED by watching: creature {} at x {:.0f}, y {:.0f} to {:.0f}\n", p.creatureId, r.x, r.fromY, r.toY);
+	}
+
 	// 6. Genome instincts become innate expectations (gene-translation.md).
 	void applyInstinct(const MindPerception& p, const InnateInstinct& inst) {
-		if (appliedInstincts.count(inst.signature))
+		// A gene already read (a loaded creature's genes come again, stage
+		// by stage, after its saved state): what an instinct with a drive did
+		// is in the saved expectations, so it is not done twice; but an
+		// inborn nudge lives only in `nudges`, which is not saved (only its
+		// tries and approval are, in savedNudges), so it is built again.
+		// (Until 2026-12-02 it was not: a creature lost every nudge,
+		// obedience to the hand's verbs among them, each time its world
+		// was loaded.)
+		const bool readBefore = appliedInstincts.count(inst.signature) > 0;
+		if (readBefore && std::any_of(nudges.begin(), nudges.end(), [&](const Nudge& n) { return n.signature == inst.signature; }))
 			return;
 		appliedInstincts.insert(inst.signature);
 		std::vector<int> drives, categories, senses, verbs, nouns;
@@ -5193,6 +7487,10 @@ class HomeostatMind : public CreatureMind {
 			dormantInstincts++;
 			return;
 		}
+		if (readBefore && !drives.empty()) {
+			activeInstincts++;
+			return; // (in the saved expectations already)
+		}
 		// (with a drive, the situation senses only narrow when; the drive's
 		// expectation below carries it, as before)
 		if (drives.empty()) {
@@ -5211,6 +7509,9 @@ class HomeostatMind : public CreatureMind {
 				n.approvalSum = it->second.second;
 				savedNudges.erase(it);
 			}
+			// (a genome's own "stay" takes the place of ours)
+			if (isStay(n))
+				nudges.erase(std::remove_if(nudges.begin(), nudges.end(), [](const Nudge& o) { return o.signature == kOurStay; }), nudges.end());
 			nudges.push_back(n);
 			activeInstincts++;
 			MIND_LOG("[homeostat] creature {} instinct: {} nudged {}{}{} (strength {:.2f}, weight {:.1f})\n", p.creatureId, actionName(inst.decision),
@@ -5218,6 +7519,37 @@ class HomeostatMind : public CreatureMind {
 				[&] { std::string w; for (int c : categories) w += fmt::format(" seeing {}", c); return w; }(),
 				[&] { std::string w; for (int s : senses) w += fmt::format(" when sense {}", s); return w; }(),
 				inst.strength, n.weight);
+			// its first obedience instinct (heard verb k: do k, rewarded)
+			// brings "stay" with it at the same strength (Params::stayTicks)
+			if (inst.reward && verbs.size() == 1 && verbs[0] > STAY_VERB && verbs[0] <= 13 && wordOf(inst.decision) == verbs[0] && nouns.empty() && categories.empty() && senses.empty() &&
+				std::none_of(nudges.begin(), nudges.end(), [](const Nudge& o) { return isStay(o); })) {
+				Nudge stay;
+				stay.signature = kOurStay;
+				stay.decision = 0;
+				stay.verbs = {STAY_VERB};
+				stay.value = n.value;
+				stay.weight = n.weight;
+				if (auto it = savedNudges.find(kOurStay); it != savedNudges.end()) {
+					stay.tries = it->second.first;
+					stay.approvalSum = it->second.second;
+					savedNudges.erase(it);
+				}
+				nudges.push_back(stay);
+				for (int verb : {FLY_VERB, SWIM_VERB}) { // (these too: addTold)
+					Nudge own = stay;
+					own.signature = verb == FLY_VERB ? "zeetures:fly" : "zeetures:swim";
+					own.decision = 100 + verb; // (no action of the world's)
+					own.verbs = {verb};
+					own.tries = 0, own.approvalSum = 0;
+					if (auto it = savedNudges.find(own.signature); it != savedNudges.end()) {
+						own.tries = it->second.first;
+						own.approvalSum = it->second.second;
+						savedNudges.erase(it);
+					}
+					nudges.push_back(own);
+				}
+				MIND_LOG("[homeostat] creature {} instinct: stay when told (strength {:.2f}, as its obedience)\n", p.creatureId, inst.strength);
+			}
 			return;
 		}
 		std::array<float, NUM_DRIVES> delta{};
@@ -5272,9 +7604,10 @@ class HomeostatMind : public CreatureMind {
 		// object, so one action on many objects cannot crowd out the rest.
 		std::map<int, Candidate> bestPerAction;
 		for (auto& c : all) {
-			auto it = bestPerAction.find(c.decision);
+			const int act = c.fly ? 1000 : c.decision; // (flying: an action of its own)
+			auto it = bestPerAction.find(act);
 			if (it == bestPerAction.end() || c.score > it->second.score)
-				bestPerAction[c.decision] = c;
+				bestPerAction[act] = c;
 		}
 		std::vector<Candidate> cands;
 		for (auto& [decision, c] : bestPerAction)
@@ -5282,7 +7615,7 @@ class HomeostatMind : public CreatureMind {
 		std::sort(cands.begin(), cands.end(), [](const Candidate& a, const Candidate& b) { return a.score > b.score; });
 		if (cands.size() > prm.choiceSetSize)
 			cands.resize(prm.choiceSetSize);
-		float tau = prm.temperature / (1.0f + prm.arousalFocus * D);
+		float tau = prm.temperature / (1.0f + prm.arousalFocus * D) * (1.0f + 3.0f * daze + 1.5f * brainSymptoms); // (dazed, or its brain's age showing: less sure)
 		std::vector<double> w;
 		for (auto& c : cands)
 			w.push_back(std::exp((c.score - cands[0].score) / tau));
@@ -5292,6 +7625,13 @@ class HomeostatMind : public CreatureMind {
 
 	// 1 and 2: reward and learning at the end of an episode.
 	void endEpisode(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, const char* why, bool stalled = false) {
+		// a press of a kind of thing: what it taught is settled a little later
+		// (noteWordHearings)
+		if (current.category >= 0 && (current.decision == 1 || current.decision == 2)) {
+			WordPress& w = wordPresses[current.category];
+			w.pending = true;
+			w.at = p.tick;
+		}
 		if (current.decision == prm.eatDecision && current.category >= 0 && felt[HUNGER] < -0.05f)
 		{
 			rememberFood(p.x, p.y, p.tick, 1.0f, true, current.category); // a meal here eased hunger
@@ -5310,11 +7650,17 @@ class HomeostatMind : public CreatureMind {
 			lastUsedCategory = current.category; // a thing it may name (not a creature)
 			lastUsedTick = p.tick;
 		}
+		if (current.looking && devenv("OPENC2E_WATCH_OBEY"))
+			fmt::print("[homeostat] creature {} t{}: LOOKED at category {} for {} mind ticks ({})\n", p.creatureId, p.tick, current.category, episodeTicks, why);
 		inEpisode = false;
 		inEpisodeJustEnded = true;
 		episodes++;
 		if (!episodeNudges.empty()) {
 			float approval = std::clamp((approvalNow(p) - episodeApprovalStart) / prm.approvalScale, -1.0f, 1.0f);
+			// a slap teaches the easygoing more, the hot-tempered less
+			// (Temperament.h, LEARN_FROM_SLAPS)
+			if (approval < 0.0f)
+				approval = std::max(-1.0f, approval * prm.slapLearning);
 			static const bool watch = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
 			for (size_t i : episodeNudges)
 				if (i < nudges.size()) {
@@ -5360,7 +7706,7 @@ class HomeostatMind : public CreatureMind {
 				// stood at the pond's edge for about two minutes reaching for
 				// food floating in it, three tries for each kind it saw)
 				bool pastWater = false;
-				if (episodeAgent && !p.inWater && !p.breathesWater)
+				if (episodeAgent && !p.inWater && !p.breathesWater && !willSwim(p))
 					for (auto& v : p.visible)
 						if (v.agent == episodeAgent) {
 							float dx = dxTo(p, v.x);
@@ -5447,7 +7793,7 @@ class HomeostatMind : public CreatureMind {
 			std::fabs(dxTo(p, startX)) < blockedMove && !(steppedNowhere && gaitWalk) &&
 			(noShortWalks || episodeTicks >= prm.nowhereMinTicks)) {
 			noteBlocked(p, current.decision);
-			if (current.place == "explore" && exploreTarget >= 0)
+			if (current.place == "explore" && exploreTarget != -1)
 				exploreBlockedUntil[exploreTarget] = p.tick + prm.blockedTicks * 8;
 			if (current.route)
 				for (auto& e : placeMap[cellOf(p.x, p.y)])
@@ -5467,7 +7813,22 @@ class HomeostatMind : public CreatureMind {
 			Expectation& e = expectation(current.category, current.decision);
 			// an innate prior counts as remembered experience: learning is slow
 			// while it outweighs real experience and speeds up as that grows
-			float rate = prm.learningRate * (e.count + 1.0f) / (e.count + 1.0f + e.prior);
+			float rate = prm.learningRate * dazedLearning() * (e.count + 1.0f) / (e.count + 1.0f + e.prior);
+			// its temperament (Temperament.h, LearningChannel): what it learns
+			// from its own doing, its first tries at this kind of thing (the
+			// boost fading over the first few), relearning what it knows well,
+			// and what hitting gets it
+			const bool fight = current.decision == prm.hitDecision && !current.who.empty();
+			// (together held to the range one channel has, 0.5-2)
+			const float byTemperament = std::clamp(prm.ownLearning * std::pow(prm.newThingsLearning, prm.newThingsTries / (prm.newThingsTries + (float)e.count)) *
+													   (e.count >= prm.reversalAfter ? prm.reversalLearning : 1.0f) * (fight ? prm.fightLearning : 1.0f),
+				0.5f, 2.0f);
+			rate *= byTemperament;
+			// a danger it expected and did not meet: the fear proved wrong fades
+			// at its own rate (Temperament.h, LEARN_FEAR_FADES)
+			auto fearFade = [&](int i, float target, float now) {
+				return (i == PAIN || i == INJURY || i == FEAR) && now > 0.0f && target < now ? prm.fearFadeLearning : 1.0f;
+			};
 			// how wrong it was this time, before learning from it
 			auto errorOf = [&](const Expectation& x) {
 				float err = 0.0f;
@@ -5478,14 +7839,23 @@ class HomeostatMind : public CreatureMind {
 				return err;
 			};
 			e.noteError(errorOf(e));
+			// advice being tried (Params::adviceRelief), to the end or until
+			// the need changed: the need it was told this eases is watched, so
+			// what happened to it is learned in full, felt or not
+			const int testedNeed = adviceDone(why) ? advice.need : -1;
 			for (int i = 0; i < NUM_DRIVES; i++) {
 				if (feltAny[i]) {
 					// a drive cannot go below empty or above full
 					float target = std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i];
-					e.delta[i] += rate * prm.driveLearning[i] * (target > e.delta[i] ? prm.worseLearning : prm.betterLearning) * (target - e.delta[i]);
+					// (a step never past the target, however fast it learns)
+					e.delta[i] += std::min(1.0f, rate * prm.driveLearning[i] * (target > e.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, e.delta[i])) *
+								  (target - e.delta[i]);
 				} else {
-					e.delta[i] += rate * prm.driveLearning[i] * (effect[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) * prm.unfeltLearningShare *
-								  (effect[i] - e.delta[i]);
+					float step = rate * prm.driveLearning[i] * (effect[i] > e.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, effect[i], e.delta[i]) *
+								 (i == testedNeed ? 1.0f : prm.unfeltLearningShare);
+					if (i == testedNeed)
+						step = std::min(1.0f, step); // (a step never past the target)
+					e.delta[i] += step * (effect[i] - e.delta[i]);
 				}
 			}
 			e.count++;
@@ -5505,18 +7875,78 @@ class HomeostatMind : public CreatureMind {
 					}
 				demoBoard().post(std::move(dm));
 			}
+			// and its hive, if it has one, learns it too (Hive.h)
+			if (current.category >= 0 && std::any_of(feltAny.begin(), feltAny.end(), [](bool f) { return f; })) {
+				MindLesson ls;
+				ls.category = current.category;
+				ls.decision = current.decision;
+				for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+					if (feltAny[i]) {
+						ls.felt[i] = true;
+						ls.change[i] = std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i];
+					}
+				pendingLessons.push_back(ls);
+				while (pendingLessons.size() > 4)
+					pendingLessons.erase(pendingLessons.begin());
+			}
 			// and from the particular creature acted on
 			if (!current.who.empty() && current.target) {
 				Expectation& own = individuals[current.who][current.decision];
 				own.noteError(errorOf(own));
-				float r = prm.learningRate * 1.5f; // a single individual: learned a little faster than a kind
+				float r = prm.learningRate * dazedLearning() * 1.5f * prm.ownLearning * (fight ? prm.fightLearning : 1.0f); // a single individual: learned a little faster than a kind
 				for (int i = 0; i < NUM_DRIVES; i++) {
 					float target = feltAny[i] ? std::clamp(startDrives[i] + felt[i], 0.0f, 1.0f) - startDrives[i] : effect[i];
 					float share = feltAny[i] ? 1.0f : prm.unfeltLearningShare;
-					own.delta[i] += r * share * prm.driveLearning[i] * (target > own.delta[i] ? prm.worseLearning : prm.betterLearning) * (target - own.delta[i]);
+					own.delta[i] += r * share * prm.driveLearning[i] * (target > own.delta[i] ? prm.worseLearning : prm.betterLearning) * fearFade(i, target, own.delta[i]) *
+									(target - own.delta[i]);
 				}
 				own.count++;
 			}
+		}
+
+		// advice taken up: did the need it answered ease? (what its trust in
+		// the hand follows; the expectation itself was corrected above)
+		// (cut short before it did anything to that need: not judged, and
+		// it may take it up again while the advice is fresh)
+		const bool tried = adviceDone(why);
+		if (advice.followed && !tried)
+			advice.followed = false;
+		else if (tried) {
+			const int need = advice.need;
+			const float eased = feltAny[need] ? -felt[need] : -change[need];
+			// what the advice added and doing did not bear out is taken back
+			// (at most to expecting nothing of it); borne out, it stays
+			Expectation& e = expectation(current.category, current.decision);
+			auto pv = provisional.find(((current.category + 1) * 64 + current.decision) * NUM_DRIVES + need);
+			if (pv != provisional.end()) {
+				if (eased <= 0.02f && e.delta[need] < 0.0f)
+					e.delta[need] += std::min(-pv->second, -e.delta[need]);
+				provisional.erase(pv);
+			}
+			adviceTried++;
+			if (eased > 0.02f) {
+				adviceGood++;
+				pendingHappened.push_back("sound_advice");
+				// it says so, and listening was worth it
+				if ((int)p.stage >= 1) {
+					// (what eased it: the thing's word, or the action's when
+					// it was done to nothing)
+					const int what = advice.category >= 0 && advice.category < 40 ? Language::wordOfKind(advice.category) : wordOf(advice.decision);
+					ackSay = need == HUNGER ? std::string("yum") : fmt::format("eased:{}:{}", need, what);
+					ackUntil = p.tick + (unsigned int)prm.ackTicks;
+				}
+				const int verb = wordOf(advice.decision);
+				for (auto& n : nudges)
+					if (std::find(n.verbs.begin(), n.verbs.end(), verb) != n.verbs.end()) {
+						n.approvalSum += prm.listenPraise;
+						if (adviceWatched())
+							fmt::print("[homeostat] creature {} t{}: ADVICE praise for listening: {} now {:+.2f}\n", p.creatureId, p.tick, actionName(n.decision), n.effect());
+					}
+			}
+			if (adviceWatched())
+				fmt::print("[homeostat] creature {} t{}: ADVICE {} {} ({:+.3f}); expects {} {:+.3f} now; {} of {} advice eased\n", p.creatureId, p.tick,
+					eased > 0.02f ? "eased" : "did not ease", DRIVE_NAMES[need], -eased, DRIVE_NAMES[need], e.delta[need], adviceGood, adviceTried);
+			advice = Advice();
 		}
 
 		// Mood follows how much better or worse this went than just letting
@@ -5533,6 +7963,26 @@ class HomeostatMind : public CreatureMind {
 		if (current.category >= 0 && current.seekCategory < 0 && !current.chain && reward - expectedReward > prm.surpriseReward) {
 			pendingThought = {"bang", fmt::format("cat:{}", current.category)};
 			pendingThoughtKey = fmt::format("surprise:{}:{}", current.category, p.tick);
+		}
+		// worth remembering (its dreams: Dreams.h): far better or worse than
+		// doing nothing, or it hurt
+		if (current.seekCategory < 0 && !current.chain) {
+			const std::string who = current.who.rfind("away from ", 0) == 0 ? std::string() : current.who;
+			const bool hurt = change[PAIN] + change[INJURY] > prm.momentHurt;
+			if ((current.category >= 0 || !who.empty()) && (hurt || std::fabs(reward) > prm.momentReward)) {
+				MindMoment mm;
+				mm.category = current.category;
+				mm.decision = current.decision;
+				mm.who = who;
+				mm.reward = reward;
+				for (int i = 0; i < NUM_DRIVES && i < 17; i++)
+					mm.change[i] = change[i];
+				mm.surprise = reward - expectedReward > prm.surpriseReward;
+				mm.hurt = hurt;
+				pendingMoments.push_back(mm);
+				while (pendingMoments.size() > 8)
+					pendingMoments.erase(pendingMoments.begin());
+			}
 		}
 
 		if (current.category >= 0 && current.category < (int)habituation.size()) {
@@ -5588,9 +8038,32 @@ class HomeostatMind : public CreatureMind {
 			changes.empty() ? " (no drive change)" : changes, effects.empty() ? " nothing" : effects, feltText.empty() ? " nothing" : feltText, D, valence);
 	}
 
+	unsigned int dryWatchTick = 0; // (OPENC2E_WATCH_DRYING, below)
+	// an amphibian more than half dry, out of the water, stays awake to get
+	// back to it (Drying.h); in the water it sleeps as it likes
+	bool dryingAwake(const MindPerception& p) const {
+		return p.breathesWater && !p.inWater && p.dryness >= prm.dryingAwake;
+	}
 	void logChoice(const MindPerception& p, const Candidate& choice, const std::vector<Candidate>& candidates, float D) {
 		// developer aid: OPENC2E_WATCH_CANDS (1, or a creature id) prints every
 		// candidate of each choice, with the walls and blocked ways sensed
+		// (OPENC2E_WATCH_DRYING: an amphibian over half dry, its three best
+		// choices and the urge it went with, every 200 ticks; Drying.h)
+		static const bool watchDrying = devenv("OPENC2E_WATCH_DRYING") != nullptr;
+		if (watchDrying && p.breathesWater && p.dryness > 0.5f && p.tick >= dryWatchTick + 200) {
+			dryWatchTick = p.tick;
+			std::vector<Candidate> best = candidates;
+			std::sort(best.begin(), best.end(), [](const Candidate& a, const Candidate& b) { return a.score > b.score; });
+			std::string top;
+			for (size_t i = 0; i < best.size() && i < 3; i++)
+				top += fmt::format(" {}{}{}@{}={:+.3f}", best[i].urge.empty() ? "" : best[i].urge + ":", best[i].place.empty() ? "" : "place:" + best[i].place + ":", actionName(best[i].decision), best[i].category, best[i].score);
+			std::string water = "none";
+			for (auto& u : p.scentUrges)
+				if (u.scent == prm.dryingScent)
+					water = fmt::format("here {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f}", u.here, u.west, u.east, u.up, u.down);
+			fmt::print("[drying] creature {} t{} dry {:.2f} at {:.0f},{:.0f}: chose {}{}{} | top{} | water {} | to {:.0f},{:.0f}\n", p.creatureId, p.tick, p.dryness, p.x, p.y,
+				choice.urge.empty() ? "" : choice.urge + ":", choice.place.empty() ? "" : "place:" + choice.place + ":", actionName(choice.decision), top, water, p.waterX, p.waterY);
+		}
 		static const char* watchCands = devenv("OPENC2E_WATCH_CANDS");
 		const bool watch = watchCands && (std::string(watchCands) == "1" || std::to_string(p.creatureId) == watchCands);
 		if (!mindLogOn() && !watch)
@@ -5604,10 +8077,10 @@ class HomeostatMind : public CreatureMind {
 		for (int i = 0; i < NUM_DRIVES; i++)
 			if (p.drives[i] >= 64)
 				needs += fmt::format(" {} {}", DRIVE_NAMES[i], (int)p.drives[i]);
-		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | food map {}\n",
+		MIND_LOG("[homeostat] creature {} t{}: chose {}@{} (want {:+.3f} novelty {:+.3f}) | top:{} | needs:{} | D {:.2f} | smell {:.2f} W {:.2f} E {:.2f} U {:.2f} D {:.2f} | at {:.0f},{:.0f} | restless {:.2f} | hunger felt {:.2f} body {:.2f} | food map {}\n",
 			p.creatureId, p.tick, !choice.place.empty() ? fmt::format("place:{}:{}", choice.place, actionName(choice.decision)) : !choice.urge.empty() ? fmt::format("{}:{}", choice.urge, actionName(choice.decision)) : choice.route ? fmt::format("route:{}", actionName(choice.decision)) : choice.boatCall ? fmt::format("callboat:{}", actionName(choice.decision)) : choice.escape ? fmt::format("escape:{}", actionName(choice.decision)) : choice.food ? fmt::format("food:{}", actionName(choice.decision)) : choice.forage ? fmt::format("forage:{}", actionName(choice.decision)) : choice.scent ? fmt::format("scent:{}", actionName(choice.decision)) : choice.seekCategory >= 0 ? fmt::format("seek{}:{}", choice.seekCategory, actionName(choice.decision)) : actionName(choice.decision),
 			choice.who.empty() ? fmt::format("{}", choice.category) : fmt::format("{}:{}", choice.category, choice.who), choice.want, choice.novelty,
-			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f),
+			top, needs.empty() ? " none high" : needs, D, p.scentHere, p.scentWest, p.scentEast, p.scentUp, p.scentDown, p.x, p.y, std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f), lastFeltHunger, bodyHunger,
 			[&] { std::string m; for (auto& fp : foodPlaces) m += fmt::format(" {:.0f},{:.0f}x{:.2f}", fp.x, fp.y, fp.confidence); return m.empty() ? std::string(" none") : m; }());
 		if (watch) {
 			std::string all;

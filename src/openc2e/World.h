@@ -56,6 +56,8 @@ class World {
   protected:
 	class PointerAgent* theHand;
 	std::list<scriptevent> scriptqueue;
+	// MESG WRT+ with a delay: when each is due (world ticks), and to whom
+	std::list<struct DelayedMessage> delayedmessages;
 
 	std::map<int, std::weak_ptr<Agent> > unidmap;
 	std::vector<caosVM*> vmpool;
@@ -69,6 +71,15 @@ class World {
 	std::multiset<CompoundPart*, partzorder> zorder; // sorted from top to bottom
 	std::multiset<renderable*, renderablezorder> renders; // sorted from bottom to top
 	std::list<std::shared_ptr<Agent> > agents;
+	// Bumped whenever an object joins or leaves agents (or is killed) or its
+	// classifier changes; creaturesNow and genus25Now are rebuilt from agents
+	// (in its order) when it has moved. (Performance, 2026-12-12: each
+	// creature went over every object three times whenever it looked about,
+	// for fruit and for other creatures.)
+	unsigned long agentsStamp = 0;
+	const std::vector<Agent*>& creaturesNow(); // family 4
+	const std::vector<Agent*>& genus25Now(); // genus 25 (C2: fruit), any family
+	const std::vector<Agent*>& agentsNow(); // every object, in the order of agents
 
 	std::map<unsigned int, std::map<unsigned int, cainfo> > carates;
 	std::map<std::string, caosValue> variables;
@@ -96,15 +107,24 @@ class World {
 	// C1/C2 Pointer toolbar: creatures do not see the hand; a click on a
 	// creature shoves it instead of tickling or slapping it
 	bool handInvisible = false, handPush = false;
-	// the Hatchery's "All creatures fertile" (owner, 2026-11-14); each
-	// creature's own Breeder's Kit setting overrides it; saved with the world
-	bool allFertile = true;
+	// Preferences > World's fertility by kind: norns, grendels, ettins
+	// (owner, 2026-12-17; one "All creatures fertile" from 2026-11-14 until
+	// then). Each creature's own Breeder's Kit setting overrides it; saved
+	// with the world. Geats (C2's fourth species set) follow norns.
+	bool fertileKinds[3] = {true, true, true};
+	// the setting for a creature of this genus gene (0 norn, 1 grendel, 2 ettin, 3 geat)
+	bool kindFertile(int genus) const { return fertileKinds[genus == 1 ? 1 : genus == 2 ? 2 : 0]; }
+	bool anyKindInfertile() const { return !fertileKinds[0] || !fertileKinds[1] || !fertileKinds[2]; }
 	// C2: Agent Injector objects added by hand to this world (COB agent
 	// names): their scripts are installed again when the world loads
 	std::vector<std::string> injectedCobs;
 	// their scripts (one CAOS script per entry), saved with the world so the
 	// objects keep working without the COB file (owner, 2026-11-10)
 	std::map<std::string, std::vector<std::string>> injectedScripts;
+	// C2: built-in objects already placed in this world, once (Zeetures's
+	// own that only add, as the Doozer: CobManager::placedOncePerWorld);
+	// saved with the world
+	std::set<std::string> builtinPlaced;
 
 	// C1/C2 favorite places (camera bookmarks) from the world file; six slots,
 	// unused ones have empty names
@@ -120,6 +140,10 @@ class World {
 
 	Agent* agentAt(unsigned int x, unsigned int y, bool obey_all_transparency = true, bool needs_mouseable = false);
 	Agent* creatureAt(int x, int y);
+	// (developer aid: hit C1/C2 objects by their boxes alone, as before
+	// partAt looked at what is drawn first; OPENC2E_CLICK_BOXES=1, and the
+	// hit grid's comparison)
+	bool clickByBoxes = false;
 	CompoundPart* partAt(unsigned int x, unsigned int y, bool obey_all_transparency = true, bool needs_mouseable = false, bool needs_activateable = false);
 	class PointerAgent* hand() {
 		return theHand;
@@ -127,6 +151,8 @@ class World {
 
 	caosVM* getVM(Agent* owner);
 	void freeVM(caosVM*);
+	// a message for when `ticks` more world ticks have passed (MESG WRT+)
+	void queueDelayedMessage(unsigned int ticks, AgentRef agent, AgentRef from, unsigned short scriptno, caosValue p0, caosValue p1);
 	void queueScript(unsigned short event, AgentRef agent, AgentRef from, caosValue p0, caosValue p1);
 
 	World();
@@ -158,7 +184,16 @@ class World {
 	// creature carries (the Owner's Kit camera)
 	// bare (with only_creature): that creature alone on the background, no
 	// objects either (birth portraits)
-	void drawWorld(class Camera* cam, RenderTarget* surface, bool skip_hand = false, Agent* only_creature = nullptr, bool bare = false, Agent* skip_agent = nullptr);
+	// what a photo (only_creature) may show besides its creature (owner,
+	// 2026-12-01: the Owner's Kit's choices)
+	enum PhotoExtras { PHOTO_OTHERS = 1,
+		PHOTO_SPEECH = 2,
+		PHOTO_THOUGHTS = 4,
+		PHOTO_OBJECTS = 8,
+		PHOTO_WEATHER = 16 };
+	// puts the drawing order right if a plane changed without a re-sort
+	void keepRendersSorted();
+	void drawWorld(class Camera* cam, RenderTarget* surface, bool skip_hand = false, Agent* only_creature = nullptr, bool bare = false, Agent* skip_agent = nullptr, Agent* skip_bubbles_of = nullptr, unsigned int photo_extras = 0);
 
 	int newUNID(Agent* whofor);
 	void setUNID(Agent* whofor, int unid);

@@ -19,6 +19,7 @@
  */
 
 #include "Scriptorium.h"
+#include "MapEdits.h"
 
 #include "caosScript.h"
 
@@ -31,18 +32,21 @@ inline unsigned int Scriptorium::calculateValue(unsigned char family, unsigned c
 void Scriptorium::addScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event, std::shared_ptr<script> s) {
 	std::map<unsigned short, std::shared_ptr<script> >& m = getScripts(calculateValue(family, genus, species));
 	m[event] = s;
+	// (one the player's object took away is back: MapEdits.h)
+	if (MapEdits::recording())
+		MapEdits::current().noteScriptInstalled(family, genus, species, event);
 }
 
-void Scriptorium::delScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event) {
+bool Scriptorium::delScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event) {
 	// Retrieve the list of scripts for the classifier, return if there aren't any.
 	std::map<unsigned int, std::map<unsigned short, std::shared_ptr<script> > >::iterator x = scripts.find(calculateValue(family, genus, species));
 	if (x == scripts.end())
-		return;
+		return false;
 
 	// Retrieve the script, return if it doesn't exist.
 	std::map<unsigned short, std::shared_ptr<script> >::iterator j = x->second.find(event);
 	if (j == x->second.end())
-		return;
+		return false;
 
 	// Erase the script.
 	x->second.erase(j);
@@ -50,6 +54,7 @@ void Scriptorium::delScript(unsigned char family, unsigned char genus, unsigned 
 	// If there are no scripts left, erase the whole list of scripts for this classifier.
 	if (x->second.size() == 0)
 		scripts.erase(x);
+	return true;
 }
 
 bool Scriptorium::hasOwnScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event) const {
@@ -88,6 +93,13 @@ void Scriptorium::forEachCode(const std::function<void(const std::string&)>& f) 
 		for (auto& [event, s] : events)
 			if (s)
 				f(s->code);
+}
+
+void Scriptorium::forEachScript(const std::function<void(const script&)>& f) const {
+	for (auto& [value, events] : scripts)
+		for (auto& [event, s] : events)
+			if (s)
+				f(*s);
 }
 
 size_t Scriptorium::scriptCount() const {

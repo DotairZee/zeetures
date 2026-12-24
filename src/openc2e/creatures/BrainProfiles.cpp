@@ -132,6 +132,18 @@ const Table& table() {
 
 } // namespace
 
+bool laterLobe(const genomeFile& genome, const gene* g) {
+	if (!g || g->header.generation == 0)
+		return false;
+	for (auto& e : genome.genes) {
+		if (e.get() == g)
+			break;
+		if (dynamic_cast<oldBrainLobeGene*>(e.get()) && e->note.which == g->note.which && e->header.generation < g->header.generation)
+			return true;
+	}
+	return false;
+}
+
 Result read(const genomeFile& genome) {
 	const Table& t = table();
 	Result r;
@@ -144,9 +156,15 @@ Result read(const genomeFile& genome) {
 	// drive and its decrease, as the drive eases)
 	std::set<int> driveMade;
 	auto isDriveChem = [](int c) { return c >= 1 && c <= 51; };
+	// (the lobes in the brain's order: duplicated lobes after the rest, as
+	// oldBrain places them)
+	for (int pass = 0; pass < 2; pass++)
+		for (auto& g : genome.genes)
+			if (auto* l = dynamic_cast<oldBrainLobeGene*>(g.get()); l && laterLobe(genome, l) == (pass == 1))
+				lobes.push_back(l);
 	for (auto& g : genome.genes) {
-		if (auto* l = dynamic_cast<oldBrainLobeGene*>(g.get()))
-			lobes.push_back(l);
+		if (dynamic_cast<oldBrainLobeGene*>(g.get()))
+			continue;
 		else if (auto* rc = dynamic_cast<bioReceptorGene*>(g.get()); rc && rc->organ == 0)
 			brainReceptors.push_back(rc);
 		else if (auto* re = dynamic_cast<bioReactionGene*>(g.get())) {
@@ -230,7 +248,7 @@ Result read(const genomeFile& genome) {
 			bool toPerception = l->perceptflag != 0;
 			if (toAttention && reads(i, DRIVE_LOBE)) {
 				a.role = "search";
-				a.why = "reads the drives and feeds attention: what it needs, then what to look for";
+				a.why = "reads the drives and feeds attention: what they need, then what to look for";
 			} else if (toAttention) {
 				bool punished = slot1 >= 0 && slot0 < 0;
 				a.role = punished ? "object-bad" : "object-good";
@@ -243,7 +261,7 @@ Result read(const genomeFile& genome) {
 				a.why = "reads the drives";
 			} else if (!feeding.empty() && fromDrives * 2 >= feeding.size()) {
 				a.role = "drive-change";
-				a.why = fmt::format("fed by chemicals made as its needs change ({} of {}){}", fromDrives, feeding.size(), toPerception ? ", into perception" : "");
+				a.why = fmt::format("fed by chemicals made as their needs change ({} of {}){}", fromDrives, feeding.size(), toPerception ? ", into perception" : "");
 			} else if (!feeding.empty())
 				a.why = toPerception ? "fed by chemicals, into perception" : "a chemical relay that nothing reads";
 			else

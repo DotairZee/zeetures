@@ -34,7 +34,7 @@
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
-#include "TestCreatures.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <cctype>
@@ -129,7 +129,7 @@ void tick() {
 	// heavy metals: pain and wear, every 10 ticks
 	if (world.tickcount % bodyTicks == 0)
 		for (auto& a : world.agents)
-			if (auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
+			if (auto* ca = a && !a->isDying() && !Experiments::frozen(a.get()) ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)
 				if (auto* c = dynamic_cast<c2Creature*>(ca->getCreature()); c && c->isAlive())
 					metals(c, world.history->findMoniker(c->getGenome()));
 	if (world.tickcount % stepTicks != 0)
@@ -137,7 +137,7 @@ void tick() {
 	const float fade = std::pow(0.5f, stepTicks / doseHalfLife);
 	std::map<std::string, bool> alive;
 	for (auto& a : world.agents) {
-		if (!a || a->isDying())
+		if (!a || a->isDying() || Experiments::frozen(a.get())) // (sealed in the cryo cabinet)
 			continue;
 		if (auto* ca = dynamic_cast<CreatureAgent*>(a.get())) {
 			auto* c = dynamic_cast<c2Creature*>(ca->getCreature());
@@ -176,6 +176,11 @@ void tick() {
 	}
 	for (auto it = s_dose.begin(); it != s_dose.end();)
 		it = (!alive.count(it->first) || it->second < 0.5f) ? s_dose.erase(it) : std::next(it);
+}
+
+void addUnbornMutations(const std::string& baby, int count) {
+	if (!baby.empty() && count > 0)
+		s_unborn[baby] += count * mutationDose;
 }
 
 float doseOf(const std::string& moniker) {
@@ -221,7 +226,7 @@ std::shared_ptr<genomeFile> atHatching(const std::string& name, std::shared_ptr<
 
 void save(std::ostream& out) {
 	for (auto& [mon, d] : s_dose)
-		if (d >= 0.5f && !TestCreatures::is(mon))
+		if (d >= 0.5f)
 			out << fmt::format("exposure-dose {} {:.1f}\n", mon, d);
 	for (auto& [name, d] : s_unborn)
 		if (d >= 0.5f)

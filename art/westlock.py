@@ -17,8 +17,9 @@ westlock.cos places them.
 
 writes into USER_DATA_DIR/Images:
   zwsd.png  the sea door, 56 x 56, top-left (600, 1302), in the rock at
-            the foot of the seabed's slope. Frames: 0 shut (lamp green, ready),
-            1 shut (lamp red, busy), 2-4 swinging open, 5 open.
+            the foot of the seabed's slope. Frames: 0 and 1 shut (alike: the
+            lamp they had, green for ready and red for busy, is gone; owner,
+            2026-12-17: neither door has a light), 2-4 swinging open, 5 open.
   zwld.png  the land door, 56 x 56, top-left (538, 1484), in the rock face
             at the east end of the floor by the cage lift. Frames: 0 shut,
             1-3 swinging open, 4 open.
@@ -340,9 +341,11 @@ GREEN, RED = (110, 235, 120), (245, 70, 50)
 
 def sea_door():
     p = build('sea')
-    frames = [compose(p, 0.0, GREEN), compose(p, 0.0, RED)]
-    frames += [compose(p, f, RED) for f in (0.3, 0.6, 0.85)]
-    frames.append(compose(p, 1.0, RED))
+    # (no lamp: the doors are plain doors a creature or the hand opens;
+    # frame 1 is kept, shut, so the scripts' poses stay as they were)
+    frames = [compose(p, 0.0), compose(p, 0.0)]
+    frames += [compose(p, f) for f in (0.3, 0.6, 0.85)]
+    frames.append(compose(p, 1.0))
     return frames
 
 

@@ -16,3 +16,8 @@ constexpr const char* devenv(const char*) {
 	return nullptr;
 }
 #endif
+
+// the world's tick count, set by the engine after each tick, for the
+// developer aid OPENC2E_RECORD_PER_TICK (the recorder is in the backend,
+// which does not see the world)
+inline unsigned int devWorldTick = 0;

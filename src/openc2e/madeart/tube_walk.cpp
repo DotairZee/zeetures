@@ -63,6 +63,34 @@ const WBox DECK_RM[] = {
 	{5207, 1550, 5300, 1612}, // box D
 	{5275, 1600, 5398, 1626}}; // the deck's east end
 
+// the big hut on the walkway, in the owner's front marking: behind creatures
+// (owner, 2026-12-03), with the glass not drawn over it (world x0, y0, x1, y1)
+const WBox HUT_BOX = {5330, 1655, 5625, 1875};
+
+// ... but its roof above this line (world x0, y0 to x1, y1) is in front of
+// creatures again, so one walking through the tube over the hut is behind
+// the roof's top, while one on the walkway under the tube still stands in
+// front of the hut's walls and eaves (owner, 2026-12-11, a marked
+// screenshot: "slice the hut sprite by the magenta line ... above that line
+// in front of creatures, ... below that line to be behind creatures")
+const WBox HUT_CUT = {5416, 1693, 5627, 1730};
+
+// whether world pixel (wx, wy)'s middle is above HUT_CUT (as the Python:
+// float64, multiplied before divided)
+bool aboveHutCut(int wx, int wy) {
+	return wy + 0.5 < HUT_CUT.y0 + (wx + 0.5 - HUT_CUT.x0) * (HUT_CUT.y1 - HUT_CUT.y0) / double(HUT_CUT.x1 - HUT_CUT.x0);
+}
+
+// parts of the owner's front marking that are backdrop after all (owner,
+// 2026-12-02): the dark wedge over the hut roof's ridge where the tube meets
+// the hut, and the pale stick by the top of the scaffold crane; world
+// polygons, taken out of the marking, so they are seen through the tube's
+// glass like the rest of the cave behind it (muted, dithered, behind creatures)
+const std::vector<std::vector<std::pair<int, int>>> FRONT_BEHIND = {
+	{{5520, 1676}, {5608, 1676}, {5608, 1720}, {5595, 1720}, {5573, 1708}, {5556, 1699},
+		{5548, 1694}, {5541, 1691}, {5535, 1688}, {5524, 1682}, {5520, 1682}},
+	{{5822, 1711}, {5843, 1711}, {5843, 1740}, {5822, 1740}}};
+
 // a scene-sized float32 plane or bool mask
 ImgF plane(float fill = 0) {
 	return ImgF(H, W, 1, fill);
@@ -113,6 +141,7 @@ Mask maxMask(const Mask& m, int size) {
 struct Made {
 	ImgF o, bg;
 	Mask tube, rings, collar, front;
+	Mask dither, cave; // the tube's dithered inside, and which of its pixels show the cave
 	ImgF rock;
 };
 
@@ -147,6 +176,20 @@ bool make(Made& out) {
 	Mask front = load_front();
 	for (size_t i = 0; i < front.v.size(); i++)
 		front.v[i] = front.v[i] && !deck_rm.v[i];
+	Mask moved = mask0();
+	{
+		Img8 bm(H, W, 1, 0);
+		for (const auto& p : FRONT_BEHIND) {
+			std::vector<std::pair<double, double>> pts;
+			for (auto [x, y] : p)
+				pts.push_back({double(x - OX), double(y - OY)});
+			np::polygon(bm, pts, 255);
+		}
+		for (size_t i = 0; i < front.v.size(); i++) {
+			moved.v[i] = front.v[i] && bm.v[i] > 0;
+			front.v[i] = front.v[i] && !moved.v[i];
+		}
+	}
 	ImgF o = base;
 	stalactites(o, bg, STALACTITES, OX, OY);
 	ImgF before = o; // what the tube's glass is laid over
@@ -277,8 +320,10 @@ bool make(Made& out) {
 	double cm = 30.0;
 	{
 		std::vector<double> sel;
+		// (the cave's mean over the inside as it was before FRONT_BEHIND
+		// joined it, so the rest of the tube keeps its exact look)
 		for (size_t p = 0; p < inn.v.size(); p++)
-			if (inn.v[p])
+			if (inn.v[p] && !moved.v[p])
 				for (int k = 0; k < 3; k++)
 					sel.push_back(cave.v[p * 3 + k]);
 		if (!sel.empty())
@@ -301,6 +346,10 @@ bool make(Made& out) {
 			for (int j = 0; j < 4; j++)
 				bay[i][j] = float(b[i][j]) / 16.0f + float(1.0 / 32);
 	}
+	// which of those pixels show the cave (owner, 2026-12-02: the backdrop
+	// trees seen through the glass were in the front picture, so they
+	// covered creatures walking in the tube): the front picture leaves them out
+	Mask dither = mask0(), cave_px = mask0();
 	{
 		const ImgF Pm = np::meanLast(P);
 		for (int y = 0; y < H; y++)
@@ -310,6 +359,8 @@ bool make(Made& out) {
 				const bool caveSide = bay[y % 4][x % 4] < share;
 				const float gr = 1.0f + 0.04f * float(grain[p]);
 				const float w = float(inn.v[p]) * edge.v[p];
+				dither.v[p] = inn.v[p] && edge.v[p] > 0.0f;
+				cave_px.v[p] = dither.v[p] && caveSide;
 				for (int k = 0; k < 3; k++) {
 					const size_t i = p * 3 + k;
 					const double hl = std::max(double(P.v[i]) - pct[k], 0.0);
@@ -512,6 +563,8 @@ bool make(Made& out) {
 	out.rings = rings_mask;
 	out.collar = collar_mask;
 	out.front = front;
+	out.dither = std::move(dither);
+	out.cave = std::move(cave_px);
 	out.rock = std::move(rock);
 	return true;
 }
@@ -560,13 +613,29 @@ Pictures makePictures() {
 		changed.v[p] = d ? 255 : 0;
 	}
 	changed = maxMask(changed, 5);
-	// in front of creatures: the glass on a checkerboard (world x + y even)
+	// in front of creatures: the glass's rims on a checkerboard (world x + y
+	// even); inside it, only the dither's glass pixels, never the ones that
+	// show the cave behind the tube (its rock and the backdrop trees stay
+	// behind creatures, in ztwb); the empty tube looks the same, as ztwb has
+	// the same pixels under
+	// The big hut on the walkway (HUT_BOX), part of the owner's front
+	// marking, is behind creatures after all (owner, 2026-12-03, a marked
+	// screenshot: "this hut sprite should be behind creatures"): its pixels
+	// go to ztwb, and the glass is not drawn over it. Its roof above HUT_CUT
+	// goes to ztwf as well, in front of creatures in the tube (owner,
+	// 2026-12-11); ztwb keeps the same pixels under it, so the cut is not seen.
 	Mask tube_front = mask0();
 	Mask rockm = mask0();
 	for (int y = 0; y < H; y++)
 		for (int x = 0; x < W; x++) {
 			const bool checker = (x + OX + y + OY) % 2 == 0;
-			tube_front(y, x) = (m.tube(y, x) && checker) || m.rings(y, x) || m.collar(y, x) || m.front(y, x);
+			const bool glass = m.tube(y, x) && ((checker && !m.dither(y, x)) || (m.dither(y, x) && !m.cave(y, x)));
+			const int wx = x + OX, wy = y + OY;
+			const bool hut = m.front(y, x) && wx >= HUT_BOX.x0 && wx < HUT_BOX.x1 && wy >= HUT_BOX.y0 && wy < HUT_BOX.y1;
+			const bool roof = hut && aboveHutCut(wx, wy);
+			tube_front(y, x) = roof || (!hut && (glass || m.rings(y, x) || m.collar(y, x) || m.front(y, x)));
+			if (hut)
+				changed(y, x) = 255;
 			rockm(y, x) = m.rock(y, x) > 0.5f;
 		}
 	pics.ztwb = layer(o8, changed);

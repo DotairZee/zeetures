@@ -24,6 +24,7 @@
 #include "Blackboard.h"
 #include "Bubble.h"
 #include "Engine.h" // C2 hack in POSE
+#include <cmath>
 #include "Map.h"
 #include "PointerAgent.h"
 #include "Room.h" // LIML/LIMT etc
@@ -746,6 +747,15 @@ void v_POSE(caosVM* vm) {
 */
 void c_KILL(caosVM* vm) {
 	VM_VERIFY_SIZE(1)
+	// C1/C2: KILL of a decimal or a string does nothing (a whole number is
+	// an object's UNID there, as ever). The Cage Swing's removal ends
+	// "kill var0 kill ownr" with VAR0 by then its x, 3071.0; openc2e threw
+	// there, before KILL OWNR, and the cage, its scripts already gone,
+	// stayed for good (Caitlin, playtesting, 2026-12-11).
+	if (engine.version < 3 && !vm->valueStack.empty() && !vm->valueStack.back().hasAgent() && !vm->valueStack.back().hasInt()) {
+		vm->valueStack.pop_back();
+		return;
+	}
 	VM_PARAM_AGENT(a)
 	// C1/C2: killing an object that is already gone does nothing, as a
 	// message to one goes nowhere (MESG WRIT). The Anteater kills the ant it
@@ -1108,23 +1118,29 @@ void c_MESG_WRIT(caosVM* vm) {
 
  Sends a message of type message_id to the given agent, much like MESG WRIT, but with the 
  addition of parameters.  The message will be sent after waiting the number of ticks set 
- in delay (except doesn't, right now.  Delay must be set to zero for now.)
+ in delay. (C2: a delay above 0 holds the message that many ticks;
+ a message held for an object that has gone goes nowhere. Not saved with
+ the world.)
 */
 void c_MESG_WRT(caosVM* vm) {
 	VM_VERIFY_SIZE(5)
-	VM_PARAM_INTEGER_UNUSED(delay)
-	VM_PARAM_VALUE(param_2)
-	VM_PARAM_VALUE(param_1)
+	VM_PARAM_INTEGER(delay)
+	VM_PARAM_VALUE(value2)
+	VM_PARAM_VALUE(value1)
 	VM_PARAM_INTEGER(message_id)
 	VM_PARAM_AGENT(agent)
 	if (!agent && engine.version < 3) // C1/C2: to an object that is gone, nowhere (as MESG WRIT)
 		return;
 	valid_agent(agent);
 
-	// I'm not sure how to handle the 'delay'; is it a background delay, or do we actually block for delay ticks?
-	// TODO: fuzzie can't work out how on earth delays work in c2e, someone fixit
-
-	agent->queueScript(calculateScriptId(message_id), vm->owner.get(), param_1, param_2);
+	// C2: the delay (ticks) holds the message back, the script sending it
+	// carrying on (add-ons pace themselves with it: Borg Doozer, the
+	// Inseminator, BunchaStuff; it was sent at once). TODO: c2e
+	if (delay > 0 && engine.version == 2) {
+		world.queueDelayedMessage((unsigned int)delay, AgentRef(agent), vm->owner, calculateScriptId(message_id), value1, value2);
+		return;
+	}
+	agent->queueScript(calculateScriptId(message_id), vm->owner.get(), value1, value2);
 }
 
 /**
@@ -1161,8 +1177,12 @@ void v_TOTL(caosVM* vm) {
 /**
  SHOW (command) visibility (integer)
  %status maybe
+ %variants c2 c3 cv sm
  
  Sets visibility of the TARG agent to cameras. 0 = invisible, 1 = visible.
+ In C2, openc2e's own (C2 has no SHOW): the world additions hide a COB's
+ pictures they draw again themselves, such as Flood Volcano v2.0's water
+ panels, redrawn in the shape of the volcano's cavern (2026-12-16).
 */
 void c_SHOW(caosVM* vm) {
 	VM_VERIFY_SIZE(1)
@@ -1175,10 +1195,24 @@ void c_SHOW(caosVM* vm) {
 /**
  SHOW (integer)
  %status maybe
+ %variants c2 c3 cv sm
 */
 void v_SHOW(caosVM* vm) {
 	valid_agent(vm->targ);
 	vm->result.setInt(vm->targ->visible ? 1 : 0);
+}
+
+// C1 and C2 knew positions only in whole pixels, and their scripts compare
+// them exactly: the Halloween pack's skeleton falls until "posb eq flor",
+// which a bottom at 2268.23 never met, so it stayed in its falling script
+// with the hand unable to take it, for good (a playtester's video,
+// 2026-12-13). There, positions are whole pixels (rounded down); C3 and DS
+// keep their fractions.
+static void setPosition(caosVM* vm, float v) {
+	if (engine.version <= 2)
+		vm->result.setInt((int)std::floor(v));
+	else
+		vm->result.setFloat(v);
 }
 
 /**
@@ -1191,7 +1225,7 @@ void v_SHOW(caosVM* vm) {
 void v_POSX(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x + (vm->targ->getWidth() / 2.0f));
+	setPosition(vm, vm->targ->x + (vm->targ->getWidth() / 2.0f));
 }
 
 /**
@@ -1204,7 +1238,7 @@ void v_POSX(caosVM* vm) {
 void v_POSY(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y + (vm->targ->getHeight() / 2.0f));
+	setPosition(vm, vm->targ->y + (vm->targ->getHeight() / 2.0f));
 }
 
 /**
@@ -1350,7 +1384,7 @@ void v_POSL(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x);
+	setPosition(vm, vm->targ->x);
 }
 
 /**
@@ -1364,7 +1398,7 @@ void v_POST(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y);
+	setPosition(vm, vm->targ->y);
 }
 
 /**
@@ -1378,7 +1412,7 @@ void v_POSR(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->x + vm->targ->getWidth());
+	setPosition(vm, vm->targ->x + vm->targ->getWidth());
 }
 
 /**
@@ -1392,7 +1426,7 @@ void v_POSB(caosVM* vm) {
 	VM_VERIFY_SIZE(0)
 
 	valid_agent(vm->targ);
-	vm->result.setFloat(vm->targ->y + vm->targ->getHeight());
+	setPosition(vm, vm->targ->y + vm->targ->getHeight());
 }
 
 /**
@@ -2088,10 +2122,11 @@ CAOS_LVALUE_TARG_SIMPLE(THRT, vm->targ->thrt)
 
 /**
  SIZE (variable)
- %status stub
+ %status maybe
  %variants c2
+
+ The target's size: it passes a door only if the door value is at least this (see SETV DOOR).
 */
-// TODO: stub because this likely == perm
 CAOS_LVALUE_TARG_SIMPLE(SIZE, vm->targ->size)
 
 /**
@@ -2145,7 +2180,7 @@ void c_SLIM(caosVM*) {
 
 /**
  BHVR (command) click (integer) touch (integer)
- %status stub
+ %status maybe
  %variants c1 c2
 */
 void c_BHVR_c2(caosVM* vm) {
@@ -2441,7 +2476,21 @@ void v_TCAR(caosVM* vm) {
 void c_EDIT(caosVM* vm) {
 	valid_agent(vm->targ);
 
-	world.hand()->editAgent = vm->targ;
+	PointerAgent* hand = world.hand();
+	// C2: an object the hand can pick up goes into the hand, as the
+	// original injector's did. The multi-vendors (derk5482, BoBCoB) make
+	// theirs with no place at all and EDIT it: it stuck to the pointer
+	// only once the mouse moved over the world and only a right click let
+	// go, and meanwhile fell from 0,0 into the far corner of the map (a
+	// playtester, 2026-12-17: "i can't get them to go to my hand")
+	if (engine.version == 2 && vm->targ->mouseable() && !hand->carrying) {
+		vm->targ->moveTo(hand->pointerX(), hand->pointerY());
+		vm->targ->queueScript(4, hand); // (picked up, as a right click does)
+		return;
+	}
+	hand->editAgent = vm->targ;
+	// (at the pointer now, not where its script made it)
+	vm->targ->moveTo(hand->pointerX(), hand->pointerY());
 }
 
 /**
@@ -2460,6 +2509,7 @@ void s_FRZN(caosVM* vm) {
 
 	valid_agent(vm->targ);
 	vm->targ->frozen = newvalue.getInt();
+	vm->targ->noteHolder(vm->owner.get(), vm->targ->frozen || vm->targ->movsheld);
 }
 
 /**

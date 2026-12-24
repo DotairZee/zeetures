@@ -22,10 +22,26 @@
  *
  */
 
+#include "DataFolder.h"
 #include "WorldSave.h"
+#include "C1Layer.h"
+#include "HandMovable.h"
+#include "ObjectLocks.h"
+#include <chrono>
 #include "common/devenv.h"
+#include "creatures/Collective.h"
 #include "creatures/Disease.h"
+#include "creatures/Achievements.h"
+#include "creatures/Experiments.h"
+#include "creatures/Flight.h"
+#include "creatures/FlightWeather.h"
+#include "creatures/Heredity.h"
+#include "creatures/BrainOrgan.h"
+#include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
+#include "creatures/Lightning.h"
+#include "Weather.h"
+#include "creatures/Kinds.h"
 #include "creatures/Relationships.h"
 #include "creatures/Breeding.h"
 
@@ -42,6 +58,7 @@
 #include "SpritePart.h"
 #include "World.h"
 #include "Map.h"
+#include "MapEdits.h"
 #include "Room.h"
 #include "caosValue.h"
 #include "caosVM.h"
@@ -49,6 +66,10 @@
 #include "common/creaturesImage.h"
 #include "common/io/FileReader.h"
 #include "common/io/FileWriter.h"
+#include "common/io/SpanReader.h"
+#include "common/io/VectorWriter.h"
+#include "PathResolver.h"
+#include "PointerAgent.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/SkeletalCreature.h"
@@ -166,6 +187,17 @@ static bool isBusy(Agent* a) {
 	return a->vm && a->vm->currentscript && a->vm->currentscript->scrp != 9;
 }
 
+// its attributes as they were before the script it is in the middle of:
+// one that takes some away while it runs and gives them back at its end
+// kept them for good. The cactus seed launchers (2 9 1, 2 9 23) are not
+// carryable, nor taken by the hand, while they fire (attribute 192, 199
+// again after the last seed); a world saved during a volley left one that
+// nothing could pick up again (owner, 2026-12-13: "that seed shooter is
+// actually stuck ... I cannot pick it up")
+static unsigned int savedAttr(Agent* a) {
+	return isBusy(a) ? a->attrBeforeScript : a->attr;
+}
+
 static void savePart(std::ostream& out, CompoundPart* cp) {
 	SpritePart* p = dynamic_cast<SpritePart*>(cp);
 	if (!p || !p->getSprite())
@@ -186,7 +218,7 @@ static void writeObjectBody(std::ostream& out, Agent* ag, std::map<Agent*, int>&
 		out << "plane " << (int)ag->zorder << "\n";
 		out << fmt::format("pos {} {}\n", ag->x, ag->y);
 		out << fmt::format("vel {} {}\n", ag->velx, ag->vely);
-		out << "attr " << ag->attr << "\n";
+		out << "attr " << savedAttr(ag) << "\n";
 		out << "actv " << ag->actv << "\n";
 		out << "clac " << ag->clac[0] << " " << ag->clac[1] << " " << ag->clac[2] << " " << ag->clik << "\n";
 		out << "timer " << ag->timerrate << " " << (ag->timerrate ? ag->getTimerPhase() : 0) << "\n";
@@ -252,6 +284,8 @@ static void writeObjectBody(std::ostream& out, Agent* ag, std::map<Agent*, int>&
 }
 
 static void saveInjected(std::ostream& out, int& count) {
+	for (auto& name : world.builtinPlaced)
+		out << "builtin-placed " << escapeLine(name) << "\n";
 	for (auto& name : world.injectedCobs) {
 		out << "injected " << escapeLine(name) << "\n";
 		// and its scripts, so it works without its COB file
@@ -686,7 +720,166 @@ static void restoreInjected(std::vector<SavedInjected>& objects, std::map<int, A
 		ag->queueScript(7);
 }
 
+// One living creature's record, from "creature" to "end", as the world
+// save keeps it; its genome is written apart, as genomename. An exported
+// creature (ExportCreature) is the same record, so it carries all of it.
+static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, const std::string& genomename) {
+	out << "creature\n";
+	out << "genome " << genomename << "\n";
+	out << "female " << (c->isFemale() ? 1 : 0) << "\n";
+	out << "variant " << c->getVariant() << "\n";
+	out << "selected " << (world.selectedcreature.lock().get() == a ? 1 : 0) << "\n";
+	out << "pos " << a->x << " " << a->y << "\n";
+	// where its feet were: a creature restored in another pose (it
+	// was saved lying down, asleep or fainted) stands there, not
+	// by its top (its feet went 29 px under a floor and it fell to
+	// the room below)
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
+		out << "foot " << sc->footY() << "\n";
+	out << "stage " << (int)c->getStage() << "\n";
+	out << "age " << c->getAge() << "\n";
+	out << "ticks " << c->getTicks() << "\n";
+	out << "ageing " << (c->isAgeing() ? 1 : 0) << "\n";
+	// the half-lives' clock (oldCreature::restoreBiochemClock)
+	out << "biochem " << c->getBiochemTicks() << " " << fmt::format("{:.4f}", c->lifeDecayDue) << "\n";
+	out << "asleep " << (c->isAsleep() ? 1 : 0) << "\n";
+	// a pregnancy: the baby's genome name (in the user Genetics folder)
+	if (a->babymoniker != 0)
+		out << "baby " << genomeNameFromInt(a->babymoniker) << "\n";
+	out << "temperament " << Temperaments::toLine(c->temperament) << "\n";
+	out << "temperament-born " << Temperaments::toLine(c->temperamentBorn) << "\n";
+	if (c->temperamentDrift.any())
+		out << "temperament-drift " << Temperaments::driftLine(c->temperamentDrift) << "\n";
+	out << "seasonal " << fmt::format("{:.3f}", c->seasonalZ) << "\n";
+	out << "lifespan-scale " << fmt::format("{:.3f}", c->lifespanScale) << "\n";
+	out << "mind-genes " << MindGeneSet::toLine(c->mindGenes) << "\n";
+	// how well it swims, and the ways out of water it knows (SwimPhysics.h)
+	if (c->swimSkill.stayUp > 0 || c->swimSkill.stroke > 0 || c->swimSkill.wayOut > 0 || c->swimSkill.under > 0)
+		out << fmt::format("swim-skill {:.4f} {:.4f} {:.4f} {:.4f}\n", c->swimSkill.stayUp, c->swimSkill.stroke, c->swimSkill.wayOut, c->swimSkill.under);
+	// how well it flies, the strength it has left for it, its flights, and
+	// where it flew from (Flying.cpp)
+	if (c->flights > 0 || c->flySkill > 0 || c->flyEnergy < 1)
+		out << fmt::format("fly-skill {:.4f} {:.3f} {}\n", c->flySkill, c->flyEnergy, c->flights);
+	// what it makes of flying in each kind of weather (FlightWeather.h)
+	if (std::any_of(c->flyWeather.begin(), c->flyWeather.end(), [](float f) { return f != 0; })) {
+		out << "fly-weather";
+		for (float f : c->flyWeather)
+			out << fmt::format(" {:.3f}", f);
+		out << "\n";
+	}
+	if (c->flyHome.set)
+		out << fmt::format("fly-home {:.0f} {:.0f} {:.0f} {:.0f}\n", c->flyHome.x, c->flyHome.y, c->flyHome.landX, c->flyHome.landY);
+	for (const auto& e : c->swimSkill.exits)
+		out << fmt::format("swim-exit {:.0f} {:.0f}\n", e.x, e.y);
+	if (c->toyComforts > 0)
+		out << "toy-comforts " << c->toyComforts << "\n"; // (Comfort.h)
+	if (c->dryness > 0 || c->driedOutTicks > 0)
+		out << fmt::format("drying {:.5f} {}\n", c->dryness, c->driedOutTicks); // (an amphibian: Drying.h)
+	if (c->imprintedOnHand)
+		out << "imprinted 1\n"; // (oldCreature::imprintedOnHand)
+	if (c->fertilityOverride >= 0)
+		out << "fertility " << c->fertilityOverride << "\n"; // the owner's setting (Breeder's Kit)
+	// what it feels about the creatures it has met (Relationships.h)
+	for (auto& [other, b] : c->bonds)
+		out << "bond " << Relationships::toLine(other, b) << "\n";
+	// words heard: word-list number:familiarity, for each one heard
+	{
+		std::string words;
+		for (size_t i = 0; i < c->vocab.size(); i++)
+			if (c->vocab[i])
+				words += fmt::format(" {}:{}", i, (int)c->vocab[i]);
+		if (!words.empty())
+			out << "words" << words << "\n";
+		// names of its own: category, familiarity, the word
+		for (auto& [word, for_] : c->ownNames)
+			for (auto& [category, v] : for_)
+				if (v > 0)
+					out << "ownname " << category << " " << v << " " << escapeLine(word) << "\n";
+		// names for particular things: type, familiarity, the word
+		for (auto& [word, for_] : c->itemNames)
+			for (auto& [type, v] : for_)
+				if (v > 0)
+					out << "itemname " << type << " " << v << " " << escapeLine(word) << "\n";
+		// the experimental language system's memory of each word
+		// (Language.h): word, stability, last heard, best, guess,
+		// sureness, first thing, things, uses, alone, heard since sleep, first
+		// type, types (the last two since 2026-11-27)
+		for (size_t i = 0; i < c->lang.words.size(); i++) {
+			const WordMemory& m = c->lang.words[i];
+			if (m.set && (m.lastHeard || m.best || m.uses || m.alone))
+				out << fmt::format("langword {} {:.2f} {} {} {} {} {} {} {} {} {} {} {}\n", i, m.stability, m.lastHeard, (int)m.best, (int)m.guess, (int)m.sure,
+					m.firstThing, (int)m.things, (int)m.uses, (int)m.alone, m.sinceSleep ? 1 : 0, m.firstType, (int)m.types);
+		}
+		for (auto& [type, n] : c->lang.talkedOf)
+			if (n > 0)
+				out << "langtalked " << type << " " << n << "\n";
+		for (auto& [p, n] : c->lang.pairs)
+			out << "langpair " << p.first << " " << p.second << " " << n << "\n";
+		if (c->lang.lastFade || c->lang.wasAsleep)
+			out << "langstate " << c->lang.lastFade << " " << (c->lang.wasAsleep ? 1 : 0) << " " << c->lang.sleptAt << "\n";
+	}
+	// its dreams (Dreams.h): the moments in its reel, and the last sleep's
+	Dreams::save(c, out);
+	{
+		std::string mon = world.history->findMoniker(c->getGenome());
+		monikerData& m = world.history->getMoniker(mon);
+		out << "moniker " << mon << "\n";
+		if (!m.mother.empty() || !m.father.empty())
+			out << "parents " << (m.mother.empty() ? "-" : m.mother) << " " << (m.father.empty() ? "-" : m.father) << (m.spliced ? " spliced" : m.metamorph ? " metamorph" : "") << "\n";
+		if (!m.name.empty())
+			out << "name " << escapeLine(m.name) << "\n";
+		out << "registered " << (m.registered ? 1 : 0) << "\n";
+		out << "born " << m.borntick << " " << (m.bornknown ? 1 : 0) << "\n";
+		for (auto& ph : m.photos)
+			out << "photo " << escapeLine(ph) << "\n";
+		for (auto& e : m.story)
+			out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
+		if (!m.notes.empty())
+			out << "notes " << escapeLine(m.notes) << "\n";
+	}
+	out << "chemicals";
+	for (int i = 0; i < 256; i++)
+		out << " " << (int)c->getChemical(i);
+	out << "\norgans";
+	for (float f : c->getOrganState())
+		out << " " << f;
+	out << "\n";
+	if (CreatureMind* m = c->getMind()) {
+		out << "mind " << m->name() << "\n";
+		out << "mindstate\n"
+			<< m->saveState() << "endmindstate\n";
+	}
+	out << "end\n";
+}
+
+static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error);
+
+// A save that fails part way (a file that could not be written: the disk
+// full, a folder taken away, another copy of the game saving the same world
+// at the same moment) is reported and the game goes on; before, the error
+// ended the program (found 2026-11-26, two test copies saving one world).
+// The previous save is untouched: everything is written to save.new/ first
+// and swapped in only at the end.
 bool SaveWorldState(const fs::path& worlddir, std::string& error) {
+	// (nothing is saved into a folder being copied to another place: the
+	// world was saved just before, and opens again from there)
+	if (DataFolder::moving()) {
+		error = "Zeetures is moving your things to another folder; the world was saved just before.";
+		return false;
+	}
+	try {
+		return SaveWorldStateUnguarded(worlddir, error);
+	} catch (std::exception& e) {
+		error = std::string("Couldn't save the world: ") + e.what();
+	} catch (...) {
+		error = "Couldn't save the world.";
+	}
+	std::error_code ec;
+	fs::remove_all(worlddir / "save.new", ec); // (the unfinished save)
+	return false;
+}
+
+static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error) {
 	if (worlddir.empty()) {
 		error = "No world folder is open.";
 		return false;
@@ -704,6 +897,9 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		error = "This world's saved game could not be read or moved, so saving is off to protect it.";
 		return false;
 	}
+	// (how long it took goes in the log: a long save stops the game while
+	// it runs, and on Windows a stop of 5 s shows as "not responding")
+	const auto started = std::chrono::steady_clock::now();
 	fs::path tmp = worlddir / "save.new";
 	std::error_code ec;
 	fs::remove_all(tmp, ec);
@@ -720,7 +916,10 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 	out << "camera " << engine.camera->getX() << " " << engine.camera->getY() << " " << engine.zoom << "\n"; // the view's top left and zoom
 	// the hand's mode: invisible, push (owner, 2026-11-14: start as it was)
 	out << "hand " << (world.handInvisible ? 1 : 0) << " " << (world.handPush ? 1 : 0) << "\n";
-	out << "all-fertile " << (world.allFertile ? 1 : 0) << "\n"; // the Hatchery's setting
+	// fertility by kind (norns, grendels, ettins), and the one switch it
+	// replaced, for versions before it (all of them on, or not)
+	out << "fertile-kinds " << world.fertileKinds[0] << " " << world.fertileKinds[1] << " " << world.fertileKinds[2] << "\n";
+	out << "all-fertile " << (world.anyKindInfertile() ? 0 : 1) << "\n";
 	// the favourite places (owner, 2026-11-22: those a player added were lost),
 	// the world file's own among them, so one taken off stays off
 	out << "favourite-places\n";
@@ -734,6 +933,10 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 	for (auto& [genus, n] : world.history->namecount)
 		out << "names " << genus << " " << n << "\n";
 	out << "names-given " << (world.history->namesgiven ? 1 : 0) << "\n";
+	{
+		auto& c = world.history->censusNow();
+		out << fmt::format("census {} {} {} {} {} {}\n", c.hatched, c.eggs, c.deaths, c.imported, c.exported, c.alive);
+	}
 	// the Ecology Kit's pinned rooms
 	for (auto& [room, color] : world.history->ecologypins)
 		out << "ecology-pin " << room << " " << color << "\n";
@@ -743,10 +946,39 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		for (auto& r : world.map->getRooms())
 			if (r->ontr || r->intr || r->ontrBase > 0 || r->intrBase > 0)
 				out << fmt::format("nutrients {} {:.2f} {:.2f} {} {}\n", r->id, r->ontrf >= 0 ? r->ontrf : (float)r->ontr, r->intrf >= 0 ? r->intrf : (float)r->intr, r->ontrBase, r->intrBase);
+	// each room's temperature (World::tickClimate). Without them every load
+	// began again from the world file's, which the climate leaves within a
+	// minute or two: the boiler room was at 195, hotter than the volcano,
+	// for its first minute, then settled at 116 (owner, 2026-11-23: "save
+	// heat")
+	if (world.map)
+		for (auto& r : world.map->getRooms())
+			out << fmt::format("room-temp {} {:.2f}\n", r->id, r->tempf >= 0 ? r->tempf : (float)r->temp);
+	// room changes the player's objects made (MapEdits.h): map-room,
+	// map-floor and map-door lines, put back at load after the additions
+	MapEdits::current().write(out);
 	// bacteria and disease (Disease.h): strains, germs in rooms, who is ill
 	Disease::save(out);
 	// radiation doses (Exposure.h): creatures', and babies' before birth
 	Exposure::save(out);
+	Lightning::save(out); // (extra mutations owed to children)
+	Experiments::save(out); // (the Cryolab's unlock: splices counted)
+	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
+	Collective::save(out); // (who has lost the link; blows they know)
+	Flight::save(out); // (who can fly, and how: Flight.h)
+	Achievements::save(out); // (earned in this world, and the counts toward them)
+	Weather::save(out); // (the weather spell now: Weather.h)
+	BrainOrgan::save(out); // (how dazed each creature is)
+	Kinds::save(out); // (wariness of grendels, ettins' hoards)
+	C1Layer::save(out); // (whether the layer under the map is open)
+	ObjectLocks::save(out); // (locked doors, disabled lifts: ObjectLocks.h)
+	HandMovable::save(out); // (fixed objects the hand moved: HandMovable.h)
+	// genomes made for eggs not yet hatched: spliced, or by the Metamorph
+	// Device (historyManager), so their creatures are recorded so
+	for (auto& [g, p] : world.history->splicedGenomes)
+		out << "spliced-genome " << g << " " << p.first << " " << p.second << "\n";
+	for (auto& [g, self] : world.history->metamorphGenomes)
+		out << "metamorph-genome " << g << " " << self << "\n";
 	// the life log (Owner's Kit): kind, tick, genus, female, stage, age, age
 	// known, old age, moniker, then the name
 	auto entry = [&](const char* key, const lifeLogEntry& e) {
@@ -781,84 +1013,7 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 				FileWriter w(tmp / "genomes" / genomename);
 				w << *c->getGenome();
 			}
-			out << "creature\n";
-			out << "genome " << genomename << "\n";
-			out << "female " << (c->isFemale() ? 1 : 0) << "\n";
-			out << "variant " << c->getVariant() << "\n";
-			out << "selected " << (world.selectedcreature.lock().get() == a.get() ? 1 : 0) << "\n";
-			out << "pos " << a->x << " " << a->y << "\n";
-			// where its feet were: a creature restored in another pose (it
-			// was saved lying down, asleep or fainted) stands there, not
-			// by its top (its feet went 29 px under a floor and it fell to
-			// the room below)
-			if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()))
-				out << "foot " << sc->footY() << "\n";
-			out << "stage " << (int)c->getStage() << "\n";
-			out << "age " << c->getAge() << "\n";
-			out << "ticks " << c->getTicks() << "\n";
-			out << "ageing " << (c->isAgeing() ? 1 : 0) << "\n";
-			out << "asleep " << (c->isAsleep() ? 1 : 0) << "\n";
-			// a pregnancy: the baby's genome name (in the user Genetics folder)
-			if (a->babymoniker != 0)
-				out << "baby " << genomeNameFromInt(a->babymoniker) << "\n";
-			out << "temperament " << Temperaments::toLine(c->temperament) << "\n";
-			out << "temperament-born " << Temperaments::toLine(c->temperamentBorn) << "\n";
-			if (c->temperamentDrift.any())
-				out << "temperament-drift " << Temperaments::driftLine(c->temperamentDrift) << "\n";
-			out << "seasonal " << fmt::format("{:.3f}", c->seasonalZ) << "\n";
-			out << "lifespan-scale " << fmt::format("{:.3f}", c->lifespanScale) << "\n";
-			out << "mind-genes " << MindGeneSet::toLine(c->mindGenes) << "\n";
-			if (c->fertilityOverride >= 0)
-				out << "fertility " << c->fertilityOverride << "\n"; // the owner's setting (Breeder's Kit)
-			// what it feels about the creatures it has met (Relationships.h)
-			for (auto& [other, b] : c->bonds)
-				if (!TestCreatures::is(other))
-					out << "bond " << Relationships::toLine(other, b) << "\n";
-			// words heard: word-list number:familiarity, for each one heard
-			{
-				std::string words;
-				for (size_t i = 0; i < c->vocab.size(); i++)
-					if (c->vocab[i])
-						words += fmt::format(" {}:{}", i, (int)c->vocab[i]);
-				if (!words.empty())
-					out << "words" << words << "\n";
-				// names of its own: category, familiarity, the word
-				for (auto& [word, for_] : c->ownNames)
-					for (auto& [category, v] : for_)
-						if (v > 0)
-							out << "ownname " << category << " " << v << " " << escapeLine(word) << "\n";
-			}
-			{
-				std::string mon = world.history->findMoniker(c->getGenome());
-				monikerData& m = world.history->getMoniker(mon);
-				out << "moniker " << mon << "\n";
-				if (!m.mother.empty() || !m.father.empty())
-					out << "parents " << (m.mother.empty() ? "-" : m.mother) << " " << (m.father.empty() ? "-" : m.father) << (m.spliced ? " spliced" : "") << "\n";
-				if (!m.name.empty())
-					out << "name " << escapeLine(m.name) << "\n";
-				out << "registered " << (m.registered ? 1 : 0) << "\n";
-				out << "born " << m.borntick << " " << (m.bornknown ? 1 : 0) << "\n";
-				for (auto& ph : m.photos)
-					out << "photo " << escapeLine(ph) << "\n";
-				for (auto& e : m.story)
-					if (!TestCreatures::is(e.other))
-						out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
-				if (!m.notes.empty())
-					out << "notes " << escapeLine(m.notes) << "\n";
-			}
-			out << "chemicals";
-			for (int i = 0; i < 256; i++)
-				out << " " << (int)c->getChemical(i);
-			out << "\norgans";
-			for (float f : c->getOrganState())
-				out << " " << f;
-			out << "\n";
-			if (CreatureMind* m = c->getMind()) {
-				out << "mind " << m->name() << "\n";
-				out << "mindstate\n"
-					<< m->saveState() << "endmindstate\n";
-			}
-			out << "end\n";
+			writeCreatureRecord(out, a.get(), c, genomename);
 			ncreatures++;
 		} else if (isEgg(a.get()) || isKept(a.get())) {
 			SpritePart* sp = dynamic_cast<SpritePart*>(a->part(0));
@@ -873,7 +1028,7 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 			}
 			out << "classifier " << (int)a->family << " " << (int)a->genus << " " << a->species << "\n";
 			out << "sprite " << sp->getSprite()->getName() << " " << sp->getFirstImg() << " " << sp->getPose() << "\n";
-			out << "attr " << a->attr << "\n";
+			out << "attr " << savedAttr(a.get()) << "\n";
 			out << "timer " << a->timerrate << "\n";
 			out << "pos " << a->x << " " << a->y << "\n";
 			for (int i = 0; i < 100; i++) {
@@ -894,24 +1049,43 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 	// the records of the dead (Owner's Kit family tree, life log): no body,
 	// just who they were
 	int nrecords = 0;
+	// and of creatures gone without dying that are someone's parent: those
+	// the gene splicer used up, or changed in the Metamorph Device (their
+	// former selves), for the family tree (owner, 2026-11-27); no "died"
+	std::set<std::string> parentsOfSome;
 	for (auto& [mon, m] : world.history->all()) {
-		if (!m.died || TestCreatures::is(mon))
+		if (!m.mother.empty())
+			parentsOfSome.insert(m.mother);
+		if (!m.father.empty())
+			parentsOfSome.insert(m.father);
+	}
+	// (and the parents of eggs not yet hatched from those machines)
+	for (auto& [g, p] : world.history->splicedGenomes) {
+		parentsOfSome.insert(p.first);
+		parentsOfSome.insert(p.second);
+	}
+	for (auto& [g, self] : world.history->metamorphGenomes)
+		parentsOfSome.insert(self);
+	for (auto& [mon, m] : world.history->all()) {
+		if (TestCreatures::is(mon))
+			continue;
+		if (!m.died && !(parentsOfSome.count(mon) && !m.owner))
 			continue;
 		out << "record\n";
 		out << "moniker " << mon << "\n";
 		out << "genus " << (int)m.genus << " " << m.gender << "\n";
 		if (!m.mother.empty() || !m.father.empty())
-			out << "parents " << (m.mother.empty() ? "-" : m.mother) << " " << (m.father.empty() ? "-" : m.father) << (m.spliced ? " spliced" : "") << "\n";
+			out << "parents " << (m.mother.empty() ? "-" : m.mother) << " " << (m.father.empty() ? "-" : m.father) << (m.spliced ? " spliced" : m.metamorph ? " metamorph" : "") << "\n";
 		if (!m.name.empty())
 			out << "name " << escapeLine(m.name) << "\n";
 		out << "registered " << (m.registered ? 1 : 0) << "\n";
 		out << "born " << m.borntick << " " << (m.bornknown ? 1 : 0) << "\n";
-		out << "died " << m.diedtick << " " << m.diedstage << "\n";
+		if (m.died)
+			out << "died " << m.diedtick << " " << m.diedstage << "\n";
 		for (auto& ph : m.photos)
 			out << "photo " << escapeLine(ph) << "\n";
 		for (auto& e : m.story)
-			if (!TestCreatures::is(e.other))
-				out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
+			out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
 		if (!m.notes.empty())
 			out << "notes " << escapeLine(m.notes) << "\n";
 		if (!m.epitaph.empty())
@@ -922,11 +1096,12 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		nrecords++;
 	}
 	out.close();
-	if (!out) {
+	if (!out || !TestCreatures::takeOutOf(tmp / "state.txt")) {
 		error = "Couldn't write the save file.";
 		return false;
 	}
 
+	const auto written = std::chrono::steady_clock::now();
 	fs::path dest = worlddir / "save";
 	fs::path old = worlddir / "save.old";
 	fs::remove_all(old, ec);
@@ -938,7 +1113,8 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		return false;
 	}
 	fs::remove_all(old, ec);
-	fmt::print("* Saved world: {} creatures, {} eggs, {} injected objects, {} other objects, {} records of the dead\n", ncreatures, neggs, ninjected, nworld, nrecords);
+	auto ms = [](auto a, auto b) { return (long)std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
+	fmt::print("* Saved world: {} creatures, {} eggs, {} injected objects, {} other objects, {} records of the dead ({} ms: {} writing, {} swapping folders)\n", ncreatures, neggs, ninjected, nworld, nrecords, ms(started, std::chrono::steady_clock::now()), ms(started, written), ms(written, std::chrono::steady_clock::now()));
 	return true;
 }
 
@@ -949,16 +1125,30 @@ struct SavedCreature {
 	std::string baby; // the genome name of the baby she carries, if pregnant
 	std::vector<std::pair<int, int>> words; // word-list number, familiarity
 	std::vector<std::pair<std::string, std::pair<int, int>>> ownNames; // word, category, familiarity
+	std::vector<std::string> lang; // the experimental language system's lines (langword, langpair, langstate)
+	std::vector<std::string> dreams; // its dreams' lines (Dreams.h), without "dream"
 	std::vector<std::string> bonds; // bond lines (Relationships::fromLine)
 	std::string temperament; // Temperaments::toLine; empty: keep the one drawn at hatching
 	std::string temperamentBorn, temperamentDrift; // (saves before 2026-11-17 have neither: born is the temperament)
 	std::string seasonal; // its seasonal rhythm (SeasonalRhythm); empty: keep the one it has
 	std::string lifespanScale; // its own pace of ageing; empty (saves before 0.18.3): keep the one drawn now
 	std::string mindGenes; // MindGenes.h; empty (saves before 0.20.0): keep the ones drawn now
+	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0, swimUnder = 0; // SwimPhysics::Skill (none: never swum; diving, the fourth, came later)
+	std::vector<std::pair<float, float>> swimExits;
+	float flySkill = 0, flyEnergy = 1; // Flying.cpp
+	FlightWeather::Feelings flyWeather{};
+	unsigned int flights = 0;
+	FlyHome flyHome;
+	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
+	float dryness = 0; // an amphibian's dryness, 0-1 (Drying.h)
+	unsigned int driedOutTicks = 0;
+	bool imprinted = false; // imprinted on the hand as a baby (oldCreature::imprintedOnHand)
 	int fertility = -1; // the owner's setting: -1 the world's, 0 fertile, 1 infertile
 	float x = 0, y = 0;
 	float foot = -1; // where its feet were (y), or -1 (older saves)
 	unsigned int age = 0, ticks = 0;
+	long long biochem = -1; // the half-lives' clock; -1: saves before 0.63.5
+	float lifeDecayDue = 0.0f;
 	std::vector<int> chemicals;
 	std::vector<float> organs;
 	// the owner's records (monikerData)
@@ -969,10 +1159,12 @@ struct SavedCreature {
 	std::vector<storyEntry> story; // its life story
 	std::string moniker, mother, father; // as saved (monikers used to be new each load)
 	bool spliced = false; // "parents M F spliced": made by the gene splicer
+	bool metamorph = false; // "parents M M metamorph": changed by the Metamorph Device
 	// a record only (a creature that has died): its kind, sex and death
 	bool record = false;
 	int genus = 1, gender = -1, diedstage = -1;
 	unsigned int diedtick = 0;
+	bool died = false; // a record with a "died" line (a parent gone without dying has none)
 };
 
 // one line of free text in state.txt: backslashes and line breaks escaped
@@ -1080,6 +1272,10 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		world.history->quiet = wasquiet;
 	}
 	c->restoreLifeCounters(s.ticks, s.age);
+	// (older saves: from its ticks, which the clock follows near enough, a
+	// step every other tick in C2 and every fifth in C1; from 0, every slow
+	// chemical faded a step at once)
+	c->restoreBiochemClock(s.biochem >= 0 ? (unsigned int)s.biochem : s.ticks / (engine.version == 1 ? 5 : 2), s.lifeDecayDue);
 	if (s.baby.size() == 4) {
 		a->babymoniker = genomeNameToInt(s.baby);
 		c->setPregnant(255);
@@ -1099,6 +1295,24 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		c->lifespanScale = std::clamp((float)std::atof(s.lifespanScale.c_str()), 0.5f, 2.0f);
 	if (!s.mindGenes.empty())
 		MindGeneSet::fromLine(s.mindGenes, c->mindGenes);
+	c->swimSkill.stayUp = std::clamp(s.swimStayUp, 0.0f, 1.0f);
+	c->swimSkill.stroke = std::clamp(s.swimStroke, 0.0f, 1.0f);
+	c->swimSkill.wayOut = std::clamp(s.swimWayOut, 0.0f, 1.0f);
+	c->swimSkill.under = std::clamp(s.swimUnder, 0.0f, 1.0f);
+	c->flySkill = std::clamp(s.flySkill, 0.0f, 1.0f);
+	c->flyEnergy = std::clamp(s.flyEnergy, 0.0f, 1.0f);
+	c->flights = s.flights;
+	c->flyWeather = s.flyWeather;
+	c->flyHome = s.flyHome;
+	c->swimSkill.exits.clear();
+	for (auto [ex, ey] : s.swimExits)
+		if ((int)c->swimSkill.exits.size() < SwimPhysics::MOST_EXITS)
+			c->swimSkill.exits.push_back({ex, ey});
+	c->toyComforts = s.toyComforts;
+	c->dryness = std::clamp(s.dryness, 0.0f, 1.0f);
+	c->driedOutTicks = s.driedOutTicks;
+	c->driedOut = false; // (fainted again at once if still dried out)
+	c->imprintedOnHand = s.imprinted;
 	c->fertilityOverride = s.fertility;
 	for (auto& line : s.bonds) {
 		std::string other;
@@ -1109,6 +1323,61 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	for (auto& [word, n] : s.ownNames)
 		if (!word.empty() && n.first >= 1 && n.first <= 35)
 			c->ownNames[word][n.first] = std::clamp(n.second, 0, 255);
+	for (auto& line : s.dreams)
+		Dreams::readLine(c, line);
+	for (auto& line : s.lang) {
+		std::istringstream in(line);
+		std::string key;
+		in >> key;
+		if (key == "langword") {
+			int w = -1, best = 0, guess = -1, sure = 0, things = 0, uses = 0, alone = 0, since = 0;
+			float stability = 0;
+			unsigned int last = 0, first = 0;
+			if (!(in >> w >> stability >> last >> best >> guess >> sure >> first >> things >> uses >> alone >> since) || w < 0 || w > 1000)
+				continue;
+			if (c->lang.words.size() <= (size_t)w)
+				c->lang.words.resize((size_t)w + 1);
+			WordMemory& m = c->lang.words[w];
+			m.set = true;
+			m.stability = std::clamp(stability, 0.0f, 10.0f);
+			m.lastHeard = last;
+			m.best = (unsigned char)std::clamp(best, 0, 255);
+			m.guess = (signed char)std::clamp(guess, -1, 39);
+			m.sure = (unsigned char)std::clamp(sure, 0, 255);
+			m.firstThing = first;
+			m.things = (unsigned char)std::clamp(things, 0, 3);
+			m.uses = (unsigned char)std::clamp(uses, 0, 255);
+			m.alone = (unsigned char)std::clamp(alone, 0, 255);
+			m.sinceSleep = since != 0;
+			unsigned int firstType = 0;
+			int types = 0;
+			if (in >> firstType >> types) { // (saves before 2026-11-27 have neither)
+				m.firstType = firstType;
+				m.types = (unsigned char)std::clamp(types, 0, 3);
+			}
+		} else if (key == "itemname") {
+			unsigned int type = 0;
+			int v = 0;
+			std::string word;
+			if (in >> type >> v >> word && type && !word.empty())
+				c->itemNames[unescapeLine(word)][type] = std::clamp(v, 0, 255);
+		} else if (key == "langtalked") {
+			unsigned int type = 0;
+			int n = 0;
+			if (in >> type >> n && type && n > 0)
+				c->lang.talkedOf[type] = std::min(n, 1000);
+		} else if (key == "langpair") {
+			int a = -1, b = -1, n = 0;
+			if (in >> a >> b >> n && a >= 0 && b >= 0 && a < 1000 && b < 1000 && n > 0)
+				c->lang.pairs[{a, b}] = n;
+		} else if (key == "langstate") {
+			int asleep = 0;
+			in >> c->lang.lastFade >> asleep;
+			c->lang.wasAsleep = asleep != 0;
+			if (!(in >> c->lang.sleptAt))
+				c->lang.sleptAt = 0;
+		}
+	}
 	for (auto& w : s.words) {
 		if (w.first < 0 || w.first > 1000)
 			continue;
@@ -1144,6 +1413,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	return a;
 }
 
+static std::string adoptRecords(std::shared_ptr<genomeFile> genome, const SavedCreature& s);
+
 static void restoreCreature(const fs::path& savedir, const SavedCreature& s, bool revive_atp) {
 	auto genome = std::make_shared<genomeFile>();
 	{
@@ -1153,14 +1424,22 @@ static void restoreCreature(const fs::path& savedir, const SavedCreature& s, boo
 	Agent* a = buildCreature(genome, s, revive_atp);
 	if (!a)
 		return;
+	adoptRecords(genome, s);
+}
+
+// The owner's records of a creature just built from a saved record, under
+// its saved moniker when that is free (so parents, the log and the bonds of
+// others still find it); the moniker it has.
+static std::string adoptRecords(std::shared_ptr<genomeFile> genome, const SavedCreature& s) {
 	std::string mon = world.history->findMoniker(genome);
-	if (!s.moniker.empty() && world.history->renameMoniker(mon, s.moniker))
+	if (!s.moniker.empty() && mon != s.moniker && world.history->renameMoniker(mon, s.moniker))
 		mon = s.moniker; // the same moniker as before, so parents and the log still find it
 	monikerData& m = world.history->getMoniker(mon);
 	m.name = s.name;
 	m.mother = s.mother;
 	m.father = s.father;
 	m.spliced = s.spliced;
+	m.metamorph = s.metamorph;
 	historyManager::lineageGeneration++;
 	m.story = s.story;
 	m.registered = s.registered;
@@ -1172,6 +1451,7 @@ static void restoreCreature(const fs::path& savedir, const SavedCreature& s, boo
 	} else {
 		m.bornknown = false; // saved before birth times were kept: counts from now
 	}
+	return mon;
 }
 
 static void restoreEgg(const SavedEgg& e) {
@@ -1197,6 +1477,21 @@ struct SavedView {
 	float zoom = 1.0f;
 } s_view;
 } // namespace
+
+// the saved room temperatures (LoadWorldState), put back once the additions
+// have run, as some of them remake rooms with the world file's temperature
+static std::vector<std::pair<unsigned int, float>> s_roomTemps;
+
+void ApplySavedClimate() {
+	if (!world.map)
+		return;
+	for (auto& [id, t] : s_roomTemps)
+		if (auto r = world.map->getRoom(id)) {
+			r->tempf = std::clamp(t, 0.0f, 255.0f);
+			r->temp = (int)std::lround(r->tempf);
+		}
+	s_roomTemps.clear();
+}
 
 void ApplySavedView() {
 	if (!s_view.set)
@@ -1279,11 +1574,171 @@ bool PutBackSetAsideSave(std::string& error) {
 	return true;
 }
 
+// One line of a saved creature's record (the world save's, or an exported
+// creature's): key is its first word, l the rest; a mind's state is read on
+// from in, to its "endmindstate".
+static void readCreatureLine(SavedCreature* c, const std::string& key, std::istringstream& l, std::istream& in) {
+	std::string line;
+	auto dropCR = [](std::string& t) {
+		if (!t.empty() && t.back() == '\r')
+			t.pop_back();
+	};
+	if (key == "genome")
+		l >> c->genome;
+	else if (key == "female")
+		l >> c->female;
+	else if (key == "variant")
+		l >> c->variant;
+	else if (key == "selected")
+		l >> c->selected;
+	else if (key == "pos")
+		l >> c->x >> c->y;
+	else if (key == "foot")
+		l >> c->foot;
+	else if (key == "stage")
+		l >> c->stage;
+	else if (key == "age")
+		l >> c->age;
+	else if (key == "ticks")
+		l >> c->ticks;
+	else if (key == "ageing")
+		l >> c->ageing;
+	else if (key == "biochem")
+		l >> c->biochem >> c->lifeDecayDue;
+	else if (key == "asleep")
+		l >> c->asleep;
+	else if (key == "baby")
+		l >> c->baby;
+	else if (key == "temperament")
+		std::getline(l, c->temperament);
+	else if (key == "temperament-born")
+		std::getline(l, c->temperamentBorn);
+	else if (key == "temperament-drift")
+		std::getline(l, c->temperamentDrift);
+	else if (key == "seasonal")
+		std::getline(l, c->seasonal);
+	else if (key == "lifespan-scale")
+		l >> c->lifespanScale;
+	else if (key == "mind-genes")
+		std::getline(l, c->mindGenes);
+	else if (key == "swim-skill")
+		l >> c->swimStayUp >> c->swimStroke >> c->swimWayOut >> c->swimUnder; // (three before diving: it stays 0)
+	else if (key == "fly-skill")
+		l >> c->flySkill >> c->flyEnergy >> c->flights;
+	else if (key == "fly-weather") {
+		for (float& f : c->flyWeather)
+			if (float v; l >> v)
+				f = std::clamp(v, -1.0f, 1.0f);
+	}
+	else if (key == "fly-home")
+		c->flyHome.set = (bool)(l >> c->flyHome.x >> c->flyHome.y >> c->flyHome.landX >> c->flyHome.landY);
+	else if (key == "swim-exit") {
+		float ex, ey;
+		if (l >> ex >> ey)
+			c->swimExits.push_back({ex, ey});
+	}
+	else if (key == "toy-comforts")
+		l >> c->toyComforts;
+	else if (key == "drying")
+		l >> c->dryness >> c->driedOutTicks;
+	else if (key == "imprinted")
+		l >> c->imprinted;
+	else if (key == "fertility")
+		l >> c->fertility;
+	else if (key == "bond") {
+		std::string rest;
+		std::getline(l, rest);
+		c->bonds.push_back(rest);
+	} else if (key == "dream") {
+		std::string rest;
+		std::getline(l, rest);
+		c->dreams.push_back(rest);
+	} else if (key == "langword" || key == "langpair" || key == "langstate" || key == "itemname" || key == "langtalked") {
+		std::string rest;
+		std::getline(l, rest);
+		c->lang.push_back(key + rest);
+	} else if (key == "ownname") {
+		int category = 0, v = 0;
+		std::string word;
+		if (l >> category >> v >> word)
+			c->ownNames.push_back({unescapeLine(word), {category, v}});
+	} else if (key == "words") {
+		std::string pair;
+		while (l >> pair) {
+			size_t colon = pair.find(':');
+			if (colon != std::string::npos)
+				c->words.push_back({atoi(pair.substr(0, colon).c_str()), atoi(pair.substr(colon + 1).c_str())});
+		}
+	}
+	else if (key == "moniker")
+		l >> c->moniker;
+	else if (key == "parents") {
+		l >> c->mother >> c->father;
+		std::string how;
+		l >> how;
+		c->spliced = how == "spliced";
+		c->metamorph = how == "metamorph";
+		if (c->mother == "-")
+			c->mother.clear();
+		if (c->father == "-")
+			c->father.clear();
+	} else if (key == "genus")
+		l >> c->genus >> c->gender;
+	else if (key == "died") {
+		l >> c->diedtick >> c->diedstage;
+		c->died = true;
+	}
+	else if (key == "name")
+		c->name = unescapeLine(restOfLine(l));
+	else if (key == "registered")
+		l >> c->registered;
+	else if (key == "born") {
+		l >> c->born >> c->bornknown;
+		c->hasborn = true;
+	} else if (key == "photo")
+		c->photos.push_back(unescapeLine(restOfLine(l)));
+	else if (key == "story") {
+		storyEntry e;
+		l >> e.tick >> e.kind >> e.other;
+		if (e.other == "-")
+			e.other.clear();
+		e.detail = unescapeLine(restOfLine(l));
+		c->story.push_back(e);
+	}
+	else if (key == "notes")
+		c->notes = unescapeLine(restOfLine(l));
+	else if (key == "epitaph")
+		c->epitaph = unescapeLine(restOfLine(l));
+	else if (key == "gravephoto")
+		c->gravephoto = unescapeLine(restOfLine(l));
+	else if (key == "chemicals") {
+		int v;
+		while (l >> v)
+			c->chemicals.push_back(v);
+	} else if (key == "organs") {
+		float v;
+		while (l >> v)
+			c->organs.push_back(v);
+	} else if (key == "mind")
+		l >> c->mind;
+	else if (key == "mindstate") {
+		while (std::getline(in, line)) {
+			dropCR(line);
+			if (line == "endmindstate")
+				break;
+			c->mindstate += line + "\n";
+		}
+	}
+}
+
 bool LoadWorldState(const fs::path& worlddir) {
 	s_view = SavedView();
-	world.allFertile = true; // (saves made before the setting have every creature fertile)
+	s_roomTemps.clear();
+	MapEdits::current().clear(); // (filled from map- lines; Engine puts them back after the additions)
+	world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = true; // (saves made before the setting have every creature fertile)
 	world.injectedCobs.clear();
 	world.injectedScripts.clear();
+	world.builtinPlaced.clear();
 	if (!HasSavedState(worlddir))
 		return false;
 	fs::path savedir = worlddir / "save";
@@ -1326,6 +1781,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 	bool hasWorldObjects = false;
 	std::vector<std::string> injectedCobs;
 	SavedInjected* io = nullptr;
+	bool sawCensus = false, censusNoAlive = false; // (a save before the census: it starts from the life log)
 	while (std::getline(in, line)) {
 		dropCR(line);
 		std::istringstream l(line);
@@ -1337,10 +1793,14 @@ bool LoadWorldState(const fs::path& worlddir) {
 			l >> camx >> camy;
 			if (!(l >> camzoom)) // saved before the zoom was
 				camzoom = 1.0f;
-		} else if (key == "all-fertile") {
+		} else if (key == "all-fertile") { // (saves before fertility by kind; fertile-kinds, after it, wins)
 			int v = 1;
 			if (l >> v)
-				world.allFertile = v != 0;
+				world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = v != 0;
+		} else if (key == "fertile-kinds") {
+			int a = 1, b = 1, c = 1;
+			if (l >> a >> b >> c)
+				world.fertileKinds[0] = a != 0, world.fertileKinds[1] = b != 0, world.fertileKinds[2] = c != 0;
 		} else if (key == "favourite-places") {
 			world.favoriteplaces.clear(); // (older saves have no such line: the world file's stay)
 		} else if (key == "favourite-place") {
@@ -1391,19 +1851,74 @@ bool LoadWorldState(const fs::path& worlddir) {
 				namecount[genus] = n;
 		} else if (key == "names-given") {
 			l >> namesgiven;
+		} else if (key == "census") {
+			auto& c = world.history->census;
+			if (l >> c.hatched >> c.eggs >> c.deaths >> c.imported >> c.exported) {
+				c.known = true;
+				sawCensus = true;
+				if (!(l >> c.alive)) {
+					c.alive = 0; // (filled below from the creatures restored)
+					censusNoAlive = true;
+				}
+			}
 		} else if (key.rfind("disease-", 0) == 0) {
 			Disease::readLine(key, l);
 		} else if (key.rfind("exposure-", 0) == 0) {
 			Exposure::readLine(key, l);
+		} else if (key.rfind("lightning-", 0) == 0) {
+			Lightning::readLine(key, l);
+		} else if (key.rfind("experiment-", 0) == 0) {
+			Experiments::readLine(key, l);
+		} else if (key == "collective") {
+			Collective::readLine(key, l);
+		} else if (key.rfind("heredity", 0) == 0) {
+			Heredity::readLine(key, l);
+		} else if (key.rfind("flight-", 0) == 0) {
+			Flight::readLine(key, l);
+		} else if (key.rfind("achievement-", 0) == 0) {
+			Achievements::readLine(key, l);
+		} else if (key.rfind("weather-", 0) == 0) {
+			Weather::readLine(key, l);
+		} else if (key.rfind("brain-", 0) == 0) {
+			BrainOrgan::readLine(key, l);
+		} else if (key.rfind("kinds-", 0) == 0) {
+			Kinds::readLine(key, l);
+		} else if (key.rfind("c1layer-", 0) == 0) {
+			C1Layer::readLine(key, l);
+		} else if (key == "handmoved" || key == "handaction" || key == "handnow") {
+			HandMovable::readLine(key, l);
+		} else if (key == "objectlock") {
+			ObjectLocks::readLine(l);
+		} else if (key == "spliced-genome") {
+			std::string g, mum, dad;
+			if (l >> g) {
+				l >> mum >> dad;
+				world.history->splicedGenomes[g] = {mum, dad};
+			}
+		} else if (key == "metamorph-genome") {
+			std::string g, self;
+			if (l >> g) {
+				l >> self;
+				world.history->metamorphGenomes[g] = self;
+			}
 		} else if (key == "nutrients") {
 			SavedNutrients n;
 			if (l >> n.room >> n.ontr >> n.intr >> n.ontrBase >> n.intrBase)
 				nutrients.push_back(n);
+		} else if (key.rfind("map-", 0) == 0 && !c && !e && !io) {
+			MapEdits::current().readLine(key, l);
+		} else if (key == "room-temp") {
+			unsigned int room;
+			float t;
+			if (l >> room >> t)
+				s_roomTemps.push_back({room, t});
 		} else if (key == "ecology-pin") {
 			unsigned int room;
 			int color;
 			if (l >> room >> color)
 				ecologypins.push_back({room, color});
+		} else if (key == "builtin-placed" && !c && !e && !io) {
+			world.builtinPlaced.insert(unescapeLine(restOfLine(l)));
 		} else if (key == "injected" && !c && !e && !io) {
 			injectedCobs.push_back(unescapeLine(restOfLine(l)));
 		} else if (key == "injscript" && !c && !e && !io) {
@@ -1443,116 +1958,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 		} else if (io) {
 			readInjectedLine(*io, key, l, [&] { return unescapeLine(restOfLine(l)); });
 		} else if (c) {
-			if (key == "genome")
-				l >> c->genome;
-			else if (key == "female")
-				l >> c->female;
-			else if (key == "variant")
-				l >> c->variant;
-			else if (key == "selected")
-				l >> c->selected;
-			else if (key == "pos")
-				l >> c->x >> c->y;
-			else if (key == "foot")
-				l >> c->foot;
-			else if (key == "stage")
-				l >> c->stage;
-			else if (key == "age")
-				l >> c->age;
-			else if (key == "ticks")
-				l >> c->ticks;
-			else if (key == "ageing")
-				l >> c->ageing;
-			else if (key == "asleep")
-				l >> c->asleep;
-			else if (key == "baby")
-				l >> c->baby;
-			else if (key == "temperament")
-				std::getline(l, c->temperament);
-			else if (key == "temperament-born")
-				std::getline(l, c->temperamentBorn);
-			else if (key == "temperament-drift")
-				std::getline(l, c->temperamentDrift);
-			else if (key == "seasonal")
-				std::getline(l, c->seasonal);
-			else if (key == "lifespan-scale")
-				l >> c->lifespanScale;
-			else if (key == "mind-genes")
-				std::getline(l, c->mindGenes);
-			else if (key == "fertility")
-				l >> c->fertility;
-			else if (key == "bond") {
-				std::string rest;
-				std::getline(l, rest);
-				c->bonds.push_back(rest);
-			} else if (key == "ownname") {
-				int category = 0, v = 0;
-				std::string word;
-				if (l >> category >> v >> word)
-					c->ownNames.push_back({unescapeLine(word), {category, v}});
-			} else if (key == "words") {
-				std::string pair;
-				while (l >> pair) {
-					size_t colon = pair.find(':');
-					if (colon != std::string::npos)
-						c->words.push_back({atoi(pair.substr(0, colon).c_str()), atoi(pair.substr(colon + 1).c_str())});
-				}
-			}
-			else if (key == "moniker")
-				l >> c->moniker;
-			else if (key == "parents") {
-				l >> c->mother >> c->father;
-				std::string how;
-				c->spliced = (l >> how) && how == "spliced";
-				if (c->mother == "-")
-					c->mother.clear();
-				if (c->father == "-")
-					c->father.clear();
-			} else if (key == "genus")
-				l >> c->genus >> c->gender;
-			else if (key == "died")
-				l >> c->diedtick >> c->diedstage;
-			else if (key == "name")
-				c->name = unescapeLine(restOfLine(l));
-			else if (key == "registered")
-				l >> c->registered;
-			else if (key == "born") {
-				l >> c->born >> c->bornknown;
-				c->hasborn = true;
-			} else if (key == "photo")
-				c->photos.push_back(unescapeLine(restOfLine(l)));
-			else if (key == "story") {
-				storyEntry e;
-				l >> e.tick >> e.kind >> e.other;
-				if (e.other == "-")
-					e.other.clear();
-				e.detail = unescapeLine(restOfLine(l));
-				c->story.push_back(e);
-			}
-			else if (key == "notes")
-				c->notes = unescapeLine(restOfLine(l));
-			else if (key == "epitaph")
-				c->epitaph = unescapeLine(restOfLine(l));
-			else if (key == "gravephoto")
-				c->gravephoto = unescapeLine(restOfLine(l));
-			else if (key == "chemicals") {
-				int v;
-				while (l >> v)
-					c->chemicals.push_back(v);
-			} else if (key == "organs") {
-				float v;
-				while (l >> v)
-					c->organs.push_back(v);
-			} else if (key == "mind")
-				l >> c->mind;
-			else if (key == "mindstate") {
-				while (std::getline(in, line)) {
-					dropCR(line);
-					if (line == "endmindstate")
-						break;
-					c->mindstate += line + "\n";
-				}
-			}
+			readCreatureLine(c, key, l, in);
 		} else if (e) {
 			if (key == "classifier")
 				l >> e->family >> e->genus >> e->species;
@@ -1635,12 +2041,13 @@ bool LoadWorldState(const fs::path& worlddir) {
 		m.gravephoto = r.gravephoto;
 		m.borntick = r.born;
 		m.bornknown = r.bornknown;
-		m.died = true;
+		m.died = r.died; // (a parent gone without dying has no "died" line)
 		m.diedtick = r.diedtick;
 		m.diedstage = r.diedstage;
 		m.mother = r.mother;
 		m.father = r.father;
 		m.spliced = r.spliced;
+		m.metamorph = r.metamorph;
 		historyManager::lineageGeneration++;
 	}
 	for (auto& s : eggs)
@@ -1673,6 +2080,13 @@ bool LoadWorldState(const fs::path& worlddir) {
 		restoreWorldObjects(worldObjects, wmatched, wremoved, wmade);
 	s_view = {camx >= 0 && camy >= 0, camx, camy, camzoom};
 	ApplySavedView(); // and again once the world has finished starting
+	// the census: a save from before it keeps none, so it starts from the
+	// life log and the creatures now restored; one saved without its alive
+	// tally takes the creatures restored
+	if (!sawCensus)
+		world.history->census.known = false;
+	else if (censusNoAlive)
+		world.history->census.alive = (long)creatures.size();
 	int nkept = (int)std::count_if(eggs.begin(), eggs.end(), [](const SavedEgg& e) { return e.kept; });
 	fmt::print("* Restored saved world: {} creatures, {} eggs, {} kept objects, {} injected objects ({} add-ons)\n", creatures.size(), (int)eggs.size() - nkept, nkept,
 		injected.size(), world.injectedCobs.size());
@@ -1741,6 +2155,8 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.stage = stage;
 		s.age = c->getAge();
 		s.ticks = c->getTicks();
+		s.biochem = c->getBiochemTicks();
+		s.lifeDecayDue = c->lifeDecayDue;
 		s.ageing = c->isAgeing();
 		s.asleep = c->isAsleep();
 		for (int i = 0; i < 256; i++)
@@ -1760,6 +2176,10 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		s.seasonal = fmt::format("{:.3f}", c->seasonalZ);
 		s.lifespanScale = fmt::format("{:.3f}", c->lifespanScale);
 		s.mindGenes = MindGeneSet::toLine(c->mindGenes);
+		s.toyComforts = c->toyComforts;
+		s.dryness = c->dryness;
+		s.driedOutTicks = c->driedOutTicks;
+		s.imprinted = c->imprintedOnHand;
 		s.fertility = c->fertilityOverride;
 		std::shared_ptr<genomeFile> genome = c->getGenome();
 		std::string moniker = world.history->findMoniker(genome);
@@ -1858,3 +2278,269 @@ void TickLifeStageChanges() {
 
 } // namespace WorldSave
 
+// Exported creatures (owner, 2026-11-26: a player wanted to set her norns
+// aside and start afresh; "Zeetures can open C2 stuff, but there is no
+// expectation that C2 can open Zeetures stuff"). An export file holds the
+// creature's record exactly as the world save keeps it (writeCreatureRecord:
+// body, chemistry, organs, mind, words, bonds, temperament, life story),
+// with its genome, an unborn baby's genome and its photos packed in. It is
+// text: "zeetures-creature 1", then "genome-data", "baby-data NAME" and
+// "photo-file PATH" lines (base64), then the record, "creature" to "end".
+namespace WorldSave {
+
+static const char* B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static std::string toBase64(const std::vector<uint8_t>& d) {
+	std::string out;
+	out.reserve((d.size() + 2) / 3 * 4);
+	for (size_t i = 0; i < d.size(); i += 3) {
+		uint32_t v = (uint32_t)d[i] << 16 | (i + 1 < d.size() ? (uint32_t)d[i + 1] << 8 : 0) | (i + 2 < d.size() ? d[i + 2] : 0);
+		out += B64[(v >> 18) & 63];
+		out += B64[(v >> 12) & 63];
+		out += i + 1 < d.size() ? B64[(v >> 6) & 63] : '=';
+		out += i + 2 < d.size() ? B64[v & 63] : '=';
+	}
+	return out;
+}
+
+static std::vector<uint8_t> fromBase64(const std::string& t) {
+	std::vector<uint8_t> out;
+	uint32_t v = 0;
+	int bits = 0;
+	for (char ch : t) {
+		const char* p = ch ? std::strchr(B64, ch) : nullptr;
+		if (!p)
+			continue; // ('=' and anything else)
+		v = (v << 6) | (uint32_t)(p - B64);
+		bits += 6;
+		if (bits >= 8) {
+			bits -= 8;
+			out.push_back((uint8_t)((v >> bits) & 255));
+		}
+	}
+	return out;
+}
+
+static std::vector<uint8_t> readBytes(const fs::path& p) {
+	std::ifstream in(p, std::ios::binary);
+	return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+bool ExportCreature(std::shared_ptr<Agent> agent, const fs::path& file, std::string& error) {
+	if (agent && TestCreatures::is(agent.get())) {
+		error = "A test creature from the Breed Builder can't be exported.";
+		return false;
+	}
+	oldCreature* c = agent ? oldCreatureOf(agent.get()) : nullptr;
+	if (!c || !c->isAlive() || agent->isDying()) {
+		error = "There is no living creature to export.";
+		return false;
+	}
+	std::ostringstream out;
+	out << "zeetures-creature 1\n";
+	{
+		VectorWriter w;
+		w << *c->getGenome();
+		out << "genome-data " << toBase64(w.vector()) << "\n";
+	}
+	// a baby she carries: its genome (in the user Genetics folder)
+	if (agent->babymoniker != 0) {
+		std::string baby = genomeNameFromInt(agent->babymoniker);
+		fs::path p = getUserDataDir() / "Genetics" / (baby + ".gen");
+		std::error_code ec;
+		if (!fs::exists(p, ec)) {
+			auto found = findGeneticsFiles(baby + ".gen");
+			if (!found.empty())
+				p = found[0];
+		}
+		if (fs::exists(p, ec))
+			out << "baby-data " << baby << " " << toBase64(readBytes(p)) << "\n";
+	}
+	std::string mon = world.history->findMoniker(c->getGenome());
+	monikerData& m = world.history->getMoniker(mon);
+	for (auto& ph : m.photos) {
+		std::error_code ec;
+		fs::path p = engine.currentworlddir / ph;
+		if (fs::exists(p, ec))
+			out << "photo-file " << toBase64(readBytes(p)) << " " << escapeLine(ph) << "\n";
+	}
+	// when it left (this world's clock), so its age on import counts only the
+	// time it lived, not the time it spent in the file
+	out << "exported-at " << world.worldtickcount << "\n";
+	writeCreatureRecord(out, agent.get(), c, "exported.gen");
+	// written whole to a new file, then put in place: a failed export never
+	// leaves half a creature
+	std::error_code ec;
+	fs::path tmp = file;
+	tmp += ".part";
+	{
+		std::ofstream f(tmp, std::ios::binary);
+		f << TestCreatures::without(out.str());
+		f.close();
+		if (!f) {
+			fs::remove(tmp, ec);
+			error = fmt::format("Couldn't write {}.", file.string());
+			return false;
+		}
+	}
+	fs::rename(tmp, file, ec);
+	if (ec) {
+		fs::remove(tmp, ec);
+		error = fmt::format("Couldn't write {}: {}", file.string(), ec.message());
+		return false;
+	}
+	// it leaves this world (as in C2): its records stay, marked exported
+	if (world.selectedcreature.lock() == agent)
+		world.selectCreature(std::shared_ptr<Agent>());
+	m.wasExported();
+	{
+		auto& c = world.history->censusNow();
+		c.exported++;
+		c.alive = std::max(0L, c.alive - 1);
+	}
+	agent->kill();
+	fmt::print("* Exported creature {} ({}) to {} at tick {}, born {}\n", m.name.empty() ? mon : m.name, mon, file.string(), world.worldtickcount, m.borntick);
+	return true;
+}
+
+bool IsCreatureExport(const fs::path& file) {
+	std::ifstream in(file, std::ios::binary);
+	std::string first;
+	std::getline(in, first);
+	return first.rfind("zeetures-creature ", 0) == 0;
+}
+
+bool ImportCreatureExport(const fs::path& file, std::string& message) {
+	std::ifstream in(file, std::ios::binary);
+	std::string line;
+	if (!std::getline(in, line) || line.rfind("zeetures-creature ", 0) != 0) {
+		message = fmt::format("{} is not a Zeetures exported creature.", file.filename().string());
+		return false;
+	}
+	std::vector<uint8_t> genomeData;
+	std::string babyName;
+	std::vector<uint8_t> babyData;
+	std::vector<std::pair<std::string, std::vector<uint8_t>>> photoFiles;
+	SavedCreature s;
+	bool inRecord = false, ended = false, hasExportedAt = false;
+	unsigned int exportedAt = 0;
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		std::istringstream l(line);
+		std::string key;
+		l >> key;
+		if (!inRecord) {
+			if (key == "genome-data") {
+				std::string t;
+				l >> t;
+				genomeData = fromBase64(t);
+			} else if (key == "baby-data") {
+				std::string t;
+				l >> babyName >> t;
+				babyData = fromBase64(t);
+			} else if (key == "photo-file") {
+				std::string t;
+				l >> t;
+				photoFiles.push_back({unescapeLine(restOfLine(l)), fromBase64(t)});
+			} else if (key == "exported-at") {
+				l >> exportedAt;
+				hasExportedAt = !l.fail();
+			} else if (key == "creature")
+				inRecord = true;
+		} else if (key == "end") {
+			ended = true;
+			break;
+		} else
+			readCreatureLine(&s, key, l, in);
+	}
+	if (genomeData.empty() || !ended) {
+		message = fmt::format("Couldn't import {}: the file is incomplete.", file.filename().string());
+		return false;
+	}
+	auto genome = std::make_shared<genomeFile>();
+	try {
+		SpanReader r(std::span<const uint8_t>(genomeData.data(), genomeData.size()));
+		r >> *genome;
+	} catch (std::exception& ex) {
+		message = fmt::format("Couldn't import {}: its genome can't be read ({})", file.filename().string(), ex.what());
+		return false;
+	}
+	// its photos, into this world's photos/ (new names if taken)
+	std::vector<std::string> photos;
+	for (auto& [path, data] : photoFiles) {
+		std::error_code ec;
+		fs::path dir = engine.currentworlddir / "photos";
+		fs::create_directories(dir, ec);
+		std::string stem = fs::path(path).stem().string(), ext = fs::path(path).extension().string();
+		std::string name = stem + ext;
+		for (int n = 1; fs::exists(dir / name, ec) && n < 1000; n++)
+			name = fmt::format("{}_{}{}", stem, n, ext);
+		std::ofstream f(dir / name, std::ios::binary);
+		f.write((const char*)data.data(), (std::streamsize)data.size());
+		if (f)
+			photos.push_back("photos/" + name);
+	}
+	s.photos = photos;
+	if (!s.gravephoto.empty())
+		s.gravephoto.clear();
+	// a baby she carries: its genome back in the user Genetics folder
+	if (!babyName.empty() && !babyData.empty()) {
+		std::error_code ec;
+		fs::path dir = getUserDataDir() / "Genetics";
+		fs::create_directories(dir, ec);
+		if (!fs::exists(dir / (babyName + ".gen"), ec) && findGeneticsFiles(babyName + ".gen").empty()) {
+			std::ofstream f(dir / (babyName + ".gen"), std::ios::binary);
+			f.write((const char*)babyData.data(), (std::streamsize)babyData.size());
+		}
+	} else
+		s.baby.clear();
+	s.selected = false;
+	// its age is the time it lived: the time it spent in the file (or another
+	// world's clock) doesn't count. Born that long before now, and its story
+	// moved with it (a player's stream, 2026-11-30: an exported and
+	// re-imported norn was nine days old and still a youth, older than
+	// adults). Files from before 0.60 don't say when they left: as they are.
+	if (hasExportedAt && s.hasborn && exportedAt >= s.born) {
+		const unsigned int lived = exportedAt - s.born, now = world.worldtickcount;
+		const unsigned int newBorn = now >= lived ? now - lived : 0;
+		const long long shift = (long long)newBorn - (long long)s.born;
+		s.born = newBorn;
+		for (auto& e : s.story)
+			e.tick = (unsigned int)std::max(0LL, (long long)e.tick + shift);
+	}
+	// back in the world it left: the records it left behind give way to the
+	// file's (the same and newer), so it takes its moniker back
+	if (!s.moniker.empty())
+		if (auto it = world.history->all().find(s.moniker); it != world.history->all().end() && it->second.getStatus() == exported)
+			world.history->delMoniker(s.moniker);
+	Agent* a = nullptr;
+	try {
+		a = buildCreature(genome, s, false);
+	} catch (std::exception& ex) {
+		message = fmt::format("Couldn't import {}: {}", file.filename().string(), ex.what());
+		return false;
+	}
+	if (!a) {
+		message = fmt::format("Couldn't import {}.", file.filename().string());
+		return false;
+	}
+	std::string mon = adoptRecords(genome, s);
+	if (devenv("OPENC2E_TEST_IMPORT_CREATURE")) {
+		monikerData& t = world.history->getMoniker(mon);
+		fmt::print("* TEST IMPORT {}: left at {}, now {}, born {}, age {} ticks\n", mon, hasExportedAt ? std::to_string(exportedAt) : std::string("(not recorded)"),
+			world.worldtickcount, t.borntick, world.worldtickcount - t.borntick);
+	}
+	world.hand()->addCarried(AgentRef(a));
+	world.selectCreature(AgentRef(a).lock());
+	static const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
+	monikerData& m = world.history->getMoniker(mon);
+	message = fmt::format("{} came in from {}: a {} {} (the hand holds them; drop them somewhere).", m.name.empty() ? "A creature" : m.name,
+		file.filename().string(), s.female ? "female" : "male", stages[std::clamp(s.stage, 0, 6)]);
+	world.history->censusNow().imported++;
+	world.history->censusNow().alive++;
+	fmt::print("* Imported creature: {}\n", message);
+	return true;
+}
+
+} // namespace WorldSave

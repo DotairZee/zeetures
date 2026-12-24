@@ -1,0 +1,11 @@
+* The incubator cave's floor cleared of loose cheese (owner, 2026-12-05: a
+* playtester's video, "cheese is auto-spawning in the incubator area. can
+* you turn that off?"). The Cheese COB, built into every world until then,
+* dropped a wedge by the incubator at each load, and each was kept with the
+* world, so they piled up there. It is no longer built in
+* (builtin-cobs.txt); this takes away the ones already lying in the cave,
+* between the mushrooms and the incubator (C2's cheese machine stands in
+* the arcade below, its cheese well under this floor). Run by openc2e
+* after the world loads (Additions folder), so safe to repeat.
+
+enum 2 6 1 doif posl ge 4500 doif posr le 5300 doif post ge 600 doif posb le 880 kill targ endi endi endi endi next

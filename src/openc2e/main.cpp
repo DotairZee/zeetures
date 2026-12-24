@@ -22,6 +22,7 @@
 #include "common/devenv.h"
 #include "PathResolver.h"
 #include "creatures/TestCreatures.h"
+#include "DataFolder.h"
 #include "common/backtrace.h"
 #include "common/Exception.h"
 #include "sdlbackend/SDLBackend.h"
@@ -42,6 +43,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #else
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
@@ -128,8 +130,9 @@ static void fatalError(const std::string& message) {
 		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Zeetures", message.c_str(), nullptr);
 }
 
-#ifdef _WIN32
 static std::filesystem::path s_logPath; // (zeetures-log.txt when the output goes there)
+
+#ifdef _WIN32
 
 // Zeetures.exe is a windowed program (no console window behind the game).
 // Started from a command prompt it writes there; otherwise its output goes
@@ -146,6 +149,12 @@ static void connectOutput() {
 	try {
 		std::filesystem::path log = storageBaseDirectory() / "zeetures-log.txt";
 		std::error_code ec;
+		// the last session's log is kept beside it (zeetures-log-previous.txt):
+		// after a freeze and a forced close, starting again used to wipe the
+		// one log that could say what happened (2026-11-26)
+		std::filesystem::path previous = storageBaseDirectory() / "zeetures-log-previous.txt";
+		std::filesystem::remove(previous, ec);
+		std::filesystem::rename(log, previous, ec);
 		std::filesystem::remove(log, ec);
 		// (buffered: written to disk once a second by tendLog, not a disk
 		// write for every line as before)
@@ -158,6 +167,68 @@ static void connectOutput() {
 	}
 }
 #endif
+
+#ifndef _WIN32
+// Linux and macOS (owner, 2026-12-12, Help > Report a Crash): opened from the
+// desktop, where the output went nowhere (/dev/null, or the system's
+// journal), it goes to zeetures-log.txt in the user folder as on Windows,
+// the last session's kept as zeetures-log-previous.txt. Started from a
+// terminal, or with the output sent to a file or a pipe, it stays there.
+static void connectOutput() {
+	struct stat st;
+	if (isatty(STDOUT_FILENO) || (fstat(STDOUT_FILENO, &st) == 0 && (S_ISREG(st.st_mode) || S_ISFIFO(st.st_mode))))
+		return;
+	try {
+		std::filesystem::path log = storageBaseDirectory() / "zeetures-log.txt";
+		std::filesystem::path previous = storageBaseDirectory() / "zeetures-log-previous.txt";
+		std::error_code ec;
+		std::filesystem::remove(previous, ec);
+		std::filesystem::rename(log, previous, ec);
+		if (freopen(log.c_str(), "a", stdout)) {
+			setvbuf(stdout, nullptr, _IOFBF, 64 * 1024);
+			s_logPath = log;
+		}
+		freopen(log.c_str(), "a", stderr);
+	} catch (std::exception&) {
+	}
+}
+#endif
+
+// The first-start question chose another folder (DataFolder.h): this run's
+// log goes on there, as zeetures-log.txt (the folder's own last log, if it
+// had one, kept as zeetures-log-previous.txt, as a start would), and on
+// Windows the crash file is made there too.
+static void moveLog(const std::filesystem::path& newBase) {
+#ifdef _WIN32
+	try {
+		crash_dump_path((newBase / "zeetures-crash.dmp").wstring());
+	} catch (std::exception&) {
+	}
+#endif
+	if (s_logPath.empty())
+		return;
+	fflush(stdout);
+	fflush(stderr);
+	std::error_code ec;
+	const std::filesystem::path old = s_logPath, log = newBase / "zeetures-log.txt", previous = newBase / "zeetures-log-previous.txt";
+	if (std::filesystem::exists(log, ec)) {
+		std::filesystem::remove(previous, ec);
+		std::filesystem::rename(log, previous, ec);
+	}
+	std::filesystem::copy_file(old, log, std::filesystem::copy_options::overwrite_existing, ec);
+#ifdef _WIN32
+	bool reopened = _wfreopen(log.c_str(), L"a", stdout) != nullptr;
+	_wfreopen(log.c_str(), L"a", stderr);
+#else
+	bool reopened = freopen(log.c_str(), "a", stdout) != nullptr;
+	freopen(log.c_str(), "a", stderr);
+#endif
+	if (!reopened)
+		return;
+	setvbuf(stdout, nullptr, _IOFBF, 64 * 1024);
+	s_logPath = log;
+	std::filesystem::remove(old, ec);
+}
 
 // The log: written out once a second, so a crash loses at most a second of it
 // (it is quiet now, and a file's buffer could hold minutes). On Windows the
@@ -186,8 +257,18 @@ static void tendLog() {
 #undef main
 
 int main(int argc, char* argv[]) {
-#ifdef _WIN32
+	// where everything is kept, before anything is written: the usual place,
+	// the folder the player chose, or zeetures-data beside the program; a
+	// chosen folder that is missing is asked about here (DataFolder.h)
+	DataFolder::startUp(argc, argv);
 	connectOutput();
+	DataFolder::printStartNotes();
+	DataFolder::setLogMover(moveLog);
+#ifdef _WIN32
+	try {
+		crash_dump_path((storageBaseDirectory() / "zeetures-crash.dmp").wstring());
+	} catch (std::exception&) {
+	}
 #endif
 	install_backtrace_printer();
 	SDL_SetAppMetadata("Zeetures", nullptr, "io.github.dotairzee.zeetures");
@@ -227,11 +308,14 @@ int main(int argc, char* argv[]) {
 	get_backend()->run([] {
 		hang_watch_beat(); // (see install_backtrace_printer: hang reports)
 		tendLog();
+		hangphase::set("engine tick");
 		engine.tick();
 		if (engine.done) {
 			return false;
 		}
+		hangphase::set("drawing");
 		engine.drawWorld();
+		hangphase::set("between frames");
 		return true;
 	});
 

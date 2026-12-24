@@ -18,7 +18,11 @@
  */
 
 #include "AgentHelpers.h" // agentsTouching
+#include "common/devenv.h"
 #include "Vehicle.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/oldCreature.h"
 #include "World.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
@@ -150,6 +154,22 @@ void c_GPAS_c2(caosVM* vm) {
 		// them falling and moving them to a place nearby (2026-11-20)
 		if (a->invehicle.get() == v)
 			continue;
+		// just let out by this vehicle: not taken straight back. GPAS takes
+		// every creature touching the vehicle, and a creature let out stands
+		// on or beside it, where it boards: the C1 boat let a norn out on the
+		// island's dock, a push sent it back, and the norn went with it, again
+		// and again (owner, 2026-12-08: "it springs right back in"). For
+		// 100 ticks it must walk away and come back to board.
+		// (OPENC2E_NO_REGRAB_WAIT to compare)
+		static const bool noRegrabWait = devenv("OPENC2E_NO_REGRAB_WAIT") != nullptr;
+		if (!noRegrabWait && a->lastLetOutBy.get() == v && world.tickcount - a->lastLetOutTick < 100)
+			continue;
+		// one that breathes only water (an adult MerNorn) is not taken out of
+		// it: the submarine's rescue watcher gathered one swimming at the west
+		// sea's dock, as though drowning, and it suffocated aboard (2026-12-16)
+		if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()))
+			if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->breathesOnlyWater())
+				continue;
 
 		if (agentsTouching(a.get(), v)) {
 			v->addCarried(a);
@@ -279,7 +299,7 @@ void c_RPAS(caosVM* vm) {
 
 /**
  XVEC (variable)
- %status stub
+ %status maybe
  %variants c1 c2
 */
 CAOS_LVALUE_TARG(XVEC,
@@ -288,7 +308,7 @@ CAOS_LVALUE_TARG(XVEC,
 
 /**
  YVEC (variable)
- %status stub
+ %status maybe
  %variants c1 c2
 */
 CAOS_LVALUE_TARG(YVEC,
@@ -310,20 +330,28 @@ void v_BUMP(caosVM* vm) {
 
 /**
  TELE (command) x (integer) y (integer)
- %status stub
+ %status maybe
  %variants c1 c2
 
- Teleport occupants of target vehicle to (x, y).
+ Lets out everything riding in the target vehicle and moves each to (x, y), as MVTO does. The vehicle stays where it is. A creature the view follows takes the view with it.
 */
 void c_TELE(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(y)
-	VM_PARAM_INTEGER_UNUSED(x)
+	VM_PARAM_INTEGER(y)
+	VM_PARAM_INTEGER(x)
 
 	valid_agent(vm->targ);
 	Vehicle* v = dynamic_cast<Vehicle*>(vm->targ.get());
 	THROW_IFNOT(v);
 
-	// TODO
+	std::vector<AgentRef> riders = v->passengers;
+	for (auto& a : riders) {
+		if (!a || a->invehicle != AgentRef(v))
+			continue;
+		v->drop(a);
+		a->moveTo(x, y);
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()))
+			sc->scriptMoved();
+	}
 }
 
 /**

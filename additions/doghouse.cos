@@ -1,0 +1,13 @@
+* The east caves' doghouse (2 9 11, two parts) stood in front of the fruit
+* bush beside the rope lift's caller (owner's screencast, 2026-12-04: "move
+* the doghouse to the right so it doesn't block the bush"). It moves 70 px
+* right, clear of the bush's crown (its right edge at about 5976), onto the
+* same floor. Only a doghouse found where the world first had it moves, so
+* this is safe to repeat. Run by openc2e after the world loads (Additions
+* folder).
+enum 2 9 11
+  doif post eq 2162
+    doif posl eq 5919 mvto 5989 2162 endi
+    doif posl eq 5920 mvto 5990 2162 endi
+  endi
+next

@@ -40,6 +40,8 @@ class creaturesImage final {
 	creaturesImage(std::string n = std::string());
 	imageformat format(unsigned int frame) const;
 	unsigned int numframes() const;
+	// (a frame it lacks: said once, and treated as empty)
+	bool missingFrame(unsigned int frame) const;
 	unsigned int width(unsigned int frame) const;
 	unsigned int height(unsigned int frame) const;
 	const void* data(unsigned int frame) const;

@@ -5,7 +5,9 @@
 * An Easter egg (owner, 2026-11-15): four norns that hatched within seconds
 * of each other died of old age at the same moment, their genomes' lifespan
 * run out together. A small headstone (2 3 254, sprite zmem) stands in the
-* dark brick niche of the stone arcade west of the incubator (x 4996-5042,
+* dark brick niche of the stone arcade under the incubator, beneath the
+* triangle (x 5131-5183; until 2026-12-04 the bay to its west, x 4996-5042,
+* where the cheese machine now stands;
 * its plinth on the floor at y 1172), where few creatures pass (a sample of
 * Home: 4 creature sightings in that part of the arcade in 3 minutes, against
 * hundreds by the incubator). It is behind creatures (plane 900).
@@ -21,19 +23,19 @@
 * notice, which marks its press with OV09 1 to open the window. (At first
 * ATTR was 16 + 4: hidden from creatures, pressed by the hand.)
 *
-* Pressing it opens a window above it (2 1 159, sprite zmtb: a sandstone
+* Pressing it opens a window above it (2 1 178, sprite zmtb: a sandstone
 * tablet) with announcement 40 (announcements.txt), and, once four or more
 * that hatched together have died of old age together in this world, their
 * names (41; the engine's lifeLogEntry::together, which also puts a
 * "Together" notice on the status bar that leads here). A click on the
 * window closes it; it closes by itself after 60 s. One window at a time.
 enum 2 3 254 kill targ next
-enum 2 1 159 kill targ next
+enum 2 1 178 kill targ next
 inst
 new: simp zmem 1 0 900 0
 setv cls2 2 3 254
 setv attr 0
-mvto 4996 1118
+mvto 5131 1118
 slow
 
 scrp 2 3 254 1
@@ -48,19 +50,20 @@ scrp 2 3 254 1
   targ from
   doif fmly eq 4
     stim writ targ 30 255 0 0 42 80 0 0 0 0 0 0
+    achv [moments_peace]
     setv var9 1
   endi
   targ ownr
   doif var9 eq 0
     stop
   endi
-  enum 2 1 159 kill targ next
+  enum 2 1 178 kill targ next
   setv var0 posx
   subv var0 170
   setv var1 post
   subv var1 244
   new: cbub zmtb 1 0 40
-  setv cls2 2 1 159
+  setv cls2 2 1 178
   setv attr 4
   new: part 0 0 0 0 9100
   new: bbtx 0 30 44 280
@@ -70,10 +73,10 @@ scrp 2 3 254 1
   tick 600
 endm
 
-scrp 2 1 159 1
+scrp 2 1 178 1
   kill ownr
 endm
 
-scrp 2 1 159 9
+scrp 2 1 178 9
   kill ownr
 endm

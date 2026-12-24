@@ -1,12 +1,144 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 642 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1422 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 22 November 2026
+- [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
+- [0.94.0](#version-0940): 7 commits, 23 December 2026
+- [0.93.1](#version-0931): 1 commits, 23 December 2026
+- [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
+- [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
+- [0.91.0](#version-0910): 11 commits, 19 December 2026
+- [0.90.0](#version-0900): 27 commits, 18 December 2026 to 19 December 2026
+- [0.89.0](#version-0890): 2 commits, 18 December 2026
+- [0.88.1](#version-0881): 2 commits, 18 December 2026
+- [0.88.0](#version-0880): 3 commits, 18 December 2026
+- [0.87.1](#version-0871): 4 commits, 18 December 2026
+- [0.87.0](#version-0870): 4 commits, 18 December 2026
+- [0.86.0](#version-0860): 5 commits, 17 December 2026 to 18 December 2026
+- [0.85.0](#version-0850): 4 commits, 17 December 2026
+- [0.84.2](#version-0842): 3 commits, 17 December 2026
+- [0.84.1](#version-0841): 3 commits, 17 December 2026
+- [0.84.0](#version-0840): 7 commits, 17 December 2026
+- [0.83.1](#version-0831): 6 commits, 17 December 2026
+- [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
+- [0.82.2](#version-0822): 2 commits, 16 December 2026
+- [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
+- [0.82.0](#version-0820): 9 commits, 15 December 2026
+- [0.81.1](#version-0811): 11 commits, 15 December 2026
+- [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
+- [0.80.0](#version-0800): 3 commits, 13 December 2026
+- [0.79.0](#version-0790): 14 commits, 13 December 2026
+- [0.78.0](#version-0780): 21 commits, 13 December 2026
+- [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
+- [0.77.0](#version-0770): 17 commits, 12 December 2026
+- [0.76.1](#version-0761): 9 commits, 12 December 2026
+- [0.76.0](#version-0760): 3 commits, 12 December 2026
+- [0.75.0](#version-0750): 3 commits, 12 December 2026
+- [0.74.2](#version-0742): 3 commits, 12 December 2026
+- [0.74.1](#version-0741): 8 commits, 11 December 2026
+- [0.74.0](#version-0740): 23 commits, 11 December 2026
+- [0.73.0](#version-0730): 8 commits, 11 December 2026
+- [0.72.0](#version-0720): 23 commits, 10 December 2026 to 11 December 2026
+- [0.71.0](#version-0710): 11 commits, 9 December 2026 to 10 December 2026
+- [0.70.3](#version-0703): 3 commits, 9 December 2026
+- [0.70.2](#version-0702): 3 commits, 9 December 2026
+- [0.70.1](#version-0701): 2 commits, 9 December 2026
+- [0.70.0](#version-0700): 2 commits, 9 December 2026
+- [0.69.0](#version-0690): 5 commits, 8 December 2026
+- [0.68.0](#version-0680): 11 commits, 8 December 2026
+- [0.67.0](#version-0670): 5 commits, 7 December 2026
+- [0.66.2](#version-0662): 4 commits, 7 December 2026
+- [0.66.1](#version-0661): 5 commits, 7 December 2026
+- [0.66.0](#version-0660): 9 commits, 7 December 2026
+- [0.65.5](#version-0655): 22 commits, 5 December 2026 to 6 December 2026
+- [0.65.4](#version-0654): 2 commits, 5 December 2026
+- [0.65.3](#version-0653): 5 commits, 5 December 2026
+- [0.65.2](#version-0652): 2 commits, 5 December 2026
+- [0.65.1](#version-0651): 3 commits, 5 December 2026
+- [0.65.0](#version-0650): 5 commits, 5 December 2026
+- [0.64.0](#version-0640): 17 commits, 4 December 2026 to 5 December 2026
+- [0.63.4](#version-0634): 2 commits, 4 December 2026
+- [0.63.3](#version-0633): 2 commits, 3 December 2026
+- [0.63.2](#version-0632): 3 commits, 3 December 2026
+- [0.63.1](#version-0631): 4 commits, 3 December 2026
+- [0.63.0](#version-0630): 2 commits, 3 December 2026
+- [0.62.4](#version-0624): 3 commits, 3 December 2026
+- [0.62.3](#version-0623): 2 commits, 3 December 2026
+- [0.62.2](#version-0622): 2 commits, 3 December 2026
+- [0.62.1](#version-0621): 2 commits, 3 December 2026
+- [0.62.0](#version-0620): 25 commits, 2 December 2026
+- [0.61.0](#version-0610): 3 commits, 2 December 2026
+- [0.60.0](#version-0600): 29 commits, 2 December 2026
+- [0.59.0](#version-0590): 16 commits, 2 December 2026
+- [0.58.2](#version-0582): 2 commits, 1 December 2026
+- [0.58.1](#version-0581): 2 commits, 1 December 2026
+- [0.58.0](#version-0580): 3 commits, 1 December 2026
+- [0.57.1](#version-0571): 2 commits, 1 December 2026
+- [0.57.0](#version-0570): 4 commits, 1 December 2026
+- [0.56.1](#version-0561): 2 commits, 29 November 2026
+- [0.56.0](#version-0560): 4 commits, 29 November 2026
+- [0.55.4](#version-0554): 4 commits, 29 November 2026
+- [0.55.3](#version-0553): 2 commits, 29 November 2026
+- [0.55.2](#version-0552): 2 commits, 28 November 2026
+- [0.55.1](#version-0551): 2 commits, 28 November 2026
+- [0.55.0](#version-0550): 2 commits, 28 November 2026
+- [0.54.1](#version-0541): 2 commits, 28 November 2026
+- [0.54.0](#version-0540): 3 commits, 28 November 2026
+- [0.53.1](#version-0531): 4 commits, 28 November 2026
+- [0.53.0](#version-0530): 6 commits, 28 November 2026
+- [0.52.0](#version-0520): 2 commits, 28 November 2026
+- [0.51.0](#version-0510): 13 commits, 27 November 2026 to 28 November 2026
+- [0.50.0](#version-0500): 15 commits, 27 November 2026
+- [0.49.2](#version-0492): 2 commits, 27 November 2026
+- [0.49.1](#version-0491): 8 commits, 27 November 2026
+- [0.49.0](#version-0490): 2 commits, 27 November 2026
+- [0.48.1](#version-0481): 2 commits, 27 November 2026
+- [0.48.0](#version-0480): 3 commits, 27 November 2026
+- [0.47.4](#version-0474): 2 commits, 27 November 2026
+- [0.47.3](#version-0473): 2 commits, 27 November 2026
+- [0.47.2](#version-0472): 3 commits, 27 November 2026
+- [0.47.1](#version-0471): 4 commits, 27 November 2026
+- [0.47.0](#version-0470): 7 commits, 27 November 2026
+- [0.46.1](#version-0461): 2 commits, 27 November 2026
+- [0.46.0](#version-0460): 2 commits, 27 November 2026
+- [0.45.2](#version-0452): 2 commits, 27 November 2026
+- [0.45.1](#version-0451): 2 commits, 27 November 2026
+- [0.45.0](#version-0450): 25 commits, 26 November 2026 to 27 November 2026
+- [0.44.2](#version-0442): 5 commits, 26 November 2026
+- [0.44.1](#version-0441): 3 commits, 26 November 2026
+- [0.44.0](#version-0440): 2 commits, 26 November 2026
+- [0.43.2](#version-0432): 3 commits, 26 November 2026
+- [0.43.1](#version-0431): 3 commits, 26 November 2026
+- [0.43.0](#version-0430): 4 commits, 26 November 2026
+- [0.42.0](#version-0420): 2 commits, 26 November 2026
+- [0.41.0](#version-0410): 4 commits, 26 November 2026
+- [0.40.4](#version-0404): 4 commits, 26 November 2026
+- [0.40.3](#version-0403): 3 commits, 26 November 2026
+- [0.40.2](#version-0402): 5 commits, 26 November 2026
+- [0.40.1](#version-0401): 3 commits, 25 November 2026
+- [0.40.0](#version-0400): 4 commits, 25 November 2026
+- [0.39.0](#version-0390): 8 commits, 25 November 2026
+- [0.38.0](#version-0380): 15 commits, 23 November 2026 to 25 November 2026
+- [0.37.1](#version-0371): 2 commits, 24 November 2026
+- [0.37.0](#version-0370): 12 commits, 24 November 2026
+- [0.36.4](#version-0364): 2 commits, 24 November 2026
+- [0.36.3](#version-0363): 2 commits, 24 November 2026
+- [0.36.2](#version-0362): 2 commits, 24 November 2026
+- [0.36.1](#version-0361): 2 commits, 24 November 2026
+- [0.36.0](#version-0360): 2 commits, 24 November 2026
+- [0.35.0](#version-0350): 7 commits, 23 November 2026
+- [0.34.1](#version-0341): 1 commits, 23 November 2026
+- [0.34.0](#version-0340): 1 commits, 23 November 2026
+- [0.33.5](#version-0335): 1 commits, 23 November 2026
+- [0.33.4](#version-0334): 1 commits, 22 November 2026
+- [0.33.3](#version-0333): 3 commits, 22 November 2026
+- [0.33.2](#version-0332): 2 commits, 22 November 2026
+- [0.33.1](#version-0331): 2 commits, 22 November 2026
 - [0.33.0](#version-0330): 3 commits, 22 November 2026
 - [0.32.1](#version-0321): 1 commits, 22 November 2026
 - [0.32.0](#version-0320): 1 commits, 22 November 2026
@@ -88,7 +220,13519 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 Changes since the last version.
 
+### 24 December 2026
+
+#### Version 0.95.0
+
+[`637c2735`](https://github.com/DotairZee/zeetures/commit/637c2735ca3987c3d2585a429827e229e2d14232)
+
+Flight and the weather, "fly" and "swim", Borg Norns 8.3 only, Hive-Mind Ettins, and toolbar highlights.
+
+## Version 0.95.0
+
+Weather changes how creatures fly, without ever grounding them, and slow fliers with no wings or with wings for arms go upright. "Fly" and "swim" are words the verb computer teaches and creatures follow, and Preferences has "Creatures can swim" (on by default). Only version 8.3 of the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower.
+
+### 24 December 2026
+
+#### Hive-Mind Ettins live as a queen and her drones, without their COB
+
+[`890813df`](https://github.com/DotairZee/zeetures/commit/890813df9ca592f8d598cb2ef33cc5c5d9d2cb4b)
+
+Read from the breed's own genes (genome and COB by Cuff Droppin, male sprites
+by Christian Herwitz, packaged by Carolyn Horn; extra lobes from the Canny
+Norns by Lis Morris and Chris Double): females are queens from adolescence;
+drones keep near the nearest queen, bring her food, guard her, feel her hunger,
+desire, and anger by scent, drive others off while she is angry, and are glad
+when her need eases. What one learns, those within reach of its scent learn. Two
+achievements. The breed is not included.
+
+#### "Fly" and "swim" are words, and "Creatures can swim" is a preference
+
+[`b8d17f9f`](https://github.com/DotairZee/zeetures/commit/b8d17f9f1429dcc0577955d6bf5a2768bca06ba7)
+
+The word list's two blank verbs (14 and 15) are now "fly" and "swim", in the
+game's languages, Nornish, and the draft translations; old worlds' lists are
+filled in their own language. The verb computer teaches each, with a picture of
+its own, only while its option is on. Creatures hear, learn, and say them. Told
+to fly, one that can sets off, to the thing named or a perch near by; told to
+swim, they walk to the nearest water and in. Two achievements.
+
+File &gt; Preferences &gt; World &gt; "Creatures can swim", on by default, sits above
+"Creatures can fly". Off, creatures sink and walk along the bottom as in
+Creatures 2, except breeds born to the water.
+
+#### Flight: weather changes it, and slow fliers stay upright
+
+[`9caaccdc`](https://github.com/DotairZee/zeetures/commit/9caaccdcacf401a92d850a164c40ecccdf1f2776)
+
+Weather never grounds a flier, but it makes flying harder or easier, by means
+of flight: storms tire and slow, wind helps or hinders, wet wings are heavy and
+are shaken out before setting off, cold makes flights short, warm air lifts
+wings on the body, fog keeps them low, and lightning looks for whoever is high
+up. They learn from it (saved with them), make for cover as a storm gathers,
+and like to be up after rain. Five achievements.
+
+With no wings, or with wings for arms, they now go upright while slow and level
+once up to speed: the wingless drift along with their legs moving in turn, and
+those with wings for arms lean into big, slow strokes.
+
+#### Borg Norns: only version 8.3, and living ones are brought up to it
+
+[`260e9d62`](https://github.com/DotairZee/zeetures/commit/260e9d6204437f8815b222738df03bb4a304cc78)
+
+Earlier versions no longer install: a notice says which version the package
+holds and links to the latest. One already installed is switched off (no eggs
+of it in the Hatchery, "Disabled" on the Breeds page), with the same notice
+once at start. Installing 8.3 takes the old version's slot, and in each world,
+as it is opened, the living Borgs of the earlier version are drawn with the new
+pictures; those whose old genes lacked the collective's are given them. Nobody
+is lost or renamed.
+
+### 23 December 2026
+
+#### Breeds page: the Borg Norns' childhood limbs are gray there too
+
+[`ba122152`](https://github.com/DotairZee/zeetures/commit/ba122152e72d245db510a4f91fd464cd841ae2e6)
+
+A grown-up Borg norn's arms, legs, and tail kept from childhood are drawn in machine gray in the breed's picture, as they are in the world.
+
+#### Borg Norns: joints, sizes, and limbs put right
+
+[`d049647f`](https://github.com/DotairZee/zeetures/commit/d049647f7b85a2952b38d197e7f1e906419a426e)
+
+The Borg Norns pack (Uncovered Projects; sprites by Kate Skinner, body data by Timothy Judge) came with two sets of body data that disagree and none for some ages, a few pictures under the wrong names, and no grown-up limbs for the females. Their limbs hung away from their bodies, and the young had heads and thighs far too big, as the fitting of young proportions was misled by the empty space round the pictures.
+
+Each picture is now lined up with the one it was drawn over (the males' with the Emerald norn, the females' with the Pixie norn, both read from the player's own game) and takes its joints from there. The young are the size of their models at every age, the misnamed pictures are left out, and limbs kept from childhood are machine gray on a grown-up. It is worked out as they are drawn, for both releases of the pack and for copies already imported, and nothing of the pack's is shipped (creatures/BorgNorns.h). The Breeds page draws them the same way.
+
+#### Toolbar: buttons light up for what is on
+
+[`d5772d0b`](https://github.com/DotairZee/zeetures/commit/d5772d0b6d6160ce3c8dfb329d5c2c57266f8d9b)
+
+A kit's button is lit while the kit is open (minimized too), and Follow, Halo, and Eye View while they are on, in the blue the hand's buttons already used. Whichever of Play and Pause the world is on is lit as well, and the other is no longer grayed out.
+
+#### Baby's Milk always stands in the soil
+
+[`5fde1baa`](https://github.com/DotairZee/zeetures/commit/5fde1baae8d55534b8f098bb619a6d7064cc84b2)
+
+The milk vendor is meant to stand 3 px into the ground, but only did so where the injector puts it, or when the hand let go of it at floor level. Let go a little above, it fell onto the floor line and stayed there, its feet showing over the soil. It now settles in wherever it comes to rest, and one already standing too high in a saved world goes down when the world is opened.
+
+#### Version 0.94.0
+
+[`acb8ba86`](https://github.com/DotairZee/zeetures/commit/acb8ba866a01e521804500bf21d5fa11d543a376)
+
+Inherited colors, Lop Ear and El Dorado Norns, and fixes for Kai babies, ettins, the waterwheel, and the Observation Kit.
+
+## Version 0.94.0
+
+Babies inherit their parents' colour genes: until now every baby born in a world was given colours at random. Lop Ear Norns (Alex of Norns of the Round Table, after Wafuru's image) and El Dorado Norns (Quetzal) join the breeds fetched for you, and norn breeds are kept in norn slots. Kai babies go to milk when hungry, and their mothers stay near. Ettins are no longer distorted by a norn breed filed with them, things no longer get stuck at the top of the waterwheel, and the Observation Kit no longer grows ever wider (all found by Bunni). The bog lifts out creatures who fall in again.
+
+### 23 December 2026
+
+#### Observation Kit: columns come back down in width
+
+[`e8402728`](https://github.com/DotairZee/zeetures/commit/e84027288d801532847077c903d835ec0107f521)
+
+A column kept the widest text it had ever shown, so the kit only grew wider as ailments came and went (Bunni's report). It now returns to the widest text of the last 20 to 40 seconds, still without jumping about.
+
+#### Waterwheel: things no longer get stuck behind the boulders at its top
+
+[`38978c78`](https://github.com/DotairZee/zeetures/commit/38978c7806906e36a36805bf44848c4a4c88465a)
+
+The stream set objects down behind the boulders and railing, where the hand cannot reach them (Bunni's report). They now slide along the ledge into the open, including any already stuck there. Also: the memorial stone's window shared a number with the bog's rescuer and removed it, so creatures that fell in the bog were not lifted out; each now has its own.
+
+#### Breeds: Lop Ear and El Dorado Norns, and norns kept in norn slots
+
+[`31fc8f20`](https://github.com/DotairZee/zeetures/commit/31fc8f208559edb199b7f1f7e06ad22785d6cab2)
+
+Two more community breeds are fetched from the Eem Foo archive on the player's machine: Lop Ear Norns (by Alex of Norns of the Round Table, after Wafuru's image) and El Dorado Norns (by Quetzal). A norn breed found in the ettin or grendel slots is moved to a norn slot when Zeetures starts. The Breeder's Kit says that Kai babies live on milk.
+
+#### Kai Norns: hungry babies seek milk, and mothers stay near
+
+[`0da62fe4`](https://github.com/DotairZee/zeetures/commit/0da62fe4a465322107d2bcc183914999e5963aa2)
+
+A Kai baby cannot digest solid food, but ate it, and the undigested starch hid their hunger until they were a child, so they seldom sought milk (Bunni's report). They now go for milk only, follow their mother by scent when they cannot see her, and eat solid food only when no milk is to be had. A mother keeps close to her baby while her Oxytocin lasts, closer the hungrier the baby is. The Baby's Milk vendor gives a hungry Kai baby beside it a bottle by itself.
+
+#### Heredity: babies inherit their parents' color genes
+
+[`7c93c73a`](https://github.com/DotairZee/zeetures/commit/7c93c73a034cb67ff5381c7a432e492e329be443)
+
+What a baby inherited was kept under its genome's name, and looked for under the new name it is given as it hatches. So every baby bred in a world got color genes at random, as if it had no parents: two piebald parents' baby could carry xanthic and not piebald (Bunni's report). The same went for flight genes, the Cryolab's traits, and a Kai mother's Oxytocin. All are now handed to the baby's own name. Creatures already hatched keep the genes they have.
+
+#### Ettins: a norn breed filed with the ettins no longer distorts them
+
+[`4b009c35`](https://github.com/DotairZee/zeetures/commit/4b009c35d0cecfbbe46808e7cb7ba5690f761a2d)
+
+A breed's young pictures are enlarged by comparing them with a breed that has several ages. For ettins, any breed in their set could be that measure, so a norn breed whose authors filed it there (El Dorado Norns) made the game's own ettins grow big blurred bodies and mismatched parts. Ettins are now always measured by the grendels' growth (Bunni's report).
+
+#### Version 0.93.1
+
+[`1fc8ccfd`](https://github.com/DotairZee/zeetures/commit/1fc8ccfdb4afea1d47aba6f07dd9053c59a33ab2)
+
+Updates are offered once the file for the player's system is there.
+
+## Version 0.93.1
+
+A new version is offered only once its download for your computer is there. Before, a release still missing it told installed copies that they could not update themselves.
+
+### 23 December 2026
+
+#### Updates: a version is offered once its file for the player's system is there
+
+[`7c28a519`](https://github.com/DotairZee/zeetures/commit/7c28a5191de904d5eb241524619f73971b75e87b)
+
+When a release had no file for the player's system (its build unfinished or
+failed), an installed copy was told that it could not update itself, and the
+download page still had the old installer (a player on Windows, 2026-12-23).
+Now a check by itself says nothing until the file is listed, and one the
+player asks for says that the version is on its way, with Look Again. The
+"Install updates automatically" box in the update window is no longer greyed
+when an installed copy is up to date. Help says so.
+
+## Version 0.93.0
+
+Creatures can fly, if you want them to: a gene their young inherit, without wings, with wings on the body, or with wings for arms (the badges' silhouettes after the Winged Emerald by Alien and the Duck Norns by Tafgana with Alien and Rhanee). Creatures are tinted by the colour genes they inherit, with a tick box to turn it off. And Borg Norns (Matthew Holmes, Kate Skinner, Timothy Judge, Bill Murray and Jeff Croops), if you import them, live by their genes with no COB: linked minds, assimilation, shields, mending and beaming. The Cryolab gains a Shield recipe, and Assimilation by a blow.
+
+### 23 December 2026
+
+#### Windows build: no variables called near or far
+
+[`42c13a83`](https://github.com/DotairZee/zeetures/commit/42c13a8309e25eed244401bc4ccad66c97ef7e18)
+
+The Windows headers define both words away, so the flight director aid that
+lists landing places did not compile there. Renamed, with two includes the
+tests relied on others for. No change in play.
+
+#### Windows and Mac builds: compare the hunted creature plainly
+
+[`f31dc106`](https://github.com/DotairZee/zeetures/commit/f31dc10656000b94e572f49948f20d46e772cdf9)
+
+Collective.cpp compared an AgentRef with a pointer, which GCC accepts and
+the Microsoft and Apple compilers find ambiguous. No change in play.
+
+#### Version 0.93.0
+
+[`a28be291`](https://github.com/DotairZee/zeetures/commit/a28be291256cb787f688acbce40059b52899434b)
+
+Flight, tints by the colour genes, and Borg Norns without a COB.
+
+#### Merge flight: a heritable gene, three ways of flying, off by default
+
+[`ae1ebe7b`](https://github.com/DotairZee/zeetures/commit/ae1ebe7b5086ea4419ffd4acd1062e164876c849)
+
+Brings in the flight branch, and keeps the collective's beams out of the air:
+nobody beams while flying, or to somebody who is.
+
+The README and the tips of the day tell of flight, with credit for the badge
+silhouettes: the Winged Emerald by Alien, and the Duck Norns by Tafgana with
+Alien and Rhanee.
+
+#### Borg Norns live by their genes, with no COB; tints can be turned off
+
+[`0929d7ac`](https://github.com/DotairZee/zeetures/commit/0929d7ac5e1e8dbfa92bd5895baac08299402463)
+
+A creature whose own genes make the collective's ID (chemical 81) and
+nanoprobes (83) is one of the collective, however it came: hatched, imported,
+bred, or turned. No Borg file ships or is fetched: the breed (genetics Matthew
+Holmes, sprites Kate Skinner, body data Timothy Judge; COBs Bill Murray and
+Jeff Croops) is the player's own to import, and the rules are our own, read
+from the genes (creatures/Collective.h).
+
+- One hive the world wide: what one learns, all learn. They do not hurt each
+  other, and are seldom lonely.
+- A blow from one assimilates: a part every few minutes, then the genes. The
+  collective's chemistry is grafted into the victim's genome and set working
+  in the living body, so its young may be born to it. Undone in the Cryolab,
+  every gene goes back, and it cannot be taken again. Norns by default;
+  grendels and ettins by Preferences &gt; World, once a world has met them.
+- Each blow from one attacker hurts any of them half as much as the last;
+  forgotten after a game day. One attacker in five is turned for it.
+- They mend themselves, go after somebody now and then, and beam to them.
+- The link is lost to lightning, or seldom by itself: hurt and lonely until
+  another stands close; after a game day, their own person.
+- Their genes turn their own ID and chemical 67 into pain without end, and
+  give most chemicals half-lives that never end; their COB dosed that away.
+  Here 67 does not build up in them, and pain, fear, and loneliness pass.
+
+The Cryolab's Assimilation can spread by a blow, and a new recipe, Shield,
+gives any creature the collective's way with an attacker. Four secret
+achievements. The Health Kit names the linked, the cut off, the free, and
+those who carry only some of the genes. The pack's own assimilation,
+controller, and removal COBs are left out of the Agent Injector.
+
+For old add-ons: C1 and C2 scripts that name a variable where a command
+should be ("velx -2") are read as a forgotten SETV instead of being refused
+(the Borg Probe), DDE: PUTB is accepted, and DEAD asked of something that is
+not a creature answers 0.
+
+Tests for the genes, the graft and its undoing, the rule's words, and the
+forgotten SETV; tried live with both packs, over a save and a reload.
+
+Tints: File &gt; Preferences &gt; Creatures has "Creatures are tinted by their colour
+genes", on by default. Unticked, every creature is drawn in their breed's own
+colours; the genes are inherited all the same, and the Health Kit's Body tab
+still says what they would show, with a note that tints are off. The help's
+account of tints no longer says what the original game drew. The tint
+achievements wait while tints are off.
+
+#### Flight: fixes from a long run with a hundred fliers
+
+[`d74e40e6`](https://github.com/DotairZee/zeetures/commit/d74e40e6479cc81927a812e4c4e069055274815f)
+
+A crowded world (101 creatures) run with everyone able to fly, beside the
+same world with nobody able to, turned up these:
+
+- Coming down from high over its floor (asleep, worn out, or in a storm), a
+  flier could give up after 26 ticks and drop the rest of the way, and be
+  hurt. Its height to go was worked out before its new landing was chosen, so
+  for one tick it was measured to the old one, and it never seemed to get
+  nearer after that.
+- A flier in the seabed airlock when it filled hung in the "air" of a room now
+  full of water, trying to come down over and over until it tired. It now
+  swims as soon as the water is round it.
+- A flier coming down with no way to its landing no longer tries the same way
+  down again and again: it lets go.
+- About one flight in six ended with the flier dropping off to sleep on the
+  wing. A very sleepy creature now lands first, and is less inclined to fly
+  for fun when sleepy, as it already was when tired.
+
+Developer aids: OPENC2E_FLIGHT_CENSUS=N prints, every N ticks, the processor
+time a tick, the fliers (how many, in the air, how long, how skilled), and the
+mean of every drive; the director's "flight all STYLE|mixed \[SKILL\]" makes
+everyone a flier. A test covers sleep on the wing.
+
+#### Flight badges: silhouettes of norns in flight, on the nests
+
+[`9b714ab0`](https://github.com/DotairZee/zeetures/commit/9b714ab05e824b795914218dfebe58f8c6298048)
+
+The badges that show how a breed or creature flies are now three pictures
+the owner chose, the same three everywhere: a norn in cream flying level
+on red (wingless), hanging from its wings on blue (wings on the body), and
+level with its wings swept down on green (wings for arms). They replace the
+stand-in figures drawn from lines.
+
+- On the Hatchery's shelf the badge is smaller (18 pixels, was 22) and sits
+  on the front of the nest, clear of the egg.
+- The same pictures are on the egg's card, in the flight list, and in the
+  Health Kit. Each is reduced once for every size it is shown at, in the
+  screen's own pixels, so it stays sharp.
+- Help says the nests wear the badge.
+
+The wings in the pictures are those of the Winged Emerald by Alien and of
+the Duck Norns by Tafgana with Alien and Rhanee.
+
+#### Creatures tinted by their pigment genes; the Body tab says how
+
+[`e4688d9e`](https://github.com/DotairZee/zeetures/commit/e4688d9e7319d784b688ba5096c7f42561d9955a)
+
+Creatures 2 creatures carry pigment genes (red, green, and blue) and
+pigment bleed genes, always inherited, crossed, and mutated, but nothing
+drew them: the engine tinted only Creatures 3's. Now they show
+(creatures/Pigment.h). The tint is measured from the amounts the game's
+own norns, grendels, and ettins carry, so creatures with the stock genes
+look just as before, and what shows is what a creature inherited that is
+different; a breed pack's genome left at neutral has none. The shift is
+greatest in the middle tones, so shading and whites stay
+(ImageUtils::Pigment).
+
+- Health Kit, Body: a Tint line under Colour, with a fur colour before and
+  after, the parents' tints, and the genes' amounts in the tooltip.
+- Creature's View: the eye takes the same tint as the head in the world.
+- Achievements: A Shade of Their Own, Where Did That Come From?
+- Help: "Their colours", the Health Kit's Body tab, and a tip.
+
+### 22 December 2026
+
+#### Flight grows with age, as swimming does: babies flutter, and each life stage flies higher and longer
+
+[`481330a4`](https://github.com/DotairZee/zeetures/commit/481330a45d9102ecdb7b090c9195d1af61e6add9)
+
+- Babies are no longer grounded. With two copies of the gene they flutter: a
+  low hop and a little way along (with one copy they cannot leave the ground).
+- How high they can climb and how long they stay up rise with each life stage
+  until they are adults, and fall again when they are old and senile, who keep
+  their skill. Pace by life stage and faster learning when young are the ones
+  swimming uses.
+- How high they can climb grows with practice too, as a swimmer's reach does.
+- Babies and beginners practise where they are, a little way along their own
+  floor, for its own sake; flying for fun is a little more tempting.
+- The Health Kit says how they are getting on: they flutter, flap about, fly,
+  or fly strongly. Help explains it.
+
+#### Add flight: a heritable gene, three ways of flying, and creatures who choose when to fly
+
+[`0ef871b3`](https://github.com/DotairZee/zeetures/commit/0ef871b3abd87d56d90ef67e8790423b95a662e2)
+
+Creatures can fly when the player says so. Off until File &gt; Preferences &gt;
+World &gt; "Creatures can fly" is ticked; nobody has it by chance.
+
+- Three ways of flying, body poses only (no wing pictures are made or moved
+  apart from a breed's own, so creatures without wings can fly): wingless
+  (rise and hover upright, then level, arms ahead), wings on the body (hung
+  from the wings, climbing and gliding), and wings for arms (beating them,
+  one quick pose between the ends of a stroke).
+- The gene (Flight.h): two copies, one from each parent. One makes a weak
+  flier, two a strong one. Each copy remembers the look that goes with it, and
+  a baby's genome is given the look of the copy that shows, so young fly the
+  way they look. A flier carrying two kinds shows one and can pass on either.
+- Chosen from the same list everywhere: one creature in the Health Kit, or a
+  whole breed in the Hatchery (its egg's card or the Breeds page), which asks
+  whether to include those already living. A breed's eggs wear a badge.
+- Flying (Flying.cpp, FlightPhysics.h): take-off, a route through open
+  doorways, landing, tiredness, practice, learning by watching, wind, and
+  storms. Fliers can carry things: with wings on the body they fly slower,
+  and with wings for arms, which leaves one wing to fly with, slower still.
+- The mind weighs flying against walking at each choice: it flies for what it
+  cannot reach on foot, heights, long ways round, fun, and getting away, and
+  walks what is near. Flights are learned in a list of their own and never go
+  into the walking map.
+- Turned off, those in the air land, and one who had flown somewhere goes
+  back to where they set off. Genes, skill, and flights known are saved.
+- Smooth drawing between poses and ticks, a Flying topic in Help, six
+  achievements, a "flight" director cue, OPENC2E_WATCH_FLIGHT, and tests.
+
+#### Version 0.92.0
+
+[`69a29bfa`](https://github.com/DotairZee/zeetures/commit/69a29bfa149cc1b8a1dd72edab92b2b9ed7a070a)
+
+Doors and airlocks to lock and lifts, vehicles, and teleporters to disable
+with a right-click, "sleepy?" and its answers, weather in photos, sleep under
+water for creatures that breathe it, the Volcano Garden with or without the
+Flood Volcano, and a move of Zeetures' folder that leaves other games'
+folders alone. About 397 hours of work.
+
+## Version 0.92.0
+
+Right-click to lock doors and airlocks, or to disable lifts, vehicles and teleporters; ask creatures how they feel ("sleepy?"); weather in photos; frog norns and grown MerNorns sleep under water, all from Caitlin's notes; and the Volcano Garden added beside the Flood Volcano or alone, with the right hatches, vents, bushes and lake, and removed cleanly. Moving Zeetures' folder on Windows no longer takes other games' folders out of My Games (found by Bunni).
+
+### 22 December 2026
+
+#### Moving Zeetures' folder leaves other games' folders alone
+
+[`609d9ffa`](https://github.com/DotairZee/zeetures/commit/609d9ffac76bbdeacc6b0d4c50827d9fad11a969)
+
+On Windows the usual place, Documents\My Games, is where many games keep
+their saves. Choosing another folder in Preferences, or anywhere but the
+usual place at the first start, copied everything in it and then removed the
+originals, other games' among them (0.90.0 and 0.91.0; reported by Plague
+Bunni). Only Zeetures' own things are now counted, copied, and removed:
+the Creatures 2 and Creatures 1 folders and the files it keeps beside them.
+A list of old copies those versions left for the next start is held to the
+same rule. World backups in a folder the player chose stay there when
+another is chosen, as nothing tells them from the folder's other files.
+
+#### Lock doors, disable vehicles; "sleepy?"; weather in photos
+
+[`06dc5679`](https://github.com/DotairZee/zeetures/commit/06dc5679d867829d0ec575a8e5571c35c6850212)
+
+From Caitlin's suggestions.
+
+- Right-click a door, lift, boat, the submarine, the flying fox, the cable
+  car, or a teleporter for a menu with one choice: lock or unlock a door,
+  disable or enable the others (ObjectLocks, LockMenu). A locked thing takes
+  no press from the hand, a creature, or another object, and a disabled
+  vehicle's callers do nothing. An open door is shut first; the two doors of
+  an airlock lock together (the submarine's dock, the west sea's airlock,
+  and the Flood Volcano's two). A trip under way is finished. Kept with the
+  world. Nothing marks what is locked. Achievement: Under Lock and Key.
+- Type a feeling with a question mark ("sleepy?") and the creatures that
+  hear it say how much they feel it: no, yes, or with very, really,
+  seriously, intensely, or extremely. Achievement: How Do You Feel?
+- Photos show the weather; a Weather box in the Owner's Kit, ticked as it
+  comes, turns it off. The boxes are in two rows.
+- Help: Locking doors, and turning lifts off; asking how they feel; photos.
+
+#### Sleep in water: creatures that breathe it sleep on
+
+[`16255c96`](https://github.com/DotairZee/zeetures/commit/16255c96839b12aa0fbecb689995ab9e93fa6f8f)
+
+Frog norns and MerNorns dropped off under water, asleep by choice or from
+sleepiness, and the mind woke them within a few ticks as if they were
+drowning. A creature that breathes water now sleeps its sleep out there
+(301 ticks in the test, from 4 to 6). One that breathes air is still woken
+at once, baby MerNorns among them: the pack's genome gives them the water
+only from youth. Reported by Caitlin.
+
+### 21 December 2026
+
+#### Volcano Garden: hatches, vents, bushes, the whole lake, and a clean removal
+
+[`c96b37d8`](https://github.com/DotairZee/zeetures/commit/c96b37d85586156a9f22fa12234861fb640cf56a)
+
+For players who add the 1999 COB "Volcano Garden" (pictures Christian
+Herwitz, scripts Jay Dino) themselves; it is not in the Agent Injector's
+lists. A watcher (volcano-garden.cos) follows whether it and the Flood
+Volcano are there, in whichever order they came or went:
+- With the flood, the hatches keep their airlocks; the garden alone has
+  regular hatches. Its timer no longer takes away the southwest hatch, the
+  lava's bubbles, the steam and the flame (script-patches.txt).
+- The two vents standing in its lake are hidden while it is there.
+- The volcano's bushes stand in front of its picture.
+- With the flood, all of its lake is under the water (zvgw, a second piece
+  of the flood's water, read from the player's own copy of the picture).
+  The flood alone looks as it did.
+- Removing it takes its lake and its room changes too, also in worlds it
+  was removed from before. New CAOS command RMOG puts a room back as the
+  world file and the additions have it.
+
+Also fixed:
+- ESCN did not see the world file's scenery.
+- A flooded world saved with an airlock changed over came back with its
+  hatches shut and their doorways open.
+
+### 19 December 2026
+
+#### Version 0.91.0
+
+[`e5db3578`](https://github.com/DotairZee/zeetures/commit/e5db357897a3540d123337c203eba2a98f252c69)
+
+Nursing for every kind with the Rich milk gene and per-kind Preferences
+boxes (Kai Norns always nurse), each kind's own voice (a from-scratch
+ettin tongue, and grendel and ettin cries for sounds they borrowed from
+norns), suckling sounds, and young MerNorns' legs drawn at their size.
+About 394 hours of work.
+
+## Version 0.91.0
+
+Nursing and voices: mothers nurse their babies and fathers nurse orphans, with a Rich milk gene and a Preferences box for each kind (Kai Norns, after Lis Morris and Wafuru, always nurse, their mothers broody from hatching); ettins speak a new tongue of their own, and grendels and ettins have their own cries for what they borrowed from norns, all made from scratch; suckling sounds for each kind; and young MerNorns' legs no longer drawn too big.
+
+### 19 December 2026
+
+#### MerNorns: the legs fit's comment cites the report, not a quote
+
+[`18d3088c`](https://github.com/DotairZee/zeetures/commit/18d3088c616620fcc1fb2a3928b8b11bb66f3cba)
+
+#### MerNorns: baby and child legs no longer sized against the tail
+
+[`95c30ced`](https://github.com/DotairZee/zeetures/commit/95c30ced8c706fc9c8b1a53e0350b862649e463e)
+
+The young-proportions fit (proportionFit) scales each part of a breed's
+young set so it shrinks toward the breed's own adult set as C2's H norn
+does. A MerNorn's grown-up "legs" (stage 3, slot m) are the fish's tail,
+about twice the size of H's adult legs, so its baby and child legs
+(drawn the same size as H's) were scaled up by the clamp's 1.4, thighs,
+shins and feet: far too big beside an H norn (owner's report, a baby by
+the incubator). Adolescents, drawn from the child pictures, had them too.
+
+Now a set whose shins draw the tail (tailInLegs, the same rule
+skeletonInit uses, now a shared function; legSetIsTail reads it from the
+pictures) is not used for the legs: they are measured against the
+breed's oldest young legs above the one shown (a baby against its
+child's), or else left as drawn (a child, an adolescent). Head, body,
+arms and tail parts are fitted as before. Any breed or crossbreed with
+the tail is covered. The PROPORTIONS line says when its legs are a tail.
+
+Checked on ZH-FAM with the pack's pictures in a test home: MerNorns of
+both sexes at stages 0-6 beside H norns, on land and in the sea, at 100%
+and 75% zoom. Legs 1.40 -&gt; 1.00 at stages 0-2; youth to senile (land
+legs, the tail) unchanged.
+
+#### Each kind's own voice: the ettin tongue and grendel and ettin cries
+
+[`a45c46e0`](https://github.com/DotairZee/zeetures/commit/a45c46e078a1e8b4375f4dc362c55b8cfe964da3)
+
+KindSounds (creatures/KindSounds.h) puts the sounds in art/sprites to use,
+each falling back to the game's sound when ours is missing:
+
+- Ettins speak a tongue of their own: a 32-entry voice table built in
+  code (VoiceData gains a constructor from a table), with the bubble
+  spelling each syllable in full (VoiceEntry::shown). A Preferences box,
+  "Ettins keep their classic voice" (per world, off by default), keeps
+  the game's ettin.vce voice and re-voices living ettins at once.
+- SNDE and SNDC swap the sounds world scripts ask for, by the target's
+  kind and the event of its own running script: ettins' borrowed ow!,
+  flinch, snee, gig and kis1/kis2 become eow, eflc, esne, egl and eks;
+  grendels' laugh when hurt becomes a yelp (gyl), their shiver for a
+  sneeze or cough becomes gsne or gcof, their kisses gks1/gks2. Norns
+  keep every sound; tckl, spnk and punc are not touched.
+- The "no" yelps and the nursing suckle use each kind's own (nsuk,
+  gsuk, esuk).
+- Achievements: Tinker's Tongue (hear an ettin speak its tongue) and
+  Bless You! (hear a norn, a grendel and an ettin sneeze).
+- Help: the ettin tongue, each kind's cries, and the new Preferences box.
+- Director cue "event WHO N \[FOCUS\]" queues a creature's script for an
+  event, and OPENC2E_WATCH_KIND_SOUNDS logs each substitution.
+- Unit tests for the table voice and the fallbacks.
+
+#### Creature voices: ship each kind's own sounds
+
+[`d8fca6d7`](https://github.com/DotairZee/zeetures/commit/d8fca6d750fded679c0f7d0207b93a7cf6ebe676)
+
+The 42 sounds art/creature_voice.py makes, generated and committed into
+art/sprites (installed as zeetures-art): the ettin tongue's 21 syllables,
+the ettins' own cries (pain, flinch, sneeze, giggle, kiss, suckle, snore),
+the grendels' (pain, sneeze, cough, kiss, suckle) and the norns' suckle.
+All are synthesized from scratch; no game audio is read or used.
+
+The suckles are redone as the owner asked ("more like sucking"): a
+one-second loopable cycle of two damp rising draws, each ending in a wet
+click, and a low gulp; norns lightest, grendels deeper and slurpier,
+ettins dry lapping clicks. The owner picked variant A of each from the
+audition; they are seeded with their audition names, so the shipped
+files are the ones heard. Running the script with no names renders
+exactly the 42 shipped files.
+
+#### Creature voices: a from-scratch synthesizer for an audition set
+
+[`15539088`](https://github.com/DotairZee/zeetures/commit/1553908863b62ae18ae61c3c05486747ffe4e775)
+
+art/creature_voice.py makes 42 sounds by synthesis alone (numpy): a
+glottal-pulse voice with jitter, fry and breath through parallel moving
+formant filters, plus synthesized stops, tongue clicks, fricatives, lip
+smacks and wet sucks, low-passed and leveled per kind. No game audio is
+read; the game's sounds were only measured to match their character.
+
+- an ettin tongue of 21 syllables for the 28 voice slots (tokk, klok,
+  hurr, oktk ...), spelt as they sound for the speech bubble;
+- the cries ettins borrow from norns now: pain (eow1-3), flinch (eflc),
+  sneeze (esne), giggles (egl1-3), kisses (eks1, eks2), and a snore
+  (esnr);
+- the grendels' gaps: pain (gyl1-3, they laugh when hurt now), sneeze
+  (gsne) and cough (gcof) (both their shiver now), kisses (gks1, gks2);
+- nursing sounds for all three kinds (nsuk, gsuk, esuk).
+
+--previews also writes the listening files (speech samples timed as the
+engine voices speech, emotions, suckling, norn and grendel gaps). Not
+wired into the game yet: the owner picks first.
+
+#### Nursing: a Preferences box for each kind, off by default
+
+[`8e4bad75`](https://github.com/DotairZee/zeetures/commit/8e4bad75cac18f8fadf82950855a0371c3daceff)
+
+The owner asked for boxes like Fertile's: Preferences, Creatures in this
+world, "Nursing: Norns Grendels Ettins" (geats follow norns), kept as the
+world's nursing-norn, nursing-grendel and nursing-ettin settings, and all
+unticked unless set to "1" ("have nursing checked off by default for all
+species"). Babies whose genome digests Milk (Kai-type) are always nursed,
+whatever the boxes say. The single "Mothers and fathers nurse their
+babies" box is gone (never released). Help text updated.
+252 tests pass.
+
+#### Nursing: ettin babies suckle with "lap1"
+
+[`510bce3c`](https://github.com/DotairZee/zeetures/commit/510bce3caefd6f56c20d177cb1d1a6ca49b0c81f)
+
+The owner's pick from three samples.
+
+#### Nursing: a suckling sound for each kind
+
+[`e97679dd`](https://github.com/DotairZee/zeetures/commit/e97679ddc9c2c8c32cc46af751c3b5e0d6116620)
+
+The owner chose from looped samples: norns (and geats) keep the soft lip
+smack "kis1"; grendels suckle with "gslp". Ettins have only a few sounds
+of their own in C2 (ecof, edie, elaf, eshv) and none for this, so for
+now they use the lip smack at 0.8 pitch, pending the owner's pick.
+252 tests pass.
+
+#### Nursing: a Preferences switch and a suckling sound
+
+[`f578360d`](https://github.com/DotairZee/zeetures/commit/f578360d777d71a1d392aae23da10c42dcbd84d2)
+
+"Mothers and fathers nurse their babies" (Preferences, Creatures in this
+world; on by default, kept as the world's "nursing" setting). Unticked,
+only babies whose genome digests Milk (Kai-type) are still nursed, as
+their genes call for; other babies live on solid food and the Baby's
+Milk vendor. A nursing baby now plays a soft lip smack (stock "kis1")
+when a session starts and each second they suckle, in place of "drnk"
+at the start of a feed. Help text updated.
+
+Tested on ZH-FAM, Full copy: unticked, a stock baby beside their mother
+had no nurser while a Kai baby still nursed; ticked, both nursed.
+252 tests pass.
+
+#### Add nursing and the Rich milk gene
+
+[`d0cdbd75`](https://github.com/DotairZee/zeetures/commit/d0cdbd75638b462ef2dd2af376b8e500868d2a31)
+
+Mothers nurse their own babies from hatching to Child, and fathers wet-nurse
+babies of their own genus whose mother is not around (dead, gone, frozen, or
+none on record). Milk reaches a baby only while it nurses in contact with a
+nurser, and it comes out of the nurser's body: each sip takes Glucose 50, fat
+20, and protein 15 from them. A Kai-type baby (genome digests Milk 194) gets
+real Milk only from a Kai-type nurser and comfort from anyone else; other
+babies get Baby's Milk's ready nourishment from any nurser.
+
+- Rich milk: a new PARTIAL heredity locus (group "care", founder 0.15 a copy,
+  mutation 0.00025) that sets a nurser's store and refill rate (1 sip at
+  0.3/min, 2 at 0.6/min, 3 at 1.2/min). Kai-type founders always get two
+  copies, including Hatchery eggs and older saves' creatures. Shown in the
+  Health Kit Body tab and in kits' gene lists.
+- Kai mothers' Oxytocin: laying (stimulus 29) no longer gives Oxytocin 198 to
+  any genome; a mother whose genome makes a drive chemical from it gets the
+  laying amount when their baby hatches, and nurses while it lasts.
+- The genome's "parent nearby" milk route (sense cell 17 to Maternal
+  Pheromone to Milk) is lit only during a Kai-milk nursing session for babies
+  whose genome has it; stock babies keep proximity comfort.
+- Mind: a hungry baby treats a nurser with milk ready as food and goes to
+  them; nurser and baby stay put while nursing; a wet-nurse father gets a
+  modest pull toward a hungry motherless baby in sight.
+- Body: baby and nurser face each other, the baby's head bobs; "drnk" plays
+  at the start of a feed.
+- Achievements: First Feed, Wet Nurse, Weaned, Land of Milk. Help:
+  "Nursing" under Breeding and eggs. CITATIONS: Kai Norns entry extended.
+- OPENC2E_NO_NURSING turns it all off; OPENC2E_WATCH_NURSING prints doses
+  and mind urges. Director cue "nurse" (describe, store, hatched, with, all).
+- Unit tests: NursingTest (8).
+
+#### Version 0.90.0
+
+[`01b7db33`](https://github.com/DotairZee/zeetures/commit/01b7db336a2461e1596e80c2054dd21fd243ebc0)
+
+## Version 0.90.0
+
+Caitlin and Bunni's batch: a Sound tab with volume sliders, a speed list, ages in days and hours, and family trees with every generation, siblings and mates; grendels and ettins breed; three new colours (axanthic, monochrome in inherited tones, and Starfreckle, rings of light that glow after dark); a Baby's Milk vendor for every baby, after Lis Morris's, and Kai Norn parents who stay near their young; the medicine cabinet, its medicines and the cryo cabinet redrawn, the cabinet moved to the arcade; a choice of where Zeetures keeps its data; and rooms an object changes kept with the world's save.
+
+### 19 December 2026
+
+#### A medicine cabinet or punching bag a player moved stays where they put it
+
+[`3a67f86c`](https://github.com/DotairZee/zeetures/commit/3a67f86c63672653a6ace51134945b8514494051)
+
+With "Make all stationary objects movable", a player may have moved the
+medicine cabinet or the punching bag. Their saved moves still name the old
+places as home, so the cabinet, now made at the arcade, would not have been
+found and put back where the player left it, and Put All Back would have
+sent both to their old places. Such moves now take the new homes; where the
+player left them is unchanged.
+
+#### Baby's Milk goes beside the incubator unless "Into the hand" is ticked
+
+[`5fce4d21`](https://github.com/DotairZee/zeetures/commit/5fce4d21ea73dbea367cfebf540de867b984e2ac)
+
+Zeetures's own objects that the hand can carry always came to the hand, so
+Baby's Milk never went to its place beside the incubator. One whose install
+puts it at a place of its own now goes there, and the player may still tick
+"Into the hand" for it. Set down by the hand, Baby's Milk now rests 3 px into
+the floor, as it stands at its place, instead of on the floor line.
+
+Also: the director's "injectadd NAME" adds with "Into the hand" unticked, and
+the load's message about room changes now names the world's objects.
+
+#### Every object's room changes are kept with the world's save
+
+[`6256afac`](https://github.com/DotairZee/zeetures/commit/6256afac2b365620d12d57fc3ae6e892098ff5e4)
+
+Room changes made during play were kept only for objects added from the
+Agent Injector. Now any object saved with the world keeps the rooms it
+changed, the world's own included (an airlock's doors, a machine that opens
+a way), so after a reload the rooms match the objects, as the Flood Volcano's
+do. Objects the Additions make at each load, and scripts with no object,
+are still left out, since the load makes their changes again. After 90
+seconds of play, a save and a reload, every room, floor and door in the
+Full world matched.
+
+#### Starfreckle's lights no longer show through things in front of the creature
+
+[`c5fae7a4`](https://github.com/DotairZee/zeetures/commit/c5fae7a47a254a6c068451a503dea8fa0b6e07e8)
+
+The glow is drawn after the night's darkness so the night never dims it,
+which also put it over every object and piece of scenery standing in front
+of the creature, such as a bridge post. Now everything drawn after a glowing
+part is noted, and the glow's pixels under any of it are left out, so a post,
+a pillar, another creature or the creature's own nearer limb hides the
+lights as it hides the body. The soft light cast round a surging creature is
+unchanged. OPENC2E_FRECKLE_NO_COVER shows the old drawing, to compare.
+
+#### Move the medicine cabinet to the arcade beside the punching bag
+
+[`5c1bbc83`](https://github.com/DotairZee/zeetures/commit/5c1bbc8348ce0a3d9601e39e56274b1946645dc2)
+
+The punching bag in the stone arcade's west bay moves left to stand just
+right of the twisted pillar, and the medicine cabinet now stands in the
+same bay, close to the foreground pillar on its right, so Baby's Milk has
+the incubator's side to itself. A punching bag that a player has moved
+elsewhere stays where it is. The cabinet can't be carried and is made anew
+at each load, so in every world it moves.
+
+#### Redraw the medicine cabinet, the medicines, and the cryo cabinet
+
+[`8812c031`](https://github.com/DotairZee/zeetures/commit/8812c031eeac408ec52e7c4178b33ee89af9e686)
+
+The medicine cabinet is the chemist's steel cabinet the owner chose, now
+standing flat on the cave floor without its stubby feet. Its shelves and
+its three buttons show the new bottles it gives (cough syrup, fever drops,
+painkiller, in that order), and it keeps its green ready lamp and its lit
+tray while giving. The cabinet is narrower (64 px of its 88 px frame), so
+the button rectangles in Medicine.h move to match the new art.
+
+The medicines are the chemist's bottles redrawn: an amber syrup bottle
+with a black cap and red band, a cobalt dropper with a white collar and
+blue band, and a white tablet tub with a green lid and white cross.
+
+The cryo cabinet is the industrial freezer cabinet on a plain steel
+plinth (no hazard stripes), with every state kept: dark, waking, lit,
+open and shut, frost spreading, and frozen with the creature showing
+through the window. Its doorway is now x 25-76, y 40-160 of the picture,
+so the cabin (CABN) changes from 20 63 72 154 to 25 42 76 154 and the
+engine's doorway clip and body hit box follow. The splice counter moves
+onto the cabinet's larger screen (15 x 10 at 4404, 1394).
+
+The new art is cut from masters drawn with Nano Banana 3 (edits of our
+own earlier masters; the masters stay in the project folder). A new
+art/master_cut.py holds the shared cutting helpers; medicine_cabinet.py,
+medicines.py, and cryo_cabinet.py take --from-masters MASTER_DIR to cut
+the frames again, and otherwise build the shipped sprites from the small
+committed frame sheets (art/medicine_cabinet/zmcl_frames.png,
+art/medicines/zmdb_frames.png, art/cryo_cabinet/zcry_frames.png). The old
+procedural drawing code is in the history (19cc9d90, 54484504).
+
+The director gains a "push WHO F G S" cue beside "eat", for testing
+machines a creature presses.
+
+#### Achievements: put the milk vendor's comment back over Bottle-Fed
+
+[`0312fa67`](https://github.com/DotairZee/zeetures/commit/0312fa6710f3a4fed29882363efebcd107277dff)
+
+#### Baby's Milk: design G beside the incubator, and milk good for every baby
+
+[`14eb3c85`](https://github.com/DotairZee/zeetures/commit/14eb3c8545f2e0d576ca00592cdb90808e02d1bd)
+
+- The vendor is now design G (four small square feet) with bottle Q (round
+  and ribbed: full, half and empty). It stands beside the incubator,
+  between the medicine cabinet and the incubator, with its feet 3 px into
+  the soil, and drops its bottle out of the hatch.
+- A vendor left at the arcade by the morning's build moves to the new spot
+  when the world loads. Vendors and bottles in saved worlds get back what
+  creatures may do with them (a saved world forgets it), and empty bottles
+  left over are taken away.
+- Milk is good for every baby, not just Kai babies. Each of a bottle's five
+  sips eases hunger at once and gives food that needs no digesting (Kai
+  babies still get real Milk). It eases loneliness and fear a little and
+  rewards the baby. It also gives a little of each antibody, never past
+  30: like a mother's first milk, this lowers the chance of catching an
+  illness for a while and fades away. It never makes a baby immune and
+  never cures one.
+- Only babies want milk. The engine reads a food's age test
+  ("doif cage eq 0") from its eating script, and children and grown
+  creatures no longer see that food as something to eat. One made to drink
+  gets only a little punishment, and the bottle stays as it was.
+- The description and help text are updated to match.
+
+After Lis Morris's Baby's Milk vendor (Kai Norns pack, 1999), with
+scripts and pictures of our own.
+
+#### Add the Starfreckle color gene: rings of light that glow after dark
+
+[`98fbbd99`](https://github.com/DotairZee/zeetures/commit/98fbbd99a6910f67ffbd1b88e54eb2a7f41c4730)
+
+A new partly dominant color gene, Starfreckle. It draws small open rings
+of separate one-pixel dots, plus lone dots between them, along set paths:
+from the forehead over the head and down the spine to the tail tip, down
+the outside of each arm to the back of the hand, and down the front of
+each leg to the top of the foot. The left and right limbs share a layout.
+By day the dots are faint pale marks in the creature's pictures. After
+dark a glow layer is added over the night filter, so the night never dims
+it: calm while awake, dim while asleep, and brighter with two copies than
+with one.
+
+A surge of strong feeling brings the dots to full brightness and casts a
+soft light around the creature. The surge follows the stronger of
+adrenaline (chemical 172) and fear (10, counted at 85%), rises within
+half a second and fades back over about four seconds. With two copies, a
+full surge also puts a faint glow around the eyes. That eye glow is one
+separate piece (Starfreckle::eyeGlow, DEFAULT_EYES), so it can be swapped
+for another style or dropped without touching the rest.
+
+The marks show through albino and every other color gene, and count
+toward Every Colour. Founders carry it at 0.008 a copy, with mutation at
+0.00025, as rare as speckled. Older worlds roll it for their creatures
+as founders. New achievement: Lit from Within, a starfreckled creature
+surging after dark. New director cues for tests: "freckle WHO hold F" and
+"freckle eyes N". Unit tests cover inheritance, saves, surge and fade,
+glow strengths and the marks. The monochrome inheritance test now allows
+for a rare mutation.
+
+#### Monochrome colour morph: one natural tone, shaded by region, recessive
+
+[`9b92ed03`](https://github.com/DotairZee/zeetures/commit/9b92ed03971f46feb3eaaddd8c0f98807e65c9f3)
+
+A new recessive colour gene, monochrome (owner, 2026-12-19: look B of the
+mock-ups, "shaded by region"). The whole coat takes one natural pigment
+tone at each pixel's own lightness, so the creature's light and shade stay:
+feet, hands and tail tip at about 0.6 of the tone, shins and tail a little
+dark, thighs and upper arms slightly, and the body lighter toward its lower
+edge (the belly). Eyes, near-black pixels (pupils, mouth, outlines) and
+most pink bare skin on the hands and feet are kept. Same founder and
+mutation odds as the other recessive colours.
+
+The tone comes from three new recessive genes, brown, dilute and red
+(group "tone", half of founders' copies, unseen without the coat), as the
+self colours of cats and rabbits do: black; brown gives chocolate, dilute
+slate, red rust; two of them ash, fawn or cream; all three sandy. Every
+creature passes its tone genes on, so two monochrome parents of one tone
+share its recessive genes and mostly have young of that tone, while a
+parent hiding one can give another.
+
+Monochrome is the base coat, drawn first on the picture as found
+(ImageUtils::Monochrome, cached by imageManager::monochrome with one
+shading for all of a part's frames); albino hides it, and leucistic,
+dusky and melanistic, erythristic, xanthic, axanthic, piebald and the
+jaguar print change it as they change a breed's own colours. The Body
+tab names the tone ("Monochrome (chocolate)") and its tooltip gives the
+tone genes. Worlds saved before it roll the four new genes as founders'.
+New achievement Dyed in the Wool: a monochrome baby hatches; it counts
+toward Every Colour. Tests: MonochromeTest.
+
+#### Achievement Close Beside: a broody parent stays close to their baby
+
+[`f3538b54`](https://github.com/DotairZee/zeetures/commit/f3538b543ed5290ec7b4cf7c511d67638980eaa3)
+
+A new care achievement for breeds whose genome carries a broodiness drive
+(such as Lis Morris's Kai Norns): earned when a parent whose drive bond is
+up has their own baby in sight within 200 px.
+
+#### Baby's Milk: flat-based dome variations and new bottles to choose from
+
+[`9c61b25c`](https://github.com/DotairZee/zeetures/commit/9c61b25c87a4c20450f173376e4ec808dcd995e7)
+
+The owner asked for variations on the milk dome that lie flat on the
+ground instead of sitting on a rounded base, and for the milk bottle to be
+redrawn. agy was out of image quota (429), so at the owner's word these
+were drawn by Nano Banana 3 from our brief, with design C's own master as
+the reference. Original art only; nothing of Lis Morris's or Gameware's.
+
+New frame sheets in art/milk_vendor/: vendors D (stone-and-brass plinth),
+E (straight-sided drum), F (flat-footed cabinet) and G (narrow, 60 x 92
+frames, on small square feet), each with the same 10-frame press as C;
+bottles P (straight, with measuring marks), Q (round, ribbed like the
+dome) and R (slim, with a brass band), each full, half and empty, every
+state drawn by the model. art/milk_vendor.py now takes a vendor letter
+A-G and a bottle letter P-R, and reads the frame width from the sheet.
+
+The shipped vendor (C) and bottle are unchanged; the owner has not chosen
+yet. The masters, prompts and frame cutter are in the project folder's
+previews/kai-milk/masters.
+
+#### Kai Norns care: babies sense family close by, and a broody mother keeps near her young
+
+[`f20f8578`](https://github.com/DotairZee/zeetures/commit/f20f85784fb44fa306ff200d40e584e75d5c71b5)
+
+Lis Morris's Kai Norns (1999) feed their babies through the brain cells
+the genome bridge lights: a baby makes its own milk from seeing a parent
+(sense cell 17) and, for sons, the other sex (cell 19), and a mother's
+broodiness is a drive of the breed's own (drive cell 17) with an
+instinct to approach a creature. Under the mind none of this worked: cell
+17 was lit only while the baby attended to the parent (0-3% of the time
+in a full world), so a Kai baby beside its mother made almost no milk,
+and the broodiness instinct was dormant.
+- The family cells 16-18 are also lit by that relation close by and in
+  sight (the crowdedness sense's reach): for babies and children seeing a
+  parent or sibling, and at any age seeing its own young. Adolescents and
+  up see parents and siblings only as IT, as before, so the game's own
+  "maturing scatter from parents" does not crowd a youth beside its
+  mother.
+- Cell 19 for babies and children: any of its genus and the other sex
+  close by and in sight, or IT of its genus and the other sex (the CAOS
+  guide's meaning); from adolescence it stays the mate cell.
+- A genome drive past the game's 17, fed by a receptor, with an instinct
+  to approach a creature while it is up, becomes a bond: while the drive
+  is up, the creature keeps near its own young (as an imprint does),
+  weighed by the mind as one of its own drives.
+Nothing names a breed: any genome using these cells gets the same.
+Measured in headless copies of Full: a Kai baby beside its mother now
+has Milk 139-213 and Glucose about 210 (before: Milk 0-72, Glucose
+93-172); a broody mother whose baby is 500 px off is within 200 px of it
+41-50% of the time (without the bond: 4-20%). Stock babies beside a
+parent now make Parent Pheromone, which their genes turn into a little
+NFP and Fear Decrease; hunger, glucose and growth unchanged. Kai
+Children make Bile Acid and digest solid food as they should (no change
+needed).
+OPENC2E_NO_KIN_NEAR and OPENC2E_NO_DRIVE_BONDS turn the two parts off for
+comparison. New director cues: hatch (a creature from a genome, with
+parents on record) and chems (chemicals and the family cells).
+
+#### Baby's Milk vendor, after Lis Morris's, with new pictures
+
+[`0b871563`](https://github.com/DotairZee/zeetures/commit/0b87156318ce5d805ce610d31294587d0a8df8f7)
+
+Adds Zeetures's own version of Lis Morris's Baby's Milk vendor (milk.cob,
+1999, from her Kai Norns pack) as the Agent Injector object "Baby's Milk".
+The pictures are new and drawn by Antigravity (design C of three: a
+teat-topped milk dome on a domed base with a side lever, 84x92 with a
+10-frame press, and a 16x24 bottle shown full, half and empty). The scripts
+are our own and play the same way: pressing the vendor animates it, beeps
+and drops a bottle (no more than six about at once; the press is locked so a
+creature pressing again does not restart it). A creature drinks from a
+bottle five times, and an empty bottle vanishes once it lands.
+
+- Each sip gives Hunger Decrease (37) 75. A creature whose genes digest Milk
+  (a Kai norn) also gets Milk (194) 100, as the original does. Any other
+  creature gets what the milk would have become instead: Glucose (70) 60,
+  Fat (74) 20 and Protein (79) 30. Most genomes clear Milk at once (half-life
+  0), and a crossbreed can keep it for good with no reaction to digest it.
+- New C2 CAOS command DIGE creature chemical: 1 if one of the creature's
+  expressed reaction genes for their sex takes the chemical in and their
+  half-lives do not clear it at once (genomeDigests, GenomeDigests.h), with
+  unit tests (DigestsTest).
+- The vendor stands in the westmost arch of the arcade under the incubator
+  (4296,1086), between the twisted pillar and the punch ball.
+- Replaces the original in worlds and built-in lists (replaced-cobs.txt:
+  2 8 53200 and 2 6 53200 to 2 8 480 and 2 6 480); the original stays hidden
+  from the injector. Object names "Milk vendor" and "Bottle of milk".
+- Achievement "Bottle-Fed": a baby drinks from one of its bottles.
+- Help: the Agent Injector's list and the breed packs' note.
+- Director cue "eat WHO F G S" (that creature eats the nearest object of a
+  kind), and "chem WHO N 0" now prints the level.
+- The game's own beep, drnk and drop sounds are used by name; none are
+  shipped. scripts/make_milk_cob.py writes the COB; art/milk_vendor.py cuts
+  the sprites.
+
+#### Room changes made by injected objects are kept in the world's save
+
+[`194a97d6`](https://github.com/DotairZee/zeetures/commit/194a97d661ad8f8de78a3cbbf8971d2cac35a20c)
+
+Changelog: Old objects that reshape the world keep working after a reload.
+When an object added from the Agent Injector changes rooms (Volcano Garden
+turns the volcano into a lake), takes away links between rooms, sets doors
+or takes scripts away, those changes are now saved with the world and put
+back when it loads, before and after the Flood Volcano alike.
+
+A load builds the room map again from the world file and then runs the
+Additions, so only objects were kept: after saveworld and a reload Volcano
+Garden's rooms were back as the world file has them (room 164 at ceiling
+2234 and type 0, where the garden made it 2196 and water), under the
+garden's own pictures.
+
+- MapEdits (new): every change the room-map commands make during play
+  (C2 ROOM, SSFC, DELN, SETV DOOR, DOOR, RTYP, SETV RTYP, the room values
+  TEMP, LITE, RADN, ONTR, INTR, PRES, HSRC, LSRC, RSRC, PSRC, and RMNR and
+  RMND set) is compared before and after, part by part: a room's values
+  (the last one set wins, field by field), its floor line (the last SSFC),
+  and each one-way link from a room (there or not, and its permeability).
+  Only what actually changed counts.
+- Who changed it decides what is kept. A change made by an object added
+  from the Agent Injector (Agent::injectedFrom), or by a COB's install or
+  removal script run from it (CobManager::inject and remove, by hand), is
+  kept. A change by anything else (the world's own objects, the Additions'
+  watchers, such as the Flood Volcano's) drops what was kept for that part,
+  since the load rebuilds it. Nothing is noted while a world loads.
+- Saved as map-room, map-floor and map-door lines in state.txt and put back
+  at load once the Additions and the watchers run at load (the Flood
+  Volcano's 2 1 171) have run. So the Flood Volcano, then the garden, and
+  the garden, then the Flood Volcano, both come back as they were live.
+  A room's temperature and nutrients are not put back this way: the save
+  already keeps every room's own (room-temp and nutrients lines). A room a
+  script made with a new number is made again.
+- Scripts taken away with SCRX by such objects (the garden's timer takes
+  away the volcano flame's, the hatch's and the lava bubbles') are saved as
+  map-scrx lines and taken away again at load once every script is in
+  (after the script patches). A script of that kind installed again during
+  play is forgotten. Scriptorium::delScript now says whether it removed one.
+- Saves without these lines load exactly as before.
+- Developer aids: director cues dumprooms X0,Y0,X1,Y1 (the rooms printed
+  now, as OPENC2E_DUMP_ROOMS does at the first tick) and quit.
+- Tests: MapEditsTest (compaction, who keeps what, the save's lines, a
+  CAOS round trip through save and replay, temperatures left alone, room
+  values set through an object, script removals). The objects tests share
+  Openc2eTestHelper from a header now.
+
+#### Family trees show siblings and mates, and keep their folds
+
+[`31e55d9a`](https://github.com/DotairZee/zeetures/commit/31e55d9a42cf4b3fd9181057160dadc1a84a66ad)
+
+The owner, on the design calls in e16e18de: "Add siblings and mates" and
+"Keep folds open".
+
+The Owner's Kit's family tree now shows, in the creature's own row, its
+brothers and sisters and its mates. Siblings are everyone sharing a parent
+on record with it: full ones (the same parents, or the same sole parent)
+and half ones, with "Brother", "Half-sister (mother's side)" and so on on
+the card, and a blue band along the card's top, the whole width for a full
+sibling and half of it for a half one, on the side of the parent they
+share. Mates are everyone it had young with, from the parent records:
+"Mate (3 children)", or "Gene-lab partner" when every one of their young
+was spliced, with a pink band along the card's foot (the Relationships
+page's mate colour). The bands show at every zoom, so they tell apart in
+the names-only and boxes-only views too. Half siblings on the mother's
+side stand at the far left, then the full ones oldest first, the
+creature, its mates in the order of their first young together, and half
+siblings on the father's side at the far right; more than four siblings of
+a kind go in a block two lines deep. Siblings' lines run from the parents
+they share; each mate's line runs down to their young together, which now
+hang under the middle of the two. A sibling or mate already in the tree
+another way (inbreeding) keeps its one card and gains the role. The line
+above the tree adds "33 siblings (30 half); 7 mates".
+
+Only the selected creature's siblings and mates are shown, not those of
+its ancestors or descendants: aunts, great-uncles and step-grandparents
+across 21 generations would multiply a tree of hundreds of cards. Go on a
+living sibling's or mate's card selects them, and the tree becomes theirs.
+Siblings fold away with the creature's ancestors and mates with its
+descendants (the "+N" counts them, and the button's tooltip says so); they
+get no fold buttons of their own. Family Reunion's hundred relatives now
+counts siblings, as relatives by blood, but not mates; Deep Roots is
+unchanged.
+
+Folded branches are kept for each creature's tree instead of being cleared
+when another creature's tree opens, and in the world's kits.ini
+("TreeFold=6QQD up:7MOQ"), so they are still folded the next time the world
+opens. Creatures no longer on record are left out when it is written.
+
+The sibling and mate finding and the fold text are in a new
+FamilyRelations.{h,cpp}, with 9 unit tests (full and half siblings, clones
+of one parent, the Metamorph Device's later self, mates in order, gene-lab
+partners, parents not on record, folds written and read). Help: the Family
+section describes siblings, mates and kept folds.
+
+Checked on copies of the Home test world, headless on ZH-FAM: Norn 1414
+(6QQD: 462 ancestors, 1 half-sibling), Norn 0057 (9QFR, dead: 33 siblings,
+30 of them half, 7 mates, 1,022 descendants; 1,065 cards laid out in 45
+ms), and Norn 1264 (3IYD: 16 half-siblings, 10 mates) at 100%, 35% and
+15%; a fold on 6QQD's mother kept after opening 3IYD's tree and after a
+restart. Unit tests 202 (201 pass, 1 skipped as before).
+
+#### Let players choose where Zeetures keeps its data
+
+[`ed53fd69`](https://github.com/DotairZee/zeetures/commit/ed53fd692dd07f8bda68c3fa14273deab9ec6b42)
+
+Players can now choose where Zeetures keeps its worlds, genomes, imported
+breeds, preferences, and logs. Preferences has a new Files tab, between Keys
+and Updates. It shows the data folder with Change... and Open folder buttons
+and the folder's size broken down by its biggest subfolders (counted on a
+background thread). It also has a separate place for world backups ("In the
+folder above" or a folder of their own), and the Creatures 2 game folder,
+which moved here from the World tab.
+
+Changing the folder opens a dialog that offers "Move everything there", "Use
+it as it is" (for a folder that already holds Zeetures data, such as a copy
+from another computer), or Cancel. A move saves the world first, then copies
+every file and checks each copy by size and byte for byte, with a progress bar
+and a Stop button. Only then does Zeetures switch, reopen the world from the
+new place, and remove the old copies. If anything fails, the copies are
+undone, nothing is removed, and the old folder stays in use. A copy cut short
+is marked as unfinished, so it is never taken for a complete one. Moving the
+world backups works the same way.
+
+On the first start, a Welcome window asks where to keep things: the usual
+place, somewhere else, or beside the program (portable). It also shows the
+Creatures 2 folder in use. The choice is stored in data-folder.txt in the
+usual place. A "zeetures-data" folder beside the program means portable mode
+and wins over everything else. If the chosen folder is missing at start (an
+unplugged drive, for example), Zeetures never starts afresh silently. It asks
+whether to look again, use the usual place this once, or choose another
+folder, and it quits rather than guess when it cannot ask.
+
+game-folder.txt, the logs, the crash dump (and so Help &gt; Report a Crash) now
+follow the chosen folder. Only data-folder.txt stays in the usual place, along
+with the log of a start that could not reach the chosen folder. Paths are
+handled as UTF-8 throughout, so folder names outside ASCII work on every
+system. Saving is held off while a move runs.
+
+#### Stuck critters, objects and creatures in the sky, and carried things drawn adrift
+
+[`f8faf518`](https://github.com/DotairZee/zeetures/commit/f8faf5189edea40d10e53fce31beefd70a9a42c1)
+
+Changelog: Things no longer hang in the sky or slide off on their own:
+objects stopped in mid-air fall, critters wedged in a floor are set free, a
+creature held by a script that never lets go is released, the treehouse
+spider finishes its walk, and what a creature carries stays in its hand on
+lifts and when it is thrown.
+
+A playtester saw a spider stuck on a pillar and sliding across the screen,
+an ant queen hovering, a norn and a burger at the top of the sky, and
+carried toys drawn well away from the creature holding them.
+
+- Physics (Agent::c2StoppedInTheAir): an object that physics stops while
+  nothing is under it (held against a ceiling or the top of the world with
+  no bounce) now falls instead of staying there for good; one stopped three
+  times in a row with a wall or floor through its box (an ant queen held up
+  by its top in the ground above, Eden (5554, 620), for good) is set inside
+  the room its middle is in. A resting
+  object against the top of the world with nothing under it falls, which
+  frees ones already saved there. OPENC2E_OLD_MIDAIR_STOP keeps the old
+  stops; OPENC2E_WATCH_MIDAIR prints each case.
+- Creatures held by FRZN 1 or MOVS 4 (SkeletalCreature::checkHeld) are let
+  go when the agent whose script took hold of them is gone, or when no
+  script has moved them for 1,500 ticks while nothing is under them.
+  OPENC2E_OLD_HELD keeps the old way.
+- The spider's (2 19 9) walk to its web's catch is LOCKed
+  (script-patches.txt): its activate script cut the walk short with its
+  speed still set, and with no physics it slid across the world for good.
+  spider-home.cos puts a stray spider back on its web at load.
+- Drawing: a carried object, a speech bubble and the selection halo now get
+  their carrier's whole-body glide (a creature riding a lift or carried by
+  a script, such as the sea pad's throw) as well as its pose shift. Before,
+  the creature was drawn back along its move and what it held was not: 212
+  frames in 6,000 ticks of a test world showed held things 7-24 px off the
+  hand. A carried object whose grip offset is 0 is now placed too.
+- Developer aids: OPENC2E_TRACK, OPENC2E_WATCH_STUCK (uses the physics
+  test c2FreeBelow for objects), OPENC2E_WATCH_HELD_DRAWN,
+  OPENC2E_OLD_HELD_GLIDE.
+
+#### Axanthic colour morph: slate greys and blues, recessive
+
+[`2b03b0ff`](https://github.com/DotairZee/zeetures/commit/2b03b0ffd8b807031bb4ce8709848bbe822c4bc5)
+
+A new recessive colour gene, axanthic (owner, 2026-12-19: look B of the
+mock-ups): no yellow or red, every colour greyed then washed with slate
+blue, as in axanthic reptiles and axolotls. It comes after erythristic and
+xanthic, so it takes their red and gold away; dusky or melanistic first
+makes it darker; albino hides it. Same founder and mutation odds as the
+other recessive colours. Worlds saved before it roll it as a founder's, as
+print depth was. New achievement Slate Grey: an axanthic baby hatches.
+
+#### Correct the count of lost grendel kisses: 12 of 16 (three in four), not 16 of 20
+
+[`8e8b58ea`](https://github.com/DotairZee/zeetures/commit/8e8b58ea02bc60ddab3c5b704463915ce16d124e)
+
+#### Script patches that only take words out are applied
+
+[`288918b9`](https://github.com/DotairZee/zeetures/commit/288918b9e46c7d0c214f4c7590187a20b3c63361)
+
+A patch counted as already in when its replacement was found in the
+script, but a replacement that only leaves words out is found in the
+unpatched text too, so five patches never applied: the kiss at the
+population limit (both kiss scripts; at the limit no kiss mated or eased
+desire, and grendel and ettin pairs could not breed there), the
+cliff-edge markers' arrows, and the jellyfish's timer. Now it is in only
+once the find text is gone, or the replacement holds it.
+
+#### Grendels and ettins breed when breeding is on: ettins can mate, kisses reach the partner, and both kinds long to kiss
+
+[`4b0a65dc`](https://github.com/DotairZee/zeetures/commit/4b0a65dc840d33b514da1d043a8830164ca1a05b)
+
+Three breaks in the chain, found in headless pairs (fresh Eden worlds, an
+adult male and female each): no ettin pair ever conceived, and grendel
+pairs only now and then.
+- Ettins had no script for the kiss's message 200, so an ettin's kiss
+  never mated (grendels have the Bony Grendel Update's); grendels.cos adds
+  one.
+- MATE in a message-200 script took \_IT_, the partner's own attention, as
+  the mate: 16 of 20 grendel kisses came to nothing. It now takes the
+  kisser (FROM) when \_IT_ is not a creature of the other sex.
+- Their C2 genes have no instinct pairing the Sex drive with a kiss, so
+  the longing Kinds gives them led nowhere (ettins never kissed). Grendels
+  and ettins (not C1 grendels) now get one from Kinds (kissInstinct), our
+  own, as strong as a norn's.
+After: grendel pairs 7 conceptions in 7 runs, ettins 3 in 6, norns 4 in
+6 (about 12,000 ticks each); eggs hatch as their own kind.
+OPENC2E_WATCH_KINDS=N prints each grendel's and ettin's state every N
+steps, and every MATE with its partner.
+
+#### Ages read "40.2 days old / 20h 6m"; Preferences tabs in a new order
+
+[`09acc427`](https://github.com/DotairZee/zeetures/commit/09acc42783c39bcfa2593405c70cd19552c85f7a)
+
+- Every age and length of time in the kits is the world's days to a tenth
+  (a part is a fifth of a day) and the time it took in play at normal
+  speed, both at once, instead of "40 days 1 part" (owner). The Health Kit's
+  Life stage tile says "old"; the click to switch to hours is gone, as both
+  show. Family tree cards in their small sizes give the days to a tenth.
+- Preferences tabs run World, Creatures, Words, Display, Sound, Status Bar,
+  Keys, Updates (owner).
+
+#### Family trees show every generation, and the age of the dead
+
+[`e16e18de`](https://github.com/DotairZee/zeetures/commit/e16e18de8284b75e20a1d279f1cfe2e01c50412a)
+
+The Owner's Kit's family tree showed parents, grandparents and children
+only (layOutFamily added those three by hand), and a dead relative's
+card gave only when they died. The owner: "The age of deceased creatures
+does not show in family trees" and "I want it to literally show all
+generations!"
+
+Every dead card now has a third line, "aged 20 days 3 parts" ("aged at
+least" for creatures first seen rather than born here), the wording of
+the certificate and the Graveyard Kit. Records of the dead have kept
+born and died ticks since they were first saved (2026-11-09), so old
+worlds show it too; nothing new is saved.
+
+The tree now reaches every ancestor the records hold above the creature
+and every descendant below, a row per generation. Laying it out:
+ancestors and descendants are found breadth first; each sits a row above
+its highest child shown (or below its lowest parent), and hangs from one
+card in the next row; rows are worked outward from the creature, each
+card wanting to be over its children (mother left, father right) or
+under its parent beside its brothers and sisters, oldest first, and each
+row packed by least squares (pool-adjacent-violators), so a tree is as
+wide as its widest generation. More than four children with none of
+their own go in a block a few abreast. Lines run on one of four tracks
+in each gap so neighbours' lines stay apart; a second way two creatures
+are related that spans generations goes round the rows between and
+shows only when one of its cards is hovered. (Tidy trees, tried first,
+put even the parents of a creature with 462 ancestors thousands of
+pixels apart.)
+
+Relations are worked out from every path: "Great-great-grandmother
+(mother's side)", "3x great-grandson", "Grandfather on both sides";
+more than two ways shows the nearest and "related in N more ways", all
+of them on hovering the card. Role text wraps at spaces and after
+hyphens, and is cut to the card's room at zooms whose font wraps it
+longer.
+
+The view: centred on the creature when its tree opens (Centre brings
+it back); zoom from 10% (was 25%) to 200%; below 55% the cards show
+name and age in days, below 20% boxes only, with a tooltip on hovering
+and a click zooming in on that card. A "-" button above or below the
+card under the pointer hides its ancestors or descendants ("+N" brings
+them back; "Show every branch" all). A line above the tree says how far
+it reaches ("462 ancestors over 21 generations back"). The layout is kept
+until the lineage, a fold or a death in the tree changes; only cards
+and lines in view are drawn, and photos load six a frame. On the Home
+test world: 463 cards and 896 lines laid out in about 20 ms, drawn in
+under 1 ms a frame with all of them in view.
+
+Achievements: Deep Roots (a tree reaching ten generations back) and
+Family Reunion (a tree with a hundred relatives). Help: the Family
+section describes the new tree.
+
+Developer aids: OPENC2E_TEST_SELECT=moniker:XXXX, OPENC2E_TEST_FAMILY_OF=
+XXXX, OPENC2E_TEST_TREE_ZOOM=fit, OPENC2E_TEST_TREE_FOLD="up:M,down:M",
+OPENC2E_TEST_TREE_TIMING.
+
+Checked on copies of the Home test world, headless: Norn 1414 (6QQD, 462
+ancestors over 21 generations) and Norn 0707 (1VGS, dead; 108 ancestors
+over 10 generations, 280 descendants over 10) at 100%, 60% with a folded
+branch, 35% and fit. Unit tests 172 pass.
+
+#### Breed import: stray files are not a second breed; a slot's new breed shows its own pictures
+
+[`41a0f1bf`](https://github.com/DotairZee/zeetures/commit/41a0f1bfe64103c85c99e7a72620816fbf5127c1)
+
+- A breed pack's stray file or two from another slot is no longer installed
+  as a breed of its own (Bunni: the Duck Norns pack, 223 files in the ettin
+  set's slot r and one female old-age arm in the grendel set's slot e,
+  became two breeds, the second with no body data). A group is stray when
+  it is not the pack's largest, no genome or egg of the pack uses its slot,
+  it has no body data, it covers at most two body regions, and it has at
+  most a tenth of the largest group's files (BreedImportRules.h). The
+  import review lists it unticked as "left out: stray files, not a breed",
+  after the breeds, with no slot question; ticking it installs it as
+  before. Recommended packs imported quietly leave it out. Two whole breeds
+  in one pack are unchanged.
+- Removing a breed deletes only the files no other imported breed lists: a
+  pack's genomes, eggs and objects are listed with every breed of the pack,
+  and removing the Duck Norns' stray second breed deleted the main breed's
+  three genomes and two eggs. The Remove dialog counts and says so.
+- A breed removed and another put in the same slot shows the new breed's
+  pictures (Bunni: the Breeds page showed the old breed's). Every install,
+  removal, move and Rescan now marks breed files as changed (BreedSlots.h,
+  from KnownBreeds(true)), and caches kept by file name or slot start
+  again: the Breeds page's part pictures (old textures kept two frames for
+  drawing in flight) and body data, the gallery's body-part pictures (so a
+  creature hatched afterwards wears the new breed even while one of the old
+  breed lives on), and SkeletalCreature's breed sizes, growth reference,
+  drawn ages, proportions and head shapes. The page's rename and move
+  fields are set afresh too (they showed the removed breed's name).
+- The gallery's scaled pictures are cached by the source picture itself,
+  not its name: a creature's recoloured land legs were handed to the next
+  creature, and a new breed's picture could be scaled from the old one's.
+- Developer aid OPENC2E_TEST_BREED_SWAP="pack;other pack": imports the
+  first, removes it 60 frames later and puts the second in its slot,
+  printing the slot's head pictures as the gallery has them. The import
+  review rows say "1 file", not "1 files".
+
+Checked headless on ZH-FAM: a copy of the Midsummer pack with one stray
+arm added planned and installed as one breed (the arm left out); the
+recommended packs plan as before. The swap (Scorpio, then Midsummer in
+norn slot s) showed and served Midsummer's pictures; with the change
+marker disabled, the same run showed Scorpio's pictures and name and the
+gallery served Scorpio's head, as reported. Unit tests: 182 run, 181 pass,
+1 skipped (9 new, BreedImportTest).
+
+### 18 December 2026
+
+#### Preferences: Sound tab with volume sliders; speed list; ages in hours; longer name lists
+
+[`1627826e`](https://github.com/DotairZee/zeetures/commit/1627826e2fd5c5c76c2c5fa94ba62d4bd2849933)
+
+- Preferences has a Sound tab: ambient music, world sounds and bibble each
+  have their on/off switch and a 0-100% volume slider, applied on top of the
+  world's own volume and saved with the world's preferences (Bunni).
+- The toolbar's speed is a list of 1x to 10x in whole steps instead of the
+  spin box; the Faster and Slower keys step by one. Every toolbar list
+  (Speech History, Places, Zoom, Speed) shows five rows and scrolls.
+- Clicking the Health Kit's Life stage tile shows ages as hours and minutes
+  of play instead of days and parts, everywhere ages are shown; the tile's
+  tooltip gives both (Bunni). "Of play" times over an hour read in hours.
+- The name lists for naming new creatures take any number of names; pasted
+  lists were cut off at 1,024 characters (Bunni).
+- New wording for the tooltips of Use for new worlds, Save to a file and
+  Load from a file (Caitlin).
+
+#### Version 0.89.0
+
+[`8588860b`](https://github.com/DotairZee/zeetures/commit/8588860b44803b87b562563a249af2a3654460d0)
+
+## Version 0.89.0
+
+Creatures that swim or go under the water turn a light blue-green all over, fading as they dry, instead of being tinted only below the surface line.
+
+### 18 December 2026
+
+#### Water look: a light blue-green all over from a swim until dry
+
+[`fd801cfd`](https://github.com/DotairZee/zeetures/commit/fd801cfd5495bf9d97f1e2c4786c4af1c16243a7)
+
+Creatures in water were tinted blue-green only below the surface line,
+cut across the body where the surface crossed it. The owner: "there's no
+reason for creatures to have some body parts "wet" (i.e., tinted) vs.
+others not". Shown four looks side by side (the old line; full
+blue-green all over; a lighter blue-green all over; the darker wet look
+only), the owner chose the lighter blue-green all over.
+
+Now a creature that swims or goes under (its head below the surface) is
+tinted all over at 45% of the underwater colour, eased in over 4 ticks.
+Out of the water the tint follows its wetness from Weather (full while
+wet, about 30 seconds, then fading to nothing as it dries, about 90
+seconds later), so it fades together with the darker wet look. Riding a
+lift or carried by the hand keeps a wet creature's tint until dry; one
+riding the submarine under water is not tinted. Wading with the head
+above the water gives no tint, only the wet look. With no surface line,
+the tint cannot flash as the line moves or a pose eases.
+
+drawPartInWater is now drawPart (the tint or not, no clipping at the
+line); tintLine is gone. The Colour section of the Health Kit's Body tab
+says "Blue-green from swimming, fading as they dry" while it shows.
+
+Checked on HandTest with a norn swimming in the east sea, then put on
+land: tint full while wet, fading from 30 to about 85 seconds out, gone
+when dry; no other creature tinted. Unit tests 172 pass.
+
+#### Version 0.88.1
+
+[`e6a8c615`](https://github.com/DotairZee/zeetures/commit/e6a8c6150be7a70d26901b2157e519d5b7aba002)
+
+## Version 0.88.1
+
+Fixes creatures under water flashing out of their underwater tint for a moment whenever they changed pose with smooth movement on (reported by Caitlin).
+
+### 18 December 2026
+
+#### Smooth movement: creatures under water keep their tint while a pose eases
+
+[`03c66e38`](https://github.com/DotairZee/zeetures/commit/03c66e3897a40d79085f7752a82efc2d8d37d950)
+
+Caitlin reported a frog norn flashing on the seabed, and the owner
+filmed it on 0.87.1: a norn standing on the floor of the flooded volcano
+lost its underwater tint for about a fifth of a second every few seconds.
+With Preferences' smooth movement on, a creature whose pose is easing
+from one to the next is drawn by renderGliding, which drew its parts with
+no underwater tint at all; render's own drawing tints them. So each eased
+pose change (turning to face out, reaching for a toy) drew it untinted.
+
+The tinting is now one function, drawPartInWater (below the surface
+tinted, above it as it is, one across it clipped in two), and both ways of
+drawing use it; renderGliding is given render's wet and surface line.
+
+Checked on a copy of the owner's world with smooth movement on, the
+camera on the volcano's pool: the old build drew five creatures there
+untinted 1,609 times in 150 seconds while their tint was full; the fixed
+build's 100 shots of the seabed norn over 10 seconds keep its tint
+throughout. Unit tests 172 pass.
+
+#### Version 0.88.0
+
+[`77cccd5c`](https://github.com/DotairZee/zeetures/commit/77cccd5ca7090493bcb26d9a16fcc42b8550f00d)
+
+## Version 0.88.0
+
+Amphibians drying out on land show it on a Dryness bar of their own in the Health Kit, and their Suffocation stays at nothing in water and on land; the Observation Kit's drying-out warning and the help follow it. The Owner's Kit's notes wrap a long word too (both reported by Caitlin).
+
+### 18 December 2026
+
+#### Amphibians: dryness has its own bar; Suffocation stays at nothing
+
+[`9cba5287`](https://github.com/DotairZee/zeetures/commit/9cba52877423dd107361b6b00172ecf629192e57)
+
+Caitlin saw a frog norn's Suffocation sit at a small, steady level and
+took it for a fault with its breathing. It was the drying of 2026-12-15:
+out of water an amphibian's Suffocation (chemical 15, drive 14) was held
+at its dryness, which fills over three game days, so for minutes it looks
+constant. A frog breathes on land all the same. The owner chose a
+"Separate Dryness bar".
+
+- Dryness no longer touches Suffocation: holdDryingFloor and the
+  wetting clamp in updateDrying are gone, and breathing again lowers
+  Suffocation to nothing for every creature.
+- Health Kit, Drives: an amphibian has a Dryness bar in the free place
+  after the drives, with a tooltip on drying and wetting.
+- Observation Kit: "drying out" comes from dryness (a fifth or more),
+  not from Suffocation.
+- The mind: the water's scent, followed for Suffocate by a drying
+  amphibian (pheromones.txt), is judged on its dryness in that drive's
+  place, so frogs head back to the water as before.
+- Help: Amphibians and water, and the Health Kit's Drives.
+
+Checked in copies of Home (frog from frog.gen, dried 40 times as fast):
+on land its dryness rose to 0.18 with Suffocation at 0 (0.87.1: 26 at
+0.10), and it walked into the water by itself; in the sea both 0. A
+plain norn held under the sea still suffocates (6 to 191 over 1400
+ticks, then faints). 172 unit tests; check_saves ok (Home).
+
+#### Owner's Kit: Notes wrap a long word too
+
+[`7246caf4`](https://github.com/DotairZee/zeetures/commit/7246caf455ed1a4137190e19dceeba4ad8dade47)
+
+Caitlin's notes still ran off in one line: the soft wrap of 2026-12-16
+broke lines only at spaces (a space shown as a line break, so the text
+kept its length), and her note had none ("asdfasdf..."), so the whole of
+it stayed on one line and scrolled out of the box.
+
+The layout is now TextWrap (openc2eimgui/TextWrap.cpp, apart from ImGui
+so it can be tested): a line breaks at its last space as before, and a
+line with no space to break at breaks between two letters (never inside
+a UTF-8 character), with a line break of ours that the saved notes never
+have. The box maps the cursor and selection across those breaks, takes
+Backspace or Delete at one as the letter beside it, and holds room for
+them (twice maxLen), cutting a paste back to maxLen.
+
+Checked in a copy of Home: typed into a norn's Notes, Caitlin's kind of
+text wraps mid-word and ordinary words wrap at spaces (0.87.1 scrolled
+the line out of sight). 10 TextWrap unit tests.
+
+#### Version 0.87.1
+
+[`a7c3f9bf`](https://github.com/DotairZee/zeetures/commit/a7c3f9bf9190a5c542a734b084553fdaba2b4cd3)
+
+## Version 0.87.1
+
+Fixes 0.87.0 giving creatures colour genes at random as a world loaded: a gene a saved creature has no copies of now stays that way. Eggs grow and hatch in water unless Preferences > World says they wait for dry land, and the Health Kit's Colour section lists everything changing a creature's look, such as being soaked, scorched or greyed by age.
+
+### 18 December 2026
+
+#### Health Kit: the Colour section lists everything changing a creature's look
+
+[`8ff1ef02`](https://github.com/DotairZee/zeetures/commit/8ff1ef02e288c8602adcfb1d9f3b179f100be344)
+
+The owner asked that the Body tab's Colour section include anything that
+changes a creature's appearance, after a norn looked darker than another
+with the same head while the section said "The usual colours of their
+breeds."
+
+skeletonInit now records each look it draws besides the breeds' own
+pictures (SkeletalCreature::looksDrawn): greyed by old age, extra-vivid
+while a baby, scorched, glowing, the pallor of one brought back to life,
+damp or soaked, frosted from the cryo cabinet, and grown or shrunk by
+lightning; and tintedUnderwater for the tint drawn while swimming. The
+section says "Their genes: ..." and then "Also changing how they look:"
+with one line each. It reads what was drawn, not the state, so a look
+left on by mistake shows there too.
+
+Checked in a copy of the owner's world: a norn given scorched shows
+"Scorched by lightning: sooty and browned for a while".
+
+#### Heredity: a gene a saved line leaves out has no copies
+
+[`a8008d40`](https://github.com/DotairZee/zeetures/commit/a8008d407b695c1b3b606d13cf63d678e6ea78f1)
+
+Saves write only the genes a creature has copies of. 0.87.0 (e132b003)
+read every gene a line left out as one added since the save and rolled
+it as a founder's, so at each load creatures with no copies of a colour
+morph could be given a founder's copies, including creatures born in the
+world to parents without them.
+
+Saves now start with a heredity-loci line naming the genes they know;
+a known gene left out of a line has no copies, and only a gene the save
+did not know of (print depth, in a world saved before it) is rolled as a
+founder's, when first asked for. A save without the line knew the seven
+colour morphs. Worlds already loaded in 0.87.0 keep the copies it gave.
+
+Tests: HeredityLoadTest (no copies stay none through a save; an old save
+rolls only the new gene). check_saves ok.
+
+#### Eggs grow and hatch in water by default
+
+[`6ee83039`](https://github.com/DotairZee/zeetures/commit/6ee830395aba81468638272a037d2bf718f79ac5)
+
+The owner asked that eggs can hatch in water. Preferences &gt; World &gt;
+"Eggs grow and hatch in water" (added 2026-12-13, off unless ticked) is
+now on unless unticked: a world with no "eggs-in-water" line has it on,
+and "eggs-in-water 0" keeps the Creatures 2 rule (a norn egg in water
+waits for dry land). The tooltip, the egg state the kits show ("in
+water: it hatches once it is on dry land" only when that rule holds),
+and the eggs-hatch-anywhere addition's notes follow.
+
+Tested on a copy of Home: a norn egg moved into the pond (room 19,
+water) hatched within 20 seconds of its timer by default, and stayed
+growing (pose 3) for 80 seconds with the box unticked.
+
+#### Version 0.87.0
+
+[`f3eb1ca6`](https://github.com/DotairZee/zeetures/commit/f3eb1ca6fb80063f43c2b6e86008a22aa71b7e4c)
+
+## Version 0.87.0
+
+The speckled colour morph is now a jaguar print, kept off the face: dark rings open on one side round rust-brown middles, with a few solid spots between. How bold it is comes from a new gene, print depth: each copy of speckled or print depth makes it a step bolder, from faint to full, and the new Full Print achievement goes to a baby with all four. Creatures glowing from lightning are marked with violet branching lightning patterns on the body, never the face, instead of a pale wash that looked like albino.
+
+### 18 December 2026
+
+#### Heredity: the jaguar print tops out at 75%
+
+[`11489d9a`](https://github.com/DotairZee/zeetures/commit/11489d9aa2e48bc701d9b39b8b369dcf58ae4790)
+
+The owner asked for no fully solid print. The four steps of print
+strength (copies of speckled and print depth, one to four in all) are
+now 30%, 45%, 60% and 75%, evenly spaced, so each copy still shows.
+The words ("faint", "soft", "bold", "full") and the Full Print
+achievement follow the new top step.
+
+#### Heredity: speckled is a jaguar print, its strength set by a new gene
+
+[`e132b003`](https://github.com/DotairZee/zeetures/commit/e132b0035f567e61cce1ca122f1866379c63df33)
+
+The speckled colour morph drew fine dark specks over the whole body,
+face included. It is now a jaguar print, never on the face: thick,
+uneven dark rings open on one side (C and horseshoe shapes, some broken
+in two) round a rust-brown middle that shows through the gap, with a few
+solid blobs between, after a reference picture from the owner.
+
+How strongly the print covers the creature's own colours comes from its
+genes: its copies of speckled and of a new gene, print depth, added
+together, one step a copy. One copy in all is faint (30%), two soft
+(50%), three bold (75%), four full (100%).
+
+- Print depth (key "printdepth", group "pattern") is common in founders
+  (35% a copy) and unseen on its own, so most prints vary by family and
+  the boldest come from breeding. It is not a colour morph: it stays out
+  of the colour lists and Every Colour.
+- A world saved before print depth existed rolls it as a founder's for
+  each creature when the world loads (saved heredity lines used to leave
+  a missing gene at no copies).
+- ImageUtils::Rosettes replaces ImageUtils::Speckle; imageManager's
+  rosetted replaces speckled, cached by source, seed and opacity. The
+  rust is shaded by the picture's own light and dark.
+- The Health kit names the print's boldness ("Speckled (bold print)"),
+  and its tooltip gives the print depth copies.
+- New achievement Full Print: a baby hatches with two copies of each.
+- Tests: JaguarPrintTest (opaque pixels only, stronger with opacity, same
+  seed same print, the strength steps with each copy).
+
+#### Lightning: glowing creatures get violet Lichtenberg figures
+
+[`7bd4a7a0`](https://github.com/DotairZee/zeetures/commit/7bd4a7a08b79ac7cc88ff790d6c7853cda7ce3a3)
+
+The glowing look was a pale gold wash (lift 0.55) that looked too like
+the albino colour morph. Glowing creatures now keep their own colours
+under a slight lift, with violet Lichtenberg figures (fern-like branching
+lines, as lightning leaves on skin) over every part but the head (and
+Creatures Village's ears), so the face stays clear.
+
+- ImageUtils::Lichtenberg draws the figures on a picture's opaque pixels
+  only: a pale lavender core with a violet edge. The same seed gives the
+  same figures in every frame, in proportion to its size; pictures too
+  small for a figure are left as they are.
+- imageManager::lichtenberg caches the result by source and colours.
+- The seed comes from the creature's moniker and the part, so each
+  creature has its own figures.
+- The Cryolab and lightning catalogue text now describes the new look.
+- Tests: LichtenbergTest (opaque pixels only, same seed same figures,
+  tiny pictures untouched).
+
+#### Version 0.86.0
+
+[`e86934b6`](https://github.com/DotairZee/zeetures/commit/e86934b6c162974e684534a9c5f919798dec1a1c)
+
+Colour morphs on a new layer of genes, Cryolab changes passed down as
+dominant or recessive genes, fertility by kind, players' own names for
+new creatures, sound panning on the front speakers and Help &gt; Sound
+Report, and the west sea airlock's doors and wall tint.
+
+## Version 0.86.0
+
+Creatures inherit colour morphs (albino, leucistic, melanistic, erythristic, xanthic, piebald and speckled) through a new layer of genes, dominant or recessive, and the Cryolab's changes passed down are genes too: the player chooses dominant or recessive. Breeding can be switched off by kind (norns, grendels, ettins), and players can make their own names for new creatures, with their own name lists, generation, sex and parents. Sounds pan on the front speakers only, so surround setups no longer lose them, and Help has a Sound Report. The west sea's airlock has no lamps and opens to the hand, and a creature against the wall beside it keeps its underwater tint.
+
+### 18 December 2026
+
+#### Sound: pan on the front speakers; Help &gt; Sound Report
+
+[`2ab7751f`](https://github.com/DotairZee/zeetures/commit/2ab7751f6b9fb99f98dfeaa66dcde4053f8b224d)
+
+A player (Bunni) heard few of the world's sounds. Panning used
+MIX_SetTrack3DPosition(x = pan, 0, 0), which puts the sound level with
+the listener's ears: any pan at all came out fully on one side, hard
+left or right in stereo, and on a device set up as 5.1 or 7.1 on the
+side or rear speakers, which many players don't have. Pan now uses
+MIX_SetTrackStereo: front left and right only, the far side kept at a
+quarter at full pan (a screen's width away) and 62% at the screen's
+edge.
+
+Help &gt; Sound Report... (SoundReport.h, beside Report a Crash): the last
+400 sounds the world asked for and what became of each (played, with
+its volume and pan; not played: off screen, muffled, no such file, no
+audio device), a tally per sound file, the audio driver, the mixer's and
+the default output's channels (5.1 and 7.1 named), the playback devices,
+the sound settings and the view's size and zoom. Written as "Zeetures
+sound report DATE.txt" on the Desktop; the button opens a GitHub issue
+("Sound: ") asking which sounds are missing and whether speakers or
+headphones. AudioBackend::describe() gives the device in words;
+SoundManager::levelsOf a sound's volume and pan as last set.
+OPENC2E_TEST_SOUND_REPORT=TICKS makes one after that many ticks.
+
+#### Heredity: colour morphs, Cryolab changes as genes, fertility by kind, own names
+
+[`8de62996`](https://github.com/DotairZee/zeetures/commit/8de629963641bb0cb2eb96a5a9e54bd3dae26c5d)
+
+A new layer of genetics (creatures/Heredity.h), beside the genome, for
+traits Zeetures adds. Each creature has two copies of each gene, one
+from each parent; a gene is dominant (one copy shows it), recessive (two
+copies) or partial (one copy shows half). Saved with the world (heredity,
+heredity-unborn, heredity-trait and heredity-trait-unborn lines).
+
+Colour morphs (an idea from Bunni): albino, leucistic, melanistic (partial;
+one copy is "dusky"), erythristic, xanthic, piebald (recessive) and
+speckled (dominant). Founders of a world are given copies by a fixed hash
+of their moniker (about 4% carry each recessive one); new copies arise
+by mutation at 1 in 4,000 per copy. Drawn per body part
+(SkeletalCreature): mute and tinge steps, piebald's white patches on
+parts picked by moniker, and speckled's fine dark flecks
+(ImageUtils::Speckle, cached by imageManager::speckled with one seed per
+part so it does not shimmer). The Health Kit's Body tab lists the colours
+shown, and recessive ones carried unseen. Achievements: A Different
+Colour, Hidden Inheritance (both parents carried it unseen), Snow White
+(an albino hatched), Every Colour (five morphs in one world).
+
+Cryolab changes passed down are genes now (owner, 2026-12-17), not a
+per-creature record. "Pass down to their young" gains a choice:
+dominant (they get one copy; about half their young show it) or
+recessive (two copies; with an ordinary mate all their young carry it
+unseen, and two carriers have about one baby in four who shows it).
+Undoing a change takes its gene away. Saves from before are converted:
+an egg owed a change gets a dominant copy, one carrying it a recessive
+copy, a carrier a recessive copy, and a recipe or Lightning effect
+passed down a dominant gene. Removed: Experiments' Owed, Carried,
+carriers and their expiry, and the 1-in-3 / 1-in-6 odds.
+
+Fixed: three Lightning key names (TIMED_KEY "charged", INSTANT_KEY
+"know", POWER_KEY "polyglot") had been overwritten by descriptions in
+c753aaac; the descriptions went to the catalogue. Test:
+Lightning.EveryKeyIsInTheCatalogue.
+
+Fertility by kind: the World tab's "All creatures fertile" is now
+"Fertile: Norns / Grendels / Ettins" (geats follow norns). Saved as
+fertile-kinds (all-fertile kept for older versions). The Hatchery, the
+Breeders' Kit and insemination name the kind switched off. Fixed: the
+Body tab named the kind from the genus minus one.
+
+Names for new creatures (Preferences, Creatures tab): a pattern with
+{kind} {breed} {number} {n} {name} {sex} {s} {gen} {mother} {father}
+{season} {year} {moniker}, presets to start from, the player's own
+female and male name lists (the least used comes next, at random or
+down the list), a name taken gets II, III..., and an example for the
+selected creature. Fixed with it: a setting's value was read to its
+first space only; it is read to the line's end now.
+
+Developer aids: director cues heredity, beside, putat, keeponly,
+fertile, tintof; "experiment add/recipe ... recessive";
+OPENC2E_NO_MORPHS draws creatures without morphs.
+
+#### Underwater tint stays on a walker pressed against a wall
+
+[`14726555`](https://github.com/DotairZee/zeetures/commit/1472655524face77d98e498ff1ef59dbb524c766)
+
+A creature walking on the west sea's seabed against the rock to the east
+had its walking foot over the room's edge, in the pool beyond (room 110)
+or the dry room over it (111). The water line was read from that foot's
+room at the creature's own x, inside the rock, so the tint flickered off.
+
+updateWaterLine now ignores the walking foot's room when the creature's
+middle is not over it, and falls back to the water room at its feet (well
+inside it: 10 px or more under that room's ceiling), then its middle.
+Pressed against that wall in six test runs, the tint stayed on (before:
+it blinked off and on every few ticks). OPENC2E_WATCH_TINT also logs the
+walking foot's room now.
+
+#### Westlock: no lamp on either door; the hand opens them too
+
+[`0e4706fc`](https://github.com/DotairZee/zeetures/commit/0e4706fca64f22382ee47f97bea41529d4c152fb)
+
+The airlock between the west sea's seabed and the pool to its east had a
+lamp on its sea door only. Neither door has a light now (art/westlock.py
+draws the sea door without one; zwsd.png regenerated, six frames kept).
+
+A click by the hand on a door with no creature beside it now runs the car
+through its cycle (state 10): that door opens, stays open about 40 ticks,
+and shuts (OV03 = 1 for the sea door, 2 for the land door). Creatures
+already opened them by pressing; that is unchanged.
+
+### 17 December 2026
+
+#### Version 0.85.0
+
+[`35a18725`](https://github.com/DotairZee/zeetures/commit/35a187250f0b16e257da9813cbc87ac0c5787460)
+
+## Version 0.85.0
+
+The Health Kit has a Body tab: a creature's walking pace and what changes it, how big they are against others of their kind and age, and the breeds their parts come from. A trait a creature carries without showing is now called recessive, and the new Skipped a Generation achievement is earned when a baby shows one that neither parent shows. The hand shows its praise and punish signs only over the selected creature, since a click on any other creature just selects it.
+
+### 17 December 2026
+
+#### Health Kit: a Body tab (walking pace, size, breeds); Skipped a Generation
+
+[`b3030bc8`](https://github.com/DotairZee/zeetures/commit/b3030bc84864220c6d4c16d2872591af0ddf4f1b)
+
+From a playtester's question (where it shows that a creature is bigger or
+faster, from the Cryolab or naturally), the owner asked for a Body tab in
+the Health Kit, kept compact:
+- Walking pace: a bar against the usual pace (a mark at 100%, up to
+  300%), then what changes it on one line: age, Energy, Quick-footed,
+  Dazed or Giant, a daze or the brain's age, and the weather.
+  SkeletalCreature::paceNow() is the walk's own sum (walkSteps now walks
+  at paceNow().total()), so the tab and the walk agree.
+- Size: how much bigger or smaller it is drawn than the average of its
+  kind at its life stage in the world (those changed by Giant or Tiny left
+  out), with Giant's or Tiny's share. SkeletalCreature::drawnSize(): its
+  body's and head's pictures' average frame size by their growth scale,
+  whatever its pose.
+- Breeds: the breed each part is drawn from (its appearance genes), named
+  as the Breeder's Kit names them, grouped ("Pixie (Norn j): head, arms");
+  no pictures.
+The traits themselves stay in the kit's yellow line above the tabs.
+
+Achievement "Skipped a Generation" (Kits, 4 stars): a baby hatches
+showing a recessive trait that neither parent shows (Experiments::hatched
+checks the parents at hatching).
+
+Checked: screenshots of the tab for 4XLZ with Quick-footed, Giant and a
+recessive Tiny (188% pace; 77% bigger than the 5 other adolescent norns,
+Giant's +30% of it; three breeds) and for an ordinary adult (108%, Energy
++8%; average for adult norns). Four carrier pairs bred with
+"experiment carry ... fast forever", "conceive" and "lay": four babies
+hatched showing Quick-footed and the achievement was earned. Unit tests:
+152 pass.
+
+#### Carried traits called recessive: "Carries recessive Giant trait"
+
+[`6009fea3`](https://github.com/DotairZee/zeetures/commit/6009fea374a78466ec7d42cddc24154e7621a3ba)
+
+The owner: change "Carries Giant unseen" to "Carries recessive Giant
+trait." What a creature carries without showing it (passed down from its
+line, Experiments.h) is now called a recessive trait wherever the player
+reads it: the Health Kit's line and its tooltip, the Cryolab's "Pass down
+to its young" tooltip and its list of what the frozen creature carries,
+and the life story line at hatching. Code and developer aids still say
+"unseen".
+
+Checked: the Health Kit for 4XLZ after the director's "experiment carry
+4XLZ giant forever" reads "Carries recessive Giant trait" (screenshot).
+
+#### Hand: praise and punish signs only over the selected creature
+
+[`ac1c1dd6`](https://github.com/DotairZee/zeetures/commit/ac1c1dd67e1f593230a7b3574bc4ddba8036533a)
+
+The owner: "I don't want to see the praise or punish hands when hovering
+over a creature unless that creature is selected." With Preferences &gt;
+"Tickle and slap only the selected creature" (on unless unticked), a
+click on a creature that is not selected only selects it, so the hand's
+angel and devil signs over it promised a praise or punishment the click
+would not give. They now show only over the selected creature while that
+setting is on (as before with it off, when the click does tickle or
+slap). The setting's tooltip says so.
+
+Checked with a director run and OPENC2E_WATCH_HAND_SIGN: the hand under
+4XLZ's middle shows the devil sign while 4XLZ is selected; the same spot
+once another creature is selected shows none.
+
+#### Version 0.84.2
+
+[`87bf8ef4`](https://github.com/DotairZee/zeetures/commit/87bf8ef4005d83cda8e9146fc610aa2df09046cd)
+
+## Version 0.84.2
+
+Fixes. The Flood Volcano is flooded the moment a world opens, so the creatures swimming in it stay where they were instead of dropping to its floor while its water appears. A creature's blue tint under water no longer blinks on and off as it walks the seabed or the water's edge.
+
+### 17 December 2026
+
+#### Flood Volcano: flooded at once when a world loads
+
+[`4d3d3f80`](https://github.com/DotairZee/zeetures/commit/4d3d3f80257dd7c05294476ac3d51fffa5366cb2)
+
+The owner saw the Flood Volcano reload at every launch: its water
+appeared late and the creatures in it were moved. Its watcher (2 1 171,
+volcano-waterlocks.cos) builds the flood (the volcano's rooms made water,
+its pictures, the airlocks) from its timer, first fired 20 ticks after
+the world loads; until then the volcano's rooms were the world file's dry
+ones, so creatures saved swimming in it fell to its floor.
+
+The engine now runs that watcher's timer script once right after the
+additions, as its tick would (what it makes is saved as made in play).
+
+A world saved with the volcano flooded and creatures in its water,
+reloaded: before, room 170 was type 0 at the first tick, two of the three
+creatures in mid-water fell to the floor (y ~1940 -&gt; 2155) and the tint
+came at tick 20; now the rooms are water (type 2) at the first tick and
+every creature is in the water where it was saved, tinted from tick 0.
+
+#### Underwater tint: judged by the foot's room, and eased in and out
+
+[`28bcc66f`](https://github.com/DotairZee/zeetures/commit/28bcc66f794af4ce135b4cb205097f5c161fa652)
+
+The owner saw the underwater tint blink off and on. A creature not
+swimming (wading, walking the seabed, a frog norn) was tinted by the room
+at a point 6 px above the bottom of its picture, which some walking poses
+carry below the floor: a creature on the dry floor round the submarine
+(room 146) had the sea under that floor (150) tint its feet every other
+tick, and waterColumn's search up to 48 px down from the point found it.
+It is now judged by the room its foot stands in (downfootroom, the
+walking's own), probed just above that room's floor, or by its middle
+when that is in water.
+
+Creatures stepping in and out at the water's edge still cross between a
+water room and a dry one; the tint now eases in over 4 ticks and out over
+7 (tintShown, at the last water line, tintLine), so a step out and back
+dims it rather than switching it off.
+
+Home, 4000 ticks, amphibians drying 10 times as fast: tint going off and
+back within 5 ticks 58 -&gt; 21 times (another run 32, all at water's edges,
+where the fade keeps 25-85% of the tint). A frog put on the seabed left of
+the submarine stays tinted (screenshots). Developer aid: OPENC2E_WATCH_TINT
+prints each creature's tint going on or off.
+
+#### Version 0.84.1
+
+[`665caed7`](https://github.com/DotairZee/zeetures/commit/665caed7fc2a743d6ab5f8cc633bb35f563ef26b)
+
+Fixes: walks to a place stop there instead of pacing past it; food walks
+keep their way; a drying amphibian's Suffocation reading holds steady.
+
+## Version 0.84.1
+
+Fixes. Creatures walking to a place stop when they get there instead of pacing back and forth past it, and a creature heading for food no longer turns back at every step between a remembered meal and a smell the other way. A drying amphibian's Suffocation reading holds steady instead of jumping about.
+
+### 17 December 2026
+
+#### Mind: walks stop at their place; food walks keep their way
+
+[`874b288a`](https://github.com/DotairZee/zeetures/commit/874b288a41d6637922ae3d0536496f97da11c710)
+
+Walks toward a known place ran their 12 ticks (about 650 px) and went past
+it, then turned and went past it the other way: a norn paced past its food
+place at x 4200 nine times in 200 ticks, never arriving, so the empty place
+never lost its confidence; a creature in pain paced past its favourite
+place. Walks to a food place, a favourite or other place (addGoTo), a thing's
+last-seen place, a teleporter or lift when starving, and a new lift to try
+now end on reaching or passing it (stopX, as walks to a route's lift did).
+
+A frog at the top of the x 2397 lift went west on its food map and east on
+the food smell, eight times in 300 ticks, the two a few hundredths apart.
+A walk for food (a remembered place, a smell, a search) the other way from
+the last one costs turnBackCost (0.05) for turnBackTicks (36) after it;
+planned routes neither pay nor set it, and a blocked or walled way lifts it.
+
+Home, 4 copies each of 12,000 ticks against 0.84.0: food walks that turned
+back on the last 39-46% -&gt; 13-19%; walks that arrived 590-705 -&gt; 2580-2820;
+meals, hungry, starving, food in reach and wall bumps about the same; no
+deaths from starvation in either.
+
+#### Drying amphibians: Suffocation held at their dryness after the chemistry too
+
+[`c8c510ea`](https://github.com/DotairZee/zeetures/commit/c8c510eab50fe21169b9b0fcf9a0d1289ebb244c)
+
+The dryness floor on Suffocation (chemical 15 and drive 14) was set before
+the biochemistry, which runs every second tick and lowered it by about a
+fifth, so a drying amphibian's reading on land swung between its dryness
+and four fifths of it (150 and 120 at 0.59 dry) every tick or two.
+holdDryingFloor() now sets the floor both in updateDrying and after
+tickBiochemistry. Home, amphibians dried 15 times as fast for 4000 ticks:
+the largest change between ticks on land is now 1 (was about 30).
+
+#### Version 0.84.0
+
+[`e0db4225`](https://github.com/DotairZee/zeetures/commit/e0db422546c1a32e0b3003346078e7b8ffa6bffa)
+
+Plague Bunni's reports: full creatures leave food for the hungry,
+machines learned as food makers (the cheese machine), the Flood Volcano
+airlocks, creatures lost outside the rooms, the Observation Kit's
+ailments, the glass tube's bubble; and three new achievements.
+
+## Version 0.84.0
+
+Plague Bunni's reports. Full creatures find food unpleasant and leave it for the hungry. Creatures learn which machines make food, the cheese machine among them, and go back to them when hungry; hungry creatures with nothing to eat try dispensers. The Flood Volcano's airlocks change over one at a time, never showing both doors open, and creatures get through them both ways. Creatures lost outside the rooms (stuck in the sky) are put back on a floor. The Observation Kit shows unconscious, and drowning only in the water. Norns walking the seabed no longer seem to pass through the glass tube's bubble. New achievements: Sea Legs, Ebb and Flow, and Help Yourself.
+
+### 17 December 2026
+
+#### Achievements: Sea Legs, Ebb and Flow, Help Yourself
+
+[`d30b5c4f`](https://github.com/DotairZee/zeetures/commit/d30b5c4f37d8004fbf9be5cbaeb6f4aca408a212)
+
+The owner (2026-12-17): keep adding achievements with new features, for
+MerNorns, for example.
+
+- Sea Legs (Life, 2 stars): a creature with a fish's tail walks out of
+  the water and grows legs (SkeletalCreature::landLegsTick). MerNorns
+  are by Wafuru (pictures) and Lis Morris (genome); crossbreeds with the
+  tail count too.
+- Ebb and Flow (Life, 3 stars): one who grew legs on land goes back into
+  the water and grows their tail again.
+- Help Yourself (Words, 2 stars): a creature works out that a machine
+  makes food, and goes back to it for more (a food maker that worked a
+  second time). Earned in each of four test runs.
+
+#### Mind: full creatures leave food; machines learned as food makers
+
+[`84b8d23d`](https://github.com/DotairZee/zeetures/commit/84b8d23d97f97eceb6e16e9ed4fc523bde6b6268)
+
+Plague Bunni (2026-12-17): norns ate every piece of food in front of
+them, hungry or not, and never used the cheese dispenser; only ettins
+worked dispensers, for their pull to machines.
+
+- Full: below fullHunger (0.25) of the body's own hunger, eating is
+  expected to be unpleasant, up to fullCost (0.02). By the body's
+  hunger, not as it is felt: autumn appetite and eating ahead of need
+  raised a norn with no hunger at all to 0.48 felt. In autumn it is full
+  a little later (by the season's appetite share). The healing fruit is
+  eaten all the same. In 24,000-tick runs of the test Home (four each),
+  meals by creatures with Hunger under 13 fell from 55% to 39% of all
+  meals, under 64 from 70% to 52%; more food lay about at the end, and
+  the hungry and starving counts stayed about the same, with no deaths
+  from starvation.
+- Food makers: a device worked (push, pull, stop; not lifts, their
+  buttons, doors or boats) and followed, once the creature is at it, by
+  food that was not there when it got there, within 180 px of it, is
+  remembered as making food (saved, "foodmaker" lines; at most 8, and 8
+  dispensers that gave nothing). Hungry, with no food in sight, working
+  it is expected to ease hunger (more with each time it worked; half for
+  the same kind of device elsewhere). Three tries with nothing and it is
+  forgotten. A hungry creature (0.4+) with nothing to eat in sight is
+  drawn to dispensers (C2's category 8) not yet found to give nothing.
+  In the same runs, 6 to 13 norns a run learned the cheese machine (2 8
+  1) and ate 4 to 29 cheeses (0 to 9 before); others learned the west
+  lab's fish-egg pump and plants that drop fruit when pushed.
+- The mind log gives felt and body hunger with each choice.
+- OPENC2E_MIND_PARAMS takes fullHunger, fullCost, makerMeal,
+  makerTryPull and makerTryHunger.
+
+#### Glass tube: the seabed ends at the bubble's tip
+
+[`164c7a6c`](https://github.com/DotairZee/zeetures/commit/164c7a6cbf287d390dc65383153532a2e7bdfd8c)
+
+Plague Bunni (2026-12-17, a screenshot): norns walked through the glass
+bubble at the tube's west end, between the sea and the tube. A norn
+walking the seabed went on east into the pocket under the bubble's tip
+(room 315), its foot under the tube, before it was turned back, and it
+was drawn inside the bubble as it paced back and forth. The pocket is
+now shut from the sea too (the glass and the rock fill it), so the
+seabed ends at the tip. In two long runs, no creature crossed between
+the tube and the sea either way.
+
+#### Observation Kit: unconscious, and drowning only in the water
+
+[`8cff816a`](https://github.com/DotairZee/zeetures/commit/8cff816a281ef541735634bfebe361f256d1970c)
+
+Plague Bunni (2026-12-17): the Ailment column now shows "unconscious"
+first (the notices say so, but fill up with the ill), and "drowning"
+only for a creature in the water or with its head under it; out of it,
+the same reading says "short of breath".
+
+#### C2: put creatures lost outside the rooms back on a floor
+
+[`e6097256`](https://github.com/DotairZee/zeetures/commit/e6097256a3a67d39faa682eb1496af5d679bed2e)
+
+Plague Bunni (2026-12-17): two norns stuck in the sky above the water.
+A creature whose foot was in no room was left where it was, for good.
+After a second out of every room (not carried, not riding), it is now
+put back where its foot last stood, if that is still a room, or else on
+the floor of the nearest room (x wrapped into the world, y kept within
+it, dry land before water). The old test world's 2SNV, at x 78 million,
+lands on a floor and walks on.
+
+#### Flood Volcano airlocks: one changeover at a time, no hatch flapping
+
+[`b578ef45`](https://github.com/DotairZee/zeetures/commit/b578ef45280f563c224ef2b359b3494fcade9270)
+
+Plague Bunni (2026-12-17): after flooding, the west airlock by the egg
+layer could show both doors open, and norns could not get from land into
+the water.
+
+- A press of the other door while one is changing over is let go (OV01
+  of the chamber's water marks it busy, OV02 which door); the same door
+  pressed again restarts its own changeover, as before. The watcher
+  wears the mark off.
+- When a door has opened, the watcher waits 6 seconds before changing
+  the airlock over again, so a creature on its way to the water is not
+  drained back out.
+- A creature's press on an open door is let go: one in the water,
+  trying devices to get out, shut the hatch each time it was opened for
+  it. The hand still shuts it.
+
+#### Version 0.83.1
+
+[`5b17a665`](https://github.com/DotairZee/zeetures/commit/5b17a6651af92bff0e748fcae8057b8c9fa79b3e)
+
+## Version 0.83.1
+
+Fixes. A creature growing into an age whose body data a breed pack left unreadable no longer crashes the game at every load (GitHub issue #2): another of the breed's files is used. A picture of the same name with too few frames no longer replaces a game sprite, which made a Hatchery egg one huge picture (GitHub issue #1). The Flood Volcano's airlock hatches open and shut with the hand, the dry airlocks lose their blue line, and swimmers at its east end float on the water and climb onto the balcony. Old COBs that end a script part way with ENDM, such as the multi-vendors, work, and EDIT puts the new object in the hand. Plague Bunni is credited as a playtester.
+
+### 17 December 2026
+
+#### Body data that can't be read is passed over, not a crash
+
+[`330e738b`](https://github.com/DotairZee/zeetures/commit/330e738b17c6043a33349ae665244b208ffe6fa4)
+
+A creature growing into an age whose body data (.att) file the parser
+rejected crashed the game, at every load: ReadAttFile's error was not
+caught in the creature's tick (GitHub issue #2, 0.82.2 on Windows,
+symbolized from the crash dump: ReadAttFile &lt; skeletonInit &lt;
+creatureAged &lt; ageCreature). At load, such creatures were dropped from
+the world instead.
+
+- skeletonInit catches any error reading a part's file, warns once per
+  file, and uses another of the part's: its other ages, variants and
+  sex, then a norn's.
+- The parser takes a minus sign (as the picture's edge, 0) and a DOS
+  end-of-file mark (Ctrl-Z), which some breed packs' files have.
+- Tests: AttFile (4).
+
+#### Sprites: a PNG with fewer pictures than the game's sprite of that name gives way to it
+
+[`38721331`](https://github.com/DotairZee/zeetures/commit/387213316d19bdb83760016ede3f252bd1767246)
+
+A PNG sprite comes before the game's .s16 of the same name, so an
+add-on's art can use one. A PNG with fewer pictures than the game's own
+cannot stand in for it: the scripts ask for pictures it lacks, and C2
+shows the last one there is. A one-picture eggs.png made every Hatchery
+egg that one big picture, too big for the incubator (GitHub issue #1).
+The game's .s16 is used instead, with a warning.
+
+#### Flood Volcano: hatches answer the hand; dry airlocks bare; east swimmers climb out
+
+[`268a7f17`](https://github.com/DotairZee/zeetures/commit/268a7f178c23b825928e28a85ad9950f6476546e)
+
+- The airlocks' outer doors (2 9 220, 2 9 221) and the passage hatch
+  (2 9 211) had no BHVR, so the hand's click did nothing; they now take a
+  click as the southwest hatch does (bhvr 1 3).
+- A drained airlock's last picture (zfaw/zfae 9) is empty, not a film of
+  water along the floor.
+- While flooded, the water under the far-east lift's balcony (room 167)
+  reaches only to the waves (y 1897), not to the balcony's floor (1845):
+  its swimmers floated above the water drawn. Under the balcony it is
+  water under a ceiling, as under the west sea's dock, so a swimmer coming
+  east climbs onto the balcony from its side. The room is put back when
+  the flood goes.
+
+#### Old COBs: an ENDM mid-script stops it; EDIT puts the object in the hand
+
+[`0d69c354`](https://github.com/DotairZee/zeetures/commit/0d69c354d2f2bec4b7bc14253968585d9640ccc9)
+
+A playtester found that the multi-vendors (derk5482, made with BoBCoB)
+"don't show up in the game, or if they do ... i can't get them to go to
+my hand". Two general causes, not the vendors' own:
+
+- An ENDM in the middle of one of a COB's scripts. The old engines took
+  each script of a COB on its own, and an ENDM there stopped it; BoBCoB
+  ends each case of a script that way ("...,mvto var1 var0,endm,else,doif
+  pose eq 5,..."). Here a COB's scripts are read as one text, where the
+  first ENDM ends the script: the rest spilled into the install script,
+  whose next ENDM stopped it before the vendor was made, with no error.
+  CobManager::oneScript makes any ENDM before a script's last a STOP (not
+  inside \[strings\] or "strings"), for a COB's event, install and removal
+  scripts and the copies saved with a world.
+- EDIT. Their install script makes the object with no place and EDITs
+  it: it stuck to the pointer only once the mouse moved over the world,
+  only a right click let it go, and meanwhile it fell from 0,0 into the
+  map's top-left corner. In C2, EDIT now puts an object the hand can move
+  into the hand (as a right click picks it up); otherwise it is at the
+  pointer at once. The injector's "Into the hand" counts one its own
+  script put in the hand.
+
+The multi-vendors are not built in (owner: "I don't want those
+multi-vendors to be added to the game by default, but I do want you to
+figure out the principle behind why they aren't working").
+
+Tests: the six multi-vendors injected all appeared (the first in the
+hand); the Drink vendor clicked four times gave four drinks in turn.
+CobScriptTest (2); 148 unit tests; check_saves ok.
+
+#### Help &gt; About: Plague Bunni, playtester
+
+[`a1f79f64`](https://github.com/DotairZee/zeetures/commit/a1f79f64829c136b24875f433522f618988a73a8)
+
+Under the lead playtester, Caitlin Koi (owner: credit "Plague Bunni" as a
+playtester).
+
+#### Version 0.83.0
+
+[`1ee99162`](https://github.com/DotairZee/zeetures/commit/1ee99162accbe3c1a8c13e3943c68f4cf987cf7e)
+
+## Version 0.83.0
+
+MerNorns (Wafuru; genome by Lis Morris) are fetched with the other breed packs, and only the breeds are installed from the packs, not their objects (the Kai Norns' milk vendor is gone from the Agent Injector). MerNorns breathe in the sea, grow legs on land and their tail back in the water, and anything with a fish's tail, crossbreeds included, always swims and never walks the seabed. Creatures find their way back to the water over walks, drops and lifts, and keep to the lift they chose. Snow without any haze or tint: only falling and lying snow. Zeetures's own Flood Volcano (after Jay Dino's) in the Agent Injector, replacing the original wherever it is found. Creatures learn the name of a thing they are holding; suffocation falls fast once a creature can breathe; waving catches attention in two seconds; history search in the Chronicles Kit.
+
+### 17 December 2026
+
+#### MerNorns fetched by default; breed packs install only the breed
+
+[`32137780`](https://github.com/DotairZee/zeetures/commit/3213778041cfd561b43adc7a8f43cbf158d5b89d)
+
+MerNorns (Wafuru, pictures; genome by Lis Morris) join the breed packs
+fetched from the Eem Foo archive the first time a Creatures 2 world runs
+(owner: "now that we have all this swimming stuff in place, I want you to
+have mernorns included as a breed by default"), in their own slot m (me
+if it is taken). The archive's zip holds only the pack's installer,
+mernorns.exe, so the importer now opens an installer or zip found inside
+a zip (the Breeder's Kit's own import of that zip works too). The
+breed's genome is its sample creature Aqua's; Piscean's comes with it.
+
+A pack fetched by default installs only the breed (owner: "I don't want
+you to install anything other than the breed, even though there is a COB
+in the package"): ImportBreedPackQuietly leaves out the pack's COBs, the
+MerNorns' emergency.COB and the Kai Norns' milk vendor. The Breeder's
+Kit's own import still installs a pack's objects.
+
+The Kai Norns' "Baby's Milk vendor" is no longer offered in the Agent
+Injector (hidden-cobs.txt; owner: "remove Baby's Milk vendor from the
+Agent Injector"), for players whose Kai import already put it in their
+Objects folder.
+
+README and help: eight packs; only the breeds are installed.
+
+Tests: a new home with the Kai and MerNorn packs from a folder imported
+both (Mer in slot m, aqua.gen and piscean.gen; Kai in ka), with no COB
+added to Objects; with milk.cob there, the injector had no "Baby's Milk
+vendor" and still had Flood Volcano. 146 unit tests; check_saves ok.
+
+### 16 December 2026
+
+#### Flood Volcano in the Agent Injector; originals replaced by ours
+
+[`3c733274`](https://github.com/DotairZee/zeetures/commit/3c733274b6a9a9b7dc2b7b32bf7a4914c552f67f)
+
+Zeetures's own Flood Volcano, after Jay Dino's Flood Volcano v2.0, is in
+the Agent Injector (art/sprites/objects/Flood Volcano.cob, written by
+scripts/make_floodvolcano_cob.py; owner, 2026-12-16). Nothing of Jay
+Dino's COB is used: ours makes only an unseen keeper in the middle of the
+volcano (2 3 277), and volcano-waterlocks.cos floods the volcano while it
+is there, as it did for the COB's panels. For ours it makes the waves
+itself (C2's own wav5, 2 3 278). Its picture is drawn in the script.
+Removing it takes the keeper away, and the volcano drains.
+
+The volcano's rooms (163-170) are kept as water every 2 s: type 2, heat
+source and temperature 130, no radiation, as the COB's panels kept the
+upper ones; its lava rooms (164-166) lose their radiation too (the COB
+left it on, though its readme says the flood calms it). Creatures in the
+water get a little Water (chemical 97), as from the COB's panels. When
+the flood goes, the rooms get Eden's settings back: type 0, room 169's
+heat source 120, and radiation sources 50, 100 and 50 in 164-166 and 20
+in 167. The COB's own remover left them as type 1 with heat source 130.
+script-patches.txt: the lava's flame and bubbles (2 3 14, 15, 16) heat
+creatures only while the room is not water, in the game's scripts and in
+the COB's versions (which heated only in type-1 rooms, so never again
+once the flood was gone).
+
+A standing rule (owner, 2026-12-16): a COB that Zeetures has its own
+version of is replaced by it wherever it is found. additions/replaced-
+cobs.txt pairs them (original | its classifiers | ours | its
+classifiers; only Zeetures's own copy is read). The original is not
+offered in the Agent Injector; a player's builtin-cobs.txt that names it
+names ours instead; and a world with its objects loses them at load and
+gets ours, added as if by hand so it is saved (CobManager::replacements,
+replaceInBuiltinList, replaceInWorld).
+
+The injector put every Zeetures object into the hand; now only one whose
+objects the hand can carry (CobFileInfo::toHand), so for the Flood
+Volcano the view goes to the volcano.
+
+README credits Jay Dino.
+
+Tests (Home copies on ZH-FAM): ours added and removed, every room's
+settings back as before; a world saved with Jay Dino's COB, loaded: 20
+of its objects taken away and ours added, then saved, loaded again (one
+keeper) and removed, rooms restored; a builtin-cobs.txt naming the
+original now names ours, which is injected. 146 unit tests; check_saves
+ok. Not seen on screen: the injector's list, and the view on Add.
+
+#### Flood Volcano: water in the cavern's shape, two airlocks, rust kelp
+
+[`ebef2f35`](https://github.com/DotairZee/zeetures/commit/ebef2f358ba4639a2f767b047096485cda1b8a4d)
+
+When Flood Volcano v2.0 (a COB by Jay Dino) is in the world, Zeetures
+fits the volcano around its water (additions/volcano-waterlocks.cos, the
+owner's design, 2026-12-16). A watcher (2 1 171, every 2 s, INST) makes
+it all when the COB's water panels (2 3 21000) appear, even mid-game, and
+takes it all away when they go. Nothing of it is kept in saves; it is
+made again at every load. The COB's own objects and scripts are not
+changed, only hidden and drawn again.
+
+- Water in the cavern's shape. The COB's six rectangles of stippled water
+  covered the volcano's rock walls and the rooms beside it. They are
+  hidden (SHOW 0, kept for the COB's remover), and the same water is
+  drawn again inside the outline the owner drew: along the cavern's
+  walls, at the hatches and over the lava (zfvw, 2 3 267). It is made on
+  the player's machine (madeart/flood_volcano.cpp): a stipple with the
+  panels' pattern and shades as measured, nothing read from the COB. It
+  is drawn at plane 9000, in front of the volcano's foreground vents
+  (8999) as the sea airlock's water is, so they are under water too; the
+  COB's waves move to 9001, and the surface runs on to the cavern's east
+  corner (zfvs, 2 3 268: the first 18 px of C2's own wav5).
+- Two airlocks. The volcano's hatches (2 9 10, 2 9 211) opened straight
+  onto dry rooms. Each is now the inner door of an airlock that works as
+  the sea airlock does: a hatch opens once its chamber is flooded and the
+  outer door shut; an outer door opens once the chamber is drained (its
+  water sinks, bubbles rising) and the hatch shut; an interlock (2 1 172)
+  never leaves both open; the watcher lets a creature in a chamber out to
+  the dry side, and one in the water by a hatch in. West: room 212, outer
+  door 2 9 220 (the hatch's picture mirrored, zvdr) at the chamber's west
+  end, behind the egg layer. East: the passage to the potion room (room
+  213), outer door 2 9 221 (dor2) at the world's seam, the passage's end
+  (a doorway can only be at a room's edge). Every door swings away from
+  its chamber. Their water (zfaw, zfae; 2 3 265, 266) has ten pictures,
+  full to drained, the surface level as it rises under the east
+  passage's sloping ceiling, up to the line the owner drew. A door sets
+  its state before it moves: a message cuts short a running script, and
+  the interlock's, sent again until the door was shut, kept starting its
+  shutting over. Without the COB the hatches open as before.
+- Rust kelp. The volcano's floor bushes become the kelp clump in rust
+  colours (zfbr, art/seaplant.py --rust; OV08 1), stage, age and picture
+  kept. Their fruit look like the sea's (zfrk) and are the volcano's in
+  all else (OV02 2: EDTA against heavy metals), and rot as sea fruit
+  (food.cos). food.cos's rule that a bush standing in water becomes kelp
+  leaves the volcano to this. They are volcanic bushes again when the
+  COB goes.
+- The bushes just outside the two outer doors (6322/2133 by the egg
+  layer, 32/2202 past the seam) are taken away with their unripe fruit,
+  and planted again, full grown, when the COB goes.
+- The fire vent's flame (2 3 14, vflm) is hidden and quiet.
+- The far-east lift's balcony is open on its west side (door 174 to 173,
+  255; edges.cos makes it 150 against the fall to a dry floor):
+  creatures may walk off it into the water.
+
+SHOW now works in C2 scripts (openc2e's own; C2 has no SHOW).
+
+Tests (Home copies, Flood Volcano injected and removed with the
+Director): everything made within 2 s and gone, bushes and doors back,
+after removal; both airlocks cycled both ways by script and by the
+watcher; the race of the watcher and a press, which left both east
+doors open, now settles. 146 unit tests; check_saves ok.
+
+#### The volcano pit's watcher leaves scenery scripts put there
+
+[`78ed910b`](https://github.com/DotairZee/zeetures/commit/78ed910bf329ee5864a3d2be8db16e1bcb03c628)
+
+The volcano-pit watcher (additions/volcano.cos, 2 1 147) lifts objects
+that sink below the floor in the pit out of it every 2 seconds. It lifted
+every family-2 object there, so it also moved scenery a script placed on
+purpose. Flood Volcano v2.0 (a COB by Jay Dino) fills the volcano with
+six stippled water panels (2 3 21000, 300x500 from y 1900, attr 80); four
+of them were lifted 260 px, which drew a second band of water over the
+volcano's upper rooms and left the lava floor dry, and its lava-floor
+water pieces (2 3 21002) were lifted too.
+
+Now only objects that can get there by themselves are lifted: those that
+fall (attr 128) or that a creature or the hand can carry (1, 2).
+
+Tests (Home copy, Flood Volcano injected): every panel stays at y 1900
+and every piece at 2300; a ball moved into the pit is still lifted out.
+
+#### A creature with a fish's tail always swims, and has legs on land
+
+[`34478250`](https://github.com/DotairZee/zeetures/commit/3447825074377410452957ea77b3ca7f073456ba)
+
+Whether a creature has the MerNorn lower half is read from the leg
+pictures its genes give it, not from its breed, so a crossbreed that
+inherits the tail has it too. The MerNorn pack (Wafuru) draws its youths'
+and adults' tail as the legs: in each side view one shin picture (d or g)
+holds the tail and the other is empty. Ordinary legs draw both shins in
+every view. SkeletalCreature::skeletonInit reads this from the shins it
+loads (not from land legs) and keeps it as tailLegs (hasTail).
+
+A creature with the tail:
+- always swims, as a born swimmer, and never walks the seabed (frogs and
+  other water-breathers still do, in spells, as before), including in
+  closed water such as the seabed under the submarine, and with no way up
+  to air when it breathes water;
+- has legs on land whatever it breathes (landLegsTick), so a tailed
+  crossbreed with air-breathing genes does not drag its tail on land.
+
+If its genes switch its legs to another breed's at a later stage, the
+tail rule goes with the tail pictures. Help: the Amphibians and water
+topic says so.
+
+Tests (Home copies): an imported MerNorn grown to youth in the west sea
+swam, walked on land legs and slept at the surface, never walking the
+bed; with every norn given the tail pictures on its own air-breathing
+genes, 88 had the tail, 27 went into the water, 96 tail/legs changes, no
+bed walking while tailed, no drowning. OPENC2E_WATCH_SWIM prints when a
+creature gains or loses the tail, with the leg pictures.
+
+#### Suffocation falls fast once a creature can breathe again
+
+[`cfd087f0`](https://github.com/DotairZee/zeetures/commit/cfd087f095238ea5dff7b92def08962e41fee9bc)
+
+Caitlin: suffocation "drops only a little faster than it rises"; the
+owner agreed it should fall fast once the creature has air, as hunger
+falls after eating. Out of the water the genome's lactate let it fall
+about as slowly as drowning raised it (a norn surfacing at 84 took some
+550 ticks to reach 0).
+
+With air, Suffocation (chemical 15 and drive 14) now falls from full to
+nothing in 60 ticks (6 s): the same norn went from 103 to 0 in about 25
+ticks. "With air" follows what its genome breathes (readBreathing):
+breath not held under water and the air sense full, for those that
+breathe air; the air sense empty, for those that breathe water (in the
+water, or anywhere with a land form). One that breathes water and is
+drying out falls only to its dryness, which keeps it at least that.
+
+Developer aid: OPENC2E_TEST_DUNK_EVERY=N prints the dunked creature's
+breathing every N ticks.
+
+#### Creatures learn the name of a thing they are holding
+
+[`149ec5f8`](https://github.com/DotairZee/zeetures/commit/149ec5f894c2cbc0838494bc4b4895d69f9744df)
+
+Caitlin: taught the name of an item they held, creatures answered "?"
+almost every time, even with their attention caught and the Creature's
+View showing the item; "hand" worked. The hand's "what am I showing"
+passed over anything carried, so with a norn holding a ball the word
+went to whatever lay behind the pointer: in a headless repro, "toy"
+was taken for the implement behind the norn.
+
+Now a thing a creature holds counts as shown when the hand is on it,
+and its own held thing counts when the hand is at its face or on its
+body while its eyes are on the thing (handShowsTo, per listener). With
+the hand at the face of a creature watching the hand, the hand still
+means itself. A baby holding the thing takes the word for it too. In
+the same repro "toy" is now taken for the toy each time, the "?" comes
+only at the first lesson (a word it has never heard), and the norn says
+"toy" from the third.
+
+Developer aid: the director's "hold WHO F G S", a creature picking up
+the nearest object of a kind as its "get" does.
+
+#### History search in the Chronicles Kit; Owner's Kit notes wrap
+
+[`728554e7`](https://github.com/DotairZee/zeetures/commit/728554e74c7390b8ccc53d454d133f3babdc55fd)
+
+Two of Caitlin's notes:
+- Chronicles Kit &gt; History has a search box: only the entries with every
+  word typed in their date, kind, name or details are listed, with a
+  count ("56 of 7381") and a clear button. The matches are worked out
+  again only when the search or the history changes (and once a second,
+  for a renamed creature), since a world's history runs to thousands.
+- Owner's Kit &gt; Registration: the Notes wrap at the box's width and get
+  a scroll bar once they pass its height; before, every note stayed on
+  one line and ran out of the box. ImGui 1.91 has no wrapping text box,
+  so ImGuiUtils::InputTextWrapped turns the space where a line breaks
+  into a line break on screen (a space again in the note), which keeps
+  the text's length and the cursor where they are.
+
+#### Waving catches a creature's attention in two seconds
+
+[`526491dc`](https://github.com/DotairZee/zeetures/commit/526491dc86d2ac06c8f3cd3a2ca95bcff36450f3)
+
+Caitlin asked for it "just sliiiightly sooner": the hand now needs to
+wave by a creature's head for 2 seconds instead of 2.5 before its
+attention is held on the hand (OPENC2E_WAVE_MS still overrides). The
+Help page says two seconds.
+
+#### Snow: no overlay at all, only falling and lying snow
+
+[`cda220bc`](https://github.com/DotairZee/zeetures/commit/cda220bce2a33ad64876265f19d1a7362cb80d58)
+
+The cold cast (d8469e7e) is removed at the owner's request: they did not
+like the tint, and it slowed the game down (a second, cold copy of every
+object drawn over it each frame). Snow is now the falling flakes and the
+snow lying on floors and ground, with no haze or tint. The per-column
+reach of open air that the haze and the cast used is gone as well; the
+same walk down each column still keeps the wind above the true ground.
+
+#### Help: snow turns the outdoors paler and colder
+
+[`e2be69d8`](https://github.com/DotairZee/zeetures/commit/e2be69d8bb6ef6c0f2091bc0de98a413b2cb2bdd)
+
+The weather topic described the snow haze, which the cold cast replaced.
+
+#### Snow: a cold cast in place of the snow haze
+
+[`d8469e7e`](https://github.com/DotairZee/zeetures/commit/d8469e7eec025c30ee517968d4fd98716c8c3a24)
+
+The dotted snow haze over the outdoors is gone. Its reach was worked out
+per column and smoothed sideways, so it could not follow decks, bridges
+and cliffs: it ran on past roofs (the incubator deck) and needed a
+hand-placed patch for each spot. Falling snow and snow lying on surfaces
+are unchanged.
+
+In its place, while it snows, a paler, colder copy of the background is
+faded in over it. The strength follows how much of the view is open air
+(the old per-column reach), reaching full at half the view outdoors, and
+eases in and out over about a second as the view pans. The copy is made
+once per background, through a table of all 65536 16-bit colours:
+colours are muted a third toward grey and moved a fifth of the way to a
+pale blue-white, while bright, strongly coloured warm colours (lamps,
+lit windows, fires) are kept.
+
+Objects drawn over the background take the same cast, each frame's cold
+copy made once and kept, so the scenery pieces laid over the background,
+waterfalls and plants match the background around them. Creatures,
+speech bubbles, the hand and what a creature or the hand carries keep
+their own colours. Remote cameras and creature photos have no cast.
+
+Developer switch: OPENC2E_SNOW_CAST_NOW=1 shows the cast at once, with
+no easing (screenshots).
+
+#### Creatures find their way back to water, and keep to the lift they chose
+
+[`453c1b8b`](https://github.com/DotairZee/zeetures/commit/453c1b8b9e8464eeb0d445c480ea1d6db9969b10)
+
+Amphibians drying out now plan a route back to the water over a map of
+rooms, walks, drops and lifts (Drying::waterTripStep), instead of heading
+for the nearest water in a straight line. The route is judged from where
+the creature stands (its foot, when its middle is in sealed rock beside
+the hollow tree's lift), and on the way the scent of water is not
+followed off the route. When the next step is a lift, the mind goes to
+that lift, calls it and rides it.
+
+For every creature, a lift chosen for a change of floor is kept: it walks
+to that lift and stops there, waits only for a lift it called (or one
+called already), and gives up after a while. In Home copies creatures
+rode lifts to another floor about 35% more often and ate about 10% more.
+Frogs drying out fainted about 4 times a day in copies, down from 18.
+
+Dev aids: OPENC2E_WATCH_ROUTE=1|2, OPENC2E_WATCH_RIDES (RIDE DONE and
+RIDE GAVE UP lines), OPENC2E_NO_LIFT_KEEP (the old lift choice, to
+compare).
+
+#### MerNorns grow legs on land and their tail back in the sea
+
+[`1e7c9e31`](https://github.com/DotairZee/zeetures/commit/1e7c9e315bbefafe83be5aa6a1acbfd8ad94e18c)
+
+A genome that breathes only water (the MerNorn pack's adults) now has a
+land form: it breathes in the water and on land, as an amphibian, and
+dries out on land as one, so the sea stays its home. Eight ticks after
+it leaves the water its tail turns to legs, and back again eight ticks
+after it goes in. The pack draws legs only for its babies and children,
+so on land it walks on C2's own H norn legs, read from the player's game
+and recoloured to its body in memory; nothing is copied.
+
+Developer aids: OPENC2E_NO_LAND_FORM keeps it to the water as the pack
+wrote it; OPENC2E_LAND_LEGS=h draws the H legs as they are, and =child
+its own breed's child legs, recoloured and sized as H's are to their
+body. The director's follow takes "marked", the creature a caos cue
+marked with OV97 = 1.
+
+#### MerNorns breathe in the sea again; water-breathers swim like the rest
+
+[`c8aebc03`](https://github.com/DotairZee/zeetures/commit/c8aebc035653e7eaf0fa0d580e2ffe4e75afcafa)
+
+Adult MerNorns (pictures by Wafuru, genome by Lis Morris) suffocated in
+the sea. Their genome breathes air everywhere as children and only in
+water as adults, by an air emitter that fires when the air sense is
+empty. Water-breathing was read once per life, as "any emitter not on the
+air sense", so a MerNorn counted as a water-breather from birth, its head
+was never under water, and the air sense never emptied. Breathing is now
+read from the genome at each life stage (readBreathing), and a creature
+whose genome breathes water has an empty air sense whenever its body is
+in the water.
+
+Creatures that breathe only water (adult MerNorns) stay in it: they do
+not hop or climb out, do not wade out up a ramp (an edge stop where the
+water ahead grows shallow), hop into water from raised planks at once,
+and out of it press for water as one dried out would. They do not see
+vehicles as things to use, and GPAS does not gather them: the
+submarine's rescue watcher took one from the west sea's surface, as
+though drowning, and it suffocated aboard.
+
+Every creature that breathes water (MerNorns, Frog Norns) now swims like
+the rest, born the best of swimmers, never tiring afloat, and in spells
+of its own walks the bed instead, as before (owner: "amphibians \*can\*
+also walk on the seabed, if they like"). A swimmer counts as in the
+water even where its swimming pose lies above the surface.
+
+Developer aids: the director follows a creature by name; a test import
+shows no popup; WATCH DRYING prints the rooms at the middle and feet.
+
+#### Version 0.82.2
+
+[`55d09604`](https://github.com/DotairZee/zeetures/commit/55d096044bed959804e32fe62a7cc2c295f29adb)
+
+## Version 0.82.2
+
+Amphibians find their way back to the water: a drying frog on a boardwalk or dock over water hops down into it instead of fainting on the planks, and frogs near the world's edge no longer walk away from water just across it.
+
+### 16 December 2026
+
+#### Amphibians hop down into water from planks; seam-aware water finding
+
+[`b0c81787`](https://github.com/DotairZee/zeetures/commit/b0c81787153951d5911bc1e39e8da06829953973)
+
+A drying amphibian on raised planks over water it can get into (the
+incubator's boardwalk over its pool, a dock) now hops down into it: a
+short crouch, then an arc into the water. Before, the planks were a wall
+between it and the water below, and frogs fainted on the boardwalk.
+Drying::waterToHopInto finds such water (reachable, deep enough, within
+80 px below), and the way-in listing counts these hop-down spots. The
+landing spot moves ahead only within the same room, so a frog at the
+west dock's end no longer lands dry on the shore.
+
+The nearest water is measured across the world's wrap, so a frog near
+the seam no longer paces away from water just over it.
+
+#### Version 0.82.1
+
+[`ecd1e667`](https://github.com/DotairZee/zeetures/commit/ecd1e66786dcfaca8c0991f2426526893ec0df25)
+
+## Version 0.82.1
+
+Windows: 0.82.0 for Windows, which did not build (the Windows downloads stayed at 0.81.1).
+
+### 16 December 2026
+
+#### Windows builds: define M_PI in Swimming.cpp
+
+[`6e4d97ff`](https://github.com/DotairZee/zeetures/commit/6e4d97ff487ccd865c96334cb7c45b10a7df8a89)
+
+MSVC defines M_PI only with \_USE_MATH_DEFINES, so both Windows builds of
+0.82.0 failed in Swimming.cpp (C2065 'M_PI' undeclared, with C2660 and
+C2737 following from it) and kept 0.81.1. The same guarded define
+Agent.cpp and caosVM_motion.cpp use.
+
+### 15 December 2026
+
+#### Version 0.82.0
+
+[`3d8828a6`](https://github.com/DotairZee/zeetures/commit/3d8828a690b0ae335c70805d6eedeabd11d1923d)
+
+## Version 0.82.0
+
+Creatures swim: they float, paddle and dive, judge their breath, learn to swim by experience, watching and age, remember ways across water, and haul themselves out onto ledges and docks. Amphibians: Frog Norns and others who breathe water dry out on land over three days, faint when dry, and are saved by water, rain or puddles, and they hop out of the water. The west sea's airlock is pressed from either side instead of working by itself; the submarine no longer sweeps up swimmers; the west sea's current and jump pads are gone, and swimmers no longer bounce up through the west dock. Three new achievements; speech bubbles no longer carry a clear box through snow haze; a fix for a Windows crash in the sound thread and a weather hang.
+
+### 15 December 2026
+
+#### Amphibians dry out over three game days, not one
+
+[`3dd826d8`](https://github.com/DotairZee/zeetures/commit/3dd826d8dd18df67e8a5587a6fe15f0e472cf0e0)
+
+At one day, a day's test of Home had 20 of 42 amphibians faint and 17 die
+of drying out: they head for the water but too often fail to reach it.
+At three days none died. The help and the Breeder's Kit say so.
+
+#### Haul out of the water; amphibians; west sea changes; bubbles under haze
+
+[`7889c68a`](https://github.com/DotairZee/zeetures/commit/7889c68a7fa32eebc38ca9d076f2a817de7aca24)
+
+Climbing out (owner, 2026-12-15, from the mock-ups):
+- Swimmers haul themselves out onto a ledge: hands up on it, three
+  heaves, the near knee up, then standing (15 ticks; "twice as fast" as
+  the first mock-up). A weak swimmer may slip back and try again later.
+- Amphibians hop out: a crouch, a spring with arms reaching, and a
+  landing. A walking amphibian that bumps a wall at the water's edge
+  hops out too. OPENC2E_CLIMB_STYLE=hop|glide for testing;
+  OPENC2E_SHOT_CLIMBS films a climb and the moments after.
+
+Amphibians (merged from the swimming work; Caitlin's idea): amphibians
+dry out on land, faint when dry, and die if left dry; water, rain, and
+puddles wet them again. Drying is saved with the world. Three new
+achievements (Back to the Water, Fish Out of Water, Saved by the Rain);
+the achievements table may now grow past a hundred.
+
+West sea (owner's annotated screenshot and video, 2026-12-15):
+- The submarine no longer sweeps up swimmers.
+- The west airlock is no longer automatic: either door can be pressed,
+  by a creature beside it or by the hand, to send a creature through,
+  sea to pool or pool to sea.
+- The shelf current beside the airlock and the west sea's two jump pads
+  are gone.
+- The west dock: its floor is closed to the water below and level with
+  the planks, so swimmers under it no longer bounce up through it;
+  water under a closed ceiling counts as covered, and nobody climbs out
+  from under one.
+
+Speech bubbles under snow haze are copied back only where the bubble's
+picture is drawn, not their whole box, which showed as a moving clear
+outline around each bubble.
+
+#### Merge swimming into creature-mind
+
+[`0ab138e1`](https://github.com/DotairZee/zeetures/commit/0ab138e1faa905a20840507465e9a11856c7590f)
+
+\# Conflicts:
+\#	src/fileformats/ImageUtils.cpp
+\#	src/openc2e/creatures/CreatureAI.cpp
+\#	src/openc2e/creatures/CreatureMind.h
+
+#### C2: under water a straight leg's foot tilts slightly forward, and feet turn by eighths
+
+[`97e53539`](https://github.com/DotairZee/zeetures/commit/97e53539c688e05eb6d9dd97bdbd9872abf85243)
+
+The owner's change to the leg rule: "when legs are straight, only a
+slight forward-tilted foot. when they are bent, the ankle is also bent."
+A straight leg's sole (measured from each foot picture's drawn pixels,
+heel to toes) now runs along the shin tilted 20 degrees forward; a knee
+bent past 40 degrees turns the foot a quarter round from the shin.
+
+Quarter turns alone could not give that slight tilt everywhere (a
+grendel's climbing kick had only 28 degrees forward or 62 back), so a
+foot's pictures are also turned by 45, 135, 225 and 315 degrees when
+they are made, offered only to the under-water feet. The turn is
+ImageUtils::PixelTurn: the picture enlarged eight times by Scale2x,
+turned, and sampled at each new pixel's middle (the RotSprite method),
+so no colour is blended. attFile has room for the extra joint rows
+(16-71). OPENC2E_SWIM_FEET_QUARTERS turns the eighths off and
+OPENC2E_SWIM_FEET_TILT sets another tilt, to compare.
+
+#### SDL_mixer: three upstream crash fixes (a Windows crash in the sound thread)
+
+[`2220b35c`](https://github.com/DotairZee/zeetures/commit/2220b35c35ab25dfc9ad5f514061ff4ec895d4f8)
+
+A tester's crash dump (0.81.0, Windows): an access violation on SDL's
+playback thread in RecoverWasapiIfLost, calling IAudioClient_Stop after the
+device failed. The WASAPI client object's memory held mixed float audio
+(identical left/right pairs), so something in the audio stack had written
+mixed sound over it. Our code only drives SDL_mixer; three crash fixes made
+upstream since the vendored 3.2.2 are taken here, each marked in the source:
+
+- 4aab76ed (#869): lock each track while mixing it. Before, the mixer read
+  a track's state unlocked while the main thread changed it; we set every
+  playing sound's 3D position (panning) and gain from the main thread.
+- 33fe7b12 (#855): a play limit before the start position no longer makes
+  the byte count negative.
+- 52011be7 (#852): MIX_StopTrack(t, 0) is safe when a stopped callback
+  destroys the track.
+
+Our track-stopped callback takes only its own leaf lock (s_stopped_mutex),
+so the new track lock cannot deadlock with it. Tested on ZH-FAM: Home for
+260 seconds with sound (4,880 sounds started, no stall), 114 tests, saves
+check ok. Not reproduced: there is no Windows machine here, and the trigger
+is probably a sound device change.
+
+#### Version 0.81.1
+
+[`0a97b976`](https://github.com/DotairZee/zeetures/commit/0a97b97631cd44834c155081c9b96e51cd6588e6)
+
+#### C2: under water a swimmer's feet follow the leg, not a table of marks
+
+[`fe3541e0`](https://github.com/DotairZee/zeetures/commit/fe3541e0b491aefeca22f249de1040ebf3efdeeb)
+
+The owner's principle for the feet: "when the leg is extended, so is the
+foot; when the leg is bending, so does the foot". footByLeg reads the
+thigh and shin pictures just chosen: a knee drawn bent more than 40
+degrees keeps the foot at the angle it has to the shin standing (foot
+picture 0 against shin picture 0, the breed's own), flexed; a straighter
+knee turns it a quarter further, toes along the shin. The nearest of the
+foot's four quarter turns is shown.
+
+Checked against the owner's marked table (underFeet, every 15 degrees of
+pitch, five frames, both facings) in the engine: the norn's near foot is
+the same in 128 of 130 cells; the two that differ are the draw in at 60
+degrees diving, marked straight with the knee drawn bent 53-57. The
+grendel and ettin, whose art differs, change more (57 and 14 near feet);
+the table was marked on a norn only. OPENC2E_SWIM_FEET_TABLE=1 uses the
+table instead, to compare. The stills aid (OPENC2E_SWIM_POSES) also logs
+each leg's thigh, shin and foot angle as drawn.
+
+#### Weather: a hang when every new raindrop landed in the frame it was made
+
+[`fce3f8d1`](https://github.com/DotairZee/zeetures/commit/fce3f8d172b1078e0d4c6472f4b884f8f24e7188)
+
+A raindrop that landed or left the view was replaced at the end of the
+list the drawing loop was walking, so the new drop was moved in the same
+frame by the whole frame's step. Where the sea's surface (or anything
+rain stops at) was just under the top of the view, each new drop landed
+in that first move and was replaced again, without end; each landing
+also added a splash, so memory grew as well. Seen with the camera under
+the sea in rain, in OPENC2E_FAST's long steps (swim stills: about one run
+in three hung at 100% CPU; under gdb, World::drawWorld &gt; Weather::draw,
+in the particle loop and in the splash list's growth). Gone drops are now
+replaced after the loop and move from the next frame: six runs at once,
+none hung.
+
+#### C2: swim feet set every 15 degrees of pitch, as the owner marked them
+
+[`b0b66e65`](https://github.com/DotairZee/zeetures/commit/b0b66e65087560022c70a7da20d43d3a15e390c0)
+
+The feet's table (underFeet) had a row every 30 degrees, so a mark at one
+pitch spread to the pitches either side (a mark at -90 also turned -75).
+It now has a row every 15 degrees (the nearest; level under LEVEL_PITCH,
+as before), and the owner's marks on a sheet by 15 degrees (2026-12-15:
+"rotate back", "rotate forward"; the same facing east, mirrored):
+- back (toes along the leg): the glide at -90; the glide, draw in, kick
+  and sweep back at -45; the draw in at 45, 60 and 75;
+- forward (toward the knee): the kick and sweep back at -75.
+Every other cell is as it was: the sheet by 15 degrees, before and after,
+differs in those ten only, on a norn and a grendel, facing either way.
+
+## Version 0.81.1
+
+Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line went into a new bubble); creatures can press the memorial stone again, for its comfort and its tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands.
+
+### 15 December 2026
+
+#### Typing bubble no longer vanishes mid-word
+
+[`154b9686`](https://github.com/DotairZee/zeetures/commit/154b96866fbc34574a5b41dfa0261a4c750d1fe9)
+
+A tester's report: the hand's typing bubble sometimes went away part-way
+through a word, the rest of the line going into a new bubble, at least
+once every session. The Bubble's timeout was never set for the typing
+bubble (only speech bubbles were given one), so it started with whatever
+the memory held and Bubble::tick killed it when that count ran out. In a
+copy of Home, 30 of 60 typing bubbles began with a leftover count (6 at 4
+ticks, one at 49, others in the hundreds or billions); with the timeout
+(and leftside) set in the constructor, all 60 begin at 0 and a typing
+bubble lasts until Return, Backspace to empty, or lost focus.
+
+#### C2: swim feet turned as the owner marked them, frame by frame and by pitch
+
+[`2fed4fb1`](https://github.com/DotairZee/zeetures/commit/2fed4fb13e9e35762d81bee2b85438150f9d0410)
+
+The owner marked a sheet of the under-water stroke in every direction
+(pitch -90 to 90 by 30, each of its five frames): turn this foot back a
+notch, turn that one forward a notch. The feet's notch is now a table by
+pitch (the nearest of the seven) and frame (underFeet) instead of "a
+quarter toward the knee climbing or diving, and in the reach". Climbing
+straight up, the kick and sweep back point their toes along the leg;
+climbing at 30 degrees, and diving at 60 and 90, so do the glide, kick
+and sweep back; level, the draw in turns its foot toward the knee; at
+-60 and 30 every frame keeps the turn.
+
+Nine of the sheet's pictures had been taken a tick late and showed the
+next frame: OPENC2E_SWIM_POSES changed the pose every two ticks and asked
+for the picture on the second, which the next drawing could miss. Each
+mark is put to the frame its picture showed (found by comparing it with
+steady pictures), and six cells the sheet never showed keep their turn.
+The aid now holds each pose four ticks and asks in the middle, and takes
+OPENC2E_SWIM_POSES_STEP for the degrees between pitches.
+
+#### C2: a swimmer making a crossing heads for its far side, not the way it faces
+
+[`1a5af764`](https://github.com/DotairZee/zeetures/commit/1a5af76438e77477184c4552299b10b4c79e2594)
+
+In the water, a creature paddles the way its body faces as it walks. The
+shore's edge objects (C2's own, which turn a walker round before the
+drop) turned a norn setting off on a learned crossing back toward its
+own bank as it stepped off, and it climbed straight out again: four
+tries, four misses. Now a creature whose mind is making a crossing
+(mindSwimTo) swims toward the crossing's far side whichever way it faces,
+until it is within 40 px of it. In a copy of Home, a hungry norn crosses
+the west sea (about 590 px) to the west dock, and a norn watching from
+the bank learns the crossing.
+
+Developer aids:
+- Director "mind WHO LINE": a line of saved mind state added to a
+  creature's mind (NOW: its mind's tick; HEREX, HEREY: its middle; WHO
+  may be "selected"), to give it a crossing or a meal to remember.
+- OPENC2E_SWIM_POSES=DIR with OPENC2E_SWIM_DEMO: the demo swimmer held in
+  each frame of the under-water stroke, facing east and west, pitched
+  -90 to 90 by 30, with a picture of the window at each.
+- OPENC2E_WATCH_SWIM lines say where a crossing is headed.
+
+#### Cryolab's view follows its cabinet; creatures can press the memorial stone
+
+[`1e90fe69`](https://github.com/DotairZee/zeetures/commit/1e90fe69a4954350c9c9e876c86c31e54ed67db6)
+
+The Cryolab's unlock swung the view to the cryo cabinet's usual place
+(4395, 1500), and its notice kept that place; both now go to the
+cabinet's middle wherever it stands (Experiments::cabinetMiddle), its
+usual place only if it is missing. The memorial stone's "Together" notice
+and its tablet already went by the stone itself, wherever it was moved.
+
+The memorial stone (2 3 254) is made to be pressed only by creatures,
+never the hand (owner, 2026-11-15), so it is not activateable; the rule
+that refuses a creature's activation of an object that is not
+(2026-11-21, for the submarine) refused every creature's press of it, so
+its comfort and its tablet never came. It is excepted. Tested on ZH-FAM:
+a creature pressing the stone moved to the forest floor had Loneliness
+Decrease 41 and the tablet opened above the stone there; the cabinet
+moved to 2400,1200 and the unlock swung the view to its middle.
+
+#### C2: swim poses fixed, carrying while swimming, and learned ways across water
+
+[`9b437e34`](https://github.com/DotairZee/zeetures/commit/9b437e349dfccb966158b58d516a357675bffe26)
+
+Poses (owner's picks from a before-and-after sheet):
+- Climbing or diving (pitched 15 degrees or more), the feet are a quarter
+  turn toward the knee in every under-water frame, and the glide and
+  sweep back bend their elbows forward. Level, the poses are as before.
+- No forearm points more than 10 degrees behind its upper arm (35 level,
+  where the owner kept the glide's): the sweep back's bent 45-82 degrees
+  backwards climbing. The paddle's pull bends forward too.
+
+Carrying:
+- A swimmer holding something keeps both arms before its chest, the
+  legs swimming on, and goes at 55% of its pace (pushing up to the
+  surface at 80%): its hands are full.
+- What it holds stays at its hands: the rule that keeps a carried thing
+  above its carrier's feet used the standing creature's box, and pushed
+  it off a diving swimmer's hands.
+- OPENC2E_SWIM_DEMO takes ",1" after the genus: the demo swimmer holds
+  the nearest thing it can carry.
+
+Routes and water:
+- A plain walk that comes to deep water on its side stops there. Walks
+  are chosen away from water, but one under way walked on into the next
+  room and off the shore: novices' swims in an hour of Home fell from
+  107 to 49 (four copies each).
+- Place-map steps made in deep water or falling into it are marked wet
+  (saved; older saves read them as dry) and never used on a route.
+- Ways across deep water (swim links, saved) are learned from its own
+  swims from dry land to land at least 150 px along, and from watching
+  another make one (oldCreature::watchSwim, seenSwims). A creature that
+  will swim plans routes to remembered food over them, costed by length
+  and how uneasy it is in the water; it walks to where the crossing goes
+  in, sets off, and swims on toward the far side while its breath and
+  time last (MindOutput::swimToX: the engine swims it on that way though
+  it sees no way out yet). A crossing missed or given up counts against
+  it. In the water, a creature at ease enough now keeps swimming the way
+  it walks (phase 4 meant to; its intoWater was cleared in the water).
+- The Mind Kit says how many ways across they know.
+- MindWater tests: crossings learned and saved, none from being dropped
+  in; a good swimmer crosses for food it remembers, a novice and one that
+  knows no crossing do not (143 pass).
+
+#### C2: creatures choose to swim and dive, and learn how deep water feels (swimming, phase 4)
+
+[`4fcf3a32`](https://github.com/DotairZee/zeetures/commit/4fcf3a32f3c564a337b257dd30fa19ea3d202dc2)
+
+- The mind learns how it feels about deep water (-1 dreads it .. 1 at
+  home) from how each swim went: a good one (breath never below half)
+  eases it, more for a longer one; one that left it short of breath sets
+  it against the water, the lower the breath the more. Paced by its
+  readiness to learn about being under water (mind gene); seeing another
+  struggle for breath in the water makes it warier. Saved (waterfeel).
+- Its ease in deep water is its swimming skill times that feel, plus a
+  little boldness. At 40% it goes in on purpose: for what it wants in the
+  water or past the edge (the engine marks such things wet, reachable by
+  swimming, and under the surface), diving for them if it dives well
+  enough. At 70% it also wanders in to swim. Never babies, nor the tired.
+  Its ordinary routes still never lead into water.
+- The engine lets a creature whose mind means to go in step off the edge
+  (MindOutput::intoWater), and such a swimmer crosses the way its mind
+  walks when it sees a way out on that side.
+- At the surface, breathing, a creature at ease in the water is in less
+  of a hurry to leave it.
+- The Mind Kit's Genes tab shows its ease in deep water, how it feels
+  about it, its swims, and whether it goes in by choice.
+- MindWater tests (5): novices stay out, good swimmers are willing; they
+  go in only for something; good and bad swims; saved; food past the
+  water wanted only by swimmers. OPENC2E_SWIM_SKILL now applies on land
+  too, and OPENC2E_WATCH_SWIM marks swims begun on purpose.
+
+#### C2: swimmers look wet: tinted under water, gliding, ripples, splashes and sounds (swimming, phase 3)
+
+[`3924949a`](https://github.com/DotairZee/zeetures/commit/3924949ae77c4090243c37f7ae5d8f50523b3dcb)
+
+- Parts below the surface line are drawn bluer and darker, the deeper the
+  more; a part across the line is drawn twice, clipped at it. The line is
+  the swimmer's water column, or the column at the feet of a creature
+  standing in water (wading, the seabed). RenderOptions gains a colour
+  tint (SDL texture colour mod).
+- A swimmer is drawn gliding between ticks at the player's creature frame
+  rate, as walkers are; what it carries, its speech and its halo follow.
+- Ripples spread from swimmers at the surface (far half behind, near half
+  in front); falling in throws up drops by how hard it hit; surfacing,
+  going under and hauling out make small splashes. Drawn lines only.
+- Water sounds from the player's own game at runtime, silent where it
+  lacks them: bubf for a hard fall in, lap1/lap2 for small splashes and
+  some strokes, bubbles under water. OPENC2E_WATCH_SWIM lists each.
+
+#### C2: under a ceiling, swim only when dropped there; divers keep their target
+
+[`842d208d`](https://github.com/DotairZee/zeetures/commit/842d208d19a3c46e92c2dd623988888944633dcf)
+
+- Home's seabed below the east sea's ceiling is where the submarine sets
+  creatures down (its stations at x 6225 and 6700) to explore on a held
+  breath. Diving had them swim off to the open sea instead. Water under a
+  ceiling is now swum only by a creature dropped there (by the hand, or
+  another that carried it: SkeletalCreature::lastCarriedTick) with a way
+  to air, or one that dived there; otherwise it is walked as before.
+- The mind's wish to go for something comes and goes from tick to tick,
+  so a swimmer going for something below flipped between diving and
+  paddling each tick at the surface. What it went for in the last 15
+  ticks still counts.
+- Developer aid: OPENC2E_SWIM_AS_DROPPED=1 counts a script's move into
+  water under a ceiling as a drop, for testing.
+
+#### C2: divers pass doorways where nearest; no swimming through shut walls
+
+[`15df776a`](https://github.com/DotairZee/zeetures/commit/15df776a1a385b88d86574a5842f531a95ef772b)
+
+Two faults the Home census found in diving:
+
+- A diver was aimed at the middle of each doorway. Where water rooms meet
+  along a tall doorway (Home's east sea, rooms 123, 153 and 154 at x
+  6391), a diver on the boundary switched between rooms each tick, and so
+  between "down to the doorway's middle" and "up", and stayed there until
+  it drowned. Doorways are now kept end to end and passed where nearest
+  (14 px in from each end), and the probe ahead of a diver sliding along a
+  wall points the way it moves, not the way it faces.
+- A creature walking against the wall of a dry room beside water behind
+  shut doors (rooms 14 and 155, beside 31 and 154) had its body in the
+  water and began swimming there: in the sealed pocket under the dock it
+  pressed against the ceiling until it starved; from room 155 it swam out
+  through a shut wall. Swimming under a ceiling now begins only with its
+  feet in the water too, having fallen in or come from water joined to it
+  by a doorway it fits through, and where the water has a way to air; a
+  sealed pocket is walked as before.
+
+#### C2: creatures dive, judge their breath and find their way to air (swimming, phase 2)
+
+[`c6c7e8d1`](https://github.com/DotairZee/zeetures/commit/c6c7e8d14e776221ddf8361e623e90863ebf92e8)
+
+A swimmer now goes under water for what its mind is going for when that
+lies under the surface, strokes to it along a route through the water
+rooms (doorways it fits through), and makes for air when its breath says
+so; in water under a ceiling it is under throughout and finds the way to
+the nearest open surface. Under water it turns gradually (8 degrees a
+tick, never steeper than 80), surges after each kick, slides along walls,
+and drifts up limp when asleep or unconscious. Back near the surface it
+hands over to phase 1's floating and paddling.
+
+Diving is a fourth learned skill (SwimPhysics::Skill::under), learned
+from time under water, by watching, and paced by the Swimming gene and
+age like the others: how fast it swims under water, and how well it
+judges its breath. A novice turns for air with half its breath left and
+reckons the way back as the straight line; a practised diver stays down
+until it needs what is left, with a margin, and reckons the real way
+round rocks and under ceilings.
+
+Saved as a fourth value on swim-skill lines (older lines load with 0).
+The Mind Kit's Genes tab shows a Diving bar. Developer aid:
+OPENC2E_SWIM_GO_FOR="family genus species" sends every swimmer after the
+nearest object of that kind. Tests: SwimDive (5).
+
+#### 0.81.0 takes in the last commits; README hours
+
+[`b95d7d60`](https://github.com/DotairZee/zeetures/commit/b95d7d60c516a3af2573a8be1ed52416144ded36)
+
+The 0.81.0 changelog entry now runs to the Achievements Kit resize
+(33f03fce), so nothing is left as Unreleased, and its summary names the
+other changes in it (soil and plants, eggs, cacti, eye colour, Stay, the
+Shee statue, the Doozer and fountain, file dialogs). README: about 349
+hours of work.
+
+## Version 0.81.0
+
+Achievements: a hundred to earn, in ten kinds from care and breeding to rare happenings and the long haul, some of them secret until earned. The Achievements Kit (the medal at the head of the Special toolbar, or Tools > Achievements Kit; a window you can size) shows what this world has earned, when and by whom, and what you have earned in any world. Each one earned is a gold notice with a little chime. Old worlds are credited at once with what their records already show. Also: soil that holds steady (old worlds' worn-out ground recovers), plants that come back where they died out, teal pods and trumpet flowers that seed again; hatching eggs kept within the population limit; juicy cactus seeds, the Spikeocausius in the desert and its launcher on the tree deck; truer eye colours in Creature's View; "Stay" taught by the verb computer; the Shee statue known as "Shee"; the Doozer and water fountain built into every world; file dialogs in front of the game window.
+
+### 15 December 2026
+
+#### Achievements Kit: a smaller window the player can size
+
+[`33f03fce`](https://github.com/DotairZee/zeetures/commit/33f03fceebc903e4acbb8a19fb9906c94c3d2063)
+
+The owner found the kit's window too big (it opened at about 755 x 560).
+It now opens at 540 x 400 and can be resized; the list fills it.
+
+- KitDef gains a size: a resizable kit's size when first opened (the
+  others keep 960 x 360).
+- The ten category buttons become one dropdown ("All kinds"), on the same
+  line as the Show checkboxes.
+- The two summary lines become one ("36 of 100 earned here (33 already
+  true); 0 in all your worlds"); when tracking began and the secrets still
+  hidden moved to its tooltip.
+- No header row; badges 18 px across instead of 26; descriptions and dates
+  wrap to the window's width; progress bars fill the Earned column with
+  the count on them.
+
+#### Merge the achievements work into creature-mind
+
+[`9a684633`](https://github.com/DotairZee/zeetures/commit/9a684633358f2d7824277bfe3714b8137da6288a)
+
+#### Version 0.81.0
+
+[`cf1dc354`](https://github.com/DotairZee/zeetures/commit/cf1dc354c4f4bd410e0c75713ff868c47f703bd4)
+
+#### Achievements: 100 to earn, an Achievements Kit, gold notices
+
+[`52618571`](https://github.com/DotairZee/zeetures/commit/52618571bc30d4869cb6bc8d92e77f2afba36b05)
+
+The owner asked for achievements (2026-12-14) and chose: each world keeps
+its own and the player's book keeps every one earned in any world; a kit of
+their own, first in the toolbar's Special band; old worlds credited with what
+their records prove; secrets hidden until earned.
+
+- creatures/Achievements.h/.cpp: the table of 100 in ten categories (care,
+  breeding, life, words, places, ecology, kits, grendels and ettins, rare,
+  long haul), each with stars, an optional count, an optional hint (secrets)
+  and the preference some need (strange lightning, grendel personalities,
+  Zeetures weather). Detection reads new life-log entries and life-story
+  entries as they are made, looks at the world once a minute (census,
+  records, generations, words, friends, kinds, calendar, hatchings), and
+  every 20 ticks at where creatures are (Eden's waterfall tunnel, volcano
+  passage and temple top), the Spinnomosa's launcher's carrier, the
+  creeping plants' starting places, glowing creatures at night and ettins'
+  hoards. Saved per world (achievement-\* lines in the world's state), and
+  in the player's book, achievements.txt in the user folder (not written
+  while any developer or test switch is set).
+- Old worlds: at the first load with no record, a quiet pass over the life
+  log, life stories and world credits what is already true ("Already
+  true"), with one notice for them all. A world started in Creatures 2
+  earns Welcome Back.
+- Hooks: eating (Agent::fireScript event 12), hand-feeding, vehicles
+  (submarine, flying fox, sauna seat), weather (each sky, snow, blooms),
+  lightning (struck eggs and plants, gifts, backwards speech), defending
+  (grendel personalities), the colony's own words and names learned from
+  the hand, stimuli from the hand (tickle, slap), and the kits (Breeder's,
+  Hatchery, Observation, Science, Ecology, aphrodisiacs, each kit opened).
+  The creature mind stays engine-free: MindOutput::happened carries what
+  it noticed (obeyed, good advice, Shee shelter, well travelled, a
+  delivery to the incubator).
+- New C2 CAOS command ACHV \[key\], used by sea-pads.cos (splashdown),
+  westlock.cos (through the lock), memorial.cos (a moment's peace) and
+  goldfish-spawning.cos (something fishy).
+- lifeLogEntry::achievement: gold status-bar notices with a three-note
+  chime (zbl2-zbl4); a fresh one goes ahead of illnesses for five minutes;
+  a click opens the kit at it; a Preferences switch under The world.
+- openc2eimgui/AchievementsKit.cpp: This world and All worlds pages,
+  category buttons and Show filters, badges (earned, already true, secret,
+  not yet), progress bars, names that go to the creature.
+- Toolbar: the Special band is always shown, led by the kit's medal (our
+  own art, art/toolbar_medal.py, data/toolbar/achievements.png); the
+  Cryolab's snowflake follows once unlocked. Tools &gt; Achievements Kit.
+- Help: the Achievements Kit topic, and its mentions under the toolbar,
+  notices, kits and where things are kept.
+- tests/AchievementsTest.cpp: the table (100, ten per category, unique
+  keys and names, hints only for secrets) and the saved record's round trip.
+
+#### Buffered soil, plant refuges, and teal pods and trumpet flowers that seed
+
+[`cbb192b6`](https://github.com/DotairZee/zeetures/commit/cbb192b6745f33c0a775df4267aa14928d32ce8c)
+
+The forest floor under the treehouse went bare in the owner's world: the
+nutrient cycle carried rooms' whole mineral stores downhill into the rooms
+at the bottom of the map, which had no way out, refilled rooms short of
+organic from nothing, turned decay into minerals one for one, and counted
+deaths twice; minerals reached 204-255 against plants' bands of 180-200,
+and teal pod plants and trumpet flowers died out everywhere.
+
+Soil (owner's choice, option C of the proposal): organic above a room's
+own level decays (x1.5 per +50 warmth), 30% becoming minerals; nothing
+refills organic; minerals stay within 25 of the room's own level, settle
+back, and only the surplus leaches downhill or away to ground water. Old
+worlds come back into band on the first tick. Deaths feed the soil once
+(the game's +50). New CAOS INTB, the room's own mineral level; fruit bushes
+grow by how much richer than usual the soil is (usual ground as before).
+
+Plants: plant-refuges.cos gives each place of the game's pear, teal pod,
+trumpet, tomato and nut plants two young plants when none of its kind is
+left there. Teal pods and trumpets only seeded on event 20, which nothing
+raises; insects' pollination (message 100) and a wind watcher (2 1 176)
+now make them seed. A bite scatters their seeds instead of withering them
+(owner's choice). Trumpet seeds that landed were never handled and never
+rooted, and seedlings from the flower's own seed got no timer: both fixed.
+
+Tested on ZH-FAM, three copies of the owner's world for ten fast minutes
+each: every room back in band (72 of 176 off before); teal pods 4 to 12-18,
+pears 4 to 7-9, nut plants 2 to 10; the old build stayed bare.
+
+#### Creature's View: Brown Mouse males' eyes read lavender-blue again
+
+[`cd5b82d0`](https://github.com/DotairZee/zeetures/commit/cd5b82d07a96a9df60a45df56bcc6bf6af1bb3cc)
+
+6c4c53eb gave the Brown Mouse males' heads (a00a, a01a, a03a, a05a) a
+dark brown from the table of heads the reading cannot tell, taking the
+thin lavender-blue ring round their dark iris for the white's shading.
+The owner: "Brown Mouse males actually do have that thin lavender-blue."
+Their four entries are gone, so the ring is read as before (a lineup of
+every age: the same colours as before 6c4c53eb, 142,132,255 newborn to
+162,160,173 senile). The White Haired Pixie females keep their brown.
+
+### 14 December 2026
+
+#### C2: creatures learn to swim by experience, watching, genes and age
+
+[`1b136c4b`](https://github.com/DotairZee/zeetures/commit/1b136c4bb48ca6b9a68393424e81f6f4371458db)
+
+Swimming is no longer full skill at once (owner, 2026-12-14: progressive
+stages over experience; model 3 with genetic aptitude, learning by
+watching, and age). Three skills, each from 0, learned from its own
+practice (SwimPhysics.h):
+- staying up, from time in deep water: a novice floats low, its mouth at
+  the water, bobbing, and tires after about a minute (then rides lower
+  and goes under); a strong swimmer floats high for ten minutes and more;
+- stroke, from paddling (against a wall too): speed (a third of a strong
+  swimmer's at first), the push up from deep water, and how high a
+  ledge it can climb out onto (45 px at first, up to 95);
+- finding the way out, from climbing or wading out: how far along the
+  water it notices a way out (120 px at first, up to 600), and up to 8
+  ways out remembered, headed for from anywhere in range.
+Pace: a new mind gene, Swimming (a readiness, beside Under water),
+doubles or halves it at the extremes and sets the ceiling (50% to 100%);
+babies learn 1.6 times as fast as adults, the old about half as fast.
+Watching a better swimmer within 400 px teaches a little of its staying
+up and stroke; watching one climb out teaches that way out. An average
+adult paddles competently after about five half-minute dunks.
+
+Genes files and saves with eight mind genes still load: the Swimming gene
+is drawn at random, the same each load (seeded by the line), until saved.
+Skills and ways out are saved with each creature (swim-skill, swim-exit).
+The Mind Kit's Genes tab shows the three skills, the most the creature
+can reach, and its stage ("In deep water they paddle.").
+
+Also: a dry room beside the water whose floor is more than wading depth
+below the surface is a wall to a swimmer, not a way out (Home's west sea,
+rooms 125 and 200: swimmers drifted into them, fell back in, and did so
+again and again).
+
+Developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's skills to s as it
+goes in.
+
+#### Creature's View: eyes read with the shut picture laid over the open one
+
+[`6c4c53eb`](https://github.com/DotairZee/zeetures/commit/6c4c53eb09fe4b4111e46258470c34fc7ed56a42)
+
+The owner, on the eye colours left wrong after 87de5a4b: "the Horse
+norns being off is bothersome! see what you can do to make it so this
+works with every breed's eyes without breaking any."
+
+The eye is found where the head's eyes-open picture (frame 8) differs
+from its eyes-shut one (frame 18). In 27 of the 144 head pictures of the
+game's breeds and the breed packs, the shut picture is drawn a pixel or
+two off from the open one (the newborn Horse male's two rows up), and in
+six it is a size of its own. Laid square, the fur's outline all round the
+head differed, and was read as eye: the newborn Horse's eye region was
+557 pixels, not 187, and its green read orange; the Bulbous grendel
+females' red read their skin's green; six heads (the Bulbous and Boney
+grendels', the newborn Brown Mouse female's and Golden Desert female's
+among them) could not be read at all and had their kind's guess. The
+shut picture is now laid over the open one where the two match best,
+within three pixels (square kept unless another place is strictly
+better). Every other head's reading moves by a few points of shade at
+most.
+
+Eyes without dark pupils need eight pixels of their colour to be read:
+the Boney grendel's small white eyes, once readable, gave four pixels of
+skin, a peach; they keep the grendel's guess.
+
+Some heads the reading still cannot tell, whatever the rule: a dark
+brown iris with only a line of the white's shading round it (Brown
+Mouse males read lavender, White Haired Pixie females a pale blue or
+their fur's tan), the Worker ettin male's maroon (its rim's salmon), and
+the Midsummer females' olive under a heavy lid (the lid's orange fur; no
+white below the eye to tell iris from lid). Every rule tried that fixed
+them broke others (Forest's and Ron's grey bands, Golden Desert's orange,
+the Frog's yellow, the Horse's green rim on its dark iris). These 13
+pictures have their colour sampled from the picture itself, in a table
+in C2EyeView.cpp, used only while the head found is that picture (name
+and size), and coloured as the head is drawn. The dark irises are kept
+dark (a brown, a maroon), not lifted to the brightness of a coloured
+ring, and no colour step makes them lighter (the newborn's brighter
+colours made a Brown Mouse's brown a bright red, a Worker's maroon a
+scarlet, where their heads are drawn a dark red-brown).
+
+Checked by eye on every head picture, zoomed, against its reading; then
+lineups of every breed and pack, both sexes, every age (268 creatures),
+before and after: 40 changed, all of them above (the Brown Mouse male and
+White Haired Pixie female at every age now brown, the Worker male
+maroon, the Midsummer female gold, the Bulbous grendels and the newborn
+Horse male, Brown Mouse female and Golden Desert female read), and the
+Emerald male's green a shade deeper. The Home world's creatures, in all
+40 runs: none changed but that Emerald's shade. (Santa has no head
+pictures in the game's data: no lineup.)
+
+#### C2: creatures float, paddle and climb out of deep water (swimming, phase 1)
+
+[`7da8caf9`](https://github.com/DotairZee/zeetures/commit/7da8caf95cf5a79607191df3f5a47685e20e4f94)
+
+A creature in deep water (over 55 px) with open air above it now swims
+instead of sinking to the bed. It is moved by the middle of its body, not
+its feet (swimTick, from physicsTick; foot snapping, steps and looking at
+the hand are off meanwhile):
+- buoyancy pulls the body's middle to the surface, where its head and
+  shoulders are above the water, at most 0.5 px/tick^2, with water drag;
+  from deep it also swims up (the underwater stroke, pitched up), so it
+  surfaces from 200 px down in about 6 seconds without leaping out;
+  asleep or unconscious it floats without strokes;
+- at the surface it dog-paddles at 14 px a second (an adult; the young at
+  their life stage's pace) toward the nearest way out along the surface,
+  unless its mind has it going for something; else the way its mind walks;
+- at a wall with a floor from level with the water to 95 px above it
+  within reach (a dock, a shore, rocks), it climbs out in a second and
+  stands on that floor; where the water is 55 px deep or less it stands
+  and wades, as before.
+Water under a ceiling (the seabed below the submarine, sealed pockets) is
+walked as before, as are frog norns' waters; the dead sink; the carried,
+held and those in vehicles do not swim. A dry strip under 45 px thick on
+the water counts as water (Home's west sea draws its waves on one).
+
+The sums are in SwimPhysics.h, with tests (SwimPhysicsTest). Developer
+aids: OPENC2E_WATCH_SWIM prints each swimmer's way in, progress and way
+out; OPENC2E_NO_SWIM turns swimming off, to compare.
+
+#### Eggs that are hatching count against the population limit
+
+[`a45975d9`](https://github.com/DotairZee/zeetures/commit/a45975d9773ec68bc3f508e63fe6eeb3675ea22f)
+
+A norn egg checked the limit when it started to crack, but its creature
+existed only some 110 ticks later, so every egg checking meanwhile saw the
+same count. After a load all eggs shared one timer and retried in step, and
+at the first death thirteen hatched together (the owner's world: 111 of
+100). Now an egg whose hatching has started (its timer LOCKed) counts as a
+creature in EGGL and HATL; the check and the LOCK are one INST step; eggs
+restarted at load, and eggs kept waiting by a full world, wait a random
+time. Tested: a Home copy at 100 with limit 110 and every egg forced to
+check on one tick gave exactly 10 births.
+
+#### Creature's View: eye colour read from the head as found, then tinted
+
+[`87de5a4b`](https://github.com/DotairZee/zeetures/commit/87de5a4b0a5bbac170dbba255c2ceb71a1f3280d)
+
+A playtester (0.77.1) saw two creatures' eyes in the wrong colour. The
+iris was read from the head picture as drawn, after Zeetures' own colour
+steps and growth scaling, and those steps changed which hue in the ring
+round the pupil won, not just its shade. Every newborn Midsummer norn
+read green, not yellow (the newborn's brighter colours); old and senile
+Midsummer and Kai norns read grey; soaked, frozen and scorched heads
+and heads scaled for a life stage their breed has no pictures for read the
+lid's or the fur's colour. Of the 130 readable heads of the game's breeds
+and five breed packs, these looks put the iris more than 30 degrees of hue
+off: newborn 5, old 3, senile 2, soaked 8, scorched 38, frozen 16, scaled
+to 0.9 5, to 1.05 1.
+
+The eye is now read from the head picture found for the breed, age and
+sex (SkeletalCreature::headSourceSprite: before scaling and colouring),
+and the colour read is lifted as before, then taken through the same
+colour steps the head is drawn with (headDrawnColour: newborn, old and
+senile greys, the C1 faces' grey, wet, lightning, frost; ImageUtils
+MuteColour and TingeColour, now shared with Mute and Tinge). A scorched
+or soaked eye is darker and a frozen one icy, but a tint no longer decides
+which pixels are the iris.
+
+Two heads the reading could not see, checked in lineups of every breed:
+- The Grouchy grendel's red slit eyes have no dark pupils; it got its
+  kind's amber guess, or red now and then from a picture scaled for its
+  age. With no pupils, the colour most particular to the eye anywhere in
+  it is used when at least 0.6 of that colour on the head is in the eye:
+  red at every age. No other head is changed by this.
+- The female ettin's head is Zeetures' own (ettinhead.cpp), its eyes a
+  glossy red with no dark pupil: read, they gave the lid's tan (the young,
+  whose scaled pictures read nothing, had the ettin's red guess). Made
+  heads can now say what colour they painted the eyes (MadeArt::
+  RegisterEyeColour, eyeColour; only while the made head is in use).
+
+Not changed: dark brown eyes with no coloured rim (White Haired Pixie and
+Purple Mountain females, a newborn Horse) still read the lid's or the
+shaded white's colour; no rule found separates them from breeds whose
+iris matches their fur (Midsummer, Kai).
+
+Re-check: lineups of every breed and pack, both sexes, all seven ages
+(266 creatures), changed 15: the newborn Midsummer's yellow and the old
+Kai's blue come back, the female ettin (six ages) and the newborn
+female Grouchy grendel read red, the Brown Mouse newborn's lavender is a
+blue-violet, three senile greys moved a little and a senile Midsummer's
+pale green is brown; a newborn Horse went from yellow to
+orange (the picture's green-brown eye reads orange either way). A copy
+of a played Home world (100 creatures) changed none.
+
+The help text's line on this went in with 18386b76.
+
+Developer aid: OPENC2E_EYE_AUDIT=folder (OPENC2E_EYE_AUDIT_TICK, 40)
+writes every creature's head as found and as drawn and the iris read the
+old way and the new.
+
+#### C2: swimmers drawn in the game's own order, the near arm over the head
+
+[`94df4877`](https://github.com/DotairZee/zeetures/commit/94df4877e0ba9b20b4e43293ede2c6aa32f88ae6)
+
+The swim poses drew the head last, so the near arm passed behind it. The
+owner chose the game's own order instead ("Arm over the head", after a
+comparison of every swim frame both ways): it differs only on a climb's
+reach and kick, where the arm now crosses the face, and a little on a
+dive's reach.
+
+The swim demo (OPENC2E_SWIM_DEMO) keeps the view centred on its swimmer
+each tick, and stops the view following anything else: following a
+creature let it swim out of view, and a grendel's dive west left the
+view behind.
+
+#### Cacti: juicy seeds, Spikeocausius in the desert, its launcher on the tree deck
+
+[`18386b76`](https://github.com/DotairZee/zeetures/commit/18386b76e8033e507b20ad7adbf208a9de2e2acd)
+
+Both cactus seeds now also give Thirst Decrease 30 and Water 30 (a second
+stimulus). A new world keeps Spikeocausius only, at its four desert spots,
+grown and kept; the Spinnomosa and loose cactus seeds go. The
+Spikeocausius launcher starts on the dead tree's deck at the desert's east
+end; the Spinnomosa launcher stays in the glass tube. Cacti are no longer
+cleared at every load, so ones grown in play survive.
+
+#### C2: swim poses in the engine (not yet used in play)
+
+[`f5a0cdb4`](https://github.com/DotairZee/zeetures/commit/f5a0cdb4847f943eaea5ff44eaac15402119bfbf)
+
+The swim poses approved on still pictures (previews/swim-poses) are now
+built in the engine (Swimming.cpp). The first time a creature swims,
+each part's pictures 0-7 (all but the head) are also turned a quarter
+clockwise, a half, and a quarter anticlockwise, whole pixels only
+(ImageUtils::QuarterTurn), with their joint rows turned alike (attFile
+has room for 40 rows; a file's own are at most 16). A part's pose
+16 + 8 \* turn + picture names a turned picture; pictureFrame() finds the
+frame drawn (the body's after each pregnancy's set) for drawing, layout
+and hit tests. They are made again whenever skeletonInit makes the
+pictures again.
+
+setSwimPose(surface, frame, pitch, east) poses a creature in the surface
+dog paddle (4 steps) or the underwater breaststroke (5 steps), turned to
+the pitch: for each part, the picture whose joint line points closest to
+the pose's direction, a picture as drawn winning within 25 degrees. The
+feet are always foot picture 0, turned whichever quarter points closest,
+a quarter further anticlockwise in the stroke's reach. The head is never
+turned (looking ahead under water, up at the surface, down or up by the
+pitch) and is drawn last, over the near arm. Facing west mirrors the
+pose (the left limbs are the near ones). The middle of the body stays
+put as the pose changes (not a foot); smooth movement does not glide
+into, out of or between swim poses.
+
+Nothing in play swims yet: that waits for water physics. Developer aid
+OPENC2E_SWIM_DEMO="x,y\[,genus\]" swims one creature on the route of the
+previews (paddle, dive, level, climb, surface; east then west), nothing
+else moving it, the camera on it.
+
+#### The Shee statue is a thing creatures see and call "Shee"
+
+[`788a153a`](https://github.com/DotairZee/zeetures/commit/788a153aca2beedfddcc0bb5cb6712e71a7b8d23)
+
+A playtester (Caitlin, 2026-12-14) found the statue on its throne
+unlabelled and never seen as anything, and "Shee" a word nothing in the
+world was. The owner chose: name it, make it a thing to look at with
+Creature's View on its face, keep it an ordinary object (not a creature
+kind), have doozers say it; no word of its own.
+
+- The statue is in the game's background; its body is now an object of
+  its own, 2 19 8 (throne-statue.cos), with a clear picture made by the
+  engine (zshe) from its head to the throne's foot. It is of the kind C2
+  leaves unnamed and unused (34); its eyes and lit hands (2 19 6, 2 19 7),
+  which C2 counted as "badcritters", are no longer seen. The calm and the
+  healing now come from the body, so they are credited to the statue.
+- Words: the kind's word is "Shee" (55), C2's word for a Shee creature,
+  of which there are none; kind 39 takes kind 34's blank word, one to one.
+  Every change between a kind and its word goes through
+  Language::wordOfKind / kindOfWord.
+- Doozers' word boards fill their empty 36th place with "Shee".
+- The Ecology Kit names the Shee statue and the Shee laptop (was "Tool").
+- Creature's View aims at the statue's face.
+- Developer aid: OPENC2E_WATCH_SHEE counts creatures in the cave and
+  those looking at the statue.
+
+Tested on ZH-FAM (Home copy, ten creatures moved to the cave): the hand's
+"shee" reaches them as noun 34, up to five look at the statue at once, and
+they answer "Shee!"; the eyes light while creatures are close. Unprompted
+they rarely look at it yet (none in three minutes).
+
+#### Speech watch: say how a typing bubble ended
+
+[`cce1b5f8`](https://github.com/DotairZee/zeetures/commit/cce1b5f85196330f180522861b2f740cf203d87c)
+
+Developer aid for a tester's report that the hand's typing bubble sometimes
+vanishes mid-sentence, the rest of the line going into a new bubble. With
+OPENC2E_WATCH_SPEECH each typing bubble prints how it ended: Return,
+Backspace to empty, keyboard focus taken (by which part) or cleared, or
+killed some other way. Not yet reproduced: three-minute typing runs on
+ZH-FAM, with the hand still, roaming the world, and with an autosave each
+minute, ended every bubble by Return.
+
+#### Doozer and water fountain back in the injector; built-in, placed once
+
+[`9e9657fc`](https://github.com/DotairZee/zeetures/commit/9e9657fce28ad49888597adfb2b45d0ba7f44fb8)
+
+The owner did not want a fountain added to every world after all, so both
+objects leave the built-in list and are offered in the Agent Injector again,
+as before 948b1224. (The one-time merge of new built-in names into a
+player's own list stays, now seeding every name built in so far as offered.)
+
+A player who builds one of Zeetures's own add-only objects into every world
+themselves (the Doozer or the fountain) no longer gets a fresh one by the
+incubator at each load, unsaved, so that a moved fountain went back and a
+world with one added by hand had two. It is placed once in each world, as
+if added by hand, and kept where it goes; worlds record it
+("builtin-placed" in the save). Tested on ZH-FAM: placed once, a moved
+fountain stayed put over three loads, a hand-added one was kept with no
+second.
+
+Also a director cue, "letters TEXT": typing without Return.
+
+#### "Stay" works, and the verb computer teaches it
+
+[`f1eb532f`](https://github.com/DotairZee/zeetures/commit/f1eb532f6e5fac7f5bc832f7cb0c4e3ca718a718)
+
+"Stay" (verb 0) was in the word list, but no machine taught it and it meant
+nothing: no genome has an instinct for it. Now:
+
+- The mind: each creature gets a "stay" instinct with its first obedience
+  instinct, at the same strength (a genome's own takes its place). Told
+  "stay", a creature that knows the word stands still where it is, watching
+  what it was watching (the quiescent action), for about 16 s (stayTicks 40
+  mind ticks), at full pull until the last quarter and done over and over
+  rather than once (stayObey 2x obey). A strong need still pulls it away.
+  Praise and slaps teach it as with the other verbs. The record is saved as
+  "nudge zeetures:stay".
+- The verb computer (3 3 1) gains an 18th word: verb-computer-stay.cos adds
+  "stay" after "why" (BBD: VOCB, safe to repeat), script patches step on to
+  it and round from it, and show its picture.
+- Its picture: acmp.s16 is made again with four frames after the game's 88
+  (madeart/verb_computer_stay.cpp, ported from art/verb_computer_stay.py):
+  "yes"'s standing figure, still, with a red spot at its feet and a tick
+  above its head, pulsing in "stop"'s reds. The game's own frames are
+  unchanged; the port matches the recipe pixel for pixel.
+
+Tested in the HandTest world (three runs each, six norns spoken to): after
+"stay" those who heard moved a median of about 10 px over the next 20 s,
+after "hello" about 150 px; 8 obeyed each run.
+
+#### Doozer and water fountain built into every world
+
+[`948b1224`](https://github.com/DotairZee/zeetures/commit/948b1224639cdfa9e4dae0d7ab69806e301ab802)
+
+Both of Zeetures's own objects move from the Agent Injector to the built-in
+list, so every world gets one of each by the incubator at each load. A world
+that already has ones added by hand keeps those.
+
+A player's own builtin-cobs.txt replaced the built-in list, so names added to
+it later never reached anyone who had used Build into every world. Each name
+on the built-in list is now offered to the player's list once, unless they
+uninstalled that object, and recorded in builtin-cobs-seen.txt so one they
+take out stays out. Names built in before this record began count as already
+offered.
+
+#### File dialogs belong to the game window, so they open in front of it
+
+[`79bf2ea7`](https://github.com/DotairZee/zeetures/commit/79bf2ea762263dca4692b0f9bfadaa0224f0984c)
+
+Caitlin, playtesting on Windows (2026-12-14): Preferences &gt; Load from a
+file opened its dialog behind the game. Every file dialog was given no
+parent window; each now gets the window with the keyboard, or the game's
+first window (ImGuiUtils::DialogParent): Save and Load preferences, New
+World's From a file, Import and Export Creature, the Agent Injector, the
+Hatchery and the Breeder's Kit.
+
+#### CI: no automatic nightly; the release build runs only when asked
+
+[`97bf35e9`](https://github.com/DotairZee/zeetures/commit/97bf35e99e951e9001b490fd0e632f7ed5ce02b3)
+
+Owner, 2026-12-14: "you can turn off the automatic nightlies. just update
+when I tell ya to." The 09:00 UTC schedule is removed; release.sh (or Run
+workflow by hand) dispatches it.
+
+#### CI: Mac jobs on the MacBook when it is up, and the release not waiting on the Mac
+
+[`5de18a97`](https://github.com/DotairZee/zeetures/commit/5de18a972f6c029d1f2961a514a63e32770d769f)
+
+Owner, 2026-12-14: "setup the MacBook as the primary runner, but move to
+GitHub if it's not available (i.e., not on), and don't let the Mac build
+stop you from releasing the other builds."
+
+- A runner job in build.yml and nightly.yml picks the Mac: the MacBook's
+  self-hosted runner (labels self-hosted, macOS, ARM64, zh-mac) while the
+  repository variable ZH_MAC_SEEN, its heartbeat, is under five minutes
+  old, otherwise GitHub's macos-latest / macos-15. Pull requests never run
+  on the MacBook. On the MacBook, caffeinate keeps it awake through a job.
+- The nightly's release job no longer waits for the Mac: Windows and Linux
+  are published at once, with the previous Mac disk image kept and a note
+  that tonight's follows. release-mac then uploads the disk image, adds its
+  line to zeetures-update.txt and removes the note, only if the release is
+  still tonight's. macos-fallback (GitHub's Intel Mac) now says whether it
+  built, as macos does.
+
+### 13 December 2026
+
+#### Version 0.80.0
+
+[`14765e31`](https://github.com/DotairZee/zeetures/commit/14765e31ea248ce62d90f7d41d8b29aa18ef4c2f)
+
+## Version 0.80.0
+
+From a playtester's suggestions: preferences can be saved as a file, keys included, and loaded into any world (File > Preferences > Save to a file and Load from a file). Each world keeps its own keys again, and a new world starts with the keys you set most recently. New World chooses the preferences a world starts with: a base world's own, those kept for new worlds, the usual ones, or a file. Save as Base World fills in the base world you started from and can replace it. Creatures who are asleep or unconscious say nothing, and the unconscious hear nothing, so a teaching computer teaches them nothing.
+
+### 13 December 2026
+
+#### Preferences files, keys per world again, and Replace for base worlds
+
+[`2af7f1ed`](https://github.com/DotairZee/zeetures/commit/2af7f1edaef7b453b3836d8da07cfb677329edd1)
+
+From Caitlin's playtesting notes (2026-12-13); the owner chose the design.
+
+- Keys (Preferences &gt; Keys, and the mouse wheel) are each world's own
+  again, like its other preferences. A world opened for the first time
+  since takes the keys every world shared, in place of any older list of
+  its own ("keys-own 1" marks it). The user data folder keeps the keys
+  set most recently in any world; a new world starts with those when its
+  preferences bring none.
+- File &gt; Preferences &gt; Save to a file... writes the open world's
+  preferences, keys included, as a text file anywhere; Load from a
+  file... asks, then saves the world and opens it again with them.
+- New World has a Preferences choice: a base world's own, those kept for
+  new worlds, the usual ones, or from a file.
+- Save as Base World fills in the base world the open world came from
+  (or was last saved as; base-world.txt) and offers to replace one of
+  that name. The new one is saved beside it and swapped in only once it
+  is whole.
+- Use for new worlds and Copy to... now carry the keys too.
+- Director cues replacebase, baseof, prefsfile, keys; OPENC2E_TEST_CREATE_WORLD
+  takes a third field for the preferences; OPENC2E_OPEN_KITS newworld,
+  savebase, savebase-replace.
+
+#### Asleep or unconscious creatures say nothing, and the unconscious hear nothing
+
+[`4b29e5b5`](https://github.com/DotairZee/zeetures/commit/4b29e5b5c7a671889b6942de86b8558155016d0d)
+
+The owner saw an unconscious creature repeating the learning computer's
+words and talking with the creatures around it (2026-12-13: "make it so
+that when a creature is asleep or unconscious that it cannot speak").
+Fainting clears the asleep flag, so the unconscious slipped past every
+check that kept sleepers quiet and deaf.
+
+- creatureSays, through which every utterance goes (the teaching machine's
+  words said back, needs, replies, babble, SAY, the lightning parrot),
+  says nothing for a creature asleep, unconscious or dead.
+- Hearing words, names for things and item names, and the teaching
+  machine's lessons, skip the unconscious as they already skipped sleepers.
+- OPENC2E_WATCH_SPEECH's SAYS lines name the speaker.
+- Help, Unconscious: they hear and say nothing until they come round.
+
+#### Version 0.79.0
+
+[`f2f0fee3`](https://github.com/DotairZee/zeetures/commit/f2f0fee3e7e361d60a2ae6eca9b41ffcf0154054)
+
+## Version 0.79.0
+
+From a playtester's suggestions: the Agent Injector's Into the hand brings what you add into view, into the hand if it can be carried (objects with places of their own stay there and the view goes to them), and Remove one... takes out a single added object with a click. A death from organ failure says in the Life Story what wore the organ down (a chemical, no energy, or age). Creature's View eyes are shifted a little by pigment genes. File > Preferences can copy its settings to other worlds. The fresh world is Eden again, and is the name offered for a world made from it. The sauna is a machine; Help explains which word goes with which kind of object, and the Science Kit says what the echo chemicals are. Honey gives pleasure as well as food. Fixes: the cage swing's buttons work, the wasps' nest makes wasps, the Devilish Critter comes one at a time, falling objects no longer stick, yes-or-no boxes open in the middle of the game, an add-on's removal works even when its own script fails, and a script that moves the camera with nothing selected no longer crashes the game.
+
+### 13 December 2026
+
+#### Help: the Agent Injector's Remove one...
+
+[`75339664`](https://github.com/DotairZee/zeetures/commit/75339664a69f94249b4ef2c90735d9ede8db3acd)
+
+#### Agent Injector: Remove one...; the fresh world is Eden again
+
+[`bcfef13d`](https://github.com/DotairZee/zeetures/commit/bcfef13d9b762ea58e501bdae5012db7d59b2f08)
+
+- Remove one... (a playtester's suggestion; owner, having seen the hand's
+  pick mode: "yes, build it"): the hand picks an object, outlined with its
+  pack's name beside the pointer, and the one clicked goes if it was added
+  from the injector or made by one that was. Anything else says so and the
+  picking goes on; a right click, Esc, or the button again stops. It takes
+  out a single water fountain without the rest.
+- New World: the game's fresh world is shown as "Eden (a fresh Albia)"
+  again, and a world made from it is offered the name Eden (Eden 2 and on
+  if taken), as in Creatures 1 (owner, 2026-12-13, in place of 2026-12-05's
+  "World").
+- Director: removeone F G S, removeone pick.
+
+#### Life Story says why an organ failed; Creature's View eyes shift by pigment
+
+[`23bc07a0`](https://github.com/DotairZee/zeetures/commit/23bc07a02268989d304a4c5809ac5757cd96b716)
+
+From a playtester's suggestions, 2026-12-13 (owner's picks 6a and 7a):
+- Each C2 organ keeps what has harmed it lately (short-term life force lost
+  to no energy, to its wearing away with age, and to each injury receptor's
+  chemical, fading by half in about 1,400 activations). A death put down to
+  "organ failure" now says which: "organ failure: harmed by Heavy Metals",
+  "...: no energy to work on", or "...: worn out with age". Drowning,
+  starvation and illness are named as before.
+- Creature's View: the eye colour read from the head picture is shifted by
+  half the creature's pigment genes, keeping its lightness, so two of one
+  breed can differ. The world's drawing is unchanged.
+- Director: harm WHO prints each organ's record.
+
+#### Into the hand brings objects into view; script patches patch one script
+
+[`fa7218c5`](https://github.com/DotairZee/zeetures/commit/fa7218c5c342a127440cd08708ee314b19f7a7bf)
+
+Agent Injector, "Into the hand" (playtester's suggestion, owner's pick 1a):
+what a pack makes is watched for half a second, as some packs make their
+objects a tick later. The first the hand can carry goes into the hand,
+wherever it was put; one that cannot be carried is set down in view unless
+it needs its place (hangs, in water, one of several made together, or its
+own scripts move it to set spots); a pack spread about the world is left
+as it is. The view stays, unless nothing came into view.
+
+Script patches: scripts parsed together (a COB's, as it is added) each keep
+the whole text, the install script too, so every patch of one ran the
+install script again (three Devilish Critter helpers, seven pies from five
+spots). A patch now works on its own script's text only, and one already in
+is not put in again (some went in a dozen times a load). The fungus patch
+that reached into the next script now stays in its own.
+
+New patches:
+- Wasps' nest: a disturbed nest always sends a wasp out; with no creature
+  to chase it buzzes about, then goes back in.
+- Honey (2 6 2): also eases the need for pleasure by 30.
+- Devilish Critter: one at a time. The Halloween pack's helpers no longer
+  move the view when their objects appear.
+
+Director: injecthand NAME, copyprefs WORLD, click on F G S DX DY; find
+prints each object's identity and OV00-OV03.
+
+#### Sauna is a machine; Copy preferences to other worlds; Help on object words
+
+[`25ed90e3`](https://github.com/DotairZee/zeetures/commit/25ed90e3bddd79b2634ef0b5a3b9ff3f72c20cac)
+
+From a playtester's suggestions, 2026-12-13:
+- The steam sauna (2 3 280-299 and its valve 2 8 201) is category 35,
+  "machine", instead of "nature" and "dispensor". The mind already takes a
+  machine as it does a dispenser.
+- Preferences &gt; Copy to...: the open world's preferences replace another
+  world's, or every other world's, after a yes-or-no box.
+- Help, Learning to talk: "Which word for which thing" (hover the hand to see
+  an object's kind; dispenser, nature, machine, implement, mover).
+- Help and Science Kit: what Reward Echo and the other echo chemicals are;
+  the kit's chemical lists show a note under the pointer.
+
+#### SYS: CAMT with no target is a script error, not a crash
+
+[`b502d4ad`](https://github.com/DotairZee/zeetures/commit/b502d4adac98008652cc2272d4a8cb8530254684)
+
+A COB's install script runs with the selected creature as its target, and
+with none selected a script ending in SYS: CAMT crashed the game.
+
+#### Cage Swing: its panel's start and stop buttons work from the hand
+
+[`bbf42d2c`](https://github.com/DotairZee/zeetures/commit/bbf42d2c44044b3da0897cfc9014f52437079fa1)
+
+C2 lets the hand use a compound object's creature knobs as well as its own,
+but its own come first. The Cage Swing's creature knob is the whole cage,
+and its hand knobs (the panel's buttons) lie inside it, so every click
+started the swing and none could stop it. In C2 the hand's knobs (3-5) are
+now checked before the creature ones (0-2).
+
+#### Kits: each kit's drawing time in the OPENC2E_TICKRATE profile
+
+[`d6cc3827`](https://github.com/DotairZee/zeetures/commit/d6cc3827c37853e00db716e7f97dc14cfdc96783)
+
+#### Agent Injector: when an object's removal script fails, its added ones go anyway
+
+[`ae640e85`](https://github.com/DotairZee/zeetures/commit/ae640e85c2114fbf2ed4f09a38b66a91505b670f)
+
+The Flying Saucer's removal script begins with the creature it last beamed
+up; with none yet it stopped at once (invalid TARG) and removed nothing, so
+Remove from world did nothing. When a removal script returns an error, the
+objects added from the injector (marked injectedFrom) are killed, and the
+injector's line says so. A playtester's video (0.77.1).
+
+#### Director: find prints the script an object is running, its lock and wait
+
+[`63021851`](https://github.com/DotairZee/zeetures/commit/630218519516f5c3244610604d3b6e221fb51382)
+
+#### C1/C2 positions are whole pixels: falling objects no longer stick
+
+[`52a5772a`](https://github.com/DotairZee/zeetures/commit/52a5772aafdbc66bcc32c76b92d505ed779ad11e)
+
+POSX, POSY, POSL, POST, POSR and POSB gave fractions, which C1 and C2
+never had, and their scripts compare positions exactly. The Halloween
+pack's skeleton (and devilish critter) falls in a LOCKed loop until
+"posb eq flor": a bottom at 2268.23 never equalled the floor's 2268, so it
+stayed in that loop with ATTR 192, which the hand cannot pick up, for good.
+In a test, 3 of 17 skeletons stuck so for over a minute; now none after 40
+seconds. A playtester's video (0.77.1). C3 and DS keep fractions.
+
+#### Creature's View: an eye colour counts for how particular it is to the eye
+
+[`6242bab3`](https://github.com/DotairZee/zeetures/commit/6242bab384682e9e23e4c6fd2b94a71708b6e0b8)
+
+Where a head's iris is only a thin rim, the lid's and the fur's colours
+round the pupil outweighed it: a Bruin male's blue eyes read orange. Each
+hue in the ring now scores by how much of it there is and how much of it
+is in the eye rather than the rest of the head. Checked on 30 adult heads
+(the game's breeds and five breed packs): two read better, the others the
+same. A playtester's report (0.77.1): two creatures' eyes the wrong colour;
+their breeds are not among those checked.
+
+#### Yes-or-no boxes open in the middle of the game window, on top of kits
+
+[`29fc014b`](https://github.com/DotairZee/zeetures/commit/29fc014bc9cc54f4098b91c0ce0c5bfa40a27012)
+
+A box (a modal) reopened where kits.ini last had it, which could be off the
+screen, and with kits in their own windows a kit's window could cover it.
+The game dimmed and waited for an answer the player could not see: a
+playtester's Agent Injector "Build into every world?" box, 0.77.1, after
+which she had to close the game. Every modal now opens centered on the game
+window, gets an OS window of its own on top when a kit's window overlaps it,
+and the injector's box also closes with Esc. Tests in KitWindowsTest.
+
+#### Director: inject and uninject cues (the Agent Injector's add and remove)
+
+[`d9720055`](https://github.com/DotairZee/zeetures/commit/d9720055f5d446ef2f0c769dfb30c011f764d3d1)
+
+## Version 0.78.0
+
+Immunity learns only from the body's own fight: antibodies given from outside protect and can end an illness, but fade faster and teach nothing, so lasting immunity grows with the share of antibody a creature made itself. Every Cryolab and lightning change now comes with a cost, and the Cryolab can pass changes down by chance, with carriers. Goldfish spawn in spring and their eggs hatch into goldfish; norn eggs can grow and hatch in water (File > Preferences > World, off unless you tick it). The water fountain is in the Agent Injector. Seed shooters for the Terrarium Bell-Gourd and the Pearl-Drop Sea-Willow, each with its own fruit on the label. Clouds hang higher (not in fog), and the rainbow is behind everything but the far sky. Fixes: a stuck jellyfish drifts again; a seed launcher saved mid-volley can be picked up again; creatures no longer fall from the sea into the glass tube, which has a hole for the Gelsemium's flowers; the dome lift's callers stand beside the lift; the chameleon is behind creatures; the temple lift's ropes are closer together; the potion lift's cables are in front of the machine's flask.
+
+### 13 December 2026
+
+#### Citations: active and passive immunity
+
+[`82988a0c`](https://github.com/DotairZee/zeetures/commit/82988a0c8b90cb36355dede887d5913451c6c0ab)
+
+#### Version 0.78.0
+
+[`4d26b1ab`](https://github.com/DotairZee/zeetures/commit/4d26b1ab0b837d6269b7b8546488ec15436794b5)
+
+#### Immunity: only the body's own antibodies teach it; given ones fade faster
+
+[`650b941b`](https://github.com/DotairZee/zeetures/commit/650b941b05c40bbf676fdf17de4f1c165671e66d)
+
+#### Seed shooters: each shows its own fruit; seeds start in the horn's mouth
+
+[`ad229b9a`](https://github.com/DotairZee/zeetures/commit/ad229b9a1d72d594afdad4b3c67ac707e8a15815)
+
+#### Weather: clouds 100 px higher except in fog; the rainbow behind every object
+
+[`08d497ac`](https://github.com/DotairZee/zeetures/commit/08d497accbcd39c5fb03ba73e2037a3aeeb2c9c0)
+
+#### Seed shooters for the Bell-Gourd and the Sea-Willow
+
+[`93790ca3`](https://github.com/DotairZee/zeetures/commit/93790ca3c00f7a469ecadff383519f4c7b3d57df)
+
+Owner, 2026-12-13: the plants made for the domed places need seed
+shooters like the cactus seed launchers. The Terrarium Bell-Gourd (2 4
+151) gets one in the west biodome (2 9 251, in the cactus launcher's
+picture), the Pearl-Drop Sea-Willow (2 4 153) one in the willow garden in
+the glass sphere (2 9 253, in the other launcher's).
+
+- A push (creature or hand) fires three seeds up and away west, as the
+  game's launchers do: not pickable or pushable while it fires, carryable
+  anywhere (199). Kept objects (OV99 7461), made once in a world.
+- The seed (2 21 251, 2 21 253; the fruit's eaten-down picture) roots by
+  its plant's own rules from area-plants.cos (dry ground with soil, its
+  own place, 30 px from its kind, fewer than three within 400 px), and
+  not where its shooter would hide the plant. Otherwise it lies as a small
+  snack and rots after about five minutes; put down again, it tries again.
+- Names in object-names.txt; a Help paragraph in Plants of their own
+  places.
+- Tested on ZH-FAM: each shooter fired, a creature picked up a seed, one
+  seed of each kind took root, the others lay (the spacing rules), and the
+  willow garden took no more once three grew there.
+
+#### Launchers: one saved in the middle of a volley can be picked up again
+
+[`8d65e58b`](https://github.com/DotairZee/zeetures/commit/8d65e58b21123418cc6bc8331bfd75b1b1676236)
+
+Owner, 2026-12-13: "that seed shooter is actually stuck ... I cannot pick
+it up". A launcher's firing takes away its handling (attributes 192: not
+carryable, not mouseable, not activateable) and gives it back after the
+last seed (199). A world saved during a volley kept the 192, and after a
+load the script was gone, so nothing gave it back; the owner's world had
+both cactus launchers so.
+
+- Engine: an object's attributes before its running event script are
+  kept (Agent::attrBeforeScript), and a world save writes those for an
+  object in the middle of one (WorldSave.cpp, savedAttr), kept objects and
+  world objects alike.
+- launchers.cos: at each load, a launcher left at 192 by an older save
+  gets 199 back (the cactus launchers 2 9 1 and 2 9 23, 2 9 2, 2 9 3 and
+  the new seed shooters). The kept cactus launchers also get their click
+  back (BHVR 1), which a kept object does not keep through a save.
+- Tested on ZH-FAM: saved 0.6 s into a volley (attribute 192 live), the
+  record has 199; reloaded, the hand picked the launcher up, carried it,
+  put it down, and a click fired it again. The test world's launcher left
+  at 192 by an old save is 199 after a load and the hand picks it up.
+  Unit tests pass.
+
+#### Temple lift: the pulley's two ropes 8 px nearer each other
+
+[`f41f0907`](https://github.com/DotairZee/zeetures/commit/f41f0907e55718c12149cc74596a07cf7dcc6105)
+
+Owner, 2026-12-13: "the ropes for the pulley are too wide apart. make
+them about 5-10 pixels closer". They hung 40 px apart from the wheel's
+rim. ztpc now draws each straight from the wheel, 8 px nearer (32 apart,
+about the wheel's middle), down to its old place at the pulley at the
+shaft's foot (y 1095): 30 apart at the slab, 25 at the foot. Below the
+painted-out mechanism the background's own ropes are moved over to the
+new lines row by row (the stone behind them filled in, each rope's own
+pixels put back where it now runs), so ztpc reaches down the shaft.
+
+#### Potion lab: the lift's cables in front of the machine's red flask
+
+[`b4607205`](https://github.com/DotairZee/zeetures/commit/b460720542ebf44d7e9b2eb0dab5c38d44bb0117)
+
+The potion-room lift's cables (zplc, plane -40) ran in front of the iron
+distilling sphere, which is background, but behind the round red flask on
+its top (2 1 45, plane 0), so the rope seemed to pass behind the machine
+(owner, 2026-12-13). The flask is now drawn just behind the cables (plane
+-41), still behind the cage, creatures and everything else. Only the
+flask at its own place (353, 2041) is changed.
+
+#### Glass tube: bubble sealed from the sea; a hole for the Gelsemium's flowers
+
+[`51adef7f`](https://github.com/DotairZee/zeetures/commit/51adef7ffa6a25cb9610078968e6fdf8c66cdf8a)
+
+The tube's glass bubble at its west end lay partly in the sea room beside
+it (room 134 reached x 840, over the bubble's west tip), so a creature
+walking west off the bubble's top sank through the glass into the tube
+(owner, 2026-12-13, a marked screenshot).
+
+- Room 134 now ends at the bubble's tip (x 795). Over the tip, a water
+  room of its own (314) has the glass's top for its floor; under it, the
+  seabed's water goes on to the tube's wall (315). Both are shut to the
+  tube, and 314 is shut to 315.
+- The mushroom alcove's floor has a hole at the Gelsemium's pot (zgfh,
+  drawn in the engine: a black mouth with a lit moss rim), and a watcher
+  (2 1 170) drops a small loose object lying on it (its flowers, or
+  anything a creature drops there) into the tube below. Creatures still
+  walk over it.
+- Tested on ZH-FAM: creatures set on the bubble's top and over its tip
+  ended on the seabed outside, none in the tube, no out-of-room errors; a
+  flower dropped from the plant landed on the tube's sand.
+
+#### Help: eggs in water, goldfish spawning, the water fountain
+
+[`08b2ed15`](https://github.com/DotairZee/zeetures/commit/08b2ed1554df174885750ab853c3cb3f4af85be0)
+
+#### Director find cue: click action, velocity, timer, OV50, and room
+
+[`59ae5cec`](https://github.com/DotairZee/zeetures/commit/59ae5cec372cad256570e593bbdf18c456a7b058)
+
+#### Weather: developer switches to preview higher clouds and a rainbow behind scenery
+
+[`f1afe515`](https://github.com/DotairZee/zeetures/commit/f1afe515726607df055404ebc52ac50a63a00677)
+
+#### Dome lift: the lower two callers beside the lift, as the upper one is
+
+[`59e0562a`](https://github.com/DotairZee/zeetures/commit/59e0562a136efb242383dd4c06f21d170e686f6e)
+
+#### Chameleon behind creatures
+
+[`399295c9`](https://github.com/DotairZee/zeetures/commit/399295c988d28b0afe6829ab066b0ed061cb5d2b)
+
+#### Jellyfish keep drifting: one that lost its velocity no longer stays put
+
+[`77600c8d`](https://github.com/DotairZee/zeetures/commit/77600c8dce55dcb14716af151413fdbe8bbed745)
+
+#### Water fountain in the Agent Injector, into the hand
+
+[`2699cef4`](https://github.com/DotairZee/zeetures/commit/2699cef46dcedf8b8733d346fd1e5fe59abce5ba)
+
+#### Goldfish spawn in spring, and their eggs hatch into goldfish
+
+[`5a2a9f31`](https://github.com/DotairZee/zeetures/commit/5a2a9f31cfb18972dbebbd9d8301f6e0e98f577c)
+
+#### Eggs can grow and hatch in water (Preferences, off by default)
+
+[`7be96801`](https://github.com/DotairZee/zeetures/commit/7be968017cf519668db4520a9ce41f68b1f553a9)
+
+#### Cryolab and lightning changes come with costs
+
+[`c753aaac`](https://github.com/DotairZee/zeetures/commit/c753aaac41c27924d5594c85f97bd44409f42922)
+
+Every lasting change, gift, and recipe now has a drawback (owner's picks,
+2026-12-13). Lightning and the Cryolab share the code, so a storm's change
+costs the same as the lab's; a creature carrying a change unseen pays
+nothing.
+
+- Body: giants are hungrier (1.4x), slower, and hurt more by falls; the
+  tiny eat less and feel the cold more; quick-footed ones are hungrier.
+- Mind: dazed ones learn slowly and lose their way; fearless ones do not
+  learn danger; the wide awake sleep long and deep afterwards.
+- Ageless: no young while it lasts; afterwards they age twice as fast
+  until caught up, and a grown one may step a life stage, which can be
+  death for the senile.
+- Glowing: slightly hungrier, disturbs nearby sleepers at night, and
+  grendels follow its scent after dark.
+- Voices: squeaky ones draw babies, croaky ones draw mates; backwards
+  words spread to those who learn from them; parrots annoy others.
+- Gifts: healers may catch the illness; green thumbs draw stinging bees;
+  polyglots are sleepier; water-breathers thirstier on land; weatherwise
+  ones anxious before storms; featherweights blown by wind and knocked
+  back in fights; beast-friends immune to bee stings and critter attacks;
+  spark-hands hurt by machines starting; leaders crowded; food-finders
+  need more to call another a friend; the weatherproof still harmed by
+  cold and heat.
+- Instants: a headache after a knockout, lost words when made younger,
+  loneliness for unreturned love, sleepiness after insight.
+- Recipes get scent-rule costs (predator lonely, calming takes on stress,
+  contagion runs both ways, mimicry turned away by kin, thrall servants
+  neglect themselves, seasonal hungry in spring, guardian worn out) plus
+  healer catching illness and hive members sharing pain.
+
+Catalogue, recipe, and Help descriptions state each cost. Director cue
+"lightning drives" prints the chosen creature's drives, Life, and stage.
+
+#### Cryolab: passed down by chance, with carriers
+
+[`12142e0b`](https://github.com/DotairZee/zeetures/commit/12142e0bcaf70fc8862d7c1e4e355c28524adf4c)
+
+"Pass down to their young" is no longer certain (owner, 2026-12-13: a low
+likelihood, a third, with carriers so a change can skip a generation).
+Modelled on a dominant trait with reduced penetrance: from each parent who
+shows a change or carries it, a baby shows it one time in three, carries
+it unseen one time in six, and is free of it half the time. A baby with
+two such parents is rolled for each (it shows the change five times in
+nine). A carried change does nothing to the creature; it passes on at the
+same odds, runs out when a shown one would, ends with a lifetime, and
+rises with forever. One remade by the Metamorph Device keeps what it had.
+
+- Carriers are saved (experiment-carrier; experiment-unborn-carried for
+  the unborn), named in the Health Kit and the Cryolab's In force list,
+  and in the life story at hatching.
+- A lone egg's mother was rolled twice: the loop compared the address of
+  a copy, so the same-parent check never held. Fixed.
+- Director cues for tests: experiment carry, carriers, odds, conceive.
+- Measured over 3,000 trials: one parent 33/18/49%, two parents
+  55/19/27% (shown/carried/free); a hatched baby took 8 changes and
+  carried 1; carriers kept across a save and reload.
+
+## Version 0.77.1
+
+The night lights can be turned off: untick "Lights after dark" in File > Preferences > World, under Weather (on unless you untick it; each world keeps its own choice). The big teleporter by the incubator no longer flashes on and off after dark: it gives no light of its own. The small teleporters still light up while they beam someone away.
+
+### 13 December 2026
+
+#### Preferences &gt; World: Lights after dark, to turn the night lights off
+
+[`f622d04e`](https://github.com/DotairZee/zeetures/commit/f622d04e7df7d4af554b2aaa4380303b79978750)
+
+The light of creatures left glowing by lightning and of the objects that
+give it (glow bugs, braziers, lamps, the volcano's jet, teleporters,
+jellyfish, mushrooms) can be turned off (owner, 2026-12-13); on unless
+unticked. A tick box under Weather, kept with each world as
+"night-lights"; turned off, the filter's patches are put back and no
+halos are drawn.
+
+### 12 December 2026
+
+#### Version 0.77.1
+
+[`1a233ea3`](https://github.com/DotairZee/zeetures/commit/1a233ea3f128ec3ae956942ab7f57bd7f8d72bb6)
+
+#### Night lights: the big teleporter by the incubator gives no light
+
+[`0475d1f6`](https://github.com/DotairZee/zeetures/commit/0475d1f655cbd16c1f912027d1514014d0f0cb20)
+
+Its picture turns between two frames all the time, not only while it is in
+use, and its light was read from that, so its halo pulsed on and off
+without end at dusk and night (owner, 2026-12-12: "not appealing to look
+at"). The small teleporters, which light only while they beam, and their
+sparkle are unchanged.
+
+## Version 0.77.0
+
+Night lights: the glow bugs, the temple's braziers, the lab's flickering lamps, the volcano's flame jet, the teleporters as they beam, the jellyfish and the cave mushrooms give light after dark, and a creature left glowing by lightning lights the dark round them as they go. Doozers teach the names of things, as in Creatures 2, without the blank bubble that taught "stay," and the Agent Injector has a Doozer that comes to the hand. Base worlds: File > Save as Base World keeps a world as it is to start new ones from; Preferences > Use for new worlds starts new worlds with your preferences, and your keys are the same in every world. Help > Report a Crash zips the crash file and logs for a report. From a playtester: the Creature's View's iris in the creature's own eye colour, illness, starving, dehydration and poisoning in the Life Story, a search box in Biochemistry, nouns apart from the other words in the Mind Kit, and the Doctor's medicine brought to the hand.
+
+### 12 December 2026
+
+#### Version 0.77.0
+
+[`4e75bbea`](https://github.com/DotairZee/zeetures/commit/4e75bbead2e4b01dcc5d42af00a58bd6e78c58ee)
+
+#### Merge the playtester's kit requests (caitlin-merge) into creature-mind
+
+[`dac9b291`](https://github.com/DotairZee/zeetures/commit/dac9b291d334b63ceb7359c5ef0ec18ff216e331)
+
+\# Conflicts:
+\#	CHANGELOG.md
+
+#### Night lights: glow bugs, braziers, lamps, the volcano's jet, teleporters, jellyfish, mushrooms
+
+[`54735bf0`](https://github.com/DotairZee/zeetures/commit/54735bf01b4400cf1ddbb2bd45390b3028c35d3c)
+
+Objects that give light now light the dark round them (owner, 2026-12-12,
+"1-6!"), each in its own colour and reach:
+
+- the glow bugs (2 18 4/5): yellow-green, pulsing
+- the temple's braziers (2 3 10): warm orange, flickering with the flame
+- the lab's ceiling lamps (2 3 12): cool white, only on their lit frames
+  (they flicker on and off by script)
+- the volcano's flame jet (2 3 14): orange, as bright as each frame of the
+  burst next to its brightest
+- the teleporters (3 8): blue-white while they beam (parts 1 and 2 posed;
+  the big one's own picture), and their sparkle (2 1 21) as it carries a
+  creature
+- Zeetures's own touch: the jellyfish (2 19 8), pale cyan, and the cave
+  fungus's mushrooms (2 25 16), sea-green, by how grown they are
+
+Each light takes the night's darkness away round it, as glowing creatures'
+does, and now also shows a soft halo of its colour added over the view
+(additive blending, RenderOptions::additive), as strong as the night is
+dark: the braziers and lamps stand in rooms already lit, where taking the
+darkness away showed almost nothing. A creature glowing from lightning
+gets a faint halo too.
+
+Only the lights that moved or changed are patched again, and a flicker or
+pulse shows in the halo alone: the patching costs about 0.25 ms a tick
+(1 ms when every light was made again each tick). OPENC2E_NO_OBJECT_LIGHT
+turns them off; OPENC2E_WATCH_LIGHTS=N prints them every N ticks; the
+director's near cue prints each part's pose (developer aids).
+
+#### Merge the playtester's requests (caitlin-requests) into creature-mind
+
+[`936cc59c`](https://github.com/DotairZee/zeetures/commit/936cc59c7b01933d46e9f2f8c5306835991b9352)
+
+Creature's View iris read from the head sprite, Life Story health events,
+Biochemistry search, Words split into nouns and the rest, Doctor medicine
+into the hand.
+
+#### Glowing creatures light the dark round them
+
+[`bee0c20a`](https://github.com/DotairZee/zeetures/commit/bee0c20a6349ec81e151ef14cbc2e3f3cb22d281)
+
+A creature glowing after a lightning strike now gives light as they walk
+about (owner, 2026-12-12): at night, and less at dawn and dusk, a soft
+pool of pale gold light about 150 px across follows them, as a lamp-lit
+room's does, in caves too and in Old Albia. It fades over the glow's last
+30 seconds.
+
+The night filter's texture is patched each frame only round each glowing
+creature (the cells their light reaches), and put back as it was where
+they have gone; the filter's picture itself is not changed, so a filter
+made afresh starts clean. Nothing is uploaded while they stand still.
+OPENC2E_NO_GLOW_LIGHT turns it off (developer aid).
+
+#### Health Kit Doctor: a medicine comes to the hand, wherever the player is
+
+[`41890782`](https://github.com/DotairZee/zeetures/commit/41890782db72489e17bdbbb155cb62d07ee17a56)
+
+A playtester found that a medicine brought in from the Doctor page
+appeared by the incubator, as the Agent Injector's objects do, far from
+the creature it was for. Its button is now "Take one in the hand": the
+first new object the hand can carry is picked up, as a right-click
+does, so the player can take it to the creature at once (the line says
+"Codliver oil is in the hand. Take it to your creature and encourage
+them to take it."). With the hand already holding something, it is put
+beside the creature the kit shows instead, and the line says so. This
+covers the game's own medicine COBs, the volcanic fruit and Zeetures's
+own medicines.
+
+KitCobShelf takes intoHand (off unless asked), so the Breeder's Kit's
+aphrodisiacs and the Agent Injector's objects behave as before.
+
+#### Mind Kit Words: the words they know split into nouns and the rest
+
+[`0e656492`](https://github.com/DotairZee/zeetures/commit/0e65649287555ae683d7d9497d583f03b12b6a11)
+
+A playtester asked for "Words they know" to be split into nouns and
+verbs/everything else. Under its count, "Nouns (N)" lists C2's words for
+kinds of things (16-55, "me" first) and "Verbs and other words (N)" the
+rest: its verbs (0-15) and its words for feelings, "yes," "no," "look,"
+"what," and "very" (56 on). Each heading's tooltip says what is in it.
+
+#### Science Kit Biochemistry: a search box for the chemical list, clearer hints
+
+[`9c1d40e8`](https://github.com/DotairZee/zeetures/commit/9c1d40e8c509898ad04a831de2e33bdbd87a37bc)
+
+A playtester asked for a search box that filters the chemical list, as
+the Syringe's has. While it has text, the list is every chemical whose
+name or number has it in it, from every group (the group chooser says
+"All groups"); Enter adds the first match to the graph; x or choosing a
+group clears it.
+
+The two hints under the chooser were hard to read ("Six shown" was read
+as "Sex shown"): "Click a chemical to graph it (up to 6)" is now "Click
+a chemical in the list to add it to the graph (six at most).", and "Six
+shown: click one above to make room" is now "The graph is full. Click a
+name under the graph to take it off." The legend's tooltip says "Click
+to take it off the graph". The hint has a line of its own beneath the
+search box.
+
+#### Life Story: illness, starving, dehydration and poisoning
+
+[`55a85938`](https://github.com/DotairZee/zeetures/commit/55a85938ed16145033390453691a520a663e185b)
+
+A playtester asked for these to be recorded as the other life events
+are. Each is told once as it begins and once as it ends:
+
+- Illness (Disease.cpp, where it is caught and got over): "Fell ill
+  with a cough (strain B)." and "Got over a cough (strain B)."
+- Starving: Hunger 216 or more, what already counts as starving in the
+  census and as starvation at death; over below 128. "Began to
+  starve." / "Was no longer starving."
+- Dehydrated: Thirst 180 or more; over below 110. A stock genome's
+  Thirst tops out near 207 even with its chemical held at 255, so
+  Hunger's line would never be crossed. "Became dehydrated." / "Was no
+  longer dehydrated."
+- Poisoned: heavy metals 50 or more (as the mind takes them), or
+  cyanide, belladonna, geddonase, glycotoxin or an unknown toxin 40 or
+  more; over once all are under 16, where heavy metals stop hurting.
+  Illness's own toxins are left to the illness. "Was poisoned with
+  cyanide." / "Was clear of cyanide."
+
+c2Creature::watchHealth looks every 50 ticks; the gap between each
+onset and its end keeps a creature at the edge from being told again
+and again. Its state is not saved: the first look after a load or a
+birth takes it from the creature's own story, so a load neither
+repeats a beginning nor tells an end whose beginning was never told.
+
+#### Creature's View: the iris in the colour of the creature's own eyes
+
+[`6198893b`](https://github.com/DotairZee/zeetures/commit/6198893b81194825c3a84a3e88cbcb79d1466c57)
+
+A playtester asked for the iris to be "the actual colour of the norn's
+eye". It was a guess: every norn's iris started from one blue and every
+grendel's from amber, tinted by the pigment genes, which C2 never draws
+on a creature, so a green-eyed norn looked out through a blue iris.
+
+The eye's colours are now read from the head picture as it is drawn:
+the front pose with eyes open is compared with the same pose shut; what
+differs is the eye. The two largest dark patches there are the pupils,
+the ring of pixels round them (neither dark nor white) is the iris, and
+its colour is the most common hue in that ring, weighted by how vivid
+each pixel is, so a stray bit of fur does not tint it. The colour is
+lifted to be seen in the view's shaded ring. The lids take the shut
+picture's colour over the pupils. It is read again when the head is
+drawn anew (grown up, wet, scorched). A head with no such pair of
+pictures or no dark pupils (the Bony Grendel's) keeps the old guess.
+OPENC2E_OPEN_EYE_VIEW prints what was read; OPENC2E_EYE_GUESS=1 shows
+the guess, for pictures.
+
+#### Help &gt; Report a Crash: the crash file and logs zipped for a GitHub report
+
+[`2e904fe2`](https://github.com/DotairZee/zeetures/commit/2e904fe288b247088b2b1f657602ff0c0469177a)
+
+Players can send a crash themselves (owner, 2026-12-12, from a
+playtester): Help &gt; Report a Crash lists what a report holds (the crash
+file, the last run's log, this run's), Make the report zips them with an
+about.txt (version and system) onto the Desktop, and Open the report page
+opens a new GitHub issue with a short form saying to drag the zip in. It
+says what the logs hold and that nothing is sent until the player sends it.
+
+Linux and macOS now keep zeetures-log.txt (and the run before's) as Windows
+does, when opened from the desktop, where the output went nowhere; started
+from a terminal, or with the output sent to a file or pipe, it stays there.
+OPENC2E_TEST_CRASH_REPORT makes a report at launch (developer aid).
+
+#### Worlds: base worlds, keys the same in every world, preferences for new worlds
+
+[`54e8d1b7`](https://github.com/DotairZee/zeetures/commit/54e8d1b71a3a8db12d6dfd6da04e4e2c3fac9059)
+
+A playtester's new world lost her preferences and keys, as each world
+keeps its own (owner, 2026-11-27). Three changes (owner, 2026-12-12):
+
+- Keys (Preferences &gt; Keys: the shortcuts and the mouse wheel) are the
+  machine's, the same in every world. The open world's choice becomes the
+  machine's the first time it is asked for.
+- Preferences &gt; Use for new worlds keeps the open world's preferences in
+  new-world-settings.txt, where each new world then starts; Use the
+  defaults lets them go.
+- File &gt; Save as Base World keeps the open world, as it is now, in the user
+  data folder's Base Worlds (its world file, save, genomes, Additions,
+  preferences, and kit layout; not its photos or history). The new-world
+  form offers base worlds first; a world made from one is a copy of it.
+  A base world can be removed there, after asking.
+
+Director cues savebase NAME and newworldprefs test them.
+
+#### Agent Injector: a Doozer, which comes to the hand
+
+[`c9a7fb75`](https://github.com/DotairZee/zeetures/commit/c9a7fb753450e30b9327468cf26b3704b4df4b47)
+
+The game's own doozers (2 20 2) teach the names of things, but none could
+be added. Zeetures now ships a COB of its own beside the program
+(zeetures-art/objects/Doozer.cob, written by scripts/make_doozer_cob.py)
+that makes one the way the game's respawn does; the world already has
+its scripts. The COB carries no picture: an object without a thumbnail is
+shown by the first picture its install script makes, from the game's own
+sprite. Zeetures's own objects always come to the hand, and the injector
+says they are from Zeetures, with Into the hand ticked and fixed.
+
+#### Help: doozers teach the names of things
+
+[`1619a5b3`](https://github.com/DotairZee/zeetures/commit/1619a5b34d25dd2467e1b61e8a63d99e86853f02)
+
+#### Doozers: an empty place on a board says and teaches nothing
+
+[`4070f96c`](https://github.com/DotairZee/zeetures/commit/4070f96cb770a05655411c5fa31ff23ac0f8d5a3)
+
+C2's doozers make a hidden board of 35 words and pick a place from 0 to 35,
+so one time in 36 the place was empty: the bubble was blank and the
+creatures nearby heard word 0, "stay", which no teaching machine shows. A
+playtester saw the blank bubble and then heard her norn say "thtay". In
+eight Home runs the doozers taught 708 times, 27 of them "stay" from an
+empty place. A board's empty place now says nothing and teaches nothing;
+its filled places teach as before.
+
+#### Help: waving and their own tongue, rewritten by a playtester
+
+[`79f6e1fe`](https://github.com/DotairZee/zeetures/commit/79f6e1fecd7072987031771f046dbf88e7ebd404)
+
+Caitlin's rewrite of "Wave to get their attention" and "Their own tongue",
+corrected where it differed from the game: a wave is back and forth, not
+just fast; the head-following choice is a dropdown; what the hand holds
+while waving takes the attention; things done with an object are done with
+the hand; the wave ends out of earshot, not past 100 pixels; teaching
+machines rather than doozers (an add-on); their own tongue always means the
+same; only adolescents and older make up words.
+
+#### Text: periods and commas inside closing quotation marks
+
+[`9cf835de`](https://github.com/DotairZee/zeetures/commit/9cf835de30b24ae28c4513582291c7c8c393ecbe)
+
+Help, Tips, the README, and three lines of the game's own text (the Chronicles'
+first word, the Mind Kit's names for things, two Preferences and save
+messages) put a period or comma after a quoted word inside the quotation
+marks, as the owner asked. A quote that ends in its own ? or ! keeps that
+mark alone.
+
+## Version 0.76.1
+
+Faster: a busy world takes about a sixth less time each tick, as creatures look about, the sky's tint at dawn and dusk, thought bubbles and the drawing order all do less work, with the same results. A new choice in File > Preferences > Creatures: "Newborns have more vibrant colours." Ticked, as before, babies are drawn in richer colours until they grow into children; unticked, in their breed's own colours.
+
+### 12 December 2026
+
+#### Windows build: the settings answers' world folder kept as the path's own string
+
+[`9b433f45`](https://github.com/DotairZee/zeetures/commit/9b433f454f749df75bd68b9ce554ac92dd371d6f)
+
+The kept folder was a std::string compared with path::native(), which is a
+wide string on Windows, so both Windows builds failed to compile. It is now
+path::string_type, the same type on every system.
+
+#### Merge perf-1212: speed work after a playtester's lag report
+
+[`16bb6a37`](https://github.com/DotairZee/zeetures/commit/16bb6a378266aa954bdc972e24863774b7ff0b90)
+
+Six commits: an object census aid, cached settings answers, thought-bubble
+pictures kept, the sky filter remade only on change, the drawing-order check
+in one pass with perception shortlists, and creatures looking about with
+less work per object. Each comes with a developer aid that checks the new
+results against the old ones (all 0 differ).
+
+#### Speed: creatures look about with less work per object
+
+[`df454658`](https://github.com/DotairZee/zeetures/commit/df454658ab85709ce7e90f2330c11c1ec2dd38e3)
+
+Creature::chooseAgents walked world.agents (a list of shared pointers) for
+every creature at every look and asked each object's size up to four times
+through its first part and picture. Now:
+
+- it walks World::agentsNow, a plain array of the same objects in the same
+  order, rebuilt when agentsStamp changes (as creaturesNow is);
+- an object out of range by its top or left edge alone is passed over
+  before its size is asked (the nearest point the sight test measures to
+  is at least that far, so the test refused it too);
+- the size is asked once and handed to agentPartlyVisibleSized and
+  agentIsVisibleSized (the old functions call these with getWidth and
+  getHeight, so other callers are unchanged);
+- selectRepresentativeAgent takes its candidates by reference and asks
+  edibleNow once per candidate;
+- walkOnFrom goes through Room::forEachDoor (the same doors in the same
+  order as getDoors) instead of building a list at each step.
+
+OPENC2E_CHECK_LOOK (developer aid) runs the old walk beside the new at every
+look and counts differences: 375,000 looks, 0 differ. Home copy, 101
+creatures, on the same machine: chooseAgents 11.0% -&gt; 7.8% of CPU; flat out
+66.4 -&gt; 71.2 ticks/s; normal speed 13.5 -&gt; 12.5 ms a tick. test_openc2e
+110 passed, 1 skipped; check_saves Home 100/100 creatures, 56/56 eggs,
+31/31 kept objects.
+
+#### Speed: the drawing-order check in one pass, and shortlists for perception
+
+[`0a339bef`](https://github.com/DotairZee/zeetures/commit/0a339bef386f169836333324252a307214f9af23)
+
+keepRendersSorted ran std::is_sorted with the sets' comparisons every frame,
+asking each piece for its plane up to four times and casting both pieces of
+every pair: about a tenth of the game's time. rendersInOrder and partsInOrder
+give the same answers asking each piece once (OPENC2E_CHECK_RENDER_ORDER runs
+both: 15,000 frames, none differed).
+
+Each creature went over every object three times each time it looked about
+(rotten fruit, healing fruit, other creatures). World::creaturesNow and
+genus25Now keep those objects in the objects list's order, made again when
+an object joins, leaves, is killed or changes its classifier
+(world.agentsStamp). OPENC2E_CHECK_SHORTLISTS compares them with fresh lists
+(680,000 uses: none differed). chooseAgents looks up the seer's metaroom and
+room once per look instead of once per object in range.
+
+#### Speed: the sky filter at dawn and dusk about three times quicker
+
+[`cb60fa54`](https://github.com/DotairZee/zeetures/commit/cb60fa5427622422e4cb24b8c5a654d06191e4e0)
+
+While the light fades, the filter (about 300,000 cells) is made again every
+tick. Each cell's share after lamp light and Old Albia's is now kept until
+what it comes from changes, and the colour pass rounds without the library
+call ((long)((double)v + 0.5) equals std::lround(v) for every float from 0
+to 255, checked one by one). About 14 ms a rebuild to about 5.
+OPENC2E_CHECK_SKY compares the kept shares with fresh ones (693 rebuilds:
+none differed).
+
+#### Speed: thought bubbles, Z's and stars keep their pictures
+
+[`7f0548aa`](https://github.com/DotairZee/zeetures/commit/7f0548aa325bedbafb312ccdf9a96002950ba19c)
+
+The gallery holds a picture only while something else does, and nothing kept
+syst, star or zzzz, so each was found on disk, read and made into a texture
+again every frame one was shown (and the nightmare bubble darkened again).
+They are kept now while the world's gallery lasts. OPENC2E_WATCH_IMAGE_LOADS
+names pictures loaded again and again (none reached 100 loads in a
+five-minute run after this).
+
+#### Speed: settings asked for many times a tick answered from memory
+
+[`bc4b472a`](https://github.com/DotairZee/zeetures/commit/bc4b472aadfbf2ac02dd04ae24d821ab396abbea)
+
+readSetting built the settings file's path and searched the per-file map on
+every call; Kinds::off asks it for every scent rule, so it was about 5% of the
+game's time. Answers are now kept by key and forgotten when a setting is
+written, the files are read again, or the open world changes.
+OPENC2E_CHECK_SETTINGS compares each kept answer with the file's (49.7
+million in a test run: none differed).
+
+#### Version 0.76.1
+
+[`308a39a6`](https://github.com/DotairZee/zeetures/commit/308a39a6e463efe276ee6670f8433a6ad75cc3e4)
+
+#### Preferences: "Newborns have more vibrant colours", on by default
+
+[`0d418466`](https://github.com/DotairZee/zeetures/commit/0d418466ab4363877c3e8fed80c9d3d05c43fb1f)
+
+Owner, 2026-12-12: an option in the Creatures tab for the babies' vivid
+drawing (twice as saturated, 2026-11-14), on by default. NewbornsVivid()
+reads "newborn-vivid" (on unless 0); SetNewbornsVivid draws every baby
+again so the change shows at once. OPENC2E_BABY_VIVID still sets the
+strength. The help's Preferences list names it.
+
+Checked on ZH-FAM: builds, test_openc2e 110 passed; a baby (7OWH) shot
+0.1 s apart before and after unticking it changes from vivid to its
+breed's own colours.
+
+## Version 0.76.0
+
+Creatures always learn to talk as children do: what was first an experimental choice is now the only way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk grows with the words known, and a colony settles on its own words. "Words can be forgotten," "Babies say their first words," and "Words come out a little wrong while being learned" stay in Preferences. Creatures keep every word they already know.
+
+### 12 December 2026
+
+#### Version 0.76.0
+
+[`0349666e`](https://github.com/DotairZee/zeetures/commit/0349666e6273708e99606ed9d423bb26e00ca1c2)
+
+#### Language: learning to talk as children do is the only way
+
+[`15109fc0`](https://github.com/DotairZee/zeetures/commit/15109fc0fc6c749f02d823571a781bff7ac4968a)
+
+Owner, 2026-12-12: get rid of openc2e's stock way of learning words and
+make "Creatures learn to talk as children do" the only system, keeping
+"Words can be forgotten", "Babies say their first words" and "Words come
+out a little wrong while being learned" as options.
+
+Language::experimental() and its setting ("language-experimental", the
+OPENC2E_LANGUAGE developer aid) are gone; every branch that chose
+between the two systems keeps the new one: grounded hearing (what is
+shown or looked at), phrase length by words known, babble, names for
+particular things, the "?" of a puzzled creature, the naming game, and
+sleep settling. The stock paths (kin hearing double without a Hearing,
+a child's one word, a baby's short native word, nouns always meaning
+their own kind) are removed. Preferences &gt; Creatures &gt; Language now
+holds only "Words can be forgotten"; the Mind Kit's section, the help
+page and tip t38 no longer say experimental.
+
+Checked on ZH-FAM: test_openc2e 110 passed, 1 skipped; a headless Home
+run with OPENC2E_TEST_LEARN (food, mama, look, push) learned words with
+their meanings ("taken for kind 1, sure 255").
+
+#### Developer aid: OPENC2E_CENSUS lists the most numerous kinds of object with OPENC2E_TICKRATE
+
+[`381447cb`](https://github.com/DotairZee/zeetures/commit/381447cb42c0a132f9b18a6ada892789aa3c7c7c)
+
+## Version 0.75.0
+
+In the Cryolab, each choice's name now comes first and its list after it, the lists lined up and wide enough to show every choice whole, each starting with a capital. The Cryolab calls creatures they and them, as the rest of the game does. The Cryolab's snowflake has a toolbar of its own, Special, that can be moved apart from the kits.
+
+### 12 December 2026
+
+#### Version 0.75.0
+
+[`40649b4c`](https://github.com/DotairZee/zeetures/commit/40649b4cac73b17db1a421a3fb56b70d6cbfdb5f)
+
+#### Toolbar: the Cryolab's snowflake in a band of its own, Special
+
+[`175990fa`](https://github.com/DotairZee/zeetures/commit/175990fac775b1a641fbe500a1a5a066d3aafb82)
+
+The owner (2026-12-12): "I want the toolbar item to be part of its own set
+that is movable independent of other toolkits (i.e., a double line
+separating it from the Ecology Kit to the left)", and "the fifth band, if
+it needs a label, should be 'Special'".
+
+The snowflake was the last button of the Applets band, after a plain
+separator. It is now a fifth band, Special, with its own grip, drawn once
+the Cryolab is unlocked in the world and draggable like the others. It
+starts right after Applets; a layout saved before it (settings.txt
+"toolbar-layout") gets it there too, not at the end of the last row.
+View &gt; Toolbars and File &gt; Preferences &gt; Display show and hide it
+("toolbar-special"), once the Cryolab is unlocked. The help's toolbars
+topic names a fifth toolbar for buttons the world unlocks, without naming
+the Cryolab before it is found.
+
+Tested on ZH-FAM: the grip shows between the Ecology Kit and the
+snowflake; OPENC2E_TEST_TOOLBAR_DRAG=special moved it to a row of its own
+(layout "standard,pointer,applets;favourites;special").
+
+#### Cryolab: each choice's label before its box, capitals, they/them
+
+[`a33fa04b`](https://github.com/DotairZee/zeetures/commit/a33fa04b589e4abb0c11d134291140dc2cddb66b)
+
+The owner (2026-12-12): "switch the dropdown and the subsequent text; the
+correct order is the text and then the dropdown. also, the first letter of
+each dropdown item should be capitalized ... 'Pass down to its young'
+should remain to the right of the pairing ... audit the Cryolab for use of
+'it' and replace."
+
+Every choice in the Cryolab (each recipe's, and How long) now has a row of
+its own: its label, then its box. The boxes line up after the longest
+label of all the recipes, the same on every page, and each box is as wide
+as its longest choice, so none is cut short any more ("By touch and
+sneezes", "Cannot be fought off", "The turned serve them"). "Pass down to
+their young" stays to the right of How long's box. The choices show with a
+capital first, in the box and in its list; they stay lower-case where they
+run on in a line ("Calming presence (strong, seek them out)"). The pane is
+436 px wide on every page (was 420).
+
+They/them for creatures throughout the Cryolab, as everywhere else since
+660f229b: the window's lines and tooltips, every recipe's summary, text,
+choice labels and choices, the cabinet's messages, the reasons a change is
+refused, the life-story and Chronicles lines it writes (assimilation
+fought off and cured, imprinting, hatching with what their line passes
+down, knocked out by the strain), the Health Kit's "passed down" line,
+the toolbar snowflake's tooltip, and the Cryolab help topic, which also
+gets "an egg they carry" for "an egg she carries". Where "they" could mean
+the others nearby, the text names the creature (the carrier, the healer,
+the guardian, this creature). The germ, the spell, a recipe, a body, and
+the cabinet stay "it"; log lines are unchanged.
+
+Tested on ZH-FAM: before/after screenshots of Assimilation, Hive mind,
+Thrall scent, Giant, and Healer, and an open list; 110 unit tests pass.
+
+## Version 0.74.2
+
+Fixes. In winter, the docks by the frozen sea have short, steep ramps onto the ice, so creatures walk on the drawn ice instead of floating above it. The Cryolab window is a middle width: wide enough that the tall pages are not long columns, narrow enough to leave no empty band.
+
+### 12 December 2026
+
+#### Version 0.74.2
+
+[`154326a9`](https://github.com/DotairZee/zeetures/commit/154326a9826993671acb90dac1d95e726f41e6c5)
+
+#### Frozen seas: steep ramps at the docks, like the one the owner chose
+
+[`49c79d96`](https://github.com/DotairZee/zeetures/commit/49c79d9657d9449dc56594aaa4a27ad293366c9f)
+
+Owner, 2026-12-11, a screenshot of the frozen seas: at three docks (the
+east sea's east dock and volcano-foot platform, the west sea's east dock)
+"a long slope from the dock onto the ice--making it look like the creature
+is floating above the ice"; they were to have "the same slope on and off
+the ice" as the dock at the west end of the sea east of the volcano.
+
+Why the 2026-12-09 ramps missed it: they took that dock's slope to be room
+128's floor, raised 38 px over 300 while frozen, and laid that 7 degree
+slope at the other three docks (39 px over 315, 43 over 330, 50 over 394)
+out over the ice, so creatures walked up to 50 px above the drawn ice. But
+room 128 is walked on its floor points, so that raise never did anything:
+at the model dock the ice runs level up to the shore and a creature steps
+up 51 px at once (off the ice) or drops off the planks' end (onto it).
+
+Now each of the three docks has the steepest ramp creatures walk as one
+slope, 3 px up for every 2 across (56 degrees), set against the dock's end
+in the ice room's floor points; the rest of the ice is level:
+- east sea, east dock (room 13, 654): 39 px over 26 (was 39 over 315)
+- east sea, volcano-foot platform (room 142, 650): 43 px over 29 (was 43
+  over 330, partly on the platform)
+- west sea, east dock (room 3, 628): 50 px over 34 under room 215's
+  ceiling, then a 4 px step (was 50 over 394)
+The height is read from the dock room's floor line at the ice room's wall,
+one code path for all three. Room 128's useless raise is gone, and room
+140's floor is no longer changed (edenSeas() checks its own 693 again).
+Developer aids: OPENC2E_ICE_RAMP_STEEPNESS=F to compare; the ice-walk aid
+takes "x,dir,y" (start on a dock) and OPENC2E_TEST_ICE_WALK_EVERY=N.
+OPENC2E_OLD_ICE_RAMPS is gone.
+
+Tested headless on ZH-FAM, world Full, seas frozen at once: a norn walked
+onto and off each of the four docks; on the ice its feet stayed at the ice
+(693 east sea, 682 west sea) to within 26-34 px of each dock, then up the
+ramp (e.g. 6583,684 and 7084,662). Before, the same norn stood at 30-40 px
+above the ice beside the docks (6632 at 663, 892 at 642). Thaw with a norn
+on a ramp: set ashore at 7425, ramps removed, seas thawed. No exceptions;
+test_openc2e passes.
+
+#### Cryolab window: a middle width, so the recipes' pages are not long columns
+
+[`e06bb2df`](https://github.com/DotairZee/zeetures/commit/e06bb2df95227b2b43fdac6ed07f329e838f82aa)
+
+The owner (2026-12-12), on the window fitted to its widest unwrappable
+piece (6d2c1e8b): "find a height and width for the Cryolab window that is
+a happy medium between the before and after--as there are several of the
+options that now take up way too much space vertically." Fitted alone, the
+pane was about 276 px and its text wrapped into long columns: Assimilation's
+window was 755 px tall, the other recipes 546-634.
+
+The pane is now at least 420 px wide (wider only if a piece that cannot
+wrap needs it). Measured on all 20 pages at 276, 340, 380, 420, 460 and the
+old 560: at 420 the window is 674 px wide (fitted 530, old 814),
+Assimilation 650 px tall (fitted 755, old 535), the other recipes 480-552
+(fitted 546-634, old 437-473), and the pages that are not recipes 430,
+where the list holds them. How long and "Pass down to its young" now share
+a row. Text still wraps at the pane's width, and every page keeps the same
+width.
+
+## Version 0.74.1
+
+Fixes. A creature frozen in the cryo cabinet shows nothing outside it, and nothing moves it until it is let out (the lab lift had carried one off). The Cryolab window is only as wide as its page, its text wrapping, and a newly frozen creature no longer sees the last one's planned changes. Spliced eggs come out from behind the gene lab's dispenser. The big hut's roof by the tube is in front of creatures walking in the tube.
+
+### 11 December 2026
+
+#### Version 0.74.1
+
+[`cd122db6`](https://github.com/DotairZee/zeetures/commit/cd122db64a8766bf86cad743b05bafa84e761dea)
+
+#### Cryolab window: as narrow as its page, its text wrapping
+
+[`6d2c1e8b`](https://github.com/DotairZee/zeetures/commit/6d2c1e8b0ed88c709eb3b8abd12efd3b90144a6c)
+
+The owner (2026-12-11): "there are so many of the options in the Cryolab
+that do not need a window as wide as this one is. just make it shrink to
+fit horizontally, but prioritize word wrap wherever possible. most options
+do not need the window to be wider than the border of the 'Repair organs
+(19 damaged)' button." The right-hand pane was 560 px wide on every page.
+
+It is now as wide as the widest thing in it that cannot wrap, worked out
+each frame: the row of More changes' buttons, How long, "Pass down to its
+young" and the button under them (counted on every page, so moving through
+the list does not make the window jump), the page's heading, and a
+recipe's own choices. Every line of text in it wraps at that width: the
+descriptions, rules, answers, the changes waiting and what is in force. A
+recipe's choices and How long sit side by side only where both fit. The
+pane still takes in the width of the lines above it and the list is still
+as tall as the pane, so neither leaves empty space (269d2f1c). The window
+went from about 830 to about 470 px wide.
+
+Developer aid: the director's "kit cryolab KEY" (or recipe:KEY) shows that
+change on the right (TakeKitPage, for kits without tabs).
+
+#### Cryolab window: a new creature does not see the last one's changes
+
+[`cdaeb91b`](https://github.com/DotairZee/zeetures/commit/cdaeb91bdc4ab4f968a562bc08e299bc07900f5b)
+
+The owner (2026-12-11): the Cryolab said "Giant will be made at the thaw,
+and passed down" for a freshly frozen creature: "a leftover from a
+previous creature, who I made into a giant with those options." The
+changes waiting were the new creature's own (empty: they are cleared when
+a creature is put in, let out, and at a load, and saved only with the
+creature in the cabinet), but the window kept its last answer, the line
+under More changes, and showed it for the next creature.
+
+Each time a creature is put in the cabinet, and at each world load
+(Experiments::stayNumber), the window starts afresh: that line cleared,
+"Pass down to its young" unticked and How long back to an hour.
+
+#### Cryo cabinet: nothing moves a creature in it until it is let out
+
+[`600dcb90`](https://github.com/DotairZee/zeetures/commit/600dcb90db0a7892101d34c8d295558ca08e9e8c)
+
+The owner (2026-12-11): a norn frozen in the cabinet "has somehow gotten
+onto the elevator. can you make it so that a creature in the cabinet
+cannot be moved in any way until thawed from it?" The lab lift stands
+beside the cabinet, and as it leaves the lab floor it gathers (GPAS) every
+creature touching its cabin; the frozen norn's box overlapped the pod by
+two pixels, and GPAS took it out of the cabinet: it rode down still frozen
+and was set down there, the cabinet empty. Seen again in a test, and gone
+with this.
+
+Experiments::keepsIn: nothing but the cabinet may take the creature in it
+(Agent::addCarried refuses: a lift or other vehicle by GPAS or SPAS, a
+creature), nor the hand once the door has shut (put in but not yet frozen,
+the hand may still take it out, as before). Held, no script moves it
+either: MVTO, MVBY, MVSF, MCRT, MVFT, FLTO and VELO leave it where it is
+(the flying saucer, the puffer fish and the like). Should anything still
+have moved it, it is put back in the cabinet at the next tick, in its
+place. OPENC2E_WATCH_EXPERIMENT prints each refusal.
+
+#### Cryo cabinet: no part of a frozen creature shows outside it
+
+[`0663dff2`](https://github.com/DotairZee/zeetures/commit/0663dff24d48de4ad0f3946431e07ebee78bb06a)
+
+The owner (2026-12-11): "when a creature is frozen inside the Cryolab
+cabinet, no part of their body should be visible outside the cabinet", a
+norn's ear poking out past the cabinet's left side. A creature boards the
+cabinet by its box (50 px wide), but its picture is far wider: an adult
+norn facing the viewer is about 110 px across, a giant's ears wider still,
+and the cabinet only 80. The vehicle code centred it in the cabin, and its
+ears, arms or tail stood out past the cabinet's sides.
+
+The creature in the cabinet (put in, frozen, thawing, opening) is now drawn
+only within the cabinet's doorway (Experiments::cabinetClip, applied in
+SkeletalCreature::render), where the cabinet's front and door hide the
+rest, as a real cabinet's walls would. While held it stands in the
+doorway's middle with its feet on the cabin floor, every tick, so it stays
+there as it grows or its pose changes. Checked with adult, old and senile
+norns, a giant norn, an adult grendel, two ettins and a baby's body.
+
+SDLRenderTarget::setClip makes its own target current first and counts
+the viewport's top offset, as drawing does: SDL keeps a clip for each
+target, and the clip went to whichever target was current (unused until
+now).
+
+#### Gene lab: spliced eggs come out from behind the chute's dispenser
+
+[`bbc89ebb`](https://github.com/DotairZee/zeetures/commit/bbc89ebb5f52e1bf5895ce4c28246919397fbcd7)
+
+The egg the gene splicer makes (2 5 3, plane 2 in C2's console script) is
+created at the top of the bellows-like dispenser under the lab (3 10 7 at
+6265,2088), which then stretches down and lets it drop to the floor. The
+dispenser was at plane 0, so the egg was drawn on top of it the whole way
+instead of being pushed out of it (owner, 2026-12-11: "it needs to instead
+be behind it"). gene-lab-pit.cos now sets the dispenser to plane 3: the
+egg sits inside it and drops out of its bottom. It stays behind creatures
+(1500); a resting egg on the floor below is clear of it and looks as
+before. The egg machine's and the Metamorph Device's eggs, made at the
+same spot and plane, come out from behind it too.
+
+#### About: name the commit of the laptop's working copy
+
+[`55497d18`](https://github.com/DotairZee/zeetures/commit/55497d18e4b58dfaa6514a63260132c80e398f60)
+
+The owner's laptop now runs a working copy built from every creature-mind
+commit (owner's request, 2026-12-11), and the version number alone does
+not say which commit is running. The build script writes
+zeetures-build.txt beside the program; when it is there (found with
+SDL_GetBasePath), Help &gt; About shows its first line in place of the build
+date, for example "Version 0.74.0 (working copy e4d00ea6, 11 December
+2026)". Players' copies have no such file and show the build date as
+before.
+
+#### Tube scene: the big hut's roof top in front of creatures in the tube
+
+[`e9f18805`](https://github.com/DotairZee/zeetures/commit/e9f18805d52c43230b7f639e5ef84a0cb4d334c7)
+
+Creatures walking through the glass tube over the big hut on the walkway
+were drawn in front of the hut's roof, though the hut stands in front of
+the tube (owner, 2026-12-11, a marked screenshot: "the hut ... should be
+in front of the creature when the creature is walking through the tube";
+slice it by the line drawn across the roof, the part above in front of
+creatures, the part below behind them, so creatures on the walkway under
+the tube still walk in front of the hut).
+
+The hut has been behind creatures since 2026-12-03 (its pixels of the
+owner's front marking, inside HUT_BOX, in ztwb). Its roof above the
+owner's line, world (5416, 1693) to (5627, 1730), now goes to ztwf too
+(plane 2050, over creatures), with no glass over it; ztwb keeps the same
+pixels under it, so the cut is not seen. The piece is the roof's top only
+(4,153 px, x 5407-5605, y 1663-1725), cut at runtime from the player's own
+game like the rest of the scene; art/tube_walk.py, the recipe's original,
+does the same.
+
+Checked on ZH-FAM: a creature in the tube over the hut is now behind the
+roof's top, creatures on the walkway under it still in front of the hut's
+walls and eaves; the roof looks the same as before at 100% and 75% zoom
+(no difference at all across the cut); the engine's ztwb, ztwf and ztwr
+match the Python recipe's exactly; no script errors; test_openc2e passes.
+
+## Version 0.74.0
+
+The Cryolab, in the domed lab. It unlocks after 25 two-creature splices or a world's first Frankenstein's creature. Its cryo cabinet freezes a creature of any age on a slow clock, and the Cryolab window plans changes made at the thaw: lightning's effects and gifts for a chosen time, and twelve recipes (Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits, Wanderer, Thrall scent, Imprinting, Healer, Guardian, Hive mind, and Assimilation). The Health Kit shows the time left on each, the Chronicles record them, and the Help explains it all. Lightning's Healer gift is now Healing touch. Playtester fixes: the flying saucer beams up its creature and the puffer fish carries a drowning one up smoothly; the lab lift carries everyone waiting, as other lifts do. Shift or Alt with the mouse wheel scrolls sideways, and Preferences > Keys sets what the wheel does. "Creatures' heads follow the hand" is a dropdown.
+
+### 11 December 2026
+
+#### Version 0.74.0
+
+[`6fb3645a`](https://github.com/DotairZee/zeetures/commit/6fb3645aebc79762353636b83e7627a81be5e531)
+
+#### The flying saucer and the puffer fish work as in C2: FRZN, SETV MOVS and MCRT
+
+[`48744a91`](https://github.com/DotairZee/zeetures/commit/48744a91cc575e7c3f73e07ca0814c9f04af4b5b)
+
+Caitlin, playtesting, 2026-12-11: the flying saucer had "a little
+glitch" ("where are you going, buddy?") and the puffer fish's rescue
+"technically does work, it's just really glitchy".
+
+The saucer freezes the norn it comes for (FRZN 1), but FRZN did
+nothing: the norn walked on (140 px while "frozen") and the saucer
+chased it. It beams the norn up with MCRT to its own POSX, POSY + 1
+until it touches the saucer, but MCRT always stood a creature on its
+floor, so the norn never rose and the saucer hung over it for good. The
+puffer fish holds a creature it brings up from the sea with SETV MOVS 4
+and moves it with MVTO about every fifth tick; MOVS could not be set,
+so between moves the creature fell, up to 130 px (621 px of falls in a
+29-tick carry), and was let go 200 px under the fish.
+
+In C1/C2 a creature frozen (FRZN 1) or held (SETV MOVS 4) now neither
+walks, is shoved, falls nor stands itself on a floor (not while carried
+or in a vehicle); MOVS reads 4 while held, so another fish leaves it be,
+and any other value lets go. MCRT puts a held creature's feet at y, in
+the air if need be (C2's MCRT lifts its limits until SLIM); a free one
+still stands on its floor. FRZN's flag starts false (it was never set,
+so a creature could start "frozen" by chance). The sealed-pocket rescue
+skips held creatures. Two script patches mend the saucer's own errors:
+its timer read OV01 after TARG NORN (OVxx belongs to TARG in C2), 25-37
+"Invalid agent handle" errors a trip; its beam set TICK on the beam it
+had just killed.
+
+Tested in the Full world: the frozen norn stays put (0 px), is beamed
+up in one or two steps, rides in the dome and is set down at the beacon,
+with no script errors; a carried ettin falls 0 px over a 34-tick carry.
+test_openc2e passes; 1,500 ticks of Full: 0 exceptions.
+
+#### The lab lift carries everyone waiting, as the other lifts do
+
+[`f1d824af`](https://github.com/DotairZee/zeetures/commit/f1d824af4f3cf653308b15c0cf7f146786f3562a)
+
+The owner (2026-12-11): the lab lift "seems to only take one creature at
+a time". The pod boards like the game's lifts (four set in it, four
+rode), but creatures misjudged where it was: a lift counted as "here"
+when its middle was within 120 px of the creature's, and the pod's two
+platform stops are 119 px apart, so creatures on the right platform took
+the pod waiting at the left one, just below their feet, for theirs.
+They tried to work it, could not reach it, and stood in the shaft for
+minutes instead of calling it, while only the creature at its own stop
+rode it back and forth. In a 2.5-minute Full run 29 of 41 creature
+activations of the pod came from the floor above it; none of 63 on the
+world's own lifts were out of reach.
+
+The mind now counts a lift as at hand only when it is beside the
+creature and within reach (its picture overlapping the creature's
+height, no wall between), as the starving last resort already did; out
+of reach, the creature presses the caller on its floor, also when
+curious about a new lift. (OPENC2E_LIFT_BY_LEVEL: the old test, to
+compare.) The pod's callers now keep a call made while it is busy and
+stay lit until it comes, and the pod answers the nearest waiting call
+once free, as the game's lifts answer their lit buttons; it also rests
+15 ticks after setting riders down, as they do.
+
+Tested in the Full world: four creatures on the right platform with the
+pod at the left one: before, the pod never moved in 115 s (16
+out-of-reach activations); after, it was called within a second and
+carried 2, 1 and 1. With four beside the pod, 3, 3, 2, 2 and 2 rode per
+trip and none worked it out of reach. A call made while it was riding
+was answered after the trip. The cage lift still carried 1-4 a trip;
+test_openc2e passes.
+
+#### The mouse wheel scrolls sideways with Shift or Alt, and can be set in Preferences
+
+[`4b490855`](https://github.com/DotairZee/zeetures/commit/4b490855102a0d0b7d3255bba21ef2ef0d1b0774)
+
+Shift or Alt with the wheel moves the view sideways; Ctrl with it still
+zooms (Caitlin, a playtester, on Reddit, 2026-12-11: "a shortcut for
+horizontal scrolling"; a plain wheel could only move it up and down).
+Preferences &gt; Keys has a Mouse wheel section: what the wheel does on its
+own and with Shift, Ctrl or Alt (up and down, sideways, zoom, or
+nothing), saved as "mousewheel", with "Back to the usual wheel". A
+touchpad's swipe or a tilting wheel still moves the view as it moves.
+Help lists the new keys. The Creatures tab's "Creatures' heads follow
+the hand" is a dropdown, as the thought bubbles are, so the tab is
+narrower (owner, 2026-12-11). Developer aid:
+OPENC2E_TEST_WHEEL_MOD=shift|ctrl|alt with OPENC2E_TEST_WHEEL_PAN.
+Tested in the Full world: the wheel moved the view down 1,020 px; with
+Shift or Alt right 1,020 px; with Ctrl it zoomed.
+
+#### Lightning's Healer gift is now Healing touch
+
+[`ccd2f37d`](https://github.com/DotairZee/zeetures/commit/ccd2f37d8de23d537e7c11498d452776c2bea3b2)
+
+The Cryolab listed two Healers: lightning's gift, which cures the ill
+close by, and the recipe, which tends the ill, hurt, young and old. The
+gift is renamed Healing touch everywhere it is shown (the Cryolab, the
+Health Kit, history lines and the Help's recipe note). Its key, healer,
+is unchanged, and saves keep gifts by number, so old worlds are untouched.
+
+#### Cryolab window: no empty space beside the text or under the list
+
+[`269d2f1c`](https://github.com/DotairZee/zeetures/commit/269d2f1cf81763f1bd035335fc539b45386110a8)
+
+The right-hand pane has one width (560 px) that its descriptions, rules
+and notes run across, instead of wrapping at 330 px beside an empty
+strip. A recipe's options and How long sit two to a row. The list on the
+left is as tall as the pane, instead of stopping at 330 px above an empty
+corner. A change too long for its line in Waiting for the thaw wraps,
+with its strain beneath it.
+
+#### Health Kit gives lightning's effects and gifts their time left
+
+[`d3f4117a`](https://github.com/DotairZee/zeetures/commit/d3f4117a955f2c5be5e542e7ddb84f8ee51b8b4a)
+
+Each effect and gift lightning has given now shows the time it has left,
+in the same words as the Cryolab's recipes (Quick-footed (59 minutes
+left), Polyglot (forever)), read from Lightning::inForce rather than the
+bare names. Frankenstein's creature and Strange blood run on no clock and
+stand alone. The pointer's description adds when an effect is passed down.
+
+#### Help: one Cryolab topic for the cabinet, the kit and all twelve recipes
+
+[`0c98ee13`](https://github.com/DotairZee/zeetures/commit/0c98ee133c00db6382df9039fe77843fe71aaeed)
+
+"The cryo cabinet" and "Cryolab" merged into one topic (still hidden until
+the Cryolab is unlocked): waking the cabinet, freezing, opening the
+Cryolab, choosing changes, more changes, every recipe with what it does and
+its choices, Assimilation and its options, the strain and the thaw, and
+where its doings are recorded afterwards (Health Kit, life story,
+Chronicles).
+
+Developer aid: the director's "help TOPIC\[|WORDS\]" cue ("help off" closes
+it), sharing OPENC2E_TEST_HELP's code (OpenHelpForTest).
+
+#### Health Kit names each Cryolab recipe with its time left; Cryolab window tidied
+
+[`8d67ab47`](https://github.com/DotairZee/zeetures/commit/8d67ab4750eb72ba67135673efaf5c85793b2269)
+
+The Health Kit lists every recipe a creature carries as "Predator aura
+(59 minutes left)" ("for life", "forever"), its options, pass-down and what
+it does on the pointer, and a creature being turned by Assimilation
+("Being assimilated (2 of 5)", "Assimilated", "Fought off assimilation").
+
+Cryolab window: each chosen change shows its strain; durations in the list
+waiting read mid-line ("an hour"); time left reads minutes under an hour
+and a half, then rounded hours (no more "119 minutes"), as in the Health
+Kit; missing initializers filled in.
+
+#### The Cryolab's doings in the Chronicles: life-story and history lines
+
+[`f298d333`](https://github.com/DotairZee/zeetures/commit/f298d333fdc233e9fbb3c3e60712c670f8c404b8)
+
+A new life-log kind, lifeLogEntry::cryolab ("Cryolab" in the Chronicles
+Kit's History, its words in Details; history only, no status-bar notice),
+written by historyManager::chronicle beside the life-story line for: frozen,
+came out of the cabinet (how long, how thawed, what it woke with), raised
+from the dead, hatched with what its line passes down, a recipe worn off
+(new), a hive joined (now naming whose hive), and Assimilation caught,
+turned through, fought off and cured.
+
+Also: a creature cured because its master's Assimilation was undone no
+longer reads "cured in the cryo cabinet"; a knock-out from the strain of
+its changes or a quick thaw's faint, and lightning's knock-out, are told as
+such in the life story and history instead of "out of energy"; the thaw's
+line is told before the knock-out it causes.
+
+#### The Cryolab's Assimilation recipe: a germ that turns others into the treated creature's breed
+
+[`0e451eaa`](https://github.com/DotairZee/zeetures/commit/0e451eaa4b7673e3b293de3b69b2cf770b98fa09)
+
+A new rule word, carry-germ, gives the treated creature (the master) a
+germ that passes by touch and by sneezes to creatures of any species. A
+creature that catches it changes one body part per pace (tail, arms,
+legs, body, head), drawn as the master's breed through saved per-part
+overrides; once every part has changed, its appearance genes are
+rewritten as the master's breed, so its young are born that breed. From
+its first changed part it serves the master (follow, bring food, guard)
+through the master's scent. Options: pace, spread, who passes it on,
+whether antibodies can fight it off, and whether minds are taken.
+
+The germ lives while the master's recipe is in force; turning waits and
+minds are freed when it ends or the master dies. The Cryolab's Undo on a
+turned creature cures it (looks and genes restored, immune to that germ
+afterward); undoing the recipe on the master cures everyone it turned.
+Saved with the experiment lines; exported creatures leave their record
+behind. Help topic updated; director cues and report aids for testing.
+
+#### The Cryolab's Hive mind recipe: creatures of one hive learn from each other's experience
+
+[`191431ac`](https://github.com/DotairZee/zeetures/commit/191431acc0d07a16e3aed077257143bbf9c5093e)
+
+A creature given Hive mind founds a hive. Whenever a member finishes an
+action on something, the other members learn what it did to its drives as
+if they had done it themselves (a few lessons at a time, news first),
+across the whole world or as far as the member's scent carries. A kiss
+from a member brings another creature in (its own kind, or any kind), and
+passed down, a family becomes one hive. Membership is saved with the world.
+New rule word: hive NAME \[near|world\] \[join kin|any|none\].
+
+#### An imprinted creature keeps closer to the one it imprinted on
+
+[`9d2621af`](https://github.com/DotairZee/zeetures/commit/9d2621af4c6ca74effc2ac29517fcafe993fe123)
+
+The pull toward the one it imprinted on was too weak to show against its
+other wants; it now spends about three times as long within reach of it.
+
+#### The Cryolab's social recipes: Thrall scent, Imprinting, Healer and Guardian
+
+[`5719d44e`](https://github.com/DotairZee/zeetures/commit/5719d44e65ddfe22ca3b2b4277e036e28d71d352)
+
+Four more recipes leave "not yet" in the Cryolab. Thrall scent makes those who
+smell it follow its wearer, bring it food and stand up for it, with the spell
+fading over an hour in its company. Imprinting bonds a creature on waking (or,
+passed down, on hatching) to the first creature it sees or to the hand; it
+follows that one and is lonely apart. A Healer goes to the hurt, ill, young
+and old of every kind, and its comforting touch eases pain and stress and now
+and then cures an illness. A Guardian goes after whoever hurt a baby or child
+of its kind.
+
+The rule language gains "smell S serve emitter \[follow\] \[bring-food\] \[guard\]",
+"tend any-kind", "tend heal", "defend" and "imprint \[first-seen|creature|hand\]".
+Imprints are saved with the world (experiment-imprint) and end with their
+recipe. The director gains "experiment hurt VICTIM BY" for tests, and the help
+describes every recipe.
+
+#### The cryo cabinet takes bodies of any age, and a frozen creature ages all the way
+
+[`d4778185`](https://github.com/DotairZee/zeetures/commit/d47781852d1441b24d1fb574f3840ebb4db4b80f)
+
+Two owner changes to the cryo cabinet (2026-12-11):
+
+- A dead baby, child or adolescent is taken in, to be raised in the
+  Cryolab; the living young are still set down outside with the same
+  status-bar line. A young body rises as Frankenstein's creature at its
+  own life stage and grows up from there (markFrankenstein's keepStage);
+  an older body still rises as an adult, as nature's rising does.
+- The slow clock carries ageing through to its end at a tenth of the
+  pace: c2Creature::tickSlowly runs the life-stage loci and the genome's
+  death signal, so a frozen creature moves on to its next life stage and
+  the senile die of old age in the cabinet. Illness stays held. A stage
+  change stands it again where it was, in the frozen pose and tinge,
+  with a status-bar line; a death leaves a body still frozen there, for
+  the Cryolab to raise, with a life-story line.
+
+Also fixed: a body that died outside kept running its death script while
+it waited in the open cabinet, which lifted it out of the room system
+(attr 0, size 0); raised, it walked through floors. Its death script now
+waits while it is in the cabinet, and riseAgain gives back a living
+creature's attributes and size.
+
+Help topic "The cryo cabinet" and "Cryolab" updated.
+
+#### The Cryolab's first recipes: Predator aura, Calming presence, Mood contagion, Mimicry, Seasonal habits and Wanderer
+
+[`337b8a1c`](https://github.com/DotairZee/zeetures/commit/337b8a1cfd188680d4f6a48bccaa8613d4ab0502)
+
+A recipe is a set of scent rules that belongs to one creature, given in
+the cryo cabinet and written in at the thaw. The Cryolab window lists the
+twelve recipes in groups of their own (Presence, Habits, Bonds and care);
+the six built now can be chosen with their options, a duration and "Pass
+down to its young", and the rule lines they will write can be shown. The
+other six are shown greyed as "not yet". In force, each can be undone at
+the next thaw, and the Health Kit names them beside lightning's effects.
+
+- Predator aura: others smell danger on it, keep out of its way and grow
+  afraid near it (how strong; every creature, its own kind or other kinds).
+- Calming presence: those near it feel less fear and pain, and the
+  frightened seek it out.
+- Mood contagion: its fear and anger spread to those near it; its good
+  cheer eases their stress and loneliness.
+- Mimicry: it gives off a grendel's, an ettin's or a norn's scent instead
+  of its own.
+- Seasonal habits: a stronger seasonal rhythm, long sleep on winter
+  nights, and huddling with its own kind in the cold.
+- Wanderer: it moves on from wherever it has been lately, and grows bored
+  when it keeps still.
+
+The scent-rule language is read by its own parser (creatures/RuleText),
+shared by pheromones.txt and the recipes. Rule sets owned by one creature
+run beside the file's rules (Pheromones::addRuleSet/removeRuleSet), with
+new words: self, others, kin, strangers and mon:MONIKER; {self} and {kin}
+in scent names, so each owner has scents of its own (dread-K3BX), made as
+the set is added and freed when nothing uses them; conditions spring,
+summer, autumn, winter, others&gt;N, content&gt;X and hurt; negative chem
+amounts; feel, mask and seasonal rules; the own-trail scent (its own
+signature scent); and even-own. The recipes are templates in
+additions/recipes.txt (built in; a player's Additions copy wins) with
+options as {OPTION} values and \[OPTION=CHOICE\] lines (creatures/Recipes).
+
+Experiments keeps recipes, not rules (experiment-recipe lines: moniker,
+key, ticks left, pass-down, options), so a better recipe betters every
+creature that has one. Their clocks run at the creature's rate (a tenth
+while frozen); a lifetime's end at death; forever's rise with it from the
+dead; passed down at conception and hatching as lightning's changes are,
+and to a frozen mother's egg. Changes waiting in the cabinet keep their
+options in the save.
+
+Developer aids: the director's "experiment recipe/unrecipe/give/take/
+recipes/lay" cues and "chem WHO N AMOUNT"; OPENC2E_WATCH_RECIPES=MON,...;
+OPENC2E_TEST_CRYOLAB=recipe:KEY\[:OPTION=CHOICE\]; OPENC2E_TEST_SEASON=S:T
+also sets the time of day; the director's "find" names a creature's
+moniker, stage and sex. Tests: RecipesTest (parser, every choice of every
+recipe for each kind, rule sets making and freeing scents).
+
+#### The Cryolab window: changes for the frozen creature, a toolbar snowflake, and its help
+
+[`2d080af0`](https://github.com/DotairZee/zeetures/commit/2d080af0af0e4591369086b2fd0295d261921d6e)
+
+The Experimentation Chamber's kit (plan, phase 3, with the owner's
+decisions of 2026-12-11), openc2eimgui/CryolabKit.cpp. One window,
+"Cryolab", without tabs, open only while a creature is frozen in the cryo
+cabinet (a click on the frozen cabinet, the toolbar, or the Kits menu) and
+closed when it is let out. On the left, everything lightning can do,
+grouped by what it does (Body, Looks, Mind and feelings, Words and voice,
+Among others, Breeding); on the right, the change chosen, how long it lasts
+(a few minutes, an hour, a game day, a season, a lifetime, forever), "Pass
+down to its young" (unticked unless chosen), a random zap with its result
+shown at once, Repair organs, Raise from the dead for a body, the changes
+waiting for the thaw (each can be taken off), what it has in force with
+Undo, a strain bar, and Thaw slowly and Thaw quickly.
+
+The toolbar has a group of its own to the right of the Ecology Kit once the
+Cryolab is unlocked in the world: a snowflake of our own (art/
+toolbar_snowflake.py, data/toolbar/cryolab.png, built in), greyed out with
+a tooltip saying why until a creature is frozen, and ringed in a pulsing
+ice blue for two minutes after the unlock or until it is used.
+
+Help: "The cryo cabinet" (The world) and "Cryolab" (The kits), hidden from
+the list, the search, links and the arrows until the Cryolab is unlocked
+(a topic's "@hidden-until cryolab" line).
+
+Tested on HandTest copies on ZH-FAM: the window opened by a click on the
+frozen cabinet, changes, a zap and a gift queued with the reader racing,
+then let out by a slow and a quick thaw; the snowflake ringed after the
+unlock. test_openc2e passes.
+
+#### The cryo cabinet freezes a grown creature: a slow clock, changes made at the thaw, thaw shock and strain
+
+[`aa411dd1`](https://github.com/DotairZee/zeetures/commit/aa411dd1c24c8a973d07c9632f72f6cb9e23d90f)
+
+The Experimentation Chamber's cabinet (plan, phase 2, with the owner's
+decisions of 2026-12-11), in creatures/Experiments.{h,cpp}. Once the
+Cryolab is unlocked and the domed lab has power, the hand lets a creature
+go over the open cabinet (2 8 210) and the cabinet takes it into its cabin
+(Agent::beDropped asks Experiments::handDropped first; nothing else ever
+boards it). Adults, the old and the senile go in, alive or a body; babies,
+children, adolescents and youths are set down beside it with a line on the
+status bar ("Pip is a child: the cryo cabinet takes only grown
+creatures."). A click on the cabinet shuts its door and freezes it
+(cryo-chamber.cos's activate 2): it stands facing the viewer, its face
+still and its eyes shut, tinged icy cyan (skeletonInit, tinged and muted),
+and the hand cannot take it out.
+
+While frozen it is paused and held by a slow clock: every tenth world tick
+c2Creature::tickSlowly runs its chemistry, organs and age; the brain organ
+takes one step in ten; lightning's clocks run at a tenth (setTimeScale, set
+again at load); its mind waits, and a pregnancy is held where it was. Sight,
+hearing, scents and trails, illness, heavy metals and radiation, kinds,
+relationships, mating, weather, crowding and lightning strikes all pass it
+by. The reader (2 3 302) shows its kind (norn, ettin or grendel) and its
+heart trace races while a change is added.
+
+Changes wait in a list and are made as it comes out (Demolition Man
+rules): any lightning effect or gift for a chosen time, a random zap rolled
+at once at nature's odds (Lightning::rollBolt), organs mended, an effect
+undone, and a body raised as Frankenstein's creature first, once out of the
+cabinet. A slow thaw is safe and takes half a minute more; a quick one is a
+pain to the heart, a faint half the time, and an ache for five minutes that
+a sauna seat cuts to a third. Each change strains the frozen body (15, a
+gift 20, a raising 35, repairs 25, an undo 5, a quick thaw 20 more); 60 or
+more knocks it out when it wakes, for up to two minutes. It stays cyan for
+a minute after, longer after a stay of more than a game day (up to ten
+minutes), and shivers half as long. Life-story lines say what was done
+(a new story kind).
+
+Pass-down: a change given with "pass down to its young" goes to every
+child conceived after (MATE, insemination, a lone egg, NEW: GENE for the
+splicer and the Metamorph Device) and is given again when it hatches (NEW:
+CREA), so it carries on every generation; one made to a pregnant creature
+goes to her egg as well.
+
+Saved as experiment-pod, experiment-change, experiment-after and
+experiment-unborn; a world saved mid-freeze loads with the creature frozen
+in the cabinet again. Also fixed: Giant and Tiny chosen from the catalogue
+could come out the other way round (the order a call's arguments are
+worked out in).
+
+Developer aids: director cues "experiment put \[WHO\]", "bring WHO \[X \[Y\]\]",
+"close", "add KEY \[DURATION\] \[inherit\]", "zap", "raise", "repair", "undo
+KEY", "thaw quick|slow", "inseminate MUM DAD" and "status \[WHO\]".
+
+Tested on HandTest copies on ZH-FAM: a child refused and set down; an adult
+taken in with the hand, shut, frozen and refused to the hand; its ticks ran
+at a tenth of a free adult's over 300 and 28,000 world ticks; a save while
+frozen loaded frozen with its changes; quick and slow thaws, a knock-out at
+strain 95, the sauna easing the ache; no power refused; a body raised as
+Frankenstein's creature at the thaw; undo; a pregnancy held, and a change
+passed down to the egg she laid after. test_openc2e passes; Home loads with
+every creature and egg.
+
+#### The Cryolab unlocks: 25 two-creature splices or the first Frankenstein's creature, per world
+
+[`2f322301`](https://github.com/DotairZee/zeetures/commit/2f3223010a263024ea9030c440ff311a3f2e0f57)
+
+The Experimentation Chamber's unlock (plan, phase 1, with the owner's
+decisions of 2026-12-11), in creatures/Experiments.{h,cpp}. Each world
+counts its two-creature gene-lab splices (NEW: GENE crossing two creatures'
+genomes, run by the splicer's console 2 2 21; a one-pod copy and the
+Metamorph Device do not count). The 25th, or the first body to rise as
+Frankenstein's creature, unlocks the Cryolab in that world for good: if the
+domed lab has no power, the generator (3 10 11) is started through its own
+script, so the lab's machines and the splicer's console follow; the cryo
+cabinet (2 8 210) is woken with its activate 1 (it lights up and opens, and
+is woken again at each load once unlocked); the view swings to it; and a
+status-bar notice and a line in the world's history say so ("Unlocked: The
+Cryolab", a new kind of notice that goes to the place when clicked, with its
+own switch in Preferences &gt; Notices). The toolbar's highlight is left for
+the kit (Experiments::takeHighlightRequest).
+
+A world loaded for the first time with this has its count taken from its
+records (creatures spliced from two, and spliced eggs not yet hatched; the
+splicer could not splice before 0.14.1) and unlocks at once if it already
+had 25 or a Frankenstein's creature (owner: "if requirements have already
+been met in a world prior to this install, then the Cryolab will
+automatically be activated"). Saved as "experiment-splices N" and
+"experiment-unlocked REASON TICK"; another world starts locked.
+
+The cabinet's splice counter (2 3 303, cryo-chamber.cos) is posed after the
+Additions at each load and whenever the count changes: the count up to 25,
+26 once unlocked, 27 (dark) while the lab has no power.
+
+Developer aids: OPENC2E_TEST_EXPERIMENT=unlock (tick 30) or splices:N (at
+load), OPENC2E_WATCH_EXPERIMENT (and a look at the lab 30 s after it
+unlocks); director cues "experiment splices N|unlock|status", "lightning KEY
+\[DURATION\] \[inherit\]" on the chosen creature with "lightning undo KEY",
+"bolt", "raise", "list" and "scale F", "select pregnant" and "die oldage".
+
+Tested on Home copies: a real two-creature splice raised the count (24 to
+25) and unlocked it, the power, cabinet, counter and view checked half a
+minute later; a one-pod copy after it was not counted; a rise with the
+lab's power off unlocked it and turned the power on; the unlock and count
+kept through a reload (counter 26, cabinet open); fresh copies stayed
+locked; worlds without a record were seeded (a pending spliced egg: 1) or
+unlocked (a risen creature). check_saves.py: Home loads 100/100 creatures,
+56/56 eggs.
+
+#### Lightning can be chosen: a catalogue, durations, several gifts, undo, a random bolt; Green thumb doubles plants' pace
+
+[`458c1340`](https://github.com/DotairZee/zeetures/commit/458c13402453c7750ffc28083ab94ba84f93c486)
+
+For the Experimentation Chamber's Cryolab (plan, phase 0).
+Lightning::catalogue() lists everything lightning does, each with a key, a
+name for the player and one line: 13 effects that happen once, 20 that last
+(giant and tiny, squeaky and croaky, apart), the 12 gifts, and Frankenstein's
+creature. Lightning::apply(creature, key, duration, inherit) gives any of
+them, or refuses with the reason (not ill, not carrying an egg, knows no
+words yet); undo() takes one in force away (lasting effects, gifts, Strange
+blood, Frankenstein's state); bolt() strikes once at nature's odds (a gift
+3%, else something strange 12%, else only the jolt) and returns what it
+gave; raise() raises a body as Frankenstein's creature whatever nature's
+odds, the other-sex rule, how long it has lain or old age; inForce() lists
+what a creature carries. Nature's strikes run through the same code.
+
+Durations: nature's, a few minutes, an hour, a game day, a season, a
+lifetime (ends at its death) and forever (kept when it rises from the dead;
+each carries a pass-down mark for inheritance, which comes later). Timers
+now count down rather than hold an end tick, at a rate per creature
+(setTimeScale: the Cryolab will run a frozen creature's clocks at about a
+tenth). Several gifts may run at once (nature still gives one at a time).
+Saved as before, with -1 and -2 for a lifetime and forever and an optional
+"inherit"; Ageless is saved as "ageless" now ("frozen" is still read, so old
+worlds keep it, and frozen is free for the Cryolab).
+
+Green thumb (owner, 2026-12-11: "100% faster"): plants within 200 px of the
+creature run their own timers twice as fast, so they grow and bud their
+fruit at double pace; before, it nudged a nearby plant's timer once in 30 s.
+Headless check, three fruit bushes of one kind over 300 s with their fruit
+cleared each second: 18 budded by the one beside a Green-thumbed norn, 9
+and 9 by the others.
+
+A creature raised after dying of old age loses its old-age mark.
+Developer aids: OPENC2E_TEST_LIGHTNING=KEY\[:DURATION\], undo:KEY, bolt, and
+every (each in the catalogue given in turn, then each in force undone).
+Tested on Home copies: every entry applied (heal and overdue when ill or
+carrying an egg), times, forever lines and the old "frozen" key through
+save and reload; test_openc2e LightningTest.
+
+#### Domed lab: the cryo reader traces the real creatures, a splice counter, checkered fog
+
+[`a621d97c`](https://github.com/DotairZee/zeetures/commit/a621d97c795c7443694f3d47e3e37294465e75ca)
+
+The reader on the lab's green monitor (2 3 302, zcrt) now shows outlines
+traced from the game's own creatures facing the viewer: Hebe for norns,
+Worker for ettins, Bulbous for grendels. Since those come from the
+player's game, zcrt is made art (art/cryo_reader.py, port
+madeart/cryo_reader.cpp, compare_made max diff 0): each body put together
+from its parts' front pictures by the ATT joints, shrunk to the screen,
+drawn as a green phosphor outline with the creature's own shading, over
+our own screen and heart monitor (art/sprites/zcrb.png, 24 frames, from
+art/cryo_cabinet.py). The change effects (scan line, a part flashing,
+static and torn rows, ripple, flash) are drawn on top; picture numbering
+is unchanged. The old made-up outlines and zcrt.png are gone.
+
+The cabinet's small upper-right screen gets a splice counter (2 3 303,
+zcrc, 16 x 11, plane 1465): poses 0-25 the count of two-creature splices
+with a bar toward 25, 26 unlocked (a snowflake), 27 off. The engine's
+contract is in cryo-chamber.cos's header.
+
+The dry-ice fog (zcrf) has no partial transparency: its thin parts are
+checkered, as Creatures 2's own sprites fake translucency.
+
+#### Domed lab: the cryo cabinet, its dry-ice fog and its monitor reader
+
+[`845a331f`](https://github.com/DotairZee/zeetures/commit/845a331f3ef1e9f555f6755e2f5996e7e0653841)
+
+The experimentation chamber's pod (owner, 2026-12-11: the cryo cabinet,
+style 4 of the second mock-up round) stands on the lab floor right of the
+glass lift (2 8 210, x 4355-4434, plinth on y 1544), scenery for now with
+its animations; the chamber itself comes later. additions/cryo-chamber.cos,
+made anew each load:
+- The lab's gauge clock (3 10 10) and thermometer (3 10 9) behind it are
+  removed (the generator's messages to them go nowhere), and zdwp covers the
+  wall clutter painted there (2 3 301, plane 1).
+- The cabinet is a vehicle of two layers (zcry, 22 pictures): the inside at
+  plane 1410 and the front with the door at 1460, both behind passing
+  creatures, with CABP 1430 between them for a creature shown inside later.
+  Opening: screen on, seals light, bolts slide back, the door unseals and
+  swings open on its left hinges while the inside lights flicker on.
+  Freezing: the door swings shut and seals, frost spreads over the window,
+  the inside glows cyan; frozen it shimmers. Thawing reverses the frost and
+  puts the lights out; deactivated while open, it shuts again.
+- Dry-ice fog (2 3 300, zcrf, 16 pictures, plane 1700) rolls out along the
+  floor from its base when it freezes, churns, thins away and removes
+  itself.
+- The reader (2 3 302, zcrt, 64 pictures, plane 1) is laid exactly over the
+  screen of the lab's green monitor (3 10 8): idle, or the frozen creature's
+  outline (our own norn-, ettin- and grendel-like outlines) with a heart
+  monitor, a slow beat while frozen and racing with a scan line, flashing
+  parts, static and a ripple while a change is made.
+- Developer aid until the chamber is built: activate 1 opens the cabinet,
+  activate 2 freezes it, deactivate thaws it; the reader's activate 1 steps
+  through idle and the three kinds, activate 2 shows a change. Each event
+  script leaves ACTV so the next wanted event runs (C2 skips a compound
+  object's event equal to its ACTV).
+Art from art/cryo_cabinet.py (drawn procedurally from scratch through
+Antigravity's CLI from our brief; checked and placed by us).
+
+#### Domed lab: plain copper wall over the clutter behind the cryo cabinet
+
+[`661543a5`](https://github.com/DotairZee/zeetures/commit/661543a5c48497e5c06966825a45be0755981386)
+
+New made art zdwp (art/dome_wall_patch.py, port madeart/dome_wall_patch.cpp,
+compare_made max diff 0): 93 x 191 at 4348,1352, painting out the gauge,
+pinned paper, glass tube and flask, wooden stand with its clipboard, and
+their shadows that the background paints on the dome's back wall between
+the central column and the right-hand arch (owner, 2026-12-11, circled).
+Each row takes the wall's own color just left of them (x 4340-4347, so the
+panel seams run through), brightened toward the right under the lamp over
+the first 48 rows, darkened a little against the arch, with the fine grain
+of the clean wall at x 4320-4339 laid over it. Integer arithmetic only, so
+the C++ port matches the recipe to the pixel. Made from the player's own
+background; nothing of the game's is committed.
+
+## Version 0.73.0
+
+Playtester fixes. Frogs no longer flash "obs0" in the middle of the screen, a check left in by the frog's makers. The Halloween pack's pumpkin pies, jack-o'-lanterns, skeletons, and devilish critters appear once each instead of multiplying without end and holding the view, and a world they filled calms down at its next load. The cage swing can be taken out of the world. Objects put into the hand from the Agent Injector are set down on the floor when let go instead of hanging in the air. Added without "Into the hand," the view goes to the new object; one with a place of its own says so. Green thumb makes nearby plants grow twice as fast. Weather moves at 30 frames a second and smooth scrolling is on unless a world chose otherwise.
+
+### 11 December 2026
+
+#### Version 0.73.0
+
+[`afe1ecbf`](https://github.com/DotairZee/zeetures/commit/afe1ecbf8c81a70c0877f0c105555301319ae594)
+
+#### Green thumb makes nearby plants grow twice as fast
+
+[`2e4b3393`](https://github.com/DotairZee/zeetures/commit/2e4b3393cfa7c935ebf467881250a0e25140ba87)
+
+Green thumb (owner, 2026-12-11: "100% faster"): plants within 200 px of a
+creature with the gift run their own timers twice as fast, so they grow
+and bud their fruit, seeds and flowers at double pace; before, it nudged
+a nearby plant's timer once in 30 s. This is the green-thumb part of the
+lightning catalogue work, taken alone for 0.73.0.
+
+#### Agent Injector: the view goes to what was added
+
+[`48d0cb5d`](https://github.com/DotairZee/zeetures/commit/48d0cb5d935fe8962298b91b7e3e892ca8728c12)
+
+Added without "Into the hand", the view goes to the new object, so the
+player sees where it went (Caitlin, playtesting, 2026-12-11: most could
+not be found). With "Into the hand", the view stays, unless the object
+has a place of its own (the penguin, the scorpion, the anteater): then
+the view goes there and the injector's line says why the hand is empty,
+or that the object puts its objects into the world itself. The test aid
+OPENC2E_TEST_INTO_HAND=0 adds as the injector does with the box off.
+
+(cherry picked from commit 68000ca2b36182c7ef6fe9f1f3c251b7b7f0863c)
+
+#### Injected machines put into the hand no longer hang in the air
+
+[`354860fa`](https://github.com/DotairZee/zeetures/commit/354860fa17c314ba2c3ffcabc465ecfe955c9fba)
+
+An add-on's fixed object that the hand carried without its grip (put
+into the hand by the injector's "Into the hand") had no home recorded,
+so its home was taken as wherever it was: every place it was let go was
+"back where it stood", and it stayed there in the air (Caitlin,
+playtesting, 2026-12-11: the electric gate, the milk vendor, the pigeon
+launcher). Such an object now has no home, and is set down on the floor
+below as the hand's moved machines are. A fixed object let go over a
+room that takes things as they are (drop status 2) is set down on its
+floor too, rather than kept at rest in the air.
+
+(cherry picked from commit 1e24a1d594dc98c33c02d2cc6dfa98ca09036744)
+
+#### The cage swing can be taken out of the world
+
+[`a79b38b5`](https://github.com/DotairZee/zeetures/commit/a79b38b546230af43ba60af9d60796ddfb4efdd3)
+
+In C1/C2 worlds KILL of a decimal or a string now does nothing (a whole
+number is still an object's UNID). The Cage Swing's removal ends
+"kill var0 kill ownr" with VAR0 by then its x, 3071.0; the error there
+stopped the script before KILL OWNR, after it had taken out the cage's
+own scripts, so the cage stayed for good (Caitlin, playtesting,
+2026-12-11). Now the cage, its chain and its button all go.
+
+(cherry picked from commit 87aa6565ff706a3ce1fd5616fe53587ae5511ea5)
+
+#### Halloween objects no longer multiply without end
+
+[`06c50228`](https://github.com/DotairZee/zeetures/commit/06c50228783ed2037ac452128268f7a2908e4025)
+
+The Halloween pack's helpers (pumpkin pie, jack-o'-lantern, skeleton,
+devilish critter) send themselves five to twenty-seven "make one here"
+messages from a timer that ends with TICK 0. C2 scripts run five
+commands a tick here, so the first message cut the timer off before its
+TICK 0: it ran again every tick, the objects multiplied for good, and
+each new one took the view (Caitlin, playtesting, 2026-12-11: 52 pumpkin
+pies, a view that could not move, a world left broken).
+
+In C2 worlds a message an object sends itself now waits while the script
+that sent it is still running and has only used up its commands for the
+tick (not at a WAIT), up to 100 ticks. And a timer event queued before
+its object's script switched the timer off in the same tick does not
+run; that ran those timers twice. Injected in the Full world: 5 pies, 27
+lanterns, 16 skeletons, 5 critters, and no more (0.72.0: 107 lanterns at
+15 seconds, 344 at 30). A 6,000-tick run of the Full world beside 0.72.0
+showed no script errors in either.
+
+(cherry picked from commit c825b7bf8e490b54d34b1832b1b707fb1dadb49e)
+
+#### Frogs no longer show "obs0" in the middle of the view
+
+[`0d5e8ff7`](https://github.com/DotairZee/zeetures/commit/0d5e8ff789af3f6eb4e95f06c83fae672b0683c0)
+
+C2's own Frog.cob has the grown frog (2 20 18) turn around within 50 px
+of a wall, and its timer script also shows "obs0" or "obs1" there with
+BBLE in the middle of the view, a check its makers left in. Since BBLE
+works, a frog stuck by a wall showed it every few ticks (Caitlin,
+playtesting, 2026-12-11: Koitopia v3). Two script patches take the bubble
+out and keep the turn.
+
+(cherry picked from commit faa9e8683799686de3155c6d64afe09705209ee7)
+
+#### Weather at 30 frames a second and smooth scrolling on, by default
+
+[`cc75ded7`](https://github.com/DotairZee/zeetures/commit/cc75ded7ad8d11ae5b620e590571b114f598d9d0)
+
+The owner, 2026-12-11: "make the weather frame rate 30 fps as default,
+and set default to smooth scrolling being on, too."
+
+A world that has not chosen a weather frame rate now moves the rain,
+hail, snow, dust and clouds 30 times a second (was every frame drawn);
+Preferences &gt; Display shows "30 per second (default)". Smooth scrolling
+is on unless the player turns it off. A world that saved either choice
+keeps it: one that picked "Every frame" saved 0 and still draws every
+frame, and smooth-scrolling 0 still jumps.
+
+Tested on ZH-FAM, a fresh test home from a clean worktree (without other
+sessions' uncommitted work): with neither setting saved, Preferences &gt;
+Display showed "30 per second (default)" and Smooth scrolling ticked;
+with weather-frame-rate 0 and smooth-scrolling 0 saved, it showed
+"Every frame" and the box unticked. No script errors; 79 unit tests
+pass.
+
+(cherry picked from commit 769aee7d7aca4e5f60227363914f27d9c74c8cf1)
+
+## Version 0.72.0
+
+Playtester fixes and requests. The Science Kit no longer crashes when you choose a game mixture after one of your own over the 255 cc cap, and the Syringe's chemical lists have a search box. The Ecology Kit's Analyse page names every plant, weed, and berry and lists what comes from each; Old Albia's death cap gives glycotoxin again, and nuts now feed the creature that eats them. Honey pots set under a beehive show full again. With "Make all stationary objects movable" on, moved machines keep their pieces, stand on the floor instead of hovering, and go back exactly where they stood; Old Albia's stove and shower stay put as scenery. Old Albia's carrots and potatoes stay in the ground. A creature waved at while the hand holds something looks at that thing. A click that selects a creature no longer tickles or slaps it (Preferences, on by default). "Open this world at launch" now takes effect. Speech History lists only what you said, each line once. Adding an object no longer moves the view. Menus and popups open over kits in their own windows. The word list no longer flashes copies of the verb computer. The domed lab's lift caller now stands left of the lift.
+
+### 11 December 2026
+
+#### Domed lab: the lab-floor lift caller moves to the lift's left
+
+[`ae3f0c8a`](https://github.com/DotairZee/zeetures/commit/ae3f0c8aa4a35c61f75d315f8a03c70601960d62)
+
+Owner, 2026-12-11: the glass lift's caller on the lab floor (2 2 216)
+stood right of the lift, where the experimentation chamber's pod is to
+go; it now stands left of the lift (x 4353 to 4207), in front of the
+gauge cabinet. lift.cos remakes the callers at each load, so existing
+worlds get the new place.
+
+Tested on ZH-FAM (copy of Home): the caller is at 4207,1469 and shows
+left of the lift shaft.
+
+#### Version 0.72.0
+
+[`86e915d5`](https://github.com/DotairZee/zeetures/commit/86e915d56735caa750d49284517260f6936384b7)
+
+### 10 December 2026
+
+#### Old Albia's potatoes stay in the ground
+
+[`5878e3ff`](https://github.com/DotairZee/zeetures/commit/5878e3ffd9b87c1ed328a26b519aad556040e78b)
+
+The owner, 2026-12-10: "give the potatoes the same fix" as the carrots
+(b76e9547).
+
+MuppetBoy's allotment potatoes (2 6 461) are sown into the soil, below
+their patch's floor line. Ripe, they took the collision attribute (195),
+so the engine's rescue for objects lost outside the rooms stood them on
+the soil. Now a ripe potato in the ground does not collide (3); picked
+up by the hand, it collides again (195) and falls as before.
+
+Verified on ZH-FAM, Full world copy with Old Albia open, every potato
+killed at 5 s so new ones were sown and ripened during a 4100-tick run,
+the scripts given as a player override: old scripts, 30 "RESCUED 2 6
+461" and ripe potatoes at 195 on the floor line (y 3427); new scripts,
+0 rescued and ripe potatoes at 3 in the soil (y 3453-3464). No script
+exceptions either way.
+
+Potatoes by MuppetBoy (Eem Foo port).
+
+#### Names for the unnamed plants and berries
+
+[`e5955d8d`](https://github.com/DotairZee/zeetures/commit/e5955d8dfd287622ee86d89c5cca0d36d641d7a2)
+
+The owner chose them from a sheet of each kind's own sprite
+(2026-12-10): Wandering vine (2 4 5), Fever cactus (2 15 3), Coconut
+(2 25 7), Spiky black berries (2 25 8), Purple grapes (2 25 10), Acorn
+(2 25 13), Amber berries (2 25 14), Small red berries (2 25 15), Indigo
+berries (2 25 17), Violet berries (2 15 8) and Spiky red berries
+(2 15 9). Before, the Analyse and Census pages showed "Plant",
+"Something" or "Berries" for them.
+
+Tested on ZH-FAM (OPENC2E_ANALYSE_ALL dump, a copy of Home with Old
+Albia open): each kind shows its new name with its effects.
+
+#### Nuts feed the creature that eats them
+
+[`6214ede6`](https://github.com/DotairZee/zeetures/commit/6214ede6867e95a8677179507995e432428466ee)
+
+The nut's eat script (2 25 6) sent its food with "stim writ targ", and TARG
+in an event script is the object itself, so a creature that ate a fresh nut
+got nothing, in Creatures 2 as here, and the mind never smelled nuts as food.
+A script patch now sends it to FROM, with the game's own amounts (starch 100,
+glucose 30, hunger decrease 80), whole or half-opened (owner, 2026-12-10).
+The mind reads the patched script, so nuts now smell edible (0.82, poses 0-1)
+and are sought like other food; the Ecology Kit's Analyse page lists their
+effects.
+
+Tested on a copy of Home: hungry creatures ate nuts, their starch went from
+0 to 100 and glucose rose by about 30 within a tick, and hunger fell (e.g.
+221 to 149 in 10 ticks); WATCH SCENT gives 2 25 6 edible 0.82; 79 unit
+tests pass.
+
+#### Word list: no ghost of the verb computer when a pick is cut short
+
+[`199ca3d4`](https://github.com/DotairZee/zeetures/commit/199ca3d4493e3ca898ed4e109960cd826fbbbea3)
+
+Caitlin, 2026-12-10 (video): at the verb computer (3 3 1), which she had
+moved, single-frame copies of the whole computer flashed down and right
+of it, cut off by a dark band, as she clicked its buttons or
+right-clicked it for the word list.
+
+The word list chose a word by setting the computer's OBV0 to the word
+before it and queueing a press from the computer itself, whose script
+steps OBV0 on and shows the word: for the first word ("rest") that was
+-1. The press ran only from the script queue at the end of the next
+tick, and anything else started on the computer in that tick took its
+place: a creature's pull (activate 2), whose script shows the current
+word without stepping. That showed word -1, part 1 at base -3, which
+with the animation's poses 0-3 wraps round to frame 0, the computer's
+whole picture, drawn at part 1's place (+30,+50); the other three
+frames, past the end of the file, show its last frame, the dark band.
+OBV0 stayed -1, so it flashed so at every pull until a press stepped it
+on, and the word chosen was lost.
+
+Now the word before the first is the last (the scripts wrap after it:
+16 on the verb computer, 21 on the feelings computer), never -1, and the
+press is started at once rather than queued, so its step runs first and
+the word chosen holds.
+
+Tested on ZH-FAM, a copy of Home with the setting off, the director
+right-clicking the computer, the word list choosing "rest"
+(OPENC2E_TEST_WORD_PICKER=0) and a pull message sent to the computer
+every 0.02 s, as a creature's pull: before, part 1 stood at base
+4294967293 (-3) for 169 ticks, the computer was left at word -1, and
+pictures show the copy of the computer; now it is at word 0 ("rest"),
+base 1, with no copy. Choosing "rest" and "yes" without pulls still
+turns it to those words. No script errors; 79 unit tests pass.
+
+#### Old Albia's carrots stay in the ground
+
+[`b76e9547`](https://github.com/DotairZee/zeetures/commit/b76e95474906d50e422f002bd5adc79750151d35)
+
+Caitlin, 2026-12-10: "some carrots still spawn vertically above the
+ground."
+
+The garden's carrots (2 6 403) and the hunny carrots under the hives
+(2 6 464) are drawn reaching into the soil, below their patch's floor
+line, as Creatures 1 placed them, with the collision attribute (67/64
+and 80). The engine's rescue for objects lost outside the rooms
+(World.cpp, every 100 ticks: anything that collides with its bottom
+outside every room goes onto the floor above) took them for lost and
+stood them on the soil, roots and all: the hunny carrots 50 px up from
+y 3063-3068 to the floor at 3040.
+
+Now, in the ground, they do not collide: the garden's carrots are 0
+growing and 3 ripe (was 64 and 67), the hunny carrots 16 growing and 3
+ripe (was 80, and 195 ripe). Pulled up, they fall and collide as other
+food (195), as before. A carrot a world saved standing so (with the old
+attributes, out of the ground) is set back in the ground at its next
+timer: a garden carrot at its home (OV05, OV06), a hunny carrot at
+y 3065.
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, with the rescue's
+messages on (OPENC2E_WATCH_SUNK): before, it lifted 4 garden carrots and
+8 hunny carrots in 450 ticks, and pictures showed them standing on the
+soil; now none in 900 ticks, all at their places (y 3398-3404 and
+3063-3068), pictures in the ground. A carrot the hand pulled up lay as
+food (195). Carrots set back to the old attributes and 45-60 px up by
+CAOS were all back in the ground, with the new attributes, at their
+next timer. No script errors; 79 unit tests pass.
+
+#### Test aids: the director's uiclick works on a real desktop
+
+[`6cf2b8a4`](https://github.com/DotairZee/zeetures/commit/6cf2b8a4b901f019ecc9aef459478599fe13c0a6)
+
+With kits in their own windows ImGui's pointer is in desktop coordinates,
+so uiclick (given in the game window's coordinates) now adds the game
+window's corner. A scripted run (OPENC2E_DIRECTOR) also stops the
+backend reading the system pointer every frame, which moved the
+scripted pointer back to wherever the real one was.
+
+Used to verify 5931562f on ZH-FAM's own X11 desktop (GNOME, kits in
+their own windows, the Health Kit placed over the File menu; run with
+\_\_GLX_VENDOR_LIBRARY_NAME=mesa, as NVIDIA's GLX refused a context to a
+program started over SSH). Before the fix the File menu was drawn in the
+game window and the Health Kit's window covered it; after it, the menu
+had its own OS window, topmost in xwininfo's stacking, drawn over the
+kit.
+
+#### Old Albia's stove and shower are scenery, not movable
+
+[`3b47d1a3`](https://github.com/DotairZee/zeetures/commit/3b47d1a3e1b0db44c324b995ee6fca2348c8245c)
+
+Caitlin, 2026-12-10: "furnace front and showers are still moveable."
+With Preferences &gt; "Make all stationary objects movable" ticked, the hand
+could pick up Old Albia's stove (2 12 429) and shower (2 12 430). Each is
+only the moving part of something drawn into Old Albia's picture: the
+stove is the furnace's glowing fire door (the furnace itself is painted
+in the kitchen wall), and the shower is the pull cord and spray of a
+cubicle painted in the rock. Moved, the fire door went off on its own and
+left the furnace behind, and the cord left its cubicle. Now both stay
+where they are, as scenery; the cuckoo clocks (2 12 431) still move.
+(One already moved in a world stays where it was put until Put All Back,
+as for any object the setting no longer frees.)
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, the director
+right-clicking each, moving the hand and right-clicking again: before,
+the stove went from 2743,3370 to 2836,3389 and the shower from
+1257,3488 to 1368,3492 (pictures showed the fire door and the cord away
+from the furnace and the cubicle); now neither moves, and a cuckoo clock
+still does. No script errors; 79 unit tests pass.
+
+#### Movable objects go back exactly where they stood when let go there
+
+[`7d71ade2`](https://github.com/DotairZee/zeetures/commit/7d71ade2d664683c6843e3ad48e3c3e91dfe42d9)
+
+Caitlin, 2026-12-10: "several large items in C1 such as the computer,
+incubator and movie projector cannot be placed back into their original
+spots after moving (without using undo or reset)."
+
+Old Albia's big machines stand where the hand's settling would never put
+them. The computer (3 3 401) stands on a counter with no floor line under
+it, so let go there it dropped to the floor below (2673,3107 to
+2673,3296). The projector (3 4 402) and the incubator (3 7 160) stand in
+rooms that do not take their whole box: the projector, never fitting,
+was pushed up without end, as the limit on that push only grew looser as
+it rose (held-&gt;y - floory + h &lt; 50), through the ceiling into the room
+above (164 px); the incubator, which collides, was moved by the drop
+itself (Agent::beDropped, tryMoveToPlaceAround) to the nearest place the
+room map takes it whole, 340 px up.
+
+Now:
+- A fixed object let go within 24 px of where it stood before the hand
+  first moved it goes back exactly there (HandMovable::nearHome).
+- The drop no longer moves a fixed object to the nearest place that fits
+  (the hand settles it itself), and a fixed object stays on the floor it
+  was let go over: pushed up only if it fits within 50 px of the line
+  (the limit now as meant), on the line otherwise.
+
+Tested on ZH-FAM, a copy of Home with Old Albia open, the director
+moving each 100 px right, then taking it by its middle and letting go
+5 px right of and 8 px under where its middle was at home. Before, the
+same objects let go near home went to 2673,3296 (computer), 2304,2895
+(incubator) and 1989,2957 (projector, even when moved away). Now each is
+moved away and then back to exactly 2673,3107, 2260,3235 and 1889,3153,
+as pictures show; the incubator moved away stays on its floor
+(2360,3233). The C2 objects moved as before (incubator, medicine maker,
+cheese machine, doghouse, verb computer). No script errors; 79 unit
+tests pass.
+
+#### Movable objects stand as far into the floor as they stood at home
+
+[`54f88d96`](https://github.com/DotairZee/zeetures/commit/54f88d96944ca9b979ce7737ad9c60bf0503077c)
+
+Caitlin, 2026-12-10: "some items like the med vendor and C2 incubator
+don't touch the ground when affected by gravity, they hover slightly."
+
+Many of the world's machines stand with the bottom of their box a few
+pixels under their room's floor line, their pictures' feet on the
+painted ground below it: the incubator (3 7 1) 10 px, our medicine
+cabinet (2 8 200) 7, the doghouse 5, the cheese machine 3. Let go by the
+hand, a fixed object was set with its bottom on the line itself, so it
+stood that much higher than before and seemed to hover. And a fixed
+object that does not collide was pushed up until the room map took its
+whole box, which a wide machine on a slope or by a wall is not.
+
+Now the hand sets a fixed object down as far into the floor as it stood
+at home (HandMovable::restDepth: its bottom below the floor line where it
+stood before the hand first moved it, 0 to 20 px), once it fits on the
+line; and one that does not collide is not pushed up (it stands anywhere,
+as it did at home).
+
+Tested on ZH-FAM, a copy of Home, the director moving each 60 px right
+and letting go 40 px up: the incubator was set down at y 731 (home 742)
+and now at 742, its feet on the ground as at home (pictures); the
+medicine cabinet's floor line at home is 866 with its bottom at 873, so
+it was set at 736 and now at 743, as at home; the medicine maker (home
+2164, 2 px above its line) at 2166, on the line. No script errors; 79
+unit tests pass.
+
+#### Movable objects: the cheese machine and doghouse keep their pieces
+
+[`7db9c26e`](https://github.com/DotairZee/zeetures/commit/7db9c26e3faeab84ebd6e20a36eb8968df95ed13)
+
+Caitlin, 2026-12-10: "graphical glitches with cheese vendor and dog
+house" (Preferences &gt; "Make all stationary objects movable"). Moved by
+the hand, the cheese machine (2 8 1) left its hopper (2 1 23, the turning
+top its scripts find by touch) hanging in the air where it had stood;
+and the doghouse (2 9 11, a house and its front post) left its post
+sticking up out of its roof.
+
+Causes: the hopper was not one of the machine's pieces, so it never
+moved. And both objects have physics, so when let go they were left to
+fall by themselves; their pieces were put beside them at that moment,
+up in the air, and stayed there while the object dropped to the floor.
+
+Now the hopper is a piece of the cheese machine, a fixed object with
+physics is set down on the floor below it at once when let go (as one
+without physics already was) and stays at rest there, and its pieces
+are put beside it and at rest too.
+
+Tested on ZH-FAM, a copy of Home, with the director picking each up,
+moving it 60 px right and 40 px up and letting go: before, the hopper
+stayed at 4928,1081 over the machine's old place and the post at
+6049,2122 with the house at 6050,2164; after, the hopper is at
+4988,1078 on the machine (4960,1079) and the post at 6049,2165 beside
+the house (6050,2165), as pictures show. No script errors; 79 unit
+tests pass.
+
+#### Old Albia's death cap gives glycotoxin again
+
+[`6ba38352`](https://github.com/DotairZee/zeetures/commit/6ba38352f63c384dcd87f96a2ebb99007ba45dab)
+
+Found in the audit of plants and weeds (Caitlin, 2026-12-10). Old
+Albia's death cap (2 15 418, Creatures 1's 2 15 5) gave progesterone
+(C2's 108) where Creatures 1's gives glycotoxin (its 67, C2's 145): the
+port took the chemical one place off. Creatures 1's help: "nearly always
+fatal in young Norns. It causes a huge fever, and a rapid loss of energy
+stores"; the glycotoxin is that loss. The other ten herbs and weeds, and
+the Eem Foo plants, match their Creatures 1 scripts by chemical name
+(checked against both games' allchemicals.str).
+
+Being a poison, glycotoxin also makes the weed smell of poison rather
+than of nothing to the mind (edibleScent).
+
+Tested on ZH-FAM with Old Albia open: OPENC2E_ANALYSE_ALL and a picture
+of the Analyse page show it giving Pain Increase 150, Hotness Increase
+100, Hunger Increase 100, Glycotoxin 50, marked Poisonous. No script
+errors; 79 unit tests pass.
+
+#### Analyse page: plants and weeds by name, with what comes from them
+
+[`e230a166`](https://github.com/DotairZee/zeetures/commit/e230a166c419915aeedf1453fe75b7e0d09afd70)
+
+Caitlin, 2026-12-10: "some plants and weeds that had specific effects in
+the vanilla games either are unlabeled in the analyze tab, or do not have
+effects yet." An audit of every plant and weed kind in a C2 world with
+the Additions and Old Albia open found their effects in the game (but
+for Old Albia's death cap: next commit), and the page reading them badly:
+
+- Names. Every C2 object showed its kind ("Plant", "Badplant", "Fruit"),
+  so Old Albia's eleven herbs and weeds were all "Plant" or "Badplant".
+  additions/object-names.txt now names each kind: from Creatures 2's help
+  (tomato and nut plants, gelsemium, pear and triffid plants, Spyro, the
+  Spinnomosa and Spikeocausius cacti, puff-ball, aubergine, arnica
+  berries) and its AgentSchema.txt, Creatures 1's help for Old Albia's
+  herbs and weeds (feverfew, morning glory, tomato, gentian, pyrethium,
+  baobab, ugly tomato, campanula, death cap, nightshade, laburnum, each
+  matched to C1's scripts by what it does), the add-ons' own names (the
+  Eem Foo objects of John Kenwright (MuppetBoy), Daniel Smallman and
+  Alex), and ours for the rest. The kind's word reads "Harmful plant"
+  (also bug, critter), "Dispenser", "Media box" on Analyse and Census.
+- What comes from it. A plant's effects are mostly in what it grows: a
+  tomato plant, the gelsemium or a death cap toadstool showed "No effect
+  on creatures". The page now lists, under "What comes from it", each
+  kind its scripts make (NEW: ... SETV CLS2) that does something, with
+  its own readings, one step further where the first does nothing (a
+  tree's flowers, which set its pears); "Who needs this now" counts
+  them. A fruit's rotten remains show the same way.
+- The game's nuts (2 25 6) give their food to themselves (STIM WRIT TARG
+  in the eat script, TARG being the nut), so eating one gives nothing, in
+  Creatures 2 too (its CAOS guide: TARG starts as the script's owner);
+  the page showed them as food. A STIM WRIT TARG while TARG is still the
+  object is no longer read as reaching a creature.
+
+Developer aid: OPENC2E_ANALYSE_ALL=FILE writes what the page says of
+every kind in the world or with scripts of its own (name, kind, each
+event's stimuli, and what comes from it).
+
+Tested on ZH-FAM, a copy of Home with Old Albia open: the dump of 501
+kinds; pictures of the page for the death cap toadstool (Death cap,
+Poisonous, Glycotoxin +50 under What comes from it), the tomato plant
+(Tomato, Food; would help 21 of 100 creatures) and Old Albia's death cap.
+No script errors; 79 unit tests pass.
+
+#### Honey pots put down under a beehive show full again
+
+[`d8832a8b`](https://github.com/DotairZee/zeetures/commit/d8832a8b1ea2c4f008ef293f49b0d124c3733757)
+
+Caitlin, 2026-12-10: "On new worlds honey pots are found under dripping
+nests. But nests do not refill empty honey pots when the latter is
+placed under them." C2's honey pot (2 6 2) is refilled only by its own
+drop script (event 5): it looks (ESEE) for a beehive (2 16 2) just above
+it, any hive, its middle within 50 px across and its bottom up to 300 px
+above the pot's middle, and adds twenty helpings. It then stops inside
+that loop, before the step that sets the pot's picture (pose 0 full,
+pose 1 empty). So the pot was refilled but went on looking empty until a
+creature took a helping (the game's own script; the minds already judged
+it by its helpings, so creatures did eat from it). A script patch
+(script-patches.txt) now shows it full (pose 0) as it is refilled. The
+rest is C2's own: which pots and hives count, how close, and twenty
+helpings a drop.
+
+Tested on ZH-FAM (headless, director; a world fresh from Eden.sfc): the
+pot under the incubator's hive emptied (OV00 0, pose 1), picked up and
+put back: before, OV00 20 and still pose 1; with the patch, OV00 20 and
+pose 0 (screenshots: the pot shows honey). An emptied pot carried from
+the far east and dropped under that hive, and under new hives built at
+all five of the swarm queen's hive sites (2 3 9), refilled and showed
+full each time. No script errors; 79 unit tests pass.
+
+#### Science Kit: a search box on the Syringe's chemical lists
+
+[`c5b8dd45`](https://github.com/DotairZee/zeetures/commit/c5b8dd459fce33fe7a7e100f1d3e76894671aa74)
+
+Caitlin, 2026-12-10: a search feature on the Syringe page to find
+specific chemicals. The chemical chooser (One chemical, and each
+chemical's list in Custom) now has a "Search chemicals" box under the
+group and A-Z. While it has text, the list is every chemical, from all
+the groups, whose name or number has the text in it (any case); the
+group box reads "All groups". Clearing it (its "x", or choosing a
+group) brings back the group's list. Enter picks the first match. Each
+chooser keeps its own search; a chemical's list in Custom opens with
+an empty search, ready to type in (the keyboard is put there once, as
+it opens).
+
+Developer aid: the director's "uitype TEXT" types into the kits and
+menus (its "type" goes to the hand's speech).
+
+Tested on ZH-FAM (headless, director): One chemical, "gluc" listed
+only 70 Glucose; cleared, the Drives list came back. In Custom, Add a
+chemical opened the list with the search box taking the keyboard;
+"sta" listed Starch, Prostaglandin, Histamine A and B. 79 unit tests
+pass.
+
+#### Menus and popups open over kits in their own windows
+
+[`5931562f`](https://github.com/DotairZee/zeetures/commit/5931562faff11dc6eb28c4603313e4cb160d6adf)
+
+Caitlin, 2026-12-10 (Windows, kits in their own windows): the File
+menu opened behind the Health Kit and the Creature's View. A menu
+always took its parent's viewport, the game window, which the OS shows
+under the kits' own windows. Now a menu, or a popup (a combo's list),
+in the game window that a kit's own window overlaps gets an OS window
+of its own, kept on top as popups already are; this extends the
+2026-12-02 rule for ordinary windows (Openc2eOverlappedByOwnViewport).
+
+NOT verified on a desktop: headless runs (SDL offscreen) make no OS
+windows for kits, so the case cannot be reached there, and ZH-FAM's
+only X display is in use. Built; 79 unit tests pass. To check with
+OPENC2E_WATCH_MENU=1 on a desktop with a kit over the menu bar.
+
+#### The view stays where it is when an object is added
+
+[`e28a3325`](https://github.com/DotairZee/zeetures/commit/e28a332573980445a3d8ac3819f2fccd9585ab3e)
+
+Caitlin, 2026-12-10: adding from the Agent Injector or the Health
+Kit's Doctor shelf sent the view to the incubator, even with "Into the
+hand" on. C2 COBs' install scripts end with SYS: CAMT (the view to the
+new object), and most put their object by the incubator. The view is
+now put back where it was after an install script moves it (unless it
+was following a creature). This also keeps the view still while a
+world's built-in additions are added at load.
+
+Tested on ZH-FAM (OPENC2E_TEST_INJECT=Cheese with Into the hand): the
+cheese's script moved the view to 4549,527 and it was put back; the
+hand held the cheese. 79 unit tests pass.
+
+#### Speech History lists only what you said, each line once
+
+[`dfb3f126`](https://github.com/DotairZee/zeetures/commit/dfb3f1269ac8cb8039e955bc4d778ad3e44bfacc)
+
+Caitlin, 2026-12-10: "Change 'speech history' to only what you've
+said. In C1 this feature was very useful to make sure you don't
+ctrl+S the wrong prompt on accident ... As it is, it has no real
+utility ... it is constantly changing." The list now keeps only the
+hand's lines, newest first, each once (said again, a line moves to
+the front). The box shows the newest, which is exactly what Say and
+Ctrl+S say again; choosing an older line brings it to the front, so it
+is the one said next (before, a picked line and Ctrl+S's line could
+differ).
+
+Also a developer aid for the next commit's menu fix:
+OPENC2E_WATCH_MENU says whether the open File menu is drawn in the
+game window or in an OS window of its own.
+
+Tested on ZH-FAM: the hand said hello, food, hello (OPENC2E_TEST_HAND_SAYS);
+the list read hello, food, with no creature lines. 79 unit tests pass.
+
+#### The hand tickles and slaps only the selected creature (Preferences)
+
+[`7b5716b6`](https://github.com/DotairZee/zeetures/commit/7b5716b6d0fbe5a6bccc59f486b574f7c2f7a776)
+
+Caitlin, 2026-12-10: "When switching between norns by clicking on
+them I don't want to accidentally praise or punish what they're
+doing." Preferences &gt; Creatures &gt; The hand: "Tickle and slap only the
+selected creature". Ticked, a click on a creature that is not selected
+selects it and nothing more (the hand presses, as on a select-only
+spot); a click on the selected one tickles or slaps as before. On
+unless unticked (the owner, 2026-12-10); unticked, as in Creatures 2.
+The push hand is unchanged.
+
+Developer aid: OPENC2E_WATCH_TOUCH prints each pat and slap a creature
+gets.
+
+Tested on ZH-FAM, Home, the grendel's slap spot clicked twice
+(OPENC2E_TEST_CLICK) with a norn selected first: ticked (the default),
+the first click selected it with no slap and the second slapped;
+unticked, both slapped. 79 unit tests pass.
+
+#### "Open this world at launch" in Preferences now takes effect
+
+[`8e4d5624`](https://github.com/DotairZee/zeetures/commit/8e4d5624e85ffc21f99ad96df61693b7c927df77)
+
+Caitlin, 2026-12-10: ticked in Koitopia v3 (and unticked in v1), v1
+still opened at launch. Since preferences moved into worlds
+(c1003b29, 2026-11-27), Preferences &gt; World wrote "default-world" into
+the open world's own settings.txt, but the launch reads it with no
+world open, from the shared settings.txt, where the world chooser's
+"Always open this world at launch" had put v1. It is now a machine
+setting (machineSetting), so both write and read the shared one, and a
+world taking its first copy of the shared settings no longer copies it
+in. Lines left in worlds' own files are ignored. The chooser's tooltip
+named a File menu item that is gone: it says Preferences &gt; World.
+
+Tested on ZH-FAM with the shared setting on KV1, ticking it in KV3
+through File &gt; Preferences &gt; World (director uiclicks), then a launch
+without --world: the 0.70 build wrote it to KV3's file and opened KV1;
+this build wrote the shared setting and opened KV3. 79 unit tests pass.
+
+#### Waved at while the hand holds something, a creature looks at that
+
+[`e90b7ce5`](https://github.com/DotairZee/zeetures/commit/e90b7ce5c8cf40a1d769cdd521c5ea43e1cf3da3)
+
+Caitlin, 2026-12-10: "if the hand is holding something when you grab
+its attention, instead of looking at you it looks at what you're
+holding". Waved at, a creature's attention was held on the hand; now
+it is held on what the hand carries, if anything (oldCreature::
+waveFocus; a creature the hand holds counts, but not itself), and on
+the hand again once it is put down. Its view shows that thing, the
+mind chooses among what it can do with it (heldCategory), the hand's
+words are about it (Language, and a strange name is taken for it in
+CreatureSpeech), and "look" at the held thing does not end the wave.
+
+Developer aid: OPENC2E_TEST_WAVE_HOLD="F G S" waves holding the
+nearest object of that kind.
+
+Tested on ZH-FAM, Home, same build, OPENC2E_TEST_WAVE=100,500,1 and
+the hand saying "food" at tick 350: holding food (2 6 2), all five
+creatures waved at attended category 6 (343 WAVE HOLDS lines, none the
+hand) and heard "food" as "what it looks at"; not holding, all attended
+the hand as before. 79 unit tests pass.
+
+#### Science Kit: no crash choosing a mixture after one of yours over the cap
+
+[`a544ffa5`](https://github.com/DotairZee/zeetures/commit/a544ffa5aa4c01f06e90b04796307712ae8af682)
+
+A playtester's two Windows crashes (0.70.3, 2026-12-10, the same place
+both times: access violation in mixtureTotal, ScienceKit.cpp:599, from
+SyringePage line 800). With the 255 cc cap on and one of your own
+mixtures over it selected, the Syringe page shows it scaled down, with
+"made with N cc" read from mine\[mix - mixes.size()\]. A click on one of
+the game's mixtures in the list changes mix during the same frame, so
+that line read mine\[\] at a negative index: heap memory read as a
+mixture (the dumps' registers held text). The mixture as made is now
+kept from the top of the page.
+
+Read from the dumps with the 0.70.3 nightly's windows-symbols PDB.
+Reproduced on ZH-FAM with libstdc++ bounds checks and the director's
+uiclick (a 400 cc mixture, then Liquid Food): the bounds check failed
+on that line. Fixed, the same clicks and a round trip pass, and the
+"made with 400 cc" note still shows. 79 unit tests pass.
+
+## Version 0.71.0
+
+Curiosity: a bored creature is now drawn to rooms it knows of on other floors and to lifts it has never ridden, takes the ride that lands nearest where it is going, and keeps to one goal. A first visit to a room, or a first sight of a kind of thing, eases boredom. In test worlds norns went down to Old Albia about two and a half times as often. Creatures also learn a lift ride by watching another take it. Old Albia gains fourteen objects by the Creatures 1 community, from the Eem Foo archive, credited to their makers: a joke book, a saxophone, a punchbag, a cheese tray, underground mushrooms, water pumps, a pear tree, potatoes, a fern, hunny carrots, colorful mushrooms, bats, ornamental fish, and goldfish. Old Albia's submarine, cart, and rafts set riders down clear of them. C2's dinghy no longer sinks below the sea. On frozen seas, creatures can walk off the ice onto every dock. The snow haze no longer flickers gray while the view scrolls. The hand presses when a click only selects a creature.
+
+### 10 December 2026
+
+#### Version 0.71.0
+
+[`5a9de769`](https://github.com/DotairZee/zeetures/commit/5a9de76930c5f233cca3781f63ebdfe6be94cdbf)
+
+#### Curiosity finds the way down: rides aimed at the target, unridden lifts, a target kept
+
+[`f58ff9d3`](https://github.com/DotairZee/zeetures/commit/f58ff9d3c548ee405c395e287828b369e588ee86)
+
+A trip to another floor now takes the ride that lands nearest its target
+(and never a small drop on the same level), and tries an untried lift in
+sight when that is nearer the way. A lift with no ride learned from this
+floor, or whose rides land where the creature has never been, is itself
+something new to explore. The room on another floor a creature is already
+making for counts more than others, so it no longer switches every few
+ticks. (Measured before: norns making for Old Albia walked east off the
+shaft 239 times in 241.)
+
+#### Old Albia gains fourteen objects by the Creatures 1 community
+
+[`e2735b10`](https://github.com/DotairZee/zeetures/commit/e2735b1007fa92e48d71b56e1d84d7528f626f01)
+
+Owner's picks from the Eem Foo archive (eem.foo), ported from each maker's
+Creatures 1 COB into Old Albia (additions/c1-eemfoo.txt), at the COB's own
+place in C1's world, the C2 way: C2's object kinds so minds file them with
+their like, C1's effects in C2's chemicals (mapped by name), C2's eat
+script, C2's physics for what is carried.
+
+- Joke Book (2 13 450), by Lee Gaiteri (LummoxJR): read, it makes the
+  reader and those nearby laugh. In the treehouse.
+- Saxophone (2 9 451): code and tune by Lee Gaiteri, sprite and sound by
+  SteerPike. Soothes all in earshot. With the other instruments.
+- Punchbag (2 13 452), by Steve Dismukes: in the treehouse, for anger.
+- Cheese Tray (2 8 453), by Alex (Norns of the Round Table): feeds a
+  creature that pushes it; the hand's click sets out cheese.
+- Underground Mushrooms (2 6 454), by Alex: food in the tunnel under the
+  incubator; eaten, they grow back.
+- Water Pumps (2 8 455) and glasses (2 7 456), by Mark Boehler: in the
+  jungle and on the island; pumping fills the glasses by the pump.
+- Albian Pear Tree (2 4 457-458, pears 2 6 459), by Daniel Smallman:
+  grows from a seed by the temple, flowers, sets pears that rot in time.
+- Allotment Potatoes (2 4 460, 2 6 461), Fern (2 4 462, 2 6 463), Hunny
+  Carrot Patch (2 6 464), Colourful Mushrooms (2 4 465-468, earth
+  2 21 469) and Goldfish (2 20 472-475), by John Kenwright (MuppetBoy of
+  Geatville).
+- Hanging Bats (2 20 470), by Ukoku, from a base sprite by bagzie
+  (OpenGameArt).
+- Ornamental Fish (2 20 471), by Steve Dismukes.
+
+Fixed from the COBs: refilled water glasses could never be drunk again;
+the dark green mushrooms had the pale green ones' class; the pear tree's
+flowers were pollinated only by C1 add-on bees and butterflies Old Albia
+lacks (now any bug or critter, or the wind one time in three). The joke
+book and saxophone, which landed in the hand, have places of their own.
+
+Pictures: the makers' own sprites ship in zeetures-art/eemfoo with
+CREDITS.txt (and MuppetBoy's own text, as he asks); c1Frames looks there
+when the player's Creatures 1 lacks a file (findZeeturesArtFile). Where a
+COB used Creatures 1's own pictures, they are made from the player's own
+C1 and not shipped: the pump and its water (pump.spr, wata.spr), the
+hunny carrots (C1's carrot), the tray's cheese; the mushrooms' last frame,
+cut from C1's background, is left blank. Each sprite was checked pixel by
+pixel against every C1 picture and C1's background.
+
+Tested on ZH-FAM in a copy of Home with Old Albia open: all 23 classes
+made, no script errors; eating, regrowth, the tray's cheese, the pump's
+refill and drinking again checked by script; over 6,600 ticks the pear
+tree grew and flowered, the potatoes set 30, the hunny carrots ripened;
+every placement looked at in snapshots. 79 unit tests pass.
+
+#### Curiosity reaches other floors, and something new satisfies it
+
+[`a558e80d`](https://github.com/DotairZee/zeetures/commit/a558e80d903931812ea4cd83eec54ed75bce0133)
+
+Rooms a creature knows of on another floor, never or seldom visited,
+now draw it too (within 4000 px), by a lift it has learned, ridden or
+watched, or one in sight, the more the more bored it is; a room it
+cannot get to in 1500 ticks is left alone a while. A first visit to a
+room, or a first sight of a kind of thing, eases boredom and the need
+for pleasure (C2 chemicals 45 and 36), less the more rooms it knows.
+Developer aids: OPENC2E_WATCH_CURIOSITY, OPENC2E_NO_CURIOSITY (off, to
+compare). Owner, 2026-12-09: "I love your curiosity suggestions--build
+it!" (Old Albia: only about 12 of 95 norns in his world had been.)
+
+#### The hand presses when a click only selects a creature
+
+[`084f3173`](https://github.com/DotairZee/zeetures/commit/084f317397701bb2bb6746fcef47ff6b5986b3c5)
+
+A left click on a creature away from its head and bottom selects it
+but did nothing to show it. The hand now presses, as on a button (its
+own press, 2 1 1 50; the creature's 50 is the tickle). Pet and spank
+are unchanged. The click test aid reports what a click on a creature
+does (1 pet, 0 spank, -1 only selects).
+
+#### C2's dinghy no longer sinks below the sea
+
+[`1b461425`](https://github.com/DotairZee/zeetures/commit/1b461425c82ad63b27c7538975f4992899697300)
+
+Its rowing bobbed it with two 3 px moves, and the engine can pause a
+script between them; a save or a message landing in that gap left it
+3 px off for good. Over many crossings it sank 36 px in the owner's
+world, below the water line. The two moves now run in one instant
+(script-patches.txt), and boat-catch.cos puts a sunk dinghy back at
+Eden's height, 590.
+
+#### Frozen seas: creatures can walk off the ice onto every dock
+
+[`3e198af0`](https://github.com/DotairZee/zeetures/commit/3e198af035719094f0d08f0f916836823b199f96)
+
+Owner's videos, 2026-12-09: on both seas creatures left the ice at the
+west dock only. The 2026-12-03 ramps read each dock's room floor, but two
+docks stand on floor points (the line creatures actually walk on) well
+above it: the west sea's east dock (room 3) at 628, 54 px above the ice,
+and the platform before the volcano's foot at the east sea's east end
+(room 142) at 650, 43 px above it.
+
+Every dock now has a ramp about as steep as the west sea's west end, 38 px
+over 300, which the owner asked to have everywhere:
+- East sea, east end: room 141 rises to 665 and the platform's first
+  116 px of floor points slope on up to 650 (43 px over 330).
+- West sea, east end: room 215 is a thin strip under room 130 (ceiling
+  630), so its own floor points rise 50 px over its last 394 px, to 632,
+  a 4 px step below the dock.
+- East sea, west end: room 140 now rises to the dock's floor-point end at
+  654 instead of 669, removing a 15 px step.
+Thawed, the floors and floor points are put back. On the thaw, creatures
+are now set ashore before the ramps are taken away, so one standing on a
+ramp is still found on the ice instead of being left in the air above it.
+
+Developer aids: OPENC2E_OLD_ICE_RAMPS lays the 2026-12-03 ramps to compare;
+OPENC2E_TEST_ICE_WALK="x,dir" sets a creature on the ice and pushes it.
+
+Tested headless on ZH-FAM (Home, snow, seas frozen at once), a norn pushed
+toward each end for 600 ticks, same build: old ramps, stuck at x 947-950
+(west sea east end) and 7073-7086 (east sea east end); new ramps, onto
+room 3 at y 629 and on east, and onto the platform at y 650. Both west
+ends worked either way. Thaw with a norn on each new ramp: set ashore at
+1010, 628 and 7425, 662. Unit tests pass.
+
+### 9 December 2026
+
+#### Snow haze no longer flickers grey while the view scrolls
+
+[`aaa57d9f`](https://github.com/DotairZee/zeetures/commit/aaa57d9f14eef01a8cfe9090e73b717da30e5a95)
+
+The snow haze was dithered with the shared 4 x 4 Bayer order, which puts
+the first four of its sixteen dots on even columns of even rows: at full
+haze nearly every dot sat on one pixel of each 2 x 2 square. Anything
+that carries the picture as 4:2:0 color takes each square's color from
+one pixel (GNOME's screen recorder runs videoconvert chroma-mode=none),
+so as the view scrolled by odd or even steps the whole hazed outdoors
+took its color from the haze dots or from the world, and went grey and
+back frame to frame at every zoom.
+
+The haze (at 100% and on the window when zoomed) now uses its own 8 x 8
+order in which every group of four ranks holds one pixel of each 2 x 2
+position. The density steps are unchanged (the same sixteen as before),
+and at full haze no two dots touch side by side.
+
+Measured through the recorder's own conversion on views one window pixel
+apart at 50% zoom: the saturation of the hazed area alternated 15.2 /
+12.6 before and stays within 11.9-12.1 after. The cloud deck still uses
+the shared order.
+
+#### Creatures learn a lift ride by watching another take it
+
+[`b3fe765a`](https://github.com/DotairZee/zeetures/commit/b3fe765a7b9068ea34c0c3260fdd64cd884ac15a)
+
+Owner, 2026-12-09: "let's make it so creatures learn by watching another
+ride the elevator". A lift ride was learned only by taking it, so Old
+Albia's way down (one lift) was found only by chance: 4 trips down in
+40,000 ticks among 95 norns.
+
+When a creature sets a lift going itself and is let off on another floor,
+every creature that had it in sight as it set off, on that floor, awake
+and not riding, learns the ride as if its own (HomeostatMind
+learnSeenRide; oldCreature::watchRide). Lifts only (category 27), in C2
+and Old Albia alike. OPENC2E_WATCH_RIDES logs it.
+
+#### Old Albia's submarine, cart and rafts set riders down clear of them
+
+[`bf446892`](https://github.com/DotairZee/zeetures/commit/bf446892db50f9e8a78b7efae835b090346c8bc7)
+
+As the boat's (2026-12-08): set down over the vehicle, a rider still
+touched it, and the next push took them away again (GPAS takes every
+creature touching it). Each now sets a rider down just west of it, or
+east if west is water or no room.
+
+#### Developer aids: Old Albia census (OPENC2E_WATCH_C1POP) and moving norns in (OPENC2E_TEST_C1MOVE)
+
+[`1646928a`](https://github.com/DotairZee/zeetures/commit/1646928a2c212685be5bc8fbfed15741a6d59f9f)
+
+## Version 0.70.3
+
+Waving the hand by a creature's head now holds its attention on the hand, over everything else, as the playtester who asked for it meant: the creature's view shows "Looking at the hand," so the words you say go with what you see. Whatever it would do with a thing it does with the hand; walking and resting go on. It ends as before: "look" with the hand on something else or at a thing it knows, sleep, or the hand and it out of earshot. Waving now reaches about 100 pixels from the head (was 50).
+
+### 9 December 2026
+
+#### Version 0.70.3
+
+[`1e46cc9e`](https://github.com/DotairZee/zeetures/commit/1e46cc9e1bc4119119107dd56d363621251c3576)
+
+#### Waving holds a creature's attention on the hand, over everything else
+
+[`d56c8be3`](https://github.com/DotairZee/zeetures/commit/d56c8be318ee21a7573e77d63120cfa688ca48c7)
+
+Playtester (Caitlin), 2026-12-09: the wave is "a reliable way to catch
+their attention and ... keep their attention undividedly on the hand until
+a fail state is reached". Until now only the head turned, and the
+creature's view went on showing what it attended to, while the hand's
+words were taken as about the hand: mislabeling.
+
+- While waved at, its attention is the hand (chosen even out of sight),
+  and the mind chooses only what it can do with the hand or with nothing
+  (walking, resting); an action on another thing becomes looking at the
+  hand (MindPerception::attentionOnHand).
+- The creature's view: "Looking at the hand" (not "resting the hand").
+- Ends as before: "look" with the hand on another thing, "look" and a
+  known kind, sleep, or the hand and it out of earshot.
+- Help: the wave bullet says so.
+
+#### Waving reaches 100 px from a creature's head (was 50)
+
+[`2ca2f296`](https://github.com/DotairZee/zeetures/commit/2ca2f2961cb93afd3d22bf7284a75d424e8baac1)
+
+The playtester: "maybe increase the range ... from 50px to 100px ...
+let's try doubling it".
+
+## Version 0.70.2
+
+Only a norn of one of Creatures 1's breeds (Brown Mouse, White Haired Pixie, Horse, Santa, Purple Mountain, Forest or Ron), or one descended from one, can open the way down to Old Albia now. A descendant counts even if it looks nothing like its C1 ancestor. Other norns, grendels, ettins and the hand cannot open it; Preferences still can.
+
+### 9 December 2026
+
+#### Version 0.70.2
+
+[`343b4650`](https://github.com/DotairZee/zeetures/commit/343b46501874c2d008629c95ec5c6320f74b8c93)
+
+#### Santa norns count as a C1 breed for the way down
+
+[`fc197bd1`](https://github.com/DotairZee/zeetures/commit/fc197bd142769b382b3c2dbb3545385cc78a7af5)
+
+#### Only C1-breed norns and their descendants open the way down to Old Albia
+
+[`c5b20107`](https://github.com/DotairZee/zeetures/commit/c5b201072bdafed62d77b454f605860f7cedaca1)
+
+The root nub opened for any norn. Now it opens only for a norn of one of
+Creatures 1's breeds (norn slots a, b, c, e, f, g: Brown Mouse, White
+Haired Pixie, Horse, Purple Mountain, Forest, Ron) or one descended from
+one: any of its appearance genes from those slots, or a C1-breed norn
+among its ancestors in the family records (a departed ancestor judged by
+its kept genes, else the breed it hatched as).
+
+- Breeding: c1NornLine(creature).
+- CAOS C1NN creature: 1 if so (Zeetures).
+- c1-waydown.txt: the nub's activate and deactivate check C1NN.
+- Developer aid OPENC2E_TEST_C1LINE=N\[,press\]\[,make\].
+
+## Version 0.70.1
+
+Waving now works as the playtester who asked for it described: within about 50 pixels of a creature's head for two and a half seconds, it holds only their eyes, so they carry on walking, eating or playing with their head turned to the hand, and your words to them are about the hand. It ends when you say "look" with the hand on something else or name a thing they know, when they fall asleep, or when the hand and they are out of earshot; an order no longer ends it. Preferences > Creatures can have heads follow the hand always, only when the creature is looking at it, or never. The Windows build works again.
+
+### 9 December 2026
+
+#### Version 0.70.1
+
+[`74140411`](https://github.com/DotairZee/zeetures/commit/74140411ef3f47f2d4c99183fc7eedf60f28138d)
+
+#### Waving holds only the eyes, per the playtester's spec; head-follow option
+
+[`efad7a6a`](https://github.com/DotairZee/zeetures/commit/efad7a6a75f02e678a4714eb361e1ee9365d5452)
+
+Brings the wave (ed4a2b28) in line with Caitlin's written spec:
+- Gaze only: a waved creature keeps doing what it was doing (walking,
+  eating, playing); its head follows the hand, even while it walks to
+  something or its pose had its head facing out. The mind is no longer
+  called to watch the hand, and an order no longer ends the wave.
+- The hand's words to a waved creature are about the hand (Language::
+  heard grounding, experimental language).
+- Trigger: within 50 px of the head for 2.5 s (was 75 px, 3 s).
+- Ends on "look" with the hand on another thing (hovering now counts for
+  waved creatures too), "look" and a kind it knows, sleep, or the hand
+  and it out of earshot (350 x 150, was 250 px), not while the hand still
+  waves by it.
+- Preferences &gt; Creatures: heads follow the hand Always, Only when
+  looking at the hand (attending to it or waved at), or Never.
+- Windows build fix: a test-hook variable named "near" (a macro there).
+
+## Version 0.70.0
+
+Teaching the hand's name works again: "look hand," or "look" and a name of your own, turns a creature to the hand even before they know the word, and holds their eyes there for about twelve seconds, instead of turning them to a toy nearby or naming the thing behind them. Wave the hand back and forth by a creature's head for about three seconds to get their attention: they keep watching the hand until told to look at something else or the hand moves away, though hunger or sleep still wins. Wave around a group and your next words are meant for all of them, so "left" sends the more obedient off together.
+
+### 9 December 2026
+
+#### Version 0.70.0
+
+[`0495ef32`](https://github.com/DotairZee/zeetures/commit/0495ef32085bb23e9e28fc45973ab02135d6dd47)
+
+#### Hand attention: "look hand" fixes, waving to get attention, group orders
+
+[`ed4a2b28`](https://github.com/DotairZee/zeetures/commit/ed4a2b28daa191f3c0c9b4a0151307841ed96b61)
+
+From a playtester's report that babies could not learn the hand's name:
+- "look" naming no kind it knows now means the thing right by the
+  pointer (within 40 px of its picture), else the hand. It used to pick
+  the nearest thing within 200 px, so "look hand" or "look momma" to a
+  baby who did not know the word turned it to a toy nearby.
+- A new name said with "look" goes to what the look turns it to (the
+  hand, unless the pointer is on a thing), not to what it was watching
+  near the hand.
+- With the hand at a creature's face (or the creature waved at), a
+  thing behind it does not count as shown unless the hand holds it.
+- A look at the hand itself holds like a look at a thing (about 12 s)
+  instead of a call's 3 s at a third of the pull.
+
+Waving (creatures/HandWave): the pointer going back and forth near a
+creature's head for 3 s turns it to the hand and holds it there until it
+is told to look at something else or given an order, or the hand or it
+goes out of range. Pressing needs and sleep still take it away. A group
+waved at together takes the hand's next line as meant for them, as if
+named. OPENC2E_TEST_WAVE drives it in tests; OPENC2E_TEST_HAND_SAYS
+takes several lines.
+
+## Version 0.69.0
+
+The sauna takes up to three creatures at once, though it feels crowded when shared, and creatures warmed up in it together grow fonder of each other: the colder they were, the more, while one they fear only frightens them more. The tree's two big roots now carry on down through the earth above Old Albia instead of stopping flat, and the vines on the way down reach the treehouse deck again.
+
+### 8 December 2026
+
+#### Version 0.69.0
+
+[`7e5126ee`](https://github.com/DotairZee/zeetures/commit/7e5126eecba300f40e1322d28c6d1c8f2fd87a83)
+
+#### Tree roots: carried on down through the earth under the map
+
+[`f7e4b70e`](https://github.com/DotairZee/zeetures/commit/f7e4b70e173c4ad0f5ef6f9fbd44dea07f8bb8bc)
+
+C2's background cuts the big tree's two roots flat at its foot (row 2398),
+so with Old Albia 100 px lower they looked sliced off by the dirt. They now
+go on down through the earth along the owner's guide lines: root A forks
+into two prongs, root B runs on down to the right into a lobe and two tips,
+and its thin pale rootlet tapers off.
+
+Made on the player's machine from their own bark (paintRoots, after
+makeEarth): each prong is a span row by row, and each pixel takes the bark
+at the same place across the root some rows up it, mirrored at the cut and
+fading to the moved copy so there is no line. Only our numbers (edges,
+keypoints, offsets) are in the source, no pixels. Prototype:
+~/src/zt-c1-underworld/ceiling/roots/proto.py; the game's output matches it
+to within 1 per channel.
+
+Also puts back C2's own last rows within each root: the earth's first seam
+had cut into root A's right-hand corner.
+
+OPENC2E_DUMP_ROOTS=file dumps the earth with the roots (developer aid).
+
+#### Way down: the vines reach the treehouse deck again
+
+[`edc2ca78`](https://github.com/DotairZee/zeetures/commit/edc2ca78909d24dd3bbc2977f8325efcbfbf30f2)
+
+The way down's vines (zc1r) were 850 px long, which ended them 8 px above
+the treehouse deck at y 2926. Since Old Albia moved 100 px down the deck
+is at 3026, so the vines stopped about 100 px short of it. They are now
+950 px long and end 8 px above the deck again. The top 850 px of each
+frame is unchanged.
+
+#### Shared warmth: creatures in the sauna together warm to each other
+
+[`0a339880`](https://github.com/DotairZee/zeetures/commit/0a339880633167442c3b024f2b1703dcbc53dbcf)
+
+Creatures riding something (the sauna's seats) and warmed by the same thing
+at the same moment, close together, move their bonds toward each other:
+each by how much it needed the warmth (its coldness, and half its pain), so
+a freezing creature bonds and a warm one hardly. The crowding felt with the
+same warmth takes some away (two in the sauna, about a fifth; three, about
+two fifths), and each time with the same one lately counts for less (halved
+per three "freezing seconds" shared; that fades by half in about 20
+minutes, and is saved with the bond). Toward one it dislikes or fears there
+is no gain: it grows more afraid of it and more stressed. Each time shows
+on the bond's events ("warmed up with me", "was shut in with me").
+
+Only while riding: the world's heaters (2 3 15 and 16) warm whoever stands
+near them every few seconds, and bonded every creature lingering there.
+OPENC2E_NO_SHARED_WARMTH=1 turns it off; OPENC2E_WATCH_BONDS prints each
+warming and its source.
+
+#### Sauna: up to three creatures at once, crowded when shared
+
+[`9f15ba91`](https://github.com/DotairZee/zeetures/commit/9f15ba91a857763ea28bb7bac4f847fb91219dff)
+
+The valve now takes the creature that pressed it and anyone else standing
+by the lift, three at most (from the hand, those standing by the lift).
+Three seats inside: the first behind the porthole's glass, the other two
+east of it, hidden behind the sphere's shell. The stay lasts as long as the
+coldest of them needs, and each still inside gets the same warming each
+second. Shared, it is cramped: Crowdedness Increase 4 a second with two
+inside, 9 with three.
+
+Whether a rider is still on its seat is now judged by its position against
+its own seat (CARR did not report the seat), and a rider that died inside is
+still brought down rather than parked with the seat.
+
+## Version 0.68.0
+
+Old Albia sits 100 px lower, with new earth between the two maps, and the way down from the swamp is drawn in fuller bamboo, with a third brace, lashed joints and a deeper shaft. Creatures can ring the temple bell: its rope is a toy, the bell rests after a ring, and at dawn it calls creatures up. Fixes: creatures no longer bob at the end of the temple top or of the island's upper cave, the C1 boat no longer takes a creature straight back aboard after letting it out, approaches turn toward their target, kit windows come to the front on Windows, and creatures are they, not it.
+
+### 8 December 2026
+
+#### Version 0.68.0
+
+[`73f46895`](https://github.com/DotairZee/zeetures/commit/73f46895b3ce1d0b7d00ec74ea3072ddf40172ef)
+
+#### C1 boat: a norn let out is not taken straight back aboard
+
+[`507b6d7c`](https://github.com/DotairZee/zeetures/commit/507b6d7c23b7f2566e2553f6130bb5f52c2bf2b6)
+
+At the island's dock the C1 boat let a norn out, a push sent the boat back,
+and the norn went with it, again and again (owner, 2026-12-08: "it springs
+right back in"). GPAS takes every creature touching the vehicle, and a
+rider was set down straight up from where it sat, still over the boat, on
+the dock's boarding spot.
+
+- GPAS (C2) skips a creature the same vehicle let out within the last 100
+  ticks (Agent::lastLetOutBy/lastLetOutTick, set in Vehicle::drop;
+  OPENC2E_NO_REGRAB_WAIT to compare).
+- The C1 boat sets riders down on the walkway just past its land end (east
+  at the island, room 34; west on the mainland, room 33), clear of it.
+
+Test: a norn ridden to the island and put back over the boat, the boat sent
+back 3 s after arriving: left behind with the fix, carried west with
+OPENC2E_NO_REGRAB_WAIT=1. Put over the boat 15 s later, it boards as before.
+
+#### Island cave's west end: walks stop short of a floor's end over a roomless gap
+
+[`9cbe477b`](https://github.com/DotairZee/zeetures/commit/9cbe477b814374676b3a23eb1a7ce2bdaf907c7a)
+
+Norns at the west end of the island's upper cave (room 1045, x 7178) bobbed
+in place for minutes. Old Albia's rooms there end over a gap with no room
+(x 7120-7178, between the cave's floor and the water rooms 16 px below), and
+the same at the east end of room 1186 (x 7548, over room 1048). A walking
+foot that left the floor was pushed back, but the body's middle hung over
+the gap; the ledge rescue took that for a step off a ledge and set the
+creature back on the floor it had left, and it walked out again (8OQA: 8
+times in 3 minutes; 1ESX and 9MRK: 18 at room 1186).
+
+- walkOffIsDropWall also counts a floor's end with no room beside it at the
+  floor's level and a room a short way below (within 200 px) as a wall over
+  a drop, so dropEdgeStop stops the walk a stride short and counts a bump
+  for the mind.
+- The ledge rescue leaves alone a creature whose foot stands on its room's
+  floor (within 12 px), only its box out over the gap (a pose change at the
+  end swung it out).
+
+Test (six norns put in the cave, 200 s): ledge rescues 8 with
+OPENC2E_NO_GAP_EDGE_STOP=1, 0 without.
+
+#### Temple top's east end: approaches face their target; walks stop short of walled drops
+
+[`cf869702`](https://github.com/DotairZee/zeetures/commit/cf8697029973ea5ee932099cc91b8a8de9914818)
+
+An adult norn on the temple's top floor walked east into the floor's end
+(x 4894) and stepped there, its front foot out over the desert (room 10,
+behind a perm-0 doorway), until its approach ended. Two causes:
+
+- An approach whose gait keeps the facing ('X': poses 61-64, gait 11)
+  never turned the creature toward what it approached, so it walked away
+  from targets behind it. Approaching, an 'X' facing is now towards IT
+  (OPENC2E_NO_APPROACH_FACING to compare).
+- At the end of a floor walled over a drop (no way on at the creature's
+  size, beyond only shut never-opened doorways with no floor near this
+  one's level), the front foot landed a stride past the end and the wall's
+  push-back threw the body back a stride, again and again. A walk or
+  approach now stops while the foot it stands on is within its stride of
+  such an end, counting a wall bump every 4 ticks for the mind
+  (walkOffIsDropWall, SkeletalCreature::dropEdgeStop;
+  OPENC2E_NO_DROP_EDGE_STOP to compare).
+
+#### Temple bell: the rope is a toy, rests after a ring, and dawn calls creatures up
+
+[`578d875f`](https://github.com/DotairZee/zeetures/commit/578d875faf664394405c84a32264ee6a83f67eac)
+
+The owner had never seen a creature ring the temple bell. The rope
+(2 3 275) was genus 3, "nature", among the scenery, so creatures had no
+reason to play with it: four bored norns placed beside it rang it 0
+times in 6,000 ticks. In the Home test world five norns had learned it
+anyway, and they rang it in bursts, every 32 ticks, ten times and more
+in a row (80 rings in a game hour), because each ring eased their
+boredom a little more and nothing made them stop.
+
+- temple-top.cos: the rope is now 2 13 275, a toy. Pushing and pulling
+  both ring the bell, with the same 30 of Boredom Decrease. After a ring
+  the rope rests for a minute (600 ticks, ATTR 0; its timer sets ATTR 4
+  back), so it is rung now and then, not over and over. The old
+  2 3 275 is removed from existing worlds.
+- Weather.cpp: the bell's Easter eggs find the rope as 2 13 275. At dawn
+  and dusk, when the bell rings itself, the rope also gives off the
+  "bell" scent, more softly than a ring (0.6 for 1,200 ticks), so bored
+  creatures awake nearby go up to the out-of-the-way temple top and may
+  ring it. The scent's habituation is unchanged.
+- OPENC2E_WATCH_BELL (developer aid) prints each ring by the rope and
+  the creature nearest it; set to a .bmp name, it also takes a picture
+  at the first ring.
+
+Measured on ZH-FAM, copies of the Home test world, OPENC2E_FAST:
+- four bored norns beside the rope, 6,000 ticks: 0 rings before, 6
+  after (600 to 1,750 ticks apart);
+- Home as it is, 36,000 ticks (one game hour, 101 creatures): 80 rings
+  in bursts by five norns before; 0 with the toy and the rest alone
+  (hardly anyone went up); 4 with the dawn and dusk call too, by four
+  norns, 700 to 6,000 ticks apart. Eleven creatures went up to the
+  temple top in that hour (nine before).
+
+#### Way down: fuller bamboo, a deeper-looking shaft, and a fine grain
+
+[`390f7193`](https://github.com/DotairZee/zeetures/commit/390f7193852a333602a1a15551ce9a989305d36c)
+
+The way down's bamboo and shaft looked flat and cartoony beside Old
+Albia's treehouse. Redrawn (art/c1_waydown.py, by Antigravity from our
+brief; still all procedural, no image pixels read):
+
+- Bamboo (arch zc1a, braces zc1b, pulley zc1p): tone varying along each
+  pole, a broad soft highlight and deep core shadow instead of a flat
+  ramp and outline, raised node ridges, hollow cut ends, cord lashings;
+  the arch a little thicker; the green growth ripens patch by patch.
+- The pulley is bound to its stem where it meets the ring.
+- The shaft (zc1s): lit and shaded side walls, soil strata, stones,
+  roots, the braces' shadows on its back wall, and a faint blue light
+  from Old Albia's sky near its foot.
+- A fixed grain dither (the same speckle in every frame, so nothing
+  flickers): the shaft's like the bank's earth, a lighter one on the
+  bamboo and vines (zc1r).
+
+The script now also carries the taller shaft and the third brace, whose
+sprites were committed before their source.
+
+#### Way down: a third bamboo brace across the deeper shaft
+
+[`bc8f1be7`](https://github.com/DotairZee/zeetures/commit/bc8f1be70ff045bb357e0ccbb5c7b9173087e86d)
+
+The shaft is 100 px deeper now that Old Albia sits lower, so its braces
+(zc1b) gain a third at the same spacing, 56 px below the second; the
+sprite is the shaft's height, 150 x 272.
+
+#### Old Albia 100 px lower, with new earth between the maps
+
+[`4b348741`](https://github.com/DotairZee/zeetures/commit/4b34874140f3181bb0f591c03262cc7e199fb38d)
+
+Old Albia now starts at y 2500 instead of 2400, so C2's earth no longer
+eats into its sky. The 100 px between the two maps is new earth, quilted
+from C2's own bottom rows (not mirrored) and colour-matched to them; the
+recipe (C1LayerEarth.inc) is numbers only, and the earth is made on the
+player's machine from their own Creatures 2.
+
+- C1Layer: MAP_FOOT 2400 and TOP 2500; Old Albia's picture is padded by
+  the gap; the ceiling, the rock over the shaft (zc1w), the deck and the
+  smell through the way down follow it.
+- All of Old Albia's objects, lifts, cable car, incubator and the way
+  down move 100 px down; the shaft (zc1s) is 100 px taller.
+- Sky tint: Old Albia's light ramps from C2's last row into its own
+  above the ceiling's edge, with no step at the foot.
+- Saves: a world saved with Old Albia at 2400 is moved down once on
+  load (objects, hoards, hand-moved homes, favourite places, lift stops);
+  saves now record c1layer-top.
+- Developer aids: OPENC2E_DUMP_EARTH, and OPENC2E_DUMP_SKY also writes
+  Old Albia's share map.
+
+#### Kit windows: on Windows, a kit window comes to the front when shown
+
+[`9d222e2f`](https://github.com/DotairZee/zeetures/commit/9d222e2f2c046b4a1ba191d433777794d53ec83f)
+
+A tester's Preferences, dragged out of the game window onto her other
+monitor, stayed behind her recording program even with Zeetures in
+front. A kit window shown without activating (dragged out, or reopened)
+was shown where it already was in the stacking order. Kit windows are
+hidden and kept for reuse, owned by no window while hidden, so any
+program brought forward in the meantime went above them, and nothing
+raised them again since Zeetures was already the active program. Now
+each is placed at the front of the ordinary windows as it is shown,
+without taking the focus.
+
+Untested on Windows: built and tested on Linux only, where this code
+is not compiled.
+
+#### Wording: they/them for mothers, commas before "too", serial commas
+
+[`b5b01fad`](https://github.com/DotairZee/zeetures/commit/b5b01fade84aefe83e96e679766c5af1c2592eb6)
+
+A creature in a mother or father role is they/them too: the Breeder's
+Kit (insemination, family labels, the donor), the reasons breeding is
+refused, the life story, the help, the tips, and kind descriptions.
+Where "they" could mean the donor or both parents, the sentence names
+the mother.
+
+"Too" meaning "also" now has a comma before it ("Tint the world, too").
+
+Every list of three or more in player-visible text has the serial
+comma: the help, the tips, the kits, the toolbar and preferences, the
+world chooser, the Hatchery, the README, and the announcements. The
+code that builds lists for the player (children, poisons, immunities,
+favourite places, temperament shifts, roles, illnesses, and the names
+on a memorial stone) gives two items a plain "and" and three or more a
+serial comma.
+
+#### Creatures are they/them, not "it"
+
+[`660f229b`](https://github.com/DotairZee/zeetures/commit/660f229bb7b08c14041e8c8cacead488a2a50104)
+
+Every player-visible mention of a creature now uses they/them: the
+help topics, the tips, every kit, the toolbar and preferences, the
+status bar, Creature's View, Chronicles, the Graveyard, import and
+export, lightning effects, kinds, temperament, mind genes, brain
+profiles, and the README. Verbs agree ("they are", "they eat"), and
+where "they" could be read as a nearby plural, the sentence names the
+creature instead. Objects, eggs, bodies, genomes and family lines stay
+"it". Code comments and log lines are unchanged.
+
+## Version 0.67.0
+
+Creatures dream. Each remembers the day's strongest moments (a word learned, a meal that went well, a tickle or a slap, a new friend, a bad fall) and, after a minute or so of deep sleep, dreams of them in a pale, drifting bubble. Dreaming settles the day's words, so a creature woken early keeps only some, and a dream of something that went well fixes the lesson. A creature that goes to sleep badly stressed has nightmares in a dark, shaking bubble, and may wake with a start; a tickle, a kindness, or a friend close by soothes it. The Mind Kit shows what each creature dreamt of, and Help explains it under Sleep and rest. And the sauna lift's base stays hidden under its platform until the platform rises.
+
+### 7 December 2026
+
+#### Version 0.67.0
+
+[`45fa1c6a`](https://github.com/DotairZee/zeetures/commit/45fa1c6aad5085ec050fb4d93f0cfa7ede767d3d)
+
+#### Citations: the research behind dreams
+
+[`c68f1333`](https://github.com/DotairZee/zeetures/commit/c68f13330e5101bfa63871e74a843d66fee075f8)
+
+#### Mind Kit and help: dreams
+
+[`6959122d`](https://github.com/DotairZee/zeetures/commit/6959122d87cbf7c59784463090ba286879f8b642)
+
+The Mind Kit's Feelings tab gains a Dreams section: what the creature
+dreamed of in its last sleep, whether it had nightmares, and the moments
+waiting for its next sleep. Help gains a Dreams topic under Sleep and
+rest, the dream and nightmare bubbles under Thought bubbles, and the new
+word-settling rule; a tip of the day points to it.
+
+#### Dreams: creatures replay their day in their sleep
+
+[`6c750d95`](https://github.com/DotairZee/zeetures/commit/6c750d95183b102f625ab28d45928dad24f43829)
+
+Each creature keeps a reel of up to 12 notable moments since it last
+slept (words heard and learned, outcomes far better or worse than
+expected, the hand's tickles and slaps, kindness and blows from others,
+new friends and enemies, painful falls, new places), weighted by how
+much they mattered. After about a minute of deep sleep it dreams them,
+strongest first, in windows of four pictures shown in a pale, drifting
+thought bubble.
+
+- Words settle as it dreams (the one pictured and half of the rest),
+  replacing the settle-on-waking rule; a sleep cut short settles only some.
+- A good outcome dreamed of nudges the mind's expectation for it
+  (CreatureMind::rehearse).
+- A creature that falls asleep with chronic stress and a bad moment has a
+  nightmare night: bad moments first, in a dark shaking bubble, each
+  adding a little stress and fear; stress clears at the waking rate, and
+  a nightmare may wake it. A tickle, kindness, or a friend or mate nearby
+  soothes it. Bad moments not soothed return for up to three nights.
+- Reels and the last sleep's dreams are saved with the world.
+
+OPENC2E_NO_DREAMS turns it off; OPENC2E_WATCH_DREAMS logs it;
+OPENC2E_TEST_DREAM_SOON and OPENC2E_TEST_NIGHTMARE are for testing.
+
+#### Sauna lift's base hidden under its lowered platform
+
+[`f68de6d2`](https://github.com/DotairZee/zeetures/commit/f68de6d2ddc72ff57b49939bb3871a7238418034)
+
+While the lift was down, the top of its base (a collar) stood above the
+lowered platform's back rim. The base now has two pictures: one with only
+what the lowered platform covers (nothing shows), used while the lift is
+down, and the whole base, shown from the moment the lift starts up until it
+is back down. Checked on ZH-FAM: no collar at rest, before and after a ride;
+the base and post show as the lift rises.
+
+## Version 0.66.2
+
+Creatures answer to names with hyphens, full stops or apostrophes in them, such as R2-D2 or O'Neil, and the help explains which names cause trouble when you speak: a single letter, or a name that is also one of the creatures' words, such as Food. And the night light along the rock beneath the swamp is smoother, for those who have found it.
+
+### 7 December 2026
+
+#### Version 0.66.2
+
+[`fe42e843`](https://github.com/DotairZee/zeetures/commit/fe42e843b3ef9bc76d459d8c3ce0d88566aab847)
+
+#### Names with punctuation answer when called
+
+[`a1afec72`](https://github.com/DotairZee/zeetures/commit/a1afec72eeeb48cd890d22e0811aee308d1ba441)
+
+The typed line is spaced on punctuation before names are looked for, but
+the name was not, so "R2-D2", "O'Neil" or "Mr. Bean" never matched and
+the line went to every creature in earshot. Names are now spaced the same
+way (spacedName, callsByName), in the hand's listeners, in talk counted
+as directed, and in the names left out of naming. Checked on ZH-FAM:
+each of those names, typed with or without its punctuation, reaches only
+that creature. The help drops the punctuation warning.
+
+#### Help: which creature names are not recognized
+
+[`4286fb82`](https://github.com/DotairZee/zeetures/commit/4286fb8271e643278b15b9f77d9445a903bfa454)
+
+Calling a creature by name works with capitals, commas and digits, but a
+name of one letter, or with a hyphen, period or apostrophe, never matches
+(the typed line is spaced on punctuation; the name is not). A name that is
+also one of the creatures' words (Food, Egg) is recognized but still read
+as that word, and while that creature is in earshot every line with the
+word goes to it alone. Checked on ZH-FAM with the hand's typing.
+
+#### Smoother night light along the rock beneath the swamp
+
+[`a7512c27`](https://github.com/DotairZee/zeetures/commit/a7512c274ffe00c2e2b7de4ac5ad38a3ccc3c4a1)
+
+At night the rock's lower edge took the light below it within one 8 px
+cell, and lamp light there switched off at half, so its rim went light
+and dark in blocks. It now blends over 24 px above the edge, finishing by
+the map's last row, and lamp light fades out along the same blend.
+
+## Version 0.66.1
+
+The sauna's lift moves at a brisk pace, its base sits behind the platform and creatures ride it standing on the deck. The walkway valves spin smoothly and steam puffs from all round the sphere while the sauna runs. Stray death caps rot away after a while, and a cap that stops past the end of a dock sinks.
+
+### 7 December 2026
+
+#### Version 0.66.1
+
+[`f2377e48`](https://github.com/DotairZee/zeetures/commit/f2377e48c887751228071da6aaffd5ab26304164)
+
+#### Sauna steams from all round the sphere while it runs
+
+[`a54bd6ff`](https://github.com/DotairZee/zeetures/commit/a54bd6ff0987d3c4de4031a939930a1a7c6179cc)
+
+The clock runs only for the stay, so the barrels and the bottom jet puff
+about once in 8 ticks and the walkway valves once in 12; at the old odds
+only the walkway valves were ever seen steaming.
+
+#### Sauna's walkway valves turn every tick, as fast as the bottom one
+
+[`31cc5ee4`](https://github.com/DotairZee/zeetures/commit/31cc5ee4514a48b03174b24d2270161be3c4cd81)
+
+The running clock now runs whole each tick, so the red and green wheels
+step 1-2 frames a tick instead of jumping every few ticks. Steam odds were
+scaled down to keep the same rate.
+
+#### Sauna lift at the mockup's pace, its base behind the platform, riders on it
+
+[`5b53b419`](https://github.com/DotairZee/zeetures/commit/5b53b4197c428e6706794eef4f46686ef992c1fe)
+
+The sauna's lift now moves at the approved mockup's pace (about 1.2 s up
+with a creature, 1 s down empty, 0.9 s each way to fetch it). Each step
+runs at once and then waits a tick; before, the loop's commands were
+spread over several ticks and a trip took several seconds. The lift's
+base is drawn behind its platform.
+
+A creature taken in has its feet put on the platform's deck as it boards
+(one taken from the walkway's steps rode standing on nothing), and they
+are kept there while it waits and rides, as its poses change.
+
+Creatures carried by a vehicle are drawn where they are: the drawing of a
+pose change stood on the spot the foot had in the world, which a moving
+lift left behind (a rider hung above the platform going down and sank
+into it going up), and that spot now moves with the vehicle, so one let
+off is not drawn back where its ride began.
+
+#### Stray death caps rot away; a cap stopped past a dock's end sinks
+
+[`51252a49`](https://github.com/DotairZee/zeetures/commit/51252a49a0a655dcecda4cc7d52d9e0bd259b944)
+
+A death cap lying (not carried) away from every toadstool now rots away
+after five minutes there, so caps that creatures carry off no longer
+collect all over the world. New caps get the timer from the toadstool.
+
+A carryable object resting in mid-air over open water, with nothing
+under either bottom corner (a cap stopped at the east dock's height just
+past its end), now falls and sinks like one resting at the surface.
+
+## Version 0.66.0
+
+A sauna where cold creatures warm up in the steam, staying longer the colder they came in. Ctrl+Z and Ctrl+Y undo and redo the hand's moves of objects, and a small toolbar on a moved object raises or lowers it, locks it in place or lets it fall. The snow haze fades into the valley's cliffs instead of ending in straight edges, and fine patterns no longer shimmer while the view moves at 150% scaling. Pear plants stay out of the glass tube's sand, the Feelings tab is smaller, and the kits' maps have a checkbox under them.
+
+### 7 December 2026
+
+#### Sauna art builds on Windows
+
+[`2c35df3a`](https://github.com/DotairZee/zeetures/commit/2c35df3a20df34655342c617c7bfd6879b783a6a)
+
+MSVC has no M_PI; the sauna's pictures use their own constant, as the
+other made pictures do.
+
+#### Version 0.66.0
+
+[`05452389`](https://github.com/DotairZee/zeetures/commit/0545238914a42886fa386fd8f24c435aa91d8df3)
+
+#### More changes beneath the swamp
+
+[`9c35d2af`](https://github.com/DotairZee/zeetures/commit/9c35d2af019c906cfe2a97d04158dc5fb860c809)
+
+#### A smaller Feelings tab; a checkbox under the kits' maps
+
+[`d2410d94`](https://github.com/DotairZee/zeetures/commit/d2410d9473f3831743fa62eef9ee629a71a87649)
+
+The Mind Kit's Feelings tab is smaller again, its explanations moved
+into the dial's and graph's tips; the Talk tab's own names sit in
+columns. Under the Mind and Ecology Kits' maps, once there is more of
+the world to show, a checkbox shows or hides it.
+
+#### No pear plants in the glass tube's sand; the tube's lip in front
+
+[`cb93fb53`](https://github.com/DotairZee/zeetures/commit/cb93fb53ba1feaa79ffd3211c923cfdb947426ee)
+
+Pear seeds no longer take root in the sand of the glass tube under the
+west sea or on the ramp up to the Gelsemium pit, and those growing
+there are cleared. The rock lip over the tube's east end is drawn in
+front of creatures again, so a creature at the end no longer shows its
+head over the rock.
+
+#### Steady fine patterns while the view moves at 150% scaling
+
+[`b873e3e1`](https://github.com/DotairZee/zeetures/commit/b873e3e136a8220c51cdae920cb40d9c6dccebc3)
+
+At a fractional display scale a view moved by one pixel moved the world
+by one and a half screen pixels, so fine checkered patterns (the snow
+haze) shimmered while the view was dragged or wheeled. Each frame is now
+drawn from the nearest view position that moves the world by whole
+screen pixels. Also director cues for testing (putallback, ctrlkey,
+uikey, saveworld, c1open).
+
+#### Snow haze fades into the cliffs either side of the valley
+
+[`37ef2f27`](https://github.com/DotairZee/zeetures/commit/37ef2f2728f445930751b157b9bce9a0f0229f40)
+
+The haze over the jungle valley ended in straight edges near the cliffs
+on both sides and spread past them in its upper band. Its edges now
+follow the cliffs with a wavy fade, eased out where other haze takes
+over.
+
+#### A sauna
+
+[`32bcd850`](https://github.com/DotairZee/zeetures/commit/32bcd8509343da2991a59b401b9a5da37d9a4a15)
+
+A sauna where a creature can warm up: it rides in, sits on the bench in
+the steam, and stays longer the colder it came in. Original art
+(art/sauna.py), with cut-outs made from the player's own background so
+creatures pass behind the shell and the steamy window.
+
+#### Undo and redo for moved objects, and a layer toolbar
+
+[`3fdb78dc`](https://github.com/DotairZee/zeetures/commit/3fdb78dcbc0642d746953f77acedeb2aa8fc5f99)
+
+Ctrl+Z undoes the hand's last move of an object and Ctrl+Y redoes it,
+kept with the world; the Keys tab lists both. A small toolbar beside a
+movable stationary object picked up by the hand sends it in front of or
+behind its neighbours, and hides itself otherwise. Preferences waits
+while a world change it asked for is still under way.
+
+## Version 0.65.5
+
+Babies of every breed walk as well to the left as to the right: some young creatures' legs came out uneven, and many gaits stepped backwards before moving on. The Mind Kit and the Owner's Kit's Relationships tab are smaller and tidier, and the Choosing tab says plainly why each choice ended. A new preference lets the hand move every stationary object. Callers stand behind creatures, lifts sound as they come and go, mushroom patches lost from older worlds grow back, "pheromone" is spelt right, the toolbar's Web button opens Zeetures's own page, and Creature's View and Halo can have keys of their own. And there is more to see beneath the swamp, for those who have already found it.
+
+### 6 December 2026
+
+#### Version 0.65.5
+
+[`a11d230d`](https://github.com/DotairZee/zeetures/commit/a11d230dc28f24d43e76021dcbe18723c1450a14)
+
+#### Merge the left-walk fixes
+
+[`31819d70`](https://github.com/DotairZee/zeetures/commit/31819d707b0a97e03f10808eba8446104d570beb)
+
+Young proportions scale each pair of limbs by one factor, walks plant the
+foot that carries the body on, and the Hatchery's Breeds previews keep the
+pictures' own transparency.
+
+#### Walks plant the foot that carries the body on, not always the lower one
+
+[`814dbc63`](https://github.com/DotairZee/zeetures/commit/814dbc63691a68878d211b9c9a8ff4aa59a89ade)
+
+With the lower foot always planted, some breeds' leg pictures make the
+body step back or stand still: the game's Purple Mountain norns land the
+stepping foot 4 px below the standing one and stepped back on a quarter to
+nearly half of their steps at every age but baby, whose landing foot sits
+2 px higher, so every other step went nowhere. Where keeping the lower
+foot planted would take the body nowhere or back, and the other foot,
+within 6 px of the same height, would carry it on (or lose at least 8 px
+less), the other foot is planted instead.
+
+Only for gaits drawn to go forward: gaits 10 and 14 back away in every
+genome, so the change applies only where the lower foot loses less than a
+quarter of the forward stride the change gives. Every breed's gaits fall
+clearly on one side of that line.
+
+Worked out for every breed, both sexes, ages 0-6, every gait, facing east
+and west: gaits much slower one way than the other went from 221 to 3
+(with the young-proportions pair fit); backward steps in forward gaits
+fell from 16.4% to 2.4% for Purple Mountain, 11.0% to 1.8% for White
+Haired Pixie, 10.1% to 1.2% for Horse, and 4.3% to 3.5% for Hebe. The
+backing-away gaits are unchanged.
+
+Developer aids: OPENC2E_REPORT_GAITS (with OPENC2E_TEST_LINEUP) prints
+each gait's cycle with the lower foot and as now, and each step that still
+goes back; OPENC2E_NO_STANCE_FIX and OPENC2E_PROPORTION_UNPAIRED restore
+the old behavior for comparison; the OPENC2E_WATCH_WALK trace gains the
+body's x and the lineup names each creature's unid.
+
+#### Callers drawn behind creatures
+
+[`76cdcfe0`](https://github.com/DotairZee/zeetures/commit/76cdcfe0e8ea6e99c15b4bf4794975a345ab24e0)
+
+Every lift, boat and flying fox caller is now drawn at plane 1300, behind
+creatures (1500) and the lifts (1400), as the lab lift's callers already
+were. The world file's callers were at 5000 and ours at 3000 or 5000. A
+new addition lowers the ones in existing worlds, and moves the temple
+lift's caller at the waterfall tunnel's stop into the tunnel's opening,
+where the arch no longer hides it.
+
+### 5 December 2026
+
+#### Hatchery Breeds previews keep the pictures' own transparency
+
+[`4b63960b`](https://github.com/DotairZee/zeetures/commit/4b63960b6894c15e627867297f9b3880267f29bc)
+
+The Breeds tab loaded each body part's picture with the top-left
+pixel's color as the transparent one, as the kits' applet pictures
+have it. Where a part's art reaches that corner (76 of the game's 1,184
+part files at the picture facing the camera, most of them Ron's and
+Forest's, a few Purple Mountain's), the background showed as black
+blocks and one of the art's colors showed through as holes.
+
+Body-part pictures now keep their file's own transparent color (black),
+as the world draws creatures (KitPartSprites).
+
+#### Young proportions scale each pair of limbs by one factor
+
+[`a6fc52d3`](https://github.com/DotairZee/zeetures/commit/a6fc52d30ff9b957aecf4bfb700c07de47025726)
+
+The young-proportions fit sized every body part on its own, from the
+size of its pictures. The C1 breeds' left and right limb files draw the
+same leg on pictures a few pixels apart in size, so their legs came out
+of different lengths: a Purple Mountain baby girl had her left thigh
+0.94 and her right 1.11, a baby boy 1.00 and 1.21. The longer leg was
+always the lower one, so it stayed planted, and facing west the baby
+mostly stepped on the spot: 4.2 px a tick east, 0.4 west.
+
+Each limb is now scaled as one with its partner on the other side (both
+thighs by one factor, both shins, both feet, both upper arms, both
+forearms), measured by the two pictures together. Tested on ZH-FAM,
+3000 ticks each: the Purple Mountain girl walks 3.3 and 2.6 px a tick
+east and 3.9 and 3.2 west (two runs); the boy 4.4 east and 5.5 west;
+Kai and Hebe girls walk both ways as before.
+
+Developer aids: OPENC2E_WATCH_WALK prints each walking tick's facing,
+body and leg frames, down foot, position and wall bumps;
+OPENC2E_LINEUP_FREE leaves an OPENC2E_TEST_LINEUP row unpaused.
+
+#### Shorter list of remembered places
+
+[`0f0a6558`](https://github.com/DotairZee/zeetures/commit/0f0a6558d615444c7f8985509acd1d0ae53cf2d4)
+
+The Mind Kit's Places tab: the scrolling list of the rooms it remembers is
+96 px high (was 150).
+
+#### The kits' maps reach beneath the swamp
+
+[`79d5fec0`](https://github.com/DotairZee/zeetures/commit/79d5fec00dfea5fc6da4923d2673e7b167eed424)
+
+The Ecology Kit's Map and the Mind Kit's Places map take in the whole
+world below the map when there is more of it.
+
+#### A tenth slide beneath the swamp
+
+[`e092ad9a`](https://github.com/DotairZee/zeetures/commit/e092ad9aad670d34a53e148d39f8c67548d481ef)
+
+#### Smaller Mind Kit and Relationships tabs
+
+[`c0007f3e`](https://github.com/DotairZee/zeetures/commit/c0007f3e2e71a7b46d0f7926ab1f296d425ee52a)
+
+The Relationships chart and the Feelings dial are a quarter smaller and the
+mood graph narrower; Choosing's options and results scroll, with narrower
+bars, plain words for why a choice stopped ("walked into a wall"), and the
+needs under each result in green (eased) or red (grew); Places' room list
+is shorter; Words wraps narrower and the colony's names are one scrolling
+column.
+
+#### The Web button opens Zeetures's page; Creature's View and Halo can have keys
+
+[`ceb467bb`](https://github.com/DotairZee/zeetures/commit/ceb467bb8bb8d2dba518a41af1fdcc4e194a0a9d)
+
+The toolbar's Web button goes to the Zeetures GitHub page (openC2e's site
+stays in the Help menu). File &gt; Preferences &gt; Keys gains Creature's View
+and the halo, unassigned until the player picks keys, as the kits.
+
+#### Pheromones spelled right
+
+[`286953f0`](https://github.com/DotairZee/zeetures/commit/286953f017d7df75dd47b7bf019d0bd70cfcce4a)
+
+Creatures 2's own chemical list spells its smells "Pheramone"; the kits
+now show "Pheromone", and the Help text says the same. The game's file is
+left as it is.
+
+#### The fishing rod stays fixed
+
+[`731560be`](https://github.com/DotairZee/zeetures/commit/731560bebdd5426f2d70a48f3d0a61016d9ca4c5)
+
+The owner asked that the fishing rod (and its line) not be movable with
+"Make all stationary objects movable"; it is taken off the list.
+
+#### Preferences: make all stationary objects movable
+
+[`f42a515f`](https://github.com/DotairZee/zeetures/commit/f42a515fa75204e66aca82b26b14c7d38ba146c9)
+
+A new World preference, off by default and kept with each world, lets
+the hand pick up and put down the world's fixed objects: machines and
+dispensers, the computers, the incubators, the clock and calendar, the
+launchers, the ant nest, the doghouse, the objects beneath the swamp,
+and add-ons' own fixed objects. They become mouseable only (C2 attribute
+2), never carryable, so creatures still cannot take them. Vehicles,
+lifts, callers, teleporters, doors, plants, the lab machinery and
+scenery stay put (the owner's choices for the doubtful ones).
+
+The hand holds such an object where it was grabbed, and a machine made
+of separate objects moves as one (the projector's picture, the medicine
+maker's tap and button, the fishing rod's line, the doghouse's post).
+Moved objects never drop into a vehicle. Every move is recorded in the
+world save and put back after the Additions run, so objects remade at
+each load, and the computers (not saved as world objects), stay where
+the hand left them. Unticked, they stay put but cannot be picked up.
+
+With the setting on, a right click picks a teaching computer up instead
+of opening its word list. The cave fungus's mushroom patches are no
+longer hand-movable on their own; they move with this setting.
+
+#### The kitchen beneath the swamp is a room of its own
+
+[`fd1bf3aa`](https://github.com/DotairZee/zeetures/commit/fd1bf3aa1aa2009ea2fd646004753d9cfaad20d1)
+
+Cut from the long ground-floor walkway at the garden wall, it is now
+indoors, lamp-lit through the night and warm by its stove, while the
+garden beyond stays open to the sky. Added as room 1901, so no other
+room's number moves.
+
+#### Light, warmth and soil beneath the swamp
+
+[`dfc46cfd`](https://github.com/DotairZee/zeetures/commit/dfc46cfd1f8eeed2777a647496768e5a221c0635)
+
+Each room now has its own temperature, light, lamps, open sky, heat
+source, air pressure and nutrients ("eco" lines in the rooms file), set
+region by region after the world's rooms of the same kind. Night now
+falls in the open places there, and lamp-lit rooms keep their light.
+
+#### Rooms with many doorways no longer swing in heat or smell
+
+[`a3950487`](https://github.com/DotairZee/zeetures/commit/a3950487059abb595bf91e7cdaf4e36c332907fd)
+
+Heat, radiation, air pressure, food smell and the scents spread through
+doorways at a fixed share of each difference per step. A room with many
+open doorways passed more than its whole difference in one step, so it
+overshot and swung: one room with 15 open doorways flipped between 0 and
+226 every few seconds while its neighbors stayed near 105.
+
+Room::spreadLimit now caps what a room's doorways pass together in one
+step (less where a heat source also pulls). The same share applies both
+ways, so nothing is made or lost. Rooms whose doorways pass less than the
+cap are unchanged.
+
+#### Eggs in the tube show behind its glass
+
+[`1697db2a`](https://github.com/DotairZee/zeetures/commit/1697db2a4d602640b9fe52ceda0741aa088a2de1)
+
+The tube walk's glass and rock face sit in front of eggs; lifts riding
+through it move up to match.
+
+#### Lost mushroom patches return; the hand can move every patch
+
+[`cdb59288`](https://github.com/DotairZee/zeetures/commit/cdb5928891a67dc5de8f12fd2884fe8ddc427402)
+
+A world that lost the cave fungus patches made from its mushrooms gets
+them back once, where they first grew. Every patch can be moved by the
+hand, but creatures still cannot carry them off.
+
+#### Sounds and small fixes beneath the swamp
+
+[`0644ea22`](https://github.com/DotairZee/zeetures/commit/0644ea2284172244cfe3ea06a41f344fbfebfcd6)
+
+Missing sounds are looked for in one more folder, and a few objects get
+their sounds, arrows, and pictures put right.
+
+#### Night sky and rock fixes beneath the swamp
+
+[`289156a7`](https://github.com/DotairZee/zeetures/commit/289156a7d45e23167b226ee7957c7bf30d3b4b7d)
+
+No stepped bands at the edge of the night filter, lit places keep their
+light at night, and the rock edge no longer blurs or cuts into nearby
+scenery.
+
+#### Lift sounds start, loop, and fade on arrival
+
+[`d01b74de`](https://github.com/DotairZee/zeetures/commit/d01b74de067192e23f01a250d8c3085afc2a5f41)
+
+The lift sound now plays its start once, loops its middle while the lift
+moves, and fades out when it stops, instead of running its whole length.
+
+## Version 0.65.4
+
+The mushroom patch by the incubator can be picked up and moved by the hand, and only by the hand: creatures still eat from it but can't carry it off.
+
+### 5 December 2026
+
+#### Version 0.65.4
+
+[`9c3a2a21`](https://github.com/DotairZee/zeetures/commit/9c3a2a21a25e6357670348ffb2c65a250e5d1cc4)
+
+#### The hand can move the incubator's mushroom patch
+
+[`0553dbec`](https://github.com/DotairZee/zeetures/commit/0553dbec86dbbbdd1e3ef18b9460db2db40f607b)
+
+The mushroom patch on the incubator cave's floor can now be picked up and
+set down by the hand. Creatures still can't carry it off, and they still
+eat from it as before. Patches elsewhere in the world stay rooted.
+
+## Version 0.65.3
+
+Lifts are quick now: they speed up as they leave and slow gently into each stop. Cheese no longer piles up by the incubator with every load, the medicine cabinet stands behind the other objects, and what lies beneath the swamp answers the hand.
+
+### 5 December 2026
+
+#### Version 0.65.3
+
+[`82cf5468`](https://github.com/DotairZee/zeetures/commit/82cf5468b0a32fe166affb34f07900ff404b6ed7)
+
+#### Buttons beneath the swamp
+
+[`c6150459`](https://github.com/DotairZee/zeetures/commit/c61504594e39bb17155e3be47d8b9bbbdac4c23f)
+
+What lies beneath answers the hand again: its buttons and arrows can be
+pressed, as they were meant to be. The way down can no longer go missing
+when the game starts, and the sky down there takes the night evenly, with
+no pale band left under the volcano's glow.
+
+#### No more cheese piling up by the incubator
+
+[`4fce21b0`](https://github.com/DotairZee/zeetures/commit/4fce21b0effbb822fbb03323d3241241d3b4e655)
+
+The Cheese COB was built into every world, and all it does is drop one
+wedge by the incubator. Built-in objects have been saved with the world
+since objects started staying put between loads, so every load left
+another wedge there. Cheese is no longer built in (the cheese machine in
+the arcade still makes it), and a world addition clears loose wedges from
+the incubator cave's floor.
+
+Built-in COBs whose install script only adds objects (the Aubergine
+Plant's four plants) now make them the way world additions do: new at
+each load and not saved, so those don't pile up either. Ones that remove
+their old objects first, like the toy car, work as before.
+
+Also a developer aid: OPENC2E_TEST_CLICK's agent target takes an offset
+(agent:F:G:S@DX:DY) to click a button on a moving vehicle.
+
+#### Medicine cabinet stands behind other objects
+
+[`cdae7b3f`](https://github.com/DotairZee/zeetures/commit/cdae7b3f679aaf857a4b9fe0e10a7200608d5382)
+
+The cabinet by the incubator moves back to plane 1, behind food, plants
+and toys; the bottles it drops still land in front of it.
+
+#### Lifts speed up and brake smoothly
+
+[`be4eb418`](https://github.com/DotairZee/zeetures/commit/be4eb418c8e96f885379f45cd4ccd212beb6944a)
+
+Creatures 2's lifts now pick up speed as they leave a stop, up to 24 px a
+tick, and slow down evenly into the next one, so a trip that took most of
+a minute takes a couple of seconds.
+
+## Version 0.65.2
+
+The last of what lies beneath the swamp is in place: still water where there was none, and birdsong for those who listen.
+
+### 5 December 2026
+
+#### Version 0.65.2
+
+[`c04c6f20`](https://github.com/DotairZee/zeetures/commit/c04c6f20d161095da08bd704fdf4b7c657c76fab)
+
+#### Birdsong beneath the swamp
+
+[`64da9a29`](https://github.com/DotairZee/zeetures/commit/64da9a293fdea71ed565fb238635ba2d1c6ba37c)
+
+The pool under the waterfall below is water now, deep enough to hold
+what the hand puts in it (a creature put there is lifted out, as from any
+sealed pocket), and the garden and the jungle down there have their
+birds, frogs and insects again, in Creatures 2's own sounds.
+
+## Version 0.65.1
+
+The hand puts anything down anywhere: it no longer refuses to let go in the lift shafts, over rock, or anywhere else, and what it lets go of is set down where it fits. And what lies beneath the swamp is a little kinder: nothing that wanders off the edge down there is left stranded.
+
+### 5 December 2026
+
+#### The hand puts anything down anywhere
+
+[`c9625ee2`](https://github.com/DotairZee/zeetures/commit/c9625ee2707fc43965d53aedf6180d82fb4119f3)
+
+The hand no longer refuses to let go (the red sign and the bleep): not in
+rooms that allowed nothing to be put down, such as the lift shafts, not
+over rock, and not where the object's top left corner was outside the
+rooms. Where it is let go, it is settled where it fits: on the floor if
+it was below it, at the nearest place around if it did not fit, and in
+the nearest room if it was far from any.
+
+Test aid: OPENC2E_TEST_CLICK's ",agent:F:G:S" aims a click at the middle
+of the first such object.
+
+#### Version 0.65.1
+
+[`013edca3`](https://github.com/DotairZee/zeetures/commit/013edca33478a6e0d7faf231db252ada2b675032)
+
+#### Footing beneath the swamp
+
+[`3c014ab9`](https://github.com/DotairZee/zeetures/commit/3c014ab91f9e5869fa642b676ec11293786158be)
+
+The hand can set things down below, as anywhere else (above the floor;
+never in a lift shaft), and the long raft's channel has a solid edge, so
+nothing that steps off the walkway is stranded in it.
+
+Test aid: OPENC2E_TEST_CLICK takes several clicks, each optionally a right
+click or aimed at the first creature.
+
+## Version 0.65.0
+
+Three new plants grow in places of their own and reseed themselves there: the Terrarium Bell-Gourd in the biodomes, the Stone-Speckled Plum by the grey rock with the stone head, and the Pearl-Drop Sea-Willow in the willow garden in the glass sphere. Each keeps a fruit hanging on either side, and its fallen fruit can root a new plant nearby. Seeds and flowering plants that used to give a creature nothing now feed it: the trumpet flower's, cactus's and spiky plant's seeds, and the trumpet flowers, spiky plants and teal pod plants themselves, which wither once eaten. New World now offers a single fresh world instead of two identical ones. And more stirs beneath the swamp, for those who have already found it.
+
+### 5 December 2026
+
+#### Version 0.65.0
+
+[`86cc83cd`](https://github.com/DotairZee/zeetures/commit/86cc83cdcb365c249504b57aa87d3ec6e1559e8d)
+
+#### More stirs beneath the swamp
+
+[`ab4170da`](https://github.com/DotairZee/zeetures/commit/ab4170da5d9f6d1edbb40789a823d0c956968a4a)
+
+Only norns can wake it, the day's light reaches below the map, and what
+lies beneath is filled out: lifts, food, plants, critters, toys,
+instruments, machines and vehicles.
+
+#### Food in the world's bare seeds and flowering plants
+
+[`73074a66`](https://github.com/DotairZee/zeetures/commit/73074a66f079536e1a5b65eaa6e4d8b2c8c20c9f)
+
+Some seeds and plants gave a creature nothing when eaten
+(additions/seed-and-plant-food.cos):
+
+- Seeds, eaten whole: the trumpet flower's (2 21 4, and 2 21 5 from its
+  launcher), the cactus's (2 21 6), and the spiky flowering plant's
+  (2 21 8): starch 40, fat 30, protein 10, hunger decrease 30.
+- Grown plants, one bite, then the plant withers through its own
+  withering pictures: trumpet flower (2 24 3) glucose 40, starch 20,
+  hunger decrease 30; spiky flowering plant (2 24 4) starch 30, protein
+  20, hunger decrease 30, pain 10; teal pod plant (2 24 2) starch 30,
+  protein 20, hunger decrease 30.
+- Unchanged: puffball spores (2 21 7), pear plants (2 24 1), and the
+  harmful plants (2 15).
+- Trumpet flowers were made with BHVR touch 1, which keeps creatures from
+  eating them: their two makers are patched to touch 65
+  (script-patches.txt), and the world's own trumpet, spiky and pod plants
+  are set at load.
+- Help: a line on flowers and their seeds under Plants of the old world.
+
+Tested on ZH-FAM (HandTest copies, fast): norns moved into the biodome
+ate 18 trumpet flowers in 8000 ticks, each withering through poses 15-21;
+with test seeds and plants beside them they ate trumpet, cactus and spiky
+seeds, a spiky plant and pod plants within 6000 ticks.
+
+#### Three self-seeding food plants for the biodomes, the grey rock, and the sphere garden
+
+[`0f9a94be`](https://github.com/DotairZee/zeetures/commit/0f9a94be4555dc2a91286026a98ddb192d9a5608)
+
+- Terrarium Bell-Gourd (2 4 151 / fruit 2 25 151) in the biodomes,
+  Stone-Speckled Plum (2 4 152 / 2 25 152) by the grey rock with the stone
+  head, and Pearl-Drop Sea-Willow (2 4 153 / 2 25 153) in the willow garden
+  in the glass sphere (additions/area-plants.cos). Original art drawn by
+  our own scripts (art/area_plants/, sprites.py writes the six sprites).
+- Each plant grows, keeps a fruit hanging on each side and regrows it,
+  withers after six fruits. Fruit feeds as a tomato does while ripe
+  (poses 0-1), ripens, rots, and may root a new plant where it lies.
+- Rooting only inside the plant's own visible patch, at least 30 px from
+  another of its kind, and at most three within 400 px; distances are
+  taken across the map's wrap. Fruit that rolls out of its patch rots away.
+- The last plant of its kind in a place leaves a seedling as it withers;
+  a place with none gets two plants at load. Saved with the world (OV99).
+- Help: "Plants of their own places".
+
+Tested on ZH-FAM: three 36000-tick fast runs (4 gourds, 3 plums, 3 willows
+at the end, all spaced and in place), a save and reload (no extra
+plants), and norns moved to the gourds ate ten fruits in 6000 ticks.
+
+#### New World offers one fresh "World" instead of Eden and World
+
+[`ce9cdcba`](https://github.com/DotairZee/zeetures/commit/ce9cdcba74c680c3bbd90eaca1a3171a56de31fa)
+
+The game's World.sfc is a byte-for-byte copy of Eden.sfc unless the
+original game saved over it, so New World listed the same fresh world
+twice. Eden.sfc is now shown as "World (a fresh Albia)", and World.sfc is
+listed only when it differs from Eden.sfc, as a world played in Creatures 2.
+Developer aid: OPENC2E_TEST_LIST_TEMPLATES prints the choices.
+
+## Version 0.64.0
+
+Something stirs beneath the swamp, for the curious to find. Saying "yes" to a creature makes it giggle and "no" makes it yelp, as praise and blame, and a newborn bonds with the hand that first talks to it; babies wait until they know a verb before saying "me." Creatures keep watching what they are busy with, and a tickle or slap no longer turns them round to the hand. You can pick up and drop objects and creatures while the game is paused, and objects without a category are named when you point at them. The Observation Kit has an Ailment column showing starvation, dehydration and drowning, and immunity to an illness lasts longer each time it is beaten. The world's fruit bushes are back wherever they were missing, including the three in the volcano, and they no longer spread; toadstools no longer pile up endless caps; pear plants no longer grow under water; the doghouse stands clear of its bush; and in the stone arcade below the incubator the cheese machine and punching bag have swapped places, with the memorial stone under the triangle. Reloading no longer ages creatures, the Graveyard Kit can filter by kind and open a dead creature's family, custom mixtures hold 255 cc in all, clicks go to what is drawn under the pointer, and kit windows show curly quotes, dashes and the ellipsis. Thanks to Caitlin Koi for the reports.
+
+### 5 December 2026
+
+#### Version 0.64.0
+
+[`4bdb4a24`](https://github.com/DotairZee/zeetures/commit/4bdb4a24692f2142c70d0b048311282a8dda10ba)
+
+#### The swamp bush's replant step plants it at its new spot
+
+[`27d74768`](https://github.com/DotairZee/zeetures/commit/27d74768e2dae8e6c337a7e5551c2df9a27ddae8)
+
+food.cos replanted the left-bank swamp bush at x 4162 whenever none stood
+there, and fruit-bush.cos then moved it to x 4388, so each load added
+another bush. The step now counts a bush at either spot and plants at
+4388.
+
+#### Merge the swamp work into creature-mind
+
+[`bde23ef7`](https://github.com/DotairZee/zeetures/commit/bde23ef759314bd94a1717c852e36d03d592a4d8)
+
+#### Something stirs beneath the swamp
+
+[`7b4ba414`](https://github.com/DotairZee/zeetures/commit/7b4ba414bfc16e130ca217b8b82460466495f0e9)
+
+For the curious.
+
+Also: developer aids for tests (OPENC2E_RECORD_PER_TICK,
+OPENC2E_TEST_SAVE_WHEN_FILE, and a fuller agent dump), and the fruit bush
+beside the swamp's lift now stands to the lift's right.
+
+### 4 December 2026
+
+#### Pick up and drop while paused; hover names for uncategorized objects
+
+[`4a44a880`](https://github.com/DotairZee/zeetures/commit/4a44a8800867b4f631e20e351f0ae89a69d96c04)
+
+- With the world paused, the hand still picks up and drops creatures and
+  movable objects, at once.
+- The pointer's hover text finds the topmost visible object under it when
+  the object hit has no category (fish showed no "critter" text).
+
+#### Ailment column with starvation, dehydration and drowning; immunity lasts longer each time
+
+[`eb1e56e6`](https://github.com/DotairZee/zeetures/commit/eb1e56e6e4df9c9c79a501932c4c528ee3a52ae0)
+
+- The Observation Kit's Illness column is now Ailment: it also shows
+  drowning (suffocation at 20%), starvation and dehydration (hunger or
+  thirst at 100%), ahead of any illness.
+- Each recovery from the same germ after the first keeps the creature
+  immune half an hour longer (up to three hours); saved with the world.
+- Help: the Ailment column, the longer immunity, and that fruit bushes no
+  longer spread.
+
+#### Yes giggles, no yelps; babies imprint on the hand; "me" waits for verbs
+
+[`a7186833`](https://github.com/DotairZee/zeetures/commit/a7186833d7a33e3762cc24f856495887a41a8e4b)
+
+- A creature praised with "yes" giggles (grendels and ettins laugh their
+  own laugh); one blamed with "no" yelps.
+- A baby that has half learned the word for the hand imprints on it: it
+  heeds the hand's commands and calls 1.75 times as much for life. Saved
+  with the creature; shown on the Mind Kit's Words page.
+- Every creature knows "me" from birth, but says it only once it can say
+  a verb.
+
+#### World fixes: bushes restored and no longer spread; death caps capped; arcade swap
+
+[`9520b867`](https://github.com/DotairZee/zeetures/commit/9520b867cfe5b9e8d941904d9bc23d13438c3cd3)
+
+- Every world now gets our standard fruit bushes at their final spots
+  (planted when none stands within 30 px). The first set was planted only
+  in a world with no bushes, and since the kelp clump is planted first,
+  worlds made after 2026-11-26 never had the volcano, deck, boardwalk,
+  machine-cave or dock-cave bushes.
+- Rotten fruit no longer sprouts seedling bushes.
+- Death caps (2 15 6) drop a cap only while fewer than three lie nearby;
+  existing heaps are cleared to three per toadstool.
+- Pear seeds (2 21 1) no longer take root in water rooms; pear plants
+  already under water are removed.
+- Mushroom patches (2 25 16) no longer give alcohol when pushed.
+- The east caves' doghouse moves 70 px right, clear of the bush.
+- The cheese machine and punching bag in the arcade under the incubator
+  change places; the memorial stone moves under the triangle.
+
+#### Kits that size themselves keep their right edge when hanging off the left
+
+[`3159bd0d`](https://github.com/DotairZee/zeetures/commit/3159bd0d6da53e810fefa42ea19b5b2cfb55c2de)
+
+A kit dragged mostly past the game window's left edge kept its left edge
+when it narrowed, and ImGui then left only a 19-pixel sliver of it in view,
+so it looked as if it had closed. The Mind Kit's Words page did this the
+moment a baby that knew no words first heard a name for the hand: the long
+"None yet" line gave way to a short list (689 to 363 pixels wide). Before
+Begin, ImGuiUtils::KeepRightEdge puts such a window back so its right edge,
+the part in view, stays where it was. Used for the auto-sizing C2 kits, the
+Hatchery and the Agent Injector; not while the player drags the window, and
+not for kits in windows of their own.
+
+Developer aids used to find it: OPENC2E_WATCH_KIT_WINDOWS prints the kit
+windows' window-system events and each kit's state when it changes (open,
+minimised, where, in which window), and the director's "kitpos ID X Y" cue
+moves a kit.
+
+#### Creatures keep watching: babies stay on what they're busy with, a look holds
+
+[`3be7db0a`](https://github.com/DotairZee/zeetures/commit/3be7db0ab18ae7aad1d1c8ad70307f136c663e59)
+
+From a playtester's teaching video (owner's choices, 2026-12-04):
+
+- A baby spoken to while busy with a thing near it (its attention on an
+  object within 150 px) keeps watching that thing instead of turning to
+  the hand ("IMMEDIATELY looks at me instead" while she taught "food"
+  to a baby looking at food). With its eyes on nothing in particular it
+  still turns to the hand.
+- "look", or the word for a thing the creature is already watching,
+  holds its eyes there about 12 s (HomeostatMind lookTicks, 30 mind
+  ticks; the engine's window 130 ticks) instead of 3, at full pull
+  until the last quarter ("just stay focused so I can use ctrl+S"). A
+  need of 0.6 or more (pain, fear, injury, hunger, thirst, suffocation,
+  cold, heat, sleepiness) cuts it back to the usual 3 s.
+- What the hand points at is first the thing drawn under the pointer's
+  tip (topmost), then as before the smallest box near it: in a crowded
+  nursery the hand had meant one thing and got another.
+- Watch aids: "\* HELD" (OPENC2E_WATCH_SPEECH), and OPENC2E_WATCH_OBEY's
+  LOOKS line gives the hold and the needs, and a new LOOKED line its
+  length. HandTest check C (handtest-hold.txt): unhurried creatures
+  held about 30 mind ticks, hungry ones 8; the baby Wren, busy with a
+  toy, kept watching it when spoken to.
+- The help's looking bullets say all this.
+
+#### Clicks hit what is drawn under the pointer before an object's box
+
+[`a4dc221b`](https://github.com/DotairZee/zeetures/commit/a4dc221bb822a06d3e1d986c1cdcb72b23836d57)
+
+A playtester could not touch a norn behind an object's clear pixels
+("This has happened with the water fountains before too"). C1/C2
+objects were hit by their whole box, so a box in front won even where
+nothing of it was drawn.
+
+- World::partAt now looks first for what is drawn under the pointer
+  (creatures already were, by their pictures); only where nothing is
+  drawn does the box count, as before, so small objects stay easy to
+  click and picking things up is unchanged.
+- Developer aid: OPENC2E_CLICK_BOXES=1 (World::clickByBoxes) hits by
+  boxes alone, and OPENC2E_TEST_HITGRID now capitalizes the cells whose
+  hit differs from the box-only one and counts them. In HandTest's
+  incubator area, 44 click cells changed, all where a small object's
+  clear corners had hidden a larger thing drawn behind; pickups: none.
+
+#### Custom mixtures hold 255 cc in all
+
+[`c5081176`](https://github.com/DotairZee/zeetures/commit/c5081176b415b8bab78ca33c93a903ded709bdf2)
+
+A playtester found Custom mixtures overpowered: any number of chemicals
+at up to 255 cc each. The owner chose a shared total, at the cap one
+chemical always had, with a Preferences tick to lift it.
+
+- The Syringe's Custom editor shares 255 cc between its chemicals: each
+  slider reaches only what the others leave, "Add a chemical" is off
+  when the syringe is full, and a "N of 255 cc" count shows how full it
+  is. The syringe's fill follows the total.
+- Saved mixtures that hold more are scaled down in proportion when
+  shown, changed or injected (each chemical keeps at least 1 cc), and
+  kept as made, so lifting the cap gives them back whole.
+- File &gt; Preferences &gt; Creatures &gt; Science Kit: "A custom mixture holds
+  255 cc in all" (on unless unticked; this computer's, "mixture-cap").
+- The game's own mixtures are unchanged. The help describes the cap.
+
+#### Graveyard Kit: filter by kind, and open a dead creature's family
+
+[`7a434e8a`](https://github.com/DotairZee/zeetures/commit/7a434e8aba3345013766f7a20f156454c9b3732d)
+
+A playtester asked for a button that opens the Owner's Kit Family tab
+for the deceased, and for Norns/Grendels/Ettins check boxes to choose
+who the kit shows.
+
+- Check boxes above the stone list filter the dead by genus. The choice
+  is kept on this computer ("graveyard-shows").
+- A Family button on the stone opens the Owner's Kit at the Family page
+  for that moniker (OpenFamilyOf). The page shows the dead creature's
+  tree under a "The family of ... (died ...)" line, with buttons back to
+  its gravestone and to the selected creature's family. Selecting
+  another creature or leaving the page returns to the living.
+- The help's Graveyard Kit section describes both.
+
+#### A tickle or slap no longer turns a creature to look at the hand
+
+[`4a533146`](https://github.com/DotairZee/zeetures/commit/4a533146c91d2208be081233038b2be08f283911)
+
+A playtester: a touch is praise or blame for what the creature is
+doing, and turning it round to the hand got in the way (and gave no
+good way to get its attention, since a touch also rewards or punishes).
+Pats and slaps still reward and punish as before; only the call to the
+hand is gone. A strange word said just after a touch is no longer taken
+as a name for the hand, and a known name said then is simply understood.
+Help: "They look when told to" says so.
+
+#### Saves keep each creature's half-life clock, so reloading no longer ages it
+
+[`8516bdb9`](https://github.com/DotairZee/zeetures/commit/8516bdb9f8740e50421fa5f50b2d0e33d015a167)
+
+Chemicals fade in steps on the creature's biochemistry clock
+(biochemticks): a slow one only when the clock is a multiple of its
+period. The clock was not saved, so it restarted at 0 on every load, and
+on the first tick after a load every slowly fading chemical took a step
+at once. That includes the Life chemical (76), whose fall moves a
+creature from stage to stage: each load aged every creature by one step,
+and a baby near its threshold became a child as the world loaded
+(found building a test world: a hatchling saved at 241, threshold 235,
+fell to 234 on the first tick after loading and grew up; three reloads
+in a row now leave it a baby).
+
+The clock and the Life chemical's owed fraction (lifeDecayDue) are saved
+("biochem"); older saves start the clock from the creature's ticks
+(every other tick in C2, every fifth in C1), near enough that a step
+rarely falls due at once. Changing a life stage downward keeps them too.
+
+#### Test aids for talking to creatures
+
+[`c7599242`](https://github.com/DotairZee/zeetures/commit/c75992422a19e67c897e03019aad15083d326107)
+
+Director: "hand WHO DX DY" puts the hand's pointer by a creature (a
+moniker or a living creature's name) without a click, and "rename
+MONIKER NAME" names one; "wordsall" prints names too.
+OPENC2E_WATCH_SPEECH: a creature near the hand that did not hear says
+why (asleep, unconscious, deaf to the hand, out of earshot).
+
+Used by the HandTest world's checks (kept with the project's tools).
+
+#### Kit windows show curly quotes, dashes and the ellipsis
+
+[`b2888abc`](https://github.com/DotairZee/zeetures/commit/b2888abcbbedf3d68918eeb8397ddb13fbaaa595)
+
+The Graveyard Kit wraps an epitaph in curly quotes, which the kits'
+font lacks, so each showed as "?". The punctuation block (U+2010-2027,
+2030-203A) is now added from the world's pixel font at startup, as the
+other alphabets are, so these show in every kit window, typed ones
+included. The epitaph also goes through UiShown, for any alphabet.
+
+## Version 0.63.4
+
+Talking to creatures no longer turns them all round to look at the hand. A creature looks at the hand when you say its name, or, once it knows the words, "look" with nothing near the hand or "look hand"; otherwise it keeps looking at what it was looking at, so teaching it the name of a thing is easier and it no longer takes new words to mean the hand. Babies still turn to the hand when spoken to, unless the hand is holding or pointing at something. "Hello there" no longer teaches the toy under the hand that it is called "there."
+
+### 4 December 2026
+
+#### Version 0.63.4
+
+[`b83b5a28`](https://github.com/DotairZee/zeetures/commit/b83b5a28ba230eca563aec82397bf9936fe11325)
+
+#### Speech turns a creature to the hand only when told to look at it
+
+[`67e1d81d`](https://github.com/DotairZee/zeetures/commit/67e1d81d0e879ebcc8bcd086138e32c9d1660193)
+
+A playtester found norns still looked at the hand at nearly every word,
+so teaching a new word was tedious and they took words for the hand.
+Now the hand is a thing like any other:
+
+- Spoken to, a creature turns to the hand only on "look" with nothing
+  near the hand, "look hand" (or "hand") once it knows the word, or its
+  name. A baby still turns to the hand when spoken to, unless the hand is
+  holding or pointing at something. Touches still turn it round.
+- Other talk leaves its eyes where they were; a known noun still sends it
+  looking for that kind, and "look" at what the hand shows still works.
+- A deliberate "look"/"look hand" clears beforeHand, so words then are
+  about the hand; name calls, touches and a baby's turn keep it.
+- From childhood, a word heard with nothing looked at or shown is no
+  longer grounded to the hand; a strange word is a name for the hand only
+  while it looks at the hand.
+- "there" and "here" are filler ("hello there" named a toy "there").
+- OPENC2E_WATCH_SPEECH prints whom each line turned and to what.
+- Help: "They look when told to", how words are learned, the hand.
+
+## Version 0.63.3
+
+The tip of the day's text runs the full width of its window, so there is no empty space above the Previous and Next buttons.
+
+### 3 December 2026
+
+#### Version 0.63.3
+
+[`4c958b71`](https://github.com/DotairZee/zeetures/commit/4c958b71fd940414b0fdb2b36f06acfb9b5fd576)
+
+#### Tip of the Day: the tip's text runs to the window's right edge
+
+[`a1248209`](https://github.com/DotairZee/zeetures/commit/a12482094175ff170c96fcb58630dff061b622bf)
+
+The text wrapped 430 px from its left edge, short of the window's right
+edge where the Next button ends, leaving empty space above Previous and
+Next (owner, 2026-12-04, a screenshot). It now wraps at the window's
+right edge, level with the right of Next. Checked on ZH-FAM: tip 6 takes
+two lines instead of three, and a long tip fills the width.
+
+## Version 0.63.2
+
+Rain no longer falls in a thin strip past the east end of the long rope bridge, down the rock face and into the pool: a narrow gap between two parts of the map let it through. The snow haze in the valley under the bridge now fades softly where the open air ends, into the rock face on the east and the cave mouth on the west, along a wavy edge instead of stopping in a straight line.
+
+### 3 December 2026
+
+#### Version 0.63.2
+
+[`e7f25265`](https://github.com/DotairZee/zeetures/commit/e7f25265f8c50110412e0a851996bd60c8a8d1c2)
+
+#### Snow haze: the valley under the bridge ends softly at the rock, east and west
+
+[`2823bae3`](https://github.com/DotairZee/zeetures/commit/2823bae367318aa07f7391520b42be9d1b7d90d2)
+
+The owner found the snow haze ending too abruptly on the east side of the
+valley under the long rope bridge (2026-12-03). It did fade over the 400 px
+before the owner's line, but the haze is a dither of at most 5 dots in 16,
+so the fade had five steps and the last (one dot in 16) still read as haze,
+ending in a straight vertical line about x 3830.
+
+Of four options photographed (previews/snow-haze-east), the owner chose
+"follow the rock, soft": full haze up to the line (x 3901 under the bridge
+to 3834 at the valley floor), then a fade over 90 px into the rock face,
+along a wavy edge rather than a ruler line.
+
+The west side had the same line, at x 2225 by the potion cave's mouth: the
+valley's haze began at the big waterfall (x 2650) and only spread sideways
+over the scaffold and pool. The valley now begins at the cave's mouth (x
+2240), and the haze fades the same way, over 90 px into the cave along a
+wavy line (x 2235 under the bridge to 2275 at the floor).
+
+Checked on ZH-FAM in snow, photographed at both ends. Unit tests: 79 passed.
+
+#### Weather: rain no longer falls through narrow gaps between rooms
+
+[`d38ace27`](https://github.com/DotairZee/zeetures/commit/d38ace275056d57cc4e6b264b8a47b2ea2734b41)
+
+The owner's video (2026-12-02) showed rain falling in a narrow strip
+past the east end of the long rope bridge, down the rock face and into
+the pool below. The bridge's room ends at x 3768; for the next few
+columns the first surface the rain met was the pool, at y 1544.
+
+After the first surface of each column is chosen, a new sweep closes
+narrow wells: a run under 16 px wide that drops more than 60 px below the
+surface on both sides takes the surface beside it (a line across). Each
+one closed is logged. Eden has two: x 3769-3776 (the strip in the video)
+and x 7588-7589 (a 2 px crack between two rocks in the volcano's crater,
+whose rain the crater's traced outline decides anyway).
+
+Unit tests: 79 passed.
+
+## Version 0.63.1
+
+Every lift is drawn behind the creatures walking past it. Three bamboo lifts were drawn in front: the one beside the temple, the one by the huts, and the one east of the big hut. Each now stays in front only at the one stop that needs it, the waterfall tunnel or the glass tube's walkway. The big hut on the tube's walkway is drawn behind creatures too, so those walking past it are no longer hidden in its bamboo.
+
+### 3 December 2026
+
+#### Version 0.63.1
+
+[`ab4bf8bf`](https://github.com/DotairZee/zeetures/commit/ab4bf8bf9cb53c975e7966b0d80101541fa9da4d)
+
+#### Tube scene: the big hut on the walkway behind creatures
+
+[`c31cc4a6`](https://github.com/DotairZee/zeetures/commit/c31cc4a61178259de4ee41784a2edd8c5d84e254)
+
+The big hut on the glass tube's walkway (x 5330-5625, standing on the
+walkway at y 1858) was part of the owner's front marking, so ztwf (plane
+1800) drew it over the creatures walking past it (owner, 2026-12-03, a
+marked screenshot: "this hut sprite should be behind creatures").
+
+Its pixels (the front marking inside HUT_BOX) now go to ztwb, behind
+creatures, and the glass layer is not drawn over them. art/tube_walk.py,
+the recipe's original, does the same.
+
+Checked on ZH-FAM with lineups: creatures on the walkway at the hut were
+hidden behind its bamboo and now stand in front of it; creatures in the
+tube to the west, by the scaffold crane, look exactly as before (the
+crane still in front, the glass still over them).
+
+#### Lifts: every lift behind creatures, except at the stops that need otherwise
+
+[`fa726c7c`](https://github.com/DotairZee/zeetures/commit/fa726c7c76204ffc7ea47f7101c907ad425b2c0d)
+
+The owner asked for every elevator to be drawn behind creatures
+(2026-12-03). A survey of a Home copy found all of the game's lifts and
+pods at planes 0-100 (behind) except three bamboo cages (3 2 2) that
+earlier fixes drew in front, each for a reason that holds at one stop
+only:
+- the temple's cage: in front at the waterfall tunnel's stop (2026-11-13);
+- the cage by the huts (x 5116) and the one east of the big hut (x 5705):
+  at 1810, over the glass tube, whose glass hid the cage's top at the tube
+  walkway's stop (2026-11-10, 2026-11-26).
+Elsewhere creatures walk past in front of them.
+
+lift-planes.cos: a hidden watcher (2 1 169, the temple cage's watcher
+from waterfall-path.cos, now for all three) sets each one's plane every 4
+ticks by where it is: 1400, behind creatures, except at those stops
+(the temple cage's foot below y 700: 1600; the other two with the foot
+above 1950: 1810). It reads the plane back (PLNE) and sets it only when
+it changes. The one-off PLNE lines in treelift.cos, tube-walk.cos and
+waterfall-path.cos are gone, their notes kept.
+
+Checked on ZH-FAM: as the world has them, all three at 1400; moved to the
+tube walkway and the tunnel stop, 1810, 1810 and 1600; the other seven
+bamboo lifts unchanged at 0. The zip line (3 2 150) and the west
+airlock's invisible car (3 2 151) are not lifts and are left as they are.
+
+#### Tip of the Day: include &lt;algorithm&gt; for std::clamp
+
+[`a4acbcbc`](https://github.com/DotairZee/zeetures/commit/a4acbcbcbef729b589e76f4132329409addfd8f1)
+
+The 0.63.0 build failed on GitHub's Linux runners ("'clamp' is not a member
+of 'std'", TipOfTheDay.cpp:213); the compiler on the build machine here
+reached &lt;algorithm&gt; through another header. Nothing was published.
+
+## Version 0.63.0
+
+A tip of the day: a few seconds after a world opens, a short tip about something to try, a feature you may not have found, or a secret of the original game. Show me opens the kit page it is about, Tell me more opens its help, and Previous and Next go through all 72. Tips you have seen wait until you have seen the rest, and tips about new features come first after an update. Untick Show a tip when Zeetures starts, in the tip or in File > Preferences > Display, to stop them; Help > Tip of the Day shows one whenever you like.
+
+### 3 December 2026
+
+#### Version 0.63.0
+
+[`28bca5ae`](https://github.com/DotairZee/zeetures/commit/28bca5ae7a7c36aa9714aa2e529d0416441759eb)
+
+#### Tip of the Day: a tip a few seconds after a world opens
+
+[`b090a3a5`](https://github.com/DotairZee/zeetures/commit/b090a3a58b338484ccfe6cdc1d52cf0c55bf4a93)
+
+The owner asked for a popup at launch with tips on game features, which
+can be turned off in the popup and in Preferences (2026-12-03), and chose
+the mockup centred near the top, with Previous and Next. The original
+game's secrets are in too, as far as the help already tells them.
+
+- data/help/tips.txt (built in): 72 tips, one a line: id, text, help
+  topic, an optional kit page for "Show me", an optional setting it
+  depends on, and the version that brought it. The basics come first; the
+  original game's secrets (the Stone of Ancient Knowledge, the gene
+  splicer, the Metamorph Device, the path behind the waterfall, the throne
+  statue, and more) are spread through the rest.
+- TipOfTheDay.cpp: once a launch, about three seconds after a world
+  opens, a tip near the top of the window: first one not yet seen that
+  this version or the one before brought (marked "New in"), else the next
+  not yet seen. When all have been seen, they start again. Show me opens
+  the kit page, Tell me more the help topic, Previous and Next go through
+  the list. A tip whose setting is off says where to turn it on.
+- Settings for the whole computer, not a world (machineSetting):
+  tips-at-launch (on unless unticked, in the tip or in File &gt; Preferences
+  &gt; Display, "Tips") and tips-seen (the ids shown).
+- Help &gt; Tip of the Day shows one any time. The help describes it under
+  The menus, and lists it in Preferences.
+- Not shown in headless test runs. Developer aid: OPENC2E_TIP_SHOW=id.
+
+Tested on ZH-FAM with a Home copy: three launches showed the 0.62 tip,
+then the first two in order, recording each; with the setting off, none.
+Each tip's help topic is a real heading, and each "Show me" a real kit
+page. Unit tests: 79 passed.
+
+## Version 0.62.4
+
+Babies learn their words again. A creature turns to look at you when you speak to it, and every word typed after that was taken as the name of the hand; now what you name is taken to be what it was looking at a moment before. A baby's first eight words also come quicker, in about two or three hearings, before the usual pace sets in. The bamboo lift beside the temple is drawn behind creatures walking past it, and still in front of those in the tunnel below. Thanks to Caitlin Koi for the reports.
+
+### 3 December 2026
+
+#### Version 0.62.4
+
+[`1474edb3`](https://github.com/DotairZee/zeetures/commit/1474edb3bdba62f9e7f40feacdc1d3a00e7280c9)
+
+#### Words: the hand's typing no longer steals the word; a baby's first words come fast
+
+[`75e34137`](https://github.com/DotairZee/zeetures/commit/75e34137ec7317ab24611ce4d4806e6a9bb7c0c5)
+
+A playtester on the experimental language system found babies mixing up
+the hand with what she named (2026-12-03): a baby looking at food heard
+"food", turned round to the hand (being spoken to calls its attention),
+and every later "food" was taken as the hand's name, since a baby takes a
+word for what it is looking at. Before the learning curve one hearing
+taught the word, so this never showed.
+
+- The hand calling a creature round (speaking to it, or touching it)
+  keeps what it was looking at (oldCreature::beforeHand), refreshed while
+  it keeps watching the hand. A word the hand types while the creature
+  looks at the hand is about that thing instead, if it was within the
+  last minute and is still within 500 px. A creature already watching the
+  hand when called keeps the hand as the word's subject.
+- A baby's first eight words need two hearings at best instead of five
+  (WordCurve.h FIRST_WORDS, FIRST_WORD_HEARINGS; owner: "let's also do
+  the first words fast one"): the curve's share is raised, and each
+  hearing's gain with it. The rest of the curve is unchanged.
+- Help: "Learning words" gives both.
+- Developer aids: OPENC2E_TEST_LEARN scenarios foodturn (looking at the
+  food once, then at the hand, with the food beside the baby) and
+  firstfood (the same, the baby's words forgotten first);
+  OPENC2E_NO_BEFORE_HAND turns the hand fix off for comparison.
+
+Measured in a Home copy (the baby, hearings 20 s apart): foodturn without
+the fix took "food" for the hand from the third hearing; with it, for
+the food every time (sure 70 to 255). firstfood: known after 3 hearings,
+gaining 48 a hearing in place of 20. Unit tests: 79 passed, with new
+checks for the first words.
+
+#### Temple cage lift: behind creatures at the temple, in front at the tunnel
+
+[`a439b938`](https://github.com/DotairZee/zeetures/commit/a439b9387b4071c99e15762000cc0d817d238c7f)
+
+The bamboo-cage lift (3 2 2) was set to plane 1600 on 2026-11-13 so
+creatures crossing its shaft at the waterfall tunnel's stop (y 840) are
+not drawn over it. At the temple's floors above (the ground stop and the
+top stop on the slab), creatures walk in front of it, and the cage was
+drawn over them (owner's screenshot, 2026-12-03).
+
+A hidden watcher (2 1 169) now sets the cage's plane by where it is,
+every 4 ticks: 1400 (behind creatures) while its foot is above y 700,
+1600 below. The plane is set only when it changes. Checked on ZH-FAM:
+the cage is at 1600 at the tunnel stop and 1400 when moved up to the
+temple, with its parts' order kept (1400, 1401, 1410).
+
+## Version 0.62.3
+
+The Health Kit no longer grows taller than the screen when the volcanic fruit is chosen on the Doctor shelf. What a medicine or aphrodisiac gives is now in a box that scrolls, so a kit in its own window is not moved off where it seemed to be or lost. Thanks to Caitlin Koi for the report.
+
+### 3 December 2026
+
+#### Version 0.62.3
+
+[`3aaad234`](https://github.com/DotairZee/zeetures/commit/3aaad234fd35a29fa4694a0ec588e8e91cc4b1b7)
+
+#### Doctor shelf: what an item gives scrolls, so the kit fits the screen
+
+[`a7c569b6`](https://github.com/DotairZee/zeetures/commit/a7c569b6cddca6386715b8ec6b4c14a411f75232)
+
+Selecting the volcanic fruit on the Health Kit's Doctor shelf listed what
+its ripe and overripe fruit give in full, which made the kit about 840 px
+tall, taller than many screens. With kits in their own windows, the window
+system then moved the kit's window to fit it on screen while the kit kept
+its old place, and a playtester reported that the kit closed.
+
+What a shelf item gives (Doctor and aphrodisiac shelves) is now in a box
+that scrolls, as tall as the room left above the bottom of the screen the
+kit is on (or of the game window), between 90 and 230 px. With the fruit
+selected, the kit is 767 px instead of 839 in a 900 px game window.
+
+## Version 0.62.2
+
+Frozen seas thaw again. Since the snowbanks were added, a sea that froze over could stay frozen for good, out of sight once the frost had gone: creatures walked across open water and were held at the end of the east dock. A world saved like this thaws as soon as it is loaded.
+
+### 3 December 2026
+
+#### Version 0.62.2
+
+[`0dcff36c`](https://github.com/DotairZee/zeetures/commit/0dcff36c213dd1fa9240739a6c14f26622c3f75b)
+
+#### Frozen seas: thaw again once the snowbank ramps are in
+
+[`26f01296`](https://github.com/DotairZee/zeetures/commit/26f01296e4ce4ca35260a565950e7c06886f6f82)
+
+edenSeas() recognized Eden's seas by room 140's west floor at 693, but the
+snowbank ramp raises that end to 669 while the seas are frozen. Once they
+froze, seaIceTick() bailed out on every tick, so the seas never thawed: the
+doorways into the water stayed shut (creatures walked on open water in the
+rain) and the boat-catch watcher's dock flag was no longer refreshed (a norn
+held at the east dock's end). edenSeas() now expects 669 while the ramps are
+in place, and stage2Reset() forgets the ramps with the rest of the world.
+
+A world saved in that state ("weather-stage2 ... 1" with no frost) freezes
+as it loads and thaws on the next tick.
+
+## Version 0.62.1
+
+Creatures no longer slip behind the medicine cabinet and other objects: the order things are drawn in could get muddled when something was carried or rode a lift, and is now put right before each picture is drawn. Thanks to Caitlin Koi for the report.
+
+### 3 December 2026
+
+#### Version 0.62.1
+
+[`fe58a442`](https://github.com/DotairZee/zeetures/commit/fe58a442b192d84084a9c7128945ec2adef06f92)
+
+#### Drawing order: put right when a plane changes without a re-sort
+
+[`24294ea4`](https://github.com/DotairZee/zeetures/commit/24294ea4fcad3d50f531790112613e9d6373fa23)
+
+The drawing and clicking orders are sorted sets keyed on each part's
+current plane. Boarding a vehicle, or a carrier's plane changing under
+what it holds, changed planes in place, leaving the sets out of order so
+later insertions landed in the wrong spots: a creature could be drawn
+behind the medicine cabinet (plane 1450, creatures 1500). A 12,000-tick
+run of the Home test world hit this five times (carried objects).
+
+World::keepRendersSorted checks both orders before drawing (one pass)
+and rebuilds them when out of order, naming the first misplaced piece
+(up to five times). Vehicle::carry also re-sorts the passenger.
+OPENC2E_LINEUP_KEEP leaves objects in place for the lineup aid. Test:
+RenderOrderTest.
+
+## Version 0.62.0
+
+Creatures eat again: since 0.60.0 they saw most food as out of reach and went hungry. Drowning takes about three minutes, with suffocation rising all the while. Both frozen seas have ways on and off the ice. The C1 norns have new surprised and sleepy faces drawn small for babies and children, and the old show every new face, greyed with the whole body. Choose your own keys in Preferences, Space pauses, and the Syringe mixes and saves Custom mixtures, each chemical with its own colour. The Agent Injector can put new objects in the hand. Kits in their own windows no longer open under one another, the snow haze stays even at every zoom and fades away at its edges, the medicine cabinet needs no rest, and a favourite place can be moved by naming it again. A crash when talking to an ettin is guarded against. Thanks to Caitlin Koi, lead playtester.
+
+### 2 December 2026
+
+#### Version 0.62.0
+
+[`82633404`](https://github.com/DotairZee/zeetures/commit/826334040df2e629fd1a4873c00d783cf67a7db5)
+
+#### Help: the Keys tab and Space, Custom mixtures, and Into the hand
+
+[`3dc47059`](https://github.com/DotairZee/zeetures/commit/3dc47059b79523f2ee221d8cfc8a14259dc867c0)
+
+#### Science Kit: every chemical has a color, and a Custom mixture's liquid takes them
+
+[`847fdd3d`](https://github.com/DotairZee/zeetures/commit/847fdd3de1047c473d137deab5d7ba9adfce4f1e)
+
+The owner (2026-12-03): "assign each chemical a color of some kind ... that
+make sense wherever possible (e.g., hotness should be red, coldness blue),
+and then have those colors create a tint on the actual color of the liquid
+being injected which saves along with the combos".
+
+- Each chemical has a color: a drive's own (pain crimson, hunger brown,
+  coldness blue, hotness red, sleepiness indigo, fear violet, anger
+  orange-red, thirst light blue...), its Increase the same and its Decrease
+  paler; and the rest by what they are (glucose amber, water blue, oxygen
+  cyan, energy yellow, ATP yellow-green, life green, heavy metals gray,
+  toxins a sickly green, antibodies white, antigens lime, adrenaline hot
+  orange...). Unnamed ones are gray. A swatch of it stands beside each
+  chemical in the lists and in a Custom mixture.
+- The syringe's liquid is a pale, clear base tinted toward the
+  amount-weighted mix of its chemicals' colors, the more so the more there
+  is: for a Custom mixture and for One chemical. A saved Custom mixture
+  keeps that color in my-mixtures.txt; its color picker is gone.
+
+#### Science Kit: "Your own" is "Custom", and its chemical list is narrower
+
+[`35124be1`](https://github.com/DotairZee/zeetures/commit/35124be1248b97ca7dfce1b86ec586ce487e4d85)
+
+The owner's review (2026-12-03): the Syringe's third choice is now called
+Custom, and the list that opens to choose a chemical is 240 px wide, as
+wide as the names need, rather than 330.
+
+#### Science Kit: the Syringe's "Your own" mixtures, which can be saved
+
+[`b5a17014`](https://github.com/DotairZee/zeetures/commit/b5a17014256753351dbbe35daa706030349073ae)
+
+The owner asked for any chemical mixture in the injector, and for
+combinations to be savable (2026-12-03). The Syringe page has a third
+choice beside A mixture and One chemical: Your own. It lists chemicals
+with an amount each (1-255); clicking a chemical opens a list by group to
+choose another, x takes one out, and Add a chemical adds one. A name and a
+color (the syringe's fluid and the list's swatch) and Save keep it: saved
+mixtures are listed under "Yours" in A mixture, with Change it (back into
+Your own) and Delete. They are kept for every world in the user data
+folder's my-mixtures.txt, in the game's own ChemMixtures layout. Injecting
+your own works as a mixture does, the dead's kick-start included.
+
+Developer aid: OPENC2E_MIX_DEMO=own|pick|list with OPENC2E_MIX_SHOT=file.
+
+#### Weather: the snow haze's checker is even at every zoom; frozen-sea ramps unseen
+
+[`da012b62`](https://github.com/DotairZee/zeetures/commit/da012b6253e5020c859eed606dcbd28cad19f358)
+
+- Zoomed, the world is drawn 1:1 and scaled onto the window, so the haze's
+  4 x 4 checker of world pixels came out in clumps of uneven rows and
+  columns (owner, 2026-12-03: "make it so the checkering doesn't clump at
+  different zoom levels"). At any zoom but 100% it is now drawn on the
+  window after the scaling, a checker of the window's own pixels, laid from
+  the world's corner at that zoom so it moves with the world as the view
+  scrolls; multiplied by the time of day's outdoor light as the world under
+  it is (SkyTint::currentLight), with speech bubbles copied back over it.
+  The haze's strength per world pixel is worked out in one place
+  (hazeShare) for both.
+- The ramps onto the land at the frozen seas are kept, with no drift drawn
+  (owner: "an invisible one ... with no added visuals").
+
+#### Art: the C1 norns' baby and child surprised and sleepy faces, drawn small
+
+[`982ec6d7`](https://github.com/DotairZee/zeetures/commit/982ec6d79fd10e5021a59800babc1d8103e6b8b4)
+
+The owner chose Antigravity's rescales (2026-12-03): the baby and child
+surprised (eyes open and shut) and sleepy faces were the adult faces scaled
+by the commonest color under each pixel, which left the mouths broken up.
+Antigravity redrew them at their size from the owner's adult faces, with
+only colors from them, no blending, outlines, mouths, and eyes kept whole,
+and five faces touched up by hand. Each is laid where the face it replaces
+lay (best overlap of their outlines, 0.8 or more; one loses a corner pixel
+at the frame's edge). c1_faces_data.inc made again from them by
+art/c1_faces_embed.py; the engine's faces match them pixel for pixel (108
+frames checked). The old of Purple Mountain, Forest, and Ron, drawn from the
+child's, show them too.
+
+#### Creatures eat again: the food they see is reachable again (0.60.0 regression)
+
+[`45bd7a8f`](https://github.com/DotairZee/zeetures/commit/45bd7a8f17d9f673c236a44e64a3873c43fd7296)
+
+A player's newly hatched baby was at full Hunger within minutes on 0.61.0,
+and creatures seemed to ignore their drives. Since e39f12ac (0.60.0) every
+creature saw most food as out of reach: SeenAgent's new `eatable` field was
+added between `edible` and `reachable`, and CreatureAI filled the struct
+from a list of values in order, so `reachable` went into `eatable` and
+`activatable` (C2's attribute 4, which most food lacks) into `reachable`.
+
+Found by bisecting 0.59.0 to 0.61.0 on ZH-FAM (two 5-minute copies of Home
+each, the share of creatures hungry at the census): 0.59.0 16%, 22%, 13%;
+every commit up to b86eacf1 12-18%; e39f12ac 38%, 42%; 0.61.0 35%, 34%.
+OPENC2E_EAT_UNREADY, which turns the new check off, did not help, as the
+shifted fields were the fault.
+
+- `eatable` now comes after the fields given in order, and CreatureAI sets
+  every field by name.
+- Fixed: 15% and 11% hungry; bites that fed 199 and 214 in 5 minutes
+  (about 27 before).
+- What a creature notices of each kind passes over food that cannot be
+  eaten yet when anything else of that kind is in sight (an unripe fruit
+  nearest no longer hides a ripe one a little farther off).
+- Developer aid: OPENC2E_WATCH_EATABLE says, once per kind, why food with a
+  food scent is not offered to eat.
+
+#### Weather: snowbank ramps lead on and off both frozen seas
+
+[`ff70f02b`](https://github.com/DotairZee/zeetures/commit/ff70f02bae9df4dd712977e7a4b51429a4fc6205)
+
+A video of norns stuck on the east sea's ice (owner, 2026-12-03: "make some
+kind of slope for them to walk onto and off of land ... check this for both
+seas"). Checked both:
+
+- East sea: the east dock's end (room 13, floor 669) stood 24 px above the
+  ice (room 140, 693), too high to step up; its far end meets the volcano's
+  foot and the beach (rooms 233, 143) level.
+- West sea: its east shore (room 3) is level with the ice; at its west end
+  the shore below (room 128, 720) stood 38 px under the ice's edge (room
+  133, 682).
+
+While the seas are frozen, those floors rise into slopes (room 140 from 669
+at the dock to the ice; room 128 up to 682 at the ice's edge), and a bank
+of snow is drawn under each, behind creatures; thawed, the floors are put
+back. OPENC2E_WATCH_RAMPS prints where the drifts are drawn.
+
+#### Medicine cabinet: no minute's rest after a dose
+
+[`726c8d42`](https://github.com/DotairZee/zeetures/commit/726c8d426c78dd2239119fa38204f21f3d4c18ed)
+
+The owner found the cooldown unnecessary (2026-12-03). The cabinet is now
+ready again as soon as the dose is out (the 3 seconds the tray lights),
+where it rested for a minute with its lamp amber. Help updated.
+
+#### Pictures: a frame a picture lacks is empty, not read from past its end
+
+[`fb28345c`](https://github.com/DotairZee/zeetures/commit/fb28345c821170ae1535d784600a03ef91d62fa1)
+
+A player's game closed while they talked to an ettin (2026-12-02; their
+crash dump, 0.59.0 on Windows): View &gt; ToolTips for Objects, finding what
+was under the hand (World::partAt), asked a picture for the width of a frame
+it did not have; creaturesImage::width read past the end of its frames, and
+the garbage there threw an uncaught exception. The dump could not show which
+picture (the calls between were inlined).
+
+creaturesImage::width, height, and transparentAt now treat a frame the
+picture lacks as empty (0 x 0, see-through), and the log says once per
+picture which one it was and which frame was asked for, so the next report
+names it.
+
+#### Water: drowning takes about 3 minutes, with suffocation rising throughout
+
+[`54b6ba12`](https://github.com/DotairZee/zeetures/commit/54b6ba12016a9e49f6b22d6aaa18ce3aedad34a9)
+
+The owner (2026-12-03) wanted drowning in about 3 minutes, with suffocation
+"slowly rising over those three minutes"; a player had held a norn under for
+over five minutes and seen nothing (the breath held for 5 minutes, all of it
+showing no change).
+
+- The breath held under water lasts 80 seconds (800 ticks), not 5 minutes;
+  the oxygen then lasts about a minute and a half.
+- From the moment it goes under, its Suffocation chemical (15) and drive
+  (14) rise steadily, full at 3 minutes (1800 ticks under water without a
+  break), where the genome raised them only once its oxygen was gone, and
+  let them fall while it lay unconscious. Out of the water, the genome's own
+  again.
+- Tested with the player's norn, Foxy (9ZJJ), held in the sea by the hand:
+  suffocation 5 at 10 s, 119 at 1.5 min, 232 at 2.8 min; out of breath at
+  1.4 min; unconscious at about 2.8 min (OPENC2E_TEST_DUNK, which now also
+  prints the Suffocation chemical).
+
+Also the snow haze's side edges dither away over 400 px, not 200 (owner:
+"a greater distance").
+
+#### Weather: the snow haze's side edges dither away over 200 px
+
+[`4c06fd5b`](https://github.com/DotairZee/zeetures/commit/4c06fd5b81435ed4ae46f6567532e1958e8318cf)
+
+The haze's left and right edges looked too stark (owner, 2026-12-03, in
+Eden's valley under the long rope bridge: at the big waterfall's cliff and
+at the stone arches). It spread sideways from deeper columns over only
+64 px, and ended at the owner's line by the arches over 12 px. Both now
+dither away over 200 px. The sideways spread is worked out a row at a
+time, a pass each way falling off by 1/200 a column, so the wider fade
+costs less than the old one.
+
+#### Water: the drowning test aid can hold a creature in the hand
+
+[`014bfd16`](https://github.com/DotairZee/zeetures/commit/014bfd16af1488b6bfea9af3d40b197334fbf7bc)
+
+OPENC2E_TEST_DUNK=N,hand,x,y holds the creature the hand carries (one
+imported with OPENC2E_TEST_IMPORT_CREATURE: the importer puts it in the
+hand) at x,y from tick N on. A player's norn, Foxy (9ZJJ), held so in the
+sea: out of breath at 5 minutes, suffocating at 5.8, unconscious at 6.7.
+
+#### Art: old C1 norns' faces sit where the game's old heads did
+
+[`337baafb`](https://github.com/DotairZee/zeetures/commit/337baafb1c335b741b62c4f7a1a4f8218fa9af5d)
+
+Old and senile faces were placed by fitting the adult's eyes to the old
+normal face's, which old-age glasses, brows, and hair threw off: some sat
+2-7 px off center on the body (owner, 2026-12-03). The game drew its old
+heads as a younger set moved by a fixed offset (65-96% of the old normal
+face's pixels identical): the adult's for Brown Mouse, White Haired Pixie,
+and Horse, the child's for Purple Mountain, Forest, and Ron. Every old
+face toward the camera is now that younger set's (the owner's new faces as
+made for it), moved by the same offset, with nothing scaled.
+
+#### Agent Injector: "Into the hand" puts new objects in the hand
+
+[`89a9bb6f`](https://github.com/DotairZee/zeetures/commit/89a9bb6f7e4a382f7194c33bb4d58c671ea2cc25)
+
+Objects added from the injector usually put themselves by the incubator,
+where C2's objects without a place of their own go (the cheese, the
+freeze gun, the flying saucer). With "Into the hand" ticked beside Add to
+world (owner, 2026-12-03), the hand picks up the new object instead, as a
+right-click would (its pickup event); one that puts itself somewhere of
+its own, far from the incubator (the Stone of Ancient Knowledge, the
+Anteater, the wasps' nests), stays there. If the hand already holds
+something, the object stays by the incubator and the injector says so.
+Kept in settings.txt ("injector-into-hand").
+
+Tested: Cheese came to the hand; the Stone of Ancient Knowledge stayed at
+its place (OPENC2E_TEST_INJECT with OPENC2E_TEST_INTO_HAND).
+
+#### Water: the drowning test aid can drop a norn and let it go
+
+[`7cb6d1ec`](https://github.com/DotairZee/zeetures/commit/7cb6d1ecdc8e431a112867c56a1604aa0b4165af)
+
+OPENC2E_TEST_DUNK=N,drop puts the first living norn that does not breathe
+water in the middle of the biggest sea room once and lets it go
+(N,drop,x,y: at x,y), and prints every 100 ticks where it is, its head's
+and feet's rooms and their types, breath held, air sense, air, oxygen,
+suffocation, and ATP. (Held in the sea, a norn falls unconscious about 6.5
+minutes in; let go in Home's sea, the airlock or a seabed jump pad had it
+out of the water within 3 to 4 minutes.)
+
+#### Art: old C1 norns show the sheet's faces from the front, every expression
+
+[`65945947`](https://github.com/DotairZee/zeetures/commit/6594594700e4cb0b959a6a062ca77a11624dbc68)
+
+The owner's sheet holds every face toward the camera: normal, happy, sad,
+and angry as the game draws the adult's, surprised and sleepy as the owner
+redrew them. Old and senile C1 norns still showed the game's old-age art
+for the normal, happy, sad, and angry faces (owner, 2026-12-03: "you're
+still using the stock sprite for the normal face"). Now every front face
+of the old (eyes open and shut) is the adult's, carried over as the
+sleepy one is, and grayed with the whole creature; the Brown Mouse male's
+angry faces come unboxed. Side and back views keep the game's art.
+
+#### Water: a test aid for drowning, and why a creature counts as amphibious
+
+[`166a562e`](https://github.com/DotairZee/zeetures/commit/166a562eb67af439cf8190054ca8c16a40fead3e)
+
+- OPENC2E_TEST_DUNK=N holds the first living norn in the middle of the
+  world's biggest sea room from tick N on and prints its breath, air,
+  oxygen, suffocation drive, and ATP every 200 ticks.
+- The note at load for a creature that breathes water now says why (the
+  emitter that makes its air, or that nothing reads the air sense) and its
+  looks' breeds, part by part.
+
+#### Art: old and senile C1 norns are grayed whole, not only their new faces
+
+[`2712882d`](https://github.com/DotairZee/zeetures/commit/2712882d098a88d49401f1a5a3ca7a4386974c95)
+
+Grayed new faces on a creature in its own colors looked wrong (owner,
+2026-12-03: "just looks wrong with only the head"). A C1 norn whose head
+has the owner's new faces (madeart's c1FacesMade, by the head's breed) is
+now muted whole when old or senile, as far as the senile tint goes (0.55
+gray, 0.08 lift), in place of the lighter old tint the Brown Mouse, White
+Haired Pixie, and Horse had; the senile get the senile tint on top, as
+every creature does. The faces are no longer grayed on their own.
+
+#### Kit windows: kits and their lists no longer open under one another
+
+[`f65082a2`](https://github.com/DotairZee/zeetures/commit/f65082a24ddc94c77e5a62a324d47837cecadf8c)
+
+A player's video of kits in their own windows (experimental) showed three
+layering faults; the first two are in how Dear ImGui hands windows to the
+OS (externals/imgui/imgui.cpp, marked "openc2e").
+
+- A kit inside the game window is drawn in the game's own OS window, under
+  every kit that has a window of its own. One of those moved over it hid
+  it, and clicking it could not bring it back in front (the Health Kit
+  vanished under the Observation Kit). Now, while a kit with its own window
+  is behind it and overlaps it, it gets its own window too, so the OS keeps
+  the order the player chose; once nothing overlaps, it goes back in.
+- A creature list, Columns... list, menu, or tooltip that leaves a kit is
+  an OS window of its own, which could open under that kit or another one
+  (the Mind Kit's list showed only its last two creatures). They now stay
+  on top until closed.
+- A kit window kept for reuse is cleared before it is put away: a reused
+  window showed the last kit it held for a moment (the Observation Kit's
+  columns where the Health Kit was opening).
+- Tests: KitWindows (stand-in OS windows); both fail without the fix.
+
+#### Keys: shortcuts the player chooses, in File &gt; Preferences &gt; Keys
+
+[`1fc71be2`](https://github.com/DotairZee/zeetures/commit/1fc71be20723972f5a49ead0ee4846a17505f264)
+
+A player asked for customizable shortcuts. Each row of the Keys tab is a
+key and the action it does; click the key to press a new one, click the
+action to choose another from a short, searchable list grouped as World,
+View, Creatures, Hand, and Kits (each action shows the keys it already
+has). Add a shortcut, remove one (x), or go back to the usual keys. The
+list scrolls past eight rows. Kept in settings.txt ("shortcuts").
+
+- A letter or number on its own, or with Shift, is never a shortcut: it is
+  the hand's speech (the tab refuses it and says to hold Ctrl). Arrow keys,
+  Return, Backspace, and Escape keep their jobs.
+- Space on its own pauses and plays the world, unless the hand is typing a
+  speech bubble; its letter then does not start one.
+- The usual keys are the old fixed ones: Ctrl+S save, Ctrl+R say again,
+  Ctrl+0 actual size, F1 Help, F12 full screen; the menus show whichever
+  key is chosen.
+- While a window has the keyboard the shortcuts still work (not Space,
+  which presses buttons there; while a box is typed in, only F1-F12).
+- About: Caitlin Koi, lead playtester.
+
+#### Art: old C1 norns' sleepy face with eyes shut is the new one too
+
+[`fd5ee409`](https://github.com/DotairZee/zeetures/commit/fd5ee40982cc2d1388ca97216600622f544c60eb)
+
+The owner's sheet left the sleepy face with its eyes shut (frame 118) as
+it was, so the old and senile kept the game's old-age art there (white
+hair, and the breed's own colors) while every other new face was the
+owner's, grayed. For the old, frame 118 is now the adult's sleepy-shut
+face, carried over at the scale and place of the sleepy-open one (108)
+and grayed the same way. Babies and children are unchanged.
+
+#### Tests: Comfort.HurtFadesIt allows a millionth at the cut-off
+
+[`d0f743d1`](https://github.com/DotairZee/zeetures/commit/d0f743d177287f27cb02644b908a5cc5746a8fe6)
+
+The 32-bit Linux build still failed it after a6c18a1d (1.79e-8 for
+familiarity(20, 0.1, 0.06)): GCC's x87 arithmetic may keep the constant
+0.06f at extended precision while the harm passed in is rounded to a
+float, so harm &gt;= 0.06f is false by a hair. A trace that small gives no
+comfort in play; the test now allows up to 1e-6 there.
+
+#### Places: a name that is already a place moves that place
+
+[`20cb4cda`](https://github.com/DotairZee/zeetures/commit/20cb4cda3c810898e1162e901926ac36e34612a7)
+
+A player saved a favorite place again under its own name to move it, got
+two "Quarantine" places, and the Places list stopped with Dear ImGui's
+"conflicting ID" error (two items with one label).
+
+- The Places list and Camera &gt; Remove Favourite Place tell their items
+  apart by slot, so equal names no longer clash.
+- Add Favourite Place: a name that is already a place's (case and spaces
+  at the ends aside) moves that place to the view; the window says so as
+  the name is typed, and always says where places are removed.
+- With all six places named, the star and the menu item still open the
+  window, to move one by its name; a new name is refused there with the
+  reason.
+- Help: how to move a place.
+
+## Version 0.61.0
+
+The C1 norns (Brown Mouse, White Haired Pixie, Horse, Purple Mountain, Forest, Ron) have new surprised and sleepy faces when they look at you, at every age and for both sexes, greyed in old age. They are built from your own copy of the game as it loads. The comfort test also passes on 32-bit Linux.
+
+### 2 December 2026
+
+#### Version 0.61.0
+
+[`912c1d89`](https://github.com/DotairZee/zeetures/commit/912c1d89470c65498a9e78b471ae306f9f0c817f)
+
+#### Art: the C1 norns' new surprised and sleepy faces toward the camera
+
+[`2195d3a3`](https://github.com/DotairZee/zeetures/commit/2195d3a34b8a55927d34db02d2e4655f7a4cbf9f)
+
+The owner redrew the C1 norns' front-facing surprised face (eyes open and
+shut) and sleepy face (eyes open) for every breed (Brown Mouse, White Haired
+Pixie, Horse, Purple Mountain, Forest, Ron) and both sexes. madeart/
+c1_faces.cpp puts them into the game's head pictures (a{sex}{stage}{slot},
+frames 88, 98, and 108) when the game loads them, for babies, children,
+adults, and the old; every other frame stays the game's.
+
+- No game pixels ship: art/c1_faces_embed.py describes each new frame as
+  pieces of the same file's game frames (a frame and an offset), plus the
+  owner's own pixels (25,280 of 204,792), in c1_faces_data.inc.
+- Babies, children, and the old: the adult's new face is carried over at
+  the scale that puts its eyes where that set's own eyes are, with no
+  blending (each pixel the most common color under it).
+- Old age: the new faces have no old-age art (the breeds' own old faces
+  gray only the hair), so they are muted toward gray as far as the senile
+  tint mutes a creature (0.55 gray, 0.08 lift). Brown Mouse, White Haired
+  Pixie, and Horse, which the engine already mutes whole for having no
+  old-age bodies (OPENC2E_OLD_TINT), get only the rest.
+- A game whose head files differ (by fingerprint) keeps its own pictures.
+- head_box.cpp's unboxing of a03a now runs inside the new recipe.
+
+#### Comfort: expected harm of 0.06 gives exactly no comfort on 32-bit x86 too
+
+[`a6c18a1d`](https://github.com/DotairZee/zeetures/commit/a6c18a1d2052746621072b3527031aa7771358b0)
+
+The 32-bit Linux build's wider floating-point arithmetic left about 2e-8
+of comfort at the cut-off, failing Comfort.HurtFadesIt there. At or past
+the cut-off, safety is now zero without arithmetic.
+
+## Version 0.60.0
+
+More changes from the stream. C1's cough syrup, fever drops, and painkiller join the Doctor shelf, and a medicine dispenser stands beside the incubator: a creature that pushes it gets the medicine that helps it most, and you can click a medicine's key to give that one. The Health Kit shows an illness card with what fights it, and "?" signs lead to the help on illness and chemicals. A familiar toy now calms a frightened creature, and the Owner's Kit shows how well it knows its toys. When a creature voices a need and you answer "then" with advice, it shows it understood, sounds glad when it is relieved, and forgets advice it never tried; its inborn nudges now survive a reload. Creatures no longer bite empty honey pots or fruit that is not ready. The Mind Kit's temperament bars read as plain questions. In the walkable tube, the backdrop trees and pieces sit behind creatures and the glass. The teaching computers' word list stays open, Ctrl+S saves the world and Ctrl+R says the last thing again, and an imported creature is no older than the time it has lived.
+
+### 2 December 2026
+
+#### Version 0.60.0
+
+[`6aac6361`](https://github.com/DotairZee/zeetures/commit/6aac6361120e733bc6baf8638df1f3abcc2ca6af)
+
+#### Food: creatures no longer try to eat food that is not ready
+
+[`e39f12ac`](https://github.com/DotairZee/zeetures/commit/e39f12ac10044143e88f4a2c8dafb91eee036571)
+
+Unripe fruit on our bushes, a fruit past its feeding poses, a core or
+shell, and an empty honey pot no longer smelled of food, but eating was
+still pleasant, so the mind kept offering to eat them, and the bite gave
+nothing or was refused. Each thing a creature sees now says whether it
+can be eaten as it is now (SeenAgent::eatable: C2's eat bit in BHVR
+touch, and food whose scent is there but gives nothing now), and the
+mind does not offer "eat" on what cannot be. OPENC2E_EAT_UNREADY
+(developer aid) offers it as before, for comparison.
+
+Tested on ZH-FAM with four 10-minute copies of Full, two fixed and two
+with OPENC2E_EAT_UNREADY, OPENC2E_WATCH_MEALS on: bites that gave nothing
+8 and 7 against 35 and 30; bites that fed 27 and 23 against 16 and 20.
+
+#### Tests: the comfort test joins the one test list
+
+[`2cdf73ee`](https://github.com/DotairZee/zeetures/commit/2cdf73eeaaa266a6987fbe4092d6800cc7ca9640)
+
+Bringing the branches together left the comfort test in a second,
+broken copy of the test target's closing lines. It is now in the one
+list, which already has the include directories it needs.
+
+#### Food: an empty honey pot no longer smells of food
+
+[`b86eacf1`](https://github.com/DotairZee/zeetures/commit/b86eacf1eb67a03cc0be83a17c51ff5369abb70b)
+
+Why ordinary food seemed not to ease hunger in Full copies (another test:
+1 bite in 69): the food chemistry works. Every C2 food that gave its eater
+anything lowered a hungry creature's Hunger drive within a second, by about
+its Hunger Decrease (37), and further over minutes as its starch digests into
+Fullness (OPENC2E_WATCH_MEALS, 1,501 bites in four 10-minute Full copies:
+food 2 6 1 -46 at +10 ticks, 4 of 4; seeds 2 21 1 -27, 105 of 105; roots
+2 23 1-2 -87 to -93, 15 of 15; game fruits 2 25 3/11/17 -38 to -75, all
+lowered). Most "ordinary food" bites gave nothing at all: they went to the
+game's honey pots (2 6 2), which feed only while they hold honey ("doif
+ov00 gt 0"), filled only when one is dropped under a beehive. Full's four
+pots are empty, yet their eat script named starch 100 and Hunger Decrease
+100, so each smelled like the richest food about: 29-171 empty bites a run,
+nearly all by starving creatures (one at Hunger 255 bit an empty pot 79
+times in four minutes).
+
+The food reader (edibleNow) now follows a stimulus's tests of the object's
+own variables, as it already did poses: one inside "doif ovNN &lt;op&gt; K" feeds
+only while the test holds ("else" reverses it; one comparison, not one
+joined by "and" or "or"). An empty pot smells of nothing now, so the mind
+no longer expects it to ease hunger and the smell map leaves it out; its
+general smell (Analyse page) is unchanged. STIM WRIT to anything but FROM
+is no longer read as feeding the eater (the game's 2 25 6 sends its
+stimulus to TARG, the food itself). OPENC2E_IGNORE_FOOD_VARS (developer
+aid) reads foods as before.
+
+Tested on ZH-FAM, 10-minute Full copies, fixed against OPENC2E_IGNORE_FOOD_VARS
+run side by side: empty-pot bites 0 and 0 against 119 and 171; bites
+that gave nothing at Hunger 150+ 12 and 19 against 101 and 78; creatures at
+Hunger 200+ at the end 10 and 11 against 10 and 12. Earlier runs: 0 in four
+fixed runs, 29-125 in four old ones. Per-bite effects unchanged. Four new
+unit tests (FoodSmellTest); 52 pass. Help: honey pots in "Food and hunger".
+
+#### Developer aid: OPENC2E_WATCH_MEALS measures what each bite does to Hunger
+
+[`3ee42aaf`](https://github.com/DotairZee/zeetures/commit/3ee42aaf511de368e8e545237e9271632a9f21b0)
+
+For every bite a creature takes (a stimulus felt from an object running its
+eat script, event 12), it prints the eater's Hunger drive and the chemicals
+food works through (Hunger, Hunger Increase and Decrease, glucose, glycogen,
+starch, fat, protein, Fullness, Reward) before the bite, what the bite gave,
+and the same readings after set delays in world ticks (1, 10, 30, 50, 100,
+200, 400 and 800 by default; OPENC2E_WATCH_MEALS="5,50,500" names others).
+A bite that gave nothing within four ticks (a refused or empty one) is
+printed as "futile", with the food's pose and OV00. Each genome eaten with
+is described once: the receptor that sets the Hunger drive, and the
+reactions, emitters and half-lives of Hunger and of what food carries.
+Lines start "\* MEAL".
+
+Made to answer why ordinary food seemed not to ease hunger in Full copies
+(the next commit). Tested on ZH-FAM in 5- and 10-minute Full copies: 104 to
+430 meals a run recorded with their delayed readings.
+
+#### Owner's Kit: how well a creature knows toys and how much they comfort it
+
+[`724ccbb3`](https://github.com/DotairZee/zeetures/commit/724ccbb3f0e2f287dab61742d25fc56ea600bd1d)
+
+The owner asked for the Owner's Kit to show familiarity and comfort. The Temperament page gains a small Comfort section under the traits:
+- "Knows toys N%" with a word (never played, hardly, a little, fairly well, well): the mind's familiarity with toys (Comfort.h, from how often it has played with them and how that went). The hover explains it, and how many times it has played with toys.
+- "Calmed by toys: none yet / a little / some / a good deal / a great deal": the fear one push or pull of a toy eases when it is badly frightened, at its familiarity, temperament and life stage, as a share of the most any creature gets (12). The hover gives the amount and its match in seconds with a friend nearby. Neither bar has the traits' middle mark, as neither is a rank among creatures.
+- A line: how many times a toy has calmed it when it was frightened ("No toy has calmed ... yet" before the first). The count (oldCreature::toyComforts) is kept with the world ("toy-comforts N" in the creature's save lines, written only when above 0; older saves read as 0).
+
+Developer aid: with OPENC2E_TEST_COMFORT on, OPENC2E_TEST_SELECT=comforted selects the norn toys have calmed most (every 200 ticks), for pictures.
+
+Help: the Owner's Kit's Temperament page lists the Comfort section, and Fear and comfort points to it.
+
+Tested on ZH-FAM: a copy of the Full world with frights every 400 ticks, the Owner's Kit open on the Temperament page (OPENC2E_OPEN_KITS=owners, OPENC2E_KIT_PAGE=Temperament), snapshots after about 2500 frames: the most-calmed norn (shy, highly strung) showed "Knows toys 54% (fairly well)", "Calmed by toys: a great deal", and "Toys have calmed Norn 0316 13 times". test_openc2e 53 pass, 1 skipped.
+
+#### Comfort objects: a familiar toy's calm five times as strong
+
+[`a924db60`](https://github.com/DotairZee/zeetures/commit/a924db60b6d2e47d0d8b014feb25380cf72135b6)
+
+The owner chose to raise the comfort a familiar toy gives a frightened creature to five times its first size, which was one friend-nearby step (1 fear unit) for an average adult and was lost against fear's own fading (about 8 units every 5 s from fear 120). The built-in strength is now 7.5 x familiarity x fright x temperament x stage per play, at most once every 5 s: about 5 fear units for an average adult that knows toys well (familiarity 0.8, badly frightened), stress three quarters of that. The cap per play is 12 units, about what one of the game's own calming toy uses gives (their fear-decrease chemical, 10-50), reached by a shy, reactive baby. OPENC2E_COMFORT_SCALE stays as a developer aid, relative to the new strength (and past the cap).
+
+The OPENC2E_TEST_COMFORT aid's CHOICE lines now also count, per creature, the frightened plays that were due comfort (counted the same way with comfort on or off, a step apart) and those that were eased, so comforted creatures can be compared with the same creatures in a control run.
+
+Tested on ZH-FAM: six runs of 50 minutes with OPENC2E_FAST, three with comfort on and three off (two copies of the Full world, about 95 norns, and one of the Home world, about 100; 2.4-4.4 game-hours each, a fright to fear 160 every 3000 ticks, 29-52 frights a run).
+- Comfort given per frightened play: familiar toys (familiarity 0.5+) 1.53 fear units on average for older creatures, 1.95 for babies and children (most 11 and 12); partly known 0.82 / 1.31; new 0.03-0.04. Most plays come after fear has already fallen part way.
+- Fear drop over 5 s from fear 80-200, uses of toys other than the game's own calming ones (mean, 95% CI): familiar toy 11.5 +- 1.2 on (n 893) against 7.4 +- 0.6 off (n 929); new toy 4.9 +- 1.7 on (n 572), 6.6 +- 1.3 off (n 372); no toy 7.7 +- 0.1 on (n 93140), 7.7 +- 0.1 off (n 107000). All uses: familiar 25.4 on, 20.3 off; new 21.3 on, 23.7 off. The game's own calming uses: 36-41 for any familiarity.
+- Toy play after a fright (toy in sight, first 300 ticks; counted per creature and fright): creatures due comfort three or more times so far played with a toy in 133 of 4050 (3.3%) with comfort on, against 109 of 5079 (2.1%) for the same kind of creature with comfort off (z about 3.3); when calm, 2.5% against 1.9%. Creatures never due comfort: 1.1% on, 1.3% off. Over all creatures: afraid 2.5% on, 1.9% off; calm 2.4%, 2.0%. In the last third of the runs the comforted group's afraid rate was 2.8% on against 2.4% off. So comforted creatures turn to toys when afraid somewhat more than controls; the effect is modest and the counts are creature-frights, not independent creatures.
+- Learned fear change from pushing a toy (creatures with 3+ pushes): -0.0082 on (72% negative, n 200), -0.0020 off (64%, n 203).
+- Unit tests: ComfortTest updated for the new size (an average adult with a well-known toy 5.1, the cap 12); test_openc2e 53 pass, 1 skipped.
+
+Help: the Fear and comfort section describes the new size (a push or pull eases a grown creature's fear about as much as half a minute with a friend nearby). CITATIONS.md: the size noted as a design choice.
+
+#### Comfort objects: a familiar toy calms a frightened creature a little
+
+[`7b70af9c`](https://github.com/DotairZee/zeetures/commit/7b70af9cfeb6feaf3cf5a4d999e61b0f2e6d7b2d)
+
+A player asked on the 2026-11-30 stream whether any items take away fear. The owner chose option B of the design write-up, built on option A's familiarity value.
+
+Familiarity (creatures/Comfort.h, HomeostatMind::familiarity, a new CreatureMind virtual): how well a creature knows a kind of thing, 0-1, read from the mind's own records of that kind: tries, how much they eased its needs other than fear and stress, and the pain and injury it has come to expect from it (harm of 0.06 takes it to nothing). Half at about five good plays. It is separate from habituation, which still governs boredom.
+
+Play that calms (Comfort::felt, called from oldCreature::handleStimulus): when a toy (category 13) stimulates a frightened creature (fear above 32, fully from 96), fear eases by 1.5 x familiarity x fright x temperament x stage (at most 4, at most once every 5 seconds) and stress by three quarters of that. Temperament: exp(-0.3 boldness + 0.25 reactivity), within 0.5-2. Stage: baby 1.6, child 1.4, adolescent 1.15, youth 1, adult and older 0.85. An average adult with a well-known toy gets about 1 unit, the size of one step of a friend nearby (Relationships.cpp) but only while frightened and playing. A stimulus that hurts gets no comfort. The ease is added to what the creature felt (fear and stress decrease chemicals), so the mind learns it as a felt effect of the toy, and watchers see it. Nothing is scripted about seeking the toy.
+
+Developer aids: OPENC2E_TEST_COMFORT="period,level\[,window\]" frightens every awake norn to `level` every `period` ticks and prints COMFORT PLAY, AFTER (fear 5 s after a play, or after a quiet moment), CHOICE (toy play in the afraid and calm windows, with a toy in sight) and LESSON lines. OPENC2E_NO_COMFORT_OBJECTS=1 turns comfort off for comparison, OPENC2E_COMFORT_SCALE=x scales it, and OPENC2E_TEST_COMFORT_HURT=1 hurts the norns with odd UNIDs at every toy stimulus.
+
+Tested on ZH-FAM with copies of the Full world (about 95 norns), frightened to 160 every 1300-1500 ticks, OPENC2E_FAST, 12-minute runs, comfort on against off (two periods each):
+- Relief given per frightened play: familiar toys (familiarity 0.5+) 0.40 fear units (older) and 0.52 (young), at most 4; little-known 0.20/0.33; new toys 0.01-0.02.
+- Fear drop over 5 s from fear 80-200, on: familiar toy 26.1 (n 649), new toy 23.2 (n 280), no toy 9.1 (n 25076); off: 23.1, 20.9, 9.4. Most of this is the game's own toys: some of their stimuli carry a fear decrease (chemical 44, 10-50), and plays with those dropped fear 34-41 against 8-12 for plain plays, familiar or not. The added comfort is too small to show in these drops.
+- Toy play when afraid (toy in sight, first 300 ticks after a fright): on 49/2688 (1.8%), off 67/2654 (2.5%); calm 50/2790 against 79/2745. No learned seeking showed in these runs, nor at 5x and 10x strength in earlier runs. The learned fear change from pushing a toy was negative for about 80% of creatures with comfort on or off (-0.011 on, -0.018 off), from the calming toys.
+- Hurt while playing (OPENC2E_TEST_COMFORT_HURT=1): 28 norns hurt three or more times that started at familiarity 0.2 or more fell from 0.62 to 0.19 on average, 18 of them under 0.05; the hurt half's frightened plays got no comfort, against 157 of 611 eased for the unhurt half.
+- Unit tests: ComfortTest (5 tests: familiarity growth, hurt fading it, relief only when frightened, temperament and stage weights, the mind reading familiarity from saved records); test_openc2e 53 pass, 1 skipped.
+
+Help: a "Fear and comfort" section under What creatures need, and notes in Relationships and Stress. CITATIONS.md: a Comfort objects section (Winnicott 1953, Passman &amp; Weisberg 1975, Harlow &amp; Zimmermann 1959, Zajonc 1968, Hill 1978, and social buffering for the size).
+
+#### Medicine cabinet: a button for each medicine, clickable for that one
+
+[`19cc9d90`](https://github.com/DotairZee/zeetures/commit/19cc9d902e3c5e1f79f52ac376b12741b4758dbb)
+
+The owner: "have each button be a small representation of each medicine,
+and clickable to get each one. I like the idea of when a creature clicks
+it, it gives them the medicine most helpful to them."
+
+Art (art/medicine_cabinet.py, design C; drawn through Antigravity's CLI
+from our brief and checked by us): the three red arrow keys on the control
+strip are now three console keys each carrying a small picture of a
+medicine, left to right cough syrup, fever drops, painkiller, in the
+shelves' colours, readable at 1x. C has six pictures: 0 ready, 1 giving, 2
+resting, and 3-5 giving cough syrup, fever drops, or painkiller with that
+key pressed in and lit and a bottle gone from that medicine's shelf. The
+keys' rectangles (C_BUTTONS, printed by the recipe) are CABINET_BUTTONS in
+creatures/Medicine.h: (12,84)-(25,95), (29,84)-(42,95), (46,84)-(59,95) in
+the 88 x 130 picture.
+
+Behaviour (creatures/Medicine.cpp):
+- The hand's click on a key gives that medicine to the creature at the
+  cabinet (within reach) that needs it most, or, if none there needs it,
+  drops a bottle of it into the tray for the player to give (while fewer
+  than two lie about). The player chose the medicine, so it goes only to a
+  creature it eases, never to one that does not need it (its side effects,
+  a wasted dose).
+- A click elsewhere on the cabinet, and a creature's push, work as before
+  (the worst-off creature there, or the pusher itself, gets the medicine
+  most helpful to it); the key of the medicine given lights.
+- Requests are answered on the tick they come (they were every 5 ticks),
+  so a click is placed by where the hand is when it clicks.
+- The cooldown and lamp are unchanged. Objects have no hover labels in
+  Zeetures, so the keys have none; their pictures say which is which.
+additions/medicine-cabinet.cos makes it with six pictures. Help: "Easing the
+symptoms" describes the keys.
+
+Tested on ZH-FAM in copies of the Full world (fresh test home, "Zeetures
+made" cleared), each with one test click (OPENC2E_TEST_CLICK) at a key's
+centre or elsewhere:
+- Cough syrup key with a coughing norn beside the cabinet: "cough syrup
+  for 5RMX" (histamine B 222, need 5.3); with the norn still falling from
+  a move: a bottle of cough syrup into the tray.
+- Fever drops key, nobody with a fever there: a bottle of fever drops.
+- Painkiller key, nobody there: a bottle of painkiller; the key lit and
+  the chute glowed, then the lamp went amber for the minute's cooldown
+  (OV00 counted 60 to 0).
+- Elsewhere on the cabinet (its right edge), nobody: a bottle of cough
+  syrup, the first in turn, as before.
+- Creature pushes: a norn in pain got the painkiller (picture 5), one with
+  fever toxin the fever drops (picture 4); healthy pushers got nothing (5
+  of 5 in a 16,000-tick run with ten ill norns moved beside it).
+- Unit tests 52 pass, 1 skipped; scripts/check_saves.py passes (below).
+Pictures: previews/medicine-cabinet/v7-\*.png (ready, a key pressed, resting,
+and close-ups of the keys).
+
+#### Medicine cabinet beside the incubator: creatures push it, the hand clicks it
+
+[`727882e0`](https://github.com/DotairZee/zeetures/commit/727882e0fdc1a81d2e99a8591f2a257e43c8c0d1)
+
+The owner chose both ways to bring back C1's medicines: the Doctor shelf
+items (earlier commit) and a cabinet in the world that "creatures can push
+and the hand can click for one dose, with a cooldown", beside the incubator.
+It is a built-in addition (additions/medicine-cabinet.cos), made at every
+world load like the lab's treat dispenser, so every world has it and old
+saves load unchanged.
+
+The object: 2 8 200, a dispenser to creatures (C2 category 8), sprite zmcl
+(previous commit), plane 1450 (behind creatures), at 4856,743 on the
+incubator cave's floor between the mushrooms and the incubator, its base 1
+px into the soil (the floor there is y 866, where a dropped bottle comes to
+rest). It was first a "medicine" (2 12, like the bottles), but the mind
+sees one thing of each category at a time, so a bottle lying in its tray
+hid it from every creature: with ill norns beside it nobody pushed it.
+
+Its push script only passes the press on (OV04 who, OV01 a request) while
+it is ready; creatures/Medicine.cpp (tickCabinets) answers and keeps the
+lamp and the cooldown, so no timer script runs on it: one that fired on the
+same tick as a click took the click's place (a test click on a tick
+divisible by 10 was lost).
+- A creature that pushes it gets the medicine for its own worst symptom
+  (each against where it starts to show: histamine B 42, fever toxin 32,
+  pain 64; at least half of that), given to it there through the bottle's
+  own eat script. Its symptom, not a turn, chooses: what it feels is what
+  the dose eases, so the push is worth learning for the creature that needs
+  it. Nothing to ease, or that medicine already working in it (over 30):
+  nothing, and the cooldown is not spent.
+- The hand's click doses the worst-off creature within reach; with nobody
+  ill there, a bottle of the next medicine in turn drops into the tray for
+  the player to give, while fewer than two lie about.
+- After a dose: picture 1 (giving) for 30 ticks, 2 (resting, lamp amber)
+  for a minute (60 steps of 10 ticks), then 0 (ready, lamp green).
+- No overdose: one dose a minute per cabinet, no second dose of a medicine
+  already working, and (Medicine::step) doses taken close together top a
+  medicine up to 180 in the blood, never past it (the Doctor's bottles
+  too).
+Help: "Easing the symptoms" describes the cabinet. Developer aid:
+OPENC2E_WATCH_MEDICINE also prints each use of the cabinet, totals every
+1,000 ticks, and how many creatures passed within 150 px of it.
+
+Tested on ZH-FAM in copies of the Full world (fresh test home, "Zeetures
+made" cleared):
+- Hand click with nobody ill near: a cough syrup bottle dropped into the
+  tray; lamp ready -&gt; giving -&gt; resting about 60 s -&gt; ready (OV00 counted
+  60 to 0); a click during the cooldown did nothing. With an ill norn
+  beside it, the click gave it fever drops (two runs).
+- Creatures: with ten ill norns moved beside it, 3 pushes in about 5,000
+  ticks (2 doses of cough syrup, 1 healthy pusher given nothing) and 2 in
+  about 4,000 (1 dose, 1 nothing). Unprompted, few creatures pass the spot
+  (about 15 of 100 samples had one within 150 px), and 0-2 pushed it in
+  9,000-10,000 ticks; whether the ill learn to come back is not measured.
+- The same creature asking three times: one dose, then refused twice.
+- Floor: posb 873 for the 130-row picture, so its bottom row is at 866.
+- Unit tests 52 pass (new: DosesTopUpNeverPastTheMost), 1 skipped;
+  scripts/check_saves.py: Home 100/100 creatures, 56/56 eggs, 31/31 kept
+  objects.
+Pictures: previews/medicine-cabinet/v6-in-game-{ready,dosing,resting}.png.
+
+#### Medicine cabinet art: a console-style dispenser in the incubator's family
+
+[`97939b8e`](https://github.com/DotairZee/zeetures/commit/97939b8ea0fc7e6d4abafb71daedc1ebc0edc581)
+
+The owner asked for C1's medicines as a cabinet in the world too, beside the
+incubator, and chose its look from mock-ups (v2 to v5 in
+previews/medicine-cabinet): steel, front-on, no legs, twice the first
+mock-up's size, and "look around at objects in the same area": the
+incubator's chrome tubes, brass knobs, red cylinders and yellow ring, and
+the console's warm-grey housing, red push buttons and glowing green screen.
+Of three designs (A framed with brass-capped posts, B arched like the
+incubator's porthole, C console-style) the owner chose C.
+
+art/medicine_cabinet.py draws it from scratch (numpy and PIL at 4x, as
+lift.py): a squarer warm-grey brushed-steel housing with chrome trim bands
+and brass corner bolts, a yellow-ringed window over three shelves (cough
+syrup, fever drops, painkillers), a dome lamp with a cross on a short chrome
+neck, a control strip of three red arrow buttons and a round green display,
+and a red hopper chute with a yellow rim; worn metal, highlights on chrome,
+brass and glass, shading in the recesses, a contact shadow. 88 x 130, the
+cabinet 80 x 124 standing on row 124. Frames: 0 ready (lamp green), 1
+giving a dose (chute lit, one bottle gone), 2 resting (lamp amber).
+`python3 art/medicine_cabinet.py OUT_DIR [A|B|C|all]` (default C); A and B
+stay in the recipe as the compared designs. The drawing was done through
+Antigravity's CLI from our briefs (size, view, palette sampled from the
+spot, the neighbouring machines) and checked by us at 1x and 4x.
+art/sprites/zmcl.png is C, drawn from scratch (no game pixels), so it ships
+in zeetures-art like zltd.png.
+
+#### Doctor shelf: the medicines' pictures as small as the game's own
+
+[`4e345905`](https://github.com/DotairZee/zeetures/commit/4e345905a9464592022c36cfdafe9b806080b454)
+
+The owner asked for the cough syrup, fever drops, and painkiller pictures on
+the Doctor page to match the game's own tiles. Measured on the page, the
+game's medicine pictures are 13-15 x 20 (fruit up to 30 x 35); ours were 40 x
+\60. The shelf now shows the bottles as they are in the world (zmdb, 16 x 24,
+drawn at that size by art/medicines.py, so they stay crisp), and the separate
+shelf pictures (zmdp.png, 40 x 60) are gone from the recipe and art/sprites.
+
+Tested on ZH-FAM in a copy of the Full world: the Doctor page shows the
+three bottles at the size of the game's own medicines
+(previews/c1-medicines/v2-doctor-shelf.png).
+
+#### Health Kit: the Doctor's volcanic fruit has its picture again
+
+[`b89b96f2`](https://github.com/DotairZee/zeetures/commit/b89b96f2e70a3c8d51113c4b9f06d219020c8593)
+
+The volcanic fruit's tile on the Doctor page was blank: KitSprites looked for
+Images/zfrt.s16 only in the game's own folders (findMainDirectoryFile), but
+zfrt is Zeetures's own sprite and ships beside the program in zeetures-art.
+KitSprites now falls back, for a picture under Images/ that the game's
+folders do not have, to the world's image lookup (imageManager::getImage,
+which ends in findImageFile and so finds zeetures-art, PNG or S16), as the
+world itself draws the fruit. The game's own pictures are found first, as
+before.
+
+Tested on ZH-FAM in a copy of the Full world: the Doctor page shows this
+season's ripe volcanic fruit on its tile (previews/c1-medicines/
+v2-doctor-shelf.png).
+
+#### C1's medicines: cough syrup, fever drops, and a painkiller on the Doctor shelf
+
+[`54484504`](https://github.com/DotairZee/zeetures/commit/5448450442ea6ebd76f50d18317f31445821a534)
+
+A player asked for Creatures 1's cough, fever, and pain medicines back. The
+Health Kit's Doctor page now has three of Zeetures's own after the volcanic
+fruit: cough syrup, fever drops, and a painkiller. Each eases a symptom for a
+while and does not cure the illness, which runs its course. Add to the world
+puts a small bottle beside the creature shown (as the volcanic fruit is put);
+a creature takes it by eating it. Their chemicals show in the shelf's
+readings as for every other item.
+
+Chemistry (creatures/Medicine.{h,cpp}): each medicine gives one chemical of
+its own, in C2 slots the game leaves unnamed and its genomes never use (no
+reaction, receptor, or emitter in any of the six stock genomes, half-life 0):
+Cough Suppressant (160), Fever Reducer (161), and Pain Reliever (162), named
+like the breed packs' chemicals and listed under Medicinal. No genome breaks
+down histamine, fever toxin, or pain, so the engine does: each biochemistry
+step (2 ticks), before half-lives, a medicine in the blood takes 1 + level/64
+of its symptom away (histamine B 233 for the cough, fever toxin 235), or
+1 + level/24 of pain (1), which can come faster (heavy metals), and fades by
+1 every 6 steps (a dose of 150 lasts about 1,800 ticks). Where a genome gives
+the slot a half-life of its own, its own fading is kept.
+- Cough syrup (2 12 201): Cough Suppressant 150, Glucose 20 (a sweet syrup).
+- Fever drops (2 12 202): Fever Reducer 150, Hotness Decrease 40.
+- Painkiller (2 12 203): Pain Reliever 120, Pain Decrease 60, Sleepiness
+  Increase 30 (a little drowsy).
+Scripts in additions/medicines.cos; the bottles (zmdb, 16 x 24) and the
+shelf's pictures (zmdp, 40 x 60) are drawn from scratch by art/medicines.py.
+
+Recovery is deliberately untouched. In all six stock genomes fever toxin is a
+product of the immune organ's antibody reactions (2 antigen -&gt; 1 antibody +
+4 or 1 fever toxin), never a reactant; it only catalyzes Hotness there and
+slows the cooling organ's clock, and Disease.cpp ends an illness on the
+antibody alone. So taking fever toxin away cools the creature without
+slowing recovery, and the fever drops' description says so.
+
+Help: "Illness and medicine" has a new "Easing the symptoms" section; "The
+unnamed chemicals" and the Doctor entry name the three.
+
+Developer aids: OPENC2E_WATCH_MEDICINE=N prints the medicine and symptom
+chemicals of the ill and dosed every N ticks; OPENC2E_TEST_DOSE="201,202,203"
+has every other ill creature (by moniker) eat those medicines, through each
+bottle's own eat script, from OPENC2E_TEST_DOSE_AT (default tick 600) and
+every OPENC2E_TEST_DOSE_EVERY ticks (default 1500) while ill; the rest are
+the comparison.
+
+Tested on ZH-FAM, copies of the Full world with OPENC2E_FAST and
+OPENC2E_TEST_INFECT=16, four copies of about 6,000 ticks (68 dosed and 64
+comparison creatures ill at the first dose, all followed to recovery):
+- Cough (histamine B over 42 makes a cough): dosed mean 57 before the dose,
+  17-19 after, all through the illness; comparison 55-59 throughout.
+- Fever (feverish creatures): fever toxin 95 -&gt; 16 and Hotness 244 -&gt; 19
+  within 300 ticks of the drops; comparison fever toxin 96-122, Hotness
+  245-252.
+- Pain (all creatures given 120 pain every few seconds over CAOS): 20 with
+  the painkiller in the blood against 56 without; sleepiness about 20 higher.
+- Recovery: illness lengths dosed 3,635 ticks (mean) against 3,509, within
+  the spread (1,382-5,136); antibody built at 1.72 against 1.68
+  a 100 ticks.
+Doctor page pictures checked with each medicine chosen. Unit tests: three
+new (MedicineTest.cpp); 51 pass, 1 skipped.
+
+#### Answering with "then": relief sounds glad, not like the need
+
+[`3b505a06`](https://github.com/DotairZee/zeetures/commit/3b505a06f6e82f128626c861aa24407f913e44ea)
+
+When advice eased a need other than hunger, the creature said the need's own
+word with "!" ("tired!", "bored!"), which is how it says it has that need. The
+creatures' words hold no contented word for each need (the list has the
+needs, "yes", "no", "friendly" for the sex drive, and the things and verbs),
+and "no tired" would be cut to "no!" or "tired!" by a child's one-word
+speech. Relief now says what "yum" says after a meal: "yes" and what eased
+it, the thing's word (or the action's, when it was done to nothing): "yes
+toy!", "yes rest!"; a child says "yes!". Hunger keeps "yum". The meaning is
+now "eased:D:W" (W the word); words it has not learned come out in its own
+tongue, and a name of its own for the thing is used, as everywhere.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN with the new
+OPENC2E_TEST_THEN_NEED=10 and OPENC2E_TEST_THEN_VERB=1: boredom raised, "then
+push toy", adolescents to adults, three runs of 12 trials): 17 pieces of
+advice eased boredom, and each was followed by the relief, for example "yes
+mahdo!" (its own name for toys), "yes toy?" (the word not yet sure), and
+"chn-pah!" ("yes" in its own tongue); never the need's word. The aid's new
+options are documented with it. 55 tests pass.
+
+#### Answering with "then": untried advice fades
+
+[`50eb2191`](https://github.com/DotairZee/zeetures/commit/50eb21912a81502c0d6b5ea9ca5ca02619ff0d97)
+
+What the hand's advice adds to an expectation is provisional. Before this, an
+answer the creature never tried stayed at full size until it was tried, so a
+creature told "then hit food" a few times, which then never hit food,
+expected hitting food to ease hunger indefinitely. Now the untried share
+halves every 750 mind ticks (Params::adviceHalfLife, about 5 minutes of game
+time), and the expectation moves with it, never past expecting nothing of the
+action. Advice that is tried is learned as before: taken back if wrong, kept
+if right.
+
+Why 5 minutes: long enough to last until the need comes round again and the
+creature can try what it was told (a fed norn is hungry again within
+minutes), short enough that a hint it never tests does not harden into a
+belief. The provisional shares are now saved with the mind ("provisional
+category decision need share"), so they go on fading after a load.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN "then hit fruit", three runs
+of three creatures with three answers each, Hunger 150, then 15 minutes left
+alone; OPENC2E_TEST_THEN_FOLLOW prints each creature's expectations once a
+minute):
+- untried, the expected hunger change from hitting fruit, at 1, 5, 10 and 15
+  minutes after the last answer: -0.062, -0.036, -0.018, -0.009; -0.064,
+  -0.037, -0.018, -0.009; -0.044, -0.026, -0.013, -0.007; -0.014, -0.007,
+  -0.003, -0.000; -0.033, -0.016, -0.004, 0.000. That is, about half every 5
+  minutes, gone within 15 to 20.
+- tried and hunger did not fall: 0.000 at once (6 tries).
+- tried and hunger happened to fall (-0.078, by chance): kept at -0.062
+  through the 15 minutes, as learned experience.
+- with obedience working again (the previous commit), creatures hit the
+  fruit when told "then hit fruit" in 8 of 27 trials (8% before that fix).
+- unit test ThenAnswers.UntriedAdviceFades: half after 750 mind ticks and a
+  quarter after 1500, across a save and load. 55 tests pass.
+
+Help: "Advice it never gets to try fades by itself, by half every five
+minutes or so." Developer aid: OPENC2E_TEST_THEN_FOLLOW=M.
+
+#### Creatures keep their inborn nudges when a world is loaded
+
+[`c14c49c1`](https://github.com/DotairZee/zeetures/commit/c14c49c123ca7c554ee3a54cbdf5659917813b39)
+
+A loaded creature's genome instincts come to its mind again (stage by stage,
+after its saved state is restored), and the mind skipped every gene it had
+read before. For instincts with a drive that is right: what they did is in
+the saved expectations and priors. But inborn nudges (instincts with no
+drive, among them obeying the hand's verbs) live only in the mind's nudge
+list, which is not saved; only their tries and approval are. So every load
+left a creature with no nudges at all: it ignored "push toy", "come", "hit
+food", and the rest, and its nudge-based habits (backing off a cliff edge,
+resting in a vehicle) were gone, until it reached a new life stage.
+
+applyInstinct now builds a nudge again for a gene read before, with its
+saved tries and approval, unless one with that signature already exists;
+instincts with a drive are still applied once only. The other
+instinct-driven state was checked: drive instincts' expectations, priors,
+and innate defaults are all saved; the dormant ones do nothing either way.
+
+Tested:
+- unit test ThenAnswers.LoadedCreatureKeepsItsInstincts: a mind with an
+  obey-"hit" nudge and a hunger instinct is saved and loaded, and given its
+  instincts again. Told "hit food", its score for hitting food rises by
+  more than 0.05 (it fails without this fix: 0.0076 either way), and the
+  hunger instinct's prior is unchanged (not applied twice). 54 tests pass.
+- in game, a loaded world (Full, OPENC2E_TEST_THEN with fruit, Hunger 150,
+  OPENC2E_WATCH_OBEY; three runs of 12 trials each; the same test on the
+  build before this fix and after it):
+  "eat fruit" said plainly: ate in 17 of 36 trials (47%) before, 24 of 36
+  (67%) after; OBEYS lines 2 before, 107 after.
+  "hit fruit" said plainly: hit in 0 of 36 before, 12 of 36 (33%) after;
+  OBEYS lines 0 before, 29 after.
+
+#### Answering with "then": the creature shows it understood
+
+[`6779a868`](https://github.com/DotairZee/zeetures/commit/6779a868081864dd6a50aaf56750bf1de943a1a1)
+
+Following the hand's advice (a "then ..." answer to a need it spoke of), a
+child or adolescent now says the plan to itself through its private "self"
+speech as it sets about it ("eat..."), and when the need then eases, any
+creature old enough to talk says so: "yum" after a meal, or for other needs a
+new meaning "eased:D", the need's word with "!" ("tired!"). Advice followed
+that eased the need also counts as mild praise for listening: +0.5 approval
+(what a "yes" gives) to each obedience instinct for that verb, so the next
+thing it is told weighs a little more, and its trust in the hand rises with
+it. (HomeostatMind Params::listenPraise and ackTicks; the acknowledgment is
+said within about 4 s or dropped.)
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN, fruit, Hunger 150, "then
+eat fruit"; six runs of 12 trials, three with six creatures and three with
+three): of 12 pieces of advice taken up, 11 were followed by the plan said to
+itself; all 8 that eased hunger were followed by "yum". It ate in 29 of 72
+trials (40%), within the spread of the same test before this change (39% to
+61% by batch of three runs). A real-time run's pictures show "eat..." under
+the hand's "then eat fruit", then "yaumah!" ("food!" in its own tongue: the
+"yum" wording).
+
+Praise for listening could not be seen in game: the creatures loaded from a
+saved world have no obedience instincts at all (no "OBEYS" in a run with
+OPENC2E_WATCH_OBEY), which looks like an older problem: loadState marks the
+instincts' genes as read and keeps their nudges' tries in savedNudges, but
+applyInstinct then skips those genes, so the nudges are never rebuilt. Left
+for its own fix. The unit test checks it instead: ThenAnswersTest's new
+ItShowsItUnderstoodAndListeningIsPraised (a child with an eat-on-hearing
+instinct is told "then eat food", says "self" then "yum", and the instinct's
+saved approval is +0.5); 53 tests pass.
+
+Help: "It shows it understood", and praise for listening, under Answering
+them.
+
+#### Answering a creature with "then": advice about the need it voiced
+
+[`89eed166`](https://github.com/DotairZee/zeetures/commit/89eed16623991262fac792be9a4afdd687be0e1c)
+
+On the stream of 2026-11-30 a norn said "hungry" and the player answered
+"then eat food". Before this, "then" was the one unknown word in that line, so
+it was taught as a name for the hand (or whatever the creature was looking
+at), and the answer was only a plain command.
+
+Parser: "then" and "so" are everyday filler in answerHand, so neither is ever
+taken for a name. The line is read by a new readHandLine (its words, the name
+it may teach, and whether it opens with "then", after any creature's name).
+
+The last remark: each creature records the need it last spoke of and when
+(oldCreature::remarkNeed/remarkTick), written by the mind's need remark, by
+SAYN (sayNeed), and by its answer to "why". A line from the hand that opens
+with "then" within about 15 s of such a remark answers it. Only the creature
+that spoke last (or each named one that spoke) takes it as an answer; the rest
+in earshot hear a plain suggestion. The mind gets it as
+MindPerception::answeredNeed.
+
+The mind (HomeostatMind): an answer is advice about that need. It adds a
+provisional expectation that the suggested action eases the need, weighted as
+learning from watching another creature is (watchShare, so LEARN_WATCHING,
+and the life stage's watchStage), times its trust in the hand, toward easing
+it by 0.3 (at most the need's level), never counted as a try. Trust is how
+doing as it was told has felt (the obedience instincts' effect against their
+inborn strength) times how the hand's advice has turned out (saved as
+"advice tried eased"). The suggestion also weighs 1.5 times a plain command.
+Taken up within about 25 s, the advice is followed; when that action ends
+(finished, or once the need changed), the need it answered is learned in full
+whether felt or not, and if the need did not ease, what the advice added is
+taken back, so bad advice ("then hit food") is unlearned at the first try.
+The creature can still refuse: the answer competes with its other needs.
+
+Tested on ZH-FAM (Full world, OPENC2E_TEST_THEN with fruit and Hunger set to
+150 of 255; children to adults; runs of 12 trials, each a different creature
+in turn; the line comes 3 s after the creature says it is hungry, with a
+fruit set beside it):
+- ate the fruit within 25 s: "then eat fruit" 56 of 108 trials (52%, nine
+  runs), "eat fruit" 29 of 72 (40%, six runs), no answer 45 of 72 (63%, six
+  runs). Being spoken to at all costs a few seconds (it turns to look
+  first), so no answer still scores highest; "then" beats the plain line.
+- expected change in hunger from eating fruit, per trial: "then" -0.001 to
+  -0.007 by batch, plain +0.001, none -0.001. These creatures already
+  expected -0.21 to -0.27 from experience, near what advice promises, so
+  advice adds little to them, as intended.
+- bad advice, "then hit fruit" (six runs of three creatures, Hunger 150 and
+  235): hit 6 times in 72 trials (8%; "hit fruit" said plainly: 0 of 36).
+  Untried, each answer moved the expected hunger change from hitting fruit
+  by about -0.03 (to -0.10 to -0.15 after four or five answers). Each time
+  it was tried and hunger did not fall, it went back to 0.000 (5 of 6 tries;
+  in the sixth hunger fell by chance, -0.024, and it was kept).
+- "then" learned as a name: by no creature, after 972 hearings of "then"
+  lines in 24 runs.
+- unit tests: ThenAnswersTest, 4 new (52 pass): "then" opens an answer and is
+  never a name, "so" is filler; an answer moves the expectation and a plain
+  command does not; bad advice is taken back at the first try.
+
+Developer aids: OPENC2E_TEST_THEN="start,mode,trials\[,subjects\[,youngest,
+oldest\]\]" (modes then, plain, bad, badplain, none), with
+OPENC2E_TEST_THEN_THING (25 for fruit), OPENC2E_TEST_THEN_HUNGER and
+OPENC2E_TEST_THEN_SNAP (pictures); OPENC2E_WATCH_ADVICE prints the mind's
+advice lines (taken, taken up, eased or not). CreatureMind::expectedChange
+reads an expectation for them. Help: "Answering them" under Talking to
+creatures.
+
+#### Mind Kit Genes tab: the violet bars read as plain questions
+
+[`7f88d404`](https://github.com/DotairZee/zeetures/commit/7f88d404029b5a63a4f6f161e5b094c8e524becd)
+
+The four violet mind-gene bars said "Danger", "Food", "Water", and
+"Company", with ends like "slow to learn water". Players read "Water" as
+swimming and "Company" as liking crowds, and asked what the bars meant.
+The owner chose design option C (2026-12-02), after mock-ups of four
+wordings taken from the game:
+
+- The bars now read "What hurts", "What feeds it", "Under water", and
+  "Others", under a heading "Quick to learn..." between the teal and
+  violet rows.
+- Their ends read "slow to learn what hurts ... quick to learn what
+  hurts", and likewise "what feeds it", "what leaves it gasping", and
+  "what others' company does to it".
+- Each violet bar's tooltip first names the needs behind it, e.g.
+  "Pain, injury, and fear: how fast it learns what causes them and what
+  eases them.", then its ends and the usual note on 50%.
+- The note under the bars and the help (Temperament's "The mind's own
+  genes" and the Mind Kit's Genes section) use the same words, and the
+  help says what each bar covers, including that "Under water" is about
+  running short of air, not swimming.
+
+Only display text changed. MindGeneSet::name() keeps the internal keys
+(learning ... company, genes.csv's columns), and the saved mind line is
+unchanged. New MindGeneSet::label() and about() supply the shown label
+and the needs sentence.
+
+Tested on ZH-FAM: test_openc2e 51 pass, 1 skipped (caos.timeslice), with
+three new MindGenesWording tests (keys unchanged, the four labels, ends
+mirror and each readiness names its needs). A headless run with the Mind
+Kit open on Genes in a copy of the Full world: every label fits its
+215 px bar ("What feeds it 100%" needs 132 px), and hovering "Under
+water" shows the new tooltip.
+
+#### Science Kit Syringe: a "?" to the Chemicals help in "A mixture" mode too
+
+[`d0a18932`](https://github.com/DotairZee/zeetures/commit/d0a1893289165f1e52f6dea04dfb1f0330af0830)
+
+The Syringe opens in "A mixture" mode, which has no group chooser, so its
+only "?" (beside the groups in "One chemical") was out of sight until the
+player switched modes (owner, 2026-12-02). Now in mixture mode the "?"
+sits beside the mode buttons; in one-chemical mode it stays beside the
+group chooser, so one shows at a time. The Science Kit help says so.
+
+Tested on ZH-FAM (copy of the Full world, 1400x1000, offscreen): with
+OPENC2E_TEST_UI_CLICKS, the mixture-mode "?" (beside "One chemical") and
+the one-chemical "?" (beside the Immune group) each opened the Help at
+"Chemicals" (OPENC2E_WATCH_HELP_SIGNS logged both clicks). test_openc2e:
+53 passed, 1 skipped (caos.timeslice).
+
+#### Medicine guidance: an illness card in the Health Kit, and "?" signposts to the help
+
+[`e9eec28f`](https://github.com/DotairZee/zeetures/commit/e9eec28f5c87d285a6083e60f03014cc223ccbb4)
+
+From the 2026-11-30 stream feedback (design options, section 1; the owner
+chose options A and C): the player never found the Chemicals and Illness
+help, and "a cough (strain B)" explained nothing, with the antibody's
+number only in a hover.
+
+Illness card (Health Kit, Fitness): under each illness, a card with
+- Symptom: the symptom and the chemical the germs make for it ("Coughing,
+  from Histamine B, which the germs make"), and Fever toxin when fighting
+  the germ makes it ("so it may run warm");
+- Germ: the antigen and the antibody that fights it ("Antigen 5, fought by
+  Antibody 5"), and when it ends (antibody at 90, the full bar, or two days
+  at most);
+- Recovery: what speeds the antibody, read from the creature's genes
+  (Amino Acid and Fatty Acid in the stock breeds), and that none is made
+  while the body is out of energy.
+It never names a cure: the Doctor page and the Ecology Kit's Analyse page
+show what each item gives, and the player works it out. Resting the pointer
+on the card lists where the Science Kit files each chemical named. The
+antibody bar's hover now gives the level and the target, and no longer
+claims that warmth and vitamin C help (neither speeds recovery in the
+engine or the genomes).
+
+Signposts: a small "?" (KitHelpSign) beside the group chooser on the
+Science Kit's Biochemistry and Syringe (One chemical) pages, opening
+"Chemicals"; beside the Health Kit's Illness heading (KitHeading takes an
+optional help topic), and above the Doctor shelf, opening "Illness and
+medicine". The Doctor page change is one line above the shelf; the shelf
+itself is untouched. The Ecology Kit's list of a chemical's Science Kit
+groups moved to C2Kits as KitChemicalGroupsOf, shared with the card.
+
+Help: "What helps" now says what the engine does (the spleen makes the
+antibodies, faster with Amino Acid and Fatty Acid, not at all without
+energy; warmth and vitamin C do not speed it); the Health Kit topic
+describes the card and the "?"; the Science Kit topic mentions its "?".
+
+Developer aid: OPENC2E_WATCH_HELP_SIGNS prints where each "?" is drawn and
+when one is clicked, for OPENC2E_TEST_UI_CLICKS.
+
+Tested on ZH-FAM (copies of the Full world, 1400x1000, offscreen): a norn
+given strains B and D (OPENC2E_TEST_INFECT=1:BD) showed both cards
+(Antigen 5/Antibody 5 and Antigen 7/Antibody 7, Amino Acid and Fatty Acid);
+the card's hover listed the groups; clicking each "?" through
+OPENC2E_TEST_UI_CLICKS opened the Help at "Illness and medicine" (Illness
+heading, Doctor) and "Chemicals" (Biochemistry); the Syringe's "?" drawn
+beside its group chooser. Pictures in previews/medicine-guidance.
+test_openc2e: 53 passed, 1 skipped.
+
+#### Disease: read how a creature's genes fight a strain, for the Health Kit
+
+[`c90ffe03`](https://github.com/DotairZee/zeetures/commit/c90ffe030c8f7abd93a6a5ab82321e91ad2f5b46)
+
+Adds Disease::defenceAgainst(genome, antigen), which walks a genome by
+organ (dormant genes skipped) and reports whether a reaction turns the
+strain's antigen into its antibody, what else that reaction makes, and the
+chemicals on that organ's clock-rate receptors (non-inverted ones speed it,
+inverted ones slow it). The Health Kit's new illness card uses it, so the
+card describes any breed as its genes are, not as the stock norn is.
+
+Checked against the engine and Creatures 2's own genomes (norn, ettin and
+grendel alike): the spleen turns two of an antigen into one antibody plus
+Fever toxin (four for antigens 0-4, one for 5-7); its clock rate comes from
+two digital receptors on Amino Acid and Fatty Acid (above 16), so it runs
+at 128 without them and 176 with both, about 37% faster; c2Organ::tick runs
+no reaction at all without ATP. Vitamin C feeds only the spleen's repair
+rate (it mends the organ, it does not speed antibodies), and nothing in the
+genomes or the engine makes warmth speed recovery. The symptom chemicals
+were checked too: Histamine A over 58 sets off a sneeze, Histamine B over
+42 a cough, Sleep toxin turns Sleepiness Decrease into Sleepiness, and
+Fever toxin makes Hotness.
+
+Also: Disease::antibodyToRecover() and longestIllnessTicks() expose the
+course of an illness (90, and 36,000 ticks), and symptomOf() names a
+strain's symptom from its toxin. catchSome() takes an optional strain.
+
+Developer aid: OPENC2E_TEST_INFECT=N:BD gives each of N creatures those
+strains by letter (at most two), and the selected creature now comes
+first, so OPENC2E_OPEN_KITS shows the ill one.
+
+Tests: DiseaseTest (5 new) builds small genomes shaped like a norn's and
+checks the spleen is found, another organ's clock and the repair rate are
+not counted, an inverted receptor slows, dormant genes are left out, and
+each toxin names its symptom. test_openc2e on ZH-FAM: 53 passed, 1 skipped
+(caos.timeslice, as before).
+
+#### Walkable tube: the two unmarked pieces are seen through the glass, muted
+
+[`a8db121c`](https://github.com/DotairZee/zeetures/commit/a8db121cb085086479fe5b31f71c7f4a3a4400aa)
+
+The owner, on the wedge over the hut roof and the stick by the crane that
+the previous commit moved behind creatures: they should be behind the
+tube's glass as well, and look as muted as the rest of the backdrop. The
+previous commit only left them out of ztwf, so they stayed crisp and
+bright, unlike the cave and trees seen through the tube.
+
+FRONT_BEHIND is now taken out of the owner's front marking itself, so
+those pixels are treated as the rest of the backdrop: the tube's glass
+is laid over them, its inside shows them through the same muted,
+darkened, desaturated cave dither, and the dither's glass pixels cover
+them in ztwf; where they fall under the tube's lower rim, the rim covers
+them as it covers any backdrop. The cave's reference mean is still
+taken over the inside as it was (without these pixels), so the rest of
+the tube keeps its exact look.
+
+Tested on ZH-FAM: engine dump against the Python recipe, max difference
+0 in ztwb, ztwf, ztwr and ztwg; ztwr and ztwg unchanged; the empty scene
+(background, ztwb, ztwf) changes in 1,038 pixels, all at the two pieces
+(875 at the hut, 163 at the crane) and none elsewhere: mean brightness
+47.7 to 35.0 and saturation 29.9 to 11.2 at the hut, 105.7 to 48.3 and
+53.2 to 13.1 at the stick. A creature moved over the CAOS port to each
+spot is in front of both pieces and behind the glass (snapshots at the
+owner's view, 3x zooms).
+
+#### Walkable tube: two marked pieces by the hut and crane go behind creatures
+
+[`0591d888`](https://github.com/DotairZee/zeetures/commit/0591d888ba2c1bfc4c4f602fcfcbed245d433ce5)
+
+The owner circled two more parts of the tube's front picture (ztwf) that
+covered a creature walking in the tube: the dark wedge over the hut
+roof's ridge where the tube meets the hut, and a pale stick by the top of
+the bamboo scaffold crane. Both came from the owner's front marking
+(art/tube_walk_data/front.png), which puts those pixels of the scene in
+front of creatures.
+
+FRONT_BEHIND (two world polygons, traced from the owner's outlines: the
+wedge, and the stick as a whole) now takes those pixels out of ztwf only.
+The front marking itself is unchanged, so the scene is drawn as before
+(the tube's glass is still kept off those pixels and the empty tube looks
+the same); the hut roof below the wedge, the deck rails, the crane, its
+lamp and pulley, and the mast stay in front. Recipe (art/tube_walk.py)
+and engine port (madeart/tube_walk.cpp) changed together.
+
+Tested on ZH-FAM: engine dump against the Python recipe, max difference
+0 in ztwb, ztwf, ztwr and ztwg; ztwb, ztwr and ztwg unchanged from the
+previous commit; ztwf loses 1,038 pixels (875 at the hut, 163 at the
+crane), all inside the two outlines, and gains none; the empty scene
+(background, ztwb, ztwf) differs in 0 pixels. A creature moved over the
+CAOS port to each spot now shows in front of both pieces (before and after
+snapshots at the owner's view, with 3x zooms).
+
+#### Walkable tube: backdrop trees no longer drawn over creatures in it
+
+[`ccf34504`](https://github.com/DotairZee/zeetures/commit/ccf34504107cef1db56745984992153eb09891ae)
+
+The owner saw backdrop tree trunks and foliage drawn over creatures
+walking in the glass tube between the domed lab and the gene lab, over
+the bamboo hut and by the cage lift. ztwf, the tube's picture in front of
+creatures, took every other pixel of the whole tube on a checkerboard.
+Inside the tube those pixels are a Bayer dither of two things: the glass's
+own light and shade, and the cave behind the tube (its rock and the
+backdrop trees, relief brought out). About half of what went in front was
+the cave, so the trees covered creatures.
+
+ztwf now keeps only the glass: inside the tube, the dither's glass pixels
+(all of them, not only on the checkerboard, so a creature still reads as
+behind glass); the rims keep the checkerboard; the rings, the turned dock
+collar and the owner's front mask are unchanged. The cave pixels stay in
+ztwb, behind creatures. The empty tube looks the same, because ztwb holds
+the same pixels under the ones taken out. Changed in the recipe
+(art/tube_walk.py) and its engine port (madeart/tube_walk.cpp) together.
+
+Tested on ZH-FAM: engine dump (OPENC2E_DUMP_MADE_ART) against the Python
+recipe, max difference 0 in all four pictures; ztwb, ztwr and ztwg are
+unchanged from before; ztwf drops 61,024 cave pixels and adds 42,611
+glass pixels; the empty scene (background, ztwb, ztwf) differs in 0
+pixels. A creature moved over the CAOS port into the tube at both of the
+owner's spots now shows in front of the trees (before and after
+snapshots at the owner's view). test_openc2e: 48 pass.
+
+#### Import: an exported creature's age counts only the time it lived
+
+[`8689eccc`](https://github.com/DotairZee/zeetures/commit/8689eccc8a45d756c2be6ab47a508e30e19fd092)
+
+A player streaming the game saw a nine-day-old norn still a youth, sorted
+among the adults and older than one (2026-11-30), and guessed it was because
+she had exported her and imported her again later. She was right: an export
+kept the creature's birth as a tick of the world's clock, and an import put
+it back as it was, so the time it spent in the file (in the world it left;
+in another world, that world's unrelated clock) counted toward its age,
+while its body, and so its life stage, did not age meanwhile.
+
+An export now says when it left ("exported-at", the world's clock). On
+import the creature is born as long before now as it had lived when it
+left, and its life story's ticks move with it. Files exported before this
+don't say when they left and come back as before. Help (Import Creature)
+says so.
+
+Tested on ZH-FAM in a copy of the Full world: a norn that had lived 8,556
+ticks was exported, the world ran on and was saved 150 and then 1,650 ticks
+later, and on import the norn was 8,556 ticks old both times (it would have
+been 8,706 and 10,206). Developer aid prints: OPENC2E_TEST_IMPORT_CREATURE
+now prints the imported creature's age, and the export's log line its tick
+and birth tick.
+
+#### Keys: Ctrl+S saves the world, Ctrl+R repeats what the hand said
+
+[`ee64233e`](https://github.com/DotairZee/zeetures/commit/ee64233ee7d7e6bb74cb7d6a4ada6979217591bd)
+
+A player streaming the game pressed Ctrl+S to save and got their last line
+said again instead (2026-11-30): Ctrl+S repeated speech, as C2's manual
+has it. Ctrl+S now saves the world, as File &gt; Save World does (the menu
+shows the shortcut, and the same "World saved." message follows), at most
+once a second while the key is held; Ctrl+R repeats the hand's last line,
+as Ctrl+S did. Help (The keyboard, Talking to creatures, How words are
+learned) updated.
+
+Both shortcuts are now Engine::ctrlShortcut. Developer aid:
+OPENC2E_TEST_CTRL_KEY="N,L\[;N,L...\]" presses Ctrl and letter L at world
+tick N. Tested on ZH-FAM in a copy of the Full world: Ctrl+R said "hello"
+again; Ctrl+S at ticks 130, 133, and 150 saved at 130 and 150 (133 was
+within the second).
+
+#### Teaching computers: the word list stays open after the right-click
+
+[`0bbe131a`](https://github.com/DotairZee/zeetures/commit/0bbe131ad09b605e06443aa4c546537d52263807)
+
+The list opened on the right-click that asked for it, and ImGui, which
+closes popups on a right click outside them, saw that same click a frame
+or two later and closed it again: the player saw it flash and vanish.
+The list now opens once ImGui has seen the click end (or after a few quiet
+frames if it never sees it).
+
+OPENC2E_TEST_CLICK's right click now reaches ImGui too, as a real one
+does; the earlier test passed only because it did not. Tested with it on
+the verb computer ("pull") and the feelings computer ("hungry"): the list
+stays open and the computer turns to the chosen word.
+
+## Version 0.59.0
+
+Changes from a player's stream. The Observation Kit lets you choose its columns (illness, weakest organ, drives, mood, and more) and tick which kinds to list, norns, grendels, and ettins, and each world remembers your choice. Following a creature moves the view only when it nears the edge (or keeps it centred, in Preferences), and the view waits while you carry the creature. An illness notice stays on the status bar while the creature is ill, and the pointer no longer vanishes when you drag a creature over a kit. The Science Kit lists every drive's Increase and Decrease together, leaves no chemical out of its group, and can sort A-Z; organs are named correctly, the health wording is plainer, and the help covers organs, immunity, and the ageing clock. Words take a few spaced hearings to learn, adolescents quickest; right-click a teaching computer to choose a word from a list; and the young are drawn to a teaching computer while it still teaches them. Coughs are spaced out and varied, Speech History shows each line as it is said, a star adds a favourite place, and the help has a Plants topic.
+
+### 2 December 2026
+
+#### Version 0.59.0
+
+[`5999a7bd`](https://github.com/DotairZee/zeetures/commit/5999a7bda8931d2b7225add3c8127382de503a26)
+
+#### Mind: the young are drawn to a teaching computer while it still teaches them
+
+[`6ff6385c`](https://github.com/DotairZee/zeetures/commit/6ff6385c303cff8f58f6e4f291c6bed8647cf974)
+
+A player streaming 0.56 wished young creatures used the learning computer
+by themselves, through curiosity, without "slow to learn" creatures
+avoiding it (2026-11-30). Pressing the computer gave the presser only a
+small pleasure and boredom drop, which the mind soon took for granted, and
+the words it learned there counted for nothing in its choices.
+
+Now the engine counts each teaching machine hearing that moved on a word
+the creature did not know yet (oldCreature::machineWordHearings, passed as
+MindPerception::wordHearings with the machine's category), and the mind
+keeps it as learning progress at that kind of thing (wordProgress, 0-1,
+saved as "wordprogress" lines). It rises with each press that taught
+something new and falls with each that taught nothing; it is counted in
+hearings, not in how much was learned, so a slow learner keeps the pull
+longer rather than losing it. Pressing or pulling that kind of thing is
+then worth wordCuriosity (0.18) x progress x the life stage's weight
+(baby 0.3, child and adolescent 1, youth 0.6, adult 0.3, old 0.2, senile
+0.1), with curiosity's boredom, temper, and pressing needs, as part of the
+grey curiosity in the Mind Kit ("still learning words there"). Only a
+machine in sight with words still new to the creature draws it
+(SeenAgent::newWords); before it has pressed one, that counts as progress
+of wordPrior (0.5). Hearings while another creature presses draw it a
+little too.
+
+Developer aids: OPENC2E_WATCH_TEACHING lists each such hearing;
+OPENC2E_TEST_COMPUTER_PULL=N sets down N children and adolescents beside
+the verb computer and counts its presses and the words they know of it.
+Test world, 6000 ticks, five set down: 3 presses and no words learned with
+wordCuriosity 0, against 97 presses and three of the five knowing all 17
+of its words (one 12) with it on; 456 of the 470 new-word hearings went to
+children and adolescents. Help and CITATIONS.md updated.
+
+#### Teaching computers: right-click to choose a word from a list
+
+[`b15b218e`](https://github.com/DotairZee/zeetures/commit/b15b218ed4094c726524a3484d3a7ba7cdea2328)
+
+A player streaming 0.56 had to click through every word of the learning
+computer to reach the one they wanted, and asked for a list to pick from
+(2026-11-30). A right-click on the verb computer (3 3 1) or the feelings
+computer (3 3 2), which cannot be picked up, now opens a list of the
+computer's words by the hand, in the player's word list and language, with
+the selected creature's progress: a tick for each word it knows, a dot for
+each it is learning. Clicking a word sets the computer one word before it
+and has the computer press itself. Its own unchanged activate script then
+takes the path a creature's push takes: it steps on to the chosen word,
+shows it, says it, and teaches it as usual; the presser's reward goes to
+the computer itself, which is not a creature, so it is ignored. The laptop
+(right-click picks it up) and the noun teacher are left out.
+
+The list follows the world point where it was opened as the view moves.
+Blackboard gains read-only wordCount, wordIdAt, and wordTextAt.
+Developer aid: OPENC2E_TEST_WORD_PICKER="I\[,F\]" chooses the I'th word once
+the list has been open F frames, and prints the word the computer shows 40
+ticks later. Tested in the test world through a real right-click
+(OPENC2E_TEST_CLICK): the computer moved to the chosen word ("yes").
+Help (How words are learned) updated.
+
+#### Words: a learning curve, so a word takes a few spaced hearings
+
+[`262529f3`](https://github.com/DotairZee/zeetures/commit/262529f309e28b8a457f18ed042a0d936590249a)
+
+A player streaming 0.56 found that babies learned their first words "pretty
+instantly" (2026-11-30). Measured with OPENC2E_TEST_LEARN: under the
+experimental language system a word named while a creature looks at the
+thing counts x2.5, and the hand speaking to a baby x1.5 more, so one typing
+of "Mama" gave a baby 135 of the 128 needed; children and adolescents also
+learned in one hearing. In classic mode a baby needed four hearings, but
+there was no spacing rule, so four typings in four seconds did it.
+
+Now one hearing of a word not yet known moves it at most a share of the
+way (hearingShare, WordCurve.h): at best a baby needs 5 hearings, a child
+4, an adolescent or youth 3 (adolescents stay quickest, as the player
+noticed), an adult 4, the old 5, and the senile 7. The share is scaled by
+the creature's readiness: its brain organ (growth, daze, and stress), a
+lightning polyglot, the Bony, and its temperament's quickness with new
+words. A hearing within 15 s of the last gets a third of the share, in
+both language modes. The situation (looking at what is named, spoken to,
+family, overheard) still decides how much of the share a hearing gets. A
+word once known and then forgotten is not held back (the experimental
+system's savings), nor is the Stone of Knowledge.
+
+Language::heard no longer records a word's best strength from the
+uncapped gain; hearWord records it after the curve (Language::reached),
+and Language::knewOnce tells a forgotten word from a new one.
+
+Measured in the test world (median of three per stage, hearings 20 s
+apart, looking at the thing): baby 6 (5-7), child 5 (3-7), adolescent 3
+(2-3), youth 3 (3-4), adult 4-5 (2-6), against 1-2 before under the
+experimental system. Help (Talking to creatures &gt; How words are learned)
+and CITATIONS.md (The learning curve for words) updated; unit tests in
+WordLearningTest.cpp.
+
+#### Developer aid: OPENC2E_TEST_LEARN measures hearings to learn a word
+
+[`4b0e09bd`](https://github.com/DotairZee/zeetures/commit/4b0e09bd5520b1f500482d869d6416aab779ac36)
+
+OPENC2E_TEST_LEARN="start,gap,reps,scenario\[;scenario\]" picks up to three
+norns of each life stage from baby to adult that have hardly heard a word,
+and every gap ticks has each hear it once through the real learning code
+(hearWord, and Language::heard under the experimental language system),
+looking at what it names. Scenarios: mama (the hand's word, looking at the
+hand), look, food (looking at food), and push (the verb computer's word,
+looking at the computer). It prints each hearing's familiarity and, at the
+end, how many hearings each creature needed. Creature::setAttentionFocus
+lets the aid point a creature's attention for the hearing.
+
+Used to measure the stream report that babies learn their first words
+"pretty instantly" (2026-11-30).
+
+#### Observation Kit: player-chosen columns, illness column, species filter
+
+[`07273ff1`](https://github.com/DotairZee/zeetures/commit/07273ff17724315595ec29b28b9479b64d6dc23f)
+
+From a player's stream (2026-11-30): the Details list asked for illness at
+a glance, a way to leave out grendels and ettins, and fewer moving parts
+than "Doing".
+
+- Columns are the player's choice. A Columns... button (or a right-click on
+  any heading) opens a picker grouped as About it, Health, Family and mind,
+  and Needs: sex, species, life stage, age in days, where, doing, awake or
+  asleep, health, illness, pregnant, weakest organ, immune to, generation,
+  parents, children, words known, mood (the mind's contentment), strongest
+  need, and each of the 17 drives as a bar. "The usual columns" restores
+  the defaults: sex, species, stage, age, where, health, illness, pregnant
+  (Doing is now off by default). Name and Go are always shown.
+- Illness column: the strains a creature is ill with (Disease.h), in
+  orange, or a dim "well"; a grendel's row names the strain it carries.
+- Species tick boxes (Norns, Grendels, Ettins, with counts), all on at
+  first.
+- Both choices are kept with the world in its settings.txt
+  ("observation-columns", "observation-species").
+- Life stage and age are separate columns. Stage sorts by stage, then age;
+  age sorts by days.
+- Pregnant reads "yes, &lt;time since conception&gt;" instead of a percentage
+  that always showed 100%.
+- Columns sort by their value (numbers, levels, stages) or alphabetically
+  for text such as Where and Parents.
+- Developer aids, for one run and not saved: OPENC2E_OBS_COLUMNS,
+  OPENC2E_OBS_SPECIES, OPENC2E_OBS_PICKER, OPENC2E_OBS_SORT.
+- Help: the Observation Kit Details topic describes the filter and the
+  picker.
+
+#### Help: a Plants topic
+
+[`dafb7120`](https://github.com/DotairZee/zeetures/commit/dafb71200bd2c8707564ab92374d5ba469d45eae)
+
+A player could not tell what the plants were, which were harmful, why
+one crept toward a creature, or what spoiled food looks like (stream
+feedback, 2026-11-30: "add a botany section"). New topic in The world:
+the seasonal fruit bushes and their looks, growth and fruit; the old
+world's plants and what each does to a creature; the harmful plants;
+the creeping tendril plant (harmless: a push slides it, and it creeps
+a little by itself now and then); the desert bloom; soil and
+lightning; and how fruit goes from ripe to overripe to rotten. Also
+"Food and hunger": fruit falls when ripe, then goes overripe.
+
+#### Places: a star adds a favourite place, not "+"
+
+[`a7225f56`](https://github.com/DotairZee/zeetures/commit/a7225f563fe71365d800a0ac549f03cb8881ee4f)
+
+A player took the "+" beside Places for zoom (stream feedback,
+2026-11-30). The button now shows a drawn five-pointed star (the usual
+sign for keeping a place), greyed when all six places are named, and
+its tooltip reads "Add Place: ...". Help updated.
+
+#### Speech History shows the newest line as it is said
+
+[`e87783e2`](https://github.com/DotairZee/zeetures/commit/e87783e2eea9343796f1aee789f4853f9bb73f0d)
+
+The list updated live, but the closed box showed only a line the player
+had picked (blank at first), so a player thought it never updated
+(stream feedback, 2026-11-30). Until a line is picked the box now shows
+the newest one ("Name: words"); Say says the line shown, and after
+saying a picked line the box follows the newest again (the hand's own
+line, so Say repeats it). Tooltips and Help updated.
+
+#### Coughs spaced out and varied
+
+[`03cbd04c`](https://github.com/DotairZee/zeetures/commit/03cbd04cd119be09931a2b084f8b4cd459289f51)
+
+An ill creature coughed about every 1.4 s with the same clip each time
+(C2's cough script asks for only 3-20 ticks between coughs), and a
+player turned world sounds off over it (stream feedback, 2026-11-30).
+
+- LTCY: a C1/C2 cough (action 3) waits a further 40-90 ticks.
+- SNDE: a creature's cough sound (event 67) plays at a pitch of its own,
+  0.88-1.12 in seven steps, and not at all within 1.2 s of another
+  creature's cough (the cough itself still happens).
+- SoundManager::playSound and Agent::playAudio take a pitch (resampled
+  copies made once, as for voices).
+- OPENC2E_PLAIN_COUGHS turns both off for comparison.
+
+Test (world copy, every norn dosed with histamine B for 100 s): 6,867
+coughs before, 1,153 after. Fewer coughs also means a little less
+spreading, since a cough spreads germs as a sneeze does.
+
+#### Health wording, age wear, and help on organs, immunity, and the aging clock
+
+[`dea72989`](https://github.com/DotairZee/zeetures/commit/dea729893d1486730a37ca4c897781e252f3e7ab)
+
+The Observation Kit's health hover ("Its weakest organ's strength (what
+failing kills it)") and the Health Kit's read plainly now. With the organs
+named right, the weakest organ in old creatures is the skin, so the Health
+Kit's note for an old creature that is not ill and has no heavy metals
+says it is worn with age and nothing to treat, instead of "failing"; a
+failing organ's note says to keep the creature fed and calm rather than
+pointing to the Doctor's medicines.
+
+Help: Organs (what harms them, what helps them mend, the liver, wear with
+age), immunity (it fades in about half an hour of play and leaves no
+memory), the ageing clock (Time's arrow holds the life-stage switches; a
+failed one would kill, not stop ageing), and the Science Kit's groups and
+A-Z.
+
+#### Chemical groups: every drive with its Increase and Decrease, nothing left out
+
+[`85e409e1`](https://github.com/DotairZee/zeetures/commit/85e409e17f300eb8f1ebe4ff244450f2db51d57d)
+
+From a player's stream (2026-11-30): Sex Drive Decrease and every other
+Increase and Decrease chemical were only under All, among 256.
+ChemicalNamesManager now puts each drive's Increase and Decrease straight
+after it in every group that has the drive (Broodiness too), and adds each
+named chemical the game's groups leave out to the group the Chemicals help
+topic puts it in, with two new groups, Smells and Life and movement. Every
+named chemical is now in at least one group.
+
+Science Kit: an A-Z tick box on the Biochemistry and Syringe pages sorts a
+group by name (kept as chemical-sort in the world's settings). Developer
+aids OPENC2E_TEST_CHEM_GROUP and OPENC2E_TEST_CHEM_SORT.
+
+Chemical readings (Doctor, Analyse): a chemical's hover names the Science
+Kit lists it is in, and a medicine is "medicine", "the immune system", or
+both by its groups (the player looked for Denebriant's Dehydrogenase under
+Immune). The kinds no longer depend on group order: medicine first, then
+drives (Increase too), and food only for food itself.
+
+Breeder's Kit: the hormone bars skip Sex Drive Increase and Decrease and
+breed packs' chemicals at nothing.
+
+#### Kits: name organs and genes by their own gene numbers
+
+[`3a2c92ae`](https://github.com/DotairZee/zeetures/commit/3a2c92aeba8f934a82fbb743b2848dca21771dae)
+
+Gene notes (.gno) are keyed by each gene's own number (the "which" byte of
+its header), but KitNoteFor matched them by a gene's place among its kind.
+The stock genomes' organs are not in number order, so every organ name in
+the Health Kit, the Science Kit's Physical page, and dDNA was wrong: the
+CNS Regulator Lobe Support organ showed as "Liver", the liver as "Spleen",
+and the skin as "Time's arrow". Look up by the gene's number, and by its
+place only when that number has no note.
+
+#### Pointer: no longer vanishes when dragging a creature over a kit
+
+[`65d2fb1c`](https://github.com/DotairZee/zeetures/commit/65d2fb1c36f5b5063d1353b211fa5898971793fd)
+
+Two tests decided the pointer: Engine::drawWorld left the hand undrawn
+while ImGui had a window hovered, and SDLBackend showed the system
+pointer only while ImGui wanted the mouse. With a mouse button pressed
+over the world and still held (dragging a creature just picked up),
+ImGui says no to both, so over a kit window the hand was drawn behind
+the kit and the system pointer stayed hidden: no pointer at all until
+the button was let go (a player's stream, 2026-11-30).
+
+UiPointer::overInterface (src/common/UiPointer.h) asks ImGui which
+window is under the mouse (FindHoveredWindowEx), whoever owns a held
+button, and both places now use it, so the hand is hidden exactly where
+the system pointer shows.
+
+Developer aids (C2ToolBar.cpp): OPENC2E_TEST_MOUSE="frame,x,y\[,what\];..."
+sends mouse moves as SDL events (what: r right-click, d press and hold,
+u let go, c to the selected creature, t follow it);
+OPENC2E_WATCH_POINTER=1 prints whether any pointer can be seen and what
+covers the hand.
+
+#### Status bar: an illness notice stays while the creature is ill
+
+[`bb4dbdd5`](https://github.com/DotairZee/zeetures/commit/bb4dbdd5904887c822409cc1a85c1a5c9e62438c)
+
+The "Ill" notice was a one-time chip: the bar shows only the three newest
+notices, so any three newer ones (a birth, an egg, a faint, another
+illness, a recovery) pushed it behind "+N" while the creature was still
+ill, and clicking it to go to the creature cleared it (a player's stream,
+2026-11-30).
+
+Now an Ill notice whose creature is alive and still has that illness
+(Disease::illnessesOf) is chosen for the bar first, newest first, then
+the newest other notices, still at most three and in date order.
+Clicking it goes to the creature and leaves it there; Dismiss and Clear
+all still remove it. Its tooltip says it stays while the creature is
+ill, and "+N" now counts "other notices", since they can be newer.
+
+Developer aids: OPENC2E_WATCH_NOTICES=1 prints the bar's notices when
+they change; OPENC2E_TEST_NOTICES_AT=T delays OPENC2E_TEST_NOTICES to
+world tick T.
+
+### 1 December 2026
+
+#### Follow: move the view only near the edge; wait while the creature is carried
+
+[`daccba52`](https://github.com/DotairZee/zeetures/commit/daccba522732c888fe81b764d43725257a92edf1)
+
+Stream feedback (2026-11-30): following kept the creature pinned to the
+middle of the view, which made the rest of the world hard to use, and the
+view chased a followed creature picked up with the hand.
+
+- Camera::updateTracking: new follow style "edge", now the default. While
+  the followed creature is in view, the view stays still and moves only
+  enough to keep it a sixth of the width and a fifth of the height (at
+  least 80 and 90 world pixels) from each edge. A creature out of view is
+  centered first. "Center" keeps the old behavior. Saved per world as
+  follow-style (edge or center).
+- A followed creature carried by the hand no longer moves the view (the
+  hand floats with the view, so the view ran away); following resumes
+  where it is put down, and Follow stays on.
+- Zooming while following by the edge zooms about the pointer as usual,
+  then keeps the creature in view.
+- File &gt; Preferences &gt; Display: "Following a creature, the view:" moves
+  only when the creature nears the edge, or keeps it in the centre.
+- Help: Looking round the world and the Preferences list describe both.
+- Test director: "followstyle edge|center", "click followed", "click
+  here", "hover view X Y", and "camera" prints the followed agent's place.
+
+## Version 0.58.2
+
+A Weather frame rate choice in Preferences > Display: the rain, hail, snow, dust, and clouds can move every frame (as before) or in steps, 30, 20, 15, 12, or 10 times a second, closer to how the creatures move. Each world keeps its own choice.
+
+### 1 December 2026
+
+#### Version 0.58.2
+
+[`c662831d`](https://github.com/DotairZee/zeetures/commit/c662831dc2eccb4727604a347b5e324907e26a92)
+
+#### Weather frame rate preference
+
+[`c806d04e`](https://github.com/DotairZee/zeetures/commit/c806d04e315bcf79b14879c08f77364a49e8e2d9)
+
+Preferences &gt; Display gains a Weather frame rate choice below the
+creature frame rate: every frame (the default), or 30, 20, 15, 12, or 10
+steps a second, the rain, hail, snow, dust, and clouds held still between
+steps. Saved per world as weather-frame-rate and reread at each world
+load; OPENC2E_WEATHER_FPS=N overrides it for tests. Help describes it.
+
+Checked in-game: choosing 10 a second stepped the sky every sixth frame
+of a 60 fps recording at once, the world's settings.txt kept it, and it
+held after a restart.
+
+## Version 0.58.1
+
+The Mind Kit's Feelings, Choosing, and Words pages are shorter: the Over time chart is half as tall, the choices sit closer together, and the Words page's lists of names are laid out in columns.
+
+### 1 December 2026
+
+#### Version 0.58.1
+
+[`355a3b96`](https://github.com/DotairZee/zeetures/commit/355a3b96ff139f7ff9f45248c29cce92eb93e93b)
+
+#### Mind Kit: shorter Feelings, Choosing, and Words tabs
+
+[`1cc018d1`](https://github.com/DotairZee/zeetures/commit/1cc018d1440aeba7a81b492cb20526bb71ca38f0)
+
+The Feelings tab's Over time chart is half as tall (labels every 50%).
+Choosing drops the blank line between options and tightens the outcome
+rows. The Words tab lays its own names out in three columns and the
+colony's names in two, with a wider wrap for the known words.
+
+## Version 0.58.0
+
+Kit pages moved to the kits they belong in: Breeds to the Hatchery, the world's counts to Chronicles, Mood under Feelings, one Places page, and the mind genes to a Genes page in the Mind Kit. Analyse moves to the Ecology Kit, opens from Census's kinds, and says which creatures need the object now; the Health Kit's Mind page is gone.
+
+### 1 December 2026
+
+#### Version 0.58.0
+
+[`6843992f`](https://github.com/DotairZee/zeetures/commit/6843992f4fadeeb0b27c362257df5d7d62349116)
+
+#### Kits: Analyse moves to the Ecology Kit; the Health Kit's Mind tab goes
+
+[`14e059c7`](https://github.com/DotairZee/zeetures/commit/14e059c70b863d0a822c7d6623673a68cab41f04)
+
+The rest of the owner's kit audit (2026-12-01):
+
+- Analyse is now the Ecology Kit's fourth page (Map, Monitor, Census,
+  Analyse), since it is about objects rather than the selected creature.
+- Census: clicking a kind opens a menu of its objects, each with its
+  picture and count (most C2 objects have no names of their own), and
+  choosing one analyses it.
+- Analyse gains "Who needs this now": for an object that eases a drive
+  (the drive-decrease chemicals, or food for hunger), how many living
+  creatures need it strongly now, listed by need.
+- When the analysed object is eaten or removed, the page moves to
+  another of its kind, or says none are left, instead of a page cut short.
+- The Health Kit drops its Mind tab: the needs are on Drives and the
+  mind is the Mind Kit's. Tabs are now Fitness, Drives, and Doctor.
+- Help updated to match.
+
+#### Kits: pages moved to the kits they belong in (the owner's kit audit)
+
+[`87a120e5`](https://github.com/DotairZee/zeetures/commit/87a120e5cd99257d3d85d13489a9754dd43316b1)
+
+- Breeds: from the Breeder's Kit to the Hatchery, whose pages are now
+  Eggs and Breeds. Every breed you have is about starting a life, not about
+  the selected creature; the Breeder's Kit keeps Reproductive,
+  Insemination, and Aphrodisiacs.
+- "Since this world began" (hatched, laid, died, imported, exported, alive):
+  from the Ecology Kit's Census to the top of the Chronicles Kit's
+  Statistics. They are the world's history; Census keeps its ecology.
+- Mind Kit: Mood beneath Feelings, as "Over time" (how content it is now
+  and how content it has been, on one page). Memory map and Places as one
+  Places page, the map and then the list (the list shorter, 260 high, so the
+  kit fits). A new Genes page: the mind's inherited settings, from the
+  Owner's Kit's Temperament page, which keeps the traits, the seasonal
+  rhythm, and what made them. The two share one bar drawer
+  (temperamentBar). Tabs: Feelings, Choosing, Learned, Genes, Places, Words.
+- Help: the Hatchery, Breeder's Kit, Mind Kit, Owner's Kit, Chronicles, and
+  Ecology pages, the Temperament topic, breeding's "Helping", memory, and
+  the add-ons' breed import line, as they are now.
+- OPENC2E_PRINT_KIT_RECT (developer aid): every open kit's and the
+  Hatchery's place and size each frame, for cropping pictures of them.
+
+## Version 0.57.1
+
+Each world remembers which boxes you ticked for the Owner's Kit's photos.
+
+### 1 December 2026
+
+#### Version 0.57.1
+
+[`3572e686`](https://github.com/DotairZee/zeetures/commit/3572e6868f02d7e9dcec6d4c71a102b5d62751f7)
+
+#### Owner's Kit: each world keeps its own photo box choices
+
+[`357cad86`](https://github.com/DotairZee/zeetures/commit/357cad869c90637e2abd47bbbdd8d4da7b2596ea)
+
+The Photos page's Show boxes are now read from and written to the world's
+settings.txt ("photo-show", the World::PHOTO_\* bits) instead of a static
+that reset every start. A world without the key starts with all four off.
+OPENC2E_PHOTO_EXTRAS still overrides for a test run and is not saved.
+Help notes that each world remembers them.
+
+## Version 0.57.0
+
+The Owner's Kit's photos now show just the creature on its background unless you tick what else to include: objects, other creatures, speech bubbles, and thought bubbles, with the picture framed to fit a bubble in. In the Observation Kit's Details list, Go now comes first in each row.
+
+### 1 December 2026
+
+#### Version 0.57.0
+
+[`6fba4e1d`](https://github.com/DotairZee/zeetures/commit/6fba4e1db8887b3f7db42f2e786d3a7b8f75dc5f)
+
+#### Director: select near X Y, uiclick, and camera cues
+
+[`e442a87d`](https://github.com/DotairZee/zeetures/commit/e442a87dffe3435b7fe829f87809b8bb364be68c)
+
+Developer aids for scripted test runs: "select near X Y" selects the
+creature nearest a world point, "uiclick X Y" clicks the window at screen
+coordinates (kits, menus, bars), and "camera" prints the view's position
+and the selected creature. The Owner's Kit test photo also takes
+OPENC2E_TEST_PHOTO_SET (one photo per set of boxes, same tick),
+OPENC2E_TEST_PHOTO_WHEN=speech, and OPENC2E_PHOTO_EXTRAS.
+
+#### Owner's Kit: photo boxes for objects, other creatures, and bubbles
+
+[`4dec4bbb`](https://github.com/DotairZee/zeetures/commit/4dec4bbbf7b52a971ae312696c2f2f76b63c3dba)
+
+The Photos page gets a "Show" row of four checkboxes, all off by default:
+Objects, Other creatures, Speech bubbles, and Thought bubbles. With all
+off, a photo is the creature alone on the room's background, with what it
+holds.
+
+- World::drawWorld takes photo_extras (PHOTO_OTHERS, PHOTO_SPEECH,
+  PHOTO_THOUGHTS, PHOTO_OBJECTS). Without PHOTO_OBJECTS, non-creature
+  agents are skipped unless carried by the photographed creature (or by
+  another shown creature). Speech bubbles are drawn for the creature, and
+  for other creatures when they are shown; never the hand's.
+- Thoughts::drawInPhoto draws current thoughts whatever View &gt; Thought
+  Bubbles is set to, placed toward the photo's middle; photoBubbleSize
+  reports the bubble a photo would show.
+- takePhoto frames on the union of the creature and its bubble, keeping
+  the creature (plus 8 px) in the picture.
+- The automatic lightning photo keeps objects, as before.
+- Help: Photos and Details text updated.
+
+#### Observation Kit: Details puts Go in the first column
+
+[`30f21d59`](https://github.com/DotairZee/zeetures/commit/30f21d59d01b9289a4e3b76cc9c368eda3ac8786)
+
+The Go button now starts each row instead of ending it. The button is
+submitted before the row's spanning Selectable, so it keeps its clicks
+(the first item under the mouse takes them); a click elsewhere on the row
+still selects without moving the view. Sort indices shift by one.
+
+## Version 0.56.1
+
+0.56.0 for Windows: its Windows downloads did not build, so this brings the Analyse page, the Chemicals help, and the fix for the crash with kits in their own windows to Windows too.
+
+### 29 November 2026
+
+#### Version 0.56.1
+
+[`771b9502`](https://github.com/DotairZee/zeetures/commit/771b9502eb254f20484b3ed097bd636fddb97e73)
+
+#### AgentHelpers.h: include &lt;string&gt; (the Windows build)
+
+[`d5989515`](https://github.com/DotairZee/zeetures/commit/d5989515ba970bfb0c7782ab055eb94fda98a394)
+
+stimuliInText's declaration uses std::string; GCC got it through other
+headers, MSVC did not, so 0.56.0's Windows builds failed (C2039) and the
+release kept 0.55.4's Windows files.
+
+## Version 0.56.0
+
+The Health Kit has an Analyse page: choose any object in the world, or pick one up, to see what eating, pushing, pulling, or hitting it gives a creature. The Doctor's medicines and the Breeder's Kit's aphrodisiacs show the same before you add them. A new Chemicals help topic says what every chemical does, and the chemicals some breed packs use now show their names. On Windows, a crash with kits in their own windows is fixed.
+
+### 29 November 2026
+
+#### Version 0.56.0
+
+[`c69a3096`](https://github.com/DotairZee/zeetures/commit/c69a30964c2b373c9f3e1d6bb0afb1929befd8b1)
+
+#### Doctor and aphrodisiac shelves: what each one gives a creature
+
+[`425d9787`](https://github.com/DotairZee/zeetures/commit/425d9787f027268a6e1e40864cdeacc66d7ef88b)
+
+Each item on a COB shelf (the Health Kit's Doctor page, the Breeder's Kit's
+aphrodisiacs) now shows the chemicals it gives, by event, as the Analyse
+page draws them (KitChemicalReadings, shared). Read from the COB's own
+scripts (stimuliInText: commas separate a COB's commands; the injection
+script counts as "When added to the world"); a COB that only adds another
+of something the world has, as the fruit do, is read from its kind's
+installed scripts (its "setv cls2"); the volcanic fruit from the bushes'
+fruit script for the season. The same gift at two stages is shown once.
+Cod liver oil, for instance, raises Need for Pleasure by 80 ("nasty
+tasting"). OPENC2E_SHELF_SELECT=N (developer aid) starts with item N chosen.
+
+#### Health Kit Analyse page, Chemicals help, and names for unnamed chemicals
+
+[`5132cfd3`](https://github.com/DotairZee/zeetures/commit/5132cfd32f2c13feb42083bcb2768cd693a94c8c)
+
+Analyse (Health Kit): what any object does to creatures, read from its own
+scripts. "Choose an object" (lit while choosing; the object under the
+pointer is outlined with its name) or whatever the hand holds. The object's
+picture and name, badges (Food, Very filling, Poisonous, Medicine, No
+effect), the poisons it gives, and for each event (eaten, pushed, pulled,
+hit, picked up, dropped, timer) the chemicals and amounts as bars colored
+by kind, with a line only when they go to others who hear, see, or touch it,
+or come only at some stages. AgentHelpers: scriptStimuli/stimuliOf, the eat
+script reader's parsing generalized to every STIM; PointerAgent::pickNext
+lets a kit take the next click in the world.
+
+Chemicals (help): what every named chemical does, written from what C2's
+own norn genome's reactions, receptors, and emitters do, by group (drives,
+learning, food and digestion, breathing and energy, reproduction, smells,
+poisons and cures, illness), and which do nothing under Zeetures's mind.
+
+The unnamed chemicals: C2 names 152 and leaves 100 blank; a survey of 29
+genomes and every installed script found its own creatures use none of the
+blank ones and the four "unknown toxin" slots do nothing. Breed packs use
+some: the Canny Norns (and Kai and Goat) SeaASH and the drive echoes, the
+Kai Norns broodiness and milk, the Scorpio and Midsummer Norns 65 and 149.
+ChemicalNamesManager now gives those names (the packs' own where they have
+them) when the game's list is blank.
+
+Developer aids: OPENC2E_DUMP_CHEMICALS=FILE (every use of every chemical;
+Scriptorium::forEachScript), OPENC2E_ANALYSE="F G S" or "choose", and the
+director's "hover X Y".
+
+#### Kit windows: window parents' child lists no longer corrupted
+
+[`e105d1bf`](https://github.com/DotairZee/zeetures/commit/e105d1bf7b3bd4aada956bfb86cc0de677021f95)
+
+A player's crash with kits in their own windows on Windows (0.55.4's new
+crash report): a stack overflow in a function calling itself between each
+SetWindowPos, which is SDL's WIN_SetWindowPositionInternal walking a
+window's children. SDL_UpdateWindowHierarchy (bundled SDL 3.4.8) unlinked a
+window from its parent but left its own sibling links set. A window that had
+been a later child kept its old previous sibling; moved to a new parent
+(where it is first) and then moved again, it unlinked itself through that
+stale link, so the new parent's first_child still named it and child lists
+ran into other windows' or into destroyed ones. Simulated over 3,000 random
+reparentings: 616 ended with a list that loops forever (this crash) and
+2,383 with a parent listing a window that is not its child (once that one is
+destroyed, freed memory is used: likely the earlier access violations in
+ntdll.dll, same bucket twice). With the links cleared, none.
+
+Our kit windows reach this often: imgui_impl_sdl3 keeps closed windows hidden
+for reuse and reparents them on every reuse. Pooled windows are now also
+detached from their parent when hidden, so they are not moved with it.
+
+Untested on Windows (the X11 backend does not walk children when moving).
+
+## Version 0.55.4
+
+The Observation Kit keeps a steady width instead of jumping wider and narrower as creatures' doings change, and no longer grows in a window of its own. On Windows, a crash now leaves a report, zeetures-crash.dmp, beside the log: please send it with the log. The Help's export link opens the right page.
+
+### 29 November 2026
+
+#### Version 0.55.4
+
+[`12075b77`](https://github.com/DotairZee/zeetures/commit/12075b77c7198b9db5079c1915536844764656a2)
+
+#### Help: the export link, and the crash report file
+
+[`4e454eec`](https://github.com/DotairZee/zeetures/commit/4e454eeccb35d90b74e86c006995f193742bc3db)
+
+"See Add-ons" from the Exporting line named a section, not a topic ("Help:
+no topic called Add-ons" in a player's log); it now opens "Breeds, objects,
+and genomes". Reporting a bug and Where things are kept name
+zeetures-crash.dmp, the new crash report on Windows.
+
+#### Windows crash reports that survive a damaged heap
+
+[`6bfb7c93`](https://github.com/DotairZee/zeetures/commit/6bfb7c9345da187cc0c3e5f45a184253c517a8b4)
+
+A player's two crashes (Reliability Monitor: access violation c0000005 at
+ntdll.dll+0xa2887, the same bucket both times) left nothing in the log: the
+report was printed by the crashing thread through the C library and the
+symbol loader, which use the same heap, and died with it.
+
+- A reporter thread, started at launch, does the work while the crashing
+  thread waits (up to 20 s): first a minidump, zeetures-crash.dmp in the
+  user folder, written by the operating system's own calls; then a line
+  with the code and address, what the main loop was doing, and the stack.
+- Heap corruption that Windows itself notices (c0000374), which never
+  reaches the unhandled-exception filter, is caught by a vectored handler.
+- Aborts are reported instead of ending silently: an uncaught C++ exception
+  (std::terminate, with its message), abort(), and the C library's
+  invalid-parameter and pure-call errors.
+- The main thread keeps 64 KB of stack for reporting a stack overflow.
+- The filter is put back once a second if anything replaces it (logged once).
+- The nightly keeps each Windows build's Zeetures.pdb as a run artifact for
+  90 days (never published), to read the dumps with.
+
+Untested on Windows: only compiled by CI.
+
+#### Observation Kit: a steady width, fitted to its rows
+
+[`56832fd1`](https://github.com/DotairZee/zeetures/commit/56832fd19803e0d71b083d0f4ffe70c9535acede)
+
+Every column fitted each frame's text, so the whole kit jumped wider and
+narrower whenever a creature's "Doing" or "Where" changed (a player's
+recording on Windows), and in a window of its own it grew a few pixels every
+frame. The text columns now keep the widest they have been while the kit is
+open (opened again, it fits afresh); the list fits its rows instead of an
+estimate that left space below them, still scrolling past 20 rows; and room
+for the scrollbar is kept only when the list has one (it left a gap beside a
+short list).
+
+## Version 0.55.3
+
+Creatures standing on the temple ledge are now drawn in front of the amber gem that calls the lift, as they are in front of the sculpture it sits in.
+
+### 29 November 2026
+
+#### Version 0.55.3
+
+[`703926f7`](https://github.com/DotairZee/zeetures/commit/703926f7a54c86e7c4b3d8fc453fde3b042e3679)
+
+#### Temple caller gem: drawn behind creatures
+
+[`367517ae`](https://github.com/DotairZee/zeetures/commit/367517ae23b24a3006c36dfc9e36ddfe01722418)
+
+The amber gem in the temple sculpture's brow (the fourth stop's caller)
+was on plane 5000, so it covered creatures standing on the ledge in front
+of the sculpture, which is part of the backdrop. It is now on plane 900,
+under creatures (1500) and the objects they carry. The caller is remade on
+every load, so existing worlds get the new plane.
+
+## Version 0.55.2
+
+An angry Brown Mouse male facing you no longer has a dark box round his head.
+
+### 28 November 2026
+
+#### Version 0.55.2
+
+[`589f6004`](https://github.com/DotairZee/zeetures/commit/589f6004ab309720fdae4bd38e3bae6780cc6cd7)
+
+#### Brown Mouse: no dark box round the male's angry face
+
+[`1a30e92b`](https://github.com/DotairZee/zeetures/commit/1a30e92b29e90a63ed43a1f87882d924f18ec236)
+
+The Brown Mouse male's head pictures (a03a, which the adult uses too) have
+two frames, the angry face toward the camera with its eyes open and shut,
+drawn on an opaque near-black box instead of the format's transparent
+black, so an angry Brown Mouse facing you showed a dark rectangle round his
+head. The picture is now made from the player's own copy in the game's
+place, with art/c1expressions.py's unbox() (ported to C++) clearing that
+box: every other frame is the game's, pixel for pixel, and a picture of
+the same name in the player's Overrides still wins.
+
+## Version 0.55.1
+
+The clouds no longer jump when the view crosses the world's east-west seam (most noticeable zoomed out, scrolling back and forth); they drift with the wind as before.
+
+### 28 November 2026
+
+#### Version 0.55.1
+
+[`ccde3b59`](https://github.com/DotairZee/zeetures/commit/ccde3b59233f8a540322c564a5391d7616ef7f6c)
+
+#### Clouds stay put over the world's east-west seam
+
+[`e3ec2770`](https://github.com/DotairZee/zeetures/commit/e3ec2770e58f31250993d7905c05d8d729a30c32)
+
+The cloud deck repeated every 8,704 px (the world's 8,352, rounded up to
+whole 512 px tiles), so each time the view's place wrapped round the
+world, the clouds over a spot jumped by the 352 px difference; at 25%
+zoom, where the view nearly always takes in the seam, scrolling back and
+forth made them jump about (owner's screencast). The deck is now exactly
+as long as the world, its last tile cut short, and drawn by world
+position, so the clouds move with the ground wherever the view goes.
+
+## Version 0.55.0
+
+You can zoom out to 25% now and see nearly the whole world at once (the Zoom list, Ctrl and the wheel, a pinch, or the View menu).
+
+### 28 November 2026
+
+#### Version 0.55.0
+
+[`3dd392c3`](https://github.com/DotairZee/zeetures/commit/3dd392c3738ff4b8715a6e4bcccd33033ffa64a7)
+
+#### Zoom down to 25%
+
+[`0ab3e243`](https://github.com/DotairZee/zeetures/commit/0ab3e2433f43328bc591e7e58c8cb60dbc5a8c4a)
+
+The world's zoom now goes down to 25% (the toolbar's Zoom list, Ctrl and
+the wheel, a pinch, the View menu), showing nearly the whole of Eden at
+once. Where the window is taller than the world at that size, the space
+below it stays dark. Help and the README say 25% to 300%, and Help's family
+tree line gives its new controls (Ctrl and the wheel zoom; the wheel, two
+fingers or the middle button move).
+
+## Version 0.54.1
+
+At the stone temple's west end, creatures coming off the long rope bridge now walk up the face of the sand bank to the column's foot and on to the lift, rather than along its top edge.
+
+### 28 November 2026
+
+#### Version 0.54.1
+
+[`cf3e8f7e`](https://github.com/DotairZee/zeetures/commit/cf3e8f7e8aefd5aea2bf8d5bdc9b1855a8c098db)
+
+#### Temple's west end: creatures walk on the line drawn over the sand bank
+
+[`64242a0d`](https://github.com/DotairZee/zeetures/commit/64242a0d746e116b6bc414d3cedcd9159c82bb79)
+
+From the long rope bridge's east end over the sand bank to the lift's
+ground stop, the walking line (rooms 7, 313 and 8) follows the line the
+owner drew on a screenshot, measured by matching it to the background:
+flat at the bridge's planks (y 627) to x 3974, up the bank's face to its
+crest at the column's foot (586, x 4090), down to 597 under the shaft (x
+4146-4174), up to 590 at x 4206 and back to the lift's ground stop (595).
+Room 8 ends at 595, so the line's last dip, to 600 at x 4266, is held
+there. The rooms' floors meet at each join, so nothing stops a creature
+crossing.
+
+## Version 0.54.0
+
+The cage lift above the potion room now goes on down through the wine cellar to the potion room's floor, with its own caller there, so creatures can ride down to it and back; its cables run all the way down to a weight under where it stands, and the mixing machine has moved aside to make room.
+
+### 28 November 2026
+
+#### Version 0.54.0
+
+[`23c9dac4`](https://github.com/DotairZee/zeetures/commit/23c9dac4f1bda4b9fd39d327d9e842d4c9cceb2f)
+
+#### Director: find takes 0 for any family, genus or species, and prints each object's picture
+
+[`7f5facd1`](https://github.com/DotairZee/zeetures/commit/7f5facd1dc0217069dde291a974b71bf2b4a76c7)
+
+A developer aid (OPENC2E_DIRECTOR): "find 0 0 0" lists every object, and
+each line now ends with its first part's sprite, first image and plane.
+
+#### The cage lift over the potion room goes on down to its floor
+
+[`d6bcfa1b`](https://github.com/DotairZee/zeetures/commit/d6bcfa1b8fdf154c120bebd7d3558c63619216e8)
+
+The cage lift (3 2 3, cage x 302-406) stopped lowest at the floor of the
+room with the machines above (its cage's foot at y 1845). It now goes on
+down through the wine cellar to the potion room's floor (y 2329), past
+the still, with a stop and a caller there, the same kind as at the stop
+above (lbtn), on the floor right of the cage. The mixing machine with the
+four tubes (3 10 12) moves 15 px west, clear of where the cage stands. A
+picture made from the player's own background (zplc, art/potion_lift.py
+and its C++ port; behind everything) paints the pulley's weight out of
+the floor above, runs the lift's two cables on down to the potion room's
+floor, each in one colour (its own, averaged over the run above, and a
+little darker), and sets the weight under where the cage stands. A
+creature riding it down steps off onto the potion room's floor.
+
+## Version 0.53.1
+
+The engine's name is written openC2e wherever you read it, and in About the list of its developers starts closed. Nothing grows on the stone temple's top any more, and the desert bloom no longer plants there. The temple bell's skirt swings whole: a small dark piece at its lower left no longer stays behind.
+
+### 28 November 2026
+
+#### Version 0.53.1
+
+[`3b24f11d`](https://github.com/DotairZee/zeetures/commit/3b24f11dbbcf42a730f2e15016f9d78f4d0c5f8e)
+
+#### Temple bell: the skirt's west flare swings with it
+
+[`e083a8dc`](https://github.com/DotairZee/zeetures/commit/e083a8dc16d8525eec7cb5b6489c5f1fc60bb834)
+
+A small dark piece of the bell's skirt, where it flares out on the west
+just above the lip, stayed in the backdrop while the rest of the bell
+swung. From y 250 to the lip, the bell's west edge now goes on out over the
+bronze (dark brown, where the stones beside it are pale) to x 4575 at most,
+so the piece swings with the bell and is painted out of the backdrop with
+it (the C++ port and the Python recipe alike).
+
+#### Temple: nothing grows on its top
+
+[`9447ad24`](https://github.com/DotairZee/zeetures/commit/9447ad248fea9e607c73fb48e3504b01b8b9a438)
+
+Plants, seeds, leaves and roots (genus 4, 11, 15, 21-25) and the bloom's
+mushrooms on the temple's top (its slab and the floor round the bell, x
+4040-4910, feet at y 250-420) are removed when the world loads and by a
+watcher (2 1 168) every 200 ticks, and the weather's desert bloom no longer
+sets its plants there.
+
+#### openC2e, as its name is written; About's list of its developers starts closed
+
+[`c193009b`](https://github.com/DotairZee/zeetures/commit/c193009bec51765c11326e248efbfa06a72d583a)
+
+Everywhere players read the engine's name (About, the menus, Help, the
+README, the installers' and archives' notes) it is written openC2e. Its
+program, folders, build target and web addresses keep their own names
+(openc2e, ~/.openc2e, openc2e Data, github.com/openc2e). In About, "openC2e
+was written by" starts closed; a click opens it.
+
+## Version 0.53.0
+
+Toys and food that end up in the stream under the waterwheel ride it round and out onto the ledge at the wheel's top, as creatures do, instead of being put back in the cave (a toy dog that walks by itself no longer goes round and round). Creatures under the temple's west end walk on the sand bank, not inside it, and no longer get stuck by the column. Floods sit behind the rock in front of them, fill the underground pockets right to their edges, run flush down the desert dune's bank, and leave joined, uneven mud. In the Owner's Kit family tree the writing stays sharp at every zoom, in pixel fonts; Ctrl and the wheel zoom in finer steps, and the wheel or two fingers move the tree in any direction.
+
+### 28 November 2026
+
+#### Version 0.53.0
+
+[`00eec49c`](https://github.com/DotairZee/zeetures/commit/00eec49ce5e8c1bc56b761a1c67175a403e97b45)
+
+#### Family tree: pixel fonts at every zoom instead of a plain sans
+
+[`50a57020`](https://github.com/DotairZee/zeetures/commit/50a57020497287a8d63ffc047cf62ef2022a6473)
+
+The plain sans broke the kits' pixel look. The tree's text is now drawn in
+the pixel font nearest the zoom in size, pixel for pixel: Fusion Pixel
+(the font of the world's own text, speech bubbles) at 8 and 10 px when
+zoomed out, the windows' own font at 100%, and Fusion Pixel at 8, 10 and
+12 px drawn twice the size, each pixel a square of four, at 16, 20 and 24
+px when zoomed in. Their Latin-1 letters are added to the interface's font
+picture once, beside the letters it already takes from the world's fonts.
+The sans loaded at start-up is gone.
+
+#### Owner's Kit family tree: sharp text at every zoom; Ctrl+wheel zooms, the wheel moves it
+
+[`83401681`](https://github.com/DotairZee/zeetures/commit/834016810e9a7d96f9543688579011480d5bcb6c)
+
+- The cards' text is drawn in a plain sans (the system's DejaVu Sans,
+  Liberation Sans or Arial) baked at every whole size from 6 to 28 px, at
+  the size nearest the zoom; the default pixel font, drawn at a fraction of
+  its size, broke up into illegible letters. Where none of those fonts is on
+  the system, the default font is scaled as before.
+- Ctrl and the wheel zoom, in 7% steps (15% before), about the pointer.
+- The wheel alone, or two fingers on a trackpad, move the tree in any
+  direction, as on the world; middle-drag still moves it.
+
+#### Flash floods: behind the scenery in front, flush with the banks, mud joined and uneven
+
+[`6202c3c0`](https://github.com/DotairZee/zeetures/commit/6202c3c01ea661b418e6d2f620292bb9d7b5d56f)
+
+- Floods are drawn among the objects, over creatures and the waterwheels
+  but under the scenery drawn in front of them from plane 8001 (the stream's
+  foreground rock, the stream bed's earth), so the underground lake's
+  pockets fill right to their edges behind the rock in front, with no gaps
+  at their sides; the V-shaped pocket reaches its own east wall (x 3005).
+- The desert gully's east dip runs on down its east bank when full, about
+  12 px dropping 5, dithering out, flush with the dune.
+- The desert dips' mud is joined: over the hump between them and on west
+  to x 5250, on the ground.
+- The mud left on the underground lake is uneven: thicker and thinner along
+  the shore, its top rising in clumps, a thin drip of silt here and there,
+  patchy; it covers the pockets' whole waterlines.
+- At the potion room's west end the water and its mud reach about 10 px
+  further up the tunnel's slope.
+
+#### Temple: the floor under the slab's west end is the sand bank's
+
+[`1e3a7ab8`](https://github.com/DotairZee/zeetures/commit/1e3a7ab8ee3de3f889351d562fe2f39f81065d5b)
+
+Room 313 (x 4058-4183, under the slab's west end) had a flat floor at the
+ground's y 632, but the painted sand bank there rises to y 582-595, as
+room 7's floor points had it before room 7 was cut short at x 4058. So
+creatures crossing it walked 40 px down inside the bank and showed in
+front of it. Its floor now follows the bank: y 591 at its west wall, 582 at
+the column's foot, 595 at the lift's shaft.
+
+#### Waterwheel stream: objects ride it too, instead of being set back in the cave
+
+[`3533ef3f`](https://github.com/DotairZee/zeetures/commit/3533ef3f83c235b11966baf4f124c6aef1a06626)
+
+Carryable objects in the channel, the rock room over it or the pit behind
+the wheel, not held by anyone, now take the creatures' ride, each with a
+carrier of its own: down the plank ramp, along the bed, round the wheel's
+rim and out onto the ledge at its top. They used to be set back on the
+cave's floor west of the lift shaft, so a toy dog that walks by itself
+walked back down the ramp and was set back, over and over. The carrier
+clears a rider's mark only on creatures, leaving objects' own variables
+alone.
+
+## Version 0.52.0
+
+Torrential rain floods underground too, a couple of minutes into the downpour as the run-off seeps down: the cave floor by the old machine under the volcano, and the bottom of the world, where the lake by the old wreck turns brackish, rises over its banks, and spills west past the treasure and the throne room into the potion room, right up to the tunnel to the volcano. The water fills slowly, drains slowly, and leaves mud behind, with a scum of silt on the lake.
+
+### 28 November 2026
+
+#### Version 0.52.0
+
+[`6983de4d`](https://github.com/DotairZee/zeetures/commit/6983de4d1250552d815c6ee1cfde70ff58bdf14f)
+
+#### Weather stage 2: flash floods underground, in the cave and at the bottom of the world
+
+[`da444796`](https://github.com/DotairZee/zeetures/commit/da444796022b10d698c74f6722a94d82ecb4eda6)
+
+Rain never reaches them, so torrential rain's run-off fills them: about two
+minutes into the downpour, over about three minutes, draining over about
+six once it stops, then mud. Drawn as the desert floods (brackish olive,
+dithered), shaded to the light around them.
+
+- The cave by the old machine, under the volcano's west flank: between
+  where the room's floor line meets y 2249, the bed 10 px under the floor
+  line, deepening to 16 toward the east bank, its ends thinning out.
+- The bottom of the world: the lake painted under the wreck and in the two
+  rock pockets east of it (traced from the background, its pointed tip in
+  the wreck's bow too) turns brackish down to its painted bed, rises over
+  its waterline (y 2329) to y 2314, and spills west along the bottom floor
+  past the treasure and the throne room into the potion room, where it
+  rests on the tunnel's sloping ground at the passage to the volcano,
+  dithering out from x 120. Over the waterline it stays inside the
+  pockets' openings, behind the rock in front. Drained, it leaves mud on
+  the floor and a thick scum of silt on the lake's waterline.
+- Eggs float only where the water stands; puddles are not kept away from
+  the underground floods; floods are drawn across the world's east-west
+  seam.
+
+## Version 0.51.0
+
+The weather now touches creatures: out in the rain or in water they get soaked, drawn darker and feeling the cold until they dry off somewhere sheltered; in rain, hail or snow they look for a roof; snow chills the open air and sends them huddling together; a heatwave makes them thirsty and slow; hail stings; thunder frightens them, the nervous most; walking into a wind storm is slow going; and fog halves how far they see. Torrential rain brings flash floods to the desert's dips, where creatures wade and eggs float, leaving mud that feeds the soil, and the desert blooms afterwards. A rainbow may follow the rain in daylight; puddles gather; frost whitens plants and the ivy on the bridges' railings; small pools ice over; in a long snow the seas freeze hard enough to walk across, the boats stay moored until the thaw, and anyone left on the ice is set ashore; and wind storms blow light things about. The temple bell swings alone, without the stone or sky behind it, and its slab is a floor right out to the west column's cap. No dust or fog in the open column east of the long rope bridge, and tooltips wrap their words.
+
+### 28 November 2026
+
+#### Version 0.51.0
+
+[`e4586412`](https://github.com/DotairZee/zeetures/commit/e45864121537b13a65ccda6bda199b90ef7b043d)
+
+#### Weather stage 2: the chosen looks, frost on the bridge vines, boats iced in
+
+[`2b83c60f`](https://github.com/DotairZee/zeetures/commit/2b83c60fc7907f4a785fc2acf21262bc548474e2)
+
+Puddles are muddy brown with a lit near rim, the ice on pools and the
+frozen seas is a frost-white crust with blue going down into the water,
+and rainbows stand where the most of their arc is against open sky. The
+other looks are gone.
+
+Over a bridge or a platform, frost now settles only on the vines along its
+railing (up to 150 px above the planks), not on the hazy trees painted
+behind it.
+
+While the seas are frozen the boats stay moored: each is held still once
+it is at rest, a boat out on the water finishes its crossing first, and
+the boat-catch watcher takes no one aboard. They run again after the thaw,
+or when the weather is turned off.
+
+#### Weather stage 2: frozen seas to walk on, bolder looks to choose from
+
+[`82de0e28`](https://github.com/DotairZee/zeetures/commit/82de0e285c73c110cc983cb1cd25861caecf00df)
+
+Creatures can now cross Eden's seas when they freeze over. After a minute
+of full frost in heavy snow both seas freeze; the ice is the floor of the
+air rooms over each sea (their floor is already the water's surface line),
+so the doorways down into the water close (140, 141, 142 to 148 in the
+east; 215 and 133 to 131 in the west), the west sea's ice opens onto the
+dock east of it (215 to 3), and the east dock's end stays open (the
+boat-catch watcher is told by its OV00). Nobody is shut under the ice: as
+it freezes, and every two seconds while frozen, a creature in the water is
+lifted onto the ice above it. On the thaw creatures and eggs on the ice
+are set on the nearer shore first (while the doorways still stand open, so
+each one's foot is in the shore's room), then the doorways are put back
+exactly as they were and anything else on the ice drops in. A world saved
+frozen records it (weather-stage2) and freezes again as it loads, before
+anyone on the ice can fall through. Headless tests: norns and grendels
+walked across both seas and onto the docks and shores, nobody under a dock
+or in rock; everyone ended ashore after the thaw; a frozen save loaded with
+everyone still on the ice; check_saves.py passes.
+
+Mock-up looks for the owner to choose (developer switches; defaults in
+brackets):
+- Puddles, OPENC2E_WEATHER_PUDDLE_STYLE \[1\]: 1 a bright band of sky with
+  rings in rain, 2 muddy with a lit rim, 3 a mirror of what stands above.
+- Ice, OPENC2E_WEATHER_ICE_STYLE \[1\]: 1 a thick cracked sheet, 2 floes,
+  3 a frosted crust; the seas' ice grows out from the shores and closes
+  over them as they freeze.
+- Rainbows, OPENC2E_WEATHER_RAINBOW_STYLE \[b\]: all now show only where the
+  painted sky does, pixel by pixel (SkyTint::isSky, the sky trace kept at
+  full size), so the temple and the tree platform are never painted over;
+  b also places the bow where most of its arc is against open sky; c is a
+  smaller, paler bow in the clearest sky near the view.
+
+Also: frost only on the edges of the leaves, crisp and sparse; the wind
+storm lifts the ball, the toy car and other light things a little as a
+gust takes them, so they roll along; OPENC2E_WEATHER_FREEZE (ticks of full
+frost before the seas freeze) and "freeze" and "thaw=N" in
+OPENC2E_WEATHER_STAGE2 for testing; American spelling in the weather code.
+
+#### Weather: brackish flood water on the painted bed
+
+[`de970e5b`](https://github.com/DotairZee/zeetures/commit/de970e5b427db43a106d0b66de33c352d0f00408)
+
+Flash floods are now murky olive-brown, still dithered as the game draws
+its own water: darker deeper down, pale silt swirling, a lighter edge, a
+dull green sheen, and mud over the bed.
+
+The water's floor comes from the ground as painted, not the rooms' floor
+line, which ran straight under the desert gully's east bank: each column
+goes down to the dark soil under the pale sand (past its shaded slope),
+then 5 px deeper, and the water reaches on along a bank while the painted
+ground is still under it. Wading depth follows the same bed. Maps without
+such an edge keep the floor line.
+
+#### Temple: the slab is a floor right to the column's cap
+
+[`465d924b`](https://github.com/DotairZee/zeetures/commit/465d924ba8ba1e339573117ce73f272746ebb972)
+
+The temple slab's west end, over the twisted column and under the statue,
+is now a floor too: creatures can walk along it up to the statue, and rain
+lands on it instead of falling through.
+
+### 27 November 2026
+
+#### Weather, stage 2: rainbows after rain, puddles, frost and ice, wind-blown things
+
+[`428becc5`](https://github.com/DotairZee/zeetures/commit/428becc52dea4f1e7a5aa0a6f83f7ca3cec00640)
+
+- Rainbows after rain: when showers, a thunderstorm, or torrential rain end
+  in daylight, now and then a rainbow stands over open sky near the view
+  for a few minutes, sized to the sky above it. Creatures awake that can
+  see it feel a little glad.
+- Puddles: rain fills shallow puddles on flat open ground under the sky
+  (not on rock, bridges, docks or platforms, nor under roofs), with the sky
+  in their lit edge and the earth wet round them; they dry over a few
+  minutes after the rain, faster in a heatwave. A thirsty creature
+  standing in one drinks.
+- Frost and ice in a cold snap: frost gathers on the painted leaves and
+  grass just above the open ground, puddles freeze, and a thin skin of ice
+  lies along the seas' shores (and across any small pool under the sky);
+  all melt over a few minutes after. The ice is only seen: water stays
+  water.
+- Wind storms blow light loose things (toys, food, fruit, seeds) east along
+  the open ground a few pixels a second, harder in gusts, and things in the
+  air drift; walls stop them.
+
+#### Weather: lighter, clearer flood water; the bloom's plants without shadows
+
+[`55856206`](https://github.com/DotairZee/zeetures/commit/558562069c64823c1c45d30b205868455c9f93b6)
+
+- Flash-flood water is now light and clear: the storm sky in it, pale
+  blue-grey and sparse, so the ground and anything standing or floating in
+  it shows through, with a bright edge and a moving glint on top, rain
+  rings on the surface while it rains, and muddy only just over its bed.
+- The desert bloom's flowers, mushrooms, and cacti no longer have a dark
+  shadow on the ground under them; they still stand a little into it.
+
+#### Weather: the desert bloom after heavy rain, and flash floods
+
+[`d327e6ce`](https://github.com/DotairZee/zeetures/commit/d327e6cec4cbcbdf037d75109544d2603e849c25)
+
+- The desert bloom: when torrential rain ends (and now and then after
+  showers), the dry open ground blooms by season, mostly in the desert east
+  of the temple. In spring wildflowers come up (a smell of them is a small
+  pleasure, and they are a little food); in summer barrel cacti bearing a
+  rare, sweet fruit; in autumn mushrooms, good food, though about a quarter
+  are toxic ones that hurt the belly at once, so creatures learn to leave
+  them. Nothing blooms in winter. The plants come up one at a time, grow,
+  live half an hour to an hour, then wilt away, and they are kept with the
+  world, as is a bloom still coming up.
+- Flash floods: in torrential rain the dips in the open ground (the desert
+  dip by the dead tree) fill with muddy water over a minute or two, and
+  drain over about four once the rain eases, leaving mud that dries over
+  ten minutes and feeding the soil there. Eggs lying in the water float on
+  it. Creatures wade through it: it is shallow, and their heads stay above.
+- Developer aids: OPENC2E_WEATHER_BLOOM (start a bloom at once),
+  OPENC2E_WEATHER_FLOODFAST (floods ten times as fast), and
+  OPENC2E_WEATHER_BASINS (list the flood dips).
+
+The plants are our own drawing (art/bloom.py, from the approved mock-ups).
+
+#### Tooltips wrap their words
+
+[`9ca654f0`](https://github.com/DotairZee/zeetures/commit/9ca654f049a6481a03b326ace09d3430d16a20f0)
+
+Every tooltip in the toolbar, the Kits, and the other windows now wraps its
+words at a comfortable width, keeping its own line breaks: a long one (such
+as Recommended breed packs in Preferences) ran off the side of the screen
+as a single line.
+
+#### Weather: no dust or fog in the open column east of the long bridge
+
+[`2a0ac3f7`](https://github.com/DotairZee/zeetures/commit/2a0ac3f72337204ea90c5d11be43875a4a966063)
+
+The wind storm's dust and leaves, and fog, no longer blow through the open
+column between the long rope bridge's east end and the stone arches by the
+incubator, from the bridge's level down.
+
+#### Temple bell: its own outline, measured, so only the bell swings
+
+[`6ecd8338`](https://github.com/DotairZee/zeetures/commit/6ecd83383d933d728ab572c032da0f13f9a4f81b)
+
+The swinging bell's picture now follows the bell's own outline, measured
+from the temple's picture pixel by pixel: its lip whole, its skirt and
+flange to their true edges, and none of the stone blocks beside it, the
+row of stones under its lip, or the sky.
+
+#### Weather affects creatures: wet, cold, heat, hail, storms, fog, wind
+
+[`a0d519da`](https://github.com/DotairZee/zeetures/commit/a0d519da4330279da8b0ca43d3fe58d54d069917)
+
+- Wet: a creature out in the rain soaks through over 10-30 seconds, and in
+  water (seas, pools) at once, with Zeetures weather on or off. While wet it
+  feels a little cold and is drawn darker, damp and then soaked. Out of the
+  wet it stays soaked for half a minute, then dries over about a minute and
+  a half: faster somewhere warm or out in a heatwave, slower in the cold.
+- Shelter: rooms under the open sky in rain, hail, or snow give off a scent
+  of the weather that creatures awake move away from, toward rooms with a
+  roof.
+- The air: snow really chills the rooms under the open sky, a heatwave
+  heats them, and rain and fog cool them a little; creatures feel it
+  through their own senses of cold and heat (and the status bar's
+  temperature shows it).
+- Hail stings creatures out in it. A thunderstorm frightens creatures out in
+  it or in open rooms, the reactive more and the bold less.
+- A heatwave makes creatures out in it thirsty and slower. A wind storm
+  slows a creature walking into it and helps one walking with it, and
+  unsettles the reactive.
+- Snow: a creature caught in its cold seeks warmth for the rest of the
+  spell, and others close by bother it less.
+- Fog: creatures in its open air see half as far at its thickest.
+
+#### Temple bell: no stone or sky swings with it
+
+[`8c5ebcc0`](https://github.com/DotairZee/zeetures/commit/8c5ebcc086a6c324c6020ff5732c812be3a46c95)
+
+The swinging bell no longer carries slivers of the stone blocks beside its
+skirt, or of the sky, with it: each row of the bell's picture now ends
+where the bronze does.
+
+## Version 0.50.0
+
+The stone temple has a top floor: the lift goes up onto the long slab across its front, under a desert-worn pulley on a swan-neck bracket, and the horned statue beside it calls the lift with the amber gem in its brow; creatures walk behind the temple's west column. The great bell swings and rings: pull its rope, or tap it, higher up for higher notes, and it has its secrets for the curious (and the weather). Temperament now shapes how a creature learns: the curious pick up new words and places faster, the reactive learn danger fast and let a fear go slowly, the sociable learn from others, and so on, each with its own strengths; the Temperament tab says how, and is half as tall. The status bar shows the weather, named on hover. Weather: the snow haze is even at the world's edge, covers the volcano's rims and stops at the crater's walkway; rain, snow and dust are already falling when you get somewhere; fog drifts sideways through the open air; and dust and fog stay above the ground. With the experimental language system, creatures learn names for particular things ("cheese," "tomato"), the young first, and still know what kind of thing each is.
+
+### 27 November 2026
+
+#### Version 0.50.0
+
+[`107d7f7f`](https://github.com/DotairZee/zeetures/commit/107d7f7f9ca0dca8d52b78be89ee35237a48bd0d)
+
+#### Temple: the statue's gem lights without a glow around it
+
+[`0661b047`](https://github.com/DotairZee/zeetures/commit/0661b047b45c59ab9a831fe725206c2828ebda80)
+
+When the lift is called, the amber gem in the statue's brow now simply
+lights up, without the checkered glow around it.
+
+#### Temple: the statue calls the lift; the pulley's bracket stands east of it
+
+[`4d1797ad`](https://github.com/DotairZee/zeetures/commit/4d1797adbc8d7490acdcb2e8645da6aa7d0d39ec)
+
+- The temple lift's top-floor caller is now the pale horned statue on the
+  column west of the shaft: an amber gem set in its brow glows when the
+  lift is called. Creatures at the floor's west end can press it too. The
+  game's own caller post on the slab is gone.
+- The pulley's swan-neck bracket now stands on the slab east of the lift,
+  its neck sweeping back over the shaft, without the leaf and the
+  counterweight.
+
+#### Temple: a desert-worn pulley on a swan-neck bracket over the lift
+
+[`68670387`](https://github.com/DotairZee/zeetures/commit/68670387dfd2b5bd9d27c68c71fdac7dd095752a)
+
+The temple lift's new top stop now has a pulley of our own instead of a
+block of the temple wall hung under a stone arm: a wheel with a gold
+sunburst grown out to its rim, on an ornate swan-neck iron bracket (a
+twisted post, an acanthus leaf and finial on the crest, a faceted
+counterweight) standing beside the statue. It looks long weathered by the
+desert: sun-bleached, rusted and pitted iron, sand on every upward face and
+in the post's twists, gold worn thin, and verdigris in the bronze's hollows.
+The lift's cables run up to the wheel.
+
+#### Language (experimental): names for particular things, the young first
+
+[`a6096d31`](https://github.com/DotairZee/zeetures/commit/a6096d31d02168d17016d3ba3cb22bd40f045e5b)
+
+Under the experimental language system, creatures can now learn names for
+particular types of thing inside the game's kinds, such as "cheese" (a kind
+of food) or "tomato" (a kind of fruit), and still know what kind of thing
+each is.
+
+- Teaching: type a word that is not one of the game's while the hand holds
+  or points at a thing, or while the creature looks at it beside the hand.
+  It becomes that type of thing's name (before, it became a name for the
+  whole kind). Creatures also pass such names on to others looking at the
+  same kind of thing, and an older creature that often speaks of a thing it
+  has no name for may make one up.
+- Learning order, as children learn: babies and children learn these names
+  fastest. A kind's own word heard for one type of thing ("food" said for
+  the cheese) names only that type until it is heard for another type, and
+  a baby keeps it that narrow; from childhood it broadens to the whole kind.
+- Saying: a creature calls the thing it is looking at, or was asked to
+  look at, by that type's name when it knows one, and otherwise by the
+  kind's word. With babies' first words on, a baby says a thing's name it
+  knows even before it knows the kind's word.
+- Seeing: the Mind Kit's Words page lists "Names for particular things"
+  ("tomato", a kind of fruit); hovering over a thing adds what the selected
+  creature calls it; and the Creature's View says what it calls the thing
+  it is looking at.
+- Saved with the world; older saves load as before. With the experimental
+  system off, nothing changes.
+
+#### Temple bell: five tones by where it is tapped, for its hidden tunes
+
+[`4fdffdec`](https://github.com/DotairZee/zeetures/commit/4fdffdece173aac6082c5580fca825187d7d1b7f)
+
+The hidden tunes are now played on the great bell itself instead of on a
+rack of chimes. Tapping the bell with the hand sounds one of five notes,
+higher the higher up the bell it is tapped (lip, skirt, waist, shoulder,
+crown), from our own five pitched versions of the bell's sound; pulling its
+rope still rings the whole bell. Playing a tune no longer also calls up new
+weather: that takes three rings of one note (three pulls of the rope, or
+three taps in one place).
+
+#### Weather: dust and fog stay above the ground; the temple chimes' tunes
+
+[`ecc6e651`](https://github.com/DotairZee/zeetures/commit/ecc6e651f019bce8583db9af24b2cf4f869a8c84)
+
+- The wind storm's dust and leaves, and the fog, now stay in the open air
+  from the sky down through bridges and platforms to the ground: never in
+  caves and rooms below the surface, nor east of the valley under the long
+  rope bridge by the stone arches.
+- Groundwork for the temple's chime rack: five chime notes of our own
+  (art/bell_sound.py), and hidden tunes played on them, each answered by
+  the great bell: one calls a storm, one brings the day, one finds a
+  creature's oldest ancestor (a status-bar notice that leads to it or its
+  gravestone), one calms creatures nearby toward sleep, one calls bugs and
+  critters to the temple, one perks creatures up, one eases pain and
+  injury, and three fly the view to the treehouse forest, the volcano, and
+  the east sea. The chimes themselves come with the rack.
+
+#### Weather: fog drifts through the same open air as the wind storm
+
+[`e0ada1df`](https://github.com/DotairZee/zeetures/commit/e0ada1df3af5c2652c111bcedf83bd65204dc9d4)
+
+Fog is now soft puffs drifting east through the open air the wind storm's
+dust blows through (over the open ground and under bridges and platforms,
+not into rock, rooms, or water), instead of banks only along the topmost
+ground. Puffs thin out at the edges of that air instead of ending in a line.
+
+#### Status bar: a picture of the weather, named on hover
+
+[`c413225e`](https://github.com/DotairZee/zeetures/commit/c413225e01f34fedc80223d523eb01dfc51373fb)
+
+With Zeetures weather on, the status bar shows the weather between the time
+of day and the temperature: a small painted strip in the manner of the
+season's picture (sky, clouds, rain, snow, lightning, fog, sun, or blowing
+dust over a strip of ground), one for each kind of weather and one for a
+thunderstorm with hail. Hovering over it names the weather. Like the other
+parts, it can be hidden in Preferences (Status Bar). The pictures are our
+own (art/statusbar_weather.py), built into the program.
+
+#### Temple bell: it swings when rung, and its Easter eggs; valley haze edge
+
+[`46461a44`](https://github.com/DotairZee/zeetures/commit/46461a443d8740cead148a6c773b215396c938f6)
+
+- The temple bell now swings when clicked or when its rope is pulled (it
+  had no click action, so a click did nothing).
+- The bell's Easter eggs:
+  - Calling the colony: a ring gives off a "bell" scent from its rope for
+    two minutes, and creatures awake follow it up to the temple, as they
+    would to a toy; rung over and over, they get used to it.
+  - Storm bell: rung in a thunderstorm, it draws the lightning: a strike on
+    the bell tower within a few seconds rings it, and the storm's strikes
+    go there for half a minute.
+  - Weather call: three rings within six seconds call up other weather (a
+    heatwave turns to showers, rain or snow clears), once a day.
+  - Rainbow chime: rung as a shower ends, or soon after, it brings a
+    rainbow over the temple for a few minutes.
+  - Hour bell: at dawn and dusk it rings itself, softly, and creatures
+    asleep near the temple wake a little sooner.
+  - Echo: in fog, its ring comes back faintly from the west.
+  The soft ring and the echo are our own sounds too (art/bell_sound.py).
+- The lift's cables above the temple slab now meet the painted ones exactly,
+  instead of the right one stepping sideways and widening where they join.
+- In snow, the valley haze under the long rope bridge ends on the east
+  short of the stone arches by the incubator.
+
+#### Weather: even snow haze at the world's edge and on the volcano; weather everywhere at once
+
+[`e5399879`](https://github.com/DotairZee/zeetures/commit/e53998798d69b1ce6779dec81bad45f6c1cb3383)
+
+- The snow's white haze no longer leaves a bare strip, or a shifted
+  stretch, where the view crosses Eden's east edge and wraps round to its
+  west end (by the palms east of the volcano).
+- On the volcano, the haze now covers both rims' rock down to the walks
+  beside them, and inside the crater it ends at the walkway creatures walk
+  on instead of going deep into the rock below it.
+- Rain, snow, hail, dust, and leaves are already falling or blowing across
+  a part of the world when the view gets there, instead of starting at the
+  top of the view and filling in.
+
+#### Temperament shapes how a creature learns
+
+[`8f47db8b`](https://github.com/DotairZee/zeetures/commit/8f47db8b1884d7343948936f255274f62ab1e45e)
+
+Each temperament trait now speeds up some kinds of learning and slows
+others, smoothly from the least of it to the most (a factor exp(k z) per
+trait, 1 for an average creature, each kind of learning held to half to
+double speed). Every trait pays off at both ends:
+
+- Boldness: bold creatures learn faster from their first tries at a thing,
+  let a fear of something harmless go sooner, and take words from
+  strangers more readily; shy ones relearn more readily when things change,
+  learn words best from family, and wait for a firmer hold on a word
+  before saying it.
+- Curiosity: curious creatures learn new words, food places, and new
+  things faster, build more brain Reserve from them, and tire of the
+  familiar sooner; incurious ones settle the words they know more deeply.
+- Energy: energetic creatures learn verbs, food places, and their first
+  tries faster; placid ones settle more in their sleep and take a little
+  more from a word repeated at once.
+- Sociability: sociable creatures learn more by watching others, learn
+  more words from other creatures, grow more from back-and-forth talk, and
+  drop their own made-up names sooner when understood; aloof ones learn
+  more from their own doing and from machines.
+- Temper: a slap teaches hot-tempered creatures less, harm sours their
+  bonds more, and they learn faster what hitting gets them; easygoing ones
+  take correction and make up after a fight more readily.
+- Reactivity: reactive creatures learn danger faster and let a fear go
+  more slowly, including fear of another creature, and while young they
+  are shaped more by both hurt and comfort.
+- Steadiness: steady creatures' words settle more, so they last, but they
+  relearn what they knew well more slowly; flighty ones update faster from
+  their own doing.
+
+Stress now affects learning as an inverted U: a little stress sharpens it,
+a lot dulls it (by at most a fifth), and the peak comes at lower stress
+for reactive creatures. This applies to what creatures learn from doing,
+from watching, and from words.
+
+The Owner's Kit Temperament tab says how each creature learns, from its
+two strongest effects ("Norn 0008 rarely holds a grudge and learns from a
+slap."). Harm souring a bond now scales with temper at exp(0.3 z), up from
+exp(0.2 z). A learning step from experience no longer overshoots what the
+creature felt, however fast it learns. Nothing new is saved; old worlds
+pick it up at once.
+
+Developer aids: OPENC2E_TEMPERAMENT_LEARNING=0 turns it all off for
+comparison runs; the director's "hearall N" has the hand say word N to
+every creature, and "wordsall" prints each creature's words known and
+temperament; OPENC2E_WATCH_BRAIN's lines now end with the temperament.
+Unit tests in TemperamentLearningTest.cpp. Sources added to CITATIONS.md.
+
+#### World: the temple's top floor, its lift, column, and ringing bell
+
+[`b1643164`](https://github.com/DotairZee/zeetures/commit/b1643164d00496a8d552ae3e481fa5ba04f3eec7)
+
+The stone temple east of the long rope bridge gets a top floor (owner's
+marked screenshot):
+- The long slab across the temple's front (y 396, x 4183-4894) is a floor.
+  The cage lift beside the temple goes up one more stop, onto the slab,
+  with its own caller there over the ground floor's.
+- The lift's painted mechanism (cog, wheel, belts, and coiled cable) moves
+  up above the new stop with the block of wall it is fixed to, hung under
+  a stone arm on a slim twisted post; its old place under the slab is
+  painted out with the stone around it, and the lift's cables run up to it.
+- The twisted column at the slab's west end is drawn in front of
+  creatures, so they walk behind it.
+- The great bell in the tower swings and rings: click it, or pull its rope
+  where the rope passes the new floor. Creatures can pull the rope too and
+  find it fun (a little less bored). The bell's sound is Zeetures's own,
+  synthesized from a bronze bell's partials (art/bell_sound.py).
+
+The pictures are made on the player's machine from their own copy of the
+game (madeart/temple_top.cpp, from art/temple_top.py). Zeetures's own
+sounds now ship beside its art and are found after the player's and the
+game's, and a built-in addition that uses one counts it as installed.
+
+#### Director (developer aid): camera centering when zoomed, and a "near" cue
+
+[`f88040f7`](https://github.com/DotairZee/zeetures/commit/f88040f708aa9aeabd5fcd253d96f84c6a7ecf65)
+
+- The director's "cam" and "pan" cues put the view's middle on the point
+  asked for at any zoom; zoomed out, they had divided by the zoom twice and
+  landed a whole view away.
+- A new "near X0 Y0 X1 Y1" cue prints every object inside that part of the
+  world, with its classifier, place, size, plane, attributes and picture.
+
+#### Owner's Kit: a more compact Temperament tab
+
+[`dc1efac1`](https://github.com/DotairZee/zeetures/commit/dc1efac1ce08d0b4a850a922340db25960710bf8)
+
+The Temperament tab is about half as tall. The seven traits sit in two
+columns, with the seasonal rhythm as the eighth bar; what life, genes, and
+the seasons have made of the creature is one short note; and the mind's own
+settings fill four columns (two in a narrow window). The general
+explanations (what 50% means, how youth shapes temperament, what the genes
+do) moved into the bars' and notes' tooltips.
+
+## Version 0.49.2
+
+In snow, the cold white haze fills the valley under the long rope bridge down to its floor, from the big waterfall to the incubator's wall; beside the waterfall and around the rocks behind the small waterfall it used to stop high up.
+
+### 27 November 2026
+
+#### Version 0.49.2
+
+[`309bc439`](https://github.com/DotairZee/zeetures/commit/309bc4399a621f9ccfdb90f7ffab6c675893d26b)
+
+#### Weather: the snow haze fills the valley under the long rope bridge
+
+[`ddf54e4e`](https://github.com/DotairZee/zeetures/commit/ddf54e4e59273f4129227682be7193dc79c8e7c7)
+
+The snow's white haze now reaches down to the valley floor under Eden's
+long rope bridge all the way from the big waterfall to the incubator's
+wall: beside the waterfall and around the rocks behind the small waterfall
+it used to stop high up, where the room map marks the open valley as
+indoors or has thick floor lines across it.
+
+## Version 0.49.1
+
+Weather: no more straight line drifting across the clouds; wind storms, thunderstorms, and torrential rain blow over in about 5 to 15 minutes, so one dust storm no longer lasts the whole evening; a wind storm under the long rope bridge blows only above the bridge, not through the valley below; the snow's white haze there is even, with no seams; rain lands on the volcano walkway's floor and stays off its underside; a heatwave makes the air shimmer over open ground, with speech bubbles held steady; and the falling and drifting dots stay in step with one another instead of flickering. Typing works in Kits moved to their own windows, such as the name box of Save As in Preferences.
+
+### 27 November 2026
+
+#### Version 0.49.1
+
+[`a00b0f2e`](https://github.com/DotairZee/zeetures/commit/a00b0f2ee0bb2fd4885d54e9f636e851edf6c75f)
+
+#### Weather: no hard line in the clouds; fierce weather blows over sooner
+
+[`0f00cbe7`](https://github.com/DotairZee/zeetures/commit/0f00cbe7fcc4b151665fc34b6f361abbb28b406a)
+
+- The cloud deck no longer shows a straight vertical line drifting across
+  the sky. The deck repeats around the world, and its pattern now meets
+  itself seamlessly where the two ends join.
+- Wind storms, thunderstorms, and torrential rain now last about 5 to 15
+  minutes instead of 15 to 45, so one dust storm no longer fills a whole
+  evening's play. Milder weather lasts as long as before.
+
+#### Weather: wind storm stays above the long rope bridge; even snow haze
+
+[`ce18747b`](https://github.com/DotairZee/zeetures/commit/ce18747bb661e96ffcb5dbc8ebcb352a3d9d6836)
+
+- In a wind storm, the dust and leaves under Eden's long rope bridge now
+  blow only above the bridge's walking line, not through the valley below.
+- The snow's white haze in the valley under the bridge no longer shows
+  seams or a dark line: where it reaches is smoothed across neighboring
+  ground, and where it stops beside a cliff (by the waterfall rock) it
+  thins out sideways with the same dither instead of ending in a straight
+  edge.
+
+#### Kits in their own windows: typing works there too
+
+[`39a75a8f`](https://github.com/DotairZee/zeetures/commit/39a75a8fff022a6baf4043902be9d0f1b322ce7b)
+
+A player on Windows 10 found that with Preferences dragged off the game
+window, its "Save as..." name box took no typing; moved back fully onto
+the game window it did. SDL 3 sends typed text only to a window with text
+input on. The game kept it on for its own window, and ImGui turns it on
+for the window holding the text box; but a box like the name box can open
+in a window of its own that does not take the keyboard, so the keys still
+came from the kit's window, with text input off. Now text input is also
+kept on for whichever of the game's windows has the keyboard. (Not
+reproduced here: Linux tests run without a screen.)
+
+#### Weather: rain lands on the volcano walkway's floor line
+
+[`36323d64`](https://github.com/DotairZee/zeetures/commit/36323d6480af3bd414ba533ffedf68cbf8ad6d6e)
+
+In the volcano's crater, rain and hail now land on the floor line
+creatures and objects stand on (room 143's, from the room map) instead of
+a line traced from the picture, which sat 15-17 px above it and stopped
+them short (owner: "make it so they hit where the plane on which
+creatures and objects exist is"). Tested with a norn on the walkway:
+the splashes land level with its feet.
+
+#### Weather: speech bubbles stay steady in the heatwave's shimmer
+
+[`9739442c`](https://github.com/DotairZee/zeetures/commit/9739442cdac2c1e6f7e63fd1f70fdbbd4a07060d)
+
+The shimmer moved everything drawn in the hot air above the ground,
+speech bubbles too (owner: keep them steady). The parts of each wavering
+row that a speech bubble covers (with 3 px to spare) are now left where
+they are; the creature and the scene around the bubble still waver.
+Tested: the hand's speech bubble in the middle of the hot band, no pixel
+of it changed in 39 frame pairs, while 364 beside it did.
+
+#### Weather: the heatwave's shimmer over the open ground
+
+[`1da12782`](https://github.com/DotairZee/zeetures/commit/1da12782d90557c906d0d6924caf773db4fa3e4b)
+
+In a heatwave the air just above the open ground wavers: the world is
+drawn off-screen (as at other zooms), copied onto the window, then the
+110 px above each stretch of open ground copied again in rows 3 px tall,
+each moved a pixel or two sideways, most near the ground, waving with
+time; the same row moves the same way along the view so the stretches
+meet (owner: "I'm not seeing the heatwave distortions"). The renderer
+can now copy part of an off-screen picture (blitRenderTargetPart; SDL
+directly, others by clipping). Tested: rows 280-360 of a desert view
+change frame to frame, the sky and caves do not.
+
+#### Weather: dithers in step, rain stays off the volcano's walkway underside
+
+[`5f805449`](https://github.com/DotairZee/zeetures/commit/5f805449488b091d16eb1cf7d331caf817454c6c)
+
+Every dithered layer (clouds, snow haze, fog banks, the lightning's flash
+and glow) is now on the world's 4 px grid, and the drifting clouds and
+fog move in 4 px steps: drifting a pixel at a time, their checker slid
+against the haze's and shimmered where they overlapped (owner's
+screencast). The lightning's flash was anchored to the screen; now to
+the world. The snow haze fades out in dither over 70 px below the last
+open air, rather than stopping in a line under the ground's surface.
+Rain and hail land where they meet a surface, not a frame's fall past
+it, and in the volcano everything under the walkway stays dry (the open
+air beneath it let rain through, splashing under the walkway); the
+walkway's line is 12 px higher, at its drawn top.
+
+## Version 0.49.0
+
+New weather, Zeetures' own: about once a day the season chooses clear skies, light showers, showers, a thunderstorm (in summer sometimes with hail), torrential rain, fog, snow in winter, a heatwave in summer, or a wind storm. It has its own clouds over the whole sky, thinner and paler the milder the weather; rain, hail and snow that fall through open air and stay off whatever has a roof, bridge or platform above it; snow that lies and a cold white haze; drifting fog; blowing dust and leaves; and lightning that strikes from the clouds with a flash, and touches creatures as before. It is on unless you untick Zeetures weather (File, Preferences, World), which brings back Creatures 2's own weather; Weather now, there, chooses the weather at once.
+
+### 27 November 2026
+
+#### Version 0.49.0
+
+[`57711f5c`](https://github.com/DotairZee/zeetures/commit/57711f5c5f9695c0b7cb43d0801eb3c96b5f3d9f)
+
+Zeetures' own weather: spells by season, its own clouds, rain, hail,
+snow, fog, wind and lightning, on unless turned off.
+
+#### Zeetures weather: spells by season, own clouds, rain, snow and lightning
+
+[`2e5bb81a`](https://github.com/DotairZee/zeetures/commit/2e5bb81a9eaaeee145cb7e7fa569357fe72808a2)
+
+A weather spell is chosen for the whole world about once a day by the
+season's odds: clear skies, light showers, showers, thunderstorms (in
+summer sometimes with hail), torrential rain, fog, snow (winter), a
+heatwave (summer) or a wind storm. It lasts half a day to a day and a
+half, fades in and out, and is kept with the world (weather-spell).
+
+Everything is drawn by the engine (Weather.cpp), none of the game's
+weather pictures: a cloud deck over the whole sky, on top of everything,
+flat and torn, in ordered dither, thinner and paler the milder the
+weather (light showers 0.4 to thunderstorms 0.95); rain streaks, slanting
+in storms, with splashes; hailstones that bounce and lie a while; snow
+falling, lying on the ground the longer it snows, and a cold white haze
+over the outdoors; drifting fog banks; blowing dust and leaves; a warm
+light in a heatwave; and lightning in thunderstorms, a forked bolt from
+the clouds with a second stroke, a flash over the view and a glow where
+it lands. A strike affects what it touches as C2's bolts do: the jolt,
+and Zeetures' strike effects (Lightning::strikeArea). The rain's own
+sound plays while it rains in view, thunder with each strike.
+
+Where weather can be is worked out once per background from the rooms
+(floors, roofs, doors, water) and the picture (a bridge's planks along
+its floor line): rain, hail and snow fall through open air to the first
+ground, roof, bridge or platform, and the wind blows under platforms and
+bridges too. On Eden's map a few outlines traced from its background
+apply (the volcano's crater, the seas' surfaces, walkways the picture
+test misses).
+
+On by default; File &gt; Preferences &gt; World &gt; "Zeetures weather" turns it
+off (saved with the world), which brings back C2's own clouds, rain and
+storms: while it is on, their evaporators are paused and their clouds,
+storm clouds, raindrops and bolts removed. "Weather now" there picks a
+spell at once. Help &gt; Time, seasons, and weather describes it.
+
+Developer aids: OPENC2E_WEATHER=0 (off) or a spell's name (start with
+it), OPENC2E_WEATHER_STRIKE=N (a strike every N ticks), and
+OPENC2E_WEATHER_PROFILE (draw time; about 0.2-0.3 ms a frame). Tested in
+a copy of a world: every spell drawn at the bridge, desert, dead tree
+and volcano; C2's weather objects none with it on, back (9 clouds in
+20 s) with it off; the spell kept through a save and reload; old worlds
+load; AddressSanitizer clean.
+
+## Version 0.48.1
+
+The Creatures menu describes each creature in lower case: "Norn 0003 (female norn)."
+
+### 27 November 2026
+
+#### Version 0.48.1
+
+[`067b0e8d`](https://github.com/DotairZee/zeetures/commit/067b0e8d216dab48862ed4e927f70de6eb81334a)
+
+The Creatures menu gives a creature's kind in lower case ("female norn").
+
+#### Creatures menu: "female norn", not "female Norn"
+
+[`c52059cf`](https://github.com/DotairZee/zeetures/commit/c52059cf6a8bf9b96ec423eb10dc825dd6a8ac66)
+
+In the Creatures menu, a named creature's description gives its kind in
+lower case: "Norn 0008 (male norn)", "Grendel 0002 (male grendel)".
+Names, and the "Norn 3" of an unnamed creature, are unchanged.
+
+## Version 0.48.0
+
+The Metamorph Device now lays an egg at the gene lab's chute, where the gene splicer's eggs come out, and it hatches as the other sex. In the Owner's Kit family tree, a creature changed by the device shows its former self as its one parent, and a creature from the gene splicer shows the two it was spliced from; both are kept with the world, even if you save before the egg hatches. Anything held, by the hand or a creature, stays at its grip when it turns: the toy gun no longer jumps about in the hand.
+
+### 27 November 2026
+
+#### Version 0.48.0
+
+[`8a296ee2`](https://github.com/DotairZee/zeetures/commit/8a296ee247deb0deeba85be7599fa50f4cd79d59)
+
+The Metamorph Device lays an egg at the gene lab's chute; family trees
+show a changed creature's former self and a spliced creature's two
+parents; held objects stay at their grip when they turn (the toy gun).
+
+#### Metamorph Device lays an egg; family trees show machine-made parents
+
+[`d62af726`](https://github.com/DotairZee/zeetures/commit/d62af7264dd42a3ea23ee924c99d8141e5b49faa)
+
+The Metamorph Device no longer hatches its copy in the cabin: it lays an
+egg at the gene lab's chute, where the gene splicer's eggs come out,
+dropped by the chute's dispenser the same way (metamorph.cos). The egg
+(2 5 3, OV01 3) hatches as the sex the device chose, the other one, kept
+in OV02 (grendels.cos).
+
+Family trees: a creature changed by the device has one parent, its
+former self. NEW: GENE run by the device marks the genome; at hatching the
+record is "parents M M metamorph". The Owner's Kit shows a single card,
+"Former self" (status "metamorphosed"), and on the former self's tree the
+new one is "Later self"; its Parent row reads "changed in the Metamorph
+Device from ...". A one-pod splicer clone shows "Sole parent". The
+splicer's two creatures show as Mother and Father, their cards "spliced
+in the gene lab".
+
+Kept with the world: the splicer and device marks for eggs not yet
+hatched ("spliced-genome G M D", "metamorph-genome G M"), and records of
+creatures gone without dying that are a parent, or the parent of a
+waiting egg (no "died" line; before, only the dead were kept, so after a
+reload the tree lost them and a waiting egg hatched with no parents). A
+creature taken out of the world keeps its sex on its record.
+
+Tested in copies of a world: a male norn through the device gave a
+female baby, parent itself; two norns through the splicer gave a baby
+with both as parents; both held through a save before hatching and a
+reload; family tree pictures checked; AddressSanitizer clean.
+
+#### Held objects stay at their grip when their own script turns them
+
+[`6c0384bf`](https://github.com/DotairZee/zeetures/commit/6c0384bf01e01ddb77137af0e8b710b1185a01d6)
+
+The toy gun still jumped about in the hand (owner's screencast): its
+timer turns it to face the way it is carried, a picture with its grip at
+the other end, but a carried object was set at its grip only when its
+carrier moved, so after each turn it hung up to 71 px off until the hand
+next moved (over a second, measured per tick). What the hand or a
+creature holds is now set at its grip again at the end of every tick
+(Agent::reattachCarried). And the grip is looked up for the picture
+actually shown (SpritePart's current picture, from the first given to
+NEW:, as PUHL counts), not BASE + POSE: a script's BASE shows only at the
+next POSE or animation step, which set the gun for its turned picture a
+frame before it turned. Tested in a copy of a world: the hand carried the
+gun, moved and stopped both ways; in all 48 frames, one every 0.1 s, the
+hand is on the grip.
+
+## Version 0.47.4
+
+The toy gun is held by its grip, whichever way it faces and while it fires, by the hand and by creatures; before, it jumped about in the hand as it animated.
+
+### 27 November 2026
+
+#### Version 0.47.4
+
+[`c5a5e6f4`](https://github.com/DotairZee/zeetures/commit/c5a5e6f47b6fdbbe39c78948b61a679a688669de)
+
+The toy gun is held by its grip, whichever way it faces.
+
+#### The toy gun is held by its grip, whichever way it faces
+
+[`1d0cd78b`](https://github.com/DotairZee/zeetures/commit/1d0cd78b20181c9883df57fdc8c38db83a45dcf2)
+
+The toy gun (2 13 14, pgun: 26 pictures, 0-12 facing left, 13-25 facing
+right, each with firing frames) came with its pickup points one picture
+out: none for picture 0, and picture 13, the first facing right, held at
+the left-facing gun's handle. As its idle animation cycled, the point it
+was held by jumped from one end of the gun to the other. toy-gun.cos (any
+world) sets every picture's point to the middle of the grip, drawn in the
+same place in all of them, firing or not: 81,45 facing left, 10,45 facing
+right. The hand now holds the gun between its finger and thumb, as it
+holds eggs; from the picture's edge the gun ran back under the palm when
+facing right. Tested on a copy of a new world: carried right and left,
+the hand stays on the grip.
+
+## Version 0.47.3
+
+Zooming in or out while following a creature keeps following it, centred at the new zoom.
+
+### 27 November 2026
+
+#### Version 0.47.3
+
+[`89efec51`](https://github.com/DotairZee/zeetures/commit/89efec510911b3a32b6506f38c59f27bc9288ed1)
+
+Zooming no longer stops following a creature.
+
+#### Zooming no longer stops following a creature
+
+[`a90f3937`](https://github.com/DotairZee/zeetures/commit/a90f39373ff347e6d04acf3bb3ebab70519e5838)
+
+Changing the zoom (toolbar, menu, mouse wheel) cleared the camera's
+followed creature. Now a followed creature stays followed: the view
+centres on it at the new zoom and the hand keeps its place in the
+window. Without one, zoom keeps the point under the pointer as before.
+Tested with the director: following a creature through zoom 2, 0.75 and
+back to 1, it stayed centred and followed.
+
+## Version 0.47.2
+
+Ants' nests stay on the ground: they no longer bounce in place or hop away into the sky, and a nest already stranded up there falls back down when the world opens. Every breed's babies and young are drawn with the proportions of Creatures 2's own norns against their grown-up pictures, so the Kai Norns' babies get their big heads.
+
+### 27 November 2026
+
+#### Version 0.47.2
+
+[`9981b60f`](https://github.com/DotairZee/zeetures/commit/9981b60f11da34cd3c08237fcb955aa0d9b69f87)
+
+Ants' nests stay on the ground; breeds' babies drawn with C2's young
+proportions (Kai babies' bigger heads).
+
+#### Breeds' young drawn with a baby's proportions, as C2's norn
+
+[`bffd4f76`](https://github.com/DotairZee/zeetures/commit/bffd4f7695a5a669d90716d9be213df8d5326d7e)
+
+A breed with pictures at several ages may draw its young as its adult
+shrunk evenly: the Kai Norns' babies are every part 0.57-0.70 of the
+adult, where C2's own norn keeps the head large (0.90) and shortens the
+rest (body 0.76, thighs 0.68). Each part of a young set (baby to
+adolescent) is now scaled so that, against the breed's own adult set, it
+shrinks as its species' reference breed does, held within 0.75-1.4 and
+left as drawn within 3%. Tails follow the body, since they differ by
+design. Kai babies: head 1.31 (female 1.18), body and limbs 1.12-1.16;
+their children already match. Midsummer, Goat, Scorpio, Frog and breeds i
+and j already match and are unchanged; C2's breed k baby's head
+1.09. Not the reference breed itself, nor breeds drawn at one age (the
+per-part growth grows those). OPENC2E_PROPORTION_FIT=0 turns it off.
+
+#### Ants' nests stay on the ground instead of hopping into the sky
+
+[`0bcf0072`](https://github.com/DotairZee/zeetures/commit/0bcf007240a549a02bff86582a9631a368638233)
+
+The nest's timer (2 16 1) kicked it upward every two ticks without setting
+it falling. Under the falling rules from 1178e0e0 (move first, then
+gravity) each kick became a 12-15 px hop, and on open ground the hops
+climbed: a nest set on the floor reached the top of the map within a
+minute, and one built under the dome's balcony bounced there in mid-air.
+A script patch leaves the kick out. ant-nest.cos (any world) lets a nest
+stranded above the ground rooms (y &lt; 340) fall at load; tested on a copy
+of a new world, both nests came to rest on the ground and stayed still
+for 3,000 ticks.
+
+## Version 0.47.1
+
+A Frankenstein's creature is likelier to rise while one of the other sex lives. The World Picker grows downward to show its questions, and sits below Save World As in the File menu. Creatures are drawn 15 times a second unless you choose otherwise (File, Preferences, Display).
+
+### 27 November 2026
+
+#### Version 0.47.1
+
+[`80b0b6db`](https://github.com/DotairZee/zeetures/commit/80b0b6db9c526f56e939d69b5e3abeec2e2c602b)
+
+Frankenstein's creature likelier to rise while one of the other sex
+lives; the World Picker grows to show its questions and sits below Save
+World As; creatures drawn 15 times a second by default.
+
+#### Creature frame rate: 15 a second by default
+
+[`79c9a128`](https://github.com/DotairZee/zeetures/commit/79c9a12822403df094023c78f05711839794137c)
+
+A world that has not chosen a creature frame rate now draws creatures 15
+times a second instead of 60 (File &gt; Preferences &gt; Display). A world that
+chose one keeps it, and an older "smooth movement off" still reads as 5.
+Preferences, Help and the README mark 15 as the default.
+
+#### World Picker: grows to show its questions; below Save World As
+
+[`068f30ec`](https://github.com/DotairZee/zeetures/commit/068f30ec098d6fe56bfebaca7230abaaf283f9cb)
+
+Owner: after clicking Delete the question was below the window's edge,
+to be scrolled to; and the World Picker belongs below Save World As in
+the File menu. The window now sizes itself to what it holds (the list
+400 pixels wide, text wrapped to it), so the delete question and the
+password boxes open below the buttons, in sight. The confirm step also
+refuses to delete the world being played, whatever was selected.
+OPENC2E_TEST_PICKER_ASK=delete or protect opens it asking that (for
+snapshots); both were checked so.
+
+#### Frankenstein's creature: likelier to rise while one of the other sex lives
+
+[`73e5f3c0`](https://github.com/DotairZee/zeetures/commit/73e5f3c0f3441b4559e8a23a069bd51b72be38b1)
+
+Owner: "the odds of an opposite sex Frankenstein creature to increase if
+there is one already in-game". A creature struck within half a minute
+of dying rises one time in four, as before, and three times in four
+while a Frankenstein's creature of the other sex is alive (still only
+the other sex from the last to rise). OPENC2E_TEST_LIGHTNING=mateodds
+makes the first grown norn one, kills a grown norn of the other sex and
+strikes it; in a copy of Home the strike logged odds 0.75.
+
+## Version 0.47.0
+
+Kai, Scorpio, Goat and Midsummer Norns are fetched with the other recommended breed packs (a breed whose slot is taken goes to the first two letters of its name: Kai to ka, Goat to go). File, World Picker: open, password-protect, unprotect or delete your worlds (to the Recycle Bin or Trash). The game's grendels and ettins now hatch in male and female pairs, and no more while as many live as you set: the egg machine no longer turns ettin eggs into an extra grendel. The export message wraps instead of running across the screen.
+
+### 27 November 2026
+
+#### Version 0.47.0
+
+[`ab9119c1`](https://github.com/DotairZee/zeetures/commit/ab9119c14a0d225ea8c59bd953606cca7761602f)
+
+Kai, Scorpio, Goat and Midsummer Norns among the recommended breed
+packs; File &gt; World Picker; the game's grendels and ettins in pairs and
+no more than set; export messages wrap.
+
+#### Help: the game's grendels and ettins come in pairs
+
+[`ed1b74c4`](https://github.com/DotairZee/zeetures/commit/ed1b74c4fe7fa047b6e1d2d0a544f54395f73c63)
+
+#### Export and import messages wrap instead of running across the screen
+
+[`dac7e394`](https://github.com/DotairZee/zeetures/commit/dac7e3941c4063d4a280fbfdbc634a7c18758730)
+
+Owner: the export confirmation pop-up was "waaay too wide": its message
+names the whole file path on one line. The Exported and Import messages
+now wrap at 440 pixels.
+
+#### The game's grendels and ettins come in pairs, and no more than set
+
+[`ba9c3dde`](https://github.com/DotairZee/zeetures/commit/ba9c3dde0b52d07ee30b343d0720be2d8f0dca5b)
+
+Owner: a new world set to two grendels and two ettins had three grendels
+and two male ettins; "sex should alternate", and the game should hatch
+no more while that many live.
+
+The extra grendel: the egg machine's hatching script still made an egg
+laid while an ettin lived a Boney (and since 0.45.0 also C1) grendel, a
+rule for grendel eggs the machine never lays (its grendel subroutine is
+never called). With two ettins set, the second ettin egg hatched as a
+grendel two times in three, past the pile's limit. The rule is gone:
+the machine's eggs hatch ettins, and only while fewer ettins live than
+Preferences &gt; World says, checked again at hatching (an egg laid before
+the ettins were back at their number waits).
+
+Sexes: a new CAOS word, HSEX genus (Kinds::hatchSex), gives the sex the
+kind has fewer of alive, or when even the other from the last it gave
+(saved as kinds-lastsex lines). The egg pile's eggs and the machine's
+use it; the gene splicer's eggs still hatch either sex at random.
+
+Tested: a new world set to two of each kept 2 grendels and 2 ettins over
+four and a half minutes, each hatchling the sex its kind was short of.
+
+#### File &gt; World Picker: open, protect, unprotect and delete worlds
+
+[`56705f85`](https://github.com/DotairZee/zeetures/commit/56705f85b947c6fabcd4f9b8961986275880b1e8)
+
+Owner: an option under File "so I can easily switch between worlds,
+delete some, and also choose to password protect or unprotect a world".
+The World Picker window lists every world, marked open now, protected,
+or opens at launch, with:
+- Open: saves this world and restarts into that one (double-click too);
+- Protect / Change Password: a password asked before the world opens
+  (here, in File &gt; Open World, in the start-up chooser, and for a world
+  set to open at launch, which then shows the chooser asking for it),
+  before it is deleted, and before it is taken off or changed. A lock
+  against opening it in Zeetures, not encryption: lock.txt in the world
+  folder holds a random salt and the SHA-256 of salt and password (the
+  updater's SHA-256, now Sha256Text);
+- Unprotect: takes the password off once it is typed;
+- Delete: after asking, the world's folder goes to the Trash (Recycle
+  Bin), save, photos and settings; not the world being played; a world
+  set to open at launch is no longer. moveToTrash (Breeding) is public
+  and moves folders, across drives too.
+
+Developer aids: OPENC2E_OPEN_KITS with "worldpicker" opens it;
+OPENC2E_TEST_WORLD_PICKER="NAME,PASSWORD" protects, checks right and
+wrong passwords, unprotects, protects again and trashes, printing each.
+Tested in a throwaway home: every step as expected, the world in the
+freedesktop Trash with its restore record and lock; the window drawn.
+Help (Worlds and saving) explains it.
+
+#### Midsummer Norns join the recommended breed packs
+
+[`76cc95ee`](https://github.com/DotairZee/zeetures/commit/76cc95ee00d3dba73b15c01e4cab9fda77ae5b14)
+
+Owner: Midsummer Norns (eem.foo 45de) too, labelled "Midsummer". Filed
+in the grendel set, slot w, and moved into the norns' as an import does;
+norn slot w is free in a new game, so it keeps w ("mi", the first two
+letters of its name, if it were taken). Credit as in the Breeder's Kit:
+Martina Hilsenbeck (Nimue) and Amanora, genome by Katira.
+
+Tested in a throwaway home with all seven packs offered from a folder:
+each installed once, Midsummer in w with its label. Help, README and
+the Preferences tooltip name all seven.
+
+#### Kai, Scorpio and Goat Norns join the recommended breed packs
+
+[`096fdf4d`](https://github.com/DotairZee/zeetures/commit/096fdf4df8601a00f7ea203615d7c9c60c6a9354)
+
+Owner: the Kai (eem.foo 64e8), Scorpio (7d35) and Goat (05a2) Norns are
+fetched and imported with the other recommended packs, labelled "Kai",
+"Scorpio" and "Goat" in the breed list; a breed whose slot is taken goes
+to the first two letters of its name. ImportBreedPackQuietly takes that
+slot (clashSlot) for a breed the plan had to move, if it is free, else
+the first free one as before. Kai and Goat are filed in the fourth
+picture set and moved into the norns' as before; their own slots k and
+g are C2's norns, so they go to ka and go; Scorpio keeps s. Credits as
+in the Breeder's Kit (Wafuru, Lis Morris, Mannkind, Angela Allan).
+
+Tested in a throwaway home with all six packs offered from a folder:
+each installed once (Kai ka, Goat go, Scorpio s, with their labels),
+their genomes' appearance genes on those slots, and a second start
+fetched and imported nothing. Help, README and the Preferences tooltip
+name all six.
+
+## Version 0.46.1
+
+Help has a topic of its own for the grendel and ettin personalities: what each kind does, how they breed, and what changes when they are switched off.
+
+### 27 November 2026
+
+#### Version 0.46.1
+
+[`cafd4863`](https://github.com/DotairZee/zeetures/commit/cafd48635e1d57a5883f4cf446bcb34ea62fc040)
+
+Help: a topic for the grendel and ettin personalities.
+
+#### Help: a topic for the grendel and ettin personalities
+
+[`3f1cd1f7`](https://github.com/DotairZee/zeetures/commit/3f1cd1f79e28de36b213f3932d431a6edc025deb)
+
+Owner: make sure the new grendel and ettin personalities are in the
+Help topics. They were folded into "Norns, grendels, and ettins"; now
+that topic says what each kind is and where it comes from, and a new
+topic, "Grendel and ettin personalities", has each kind's ways (bulbous,
+Boney, grouchy, ettins), the scents and wariness, breeding and lone
+eggs, the Health Kit, and what changes with the checkbox off. Germs,
+Scents (and the pheromones.txt "personalities" section and grendel.\*
+words), the Health Kit's kind line and Preferences link to it, as does
+the checkbox's tooltip. Checked in a test run: the topic opens from its
+link and reads in full.
+
+## Version 0.46.0
+
+Every world keeps its own preferences, layout included: a new world starts with the defaults, and worlds from before keep the settings they had. A new tick box in Preferences, World, "Grendel and ettin personalities," on unless you untick it: unticked, grendels and ettins are as the games made them, and C1 grendels hatch with Creatures 1's own grendel genome (from your Creatures 1, when it is installed beside Creatures 2) in a Creatures 2 body.
+
+### 27 November 2026
+
+#### Version 0.46.0
+
+[`7b9358fa`](https://github.com/DotairZee/zeetures/commit/7b9358face0963cca971ab4dc347b60c87910120)
+
+Preferences are kept with each world; grendel and ettin personalities
+can be switched off, leaving them as the games made them, with C1
+grendels on Creatures 1's own grendel genome.
+
+#### Preferences per world; grendel and ettin personalities can be switched off
+
+[`c1003b29`](https://github.com/DotairZee/zeetures/commit/c1003b29559132bfc2442932207b50224ac49bf0)
+
+Owner: every preference keeps its default, and any change is saved with
+its world, layout included; and the grendel and ettin personalities are
+a checkbox, on by default, that when off leaves them as the games made
+them, the C1 grendels on Creatures 1's own grendel genome converted.
+
+Preferences per world: settings are read from and written to the open
+world's settings.txt, and the kit and window layout (kits.ini, with the
+Observation Kit's alarms) is the world's too. Only which world opens at
+launch, the updates, and words across all worlds stay in the user data
+folder's settings.txt (machineSetting), as does everything while no
+world is open. A world from before this opens with a copy of the shared
+settings and layout, so it plays on as before; a new world starts with
+an empty settings.txt (every default); Save World As copies both files,
+and the layout follows the copy.
+
+Personalities (Preferences &gt; World, "Grendel and ettin personalities",
+the world's grendel-personalities): Kinds::off() is now also the setting
+unticked. Off: no Kinds rules (fertility while a mate lives, longing,
+the bulbous night, wariness, hoards, lone eggs, deafness, clean of
+germs), with fertility and longing the rules had set cleared and a
+female already carrying still laying; the scent rules between
+"personalities" and "end personalities" in pheromones.txt stop (a new
+section keyword); the Health Kit names no kinds. Grouchy grendels alive
+keep their genes. Unaffected: the three-kind egg pile, growth and old
+age, the population priority, illness.
+
+C1 grendels, stock (Kinds::makeC1StockGenome): with the personalities
+off, c1gr.gen is Creatures 1's own Gren.GEN carried into C2's grendel,
+from the Creatures 1 folder beside Creatures 2. From C1, chemicals
+renumbered by name (allchemicals.str of each game, without asides such
+as "(Saccharin)"): its stimuli (none for the hand's speech), its five
+instincts (C1 ate by activating food: eat), the half-lives of drives,
+raisers, reducers, reward and punishment, its sense emitters, its drive
+reactions and starting drives. From C2's grendel: organs, the energy
+chain, digestion and hunger sensing, immune system, poses and gaits,
+the brain's chemical relays; reproduction off. Without Creatures 1, C2's
+own grendel in the C1 pictures. The genome is written at each start and
+when the box is changed, as the world's setting asks.
+
+Tested in a throwaway home: an old world took a copy of two settings and
+the layout (the updater setting stayed shared); a new world started
+from the defaults; off, the converted genome (547 genes to 523: C1's 5
+instincts with eat, stimuli and senses, no marker) kept two C1 grendels
+and a C2 grendel at ATP 209-246 over three minutes with no Kinds rules;
+on again, the grouchy genome. check_saves: Home 100/100 creatures,
+56/56 eggs.
+
+## Version 0.45.2
+
+The C1 grendels have a name: grouchy grendels.
+
+### 27 November 2026
+
+#### Version 0.45.2
+
+[`e6f437f6`](https://github.com/DotairZee/zeetures/commit/e6f437f660d288f0eddd15349015ef295bb5e675)
+
+C1 grendels are named grouchy grendels.
+
+#### C1 grendels are named grouchy grendels
+
+[`4a1c9187`](https://github.com/DotairZee/zeetures/commit/4a1c91872340e7ca8d592a1578b102b9d8e91a1a)
+
+Owner: "I want grouchy grendel!" The kind's player-visible name
+(Kinds::C1_KIND_NAME: Health Kit, Help, the breed's name in the
+Breeder's Kit) is now "Grouchy grendel"; in the code they stay C1
+grendels. A pack installed under the old name "C1 grendel" (0.45.0 and
+0.45.1) is still found: its genome is remade and its breed renamed. The
+scent rules use grendel.grouchy (grendel.c1 still works) and the
+grouchy-kind scent. Tested: an old-name install renamed with its genome
+rebuilt, and a fresh install under the new name.
+
+## Version 0.45.1
+
+Grendels and ettins now shrink a little in old age, as norns do: senile ones are about seven-eighths of their grown size.
+
+### 27 November 2026
+
+#### Version 0.45.1
+
+[`13dfed06`](https://github.com/DotairZee/zeetures/commit/13dfed066cd46bd54a88720a1e3366f02567a095)
+
+Grendels and ettins shrink a little when senile, as norns do.
+
+#### Grendels and ettins shrink a little when senile, as norns do
+
+[`504f7925`](https://github.com/DotairZee/zeetures/commit/504f7925a7e0c026193fe76bdf06706841b55c36)
+
+Owner: grendels and ettins should change size in old age "like norns".
+C2 draws them at three ages at most (baby, child, youth), so they kept
+their youth's size to the end. A grendel or ettin shown old or senile
+from younger pictures now takes on the shrinking of C2's own norn (breed
+h), part by part: its old pictures are its youth's size, its senile ones
+about 87% (thighs 74%). Norns are unchanged: their growth already
+follows breed h, old age included, and breeds with old pictures of their
+own keep them. Line-ups of all stages: senile C1 grendel 69 to 58 px
+tall, bulbous 88 to 74, Boney 98 to 85, worker ettin 76 to 67; Brown
+Mouse and Hebe norns as before.
+
+## Version 0.45.0
+
+Grendels and ettins each have a role: bulbous grendels prowl by night and take eggs to their lair, Boney grendels roam in packs, scavenge and steal food, and ettins hoard gadgets, carry eggs to the incubator and food to the hungry; norns that fall ill near a grendel learn to keep away. Grendels and ettins breed while a mate of their kind lives, Preferences sets how many the game hatches, and they now come before norns' eggs at the population limit. C1 grendels arrive: RudeDog's C1-in-C2 Grendel, fetched as a third breed pack (its female's body data mended), on a genome made from your own game's grendel: gluttons and thieves, deaf to the hand, fearless loners that keep ettins' company, clean of germs, and mostly barren, now and then laying a lone egg. Things fall, bounce and sink as in Creatures 2; illness can harm organs (an option); worlds played in Creatures 2 open with their creatures, words and families; a census of hatchings, eggs and deaths; children talk themselves through what they do; things are no longer carried below the feet.
+
+### 27 November 2026
+
+#### Version 0.45.0
+
+[`29a18a90`](https://github.com/DotairZee/zeetures/commit/29a18a901b70de1abba8d7c9aab04350b8c098cb)
+
+Grendels and ettins each with a role; C1 grendels, a third kind of
+grendel from a third recommended breed pack; grendels and ettins come
+before norns at the population limit; things fall, bounce and sink, and
+illness can harm organs, as measured in Creatures 2. README: three breed
+packs, about 222 hours.
+
+#### One-age breeds: the age they were drawn at judged by every part, per breed
+
+[`21299790`](https://github.com/DotairZee/zeetures/commit/21299790b103890ba5e8c85a6a420bef12fb4367)
+
+A breed drawn at one age only grows by life stage from the age its
+pictures show, which was judged by the body picture alone and for each
+sex apart. The C1-in-C2 Grendel's male has a chunky body on child-sized
+head and limbs, so he was taken as drawn adult and never grew, while the
+female was taken as a child and grew past him. The drawn age is now
+judged by the mean log size of every part of both sexes against the
+reference grendel at each age, one age for the whole breed: both C1
+sexes are drawn as children and grow alike. Boney grendels still come
+out drawn as adults; ettins (no reference of their own) are unchanged.
+
+#### Grendels and ettins come before norns at the population limit
+
+[`afc6ce54`](https://github.com/DotairZee/zeetures/commit/afc6ce54d58a979d5f93e569a9910a5ce6b9bfcd)
+
+Owner: grendels, ettins and Frankenstein's creatures are given priority
+over the next egg hatched naturally once the population limit has been
+reached. EGGL now tells a grendel or ettin egg there is no limit: the
+grendels' egg pile (2 5 4), the egg machine's eggs (2 5 3), and a
+norn-style egg (2 5 2) whose genome (OV00) has the grendel or ettin
+genus, as their own laid eggs do. They hatch even with the world full,
+and norn eggs, which still see the limit, wait for room. Grendel and
+ettin pairs conceive at the limit, and C1 grendels' lone eggs ignore it.
+Frankenstein's creature never checked the limit when rising. Help says
+so.
+
+Tested with the limit at 1 and one norn alive: an egg carrying a
+grendel genome and the egg machine's ettin both hatched; a norn egg
+beside them waited the whole two minutes.
+
+#### C1 grendels: a third kind of grendel, on a genome of our own
+
+[`89d6550f`](https://github.com/DotairZee/zeetures/commit/89d6550f0c4c8f0dc80c887c029c939466037aeb)
+
+RudeDog's C1-in-C2 Grendel pictures (eem.foo 68a3) become a third
+recommended breed pack. The pack's own genome is a norn's, so Zeetures
+makes the C1 grendel genome on the player's machine from their own
+gren.gen (Kinds::makeC1Genome), written as Genetics/c1gr.gen and remade
+at each start while the breed is installed; the breed record points at
+it and the pack's own genomes are removed. Recipe: appearance genes on
+the pack's slot; hunger cells' emitters at twice the gain and Hunger
+Decrease fading faster (glutton); the hand's speech stimulus emptied and
+the instincts cut to three: hit a norn when angry, eat when hungry, rest
+when sleepy (deaf to the hand, born knowing little); another creature's
+speech angers it (Anger 48); Fear fades at once (fearless); Tiredness
+lingers as a norn's (asleep at night); reproduction stays off; and an
+unexpressed, unmutable marker gene (chemical 191 at 193) by which the
+kind is known and inherited.
+
+Rules (Kinds and friends): not bulbous (no night rule) and none of the
+Kinds fertility or longing; no mate for other grendels; clean: can fall
+ill but never carries germs, and no grendel scent for norns to learn to
+fear (Disease via Kinds::carriesGerms; grendel-kind scent now from
+bulbous and Boney only, c1-kind from C1s); the hand's words go unheard
+and its orders untaken; learning mind gene +1 at birth; scent rules:
+carry food to the lair by day, follow carrion when hungry, avoid crowds
+of norns and other grendels, seek ettins when lonely. Lone eggs: when a
+C1 is first seen grown, two females in three (about one adult in
+three) conceive on their own once, 5-30 minutes later (Breeding::
+layLoneEgg, her genome crossed with itself), then carry and lay as
+other grendels do; saved as kinds-lone lines; OPENC2E_TEST_LONE_EGG
+forces it. Health Kit and Help name the kind ("C1 grendel" until it is
+named) and its eight traits.
+
+The egg pile and egg machine hatch a third each of C2's own, Boney and
+C1 grendels; NEW: GENE falls back to gren without c1gr.gen. They grow
+by life stage as the other grendels do (per-part growth).
+
+Tested in throwaway homes: the pack installed with its three mends and
+c1gr.gen made (547 genes to 535, every change checked); C1 hunger 112
+and 88 against a C2 grendel's 48 over the same minutes, Fear 0 against
+84; a C1 male neither longed for nor counted as a mate; a forced lone
+egg conceived, carried 1,500 steps, laid and hatched a C1 baby; line-ups
+of all seven stages beside C2's grendel.
+
+#### Mend two more faults in the C1-in-C2 Grendel female's body data
+
+[`89a3cbe4`](https://github.com/DotairZee/zeetures/commit/89a3cbe4dbac7c276446fe3d000bf2fd88a20af5)
+
+Checked every line of the female's body data against the male's, picture
+by picture. Besides the left foot (e50b.att), two more files are wrong:
+- right shin (g50b.att): the four facing-left lines (pictures 4-7) are in
+  reverse order, and the first and last also have their points the wrong
+  way round, so her near leg facing left bent at the wrong places;
+- left upper arm (i50b.att): shoulder and elbow swapped in picture 6.
+
+The import mend is now a table of known faults per file, each applied
+only if every listed line matches exactly. Tested by importing the pack
+in a throwaway home: all three files mended, CRLF line ends kept.
+
+#### Mend the C1-in-C2 Grendel female's left foot on import
+
+[`e84f3e18`](https://github.com/DotairZee/zeetures/commit/e84f3e1817161d54b46747058d30b7e1473d0c1d)
+
+The C1-in-C2 Grendel pack (RudeDog) has the female's left foot body data
+(e50b.att) with its two attachment points swapped in pictures 0, 3, 4, and
+7, so in those poses the foot hung from its toes, with the claw at the
+ankle. The male's left foot and her right foot are correct. The Breeder's
+Kit now swaps those four lines back when it installs the pack. The match is
+exact, so no other pack's files are touched.
+
+Developer aids: OPENC2E_LINEUP_POSE sets the pose of the line-up creatures
+once they stand, and OPENC2E_WATCH_CHEMS adds chosen chemicals to the
+OPENC2E_WATCH_ORGANS lines.
+
+#### Preferences: how many grendels and ettins the game hatches at a time
+
+[`a50771c6`](https://github.com/DotairZee/zeetures/commit/a50771c6a05d58b53786c29e38ca808692732648)
+
+Two new fields in Preferences &gt; World, under the population limit:
+"Grendels the game hatches at a time" and "Ettins the game hatches at
+a time", 1 unless set (0-20; player settings game-grendels and
+game-ettins). Grendels and ettins bred in the world count too.
+
+- The grendels' egg pile: an egg goes on to hatch only while the
+  grendels alive and the pile's eggs already hatching are fewer than
+  the number (was: none alive and none hatching).
+- The pile's keeper (C2's own timer, now in grendels.cos with only
+  this changed): starts one of the pile's eggs while fewer grendels live
+  than the number (C2's: none), now and then stops one at exactly that
+  many, and tops the pile up to 20 as before.
+- The egg machine: lays an ettin egg while fewer ettins live than the
+  number (was: none).
+- New CAOS values for these, GRNL and ETNL (C2; Zeetures).
+
+Tested in worlds started from Eden, 15,000 ticks: with the defaults,
+one grendel and one ettin hatched; set to 3 and 2, three grendels and
+two ettins. Help &gt; Norns, grendels, and ettins names the fields.
+
+#### Grendels and ettins each have a role, and breed when a mate lives
+
+[`67c1734d`](https://github.com/DotairZee/zeetures/commit/67c1734d8e94632d87e4098fffa44711b9f18610)
+
+Our own design, built on what their C2 genes already hold
+(reports/Grendel and ettin roles.md; new module creatures/Kinds).
+
+Fertility: C2's grendel and ettin genes switch reproduction and the Sex
+drive off. Now every grendel and ettin is fertile, and longs for a
+mate, only while an adolescent-to-old of the other sex of its kind lives
+somewhere in the world (worked out every 50 ticks). Its longing is its
+own level, rising about one a second to 220, eased after mating as a
+norn's is, and gone without a mate; it is the Sex drive (Boney
+grendels' own genes can add to it). Kinds whose genes cannot carry a
+baby carry it for 1,500 biochemistry steps (5 minutes) and then lay
+through the world's own egg-laying script. Tested in a world started
+from Eden: a bulbous pair mated, she carried, laid, and the baby
+grendel hatched with a temperament from both parents.
+
+Scents (pheromones.txt, "Grendels and ettins"): each kind gives off its
+own (norn-kind, grendel-kind, boney-kind, ettin-kind); the grendels'
+lair (the egg pile's keeper, 2 1 52), the ettins' den (the egg
+machine, 2 1 25) and the incubator (3 7 1) give off theirs; also
+hungry creatures, the dead (carrion) and eggs.
+- A norn that falls ill within five minutes of being near a grendel
+  becomes wary (half of it fading in about an hour) and avoids
+  grendels' scent; ettins always do.
+- Bulbous grendels (C2's): lie up at the lair by day, prowl after norns
+  and bully ettins by night, take eggs to the lair; never sleepy at
+  night (Sleepiness held at 40), drowsy by day.
+- Boney grendels: home to the lair at night, in a pack (they follow
+  each other's scent), after the weak (the care scent) and the dead by
+  day, away from crowds of norns, snatch food home by day; mothers stay
+  near eggs; won over half again as fast, and learn words 1.3 times as
+  fast.
+- Ettins: gadgets and toys to a hoard (each ettin's quiet spot, found
+  where it was at ease for a minute, saved), eggs to the incubator,
+  food to the hungry when not crowded; seek norns when lonely, leave
+  them when crowded; drawn to push and pull machines, the more for
+  boredom.
+- A grendel fond of a norn (affinity 0.4 or more) does not hit it, and
+  defends it as any friend does.
+
+Engine additions for these: pheromones.txt rules for grendel.boney and
+grendel.bulbous; conditions day, night, empty and wary; "smell SCENT
+bring CATEGORY\[,CATEGORY\] \[WEIGHT\] \[drop D\]", which picks up the
+nearest such thing where a trail leads on and the scent is fainter
+than D and puts it down where the scent is at least D; scent laid at
+places by the engine (hoards).
+
+Shown: the Health Kit names a grendel's or ettin's kind, with what it
+means and whether it is fertile now on the pointer (and "Wary of
+grendels" for a wary norn); Help &gt; Norns, grendels, and ettins
+rewritten; pheromones.txt documents the new words.
+
+Tested in a copy of Home (an hour, with a male and a female of each
+kind added: grendels took eggs to the lair, ettins took eggs to the
+incubator and fruit to the hungry, three hoards made, 70 norns became
+wary; at the population limit nobody conceives) and in worlds started
+from Eden (an hour each: ettins carried 22 trinkets toward their
+hoards and left 18 there; the one conception above). Old worlds load
+(check_saves). Developer aids: OPENC2E_WATCH_KINDS (each bring choice,
+fertility and longing every 1,500 steps, wariness, hoards);
+OPENC2E_NO_KINDS turns it all off.
+
+### 26 November 2026
+
+#### Temperament from genes reads C2's chemical numbers
+
+[`fce2ab2b`](https://github.com/DotairZee/zeetures/commit/fce2ab2bb1900d3c897a5028caa1cc1e011fff88)
+
+GenomeTraits, which sets part of a creature's temperament from how its
+genes differ from its species' standard genome, looked for each drive's
+chemical at C3's numbers (148 + drive). In C2 the drive is chemical
+drive + 1 (Pain 1, Hunger 3, ... Stress 17): emitters of a drive's own
+chemical were missed, and drives' half-lives were read from unrelated
+chemicals. It also counted genes the genome switches off ("not
+expressed"), which the creature never has: C2's grendel has its Fear,
+Tiredness and Stress receptors switched off, for example.
+
+Now it reads C2's numbers (drive d at chemical d + 1, its increase at
+d + 18, as before) and skips switched-off genes. Of 137 genomes here
+(OPENC2E_DUMP_GENE_TRAITS), energy moved in 55 (mean -0.07, at most
+-1.13) and reactivity in 57 (mean -0.29, at most -0.77; Stress's
+half-life is now the real one); boldness, sociability and temper did
+not move. The Boney grendels against C2's grendel: fear +6.1 (was
++2.8), as C2's grendel feels none; tiredness clamped as before.
+Temperaments are worked out at each load, so creatures already in a
+world take the corrected values.
+
+#### Things moving across and down move across first, then down, as in C2
+
+[`240ac8b4`](https://github.com/DotairZee/zeetures/commit/240ac8b4de72c5ef811fa3ca23d8a96ad5ddbee3)
+
+Measured in real C2 over DDE (a ball sampled every tick in four runs:
+dropped onto a floor, thrown, dropped into the east sea, and thrown with
+AERO 0): with 1178e0e0's rules every position already matched, but for
+one thing. A ball landing while moving across made its whole step across
+and was stopped only in its fall (6 px across and 24 down: 5013 to 5018
+as it landed); Zeetures moved it diagonally and stopped both at the
+point of contact, 4 px short.
+
+Now, in C2 physics, an object moving both ways is moved across first
+and then up or down, each checked for walls and floors on its own; a
+wall bounce and a floor or ceiling bounce can both happen in one tick,
+each with the speed it had at that moment, each running the collision
+script with its side. Objects moving one way only are unchanged.
+
+All four real runs now match tick for tick across, and two exactly; the
+other two rest 1 px higher than C2 at two places on room 10's sloped
+floor (rounding along the floor line), left as it is. Two 18,000-tick
+runs of a copy of Home: no objects out of the room map, the same few
+found resting in rock at the scaffold as before (2-3 a run), and the
+same objects sunk into floors.
+
+#### Creatures no longer carry things below their feet, into the floor
+
+[`d5f72e80`](https://github.com/DotairZee/zeetures/commit/d5f72e801c1a3bb9780c413e8ac681d7a7d148e1)
+
+Most of the world's objects have no pickup point at all (neither the
+world file nor their scripts set one), and an object with none for the
+picture it shows was held by the top-left corner of its picture's box.
+One with empty rows at the top of its picture, or a tall one, then hung
+below the creature's feet, inside the floor, and was dropped there and
+stuck. In a copy of Home (OPENC2E_WATCH_CARRY), 1,229 of 1,958 samples
+of carried objects had them below their carrier's feet, up to 58 px:
+2 9 27 up to 58 (64 px tall), 2 19 3 57 (18 empty rows on top), 2 9 26
+53, 2 15 7 23, our fruit 2 25 144 21. Objects with a pickup point
+(2 21 1) rode where they should.
+
+Now, carried by a creature, an object with no pickup point for its
+picture is held by the middle of its topmost painted row, as eggs are
+(2026-11-12), and whatever its pickup point, its painted bottom is
+never below the carrier's feet. Same copy afterwards: 3 of 553 samples
+below the feet, at most 18 px (a tick behind a carrier on the move).
+The hand holds things as before.
+
+The carry watch now also lists each carried object's stored pickup
+points.
+
+#### Health Kit: what each lightning condition does, on the pointer
+
+[`31d24e1c`](https://github.com/DotairZee/zeetures/commit/31d24e1c1cef9210af41a430e7b08fa7237a7962)
+
+The Health Kit still names what lightning has done to a creature, and
+nothing until it has, but resting the pointer on a name now shows a
+sentence on what it does and roughly how long it lasts: all twelve
+powers, the strange effects that last a while (Scorched, Glowing,
+Charged, Machine-mad, Quick-footed, Dazed, Wide awake, Giant or Tiny,
+Ageless, Contrary, Fearless, Storm-shy, Backwards, Squeaky or Croaky,
+Parrot, Lightning rod, Magnetic, Dancing), Strange blood, and
+Frankenstein's creature. The names are laid out one by one so each can
+be pointed at, wrapping as before. Help &gt; Time, seasons, and weather
+says so.
+
+#### Illness harms organs at the pace measured in Creatures 2
+
+[`83d8837f`](https://github.com/DotairZee/zeetures/commit/83d8837fa5df4ed9315877cf26825dc280c9d913)
+
+The "Illness can damage organs" option (off unless ticked) now uses a
+scale measured in real C2 instead of a guess. A newborn norn from
+norn.gen, given antigen 250 +30 every 2.3 s for 3 minutes over DDE:
+antigen rose to about 165, its antibody (242) to 255 within 90 s, and
+its four organs with an antigen-250 receptor (injury about 25-28) fell
+from 100% to 35-42% short-term life force, the slowest-clocked to 18%,
+one with less injury held at 80%; none failed, and after the illness
+every organ stayed at its low: the long-term life force never mends.
+
+The same test in Zeetures (seasonal biology off; the same four organs,
+the same 2.5 activations a second, the same injury of 25) with the old
+scale left the organs at 84-90%. Each activation now takes injury/255
+of 1/55 of the organ's full life force (was 1/255): a typical organ
+then ends at 42.5% (real 40.5%), the four average 39% (real 44%), and
+none fails. Tried and dropped: applying it every biochemistry step
+whether the organ runs or not, which failed three of the four.
+
+With this scale natural illness can harm and kill too: in three runs
+of a copy of Home with the option on, a norn ill with a fever and a
+cold at once died of illness; with it off, it lived.
+
+Help and the option's tooltip now say the harm lasts (they said organs
+mend slowly), and that two illnesses at once can kill.
+
+Developer aids: OPENC2E_WATCH_ORGANS=N prints, every N ticks, the
+organs of a creature a script marks with OV97 (life force, injury,
+activations, chemical 250); OPENC2E_WATCH_CARRY=N prints each carried
+object's picture, pickup point and where it hangs against its carrier.
+
+#### World files: the toolbar's typed-text history read as text
+
+[`e002b723`](https://github.com/DotairZee/zeetures/commit/e002b723c6a8fc704550e23e5a21cc95ab670319)
+
+After the favourite places, C2 writes the toolbar's typed-text boxes: a
+count of boxes (2), then each box's count and its strings. The last box
+is the speech history the reader already kept. The first box was read
+as bytes, which worked only while its entries were empty (Eden: none;
+the played test world: three empty ones); a world with real text there
+would have misread. Eden and the played test world still read to their
+exact end, and old worlds load (check_saves).
+
+#### Worlds played in Creatures 2 open with their creatures
+
+[`01cbdb75`](https://github.com/DotairZee/zeetures/commit/01cbdb755ccde975156fa1110f0012db7356e177)
+
+A world file saved by Creatures 2 after play now reads to its end, and
+its creatures come into the Zeetures world with fresh minds.
+
+The world file reader:
+- Steps through every record of a creature (Creature, Body, Limb, CBrain,
+  CBiochemistry, COrgan/CBody, CReceptor, CInstinct, and CGenome in
+  exports) by its layout, so each takes its place in the numbering later
+  references count on. It keeps only plain facts: moniker, parents' and
+  own names, sex, life stage, age, whether dead or pregnant, its body's
+  place, every chemical's level, the 86 word slots, and its birth record.
+- Reads the object base's carrier, object and current-room fields as
+  references (none in Eden, where they were 2 zero bytes); the header's
+  selected creature, a macro's third object, and the tail's event-bar
+  list likewise. After the favourite places, the four bytes are a u16
+  and a count of bytes (0 in Eden, 3 in a played world with three
+  creatures). A room's field after its floor points is a 0/1 flag.
+- A script that was running on a creature at save time is not resumed:
+  the creature comes in anew.
+- Creatures are not numbered as world-file objects (saves keep creatures
+  their own way), but keep their place in the count, so Eden and every
+  saved world number their objects as before.
+
+Each living creature is made from its genome (the Genetics folder
+beside the world file, then the world's own Genetics folder, then the
+usual places), with its C2 moniker where free, its name, parents,
+birth and breeder's notes in its record, its life stage, its chemicals
+(ATP kept at 20 or more), and the words it knew on Zeetures' own scale.
+It is placed where its body was. The selected creature stays selected.
+Dead creatures are left out; an unborn baby is not brought in yet. A
+world that Zeetures has already saved takes its creatures from its save.
+
+The new-world form also lists the worlds Creatures 2 itself saved in
+its Documents folder (under Proton next to the Steam library, or
+Documents on Windows), marked "played in Creatures 2", and creating one
+copies its creatures' genomes into the new world. Zeetures' world
+additions now run in any world whose map is Eden's (same background and
+rooms), not only in a byte-for-byte copy of Eden.sfc, so a played world
+gets the lifts, bridges and lights too.
+
+Tested on a world played in real C2 (an ettin baby, a grendel adult, a
+norn adolescent) and its earlier backup: both read to the exact end
+(the census in the tail checks out); all three creatures came in,
+lived, and the norn knew 29 words; the world saved and reopened with
+the same three, none doubled; all 54 additions ran. Eden still loads
+unchanged, and old worlds load (check_saves). Not tested: a pregnant
+creature, a creature held by the hand or riding, an egg.
+
+Developer aids: OPENC2E_TRACE_SFC lists each record as it is read;
+OPENC2E_TEST_CREATE_WORLD="NAME" (or "NAME|file") makes a world as the
+new-world form does and opens it.
+
+#### Illness can damage organs, as in Creatures 2 (off unless ticked)
+
+[`82b78da7`](https://github.com/DotairZee/zeetures/commit/82b78da7a45e82cfb407debdbb25a92c735fa03b)
+
+A new option, Options &gt; World &gt; Illness, "Illness can damage organs, as
+in Creatures 2", off by default and for every world (player setting
+illness-organ-damage). Ticked, a red line under it says creatures can now
+die of illness. Help &gt; Illness and medicine explains it.
+
+What it does: each C2 organ's "injury to apply" receptors, which were
+worked out and averaged but never used, now take their injury at every
+activation: injury/255 of 1/255 of the organ's full life force from its
+short-term life force, the same scale as the genome's own "damage due to
+zero energy". The organ's repair rate brings it back, the long-term life
+force follows what is not repaired, and an organ at 0 is death, as
+before. The stock genomes wire it from each antigen (248-255, digital
+receptors above 16 with gain 50 or 75), lactate (68, above 128), fat (75,
+above 240) and heavy metals (140, above 16). The scale is our own until
+it is measured in real C2.
+
+Tested in copies of Home: five norns kept at antigen 250 (+30 every 50
+ticks) lost organ health to a balance with repair at about 8% within a
+few minutes, and none died in 12,000 ticks; with it off, no injury.
+Natural illness (eight creatures infected, 116 catches): no injury at
+all, since Zeetures' germs keep antigen under 16.
+
+Developer aids: OPENC2E_ILLNESS_DAMAGE=0/1 whatever the setting;
+OPENC2E_WATCH_INJURY prints each organ's first injury and every tenth
+of long-term life force it loses; OPENC2E_TEST_INFECT=N gives N
+creatures an illness at tick 100.
+
+#### Things fall, bounce and sink as in Creatures 2
+
+[`1178e0e0`](https://github.com/DotairZee/zeetures/commit/1178e0e0e2dac0a0f7cc792dc6a4fc3a23d433e1)
+
+C2 physics now follows the original game's own rules:
+- Order: an object moves by the velocity it has, then (still falling)
+  gravity is added and drag taken off, so the next tick moves by what this
+  one left. Before, gravity came before the move.
+- Drag every tick an object falls, moved or not (before, only on ticks it
+  moved): each axis loses trunc(v \* factor / 100), at least 1 while it
+  moves, so even AERO 0 slows a moving object by 1 a tick.
+- Water: in a water room (by the middle of the object's box) the factor
+  is AERO x 4/3 across and AERO x 2 up and down, each at most 100, and an
+  object entering water from a dry room takes one water step at once. No
+  buoyancy or speed limit. A ball dropped into the east sea slows from 20
+  px a tick to 9 and sinks to the bed; creatures too.
+- Bounces: REST is the share of speed lost, at least 1 while REST is not
+  \0. Hitting a floor or ceiling also takes REST/5 percent off the speed
+  across, the only floor friction there is; nothing slows an object at
+  rest. On a floor, a bounce smaller than gravity's step less REST's share
+  of it ends the fall with both speeds 0.
+Kept: no bounce for an object that did not move the tick before, and the
+stop after two still ticks, so nothing wedged falls forever; the sinking,
+rest-in-rock, floor-line and map-edge fixes are unchanged.
+
+Tested with four balls sampled every tick (dropped onto a floor, thrown,
+dropped into the sea, AERO 0), each following the rules above, and four
+pairs of 18,000-tick runs of a copy of Home against the old physics:
+deaths, drownings (none) and objects sunk into floors the same. The new
+physics shows about one object a run (raindrops and the hopping critter
+2 20 2) found resting in the thin rock between the scaffold's floor and
+the room below (room 61, x 2904-3006), put back at once by the existing
+rock check. Old worlds still load (check_saves).
+
+Also: a sound the game lacks is reported once, not each time (C2's own
+toy 2 13 2 asks for drp1, which never shipped, every time it lands, and
+now that it lands as in C2, its floor script runs and switches it off).
+Developer aids: OPENC2E_OLD_PHYSICS=1 brings back the old physics;
+OPENC2E_C2_BOUNCE_ALWAYS=1 bounces even after a still tick;
+OPENC2E_WATCH_PHYSICS="family genus species" prints those objects'
+position and speed every tick.
+
+#### Mild illness brings fewer sneezes and coughs
+
+[`8b7efb36`](https://github.com/DotairZee/zeetures/commit/8b7efb364c11da6b8abd4691666f9bdd6239ce52)
+
+Sneezing, coughing and shivering now come more often the stronger what
+triggers them (dose-response). Below its typical level (the median when
+it fires in a copy of Home: sneeze 20, cough 3, shiver 12) the pause each
+reflex sets itself runs down at level / typical level of the usual speed,
+down to a tenth, so a mildly ill creature sneezes now and then; at or
+above it, as before, so a badly ill one sneezes as often as ever. The
+other reflexes (flinching, laying an egg, falling asleep, dying) are
+unchanged.
+
+A first version also let strong triggers run the pause down up to three
+times faster: sneezes and coughs doubled in a copy of Home, and every one
+interrupts eating, so that was dropped. In 20-minute copies of Home, the
+capped version: sneezes 20% fewer, nearly all at low levels (31 against
+104), the strong ones about the same; coughs unchanged; shivers 28% fewer.
+Hunger differed between copies with or without it no more than between
+two copies without it (27% and 58% hungry).
+
+OPENC2E_NO_GRADED_REFLEXES turns it off; OPENC2E_WATCH_REFLEXES logs each
+sneeze, cough and shiver with its level.
+
+#### The census counts as C2 does, starts from the world file, and SCOR reads it
+
+[`9155b3b7`](https://github.com/DotairZee/zeetures/commit/9155b3b7b0488d0f8c45dd8957834e482282a47d)
+
+The world's census now keeps C2's six running tallies, each moved by
+exactly 1: hatched (DDE: HATC, which none of the game's own scripts
+call), eggs laid (DDE: NEGG), died (DDE: DIED, which also takes one from
+alive), alive (DDE: LIVE, which the hatching scripts call; File &gt; Import
+adds one, Export takes one), imported and exported. Alive never goes below
+\0. The earlier version counted DDE: LIVE as a hatching.
+
+- SCOR, new: one of the tallies, 0 hatched, 1 eggs laid, 2 died, 3
+  imported, 4 exported, 5 alive; 0 for any other index.
+- DDE: HATC, new.
+- A new world starts from its world file's census (Eden's: all 0), read
+  from the end of the file: the empty list, the event-bar icons (none: any,
+  and the rest is not read), the census (four 32-bit and two 16-bit
+  numbers), the tick count, the starting eggs' monikers, the mutation count,
+  the tile grid, the applet windows and settings. It is taken only when
+  that layout reaches the end of the file exactly; the tile grid now comes
+  from its place in it.
+- Saved with the world ("census", six numbers); a save from before starts
+  from its life log, its records and the creatures restored.
+- The Ecology Kit shows hatchings from the life log (the world's scripts
+  never count them) and the creatures living now.
+
+Checked: Eden's tail reads (8352 by 2400, census all 0); old Home restores
+fully; a ten-minute copy's tallies match its deaths and the creatures it
+saved.
+
+#### MESG WRT+ waits for its delay
+
+[`fe86e687`](https://github.com/DotairZee/zeetures/commit/fe86e687f2fcd2c9c874c6e3379597755bbe77a0)
+
+A message sent with MESG WRT+ and a delay was sent at once. In C2 worlds
+it is now held for that many ticks and then delivered, while the script
+that sent it carries on; a message held for an object that has gone by
+then goes nowhere, as MESG WRIT. A delay of 0 is as before. Add-ons pace
+themselves with it (Borg Doozer, the Inseminator, BunchaStuff); the
+world's own scripts don't use it. Held messages are not saved with the
+world. Tested: a message with a delay of 20 sent at tick 0 arrived at tick
+20.
+
+#### Creatures from Creatures 2 bring their words, parents and birth
+
+[`3322a04f`](https://github.com/DotairZee/zeetures/commit/3322a04fb155052f70e3b917dfbefab51c564acf)
+
+A creature exported from Creatures 2 (.exp) now brings, besides its genome,
+name, sex and life stage:
+- the words it knew, on Zeetures's own scale: known, and the better the
+  better C2 had them (a word C2 had at 240, said right, comes in at 248);
+  a word slot counts only if it holds the game's own word there;
+- its mother and father, by moniker (as an imported .zex keeps them), when
+  they were creatures (breed packs put a starting genome's name there,
+  which is left out), with their names in its notes;
+- when and where it was born, and its breeder's note, in its notes.
+
+The history record was misread when a creature's parents had names, or its
+record had an owner, a note or an address: its sex was lost. The layout was
+read from twelve exports of five breed packs on the Eem Foo archive
+(Scorpio, Marriage Norns, Speciation Norns, Kai Norns, Drozzy); all twelve
+import, with the right sex, and three bring known words (Sting 15, Barbie
+9). Not brought, as no export here shows them for sure: its chemistry, a
+baby it was carrying, and its life stage as stored (still matched from its
+pictures).
+
+Help: How words are learned has "Talking to themselves"; the Ecology Kit's
+Census, its totals; Import Creature, what a C2 creature brings. Research
+behind Zeetures: Talking to themselves (Vygotsky; Winsler).
+
+#### The world keeps a census: hatched, eggs laid, deaths, imports, exports
+
+[`72767402`](https://github.com/DotairZee/zeetures/commit/7276740277f643efbfd61beb641c579592e1dfcd)
+
+Each world now counts creatures hatched, eggs laid, deaths, creatures
+imported and exported, kept with the world. The world's own scripts feed
+it through the commands made for it, which did nothing until now
+(DDE: LIVE at hatching, DDE: NEGG when an egg is laid, DDE: DIED at a
+death); File &gt; Import and Export count the rest. A world saved before
+starts from its life log (births, eggs laid, deaths, and creatures marked
+exported). The Ecology Kit's Census shows the totals and how many are alive
+now.
+
+#### Children talk themselves through what they do
+
+[`a7542f53`](https://github.com/DotairZee/zeetures/commit/a7542f53b9bc959b13ca1748bc6c67717933160b)
+
+Children, and less often adolescents, now and then say to themselves what
+they are setting about as they start it: "push toy...", "get...", in their
+own tongue for words they do not know yet (private speech: Vygotsky,
+Winsler). They grow out of it. Others hear it as any talk; it teaches the
+speaker nothing and is no turn of conversation unless someone answers. In
+a ten-minute copy of Home: 27 such lines among 1,183, all from children
+and adolescents.
+
+#### Collision scripts are told which side was hit
+
+[`29036a5c`](https://github.com/DotairZee/zeetures/commit/29036a5cdeeeb4d44d415fa38604269377f36b6e)
+
+An object's collision script (event 6) now gets the side it hit as its
+first parameter (\_P1_: 0 left, 1 right, 2 top, 3 floor), the same value
+WALL gives, for add-ons that read it. The world's own scripts do not, so
+nothing in them changes.
+
+#### World files: room slots read exactly, and the map size from the file
+
+[`e779fd79`](https://github.com/DotairZee/zeetures/commit/e779fd7938579d366dc54ebfe5c1db88b47c0dfc)
+
+C2 writes 300 room slots, the rooms first and the empty ones after (Eden:
+251 rooms, 49 empty slots). The reader skipped the empty ones by eating
+every zero byte before the object count, which also ate that count's first
+byte whenever the count was a multiple of 256 (a world with 512 objects
+read as 2). Now exactly the empty slots are read and nothing more. The
+objects, and the numbering saves match them by, are unchanged: the save
+checker restores the old Home with every creature, egg and kept object.
+
+The rest of the file after the macros is now read too (Eden's is 300
+bytes), and the background's size is taken from its tile grid (tile width
+and height, columns and rows) when the columns times the rows is the
+background's own picture count; otherwise the map keeps 8352 by 2400.
+Eden's grid gives the same 8352 by 2400; a world file with another size of
+background now opens at that size.
+
+## Version 0.44.2
+
+Fixes: a save that fails part way is reported instead of ending the game; creatures no longer get stuck past the world's west edge; speech too long for the widest bubble is shortened instead of not shown; in Vietnamese (and any language whose words share a first syllable), saying a longer word is no longer also heard as the shorter one, so "buồn ngủ" (sleepy) is not also "buồn" (sad).
+
+### 26 November 2026
+
+#### Version 0.44.2
+
+[`aef1bccc`](https://github.com/DotairZee/zeetures/commit/aef1bccc40529fe0b3f471dd95eaff58f579e87a)
+
+#### Words that begin longer words are not heard inside them
+
+[`6c463dc4`](https://github.com/DotairZee/zeetures/commit/6c463dc4dce14a606905c5150059381f8cfa02ce)
+
+Each word of the list was looked for on its own, so a word that is the
+start of a longer one was also found inside it: in Vietnamese, saying
+"buồn ngủ" (sleepy) was also heard as "buồn" (sad), and a creature learned
+and answered both. Now the longest word found wins; a word said again on
+its own still counts ("tôi buồn ngủ và buồn": me, sleepy, sad). The same
+holds for any language whose words share a first syllable, and for
+creatures answering the hand.
+
+Developer aids: OPENC2E_TEST_HAND_SAYS="N,text" has the hand say a line at
+tick N, UTF-8 intact (OPENC2E_TEST_TYPE types a byte at a time, which
+mangles letters beyond plain English); OPENC2E_WATCH_SPEECH logs the words
+heard in each line.
+
+#### Speech lines too wide for the widest bubble are shortened, not lost
+
+[`00242794`](https://github.com/DotairZee/zeetures/commit/002427943fe9bc7d7756f16f645c95c81415d631)
+
+A line wider than the widest speech bubble was not shown at all: the bubble
+kept its old text, or none. It is now shortened to fit, at a word where one
+ends late enough, and ends "...". (Typing into the hand's bubble still
+stops when it is full.) OPENC2E_WATCH_SPEECH logs each line shortened.
+
+#### Creatures no longer get stuck past the world's west edge
+
+[`810a5ab3`](https://github.com/DotairZee/zeetures/commit/810a5ab37abec845a583f3cdae50d546273b368e)
+
+When a walking creature's foot found no room, it was set back on its last
+good foothold by placing its body directly, without the wrap across the
+world's seam that every other move has. A foot a few pixels from the west
+edge put the body at x -35, outside the map, where physics found no
+metaroom and left the creature "out of room system" for good. The body is
+now wrapped across the seam there, as moveTo does, and C2 physics also
+takes any object found past the west or east edge across the seam instead
+of giving up. Tested by placing a norn at x -35 directly: before, "4 1 1
+out of room system at (-35, 1180)"; now it carries on.
+
+#### A save that fails part way no longer ends the game
+
+[`f2853013`](https://github.com/DotairZee/zeetures/commit/f285301347e8bdcb46d6acefb106cf71c38856d8)
+
+A file that could not be written while saving (the disk full, a folder
+taken away, another copy of the game saving the same world at the same
+moment) threw an error that ended the program. Now the save is reported as
+failed ("Couldn't save the world: ..."), the unfinished save folder is
+removed, and the game goes on; the previous save is untouched, as
+everything is written to save.new/ first and swapped in only at the end.
+Found when two test copies saved one world at once. Tested with a save made
+to fail on purpose: reported, the game quit normally, the previous save
+unchanged.
+
+## Version 0.44.1
+
+Lamp-lit places across Albia get the light their pictures show, and keep it at night: lamp caves, the lab, the garden domes, the glowing lava, and the cave over the walkway east of the incubator's lift, among 40 rooms.
+
+### 26 November 2026
+
+#### Version 0.44.1
+
+[`5b3d2f81`](https://github.com/DotairZee/zeetures/commit/5b3d2f81f4f5a5f91b8c47330078718eff172a30)
+
+#### Lamp-lit places across the world get the light their pictures show
+
+[`7d033aee`](https://github.com/DotairZee/zeetures/commit/7d033aee991db52c4baea583a46c852d4cd0e0e9)
+
+A survey of the whole map's art against each room's light found rooms
+painted with lamps, lamplight or glowing lava set at light 0-71, and three
+lamp-lit rooms with a negative light source, which the night treats as no
+lamp. A new world addition (world-light.cos) sets 39 rooms:
+
+- Lamps: a cave with two big hanging lamps, a cave lamp, a spotlit pillar,
+  two rock faces washed in lamplight and the glow under the temple, the
+  lab of lamps and screens, a machine's lamps, two lanterns, the lamps in
+  the glass globes, five garden domes with strip lights (as their lit
+  neighbour), and the bulb-lit garden at the east end of the map (as the
+  same garden at the west end, where the map wraps). Each gets light
+  80-150 and a light source, so it keeps its light at night.
+- The volcano's lava rooms: light 150-200, kept at night.
+- Machines and the like: a lit window, a lit control panel, the lift
+  door's lamps, two lamp-lit pods and rooms, and a ledge of glowing orbs:
+  light 50-120.
+- The stone arches beside the incubator, a hearth's glow and a lit dome had
+  a light source of -106: now a lamp.
+
+Light also matters to creatures: darkness makes every species sleepy, and
+cave germs keep to dark rooms. The script runs after every other addition,
+as two of them reshape rooms (pool.cos, lift.cos); run before them, two
+settings went to the room as it was before. Checked: all 39 rooms have
+their new values after loading, and no other room changed.
+
+#### The lamp-lit cave east of the incubator's lift keeps its light at night
+
+[`e50fd6dd`](https://github.com/DotairZee/zeetures/commit/e50fd6dd1a267c546a5d9d1701852685fe5dc0a7)
+
+The cave over the walkway just east of the lift beside the incubator, with
+its hanging lamp (room 14), went night-blue like the open sea beside it. It
+now has a light source, as the incubator's own rooms do, so it keeps its
+warm light at night; its daytime light (177) is unchanged.
+
+Developer aid: OPENC2E_DUMP_SKY=file.pgm writes, once, how much of the
+day's and night's colour each 8 px cell of the map takes after lamp-lit
+rooms (greyscale, a pixel a cell), for finding places that darken.
+
+## Version 0.44.0
+
+Each creature's brain now grows, holds up, and ages: it grows most while young, from conversation (talk with it, and let it answer), care, and sleep; a well-raised brain learns faster all its life. With age the signs show unless the brain kept busy (new words, places, friends) and the creature kept moving: slower walking, less sure choices, forgotten places, then words. Stress that soon passes makes the young hardier; stress that goes on does harm. See Help, How the brain grows.
+
+### 26 November 2026
+
+#### Version 0.44.0
+
+[`d4d2998a`](https://github.com/DotairZee/zeetures/commit/d4d2998a485bce6c4c4f0db2268c9f63f864e4c8)
+
+#### The brain grows, holds up, and ages
+
+[`adbfcc5f`](https://github.com/DotairZee/zeetures/commit/adbfcc5fd7dc00a9c256634d37d01cac21879b64)
+
+Each creature's brain now has a life of its own, drawn from research on
+how brains develop and age, put on a norn's clock (its whole childhood is
+about 70 minutes of play).
+
+- Growth: what the brain builds, most while young (plasticity falls from
+  baby to senile). It grows a little from living, and most from
+  conversation: spoken to, a creature that answers within 15 seconds (or
+  speaks and is answered) has a turn, worth three times talk it does not
+  answer; talk it only overhears builds nothing. Care counts as much as
+  talk for a baby, half for a child, little after: the hand's tickles, and
+  the grown-ups' tickles, kindnesses and gifts as they tend the young. A
+  steady few beat a long burst. What it builds is kept only by sleep, and
+  fades while it waits. Dazed with hunger, it builds nothing.
+- Reserve: new words, new places, and new acquaintances, most from child
+  to youth; long boredom or loneliness wears it down.
+- Damage: age wears the brain from youth on, slowly, then faster when old
+  and fastest when senile. Walking about slows it by up to 60%; chronic
+  stress in old age speeds it as much, loneliness a little. Without air for
+  more than 30 seconds, the brain is harmed for good. Frankenstein's
+  creatures do not age.
+- Resilience: set while young. Stress that soon passes makes a creature
+  hardier, and care helps; stress that goes on makes it more easily
+  frightened. Fear and pain then strike it less or more hard, for life.
+- Stress: fright, pain, slaps, being hurt, great hunger, and loneliness,
+  eased by time, sleep, comfort, and company. Chronic stress halves what a
+  young brain builds.
+
+What it does: a brain grown well learns faster (from experience and words),
+and a neglected one slower. When damage outruns reserve, the signs of age
+show: slower walking, less sure choices, places forgotten, and at the last
+words. The Science Kit's brain organ shows all of it. Help: How the brain
+grows. Research behind Zeetures: the studies it rests on.
+
+Tested in copies of Home: a baby the hand talked to with real words (350
+times in 17 minutes) grew from 99 to 142 in 20 minutes; the same baby
+untalked-to stayed at 96. A 30-minute copy with and without it: no change
+in energy, hunger, faints, or deaths. With every grown creature given full
+signs of age, places known fell from 124 to 103 in 30 minutes (127 to 131
+without) and words known from 13 to 11 (14 without). Saved and reloaded
+intact. Hand speech with no listed words now counts as talk for the brain.
+
+Switches: OPENC2E_NO_BRAIN_LIFE (only this; the brain's energy stays);
+OPENC2E_TEST_BRAIN="growth,reserve,damage,resilience" starts every
+creature with these; OPENC2E_WATCH_BRAIN logs it every 10 minutes.
+
+## Version 0.43.2
+
+The brain is now an organ that needs feeding: it takes a little of a creature's energy, never so much that it starves one, and a creature short of food grows dazed (slower to learn, less sure, slow on its feet) until fed; lamp-lit places, the incubator's cave among them, keep their light at night instead of going dark under the night sky.
+
+### 26 November 2026
+
+#### Version 0.43.2
+
+[`9ce48cb0`](https://github.com/DotairZee/zeetures/commit/9ce48cb036ddc454ab929ca549370cc331f44364)
+
+#### The brain is an organ that needs feeding
+
+[`ed21e0dc`](https://github.com/DotairZee/zeetures/commit/ed21e0dca7102e633c2f131509b3be3d602ae651)
+
+Creatures 2's genomes have a brain organ, and the original game charged it
+22 ATP each time it ran, half as often as the other organs: about a third of
+a creature's energy, more than an adult human's brain takes. Zeetures never
+made it. It now does, at a cost of 5 (about 9% of a creature's energy, a
+primate's share, as the research on brain metabolism suggests; about 11%
+more spending than before).
+
+- The cost is the same whatever the mind is doing, and a quarter less
+  asleep.
+- It is paid last, after every other organ, and only while ATP is at 60 or
+  more, so the brain is never what empties a creature's store.
+- Short of energy or glucose, a creature grows dazed: it learns more slowly
+  (from experience and words), chooses less surely, and walks slowly.
+  Babies are hit three times as hard as adults, children twice. Fed again,
+  it clears in about three or four minutes, faster asleep. The daze is
+  saved with the world.
+- Science Kit, Physical: the brain organ is listed with the others; its
+  health column shows how clear the brain is.
+- Help: Food and hunger, The brain. Research behind Zeetures: The brain
+  organ.
+
+Tested in matched copies of Home, 30 minutes each, two with the brain and
+two without: no starvation in any; hunger and Energy reserves the same
+within run-to-run differences; the few creatures that make energy slowly
+never fell under ATP 80. The only collapses (two, both drowning) came with
+ATP healthy until their oxygen ran out. Save, reload, and a creature
+starving for real behaved the same with and without the brain.
+
+Switch OPENC2E_NO_BRAIN_ORGAN; OPENC2E_WATCH_BRAIN logs creatures growing
+dazed and clearing; OPENC2E_TEST_BRAIN_DAZE=N starts every creature dazed;
+OPENC2E_COUNT_ENERGY counts the brain's share; the fuel watch shows the
+daze.
+
+#### Lamp-lit places keep their light at night
+
+[`7ec8e9b0`](https://github.com/DotairZee/zeetures/commit/7ec8e9b02368763f67a9249f0b280d63a4671115)
+
+The night's dark blue was laid over everything under open sky, whatever
+lit it, so the incubator's cave, given its own light in 0.31, still went
+dark at night. Rooms with a light of their own (the incubator's cave and
+the world's lamp-lit rooms) now keep nearly all their colour at night,
+blending softly into the dark around them.
+
+## Version 0.43.1
+
+Two choices now on from the start, unless you untick them: words come out a little wrong while being learned (Preferences > Creatures), and lightning has strange effects (Preferences > World).
+
+### 26 November 2026
+
+#### Version 0.43.1
+
+[`2c9f888c`](https://github.com/DotairZee/zeetures/commit/2c9f888c5cc9a34b81020fb779ca6ae88f57576e)
+
+#### Lightning has strange effects, from the start
+
+[`554aa0a2`](https://github.com/DotairZee/zeetures/commit/554aa0a2998152899c7deeee810dc8b348450a41)
+
+"Lightning has strange effects" (Preferences &gt; World, under Weather) is
+now on unless you untick it.
+
+#### Words come out a little wrong while being learned, from the start
+
+[`464bf3f9`](https://github.com/DotairZee/zeetures/commit/464bf3f9ac14f4f229a5889d5b281459cc89c9c0)
+
+The choice in Preferences &gt; Creatures, under Talking, is now on unless you
+untick it: half-learned words come out as tries ("han-nah-do", then
+"hanb", then "hand") rather than staying in the creature's own tongue
+until learned. Babies saying their first words stays off unless ticked.
+
+## Version 0.43.0
+
+Lightning strikes creatures: a jolt of pain, as Creatures 2 meant but never managed; with Lightning has strange effects ticked (Preferences > World), a strike may now and then change a creature, give it a gift, or more, for you to discover; the bamboo lift east of the big hut is drawn in front of the tube's glass; every world has a fruit-bearing kelp clump on the sea floor.
+
+### 26 November 2026
+
+#### Version 0.43.0
+
+[`44aac64a`](https://github.com/DotairZee/zeetures/commit/44aac64afdb288b073410f86929f45c5cc4cf397)
+
+#### Every world has a kelp clump on the sea floor
+
+[`df69f6d9`](https://github.com/DotairZee/zeetures/commit/df69f6d96e91ab5aa6160c1af346fbf6f9c8544e)
+
+The sea's fruit-bearing kelp grew only where a fruit bush happened to seed
+on the sea floor, so most worlds never had one. Now every world has one
+from the start, full-grown, on the open sea floor west of the submarine's
+dock.
+
+#### Lightning strikes creatures, and may do strange things to them
+
+[`719c586f`](https://github.com/DotairZee/zeetures/commit/719c586fdab97d8c9ea36254e41bf837be9a465c)
+
+Creatures 2's storm clouds were meant to give a creature touched by a bolt
+a jolt of pain, but a mistake in their script meant no bolt ever touched
+anyone. Now it does: a jolt that does no lasting harm, and a place
+creatures remember as painful.
+
+With the new "Lightning has strange effects" (Preferences &gt; World, under
+Weather; off unless ticked), a strike may now and then leave a creature
+changed, in body, mind, voice or the world around it, for minutes or days,
+or more rarely give it a gift. A body struck just after death may not stay
+dead. A struck egg's baby may hatch changed, and a struck plant may fruit.
+What has happened shows on the Health Kit by name, and in the creature's
+life story; the rest is left to be found. Explained, without spoilers, in
+Help &gt; Time, seasons, and weather.
+
+#### The other bamboo lift is drawn in front of the tube's glass too
+
+[`db54ddc5`](https://github.com/DotairZee/zeetures/commit/db54ddc58f97d10c6a7f38f02b65c3c19647fc78)
+
+0.40.4 brought the bamboo lift by the tree house in front of the tube walk's
+glass, but the lift whose cage was hidden is the one east of the big hut.
+Its cage is now drawn in front of the glass as well; riders are still drawn
+inside it.
+
+## Version 0.42.0
+
+Three new choices in Preferences > Creatures: babies say their first words (a baby that has learned the word for what it wants says it); words come out a little wrong while being learned ("han-nah-do," then "wetht" or "hanb," then right); and creatures' heads follow the hand, angling up and down, as in Creatures 2. The first two are off unless ticked.
+
+### 26 November 2026
+
+#### Version 0.42.0
+
+[`bc91ce9c`](https://github.com/DotairZee/zeetures/commit/bc91ce9ca97126de625c3113359267e39d8c4093)
+
+#### Babies' first words, words tried before they are learned, and heads that follow the hand
+
+[`b72394bf`](https://github.com/DotairZee/zeetures/commit/b72394bffa9ad33e37c010c7749d925810cd6ea4)
+
+Three new choices in Preferences &gt; Creatures.
+
+- Babies say their first words (off unless ticked): a baby that has
+  learned the word for what it wants to say says that one word ("food!",
+  "tired"), and says learned words back to you and to a teaching machine;
+  the rest of the time it cries and babbles as before.
+- Words come out a little wrong while being learned (off unless ticked):
+  a word heard a few times comes out as its start run into the creature's
+  own tongue ("han-nah-do"), then nearly right, with W for R and Th for S
+  as Creatures 1's young said them ("wetht") or one sound slipped
+  ("hanb"), then right once learned.
+- Creatures' heads follow the hand (on unless unticked): a creature with
+  the hand near and in front of it angles its head up or down to look at
+  it, as in Creatures 2.
+
+The first two work with or without the experimental way of learning to
+talk. Explained in Help &gt; Talking to creatures.
+
+## Version 0.41.0
+
+File > Export Current Creature saves a creature whole (body, chemistry, mind, words, friends and foes, temperament, life story, photos) to a Zeetures export file and takes it out of the world; File > Import Creature brings it back as it was, here or in another world; the cave fungus is no longer an endless meal (only a whole one feeds, and a bite leaves it bitten for a minute); foods smell of their own eating script only.
+
+### 26 November 2026
+
+#### Version 0.41.0
+
+[`ebd8932a`](https://github.com/DotairZee/zeetures/commit/ebd8932a5f39e2358774aa06b3d73faafd912325)
+
+#### Creatures can be exported, whole
+
+[`edcc45e5`](https://github.com/DotairZee/zeetures/commit/edcc45e5c898a2f2735482b379340b8aa1dc3899)
+
+File &gt; Export Current Creature now works. It saves the selected creature to
+a Zeetures export file (.zex) and takes it out of the world, as the
+original game did. Everything comes with it: its body and chemistry, its
+mind and what it has learned, its words, its friends and foes, its
+temperament, its life story, and its photos, and a baby she is carrying.
+File &gt; Import Creature brings it back as it was, in the world it left or
+in another. Creatures 2's own exports (.exp) still import as before; the
+original game cannot open Zeetures's exports. Explained in Help.
+
+#### The cave fungus is no longer an endless meal
+
+[`b112fd85`](https://github.com/DotairZee/zeetures/commit/b112fd852509639cccb8f1fe850715a6bdc20623)
+
+C2's cave fungus fed whoever bit it, whole or resting, and grew whole again
+two seconds after every bite, so a crowd could live on a single one. Now
+only a whole fungus feeds, and a bite leaves it bitten for a minute before
+it grows back. In copies of a world, creatures went hungry no more often
+than before, a little less.
+
+#### Foods smell of their own eating script only
+
+[`7ad43f15`](https://github.com/DotairZee/zeetures/commit/7ad43f15b216c5bb3db41547035ed673802b90ae)
+
+How nourishing a thing smells was read from the whole text its object
+brought in, every other script in it too, so some things smelled better
+than they are (a plant as good as its sibling's best bite) and a fungus
+smelled of food whatever state it was in. Now only the eating script
+counts.
+
+## Version 0.40.4
+
+Toys and other things lying buried in the ground under the dome's garden, or in the pit beside the incubator, are set back where creatures can reach them; the tree house's bamboo lift is drawn in front of the tube's glass at its walkway stop; creatures can step between the arch-ledge bridge and the ledge.
+
+### 26 November 2026
+
+#### Version 0.40.4
+
+[`8c77ac47`](https://github.com/DotairZee/zeetures/commit/8c77ac476cda8d6f2be7a662a9439fedf0151ba7)
+
+#### Creatures can step between the arch-ledge bridge and the ledge
+
+[`c846734b`](https://github.com/DotairZee/zeetures/commit/c846734b5b31be68ab0261dd3c8e199f3244f2ad)
+
+The doorway where the bamboo bridge from the flying fox's landing meets the
+rock ledge before the stone arches was still the old wall, so creatures
+could hardly cross between the bridge and the ledge in either direction.
+It is open now.
+
+#### The tree lift's cage is drawn in front of the tube's glass
+
+[`57dd7400`](https://github.com/DotairZee/zeetures/commit/57dd7400b0ae1dad75fa13b735ba908b0cfb5dcc)
+
+At its walkway stop, the top of the bamboo lift by the tree house was
+hidden behind the glass of the tube walk. The cage is now drawn in front
+of the glass; creatures riding in it are still drawn inside it.
+
+#### Objects buried under the ground are set back on it
+
+[`bbce1922`](https://github.com/DotairZee/zeetures/commit/bbce1922789c3dcbdde2c95e9ed527c1464bb821)
+
+Toys and other things could end up lying in the painted earth at the bottom
+of the garden rooms under the dome, below the ground they should rest on,
+and in the pit under the cage lift's shaft beside the incubator, where no
+creature could reach them. Every few seconds, an object lying wholly under
+ground it is too big to pass through is set back on top of it (except in a
+lift's shaft, where things ride below the ground on purpose). Things in the
+pit beside the incubator are put on the incubator room's floor when a world
+opens.
+
+## Version 0.40.3
+
+Creatures stop gathering in crowds: they expect to feel crowded from walking up to, or staying in, a group of four or more, and no longer walk out of one crowd into the next; at the population limit a willing pair mates without an egg instead of not at all, and after any mating desire rests for about ten minutes, so would-be mates no longer cluster with their desire at its height. In copies of a full world they explored more, felt crowded and went hungry less.
+
+### 26 November 2026
+
+#### Version 0.40.3
+
+[`95b035b7`](https://github.com/DotairZee/zeetures/commit/95b035b7728b916920669f55c63255a7da62419b)
+
+#### At the population limit a kiss eases desire, without an egg
+
+[`a643ac96`](https://github.com/DotairZee/zeetures/commit/a643ac9674f86a67868059a86f59bab7758b2116)
+
+C2's kiss scripts mate a willing pair only while the world is under its
+limit on creatures, so at the limit desire never eased: most adults stayed
+near the top of their Sex drive and gathered in crowds of would-be mates.
+Now a willing pair mates at the limit too, but no egg comes of it. After
+any mating, with an egg or without, desire rests for both for about ten
+minutes, so the pair go their own ways. Explained in Help &gt; Breeding and
+eggs.
+
+#### Creatures keep out of crowds
+
+[`95679d89`](https://github.com/DotairZee/zeetures/commit/95679d890c045e6dc925e3fceadd0ad0f62a4c29)
+
+Joining a crowd only made a creature feel crowded after it got there, too
+late to learn that joining was the cause, so creatures kept walking up to
+one another until groups of five or more held a third of the colony. Now a
+creature expects to feel crowded from anything that would put it among four
+or more others: walking up to a creature in a crowd, using something in
+one, walking toward one, or staying put in one. One or two companions cost
+nothing, and real hunger or pain outweighs it. A creature walking out of a
+crowd no longer heads straight into the next one.
+
+## Version 0.40.2
+
+For freezes on Windows: when the game stops responding for 8 seconds its log now says what it was doing and where (as on Linux), and the last session's log is kept as zeetures-log-previous.txt so it survives closing the game; settings are no longer read from disk every frame; a walk through the rooms that could loop for ever now gives up; the log says how long each save took.
+
+### 26 November 2026
+
+#### Version 0.40.2
+
+[`b49c71ec`](https://github.com/DotairZee/zeetures/commit/b49c71ec503392941c9ad44ec1bb9fab118563d0)
+
+#### A line through the rooms can no longer loop for ever
+
+[`42049887`](https://github.com/DotairZee/zeetures/commit/420498876181389e1433f99b79894e78dc542e39)
+
+Map::collideLineWithRoomSystem walked from room to room until the line
+ended or hit a wall, trusting a check that is left out of release builds
+to stop two rooms handing it back and forth. It runs many times a tick
+(sight and movement), so such a pair would freeze the game for good. It
+now gives up after 10,000 crossings and refuses the move.
+
+#### Settings are read from the file once, not every frame
+
+[`04ac1090`](https://github.com/DotairZee/zeetures/commit/04ac1090113ee619aa1faa1dfa2ec21d6660e158)
+
+Some settings were asked for every frame, so settings.txt was opened and
+read about 60 times a second. That is quick on most disks, but in a
+Documents folder watched by an antivirus or synced by OneDrive a single
+open can stall the game. The file is now read once and again after each
+change the game makes to it.
+
+#### The log says how long each save took
+
+[`d886b650`](https://github.com/DotairZee/zeetures/commit/d886b65024cec2aa710f85e4577dc63710372f96)
+
+A save stops the game while it runs (the autosave every 5 minutes too),
+and on Windows a stop of 5 s shows as "not responding". "Saved world" now
+ends with the time taken, split into writing and swapping the folders in.
+Home, 81 creatures and a 16 MB save, takes about 200 ms here.
+
+#### Hang reports on Windows, and what the game was doing
+
+[`84dce8c2`](https://github.com/DotairZee/zeetures/commit/84dce8c25960466a4bbb52562ad38692159fb20c)
+
+A Windows player's game froze now and then, "white", with Windows offering
+to wait or close it, and nothing in the log. Linux already printed the main
+thread's stack after 8 s without a frame; Windows had nothing.
+
+- Windows now has the same hang watch: a watcher thread pauses the main
+  thread just long enough to copy its registers, lets it go on, and prints
+  its stack to the log, flushed at once, again every 20 s while it stays
+  stuck, and says when frames come again.
+- Both systems' hang reports, and the Windows crash report, now say what
+  the main loop was doing: ticking the world (and which object or creature,
+  by classifier and UNID, and which script), the autosave, or drawing.
+- On Windows the last session's log is kept as zeetures-log-previous.txt
+  when the game starts, so a freeze's log survives closing the game and
+  starting it again. README and Help say so.
+
+## Version 0.40.1
+
+Crowded creatures walk out of a crowd toward the emptier side, so the crowd that gathered under the incubator, fed by the endless cave fungus, thins out; rooms Zeetures adds start with no wind instead of garbage values.
+
+### 25 November 2026
+
+#### Version 0.40.1
+
+[`631c3cad`](https://github.com/DotairZee/zeetures/commit/631c3cada53ce616382fd27de46618e0d0630898)
+
+#### Rooms added by Zeetures start with no wind
+
+[`18258c49`](https://github.com/DotairZee/zeetures/commit/18258c49692219dea83f72890e04c06a1cd063aa)
+
+Their wind was left uninitialized until the first wind step (every 50
+ticks), so WNDX, WNDY and the Ecology Kit could read garbage at first.
+
+#### Crowded creatures walk out of a crowd
+
+[`d87f8b5f`](https://github.com/DotairZee/zeetures/commit/d87f8b5f719554aa66573d609a6ccd8a6f7e3001)
+
+A crowd of 28 creatures gathered under the incubator, 17 of them there
+for a whole run, with Crowded at 160-220. Walking away eases Crowded only
+once the others are out of sight, too late for the walk to be credited,
+so a crowded creature never learned to leave, and with food, water and
+company at hand nothing else moved it.
+
+Now a creature whose Crowded drive is at half or more, with four or more
+others within 250 px, can choose to walk off toward the side with fewer
+of them (not into a wall, water, a drop or a way found blocked), valued
+like any other choice by the relief it expects. In copies of Home the
+crowd spot fell from 24-28% of all choices made in the world to 5-8%,
+no creature stayed there all run, and hunger did not rise.
+
+## Version 0.40.0
+
+Learning to talk as children do (experimental, Preferences > Creatures > Language): words mean what was in view when heard, phrases grow with the words known, speech aimed at a creature teaches most, words fade unless heard again after a pause or slept on, creatures make up names for things and the colony settles on one, and the young stretch words, babble and run words together; explained in Help > Learning to talk (experimental); the status bar keeps one height whatever parts it shows.
+
+### 25 November 2026
+
+#### Version 0.40.0
+
+[`a100cfb6`](https://github.com/DotairZee/zeetures/commit/a100cfb60fad9410d773d67ebd42387797e9801e)
+
+#### Preferences, Mind Kit and Help for the experimental language system
+
+[`8f129b7b`](https://github.com/DotairZee/zeetures/commit/8f129b7bb083b873f74b4d3df0d50561e22cf88b)
+
+- Preferences &gt; Creatures: "Language (experimental)": "Creatures learn to
+  talk as children do" and, under it, "Words can be forgotten", with a note
+  that it is experimental and that what creatures know is kept either way.
+- Mind Kit &gt; Words: with the system on, how long its phrases can be, words
+  mixed up or unsure, words known by sound only, words kept for life, words
+  forgotten but quick to come back, and the colony's own names for things
+  (how many use each and where most of them are).
+- Help: a new topic, "Learning to talk (experimental)", explaining every
+  rule; Preferences and Mind Kit topics point to it.
+
+#### Experimental language system: learning to talk as children do
+
+[`21f9302e`](https://github.com/DotairZee/zeetures/commit/21f9302e0b1e483d137f8430775672541c106867)
+
+Off unless chosen (Preferences &gt; Creatures &gt; Language); off, creatures
+learn words exactly as before. On:
+
+- Words mean what was in view when heard: babies take a name for what they
+  look at, older creatures follow what the speaker shows. One guessed meaning
+  per word, confirmed or changed by later hearings; naming what a creature
+  already looks at teaches most; heard about nothing in view, a word teaches
+  its sound only. An unsure creature says "toy?". A new word for a thing it
+  has a word for is often taken for something else. Teaching machines show
+  the thing, so are never mistaken. Verbs and feelings teach most when heard
+  while doing or feeling them.
+- Phrases grow with words known (1, 2, 3, 4 words at 12, 25, 40), with age as
+  a ceiling; the strength words come last; a verb joins other words after
+  being heard or said three times. Words are understood at half strength,
+  before they can be said. Understanding none of what the hand said, the
+  nearest answer "?".
+- Speech aimed at a creature teaches more than overheard talk; babies learn
+  little from machines and much from the hand and family; adolescents learn
+  from peers over family; the old teach a little more and sometimes pause
+  for a word ("...um...").
+- Words fade when not heard (optional, on by default); hearings after a pause
+  and sleep of a minute or more settle them; settled words are kept for life;
+  a forgotten word is relearned two and a half times as fast. Repeats in a row
+  teach about a third. Words known when the system is turned on are kept.
+- With no word for a thing, adolescents and older try out a name they have
+  heard, or make one up from their own voice's sounds; when a listener
+  already uses a name, both drop their others (the naming game); the young
+  let rival names fade faster.
+- The young stretch a word to a like kind of thing; a word heard for one
+  thing only means that thing. Babies babble doubled sounds, more when spoken
+  to; children run words heard together into one ("eatfood").
+
+Each creature's word memory is saved with it (langword, langpair and
+langstate lines; older saves load unchanged). Sources in CITATIONS.md.
+Developer aids: OPENC2E_LANGUAGE=1 or 0, and OPENC2E_WATCH_SPEECH prints
+HEARS, COINS, STRETCHES, FORGETS and SLEPT ON lines.
+
+#### Status bar keeps one height whatever parts it shows
+
+[`0e0a7e66`](https://github.com/DotairZee/zeetures/commit/0e0a7e667b3a9c31d87a3cd935aee80245ca1e8f)
+
+The bar took the height of whatever it happened to show, so hiding the
+selected creature's health (or the notices, the kit chips or the
+pictures) made it grow or shrink by a few pixels. It now always reserves
+the height of its tallest possible part.
+
+## Version 0.39.0
+
+Words from the C2 manual: typing "yes" or "no" praises or blames a creature that knows the word, "what" and "why" have it say what it is doing and the need behind it, and "look" turns it to the thing by the hand and has it name it; creatures say how strongly they need something, from "very" to "extremely"; the Creature's View can show the creature itself, its bubbles and (by default) its name in the window's title.
+
+### 25 November 2026
+
+#### Version 0.39.0
+
+[`3e2e6f14`](https://github.com/DotairZee/zeetures/commit/3e2e6f14c7c9e3ac1b65707a847c4418a9cbc891)
+
+#### Creatures say how strongly they need something
+
+[`7cd68701`](https://github.com/DotairZee/zeetures/commit/7cd6870123bcedaea1f927123ecc8cea391687d1)
+
+Past "very", a creature uses C2's other words for it as its need grows:
+really, seriously, intensely, extremely ("me extremely hungry!"), the
+strongest of them it knows. One that knows none says "very" as before.
+
+#### Typing "look" turns a creature to the thing by the hand
+
+[`0f960ad2`](https://github.com/DotairZee/zeetures/commit/0f960ad26c68370b62035a33878d719c81aa574f)
+
+A creature that knows the word looks round at what the hand holds or
+points at, else the thing nearest the hand ("look toy": the nearest toy),
+pulled to it more strongly than by an ordinary call, and the nearest two
+say its name ("look plant!"): an easy way to teach the names of things.
+With nothing of the kind near the hand, it looks for one as before.
+
+#### Asked "what" or "why", a creature tells you
+
+[`c95d89fd`](https://github.com/DotairZee/zeetures/commit/c95d89fd32f90b1fc4770a363256c784d272d425)
+
+A creature that knows the word answers in the words it knows, the rest
+in its own tongue:
+
+- "what": what it is doing and to what ("me push toy", "me look plant")
+- "why": the need its choice was most for ("me very hungry"), boredom when
+  it chose something only because it was new, else its strongest need
+
+"why" is among C2's verb words but is no longer taken as an order. The
+nearest two listeners answer, or those called by name.
+
+The director (a developer aid) gains "teachwords": every creature learns
+every word.
+
+#### Typing "yes" and "no" praises and blames a creature
+
+[`2d86dd6c`](https://github.com/DotairZee/zeetures/commit/2d86dd6c2d7fb8ff011b673b03612c232230a007)
+
+A creature that knows the word feels half of what its own genome gives
+for a pat ("yes") or a slap ("no"), without the touch: a word neither
+hurts nor soothes pain or injury. For "no" the slap's pain is replaced by
+the punishment chemical, so it is still blame the creature learns from.
+Either counts, by half, as praise or blame for doing as it was told.
+Addressed by name and earshot as other words are.
+
+#### Creature's View: the name in the title is on by default
+
+[`885e2434`](https://github.com/DotairZee/zeetures/commit/885e24343c34c57c99179b32dc17c0dd163ae67c)
+
+"Its name in the window's title" starts ticked; showing the creature
+itself and its bubbles still start unticked.
+
+#### Creature's View: the name alone when the whole title does not fit
+
+[`84c097aa`](https://github.com/DotairZee/zeetures/commit/84c097aa142cba6e16fbddc978e302fcb1103433)
+
+With "Its name in the window's title" ticked, a view too narrow for
+"Creature's View: Alice" is titled "Alice".
+
+#### Creature's View: show the creature, its bubbles and its name
+
+[`da846b24`](https://github.com/DotairZee/zeetures/commit/da846b24023f249b4c312a9ca95d5693ca8c1eee)
+
+Three new checkboxes in Preferences &gt; Creatures &gt; Creature's View, each off
+unless ticked:
+
+- Show the creature itself (the view leaves it out, as before, otherwise)
+- Show its speech and thought bubbles (as the Bubbles settings above allow)
+- Its name in the window's title ("Creature's View: Alice")
+
+The window now goes by "###Creature's View" so its title can change; where
+it was under the old name is carried over.
+
+## Version 0.38.0
+
+Kits in their own windows (experimental; File > Preferences > Display): a kit, the Creature's View or Preferences dragged out of the game becomes a window of its own, on another monitor if you like, and comes back when dragged in; a bamboo bridge from the flying fox's landing up to the ledge before the stone arches.
+
+### 25 November 2026
+
+#### Version 0.38.0
+
+[`b2fc3a84`](https://github.com/DotairZee/zeetures/commit/b2fc3a84a401dda2fe0535a097ba0e2ef7c9e048)
+
+Kits in their own windows (experimental); a bamboo bridge from the flying
+fox landing up to the arch ledge.
+
+#### OPENC2E_WATCH_PINCH prints touchpad pinch events
+
+[`a8b8a46a`](https://github.com/DotairZee/zeetures/commit/a8b8a46afa67ad46fc44e50893a115a8c62a7d24)
+
+A developer aid for pinch-zoom on the Mac (owner, 2026-11-25: it does
+not zoom there): each pinch event as SDL delivers it (begin, update with
+its scale, end; its window) and whether the interface takes it, then
+what the world zoom made of it (the spread so far against a step).
+
+#### Kit windows: on macOS, a kit window stays on one display and hops across
+
+[`066cfee7`](https://github.com/DotairZee/zeetures/commit/066cfee79325ab40587f003584e5bd6a5c7aea21)
+
+With "Displays have separate Spaces" (macOS's default) a window belongs to
+one display. A kit window straddling the Retina laptop screen and a 1x
+monitor was handed back and forth between them by macOS about 40 times in
+10 seconds, moved by it each time, and flashed at the other display's
+scale for a frame (owner's test on ZH_MAC, logged with bbf6fc56).
+
+On macOS a kit being dragged is now kept wholly on the display under the
+pointer: it slides up to the edge and hops across when the pointer does.
+That also holds while it is still in the game window, so a kit at the
+edge of a game window filling the screen does not leave and rejoin it
+every frame. Kit windows not being dragged are kept on the display under
+their middle. Linux and Windows are unchanged.
+
+#### Kit windows: log each window's display and scales when they change
+
+[`12b1c03c`](https://github.com/DotairZee/zeetures/commit/12b1c03c6eeb584ca82e580cffb2bcab2c41a44e)
+
+Developer aid (OPENC2E_WATCH_KIT_WINDOWS): to see what macOS does to a kit
+window straddling two displays of different scale, where it still flashes
+larger for single frames.
+
+### 24 November 2026
+
+#### A bamboo bridge from the flying fox landing up to the arch ledge
+
+[`47e213dc`](https://github.com/DotairZee/zeetures/commit/47e213dcf473b148a6e0c7116056bed901de2cee)
+
+The flying fox's landing on the bamboo scaffold (room 61, floor 1285)
+ended at x 3512 in open air over the upper hut, and the rock ledge before
+the stone arches (room 24, floor 1165) was out of reach above it (owner,
+2026-11-24, a marked screenshot). A plank-and-bamboo walkway now rises in a
+straight line from the landing's end to the ledge's lip (1166 at x 3884):
+rooms 250 and 62 get a floor along it, the doors under them are as solid
+as the landing's floor, and room 250 lets things be put down on it. Its
+picture, zbw5, is drawn by art/bamboo.py (site arch-ledge) like the
+waterfall walkways, in the jungle's shade, behind creatures.
+
+Tried in a copy of Home: norns put on the landing, the bridge and the
+ledge stood on its line (feet at 1250 where it is 1249), walked up it onto
+the ledge and on east, and down it to the landing; none fell to the hut.
+
+#### Kit windows: draw at the scale of the surface really drawn into
+
+[`5e3831ab`](https://github.com/DotairZee/zeetures/commit/5e3831abc4cda4bde5a611453875adc3583920e8)
+
+Moving between displays of different scale, macOS reports a window's new
+pixel density at once, but SDL resizes the Metal drawing surface only
+when it handles the change, so for a frame or two the kit was drawn at
+the new density into the old surface and showed at twice its size
+(owner's test on ZH_MAC, Retina laptop and 1x monitors). The scale now
+comes from the renderer's output size over the window's size; elsewhere
+the two agree. OPENC2E_WATCH_KIT_WINDOWS logs the frames where they differ.
+
+#### Kit windows: clip in the kit window's own scale
+
+[`13d5d34f`](https://github.com/DotairZee/zeetures/commit/13d5d34f574dc57253fb55cf607533940e8d5ef3)
+
+The draw code took the draw data's FramebufferScale (the game window's)
+whenever the renderer's scale was 1. On a Mac with the game on the Retina
+screen and a kit on a 1x monitor, that doubled every clip rectangle and
+the top of each panel in the kit was drawn black (owner's test on ZH_MAC).
+Both callers set the renderer's scale themselves, and SDL scales clip
+rectangles with it, so clip rectangles are now always in ImGui's units.
+
+#### Kit windows: on macOS, floating palettes instead of child windows
+
+[`81c75251`](https://github.com/DotairZee/zeetures/commit/81c75251c592cf98e94506ebf0d1bb7f41424f56)
+
+macOS shows a child window only on its parent's display when "Displays
+have separate Spaces" is on (the default), so a kit dragged onto another
+monitor vanished (owner's test on ZH_MAC). On macOS the kit windows now
+have no parent window; they float above the game, hide while another app
+is active, and may sit beside the game when it is full screen.
+
+#### Kit windows: keep kits in place when the display scale changes while playing
+
+[`838cdb8c`](https://github.com/DotairZee/zeetures/commit/838cdb8c4d029fec04d3bb3d34ec8330f4a5bb2d)
+
+Changing Windows display scaling (or moving the game window to a monitor
+with another scale) left every ImGui place in the old units: a kit
+outside the game window was taken for one on no monitor and pulled in,
+and a kit inside popped out. Places are now converted: kits in their own
+windows keep their desktop place and are resized for the new scale; kits
+in the game window keep their place in it, moved back inside where they
+have grown past its edge. Tested in a Windows 11 VM, 100% &lt;-&gt; 150%.
+
+#### Kit windows: kits keep the game's size at display scales above 100%
+
+[`3c4b4816`](https://github.com/DotairZee/zeetures/commit/3c4b481666b7902d2213c37ac316700fd93c47f1)
+
+With multi-viewports on, Dear ImGui works in desktop coordinates. On
+Windows and X11 those are pixels whatever the display scaling, so at 150%
+kits were laid out and drawn at 1x, smaller than the game's interface.
+
+The SDL3 backend now gives ImGui the desktop in pixels over the game
+window's display scale (its display scale over its pixel density: 1 on
+macOS, where windows are already in points), converting mouse positions,
+monitor bounds and window places and sizes, and each kit window draws at
+its pixel density times that scale.
+
+Tested in Xephyr with SDL_VIDEO_X11_SCALING_FACTOR=1.5: kits outside the
+game window match its interface, clicks land, drops land exactly, kits
+rejoin the game window; 100% unchanged. ctest 200/200; ASan clean.
+
+#### Kit windows: no first flicker; remembered places; lost windows come home
+
+[`901dc025`](https://github.com/DotairZee/zeetures/commit/901dc025e28b2219c325e05f5da7354009a8fb47)
+
+From the owner's third try (2026-11-24).
+
+- The first kit dragged out in a session still flickered on the owner's
+  monitors: SDL shows a window as it makes it, so a new window was on
+  screen, black, before its first frame (only reused windows, hidden,
+  waited). New windows are made hidden; they show after their first frame.
+- Preferences &gt; Display &gt; "Remember where kit windows were" (under "Kits
+  in their own windows", on unless unticked; kit-windows-remember): kits
+  left outside the game window open there again; unticked, or with the
+  switch off, they open in the game window, one below another from near
+  its top-left corner.
+- A kit window whose title bar is on no connected monitor (a two-monitor
+  place remembered at a one-monitor desk, or a monitor unplugged) comes
+  back into the game window. Not on a window's first frame, when a kit
+  sizing itself to its contents is 0 wide.
+- The places are saved as the game ends: the last save could be one made
+  in the middle of a drag (ImGui saves every few seconds).
+- The toolbar's kit buttons, the Hatchery's and the Agent Injector's open
+  a closed window and close an open one (a minimised one is restored).
+- OPENC2E_WATCH_KIT_WINDOWS prints where ImGui and SDL each place every
+  window whenever either changes.
+
+### 23 November 2026
+
+#### Kit windows: no black flash on the first crossing; drops land true
+
+[`986b717b`](https://github.com/DotairZee/zeetures/commit/986b717b22e52ffddea1d446ca1d9a8c8fbdc609)
+
+From the owner's second try (screencast, 2026-11-23): the first kit dragged
+to the other monitor in each session flickered; later ones did not.
+
+- A new window is shown only once its first frame is drawn (and drawn
+  again as it shows). It was shown as it was made, then stayed black while
+  its first frame was drawn: making its renderer and copying the font and
+  pictures took 50-60 ms the first time in a session, too short to see
+  later, when everything was kept.
+- The font's pixels are read back as the game starts (or as the font gains
+  letters), not as the first kit leaves.
+- A picture already kept is brought up to date from what
+  SDLBackend::updateTexture uploads, instead of being read back from the
+  GPU each time it changes: the Creature's View's picture changes many
+  times a second.
+- For half a second after the game asks for a window's place, the window
+  manager's reports of an earlier place are ignored: those late answers,
+  arriving after a drag had ended, put a dropped window back short of
+  where it was dropped. Five drops out and in: each lands where released.
+- OPENC2E_WATCH_KIT_WINDOWS also prints read-backs over 2 ms, renderers
+  made, and windows shown after their first frame.
+
+#### Kit windows: smooth crossings, no docking, the pointer over kits
+
+[`5cae7419`](https://github.com/DotairZee/zeetures/commit/5cae7419696b8e10ca8465e40ea41da396603cbb)
+
+From the owner's first try (screencast, 2026-11-23): kits dragged across
+the game window's edge paused, blinked and zoomed; docked kits lost their
+sizes; the pointer could vanish over a kit and clicks stop working.
+
+- No docking (tabs and tiling): kits keep their own sizes.
+- A kit's window is a utility window: no taskbar entry, and no opening
+  animation (GNOME zoomed each new window in as a kit crossed the edge).
+- Windows kept for reuse (imgui_impl_sdl3, openc2e): a window Dear ImGui
+  gives up is hidden and kept, four of each kind, with its renderer and its
+  copies of the pictures; a static picture's pixels are read back once and
+  shared by every window. Three crossings out and back in: no frame over
+  40 ms (the first window at start, 95 ms, once).
+- A window manager's late answers to Dear ImGui's own moves and resizes
+  are ignored while ImGui is moving or resizing that window: taking those
+  older places back fought the drag (it stuck, jumped back, or stopped
+  short of the pointer under mutter).
+- A new window is placed again once shown: mutter placed new windows
+  itself (kits opened on the other monitor).
+- A mouse button the system says is up is let go in Dear ImGui (a release
+  lost as a window went, which left clicks dead and the pointer captured).
+- The system pointer is decided every frame as well as at events, and
+  shows whenever the pointer is in a kit's window.
+- Developer aid: OPENC2E_WATCH_KIT_WINDOWS=1 prints frames over 40 ms spent
+  drawing the windows.
+
+#### Kits in their own windows (experimental)
+
+[`3b1c7328`](https://github.com/DotairZee/zeetures/commit/3b1c73282a15bca4fedf4a52b4a389ce3bdb3217)
+
+File &gt; Preferences &gt; Display &gt; "Kits in their own windows" (off by
+default; kit-windows in settings.txt): a kit, the Creature's View or the
+Preferences window dragged out of the game window becomes a desktop window
+of its own (another monitor, say) and comes back when dragged in; kits dock
+together as tabs. Dear ImGui's multi-viewports and docking.
+
+- SDLViewports: the renderer side of multi-viewports for SDL_Renderer,
+  which imgui_impl_sdlrenderer3 lacks. Each extra window gets its own
+  SDL_Renderer; the main renderer's textures it draws with (font atlas,
+  kit pictures, sprite frames, the Creature's View) are copied into it,
+  read back through the main renderer: render targets every frame they
+  are shown, static textures again after SDLBackend::updateTexture (a
+  version in the texture's properties), and dropped when the original is
+  destroyed (a cleanup callback on its properties). Vertices are placed
+  relative to each window (ImGui's coordinates are the desktop's).
+- SDLBackend: the switch is read before SDL_Init; under a Wayland session
+  it runs through XWayland, as Wayland lets no program place its windows
+  or read the pointer outside them (imgui_impl_sdl3 offers viewports only
+  on x11, Windows and macOS). Turned on or off between frames; off brings
+  every outside window back into the game window. Other windows' pointer
+  and window events are not the game's; closing the game window quits
+  while kits' windows are open.
+- The menus and toolbars, status bar, scroll bars and notices stay in the
+  game window (placed from its corner, no docking to them).
+
+#### externals: imgui 1.91.7 docking branch (kit-windows experiment)
+
+[`ab6c0a4c`](https://github.com/DotairZee/zeetures/commit/ab6c0a4c0fb3b03dee64cf65e10a8c7757ad8f2d)
+
+Dear ImGui's docking branch of the same version (v1.91.7-docking), for
+multi-viewports and docking. openc2e's three changes to the SDL3 backends
+are carried over: the IME rectangle, the mouse fallback and the display
+size in render coordinates (now only with multi-viewports off, where
+ImGui's coordinates are the game window's), and the SDL_Renderer backend's
+data struct in its header.
+
+## Version 0.37.1
+
+The airlock stays open to the sea, flooded and shut to land while the submarine comes to it, so creatures in the chamber no longer drain it in the submarine's way; it works as before once the submarine has docked.
+
+### 24 November 2026
+
+#### Version 0.37.1
+
+[`fb44a41d`](https://github.com/DotairZee/zeetures/commit/fb44a41de7a3bce5925c7444701e5853fb15b4cd)
+
+The airlock stays open to the sea while the submarine comes.
+
+#### The airlock stays open to the sea while the submarine comes
+
+[`92579052`](https://github.com/DotairZee/zeetures/commit/925790523a478b16713c7c981845086a9c89de1e)
+
+The self-cycling airlock's watcher (2 1 148) cycled the airlock for
+creatures in its chamber or at the foot of the sea column even while the
+submarine was on its way: the submarine's trip opens the sea door and
+floods the chamber as it sets off, then a creature had the watcher shut
+the sea door, drain and open the land door, and the submarine went in
+through the shut sea door into an airlock open to land; its arrival,
+which cycles the land door, then shut that door instead of opening it.
+
+While the submarine travels to the airlock (the trip makes the doors
+unpressable, ATTR 4 off, until it arrives), or leaves it and is still in
+the chamber, the watcher now holds the airlock open to the sea, flooded,
+with the land door shut: after 4 s for the trip's own opening, it shuts
+the land door, then opens the sea door, one step every 4 s. It starts no
+cycle for creatures while the submarine travels to the airlock (the
+submarine is unpressable from the moment it is called, a tick before its
+doors). Once it has arrived, everything works as before.
+
+Tested in copies of Home with every creature frozen: called from the
+west dock with the airlock drained and open to land, it was flooded and
+open to the sea within 3 s and stayed so until the submarine docked and
+drained it; with a creature put in the chamber as it was called, it
+stayed open to the sea throughout; leaving with a creature aboard, the
+sea door no longer shuts on it.
+
+## Version 0.37.0
+
+Old objects' CAOS works: objects show speech and thought bubbles (BBLE: Holo Doc, Zora Castle, the Borg Doozer); eggs made by scripts get an "Egg laid" notice and objects can clear theirs (EVNT, RMEV); rooms' links can be read and dropped (RMNO, RMN#, RMNR, RMND, DELN: Volcano Garden, Plato Project); DRV! gives a creature's strongest drive, OBSV the door value ahead, and TELE lets a vehicle's riders out elsewhere.
+
+### 24 November 2026
+
+#### Version 0.37.0
+
+[`66a5014d`](https://github.com/DotairZee/zeetures/commit/66a5014d21bac03c9d0b4beb29ca2710674533e8)
+
+CAOS commands old objects use: bubbles, status bar notices, room links,
+the strongest drive, door values ahead and vehicle teleports.
+
+#### DELR keeps the room, and says so
+
+[`5b10a8e1`](https://github.com/DotairZee/zeetures/commit/5b10a8e1add218463c8b98ae3d4e8fe061be1c3e)
+
+DELR's doc said it removes the room; it never has. It now says what it
+does: the room stays, links and all. Sea Ledge II deletes five rooms and
+makes them again with ROOM under the same numbers, without linking them;
+removed and made new, they would have no links, and nothing could leave
+them. Kept so by the owner's choice.
+
+#### BBLE: a plainer comment on the duration
+
+[`5518d3dd`](https://github.com/DotairZee/zeetures/commit/5518d3dddccfd48809dae0713f1dec156cca3d7f)
+
+#### SIZE, XVEC, YVEC and C2 BHVR are not stubs
+
+[`cac7f7dc`](https://github.com/DotairZee/zeetures/commit/cac7f7dc438d0d89a599ee1abd7d7ef4ca74316c)
+
+The command docs labelled them stubs, but each works: SIZE is the size
+the physics compares with door values, XVEC and YVEC are a vehicle's
+speed, and C2's BHVR sets what clicks and touches do. Their labels now
+say "maybe" like their neighbors', and SIZE says what it is.
+
+#### EVNT and RMEV add and remove status bar notices
+
+[`95bb853f`](https://github.com/DotairZee/zeetures/commit/95bb853f8120d7e9b8fd672c76adbd121afdad7d)
+
+Both were stubs. Zeetures' status bar has its own notices, raised as
+creatures are born, die and lay eggs, so a script's event is the notice
+of that kind for that agent: a creature's birth (living) or death
+(dying), or a new egg's (an object whose OBV0 names the genome in it, as
+eggs carry it). EVNT adds it unless the agent has one already, so births
+and laid eggs, which have theirs, show once; eggs made by scripts (the
+world's egg machines, the Inseminator, Holo Doc) get an "Egg laid: New
+egg" notice that goes to the egg when clicked. RMEV removes it (Egg
+Pauser). An agent that is none of these has no notice.
+
+The world's laying script makes the egg and calls EVNT a tick before
+the engine sees the pregnancy end: the engine's notice, naming the
+mother, replaces the script's for the same egg.
+
+#### BBLE shows a bubble over the target object
+
+[`b575429d`](https://github.com/DotairZee/zeetures/commit/b575429d80fcb0414671dece475b3fcaef0f2960)
+
+BBLE was a stub. It now shows the text in a bubble over the target
+object for the given ticks (a byte; 0 is taken as one tick, since a
+bubble with no timeout would stay up for good), drawn in front of
+everything else (plane 9999), with the existing Bubble code
+(Bubble::newScriptBubble). The bubble's pictures are the pair of three in
+syst for its style, from (side + 6 + style x 2) x 3: style 0 a speech
+bubble and 1 a thought bubble, as creatures' own, and the side by which
+half of the view the object is in. The last number follows the C2 CAOS
+guide: 0 keeps the bubble over the object as it moves, 1 puts it in the
+middle of the view. An object riding out of sight shows none.
+
+Holo Doc, Zora Castle, the Inseminator, the Borg Doozer and Ball Update
+use it (durations 8-26 ticks, styles 0 and 1, both placings). A bubble
+whose object was in the right half of the view and no floated-to agent
+could not be resized: Bubble's text sizing no longer assumes one.
+
+#### TELE lets a vehicle's riders out at a given place
+
+[`f942090a`](https://github.com/DotairZee/zeetures/commit/f942090ad15b64ddd5ee05198c8ad6a10bc8ad15)
+
+TELE was a stub. It now lets out everything riding in the target
+vehicle and moves each to the given place as MVTO does (each finds its
+room from there); the vehicle stays where it is. The view, when it
+follows a creature that was riding, goes with it, as following does.
+The Flying Saucer TNG uses it. Tried with a norn put in a cage lift:
+set down at 5100,780, the lift unmoved, the norn walking off.
+
+#### DELN removes a room's links on one side
+
+[`ddb63797`](https://github.com/DotairZee/zeetures/commit/ddb63797294fa8f94de6f3bc59710790e77feb34)
+
+DELN was a stub. It now removes the given room's own links to every room
+on the given side (0 left, 1 right, 2 up, 3 down, told as RMN# tells
+them). The rooms stay, and so do the other rooms' links back. Scripts
+that reshape rooms (ROOM, SSFC) use it to drop links left over from the
+old shapes before linking the rooms again with SETV DOOR; SSFC does not
+touch links, so nothing it made is removed. Without a link, objects
+cannot pass from the room into the other one.
+
+Volcano Garden and Plato Project use it. Volcano Garden's lake rooms
+(164-166) now keep no links up to the beach rooms above, as the script
+asks, while the beach rooms keep theirs down; norns put on the beach
+walk it and leave it as before (five norns, a minute, old and new
+builds).
+
+#### OBSV gives the door value of the edge ahead
+
+[`8cc8af66`](https://github.com/DotairZee/zeetures/commit/8cc8af66e205b4eac98a9b36596fb31b6bae4434)
+
+OBSV was a stub that always gave the largest number. It now gives the
+door value of the edge of the target's room in the given direction,
+straight out from the target's centre: the room's link to the room just
+past that edge (across a wrapping metaroom's seam, the room at its other
+end), or 0 if there is no room there or no link to it, or the target is
+in no room. The Halloween pack and the Solar Powered Helicopter use it.
+
+#### RMNO, RMN#, RMNR and RMND read rooms and their links
+
+[`1c515f9d`](https://github.com/DotairZee/zeetures/commit/1c515f9d3a311b3ae065008e788b043bb98bb90d)
+
+All four were stubs giving 0. RMNO now gives the number of the room the
+target's centre is in (-1 if none). RMN#, RMNR and RMND read a room's
+links on one side (0 left, 1 right, 2 up, 3 down): how many there are,
+the room the nth one (counted from 1) leads to, and its door value, -1
+for a link that is not there. Holo Doc and the Halloween pack use RMNO.
+
+A room's links are kept in one map, not in lists by side, so the side
+of each linked room is worked out from where the two rooms sit (across
+a wrapping metaroom's seam, the far end counts as next door), and a
+side's links are counted along that edge (top to bottom, left to
+right), then by room number (Map::sideOf, Map::neighbours). Setting RMNR
+or RMND changes only that room's own link, not the other room's link
+back. RMN# also read its two numbers under the wrong names.
+
+#### DRIV reads all 17 C2 drives
+
+[`b604cf04`](https://github.com/DotairZee/zeetures/commit/b604cf04b0a4272cb00657cee79f2aaa389441e4)
+
+DRIV refused drive 16, which C2 creatures have (they have 17, 0-16), and
+let a negative number through to an assertion. It now takes 0-15 in C1
+and 0-16 in C2 and stops the script on anything else.
+
+#### DRV! gives the strongest drive in C1 and C2
+
+[`1795ee00`](https://github.com/DotairZee/zeetures/commit/1795ee00f11b974b728d2cd240cfec52bd16c21a)
+
+DRV! was a stub that always gave 0 (and stopped the script on an agent
+that is not a creature). It now gives the number of the target
+creature's strongest drive, the lowest-numbered when several are equal
+(16 drives in C1, 17 in C2), and 0 for an agent that is not a creature.
+C2 objects use it to react to what a creature wants most. C3 is
+unchanged.
+
+## Version 0.36.4
+
+Damaged pose genes are read as the game reads them: a stray character becomes the pose the game would show.
+
+### 24 November 2026
+
+#### Version 0.36.4
+
+[`b02c3a2e`](https://github.com/DotairZee/zeetures/commit/b02c3a2e7a42a8d7d7df7798274f512c36fb3e8e)
+
+Pose characters outside the game's range are read as the game reads them.
+
+#### Pose characters outside 32-90 wrap as the game reads them
+
+[`ca0aa185`](https://github.com/DotairZee/zeetures/commit/ca0aa18562a03dc1efa5791a758568b439052ca6)
+
+A pose character outside 32-90 becomes (value mod 59) + 32; one inside
+stays as it is (it was shifted by 32 first, giving another character
+for those outside the range). Only mutated pose genes have such bytes.
+
+## Version 0.36.3
+
+C2 genomes are read whole, whatever their genes: a damaged or imported gene no longer refuses the genome; chemistry, stimulus, gait and pose genes are read within the game's ranges. (0.36.2 had no installers; its change is in this one.)
+
+### 24 November 2026
+
+#### Version 0.36.3
+
+[`9e00d30d`](https://github.com/DotairZee/zeetures/commit/9e00d30dc78b3d42888ff155d203e023f2414e74)
+
+C2 genomes are read whole, whatever their genes.
+
+#### C2 genomes read whole, whatever their genes
+
+[`552513b3`](https://github.com/DotairZee/zeetures/commit/552513b37dcf64ad613dc94d8d2687f6e19267be)
+
+Custom C2 genomes, mutants and imports could be refused outright, or
+have genes read at the wrong ranges. Every change below leaves the
+game's own genomes and Home's creatures as they were: all 355 genomes
+on this computer read and write back byte for byte, and none has an
+organ, lobe or starting chemical switching on after birth.
+
+Reading a C2 genome:
+- Genes are found by their "gene" markers, up to "gend", so one with
+  bytes too many or too few leaves the rest readable. A type past the
+  last wraps round (mod 4), a subtype within its type (brain 2,
+  chemistry 5, creature 8, organ 1): a C3 gene in a C2 genome reads as
+  the C2 gene of that number instead of refusing the genome. Stray
+  bytes, out-of-range type numbers and short genes are kept, so the
+  genome is written back as it came.
+- A genus gene's parents' monikers are written in their 4-byte fields
+  (an empty one copied whatever followed it in memory).
+
+Organs and chemistry:
+- Chemistry genes before the first organ gene belong to the body organ
+  every creature has (they stopped the creature being made).
+- Every organ is made at birth, and every brain lobe built, whatever
+  its switch-on stage. A starting concentration applies only at birth.
+- At most 128 organs; an organ holds at most 127 reactions, 128
+  emitters and 128 receptors.
+- Reaction amounts are 1-16; one outside wraps round (0 is 1, 17 is 2,
+  128 is 1): Nova Subterra's catalyst of 128 reacted 128 times slower.
+- A receptor's or emitter's organ field wraps round (0-2), so a
+  mutant's organ 45 or 12 still reaches its locus.
+- A second emitter for the same organ, tissue, locus and chemical in
+  one organ takes over the first one's settings instead of emitting
+  twice.
+- An organ's life force of 0 counts as 1.
+
+Stimuli, gaits and poses:
+- The stimulus number wraps round (mod 46), and the gene of the latest
+  switched-on stage wins, whatever the genome order.
+- The gait number wraps round (0-15).
+- Pose characters are read into 32-90, wrapping, and any but ? ! X and
+  the digits is X. ? and ! are allowed for any body part (each angles
+  as the head does; a debug build asserted on a ? outside the head).
+
+Tests: a genome test for marker-to-marker reading (a stray byte, a C3
+gene, write-back unchanged); every genome here round-trips; an
+AddressSanitizer run of Home is clean.
+
+## Version 0.36.2
+
+Instincts and brain genes are read for any C2 brain (Nova, Canny, Akamai and their hybrids): an instinct keeps the conditions it can read, lobes are found by what reads them, and hybrids missing added lobes keep their object instincts.
+
+### 24 November 2026
+
+#### Version 0.36.2
+
+[`20c074ae`](https://github.com/DotairZee/zeetures/commit/20c074ae29fa04d3ddbd58d6946803aea6c41503)
+
+Instinct and brain genes are read for any C2 brain, custom ones and
+hybrids included. README's hours brought up to date.
+
+#### Instinct and brain genes read for any C2 brain
+
+[`b7397a72`](https://github.com/DotairZee/zeetures/commit/b7397a7239ddea98cc690f480d5725e4941de9b4)
+
+Custom C2 brains (Nova Subterra, Canny Norns, Akamai and others) and bred
+hybrids lost instincts, or read brain loci wrongly, because the genes
+were read against the game's own lobe layout only.
+
+Instincts:
+- An instinct keeps the conditions that can be read; only one with no
+  condition left is skipped (before, one unreadable condition, such as
+  a decision-lobe cell, dropped the whole instinct).
+- Each byte is taken within its range: the lobe 0-7 (lobe 0: no
+  condition), the cell within the named lobe's cells, the action 0-15.
+- A condition's lobe is read directly if the brain perceives it (its
+  perception flag), else through the first lobe of the same size whose
+  dendrites read it; with neither, the condition is dropped. Its
+  meaning is the role of the lobe it comes to: the game's lobes by
+  their place, an added lobe by its BrainProfiles role. In the game's
+  genomes the source lobe (2) and the noun lobe (4) both come to
+  attention, so a noun-lobe condition is now the object's category.
+- Chemical 53 punishes and any other chemical rewards (before, any
+  chemical but 52 and 53 dropped the instinct).
+
+Brain wiring and loci:
+- A dendrite's source lobe past the genome's last lobe wraps round
+  (lobe mod count), in the brain's wiring and in the instinct reading.
+  Hybrids descended from Canny Norns that did not inherit its added
+  lobes have an attention lobe naming lobe 12 of 10: it now reads lobe
+  2, so their object instincts stay (before: "left unconnected").
+- A brain locus's lobe number past the last lobe wraps round the same
+  way.
+- Receptor cells follow the chemical slots with no other shift (the
+  inherited "cell 40 and up less 24" is gone).
+- Lobe genes are placed in two passes: duplicated lobes (a later
+  generation of a lobe gene before them, same gene id) after the rest,
+  so a duplication does not renumber the lobes after it. A lobe gene
+  whose generation was raised by a mutation keeps its place.
+
+Breeding:
+- A gene's generation (header byte 7) goes up by one on the duplicated
+  copy only; a mutation no longer raises it.
+
+On Home: 4009 instinct genes read, 3998 kept; the 11 skipped name no
+condition at all (as before).
+
+OPENC2E_DEBUG_INSTINCTS=1 prints each creature's lobes and how each
+instinct gene was read (developer aid).
+
+## Version 0.36.1
+
+The grendel egg pile hatches one grendel at a time: eggs that waited while the world was full no longer all hatch together.
+
+### 24 November 2026
+
+#### Version 0.36.1
+
+[`98253461`](https://github.com/DotairZee/zeetures/commit/98253461ca975d606fdbd03b1484956972ed2339)
+
+The grendel egg pile hatches one grendel at a time. README's hours
+brought up to date.
+
+#### Grendel egg pile: one grendel at a time
+
+[`2951a8aa`](https://github.com/DotairZee/zeetures/commit/2951a8aa6437231549647b55da8527e0a2447488)
+
+Twelve grendels hatched together in Home. The pile's keeper starts an
+egg whenever there is no grendel; while the world sits at its limit the
+started eggs wait, and the keeper starts more. They wait in step, so
+when room opened every waiting egg passed the check in the same tick
+and hatched.
+
+A pile egg now hatches only while no grendel is alive and no other pile
+egg is hatching (marked in its OV02); otherwise it goes back to the
+pile (picture 0, no timer) for the keeper to start again. The check
+runs under INST: without it each egg's look at the others was cut short
+by the script time slice, and every egg looked before any marked
+itself. Tested headless: twenty pile eggs started at once, with no
+grendel alive, hatch one grendel; nineteen go back to the pile.
+
+## Version 0.36.0
+
+The music follows the creatures in view: their contentment and the danger they face shape it, it falls silent with none in view, and births, deaths and creatures close to death have their own pieces; CAOS MUSC.
+
+### 24 November 2026
+
+#### Version 0.36.0
+
+[`ecb1bd2a`](https://github.com/DotairZee/zeetures/commit/ecb1bd2a008c923d53a5c9d9ef25854c37a2bccf)
+
+The C2 music follows the creatures in view. README's hours brought up
+to date.
+
+#### Music: C2's score follows the creatures in view
+
+[`d51c43f1`](https://github.com/DotairZee/zeetures/commit/d51c43f1a9e6eb18c9f2aa7ec8adbe613743cdd8)
+
+The C2 music now reacts to what is on screen instead of always playing
+the room at the middle of the view with a fixed mood and threat.
+
+- Mood is how content the creatures in view are, on average (the mind's
+  own contentment, as the Mind Kit shows it). Threat is the greatest
+  danger any of them is in: pain, fear, injury, want of breath, or a
+  grendel close to a norn or ettin. Both ease toward their targets a
+  step each tick (mood slowly, threat faster) and start at 0.
+- With no live creature in view the music falls silent.
+- The track is the room of the selected creature if it is in view,
+  else the room at the middle of the view (the metaroom's music is no
+  longer a fallback).
+- A hatching or a death in view plays the Birth or Death piece, and a
+  creature close to death (fainted, nearly out of breath under water,
+  or an organ failing fast) the NearDeath one; the room's music waits
+  15 ticks after each.
+- CAOS MUSC (C2): 0 volume, 1 mood target, 2 threat target, 3 the
+  automatic choice off (0) or on.
+- A track asked for again while it fades out starts over once it has
+  faded, rather than fading back in.
+- OPENC2E_DEBUG_MUSIC=1 prints the choices (developer aid).
+
+## Version 0.35.0
+
+Preferences gathers every setting in one window; the words creatures learn can be changed per world or for all, with the game's six languages, Nornish and 19 draft translations; speech bubbles and the computers use Fusion Pixel, with Greek, Cyrillic, Japanese, Chinese, Korean, Hebrew, Arabic and Thai; the Creature's View can be resized and its blinking turned off; the status bar's parts can each be hidden; a landing in the lab lift's shaft.
+
+### 23 November 2026
+
+#### Status bar: minimised kits can be hidden too
+
+[`7e0b3908`](https://github.com/DotairZee/zeetures/commit/7e0b3908faa1a904f42f3461a04772e860abc026)
+
+Preferences &gt; Status Bar: "Minimised kits" joins the parts that can be
+hidden (key "kits" in status-bar-hide); a hidden minimised kit comes back
+from its toolbar button, where it was and on the same page (OpenC2Kit).
+The switch's note reads "(unticking hides minimised kits)".
+
+#### Kits show Zeetures's own pictures in place of the game's
+
+[`c5ccb1c3`](https://github.com/DotairZee/zeetures/commit/c5ccb1c3c9633fb019ee2eca6a4974978c970247)
+
+The kits read pictures straight from the game's files (KitSprites), so
+the Breeder's Kit's Breeds page showed the game's own female ettin, not
+the head Zeetures rebuilds from the male's (MadeArt a60a) and the world
+shows. A picture MadeArt makes in place of the game's is now taken from
+MadeArt, as the world takes it.
+
+#### Words: lists saved under a name; Status Bar section by column
+
+[`5cce3a9e`](https://github.com/DotairZee/zeetures/commit/5cce3a9e22d89318cdf0b942d5927a3c7de6d330)
+
+Preferences &gt; Words: Save as... keeps the words in use under a name
+(word-lists/NAME.txt in the user data folder; characters no file name
+allows are left out), listed under Custom at the top of Load words from...
+(right-click to delete). The "The game's own" button is gone; the section
+opens shorter.
+
+Preferences &gt; Status Bar: "Status bar" with a note that unticking it hides
+minimised kits too; the parts in two columns, read down (Season, Time of
+day, Temperature; Day and year, Notices, Selected creature's health); the
+notifications' note on two lines.
+
+Breeder's Kit, Breeds: the slot note's second clause on its own line, not
+a lone "a" at the end of the first.
+
+Developer aid: the director's savewords cue.
+
+#### Preferences reshaped; a Status Bar section; the eye's screen at any size
+
+[`34f1c01f`](https://github.com/DotairZee/zeetures/commit/34f1c01f3613ded2e15319059d30b7832befc2e2)
+
+From the owner's first play. Each section is no wider than it needs (and
+no narrower than the row of tabs): Display's lists narrower, Smooth
+scrolling under Screen; Creatures' thought bubbles a dropdown, the Norn
+indicator left to the toolbar and Camera menu, the drag hint a tooltip;
+Words' columns narrower; World without the Creatures 2 folder's path (the
+chooser opens at it). The Sound section is gone (File &gt; Sound keeps it).
+
+Notices became Status Bar: whether the bar shows, which of its parts show
+(season, time of day, temperature, day and year, notices, the selected
+creature's health; "status-bar-hide" in settings.txt; minimised kits always
+show), and the notifications.
+
+The Creature's View's checkered screen clumped at any size but 320 x 240:
+the eye was painted at that size and stretched. It is now painted at the
+size shown, its shapes scaled and the checker still one pixel.
+
+#### Toolbar: the Say button and each band only as tall as their contents
+
+[`dc6e2986`](https://github.com/DotairZee/zeetures/commit/dc6e2986372c2fb27910083d92b470a86fc464d5)
+
+The Favourites toolbar's Say button drew its 22 x 21 picture with frame
+padding, taller than the lists beside it; it is now fitted into a square
+as tall as the Places + button (ImageButtonFit). Each toolbar band's grip
+took last frame's height of the whole band, grip included, so a band never
+grew shorter than the list height plus 6 it started at: it now takes the
+height of the band's contents. "Speech History:" lines up with its list.
+
+#### Version 0.35.0: Preferences; words in any language; Fusion Pixel
+
+[`ce49c474`](https://github.com/DotairZee/zeetures/commit/ce49c474ec3d0ae7c0e759b0746d4d55064cd823)
+
+Preferences (File &gt; Preferences): the settings from the menus and kits in
+one window, sections Display, Creatures, Words, Sound, World, Notices and
+Updates, each sized to its contents. Autosave, Open This World at Launch,
+the Creatures 2 folder, the creature frame rate, the status bar, tooltips,
+scroll bars, toolbar text labels, smooth scrolling, the automatic update
+switches, the kits' notice switches and the Hatchery's fertility and
+population limit move there; toolbars, bubbles, full screen, the halo and
+File &gt; Sound stay in the menus too.
+
+Words (Preferences &gt; Words, WordLists): the words creatures learn and the
+teaching computers show, per world (words.txt in the world folder) or one
+list for every world, typed or loaded from the game's own six languages
+(gameWordList reads any of them from Creatures2.exe), Nornish, 19 draft
+translations (data/words) or another world. A word is learned by its slot,
+so creatures keep what they know; typed English is still understood;
+blackboard words from the list follow it live.
+
+Letters (PixelText): in-world text is UTF-8 (stray bytes read as the game's
+Windows-1252) and drawn with Fusion Pixel at 10 (default), 12 or 8 px or
+the game's own font, with misc-fixed and GNU Unifont for Hebrew, Thai and
+Arabic (data/fonts, packed by scripts/pack_pixel_fonts.py; licences
+installed as font-licenses). Arabic letters join and right-to-left runs
+are turned around. Typing takes any alphabet and input methods
+(handleTranslatedChar is char32_t); word matching lower-cases any alphabet
+and finds unspaced CJK and Thai words; the voice spells other alphabets in
+a-z. The game's own CHARSET.DTA has only ASCII, so German and French words
+had lost their accents. The program's own windows get the letters from
+Fusion Pixel as ImGui custom glyphs (UiFont, g_beforeUiFrame).
+
+Creature's View: resizable at 4:3 (120-960 px, remembered); its lids blink,
+only droop and close with sleep, or stay open (Preferences &gt; Creatures).
+
+Help: Preferences and Words and languages topics; menus and kits updated.
+Developer aids: OPENC2E_OPEN_KITS="prefs:Tab"; director cues shot, font and
+type. Tests: PixelText (decoding, case, right to left, joining, voice).
+
+#### A landing in the lab lift's shaft
+
+[`35ff771f`](https://github.com/DotairZee/zeetures/commit/35ff771f4e955317f88369181f2c1996c60a0314)
+
+The right platform's floor (y 1739) runs on into the copper shaft (room
+255, x 4225-4349), where creatures wait for the pod; with the pod away
+they stood on nothing to be seen. shaftfloor.cos places a slim landing
+there (zlsf, from art/shaftfloor.py, in the pod's own brushed steel,
+graphite and light line): 104 x 12 at 4241,1736, plane 1395, behind the
+pod and behind creatures, not seen by creatures, click-through.
+
+## Version 0.34.1
+
+Room heat is saved, so the boiler room no longer starts each session hotter than the volcano; the incubator's cave is lit, so newborns there get less sleepy.
+
+### 23 November 2026
+
+#### Version 0.34.1: room heat saved; the incubator's cave lit
+
+[`8c12ec45`](https://github.com/DotairZee/zeetures/commit/8c12ec459b4c27493ded314213d93a695178ed83)
+
+Room temperatures are now saved with the world and put back once the
+additions have run. Before, every load began again from the world file's,
+so for its first minute the boiler room was at 195, hotter than the
+volcano, though the climate settles it at 116 (the volcano floor at 149).
+
+The cave around the incubator (rooms 15-20 and 219) was almost dark
+(light 0-12), and every creature's light sense turns darkness into
+Sleepiness. incubator-light.cos lights it to 150, like the rooms below,
+with a light source so night does not dim it.
+
+## Version 0.34.0
+
+View > Creature Frame Rate: choose how smoothly creatures move, from the original 5 per second to 60.
+
+### 23 November 2026
+
+#### Version 0.34.0: View &gt; Creature Frame Rate
+
+[`ee3cf3ed`](https://github.com/DotairZee/zeetures/commit/ee3cf3ed3f11cad320dbaf459e9dfa648a29e654)
+
+Owner, 2026-11-23: smooth creatures looked uncanny beside the world,
+whose objects change at most ten times a second; let players choose how
+smooth. View &gt; Creature Frame Rate: 5 per Second (Original), 10 per
+Second (World Pace), 15, 20, 30 and 60 per Second. Camera &gt; Smooth
+Movement is gone; 5 is smooth movement off.
+
+Between 5 and 60, creatures are drawn in steps of a tenth of the rate
+per world tick, counted from the world's first tick; 60 draws every
+frame (stepping at 60 against a 60 Hz screen would judder). Saved as
+creature-frame-rate, with smooth-movement still written for older
+versions; a settings file without the rate reads smooth-movement (0 as
+5, else 60), so nobody's look changes. Director cue "rate N" sets it as
+the menu does. Help and README updated.
+
+Measured in test Home, each rate loaded from a saved setting (new
+places a second while walking): 4.2, 9.8, 15.0, 19.8, 29.7, and 49.9
+(the offscreen window draws about 50 frames a second). 195 tests in
+both builds, ASan clean, check_saves OK.
+
+## Version 0.33.5
+
+The laptop opens and shuts with a click, and can be picked up whether open or shut.
+
+### 23 November 2026
+
+#### Version 0.33.5: the language computer opens and shuts with a click
+
+[`69811014`](https://github.com/DotairZee/zeetures/commit/69811014aef61fbfaeff42220abba97779f29831)
+
+Owner's screenshot, 2026-11-23: the laptop (2 9 28) stood open and could
+be neither shut nor picked up. Its activate script (the game's) opened
+it, talked for 20 seconds and shut it in one go, not carryable meanwhile;
+a click during that did nothing, and a save or interruption left it open
+and not carryable.
+
+additions/language-computer.cos (any world): a click opens a shut
+computer, which talks (teaching a word) and stays open; a click on an
+open one shuts it and ends the talk (the blackboard 3 3 11 gets a new
+message, 257, that sends it home). A creature's push on an open one has
+it talk again. It can be picked up open or shut; a pickup ends the talk.
+At load every computer is carryable and clickable again. Help has a line
+on it.
+
+Developer aids: director cues click/rclick (X Y, or "on F G S"), find,
+smooth on|off and steps K; OPENC2E_RECORD_FPS; OPENC2E_WATCH_STEPS; and
+OPENC2E_GLIDE_STEPS, creatures drawn in steps of 1/K of a tick (a
+prototype for the owner's creature frame-rate choice; off by default).
+
+Tested in a copy of Home with scripted clicks: open and talk, picked up
+while talking (stays open), dropped, shut, reopened, shut mid-talk,
+picked up and dropped shut; the whole box answers clicks and pickups
+while open. 195 tests in both builds, ASan clean, check_saves OK.
+
+## Version 0.33.4
+
+Raindrops stuck against rocks are cleared away.
+
 ### 22 November 2026
+
+#### Version 0.33.4: stuck raindrops are cleared
+
+[`34984e9e`](https://github.com/DotairZee/zeetures/commit/34984e9ef72a7c186f4da7a16747e61943b85cb2)
+
+Owner's screenshot, 2026-11-22: a raindrop frozen against a rock by the
+west sea for some time. A raindrop's collision script (2 14 3 6, the
+game's own) removed it only when it struck a floor (WALL 3); one that came
+to rest against the side of something stayed for good. script-patches.txt
+has any landing remove it (only a floor still cools the room), and
+raindrops.cos (any world) adds a watcher, 2 1 166, every 25 ticks, that
+removes a raindrop which has not moved since its last look.
+
+Tested in a copy of the owner's world: a raindrop made still on purpose
+was gone within 400 ticks, and kept with the watcher switched off (an
+empty user Additions/raindrops.cos); falling rain went on (8 drops in the
+air at the save). 195 tests, ASan clean, check_saves OK.
+
+## Version 0.33.3
+
+The incubator's waterfall calms instead of lulling creatures to sleep; eyes shut while a creature is out cold; a larger icon.
+
+### 22 November 2026
+
+#### The incubator's waterfall calms only
+
+[`52b45fdc`](https://github.com/DotairZee/zeetures/commit/52b45fdc2902aaf740a6a16c47ccde329bb779ca)
+
+Owner, 2026-11-22: "why would the waterfall cause any sleepiness at all?
+calming is better, drop sleepiness." Its call is now Fear Decrease 30
+alone (script-patches.txt; it was Sleepiness Increase 50, then 10).
+Checked in the world's scripts as loaded.
+
+#### The incubator's waterfall no longer puts creatures to sleep
+
+[`affce475`](https://github.com/DotairZee/zeetures/commit/affce475a43ff65f6c9eb6fc3e2d612bd44d8edc)
+
+Owner's screencast, 2026-11-22: a norn by the incubator asleep, on and on,
+even at 10x. Watched in a copy of the owner's world (OPENC2E_WATCH_MONIKER):
+asleep about 2,400 ticks, then sleepy again within a minute of waking, in
+full daylight. Its genes are norn.gen's. The cause: the waterfall by the
+incubator's pond (2 3 1, scenery, C2's own) calls out to creatures near it
+every five seconds with Fear Decrease 30 and Sleepiness Increase 50: 164
+such calls in 3,000 ticks, against about 75 sleep stimuli to undo them.
+script-patches.txt lowers its Sleepiness Increase to 10 (it still calms).
+
+Time asleep in the same copy, about 1.7 game days: 28% and more before,
+11% after; longest sleep 1,449 ticks. Stimulating sleep every 8 or 15
+ticks was tried (5% and 9%); sleep.cos keeps the game's pace, every 27
+ticks, now capped at 120 stimuli (about five minutes) in both scripts.
+The watch aid also prints the light sense and Sleepiness Increase.
+
+#### Version 0.33.3: eyes shut when out cold; a larger icon
+
+[`a9d972b5`](https://github.com/DotairZee/zeetures/commit/a9d972b5567c56efdf78ad8cf2e204b1c7daa072)
+
+- An unconscious creature keeps its eyes shut for as long as it is out
+  (owner, 2026-11-22); before, only sleep and death shut them.
+- The program's icon: the egg fills its square, with a 2% margin (owner:
+  notably smaller than its neighbours in the taskbar; it filled 84% of the
+  height and 69% of the width). art/app_icon.py framed(), installed into
+  packaging/icons and the window icon.
+- Developer aid OPENC2E_WATCH_MONIKER=XXXX: that creature's sleep and body
+  every 50 ticks (used on the owner's world: its long sleeper was asleep in
+  the dark at night, at 0.5x; its creature out cold starved within about
+  three minutes at 1x, as it should).
+
+## Version 0.33.2
+
+Creatures eat before bed, and hunger no longer cuts a sleep short; the horizontal scroll bar goes round with the world.
+
+### 22 November 2026
+
+#### The horizontal scroll bar goes round with the world
+
+[`726e7673`](https://github.com/DotairZee/zeetures/commit/726e7673a05f8cd8d82c5ee4bcfd4c0d03c84786)
+
+Owner, 2026-11-22: the horizontal scroll bar looked too big, sat still for
+a long stretch of the map, took a long time to cross to the other side
+going east and leapt there at once going west. Albia wraps east to west,
+but the bar was drawn as for a world with ends: the thumb stopped a view's
+width before the world's end (where the camera goes on to the join), and
+crossing the join west jumped it from one end to the other. For a world
+that wraps the track is now the whole circle, the thumb the view's share
+of it, run off one end and on at the other across the join; dragging
+either piece works, and dragging wraps. Checked at zoom 50%, 100% and 200%
+at seven places each: thumb about 30%, 15% and 8% of the track, moving
+the whole way. Worlds that do not wrap are as before.
+
+#### Version 0.33.2: eat before bed, and let sleep finish
+
+[`49557c7a`](https://github.com/DotairZee/zeetures/commit/49557c7af9da388b903375fd5691bd2db64f3bcd)
+
+Owner, 2026-11-22: no cycle of being woken by hunger before a full sleep;
+creatures should avoid sleep until they have enough food. In a copy of the
+owner's world, sleeps hunger cut short had begun at hunger 76% (median) and
+ended at 85%, while a whole sleep raises hunger only about 3%.
+
+- A sleepy creature at hunger 60% or more (the body's own) neither chooses
+  sleep nor drops off where it stands until it has eaten, unless exhausted.
+- Asleep, hunger wakes it only once its Sleepiness is down to 15% (owner's
+  figure), or if it has become starving (95%) since it went to bed; one
+  already starving at bedtime sleeps on (woken at once, it dropped off again
+  within seconds, over and over).
+- A sleep script cut short by another script left the creature asleep with
+  no sleep stimuli, Sleepiness never falling, for up to 20 minutes: asleep
+  for about 5 s with neither sleep script (41, 69) running, it wakes.
+
+Same copy, about three game days, before and after: sleeps cut short by
+hunger 20 and 8; going to bed at 60% hunger or more 33 and 10; meals 265
+and 326; sleeps over 4,000 ticks 3 and 0; no deaths. OPENC2E_NO_BEDTIME_MEAL
+turns the first two off for comparison.
+
+## Version 0.33.1
+
+Creatures that drop off where they stand sleep properly, instead of dozing on and on.
+
+### 22 November 2026
+
+#### Version 0.33.1: dropping off asleep is a real sleep
+
+[`fb8699f5`](https://github.com/DotairZee/zeetures/commit/fb8699f54eb92938306b1098a08474044c5d3fc9)
+
+The owner's screencast: creatures asleep through the day, on and on, even
+at 8.5x. A very sleepy body's own reflex (C2's event 69, Sleepiness over
+230) lays it down for about 40 s with only two sleep stimuli (22), so
+Sleepiness hardly fell; it woke still at 200-255 and dropped off again
+within 3 s, for good, starving ones too (an exhausted creature's hunger
+does not keep it awake). sleep.cos now gives norns, grendels and ettins an
+event 69 that sleeps as event 41 does: a stimulus every 27 ticks until
+Sleepiness is below 10, or about five minutes; the mind still wakes it.
+
+A copy of the owner's world, flat out for about three game days, 15-16
+creatures sleeping: 894 sleeps, 674 of them ended at the 40 s mark and 737
+still very sleepy, became 357, none and 24; time asleep 51% to 28%;
+dropping off while starving 93 to 22; no deaths either way. Existing
+worlds get it at their next load.
 
 #### AddressSanitizer off unless asked for (OPENC2E_ASAN=ON)
 
@@ -1063,7 +14707,7 @@ in the life log.
 
 ## Version 0.21.2
 
-A creature that starves is recorded as starved, not as "organ failure", even when it fainted before its hunger had risen.
+A creature that starves is recorded as starved, not as "organ failure," even when it fainted before its hunger had risen.
 
 ### 21 November 2026
 

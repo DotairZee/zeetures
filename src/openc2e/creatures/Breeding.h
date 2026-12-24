@@ -19,6 +19,8 @@
 
 #pragma once
 
+#include <filesystem>
+
 #include <memory>
 #include <string>
 
@@ -67,6 +69,22 @@ std::string genomeNameFromInt(int value);
 // only. OPENC2E_TEST_CONCEIVE=1 skips the fertility checks. Returns whether
 // she conceived.
 bool tryConceive(CreatureAgent* a, CreatureAgent* b);
+// a file or folder to the system's Trash (Recycle Bin), recoverable
+bool moveToTrash(const std::filesystem::path& file);
+// a C1 grendel's lone egg (Kinds.h): she conceives on her own, her genome
+// crossed with itself (the usual mutations); false if she is pregnant
+// already (grendels come first at the population limit: EGGL)
+bool layLoneEgg(CreatureAgent* mum);
+
+// eggs in water (owner, 2026-12-13; on by default since 2026-12-18: "make
+// it so eggs can hatch in water"): a norn egg lying in water grows and
+// hatches where it lies, unless this world's Preferences > World > "Eggs
+// grow and hatch in water" is unticked (kept with the world as
+// "eggs-in-water", "0" when unticked; a world without it has it on). Then
+// it waits for dry land before it grows, as in Creatures 2. The egg's script
+// asks RTYP, and a norn egg (2 5 2) is told it is on dry ground.
+bool eggsInWater();
+void setEggsInWater(bool on);
 
 // Insemination (Breeder's Kit, owner 2026-11-20): she conceives from a
 // donor's genes, any creature of her kind, male or female, living, departed
@@ -117,8 +135,17 @@ bool closeKin(const std::string& monikerA, const std::string& monikerB);
 // sex in sight (so they arouse no mating chemistry).
 bool kinBarred(CreatureAgent* a, CreatureAgent* b);
 
+// A norn of one of Creatures 1's breeds (owner, 2026-12-09: only they open
+// the way down to Old Albia, "or a norn descended from one"): its genes
+// draw a part of it from one of the C1 norn slots (a to g: Brown Mouse,
+// White Haired Pixie, Horse, Santa, Purple Mountain, Forest, Ron; Santa
+// too, the owner said), or the family records name such a
+// norn among its ancestors (up to 12 generations; a departed ancestor
+// judged by its kept genes, else the breed it hatched as).
+bool c1NornLine(CreatureAgent* c);
+
 // Whether the owner's settings let it breed: its own Breeder's Kit setting
-// if it has one, else the world's (the Hatchery's "All creatures fertile").
+// if it has one, else the world's for its kind (Preferences > World).
 bool fertileBySetting(const class oldCreature* c);
 
 // A life stage's share of full fertility (0 baby ... 6 senile).

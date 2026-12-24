@@ -29,6 +29,11 @@ class Reader;
 struct VoiceEntry {
 	std::string name;
 	unsigned int delay_ticks;
+	// the syllable as a speech bubble spells it; empty for the games' own
+	// voices, whose bubbles use the first three letters of the name
+	// (CreatureSpeech.cpp nativeWord). Zeetures's own ettin tongue spells all
+	// four ("klok", "oktk"; KindSounds.cpp)
+	std::string shown;
 };
 
 class VoiceData {
@@ -36,6 +41,10 @@ class VoiceData {
 	VoiceData();
 	VoiceData(Reader& in);
 	VoiceData(std::string tagname);
+	// a voice from a table in code: 32 entries (0-3 between words, 4-10 word
+	// starts, 11-17 word ends, 18-31 the middle of a word) and a 3 x 27 lookup
+	// table, as a .vce file holds them (Zeetures's ettin tongue)
+	VoiceData(std::vector<VoiceEntry> entries, std::vector<uint32_t> lookup);
 	operator bool() const;
 
 	std::vector<VoiceEntry> GetSyllablesFor(std::string speech);

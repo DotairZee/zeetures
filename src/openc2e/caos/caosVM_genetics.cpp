@@ -19,6 +19,9 @@
 
 #include "Engine.h"
 #include "World.h"
+#include "creatures/Experiments.h"
+#include "creatures/Flight.h"
+#include "creatures/Kinds.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
 #include "creatures/Breeding.h"
@@ -223,8 +226,23 @@ void c_NEW_GENE(caosVM* vm) {
 				*name = "gren";
 	}
 	// the Breed Builder's test creatures pass on no genes (TestCreatures.h)
-	if (TestCreatures::is(mumName) || TestCreatures::is(dadName))
-		throw Exception("NEW: GENE: a test creature's genes are not passed on");
+	// The machines never take them in (Vehicle::addCarried); should a script
+	// ask all the same, an ordinary genome of their kind, as stopping it
+	// midway would leave its machine shut
+	for (auto* name : {&mumName, &dadName})
+		if (TestCreatures::is(*name)) {
+			const int genus = world.history->getMoniker(*name).genus;
+			fmt::print("* NEW: GENE: {} is a test creature, an ordinary genome instead\n", *name);
+			*name = genus == 2 ? "gren" : genus == 3 ? "ettn" : "norn";
+		}
+	// the same for the C1 grendels' genome (Kinds.h), made when their
+	// pictures are installed
+	if ((mumName == Kinds::C1_GENOME || dadName == Kinds::C1_GENOME) && !genomeByName(Kinds::C1_GENOME)) {
+		fmt::print("* NEW: GENE: no C1 grendels here, a standard grendel instead\n");
+		for (auto* name : {&mumName, &dadName})
+			if (*name == Kinds::C1_GENOME)
+				*name = "gren";
+	}
 	std::shared_ptr<genomeFile> m = genomeByName(mumName), d = genomeByName(dadName);
 	if (!m)
 		throw Exception("NEW: GENE: failed to find genome '" + mumName + "'");
@@ -234,12 +252,28 @@ void c_NEW_GENE(caosVM* vm) {
 
 	CrossReport rep;
 	std::shared_ptr<genomeFile> child = crossGenomes(*m, *d, mumName, dadName, &rep);
+	// (one creature's genome copied by the Metamorph Device, 3 10 13: the same
+	// creature again)
+	const bool remade = mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13;
+	// flight (Flight.h): the copies it gets, and the look that goes with them
+	const Flight::Gene flight = Flight::conceive(*child, mumName, dadName, remade);
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		throw Exception("NEW: GENE: couldn't store the new genome");
 	fmt::print("* NEW: GENE {} and {}: genome {} ({} genes, {} mutations)\n", mumName, dadName, name, rep.genes, rep.mutations);
-	if (mumName != dadName && world.history->hasMoniker(mumName) && world.history->hasMoniker(dadName))
-		world.history->splicedGenomes.insert(name);
+	if (mumName != dadName && world.history->hasMoniker(mumName) && world.history->hasMoniker(dadName)) {
+		world.history->splicedGenomes[name] = {mumName, dadName};
+		// (the gene splicer's console: counted toward the Cryolab)
+		Experiments::spliced(vm->owner.get(), mumName, dadName);
+	}
+	// one creature's genome copied by the Metamorph Device (3 10 13): its
+	// creature will be the first one changed
+	if (remade)
+		world.history->metamorphGenomes[name] = mumName;
+	// what a parent's lightning passes down (the Cryolab's "Pass down to its
+	// young"): a splice's, or one the Metamorph remakes
+	Experiments::conceived(name, world.history->hasMoniker(mumName) ? mumName : "", world.history->hasMoniker(dadName) ? dadName : "");
+	Flight::conceived(name, flight);
 	destination->setInt(genomeNameToInt(name));
 }
 

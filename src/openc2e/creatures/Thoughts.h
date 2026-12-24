@@ -18,10 +18,23 @@ namespace Thoughts {
 // symbol's name, "cat:N" (a thing of category N) or "who:MONIKER"; a
 // thought with the same key as the one it had lately is not shown again
 void think(Agent* creature, const std::vector<std::string>& items, const std::string& key);
+// a picture of a dream (Dreams.h), over a sleeper: as a thought (and "hand"
+// for the hand), drawn paler and drifting, or dark and shaking for a
+// nightmare
+void dream(Agent* creature, const std::vector<std::string>& items, bool nightmare, const std::string& key);
+// it woke: a dream still showing goes
+void woke(Agent* creature);
 // draw the bubbles of the moment over the world (after the agents)
 // (skip: a creature whose thoughts are not drawn, the one whose eyes the
 // Creature's View looks through)
 void draw(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip = nullptr);
+// a photo's (Owner's Kit, owner 2026-12-01): the thoughts of the moment,
+// whatever View > Thought Bubbles says; only's (or every creature's, when
+// only is null), each to the side of its creature toward the photo's middle
+void drawInPhoto(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* only);
+// the size of the thought bubble a photo would show over c now (it goes to
+// c's right, its foot at c's top); false: none
+bool photoBubbleSize(Agent* c, int& w, int& h);
 
 enum Mode { OFF = 0,
 	SELECTED = 1,

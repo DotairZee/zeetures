@@ -141,10 +141,19 @@ int CompoundAgent::handleClick(float clickx, float clicky) {
 
 	// TODO: this whole thing needs more thought/work
 
-	unsigned int i = 0;
+	// KNOB's functions 0-2 are a creature's activate 1, activate 2 and
+	// deactivate, 3-5 the hand's. C2 lets the hand use either, but its own
+	// come first: the Cage Swing's creature knob is the whole cage, and its
+	// hand knobs, the panel's start and stop buttons, lie inside it, so every
+	// click started the swing and none could stop it (a playtester's video,
+	// 0.77.1: "stop it, stop"). An object with no hand knob under the
+	// pointer still answers to its creature ones, as before.
+	static const unsigned int c2order[6] = {3, 4, 5, 0, 1, 2};
+	unsigned int n = 0;
 	if (engine.version == 1)
-		i = 3; // skip C1 creature-only points
-	for (; i < 6; i++) {
+		n = 3; // skip C1 creature-only points
+	for (; n < 6; n++) {
+		const unsigned int i = engine.version == 2 ? c2order[n] : n;
 		if (hotspotfunctions[i].hotspot < 0)
 			continue;
 		if (hotspotfunctions[i].hotspot >= 6)

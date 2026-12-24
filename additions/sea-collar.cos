@@ -13,3 +13,13 @@
 * piece's plane.
 enum 2 3 262 kill targ next
 inst new: simp zscl 1 0 8999 0 setv cls2 2 3 262 setv attr 0 mvto 1145 995 slow
+
+* The rock and stone lip over the tube's east end, in front of creatures
+* (owner, 2026-12-06, a marked screenshot: a creature in the tube's end
+* showed its head over the rock above it). The game's front piece over the
+* tube's east half drew the lip; bridges.cos takes that piece away for the
+* sand ramp. ztlp (2 3 264, made in the engine from the player's own
+* background) is the lip only, x 1150-1204, from y 956 to its lower edge,
+* at the front piece's plane.
+enum 2 3 264 kill targ next
+inst new: simp ztlp 1 0 8999 0 setv cls2 2 3 264 setv attr 0 mvto 1150 956 slow

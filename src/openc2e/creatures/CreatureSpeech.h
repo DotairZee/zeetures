@@ -21,8 +21,12 @@
 #pragma once
 
 #include "AgentRef.h"
+#include "WordCurve.h"
 
 #include <deque>
+#include <filesystem>
+#include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -33,21 +37,45 @@ class oldCreature;
 // list (engine.wordlist, from the player's copy, in their language); each
 // creature keeps how familiar each word is (oldCreature::vocab, 0-255) and
 // knows it from WORD_KNOWN. Hearing a word makes it more familiar, by an
-// amount for the source, scaled by life stage (children learn fastest).
+// amount for the source, scaled by life stage, up to the learning curve's
+// share for a hearing (WordCurve.h).
 // A word not known is shown in the creature's own tongue (Nornish, or
 // grendel and ettin dialects): the syllables its voice speaks for the word,
 // as the game's voice files name them (the voice turns each three-letter
 // group of the word into a recorded syllable, so a word always sounds the
 // same). The voice speaks every word that way, learned or not; learning
 // changes what the bubble shows.
-const int WORD_KNOWN = 128;
 const int HEAR_MACHINE = 64; // a learning machine's word, looked at or close by (one press, two hearings, teaches it)
 const int HEAR_MACHINE_FAR = 32; // a learning machine's word, heard from further off
 const int HEAR_HAND = 48; // a word the hand typed
 const int HEAR_CREATURE = 24; // a word another creature said
 
+// The learning curve: WordCurve.h
+
 bool knowsWord(oldCreature* c, int word);
+// whether it says a word as the word, rather than trying it out: about when
+// it knows it, a little later for the shy and sooner for the bold
+// (Temperament.h, SAY_READINESS; understanding is not changed)
+bool canSay(oldCreature* c, int word);
+// how far it has learned a word for the hand (C2's "hand" or a name of its
+// own for it), 0-1; a baby that gets half way imprints on the hand
+// (oldCreature::imprintedOnHand)
+float handWordLearned(oldCreature* c);
+// it can say a verb, and so "me" (known from birth, said only then)
+bool saysVerbs(oldCreature* c);
 void hearWord(oldCreature* c, int word, int amount);
+// and under the experimental language system (Language.h): who said it,
+// about what, and to whom, which change what it teaches
+namespace Language {
+struct Hearing;
+}
+void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h);
+// what the hand is showing: what it holds, or the thing it points at (a
+// thing a creature holds counts)
+Agent* handShows();
+// what the hand is showing this creature: as handShows, but what it holds
+// itself when the hand is at its face, on the thing or on its body
+Agent* handShowsTo(Agent* listener);
 void learnAllWords(oldCreature* c); // Stone of Knowledge (SYS: CMND 32777), VOCB
 int wordsKnown(oldCreature* c);
 
@@ -63,7 +91,7 @@ void hearOwnName(oldCreature* c, const std::string& word, int category, int amou
 // hear each word of the game's word list in the text (the hand's typing),
 // or the given words (another creature's speech).
 void hearSpeech(Agent* speaker, const std::string& text, int amount);
-void hearWords(Agent* speaker, const std::vector<int>& words, int amount);
+void hearWords(Agent* speaker, const std::vector<int>& words, int amount, const std::string& text = "");
 
 // The syllables a creature's voice speaks for a word, as shown in a bubble
 // ("doh-rah-doh"); empty if it has no voice.
@@ -78,6 +106,8 @@ void hearMachineWord(Agent* machine, int word, bool aloud);
 //   "need:D:L"   wants drive D relieved (C2 drive number), at level L 0-255
 //   "ow"         hurt just now
 //   "yum"        a good meal
+//   "eased:D:W"  drive D eased, as the hand advised, by word W's thing or
+//                action: glad ("yes rest!"; a child, "yes!")
 //   "grr"        angry
 //   "love"       a kiss that pleased
 //   "greet:G"    a creature of genus G (1 norn, 2 grendel, 3 ettin) came into view
@@ -90,8 +120,17 @@ struct Utterance {
 	std::string spoken; // what the voice speaks (the words themselves)
 	std::vector<int> learned; // the learned words in it, for listeners
 	std::vector<std::pair<std::string, int>> own; // and the creature's own names for things (ownNames)
+	std::vector<std::pair<std::string, unsigned int>> items; // and its names for particular things (itemNames), with their type
 };
 Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c);
+// Asked how strongly it feels a need ("sleepy?"), at a drive level of 0-255:
+// -1 "no", 0 "yes", 1-5 very, really, seriously, intensely, extremely. Asked,
+// it grades the whole of the feeling; a need it speaks of by itself is
+// strong already, so there the words start at 200 (phraseFor "need").
+int feelingAnswer(int level);
+// The need the hand asks about: a feeling's word among those understood
+// (word list numbers) in a line with a question mark; -1 none.
+int feelingAsked(const std::string& typed, const std::vector<int>& words);
 // One word of the game's word list (C2's SAY#): shown as the creature knows
 // it (or in its own tongue), and heard by those in earshot.
 Utterance wordUtterance(Agent* creature, oldCreature* c, int word);
@@ -109,7 +148,53 @@ void setSpeechBubblesShown(bool shown);
 // The player's settings file (settings.txt in the user data folder, "key
 // value" lines), for any setting.
 std::string readPlayerSetting(const std::string& key);
+// Babies say their first words (owner, 2026-11-26): a baby that knows the
+// word for what it wants to say says that one word, instead of only crying
+// and babbling. Off unless the player ticks it (Preferences > Creatures);
+// independent of the experimental language system. OPENC2E_BABY_WORDS=0/1
+// (developer aid) whatever the setting.
+bool babyWords();
+void setBabyWords(bool on);
+// Words come out a little wrong while being learned (owner, 2026-11-26,
+// after a player's memory of C1): heard a few times, a word is the start of
+// it run into its own tongue ("han-nah-do"); nearly learned, the word a
+// little off ("hanb"; R as W and S as Th, as C1's young said them); learned,
+// right. On unless unticked (owner, 2026-11-26); independent of the experimental language
+// system. OPENC2E_WORD_ATTEMPTS=0/1 (developer aid).
+bool wordAttempts();
+void setWordAttempts(bool on);
+// how a creature says word w that it does not know yet (its own tongue, or
+// a try at it, by how well it knows it)
+std::string attemptWord(Agent* creature, oldCreature* c, int w);
 void writePlayerSetting(const std::string& key, const std::string& value);
+// Preferences live with each world (CreatureSpeech.cpp, readSetting):
+// prepareWorldSettings when a world is opened (one from before they did
+// takes a copy of the shared ones), startWorldSettings for a new world (all
+// defaults)
+void prepareWorldSettings(const std::filesystem::path& worldDir);
+void startWorldSettings(const std::filesystem::path& worldDir);
+// a new world's preferences from a file (a world's settings.txt, the
+// new-world ones, or one saved with savePreferencesFile); an empty path: the
+// defaults. Either way, keys the file brings none of are the latest keys
+// set in any world (each world keeps its own keys).
+void startWorldSettingsFrom(const std::filesystem::path& worldDir, const std::filesystem::path& from);
+std::filesystem::path newWorldSettingsFile();
+// Preferences > Save to a file / Load from a file: the open world's
+// preferences, keys included, written to a text file anywhere; whether a
+// file is one; and one taken by the open world when it opens again (the
+// caller saves the world and opens it again)
+bool savePreferencesFile(const std::filesystem::path& file, std::string& error);
+bool isPreferencesFile(const std::filesystem::path& file);
+bool loadPreferencesFileAtNextOpen(const std::filesystem::path& file, std::string& error);
+// Preferences > Use for new worlds: the open world's preferences, keys
+// included, kept as where new worlds start (startWorldSettings); whether
+// some are kept; and back to the defaults
+bool keepSettingsForNewWorlds();
+bool newWorldSettingsKept();
+void forgetSettingsForNewWorlds();
+// Preferences > Copy these preferences to...: the open world's preferences,
+// keys included, replace another world's (false if they could not be written)
+bool copySettingsToWorld(const std::filesystem::path& worldDir);
 
 // Autosave: minutes between automatic saves of the open world (0: only on
 // quit and when switching worlds). 5 unless the player chose otherwise
@@ -123,8 +208,8 @@ void setAutosaveMinutes(int minutes);
 int populationLimit();
 void setPopulationLimit(int norns);
 
-// Speech History (the toolbar's list): the last things creatures and the
-// hand said, newest first.
+// Speech History (the toolbar's list): the last things the hand said,
+// newest first, each once (the newest is what Ctrl+S says again).
 struct SpokenLine {
 	AgentRef speaker; // a creature, or the hand
 	std::string text; // as shown
@@ -141,6 +226,24 @@ void handSaysAgain();
 // to the hand (or to a thing it names that they know the word for), weigh a
 // verb they know (HomeostatMind, Params::obey), and the nearest say it back.
 void answerHand(const std::string& text);
+// The hand's line read as words (`spaced`: spacedText's form, lower case
+// and padded): its words, whether it answers what a creature has just said
+// (it starts with "then", after any creature's name: "then eat food" after
+// "hungry"), and the one strange word it may be teaching as a name (no word
+// of the list, no creature's name in `names`, no everyday filler such as
+// "then" and "so"; empty if none, or more than one).
+struct HandLine {
+	std::vector<std::string> tokens;
+	bool answer = false;
+	std::string naming;
+};
+HandLine readHandLine(const std::string& spaced, const std::function<bool(const std::string&)>& listed, const std::set<std::string>& names);
+// A line from the hand starting with "then" answers the need a creature
+// spoke of (a need remark, SAYN, or its answer to "why") if it spoke of it
+// this recently, in world ticks (about 15 s).
+const unsigned int ANSWER_TICKS = 150;
+// developer aid: OPENC2E_TEST_THEN (CreatureSpeech.cpp), called each tick
+void testThenAnswers();
 // what a creature says back, when it is due (called each mind tick)
 void tickReply(Agent* creature, oldCreature* c);
 

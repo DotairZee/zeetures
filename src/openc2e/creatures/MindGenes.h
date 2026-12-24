@@ -23,6 +23,9 @@
  *    food     hunger and thirst
  *    water    suffocation
  *    company  loneliness, crowding and anger
+ *    swimming staying up, paddling and finding the way out of deep water
+ *             (Swimming.cpp; owner, 2026-12-14: swimming is learned by
+ *             experience, at a pace set by genes, age and watching others)
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,7 +44,10 @@
 #include <array>
 #include <string>
 
-enum MindGene { MG_LEARNING, MG_DECISIVENESS, MG_PATIENCE, MG_WANDERLUST, MG_DANGER, MG_FOOD, MG_WATER, MG_COMPANY, NUM_MIND_GENES };
+enum MindGene { MG_LEARNING, MG_DECISIVENESS, MG_PATIENCE, MG_WANDERLUST, MG_DANGER, MG_FOOD, MG_WATER, MG_COMPANY, MG_SWIMMING, NUM_MIND_GENES };
+// the genes files and saves held before swimming was learned (the eight
+// before MG_SWIMMING); a line of them draws the rest at random
+constexpr int OLD_MIND_GENES = 8;
 
 struct MindGenes {
 	std::array<float, NUM_MIND_GENES> z{};
@@ -49,7 +55,9 @@ struct MindGenes {
 
 namespace MindGeneSet {
 
-const char* name(int g); // "learning"
+const char* name(int g); // "learning" (internal key, as in genes.csv)
+const char* label(int g); // "Learning", "What hurts" (what the kit shows)
+const char* about(int g); // the needs behind a readiness (null for the four settings)
 const char* lowWord(int g); // "slow to learn"
 const char* highWord(int g); // "quick to learn"
 

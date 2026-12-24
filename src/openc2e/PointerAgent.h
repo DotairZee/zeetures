@@ -28,6 +28,24 @@ class DullPart;
 
 void shoveCreature(class Agent* a, int dir);
 
+#include <functional>
+
+class Agent;
+// C2: something the hand lets go of settled where it fits (on the floor
+// below it, or the nearest place it fits; PointerAgent.cpp)
+void SettleWhereLetGo(Agent* held);
+// how far into the floor an object is meant to stand (Baby's Milk: 3 px)
+float SinksInto(const Agent* a);
+
+// C1/C2, Preferences > Creatures (a playtester, 2026-12-10): the hand
+// tickles or slaps only the creature already selected; a click on another
+// selects it and nothing more ("when switching between norns by clicking
+// on them I don't want to accidentally praise or punish what they're
+// doing"). On unless unticked (the owner, 2026-12-10); unticked, as in
+// Creatures 2.
+bool HandTouchesSelectedOnly();
+void SetHandTouchesSelectedOnly(bool on);
+
 class PointerAgent : public SimpleAgent {
   private:
 	DullPart* overlay;
@@ -40,6 +58,10 @@ class PointerAgent : public SimpleAgent {
 	bool overlayMirrored = false;
 
   public:
+	// a kit choosing an object in the world (the Ecology Kit's Analyse page):
+	// set, the next left click picks what is under the pointer instead of
+	// acting on it (a right click gives nullptr: chose nothing)
+	static std::function<void(Agent*)> pickNext;
 	void playShove(int dir); // dir 1 east, -1 west
 	DullPart* overlayPart() const { return overlay; } // the angel, devil or push arrows shown with the hand, or null
 
@@ -53,6 +75,7 @@ class PointerAgent : public SimpleAgent {
 
 	void carry(AgentRef);
 	void drop(AgentRef);
+	void adjustCarried(float xoffset, float yoffset);
 
   public:
 	std::string name;

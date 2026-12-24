@@ -38,7 +38,10 @@ enum 2 9 211 kill targ next
 inst new: simp zvps 1 0 2 0 setv cls2 2 3 250 setv attr 0 mvto 8272 1700 slow
 inst new: simp zvpc 1 0 3 0 setv cls2 2 3 251 setv attr 0 mvto 8215 2010 slow
 inst new: simp zvpr 1 0 4 0 setv cls2 2 3 252 setv attr 0 mvto 8205 2188 slow
-inst new: simp zvdr 5 0 6 0 setv cls2 2 9 211 setv attr 4 setv ov00 0 pose 4 mvto 8055 2028 slow
+* (bhvr 1 3: a click of the hand presses it, as the southwest door's own
+* BHVR has it; creatures push and pull it. Without one the hand could not
+* work it; owner, 2026-12-17)
+inst new: simp zvdr 5 0 6 0 setv cls2 2 9 211 setv attr 4 bhvr 1 3 setv ov00 0 pose 4 mvto 8055 2028 slow
 setv door 0 167 213 255
 
 * the door: frame 0 shut (seen edge-on), 4 open; as the southwest door's own

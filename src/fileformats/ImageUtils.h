@@ -16,6 +16,10 @@ Image Tint(const Image& image, uint8_t r, uint8_t g, uint8_t b, uint8_t rotation
 // every other pixel made transparent, in a checkerboard: the see-through
 // look of the C2 era, which had no alpha blending (the invisible hand)
 Image Stipple(const Image& image);
+// the image turned a quarter clockwise `quarters` times (1 a quarter
+// clockwise, 2 a half, 3 a quarter anticlockwise): every pixel moved
+// whole, nothing resampled, so nothing is lost
+Image QuarterTurn(const Image& image, int quarters);
 // the image scaled by k (each side rounded to whole pixels): area sampled,
 // with on/off transparency kept (a pixel is opaque where at least half of
 // what it covers was); 16-bit and RGBA sprites are averaged, others nearest
@@ -24,10 +28,51 @@ Image Scale(const Image& image, float k);
 // pixel (cx, cy), in a square whose middle pixel that is (its side is
 // 2 * radius + 1, radius returned): area sampled, as Scale
 Image Turn(const Image& image, int cx, int cy, float angle, int& radius);
+// the same turn for pixel art, nothing blended: the picture is enlarged
+// eight times by Scale2x (each pixel split in four, corners taking a
+// neighbour's colour where two edges meet, so diagonal lines stay
+// smooth), turned, and each new pixel takes the colour at its middle (the
+// RotSprite method). A pixel (x, y) moves to (radius + c(x-cx) - s(y-cy),
+// radius + s(x-cx) + c(y-cy)), c and s the angle's cosine and sine.
+Image PixelTurn(const Image& image, int cx, int cy, float angle, int& radius);
 // Colours muted toward grey and lightened a little (C2: a senile creature's
 // sprites, owner 2026-11-13): grey is the share of the way to each pixel's
 // own grey, lift how far toward white. Transparent pixels stay so.
 Image Mute(const Image& image, float grey, float lift);
+// each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
+// light or dark as it was (a tinge); see-through stays so
+Image Tinge(const Image& image, int r, int g, int b, float amount);
+// a creature's pigment genes (Pigment.h): each channel shifted by r, g, b in
+// the middle tones and less toward black and white, then the colours turned
+// into one another (red to green to blue to red) and red and blue swapped,
+// each 0 (none) to 128 (all the way). See-through stays so
+Image Pigment(const Image& image, int r, int g, int b, int turn, int swap);
+void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int turn, int swap);
+// the speckled morph's jaguar print over the opaque parts (Heredity.h): dark
+// rings round rust-brown middles, opacity 0-1, the same for the same seed
+Image Rosettes(const Image& image, float opacity, uint32_t seed);
+// the monochrome morph's coat (Heredity.h, Morphs::Mono): every opaque
+// pixel the tone r, g, b at its own lightness against `mean` (the part's
+// middle lightness, from AddMidLuminance over all its frames; 0: this
+// picture's), times value, the lower rows up to 1 + belly lighter; near-black
+// pixels, and with keepEyes irises and the whites by them, kept; with
+// keepSkin pink bare skin mostly kept
+Image Monochrome(const Image& image, int r, int g, int b, float value, float belly, bool keepSkin, bool keepEyes, float mean);
+// the lightness of its mid-toned opaque pixels (50-230), added to sum, with
+// their count in n
+void AddMidLuminance(const Image& image, double& sum, double& n);
+// Lichtenberg figures (branching lightning lines) over its opaque pixels:
+// a core and an edge of the given colours (the glowing look); the same seed,
+// the same figures
+Image Lichtenberg(const Image& image, uint32_t seed, int coreR, int coreG, int coreB, int edgeR, int edgeG, int edgeB);
+// the mean colour of its opaque pixels (added to the sums r, g, b, with
+// their count in n), and each opaque pixel's channels multiplied by kr, kg,
+// kb (a picture recoloured to another's mean colour, shading kept)
+void AddColours(const Image& image, double& r, double& g, double& b, double& n);
+Image ScaleChannels(const Image& image, float kr, float kg, float kb);
+// the same, for one colour (0-255 each, not clamped)
+void MuteColour(float& r, float& g, float& b, float grey, float lift);
+void TingeColour(float& r, float& g, float& b, int tr, int tg, int tb, float amount);
 
 Color GetPixelColor(const Image& image, unsigned int x, unsigned int y);
 

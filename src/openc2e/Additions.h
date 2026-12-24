@@ -53,4 +53,8 @@ std::vector<Script> scripts();
 // Injector's built-in list): write the built-in copy to the player's folder
 void ensureUserCopy(const std::string& name);
 
+// the built-in file's text, whatever the player's own copy says (empty if
+// there is none, or built-in additions don't apply)
+std::string builtinText(const std::string& name);
+
 } // namespace Additions

@@ -18,9 +18,12 @@ the scaffold's), reworked. Three pictures:
 - ztwb, behind creatures: the reworked scene where it differs from the
   background (the old tube painted out, the new one, the lab's west end,
   the stalactites, the rock), transparent elsewhere.
-- ztwf, in front of creatures: the tube's glass on a checkerboard (a
-  creature in it shows through, as if behind glass), its rings, the turned
-  dock collar, and what the owner marked as standing in front of the tube.
+- ztwf, in front of creatures: the tube's glass (its rims on a
+  checkerboard, its inside only where the dither shows glass, not the cave
+  and trees behind it: a creature in it shows through, as if behind glass,
+  and in front of the backdrop), its rings, the turned dock collar, and
+  what the owner marked as standing in front of the tube (less
+  FRONT_BEHIND, which is backdrop seen through the glass).
 - ztwr, in front of creatures: the rock face over the tube's east end.
 - ztwg, in front of creatures: the gene lab's top beam (genc.s16 frame 0,
   at 5995,1478) without its west end (the old rock edge and arched bracket,
@@ -52,6 +55,18 @@ DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tube_walk_data'
 # lift's cabin, lamps, plants and the walkway's railings, are left out: they
 # draw themselves); 1-bit, its top left here
 FRONT_AT = (4780, 1460)
+
+# parts of the owner's front marking that are backdrop after all (owner,
+# 2026-12-02, circled on a picture of a creature in the tube): the dark
+# wedge over the hut roof's ridge where the tube meets the hut, and the pale
+# stick by the top of the scaffold crane; world polygons. Taken out of the
+# marking, so they are seen through the tube's glass like the rest of the
+# cave behind it (muted, dithered, behind creatures: owner, "as muted as
+# the rest of the objects that are in the backdrop")
+FRONT_BEHIND = [
+    [(5520, 1676), (5608, 1676), (5608, 1720), (5595, 1720), (5573, 1708), (5556, 1699),
+     (5548, 1694), (5541, 1691), (5535, 1688), (5524, 1682), (5520, 1682)],
+    [(5822, 1711), (5843, 1711), (5843, 1740), (5822, 1740)]]
 
 # the old tube
 TX, TY = 4735, 1410                         # its front piece (swmp frame 0)
@@ -460,6 +475,11 @@ def make(c2):
     ys, xs = np.nonzero(deck_rm.any(1))[0], np.nonzero(deck_rm.any(0))[0]
     deck_box = (ys.min() - 6, ys.max() + 7, xs.min() - 6, xs.max() + 7)
     front = load_front() & ~deck_rm
+    bm = Image.new('L', (W, H), 0)
+    for p in FRONT_BEHIND:
+        ImageDraw.Draw(bm).polygon([(x - OX, y - OY) for x, y in p], fill=255)
+    moved = front & (np.asarray(bm) > 0)
+    front &= ~moved
     o = base.copy()
     lib.stalactites(o, bg, STALACTITES, OX, OY)
     before = o.copy()                         # what the tube's glass is laid over
@@ -517,7 +537,9 @@ def make(c2):
     cave = relief * 0.62 * np.array([0.86, 1.0, 0.95])
     cg = cave.mean(-1, keepdims=True)
     cave = cg + (cave - cg) * 0.5
-    cm = float(cave[inn].mean()) if inn.any() else 30.0
+    # (the cave's mean over the inside as it was before FRONT_BEHIND joined
+    # it, so the rest of the tube keeps its exact look)
+    cm = float(cave[inn & ~moved].mean()) if (inn & ~moved).any() else 30.0
     cave = (cm + (cave - cm) * 0.7) * 0.88
     hl = np.clip(P - np.percentile(prof[16:132], 35, axis=0), 0, None)
     glass = P * 0.85 + hl * 0.6
@@ -530,6 +552,11 @@ def make(c2):
     new *= (1 + 0.04 * grain)[..., None]
     w = (inn * edge)[..., None]
     o[:] = o * (1 - w) + new * w
+    # which of those pixels show the cave (owner, 2026-12-02: the backdrop
+    # trees seen through the glass were in the front picture, so they covered
+    # creatures walking in the tube): the front picture leaves them out
+    dither = inn & (edge > 0)
+    cave_px = dither & (B < share)
 
     # the dock's collar ring at the tube's angle (owner, 2026-11-19: "the
     # same angle as the other collars"): cut out of the picture by its
@@ -627,7 +654,8 @@ def make(c2):
     for x in range(EXIT_X + 6, EXIT_X + 50):
         f = 1 - (x - EXIT_X - 6) / 44
         o[int(LAB_FLOOR - 124) - OY:LAB_FLOOR - OY, x - OX] *= 1 - 0.45 * f
-    return o, bg, dict(tube=tube_px, rings=rings_mask, collar=collar_mask, front=front, rock=rock)
+    return o, bg, dict(tube=tube_px, rings=rings_mask, collar=collar_mask, front=front, rock=rock,
+                       dither=dither, cave=cave_px)
 
 
 def layer(img8, m):
@@ -655,10 +683,28 @@ if __name__ == '__main__':
     # couple of px wider
     changed = np.abs(o8.astype(int) - bg.astype(np.uint8)).max(-1) > 0
     changed = np.asarray(Image.fromarray((changed * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
-    # in front of creatures: the glass on a checkerboard (world x + y even)
+    # in front of creatures: the glass's rims on a checkerboard (world x + y
+    # even); inside it, only the dither's glass pixels, never the ones that
+    # show the cave behind the tube (its rock and the backdrop trees stay
+    # behind creatures, in ztwb: owner, 2026-12-02); the empty tube looks
+    # the same, as ztwb has the same pixels under
     yy, xx = np.mgrid[0:H, 0:W]
     checker = ((xx + OX + yy + OY) % 2) == 0
-    tube_front = (m['tube'] & checker) | m['rings'] | m['collar'] | m['front']
+    glass_px = m['tube'] & ((checker & ~m['dither']) | (m['dither'] & ~m['cave']))
+    # the big hut on the walkway, in the owner's front marking: behind
+    # creatures (owner, 2026-12-03), its pixels in ztwb, no glass over it
+    hx0, hy0, hx1, hy1 = 5330 - OX, 1655 - OY, 5625 - OX, 1875 - OY
+    hut = np.zeros_like(m['front'], dtype=bool)
+    hut[max(0, hy0):hy1, max(0, hx0):hx1] = True
+    hut &= m['front'].astype(bool)
+    # ... but its roof above the owner's line, (5416, 1693) to (5627, 1730),
+    # is in front of creatures again (in ztwf too, ztwb the same under it):
+    # one walking through the tube over the hut is behind the roof's top,
+    # one on the walkway under the tube in front of the walls and eaves
+    # (owner, 2026-12-11, a marked screenshot)
+    roof = hut & ((yy + OY + 0.5) < 1693 + (xx + OX + 0.5 - 5416) * (1730 - 1693) / (5627 - 5416))
+    tube_front = ((glass_px | m['rings'] | m['collar'] | m['front']) & ~hut) | roof
+    changed = changed | hut
     for name, mm in (('ztwb', changed), ('ztwf', tube_front), ('ztwr', m['rock'] > 0.5)):
         im, at = layer(o8, mm)
         save(im, os.path.join(out, name + '.png'))

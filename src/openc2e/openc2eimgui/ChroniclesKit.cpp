@@ -15,6 +15,7 @@
 #include "historyManager.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/format.h>
 #include <functional>
 #include <imgui.h>
@@ -36,6 +37,18 @@ std::string nameOf(const std::string& mon) {
 	if (!m.name.empty())
 		return m.name;
 	return fmt::format("{} {}", m.genus == 2 ? "grendel" : m.genus == 3 ? "ettin" : "norn", mon);
+}
+
+// a poison by its chemical's number, as the game names it ("cyanide")
+std::string poisonName(const std::string& number) {
+	int ch = atoi(number.c_str());
+	const auto& names = KitChemicalNames();
+	std::string n = ch > 0 && (size_t)ch < names.size() ? names[ch] : std::string();
+	if (n.empty())
+		return "poison";
+	for (char& k : n)
+		k = (char)std::tolower((unsigned char)k);
+	return n.rfind("unknown", 0) == 0 ? "an " + n : n; // ("an unknown toxin")
 }
 
 std::string sentence(const monikerData& self, const storyEntry& e) {
@@ -63,14 +76,14 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 			return fmt::format("Became pregnant by {}.", other);
 		case storyEntry::fathered:
 			if (e.detail == "donor")
-				return fmt::format("Gave its genes for {}'s egg (insemination).", other);
+				return fmt::format("Gave their genes for {}'s egg (insemination).", other);
 			return fmt::format("Fathered a baby with {}.", other);
 		case storyEntry::laidEgg:
-			return "Laid her egg.";
+			return "Laid their egg.";
 		case storyEntry::childHatched:
 			return fmt::format("Their child {} hatched.", other);
 		case storyEntry::firstWord:
-			return fmt::format("Learned a first word: \"{}\".", e.detail);
+			return fmt::format("Learned a first word: \"{}.\"", e.detail);
 		case storyEntry::words:
 			return fmt::format("Knew {} words.", e.detail);
 		case storyEntry::allWords:
@@ -86,9 +99,41 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 		case storyEntry::died:
 			return e.detail.empty() ? "Died." : fmt::format("Died of {}.", e.detail);
 		case storyEntry::unconscious:
+			if (e.detail == "lightning")
+				return "Was struck by lightning and knocked out.";
+			if (e.detail == "cryolab-strain")
+				return "Was knocked out by the strain of its changes in the cryo cabinet.";
+			if (e.detail == "cryolab-thaw")
+				return "Fainted from a quick thaw.";
 			return "Fell unconscious (out of energy).";
+		case storyEntry::struck:
+			if (e.detail.empty())
+				return "Was struck by lightning.";
+			if (!e.other.empty())
+				return fmt::format("Was struck by lightning, and {} {}.", e.detail, other);
+			return fmt::format("Was struck by lightning, and {}.", e.detail);
+		case storyEntry::mortalAgain:
+			return fmt::format("Found their match in {}, and was mortal again.", other);
 		case storyEntry::cameRound:
 			return e.detail == "revived" ? "Was brought back to life." : "Came round.";
+		case storyEntry::cryolab:
+			return e.detail + ".";
+		case storyEntry::fellIll:
+			return fmt::format("Fell ill with {}.", e.detail.empty() ? "an illness" : e.detail);
+		case storyEntry::gotWell:
+			return fmt::format("Got over {}.", e.detail.empty() ? "an illness" : e.detail);
+		case storyEntry::starving:
+			return "Began to starve.";
+		case storyEntry::fed:
+			return "Was no longer starving.";
+		case storyEntry::dehydrated:
+			return "Became dehydrated.";
+		case storyEntry::rehydrated:
+			return "Was no longer dehydrated.";
+		case storyEntry::poisoned:
+			return fmt::format("Was poisoned with {}.", poisonName(e.detail));
+		case storyEntry::poisonGone:
+			return fmt::format("Was clear of {}.", poisonName(e.detail));
 	}
 	return "";
 }
@@ -157,6 +202,17 @@ void LifeStoryPage() {
 namespace {
 
 void StatisticsPage() {
+	// the world's running totals (historyManager::Census; hatched from the
+	// life log, as the world's own scripts never count hatchings, and alive
+	// as the creatures living now). On the Ecology Kit's Census until
+	// 2026-12-01 (the owner's kit audit: they are history, not ecology).
+	if (world.history) {
+		auto& c = world.history->censusNow();
+		long hatched = std::count_if(world.history->lifelog.begin(), world.history->lifelog.end(), [](const lifeLogEntry& e) { return e.kind == lifeLogEntry::birth; });
+		KitNote("Since this world began: %ld hatched, %ld egg%s laid, %ld death%s, %ld imported, %ld exported; %d alive now.", hatched, c.eggs,
+			c.eggs == 1 ? "" : "s", c.deaths, c.deaths == 1 ? "" : "s", c.imported, c.exported, (int)KitLivingCreatures().size());
+	}
+	ImGui::Spacing();
 	auto& all = world.history->all();
 	unsigned int now = world.worldtickcount;
 	// counts by kind

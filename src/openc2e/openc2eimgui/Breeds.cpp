@@ -1,6 +1,9 @@
 #include "Additions.h"
 #include "Breeds.h"
 
+#include "creatures/BorgNorns.h"
+#include "creatures/Flight.h"
+
 #include "PathResolver.h"
 #include "common/Ascii.h"
 #include "common/io/SpanReader.h"
@@ -62,6 +65,17 @@ std::string BreedLabel(const BreedInfo& b) {
 	return fmt::format("{} breed {}", BreedSpeciesName(b.species), breedSlotName(b.slot));
 }
 
+std::string BreedNameOfGenome(const genomeFile& g) {
+	for (auto& gp : g.genes)
+		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()); a && a->part == 0) {
+			int species = geneBreedSpecies(a->species), slot = geneBreedSlot(a->species, a->variant);
+			if (const BreedInfo* b = FindBreed(species, slot))
+				return !b->name.empty() ? b->name : BreedLabel(*b);
+			return fmt::format("{} breed {}", BreedSpeciesName(species), breedSlotName(slot));
+		}
+	return {};
+}
+
 std::string BreedNameOfGenome(const std::vector<uint8_t>& bytes) {
 	try {
 		if (bytes.size() < 8 || std::memcmp(bytes.data(), "dna2", 4) != 0)
@@ -69,13 +83,7 @@ std::string BreedNameOfGenome(const std::vector<uint8_t>& bytes) {
 		genomeFile g;
 		SpanReader r(std::span<const uint8_t>(bytes.data(), bytes.size()));
 		r >> g;
-		for (auto& gp : g.genes)
-			if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()); a && a->part == 0) {
-				int species = geneBreedSpecies(a->species), slot = geneBreedSlot(a->species, a->variant);
-				if (const BreedInfo* b = FindBreed(species, slot))
-					return !b->name.empty() ? b->name : BreedLabel(*b);
-				return fmt::format("{} breed {}", BreedSpeciesName(species), breedSlotName(slot));
-			}
+		return BreedNameOfGenome(g);
 	} catch (std::exception&) {
 	}
 	return {};
@@ -133,6 +141,10 @@ static bool s_scanned = false;
 std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 	if (s_scanned && !rescan)
 		return s_breeds;
+	// every install, removal, move and Rescan comes here: pictures and body
+	// data cached by file name or slot are read again (BreedSlots.h)
+	if (s_scanned)
+		breedFilesChanged();
 	s_scanned = true;
 	std::map<std::pair<int, int>, BreedInfo> found;
 	fs::path user;
@@ -250,6 +262,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		if (!b.genome.empty())
 			if (int g = genomeGenus(BreedDataSubdir(getUserDataDir(), "Genetics") / b.genome); g >= 0)
 				b.kind = g;
+		b.disabled = b.imported && b.species == 0 && b.parts.count('a') && b.parts.count('b') && (BorgNorns::namedBorg(b.source) || BorgNorns::namedBorg(b.name)) && !BorgNorns::isPack(0, b.slot);
 		s_breeds.push_back(b);
 	}
 	return s_breeds;
@@ -264,7 +277,7 @@ const BreedInfo* FindBreed(int species, int slot) {
 
 void SaveBreedRegistry() {
 	std::ofstream out(registryPath(), std::ios::binary);
-	out << "# Breeds imported in openc2e (Breeder's Kit): species|slot|name|source|genome|files|the pack's own slot, if moved\n";
+	out << "# Breeds imported in openC2e (Breeder's Kit): species|slot|name|source|genome|files|the pack's own slot, if moved\n";
 	for (auto& b : KnownBreeds()) {
 		if (!b.imported)
 			continue;
@@ -411,6 +424,22 @@ bool MoveBreedToNornSet(const BreedInfo& orig, int slot, std::string& err) {
 	return MoveBreedTo(orig, 0, slot, err);
 }
 
+int MoveNornBreedsHome() {
+	std::vector<BreedInfo> todo;
+	for (auto& b : KnownBreeds())
+		if (b.imported && b.kind == 0 && b.species != 0)
+			todo.push_back(b);
+	int moved = 0;
+	for (auto& b : todo) {
+		std::string err;
+		const int slot = DefaultNornSlotFor(b);
+		const bool ok = slot >= 0 && MoveBreedToNornSet(b, slot, err);
+		moved += ok;
+		fmt::print("* BREEDS: {} ({} {}) moved to norn slot {}: {}\n", b.name, BreedSpeciesName(b.species), breedSlotName(b.slot), slot >= 0 ? breedSlotName(slot) : "-", ok ? "done" : err);
+	}
+	return moved;
+}
+
 bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& err) {
 	namespace fs = std::filesystem;
 	BreedInfo b = orig;
@@ -476,6 +505,7 @@ bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& er
 		}
 	SaveBreedRegistry();
 	KnownBreeds(true);
+	Flight::breedMoved(orig.species, orig.slot, toSpecies, slot); // (its flight setting)
 	return true;
 }
 

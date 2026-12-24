@@ -27,13 +27,29 @@
 	* sanity checks: eg check that sprites have enough frames at load time
 */
 
+#include "Weather.h"
 #include "Profile.h"
 #include "common/devenv.h"
 #include "SkeletalCreature.h"
+#include "creatures/Collective.h"
+#include "creatures/CreatureSpeech.h"
+#include "creatures/BrainOrgan.h"
+#include "creatures/Drying.h"
+#include "creatures/Heredity.h"
+#include "creatures/BorgNorns.h"
+#include "creatures/Starfreckle.h"
+#include "creatures/Achievements.h"
+#include "SkyTint.h"
+#include "creatures/Lightning.h"
+#include "creatures/Assimilation.h"
+#include "creatures/Experiments.h"
+#include "PointerAgent.h"
 
 bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
+bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
 
 #include "BreedSlots.h"
+#include "madeart/MadeArt.h"
 #include "common/Random.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -50,15 +66,19 @@ bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
 #include "caosValue.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
+#include "fileformats/ImageUtils.h"
 #include "common/io/FileReader.h"
 #include "common/io/IOException.h"
 #include "common/throw_ifnot.h"
 #include "imageManager.h"
 
+#include <set>
 #include <tuple>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <cassert>
+#include <cstring>
 #include <stdint.h>
 #include <fmt/core.h>
 #include <map>
@@ -168,7 +188,8 @@ void SkeletalCreature::processGenes() {
 		} else if (creaturePoseGene* x = dynamic_cast<creaturePoseGene*>(gene.get())) {
 			posegenes[x->poseno] = x;
 		} else if (creatureGaitGene* x = dynamic_cast<creatureGaitGene*>(gene.get())) {
-			gaitgenes[x->drive] = x;
+			// (C2: the gait number wraps round, 0-15)
+			gaitgenes[engine.version == 2 ? x->drive % 16 : x->drive] = x;
 		}
 	}
 }
@@ -196,6 +217,61 @@ creatureAppearanceGene* SkeletalCreature::appearanceGeneForPart(char x) {
 	return 0;
 }
 
+// A fish's tail drawn as the legs, as the MerNorn pack (Wafuru) draws its
+// youths and adults: in each side view one shin picture (d or g) holds the
+// tail and the other is empty, the leg on the far side having none.
+// Ordinary legs draw both shins in every view.
+static bool tailInLegs(const std::shared_ptr<creaturesImage>& l, const std::shared_ptr<creaturesImage>& r) {
+	if (!l || !r)
+		return false;
+	auto empty = [](const std::shared_ptr<creaturesImage>& im, unsigned int f) {
+		if (f >= im->numframes())
+			return false;
+		const Image& p = im->getImageForFrame(f);
+		if (p.format != if_rgb565 && p.format != if_rgb555)
+			return false;
+		const uint8_t* d = p.data.data();
+		for (size_t k = 0, n = (size_t)p.width * p.height * 2; k < n; k++)
+			if (d[k])
+				return false;
+		return true;
+	};
+	int oneSided = 0;
+	for (unsigned int f = 0; f < 8; f++)
+		oneSided += empty(l, f) != empty(r, f);
+	return oneSided >= 6;
+}
+
+// whether a breed's leg pictures at an age draw that tail (its shins, the
+// female's or else the male's, as partSetSize finds them)
+static bool legSetIsTail(int species, bool female, int age, int breed) {
+	static std::map<std::tuple<int, bool, int, int>, bool> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
+	auto key = std::make_tuple(species, female, age, breed);
+	if (auto it = cache.find(key); it != cache.end())
+		return it->second;
+	bool tail = false;
+	for (bool f : {female, false}) {
+		auto shin = [&](char part) {
+			std::string name(1, part);
+			name += (char)('0' + species + (f ? 4 : 0));
+			name += (char)('0' + age);
+			name += breedSlotName(breed);
+			return world.gallery->getImage(name, true);
+		};
+		auto l = shin('d'), r = shin('g');
+		if (l && r) {
+			tail = tailInLegs(l, r);
+			break;
+		}
+		if (!f)
+			break;
+	}
+	return cache[key] = tail;
+}
+
 
 // Life-stage scaling for breeds drawn at one age only (owner, 2026-11-10).
 // The engine picks a creature's sprites by life stage, falling back to the
@@ -218,6 +294,9 @@ static bool stageScaleOn() {
 // sprite at an age, or 0 if there is none
 static float partSetSize(char part, int species, bool female, int age, int breed) {
 	static std::map<std::tuple<char, int, bool, int, int>, float> cache;
+	static unsigned seen = 0; // (by slot: forgotten when breed files change, BreedSlots.h)
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	auto key = std::make_tuple(part, species, female, age, breed);
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;
@@ -261,6 +340,9 @@ struct StageGrowth {
 };
 static const StageGrowth& stageGrowth(int species) {
 	static std::map<int, StageGrowth> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	if (auto it = cache.find(species); it != cache.end())
 		return it->second;
 	StageGrowth best;
@@ -280,7 +362,13 @@ static const StageGrowth& stageGrowth(int species) {
 			return cache[species] = g;
 		}
 	}
-	for (int breed = 0; breed < 26; breed++) {
+	// Ettins have no standard breed with ages, so the grendels' growth is
+	// always theirs. Any breed filed in the ettin set with several ages used
+	// to be taken instead, and packs put norns there (El Dorado Norns, slot
+	// p): with one installed, C2's own ettins were measured against a norn,
+	// taken as drawn young, and grown part by part into big blurred bodies
+	// (Bunni's report of 2026-12-23).
+	for (int breed = 0; breed < 26 && species != 2; breed++) {
 		StageGrowth g;
 		int count = 0;
 		for (int a = 0; a <= 6; a++)
@@ -406,12 +494,39 @@ static int oneSetDrawnAge(int species, bool female, int breed) {
 		return -1;
 	int drawn = -1;
 	if (g.species == species) {
+		// by every part of both sexes against the reference at each age (the
+		// mean of the log size ratios), one age for the whole breed: judged
+		// by the body alone, the C1-in-C2 Grendel's male (a chunky body on
+		// child-sized head and limbs) was taken as drawn adult and never
+		// grew, while its female was taken as a child and grew past him
+		// (owner, 2026-11-27). Boney grendels come out adult either way.
+		static std::map<std::pair<int, int>, int> cache;
+		static unsigned seen = 0;
+		if (breedFilesChangedSince(seen))
+			cache.clear();
+		if (auto it = cache.find({species, breed}); it != cache.end())
+			return it->second;
+		static const char parts[] = "abcdefghijkl";
 		float bestd = 1e9f;
-		for (int a = 0; a <= 6; a++)
-			if (g.ages[a] > 0 && std::fabs(std::log(own / g.ages[a])) < bestd) {
-				bestd = std::fabs(std::log(own / g.ages[a]));
+		for (int a = 0; a <= 6; a++) {
+			if (g.ages[a] <= 0)
+				continue;
+			float sum = 0;
+			int n = 0;
+			for (bool f : {false, true})
+				for (const char* p = parts; *p; p++) {
+					float mine = partSetSize(*p, species, f, 0, breed), ref = partSetSize(*p, g.species, false, a, g.breed);
+					if (mine > 0 && ref > 0) {
+						sum += std::log(mine / ref);
+						n++;
+					}
+				}
+			if (n && std::fabs(sum / n) < bestd) {
+				bestd = std::fabs(sum / n);
 				drawn = a;
 			}
+		}
+		cache[{species, breed}] = drawn;
 	} else {
 		for (int a = 6; a >= 0 && drawn < 0; a--)
 			if (g.ages[a] > 0)
@@ -439,21 +554,163 @@ int BreedOneSetLooksAge(int species, int breed) {
 	return -1;
 }
 
+// Growing old (owner, 2026-11-27: grendels and ettins should shrink a
+// little in old age, "like norns"): a grendel or ettin shown at an old stage
+// (old, senile) from younger pictures takes on the shrinking of C2's own norn
+// (breed h: its old pictures are its youth's size, its senile ones about 87%,
+// part by part). Breeds with old pictures of their own keep them; norns
+// without any already follow breed h's growth, old age included.
+static float agingFactor(char part, int foundstage, int stage) {
+	if (stage < 5 || foundstage >= 5)
+		return 1.0f;
+	const StageGrowth& n = stageGrowth(0);
+	if (n.species != 0 || n.breed < 0)
+		return 1.0f;
+	float old = referencePartSize(part, n, stage), grown = referencePartSize(part, n, 3);
+	return old > 0 && grown > 0 ? std::min(1.0f, old / grown) : 1.0f;
+}
+
 // the factor for part `part` shown at `stage` from pictures found at
 // `foundstage`
 static float partGrowth(char part, int species, bool female, int breed, int foundstage, int stage) {
+	// (only where the species' own growth has no old pictures to follow:
+	// grendels and ettins; norns' growth is C2's norn's, old age and all)
+	const StageGrowth& ref = stageGrowth(species);
+	const bool refHasOld = ref.breed >= 0 && (ref.ages[5] > 0 || ref.ages[6] > 0);
+	const float aging = refHasOld ? 1.0f : agingFactor(part, foundstage, stage);
 	int drawn = oneSetDrawnAge(species, female, breed);
 	if (drawn < 0)
 		drawn = foundstage;
 	if (drawn == stage)
-		return 1.0f;
+		return aging;
 	const StageGrowth& g = stageGrowth(species);
 	if (g.breed < 0)
-		return 1.0f;
+		return aging;
 	float now = referencePartSize(part, g, stage), then = referencePartSize(part, g, drawn);
 	if (now <= 0 || then <= 0)
+		return aging;
+	return now / then * aging;
+}
+
+// Young proportions for every breed (owner, 2026-11-27: Kai babies lacked
+// "the bigger head and other proportional elements of baby norns"). A breed
+// with pictures at several ages may have drawn its young as its adult
+// shrunk evenly (Kai: every part 0.57-0.70 of the adult), where C2's own
+// norn keeps the head large and shortens the rest (head 0.90, body 0.76,
+// thighs 0.68). Each part of a young set is scaled so that, against the
+// breed's own adult set, it shrinks as its species' reference breed does
+// (held within 0.75-1.4; within 3% of 1 left as drawn; the tail as the
+// body, since tails differ by design). Kai babies come out
+// with the head 1.30 and the body 1.15 times as drawn. Breeds already drawn
+// like the reference (Midsummer, Goat, Scorpio, Frog) stay much as they are.
+// Not the reference breed itself, nor breeds drawn at one age only
+// (partGrowth above grows those). OPENC2E_PROPORTION_FIT=0 turns it off.
+static float proportionFit(char part, int species, bool female, int breed, int foundstage) {
+	static const bool off = devenv("OPENC2E_PROPORTION_FIT") && std::string(devenv("OPENC2E_PROPORTION_FIT")) == "0";
+	if (off || engine.version != 2 || foundstage < 0 || foundstage >= 4)
 		return 1.0f;
-	return now / then;
+	const StageGrowth& g = stageGrowth(species);
+	if (g.breed < 0 || g.species != species || g.breed == breed)
+		return 1.0f;
+	static std::map<std::tuple<int, bool, int, int>, std::map<char, float>> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
+	auto key = std::make_tuple(species, female, breed, foundstage);
+	auto it = cache.find(key);
+	if (it == cache.end()) {
+		std::map<char, float> fit;
+		// the breed's own grown-up set: its oldest age before old age (adult,
+		// else adolescent, youth, child) above the one shown
+		int adult = -1;
+		for (int a = 4; a > foundstage && adult < 0; a--)
+			if (bodySetSize(species, female, a, breed) > 0)
+				adult = a;
+		// The legs against the breed's own grown-up legs: where those draw a
+		// fish's tail (the MerNorns' youths and adults), against its oldest
+		// young legs above the one shown, or else left as drawn. Measured
+		// against the tail, a MerNorn baby's and child's legs (drawn the
+		// size of C2's own norn's) came out 1.4 times as big (the owner's
+		// report of 2026-12-19, a baby by the incubator).
+		int legsAdult = adult;
+		if (adult >= 0 && legSetIsTail(species, female, adult, breed)) {
+			legsAdult = -1;
+			for (int a = adult - 1; a > foundstage && legsAdult < 0; a--)
+				if (partSetSize('c', species, female, a, breed) > 0 && !legSetIsTail(species, female, a, breed))
+					legsAdult = a;
+		}
+		auto isLeg = [](char c) { return c >= 'c' && c <= 'h'; };
+		if (adult >= 0) {
+			static const char parts[] = "abcdefghijklmn";
+			int n = 0;
+			std::string shown;
+			// A limb is scaled as one with its partner on the other side
+			// (both thighs by one factor, both shins by one, and so on),
+			// measured by the two pictures together: each scaled alone, the
+			// C1 breeds' left and right files (the same leg, drawn to pictures
+			// a few pixels apart in size) came out of different lengths. A
+			// Purple Mountain baby girl had her left thigh 0.94 and her right
+			// 1.11, and the longer leg, always the lower, stayed planted: she
+			// walked east at 4.2 px a tick and west at 0.4, mostly stepping
+			// on the spot (owner, 2026-12-05).
+			auto partner = [](char c) {
+				switch (c) {
+					case 'c': return 'f';
+					case 'f': return 'c';
+					case 'd': return 'g';
+					case 'g': return 'd';
+					case 'e': return 'h';
+					case 'h': return 'e';
+					case 'i': return 'k';
+					case 'k': return 'i';
+					case 'j': return 'l';
+					case 'l': return 'j';
+					default: return '\0';
+				}
+			};
+			for (const char* p = parts; *p; p++) {
+				const int grownAge = isLeg(*p) ? legsAdult : adult; // (a partner is a leg too)
+				if (grownAge < 0)
+					continue;
+				float young = partSetSize(*p, species, female, foundstage, breed), grown = partSetSize(*p, species, female, grownAge, breed);
+				float ryoung = referencePartSize(*p, g, foundstage), rgrown = referencePartSize(*p, g, grownAge);
+				if (young <= 0 || grown <= 0 || ryoung <= 0 || rgrown <= 0)
+					continue;
+				static const bool unpaired = devenv("OPENC2E_PROPORTION_UNPAIRED") != nullptr; // (each part alone, as before: to compare)
+				if (char q = unpaired ? '\0' : partner(*p)) {
+					float qyoung = partSetSize(q, species, female, foundstage, breed), qgrown = partSetSize(q, species, female, grownAge, breed);
+					float qryoung = referencePartSize(q, g, foundstage), qrgrown = referencePartSize(q, g, grownAge);
+					if (qyoung > 0 && qgrown > 0 && qryoung > 0 && qrgrown > 0) {
+						young += qyoung;
+						grown += qgrown;
+						ryoung += qryoung;
+						rgrown += qrgrown;
+					}
+				}
+				float f = std::clamp((ryoung / rgrown) / (young / grown), 0.75f, 1.4f);
+				fit[*p] = std::fabs(f - 1.0f) < 0.03f ? 1.0f : f;
+				n++;
+			}
+			// tails differ by design from breed to breed (Midsummer's long
+			// tip, Goat's): they go with the body
+			if (fit.count('b'))
+				for (char tail : {'m', 'n'})
+					if (fit.count(tail))
+						fit[tail] = fit['b'];
+			for (auto& [p, f] : fit)
+				shown += fmt::format(" {}{:.2f}", p, f);
+			if (n < 4)
+				fit.clear();
+			else {
+				fmt::print("* PROPORTIONS species {} {} breed {} age {} (against its age {}{}):{}\n", species, female ? "female" : "male",
+					breedSlotName(breed), foundstage, adult,
+					legsAdult == adult ? std::string() : legsAdult < 0 ? std::string("; its legs a tail there, left as drawn") : fmt::format("; its legs a tail there, against its age {}", legsAdult), shown);
+			}
+		}
+		it = cache.emplace(key, std::move(fit)).first;
+	}
+	auto p = it->second.find(part);
+	return p == it->second.end() ? 1.0f : p->second;
 }
 
 // OPENC2E_SENILE_TINT=1 (prototype): a senile creature's pictures muted toward
@@ -474,8 +731,76 @@ static bool senileTint(float& grey, float& lift) {
 void SkeletalCreature::skeletonInit() {
 	glide = Glide(); // (its pictures and joints may change)
 	walkCycle = WalkCycle();
+	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
+	drawnLooks.clear();
+	// starfreckle's lights (Starfreckle.h): its strength (0, 0.5 one copy,
+	// 1 two), and each part's glow, made below
+	for (auto& g : freckleGlow)
+		g.reset();
+	freckleEyes.reset();
+	freckleK = 0;
+	if (engine.version == 2 && !devenv("OPENC2E_NO_MORPHS"))
+		freckleK = Heredity::strength(this, "starfreckle");
+	// (OPENC2E_NO_PIGMENT, developer aid: drawn without)
+	pigment = Pigment::Tint();
+	static const bool noPigment = devenv("OPENC2E_NO_PIGMENT") != nullptr;
+	if (engine.version == 2 && !noPigment && CreaturesTinted() && creature->getGenome())
+		pigment = Pigment::tintOf(*creature->getGenome(), creature->isFemale());
+	auto drawn = [this](const char* what) {
+		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
+			drawnLooks.push_back(what);
+	};
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
+
+	// The C1 norns with the owner's new faces (madeart/c1_faces.cpp), old or
+	// senile: the whole creature muted toward gray as far as the senile
+	// tint goes (0.55, lift 0.08), the new faces with it (owner, 2026-12-03:
+	// grayed faces alone "looks wrong with only the head"), in place of the
+	// lighter old tint below; the senile get the senile tint on top as every
+	// creature does. By the head's breed, as the faces go with the head.
+	// parts turning into another breed (Assimilation.h: drawn as the
+	// master's breed, part by part, until its genes are rewritten)
+	Assimilation::Breed turned = engine.version == 2 ? Assimilation::looksOf(this) : Assimilation::Breed();
+	// On land, one with a land form (an adult MerNorn) walks on legs
+	// (landLegsTick): C2's own H norn legs, read from the player's game and
+	// recoloured to its body in memory (owner, 2026-12-16, after seeing
+	// them beside an H norn of the same age: the pack draws legs only for
+	// its babies and children). Developer aid: OPENC2E_LAND_LEGS=h draws the
+	// H legs as they are, and =child its own breed's child legs, recoloured
+	// and sized as H's are to their body. Not while its legs are turning
+	// into another breed's.
+	static const std::string legsFrom = [] { const char* e = devenv("OPENC2E_LAND_LEGS"); return std::string(e ? e : ""); }();
+	int legsStage = -1; // (the stage the legs' pictures are looked for from)
+	bool legsMatched = false; // (recoloured to its body)
+	int bodyFoundStage = -1, bodySpe = 0, bodyVar = 0; // (the body's pictures, as found)
+	bool bodyFemale = false;
+	if (landLegs == 1 && !turned.have[2]) {
+		if (legsFrom == "child")
+			legsStage = std::min(1, (int)creature->getStage()), legsMatched = true;
+		else
+			turned.have[2] = true, turned.speciesByte[2] = 0, turned.slotByte[2] = 'h' - 'a', legsMatched = legsFrom != "h";
+	}
+	auto regionOf = [](char x) {
+		return (x == 'a' || x >= 'o') ? 0 : x == 'b' ? 1 : (x >= 'c' && x <= 'h') ? 2 : (x >= 'i' && x <= 'l') ? 3 : (x == 'm' || x == 'n') ? 4 : -1;
+	};
+
+	bool c1Gray = false;
+	if (engine.version == 2 && creature->getStage() >= 5) {
+		creatureAppearanceGene* head = appearanceGeneForPart('a');
+		int spe = head ? geneBreedSpecies(head->species) : (int)creature->getGenus();
+		int var = head ? geneBreedSlot(head->species, head->variant) : (int)creature->getVariant();
+		if (turned.have[0])
+			spe = geneBreedSpecies(turned.speciesByte[0]), var = geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]);
+		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var))
+			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
+	}
+
+	// A fish's tail drawn as the legs (tailInLegs): read from the pictures
+	// the genes give it, whatever breed it is, so a crossbreed with the
+	// tail has it too; not from land legs (kept as read before).
+	std::shared_ptr<creaturesImage> shinLeft, shinRight;
+	std::shared_ptr<creaturesImage> bodyPicture; // (as found, before any colouring)
 
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
@@ -500,6 +825,10 @@ void SkeletalCreature::skeletonInit() {
 		} else {
 			partvariant = creature->getVariant();
 		}
+		if (int r = regionOf(x); r >= 0 && turned.have[r]) {
+			partspecies = geneBreedSpecies(turned.speciesByte[r]);
+			partvariant = geneBreedSlot(turned.speciesByte[r], turned.slotByte[r]);
+		}
 
 		int spe = partspecies;
 
@@ -518,9 +847,10 @@ void SkeletalCreature::skeletonInit() {
 		while (!images[i]) {
 			int var = partvariant;
 			while (var > -1 && !images[i]) {
-				int stage_to_try = creature->getStage();
+				int stage_to_try = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 				while (stage_to_try > -1 && !images[i]) {
-					images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
+					if (!BorgNorns::leftOut(x, spe, tryfemale, stage_to_try, var))
+						images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
 					if (images[i]) {
 						foundstage = stage_to_try;
 						foundvar = var;
@@ -547,11 +877,23 @@ void SkeletalCreature::skeletonInit() {
 		}
 		if (!images[i])
 			throw Exception(fmt::format("SkeletalCreature couldn't find an image for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, (int)creature->getStage()));
+		if (x == 'd' || x == 'g') {
+			(x == 'd' ? shinLeft : shinRight) = images[i];
+			if (shinLeft && shinRight && landLegs != 1 && engine.version == 2) {
+				const bool was = tailLegs;
+				tailLegs = tailInLegs(shinLeft, shinRight);
+				if (tailLegs != was && devenv("OPENC2E_WATCH_SWIM"))
+					fmt::print("* WATCH SWIM t{} unid {} {} a tail (its legs' pictures {} and {}, stage {})\n", world.tickcount, getUNID(), tailLegs ? "has" : "no longer has", shinLeft->getName(), shinRight->getName(), (int)creature->getStage());
+			}
+		}
 
 		// find relevant ATT data: the body data that goes with the sprite
 		// found (same sex, age and breed). Looking it up as male only gave
 		// female golden norns (breed k, whose male and female heads differ
 		// in size and neck point) the male neck points: heads rode high.
+		// (the Borg Norns': worked out from the breeds they were drawn over)
+		const bool borg = engine.version == 2 && foundstage >= 0 && BorgNorns::isPack(spe, foundvar);
+		const attFile* mended = borg ? BorgNorns::joints(x, spe, foundfemale, foundstage, foundvar) : nullptr;
 		decltype(findBodyDataFile("")) attpath;
 		if (foundstage >= 0)
 			attpath = findBodyDataFile(x + dataString(foundstage, foundfemale, spe, foundvar) + ".att");
@@ -564,33 +906,166 @@ void SkeletalCreature::skeletonInit() {
 			}
 			var = var > 26 ? 25 : var - 1;
 		}
-		if (attpath.empty())
+		if (attpath.empty() && !mended)
 			throw Exception(fmt::format("SkeletalCreature couldn't find body data for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, creature->getStage()));
 
 		// load ATT file
-		try {
-			FileReader attfile(attpath);
-			att[i] = ReadAttFile(attfile);
-		} catch (const IOException&) {
-			throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
+		// A file that can't be read (a breed pack's, with a stray character
+		// or a short line) is passed over for another of the part's: its
+		// other ages and variants, then a norn's. Its error went uncaught
+		// in the creature's tick, so a creature growing into that age
+		// crashed the game, at every load (GitHub issue #2, 0.82.2 on
+		// Windows: ReadAttFile from skeletonInit from creatureAged).
+		auto readAtt = [&](const decltype(attpath)& path, attFile& out) {
+			try {
+				FileReader attfile(path);
+				out = ReadAttFile(attfile);
+				return true;
+			} catch (const std::exception& e) {
+				static std::set<std::string> told;
+				if (told.insert(path.string()).second)
+					fmt::print(stderr, "warning: body data {} can't be read ({}); using another\n", path.string(), e.what());
+				return false;
+			}
+		};
+		if (mended)
+			att[i] = *mended;
+		else if (!readAtt(attpath, att[i])) {
+			bool found = false;
+			for (int sp : {(int)spe, 0}) {
+				for (int v = sp == spe ? partvariant : 0; v > -1 && !found; v = v > 26 ? 25 : v - 1)
+					for (int st = creature->getStage(); st > -1 && !found; st--)
+						for (bool fem : {foundfemale, !foundfemale}) {
+							auto other = findBodyDataFile(x + dataString(st, fem, sp, v) + ".att");
+							if (!found && !other.empty() && other != attpath && readAtt(other, att[i])) {
+								found = true;
+								break;
+							}
+						}
+				if (found)
+					break;
+			}
+			if (!found)
+				throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
 		}
 
 		images[i] = tintBodySprite(images[i]);
+		if (i == 0)
+			bodyPicture = images[0];
+		if (borg && BorgNorns::childsLimb(x, foundstage, creature->getStage()))
+			images[i] = BorgNorns::machineGray(images[i], bodyPicture);
+		// land legs (H norn's, or its childhood's): recoloured to its body's
+		// mean colour now, the shading kept (owner, 2026-12-16)
+		if (legsMatched && regionOf(x) == 2 && images[0]) {
+			double br = 0, bg = 0, bb = 0, bn = 0, lr = 0, lg = 0, lb = 0, ln = 0;
+			for (unsigned int f = 0; f < images[0]->numframes(); f++)
+				ImageUtils::AddColours(images[0]->getImageForFrame(f), br, bg, bb, bn);
+			for (unsigned int f = 0; f < images[i]->numframes(); f++)
+				ImageUtils::AddColours(images[i]->getImageForFrame(f), lr, lg, lb, ln);
+			if (bn > 0 && ln > 0 && lr > 0 && lg > 0 && lb > 0) {
+				const float kr = (float)((br / bn) / (lr / ln)), kg = (float)((bg / bn) / (lg / ln)), kb = (float)((bb / bn) / (lb / ln));
+				std::vector<Image> frames;
+				for (unsigned int f = 0; f < images[i]->numframes(); f++)
+					frames.push_back(ImageUtils::ScaleChannels(images[i]->getImageForFrame(f), kr, kg, kb));
+				images[i] = imageManager::fromFrames(images[i]->getName() + "-landlegs", std::move(frames));
+			}
+		}
+		// the colour steps below, on its picture and, for the head, kept
+		// (headDrawnColour): Creature's View reads the eye from the
+		// picture as found and colours what it read by these, so a tint
+		// colours the eye but never decides which pixels are the eye
+		if (i == 1) {
+			headSource = images[i];
+			headSteps.clear();
+		}
+		auto mute = [&](float grey, float lift) {
+			images[i] = world.gallery->muted(images[i], grey, lift);
+			if (i == 1)
+				headSteps.push_back({false, grey, lift, 0, 0});
+		};
+		auto tinge = [&](int r, int g, int b, float amount) {
+			images[i] = world.gallery->tinged(images[i], r, g, b, amount);
+			if (i == 1)
+				headSteps.push_back({true, amount, (float)r, (float)g, (float)b});
+		};
+		// its pigment genes (Pigment.h; owner, 2026-12-23), before anything
+		// that happens to it. (Land legs took its body's colour above.)
+		if (!pigment.none() && !(legsMatched && regionOf(x) == 2)) {
+			images[i] = world.gallery->pigmented(images[i], pigment.r, pigment.g, pigment.b, pigment.turn, pigment.swap);
+			if (i == 1)
+				headSteps.push_back({false, 0, 0, 0, 0, pigment});
+		}
 
 		// a breed drawn at one age only, scaled to the life stage: the
 		// pictures and every joint point together, so the parts still meet
-		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, foundstage, creature->getStage())
+		// (the Borg Norns' adolescent pictures are drawn the size of a child)
+		const int drawnStage = borg ? BorgNorns::sizedAs(foundstage) : foundstage;
+		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, drawnStage, creature->getStage())
 								 : stageScale(spe, foundfemale, foundvar, creature->getStage());
+		if (!borg) // (theirs are drawn over the game's own young: BorgNorns.h)
+			k *= proportionFit(x, spe, foundfemale, foundvar, foundstage); // (young drawn as a shrunk adult)
+		// land legs from its childhood (legsStage), sized as C2's own H
+		// norn's legs are to its body, at the stage they share nearest its
+		// own, against its body as drawn (owner, 2026-12-16: grown by the
+		// stage growth, they were "way too big")
+		if (legsStage >= 0 && regionOf(x) == 2 && bodyFoundStage >= 0) {
+			const int h = 'h' - 'a';
+			for (int a = std::min(4, (int)creature->getStage()); a >= 0; a--) {
+				const float hLeg = partSetSize(x, 0, foundfemale, a, h), hBody = partSetSize('b', 0, foundfemale, a, h);
+				const float ownLeg = partSetSize(x, spe, foundfemale, foundstage, foundvar), ownBody = partSetSize('b', bodySpe, bodyFemale, bodyFoundStage, bodyVar);
+				if (hLeg > 0 && hBody > 0 && ownLeg > 0 && ownBody > 0) {
+					k = hLeg / hBody * ownBody * partk[0] / ownLeg / Lightning::sizeFactor(this); // (the body's k has the lightning's in it)
+					break;
+				}
+			}
+		}
+		k *= Lightning::sizeFactor(this); // (grown or shrunk by lightning)
+		if (const float f = Lightning::sizeFactor(this); f != 1.0f)
+			drawn(f > 1.0f ? "Grown larger by lightning" : "Shrunk by lightning");
 		partk[i] = k;
+		if (i == 0)
+			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {
 			images[i] = world.gallery->scaled(images[i], k);
 			for (auto& pose : att[i].attachments)
 				for (auto& v : pose)
 					v = (unsigned int)std::lround(v * k);
 		}
+		// colour morphs (Heredity.h; owner, 2026-12-17): its own inherited
+		// colouring, before age, lightning and the weather change it.
+		// OPENC2E_NO_MORPHS (developer aid) draws every creature without.
+		static const bool noMorphs = devenv("OPENC2E_NO_MORPHS") != nullptr;
+		if (!noMorphs) {
+			const Heredity::Morphs::PartLook look = Heredity::Morphs::lookFor(this, x);
+			// (the monochrome coat first, on the picture as found: it keeps
+			// the eyes, so the head's steps for Creature's View are unchanged)
+			if (const auto& m = look.mono; m.on)
+				images[i] = world.gallery->monochrome(images[i], m.r, m.g, m.b, m.value, m.belly, m.keepSkin, m.keepEyes);
+			for (const auto& st : look.steps) {
+				if (st.tinge)
+					tinge(st.r, st.g, st.bl, st.a);
+				else
+					mute(st.a, st.b);
+			}
+			if (look.rosettes > 0)
+				images[i] = world.gallery->rosetted(images[i], look.rosettes, look.seed + (uint32_t)x);
+			// starfreckle (owner, 2026-12-19), last, so its marks show
+			// through every other color, albino's too: faint pale marks
+			// drawn in (one copy fainter), and the glow to add after dark
+			if (freckleK > 0 && x >= 'a' && x <= 'n' && images[i]) {
+				std::vector<std::array<int, 2>> joints;
+				for (size_t f = 0; f < images[i]->numframes(); f++)
+					joints.push_back(f < att[i].nolines && f < att[i].attachments.size() ? std::array<int, 2>{(int)att[i].attachments[f][0], (int)att[i].attachments[f][1]} : std::array<int, 2>{-1, -1});
+				const Starfreckle::PartPictures pics = Starfreckle::picturesFor(images[i], x, joints, freckleK >= 1 ? 0.75f : 0.5f);
+				images[i] = pics.day;
+				freckleGlow[i] = pics.glow;
+				if (x == 'a')
+					freckleEyes = pics.eyes;
+			}
+		}
 		float grey, lift;
 		if (creature->getStage() == 6 && senileTint(grey, lift))
-			images[i] = world.gallery->muted(images[i], grey, lift);
+			mute(grey, lift), drawn("Greyed by old age");
 		// An old creature of a breed with no old-age pictures (the C1 norns
 		// Brown Mouse, White Haired Pixie, Horse; Kai) shows its younger
 		// pictures, scaled: they get a lighter version of the senile grey,
@@ -609,20 +1084,111 @@ void SkeletalCreature::skeletonInit() {
 					t = {0.0f, 0.0f};
 			return t;
 		}();
-		if (oldWithoutArt && oldTint[0] > 0.0f)
-			images[i] = world.gallery->muted(images[i], oldTint[0], oldTint[1]);
+		if (c1Gray)
+			mute(0.55f, 0.08f), drawn("Greyed by old age");
+		else if (oldWithoutArt && oldTint[0] > 0.0f)
+			mute(oldTint[0], oldTint[1]), drawn("Greyed by old age");
 		// Babies are drawn more vivid (owner, 2026-11-14: babies "more
 		// vibrant"; chose +100% of the options shown, "subtlety is not
 		// needed"): their pictures' colours are pushed away from grey by
 		// 1.0 (twice as saturated), the reverse of the old's grey above.
 		// OPENC2E_BABY_VIVID=s sets another strength (0 turns it off).
+		// Preferences > Creatures turns it off and on (NewbornsVivid).
 		static const float babyVivid = [] {
 			const char* e = devenv("OPENC2E_BABY_VIVID");
 			return e ? (float)atof(e) : 1.0f;
 		}();
-		if (babyVivid > 0.0f && creature->getStage() == 0)
-			images[i] = world.gallery->muted(images[i], -babyVivid, 0.0f);
+		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
+			mute(-babyVivid, 0.0f), drawn("Extra-vivid colours while a baby (Preferences > Creatures)");
+		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
+		// while, glowing (crackling with lightning) for a night, or
+		// Frankenstein's creature's grey-green pallor. (The gallery's colour
+		// tint fills C2 pictures' see-through parts with black; muting and
+		// tingeing keep them.)
+		// Glowing (owner, 2026-12-18: "the Lichtenberg figures--but in
+		// violet"): violet Lichtenberg figures, the branching lines lightning
+		// leaves on skin, over a slight lift that keeps its own colours, never
+		// on the face (the head, and Creatures Village's ears). It was a pale
+		// gold wash that looked too like the albino colour morph. The figures
+		// are set by its moniker, so each creature has its own.
+		if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
+			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f), drawn("Scorched by lightning: sooty and browned for a while");
+		else if (look == Lightning::GLOWING) {
+			mute(-0.15f, 0.08f), drawn("Glowing from lightning: violet lightning patterns on the body for a night");
+			if (x != 'a' && x != 'o' && x != 'p') {
+				const std::string mon = world.history ? world.history->findMoniker(creature->getGenome()) : std::string();
+				uint32_t seed = 2166136261u; // (FNV-1a of the moniker and the part)
+				for (char ch : mon + x)
+					seed = (seed ^ (uint8_t)ch) * 16777619u;
+				images[i] = world.gallery->lichtenberg(images[i], seed, Color{246, 228, 255, 255}, Color{160, 90, 255, 255});
+			}
+		}
+		else if (look == Lightning::PALLID)
+			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f), drawn("The grey-green pallor of a creature brought back to life");
+		// wet (WeatherCreatures.cpp: rain, or water): darker, a little
+		// richer, as soaked fur and skin are, until it dries
+		if (int wet = Weather::wetLook(this); wet > 0)
+			tinge(24, 22, 30, 0.14f * wet), mute(-0.08f * wet, 0.0f), drawn(wet >= 2 ? "Soaked: darker until they dry" : "Damp: a little darker until they dry");
+		// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
+		// paler, fading after it is let out (owner, 2026-12-10)
+		if (float k = Experiments::frost(this); k > 0)
+			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k), drawn("Frosted from the cryo cabinet: icy blue, fading");
+		// the collective's lights (Collective.h): beaming, and a shield
+		if (int rgb[3]; engine.version == 2)
+			if (float k = Collective::glow(this, rgb); k > 0)
+				tinge(rgb[0], rgb[1], rgb[2], 0.75f * k);
 	}
+	// swimming: its turned pictures, from these (Swimming.cpp)
+	if (swim.on)
+		makeSwimFrames();
+}
+
+static int s_newbornsVivid = -1; // -1: not read yet
+
+bool NewbornsVivid() {
+	if (s_newbornsVivid < 0)
+		s_newbornsVivid = readPlayerSetting("newborn-vivid") == "0" ? 0 : 1;
+	return s_newbornsVivid == 1;
+}
+
+void SetNewbornsVivid(bool on) {
+	if (NewbornsVivid() == on)
+		return;
+	s_newbornsVivid = on ? 1 : 0;
+	writePlayerSetting("newborn-vivid", on ? "1" : "0");
+	// (the babies drawn again, vivid or not)
+	for (auto& a : world.agents)
+		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+			if (sc->getCreature() && sc->getCreature()->getStage() == 0)
+				sc->skeletonInit();
+}
+
+bool CreaturesTinted() {
+	return readPlayerSetting("creature-tint") != "0"; // (kept answers: cheap)
+}
+
+void SetCreaturesTinted(bool on) {
+	if (CreaturesTinted() == on)
+		return;
+	writePlayerSetting("creature-tint", on ? "1" : "0");
+	for (auto& a : world.agents)
+		if (auto* sc = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+			if (sc->getCreature())
+				sc->skeletonInit();
+}
+
+Color SkeletalCreature::headDrawnColour(Color c) const {
+	float r = c.r, g = c.g, b = c.b;
+	for (const HeadStep& s : headSteps) {
+		if (!s.pigment.none())
+			ImageUtils::PigmentColour(r, g, b, s.pigment.r, s.pigment.g, s.pigment.b, s.pigment.turn, s.pigment.swap);
+		else if (s.tinge)
+			ImageUtils::TingeColour(r, g, b, (int)s.b, (int)s.c, (int)s.d, s.a);
+		else
+			ImageUtils::MuteColour(r, g, b, s.a, s.b);
+	}
+	auto byte = [](float v) { return (uint8_t)std::clamp(v, 0.0f, 255.0f); };
+	return Color{byte(r), byte(g), byte(b), c.a};
 }
 
 std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr<creaturesImage> s) {
@@ -637,6 +1203,36 @@ std::shared_ptr<creaturesImage> SkeletalCreature::tintBodySprite(std::shared_ptr
 	return s;
 }
 
+void SkeletalCreature::drawPart(RenderTarget* renderer, const std::shared_ptr<creaturesImage>& image, unsigned int frame, int px, int py, const RenderOptions& opts, bool wet) {
+	if (Starfreckle::noting() && image && frame < image->numframes()) // (covers a starfreckled glow drawn before it)
+		Starfreckle::noteCover(image, frame, px, py, opts.mirror, (int)std::lround(image->width(frame) * opts.scale), (int)std::lround(image->height(frame) * opts.scale));
+	if (!wet) {
+		renderer->renderCreaturesImage(image, frame, px, py, opts);
+		return;
+	}
+	constexpr float SOAKED = 0.45f; // (of the full underwater colour)
+	RenderOptions soaked = opts;
+	underWaterTint(0.0f, soaked, tintShown * SOAKED);
+	renderer->renderCreaturesImage(image, frame, px, py, soaked);
+}
+
+// starfreckle's glow (Starfreckle.h): where each part's glow goes, noted as
+// the part is drawn, for SkyTint::draw to add over the night's darkness
+void SkeletalCreature::noteFreckles(int i, unsigned int frame, int px, int py) {
+	if (i < 0 || i >= 17 || !freckleGlow[i])
+		return;
+	const bool asleep = creature && creature->isAsleep();
+	Starfreckle::noteGlow(freckleGlow[i], frame, px, py, Starfreckle::glowStrength(freckleK, freckleSurge, asleep));
+	if (i == 1 && freckleEyes && !eyesclosed && blinkticks <= 0) // (the eyes' glow: a separate piece)
+		Starfreckle::noteGlow(freckleEyes, frame, px, py, Starfreckle::eyeStrength(freckleK, freckleSurge));
+}
+
+void SkeletalCreature::noteFreckleHalo(int xoffset, int yoffset) {
+	const float k = Starfreckle::haloStrength(freckleK, freckleSurge);
+	if (k > 0)
+		Starfreckle::noteHalo(xoffset + getWidth() / 2.0f, yoffset + getHeight() / 2.0f, std::max(getWidth(), getHeight()) * 0.75f, k);
+}
+
 void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) {
 	// nowhere near the picture (the world is drawn three times for its
 	// wraparound): none of its parts would be drawn (performance,
@@ -647,12 +1243,47 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		if (xoffset + drawnwidth + margin < 0 || xoffset - margin > renderer->getWidth() || yoffset + drawnheight + margin < 0 || yoffset - margin > renderer->getHeight())
 			return;
 	}
-	if (!displaycore && renderGliding(renderer, xoffset, yoffset))
+	// in the cryo cabinet: drawn only within its doorway, so no part of it
+	// shows past the cabinet's sides (Experiments::cabinetClip). The clip is
+	// in the target's pixels: xoffset, yoffset are where its x, y are drawn.
+	float d0, d1, d2, d3;
+	struct Unclip {
+		RenderTarget* r;
+		bool on;
+		~Unclip() {
+			if (on)
+				r->setClip(Rect2f{});
+		}
+	} unclip{renderer, Experiments::cabinetClip(this, d0, d1, d2, d3)};
+	if (unclip.on)
+		renderer->setClip(Rect2f(xoffset + d0 - (int)x, yoffset + d1 - (int)y, d2 - d0, d3 - d1));
+	// (soaked from a swim: tinted all over until dry)
+	const bool wet = engine.version == 2 && tintedAllOver() && !unclip.on && !displaycore;
+	// starfreckle's glow (Starfreckle.h), noted as each part is drawn: not
+	// in the cryo cabinet's clip, nor in a swim pose's turned pictures
+	const bool freckles = freckleDrawing = freckleK > 0 && !unclip.on && !displaycore && !swim.on;
+	if (freckles)
+		noteFreckleHalo(xoffset, yoffset);
+	if (!displaycore && renderFlying(renderer, xoffset, yoffset, wet))
+		return;
+	if (!displaycore && renderGliding(renderer, xoffset, yoffset, wet))
 		return;
 	bool mirror_body_parts = (world.variables["engine_mirror_creature_body_parts"] == 1);
 
+	// in water: its ripples (behind it) and drops (in front) (Swimming.cpp);
+	// a swimmer is drawn gliding between ticks (swimGlide). (fxX, fxY: where
+	// the world's 0, 0 is drawn.)
+	const float fxX = (float)xoffset - (int)x, fxY = (float)yoffset - (int)y;
+	if (int gx, gy; !displaycore && swimGlide(gx, gy))
+		xoffset += gx, yoffset += gy;
+	const bool fx = engine.version == 2 && !displaycore && (!swimFx.ripples.empty() || !swimFx.drops.empty());
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, false);
+
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 0; j < 17; j++) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount())
 			continue; // CV hackery
 
@@ -670,20 +1301,19 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			mirror = true;
 		}
 
-		// adjust for pregnancy/facial expressions/etc as necessary
-		if (part->parent == -1) { // body
-			ourpose += (pregnancy * (engine.version < 3 ? 10 : 16));
-		} else if (i == 1) { // head
-			ourpose += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + (facialexpression * (engine.version < 3 ? 20 : 32));
-		} else if (i == 16) { // hair
-			ourpose += 0; // TODO: 16 * hair
-		}
+		// adjust for pregnancy/facial expressions/etc as necessary (hair:
+		// TODO 16 * hair); a swim pose's turned picture
+		(void)part;
+		ourpose = pictureFrame(i, ourpose);
 
 		assert(images[i]);
 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
-		renderer->renderCreaturesImage(images[i], ourpose, partx[i] + adjustx + xoffset, party[i] + adjusty + yoffset, render_opts);
+		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
+		drawPart(renderer, images[i], ourpose, px, py, render_opts, wet);
+		if (freckles && !mirror)
+			noteFreckles(i, ourpose, px, py);
 
 		if (displaycore) {
 			// TODO: we draw a lot of points twice here :)
@@ -697,6 +1327,8 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 			renderer->renderLine(atx, aty - 1, atx, aty + 1, color);
 		}
 	}
+	if (fx)
+		renderSwimFx(renderer, fxX, fxY, true);
 }
 
 float SkeletalCreature::footX() {
@@ -737,6 +1369,9 @@ struct HeadShape {
 };
 HeadShape headShape(const creaturesImage* img, unsigned int frame) {
 	static std::map<std::pair<const creaturesImage*, unsigned int>, HeadShape> cache;
+	static unsigned seen = 0; // (a picture read again may take an old one's address)
+	if (breedFilesChangedSince(seen))
+		cache.clear();
 	auto key = std::make_pair(img, frame);
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;
@@ -804,6 +1439,13 @@ int SkeletalCreature::attachmentY(unsigned int part, unsigned int id) {
 }
 
 void SkeletalCreature::recalculateSkeleton() {
+	// (a swim pose's turned pictures, made again after skeletonInit)
+	if (!swimFramesMade)
+		for (int i = 0; i < 14; i++)
+			if (pose[i] >= 16) {
+				makeSwimFrames();
+				break;
+			}
 	glideBegin();
 	int lowestx = 0, lowesty = 0, highestx = 0, highesty = 0;
 
@@ -847,11 +1489,12 @@ void SkeletalCreature::recalculateSkeleton() {
 			if (y < lowesty) {
 				lowesty = y;
 			}
-			if (x + (int)images[i]->width(pose[i]) > highestx) {
-				highestx = x + images[i]->width(pose[i]);
+			const unsigned int f = pose[i] >= 16 ? pictureFrame(i, pose[i]) : pose[i];
+			if (x + (int)images[i]->width(f) > highestx) {
+				highestx = x + images[i]->width(f);
 			}
-			if (y + (int)images[i]->height(pose[i]) > highesty) {
-				highesty = y + images[i]->height(pose[i]);
+			if (y + (int)images[i]->height(f) > highesty) {
+				highesty = y + images[i]->height(f);
 			}
 		}
 	}
@@ -862,7 +1505,8 @@ void SkeletalCreature::recalculateSkeleton() {
 	drawnheight = std::max(1, highesty - lowesty);
 
 	// TODO: muh, we should cooperate with physics system etc
-	if (!carriedby && !invehicle && calculated) {
+	// (swimming: the middle of the body is kept instead, setSwimPose)
+	if (!carriedby && !invehicle && calculated && !swim.on) {
 		int orig_footpart = (downfoot_left ? 11 : 12);
 		float oldbottom = y + height; // height is the lower foot's y, from the last calculation
 		// adjust location to match foot
@@ -906,9 +1550,23 @@ void SkeletalCreature::recalculateSkeleton() {
 	}
 
 	// work out which foot is down
+	const bool wasLeft = downfoot_left;
 	int leftfoot = attachmentY(11, 1);
 	int rightfoot = attachmentY(12, 1);
 	downfoot_left = (rightfoot < leftfoot);
+	// (C2, a step of a walk: the foot that walks on, when the lower one
+	// would pull the body back; readWalkCycle. OPENC2E_NO_STANCE_FIX to
+	// compare.)
+	static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
+	if (engine.version == 2 && gaitStep >= 0 && !noStance && readWalkCycle() && gaitStep < walkCycle.size && walkCycle.stance[gaitStep])
+		downfoot_left = walkCycle.stance[gaitStep] == 11;
+	// (a step of a walk moving the weight onto the other foot: how far apart
+	// the feet are then is the creature's stride, for dropEdgeStop)
+	if (engine.version == 2 && gaitStep >= 0 && downfoot_left != wasLeft) {
+		const float apart = std::fabs(attachmentX(11, 1) - attachmentX(12, 1));
+		if (apart >= 8.0f)
+			walkStride = apart;
+	}
 
 	calculated = true;
 	int orig_footpart = (downfoot_left ? 11 : 12);
@@ -936,6 +1594,69 @@ void SkeletalCreature::recalculateSkeleton() {
 		snapDownFoot();*/
 }
 
+// A creature lost outside the rooms (C2). Physics leaves one whose foot is
+// in no room where it is, after a warning, and one outside the map
+// altogether too: it hung in the air for good. Plague Bunni, 2026-12-17:
+// two norns stuck in the sky above the water; the old test world's 2SNV
+// was at x 78 million, y 36,839, far past the map. After a second out of
+// every room (not carried, not riding), it is put back: where its foot last
+// stood, if that is still in a room, or else on the floor of the room
+// nearest to where it is (its x wrapped into the world, its y kept within
+// it), dry land before water.
+bool SkeletalCreature::rescueLost(int footpart) {
+	if (engine.version != 2 || carriedby || invehicle || !world.map)
+		return false;
+	if (++lostTicks < 10)
+		return false;
+	lostTicks = 0;
+	MetaRoom* fm = world.map->getFallbackMetaroom();
+	if (!fm)
+		return false;
+	const float fx = x + attachmentX(footpart, 1), fy = y + attachmentY(footpart, 1);
+	// (where it last stood, unless never set; on that room's floor)
+	float tx = (float)lastgoodfootx, ty = (float)lastgoodfooty;
+	std::shared_ptr<Room> to;
+	if (lastgoodfootx != 0 || lastgoodfooty != 0)
+		to = world.map->roomAt(tx, ty);
+	if (to) {
+		tx = std::clamp(tx, (float)to->x_left + 2.0f, (float)to->x_right - 2.0f);
+		ty = to->floorYatX(tx);
+	} else {
+		float wx = fx, wy = fy;
+		const float left = (float)fm->x(), w = (float)fm->width();
+		if (fm->wraparound() && w > 0) {
+			wx = std::fmod(wx - left, w);
+			if (wx < 0)
+				wx += w;
+			wx += left;
+		}
+		wx = std::clamp(wx, left, left + w - 1);
+		wy = std::clamp(wy, (float)fm->y(), (float)(fm->y() + fm->height() - 1));
+		float best = std::numeric_limits<float>::max();
+		for (auto& r : world.map->getRooms()) {
+			if (!r)
+				continue;
+			const float cx = std::clamp(wx, (float)r->x_left + 2.0f, (float)r->x_right - 2.0f);
+			const float floorY = r->floorYatX(cx);
+			float d = std::hypot(cx - wx, floorY - wy) + (r->type == 2 ? 1e6f : 0.0f);
+			if (d < best)
+				best = d, to = r, tx = cx, ty = floorY;
+		}
+	}
+	if (!to)
+		return false;
+	const float fromx = fx, fromy = fy;
+	moveTo(tx - attachmentX(footpart, 1), ty - attachmentY(footpart, 1));
+	velx = 0;
+	vely = 0;
+	lastgoodfootx = (int)tx;
+	lastgoodfooty = (int)ty;
+	downfootroom = to;
+	fmt::print(stderr, "* {} was lost outside the rooms at {:.0f},{:.0f}; put back on the floor of room {} at {:.0f},{:.0f}\n",
+		world.history ? world.history->findMoniker(creature->getGenome()) : std::string("?"), fromx, fromy, to->id, tx, ty);
+	return true;
+}
+
 void SkeletalCreature::snapDownFoot() {
 	// TODO: this isn't very well thought-out.
 
@@ -949,8 +1670,10 @@ void SkeletalCreature::snapDownFoot() {
 		// out there: find the wrapping metaroom it belongs to
 		m = world.map->wrappingMetaRoomNear(footx, y);
 	}
-	if (!m)
-		return; // TODO: exceptiony death
+	if (!m) {
+		rescueLost(orig_footpart);
+		return;
+	}
 
 	// In a wrapping world (C2's Albia joins its east and west edges) openc2e
 	// wraps an agent by its top-left corner, so a creature near the east edge
@@ -1214,7 +1937,7 @@ void SkeletalCreature::snapDownFoot() {
 				static int said = 0;
 				if (said < 20 && ++said)
 					fmt::print(stderr, "Creature out of room system at ({}, {})!{}\n", footx, footy, said == 20 ? " (no more of these this run)" : "");
-				// TODO: exceptiony death?
+				rescueLost(orig_footpart);
 				return;
 			}
 			watchRoom("accept", downfootroom, here);
@@ -1228,6 +1951,17 @@ void SkeletalCreature::snapDownFoot() {
 
 		// TODO: sucky code
 		x = lastgoodfootx - attachmentX(orig_footpart, 1);
+		// (across the world's seam, as moveTo does: a foot a few px from
+		// the west edge put the body at x -35, outside the map, where
+		// physics found no metaroom and left the creature stuck "out of
+		// room system"; seen 2026-11-26)
+		if (engine.version < 3 && world.map)
+			if (MetaRoom* fm = world.map->getFallbackMetaroom(); fm && fm->wraparound()) {
+				if (x < fm->x())
+					x += fm->width();
+				else if (x >= fm->x() + fm->width())
+					x -= fm->width();
+			}
 		wrapshift = wrapFoot(lastgoodfootx);
 		footx = lastgoodfootx + wrapshift;
 		footy = lastgoodfooty;
@@ -1248,7 +1982,7 @@ void SkeletalCreature::snapDownFoot() {
 			static int said = 0;
 			if (said < 20 && ++said)
 				fmt::print(stderr, "no down foot room! ({}, {}){}\n", footx, footy, said == 20 ? " (no more of these this run)" : "");
-			// TODO: exceptiony death
+			rescueLost(orig_footpart);
 			return;
 		}
 	}
@@ -1345,6 +2079,7 @@ void SkeletalCreature::snapDownFoot() {
 
 	lastgoodfootx = footx - wrapshift; // kept in the creature's own (unwrapped) terms
 	lastgoodfooty = footy;
+	lostTicks = 0;
 
 	// Falling through a floor a creature is light enough to pass (C2: its size
 	// against the floor value or the permeability of the door below). A 2008
@@ -1427,6 +2162,16 @@ void SkeletalCreature::setPose(unsigned int p) {
 }
 
 void SkeletalCreature::setPose(std::string s) {
+	// C2: each character as the game reads it: one within 32-90 as it is,
+	// one outside as (value mod 59) + 32; then any but ? ! X and the digits
+	// taken as X
+	if (engine.version == 2)
+		for (auto& c : s) {
+			int v = (unsigned char)c;
+			if (v < 32 || v > 90)
+				v = v % 59 + 32;
+			c = strchr("?!X0123456789", v) ? (char)v : 'X';
+		}
 	switch (s[0]) {
 		case '?': // towards object of attention
 			switch (direction) {
@@ -1465,8 +2210,11 @@ void SkeletalCreature::setPose(std::string s) {
 			case '2': newpose = 2; break;
 			case '3': newpose = 3; break;
 			case '4': newpose = (engine.version < 3) ? 8 : 10; break; // 'to camera'
+			// toward (or away from: the same angle) the object of attention:
+			// legal for any part (C2's own poses have it); each part angles
+			// as the head does (our own choice)
 			case '?':
-				assert(i == 0);
+			case '!':
 				{ // TODO
 					// make the head look in the posedirection of _IT_
 					float attachmenty = attachmentY(1, 0) + y; // head attachment point, which we'll use to 'look' from atm
@@ -1483,7 +2231,6 @@ void SkeletalCreature::setPose(std::string s) {
 						newpose = 1;
 				}
 				break;
-			// TODO: '!' also?
 			case 'X': continue; // do nothing
 			default:
 				fmt::print("internal warning: SkeletalCreature::setPose didn't understand {} in pose '{}'.\n", s[i + 1], s);
@@ -1516,7 +2263,10 @@ void SkeletalCreature::setPose(std::string s) {
 		}
 	}
 
+	poseHead = pose[1];
+	headOnHand = false;
 	recalculateSkeleton();
+	lookAtHand();
 }
 
 void SkeletalCreature::setPoseGene(unsigned int poseno) {
@@ -1537,7 +2287,7 @@ void SkeletalCreature::setGaitGene(unsigned int gaitdrive) { // TODO: not sure i
 		return; // TODO: is there a better behaviour here?
 
 	creatureGaitGene* g = i->second;
-	assert(g->drive == gaitdrive);
+	assert(g->drive == gaitdrive || (engine.version == 2 && g->drive % 16 == gaitdrive));
 
 	if (g == gaitgene)
 		return;
@@ -1558,13 +2308,21 @@ void SkeletalCreature::setGaitGene(unsigned int gaitdrive) { // TODO: not sure i
 }
 
 void SkeletalCreature::tick() {
+	if (swimDemoTick())
+		return; // (developer aid: swum on a set route, nothing else)
 	{
 		PROFILE_SCOPE("creature: agent tick (physics, scripts)");
 		Agent::tick();
 	}
 
-	if (paused)
+	landLegsTick();
+
+	if (paused) {
+		// (frozen in the cryo cabinet: its slow clock, Experiments.h)
+		if (Experiments::frozen(this))
+			Experiments::stillTick(this);
 		return;
+	}
 
 	{
 		PROFILE_SCOPE("creature: creature tick (mind, chemistry)");
@@ -1572,7 +2330,25 @@ void SkeletalCreature::tick() {
 	}
 	PROFILE_SCOPE("creature: body (blink, walk, pose)");
 
-	eyesclosed = creature->isAsleep() || !creature->isAlive();
+	// (and out cold, for as long as it is: owner, 2026-11-22)
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	// starfreckle's surge (Starfreckle.h): up with strong feeling, fading
+	// back over a few seconds (a C2 tick is a tenth of a second)
+	if (freckleK > 0) {
+		const bool alive = creature->isAlive();
+		freckleSurge = alive && oc ? Starfreckle::surgeStep(freckleSurge, Starfreckle::arousal(oc->getChemical(172), oc->getChemical(10)), 0.1f) : 0.0f;
+		if (freckleHold >= 0)
+			freckleSurge = freckleHold;
+		if (freckleSurge >= 0.99f && !freckleSurgeNoted) {
+			const auto c = SkyTint::currentLight();
+			if ((3.0f - c[0] - c[1] - c[2]) / 3.0f / 0.55f > 0.5f) { // (after dark)
+				freckleSurgeNoted = true;
+				if (world.history)
+					Achievements::note("starfreckle_surge", world.history->findMoniker(creature->getGenome()));
+			}
+		}
+	}
+	eyesclosed = creature->isAsleep() || !creature->isAlive() || (oc && oc->isUnconscious());
 
 	// blink every 3-8 seconds (C2 ticks 10 times a second), eyes shut for
 	// about a fifth of a second (the head picture is chosen when drawing)
@@ -1601,6 +2377,11 @@ void SkeletalCreature::tick() {
 			direction = 3; // west
 	}
 
+	if (!water.on && !air.on)
+		lookAtHand();
+	if (suckling && !water.on && !air.on)
+		suckleTick();
+
 	// TODO: every 2 ticks = correct? what about the engine var?
 	ticks++;
 	if (ticks % 2 == 0) {
@@ -1609,11 +2390,12 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && walkSteps(0.5f)) {
+		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !air.on && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
 				downfootroom.reset();
+			watchWalk("snap");
 		}
 		glideSettle();
 		return;
@@ -1650,7 +2432,9 @@ void SkeletalCreature::tick() {
 			// breathe in (it walked off the east dock's end reaching for an
 			// object there, and sank; 2026-11-12). It touches what it can
 			// from the edge.
-			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(dynamic_cast<oldCreature*>(creature) && dynamic_cast<oldCreature*>(creature)->breathesWater())) {
+			// (unless its mind means to swim: swimming, phase 4)
+			auto* swimmer = dynamic_cast<oldCreature*>(creature);
+			if (engine.version == 2 && downfootroom && downfootroom->type != 2 && !(swimmer && (swimmer->breathesWater() || swimmer->mindIntoWater))) {
 				bool east = direction == 2;
 				float fx = footX();
 				float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;
@@ -1662,6 +2446,39 @@ void SkeletalCreature::tick() {
 					edgeStop = true;
 			}
 		}
+		// C2: one that breathes only water (an adult MerNorn) walking the bed
+		// stops where its next step would take it out of the water, or into
+		// water too shallow to be in: where the bed rises onto a beach, or
+		// into a dry room beside the water (owner, 2026-12-16: MerNorns
+		// walked out of the sea, and up the incubator pool's east ramp, and
+		// suffocated). The water ahead must stand 20 px over the bed.
+		if ((walking || approaching) && !edgeStop && engine.version == 2 && !falling)
+			if (auto* oc = dynamic_cast<oldCreature*>(creature); oc && oc->breathesOnlyWater() && Drying::inWater(this)) {
+				const float ahead = x + getWidth() / 2.0f + (direction == 2 ? 30.0f : -30.0f);
+				const float feet = y + getHeight();
+				// from below the feet up: the first water there, and how deep
+				int depth = 0;
+				bool found = false;
+				for (float yy = feet + 30.0f; yy >= feet - 60.0f && depth < 20; yy -= 2.0f) {
+					auto r = world.map->roomAt(ahead, yy);
+					if (r && r->type == 2)
+						found = true, depth += 2;
+					else if (found)
+						break;
+				}
+				if (depth < 20)
+					edgeStop = true;
+			}
+		// C2: nor does a walk step out over the end of a floor that is walled
+		// over a drop (dropEdgeStop)
+		if ((walking || approaching) && !edgeStop && engine.version == 2 && dropEdgeStop())
+			edgeStop = true;
+		// C2: a creature a script holds (FRZN, MOVS 4) takes no steps. The
+		// Flying Saucer freezes the norn it has come for as it gets near;
+		// the norn walked on, and the saucer chased it about (Caitlin,
+		// playtesting, 2026-12-11: "whoa, where are you going, buddy?").
+		if (heldByScript())
+			edgeStop = true;
 
 		// developer aid (OPENC2E_WATCH_CREATURES): what a walk ran into,
 		// every 20 ticks while it is asked to walk
@@ -1669,7 +2486,13 @@ void SkeletalCreature::tick() {
 		if (watchwalk && (walking || approaching) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH WALK t{} unid {} walking {} approaching {} edgeStop {} falling {} at {:.0f},{:.0f}\n", world.tickcount, unid,
 				walking, approaching, edgeStop, (bool)falling, x, y);
-		if ((walking || approaching) && !edgeStop) {
+		// swimming: the way it would walk is the way it paddles (swimTick)
+		if (air.on) {
+			// (in the air: it goes where it set off for, flyTick)
+		} else if (water.on) {
+			water.wish = (walking || approaching) && !edgeStop ? (direction == 2 ? 1 : direction == 3 ? -1 : 0) : 0;
+			water.wishApproach = approaching && approachtarget;
+		} else if ((walking || approaching) && !edgeStop) {
 			if (engine.version == 2) {
 				walkSteps(walking && !approaching ? 0.5f : 1.0f);
 			} else {
@@ -1684,7 +2507,7 @@ void SkeletalCreature::tick() {
 
 	// TODO: this kinda duplicates what physicsTick is doing below
 	if (shoveticks > 0) {
-		if (!falling && !carriedby && !invehicle) {
+		if (!falling && !carriedby && !invehicle && !heldByScript()) {
 			float step = 2.0f + shoveticks * 1.2f; // 14 px, easing to 3
 			// not through a wall: a shove that would carry the feet into a
 			// room it could not walk into ends there (norns pushing a norn
@@ -1706,18 +2529,118 @@ void SkeletalCreature::tick() {
 		shoveticks--;
 	}
 
-	if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
-		snapDownFoot();
-	else
-		downfootroom.reset();
+	// (one a script holds stays where the script put it, in the air too: a
+	// norn the Flying Saucer beams up hangs under it, set higher with MCRT
+	// until it touches it, rather than stood back on its floor each time)
+	if (!heldByScript() && !water.on && !air.on) {
+		if ((engine.version == 1 || !falling) && !carriedby && !invehicle)
+			snapDownFoot();
+		else
+			downfootroom.reset();
+	}
 	glideSettle();
+
+	watchWalk("snap");
+}
+
+bool SkeletalCreature::heldByScript() const {
+	return engine.version == 2 && (frozen || movsheld) && !carriedby && !invehicle;
+}
+
+// developer aid: OPENC2E_WATCH_WALK prints, while a creature walks, after
+// each pose change ("pose") and each tick's foot snapping ("snap"): which
+// way it faces, its life stage and sex, its body and leg frames, which
+// foot is down, x, both feet's heights, and how many wall bumps it has had
+void SkeletalCreature::watchWalk(const char* when) {
+	static const bool on = devenv("OPENC2E_WATCH_WALK") != nullptr;
+	if (!on || !walking || engine.version != 2)
+		return;
+	const int fp = downfoot_left ? 11 : 12;
+	fmt::print("* WATCH WALK2 t{} unid {} {} dir {} stage {} {} body {} legs {},{},{} {},{},{} x {:.1f} foot {} {:.1f},{:.1f} feet {} {} walled {} bodyx {:.1f}\n", world.tickcount, unid, when,
+		posedirection, (int)creature->getStage(), creature->isFemale() ? "f" : "m", pose[0], pose[2], pose[7], pose[11], pose[3], pose[8], pose[12], x,
+		downfoot_left ? "L" : "R", x + attachmentX(fp, 1), y + attachmentY(fp, 1), attachmentY(11, 1), attachmentY(12, 1), walledCount, x + partx[0] + adjustx + att[0].attachments[pose[0]][0]);
+}
+
+// C2: a creature a script holds (FRZN 1 or MOVS 4: heldByScript) stays
+// exactly where the script puts it, so one whose script stopped before it let
+// go hung there for good: a norn frozen or held in the sky never came down
+// (2026-12-18, a player's picture of a norn at the top of the sky over the
+// east sea; a norn set FRZN 1 or MOVS 4 at the top of the world hung there,
+// still changing poses, for as long as the test ran). It is let go, and
+// falls, when the agent whose script took hold of it is gone (a Puffer Fish
+// or a Flying Saucer removed or killed while holding it), or when no script
+// has moved it (MVTO, MVBY, MCRT) for 1,500 ticks (about two and a half
+// minutes) while there is nothing under it. (Its own poses still shift its
+// box a little, so where it is says nothing.) The Flying Saucer and the Puffer Fish move what
+// they hold, and let go well within that. OPENC2E_OLD_HELD=1 keeps the old
+// way (to compare).
+void SkeletalCreature::checkHeld() {
+	static const bool old = devenv("OPENC2E_OLD_HELD") != nullptr;
+	if (!heldByScript()) {
+		heldStillTicks = 0;
+		return;
+	}
+	const char* why = nullptr;
+	if (heldByOther && !heldBy)
+		why = "the agent holding it is gone";
+	else if (lastScriptMoveTick + 1 >= world.tickcount)
+		heldStillTicks = 0; // (moved by a script: MVTO, MVBY, MCRT)
+	else if (++heldStillTicks >= 1500 && c2FreeBelow(2))
+		why = "held in the air, unmoved by any script, for 1,500 ticks";
+	if (!why || old)
+		return;
+	fmt::print("* {} let go at ({:.0f}, {:.0f}): {} (FRZN {}, MOVS {})\n", identify(), x, y, why, frozen ? 1 : 0, movsheld ? 4 : 0);
+	frozen = false;
+	movsheld = false;
+	noteHolder(nullptr, false);
+	heldStillTicks = 0;
+	velx = 0;
+	vely = 0;
+	falling = true;
+	scriptMoved(); // (its feet find their room afresh)
 }
 
 void SkeletalCreature::physicsTick() {
 	// TODO: mmh
 
-	if (carriedby || invehicle)
+	if (engine.version == 2)
+		checkHeld();
+	if (carriedby || invehicle || heldByScript())
 		lastHeldTick = world.tickcount;
+	{
+		const float before = waterLine;
+		updateWaterLine(); // (where the surface is: Swimming.cpp)
+		watchWaterLine(before);
+		// the soaked tint: on from swimming or going under (not riding or
+		// carried, as in the submarine), in over 4 ticks; out of the water
+		// it follows Weather's wetness (wet for about 30 seconds, then dry
+		// about 90 seconds later), carried or riding too
+		constexpr float TINT_IN = 0.25f;
+		const bool under = engine.version == 2 && !carriedby && !invehicle && waterLine >= 0 && ((swim.on && !air.on) || y >= waterLine);
+		if (under)
+			soakTint = true;
+		if (soakTint) {
+			const float w = under ? 1.0f : Weather::wetness(this);
+			tintShown = std::min(w, tintShown + TINT_IN);
+			if (w <= 0.0f)
+				soakTint = false, tintShown = 0;
+		} else
+			tintShown = 0;
+	}
+	if (carriedby)
+		lastCarriedTick = world.tickcount;
+	// C2: in deep water it swims (Swimming.cpp), moved by its body, not its feet
+	if (flyTick())
+		return; // (or in the air: Flying.cpp)
+	if (swimTick())
+		return;
+	// C2: one a script holds (MOVS 4: carried; FRZN 1: "no longer receives
+	// updates", as the C2 CAOS guide has it) is moved by that script alone:
+	// it does not fall between the script's moves. The Puffer Fish moves the
+	// creature it carries once a timer run, about every fifth tick, and it
+	// fell 50-100 px in between (Caitlin, playtesting, 2026-12-11).
+	if (heldByScript())
+		return;
 	if (engine.version == 2 && falling && !fallTracking) {
 		fallTracking = true;
 		fallTopY = y;
@@ -1872,14 +2795,36 @@ void SkeletalCreature::stepTiredness() {
 // tick), slow in infancy and old age, briskest as a youth, and by
 // temperament: energetic creatures walk a little faster. `share` is how much
 // of two ticks this call stands for. Says whether it took a step.
+float SkeletalCreature::drawnSize() const {
+	float size = 0;
+	for (int i : {0, 1}) {
+		const auto& img = images[i];
+		if (!img || !img->numframes())
+			continue;
+		float sum = 0;
+		for (unsigned int f = 0; f < img->numframes(); f++)
+			sum += (img->width(f) + img->height(f)) / 2.0f;
+		size += sum / img->numframes() * partk[i];
+	}
+	return size;
+}
+
+SkeletalCreature::Pace SkeletalCreature::paceNow() {
+	Pace p;
+	p.age = stagePace((int)creature->getStage());
+	if (auto* oc = dynamic_cast<oldCreature*>(creature))
+		p.energy = oc->temperament.factor(ENERGY, 0.12f);
+	p.traits = Lightning::paceFactor(this);
+	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
+	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
+	return p;
+}
+
 bool SkeletalCreature::walkSteps(float share) {
 	// TODO: we shouldn't bother with this unless it changed?
 	setGaitGene(creature->getGait());
 	// TODO: we should only do this if we're moving :-P
-	float energy = 1.0f;
-	if (auto* oc = dynamic_cast<oldCreature*>(creature))
-		energy = oc->temperament.factor(ENERGY, 0.12f);
-	const float pace = stagePace((int)creature->getStage()) * energy * share;
+	const float pace = paceNow().total() * share;
 	bool stepped = false;
 	paceCredit += pace;
 	while (paceCredit >= 1.0f) {
@@ -1887,11 +2832,54 @@ bool SkeletalCreature::walkSteps(float share) {
 		// (how many ticks until the next: it is drawn taking that long)
 		nextStepIn = pace > 0.01f ? std::max(1.0f, std::ceil((1.0f - paceCredit) / pace)) * 2.0f * share : 2.0f;
 		gaitTick();
+		watchWalk("pose");
 		stepTiredness();
+		BrainOrgan::stepped(creature); // (exercise: BrainOrgan.h)
 		stepped = true;
 	}
 	nextStepIn = 0;
 	return stepped;
+}
+
+// C2: whether a walk (or an approach) stops here because its next step would
+// put the front foot past the end of its floor where that end is a wall over
+// a drop (walkOffIsDropWall: the temple's top floor at x 4894, the slab's
+// west end over the bank at x 4058). There the front foot landed a stride out
+// over the air, the push-back for a wall (snapDownFoot) moved the body back a
+// stride, and the creature stepped to and fro at the end, half of it hanging
+// over the drop, a foot outside every room (2026-12-08). It stops while the
+// foot it stands on is within a stride of the end, so the other lands short
+// of it; a bump against the wall for the mind, as the push-back was.
+// OPENC2E_NO_DROP_EDGE_STOP to compare.
+bool SkeletalCreature::dropEdgeStop() {
+	static const bool off = devenv("OPENC2E_NO_DROP_EDGE_STOP") != nullptr;
+	if (engine.version != 2 || off || !downfootroom || falling || carriedby || invehicle || downfootroom->type == 2)
+		return false;
+	if (posedirection > 1)
+		return false; // (facing out or in: a walk goes the way it faces)
+	const bool east = posedirection == 0;
+	const float fx = footX();
+	const float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;
+	const float toEdge = east ? edge - fx : fx - edge;
+	const float stride = walkStride > 0 ? walkStride : 0.6f * getHeight(); // (none seen yet: about an adult's)
+	if (toEdge > stride + 2.0f || toEdge < -20.0f)
+		return false;
+	if (!walkOffIsDropWall(*downfootroom, east, std::max(1, size)))
+		return false;
+	// (a bump every 4 ticks while it stands there, as the push-back's came:
+	// one every tick ended each action toward it after a tick, and the
+	// mind chose it again and again)
+	if ((int)world.tickcount - dropEdgeBumpTick >= 4 || (int)world.tickcount < dropEdgeBumpTick) {
+		walledCount++;
+		walledDir = east ? 11 : 10;
+		dropEdgeBumpTick = (int)world.tickcount;
+	}
+	static const bool watchrooms = devenv("OPENC2E_WATCH_ROOMS") != nullptr;
+	if (watchrooms && world.tickcount > dropEdgeTick + 2)
+		fmt::print("* WATCH ROOM t{} unid {} stops at room {}'s {} end over a drop: foot {:.0f}, {:.0f} px from it (stride {:.0f}) x {:.0f}\n",
+			world.tickcount, unid, downfootroom->id, east ? "east" : "west", fx, toEdge, stride, x);
+	dropEdgeTick = world.tickcount;
+	return true;
 }
 
 void SkeletalCreature::gaitTick() {
@@ -1916,9 +2904,20 @@ void SkeletalCreature::gaitTick() {
 		// one walk (gait 13) whose four poses are all written to face east:
 		// told to walk west, a norn with it faced west for an instant, turned
 		// round and walked east (2026-11-22).
-		if (engine.version == 2 && (p[0] == '2' || p[0] == '3'))
+		// Nor does an approach keep the way it faced: a walk whose poses
+		// keep the facing ('X': poses 61-64, the norns' gait 11) left a
+		// creature approaching something behind it walking away from it. An
+		// adult norn put on the temple's top floor facing east, going for
+		// norns to its west, walked east into the floor's end and stepped
+		// at it, its front foot out over the desert, until its approach
+		// ended (2026-12-08). Approaching, it faces what it approaches.
+		// (OPENC2E_NO_APPROACH_FACING to compare)
+		static const bool noApproachFacing = devenv("OPENC2E_NO_APPROACH_FACING") != nullptr;
+		if (engine.version == 2 && (p[0] == '2' || p[0] == '3' || (approaching && !noApproachFacing && p[0] == 'X')))
 			p[0] = '?';
+		gaitStep = (int)gaiti;
 		setPose(p);
+		gaitStep = -1;
 	}
 
 	gaiti++;
@@ -1976,6 +2975,7 @@ void SkeletalCreature::finishInit() {
 
 void SkeletalCreature::creatureAged() {
 	// TODO: adjust position to account for any changes..
+	walkStride = 0; // (grown: its stride is measured again)
 
 	processGenes();
 	skeletonInit();
@@ -1990,6 +2990,10 @@ std::string SkeletalCreature::getFaceSpriteName() {
 
 		if (creatureAppearanceGene* x = dynamic_cast<creatureAppearanceGene*>(gene.get())) {
 			if (x->part == 0) {
+				// (a head turned into another breed: Assimilation.h)
+				if (engine.version == 2)
+					if (Assimilation::Breed turned = Assimilation::looksOf(this); turned.have[0])
+						return std::string("a") + dataString(0, creature->isFemale(), geneBreedSpecies(turned.speciesByte[0]), geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]));
 				return std::string("a") + dataString(0, creature->isFemale(), engine.version > 1 ? geneBreedSpecies(x->species) : x->species,
 											engine.version > 1 ? geneBreedSlot(x->species, x->variant) : x->variant);
 			}
@@ -2006,17 +3010,15 @@ unsigned int SkeletalCreature::getFaceSpriteFrame() {
 // the body part whose picture is drawn at a world point (the frontmost, as
 // drawn), or -1 where the creature is see-through
 int SkeletalCreature::partUnder(float wx, float wy) {
+	unsigned int orderbuf[17];
+	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 16; j >= 0; j--) {
-		int i = cee_zorder[posedirection][j];
+		int i = order[j];
 		if (i >= SkeletalPartCount() || !images[i])
 			continue;
 		if (engine.version == 1 && (i == 6 || i == 13))
 			continue;
-		unsigned int frame = pose[i];
-		if (cee_bodyparts[i].parent == -1)
-			frame += pregnancy * (engine.version < 3 ? 10 : 16);
-		else if (i == 1)
-			frame += ((eyesclosed || blinkticks > 0) ? (engine.version < 3 ? 10 : 16) : 0) + facialexpression * (engine.version < 3 ? 20 : 32);
+		unsigned int frame = pictureFrame(i, pose[i]);
 		if (frame >= images[i]->numframes())
 			continue;
 		int px = (int)std::floor(wx - (x + partx[i] + adjustx)), py = (int)std::floor(wy - (y + party[i] + adjusty));
@@ -2051,7 +3053,7 @@ int SkeletalCreature::handleClick(float clickx, float clicky) {
 		// round the hips, then the whole body and legs, then this)
 		if (bodyOrLeg(p) && att[0].nolines > pose[0] && att[0].noattachments[pose[0]] >= 6) {
 			float hx = x + (attachmentX(0, 1) + attachmentX(0, 2)) / 2.0f, hy = y + (attachmentY(0, 1) + attachmentY(0, 2)) / 2.0f;
-			unsigned int bf = pose[0] + pregnancy * (engine.version < 3 ? 10 : 16);
+			unsigned int bf = pictureFrame(0, pose[0]);
 			float r = (bf < images[0]->numframes() ? images[0]->height(bf) : 30) / 2.0f;
 			if ((clickx - hx) * (clickx - hx) + (clicky - hy) * (clicky - hy) <= r * r)
 				return 0; // spank
@@ -2097,8 +3099,10 @@ void SkeletalCreature::landed(float height) {
 		return;
 	std::shared_ptr<Room> r = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2);
 	bool water = r && r->type == 2;
-	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f, 0.0f, 255.0f);
-	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f, 0.0f, 255.0f);
+	// (a giant falls harder: Lightning.h)
+	const float heavier = Lightning::fallFactor(this);
+	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
+	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);
 	if (oc && pain > 0)
 		oc->addChemical(1, (unsigned char)pain);
@@ -2123,4 +3127,113 @@ std::string SkeletalCreature::describeParts() {
 		if (images[i])
 			s += fmt::format(" {}:{}f{}k{:.2f}", i, images[i]->getName(), pose[i], partk[i]);
 	return s;
+}
+
+static int s_headFollowsHand = -1; // -1: not read yet
+
+int headFollowsHand() {
+	if (s_headFollowsHand < 0) {
+		const char* e = devenv("OPENC2E_HEAD_FOLLOWS_HAND");
+		const std::string v = e ? std::string(e) : readPlayerSetting("head-follows-hand");
+		s_headFollowsHand = v == "0" ? HEAD_NEVER : v == "2" ? HEAD_WHEN_LOOKING : HEAD_ALWAYS;
+	}
+	return s_headFollowsHand;
+}
+
+void setHeadFollowsHand(int mode) {
+	s_headFollowsHand = mode == HEAD_NEVER || mode == HEAD_WHEN_LOOKING ? mode : HEAD_ALWAYS;
+	writePlayerSetting("head-follows-hand", std::to_string(s_headFollowsHand));
+}
+
+// C2's creatures watch the hand: the head angles up or down toward it (a
+// player, relayed 2026-11-26: "their head follows it, angling up and
+// down"). While the hand shows (not in Invisible mode), within 350 px
+// across and 250 up or down of the head, and on the side it faces, an awake
+// creature's head takes the angle toward it (as a pose's "look at it" part
+// does: down, level, up, well up); not while it goes to something (its
+// head is on that), unless it is waved at (creatures/HandWave.h: its eyes
+// are on the hand, whatever it does). With HEAD_WHEN_LOOKING, only while
+// it attends to the hand or is waved at. (Waved at, it turns from a head
+// the pose has facing out to the hand too.) When the hand goes, the pose's
+// own angle comes back.
+std::string SkeletalCreature::headState() const {
+	return fmt::format("dir {} head pose {} (own {}) eyes {} approaching {}", posedirection, pose[1], poseHead, eyesclosed ? "closed" : "open", approaching);
+}
+
+void SkeletalCreature::setSuckling(bool on, bool east, bool bob) {
+	if (suckling && !on && pose[1] != poseHead) {
+		pose[1] = poseHead;
+		recalculateSkeleton();
+	}
+	suckling = on;
+	suckleEast = east;
+	suckleBob = bob;
+}
+
+// Suckling (Nursing.h): facing its nurser, its head angled forward and a
+// little up, then level, about three times a second; drawn from its own
+// pictures (no new art)
+void SkeletalCreature::suckleTick() {
+	if (engine.version != 2 || !creature || !creature->isAlive() || eyesclosed)
+		return;
+	bool changed = false;
+	const unsigned int want = suckleEast ? 0 : 1;
+	if (posedirection != want) {
+		// (every part turned round, angles kept; a part facing out or away,
+		// C2's one front and one back picture, 8 and 9, turned level)
+		auto turned = [&](unsigned int p) { return p < 8 ? p % 4 + want * 4 : 1 + want * 4; };
+		for (int i = 0; i < SkeletalPartCount(); i++)
+			pose[i] = turned(pose[i]);
+		poseHead = turned(poseHead);
+		posedirection = want;
+		direction = suckleEast ? 2 : 3;
+		changed = true;
+	}
+	const unsigned int head = suckleBob ? ((ticks / 3) % 2 ? 2u : 1u) + posedirection * 4 : poseHead;
+	if (pose[1] != head) {
+		pose[1] = head;
+		changed = true;
+	}
+	if (changed)
+		recalculateSkeleton();
+}
+
+void SkeletalCreature::lookAtHand() {
+	auto restore = [&]() {
+		if (headOnHand) {
+			headOnHand = false;
+			if (pose[1] != poseHead) {
+				pose[1] = poseHead;
+				recalculateSkeleton();
+			}
+		}
+	};
+	PointerAgent* hand = world.hand();
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	const bool waved = oc && oc->wavedAt;
+	const int mode = headFollowsHand();
+	const bool lookingAtHand = waved || (creature && creature->getAttentionFocus().get() == static_cast<Agent*>(hand));
+	if (engine.version != 2 || mode == HEAD_NEVER || (mode == HEAD_WHEN_LOOKING && !lookingAtHand) || !hand || world.handInvisible || eyesclosed || !creature ||
+		!creature->isAlive() || (approaching && !waved) || posedirection > 1 || (poseHead >= 8 && !waved)) {
+		restore();
+		return;
+	}
+	float headx = x + attachmentX(1, 0), heady = y + attachmentY(1, 0);
+	float dx = hand->x - headx, dy = hand->y - heady;
+	bool inFront = posedirection == 0 ? dx > -20.0f : dx < 20.0f;
+	if (!inFront || std::fabs(dx) > 350.0f || std::fabs(dy) > 250.0f) {
+		restore();
+		return;
+	}
+	int angle = dy > 30.0f ? 0 : dy < -70.0f ? 3 : dy < -30.0f ? 2 : 1;
+	unsigned int head = (unsigned int)angle + posedirection * 4;
+	// developer aid: OPENC2E_WATCH_HEAD prints each turn of a head to the hand
+	static const bool watchHead = devenv("OPENC2E_WATCH_HEAD") != nullptr;
+	if (watchHead && (!headOnHand || pose[1] != head))
+		fmt::print("* HEAD unid {} t{} to the hand: angle {} (hand {:.0f},{:.0f} from the head), was pose {}\n", getUNID(), world.tickcount, angle, dx, dy, pose[1]);
+	headOnHand = true;
+	if (pose[1] != head) {
+		pose[1] = head;
+		recalculateSkeleton();
+	}
 }

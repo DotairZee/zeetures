@@ -1,4 +1,5 @@
 #include "BirthPortrait.h"
+#include "creatures/TestCreatures.h"
 #include "common/devenv.h"
 
 #include "Camera.h"
@@ -128,7 +129,7 @@ void take(SkeletalCreature* sc) {
 	if (!ca || !ca->getCreature())
 		return;
 	std::string mon = world.history->findMoniker(ca->getCreature()->getGenome());
-	if (mon.empty())
+	if (mon.empty() || TestCreatures::is(mon)) // (no photo left behind)
 		return;
 	monikerData& m = world.history->getMoniker(mon);
 	auto* oc = dynamic_cast<oldCreature*>(ca->getCreature());

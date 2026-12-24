@@ -15,9 +15,11 @@
  */
 
 #include "PathResolver.h"
+#include "DataFolder.h"
 
 #include <SDL3/SDL_filesystem.h>
 
+#include "C1Layer.h"
 #include "Engine.h"
 #include "madeart/MadeArt.h"
 #include "World.h"
@@ -253,6 +255,23 @@ fs::path findImageFile(fs::path path) {
 	return found;
 }
 
+// a file of Zeetures's own art by its path under zeetures-art (e.g.
+// eemfoo/ef-joke.spr: third-party Creatures 1 objects' own pictures, which
+// the player's Creatures 1 does not have; C1Layer.cpp c1Frames)
+fs::path findZeeturesArtFile(fs::path relative) {
+	if (zeeturesArtDirectory().empty())
+		return {};
+	std::error_code ec;
+	fs::path ours = case_insensitive_filesystem::canonical(zeeturesArtDirectory() / relative, ec);
+	return !ec && fs::exists(ours, ec) ? ours : fs::path();
+}
+
+bool isZeeturesObjectFile(const fs::path& path) {
+	if (zeeturesArtDirectory().empty())
+		return false;
+	return path.lexically_normal().parent_path() == (zeeturesArtDirectory() / "objects").lexically_normal();
+}
+
 fs::path findJournalFile(fs::path path) {
 	return findFile(DIRECTORY_JOURNAL, path);
 }
@@ -262,7 +281,28 @@ fs::path findOverlayDataFile(fs::path path) {
 }
 
 fs::path findSoundFile(fs::path path) {
-	return findFile(DIRECTORY_SOUNDS, path);
+	// Zeetures's own sounds (the temple bell, zbel.wav) ship beside its art,
+	// looked for after the player's and the game's own, as images are
+	fs::path found = findFile(DIRECTORY_SOUNDS, path);
+	if (found.empty() && engine.version == 2 && !zeeturesArtDirectory().empty()) {
+		std::error_code ec;
+		fs::path ours = case_insensitive_filesystem::canonical(zeeturesArtDirectory() / path.filename(), ec);
+		if (!ec && fs::exists(ours, ec))
+			return ours;
+	}
+	// Old Albia's objects play their C1 sounds (the harp, drum, trumpet,
+	// jukebox and the rest), which C2's Sounds folder mostly lacks: those come
+	// from the player's own Creatures 1 folder, the one Old Albia is drawn
+	// from, and nothing is bundled (owner, 2026-12-05: "do an audit on the
+	// sound effects of all objects--many are not producing any, such as the
+	// trumpet, harp, drums, and jukebox")
+	if (found.empty() && engine.version == 2 && !C1Layer::folder().empty()) {
+		std::error_code ec;
+		fs::path theirs = case_insensitive_filesystem::canonical(C1Layer::folder() / "Sounds" / path.filename(), ec);
+		if (!ec && fs::exists(theirs, ec))
+			return theirs;
+	}
+	return found;
 }
 
 fs::path getCurrentWorldJournalPath(fs::path filename) {
@@ -332,7 +372,26 @@ std::vector<fs::path> findAgentFiles(fs::path wild) {
 
 std::vector<fs::path> findCobFiles(fs::path wild) {
 	if (engine.version == 2) {
-		return findByWildcard(DIRECTORY_MAIN, fs::path("Objects") / wild);
+		auto found = findByWildcard(DIRECTORY_MAIN, fs::path("Objects") / wild);
+		// and Zeetures's own (zeetures-art/objects: the Doozer, owner
+		// 2026-12-12), unless the player's or the game's folder has one of
+		// the same name
+		std::error_code ec;
+		const fs::path ours = zeeturesArtDirectory() / "objects";
+		if (!zeeturesArtDirectory().empty() && fs::is_directory(ours, ec)) {
+			const std::string ext = to_ascii_lowercase(wild.extension().string());
+			for (auto& e : fs::directory_iterator(ours, ec)) {
+				if (to_ascii_lowercase(e.path().extension().string()) != ext)
+					continue;
+				const std::string fn = to_ascii_lowercase(e.path().filename().string());
+				bool have = false;
+				for (auto& f : found)
+					have = have || to_ascii_lowercase(f.filename().string()) == fn;
+				if (!have)
+					found.push_back(e.path());
+			}
+		}
+		return found;
 	} else {
 		return findByWildcard(DIRECTORY_MAIN, wild);
 	}
@@ -423,32 +482,35 @@ fs::path homeDirectory() {
 		p = fs::path("/tmp"); // sigh
 	}
 #else
-	TCHAR szPath[_MAX_PATH];
-	SHGetSpecialFolderPath(NULL, szPath, CSIDL_PERSONAL, TRUE);
+	// (the wide version: a Documents folder whose name has letters outside
+	// the system's code page, a user name in Greek, say, was mangled)
+	wchar_t szPath[MAX_PATH];
+	SHGetSpecialFolderPathW(NULL, szPath, CSIDL_PERSONAL, TRUE);
 
 	p = fs::path(szPath);
 	if (!fs::exists(p) || !fs::is_directory(p))
-		throw Exception("Windows reported that your My Documents folder is at '" + p.string() + "' but there's no directory there!");
+		throw Exception("Windows reported that your My Documents folder is at '" + DataFolder::utf8(p) + "' but there's no directory there!");
 #endif
 
 	return p;
 }
 
 fs::path storageBaseDirectory() {
-#ifdef _WIN32
-	fs::path dirname = "My Games";
-#elif defined(__APPLE__)
-	fs::path dirname = "Documents/openc2e Data";
-#else
-	fs::path dirname = ".openc2e";
-#endif
-
-	// main storage dir
-	fs::path p = homeDirectory() / dirname;
-	if (!fs::exists(p))
+	// main storage dir: the usual place, the folder the player chose, or
+	// zeetures-data beside the program (DataFolder.h)
+	fs::path p = DataFolder::base();
+	if (p.empty())
+		p = DataFolder::usualBase(); // (throws if there is no home folder)
+	std::error_code ec;
+	if (!fs::exists(p, ec)) {
+		// a chosen folder is never made again here: gone while Zeetures runs
+		// (a drive taken out), a fresh one would be taken for it next time
+		const DataFolder::Where w = DataFolder::where();
+		if (w != DataFolder::Where::USUAL && w != DataFolder::Where::USUAL_THIS_TIME)
+			throw Exception("Your Zeetures folder " + DataFolder::utf8(p) + " is not there any more (was its drive taken out?). Put it back and start Zeetures again.");
 		fs::create_directories(p);
-	else if (!fs::is_directory(p))
-		throw Exception("Your openc2e data directory " + p.string() + " is a file, not a directory. That's bad.");
+	} else if (!fs::is_directory(p, ec))
+		throw Exception("Your openc2e data directory " + DataFolder::utf8(p) + " is a file, not a directory. That's bad.");
 	return p;
 }
 

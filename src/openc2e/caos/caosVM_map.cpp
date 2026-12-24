@@ -21,10 +21,12 @@
 #include "AgentHelpers.h"
 #include "Engine.h" // version
 #include "Map.h"
+#include "MapEdits.h"
 #include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
 #include "caosVM.h"
+#include "creatures/Breeding.h"
 #include "common/throw_ifnot.h"
 
 #include <algorithm>
@@ -60,8 +62,9 @@ static std::shared_ptr<Room> roomForAirOf(const AgentRef& agent) {
 					 get, \
 					 set)
 
+// (a value set during play is noted for the world's save: MapEdits.h)
 #define CAOS_LVALUE_ROOM_SIMPLE(name, expr) \
-	CAOS_LVALUE_TARG_ROOM(name, (void)0, expr, expr = newvalue)
+	CAOS_LVALUE_TARG_ROOM(name, (void)0, expr, MapEdits::Watch watch_(vm, {r}); expr = newvalue)
 
 /**
  ADDM (integer) x (integer) y (integer) width (integer) height (integer) background (string)
@@ -222,6 +225,7 @@ void c_RTYP(caosVM* vm) {
 
 	std::shared_ptr<Room> room = world.map->getRoom(roomid);
 	THROW_IFNOT(room);
+	MapEdits::Watch watch(vm, {room});
 	room->type = roomtype;
 }
 
@@ -254,6 +258,8 @@ void v_RTYP_c2(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->roomAt(vm->targ->x + (vm->targ->getWidth() / 2.0f), vm->targ->y + (vm->targ->getHeight() / 2.0f));
 	if (!r)
 		vm->result.setInt(-1);
+	else if (r->type == 2 && vm->targ->family == 2 && vm->targ->genus == 5 && vm->targ->species == 2 && eggsInWater())
+		vm->result.setInt(0); // (a norn egg in water grows there, if this world says so: Breeding.h)
 	else {
 		vm->result.setInt(r->type);
 	}
@@ -276,15 +282,18 @@ void c_SETV_RTYP(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->roomAt(vm->targ->x + (vm->targ->getWidth() / 2.0f), vm->targ->y + (vm->targ->getHeight() / 2.0f));
 	if (!r)
 		return; // TODO: correct behaviour?
-	else
-		r->type = roomtype;
+	MapEdits::Watch watch(vm, {r});
+	r->type = roomtype;
 }
 
 /**
  DOOR (command) room1 (integer) room2 (integer) perm (integer)
  %status maybe
+ %variants c2 c3 cv sm
 
  Sets how permeable the door between the two given rooms will be. (See PERM).
+ (Also C2's here: Creatures 1's cable car opens its dock onto the treehouse
+ deck only while it is there, additions/c1-cablecar.txt.)
 */
 void c_DOOR(caosVM* vm) {
 	VM_VERIFY_SIZE(3)
@@ -297,6 +306,7 @@ void c_DOOR(caosVM* vm) {
 	THROW_IFNOT(r1);
 	THROW_IFNOT(r2);
 
+	MapEdits::Watch watch(vm, {r1, r2});
 	world.map->setDoorPerm(r1, r2, perm);
 }
 
@@ -747,18 +757,17 @@ void v_ERID(caosVM* vm) {
 
 /**
  DELR (command) room_id (integer)
- %status stub
+ %status maybe
  %variants c2 cv c3 sm
 
- Removes the given room from the map.
+ Leaves the given room in the map, with its links (the room must exist). Scripts that delete rooms and then make them again with ROOM, under the same numbers (Sea Ledge II), so reshape the old rooms, which keep their links: a room made new has no links, and nothing could leave it.
 */
 void c_DELR(caosVM* vm) {
 	VM_PARAM_INTEGER(room_id)
 
 	std::shared_ptr<Room> r = world.map->getRoom(room_id);
 	THROW_IFNOT(r);
-
-	// TODO
+	// kept on purpose (owner, 2026-11-24): see above
 }
 
 /**
@@ -917,6 +926,23 @@ CAOS_LVALUE_ROOM_SIMPLE(ONTR, r->ontr)
 CAOS_LVALUE_ROOM_SIMPLE(INTR, r->intr)
 
 /**
+ INTB (integer)
+ %status maybe
+ %variants c2
+
+ openc2e (Zeetures): the inorganic nutrient (INTR) the target's room keeps
+ to, its own level from the world file. The nutrient cycle holds INTR
+ within 25 of it (World::tickNutrients), so INTR less INTB says how much
+ richer or poorer the soil is than usual (fruit bushes grow by it).
+*/
+void v_INTB(caosVM* vm) {
+	valid_agent(vm->targ);
+	std::shared_ptr<Room> r = roomForAirOf(vm->targ);
+	THROW_IFNOT(r);
+	vm->result.setInt(r->intrBase >= 0 ? r->intrBase : r->intr);
+}
+
+/**
  PRES (variable)
  %status maybe
  %variants c2
@@ -1005,6 +1031,7 @@ void c_SETV_DOOR(caosVM* vm) {
 	std::shared_ptr<Room> r2 = world.map->getRoom(room2);
 	THROW_IFNOT(r1);
 	THROW_IFNOT(r2);
+	MapEdits::Watch watch(vm, {r1, r2});
 	world.map->setDoorPerm(r1, r2, perm);
 }
 
@@ -1066,6 +1093,7 @@ void c_ROOM(caosVM* vm) {
 	VM_PARAM_INTEGER(left)
 	VM_PARAM_INTEGER(roomno)
 
+	MapEdits::Watch watch(vm, roomno);
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	if (!r) {
 		std::shared_ptr<Room> r2(new Room(left, right, top, top, bottom, bottom));
@@ -1109,6 +1137,7 @@ void c_ROOM_c2(caosVM* vm) {
 	VM_PARAM_INTEGER(left)
 	VM_PARAM_INTEGER(roomno)
 
+	MapEdits::Watch watch(vm, roomno);
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	if (!r) {
 		// a new room: made in the metaroom around its middle, with the id
@@ -1287,6 +1316,7 @@ void c_SSFC(caosVM* vm) {
 	std::shared_ptr<Room> r = world.map->getRoom(roomno);
 	THROW_IFNOT(r);
 
+	MapEdits::Watch watch(vm, {r});
 	r->floorpoints.clear();
 
 	int lastx = -1;
@@ -1311,78 +1341,134 @@ void c_SSFC(caosVM* vm) {
 }
 /**
  RMNO (integer)
- %status stub
+ %status maybe
  %variants c2
+
+ Returns the number of the room the centre of the target agent is in, or -1 if it is in none.
 */
 void v_RMNO(caosVM* vm) {
-	vm->result.setInt(0); // TODO
+	valid_agent(vm->targ);
+	std::shared_ptr<Room> r = roomContainingAgent(vm->targ);
+	vm->result.setInt(r ? (int)r->id : -1);
+}
+
+// the side (0 left, 1 right, 2 up, 3 down) and its links, for RMN#, RMNR, RMND
+static std::vector<std::shared_ptr<Room>> sideLinks(int roomno, int side, std::shared_ptr<Room>& r) {
+	r = world.map->getRoom(roomno);
+	THROW_IFNOT(r);
+	THROW_IFNOT(side >= 0 && side <= 3);
+	return world.map->neighbours(r, side);
 }
 
 /**
  RMN# (integer) room (integer) direction (integer)
- %status stub
+ %status maybe
  %variants c2
+
+ Returns how many rooms the given room links to on the given side (0 = left, 1 = right, 2 = up, 3 = down). The side of each linked room is worked out from where the two rooms are.
 */
 void v_RMN(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(door)
-	VM_PARAM_INTEGER_UNUSED(direction)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
 
-	vm->result.setInt(0); // TODO
+	std::shared_ptr<Room> r;
+	vm->result.setInt((int)sideLinks(room, direction, r).size());
 }
 
 /**
  RMNR (variable) room (integer) direction (integer) door (integer)
- %status stub
+ %status maybe
  %variants c2
+
+ The number of the room that the given room's door-th link (1 for the first) on the given side leads to (0 = left, 1 = right, 2 = up, 3 = down), or -1 if there is no such link. A side's links are counted along the edge, top to bottom or left to right. Setting it makes that link lead to another room, keeping its door value; the other rooms' own links are not changed.
 */
 void v_RMNR(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(door)
-	VM_PARAM_INTEGER_UNUSED(direction)
-	VM_PARAM_INTEGER_UNUSED(room)
+	VM_PARAM_INTEGER(door)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
 
-	vm->result.setInt(0); // TODO
+	std::shared_ptr<Room> r;
+	auto links = sideLinks(room, direction, r);
+	if (door < 1 || door > (int)links.size())
+		vm->result.setInt(-1);
+	else
+		vm->result.setInt((int)links[door - 1]->id);
 }
 void s_RMNR(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(door)
-	VM_PARAM_INTEGER_UNUSED(direction)
-	VM_PARAM_INTEGER_UNUSED(room)
+	VM_PARAM_INTEGER(door)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
+	VM_PARAM_INTEGER(newvalue)
 
-	VM_PARAM_INTEGER_UNUSED(newvalue)
-
-	// TODO
+	std::shared_ptr<Room> r;
+	auto links = sideLinks(room, direction, r);
+	THROW_IFNOT(door >= 1 && door <= (int)links.size());
+	std::shared_ptr<Room> to = world.map->getRoom(newvalue);
+	THROW_IFNOT(to);
+	MapEdits::Watch watch(vm, {r});
+	world.map->relinkNeighbour(r, links[door - 1], to);
 }
 
 /**
  RMND (variable) room (integer) direction (integer) door (integer)
- %status stub
+ %status maybe
  %variants c2
+
+ The door value (how open it is, as SETV DOOR sets it) of the given room's door-th link (1 for the first) on the given side (0 = left, 1 = right, 2 = up, 3 = down), or -1 if there is no such link. Setting it changes only the given room's own link, not the other room's link back.
 */
 void v_RMND(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(door)
-	VM_PARAM_INTEGER_UNUSED(direction)
-	VM_PARAM_INTEGER_UNUSED(room)
+	VM_PARAM_INTEGER(door)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
 
-	vm->result.setInt(0); // TODO
+	std::shared_ptr<Room> r;
+	auto links = sideLinks(room, direction, r);
+	if (door < 1 || door > (int)links.size())
+		vm->result.setInt(-1);
+	else
+		vm->result.setInt(world.map->getDoorPerm(r, links[door - 1]));
 }
 void s_RMND(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(door)
-	VM_PARAM_INTEGER_UNUSED(direction)
-	VM_PARAM_INTEGER_UNUSED(room)
+	VM_PARAM_INTEGER(door)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
+	VM_PARAM_INTEGER(newvalue)
 
-	VM_PARAM_INTEGER_UNUSED(newvalue)
-
-	// TODO
+	std::shared_ptr<Room> r;
+	auto links = sideLinks(room, direction, r);
+	THROW_IFNOT(door >= 1 && door <= (int)links.size());
+	MapEdits::Watch watch(vm, {r});
+	world.map->setOwnDoorPerm(r, links[door - 1], newvalue);
 }
 /**
  DELN (command) room (integer) direction (integer)
- %status stub
+ %status maybe
  %variants c2
+
+ Removes the given room's links to every room on the given side (0 = left, 1 = right, 2 = up, 3 = down; see RMN#). The rooms are kept, and so are the other rooms' own links back to it. Scripts that reshape rooms use it before linking them again with SETV DOOR. Without a link, objects cannot pass from the room into the other one.
 */
 void c_DELN_c2(caosVM* vm) {
-	VM_PARAM_INTEGER_UNUSED(direction)
-	VM_PARAM_INTEGER_UNUSED(room)
+	VM_PARAM_INTEGER(direction)
+	VM_PARAM_INTEGER(room)
 
-	// TODO
+	std::shared_ptr<Room> r = world.map->getRoom(room);
+	THROW_IFNOT(r);
+	THROW_IFNOT(direction >= 0 && direction <= 3);
+	MapEdits::Watch watch(vm, {r});
+	world.map->removeNeighbours(r, direction);
+}
+
+/**
+ RMOG (command) room (integer)
+ %status maybe
+ %variants c2
+
+ (An openc2e extension.) Puts the given room back as the world file and the world additions have it: its edges, values, floor line and links to and from other rooms, whatever scripts have changed since. Undoes what an added object did to a room when its own remover does not (Volcano Garden's lake). Does nothing for a room made during play.
+*/
+void c_RMOG(caosVM* vm) {
+	VM_PARAM_INTEGER(room)
+
+	MapEdits::restoreOriginal(*world.map, (unsigned int)room);
 }
 
 /* vim: set noet: */

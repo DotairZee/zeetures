@@ -18,19 +18,43 @@
  */
 
 #include "Profile.h"
+#include "common/hangphase.h"
 #include "common/devenv.h"
+#include "CompoundPart.h"
+#include "Agent.h"
 #include "World.h"
+#include "Lift.h"
+#include "Blackboard.h"
+#include "CallButton.h"
+#include "creatures/Collective.h"
+#include "creatures/HiveQueen.h"
+#include "creatures/NewVerbs.h"
+#include "creatures/BrainOrgan.h"
+#include "creatures/Achievements.h"
+#include "creatures/Drying.h"
+#include "creatures/Experiments.h"
+#include "creatures/Flight.h"
+#include "creatures/Nursing.h"
+#include "creatures/Hive.h"
+#include "creatures/Lightning.h"
+#include "creatures/Kinds.h"
+#include "creatures/Starfreckle.h"
 #include "SkyTint.h"
+#include "Weather.h"
+#include "ObjectLocks.h"
 
 #include "Bubble.h"
 #include "creatures/Thoughts.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Disease.h"
 #include "creatures/Exposure.h"
+#include "creatures/Medicine.h"
+#include "creatures/Comfort.h"
 #include "creatures/Relationships.h"
 #include "creatures/SkeletalCreature.h"
 #include "WorldSave.h"
 
+#include <optional>
 #include <algorithm>
 #include "Vehicle.h"
 
@@ -68,6 +92,8 @@
 #include <cassert>
 #include <filesystem>
 #include <fmt/core.h>
+#include <array>
+#include <sstream>
 #include <limits.h> // for MAXINT
 #include <memory>
 #include <stdint.h>
@@ -77,6 +103,14 @@ struct scriptevent {
 	unsigned short scriptno;
 	AgentRef agent, from;
 	caosValue p[2];
+	unsigned short held = 0; // ticks waited for the sender's own script (C2)
+};
+
+struct DelayedMessage {
+	unsigned int due; // the world tick it is sent
+	AgentRef agent, from;
+	unsigned short scriptno;
+	caosValue p0, p1;
 };
 
 World world;
@@ -102,6 +136,7 @@ World::World() {
 
 World::~World() {
 	agents.clear();
+	agentsStamp++;
 	for (auto& i : vmpool)
 		delete i;
 }
@@ -193,6 +228,7 @@ void World::init() {
 
 void World::shutdown() {
 	agents.clear();
+	agentsStamp++;
 	map->Reset();
 }
 
@@ -212,6 +248,10 @@ void World::freeVM(caosVM* v) {
 	// we don't reset the script state here because caosVM might be in our call stack and we don't want to reset the VM from under itself
 	v->setOwner(0);
 	vmpool.push_back(v);
+}
+
+void World::queueDelayedMessage(unsigned int ticks, AgentRef agent, AgentRef from, unsigned short scriptno, caosValue p0, caosValue p1) {
+	delayedmessages.push_back({tickcount + ticks, agent, from, scriptno, p0, p1});
 }
 
 void World::queueScript(unsigned short event, AgentRef agent, AgentRef from, caosValue p0, caosValue p1) {
@@ -236,9 +276,12 @@ void World::setFocus(CompoundPart* p) {
 	if (focusagent) {
 		CompoundAgent* c = dynamic_cast<CompoundAgent*>(focusagent.get());
 		assert(c);
-		CompoundPart* p = c->part(focuspart);
-		if (p && p->canGainFocus())
-			p->loseFocus();
+		CompoundPart* old = c->part(focuspart);
+		if (old && old->canGainFocus()) {
+			if (dynamic_cast<Bubble*>(c))
+				Bubble::typingEnds = p ? fmt::format("focus taken by {} {} {} part {}", (int)p->getParent()->family, (int)p->getParent()->genus, (int)p->getParent()->species, p->id) : "focus cleared";
+			old->loseFocus();
+		}
 	}
 
 	if (!p)
@@ -280,15 +323,30 @@ void World::tick() {
 			std::list<std::shared_ptr<Agent> >::iterator i2 = i;
 			i2++;
 			agents.erase(i);
+			agentsStamp++;
 			i = i2;
 			continue;
 		}
 		i++;
+		hangphase::setAgent(a->family, a->genus, a->species, a->knownUNID());
 		if (Profile::enabled()) {
 			PROFILE_SCOPE(a->family == 4 ? "agents: creatures (all)" : a->family == 3 ? "agents: vehicles" : "agents: objects");
 			a->tick();
 		} else
 			a->tick();
+	}
+	hangphase::clearAgent();
+
+	// MESG WRT+ messages that are due join the queue now (to an object that
+	// is gone: nowhere, as MESG WRIT)
+	for (auto it = delayedmessages.begin(); it != delayedmessages.end();) {
+		if ((int)(tickcount - it->due) < 0) {
+			++it;
+			continue;
+		}
+		if (Agent* a = it->agent.get(); a && !a->isDying())
+			a->queueScript(it->scriptno, it->from.get(), it->p0, it->p1);
+		it = delayedmessages.erase(it);
 	}
 
 	// Process the script queue.
@@ -304,9 +362,32 @@ void World::tick() {
 					continue;
 				}
 			}
+			// C2: a message an object sends itself waits for the script that
+			// sent it, if that script is still running and has only used up
+			// its commands for the tick (not at a WAIT or the like). The
+			// Halloween pack's helpers (pumpkin pie, jack-o'-lantern,
+			// skeleton, devilish critter) send themselves five to twenty
+			// "make one here" messages from a timer that ends with TICK 0;
+			// the first message cut that timer off before its TICK 0, so it
+			// ran again every tick and the objects multiplied without end,
+			// the view going to each new one (Caitlin, playtesting,
+			// 2026-12-11: 52 pumpkin pies and a view that could not move).
+			// A message still held after 100 ticks goes in as before.
+			// And a timer event queued before its object's script switched
+			// the timer off (TICK 0, in the same tick) does not run: those
+			// helpers' timers ran a second time that way, making two of each.
+			if (engine.version == 2 && i.scriptno == 9 && agent->timerrate == 0)
+				continue;
+			if (engine.version == 2 && i.from.get() == agent.get() && agent->vm && !agent->vm->stopped() && !agent->vm->isBlocking() && i.held < 100) {
+				i.held++;
+				newqueue.push_back(i);
+				continue;
+			}
+			hangphase::setAgent(agent->family, agent->genus, agent->species, agent->knownUNID(), (int)i.scriptno);
 			agent->fireScript(i.scriptno, i.from, i.p[0], i.p[1]);
 		}
 	}
+	hangphase::clearAgent();
 	scriptqueue.clear();
 	scriptqueue = newqueue;
 
@@ -426,6 +507,10 @@ void World::tick() {
 				season = 0;
 				year++;
 			}
+			// developer aid: OPENC2E_WATCH_CALENDAR prints each step of the clock
+			static const bool watchCalendar = devenv("OPENC2E_WATCH_CALENDAR") != nullptr;
+			if (watchCalendar)
+				fmt::print("* CALENDAR t{} part {} day {} season {} year {}\n", worldtickcount, timeofday, dayofseason + 1, season, year);
 		}
 	}
 
@@ -447,11 +532,27 @@ void World::tick() {
 			Disease::tick();
 		}
 		Exposure::tick();
+		Medicine::tick(); // (developer aids only: Medicine.h)
+		Lightning::tick();
+		NewVerbs::tick();
+		HiveQueen::tick(); // (Hive-Mind Ettins: HiveQueen.h)
+		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
+		Experiments::tick(); // (the Cryolab's unlock)
+		Nursing::tick(); // (mothers and wet nurses nursing babies)
+		Flight::tick(); // (creatures new to the world, of a breed set to fly)
+		Achievements::tick();
+		Hive::tick(); // (the hive mind's report: Hive.h)
+		Weather::tick(); // (Zeetures' own weather: Weather.h)
+		ObjectLocks::tick(); // (doors locked, lifts disabled: ObjectLocks.h)
+		Drying::tickWorld(); // (the water's scent, for amphibians drying out)
+		BrainOrgan::tick();
+		Kinds::tick(); // (grendels' and ettins' roles)
 		tickBreathBubbles();
 		{
 			PROFILE_SCOPE("world: relationships");
 			Relationships::tick();
 		}
+		Comfort::tick(); // (the developer aid OPENC2E_TEST_COMFORT only)
 		{
 			PROFILE_SCOPE("world: climate");
 			tickClimate();
@@ -489,12 +590,131 @@ void World::tick() {
 					for (unsigned int i = 0; i < n; i++) {
 						auto* sp = dynamic_cast<SpritePart*>(c ? c->part(i) : a->part(0));
 						if (sp && sp->getSprite())
-							sprites += fmt::format(" part {} {} img {} z {} at +{},+{}", i, sp->getSprite()->getName(), sp->getFirstImg() + sp->getPose(), sp->zorder, sp->x, sp->y);
+							sprites += fmt::format(" part {} {} img {} z {} at +{},+{} first {} base {} pose {}", i, sp->getSprite()->getName(), sp->getFirstImg() + sp->getPose(), sp->zorder, sp->x, sp->y,
+								sp->getFirstImg(), sp->getBase(), sp->getPose());
 					}
 				}
-				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), sprites);
+				// and its size, and the floor line under it (if its room has one)
+				std::string line;
+				if (map)
+					if (auto r = map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() - 1.0f); r && r->floorpoints.size())
+						line = fmt::format(" room {} line {:.0f} floorvalue {}", r->id, r->floorYatX(a->x + a->getWidth() / 2.0f), (int)r->floorvalue);
+				// a lift's stops (its cabin's foot at each) and a call button's lift
+				if (auto* l = dynamic_cast<Lift*>(a.get())) {
+					line += fmt::format(" lift cabin {} {} {} {} align {} stops", l->cabinleft, l->cabintop, l->cabinright, l->cabinbottom, (int)l->alignwithcabin);
+					for (int y : l->callbuttony)
+						line += fmt::format(" {}", y);
+				}
+				else if (auto* bb = dynamic_cast<Blackboard*>(a.get())) {
+					line += fmt::format(" blackboard text at {} {} words", bb->textAtX(), bb->textAtY());
+					for (size_t i = 0; i < bb->wordCount(); i++)
+						line += fmt::format(" [{} {}]", bb->wordIdAt(i), bb->wordTextAt(i));
+				} else if (auto* v = dynamic_cast<Vehicle*>(a.get()))
+					line += fmt::format(" vehicle cabin {} {} {} {}", v->cabinleft, v->cabintop, v->cabinright, v->cabinbottom);
+				if (auto* cb = dynamic_cast<CallButton*>(a.get()); cb && cb->lift)
+					line += fmt::format(" button {} of lift at ({:.0f},{:.0f})", (int)cb->buttonid, cb->lift->x, cb->lift->y);
+				// its hotspots (SPOT) and what each function uses (KNOB: the
+				// spot, KMSG: message and flags), where set
+				if (auto* c = dynamic_cast<CompoundAgent*>(a.get())) {
+					for (int i = 0; i < 6; i++)
+						if (c->hotspots[i].left != -1)
+							line += fmt::format(" spot {} {} {} {} {}", i, c->hotspots[i].left, c->hotspots[i].top, c->hotspots[i].right, c->hotspots[i].bottom);
+					for (int i = 0; i < 6; i++)
+						if (c->hotspotfunctions[i].hotspot >= 0)
+							line += fmt::format(" knob {} spot {} msg {} mask {}", i, c->hotspotfunctions[i].hotspot, (int)c->hotspotfunctions[i].message, (int)c->hotspotfunctions[i].mask);
+				}
+				fmt::print("* AGENT {} {} {} plane {} at ({:.0f},{:.0f}) {}x{} size {} attr {}{}{}\n", (int)a->family, (int)a->genus, a->species, a->zorder, a->x, a->y, a->getWidth(), a->getHeight(), (int)a->size, a->getAttributes(), line, sprites);
 			}
 		}
+	}
+
+	// developer aid: OPENC2E_TRACK="F G S[;F G S...]" prints, every
+	// OPENC2E_TRACK_EVERY ticks (default 10), each object of those kinds (0:
+	// any): where it is, its speed, attributes, whether it falls, what
+	// carries it or it rides, the rooms at its middle and its bottom with
+	// that room's floor there, and the last script it ran
+	if (static const char* track = devenv("OPENC2E_TRACK"); track && map) {
+		static const int every = devenv("OPENC2E_TRACK_EVERY") ? std::max(1, atoi(devenv("OPENC2E_TRACK_EVERY"))) : 10;
+		static std::vector<std::array<int, 3>> kinds = [] {
+			std::vector<std::array<int, 3>> v;
+			std::stringstream ss(devenv("OPENC2E_TRACK"));
+			std::string item;
+			while (std::getline(ss, item, ';')) {
+				std::array<int, 3> k{};
+				if (sscanf(item.c_str(), "%d %d %d", &k[0], &k[1], &k[2]) == 3)
+					v.push_back(k);
+			}
+			return v;
+		}();
+		if (tickcount % every == 0)
+			for (auto& a : agents) {
+				if (!a || a->isDying())
+					continue;
+				bool match = false;
+				for (auto& k : kinds)
+					if ((!k[0] || k[0] == a->family) && (!k[1] || k[1] == a->genus) && (!k[2] || k[2] == (int)a->species))
+						match = true;
+				// (OPENC2E_TRACK_MARKED: only those a script marked with OV97)
+				static const bool markedOnly = devenv("OPENC2E_TRACK_MARKED") != nullptr;
+				if (!match || (markedOnly && !(a->var[97].hasInt() && a->var[97].getInt() != 0)))
+					continue;
+				float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+				auto mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
+				auto at = map->roomAt(cx, bottom - 1);
+				fmt::print("* TRACK t{} {} {} {} unid {} at ({:.0f},{:.0f}) {}x{} vel {:.1f},{:.1f} attr {} falling {} {}{} mid room {} bottom room {} floor {:.0f} script {} out {}\n",
+					tickcount, (int)a->family, (int)a->genus, a->species, a->getUNID(), a->x, a->y, a->getWidth(), a->getHeight(), (float)a->velx, (float)a->vely, a->getAttributes(),
+					(int)a->falling, a->carriedby ? fmt::format("carried by {} {} {} ", (int)a->carriedby->family, (int)a->carriedby->genus, a->carriedby->species) : std::string(),
+					a->invehicle ? fmt::format("riding {} {} {} ", (int)a->invehicle->family, (int)a->invehicle->genus, a->invehicle->species) : std::string(),
+					mid ? (int)mid->id : -1, at ? (int)at->id : -1, at ? at->floorYatX(cx) : -1.0f, a->getLastScript(), (int)a->outofroomsystem);
+			}
+	}
+
+	// developer aid: OPENC2E_WATCH_STUCK=N lists, every N ticks, what hangs
+	// where nothing holds it: creatures (not carried or riding) whose feet
+	// are in no room or more than 20 px over the floor under them, and
+	// objects that fall (physics) resting with nothing under them (as
+	// physics sees it: Agent::c2FreeBelow; most are fruit hanging on its
+	// plant, put there by the plant) or with their middle in no room, with
+	// how long each has been so
+	if (static const int stuckEvery = devenv("OPENC2E_WATCH_STUCK") ? atoi(devenv("OPENC2E_WATCH_STUCK")) : 0; stuckEvery > 0 && map && tickcount % stuckEvery == 0) {
+		static std::map<int, std::pair<unsigned int, std::pair<float, float>>> since; // unid: first seen, where
+		std::set<int> seen;
+		for (auto& a : agents) {
+			if (!a || a->isDying() || a->carriedby || a->invehicle)
+				continue;
+			const bool creature = a->family == 4;
+			if (!creature && !(a->family == 2 && a->sufferphysics()))
+				continue;
+			float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+			if (MetaRoom* m = map->metaRoomAt(a->x, a->y); m && m->wraparound() && cx >= m->x() + (int)m->width())
+				cx -= m->width();
+			auto at = map->roomAt(cx, bottom - 1);
+			auto mid = map->roomAt(cx, a->y + a->getHeight() / 2.0f);
+			std::string why;
+			if (!at && !mid)
+				why = "in no room";
+			else if (at) {
+				float line = at->floorpoints.size() ? at->floorYatX(cx) : 1e9f;
+				float edge = at->bottom.pointAtX(cx).y;
+				float under = std::min(line >= bottom - 1 ? line : 1e9f, edge);
+				if (creature) {
+					if (!a->falling && under - bottom > 20 && under < 1e8f)
+						why = fmt::format("{:.0f} px over room {}'s floor", under - bottom, at->id);
+				} else if (!a->falling && a->accg > 0 && a->c2FreeBelow(2))
+					why = fmt::format("resting on nothing in room {}", at->id);
+			}
+			if (why.empty())
+				continue;
+			int id = a->getUNID();
+			seen.insert(id);
+			auto it = since.find(id);
+			if (it == since.end() || std::hypot(it->second.second.first - a->x, it->second.second.second - a->y) > 4)
+				it = since.insert_or_assign(id, std::make_pair(tickcount, std::make_pair(a->x, a->y))).first;
+			fmt::print("* STUCK t{} {} {} {} unid {} at ({:.0f},{:.0f}) {}x{} vel {:.1f},{:.1f} attr {} falling {} {} for {} ticks script {}\n", tickcount, (int)a->family, (int)a->genus,
+				a->species, id, a->x, a->y, a->getWidth(), a->getHeight(), (float)a->velx, (float)a->vely, a->getAttributes(), (int)a->falling, why, tickcount - it->second.first, a->getLastScript());
+		}
+		for (auto it = since.begin(); it != since.end();)
+			it = seen.count(it->first) ? std::next(it) : since.erase(it);
 	}
 
 	// C2: free objects that have left the room system (fallen out of the
@@ -528,6 +748,68 @@ void World::tick() {
 	// that make or use ATP and ADP)
 	// (OPENC2E_DUMP_ORGANS=OV97: the creature a script marks with OV97 = 1,
 	// once it exists, e.g. one just made from a genome file)
+	// developer aid: OPENC2E_WATCH_CARRY=N prints, every N ticks, each object
+	// a creature carries: its picture (base + pose), the pickup point found
+	// for it (or none: the picture's top-left corner), its picture's size and
+	// where its painted pixels begin and end, and where it hangs: its top and
+	// painted bottom against the carrier's hand and feet
+	if (static const int wcEvery = devenv("OPENC2E_WATCH_CARRY") ? atoi(devenv("OPENC2E_WATCH_CARRY")) : 0; wcEvery > 0 && tickcount % wcEvery == 0)
+		for (auto& a : agents) {
+			if (!a || a->isDying() || !a->carriedby || !dynamic_cast<CreatureAgent*>(a->carriedby.get()))
+				continue;
+			Agent* c = a->carriedby.get();
+			SpritePart* sp = dynamic_cast<SpritePart*>(a->part(0));
+			unsigned int key = sp ? sp->getBase() + sp->getPose() : 0;
+			bool has = a->carried_points.count(key) > 0;
+			std::pair<int, int> cp = a->getCarriedPoint();
+			int w = sp ? (int)sp->getWidth() : 0, h = sp ? (int)sp->getHeight() : 0, top = -1, bottom = -1;
+			for (int yy = 0; sp && yy < h; yy++)
+				for (int xx = 0; xx < w; xx++)
+					if (!sp->transparentAt(xx, yy)) {
+						if (top < 0)
+							top = yy;
+						bottom = yy;
+						break;
+					}
+			std::pair<int, int> hand = c->getCarryPoint();
+			std::string keys;
+			for (auto& [k, v] : a->carried_points)
+				if (keys.size() < 80)
+					keys += fmt::format(" {}:{},{}", k, v.first, v.second);
+			if (keys.empty())
+				keys = " (none at all)";
+			fmt::print("* CARRY points{} | ", keys);
+			fmt::print("* CARRY t{} {} pose {} (first {}) point {}{},{} size {}x{} painted rows {}-{} | carrier {} {} {} hand y {:.0f} feet {:.0f} | object top {:.0f} painted bottom {:.0f} ({:+.0f} vs feet)\n", tickcount, a->identify(), key,
+				sp ? sp->getFirstImg() : 0, has ? "" : "none (corner) ", cp.first, cp.second, w, h, top, bottom, (int)c->family, (int)c->genus, c->species, c->y + hand.second,
+				c->y + c->getHeight(), a->y, a->y + bottom, a->y + bottom - (c->y + c->getHeight()));
+		}
+
+	// developer aid: OPENC2E_WATCH_ORGANS=N prints, every N ticks, each organ
+	// of the creature a script marks with OV97 (1 or 2): short- and
+	// long-term life force (% of full), injury, activations, and chemical
+	// 250 (to compare an illness with real C2's)
+	if (static const int woEvery = devenv("OPENC2E_WATCH_ORGANS") ? atoi(devenv("OPENC2E_WATCH_ORGANS")) : 0; woEvery > 0 && tickcount % woEvery == 0)
+		for (auto& a : agents) {
+			auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr;
+			auto* c2 = ca ? dynamic_cast<c2Creature*>(ca->getCreature()) : nullptr;
+			if (!c2 || !a->var[97].hasInt() || a->var[97].getInt() < 1)
+				continue;
+			std::string line = fmt::format("* ORGANS t{} mark {} chem250 {} |", tickcount, a->var[97].getInt(), (int)c2->getChemical(250));
+			// (OPENC2E_WATCH_CHEMS="60,61,...": those chemicals too)
+			if (const char* wc = devenv("OPENC2E_WATCH_CHEMS")) {
+				std::stringstream cs(wc);
+				std::string n;
+				line = line.substr(0, line.size() - 1) + "chems";
+				while (std::getline(cs, n, ','))
+					if (!n.empty())
+						line += fmt::format(" {}:{}", n, (int)c2->getChemical((unsigned char)atoi(n.c_str())));
+				line += " |";
+			}
+			for (auto& o : c2->getOrgans())
+				line += fmt::format(" {:.1f}/{:.1f}/{}/{}", 100.0f * o->getShortTermLifeforce() / std::max(1.0f, o->getInitialLifeforce()),
+					100.0f * o->getLongTermLifeforce() / std::max(1.0f, o->getInitialLifeforce()), (int)o->getInjuryToApply(), o->getActivations());
+			fmt::print("{}\n", line);
+		}
 	static bool organsDumped = false;
 	if (static const char* dmEnv = devenv("OPENC2E_DUMP_ORGANS"); dmEnv && !organsDumped && tickcount % 100 == 70) {
 		bool byMark = std::string(dmEnv) == "OV97";
@@ -658,6 +940,82 @@ void World::tick() {
 		}
 	}
 
+	// C2: objects lying wholly under a floor line too solid for them (its
+	// floor value above 0 but below their size) are set back on it (owner's
+	// screenshot, 2026-11-26: a guitar, a vase, a launcher and a critter's
+	// leaving at the bottom of the garden rooms under the dome, 145 px down
+	// in the painted earth; their floor lines, value 10, let only seeds
+	// through). The lift onto a floor line as an object moves (Agent's
+	// physics) is for value 0 only, since a lift's shaft is used beneath its
+	// line; here, nothing in a lift's column is moved. Every 100 ticks,
+	// objects at rest only.
+	if (engine.version == 2 && map && tickcount % 100 == 61 && !devenv("OPENC2E_NO_UNDERLINE_RESCUE")) {
+		static const bool watchRescue = devenv("OPENC2E_WATCH_SUNK") != nullptr;
+		std::vector<std::pair<float, float>> liftColumns;
+		for (auto& a : agents)
+			if (a && dynamic_cast<Lift*>(a.get()))
+				liftColumns.emplace_back(a->x, a->x + a->getWidth());
+		for (auto& a : agents) {
+			if (!a || a->isDying() || a->carriedby || a->invehicle || a->family != 2 || !(a->attr & 64) || !a->sufferphysics() || a->velx != 0.0f || a->vely != 0.0f)
+				continue;
+			float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+			std::shared_ptr<Room> r = map->roomAt(cx, bottom - 1);
+			if (!r || r->type == 2 || r->floorpoints.empty() || r->floorvalue == 0 || a->size <= r->floorvalue)
+				continue;
+			float line = r->floorYatX(cx);
+			if (a->y < line + 1.0f || line <= r->y_left_ceiling)
+				continue;
+			bool inShaft = false;
+			for (auto& [l, rgt] : liftColumns)
+				if (cx >= l && cx <= rgt)
+					inShaft = true;
+			if (inShaft)
+				continue;
+			if (watchRescue)
+				fmt::print("* RESCUED {} {} {} from under room {}'s floor line at ({:.0f}, {:.0f}) onto it at {:.0f}\n", (int)a->family, (int)a->genus, a->species, r->id, cx, bottom, line);
+			a->moveTo(a->x, line - a->getHeight());
+		}
+	}
+
+	// developer aid: OPENC2E_WATCH_BURY prints each object (family 2, with
+	// collisions) at the moment it becomes buried: under a floor line it is
+	// too big to pass (floor value above 0), or in a room with every doorway
+	// shut; with where it was 5 ticks before
+	static const bool watchBury = devenv("OPENC2E_WATCH_BURY") != nullptr;
+	if (watchBury && map && tickcount % 5 == 0) {
+		struct Was {
+			bool buried = false;
+			float x = 0, y = 0;
+			int room = -2; // (-2: not seen yet; what is buried at load is not news)
+			bool carried = false;
+		};
+		static std::map<Agent*, Was> was;
+		for (auto& a : agents) {
+			if (!a || a->isDying() || a->family != 2 || !(a->attr & 64))
+				continue;
+			float cx = a->x + a->getWidth() / 2.0f, bottom = a->y + a->getHeight();
+			auto r = map->roomAt(cx, bottom - 1);
+			bool buried = false;
+			std::string why;
+			if (r && r->floorpoints.size() && r->floorvalue > 0 && a->size > r->floorvalue && bottom > r->floorYatX(cx) + 20.0f && !a->carriedby && !a->invehicle) {
+				buried = true;
+				why = fmt::format("under room {}'s floor line ({:.0f}, value {})", r->id, r->floorYatX(cx), (int)r->floorvalue);
+			} else if (r && r->allDoorsShut() && !a->carriedby && !a->invehicle) {
+				buried = true;
+				why = fmt::format("in room {}, every doorway shut", r->id);
+			}
+			Was& w = was[a.get()];
+			if (buried && !w.buried && w.room != -2)
+				fmt::print("* BURIED {} {} {} unid {} at {:.0f},{:.0f} {}; 5 ticks before at {:.0f},{:.0f} room {}{}; vel {:.1f},{:.1f} script {} outofroomsystem {}\n", (int)a->family, (int)a->genus,
+					a->species, a->getUNID(), cx, bottom, why, w.x, w.y, w.room, w.carried ? " (carried)" : "", (float)a->velx, (float)a->vely, a->getLastScript(), (int)a->outofroomsystem);
+			w.buried = buried;
+			w.x = cx;
+			w.y = bottom;
+			w.room = r ? (int)r->id : -1;
+			w.carried = a->carriedby || a->invehicle;
+		}
+	}
+
 	// developer aid: OPENC2E_WATCH_SUNK=N lists, every N ticks, creatures
 	// and objects sunk into a solid floor (bottom more than 20 px below the
 	// floor of their room, where that floor is solid) or outside the rooms
@@ -713,6 +1071,16 @@ CompoundPart* World::partAt(unsigned int x, unsigned int y, bool obey_all_transp
 
 	MetaRoom* m = world.map->metaRoomAt(x, y); // for wraparound checking
 
+	// C1/C2 objects are hit by their box, as in the game; but first by what
+	// is drawn there, so an object's clear corners do not hide a creature or
+	// another object behind it (a playtester, 2026-12-04: "the transparent
+	// pixels of this item when not in use cover up the norn and I can't
+	// touch them. This has happened with the water fountains before too").
+	// The box still counts where nothing is drawn under the pointer.
+	// (developer aid: OPENC2E_CLICK_BOXES=1 hits by the box alone, as before,
+	// for comparison: clickByBoxes)
+	static const bool boxesOnly = devenv("OPENC2E_CLICK_BOXES") != nullptr;
+	for (int pass = engine.version < 3 && !boxesOnly && !clickByBoxes ? 0 : 1; pass < 2; pass++)
 	for (auto p : zorder) {
 		if (p->getParent() == theHand)
 			continue;
@@ -758,6 +1126,8 @@ CompoundPart* World::partAt(unsigned int x, unsigned int y, bool obey_all_transp
 			continue;
 
 		SpritePart* s = dynamic_cast<SpritePart*>(p);
+		if (pass == 0 && (!s || s->transparentAt(ax - s->x, ay - s->y)))
+			continue;
 		if (s && s->isTransparent() && obey_all_transparency) {
 			// transparent parts in C1/C2 are scenery
 			// TODO: always true? you can't sekritly set parts to be transparent in C2?
@@ -807,7 +1177,176 @@ std::shared_ptr<Agent> World::lookupUNID(int unid) {
 	return unidmap[unid].lock();
 }
 
-void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent) {
+// The drawing order (renders, bottom to top) and the clicking order (zorder,
+// top to bottom) are sorted sets keyed on each part's plane as it is now. A
+// plane can change without the part being put back in its place (a creature
+// boarding a lift or cable car, or anything carried when its carrier's plane
+// changes), and then the set is out of order: later insertions land in the
+// wrong places, so a creature put back after being carried could be drawn
+// behind the medicine cabinet (owner, 2026-12-03). Checked before drawing
+// (one pass) and rebuilt when out of order.
+// (2026-12-12, performance: the same answers as std::is_sorted with the
+// sets' own comparisons, which asked each piece for its plane up to four
+// times and cast both pieces of every pair; here each piece's plane is asked
+// once and it is cast only when it shares its neighbour's plane. The check
+// ran every frame and was about a tenth of the game's time.)
+static bool planeBefore(unsigned int a, unsigned int b) {
+	if (engine.bmprenderer)
+		return (int)a < (int)b;
+	if (engine.version < 3)
+		return c2PlaneKey(a) < c2PlaneKey(b);
+	return a < b;
+}
+
+static bool rendersInOrder(const std::multiset<renderable*, renderablezorder>& set) {
+	auto it = set.begin();
+	if (it == set.end())
+		return true;
+	const renderable* prev = *it;
+	unsigned int prevZ = prev->getZOrder();
+	const CompoundPart* prevPart = nullptr;
+	bool prevCast = false;
+	for (++it; it != set.end(); ++it) {
+		const renderable* cur = *it;
+		const unsigned int curZ = cur->getZOrder();
+		// out of order where renderablezorder()(cur, prev)
+		if (curZ == prevZ) {
+			if (!prevCast)
+				prevPart = dynamic_cast<const CompoundPart*>(prev);
+			const CompoundPart* curPart = dynamic_cast<const CompoundPart*>(cur);
+			if (prevPart && curPart && partzorder()(prevPart, curPart))
+				return false;
+			prevPart = curPart;
+			prevCast = true;
+		} else {
+			if (planeBefore(curZ, prevZ))
+				return false;
+			prevCast = false;
+		}
+		prev = cur;
+		prevZ = curZ;
+	}
+	return true;
+}
+
+static bool partsInOrder(const std::multiset<CompoundPart*, partzorder>& set) {
+	auto it = set.begin();
+	if (it == set.end())
+		return true;
+	const CompoundPart* prev = *it;
+	const Agent* prevParent = prev->getParent();
+	unsigned int prevParentZ = prevParent->getZOrder();
+	for (++it; it != set.end(); ++it) {
+		const CompoundPart* cur = *it;
+		const Agent* curParent = cur->getParent();
+		const unsigned int curParentZ = curParent->getZOrder();
+		// out of order where partzorder()(cur, prev)
+		bool before;
+		if (curParent == prevParent)
+			before = cur->part_sequence_number > prev->part_sequence_number;
+		else if (curParentZ == prevParentZ)
+			before = cur->getZOrder() > prev->getZOrder();
+		else
+			before = planeBefore(prevParentZ, curParentZ);
+		if (before)
+			return false;
+		prev = cur;
+		prevParent = curParent;
+		prevParentZ = curParentZ;
+	}
+	return true;
+}
+
+namespace {
+struct AgentShortlist {
+	unsigned long stamp = ~0ul;
+	std::vector<Agent*> list;
+};
+} // namespace
+
+static const std::vector<Agent*>& shortlist(AgentShortlist& s, bool (*keep)(const Agent&)) {
+	if (s.stamp != world.agentsStamp) {
+		s.stamp = world.agentsStamp;
+		s.list.clear();
+		for (auto& a : world.agents)
+			if (a && keep(*a))
+				s.list.push_back(a.get());
+	} else if (static const bool check = devenv("OPENC2E_CHECK_SHORTLISTS") != nullptr; check) {
+		// (developer aid: the list kept against a fresh one, each time)
+		static unsigned long asked = 0, differ = 0;
+		std::vector<Agent*> fresh;
+		for (auto& a : world.agents)
+			if (a && keep(*a))
+				fresh.push_back(a.get());
+		asked++;
+		if (fresh != s.list)
+			differ++;
+		if (asked % 20000 == 0)
+			fmt::print("* CHECK_SHORTLISTS {} kept lists used, {} differ\n", asked, differ);
+	}
+	return s.list;
+}
+
+const std::vector<Agent*>& World::creaturesNow() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent& a) { return a.family == 4; });
+}
+
+const std::vector<Agent*>& World::genus25Now() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent& a) { return a.genus == 25; });
+}
+
+// (Creature::chooseAgents walks this, not the list of shared pointers: a
+// plain array is much quicker to walk, 2026-12-12)
+const std::vector<Agent*>& World::agentsNow() {
+	static AgentShortlist s;
+	return shortlist(s, [](const Agent&) { return true; });
+}
+
+void World::keepRendersSorted() {
+	const bool rendersOk = rendersInOrder(renders);
+	const bool partsOk = partsInOrder(zorder);
+	if (static const bool check = devenv("OPENC2E_CHECK_RENDER_ORDER") != nullptr; check) {
+		// (developer aid: the old check beside the new, every frame)
+		static unsigned long frames = 0, differ = 0;
+		frames++;
+		if (rendersOk != std::is_sorted(renders.begin(), renders.end(), renders.key_comp()) || partsOk != std::is_sorted(zorder.begin(), zorder.end(), zorder.key_comp()))
+			differ++;
+		if (frames % 1000 == 0)
+			fmt::print("* CHECK_RENDER_ORDER {} frames, {} differ\n", frames, differ);
+	}
+	if (rendersOk && partsOk)
+		return;
+	static int told = 0;
+	if (told < 5) {
+		// which piece was out of its place, for tracking down what moved it
+		auto name = [](renderable* r) {
+			auto* p = dynamic_cast<CompoundPart*>(r);
+			Agent* a = p ? p->getParent() : nullptr;
+			return a ? fmt::format("{} {} {} plane {} (own {}{}{})", (int)a->family, (int)a->genus, a->species, r->getZOrder(), a->zorder,
+						   a->carriedby ? ", carried" : "", a->invehicle ? ", in a vehicle" : "")
+					 : fmt::format("plane {}", r->getZOrder());
+		};
+		std::string what = "parts list";
+		if (!rendersOk)
+			for (auto it = renders.begin(), nx = std::next(it); nx != renders.end(); ++it, ++nx)
+				if (renders.key_comp()(*nx, *it)) {
+					what = name(*it) + " before " + name(*nx);
+					break;
+				}
+		fmt::print("* Drawing order was out of order (a plane changed without a re-sort): {}; sorted again\n", what);
+		told++;
+	}
+	std::vector<renderable*> all(renders.begin(), renders.end());
+	for (auto* r : all)
+		r->zapZOrder();
+	for (auto* r : all)
+		r->addZOrder();
+}
+
+void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of, unsigned int photo_extras) {
+	Starfreckle::beginDraw(); // (starfreckle's lights are noted afresh as the creatures are drawn)
 	assert(surface);
 	surface->renderClear();
 
@@ -840,6 +1379,17 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		// if we're on the second pass, render to the *right* of the normal area
 		surface->renderCreaturesImage(bkgd, 0, destx + m->width(), desty);
 	}
+	// and the picture under the map, when it has one (C1Layer.h)
+	if (auto below = m->belowBackground()) {
+		surface->renderCreaturesImage(below, 0, destx, desty + (int)m->height());
+		if (m->wraparound())
+			surface->renderCreaturesImage(below, 0, destx + m->width(), desty + (int)m->height());
+		if (auto seam = m->seam()) {
+			surface->renderCreaturesImage(seam, 0, destx, desty + m->seamY());
+			if (m->wraparound())
+				surface->renderCreaturesImage(seam, 0, destx + m->width(), desty + m->seamY());
+		}
+	}
 	// the light through the day (C2): a filter over everything in the world
 	// but the hand and speech bubbles, drawn just before the first of those
 	// (not in a creature's photo)
@@ -850,31 +1400,11 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	// jumps)
 	const float glide = 1.0f - engine.tickFraction();
 	const bool smooth = SkeletalCreature::smoothMovement();
-	auto glideOffset = [&](renderable* r, int& gx, int& gy) {
+	// how far back an agent is drawn as a whole: a creature a script carries
+	// along, a vehicle and what rides in it
+	auto ownGlide = [&](Agent* a, int& gx, int& gy) {
 		gx = gy = 0;
-		auto* p = dynamic_cast<CompoundPart*>(r);
-		if (!p)
-			return;
-		Agent* a = p->getParent();
-		// what a creature drawn between poses (SmoothMovement.cpp) carries,
-		// its speech, and the selected one's halo (2 1 3), go with it
-		if (smooth) {
-			float dx, dy;
-			auto shifted = [&](Agent* by, int what) {
-				auto* sc = dynamic_cast<SkeletalCreature*>(by);
-				if (!sc || !(what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy)))
-					return;
-				gx = (int)std::lround(dx);
-				gy = (int)std::lround(dy);
-			};
-			if (a->carriedby)
-				shifted(a->carriedby.get(), 0);
-			else if (a->floatingagent)
-				shifted(a->floatingagent.get(), 1);
-			else if (a->family == 2 && a->genus == 1 && a->species == 3)
-				shifted(selectedcreature.get(), 2);
-		}
-		if (glide <= 0)
+		if (!a || glide <= 0)
 			return;
 		// a creature carried along by a script (the stream under the cave
 		// lift's dock moves it a few px every tick) glides too, rather than
@@ -884,8 +1414,9 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			float dx = sc->x - sc->tickstartx, dy = sc->y - sc->tickstarty;
 			if (std::fabs(dx) > 64 || std::fabs(dy) > 64)
 				return;
-			gx = -(int)std::lround(dx * glide);
-			gy = -(int)std::lround(dy * glide);
+			const float g = std::clamp(1.0f - SkeletalCreature::drawnTickFraction(), 0.0f, 1.0f);
+			gx = -(int)std::lround(dx * g);
+			gy = -(int)std::lround(dy * g);
 			return;
 		}
 		Vehicle* v = dynamic_cast<Vehicle*>(a->invehicle ? a->invehicle.get() : a);
@@ -897,6 +1428,56 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		gx = -(int)std::lround(dx * glide);
 		gy = -(int)std::lround(dy * glide);
 	};
+	auto glideOffset = [&](renderable* r, int& gx, int& gy) {
+		gx = gy = 0;
+		auto* p = dynamic_cast<CompoundPart*>(r);
+		if (!p)
+			return;
+		Agent* a = p->getParent();
+		// what a creature drawn between poses (SmoothMovement.cpp) carries,
+		// its speech, and the selected one's halo (2 1 3), go with it
+		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
+					  a->family == 2 && a->genus == 1 && a->species == 3 ? selectedcreature.get() : nullptr;
+		if (smooth && with) {
+			float dx, dy;
+			auto* sc = dynamic_cast<SkeletalCreature*>(with);
+			// (a swimmer is drawn gliding as a whole: Swimming.cpp)
+			if (int sx, sy; sc && sc->swimGlide(sx, sy)) {
+				gx = sx, gy = sy;
+				return;
+			}
+			const int what = a->carriedby ? 0 : a->floatingagent ? 1 : 2;
+			if (sc && (what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy))) {
+				gx = (int)std::lround(dx);
+				gy = (int)std::lround(dy);
+			}
+		}
+		// and with the glide of what carries it, or what it floats on, as a
+		// whole: a creature riding a lift or a boat, or carried along by a
+		// script, was drawn back along the move while what it held stayed
+		// ahead of it, up to a whole tick's move (the sea pads' throw moves
+		// one up to 40 px a tick; a playtester: "toys ... can be seen moving
+		// a fair distance away from the creature that is carrying it")
+		int ox, oy;
+		ownGlide(with ? with : a, ox, oy);
+		// developer aid: OPENC2E_WATCH_HELD_DRAWN=N prints a carried object
+		// drawn more than N px from where its carrier's hand is drawn (the
+		// carrier's glide as a whole left out, as before 2026-12-18)
+		if (static const int heldDrawn = devenv("OPENC2E_WATCH_HELD_DRAWN") ? atoi(devenv("OPENC2E_WATCH_HELD_DRAWN")) : 0; heldDrawn > 0 && a->carriedby && std::hypot(ox, oy) > heldDrawn) {
+			static unsigned int lastTick = 0, said = 0;
+			if (world.tickcount != lastTick || said < 1) {
+				said = world.tickcount != lastTick ? 0 : said + 1;
+				lastTick = world.tickcount;
+				fmt::print("* HELD DRAWN t{} {} {} {} by {} {} {}: carrier glides {},{} as a whole\n", world.tickcount, (int)a->family, (int)a->genus, a->species,
+					(int)a->carriedby->family, (int)a->carriedby->genus, a->carriedby->species, ox, oy);
+			}
+		}
+		static const bool oldHeldGlide = devenv("OPENC2E_OLD_HELD_GLIDE") != nullptr; // (to compare)
+		if (with && oldHeldGlide)
+			return;
+		gx += ox;
+		gy += oy;
+	};
 
 	// the passes over a world whose ends join: where the objects are, and a
 	// world's width to the right and to the left, when the view comes near
@@ -906,36 +1487,77 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 	const bool passRight = m->wraparound() && (int)m->width() - (adjustx - (int)m->x()) < surface->getWidth() + seamReach;
 	const bool passLeft = m->wraparound() && adjustx - (int)m->x() < seamReach;
 
+	// the weather: in the window's view, and in a photo that asks for it
+	// (Caitlin, 2026-12-21: "taking a photo does not include weather"), as it
+	// is at that moment, the window's own rain and clouds left as they were
+	const bool photoWeather = only_creature && !bare && (photo_extras & PHOTO_WEATHER);
+	const bool weather = photoWeather || (!only_creature && cam == engine.camera.get());
+	bool weatherDue = photoWeather; // (a photo's, still to be drawn)
+	std::optional<Weather::InPhoto> inPhoto;
+	if (photoWeather)
+		inPhoto.emplace();
+	if (weather)
+		Weather::drawRainbowBehind(surface, m, adjustx, adjusty);
+
 	// render all the agents
+	keepRendersSorted();
+	bool floods = !weather; // (drawn, or not to be)
 	for (auto render : renders) {
+		if (!floods && render->getZOrder() >= Weather::FLOOD_PLANE) {
+			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
+			floods = true;
+		}
+		if (weatherDue) { // (in front of everything but speech bubbles, as in the window)
+			auto* p = dynamic_cast<CompoundPart*>(render);
+			Agent* owner = p ? p->getParent() : nullptr;
+			if (owner && (owner == (Agent*)world.hand() || typeid(*owner) == typeid(Bubble))) {
+				Weather::draw(surface, m, adjustx, adjusty);
+				weatherDue = false;
+			}
+		}
 		if (!lit) {
 			auto* p = dynamic_cast<CompoundPart*>(render);
 			Agent* owner = p ? p->getParent() : nullptr;
 			if (owner && (owner == (Agent*)world.hand() || typeid(*owner) == typeid(Bubble))) {
+				if (!only_creature && cam == engine.camera.get())
+					Weather::draw(surface, m, adjustx, adjusty);
 				SkyTint::draw(surface, m, destx, desty);
-				Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_agent);
+				Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 				lit = true;
 			}
 		}
-		if (skip_hand || only_creature || skip_agent) {
+		if (skip_hand || only_creature || skip_agent || skip_bubbles_of) {
 			auto* p = dynamic_cast<CompoundPart*>(render);
 			Agent* owner = p ? p->getParent() : nullptr;
 			if (skip_hand && owner && owner == (Agent*)world.hand())
 				continue;
 			// (the Creature's View: the creature does not see itself, nor its
-			// own speech bubbles, which float on it; owner, 2026-11-17)
+			// own speech bubbles, which float on it; owner, 2026-11-17; each
+			// can be shown, in Preferences, 2026-11-25)
 			if (skip_agent && owner == skip_agent)
 				continue;
-			if (skip_agent && owner && dynamic_cast<Bubble*>(owner) && owner->floatingagent.get() == skip_agent)
+			if (skip_bubbles_of && owner && dynamic_cast<Bubble*>(owner) && owner->floatingagent.get() == skip_bubbles_of)
 				continue;
 			if (bare && only_creature && owner != only_creature)
 				continue;
-			// a photo (only_creature): no speech bubbles either (owner, 2026-11-11)
-			if (only_creature && owner && dynamic_cast<Bubble*>(owner))
+			// a photo (only_creature): no speech bubbles either (owner,
+			// 2026-11-11), unless the photo asks for them: its creature's,
+			// and the others' too when they are in it (2026-12-01)
+			if (only_creature && owner && dynamic_cast<Bubble*>(owner) &&
+				!((photo_extras & PHOTO_SPEECH) && (owner->floatingagent.get() == only_creature || ((photo_extras & PHOTO_OTHERS) && dynamic_cast<CreatureAgent*>(owner->floatingagent.get())))))
 				continue;
-			if (only_creature && owner && owner != only_creature) {
+			if (only_creature && owner && owner != only_creature && !(photo_extras & PHOTO_OTHERS)) {
 				auto isOther = [&](Agent* x) { return x && x != only_creature && dynamic_cast<CreatureAgent*>(x); };
 				if (isOther(owner) || isOther(owner->carriedby.get()))
+					continue;
+			}
+			// and no objects, unless asked for: the creature on the room's
+			// background, with what it holds (and what the others hold,
+			// when they are in it; owner, 2026-12-01)
+			if (only_creature && !bare && owner && owner != only_creature && !(photo_extras & PHOTO_OBJECTS) && !dynamic_cast<Bubble*>(owner) &&
+				!dynamic_cast<CreatureAgent*>(owner)) {
+				Agent* holder = owner->carriedby.get();
+				if (!(holder == only_creature || ((photo_extras & PHOTO_OTHERS) && dynamic_cast<CreatureAgent*>(holder))))
 					continue;
 			}
 		}
@@ -953,10 +1575,17 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		}
 	}
 	if (!lit) {
+		if (!only_creature && cam == engine.camera.get())
+			Weather::draw(surface, m, adjustx, adjusty);
 		SkyTint::draw(surface, m, destx, desty);
 		if (!only_creature) // (not in a photo)
-			Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_agent);
+			Thoughts::draw(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, skip_bubbles_of);
 	}
+	if (weatherDue)
+		Weather::draw(surface, m, adjustx, adjusty);
+	inPhoto.reset();
+	if (only_creature && !bare && (photo_extras & PHOTO_THOUGHTS))
+		Thoughts::drawInPhoto(surface, adjustx, adjusty, m->wraparound() ? (int)m->width() : 0, (photo_extras & PHOTO_OTHERS) ? nullptr : only_creature);
 
 	// render port connection lines. TODO: these should be rendered as some kind
 	// of renderable, not directly like this.
@@ -1243,6 +1872,21 @@ std::string World::generateMoniker(std::string basename) {
 
 int World::findCategory(unsigned char family, unsigned char genus, unsigned short species) {
 	if (engine.version < 3) {
+		// Zeetures's steam sauna (additions/sauna.cos: the sphere's parts,
+		// 2 3 280-299, and its valve, 2 8 201) is a machine, not "nature"
+		// and a "dispensor" (Caitlin, playtesting, 2026-12-13; owner: "sounds
+		// good"). The mind takes a machine as it does a dispenser (pressed).
+		if (family == 2 && ((genus == 3 && species >= 280 && species <= 299) || (genus == 8 && species == 201)))
+			return 35; // (3 9 0: "machine")
+		// The Shee statue on its throne (owner and Caitlin, 2026-12-14): its
+		// body, 2 19 8 (additions/throne-statue.cos), is a thing creatures
+		// see and go to, of the kind C2 leaves unused and its word "Shee"
+		// (Language::SHEE_KIND); its eyes and lit hands, 2 19 6 and 2 19 7,
+		// were "badcritters" in C2 and are now only parts of it
+		if (family == 2 && genus == 19 && species == 8)
+			return 34; // (Language::SHEE_KIND)
+		if (family == 2 && genus == 19 && (species == 6 || species == 7))
+			return -1;
 		if (family == 2 && genus == 1 && species == 1)
 			return genus; // 2 1 1 (hand) -> 1
 		if (family == 2 && genus > 1 && genus < 26)
@@ -1306,6 +1950,9 @@ void World::tickClimate() {
 	for (auto& r : rooms)
 		if (r->tempf < 0.0f || (int)std::lround(r->tempf) != r->temp)
 			r->tempf = (float)std::clamp(r->temp, 0, 255); // first step, or a script changed it
+	// (a room's doorways together pass at most this share of its difference
+	// in a step, less where a heat source also pulls: Room::spreadLimit)
+	auto cap = [&](const Room& x) { return 0.9f - 0.5f * (ambientPull + (x.hsrc != 0 ? sourcePull : 0.0f)); };
 	std::vector<float> next(rooms.size());
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
@@ -1313,13 +1960,17 @@ void World::tickClimate() {
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
-			t += spread * (std::min(door.perm, 255) / 255.0f) * (n->tempf - r.tempf);
+			t += spread * Room::spreadLimit(r, cap(r), *n, cap(*n), spread) * (std::min(door.perm, 255) / 255.0f) * (n->tempf - r.tempf);
 		}
 		if (r.hsrc != 0) {
 			float target = ambient + (r.hsrc > 0 ? 30.0f : -30.0f) * std::sqrt((float)std::abs(r.hsrc));
 			t += sourcePull * (std::clamp(target, 0.0f, 255.0f) - r.tempf);
 		}
 		t += ambientPull * (ambient - r.tempf);
+		// the weather (WeatherCreatures.cpp): snow chills the rooms under the
+		// open sky, a heatwave heats them, rain and fog cool them a little
+		if (float target, pull; Weather::climatePull(&r, target, pull))
+			t += std::min(1.0f, pull) * (target - r.tempf);
 		next[i] = std::clamp(t, 0.0f, 255.0f);
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
@@ -1379,7 +2030,7 @@ void World::tickPressure() {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
 			float open = std::min(door.perm, 255) / 255.0f;
-			p += spread * open * (n->presf - r.presf);
+			p += spread * Room::spreadLimit(r, 0.85f, *n, 0.85f, spread) * open * (n->presf - r.presf);
 			auto [nx, ny] = middle(*n);
 			float dx = nx - rx, dy = ny - ry;
 			if (wrapWidth > 0 && std::fabs(dx) > wrapWidth / 2) // across the world's seam
@@ -1430,7 +2081,7 @@ void World::tickRadiation() {
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
-			v += spread * (std::min(door.perm, 255) / 255.0f) * (n->radnf - r.radnf);
+			v += spread * Room::spreadLimit(r, 0.85f, *n, 0.85f, spread) * (std::min(door.perm, 255) / 255.0f) * (n->radnf - r.radnf);
 		}
 		v += sourceRate * (float)r.rsrc - loss * r.radnf;
 		next[i] = std::clamp(v, 0.0f, 255.0f);
@@ -1441,25 +2092,41 @@ void World::tickRadiation() {
 	}
 }
 
-// C2's nutrient cycle (owner's choices, 2026-11-17: a full cycle, the dead
-// feeding the soil, nutrients seeping downhill with water, saved with the
-// world). The game's own scripts add organic nutrient (ONTR) to a room as
-// things rot there and let some plants and fungi feed on it; some plants
-// need inorganic nutrient (INTR) within a range to live. Every 50 ticks:
-// - organic nutrient above the room's own level (the world file's) breaks
-//   down into inorganic, about half in one game season at the comfortable
-//   105, twice as fast for each 50 warmer (a quarter to four times);
-// - both seep through open doorways: downhill (a room whose floor is lower)
-//   a little each step, level rooms even out slowly, water rooms mix;
-// - each room settles slowly back toward its own levels (surplus leaches
-//   away, a shortfall is made good), so the game's plant habitats hold.
-// Scripts' changes are taken up as they come. Kept 0-255.
+// C2's nutrient cycle: buffered soil (owner's choice, 2026-12-14, option C
+// of nutrient-model-proposal.md; it replaces the cycle of 2026-11-17).
+//
+// In C2 as shipped the engine leaves both numbers alone: scripts add organic
+// nutrient (ONTR) as things rot and die (+5, +50) and fungi and snails eat
+// it, while inorganic nutrient (INTR, minerals) is never written at all,
+// only read: a habitat map, each plant's seed rooting only within its own
+// band (pears 90-180, trumpet flowers 70-180, tomatoes 70-100, ...). The
+// cycle of 2026-11-17 let minerals wander: downhill seepage carried rooms'
+// whole stores into the rooms at the bottom of the map, which had no way
+// out, rooms short of organic were refilled from nothing, and decay turned
+// organic into minerals one for one. The forest floor under the treehouse
+// reached 204-255 and every plant there died out.
+//
+// Now, as in real soil (first-order decay, most of a dead thing's carbon
+// breathed out, organic matter staying put, mobile minerals leaching with
+// water, soils buffered by their rock), every 50 ticks:
+// - organic above the room's own level (the world file's; its humus, which
+//   does not decay) decays, about half in a game season at 105, x1.5 for
+//   each 50 warmer (field soils' Q10 of about 1.5); 30% of what decays
+//   becomes minerals and the rest leaves the world. Nothing refills a room
+//   short of organic; organic moves only in water (rooms mixing).
+// - minerals stay within 25 of the room's own level (the soil's buffering:
+//   richer for a while where things died, poorer where bushes feed) and
+//   settle back toward it; only the surplus above it leaches, downhill
+//   through open doorways, or, from a room with no way down, away to the
+//   ground water; water rooms mix their surpluses.
+// Scripts' changes are taken up as they come (and held to the band).
 void World::tickNutrients() {
 	static unsigned int counter = 0;
 	static const bool off = devenv("OPENC2E_NO_NUTRIENT_CYCLE") != nullptr; // (A/B testing)
 	if (off || ++counter % 50 != 0 || !map || engine.version != 2)
 		return;
-	const float breakdown = 0.0005f, settle = 0.0005f, seepDown = 0.002f, seepLevel = 0.001f, mixWater = 0.003f;
+	const float decay = 0.0005f, mineralYield = 0.3f, settle = 0.002f, leach = 0.002f, mixWater = 0.003f;
+	const float band = 25.0f;
 	const auto& rooms = map->getRooms();
 	for (auto& r : rooms) {
 		if (r->ontrBase < 0)
@@ -1481,16 +2148,18 @@ void World::tickNutrients() {
 	auto floorOf = [](const Room& r) { return (float)std::max(r.y_left_floor, r.y_right_floor); };
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
-		// breakdown of the surplus, faster where warm
-		float warm = std::clamp(std::pow(2.0f, ((float)r.temp - 105.0f) / 50.0f), 0.25f, 4.0f);
-		float surplus = std::max(0.0f, r.ontrf - (float)r.ontrBase);
-		float made = breakdown * warm * surplus;
-		o[i] -= made;
-		in[i] += made;
-		// settling back toward the room's own levels
-		o[i] += settle * ((float)r.ontrBase - r.ontrf) * (r.ontrf < r.ontrBase ? 1.0f : 0.0f);
-		in[i] += settle * ((float)r.intrBase - r.intrf);
-		// seeping through open doorways
+		// decay of the organic surplus, faster where warm; a part of it
+		// becomes minerals
+		float warm = std::clamp(std::pow(1.5f, ((float)r.temp - 105.0f) / 50.0f), 0.3f, 3.0f);
+		float decayed = decay * warm * std::max(0.0f, r.ontrf - (float)r.ontrBase);
+		o[i] -= decayed;
+		in[i] += mineralYield * decayed;
+		// minerals settle back toward the room's own level
+		float surplus = r.intrf - (float)r.intrBase;
+		in[i] -= settle * surplus;
+		// through open doorways: water rooms mix (organic, and the minerals'
+		// surpluses); the mineral surplus leaches downhill
+		bool wayDown = false;
 		for (auto& [n, door] : r.getDoors()) {
 			if (!n || door.perm <= 0 || n.get() == &r)
 				continue;
@@ -1499,32 +2168,34 @@ void World::tickNutrients() {
 				continue;
 			size_t j = it->second;
 			float open = std::min(door.perm, 255) / 255.0f;
-			float rate;
-			if (r.type == 2 && n->type == 2)
-				rate = mixWater; // water mixes: half each way
-			else if (floorOf(*n) > floorOf(r) + 20.0f)
-				rate = seepDown; // downhill, one way
-			else if (std::fabs(floorOf(*n) - floorOf(r)) <= 20.0f)
-				rate = seepLevel;
-			else
-				continue; // uphill: nothing
-			bool oneWay = !(r.type == 2 && n->type == 2) && floorOf(*n) > floorOf(r) + 20.0f;
-			float dO = rate * open * (oneWay ? r.ontrf : 0.5f * (r.ontrf - n->ontrf));
-			float dI = rate * open * (oneWay ? r.intrf : 0.5f * (r.intrf - n->intrf));
-			if (dO > 0) {
-				o[i] -= dO;
-				o[j] += dO;
-			}
-			if (dI > 0) {
-				in[i] -= dI;
-				in[j] += dI;
+			if (r.type == 2 && n->type == 2) {
+				float dO = mixWater * open * 0.5f * (r.ontrf - n->ontrf);
+				float dI = mixWater * open * 0.5f * (surplus - (n->intrf - (float)n->intrBase));
+				if (dO > 0) {
+					o[i] -= dO;
+					o[j] += dO;
+				}
+				if (dI > 0) {
+					in[i] -= dI;
+					in[j] += dI;
+				}
+			} else if (floorOf(*n) > floorOf(r) + 20.0f) {
+				wayDown = true;
+				if (surplus > 0) {
+					float d = leach * open * surplus;
+					in[i] -= d;
+					in[j] += d;
+				}
 			}
 		}
+		if (!wayDown && r.type != 2 && surplus > 0)
+			in[i] -= leach * surplus; // to the ground water
 	}
 	for (size_t i = 0; i < rooms.size(); i++) {
 		Room& r = *rooms[i];
+		float lo = std::max(0.0f, (float)r.intrBase - band), hi = std::min(255.0f, (float)r.intrBase + band);
 		r.ontrf = std::clamp(o[i], 0.0f, 255.0f);
-		r.intrf = std::clamp(in[i], 0.0f, 255.0f);
+		r.intrf = std::clamp(in[i], lo, hi);
 		r.ontr = (int)std::lround(r.ontrf);
 		r.intr = (int)std::lround(r.intrf);
 	}
@@ -1600,7 +2271,7 @@ void World::tickFoodScent() {
 		for (auto& [n, door] : r->getDoors()) {
 			if (door.perm <= 0)
 				continue;
-			r->foodscentnext += spread * (door.perm / 255.0f) * (n->foodscent - r->foodscent);
+			r->foodscentnext += spread * Room::spreadLimit(*r, 0.85f, *n, 0.85f, spread) * (std::min(door.perm, 255) / 255.0f) * (n->foodscent - r->foodscent);
 		}
 	}
 	for (auto& a : agents) {

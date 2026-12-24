@@ -22,9 +22,5 @@ enum 2 9 20 kill targ next
 * sweeper itself would be lifted into view.
 enum 2 20 14 kill targ next
 
-* The cacti the world starts with (owner): the game's cactus plants 2 15 1
-* (sprite cact) and 2 15 4 (cac2), and the cactus seeds 2 21 6 (cac2), in
-* the desert above the incubator and elsewhere.
-enum 2 15 1 kill targ next
-enum 2 15 4 kill targ next
-enum 2 21 6 kill targ next
+* (The cacti the world starts with were cleared here at every load, those
+* grown since too; now a new world's are sorted once: launchers.cos.)

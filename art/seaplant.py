@@ -8,6 +8,7 @@ output can ship with the project. It reuses fruitbush.py's helpers so the
 two match: the same supersampling, matte and fruit pipeline.
 
     python3 seaplant.py OUT_DIR [BACKGROUND.png]
+    python3 seaplant.py OUT_DIR --rust     (the rust kelp alone, zfbr.s16)
 
 writes OUT_DIR/zfbk.s16, 12 images (stage * 4 + season: seedling, young,
 full; spring, summer, autumn, winter), 156 x 108 like the bushes, and the
@@ -35,6 +36,16 @@ SEASONS = {
     'summer': {'blade': [(26, 28, 10), (78, 74, 24), (142, 128, 44), (210, 190, 98)], 'bladder': (196, 162, 64)},
     'autumn': {'blade': [(32, 16, 8), (98, 48, 20), (162, 96, 40), (220, 160, 92)], 'bladder': (188, 120, 54)},
     'winter': {'blade': [(8, 22, 24), (22, 58, 58), (54, 104, 98), (122, 168, 158)], 'bladder': (100, 150, 140)},
+}
+# The rust kelp of the flooded volcano (owner, 2026-12-16: when Flood Volcano
+# v2.0 is in the world, the volcano's bushes become the kelp clump "just a
+# different colour", rust): the same plant in iron-oxide reds and oranges,
+# brighter in spring and summer, deepest in autumn, dull brown in winter.
+SEASONS_RUST = {
+    'spring': {'blade': [(40, 12, 4), (128, 46, 12), (204, 94, 30), (248, 160, 84)], 'bladder': (226, 126, 52)},
+    'summer': {'blade': [(44, 14, 4), (142, 54, 14), (218, 110, 36), (252, 178, 98)], 'bladder': (236, 144, 60)},
+    'autumn': {'blade': [(40, 8, 2), (122, 32, 10), (190, 66, 24), (236, 124, 68)], 'bladder': (204, 84, 40)},
+    'winter': {'blade': [(28, 10, 6), (90, 36, 18), (150, 72, 38), (204, 128, 88)], 'bladder': (166, 92, 56)},
 }
 HOLDFAST = [(22, 18, 14), (58, 46, 36), (104, 88, 70)]
 # under water: darker, cooler, bluer (the sea rooms' light)
@@ -124,8 +135,8 @@ def frond(d, rng, base, ang, length, width, cfg, light_at, cx, cy, rx, ry, layer
         ball(d, bx, by, r, b, lerp(b, (255, 250, 220), 0.55), lerp(b, (0, 0, 0), 0.55), hl=True, rim=True)
 
 
-def plant(season, seed, stage=2):
-    cfg = SEASONS[season]
+def plant(season, seed, stage=2, palette=None):
+    cfg = (palette or SEASONS)[season]
     _, lscale, _ = STAGES[stage]
     rng = np.random.default_rng(seed)
     im = Image.new('RGBA', (BW * SS, BH * SS), (0, 0, 0, 0))
@@ -257,6 +268,17 @@ if __name__ == '__main__':
     bgpath = sys.argv[2] if len(sys.argv) > 2 else None
     os.makedirs(out, exist_ok=True)
     seasons = ('spring', 'summer', 'autumn', 'winter')
+    if '--rust' in sys.argv:
+        # the rust kelp alone, zfbr.s16: the same plants (same seeds), rust
+        # coloured; its fruit are the sea fruit, zfrk, above
+        imgs = [sea(plant(s, 31 + i, st, SEASONS_RUST)) for st in range(3) for i, s in enumerate(seasons)]
+        s16.write(os.path.join(out, 'zfbr.s16'), imgs)
+        sheet = Image.new('RGBA', ((BW + 10) * 4 + 10, (BH + 8) * 3 + 10), (40, 60, 66, 255))
+        for i, b in enumerate(imgs):
+            sheet.alpha_composite(b, (10 + (i % 4) * (BW + 10), 6 + (i // 4) * (BH + 8)))
+        sheet.save(os.path.join(out, 'rustkelp-preview.png'))
+        print('wrote', out)
+        sys.exit(0)
     imgs = [sea(plant(s, 31 + i, st)) for st in range(3) for i, s in enumerate(seasons)]
     s16.write(os.path.join(out, 'zfbk.s16'), imgs)
     tub = sea(planter.matte(planter.pot('copper')))

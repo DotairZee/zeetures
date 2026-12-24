@@ -19,13 +19,21 @@
 
 #include "Engine.h"
 #include "common/devenv.h"
+#include "creatures/Achievements.h"
+#include "creatures/Assimilation.h"
+#include "creatures/Experiments.h"
+#include "creatures/Nursing.h"
+#include "creatures/Hive.h"
+#include "creatures/Kinds.h"
 #include "MetaRoom.h"
 #include "Map.h"
 #include "AgentHelpers.h"
+#include "GenomeDigests.h"
 #include "World.h"
 #include "BirthPortrait.h"
 #include "WorldSave.h"
 #include "caosVM.h"
+#include "caosScript.h"
 #include "common/Random.h"
 #include "common/throw_ifnot.h"
 #include "creatures/Disease.h"
@@ -175,6 +183,14 @@ void c_STM_WRIT(caosVM* vm) {
 	s.source = vm->owner;
 	s.command = "STM# WRIT";
 	c->handleStimulus(s);
+
+	// C2: a kiss (the world's kiss scripts, 0 0 0 17 and 18, between two
+	// creatures of the other sex: the kisser is given stimulus 13, 14 or 45
+	// as the kiss lands; a tickle between the same sex sends STIM WRIT
+	// instead): a hive may take in the one kissed or the kisser (Hive.h)
+	if (engine.version == 2 && object.get() == vm->owner.get() && vm->currentscript && vm->currentscript->fmly == 0 && vm->currentscript->gnus == 0 &&
+		vm->currentscript->spcs == 0 && (vm->currentscript->scrp == 17 || vm->currentscript->scrp == 18) && vm->_it_ && getoldCreature(vm->_it_.get()))
+		Hive::kissed(vm->owner.get(), vm->_it_.get());
 }
 
 /**
@@ -598,6 +614,9 @@ void c_MVFT(caosVM* vm) {
 	THROW_IFNOT(vm->targ);
 	SkeletalCreature* c = dynamic_cast<SkeletalCreature*>(vm->targ.get());
 	THROW_IFNOT(c);
+	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
+	if (!Experiments::scriptMayMove(c))
+		return;
 
 	// TODO: this should be nicer
 	float downfootxoffset = c->attachmentX(c->isLeftFootDown() ? 11 : 12, 0);
@@ -656,6 +675,12 @@ void c_DEAD(caosVM* vm) {
  Determines whether the target Creature is alive (0) or dead (255 in c1/c2, 1 otherwise).
 */
 void v_DEAD(caosVM* vm) {
+	// (C2: asked of an object that is no creature, as a COB's hit script may,
+	// it is not dead)
+	if (engine.version < 3 && vm->targ && !dynamic_cast<CreatureAgent*>(vm->targ.get())) {
+		vm->result.setInt(0);
+		return;
+	}
 	Creature* c = vm->getTargCreature();
 
 	if (engine.version < 3 && !c->isAlive())
@@ -1368,6 +1393,10 @@ void c_NEW_CREA_c1(caosVM* vm) {
 					bool spliced = world.history->splicedGenomes.count(realmoniker) > 0;
 					m.addEvent(spliced ? 1 : 0, mum, dad);
 					m.spliced = spliced;
+					// the Metamorph Device's: its one parent is its former self
+					m.metamorph = mum == dad && world.history->metamorphGenomes.count(realmoniker) > 0;
+					world.history->splicedGenomes.erase(realmoniker);
+					world.history->metamorphGenomes.erase(realmoniker);
 				}
 				break;
 			}
@@ -1377,7 +1406,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 			m.borntick = world.worldtickcount;
 			m.bornknown = true;
 			if (m.name.empty())
-				m.name = world.history->nextDefaultName(m.genus);
+				m.name = world.history->nextDefaultName(mon);
 			world.history->logLife(lifeLogEntry::birth, mon, (int)c->getStage());
 			BirthPortrait::schedule(AgentRef(a)); // its portrait, once placed
 		}
@@ -1387,6 +1416,13 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	// if nothing is selected (see also Creature::born)
 	if (!world.selectedcreature)
 		world.selectCreature(AgentRef(a).lock());
+
+	// what its parents' lightning passes down (the Cryolab's "Pass down to
+	// its young", Experiments.h)
+	Experiments::hatched(AgentRef(a).lock(), realmoniker);
+	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
+	if (!world.history->quiet)
+		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)); // (its own name, not its genome's)
 
 	vm->setTarg(a);
 }
@@ -1446,6 +1482,15 @@ void c_LTCY(caosVM* vm) {
 	VM_PARAM_INTEGER(action);
 
 	int n = rand_int32(min, max);
+	// C1/C2: coughing (action 3) waits a further 4-9 s (40-90 ticks) on top
+	// of the pause its script asks for (C2's is 3-20 ticks, so an ill
+	// creature coughed about every two seconds, the same clip each time; a
+	// player turned world sounds off over it, 2026-11-30). Graded reflexes
+	// (CreatureAI.cpp) still slow it further for a mild cough.
+	// OPENC2E_PLAIN_COUGHS for comparison.
+	static const bool plainCoughs = devenv("OPENC2E_PLAIN_COUGHS") != nullptr;
+	if (engine.version <= 2 && action == 3 && !plainCoughs)
+		n += rand_int32(40, 90);
 
 	Creature* c = vm->getTargCreature();
 
@@ -1471,7 +1516,11 @@ void c_LTCY(caosVM* vm) {
  %status maybe
 
  The TARG creature and _IT_ mate. In C2 the world's kiss script (activate 1
- or 2 on a creature, between a willing grown pair) runs it. If one is female
+ or 2 on a creature, between a willing grown pair) runs it for norns; for
+ other kinds the kiss sends the partner message 200, whose script (grendels:
+ the Bony Grendel Update's; ettins: grendels.cos) runs MATE. There _IT_ is
+ the partner's own attention, often something else, so the kisser (FROM) is
+ taken when _IT_ is not a creature of the other sex. If one is female
  and one male, she is fertile and receptive (her reproductive loci, set by
  her chemistry) and not already pregnant, and he is fertile, she conceives:
  the baby's genome is made from both (crossGenomes: crossover and gentle
@@ -1484,9 +1533,33 @@ void c_LTCY(caosVM* vm) {
 void c_MATE(caosVM* vm) {
 	CreatureAgent* a = dynamic_cast<CreatureAgent*>(vm->targ.get());
 	THROW_IFNOT(a);
-	// with no creature in attention, nothing (BunchaStuff's "Sex it up"
-	// sends every norn the kiss message, whatever it is looking at)
-	CreatureAgent* b = dynamic_cast<CreatureAgent*>(vm->_it_.get());
+	// the partner: _IT_, or else the creature that sent the message (a
+	// grendel's or ettin's kiss reaches its partner as message 200, run
+	// while the partner attends to whatever it was looking at: three in four
+	// of grendels' kisses came to nothing, 2026-12-19). With no creature
+	// in either, nothing (BunchaStuff's "Sex it up" sends every norn the
+	// kiss message, whatever it is looking at).
+	auto otherSex = [a](Agent* x) -> CreatureAgent* {
+		auto* cb = dynamic_cast<CreatureAgent*>(x);
+		if (!cb || cb == a || !cb->getCreature() || !a->getCreature() || !cb->getCreature()->isAlive())
+			return nullptr;
+		return cb->getCreature()->isFemale() != a->getCreature()->isFemale() ? cb : nullptr;
+	};
+	Agent* fromAgent = vm->from.hasAgent() ? vm->from.getAgent().get() : nullptr;
+	CreatureAgent* b = otherSex(vm->_it_.get());
+	if (!b)
+		b = otherSex(fromAgent);
+	if (!b)
+		b = dynamic_cast<CreatureAgent*>(vm->_it_.get()); // (as before: tryConceive says why not)
+	if (Kinds::watching()) {
+		auto mon = [](Agent* x) {
+			auto* ca = dynamic_cast<CreatureAgent*>(x);
+			return ca && ca->getCreature() && world.history ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string(x ? "object" : "none");
+		};
+		fmt::print("* KINDS MATE t{} script {} {} {} {}: targ {} it {} from {}: with {}\n", world.tickcount, vm->currentscript ? (int)vm->currentscript->fmly : -1,
+			vm->currentscript ? (int)vm->currentscript->gnus : -1, vm->currentscript ? (int)vm->currentscript->spcs : -1,
+			vm->currentscript ? (int)vm->currentscript->scrp : -1, mon(vm->targ.get()), mon(vm->_it_.get()), mon(fromAgent), mon(b ? dynamic_cast<Agent*>(b) : nullptr));
+	}
 	if (!b)
 		return;
 	tryConceive(a, b);
@@ -1494,10 +1567,24 @@ void c_MATE(caosVM* vm) {
 
 /**
  DRV! (integer)
- %status stub
+ %status maybe
  %variants c1 c2 cv c3
+
+ Returns the number of the target creature's strongest drive (0-15 in C1, 0-16 in C2), the lowest-numbered one when several are equal. In C1 and C2, an agent that is not a creature gives 0.
 */
 void v_DRV(caosVM* vm) {
+	if (engine.version < 3) {
+		valid_agent(vm->targ);
+		int strongest = 0;
+		if (oldCreature* c = getoldCreature(vm->targ.get())) {
+			unsigned int count = dynamic_cast<c2Creature*>(c) ? 17 : 16;
+			for (unsigned int i = 1; i < count; i++)
+				if (c->getDrive(i) > c->getDrive(strongest))
+					strongest = i;
+		}
+		vm->result.setInt(strongest);
+		return;
+	}
 	vm->getTargCreature();
 	vm->result.setInt(0); // TODO
 }
@@ -1906,6 +1993,7 @@ CAOS_LVALUE_TARG_SIMPLE(BABY, vm->targ->babymoniker) // TODO
 void c_SNEZ(caosVM* vm) {
 	vm->getTargCreature();
 	Disease::sneeze(vm->targ.get());
+	Assimilation::sneezed(vm->targ.get()); // (a germ of assimilation passes too)
 }
 
 /**
@@ -1917,11 +2005,12 @@ void c_SNEZ(caosVM* vm) {
 */
 void v_DRIV_c1(caosVM* vm) {
 	VM_PARAM_INTEGER(drive)
-	THROW_IFNOT(drive < 16);
 
 	oldCreature* c = getoldCreature(vm->targ.get());
-	// TODO: c2 support
 	THROW_IFNOT(c);
+	// 16 drives in C1, 17 (0-16) in C2
+	int count = dynamic_cast<c2Creature*>(c) ? 17 : 16;
+	THROW_IFNOT(drive >= 0 && drive < count);
 
 	vm->result.setInt(c->getDrive(drive));
 }
@@ -2383,4 +2472,36 @@ void v_MTHX(caosVM* vm) {
 */
 void v_MTHY(caosVM* vm) {
 	vm->result.setFloat(0); // TODO
+}
+
+/**
+ ACHV (command) key (string)
+ %status ok
+ %variants c2
+
+ Zeetures: tells the achievements that something happened (creatures/Achievements.h): earns the achievement named by key (its key, as "splashdown"), or counts one toward it. If TARG is a creature, they are the one who did it. Our own Additions scripts use it; an unknown key does nothing.
+*/
+void c_ACHV(caosVM* vm) {
+	VM_PARAM_STRING(key)
+	std::string mon;
+	if (vm->targ && dynamic_cast<CreatureAgent*>(vm->targ.get()) && world.history)
+		mon = world.history->findMoniker(vm->targ);
+	Achievements::note(key, mon);
+}
+
+/**
+ DIGE (integer) creature (agent) chemical (integer)
+ %status ok
+ %variants c2
+
+ Zeetures: 1 if the creature's genes break the chemical down (one of their reaction genes, expressed and for their sex, takes it in, and their half-lives do not clear it at once), else 0; 0 for anything that is not a creature. A Kai norn digests Milk (194). Most other creatures clear it at once (half-life 0) and get nothing from it; a hybrid can keep it (half-life 248) with no reaction to use it, and it would stay in them for good. The Baby's Milk vendor's bottles ask before they give Milk (additions/milk-vendor.cos).
+*/
+void v_DIGE(caosVM* vm) {
+	VM_PARAM_INTEGER(chemical)
+	VM_PARAM_AGENT(creature)
+	int yes = 0;
+	if (auto* ca = dynamic_cast<CreatureAgent*>(creature.get()); ca && ca->getCreature())
+		if (auto g = ca->getCreature()->getGenome())
+			yes = genomeDigests(*g, chemical, ca->getCreature()->isFemale()) ? 1 : 0;
+	vm->result.setInt(yes);
 }

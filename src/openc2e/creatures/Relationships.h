@@ -15,6 +15,14 @@
  *  when the creature was lonely. Recent feeling fades in minutes; the slow
  *  "affinity" (the meter) fades only after long apart, slowest for mates.
  *
+ *  Shared warmth (owner, 2026-12-08): creatures shut in together (riding
+ *  something, as the sauna's seats) and warmed by the same thing at the same
+ *  moment warm to each other,
+ *  each as much as it needed the warmth (a freezing creature a lot, a warm
+ *  one hardly at all), less when the same warmth crowds them, less each
+ *  time with the same one lately, and not at all toward one it dislikes or
+ *  fears: shut in with it, it grows more afraid and stressed instead.
+ *
  *  Bonds act back: a liked partner of the other sex raises sex drive and
  *  the chance of conceiving, two who dislike or fear each other do not
  *  conceive, friends nearby ease fear and stress, and a bonded mate away
@@ -54,6 +62,12 @@ struct Bond {
 	bool friend_ = false, enemy = false; // labels (with a gap, so they do not flicker)
 	bool mate = false; // they conceived together
 	bool coReared = false; // together as children
+	// shared warmth (owner, 2026-12-08): how much warming up together with
+	// the other there has been lately (in "freezing seconds"; fades by half
+	// in about 20 minutes), which makes each new time count for less; and
+	// the world tick of the last (not saved), to count each time once
+	float warmth = 0;
+	unsigned int lastWarm = 0;
 	std::map<std::string, int> events; // what happened, for the map: "kissed me" 3
 };
 

@@ -1,0 +1,50 @@
+* The cave fungus's patches (2 25 16, made by the Fungi Update from C2's own
+* mushrooms) stay where they grow, and the hand moves them only with
+* Preferences > "Make all stationary objects movable" ticked (owner,
+* 2026-12-05: "you can then change the mushroom patches being movable by the
+* hand, and just keep them stationary--but movable with this preference";
+* the engine's HandMovable.cpp lists them). Before, every patch was given
+* attribute 2 (the hand may pick it up); now each has only its own 192
+* (collisions and physics), so creatures cannot carry it off either, and
+* still eat from it as before. Patches saved with 194 go back to 192 here.
+* Run by openc2e after the world loads (Additions folder), so safe to repeat.
+*
+* The patches lost from a world are put back once (owner, 2026-12-05: "did
+* you get rid of the mushrooms in the incubator area? ... mushroom patch used
+* to be around here", below the incubator). The Fungi Update makes them only
+* once, from the world file's mushrooms (2 4 3), which it takes away; a
+* world whose save came to hold only one of its eight had lost the rest for
+* good. Each of the eight places that has no patch within 40 px gets a new
+* one, made as the Fungi Update makes them, then a marker (2 21 140, kept
+* with the world, unseen) says it is done, so a patch the hand moves away
+* later is not made again in its old place. The new ones are kept with the
+* world (OV99 7461), as the ones made during play are.
+
+setv var9 0
+enum 2 21 140 setv var9 1 next
+doif var9 eq 0
+  setv var7 1562 setv var8 1248 gsub pt
+  setv var7 1651 setv var8 1246 gsub pt
+  setv var7 1870 setv var8 1449 gsub pt
+  setv var7 4779 setv var8 836 gsub pt
+  setv var7 5613 setv var8 1147 gsub pt
+  setv var7 1852 setv var8 937 gsub pt
+  setv var7 4463 setv var8 2226 gsub pt
+  setv var7 1798 setv var8 1464 gsub pt
+  inst new: simp blnk 1 0 0 0 setv cls2 2 21 140 setv attr 16 setv ov99 7461 mvto 10 10 slow
+endi
+
+enum 2 25 16 setv attr 192 next
+stop
+
+subr pt
+  setv var0 0
+  enum 2 25 16
+    setv var1 posl subv var1 var7 doif var1 lt 0 negv var1 endi
+    setv var2 post subv var2 var8 doif var2 lt 0 negv var2 endi
+    doif var1 lt 40 and var2 lt 40 setv var0 1 endi
+  next
+  doif var0 eq 0
+    inst new: simp msh2 16 0 200 0 setv cls2 2 25 16 setv attr 192 bhvr 0 67 setv ov99 7461 mvto var7 var8 pose 2 slow
+  endi
+retn

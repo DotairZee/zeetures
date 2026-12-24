@@ -28,8 +28,8 @@
 
 role object-good | learns which things are worth attending to | betterLearning 1.2 curiosity 1.1
 role object-bad | learns which things to stay clear of | worseLearning 1.2
-role drive-change | notices its needs easing or worsening | unfeltLearningShare 1.4 learningRate 1.1
-role search | searches for what it needs | seekDiscount 1.2 forageShare 1.15
+role drive-change | notices their needs easing or worsening | unfeltLearningShare 1.4 learningRate 1.1
+role search | searches for what they need | seekDiscount 1.2 forageShare 1.15
 role choice | weighs what an action on a thing will do | learningRate 1.15
 
 memory foodPlaceMax

@@ -26,7 +26,15 @@ static inline ImVec2 operator/(const ImVec2& lhs, double rhs) {
 	return ImVec2(lhs.x / rhs, lhs.y / rhs);
 }
 
+struct SDL_Window;
+
 namespace ImGuiUtils {
+
+// The window a file dialog belongs to (SDL_Show*FileDialog's window): the
+// one with the keyboard, else the game's first window. Without one, Windows
+// can open the dialog behind the game (Caitlin, playtesting, 2026-12-14:
+// Load from a file "opens behind the game .exe").
+SDL_Window* DialogParent();
 
 void Image(Texture texture);
 
@@ -35,6 +43,30 @@ Texture GetTextureFromExeFileWithTransparentTopLeft(uint32_t resource);
 std::vector<Texture> LoadImageWithTransparentTopLeft(const std::string& name);
 
 bool BeginWindow(const char* title, bool* is_open, ImGuiWindowFlags flags = ImGuiWindowFlags_None);
+
+// Kits in their own windows (experimental): with ImGui's multi-viewports on,
+// window places are the desktop's, so a place in the game window is offset
+// by the game window's corner (0,0 otherwise)
+ImVec2 GameWindowPos();
+// the next window stays in the game window (the menus and toolbars, the
+// status bar, scroll bars and notices): no window of its own, and with
+// ImGuiWindowFlags_NoDocking in its flags nothing docks to it
+// a tooltip that wraps its words at a comfortable width (about 36 letters'
+// widths; owner, 2026-11-27: a long one ran off the side of the screen);
+// its own line breaks are kept. Use it in place of ImGui::SetTooltip.
+void SetTooltip(const char* fmt, ...) IM_FMTARGS(1);
+
+void KeepInGameWindow();
+// Before Begin(name) of a window that sizes itself to what it holds: if it
+// hangs off the game window's left edge and its width changed, its right
+// edge (the part in view) goes back where it was. Without this, a kit
+// dragged mostly past the left edge that narrowed (the Mind Kit's Words
+// page when a baby first heard a name) kept its left edge, and ImGui left
+// only a sliver of it in view, as if it had closed (Caitlin, 0.63.3).
+void KeepRightEdge(const char* name);
+// the places saved for windows outside the game window are forgotten: they
+// open in the game window, one below another from near its top-left corner
+void ForgetOutsidePlaces();
 void EndWindow();
 
 void DrawTexture(Texture texture, ImVec2 p, float transparency = 1.0);
@@ -54,6 +86,21 @@ class TextureRect {
 	int32_t w;
 	int32_t h;
 };
-bool ImageButton(TextureRect texture, bool enabled = true);
+// (drawn at size, when given; else at the picture's own)
+bool ImageButton(TextureRect texture, bool enabled = true, ImVec2 size = ImVec2(0, 0));
+// the picture fitted, at its own shape, into a square button `side` pixels
+// tall (as tall as the lists beside it)
+bool ImageButtonFit(TextureRect tex, bool enabled, float side);
+
+// A text box of several lines whose lines wrap at the box's width, with a
+// scroll bar once they pass its height (ImGui 1.91's InputTextMultiline
+// keeps each line on one line: the Owner's Kit's Notes ran out of the box;
+// Caitlin, 2026-12-16). Lines break at spaces: a space turned into a line
+// break on screen, a space again in `value`; a line break typed is kept. A
+// word wider than the box breaks between two letters, with a line break of
+// ours that `value` never has (Caitlin, 2026-12-18: a note typed without
+// spaces still ran out of the box). At most maxLen bytes. True when `value`
+// changed.
+bool InputTextWrapped(const char* label, std::string& value, size_t maxLen, const ImVec2& size);
 
 } // namespace ImGuiUtils

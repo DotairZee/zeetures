@@ -17,22 +17,33 @@
  *
  */
 
+#include "C1Layer.h"
+#include "creatures/MealWatch.h"
 #include "Profile.h"
 #include "common/devenv.h"
 #include "Creature.h"
+#include "BreedSlots.h"
+#include "creatures/Kinds.h"
 #include "Disease.h"
+#include "Lightning.h"
 #include "GenomeTraits.h"
 
 #include "Catalogue.h"
+#include "ChemicalNamesManager.h"
 #include "Engine.h"
 #include "CreatureAgent.h"
 #include "World.h"
+#include "PointerAgent.h"
 #include "common/Random.h"
 #include "Room.h"
+#include "creatures/Achievements.h"
+#include "Weather.h"
+#include "creatures/Drying.h"
 #include "SkeletalCreature.h"
 #include "MetaRoom.h"
 #include "Lift.h"
 #include "Map.h"
+#include "MusicManager.h"
 #include "c2eBrain.h"
 #include "c2eCreature.h"
 #include "common/throw_ifnot.h"
@@ -46,6 +57,7 @@
 #include "caosScript.h"
 #include "Scriptorium.h"
 #include "TestCreatures.h"
+#include "creatures/Experiments.h"
 
 #include <algorithm>
 #include <functional>
@@ -88,6 +100,7 @@ Creature::Creature(std::shared_ptr<genomeFile> g, bool is_female, unsigned char 
 }
 
 Creature::~Creature() {
+	MealWatch::forget(this);
 }
 
 void Creature::finishInit() {
@@ -113,6 +126,18 @@ bool Creature::shouldProcessGene(gene* g) {
 
 	// TODO: header.variant?
 
+	return true;
+}
+
+// expressed for this creature at some stage (its sex, and not switched off)
+bool Creature::isGeneExpressedAtAll(gene* g) {
+	geneFlags& flags = g->header.flags;
+	if (flags.notexpressed)
+		return false;
+	if (flags.femaleonly && !female)
+		return false;
+	if (flags.maleonly && female)
+		return false;
 	return true;
 }
 
@@ -146,6 +171,10 @@ void c2Creature::processGenes() {
 	// organ happens to be last. Genes after the brain organ (not modelled)
 	// keep going to the organ before it, as before.
 	brain->processGenes();
+	// every organ is made at birth, whatever its switch-on stage (up to 128);
+	// the genes of each stage then join them
+	const bool birth = !organsMade;
+	organsMade = true;
 	std::shared_ptr<c2Organ> current;
 	for (auto& gp : genome->genes) {
 		gene* g = gp.get();
@@ -156,6 +185,17 @@ void c2Creature::processGenes() {
 					if (org->getGene() == o)
 						current = org;
 			}
+			if (birth && !o->isBrain() && isGeneExpressedAtAll(g) && !current) {
+				if (organs.size() < 128) {
+					addingorgan = nullptr;
+					addGene(g);
+					if (!organs.empty() && organs.back()->getGene() == o)
+						current = organs.back();
+				}
+				continue;
+			}
+			if (!o->isBrain())
+				continue; // (made at birth)
 		}
 		if (!shouldProcessGene(g))
 			continue;
@@ -173,6 +213,38 @@ void c2Creature::processGenes() {
 	for (auto& organ : organs) {
 		organ->processGenes();
 	}
+}
+
+void c2Creature::takeGenes(size_t first) {
+	std::shared_ptr<c2Organ> current;
+	for (size_t i = first; i < genome->genes.size(); i++) {
+		gene* g = genome->genes[i].get();
+		if (organGene* o = dynamic_cast<organGene*>(g); o && !o->isBrain()) {
+			// (as at birth: an organ is made whatever its switch-on stage)
+			current = nullptr;
+			if (isGeneExpressedAtAll(g) && organs.size() < 128) {
+				addingorgan = nullptr;
+				addGene(g);
+				current = organs.back();
+			}
+			continue;
+		}
+		if (!isGeneExpressed(g))
+			continue;
+		addingorgan = current;
+		addGene(g);
+	}
+	addingorgan = nullptr;
+	for (auto& organ : organs)
+		organ->processGenes();
+}
+
+void c2Creature::dropGenes(const std::vector<std::unique_ptr<gene>>& gone) {
+	auto isGone = [&](const gene* g) {
+		return std::any_of(gone.begin(), gone.end(), [&](const std::unique_ptr<gene>& x) { return x.get() == g; });
+	};
+	organs.erase(std::remove_if(organs.begin(), organs.end(), [&](const std::shared_ptr<c2Organ>& o) { return isGone(o->getGene()); }), organs.end());
+	unprocessedinstincts.erase(std::remove_if(unprocessedinstincts.begin(), unprocessedinstincts.end(), [&](creatureInstinctGene* g) { return isGone(g); }), unprocessedinstincts.end());
 }
 
 void c2eCreature::processGenes() {
@@ -208,6 +280,10 @@ void Creature::addGene(gene* g) {
 }
 
 void Creature::ageCreature() {
+#ifndef _CREATURE_STANDALONE
+	if (stage >= senile && parentagent && Lightning::immortal(parentagent))
+		return; // (Frankenstein's creature: Lightning.h)
+#endif
 	if (stage >= senile) {
 		diedofoldage = true;
 		die();
@@ -256,8 +332,10 @@ void Creature::born() {
 			m.borntick = world.worldtickcount;
 			m.bornknown = true;
 			if (m.name.empty())
-				m.name = world.history->nextDefaultName(m.genus);
+				m.name = world.history->nextDefaultName(mon);
 			world.history->logLife(lifeLogEntry::birth, mon, (int)stage);
+			if (engine.musicmanager) // (C2's Birth piece, if it hatched in view)
+				engine.musicmanager->creatureBorn(parentagent);
 			world.history->tell(mon, storyEntry::born);
 			// and in each parent's story: a child of theirs hatched
 			for (const std::string* p : {&m.mother, &m.father})
@@ -283,25 +361,17 @@ void Creature::die() {
 		if (!m.died) {
 			m.died = true;
 			m.diedtick = world.worldtickcount;
+			if (engine.musicmanager) // (C2's Death piece, if it died in view)
+				engine.musicmanager->creatureDied(parentagent);
 			m.diedstage = (int)stage;
 			// its genes, kept for the Breeder's Kit's Insemination (Breeding.h)
 			if (engine.version == 2 && genome && !TestCreatures::is(mon))
 				if (auto* oc = dynamic_cast<oldCreature*>(this))
 					keepDepartedGenes(mon, *genome, oc->inheritableTemperament(), oc->seasonalZ, oc->isFemale());
-			// C2's nutrient cycle (World::tickNutrients; owner, 2026-11-17: the
-			// dead feed the soil): organic nutrient in the room where it died,
-			// more from a grown body (a baby 15, a child 25, an adolescent 35,
-			// older 50)
-			if (engine.version == 2 && world.map && parentagent && !devenv("OPENC2E_NO_NUTRIENT_CYCLE")) {
-				static const int amount[7] = {15, 25, 35, 50, 50, 50, 50};
-				float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
-				if (auto r = world.map->roomAt(cx, cy)) {
-					int add = amount[std::clamp((int)stage, 0, 6)];
-					r->ontr = std::min(255, r->ontr + add);
-					if (r->ontrf >= 0.0f)
-						r->ontrf = std::min(255.0f, r->ontrf + add);
-				}
-			}
+			// (The dead feed the soil through the game's own death scripts,
+			// death.cos: 50 organic nutrient where a creature dies. Until
+			// 2026-12-14 the engine added 15-50 more here, counting each
+			// death twice.)
 			std::string cause = diedofoldage ? "old age" : !diedof.empty() ? diedof : "unknown causes";
 			censusDeaths()[cause]++;
 			size_t before = world.history->notices.size();
@@ -350,6 +420,10 @@ oldCreature::oldCreature(std::shared_ptr<genomeFile> g, bool is_female, unsigned
 		geneShift = GenomeTraits::shift(*g);
 	refreshTemperament();
 	mindGenes = MindGeneSet::roll();
+	// C1 grendels, born knowing little, are quick to learn (Kinds.h); a
+	// genes file of its own beside its genome still has the last word
+	if (Kinds::isC1Genome(g.get()))
+		mindGenes.z[MG_LEARNING] = std::min(2.0f, mindGenes.z[MG_LEARNING] + 1.0f);
 	// its own pace of ageing, 0.9-1.1 and most often near 1 (the sum of two
 	// draws); OPENC2E_NO_LIFE_SPREAD keeps every creature at its genome's
 	if (engine.version == 2 && !devenv("OPENC2E_NO_LIFE_SPREAD"))
@@ -588,16 +662,31 @@ void c2Creature::updateUnderwater() {
 	if (underwater && parentagent->invehicle)
 		underwater = false;
 	// a creature that breathes water (owner, 2026-11-11: frog norns are
-	// amphibious) keeps its air: no breath held, no bubbles
-	if (underwater && breathesWater())
+	// amphibious) holds no breath and blows no bubbles. One whose genome
+	// breathes water has an empty air sense with its body in the water,
+	// its head under or not: an adult MerNorn's air comes from that sense
+	// running empty (readBreathing; a frog's from the always-on sense, so
+	// it makes no difference to frogs). Going by the head, a MerNorn
+	// standing on the incubator pool's shallow bed, its head above the
+	// surface, suffocated in the water (2026-12-16). The lightning's
+	// water-breathing keeps the air sense as it was.
+	// One with a land form breathes on land too: its air comes from the air
+	// sense running empty, so the sense is kept empty everywhere.
+	if (breathesWater()) {
+		readBreathing();
+		if (hasLandForm() || (genomeWater && !parentagent->invehicle && (underwater || Drying::inWater(parentagent))))
+			senses[9] = 0;
 		underwater = false;
+	}
 	if (underwater) {
+		underwaterTicks++;
 		if (breathHeld < breathTicks)
 			breathHeld++; // holding its breath: the air sense stays as it was
 		else
 			senses[9] = 0; // out of breath
 	}
 	if (!underwater) {
+		underwaterTicks = 0;
 		breathHeld = breathHeld > 100 ? breathHeld - 100 : 0; // breathing again
 		bubbletimer = 0;
 		return;
@@ -682,7 +771,7 @@ int oldCreature::companyNear(float radius, float minAffinity, int most) {
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
 	for (auto& a : world.agents) {
 		auto* ca = dynamic_cast<CreatureAgent*>(a.get());
-		if (!ca || a.get() == parentagent || a->isDying() || !ca->getCreature() || !ca->getCreature()->isAlive())
+		if (!ca || a.get() == parentagent || a->isDying() || !ca->getCreature() || !ca->getCreature()->isAlive() || Experiments::frozen(a.get()))
 			continue;
 		float ox = a->x + a->getWidth() / 2.0f, oy = a->y + a->getHeight() / 2.0f;
 		if (std::fabs(ox - cx) > radius || std::fabs(oy - cy) > radius)
@@ -695,6 +784,7 @@ int oldCreature::companyNear(float radius, float minAffinity, int most) {
 }
 
 void c2Creature::tick() {
+	MealWatch::tick(this); // (developer aid: OPENC2E_WATCH_MEALS)
 	// TODO: should we tick some things even if dead?
 	if (!alive) {
 		notifyMindOfDeath();
@@ -752,7 +842,7 @@ void c2Creature::tick() {
 			gatheredAt = world.tickcount;
 			living.clear();
 			for (auto& a : world.agents)
-				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && !a->isDying() && ca->getCreature() && ca->getCreature()->isAlive())
+				if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()); ca && !a->isDying() && ca->getCreature() && ca->getCreature()->isAlive() && !Experiments::frozen(a.get()))
 					living.push_back({a.get(), {a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f}});
 		}
 		int near = 0;
@@ -776,7 +866,73 @@ void c2Creature::tick() {
 	senses[7] = 0; // time of day (no genome reads it)
 	senses[8] = 0; // season (no genome reads it)
 	senses[9] = 255; // air quality: full, unless the head is under water (below)
+	// developer aid: OPENC2E_TEST_DUNK=N holds the first living norn in the
+	// middle of the world's biggest sea room from tick N on, and prints its
+	// breathing every 200 ticks (whether non-amphibious creatures suffocate);
+	// OPENC2E_TEST_DUNK=N,drop puts it there once and lets it go, and
+	// N,drop,x,y at x,y; N,hand,x,y holds the creature the hand carries (one
+	// imported: OPENC2E_TEST_IMPORT_CREATURE) at x,y in the hand
+	static const char* dunk = devenv("OPENC2E_TEST_DUNK");
+	static Agent* dunked = nullptr;
+	if (dunk && parentagent && world.map && world.tickcount >= (unsigned int)atoi(dunk)) {
+		static const bool drop = strstr(dunk, "drop") != nullptr;
+		// N,hand,x,y: the creature the hand holds (an imported one: the
+		// importer puts it there), held there by the hand
+		static const bool byHand = strstr(dunk, "hand,") != nullptr;
+		static bool dropped = false;
+		if (byHand) {
+			if (!dunked && parentagent->carriedby && parentagent->carriedby.get() == (Agent*)world.hand())
+				dunked = parentagent;
+			if (dunked == parentagent) {
+				float hx = 0, hy = 0;
+				if (sscanf(strstr(dunk, "hand,") + 5, "%f,%f", &hx, &hy) == 2 && parentagent->carriedby)
+					world.hand()->moveTo(hx, hy);
+			}
+		} else if (!dunked && parentagent->genus == 1 && alive && !breathesWater())
+			dunked = parentagent;
+		if (dunked == parentagent && !byHand && (!drop || !dropped)) {
+			std::shared_ptr<Room> sea;
+			long best = 0;
+			for (auto& r : world.map->getRooms())
+				if (r && r->type == 2) {
+					long area = (long)(r->x_right - r->x_left) * (long)(std::max(r->y_left_floor, r->y_right_floor) - std::min(r->y_left_ceiling, r->y_right_ceiling));
+					if (area > best)
+						best = area, sea = r;
+				}
+			// (N,drop,x,y: there instead)
+			float px = 0, py = 0;
+			const char* at = strstr(dunk, "drop,");
+			bool given = at && sscanf(at + 5, "%f,%f", &px, &py) == 2;
+			if (given)
+				sea = world.map->roomAt(px, py);
+			if (sea) {
+				float cx = given ? px : (sea->x_left + sea->x_right) / 2.0f;
+				float cy = given ? py : (std::min(sea->y_left_ceiling, sea->y_right_ceiling) + std::max(sea->y_left_floor, sea->y_right_floor)) / 2.0f;
+				parentagent->moveTo(cx - parentagent->getWidth() / 2.0f, cy - parentagent->getHeight() / 2.0f);
+				parentagent->velx = parentagent->vely = 0;
+				fmt::print("* DUNK {} put in sea room {} at {:.0f},{:.0f}\n", world.history ? world.history->findMoniker(genome) : "", sea->id, cx, cy);
+			}
+			dropped = true;
+		}
+	}
 	updateUnderwater();
+	updateDrying();
+	// (OPENC2E_TEST_DUNK_EVERY=N: printed every N ticks instead)
+	static const unsigned int dunkEvery = devenv("OPENC2E_TEST_DUNK_EVERY") ? std::max(1, atoi(devenv("OPENC2E_TEST_DUNK_EVERY"))) : 100;
+	if (dunk && dunked == parentagent && world.tickcount % dunkEvery == 0) {
+		float headx = parentagent->x + parentagent->getWidth() / 2.0f, heady = parentagent->y + 10.0f;
+		std::shared_ptr<Room> feet;
+		if (SkeletalCreature* sc = dynamic_cast<SkeletalCreature*>(parentagent)) {
+			headx = parentagent->x + sc->attachmentX(1, 1);
+			heady = parentagent->y + sc->attachmentY(1, 1);
+			feet = sc->footRoom();
+		}
+		std::shared_ptr<Room> head = world.map->roomAt(headx, heady);
+		fmt::print("* DUNK {} t{} at {:.0f},{:.0f} head room {} type {} feet room {} type {} breath held {} air sense {} air {} oxygen {} suffocation {} (chemical {}) ATP {}{}{}\n",
+			world.history ? world.history->findMoniker(genome) : "", world.tickcount, parentagent->x, parentagent->y, head ? head->id : -1, head ? (int)head->type : -1,
+			feet ? feet->id : -1, feet ? (int)feet->type : -1, breathHeld, (int)senses[9], (int)chemicals[96], (int)chemicals[95], (int)drives[14], (int)chemicals[15], (int)chemicals[99],
+			unconscious ? " (unconscious)" : "", alive ? "" : " (dead)");
+	}
 	// developer aid: OPENC2E_TEST_NO_AIR cuts the air of a creature a script
 	// marks with OV96 = 1, as if it were out of breath under water (to time
 	// how long a creature can go without air before it cannot recover)
@@ -795,10 +951,15 @@ void c2Creature::tick() {
 		PROFILE_SCOPE("creature: biochemistry");
 		tickBiochemistry();
 	}
+	// after mating, desire rests a while (Breeding.cpp matedNow)
+	if (satedUntil > world.tickcount && chemicals[13] > 32)
+		chemicals[13] = 32;
 	{
 		PROFILE_SCOPE("creature: consciousness");
 		updateConsciousness();
 	}
+	if (ticks % 50 == 0)
+		watchHealth();
 
 	// developer aid: with OPENC2E_WATCH_CREATURES, organ health every 400 ticks
 	static const bool watchorgans = devenv("OPENC2E_WATCH_CREATURES") != nullptr;
@@ -831,10 +992,46 @@ void c2Creature::tick() {
 	// creatures apart in C2: UNID is not readable there)
 	static const int watchFuel = devenv("OPENC2E_WATCH_FUEL") ? atoi(devenv("OPENC2E_WATCH_FUEL")) : 0;
 	if (watchFuel > 0 && world.tickcount % watchFuel == 0 && world.history)
-		fmt::print("* FUEL {} t{} hunger {} glucose {} glycogen {} starch {} fat {} adipose {} energy {} ATP {} ADP {} pyruvate {} lactate {} oxygen {} CO2 {} air {} PGK {} breath held {}{}\n",
+		fmt::print("* FUEL {} t{} hunger {} glucose {} glycogen {} starch {} fat {} adipose {} energy {} ATP {} ADP {} pyruvate {} lactate {} oxygen {} CO2 {} air {} PGK {} breath held {} daze {:.0f}{}\n",
 			world.history->findMoniker(genome), world.tickcount, (int)chemicals[3], (int)chemicals[70], (int)chemicals[72],
 			(int)chemicals[73], (int)chemicals[74], (int)chemicals[75], (int)chemicals[98], (int)chemicals[99], (int)chemicals[100],
-			(int)chemicals[69], (int)chemicals[68], (int)chemicals[95], (int)chemicals[90], (int)chemicals[96], (int)chemicals[179], breathHeld, unconscious ? " (unconscious)" : "");
+			(int)chemicals[69], (int)chemicals[68], (int)chemicals[95], (int)chemicals[90], (int)chemicals[96], (int)chemicals[179], breathHeld, brainDaze, unconscious ? " (unconscious)" : "");
+
+	// Breathing again (Caitlin, 2026-12-16: suffocation "drops only a little
+	// faster than it rises"; owner: it should fall fast once it has air, as
+	// hunger falls after eating). With air, Suffocation (chemical 15 and
+	// drive 14) falls from full to nothing in RECOVER_TICKS, whatever the
+	// genome's lactate still makes of it. (An amphibian drying on land
+	// breathes all the same: its dryness is its own, not its Suffocation's.)
+	// It has air with its breath not held under water, and the air sense
+	// at a level its genome makes air from (readBreathing): full, for those
+	// that breathe air; empty, for those that breathe water (in the water,
+	// or anywhere for one with a land form: updateUnderwater).
+	{
+		constexpr int RECOVER_TICKS = 60; // (6 s at normal speed)
+		const bool hasAir = underwaterTicks == 0 && (senses[9] >= 128 ? genomeAir : genomeWater);
+		const int step = (255 + RECOVER_TICKS - 1) / RECOVER_TICKS;
+		if (hasAir) {
+			chemicals[15] = (unsigned char)std::max(0, (int)chemicals[15] - step);
+			drives[14] = (unsigned char)std::max(0, (int)drives[14] - step);
+		}
+	}
+
+	// Drowning (owner, 2026-12-03: "suffocation slowly rising over those
+	// three minutes"): under water its Suffocation drive (14) rises steadily
+	// from the moment it goes under, full at 3 minutes (1800 ticks), when it
+	// falls unconscious; the genome raises it only once its oxygen is gone,
+	// and lets it fall while it lies unconscious. Out of the water, the
+	// genome's own again.
+	// (the Suffocation chemical, 15, which the genome reads into the drive,
+	// and the drive itself, so it shows at once)
+	if (underwaterTicks > 0) {
+		const unsigned char rising = (unsigned char)std::min(255u, underwaterTicks * 255u / 1800u);
+		if (chemicals[15] < rising)
+			chemicals[15] = rising;
+		if (drives[14] < rising)
+			drives[14] = rising;
+	}
 
 	// C1/C2: the world's egg-laying script takes the baby's genome name from
 	// BABY and sets it to 0 as the egg is laid; that ends the pregnancy
@@ -853,6 +1050,31 @@ void c2Creature::tick() {
 	}
 
 	Creature::tick();
+}
+
+void c2Creature::tickSlowly() {
+	if (alive) {
+		// (an egg she carries waits: her pregnancy is held where it was)
+		unsigned char carrying = pregnant;
+		auto gestation = kindsGestation;
+		tickBiochemistry(); // (on every other call, as on every other tick)
+		pregnant = carrying;
+		kindsGestation = gestation;
+		// its ageing carried all the way at the slow pace (owner, 2026-12-11:
+		// "have them slowly age"): it grows into its next life stage when its
+		// genes say so, and the senile die of old age (Creature::ageCreature),
+		// or when the genome's own death signal comes, a body still in the
+		// cabinet (Experiments.h). Illness stays held (Disease.cpp).
+		for (unsigned int i = 0; i < 7 && alive; i++)
+			if (lifestageloci[i] != 0 && stage == (lifestage)i)
+				ageCreature();
+		if (alive && dead != 0) {
+			if (diedof.empty())
+				diedof = "illness";
+			die();
+		}
+	}
+	Creature::tick(); // (its ticks, and its age while alive)
 }
 
 void c2Creature::watchChemistry() {
@@ -953,7 +1175,9 @@ static bool floorOpensOntoWater(Room* r, float x) {
 
 void oldCreature::keepInRoomSystem() {
 #ifndef _CREATURE_STANDALONE
-	if (!parentagent || !world.map || parentagent->carriedby || parentagent->invehicle)
+	// (nor one a script carries, MOVS 4, as the Puffer Fish does: its
+	// carrier puts it where it goes; Caitlin, playtesting, 2026-12-11)
+	if (!parentagent || !world.map || parentagent->carriedby || parentagent->invehicle || parentagent->movsheld)
 		return;
 	if (keepcheck > 0) {
 		keepcheck--;
@@ -1069,6 +1293,25 @@ void oldCreature::keepInRoomSystem() {
 							parent[k] = find(first);
 					}
 			}
+		// C1's map under C2's (C1Layer.h) is part of the world too: its
+		// largest group joins C2's largest (they join by doors anyway once
+		// the way down is open; before that, a creature down there was
+		// taken for one in a sealed pocket and lifted into C2)
+		{
+			std::map<int, int> c1, c2;
+			for (auto& [r, k] : group)
+				(r->id >= C1Layer::FIRST_ROOM ? c1 : c2)[find(k)]++;
+			auto largest = [](const std::map<int, int>& m) {
+				int best = -1, n = 0;
+				for (auto& [k, c] : m)
+					if (c > n)
+						n = c, best = k;
+				return best;
+			};
+			int k1 = largest(c1), k2 = largest(c2);
+			if (k1 >= 0 && k2 >= 0 && k1 != k2)
+				parent[k1] = k2;
+		}
 		sizes.clear();
 		for (auto& [r, k] : group) {
 			k = find(k);
@@ -1342,6 +1585,20 @@ void oldCreature::keepInRoomSystem() {
 	// drop and falls the rest of the way (owner, 2026-11-13: creatures that
 	// walk off a ledge should drop straight down; at the upper-east deck's
 	// end, room 145 over 179, they were lifted back onto the ledge instead).
+	// Not when it stands on a floor, its foot in that room, only its middle
+	// out over the gap past the floor's end: a norn standing at the west end
+	// of the island's upper cave (room 1045, over a roomless gap) changed
+	// pose, its box swung out over the gap, and it was "stepped off" back
+	// onto the floor it stood on, again and again (2026-12-08). Its walk
+	// stops short of such an end (walkOffIsDropWall); a box hanging over it
+	// is no fall. (OPENC2E_NO_GAP_EDGE_STOP to compare)
+	static const bool noGapStand = devenv("OPENC2E_NO_GAP_EDGE_STOP") != nullptr;
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(a); sc && !noGapStand && !a->falling) {
+		std::shared_ptr<Room> fr = sc->footRoom();
+		float fx = sc->footX(); // (wrapped already)
+		if (fr && fr->type != 2 && fx >= fr->x_left && fx <= fr->x_right && std::fabs(fr->floorYatX(fx) - (a->y + a->getHeight())) <= 12.0f)
+			return;
+	}
 	{
 		float fy = a->y + a->getHeight() - 2, w = a->getWidth();
 		float bestdx = 0;
@@ -1454,6 +1711,14 @@ void oldCreature::watchPregnancy() {
 			if (world.history->notices.size() > before) {
 				world.history->notices.back().child = child;
 				world.history->lifelog.back().child = child;
+				// the laying script's own notice for the egg (EVNT, made
+				// a tick or so before): this one, with the mother, replaces it
+				if (!child.empty())
+					for (auto* list : {&world.history->notices, &world.history->shownNotices})
+						list->erase(std::remove_if(list->begin(), list->end(), [&](const lifeLogEntry& e) {
+							return e.kind == lifeLogEntry::eggLaid && e.child == child && e.moniker.empty();
+						}),
+							list->end());
 			}
 		}
 #endif
@@ -1499,14 +1764,105 @@ void c2Creature::setUnconscious(bool u) {
 #endif
 }
 
+// Amphibians dry out (Drying.h): out of the water a creature that breathes
+// it grows drier over three game days (the Health Kit's Dryness); water,
+// rain, drinks and puddles wet it again. Dried out, it faints, and left so
+// it dies.
+void c2Creature::updateDrying() {
+#ifndef _CREATURE_STANDALONE
+	if (!alive || !parentagent || engine.version != 2)
+		return;
+	Drying::noteWalked(parentagent);
+	if (!breathesWater()) {
+		dryness = 0; // (the lightning's gift, worn off)
+		driedOut = false;
+		return;
+	}
+	// developer aids: OPENC2E_TEST_DRYING=N dries amphibians N times as fast
+	// (0.5: half as fast; above 1 the dried out also die N times as soon); OPENC2E_WATCH_DRYING=N
+	// prints each amphibian's dryness every N ticks
+	static const float fast = devenv("OPENC2E_TEST_DRYING") ? std::max(0.1f, (float)atof(devenv("OPENC2E_TEST_DRYING"))) : 1.0f;
+	static const int watchDrying = devenv("OPENC2E_WATCH_DRYING") ? atoi(devenv("OPENC2E_WATCH_DRYING")) : 0;
+	const int wet = Drying::wetting(parentagent);
+	// (achievement: half dry or more, it reached the water on their own feet)
+	if (wet == 2 && dryness >= 0.5f && !driedOut && !parentagent->carriedby && Drying::inWater(parentagent))
+		Achievements::note("back_to_the_water", world.history->findMoniker(genome));
+	if (wet == 2)
+		dryness = 0;
+	else if (wet == 1)
+		dryness = std::max(0.0f, dryness - 1.0f / Drying::PUDDLE_TICKS);
+	else
+		dryness = std::min(1.0f, dryness + fast / Drying::DRY_TICKS);
+	if (watchDrying > 0 && world.tickcount % watchDrying == 0) {
+		// (the rooms at its middle and feet, and its size)
+		const float cx = parentagent->x + parentagent->getWidth() / 2.0f;
+		auto mid = world.map->roomAt(cx, parentagent->y + parentagent->getHeight() / 2.0f), feet = world.map->roomAt(cx, parentagent->y + parentagent->getHeight() - 2.0f);
+		fmt::print("* WATCH DRYING {} t{} dryness {:.3f} wet {} suffocation {} at {:.0f},{:.0f} rooms {}/{} (type {}) size {}x{}{}\n", world.history->findMoniker(genome), world.tickcount, dryness, wet, (int)drives[14],
+			cx, parentagent->y + parentagent->getHeight(), mid ? (int)mid->id : -1, feet ? (int)feet->id : -1, mid ? (int)mid->type : -1, parentagent->getWidth(), parentagent->getHeight(), driedOut ? " (dried out)" : "");
+	}
+	// (its dryness is shown as itself, the Health Kit's Dryness bar: it
+	// raised Suffocation until 2026-12-18, when Caitlin took the want of air
+	// of a frog that can breathe for a fault with its breathing; owner:
+	// "Separate Dryness bar")
+
+	std::string mon = world.history->findMoniker(genome);
+	if (!driedOut) {
+		if (dryness < 0.5f)
+			driedOutTicks = 0;
+		if (dryness >= 1.0f) {
+			driedOut = true; // (driedOutTicks carries on from a save)
+			unconscious = true;
+			recoveringTicks = 0;
+			asleep = false;
+			parentagent->queueScript(70); // C2's faint: lying down, groaning
+			world.history->logLife(lifeLogEntry::unconscious, mon, (int)stage);
+			world.history->tell(mon, storyEntry::unconscious);
+			fmt::print("* {} fell unconscious (dried out, too long out of the water)\n", mon);
+		}
+		return;
+	}
+	if (dryness < 0.5f) { // wet again: in the water, the rain, or near enough
+		driedOut = false;
+		driedOutTicks = 0;
+		unconscious = false;
+		noEnergyTicks = 0;
+		world.history->logLife(lifeLogEntry::cameRound, mon, (int)stage);
+		world.history->tell(mon, storyEntry::cameRound);
+		const bool byRain = !Drying::inWater(parentagent) && Weather::rainingOn(parentagent);
+		Achievements::note("fish_out_of_water", mon);
+		if (byRain)
+			Achievements::note("saved_by_the_rain", mon);
+		fmt::print("* {} came round (wet again{})\n", mon, byRain ? ", by the rain" : "");
+		return;
+	}
+	if (++driedOutTicks * std::max(1.0f, fast) >= Drying::DRIED_OUT_DIES) {
+		diedof = "drying out";
+		fmt::print("* {} died of drying out (left dry {} ticks)\n", mon, driedOutTicks);
+		driedOut = false;
+		unconscious = false;
+		die();
+	}
+#endif
+}
+
 void c2Creature::updateConsciousness() {
 #ifndef _CREATURE_STANDALONE
 	if (!alive || !parentagent)
 		return;
+	// Frankenstein's creature (Lightning.h) does not die: a failing organ
+	// is made a quarter whole again, as the Syringe's revival does
+	if (Lightning::immortal(parentagent))
+		for (auto& o : organs)
+			if (o->getInitialLifeforce() > 0.0f && o->getLongTermLifeforce() <= 0.5f) {
+				const float quarter = o->getInitialLifeforce() * 0.25f;
+				o->restoreLifeforce(quarter, quarter);
+			}
 	// death: an organ has failed
 	for (auto& o : organs)
 		if (o->getInitialLifeforce() > 0.0f && o->getLongTermLifeforce() <= 0.5f) {
-			if (breathHeld >= breathTicks)
+			if (driedOut)
+				diedof = "drying out"; // (an amphibian left on land: Drying.h)
+			else if (breathHeld >= breathTicks)
 				diedof = "drowning";
 			else if (drives[2] >= 216) // hunger (C2 drive 2) at 0.85 or more
 				diedof = "starvation";
@@ -1521,8 +1877,22 @@ void c2Creature::updateConsciousness() {
 			// "organ failure" at Hunger ~100, glycogen and fat at 0)
 			else if (chemicals[72] < 10 && chemicals[74] < 10 && chemicals[75] < 10)
 				diedof = "starvation";
-			else
+			else {
+				// what wore the organ down (Caitlin, playtesting, 2026-12-13:
+				// the Life Story said only "organ failure"; owner: "6: a")
 				diedof = "organ failure";
+				static ChemicalNamesManager chemNames;
+				const int harm = o->mainHarm();
+				if (harm == c2Organ::HARM_AGE)
+					diedof = "organ failure: worn out with age";
+				else if (harm == c2Organ::HARM_ENERGY)
+					diedof = "organ failure: no energy to work on";
+				else if (harm >= 0) {
+					const auto& names = chemNames.getChemicalNames();
+					std::string name = harm < (int)names.size() ? names[harm] : fmt::format("chemical {}", harm);
+					diedof = fmt::format("organ failure: harmed by {}", name);
+				}
+			}
 			// where it died (its middle and room), to map where drownings
 			// and starvation happen (owner, 2026-11-14)
 			{
@@ -1535,6 +1905,13 @@ void c2Creature::updateConsciousness() {
 			die();
 			return;
 		}
+	// dried out (an amphibian, Drying.h): it lies where it fainted until it
+	// is wet again (updateDrying brings it round) or it dies of it
+	if (driedOut) {
+		if (parentagent->vmStopped() && !parentagent->carriedby)
+			parentagent->queueScript(70);
+		return;
+	}
 	unsigned char atp = chemicals[99];
 	std::string mon = world.history->findMoniker(genome);
 	if (!unconscious) {
@@ -1567,6 +1944,68 @@ void c2Creature::updateConsciousness() {
 #endif
 }
 
+// Starving, dehydrated and poisoned, in its life story (Caitlin,
+// playtesting, 2026-12-12), looked at every 50 ticks. Each is told once as
+// it begins and once as it ends, with a gap between the two levels so a
+// creature hovering at the edge is not told again and again:
+// - starving: Hunger (drive 2) 216 or more, what counts as starvation at
+//   death; over below 128, fed enough to be merely hungry
+// - dehydrated: Thirst (drive 15) 180 or more; over below 110 (a stock
+//   genome's Thirst tops out near 207 even with its chemical at the most,
+//   so Hunger's 216 would never be reached)
+// - poisoned: heavy metals (140) 50 or more, as the mind takes them (see
+//   Exposure.h), or cyanide, belladonna, geddonase, glycotoxin or an
+//   unknown toxin (141, 143-145, 236-239) 40 or more; over once every one
+//   of them is under 16, where heavy metals stop hurting. (Illness's own
+//   toxins, 232-235, are the illness: Disease.cpp tells those.)
+void c2Creature::watchHealth() {
+#ifndef _CREATURE_STANDALONE
+	if (!alive || !parentagent)
+		return;
+	const std::string mon = world.history->findMoniker(genome);
+	if (!world.history->hasMoniker(mon))
+		return;
+	auto& story = world.history->getMoniker(mon).story;
+	// the first look, after a load or a birth: each one as its story left
+	// it, so a load neither tells a beginning again nor an end whose
+	// beginning was never told
+	if (!healthWatched) {
+		healthWatched = true;
+		bool found[3] = {false, false, false};
+		for (auto it = story.rbegin(); it != story.rend(); ++it) {
+			if (!found[0] && (it->kind == storyEntry::starving || it->kind == storyEntry::fed))
+				found[0] = true, starvingNow = it->kind == storyEntry::starving;
+			if (!found[1] && (it->kind == storyEntry::dehydrated || it->kind == storyEntry::rehydrated))
+				found[1] = true, dehydratedNow = it->kind == storyEntry::dehydrated;
+			if (!found[2] && (it->kind == storyEntry::poisoned || it->kind == storyEntry::poisonGone))
+				found[2] = true, poisonNow = it->kind == storyEntry::poisoned ? atoi(it->detail.c_str()) : 0;
+		}
+	}
+	static const int poisons[] = {140, 141, 143, 144, 145, 236, 237, 238, 239};
+	const bool starving = starvingNow ? drives[2] >= 128 : drives[2] >= 216;
+	const bool dehydrated = dehydratedNow ? drives[15] >= 110 : drives[15] >= 180;
+	int poison = poisonNow;
+	if (poisonNow) {
+		if (std::all_of(std::begin(poisons), std::end(poisons), [&](int ch) { return chemicals[ch] < 16; }))
+			poison = 0;
+	} else {
+		int most = 0;
+		for (int ch : poisons)
+			if (chemicals[ch] >= (ch == 140 ? 50 : 40) && chemicals[ch] > most)
+				most = chemicals[ch], poison = ch;
+	}
+	if (starving != starvingNow)
+		world.history->tell(mon, starving ? storyEntry::starving : storyEntry::fed);
+	if (dehydrated != dehydratedNow)
+		world.history->tell(mon, dehydrated ? storyEntry::dehydrated : storyEntry::rehydrated);
+	if (poison != poisonNow)
+		world.history->tell(mon, poison ? storyEntry::poisoned : storyEntry::poisonGone, "", std::to_string(poison ? poison : poisonNow));
+	starvingNow = starving;
+	dehydratedNow = dehydrated;
+	poisonNow = poison;
+#endif
+}
+
 // The Science Kit's Syringe has two mixtures for the dead, as the game's own
 // text has it: the Metabolism Transplant, "first step in kickstarting a dead
 // creature", and the Defibrillant, "second step ... repeat every 10 secs". A
@@ -1595,22 +2034,11 @@ c2Creature::Kickstart c2Creature::kickstartState() {
 #endif
 }
 
-c2Creature::Kickstart c2Creature::kickstart(int energy, int atp) {
-	Kickstart s = kickstartState();
-	if (s != stillDead && s != primed)
-		return s;
+void c2Creature::riseAgain() {
 #ifndef _CREATURE_STANDALONE
-	const int plenty = 200;
-	if (energy >= plenty)
-		kickstartPrimed = true;
-	if (!kickstartPrimed)
-		return stillDead;
-	if (atp < plenty)
-		return primed;
-	// back, out cold
-	kickstartPrimed = false;
 	alive = true;
 	minddied = false;
+	diedofoldage = false; // (the Cryolab may raise one that died of old age: owner, 2026-12-11)
 	dead = 0;
 	deadTicks = 0;
 	diedof.clear();
@@ -1625,7 +2053,31 @@ c2Creature::Kickstart c2Creature::kickstart(int energy, int atp) {
 			o->restoreLifeforce(quarter, quarter);
 	}
 	parentagent->stopScript(); // (the death script, waiting to lift it away)
+	// a living creature's body again, should the death script have begun to
+	// lift it (it passes through walls and floors then: attr 0, size 0);
+	// a body raised in the cryo cabinet kept those, and walked through the
+	// floor (2026-12-11)
+	parentagent->setAttributes(128 + 64 + 4 + 2);
+	parentagent->size = 224;
 	parentagent->queueScript(70); // lying, groaning
+#endif
+}
+
+c2Creature::Kickstart c2Creature::kickstart(int energy, int atp) {
+	Kickstart s = kickstartState();
+	if (s != stillDead && s != primed)
+		return s;
+#ifndef _CREATURE_STANDALONE
+	const int plenty = 200;
+	if (energy >= plenty)
+		kickstartPrimed = true;
+	if (!kickstartPrimed)
+		return stillDead;
+	if (atp < plenty)
+		return primed;
+	// back, out cold
+	kickstartPrimed = false;
+	riseAgain();
 	std::string mon = world.history->findMoniker(genome);
 	world.history->getMoniker(mon).cameBack();
 	// (its death stays in the life log; its notice on the status bar goes)
@@ -1641,42 +2093,106 @@ c2Creature::Kickstart c2Creature::kickstart(int energy, int atp) {
 }
 
 bool c2Creature::breathesWater() {
-	if (waterbreather < 0) {
-		waterbreather = 0;
-		// C2's bodies get their oxygen (chemical 95) from air (96), which an
-		// emitter makes from the air sense (creature, sensorimotor, locus 9,
-		// which the engine empties under water). A body whose air or oxygen
-		// does not depend on that sense breathes water: some emitter makes
-		// air or oxygen from anything else (the Frog Norn pack moved its air
-		// emitter to the always-on sense, locus 0), or nothing reads the air
-		// sense at all. Read from the genome as it is, so old genomes need no
-		// changes (owner, 2026-11-11).
-		if (engine.version == 2 && genome) {
-			bool fromAirSense = false, fromElsewhere = false, airSenseRead = false;
-			for (auto& g : genome->genes) {
-				auto* e = dynamic_cast<bioEmitterGene*>(g.get());
-				if (!e)
-					continue;
-				bool airSense = e->organ == 1 && e->tissue == 4 && e->locus == 9;
-				airSenseRead = airSenseRead || airSense;
-				if (e->chemical == 95 || e->chemical == 96)
-					(airSense ? fromAirSense : fromElsewhere) = true;
-			}
-			waterbreather = (fromElsewhere || !airSenseRead) ? 1 : 0;
-			(void)fromAirSense;
-			if (waterbreather)
-				fmt::print("* {} breathes water as well as air (its genome's air does not come from the air sense)\n", world.history->findMoniker(genome));
+#ifndef _CREATURE_STANDALONE
+	if (parentagent && Lightning::waterBreather(parentagent))
+		return true; // (a power from lightning: Lightning.h)
+#endif
+	readBreathing();
+	return genomeWater;
+}
+
+bool c2Creature::breathesAir() {
+	readBreathing();
+	return genomeAir || hasLandForm();
+}
+
+// A genome that breathes only water (the MerNorn pack's adults) is a
+// water-breather in the water and an air-breather on land, its tail turned
+// to legs there (owner, 2026-12-16: "water-breathers in water, and then
+// air-breathers on land"; SkeletalCreature::landLegsTick). So it breathes in
+// both, as an amphibian, and dries out on land as one (Drying.h): the sea
+// stays its home. Developer aid: OPENC2E_NO_LAND_FORM keeps it to the water,
+// as the pack wrote it.
+bool c2Creature::hasLandForm() {
+	static const bool off = devenv("OPENC2E_NO_LAND_FORM") != nullptr;
+	readBreathing();
+	return genomeWater && !genomeAir && !off;
+}
+
+// C2's bodies get their oxygen (chemical 95) from air (96), which an
+// emitter makes from the air sense (creature, sensorimotor, locus 9), full
+// in the air and emptied under water (updateUnderwater). What a creature
+// breathes is read from the air and oxygen emitters its organs have now:
+// each is tried with the air sense full (out of the water) and empty (under
+// it). One on the always-on sense (locus 0) makes air everywhere (the Frog
+// Norn pack's genome); one on anything else is taken to work everywhere; and
+// if nothing reads the air sense at all, the water makes no difference. Read
+// from the genome as it is, so old genomes need no changes (owner,
+// 2026-11-11), and again as it ages: a later gene for the same emitter takes
+// it over (c2Organ::processGenes), and the MerNorn pack (Wafuru and Lis
+// Morris) uses that to breathe air as babies, both as children, and only
+// water from youth. Read once for life, a MerNorn counted as breathing water
+// from birth, so its air sense was never emptied under water, and the
+// adults, whose air comes from the air sense running empty, suffocated in
+// the sea (owner, 2026-12-16).
+void c2Creature::readBreathing() {
+	if (breathingStage == (int)stage || engine.version != 2 || organs.empty())
+		return;
+	const bool first = breathingStage < 0, wasWater = genomeWater, wasAir = genomeAir;
+	breathingStage = (int)stage;
+	bool water = false, air = false, airSenseRead = false;
+	std::string why;
+	auto fires = [](const bioEmitterGene& g, int f) {
+		if (g.invert)
+			f = 255 - f;
+		return g.digital ? f > g.threshold : (f - (int)g.threshold) * (int)g.gain / 255 > 0;
+	};
+	for (auto& o : organs)
+		for (auto& e : o->getEmitters()) {
+			if (!e.data || !e.locus)
+				continue;
+			const bioEmitterGene& g = *e.data;
+			const bool airSense = e.locus == &senses[9];
+			airSenseRead = airSenseRead || airSense;
+			if ((g.chemical != 95 && g.chemical != 96) || g.gain == 0)
+				continue;
+			bool onLand, underWater;
+			if (airSense)
+				onLand = fires(g, 255), underWater = fires(g, 0);
+			else if (e.locus == &senses[0])
+				onLand = underWater = fires(g, 255);
+			else
+				onLand = underWater = true;
+			air = air || onLand;
+			water = water || underWater;
+			if (underWater)
+				why += fmt::format(" [emitter {} {} {} makes {}{}]", (int)g.organ, (int)g.tissue, (int)g.locus, (int)g.chemical, g.invert ? ", inverted" : "");
 		}
+	if (!airSenseRead)
+		water = air = true, why += " [nothing reads the air sense]";
+	genomeWater = water;
+	genomeAir = air;
+	if ((first && water) || (!first && (water != wasWater || air != wasAir))) {
+		std::string mon = world.history->findMoniker(genome);
+		const char* what = !water ? "no longer breathes water" : air ? "breathes water as well as air" : "breathes only water now";
+		// (its looks' breeds, part by part: where the gene came from)
+		std::string looks;
+		if (first)
+			for (auto& g : genome->genes)
+				if (auto* a = dynamic_cast<creatureAppearanceGene*>(g.get()))
+					looks += fmt::format(" {}:{}{}", (int)a->part, geneBreedSpecies(a->species), breedSlotName(geneBreedSlot(a->species, a->variant)));
+		fmt::print("* {} {} (stage {}){}{}\n", mon, what, (int)stage, why, looks.empty() ? "" : " looks" + looks);
 	}
-	return waterbreather == 1;
 }
 
 void oldCreature::addGene(gene* g) {
 	Creature::addGene(g);
 	if (typeid(*g) == typeid(bioInitialConcentrationGene)) {
-		// initialise chemical levels
+		// initialise chemical levels (C2: only those switching on at birth;
+		// a later one does nothing)
 		bioInitialConcentrationGene* b = (bioInitialConcentrationGene*)(g);
-		chemicals[b->chemical] = b->quantity;
+		if (engine.version != 2 || g->header.switchontime == baby)
+			chemicals[b->chemical] = b->quantity;
 	} else if (typeid(*g) == typeid(bioHalfLivesGene)) {
 		bioHalfLivesGene* d = dynamic_cast<bioHalfLivesGene*>(g);
 		assert(d);
@@ -1708,7 +2224,21 @@ void c2Creature::addGene(gene* g) {
 		}
 	} else if (typeid(*g) == typeid(bioReactionGene) || typeid(*g) == typeid(bioEmitterGene) || typeid(*g) == typeid(bioReceptorGene)) {
 		std::shared_ptr<c2Organ> organ = addingorgan ? addingorgan : (organs.empty() ? nullptr : organs.back());
-		THROW_IFNOT(organ);
+		if (!organ) {
+			// before the genome's first organ gene: the body organ every C2
+			// creature has (our own settings for it: quick, full life, no
+			// damage of its own)
+			if (!bodyOrganGene) {
+				bodyOrganGene = std::make_unique<organGene>(2, false);
+				bodyOrganGene->clockrate = 255;
+				bodyOrganGene->damagerate = 0;
+				bodyOrganGene->lifeforce = 255;
+				bodyOrganGene->biotickstart = 0;
+				bodyOrganGene->atpdamagecoefficient = 0;
+			}
+			organs.push_back(std::shared_ptr<c2Organ>(new c2Organ(this, bodyOrganGene.get())));
+			organ = organs.back();
+		}
 		organ->genes.push_back(g);
 	}
 }

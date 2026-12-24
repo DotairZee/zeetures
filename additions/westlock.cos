@@ -15,12 +15,15 @@
 * brass land door (2 3 248, zwld) in the west wall of the shallow pool just
 * east of it (room 110, x 669-1170, water 1352-1440; owner, 2026-11-16, its
 * place chosen from airlock-pool-exit-mockup2.png). An invisible car
-* (vehicle 3 2 151, zwcr) waits at the sea door. When a creature is at the
-* low point the sea door opens and the car takes it in, pulls it down fast
-* (as if sucked in), shuts the door behind it, drains the chamber for a
-* moment, and shoots it out of the land door into the pool, facing east;
-* the door shuts again. From the pool it wades east and walks out up the far
-* bank (room 113, then 108 and the rest of the world). While it rides, the
+* (vehicle 3 2 151, zwcr) waits at the sea door. When a creature, or the
+* hand, presses the sea door (since 2026-12-15; before, by itself when a
+* creature was at the low point) it opens and the car takes it in, pulls it
+* down fast (as if sucked in), shuts the door behind it, drains the chamber
+* for a moment, and shoots it out of the land door into the pool, facing
+* east; the door shuts again. A press of the land door takes one the other
+* way, out to the seabed. The pair can be locked (ObjectLocks.cpp). From the
+* pool it wades east and walks out up the far bank (room 113, then 108 and
+* the rest of the world). While it rides, the
 * rock (2 3 249, zwrk, cut from the player's own background) is drawn in
 * front of it, with the doorways left open.
 *
@@ -80,20 +83,21 @@ setv door 0 108 112 0
 *    9000, see below) and the rock in front of a rider (plane 1550; riders
 *    are at 1501).
 enum 2 3 247 kill targ next
-inst new: simp zwsd 6 0 1400 0 setv cls2 2 3 247 setv attr 0 mvto 600 1302 slow
+inst new: simp zwsd 6 0 1400 0 setv cls2 2 3 247 setv attr 4 bhvr 1 0 mvto 600 1302 slow
 enum 2 3 248 kill targ next
 * (the land door in front of the game's own rock over the pool's west bank,
 * scenery cvl2/cvlk at plane 8999, as in the approved mock-up; behind it,
 * at 1400, it was hidden; creatures at the pool's very west edge pass
 * behind it)
-inst new: simp zwld 5 0 9000 0 setv cls2 2 3 248 setv attr 0 mvto 662 1366 slow
+inst new: simp zwld 5 0 9000 0 setv cls2 2 3 248 setv attr 4 bhvr 1 0 mvto 662 1366 slow
 enum 2 3 249 kill targ next
 inst new: simp zwrk 1 0 1550 0 setv cls2 2 3 249 setv attr 0 mvto 573 1245 slow
 *
 * 3. The car: its box (48 x 110, bottom at the low point's floor) is where
 *    it picks up. OV00 its state (0 waiting, 1 sea door opening, 2 stepping
 *    in, 3 going down, 4 draining, 5 to the land door, 6 letting out), OV01 a
-*    count of ticks, OV02 set once the sea door has shut behind it.
+*    count of ticks, OV02 set once the sea door has shut behind it, OV03 the
+*    door the hand opened empty (state 10: 1 the sea door, 2 the land door).
 enum 3 2 151 kill targ next
 inst
 new: vhcl zwcr 1 0
@@ -103,7 +107,7 @@ cabn 0 0 48 110
 cabp 1501
 setv attr 16
 bhvr 0 0
-setv ov00 0 setv ov01 0 setv ov02 0
+setv ov00 0 setv ov01 0 setv ov02 0 setv ov03 0
 mvto 604 1245
 tick 1
 slow
@@ -112,52 +116,13 @@ slow
 scrp 3 2 151 9
   inst
   addv ov01 1
-  * waiting: every 10 ticks, look for a creature at the low point
+  * waiting (owner, 2026-12-15: the hatch is no longer automatic; it is a
+  * door creatures, and the hand, use from either side): the doors'
+  * activate scripts (below) start a trip: OV00 1 from the sea door (the
+  * creature marked OV91 1 is taken through to the pool), 7 from the land
+  * door (the creature marked OV91 2 is taken out to the seabed)
   doif ov00 eq 0
-    doif ov01 lt 10 stop endi
     setv ov01 0
-    setv var0 0
-    * (not one it has just let out into the pool, OV94 1: the pool's west
-    * end meets the seabed's low point at about the same height, x 669, so
-    * creatures wading back to the pool's west wall were taken in again and
-    * again; the mark is cleared once it has left the pool's area)
-    enum 4 0 0
-      setv var1 posl addv var1 posr divv var1 2
-      doif ov94 eq 1
-        setv var2 1
-        doif var1 lt 560 setv var2 0 endi
-        doif var1 gt 1200 setv var2 0 endi
-        doif posb lt 1250 setv var2 0 endi
-        doif posb gt 1470 setv var2 0 endi
-        doif var2 eq 0 setv ov94 0 endi
-      endi
-      doif ov94 eq 0 doif var1 ge 585 doif var1 le 669 doif posb ge 1330 doif posb le 1400
-        setv var0 1
-      endi endi endi endi endi
-    next
-    doif var0 eq 1
-      enum 2 3 247 pose 1 next
-      setv ov00 1
-      * everyone else down in the sea is drawn in with it (owner,
-      * 2026-11-17: "force all creatures near that area and under the sea
-      * to be pulled through it"): every live creature in the west sea's
-      * water rooms (x 164-975) below y 1000, clear of the band under the
-      * surface where swimmers are climbing out, and not in the pool east
-      * of the rock (room 110), nor one the shelf current is carrying
-      * (OV93), nor one just let out (OV94), nor one a sea jump pad has
-      * thrown (OV95, sea-pads.cos). OV91 marks those drawn in.
-      enum 4 0 0
-        setv ov91 0
-        doif dead eq 0 and ov93 eq 0 and ov94 eq 0 and ov95 eq 0 and rtyp eq 2
-          setv var1 posl addv var1 posr divv var1 2
-          doif var1 ge 164 and var1 le 975 and posb ge 1000 and posb le 1400
-            setv var2 1
-            doif var1 gt 669 and posb gt 1300 setv var2 0 endi
-            doif var2 eq 1 setv ov91 1 endi
-          endi
-        endi
-      next
-    endi
     stop
   endi
   * the sea door opens; the creature is taken in
@@ -193,6 +158,9 @@ scrp 3 2 151 9
           endi
           setv var4 var1 subv var4 var2
           setv var6 var5 subv var6 var3
+          * (held while it is drawn in, MOVS 4: a swimmer's own float
+          * position otherwise puts it back each tick, and it rises)
+          setv movs 4
           mvto var4 var6
           setv velx 0 setv vely 0
           doif var1 ne 628 or var5 ne 1365 setv var0 1 endi
@@ -202,6 +170,7 @@ scrp 3 2 151 9
     doif ov01 lt 14 stop endi
     * (the door waits for the last of them, up to about 9 s)
     doif var0 eq 1 and ov01 lt 90 stop endi
+    enum 4 0 0 doif ov91 eq 1 setv movs 0 endi next
     gpas
     enum 4 0 0 setv ov91 0 next
     setv ov00 2 setv ov01 0
@@ -258,6 +227,7 @@ scrp 3 2 151 9
         setv var1 posl addv var1 posr divv var1 2
         doif var1 ge 690 doif var1 le 800 doif posb ge 1330 doif posb le 1445
           setv velx 14 setv vely -5 setv ov94 1
+          achv [through_the_lock]
         endi endi endi endi
       next
     endi
@@ -267,128 +237,147 @@ scrp 3 2 151 9
     enum 2 3 247 pose 0 next
     setv ov00 0 setv ov01 0 setv ov02 0
   endi
+  * the other way, from the pool (owner, 2026-12-15): the land door opens
+  * and the creature that pressed it (OV91 2) steps into the doorway (the
+  * car, waiting there)
+  doif ov00 eq 7
+    doif ov01 eq 1 mvto 716 1308 endi
+    doif ov01 eq 2 enum 2 3 248 snde dor1 anim [1234] next endi
+    doif ov01 lt 12 stop endi
+    enum 4 0 0
+      doif ov91 eq 2
+        doif dead ne 0
+          setv ov91 0
+        else
+          setv var2 posr subv var2 posl divv var2 2
+          setv var3 posb subv var3 post
+          setv var4 740 subv var4 var2
+          setv var6 1418 subv var6 var3
+          setv movs 4
+          mvto var4 var6
+          setv velx 0 setv vely 0
+          setv movs 0
+        endi
+      endi
+    next
+    gpas
+    enum 4 0 0 setv ov91 0 next
+    setv ov00 8 setv ov01 0
+    stop
+  endi
+  * the land door shuts behind it; through the rock to the sea door
+  doif ov00 eq 8
+    doif ov01 eq 2 enum 2 3 248 snde dor1 anim [3210] next endi
+    doif ov01 lt 14 stop endi
+    snde bubb
+    mvto 604 1245
+    setv ov00 9 setv ov01 0
+    stop
+  endi
+  * the sea door opens and lets it out onto the seabed, a little west and
+  * up (OV94: just let out), then shuts
+  doif ov00 eq 9
+    doif ov01 eq 2 enum 2 3 247 snde dor1 anim [2345] next endi
+    doif ov01 eq 10
+      dpas
+      enum 4 0 0
+        setv var1 posl addv var1 posr divv var1 2
+        doif var1 ge 560 doif var1 le 700 doif posb ge 1250 doif posb le 1420
+          setv velx -6 setv vely -6 setv ov94 1
+          achv [through_the_lock]
+        endi endi endi endi
+      next
+    endi
+    doif ov01 eq 30 enum 2 3 247 snde dor1 anim [54321] next endi
+    doif ov01 lt 40 stop endi
+    enum 2 3 247 pose 0 next
+    setv ov00 0 setv ov01 0 setv ov02 0
+  endi
+  * the hand pressed a door with no creature by it (owner, 2026-12-17:
+  * the doors "just open"): it opens and shuts again, empty (OV03 1 the
+  * sea door, 2 the land door)
+  doif ov00 eq 10
+    doif ov01 eq 1
+      doif ov03 eq 1 enum 2 3 247 snde dor1 anim [2345] next endi
+      doif ov03 eq 2 enum 2 3 248 snde dor1 anim [1234] next endi
+    endi
+    doif ov01 eq 40
+      doif ov03 eq 1 enum 2 3 247 snde dor1 anim [54321] next endi
+      doif ov03 eq 2 enum 2 3 248 snde dor1 anim [3210] next endi
+    endi
+    doif ov01 lt 50 stop endi
+    enum 2 3 247 pose 0 next
+    enum 2 3 248 pose 0 next
+    setv ov00 0 setv ov01 0 setv ov03 0
+  endi
 endm
 
-* 4. The sea current down to the hatch (owner, 2026-11-16: drowning was the
-*    second biggest avoidable death in Home, and the west sea's shelf the
-*    spot it kept happening: rooms 134 and 135, x 500-840, floors at y
-*    1096-1140 in open water above the rock, three times in the notes
-*    before this and once more in a test copy that day). A creature that
-*    sinks onto that shelf stands on the boundary between water rooms, high
-*    above the seabed (rooms 204 and 121 below it), and never reaches the
-*    hatch's pickup point at the seabed's low point (x 585-669, feet
-*    1330-1400); it drowns where it stands. A watcher (2 1 160, every 2 s)
-*    counts how long each live creature has stood on the shelf (OV92) and,
-*    after about 20 s (so a creature passing is not swept off), starts a
-*    current (2 1 161) that carries it, not quite smoothly (as the other
-*    rides), west along the shelf into open water (x 530), down through
-*    room 204 to the seabed (feet 1365), and east to the low point, where
-*    the hatch takes it in as it would anyone. Moved by script (MVTO with
-*    WAIT 1), so it is no fall to learn from or be hurt by. OV93 marks one
-*    being carried.
-enum 2 1 160 kill targ next
-enum 2 1 161 kill targ next
-inst new: simp blnk 1 0 0 0 setv cls2 2 1 160 setv attr 16 mvto 5000 1350 tick 20 slow
-scrp 2 1 160 9
+* The doors: a press, by a creature or the hand, starts a trip if the car
+* is waiting. A creature pressing goes through itself (if it is at the
+* door); the hand's press takes the creature nearest the door's side, if
+* any, and with none there the door opens and shuts again, empty. Neither
+* door has a light (owner, 2026-12-17: the sea door's ready/busy lamp was
+* taken off its picture). (Each enum on its own: NEXT sets TARG back to
+* the door.)
+scrp 2 3 247 1
   inst
+  * (a creature: itself, at the door; the hand: any creature near it)
+  setv var7 4
+  setv var2 540 setv var3 720 setv var4 1250 setv var5 1420
+  doif from eq pntr setv var7 0 setv var2 480 setv var3 780 setv var4 1100 setv var5 1420 endi
+  setv var9 1
+  enum 3 2 151 setv var9 ov00 next
+  doif var9 ne 0 stop endi
+  setv var0 0
   enum 4 0 0
-    doif dead eq 0 and ov93 eq 0 and ov95 eq 0
-      setv var0 posl
-      addv var0 posr
-      divv var0 2
-      setv var1 0
-      doif var0 ge 500 and var0 le 840 and posb ge 1080 and posb le 1145
-        setv var1 1
-      endi
-      doif var1 eq 1
-        addv ov92 1
-        doif ov92 ge 10
-          setv ov92 0
-          setv ov93 1
-          setv var8 targ
-          new: simp blnk 1 0 0 0 setv cls2 2 1 161 setv attr 16 setv ov00 var8 mvto 5000 1360 tick 1
-          targ var8
+    doif dead eq 0 and var0 eq 0
+      setv var1 posl addv var1 posr divv var1 2
+      doif var1 ge var2 and var1 le var3 and posb ge var4 and posb le var5
+        doif var7 ne 4 or targ eq from
+          setv ov91 1 setv var0 1
         endi
-      else
-        setv ov92 0
       endi
     endi
   next
+  doif var0 eq 0
+    doif var7 eq 0 enum 3 2 151 setv ov00 10 setv ov01 0 setv ov03 1 next endi
+    stop
+  endi
+  pose 1
+  enum 3 2 151 setv ov00 1 setv ov01 0 next
 endm
-* The current: carries its creature (OV00), then is removed.
-scrp 2 1 161 9
-  tick 0
+scrp 2 3 248 1
   inst
-  targ ov00
-*   var1 the middle's x, var2 half the width, var3 the height, var5 the feet
-  setv var1 posl
-  addv var1 posr
-  divv var1 2
-  setv var2 posr
-  subv var2 posl
-  divv var2 2
-  setv var3 posb
-  subv var3 post
-  setv var5 posb
-*   west along the shelf to open water, 3-5 px a tick
-  loop
-    rndv var9 3 5
-    subv var1 var9
-    doif var1 lt 530 setv var1 530 endi
-    setv var4 var1
-    subv var4 var2
-    setv var6 var5
-    subv var6 var3
-    mvto var4 var6
-    setv vely 0
-    wait 1
-    inst
-    rndv var9 0 7
-    doif var9 eq 0
-      setv vely 0
-      wait 1
-      inst
+  * (a creature: itself, at the door; the hand: any creature near it)
+  setv var7 4
+  setv var2 669 setv var3 820 setv var4 1300 setv var5 1445
+  doif from eq pntr setv var7 0 setv var2 669 setv var3 900 setv var4 1250 setv var5 1445 endi
+  setv var9 1
+  enum 3 2 151 setv var9 ov00 next
+  doif var9 ne 0 stop endi
+  setv var0 0
+  enum 4 0 0
+    doif dead eq 0 and var0 eq 0
+      setv var1 posl addv var1 posr divv var1 2
+      doif var1 ge var2 and var1 le var3 and posb ge var4 and posb le var5
+        doif var7 ne 4 or targ eq from
+          setv ov91 2 setv var0 1
+        endi
+      endi
     endi
-  untl var1 le 530
-*   down through the water to the seabed, 4-7 px a tick
-  loop
-    rndv var9 4 7
-    addv var5 var9
-    doif var5 gt 1365 setv var5 1365 endi
-    setv var4 var1
-    subv var4 var2
-    setv var6 var5
-    subv var6 var3
-    mvto var4 var6
-    setv vely 0
-    wait 1
-    inst
-    rndv var9 0 7
-    doif var9 eq 0
-      setv vely 0
-      wait 1
-      inst
-    endi
-  untl var5 ge 1365
-*   east along the seabed to the low point, 3-5 px a tick
-  loop
-    rndv var9 3 5
-    addv var1 var9
-    doif var1 gt 627 setv var1 627 endi
-    setv var4 var1
-    subv var4 var2
-    setv var6 var5
-    subv var6 var3
-    mvto var4 var6
-    setv vely 0
-    wait 1
-    inst
-  untl var1 ge 627
-  setv vely 1
-  setv ov93 0
-  targ ownr
-  kill ownr
+  next
+  doif var0 eq 0
+    doif var7 eq 0 enum 3 2 151 setv ov00 10 setv ov01 0 setv ov03 2 next endi
+    stop
+  endi
+  enum 3 2 151 setv ov00 7 setv ov01 0 next
 endm
+
+* 4. The sea current down to the hatch (2026-11-16) is gone (owner,
+*    2026-12-15: the hatch is a door now, and swimmers float); a world saved
+*    with it loses its watcher and any current at load.
+enum 2 1 160 kill targ next
+enum 2 1 161 kill targ next
 * (after a load, no currents are left and no creature counts as carried
 * or drawn in)
 enum 4 0 0 setv ov93 0 setv ov92 0 setv ov91 0 next

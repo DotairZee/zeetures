@@ -78,7 +78,22 @@ struct storyEntry {
 		photo, // was photographed
 		died, // detail: "old age", or what it died of ("starvation", "drowning", "organ failure")
 		unconscious, // fell unconscious (out of energy)
-		cameRound // came round
+		cameRound, // came round
+		struck, // struck by lightning; detail: what it did, if anything (Lightning.h)
+		mortalAgain, // Frankenstein's creature found its match in `other`: mortal again (Lightning.h)
+		cryolab, // the cryo cabinet (Experiments.h): detail is the sentence, without its full stop
+		// its health (Caitlin, playtesting, 2026-12-12: "add events for
+		// illnesses, starvation, dehydration, and poisoning"): each told when
+		// it begins and when it is over, not while it lasts
+		// (c2Creature::watchHealth, Disease.cpp)
+		fellIll, // caught an illness; detail: its name ("a sneezing cold (strain A)")
+		gotWell, // got over an illness; detail: its name
+		starving, // began to starve (Hunger 216 or more)
+		fed, // no longer starving (Hunger under 128)
+		dehydrated, // became dehydrated (Thirst 180 or more)
+		rehydrated, // no longer dehydrated (Thirst under 110)
+		poisoned, // poisoned; detail: the poison's chemical number
+		poisonGone // the poison cleared from its blood; detail: as poisoned
 	};
 	unsigned int tick = 0; // world tick count
 	int kind = born;
@@ -93,6 +108,7 @@ class monikerData {
 	std::string moniker;
 
   public:
+	const std::string& getMonikerName() const { return moniker; }
 	weak_ptr<genomeFile> genome;
 	AgentRef owner;
 	std::vector<historyevent> events;
@@ -121,6 +137,10 @@ class monikerData {
 	// made by the gene splicer from its parents' genomes (NEW: GENE), not
 	// conceived (kept with the world)
 	bool spliced = false;
+	// made by the Metamorph Device from one creature's genome: its parent
+	// (mother and father both) is its former self (owner, 2026-11-27; kept
+	// with the world)
+	bool metamorph = false;
 	// its own life story, from 2026-11-11 on (storyEntry)
 	std::vector<storyEntry> story;
 
@@ -135,6 +155,7 @@ class monikerData {
 	void wasBorn();
 	void hasDied();
 	void cameBack(); // brought back to life after dying (the Syringe): alive in the records again
+	void wasExported(); // left the world in an export file (File > Export Current Creature)
 	monikerstatus getStatus();
 };
 
@@ -151,7 +172,17 @@ struct lifeLogEntry {
 		together = 7, // four or more that hatched together died of old age together (the memorial stone's
 					  // Easter egg): cause holds their names, stage how many, moniker the last of them
 		fellIll = 8, // caught an illness (Disease.h); cause names it
-		recovered = 9 }; // got over an illness; cause names it
+		recovered = 9, // got over an illness; cause names it
+		ancestor = 10, // the temple chimes' tune of ages (Weather.cpp): moniker the oldest ancestor
+					   // of a living creature, cause says whose line it is (owner, 2026-11-27)
+		milestone = 11, // something new in the world (the Cryolab unlocked: Experiments.h): name
+						// what, cause the words, x and y where to look
+		cryolab = 12, // the Cryolab's doings (Experiments.h, Assimilation.h): frozen, thawed and
+						// changed, raised, a recipe passed down or run out, a hive joined, assimilated
+						// or cured; cause the words. In the history only, not a notice
+		achievement = 13 }; // an achievement earned (Achievements.h): name its name, child its key,
+							// cause the words, moniker who did it (or empty); with no key, the
+							// ones a world's records proved when its tracking began
 	int kind = birth;
 	unsigned int tick = 0; // world tick count
 	std::string moniker;
@@ -189,7 +220,15 @@ class historyManager {
   public:
 	// genomes NEW: GENE made from two creatures' genomes, by name: a
 	// creature hatched from one was spliced, not conceived
-	std::set<std::string> splicedGenomes;
+	// (with the monikers of the parents, so their records are kept with the
+	// world until the egg hatches)
+	std::map<std::string, std::pair<std::string, std::string>> splicedGenomes;
+	// genomes the Metamorph Device made from one creature's (NEW: GENE run by
+	// the device, 3 10 13): a creature hatched from one is that creature
+	// changed. Both sets are kept with the world, so an egg laid before a
+	// save still hatches as spliced or changed; a name leaves its set when
+	// its creature hatches.
+	std::map<std::string, std::string> metamorphGenomes; // (with its former self)
 	void rememberGoneGenome(const std::string& moniker, std::shared_ptr<genomeFile> g) {
 		if (moniker.empty() || !g)
 			return;
@@ -214,9 +253,39 @@ class historyManager {
 	// default names ("Norn 0005"): how many of each genus this world has had
 	std::map<int, unsigned int> namecount;
 	bool namesgiven = false; // the creatures there were at load have their numbers
+	// the world's census (owner, 2026-11-26), six running tallies as C2
+	// keeps them, each moved by exactly 1: hatched (DDE: HATC), eggs laid
+	// (DDE: NEGG), died (DDE: DIED, which also takes one from alive), alive
+	// (DDE: LIVE adds one; the world's hatching scripts call it), imported
+	// and exported (File > Import and Export, which also add one to alive
+	// and take one from it). Alive never goes below 0. Scripts read them with
+	// SCOR. A new world starts from its world file's census (Eden's: all 0);
+	// a world saved before Zeetures kept it starts from its life log (eggs
+	// laid, deaths), its records (exported) and the creatures alive.
+	struct Census {
+		long hatched = 0, eggs = 0, deaths = 0, imported = 0, exported = 0, alive = 0;
+		bool known = false;
+	} census;
+	Census& censusNow(); // (filled from the life log the first time)
 	// the Ecology Kit's pinned rooms (room number, pin color 1-7), kept with the world
 	std::vector<std::pair<unsigned int, int>> ecologypins;
-	std::string nextDefaultName(int genus);
+	// A new creature's name, by the player's naming pattern (Preferences >
+	// Creatures, "Names for new creatures"; owner, 2026-12-17), "{kind}
+	// {number}" ("Norn 0005") unless they set another. Takes the next number
+	// for its kind. Tokens: {kind} {breed} {number} {n} {name} {sex} {s}
+	// {gen} {mother} {father} {season} {year} {moniker}; see namePatternHelp.
+	std::string nextDefaultName(const std::string& moniker);
+	// the same with a pattern given (the Preferences' preview), without
+	// taking a number
+	std::string previewName(const std::string& moniker, const std::string& pattern);
+	void countDefaultName(int genus) { ++namecount[genus]; } // (a named creature counted)
+	// its generation: 1 with no parents on record, else one more than its
+	// older parent's
+	int generationOf(const std::string& moniker);
+	// the breed its body is drawn from, by name, or "" (set by the kits:
+	// Breeds.h knows breed names)
+	static std::string (*breedNameOf)(const std::string& moniker);
+	static const char* namePatternHelp();
 	// every moniker's records, living or not
 	std::map<std::string, monikerData>& all() { return monikers; }
 	// gives a creature's records back the moniker it was saved with (false if taken)
@@ -230,6 +299,9 @@ class historyManager {
 	void checkTogether(const lifeLogEntry& death);
 	// the names of the latest such group ("A, B, C and D"), or empty; tick: when
 	std::string latestTogether(unsigned int* tick = nullptr) const;
+	// a line in the world's history (the Chronicles Kit) and not a notice on
+	// the status bar: `cause` the words (unless quiet)
+	void chronicle(int kind, const std::string& moniker, const std::string& cause);
 	// adds a line to a creature's life story (unless quiet)
 	void tell(const std::string& moniker, int kind, const std::string& other = "", const std::string& detail = "");
 

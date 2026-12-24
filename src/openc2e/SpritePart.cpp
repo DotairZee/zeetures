@@ -5,8 +5,10 @@
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/throw_ifnot.h"
+#include "creatures/Starfreckle.h"
 #include "imageManager.h"
 
+#include <cmath>
 #include <fmt/core.h>
 
 SpritePart::SpritePart(Agent* p, unsigned int _id, std::string spritefile, unsigned int fimg,
@@ -67,6 +69,12 @@ void SpritePart::partRender(RenderTarget* renderer, int xoffset, int yoffset) {
 		render_opts.overridden_drawheight = parent->strc_height;
 	}
 	renderer->renderCreaturesImage(getSprite(), getCurrentSprite(), xoffset + x, yoffset + y, render_opts);
+	if (Starfreckle::noting()) { // (it covers a starfreckled creature's glow drawn before it)
+		const unsigned int f = getCurrentSprite();
+		const int w = parent->strc ? parent->strc_width : (int)std::lround(getSprite()->width(f) * parent->scle);
+		const int h = parent->strc ? parent->strc_height : (int)std::lround(getSprite()->height(f) * parent->scle);
+		Starfreckle::noteCover(getSprite(), f, xoffset + x, yoffset + y, parent->draw_mirrored, w, h);
+	}
 }
 
 void SpritePart::setFrameNo(unsigned int f) {

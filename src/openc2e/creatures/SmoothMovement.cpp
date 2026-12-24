@@ -35,6 +35,8 @@
 
 #include "SkeletalCreature.h"
 
+#include <set>
+
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
@@ -71,6 +73,7 @@ const float EVEN_FADE = 2.0f; // ticks for a stopped walk's to go
 const float MOST_JUMP = 72.0f; // px: the feet further off than this were moved, not walked (or pushed back by a wall, some 55)
 
 int s_on = -1;
+float s_steps = -1; // glideSteps(): unread
 
 float wrapped(float a) {
 	while (a > PI)
@@ -116,13 +119,71 @@ bool SkeletalCreature::smoothMovement() {
 	if (engine.version != 2)
 		return false;
 	if (s_on < 0)
-		s_on = readPlayerSetting("smooth-movement") == "0" ? 0 : 1;
+		s_on = creatureFrameRate() > 5 ? 1 : 0;
 	return s_on == 1;
 }
 
+// The player's choice (View > Creature Frame Rate): how many times a second
+// creatures are drawn in a new place, at the game's own speed. 5 is the
+// game's own poses (no smooth movement), 60 every frame drawn; between, the
+// smooth movement held between steps of a world tick (C2: 10 ticks a
+// second). 15 unless chosen (owner, 2026-11-27). Saved as
+// creature-frame-rate; an older smooth-movement 0 reads as 5.
+static const int s_rates[] = {5, 10, 15, 20, 30, 60};
+static int s_rate = -1;
+
+int SkeletalCreature::creatureFrameRate() {
+	if (s_rate < 0) {
+		s_rate = readPlayerSetting("smooth-movement") == "0" ? 5 : 15;
+		const int r = atoi(readPlayerSetting("creature-frame-rate").c_str());
+		for (int ok : s_rates)
+			if (r == ok)
+				s_rate = r;
+	}
+	return s_rate;
+}
+
+void SkeletalCreature::setCreatureFrameRate(int rate) {
+	s_rate = rate;
+	s_on = rate > 5 ? 1 : 0;
+	writePlayerSetting("creature-frame-rate", std::to_string(rate));
+	// (for older versions, which know only this)
+	writePlayerSetting("smooth-movement", rate > 5 ? "1" : "0");
+}
+
+// steps a world tick: from the frame rate, unless a developer has set them
+// (OPENC2E_GLIDE_STEPS, the director's "steps"); 0 every frame
+float SkeletalCreature::glideSteps() {
+	if (s_steps < 0) {
+		const char* e = devenv("OPENC2E_GLIDE_STEPS");
+		s_steps = e ? std::max(0.0f, (float)atof(e)) : -2.0f;
+	}
+	if (s_steps >= 0)
+		return s_steps;
+	const int r = creatureFrameRate();
+	return r >= 60 ? 0.0f : r / 10.0f;
+}
+
+void SkeletalCreature::setGlideSteps(float steps) {
+	s_steps = std::max(0.0f, steps);
+}
+
+// The part of this tick that creatures are drawn at: every frame, or held
+// between steps of 1/glideSteps() of a tick, counted from the world's first
+// tick so the steps are even across ticks (a fraction of a tick between
+// steps then begins one tick and ends the next: drawn a little below 0).
+float SkeletalCreature::drawnTickFraction() {
+	const float f = engine.tickFraction();
+	const float k = glideSteps();
+	if (k <= 0 || world.paused)
+		return f;
+	const double t = (double)world.tickcount + f;
+	return (float)(std::floor(t * k + 1e-4) / k - (double)world.tickcount);
+}
+
+// (the director's "smooth on|off": not saved)
 void SkeletalCreature::setSmoothMovement(bool on) {
 	s_on = on ? 1 : 0;
-	writePlayerSetting("smooth-movement", on ? "1" : "0");
 }
 
 float SkeletalCreature::glideShare() const {
@@ -130,7 +191,7 @@ float SkeletalCreature::glideShare() const {
 		return 1.0f;
 	// (a change in tick n is first drawn in tick n + 1; in the middle of a
 	// tick, as the next change begins, the last frame drawn was at its end)
-	float now = (float)(world.tickcount - glide.changed) + (glide.pending ? 1.0f : engine.tickFraction());
+	float now = (float)(world.tickcount - glide.changed) + (glide.pending ? 1.0f : drawnTickFraction());
 	return std::clamp((now - glide.start) / glide.length, 0.0f, 1.0f);
 }
 
@@ -142,7 +203,7 @@ float SkeletalCreature::evenNow() const {
 	if (t < 1.0f)
 		return glide.evenFrom + (glide.evenTo - glide.evenFrom) * t;
 	// (the walk has stopped: fading)
-	const float now = (float)(world.tickcount - glide.changed) + (glide.pending ? 1.0f : engine.tickFraction());
+	const float now = (float)(world.tickcount - glide.changed) + (glide.pending ? 1.0f : drawnTickFraction());
 	return glide.evenTo * std::clamp(1.0f - (now - glide.start - std::max(glide.length, 0.0f)) / EVEN_FADE, 0.0f, 1.0f);
 }
 
@@ -151,26 +212,28 @@ float SkeletalCreature::evenNow() const {
 // out from the cycle's poses and the joints when a walk or its way changes: a
 // step keeps the foot that was down where it is, so the neck moves on by how
 // much further ahead of that foot the next pose has it.
-float SkeletalCreature::evenWalk() {
-	if (!gaitgene)
-		return 0;
-	WalkCycle& w = walkCycle;
-	if (w.gene != gaitgene || w.dir != posedirection) {
-		w = WalkCycle();
-		w.gene = gaitgene;
-		w.dir = posedirection;
-		float ahead[8][2];
+// A gait's cycle of poses, worked out from the poses and the body data
+// (facing `dir`, 0 east or 1 west); `stanceFix` false plants the lower foot
+// throughout, as before (for comparing)
+SkeletalCreature::WalkCycle SkeletalCreature::walkCycleOf(creatureGaitGene* gene, unsigned int dir, bool stanceFix) const {
+	WalkCycle w;
+	w.gene = gene;
+	w.dir = dir;
+	if (!gene || dir > 1)
+		return w;
+	{
+		float ahead[8][2], footY[8][2];
 		bool leftDown[8];
-		for (; w.size < 8 && gaitgene->pose[w.size] != 0; w.size++) {
-			auto g = posegenes.find(gaitgene->pose[w.size]);
-			if (g == posegenes.end() || posedirection > 1)
-				return 0;
+		for (; w.size < 8 && gene->pose[w.size] != 0; w.size++) {
+			auto g = posegenes.find(gene->pose[w.size]);
+			if (g == posegenes.end())
+				return w;
 			const std::string pose = g->second->getPoseString();
 			// a part's picture in this pose (setPose; the pose string's places
 			// for the body and the legs)
 			auto picture = [&](int part, int place) {
 				const char c = place < (int)pose.size() ? pose[place] : 'X';
-				return c >= '0' && c <= '3' ? (int)(c - '0') + (int)posedirection * 4 : (int)this->pose[part];
+				return c >= '0' && c <= '3' ? (int)(c - '0') + (int)dir * 4 : (int)this->pose[part];
 			};
 			auto& body = att[0].attachments[picture(0, 2)];
 			float footy[2];
@@ -185,12 +248,58 @@ float SkeletalCreature::evenWalk() {
 				}
 				ahead[w.size][leg] = (float)(int)body[0] - fx;
 				footy[leg] = fy;
+				footY[w.size][leg] = fy;
 			}
 			leftDown[w.size] = footy[1] < footy[0];
 		}
-		float step[8], whole = 0;
+		// The foot to keep planted from each pose to the next. The engine
+		// plants the lower foot; but where keeping the lower one planted
+		// would take the body nowhere or back (it is the stepping foot, still
+		// swinging forward, or it stands still while the other lands), and
+		// the other, about to move back under the body, would carry it on
+		// (or would at least lose 8 px less: some C1-style breeds' pictures
+		// throw the body 30-50 px back on one step facing west, where the
+		// other foot holds still), that one is planted instead, if the two are within a few pixels of
+		// the same height (a breed's leg drawn a little long or short in one
+		// picture). The game's Purple Mountain norns (norn e) put the
+		// stepping foot 4 px below the standing one as it lands, and stepped
+		// back on a quarter to nearly half of their steps at every age but
+		// baby; their babies land it 2 px above, so every other step went
+		// nowhere and they walked at half a Hebe baby's pace (2026-12-05).
+		// (`ahead` grows as the body goes east, so a step east is +.)
+		const float forward = w.dir == 0 ? 1.0f : -1.0f;
 		for (int i = 0; i < w.size; i++) {
-			const int f = leftDown[i] ? 0 : 1;
+			const int low = leftDown[i] ? 0 : 1, other = 1 - low;
+			const int next = (i + 1) % w.size;
+			const float lowStep = (ahead[next][low] - ahead[i][low]) * forward;
+			const float otherStep = (ahead[next][other] - ahead[i][other]) * forward;
+			const bool close = std::fabs(footY[i][0] - footY[i][1]) <= 6.0f;
+			w.stance[i] = stanceFix && lowStep <= 0.5f && (otherStep > 1.0f || otherStep > lowStep + 8.0f) && close ? (other == 0 ? 11 : 12) : 0;
+			w.lowerStep[i] = lowStep * forward;
+			w.otherStep[i] = otherStep * forward;
+			w.heights[i] = std::fabs(footY[i][0] - footY[i][1]);
+		}
+		// Only for a gait drawn to go forward. Some gaits are drawn to back
+		// away (in the game's genomes, gaits 10 and 14 at every age): with the
+		// lower foot planted they lose a good deal of ground each cycle, and
+		// planting the other foot would turn them round. A forward gait with
+		// stumbles loses little or nothing that way and gains a full stride
+		// with the change; every breed's gaits fall clearly on one side or
+		// the other (a quarter of the forward stride is the line).
+		float lowerWhole = 0, plantedWhole = 0;
+		for (int i = 0; i < w.size; i++) {
+			const int next = (i + 1) % w.size;
+			const int f = w.stance[i] ? (w.stance[i] == 11 ? 0 : 1) : leftDown[i] ? 0 : 1;
+			lowerWhole += w.lowerStep[i] * forward;
+			plantedWhole += (ahead[next][f] - ahead[i][f]) * forward;
+		}
+		if (!(plantedWhole > 0 && 4 * lowerWhole + plantedWhole >= 0))
+			for (int i = 0; i < w.size; i++)
+				w.stance[i] = 0;
+		float* step = w.step;
+		float whole = 0;
+		for (int i = 0; i < w.size; i++) {
+			const int f = w.stance[i] ? (w.stance[i] == 11 ? 0 : 1) : leftDown[i] ? 0 : 1; // (the planted foot)
 			step[i] = ahead[(i + 1) % w.size][f] - ahead[i][f];
 			whole += step[i];
 		}
@@ -203,9 +312,74 @@ float SkeletalCreature::evenWalk() {
 		}
 		for (int i = 0; i < w.size; i++)
 			w.even[i] = std::clamp((w.even[i] - mean) * EVEN, -14.0f, 14.0f);
+		w.usable = true;
 	}
+	return w;
+}
+
+bool SkeletalCreature::readWalkCycle() {
+	if (!gaitgene)
+		return false;
+	WalkCycle& w = walkCycle;
+	if (w.gene != gaitgene || w.dir != posedirection) {
+		static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
+		w = walkCycleOf(gaitgene, posedirection, !noStance);
+		if (devenv("OPENC2E_WATCH_WALK"))
+			for (int i = 0; i < w.size; i++)
+				if (w.stance[i])
+					fmt::print("* WATCH STANCE unid {} stage {} facing {} step {} of {}: the {} foot planted, not the lower ({:.0f} px apart; the lower would move the body {:.1f}, this one {:.1f})\n", unid,
+						(int)creature->getStage(), w.dir == 0 ? "east" : "west", i, w.size, w.stance[i] == 11 ? "left" : "right", w.heights[i], w.lowerStep[i], w.step[i] * (w.dir == 0 ? 1 : -1));
+	}
+	return w.usable && w.size > 1;
+}
+
+// developer aid (OPENC2E_REPORT_GAITS, with OPENC2E_TEST_LINEUP): every walk
+// in the creature's genome, facing east and west, worked out from its poses
+// and body data: how far a cycle of it carries the body, and how many of its
+// steps go back or nowhere, with the lower foot always planted (as before)
+// and with the foot planted as now
+void SkeletalCreature::reportGaits() {
+	std::set<creatureGaitGene*> seen;
+	for (auto& [drive, gene] : gaitgenes) {
+		if (!gene || !seen.insert(gene).second)
+			continue;
+		for (unsigned int dir : {0u, 1u}) {
+			WalkCycle before = walkCycleOf(gene, dir, false), now = walkCycleOf(gene, dir, true);
+			if (!now.usable || now.size < 2)
+				continue;
+			const float fw = dir == 0 ? 1.0f : -1.0f;
+			auto sum = [&](const WalkCycle& c, int& back, int& nowhere) {
+				float t = 0;
+				back = nowhere = 0;
+				for (int i = 0; i < c.size; i++) {
+					t += c.step[i] * fw;
+					back += c.step[i] * fw < -0.5f;
+					nowhere += std::fabs(c.step[i]) <= 0.5f;
+				}
+				return t;
+			};
+			int b0, z0, b1, z1;
+			float t0 = sum(before, b0, z0), t1 = sum(now, b1, z1);
+			int changed = 0;
+			for (int i = 0; i < now.size; i++)
+				changed += now.stance[i] != 0;
+			fmt::print("* GAIT unid {} stage {} {} gait {} facing {}: {} poses; lower foot planted {:+.0f} px a cycle, {} back, {} nowhere; as now {:+.0f} px, {} back, {} nowhere; {} steps changed\n",
+				unid, (int)creature->getStage(), creature->isFemale() ? "f" : "m", drive, dir == 0 ? "east" : "west", now.size, t0, b0, z0, t1, b1, z1, changed);
+			for (int i = 0; i < now.size; i++)
+				if (now.step[i] * fw < -0.5f)
+					fmt::print("*   step {} goes back {:.1f}: lower foot {:+.1f}, higher {:+.1f}, feet {:.0f} px apart\n",
+						i, -now.step[i] * fw, now.lowerStep[i] * fw, now.otherStep[i] * fw, now.heights[i]);
+		}
+	}
+}
+
+
+float SkeletalCreature::evenWalk() {
+	if (!readWalkCycle())
+		return 0;
+	const WalkCycle& w = walkCycle;
 	// (gaitTick counts gaiti on after the pose is set)
-	return gaiti < (unsigned int)w.size && w.size > 1 ? w.even[gaiti] : 0;
+	return gaiti < (unsigned int)w.size ? w.even[gaiti] : 0;
 }
 
 // Where a part's joint `id` is from its own joint (0), at a pose between two
@@ -288,8 +462,12 @@ bool SkeletalCreature::drawnSkeleton(float poses[14], float jx[14], float jy[14]
 	}
 	// the foot that stood on the ground stays there (or goes where the
 	// change took it), and the rest stands on it
+	// (not one riding or carried: what carries it moves it every tick, and a
+	// foot kept where it stood left the picture behind, for as long as its
+	// poses kept changing: a creature on the sauna's lift hung far above
+	// the platform going down and sank into it going up; owner, 2026-12-07)
 	float fx = glide.footx, fy = glide.footy;
-	if (glide.settled) {
+	if (glide.settled || invehicle || carriedby) {
 		fx = x + adjustx + partx[glide.foot] + (int)att[glide.foot].attachments[pose[glide.foot]][2] + glide.offx * (1 - t);
 		fy = y + adjusty + party[glide.foot] + (int)att[glide.foot].attachments[pose[glide.foot]][3] + glide.offy * (1 - t);
 	}
@@ -304,6 +482,13 @@ void SkeletalCreature::glideBegin() {
 	glide.pending = false;
 	if (!smoothMovement() || !glide.have || !calculated || posedirection != glide.dir)
 		return;
+	// not into, out of or between swim poses: a pose number between a
+	// turned picture and another means nothing (Swimming.cpp)
+	if (swim.on)
+		return;
+	for (int i = 0; i < PARTS; i++)
+		if (glide.to[i] >= 16 || pose[i] >= 16)
+			return;
 	bool same = true;
 	for (int i = 0; i < PARTS; i++)
 		same = same && pose[i] == glide.to[i];
@@ -386,6 +571,21 @@ void SkeletalCreature::glideSettle() {
 		glide.originx = glide.originy = 0;
 }
 
+// A lift or boat moving a creature carries along the spot its drawing
+// stands on while a pose change is under way (the foot on the ground and
+// where the change began; once settled they are kept relative to it).
+// Before, they stayed where they were in the world: a creature let off the
+// sauna's lift as a change went on was drawn back up where its ride began
+// (owner, 2026-12-07).
+void SkeletalCreature::glideCarried(float dx, float dy) {
+	if (glide.settled)
+		return;
+	glide.footx += dx;
+	glide.footy += dy;
+	glide.originx += dx;
+	glide.originy += dy;
+}
+
 bool SkeletalCreature::drawnShift(float& dx, float& dy) const {
 	dx = dy = 0;
 	const float t = glideShare();
@@ -435,8 +635,10 @@ bool SkeletalCreature::drawnNeck(float& nx, float& ny) const {
 
 // Draws it between two poses; false when it is not (or not gliding), to be
 // drawn in its pose.
-bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yoffset) {
+bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yoffset, bool wet) {
 	glideSettle(); // (a pose a script set this tick)
+	if (swim.on)
+		return false;
 	// developer aid: OPENC2E_WATCH_GLIDE prints each time a drawn creature's
 	// neck jumps more than 8 px from one frame to the next (within 60 ms)
 	if (static const bool watch = devenv("OPENC2E_WATCH_GLIDE") != nullptr; watch && engine.version == 2 && glide.have) {
@@ -454,6 +656,39 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 					falling ? " falling" : "", carriedby ? " carried" : "", invehicle ? " riding" : "", dir != posedirection ? " turned" : "", glideShare(), glide.offx, glide.offy);
 		}
 		last[getUNID()] = std::make_tuple(nx, ny, now, posedirection);
+	}
+	// developer aid: OPENC2E_WATCH_STEPS prints every 5 s how many times a
+	// second, on average, a walking creature's neck is drawn somewhere new
+	if (static const bool steps = devenv("OPENC2E_WATCH_STEPS") != nullptr; steps && engine.version == 2 && walking) {
+		static std::map<int, std::tuple<int, int, unsigned int>> last;
+		static unsigned int since = 0, changes = 0;
+		static double walking = 0;
+		float p[PARTS], jx[PARTS], jy[PARTS], nx, ny;
+		if (!smoothMovement() || !drawnSkeleton(p, jx, jy, nx, ny)) {
+			nx = x + adjustx + (int)att[0].attachments[pose[0]][0];
+			ny = y + adjusty + (int)att[0].attachments[pose[0]][1];
+		}
+		const unsigned int now = engine.get_ticks_msec();
+		if (since == 0)
+			since = now;
+		const int ix = (int)std::lround(nx), iy = (int)std::lround(ny);
+		if (auto it = last.find(getUNID()); it != last.end() && now - std::get<2>(it->second) <= 100) {
+			walking += (now - std::get<2>(it->second)) / 1000.0;
+			if (std::get<0>(it->second) != ix || std::get<1>(it->second) != iy)
+				changes++;
+		}
+		last[getUNID()] = std::make_tuple(ix, iy, now);
+		// (and as the setting changes, so that each setting is counted alone)
+		static float lastSetting = -2;
+		const float setting = smoothMovement() ? glideSteps() : -1;
+		if (now - since >= 5000 || setting != lastSetting) {
+			if (lastSetting != -2 && walking > 0)
+				fmt::print("* WATCH STEPS {:.1f} new places a second while walking ({:.1f} walker-seconds; steps {}, smooth {})\n", changes / walking, walking, lastSetting < 0 ? 0 : lastSetting, lastSetting < 0 ? "off" : "on");
+			lastSetting = setting;
+			since = now;
+			changes = 0;
+			walking = 0;
+		}
 	}
 	if (!smoothMovement())
 		return false;
@@ -480,11 +715,87 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 			frame += ((eyesclosed || blinkticks > 0) ? 10 : 0) + facialexpression * 20;
 		const int step = (int)std::lround(turn / STEP);
 		if (step == 0) {
-			renderer->renderCreaturesImage(images[i], frame, sx - cx, sy - cy);
+			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
+			if (freckleDrawing) // (starfreckle's glow; none on a part drawn turned)
+				noteFreckles(i, frame, sx - cx, sy - cy);
 			continue;
 		}
 		Turned& t = turned(images[i], frame, cx, cy, step);
-		renderer->renderCreaturesImage(t.image, 0, sx - t.radius, sy - t.radius);
+		drawPart(renderer, t.image, 0, sx - t.radius, sy - t.radius, RenderOptions{}, wet);
+	}
+	return true;
+}
+
+// A flier drawn between two of its poses (Flying.cpp): each joint goes
+// straight from where the one pose has it to where the other does, and each
+// part turns between their angles, all about the middle of its body, which
+// is drawn gliding between ticks. Wings for arms go from pose to pose at
+// once (owner, 2026-12-22: few pictures between flaps, so that they look
+// strong).
+bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yoffset, bool wet) {
+	if (!air.on || !smoothMovement() || !swim.on || posedirection > 1)
+		return false;
+	const float t = air.poseTicks <= 0 ? 1.0f : std::clamp(((float)(world.tickcount - air.posedAt) + drawnTickFraction()) / (float)air.poseTicks, 0.0f, 1.0f);
+	float mx, my;
+	if (t >= 1.0f || !bodyMiddle(mx, my))
+		return false; // (all of the way there: drawn as it is)
+	auto snaps = [&](int i) { return air.wingsSnap && (i == 4 || i == 5 || i == 9 || i == 10); };
+	auto fromOf = [&](int i) { return snaps(i) ? pose[i] : air.from[i]; };
+	// where joint `id` of a part's picture is from its own joint
+	auto offset = [&](int part, int id, unsigned int row, float& ox, float& oy) {
+		auto& a = att[part].attachments[row];
+		ox = (float)(int)a[id * 2] - (float)(int)a[0];
+		oy = (float)(int)a[id * 2 + 1] - (float)(int)a[1];
+	};
+	auto between = [&](int part, int id, float& ox, float& oy) {
+		float ax, ay, bx, by;
+		offset(part, id, fromOf(part), ax, ay);
+		offset(part, id, pose[part], bx, by);
+		ox = ax + (bx - ax) * t, oy = ay + (by - ay) * t;
+	};
+	// the neck, from the middle of the body (half way from it to the hips)
+	float h1x, h1y, h2x, h2y;
+	between(0, 1, h1x, h1y);
+	between(0, 2, h2x, h2y);
+	int gx = 0, gy = 0;
+	swimGlide(gx, gy);
+	float jx[PARTS], jy[PARTS];
+	jx[0] = mx - (h1x + h2x) / 4 - (float)(int)x + (float)(xoffset + gx);
+	jy[0] = my - (h1y + h2y) / 4 - (float)(int)y + (float)(yoffset + gy);
+	for (int i = 1; i < PARTS; i++) {
+		float ox = 0, oy = 0;
+		if (JOINT[i] > 0 || PARENT[i] != 0)
+			between(PARENT[i], JOINT[i], ox, oy);
+		jx[i] = jx[PARENT[i]] + ox;
+		jy[i] = jy[PARENT[i]] + oy;
+	}
+	auto axisOf = [&](int part, unsigned int row, float& axis) {
+		for (auto& c : swimChoices[part])
+			if (c.row == row) {
+				axis = c.axis * PI / 180.0f;
+				return true;
+			}
+		return false;
+	};
+	for (int j = 0; j < 17; j++) {
+		const int i = (int)cee_zorder[posedirection][j];
+		if (i >= PARTS || !images[i])
+			continue;
+		const unsigned int a = fromOf(i), b = pose[i];
+		const unsigned int row = t < 0.5f ? a : b;
+		int step = 0;
+		if (float fa, fb; a != b && axisOf(i, a, fa) && axisOf(i, b, fb))
+			if (const float turn = wrapped(fb - fa); std::fabs(turn) <= MOST_TURN)
+				step = (int)std::lround((row == a ? turn * t : turn * (t - 1)) / STEP);
+		auto& at = att[i].attachments[row];
+		const int cx = (int)at[0], cy = (int)at[1], sx = (int)std::lround(jx[i]), sy = (int)std::lround(jy[i]);
+		const unsigned int frame = pictureFrame(i, row);
+		if (step == 0)
+			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
+		else {
+			Turned& p = turned(images[i], frame, cx, cy, step);
+			drawPart(renderer, p.image, 0, sx - p.radius, sy - p.radius, RenderOptions{}, wet);
+		}
 	}
 	return true;
 }

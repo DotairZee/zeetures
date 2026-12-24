@@ -252,6 +252,7 @@ target_link_libraries(openc2e-mngmusic PRIVATE openc2e-fileformats)
 
 add_library(openc2e_sdlbackend OBJECT
 	src/sdlbackend/SDLBackend.cpp
+	src/sdlbackend/SDLViewports.cpp
 	src/sdlbackend/SDLMixerBackend.cpp
 )
 target_link_libraries(openc2e_sdlbackend
@@ -273,6 +274,15 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Biochemistry.cpp
 	src/openc2e/Blackboard.cpp
 	src/openc2e/Bubble.cpp
+	src/openc2e/PixelText.cpp
+	src/openc2e/WordLists.cpp
+	src/openc2e/openc2eimgui/UiFont.cpp
+	src/openc2e/openc2eimgui/WordEditor.cpp
+	src/openc2e/openc2eimgui/LayerTools.cpp
+	src/openc2e/openc2eimgui/WordPicker.cpp
+	src/openc2e/openc2eimgui/LockMenu.cpp
+	src/openc2e/openc2eimgui/TextWrap.cpp
+	src/openc2e/openc2eimgui/FamilyRelations.cpp
 	src/openc2e/bytecode.cpp
 	src/openc2e/creatures/c2eBrain.cpp
 	src/openc2e/CallButton.cpp
@@ -307,20 +317,35 @@ add_library(openc2e_core OBJECT
 	src/openc2e/caos/caosVM_vehicles.cpp
 	src/openc2e/caos/caosVM_world.cpp
 	src/openc2e/Catalogue.cpp
+	src/openc2e/ChemicalUses.cpp
 	${GEN}/cmddata.cpp
 	${GEN}/embedded_files.cpp
 	${GEN}/embedded_additions.cpp
+	${GEN}/embedded_wordlists.cpp
 	src/openc2e/Additions.cpp
+	src/openc2e/C1Layer.cpp
+	src/openc2e/HandMovable.cpp
+	src/openc2e/ObjectLocks.cpp
 	src/openc2e/madeart/MadeArt.cpp
 	src/openc2e/madeart/pillarfoot.cpp
+	src/openc2e/madeart/shooter_labels.cpp
+	src/openc2e/madeart/potion_lift.cpp
+	src/openc2e/madeart/sauna.cpp
+	src/openc2e/madeart/head_box.cpp
+	src/openc2e/madeart/c1_faces.cpp
 	src/openc2e/madeart/cavepath.cpp
 	src/openc2e/madeart/cave_ramp.cpp
 	src/openc2e/madeart/stream_bed.cpp
+	src/openc2e/madeart/temple_top.cpp
 	src/openc2e/madeart/volcano_trunk.cpp
 	src/openc2e/madeart/westlock_rock.cpp
+	src/openc2e/madeart/verb_computer_stay.cpp
+	src/openc2e/madeart/shee_statue.cpp
 	src/openc2e/madeart/treelift_top.cpp
 	src/openc2e/madeart/tube_short.cpp
 	src/openc2e/madeart/volcano_passage.cpp
+	src/openc2e/madeart/flood_volcano.cpp
+	src/openc2e/madeart/volcano_garden.cpp
 	src/openc2e/madeart/ettinhead.cpp
 	src/openc2e/madeart/golden_desert_heads.cpp
 	src/openc2e/madeart/npcore.cpp
@@ -329,6 +354,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/tube_walk_parts.cpp
 	src/openc2e/madeart/tube_walk.cpp
 	src/openc2e/madeart/sea_collar.cpp
+	src/openc2e/madeart/dome_wall_patch.cpp
+	src/openc2e/madeart/cryo_reader.cpp
 	src/openc2e/madeart/tree_sway.cpp
 	src/openc2e/CompoundAgent.cpp
 	src/openc2e/AnimatablePart.cpp
@@ -346,12 +373,38 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/CompoundCreature.cpp
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
+	src/openc2e/creatures/HandWave.cpp
+	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
+	src/openc2e/creatures/Recipes.cpp
+	src/openc2e/creatures/RuleText.cpp
 	src/openc2e/creatures/Disease.cpp
+	src/openc2e/creatures/Medicine.cpp
+	src/openc2e/creatures/BrainOrgan.cpp
+	src/openc2e/creatures/Dreams.cpp
 	src/openc2e/creatures/Exposure.cpp
+	src/openc2e/creatures/Lightning.cpp
+	src/openc2e/creatures/Achievements.cpp
+	src/openc2e/creatures/Experiments.cpp
+	src/openc2e/creatures/Heredity.cpp
+	src/openc2e/creatures/Pigment.cpp
+	src/openc2e/creatures/Collective.cpp
+	src/openc2e/creatures/BorgNorns.cpp
+	src/openc2e/creatures/FlightWeather.cpp
+	src/openc2e/creatures/HiveQueen.cpp
+	src/openc2e/creatures/NewVerbs.cpp
+	src/openc2e/creatures/Starfreckle.cpp
+	src/openc2e/creatures/Hive.cpp
+	src/openc2e/creatures/Assimilation.cpp
+	src/openc2e/creatures/MealWatch.cpp
+	src/openc2e/creatures/Kinds.cpp
+	src/openc2e/creatures/KinSenses.cpp
+	src/openc2e/creatures/Nursing.cpp
+	src/openc2e/creatures/KindSounds.cpp
 	src/openc2e/creatures/Thoughts.cpp
 	src/openc2e/creatures/Relationships.cpp
 	src/openc2e/creatures/TestCreatures.cpp
+	src/openc2e/creatures/Comfort.cpp
 	src/openc2e/creatures/Temperament.cpp
 	src/openc2e/creatures/GenomeTraits.cpp
 	src/openc2e/creatures/MindGenes.cpp
@@ -367,6 +420,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/imageManager.cpp
 	src/openc2e/Lift.cpp
 	src/openc2e/Map.cpp
+	src/openc2e/MapEdits.cpp
 	src/openc2e/MetaRoom.cpp
 	src/openc2e/MusicManager.cpp
 	src/openc2e/net/socket.cpp
@@ -375,6 +429,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/parseException.cpp
 	src/openc2e/partzorder.cpp
 	src/openc2e/GameFolder.cpp
+	src/openc2e/DataFolder.cpp
 	src/openc2e/PathResolver.cpp
 	src/openc2e/physics.cpp
 	src/openc2e/PointerAgent.cpp
@@ -385,13 +440,20 @@ add_library(openc2e_core OBJECT
 	src/openc2e/Room.cpp
 	src/openc2e/Scriptorium.cpp
 	src/openc2e/SkyTint.cpp
+	src/openc2e/Weather.cpp
+	src/openc2e/WeatherCreatures.cpp
 	src/openc2e/BirthPortrait.cpp
 	src/openc2e/SFCFile.cpp
 	src/openc2e/SimpleAgent.cpp
 	src/openc2e/creatures/SkeletalCreature.cpp
 	src/openc2e/creatures/SmoothMovement.cpp
+	src/openc2e/creatures/Drying.cpp
+	src/openc2e/creatures/Flight.cpp
+	src/openc2e/creatures/Flying.cpp
+	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
 	src/openc2e/SoundManager.cpp
+	src/openc2e/SoundReport.cpp
 	src/openc2e/Vehicle.cpp
 	src/openc2e/VoiceData.cpp
 	src/openc2e/World.cpp
@@ -401,10 +463,13 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/C1ToolBar.cpp
 	src/openc2e/openc2eimgui/C2EyeView.cpp
 	src/openc2e/openc2eimgui/BreedBuilder.cpp
+	src/openc2e/openc2eimgui/CrashReport.cpp
+	src/openc2e/openc2eimgui/FilesPreferences.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp
 	src/openc2e/openc2eimgui/BreedPacks.cpp
 	src/openc2e/openc2eimgui/Breeds.cpp
 	src/openc2e/openc2eimgui/C2Kits.cpp
+	src/openc2e/openc2eimgui/FlightMenu.cpp
 	src/openc2e/openc2eimgui/HealthKit.cpp
 	src/openc2e/openc2eimgui/ObservationKit.cpp
 	src/openc2e/openc2eimgui/OwnersKit.cpp
@@ -413,7 +478,10 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/GraveyardKit.cpp
 	src/openc2e/openc2eimgui/MindKit.cpp
 	src/openc2e/openc2eimgui/EcologyKit.cpp
+	src/openc2e/openc2eimgui/AchievementsKit.cpp
+	src/openc2e/openc2eimgui/CryolabKit.cpp
 	src/openc2e/openc2eimgui/HelpWindow.cpp
+	src/openc2e/openc2eimgui/TipOfTheDay.cpp
 	src/openc2e/openc2eimgui/Updater.cpp
 	src/openc2e/openc2eimgui/ScienceKit.cpp
 	src/openc2e/openc2eimgui/C2ScrollBars.cpp
@@ -457,9 +525,58 @@ endif()
 
 add_executable(test_openc2e
 	src/openc2e/tests/CaosTest.cpp
+	src/openc2e/tests/DiseaseTest.cpp
+	src/openc2e/tests/DigestsTest.cpp
+	src/openc2e/tests/TestCreaturesTest.cpp
 	src/openc2e/tests/WorldSaveTest.cpp
+	src/openc2e/tests/PixelTextTest.cpp
+	src/openc2e/tests/LanguageTest.cpp
+	src/openc2e/tests/WordLearningTest.cpp
+	src/openc2e/tests/TemperamentLearningTest.cpp
+	src/openc2e/tests/MindGenesWordingTest.cpp
+	src/openc2e/tests/ThenAnswersTest.cpp
+	src/openc2e/tests/ObjectLocksTest.cpp
+	src/openc2e/tests/MedicineTest.cpp
+	src/openc2e/tests/AchievementsTest.cpp
+	src/openc2e/tests/LightningTest.cpp
+	src/openc2e/tests/RecipesTest.cpp
+	src/openc2e/tests/HiveTest.cpp
+	src/openc2e/tests/AssimilationTest.cpp
+	src/openc2e/tests/FoodSmellTest.cpp
+	src/openc2e/tests/ComfortTest.cpp
+	src/openc2e/tests/KinSensesTest.cpp
+	src/openc2e/tests/NursingTest.cpp
+	src/openc2e/tests/KindSoundsTest.cpp
+	src/openc2e/tests/KitWindowsTest.cpp
+	src/openc2e/tests/KeptWidthTest.cpp
+	src/openc2e/tests/RenderOrderTest.cpp
+	src/openc2e/tests/HeredityLoadTest.cpp
+	src/openc2e/tests/JaguarPrintTest.cpp
+	src/openc2e/tests/MonochromeTest.cpp
+	src/openc2e/tests/PigmentTest.cpp
+	src/openc2e/tests/CollectiveTest.cpp
+	src/openc2e/tests/BorgNornsTest.cpp
+	src/openc2e/tests/StarfreckleTest.cpp
+	src/openc2e/tests/LichtenbergTest.cpp
+	src/openc2e/tests/QuarterTurnTest.cpp
+	src/openc2e/tests/FlightTest.cpp
+	src/openc2e/tests/FlightWeatherTest.cpp
+	src/openc2e/tests/HiveQueenTest.cpp
+	src/openc2e/tests/NewVerbsTest.cpp
+	src/openc2e/tests/MindFlightTest.cpp
+	src/openc2e/tests/SwimPhysicsTest.cpp
+	src/openc2e/tests/MindWaterTest.cpp
+	src/openc2e/tests/CobScriptTest.cpp
+	src/openc2e/tests/AttFileTest.cpp
+	src/openc2e/tests/TextWrapTest.cpp
+	src/openc2e/tests/BreedImportTest.cpp
+	src/openc2e/tests/DataFolderTest.cpp
+	src/openc2e/tests/FamilyRelationsTest.cpp
+	src/openc2e/tests/MapEditsTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
+# (tests of the creature code include its headers, which include their neighbours by name)
+target_include_directories(test_openc2e PRIVATE src/openc2e src/openc2e/creatures)
 
 add_executable(caos_to_bytecode src/tools/caos_to_bytecode.cpp)
 target_link_libraries(caos_to_bytecode openc2e_core)
@@ -518,9 +635,24 @@ set(EMBEDDED_FILES
 	${SRC}/data/hatchery/wall.png
 	${SRC}/data/hatchery/board.png
 	${SRC}/data/hatchery/nests.png
+	${SRC}/data/hatchery/flight-wingless.png
+	${SRC}/data/hatchery/flight-body-wings.png
+	${SRC}/data/hatchery/flight-arm-wings.png
 	${SRC}/data/hatchery/nests.txt
 	${SRC}/data/thoughts/icons.png
+	${SRC}/data/statusbar/weather.png
+	${SRC}/data/toolbar/cryolab.png
+	${SRC}/data/toolbar/achievements.png
+	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
+	${SRC}/data/help/tips.txt
+	${SRC}/data/fonts/fusion-12.zpf
+	${SRC}/data/fonts/fusion-10.zpf
+	${SRC}/data/fonts/fusion-8.zpf
+	${SRC}/data/fonts/fixed-6x10.zpf
+	${SRC}/data/fonts/fixed-5x8.zpf
+	${SRC}/data/fonts/fixed-6x13.zpf
+	${SRC}/data/fonts/unifont-part.zpf
 	${SRC}/CITATIONS.md)
 add_custom_command(
 	OUTPUT ${GEN}/embedded_files.cpp
@@ -538,9 +670,20 @@ add_custom_command(
 	DEPENDS scripts/embed_files.py ${ADDITION_FILES}
 	WORKING_DIRECTORY ${SRC})
 
+# Zeetures's draft translations of the word list (data/words), built in
+file(GLOB WORDLIST_FILES CONFIGURE_DEPENDS ${SRC}/data/words/*.txt)
+list(SORT WORDLIST_FILES)
+add_custom_command(
+	OUTPUT ${GEN}/embedded_wordlists.cpp
+	COMMAND ${Python_EXECUTABLE} scripts/embed_files.py ${GEN}/embedded_wordlists.cpp --func EmbeddedWordList ${WORDLIST_FILES}
+	DEPENDS scripts/embed_files.py ${WORDLIST_FILES}
+	WORKING_DIRECTORY ${SRC})
+
 # Zeetures's own sprites for the world additions (art/sprites, drawn from
-# scratch), beside the program as "zeetures-art": copied next to the built
-# program, and installed into every download
+# scratch; and in art/sprites/eemfoo, Creatures 1 community objects' own
+# pictures, shared by their makers, see CREDITS.txt there), beside the
+# program as "zeetures-art": copied next to the built program, and
+# installed into every download
 add_custom_command(TARGET openc2e POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_directory ${SRC}/art/sprites $<TARGET_FILE_DIR:openc2e>/zeetures-art)
 install(DIRECTORY art/sprites/ DESTINATION "zeetures-art")
@@ -555,6 +698,8 @@ install(FILES
 	README.md
 	DESTINATION "."
 )
+# the licences of the fonts the world's text is drawn with (data/fonts)
+install(DIRECTORY data/fonts/LICENSES/ DESTINATION "font-licenses")
 install(TARGETS
 	openc2e
 	DESTINATION "."

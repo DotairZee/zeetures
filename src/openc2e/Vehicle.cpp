@@ -18,6 +18,7 @@
  */
 
 #include "Vehicle.h"
+#include "creatures/Achievements.h"
 #include "common/devenv.h"
 #include "Lift.h"
 #include "creatures/SkeletalCreature.h"
@@ -28,6 +29,7 @@
 #include "Map.h"
 #include "Room.h"
 #include "World.h"
+#include "historyManager.h"
 
 #include <algorithm>
 #include <cassert>
@@ -140,6 +142,18 @@ void Vehicle::carry(AgentRef passenger) {
 			cabinleft, cabinright, cabintop, cabinbottom, (int)passenger->family, (int)passenger->genus, passenger->species, beforex, passenger->x);
 	passengers.push_back(passenger);
 	passenger->invehicle = this;
+	// a creature aboard the submarine, the flying fox's basket, or the
+	// sauna's seat (Achievements.h)
+	if (engine.version == 2 && passenger->family == 4 && world.history) {
+		const char* what = family == 3 && genus == 1 && species == 2 ? "down_below"
+						   : family == 3 && genus == 2 && species == 150 ? "hanging_basket"
+						   : family == 2 && genus == 3 && species == 296 ? "sweat_it_out"
+																		  : nullptr;
+		if (what)
+			Achievements::note(what, world.history->findMoniker(passenger));
+	}
+	// drawn at the cabin's plane now: put back in its place in the drawing order
+	passenger->setZOrder(passenger->zorder);
 
 	if (engine.version >= 3)
 		passenger->queueScript(121, this); // Vehicle Pickup, TODO: is this valid call?
@@ -153,6 +167,8 @@ void Vehicle::drop(AgentRef passenger) {
 
 	passenger->beDropped();
 	assert(passenger->invehicle != AgentRef(this));
+	passenger->lastLetOutBy = AgentRef(this);
+	passenger->lastLetOutTick = world.tickcount;
 
 	// C2: a creature let out stands over the shaft's own room. Some cabins
 	// are wider than their shafts: the cave lift by the waterwheel (cabin x
@@ -255,6 +271,8 @@ void Vehicle::adjustCarried(float xoffset, float yoffset) {
 		if (!passenger)
 			continue; // TODO: muh
 		passenger->moveTo(passenger->x + xoffset, passenger->y + yoffset);
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(passenger.get()))
+			sc->glideCarried(xoffset, yoffset);
 	}
 }
 

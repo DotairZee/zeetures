@@ -8,6 +8,7 @@
 #include "common/slotmap/DenseSlotMap.h"
 
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_native_midi/SDL_native_midi.h>
 #include <filesystem>
@@ -219,15 +220,47 @@ void SDLMixerBackend::audio_channel_set_volume(AudioChannel source, float v) {
 
 static void audio_channel_set_pan(AudioChannel source, float pan) {
 	audio_channel_to_track(source, [&](auto* track) {
-		// assumes mono audio that has been duplicated to two channels
-		// (not always true, there are a few game WAV files that are stereo. but
-		// we can't handle panning true stereo without writing our own logic.)
-		MIX_Point3D position;
-		position.x = SDL_clamp(pan, -1, 1);
-		position.y = 0;
-		position.z = 0;
-		MIX_SetTrack3DPosition(track, &position);
+		// Front left and right only, by gains (owner, 2026-12-18: Bunni
+		// heard few of the world's sounds). MIX_SetTrack3DPosition(x = pan,
+		// 0, 0) put the sound level with the listener's ears, so any pan
+		// at all was fully to one side: hard left or right in stereo, and
+		// on a device set up as 5.1 or 7.1, the side or rear speakers,
+		// which many players don't have. Now the far side keeps a quarter
+		// even at a full pan (a screen's width away, where it has faded
+		// out anyway); at the screen's edge, pan 0.5, it keeps 62%.
+		const float p = SDL_clamp(pan, -1.0f, 1.0f);
+		MIX_StereoGains gains;
+		gains.left = p > 0 ? 1.0f - 0.75f * p : 1.0f;
+		gains.right = p < 0 ? 1.0f + 0.75f * p : 1.0f;
+		MIX_SetTrackStereo(track, &gains);
 	});
+}
+
+std::string SDLMixerBackend::describe() {
+	std::string out = fmt::format("driver {}", SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "(none)");
+	SDL_AudioSpec mixer;
+	if (s_mixer && MIX_GetMixerFormat(s_mixer.get(), &mixer))
+		out += fmt::format("; mixing {} channels at {} Hz ({})", mixer.channels, mixer.freq, sdl_audioformat_to_string(mixer.format));
+	else
+		out += "; no mixer";
+	SDL_AudioSpec dev;
+	int frames = 0;
+	if (SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &dev, &frames))
+		out += fmt::format("; the default output: {} channels{} at {} Hz, {} frames a buffer", dev.channels,
+			dev.channels == 6 ? " (5.1)" : dev.channels == 8 ? " (7.1)" : dev.channels == 4 ? " (quad)" : dev.channels == 2 ? " (stereo)" : dev.channels == 1 ? " (mono)" : "", dev.freq, frames);
+	int n = 0;
+	if (SDL_AudioDeviceID* ids = SDL_GetAudioPlaybackDevices(&n)) {
+		out += fmt::format("\nplayback devices ({}):", n);
+		for (int i = 0; i < n; i++) {
+			const char* name = SDL_GetAudioDeviceName(ids[i]);
+			SDL_AudioSpec spec;
+			int f = 0;
+			std::string ch = SDL_GetAudioDeviceFormat(ids[i], &spec, &f) ? fmt::format(", {} channels", spec.channels) : "";
+			out += fmt::format("\n  {}{}", name ? name : "(unnamed)", ch);
+		}
+		SDL_free(ids);
+	}
+	return out;
 }
 
 void SDLMixerBackend::audio_channel_set_pan(AudioChannel source, float pan) {
@@ -278,7 +311,7 @@ static std::shared_ptr<MIX_Audio> load_sdl_io(const std::string& name, SDL_IOStr
 	return std::shared_ptr<MIX_Audio>(audio, MIX_DestroyAudio);
 }
 
-static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, const std::string& name, const std::string& shortname, bool looping, bool silent) {
+static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, const std::string& name, const std::string& shortname, bool looping, bool silent, int64_t loop_start = -1, int64_t loop_end = -1) {
 	std::unique_ptr<MIX_Track, MIXTrackDeleter> track(MIX_CreateTrack(s_mixer.get()));
 	if (!track) {
 		printf("* SDLMixer: error creating track for %s: %s\n", name.c_str(), SDL_GetError());
@@ -300,8 +333,17 @@ static AudioChannel play_audio(MIX_Audio* audio, const SDL_AudioSpec& spec, cons
 	if (silent)
 		MIX_SetTrackGain(trackp, 0.0f); // the caller sets its volume next
 
-	// now start the track
-	MIX_PlayTrack(trackp, 0);
+	// now start the track (with a start played once, then a part of it
+	// looped: play_clip_with_intro)
+	if (looping && loop_end > 0) {
+		SDL_PropertiesID props = SDL_CreateProperties();
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_MAX_FRAME_NUMBER, loop_end);
+		SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOP_START_FRAME_NUMBER, std::max<int64_t>(0, loop_start));
+		MIX_PlayTrack(trackp, props);
+		SDL_DestroyProperties(props);
+	} else
+		MIX_PlayTrack(trackp, 0);
 
 	if (watchSound())
 		fmt::print("INFO [SDLMixer] Playing {} format={}/{}Hz/{}{}\n", shortname, spec.channels, spec.freq, sdl_audioformat_to_string(spec.format), looping ? " looping=true" : "");
@@ -320,6 +362,14 @@ static AudioChannel play_sdl_io(const std::string& name, const std::string& shor
 }
 
 AudioChannel SDLMixerBackend::play_clip(const fs::path& filename, bool looping, bool silent) {
+	return play_clip_with_intro_impl(filename, looping, silent, -1, -1);
+}
+
+AudioChannel SDLMixerBackend::play_clip_with_intro(const fs::path& filename, int64_t loop_start, int64_t loop_end, bool silent) {
+	return play_clip_with_intro_impl(filename, true, silent, loop_start, loop_end);
+}
+
+AudioChannel SDLMixerBackend::play_clip_with_intro_impl(const fs::path& filename, bool looping, bool silent, int64_t loop_start, int64_t loop_end) {
 	// SDL takes UTF-8 paths so use u8string
 	const auto shortname = to_ascii_lowercase(filename.filename().string());
 	// (UTF-8: path::string() cannot give every Windows path)
@@ -343,7 +393,7 @@ AudioChannel SDLMixerBackend::play_clip(const fs::path& filename, bool looping, 
 		s_audio_cache_order.push_back(key);
 		it = s_audio_cache.emplace(key, std::move(c)).first;
 	}
-	return play_audio(it->second.audio.get(), it->second.spec, key, shortname, looping, silent);
+	return play_audio(it->second.audio.get(), it->second.spec, key, shortname, looping, silent, loop_start, loop_end);
 }
 
 AudioChannel SDLMixerBackend::play_wav_data(const std::string& name, const uint8_t* buf, size_t size, bool looping) {
