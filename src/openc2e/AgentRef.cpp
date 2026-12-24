@@ -25,8 +25,12 @@
 #include <fmt/core.h>
 #include <memory>
 
-void AgentRef::checkLife() const {
-	assert(ref.expired() || !(ref.lock()->isDying()));
+// (asked for once: this ran some hundred thousand times a second with the
+// reference taken three times over; performance, 2026-12-24)
+Agent* AgentRef::alive() const {
+	const std::shared_ptr<Agent> p = ref.lock();
+	assert(!p || !p->isDying());
+	return p.get();
 }
 
 void AgentRef::set(Agent* a) {

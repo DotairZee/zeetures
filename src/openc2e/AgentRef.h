@@ -28,7 +28,7 @@ class AgentRef {
 
   protected:
 	std::weak_ptr<Agent> ref;
-	void checkLife() const;
+	Agent* alive() const; // what it refers to, checked not to be dying
 
   public:
 	void dump() const;
@@ -52,14 +52,8 @@ class AgentRef {
 		set(a);
 		return a;
 	}
-	Agent& operator*() const {
-		checkLife();
-		return *ref.lock().get();
-	}
-	Agent* operator->() const {
-		checkLife();
-		return ref.lock().get();
-	}
+	Agent& operator*() const { return *alive(); }
+	Agent* operator->() const { return alive(); }
 	bool operator!() const { return lock().get() == nullptr; }
 	/* This next line breaks builds with MSVC, tossing errors about ambiguous operators.
 	operator bool() const { return ref; } */

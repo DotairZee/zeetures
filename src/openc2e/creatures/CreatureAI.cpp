@@ -121,14 +121,15 @@ void oldCreature::feedSensoryCells() {
 				}
 			}
 			const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
-			for (auto& a : world.agents) {
-				if (!a || a->family != 4 || a.get() == parentagent)
+			// (a copy: the list can be made again meanwhile)
+			for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+				if (!a || a->family != 4 || a == parentagent)
 					continue;
 				const bool otherSexOfGenus = a->genus == parentagent->genus;
 				const bool close = kin && KinSenses::closeBy(a->x + a->getWidth() / 2.0f - cx, a->y + a->getHeight() / 2.0f - cy);
 				if (!close && (mateInSight || !otherSexOfGenus))
 					continue;
-				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+				auto* ca = dynamic_cast<CreatureAgent*>(a);
 				if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive())
 					continue;
 				bool sighted = false, looked = false;
