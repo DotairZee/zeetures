@@ -54,6 +54,7 @@
 #include <fmt/core.h>
 #include <map>
 #include <tuple>
+#include <unordered_map>
 
 extern unsigned int cee_zorder[4][17];
 
@@ -90,7 +91,18 @@ struct Turned {
 	int radius = 0;
 	unsigned int used = 0;
 };
-std::map<std::tuple<const creaturesImage*, unsigned int, int, int, int>, Turned> s_turned;
+using TurnedKey = std::tuple<const creaturesImage*, unsigned int, int, int, int>;
+struct TurnedHash {
+	size_t operator()(const TurnedKey& k) const {
+		uint64_t h = (uint64_t)(uintptr_t)std::get<0>(k);
+		for (uint32_t v : {(uint32_t)std::get<1>(k), (uint32_t)std::get<2>(k), (uint32_t)std::get<3>(k), (uint32_t)std::get<4>(k)})
+			h = (h ^ v) * 0x9E3779B97F4A7C15ull;
+		return (size_t)(h ^ (h >> 32));
+	}
+};
+// (hashed: asked for every part of every creature in view, every frame, and
+// a map of thousands took a twentieth of the game's time; 2026-12-24)
+std::unordered_map<TurnedKey, Turned, TurnedHash> s_turned;
 const size_t KEEP = 4000; // about 25 MB
 unsigned int s_pruned = 0;
 
@@ -102,8 +114,9 @@ Turned& turned(const std::shared_ptr<creaturesImage>& image, unsigned int frame,
 		for (auto it = s_turned.begin(); it != s_turned.end();)
 			it = (now - it->second.used > 30000 || it->second.source.expired()) ? s_turned.erase(it) : std::next(it);
 	}
-	Turned& t = s_turned[std::make_tuple(image.get(), frame, cx, cy, step)];
-	if (!t.image || t.source.lock() != image) {
+	Turned& t = s_turned[TurnedKey(image.get(), frame, cx, cy, step)];
+	// (the same picture, not another at its old address)
+	if (!t.image || t.source.owner_before(image) || image.owner_before(t.source)) {
 		std::vector<Image> one;
 		one.push_back(ImageUtils::Turn(image->getImageForFrame(frame), cx, cy, step * STEP, t.radius));
 		t.image = imageManager::fromFrames(image->getName(), std::move(one));

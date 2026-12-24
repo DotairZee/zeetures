@@ -27,18 +27,22 @@
 void renderable::zapZOrder() {
 	assert(added);
 	world.renders.erase(renders_iter);
+	world.rendersStamp++;
 	added = false;
 }
 
 void renderable::addZOrder() {
 	assert(!added);
 	renders_iter = world.renders.insert(this);
+	world.rendersStamp++;
 	added = true;
 }
 
 renderable::~renderable() {
-	if (added)
+	if (added) {
 		world.renders.erase(renders_iter);
+		world.rendersStamp++;
+	}
 }
 
 /* vim: set noet: */

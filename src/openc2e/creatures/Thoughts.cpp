@@ -338,26 +338,15 @@ static bool thoughtShowing(const Agent* c, bool anyMode = false) {
 // while a bubble of its own is up there, nor over a rider hidden in a lift.
 static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool photo) {
 	std::shared_ptr<creaturesImage> star, zzzz;
-	// (the creatures, gone over all the world's objects ten times a second,
-	// not every frame)
-	static std::vector<AgentRef> creatures;
-	static unsigned int looked = 0;
-	if (unsigned int now = engine.get_ticks_msec(); now - looked >= 100 || creatures.empty()) {
-		looked = now;
-		creatures.clear();
-		for (auto& a : world.agents)
-			if (a && a->family == 4)
-				creatures.push_back(AgentRef(a));
-	}
-	for (auto& a : creatures) {
-		if (!a || a->family != 4 || a->isDying() || (only && a.get() != only))
+	for (Agent* a : world.creaturesNow()) {
+		if (!a || a->family != 4 || a->isDying() || (only && a != only))
 			continue;
-		auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+		auto* ca = dynamic_cast<CreatureAgent*>(a);
 		auto* oc = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
 		if (!oc || !oc->isAlive() || !(oc->isUnconscious() || oc->isAsleep()))
 			continue;
 		bool out = oc->isUnconscious();
-		if (!out && (a.get() == skip || Bubble::hiddenRider(a.get()) || speechBubbleShowing(a.get()) || thoughtShowing(a.get(), photo)))
+		if (!out && (a == skip || Bubble::hiddenRider(a) || speechBubbleShowing(a) || thoughtShowing(a, photo)))
 			continue;
 		auto& image = out ? star : zzzz;
 		if (!image) {
@@ -370,7 +359,7 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 		// round its head (lying down, its head is off to one side)
 		float cx = a->x + a->getWidth() / 2.0f;
 		float top = a->y;
-		if (auto* sc = dynamic_cast<SkeletalCreature*>(a.get()))
+		if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
 			if (float dx, dy; sc->headTop(cx, top) && sc->drawnHeadShift(dx, dy)) // (as drawn: SmoothMovement.cpp)
 				cx += dx, top += dy;
 		for (int pass = 0; pass < (wrapWidth > 0 ? 3 : 1); pass++) {

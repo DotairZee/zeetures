@@ -20,7 +20,9 @@
 #include "Profile.h"
 #include "common/hangphase.h"
 #include "common/devenv.h"
+#include "ButtonPart.h"
 #include "CompoundPart.h"
+#include "DullPart.h"
 #include "Agent.h"
 #include "World.h"
 #include "Lift.h"
@@ -97,6 +99,7 @@
 #include <limits.h> // for MAXINT
 #include <memory>
 #include <stdint.h>
+#include <typeinfo>
 namespace fs = std::filesystem;
 
 struct scriptevent {
@@ -1345,6 +1348,66 @@ void World::keepRendersSorted() {
 		r->addZOrder();
 }
 
+// The pieces of the world in their drawing order, kept between frames as a
+// plain array with what drawing asks of each worked out once: a crowded world
+// has thousands, few of them in view, and walking the set, asking each what it
+// is, and checking the order took a third of the drawing time (performance,
+// 2026-12-24). Made again when a piece is put in or taken out (rendersStamp).
+// The order is checked as each tick is first drawn, and when a piece was put
+// in or taken out: planes change in ticks. (Every tenth frame besides, for
+// what a menu or a kit changes while the game is paused.)
+namespace {
+struct Piece {
+	renderable* r;
+	CompoundPart* part;
+	Agent* owner;
+	SpritePart* plain; // draws its picture and nothing else
+	bool bubble;
+};
+struct Pieces {
+	std::vector<Piece> list;
+	size_t floodAt = 0; // the first at or over the floods' plane
+	unsigned long stamp = ~0ul;
+	unsigned int tick = ~0u, frames = 0;
+	int drawing = 0; // (a picture within the picture: a camera's part draws the world too)
+};
+} // namespace
+
+static Pieces& piecesNow() {
+	static Pieces P;
+	if (P.drawing > 0)
+		return P;
+	if (P.stamp == world.rendersStamp && P.tick == world.tickcount && ++P.frames < 10) {
+		// (developer aid: frames whose order was not checked, and was wrong)
+		if (static const bool check = devenv("OPENC2E_CHECK_RENDER_ORDER") != nullptr; check) {
+			static unsigned long frames = 0, wrong = 0;
+			frames++;
+			wrong += !rendersInOrder(world.renders) || !partsInOrder(world.zorder);
+			if (frames % 1000 == 0)
+				fmt::print("* CHECK_RENDER_ORDER {} frames not checked, {} out of order\n", frames, wrong);
+		}
+		return P;
+	}
+	world.keepRendersSorted();
+	P.frames = 0;
+	P.tick = world.tickcount;
+	if (P.stamp != world.rendersStamp) {
+		P.stamp = world.rendersStamp;
+		P.list.clear();
+		P.list.reserve(world.renders.size());
+		for (renderable* r : world.renders) {
+			auto* p = dynamic_cast<CompoundPart*>(r);
+			Agent* a = p ? p->getParent() : nullptr;
+			const bool plain = a && (typeid(*p) == typeid(DullPart) || typeid(*p) == typeid(ButtonPart));
+			P.list.push_back({r, p, a, plain ? static_cast<SpritePart*>(p) : nullptr, a && typeid(*a) == typeid(Bubble)});
+		}
+	}
+	P.floodAt = 0;
+	while (P.floodAt < P.list.size() && P.list[P.floodAt].r->getZOrder() < Weather::FLOOD_PLANE)
+		P.floodAt++;
+	return P;
+}
+
 void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent* only_creature, bool bare, Agent* skip_agent, Agent* skip_bubbles_of, unsigned int photo_extras) {
 	Starfreckle::beginDraw(); // (starfreckle's lights are noted afresh as the creatures are drawn)
 	assert(surface);
@@ -1428,12 +1491,10 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		gx = -(int)std::lround(dx * glide);
 		gy = -(int)std::lround(dy * glide);
 	};
-	auto glideOffset = [&](renderable* r, int& gx, int& gy) {
+	auto glideOffset = [&](Agent* a, int& gx, int& gy) {
 		gx = gy = 0;
-		auto* p = dynamic_cast<CompoundPart*>(r);
-		if (!p)
+		if (!a)
 			return;
-		Agent* a = p->getParent();
 		// what a creature drawn between poses (SmoothMovement.cpp) carries,
 		// its speech, and the selected one's halo (2 1 3), go with it
 		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
@@ -1500,25 +1561,54 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		Weather::drawRainbowBehind(surface, m, adjustx, adjusty);
 
 	// render all the agents
-	keepRendersSorted();
+	Pieces& pieces = piecesNow();
+	struct Drawing {
+		int& n;
+		explicit Drawing(int& c)
+			: n(c) { n++; }
+		~Drawing() { n--; }
+	};
+	std::optional<Drawing> drawingPieces(std::in_place, pieces.drawing);
+	// Whether none of a plain piece shows, wherever the glide puts it (64 px
+	// at most: ownGlide): the backend's own test, before the rest is worked
+	// out. What moves with a creature, or is drawn stretched, is not judged.
+	const int viewW = (int)surface->getWidth(), viewH = (int)surface->getHeight(), worldW = (int)m->width();
+	auto outOfView = [&](const Piece& q) {
+		const Agent* a = q.owner;
+		if (a->displaycore || a->strc || a->scle != 1.0f || a->carriedby || a->floatingagent || (a->family == 2 && a->genus == 1 && a->species == 3))
+			return false;
+		constexpr int REACH = 72;
+		const int x0 = (int)a->x + q.part->x - adjustx - REACH, y0 = (int)a->y + q.part->y - adjusty - REACH;
+		if (y0 >= viewH)
+			return true;
+		const unsigned int f = q.plain->getCurrentSprite();
+		const creaturesImage* picture = q.plain->getSprite().get();
+		if (!picture || f >= picture->numframes())
+			return false;
+		if (y0 + (int)picture->height(f) + 2 * REACH <= 0)
+			return true;
+		const int x1 = x0 + (int)picture->width(f) + 2 * REACH;
+		auto across = [&](int shift) { return x0 + shift < viewW && x1 + shift > 0; };
+		return !across(0) && !(passRight && across(worldW)) && !(passLeft && across(-worldW));
+	};
 	bool floods = !weather; // (drawn, or not to be)
-	for (auto render : renders) {
-		if (!floods && render->getZOrder() >= Weather::FLOOD_PLANE) {
+	for (size_t at = 0; at < pieces.list.size(); at++) {
+		const Piece& piece = pieces.list[at];
+		renderable* render = piece.r;
+		Agent* const owner = piece.owner;
+		const bool front = owner && (piece.bubble || owner == (Agent*)theHand); // (over the light and the weather)
+		if (!floods && at == pieces.floodAt) {
 			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
 			floods = true;
 		}
 		if (weatherDue) { // (in front of everything but speech bubbles, as in the window)
-			auto* p = dynamic_cast<CompoundPart*>(render);
-			Agent* owner = p ? p->getParent() : nullptr;
-			if (owner && (owner == (Agent*)world.hand() || typeid(*owner) == typeid(Bubble))) {
+			if (front) {
 				Weather::draw(surface, m, adjustx, adjusty);
 				weatherDue = false;
 			}
 		}
 		if (!lit) {
-			auto* p = dynamic_cast<CompoundPart*>(render);
-			Agent* owner = p ? p->getParent() : nullptr;
-			if (owner && (owner == (Agent*)world.hand() || typeid(*owner) == typeid(Bubble))) {
+			if (front) {
 				if (!only_creature && cam == engine.camera.get())
 					Weather::draw(surface, m, adjustx, adjusty);
 				SkyTint::draw(surface, m, destx, desty);
@@ -1526,9 +1616,10 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 				lit = true;
 			}
 		}
+		// (nothing of an object not visible is drawn: CompoundPart::render)
+		if (owner && (!owner->visible || (piece.plain && outOfView(piece))))
+			continue;
 		if (skip_hand || only_creature || skip_agent || skip_bubbles_of) {
-			auto* p = dynamic_cast<CompoundPart*>(render);
-			Agent* owner = p ? p->getParent() : nullptr;
 			if (skip_hand && owner && owner == (Agent*)world.hand())
 				continue;
 			// (the Creature's View: the creature does not see itself, nor its
@@ -1565,7 +1656,7 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			// three-pass for wraparound rooms, the third since agents often straddle the boundary
 			// TODO: same as above with background rendering
 			int gx, gy;
-			glideOffset(render, gx, gy);
+			glideOffset(owner, gx, gy);
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
 			render->render(surface, newx, newy);
 			if (passRight)
@@ -1574,6 +1665,7 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 				render->render(surface, newx - (int)m->width(), newy);
 		}
 	}
+	drawingPieces.reset();
 	if (!lit) {
 		if (!only_creature && cam == engine.camera.get())
 			Weather::draw(surface, m, adjustx, adjusty);
@@ -1589,8 +1681,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 
 	// render port connection lines. TODO: these should be rendered as some kind
 	// of renderable, not directly like this.
-	for (auto a : world.agents) {
-		if (!a)
+	for (const auto& a : world.agents) {
+		if (!a || a->outports.empty())
 			continue;
 		for (std::map<unsigned int, std::shared_ptr<OutputPort> >::iterator p = a->outports.begin();
 			 p != a->outports.end(); p++) {

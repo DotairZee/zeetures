@@ -70,6 +70,7 @@ class World {
 
 	std::multiset<CompoundPart*, partzorder> zorder; // sorted from top to bottom
 	std::multiset<renderable*, renderablezorder> renders; // sorted from bottom to top
+	unsigned long rendersStamp = 0; // counts each piece put in or taken out of renders (drawWorld)
 	std::list<std::shared_ptr<Agent> > agents;
 	// Bumped whenever an object joins or leaves agents (or is killed) or its
 	// classifier changes; creaturesNow and genus25Now are rebuilt from agents
