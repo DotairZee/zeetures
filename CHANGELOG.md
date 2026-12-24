@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1434 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1441 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.4](#version-0954): 7 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
 - [0.95.2](#version-0952): 3 commits, 24 December 2026
 - [0.95.1](#version-0951): 4 commits, 24 December 2026
@@ -224,6 +225,81 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 24 December 2026
+
+#### Version 0.95.4
+
+[`0a33e296`](https://github.com/DotairZee/zeetures/commit/0a33e2960527acc3acf47d4bbb8897b2385d8dbe)
+
+## Version 0.95.4
+
+Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call button's lift had been removed, creatures swimming above the painted water line in the pools by the incubator, and jaguar prints and lightning marks that belonged to another creature until theirs first got wet.
+
+### 24 December 2026
+
+#### Creatures' senses take less work
+
+[`917eeac0`](https://github.com/DotairZee/zeetures/commit/917eeac06f463fb11c423d7882c2994dbf7df25c)
+
+Looking for others nearby goes through the creatures alone, not every object
+in the world, and a reference to an object is checked once each time it is
+used, not three times.
+
+#### Worlds open sooner, and jaguar prints are right from the start
+
+[`db22dfb6`](https://github.com/DotairZee/zeetures/commit/db22dfb650b3a3dada817cdbce181938ac994aa4)
+
+A loaded creature's pictures are made once, at its own age, not at every age
+on the way up. One that gets wet, dries, frosts over, or glows has only its
+colors changed, not its whole body made again. The memory loading worked in
+is given back to the system once play begins (Linux).
+
+Fixed: a loaded creature's jaguar print or lightning marks were drawn as
+another creature's until it first got wet, as it had not yet been given its
+own name back.
+
+#### Crowded worlds take less work to draw
+
+[`087177c9`](https://github.com/DotairZee/zeetures/commit/087177c9c82372d480dd6fe2452345891c6338aa)
+
+The world's pieces are kept in their drawing order between frames, those out
+of view are passed over before anything is worked out for them, and the
+turned pictures of moving creatures are found faster. The pictures drawn are
+the same.
+
+#### Quicker coloring and turning of pictures
+
+[`4cee8cd4`](https://github.com/DotairZee/zeetures/commit/4cee8cd4eb6ad9dee076918f5276cc105bfef862)
+
+Each color of a picture is worked out once while pictures are colored the
+same way, a turned picture's samples share their sums, and the painted
+scenery's least and greatest filters go by rows and columns. Every answer
+is the same as before: two new tests compare them with the plain sums, for
+all 65,536 colors and every turning angle.
+
+#### Call buttons whose lift is gone no longer crash the game
+
+[`1ebdaf81`](https://github.com/DotairZee/zeetures/commit/1ebdaf81617b3aec6e87e434fbc2592099eb01b4)
+
+A call button asked its lift where it was at every tick, without checking
+that there still was one. With the lift removed from the world and its
+buttons left (by a script, or an add-on taken out), the game closed. Such a
+button now does nothing when it is pressed.
+
+#### Creatures swim at the painted water line in the pools by the incubator
+
+[`b379d1b0`](https://github.com/DotairZee/zeetures/commit/b379d1b025efa8a8111e654a5e3d423bfe225cfc)
+
+In the pool under the glass dome at the sea's east end, swimmers floated,
+spread their ripples and were tinted 26 pixels above the wave painted
+there, and in the one under the incubator's walkway the tint began up to 7
+pixels above it. The game's water rooms there reach up to the planks, and
+the room's top was taken for the surface.
+
+Both pools now have the wave as measured on the map. Swimmers float at it,
+the tint, ripples, and splashes start at it, and a mouth above it breathes.
+Climbing out onto the ledges works as before. The other seven waters were
+measured as well and are painted within 5 pixels of their rooms' tops, so
+they stay as they are.
 
 #### Version 0.95.3
 
