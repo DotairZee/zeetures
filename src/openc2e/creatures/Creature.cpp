@@ -644,8 +644,9 @@ void c2Creature::updateUnderwater() {
 		headx = parentagent->x + sc->attachmentX(1, 1);
 		heady = parentagent->y + sc->attachmentY(1, 1);
 	}
-	std::shared_ptr<Room> room = world.map->roomAt(headx, heady);
-	bool underwater = room && room->type == 2;
+	// (at the surface of a pool whose room reaches higher than its painted
+	// water, the mouth is in that room, but in the air: PaintedWater.h)
+	bool underwater = SkeletalCreature::underSurface(headx, heady);
 	// Standing on dry floor, the head is not under water, even where the
 	// box of a water room beside the floor's edge reaches higher than the
 	// head: at the end of the green walkway east of the incubator (room 14,

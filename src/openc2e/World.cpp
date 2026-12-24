@@ -2252,8 +2252,7 @@ void World::tickBreathBubbles() {
 		a->var[2].setInt(age);
 		float wobble = (age / 6) % 2 == 0 ? 0.5f : -0.5f;
 		a->moveTo(a->x + wobble, a->y - 2.0f);
-		std::shared_ptr<Room> r = map ? map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f) : nullptr;
-		if (!r || r->type != 2 || age > 100)
+		if (!SkeletalCreature::underSurface(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f) || age > 100)
 			a->kill();
 	}
 }

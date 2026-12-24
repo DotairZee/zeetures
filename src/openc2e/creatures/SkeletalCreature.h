@@ -182,11 +182,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
 	struct WaterColumn {
 		float surface = 0, bed = 0;
+		float gap = 0; // how far the surface painted lies under the water room's top (PaintedWater.h): the banks and ledges are looked for from the top
 		bool open = false; // air above the surface (not a ceiling): only there does it float and paddle (under a ceiling it dives: diveTick)
 	};
 	static bool waterColumn(float x, float y, WaterColumn& c);
 	bool swimPassable(float fromX, float toX, float y, float surface) const;
-	float ledgeAt(float x, float surface, float reach) const; // a floor to climb out onto at x, or -1
+	float ledgeAt(float x, const WaterColumn& c, float reach) const; // a floor to climb out onto at x, or -1
 	SwimPhysics::Skill& swimSkill(); // its own (oldCreature's), or a skilled one's
 	void swimLearnTick(float moved, bool under); // learning while it swims, and others' from watching
 	void swimLearnExit(float x, float y); // its way out (and its watchers')
@@ -402,6 +403,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;
 	} water;
+	static bool underSurface(float x, float y); // in a water room, and not in the air painted at the top of one
 	bool swimming() const { return water.on; }
 	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to
 	// floor: it crouches, climbs to topY, hovers (not on body wings),

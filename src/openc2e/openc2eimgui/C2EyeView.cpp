@@ -635,8 +635,7 @@ static void drawThroughEye(ImTextureID view, ImVec2 o, ImVec2 size, Agent* c, Cr
 	bool dead = cr && !cr->isAlive();
 	float cx = c->x + c->getWidth() / 2.0f, cy = c->y + c->getHeight() / 2.0f;
 	auto room = world.map ? world.map->roomAt(cx, cy) : nullptr;
-	auto headRoom = world.map ? world.map->roomAt(cx, c->y + c->getHeight() * 0.2f) : nullptr;
-	bool underwater = headRoom && headRoom->type == 2;
+	bool underwater = SkeletalCreature::underSurface(cx, c->y + c->getHeight() * 0.2f);
 	float light = room ? std::clamp(room->lite / 255.0f, 0.0f, 1.0f) : 0.5f;
 	float fear = drive(9), sleepy = std::max(drive(5), drive(6)), hurt = std::max(drive(0), drive(13));
 	unsigned int now = world.tickcount;
