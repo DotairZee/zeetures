@@ -31,6 +31,7 @@
 #include "Relationships.h"
 #include "Temperament.h"
 #include "MindGenes.h"
+#include "FlightWeather.h"
 #include "SwimPhysics.h"
 
 #include <cassert>
@@ -357,6 +358,7 @@ class oldCreature : public Creature {
 	float flySkill = 0.0f, flyEnergy = 1.0f;
 	unsigned int flights = 0;
 	FlyHome flyHome;
+	FlightWeather::Feelings flyWeather{}; // how flying in each kind of weather has gone; saved
 	// where its mind would have it fly (MindOutput::flyX), and why
 	bool mindFly = false;
 	std::vector<SeenFlight> seenFlights;

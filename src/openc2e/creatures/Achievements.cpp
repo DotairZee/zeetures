@@ -90,6 +90,12 @@ const std::vector<Def>& table() {
 		{"first_flight", LIFE, "First Flight", "A creature takes to the air.", "", false, NO, 1, 1},
 		{"high_flier", LIFE, "High Flier", "A creature lands 400 pixels or more above where they took off.", "", false, NO, 1, 2},
 		{"air_mail", LIFE, "Air Mail", "A creature flies off carrying something.", "", false, NO, 1, 2},
+		// (and the weather: FlightWeather.h, Flying.cpp)
+		{"warm_air", LIFE, "Riding the Warm Air", "A creature with wings on their body circles 150 pixels up on rising air.", "", false, NO, 1, 2},
+		{"into_the_wind", LIFE, "Into the Wind", "A creature flies 300 pixels against a wind storm and lands where they meant to.", "", false, NO, 1, 2},
+		{"outran_the_storm", LIFE, "Outran the Storm", "A creature sets off as a storm comes and lands under cover.", "", false, NO, 1, 3},
+		{"lightning_rod", LIFE, "Lightning Rod", "A creature is struck by lightning in the air, and lands to tell of it.", "", false, NO, 1, 3},
+		{"under_the_rainbow", LIFE, "Under the Rainbow", "A creature flies while a rainbow stands in the sky.", "", false, NO, 1, 2},
 		{"every_which_way", LIFE, "Every Which Way", "See creatures fly all three ways: wingless, by the wings on their bodies, and by their winged arms.", "", false, NO, 3, 3},
 		{"born_to_fly", BREEDING, "Born to Fly", "A baby hatches who inherited flight.", "", false, NO, 1, 2},
 		{"two_ways_to_fly", BREEDING, "Two Ways to Fly", "A baby hatches with one kind of flight from their mother and another from their father.", "", false, NO, 1, 3},

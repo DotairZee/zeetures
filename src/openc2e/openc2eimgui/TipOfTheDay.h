@@ -6,6 +6,7 @@ namespace Openc2eImgui {
 // opens, once a launch, unless turned off; Help > Tip of the Day any time
 void OpenTipOfTheDay();
 void DrawTipOfTheDay();
+void DrawOldBorgNotice(); // BreedersKit.cpp
 // whether one is shown at launch (this computer's setting, "tips-at-launch")
 bool TipsAtLaunch();
 void SetTipsAtLaunch(bool on);

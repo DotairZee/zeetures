@@ -216,6 +216,11 @@ float wetness(Agent* creature) {
 	return it == s_wet.end() ? 0.0f : it->second.w;
 }
 
+void shakeDry(Agent* creature, float to) {
+	if (auto it = creature ? s_wet.find(creature->getUNID()) : s_wet.end(); it != s_wet.end())
+		it->second.w = std::min(it->second.w, to); // (its look follows at the next tickCreatures)
+}
+
 int wetLook(Agent* creature) {
 	auto it = creature ? s_wet.find(creature->getUNID()) : s_wet.end();
 	return it == s_wet.end() ? 0 : it->second.look;

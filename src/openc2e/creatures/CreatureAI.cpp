@@ -2450,6 +2450,15 @@ MindPerception oldCreature::buildPerception() {
 						return true;
 					};
 					sk->flightPerches(p.perches);
+					float mx = parentagent->x + parentagent->getWidth() / 2.0f, my = parentagent->y + 6.0f;
+					const FlightWeather::Sky sky = FlightWeather::at(parentagent, mx, my);
+					const bool open = !FlightWeather::covered(mx, my);
+					const float bold = temperament.z[BOLDNESS];
+					p.flyMood = FlightWeather::mood(flyWeather, sky);
+					p.flyUrge = FlightWeather::urge(sky, Flight::geneOf(parentagent).style(), p.flyMood, bold, FlightWeather::rainAt(mx, my), open ? FlightWeather::afterRain() : 0.0f, FlightWeather::rainbowAt(mx, my),
+						Weather::on() ? FlightWeather::othersUp(parentagent, mx, my) : 0);
+					p.flyCover = open ? FlightWeather::wantsCover(FlightWeather::stormNear(), bold) : 0.0f;
+					p.flyReach = FlightWeather::reach(sky.fog, flySkill);
 				}
 				p.seenFlights.swap(seenFlights);
 				seenFlights.clear();

@@ -65,6 +65,11 @@ inline float pace(const Flier& f, float energy) {
 	return f.pace * (0.65f + 0.35f * f.skill) * (f.power >= 1.0f ? 1.0f : 0.85f) * (0.7f + 0.3f * std::clamp(energy * 3.0f, 0.0f, 1.0f));
 }
 
+// going along slowly, and so upright: below about half a strong adult's
+// speed, until some way over it, so none flickers between the two
+constexpr float SLOW_BELOW = 2.6f, SLOW_UNTIL = 3.2f; // px/tick
+inline bool slowly(float speed, bool now) { return speed < (now ? SLOW_UNTIL : SLOW_BELOW); }
+
 // what the player is told ("In the air they flap about."), as
 // SwimPhysics::stageName
 inline const char* stageName(float skill, int flights, int stage) {
@@ -111,16 +116,20 @@ struct Beat {
 	int pose, ticks;
 	float share;
 };
-inline const Beat* beats(bool level, int& n) {
+// Slowly along (owner, 2026-12-23, "I like #3"): the same up and down as
+// rising, but wide and unhurried.
+enum Stroke { RISING, LEVEL, SLOW };
+inline const Beat* beats(Stroke stroke, int& n) {
 	static const Beat rising[] = {{0, 2, -0.10f}, {1, 1, 0.50f}, {2, 2, 0.60f}};
 	static const Beat along[] = {{0, 2, 0.12f}, {1, 1, 0.22f}, {2, 4, 0.60f}, {3, 1, 0.06f}};
-	n = level ? 4 : 3;
-	return level ? along : rising;
+	static const Beat slow[] = {{0, 3, 0.21f}, {1, 1, 0.18f}, {2, 3, 0.61f}};
+	n = stroke == LEVEL ? 4 : 3;
+	return stroke == LEVEL ? along : stroke == SLOW ? slow : rising;
 }
 // which pose it is in at tick t, and how fast it goes in it against its average
-inline int beatAt(bool level, unsigned int t, float& surge) {
+inline int beatAt(Stroke stroke, unsigned int t, float& surge) {
 	int n, whole = 0;
-	const Beat* b = beats(level, n);
+	const Beat* b = beats(stroke, n);
 	for (int i = 0; i < n; i++)
 		whole += b[i].ticks;
 	int k = (int)(t % (unsigned int)whole);

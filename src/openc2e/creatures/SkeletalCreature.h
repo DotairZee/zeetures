@@ -421,11 +421,22 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		int count = 0, stuck = 0;
 		float best = 1e9f;
 		bool tired = false, replanned = false, homeward = false;
+		// the weather (FlightWeather.h): shaking the water off, ticks left;
+		// circling up on warm air, about where and from how high; how much of
+		// its strength it had; the most of each kind of weather met; how far
+		// it has flown into a hard wind; whether it set off from the open with
+		// a storm coming; hit by lightning; gone down early out of a storm
+		int shaking = 0;
+		bool circling = false;
+		float circleX = 0, circleFrom = 0, strengthAt = 1, upwind = 0;
+		std::array<float, 5> met{};
+		bool stormBehind = false, struck = false, cautious = false, underRainbow = false;
 		// its pose: the parts' pictures it is easing from, since when and for
 		// how many ticks; wings for arms are never eased
 		unsigned int from[14] = {}, posed[14] = {}, posedAt = 0;
 		int poseKey = -1, poseTicks = 0;
 		bool wingsSnap = false;
+		bool slow = true; // along slowly, and so upright (FlightPhysics::slowly)
 	} air;
 	bool flying() const { return air.on; }
 	struct FlightWay {
@@ -437,6 +448,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void flightPerches(std::vector<FlightPerch>& out) const;
 	void showFlight(float fromX, float fromY, float toX, float toY); // (to those watching)
 	bool takeOff(float gx, float gy, const char* why, bool homeward = false);
+	void struckInFlight(); // (lightning found it in the air: Weather.cpp)
 	unsigned int carriedTick() const { return lastCarriedTick; } // (last carried, by the hand or another)
 	bool swimPosed() const { return swim.on; } // (drawn in a swim pose: swimming, or the swim demo)
 	// deep water at (x, y) (or a little below): its surface, and whether

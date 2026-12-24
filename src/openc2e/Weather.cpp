@@ -46,6 +46,7 @@
 #include "common/devenv.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/FlightWeather.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
 #include "fileformats/ImageUtils.h"
@@ -1305,6 +1306,17 @@ void strike(Places& P, bool nearView) {
 		if (P.s0kind[c] == FLOOR && P.s0[c] > 120 && P.s0[c] < P.H - 10)
 			x = c;
 	}
+	// one flying high under it draws it (FlightWeather.h): the bolt goes
+	// through them to the ground below
+	Agent* mark = FlightWeather::lightningsMark();
+	float markX = 0, markY = 0;
+	if (mark) {
+		markX = mark->x + mark->getWidth() / 2.0f - P.mx, markY = mark->y + mark->getHeight() / 2.0f - P.my;
+		if (markX >= 0 && markX < P.W && P.s0[(int)markX] > markY)
+			x = (int)markX;
+		else
+			mark = nullptr;
+	}
 	if (x < 0)
 		return;
 	Bolt b;
@@ -1313,7 +1325,13 @@ void strike(Places& P, bool nearView) {
 	float topY = std::min(260.0f - cloudLift(), b.gy - 80.0f);
 	float topX = b.gx + rand_float(-120, 120);
 	std::vector<std::pair<float, float>> main;
-	boltPath(main, topX, topY, b.gx, b.gy, 0.18f);
+	if (mark && markY > topY + 20) {
+		std::vector<std::pair<float, float>> down;
+		boltPath(main, topX, topY, markX, markY, 0.18f);
+		boltPath(down, markX, markY, b.gx, b.gy, 0.18f);
+		main.insert(main.end(), down.begin() + 1, down.end());
+	} else
+		boltPath(main, topX, topY, b.gx, b.gy, 0.18f);
 	b.strokes.push_back(main);
 	int forks = (int)rand_uint32(2, 4);
 	for (int f = 0; f < forks; f++) {
@@ -1329,6 +1347,13 @@ void strike(Places& P, bool nearView) {
 	// jolt C2's own storms give a creature under a bolt
 	const float wx = b.gx + P.mx, wy = b.gy + P.my;
 	Lightning::strikeArea(wx - 26, wy - 150, wx + 26, wy + 6);
+	if (mark && P.my + markY < wy - 150) { // (above what the bolt's foot touches)
+		Lightning::strikeArea(P.mx + markX - 4, P.my + markY - 4, P.mx + markX + 4, P.my + markY + 4);
+		engine.executeNetwork(fmt::format("enum 4 0 0 doif unid eq {} stim writ targ 0 255 0 0 1 200 0 0 0 0 0 0 endi next\n", mark->getUNID()));
+	}
+	if (mark)
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(mark))
+			sk->struckInFlight();
 	engine.executeNetwork(fmt::format("enum 4 0 0 doif posr gt {} and posl lt {} and posb gt {} and post lt {} stim writ targ 0 255 0 0 1 200 0 0 0 0 0 0 endi next\n",
 		(int)wx - 26, (int)wx + 26, (int)wy - 150, (int)wy + 6));
 	Sound s = soundmanager.playSound("thun");
@@ -3977,6 +4002,15 @@ bool openSky(float wx, float wy) {
 	if (x < 0 || y < 0 || x >= P->W || y >= P->H)
 		return false;
 	return P->precip.get(x, y);
+}
+
+unsigned int sinceRain() {
+	return !s_rainEndedAt || rainy(s_spell) || world.worldtickcount < s_rainEndedAt ? ~0u : world.worldtickcount - s_rainEndedAt;
+}
+
+bool rainbowSeenFrom(float x, float y) {
+	const unsigned int now = world.worldtickcount;
+	return s_rainbowUntil && now < s_rainbowUntil && now - s_rainbowFrom > 60 && std::fabs(x - s_rainbowX) < 1100 && y < s_rainbowY;
 }
 
 float roomOpenness(Room* r) {

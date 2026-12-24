@@ -146,19 +146,28 @@ TEST(FlightPhysics, CarryingSlowsWingsAndNotTheWingless) {
 }
 
 TEST(FlightPhysics, AStrokeKeepsItsAveragePace) {
-	for (bool level : {false, true}) {
+	for (auto stroke : {FlightPhysics::RISING, FlightPhysics::LEVEL, FlightPhysics::SLOW}) {
 		int n, whole = 0;
-		const auto* b = FlightPhysics::beats(level, n);
+		const auto* b = FlightPhysics::beats(stroke, n);
 		for (int i = 0; i < n; i++)
 			whole += b[i].ticks;
 		float sum = 0;
 		for (int t = 0; t < whole; t++) {
 			float surge;
-			FlightPhysics::beatAt(level, t, surge);
+			FlightPhysics::beatAt(stroke, t, surge);
 			sum += surge;
 		}
 		EXPECT_NEAR(sum / whole, 1.0f, 0.01f);
 	}
+}
+
+// upright when slow, level at speed, and no flickering between
+TEST(FlightPhysics, SlowlyMeansUpright) {
+	EXPECT_TRUE(FlightPhysics::slowly(0.0f, true));
+	EXPECT_TRUE(FlightPhysics::slowly(3.0f, true)); // (getting up to speed)
+	EXPECT_FALSE(FlightPhysics::slowly(3.0f, false)); // (still going well enough)
+	EXPECT_FALSE(FlightPhysics::slowly(FlightPhysics::LEVEL_SPEED, true));
+	EXPECT_TRUE(FlightPhysics::slowly(2.0f, false));
 }
 
 TEST(FlightPhysics, AWeakFlierTiresSoonerAndPaysMore) {

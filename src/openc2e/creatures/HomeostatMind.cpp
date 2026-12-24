@@ -785,6 +785,7 @@ struct Params {
 	// it. A flight that came to nothing is not tried again for flyRetry.
 	float flyCost = 0.03f, flyNear = 600.0f, flyEffortPx = 900.0f;
 	float flyFun = 0.05f, flyFlee = 0.5f;
+	float flyShelter = 0.18f; // to cover from a storm, at its strongest
 	float flyPractice = 0.12f; // added to the fun of it for a baby's or beginner's flutter
 	unsigned int flyRetry = 400;
 	size_t flightLinkMax = 40;
@@ -5917,7 +5918,7 @@ class HomeostatMind : public CreatureMind {
 		if (!flightOffer(p, x, y, o) || std::fabs(o.landY - y) > prm.sameLevel)
 			return false;
 		Candidate c{-1, 0, dx, want, 0, 0};
-		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort * (practice ? 0.3f : 1.0f); // (being tired out is part of practice)
+		c.score = want / (1.0f + o.distance / (2.0f * prm.travelHalf)) - prm.flyCost * o.effort * (practice ? 0.3f : 1.0f) * (1.0f - p.flyMood); // (being tired out is part of practice; weather it has known go badly counts against it)
 		if (c.score <= 0.0f)
 			return false;
 		c.chain = true;
@@ -5934,9 +5935,10 @@ class HomeostatMind : public CreatureMind {
 			return;
 		const float survival = std::max({d[PAIN], d[HUNGER], d[COLD], d[HOT], d[INJURY], d[THIRST]});
 		const float fun = prm.flyFun * (0.3f + d[BORED]) * std::clamp(1.0f + 0.4f * appliedTemperament[1], 0.4f, 1.8f) * (1.0f - prm.survivalCuriosityDamp * std::clamp(survival, 0.0f, 1.0f)) *
-						  std::clamp(1.0f - std::max(d[TIRED], d[SLEEPY]), 0.0f, 1.0f);
+						  std::clamp(1.0f - std::max(d[TIRED], d[SLEEPY]), 0.0f, 1.0f) * p.flyUrge;
 		const FlightPerch* best = nullptr;
 		const FlightPerch* farthest = nullptr;
+		const FlightPerch* cover = nullptr;
 		float bestNew = 0;
 		for (auto& q : p.perches) {
 			auto r = rooms.find(q.room);
@@ -5945,6 +5947,8 @@ class HomeostatMind : public CreatureMind {
 			const float worth = nov / (1.0f + q.distance / 1500.0f);
 			if (worth > bestNew)
 				bestNew = worth, best = &q;
+			if (q.covered && !q.practice && (!cover || q.distance < cover->distance))
+				cover = &q;
 			if (!q.practice && (!farthest || q.distance > farthest->distance))
 				farthest = &q;
 		}
@@ -5952,6 +5956,9 @@ class HomeostatMind : public CreatureMind {
 		const float want = fun * bestNew * (best && best->practice ? 1.0f + prm.flyPractice / prm.flyFun : 1.0f);
 		if (best && want >= prm.seekMinWant)
 			addFlight(p, want, best->x, best->floor - 40.0f, best->practice ? "practice" : "fun", out, false, best->practice);
+		// a storm come or coming, and no roof over it
+		if (cover && p.flyCover > 0.2f)
+			addFlight(p, prm.flyShelter * p.flyCover, cover->x, cover->floor - 40.0f, "shelter", out);
 		if (farthest && d[FEAR] > 0.35f) {
 			Expectation away;
 			away.delta[FEAR] = -prm.flyFlee * d[FEAR];

@@ -1164,13 +1164,28 @@ Flight is a gene. A creature has two copies, one from each parent. **Two copies*
 
 ### When they fly and when they walk
 
-Each time a creature chooses what to do, they weigh flying against walking. Flying is tiring, so they walk to whatever is close by on their own floor, and fly for what they cannot reach on foot, for heights, and for long ways round. They also fly when bored, for the fun of it, and to get away from something frightening. They stay on the ground when tired, in a storm, or in the water, and where no open way through is wide enough. Going up takes the most out of them, and gliding the least.
+Each time a creature chooses what to do, they weigh flying against walking. Flying is tiring, so they walk to whatever is close by on their own floor, and fly for what they cannot reach on foot, for heights, and for long ways round. They also fly when bored, for the fun of it, and to get away from something frightening. They stay on the ground when tired or in the water, and where no open way through is wide enough. Going up takes the most out of them, and gliding the least.
 
 - **Growing up:** babies can only flutter, a little way up and along (and not at all with one copy of the gene). Children make short, low flights, and each stage of life after that takes them higher and keeps them up longer, until they are adults. Old creatures fly lower, slower, and for less time, but keep their skill.
 - **Practice:** beginners waver, tire quickly, and cannot climb far. They improve by flying, and by watching others who can fly, and the young learn fastest. The Health Kit says how they are getting on: they flutter, flap about, fly, or fly strongly.
 - **Carrying things:** they can. With no wings, their arms are free, and they are not slowed. Wings on the body are weighed down, and those with wings for arms hold it with one and fly with the other, which is slowest of all.
+- **Slowly, upright:** with no wings, or with wings for arms, they stay upright while they go slowly, and lie level once they are up to speed. The very young, the old, beginners, and the tired may never get that fast. The wingless drift along on moving legs, and those with wings for arms lean into it with big, slow strokes.
 - **Finding their way:** they remember their flights apart from the ways they walk, so none of them mistakes a flight for a path.
 - **Turning flight off:** those in the air land, and one who had flown somewhere goes back to where they set off. Their genes are kept.
+
+### Flying and the weather
+
+Weather never stops anyone flying, but it can make it harder, or easier. All of this is with **Zeetures weather** on, and out in the open: under a roof, only wet wings count.
+
+- **Storms:** they fly slower, lower, and less steadily, and tire sooner. Skill steadies them. The timid may choose to land early.
+- **Wind:** flying with it is quick and easy, and against it slow and tiring. Wings for arms ride it best, and wings on the body are blown about most.
+- **Rain:** wet wings tire sooner and climb less, and a soaked flier shakes the water off before setting off. With no wings, being wet only slows them.
+- **Snow:** the cold stiffens wings, so flights are short and low, with longer rests between them. Those with no wings hardly mind it.
+- **Heatwaves:** wings on the body circle up on the warm air for almost no effort, and a little on clear summer days, too. Wings for arms gain a little from it. With no wings, the heat tires them.
+- **Fog:** they keep low, and fly only where they can see or have flown before. Beginners may land a little off.
+- **Lightning:** whoever is high up in a thunderstorm is likelier to be struck.
+
+They learn from it. A flight that goes badly in some kind of weather puts them off flying in it, and good ones make them keener. As a storm gathers, fliers make for somewhere with a roof, the bold least of all. When rain has just passed, and most of all under a rainbow, they like to be up in the air, and more so together. The [[Health Kit]] says what the weather is doing to their flying.
 
 # The kits
 

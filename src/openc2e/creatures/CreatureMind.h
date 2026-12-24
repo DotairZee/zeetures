@@ -162,6 +162,7 @@ struct FlightPerch {
 	int room = -1;
 	float x = 0, floor = 0, distance = 0;
 	bool practice = false; // a little way along its own floor: a baby's or beginner's flutter
+	bool covered = false; // out of the weather
 };
 struct SeenFlight {
 	float fromX = 0, fromY = 0, toX = 0, toY = 0;
@@ -333,6 +334,11 @@ struct MindPerception {
 	std::function<bool(float x, float y, FlightOffer& offer)> flightWay;
 	std::vector<FlightPerch> perches;
 	std::vector<SeenFlight> seenFlights; // since the last tick
+	// the weather, as a flier takes it (FlightWeather.h): how drawn it is to
+	// fly for fun (1 as on any day); what flights in weather like this have
+	// taught it (-1 to 1); how much it wants cover from a storm (0-1); how
+	// far it can see to fly somewhere it does not know (px, in fog)
+	float flyUrge = 1, flyMood = 0, flyCover = 0, flyReach = 1e9f;
 	float dropWest = 0, dropEast = 0; // how far the floor drops stepping through that side (0: no drop)
 	// a wall right ahead on that side: the foot is at the room's edge and no
 	// doorway it fits through goes on at walking height (nor a drop)

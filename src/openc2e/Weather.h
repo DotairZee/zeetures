@@ -133,6 +133,13 @@ float floodDepthAt(float x, float y);
 // the rain (or hail) falling on the creature now, under the open sky
 // (Drying.h: it wets an amphibian through)
 bool rainingOn(Agent* creature);
+// how many world ticks ago rain (or a storm with it) last ended: a very great
+// number if none has since the world was opened, or it rains now
+unsigned int sinceRain();
+// a rainbow stands where one at (x, y) can see it
+bool rainbowSeenFrom(float x, float y);
+// some of the water shaken off: no wetter than `to` (0-1)
+void shakeDry(Agent* creature, float to);
 // the creature stands in a rain puddle, not a frozen one (Drying.h)
 bool inPuddle(Agent* creature);
 

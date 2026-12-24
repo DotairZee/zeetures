@@ -34,6 +34,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/FlightWeather.h"
 #include "creatures/Heredity.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
@@ -758,6 +759,13 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	// where it flew from (Flying.cpp)
 	if (c->flights > 0 || c->flySkill > 0 || c->flyEnergy < 1)
 		out << fmt::format("fly-skill {:.4f} {:.3f} {}\n", c->flySkill, c->flyEnergy, c->flights);
+	// what it makes of flying in each kind of weather (FlightWeather.h)
+	if (std::any_of(c->flyWeather.begin(), c->flyWeather.end(), [](float f) { return f != 0; })) {
+		out << "fly-weather";
+		for (float f : c->flyWeather)
+			out << fmt::format(" {:.3f}", f);
+		out << "\n";
+	}
 	if (c->flyHome.set)
 		out << fmt::format("fly-home {:.0f} {:.0f} {:.0f} {:.0f}\n", c->flyHome.x, c->flyHome.y, c->flyHome.landX, c->flyHome.landY);
 	for (const auto& e : c->swimSkill.exits)
@@ -1123,6 +1131,7 @@ struct SavedCreature {
 	float swimStayUp = 0, swimStroke = 0, swimWayOut = 0, swimUnder = 0; // SwimPhysics::Skill (none: never swum; diving, the fourth, came later)
 	std::vector<std::pair<float, float>> swimExits;
 	float flySkill = 0, flyEnergy = 1; // Flying.cpp
+	FlightWeather::Feelings flyWeather{};
 	unsigned int flights = 0;
 	FlyHome flyHome;
 	unsigned int toyComforts = 0; // times a familiar toy eased its fear (Comfort.h)
@@ -1288,6 +1297,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	c->flySkill = std::clamp(s.flySkill, 0.0f, 1.0f);
 	c->flyEnergy = std::clamp(s.flyEnergy, 0.0f, 1.0f);
 	c->flights = s.flights;
+	c->flyWeather = s.flyWeather;
 	c->flyHome = s.flyHome;
 	c->swimSkill.exits.clear();
 	for (auto [ex, ey] : s.swimExits)
@@ -1610,6 +1620,11 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->swimStayUp >> c->swimStroke >> c->swimWayOut >> c->swimUnder; // (three before diving: it stays 0)
 	else if (key == "fly-skill")
 		l >> c->flySkill >> c->flyEnergy >> c->flights;
+	else if (key == "fly-weather") {
+		for (float& f : c->flyWeather)
+			if (float v; l >> v)
+				f = std::clamp(v, -1.0f, 1.0f);
+	}
 	else if (key == "fly-home")
 		c->flyHome.set = (bool)(l >> c->flyHome.x >> c->flyHome.y >> c->flyHome.landX >> c->flyHome.landY);
 	else if (key == "swim-exit") {
