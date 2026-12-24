@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1426 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1429 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.2](#version-0952): 3 commits, 24 December 2026
 - [0.95.1](#version-0951): 4 commits, 24 December 2026
 - [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
@@ -222,6 +223,47 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 24 December 2026
+
+#### Version 0.95.2
+
+[`78dd04ad`](https://github.com/DotairZee/zeetures/commit/78dd04ad2b60504e86a6ffc122fa2187b7b870be)
+
+The submarine keeps working when it is called as it sets off; eggs with a mutated brain gene hatch.
+
+## Version 0.95.2
+
+The submarine no longer stops working with norns shut in its airlock when it is called just as it sets off, and an egg whose brain genes have mutated to an impossible size hatches instead of crashing the game (both reported by Bunni).
+
+### 24 December 2026
+
+#### The submarine no longer switches itself off with its riders aboard
+
+[`58d3684e`](https://github.com/DotairZee/zeetures/commit/58d3684ed8fab6824248de993a636b1791d1c5eb)
+
+A press of one of the submarine's call buttons that landed just as something else set it off restarted its trip part-way. Its script takes "can be pressed" off at the start of a trip and gives it back at the end, so a restarted trip took it off twice and gave it back once: the submarine docked dead to every button. The airlock's watcher, taking it to be travelling still, then held the chamber flooded with the land door shut, and creatures were shut in until the world was loaded again (Bunni's report).
+
+A press while the submarine is travelling is now refused whoever makes it, as a creature's already was. And should a trip ever be cut short, the watcher puts the submarine right by itself: back at its dock, its riders let out, and it and the airlock's doors working again.
+
+Checked with the submarine and its call buttons pressed within a few ticks of each other for 35 seconds at 340 ticks a second: the old rule goes wrong in one run of four, and that same run and three others stay right with this.
+
+#### Eggs with a mutated brain gene no longer crash the game
+
+[`893f6955`](https://github.com/DotairZee/zeetures/commit/893f6955125a2fbb0e55480b1b29aefe98586fbd)
+
+A brain gene gives the least and most connections each of a lobe's cells
+has, and a mutation can leave the least above the most. A number drawn
+between the two could then be anything at all: billions of connections for
+one cell, so the game froze as the egg hatched and closed when the memory
+ran out (found from a player's crash report on Windows). A range the wrong
+way round is now the same range, there and wherever the game draws a number
+between two others.
+
+A script that fails in any other way, out of memory included, now ends by
+itself and is written in the log, and the game goes on.
+
+A mutation that made a brain lobe larger than 1024 cells no longer makes it
+65536: it keeps the size its gene says. The Hive-Mind Ettins' concept lobe,
+of 990, is a small step from that.
 
 #### Version 0.95.1
 
