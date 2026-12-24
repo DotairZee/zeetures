@@ -57,6 +57,7 @@
 
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <tuple>
 #include <fmt/core.h>
 #include <memory>
@@ -1590,6 +1591,22 @@ void Agent::physicsTickC2() {
 				falling = true;
 	}
 
+	// C2: an object meant to stand a little into the ground (SinksInto: the
+	// Baby's Milk vendor) that lies still on the floor line goes that far in.
+	// The hand did this only for one let go at the line or under it; one let
+	// go just above fell onto the line and stayed there, 3 px too high
+	// (owner, 2026-12-23: "a couple pixels above the ground again"), and was
+	// saved so. (Not one the layer tools keep where it is.)
+	const float sink = engine.version == 2 && family == 2 ? SinksInto(this) : 0;
+	if (sink > 0 && !falling && dx == 0 && dy == 0 && !outofroomsystem && !carriedby && !invehicle && world.map && !HandMovable::staysPut(this)) {
+		const float cx = x + getWidth() / 2.0f, bottom = y + getHeight();
+		if (std::shared_ptr<Room> r = world.map->roomAt(cx, bottom - 1)) {
+			const float floory = r->floorYatX(cx);
+			if (bottom > floory - 1.5f && bottom < floory + 0.5f)
+				moveTo(x, std::ceil(floory + sink) - getHeight()); // (a whole pixel, so a sloping floor never leaves its feet showing)
+		}
+	}
+
 	// C2: an object at rest with part of itself in the rock is set back
 	// inside. Physics looks for the rock only as an object moves (from the
 	// middle of each side of its box), so one that came to rest there was
@@ -1607,6 +1624,8 @@ void Agent::physicsTickC2() {
 		bool inRock = false;
 		for (unsigned int i = 0; i < 4 && m && !inRock; i++) {
 			Point p = boundingBoxPoint(i);
+			if (i == 3 && sink > 0)
+				p.y -= sink + 1; // (its foot is meant to be in the ground)
 			if (m->wraparound()) {
 				if (p.x >= m->x() + (int)m->width())
 					p.x -= m->width();

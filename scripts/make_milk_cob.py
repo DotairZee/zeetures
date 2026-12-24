@@ -17,8 +17,8 @@ G, narrow enough for the 58 px there; "have the base sit 3 pixels lower into
 the ground"). Its pictures keep the floor on their last row, as every
 design's do, so the place sets it 3 px into the soil: MVTO to y 777 (a 92 px
 frame), at rest (GRAV 0), so physics does not lift it back onto the floor
-line. Carried off and let go by the hand, it falls and stands on the floor
-wherever it lands. A vendor placed in the arcade's westmost arch by the
+line. Carried off and let go by the hand, it falls to the floor and settles
+the same 3 px into it wherever it lands (SinksInto, PointerAgent.cpp). A vendor placed in the arcade's westmost arch by the
 first build (4296, 1086) is moved here by additions/milk-vendor.cos.
 "Into the hand" takes it to the hand instead.
 

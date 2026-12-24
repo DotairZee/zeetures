@@ -125,13 +125,9 @@ void PointerAgent::carry(AgentRef a) {
 	firePointerScript(eve, a); // Pointer Pickup
 }
 
-// C2: something the hand lets go of is settled where it fits: below a room's
-// floor, on the floor (unless the room takes things as they are, drop status
-// 2); not fitting there (in rock, or partly outside the rooms), at the
-// nearest place around that fits; and far from any room, in the nearest room,
-// on its floor. So nothing the hand lets go of is lost outside the rooms.
-// how far into the floor such an object stands (0: on the line)
-static float sinksInto(const Agent* a) {
+// how far into the floor an object stands whose picture is meant to go a
+// little into the ground (0: on the floor line)
+float SinksInto(const Agent* a) {
 	static const struct {
 		int f, g, s;
 		float depth;
@@ -144,6 +140,11 @@ static float sinksInto(const Agent* a) {
 	return 0;
 }
 
+// C2: something the hand lets go of is settled where it fits: below a room's
+// floor, on the floor (unless the room takes things as they are, drop status
+// 2); not fitting there (in rock, or partly outside the rooms), at the
+// nearest place around that fits; and far from any room, in the nearest room,
+// on its floor. So nothing the hand lets go of is lost outside the rooms.
 void SettleWhereLetGo(Agent* held) {
 	// (a fixed object the hand moves, HandMovable.h, settles too, though it
 	// may not collide: with its gravity on, the layer tools' default, it
@@ -222,10 +223,11 @@ void SettleWhereLetGo(Agent* held) {
 			// down on the line, goes that far in, as it stood where it was
 			// put (owner, 2026-12-19, of Baby's Milk: it is "to sit lower on
 			// the ground by default ... so if it is picked up and dropped, it
-			// rests lower than it does now"). It has no gravity, so nothing
-			// lifts it back.
-			if (const float sink = sinksInto(held); sink > 0 && held->y == floory - h && held->validInRoomSystem()) {
-				held->moveTo(held->x, held->y + sink);
+			// rests lower than it does now"). One let go above the line
+			// falls onto it, and goes in when it lies still
+			// (Agent::physicsTickC2).
+			if (const float sink = SinksInto(held); sink > 0 && held->y == floory - h && held->validInRoomSystem()) {
+				held->moveTo(held->x, std::ceil(floory + sink) - h);
 				report("on the floor");
 				return;
 			}

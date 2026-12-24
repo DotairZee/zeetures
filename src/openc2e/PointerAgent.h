@@ -34,6 +34,8 @@ class Agent;
 // C2: something the hand lets go of settled where it fits (on the floor
 // below it, or the nearest place it fits; PointerAgent.cpp)
 void SettleWhereLetGo(Agent* held);
+// how far into the floor an object is meant to stand (Baby's Milk: 3 px)
+float SinksInto(const Agent* a);
 
 // C1/C2, Preferences > Creatures (a playtester, 2026-12-10): the hand
 // tickles or slaps only the creature already selected; a click on another
