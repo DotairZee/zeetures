@@ -159,7 +159,7 @@ File > Sound has three switches: Ambient Music, World Sounds (machines, objects,
 
 ## The toolbars
 
-There are four toolbars, and a fifth, Special, once the world has something to put on it. Drag one by the grip at its left end to move it; View > Toolbars shows or hides each; File > Preferences > Display puts text labels under the pictures.
+There are four toolbars, and a fifth, Special, once the world has something to put on it. Drag one by the grip at its left end to move it; View > Toolbars shows or hides each; File > Preferences > Display puts text labels under the pictures. A button is lit while what it opens or switches on is on: an open kit, the halo, following, and whichever of Play and Pause the world is on.
 
 ### Standard
 

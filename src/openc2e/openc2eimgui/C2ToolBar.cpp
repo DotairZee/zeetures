@@ -155,6 +155,26 @@ static bool ToolButton(TextureRect icon, bool enabled, const char* label) {
 	return clicked;
 }
 
+// A button that shows whether what it opens or switches is on: filled with
+// the blue of a pressed button while it is, as the hand's modes always were
+// (owner, 2026-12-23: "when a toolkit is open, or a norn has the halo or is
+// being followed, that the button on the toolbar is highlighted--as with when
+// the hand type is selected"; Play and Pause too, "rather than the one that is
+// unselected being grayed out")
+static bool ToggleToolButton(bool on, TextureRect icon, bool enabled, const char* label) {
+	if (on)
+		ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
+	bool clicked = ToolButton(icon, enabled, label);
+	if (on)
+		ImGui::PopStyleColor();
+	return clicked;
+}
+
+// a kit's button, lit while the kit is open (minimized too)
+static bool KitToolButton(const char* id, TextureRect icon, const char* label) {
+	return ToggleToolButton(IsC2KitOpen(id), icon, IsC2KitAvailable(id), label);
+}
+
 // View > ToolTips for Objects: resting the hand on a creature names it, on
 // an object says what kind of thing it is (the game's own word for it, as
 // creatures learn it). Creatures first, even behind something; otherwise
@@ -1729,31 +1749,32 @@ void DrawC2Toolbar() {
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Next Creature: select the next creature in the world");
-		if (ToolButton(icon_eyeview, (bool)world.selectedcreature, "Eye View"))
+		if (ToggleToolButton(IsEyeViewOpen(), icon_eyeview, (bool)world.selectedcreature, "Eye View"))
 			SetEyeViewOpen(!IsEyeViewOpen());
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Creature's Eye View: see the world as the selected creature sees it");
-		if (ToolButton(icon_track, (bool)world.selectedcreature, "Follow")) {
+		const bool following = world.selectedcreature && engine.camera->trackedAgent() == world.selectedcreature;
+		if (ToggleToolButton(following, icon_track, (bool)world.selectedcreature, "Follow")) {
 			// toggle: follow the selected creature, or stop following
-			if (engine.camera->trackedAgent() == world.selectedcreature)
+			if (following)
 				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			else
 				engine.camera->trackAgent(world.selectedcreature, 0, 0, flexible, none);
 		}
 		if (ImGui::IsItemHovered())
-			ImGuiUtils::SetTooltip(engine.camera->trackedAgent() && engine.camera->trackedAgent() == world.selectedcreature ? "Follow: stop following the selected creature" : "Follow: keep the view on the selected creature");
+			ImGuiUtils::SetTooltip(following ? "Follow: stop following the selected creature" : "Follow: keep the view on the selected creature");
 		bool halo_on = HaloShown();
-		if (ToolButton(icon_halo, CanToggleHalo(), "Halo"))
+		if (ToggleToolButton(halo_on, icon_halo, CanToggleHalo(), "Halo"))
 			ToggleHalo();
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip(halo_on ? "Halo: hide the halo" : "Halo: show a halo over the selected creature");
 		ImGui::Separator();
-		if (ToolButton(icon_play, world.paused, "Play")) {
+		if (ToggleToolButton(!world.paused, icon_play, true, "Play")) {
 			world.paused = false;
 		};
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip("Play: let the world run");
-		if (ToolButton(icon_pause, !world.paused, "Pause")) {
+		if (ToggleToolButton(world.paused, icon_pause, true, "Pause")) {
 			world.paused = true;
 		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
@@ -1775,15 +1796,7 @@ void DrawC2Toolbar() {
 		// the Pointer toolbar: an invisible hand (creatures do not see it)
 		// as a switch, and the hand's two modes: teach (a click tickles or
 		// slaps) and push (a click shoves a creature away from the hand)
-		auto toggled = [](bool on, auto icon, const char* label) {
-			if (on)
-				ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyle().Colors[ImGuiCol_ButtonActive]);
-			bool clicked = ToolButton(icon, true, label);
-			if (on)
-				ImGui::PopStyleColor();
-			return clicked;
-		};
-		if (toggled(world.handInvisible, icon_invisible, "Invisible")) {
+		if (ToggleToolButton(world.handInvisible, icon_invisible, true, "Invisible")) {
 			world.handInvisible = !world.handInvisible;
 			// see-through at once, even while the world is paused
 			if (world.hand())
@@ -1792,11 +1805,11 @@ void DrawC2Toolbar() {
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip(world.handInvisible ? "Invisible Hand: creatures can't see the hand (click to show it again)" : "Invisible Hand: hide the hand from creatures");
-		if (toggled(!world.handPush, icon_teach, "Teach"))
+		if (ToggleToolButton(!world.handPush, icon_teach, true, "Teach"))
 			world.handPush = false;
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Teach: click a creature's head to tickle them, lower down to slap them");
-		if (toggled(world.handPush, icon_push, "Push"))
+		if (ToggleToolButton(world.handPush, icon_push, true, "Push"))
 			world.handPush = true;
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Push: click a creature to shove them away from the hand");
@@ -1822,53 +1835,53 @@ void DrawC2Toolbar() {
 		TextureRect icon_unknown_maybe_neurosciencekit{s_appleticons_tex, 264, 0, 22, 21};
 
 		auto bandApplets = [&] {
-		if (ToolButton(icon_hatchery, IsHatcheryEnabled(), "Hatchery")) {
+		if (ToggleToolButton(IsHatcheryOpen(), icon_hatchery, IsHatcheryEnabled(), "Hatchery")) {
 			ToggleHatchery();
 		};
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip("Hatchery: choose eggs to hatch");
-		if (ToolButton(icon_ownerskit, IsC2KitAvailable("owners"), "Owner's"))
+		if (KitToolButton("owners", icon_ownerskit, "Owner's"))
 			ToggleC2Kit("owners");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Owner's Kit: name, photos, family, temperament, relationships, and life story");
-		if (ToolButton(icon_healthkit, IsC2KitAvailable("health"), "Health"))
+		if (KitToolButton("health", icon_healthkit, "Health"))
 			ToggleC2Kit("health");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Health Kit: fitness, mind, drives, and medicine");
-		if (ToolButton(icon_graveyard, IsC2KitAvailable("graveyard"), "Graveyard"))
+		if (KitToolButton("graveyard", icon_graveyard, "Graveyard"))
 			ToggleC2Kit("graveyard");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Graveyard Kit: the gravestones of the creatures that have died");
 		ImGui::Separator();
-		if (ToolButton(icon_unknown_maybe_breederskit, IsC2KitAvailable("breeders"), "Breeder's"))
+		if (KitToolButton("breeders", icon_unknown_maybe_breederskit, "Breeder's"))
 			ToggleC2Kit("breeders");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Breeder's Kit: fertility and pregnancy, aphrodisiacs, and breeds");
-		if (ToolButton(icon_unknown_maybe_sciencekit, IsC2KitAvailable("science"), "Science"))
+		if (KitToolButton("science", icon_unknown_maybe_sciencekit, "Science"))
 			ToggleC2Kit("science");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Science Kit: body, genes, biochemistry, and the syringe");
 		// (C2's Neuroscience Kit button opens our Mind Kit: our creatures
 		// have no neurons to show; owner, 2026-11-11)
-		if (ToolButton(icon_unknown_maybe_neurosciencekit, IsC2KitAvailable("mind"), "Mind"))
+		if (KitToolButton("mind", icon_unknown_maybe_neurosciencekit, "Mind"))
 			ToggleC2Kit("mind");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Mind Kit: what the creature feels, is weighing, has learned, and remembers");
-		if (ToolButton(icon_unknown_maybe_observationkit, IsC2KitAvailable("observation"), "Observation"))
+		if (KitToolButton("observation", icon_unknown_maybe_observationkit, "Observation"))
 			ToggleC2Kit("observation");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Observation Kit: every creature at a glance, and alarms");
 		ImGui::Separator();
-		if (ToolButton(icon_agent_injector, IsAgentInjectorEnabled(), "Injector")) {
+		if (ToggleToolButton(IsAgentInjectorOpen(), icon_agent_injector, IsAgentInjectorEnabled(), "Injector")) {
 			ToggleAgentInjector();
 		}
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip("Agent Injector: add objects to the world");
-		if (ToolButton(icon_unknown_maybe_historykit, IsC2KitAvailable("chronicles"), "Chronicles"))
+		if (KitToolButton("chronicles", icon_unknown_maybe_historykit, "Chronicles"))
 			ToggleC2Kit("chronicles");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Chronicles Kit: the world's history and statistics");
-		if (ToolButton(icon_unknown_maybe_ecologykit, IsC2KitAvailable("ecology"), "Ecology"))
+		if (KitToolButton("ecology", icon_unknown_maybe_ecologykit, "Ecology"))
 			ToggleC2Kit("ecology");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Ecology Kit: the world's rooms (light, warmth, air, soil), watching rooms, and a census");
@@ -1881,7 +1894,7 @@ void DrawC2Toolbar() {
 		auto bandSpecial = [&] {
 		{
 			Texture medal = AchievementsIcon();
-			bool clicked = medal ? ToolButton(TextureRect{medal, 0, 0, 22, 21}, IsC2KitAvailable("achievements"), "Achievements") : ImGui::Button("Achievements");
+			bool clicked = medal ? KitToolButton("achievements", TextureRect{medal, 0, 0, 22, 21}, "Achievements") : ImGui::Button("Achievements");
 			if (clicked)
 				ToggleC2Kit("achievements");
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
@@ -1890,7 +1903,7 @@ void DrawC2Toolbar() {
 		if (IsCryolabUnlocked()) {
 			Texture snow = CryolabIcon();
 			bool can = IsC2KitAvailable("cryolab");
-			bool clicked = snow ? ToolButton(TextureRect{snow, 0, 0, 22, 21}, can, "Cryolab") : ImGui::Button("Cryolab");
+			bool clicked = snow ? ToggleToolButton(IsC2KitOpen("cryolab"), TextureRect{snow, 0, 0, 22, 21}, can, "Cryolab") : ImGui::Button("Cryolab");
 			ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
 			if (clicked) {
 				CryolabHighlightSeen();

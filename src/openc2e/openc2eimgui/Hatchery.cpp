@@ -1598,6 +1598,10 @@ void SetHatcheryOpen(bool value) {
 }
 
 // the toolbar's button: closes it when open and showing (owner, 2026-11-24)
+bool IsHatcheryOpen() {
+	return s_hatchery_open;
+}
+
 void ToggleHatchery() {
 	SetHatcheryOpen(!(s_hatchery_open && !s_hatchery_minimized));
 }

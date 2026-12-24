@@ -22,6 +22,7 @@ std::string KitGivenName(Agent* a);
 
 // Kit ids: "health", "science", "breeders", "owners", "observation".
 bool IsC2KitAvailable(const char* id);
+bool IsC2KitOpen(const char* id); // (minimized too)
 // The Cryolab's: whether it is unlocked in this world (its toolbar button
 // and menu item show), and its snowflake (our own art, data/toolbar)
 bool IsCryolabUnlocked();

@@ -216,6 +216,11 @@ void OpenC2Kit(const char* id) {
 
 // the toolbar's buttons (owner, 2026-11-24): a kit open and showing is
 // closed; otherwise opened (or brought back from the status bar)
+bool IsC2KitOpen(const char* id) {
+	auto it = s_state.find(id);
+	return it != s_state.end() && it->second.open;
+}
+
 void ToggleC2Kit(const char* id) {
 	if (!findKit(id) || (std::strcmp(id, "cryolab") == 0 && !cryolabOpenable()))
 		return;

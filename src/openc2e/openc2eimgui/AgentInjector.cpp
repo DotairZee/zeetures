@@ -685,6 +685,10 @@ void SetAgentInjectorOpen(bool is_open) {
 }
 
 // the toolbar's button: closes it when open and showing (owner, 2026-11-24)
+bool IsAgentInjectorOpen() {
+	return s_agent_injector_open;
+}
+
 void ToggleAgentInjector() {
 	SetAgentInjectorOpen(!(s_agent_injector_open && !s_agent_injector_minimized));
 }

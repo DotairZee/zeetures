@@ -5,6 +5,7 @@
 namespace Openc2eImgui {
 
 bool IsAgentInjectorEnabled();
+bool IsAgentInjectorOpen(); // (minimized too)
 void SetAgentInjectorOpen(bool);
 void ToggleAgentInjector();
 void DrawAgentInjector();
