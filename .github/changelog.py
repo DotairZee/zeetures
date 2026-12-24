@@ -905,6 +905,14 @@ VERSIONS = [
      "distorted by a norn breed filed with them, things no longer get stuck at the top of the "
      "waterwheel, and the Observation Kit no longer grows ever wider (all found by Bunni). The bog "
      "lifts out creatures who fall in again."),
+    ("0.95.0", "890813df",
+     "Weather changes how creatures fly, without ever grounding them, and slow fliers with no wings "
+     "or with wings for arms go upright. \"Fly\" and \"swim\" are words the verb computer teaches and "
+     "creatures follow, and Preferences has \"Creatures can swim\" (on by default). Only version 8.3 of "
+     "the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, "
+     "living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind "
+     "Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without "
+     "their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
