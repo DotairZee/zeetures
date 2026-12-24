@@ -923,6 +923,13 @@ VERSIONS = [
      "The submarine no longer stops working with norns shut in its airlock when it is called just "
      "as it sets off, and an egg whose brain genes have mutated to an impossible size hatches "
      "instead of crashing the game (both reported by Bunni)."),
+    ("0.95.3", "a2a77ff0",
+     "Imported breeds have the right sizes at every life stage and joints that fit, tested with 164 "
+     "breed packs from eem.foo: each part grows by the same percentages as in the breed it was drawn "
+     "over, breeds drawn small on purpose stay small, and pictures or joints that were copied or "
+     "resized wrongly are mended (the Devil, Mice, and \"from Hell\" norns and the Eryx Grendels "
+     "among them). Version 8.3 of the Borg Norns is no longer mistaken for an earlier one and "
+     "switched off; any that were come back by themselves."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
