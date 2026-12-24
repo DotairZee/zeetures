@@ -325,8 +325,8 @@ void EggTab() {
 	dl = ImGui::GetWindowDrawList();
 	auto offer = [&](const std::string& id, const Egg& egg, const char* name, bool chosen) {
 		const EggPics& pic = PicsOf(egg, id);
-		const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(52, 88);
-		const bool clicked = ImGui::InvisibleButton(id.c_str(), ImVec2(52, 88));
+		const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(64, 88);
+		const bool clicked = ImGui::InvisibleButton(id.c_str(), ImVec2(64, 88));
 		Checker(dl, a, b);
 		ImVec2 corner;
 		if (pic.frames.size() == 8)
@@ -336,7 +336,7 @@ void EggTab() {
 		if (name) {
 			const float tw = ImGui::CalcTextSize(name).x;
 			dl->PushClipRect(a, b, true);
-			dl->AddText(ImVec2(a.x + std::max(1.f, (52 - tw) / 2), b.y - 15), IM_COL32(220, 220, 224, 255), name);
+			dl->AddText(ImVec2(a.x + std::max(1.f, (64 - tw) / 2), b.y - 15), IM_COL32(220, 220, 224, 255), name);
 			dl->PopClipRect();
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("%s: start from this design.", name);
