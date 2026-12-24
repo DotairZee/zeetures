@@ -913,6 +913,12 @@ VERSIONS = [
      "living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind "
      "Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without "
      "their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower."),
+    ("0.95.1", "062da050",
+     "Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and "
+     "Borg Norns green, and some other creatures' colours change too. The queens have forest green "
+     "eyes, and their heads no longer come off their necks when they look up. In Old Albia the "
+     "shower cools creatures instead of heating them, and dropped lemons no longer vanish behind "
+     "plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
