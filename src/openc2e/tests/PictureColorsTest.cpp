@@ -83,15 +83,21 @@ TEST(PictureColors, TurnedAsSampledPlainly) {
 			int R = 0;
 			const Image out = ImageUtils::Turn(im, cx, cy, angle, R);
 			const float c = std::cos(angle), s = std::sin(angle);
-			size_t wrong = 0;
+			// (a sample on the very line between two of the picture's pixels
+			// may fall to either: math libraries differ in the last digit of
+			// a sine, so a new pixel with such a sample is not judged)
+			auto onLine = [](float f) { return std::fabs(f - std::round(f)) < 1e-4f; };
+			size_t wrong = 0, unjudged = 0;
 			for (int oy = 0; oy < out.height; oy++)
 				for (int ox = 0; ox < out.width; ox++) {
 					int count = 0;
+					bool either = false;
 					unsigned int sr = 0, sg = 0, sb = 0;
 					for (int sy = 0; sy < 4; sy++)
 						for (int sx = 0; sx < 4; sx++) {
 							const float u = ox + (sx + 0.5f) / 4 - R - 0.5f, v = oy + (sy + 0.5f) / 4 - R - 0.5f;
 							const float a = c * u, b = s * v, d = -s * u, e = c * v;
+							either = either || onLine(a + b + cx + 0.5f) || onLine(d + e + cy + 0.5f);
 							const int px = (int)std::floor(a + b + cx + 0.5f), py = (int)std::floor(d + e + cy + 0.5f);
 							if (px < 0 || py < 0 || px >= w || py >= h)
 								continue;
@@ -106,9 +112,13 @@ TEST(PictureColors, TurnedAsSampledPlainly) {
 						want = (uint16_t)(((sr / count >> 3) << 11) | ((sg / count >> 2) << 5) | (sb / count >> 3));
 						want = want ? want : 1 << 5;
 					}
-					wrong += at(out, (size_t)oy * out.width + ox) != want;
+					if (either)
+						unjudged++;
+					else
+						wrong += at(out, (size_t)oy * out.width + ox) != want;
 				}
 			EXPECT_EQ(wrong, 0u) << w << "x" << h << " step " << step;
+			EXPECT_LE(unjudged * 20, (size_t)out.width * out.height) << w << "x" << h << " step " << step;
 		}
 	}
 }
