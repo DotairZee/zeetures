@@ -271,12 +271,20 @@ replace doif wall eq 3 subv temp 5 endi kill ownr
 * desire never eased: crowds of would-be mates. Now they always mate (norns
 * by MATE, other kinds by their message 200); at the limit the engine makes
 * no egg but eases both their Sex drives (Breeding.cpp tryConceive).
+* And of two kinds (owner, 2026-12-24): the scripts want four things of the
+* pair (both longing, both grown) and took one off when their kinds differ,
+* so two kinds never mated. Now they do where Preferences > World says so
+* (XBRD; Interbreeding.h).
 scrp 0 0 0 17
 find doif totl 4 1 0 lt eggl doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi endi
 replace doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi
+find doif var0 ne var1 subv var2 1 endi
+replace doif var0 ne var1 doif xbrd _it_ ownr eq 0 subv var2 1 endi endi
 scrp 0 0 0 18
 find doif totl 4 1 0 lt eggl doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi endi
 replace doif var1 eq 1 mate else anim [036037036037] mesg wrt+ _it_ 200 0 0 0 endi
+find doif var0 ne var1 subv var2 1 endi
+replace doif var0 ne var1 doif xbrd _it_ ownr eq 0 subv var2 1 endi endi
 
 * The cave fungus (C2's own Fungi_Update.cob, 2 25 16; owner, 2026-11-26:
 * "gentler"). A bite only changed its picture and its timer made it whole

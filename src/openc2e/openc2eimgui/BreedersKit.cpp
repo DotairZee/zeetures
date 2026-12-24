@@ -43,6 +43,7 @@
 #include "fileformats/c2cobfile.h"
 #include "fileformats/genomeFile.h"
 #include "fileformats/attFile.h"
+#include "openc2e/creatures/Interbreeding.h"
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_misc.h>
@@ -324,13 +325,14 @@ static void InseminationPage() {
 	}
 	std::vector<InsemDonor> donors;
 	if (from == 0) {
-		// every other living creature of her kind, adolescent or older
+		// every other living creature of her kind, or of one they may breed
+		// with (Interbreeding.h), adolescent or older
 		for (auto& ag : world.agents) {
 			auto* ca = dynamic_cast<CreatureAgent*>(ag.get());
 			if (!ca || ag.get() == a)
 				continue;
 			auto* oc = dynamic_cast<oldCreature*>(ca->getCreature());
-			if (!oc || !oc->isAlive() || (int)oc->getGenus() != genus || (int)oc->getStage() < 2)
+			if (!oc || !oc->isAlive() || !Interbreeding::mayPair((int)oc->getGenus(), genus) || (int)oc->getStage() < 2)
 				continue;
 			InsemDonor d;
 			d.agent = ag.get();
@@ -345,7 +347,7 @@ static void InseminationPage() {
 	} else if (from == 1) {
 		// the departed whose genes were kept (from 2026-11-20 on)
 		for (auto& [mon, r] : world.history->all()) {
-			if (!r.died || (int)r.genus != genus + 1 || !departedGenesKept(mon))
+			if (!r.died || !Interbreeding::mayPair((int)r.genus - 1, genus) || !departedGenesKept(mon))
 				continue;
 			InsemDonor d;
 			d.source = 1;
@@ -361,12 +363,16 @@ static void InseminationPage() {
 	} else {
 		if (!s_genomeFilesScanned)
 			scanGenomeFiles();
-		for (auto& [name, path] : s_genomeFiles[genus]) {
-			InsemDonor d;
-			d.source = 2;
-			d.name = name;
-			d.file = path.string();
-			donors.push_back(d);
+		for (int g = 0; g < 3; g++) {
+			if (!Interbreeding::mayPair(g, genus))
+				continue;
+			for (auto& [name, path] : s_genomeFiles[g]) {
+				InsemDonor d;
+				d.source = 2;
+				d.name = name;
+				d.file = path.string();
+				donors.push_back(d);
+			}
 		}
 	}
 

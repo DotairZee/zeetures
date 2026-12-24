@@ -5800,7 +5800,7 @@ class HomeostatMind : public CreatureMind {
 				m.stage = s.stage;
 				m.female = s.female;
 				m.checked = 0;
-				if (d[SEX] >= prm.longingSex && s.genus == p.genus && s.female != p.female && s.stage >= (int)youth && s.stage <= (int)old &&
+				if (d[SEX] >= prm.longingSex && p.mayBreedWith(s.genus) && s.female != p.female && s.stage >= (int)youth && s.stage <= (int)old &&
 					p.stage >= youth && p.stage <= old) {
 					float now = longingNow(m, p.tick);
 					m.longing = std::min(1.0f, now + prm.longingGain * d[SEX] * (1.0f + std::max(0.0f, s.affinity)));
@@ -6140,6 +6140,7 @@ class HomeostatMind : public CreatureMind {
 	}
 
 	// (2) Finding mates: wanting to mate, an adult with no adult of its kind
+	// (or of one it may breed with: Interbreeding.h)
 	// and the other sex in view goes to where it last met one (most lately
 	// met first, nearer first).
 	void addMateSeek(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
@@ -6152,12 +6153,12 @@ class HomeostatMind : public CreatureMind {
 		if (d[SEX] < prm.mateSex && strongest < prm.longingSeek)
 			return;
 		for (auto& s : p.visible)
-			if (!s.who.empty() && s.genus == p.genus && s.female != p.female && adult(s.stage))
+			if (!s.who.empty() && p.mayBreedWith(s.genus) && s.female != p.female && adult(s.stage))
 				return; // one in view: the usual choosing takes over
 		const std::string* bestWho = nullptr;
 		float bestW = 0;
 		for (auto& [who, m] : metAt) {
-			if (m.genus != p.genus || m.female == p.female || !adult(m.stage))
+			if (!p.mayBreedWith(m.genus) || m.female == p.female || !adult(m.stage))
 				continue;
 			// gone from where they last met: only its own scent can lead on
 			bool scentOnly = m.checked && p.tick < m.checked + prm.mateCheckedTicks;

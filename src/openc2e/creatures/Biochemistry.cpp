@@ -150,7 +150,7 @@ void c2Creature::kindsStep() {
 		// (personalities switched off: stock again. Genes that switch
 		// reproduction off set no fertility of their own, so what this
 		// set is cleared, as is the longing)
-		const bool cannotCarry = (parentagent->genus == 2 || parentagent->genus == 3) && !Kinds::reproGenes(genome.get());
+		const bool cannotCarry = !Kinds::reproGenes(genome.get());
 		if (kindsDesire > 0 || (cannotCarry && (fertile || receptive))) {
 			fertile = receptive = 0;
 			kindsDesire = 0;
@@ -162,7 +162,7 @@ void c2Creature::kindsStep() {
 	}
 	kindsSteps++;
 	// (OPENC2E_WATCH_KINDS=N: every N steps, 1500 if not a number)
-	if (Kinds::watching() && kindsSteps % Kinds::watchSteps() == 0 && parentagent->genus >= 2)
+	if (Kinds::watching() && kindsSteps % Kinds::watchSteps() == 0 && (parentagent->genus >= 2 || Kinds::sterileGenes(this)))
 		fmt::print("* KINDS t{} {} genus {} {} stage {} at {:.0f},{:.0f}: fertile {} receptive {} sex chem {} desire {:.0f} drive {} pregnant {} gestation {} mate alive {} sterile genes {}\n",
 			world.tickcount, world.history ? world.history->findMoniker(genome) : std::string(), (int)parentagent->genus, female ? "female" : "male", (int)stage,
 			parentagent->x, parentagent->y, (int)fertile, (int)receptive, (int)chemicals[13], kindsDesire, (int)drives[12], (int)pregnant, kindsGestation,
@@ -193,7 +193,8 @@ void c2Creature::kindsStep() {
 	// a second to 220, eased after mating as a norn's is (matedNow,
 	// satedUntil), and gone with no mate; it is the Sex drive, and shows as
 	// the chemical
-	if ((parentagent->genus == 2 || parentagent->genus == 3) && !Kinds::isC1(this)) {
+	// (and a norn whose genes for it came from such a parent: Interbreeding.h)
+	if ((parentagent->genus == 2 || parentagent->genus == 3 || Kinds::sterileGenes(this)) && !Kinds::isC1(this)) {
 		int st = (int)stage;
 		bool canMate = st >= 2 && st <= 5 && Kinds::mateAlive(parentagent->genus, !female) && !pregnant;
 		if (!canMate)

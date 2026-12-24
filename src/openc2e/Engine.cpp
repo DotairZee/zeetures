@@ -28,6 +28,7 @@
 #include "creatures/HiveQueen.h"
 #include "creatures/NewVerbs.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Interbreeding.h"
 #include <chrono>
 #include "Engine.h"
 #include "creatures/GenomeTraits.h"
@@ -1937,6 +1938,9 @@ void Engine::update() {
 //                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
+//   interbreed WHICH  Preferences' "Species that interbreed": none, all,
+//                     norns-grendels, norns-ettins, ettins-grendels
+//   hatchcross A B N X Y  N babies of two genome files, each crossed afresh
 //   lightning KEY [DURATION] [inherit]  a lightning effect or gift from the
 //                     catalogue (Lightning.h: "giant", "polyglot") given to
 //                     the creature chosen, for a duration ("hour", "day",
@@ -2509,6 +2513,11 @@ static void runDirector() {
 			l >> n >> g >> e;
 			world.fertileKinds[0] = n != 0, world.fertileKinds[1] = g != 0, world.fertileKinds[2] = e != 0;
 			fmt::print("* Director fertile: norns {}, grendels {}, ettins {}\n", n, g, e);
+		} else if (cmd == "interbreed") { // "interbreed WHICH": the World tab's "Species that interbreed" (none, all, norns-grendels, norns-ettins, ettins-grendels)
+			std::string which;
+			l >> which;
+			Interbreeding::setCurrent(std::max(0, Interbreeding::settingFromKey(which)));
+			fmt::print("* Director interbreed: {}\n", Interbreeding::settingName(Interbreeding::current()));
 		} else if (cmd == "keeponly") { // "keeponly WHO...": every other creature removed from the world (a clear stage for close-ups)
 			std::set<Agent*> keep;
 			for (std::string who; l >> who;)
@@ -2903,6 +2912,19 @@ static void runDirector() {
 			}
 		} else if (cmd == "antibodies") { // antibodies: each ill creature's or one with given antibody
 			Disease::printAntibodies();
+		} else if (cmd == "hatchcross") { // "hatchcross A B N X Y": N babies of two genome files (each crossed afresh, as at a mating), standing from X, 40 apart, on the floor below Y
+			std::string ga, gb;
+			int n = 0, x0 = 0, y0 = 0;
+			if (l >> ga >> gb >> n >> x0 >> y0)
+				for (int i = 0; i < n; i++) {
+					auto mum = world.loadGenome(ga), dad = world.loadGenome(gb);
+					if (!mum || !dad)
+						break;
+					auto child = i % 2 ? crossGenomes(*dad, *mum, gb, ga) : crossGenomes(*mum, *dad, ga, gb);
+					const std::string name = storeGenome(*child);
+					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} 0 setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, y0, x0 + i * 40));
+					fmt::print("* Director hatchcross {} {} {}: {} genes\n", ga, gb, name, child->genes.size());
+				}
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -3012,8 +3034,11 @@ static void runDirector() {
 			l >> who;
 			std::getline(l, name);
 			name.erase(0, name.find_first_not_of(" \t"));
+			if (who == "marked") // (the one a caos cue made: see creature)
+				if (auto* ca = dynamic_cast<CreatureAgent*>(creature(who).get()); ca && ca->getCreature() && world.history)
+					who = world.history->findMoniker(ca->getCreature()->getGenome());
 			if (world.history && world.history->hasMoniker(who))
-				world.history->getMoniker(who).name = name;
+				world.history->getMoniker(who).name = name, fmt::print("* Director rename {} {}\n", who, name);
 		} else if (cmd == "hover") { // the hand and the mouse at world X, Y, without a click
 			float hx, hy;
 			std::string first;

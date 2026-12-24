@@ -68,6 +68,9 @@ const std::vector<Def>& table() {
 		{"encouragement", BREEDING, "A Little Encouragement", "Give a creature an aphrodisiac.", "", false, NO, 1, 1},
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
+		// (two species' young: Interbreeding.h)
+		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
+		{"melting_pot", BREEDING, "Melting Pot", "Babies hatch of all three pairings: norn and grendel, norn and ettin, and ettin and grendel.", "", false, NO, 3, 4},
 		{"two_into_one", BREEDING, "Two into One", "A baby hatches from two creatures spliced in the gene splicer.", "", false, NO, 1, 2},
 		{"proud_parent", BREEDING, "Proud Parent", "One creature has ten children.", "", false, NO, 1, 3},
 		// life stages and lifespan
@@ -462,8 +465,21 @@ void lookAtLife(const lifeLogEntry& e) {
 			monikerData& m = world.history->getMoniker(mon);
 			if (!m.mother.empty() && !m.father.empty() && hatchedHere(m.mother) && hatchedHere(m.father))
 				award("second_generation", mon, "");
-			if ((e.genus == 2 || e.genus == 3) && !m.mother.empty() && !m.metamorph && !m.spliced)
-				award("lair_born", mon, "");
+			{
+				// (the parents' species: 1 norn, with geats; 2 grendel; 3 ettin; 0 not known)
+				auto speciesOf = [](const std::string& who) {
+					const int g = !who.empty() && world.history->hasMoniker(who) ? (int)world.history->getMoniker(who).genus : 0;
+					return g == 4 ? 1 : g;
+				};
+				const int a = speciesOf(m.mother), b = speciesOf(m.father);
+				const bool crossed = a && b && a != b;
+				if ((e.genus == 2 || e.genus == 3) && !m.mother.empty() && !m.metamorph && !m.spliced && !crossed)
+					award("lair_born", mon, "");
+				if (crossed && !m.metamorph && !m.spliced) {
+					award("star_crossed", mon, "");
+					noteItem("melting_pot", a + b == 3 ? "norn and grendel" : a + b == 4 ? "norn and ettin" : "ettin and grendel", mon);
+				}
+			}
 			if (m.spliced && !m.mother.empty() && !m.father.empty() && m.mother != m.father)
 				award("two_into_one", mon, "");
 			if (m.metamorph)

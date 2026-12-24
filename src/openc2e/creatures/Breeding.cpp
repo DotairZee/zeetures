@@ -42,6 +42,7 @@
 #include "BreedSlots.h"
 #include "creatures/Experiments.h"
 #include "Flight.h"
+#include "Interbreeding.h"
 #include <cstring>
 
 #if defined(_WIN32)
@@ -127,6 +128,93 @@ void mutate(Record& r, int version) {
 	r.bytes[i] = (uint8_t)std::clamp(v, 0, 255);
 }
 
+// the organ each gene belongs to: its own organ gene's place, or -1 (before
+// the first organ, and for genes that are no organ's: only the chemistry is)
+std::vector<long> organOfEach(const std::vector<Record>& genes) {
+	std::vector<long> out(genes.size(), -1);
+	long organ = -1;
+	for (size_t i = 0; i < genes.size(); i++) {
+		if (isOrgan(genes[i]))
+			organ = (long)i;
+		if (organ == (long)i || genes[i].type() == 1)
+			out[i] = organ;
+	}
+	return out;
+}
+
+// what the chemistry of a C2 genome makes and uses
+struct Chemistry {
+	std::set<uint8_t> emitted, made, used; // by its emitters; by its emitters and reactions; by its reactions
+	std::map<uint8_t, std::set<long>> organs; // where: the organs whose emitters or reactions have it
+};
+Chemistry chemistryOf(const std::vector<Record>& genes, const std::vector<long>& organ) {
+	Chemistry c;
+	for (size_t i = 0; i < genes.size(); i++) {
+		const Record& r = genes[i];
+		const size_t at = r.dataStart(2);
+		if (r.type() != 1)
+			continue;
+		if (r.subtype() == 1 && r.bytes.size() > at + 3) { // emitter: organ, tissue, locus, chemical
+			const uint8_t ch = r.bytes[at + 3];
+			c.emitted.insert(ch), c.made.insert(ch), c.organs[ch].insert(organ[i]);
+		} else if (r.subtype() == 2 && r.bytes.size() > at + 7) { // reaction: amount and chemical, twice in and twice out
+			for (size_t k : {1u, 3u})
+				c.used.insert(r.bytes[at + k]), c.organs[r.bytes[at + k]].insert(organ[i]);
+			for (size_t k : {5u, 7u})
+				c.made.insert(r.bytes[at + k]), c.organs[r.bytes[at + k]].insert(organ[i]);
+		}
+	}
+	return c;
+}
+
+// Organs that only work together (2026-12-24). A norn's organs store and
+// release sugar on the word of two messengers that one of them gives out;
+// grendels and ettins do without. Crossed gene by gene, a baby could have the
+// organs that wait for the messenger from one parent and, from the other, the
+// one that does not send it: in tests 37 of 96 norn hybrids died as children,
+// nearly all of it, with no energy to live on; with this, 2 of 120.
+// So where one parent's reactions use a messenger (a chemical its emitters
+// give out) that nothing in the other's chemistry makes, every organ with
+// that messenger comes whole from one parent, the same one for all of them.
+// Two of one species make the same chemicals, and cross as they always have
+// (all 1,606 norn genomes on the owner's computer, bred and imported).
+// The organs are given by key.
+std::set<std::tuple<uint8_t, uint8_t, uint8_t>> organsThatGoTogether(const std::vector<Record>& a, const std::vector<long>& organA,
+	const std::vector<Record>& b, const std::vector<long>& organB) {
+	std::set<std::tuple<uint8_t, uint8_t, uint8_t>> out;
+	const Chemistry ca = chemistryOf(a, organA), cb = chemistryOf(b, organB);
+	auto look = [&](const std::vector<Record>& genes, const Chemistry& has, const Chemistry& lacks) {
+		for (uint8_t ch : has.emitted)
+			if (ch != 0 && has.used.count(ch) && !lacks.made.count(ch))
+				for (long o : has.organs.at(ch))
+					if (o >= 0)
+						out.insert(genes[(size_t)o].key());
+	};
+	look(a, ca, cb);
+	look(b, cb, ca);
+	// Breeding too: grendels' and ettins' genes for it are switched off, a
+	// norn's are not (Kinds.h sterileGenes: the engine does it for those that
+	// cannot). A child with some of them could do neither.
+	auto breeds = [](const std::vector<Record>& genes, const std::vector<long>& organ) {
+		std::set<long> at;
+		for (size_t i = 0; i < genes.size(); i++) {
+			const Record& r = genes[i];
+			const size_t d = r.dataStart(2);
+			if (r.type() == 1 && r.subtype() == 0 && r.bytes.size() > d + 1 && r.bytes[d] == 1 && r.bytes[d + 1] == 2 && !(r.flags() & 32) && organ[i] >= 0)
+				at.insert(organ[i]);
+		}
+		return at;
+	};
+	const std::set<long> breedsA = breeds(a, organA), breedsB = breeds(b, organB);
+	if (breedsA.empty() != breedsB.empty()) {
+		for (long o : breedsA)
+			out.insert(a[(size_t)o].key());
+		for (long o : breedsB)
+			out.insert(b[(size_t)o].key());
+	}
+	return out;
+}
+
 } // namespace
 
 std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const std::string& mumMoniker,
@@ -182,6 +270,14 @@ std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const
 		}
 	};
 
+	// (organs that only work together: all from the one parent)
+	const std::vector<long> organM = organOfEach(m), organD = organOfEach(d);
+	const auto together = version == 2 ? organsThatGoTogether(m, organM, d, organD) : std::set<std::tuple<uint8_t, uint8_t, uint8_t>>();
+	const bool togetherDads = !together.empty() && rand_bool();
+	auto dads = [&](const std::vector<Record>& genes, const std::vector<long>& organ, size_t i) {
+		return !together.empty() && organ[i] >= 0 && together.count(genes[(size_t)organ[i]].key()) ? togetherDads : fromDad;
+	};
+
 	long lastDad = -1;
 	for (size_t i = 0; i < m.size(); i++) {
 		if (rand_float(0, 1) < 1.0f / SEGMENT_GENES) {
@@ -193,20 +289,21 @@ std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const
 		// before this one in his genome, while copying from him
 		if (j >= 0) {
 			for (long k = lastDad + 1; k < j; k++)
-				if (!dadPaired[k] && fromDad) {
+				if (!dadPaired[k] && dads(d, organD, (size_t)k)) {
 					take(d[k]);
 					rep.fromDad++;
 				}
 			lastDad = std::max(lastDad, j);
 		}
-		if (fromDad && j >= 0) {
+		const bool his = dads(m, organM, i);
+		if (his && j >= 0) {
 			take(d[j]);
 			rep.fromDad++;
-		} else if (!fromDad && j < 0) {
+		} else if (!his && j < 0) {
 			// the mother's own gene, while copying from her
 			take(m[i]);
 			rep.fromMum++;
-		} else if (!fromDad) {
+		} else if (!his) {
 			take(m[i]);
 			rep.fromMum++;
 		}
@@ -214,7 +311,7 @@ std::shared_ptr<genomeFile> crossGenomes(genomeFile& mum, genomeFile& dad, const
 		// out, as his genome has none there)
 	}
 	for (long k = lastDad + 1; k < (long)d.size(); k++)
-		if (!dadPaired[k] && fromDad) {
+		if (!dadPaired[k] && dads(d, organD, (size_t)k)) {
 			take(d[k]);
 			rep.fromDad++;
 		}
@@ -717,15 +814,15 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	oldCreature* mum = mumAgent ? dynamic_cast<oldCreature*>(mumAgent->getCreature()) : nullptr;
 	Agent* mumBody = dynamic_cast<Agent*>(mumAgent);
 	if (why.empty()) {
-		// the same kind: the genus gene's genus (0 norn, 1 grendel, 2 ettin)
+		// the same kind, or one that may breed with it (Interbreeding.h): the genus gene's genus (0 norn, 1 grendel, 2 ettin)
 		int donorGenus = -1;
 		for (auto& gn : donor.genome->genes)
 			if (auto* g = dynamic_cast<creatureGenusGene*>(gn.get())) {
 				donorGenus = g->genus;
 				break;
 			}
-		if (donorGenus != (int)mum->getGenus())
-			why = "the donor is not of their kind";
+		if (!Interbreeding::mayPair(donorGenus, (int)mum->getGenus()))
+			why = "the donor is not of a kind they breed with";
 	}
 	std::string mumMon = mum ? world.history->findMoniker(mum->getGenome()) : std::string();
 	std::string donorName = donor.moniker.empty() ? donor.label : donor.moniker;

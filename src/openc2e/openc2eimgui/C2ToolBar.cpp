@@ -76,6 +76,7 @@
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/peFile.h"
+#include "openc2e/creatures/Interbreeding.h"
 
 #include <fmt/core.h>
 #include <imgui.h>
@@ -2859,6 +2860,22 @@ static void DrawPreferences() {
 					if (ImGui::IsItemHovered())
 						ImGuiUtils::SetTooltip("Unticked, no %s conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.%s", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
+			}
+			// (Interbreeding.h; Bunni's request, owner, 2026-12-24)
+			{
+				ImGui::AlignTextToFramePadding();
+				ImGui::TextUnformatted("Species that interbreed:");
+				ImGui::SameLine(0, 12);
+				ImGui::SetNextItemWidth(ImGui::GetFontSize() * 13);
+				const int which = Interbreeding::current();
+				if (ImGui::BeginCombo("##interbreeding", Interbreeding::settingName(which))) {
+					for (int i = 0; i < Interbreeding::SETTING_COUNT; i++)
+						if (ImGui::Selectable(Interbreeding::settingName(i), which == i))
+							Interbreeding::setCurrent(i);
+					ImGui::EndCombo();
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Which species may have young together. None, as in Creatures 2: each species only with its own.\nA baby of two species has genes and body parts from both parents, and counts as either one's species.\nBoth species must also be ticked under Fertile, and the two creatures must like each other well enough.\nFor this world.");
 			}
 			// (owner, 2026-12-13; on by default since 2026-12-18)
 			{
