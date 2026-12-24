@@ -10,6 +10,7 @@
 #include "Engine.h"
 #include "PathResolver.h"
 #include "VoiceData.h"
+#include "creatures/BreedTraits.h"
 #include "World.h"
 #include "caosVM.h"
 #include "caosScript.h"
@@ -96,6 +97,8 @@ std::string forScript(Agent* targ, const std::string& asked, int event) {
 	if (event == 66 && targ->genus >= 1 && targ->genus <= 3)
 		Achievements::noteItem("bless_you", targ->genus == 1 ? "norn" : targ->genus == 2 ? "grendel" : "ettin",
 			world.history ? world.history->findMoniker(AgentRef(targ)) : "");
+	if (const std::string own = BreedTraits::sound(targ, name, event); !own.empty())
+		return own; // (a breed's own sound)
 	std::string ours = swapFor(targ->genus, name, event);
 	if (ours.empty())
 		return asked;

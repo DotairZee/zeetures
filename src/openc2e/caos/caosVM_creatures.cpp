@@ -17,6 +17,7 @@
  *
  */
 
+#include "creatures/BreedTraits.h"
 #include "Engine.h"
 #include "common/devenv.h"
 #include "creatures/Achievements.h"
@@ -1419,7 +1420,10 @@ void c_NEW_CREA_c1(caosVM* vm) {
 
 	// what its parents' lightning passes down (the Cryolab's "Pass down to
 	// its young", Experiments.h)
+	// (and what a breed made in Zeetures gives its founders: BreedTraits.h)
+	BreedTraits::hatching(c, realmoniker);
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
+	BreedTraits::hatched(a, c, world.history->findMoniker(genome));
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)
 		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)); // (its own name, not its genome's)

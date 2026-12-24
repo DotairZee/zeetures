@@ -220,7 +220,7 @@ static void PhysicalPage() {
 
 // ---- dDNA ------------------------------------------------------------------------
 
-static std::string geneSummary(gene* g) {
+std::string KitGeneSummary(gene* g) {
 	if (auto* r = dynamic_cast<bioReactionGene*>(g)) {
 		std::string s;
 		auto side = [&](int a, int b) {
@@ -298,7 +298,7 @@ static void DnaPage() {
 				if (g->header.flags.notexpressed)
 					flags += " silent";
 				const KitGeneNote* note = KitNoteFor(g);
-				std::string summary = geneSummary(g);
+				std::string summary = KitGeneSummary(g);
 				if (note && !note->caption.empty())
 					ImGui::BulletText("#%d  %s%s%s", idx, note->caption.c_str(), summary.empty() ? "" : ":  ", summary.c_str());
 				else

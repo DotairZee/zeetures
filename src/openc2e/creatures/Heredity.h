@@ -34,6 +34,7 @@
 
 #include <array>
 #include <iosfwd>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -177,6 +178,10 @@ struct PartLook {
 PartLook lookFor(Agent* creature, char part);
 // the same for a moniker (lookFor reads the creature's moniker)
 PartLook lookForMoniker(const std::string& moniker, char part);
+// the same for a creature that is not there: these copies of each gene
+// (locus -> 0-2) and none of the rest; seed: which patches and which print
+// (the Breed Builder's previews)
+PartLook lookForCopies(const std::map<std::string, int>& copies, const std::string& seed, char part);
 // A monochrome creature's tone, from its three tone genes (brown, dilute,
 // red; each recessive, unseen without the monochrome coat), as in the
 // self colours of cats and rabbits: black; brown makes chocolate, dilute

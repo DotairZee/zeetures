@@ -1,0 +1,113 @@
+// What a breed made in Zeetures has beside its pictures and genome
+// (creatures/BreedTraits.h): written, and read back the same, and the words
+// "breed" and "others" its rules may use (creatures/RuleText.h).
+
+#include "openc2e/creatures/BreedTraits.h"
+#include "openc2e/creatures/Lightning.h"
+#include "openc2e/creatures/RuleText.h"
+
+#include <cmath>
+#include <gtest/gtest.h>
+#include <string>
+
+using BreedTraits::Traits;
+
+namespace {
+Traits everything() {
+	Traits t;
+	t.name = "Sapphire Norns", t.author = "A Maker", t.version = "1.2", t.about = "Blue.\nVery blue = lovely.", t.care = "Keep warm\\cool.", t.credits = "Me", t.tags = "blue";
+	t.sharing = 2, t.flight = 2, t.flightCopies = 1;
+	t.founders = {{"albino", 0.0f}, {"xanthic", 1.0f}, {"piebald", 0.35f}};
+	t.gifts = {{"giant", "", false, 2}, {"recipe:calming", "strength=strong", true, 1}};
+	t.temperament[0] = {1.5f, 0.3f};
+	t.mind[1] = {-1.0f, 0.2f};
+	t.season = {1.2f, 0.5f};
+	t.rules = "scent lullaby spread 0.12 fade 0.03\nbreed emit lullaby 1.0\nothers smell lullaby chem 44 3";
+	t.egg.kind = BreedTraits::Egg::DRAWN, t.egg.pattern = BreedTraits::Egg::BANDED;
+	t.egg.shell = {1, 2, 3}, t.egg.marks = {250, 251, 252}, t.egg.seed = 77, t.egg.picture = "egg-1.png", t.egg.x = -0.25f, t.egg.zoom = 1.5f, t.egg.clear = 0.4f;
+	t.voice.tongue = "own", t.voice.syllables[0] = "ba", t.voice.syllables[20] = "zo", t.voice.pitch[0] = 2, t.voice.male = 0.7f;
+	t.voice.sounds = {{"laugh", "laugh-1.wav"}};
+	return t;
+}
+} // namespace
+
+TEST(BreedTraits, WrittenAndReadBackTheSame) {
+	const Traits t = everything();
+	const std::string text = BreedTraits::write(t);
+	const Traits back = BreedTraits::read(text);
+	EXPECT_EQ(BreedTraits::write(back), text);
+	EXPECT_EQ(back.name, t.name);
+	EXPECT_EQ(back.about, t.about);
+	EXPECT_EQ(back.care, t.care);
+	EXPECT_EQ(back.rules, t.rules);
+	EXPECT_EQ(back.sharing, 2);
+	EXPECT_EQ(back.flight, 2);
+	EXPECT_EQ(back.flightCopies, 1);
+	EXPECT_EQ(back.founders, t.founders);
+	ASSERT_EQ(back.gifts.size(), 2u);
+	EXPECT_EQ(back.gifts[1].key, "recipe:calming");
+	EXPECT_EQ(back.gifts[1].options, "strength=strong");
+	EXPECT_TRUE(back.gifts[1].recessive);
+	EXPECT_EQ(back.gifts[1].copies, 1);
+	EXPECT_FLOAT_EQ(back.temperament[0].middle, 1.5f);
+	EXPECT_FLOAT_EQ(back.mind[1].spread, 0.2f);
+	EXPECT_EQ(back.egg.marks, t.egg.marks);
+	EXPECT_EQ(back.egg.picture, "egg-1.png");
+	EXPECT_FLOAT_EQ(back.egg.x, -0.25f);
+	EXPECT_EQ(back.voice.syllables, t.voice.syllables);
+	EXPECT_FLOAT_EQ(back.voice.pitch[0], 2);
+	EXPECT_FLOAT_EQ(back.voice.male, 0.7f);
+	EXPECT_EQ(back.voice.sounds, t.voice.sounds);
+}
+
+TEST(BreedTraits, OnlyWhatIsNotAsUsualIsWritten) {
+	Traits t;
+	t.name = "Plain";
+	const std::string text = BreedTraits::write(t);
+	for (const char* key : {"gift=", "founder=", "temperament=", "mind=", "egg=", "pitch=", "tongue=", "rules=", "flies="})
+		EXPECT_EQ(text.find(key), std::string::npos) << key;
+}
+
+TEST(BreedTraits, AStrangersFileIsReadSafely) {
+	// (a zip comes from anyone: nonsense is left out, numbers are held in)
+	const Traits t = BreedTraits::read("flies=99,7\negg=9,99,99,9,-9,9,1,99,99,-5,8\ntemperament=99,1,1\ntemperament=-1,1,1\nmind=0,1e30,nan\n"
+									   "founder=xanthic,40\nsharing=77\nnonsense\n=\npitch=1\nsound=laugh,../../evil.wav\negg-picture=/etc/passwd\nunknown=1\n");
+	EXPECT_LE(t.flightCopies, 2);
+	EXPECT_GE(t.flight, 0);
+	EXPECT_LE(t.flight, 3);
+	EXPECT_LT(t.egg.kind, 3);
+	EXPECT_LT(t.egg.stock, 11);
+	EXPECT_LT(t.egg.pattern, (int)BreedTraits::Egg::PATTERNS);
+	EXPECT_GT(t.egg.zoom, 0);
+	EXPECT_LE(t.egg.clear, 1);
+	EXPECT_LT(t.sharing, (int)BreedTraits::sharingChoices().size());
+	for (auto& [k, v] : t.founders)
+		EXPECT_LE(v, 1) << k;
+	EXPECT_TRUE(std::isfinite(t.mind[0].middle) && std::isfinite(t.mind[0].spread));
+	for (auto& [k, v] : t.voice.sounds)
+		EXPECT_EQ(v.find('/'), std::string::npos) << v;
+	EXPECT_EQ(t.egg.picture.find('/'), std::string::npos);
+}
+
+TEST(BreedTraits, TheRulesWordsForTheBreed) {
+	RuleText::Options o;
+	o.extraWho = RuleText::breedWords("0-aa");
+	o.scentKnown = [](const std::string&) { return false; };
+	const auto p = RuleText::parse("scent lullaby spread 0.12 fade 0.03\nbreed:female@old-senile emit lullaby 1.0\nothers smell lullaby chem 44 3\n", o);
+	EXPECT_TRUE(p.errors.empty());
+	ASSERT_EQ(p.rules.size(), 2u);
+	EXPECT_EQ(p.rules[0].who.extra, "0-aa");
+	EXPECT_EQ(p.rules[0].who.sex, 1);
+	EXPECT_EQ(p.rules[0].who.stageFrom, 5);
+	EXPECT_EQ(p.rules[0].who.stageTo, 6);
+	EXPECT_EQ(p.rules[1].who.extra, "!0-aa");
+	// (words of a breed's own rules only: the game's file has no "breed")
+	EXPECT_FALSE(RuleText::parse("scent lullaby spread 0.12 fade 0.03\nbreed emit lullaby 1.0\n").errors.empty());
+}
+
+TEST(BreedTraits, SoundsAndPicturesAreLookedAt) {
+	EXPECT_FALSE(BreedTraits::isWav({}));
+	EXPECT_FALSE(BreedTraits::isPng({}));
+	EXPECT_FALSE(BreedTraits::isWav({'M', 'Z', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}));
+	EXPECT_FALSE(BreedTraits::isPng({'R', 'I', 'F', 'F'}));
+}

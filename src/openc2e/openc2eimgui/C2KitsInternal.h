@@ -45,6 +45,12 @@ const std::vector<Texture>& KitPartSprites(const std::string& name); // a creatu
 // with a reason if it is not a zip it can read (BreedersKit.cpp).
 bool KitReadZip(const std::vector<uint8_t>& zip, std::vector<std::pair<std::string, std::vector<uint8_t>>>& out, std::string& err);
 
+// what a gene does, in a line ("Hunger < 40 -> ..."); "" if there is nothing to say
+std::string KitGeneSummary(gene* g);
+
+// A zip of these files (names with "/" for folders), deflated
+std::vector<uint8_t> KitWriteZip(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& files);
+
 // The files in an old add-on installer (a Windows program with its files
 // appended; read, never run), as "Boney Grendels.exe" (BreedersKit.cpp).
 bool KitReadInstaller(const std::vector<uint8_t>& exe, std::vector<std::pair<std::string, std::vector<uint8_t>>>& out, std::string& err);

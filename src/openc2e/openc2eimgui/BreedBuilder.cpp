@@ -41,9 +41,13 @@
 #include "Engine.h"
 #include "Hatchery.h"
 #include "ImGuiUtils.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/Experiments.h"
+#include "creatures/Flight.h"
 #include "WorldSave.h"
 #include "creatures/Lightning.h"
+#include "creatures/Pheromones.h"
+#include "VoiceData.h"
 #include "PathResolver.h"
 #include "PointerAgent.h"
 #include "World.h"
@@ -80,6 +84,8 @@
 namespace fs = std::filesystem;
 
 namespace Openc2eImgui {
+
+bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bool inPlaceOfGame, std::string& message, const std::string& clashSlot); // BreedersKit.cpp
 
 namespace Builder {
 
@@ -361,7 +367,8 @@ Project s_proj;
 bool s_haveProject = false;
 fs::path s_dir;
 std::vector<std::string> s_undo, s_redo;
-int s_gen = 1; // raised on every change: made pictures are remade
+int s_gen = 1; // raised on every change to the pictures: made pictures are remade
+int s_textGen = 1; // raised on every change
 double s_savedAt = -1;
 std::string s_message;
 
@@ -383,7 +390,36 @@ std::string Serialize(const Project& p) {
 	s += "slot=" + (p.slot >= 0 ? breedSlotName(p.slot) : std::string()) + "\n";
 	s += "reference=" + (p.refSlot >= 0 ? breedSlotName(p.refSlot) : std::string()) + "\n";
 	s += "installed=" + p.installed + "\n";
-	s += fmt::format("flight={}\n", p.flight);
+	for (int w = 0; w < 3; w++) {
+		for (auto& [part, c] : p.paint[w])
+			s += fmt::format("paint={},{},{},{},{},{}\n", w, PARTS[part].letter, c.rgb[0], c.rgb[1], c.rgb[2], c.percent);
+		if (const TintGenes& t = p.tint[w]; t.on)
+			s += fmt::format("tint={},{},{},{},{},{}\n", w, t.v[0], t.v[1], t.v[2], t.v[3], t.v[4]);
+	}
+	if (p.paintEyes)
+		s += "painteyes=1\n";
+	if (!p.genomeFile.empty())
+		s += "genome=" + p.genomeFile + "\ngenomelabel=" + p.genomeLabel + "\n";
+	for (auto& [k, v] : p.dials)
+		if (v)
+			s += fmt::format("dial={},{}\n", k, v);
+	for (int g : p.cutGenes)
+		s += fmt::format("cutgene={}\n", g);
+	for (auto& [at, v] : p.geneBytes)
+		s += fmt::format("genebyte={},{},{}\n", at.first, at.second, v);
+	for (auto& g : p.addedGenes) {
+		s += "addgene=";
+		for (uint8_t b : g)
+			s += fmt::format("{:02x}", b);
+		s += "\n";
+	}
+	if (p.milkOnly)
+		s += "milkonly=1\n";
+	if (!p.tried.empty())
+		s += "tried=" + p.tried + "\n";
+	std::istringstream traits(BreedTraits::write(p.traits));
+	for (std::string line; std::getline(traits, line);)
+		s += "trait " + line + "\n";
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
 		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror);
@@ -442,8 +478,12 @@ bool Deserialize(const std::string& text, Project& p) {
 			}
 			v.joints.resize(JointCount(i));
 			p.parts[i].ages[age][key] = v;
+		} else if (line.rfind("trait ", 0) == 0 && eq != std::string::npos) {
+			BreedTraits::readLine(line.substr(6, eq - 6), line.substr(eq + 1), p.traits);
 		} else if (eq != std::string::npos) {
 			std::string k = line.substr(0, eq), v = line.substr(eq + 1);
+			int a = 0, b = 0, c = 0, d = 0, e = 0, f = 0;
+			char letter = 0;
 			if (k == "name")
 				p.name = v;
 			else if (k == "species")
@@ -453,7 +493,35 @@ bool Deserialize(const std::string& text, Project& p) {
 			else if (k == "reference")
 				p.refSlot = v.empty() ? -1 : breedSlotFromName(v);
 			else if (k == "flight")
-				p.flight = std::clamp(std::atoi(v.c_str()), 0, 3);
+				p.traits.flight = std::clamp(std::atoi(v.c_str()), 0, 3); // (before the Genome tab)
+			else if (k == "paint" && std::sscanf(v.c_str(), "%d,%c,%d,%d,%d,%d", &a, &letter, &b, &c, &d, &e) == 6 && a >= 0 && a < 3 && PartIndex(letter) >= 0)
+				p.paint[a][PartIndex(letter)] = Paint{{(uint8_t)b, (uint8_t)c, (uint8_t)d}, std::clamp(e, 0, 100)};
+			else if (k == "painteyes")
+				p.paintEyes = v == "1";
+			else if (k == "tint" && std::sscanf(v.c_str(), "%d,%d,%d,%d,%d,%d", &a, &b, &c, &d, &e, &f) == 6 && a >= 0 && a < 3) {
+				p.tint[a] = TintGenes{true, {b, c, d, e, f}};
+				for (int& x : p.tint[a].v)
+					x = std::clamp(x, 0, 255);
+			} else if (k == "genome")
+				p.genomeFile = fs::path(v).filename().string();
+			else if (k == "genomelabel")
+				p.genomeLabel = v;
+			else if (k == "dial" && v.find(',') != std::string::npos)
+				p.dials[v.substr(0, v.find(','))] = std::clamp(std::atoi(v.c_str() + v.find(',') + 1), -100, 100);
+			else if (k == "cutgene")
+				p.cutGenes.insert(std::atoi(v.c_str()));
+			else if (k == "genebyte" && std::sscanf(v.c_str(), "%d,%d,%d", &a, &b, &c) == 3 && a >= 0 && b >= 0)
+				p.geneBytes[{a, b}] = std::clamp(c, 0, 255);
+			else if (k == "addgene") {
+				std::vector<uint8_t> g;
+				for (size_t i = 0; i + 1 < v.size(); i += 2)
+					g.push_back((uint8_t)std::strtoul(v.substr(i, 2).c_str(), nullptr, 16));
+				if (g.size() >= 7)
+					p.addedGenes.push_back(g);
+			} else if (k == "milkonly")
+				p.milkOnly = v == "1";
+			else if (k == "tried")
+				p.tried = v;
 			else if (k == "installed")
 				p.installed = v;
 		}
@@ -488,8 +556,13 @@ void Change() {
 }
 // call after every change
 void Changed() {
-	s_gen++;
+	s_gen++, s_textGen++;
 	SaveProject();
+}
+void ChangedText(bool save) {
+	s_textGen++;
+	if (save)
+		SaveProject();
 }
 
 void Undo() {
@@ -546,7 +619,7 @@ bool OpenProject(const fs::path& dir) {
 		} else
 			cur += line + "\n";
 	}
-	s_gen++;
+	s_gen++, s_textGen++;
 	std::ofstream(ProjectsRoot() / "last.txt") << dir.filename().string();
 	return true;
 }
@@ -577,7 +650,7 @@ bool NewProject(const std::string& name, int species) {
 	s_redo.clear();
 	SaveProject();
 	std::ofstream(ProjectsRoot() / "last.txt") << clean;
-	s_gen++;
+	s_gen++, s_textGen++;
 	return true;
 }
 
@@ -741,7 +814,9 @@ float SizeScale(int pi, int age, bool female, float* autoPercent) {
 		*autoPercent = autoK > 0 ? autoK * 100 : -1;
 	if (pt.autoSize && autoK > 0)
 		k = autoK;
-	return k;
+	// (the Genome tab's Size: every part alike)
+	const auto size = s_proj.dials.find("size");
+	return size == s_proj.dials.end() ? k : k * (size->second > 0 ? 1 + 0.003f * size->second : 1 + 0.0025f * size->second);
 }
 
 // ---- a head's faces ------------------------------------------------------------------------
@@ -881,6 +956,8 @@ Made MakePart(int pi, int age, bool female) {
 	}
 	if (pi != 1) {
 		MakeFace(pi, age, female, 0, m);
+		if (m.error.empty())
+			PaintPictures(pi, female, m.frames);
 		return m;
 	}
 	m.frames.reserve(120);
@@ -892,6 +969,8 @@ Made MakePart(int pi, int age, bool female) {
 	}
 	if (!m.error.empty())
 		m.frames.clear();
+	else
+		PaintPictures(pi, female, m.frames);
 	return m;
 }
 
@@ -1052,6 +1131,37 @@ void SDLCALL PicturePicked(void*, const char* const* files, int) {
 		return;
 	std::lock_guard<std::mutex> lock(s_pickMutex);
 	s_picked.push_back(files[0]);
+}
+
+// a file picked for one of the other tabs, by what it is for
+std::map<std::string, fs::path> s_files;
+void SDLCALL FileChosen(void* what, const char* const* files, int) {
+	auto* id = (std::string*)what;
+	if (files && *files) {
+		std::lock_guard<std::mutex> lock(s_pickMutex);
+		s_files[*id] = files[0];
+	}
+	delete id;
+}
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name) {
+	static std::map<std::string, SDL_DialogFileFilter> filters; // (the dialog reads them later)
+	SDL_DialogFileFilter& f = filters[id];
+	f = {what, pattern};
+	static std::map<std::string, std::string> names;
+	names[id] = name;
+	if (save)
+		SDL_ShowSaveFileDialog(FileChosen, new std::string(id), ImGuiUtils::DialogParent(), &f, 1, names[id].c_str());
+	else
+		SDL_ShowOpenFileDialog(FileChosen, new std::string(id), ImGuiUtils::DialogParent(), &f, 1, nullptr, false);
+}
+bool TakeFile(const std::string& id, fs::path& got) {
+	std::lock_guard<std::mutex> lock(s_pickMutex);
+	auto it = s_files.find(id);
+	if (it == s_files.end())
+		return false;
+	got = it->second;
+	s_files.erase(it);
+	return true;
 }
 
 // the joints guessed: the reference's, placed by where the drawing shows
@@ -1283,18 +1393,42 @@ bool Install(std::string& msg) {
 		files.push_back((fs::relative(images, main) / (stem + ".s16")).generic_string());
 		files.push_back((fs::relative(body, main) / (stem + ".att")).generic_string());
 	}
+	// its genome, and what it has beside (BreedTraits.h)
+	const std::string genomeName = GenomeFileName(s_proj.slot);
+	{
+		const fs::path genetics = BreedDataSubdir(main, "Genetics");
+		std::error_code ec;
+		fs::create_directories(genetics, ec);
+		const Bytes g = ProjectGenome(s_proj.species, s_proj.slot);
+		std::ofstream out(genetics / genomeName, std::ios::binary);
+		out.write((const char*)g.data(), (std::streamsize)g.size());
+		if (g.empty() || !out) {
+			msg = "Couldn't write the breed's genome into " + genetics.string() + ".";
+			return false;
+		}
+		files.push_back((fs::relative(genetics, main) / genomeName).generic_string());
+	}
+	BreedTraits::Traits traits = s_proj.traits;
+	if (traits.name.empty())
+		traits.name = s_proj.name;
+	if (!BreedTraits::install(traits, s_proj.species, s_proj.slot, main, ProjectFile, &files)) {
+		msg = "Couldn't write the breed's own file into " + BreedTraits::folder().string() + ".";
+		return false;
+	}
+	Flight::setBreedStyle(s_proj.species, s_proj.slot, traits.flight > 0 ? traits.flight : -1);
 	KnownBreeds(true);
 	BreedInfo b;
 	b.species = s_proj.species;
 	b.slot = s_proj.slot;
+	b.genome = genomeName;
 	b.imported = true;
-	b.name = s_proj.name;
+	b.name = traits.name;
 	b.source = "Breed Builder: " + s_proj.name;
 	b.files = files;
 	bool merged = false;
 	for (auto& k : KnownBreeds())
 		if (k.species == b.species && k.slot == b.slot) {
-			k.imported = true, k.name = b.name, k.source = b.source, k.files = b.files;
+			k.imported = true, k.name = b.name, k.source = b.source, k.files = b.files, k.genome = b.genome;
 			merged = true;
 		}
 	if (!merged)
@@ -1324,7 +1458,8 @@ bool LayEgg(std::string& msg) {
 	std::string err;
 	static int laid = 0;
 	int sex = rand_int32(1, 2);
-	if (!LayC2Egg({genome}, sex, rand_int32(0, 10), fmt::format("u{:02d}", laid++ % 100), err)) {
+	const int frame = s_proj.traits.egg.kind == BreedTraits::Egg::STOCK ? s_proj.traits.egg.stock : rand_int32(0, 10);
+	if (!LayC2Egg({genome}, sex, frame, fmt::format("u{:02d}", laid++ % 100), err)) {
 		msg = "Couldn't lay the egg: " + err;
 		return false;
 	}
@@ -1341,72 +1476,19 @@ bool LayEgg(std::string& msg) {
 // each time (so one made before a change keeps its look, for comparing).
 // What keeps the creature from staying or breeding is in TestCreatures.h.
 
-struct TestGenome {
-	std::string label;
-	std::vector<uint8_t> bytes;
-};
-std::vector<TestGenome> s_testGenomes; // for s_testSpecies
-int s_testSpecies = -1, s_testGenome = 0, s_testSex = 0, s_testAge = 4;
+int s_testGenome = 0, s_testSex = 0, s_testAge = 4; // (genome 0: the breed's own)
+std::vector<GenomeChoice> s_testGenomes;
 bool s_showTestPopup = false; // (the developer aid's)
 
-std::shared_ptr<genomeFile> ReadGenome(const std::vector<uint8_t>& bytes) {
-	try {
-		auto g = std::make_shared<genomeFile>();
-		SpanReader r(std::span<const uint8_t>(bytes.data(), bytes.size()));
-		r >> *g;
-		return g;
-	} catch (std::exception&) {
-		return {};
-	}
-}
-
-int GenusOf(const std::vector<uint8_t>& bytes) {
-	if (auto g = ReadGenome(bytes))
-		for (auto& gp : g->genes)
-			if (auto* genus = dynamic_cast<creatureGenusGene*>(gp.get()))
-				return genus->genus;
-	return -1;
-}
-
-// the genomes a test creature can have, until the Genome tab can make the
-// breed its own: the species' ordinary one, those of the breeds installed,
-// and the game's others of that kind
+// the genomes a test creature can have: the breed's own as the Genome tab
+// has it, or another to try the pictures with
 void FindTestGenomes() {
-	std::string kept = s_testSpecies == s_proj.species && s_testGenome < (int)s_testGenomes.size() ? s_testGenomes[s_testGenome].label : "";
 	s_testGenomes.clear();
-	s_testSpecies = s_proj.species;
-	s_testGenome = 0;
-	auto offer = [&](const std::string& label, std::vector<uint8_t> bytes) {
-		if (bytes.empty() || GenusOf(bytes) != s_proj.species)
-			return;
-		for (auto& g : s_testGenomes)
-			if (g.bytes == bytes)
-				return;
-		s_testGenomes.push_back({label, std::move(bytes)});
-	};
-	BreedInfo plain;
-	plain.species = s_proj.species;
-	std::string word = SpeciesWord(s_proj.species);
-	word[0] = (char)std::tolower(word[0]);
-	offer("An ordinary " + word, BreedBaseGenome(plain));
-	for (auto& b : KnownBreeds())
-		if (!b.genome.empty() && b.group() == s_proj.species)
-			offer(b.name.empty() ? BreedLabel(b) : b.name, BreedBaseGenome(b));
-	if (!data_directories.empty()) {
-		std::vector<fs::path> files;
-		std::error_code ec;
-		for (auto& e : fs::directory_iterator(BreedDataSubdir(data_directories.front().main, "Genetics"), ec))
-			if (auto ext = e.path().extension().string(); ext == ".gen" || ext == ".GEN")
-				files.push_back(e.path());
-		std::sort(files.begin(), files.end());
-		for (auto& f : files) {
-			std::ifstream in(f, std::ios::binary);
-			offer("The game's " + f.filename().string(), std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()));
-		}
-	}
-	for (size_t i = 0; i < s_testGenomes.size(); i++)
-		if (s_testGenomes[i].label == kept)
-			s_testGenome = (int)i;
+	s_testGenomes.push_back({"The breed's own (the Genome tab)", ProjectGenome()});
+	for (auto& g : GenomesToStartFrom())
+		s_testGenomes.push_back(std::move(g));
+	if (s_testGenome >= (int)s_testGenomes.size())
+		s_testGenome = 0;
 }
 
 bool TestInGame(std::string& msg) {
@@ -1420,9 +1502,8 @@ bool TestInGame(std::string& msg) {
 		msg = "The hand is full: put down what it holds first.";
 		return false;
 	}
-	if (s_testSpecies != s_proj.species || s_testGenomes.empty())
-		FindTestGenomes();
-	if (s_testGenome >= (int)s_testGenomes.size()) {
+	FindTestGenomes();
+	if (s_testGenomes[s_testGenome].bytes.empty()) {
 		msg = "No genome to start from (norn.gen, gren.gen or ettn.gen).";
 		return false;
 	}
@@ -1440,6 +1521,7 @@ bool TestInGame(std::string& msg) {
 	look.slot = slot;
 	for (auto& p : PARTS)
 		look.parts.insert(p.letter);
+	BreedTraits::install(s_proj.traits, s_proj.species, slot, TestCreatures::pictures(), ProjectFile);
 	auto genome = ReadGenome(GenomeWithBreed(s_testGenomes[s_testGenome].bytes, look));
 	if (!genome) {
 		msg = "That genome can't be read.";
@@ -1475,9 +1557,16 @@ bool TestInGame(std::string& msg) {
 	for (int i = 0; i < s_testAge; i++)
 		c->ageCreature();
 	c->born();
+	// (what the breed gives its founders: BreedTraits.h)
+	BreedTraits::hatching(c, "test", true);
+	Experiments::hatched(AgentRef(a).lock(), "test");
+	BreedTraits::hatched(a, c, mon);
+	a->skeletonInit();
 	world.history->quiet = wasQuiet;
 	world.hand()->addCarried(a);
 	world.selectCreature(AgentRef(a).lock());
+	s_proj.tried = fmt::format("{}", (long long)std::time(nullptr));
+	ChangedText();
 	msg = fmt::format("The hand holds a test {} {}: put them down anywhere.", female ? "female" : "male", s_proj.name);
 	return true;
 }
@@ -1492,6 +1581,7 @@ int s_face = 0, s_shut = 0; // a head's: expression 0-5, eyes shut
 int s_joint = 0; // the joint a click places
 bool s_whole = false; // the Whole creature view
 std::string s_goTab = "Sprites"; // a tab to turn to
+std::string s_goPage; // and a page of it
 int s_dragJoint = -1;
 bool s_previewFemale = false;
 int s_previewAge = 4;
@@ -1628,8 +1718,12 @@ void ProjectBar() {
 		s_proj.slot >= 0 ? breedSlotName(s_proj.slot).c_str() : "chosen when installed",
 		ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60)).c_str());
 	ImGui::SameLine();
-	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 420));
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 570));
 	auto missing = MissingParts();
+	const auto [done, of] = ChecklistCount();
+	if (ImGui::Button(fmt::format("Checklist: {} of {}###checklist", done, of).c_str()))
+		OpenChecklist();
+	ImGui::SameLine();
 	ImGui::BeginDisabled(!missing.empty());
 	if (ImGui::Button("Test in Game") || s_showTestPopup) {
 		s_showTestPopup = false;
@@ -1657,11 +1751,12 @@ void ProjectBar() {
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.");
 	ImGui::SameLine();
-	ImGui::BeginDisabled();
-	ImGui::Button("Export Zip...");
+	ImGui::BeginDisabled(!missing.empty());
+	if (ImGui::Button("Export Zip..."))
+		OpenExport();
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip("Coming later.");
+		ImGuiUtils::SetTooltip("%s", missing.empty() ? "One file to share: their pictures, genome, rules, egg, voice, and readme. Others import it in the Hatchery's Breeds tab." : MissingText(missing).c_str());
 }
 
 void PartsColumn() {
@@ -2203,12 +2298,6 @@ void Hint(const char* text) {
 	ImGui::PopTextWrapPos();
 }
 
-void ComingTab(const char* what) {
-	ImGui::Spacing();
-	ImGui::TextDisabled("%s", what);
-	ImGui::TextDisabled("Coming later: the Sprites tab comes first.");
-}
-
 } // namespace Builder
 
 using namespace Builder;
@@ -2281,6 +2370,10 @@ void DrawBreedBuilder() {
 	static AgentRef dropped;
 	if (tellAt && world.tickcount > tellAt) {
 		tellAt = 0;
+		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
+			if (auto* c = dynamic_cast<oldCreature*>(t->getCreature())) {
+				fmt::print("* Breed Builder: they give off {:.2f} of \"lullaby\"; tongue {}; laugh \"{}\"; air {}, water {}\n", Pheromones::levelAt("lullaby", dropped.get()), dropped->voice && dropped->voice->entries().size() > 6 ? dropped->voice->entries()[4].name + "-" + dropped->voice->entries()[5].name : "none", BreedTraits::sound(dropped.get(), "ha", 1), c->getChemical(95), c->getChemical(96));
+			}
 		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
 			fmt::print("* Breed Builder: the test creature is {} at {:.0f}, {:.0f}\n", t->getCreature()->isAlive() ? "alive" : "dead", dropped->x, dropped->y);
 		for (auto& m : world.agents)
@@ -2406,6 +2499,23 @@ void DrawBreedBuilder() {
 			s_whole = steps.find("whole") != std::string::npos;
 			if (const size_t at = steps.find("tab:"); at != std::string::npos)
 				s_goTab = steps.substr(at + 4, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 4);
+			if (const size_t at = s_goTab.find('/'); at != std::string::npos) // ("tab:Genome/Every gene")
+				s_goPage = s_goTab.substr(at + 1), s_goTab.resize(at);
+			if (steps.find("dials") != std::string::npos)
+				PrintDials();
+			if (steps.find("checklist") != std::string::npos)
+				OpenChecklist();
+			if (steps.find("exportwindow") != std::string::npos)
+				OpenExport();
+			if (const char* zip = devenv("OPENC2E_TEST_IMPORT_BREED")) {
+				std::string message;
+				const bool ok = ImportBreedPackQuietly(zip, "", false, message, "");
+				fmt::print("* Breed Builder: import {} ({})\n", ok ? "worked" : "FAILED", message);
+			}
+			if (const char* zip = devenv("OPENC2E_TEST_EXPORT")) {
+				const bool ok = ExportZip(zip, s_message);
+				fmt::print("* Breed Builder: export {} ({})\n", ok ? "worked" : "FAILED", s_message);
+			}
 			if (!part.empty() && PartIndex(part[0]) >= 0)
 				s_part = PartIndex(part[0]);
 			if (!age.empty())
@@ -2453,12 +2563,12 @@ void DrawBreedBuilder() {
 	};
 	static const TabDef tabs[] = {
 		{"Sprites", SpritesTab},
-		{"Genome", [] { ComingTab("The genome: traits on sliders, starting from a stock genome."); }},
-		{"Rules", [] { ComingTab("The breed's own rules, in sentences."); }},
-		{"Colour", [] { ComingTab("Colours for the whole body, an area, or each part."); }},
-		{"Egg", [] { ComingTab("The breed's egg, in the game's own outlines."); }},
-		{"Voice", [] { ComingTab("How they sound."); }},
-		{"Description", [] { ComingTab("The breed's name, story, and author."); }},
+		{"Genome", GenomeTab},
+		{"Rules", RulesTab},
+		{"Colour", ColourTab},
+		{"Egg", EggTab},
+		{"Voice", VoiceTab},
+		{"Description", DescriptionTab},
 	};
 	if (ImGui::BeginTabBar("builder")) {
 		for (auto& t : tabs)
@@ -2471,6 +2581,8 @@ void DrawBreedBuilder() {
 		ImGui::EndTabBar();
 	}
 	ImGuiUtils::EndWindow();
+	ChecklistWindow();
+	ExportWindow();
 }
 
 } // namespace Openc2eImgui

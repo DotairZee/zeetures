@@ -230,7 +230,7 @@ void CheckOne(int age, bool female) {
 	Fields fields;
 	std::vector<Card> cards;
 	for (int style : {(int)Flight::WINGLESS, (int)Flight::BODY_WINGS, (int)Flight::ARM_WINGS})
-		if (s_proj.flight == style || (s_proj.flight == 0 && style == Flight::WINGLESS) || style == Flight::WINGLESS)
+		if (s_proj.traits.flight == style || (s_proj.traits.flight == 0 && style == Flight::WINGLESS) || style == Flight::WINGLESS)
 			for (auto& c : Cards(style))
 				if (std::none_of(cards.begin(), cards.end(), [&](const Card& o) { return o.name == c.name && o.poses.size() == c.poses.size() && o.poses[0].n == c.poses[0].n; }))
 					cards.push_back(c);
@@ -277,7 +277,7 @@ void DrawCard(const Card& card, Model& m, ImVec2 size, bool joints, bool play) {
 		dl->AddText(a + ImVec2(8, 8), IM_COL32(220, 220, 220, 255), card.where == Card::GROUND ? "No body or head to show." : "Open a world to see this.");
 	} else {
 		int ox = 0, oy = 0;
-		const std::string key = fmt::format("whole/{}/{}/{}/{}/{}/{}", (int)card.poses[step].kind, card.poses[step].n, (int)card.poses[step].pitch, m.age, (int)m.female, s_proj.flight);
+		const std::string key = fmt::format("whole/{}/{}/{}/{}/{}/{}", (int)card.poses[step].kind, card.poses[step].n, (int)card.poses[step].pitch, m.age, (int)m.female, s_proj.traits.flight);
 		const Pic painted = PaintParts(parts, &ox, &oy);
 		const Tex& t = TexOf(key, painted, s_gen);
 		// one size for every card, so they compare
@@ -400,7 +400,7 @@ void WholeCreature() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const float cw = std::max(150.0f, std::floor((room.x - side - 40) / 4)), ch = std::clamp(std::floor((room.y - 14) / 2), 150.0f, 330.0f);
 	ImGui::BeginChild("cards", ImVec2(cw * 4 + 30, 0));
-	auto cards = Cards(s_proj.flight);
+	auto cards = Cards(s_proj.traits.flight);
 	for (size_t i = 0; i < cards.size(); i++) {
 		if (i % 4)
 			ImGui::SameLine();
@@ -463,9 +463,9 @@ void WholeCreature() {
 	static const char* const what[4] = {"They stay on the ground. (Shown here as they would fly without wings.)", "They hover, then fly arms ahead.", "Draw the wings on the body's pictures.",
 		"The arms' pictures are the wings; the game beats them."};
 	for (int st = 0; st < 4; st++) {
-		if (ImGui::RadioButton(st == 0 ? "Cannot fly" : Flight::styleName(st), s_proj.flight == st) && s_proj.flight != st) {
+		if (ImGui::RadioButton(st == 0 ? "Cannot fly" : Flight::styleName(st), s_proj.traits.flight == st) && s_proj.traits.flight != st) {
 			Change();
-			s_proj.flight = st;
+			s_proj.traits.flight = st;
 			Changed();
 		}
 		Hint(what[st]);

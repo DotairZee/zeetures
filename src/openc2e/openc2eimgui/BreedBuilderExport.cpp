@@ -1,0 +1,619 @@
+// The Breed Builder's Description tab, the zip a breed is shared in, and the
+// checklist of what is still to do.
+//
+// The zip (a Zeetures package: owner, 2026-12-23, "once you have created a
+// breed in Zeetures, it is always a Zeetures breed") holds what the
+// Hatchery's Breeds tab imports: the pictures (.s16) and body data (.att) of
+// every part, age, and sex, the genome (.gen), breed.zeetures
+// (BreedTraits.h), the egg's picture and the sounds it names, and a readme.
+
+#include "BreedBuilder.h"
+#include "BreedBuilderInternal.h"
+#include "Breeds.h"
+#include "C2KitsInternal.h"
+#include "ImGuiUtils.h"
+#include "creatures/BreedSlots.h"
+#include "creatures/Flight.h"
+#include "creatures/Heredity.h"
+#include "creatures/Lightning.h"
+#include "creatures/Recipes.h"
+
+#include <SDL3/SDL_filesystem.h>
+#include <algorithm>
+#include <cstring>
+#include <fmt/format.h>
+#include <fstream>
+#include <sstream>
+
+namespace fs = std::filesystem;
+
+namespace Openc2eImgui::Builder {
+
+namespace {
+
+std::string BreedName() {
+	return s_proj.traits.name.empty() ? s_proj.name : s_proj.traits.name;
+}
+
+std::string Lower(std::string s) {
+	if (!s.empty())
+		s[0] = (char)std::tolower((unsigned char)s[0]);
+	return s;
+}
+
+std::string Wrapped(const std::string& text, size_t width, const std::string& indent) {
+	std::string out;
+	std::istringstream paragraphs(text);
+	for (std::string para; std::getline(paragraphs, para);) {
+		std::istringstream words(para);
+		std::string line = indent;
+		for (std::string w; words >> w;) {
+			if (line.size() > indent.size() && line.size() + 1 + w.size() > width)
+				out += line + "\n", line = indent;
+			line += (line.size() > indent.size() ? " " : "") + w;
+		}
+		out += (line.size() > indent.size() ? line : "") + "\n";
+	}
+	return out;
+}
+
+// what the breed has of its own, each in a line
+std::vector<std::string> OwnThings() {
+	std::vector<std::string> out;
+	const BreedTraits::Traits& t = s_proj.traits;
+	auto named = [](const std::vector<std::string>& n) {
+		std::string s;
+		for (size_t i = 0; i < n.size(); i++)
+			s += (i == 0 ? "" : i + 1 < n.size() ? ", " : n.size() > 2 ? ", and " : " and ") + n[i];
+		return s;
+	};
+	if (t.flight)
+		out.push_back(fmt::format("Flight ({}), where the player lets creatures fly", Lower(Flight::styleName(t.flight))));
+	if (auto it = s_proj.dials.find("breathes"); it != s_proj.dials.end() && it->second)
+		out.push_back(it->second == 1 ? "Breathing air and water" : "Breathing only water");
+	std::vector<std::string> gifts, recipes, morphs;
+	for (auto& g : t.gifts)
+		if (g.key.rfind("recipe:", 0) == 0) {
+			if (auto* r = Recipes::find(g.key.substr(7)))
+				recipes.push_back(r->name);
+		} else if (auto* e = Lightning::findEffect(g.key))
+			gifts.push_back(e->name);
+	for (auto& [k, v] : t.founders)
+		if (auto* l = Heredity::findLocus(k); l && v > l->founder && std::string(l->group) == "colour")
+			morphs.push_back(l->name);
+	if (!gifts.empty())
+		out.push_back("Gifts: " + named(gifts));
+	if (!recipes.empty())
+		out.push_back("Ready-made rules: " + named(recipes));
+	if (!t.rules.empty())
+		out.push_back("Rules of their own");
+	if (!morphs.empty())
+		out.push_back("Colour morphs more common than usual: " + named(morphs));
+	if (s_proj.milkOnly)
+		out.push_back("Babies who live on milk alone");
+	else if (auto it = t.founders.find("richmilk"); it != t.founders.end() && it->second > 0.4f)
+		out.push_back("Rich milk");
+	if (t.egg.kind != BreedTraits::Egg::USUAL)
+		out.push_back("An egg of their own");
+	if (!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty())
+		out.push_back("A voice of their own");
+	return out;
+}
+
+std::string Readme() {
+	const BreedTraits::Traits& t = s_proj.traits;
+	std::string title = BreedName();
+	std::transform(title.begin(), title.end(), title.begin(), ::toupper);
+	std::string s = title + "  " + t.version + "\n";
+	const std::string kind = Lower(SpeciesWord(s_proj.species));
+	s += fmt::format("{} {} breed for Zeetures{}, made with the Breed Builder.\n\n", kind == "ettin" ? "An" : "A", kind, t.author.empty() ? "" : " by " + t.author);
+	if (!t.about.empty())
+		s += Wrapped(t.about, 72, "") + "\n";
+	if (!t.care.empty())
+		s += "Caring for them\n" + Wrapped(t.care, 72, "  ") + "\n";
+	if (auto own = OwnThings(); !own.empty()) {
+		s += "What they have of their own\n";
+		for (auto& o : own)
+			s += Wrapped(o, 72, "  ");
+		s += "\n";
+	}
+	s += "Installing\n" + Wrapped("They need Zeetures. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
+	if (!t.credits.empty())
+		s += "Credits\n" + Wrapped(t.credits, 72, "  ") + "\n";
+	s += "Sharing\n" + Wrapped(std::string(BreedTraits::sharingChoices()[t.sharing]) + ".", 72, "  ");
+	if (!t.email.empty() || !t.website.empty()) {
+		s += "\nContact\n";
+		for (auto& c : {t.email, t.website})
+			if (!c.empty())
+				s += "  " + c + "\n";
+	}
+	return s;
+}
+
+} // namespace
+
+bool ExportZip(const fs::path& to, std::string& msg) {
+	if (!ReadyForGame(msg))
+		return false;
+	// (a slot to be named by: the importer finds a free one of its own)
+	const int slot = s_proj.slot >= 26 ? s_proj.slot : 26;
+	const std::string stem = CleanName(BreedName());
+	std::vector<std::pair<std::string, std::vector<uint8_t>>> files;
+	const fs::path work = s_dir / "export-work";
+	std::error_code ec;
+	fs::remove_all(work, ec);
+	std::vector<std::string> stems;
+	const bool wrote = WritePictures(work, work, slot, stems);
+	for (const char* ext : {".s16", ".att"})
+		for (auto& s : stems)
+			files.push_back({(std::strcmp(ext, ".s16") == 0 ? "Images/" : "Body Data/") + s + ext, ReadBytes(work / (s + ext))});
+	fs::remove_all(work, ec);
+	if (!wrote) {
+		msg = "Couldn't write the breed's pictures into " + s_dir.string() + ".";
+		return false;
+	}
+	files.push_back({"Genetics/" + stem + ".gen", ProjectGenome(s_proj.species, slot)});
+	if (files.back().second.empty()) {
+		msg = "The breed has no genome to start from (Genome tab).";
+		return false;
+	}
+	BreedTraits::Traits t = s_proj.traits;
+	t.name = BreedName();
+	auto own = [&](std::string& name) {
+		if (name.empty())
+			return;
+		if (Bytes b = ProjectFile(name); !b.empty())
+			files.push_back({name, std::move(b)});
+		else
+			name.clear();
+	};
+	if (t.egg.kind != BreedTraits::Egg::DRAWN)
+		t.egg.picture.clear();
+	own(t.egg.picture);
+	for (auto& [k, name] : t.voice.sounds)
+		own(name);
+	const std::string traits = "# A breed made in Zeetures: what they have beside their pictures and genome\n" + BreedTraits::write(t), readme = Readme();
+	files.push_back({"breed.zeetures", Bytes(traits.begin(), traits.end())});
+	files.push_back({"readme.txt", Bytes(readme.begin(), readme.end())});
+	const auto zip = KitWriteZip(files);
+	// (written beside, then renamed: a half written zip is never left)
+	const fs::path part = to.string() + ".part";
+	{
+		std::ofstream out(part, std::ios::binary);
+		out.write((const char*)zip.data(), (std::streamsize)zip.size());
+		if (!out) {
+			msg = "Couldn't write " + to.string() + ".";
+			fs::remove(part, ec);
+			return false;
+		}
+	}
+	fs::rename(part, to, ec);
+	if (ec) {
+		msg = "Couldn't write " + to.string() + ": " + ec.message() + ".";
+		fs::remove(part, ec);
+		return false;
+	}
+	msg = fmt::format("Exported {} ({:.1f} MB, {} files). Others import it in the Hatchery's Breeds tab.", to.string(), zip.size() / 1e6, files.size());
+	return true;
+}
+
+// ---- the export window ---------------------------------------------------------------------
+
+static bool s_exportOpen = false, s_checkOpen = false;
+
+void OpenExport() {
+	s_exportOpen = true;
+}
+
+void ExportWindow() {
+	fs::path got;
+	if (TakeFile("export", got)) {
+		if (got.extension() != ".zip")
+			got += ".zip";
+		if (ExportZip(got, s_message))
+			s_exportOpen = false;
+	}
+	if (!s_exportOpen || !s_haveProject)
+		return;
+	ImGui::SetNextWindowSize(ImVec2(680, 560), ImGuiCond_FirstUseEver);
+	if (!ImGuiUtils::BeginWindow(fmt::format("Export Zip: {}###exportbreed", s_proj.name).c_str(), &s_exportOpen)) {
+		if (s_exportOpen)
+			ImGuiUtils::EndWindow();
+		return;
+	}
+	ImGui::TextWrapped("One zip, for Zeetures. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself.");
+	ImGui::Spacing();
+	const BreedTraits::Traits& t = s_proj.traits;
+	if (ImGui::BeginTable("what", 2, ImGuiTableFlags_RowBg)) {
+		ImGui::TableSetupColumn("What you made", ImGuiTableColumnFlags_WidthFixed, 250);
+		ImGui::TableSetupColumn("In the zip");
+		ImGui::TableHeadersRow();
+		auto row = [&](const char* what, bool on, const std::string& how) {
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			const ImVec2 p = ImGui::GetCursorScreenPos();
+			dl->AddCircleFilled(p + ImVec2(7, ImGui::GetTextLineHeight() / 2), 4.5f, on ? GREEN : IM_COL32(110, 112, 120, 255));
+			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 20);
+			ImGui::TextUnformatted(what);
+			ImGui::TableNextColumn();
+			ImGui::PushTextWrapPos(0);
+			if (on)
+				ImGui::TextUnformatted(how.c_str());
+			else
+				ImGui::TextDisabled("%s", how.c_str());
+			ImGui::PopTextWrapPos();
+		};
+		bool paint = false;
+		for (auto& w : s_proj.paint)
+			for (auto& [part, c] : w)
+				paint |= c.percent > 0;
+		int gifts = 0, recipes = 0;
+		for (auto& g : t.gifts)
+			(g.key.rfind("recipe:", 0) == 0 ? recipes : gifts)++;
+		const auto changes = ChangesInWords();
+		row("Pictures and body data", true, "392 files: 14 parts at 7 ages, for both sexes");
+		row("Paint", paint, paint ? "in the pictures" : "none");
+		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
+		row("Tint", s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on, s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on ? "in the genome's pigment genes" : "as it came");
+		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
+		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
+		row("Colour morphs and milk", !t.founders.empty(), t.founders.empty() ? "by the game's own chances" : "how many of the founders carry them");
+		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
+		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");
+		const bool voice = !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty();
+		row("Voice", voice, voice ? fmt::format("their own{}", t.voice.sounds.empty() ? "" : fmt::format(", with {} sound{}", t.voice.sounds.size(), t.voice.sounds.size() == 1 ? "" : "s")) : "as any of their kind");
+		row("Readme and credits", true, "readme.txt, from the Description tab");
+		ImGui::EndTable();
+	}
+	ImGui::Spacing();
+	if (t.author.empty())
+		ImGui::TextColored(ImVec4(0.95f, 0.72f, 0.3f, 1), "No maker is named yet (Description tab).");
+	if (auto wrong = RuleProblems(); !wrong.empty())
+		ImGui::TextColored(ImVec4(0.95f, 0.72f, 0.3f, 1), "%d of their rules can't be read, and will do nothing (Rules tab).", (int)wrong.size());
+	if (s_proj.tried.empty())
+		ImGui::TextDisabled("Not tried in the game yet: Test in Game shows them alive first.");
+	if (!s_message.empty()) {
+		ImGui::PushTextWrapPos(0);
+		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+		ImGui::PopTextWrapPos();
+	}
+	if (ImGui::Button("Export..."))
+		AskForFile("export", "Zip files", "zip", true, [] {
+			const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
+			const std::string name = fmt::format("{}-{}.zip", CleanName(BreedName()), s_proj.traits.version.empty() ? "1.0" : CleanName(s_proj.traits.version) == "breed" ? "1.0" : fs::path(s_proj.traits.version).filename().string());
+			return docs ? (fs::path(docs) / name).string() : name;
+		}());
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel"))
+		s_exportOpen = false;
+	ImGuiUtils::EndWindow();
+}
+
+// ---- the checklist ---------------------------------------------------------------------------
+
+namespace {
+
+enum Need { NEEDED, SHOULD, COULD };
+struct Item {
+	const char* group;
+	Need need;
+	bool done, problem;
+	std::string text; // (as it stands: what is missing, or what is done)
+	std::string tab; // where to go
+	int part = -1;
+	const char* fix = nullptr; // a button that does it, by its name
+	Gap gap;
+};
+
+std::vector<Item> MakeList() {
+	std::vector<Item> out;
+	auto add = [&](const char* group, Need need, bool done, const std::string& todo, const std::string& did, const char* tab, bool problem = false) -> Item& {
+		out.push_back({group, need, done, problem && !done, done ? did : todo, tab});
+		return out.back();
+	};
+	const BreedTraits::Traits& t = s_proj.traits;
+	const auto missing = MissingParts();
+	for (int i : LIST) {
+		const Part& pt = s_proj.parts[i];
+		const std::string name = PARTS[i].name;
+		const bool ok = std::find(missing.begin(), missing.end(), name) == missing.end();
+		add("Pictures", NEEDED, ok, name + (pt.drawn() ? ": a side view's joints are not placed" : ": not drawn"), name + ": drawn, with its joints", "Sprites").part = i;
+		if (!pt.drawn())
+			continue;
+		// the views beyond the side one: toward you and away (frames 8 and 9)
+		bool toward = false, away = false;
+		int ages = 0;
+		for (auto& [age, views] : pt.ages) {
+			ages += !views.empty();
+			for (auto& [k, v] : views)
+				toward |= k % 10 == 8, away |= k % 10 == 9;
+		}
+		add("Pictures", SHOULD, toward && away, name + ": " + (toward ? "facing away" : away ? "facing you" : "facing you, and away,") + " not drawn (the side view stands in)", name + ": facing you and away", "Sprites").part = i;
+		add("Pictures", COULD, ages > 1, name + ": one age drawn, the rest scaled from it", fmt::format("{}: {} ages drawn", name, ages), "Sprites").part = i;
+		if (i == 1) {
+			std::array<bool, 6> face{};
+			bool shut = false;
+			for (auto& [age, views] : pt.ages)
+				for (auto& [k, v] : views)
+					face[std::clamp(k / 20, 0, 5)] = true, shut |= (k / 10) % 2 == 1;
+			for (int e = 1; e < 6; e++)
+				add("Pictures", e <= 3 ? SHOULD : COULD, face[e], std::string("Head: no ") + Lower(EXPRESSIONS[e]) + " face (the neutral one stands in)", std::string("Head: a ") + Lower(EXPRESSIONS[e]) + " face", "Sprites").part = 1;
+			add("Pictures", SHOULD, shut, "Head: eyes shut not drawn (they never blink)", "Head: eyes shut", "Sprites").part = 1;
+		}
+	}
+	if (missing.empty()) {
+		static std::vector<Gap> gaps;
+		static float checked = 0;
+		checked = JointCheck(gaps);
+		if (gaps.empty())
+			add("Joints", SHOULD, checked >= 1, fmt::format("Looking for gaps between the parts: {:.0f}%", checked * 100), "No gaps between the parts, in any pose", "Sprites");
+		for (auto& g : gaps) {
+			Item& it = add("Joints", SHOULD, false, fmt::format("{}: {} pixels loose, at the {} of {}", PARTS[g.part].name, g.px, PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] ? PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] : "joint", Lower(PARTS[g.fixPart].name)), "", "whole", true);
+			it.gap = g, it.fix = "Move the joint in";
+		}
+	}
+	add("Genome", NEEDED, ProjectGenomeRead() != nullptr, "No genome to start from", "A genome the game can read", "Genome", true);
+	add("Genome", COULD, HasGenomeChanges() || !s_proj.genomeFile.empty(), "Their nature is an ordinary one's", "A nature of their own", "Genome");
+	bool ageless = false, colours = false;
+	for (auto& g : t.gifts)
+		ageless |= g.key == "ageless";
+	if (ageless)
+		add("Genome", SHOULD, false, "They are ageless, so they can have no young", "", "Genome", true);
+	if (auto it = s_proj.dials.find("breathes"); it != s_proj.dials.end() && it->second == 2)
+		add("Genome", COULD, false, "They breathe only water: say so in \"Caring for them\"", "", "Description").done = !t.care.empty();
+	Item& tried = add("Genome", SHOULD, !s_proj.tried.empty(), "Not tried in the game yet", "Tried in the game", "Sprites");
+	tried.fix = "Test in Game";
+	for (auto& w : RuleProblems())
+		add("Rules", SHOULD, false, w, "", "Rules", true);
+	bool rules = !t.rules.empty();
+	for (auto& g : t.gifts)
+		rules |= g.key.rfind("recipe:", 0) == 0;
+	add("Rules", COULD, rules, "No rules of their own", "Rules of their own", "Rules");
+	for (auto& w : s_proj.paint)
+		colours |= !w.empty();
+	for (auto& w : s_proj.tint)
+		colours |= w.on;
+	add("Colour", COULD, colours || !t.founders.empty(), "Coloured as drawn", "Colours chosen", "Colour");
+	add("Egg", COULD, t.egg.kind != BreedTraits::Egg::USUAL, "Their egg is any of the game's", "An egg of their own", "Egg");
+	if (t.egg.kind == BreedTraits::Egg::DRAWN && !t.egg.picture.empty() && ProjectFile(t.egg.picture).empty())
+		add("Egg", SHOULD, false, "The egg's picture is missing from the project", "", "Egg", true);
+	add("Voice", COULD, !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "They sound like any of their kind", "A voice of their own", "Voice");
+	for (auto& [k, f] : t.voice.sounds)
+		if (ProjectFile(f).empty())
+			add("Voice", SHOULD, false, fmt::format("The sound for \"{}\" is missing from the project", k), "", "Voice", true);
+	add("Description", SHOULD, !t.author.empty(), "No maker named", "Made by " + t.author, "Description");
+	add("Description", SHOULD, !t.about.empty(), "No description", "A description", "Description");
+	add("Description", COULD, !t.care.empty(), "Nothing on caring for them", "How to care for them", "Description");
+	add("Description", COULD, !t.credits.empty(), "No credits", "Credits", "Description");
+	add("Description", COULD, !t.email.empty() || !t.website.empty(), "No way to reach you (you need not give one)", "A way to reach you", "Description");
+	return out;
+}
+
+const std::vector<Item>& List() {
+	static std::vector<Item> list;
+	static int genFor = -1, frame = -1;
+	static std::string dir;
+	// (again after a change, and now and then: the joint check goes on by itself)
+	if (genFor != s_textGen * 31 + s_gen || dir != s_dir.string() || ImGui::GetFrameCount() - frame > (s_checkOpen ? 2 : 120)) {
+		genFor = s_textGen * 31 + s_gen, dir = s_dir.string(), frame = ImGui::GetFrameCount();
+		list = MakeList();
+	}
+	return list;
+}
+
+} // namespace
+
+std::pair<int, int> ChecklistCount() {
+	int done = 0;
+	auto& l = List();
+	for (auto& i : l)
+		done += i.done;
+	return {done, (int)l.size()};
+}
+
+void OpenChecklist() {
+	s_checkOpen = !s_checkOpen;
+}
+
+void ChecklistWindow() {
+	if (!s_checkOpen || !s_haveProject)
+		return;
+	ImGui::SetNextWindowSize(ImVec2(720, 620), ImGuiCond_FirstUseEver);
+	if (!ImGuiUtils::BeginWindow(fmt::format("Checklist: {}###breedchecklist", s_proj.name).c_str(), &s_checkOpen)) {
+		if (s_checkOpen)
+			ImGuiUtils::EndWindow();
+		return;
+	}
+	const std::vector<Item> list = List(); // (a copy: a button can change it)
+	const auto [done, of] = ChecklistCount();
+	static int show = 1;
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "%d of %d done", done, of);
+	ImGui::SameLine();
+	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImGui::ColorConvertU32ToFloat4(GREEN));
+	ImGui::ProgressBar(of ? (float)done / of : 0, ImVec2(260, 0), "");
+	ImGui::PopStyleColor();
+	static const char* shows[] = {"All", "To do", "Problems"};
+	for (int k = 0; k < 3; k++) {
+		ImGui::SameLine(0, k ? 4 : 16);
+		if (Choice(shows[k], show == k))
+			show = k;
+	}
+	const ImU32 cols[] = {RED, IM_COL32(240, 180, 80, 255), IM_COL32(146, 148, 156, 255)};
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	auto dot = [&](ImU32 c) {
+		const ImVec2 p = ImGui::GetCursorScreenPos();
+		ImGui::GetWindowDrawList()->AddCircleFilled(p + ImVec2(7, ImGui::GetFrameHeight() / 2), 5, c);
+		ImGui::Dummy(ImVec2(14, ImGui::GetFrameHeight()));
+		ImGui::SameLine(0, 4);
+		ImGui::AlignTextToFramePadding();
+	};
+	(void)dl;
+	static const char* needs[] = {"needed for the game", "should", "could"};
+	for (int k = 0; k < 3; k++) {
+		dot(cols[k]);
+		ImGui::TextDisabled("%s", needs[k]);
+		ImGui::SameLine(0, 16);
+	}
+	ImGui::NewLine();
+	ImGui::BeginChild("items", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 4));
+	std::vector<std::string> groups;
+	for (auto& i : list)
+		if (std::find(groups.begin(), groups.end(), i.group) == groups.end())
+			groups.push_back(i.group);
+	int id = 0, shown = 0;
+	bool test = false;
+	for (auto& g : groups) {
+		int in = 0, ok = 0, here = 0;
+		for (auto& i : list)
+			if (g == i.group)
+				in++, ok += i.done, here += show == 0 || (show == 1 && !i.done) || (show == 2 && i.problem);
+		if (!here)
+			continue;
+		ImGui::SeparatorText(fmt::format("{}   {} of {} done", g, ok, in).c_str());
+		for (int need = 0; need < 3; need++)
+			for (auto& i : list) {
+				if (g != i.group || i.need != need || (show == 1 && i.done) || (show == 2 && !i.problem))
+					continue;
+				shown++;
+				ImGui::PushID(id++);
+				dot(i.done ? GREEN : cols[i.need]);
+				if (i.done)
+					ImGui::TextDisabled("%s", i.text.c_str());
+				else
+					ImGui::TextUnformatted(i.text.c_str());
+				ImGui::SameLine(ImGui::GetContentRegionMax().x - 150);
+				if (ImGui::Button(i.fix && !i.done ? i.fix : "Go there", ImVec2(146, 0))) {
+					if (i.fix && !i.done && i.gap.px > 0)
+						NudgeJoint(i.gap);
+					else if (i.fix && !i.done)
+						test = true;
+					else {
+						s_whole = i.tab == "whole";
+						s_goTab = s_whole ? "Sprites" : i.tab;
+						if (i.part >= 0)
+							s_part = i.part;
+					}
+				}
+				ImGui::PopID();
+			}
+	}
+	if (!shown)
+		Hint(show == 2 ? "No problems found." : "Everything is done.");
+	ImGui::EndChild();
+	const auto missing = MissingParts();
+	ImGui::BeginDisabled(!missing.empty());
+	if (ImGui::Button("Test in Game") || (test && missing.empty())) {
+		if (TestInGame(s_message))
+			SetBreedBuilderOpen(false);
+	}
+	ImGui::EndDisabled();
+	if (!missing.empty()) {
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("%s", MissingText(missing).c_str());
+		if (test)
+			s_message = MissingText(missing);
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Close"))
+		s_checkOpen = false;
+	ImGuiUtils::EndWindow();
+}
+
+// ---- the Description tab ------------------------------------------------------------------------
+
+namespace {
+
+bool Field(const char* id, std::string& v, size_t most, ImVec2 box = ImVec2(0, 0), const char* hint = "") {
+	std::vector<char> text(most + 1, 0);
+	std::snprintf(text.data(), text.size(), "%s", v.c_str());
+	bool edited;
+	if (box.y > 0)
+		edited = ImGui::InputTextMultiline(id, text.data(), text.size(), box);
+	else {
+		ImGui::SetNextItemWidth(-1);
+		edited = ImGui::InputTextWithHint(id, hint, text.data(), text.size());
+	}
+	if (ImGui::IsItemActivated())
+		Change();
+	if (edited)
+		v = text.data(), ChangedText(false);
+	if (ImGui::IsItemDeactivated())
+		ChangedText();
+	return edited;
+}
+
+} // namespace
+
+void DescriptionTab() {
+	BreedTraits::Traits& t = s_proj.traits;
+	ImGui::Spacing();
+	const float w = ImGui::GetContentRegionAvail().x;
+	ImGui::BeginChild("about", ImVec2(w * 0.5f, 0), ImGuiChildFlags_Borders);
+	Heading("About the breed");
+	auto row = [&](const char* label, std::string& v, const char* hint, size_t most = 100) {
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(label);
+		ImGui::SameLine(150);
+		Field(fmt::format("##{}", label).c_str(), v, most, ImVec2(0, 0), hint);
+	};
+	row("Name", t.name, s_proj.name.c_str(), 60);
+	row("Made by", t.author, "you, as you would like to be known", 60);
+	row("Version", t.version, "1.0", 12);
+	row("Email (optional)", t.email, "shown to everyone who has the zip");
+	row("Website (optional)", t.website, "");
+	const float left = ImGui::GetContentRegionAvail().y - 5 * ImGui::GetFrameHeightWithSpacing() - 4 * 24 - 4 * ImGui::GetTextLineHeightWithSpacing();
+	const float unit = std::max(50.f, left / 5);
+	Heading("Description");
+	Field("##describe", t.about, 4000, ImVec2(-1, unit * 2));
+	Heading("Caring for them");
+	Field("##care", t.care, 4000, ImVec2(-1, unit * 1.5f));
+	Heading("Credits: who made what, and what it began from");
+	Field("##credits", t.credits, 2000, ImVec2(-1, unit * 1.2f));
+	row("Tags", t.tags, "social, cold-hardy, flying ...", 120);
+	ImGui::TextColored(ImColor(GOLD), "Sharing");
+	auto& ways = BreedTraits::sharingChoices();
+	for (int i = 0; i < (int)ways.size(); i++) {
+		if (i % 2)
+			ImGui::SameLine(w * 0.25f);
+		if (ImGui::RadioButton(ways[i], t.sharing == i) && t.sharing != i) {
+			Change();
+			t.sharing = i;
+			ChangedText();
+		}
+	}
+	ImGui::EndChild();
+	ImGui::SameLine();
+	ImGui::BeginChild("readmeside", ImVec2(0, 0));
+	ImGui::BeginChild("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
+	Heading("The readme, as the export will write it");
+	ImGui::PushTextWrapPos(0);
+	ImGui::TextUnformatted(Readme().c_str());
+	ImGui::PopTextWrapPos();
+	ImGui::EndChild();
+	ImGui::BeginChild("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	Heading("Export");
+	const auto missing = MissingParts();
+	auto line = [&](bool ok, const std::string& good, const std::string& bad) {
+		ImGui::PushTextWrapPos(0);
+		ImGui::TextColored(ImColor(ok ? GREEN : IM_COL32(240, 180, 80, 255)), "%s %s", ok ? "+" : "o", (ok ? good : bad).c_str());
+		ImGui::PopTextWrapPos();
+	};
+	line(missing.empty(), "every part is drawn", fmt::format("{} of 14 parts still to do", missing.size()));
+	line(!s_proj.tried.empty(), "tried in the game", "not tried in the game yet");
+	line(RuleProblems().empty(), "their rules can all be read", "some of their rules can't be read");
+	line(s_proj.genomeFile.empty() || !t.credits.empty(), "credits are in order", fmt::format("credit whoever made the genome they began from ({})", s_proj.genomeLabel));
+	ImGui::Spacing();
+	ImGui::BeginDisabled(!missing.empty());
+	if (ImGui::Button("Export Zip..."))
+		OpenExport();
+	ImGui::SameLine();
+	if (ImGui::Button("Install in Game"))
+		Install(s_message);
+	ImGui::EndDisabled();
+	ImGui::EndChild();
+	ImGui::EndChild();
+}
+
+} // namespace Openc2eImgui::Builder

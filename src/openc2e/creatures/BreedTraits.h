@@ -1,0 +1,151 @@
+#pragma once
+
+// What a breed made in Zeetures has beside its pictures and genome (the
+// Breed Builder's Colour, Genome, Rules, Egg, Voice, and Description tabs):
+// a text file for each installed breed, "Breed Traits/0-aa.txt" in the user
+// data folder (its picture set and slot), and the pictures and sounds it
+// names. The Builder writes it, a breed's zip carries it (breed.zeetures),
+// and the game reads it here. A creature is of the breed its head is of.
+//
+// What a founder is born with (no known parents: a Hatchery egg, a test
+// creature) is set here once, as they hatch; from then on it is theirs and
+// passes down as everyone's does. The voice, the rules, and the egg's look
+// belong to the breed, for as long as a creature wears its head.
+
+#include "common/Image.h"
+#include "creatures/Heredity.h"
+#include "creatures/MindGenes.h"
+#include "creatures/Temperament.h"
+
+#include <array>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Agent;
+class VoiceData;
+class genomeFile;
+class oldCreature;
+
+namespace BreedTraits {
+
+// how a founder's trait is drawn: about `middle` (z-scores, 0 average), with
+// `spread` of the usual variety (0 all alike, 1 as any creature)
+struct Draw {
+	float middle = 0, spread = 1;
+	bool usual() const { return middle == 0 && spread == 1; }
+};
+
+struct Gift { // a Cryolab gift ("giant") or a recipe ("recipe:calming")
+	std::string key, options;
+	bool recessive = false;
+	int copies = 2;
+};
+
+struct Egg {
+	enum Kind { USUAL, // whichever of the game's eggs comes up
+		STOCK, // always one of the game's eleven
+		DRAWN }; // painted to this design, in the game's own outlines, with the author's picture over it if there is one
+	enum Pattern { PLAIN, SPECKLED, SPOTTED, MARBLED, CHECKED, BANDED, PATTERNS };
+	int kind = USUAL, stock = 0;
+	std::array<uint8_t, 3> shell{222, 204, 168}, marks{140, 92, 58};
+	int pattern = SPECKLED;
+	float size = 0.5f, amount = 0.4f, gloss = 0.4f; // 0-1 each
+	uint32_t seed = 1;
+	std::string picture; // DRAWN: a PNG's file name, laid over the shell
+	float x = 0, y = 0, zoom = 1; // (moved by shares of the egg's width and height)
+	float clear = 0; // how see-through the picture is, 0-1
+};
+
+struct Voice {
+	// "" the kind's own; "norn", "grendel", "ettin" another's; "dialect" the
+	// kind's own with its sounds in another order; "own" the syllables below
+	std::string tongue;
+	uint32_t seed = 1; // (dialect)
+	std::array<std::string, 21> syllables{}; // own: 7 that start a word, 7 that end one, 7 for the middle
+	std::array<float, 7> pitch{1.4f, 1.25f, 1.1f, 1.05f, 1.0f, 0.92f, 0.88f}; // by life stage (CreatureSpeech.cpp: voicePitch)
+	std::array<float, 7> pace{0.8f, 1.0f, 1.1f, 1.15f, 1.0f, 0.85f, 0.7f};
+	float male = 1; // the males' pitch, times this
+	std::map<std::string, std::string> sounds; // "laugh" -> a WAV's file name
+	bool usualPitch() const;
+};
+// the sounds a breed can have of its own: key, name
+const std::vector<std::pair<const char*, const char*>>& soundKinds();
+
+struct Traits {
+	std::string name, author, version = "1.0", email, website, credits, about, care, tags;
+	int sharing = 0; // index into sharingChoices()
+	int flight = 0, flightCopies = 2; // Flight::Style
+	std::map<std::string, float> founders; // a Heredity gene's key -> the chance of each of a founder's two copies
+	std::vector<Gift> gifts;
+	std::array<Draw, NUM_TRAITS> temperament;
+	std::array<Draw, NUM_MIND_GENES> mind;
+	Draw season;
+	std::string rules; // RuleText.h's language, with the word "breed" for this breed
+	Egg egg;
+	Voice voice;
+};
+const std::vector<const char*>& sharingChoices();
+
+// "key=value" lines, only what is not as usual; back again (unknown keys are left out)
+std::string write(const Traits& t);
+bool readLine(const std::string& key, const std::string& value, Traits& t);
+Traits read(const std::string& text);
+
+// ---- installed breeds ---------------------------------------------------------
+std::filesystem::path folder(); // "Breed Traits" in the user data folder
+std::string fileStem(int species, int slot); // "0-aa"
+// Installed under `main` (the user data folder, or the test creatures'):
+// "Breed Traits/0-aa.txt" and "0-aa-egg.png", "Sounds/breed-0-aa-laugh.wav".
+// read: a picture's or sound's bytes, by the name the traits give (empty: it
+// has none; one that is not a PNG or WAV is left out). What was written is
+// added to `files`, relative to main.
+using ReadFile = std::function<std::vector<uint8_t>(const std::string& name)>;
+bool install(const Traits& t, int species, int slot, const std::filesystem::path& main, const ReadFile& read, std::vector<std::string>* files = nullptr);
+// a breed moved to another slot (Breeds.cpp): its files copied under the new
+// names, which are added to `files`
+void moved(int species, int slot, int toSpecies, int toSlot, std::vector<std::string>& files);
+bool isWav(const std::vector<uint8_t>& data);
+bool isPng(const std::vector<uint8_t>& data);
+const Traits* of(int species, int slot); // null if it has none (kept until breed files change)
+const Traits* ofGenome(const genomeFile& g, std::string* key = nullptr); // by its head; key: "0-aa"
+const Traits* of(oldCreature* c);
+std::string keyOf(oldCreature* c); // "0-aa", or "" for a breed with no traits
+
+// ---- in the game --------------------------------------------------------------
+void reset(); // at each world load
+void tick(); // each world tick: the breeds' rules, and the eggs' looks
+// a founder's own share of all this (called as a creature hatches; force: a
+// test creature, whoever its parents)
+void hatching(oldCreature* c, const std::string& genome, bool force = false); // before Experiments::hatched
+void hatched(Agent* a, oldCreature* c, const std::string& moniker);
+
+float pitch(Agent* a, float usual, int stage); // its voice's, for the usual one
+float pace(Agent* a, float usual, int stage);
+bool setVoice(Agent* a); // its breed's tongue, if it has one of its own
+std::shared_ptr<VoiceData> tongueOf(const Voice& v, int genus); // null: the kind's own
+// the voice a creature of this kind and sex speaks with (the kind's own if the
+// breed has none of its own), for hearing it in the Breed Builder
+std::shared_ptr<VoiceData> voiceFor(const Voice& v, int genus, bool female);
+std::string sound(Agent* a, const std::string& asked, int event); // its breed's own in place of `asked`, or ""
+
+// the eight pictures of an egg of this design, from the player's own
+// eggs.s16 (its outlines, shadows, and broken shell), 44 x 68; empty if that
+// can't be read. picture: the one laid over it, as RGBA, or none
+struct Rgba {
+	int w = 0, h = 0;
+	std::vector<uint8_t> px;
+};
+std::vector<Image> eggPictures(const Egg& e, const Rgba* picture = nullptr);
+std::vector<Image> eggPicturesOf(int species, int slot); // (its own picture read)
+// one of them (or any of the game's 565 and 555 pictures) as RGBA, black see-through
+Image withClearBlack(const Image& im);
+// all the syllables the game's voices and ours have, by place in the word
+// (0 start, 1 end, 2 middle)
+const std::vector<std::string>& syllables(int place);
+
+} // namespace BreedTraits

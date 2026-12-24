@@ -17,6 +17,7 @@
  *
  */
 
+#include "BreedTraits.h"
 #include "CreatureAgent.h"
 #include "KindSounds.h"
 
@@ -68,6 +69,7 @@ void CreatureAgent::setCreature(Creature* c) {
 					getAgent()->setVoice("ettin");
 				break;
 		}
+		BreedTraits::setVoice(getAgent()); // (a breed's own tongue)
 	} else {
 		std::string tagname;
 		switch (getAgent()->genus) {

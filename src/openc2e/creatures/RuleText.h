@@ -204,6 +204,11 @@ struct Options {
 	std::function<bool(const std::string&, Who&)> extraWho;
 };
 
+// extraWho for a breed's own rules: "breed" is one of the breed `key`,
+// "others" any creature that is not, each with ":female" and "@STAGE" as
+// for the rest (Who::extra: key, or "!" and key)
+std::function<bool(const std::string&, Who&)> breedWords(const std::string& key);
+
 Parsed parse(const std::string& text, const Options& options = {});
 
 // {self} and {kin} put in a rule set's text

@@ -17,6 +17,7 @@
  *
  */
 
+#include "creatures/BreedTraits.h"
 #include "Profile.h"
 #include "common/hangphase.h"
 #include "common/devenv.h"
@@ -539,6 +540,7 @@ void World::tick() {
 		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
+		BreedTraits::tick(); // (what breeds made in Zeetures have of their own)
 		Flight::tick(); // (creatures new to the world, of a breed set to fly)
 		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)

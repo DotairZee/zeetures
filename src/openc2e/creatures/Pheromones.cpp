@@ -18,6 +18,7 @@
  */
 
 #include "Pheromones.h"
+#include "BreedTraits.h"
 #include "RuleText.h"
 #include "common/devenv.h"
 #include "Disease.h"
@@ -202,6 +203,9 @@ bool matches(const Rule& r, Agent* a, oldCreature* c) {
 				return false;
 			break;
 	}
+	// a breed's rules (BreedTraits.h): "0-aa" of the breed, "!0-aa" any other
+	if (!w.extra.empty() && (w.extra[0] == '!' ? BreedTraits::keyOf(c) == w.extra.substr(1) : BreedTraits::keyOf(c) != w.extra))
+		return false;
 	if (w.creatureGenus && a->genus != w.creatureGenus)
 		return false;
 	if ((w.breed == 1 && !Kinds::isBoney(c)) || (w.breed == 2 && !Kinds::isBulbous(c)) || (w.breed == 3 && !Kinds::isC1(c)))
@@ -495,6 +499,8 @@ bool addRuleSet(const std::string& owner, const std::string& origin, const std::
 	RuleText::Options o;
 	o.ownerWords = !owner.empty();
 	o.scentKnown = [](const std::string& name) { return channelIndex(name) >= 0; };
+	if (owner.empty() && origin.rfind("breed ", 0) == 0)
+		o.extraWho = RuleText::breedWords(origin.substr(6));
 	RuleText::Parsed p = RuleText::parse(RuleText::bind(text, owner, RuleText::kinWord(rs.ownerGenus)), o);
 	std::string said;
 	for (auto& e : p.errors) {

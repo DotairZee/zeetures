@@ -793,6 +793,28 @@ void danceStep(Agent* a, unsigned int step) {
 
 } // namespace
 
+DriveCosts::DriveCosts() {
+	up.fill(1.0f);
+	down.fill(1.0f);
+}
+
+void DriveCosts::add(const std::string& key) {
+	if (key == "giant")
+		up[HUNGER] *= 1.4f;
+	else if (key == "tiny")
+		up[HUNGER] *= 0.6f, up[COLD] *= 1.5f;
+	else if (key == "fast")
+		up[HUNGER] *= 1.5f;
+	else if (key == "glowing")
+		up[HUNGER] *= 1.15f;
+	else if (key == "polyglot")
+		up[SLEEPY] *= 1.3f, up[TIRED] *= 1.3f;
+	else if (key == "waterbreather") // (out of the water)
+		up[THIRST] *= 1.5f;
+	else if (key == "lucky")
+		down[HUNGER] *= 1.5f; // (what it eats goes further)
+}
+
 void strikeArea(float x0, float y0, float x1, float y1) {
 	strikeRect(nullptr, x0, y0, x1, y1);
 }
@@ -824,28 +846,24 @@ void setStrange(bool on) {
 void costs(Agent* a, oldCreature* c, Struck& s, bool stormNear, bool nearMachine) {
 	const unsigned int now = world.tickcount;
 	const bool night = world.timeofday >= 4;
-	std::array<float, 18> up, down;
-	up.fill(1.0f);
-	down.fill(1.0f);
-	if (on(&s, SIZE)) {
-		if (s.size > 1.0f)
-			up[HUNGER] *= 1.4f;
-		else
-			up[HUNGER] *= 0.6f, up[COLD] *= 1.5f;
-	}
+	DriveCosts sum;
+	auto& up = sum.up;
+	auto& down = sum.down;
+	if (on(&s, SIZE))
+		sum.add(s.size > 1.0f ? "giant" : "tiny");
 	if (on(&s, FAST))
-		up[HUNGER] *= 1.5f;
+		sum.add("fast");
 	if (on(&s, GLOW))
-		up[HUNGER] *= 1.15f;
+		sum.add("glowing");
 	if (hasPower(&s, POLYGLOT))
-		up[SLEEPY] *= 1.3f, up[TIRED] *= 1.3f;
+		sum.add("polyglot");
 	if (hasPower(&s, WATER)) {
 		std::shared_ptr<Room> r = world.map->roomAt(a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f);
 		if (!r || r->type != 2)
-			up[THIRST] *= 1.5f;
+			sum.add("waterbreather");
 	}
 	if (hasPower(&s, LUCKY))
-		down[HUNGER] *= 1.5f; // (what it eats goes further)
+		sum.add("lucky");
 	if (on(&s, SKYFEAR) && stormNear)
 		down[HUNGER] *= 0.5f, down[TIRED] *= 0.5f, down[SLEEPY] *= 0.5f;
 	if (on(&s, GLOW) && night && c->isAsleep())

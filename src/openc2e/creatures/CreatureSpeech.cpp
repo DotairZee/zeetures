@@ -38,6 +38,7 @@
 #include "Engine.h"
 #include "PathResolver.h"
 #include "VoiceData.h"
+#include "BreedTraits.h"
 #include "World.h"
 #include "PointerAgent.h"
 #include "historyManager.h"
@@ -1912,8 +1913,9 @@ void answerHand(const std::string& text) {
 			// voices (KindSounds.h: the yelps, 2026-12-19)
 			static const char* const giggles[] = {"gig1", "gig2", "gig3"};
 			const size_t pick = rand_size_t(0, 2);
-			const std::string sound = praise < 0 ? KindSounds::yelp(l.a->genus, (int)pick) : l.a->genus == 2 ? "glaf" : l.a->genus == 3 ? "elaf" : giggles[pick];
-			l.a->playAudio(sound, true, false, voicePitch((int)l.c->getStage()));
+			std::string sound = praise < 0 ? KindSounds::yelp(l.a->genus, (int)pick) : l.a->genus == 2 ? "glaf" : l.a->genus == 3 ? "elaf" : giggles[pick];
+			const std::string own = BreedTraits::sound(l.a, sound, praise < 0 ? 0 : 1); // (a breed's own: recorded as they sound)
+			l.a->playAudio(own.empty() ? sound : own, true, false, own.empty() ? BreedTraits::pitch(l.a, voicePitch((int)l.c->getStage()), (int)l.c->getStage()) : 1.0f);
 			if (watching())
 				fmt::print("* HEARS \"{}\": {} {} {}\n", praise > 0 ? "yes" : "no", (int)l.a->family, (int)l.a->genus, l.a->getUNID());
 		}
@@ -2268,7 +2270,7 @@ void creatureSays(Agent* creature, int stage, const Utterance& said) {
 		}
 	}
 	try {
-		creature->speak(u.spoken.empty() ? u.shown : u.spoken, voicePitch(stage) * Lightning::pitchFactor(creature), voicePace(stage));
+		creature->speak(u.spoken.empty() ? u.shown : u.spoken, BreedTraits::pitch(creature, voicePitch(stage), stage) * Lightning::pitchFactor(creature), BreedTraits::pace(creature, voicePace(stage), stage));
 		// (Tinker's Tongue: an ettin heard speaking the ettin tongue)
 		if (KindSounds::speaksOurTongue(creature) && agentOnCamera(creature))
 			Achievements::note("tinkers_tongue", self && world.history ? world.history->findMoniker(self->getGenome()) : "");

@@ -17,6 +17,7 @@
  *
  */
 
+#include "creatures/BreedTraits.h"
 #include "C1Layer.h"
 #include "HandMovable.h"
 #include "ObjectLocks.h"
@@ -4594,6 +4595,7 @@ bool Engine::initialSetup() {
 		Experiments::reset();
 		Heredity::reset();
 		Flight::reset();
+		BreedTraits::reset();
 		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();

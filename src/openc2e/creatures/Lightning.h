@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <iosfwd>
 #include <memory>
 #include <sstream>
@@ -111,6 +112,15 @@ const EffectInfo* findEffect(const std::string& keyOrName); // (either, any case
 // test: on 2026-12-13 three keys were overwritten by descriptions, and
 // Charged, Sudden word and Polyglot could not be found)
 std::vector<std::string> unknownKeys();
+
+// how much faster (or slower) a change makes a creature's drives rise and
+// fall, by drive chemical (3 hunger ...), 1 as usual: the lasting costs of
+// lightning's changes, which the Breed Builder shows for a breed's gifts
+struct DriveCosts {
+	std::array<float, 18> up, down;
+	DriveCosts();
+	void add(const std::string& key); // an effect's key
+};
 
 // How long a chosen effect lasts, in world ticks (ten a second), or one of
 // these. A lifetime ends when it dies; forever is kept if it rises from the

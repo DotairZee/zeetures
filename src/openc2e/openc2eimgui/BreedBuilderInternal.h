@@ -6,14 +6,19 @@
 
 #include "common/Image.h"
 #include "common/backend/BackendTexture.h"
+#include "creatures/BreedTraits.h"
 
 #include <array>
 #include <cstdint>
 #include <filesystem>
 #include <imgui.h>
 #include <map>
+#include <memory>
+#include <set>
 #include <string>
 #include <vector>
+
+class genomeFile;
 
 namespace Openc2eImgui::Builder {
 
@@ -89,13 +94,41 @@ struct Part {
 		return it != ages.end() && !it->second.empty();
 	}
 };
+// a colour painted into the pictures (Colour tab), for a part
+struct Paint {
+	std::array<uint8_t, 3> rgb{128, 128, 128};
+	int percent = 0; // 0 none
+	bool operator==(const Paint&) const = default;
+};
+enum Who { BOTH, MALES, FEMALES }; // (which sex a colour is for)
+// the tint in the pigment genes (Colour tab): red, green, blue, turn, swap
+struct TintGenes {
+	bool on = false; // else as the genome has them (a sex: as both)
+	std::array<int, 5> v{134, 78, 166, 96, 80};
+	bool operator==(const TintGenes&) const = default;
+};
 struct Project {
 	std::string name;
 	int species = 0;
 	int slot = -1; // given when first installed
 	int refSlot = -1;
 	Part parts[14];
-	int flight = 0; // Flight::Style: 0 none, 1 wingless, 2 wings on the body, 3 wings for arms
+	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
+	bool paintEyes = false; // (else a painted head keeps its eyes)
+	// the genome: one to start from ("" the species' ordinary one, else a
+	// file in the project's folder), the changes the sliders make to it
+	// ("hunger" -100 to 100, 0 as it came), then those made gene by gene
+	// (BreedBuilderGenome.cpp)
+	std::string genomeFile, genomeLabel;
+	std::map<std::string, int> dials;
+	std::map<std::pair<int, int>, int> geneBytes; // {gene, byte from its type} -> value
+	std::set<int> cutGenes;
+	std::vector<std::vector<uint8_t>> addedGenes; // (from "type" on)
+	std::array<TintGenes, 3> tint; // [Who]
+	bool milkOnly = false; // its babies live on milk alone, as Kai norns' do
+	// what the breed has beside its pictures and genome (BreedTraits.h)
+	BreedTraits::Traits traits;
+	std::string tried; // when it was last tested in the game
 	std::string installed; // when it was last installed
 };
 
@@ -154,6 +187,8 @@ std::filesystem::path ProjectsRoot();
 std::string ReadText(const std::filesystem::path& p);
 void Change(); // before every change (keeps the state for Undo)
 void Changed(); // after it (saved; pictures made again)
+void ChangedText(bool save = true); // after one that leaves the pictures alone (save: not while a slider still moves)
+extern int s_textGen; // raised on every change of either kind
 const Pic& ViewPic(const View& v);
 bool ViewReady(int pi, const View* v);
 float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr);
@@ -169,7 +204,7 @@ Pic PaintParts(const std::vector<Placed>& parts, int* ox = nullptr, int* oy = nu
 Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
 extern const std::string WALK[4];
 extern bool s_whole;
-extern std::string s_goTab;
+extern std::string s_goTab, s_goPage;
 extern bool s_previewFemale;
 bool Choice(const char* label, bool chosen); // a button lit while it is the one chosen
 void Heading(const char* text);
@@ -192,5 +227,73 @@ void NudgeJoint(const Gap& g);
 std::string SpeciesWord(int s);
 std::vector<std::string> MissingParts();
 std::string MissingText(const std::vector<std::string>& missing);
+
+
+// ---- the genome (BreedBuilderGenome.cpp) ----
+using Bytes = std::vector<uint8_t>;
+Bytes ReadBytes(const std::filesystem::path& p);
+std::shared_ptr<genomeFile> ReadGenome(const Bytes& bytes); // null if it can't be read
+int GenusOf(const Bytes& bytes);
+struct GenomeChoice {
+	std::string label;
+	Bytes bytes;
+};
+std::vector<GenomeChoice> GenomesToStartFrom(); // for the project's species
+struct RawGene {
+	Bytes b; // from its type on
+	int from = -1; // its place in the genome it started from, or -1
+	int added = -1; // its place in addedGenes, or -1
+	std::string why; // the slider that last changed it
+	bool byHand = false, cut = false;
+};
+// the breed's genome as it is now: its genes (those cut too), and the whole
+// file, wearing the parts of `species` and `slot` if given
+const std::vector<RawGene>& ProjectGenes();
+const Bytes& BaseGenome();
+Bytes ProjectGenome(int species = -1, int slot = -1);
+std::shared_ptr<genomeFile> ProjectGenomeRead(); // (kept until a change)
+void PrintDials(); // (developer aid)
+std::string GenomeFileName(int slot); // "sapphire norns aa.gen"
+void GenomeTab();
+void SetGenome(const std::string& label, const Bytes& bytes); // to start from (empty: the ordinary one)
+bool HasGenomeChanges();
+std::vector<std::string> ChangesInWords();
+std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green, blue, turn, swap
+std::shared_ptr<genomeFile> BaseGenomeRead(); // the one it started from
+// a slider with a knob, a mark (what is usual), and a green band (how widely
+// the breed's creatures vary), whose ends can be dragged
+bool Dial(const char* id, float width, float& v, float lo, float hi, float mark, float* spread = nullptr);
+
+// ---- colour (BreedBuilderColour.cpp) ----
+const Paint* PaintFor(int part, bool female); // null: none
+void PaintPictures(int part, bool female, std::vector<Pic>& frames);
+void ColourTab();
+
+// ---- rules, egg, voice (BreedBuilderRules.cpp, BreedBuilderEgg.cpp) ----
+void RulesTab();
+std::vector<std::string> RuleProblems(); // the wrong lines of the breed's own rules
+void EggTab();
+void VoiceTab();
+
+// ---- what they are called, and the package (BreedBuilderExport.cpp) ----
+void DescriptionTab();
+void ExportWindow();
+void OpenExport();
+void ChecklistWindow();
+void OpenChecklist();
+std::pair<int, int> ChecklistCount(); // done, of
+bool ExportZip(const std::filesystem::path& to, std::string& msg);
+Bytes ProjectFile(const std::string& name); // a picture or sound of the breed's own, from its project
+void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "");
+bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, when one was picked for id
+
+// ---- (BreedBuilder.cpp) ----
+bool ReadyForGame(std::string& msg);
+bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems);
+bool TestInGame(std::string& msg);
+bool Install(std::string& msg);
+int DrawnCount(int pi, int age);
+int DrawnOf(int pi);
+std::string CleanName(const std::string& name); // for files
 
 } // namespace Openc2eImgui::Builder

@@ -722,6 +722,20 @@ PartLook lookForMoniker(const std::string& mon, char part) {
 	return look;
 }
 
+PartLook lookForCopies(const std::map<std::string, int>& copies, const std::string& seed, char part) {
+	const std::string who = "~" + seed; // (no moniker is written so; taken out again at once)
+	Genotype g;
+	for (auto& l : loci()) {
+		auto it = copies.find(l.key);
+		const int n = it == copies.end() ? 0 : it->second;
+		g[l.key] = Pair{(uint8_t)(n > 0), (uint8_t)(n > 1)};
+	}
+	s_genes[who] = g;
+	PartLook look = lookForMoniker(who, part);
+	s_genes.erase(who);
+	return look;
+}
+
 } // namespace Morphs
 
 } // namespace Heredity

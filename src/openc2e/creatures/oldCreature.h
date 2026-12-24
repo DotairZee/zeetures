@@ -730,6 +730,10 @@ class c2Creature : public oldCreature {
 	unsigned int getGait();
 };
 
+// how many biochemistry steps a C2 chemical takes to fall from one level to
+// another at a half-life setting (it fades as in tickBiochemistry; -1: never)
+int stepsToFade(int from, int to, unsigned char halflife);
+
 #endif
 
 /* vim: set noet: */

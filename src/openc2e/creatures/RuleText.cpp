@@ -522,6 +522,19 @@ int driveIndex(const std::string& name) {
 	return -1;
 }
 
+std::function<bool(const std::string&, Who&)> breedWords(const std::string& key) {
+	return [key](const std::string& tok, Who& w) {
+		const std::string word = tok.substr(0, tok.find_first_of(":@"));
+		if (word != "breed" && word != "others")
+			return false;
+		std::string why;
+		if (!parseWho("any" + tok.substr(word.size()), w, Options(), why))
+			return false;
+		w.extra = (word == "others" ? "!" : "") + key;
+		return true;
+	};
+}
+
 Parsed parse(const std::string& textIn, const Options& o) {
 	Parsed out;
 	std::istringstream in(textIn);

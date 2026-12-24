@@ -1,4 +1,6 @@
 #include "Hatchery.h"
+#include "creatures/BreedSlots.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/Achievements.h"
 #include "common/devenv.h"
 
@@ -426,6 +428,8 @@ static void LoadC2Eggs() {
 		egg.breed = b->name.empty() ? BreedLabel(*b) : b->name;
 		egg.label = BreedLabel(*b);
 		egg.frame = StableEggFrame(egg.label);
+		if (const BreedTraits::Traits* t = BreedTraits::of(b->species, b->slot); t && t->egg.kind == BreedTraits::Egg::STOCK)
+			egg.frame = t->egg.stock;
 		egg.group = std::clamp(b->group(), 0, 3);
 		egg.species = b->species;
 		egg.slot = b->slot;
@@ -817,6 +821,20 @@ static void DrawChevron(ImDrawList* dl, ImVec2 c, bool right, ImU32 col) {
 }
 
 static Texture* EggTexture(const C2EggInfo& egg) {
+	// a breed's own egg (BreedTraits.h), full grown
+	if (const BreedTraits::Traits* t = egg.species >= 0 ? BreedTraits::of(egg.species, egg.slot) : nullptr; t && t->egg.kind == BreedTraits::Egg::DRAWN) {
+		static std::map<std::pair<int, int>, Texture> own;
+		static unsigned seen = 0;
+		if (breedFilesChangedSince(seen))
+			own.clear();
+		auto it = own.find({egg.species, egg.slot});
+		if (it == own.end()) {
+			auto pictures = BreedTraits::eggPicturesOf(egg.species, egg.slot);
+			it = own.emplace(std::make_pair(egg.species, egg.slot), pictures.size() == 8 ? get_backend()->createTextureFromImage(BreedTraits::withClearBlack(pictures[3])) : Texture()).first;
+		}
+		if (it->second)
+			return &it->second;
+	}
 	if (s_omelette.empty())
 		return nullptr;
 	return &s_omelette[std::clamp(egg.frame, 0, std::min(16, (int)s_omelette.size() - 1))];
@@ -1170,6 +1188,8 @@ static void DrawCard(float CW, float NH) {
 	CardRow("Genome", genome, CW);
 	if (b) {
 		const char* credit = b->imported ? PackCredit(b->source) : nullptr;
+		if (const BreedTraits::Traits* t = BreedTraits::of(b->species, b->slot); t && !t->author.empty())
+			credit = t->author.c_str();
 		std::string by = credit ? credit : b->imported ? (b->source.empty() ? "imported" : b->source) : "Creature Labs";
 		// no credit for the engine's own scaling of a breed's pictures to
 		// other life stages: no new pictures are made (owner, 2026-11-13)

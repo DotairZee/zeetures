@@ -1,0 +1,535 @@
+// The Breed Builder's Colour tab: colour in three places.
+//   Paint         in the pictures themselves (every one of the breed has it)
+//   Tint          in the pigment genes, so it is inherited and crossed; a
+//                 sex can have its own, as imported genomes' do
+//   Colour morphs how often the breed's founders carry the ten colour genes
+//                 (Heredity.h), and the genes that set their tone and print
+
+#include "BreedBuilder.h"
+#include "BreedBuilderInternal.h"
+#include "ImGuiUtils.h"
+#include "creatures/Heredity.h"
+#include "creatures/Pigment.h"
+#include "fileformats/ImageUtils.h"
+#include "fileformats/genomeFile.h"
+
+#include <algorithm>
+#include <cmath>
+#include <fmt/format.h>
+#include <random>
+
+namespace Openc2eImgui::Builder {
+
+namespace {
+
+struct Area {
+	const char* name;
+	std::vector<int> parts;
+};
+const std::vector<Area>& Areas() { // (parts by PARTS)
+	static const std::vector<Area> a = {{"Head", {1}}, {"Body", {0}}, {"Arms", {4, 5}}, {"Hands", {9, 10}}, {"Legs", {2, 3, 7, 8}}, {"Feet", {11, 12}}, {"Tail", {6}}, {"Tail tip", {13}}};
+	return a;
+}
+
+int s_paintWho = BOTH, s_tintWho = BOTH;
+bool s_eachPart = false;
+const char* const WHO[3] = {"Both", "Males", "Females"};
+
+void WhoRow(const char* id, int& who) {
+	ImGui::PushID(id);
+	for (int w = 0; w < 3; w++) {
+		if (Choice(WHO[w], who == w))
+			who = w;
+		ImGui::SameLine(0, 4);
+	}
+	ImGui::PopID();
+	ImGui::NewLine();
+}
+
+bool Drawn(int part) {
+	return s_proj.parts[part].drawn();
+}
+
+} // namespace
+
+const Paint* PaintFor(int part, bool female) {
+	for (int w : {female ? FEMALES : MALES, BOTH})
+		if (auto it = s_proj.paint[w].find(part); it != s_proj.paint[w].end())
+			return it->second.percent > 0 ? &it->second : nullptr;
+	return nullptr;
+}
+
+void PaintPictures(int part, bool female, std::vector<Pic>& frames) {
+	const Paint* p = PaintFor(part, female);
+	if (!p || !Drawn(part))
+		return;
+	// each pixel the colour at its own lightness, against the part's, so its
+	// shading and its blacks stay (ImageUtils::Monochrome, as the
+	// monochrome morph's coat)
+	double sum = 0, n = 0;
+	size_t opaque = 0, eyeish = 0;
+	for (auto& f : frames) {
+		ImageUtils::AddMidLuminance(ToImage(f), sum, n);
+		for (size_t i = 0; i + 3 < f.px.size(); i += 4)
+			if (f.px[i + 3]) {
+				opaque++;
+				eyeish += f.px[i + 2] - std::max(f.px[i], f.px[i + 1]) > 25 || f.px[i + 1] - std::max(f.px[i], f.px[i + 2]) > 30;
+			}
+	}
+	// (eyes are told by their blue or green, which a blue or green face has all over)
+	const bool keepEyes = part == 1 && !s_proj.paintEyes && eyeish * 8 < opaque;
+	const float mean = n > 0 ? (float)(sum / n) : 128.0f, share = p->percent / 100.0f;
+	for (auto& f : frames) {
+		if (f.empty())
+			continue;
+		const Pic painted = FromImage(ImageUtils::Monochrome(ToImage(f), p->rgb[0], p->rgb[1], p->rgb[2], 1, 0, false, keepEyes, mean));
+		if (painted.px.size() != f.px.size())
+			continue;
+		for (size_t i = 0; i < f.px.size(); i++)
+			if (i % 4 != 3)
+				f.px[i] = (uint8_t)std::lround(f.px[i] + (painted.px[i] - f.px[i]) * share);
+	}
+}
+
+namespace {
+
+// ---- the pictures of the breed in its colours ----
+
+// one of them as the game would draw them: their tint, then these copies of
+// the colour genes
+Pic Coloured(int age, bool female, const std::map<std::string, int>& copies, const std::string& seed) {
+	std::vector<Placed> parts = PlaceParts(age, female, WALK[0]);
+	std::vector<Pic> made(parts.size());
+	const Pigment::Tint tint = ProjectGenomeRead() ? Pigment::tintOf(*ProjectGenomeRead(), female) : Pigment::Tint();
+	for (size_t i = 0; i < parts.size(); i++) {
+		if (!parts[i].pic || parts[i].pic->empty())
+			continue;
+		::Image im = ToImage(*parts[i].pic);
+		if (!tint.none())
+			im = ImageUtils::Pigment(im, tint.r, tint.g, tint.b, tint.turn, tint.swap);
+		const char letter = PARTS[parts[i].part].letter;
+		const auto look = Heredity::Morphs::lookForCopies(copies, seed, letter);
+		if (const auto& m = look.mono; m.on)
+			im = ImageUtils::Monochrome(im, m.r, m.g, m.b, m.value, m.belly, m.keepSkin, m.keepEyes, 0);
+		for (auto& st : look.steps)
+			im = st.tinge ? ImageUtils::Tinge(im, st.r, st.g, st.bl, st.a) : ImageUtils::Mute(im, st.a, st.b);
+		if (look.rosettes > 0)
+			im = ImageUtils::Rosettes(im, look.rosettes, look.seed + (uint32_t)letter);
+		made[i] = FromImage(im);
+		parts[i].pic = &made[i];
+	}
+	return PaintParts(parts);
+}
+
+float FounderShare(const Heredity::Locus& l) {
+	auto it = s_proj.traits.founders.find(l.key);
+	return it == s_proj.traits.founders.end() ? l.founder : it->second;
+}
+float ShowsShare(const Heredity::Locus& l, float p) {
+	return l.dominance == Heredity::RECESSIVE ? p * p : 1 - (1 - p) * (1 - p);
+}
+std::string InHundred(float share) {
+	const float n = share * 100;
+	return n < 0.05f ? "none" : n < 0.95f ? "under 1" : fmt::format("{:.0f}", n);
+}
+
+void SetFounder(const char* key, float usual, float v, bool save) {
+	if (std::fabs(v - usual) < 0.0005f)
+		s_proj.traits.founders.erase(key);
+	else
+		s_proj.traits.founders[key] = v;
+	ChangedText(save);
+}
+
+// ---- Paint ----
+
+void PaintRow(const char* name, const std::vector<int>& parts) {
+	ImGui::PushID(name);
+	auto& mine = s_proj.paint[s_paintWho];
+	auto own = mine.find(parts[0]);
+	const bool has = own != mine.end();
+	const Paint* shown = has ? &own->second : s_paintWho != BOTH ? PaintFor(parts[0], s_paintWho == FEMALES) : nullptr;
+	Paint now = shown ? *shown : Paint();
+	bool drawn = false;
+	for (int p : parts)
+		drawn |= Drawn(p);
+	ImGui::BeginDisabled(!drawn);
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(name);
+	ImGui::SameLine(s_eachPart ? 124 : 78);
+	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
+	auto put = [&](bool save) {
+		for (int p : parts)
+			mine[p] = now;
+		if (save)
+			Changed();
+		else
+			s_gen++, ChangedText(false);
+	};
+	static bool open = false;
+	if (ImGui::ColorEdit3("##c", c, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel)) {
+		if (!open)
+			Change(), open = true;
+		for (int k = 0; k < 3; k++)
+			now.rgb[k] = (uint8_t)std::lround(c[k] * 255);
+		if (!now.percent)
+			now.percent = 80;
+		put(false);
+	}
+	if (open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+		open = false, Changed();
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(118);
+	ImGui::SliderInt("##p", &now.percent, 0, 100, now.percent ? "%d%%" : "none");
+	if (ImGui::IsItemActivated())
+		Change();
+	if (ImGui::IsItemEdited())
+		put(false);
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		put(true);
+	if (has && s_paintWho != BOTH) {
+		ImGui::SameLine();
+		if (ImGui::SmallButton("as both")) {
+			Change();
+			for (int p : parts)
+				mine.erase(p);
+			Changed();
+		}
+	}
+	ImGui::EndDisabled();
+	if (!drawn && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("Draw this part first (Sprites tab).");
+	ImGui::PopID();
+}
+
+struct Colourway {
+	const char* name;
+	std::array<std::array<uint8_t, 3>, 8> rgb; // by Areas()
+	int percent;
+};
+const std::vector<Colourway>& Colourways() {
+	static const std::vector<Colourway> c = {
+		{"Emerald", {{{70, 150, 96}, {58, 140, 86}, {58, 140, 86}, {222, 196, 140}, {52, 128, 80}, {222, 196, 140}, {52, 128, 80}, {210, 176, 90}}}, 80},
+		{"Sapphire", {{{92, 126, 196}, {78, 112, 186}, {78, 112, 186}, {214, 210, 226}, {66, 98, 170}, {214, 210, 226}, {66, 98, 170}, {196, 206, 236}}}, 80},
+		{"Ember", {{{206, 112, 64}, {190, 92, 52}, {190, 92, 52}, {70, 48, 44}, {166, 76, 46}, {70, 48, 44}, {166, 76, 46}, {240, 184, 84}}}, 80},
+		{"Snow", {{{222, 224, 230}, {230, 232, 236}, {230, 232, 236}, {170, 176, 190}, {216, 220, 228}, {170, 176, 190}, {216, 220, 228}, {150, 158, 176}}}, 85},
+		{"Night", {{{74, 70, 96}, {60, 58, 84}, {60, 58, 84}, {42, 40, 58}, {54, 52, 76}, {42, 40, 58}, {54, 52, 76}, {150, 120, 190}}}, 85},
+		{"Fawn", {{{200, 164, 120}, {188, 148, 102}, {188, 148, 102}, {110, 78, 56}, {176, 136, 92}, {110, 78, 56}, {176, 136, 92}, {240, 228, 206}}}, 75},
+	};
+	return c;
+}
+
+void PaintPanel() {
+	Heading("1  Paint: in the pictures");
+	Hint("Every one of the breed has this. It colours your drawings and keeps their shading.");
+	WhoRow("paintwho", s_paintWho);
+	if (s_eachPart)
+		for (int i : LIST)
+			PaintRow(PARTS[i].name, {i});
+	else
+		for (auto& a : Areas())
+			PaintRow(a.name, a.parts);
+	if (ImGui::Checkbox("Each of the 14 parts", &s_eachPart) && !s_eachPart)
+		s_eachPart = false;
+	ImGui::SameLine();
+	bool eyes = s_proj.paintEyes;
+	if (ImGui::Checkbox("Eyes too", &eyes)) {
+		Change();
+		s_proj.paintEyes = eyes;
+		Changed();
+	}
+	if (ImGui::Button("Colourways v"))
+		ImGui::OpenPopup("colourways");
+	ImGui::SameLine();
+	ImGui::BeginDisabled(s_proj.paint[s_paintWho].empty());
+	if (ImGui::Button("No paint")) {
+		Change();
+		s_proj.paint[s_paintWho].clear();
+		Changed();
+	}
+	ImGui::EndDisabled();
+	if (ImGui::BeginPopup("colourways")) {
+		for (auto& c : Colourways()) {
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			const ImVec2 p = ImGui::GetCursorScreenPos();
+			const bool picked = ImGui::Selectable(fmt::format("##{}", c.name).c_str(), false, 0, ImVec2(230, 20));
+			for (int i = 0; i < 8; i++)
+				dl->AddRectFilled(ImVec2(p.x + i * 16, p.y + 2), ImVec2(p.x + i * 16 + 14, p.y + 18), IM_COL32(c.rgb[i][0], c.rgb[i][1], c.rgb[i][2], 255));
+			dl->AddText(ImVec2(p.x + 138, p.y + 2), ImGui::GetColorU32(ImGuiCol_Text), c.name);
+			if (picked) {
+				Change();
+				for (size_t i = 0; i < Areas().size(); i++)
+					for (int part : Areas()[i].parts)
+						s_proj.paint[s_paintWho][part] = Paint{c.rgb[i], c.percent};
+				Changed();
+			}
+		}
+		ImGui::EndPopup();
+	}
+}
+
+// ---- Tint ----
+
+void TintPanel() {
+	Heading("2  Tint: in the pigment genes");
+	Hint("Inherited, and mixed with the other parent's. The blue mark is how they came.");
+	WhoRow("tintwho", s_tintWho);
+	auto base = BaseGenomeRead();
+	if (!base) {
+		Hint("No genome to tint (Genome tab).");
+		return;
+	}
+	const bool female = s_tintWho != MALES;
+	const auto marks = TintAmounts(*base, female);
+	TintGenes& t = s_proj.tint[s_tintWho];
+	std::array<int, 5> now = t.on ? t.v : s_tintWho != BOTH && s_proj.tint[BOTH].on && ProjectGenomeRead() ? TintAmounts(*ProjectGenomeRead(), female) : marks;
+	static const char* names[5] = {"Red", "Green", "Blue", "Hue turn", "Red-blue swap"};
+	static const char* about[5] = {"More red, or less.", "More green, or less.", "More blue, or less.", "How far the colours turn into one another: red to green, green to blue, blue to red.", "How far red and blue change places."};
+	for (int i = 0; i < 5; i++) {
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(names[i]);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", about[i]);
+		ImGui::SameLine(100);
+		float v = (float)now[i];
+		if (Dial(names[i], 150, v, 0, 255, (float)marks[i])) {
+			now[i] = (int)std::lround(v);
+			t.v = now;
+			t.on = t.v != marks || s_tintWho != BOTH;
+			ChangedText(!ImGui::IsMouseDown(ImGuiMouseButton_Left));
+		}
+		ImGui::SameLine();
+		ImGui::AlignTextToFramePadding();
+		ImGui::Text("%d", now[i]);
+	}
+	for (bool f : {true, false})
+		if (auto g = ProjectGenomeRead()) {
+			const std::string w = Pigment::words(Pigment::tintOf(*g, f));
+			ImGui::TextDisabled("%s look: %s", f ? "Females" : "Males", w.empty() ? "as drawn" : w.c_str());
+		}
+	if (t.on) {
+		if (ImGui::SmallButton(s_tintWho == BOTH ? "As they came" : "As both")) {
+			Change();
+			t = TintGenes();
+			ChangedText();
+		}
+	}
+	if (!s_proj.tint[BOTH].on && !s_proj.tint[MALES].on && !s_proj.tint[FEMALES].on) {
+		const auto m = TintAmounts(*base, false), f = TintAmounts(*base, true);
+		if (m[0] != f[0] || m[1] != f[1] || m[2] != f[2])
+			Hint("Their genome came with a tint of its own for each sex: choose Males or Females to see it.");
+	}
+}
+
+// ---- Morphs ----
+
+void MorphPanel(float height) {
+	Heading("3  Colour morphs: who carries them");
+	Hint("Ten colour genes every creature can carry, two copies each. Set how common each is among the breed's founders; most need two copies to show. The blue mark is the game's own chance for newcomers.");
+	ImGui::BeginChild("morphs", ImVec2(0, height));
+	if (ImGui::BeginTable("m", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
+		const float w = ImGui::GetContentRegionAvail().x;
+		ImGui::TableSetupColumn("Gene", ImGuiTableColumnFlags_WidthFixed, 96);
+		ImGui::TableSetupColumn("Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(120.f, w - 96 - 128 - 40));
+		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, 56);
+		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, 56);
+		ImGui::TableHeadersRow();
+		for (auto& l : Heredity::loci()) {
+			if (std::string(l.group) != "colour")
+				continue;
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted(l.name);
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s%s", l.description, l.dominance == Heredity::RECESSIVE ? "\nNeeds two copies to show." : "\nShows with one copy.");
+			ImGui::TableNextColumn();
+			// (the square root, so that the rare end has room)
+			float p = std::sqrt(FounderShare(l));
+			const float usual = std::sqrt(l.founder);
+			if (Dial(l.key, ImGui::GetContentRegionAvail().x, p, 0, 1, usual))
+				SetFounder(l.key, l.founder, std::fabs(p - usual) < 1e-4f ? l.founder : p * p, !ImGui::IsMouseDown(ImGuiMouseButton_Left));
+			const float share = FounderShare(l), shows = ShowsShare(l, share), any = 1 - (1 - share) * (1 - share);
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			if (shows > 0.005f)
+				ImGui::TextColored(ImColor(GREEN), "%s", InHundred(shows).c_str());
+			else
+				ImGui::TextDisabled("%s", InHundred(shows).c_str());
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextDisabled("%s", l.dominance == Heredity::RECESSIVE ? InHundred(any - shows).c_str() : "-");
+		}
+		ImGui::EndTable();
+	}
+	ImGui::Spacing();
+	Heading("Their details");
+	auto pick = [&](const char* label, const char* about, const std::vector<std::pair<const char*, std::map<std::string, float>>>& ways) {
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextUnformatted(label);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", about);
+		ImGui::SameLine(100);
+		int now = -1;
+		for (size_t i = 0; i < ways.size(); i++) {
+			bool is = true;
+			for (auto& [k, v] : ways.back().second) {
+				auto it = s_proj.traits.founders.find(k);
+				auto want = ways[i].second.find(k);
+				is &= want == ways[i].second.end() ? it == s_proj.traits.founders.end() : it != s_proj.traits.founders.end() && std::fabs(it->second - want->second) < 0.01f;
+			}
+			if (is)
+				now = (int)i;
+		}
+		ImGui::SetNextItemWidth(-1);
+		if (ImGui::BeginCombo(fmt::format("##{}", label).c_str(), now < 0 ? "their own" : ways[now].first)) {
+			for (size_t i = 0; i < ways.size(); i++)
+				if (ImGui::Selectable(ways[i].first, (int)i == now)) {
+					Change();
+					for (auto& [k, v] : ways.back().second)
+						s_proj.traits.founders.erase(k);
+					for (auto& [k, v] : ways[i].second)
+						s_proj.traits.founders[k] = v;
+					ChangedText();
+				}
+			ImGui::EndCombo();
+		}
+	};
+	std::vector<std::pair<const char*, std::map<std::string, float>>> tones{{"any, as in the game", {}}};
+	static const char* toneNames[8] = {"all black", "all chocolate", "all slate", "all ash", "all rust", "all fawn", "all cream", "all sandy"};
+	for (int i = 0; i < 8; i++)
+		tones.push_back({toneNames[i], {{"tonebrown", (float)(i & 1)}, {"tonedilute", (float)((i >> 1) & 1)}, {"tonered", (float)((i >> 2) & 1)}}});
+	pick("Tone genes", "The colour of a monochrome coat. Unseen without one.", tones);
+	pick("Print depth", "How bold a speckled creature's print is. Unseen without it.", {{"any, as in the game", {}}, {"faint", {{"printdepth", 0.f}}}, {"in between", {{"printdepth", 0.5f}}}, {"bold", {{"printdepth", 1.f}}}});
+	ImGui::EndChild();
+}
+
+// ---- what comes of it ----
+
+struct Egg {
+	bool female = false;
+	std::map<std::string, int> copies;
+	std::string shows; // "" as drawn
+};
+Egg Hatch(std::mt19937& rng) {
+	std::uniform_real_distribution<float> u(0, 1);
+	Egg e;
+	e.female = u(rng) < 0.5f;
+	for (auto& l : Heredity::loci()) {
+		const float p = FounderShare(l);
+		const int n = (u(rng) < p) + (u(rng) < p);
+		e.copies[l.key] = n;
+		if (std::string(l.group) == "colour" && (l.dominance == Heredity::RECESSIVE ? n == 2 : n > 0) && (e.shows.empty() || std::string(l.key) == "albino"))
+			e.shows = l.name;
+	}
+	return e;
+}
+
+void PreviewPanel() {
+	static int age = 4;
+	static std::string shown; // a morph to look at ("" none)
+	Heading("What they look like");
+	ImGui::SameLine(0, 20);
+	ImGui::SetNextItemWidth(100);
+	ImGui::Combo("##age", &age, AGES, 7);
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(150);
+	const Heredity::Locus* look = Heredity::findLocus(shown);
+	if (ImGui::BeginCombo("##morph", look ? look->name : "no colour morph")) {
+		if (ImGui::Selectable("no colour morph", !look))
+			shown.clear();
+		for (auto& l : Heredity::loci())
+			if (std::string(l.group) == "colour" && std::string(l.key) != "starfreckle" && ImGui::Selectable(l.name, shown == l.key))
+				shown = l.key;
+		ImGui::EndCombo();
+	}
+	std::map<std::string, int> copies;
+	if (!shown.empty()) {
+		copies[shown] = 2;
+		for (const char* k : {"tonebrown", "tonedilute", "tonered", "printdepth"})
+			copies[k] = (int)std::lround(2 * FounderShare(*Heredity::findLocus(k)));
+	}
+	// (made again when anything that colours them has changed)
+	static int gen = 0;
+	static std::string madeFor;
+	static Pic pair[2], litter[6];
+	static std::vector<Egg> hundred;
+	static uint32_t clutch = 1;
+	const std::string want = fmt::format("{}|{}|{}|{}|{}|{}", s_dir.string(), s_gen, s_textGen, age, shown, clutch);
+	if (want != madeFor && !(ImGui::IsMouseDown(ImGuiMouseButton_Left) && gen && ImGui::GetFrameCount() % 8)) {
+		madeFor = want, gen++;
+		for (int f = 0; f < 2; f++)
+			pair[f] = Coloured(age, f == 0, copies, "pair");
+		std::mt19937 rng(clutch);
+		hundred.clear();
+		for (int i = 0; i < 100; i++)
+			hundred.push_back(Hatch(rng));
+		for (int i = 0; i < 6; i++)
+			litter[i] = Coloured(age, hundred[i].female, hundred[i].copies, fmt::format("sib{}{}", clutch, i));
+	}
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const float w = ImGui::GetContentRegionAvail().x, half = (w - 8) / 2;
+	const float tall = std::clamp(ImGui::GetContentRegionAvail().y - 270, 130.f, 520.f);
+	ImVec2 p = ImGui::GetCursorScreenPos(), corner;
+	for (int f = 0; f < 2; f++) {
+		const ImVec2 a = p + ImVec2(f * (half + 8), 0), b = a + ImVec2(half, tall);
+		Checker(dl, a, b);
+		FitPic(dl, TexOf(fmt::format("colour/pair{}", f), pair[f], gen), a + ImVec2(6, 6), b - ImVec2(6, 6), 6, corner);
+		dl->AddText(a + ImVec2(6, 4), GOLD, f == 0 ? "Female" : "Male");
+	}
+	ImGui::Dummy(ImVec2(w, tall));
+	ImGui::Spacing();
+	Heading("Six of them, as they might hatch");
+	ImGui::SameLine();
+	if (ImGui::SmallButton("Another six"))
+		clutch++;
+	p = ImGui::GetCursorScreenPos();
+	const float each = (w - 5 * 6) / 6;
+	for (int i = 0; i < 6 && i < (int)hundred.size(); i++) {
+		const ImVec2 a = p + ImVec2(i * (each + 6), 0), b = a + ImVec2(each, 104);
+		Checker(dl, a, b);
+		FitPic(dl, TexOf(fmt::format("colour/sib{}", i), litter[i], gen), a + ImVec2(3, 3), b - ImVec2(3, 3), 2, corner);
+		const std::string word = hundred[i].shows.empty() ? "as drawn" : hundred[i].shows;
+		dl->PushClipRect(a, b + ImVec2(0, 20), true);
+		dl->AddText(ImVec2(a.x + std::max(0.f, (each - ImGui::CalcTextSize(word.c_str()).x) / 2), b.y + 2), hundred[i].shows.empty() ? IM_COL32(150, 150, 156, 255) : GOLD, word.c_str());
+		dl->PopClipRect();
+	}
+	ImGui::Dummy(ImVec2(w, 124));
+	Heading("Among a hundred of their eggs");
+	std::string list;
+	float plain = 1;
+	for (auto& l : Heredity::loci())
+		if (std::string(l.group) == "colour") {
+			const float s = ShowsShare(l, FounderShare(l));
+			plain *= 1 - s;
+			if (s >= 0.005f)
+				list += fmt::format("{}{} {}", list.empty() ? "" : ", ", InHundred(s), l.name);
+		}
+	ImGui::PushTextWrapPos(0);
+	ImGui::Text("%s as drawn%s%s.", InHundred(plain) == "none" ? "None" : ("About " + InHundred(plain)).c_str(), list.empty() ? "" : "; ", list.c_str());
+	ImGui::TextDisabled("Starfreckle's lights show only in the game, after dark.");
+	ImGui::PopTextWrapPos();
+}
+
+} // namespace
+
+void ColourTab() {
+	ImGui::Spacing();
+	const float w = ImGui::GetContentRegionAvail().x;
+	ImGui::BeginChild("colour-left", ImVec2(310, 0), ImGuiChildFlags_Borders);
+	PaintPanel();
+	ImGui::Spacing();
+	ImGui::Separator();
+	TintPanel();
+	ImGui::EndChild();
+	ImGui::SameLine();
+	ImGui::BeginChild("colour-middle", ImVec2(std::max(380.f, (w - 310) * 0.46f), 0), ImGuiChildFlags_Borders);
+	MorphPanel(0);
+	ImGui::EndChild();
+	ImGui::SameLine();
+	ImGui::BeginChild("colour-right", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	PreviewPanel();
+	ImGui::EndChild();
+}
+
+} // namespace Openc2eImgui::Builder

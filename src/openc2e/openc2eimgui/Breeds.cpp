@@ -1,5 +1,6 @@
 #include "Additions.h"
 #include "Breeds.h"
+#include "creatures/BreedTraits.h"
 
 #include "creatures/BorgNorns.h"
 #include "creatures/Flight.h"
@@ -490,6 +491,7 @@ bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& er
 			}
 		}
 	}
+	BreedTraits::moved(b.species, b.slot, toSpecies, slot, added); // (a breed made in Zeetures: its rules, egg, and voice)
 	// the registry: now at `toSpecies`/`slot`, moved from its set and slot
 	// (the old files stay, for creatures hatched before)
 	for (auto& k : KnownBreeds())

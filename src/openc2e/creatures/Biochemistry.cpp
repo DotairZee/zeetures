@@ -100,6 +100,18 @@ unsigned int c1rates[32] = {
 	0xF999, 0xF999, 0xF999, 0xF999, 0xF999, 0xF999, 0xF999, 0xF999,
 	0xFFFF};
 
+int stepsToFade(int from, int to, unsigned char halflife) {
+	const int rate = halflife / 8, every = rate < 7 ? 1 : 1 << (rate - 7);
+	int steps = 0;
+	for (int v = from; v > to; steps++) {
+		const int next = (int)((v * c1rates[rate]) / 65536);
+		if (next == v)
+			return -1;
+		v = next;
+	}
+	return steps * every;
+}
+
 unsigned int oldCreature::calculateMultiplier(unsigned char rate) {
 	return c1rates[rate];
 }

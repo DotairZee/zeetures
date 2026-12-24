@@ -48,6 +48,8 @@ class VoiceData {
 	operator bool() const;
 
 	std::vector<VoiceEntry> GetSyllablesFor(std::string speech);
+	const std::vector<VoiceEntry>& entries() const { return voices; } // (to make another voice from: BreedTraits.cpp)
+	const std::vector<uint32_t>& lookup() const { return lookup_table; }
 
   protected:
 	std::vector<unsigned int> GetSentenceFor(std::string speech);

@@ -11,6 +11,7 @@
 #include "Agent.h"
 #include "common/devenv.h"
 #include "Breeds.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/BrainProfiles.h"
 #include "C2KitsInternal.h"
 #include "Hatchery.h"
@@ -46,6 +47,7 @@
 #include <SDL3/SDL_misc.h>
 #include <algorithm>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <sstream>
 #include <fmt/format.h>
@@ -804,6 +806,10 @@ struct ImportPlan {
 	bool oldBorg = false;
 	std::string borgVersion;
 	int replaces = -1; // the slot of an earlier one, which it takes
+	// a breed made in Zeetures: the file (breed.zeetures) with its rules,
+	// egg, voice and the rest (BreedTraits.h), and what it says
+	int traitsFile = -1;
+	BreedTraits::Traits traits;
 };
 
 static std::unique_ptr<ImportPlan> s_plan;
@@ -891,6 +897,48 @@ static bool readZip(const std::vector<uint8_t>& z, std::vector<ImportFile>& out,
 		out.push_back(std::move(f));
 	}
 	return true;
+}
+
+std::vector<uint8_t> KitWriteZip(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& files) {
+	std::vector<uint8_t> out, directory;
+	auto put16 = [](std::vector<uint8_t>& o, uint32_t v) { o.push_back(v & 255), o.push_back((v >> 8) & 255); };
+	auto put32 = [&](std::vector<uint8_t>& o, uint32_t v) { put16(o, v & 0xffff), put16(o, v >> 16); };
+	const std::time_t now = std::time(nullptr);
+	const std::tm* t = std::localtime(&now);
+	const uint32_t time = t ? (t->tm_hour << 11) | (t->tm_min << 5) | (t->tm_sec / 2) : 0;
+	const uint32_t date = t && t->tm_year >= 80 ? ((t->tm_year - 80) << 9) | ((t->tm_mon + 1) << 5) | t->tm_mday : 33;
+	for (auto& [name, data] : files) {
+		std::vector<uint8_t> packed(compressBound((uLong)data.size()) + 16);
+		z_stream zs{};
+		bool deflated = false;
+		if (deflateInit2(&zs, 9, Z_DEFLATED, -15, 8, Z_DEFAULT_STRATEGY) == Z_OK) {
+			zs.next_in = const_cast<Bytef*>(data.data());
+			zs.avail_in = (uInt)data.size();
+			zs.next_out = packed.data();
+			zs.avail_out = (uInt)packed.size();
+			deflated = deflate(&zs, Z_FINISH) == Z_STREAM_END && zs.total_out < data.size();
+			packed.resize(zs.total_out);
+			deflateEnd(&zs);
+		}
+		const std::vector<uint8_t>& body = deflated ? packed : data;
+		const uint32_t crc = (uint32_t)crc32(crc32(0, nullptr, 0), data.data(), (uInt)data.size()), at = (uint32_t)out.size();
+		auto shared = [&](std::vector<uint8_t>& o) { // (the same in both headers)
+			put16(o, 20), put16(o, 0x800), put16(o, deflated ? 8 : 0), put16(o, time), put16(o, date);
+			put32(o, crc), put32(o, (uint32_t)body.size()), put32(o, (uint32_t)data.size());
+			put16(o, (uint32_t)name.size()), put16(o, 0);
+		};
+		put32(out, 0x04034b50), shared(out);
+		out.insert(out.end(), name.begin(), name.end());
+		out.insert(out.end(), body.begin(), body.end());
+		put32(directory, 0x02014b50), put16(directory, 20), shared(directory);
+		put16(directory, 0), put16(directory, 0), put16(directory, 0), put32(directory, 0), put32(directory, at);
+		directory.insert(directory.end(), name.begin(), name.end());
+	}
+	const uint32_t at = (uint32_t)out.size();
+	out.insert(out.end(), directory.begin(), directory.end());
+	put32(out, 0x06054b50), put16(out, 0), put16(out, 0), put16(out, (uint32_t)files.size()), put16(out, (uint32_t)files.size());
+	put32(out, (uint32_t)directory.size()), put32(out, at), put16(out, 0);
+	return out;
 }
 
 bool KitReadZip(const std::vector<uint8_t>& zip, std::vector<std::pair<std::string, std::vector<uint8_t>>>& out, std::string& err) {
@@ -1195,6 +1243,11 @@ static void planImport(const std::vector<std::string>& picked) {
 				plan->groups.push_back(g);
 			}
 			plan->groups[groupOf[key]].files.push_back(i);
+		} else if (ext == ".zeetures" && plan->traitsFile < 0) {
+			plan->traitsFile = (int)i;
+			plan->traits = BreedTraits::read(std::string(f.data.begin(), f.data.end()));
+			if (!plan->traits.name.empty())
+				std::snprintf(plan->name, sizeof(plan->name), "%s", plan->traits.name.c_str());
 		} else if (ext == ".gen") {
 			plan->genomes.push_back(i);
 		} else if (ext == ".gno") {
@@ -1216,6 +1269,13 @@ static void planImport(const std::vector<std::string>& picked) {
 			plan->skipped.push_back(i);
 		}
 	}
+	if (plan->traitsFile >= 0) // (its egg's picture and its sounds, and its readme, are not strays)
+		std::erase_if(plan->skipped, [&](size_t i) {
+			bool own = plan->files[i].name == plan->traits.egg.picture || plan->files[i].name == "readme.txt";
+			for (auto& [k, n] : plan->traits.voice.sounds)
+				own |= n == plan->files[i].name;
+			return own;
+		});
 	// genomes from the sample creatures come after any genome files (the
 	// first genome is the breed's)
 	for (auto& g : exportGenomes) {
@@ -1614,6 +1674,18 @@ static void installPlan(ImportPlan& plan) {
 			write(att ? bodyDataHere : imagesHere, renamed(f.name, g.target, g.fromSpecies >= 0 ? g.species : -1), att ? mendBodyData(f.name, f.data) : f.data, b.files);
 		}
 		b.files.insert(b.files.end(), shared.begin(), shared.end());
+		if (plan.traitsFile >= 0 && installed == 0) { // (one breed to a package)
+			BreedTraits::install(
+				plan.traits, g.species, g.target, main, [&](const std::string& name) {
+					for (auto& f : plan.files)
+						if (f.name == name)
+							return f.data;
+					return std::vector<uint8_t>();
+				},
+				&b.files);
+			if (plan.traits.flight > 0)
+				Flight::setBreedStyle(g.species, g.target, plan.traits.flight);
+		}
 		added.push_back(b);
 		installed++;
 	}
@@ -1933,6 +2005,18 @@ static void ImportReview() {
 	ImGui::InputText("Name", plan.name, sizeof(plan.name));
 	for (auto& p : plan.problems)
 		ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", p.c_str());
+	if (plan.traitsFile >= 0) {
+		const auto& t = plan.traits;
+		std::string has;
+		auto add = [&](bool on, const char* what) { has += !on ? "" : (has.empty() ? "" : ", ") + std::string(what); };
+		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.flight > 0, "flight");
+		add(t.egg.kind != BreedTraits::Egg::USUAL, "an egg"), add(!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "a voice");
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 520);
+		ImGui::TextWrapped("Made in Zeetures%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
+		if (!t.about.empty())
+			ImGui::TextDisabled("%s", t.about.c_str());
+		ImGui::PopTextWrapPos();
+	}
 	if (!plan.brain.empty()) {
 		ImGui::TextUnformatted("Its brain, in Zeetures:");
 		ImGui::PushTextWrapPos(0);
@@ -2329,7 +2413,8 @@ void BreedsPage() {
 			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "Disabled: an earlier version of the Borg Norns. It has no eggs.");
 			LatestBorgLink();
 		}
-		if (const char* by = b->imported ? PackCredit(b->source) : nullptr)
+		const BreedTraits::Traits* made = b->imported ? BreedTraits::of(b->species, b->slot) : nullptr;
+		if (const char* by = made && !made->author.empty() ? made->author.c_str() : b->imported ? PackCredit(b->source) : nullptr)
 			ImGui::TextWrapped("By %s", by);
 		// amphibians dry out on land (Drying.h; Caitlin's idea, 2026-12-15)
 		if (b->imported && to_ascii_lowercase(b->source).find("frog") != std::string::npos)

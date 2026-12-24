@@ -162,9 +162,9 @@ static fs::path findFile(FileDirectory type, fs::path name) {
 			return resolved;
 		}
 	}
-	// the pictures of the Breed Builder's test creatures (TestCreatures.h),
+	// the pictures (and sounds) of the Breed Builder's test creatures (TestCreatures.h),
 	// under slots no breed uses
-	if (type == DIRECTORY_IMAGES || type == DIRECTORY_BODY_DATA) {
+	if (type == DIRECTORY_IMAGES || type == DIRECTORY_BODY_DATA || (type == DIRECTORY_SOUNDS && !data_directories.empty())) {
 		static const DataDirectory tests(TestCreatures::pictures());
 		std::error_code err;
 		fs::path resolved = case_insensitive_filesystem::canonical(getDirectory(tests, type) / name, err);
