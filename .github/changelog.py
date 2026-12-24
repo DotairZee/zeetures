@@ -897,6 +897,14 @@ VERSIONS = [
     ("0.93.1", "7c28a519",
      "A new version is offered only once its download for your computer is there. Before, a release "
      "still missing it told installed copies that they could not update themselves."),
+    ("0.94.0", "e8402728",
+     "Babies inherit their parents' colour genes: until now every baby born in a world was given "
+     "colours at random. Lop Ear Norns (Alex of Norns of the Round Table, after Wafuru's image) and "
+     "El Dorado Norns (Quetzal) join the breeds fetched for you, and norn breeds are kept in norn "
+     "slots. Kai babies go to milk when hungry, and their mothers stay near. Ettins are no longer "
+     "distorted by a norn breed filed with them, things no longer get stuck at the top of the "
+     "waterwheel, and the Observation Kit no longer grows ever wider (all found by Bunni). The bog "
+     "lifts out creatures who fall in again."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
