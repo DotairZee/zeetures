@@ -26,13 +26,12 @@ namespace Openc2eImgui {
 
 // The genus gene (the first gene: "gene", type 2, subtype 1, five header
 // bytes, then the genus: 0 norn, 1 grendel, 2 ettin) of a genome file, or -1.
+// (the genus gene wherever it is: it comes first in the game's genomes, but
+// the God Norns' have it last, and were not known for norns; found 2026-12-24)
 int GenomeGenus(const std::vector<uint8_t>& d) {
-	for (size_t i = 0; i + 12 < d.size(); i++)
-		if (d[i] == 'g' && d[i + 1] == 'e' && d[i + 2] == 'n' && d[i + 3] == 'e') {
-			if (d[i + 4] == 2 && d[i + 5] == 1 && d[i + 11] <= 2)
-				return d[i + 11];
-			return -1;
-		}
+	for (size_t i = 0; i + 12 < d.size() && std::memcmp(&d[i], "gend", 4) != 0; i++)
+		if (std::memcmp(&d[i], "gene", 4) == 0 && d[i + 4] % 4 == 2 && d[i + 5] % 8 == 1)
+			return d[i + 11] <= 2 ? d[i + 11] : -1;
 	return -1;
 }
 
@@ -40,14 +39,7 @@ static int genomeGenus(const std::filesystem::path& file) {
 	std::ifstream in(file, std::ios::binary);
 	if (!in)
 		return -1;
-	std::vector<uint8_t> d((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-	for (size_t i = 0; i + 12 < d.size(); i++)
-		if (d[i] == 'g' && d[i + 1] == 'e' && d[i + 2] == 'n' && d[i + 3] == 'e') {
-			if (d[i + 4] == 2 && d[i + 5] == 1 && d[i + 11] <= 2)
-				return d[i + 11];
-			return -1; // the first gene is not the genus gene
-		}
-	return -1;
+	return GenomeGenus(std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()));
 }
 
 const char* BreedSpeciesName(int species) {
@@ -262,7 +254,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		if (!b.genome.empty())
 			if (int g = genomeGenus(BreedDataSubdir(getUserDataDir(), "Genetics") / b.genome); g >= 0)
 				b.kind = g;
-		b.disabled = b.imported && b.species == 0 && b.parts.count('a') && b.parts.count('b') && (BorgNorns::namedBorg(b.source) || BorgNorns::namedBorg(b.name)) && !BorgNorns::isPack(0, b.slot);
+		b.disabled = b.imported && b.species == 0 && b.parts.count('a') && b.parts.count('b') && (BorgNorns::namedBorg(b.source) || BorgNorns::namedBorg(b.name)) && !BorgNorns::isPack(0, b.slot) && !BorgNorns::isDamsBorg(b.slot);
 		s_breeds.push_back(b);
 	}
 	return s_breeds;
@@ -317,7 +309,10 @@ static int appearancePart(char x) {
 // another slot on import kept pointing at its old one, and an egg for a
 // grendel breed without a genome of its own hatched a standard grendel
 // (found 2026-11-16 from the "6 vs 5 appearance genes" warning on the
-// owner's Mac install).
+// owner's Mac install). The scan walks from marker to marker as the reader
+// does (genomeFile::readC2Genes), not to where the reader stopped: since the
+// reader came to take in the whole block, that was the block's end, and the
+// leftovers were counted again (found 2026-12-24, 14 packs from eem.foo).
 template <typename F>
 static std::vector<uint8_t> editGenome(const std::vector<uint8_t>& bytes, F edit) {
 	try {
@@ -326,14 +321,14 @@ static std::vector<uint8_t> editGenome(const std::vector<uint8_t>& bytes, F edit
 		genomeFile g;
 		SpanReader r(std::span<const uint8_t>(bytes.data(), bytes.size()));
 		r >> g;
-		const size_t genesEnd = std::min(r.tell(), bytes.size());
 		std::vector<creatureAppearanceGene*> parsed;
 		for (auto& gp : g.genes)
 			if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()))
 				parsed.push_back(a);
 		std::vector<size_t> at;
-		for (size_t i = 4; i + 14 <= genesEnd; i++)
-			if (std::memcmp(&bytes[i], "gene", 4) == 0 && bytes[i + 4] == 2 && bytes[i + 5] == 2)
+		auto marker = [&](size_t i, const char* m) { return std::memcmp(&bytes[i], m, 4) == 0; };
+		for (size_t i = 0; i + 14 <= bytes.size() && !marker(i, "gend"); i++)
+			if (marker(i, "gene") && bytes[i + 4] % 4 == 2 && bytes[i + 5] % 8 == 2) // (the numbers wrap round, as the reader has them)
 				at.push_back(i + 11);
 		if (at.size() != parsed.size()) {
 			fmt::print("Breeds: genome layout not as expected ({} vs {} appearance genes); unchanged\n", at.size(), parsed.size());
