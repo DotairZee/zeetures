@@ -25,6 +25,8 @@
 #include "common/hangphase.h"
 #include "common/devenv.h"
 #include "creatures/Collective.h"
+#include "creatures/HiveQueen.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/SkeletalCreature.h"
 #include <chrono>
 #include "Engine.h"
@@ -4596,6 +4598,7 @@ bool Engine::initialSetup() {
 		Achievements::reset();
 		Hive::reset();
 		Collective::reset();
+		HiveQueen::reset();
 		Weather::reset();
 		BrainOrgan::reset();
 		Kinds::reset();

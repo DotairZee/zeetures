@@ -36,6 +36,10 @@
 #include "creatures/Kinds.h"
 #include "creatures/Disease.h"
 #include "creatures/BrainOrgan.h"
+#include "creatures/Flight.h"
+#include "creatures/FlightWeather.h"
+#include "creatures/HiveQueen.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/Lightning.h"
 #include "creatures/MealWatch.h"
 #include "caosValue.h"
@@ -1196,7 +1200,7 @@ static void hivePain(oldCreature* self, Agent* body, const StimulusEvent& felt) 
 		return;
 	const std::string mon = world.history->findMoniker(self->getGenome());
 	// (the collective is one hive: Collective.h)
-	auto hiveOf = [](Agent* a, const std::string& m) { return Collective::linked(a) ? std::string(Collective::GERM) : Experiments::hiveOf(m); };
+	auto hiveOf = [](Agent* a, const std::string& m) { return Collective::linked(a) ? std::string(Collective::GERM) : HiveQueen::member(a) ? std::string(HiveQueen::HIVE) : Experiments::hiveOf(m); };
 	const std::string hive = hiveOf(body, mon);
 	if (hive.empty())
 		return;
@@ -1349,6 +1353,9 @@ void oldCreature::applyStimulusChemistry(StimulusEvent& s) {
 			harm |= harmChem(s.chem[i]) && s.amount[i] > 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			int chem = s.chem[i], amount = s.amount[i];
+			// (the Hive-Mind Ettins' own object's signs: Zeetures sends its own)
+			if (engine.version == 2 && HiveQueen::any() && HiveQueen::fromTheirObject(parentagent, s.source.get(), chem))
+				continue;
 			if (chem > 0 && chem < 255 && amount > 0) {
 				amount = lessened(chem, std::min(amount, 255), harm);
 				addChemical((unsigned char)chem, (unsigned char)std::min(amount, 255));
@@ -2068,6 +2075,9 @@ MindPerception oldCreature::buildPerception() {
 					su.serveBring = u.serveBring;
 					if (u.serveGuard && u.master)
 						standUp(Pheromones::hurtBy(u.master, 50), su.serve, u.weight, "GUARD");
+					// (an angry queen's drones clear the others from around her)
+					if (u.serveGuard && u.master && HiveQueen::any())
+						standUp(HiveQueen::intruder(parentagent, u.master), su.serve, u.weight, "FOR THE QUEEN");
 				}
 				if (u.defend)
 					for (Agent* m : u.marked)

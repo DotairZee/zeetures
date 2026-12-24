@@ -172,6 +172,12 @@ const std::vector<Def>& table() {
 		{"one_of_us", KITS, "One of Us", "A creature is turned through into one of the collective.", "Some breeds do not take no for an answer.", true, NO, 1, 2},
 		{"we_have_adapted", KITS, "We Have Adapted", "The collective learns to shield against an attacker altogether.", "What strikes one of them teaches them all.", true, NO, 1, 3},
 		{"my_own_person", KITS, "My Own Person", "One cut off from the collective becomes their own person.", "Even one of many may be one of a kind.", true, NO, 1, 4},
+		// "fly" and "swim" as words (NewVerbs.h)
+		{"cleared_for_take_off", KITS, "Cleared for Take-Off", "A creature flew when you told it to.", "", false, NO, 1, 2},
+		{"everybody_in", KITS, "Everybody In!", "A creature swam when you told it to.", "", false, NO, 1, 2},
+		// Hive-Mind Ettins, for players who bring them (HiveQueen.h)
+		{"a_queen_rises", KITS, "A Queen Rises", "A female of the Hive-Mind Ettins comes of age.", "Some ettins answer to a queen.", true, NO, 1, 2},
+		{"long_live_the_queen", KITS, "Long Live the Queen", "A hive's drones are there when their queen's need is met.", "What she needs, they need.", true, NO, 1, 3},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},

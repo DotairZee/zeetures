@@ -1702,6 +1702,20 @@ Some breeds come as one. The Borg Norns (genetics by Matthew Holmes, sprites by 
 
 The [[Health Kit]] says who is linked, cut off, free, or being turned, and who carries only some of the genes. The breed's assimilation, controller, and removal COBs are left out of the [[Agent Injector]], since Zeetures does what they were for; the Doozer and the Probe are there if your pack has them.
 
+Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier version does not install: a notice says so, with a link to the latest. If you already had one, it is switched off, with the same notice, and no more hatch from it, but your living Borgs stay as they are. Install version 8.3, and they are all brought up to it, in each world as you open it, with their names, memories, and lives untouched.
+
+### The queen and her drones
+
+The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
+
+- **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
+- **Drones:** the males keep near their queen, bring her food, and go for whoever hurts her. A drone who is very hungry or worn out sees to themselves first.
+- **Her needs are theirs:** when she is hungry, longs for a mate, or is angry, her scent says so, and drones who smell it feel it. While she is angry, they drive grown creatures of other kinds away from her.
+- **Glad for her:** when what she needed eases, the drones close to her are rewarded.
+- **They share what they learn,** as far as their scent carries, and those near feel a little of each other's pain.
+
+This is not the Borgs' collective. Nobody can be turned or invited: they are born to it. It works by scent, close by, and not across the world. And it has a head: the needs flow from the queen to the drones, not the other way. The breed's own COB can be added as well and does no harm, but nothing depends on it. The [[Health Kit]] says who is a queen and who is a drone.
+
 ### Objects
 
 [[Agent Injector]], Import. Nearly every old COB runs: of 116 in one large collection, 115 did. If an object's pictures are missing, import the whole package it came in.

@@ -32,6 +32,7 @@
 #include "World.h"
 #include "common/Random.h"
 #include "creatures/Collective.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/CreatureMind.h"
@@ -1029,7 +1030,7 @@ bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
 	}
 	if (!loaded)
 		load();
-	if (!anyHiveRule || !creature || !c)
+	if (!creature || !c)
 		return false;
 	for (auto& r : rules)
 		if (r.kind == Rule::Hive && matches(r, creature, c) && holds(r.when, creature, c)) {
@@ -1041,13 +1042,19 @@ bool hiveFor(Agent* creature, oldCreature* c, HiveRule* out) {
 			}
 			return true;
 		}
+	// (the Hive-Mind Ettins: born to it, near each other; HiveQueen.h)
+	if (HiveQueen::member(creature)) {
+		if (out)
+			*out = HiveRule{HiveQueen::HIVE, false, 2, 1.0f};
+		return true;
+	}
 	return false;
 }
 
 bool anyHive() {
 	if (!loaded)
 		load();
-	return anyHiveRule || Collective::anyLinked();
+	return anyHiveRule || Collective::anyLinked() || HiveQueen::any();
 }
 
 float shieldFor(Agent* creature, oldCreature* c) {

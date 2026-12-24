@@ -27,6 +27,8 @@
 #include "Blackboard.h"
 #include "CallButton.h"
 #include "creatures/Collective.h"
+#include "creatures/HiveQueen.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Achievements.h"
 #include "creatures/Drying.h"
@@ -532,6 +534,8 @@ void World::tick() {
 		Exposure::tick();
 		Medicine::tick(); // (developer aids only: Medicine.h)
 		Lightning::tick();
+		NewVerbs::tick();
+		HiveQueen::tick(); // (Hive-Mind Ettins: HiveQueen.h)
 		Collective::tick(); // (Borg Norns, before what they turn: Collective.h)
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)

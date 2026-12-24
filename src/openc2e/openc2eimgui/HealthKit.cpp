@@ -11,6 +11,7 @@
 #include "PathResolver.h"
 #include "common/Ascii.h"
 #include "creatures/Collective.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -657,6 +658,11 @@ void DrawHealthKit() {
 		}
 		// one of the collective (Collective.h)
 		if (std::string name, line = Collective::describe(a, &name); !line.empty()) {
+			names.push_back(name);
+			about.push_back(line);
+		}
+		// a queen or a drone of the Hive-Mind Ettins (HiveQueen.h)
+		if (std::string name, line = HiveQueen::describe(a, &name); !line.empty()) {
 			names.push_back(name);
 			about.push_back(line);
 		}

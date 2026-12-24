@@ -390,6 +390,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Pigment.cpp
 	src/openc2e/creatures/Collective.cpp
 	src/openc2e/creatures/BorgNorns.cpp
+	src/openc2e/creatures/FlightWeather.cpp
+	src/openc2e/creatures/HiveQueen.cpp
+	src/openc2e/creatures/NewVerbs.cpp
 	src/openc2e/creatures/Starfreckle.cpp
 	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/Assimilation.cpp
@@ -554,6 +557,9 @@ add_executable(test_openc2e
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
 	src/openc2e/tests/FlightTest.cpp
+	src/openc2e/tests/FlightWeatherTest.cpp
+	src/openc2e/tests/HiveQueenTest.cpp
+	src/openc2e/tests/NewVerbsTest.cpp
 	src/openc2e/tests/MindFlightTest.cpp
 	src/openc2e/tests/SwimPhysicsTest.cpp
 	src/openc2e/tests/MindWaterTest.cpp

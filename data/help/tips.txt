@@ -86,3 +86,6 @@ n03 | Creatures dream of their own day. A dark, shaking dream bubble is a nightm
 t61 | Creatures inherit pigment genes from both parents, and are tinted by them. The Body tab of the Health Kit says how. | Breeding and eggs | health:Body |  | 0.93
 t62 | Import the Borg Norns, and they live as one: they learn together, shield together, and assimilate, with no COB needed. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.93
 t63 | Tick "Creatures can fly" in File > Preferences > World, then choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery. | Flying |  |  | 0.93
+t64 | Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air. | Flying |  | weather | 0.95
+t65 | The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it. | Talking to creatures |  |  | 0.95
+t66 | Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.95
