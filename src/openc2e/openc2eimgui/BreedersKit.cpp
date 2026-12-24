@@ -17,6 +17,7 @@
 #include "PathResolver.h"
 #include "common/case_insensitive_filesystem.h"
 #include "World.h"
+#include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
 #include "imageManager.h"
 #include "creatures/Breeding.h"
@@ -619,7 +620,7 @@ const int FULL_FRONT_ORDER[14] = {6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1};
 const int FULL_FRAME = 8;
 
 // a part's picture file stem and its body data, the given breed's or a fallback's
-bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att) {
+bool fullPartFiles(int species, int slot, char letter, bool female, int stage, std::string& image, attFile& att, int& foundStage) {
 	static std::map<std::string, attFile> attCache;
 	static unsigned seen = 0; // (by file name: read again when breed files change, BreedSlots.h)
 	if (breedFilesChangedSince(seen))
@@ -639,6 +640,7 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 			if (const attFile* mended = BorgNorns::joints(letter, species, female, st, sl)) {
 				image = img;
 				att = *mended;
+				foundStage = st;
 				return true;
 			}
 			auto it = attCache.find(stem);
@@ -655,11 +657,29 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 			}
 			image = img;
 			att = it->second;
+			foundStage = st;
 			return true;
 		}
 	return false;
 }
 } // namespace
+
+// the Borg Norns' limbs kept from childhood, gray as the engine draws them
+static Texture grayLimb(const std::string& limb, const std::string& body) {
+	static std::map<std::pair<std::string, std::string>, Texture> made;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		made.clear();
+	auto it = made.find({limb, body});
+	if (it == made.end()) {
+		auto picture = [](const std::string& f) { return world.gallery->getImage(f.substr(0, f.find('.')), true); };
+		auto gray = BorgNorns::machineGray(picture(limb), picture(body));
+		it = made.emplace(std::make_pair(limb, body), Texture()).first;
+		if (gray && gray->numframes() > (unsigned int)FULL_FRAME)
+			it->second = get_backend()->createTextureFromImage(gray->getImageForFrame(FULL_FRAME));
+	}
+	return it->second;
+}
 
 // Draws the breed's whole body facing the camera at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
@@ -667,10 +687,17 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 	Texture tex[14];
 	attFile att[14];
 	bool have[14] = {};
+	std::string bodyImage;
 	for (int i = 0; i < 14; i++) {
 		std::string img;
-		if (fullPartFiles(b.species, b.slot, FULL_PARTS[i].letter, female, stage, img, att[i])) {
-			tex[i] = breedPicture(img, FULL_FRAME);
+		int foundStage = stage;
+		if (fullPartFiles(b.species, b.slot, FULL_PARTS[i].letter, female, stage, img, att[i], foundStage)) {
+			if (i == 0)
+				bodyImage = img;
+			if (BorgNorns::childsLimb(FULL_PARTS[i].letter, foundStage, stage) && BorgNorns::isPack(b.species, b.slot))
+				tex[i] = grayLimb(img, bodyImage);
+			else
+				tex[i] = breedPicture(img, FULL_FRAME);
 			have[i] = (bool)tex[i];
 		}
 	}
