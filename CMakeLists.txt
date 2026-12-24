@@ -564,6 +564,8 @@ add_executable(test_openc2e
 	src/openc2e/tests/StarfreckleTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
+	src/openc2e/tests/RankFilterTest.cpp
+	src/openc2e/tests/PictureColorsTest.cpp
 	src/openc2e/tests/FlightTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
 	src/openc2e/tests/HiveQueenTest.cpp

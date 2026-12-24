@@ -1039,8 +1039,49 @@ Img8 rankFilter(const Img8& im, int size, int rank) {
 	return out;
 }
 
-Img8 minFilter(const Img8& im, int size) { return rankFilter(im, size, 0); }
-Img8 maxFilter(const Img8& im, int size) { return rankFilter(im, size, size * size - 1); }
+// The least (or greatest) of each window: along the rows, then down the
+// columns, which gives the same answer as rankFilter's first (or last) rank
+// (the edge pixels repeated past the edges both ways). It was an eighth of a
+// world's loading, for the tube walkway's rock (performance, 2026-12-24).
+template <typename Pick>
+static Img8 extremeFilter(const Img8& im, int size, Pick pick) {
+	if (!(size & 1) || size < 1)
+		throw std::invalid_argument("npcore rankFilter: bad size or rank");
+	const int m = size / 2, row = im.w * im.c;
+	Img8 across(im.h, im.w, im.c), out(im.h, im.w, im.c);
+	if (im.h < 1 || im.w < 1)
+		return out;
+	std::vector<uint8_t> padded((size_t)(im.w + 2 * m) * im.c);
+	for (int y = 0; y < im.h; y++) {
+		for (int x = -m; x < im.w + m; x++)
+			for (int c = 0; c < im.c; c++)
+				padded[(size_t)(x + m) * im.c + c] = im(y, std::clamp(x, 0, im.w - 1), c);
+		uint8_t* to = &across.v[(size_t)y * row];
+		std::copy_n(padded.data(), row, to);
+		for (int k = 1; k < size; k++) {
+			const uint8_t* from = padded.data() + (size_t)k * im.c;
+			for (int i = 0; i < row; i++)
+				to[i] = pick(to[i], from[i]);
+		}
+	}
+	for (int y = 0; y < im.h; y++) {
+		uint8_t* to = &out.v[(size_t)y * row];
+		std::copy_n(&across.v[(size_t)std::clamp(y - m, 0, im.h - 1) * row], row, to);
+		for (int dy = 1 - m; dy <= m; dy++) {
+			const uint8_t* from = &across.v[(size_t)std::clamp(y + dy, 0, im.h - 1) * row];
+			for (int i = 0; i < row; i++)
+				to[i] = pick(to[i], from[i]);
+		}
+	}
+	return out;
+}
+
+Img8 minFilter(const Img8& im, int size) {
+	return extremeFilter(im, size, [](uint8_t a, uint8_t b) { return a < b ? a : b; });
+}
+Img8 maxFilter(const Img8& im, int size) {
+	return extremeFilter(im, size, [](uint8_t a, uint8_t b) { return a > b ? a : b; });
+}
 Img8 medianFilter(const Img8& im, int size) { return rankFilter(im, size, size * size / 2); }
 
 // ===========================================================================
