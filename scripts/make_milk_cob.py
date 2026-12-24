@@ -34,7 +34,8 @@ DESCRIPTION = (
     "or let a baby press it, and it drops a bottle to drink from five times. "
     "Milk fills a baby up at once, eases loneliness and fear a little, and "
     "for a while helps keep illness away. Kai babies, who cannot eat solid "
-    "food until they are children, live on it. Children and grown creatures "
+    "food until they are children, live on it: a hungry one standing beside "
+    "it is given a bottle. Children and grown creatures "
     "do not want it. After Lis Morris's Baby's Milk vendor, with pictures of "
     "our own.")
 # the vendor: beside the incubator (the frame at x 4938-4998, the machine
@@ -44,7 +45,7 @@ DESCRIPTION = (
 # 198: physics, collisions, activateable, carried by the hand), creatures
 # may press it (bhvr 1 1), and the hand's click presses it too
 INSTALL = ("inst,new: simp zmkv 10 0 200 0,setv cls2 2 8 480,setv attr 198,"
-           "bhvr 1 1,setv accg 3,mvto 4938 777,setv grav 0,endm")
+           "bhvr 1 1,setv accg 3,mvto 4938 777,setv grav 0,tick 30,endm")
 REMOVE = "inst,enum 2 8 480,kill targ,next,enum 2 6 480,kill targ,next,endm"
 
 

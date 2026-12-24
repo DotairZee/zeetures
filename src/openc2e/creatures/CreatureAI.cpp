@@ -169,11 +169,12 @@ bool oldCreature::keepNearYoung(std::string& who, float& x, float& y, bool& seen
 	std::vector<int> levels;
 	for (auto& b : driveBonds)
 		levels.push_back(b.cell >= 0 && (unsigned int)b.cell < drive->getNoNeurons() ? drive->getNeuron(b.cell)->state : 0);
-	weight = KinSenses::bondWeight(driveBonds, levels);
-	if (weight <= 0)
-		return false;
 	const std::string me = world.history->findMoniker(genome);
 	if (me.empty())
+		return false;
+	// (and while her Oxytocin lasts, in sight or not: Nursing::motherPull)
+	weight = std::max(KinSenses::bondWeight(driveBonds, levels), Nursing::motherPull(me));
+	if (weight <= 0)
 		return false;
 	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
 	float best = 1e18f;
@@ -1040,12 +1041,14 @@ AgentRef oldCreature::selectRepresentativeAgent(int type, const std::vector<Agen
 	const int fit = std::max(1, parentagent->size);
 	AgentRef best;
 	float bestcost = 0;
+	const bool milkOnly = Nursing::milkOnly(this);
 	for (auto& a : possibles) {
 		float ax = a->x + a->getWidth() / 2.0f, ay = a->y + a->getHeight() / 2.0f;
 		float cost = std::fabs(ax - cx) + 4.0f * std::fabs(ay - cy);
 		// (asked once: it reads the object's food information, 2026-12-12;
-		// food for the young only is none to an older one: foodMaxStage)
-		const float now = (int)getStage() > foodMaxStage(a.get()) ? 0.0f : edibleNow(a.get());
+		// food for the young only is none to an older one: foodMaxStage;
+		// solid food none to a baby that lives on milk: Nursing::milkOnly)
+		const float now = (int)getStage() > foodMaxStage(a.get()) || (milkOnly && !foodNeedsNoDigesting(a.get())) ? 0.0f : edibleNow(a.get());
 		// one the creature cannot walk to (behind a wall) only if nothing else
 		if (here && !walkableTo(here, (float)a->x, a->x + a->getWidth(), fit))
 			cost += 5000.0f;
@@ -1620,6 +1623,7 @@ MindPerception oldCreature::buildPerception() {
 
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f;
 	float cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	const bool milkOnly = Nursing::milkOnly(this);
 	auto see = [&](AgentRef a, unsigned int i) {
 		float ax = a->x + a->getWidth() / 2.0f;
 		float ay = a->y + a->getHeight() / 2.0f;
@@ -1688,6 +1692,12 @@ MindPerception oldCreature::buildPerception() {
 		// not food to an older creature: it neither smells of food to them
 		// nor is offered to eat (owner, 2026-12-19: milk for babies only)
 		if (engine.version <= 2 && (int)getStage() > foodMaxStage(a.get())) {
+			sa.edible = 0.0f;
+			sa.eatable = false;
+		}
+		// nor is solid food to a baby whose genes cannot digest it yet but
+		// live on milk (Nursing::milkOnly; 2026-12-23)
+		if (engine.version == 2 && sa.edible > 0.0f && milkOnly && !foodNeedsNoDigesting(a.get())) {
 			sa.edible = 0.0f;
 			sa.eatable = false;
 		}
@@ -1967,9 +1977,38 @@ MindPerception oldCreature::buildPerception() {
 					continue;
 				*side = std::max(*side, n->foodscent);
 			}
+			// A baby that lives on milk alone (Nursing::milkOnly) smells milk
+			// and no other food: the nearest bottle, or else the nearest
+			// Baby's Milk vendor (2 8 480), which drops one for it
+			// (additions/milk-vendor.cos). Its nurser it knows of anyway.
+			if (milkOnly) {
+				p.scentHere = p.scentWest = p.scentEast = p.scentUp = p.scentDown = 0.0f;
+				Agent* best = nullptr;
+				float bestd = 1e9f;
+				for (auto& a : world.agents) {
+					if (!a || a->isDying() || a->family != 2 || a->carriedby)
+						continue;
+					const bool vendor = a->genus == 8 && a->species == 480;
+					if (!vendor && !(a->genus == 6 && foodNeedsNoDigesting(a.get()) && edibleNow(a.get()) > 0.0f))
+						continue;
+					const float d = std::hypot(a->x - parentagent->x, a->y - parentagent->y);
+					if (d < Nursing::MILK_REACH && d + (vendor ? 300.0f : 0.0f) < bestd)
+						bestd = d + (vendor ? 300.0f : 0.0f), best = a.get();
+				}
+				if (best) {
+					const float dx = best->x + best->getWidth() / 2.0f - (parentagent->x + parentagent->getWidth() / 2.0f);
+					const float dy = best->y + best->getHeight() - (parentagent->y + parentagent->getHeight());
+					if (std::fabs(dy) > 150.0f)
+						*(dy < 0 ? &p.scentUp : &p.scentDown) = 1.0f;
+					else if (std::fabs(dx) > 40.0f)
+						*(dx < 0 ? &p.scentWest : &p.scentEast) = 1.0f;
+					else
+						p.scentHere = 1.0f;
+				}
+			}
 			// a food-finder (a power from lightning: Lightning.h) smells the
 			// nearest food anywhere in sight of the map, whichever way it is
-			if (Lightning::foodFinder(parentagent)) {
+			if (!milkOnly && Lightning::foodFinder(parentagent)) {
 				Agent* best = nullptr;
 				float bestd = 1e9f;
 				for (auto& a : world.agents) {
@@ -2180,6 +2219,29 @@ MindPerception oldCreature::buildPerception() {
 					}
 				}
 			}
+			// one creature's own scent, here and to each side (to follow them by)
+			auto smellOut = [&](const std::string& who) {
+				MindPerception::SignatureSense ss;
+				ss.who = who;
+				ss.here = Pheromones::signatureIn(*here, who);
+				for (auto& [n, door] : here->getDoors()) {
+					if (door.perm < fit)
+						continue;
+					float* side;
+					if (westOf(*n))
+						side = &ss.west;
+					else if (eastOf(*n))
+						side = &ss.east;
+					else if (std::max(n->y_left_floor, n->y_right_floor) <= ceiling + 2)
+						side = &ss.up;
+					else if (std::min(n->y_left_ceiling, n->y_right_ceiling) + 2 >= floor)
+						side = &ss.down;
+					else
+						continue;
+					*side = std::max(*side, Pheromones::signatureIn(*n, who));
+				}
+				p.signatures.push_back(ss);
+			};
 			// a genome's own drive that keeps it near its young (KinSenses.h;
 			// the Kai Norns' broodiness), unless it is imprinted on someone:
 			// kept as an imprint is
@@ -2192,26 +2254,7 @@ MindPerception oldCreature::buildPerception() {
 					if (young.seen && std::hypot(young.x - (parentagent->x + parentagent->getWidth() / 2.0f), young.y - (parentagent->y + parentagent->getHeight() / 2.0f)) < 200.0f)
 						Achievements::note("brood_watch", world.history->findMoniker(getGenome()));
 					if (!young.seen) {
-						MindPerception::SignatureSense ss;
-						ss.who = young.who;
-						ss.here = Pheromones::signatureIn(*here, young.who);
-						for (auto& [n, door] : here->getDoors()) {
-							if (door.perm < fit)
-								continue;
-							float* side;
-							if (westOf(*n))
-								side = &ss.west;
-							else if (eastOf(*n))
-								side = &ss.east;
-							else if (std::max(n->y_left_floor, n->y_right_floor) <= ceiling + 2)
-								side = &ss.up;
-							else if (std::min(n->y_left_ceiling, n->y_right_ceiling) + 2 >= floor)
-								side = &ss.down;
-							else
-								continue;
-							*side = std::max(*side, Pheromones::signatureIn(*n, young.who));
-						}
-						p.signatures.push_back(ss);
+						smellOut(young.who);
 					}
 				}
 			}
@@ -2235,6 +2278,9 @@ MindPerception oldCreature::buildPerception() {
 					p.nurse.mother = fb.mother;
 					p.nurse.milk = fb.milk;
 					where(fb.who, p.nurse.seen, p.nurse.x, p.nurse.y);
+					// (out of sight: by their scent, as they look for it)
+					if (!p.nurse.seen && fb.feeds)
+						smellOut(fb.who);
 				}
 				if (Nursing::nursingNow(p.self, p.nursingBaby.who, p.nursingBaby.agent))
 					where(p.nursingBaby.who, p.nursingBaby.seen, p.nursingBaby.x, p.nursingBaby.y);

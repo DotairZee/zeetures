@@ -282,6 +282,9 @@ struct FoodInfo {
 	std::vector<std::vector<VarTest>> varTests;
 	// the oldest life stage it feeds (foodMaxStage): 255, any
 	int maxStage = 255;
+	// a bite gives Milk or Glucose (194, 70): food even to a baby that
+	// cannot digest solid food (foodNeedsNoDigesting)
+	bool ready = false;
 };
 } // namespace
 
@@ -403,6 +406,8 @@ static const FoodInfo& foodInfo(Agent* a) {
 				break;
 			if (chem == 37 || (chem >= 70 && chem <= 74) || chem == 79 || chem == 80)
 				here += amount;
+			if (amount > 0 && (chem == 194 || chem == 70))
+				info.ready = true;
 			// C2 poisons (heavy metals, cyanide, belladonna, geddonase,
 			// glycotoxin, the toxins 234-239): food that carries them does
 			// not smell like food (the game's poisonous berries give cyanide
@@ -677,6 +682,10 @@ static std::vector<ScriptStimulus> stimuliInTokens(const std::vector<std::string
 // from the scripts, it also works for add-on objects. Cached per script.
 float edibleScent(Agent* a) {
 	return foodInfo(a).scent;
+}
+
+bool foodNeedsNoDigesting(Agent* a) {
+	return foodInfo(a).ready;
 }
 
 int foodMaxStage(Agent* a) {

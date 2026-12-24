@@ -258,6 +258,31 @@ TEST(Nursing, WhatAGenomeSaysAboutMilkAndOxytocin) {
 	EXPECT_FALSE(Nursing::milkFromParentCell(male, false));
 }
 
+// A Kai baby cannot digest until its bile comes in at Child; till then it
+// lives on milk alone
+TEST(Nursing, AKaiBabyLivesOnMilkUntilItMakesBile) {
+	genomeFile kai;
+	kaiGenes(kai);
+	reaction(kai, 73, 152, 70, 152); // starch digested with bile
+	EXPECT_TRUE(Nursing::milkOnly(kai, true, 0)); // (no bile at any age)
+	emitter(kai, 1, 0, 0, 152, 40);
+	kai.genes.back()->header.switchontime = (lifestage)1;
+	for (bool female : {false, true}) {
+		EXPECT_TRUE(Nursing::milkOnly(kai, female, 0));
+		EXPECT_FALSE(Nursing::milkOnly(kai, female, 1));
+		EXPECT_FALSE(Nursing::milkOnly(kai, female, 4));
+	}
+	// a norn that does not digest Milk is never kept from solid food
+	genomeFile stock;
+	stockGenes(stock);
+	EXPECT_FALSE(Nursing::milkOnly(stock, true, 0));
+	// a Milk digester that needs no bile eats from the start
+	genomeFile both;
+	kaiGenes(both);
+	reaction(both, 73, 0, 70, 0);
+	EXPECT_FALSE(Nursing::milkOnly(both, true, 0));
+}
+
 TEST(Nursing, LayingGivesNoOxytocin) {
 	EXPECT_TRUE(Nursing::dropFromStimulus(29, 198));
 	EXPECT_FALSE(Nursing::dropFromStimulus(29, 6)); // (her other chemicals as the genome says)

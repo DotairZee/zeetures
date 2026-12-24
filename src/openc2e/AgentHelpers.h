@@ -58,6 +58,9 @@ float edibleNow(Agent* a);
 // do (additions/milk-vendor.cos). 255 if it feeds any age. An older
 // creature's mind does not take it for food (CreatureAI.cpp).
 int foodMaxStage(Agent* a);
+// whether a bite of it gives Milk or Glucose, which need no digesting (food
+// even to a baby that lives on milk: Nursing::milkOnly)
+bool foodNeedsNoDigesting(Agent* a);
 
 // What one of an object's scripts gives creatures through its stimuli, read
 // from the script's own text (the Ecology Kit's Analyse page): each STIM with

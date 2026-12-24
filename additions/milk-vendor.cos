@@ -79,6 +79,7 @@ next
 * load. An empty bottle left over is taken away.
 enum 2 8 480
   bhvr 1 1
+  tick 30
 next
 enum 2 6 480
   doif obv0 ge 5
@@ -87,6 +88,58 @@ enum 2 6 480
     bhvr 0 64
   endi
 next
+
+* A baby who can live on nothing but milk (a Kai norn: DIGE), hungry and
+* beside the vendor, is given a bottle without having to press it (a player's
+* report, 2026-12-23: Hatchery Kai babies, with no parent to nurse them, never
+* got milk). Not while a bottle already stands within reach.
+scrp 2 8 480 9
+  inst
+  setv var2 posx
+  setv var3 posb
+  setv var4 0
+  enum 4 1 0
+    doif cage eq 0
+      doif dead eq 0
+        doif chem 3 ge 50
+          doif dige targ 194 eq 1
+            setv var5 posx
+            subv var5 var2
+            setv var6 posb
+            subv var6 var3
+            doif var5 gt -120 and var5 lt 120
+              doif var6 gt -60 and var6 lt 60
+                setv var4 1
+              endi
+            endi
+          endi
+        endi
+      endi
+    endi
+  next
+  doif var4 eq 1
+    enum 2 6 480
+      doif obv0 lt 5
+        setv var5 posx
+        subv var5 var2
+        setv var6 posb
+        subv var6 var3
+        doif var5 gt -150 and var5 lt 150
+          doif var6 gt -60 and var6 lt 60
+            setv var4 0
+          endi
+        endi
+      endi
+    next
+  endi
+  targ ownr
+  doif var4 eq 1
+    doif actv eq 0
+      mesg writ ownr 0
+    endi
+  endi
+  tick 30
+endm
 
 * pressed by a creature or clicked by the hand
 scrp 2 8 480 1

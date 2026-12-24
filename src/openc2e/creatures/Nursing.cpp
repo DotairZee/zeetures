@@ -136,6 +136,38 @@ bool milkFromParentCell(const genomeFile& g, bool female) {
 	return false;
 }
 
+bool milkOnly(const genomeFile& g, bool female, int stage) {
+	const int STARCH = 73;
+	if (!kaiType(g, female))
+		return false;
+	auto on = [&](const gene& x) { return forSex(x, female) && (int)x.header.switchontime <= stage; };
+	// what its body can make by itself at this stage
+	std::set<int> made;
+	for (auto& gp : g.genes) {
+		if (auto* e = dynamic_cast<const bioEmitterGene*>(gp.get()); e && on(*e) && e->gain > 0 && e->chemical != 0)
+			made.insert(e->chemical);
+		else if (auto* i = dynamic_cast<const bioInitialConcentrationGene*>(gp.get()); i && on(*i) && i->quantity > 0 && i->chemical != 0)
+			made.insert(i->chemical);
+	}
+	auto have = [&](int chemical) { return chemical == 0 || made.count(chemical) > 0; };
+	for (bool more = true; more;) {
+		more = false;
+		for (auto& gp : g.genes)
+			if (auto* r = dynamic_cast<const bioReactionGene*>(gp.get()); r && on(*r) && have(r->reactant[0]) && have(r->reactant[1]))
+				for (int k = 2; k < 4; k++)
+					if (r->reactant[k] != 0 && made.insert(r->reactant[k]).second)
+						more = true;
+	}
+	bool any = false;
+	for (auto& gp : g.genes)
+		if (auto* r = dynamic_cast<const bioReactionGene*>(gp.get()); r && forSex(*r, female) && takes(*r, STARCH)) {
+			any = true;
+			if (on(*r) && have(r->reactant[0] == STARCH ? r->reactant[1] : r->reactant[0]))
+				return false;
+		}
+	return any;
+}
+
 Supply supplyFor(int copies) {
 	switch (std::clamp(copies, 0, 2)) {
 		case 0: return {1.0f, 0.3f};
@@ -183,6 +215,10 @@ struct Facts {
 	int layingOxy = 0;
 };
 
+// milkOnly's answer, by genome and life stage (weak: a genome gone and
+// another at its address is worked out anew)
+std::map<const genomeFile*, std::pair<std::weak_ptr<genomeFile>, std::map<int, bool>>> s_milkOnly;
+
 struct Store {
 	float sips = -1; // (-1: not yet seen: full)
 	unsigned int at = 0;
@@ -219,6 +255,8 @@ struct Orphan {
 	float hunger = 0, distance = 0;
 };
 std::map<std::string, Orphan> s_orphans; // by father
+std::map<std::string, float> s_pull; // by mother (motherPull)
+std::set<std::string> s_noMilk; // milk babies with no milk to be had
 std::set<std::string> s_fathers; // every male on record as a father
 unsigned int s_fathersAt = 0;
 std::set<std::string> s_oxytocinGiven; // babies whose hatching gave their mother Oxytocin
@@ -436,9 +474,21 @@ void dose(Session& s, Live& b, Live& n) {
 			(int)n.c->getChemical(79));
 }
 
+// a bottle of milk, or a vendor of it, within reach
+bool milkNear(Agent* baby) {
+	for (auto& a : world.agents) {
+		if (!a || a->isDying() || a->family != 2 || a->species != 480 || (a->genus != 6 && a->genus != 8))
+			continue;
+		if (std::hypot(a->x - baby->x, a->y - baby->y) < MILK_REACH)
+			return true;
+	}
+	return false;
+}
+
 void scan() {
 	s_forBaby.clear();
 	s_orphans.clear();
+	s_pull.clear();
 	if (!world.history)
 		return;
 	refreshFathers();
@@ -465,6 +515,22 @@ void scan() {
 		// whose genes need milk nurse)
 		if (!bf.kai && !kindNurses(kindOfGenus(b.a->genus)))
 			continue;
+		// whether this milk baby has any milk to hope for (looked at every
+		// five seconds: nursers who could feed it, near or far, then bottles)
+		if (bf.kai && (world.tickcount / SCAN_TICKS) % 12 == 0) {
+			bool hope = false;
+			for (auto& [nmon, n] : live) {
+				if (nmon == bmon || n.a->genus != b.a->genus || !factsOf(nmon, n.c).kai || Experiments::frozen(n.a))
+					continue;
+				const Role r = roleFor(nmon, n.c->isFemale(), s_fathers.count(nmon) > 0, mother, around);
+				if (r == WET_NURSE || (r == MOTHER && (!factsOf(nmon, n.c).oxytocin || n.c->getChemical(OXYTOCIN) > OXYTOCIN_LEFT)))
+					hope = true;
+			}
+			if (hope || milkNear(b.a))
+				s_noMilk.erase(bmon);
+			else
+				s_noMilk.insert(bmon);
+		}
 		Live* nurser = nullptr;
 		Role role = NONE;
 		if (around) {
@@ -473,6 +539,8 @@ void scan() {
 			// (a mother whose genome uses Oxytocin nurses while it lasts)
 			if (!mf.oxytocin || m.c->getChemical(OXYTOCIN) > OXYTOCIN_LEFT)
 				nurser = &m, role = MOTHER;
+			if (mf.oxytocin && m.c->getChemical(OXYTOCIN) > OXYTOCIN_LEFT)
+				s_pull[mother] = std::max(s_pull[mother], std::min(1.0f, 0.5f + 0.5f * hungerOf(b.c)));
 		} else {
 			float best = FATHER_REACH;
 			for (auto& [nmon, n] : live) {
@@ -585,7 +653,31 @@ void scan() {
 
 } // namespace
 
+bool milkOnly(oldCreature* c) {
+	if (off() || engine.version != 2 || !c)
+		return false;
+	auto g = c->getGenome();
+	const int stage = (int)c->getStage();
+	if (!g || stage > 1) // (every known genome has its digestion by Child)
+		return false;
+	auto& kept = s_milkOnly[g.get()];
+	if (kept.first.lock() != g)
+		kept = {g, {}};
+	auto it = kept.second.find(stage);
+	if (it == kept.second.end())
+		it = kept.second.emplace(stage, milkOnly(*g, c->isFemale(), stage)).first;
+	return it->second && !s_noMilk.count(world.history ? world.history->findMoniker(g) : std::string());
+}
+
+float motherPull(const std::string& mother) {
+	auto it = s_pull.find(mother);
+	return it == s_pull.end() ? 0.0f : it->second;
+}
+
 void reset() {
+	s_milkOnly.clear();
+	s_noMilk.clear();
+	s_pull.clear();
 	for (auto& [baby, s] : s_sessions) {
 		if (Agent* b = s.babyAgent.get())
 			suckling(b, false, false);

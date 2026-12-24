@@ -6900,7 +6900,8 @@ class HomeostatMind : public CreatureMind {
 					addGoTo(p, want, n.x, n.y, "nurse:" + n.who, canWest, canEast, out, d[HUNGER]);
 					if (watch && p.tick % 10 == 0)
 						fmt::print("[homeostat] creature {} t{}: NURSE seek {} {:.0f} px want {:.3f}\n", p.creatureId, p.tick, n.who, std::fabs(dxTo(p, n.x)), want);
-				}
+				} else // (out of sight: by their own scent, as a parent looks for it)
+					followSignature(p, n.who, want, canWest, canEast, out, "nurse");
 			}
 		}
 		if (!p.nursingBaby.who.empty())

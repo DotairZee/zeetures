@@ -140,6 +140,28 @@ int layingOxytocin(const genomeFile& g, bool female);
 // (for this sex) turns into Milk: the Kai Norns' baby route
 bool milkFromParentCell(const genomeFile& g, bool female);
 
+// it lives on Milk (kaiType) and cannot yet digest solid food at this life
+// stage: every reaction that breaks Starch down needs another chemical (Bile
+// Acid) its body does not make yet (a Kai baby's Bilin emitter switches on at
+// Child). Starch it eats then sits in it, and undigested Starch keeps its
+// Hunger from rising: sixteen Hatchery Kai babies each ate once, were never
+// hungry again until they were children, and so never sought milk
+// (2026-12-23, Bunni's report). To such a baby solid food is not food
+// (CreatureAI.cpp): it stays hungry, and hunger sends it to milk.
+bool milkOnly(const genomeFile& g, bool female, int stage);
+// Now (its genome's answer kept), and only while milk is to be had: a
+// Kai-type nurser of its own in the world, or a bottle or a Baby's Milk vendor
+// within MILK_REACH px. With none, solid food at least quiets its hunger, and
+// it lives on its reserves until it is a child, as before.
+bool milkOnly(oldCreature* c);
+const float MILK_REACH = 1500.0f;
+// How strongly a mother who uses Oxytocin keeps near her baby while it lasts
+// (0-1; 0: none): half, and more the hungrier the baby is. Her Broodiness is
+// made only while she sees her baby, so one step out of sight and it was gone
+// within minutes: she spent most of its babyhood 300-1,400 px off (2026-12-23,
+// Bunni's report). It joins her genome's own bond (oldCreature::keepNearYoung).
+float motherPull(const std::string& mother);
+
 // ---- how much: by copies of Rich milk (0-2) ------------------------------------
 struct Supply {
 	float store = 0; // sips it holds when full
