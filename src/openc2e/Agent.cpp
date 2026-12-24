@@ -387,6 +387,20 @@ bool Agent::fireScript(unsigned short event, Agent* from, caosValue one, caosVal
 		if (!anything)
 			return false;
 	}
+	// C2's submarine, mid-trip (ATTR 4 off): refused whoever presses it, the
+	// hand and our callers too, not creatures alone. Those look at ATTR 4
+	// before they press, but the press arrives at the end of the tick: one
+	// sent just as another press set the submarine off restarted its trip,
+	// which took ATTR 4 off twice and gave it back once. It docked
+	// unpressable for good, and the airlock's watcher (airlock.cos), taking
+	// it to be travelling still, held the chamber flooded with the land door
+	// shut and its riders inside (Bunni, 2026-12-24: "Norns are getting stuck
+	// in the submarine, the submarine also doesn't move any more").
+	if (engine.version == 2 && (event == 1 || event == 2) && family == 3 && genus == 1 && species == 2 && !activateable()) {
+		static const bool restartTrips = devenv("OPENC2E_RESTART_TRIPS") != nullptr; // (to compare)
+		if (!restartTrips)
+			return false;
+	}
 	// a creature drinking from a water fountain or pump: an amphibian is a
 	// little less dry for it (Drying.h)
 	if (engine.version == 2 && (event == 1 || event == 2 || event == 12) && family == 2 && genus == 7 && (species == 1 || species == 2) && dynamic_cast<CreatureAgent*>(from))
