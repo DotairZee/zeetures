@@ -21,8 +21,6 @@
 
 #include "caosValue.h"
 
-#include <cassert>
-
 // TODO: this code is a first attempt and is probably completely wrong
 
 void CallButton::tick() {
@@ -30,8 +28,11 @@ void CallButton::tick() {
 	if (paused)
 		return;
 
+	// (its lift may have been removed from the world without it: a button that
+	// calls nothing)
 	Lift* ourlift = dynamic_cast<Lift*>(lift.get());
-	assert(ourlift);
+	if (!ourlift)
+		return;
 
 	if (actv == 1) {
 		// TODO: hrm..
@@ -59,10 +60,11 @@ void CallButton::tick() {
 
 bool CallButton::fireScript(unsigned short event, Agent* from, caosValue one, caosValue two) {
 	Lift* ourlift = dynamic_cast<Lift*>(lift.get());
-	assert(ourlift);
 
 	switch (event) {
 		case 1:
+			if (!ourlift)
+				return false; // (its lift was removed: the press does nothing)
 			// TODO: hrm..
 			if (ourlift->currentbutton == buttonid && (ourlift->liftAvailable() || ourlift->liftBottom() == ourlift->callbuttony[buttonid])) {
 				return false; // nuh-uh
