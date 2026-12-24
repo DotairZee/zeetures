@@ -1231,6 +1231,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	else
 		c = new c2Creature(genome, s.female, (unsigned char)s.variant, a);
 	a->setCreature(c);
+	a->bodyWaits = true; // (its pictures are made once, at the age it was saved at: bodyNow below)
 	try {
 		a->finishInit();
 	} catch (...) {
@@ -1242,6 +1243,11 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	a->genome_slots[0] = genome;
 	if (moniker.empty()) {
 		world.newMoniker(genome, "saved", a);
+		// its own moniker again before its pictures are made, when that is
+		// free: a jaguar print and lightning's marks are set by it, so they
+		// were drawn as another's until the creature first got wet
+		if (!s.moniker.empty())
+			world.history->renameMoniker(world.history->findMoniker(genome), s.moniker);
 		world.history->getMoniker(world.history->findMoniker(genome)).moveToCreature(a);
 	} else {
 		world.history->getMoniker(moniker).transferCreature(a);
@@ -1252,7 +1258,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		world.history->quiet = true; // stages reached before, not now
 		try {
 			for (int i = 0; i < s.stage; i++)
-				c->ageCreature(); // also updates genes and appearance for each stage
+				c->ageCreature(); // also updates its genes for each stage
+			a->bodyNow();
 		} catch (...) {
 			world.history->quiet = wasquiet;
 			a->kill(); // (a later age's body could not be made: as above)

@@ -64,6 +64,9 @@
 #include "creatures/Breeding.h"
 
 #include <climits>
+#ifdef __GLIBC__
+#include <malloc.h> // malloc_trim
+#endif
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/oldBrain.h"
@@ -697,6 +700,14 @@ static void dumpAgents() {
 
 
 void Engine::update() {
+	// Loading's working memory given back to the system, once the last of it
+	// has been let go of a little way into play (performance, 2026-12-24:
+	// 135 MB of 800 in a busy world; glibc keeps it otherwise).
+	if (trimSoon > 0 && --trimSoon == 0) {
+#ifdef __GLIBC__
+		malloc_trim(0); // (10 ms, once)
+#endif
+	}
 	tickdata = get_ticks_msec();
 
 	// tick the world
@@ -4647,6 +4658,7 @@ bool Engine::initialSetup() {
 		}
 		worldready = true;
 		Openc2eImgui::DefaultWorldOpened();
+		trimSoon = 30;
 		fflush(stdout); // (how the load went is in the log whatever follows)
 	}
 

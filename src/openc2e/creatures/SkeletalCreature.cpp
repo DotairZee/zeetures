@@ -962,11 +962,124 @@ static bool senileTint(float& grey, float& lift) {
 	return true;
 }
 
+void SkeletalCreature::drewLook(const char* what) {
+	if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
+		drawnLooks.push_back(what);
+}
+
+void SkeletalCreature::mutePart(int i, float grey, float lift) {
+	images[i] = world.gallery->muted(images[i], grey, lift);
+	if (i == 1)
+		headSteps.push_back({false, grey, lift, 0, 0});
+}
+
+void SkeletalCreature::tingePart(int i, int r, int g, int b, float amount) {
+	images[i] = world.gallery->tinged(images[i], r, g, b, amount);
+	if (i == 1)
+		headSteps.push_back({true, amount, (float)r, (float)g, (float)b});
+}
+
+// The last color steps of a part (letter x): what has happened to the
+// creature lately, over its breed's, its genes', and its age's colors.
+void SkeletalCreature::colourByEvents(int i, char x) {
+	// struck by lightning (Lightning.h): scorched (sooty, browned) for a
+	// while, glowing (crackling with lightning) for a night, or
+	// Frankenstein's creature's grey-green pallor. (The gallery's colour
+	// tint fills C2 pictures' see-through parts with black; muting and
+	// tingeing keep them.)
+	// Glowing (owner, 2026-12-18: "the Lichtenberg figures--but in
+	// violet"): violet Lichtenberg figures, the branching lines lightning
+	// leaves on skin, over a slight lift that keeps its own colours, never
+	// on the face (the head, and Creatures Village's ears). It was a pale
+	// gold wash that looked too like the albino colour morph. The figures
+	// are set by its moniker, so each creature has its own.
+	if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
+		tingePart(i, 120, 80, 45, 0.55f), mutePart(i, 0.1f, -0.3f), drewLook("Scorched by lightning: sooty and browned for a while");
+	else if (look == Lightning::GLOWING) {
+		mutePart(i, -0.15f, 0.08f), drewLook("Glowing from lightning: violet lightning patterns on the body for a night");
+		if (x != 'a' && x != 'o' && x != 'p') {
+			const std::string mon = world.history ? world.history->findMoniker(creature->getGenome()) : std::string();
+			uint32_t seed = 2166136261u; // (FNV-1a of the moniker and the part)
+			for (char ch : mon + x)
+				seed = (seed ^ (uint8_t)ch) * 16777619u;
+			images[i] = world.gallery->lichtenberg(images[i], seed, Color{246, 228, 255, 255}, Color{160, 90, 255, 255});
+		}
+	}
+	else if (look == Lightning::PALLID)
+		tingePart(i, 110, 160, 105, 0.7f), mutePart(i, 0.15f, 0.0f), drewLook("The grey-green pallor of a creature brought back to life");
+	// wet (WeatherCreatures.cpp: rain, or water): darker, a little
+	// richer, as soaked fur and skin are, until it dries
+	if (int wet = Weather::wetLook(this); wet > 0)
+		tingePart(i, 24, 22, 30, 0.14f * wet), mutePart(i, -0.08f * wet, 0.0f), drewLook(wet >= 2 ? "Soaked: darker until they dry" : "Damp: a little darker until they dry");
+	// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
+	// paler, fading after it is let out (owner, 2026-12-10)
+	if (float k = Experiments::frost(this); k > 0)
+		tingePart(i, 140, 228, 255, 0.62f * k), mutePart(i, 0.25f * k, 0.12f * k), drewLook("Frosted from the cryo cabinet: icy blue, fading");
+	// the collective's lights (Collective.h): beaming, and a shield
+	if (int rgb[3]; engine.version == 2)
+		if (float k = Collective::glow(this, rgb); k > 0)
+			tingePart(i, rgb[0], rgb[1], rgb[2], 0.75f * k);
+}
+
+// Its colors changed by an event alone (damp, frosted, lit): the steps in
+// colourByEvents again, over the pictures skeletonInit had before them.
+// skeletonInit finds, mends, scales, and tints every picture afresh, some
+// tens of milliseconds a creature, and a shower did it for every creature
+// it wet and again as each dried (performance, 2026-12-24). Made whole again
+// where a picture could differ otherwise: the breeds' files changed, or
+// legs recolored to the body as drawn (land legs).
+void SkeletalCreature::recolour() {
+	if (!beforeWeather[0] || landLegs == 1 || breedFilesChangedSince(breedFilesDrawn)) {
+		skeletonInit();
+		return;
+	}
+	drawnLooks = earlyLooks;
+	headSteps.resize(std::min(headSteps.size(), headStepsBefore));
+	for (int i = 0; i < SkeletalPartCount(); i++) {
+		if (!beforeWeather[i])
+			continue;
+		images[i] = beforeWeather[i];
+		colourByEvents(i, cee_bodyparts[i].letter);
+	}
+	swimFramesMade = false;
+	if (swim.on)
+		makeSwimFrames();
+	// developer aid: OPENC2E_CHECK_RECOLOUR draws it whole again too, and
+	// counts the parts whose pictures differ
+	if (static const bool check = devenv("OPENC2E_CHECK_RECOLOUR") != nullptr; check) {
+		static unsigned long asked = 0, differ = 0;
+		std::array<std::shared_ptr<creaturesImage>, 17> quick;
+		for (int i = 0; i < SkeletalPartCount(); i++)
+			quick[i] = images[i];
+		const auto looks = drawnLooks;
+		const size_t steps = headSteps.size();
+		skeletonInit();
+		for (int i = 0; i < SkeletalPartCount(); i++) {
+			bool same = (bool)quick[i] == (bool)images[i];
+			if (same && images[i] && quick[i] != images[i]) {
+				same = quick[i]->numframes() == images[i]->numframes();
+				for (unsigned int f = 0; same && f < images[i]->numframes(); f++) {
+					const Image &a = quick[i]->getImageForFrame(f), &b = images[i]->getImageForFrame(f);
+					same = a.width == b.width && a.height == b.height && a.data.size() == b.data.size() && std::equal(a.data.begin(), a.data.end(), b.data.begin());
+				}
+			}
+			differ += !same;
+			if (!same)
+				fmt::print("* CHECK_RECOLOUR t{} unid {} part {} ({}) differs, stage {}\n", world.tickcount, getUNID(), i, images[i] ? images[i]->getName() : "-", (int)creature->getStage());
+		}
+		differ += looks != drawnLooks || steps != headSteps.size();
+		if (++asked % 20 == 0)
+			fmt::print("* CHECK_RECOLOUR {} creatures, {} parts differ\n", asked, differ);
+	}
+}
+
 void SkeletalCreature::skeletonInit() {
 	glide = Glide(); // (its pictures and joints may change)
 	walkCycle = WalkCycle();
 	swimFramesMade = false; // (made again from the new pictures: makeSwimFrames)
 	drawnLooks.clear();
+	earlyLooks.clear();
+	breedFilesChangedSince(breedFilesDrawn); // (recolour: drawn from the files as they are now)
 	// starfreckle's lights (Starfreckle.h): its strength (0, 0.5 one copy,
 	// 1 two), and each part's glow, made below
 	for (auto& g : freckleGlow)
@@ -981,8 +1094,9 @@ void SkeletalCreature::skeletonInit() {
 	if (engine.version == 2 && !noPigment && CreaturesTinted() && creature->getGenome())
 		pigment = Pigment::tintOf(*creature->getGenome(), creature->isFemale());
 	auto drawn = [this](const char* what) {
-		if (std::find(drawnLooks.begin(), drawnLooks.end(), what) == drawnLooks.end())
-			drawnLooks.push_back(what);
+		drewLook(what);
+		if (std::find(earlyLooks.begin(), earlyLooks.end(), what) == earlyLooks.end())
+			earlyLooks.push_back(what);
 	};
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
@@ -1264,16 +1378,8 @@ void SkeletalCreature::skeletonInit() {
 			headSteps.clear();
 			greenEyesFrom = -1;
 		}
-		auto mute = [&](float grey, float lift) {
-			images[i] = world.gallery->muted(images[i], grey, lift);
-			if (i == 1)
-				headSteps.push_back({false, grey, lift, 0, 0});
-		};
-		auto tinge = [&](int r, int g, int b, float amount) {
-			images[i] = world.gallery->tinged(images[i], r, g, b, amount);
-			if (i == 1)
-				headSteps.push_back({true, amount, (float)r, (float)g, (float)b});
-		};
+		auto mute = [&](float grey, float lift) { mutePart(i, grey, lift); };
+		auto tinge = [&](int r, int g, int b, float amount) { tingePart(i, r, g, b, amount); };
 		// its pigment genes (Pigment.h; owner, 2026-12-23), before anything
 		// that happens to it. (Land legs took its body's colour above.)
 		if (!pigment.none() && !(legsMatched && regionOf(x) == 2)) {
@@ -1412,43 +1518,10 @@ void SkeletalCreature::skeletonInit() {
 		}();
 		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
 			mute(-babyVivid, 0.0f), drawn("Extra-vivid colours while a baby (Preferences > Creatures)");
-		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
-		// while, glowing (crackling with lightning) for a night, or
-		// Frankenstein's creature's grey-green pallor. (The gallery's colour
-		// tint fills C2 pictures' see-through parts with black; muting and
-		// tingeing keep them.)
-		// Glowing (owner, 2026-12-18: "the Lichtenberg figures--but in
-		// violet"): violet Lichtenberg figures, the branching lines lightning
-		// leaves on skin, over a slight lift that keeps its own colours, never
-		// on the face (the head, and Creatures Village's ears). It was a pale
-		// gold wash that looked too like the albino colour morph. The figures
-		// are set by its moniker, so each creature has its own.
-		if (Lightning::Look look = Lightning::lookOf(this); look == Lightning::SCORCHED)
-			tinge(120, 80, 45, 0.55f), mute(0.1f, -0.3f), drawn("Scorched by lightning: sooty and browned for a while");
-		else if (look == Lightning::GLOWING) {
-			mute(-0.15f, 0.08f), drawn("Glowing from lightning: violet lightning patterns on the body for a night");
-			if (x != 'a' && x != 'o' && x != 'p') {
-				const std::string mon = world.history ? world.history->findMoniker(creature->getGenome()) : std::string();
-				uint32_t seed = 2166136261u; // (FNV-1a of the moniker and the part)
-				for (char ch : mon + x)
-					seed = (seed ^ (uint8_t)ch) * 16777619u;
-				images[i] = world.gallery->lichtenberg(images[i], seed, Color{246, 228, 255, 255}, Color{160, 90, 255, 255});
-			}
-		}
-		else if (look == Lightning::PALLID)
-			tinge(110, 160, 105, 0.7f), mute(0.15f, 0.0f), drawn("The grey-green pallor of a creature brought back to life");
-		// wet (WeatherCreatures.cpp: rain, or water): darker, a little
-		// richer, as soaked fur and skin are, until it dries
-		if (int wet = Weather::wetLook(this); wet > 0)
-			tinge(24, 22, 30, 0.14f * wet), mute(-0.08f * wet, 0.0f), drawn(wet >= 2 ? "Soaked: darker until they dry" : "Damp: a little darker until they dry");
-		// frozen in the cryo cabinet (Experiments.h): icy cyan, a little
-		// paler, fading after it is let out (owner, 2026-12-10)
-		if (float k = Experiments::frost(this); k > 0)
-			tinge(140, 228, 255, 0.62f * k), mute(0.25f * k, 0.12f * k), drawn("Frosted from the cryo cabinet: icy blue, fading");
-		// the collective's lights (Collective.h): beaming, and a shield
-		if (int rgb[3]; engine.version == 2)
-			if (float k = Collective::glow(this, rgb); k > 0)
-				tinge(rgb[0], rgb[1], rgb[2], 0.75f * k);
+		beforeWeather[i] = images[i];
+		if (i == 1)
+			headStepsBefore = headSteps.size();
+		colourByEvents(i, x);
 	}
 	// a set mended whole stands with both feet on the ground, from the front
 	// and the back: rounding, joint after joint, had one in the air
@@ -3303,6 +3376,16 @@ void SkeletalCreature::finishInit() {
 	Agent::finishInit();
 
 	processGenes();
+	if (bodyWaits)
+		return; // (made once, at its own age: bodyNow)
+	skeletonInit();
+	setPose(0);
+}
+
+void SkeletalCreature::bodyNow() {
+	if (!bodyWaits)
+		return;
+	bodyWaits = false;
 	skeletonInit();
 	setPose(0);
 }
@@ -3312,6 +3395,8 @@ void SkeletalCreature::creatureAged() {
 	walkStride = 0; // (grown: its stride is measured again)
 
 	processGenes();
+	if (bodyWaits)
+		return;
 	skeletonInit();
 	recalculateSkeleton();
 }

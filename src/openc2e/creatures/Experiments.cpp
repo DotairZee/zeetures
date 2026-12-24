@@ -351,7 +351,7 @@ void setFrost(Agent* a, float k) {
 	else
 		s_drawn[a] = {AgentRef(a), k};
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
-		sc->skeletonInit();
+		sc->recolour();
 }
 
 // stood still facing the viewer, its face still, its eyes shut

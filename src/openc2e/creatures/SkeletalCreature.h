@@ -82,6 +82,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	std::shared_ptr<creaturesImage> images[17];
 	float partk[17] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; // each part's growth scale (stage growth)
 	std::vector<std::string> drawnLooks; // (looksDrawn)
+	// for recolour: each part's picture, and the looks and the head's steps,
+	// as skeletonInit had them before colourByEvents
+	std::array<std::shared_ptr<class creaturesImage>, 17> beforeWeather;
+	std::vector<std::string> earlyLooks;
+	size_t headStepsBefore = 0;
+	unsigned breedFilesDrawn = 0;
+	void colourByEvents(int i, char x);
+	void mutePart(int i, float grey, float lift);
+	void tingePart(int i, int r, int g, int b, float amount);
+	void drewLook(const char* what);
 	bool oldWithoutArt = false; // old, and its breed has no old-age pictures (a lighter grey; skeletonInit)
 	std::shared_ptr<creaturesImage> headSource; // (headSourceSprite)
 	struct HeadStep {
@@ -309,6 +319,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static bool bodyOrLeg(int part); // the body, a thigh, shin or foot (spank, push)
 
 	void skeletonInit();
+	// its colors alone again: damp, frosted, or lit (see SkeletalCreature.cpp)
+	void recolour();
+	// A creature brought back at an age it reached before (a saved
+	// world) grows up again from a baby, for its genes; its pictures were
+	// found, mended, and colored at every age on the way, and thrown away:
+	// most of a crowded world's loading (performance, 2026-12-24). Set
+	// before finishInit, they wait for bodyNow, at the age it stops at.
+	// Until then it has no pictures: nothing may draw, tick, or measure it.
+	bool bodyWaits = false;
+	void bodyNow();
 	// developer aid (the director's "freckle" cue): starfreckle's surge held
 	// at f (0-1), or left to its feelings again (-1)
 	void holdFreckleSurge(float f) { freckleHold = f; }

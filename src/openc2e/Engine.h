@@ -129,6 +129,7 @@ class Engine {
 	std::set<std::string> patchesApplied;
 	void injectMissingBuiltinCobs();
 	bool worldready = false; // C1/C2: the world (and any saved state) has finished loading
+	int trimSoon = 0; // ticks until loading's memory is given back (update)
 	bool autosave = true; // C1/C2: save the world on quit and when switching worlds (--no-autosave)
 	const std::vector<std::string>& getCommandLineArgs() const { return cmdline_args; }
 
