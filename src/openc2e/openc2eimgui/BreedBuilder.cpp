@@ -2366,6 +2366,11 @@ void DrawBreedBuilder() {
 		LayEgg(s_message);
 		fmt::print("* Breed Builder: {}\n", s_message);
 	}
+	static bool bodies = false;
+	if (bodies && world.tickcount > 20) {
+		bodies = false;
+		TryBodies();
+	}
 	static unsigned int testAt = 0, dropAt = 0, tellAt = 0;
 	static AgentRef dropped;
 	if (tellAt && world.tickcount > tellAt) {
@@ -2488,6 +2493,7 @@ void DrawBreedBuilder() {
 				Install(s_message);
 				fmt::print("* Breed Builder: {}\n", s_message);
 			}
+			bodies = steps.find("bodies") != std::string::npos;
 			layWhenReady = steps.find("lay") != std::string::npos;
 			s_showTestPopup = steps.find("popup") != std::string::npos;
 			if (steps.find("baby") != std::string::npos)

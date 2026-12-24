@@ -253,6 +253,7 @@ const Bytes& BaseGenome();
 Bytes ProjectGenome(int species = -1, int slot = -1);
 std::shared_ptr<genomeFile> ProjectGenomeRead(); // (kept until a change)
 void PrintDials(); // (developer aid)
+void TryBodies(); // (developer aid)
 std::string GenomeFileName(int slot); // "sapphire norns aa.gen"
 void GenomeTab();
 void SetGenome(const std::string& label, const Bytes& bytes); // to start from (empty: the ordinary one)

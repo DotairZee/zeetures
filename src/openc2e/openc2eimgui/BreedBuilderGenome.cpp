@@ -15,7 +15,8 @@
 //                down each life stage begins
 //   metabolism   the organs' clock rates
 //   immunity     how fast an antigen is turned into its antibody
-//   fertility    how fast the sex hormones are made
+//   fertility    how fertile and receptive her hormones make her, and how long
+//                she rests between (a mating's chance: Breeding.cpp)
 //   breathing    what the Air emitter reads (oldCreature::readBreathing)
 // Temperament, mind, and seasons are not in a C2 genome: they are drawn as
 // a creature hatches, and the breed gives its founders their own draw
@@ -27,6 +28,12 @@
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "World.h"
+#include "common/devenv.h"
+#include "creatures/CreatureAgent.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/TestCreatures.h"
+#include "historyManager.h"
 #include "common/io/SpanReader.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
@@ -43,6 +50,7 @@
 #include <cmath>
 #include <cstring>
 #include <ctime>
+#include <sstream>
 #include <fmt/format.h>
 #include <fstream>
 #include <random>
@@ -254,6 +262,25 @@ RawGene NewGene(std::initializer_list<int> bytes, const char* why) {
 
 // babies that live on milk alone, as Kai norns' do (Nursing.h: milkOnly):
 // milk is broken down at any age, solid food only from childhood
+void TurnFertility(std::vector<RawGene>& genes, float v) {
+	// the receptors of organ 1, tissue 2: locus 0 fertile, 1 receptive. Of
+	// hers (his only says whether he can), the one that reads her Oestrogen
+	// (105) gives less, or begins sooner; the inverted one, Progesterone
+	// (108) switching her off, switches later; she is receptive besides
+	for (auto& g : genes) {
+		const uint8_t* d = g.b.data() + DATA;
+		if (g.b[0] != 1 || g.b[1] != 0 || g.b.size() < DATA + 8 || d[0] != 1 || d[1] != 2 || d[2] > 1 || d[3] == 106)
+			continue;
+		const bool off = d[7] & 1;
+		if (d[2] == 0 && !off)
+			v < 0 ? Put(g, 6, (int)std::lround(d[6] * (1 + 0.85f * v)), "Fertility") : Put(g, 4, (int)std::lround(d[4] * (1 - 0.9f * v)), "Fertility");
+		else if (d[2] == 0 && v > 0)
+			Put(g, 4, (int)std::lround(d[4] + (235 - d[4]) * v), "Fertility");
+		else if (d[2] == 1 && !off && v > 0)
+			Put(g, 5, (int)std::lround(d[5] + (255 - d[5]) * v), "Fertility");
+	}
+}
+
 void MilkOnly(std::vector<RawGene>& genes) {
 	const char* why = "Babies' food";
 	for (auto& g : genes) {
@@ -388,8 +415,8 @@ void MakeGenes() {
 						return true;
 			return false;
 		});
-	if (const float v = DialValue("fertility")) // (Oestrogen and Testosterone)
-		TurnReactions(s_genes, (int)std::lround(v * 2), "Fertility", [](const uint8_t* r) { return r[5] == 105 || r[5] == 106 || r[7] == 105 || r[7] == 106; });
+	if (const float v = DialValue("fertility"))
+		TurnFertility(s_genes, v);
 	if (const int b = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0; b > 0)
 		Breathing(s_genes, b);
 	if (s_proj.milkOnly)
@@ -505,6 +532,109 @@ void PrintDials() {
 			const auto a = TintAmounts(*g, f), b = TintAmounts(*s_baseRead, f);
 			fmt::print("* TINT {}: {} {} {} {} {} (came {} {} {} {} {})\n", f ? "female" : "male", a[0], a[1], a[2], a[3], a[4], b[0], b[1], b[2], b[3], b[4]);
 		}
+}
+
+// developer aid ("bodies" among the Builder's steps): whole lives lived by
+// the body's chemistry alone, two for the genome as it came and for each risky
+// slider at its ends, fed whenever they are hungry; how long each stage took,
+// what they ate, and what they died of. OPENC2E_TEST_BODIES=N/M: every Mth
+// trial, from the Nth (to share them among several games).
+void TryBodies() {
+	struct Body : c2Creature {
+		using c2Creature::c2Creature;
+		// (what c2Creature::tick does for the body, standing in a mild,
+		// half lit room, or in the water for one that breathes only that)
+		void live(bool water) {
+			senses[0] = 255, senses[4] = 128, senses[9] = water ? 0 : 255, underwaterTicks = 0;
+			if (ticks % 8 == 0)
+				tickBrain(); // (the brain's activity feeds an enzyme the body makes energy with)
+			tickSlowly();
+			chemicals[15] = (unsigned char)std::max(0, (int)chemicals[15] - 5);
+			if (alive && ticks % 50 == 0)
+				watchHealth();
+		}
+		std::string end() const { return diedofoldage ? "of old age" : diedof; }
+	};
+	struct Trial {
+		const char* name;
+		std::map<std::string, int> dials;
+		bool milk = false;
+	};
+	const std::vector<Trial> trials = {{"as it came", {}}, {"metabolism -100", {{"metabolism", -100}}}, {"metabolism +100", {{"metabolism", 100}}}, {"immunity -100", {{"immunity", -100}}}, {"immunity +100", {{"immunity", 100}}}, {"fertility -100", {{"fertility", -100}}}, {"fertility +100", {{"fertility", 100}}}, {"lifespan -100", {{"lifespan", -100}}}, {"lifespan +100", {{"lifespan", 100}}}, {"breathes both", {{"breathes", 1}}}, {"breathes water", {{"breathes", 2}}}, {"hunger -100", {{"hunger", -100}}}, {"hunger +100", {{"hunger", 100}}}, {"air -100", {{"air", -100}}}, {"every drive +100", {{"pain", 100}, {"cold", 100}, {"heat", 100}, {"tiredness", 100}, {"sleepiness", 100}, {"fear", 100}, {"anger", 100}, {"stress", 100}}}, {"every drive -100", {{"pain", -100}, {"cold", -100}, {"heat", -100}, {"tiredness", -100}, {"sleepiness", -100}, {"fear", -100}, {"anger", -100}, {"stress", -100}}}, {"all of the body +100", {{"metabolism", 100}, {"immunity", 100}, {"fertility", 100}, {"lifespan", 100}}}, {"all of the body -100", {{"metabolism", -100}, {"immunity", -100}, {"fertility", -100}}}, {"milk only (no milk given)", {}, true}};
+	int from = 0, every = 1;
+	// (a meal as food gives it: starch, fat, water, and hunger eased; or
+	// OPENC2E_TEST_MEAL="73=80,74=50")
+	std::vector<std::pair<int, int>> meal = {{73, 120}, {74, 60}, {97, 60}, {37, 120}};
+	if (const char* e = devenv("OPENC2E_TEST_MEAL")) {
+		meal.clear();
+		std::stringstream ss(e);
+		int chem = 0, much = 0;
+		for (std::string part; std::getline(ss, part, ',');)
+			if (std::sscanf(part.c_str(), "%d=%d", &chem, &much) == 2)
+				meal.push_back({chem & 255, much & 255});
+	}
+	if (const char* e = devenv("OPENC2E_TEST_BODIES"))
+		std::sscanf(e, "%d/%d", &from, &every);
+	// (OPENC2E_TEST_GERMS=N: N of a germ's antigen each half hour, all life long)
+	const int germs = devenv("OPENC2E_TEST_GERMS") ? std::atoi(devenv("OPENC2E_TEST_GERMS")) : 0;
+	const auto kept = s_proj.dials;
+	const bool milk = s_proj.milkOnly, wasQuiet = world.history->quiet;
+	world.history->quiet = true;
+	for (int i = from; i < (int)trials.size(); i += std::max(1, every)) {
+		s_proj.dials = trials[i].dials, s_proj.milkOnly = trials[i].milk;
+		s_textGen++;
+		const bool water = trials[i].dials.count("breathes") && trials[i].dials.at("breathes") == 2;
+		for (const bool female : {true, false}) {
+			auto genome = ReadGenome(ProjectGenome(s_proj.species, 0));
+			auto* a = new SkeletalCreature(4);
+			auto* c = new Body(genome, female, 0, a);
+			a->setCreature(c);
+			a->finishInit();
+			a->genome_slots[0] = genome;
+			world.newMoniker(genome, "test", a);
+			const std::string mon = world.history->findMoniker(genome);
+			TestCreatures::add(mon);
+			world.history->getMoniker(mon).moveToCreature(a);
+			c->born();
+			std::string stages;
+			long t = 0, lastMeal = -1000, meals = 0, hungry = 0, sick = 0, adultFor = 0, hormone = 0, fertile = 0, babyFor = 0, starch = 0;
+			int stage = c->getStage(), leastFuel = 255;
+			for (; t < 80 * 36000L && c->isAlive(); t++) {
+				c->live(water);
+				if (c->isAlive() && c->getStage() != stage)
+					stage = c->getStage(), stages += fmt::format(" {:.2f}", t / 36000.0);
+				hungry += c->getChemical(3) > 100;
+				if (c->getStage() == adult)
+					adultFor++, hormone += c->getChemical(105) + c->getChemical(106), fertile += (long)std::lround(100.0 * c->getFertile() / 255 * (0.5 + 0.5 * c->getReceptive() / 255.0));
+				if (c->getStage() == baby)
+					babyFor++, starch += c->getChemical(73);
+				if (germs && t % 18000 == 9000)
+					c->addChemical((unsigned char)(248 + (t / 18000) % 8), (unsigned char)germs);
+				if (germs)
+					for (int k = 248; k < 256; k++)
+						sick += c->getChemical((unsigned char)k);
+				if (static const bool trace = devenv("OPENC2E_TEST_BODY_TRACE") != nullptr; trace && t < 72000 && (t < 600 ? t % 60 == 0 : t % 3000 == 0)) {
+					std::string all;
+					for (int k = 1; k < 200; k++)
+						if (c->getChemical(k))
+							all += fmt::format(" {}:{}", KitChemicalNames()[k], c->getChemical(k));
+					fmt::print("* TRACE {} {}:{}\n", trials[i].name, t, all);
+				}
+				if (t > 3000)
+					leastFuel = std::min(leastFuel, (int)c->getChemical(99));
+				if (c->getChemical(3) > 50 && t - lastMeal >= 600) {
+					lastMeal = t, meals++;
+					for (const auto& [chem, much] : meal)
+						c->addChemical((unsigned char)chem, (unsigned char)much);
+				}
+			}
+			fmt::print("* BODY {} {}: {} after {:.2f} h at stage {} ({}); stages began at{}; {:.1f} meals an hour, hungry {:.0f}% of the time, least ATP {}, antigens {:.1f} on average; an adult's sex hormones {:.0f}, a mating's chance {:.0f} in 100; a baby's undigested starch {:.0f}\n", trials[i].name, female ? "female" : "male", c->isAlive() ? "ALIVE" : "died", t / 36000.0, (int)c->getStage(), c->isAlive() ? "" : c->end(), stages, meals / (t / 36000.0), 100.0 * hungry / t, leastFuel, (double)sick / t, (double)hormone / std::max(1L, adultFor), (double)fertile / std::max(1L, adultFor), (double)starch / std::max(1L, babyFor));
+			a->kill();
+		}
+	}
+	world.history->quiet = wasQuiet;
+	s_proj.dials = kept, s_proj.milkOnly = milk;
+	s_textGen++;
 }
 
 std::string GenomeFileName(int slot) {
@@ -1021,7 +1151,7 @@ void NaturePage() {
 	body("size", "Size", "Small", "Large", {fmt::format("{:.0f}% of the usual.", 100 * (DialValue("size") > 0 ? 1 + 0.3f * DialValue("size") : 1 + 0.25f * DialValue("size"))), false}, "How large their pictures are made. It is in the pictures, so it comes with their parts, not their other genes.", true);
 	body("metabolism", "Metabolism", "Slow", "Fast", by("metabolism", "Slow and thrifty.", "Burns food fast; heals sooner."), "How fast their organs run. Fast: they eat more, and heal and recover sooner.");
 	body("immunity", "Immunity", "Sickly", "Robust", by("immunity", "Slow to get well.", "Soon shakes off illness."), "How fast they make antibodies when they are ill.");
-	body("fertility", "Fertility", "Rarely", "Often", by("fertility", "Slow to have young.", "Quick to have young."), "How fast their sex hormones build up.");
+	body("fertility", "Fertility", "Rarely", "Often", by("fertility", "Slow to have young.", "Quick to have young."), "How likely a mating is to give an egg: how fertile the females are, and how soon they are again.");
 	Row("Seasons", "Even", "Strong", t.season.middle, -2, 2, 0, &t.season.spread, HowMuch(t.season.middle, "even through the year", "changed by the seasons"), "How much the seasons change them: eating more before winter, sleeping more in it.", words);
 	ImGui::Spacing();
 	Heading("Their life, in hours of play");
