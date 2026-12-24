@@ -36,6 +36,7 @@
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
 #include "creatures/Heredity.h"
+#include "creatures/BorgNorns.h"
 #include "creatures/Starfreckle.h"
 #include "creatures/Achievements.h"
 #include "SkyTint.h"
@@ -799,6 +800,7 @@ void SkeletalCreature::skeletonInit() {
 	// the genes give it, whatever breed it is, so a crossbreed with the
 	// tail has it too; not from land legs (kept as read before).
 	std::shared_ptr<creaturesImage> shinLeft, shinRight;
+	std::shared_ptr<creaturesImage> bodyPicture; // (as found, before any colouring)
 
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
@@ -847,7 +849,8 @@ void SkeletalCreature::skeletonInit() {
 			while (var > -1 && !images[i]) {
 				int stage_to_try = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 				while (stage_to_try > -1 && !images[i]) {
-					images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
+					if (!BorgNorns::leftOut(x, spe, tryfemale, stage_to_try, var))
+						images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
 					if (images[i]) {
 						foundstage = stage_to_try;
 						foundvar = var;
@@ -888,6 +891,9 @@ void SkeletalCreature::skeletonInit() {
 		// found (same sex, age and breed). Looking it up as male only gave
 		// female golden norns (breed k, whose male and female heads differ
 		// in size and neck point) the male neck points: heads rode high.
+		// (the Borg Norns': worked out from the breeds they were drawn over)
+		const bool borg = engine.version == 2 && foundstage >= 0 && BorgNorns::isPack(spe, foundvar);
+		const attFile* mended = borg ? BorgNorns::joints(x, spe, foundfemale, foundstage, foundvar) : nullptr;
 		decltype(findBodyDataFile("")) attpath;
 		if (foundstage >= 0)
 			attpath = findBodyDataFile(x + dataString(foundstage, foundfemale, spe, foundvar) + ".att");
@@ -900,7 +906,7 @@ void SkeletalCreature::skeletonInit() {
 			}
 			var = var > 26 ? 25 : var - 1;
 		}
-		if (attpath.empty())
+		if (attpath.empty() && !mended)
 			throw Exception(fmt::format("SkeletalCreature couldn't find body data for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, creature->getStage()));
 
 		// load ATT file
@@ -922,7 +928,9 @@ void SkeletalCreature::skeletonInit() {
 				return false;
 			}
 		};
-		if (!readAtt(attpath, att[i])) {
+		if (mended)
+			att[i] = *mended;
+		else if (!readAtt(attpath, att[i])) {
 			bool found = false;
 			for (int sp : {(int)spe, 0}) {
 				for (int v = sp == spe ? partvariant : 0; v > -1 && !found; v = v > 26 ? 25 : v - 1)
@@ -942,6 +950,10 @@ void SkeletalCreature::skeletonInit() {
 		}
 
 		images[i] = tintBodySprite(images[i]);
+		if (i == 0)
+			bodyPicture = images[0];
+		if (borg && BorgNorns::childsLimb(x, foundstage, creature->getStage()))
+			images[i] = BorgNorns::machineGray(images[i], bodyPicture);
 		// land legs (H norn's, or its childhood's): recoloured to its body's
 		// mean colour now, the shading kept (owner, 2026-12-16)
 		if (legsMatched && regionOf(x) == 2 && images[0]) {
@@ -986,9 +998,12 @@ void SkeletalCreature::skeletonInit() {
 
 		// a breed drawn at one age only, scaled to the life stage: the
 		// pictures and every joint point together, so the parts still meet
-		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, foundstage, creature->getStage())
+		// (the Borg Norns' adolescent pictures are drawn the size of a child)
+		const int drawnStage = borg ? BorgNorns::sizedAs(foundstage) : foundstage;
+		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, drawnStage, creature->getStage())
 								 : stageScale(spe, foundfemale, foundvar, creature->getStage());
-		k *= proportionFit(x, spe, foundfemale, foundvar, foundstage); // (young drawn as a shrunk adult)
+		if (!borg) // (theirs are drawn over the game's own young: BorgNorns.h)
+			k *= proportionFit(x, spe, foundfemale, foundvar, foundstage); // (young drawn as a shrunk adult)
 		// land legs from its childhood (legsStage), sized as C2's own H
 		// norn's legs are to its body, at the stage they share nearest its
 		// own, against its body as drawn (owner, 2026-12-16: grown by the

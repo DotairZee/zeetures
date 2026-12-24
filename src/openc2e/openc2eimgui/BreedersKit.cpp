@@ -26,6 +26,7 @@
 #include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
 #include "FlightMenu.h"
+#include "creatures/BorgNorns.h"
 #include "creatures/Flight.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
@@ -626,6 +627,8 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 	int standard = species == 0 ? breedSlotFromName("h") : 0;
 	for (int sl : {slot, standard})
 		for (int st = stage; st >= 0; st--) {
+			if (BorgNorns::leftOut(letter, species, female, st, sl))
+				continue;
 			std::string stem = fmt::format("{}{}{}{}", letter, species + (female ? 4 : 0), st, breedSlotName(sl));
 			std::string img;
 			for (const char* ext : {".png", ".s16", ".c16"})
@@ -633,6 +636,11 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 					img = stem + ext;
 			if (img.empty())
 				continue;
+			if (const attFile* mended = BorgNorns::joints(letter, species, female, st, sl)) {
+				image = img;
+				att = *mended;
+				return true;
+			}
 			auto it = attCache.find(stem);
 			if (it == attCache.end()) {
 				auto path = findBodyDataFile(stem + ".att");

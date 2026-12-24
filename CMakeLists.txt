@@ -389,6 +389,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Heredity.cpp
 	src/openc2e/creatures/Pigment.cpp
 	src/openc2e/creatures/Collective.cpp
+	src/openc2e/creatures/BorgNorns.cpp
 	src/openc2e/creatures/Starfreckle.cpp
 	src/openc2e/creatures/Hive.cpp
 	src/openc2e/creatures/Assimilation.cpp
@@ -548,6 +549,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MonochromeTest.cpp
 	src/openc2e/tests/PigmentTest.cpp
 	src/openc2e/tests/CollectiveTest.cpp
+	src/openc2e/tests/BorgNornsTest.cpp
 	src/openc2e/tests/StarfreckleTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
