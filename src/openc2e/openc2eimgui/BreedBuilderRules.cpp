@@ -219,7 +219,7 @@ void Assimilated(const Recipes::Chosen& chosen) {
 			if (step)
 				turned.insert(TURN[step - 1].begin(), TURN[step - 1].end());
 			// (those not turned yet, in grey: whoever they are)
-			auto parts = PlaceParts(4, true, WALK[0]);
+			auto parts = PlaceParts(4, true, WalkPoses(4, true)[0]);
 			std::vector<Pic> grey(parts.size());
 			for (size_t i = 0; i < parts.size(); i++)
 				if (parts[i].pic && !turned.count(parts[i].part)) {

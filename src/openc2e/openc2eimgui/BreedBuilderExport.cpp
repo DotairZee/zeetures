@@ -12,6 +12,7 @@
 #include "Breeds.h"
 #include "C2KitsInternal.h"
 #include "ImGuiUtils.h"
+#include "PathResolver.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
@@ -24,17 +25,18 @@
 #include <cstring>
 #include <fmt/format.h>
 #include <fstream>
+#include <set>
 #include <sstream>
 
 namespace fs = std::filesystem;
 
 namespace Openc2eImgui::Builder {
 
-namespace {
-
 std::string BreedName() {
 	return s_proj.traits.name.empty() ? s_proj.name : s_proj.traits.name;
 }
+
+namespace {
 
 std::string Lower(std::string s) {
 	if (!s.empty())
@@ -119,6 +121,8 @@ std::string Readme() {
 		s += "\n";
 	}
 	s += "Installing\n" + Wrapped("They need Zeetures. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
+	if (std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from >= 0; }))
+		s += "Their pictures\n" + Wrapped("Some of their parts are those of the game's own breeds. None of the game's pictures are in this zip: Zeetures takes them from your own copy of Creatures 2.", 72, "  ") + "\n";
 	if (!t.credits.empty())
 		s += "Credits\n" + Wrapped(t.credits, 72, "  ") + "\n";
 	s += "Sharing\n" + Wrapped(std::string(BreedTraits::sharingChoices()[t.sharing]) + ".", 72, "  ");
@@ -133,6 +137,73 @@ std::string Readme() {
 
 } // namespace
 
+// A breed with parts of the game's own breeds is shared without them: the zip
+// says which breeds' they are, and in what colours and size, and the other
+// player's own copy of the game supplies the pictures (owner's ground rule:
+// the game's files are never passed on)
+const char* const MIX_FILE = "mix.zeetures";
+
+namespace {
+bool Taken(int part) {
+	return s_proj.parts[part].from != NOT_TAKEN;
+}
+int TakenParts() {
+	int n = 0;
+	for (int i = 0; i < 14; i++)
+		n += Taken(i);
+	return n;
+}
+} // namespace
+
+std::string MixText(int slot) {
+	Project mix;
+	mix.name = "mix";
+	mix.species = s_proj.species, mix.slot = slot, mix.refSlot = s_proj.refSlot;
+	mix.paint = s_proj.paint, mix.paintEyes = s_proj.paintEyes;
+	if (auto size = s_proj.dials.find("size"); size != s_proj.dials.end())
+		mix.dials.insert(*size);
+	for (int i = 0; i < 14; i++)
+		mix.parts[i].from = s_proj.parts[i].from, mix.parts[i].drawEach = IsFoot(i);
+	return Serialize(mix);
+}
+
+std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, std::string& note) {
+	std::vector<std::pair<std::string, Bytes>> files;
+	Project mix;
+	if (!Deserialize(text, mix) || mix.slot < 0 || mix.slot >= BREED_SLOTS || mix.species > 2) {
+		note = "Its list of the game's own parts can't be read, so those parts are missing.";
+		return files;
+	}
+	const auto& breeds = GameBreeds(mix.species);
+	std::set<int> lacking;
+	for (auto& p : mix.parts) {
+		p.ages.clear(); // (it has no drawings, whatever it says)
+		if (p.from >= 0 && !FindGameBreed(mix.species, p.from)) {
+			lacking.insert(p.from);
+			p.from = breeds.empty() ? NOT_TAKEN : FindGameBreed(mix.species, DefaultReference(mix.species)) ? DefaultReference(mix.species) : breeds[0].slot;
+		}
+	}
+	if (!lacking.empty())
+		note = breeds.empty() ? "Your copy of the game has none of the breeds they are mixed from, so those parts are missing." : fmt::format("Your copy of the game lacks {} of the breeds they are mixed from: {} takes the place of those parts.", lacking.size(), FindGameBreed(mix.species, DefaultReference(mix.species)) ? FindGameBreed(mix.species, DefaultReference(mix.species))->name : breeds[0].name);
+	if (mix.refSlot < 0 || !FindBreed(mix.species, mix.refSlot))
+		mix.refSlot = DefaultReference(mix.species);
+	const int slot = mix.slot;
+	const fs::path work = getUserDataDir() / "import-work";
+	std::error_code ec;
+	fs::remove_all(work, ec);
+	std::vector<std::string> stems;
+	{
+		Aside only(std::move(mix), {});
+		if (!WritePictures(work, work, slot, stems, Taken))
+			note = "The parts from your own game couldn't be made ready.";
+	}
+	for (auto& s : stems)
+		for (const char* ext : {".s16", ".att"})
+			files.push_back({s + ext, ReadBytes(work / (s + ext))});
+	fs::remove_all(work, ec);
+	return files;
+}
+
 bool ExportZip(const fs::path& to, std::string& msg) {
 	if (!ReadyForGame(msg))
 		return false;
@@ -144,7 +215,7 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 	std::error_code ec;
 	fs::remove_all(work, ec);
 	std::vector<std::string> stems;
-	const bool wrote = WritePictures(work, work, slot, stems);
+	const bool wrote = WritePictures(work, work, slot, stems, [](int i) { return !Taken(i); });
 	for (const char* ext : {".s16", ".att"})
 		for (auto& s : stems)
 			files.push_back({(std::strcmp(ext, ".s16") == 0 ? "Images/" : "Body Data/") + s + ext, ReadBytes(work / (s + ext))});
@@ -175,6 +246,10 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 		own(name);
 	const std::string traits = "# A breed made in Zeetures: what they have beside their pictures and genome\n" + BreedTraits::write(t), readme = Readme();
 	files.push_back({"breed.zeetures", Bytes(traits.begin(), traits.end())});
+	if (TakenParts()) {
+		const std::string mix = MixText(slot);
+		files.push_back({MIX_FILE, Bytes(mix.begin(), mix.end())});
+	}
 	files.push_back({"readme.txt", Bytes(readme.begin(), readme.end())});
 	const auto zip = KitWriteZip(files);
 	// (written beside, then renamed: a half written zip is never left)
@@ -205,6 +280,14 @@ static bool s_exportOpen = false, s_checkOpen = false;
 
 void OpenExport() {
 	s_exportOpen = true;
+}
+
+void AskWhereToExport() {
+	AskForFile("export", "Zip files", "zip", true, [] {
+		const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
+		const std::string name = fmt::format("{}-{}.zip", CleanName(BreedName()), s_proj.traits.version.empty() ? "1.0" : CleanName(s_proj.traits.version) == "breed" ? "1.0" : fs::path(s_proj.traits.version).filename().string());
+		return docs ? (fs::path(docs) / name).string() : name;
+	}());
 }
 
 void ExportWindow() {
@@ -256,8 +339,9 @@ void ExportWindow() {
 		for (auto& g : t.gifts)
 			(g.key.rfind("recipe:", 0) == 0 ? recipes : gifts)++;
 		const auto changes = ChangesInWords();
-		row("Pictures and body data", true, "392 files: 14 parts at 7 ages, for both sexes");
-		row("Paint", paint, paint ? "in the pictures" : "none");
+		const int own = 14 - TakenParts();
+		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which of the game's breeds {} part{} from: other players' own games supply those pictures", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are"));
+		row("Paint", paint, !paint ? "none" : TakenParts() ? "painted on again as they are imported" : "in the pictures");
 		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
 		row("Tint", s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on, s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on ? "in the genome's pigment genes" : "as it came");
 		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
@@ -283,11 +367,7 @@ void ExportWindow() {
 		ImGui::PopTextWrapPos();
 	}
 	if (ImGui::Button("Export..."))
-		AskForFile("export", "Zip files", "zip", true, [] {
-			const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-			const std::string name = fmt::format("{}-{}.zip", CleanName(BreedName()), s_proj.traits.version.empty() ? "1.0" : CleanName(s_proj.traits.version) == "breed" ? "1.0" : fs::path(s_proj.traits.version).filename().string());
-			return docs ? (fs::path(docs) / name).string() : name;
-		}());
+		AskWhereToExport();
 	ImGui::SameLine();
 	if (ImGui::Button("Cancel"))
 		s_exportOpen = false;
@@ -322,6 +402,10 @@ std::vector<Item> MakeList() {
 		const Part& pt = s_proj.parts[i];
 		const std::string name = PARTS[i].name;
 		const bool ok = std::find(missing.begin(), missing.end(), name) == missing.end();
+		if (pt.from != NOT_TAKEN) {
+			add("Pictures", NEEDED, true, "", name + (pt.from == LEFT_OUT ? ": they have no tail" : ": the game's own, " + TakenName(s_proj.species, pt.from)), "Sprites").part = i;
+			continue;
+		}
 		add("Pictures", NEEDED, ok, name + (pt.drawn() ? ": a side view's joints are not placed" : ": not drawn"), name + ": drawn, with its joints", "Sprites").part = i;
 		if (!pt.drawn())
 			continue;
@@ -526,7 +610,9 @@ void ChecklistWindow() {
 
 namespace {
 
-bool Field(const char* id, std::string& v, size_t most, ImVec2 box = ImVec2(0, 0), const char* hint = "") {
+} // namespace
+
+bool Field(const char* id, std::string& v, size_t most, ImVec2 box, const char* hint) {
 	std::vector<char> text(most + 1, 0);
 	std::snprintf(text.data(), text.size(), "%s", v.c_str());
 	bool edited;
@@ -544,8 +630,6 @@ bool Field(const char* id, std::string& v, size_t most, ImVec2 box = ImVec2(0, 0
 		ChangedText();
 	return edited;
 }
-
-} // namespace
 
 void DescriptionTab() {
 	BreedTraits::Traits& t = s_proj.traits;
@@ -603,7 +687,7 @@ void DescriptionTab() {
 		ImGui::TextColored(ImColor(ok ? GREEN : IM_COL32(240, 180, 80, 255)), "%s %s", ok ? "+" : "o", (ok ? good : bad).c_str());
 		ImGui::PopTextWrapPos();
 	};
-	line(missing.empty(), "every part is drawn", fmt::format("{} of 14 parts still to do", missing.size()));
+	line(missing.empty(), "every part is there", fmt::format("{} of 14 parts still to do", missing.size()));
 	line(!s_proj.tried.empty(), "tried in the game", "not tried in the game yet");
 	line(RuleProblems().empty(), "their rules can all be read", "some of their rules can't be read");
 	line(s_proj.genomeFile.empty() || !t.credits.empty(), "credits are in order", fmt::format("credit whoever made the genome they began from ({})", s_proj.genomeLabel));

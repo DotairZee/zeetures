@@ -466,6 +466,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/C2EyeView.cpp
 	src/openc2e/openc2eimgui/BreedBuilder.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
+	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
+	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
+	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp
 	src/openc2e/openc2eimgui/BreedBuilderGenome.cpp
 	src/openc2e/openc2eimgui/BreedBuilderColour.cpp
 	src/openc2e/openc2eimgui/BreedBuilderRules.cpp
@@ -579,6 +582,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
 	src/openc2e/tests/BreedImportTest.cpp
+	src/openc2e/tests/BreedBuilderTest.cpp
 	src/openc2e/tests/BreedTraitsTest.cpp
 	src/openc2e/tests/DataFolderTest.cpp
 	src/openc2e/tests/FamilyRelationsTest.cpp

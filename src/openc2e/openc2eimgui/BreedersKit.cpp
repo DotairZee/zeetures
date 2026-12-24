@@ -10,6 +10,7 @@
 #include "creatures/Achievements.h"
 #include "Agent.h"
 #include "common/devenv.h"
+#include "BreedBuilder.h"
 #include "Breeds.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/BrainProfiles.h"
@@ -1225,6 +1226,15 @@ static void planImport(const std::vector<std::string>& picked) {
 	}
 	std::string base = picked.empty() ? "Imported breed" : fs::path(picked[0]).stem().string();
 	std::snprintf(plan->name, sizeof(plan->name), "%s", base.c_str());
+	// (a breed mixed from the game's own: those parts, from this copy of it)
+	for (size_t i = 0, n = plan->files.size(); i < n; i++)
+		if (plan->files[i].name == Builder::MIX_FILE) {
+			std::string note;
+			for (auto& [name, data] : Builder::FilesOfMix(std::string(plan->files[i].data.begin(), plan->files[i].data.end()), note))
+				plan->files.push_back({name, std::move(data)});
+			if (!note.empty())
+				plan->problems.push_back(note);
+		}
 	std::map<std::pair<int, int>, size_t> groupOf;
 	std::vector<ImportFile> exportGenomes;
 	for (size_t i = 0; i < plan->files.size(); i++) {
@@ -1243,6 +1253,8 @@ static void planImport(const std::vector<std::string>& picked) {
 				plan->groups.push_back(g);
 			}
 			plan->groups[groupOf[key]].files.push_back(i);
+		} else if (f.name == Builder::MIX_FILE) {
+			continue; // (used above)
 		} else if (ext == ".zeetures" && plan->traitsFile < 0) {
 			plan->traitsFile = (int)i;
 			plan->traits = BreedTraits::read(std::string(f.data.begin(), f.data.end()));

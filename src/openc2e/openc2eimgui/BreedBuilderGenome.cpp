@@ -985,6 +985,53 @@ std::string Portrait() {
 
 } // namespace
 
+const std::vector<Nature>& Natures() {
+	static const std::vector<Nature> all = [] {
+		auto bars = [](const Character& c) {
+			std::array<float, 5> b{c.temperament[BOLDNESS], c.temperament[ENERGY], c.temperament[SOCIABILITY], c.temperament[TEMPER], c.mind[MG_LEARNING]};
+			for (float& v : b)
+				v = 0.5f + 0.26f * v;
+			return b;
+		};
+		std::vector<Nature> n = {{"Ordinary", "As the game's own: each a little different.", bars(NO_CHARACTER)}};
+		for (auto& c : Characters())
+			n.push_back({c.name, c.about, bars(c)});
+		return n;
+	}();
+	return all;
+}
+int NatureNow() {
+	if (IsNow(NO_CHARACTER))
+		return 0;
+	for (size_t i = 0; i < Characters().size(); i++)
+		if (IsNow(Characters()[i]))
+			return (int)i + 1;
+	return -1;
+}
+void BeNature(int which) {
+	if (which)
+		BeA(Characters()[which - 1]);
+	else
+		BeA(NO_CHARACTER, true);
+}
+int DialNow(const std::string& key) {
+	auto it = s_proj.dials.find(key);
+	return it == s_proj.dials.end() ? 0 : it->second;
+}
+void SetDial(const std::string& key, int value, bool pictures) {
+	Change();
+	if (value)
+		s_proj.dials[key] = value;
+	else
+		s_proj.dials.erase(key);
+	pictures ? Changed() : ChangedText();
+}
+std::string LifeWords() {
+	MakeGenes();
+	const float life = LifeHours(s_genes)[6];
+	return life > 0 ? "About " + HoursText(life) + " of play." : "They do not age.";
+}
+
 std::vector<std::string> ChangesInWords() {
 	MakeGenes();
 	std::vector<std::string> out;
@@ -1140,7 +1187,7 @@ void NaturePage() {
 	Heading("The creature you are making");
 	const float width = ImGui::GetContentRegionAvail().x, high = std::max(150.f, ImGui::GetContentRegionAvail().y - 4);
 	const ImVec2 at = ImGui::GetCursorScreenPos(), box(std::clamp(std::floor(high * 0.8f), 104.f, std::floor(width * 0.34f)), high);
-	Pic pic = Compose(4, s_previewFemale, WALK[0]);
+	Pic pic = Compose(4, s_previewFemale, WalkPoses(4, s_previewFemale)[0]);
 	static int picGen = 0, picKey = -1;
 	if (const int key = s_gen * 2 + s_previewFemale; key != picKey)
 		picKey = key, picGen++;
@@ -1544,7 +1591,7 @@ void BodyPage() {
 		static int gen = 0, was = -1;
 		if (was != s_gen)
 			was = s_gen, gen++;
-		const Tex& tex = TexOf("genome/baby", was == s_gen && gen ? Compose(0, true, WALK[0]) : Pic(), gen);
+		const Tex& tex = TexOf("genome/baby", was == s_gen && gen ? Compose(0, true, WalkPoses(0, true)[0]) : Pic(), gen);
 		for (int i = 0; i < 4; i++) {
 			const ImVec2 a = p + ImVec2(i * (w + 4), 0), b = a + ImVec2(w, 92);
 			dl->AddRectFilled(a, b, IM_COL32(34, 36, 44, 255));

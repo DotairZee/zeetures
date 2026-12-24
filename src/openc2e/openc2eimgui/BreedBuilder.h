@@ -10,6 +10,11 @@
 
 #include "common/backend/BackendTexture.h"
 
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
 namespace Openc2eImgui {
 
 // the Builders group's icons (our own drawing, 22 x 21): 0 Breed (an egg), 1 Object (a box)
@@ -20,5 +25,13 @@ bool IsBreedBuilderOpen();
 void SetBreedBuilderOpen(bool open);
 void ToggleBreedBuilder();
 void DrawBreedBuilder();
+
+// A breed mixed from the game's own (its zip's "mix.zeetures"): the files its
+// zip leaves out, made from this player's own copy of the game. note: what
+// is wrong, or ""
+namespace Builder {
+extern const char* const MIX_FILE;
+std::vector<std::pair<std::string, std::vector<uint8_t>>> FilesOfMix(const std::string& text, std::string& note);
+} // namespace Builder
 
 } // namespace Openc2eImgui

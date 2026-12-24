@@ -227,8 +227,11 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	float paceCredit = 0; // C2: walking pace by life stage (stagePace)
 	int approachUnid = -1, approachTurns = 0; // approaching: what, and how often it has turned back for it lately
 	unsigned int approachTurnedAt = 0;
-	static float stagePace(int stage);
   public:
+	static float stagePace(int stage);
+	// how much a part's pictures, found at `foundstage`, are scaled to show
+	// that breed at `stage` (its growth, and a young one's proportions)
+	static float growthOf(char part, int species, bool female, int breed, int foundstage, int stage);
 	// C2: what its walking pace is made of now, each a factor of the usual
 	// pace (1: no change): its life stage, its Energy trait, Cryolab and
 	// lightning traits (Quick-footed, Dazed, Giant), its health (dazed, its

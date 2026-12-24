@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <imgui.h>
 #include <map>
 #include <memory>
@@ -76,7 +77,10 @@ struct View {
 	std::vector<Pt> joints;
 	bool cut = false; // background removed
 };
+// (Part::from: not taken from one of the game's breeds; and left out altogether)
+const int NOT_TAKEN = -1, LEFT_OUT = -2;
 struct Part {
+	int from = NOT_TAKEN; // the game's own breed (its slot) it is taken from while it is not drawn
 	bool drawEach = false;
 	bool autoSize = true;
 	float percent = 100;
@@ -108,11 +112,15 @@ struct TintGenes {
 	std::array<int, 5> v{134, 78, 166, 96, 80};
 	bool operator==(const TintGenes&) const = default;
 };
+enum Way { MIXED, // from pieces of the game's own breeds
+	DRAWN }; // the player's drawings
 struct Project {
 	std::string name;
 	int species = 0;
 	int slot = -1; // given when first installed
 	int refSlot = -1;
+	Way way = MIXED; // (step by step: how their pictures are made)
+	int step = 0; // ... and the furthest step reached, 1-7 (0: never opened there)
 	Part parts[14];
 	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
 	bool paintEyes = false; // (else a painted head keeps its eyes)
@@ -138,6 +146,8 @@ struct PartSet {
 	std::vector<Pic> frames;
 	std::vector<std::vector<Pt>> joints; // 10 lines
 	std::string stem; // the file it came from, "" if none
+	int age = 0; // ... and the age and sex that file is for
+	bool female = false;
 	bool ok() const { return !frames.empty() && joints.size() >= 10; }
 };
 
@@ -185,9 +195,16 @@ Pic FromImage(const ::Image& im);
 Pic LoadPic(const std::filesystem::path& path);
 Pic ScalePic(const Pic& src, float k);
 Pic FlipPic(const Pic& src);
+Pic RotatePic(const Pic& src, float a, Pt pivot, std::vector<Pt>& joints);
+Pic CropPic(const Pic& src, std::vector<Pt>& joints);
 std::filesystem::path ProjectsRoot();
 std::string ReadText(const std::filesystem::path& p);
 void Change(); // before every change (keeps the state for Undo)
+struct OneChange { // several made while this lives count as one, saved at the end
+	OneChange();
+	~OneChange();
+	OneChange(const OneChange&) = delete;
+};
 void Changed(); // after it (saved; pictures made again)
 void ChangedText(bool save = true); // after one that leaves the pictures alone (save: not while a slider still moves)
 extern int s_textGen; // raised on every change of either kind
@@ -217,7 +234,33 @@ inline void BeginPanel(const char* id, ImVec2 size, ImGuiChildFlags child = 0, I
 std::vector<Placed> PlaceParts(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
 Pic PaintParts(const std::vector<Placed>& parts, int* ox = nullptr, int* oy = nullptr); // (its corner, in their measure)
 Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
-extern const std::string WALK[4];
+// walking, as the game does it (BreedBuilderWalk.cpp)
+extern const std::string STANDING; // the pose string of one standing, facing right
+const std::vector<std::string>& WalkPoses(int age, bool female); // their own genome's, in turn
+std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female); // (empty: it has no walk)
+struct WalkSteps {
+	std::vector<int> planted; // from each pose to the next: the foot that stays put, 0 far or 1 near
+	std::vector<float> step, even; // how far that takes the body; how far off to draw it, for an even speed
+	float gone = 0; // in the whole cycle
+};
+WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's feet, from the neck)
+// them walking or standing in the box a-b, on the ground at `ground`, at most
+// `most` times the game's size; grey: what is neither drawn nor taken from a
+// breed is a grey shape. False if there is nothing to show
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false);
+void PrintWalks(); // (developer aid)
+// a part of the breed's own: drawn, or taken from one of the game's
+bool Mine(int part);
+bool UsesDrawing(int part); // drawn, and not taken from a breed instead
+float SizeDial(); // the Genome tab's Size: 1 as they come
+// the breeds the game itself came with, that this copy has the pictures of
+struct GameBreed {
+	int slot = 0;
+	std::string name;
+	bool tail = true;
+};
+const std::vector<GameBreed>& GameBreeds(int species);
+const GameBreed* FindGameBreed(int species, int slot);
 extern bool s_whole;
 extern std::string s_goTab, s_goPage;
 extern bool s_previewFemale;
@@ -239,7 +282,8 @@ struct Gap {
 };
 float JointCheck(std::vector<Gap>& gaps);
 void NudgeJoint(const Gap& g);
-std::string SpeciesWord(int s);
+std::string SpeciesWord(int s); // "Norn"
+std::string Plural(int s); // "norns"
 std::vector<std::string> MissingParts();
 std::string MissingText(const std::vector<std::string>& missing);
 
@@ -273,6 +317,17 @@ std::string GenomeFileName(int slot); // "sapphire norns aa.gen"
 void GenomeTab();
 void SetGenome(const std::string& label, const Bytes& bytes); // to start from (empty: the ordinary one)
 bool HasGenomeChanges();
+// the characters, as the steps offer them: 0 an ordinary one, then the rest
+struct Nature {
+	const char *name, *about;
+	std::array<float, 5> bars; // boldness, energy, company, temper, learning: 0-1
+};
+const std::vector<Nature>& Natures();
+int NatureNow(); // -1: the sliders were set by hand
+void BeNature(int which);
+int DialNow(const std::string& key); // -100 to 100, 0 as it came
+void SetDial(const std::string& key, int value, bool pictures = false);
+std::string LifeWords(); // "About 11 hours of play."
 std::vector<std::string> ChangesInWords();
 std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green, blue, turn, swap
 std::shared_ptr<genomeFile> BaseGenomeRead(); // the one it started from
@@ -290,14 +345,28 @@ void RulesTab();
 std::vector<std::string> RuleProblems(); // the wrong lines of the breed's own rules
 void EggTab();
 void VoiceTab();
+struct EggOffer {
+	const char* name;
+	const Pic* pic;
+	int gen;
+};
+std::vector<EggOffer> EggOffers(); // any egg, then the ready-made designs
+int EggNow(); // which of them (-1: another, designed in the Egg tab)
+void ChooseEgg(int which);
+void SetTongue(const std::string& tongue); // "" their kind's own, "dialect", "own"
+void SayAloud(const std::string& text, int age, bool female);
+void TickVoice(); // (called while it may be speaking)
 
 // ---- what they are called, and the package (BreedBuilderExport.cpp) ----
 void DescriptionTab();
 void ExportWindow();
+void AskWhereToExport(); // (and it is exported there: ExportWindow)
+bool Field(const char* id, std::string& v, size_t most, ImVec2 box = ImVec2(0, 0), const char* hint = ""); // a text box for one of the project's texts
 void OpenExport();
 void ChecklistWindow();
 void OpenChecklist();
 std::pair<int, int> ChecklistCount(); // done, of
+std::string MixText(int slot); // what a zip says of the parts taken from the game's breeds
 bool ExportZip(const std::filesystem::path& to, std::string& msg);
 Bytes ProjectFile(const std::string& name); // a picture or sound of the breed's own, from its project
 void AskForFile(const std::string& id, const char* what, const char* pattern, bool save = false, const std::string& name = "");
@@ -305,11 +374,72 @@ bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, 
 
 // ---- (BreedBuilder.cpp) ----
 bool ReadyForGame(std::string& msg);
-bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems);
+// (want: only those parts)
+bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems, const std::function<bool(int)>& want = {});
 bool TestInGame(std::string& msg);
 bool TestCreatureHere(); // one is in the world now
 bool TestButton(const std::string& missing); // Test in Game (true: clicked), or Remove from Game; missing: why it can't be tested yet, or ""
 bool Install(std::string& msg);
+bool LayEgg(std::string& msg);
+extern int s_testGenome, s_testSex, s_testAge;
+std::string TakenName(int species, int slot); // "Hebe"
+const PartSet& PartsOf(int slot, int pi, int age, bool female); // one of the game's breeds', as its files have them
+bool HasTail(int species, int slot);
+
+// ---- projects (BreedBuilder.cpp) ----
+std::string Serialize(const Project& p);
+bool Deserialize(const std::string& text, Project& p);
+void SaveProject();
+bool OpenProject(const std::filesystem::path& dir);
+bool NewProject(const std::string& name, int species); // (opens the one there is)
+std::vector<std::string> ProjectNames();
+std::string FolderName(const std::string& name);
+bool ProjectExists(const std::string& name);
+bool RenameProject(const std::string& name);
+bool PeekProject(const std::filesystem::path& dir, Project& p);
+bool Untouched(); // nothing of it has been changed since it was opened or made
+void CloseProject();
+int DefaultReference(int species);
+std::string BreedName(); // what they are called
+// another project in place of the one open while this lives (to make a
+// picture of it): everything of the open one comes back after
+class Aside {
+	Project proj;
+	std::filesystem::path was;
+	int gen, textGen;
+
+  public:
+	Aside(Project p, std::filesystem::path dir);
+	~Aside();
+	Aside(const Aside&) = delete;
+};
+
+// ---- step by step (BreedBuilderWizard.cpp), and the drawing sheet (BreedBuilderSheet.cpp) ----
+Way WayNow(); // how their pictures are made: by what there is of them
+bool WizardShown(); // else Advanced
+std::string WizardTitle();
+void Wizard();
+void CloseWindow(); // (the Builder's)
+void OpenWizard(int page, bool fresh = false); // 0 the opening screen, 1-7 a step (fresh: of a new breed)
+void OpenAdvanced(const std::string& tab = ""); // (no project: its menu opens, to make one)
+extern bool s_projectMenu;
+inline const int CELLS[14] = {1, 0, 6, 13, 5, 10, 4, 9, 3, 8, 12, 2, 7, 11}; // the sheet's parts, in rows of five
+struct SheetShape { // a part's shape on it, or its drawing (empty: none)
+	Pic pic;
+	std::vector<Pt> joints;
+};
+struct Sheet {
+	Pic pic;
+	int zoom = 1;
+	std::array<std::array<int, 4>, 14> cells{}; // each part's place: x, y, width, height
+	std::array<std::vector<Pt>, 14> dots; // ... and joints
+};
+Sheet LayOutSheet(const std::array<SheetShape, 14>& shapes, const std::string& title);
+float SheetLikeness(const Pic& drawn, const Sheet& s); // how much of it is still as it was, 0-1
+std::array<SheetShape, 14> CutSheet(const Pic& drawn, const Sheet& s, bool resized);
+Pic MakeSheet(int species, int slot); // to draw on, its grey shapes that breed's
+bool SaveSheet(const std::filesystem::path& to); // the project's, to draw on
+int TakeSheet(const Pic& sheet, std::string& msg); // cut up into the project's parts; how many were found
 int DrawnCount(int pi, int age);
 int DrawnOf(int pi);
 std::string CleanName(const std::string& name); // for files

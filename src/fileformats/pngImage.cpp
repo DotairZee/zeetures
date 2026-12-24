@@ -46,9 +46,9 @@ void WritePngFile(const Image& image, const std::string& filename) {
 			case if_rgb24:
 				return 2;
 			case if_rgba32:
-				break;
+				return 6;
 		}
-		throw Exception("WritePngFile: RGBA images aren't supported yet");
+		throw Exception("WritePngFile: unknown image format");
 	}()); // colortype
 	chunk_write8(0); // compression type 0
 	chunk_write8(0); // filter type 0
@@ -80,8 +80,8 @@ void WritePngFile(const Image& image, const std::string& filename) {
 	}
 
 	// generate filtered and compressed data
-	auto newimage = image.format == if_index8 ? image : ImageUtils::ToRGB24(image);
-	int num_channels = image.format == if_index8 ? 1 : 3;
+	auto newimage = image.format == if_index8 || image.format == if_rgba32 ? image : ImageUtils::ToRGB24(image);
+	int num_channels = image.format == if_index8 ? 1 : image.format == if_rgba32 ? 4 : 3;
 	std::vector<uint8_t> filtered_data(newimage.data.size() + newimage.height);
 	for (int y = 0; y < newimage.height; ++y) {
 		auto out = &filtered_data[y * (newimage.width * num_channels + 1)];

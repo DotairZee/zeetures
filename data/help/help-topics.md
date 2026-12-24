@@ -1752,6 +1752,40 @@ The creature given Assimilation carries a germ that turns others into their own 
 - The [[Health Kit]] names each recipe they carry, with the time left (rest the pointer on one for its choices and what it does), and a creature being assimilated, part by part.
 - Their life story ([[Owner's Kit]]) and the History page of the [[Chronicles Kit]] record each stay in the cabinet and what they woke with, a body raised, changes and recipes passed down to the young (or carried unseen) or worn off, hives joined, and assimilation caught, finished, fought off, and cured.
 
+## Breed Builder
+
+Make a breed of your own: how they look, what they are like, what they can do, and the egg they hatch from. It opens on your breeds, with a card to start another. Everything is saved as you go.
+
+### Step by step
+
+- **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
+- **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
+- **3. Colour:** a tint for all of them, or one for each sex.
+- **4. Nature:** what they are like, how big they are, and how long they live.
+- **5. Abilities:** flight, breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
+- **6. Egg and voice:** the egg they hatch from, and how they sound.
+- **7. Finish:** try them, keep them, or share them.
+
+Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
+
+### Drawing your own
+
+Save the drawing sheet: one picture with a place for each of the fourteen parts, and the shape of one of the game's breeds in grey as a guide to size. Draw over the grey in any paint program, facing right, dots and all, and bring the picture back. The dots are where the parts join. A part left as it is stays undrawn, and leaving both tail places alone makes a breed with no tail. Keep the sheet the size and shape it was.
+
+One drawing of each part is enough: the Builder turns it to every angle, and scales it to every age.
+
+### Trying, keeping, and sharing
+
+- **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes.
+- **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
+- **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
+
+All fourteen parts are needed before a breed can go into the game.
+
+### Advanced
+
+**Advanced** has everything else, for the same breed: each age, view, and feeling drawn by hand, joints, the genome, rules of their own (see [[Pheromone Guide]]), and the voice in detail. **Step by Step** goes back.
+
 # Add-ons
 
 ## Breeds, objects, and genomes

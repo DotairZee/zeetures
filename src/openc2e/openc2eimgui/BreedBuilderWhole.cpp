@@ -95,7 +95,10 @@ struct PoseRef {
 
 std::vector<Placed> Posed(Model& m, const PoseRef& p) {
 	switch (p.kind) {
-		case PoseRef::WALKING: return PlaceParts(m.age, m.female, WALK[p.n % 4]);
+		case PoseRef::WALKING: {
+			const auto& w = WalkPoses(m.age, m.female);
+			return PlaceParts(m.age, m.female, w[p.n % w.size()]);
+		}
 		case PoseRef::SURFACE: return m.ok ? Take(m, m.body->swim(true, p.n, 0)) : std::vector<Placed>();
 		case PoseRef::UNDER: return m.ok ? Take(m, m.body->swim(false, p.n, p.pitch)) : std::vector<Placed>();
 		case PoseRef::CLIMBING: return m.ok ? Take(m, m.body->swim(true, 0, 0, p.n)) : std::vector<Placed>();
@@ -111,7 +114,7 @@ struct Card {
 	float seconds; // each pose
 };
 
-std::vector<Card> Cards(int flight) {
+std::vector<Card> Cards(int flight, int steps) { // (steps: the poses in their walk)
 	using namespace FlyPoses;
 	auto fly = [](std::vector<int> which) {
 		std::vector<PoseRef> v;
@@ -120,12 +123,14 @@ std::vector<Card> Cards(int flight) {
 		return v;
 	};
 	std::vector<Card> c = {
-		{"Walking", Card::GROUND, {{PoseRef::WALKING, 0}, {PoseRef::WALKING, 1}, {PoseRef::WALKING, 2}, {PoseRef::WALKING, 3}}, 0.28f},
+		{"Walking", Card::GROUND, {}, 0.28f},
 		{"Paddling at the surface", Card::SURFACE, {{PoseRef::SURFACE, 0}, {PoseRef::SURFACE, 1}, {PoseRef::SURFACE, 2}, {PoseRef::SURFACE, 3}}, 0.32f},
 		{"Under water: the stroke", Card::WATER, {{PoseRef::UNDER, 2}, {PoseRef::UNDER, 3}, {PoseRef::UNDER, 4}, {PoseRef::UNDER, 0}, {PoseRef::UNDER, 1}}, 0.3f},
 		{"Under water: diving", Card::WATER, {{PoseRef::UNDER, 0, 45}, {PoseRef::UNDER, 1, 45}, {PoseRef::UNDER, 2, 45}, {PoseRef::UNDER, 3, 45}, {PoseRef::UNDER, 4, 45}}, 0.3f},
 		{"Climbing out", Card::LEDGE, {{PoseRef::CLIMBING, 1}, {PoseRef::CLIMBING, 2}, {PoseRef::CLIMBING, 3}}, 0.6f},
 	};
+	for (int i = 0; i < steps; i++)
+		c[0].poses.push_back({PoseRef::WALKING, i});
 	if (flight == Flight::BODY_WINGS) {
 		c.push_back({"Hanging in the air", Card::AIR, fly({HANG, HANG_FWD, HANG, HANG_BACK}), 0.35f});
 		c.push_back({"Setting off", Card::AIR, fly({HANG_FWD, HANG}), 0.5f});
@@ -231,13 +236,13 @@ void CheckOne(int age, bool female) {
 	std::vector<Card> cards;
 	for (int style : {(int)Flight::WINGLESS, (int)Flight::BODY_WINGS, (int)Flight::ARM_WINGS})
 		if (s_proj.traits.flight == style || (s_proj.traits.flight == 0 && style == Flight::WINGLESS) || style == Flight::WINGLESS)
-			for (auto& c : Cards(style))
+			for (auto& c : Cards(style, (int)WalkPoses(age, female).size()))
 				if (std::none_of(cards.begin(), cards.end(), [&](const Card& o) { return o.name == c.name && o.poses.size() == c.poses.size() && o.poses[0].n == c.poses[0].n; }))
 					cards.push_back(c);
 	for (auto& card : cards)
 		for (auto& pose : card.poses)
 			Gaps(Posed(m, pose), fields, [&](const Placed& p, const Placed& above, float gap) {
-				if (gap < LOOSE || (!s_proj.parts[p.part].drawn() && !s_proj.parts[above.part].drawn()))
+				if (gap < LOOSE || (!UsesDrawing(p.part) && !UsesDrawing(above.part)))
 					return;
 				int& here = s_check.poses[{card.name, p.part}];
 				here = std::max(here, (int)std::lround(gap));
@@ -247,7 +252,7 @@ void CheckOne(int age, bool female) {
 				g.part = p.part, g.px = (int)std::lround(gap), g.pose = card.name, g.age = age, g.female = female;
 				// whose joint lies outside its own drawing, and by more
 				const float own = FieldOf(fields, p).at(p.jx - p.x, p.jy - p.y), up = FieldOf(fields, above).at(p.jx - above.x, p.jy - above.y);
-				const bool mine = (own >= up || !s_proj.parts[above.part].drawn()) && s_proj.parts[p.part].drawn();
+				const bool mine = (own >= up || !UsesDrawing(above.part)) && UsesDrawing(p.part);
 				g.fixPart = mine ? p.part : above.part;
 				g.fixJoint = mine ? 0 : above.part == 0 ? PARTS[p.part].order : 1;
 			});
@@ -273,19 +278,45 @@ void DrawCard(const Card& card, Model& m, ImVec2 size, bool joints, bool play) {
 	dl->AddRectFilled(ImVec2(a.x, pb.y), b, IM_COL32(27, 28, 33, 255));
 	const int step = play ? (int)(ImGui::GetTime() / card.seconds) % (int)card.poses.size() : 0;
 	const std::vector<Placed> parts = Posed(m, card.poses[step]);
+	const bool gaps = std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == card.name; });
 	if (parts.empty()) {
 		PaintText(dl, a + ImVec2(8, 8), IM_COL32(220, 220, 220, 255), card.where == Card::GROUND ? "No body or head to show." : "Open a world to see this.", b.x - a.x - 16);
+	} else if (card.where == Card::GROUND && play && !joints && !gaps) {
+		DrawWalker(dl, a, pb, pb.y - 14, true, m.age, m.female, 0, false, std::max(1.0f, std::floor(std::min((size.x - 20) / 110.0f, (pb.y - a.y - 20) / 100.0f) * 2) / 2));
 	} else {
 		int ox = 0, oy = 0;
 		const std::string key = fmt::format("whole/{}/{}/{}/{}/{}/{}", (int)card.poses[step].kind, card.poses[step].n, (int)card.poses[step].pitch, m.age, (int)m.female, s_proj.traits.flight);
 		const Pic painted = PaintParts(parts, &ox, &oy);
 		const Tex& t = TexOf(key, painted, s_gen);
+		// the room all of its poses need, from the middle of the body: one
+		// place and size for them all, so that nothing jumps from one to the
+		// next (owner, 2026-12-24)
+		auto middle = [](const std::vector<Placed>& ps) {
+			for (auto& p : ps)
+				if (p.part == 0)
+					return ImVec2(p.x + p.pic->w / 2.0f, p.y + p.pic->h / 2.0f);
+			return ImVec2(0, 0);
+		};
+		static std::map<std::string, ImVec4> rooms;
+		static int roomsFor = -1;
+		if (roomsFor != s_gen)
+			roomsFor = s_gen, rooms.clear();
+		auto [room, first] = rooms.emplace(fmt::format("{}/{}/{}/{}/{}", card.name, m.age, (int)m.female, s_proj.traits.flight, card.poses.size()), ImVec4(1e6f, 1e6f, -1e6f, -1e6f));
+		ImVec4& r = room->second;
+		if (first)
+			for (auto& pose : card.poses) {
+				const auto ps = Posed(m, pose);
+				const ImVec2 c = middle(ps);
+				for (auto& p : ps)
+					r.x = std::min(r.x, p.x - c.x), r.y = std::min(r.y, p.y - c.y), r.z = std::max(r.z, p.x + p.pic->w - c.x), r.w = std::max(r.w, p.y + p.pic->h - c.y);
+			}
 		// one size for every card, so they compare
 		float z = std::min((size.x - 20) / 110.0f, (pb.y - a.y - 20) / 100.0f);
 		z = std::max(1.0f, std::floor(z * 2) / 2);
-		z = std::min({z, (size.x - 8) / std::max(1, t.w), (pb.y - a.y - 6) / std::max(1, t.h)});
-		ImVec2 corner(std::floor(a.x + (size.x - t.w * z) / 2), 0);
-		corner.y = card.where == Card::GROUND ? pb.y - 14 - t.h * z : std::floor(a.y + (pb.y - a.y - t.h * z) / 2);
+		z = std::min({z, (size.x - 8) / std::max(1.0f, r.z - r.x), (pb.y - a.y - 6) / std::max(1.0f, r.w - r.y)});
+		const ImVec2 c = middle(parts);
+		ImVec2 corner(std::floor((a.x + b.x) / 2 + (ox - c.x - (r.x + r.z) / 2) * z), 0);
+		corner.y = card.where == Card::GROUND ? pb.y - 14 - t.h * z : std::floor((a.y + pb.y) / 2 + (oy - c.y - (r.y + r.w) / 2) * z);
 		if (t.t)
 			dl->AddImage(t.t.as<ImTextureID>(), corner, corner + ImVec2(t.w * z, t.h * z));
 		for (auto& p : parts) {
@@ -299,9 +330,8 @@ void DrawCard(const Card& card, Model& m, ImVec2 size, bool joints, bool play) {
 				dl->AddCircle(at, 14, IM_COL32(236, 176, 74, 255), 0, 2.5f);
 		}
 	}
-	const bool loose = std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == card.name; });
-	dl->AddText(ImVec2(a.x + 8, pb.y + 4), loose ? GOLD : IM_COL32(225, 225, 225, 255), card.name.c_str());
-	dl->AddCircleFilled(ImVec2(b.x - 14, pb.y + 12), 5, loose ? IM_COL32(236, 176, 74, 255) : GREEN);
+	dl->AddText(ImVec2(a.x + 8, pb.y + 4), gaps ? GOLD : IM_COL32(225, 225, 225, 255), card.name.c_str());
+	dl->AddCircleFilled(ImVec2(b.x - 14, pb.y + 12), 5, gaps ? IM_COL32(236, 176, 74, 255) : GREEN);
 	dl->AddRect(a, b, IM_COL32(60, 64, 76, 255));
 }
 
@@ -400,7 +430,7 @@ void WholeCreature() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const float cw = std::max(150.0f, std::floor((room.x - side - 40) / 4)), ch = std::clamp(std::floor((room.y - 14) / 2), 150.0f, 330.0f);
 	BeginPanel("cards", ImVec2(cw * 4 + 30, 0));
-	auto cards = Cards(s_proj.traits.flight);
+	auto cards = Cards(s_proj.traits.flight, (int)WalkPoses(s_age, s_previewFemale).size());
 	for (size_t i = 0; i < cards.size(); i++) {
 		if (i % 4)
 			ImGui::SameLine();
@@ -416,8 +446,8 @@ void WholeCreature() {
 	else
 		Hint("Walking, swimming, and flying, at 7 ages, both sexes.");
 	int drawn = 0;
-	for (auto& p : s_proj.parts)
-		drawn += p.drawn();
+	for (int i = 0; i < 14; i++)
+		drawn += UsesDrawing(i);
 	bool changed = false;
 	for (auto& g : gaps) {
 		ImGui::PushID(g.part);
@@ -454,7 +484,7 @@ void WholeCreature() {
 		ImGui::PopID();
 	}
 	if (done >= 1 && gaps.empty())
-		ImGui::TextColored(ImColor(GREEN), drawn ? "No gaps in any pose." : "Nothing drawn yet: this is the reference breed.");
+		ImGui::TextColored(ImColor(GREEN), drawn || std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from != NOT_TAKEN; }) ? "No gaps in any pose." : "Nothing drawn yet: this is the reference breed.");
 	else if (done >= 1)
 		ImGui::TextDisabled("The other %d parts: no gaps.", 14 - (int)gaps.size());
 	ImGui::Spacing();

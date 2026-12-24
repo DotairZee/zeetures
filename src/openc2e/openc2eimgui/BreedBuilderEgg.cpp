@@ -99,6 +99,11 @@ const std::vector<std::pair<const char*, Egg>>& Presets() {
 	return p;
 }
 
+Egg WithDesign(Egg e, const Egg& design) { // (its picture and place kept)
+	e.kind = Egg::DRAWN, e.shell = design.shell, e.marks = design.marks, e.pattern = design.pattern, e.size = design.size, e.amount = design.amount, e.gloss = design.gloss, e.seed = design.seed;
+	return e;
+}
+
 // (what follows a slider that keeps the project's state for Undo as it is
 // taken, and saves as it is let go)
 void Follow(bool edited) {
@@ -350,8 +355,7 @@ void EggTab() {
 		return clicked;
 	};
 	for (auto& [name, egg] : Presets()) {
-		Egg own = e; // (its picture and place kept)
-		own.kind = Egg::DRAWN, own.shell = egg.shell, own.marks = egg.marks, own.pattern = egg.pattern, own.size = egg.size, own.amount = egg.amount, own.gloss = egg.gloss, own.seed = egg.seed;
+		const Egg own = WithDesign(e, egg);
 		if (offer(std::string("preset") + name, egg, name, e.kind == Egg::DRAWN && EggKey(own) == EggKey(e))) {
 			Change();
 			e = own;
@@ -372,6 +376,37 @@ void EggTab() {
 	ImGui::EndChild();
 }
 
+std::vector<EggOffer> EggOffers() {
+	auto pic = [](const EggPics& p) { return p.frames.size() == 8 ? &p.frames[3] : nullptr; };
+	Egg any;
+	any.kind = Egg::STOCK;
+	const EggPics& first = PicsOf(any, "offer-any");
+	std::vector<EggOffer> out = {{"Any egg", pic(first), first.gen}};
+	for (auto& [name, egg] : Presets()) {
+		const EggPics& p = PicsOf(egg, std::string("offer-") + name);
+		out.push_back({name, pic(p), p.gen});
+	}
+	return out;
+}
+int EggNow() {
+	const Egg& e = s_proj.traits.egg;
+	if (e.kind == Egg::USUAL)
+		return 0;
+	for (size_t i = 0; i < Presets().size() && e.kind == Egg::DRAWN; i++)
+		if (EggKey(WithDesign(e, Presets()[i].second)) == EggKey(e))
+			return (int)i + 1;
+	return -1;
+}
+void ChooseEgg(int which) {
+	Change();
+	Egg& e = s_proj.traits.egg;
+	if (which)
+		e = WithDesign(e, Presets()[which - 1].second);
+	else
+		e.kind = Egg::USUAL;
+	ChangedText();
+}
+
 // ---- the voice ----
 
 namespace {
@@ -389,7 +424,9 @@ int Genus() {
 	return s_proj.species + 1;
 }
 
-void Say(const std::string& text, int age, bool female) {
+} // namespace
+
+void SayAloud(const std::string& text, int age, bool female) {
 	const Voice& v = s_proj.traits.voice;
 	auto voice = BreedTraits::voiceFor(v, Genus(), female);
 	s_say.clear(), s_said.clear();
@@ -419,6 +456,22 @@ void TickVoice() {
 	}
 }
 
+void SetTongue(const std::string& tongue) {
+	Voice& v = s_proj.traits.voice;
+	Change();
+	v.tongue = tongue;
+	if (tongue == "own" && v.syllables == Voice().syllables) {
+		// (somewhere to start: seven of each at random)
+		std::mt19937 rng(v.seed);
+		for (int i = 0; i < 21; i++)
+			if (auto& all = BreedTraits::syllables(i / 7); !all.empty())
+				v.syllables[i] = all[rng() % all.size()];
+	}
+	ChangedText();
+}
+
+namespace {
+
 std::string s_text = "hello, I am hungry";
 
 void AgesPanel() {
@@ -444,7 +497,7 @@ void AgesPanel() {
 			ImGuiUtils::SetTooltip("Pace: slower to the left, faster to the right.");
 		ImGui::SameLine(0, 4);
 		if (ImGui::SmallButton("Play"))
-			Say(s_text, a, true);
+			SayAloud(s_text, a, true);
 		ImGui::PopID();
 	}
 	ImGui::AlignTextToFramePadding();
@@ -457,7 +510,7 @@ void AgesPanel() {
 		ImGuiUtils::SetTooltip("How much deeper (or higher) than the females the males speak, at every age.");
 	ImGui::SameLine(0, 118);
 	if (ImGui::SmallButton("Play##male"))
-		Say(s_text, 4, false);
+		SayAloud(s_text, 4, false);
 	if (!v.usualPitch() && ImGui::Button("As an ordinary creature")) {
 		Change();
 		v.pitch = usual.pitch, v.pace = usual.pace, v.male = 1;
@@ -510,7 +563,7 @@ void HearPanel() {
 		female = false;
 	ImGui::SameLine();
 	if (ImGui::Button("Say it") || enter)
-		Say(s_text, age, female);
+		SayAloud(s_text, age, female);
 	// what they say, a bar for each syllable
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	const float w = ImGui::GetContentRegionAvail().x, h = 48;
@@ -574,7 +627,7 @@ void WordsPanel() {
 		const ImVec2 a = p + ImVec2(c * wide, r * each), b = a + ImVec2(wide - 8, each - 1);
 		ImGui::SetCursorScreenPos(a);
 		if (ImGui::InvisibleButton(words[i], b - a))
-			Say(words[i], 4, true);
+			SayAloud(words[i], 4, true);
 		dl->AddRectFilled(a, b, ImGui::IsItemHovered() ? IM_COL32(58, 74, 110, 255) : r % 2 ? IM_COL32(30, 32, 40, 200) : IM_COL32(38, 40, 50, 200));
 		const float y = a.y + (each - 1 - ImGui::GetFontSize()) / 2;
 		dl->PushClipRect(a, b, true);
@@ -600,18 +653,8 @@ void TonguePanel() {
 	ImGui::SetNextItemWidth(220);
 	if (ImGui::BeginCombo("##tongue", now.c_str())) {
 		for (auto& [k, n] : tongues)
-			if (ImGui::Selectable(n.c_str(), k == v.tongue) && k != v.tongue) {
-				Change();
-				v.tongue = k;
-				if (k == "own" && v.syllables == Voice().syllables) {
-					// (somewhere to start: seven of each at random)
-					std::mt19937 rng(v.seed);
-					for (int i = 0; i < 21; i++)
-						if (auto& all = BreedTraits::syllables(i / 7); !all.empty())
-							v.syllables[i] = all[rng() % all.size()];
-				}
-				ChangedText();
-			}
+			if (ImGui::Selectable(n.c_str(), k == v.tongue) && k != v.tongue)
+				SetTongue(k);
 		ImGui::EndCombo();
 	}
 	ImGui::PushTextWrapPos(0);

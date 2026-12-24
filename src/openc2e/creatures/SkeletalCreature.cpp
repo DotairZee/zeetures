@@ -713,6 +713,10 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 	return p == it->second.end() ? 1.0f : p->second;
 }
 
+float SkeletalCreature::growthOf(char part, int species, bool female, int breed, int foundstage, int stage) {
+	return (partGrowthOn() ? partGrowth(part, species, female, breed, foundstage, stage) : stageScale(species, female, breed, stage)) * proportionFit(part, species, female, breed, foundstage);
+}
+
 // OPENC2E_SENILE_TINT=1 (prototype): a senile creature's pictures muted toward
 // grey and lightened a little (owner, 2026-11-13); OPENC2E_SENILE_TINT=g,l
 // sets the grey share and the lift
@@ -1000,6 +1004,7 @@ void SkeletalCreature::skeletonInit() {
 		// pictures and every joint point together, so the parts still meet
 		// (the Borg Norns' adolescent pictures are drawn the size of a child)
 		const int drawnStage = borg ? BorgNorns::sizedAs(foundstage) : foundstage;
+		// (as growthOf, but for the Borg Norns)
 		float k = partGrowthOn() ? partGrowth(x, spe, foundfemale, foundvar, drawnStage, creature->getStage())
 								 : stageScale(spe, foundfemale, foundvar, creature->getStage());
 		if (!borg) // (theirs are drawn over the game's own young: BorgNorns.h)

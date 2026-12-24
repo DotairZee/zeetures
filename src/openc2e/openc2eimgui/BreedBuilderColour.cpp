@@ -46,8 +46,8 @@ void WhoRow(const char* id, int& who) {
 	ImGui::NewLine();
 }
 
-bool Drawn(int part) {
-	return s_proj.parts[part].drawn();
+bool Drawn(int part) { // (or taken from one of the game's breeds)
+	return Mine(part);
 }
 
 } // namespace
@@ -98,7 +98,7 @@ namespace {
 // one of them as the game would draw them: their tint, then these copies of
 // the colour genes
 Pic Coloured(int age, bool female, const std::map<std::string, int>& copies, const std::string& seed) {
-	std::vector<Placed> parts = PlaceParts(age, female, WALK[0]);
+	std::vector<Placed> parts = PlaceParts(age, female, WalkPoses(age, female)[0]);
 	std::vector<Pic> made(parts.size());
 	const Pigment::Tint tint = ProjectGenomeRead() ? Pigment::tintOf(*ProjectGenomeRead(), female) : Pigment::Tint();
 	for (size_t i = 0; i < parts.size(); i++) {
@@ -198,7 +198,7 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	}
 	ImGui::EndDisabled();
 	if (!drawn && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip("Draw this part first (Sprites tab).");
+		ImGuiUtils::SetTooltip("Draw this part first, or take one of the game's (Sprites tab).");
 	ImGui::PopID();
 }
 
@@ -221,7 +221,7 @@ const std::vector<Colourway>& Colourways() {
 
 void PaintPanel() {
 	Heading("1  Paint: in the pictures");
-	Hint("Every one of the breed has this. It colours your drawings and keeps their shading.");
+	Hint("Every one of the breed has this. It colours their pictures and keeps the shading.");
 	WhoRow("paintwho", s_paintWho);
 	if (s_eachPart)
 		for (int i : LIST)

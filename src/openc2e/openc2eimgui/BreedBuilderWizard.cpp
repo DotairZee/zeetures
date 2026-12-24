@@ -1,0 +1,1665 @@
+// The Breed Builder, step by step (owner, 2026-12-24; approved as a mock-up
+// the same day): what it opens with, and a breed in seven short steps. All of
+// it is the same project that Advanced (the tabs of BreedBuilder.cpp) works
+// on, so a breed can go from one to the other at any step.
+
+#include "BreedBuilder.h"
+#include "BreedBuilderInternal.h"
+#include "Breeds.h"
+#include "ImGuiUtils.h"
+#include "creatures/Achievements.h"
+#include "creatures/BreedSlots.h"
+#include "creatures/Flight.h"
+#include "creatures/Recipes.h"
+
+#include <SDL3/SDL_filesystem.h>
+#include <cmath>
+#include <fmt/format.h>
+#include <fstream>
+#include <random>
+
+namespace fs = std::filesystem;
+
+namespace Openc2eImgui::Builder {
+
+namespace {
+
+const char* const STEPS[7] = {"Start", "Look", "Colour", "Nature", "Abilities", "Egg and voice", "Finish"};
+const char* const TABS[7] = {"Sprites", "Sprites", "Colour", "Genome", "Genome", "Egg", "Description"}; // (Advanced's)
+
+const ImU32 PANEL = IM_COL32(23, 26, 32, 255), PANEL_EDGE = IM_COL32(52, 56, 66, 255), LIT = IM_COL32(34, 48, 74, 255), OVER = IM_COL32(31, 42, 61, 255), DIM = IM_COL32(150, 154, 164, 255), WHITE = IM_COL32(255, 255, 255, 255), COST = IM_COL32(227, 163, 107, 255);
+const float PAD = 10, SPACE = 8;
+
+int s_page = 0; // 0 the opening screen, 1-7 a step, -1 Advanced
+bool s_fresh = false; // the project was made here, and nothing is done to it yet
+bool s_toTop = false;
+std::string s_name; // as typed
+bool s_viewAdult = true, s_viewWalk = true;
+int s_who = BOTH;
+double s_said = 0; // when the message shown came up
+std::string s_saying;
+
+std::mt19937& Dice() {
+	static std::mt19937 rng(std::random_device{}());
+	return rng;
+}
+int Any(int n) {
+	return (int)(Dice()() % (unsigned)std::max(1, n));
+}
+
+std::string Kinds() { // "norns"
+	return Plural(s_proj.species);
+}
+std::string Kind(int s) { // "norn"
+	std::string w = SpeciesWord(s);
+	w[0] = (char)std::tolower((unsigned char)w[0]);
+	return w;
+}
+std::string Capital(std::string s) {
+	if (!s.empty())
+		s[0] = (char)std::toupper((unsigned char)s[0]);
+	return s;
+}
+
+// ---- pieces of pages ----
+
+struct Card {
+	std::string title, text, cost; // (cost: the drawback, in amber)
+	bool on = false;
+	float room = 0; // for a picture above the words
+	std::function<void(ImDrawList*, ImVec2, ImVec2)> picture;
+	float extra = 0; // and for more below them
+	std::function<void(ImDrawList*, ImVec2, ImVec2)> more;
+	bool centred = false;
+	std::string why; // why it can't be chosen, or ""
+};
+
+float TextHeight(const std::string& s, float width) {
+	return s.empty() ? 0 : ImGui::CalcTextSize(s.c_str(), nullptr, false, width).y;
+}
+
+float HeightOf(const Card& c, float w) {
+	const float in = w - PAD * 2;
+	float h = PAD * 2 + c.room + c.extra;
+	if (c.room > 0)
+		h += 5;
+	h += TextHeight(c.title, in);
+	if (!c.text.empty())
+		h += 3 + TextHeight(c.text, in);
+	if (!c.cost.empty())
+		h += TextHeight(c.cost, in);
+	return h;
+}
+
+bool DrawCard(const Card& c, ImVec2 size) {
+	const bool can = c.why.empty();
+	const bool clicked = ImGui::InvisibleButton("card", size) && can;
+	const bool over = ImGui::IsItemHovered();
+	if (over && !can)
+		ImGuiUtils::SetTooltip("%s", c.why.c_str());
+	const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilled(a, b, c.on ? LIT : over && can ? OVER : PANEL);
+	dl->AddRect(a, b, c.on ? GOLD : over && can ? IM_COL32(74, 110, 166, 255) : PANEL_EDGE);
+	if (ImGui::IsItemFocused() && ImGui::GetIO().NavVisible)
+		dl->AddRect(a + ImVec2(2, 2), b - ImVec2(2, 2), WHITE);
+	const float in = size.x - PAD * 2;
+	float y = a.y + PAD;
+	if (c.room > 0) {
+		if (c.picture)
+			c.picture(dl, ImVec2(a.x + 4, y), ImVec2(b.x - 4, y + c.room));
+		y += c.room + 5;
+	}
+	auto write = [&](const std::string& s, ImU32 colour) {
+		if (s.empty())
+			return;
+		const ImVec2 room = ImGui::CalcTextSize(s.c_str(), nullptr, false, in);
+		PaintText(dl, ImVec2(c.centred ? std::floor(a.x + (size.x - room.x) / 2) : a.x + PAD, y), can ? colour : IM_COL32(110, 113, 122, 255), s.c_str(), in);
+		y += room.y;
+	};
+	write(c.title, c.on ? GOLD : WHITE);
+	if (!c.text.empty())
+		y += 3;
+	write(c.text, DIM);
+	write(c.cost, COST);
+	if (c.more)
+		c.more(dl, ImVec2(a.x + PAD, y), ImVec2(b.x - PAD, b.y - PAD));
+	return clicked;
+}
+
+// cards in rows, each row as high as its highest; fewer to a row when they
+// would be narrower than `least`. The one clicked, or -1
+int Cards(const char* id, const std::vector<Card>& cards, int across, float least) {
+	const float room = ImGui::GetContentRegionAvail().x;
+	while (across > 1 && (room - SPACE * (across - 1)) / across < least)
+		across--;
+	const float w = std::floor((room - SPACE * (across - 1)) / across);
+	int clicked = -1;
+	ImGui::PushID(id);
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(SPACE, SPACE));
+	for (size_t row = 0; row < cards.size(); row += across) {
+		const size_t end = std::min(cards.size(), row + across);
+		float h = 0;
+		for (size_t i = row; i < end; i++)
+			h = std::max(h, HeightOf(cards[i], w));
+		for (size_t i = row; i < end; i++) {
+			if (i > row)
+				ImGui::SameLine();
+			ImGui::PushID((int)i);
+			if (DrawCard(cards[i], ImVec2(w, std::ceil(h))))
+				clicked = (int)i;
+			ImGui::PopID();
+		}
+	}
+	ImGui::PopStyleVar();
+	ImGui::PopID();
+	return clicked;
+}
+
+// boxes side by side with controls in them, all as high as the highest
+bool BeginBoxes(const char* id, int across, float least, float width = 0) {
+	const float room = width > 0 ? width : ImGui::GetContentRegionAvail().x;
+	while (across > 1 && room / across < least)
+		across--;
+	ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(PAD, SPACE));
+	ImGui::PushStyleColor(ImGuiCol_TableBorderStrong, PANEL_EDGE);
+	ImGui::PushStyleColor(ImGuiCol_TableBorderLight, PANEL_EDGE);
+	ImGui::PushStyleColor(ImGuiCol_TableRowBg, PANEL);
+	ImGui::PushStyleColor(ImGuiCol_TableRowBgAlt, PANEL);
+	if (ImGui::BeginTable(id, across, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchSame, ImVec2(width, 0)))
+		return true;
+	ImGui::PopStyleColor(4);
+	ImGui::PopStyleVar();
+	return false;
+}
+void Box() {
+	ImGui::TableNextColumn();
+	ImGui::PushTextWrapPos(0);
+	ImGui::AlignTextToFramePadding(); // (or the first is higher than the rest)
+}
+void EndBox() {
+	ImGui::PopTextWrapPos();
+}
+void EndBoxes() {
+	ImGui::EndTable();
+	ImGui::PopStyleColor(4);
+	ImGui::PopStyleVar();
+}
+
+// on the same line if there is room for it there
+void Along(float width, float apart = -1) {
+	const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+	const float gap = apart < 0 ? ImGui::GetStyle().ItemSpacing.x : apart;
+	if (ImGui::GetItemRectMax().x + gap + width <= right)
+		ImGui::SameLine(0, gap);
+}
+float ButtonWidth(const char* label) {
+	return ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2;
+}
+
+const float LABELS = 158;
+// "Size  [Small] [Ordinary] [Large]  a word about it": the one clicked, or -1
+int Pick(const char* label, const std::vector<const char*>& choices, int now, const std::string& about = "") {
+	ImGui::PushID(label);
+	int clicked = -1;
+	ImGui::BeginGroup();
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(label);
+	ImGui::SameLine(LABELS);
+	ImGui::BeginGroup();
+	for (size_t i = 0; i < choices.size(); i++) {
+		if (i)
+			Along(ButtonWidth(choices[i]));
+		if (Choice(choices[i], (int)i == now) && (int)i != now)
+			clicked = (int)i;
+	}
+	if (!about.empty()) {
+		Along(std::min(300.f, ImGui::CalcTextSize(about.c_str()).x), 14);
+		ImGui::AlignTextToFramePadding();
+		Hint(about.c_str());
+	}
+	ImGui::EndGroup();
+	ImGui::EndGroup();
+	ImGui::PopID();
+	return clicked;
+}
+
+// a page's title and what it is about, with Surprise Me at the right: true
+// when that is clicked
+bool Intro(const char* title, const std::string& about, bool surprise) {
+	const float w = ImGui::GetContentRegionAvail().x, button = ButtonWidth("Surprise Me"), at = ImGui::GetCursorPosX();
+	const ImVec2 top = ImGui::GetCursorPos();
+	bool clicked = false;
+	if (surprise) {
+		ImGui::SetCursorPos(ImVec2(at + w - button, top.y));
+		clicked = ImGui::Button("Surprise Me");
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Choose this step by chance. Click again for another.");
+		ImGui::SetCursorPos(top);
+	}
+	ImGui::BeginGroup();
+	ImGui::PushTextWrapPos(at + w - (surprise ? button + 14 : 0));
+	ImGui::SetWindowFontScale(1.5f);
+	ImGui::TextColored(ImColor(GOLD), "%s", title);
+	ImGui::SetWindowFontScale(1);
+	if (!about.empty())
+		ImGui::TextDisabled("%s", about.c_str());
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+	ImGui::Dummy(ImVec2(0, 4));
+	return clicked;
+}
+
+void Section(const char* title) {
+	ImGui::Dummy(ImVec2(0, 6));
+	Heading(title);
+}
+
+// ---- pictures of them ----
+
+// (one is made a frame at most, so that a page of them opens at once)
+struct Thumb {
+	std::string of;
+	Pic pic;
+	int id = 0;
+};
+const Thumb* ThumbOf(const std::string& key, const std::string& of, const std::function<Pic()>& make) {
+	static std::map<std::string, Thumb> kept;
+	static int made = 0, frame = -1;
+	Thumb& t = kept[key];
+	if (t.of != of && frame != ImGui::GetFrameCount()) {
+		frame = ImGui::GetFrameCount();
+		t.pic = make(), t.of = of, t.id = ++made;
+	}
+	return t.id ? &t : nullptr;
+}
+void PaintThumb(ImDrawList* dl, ImVec2 a, ImVec2 b, const std::string& key, const Thumb* t, float most) {
+	if (!t || t->pic.empty())
+		return;
+	const Tex& tex = TexOf("thumb/" + key, t->pic, t->id);
+	if (!tex.t)
+		return;
+	float z = std::min({(b.x - a.x - 4) / tex.w, (b.y - a.y) / tex.h, most});
+	if (z >= 1)
+		z = std::floor(z * 4) / 4;
+	const ImVec2 size(tex.w * z, tex.h * z), at(std::floor((a.x + b.x - size.x) / 2), std::floor(b.y - size.y));
+	dl->AddImage(tex.t.as<ImTextureID>(), at, at + size);
+}
+
+Project Whole(int species, int slot) { // (all of one breed)
+	Project p;
+	p.species = species, p.refSlot = slot;
+	for (auto& part : p.parts)
+		part.from = slot;
+	return p;
+}
+std::string FilesNow() {
+	return fmt::format("{}", breedFilesGenerationRef());
+}
+void PaintBreed(ImDrawList* dl, ImVec2 a, ImVec2 b, int species, int slot, bool female, float most) {
+	const std::string key = fmt::format("breed/{}/{}/{}", species, slot, (int)female);
+	PaintThumb(dl, a, b, key, ThumbOf(key, FilesNow(), [&] {
+		Aside other(Whole(species, slot), {});
+		return Compose(4, female, STANDING);
+	}),
+		most);
+}
+
+// what the parts not there yet are shown as
+Pic Shade(Pic p) {
+	for (size_t i = 0; i + 3 < p.px.size(); i += 4)
+		p.px[i] = 70, p.px[i + 1] = 84, p.px[i + 2] = 92;
+	return p;
+}
+
+bool NothingThere(const Project& p) {
+	for (auto& part : p.parts)
+		if (part.from != NOT_TAKEN || part.drawn())
+			return false;
+	return true;
+}
+
+// ---- the pieces a breed is mixed from ----
+
+struct Piece {
+	const char* name;
+	std::vector<int> parts;
+};
+const Piece PIECES[4] = {{"Head", {1}}, {"Body", {0}}, {"Arms and legs", {2, 3, 4, 5, 7, 8, 9, 10, 11, 12}}, {"Tail", {6, 13}}};
+const Piece AREAS[3] = {{"Body, arms, legs, and tail", {0, 2, 3, 4, 5, 6, 7, 8}}, {"Hands, feet, and tail tip", {9, 10, 11, 12, 13}}, {"Head", {1}}};
+const int OTHERWISE = -3; // (neither one breed's, nor anything a step chooses)
+
+int PieceNow(const Piece& p) {
+	const int from = s_proj.parts[p.parts[0]].from;
+	for (int i : p.parts)
+		if (s_proj.parts[i].from != from)
+			return OTHERWISE;
+	return from;
+}
+void TakePiece(const Piece& p, int from) {
+	if (from >= 0 && p.parts[0] == 6 && !HasTail(s_proj.species, from))
+		from = LEFT_OUT;
+	for (int i : p.parts)
+		s_proj.parts[i].from = from;
+}
+bool IsWhole(int slot) {
+	for (auto& p : PIECES)
+		if (const int now = PieceNow(p); now != slot && !(p.parts[0] == 6 && now == LEFT_OUT && !HasTail(s_proj.species, slot)))
+			return false;
+	return true;
+}
+
+// the breed a new one starts from: the species' standard one
+int FirstBreed(int species) {
+	const auto& breeds = GameBreeds(species);
+	const int usual = DefaultReference(species);
+	return FindGameBreed(species, usual) || breeds.empty() ? usual : breeds[0].slot;
+}
+
+std::map<std::string, std::array<int, 14>> s_mixes; // what a breed was mixed from, before the player chose to draw it
+
+void SetWay(Way way) {
+	if (WayNow() == way && s_proj.way == way)
+		return;
+	OneChange change;
+	auto& kept = s_mixes[s_dir.string()];
+	s_proj.way = way;
+	if (way == DRAWN) {
+		for (int i = 0; i < 14; i++)
+			kept[i] = s_proj.parts[i].from, s_proj.parts[i].from = NOT_TAKEN;
+		return;
+	}
+	const bool any = std::any_of(kept.begin(), kept.end(), [](int f) { return f > 0 || f == LEFT_OUT; });
+	for (auto& p : PIECES)
+		TakePiece(p, FirstBreed(s_proj.species));
+	for (int i = 0; i < 14 && any; i++)
+		if (kept[i] != NOT_TAKEN)
+			s_proj.parts[i].from = kept[i];
+}
+
+// why their kind can't be changed any more, or ""
+std::string KindSettled() {
+	for (auto& p : s_proj.parts)
+		if (p.drawn())
+			return "They have drawings made for their kind already. Start another breed for a different kind.";
+	if (s_proj.slot >= 0)
+		return "They are in your game already. Start another breed for a different kind.";
+	if (!s_proj.genomeFile.empty() || !s_proj.geneBytes.empty() || !s_proj.cutGenes.empty() || !s_proj.addedGenes.empty())
+		return "Their genes were changed one by one for their kind, in Advanced. Start another breed for a different kind.";
+	return "";
+}
+
+std::string FreeName(const std::string& want) {
+	std::string name = want;
+	for (int k = 2; ProjectExists(name); k++)
+		name = fmt::format("{} {}", want, k);
+	return name;
+}
+
+// what is wrong with the name as typed, or ""
+std::string NameTrouble() {
+	const std::string clean = FolderName(s_name);
+	if (clean.empty())
+		return "Give them a name first.";
+	std::error_code ec;
+	if (clean != s_dir.filename().string() && ProjectExists(clean) && !fs::equivalent(ProjectsRoot() / clean, s_dir, ec))
+		return fmt::format("There is a breed called {} already.", clean);
+	return "";
+}
+void NameThem(const std::string& name) {
+	if (NameTrouble().empty() && name != BreedName()) {
+		if (RenameProject(name))
+			s_fresh = false;
+		else
+			s_message = "Couldn't change their name: is the breed's folder open somewhere else?";
+	}
+}
+
+void SetSpecies(int k) {
+	if (k == s_proj.species || !KindSettled().empty())
+		return;
+	const std::string was = Kinds();
+	{
+		OneChange change;
+		s_proj.species = k;
+		s_proj.refSlot = DefaultReference(k);
+		s_mixes.erase(s_dir.string());
+		if (s_proj.way == MIXED)
+			for (auto& p : PIECES)
+				TakePiece(p, FirstBreed(k));
+	}
+	// ("Sapphire Norns" are "Sapphire Grendels" now)
+	std::string name = BreedName(), low = name;
+	for (char& c : low)
+		c = (char)std::tolower((unsigned char)c);
+	size_t end = low.size();
+	while (end && (std::isdigit((unsigned char)low[end - 1]) || low[end - 1] == ' ')) // ("My Norns 2")
+		end--;
+	if (end >= was.size() && low.compare(end - was.size(), was.size(), was) == 0) {
+		const bool fresh = s_fresh;
+		s_name = FreeName(name.substr(0, end - was.size()) + Capital(Kinds()));
+		NameThem(s_name);
+		s_fresh = fresh;
+	}
+}
+
+// ---- colours ----
+
+struct Swatch {
+	const char* name;
+	std::array<uint8_t, 3> rgb;
+};
+const Swatch SWATCHES[12] = {{"Sapphire", {58, 90, 190}}, {"Sky", {120, 170, 225}}, {"Teal", {40, 150, 150}}, {"Moss", {96, 140, 60}}, {"Gold", {226, 178, 50}}, {"Amber", {214, 120, 40}},
+	{"Scarlet", {190, 50, 44}}, {"Rose", {226, 120, 150}}, {"Plum", {128, 66, 150}}, {"Chocolate", {110, 70, 44}}, {"Charcoal", {62, 62, 72}}, {"Snow", {226, 228, 236}}};
+const int STRENGTHS[4] = {30, 55, 80, 100};
+
+int s_strong = 80;
+int StrengthNow() {
+	for (auto& who : s_proj.paint)
+		for (auto& [part, p] : who)
+			if (p.percent)
+				return p.percent;
+	return s_strong;
+}
+// an area's colour for a sex: a swatch, -1 none of its own, OTHERWISE
+int ColourNow(int who, const Piece& area) {
+	const auto& paint = s_proj.paint[who];
+	int found = -2;
+	for (int i : area.parts) {
+		auto it = paint.find(i);
+		int one = -1;
+		if (it != paint.end() && it->second.percent) {
+			one = OTHERWISE;
+			for (int s = 0; s < 12; s++)
+				if (SWATCHES[s].rgb == it->second.rgb)
+					one = s;
+		}
+		if (found != -2 && found != one)
+			return OTHERWISE;
+		found = one;
+	}
+	return found;
+}
+void PaintArea(int who, const Piece& area, int swatch) {
+	const int percent = StrengthNow();
+	for (int i : area.parts)
+		if (swatch < 0)
+			s_proj.paint[who].erase(i);
+		else
+			s_proj.paint[who][i] = Paint{SWATCHES[swatch].rgb, percent};
+}
+
+// ---- gifts ----
+
+struct GiftCard {
+	const char *key, *name, *text, *cost;
+};
+const GiftCard GIFTS[9] = {{"healer", "Healing touch", "Ill creatures close by are cured.", "Now and then they catch what they cure."},
+	{"greenthumb", "Green thumb", "Plants close by grow and bear twice as fast.", "Bees gather round them, and now and then sting."},
+	{"polyglot", "Polyglot", "Learns words three times as fast.", "All that learning makes them sleepier."},
+	{"beastfriend", "Beast-friend", "Bees and other critters never sting or bite them.", ""},
+	{"featherweight", "Featherweight", "Falls slowly, as light as a feather.", "The wind and blows knock them about."},
+	{"foodfinder", "Food-finder", "Smells the nearest food, wherever it is.", "They take longer to make friends."},
+	{"recipe:calming", "Calming presence", "Those near them grow less afraid and feel less pain.", "They take on some of the stress they soothe."},
+	{"recipe:guardian", "Guardian", "Goes after whoever hurts a baby or a child.", "They tire and hunger sooner, and fights hurt more."},
+	{"recipe:hive", "Hive mind", "What one of the hive learns, the others learn too.", "They feel a little of each other's pain."}};
+
+bool HasGift(const char* key) {
+	return std::any_of(s_proj.traits.gifts.begin(), s_proj.traits.gifts.end(), [&](auto& g) { return g.key == key; });
+}
+void Give(const char* key) {
+	const std::string k = key;
+	std::string options;
+	if (k.rfind("recipe:", 0) == 0)
+		for (auto& r : Recipes::all())
+			if ("recipe:" + r.key == k)
+				options = Recipes::writeChosen(Recipes::complete(r, {}));
+	s_proj.traits.gifts.push_back({k, options, false, 2});
+}
+
+int Third(int dial) { // a dial set by three buttons; -1: elsewhere
+	return dial == -50 ? 0 : dial == 0 ? 1 : dial == 50 ? 2 : -1;
+}
+
+int PitchNow() {
+	const BreedTraits::Voice& v = s_proj.traits.voice;
+	const BreedTraits::Voice usual;
+	const float times[3] = {0.8f, 1, 1.25f};
+	for (int k = 0; k < 3; k++) {
+		bool is = std::fabs(v.male - 1) < 0.01f;
+		for (int a = 0; a < 7; a++)
+			is &= std::fabs(v.pitch[a] - usual.pitch[a] * times[k]) < 0.01f;
+		if (is)
+			return k;
+	}
+	return -1;
+}
+void SetPitch(int k) {
+	Change();
+	const BreedTraits::Voice usual;
+	BreedTraits::Voice& v = s_proj.traits.voice;
+	for (int a = 0; a < 7; a++)
+		v.pitch[a] = usual.pitch[a] * (k == 0 ? 0.8f : k == 2 ? 1.25f : 1);
+	v.male = 1;
+	ChangedText();
+}
+
+// their nature was changed beyond what the steps can show
+bool NatureByHand(const Project& p) {
+	return !p.genomeFile.empty() || !p.geneBytes.empty() || !p.cutGenes.empty() || !p.addedGenes.empty();
+}
+bool AdvancedBits(const Project& p) {
+	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || !p.traits.founders.empty())
+		return true;
+	for (auto& t : p.tint)
+		if (t.on)
+			return true;
+	return false;
+}
+
+// ---- the breeds there are, for the opening screen ----
+
+struct Yours {
+	std::string folder, name, state, stamp;
+	int step = 0;
+};
+std::vector<Yours> s_yours;
+double s_looked = -10;
+void FindYours() {
+	if (ImGui::GetTime() - s_looked < 2)
+		return;
+	s_looked = ImGui::GetTime();
+	std::vector<std::pair<fs::file_time_type, Yours>> all;
+	for (auto& folder : ProjectNames()) {
+		std::error_code ec;
+		const auto when = fs::last_write_time(ProjectsRoot() / folder / "project.txt", ec);
+		Yours y;
+		y.folder = folder, y.stamp = fmt::format("{}", (long long)when.time_since_epoch().count());
+		auto was = std::find_if(s_yours.begin(), s_yours.end(), [&](auto& o) { return o.folder == folder && o.stamp == y.stamp; });
+		if (was != s_yours.end())
+			y = *was;
+		else {
+			Project p;
+			if (!PeekProject(ProjectsRoot() / folder, p))
+				continue;
+			y.name = p.traits.name.empty() ? folder : p.traits.name, y.step = p.step;
+			y.state = !p.step ? "Made in Advanced." : p.step < 7 ? fmt::format("Step {} of 7: {}{}", p.step, STEPS[p.step - 1], AdvancedBits(p) ? ", and partly set in Advanced" : "") : AdvancedBits(p) ? "Finished, and partly set in Advanced." : "Finished.";
+			if (p.slot >= 0 && !p.installed.empty())
+				y.state += p.step && p.step < 7 ? ". In your game." : " In your game.";
+		}
+		all.push_back({when, y});
+	}
+	std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
+	s_yours.clear();
+	for (auto& [when, y] : all)
+		s_yours.push_back(std::move(y));
+}
+
+// ---- the pages ----
+
+void Go(int page) {
+	s_page = page, s_toTop = true;
+	s_message.clear();
+	if (page < 1)
+		return;
+	s_name = BreedName();
+	s_who = BOTH;
+	if (page > s_proj.step) {
+		s_proj.step = page;
+		SaveProject();
+	}
+}
+
+// back to the opening screen; a breed that was only begun is not kept
+void Leave() {
+	const fs::path dir = s_dir;
+	const bool drop = s_haveProject && s_fresh && Untouched() && s_proj.step < 2;
+	if (s_haveProject)
+		CloseProject();
+	if (drop && !dir.empty()) { // (only what NewProject put there, and only if nothing else is)
+		std::error_code ec;
+		fs::remove(dir / "pictures", ec);
+		if (std::distance(fs::directory_iterator(dir, ec), fs::directory_iterator()) == 1) {
+			fs::remove(dir / "project.txt", ec);
+			fs::remove(dir, ec);
+		}
+	}
+	s_fresh = false, s_looked = -10;
+	Go(0);
+}
+
+void Begin() {
+	if (s_haveProject)
+		Leave();
+	if (!NewProject(FreeName("My Norns"), 0)) {
+		s_message = "Couldn't make a folder for the new breed.";
+		return;
+	}
+	for (auto& p : PIECES)
+		TakePiece(p, FirstBreed(0));
+	if (GameBreeds(0).empty()) { // (nothing to mix from)
+		for (auto& p : s_proj.parts)
+			p.from = NOT_TAKEN;
+		s_proj.way = DRAWN;
+	}
+	Changed();
+	s_fresh = true;
+	Go(1);
+}
+
+void Opening() {
+	FindYours();
+	Intro("Breed Builder", "Make a breed of your own: how they look, what they are like, and what they can do.", false);
+	std::vector<Card> two(2);
+	two[0].title = "Step by step", two[0].on = true;
+	two[0].text = "A new breed in seven short steps. No drawing needed, and everything can be changed later.";
+	two[1].title = "Advanced";
+	two[1].text = "Every picture, slider, gene, and rule. For those who know what they want, or a breed that has outgrown the steps.";
+	two[0].room = two[1].room = std::clamp(ImGui::GetContentRegionAvail().y * 0.4f, 120.f, 240.f);
+	two[0].picture = [](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+		// (three that could be made in a minute, from the game's own breeds)
+		const auto& breeds = GameBreeds(0);
+		if (breeds.empty())
+			return;
+		struct Example {
+			int head, body, tail, coat, ends;
+			bool female;
+		};
+		static const Example examples[3] = {{0, 9, 7, 0, 1, true}, {6, 6, 6, 6, 4, false}, {8, 8, 8, 3, 9, true}};
+		const float w = (b.x - a.x) / 3;
+		for (int i = 0; i < 3; i++) {
+			const std::string key = fmt::format("example/{}", i);
+			PaintThumb(dl, ImVec2(a.x + w * i, a.y), ImVec2(a.x + w * (i + 1), b.y), key, ThumbOf(key, FilesNow(), [&] {
+				const Example& e = examples[i];
+				auto slot = [&](int k) { return breeds[k % breeds.size()].slot; };
+				Project p = Whole(0, slot(e.head));
+				for (auto [piece, from] : {std::pair{&PIECES[1], slot(e.body)}, {&PIECES[3], slot(e.tail)}})
+					for (int part : piece->parts)
+						p.parts[part].from = from;
+				for (int part : AREAS[0].parts)
+					p.paint[BOTH][part] = Paint{SWATCHES[e.coat].rgb, 80};
+				for (int part : AREAS[1].parts)
+					p.paint[BOTH][part] = Paint{SWATCHES[e.ends].rgb, 80};
+				Aside other(std::move(p), {});
+				return Compose(4, e.female, STANDING);
+			}),
+				2);
+		}
+	};
+	two[1].picture = [](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+		static const char* const names[8] = {"Sprites", "Genome", "Rules", "Colour", "Egg", "Voice", "Description", "Checklist"};
+		const float w = (b.x - a.x - 20 - 15) / 4, h = std::min(66.f, (b.y - a.y - 5) / 2), top = (a.y + b.y) / 2 - h - 2;
+		for (int i = 0; i < 8; i++) {
+			const ImVec2 p(a.x + 10 + (i % 4) * (w + 5), top + (i / 4) * (h + 5));
+			dl->AddRectFilled(p, p + ImVec2(w, h), IM_COL32(27, 38, 56, 255));
+			dl->PushClipRect(p, p + ImVec2(w, h), true);
+			const ImVec2 t = ImGui::CalcTextSize(names[i]);
+			dl->AddText(ImVec2(std::floor(p.x + std::max(2.f, (w - t.x) / 2)), std::floor(p.y + (h - t.y) / 2)), DIM, names[i]);
+			dl->PopClipRect();
+		}
+	};
+	const int chosen = Cards("ways", two, 2, 330);
+	if (chosen == 0)
+		return Begin();
+	if (chosen == 1)
+		return OpenAdvanced();
+	if (s_yours.empty())
+		return;
+	Section("Carry on with one of yours");
+	const float all = ImGui::GetContentRegionAvail().x;
+	if (!(s_yours.size() > 1 ? BeginBoxes("yours", 2, 340) : BeginBoxes("one", 1, 0, all > 700 ? std::floor(all / 2) : 0)))
+		return;
+	std::string open;
+	int to = 0;
+	for (auto& y : s_yours) {
+		Box();
+		ImGui::PushID(y.folder.c_str());
+		const ImVec2 p = ImGui::GetCursorScreenPos(), size(100, 104);
+		ImGui::Dummy(size);
+		if (ImGui::IsItemVisible()) {
+			const std::string key = "yours/" + y.folder;
+			PaintThumb(ImGui::GetWindowDrawList(), p, p + size, key, ThumbOf(key, y.stamp + "/" + FilesNow(), [&] {
+				const fs::path dir = ProjectsRoot() / y.folder;
+				Project project;
+				if (!PeekProject(dir, project))
+					return Pic();
+				const bool nothing = NothingThere(project);
+				Aside other(std::move(project), dir);
+				Pic pic = Compose(4, true, STANDING);
+				return nothing ? Shade(std::move(pic)) : pic;
+			}),
+				1.25f);
+		}
+		ImGui::SameLine(0, 12);
+		ImGui::BeginGroup();
+		ImGui::Dummy(ImVec2(0, 10));
+		ImGui::TextUnformatted(y.name.c_str());
+		Hint(y.state.c_str());
+		if (Choice("Step by Step", true))
+			open = y.folder, to = std::clamp(y.step, 1, 7);
+		Along(ButtonWidth("Advanced"));
+		if (Choice("Advanced", false))
+			open = y.folder, to = -1;
+		ImGui::EndGroup();
+		ImGui::PopID();
+		EndBox();
+	}
+	while (ImGui::TableGetColumnIndex() + 1 < ImGui::TableGetColumnCount() && s_yours.size() % 2) { // (an odd one out: nothing beside it)
+		ImGui::TableNextColumn();
+		ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, IM_COL32(12, 13, 16, 255));
+	}
+	EndBoxes();
+	if (open.empty())
+		return;
+	if (!OpenProject(ProjectsRoot() / open))
+		s_message = fmt::format("Couldn't open {}.", open);
+	else if (to < 0)
+		OpenAdvanced("Sprites");
+	else
+		OpenWizard(to);
+}
+
+void StartPage() {
+	static const char* const NAMES[] = {"Sapphire", "Bramble", "Copper", "Thistle", "Marigold", "Juniper", "Pebble", "Saffron", "Willow", "Comet", "Clover", "Ember", "Hazel", "Misty", "Russet", "Tansy"};
+	if (Intro("What will you make?", "You can change any of this later.", true)) {
+		if (KindSettled().empty())
+			SetSpecies(Any(3));
+		s_name = FreeName(std::string(NAMES[Any((int)std::size(NAMES))]) + " " + Capital(Kinds()));
+		NameThem(s_name);
+	}
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Their name");
+	ImGui::SameLine(LABELS);
+	ImGui::SetNextItemWidth(std::min(340.f, ImGui::GetContentRegionAvail().x));
+	char text[41];
+	std::snprintf(text, sizeof(text), "%s", s_name.c_str());
+	if (ImGui::InputTextWithHint("##name", "Sapphire Norns", text, sizeof(text)))
+		s_name = text;
+	if (ImGui::IsItemDeactivatedAfterEdit())
+		NameThem(s_name);
+
+	Section("They are");
+	std::vector<Card> kinds(3);
+	const std::string settled = KindSettled();
+	for (int k = 0; k < 3; k++) {
+		static const char* const about[3] = {"Curious and friendly.", "Green, grumpy, and strong.", "Busy collectors of machines."};
+		const int n = (int)GameBreeds(k).size();
+		static const char* const count[11] = {"No breeds", "One breed", "Two breeds", "Three breeds", "Four breeds", "Five breeds", "Six breeds", "Seven breeds", "Eight breeds", "Nine breeds", "Ten breeds"};
+		kinds[k].title = Capital(Plural(k)), kinds[k].on = s_proj.species == k, kinds[k].centred = true;
+		kinds[k].text = fmt::format("{} {} to start from.", about[k], n < 11 ? count[n] : fmt::format("{} breeds", n));
+		kinds[k].room = 126;
+		kinds[k].why = k == s_proj.species ? "" : settled;
+		kinds[k].picture = [k](ImDrawList* dl, ImVec2 a, ImVec2 b) { PaintBreed(dl, a, b, k, FirstBreed(k), false, 1.25f); };
+	}
+	if (const int k = Cards("kinds", kinds, 3, 180); k >= 0)
+		SetSpecies(k);
+
+	Section("Their pictures");
+	const auto& breeds = GameBreeds(s_proj.species);
+	std::vector<Card> ways(2);
+	ways[0].title = "Mix and colour", ways[0].on = WayNow() == MIXED;
+	ways[0].text = breeds.size() > 1 ? "Choose a head, body, limbs, and tail from the game's own breeds, and colour them. No drawing." : fmt::format("Start from the game's own {} and colour them. No drawing.", Kind(s_proj.species));
+	ways[0].why = breeds.empty() ? "This copy of the game has no breeds of that kind to start from." : "";
+	ways[1].title = "Draw them yourself", ways[1].on = WayNow() == DRAWN;
+	ways[1].text = "One sheet with a place for each of 14 parts. The Builder turns them to every angle and makes every age.";
+	if (const int w = Cards("ways", ways, 2, 240); w >= 0)
+		SetWay(w ? DRAWN : MIXED);
+}
+
+void MixPage() {
+	const auto& breeds = GameBreeds(s_proj.species);
+	const bool many = breeds.size() > 1;
+	if (Intro("Put them together", many ? "Start from a whole breed, then swap any piece for another breed's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
+		OneChange change;
+		for (auto& p : PIECES)
+			TakePiece(p, breeds[Any((int)breeds.size())].slot);
+	}
+	Heading("Start from");
+	std::vector<Card> cards;
+	for (auto& b : breeds) {
+		Card c;
+		c.title = b.name, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
+		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, true, 1); };
+		cards.push_back(std::move(c));
+	}
+	if (const int k = Cards("breeds", cards, 5, 110); k >= 0) {
+		OneChange change;
+		for (auto& p : PIECES)
+			TakePiece(p, breeds[k].slot);
+	}
+	if (!many)
+		return;
+	Section("Swap a piece");
+	if (!BeginBoxes("pieces", 4, 190))
+		return;
+	for (auto& p : PIECES) {
+		Box();
+		ImGui::PushID(p.name);
+		ImGui::TextUnformatted(p.name);
+		std::vector<int> from;
+		const bool tail = p.parts[0] == 6;
+		if (tail)
+			from.push_back(LEFT_OUT);
+		for (auto& b : breeds)
+			if (!tail || b.tail)
+				from.push_back(b.slot);
+		const int now = PieceNow(p), n = (int)from.size();
+		const int at = (int)(std::find(from.begin(), from.end(), now) - from.begin());
+		int go = 0;
+		const float w = ImGui::GetContentRegionAvail().x, button = ImGui::GetFrameHeight();
+		if (ImGui::ArrowButton("back", ImGuiDir_Left))
+			go = -1;
+		ImGui::SameLine();
+		const std::string name = now == LEFT_OUT ? "No tail" : now == OTHERWISE ? "Mixed in Advanced" : now == NOT_TAKEN ? "Your drawing" : TakenName(s_proj.species, now);
+		const float room = w - button * 2 - ImGui::GetStyle().ItemSpacing.x * 2;
+		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(29, 42, 64, 255));
+		if (ImGui::Button((name + "##which").c_str(), ImVec2(room, 0)))
+			ImGui::OpenPopup("which");
+		ImGui::PopStyleColor();
+		ImGui::SameLine();
+		if (ImGui::ArrowButton("on", ImGuiDir_Right))
+			go = 1;
+		int take = OTHERWISE;
+		if (go)
+			take = from[at >= n ? 0 : (at + go + n) % n];
+		if (ImGui::BeginPopup("which")) {
+			for (int f : from)
+				if (ImGui::Selectable(fmt::format("{}##{}", f == LEFT_OUT ? "No tail" : TakenName(s_proj.species, f), f).c_str(), f == now))
+					take = f;
+			ImGui::EndPopup();
+		}
+		if (take != OTHERWISE && take != now) {
+			OneChange change;
+			TakePiece(p, take);
+		}
+		ImGui::PopID();
+		EndBox();
+	}
+	EndBoxes();
+}
+
+int DrawnParts() {
+	int n = 0;
+	for (int i = 0; i < 14; i++)
+		n += UsesDrawing(i);
+	return n;
+}
+
+void DrawPage() {
+	Intro("Draw them", "One picture with a place for each part, seen from the side. That is all the Builder needs.", false);
+	const int drawn = DrawnParts();
+	const auto& breeds = GameBreeds(s_proj.species);
+	const float side = std::min(250.f, ImGui::GetContentRegionAvail().x);
+	const bool wide = ImGui::GetContentRegionAvail().x > 560;
+	ImGui::BeginGroup();
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + side);
+	if (ImGui::BeginChild("steps", ImVec2(side, 0), ImGuiChildFlags_AutoResizeY)) {
+		if (BeginBoxes("steps", 1, 0)) {
+			Box();
+			Heading("1. Save the sheet");
+			Hint("The grey shapes are a guide to size, from your own copy of the game.");
+			if (breeds.size() > 1) {
+				ImGui::SetNextItemWidth(-1);
+				if (ImGui::BeginCombo("##guide", fmt::format("{}'s size", TakenName(s_proj.species, s_proj.refSlot)).c_str())) {
+					for (auto& b : breeds)
+						if (ImGui::Selectable(fmt::format("{}'s size##{}", b.name, b.slot).c_str(), b.slot == s_proj.refSlot) && b.slot != s_proj.refSlot) {
+							Change();
+							s_proj.refSlot = b.slot;
+							Changed();
+						}
+					ImGui::EndCombo();
+				}
+			}
+			if (ImGui::Button("Save the Sheet...")) {
+				const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
+				const std::string name = CleanName(BreedName()) + "-sheet.png";
+				AskForFile("sheet-out", "PNG pictures", "png", true, docs ? (fs::path(docs) / name).string() : name);
+			}
+			EndBox();
+			Box();
+			Heading("2. Draw on it");
+			Hint("In any paint program. Draw over the grey, facing right, dots and all. The dots are where parts join: gold the one before, blue the next.");
+			EndBox();
+			Box();
+			Heading("3. Bring it back");
+			Hint("The Builder cuts it up, and knows the joints from the dots.");
+			if (Choice(drawn ? "Bring In Another..." : "Bring In the Sheet...", !drawn))
+				AskForFile("sheet-in", "Pictures", "png;bmp");
+			if (drawn) {
+				Along(ButtonWidth("Clear"));
+				if (ImGui::Button("Clear")) {
+					OneChange change;
+					for (auto& p : s_proj.parts)
+						p.ages.clear(), p.from = NOT_TAKEN;
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Take every drawing off them, to start again.");
+			}
+			EndBox();
+			EndBoxes();
+		}
+	}
+	ImGui::EndChild();
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+	if (wide)
+		ImGui::SameLine(0, 12);
+	ImGui::BeginGroup();
+	const bool none = s_proj.parts[6].from == LEFT_OUT && s_proj.parts[13].from == LEFT_OUT;
+	Heading(drawn ? "Your sheet" : "The sheet");
+	if (drawn) {
+		const std::string count = fmt::format("{} of {} parts", drawn, none ? 12 : 14);
+		ImGui::SameLine();
+		ImGui::TextColored(ImColor(drawn >= (none ? 12 : 14) ? GREEN : GOLD), "%s", count.c_str());
+	}
+	const float room = ImGui::GetContentRegionAvail().x, w = std::floor((room - 4 * 4) / 5), line = ImGui::GetTextLineHeight();
+	const float high = std::clamp((ImGui::GetContentRegionAvail().y - 8) / 3 - line * 2 - 10, 70.f, 200.f);
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const ImVec2 at = ImGui::GetCursorScreenPos();
+	const float cell = high + line * 2 + 6;
+	for (int i = 0; i < 15; i++) {
+		const ImVec2 a(at.x + (i % 5) * (w + 4), at.y + (i / 5) * (cell + 4)), b = a + ImVec2(w, cell);
+		if (i == 14) {
+			PaintText(dl, a + ImVec2(5, 8), DIM, "One face is enough. Advanced takes six feelings and shut eyes.", w - 8);
+			break;
+		}
+		const int part = CELLS[i];
+		dl->AddRectFilled(a, b, IM_COL32(45, 49, 58, 255));
+		const Pic* pic = nullptr;
+		std::vector<Pt> joints;
+		std::string key;
+		int gen = 0;
+		const bool mine = UsesDrawing(part);
+		if (mine) {
+			const auto& ages = s_proj.parts[part].ages;
+			const auto age = ages.count(4) && !ages.at(4).empty() ? ages.find(4) : std::find_if(ages.begin(), ages.end(), [](auto& v) { return !v.second.empty(); });
+			const auto view = age->second.count(0) ? age->second.find(0) : age->second.begin();
+			pic = &ViewPic(view->second);
+			key = fmt::format("sheet/mine/{}", part), gen = s_gen;
+		} else if (s_proj.parts[part].from != LEFT_OUT) {
+			const PartSet& set = PartsOf(s_proj.refSlot, part, 4, true);
+			if (set.ok() && set.frames.size() > 1 && set.frames[1].w > 5) {
+				static std::map<std::string, Pic> shades;
+				key = fmt::format("sheet/shape/{}/{}/{}/{}", s_proj.species, s_proj.refSlot, part, FilesNow());
+				auto it = shades.find(key);
+				if (it == shades.end())
+					it = shades.emplace(key, Shade(set.frames[1])).first;
+				pic = &it->second, joints = set.joints[1];
+			}
+		}
+		const float under = a.y + high + 3;
+		if (pic && !pic->empty()) {
+			const Tex& t = TexOf(key, *pic, gen);
+			ImVec2 corner;
+			const float z = FitPic(dl, t, a, ImVec2(b.x, under), 2, corner);
+			for (int j = std::min((int)joints.size(), JointCount(part)) - 1; j >= 0 && z > 0; j--)
+				if (joints[j].set() && (j == 0 || (part != 1 && part != 13))) {
+					const ImVec2 q = corner + ImVec2((joints[j].x + 0.5f) * z, (joints[j].y + 0.5f) * z);
+					dl->AddCircleFilled(q, 4, IM_COL32(20, 20, 24, 255));
+					dl->AddCircleFilled(q, 3, j == 0 && part != 0 ? GOLD : BLUE);
+				}
+		} else
+			PaintText(dl, ImVec2(a.x + 5, a.y + high / 2 - line), DIM, "No tail", w - 8);
+		const bool missing = drawn && !mine && s_proj.parts[part].from == NOT_TAKEN;
+		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : DIM, PARTS[part].name, w - 8);
+	}
+	ImGui::Dummy(ImVec2(room, (cell + 4) * 3));
+	ImGui::EndGroup();
+}
+
+void TakeSheets() { // (whatever step it is by the time the player has chosen a file)
+	fs::path got;
+	if (TakeFile("sheet-out", got)) {
+		if (got.extension() != ".png")
+			got += ".png";
+		s_message = SaveSheet(got) ? fmt::format("Saved the sheet as {}.", got.filename().string()) : fmt::format("Couldn't save {}.", got.string());
+	}
+	if (TakeFile("sheet-in", got))
+		TakeSheet(LoadPic(got), s_message);
+}
+
+void ColourPage() {
+	if (Intro("Colour them", "Their shading, eyes, and markings stay. Leave any of it as it is.", true)) {
+		OneChange change;
+		for (auto& who : s_proj.paint)
+			who.clear();
+		PaintArea(BOTH, AREAS[0], Any(12));
+		PaintArea(BOTH, AREAS[1], Any(12));
+		if (Any(2))
+			PaintArea(BOTH, AREAS[2], Any(12));
+		s_who = BOTH;
+	}
+	if (const int k = Pick("Colours for", {"Both", "Males", "Females"}, s_who); k >= 0) {
+		s_who = k;
+		if (k)
+			s_previewFemale = k == FEMALES;
+	}
+	ImGui::Dummy(ImVec2(0, 0));
+	ImGui::SameLine(LABELS);
+	Hint(s_who == BOTH ? "Males and females look alike, unless you give one of them colours of their own." : s_who == MALES ? "Only the males. Where you choose nothing, they have the colours of both." : "Only the females. Where you choose nothing, they have the colours of both.");
+	ImGui::Spacing();
+	for (auto& area : AREAS) {
+		ImGui::PushID(area.name);
+		const int now = ColourNow(s_who, area);
+		ImGui::BeginGroup();
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + LABELS - 10);
+		ImGui::TextUnformatted(area.name);
+		ImGui::PopTextWrapPos();
+		ImGui::EndGroup();
+		ImGui::SameLine(LABELS);
+		ImGui::BeginGroup();
+		const ImVec2 size(30, 24);
+		for (int s = -1; s < 12; s++) {
+			ImGui::PushID(s);
+			if (s >= 0)
+				Along(size.x, 7);
+			const char* name = s < 0 ? (s_who == BOTH ? "As they are" : "As both") : SWATCHES[s].name;
+			if (ImGui::InvisibleButton("swatch", size) && s != now) {
+				OneChange change;
+				PaintArea(s_who, area, s);
+			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", name);
+			const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			if (s < 0) {
+				dl->AddRectFilled(a, b, IM_COL32(43, 46, 54, 255));
+				dl->AddLine(ImVec2(a.x + 4, b.y - 4), ImVec2(b.x - 5, a.y + 3), IM_COL32(150, 154, 164, 255), 2);
+			} else
+				dl->AddRectFilled(a, b, IM_COL32(SWATCHES[s].rgb[0], SWATCHES[s].rgb[1], SWATCHES[s].rgb[2], 255));
+			dl->AddRect(a - ImVec2(1, 1), b + ImVec2(1, 1), s == now ? GOLD : ImGui::IsItemHovered() ? WHITE : IM_COL32(69, 74, 85, 255), 0, 0, s == now ? 3.f : 1.f);
+			ImGui::PopID();
+		}
+		const char* name = now == OTHERWISE ? "Set in Advanced" : now < 0 ? (s_who == BOTH ? "As they are" : "As both") : SWATCHES[now].name;
+		Along(ImGui::CalcTextSize("Set in Advanced").x, 12);
+		ImGui::AlignTextToFramePadding();
+		Hint(name);
+		ImGui::EndGroup();
+		ImGui::PopID();
+		ImGui::Dummy(ImVec2(0, 4));
+	}
+	const int strong = StrengthNow();
+	if (const int k = Pick("How strong", {"A hint", "Light", "Strong", "Full"}, (int)(std::find(STRENGTHS, STRENGTHS + 4, strong) - STRENGTHS)); k >= 0) {
+		s_strong = STRENGTHS[k];
+		if (std::any_of(s_proj.paint.begin(), s_proj.paint.end(), [](auto& who) { return !who.empty(); })) {
+			OneChange change;
+			for (auto& who : s_proj.paint)
+				for (auto& [part, p] : who)
+					p.percent = s_strong;
+		}
+	}
+	Section("Side by side");
+	std::vector<Card> cards(4);
+	static const char* const names[4] = {"Male", "Female", "Baby male", "Baby female"};
+	for (int i = 0; i < 4; i++) {
+		cards[i].title = names[i], cards[i].centred = true, cards[i].room = 124;
+		cards[i].picture = [i](ImDrawList* dl, ImVec2 a, ImVec2 b) { DrawWalker(dl, a, b, b.y - 2, false, i < 2 ? 4 : 0, i % 2, 0, false, 1, true); };
+		cards[i].on = s_previewFemale == (i % 2 != 0) && s_viewAdult == (i < 2);
+	}
+	if (const int k = Cards("sexes", cards, 4, 110); k >= 0)
+		s_previewFemale = k % 2, s_viewAdult = k < 2;
+}
+
+void NaturePage() {
+	const bool byHand = NatureByHand(s_proj);
+	const int now = NatureNow();
+	if (Intro("What are they like?", now < 0 || byHand ? "" : fmt::format("Each one still turns out a little different, as all {} do.", Kinds()), true)) {
+		OneChange change;
+		BeNature(Any((int)Natures().size()));
+		for (auto& key : {"size", "lifespan", "fertility"})
+			SetDial(key, (Any(3) - 1) * 50, true);
+	}
+	if (now < 0 || byHand) {
+		ImGui::TextColored(ImColor(GOLD), "Set in Advanced.");
+		Along(300);
+		Hint(byHand ? "Some of their genes were changed one by one: those stay as they are, whatever is chosen here." : "Nothing here changes that, unless you choose a character below.");
+	}
+	static const char* const TRAITS[5] = {"Boldness", "Energy", "Company", "Temper", "Learning"};
+	std::vector<Card> cards;
+	for (size_t i = 0; i < Natures().size(); i++) {
+		const Nature& n = Natures()[i];
+		Card c;
+		c.title = n.name, c.text = n.about, c.on = now == (int)i;
+		c.extra = 5 * 14 + 6;
+		c.more = [&n](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+			// (along the bottom, so that a row's bars are level)
+			const float top = b.y - 5 * 14 + 2;
+			for (int t = 0; t < 5; t++) {
+				const float y = top + t * 14, x0 = a.x + 74, x1 = b.x - 4;
+				dl->AddText(ImVec2(a.x, y), DIM, TRAITS[t]);
+				dl->AddRectFilled(ImVec2(x0, y + 5), ImVec2(x1, y + 9), IM_COL32(66, 73, 90, 255));
+				dl->AddCircleFilled(ImVec2(x0 + (x1 - x0) * std::clamp(n.bars[t], 0.f, 1.f), y + 7), 4, GOLD);
+			}
+		};
+		cards.push_back(std::move(c));
+	}
+	if (const int k = Cards("natures", cards, 3, 210); k >= 0) {
+		OneChange change;
+		BeNature(k);
+	}
+	Section("Their bodies");
+	const std::vector<std::tuple<const char*, const char*, std::vector<const char*>>> dials = {{"Size", "size", {"Small", "Ordinary", "Large"}}, {"Life", "lifespan", {"Short", "Ordinary", "Long"}}, {"Eggs", "fertility", {"Few", "Ordinary", "Many"}}};
+	for (auto& [label, key, choices] : dials) {
+		const int k = Third(DialNow(key));
+		std::string about = std::string(key) == "lifespan" ? LifeWords() : "";
+		if (k < 0)
+			about = about.empty() ? "Set in Advanced." : "Set in Advanced. " + about;
+		if (const int to = Pick(label, choices, k, about); to >= 0)
+			SetDial(key, (to - 1) * 50, std::string(key) == "size");
+	}
+}
+
+void AbilitiesPage() {
+	BreedTraits::Traits& t = s_proj.traits;
+	if (Intro("What can they do?", "Ordinary creatures need none of this. Leave it, and they walk, climb, swim, and breathe air.", true)) {
+		OneChange change;
+		t.flight = Any(3) ? Flight::NONE : Flight::WINGLESS;
+		static const int air[4] = {0, 0, 1, 2};
+		SetDial("breathes", air[Any(4)]);
+		for (auto& g : GIFTS)
+			std::erase_if(t.gifts, [&](auto& x) { return x.key == g.key; });
+		Give(GIFTS[Any(9)].key);
+	}
+	if (BeginBoxes("air", 2, 280)) {
+		Box();
+		Heading("Flight");
+		const bool flies = t.flight != Flight::NONE;
+		for (int k = 0; k < 2; k++) {
+			if (k)
+				Along(ButtonWidth("Can fly"));
+			if (Choice(k ? "Can fly" : "Cannot fly", flies == (k == 1)) && flies != (k == 1)) {
+				Change();
+				t.flight = k ? Flight::WINGLESS : Flight::NONE;
+				ChangedText();
+			}
+		}
+		Hint(!flies ? "They walk, climb, and swim." : t.flight == Flight::WINGLESS ? "They hover, then fly arms ahead. They need \"Creatures can fly\" in the player's world." : "They fly on wings, as set in Advanced. They need \"Creatures can fly\" in the player's world.");
+		EndBox();
+		Box();
+		Heading("Breathing");
+		const int air = std::clamp(DialNow("breathes"), 0, 2);
+		static const char* const names[3] = {"Air only", "Air and water", "Water only"};
+		for (int k = 0; k < 3; k++) {
+			if (k)
+				Along(ButtonWidth(names[k]));
+			if (Choice(names[k], air == k) && air != k)
+				SetDial("breathes", k);
+		}
+		static const char* const about[3] = {"They drown if they stay under.", "They never drown, and must go back to the water before they dry out.", "They suffocate out of the water: hatch them there."};
+		Hint(about[air]);
+		EndBox();
+		EndBoxes();
+	}
+	int have = 0, others = 0;
+	for (auto& g : t.gifts) {
+		const bool here = std::any_of(std::begin(GIFTS), std::end(GIFTS), [&](auto& c) { return g.key == c.key; });
+		(here ? have : others)++;
+	}
+	Section("A gift, or two");
+	const std::string count = (have ? fmt::format("({} of 2 chosen", have) : std::string("(none chosen")) + (others ? fmt::format(", and {} more from Advanced)", others) : ")");
+	Along(ImGui::CalcTextSize(count.c_str()).x);
+	Hint(count.c_str());
+	std::vector<Card> cards(9);
+	for (int i = 0; i < 9; i++)
+		cards[i].title = GIFTS[i].name, cards[i].text = GIFTS[i].text, cards[i].cost = GIFTS[i].cost, cards[i].on = HasGift(GIFTS[i].key);
+	if (const int k = Cards("gifts", cards, 3, 210); k >= 0) {
+		if (!HasGift(GIFTS[k].key) && have >= 2)
+			s_message = "Two gifts at most here. Advanced has no limit.";
+		else {
+			Change();
+			if (HasGift(GIFTS[k].key))
+				std::erase_if(t.gifts, [&](auto& x) { return x.key == GIFTS[k].key; });
+			else
+				Give(GIFTS[k].key);
+			ChangedText();
+		}
+	}
+}
+
+void EggPage() {
+	TickVoice();
+	const auto offers = EggOffers();
+	if (Intro("Their egg and their voice", "The last touches. An ordinary egg and voice will do very well.", true)) {
+		OneChange change;
+		ChooseEgg(Any((int)offers.size()));
+		SetPitch(Any(3));
+		static const char* const tongues[3] = {"", "dialect", "own"};
+		SetTongue(tongues[Any(3)]);
+	}
+	Heading("Their egg");
+	const int now = EggNow();
+	std::vector<Card> cards;
+	for (size_t i = 0; i < offers.size(); i++) {
+		Card c;
+		c.title = offers[i].name, c.on = now == (int)i, c.centred = true, c.room = 70;
+		c.picture = [&offers, i](ImDrawList* dl, ImVec2 a, ImVec2 b) {
+			if (!offers[i].pic)
+				return;
+			ImVec2 corner;
+			FitPic(dl, TexOf(fmt::format("wizard-egg/{}", i), *offers[i].pic, offers[i].gen), a, b, 2, corner);
+		};
+		cards.push_back(std::move(c));
+	}
+	if (const int k = Cards("eggs", cards, 9, 78); k >= 0)
+		ChooseEgg(k);
+	Hint(now == 0 ? "Each egg is one of the game's eleven, by chance." : now > 0 ? "All of their eggs look like this one." : "Their egg was designed in Advanced. Choosing one here takes its place.");
+	Section("Their voice");
+	if (const int k = Pick("Pitch", {"Deep", "Ordinary", "High"}, PitchNow(), PitchNow() < 0 ? "Set in Advanced." : ""); k >= 0)
+		SetPitch(k);
+	static const char* const own[3] = {"Nornish", "Grendel", "Ettin"};
+	const std::string& tongue = s_proj.traits.voice.tongue;
+	const int t = tongue.empty() ? 0 : tongue == "dialect" ? 1 : tongue == "own" ? 2 : -1;
+	if (const int k = Pick("Tongue", {own[std::clamp(s_proj.species, 0, 2)], "A dialect of their own", "A new tongue"}, t); k >= 0)
+		SetTongue(k == 0 ? "" : k == 1 ? "dialect" : "own");
+	static const char* const about[4] = {"Another kind's, as set in Advanced.", "What they speak before they learn words.", "The same words, said differently.", "Sounds of their own, made up for you."};
+	ImGui::Dummy(ImVec2(0, 0));
+	ImGui::SameLine(LABELS);
+	Hint(about[t + 1]);
+	ImGui::Dummy(ImVec2(0, 0));
+	ImGui::SameLine(LABELS);
+	ImGui::BeginGroup();
+	if (ImGui::Button("Hear a Baby"))
+		SayAloud("hello, I am hungry", 0, true);
+	Along(ButtonWidth("Hear an Adult"));
+	if (ImGui::Button("Hear an Adult"))
+		SayAloud("hello, I am hungry", 4, true);
+	ImGui::EndGroup();
+}
+
+std::string ListOf(const std::vector<std::string>& v) {
+	std::string s;
+	for (auto& one : v)
+		if (!one.empty())
+			s += (s.empty() ? "" : ", ") + one;
+	return s;
+}
+
+void FinishPage() {
+	const auto missing = MissingParts();
+	const bool ready = missing.empty();
+	Intro(ready ? "They are ready" : "Nearly there", ready ? "Try them, keep them, or share them, in any order." : WayNow() == DRAWN && !DrawnParts() ? "Their drawings are still to come. Everything else is done." : MissingText(missing), false);
+	const std::string why = ready ? "" : MissingText(missing);
+	const bool installed = s_proj.slot >= 0 && FindBreed(s_proj.species, s_proj.slot);
+	auto button = [&](const char* label, bool main = true) {
+		ImGui::BeginDisabled(!ready);
+		const bool clicked = Choice(label, main && ready);
+		ImGui::EndDisabled();
+		if (!ready && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("%s", why.c_str());
+		return clicked;
+	};
+	bool test = false;
+	if (BeginBoxes("ways", 3, 230)) {
+		Box();
+		Heading("Try them");
+		Hint("One of them goes in your hand, to put down anywhere. They are gone when the game closes.");
+		ImGui::PushStyleColor(ImGuiCol_Button, ready ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+		test = TestButton(why);
+		ImGui::PopStyleColor();
+		EndBox();
+		Box();
+		Heading("Keep them");
+		Hint(installed ? "They are in your game for good, and in the Hatchery with the other breeds." : "Adds the breed to your game for good. The Hatchery then has their eggs.");
+		if (installed) {
+			if (button("Lay an Egg"))
+				LayEgg(s_message);
+			Along(ButtonWidth("Install Again"));
+			if (button("Install Again", false))
+				Install(s_message);
+			if (ready && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("After you change them here, this puts the changes in your game.");
+		} else if (button("Install in Game")) {
+			if (Install(s_message)) {
+				s_message = fmt::format("{} are in your game. The Hatchery has their eggs.", BreedName());
+				Achievements::note("step_by_step");
+				if (WayNow() == DRAWN)
+					Achievements::note("own_hand");
+				std::set<int> from;
+				for (auto& p : s_proj.parts)
+					if (p.from >= 0)
+						from.insert(p.from);
+				if (from.size() >= 3)
+					Achievements::note("mix_and_match");
+			}
+		}
+		EndBox();
+		Box();
+		Heading("Share them");
+		Hint(WayNow() == MIXED ? "One file for other players. It holds your choices, not the game's pictures: their own game supplies those." : "One file for other players, with your drawings in it.");
+		if (button("Export Zip..."))
+			AskWhereToExport();
+		EndBox();
+		EndBoxes();
+	}
+	ImGui::Dummy(ImVec2(0, 8));
+	const float room = ImGui::GetContentRegionAvail().x;
+	const bool wide = room > 620;
+	const float left = wide ? std::floor(room * 0.55f) : room;
+	int change = 0;
+	ImGui::BeginGroup();
+	Heading(BreedName().c_str());
+	if (ImGui::BeginTable("summary", 3, ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingFixedFit, ImVec2(left - (wide ? 14 : 0), 0))) {
+		ImGui::TableSetupColumn("what", ImGuiTableColumnFlags_WidthFixed, 104);
+		ImGui::TableSetupColumn("how", ImGuiTableColumnFlags_WidthStretch);
+		ImGui::TableSetupColumn("change", ImGuiTableColumnFlags_WidthFixed, ButtonWidth("Change"));
+		auto row = [&](const char* what, const std::string& how, int page, bool bad = false) {
+			ImGui::TableNextRow();
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextDisabled("%s", what);
+			ImGui::TableNextColumn();
+			ImGui::AlignTextToFramePadding();
+			ImGui::PushTextWrapPos(0);
+			ImGui::TextColored(bad ? ImVec4(ImColor(RED)) : ImGui::GetStyleColorVec4(ImGuiCol_Text), "%s", how.c_str());
+			ImGui::PopTextWrapPos();
+			ImGui::TableNextColumn();
+			ImGui::PushID(page);
+			if (ImGui::Button("Change"))
+				change = page;
+			ImGui::PopID();
+		};
+		// look
+		std::vector<std::string> look;
+		for (auto& p : s_proj.parts) {
+			const std::string one = p.from >= 0 ? TakenName(s_proj.species, p.from) : p.from == NOT_TAKEN && p.drawn() ? "your own drawings" : "";
+			if (!one.empty() && std::find(look.begin(), look.end(), one) == look.end())
+				look.push_back(one);
+		}
+		row("Look", look.empty() ? "Your drawings are not in yet" : Capital(ListOf(look)), 2, look.empty());
+		std::vector<std::string> colours;
+		for (int who : {BOTH, MALES, FEMALES})
+			for (auto& area : AREAS)
+				if (const int c = ColourNow(who, area); c != -1) {
+					const std::string name = c >= 0 ? SWATCHES[c].name : "set in Advanced";
+					if (std::find(colours.begin(), colours.end(), name) == colours.end())
+						colours.push_back(name);
+				}
+		row("Colour", colours.empty() ? "As they are" : Capital(ListOf(colours)), 3);
+		const int nature = NatureNow(), size = Third(DialNow("size")), life = Third(DialNow("lifespan")), eggs = Third(DialNow("fertility"));
+		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : ""}), 4);
+		static const char* const air[3] = {"air only", "air and water", "water only"};
+		std::vector<std::string> can = {s_proj.traits.flight ? "can fly" : "", air[std::clamp(DialNow("breathes"), 0, 2)]};
+		size_t known = 0;
+		for (auto& g : GIFTS)
+			if (HasGift(g.key)) {
+				std::string name = g.name;
+				name[0] = (char)std::tolower((unsigned char)name[0]);
+				can.push_back(name), known++;
+			}
+		if (s_proj.traits.gifts.size() > known)
+			can.push_back(fmt::format("and {} more from Advanced", s_proj.traits.gifts.size() - known));
+		row("Abilities", Capital(ListOf(can)), 5);
+		const int egg = EggNow(), pitch = PitchNow();
+		const std::string& tongue = s_proj.traits.voice.tongue;
+		row("Egg and voice", ListOf({egg == 0 ? "Any egg" : egg < 0 ? "An egg of your design" : EggOffers()[egg].name, pitch == 0 ? "a deep voice" : pitch == 1 ? "an ordinary voice" : pitch == 2 ? "a high voice" : "a voice set in Advanced", tongue == "dialect" ? "a dialect of their own" : tongue == "own" ? "a new tongue" : ""}), 6);
+		ImGui::EndTable();
+	}
+	ImGui::EndGroup();
+	if (wide)
+		ImGui::SameLine(0, 14);
+	ImGui::BeginGroup();
+	Heading("For anyone you share them with");
+	Field("##author", s_proj.traits.author, 60, ImVec2(0, 0), "Your name (if you like)");
+	const ImVec2 at = ImGui::GetCursorScreenPos();
+	Field("##about", s_proj.traits.about, 2000, ImVec2(-1, ImGui::GetTextLineHeight() * 6 + 8));
+	if (s_proj.traits.about.empty() && !ImGui::IsItemActive())
+		PaintText(ImGui::GetWindowDrawList(), at + ImGui::GetStyle().FramePadding, DIM, "Anything they should know about the breed", ImGui::GetItemRectSize().x - 12);
+	ImGui::EndGroup();
+	if (change)
+		Go(change);
+	if (test) {
+		s_testGenome = 0, s_testSex = s_previewFemale ? 0 : 1, s_testAge = s_viewAdult ? 4 : 0;
+		if (TestInGame(s_message)) {
+			Achievements::note("step_by_step");
+			CloseWindow(); // out of the way of the world (the toolbar opens it again, as it was)
+		}
+	}
+}
+
+// ---- beside the pages ----
+
+std::string InWords() {
+	static const std::map<std::string, const char*> NATURES = {{"Gentle carer", "gentle, patient, and fond of company"}, {"Explorer", "bold, curious, and always on the move"}, {"Scholar", "steady, quiet, and quick to learn"}, {"Warrior", "bold, hot-tempered, and hard to hurt"}, {"Loner", "happiest on their own"}};
+	const int now = NatureNow();
+	std::string nature = "as ordinary as any " + Kinds();
+	if (now < 0 || NatureByHand(s_proj))
+		nature = "as you set them in Advanced";
+	else if (auto it = NATURES.find(Natures()[now].name); it != NATURES.end())
+		nature = it->second;
+	std::string name = s_page == 1 && !FolderName(s_name).empty() ? s_name : BreedName();
+	std::string s = fmt::format("{} are {}.", name, nature);
+	std::vector<std::string> bodies;
+	if (const int size = DialNow("size"))
+		bodies.push_back(size < 0 ? "small" : "large");
+	if (const int life = DialNow("lifespan"))
+		bodies.push_back(life < 0 ? "short-lived" : "long-lived");
+	if (!bodies.empty())
+		s += " They are " + bodies[0] + (bodies.size() > 1 ? " and " + bodies[1] : "") + ".";
+	static const char* const air[3] = {"air", "air and water", "water"};
+	s += fmt::format(" They {}, and breathe {}.", s_proj.traits.flight ? "walk, climb, swim, and fly" : "walk, climb, and swim", air[std::clamp(DialNow("breathes"), 0, 2)]);
+	std::vector<std::string> gifts;
+	for (auto& g : GIFTS)
+		if (HasGift(g.key)) {
+			gifts.push_back(g.name);
+			gifts.back()[0] = (char)std::tolower((unsigned char)gifts.back()[0]);
+		}
+	if (!gifts.empty()) {
+		s += gifts.size() > 1 ? " Their gifts: " : " Their gift: ";
+		for (size_t i = 0; i < gifts.size(); i++)
+			s += (!i ? "" : gifts.size() == 2 ? " and " : i + 1 == gifts.size() ? ", and " : ", ") + gifts[i];
+		s += ".";
+	}
+	return s;
+}
+
+void SoFar() {
+	Heading("So far");
+	const ImVec2 room = ImGui::GetContentRegionAvail();
+	const std::string words = InWords();
+	const bool grey = WayNow() == DRAWN && !MissingParts().empty();
+	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < 270 ? 3 : 2) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
+	const ImVec2 size(room.x, std::clamp(room.y - below, 150.f, 420.f));
+	ImGui::Dummy(size);
+	const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+	const float ground = std::floor(b.y - size.y * 0.13f);
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	dl->AddRectFilledMultiColor(a, ImVec2(b.x, ground), IM_COL32(38, 51, 45, 255), IM_COL32(38, 51, 45, 255), IM_COL32(50, 64, 54, 255), IM_COL32(50, 64, 54, 255));
+	dl->AddRectFilled(ImVec2(a.x, ground), b, IM_COL32(84, 69, 47, 255));
+	DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, s_previewFemale, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true);
+	if (Choice("Female", s_previewFemale))
+		s_previewFemale = true;
+	Along(ButtonWidth("Male"));
+	if (Choice("Male", !s_previewFemale))
+		s_previewFemale = false;
+	Along(ButtonWidth("Baby") + ButtonWidth("Adult") + 8, 18);
+	if (Choice("Baby", !s_viewAdult))
+		s_viewAdult = false;
+	Along(ButtonWidth("Adult"));
+	if (Choice("Adult", s_viewAdult))
+		s_viewAdult = true;
+	if (Choice("Walk", s_viewWalk))
+		s_viewWalk = true;
+	Along(ButtonWidth("Stand"));
+	if (Choice("Stand", !s_viewWalk))
+		s_viewWalk = false;
+	ImGui::TextUnformatted(words.c_str());
+	if (grey)
+		Hint("Grey until your drawings are in.");
+}
+
+void Rail() {
+	const float w = ImGui::GetContentRegionAvail().x, last = ButtonWidth("Advanced...") + 12, gap = 3;
+	const float each = std::floor((w - last - gap * 7) / 7), h = ImGui::GetFrameHeight() + 10;
+	const bool named = each >= ImGui::CalcTextSize("Egg and voice").x + 36;
+	int go = 0;
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(gap, 4));
+	for (int i = 0; i < 7; i++) {
+		if (i)
+			ImGui::SameLine();
+		ImGui::PushID(i);
+		const bool on = s_page == i + 1, done = s_page > i + 1;
+		const bool blocked = s_page == 1 && i > 0 && !NameTrouble().empty();
+		if (ImGui::InvisibleButton("step", ImVec2(each, h)) && !on && !blocked)
+			go = i + 1;
+		const bool over = ImGui::IsItemHovered() && !blocked;
+		if (over && !named)
+			ImGuiUtils::SetTooltip("%s", STEPS[i]);
+		const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+		ImDrawList* dl = ImGui::GetWindowDrawList();
+		dl->AddRectFilled(a, b, on ? IM_COL32(58, 104, 168, 255) : over ? IM_COL32(44, 74, 120, 255) : IM_COL32(27, 38, 56, 255));
+		if (on)
+			dl->AddRectFilled(ImVec2(a.x, b.y - 2), b, GOLD);
+		const ImVec2 c(named ? a.x + 17 : (a.x + b.x) / 2, (a.y + b.y) / 2 - 1);
+		dl->AddCircleFilled(c, 9.5f, done ? IM_COL32(47, 107, 58, 255) : IM_COL32(15, 16, 19, 255));
+		const std::string number = fmt::format("{}", i + 1);
+		const ImVec2 n = ImGui::CalcTextSize(number.c_str());
+		dl->AddText(ImVec2(std::floor(c.x - n.x / 2 + 0.5f), std::floor(c.y - n.y / 2)), done ? IM_COL32(223, 245, 226, 255) : on ? GOLD : DIM, number.c_str());
+		if (named)
+			dl->AddText(ImVec2(a.x + 33, std::floor(c.y - n.y / 2)), on || over ? WHITE : IM_COL32(159, 166, 178, 255), STEPS[i]);
+		ImGui::PopID();
+	}
+	ImGui::SameLine();
+	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(27, 38, 56, 255));
+	const bool advanced = ImGui::Button("Advanced...", ImVec2(last, h));
+	ImGui::PopStyleColor();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("This same breed with every picture, slider, gene, and rule. A button there brings you back.");
+	ImGui::PopStyleVar();
+	if (go)
+		Go(go);
+	if (advanced && NameTrouble().empty()) {
+		s_goPage = s_page == 5 ? "Body and gifts" : "";
+		OpenAdvanced(TABS[s_page - 1]);
+	}
+}
+
+// what is at the foot: what a click has just done, or where they are
+std::string FootText(ImU32& colour) {
+	if (s_message != s_saying)
+		s_saying = s_message, s_said = ImGui::GetTime();
+	if (s_page == 1)
+		if (const std::string trouble = NameTrouble(); !trouble.empty()) {
+			colour = RED;
+			return trouble;
+		}
+	if (!s_message.empty() && ImGui::GetTime() - s_said < 12) {
+		colour = GOLD;
+		return s_message;
+	}
+	colour = DIM;
+	return fmt::format("Step {} of 7. Saved as you go.", s_page);
+}
+
+} // namespace
+
+Way WayNow() {
+	bool drawn = false;
+	for (auto& p : s_proj.parts) {
+		if (p.from >= 0)
+			return MIXED;
+		drawn |= p.drawn();
+	}
+	return drawn ? DRAWN : s_proj.way;
+}
+
+bool WizardShown() {
+	return s_page >= 0;
+}
+
+std::string WizardTitle() {
+	return s_page > 0 && s_haveProject ? fmt::format("Breed Builder   -   {}, step by step", BreedName()) : "Breed Builder";
+}
+
+void OpenWizard(int page, bool fresh) {
+	if (page <= 0)
+		return Leave();
+	if (fresh || !s_haveProject)
+		Begin();
+	if (!s_haveProject)
+		return Go(0);
+	// (made in Advanced, with no pictures yet: something to begin with)
+	if (NothingThere(s_proj) && s_proj.way == MIXED && !GameBreeds(s_proj.species).empty()) {
+		for (auto& p : PIECES)
+			TakePiece(p, FirstBreed(s_proj.species));
+		Changed();
+	}
+	s_whole = false;
+	Go(std::clamp(page, 1, 7));
+}
+
+void OpenAdvanced(const std::string& tab) {
+	s_page = -1;
+	s_message.clear();
+	s_goTab = tab;
+	s_projectMenu = !s_haveProject;
+}
+
+void Wizard() {
+	if (s_page > 0 && !s_haveProject)
+		Go(0);
+	if (s_page == 0) {
+		BeginPanel("opening", ImVec2(0, 0));
+		if (!s_message.empty())
+			ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+		Opening();
+		ImGui::EndChild();
+		return;
+	}
+	TakeSheets();
+	Rail();
+	if (s_page < 1)
+		return;
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const ImVec2 room = ImGui::GetContentRegionAvail();
+	ImU32 colour;
+	const std::string foot = FootText(colour);
+	const float button = std::max(ButtonWidth("Next: Egg and voice"), ButtonWidth("All Breeds")) + 16, high = ImGui::GetFrameHeight() + 8;
+	const float middle = std::max(120.f, room.x - button * 2 - 24), said = TextHeight(foot, middle);
+	const float footer = std::max(high, said) + style.ItemSpacing.y * 2 + 2;
+	const float side = room.x >= 820 ? 330 : room.x >= 600 ? 240 : 0;
+	ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+	const int page = s_page;
+	BeginPanel("page", ImVec2(side ? room.x - side - 10 : 0, room.y - footer));
+	if (s_toTop)
+		ImGui::SetScrollY(0), s_toTop = false;
+	switch (page) {
+		case 1: StartPage(); break;
+		case 2: WayNow() == DRAWN ? DrawPage() : MixPage(); break;
+		case 3: ColourPage(); break;
+		case 4: NaturePage(); break;
+		case 5: AbilitiesPage(); break;
+		case 6: EggPage(); break;
+		default: FinishPage();
+	}
+	ImGui::EndChild();
+	if (side) {
+		ImGui::SameLine(0, 10);
+		BeginPanel("sofar", ImVec2(0, room.y - footer), ImGuiChildFlags_Borders);
+		SoFar();
+		ImGui::EndChild();
+	}
+	ImGui::PopStyleColor();
+	ImGui::Separator();
+	const bool named = page != 1 || NameTrouble().empty();
+	const float left = ImGui::GetCursorPosX(), top = ImGui::GetCursorPosY();
+	int go = -1;
+	if (Choice(page > 1 ? "Back" : "All Breeds", true))
+		go = page - 1;
+	ImGui::SetCursorPos(ImVec2(left + button + 12, top + style.FramePadding.y));
+	const ImVec2 size = ImGui::CalcTextSize(foot.c_str(), nullptr, false, middle);
+	PaintText(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos() + ImVec2(std::floor((middle - size.x) / 2), 0), colour, foot.c_str(), middle);
+	const std::string next = page < 7 ? fmt::format("Next: {}", STEPS[page]) : "Done";
+	ImGui::SetCursorPos(ImVec2(left + room.x - ButtonWidth(next.c_str()), top));
+	ImGui::BeginDisabled(!named);
+	if (Choice(next.c_str(), named))
+		go = page < 7 ? page + 1 : 0;
+	ImGui::EndDisabled();
+	if (go == 0) {
+		if (page == 7 && MissingParts().empty())
+			Achievements::note("step_by_step");
+		Leave();
+	} else if (go > 0)
+		Go(go);
+}
+
+} // namespace Openc2eImgui::Builder
