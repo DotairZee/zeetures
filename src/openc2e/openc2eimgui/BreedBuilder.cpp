@@ -35,19 +35,28 @@
 #include "BreedBuilder.h"
 
 #include "Breeds.h"
+#include "Camera.h"
 #include "C2KitsInternal.h"
 #include "Engine.h"
 #include "Hatchery.h"
 #include "ImGuiUtils.h"
 #include "PathResolver.h"
+#include "PointerAgent.h"
 #include "World.h"
 #include "common/Random.h"
 #include "common/backend/Backend.h"
 #include "common/devenv.h"
 #include "common/io/FileReader.h"
+#include "common/io/SpanReader.h"
 #include "creatures/BreedSlots.h"
+#include "creatures/Breeding.h"
+#include "creatures/SkeletalCreature.h"
+#include "creatures/TestCreatures.h"
+#include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/attFile.h"
+#include "fileformats/genomeFile.h"
+#include "historyManager.h"
 
 #include <SDL3/SDL_dialog.h>
 #include <algorithm>
@@ -61,6 +70,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <span>
 #include <sstream>
 
 namespace fs = std::filesystem;
@@ -573,11 +583,16 @@ void Redo() {
 	Changed();
 }
 
+bool HasTail(int species, int slot); // (below)
 int DefaultReference(int species) {
-	// the species' standard breed: the game's own with every part, lowest slot
-	for (auto& b : KnownBreeds())
-		if (b.species == species && b.inGame && b.parts.size() >= 14 && b.bodyData)
-			return b.slot;
+	// the species' standard breed: the game's own with every part, lowest
+	// slot; one with a tail, if there is one (the norns brought over from
+	// Creatures 1 come first and have tail files with nothing in them, so
+	// a tail had nothing to be fitted to: found 2026-12-24)
+	for (bool tail : {true, false})
+		for (auto& b : KnownBreeds())
+			if (b.species == species && b.inGame && b.parts.size() >= 14 && b.bodyData && (!tail || HasTail(species, b.slot)))
+				return b.slot;
 	for (auto& b : KnownBreeds())
 		if (b.species == species && b.parts.size() >= 14)
 			return b.slot;
@@ -689,6 +704,15 @@ PartSet LoadPartFiles(const std::string& stem) {
 
 // as the engine finds a part: this stage or a younger one, the sex asked
 // for or else male
+bool HasTail(int species, int slot) {
+	for (int age = 4; age >= 0; age--)
+		if (PartSet t = LoadPartFiles(Stem(6, species, false, age, slot)); t.ok())
+			for (size_t i = 3; i < t.frames[0].px.size(); i += 4)
+				if (t.frames[0].px[i] >= 128)
+					return true;
+	return false;
+}
+
 const PartSet& Reference(int pi, int age, bool female) {
 	static std::map<std::string, PartSet> cache;
 	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, s_proj.species, age, (int)female, s_proj.refSlot);
@@ -1130,7 +1154,7 @@ std::vector<Pt> GuessJoints(int pi, const Pic& p, int key) {
 		for (int x = 0; x < rp.w; x++)
 			if (rp.at(x, y)[3] >= 128)
 				rlx = std::min(rlx, x), rly = std::min(rly, y), rhx = std::max(rhx, x), rhy = std::max(rhy, y);
-	if (rhx < 0)
+	if (rhx < 0 && pi < 2)
 		return out;
 	if (pi >= 2) {
 		// a limb or tail: its two joints near the ends of its long axis, the
@@ -1243,24 +1267,85 @@ bool SlotFree(int species, int slot) {
 	return true;
 }
 
-bool Install(std::string& msg) {
-	bool any = false;
-	for (int i = 0; i < 14; i++)
-		any |= s_proj.parts[i].drawn();
-	if (!any) {
-		msg = "Nothing drawn yet.";
+// The parts still to be drawn before the breed can go into the game, by
+// name; empty when the set is complete (owner, 2026-12-23: "players should
+// not be able to import breeds with incomplete sprite sets"). Complete:
+// each of the 14 parts has a side view with its joints placed, at every age
+// that has drawings. The rest is made from those (the other angles, views,
+// ages and faces), so nothing is borrowed from the reference breed.
+std::vector<std::string> MissingParts() {
+	std::vector<std::string> out;
+	for (int i = 0; i < 14; i++) {
+		const Part& pt = s_proj.parts[i];
+		bool ok = pt.drawn();
+		for (auto& [age, views] : pt.ages) {
+			if (views.empty())
+				continue;
+			bool side = ViewReady(i, FindView(pt, age, 0)) || ViewReady(i, FindView(pt, age, 4));
+			for (int key = 1; key < 4 && pt.drawEach; key++)
+				side |= ViewReady(i, FindView(pt, age, key));
+			ok &= side;
+		}
+		if (!ok)
+			out.push_back(PARTS[i].name);
+	}
+	return out;
+}
+
+std::string MissingText(const std::vector<std::string>& missing) {
+	std::string list;
+	for (size_t i = 0; i < missing.size() && i < 5; i++)
+		list += (i ? ", " : "") + missing[i];
+	if (missing.size() > 5)
+		list += fmt::format(", and {} more", missing.size() - 5);
+	return fmt::format("Every part needs a side view with its joints placed first. Still to do ({} of 14): {}.", missing.size(), list);
+}
+
+bool ReadyForGame(std::string& msg) {
+	if (auto missing = MissingParts(); !missing.empty()) {
+		msg = MissingText(missing);
 		return false;
 	}
 	for (int i = 0; i < 14; i++)
-		if (s_proj.parts[i].drawn())
-			for (int age = 0; age < 7; age++)
-				if (const Made& m = MadePart(i, age, false); !m.error.empty()) {
-					msg = fmt::format("{} ({}): {}.", PARTS[i].name, AGES[age], m.error);
+		for (int age = 0; age < 7; age++)
+			if (const Made& m = MadePart(i, age, false); !m.error.empty()) {
+				msg = fmt::format("{} ({}): {}.", PARTS[i].name, AGES[age], m.error);
+				return false;
+			}
+	return true;
+}
+
+// writes every part's pictures and body data, for both sexes and every age,
+// under a breed slot; the files' names go in `stems`. False if any can't be
+// written.
+bool WritePictures(const fs::path& images, const fs::path& body, int slot, std::vector<std::string>& stems) {
+	std::error_code ec;
+	fs::create_directories(images, ec);
+	fs::create_directories(body, ec);
+	for (int i = 0; i < 14; i++)
+		for (bool female : {false, true})
+			for (int age = 0; age < 7; age++) {
+				const std::vector<Pic>* fr = nullptr;
+				const std::vector<std::vector<Pt>>* jt = nullptr;
+				if (!ShownPart(i, age, female, fr, jt))
 					return false;
-				}
+				std::string stem = Stem(i, s_proj.species, female, age, slot);
+				WriteS16(images / (stem + ".s16"), *fr);
+				std::vector<std::vector<Pt>> lines(jt->begin(), jt->begin() + std::min<size_t>(10, jt->size()));
+				WriteAtt(body / (stem + ".att"), lines);
+				if (!fs::exists(images / (stem + ".s16"), ec) || !fs::exists(body / (stem + ".att"), ec))
+					return false;
+				stems.push_back(stem);
+			}
+	return true;
+}
+
+bool Install(std::string& msg) {
+	if (!ReadyForGame(msg))
+		return false;
 	if (s_proj.slot < 0 || !SlotFree(s_proj.species, s_proj.slot)) {
-		// from aa on: the single letters are where the old C2 packs go
-		// (aa to iv can still go back to the original game)
+		// from aa on: the single letters are where the old C2 packs go (a
+		// breed made here is always a Zeetures breed: owner, 2026-12-23)
 		int slot = 26;
 		while (slot < BREED_SLOTS && !SlotFree(s_proj.species, slot))
 			slot++;
@@ -1270,27 +1355,14 @@ bool Install(std::string& msg) {
 	}
 	fs::path main = getUserDataDir();
 	fs::path images = BreedDataSubdir(main, "Images"), body = BreedDataSubdir(main, "Body Data");
-	std::error_code ec;
-	fs::create_directories(images, ec);
-	fs::create_directories(body, ec);
-	std::vector<std::string> files;
-	int drawnParts = 0;
-	for (int i = 0; i < 14; i++) {
-		bool drawn = s_proj.parts[i].drawn();
-		drawnParts += drawn;
-		for (bool female : {false, true})
-			for (int age = 0; age < 7; age++) {
-				const std::vector<Pic>* fr = nullptr;
-				const std::vector<std::vector<Pt>>* jt = nullptr;
-				if (!ShownPart(i, age, female, fr, jt))
-					continue;
-				std::string stem = Stem(i, s_proj.species, female, age, s_proj.slot);
-				WriteS16(images / (stem + ".s16"), *fr);
-				std::vector<std::vector<Pt>> lines(jt->begin(), jt->begin() + std::min<size_t>(10, jt->size()));
-				WriteAtt(body / (stem + ".att"), lines);
-				files.push_back((fs::relative(images, main) / (stem + ".s16")).generic_string());
-				files.push_back((fs::relative(body, main) / (stem + ".att")).generic_string());
-			}
+	std::vector<std::string> files, stems;
+	if (!WritePictures(images, body, s_proj.slot, stems)) {
+		msg = "Couldn't write the breed's pictures into " + main.string() + ".";
+		return false;
+	}
+	for (auto& stem : stems) {
+		files.push_back((fs::relative(images, main) / (stem + ".s16")).generic_string());
+		files.push_back((fs::relative(body, main) / (stem + ".att")).generic_string());
 	}
 	KnownBreeds(true);
 	BreedInfo b;
@@ -1313,16 +1385,15 @@ bool Install(std::string& msg) {
 	Change();
 	s_proj.installed = fmt::format("{}", (long long)std::time(nullptr));
 	Changed();
-	const BreedInfo* rb = FindBreed(s_proj.species, s_proj.refSlot);
-	msg = fmt::format("Installed as {} breed {}: {} of 14 parts drawn, the rest {}'s. Creatures already wearing it keep their old pictures until the next start.",
-		SpeciesWord(s_proj.species), breedSlotName(s_proj.slot), drawnParts, rb ? BreedLabel(*rb) : "the reference breed");
+	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
+		breedSlotName(s_proj.slot));
 	return true;
 }
 
-bool LayTestEgg(std::string& msg) {
+bool LayEgg(std::string& msg) {
 	const BreedInfo* b = s_proj.slot >= 0 ? FindBreed(s_proj.species, s_proj.slot) : nullptr;
 	if (!b) {
-		msg = "Install it first.";
+		msg = "Install the breed first.";
 		return false;
 	}
 	auto genome = BreedBaseGenome(*b);
@@ -1339,6 +1410,156 @@ bool LayTestEgg(std::string& msg) {
 		return false;
 	}
 	msg = fmt::format("Laid a {} egg of {} by the incubator.", sex == 2 ? "female" : "male", s_proj.name);
+	return true;
+}
+
+// ---- testing in the game --------------------------------------------------------------------
+//
+// Test in Game (owner, 2026-12-23, in place of a test room): a creature of
+// the breed as it is now, in the hand, to be put down anywhere in the
+// player's own world. Nothing is installed: the pictures go in the test
+// creatures' own folder, under a slot from the top of the range, a new one
+// each time (so one made before a change keeps its look, for comparing).
+// What keeps the creature from staying or breeding is in TestCreatures.h.
+
+struct TestGenome {
+	std::string label;
+	std::vector<uint8_t> bytes;
+};
+std::vector<TestGenome> s_testGenomes; // for s_testSpecies
+int s_testSpecies = -1, s_testGenome = 0, s_testSex = 0, s_testAge = 4;
+bool s_showTestPopup = false; // (the developer aid's)
+
+std::shared_ptr<genomeFile> ReadGenome(const std::vector<uint8_t>& bytes) {
+	try {
+		auto g = std::make_shared<genomeFile>();
+		SpanReader r(std::span<const uint8_t>(bytes.data(), bytes.size()));
+		r >> *g;
+		return g;
+	} catch (std::exception&) {
+		return {};
+	}
+}
+
+int GenusOf(const std::vector<uint8_t>& bytes) {
+	if (auto g = ReadGenome(bytes))
+		for (auto& gp : g->genes)
+			if (auto* genus = dynamic_cast<creatureGenusGene*>(gp.get()))
+				return genus->genus;
+	return -1;
+}
+
+// the genomes a test creature can have, until the Genome tab can make the
+// breed its own: the species' ordinary one, those of the breeds installed,
+// and the game's others of that kind
+void FindTestGenomes() {
+	std::string kept = s_testSpecies == s_proj.species && s_testGenome < (int)s_testGenomes.size() ? s_testGenomes[s_testGenome].label : "";
+	s_testGenomes.clear();
+	s_testSpecies = s_proj.species;
+	s_testGenome = 0;
+	auto offer = [&](const std::string& label, std::vector<uint8_t> bytes) {
+		if (bytes.empty() || GenusOf(bytes) != s_proj.species)
+			return;
+		for (auto& g : s_testGenomes)
+			if (g.bytes == bytes)
+				return;
+		s_testGenomes.push_back({label, std::move(bytes)});
+	};
+	BreedInfo plain;
+	plain.species = s_proj.species;
+	std::string word = SpeciesWord(s_proj.species);
+	word[0] = (char)std::tolower(word[0]);
+	offer("An ordinary " + word, BreedBaseGenome(plain));
+	for (auto& b : KnownBreeds())
+		if (!b.genome.empty() && b.group() == s_proj.species)
+			offer(b.name.empty() ? BreedLabel(b) : b.name, BreedBaseGenome(b));
+	if (!data_directories.empty()) {
+		std::vector<fs::path> files;
+		std::error_code ec;
+		for (auto& e : fs::directory_iterator(BreedDataSubdir(data_directories.front().main, "Genetics"), ec))
+			if (auto ext = e.path().extension().string(); ext == ".gen" || ext == ".GEN")
+				files.push_back(e.path());
+		std::sort(files.begin(), files.end());
+		for (auto& f : files) {
+			std::ifstream in(f, std::ios::binary);
+			offer("The game's " + f.filename().string(), std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()));
+		}
+	}
+	for (size_t i = 0; i < s_testGenomes.size(); i++)
+		if (s_testGenomes[i].label == kept)
+			s_testGenome = (int)i;
+}
+
+bool TestInGame(std::string& msg) {
+	if (!ReadyForGame(msg))
+		return false;
+	if (!world.hand() || !world.map) {
+		msg = "Open a world first.";
+		return false;
+	}
+	if (world.hand()->carrying) {
+		msg = "The hand is full: put down what it holds first.";
+		return false;
+	}
+	if (s_testSpecies != s_proj.species || s_testGenomes.empty())
+		FindTestGenomes();
+	if (s_testGenome >= (int)s_testGenomes.size()) {
+		msg = "No genome to start from (norn.gen, gren.gen or ettn.gen).";
+		return false;
+	}
+	static int nextSlot = BREED_SLOTS - 1;
+	while (nextSlot > 0 && FindBreed(s_proj.species, nextSlot))
+		nextSlot--;
+	int slot = nextSlot--;
+	std::vector<std::string> stems;
+	if (!WritePictures(TestCreatures::pictures() / "Images", TestCreatures::pictures() / "Body Data", slot, stems)) {
+		msg = "Couldn't write the test creature's pictures into " + TestCreatures::pictures().string() + ".";
+		return false;
+	}
+	BreedInfo look;
+	look.species = s_proj.species;
+	look.slot = slot;
+	for (auto& p : PARTS)
+		look.parts.insert(p.letter);
+	auto genome = ReadGenome(GenomeWithBreed(s_testGenomes[s_testGenome].bytes, look));
+	if (!genome) {
+		msg = "That genome can't be read.";
+		return false;
+	}
+	bool female = s_testSex == 0;
+	auto* a = new SkeletalCreature(4);
+	oldCreature* c;
+	try {
+		c = new c2Creature(genome, female, 0, a);
+	} catch (std::exception& ex) {
+		delete a;
+		msg = fmt::format("Couldn't make the test creature: {}", ex.what());
+		return false;
+	}
+	a->setCreature(c);
+	try {
+		a->finishInit();
+	} catch (std::exception& ex) {
+		a->kill(); // (never left half made in the world)
+		msg = fmt::format("Couldn't make the test creature: {}", ex.what());
+		return false;
+	}
+	a->genome_slots[0] = genome;
+	world.newMoniker(genome, "test", a);
+	std::string mon = world.history->findMoniker(genome);
+	TestCreatures::add(mon); // (before anything about them is recorded)
+	world.history->getMoniker(mon).moveToCreature(a);
+	world.history->getMoniker(mon).name = s_proj.name + " (test)";
+	c->fertilityOverride = 1; // shown as Infertile in the Breeder's Kit; tryConceive refuses them besides
+	bool wasQuiet = world.history->quiet;
+	world.history->quiet = true; // no birth to announce
+	for (int i = 0; i < s_testAge; i++)
+		c->ageCreature();
+	c->born();
+	world.history->quiet = wasQuiet;
+	world.hand()->addCarried(a);
+	world.selectCreature(AgentRef(a).lock());
+	msg = fmt::format("The hand holds a test {} {}: put them down anywhere.", female ? "female" : "male", s_proj.name);
 	return true;
 }
 
@@ -1399,6 +1620,40 @@ int AllDrawn(int pi, int age) {
 	return n;
 }
 
+void TestPopup() {
+	if (!ImGui::BeginPopup("test in game"))
+		return;
+	ImGui::TextUnformatted("Genome");
+	ImGui::SameLine(80);
+	ImGui::SetNextItemWidth(260);
+	if (ImGui::BeginCombo("##testgenome", s_testGenome < (int)s_testGenomes.size() ? s_testGenomes[s_testGenome].label.c_str() : "none found")) {
+		for (int i = 0; i < (int)s_testGenomes.size(); i++)
+			if (ImGui::Selectable(fmt::format("{}##{}", s_testGenomes[i].label, i).c_str(), i == s_testGenome))
+				s_testGenome = i;
+		ImGui::EndCombo();
+	}
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Sex");
+	ImGui::SameLine(80);
+	ImGui::RadioButton("Female", &s_testSex, 0);
+	ImGui::SameLine();
+	ImGui::RadioButton("Male", &s_testSex, 1);
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Age");
+	ImGui::SameLine(80);
+	ImGui::SetNextItemWidth(260);
+	ImGui::Combo("##testage", &s_testAge, AGES, 7);
+	ImGui::PushTextWrapPos(350);
+	ImGui::TextDisabled("They live in your world for now only: they can't have young, are never saved, and are gone when you close the world or the game.");
+	ImGui::PopTextWrapPos();
+	if (ImGui::Button("Put One in the Hand")) {
+		if (TestInGame(s_message))
+			s_open = false; // out of the way of the world (the toolbar opens it again, as it was)
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+}
+
 void ProjectBar() {
 	if (ImGui::Button("Project v"))
 		ImGui::OpenPopup("project");
@@ -1407,7 +1662,7 @@ void ProjectBar() {
 	if (ImGui::BeginPopup("project")) {
 		ImGui::TextUnformatted("New breed");
 		ImGui::SetNextItemWidth(220);
-		bool enter = ImGui::InputTextWithHint("##newname", "its name (Sapphire Norns)", newName, sizeof(newName), ImGuiInputTextFlags_EnterReturnsTrue);
+		bool enter = ImGui::InputTextWithHint("##newname", "their name (Sapphire Norns)", newName, sizeof(newName), ImGuiInputTextFlags_EnterReturnsTrue);
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(110);
 		const char* species[] = {"Norn", "Grendel", "Ettin"};
@@ -1452,18 +1707,34 @@ void ProjectBar() {
 		s_proj.slot >= 0 ? breedSlotName(s_proj.slot).c_str() : "chosen when installed",
 		ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60)).c_str());
 	ImGui::SameLine();
-	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 330));
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 420));
+	auto missing = MissingParts();
+	ImGui::BeginDisabled(!missing.empty());
+	if (ImGui::Button("Test in Game") || s_showTestPopup) {
+		s_showTestPopup = false;
+		FindTestGenomes();
+		ImGui::OpenPopup("test in game");
+	}
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGui::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : MissingText(missing).c_str());
+	TestPopup();
+	ImGui::SameLine();
+	ImGui::BeginDisabled(!missing.empty());
 	if (ImGui::Button("Install in Game"))
 		Install(s_message);
-	if (ImGui::IsItemHovered())
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !missing.empty())
+		ImGui::SetTooltip("%s", MissingText(missing).c_str());
+	else if (ImGui::IsItemHovered())
 		ImGui::SetTooltip("Make the game's pictures and body data for every part and age, and add the breed to your data folder.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled(s_proj.slot < 0 || !FindBreed(s_proj.species, s_proj.slot));
-	if (ImGui::Button("Lay a Test Egg"))
-		LayTestEgg(s_message);
+	if (ImGui::Button("Lay an Egg"))
+		LayEgg(s_message);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGui::SetTooltip("An egg of this breed by the incubator (install it first).");
+		ImGui::SetTooltip("An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.");
 	ImGui::SameLine();
 	ImGui::BeginDisabled();
 	ImGui::Button("Export Zip...");
@@ -1499,7 +1770,7 @@ void PartsColumn() {
 		ImGui::TextDisabled("%d of %d", n, of);
 	}
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 220);
-	ImGui::TextDisabled("Drawings for the age shown (the head: each view of each feeling). Red: none at any age (the reference breed's own is used).");
+	ImGui::TextDisabled("Drawings for the age shown (the head: each view of each feeling). Red: none at any age (needed before the breed can go into the game).");
 	ImGui::PopTextWrapPos();
 	ImGui::Spacing();
 
@@ -1979,7 +2250,7 @@ void SpritesTab() {
 	}
 	ImGui::Spacing();
 	ImGui::PushTextWrapPos(0);
-	ImGui::TextDisabled("Install in Game writes the pictures for both sexes and every age into your data folder as a breed of its own; Lay a Test Egg then puts an egg of it by the incubator. Parts you have not drawn wear the reference breed's pictures.");
+	ImGui::TextDisabled("Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts drawn, each with at least a side view and its joints.");
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 }
@@ -2029,6 +2300,14 @@ void SetBreedBuilderOpen(bool open) {
 	s_open = open;
 }
 
+bool IsBreedBuilderOpen() {
+	return s_open;
+}
+
+void ToggleBreedBuilder() {
+	s_open = !s_open;
+}
+
 void DrawBreedBuilder() {
 	if (engine.version != 2)
 		return;
@@ -2036,16 +2315,63 @@ void DrawBreedBuilder() {
 	// opens the Builder at that project (made if new), part letter, age and
 	// view; steps (any of "guess,install,lay"): guess the joints of every
 	// drawing without them, install the breed, lay an egg of it (once the
-	// world runs). Messages are printed.
+	// world runs); "popup": open Test in Game's choices; "testf" or "testm" (with "baby", as
+	// a baby): put a test creature in the hand, then
+	// down where the hand is 40 ticks later, then every way of passing on
+	// their genes is tried. Messages are printed.
 	static bool tested = false;
 	static bool layWhenReady = false;
 	if (layWhenReady && world.tickcount > 20) {
 		layWhenReady = false;
-		LayTestEgg(s_message);
+		LayEgg(s_message);
 		fmt::print("* Breed Builder: {}\n", s_message);
+	}
+	static unsigned int testAt = 0, dropAt = 0, tellAt = 0;
+	static AgentRef dropped;
+	if (tellAt && world.tickcount > tellAt) {
+		tellAt = 0;
+		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
+			fmt::print("* Breed Builder: the test creature is {} at {:.0f}, {:.0f}\n", t->getCreature()->isAlive() ? "alive" : "dead", dropped->x, dropped->y);
+	}
+	if (testAt && world.tickcount > testAt) {
+		testAt = 0;
+		bool ok = TestInGame(s_message);
+		fmt::print("* Breed Builder: {}\n", s_message);
+		for (auto& g : s_testGenomes)
+			fmt::print("* Breed Builder: genome \"{}\"\n", g.label);
+		dropAt = ok ? world.tickcount + 40 : 0;
+		if (ok)
+			s_open = false;
+	}
+	if (dropAt && world.tickcount > dropAt) {
+		dropAt = 0;
+		if (AgentRef held = world.hand()->carrying) {
+			world.hand()->dropCarried(held);
+			dropped = held;
+			tellAt = world.tickcount + 90;
+			engine.camera->trackAgent(held, 50, 50, flexible, none); // (for pictures)
+			// each way their genes could be passed on, none of which may work
+			auto* test = dynamic_cast<CreatureAgent*>(held.get());
+			std::string mon = world.history->findMoniker(test->getCreature()->getGenome());
+			for (auto& other : world.agents) {
+				auto* ca = other ? dynamic_cast<CreatureAgent*>(other.get()) : nullptr;
+				if (!ca || ca == test || !ca->getCreature()->isAlive() || ca->getCreature()->getStage() < adult ||
+					ca->getCreature()->isFemale() == test->getCreature()->isFemale())
+					continue;
+				bool conceived = tryConceive(test, ca);
+				std::string why;
+				bool testIsMum = test->getCreature()->isFemale();
+				bool given = inseminate(testIsMum ? test : ca, {(testIsMum ? ca : test)->getCreature()->getGenome(), testIsMum ? "" : mon, "test"}, why);
+				fmt::print("* Breed Builder: mating {}, insemination {} ({})\n", conceived ? "WORKED" : "refused", given ? "WORKED" : "refused", why);
+				break;
+			}
+			std::string err = engine.executeNetwork(fmt::format("new: gene {} {} var0\n", genomeNameToInt(mon), genomeNameToInt(mon)));
+			fmt::print("* Breed Builder: splicing {} {} ({})\n", mon, err.empty() ? "WORKED" : "refused", err);
+		}
 	}
 	if (!tested) {
 		tested = true;
+		TestCreatures::clearPictures(); // (left by a game that did not end properly)
 		if (const char* t = devenv("OPENC2E_TEST_BREED_BUILDER")) {
 			std::stringstream ss(t);
 			std::string name, part, age, view, steps;
@@ -2074,6 +2400,13 @@ void DrawBreedBuilder() {
 				fmt::print("* Breed Builder: {}\n", s_message);
 			}
 			layWhenReady = steps.find("lay") != std::string::npos;
+			s_showTestPopup = steps.find("popup") != std::string::npos;
+			if (steps.find("baby") != std::string::npos)
+				s_testAge = 0;
+			if (steps.find("test") != std::string::npos) {
+				testAt = 20;
+				s_testSex = steps.find("testm") != std::string::npos;
+			}
 			if (!part.empty() && PartIndex(part[0]) >= 0)
 				s_part = PartIndex(part[0]);
 			if (!age.empty())
@@ -2111,15 +2444,11 @@ void DrawBreedBuilder() {
 	}
 	if (!s_haveProject) {
 		ImGui::Spacing();
-		ImGui::TextWrapped("Make a new breed: Project > New breed, give it a name and a species. Each breed is a project of its own, saved as you go.");
+		ImGui::TextWrapped("Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.");
 		ImGuiUtils::EndWindow();
 		return;
 	}
 	if (ImGui::BeginTabBar("builder")) {
-		if (ImGui::BeginTabItem("Breeds")) {
-			ComingTab("Your breeds and the game's, side by side.");
-			ImGui::EndTabItem();
-		}
 		static bool firstSprites = true;
 		if (ImGui::BeginTabItem("Sprites", nullptr, firstSprites ? ImGuiTabItemFlags_SetSelected : 0)) {
 			firstSprites = false;
@@ -2128,7 +2457,7 @@ void DrawBreedBuilder() {
 		}
 		for (auto [tab, what] : {std::pair<const char*, const char*>{"Genome", "The genome: traits on sliders, starting from a stock genome."}, {"Rules", "The breed's own rules, in sentences."},
 				 {"Tint", "Colours for the whole body, an area, or each part."}, {"Egg", "The breed's egg, in the game's own outlines."},
-				 {"Voice", "How it sounds."}, {"Description", "Its name, story and author, for the package."}})
+				 {"Voice", "How they sound."}, {"Description", "The breed's name, story, and author."}})
 			if (ImGui::BeginTabItem(tab)) {
 				ComingTab(what);
 				ImGui::EndTabItem();

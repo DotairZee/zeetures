@@ -34,6 +34,7 @@
 #include "common/throw_ifnot.h"
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/TestCreatures.h"
 #include "fileformats/genomeFile.h"
 
 #include <cassert>
@@ -302,7 +303,7 @@ void historyManager::tell(const std::string& mon, int kind, const std::string& o
 }
 
 void historyManager::logLife(int kind, const std::string& mon, int stage, bool oldage) {
-	if (quiet || !hasMoniker(mon))
+	if (quiet || !hasMoniker(mon) || TestCreatures::is(mon))
 		return;
 	monikerData& m = getMoniker(mon);
 	lifeLogEntry e;

@@ -351,6 +351,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Exposure.cpp
 	src/openc2e/creatures/Thoughts.cpp
 	src/openc2e/creatures/Relationships.cpp
+	src/openc2e/creatures/TestCreatures.cpp
 	src/openc2e/creatures/Temperament.cpp
 	src/openc2e/creatures/GenomeTraits.cpp
 	src/openc2e/creatures/MindGenes.cpp

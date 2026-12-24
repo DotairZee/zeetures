@@ -37,6 +37,7 @@
 #include "common/io/SpanReader.h"
 #include "common/io/VectorWriter.h"
 #include "fileformats/genomeFile.h"
+#include "TestCreatures.h"
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -630,6 +631,8 @@ std::string inseminationBlock(CreatureAgent* mumAgent) {
 		return "only a female can carry an egg";
 	if ((int)mum->getStage() < 2)
 		return "she is too young: creatures carry eggs from adolescence";
+	if (TestCreatures::is(mum))
+		return "she is a test creature from the Breed Builder";
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
 		return "she is already pregnant";
 	if (!fertileBySetting(mum))
@@ -641,6 +644,8 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	why = inseminationBlock(mumAgent);
 	if (why.empty() && !donor.genome)
 		why = "the donor's genes could not be read";
+	if (why.empty() && TestCreatures::is(donor.moniker))
+		why = "the donor is a test creature from the Breed Builder";
 	oldCreature* mum = mumAgent ? dynamic_cast<oldCreature*>(mumAgent->getCreature()) : nullptr;
 	Agent* mumBody = dynamic_cast<Agent*>(mumAgent);
 	if (why.empty()) {
@@ -709,6 +714,8 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	const char* why = nullptr;
 	if (mumBody->babymoniker != 0 || mum->getPregnant() != 0)
 		why = "she is already pregnant";
+	else if (TestCreatures::is(mum) || TestCreatures::is(dad))
+		why = "one is a test creature";
 	else if (!fertileBySetting(mum))
 		why = "she is set infertile";
 	else if (!fertileBySetting(dad))

@@ -45,6 +45,7 @@
 #include "caosVM.h"
 #include "caosScript.h"
 #include "Scriptorium.h"
+#include "TestCreatures.h"
 
 #include <algorithm>
 #include <functional>
@@ -284,7 +285,7 @@ void Creature::die() {
 			m.diedtick = world.worldtickcount;
 			m.diedstage = (int)stage;
 			// its genes, kept for the Breeder's Kit's Insemination (Breeding.h)
-			if (engine.version == 2 && genome)
+			if (engine.version == 2 && genome && !TestCreatures::is(mon))
 				if (auto* oc = dynamic_cast<oldCreature*>(this))
 					keepDepartedGenes(mon, *genome, oc->inheritableTemperament(), oc->seasonalZ, oc->isFemale());
 			// C2's nutrient cycle (World::tickNutrients; owner, 2026-11-17: the

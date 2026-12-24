@@ -16,7 +16,9 @@ namespace Openc2eImgui {
 Texture BuilderIcon(int which);
 
 bool IsBreedBuilderEnabled();
+bool IsBreedBuilderOpen();
 void SetBreedBuilderOpen(bool open);
+void ToggleBreedBuilder();
 void DrawBreedBuilder();
 
 } // namespace Openc2eImgui

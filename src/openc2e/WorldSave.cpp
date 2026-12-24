@@ -53,6 +53,7 @@
 #include "creatures/CreatureMind.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
+#include "creatures/TestCreatures.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
 
@@ -773,6 +774,8 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		if (c) {
 			if (!c->isAlive())
 				continue; // the dead are not saved
+			if (TestCreatures::is(c))
+				continue; // nor the Breed Builder's test creatures
 			std::string genomename = fmt::format("c{}.gen", ncreatures);
 			{
 				FileWriter w(tmp / "genomes" / genomename);
@@ -809,7 +812,8 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 				out << "fertility " << c->fertilityOverride << "\n"; // the owner's setting (Breeder's Kit)
 			// what it feels about the creatures it has met (Relationships.h)
 			for (auto& [other, b] : c->bonds)
-				out << "bond " << Relationships::toLine(other, b) << "\n";
+				if (!TestCreatures::is(other))
+					out << "bond " << Relationships::toLine(other, b) << "\n";
 			// words heard: word-list number:familiarity, for each one heard
 			{
 				std::string words;
@@ -837,7 +841,8 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 				for (auto& ph : m.photos)
 					out << "photo " << escapeLine(ph) << "\n";
 				for (auto& e : m.story)
-					out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
+					if (!TestCreatures::is(e.other))
+						out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
 				if (!m.notes.empty())
 					out << "notes " << escapeLine(m.notes) << "\n";
 			}
@@ -890,7 +895,7 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 	// just who they were
 	int nrecords = 0;
 	for (auto& [mon, m] : world.history->all()) {
-		if (!m.died)
+		if (!m.died || TestCreatures::is(mon))
 			continue;
 		out << "record\n";
 		out << "moniker " << mon << "\n";
@@ -905,7 +910,8 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		for (auto& ph : m.photos)
 			out << "photo " << escapeLine(ph) << "\n";
 		for (auto& e : m.story)
-			out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
+			if (!TestCreatures::is(e.other))
+				out << "story " << e.tick << " " << e.kind << " " << (e.other.empty() ? "-" : e.other) << " " << escapeLine(e.detail) << "\n";
 		if (!m.notes.empty())
 			out << "notes " << escapeLine(m.notes) << "\n";
 		if (!m.epitaph.empty())

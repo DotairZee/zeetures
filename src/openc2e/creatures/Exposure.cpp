@@ -34,6 +34,7 @@
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
+#include "TestCreatures.h"
 
 #include <algorithm>
 #include <cctype>
@@ -220,7 +221,7 @@ std::shared_ptr<genomeFile> atHatching(const std::string& name, std::shared_ptr<
 
 void save(std::ostream& out) {
 	for (auto& [mon, d] : s_dose)
-		if (d >= 0.5f)
+		if (d >= 0.5f && !TestCreatures::is(mon))
 			out << fmt::format("exposure-dose {} {:.1f}\n", mon, d);
 	for (auto& [name, d] : s_unborn)
 		if (d >= 0.5f)

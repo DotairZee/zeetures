@@ -28,6 +28,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
+#include "TestCreatures.h"
 
 #include <algorithm>
 #include <cmath>
@@ -471,9 +472,11 @@ void save(std::ostream& out) {
 				out << fmt::format("disease-germs {} {} {:.2f}\n", room, sid, g);
 	for (auto& [mon, v] : s_ill)
 		for (auto& i : v)
-			out << "disease-ill " << mon << " " << i.strain << " " << i.since << "\n";
+			if (!TestCreatures::is(mon))
+				out << "disease-ill " << mon << " " << i.strain << " " << i.since << "\n";
 	for (auto& [mon, sid] : s_carrier)
-		out << "disease-carrier " << mon << " " << sid << "\n";
+		if (!TestCreatures::is(mon))
+			out << "disease-carrier " << mon << " " << sid << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& l) {

@@ -21,6 +21,7 @@
 #include "Engine.h"
 #include "common/devenv.h"
 #include "PathResolver.h"
+#include "creatures/TestCreatures.h"
 #include "common/backtrace.h"
 #include "common/Exception.h"
 #include "sdlbackend/SDLBackend.h"
@@ -240,6 +241,7 @@ int main(int argc, char* argv[]) {
 	// the C library aborted, and the crash report deadlocked in the abort
 	// (Home never closed). Test runs (--no-autosave) still shut down fully.
 	if (engine.saveForQuit()) {
+		TestCreatures::clearPictures();
 		Openc2eImgui::UpdaterAtExit(); // (a downloaded update, once the world is saved)
 		fflush(stdout);
 		fflush(stderr);
@@ -248,6 +250,7 @@ int main(int argc, char* argv[]) {
 
 	// we're done, be sure to shut stuff down
 	engine.shutdown();
+	TestCreatures::clearPictures();
 	Openc2eImgui::UpdaterAtExit();
 
 	return 0;

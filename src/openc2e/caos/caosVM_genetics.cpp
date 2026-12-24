@@ -23,6 +23,7 @@
 #include "common/throw_ifnot.h"
 #include "creatures/Breeding.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/TestCreatures.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
 
@@ -221,6 +222,9 @@ void c_NEW_GENE(caosVM* vm) {
 			if (*name == "bone")
 				*name = "gren";
 	}
+	// the Breed Builder's test creatures pass on no genes (TestCreatures.h)
+	if (TestCreatures::is(mumName) || TestCreatures::is(dadName))
+		throw Exception("NEW: GENE: a test creature's genes are not passed on");
 	std::shared_ptr<genomeFile> m = genomeByName(mumName), d = genomeByName(dadName);
 	if (!m)
 		throw Exception("NEW: GENE: failed to find genome '" + mumName + "'");

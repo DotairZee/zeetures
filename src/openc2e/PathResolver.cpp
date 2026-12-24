@@ -28,6 +28,7 @@
 #include "common/io/FileReader.h"
 #include "common/io/FileWriter.h"
 #include "common/wildcard_match.h"
+#include "creatures/TestCreatures.h"
 
 #include <algorithm>
 #include <assert.h>
@@ -158,6 +159,15 @@ static fs::path findFile(FileDirectory type, fs::path name) {
 		if (!err) {
 			return resolved;
 		}
+	}
+	// the pictures of the Breed Builder's test creatures (TestCreatures.h),
+	// under slots no breed uses
+	if (type == DIRECTORY_IMAGES || type == DIRECTORY_BODY_DATA) {
+		static const DataDirectory tests(TestCreatures::pictures());
+		std::error_code err;
+		fs::path resolved = case_insensitive_filesystem::canonical(getDirectory(tests, type) / name, err);
+		if (!err)
+			return resolved;
 	}
 	return {};
 }
