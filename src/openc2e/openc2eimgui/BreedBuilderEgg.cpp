@@ -461,7 +461,7 @@ void AgesPanel() {
 	ImGui::Spacing();
 	Heading("Pitch over a life");
 	const ImVec2 p = ImGui::GetCursorScreenPos();
-	const float w = ImGui::GetContentRegionAvail().x, h = std::clamp(ImGui::GetContentRegionAvail().y - 30, 116.f, 340.f);
+	const float w = ImGui::GetContentRegionAvail().x, h = std::max(ImGui::GetContentRegionAvail().y - 26, 116.f);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(p, p + ImVec2(w, h), IM_COL32(30, 32, 40, 255));
 	auto at = [&](int a, float pitch) { return p + ImVec2(20 + (w - 40) * a / 6, 12 + (h - 36) * (1 - (std::clamp(std::log2(pitch), -1.2f, 1.2f) + 1.2f) / 2.4f)); };
@@ -525,30 +525,61 @@ void HearPanel() {
 			dl->AddText(ImVec2(x0 + 1, p.y + 28), IM_COL32(190, 190, 196, 255), s_said[i].first.c_str());
 	}
 	if (s_said.empty())
-		dl->AddText(p + ImVec2(8, 16), IM_COL32(140, 140, 146, 255), "Press Say it: each word becomes their own syllables.");
+		dl->AddText(p + ImVec2(8, 16), IM_COL32(140, 140, 146, 255), "Press Say it to hear their syllables.");
 	ImGui::Dummy(ImVec2(w, h));
 	TickVoice();
 }
 
-std::string Babble(int n, uint32_t seed) {
-	// what a word of their own sounds like, spelled as a bubble spells it
-	static const char* words[] = {"food", "hello", "hand", "mother", "friend", "sleep", "carrot", "grendel", "machine", "flower", "hungry", "play"};
-	auto voice = BreedTraits::voiceFor(s_proj.traits.voice, Genus(), true);
-	if (!voice || !*voice)
-		return "";
-	std::mt19937 rng(seed);
-	std::string out;
-	for (int i = 0; i < n; i++) {
-		std::string w;
-		for (auto& s : voice->GetSyllablesFor(words[(rng() + i) % 12]))
-		{
-			std::string part = s.shown.empty() ? s.name.substr(0, 3) : s.shown;
-			std::erase(part, '_');
-			w += (w.empty() ? "" : "-") + part;
-		}
-		out += (out.empty() ? "" : "  ") + w;
+// a word in their own tongue, spelled as a bubble spells it
+std::string InTheirTongue(VoiceData& voice, const std::string& word) {
+	std::string w;
+	for (auto& s : voice.GetSyllablesFor(word)) {
+		std::string part = s.shown.empty() ? s.name.substr(0, 3) : s.shown;
+		std::erase(part, '_');
+		w += (w.empty() ? "" : "-") + part;
 	}
-	return out;
+	return w;
+}
+
+// what each word sounds like before they learn ours, in as many columns as
+// fit, the rows spread over the height there is
+void WordsPanel() {
+	static const char* words[] = {"hello", "yes", "no", "mother", "father", "friend", "norn", "grendel", "ettin", "hand", "food", "fruit", "seed", "carrot", "cheese", "honey", "water", "hungry", "thirsty", "eat", "drink", "sleep", "tired", "cold", "hot", "hurt", "happy", "sad", "angry", "scared", "lonely", "bored", "play", "toy", "ball", "music", "flower", "plant", "bee", "fish", "egg", "machine", "lift", "door", "home", "come", "go", "left", "right", "run", "stop", "look", "get", "drop", "push", "pull", "hit", "kiss", "good", "bad"};
+	const int count = (int)std::size(words);
+	static std::vector<std::string> said;
+	static std::string saidFor;
+	if (const std::string want = fmt::format("{}|{}", s_textGen, s_dir.string()); want != saidFor) {
+		saidFor = want;
+		said.assign(count, "");
+		if (auto voice = BreedTraits::voiceFor(s_proj.traits.voice, Genus(), true); voice && *voice)
+			for (int i = 0; i < count; i++)
+				said[i] = InTheirTongue(*voice, words[i]);
+	}
+	Heading("Their words for things");
+	ImGui::SameLine(0, 12);
+	ImGui::TextDisabled("Click one to hear an adult say it.");
+	ImGui::BeginChild("words", ImVec2(0, 0));
+	const float w = ImGui::GetContentRegionAvail().x, least = ImGui::GetTextLineHeight() + 4;
+	const int cols = std::clamp((int)(w / 220), 1, 5), rows = (count + cols - 1) / cols;
+	const float each = std::floor(std::clamp(ImGui::GetContentRegionAvail().y / rows, least, 40.f)), wide = std::floor(w / cols);
+	const ImVec2 p = ImGui::GetCursorScreenPos();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	for (int i = 0; i < count; i++) {
+		const int c = i / rows, r = i % rows;
+		const ImVec2 a = p + ImVec2(c * wide, r * each), b = a + ImVec2(wide - 8, each - 1);
+		ImGui::SetCursorScreenPos(a);
+		if (ImGui::InvisibleButton(words[i], b - a))
+			Say(words[i], 4, true);
+		dl->AddRectFilled(a, b, ImGui::IsItemHovered() ? IM_COL32(58, 74, 110, 255) : r % 2 ? IM_COL32(30, 32, 40, 200) : IM_COL32(38, 40, 50, 200));
+		const float y = a.y + (each - 1 - ImGui::GetFontSize()) / 2;
+		dl->PushClipRect(a, b, true);
+		dl->AddText(ImVec2(a.x + 6, y), IM_COL32(160, 160, 166, 255), words[i]);
+		dl->AddText(ImVec2(a.x + 70, y), IM_COL32(206, 217, 242, 255), said[i].c_str());
+		dl->PopClipRect();
+	}
+	ImGui::SetCursorScreenPos(p);
+	ImGui::Dummy(ImVec2(w, rows * each));
+	ImGui::EndChild();
 }
 
 void TonguePanel() {
@@ -579,7 +610,6 @@ void TonguePanel() {
 		ImGui::EndCombo();
 	}
 	ImGui::PushTextWrapPos(0);
-	static uint32_t sample = 1;
 	ImGui::TextDisabled("%s", v.tongue == "dialect" ? "The kind's own sounds, in another order: the same words, said differently." : v.tongue == "own" ? "Choose the sounds their words are made of." : "What they speak before they learn words.");
 	ImGui::PopTextWrapPos();
 	if (v.tongue == "dialect" || v.tongue == "own") {
@@ -598,7 +628,9 @@ void TonguePanel() {
 	if (v.tongue == "own") {
 		static const char* rows[3] = {"Words start with", "Words end with", "In the middle"};
 		for (int r = 0; r < 3; r++) {
+			ImGui::AlignTextToFramePadding();
 			ImGui::TextDisabled("%s", rows[r]);
+			ImGui::SameLine(130);
 			for (int i = 0; i < 7; i++) {
 				std::string& s = v.syllables[r * 7 + i];
 				ImGui::PushID(r * 7 + i);
@@ -627,22 +659,21 @@ void TonguePanel() {
 			}
 		}
 	}
-	static std::string said, saidFor;
-	if (const std::string want = fmt::format("{}|{}|{}", s_textGen, sample, s_dir.string()); want != saidFor)
-		saidFor = want, said = Babble(5, sample);
 	ImGui::Spacing();
-	ImGui::PushTextWrapPos(0);
-	ImGui::TextColored(ImVec4(0.8f, 0.85f, 0.95f, 1), "\"%s\"", said.c_str());
-	ImGui::PopTextWrapPos();
-	if (ImGui::SmallButton("Other words"))
-		sample++;
+	WordsPanel();
 }
 
 void SoundsPanel() {
 	Voice& v = s_proj.traits.voice;
 	Heading("Other sounds");
 	Hint("A WAV of your own in place of the game's, or as the game has it.");
+	const float half = std::floor(ImGui::GetContentRegionAvail().x / 2), x = ImGui::GetCursorPosX();
+	int n = 0;
 	for (auto& [key, name] : BreedTraits::soundKinds()) {
+		// (two to a row)
+		const float from = x + (n % 2) * half;
+		if (n++ % 2)
+			ImGui::SameLine(from);
 		ImGui::PushID(key);
 		fs::path got;
 		if (TakeFile(std::string("sound-") + key, got)) {
@@ -658,7 +689,7 @@ void SoundsPanel() {
 		const bool own = it != v.sounds.end() && !it->second.empty();
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(name);
-		ImGui::SameLine(70);
+		ImGui::SameLine(from + 52);
 		if (ImGui::SmallButton("Choose..."))
 			AskForFile(std::string("sound-") + key, "WAV sounds", "wav");
 		ImGui::SameLine();
@@ -686,15 +717,19 @@ void VoiceTab() {
 	AgesPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("voice-middle", ImVec2(w * 0.38f, 0), ImGuiChildFlags_Borders);
+	ImGui::BeginGroup();
+	const float rest = ImGui::GetContentRegionAvail().x, top = ImGui::GetTextLineHeightWithSpacing() * 3 + ImGui::GetFrameHeightWithSpacing() * 4 + 18;
+	ImGui::BeginChild("voice-hear", ImVec2(std::min(rest * 0.48f, rest - 490), top), ImGuiChildFlags_Borders);
 	HearPanel();
-	ImGui::Separator();
-	TonguePanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("voice-right", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	ImGui::BeginChild("voice-sounds", ImVec2(0, top), ImGuiChildFlags_Borders);
 	SoundsPanel();
 	ImGui::EndChild();
+	ImGui::BeginChild("voice-tongue", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	TonguePanel();
+	ImGui::EndChild();
+	ImGui::EndGroup();
 }
 
 Bytes ProjectFile(const std::string& name) {

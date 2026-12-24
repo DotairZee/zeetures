@@ -3942,6 +3942,90 @@ static ImVec2 InputTextCalcTextSize(ImGuiContext* ctx, const char* text_begin, c
     return text_size;
 }
 
+// [ZEETURES] ImGuiInputTextFlags_WordWrap: where the row beginning at 's' ends, which is where the next begins: after its
+// newline, or after the last blank before the first character that does not fit (blanks themselves may hang over the edge),
+// or, in a word longer than the row, before that character.
+static const char* InputTextWrapRow(ImGuiContext* ctx, const char* s, const char* text_end, float wrap_width, float* out_width = NULL)
+{
+    ImGuiContext& g = *ctx;
+    ImFont* font = g.Font;
+    const float scale = g.FontSize / font->FontSize;
+    const char* row_begin = s;
+    const char* after_blank = NULL;
+    float width = 0.0f, width_after_blank = 0.0f;
+    while (s < text_end)
+    {
+        unsigned int c = (unsigned int)*s;
+        const char* next = s + 1;
+        if (c >= 0x80)
+            next = s + ImTextCharFromUtf8(&c, s, text_end);
+        if (c == '\n')
+        {
+            s = next;
+            break;
+        }
+        const float char_width = c == '\r' ? 0.0f : ((int)c < font->IndexAdvanceX.Size ? font->IndexAdvanceX.Data[c] : font->FallbackAdvanceX) * scale;
+        const bool blank = ImCharIsBlankW(c);
+        if (!blank && s > row_begin && width + char_width > wrap_width)
+        {
+            if (after_blank != NULL)
+            {
+                s = after_blank;
+                width = width_after_blank;
+            }
+            break;
+        }
+        width += char_width;
+        s = next;
+        if (blank)
+        {
+            after_blank = s;
+            width_after_blank = width;
+        }
+    }
+    if (out_width)
+        *out_width = width;
+    return s;
+}
+
+// [ZEETURES] The row that holds 'p' (one just past a row's end is on the next): its start, and its number from 1 in 'out_line'.
+static const char* InputTextWrapFind(ImGuiContext* ctx, const char* text_begin, const char* text_end, float wrap_width, const char* p, int* out_line = NULL)
+{
+    int line = 1;
+    const char* row = text_begin;
+    while (row < text_end)
+    {
+        const char* next = InputTextWrapRow(ctx, row, text_end, wrap_width);
+        if (p < next || (next == text_end && next[-1] != '\n'))
+            break;
+        row = next;
+        line++;
+    }
+    if (out_line)
+        *out_line = line;
+    return row;
+}
+
+// [ZEETURES] Draws the rows that show; returns how many there are.
+static int InputTextWrapDraw(ImGuiContext* ctx, ImDrawList* draw_list, ImVec2 pos, const ImVec4& clip_rect, const char* text_begin, const char* text_end, float wrap_width)
+{
+    ImGuiContext& g = *ctx;
+    const ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
+    int rows = 0;
+    for (const char* row = text_begin; row < text_end; rows++)
+    {
+        const char* next = InputTextWrapRow(ctx, row, text_end, wrap_width);
+        const char* end = next[-1] == '\n' ? next - 1 : next;
+        const float y = pos.y + rows * g.FontSize;
+        if (end > row && y + g.FontSize >= clip_rect.y && y <= clip_rect.w)
+            draw_list->AddText(g.Font, g.FontSize, ImVec2(pos.x, y), col, row, end);
+        row = next;
+    }
+    if (text_begin == text_end || text_end[-1] == '\n')
+        rows++;
+    return rows;
+}
+
 // Wrapper for stb_textedit.h to edit text (our wrapper is for: statically sized buffer, single-line, wchar characters. InputText converts between UTF-8 and wchar)
 // With our UTF-8 use of stb_textedit:
 // - STB_TEXTEDIT_GETCHAR is nothing more than a a "GETBYTE". It's only used to compare to ascii or to copy blocks of text so we are fine.
@@ -3957,6 +4041,14 @@ static void    STB_TEXTEDIT_LAYOUTROW(StbTexteditRow* r, ImGuiInputTextState* ob
 {
     const char* text = obj->TextSrc;
     const char* text_remaining = NULL;
+    if (obj->WrapWidth > 0.0f) // [ZEETURES]
+    {
+        text_remaining = InputTextWrapRow(obj->Ctx, text + line_start_idx, text + obj->TextLen, obj->WrapWidth, &r->x1);
+        r->x0 = r->ymin = 0.0f;
+        r->baseline_y_delta = r->ymax = obj->Ctx->FontSize;
+        r->num_chars = (int)(text_remaining - (text + line_start_idx));
+        return;
+    }
     const ImVec2 size = InputTextCalcTextSize(obj->Ctx, text + line_start_idx, text + obj->TextLen, &text_remaining, NULL, true);
     r->x0 = 0.0f;
     r->x1 = size.x;
@@ -3983,6 +4075,40 @@ static int IMSTB_TEXTEDIT_GETPREVCHARINDEX_IMPL(ImGuiInputTextState* obj, int id
         return -1;
     const char* p = ImTextFindPreviousUtf8Codepoint(obj->TextSrc, obj->TextSrc + idx);
     return (int)(p - obj->TextSrc);
+}
+
+// [ZEETURES] For ImGuiInputTextFlags_WordWrap: the start of the row that holds 'idx', and the last place on it the cursor
+// can stand (before its newline, or before the last character of a row that goes on below). Without it, those of the line.
+static int STB_TEXTEDIT_ROWSTART(ImGuiInputTextState* obj, int idx)
+{
+    const char* text = obj->TextSrc;
+    if (obj->WrapWidth > 0.0f)
+        return (int)(InputTextWrapFind(obj->Ctx, text, text + obj->TextLen, obj->WrapWidth, text + idx) - text);
+    while (idx > 0 && text[idx - 1] != '\n')
+        idx--;
+    return idx;
+}
+static int STB_TEXTEDIT_ROWLAST(ImGuiInputTextState* obj, int row_start, int num_chars)
+{
+    const int end = row_start + num_chars;
+    if (num_chars <= 0)
+        return row_start;
+    if (obj->TextSrc[end - 1] == '\n')
+        return end - 1;
+    return end < obj->TextLen ? IMSTB_TEXTEDIT_GETPREVCHARINDEX(obj, end) : end;
+}
+static int STB_TEXTEDIT_ROWEND(ImGuiInputTextState* obj, int idx)
+{
+    const char* text = obj->TextSrc;
+    if (obj->WrapWidth > 0.0f)
+    {
+        const int start = STB_TEXTEDIT_ROWSTART(obj, idx);
+        const int last = STB_TEXTEDIT_ROWLAST(obj, start, (int)(InputTextWrapRow(obj->Ctx, text + start, text + obj->TextLen, obj->WrapWidth) - (text + start)));
+        return ImMax(idx, last);
+    }
+    while (idx < obj->TextLen && text[idx] != '\n')
+        idx++;
+    return idx;
 }
 
 static bool ImCharIsSeparatorW(unsigned int c)
@@ -4637,8 +4763,15 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         //if (is_readonly && state != NULL)
         //    state->TextA.clear(); // Uncomment to facilitate debugging, but we otherwise prefer to keep/amortize th allocation.
     }
+    // [ZEETURES] ImGuiInputTextFlags_WordWrap (the scrollbar's room is always kept, so that its coming does not move the words)
+    const float wrap_width = is_multiline && (flags & ImGuiInputTextFlags_WordWrap) ? ImMax(1.0f, frame_size.x - style.FramePadding.x * 2.0f - style.ScrollbarSize) : 0.0f;
     if (state != NULL)
+    {
         state->TextSrc = is_readonly ? buf : state->TextA.Data;
+        state->WrapWidth = wrap_width;
+        if (wrap_width > 0.0f)
+            state->Scroll.x = 0.0f;
+    }
 
     // We have an edge case if ActiveId was set through another widget (e.g. widget being swapped), clear id immediately (don't wait until the end of the function)
     if (g.ActiveId == id && state == NULL)
@@ -5184,7 +5317,15 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
 
             // Count lines and find line number for cursor and selection ends
             int line_count = 1;
-            if (is_multiline)
+            if (wrap_width > 0.0f) // [ZEETURES]
+            {
+                InputTextWrapFind(&g, text_begin, text_end, wrap_width, text_end, &line_count);
+                if (render_cursor)
+                    InputTextWrapFind(&g, text_begin, text_end, wrap_width, cursor_ptr, &cursor_line_no);
+                if (render_selection)
+                    InputTextWrapFind(&g, text_begin, text_end, wrap_width, selmin_ptr, &selmin_line_no);
+            }
+            else if (is_multiline)
             {
                 for (const char* s = text_begin; (s = (const char*)memchr(s, '\n', (size_t)(text_end - s))) != NULL; s++)
                 {
@@ -5199,11 +5340,14 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
                 selmin_line_no = line_count;
 
             // Calculate 2d position by finding the beginning of the line and measuring distance
-            cursor_offset.x = InputTextCalcTextSize(&g, ImStrbol(cursor_ptr, text_begin), cursor_ptr).x;
+            if (wrap_width > 0.0f && cursor_ptr) // [ZEETURES] (blanks may hang over the edge; the cursor stays in the box)
+                cursor_offset.x = ImMin(wrap_width, InputTextCalcTextSize(&g, InputTextWrapFind(&g, text_begin, text_end, wrap_width, cursor_ptr), cursor_ptr).x);
+            else
+                cursor_offset.x = InputTextCalcTextSize(&g, ImStrbol(cursor_ptr, text_begin), cursor_ptr).x;
             cursor_offset.y = cursor_line_no * g.FontSize;
             if (selmin_line_no >= 0)
             {
-                select_start_offset.x = InputTextCalcTextSize(&g, ImStrbol(selmin_ptr, text_begin), selmin_ptr).x;
+                select_start_offset.x = InputTextCalcTextSize(&g, wrap_width > 0.0f ? InputTextWrapFind(&g, text_begin, text_end, wrap_width, selmin_ptr) : ImStrbol(selmin_ptr, text_begin), selmin_ptr).x;
                 select_start_offset.y = selmin_line_no * g.FontSize;
             }
 
@@ -5216,7 +5360,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         if (render_cursor && state->CursorFollow)
         {
             // Horizontal scroll in chunks of quarter width
-            if (!(flags & ImGuiInputTextFlags_NoHorizontalScroll))
+            if (wrap_width > 0.0f) // [ZEETURES]
+                state->Scroll.x = 0.0f;
+            else if (!(flags & ImGuiInputTextFlags_NoHorizontalScroll))
             {
                 const float scroll_increment_x = inner_size.x * 0.25f;
                 const float visible_width = inner_size.x - style.FramePadding.x;
@@ -5262,7 +5408,20 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
             {
                 if (rect_pos.y > clip_rect.w + g.FontSize)
                     break;
-                if (rect_pos.y < clip_rect.y)
+                if (wrap_width > 0.0f) // [ZEETURES]
+                {
+                    const char* row = InputTextWrapFind(&g, text_begin, text_end, wrap_width, p);
+                    const char* row_end = ImMin(text_selected_end, InputTextWrapRow(&g, row, text_end, wrap_width));
+                    float width = InputTextCalcTextSize(&g, p, row_end, NULL, NULL, true).x;
+                    if (width <= 0.0f) width = IM_TRUNC(g.Font->GetCharAdvance((ImWchar)' ') * 0.50f);
+                    p = row_end;
+                    ImRect rect(rect_pos + ImVec2(0.0f, bg_offy_up - g.FontSize), rect_pos + ImVec2(width, bg_offy_dn));
+                    rect.ClipWith(clip_rect);
+                    if (rect.Overlaps(clip_rect))
+                        draw_window->DrawList->AddRectFilled(rect.Min, rect.Max, bg_color);
+                    rect_pos.x = draw_pos.x - draw_scroll.x;
+                }
+                else if (rect_pos.y < clip_rect.y)
                 {
                     p = (const char*)memchr((void*)p, '\n', text_selected_end - p);
                     p = p ? p + 1 : text_selected_end;
@@ -5283,7 +5442,9 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
 
         // We test for 'buf_display_max_length' as a way to avoid some pathological cases (e.g. single-line 1 MB string) which would make ImDrawList crash.
         // FIXME-OPT: Multiline could submit a smaller amount of contents to AddText() since we already iterated through it.
-        if (is_multiline || (buf_display_end - buf_display) < buf_display_max_length)
+        if (wrap_width > 0.0f) // [ZEETURES]
+            InputTextWrapDraw(&g, draw_window->DrawList, draw_pos, clip_rect, buf_display, buf_display_end, wrap_width);
+        else if (is_multiline || (buf_display_end - buf_display) < buf_display_max_length)
         {
             ImU32 col = GetColorU32(is_displaying_hint ? ImGuiCol_TextDisabled : ImGuiCol_Text);
             draw_window->DrawList->AddText(g.Font, g.FontSize, draw_pos - draw_scroll, col, buf_display, buf_display_end, 0.0f, is_multiline ? NULL : &clip_rect);
@@ -5312,14 +5473,19 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
     else
     {
         // Render text only (no selection, no cursor)
-        if (is_multiline)
+        if (wrap_width > 0.0f) // [ZEETURES]
+        {
+            buf_display_end = buf_display + strlen(buf_display);
+            text_size = ImVec2(inner_size.x, InputTextWrapDraw(&g, draw_window->DrawList, draw_pos, clip_rect, buf_display, buf_display_end, wrap_width) * g.FontSize);
+        }
+        else if (is_multiline)
             text_size = ImVec2(inner_size.x, InputTextCalcTextLenAndLineCount(buf_display, &buf_display_end) * g.FontSize); // We don't need width
         else if (!is_displaying_hint && g.ActiveId == id)
             buf_display_end = buf_display + state->TextLen;
         else if (!is_displaying_hint)
             buf_display_end = buf_display + strlen(buf_display);
 
-        if (is_multiline || (buf_display_end - buf_display) < buf_display_max_length)
+        if (wrap_width <= 0.0f && (is_multiline || (buf_display_end - buf_display) < buf_display_max_length))
         {
             // Find render position for right alignment
             if (flags & ImGuiInputTextFlags_ElideLeft)

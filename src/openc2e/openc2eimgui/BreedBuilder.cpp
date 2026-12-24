@@ -1724,9 +1724,18 @@ void ProjectBar() {
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
-	ImGui::TextDisabled("%s, slot %s   |   %s   |   undo kept between sessions", SpeciesWord(s_proj.species).c_str(),
-		s_proj.slot >= 0 ? breedSlotName(s_proj.slot).c_str() : "chosen when installed",
-		ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60)).c_str());
+	{
+		// (as much of it as leaves the buttons on the right their room)
+		const std::string saved = ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60));
+		const std::string what = fmt::format("{}, slot {}", SpeciesWord(s_proj.species), s_proj.slot >= 0 ? breedSlotName(s_proj.slot) : "chosen when installed");
+		const float room = ImGui::GetWindowWidth() - 570 - ImGui::GetCursorPosX() - 18;
+		std::string shown = what + "   |   " + saved + "   |   undo kept between sessions";
+		if (ImGui::CalcTextSize(shown.c_str()).x > room)
+			shown = what + "   |   " + saved;
+		if (ImGui::CalcTextSize(shown.c_str()).x > room)
+			shown = saved;
+		ImGui::TextDisabled("%s", shown.c_str());
+	}
 	ImGui::SameLine();
 	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 570));
 	auto missing = MissingParts();

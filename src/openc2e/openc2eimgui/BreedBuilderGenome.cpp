@@ -213,8 +213,10 @@ void TurnDrive(std::vector<RawGene>& genes, int d, float wanted) {
 		const float mid = (lo + hi) / 2;
 		(DriveMoved(genes, d, mid) < wanted ? lo : hi) = mid;
 	}
+	// (a gene goes in steps: the nearer of the two either side)
+	const bool under = wanted - DriveMoved(genes, d, lo) <= DriveMoved(genes, d, hi) - wanted;
 	auto changed = genes;
-	DriveMoved(genes, d, (lo + hi) / 2, &changed);
+	DriveMoved(genes, d, under ? lo : hi, &changed);
 	genes = std::move(changed);
 }
 
@@ -368,6 +370,7 @@ int s_genesFor = -1;
 std::array<float, 7> LifeHours(const std::vector<RawGene>& genes);
 std::string s_genesProject;
 std::array<float, NUM_DRIVES> s_gains{}, s_baseGains{};
+std::array<std::array<float, 2>, NUM_DRIVES> s_reach{}; // how far each drive's slider can take the genome it starts from
 
 Bytes OrdinaryGenome(int species) {
 	BreedInfo plain;
@@ -379,7 +382,7 @@ void MakeGenes() {
 	const std::string project = s_dir.string();
 	if (s_genesFor == s_textGen && s_genesProject == project)
 		return;
-	static std::string baseFor;
+	static std::string baseFor, s_reachFor;
 	const std::string wantBase = project + "|" + s_proj.genomeFile + "|" + std::to_string(s_proj.species);
 	if (baseFor != wantBase || s_base.empty()) {
 		s_base = s_proj.genomeFile.empty() ? Bytes() : ReadBytes(s_dir / s_proj.genomeFile);
@@ -397,6 +400,16 @@ void MakeGenes() {
 		g.b = std::move(b);
 		g.from = n++;
 		s_genes.push_back(std::move(g));
+	}
+	if (s_reachFor != baseFor) {
+		s_reachFor = baseFor;
+		for (int d = 0; d < NUM_DRIVES; d++)
+			for (int end = 0; end < 2; end++) {
+				const float most = end ? 2 * DRIVE_SPAN : -2 * DRIVE_SPAN;
+				// (as far as a full turn of the slider gets; one within a step of the end is not worth a stop)
+				const float moved = DriveMoved(s_genes, d, end ? 4.0f : -4.0f), to = s_baseGains[d] + (end ? std::min(moved, most) : std::max(moved, most));
+				s_reach[d][end] = std::fabs(to) > std::fabs(most) - 0.3f ? most : to;
+			}
 	}
 	for (int d = 0; d < NUM_DRIVES; d++)
 		if (const float v = DialValue(DRIVES[d].key))
@@ -705,7 +718,8 @@ bool HasGenomeChanges() {
 
 // a slider with a knob, a mark (the creature compared with), and a green
 // band, how widely the breed's creatures vary, whose ends can be dragged
-bool Dial(const char* id, float width, float& v, float lo, float hi, float mark, float* spread) {
+// (reach: how far it can go, where that is short of lo and hi)
+bool Dial(const char* id, float width, float& v, float lo, float hi, float mark, float* spread, const float* reach) {
 	ImGui::PushID(id);
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	const float h = ImGui::GetFrameHeight(), mid = p.y + h / 2, pad = 7;
@@ -724,7 +738,7 @@ bool Dial(const char* id, float width, float& v, float lo, float hi, float mark,
 	if (ImGui::IsItemActive()) {
 		const float x = lo + (mouse - p.x - pad) * per;
 		float& what = ending == me ? *spread : v;
-		const float to = ending == me ? std::clamp(std::fabs(x - v) / 0.67f, 0.0f, 1.0f) : std::clamp(std::fabs(x - mark) < 4 * per ? mark : x, lo, hi);
+		const float to = ending == me ? std::clamp(std::fabs(x - v) / 0.67f, 0.0f, 1.0f) : std::clamp(std::fabs(x - mark) < 4 * per ? mark : x, reach ? reach[0] : lo, reach ? reach[1] : hi);
 		if (to != what)
 			what = to, changed = true;
 	}
@@ -745,6 +759,19 @@ bool Dial(const char* id, float width, float& v, float lo, float hi, float mark,
 	dl->AddRectFilled(ImVec2(p.x + pad, mid - 2), ImVec2(p.x + width - pad, mid + 2), IM_COL32(52, 55, 68, 255));
 	for (int i = 0; i <= 4; i++)
 		dl->AddLine(ImVec2(p.x + pad + (width - 2 * pad) * i / 4, mid - 5), ImVec2(p.x + pad + (width - 2 * pad) * i / 4, mid + 5), IM_COL32(86, 90, 106, 255));
+	if (reach) {
+		// what is past the genes' reach, struck out, with a stop where it begins
+		auto past = [&](float x0, float x1, float stop) {
+			dl->AddRectFilled(ImVec2(x0, mid - 6), ImVec2(x1, mid + 6), IM_COL32(20, 20, 24, 255));
+			for (float x = x0; x < x1 - 2; x += 6)
+				dl->AddLine(ImVec2(x, mid + 3), ImVec2(std::min(x + 6, x1), mid - 3), IM_COL32(74, 60, 62, 255));
+			dl->AddRectFilled(ImVec2(stop - 1, mid - 7), ImVec2(stop + 1, mid + 7), IM_COL32(170, 104, 96, 255));
+		};
+		if (reach[0] > lo)
+			past(p.x + pad - 1, at(reach[0]) - 1, at(reach[0]));
+		if (reach[1] < hi)
+			past(at(reach[1]) + 1, p.x + width - pad + 1, at(reach[1]));
+	}
 	if (spread)
 		dl->AddRectFilled(ImVec2(at(v - bandHalf), mid - 4), ImVec2(at(v + bandHalf), mid + 4), IM_COL32(92, 138, 96, 255));
 	const float m = at(mark);
@@ -775,24 +802,24 @@ Words HowMuch(float z, const std::string& low, const std::string& high, float us
 }
 
 // one row: its name, the word at each end, the slider, and what it comes to
-bool Row(const char* name, const char* low, const char* high, float& v, float lo, float hi, float mark, float* spread, const Words& words, const std::string& about, float wordsWidth) {
+bool Row(const char* name, const char* low, const char* high, float& v, float lo, float hi, float mark, float* spread, const Words& words, const std::string& about, float wordsWidth, const float* reach = nullptr) {
 	const float x = ImGui::GetCursorPosX();
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(name);
 	const bool over = ImGui::IsItemHovered();
-	ImGui::SameLine(x + 96);
+	ImGui::SameLine(x + 104);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("%s", low);
-	ImGui::SameLine(x + 178);
-	const bool changed = Dial(name, 176, v, lo, hi, mark, spread);
+	ImGui::SameLine(x + 190);
+	const bool changed = Dial(name, 176, v, lo, hi, mark, spread, reach);
 	if ((over || ImGui::IsItemHovered()) && !ImGui::IsItemActive() && !about.empty())
-		ImGuiUtils::SetTooltip("%s%s", about.c_str(), spread ? "\nDrag the end of the green band to make them vary less. Right-click to put it back." : "\nRight-click to put it back.");
-	ImGui::SameLine(x + 360);
+		ImGuiUtils::SetTooltip("%s%s%s", about.c_str(), reach && (reach[0] > lo || reach[1] < hi) ? "\nThe struck-out part is further than their genes can go." : "", spread ? "\nDrag the end of the green band to make them vary less. Right-click to put it back." : "\nRight-click to put it back.");
+	ImGui::SameLine(x + 372);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("%s", high);
-	ImGui::SameLine(x + 446);
+	ImGui::SameLine(x + 462);
 	ImGui::AlignTextToFramePadding();
-	ImGui::PushTextWrapPos(x + 446 + wordsWidth);
+	ImGui::PushTextWrapPos(x + 462 + wordsWidth);
 	if (words.strong)
 		ImGui::TextColored(ImColor(GOLD), "%s", words.text.c_str());
 	else
@@ -1043,8 +1070,15 @@ void NaturePage() {
 	const float full = ImGui::GetContentRegionAvail().x, left = std::floor(full * 0.5f);
 	const float top = ImGui::GetCursorPosY();
 	BreedTraits::Traits& t = s_proj.traits;
+	// (the rows spread out to fill a taller window: 24 of them on the right, 3
+	// headings, the life bar, and some lines of what has changed)
+	const float needs = 24 * ImGui::GetFrameHeightWithSpacing() + 10 * ImGui::GetTextLineHeightWithSpacing() + 28;
+	const float apart = std::floor(std::clamp((ImGui::GetContentRegionAvail().y - needs) / 24, 0.f, 9.f));
+	const ImVec2 usual = ImGui::GetStyle().ItemSpacing;
+	auto spread = [&] { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(usual.x, usual.y + apart)); };
 	ImGui::BeginChild("nature-left", ImVec2(left - 8, 0));
-	const float words = left - 8 - 446 - 24;
+	const float words = left - 8 - 462 - 24;
+	spread();
 	Heading("Temperament");
 	for (int i = 0; i < NUM_TRAITS; i++) {
 		static const char* lows[] = {"Shy", "Incurious", "Placid", "Aloof", "Easygoing", "Steady", "Flighty"};
@@ -1064,46 +1098,51 @@ void NaturePage() {
 		Row(names[i], lows[i], highs[i], t.mind[i].middle, -2, 2, 0, &t.mind[i].spread, i < 4 ? HowMuch(t.mind[i].middle, MindGeneSet::lowWord(i), MindGeneSet::highWord(i)) : HowMuch(t.mind[i].middle, "slow to learn it", "quick to learn it"),
 			about ? about : "How their mind works, as in the Mind Kit.", words);
 	}
+	ImGui::PopStyleVar();
 	ImGui::Spacing();
 	Heading("The creature you are making");
-	const float width = ImGui::GetContentRegionAvail().x;
-	ImVec2 at = ImGui::GetCursorScreenPos();
+	const float width = ImGui::GetContentRegionAvail().x, high = std::max(150.f, ImGui::GetContentRegionAvail().y - 4);
+	const ImVec2 at = ImGui::GetCursorScreenPos(), box(std::clamp(std::floor(high * 0.8f), 104.f, std::floor(width * 0.34f)), high);
 	Pic pic = Compose(4, s_previewFemale, WALK[0]);
 	static int picGen = 0, picKey = -1;
 	if (const int key = s_gen * 2 + s_previewFemale; key != picKey)
 		picKey = key, picGen++;
 	ImVec2 corner;
 	const Tex& tex = TexOf("genome/portrait", pic, picGen);
-	Checker(ImGui::GetWindowDrawList(), at, at + ImVec2(104, 120));
-	FitPic(ImGui::GetWindowDrawList(), tex, at, at + ImVec2(104, 120), 2, corner);
-	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 114);
+	Checker(ImGui::GetWindowDrawList(), at, at + box);
+	FitPic(ImGui::GetWindowDrawList(), tex, at, at + box, 3, corner);
+	ImGui::SetCursorPosX(ImGui::GetCursorPosX() + box.x + 10);
 	ImGui::BeginGroup();
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - 118);
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width - box.x - 14);
 	ImGui::TextUnformatted(Portrait().c_str());
 	ImGui::PopTextWrapPos();
 	ImGui::TextColored(ImColor(GOLD), "Six siblings, as they might hatch");
 	{
+		// a column for each of the six, a row for each trait
 		static const int bars[] = {BOLDNESS, SOCIABILITY, TEMPER, ENERGY, -1};
-		static const char* names[] = {"boldness", "sociability", "temper", "energy", "learning"};
+		static const char* names[] = {"Boldness", "Sociability", "Temper", "Energy", "Learning"};
 		static uint32_t litter = 1;
 		std::mt19937 rng(litter);
 		std::normal_distribution<float> n(0, 1);
 		auto shift = s_read ? GenomeTraits::shift(*s_read) : std::array<float, 7>{};
 		ImDrawList* dl = ImGui::GetWindowDrawList();
-		const float w = std::min(78.f, (width - 118) / 6 - 6);
+		const ImVec2 p = ImGui::GetCursorScreenPos();
+		const float label = ImGui::CalcTextSize("Sociability").x + 8, all = width - box.x - 14;
+		const float w = std::floor((all - label) / 6) - 5, h = std::max(at.y + box.y - p.y, 60.f), row = std::floor((h - 6) / 5);
+		if (ImGui::InvisibleButton("siblings", ImVec2(all, h)))
+			litter++;
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("How far these six would differ. Click for another six.");
+		for (int b = 0; b < 5; b++)
+			dl->AddText(p + ImVec2(0, 3 + b * row + (row - ImGui::GetFontSize()) / 2), IM_COL32(150, 150, 156, 255), names[b]);
 		for (int k = 0; k < 6; k++) {
-			if (k)
-				ImGui::SameLine(0, 6);
-			const ImVec2 p = ImGui::GetCursorScreenPos();
-			if (ImGui::InvisibleButton(fmt::format("sib{}", k).c_str(), ImVec2(w, 40)))
-				litter++;
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Bars: %s, %s, %s, %s, and %s. Click for another six.", names[0], names[1], names[2], names[3], names[4]);
-			dl->AddRectFilled(p, p + ImVec2(w, 40), IM_COL32(34, 36, 44, 255));
+			const ImVec2 q = p + ImVec2(label + k * (w + 5), 0);
+			dl->AddRectFilled(q, q + ImVec2(w, h), IM_COL32(34, 36, 44, 255));
 			for (int b = 0; b < 5; b++) {
 				const BreedTraits::Draw& d = bars[b] >= 0 ? t.temperament[bars[b]] : t.mind[MG_LEARNING];
 				const float z = std::clamp(d.middle + d.spread * n(rng) + (bars[b] >= 0 ? shift[bars[b]] : 0), -2.0f, 2.0f);
-				dl->AddRectFilled(p + ImVec2(3, 4.f + b * 7), p + ImVec2(3 + (w - 6) * (z + 2.2f) / 4.2f, 9.f + b * 7), IM_COL32(180, 160, 80, 255));
+				const float thick = std::clamp(row * 0.5f, 5.f, 12.f), y = 3 + b * row + (row - thick) / 2;
+				dl->AddRectFilled(q + ImVec2(3, y), q + ImVec2(3 + (w - 6) * (z + 2.2f) / 4.2f, y + thick), IM_COL32(180, 160, 80, 255));
 			}
 		}
 	}
@@ -1111,12 +1150,13 @@ void NaturePage() {
 	ImGui::EndChild();
 	ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + left, top));
 	ImGui::BeginChild("nature-right", ImVec2(0, 0));
+	spread();
 	Heading("Drives: how strongly each need is felt");
 	for (int d = 0; d < NUM_DRIVES; d++) {
 		float shown = std::clamp(s_gains[d], -2 * DRIVE_SPAN, 2 * DRIVE_SPAN);
 		const float was = shown;
 		if (Row(DRIVES[d].name, DRIVES[d].low, DRIVES[d].high, shown, -2 * DRIVE_SPAN, 2 * DRIVE_SPAN, std::clamp(s_compare.gains[d], -2 * DRIVE_SPAN, 2 * DRIVE_SPAN), nullptr,
-				std::fabs(was) < 0.25f ? Words{"Ordinary.", false} : Words{was < 0 ? DRIVES[d].less : DRIVES[d].more, std::fabs(was) >= 1.6f}, DRIVES[d].about, words)) {
+				std::fabs(was) < 0.25f ? Words{"Ordinary.", false} : Words{was < 0 ? DRIVES[d].less : DRIVES[d].more, std::fabs(was) >= 1.6f}, DRIVES[d].about, words, s_reach[d].data())) {
 			const int v = std::clamp((int)std::lround((shown - s_baseGains[d]) / (2 * DRIVE_SPAN) * 100), -100, 100);
 			if (v)
 				s_proj.dials[DRIVES[d].key] = v;
@@ -1153,6 +1193,7 @@ void NaturePage() {
 	body("immunity", "Immunity", "Sickly", "Robust", by("immunity", "Slow to get well.", "Soon shakes off illness."), "How fast they make antibodies when they are ill.");
 	body("fertility", "Fertility", "Rarely", "Often", by("fertility", "Slow to have young.", "Quick to have young."), "How likely a mating is to give an egg: how fertile the females are, and how soon they are again.");
 	Row("Seasons", "Even", "Strong", t.season.middle, -2, 2, 0, &t.season.spread, HowMuch(t.season.middle, "even through the year", "changed by the seasons"), "How much the seasons change them: eating more before winter, sleeping more in it.", words);
+	ImGui::PopStyleVar();
 	ImGui::Spacing();
 	Heading("Their life, in hours of play");
 	{

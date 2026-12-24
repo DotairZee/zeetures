@@ -467,7 +467,7 @@ void OwnRules() {
 		shown = s_proj.traits.rules;
 		std::snprintf(text, sizeof(text), "%s", shown.c_str());
 	}
-	if (ImGui::InputTextMultiline("##text", text, sizeof(text), ImVec2(-1, -1), ImGuiInputTextFlags_AllowTabInput)) {
+	if (ImGui::InputTextMultiline("##text", text, sizeof(text), ImVec2(-1, -1), ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_WordWrap)) {
 		s_proj.traits.rules = shown = text;
 		ChangedText(false);
 	}

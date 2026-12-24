@@ -556,6 +556,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/NursingTest.cpp
 	src/openc2e/tests/KindSoundsTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
+	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp
 	src/openc2e/tests/RenderOrderTest.cpp
 	src/openc2e/tests/HeredityLoadTest.cpp

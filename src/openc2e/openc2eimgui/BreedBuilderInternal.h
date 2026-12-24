@@ -263,7 +263,7 @@ std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green,
 std::shared_ptr<genomeFile> BaseGenomeRead(); // the one it started from
 // a slider with a knob, a mark (what is usual), and a green band (how widely
 // the breed's creatures vary), whose ends can be dragged
-bool Dial(const char* id, float width, float& v, float lo, float hi, float mark, float* spread = nullptr);
+bool Dial(const char* id, float width, float& v, float lo, float hi, float mark, float* spread = nullptr, const float* reach = nullptr);
 
 // ---- colour (BreedBuilderColour.cpp) ----
 const Paint* PaintFor(int part, bool female); // null: none

@@ -532,7 +532,7 @@ bool Field(const char* id, std::string& v, size_t most, ImVec2 box = ImVec2(0, 0
 	std::snprintf(text.data(), text.size(), "%s", v.c_str());
 	bool edited;
 	if (box.y > 0)
-		edited = ImGui::InputTextMultiline(id, text.data(), text.size(), box);
+		edited = ImGui::InputTextMultiline(id, text.data(), text.size(), box, ImGuiInputTextFlags_WordWrap);
 	else {
 		ImGui::SetNextItemWidth(-1);
 		edited = ImGui::InputTextWithHint(id, hint, text.data(), text.size());
@@ -565,8 +565,10 @@ void DescriptionTab() {
 	row("Version", t.version, "1.0", 12);
 	row("Email (optional)", t.email, "shown to everyone who has the zip");
 	row("Website (optional)", t.website, "");
-	const float left = ImGui::GetContentRegionAvail().y - 5 * ImGui::GetFrameHeightWithSpacing() - 4 * 24 - 4 * ImGui::GetTextLineHeightWithSpacing();
-	const float unit = std::max(50.f, left / 5);
+	// (what is left for the three boxes: below them are the tags and two rows of
+	// choices, and there are four headings)
+	const float left = ImGui::GetContentRegionAvail().y - 3 * ImGui::GetFrameHeightWithSpacing() - 4 * ImGui::GetTextLineHeightWithSpacing() - 3 * ImGui::GetStyle().ItemSpacing.y;
+	const float unit = std::max(50.f, std::floor(left / 4.7f));
 	Heading("Description");
 	Field("##describe", t.about, 4000, ImVec2(-1, unit * 2));
 	Heading("Caring for them");

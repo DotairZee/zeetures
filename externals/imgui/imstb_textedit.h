@@ -451,8 +451,11 @@ static int stb_text_locate_coord(IMSTB_TEXTEDIT_STRING *str, float x, float y)
          if (x < prev_x+w) {
             if (x < prev_x+w/2)
                return k+i;
-            else
-               return IMSTB_TEXTEDIT_GETNEXTCHARINDEX(str, i + k);
+            else {
+               // [ZEETURES] (after the last character of a row that goes on below is the next row's start)
+               int next = IMSTB_TEXTEDIT_GETNEXTCHARINDEX(str, i + k), last = STB_TEXTEDIT_ROWLAST(str, i, r.num_chars);
+               return next < last ? next : last;
+            }
          }
          prev_x += w;
       }
@@ -460,10 +463,8 @@ static int stb_text_locate_coord(IMSTB_TEXTEDIT_STRING *str, float x, float y)
    }
 
    // if the last character is a newline, return that. otherwise return 'after' the last character
-   if (STB_TEXTEDIT_GETCHAR(str, i+r.num_chars-1) == STB_TEXTEDIT_NEWLINE)
-      return i+r.num_chars-1;
-   else
-      return i+r.num_chars;
+   // [ZEETURES] (or, in a row that goes on below, before its last character)
+   return STB_TEXTEDIT_ROWLAST(str, i, r.num_chars);
 }
 
 // API click: on mouse down, move the cursor to the clicked location, and reset the selection
@@ -911,7 +912,8 @@ retry:
 
             // [DEAR IMGUI]
             // going down while being on the last line shouldn't bring us to that line end
-            if (STB_TEXTEDIT_GETCHAR(str, find.first_char + find.length - 1) != STB_TEXTEDIT_NEWLINE)
+            // [ZEETURES] (a row that goes on below is not the last)
+            if (start >= STB_TEXTEDIT_STRINGLEN(str) && STB_TEXTEDIT_GETCHAR(str, find.first_char + find.length - 1) != STB_TEXTEDIT_NEWLINE)
                break;
 
             // now find character position down a row
@@ -930,6 +932,8 @@ retry:
                state->cursor = IMSTB_TEXTEDIT_GETNEXTCHARINDEX(str, state->cursor);
             }
             stb_textedit_clamp(str, state);
+            if (row.num_chars > 0 && state->cursor > STB_TEXTEDIT_ROWLAST(str, start, row.num_chars)) // [ZEETURES]
+               state->cursor = STB_TEXTEDIT_ROWLAST(str, start, row.num_chars);
 
             state->has_preferred_x = 1;
             state->preferred_x = goal_x;
@@ -992,6 +996,8 @@ retry:
                state->cursor = IMSTB_TEXTEDIT_GETNEXTCHARINDEX(str, state->cursor);
             }
             stb_textedit_clamp(str, state);
+            if (row.num_chars > 0 && state->cursor > STB_TEXTEDIT_ROWLAST(str, find.prev_first, row.num_chars)) // [ZEETURES]
+               state->cursor = STB_TEXTEDIT_ROWLAST(str, find.prev_first, row.num_chars);
 
             state->has_preferred_x = 1;
             state->preferred_x = goal_x;
@@ -1001,9 +1007,7 @@ retry:
 
             // go to previous line
             // (we need to scan previous line the hard way. maybe we could expose this as a new API function?)
-            prev_scan = find.prev_first > 0 ? find.prev_first - 1 : 0;
-            while (prev_scan > 0 && STB_TEXTEDIT_GETCHAR(str, prev_scan - 1) != STB_TEXTEDIT_NEWLINE)
-               --prev_scan;
+            prev_scan = STB_TEXTEDIT_ROWSTART(str, find.prev_first > 0 ? find.prev_first - 1 : 0); // [ZEETURES]
             find.first_char = find.prev_first;
             find.prev_first = prev_scan;
          }
@@ -1081,8 +1085,8 @@ retry:
          stb_textedit_move_to_first(state);
          if (state->single_line)
             state->cursor = 0;
-         else while (state->cursor > 0 && STB_TEXTEDIT_GETCHAR(str, state->cursor-1) != STB_TEXTEDIT_NEWLINE)
-            --state->cursor;
+         else
+            state->cursor = STB_TEXTEDIT_ROWSTART(str, state->cursor); // [ZEETURES]
          state->has_preferred_x = 0;
          break;
 
@@ -1095,8 +1099,8 @@ retry:
          stb_textedit_move_to_first(state);
          if (state->single_line)
              state->cursor = n;
-         else while (state->cursor < n && STB_TEXTEDIT_GETCHAR(str, state->cursor) != STB_TEXTEDIT_NEWLINE)
-             ++state->cursor;
+         else
+             state->cursor = STB_TEXTEDIT_ROWEND(str, state->cursor); // [ZEETURES]
          state->has_preferred_x = 0;
          break;
       }
@@ -1109,8 +1113,8 @@ retry:
          stb_textedit_prep_selection_at_cursor(state);
          if (state->single_line)
             state->cursor = 0;
-         else while (state->cursor > 0 && STB_TEXTEDIT_GETCHAR(str, state->cursor-1) != STB_TEXTEDIT_NEWLINE)
-            --state->cursor;
+         else
+            state->cursor = STB_TEXTEDIT_ROWSTART(str, state->cursor); // [ZEETURES]
          state->select_end = state->cursor;
          state->has_preferred_x = 0;
          break;
@@ -1124,8 +1128,8 @@ retry:
          stb_textedit_prep_selection_at_cursor(state);
          if (state->single_line)
              state->cursor = n;
-         else while (state->cursor < n && STB_TEXTEDIT_GETCHAR(str, state->cursor) != STB_TEXTEDIT_NEWLINE)
-            ++state->cursor;
+         else
+            state->cursor = STB_TEXTEDIT_ROWEND(str, state->cursor); // [ZEETURES]
          state->select_end = state->cursor;
          state->has_preferred_x = 0;
          break;
