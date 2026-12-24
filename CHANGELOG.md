@@ -1,13 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1441 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1442 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 24 December 2026
-- [0.95.4](#version-0954): 7 commits, 24 December 2026
+- [0.95.4](#version-0954): 9 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
 - [0.95.2](#version-0952): 3 commits, 24 December 2026
 - [0.95.1](#version-0951): 4 commits, 24 December 2026
@@ -220,21 +219,23 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
-
-Changes since the last version.
-
-### 24 December 2026
-
-#### Version 0.95.4
-
-[`0a33e296`](https://github.com/DotairZee/zeetures/commit/0a33e2960527acc3acf47d4bbb8897b2385d8dbe)
-
 ## Version 0.95.4
 
 Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call button's lift had been removed, creatures swimming above the painted water line in the pools by the incubator, and jaguar prints and lightning marks that belonged to another creature until theirs first got wet.
 
 ### 24 December 2026
+
+#### The picture turning test allows for other math libraries
+
+[`96bf85c0`](https://github.com/DotairZee/zeetures/commit/96bf85c0d599d0993940e183a680ef7be9690253)
+
+Where a sample falls on the very line between two pixels, either is right,
+and which it is hangs on the last digit of a sine: the test asked for one of
+them, and failed on GitHub's Linux by a single pixel. The game is unchanged.
+
+#### Version 0.95.4
+
+[`0a33e296`](https://github.com/DotairZee/zeetures/commit/0a33e2960527acc3acf47d4bbb8897b2385d8dbe)
 
 #### Creatures' senses take less work
 
