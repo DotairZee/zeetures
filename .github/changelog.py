@@ -930,6 +930,11 @@ VERSIONS = [
      "resized wrongly are mended (the Devil, Mice, and \"from Hell\" norns and the Eryx Grendels "
      "among them). Version 8.3 of the Borg Norns is no longer mistaken for an earlier one and "
      "switched off; any that were come back by themselves."),
+    ("0.95.4", "917eeac0",
+     "Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call "
+     "button's lift had been removed, creatures swimming above the painted water line in the pools "
+     "by the incubator, and jaguar prints and lightning marks that belonged to another creature "
+     "until theirs first got wet."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
