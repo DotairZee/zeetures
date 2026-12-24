@@ -361,7 +361,13 @@ static const StageGrowth& stageGrowth(int species) {
 			return cache[species] = g;
 		}
 	}
-	for (int breed = 0; breed < 26; breed++) {
+	// Ettins have no standard breed with ages, so the grendels' growth is
+	// always theirs. Any breed filed in the ettin set with several ages used
+	// to be taken instead, and packs put norns there (El Dorado Norns, slot
+	// p): with one installed, C2's own ettins were measured against a norn,
+	// taken as drawn young, and grown part by part into big blurred bodies
+	// (Bunni's report of 2026-12-23).
+	for (int breed = 0; breed < 26 && species != 2; breed++) {
 		StageGrowth g;
 		int count = 0;
 		for (int a = 0; a <= 6; a++)
