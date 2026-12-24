@@ -19,4 +19,11 @@ void BreedFlightSetting(int species, int slot, const std::string& name, float wi
 // the Health Kit's section for one creature
 void CreatureFlightSection(Agent* creature);
 
+// Hopping the same (creatures/Hopping.h; owner, 2026-12-24: "options that we
+// can apply in the same ways that we can apply flight"): Hopping::Style 1-4
+void DrawHopBadge(ImDrawList* dl, ImVec2 middle, float radius, int style);
+int BreedHopBadge(int species, int slot);
+void BreedHopSetting(int species, int slot, const std::string& name, float width);
+void CreatureHopSection(Agent* creature);
+
 /* vim: set noet: */

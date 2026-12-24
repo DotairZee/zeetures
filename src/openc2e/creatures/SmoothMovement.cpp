@@ -505,7 +505,7 @@ void SkeletalCreature::glideBegin() {
 	bool same = true;
 	for (int i = 0; i < PARTS; i++)
 		same = same && pose[i] == glide.to[i];
-	if (same)
+	if (same && !hop.on) // (in a hop it moves on whatever its pose)
 		return;
 	glide.pending = true;
 	// from the way it is drawn now. (x, y, partx ... are still the last
@@ -553,7 +553,7 @@ void SkeletalCreature::glideEnd() {
 		glide.start = 1.0f;
 		glide.settled = false;
 		glide.pending = false;
-		glide.evenTo = nextStepIn > 0 ? evenWalk() : 0;
+		glide.evenTo = nextStepIn > 0 && !hop.on ? evenWalk() : 0;
 		glide.changed = world.tickcount;
 	} else if (changed) {
 		glide.length = 0;

@@ -42,6 +42,7 @@
 #include "BreedSlots.h"
 #include "creatures/Experiments.h"
 #include "Flight.h"
+#include "Hopping.h"
 #include "Interbreeding.h"
 #include <cstring>
 
@@ -834,6 +835,7 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *donor.genome, mumMon, donor.moniker, &rep);
 	// flight (Flight.h): the copies it gets, and the look that goes with them
 	const Flight::Gene flight = Flight::conceive(*child, mumMon, donor.moniker, false);
+	const Hopping::Gene hops = Hopping::conceive(mumMon, donor.moniker, false); // (and hopping: Hopping.h)
 	std::string name = storeGenome(*child);
 	if (name.empty()) {
 		why = "the baby's genome could not be stored";
@@ -858,6 +860,7 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	mum->setPregnant(255);
 	Experiments::conceived(name, mumMon, donor.moniker); // (lightning passed down, the Cryolab)
 	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
 	// her life story: pregnant, marked inseminated (the Chronicles Kit words
 	// it so); the donor's too, if it is a creature with a record
 	world.history->tell(mumMon, storyEntry::pregnant, donor.moniker, donor.moniker.empty() ? "inseminated:" + donor.label : "inseminated");
@@ -910,6 +913,7 @@ bool layLoneEgg(CreatureAgent* a) {
 	std::shared_ptr<genomeFile> child = crossGenomes(*mum->getGenome(), *mum->getGenome(), mon, mon, &rep);
 	// flight (Flight.h): the copies it gets, and the look that goes with them
 	const Flight::Gene flight = Flight::conceive(*child, mon, mon, false);
+	const Hopping::Gene hops = Hopping::conceive(mon, mon, false); // (and hopping: Hopping.h)
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		return false;
@@ -922,6 +926,7 @@ bool layLoneEgg(CreatureAgent* a) {
 	mum->setPregnant(255);
 	Experiments::conceived(name, mon, mon); // (lightning passed down, the Cryolab)
 	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
 	world.history->tell(mon, storyEntry::pregnant, mon, "alone");
 	fmt::print("* LONE EGG {}: conceived on her own, genome {} ({} genes, {} mutations)\n", mon, name, rep.genes, rep.mutations);
 	return true;
@@ -1024,6 +1029,7 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	}
 	// flight (Flight.h): the copies it gets, and the look that goes with them
 	const Flight::Gene flight = Flight::conceive(*child, mumMon, dadMon, false);
+	const Hopping::Gene hops = Hopping::conceive(mumMon, dadMon, false); // (and hopping: Hopping.h)
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		return false;
@@ -1039,6 +1045,7 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	mum->setPregnant(255);
 	Experiments::conceived(name, mumMon, dadMon); // (lightning passed down, the Cryolab)
 	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
 	matedNow(mum);
 	matedNow(dad);
 	Relationships::conceived(mumAgent, dadAgent);

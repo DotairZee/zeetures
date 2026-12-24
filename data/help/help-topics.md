@@ -229,7 +229,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it) or fly (see [[Flying]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -1192,6 +1192,34 @@ Weather never stops anyone flying, but it can make it harder, or easier. All of 
 - **Lightning:** whoever is high up in a thunderstorm is likelier to be struck.
 
 They learn from it. A flight that goes badly in some kind of weather puts them off flying in it, and good ones make them keener. As a storm gathers, fliers make for somewhere with a roof, the bold least of all. When rain has just passed, and most of all under a rainbow, they like to be up in the air, and more so together. The [[Health Kit]] says what the weather is doing to their flying.
+
+## Hopping
+
+Creatures can hop instead of walking, if you choose. Nobody does until **File > Preferences > World > Creatures can hop** is ticked and you have said who hops. The setting is for each world.
+
+### Choosing who hops, and how
+
+The same list is in both places:
+
+- **One creature:** the [[Health Kit]], under Hopping. It works at any age, whether they hatched here or were imported.
+- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature with that breed's legs who hatches or arrives from then on hops, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they hop.
+
+The choices:
+
+- **Does not hop.**
+- **Little hops** (orange badge): quick and low, hardly a step long.
+- **Frog leaps** (purple badge): a deep crouch, a long high leap, and a rest before the next.
+- **Kangaroo bounds** (teal badge): one springy bound after another.
+- **Little hops and bounds** (brown badge): little hops as they potter about, and bounds when they are in a hurry or have a long way to go.
+- **Not set** (breeds only): the breed is left as it is.
+
+### Inheritance
+
+Hopping is a gene. A creature has two copies, one from each parent. **Two copies** make a strong hopper, and **one** a weaker one, who hops lower and less far. When the parents hop in different ways, each baby hops one way or the other, and carries the other way unseen and may pass it on. Hopping never appears by chance.
+
+### How they get about
+
+Hoppers go wherever walkers go, by the same ways: slopes, lifts, doors, and all. A low ceiling, a wall, or an edge ahead makes for a smaller hop, and where there is no room for one they take a step. The very young, the old, and the tired hop lower and less far. In water they swim, and those who can both hop and fly do both.
 
 # The kits
 

@@ -51,6 +51,7 @@
 #include "creatures/Experiments.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -2625,6 +2626,43 @@ static void runDirector() {
 						fmt::print("* FLIGHT   room {} at {:.0f},{:.0f}, {:.0f} px\n", q.room, q.x, q.floor, q.distance);
 				}
 			}
+		} else if (cmd == "hop") { // "hop on|off": the Preferences box; "hop WHO STYLE": set, as by the Health Kit (none, little, frog, kangaroo, mixed); "hop WHO copies A B": their two copies; "hop WHO": printed; "hop all STYLE|mix": everyone (mix: one of the four in turn); "hop breed SPECIES SLOT STYLE": as by the Hatchery, those living too
+			std::string who, what;
+			l >> who >> what;
+			if (who == "on" || who == "off")
+				Hopping::setOn(who == "on");
+			else if (who == "all") {
+				int n = 0;
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow()))
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature() && world.history) {
+						const int s = what == "mix" ? 1 + n % 4 : std::max(0, Hopping::styleFromKey(what));
+						Hopping::give(world.history->findMoniker(ca->getCreature()->getGenome()), (Hopping::Style)s, Hopping::BY_HAND);
+						n++;
+					}
+				fmt::print("* HOP all: {} set\n", n);
+			} else if (who == "breed") {
+				std::string style;
+				int slot = 0;
+				l >> slot >> style;
+				const int s = Hopping::styleFromKey(style), sp = atoi(what.c_str());
+				Hopping::setBreedStyle(sp, slot, s);
+				fmt::print("* HOP breed {} {}: {}; {} living set\n", sp, slot, Hopping::styleName(s), s >= 0 ? Hopping::giveToLiving(sp, slot, s) : 0);
+			} else if (auto a = creature(who).lock()) {
+				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+				const std::string mon = ca && ca->getCreature() && world.history ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+				if (Hopping::styleFromKey(what) >= 0)
+					Hopping::give(mon, (Hopping::Style)Hopping::styleFromKey(what), Hopping::BY_HAND);
+				else if (what == "copies") {
+					std::string x, y;
+					l >> x >> y;
+					Hopping::Gene g;
+					g.copy = {(Hopping::Style)std::max(0, Hopping::styleFromKey(x)), (Hopping::Style)std::max(0, Hopping::styleFromKey(y))};
+					g.shown = g.copy[0] == Hopping::NONE ? 1 : 0;
+					g.source = Hopping::BY_HAND;
+					Hopping::setGene(mon, g);
+				}
+				fmt::print("* HOP {}: {}\n", mon, Hopping::describe(Hopping::geneOf(mon)));
+			}
 		} else if (cmd == "nurse") { // "nurse WHO": their nursing printed (Rich milk, store, nurser: Nursing.h); "nurse WHO store F": their store of milk set to F (0-1) of full; "nurse WHO hatched": as if WHO had just hatched (their mother's Oxytocin, once); "nurse BABY with NURSER [DX]": BABY put DX px (default 30) beside NURSER's middle on BABY's side, their feet level, and made hungry (Hunger 200); "nurse all": every creature in the world printed
 			std::string who, what, other;
 			l >> who;
@@ -4660,6 +4698,7 @@ bool Engine::initialSetup() {
 		Experiments::reset();
 		Heredity::reset();
 		Flight::reset();
+		Hopping::reset();
 		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();

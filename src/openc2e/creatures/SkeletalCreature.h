@@ -228,6 +228,30 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void placeFlier();
 	bool flyTick(); // physicsTick, while it flies: true when it moved it
 	bool renderFlying(class RenderTarget* renderer, int xoffset, int yoffset, bool wet);
+	// C2 hopping (Hopping.h, Hops.cpp): the hop it is making instead of a
+	// walk's steps, and how far above where it is it is drawn
+	struct Hop {
+		bool on = false, inAir = false, east = true, leftLeads = true;
+		bool go = false; // (as of the last tick that asked) it means to walk, and may
+		int kind = 0, stage = 0, ticks = 0, wait = 0; // the pose on the ground or in the air it is in, for how long
+		int at = 0, airTicks = 1, idle = 0;
+		float length = 0, high = 0, credit = 0;
+		unsigned int posed[14] = {}, bumps = 0;
+		float liftFrom = 0, liftTo = 0, liftBend = 0; // over the tick after liftAt
+		unsigned int liftAt = 0;
+		bool styleKnown = false; // (hopStyle)
+		int style = 0;
+		float power = 1;
+		unsigned int styleAt = 0;
+	} hop;
+	int hopStyle();
+	void hopAhead(bool east, float want, float& clear, bool& drop) const;
+	void setHopPose(int which);
+	float hopHeight(int which) const;
+	bool hopStart();
+	bool hopTick();
+	void hopEnd(const char* why);
+	void hopStand();
 	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
@@ -462,6 +486,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool slow = true; // along slowly, and so upright (FlightPhysics::slowly)
 	} air;
 	bool flying() const { return air.on; }
+	bool hopping() const { return hop.on; }
+	float hopLift() const; // px above where it is that it is drawn, in a hop
 	struct FlightWay {
 		std::vector<std::pair<float, float>> points;
 		float floorX = 0, floorY = 0, length = 0, up = 0, effort = 0;

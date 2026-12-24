@@ -3,6 +3,7 @@
 
 #include "creatures/BorgNorns.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 
 #include "PathResolver.h"
 #include "common/Ascii.h"
@@ -501,6 +502,7 @@ bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& er
 	SaveBreedRegistry();
 	KnownBreeds(true);
 	Flight::breedMoved(orig.species, orig.slot, toSpecies, slot); // (its flight setting)
+	Hopping::breedMoved(orig.species, orig.slot, toSpecies, slot); // (and its hopping one)
 	return true;
 }
 

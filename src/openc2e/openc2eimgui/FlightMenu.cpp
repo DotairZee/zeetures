@@ -18,13 +18,13 @@
 #include "creatures/Flight.h"
 #include "creatures/FlightPhysics.h"
 #include "creatures/FlightWeather.h"
+#include "creatures/Hopping.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/pngImage.h"
 #include "historyManager.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <fmt/format.h>
 #include <map>
@@ -48,18 +48,19 @@ static const char* styleTip(int style) {
 // Each is made once for every size it is shown at, in the screen's own
 // pixels, so it is sharp however small: every pixel is the mean of those of
 // the picture it covers.
-static Texture flightBadge(int style, int size) {
-	static std::array<Image, STYLE_COUNT> pictures;
-	Image& big = pictures[style];
+// (Hopping's four, hop-*.png, are made in the same style.)
+static Texture badgePicture(const std::string& name, int size) {
+	static std::map<std::string, Image> pictures;
+	Image& big = pictures[name];
 	if (!big) {
-		const auto bytes = EmbeddedFile(fmt::format("flight-{}.png", styleKey(style)).c_str());
+		const auto bytes = EmbeddedFile((name + ".png").c_str());
 		if (bytes.empty())
 			return {};
 		try {
 			SpanReader in(bytes);
 			big = ReadPngFile(in).at(0);
 		} catch (const std::exception& e) {
-			fmt::print("* The flight badge {}: {}\n", styleKey(style), e.what());
+			fmt::print("* The badge {}: {}\n", name, e.what());
 			return {};
 		}
 	}
@@ -89,19 +90,27 @@ static Texture flightBadge(int style, int size) {
 	return get_backend()->createTextureFromImage(im);
 }
 
-void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
-	if (style <= NONE || style >= STYLE_COUNT)
-		return;
-	static std::map<std::pair<int, int>, Texture> made;
+static void drawBadge(ImDrawList* dl, ImVec2 c, float r, const std::string& name) {
+	static std::map<std::pair<std::string, int>, Texture> made;
 	const float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
 	const int size = std::clamp((int)std::lround(2 * r * fb), 4, 256);
-	auto it = made.find({style, size});
+	auto it = made.find({name, size});
 	if (it == made.end())
-		it = made.emplace(std::make_pair(style, size), flightBadge(style, size)).first;
+		it = made.emplace(std::make_pair(name, size), badgePicture(name, size)).first;
 	if (!it->second)
 		return;
 	const ImVec2 at(std::round((c.x - r) * fb) / fb, std::round((c.y - r) * fb) / fb);
 	dl->AddImage(it->second.as<ImTextureID>(), at, at + ImVec2(size / fb, size / fb));
+}
+
+void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
+	if (style > NONE && style < STYLE_COUNT)
+		drawBadge(dl, c, r, fmt::format("flight-{}", styleKey(style)));
+}
+
+void DrawHopBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
+	if (style > Hopping::NONE && style < Hopping::STYLE_COUNT)
+		drawBadge(dl, c, r, fmt::format("hop-{}", Hopping::styleKey(style)));
 }
 
 int BreedFlightBadge(int species, int slot) {
@@ -218,6 +227,120 @@ void CreatureFlightSection(Agent* a) {
 								   "Babies only flutter; they fly higher and longer as they grow, and lower and shorter again when old.\n"
 								   "The young learn fastest. Nobody sets off from the water. Weather makes it easier or harder: see Help > Flying.");
 	}
+}
+
+// ---- hopping ----
+
+static const char* const HOP_OFF_TIP = "Tick \"Creatures can hop\" in File > Preferences > World first.";
+
+static const char* hopTip(int style) {
+	switch (style) {
+		case Hopping::NONE: return "They walk, and pass on no hopping.";
+		case Hopping::LITTLE: return "They go along in quick, low hops.";
+		case Hopping::FROG: return "They crouch, then leap far and high.\nA breed like Frog Norns might hop this way.";
+		case Hopping::KANGAROO: return "They spring on from one long bound to the next.";
+		case Hopping::MIXED: return "They go along in little hops, and in long bounds when they are in a hurry.\nA breed like kangaroos might hop this way.";
+		default: return "This breed is left as it is: its creatures hop only if they inherit it or are set to one by one.";
+	}
+}
+
+int BreedHopBadge(int species, int slot) {
+	return Hopping::on() && species >= 0 && slot >= 0 ? std::max(0, Hopping::breedStyle(species, slot)) : 0;
+}
+
+static bool hopCombo(const char* id, int& style, bool notSet, float width) {
+	bool picked = false;
+	const float h = ImGui::GetFrameHeight();
+	ImGui::SetNextItemWidth(width);
+	if (ImGui::BeginCombo(id, Hopping::styleName(style))) {
+		for (int s = notSet ? -1 : 0; s < Hopping::STYLE_COUNT; s++) {
+			ImGui::PushID(s);
+			const ImVec2 p = ImGui::GetCursorScreenPos();
+			if (ImGui::Selectable("##style", s == style, 0, ImVec2(0, h)) && s != style)
+				style = s, picked = true;
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", hopTip(s));
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			DrawHopBadge(dl, p + ImVec2(h / 2 + 1, h / 2), h * 0.38f, s);
+			dl->AddText(p + ImVec2(h + 6, (h - ImGui::GetFontSize()) / 2), ImGui::GetColorU32(ImGuiCol_Text), Hopping::styleName(s));
+			ImGui::PopID();
+		}
+		ImGui::EndCombo();
+	} else if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("%s", Hopping::on() ? hopTip(style) : HOP_OFF_TIP);
+	return picked;
+}
+
+void BreedHopSetting(int species, int slot, const std::string& name, float width) {
+	static int askSpecies = -1, askSlot = -1, askStyle = -1;
+	static size_t askCount = 0;
+	const bool allowed = Hopping::on();
+	int style = Hopping::breedStyle(species, slot);
+	ImGui::PushID("breedhops");
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Hopping:");
+	ImGui::SameLine();
+	if (!allowed)
+		ImGui::BeginDisabled();
+	const bool picked = hopCombo("##hops", style, true, width);
+	if (!allowed)
+		ImGui::EndDisabled();
+	if (picked) {
+		Hopping::setBreedStyle(species, slot, style);
+		if (style >= 0 && (askCount = Hopping::livingOfBreed(species, slot).size()) > 0) {
+			askSpecies = species, askSlot = slot, askStyle = style;
+			ImGui::OpenPopup("living");
+		}
+	}
+	if (ImGui::BeginPopup("living")) {
+		if (askSpecies != species || askSlot != slot)
+			ImGui::CloseCurrentPopup();
+		ImGui::Text("Every %s from now on: %s.", name.c_str(), Hopping::styleName(askStyle));
+		ImGui::Text("Set the %d already living in this world too?", (int)askCount);
+		ImGui::TextDisabled("(Those you set by hand, or who inherited it, are left as they are.)");
+		if (ImGui::Button("Yes, them too")) {
+			Hopping::giveToLiving(askSpecies, askSlot, askStyle);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Only new ones"))
+			ImGui::CloseCurrentPopup();
+		ImGui::EndPopup();
+	}
+	ImGui::PopID();
+}
+
+void CreatureHopSection(Agent* a) {
+	auto* ca = dynamic_cast<CreatureAgent*>(a);
+	auto* c = ca ? dynamic_cast<oldCreature*>(ca->getCreature()) : nullptr;
+	if (!c || !world.history)
+		return;
+	const Hopping::Gene gene = Hopping::geneOf(a);
+	if (!Hopping::on() && gene.source == Hopping::NO_RECORD)
+		return; // (nothing to show, nor to set)
+	Openc2eImgui::KitHeading("Hopping");
+	int style = gene.style();
+	ImGui::PushID("creaturehops");
+	if (!Hopping::on())
+		ImGui::BeginDisabled();
+	if (hopCombo("##hops", style, false, 190))
+		Hopping::give(world.history->findMoniker(c->getGenome()), (Hopping::Style)style, Hopping::BY_HAND);
+	if (!Hopping::on())
+		ImGui::EndDisabled();
+	ImGui::PopID();
+	if (gene.power() > 0) {
+		ImGui::SameLine();
+		const float h = ImGui::GetFrameHeight();
+		const ImVec2 p = ImGui::GetCursorScreenPos();
+		DrawHopBadge(ImGui::GetWindowDrawList(), p + ImVec2(h / 2, h / 2), h * 0.42f, gene.style());
+		ImGui::Dummy(ImVec2(h, h));
+	}
+	ImGui::TextWrapped("%s", Hopping::describe(gene).c_str());
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("They have two copies of the gene, one from each parent, and pass one of them on to each of their young.\n"
+							   "One copy makes for lower, shorter hops, two for full ones.\n"
+							   "Chosen here, both copies become the same.\n"
+							   "Young they have afterwards inherit it; those already born, or conceived, do not change.");
 }
 
 /* vim: set noet: */

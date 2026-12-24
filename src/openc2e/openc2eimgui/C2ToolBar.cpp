@@ -24,6 +24,7 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
 #include "creatures/Disease.h"
@@ -2932,6 +2933,14 @@ static void DrawPreferences() {
 					Flight::setOn(fly);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches \"fly\".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.");
+			}
+			// (Hopping.h; owner, 2026-12-24: off by default, as flight)
+			{
+				bool hop = Hopping::on();
+				if (ImGui::Checkbox("Creatures can hop", &hop))
+					Hopping::setOn(hop);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, you can choose who hops instead of walking, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody hops until you choose them.\nUnticked, everybody walks, but the genes are kept and passed on. For this world. See Help > Hopping.");
 			}
 			// (KindSounds.h; owner, 2026-12-19: the ettin tongue by default)
 			{

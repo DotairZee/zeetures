@@ -1641,6 +1641,7 @@ void SkeletalCreature::noteFreckleHalo(int xoffset, int yoffset) {
 }
 
 void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) {
+	yoffset -= (int)std::lround(hopLift()); // (up in a hop: Hops.cpp)
 	// nowhere near the picture (the world is drawn three times for its
 	// wraparound): none of its parts would be drawn (performance,
 	// 2026-11-16); the margin covers poses whose pictures differ in size
@@ -2788,6 +2789,7 @@ void SkeletalCreature::tick() {
 		lookAtHand();
 	if (suckling && !water.on && !air.on)
 		suckleTick();
+	const bool hopped = engine.version == 2 && hopTick(); // (the hop it is making instead of walking: Hops.cpp)
 
 	// TODO: every 2 ticks = correct? what about the engine var?
 	ticks++;
@@ -2797,7 +2799,10 @@ void SkeletalCreature::tick() {
 		// allow (at 0.8 of it every 2 or 3, not 2, 2, 2 and then 4: drawn
 		// moving smoothly, a walk paused at each long one; a player,
 		// 2026-11-22). Same pace on average.
-		if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !air.on && !dropEdgeStop() && walkSteps(0.5f)) {
+		// (a hopper's next hop may begin on these ticks too)
+		if (hopped || (hop.go && (walking || approaching) && !eyesclosed && !dropEdgeStop() && hopStart())) {
+			// (its hop has moved it)
+		} else if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie() && !heldByScript() && !water.on && !air.on && !dropEdgeStop() && walkSteps(0.5f)) {
 			if (!falling && !carriedby && !invehicle)
 				snapDownFoot();
 			else
@@ -2893,6 +2898,7 @@ void SkeletalCreature::tick() {
 		if (watchwalk && (walking || approaching) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH WALK t{} unid {} walking {} approaching {} edgeStop {} falling {} at {:.0f},{:.0f}\n", world.tickcount, unid,
 				walking, approaching, edgeStop, (bool)falling, x, y);
+		hop.go = (walking || approaching) && !edgeStop && !air.on && !water.on;
 		// swimming: the way it would walk is the way it paddles (swimTick)
 		if (air.on) {
 			// (in the air: it goes where it set off for, flyTick)
@@ -2901,7 +2907,8 @@ void SkeletalCreature::tick() {
 			water.wishApproach = approaching && approachtarget;
 		} else if ((walking || approaching) && !edgeStop) {
 			if (engine.version == 2) {
-				walkSteps(walking && !approaching ? 0.5f : 1.0f);
+				if (!hopped && !hopStart())
+					walkSteps(walking && !approaching ? 0.5f : 1.0f);
 			} else {
 				// TODO: we shouldn't bother with this unless it changed?
 				setGaitGene(creature->getGait());
@@ -3429,6 +3436,7 @@ unsigned int SkeletalCreature::getFaceSpriteFrame() {
 // the body part whose picture is drawn at a world point (the frontmost, as
 // drawn), or -1 where the creature is see-through
 int SkeletalCreature::partUnder(float wx, float wy) {
+	wy += hopLift(); // (as drawn)
 	unsigned int orderbuf[17];
 	const unsigned int* order = drawOrder(orderbuf);
 	for (int j = 16; j >= 0; j--) {
@@ -3464,6 +3472,7 @@ bool SkeletalCreature::bodyOrLeg(int p) {
 int SkeletalCreature::handleClick(float clickx, float clicky) {
 	if (engine.version <= 2 && images[0]) {
 		int p = partUnder(clickx, clicky);
+		clicky += hopLift();
 		if (p == 1 || p == 14 || p == 15 || p == 16)
 			return 1; // pet
 		// spank: on the body or a leg, within a circle round the hips (the

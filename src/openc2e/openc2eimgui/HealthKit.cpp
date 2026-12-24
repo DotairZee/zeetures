@@ -622,6 +622,7 @@ static void BodyPage() {
 		}
 	}
 	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
+	CreatureHopSection(a); // (Hopping.h; owner, 2026-12-24)
 }
 
 void DrawHealthKit() {

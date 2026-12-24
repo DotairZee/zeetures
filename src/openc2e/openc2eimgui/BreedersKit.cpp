@@ -34,6 +34,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
 #include "historyManager.h"
@@ -1929,6 +1930,7 @@ static void removeBreed(const BreedInfo& b) {
 		if (k.species == b.species && k.slot == b.slot)
 			k.imported = false;
 	Flight::setBreedStyle(b.species, b.slot, -1); // (whatever is put there next starts afresh)
+	Hopping::setBreedStyle(b.species, b.slot, -1);
 	SaveBreedRegistry();
 	s_breed_message = fmt::format("Removed {} ({} files).", BreedLabel(b), n);
 	KnownBreeds(true);
@@ -2626,6 +2628,7 @@ void BreedsPage() {
 		ImGui::PopTextWrapPos();
 
 		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 170);
+		BreedHopSetting(b->species, b->slot, BreedLabel(*b), 170);
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for

@@ -21,6 +21,7 @@
 #include "World.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Kinds.h"
 #include "caosVM.h"
 #include "common/throw_ifnot.h"
@@ -246,6 +247,7 @@ void c_NEW_GENE(caosVM* vm) {
 	const bool remade = mumName == dadName && world.history->hasMoniker(mumName) && vm->owner && vm->owner->family == 3 && vm->owner->genus == 10 && vm->owner->species == 13;
 	// flight (Flight.h): the copies it gets, and the look that goes with them
 	const Flight::Gene flight = Flight::conceive(*child, mumName, dadName, remade);
+	const Hopping::Gene hops = Hopping::conceive(mumName, dadName, remade); // (and hopping: Hopping.h)
 	std::string name = storeGenome(*child);
 	if (name.empty())
 		throw Exception("NEW: GENE: couldn't store the new genome");
@@ -263,6 +265,7 @@ void c_NEW_GENE(caosVM* vm) {
 	// young"): a splice's, or one the Metamorph remakes
 	Experiments::conceived(name, world.history->hasMoniker(mumName) ? mumName : "", world.history->hasMoniker(dadName) ? dadName : "");
 	Flight::conceived(name, flight);
+	Hopping::conceived(name, hops);
 	destination->setInt(genomeNameToInt(name));
 }
 

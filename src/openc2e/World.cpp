@@ -36,6 +36,7 @@
 #include "creatures/Drying.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
 #include "creatures/Lightning.h"
@@ -543,6 +544,7 @@ void World::tick() {
 		Experiments::tick(); // (the Cryolab's unlock)
 		Nursing::tick(); // (mothers and wet nurses nursing babies)
 		Flight::tick(); // (creatures new to the world, of a breed set to fly)
+		Hopping::tick(); // (or to hop)
 		Achievements::tick();
 		Hive::tick(); // (the hive mind's report: Hive.h)
 		Weather::tick(); // (Zeetures' own weather: Weather.h)
@@ -1499,6 +1501,12 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		// its speech, and the selected one's halo (2 1 3), go with it
 		Agent* with = a->carriedby ? a->carriedby.get() : a->floatingagent ? a->floatingagent.get() :
 					  a->family == 2 && a->genus == 1 && a->species == 3 ? selectedcreature.get() : nullptr;
+		// (up with it in a hop, Hops.cpp; not its speech, to be read)
+		int hopUp = 0;
+		if (with && (a->carriedby || !a->floatingagent))
+			if (auto* sc = dynamic_cast<SkeletalCreature*>(with))
+				hopUp = (int)std::lround(sc->hopLift());
+		gy = -hopUp;
 		if (smooth && with) {
 			float dx, dy;
 			auto* sc = dynamic_cast<SkeletalCreature*>(with);
@@ -1510,7 +1518,7 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			const int what = a->carriedby ? 0 : a->floatingagent ? 1 : 2;
 			if (sc && (what == 0 ? sc->drawnCarryShift(dx, dy) : what == 1 ? sc->drawnShift(dx, dy) : sc->drawnHeadShift(dx, dy))) {
 				gx = (int)std::lround(dx);
-				gy = (int)std::lround(dy);
+				gy = (int)std::lround(dy) - hopUp;
 			}
 		}
 		// and with the glide of what carries it, or what it floats on, as a
