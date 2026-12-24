@@ -15,6 +15,7 @@
 #include "PointerAgent.h"
 #include "common/backend/Backend.h"
 #include "creatures/Creature.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/SkeletalCreature.h"
@@ -535,12 +536,14 @@ static bool eyeColoursOf(Agent* c, float iris[3], float lid[3], bool asDrawn = f
 		return true;
 	}
 	uint8_t painted[3];
-	if (!sc->headSourceSprite() || !MadeArt::eyeColour(sc->headSourceSprite()->getName(), painted))
+	if (sc->greenEyed())
+		std::copy(std::begin(HiveQueen::EYE_GREEN), std::end(HiveQueen::EYE_GREEN), painted); // (a hive queen's)
+	else if (!sc->headSourceSprite() || !MadeArt::eyeColour(sc->headSourceSprite()->getName(), painted))
 		return read;
 	float most = std::max({painted[0], painted[1], painted[2]});
 	float lift = most > 0 && most < 210.0f ? 210.0f / most : 1.0f;
 	auto byte = [](float v) { return (uint8_t)std::clamp(v, 0.0f, 255.0f); };
-	Color d = sc->headDrawnColour(Color{byte(painted[0] * lift), byte(painted[1] * lift), byte(painted[2] * lift), 255});
+	Color d = sc->headDrawnColour(Color{byte(painted[0] * lift), byte(painted[1] * lift), byte(painted[2] * lift), 255}, true);
 	iris[0] = d.r, iris[1] = d.g, iris[2] = d.b;
 	return true;
 }

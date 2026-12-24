@@ -42,6 +42,9 @@ Image Mute(const Image& image, float grey, float lift);
 // each opaque pixel moved `amount` (0-1) toward the colour r, g, b, kept as
 // light or dark as it was (a tinge); see-through stays so
 Image Tinge(const Image& image, int r, int g, int b, float amount);
+// the picture with another laid over it: where `over` is opaque, its pixel;
+// the picture as it is if the two differ in size or are of an odd format
+Image Overlay(const Image& image, const Image& over);
 // a creature's pigment genes (Pigment.h): each channel shifted by r, g, b in
 // the middle tones and less toward black and white, then the colours turned
 // into one another (red to green to blue to red) and red and blue swapped,

@@ -60,6 +60,28 @@ TEST(Pigment, WordsForWhatShows) {
 	EXPECT_EQ(Pigment::words(Pigment::tintOf(amounts(134, 125, 166, 143, 159), false)), "a little greener");
 }
 
+// (a hive queen's green eyes, laid over her tinted head: HiveQueen.h)
+TEST(Pigment, OverlayTakesOnlyWhatIsOpaque) {
+	auto picture = [](std::vector<uint8_t> bytes, int w, imageformat fmt) {
+		Image im;
+		im.width = w, im.height = 1, im.format = fmt;
+		im.data = shared_array<uint8_t>(bytes.size());
+		std::memcpy(im.data.data(), bytes.data(), bytes.size());
+		return im;
+	};
+	const Image under = picture({9, 9, 9, 255, 8, 8, 8, 255}, 2, if_rgba32), over = picture({0, 0, 0, 0, 34, 139, 34, 255}, 2, if_rgba32);
+	const Image out = ImageUtils::Overlay(under, over);
+	EXPECT_EQ(std::vector<uint8_t>(out.data.data(), out.data.data() + 8), (std::vector<uint8_t>{9, 9, 9, 255, 34, 139, 34, 255}));
+	// (a 16-bit picture under it; and another size leaves it as it was)
+	const Image out16 = ImageUtils::Overlay(picture({0xff, 0xff, 0xff, 0xff}, 2, if_rgb565), over);
+	uint16_t q[2];
+	std::memcpy(q, out16.data.data(), 4);
+	EXPECT_EQ(q[0], 0xffff);
+	EXPECT_EQ(q[1], (34 >> 3) << 11 | (139 >> 2) << 5 | 34 >> 3);
+	const Image same = ImageUtils::Overlay(under, picture({1, 2, 3, 255}, 1, if_rgba32));
+	EXPECT_EQ(same.data.data()[0], 9);
+}
+
 TEST(Pigment, KeepsBlackWhiteAndSeeThrough) {
 	for (imageformat fmt : {if_rgb565, if_rgb555}) {
 		Image im;

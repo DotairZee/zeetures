@@ -28,6 +28,7 @@
 #include "creatures/oldCreature.h"
 #include "FlightMenu.h"
 #include "creatures/BorgNorns.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/Collective.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
@@ -595,7 +596,7 @@ static Texture breedPicture(const std::string& file, int frame) {
 // stage given or the nearest below, as the engine looks)
 static std::string partFile(const BreedInfo& b, char part, bool female, int stage) {
 	for (int st = stage; st >= 0; st--) {
-		std::string stem = fmt::format("{}{}{}{}", part, b.species + (female ? 4 : 0), st, breedSlotName(b.slot));
+		std::string stem = fmt::format("{}{}{}{}", part, b.species + (female ? 4 : 0), st, breedSlotName(HiveQueen::pictureSlot(part, b.species, female, b.slot)));
 		for (const char* ext : {".png", ".s16", ".c16"})
 			if (!findImageFile(stem + ext).empty())
 				return stem + ext;
@@ -634,7 +635,7 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 		for (int st = stage; st >= 0; st--) {
 			if (BorgNorns::leftOut(letter, species, female, st, sl))
 				continue;
-			std::string stem = fmt::format("{}{}{}{}", letter, species + (female ? 4 : 0), st, breedSlotName(sl));
+			std::string stem = fmt::format("{}{}{}{}", letter, species + (female ? 4 : 0), st, breedSlotName(HiveQueen::pictureSlot(letter, species, female, sl)));
 			std::string img;
 			for (const char* ext : {".png", ".s16", ".c16"})
 				if (img.empty() && !findImageFile(stem + ext).empty())
@@ -685,6 +686,22 @@ static Texture grayLimb(const std::string& limb, const std::string& body) {
 	return it->second;
 }
 
+// the Hive-Mind Ettins' females' head, with the green eyes they have in the world
+static Texture queensHead(const std::string& head) {
+	static std::map<std::string, Texture> made;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		made.clear();
+	auto it = made.find(head);
+	if (it == made.end()) {
+		it = made.emplace(head, Texture()).first;
+		auto green = HiveQueen::greenEyed(world.gallery->getImage(head.substr(0, head.find('.')), true));
+		if (green && green->numframes() > (unsigned int)FULL_FRAME)
+			it->second = get_backend()->createTextureFromImage(green->getImageForFrame(FULL_FRAME));
+	}
+	return it->second;
+}
+
 // Draws the breed's whole body facing the camera at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
 static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at, float scale) {
@@ -700,6 +717,8 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 				bodyImage = img;
 			if (BorgNorns::childsLimb(FULL_PARTS[i].letter, foundStage, stage) && BorgNorns::isPack(b.species, b.slot))
 				tex[i] = grayLimb(img, bodyImage);
+			else if (HiveQueen::pictureSlot(FULL_PARTS[i].letter, b.species, female, b.slot) != b.slot)
+				tex[i] = queensHead(img);
 			else
 				tex[i] = breedPicture(img, FULL_FRAME);
 			have[i] = (bool)tex[i];

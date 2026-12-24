@@ -359,6 +359,43 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	return out;
 }
 
+Image Overlay(const Image& src, const Image& over) {
+	auto bytes = [](const Image& im) { return im.format == if_rgba32 ? 4 : im.format == if_rgb565 || im.format == if_rgb555 ? 2 : 0; };
+	const int bpp = bytes(src), obpp = bytes(over);
+	if (!bpp || !obpp || src.width != over.width || src.height != over.height)
+		return src;
+	Image out = src;
+	const size_t n = (size_t)src.width * src.height;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (size_t i = 0; i < n; i++) {
+		const uint8_t* q = over.data.data() + i * obpp;
+		unsigned int r, g, b;
+		if (obpp == 4) {
+			if (q[3] == 0)
+				continue;
+			r = q[0], g = q[1], b = q[2];
+		} else {
+			uint16_t v;
+			std::memcpy(&v, q, 2);
+			if (v == 0)
+				continue;
+			const bool six = over.format == if_rgb565;
+			r = ((v >> (six ? 11 : 10)) & 31) * 255 / 31, g = six ? ((v >> 5) & 63) * 255 / 63 : ((v >> 5) & 31) * 255 / 31, b = (v & 31) * 255 / 31;
+		}
+		uint8_t* p = out.data.data() + i * bpp;
+		if (bpp == 4) {
+			p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b, p[3] = 255;
+			continue;
+		}
+		uint16_t v = src.format == if_rgb565 ? (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)) : (uint16_t)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+		if (v == 0)
+			v = 1 << 5; // opaque black must not turn transparent
+		std::memcpy(p, &v, 2);
+	}
+	return out;
+}
+
 // The speckled morph's jaguar print (owner, 2026-12-18, from a picture of
 // one): thick, uneven dark rings open on one side (C and horseshoe shapes,
 // some broken in two) round a rust-brown middle that shows through the gap,

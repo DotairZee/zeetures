@@ -37,6 +37,7 @@
 #include "creatures/Drying.h"
 #include "creatures/Heredity.h"
 #include "creatures/BorgNorns.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/Starfreckle.h"
 #include "creatures/Achievements.h"
 #include "SkyTint.h"
@@ -842,18 +843,20 @@ void SkeletalCreature::skeletonInit() {
 		bool tryfemale = creature->isFemale();
 		// (the file found, so its body data can be the matching one)
 		int foundstage = -1, foundvar = -1;
-		bool foundfemale = false;
+		bool foundfemale = false, hiveHead = false;
 		int fallback = 0;
 		while (!images[i]) {
 			int var = partvariant;
 			while (var > -1 && !images[i]) {
 				int stage_to_try = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
 				while (stage_to_try > -1 && !images[i]) {
+					const int from = HiveQueen::pictureSlot(x, spe, tryfemale, var); // (the Hive-Mind Ettins' females: the workers' head)
 					if (!BorgNorns::leftOut(x, spe, tryfemale, stage_to_try, var))
-						images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, var), true); // (a search: misses expected)
+						images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, from), true); // (a search: misses expected)
 					if (images[i]) {
 						foundstage = stage_to_try;
-						foundvar = var;
+						foundvar = from;
+						hiveHead = hiveHead || from != var;
 						foundfemale = tryfemale;
 					}
 					stage_to_try--;
@@ -977,6 +980,7 @@ void SkeletalCreature::skeletonInit() {
 		if (i == 1) {
 			headSource = images[i];
 			headSteps.clear();
+			greenEyesFrom = -1;
 		}
 		auto mute = [&](float grey, float lift) {
 			images[i] = world.gallery->muted(images[i], grey, lift);
@@ -994,6 +998,14 @@ void SkeletalCreature::skeletonInit() {
 			images[i] = world.gallery->pigmented(images[i], pigment.r, pigment.g, pigment.b, pigment.turn, pigment.swap);
 			if (i == 1)
 				headSteps.push_back({false, 0, 0, 0, 0, pigment});
+		}
+		// a hive queen's eyes, over the tint (HiveQueen.h): the pack's females,
+		// and any female with the breed's genes who wears a worker's head
+		if (i == 1 && engine.version == 2 && spe == 2 && foundfemale && foundvar == 0 && (hiveHead || (creature->getGenome() && HiveQueen::genesOf(*creature->getGenome())))) {
+			if (auto green = HiveQueen::greenEyed(images[i]); green != images[i]) {
+				images[i] = green;
+				greenEyesFrom = (int)headSteps.size();
+			}
 		}
 
 		// a breed drawn at one age only, scaled to the life stage: the
@@ -1177,9 +1189,10 @@ void SetCreaturesTinted(bool on) {
 				sc->skeletonInit();
 }
 
-Color SkeletalCreature::headDrawnColour(Color c) const {
+Color SkeletalCreature::headDrawnColour(Color c, bool eyes) const {
 	float r = c.r, g = c.g, b = c.b;
-	for (const HeadStep& s : headSteps) {
+	for (size_t k = eyes && greenEyesFrom > 0 ? (size_t)greenEyesFrom : 0; k < headSteps.size(); k++) {
+		const HeadStep& s = headSteps[k];
 		if (!s.pigment.none())
 			ImageUtils::PigmentColour(r, g, b, s.pigment.r, s.pigment.g, s.pigment.b, s.pigment.turn, s.pigment.swap);
 		else if (s.tinge)

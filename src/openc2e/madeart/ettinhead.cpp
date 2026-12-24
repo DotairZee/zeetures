@@ -14,6 +14,11 @@
 //   margin at the bottom only, so the body data's points (from each frame's
 //   top-left) still fit.
 //
+// zqey: the eyes of the same head alone, in forest green, everything else
+// see-through, for the Hive-Mind Ettins' queens (HiveQueen.h; owner,
+// 2026-12-24): laid over the head once their breed's strong pink tint is on
+// it, which would leave no green.
+//
 // The recipe works in numpy float32 (with a few steps in float64, as numpy
 // promotes them) and saves an .s16; the frames here are what the engine
 // would read back from that file (565, opaque black kept as 1 << 5).
@@ -33,6 +38,7 @@ const int LOCK = 3; // how much longer the hanging locks grow, in pixels
 const int PAD = LOCK + 1; // margin added at the bottom of each frame
 
 const float EYE_RAMP[5][3] = {{52, 0, 4}, {128, 6, 12}, {196, 22, 26}, {236, 70, 62}, {255, 150, 140}};
+const float GREEN_RAMP[5][3] = {{12, 70, 18}, {20, 100, 26}, {34, 139, 34}, {88, 184, 86}, {172, 230, 166}}; // (forest green)
 const double HAIR_HUE = 0.12;
 const float HAIR_SAT = 0.40f, HAIR_LIFT = 1.22f;
 
@@ -48,12 +54,12 @@ float pyMod(float a, float b) {
 }
 
 // the eye ramp at t (float32 in, float64 inside as numpy promotes, float32 out)
-void ramp(float t, float* out) {
+void ramp(const float (&colors)[5][3], float t, float* out) {
 	t = std::min(std::max(t, 0.0f), 1.0f) * 4.0f;
 	int i = std::min(int(t), 3);
 	double f = double(t) - i;
 	for (int c = 0; c < 3; c++)
-		out[c] = float(double(EYE_RAMP[i][c]) * (1 - f) + double(EYE_RAMP[i + 1][c]) * f);
+		out[c] = float(double(colors[i][c]) * (1 - f) + double(colors[i + 1][c]) * f);
 }
 
 // colorsys.hsv_to_rgb(HAIR_HUE, s, v) with s, v numpy float32 scalars
@@ -130,7 +136,7 @@ std::vector<char> grownWrapped(const std::vector<char>& mask, int W, int H, int 
 	return out;
 }
 
-Rgba rework(const Rgba& im) {
+Rgba rework(const Rgba& im, bool greenEyesOnly = false) {
 	const int W = im.w, H0 = im.h, H = H0 + PAD;
 	const size_t N = size_t(W) * H;
 	// the frame in float32, with PAD empty rows at the bottom
@@ -183,11 +189,12 @@ Rgba rework(const Rgba& im) {
 		hair[i] = opaque[i] && !eye[i] && !shine[i] && vv[i] > 0.30f && ss[i] < 0.36f && ((hh[i] > 0.07f && hh[i] < 0.40f) || ss[i] < 0.12f);
 	}
 
-	const float SHINE[3] = {255.0f * 0.15f, 200.0f * 0.15f, 190.0f * 0.15f};
+	const float RED_SHINE[3] = {255.0f * 0.15f, 200.0f * 0.15f, 190.0f * 0.15f}, GREEN_SHINE[3] = {200.0f * 0.15f, 255.0f * 0.15f, 205.0f * 0.15f};
+	const auto& SHINE = greenEyesOnly ? GREEN_SHINE : RED_SHINE;
 	for (size_t i = 0; i < N; i++) {
 		float* p = &rgb[i * 3];
 		if (eye[i]) // eyes: shading kept, as a red ramp
-			ramp(vv[i] / 0.6f * 0.92f, p);
+			ramp(greenEyesOnly ? GREEN_RAMP : EYE_RAMP, vv[i] / 0.6f * 0.92f, p);
 		else if (shine[i])
 			for (int c = 0; c < 3; c++)
 				p[c] = p[c] * 0.85f + SHINE[c];
@@ -250,6 +257,27 @@ Rgba rework(const Rgba& im) {
 		}
 	}
 
+	if (greenEyesOnly) {
+		// (of the bright pixels, only the glint, which has the eye on every
+		// side: the pale skin round the eye is the head's)
+		auto toward = [&](int x, int y, int dx, int dy) {
+			for (int k = 1; k <= 4; k++) {
+				const int u = x + k * dx, v = y + k * dy;
+				if (u < 0 || v < 0 || u >= W || v >= H)
+					return false;
+				if (eye[size_t(v) * W + u])
+					return true;
+			}
+			return false;
+		};
+		for (int y = 0; y < H; y++)
+			for (int x = 0; x < W; x++) {
+				const size_t i = size_t(y) * W + x;
+				const bool glint = shine[i] && toward(x, y, -1, 0) && toward(x, y, 1, 0) && toward(x, y, 0, -1) && toward(x, y, 0, 1);
+				newAlpha[i] = eye[i] || glint ? 255.0f : 0.0f;
+			}
+	}
+
 	// to uint8 (clipped, truncated), then through the .s16 as s16.py
 	// write() and read() would: 565, alpha below 128 transparent, opaque
 	// pure black kept as 1 << 5
@@ -283,9 +311,17 @@ std::vector<Rgba> femaleHead() {
 	return female;
 }
 
+std::vector<Rgba> greenEyes() {
+	std::vector<Rgba> eyes;
+	for (auto& im : gameSprite("a20a"))
+		eyes.push_back(rework(im, true));
+	return eyes;
+}
+
 } // namespace
 
 static Register a60a("a60a", femaleHead, true);
+static Register zqey("zqey", greenEyes);
 // (its eyes' red, the ramp's middle, for Creature's View)
 static RegisterEyeColour a60aEyes("a60a", uint8_t(EYE_RAMP[2][0]), uint8_t(EYE_RAMP[2][1]), uint8_t(EYE_RAMP[2][2]));
 static RegisterBodyData a60aAtt("a60a.att", [] { return gameFile("Body Data", "a20a.att"); });

@@ -1709,6 +1709,7 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
 
 - **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
+- **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.
 - **Drones:** the males keep near their queen, bring her food, and go for whoever hurts her. A drone who is very hungry or worn out sees to themselves first.
 - **Her needs are theirs:** when she is hungry, longs for a mate, or is angry, her scent says so, and drones who smell it feel it. While she is angry, they drive grown creatures of other kinds away from her.
 - **Glad for her:** when what she needed eases, the drones close to her are rewarded.

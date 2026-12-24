@@ -91,6 +91,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	};
 	Pigment::Tint pigment; // its pigment genes' tint, as last drawn (tintDrawn)
 	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order
+	int greenEyesFrom = -1; // a hive queen's green eyes (HiveQueen.h): the first step that colours them, -1 for none
 	attFile att[17];
 	// starfreckle (Starfreckle.h): its strength (0, 0.5, 1), each part's glow
 	// picture and the eyes', the surge now (0-1), its achievement noted, and
@@ -559,7 +560,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// through those colour steps, as the head is drawn (Creature's View:
 	// the eye is read from the first, its colours shown as the second)
 	std::shared_ptr<creaturesImage> headSourceSprite() { return headSource ? headSource : images[1]; }
-	Color headDrawnColour(Color c) const;
+	Color headDrawnColour(Color c, bool eyes = false) const; // (`eyes`: as its eyes are coloured, if those were laid on later)
+	bool greenEyed() const { return greenEyesFrom >= 0; }
 	// the tint of its pigment genes it was last drawn with (Pigment.h; the
 	// Health Kit's Body page)
 	const Pigment::Tint& tintDrawn() const { return pigment; }
