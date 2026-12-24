@@ -69,6 +69,7 @@ class Blackboard : public CompoundAgent {
 	// to the last that is set), each one's word list number, and its text as
 	// shown now
 	size_t wordCount() const;
+	void clearBlackboardString(unsigned int n); // (its place left blank)
 	unsigned int wordIdAt(size_t i) const { return i < strings.size() ? strings[i].first : 0; }
 	std::string wordTextAt(size_t i) const;
 	unsigned int textAtX() const { return textx; } // (where its text goes, for the agent dump aid)

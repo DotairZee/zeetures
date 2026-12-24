@@ -2095,6 +2095,10 @@ static void runDirector() {
 				engine.camera->trackAgent(AgentRef(), 0, 0, brittle, none);
 			else if (AgentRef a = creature(who))
 				engine.camera->trackAgent(a, 50, 50, flexible, none);
+		} else if (cmd == "swimming") { // "swimming on|off": Preferences' "Creatures can swim"
+			std::string to;
+			l >> to;
+			NewVerbs::setSwimming(to != "off");
 		} else if (cmd == "teachwords") {
 			for (auto& a : world.agents)
 				if (auto* ca = a ? dynamic_cast<CreatureAgent*>(a.get()) : nullptr)

@@ -14,8 +14,8 @@
 11 højre
 12 spis
 13 slå
-14
-15
+14 flyv
+15 svøm
 16 jeg
 17 hånd
 18 knap

@@ -2466,6 +2466,31 @@ MindPerception oldCreature::buildPerception() {
 			p.falling = parentagent->falling && !p.carried && !p.riding;
 			p.swimSkill = (swimSkill.stayUp + swimSkill.stroke + swimSkill.wayOut) / 3.0f;
 			p.diveSkill = swimSkill.under;
+			{
+				auto* sk = dynamic_cast<SkeletalCreature*>(parentagent);
+				p.canSwim = NewVerbs::swimming() || breathesWater() || (sk && sk->hasTail());
+			}
+			// told to swim: the nearest water it could walk to
+			if (p.heardVerb == NewVerbs::SWIM && p.heardAge >= 0 && p.canSwim && here->type != 2) {
+				float nearest = 1500.0f;
+				const int size = std::max(1, parentagent->size);
+				for (int way : {-1, 1}) {
+					const bool east = way > 0;
+					std::shared_ptr<Room> at = here;
+					float walked = east ? here->x_right - p.x : p.x - here->x_left;
+					for (int k = 0; at && k < 16 && walked < nearest; k++) {
+						if (walkOffEndsInWater(*at, east, size)) {
+							nearest = walked, p.waterWay = way;
+							break;
+						}
+						std::shared_ptr<Room> next = walkOnRoom(*at, east, size);
+						if (!next || std::fabs(next->floorYatX((float)(east ? next->x_left : next->x_right)) - at->floorYatX((float)(east ? at->x_right : at->x_left))) > 60.0f)
+							break; // (a wall, or a drop)
+						at = next;
+						walked += (float)(at->x_right - at->x_left);
+					}
+				}
+			}
 			p.inWater = here->type == 2;
 			if (!p.inWater)
 				if (std::shared_ptr<Room> feet = world.map->roomAt(sx, parentagent->y + parentagent->getHeight() - 2))

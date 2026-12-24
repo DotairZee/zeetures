@@ -229,7 +229,7 @@ File > Preferences gathers the settings in one window, in nine sections. Each ta
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
 - **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can fly (see [[Flying]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it) or fly (see [[Flying]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -241,7 +241,7 @@ The toolbars, bubbles, and full screen stay in their menus, too, to flip while y
 
 ### The words
 
-Creatures learn 79 words: what to do (push, eat, come...), things (food, toy, Norn...), feelings (hungry, sleepy...), and a few others (yes, no, very...). File > Preferences > Words lists them by meaning; type a new word beside any meaning to change it.
+Creatures learn 81 words: what to do (push, eat, come...), things (food, toy, Norn...), feelings (hungry, sleepy...), and a few others (yes, no, very...). File > Preferences > Words lists them by meaning; type a new word beside any meaning to change it.
 
 - **Each world has its own words,** unless "Use these words in all worlds" is ticked: then one list serves every world, and each world's own is kept for when you untick it.
 - **Load words from...** fills the list from your own saved lists (Custom), the game's own languages (English, German, French, Italian, Dutch, and Spanish, read from your copy of Creatures 2), from Nornish (the creatures' own tongue: they never learn a human word), from translations made for Zeetures, or from another world. Translations marked "draft" have not yet been checked by a native speaker: corrections are welcome.
@@ -358,7 +358,7 @@ Each hearing makes a word more familiar, until it is known. One hearing only tak
 
 - **Teaching machines and laptops:** a press says the word twice. Three or four presses, a little apart, teach it to a child, adolescent, youth, or adult looking at the screen or standing close. Babies need more. Others in earshot learn it more slowly. Children and adolescents come back to a teaching machine by themselves while it still teaches them new words, the slow to learn as much as the quick; once they know its words, it is just another toy.
 - **Doozers,** the little critters that hop about Albia: push one, or click it, and it says the name of a thing or a kind of creature three times (now and then "Shee," for the statue on its throne). Creatures close to it learn the word as from a teaching machine. Creatures set them off by themselves, too, playing with them.
-- **The verb computer** teaches the verbs, "yes," "no," "look," "what," and "why," eighteen words in all.
+- **The verb computer** teaches the verbs, "yes," "no," "look," "what," and "why," eighteen words in all, and after them "fly" while **Creatures can fly** is ticked in File > Preferences > World, and "swim" while **Creatures can swim** is.
 - **Choosing a word:** right-click the verb computer or the feelings computer for a list of its words, and click one: the computer turns to it, shows it, and says it. A tick marks the words the selected creature knows, and a dot the ones they are learning.
 - **The laptop:** click it to open it; it says a word as it opens and stays open. Click it again to shut it. Right-click picks it up, open or shut.
 - **The hand:** as above when they are looking at what you name, or, from childhood, when the hand holds or points at it. A word is taken to be the hand's only when the creature is looking at the hand. Overheard, or with nothing to look at, it takes longer.
@@ -370,9 +370,11 @@ The [[Mind Kit]]'s Words page lists what the selected creature knows, and what t
 
 ### Telling them what to do
 
-The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right, eat,** and **hit**. Use one alone, or with the name of a thing: "push toy," "get food," "come." On its own, "come" means to the hand.
+The verbs are **stay, push, pull, stop, come, run, get, drop, rest, left, right, eat,** and **hit**, with **fly** and **swim** while creatures can do them. Use one alone, or with the name of a thing: "push toy," "get food," "come." On its own, "come" means to the hand.
 
-**"Stay"** asks a creature to stand still where they are for about fifteen seconds, watching what they were watching (you, if they turned to look). Every creature that follows the other verbs follows "stay" just as readily, and a tickle or a slap teaches it as with the rest. A strong need (pain, fear, hunger) still pulls them away. The verb computer teaches it, as its last word.
+**"Stay"** asks a creature to stand still where they are for about fifteen seconds, watching what they were watching (you, if they turned to look). Every creature that follows the other verbs follows "stay" just as readily, and a tickle or a slap teaches it as with the rest. A strong need (pain, fear, hunger) still pulls them away. The verb computer teaches it, after the game's own.
+
+**"Fly"** sends up a creature who can fly (see [[Flying]]): to a perch not far off, or, with the name of a thing ("fly toy"), to that thing if they can see it or remember where it is. **"Swim"** sends a creature to the nearest water they can walk to, and in, to swim about for a while; one already in the water keeps swimming. Even a beginner goes, for that is how they learn, but not one who has come to dread the water, nor one too tired. They follow both as readily as "stay," and only while the matching tick is on in File > Preferences > World: without it, the verb computer leaves the word out, and nobody uses it. Creatures say the words themselves, too, while they are flying or swimming.
 
 A verb is a suggestion, not an order. Whether a creature does it depends on:
 
@@ -556,6 +558,10 @@ Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex 
 The [[Observation Kit]] names an amphibian's ailment "drying out" once they are a fifth of the way to dry.
 
 A creature whose legs are a fish's tail, as a MerNorn's are from youth (MerNorns by Wafuru, genome by Lis Morris), always swims and never walks along the seabed, and so does any crossbreed that inherits the tail. On land, the tail turns to legs.
+
+### Swimming, or not
+
+**File > Preferences > World > Creatures can swim** is ticked unless you change it, for each world. Unticked, deep water is as it was in Creatures 2: creatures sink and walk along the bottom for as long as their breath lasts, nobody chooses to go in, and the verb computer does not teach "swim." Breeds born to the water, which breathe it or have a fish's tail, swim all the same. What a creature has learned of swimming is kept for when you tick it again.
 
 ### Fear and comfort
 

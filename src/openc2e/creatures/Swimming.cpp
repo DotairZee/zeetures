@@ -71,6 +71,7 @@
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/MindGenes.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 
@@ -1341,6 +1342,12 @@ bool SkeletalCreature::swimTick() {
 	// (an amphibian hopping out from the bed: amphibianHopOut; or in off
 	// raised planks: amphibianHopIn)
 	const bool breather = oc && oc->breathesWater();
+	// ("Creatures can swim" unticked: as in C2, all but those born to it)
+	if (!breather && !tailLegs && !NewVerbs::swimming()) {
+		if (water.on)
+			stopSwimming("swimming is off");
+		return false;
+	}
 	if (breather && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
 		return climbTick();
 	if (carriedby || invehicle || heldByScript() || !creature->isAlive()) {

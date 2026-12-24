@@ -14,8 +14,8 @@
 11 kanan
 12 makan
 13 pukul
-14
-15
+14 terbang
+15 berenang
 16 aku
 17 tangan
 18 tombol

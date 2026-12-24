@@ -361,6 +361,15 @@ struct Params {
 	// slapped as they are; one with no obedience instincts ignores it.
 	int stayTicks = 40;
 	float stayObey = 2.0f; // its pull, against obey's
+	// "fly" and "swim" (verbs 14 and 15; owner, 2026-12-23: NewVerbs.h): as
+	// "stay", each creature has them as strongly as its obedience to the
+	// other verbs. Told to fly, one that can sets off: to the thing named,
+	// or the hand, or a perch near by. Told to swim, it goes to water near
+	// by and in, and swims about for the rest of about 24 s; a novice goes
+	// too (it floats, if badly, and so it learns), but not one that has come
+	// to dread the water (swimDread), nor the tired (addTold).
+	int swimTicks = 60;
+	float toldPull = 2.0f, swimDread = -0.4f;
 	int praiseTicks = 30;
 	// Answers (a stream, 2026-11-30: a creature says "hungry", the player
 	// "then eat food"): a line from the hand that answers a need it has just
@@ -1028,6 +1037,7 @@ struct Candidate {
 	float flyX = 0, flyY = 0;
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
+	bool told = false; // flying or swimming as it was told (addTold)
 	std::string place; // a trip from the sense of place: "mate:<moniker>", "favourite:<need>", "leave:<need>", "explore"
 };
 
@@ -2267,7 +2277,7 @@ class HomeostatMind : public CreatureMind {
 		fellAsleep = false;
 		episodeNudges.clear();
 		for (size_t i = 0; i < nudges.size(); i++)
-			if (nudgeHolds(nudges[i], p, choice.category, choice.decision)) {
+			if (nudgeHolds(nudges[i], p, choice.category, choice.decision) || (choice.told && nudges[i].verbs.size() == 1 && nudges[i].verbs[0] == p.heardVerb)) {
 				episodeNudges.push_back(i);
 				if (!nudges[i].verbs.empty()) {
 					if (obeyedTick != p.tick)
@@ -2275,6 +2285,10 @@ class HomeostatMind : public CreatureMind {
 					obeyed.push_back(i);
 					obeyedTick = p.tick;
 					pendingHappened.push_back("do_as_told");
+					if (choice.told && choice.fly)
+						pendingHappened.push_back("cleared_for_take_off");
+					else if (choice.told && p.swimming)
+						pendingHappened.push_back("everybody_in");
 					if (devenv("OPENC2E_WATCH_OBEY"))
 						fmt::print("[homeostat] creature {} t{}: OBEYS {} (effect {:+.2f}, {} tries)\n", p.creatureId, p.tick, actionName(choice.decision), nudges[i].effect(), nudges[i].tries);
 				}
@@ -3109,9 +3123,10 @@ class HomeostatMind : public CreatureMind {
 	// lends go for left and right, its sleep for rest)
 	static int wordOf(int decision) { return decision == 26 ? 10 : decision == 27 ? 11 : decision == 25 ? 9 : decision; }
 	static constexpr int STAY_VERB = 0;
+	static constexpr int FLY_VERB = 14, SWIM_VERB = 15; // (NewVerbs.h)
 	static bool isStay(const Nudge& n) { return n.verbs.size() == 1 && n.verbs[0] == STAY_VERB; }
 	// how long what was heard holds (mind ticks): "stay" longer
-	int heardSpan(const MindPerception& p) const { return p.heardVerb == STAY_VERB ? prm.stayTicks : prm.heardTicks; }
+	int heardSpan(const MindPerception& p) const { return p.heardVerb == STAY_VERB ? prm.stayTicks : p.heardVerb == SWIM_VERB ? prm.swimTicks : prm.heardTicks; }
 	bool nudgeHolds(const Nudge& n, const MindPerception& p, int category, int decision) const {
 		if (!n.verbs.empty() || !n.nouns.empty()) {
 			if (p.heardAge < 0 || p.heardAge >= heardSpan(p))
@@ -4088,6 +4103,7 @@ class HomeostatMind : public CreatureMind {
 		}
 		addSeekCandidates(p, d, D, out);
 		addFlyAbout(p, d, D, out);
+		addTold(p, out);
 		inEpisodeJustEnded = false;
 		return out;
 	}
@@ -5125,12 +5141,72 @@ class HomeostatMind : public CreatureMind {
 			return true;
 		if (p.stage < child || p.asleep || p.carried || p.riding)
 			return false;
-		if (std::max(p.drives[TIRED], p.drives[SLEEPY]) >= prm.swimTired * 255.0f)
+		if (!p.canSwim || std::max(p.drives[TIRED], p.drives[SLEEPY]) >= prm.swimTired * 255.0f)
 			return false;
 		return waterEase(p) >= (least >= 0 ? least : prm.swimWill) && (!dive || p.diveSkill >= prm.swimDiveWill);
 	}
 	bool swimsForFun(const MindPerception& p) const {
 		return willSwim(p, false, prm.swimForFun);
+	}
+	// told to swim, it will (Params::swimTicks)
+	bool swimsAsTold(const MindPerception& p) const {
+		return p.heardVerb == SWIM_VERB && p.heardAge >= 0 && p.heardAge < prm.swimTicks && (p.breathesWater || waterFeel > prm.swimDread) && willSwim(p, false, 0.0f);
+	}
+	// how strongly what it was just told, one of those two, pulls: as any
+	// obeyed verb (addCandidates), fading in its last quarter
+	float toldTo(const MindPerception& p, int verb) const {
+		if (p.heardVerb != verb || p.heardAge < 0 || p.heardAge >= heardSpan(p))
+			return 0.0f;
+		const auto& z = appliedTemperament;
+		for (auto& n : nudges)
+			if (n.verbs.size() == 1 && n.verbs[0] == verb)
+				return prm.obey * n.effect() * prm.toldPull * std::min(1.0f, 4.0f * (1.0f - (float)p.heardAge / heardSpan(p))) * (p.heardNamed ? 1.25f : 1.0f) * (p.imprinted ? prm.imprintObey : 1.0f) *
+					   std::clamp(1.0f - 0.25f * z[4] + 0.15f * z[3], 0.3f, 1.6f);
+		return 0.0f;
+	}
+	void addTold(const MindPerception& p, std::vector<Candidate>& out) {
+		if (const float pull = toldTo(p, FLY_VERB); pull > 0.0f && p.canFly && heardDone == 0) {
+			const int meant = p.heardNoun >= 0 ? p.heardNoun : -1;
+			std::vector<std::pair<float, float>> to;
+			for (auto& s : p.visible)
+				if (s.category == meant)
+					to.push_back({s.x, s.y});
+			if (auto it = places.find(meant); to.empty() && meant >= 0 && it != places.end())
+				to.push_back({it->second.x, it->second.y});
+			const FlightPerch* best = nullptr; // (none named, or no way to it: somewhere not too near)
+			for (auto& q : p.perches)
+				if (!best || std::fabs(q.distance - 500.0f) < std::fabs(best->distance - 500.0f))
+					best = &q;
+			if (best)
+				to.push_back({best->x, best->floor - 40.0f});
+			for (auto& [x, y] : to) {
+				FlightOffer o;
+				if (!flightOffer(p, x, y, o))
+					continue;
+				Candidate c{-1, 0, o.distance, pull, 0, pull - prm.flyCost * o.effort};
+				c.chain = c.told = true;
+				c.place = "told";
+				flyTo(c, x, y);
+				out.push_back(c);
+				break;
+			}
+		}
+		if (p.heardVerb == SWIM_VERB && p.heardAge >= 0 && p.heardAge < prm.swimTicks && devenv("OPENC2E_WATCH_OBEY"))
+			fmt::print("[homeostat] creature {} t{}: told to SWIM {} ago, at {:.0f},{:.0f}: pull {:.3f}, will {}, water beside {}{}, near {}\n", p.creatureId, p.tick, p.heardAge, p.x, p.y, toldTo(p, SWIM_VERB), swimsAsTold(p), waterSide(p, 10) ? "west" : "",
+				waterSide(p, 11) ? "east" : "", p.waterWay);
+		if (const float pull = toldTo(p, SWIM_VERB); pull > 0.0f && swimsAsTold(p) && !p.flying)
+			for (int dir : {10, 11}) {
+				const bool in = p.swimming || p.inWater;
+				if (!in && !waterSide(p, dir) && p.waterWay != (dir == 10 ? -1 : 1))
+					continue;
+				if (isBlocked(p, dir) || wallAhead(p, dir))
+					continue;
+				Candidate c{-1, dir, 0, pull, 0, pull};
+				if (in && inEpisodeJustEnded && current.decision == dir)
+					c.score += prm.commitment;
+				c.chain = c.told = true;
+				out.push_back(c);
+			}
 	}
 	// it means to go into the water now: what it is going for lies in the
 	// water or past its edge (and it will swim, and dive if it lies under),
@@ -5148,7 +5224,7 @@ class HomeostatMind : public CreatureMind {
 			return false;
 		}
 		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
-		return current.category < 0 && (dir == 10 || dir == 11) && waterSide(p, dir) && swimsForFun(p);
+		return current.category < 0 && (dir == 10 || dir == 11) && waterSide(p, dir) && (swimsForFun(p) || (current.told && swimsAsTold(p)));
 	}
 	// in the water, swimming on the way it walks: across a crossing it
 	// knows, or, at ease enough, for the swim (the engine then crosses if it
@@ -5157,7 +5233,7 @@ class HomeostatMind : public CreatureMind {
 		if (!inEpisode || !p.swimming || current.category >= 0)
 			return false;
 		const int dir = current.decision == 26 ? 10 : current.decision == 27 ? 11 : current.decision;
-		return (dir == 10 || dir == 11) && (swimTrip >= 0 || swimsForFun(p));
+		return (dir == 10 || dir == 11) && (swimTrip >= 0 || swimsForFun(p) || (current.told && swimsAsTold(p)));
 	}
 	// A way across deep water: its own swim from dry land to land far
 	// enough along (learnWater), or another's it watched (seenSwims; owner,
@@ -5893,7 +5969,10 @@ class HomeostatMind : public CreatureMind {
 		for (auto& f : flyFailed)
 			if (p.tick < f.until && std::fabs(wrapD(f.x - x)) < prm.cellWidth && std::fabs(f.y - y) < prm.sameLevel)
 				return false;
-		return p.flightWay(x, y, o) && o.effort <= 0.9f * p.flyEnergy;
+		if (!p.flightWay(x, y, o) || o.effort > 0.9f * p.flyEnergy)
+			return false;
+		// (in fog: only as far as it can see, or where it has flown before)
+		return o.distance <= p.flyReach || std::any_of(flightLinks.begin(), flightLinks.end(), [&](const SwimLink& l) { return l.uses > 0 && std::fabs(wrapD(l.toX - x)) < 2 * prm.cellWidth && std::fabs(l.toY - y) < prm.cellHeight; });
 	}
 	void flightFailed(const MindPerception& p, float x, float y) {
 		flyFailed.erase(std::remove_if(flyFailed.begin(), flyFailed.end(), [&](const FlyFailed& f) { return p.tick >= f.until; }), flyFailed.end());
@@ -7456,6 +7535,19 @@ class HomeostatMind : public CreatureMind {
 					savedNudges.erase(it);
 				}
 				nudges.push_back(stay);
+				for (int verb : {FLY_VERB, SWIM_VERB}) { // (these too: addTold)
+					Nudge own = stay;
+					own.signature = verb == FLY_VERB ? "zeetures:fly" : "zeetures:swim";
+					own.decision = 100 + verb; // (no action of the world's)
+					own.verbs = {verb};
+					own.tries = 0, own.approvalSum = 0;
+					if (auto it = savedNudges.find(own.signature); it != savedNudges.end()) {
+						own.tries = it->second.first;
+						own.approvalSum = it->second.second;
+						savedNudges.erase(it);
+					}
+					nudges.push_back(own);
+				}
 				MIND_LOG("[homeostat] creature {} instinct: stay when told (strength {:.2f}, as its obedience)\n", p.creatureId, inst.strength);
 			}
 			return;

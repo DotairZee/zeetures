@@ -14,8 +14,8 @@
 11 direita
 12 come
 13 bate
-14
-15
+14 voa
+15 nada
 16 eu
 17 mão
 18 botão

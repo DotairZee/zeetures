@@ -14,8 +14,8 @@
 11 oikealle
 12 syö
 13 lyö
-14
-15
+14 lennä
+15 ui
 16 minä
 17 käsi
 18 nappi

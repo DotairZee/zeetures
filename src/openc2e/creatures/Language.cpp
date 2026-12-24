@@ -1,4 +1,6 @@
 #include "Language.h"
+#include "NewVerbs.h"
+#include "SkeletalCreature.h"
 #include "creatures/Achievements.h"
 #include "creatures/Dreams.h"
 
@@ -370,6 +372,10 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 				}
 			}
 		}
+	} else if (word == NewVerbs::FLY || word == NewVerbs::SWIM) {
+		auto* body = dynamic_cast<SkeletalCreature*>(listener);
+		const bool doing = body && (word == NewVerbs::FLY ? body->flying() : body->swimming());
+		k *= (doing ? 2.0f : 0.7f) * byTemperament(c, Temperaments::LEARN_WORDS_VERBS);
 	} else if (word >= 0 && word <= 13 && word != 8) {
 		// a verb: heard while doing it (the energetic learn by doing)
 		k *= (c->getDecisionId() == word ? 2.0f : 0.7f) * byTemperament(c, Temperaments::LEARN_WORDS_VERBS);
@@ -394,7 +400,7 @@ int heard(Agent* listener, oldCreature* c, int word, int amount, const Hearing& 
 	m.lastHeard = std::max(1u, t);
 	m.sinceSleep = true;
 	// a verb heard (or said) in use comes to join other words (verb islands)
-	if (((word >= 0 && word <= 13) || word == 75) && m.uses < 255)
+	if (((word >= 0 && word <= NewVerbs::LAST_VERB) || word == 75) && m.uses < 255)
 		m.uses++;
 	int got = std::max(0, (int)std::lround(amount * k));
 	// (the most it reaches is kept once the learning curve has had its say:

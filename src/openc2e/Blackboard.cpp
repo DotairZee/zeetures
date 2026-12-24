@@ -110,6 +110,13 @@ void Blackboard::addBlackboardString(unsigned int n, unsigned int id, std::strin
 	listWords[n] = fromList;
 }
 
+void Blackboard::clearBlackboardString(unsigned int n) {
+	if (n < strings.size())
+		strings[n] = {0, std::string()};
+	if (n < listWords.size())
+		listWords[n] = false;
+}
+
 void Blackboard::renderText(RenderTarget* renderer, int xoffset, int yoffset) {
 	std::string ourtext = currenttext;
 	if (editing)

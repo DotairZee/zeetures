@@ -544,6 +544,31 @@ scrp 3 3 1 2
 find setv var0 obv0 mulv var0 4 addv var0 1 part 1 base var0
 replace setv var0 obv0 mulv var0 4 addv var0 1 doif obv0 eq 17 setv var0 88 endi part 1 base var0
 
+* "Fly" and "swim" on the verb computer (owner, 2026-12-23; the engine's
+* creatures/NewVerbs.h). Each is there only while its option is on, so the
+* last word's place is in OV04 and the pictures of the places after "stay" in
+* OV05 and OV06, all three kept by the engine. (After "stay"'s own patches,
+* above: these find what they leave.)
+scrp 3 3 1 1
+find doif from ne pntr addv obv0 1 doif obv0 gt 17
+replace doif from ne pntr addv obv0 1 doif obv0 gt obv4
+
+scrp 3 3 1 1
+find doif var0 gt 45 addv obv0 1 doif obv0 gt 17 setv obv0 0 endi else doif obv0 eq 0 setv obv0 17
+replace doif var0 gt 45 addv obv0 1 doif obv0 gt obv4 setv obv0 0 endi else doif obv0 eq 0 setv obv0 obv4
+
+scrp 3 3 1 1
+find doif obv0 eq 17 setv var0 88 endi part 1 base var0
+replace doif obv0 eq 17 setv var0 88 endi doif obv0 eq 18 setv var0 obv5 endi doif obv0 eq 19 setv var0 obv6 endi part 1 base var0
+
+scrp 3 3 1 2
+find doif obv0 eq 17 setv var0 88 endi part 1 base var0
+replace doif obv0 eq 17 setv var0 88 endi doif obv0 eq 18 setv var0 obv5 endi doif obv0 eq 19 setv var0 obv6 endi part 1 base var0
+
+scrp 3 3 1 9
+find addv ov00 1 doif ov00 gt 16
+replace addv ov00 1 doif ov00 gt ov04
+
 * Doozers say "Shee" (owner, 2026-12-14). A doozer's word board (3 3 10)
 * fills places 0 to 34 with the names of things and kinds of creature and
 * picks a place from 0 to 35, so one time in 36 it chose the empty place

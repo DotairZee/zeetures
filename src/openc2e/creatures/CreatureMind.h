@@ -325,6 +325,8 @@ struct MindPerception {
 	// average) and dives
 	bool swimming = false;
 	float swimSkill = 0, diveSkill = 0;
+	bool canSwim = true; // (Preferences' "Creatures can swim", or born to it: NewVerbs.h)
+	int waterWay = 0; // told to swim: which way open water is, along this floor (-1 west, 1 east, 0 none near)
 	// flight: in the air; whether it could set off now (it has the gene, is
 	// old enough, awake, dry, rested, and there is no storm); the strength
 	// it has left for it (0-1); whether it could fly to the floor under a

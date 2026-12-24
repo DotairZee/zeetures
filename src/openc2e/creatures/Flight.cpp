@@ -4,6 +4,7 @@
  */
 
 #include "Flight.h"
+#include "creatures/NewVerbs.h"
 
 #include "Achievements.h"
 #include "Agent.h"
@@ -148,6 +149,7 @@ bool on() {
 
 void setOn(bool o) {
 	writePlayerSetting("flight", o ? "1" : "0");
+	NewVerbs::syncComputers(); // ("fly" on the verb computer)
 }
 
 int breedStyle(int species, int slot) {

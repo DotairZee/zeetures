@@ -5,7 +5,9 @@
 // player's own copy: "yes"'s standing figure (frame 22), still, raised two
 // pixels, with our red spot on the floor under its feet and a small tick
 // above its head, pulsing in "stop"'s reds (medium, bright, medium, dim).
-// The game's 88 frames are unchanged.
+// The game's 88 frames are unchanged. After it, "fly" (92 to 95) and "swim"
+// (96 to 99): art/verb_computer_fly_swim.py, all ours (owner, 2026-12-23;
+// creatures/NewVerbs.h).
 
 #include "MadeArt.h"
 
@@ -30,6 +32,29 @@ constexpr std::pair<Colour, Colour> PULSE[4] = {
 void put(Rgba& im, int x, int y, const Colour& c) {
 	uint8_t* p = im.at(x, y);
 	p[0] = c[0], p[1] = c[1], p[2] = c[2], p[3] = 255;
+}
+
+// (each frame's rows, 35 of 36 letters)
+constexpr const char* FLY_SWIM[] = {
+#include "verb_computer_fly_swim.inc"
+};
+constexpr int ROWS = 35, COLUMNS = 36;
+static_assert(sizeof(FLY_SWIM) / sizeof(FLY_SWIM[0]) == 8 * ROWS);
+
+Rgba ownFrame(int k) {
+	Rgba im(COLUMNS, ROWS);
+	for (int y = 0; y < ROWS; y++)
+		for (int x = 0; x < COLUMNS; x++)
+			switch (FLY_SWIM[k * ROWS + y][x]) {
+				case '.': put(im, x, y, {24, 64, 40}); break;
+				case '#': put(im, x, y, {120, 160, 104}); break;
+				case '+': put(im, x, y, {72, 104, 40}); break;
+				case '-': put(im, x, y, {48, 72, 40}); break;
+				case 'W': put(im, x, y, {72, 144, 176}); break;
+				case 'w': put(im, x, y, {40, 96, 120}); break;
+				default: break; // (clear)
+			}
+	return im;
 }
 
 std::vector<Rgba> withStay() {
@@ -73,6 +98,8 @@ std::vector<Rgba> withStay() {
 		put(im, 16, 4, main);
 		frames.push_back(std::move(im));
 	}
+	for (int k = 0; k < 8; k++)
+		frames.push_back(ownFrame(k));
 	return frames;
 }
 

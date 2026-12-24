@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "PathResolver.h"
 #include "PixelText.h"
+#include "creatures/NewVerbs.h"
 #include "VoiceData.h"
 #include "common/io/FileReader.h"
 #include "creatures/CreatureSpeech.h" // readPlayerSetting
@@ -40,6 +41,31 @@ fs::path worldFile() {
 std::vector<std::string> fitted(std::vector<std::string> w) {
 	w.resize(std::max(english().size(), SLOTS));
 	return w;
+}
+
+// a list from before "fly" and "swim" were words (NewVerbs.h): in its own
+// language, if it is one of the presets as it stands
+void fillNewVerbs(std::vector<std::string>& w) {
+	auto blank = [&](int k) { return w.size() > (size_t)k && w[k].find_first_not_of(' ') == std::string::npos; };
+	if (!blank(NewVerbs::FLY) && !blank(NewVerbs::SWIM))
+		return;
+	const auto def = defaultWords();
+	auto alike = [&](const std::vector<std::string>& o) {
+		for (size_t k : {1, 4, 5, 9, 12})
+			if (k >= o.size() || k >= w.size() || PixelText::lower(o[k]) != PixelText::lower(w[k]))
+				return false;
+		return true;
+	};
+	const std::vector<std::string>* from = &def;
+	if (!alike(def))
+		for (auto& p : presets())
+			if (alike(p.words)) {
+				from = &p.words;
+				break;
+			}
+	for (int k : {NewVerbs::FLY, NewVerbs::SWIM})
+		if (blank(k) && from->size() > (size_t)k)
+			w[k] = (*from)[k];
 }
 
 // the list in use: the engine's, and its English -> word table (the world
@@ -84,12 +110,14 @@ const std::vector<std::string>& english() {
 		for (auto& w : en) // (the game pads some with spaces)
 			while (!w.empty() && w.back() == ' ')
 				w.pop_back();
+		NewVerbs::fill(en, "en");
 	}
 	return en;
 }
 
 std::vector<std::string> defaultWords() {
 	if (!s_haveDefault) {
+		NewVerbs::fill(engine.wordlist, engine.language);
 		s_default = engine.wordlist;
 		s_haveDefault = true;
 	}
@@ -112,6 +140,7 @@ const std::vector<Preset>& presets() {
 		for (auto& s : w)
 			while (!s.empty() && s.back() == ' ')
 				s.pop_back();
+		NewVerbs::fill(w, code);
 		list.push_back({std::string("game:") + code, std::string(name) + ", from the game", fitted(w)});
 	}
 	// Nornish: the creatures' own tongue (norn voice)
@@ -231,6 +260,8 @@ void applyForWorld(const fs::path& worlddir) {
 		words = readFile(worldFile());
 	if (words.empty())
 		words = s_default;
+	words = fitted(words);
+	fillNewVerbs(words);
 	setLive(words);
 }
 

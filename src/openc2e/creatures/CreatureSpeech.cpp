@@ -17,6 +17,8 @@
  */
 
 #include "CreatureSpeech.h"
+#include "NewVerbs.h"
+#include "SkeletalCreature.h"
 #include "HandWave.h"
 #include "creatures/Achievements.h"
 #include "creatures/KindSounds.h"
@@ -199,7 +201,7 @@ std::string trim(const std::string& s) {
 }
 
 bool isWord(int w) {
-	return w >= 0 && (size_t)w < engine.wordlist.size() && !trim(engine.wordlist[w]).empty();
+	return w >= 0 && (size_t)w < engine.wordlist.size() && !trim(engine.wordlist[w]).empty() && NewVerbs::inUse(w);
 }
 
 oldCreature* creatureOf(Agent* a) {
@@ -880,10 +882,10 @@ float handWordLearned(oldCreature* c) {
 	return std::min(1.0f, best);
 }
 
-// it can say a verb (C2's words 0-13), and so "me"
+// it can say a verb (the list's words 0-15), and so "me"
 bool saysVerbs(oldCreature* c) {
-	for (int w = 0; w <= 13; w++)
-		if (canSay(c, w))
+	for (int w = 0; w <= NewVerbs::LAST_VERB; w++)
+		if (isWord(w) && canSay(c, w))
 			return true;
 	return false;
 }
@@ -1378,7 +1380,14 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 		if (decision == 7 && creature->carrying)
 			focus = creature->carrying.get(); // (dropping: what it holds)
 		int verb;
-		if (decision == 0 || decision == 8)
+		auto* body = dynamic_cast<SkeletalCreature*>(creature);
+		if (body && body->flying() && isWord(NewVerbs::FLY)) {
+			verb = NewVerbs::FLY;
+			focus = nullptr;
+		} else if (body && body->swimming() && isWord(NewVerbs::SWIM)) {
+			verb = NewVerbs::SWIM;
+			focus = nullptr;
+		} else if (decision == 0 || decision == 8)
 			verb = focus ? W_LOOK : W_REST; // watching it, or idling
 		else if (decision >= 1 && decision <= 13)
 			verb = decision; // C2's verbs are its decisions' words
@@ -1496,7 +1505,7 @@ Utterance phraseFor(const std::string& meaning, Agent* creature, oldCreature* c)
 	}
 	if (words.size() > 1)
 		for (int w : words)
-			if (((w >= 0 && w <= 13) || w == W_LOOK) && knowsWord(c, w) && Language::memoryOf(c, w).uses < 3) {
+			if (((w >= 0 && w <= NewVerbs::LAST_VERB) || w == W_LOOK) && knowsWord(c, w) && Language::memoryOf(c, w).uses < 3) {
 				words = {key};
 				break;
 			}
@@ -1864,7 +1873,7 @@ void answerHand(const std::string& text) {
 		int understood = s.noun >= 0 ? 1 : 0; // words it took in (a name of its own, or one being taught, counts)
 		for (auto& [at, w] : said) {
 			// (understood before it can be said)
-			if (!Language::understands(l.c, w))
+			if (!isWord(w) || !Language::understands(l.c, w))
 				continue;
 			understood++;
 			knownWords.push_back(w);
@@ -1872,7 +1881,7 @@ void answerHand(const std::string& text) {
 				look = true;
 			else if (w == W_WHAT || w == W_WHY)
 				question = w == W_WHAT ? 1 : 2; // (a question: "why" is among C2's verbs, but no order)
-			else if (w <= 13)
+			else if (w <= NewVerbs::LAST_VERB)
 				s.verb = w;
 			else if (w >= 16 && w < 16 + 40) {
 				// the noun's category (the kind it takes the word

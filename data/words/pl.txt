@@ -14,8 +14,8 @@
 11 prawo
 12 jedz
 13 uderz
-14
-15
+14 leć
+15 pływaj
 16 ja
 17 ręka
 18 przycisk
