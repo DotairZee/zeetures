@@ -102,6 +102,7 @@ inst new: simp zsbd 1 0 8002 0 setv cls2 2 3 221 setv attr 0 mvto 2200 2340 slow
 * itself walked back down the ramp and was set back, over and over, owner's
 * screencast: "make objects ride the stream".)
 enum 2 1 156 kill targ next
+enum 2 1 177 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 156 setv attr 16 mvto 5000 1330 tick 20 slow
 scrp 2 1 156 9
 * (all in one tick: without INST a C2 script runs 5 steps a tick, and this
@@ -127,6 +128,30 @@ scrp 2 1 156 9
         targ var8
       endi
     endi
+*   Behind the boulders and the railing at the wheel's top (x 2720-2945,
+*   drawn in front of everything) nothing can be seen or picked up: a player
+*   lost a launcher there (Bunni's report, 2026-12-23). The ride sets objects
+*   down just there, and creatures drop them there. One lying there, held by
+*   nobody, is slid along the ledge to its open part by a slider (2 1 177).
+    doif var0 eq 1 and posx gt 2715 and posx lt 2950 and posb gt 2125 and posb lt 2165 and tcar eq 0
+      setv var8 targ
+      setv var7 0
+      enum 2 1 158
+        doif ov00 eq var8
+          setv var7 1
+        endi
+      next
+      enum 2 1 177
+        doif ov00 eq var8
+          setv var7 1
+        endi
+      next
+      targ var8
+      doif var7 eq 0
+        new: simp blnk 1 0 0 0 setv cls2 2 1 177 setv attr 16 setv ov00 var8 rndv ov01 2580 2690 mvto 5000 1330 tick 1
+        targ var8
+      endi
+    endi
   next
   enum 4 0 0
     setv var0 0
@@ -149,6 +174,43 @@ scrp 2 1 156 9
       targ var8
     endi
   next
+endm
+* The slider: takes its object (OV00) west along the ledge, 6 px a tick, to
+* the open place it drew (OV01), and is removed; it lets go of one picked up on
+* the way.
+scrp 2 1 177 9
+  tick 0
+  inst
+  targ ov00
+  setv var2 posr
+  subv var2 posl
+  divv var2 2
+  setv var3 post
+  setv var1 posx
+  setv var7 0
+  loop
+    subv var1 6
+    setv var4 var1
+    subv var4 var2
+    doif tcar eq 0
+      mvto var4 var3
+      setv vely 0
+    else
+      setv var7 1
+    endi
+    wait 1
+    inst
+    targ ownr
+    doif var1 le ov01
+      setv var7 1
+    endi
+    targ ov00
+  untl var7 eq 1
+  doif tcar eq 0
+    setv vely 1
+  endi
+  targ ownr
+  kill ownr
 endm
 * The carrier: takes its creature or object (OV00) along, then is removed.
 scrp 2 1 158 9

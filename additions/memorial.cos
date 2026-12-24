@@ -23,14 +23,14 @@
 * notice, which marks its press with OV09 1 to open the window. (At first
 * ATTR was 16 + 4: hidden from creatures, pressed by the hand.)
 *
-* Pressing it opens a window above it (2 1 159, sprite zmtb: a sandstone
+* Pressing it opens a window above it (2 1 178, sprite zmtb: a sandstone
 * tablet) with announcement 40 (announcements.txt), and, once four or more
 * that hatched together have died of old age together in this world, their
 * names (41; the engine's lifeLogEntry::together, which also puts a
 * "Together" notice on the status bar that leads here). A click on the
 * window closes it; it closes by itself after 60 s. One window at a time.
 enum 2 3 254 kill targ next
-enum 2 1 159 kill targ next
+enum 2 1 178 kill targ next
 inst
 new: simp zmem 1 0 900 0
 setv cls2 2 3 254
@@ -57,13 +57,13 @@ scrp 2 3 254 1
   doif var9 eq 0
     stop
   endi
-  enum 2 1 159 kill targ next
+  enum 2 1 178 kill targ next
   setv var0 posx
   subv var0 170
   setv var1 post
   subv var1 244
   new: cbub zmtb 1 0 40
-  setv cls2 2 1 159
+  setv cls2 2 1 178
   setv attr 4
   new: part 0 0 0 0 9100
   new: bbtx 0 30 44 280
@@ -73,10 +73,10 @@ scrp 2 3 254 1
   tick 600
 endm
 
-scrp 2 1 159 1
+scrp 2 1 178 1
   kill ownr
 endm
 
-scrp 2 1 159 9
+scrp 2 1 178 9
   kill ownr
 endm
