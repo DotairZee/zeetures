@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1413 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1422 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 23 December 2026
+- [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
 - [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
@@ -219,7 +220,101 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 Changes since the last version.
 
+### 24 December 2026
+
+#### Version 0.95.0
+
+[`637c2735`](https://github.com/DotairZee/zeetures/commit/637c2735ca3987c3d2585a429827e229e2d14232)
+
+Flight and the weather, "fly" and "swim", Borg Norns 8.3 only, Hive-Mind Ettins, and toolbar highlights.
+
+## Version 0.95.0
+
+Weather changes how creatures fly, without ever grounding them, and slow fliers with no wings or with wings for arms go upright. "Fly" and "swim" are words the verb computer teaches and creatures follow, and Preferences has "Creatures can swim" (on by default). Only version 8.3 of the Borg Norns works now: earlier ones are refused or switched off with a link to the latest, living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower.
+
+### 24 December 2026
+
+#### Hive-Mind Ettins live as a queen and her drones, without their COB
+
+[`890813df`](https://github.com/DotairZee/zeetures/commit/890813df9ca592f8d598cb2ef33cc5c5d9d2cb4b)
+
+Read from the breed's own genes (genome and COB by Cuff Droppin, male sprites
+by Christian Herwitz, packaged by Carolyn Horn; extra lobes from the Canny
+Norns by Lis Morris and Chris Double): females are queens from adolescence;
+drones keep near the nearest queen, bring her food, guard her, feel her hunger,
+desire, and anger by scent, drive others off while she is angry, and are glad
+when her need eases. What one learns, those within reach of its scent learn. Two
+achievements. The breed is not included.
+
+#### "Fly" and "swim" are words, and "Creatures can swim" is a preference
+
+[`b8d17f9f`](https://github.com/DotairZee/zeetures/commit/b8d17f9f1429dcc0577955d6bf5a2768bca06ba7)
+
+The word list's two blank verbs (14 and 15) are now "fly" and "swim", in the
+game's languages, Nornish, and the draft translations; old worlds' lists are
+filled in their own language. The verb computer teaches each, with a picture of
+its own, only while its option is on. Creatures hear, learn, and say them. Told
+to fly, one that can sets off, to the thing named or a perch near by; told to
+swim, they walk to the nearest water and in. Two achievements.
+
+File &gt; Preferences &gt; World &gt; "Creatures can swim", on by default, sits above
+"Creatures can fly". Off, creatures sink and walk along the bottom as in
+Creatures 2, except breeds born to the water.
+
+#### Flight: weather changes it, and slow fliers stay upright
+
+[`9caaccdc`](https://github.com/DotairZee/zeetures/commit/9caaccdcacf401a92d850a164c40ecccdf1f2776)
+
+Weather never grounds a flier, but it makes flying harder or easier, by means
+of flight: storms tire and slow, wind helps or hinders, wet wings are heavy and
+are shaken out before setting off, cold makes flights short, warm air lifts
+wings on the body, fog keeps them low, and lightning looks for whoever is high
+up. They learn from it (saved with them), make for cover as a storm gathers,
+and like to be up after rain. Five achievements.
+
+With no wings, or with wings for arms, they now go upright while slow and level
+once up to speed: the wingless drift along with their legs moving in turn, and
+those with wings for arms lean into big, slow strokes.
+
+#### Borg Norns: only version 8.3, and living ones are brought up to it
+
+[`260e9d62`](https://github.com/DotairZee/zeetures/commit/260e9d6204437f8815b222738df03bb4a304cc78)
+
+Earlier versions no longer install: a notice says which version the package
+holds and links to the latest. One already installed is switched off (no eggs
+of it in the Hatchery, "Disabled" on the Breeds page), with the same notice
+once at start. Installing 8.3 takes the old version's slot, and in each world,
+as it is opened, the living Borgs of the earlier version are drawn with the new
+pictures; those whose old genes lacked the collective's are given them. Nobody
+is lost or renamed.
+
 ### 23 December 2026
+
+#### Breeds page: the Borg Norns' childhood limbs are gray there too
+
+[`ba122152`](https://github.com/DotairZee/zeetures/commit/ba122152e72d245db510a4f91fd464cd841ae2e6)
+
+A grown-up Borg norn's arms, legs, and tail kept from childhood are drawn in machine gray in the breed's picture, as they are in the world.
+
+#### Borg Norns: joints, sizes, and limbs put right
+
+[`d049647f`](https://github.com/DotairZee/zeetures/commit/d049647f7b85a2952b38d197e7f1e906419a426e)
+
+The Borg Norns pack (Uncovered Projects; sprites by Kate Skinner, body data by Timothy Judge) came with two sets of body data that disagree and none for some ages, a few pictures under the wrong names, and no grown-up limbs for the females. Their limbs hung away from their bodies, and the young had heads and thighs far too big, as the fitting of young proportions was misled by the empty space round the pictures.
+
+Each picture is now lined up with the one it was drawn over (the males' with the Emerald norn, the females' with the Pixie norn, both read from the player's own game) and takes its joints from there. The young are the size of their models at every age, the misnamed pictures are left out, and limbs kept from childhood are machine gray on a grown-up. It is worked out as they are drawn, for both releases of the pack and for copies already imported, and nothing of the pack's is shipped (creatures/BorgNorns.h). The Breeds page draws them the same way.
+
+#### Toolbar: buttons light up for what is on
+
+[`d5772d0b`](https://github.com/DotairZee/zeetures/commit/d5772d0b6d6160ce3c8dfb329d5c2c57266f8d9b)
+
+A kit's button is lit while the kit is open (minimized too), and Follow, Halo, and Eye View while they are on, in the blue the hand's buttons already used. Whichever of Play and Pause the world is on is lit as well, and the other is no longer grayed out.
+
+#### Baby's Milk always stands in the soil
+
+[`5fde1baa`](https://github.com/DotairZee/zeetures/commit/5fde1baae8d55534b8f098bb619a6d7064cc84b2)
+
+The milk vendor is meant to stand 3 px into the ground, but only did so where the injector puts it, or when the hand let go of it at floor level. Let go a little above, it fell onto the floor line and stayed there, its feet showing over the soil. It now settles in wherever it comes to rest, and one already standing too high in a saved world goes down when the world is opened.
 
 #### Version 0.94.0
 
