@@ -1818,6 +1818,11 @@ HeadShape headShape(const creaturesImage* img, unsigned int frame) {
 }
 } // namespace
 
+int SkeletalCreature::headSpare() const {
+	const HeadShape s = images[1] ? headShape(images[1].get(), pose[1]) : HeadShape();
+	return s.ok ? s.t : 0;
+}
+
 bool SkeletalCreature::bubbleSpot(float& bx, float& by) {
 	if (!images[1] || pose[1] >= images[1]->numframes())
 		return false;

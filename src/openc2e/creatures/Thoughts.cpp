@@ -19,6 +19,7 @@
 #include "common/io/SpanReader.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/HiveSign.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/pngImage.h"
@@ -373,6 +374,38 @@ static void drawStates(RenderTarget* surface, int adjustx, int adjusty, int wrap
 	}
 }
 
+// The cell over the head of a hive mind's member (HiveSign.h): clear of the
+// selected one's halo, a sleeper's Zs and the stars of one out cold.
+static void drawHiveSigns(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only) {
+	for (Agent* a : world.creaturesNow()) {
+		std::shared_ptr<creaturesImage> picture;
+		unsigned int frame = 0;
+		float up = 0;
+		if (!a || a->isDying() || (only && a != only) || a == skip || !HiveSign::shown(a, picture, frame, up) || Bubble::hiddenRider(a))
+			continue;
+		auto* sc = dynamic_cast<SkeletalCreature*>(a);
+		auto* oc = sc ? dynamic_cast<oldCreature*>(sc->getCreature()) : nullptr;
+		float cx, top, dx, dy;
+		if (!oc || !oc->isAlive() || !sc->headTop(cx, top))
+			continue;
+		if (sc->drawnHeadShift(dx, dy)) // (as drawn: SmoothMovement.cpp)
+			cx += dx, top += dy;
+		top += (float)sc->headSpare() - sc->hopLift() - up;
+		const bool haloed = !only && a == world.selectedcreature.get() && std::any_of(world.agents.begin(), world.agents.end(), [](const auto& h) { return h && h->family == 2 && h->genus == 1 && h->species == 3 && h->visible && !h->isDying(); });
+		if (oc->isUnconscious() || haloed)
+			top -= 14;
+		else if (oc->isAsleep())
+			cx -= 14;
+		const int w = (int)picture->width(frame), h = (int)picture->height(frame);
+		for (int pass = 0; pass < (wrapWidth > 0 ? 3 : 1); pass++) {
+			const float sx = cx - w / 2.0f - adjustx + (pass == 1 ? (float)wrapWidth : pass == 2 ? -(float)wrapWidth : 0.0f);
+			if (sx + w < 0 || sx > surface->getWidth())
+				continue;
+			surface->renderCreaturesImage(*picture, frame, (int)std::lround(sx), (int)std::lround(top - 11 - h / 2.0f - adjusty));
+		}
+	}
+}
+
 // the bubble's frame in syst for a thought of n pictures, on the creature's
 // right (tail bottom left) or its left
 static unsigned int bubbleFrame(int n, bool leftside) {
@@ -382,8 +415,10 @@ static unsigned int bubbleFrame(int n, bool leftside) {
 }
 
 static void drawAll(RenderTarget* surface, int adjustx, int adjusty, int wrapWidth, Agent* skip, Agent* only, bool photo) {
-	if (engine.version == 2)
+	if (engine.version == 2) {
+		drawHiveSigns(surface, adjustx, adjusty, wrapWidth, skip, only);
 		drawStates(surface, adjustx, adjusty, wrapWidth, skip, only, photo);
+	}
 	// developer aid: OPENC2E_TEST_THOUGHT="hungry,east" (symbol names) makes
 	// the creature nearest the view's middle think that, again whenever its
 	// last has gone, for snapshots of the bubble

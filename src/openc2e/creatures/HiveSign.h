@@ -1,0 +1,51 @@
+#pragma once
+
+// The sign over a hive mind's members (Plague Bunni: "something should give a
+// small visual indication ... so you can see it spread amongst your
+// population"; owner, 2026-12-24: of twelve drawn, one big honeycomb cell over
+// the head). Our own drawing, made here pixel by pixel.
+//
+// Each hive has a color of its own, kept with the world. The cell grows in
+// as a creature joins, and brightens as a lesson is shared: first the one who
+// learned it, then each who hears it, the nearer sooner.
+//
+// Only for hives a kiss can spread (the Cryolab's Hive mind): the collective
+// (Collective.h) and the Hive-Mind Ettins (HiveQueen.h) have looks of their
+// own. Thoughts.cpp draws it, with the sleeping's Zs.
+
+#include <memory>
+#include <ostream>
+#include <sstream>
+#include <string>
+
+class Agent;
+class creaturesImage;
+
+namespace HiveSign {
+
+bool on(); // Preferences: "Signs over hive minds" (on by default)
+void setOn(bool on);
+
+void tick(); // each world tick: who is in which hive
+void reset(); // at each world load
+// one member's lesson reached another: both signs brighten
+void lesson(Agent* from, Agent* to);
+
+// the sign to draw over this creature now: its picture and frame (both
+// square, its middle in their middle), and how far to nudge it up; false for none
+bool shown(Agent* creature, std::shared_ptr<creaturesImage>& picture, unsigned int& frame, float& up);
+
+// ---- the parts below need no world (the unit tests) ----
+constexpr int COLORS = 6, BRIGHTS = 5, SIZES = 3;
+// how it looks `age` ticks after joining: 0-2 the small cells, 3 whole
+int growth(float age);
+// how bright (0-1) `since` ticks after a lesson reached it (negative: not yet)
+float glow(float since);
+int colorOf(const std::string& hive); // 0 to COLORS - 1, the next free one for a new hive
+
+void save(std::ostream& out);
+bool readLine(const std::string& key, std::istringstream& line);
+
+} // namespace HiveSign
+
+/* vim: set noet: */

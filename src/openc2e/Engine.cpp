@@ -51,6 +51,7 @@
 #include "creatures/Experiments.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nursing.h"
@@ -2386,6 +2387,10 @@ static void runDirector() {
 					auto ka = named(arg), kb = named(b);
 					fmt::print("* Director experiment kiss {} {}: {}\n", arg, b, ka && kb ? (Hive::kissed(ka.get(), kb.get()) ? "one joined" : "no one joined") : "no such creature");
 				}
+			} else if (what == "lesson") { // "lesson A B": the light of a lesson passing from A to B, alone (HiveSign.h)
+				std::string b;
+				if (l >> arg >> b)
+					HiveSign::lesson(named(arg).get(), named(b).get());
 			} else if (what == "collective") { // "collective blow|beam|cut|free WHO [BY]" (Collective.h)
 				std::string b, how;
 				l >> how >> arg >> b;

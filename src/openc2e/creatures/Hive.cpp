@@ -22,6 +22,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/Experiments.h"
+#include "creatures/HiveSign.h"
 #include "creatures/Pheromones.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
@@ -166,12 +167,14 @@ void reset() {
 	s_shared = s_letGo = s_joined = s_known = 0;
 	s_members.clear();
 	s_membersKnown = false;
+	HiveSign::reset();
 }
 
 void tick() {
 	if (engine.version != 2)
 		return;
 	report();
+	HiveSign::tick();
 	// (members gone: their buckets too, now and then)
 	if (world.tickcount % 6000 == 0)
 		for (auto it = s_buckets.begin(); it != s_buckets.end();)
@@ -244,6 +247,7 @@ void lessons(Agent* creature, oldCreature* c, const std::vector<MindLesson>& ls)
 				fmt::print("* HIVE t{} {} -> {} ({}, share {:.2f}): action {} on category {}\n", world.tickcount, mon, monikerOf(o), h.name, k, l.decision, l.category);
 			o->getMind()->hiveLearn(l, k);
 			s_shared++;
+			HiveSign::lesson(creature, a.get()); // (seen: their signs brighten)
 		}
 	}
 }

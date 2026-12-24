@@ -186,6 +186,9 @@ const std::vector<Def>& table() {
 		{"a_queen_rises", KITS, "A Queen Rises", "A female of the Hive-Mind Ettins comes of age.", "Some ettins answer to a queen.", true, NO, 1, 2},
 		{"long_live_the_queen", KITS, "Long Live the Queen", "A hive's drones are there when their queen's need is met.", "What she needs, they need.", true, NO, 1, 3},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
+		// (HiveSign.cpp)
+		{"hive_of_activity", KITS, "Hive of Activity", "Ten creatures share one hive mind.", "", false, NO, 1, 4},
+		{"rival_hives", KITS, "Rival Hives", "Two hive minds live in the world at once.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},
 		{"the_gadgeteer", GRENDELS, "The Gadgeteer", "An ettin hatches.", "", false, NO, 1, 2},

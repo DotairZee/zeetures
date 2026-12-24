@@ -455,6 +455,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Flight.cpp
 	src/openc2e/creatures/Flying.cpp
 	src/openc2e/creatures/Hopping.cpp
+	src/openc2e/creatures/HiveSign.cpp
 	src/openc2e/creatures/Hops.cpp
 	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
@@ -572,6 +573,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/PictureColorsTest.cpp
 	src/openc2e/tests/FlightTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
+	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
 	src/openc2e/tests/HiveQueenTest.cpp
 	src/openc2e/tests/NewVerbsTest.cpp

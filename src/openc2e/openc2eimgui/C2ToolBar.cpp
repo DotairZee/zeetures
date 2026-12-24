@@ -24,6 +24,7 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
@@ -3043,6 +3044,14 @@ static void DrawPreferences() {
 				}
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
+			}
+			// (HiveSign.h; owner, 2026-12-24: on by default)
+			{
+				bool signs = HiveSign::on();
+				if (ImGui::Checkbox("Signs over hive minds", &signs))
+					HiveSign::setOn(signs);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();

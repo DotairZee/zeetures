@@ -34,6 +34,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
 #include "creatures/Hopping.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/Heredity.h"
@@ -967,6 +968,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
 	Hopping::save(out); // (and who hops: Hopping.h)
+	HiveSign::save(out); // (each hive's color)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
@@ -1879,6 +1881,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Heredity::readLine(key, l);
 		} else if (key.rfind("flight-", 0) == 0) {
 			Flight::readLine(key, l);
+		} else if (key == "hive-color") {
+			HiveSign::readLine(key, l);
 		} else if (key.rfind("hop-", 0) == 0) {
 			Hopping::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {
