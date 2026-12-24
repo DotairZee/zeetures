@@ -8,6 +8,7 @@
 #include "C2EyeView.h"
 #include "creatures/Achievements.h"
 #include "ImGuiUtils.h"
+#include "KeptWidth.h"
 #include "common/devenv.h"
 #include "Agent.h"
 #include "C2KitsInternal.h"
@@ -465,26 +466,40 @@ static void DetailsPage() {
 		}
 		rows.push_back(std::move(r));
 	}
-	// The text columns keep the widest they have been while the kit is open:
-	// fitting each frame's text made the whole kit jump wider and narrower
-	// whenever a creature's "Doing" or "Where" changed (owner, 2026-11-29,
-	// a player's recording on Windows). Opened again, it fits afresh.
-	static float s_nameW = 0, s_width[NCOLS] = {};
+	// The text columns keep the widest they have been lately: fitting each
+	// frame's text made the whole kit jump wider and narrower whenever a
+	// creature's "Doing" or "Where" changed (owner, 2026-11-29, a player's
+	// recording on Windows). Kept for as long as the kit was open, the width
+	// only ever grew, by whoever once had the most ailments (Bunni's report,
+	// 2026-12-23); so a column whose widest text has been gone for
+	// WIDTH_HELD seconds comes back to the widest it has had in that time.
+	// (developer aid: OPENC2E_OBS_WIDTH prints a column's changes of width)
+	const double WIDTH_HELD = 20.0;
+	static KeptWidth s_nameW, s_width[NCOLS];
 	static int s_lastFrame = -10;
-	if (ImGui::GetFrameCount() > s_lastFrame + 1) {
-		s_nameW = 0;
-		std::fill(std::begin(s_width), std::end(s_width), 0.0f);
+	if (ImGui::GetFrameCount() > s_lastFrame + 1) { // (opened again: it fits afresh)
+		s_nameW = KeptWidth();
+		std::fill(std::begin(s_width), std::end(s_width), KeptWidth());
 	}
 	s_lastFrame = ImGui::GetFrameCount();
 	const float arrow = ImGui::GetFontSize() + ImGui::GetStyle().ItemInnerSpacing.x; // (room for the sort arrow)
-	s_nameW = std::max(s_nameW, ImGui::CalcTextSize("Name").x + arrow);
+	const double now = ImGui::GetTime();
+	float nameNow = ImGui::CalcTextSize("Name").x + arrow, widthNow[NCOLS] = {};
 	for (int i : cols)
-		s_width[i] = std::max(s_width[i], COLS[i].kind == BAR ? 56.0f : ImGui::CalcTextSize(COLS[i].head).x + arrow);
+		widthNow[i] = COLS[i].kind == BAR ? 56.0f : ImGui::CalcTextSize(COLS[i].head).x + arrow;
 	for (auto& r : rows) {
-		s_nameW = std::max(s_nameW, ImGui::CalcTextSize(r.name.c_str()).x);
+		nameNow = std::max(nameNow, ImGui::CalcTextSize(r.name.c_str()).x);
 		for (int i : cols)
 			if (COLS[i].kind != BAR)
-				s_width[i] = std::max(s_width[i], ImGui::CalcTextSize(r.text[i].c_str()).x);
+				widthNow[i] = std::max(widthNow[i], ImGui::CalcTextSize(r.text[i].c_str()).x);
+	}
+	s_nameW.fit(nameNow, now, WIDTH_HELD);
+	for (int i : cols) {
+		static const bool watch = devenv("OPENC2E_OBS_WIDTH") != nullptr;
+		const float was = s_width[i].width;
+		s_width[i].fit(widthNow[i], now, WIDTH_HELD);
+		if (watch && s_width[i].width != was)
+			fmt::print("* OBSERVATION width {} {:.0f} -> {:.0f}\n", COLS[i].key, was, s_width[i].width);
 	}
 	if (!ImGui::BeginTable("creatures", 2 + (int)cols.size(), flags)) {
 		ImGui::EndChild();
@@ -494,9 +509,9 @@ static void DetailsPage() {
 	// (developer aid: OPENC2E_OBS_SORT=key sorts by that column first, highest first)
 	static const char* devSort = devenv("OPENC2E_OBS_SORT");
 	ImGui::TableSetupColumn("", ImGuiTableColumnFlags_NoSort, 0, 1000);
-	ImGui::TableSetupColumn("Name", (devSort ? 0 : ImGuiTableColumnFlags_DefaultSort) | ImGuiTableColumnFlags_WidthFixed, s_nameW, 1001);
+	ImGui::TableSetupColumn("Name", (devSort ? 0 : ImGuiTableColumnFlags_DefaultSort) | ImGuiTableColumnFlags_WidthFixed, s_nameW.width, 1001);
 	for (int i : cols)
-		ImGui::TableSetupColumn(COLS[i].head, ImGuiTableColumnFlags_WidthFixed | (devSort && std::string(devSort) == COLS[i].key ? ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_PreferSortDescending : 0), s_width[i], (ImGuiID)i);
+		ImGui::TableSetupColumn(COLS[i].head, ImGuiTableColumnFlags_WidthFixed | (devSort && std::string(devSort) == COLS[i].key ? ImGuiTableColumnFlags_DefaultSort | ImGuiTableColumnFlags_PreferSortDescending : 0), s_width[i].width, (ImGuiID)i);
 	ImGui::TableSetupScrollFreeze(0, 1);
 	// the headings, each with its hover; a right-click opens the picker
 	ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
