@@ -18,8 +18,11 @@
  */
 
 #include "Profile.h"
+#include "common/demangle.h"
 #include "common/devenv.h"
+#include <exception>
 #include <set>
+#include <typeinfo>
 #include "Agent.h"
 #include "SoundReport.h"
 #include "creatures/Achievements.h"
@@ -2058,6 +2061,10 @@ void Agent::vmTick() {
 				stopScript(); // we still want current script to die
 		} catch (Exception& e) {
 			unhandledException(e.prettyPrint(), true);
+		} catch (std::exception& e) {
+			// (anything else, such as running out of memory: this script ends,
+			// and the game goes on)
+			unhandledException(fmt::format("{}: {}", demangle(typeid(e).name()), e.what()), true);
 		}
 		// If the VM stopped, it's done.
 		if (vm && vm->stopped()) {

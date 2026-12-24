@@ -186,6 +186,7 @@ add_executable(test_common
 	src/common/EncodingTest.cpp
 	src/common/EndsWithTest.cpp
 	src/common/NumericCastTest.cpp
+	src/common/RandomTest.cpp
 	src/common/WildcardMatchTest.cpp
 )
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU")
@@ -551,6 +552,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/JaguarPrintTest.cpp
 	src/openc2e/tests/MonochromeTest.cpp
 	src/openc2e/tests/PigmentTest.cpp
+	src/openc2e/tests/BrainSizeTest.cpp
 	src/openc2e/tests/CollectiveTest.cpp
 	src/openc2e/tests/BorgNornsTest.cpp
 	src/openc2e/tests/StarfreckleTest.cpp

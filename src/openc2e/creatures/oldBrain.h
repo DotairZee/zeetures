@@ -33,6 +33,9 @@ struct oldSVRule {
 	void init(uint8_t version, uint8_t* src);
 };
 
+// how many dendrites of a kind one neuron gets, from its gene
+unsigned int dendriteCount(const struct oldDendriteInfo& info);
+
 struct oldDendrite {
 	struct oldNeuron* src;
 	unsigned char strength, stw, ltw, suscept;
