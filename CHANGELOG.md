@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1406 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1413 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 23 December 2026
+- [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
 - [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
 - [0.92.0](#version-0920): 5 commits, 19 December 2026 to 22 December 2026
@@ -219,6 +220,54 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 23 December 2026
+
+#### Version 0.94.0
+
+[`acb8ba86`](https://github.com/DotairZee/zeetures/commit/acb8ba866a01e521804500bf21d5fa11d543a376)
+
+Inherited colors, Lop Ear and El Dorado Norns, and fixes for Kai babies, ettins, the waterwheel, and the Observation Kit.
+
+## Version 0.94.0
+
+Babies inherit their parents' colour genes: until now every baby born in a world was given colours at random. Lop Ear Norns (Alex of Norns of the Round Table, after Wafuru's image) and El Dorado Norns (Quetzal) join the breeds fetched for you, and norn breeds are kept in norn slots. Kai babies go to milk when hungry, and their mothers stay near. Ettins are no longer distorted by a norn breed filed with them, things no longer get stuck at the top of the waterwheel, and the Observation Kit no longer grows ever wider (all found by Bunni). The bog lifts out creatures who fall in again.
+
+### 23 December 2026
+
+#### Observation Kit: columns come back down in width
+
+[`e8402728`](https://github.com/DotairZee/zeetures/commit/e84027288d801532847077c903d835ec0107f521)
+
+A column kept the widest text it had ever shown, so the kit only grew wider as ailments came and went (Bunni's report). It now returns to the widest text of the last 20 to 40 seconds, still without jumping about.
+
+#### Waterwheel: things no longer get stuck behind the boulders at its top
+
+[`38978c78`](https://github.com/DotairZee/zeetures/commit/38978c7806906e36a36805bf44848c4a4c88465a)
+
+The stream set objects down behind the boulders and railing, where the hand cannot reach them (Bunni's report). They now slide along the ledge into the open, including any already stuck there. Also: the memorial stone's window shared a number with the bog's rescuer and removed it, so creatures that fell in the bog were not lifted out; each now has its own.
+
+#### Breeds: Lop Ear and El Dorado Norns, and norns kept in norn slots
+
+[`31fc8f20`](https://github.com/DotairZee/zeetures/commit/31fc8f208559edb199b7f1f7e06ad22785d6cab2)
+
+Two more community breeds are fetched from the Eem Foo archive on the player's machine: Lop Ear Norns (by Alex of Norns of the Round Table, after Wafuru's image) and El Dorado Norns (by Quetzal). A norn breed found in the ettin or grendel slots is moved to a norn slot when Zeetures starts. The Breeder's Kit says that Kai babies live on milk.
+
+#### Kai Norns: hungry babies seek milk, and mothers stay near
+
+[`0da62fe4`](https://github.com/DotairZee/zeetures/commit/0da62fe4a465322107d2bcc183914999e5963aa2)
+
+A Kai baby cannot digest solid food, but ate it, and the undigested starch hid their hunger until they were a child, so they seldom sought milk (Bunni's report). They now go for milk only, follow their mother by scent when they cannot see her, and eat solid food only when no milk is to be had. A mother keeps close to her baby while her Oxytocin lasts, closer the hungrier the baby is. The Baby's Milk vendor gives a hungry Kai baby beside it a bottle by itself.
+
+#### Heredity: babies inherit their parents' color genes
+
+[`7c93c73a`](https://github.com/DotairZee/zeetures/commit/7c93c73a034cb67ff5381c7a432e492e329be443)
+
+What a baby inherited was kept under its genome's name, and looked for under the new name it is given as it hatches. So every baby bred in a world got color genes at random, as if it had no parents: two piebald parents' baby could carry xanthic and not piebald (Bunni's report). The same went for flight genes, the Cryolab's traits, and a Kai mother's Oxytocin. All are now handed to the baby's own name. Creatures already hatched keep the genes they have.
+
+#### Ettins: a norn breed filed with the ettins no longer distorts them
+
+[`4b009c35`](https://github.com/DotairZee/zeetures/commit/4b009c35d0cecfbbe46808e7cb7ba5690f761a2d)
+
+A breed's young pictures are enlarged by comparing them with a breed that has several ages. For ettins, any breed in their set could be that measure, so a norn breed whose authors filed it there (El Dorado Norns) made the game's own ettins grow big blurred bodies and mismatched parts. Ettins are now always measured by the grendels' growth (Bunni's report).
 
 #### Version 0.93.1
 
