@@ -409,15 +409,19 @@ static void hatchedTint(Agent* baby, const std::string& moniker) {
 	Achievements::note("new_shade", moniker);
 }
 
-void hatched(std::shared_ptr<Agent> baby, const std::string& moniker) {
+void hatched(std::shared_ptr<Agent> baby, const std::string& genome, const std::string& name) {
+	const std::string moniker = name.empty() ? genome : name;
 	if (moniker.empty())
 		return;
-	auto it = s_unborn.find(moniker);
+	auto it = s_unborn.find(genome);
 	if (it != s_unborn.end()) {
 		s_genes[moniker] = it->second;
 		s_unborn.erase(it);
+		// (drawn already, before it had a name to find its genes by)
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(baby.get()))
+			sk->skeletonInit();
 	}
-	if (auto t = s_unbornTraits.find(moniker); t != s_unbornTraits.end()) {
+	if (auto t = s_unbornTraits.find(genome); t != s_unbornTraits.end()) {
 		s_traits[moniker] = t->second;
 		s_unbornTraits.erase(t);
 	}

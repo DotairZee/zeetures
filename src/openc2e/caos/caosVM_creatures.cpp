@@ -1422,7 +1422,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)
-		Nursing::hatched(AgentRef(a).lock(), realmoniker);
+		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)); // (its own name, not its genome's)
 
 	vm->setTarg(a);
 }

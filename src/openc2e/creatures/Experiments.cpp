@@ -1598,11 +1598,12 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 }
 
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
-	Heredity::hatched(baby, genome);
-	Flight::hatched(genome);
+	// (its own name in the world, not its genome's: Heredity.h)
+	std::string mon = baby ? monikerOf(baby.get()) : std::string(), names, unseen;
+	Heredity::hatched(baby, genome, mon);
+	Flight::hatched(genome, mon.empty() ? genome : mon);
 	if (!baby)
 		return;
-	std::string mon = monikerOf(baby.get()), names, unseen;
 	std::vector<std::string> shownKeys;
 	for (auto& t : Heredity::traitsOf(mon)) {
 		std::string what;

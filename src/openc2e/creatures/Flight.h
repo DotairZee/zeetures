@@ -101,7 +101,7 @@ void give(const std::string& moniker, Style style, Source source);
 // (the same creature again). Then, by the name its genome is stored under:
 Gene conceive(genomeFile& child, const std::string& mum, const std::string& dad, bool remade);
 void conceived(const std::string& child, const Gene& gene);
-void hatched(const std::string& moniker);
+void hatched(const std::string& genome, const std::string& moniker); // (its genome's name, and its own)
 void risen(const std::string& moniker, const std::string& was);
 
 Look lookOf(genomeFile& genome);

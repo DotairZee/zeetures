@@ -3,7 +3,9 @@
 // rolled as a founder's. (0.87.0 rolled every gene left out, so a creature
 // with no copies got a founder's copies at each load.) T003's founder roll
 // has an albino copy and a print depth copy.
+#include "World.h"
 #include "creatures/Heredity.h"
+#include "historyManager.h"
 
 #include <gtest/gtest.h>
 #include <sstream>
@@ -34,6 +36,32 @@ TEST(HeredityLoad, NoCopiesStayNone) {
 	EXPECT_EQ(Heredity::copies("T003", "printdepth"), 0);
 	EXPECT_EQ(Heredity::copies("T003", "speckled"), 1);
 	Heredity::reset();
+}
+
+// A C2 baby is given a moniker of its own as it hatches; what it inherited is
+// on record under its genome's name (Bunni's report, 2026-12-23)
+TEST(Heredity, ABabyKeepsWhatItInheritedUnderItsNewMoniker) {
+	// (parents the world has no record of would count as unknown)
+	auto was = std::move(world.history);
+	world.history = std::make_unique<historyManager>();
+	Heredity::reset();
+	for (const char* parent : {"MUMP", "DADP"}) {
+		world.history->addRecord(parent, 1, 1);
+		for (auto& l : Heredity::loci())
+			Heredity::setPair(parent, l.key, Heredity::Pair{0, 0});
+		Heredity::setPair(parent, "piebald", Heredity::Pair{1, 1});
+	}
+	int piebald = 0, axanthic = 0;
+	for (int i = 0; i < 100; i++) {
+		const std::string genome = "zk" + std::to_string(i), own = "7K" + std::to_string(i);
+		Heredity::conceived(genome, "MUMP", "DADP", false);
+		Heredity::hatched(nullptr, genome, own);
+		piebald += Heredity::copies(own, "piebald") == 2;
+		axanthic += Heredity::copies(own, "axanthic") > 0;
+	}
+	EXPECT_EQ(piebald, 100);
+	EXPECT_LE(axanthic, 3); // (only by a rare mutation)
+	world.history = std::move(was);
 }
 
 TEST(HeredityLoad, OldSaveRollsOnlyNewGenes) {

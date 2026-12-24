@@ -272,8 +272,8 @@ void conceived(const std::string& child, const Gene& gene) {
 		s_unborn[child] = gene;
 }
 
-void hatched(const std::string& moniker) {
-	auto it = s_unborn.find(moniker);
+void hatched(const std::string& genome, const std::string& moniker) {
+	auto it = s_unborn.find(genome);
 	if (it == s_unborn.end())
 		return;
 	const Gene g = it->second;

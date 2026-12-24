@@ -748,9 +748,14 @@ bool inseminate(CreatureAgent* mumAgent, const InseminationDonor& donor, std::st
 	Temperament donorT = donor.temperament ? *donor.temperament : Temperaments::roll();
 	Temperament childTemperament = Temperaments::child(mum->inheritableTemperament(), donorT);
 	Temperaments::store(name, childTemperament);
+	// (a living donor's own; they are stored by a genome's name, never a
+	// creature's moniker, so a departed one's are drawn at random)
 	MindGenes donorM;
-	if (donor.moniker.empty() || !MindGeneSet::load(donor.moniker, donorM))
-		donorM = MindGeneSet::roll();
+	oldCreature* living = nullptr;
+	if (!donor.moniker.empty() && world.history->hasMoniker(donor.moniker))
+		if (auto* da = dynamic_cast<CreatureAgent*>(world.history->getMoniker(donor.moniker).owner.lock().get()))
+			living = dynamic_cast<oldCreature*>(da->getCreature());
+	donorM = living ? living->mindGenes : MindGeneSet::roll();
 	MindGeneSet::store(name, MindGeneSet::child(mum->mindGenes, donorM));
 	mumBody->babymoniker = genomeNameToInt(name);
 	mum->setPregnant(255);

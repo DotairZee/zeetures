@@ -84,8 +84,13 @@ std::vector<std::string> carriedNames(const std::string& moniker, const char* gr
 // creature twice for a lone egg; the Metamorph Device's remade creature
 // keeps its own)
 void conceived(const std::string& child, const std::string& mum, const std::string& dad, bool remade);
-// it hatched: what it was given is now its own (achievements noted)
-void hatched(std::shared_ptr<Agent> baby, const std::string& moniker);
+// it hatched: what it was given under its genome's name (`genome`) is now
+// its own, under the moniker it was given as it hatched (`moniker`; empty:
+// the genome's name). A C2 creature never keeps its genome's name: until
+// 2026-12-23 these genes were left under it, where nothing looks, so every
+// baby bred in a world was rolled as a founder instead (Bunni's report: two
+// piebald carriers' baby carrying xanthic). (achievements noted)
+void hatched(std::shared_ptr<Agent> baby, const std::string& genome, const std::string& moniker = "");
 // a creature raised from the dead under a new moniker keeps its genes
 void risen(const std::string& moniker, const std::string& was);
 
