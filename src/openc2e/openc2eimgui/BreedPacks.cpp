@@ -5,7 +5,8 @@
 // C1-in-C2 Grendel (RudeDog) and Kai (Wafuru, genome Lis Morris), Scorpio
 // (Wafuru, genome Mannkind), Goat Norns (Angela Allan) and Midsummer Norns
 // (Martina Hilsenbeck and Amanora, genome Katira); since 2026-12-16 MerNorns
-// (Wafuru, genome Lis Morris). Only the breed is installed, never a pack's
+// (Wafuru, genome Lis Morris); since 2026-12-23 Lop Ear Norns (Alex, after
+// Wafuru's image) and El Dorado Norns (Quetzal). Only the breed is installed, never a pack's
 // objects (COBs). Zeetures does not carry or host
 // them: on the player's machine, the first time a C2 world runs without
 // them, it fetches each from the community archive that already hosts it
@@ -102,6 +103,12 @@ const Pack kPacks[] = {
 	// sample creature Aqua's, and its emergency.COB is left out)
 	{"MerNorns", "Wafuru (pictures); genome by Lis Morris", "https://eem.foo/archive/downloads/c659-mer-norns",
 		"https://eem.foo/archive/downloads/c659?download=true", "c659-mernorns.zip", "aqua.gen", "PK", "Mer", false, false, "me"},
+	// (owner, 2026-12-23: these two as well. El Dorado's pictures are filed
+	// in the ettin set, slot p, and moved into the norns')
+	{"Lop Ear Norns", "Alex (Norns of the Round Table), after Wafuru's image", "https://eem.foo/archive/downloads/a6a3-c2-lop-ear-norns",
+		"https://eem.foo/archive/downloads/a6a3?download=true", "a6a3-C2LopEarNorns.zip", "lope.gen", "PK", "Lop Ear", false, false, "lo"},
+	{"El Dorado Norns", "Quetzal", "https://eem.foo/archive/downloads/0122-el-dorado-norns",
+		"https://eem.foo/archive/downloads/0122?download=true", "0122-dorado.zip", "eldo.gen", "PK", "El Dorado", false, false, "el"},
 };
 constexpr int kCount = sizeof(kPacks) / sizeof(kPacks[0]);
 
@@ -257,6 +264,13 @@ void say(const std::string& s) {
 void BreedPacksTick() {
 	if (engine.version != 2 || world.tickcount < 20)
 		return;
+	// (once a run, whether or not the packs are wanted)
+	static bool lookedForNorns = false;
+	if (!lookedForNorns) {
+		lookedForNorns = true;
+		if (int n = MoveNornBreedsHome())
+			say(fmt::format("Moved {} norn breed{} into the norn slots.", n, n == 1 ? "" : "s"));
+	}
 	static bool on = enabled();
 	if (!on)
 		return;

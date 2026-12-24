@@ -90,6 +90,12 @@ int GenomeGenus(const std::vector<uint8_t>& genome);
 // the norn set, else that letter followed by a, b ... ("ka").
 int DefaultNornSlotFor(const BreedInfo& b);
 bool MoveBreedToNornSet(const BreedInfo& b, int slot, std::string& err);
+// every imported norn breed still filed in another kind's set, moved to the
+// norns' (owner, 2026-12-23: "if any norn breeds are being put in non-norn
+// slots, please make sure they go into norn slots!"). Imports have gone there
+// since 2026-11-11; this is for breeds installed before. The old files stay
+// for creatures hatched from them. Returns how many moved.
+int MoveNornBreedsHome();
 // an imported breed to another free slot, in its own set or another (its
 // picture and body-data files copied under the new names, the pack's
 // genomes and eggs changed to match, the registry updated; the old files

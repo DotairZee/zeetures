@@ -70,6 +70,8 @@ const char* PackCredit(const std::string& source) {
 		{"Kai", "Wafuru (pictures, and the milk bottle); genome by Lis Morris"},
 		{"Scorpio", "Wafuru (pictures and body data); genome by Mannkind"},
 		{"mernorns", "Wafuru (pictures); genome by Lis Morris"},
+		{"LopEar", "Alex (Norns of the Round Table), after Wafuru's image and with Wafuru's permission"},
+		{"dorado", "Quetzal"},
 		{"Boney", "Creature Labs, an official Creatures 2 release; updated by Lis Morris"},
 		{"C1inC2Grendel", "RudeDog (pictures and body data, the female's mended here); genome by Zeetures, from the game's own grendel"},
 	};
@@ -1176,7 +1178,16 @@ static void planImport(const std::vector<std::string>& picked) {
 	}
 	// a norn breed (by its first genome) filed in another picture set goes
 	// to the norn set (owner, 2026-11-11); a clash there asks for a letter
-	if (!plan->genomes.empty() && GenomeGenus(plan->files[plan->genomes[0]].data) == 0)
+	// (a pack with no genome file: the first genome in its eggs; 2026-12-23)
+	int genus = plan->genomes.empty() ? -1 : GenomeGenus(plan->files[plan->genomes[0]].data);
+	if (plan->genomes.empty())
+		for (size_t i : plan->eggs)
+			C2EggWithGenomes(plan->files[i].data, [&](const std::vector<uint8_t>& g) {
+				if (genus < 0)
+					genus = GenomeGenus(g);
+				return g;
+			});
+	if (genus == 0)
 		for (auto& g : plan->groups)
 			if (g.species != 0) {
 				g.fromSpecies = g.species;
@@ -1898,23 +1909,6 @@ void BreedsPage() {
 		sel_slot = breeds[0].slot;
 	}
 
-	// developer aid: OPENC2E_MOVE_NORN_BREEDS=1 moves every imported norn
-	// breed filed in another set into the norn set, at its default letter
-	static bool movedNorns = false;
-	if (!movedNorns && devenv("OPENC2E_MOVE_NORN_BREEDS")) {
-		movedNorns = true;
-		std::vector<BreedInfo> todo;
-		for (auto& b : KnownBreeds())
-			if (b.imported && b.kind == 0 && b.species != 0)
-				todo.push_back(b);
-		for (auto& b : todo) {
-			std::string err;
-			int slot = DefaultNornSlotFor(b);
-			bool ok = MoveBreedToNornSet(b, slot, err);
-			fmt::print("* MOVE NORN BREED {} ({} {}) -> norn {}: {}\n", b.name, BreedSpeciesName(b.species), breedSlotName(b.slot), breedSlotName(slot), ok ? "done" : err);
-		}
-	}
-
 	// developer aid: OPENC2E_MOVE_BREED="species,slot,toSpecies,toSlot" (slot
 	// letters, e.g. "0,ak,0,ka") moves one imported breed once
 	static bool movedOne = false;
@@ -2061,6 +2055,8 @@ void BreedsPage() {
 		// amphibians dry out on land (Drying.h; Caitlin's idea, 2026-12-15)
 		if (b->imported && to_ascii_lowercase(b->source).find("frog") != std::string::npos)
 			KitNote("Amphibious: they breathe water, and dry out on land. Every three days they must get back to the water (a pond, the sea, a flood or the rain), or they faint and then die. A drink from a fountain and rain puddles help a little.");
+		if (b->imported && to_ascii_lowercase(b->name).rfind("kai", 0) == 0)
+			KitNote("Their babies live on milk: they cannot digest solid food until they are children. Their mother nurses them. For one hatched without a mother, put a Baby's Milk vendor nearby (Agent Injector).");
 		if (b->kind >= 0 && b->kind != b->species)
 			KitNote("Its pictures are filed in the %s set (slot %s): the pack's authors put them there.", BreedSpeciesName(b->species),
 				breedSlotName(b->slot).c_str());

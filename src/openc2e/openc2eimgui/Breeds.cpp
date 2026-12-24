@@ -421,6 +421,22 @@ bool MoveBreedToNornSet(const BreedInfo& orig, int slot, std::string& err) {
 	return MoveBreedTo(orig, 0, slot, err);
 }
 
+int MoveNornBreedsHome() {
+	std::vector<BreedInfo> todo;
+	for (auto& b : KnownBreeds())
+		if (b.imported && b.kind == 0 && b.species != 0)
+			todo.push_back(b);
+	int moved = 0;
+	for (auto& b : todo) {
+		std::string err;
+		const int slot = DefaultNornSlotFor(b);
+		const bool ok = slot >= 0 && MoveBreedToNornSet(b, slot, err);
+		moved += ok;
+		fmt::print("* BREEDS: {} ({} {}) moved to norn slot {}: {}\n", b.name, BreedSpeciesName(b.species), breedSlotName(b.slot), slot >= 0 ? breedSlotName(slot) : "-", ok ? "done" : err);
+	}
+	return moved;
+}
+
 bool MoveBreedTo(const BreedInfo& orig, int toSpecies, int slot, std::string& err) {
 	namespace fs = std::filesystem;
 	BreedInfo b = orig;
