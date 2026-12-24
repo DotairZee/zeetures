@@ -5,6 +5,7 @@
 #include "BodyDataMatch.h"
 
 #include "BreedSlots.h"
+#include "DrawnOver.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "common/creaturesImage.h"
@@ -122,6 +123,109 @@ void scaleJoints(attFile& att, const Sizes& from, const Sizes& to) {
 		}
 }
 
+// The joints of the game's picture a part was drawn over, moved onto the
+// part by lining up what the two show; how far the part's own are from
+// them on average, in pixels and as a share of its size
+struct Carried {
+	attFile att;
+	float alike = 0, off = -1, share = 0;
+	bool copied = false; // its own are the game's joints for some other picture
+	// its own with the strays put right: single joints far from where they
+	// belong in a view drawn as the source's is, when the rest are not (from
+	// the front, one of the Mice Norns' legs hung clear of the body)
+	attFile mended;
+	std::string strays;
+};
+
+bool jointsOfAnother(char part, const attFile& own) {
+	for (int species : {0, 1, 2})
+		for (int slot = 0; slot < (species ? 1 : 12); slot++)
+			for (bool fem : {false, true})
+				for (int st = 0; st <= 6; st++) {
+					attFile other;
+					if (readJoints(stemOf(part, species, fem, st, slot), other) && sameJoints(part, own, other))
+						return true;
+				}
+	return false;
+}
+
+const Carried& carriedFor(char part, int species, bool female, int stage, int slot) {
+	static std::map<std::tuple<char, int, bool, int, int>, Carried> made;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		made.clear();
+	const auto key = std::make_tuple(part, species, female, stage, slot);
+	if (auto it = made.find(key); it != made.end())
+		return it->second;
+	Carried best;
+	const std::string stem = stemOf(part, species, female, stage, slot);
+	const auto& like = DrawnOver::matches(part, species, female, stage, slot);
+	const DrawnOver::Outline* mine = like.empty() ? nullptr : DrawnOver::outlineOf(stem);
+	attFile own;
+	if (mine && readJoints(stem, own)) {
+		for (auto& m : like) {
+			if (m.alike < like[0].alike - 0.012f)
+				break;
+			const DrawnOver::Outline* theirs = DrawnOver::outlineOf(m.stem);
+			attFile att;
+			if (!theirs || !readJoints(m.stem, att))
+				continue;
+			float sum = 0;
+			int n = 0;
+			struct Joint {
+				int view;
+				unsigned int at;
+				float off;
+				bool sure;
+			};
+			std::vector<Joint> joints;
+			for (int f = 0; f < VIEWS; f++) {
+				auto &a = theirs->views[f], &b = mine->views[f];
+				if (a.w <= 0 || b.w <= 0)
+					continue;
+				// (a limb with both ends in one place was folded away on purpose:
+				// from the front and back, the Eryx Grendels' shins, so that
+				// they lie flat)
+				const auto& ends = own.attachments[f];
+				const bool folded = part != 'b' && pointsUsed(part) == 2 && own.noattachments[f] >= 4 && std::hypot((float)(int)ends[0] - (float)(int)ends[2], (float)(int)ends[1] - (float)(int)ends[3]) <= 2;
+				const bool sure = !folded && DrawnOver::viewAlike(a, b) + std::min(0.12f, 1.5f / (float)std::min(b.w, b.h)) >= 0.96f;
+				for (unsigned int j = 0; j + 1 < att.noattachments[f]; j += 2) {
+					auto &x = att.attachments[f][j], &y = att.attachments[f][j + 1];
+					const float px = ((float)(int)x - a.x) * b.w / a.w + b.x, py = ((float)(int)y - a.y) * b.h / a.h + b.y;
+					if ((int)j < 2 * pointsUsed(part) && j + 1 < own.noattachments[f]) {
+						const float off = std::hypot(px - (float)(int)own.attachments[f][j], py - (float)(int)own.attachments[f][j + 1]);
+						sum += off, n++;
+						joints.push_back({f, j, off, sure && !(part == 'b' && j == 10)}); // (a tail goes where its breed has it)
+					}
+					x = (unsigned int)std::max(0L, std::lround(px)), y = (unsigned int)std::max(0L, std::lround(py));
+				}
+			}
+			if (n && (best.off < 0 || sum / n < best.off)) {
+				best.att = att, best.off = sum / n, best.alike = m.alike;
+				best.mended = own, best.strays.clear();
+				std::vector<float> offs;
+				for (auto& j : joints)
+					offs.push_back(j.off);
+				std::nth_element(offs.begin(), offs.begin() + (long)offs.size() / 2, offs.end());
+				const float far = strayAt(offs[offs.size() / 2], mine->size());
+				const auto count = std::count_if(joints.begin(), joints.end(), [&](const Joint& j) { return j.off > far; });
+				if (count * 4 <= (long)joints.size())
+					for (auto& j : joints)
+						if (j.sure && j.off > far) {
+							best.mended.attachments[j.view][j.at] = att.attachments[j.view][j.at];
+							best.mended.attachments[j.view][j.at + 1] = att.attachments[j.view][j.at + 1];
+							best.strays += fmt::format(" {}/{} ({:.0f} px)", j.view, j.at / 2, j.off);
+						}
+			}
+		}
+		if (best.off > 0) {
+			best.share = best.off / std::max(1.0f, mine->size());
+			best.copied = best.off > 2 && jointsOfAnother(part, own);
+		}
+	}
+	return made[key] = std::move(best);
+}
+
 struct Made {
 	bool good = false;
 	bool sibling = false; // (from the breed's own picture of another age or sex)
@@ -130,6 +234,12 @@ struct Made {
 using Key = std::tuple<char, int, bool, int, int>;
 
 } // namespace
+
+float strayAt(float usual, float size) {
+	if (usual > 1.5f)
+		return 1e9f;
+	return std::max({3.0f, 4 * usual + 1, 0.15f * size});
+}
 
 bool worthTaking(float own, float other) {
 	return own >= 0.8f && other >= 0 && other <= 0.6f * own && own - other >= 0.5f;
@@ -185,6 +295,39 @@ static const Made& nearer(char part, int species, bool female, int stage, int sl
 }
 
 const attFile* better(char part, int species, bool female, int stage, int slot) {
+	// Drawn over one of the game's pictures: its joints, if the part's own
+	// are for a different picture of the game's (the Monsoon Vishnu Norns'
+	// heads, up to 11 pixels off), or if most of the set's are far from
+	// where its pictures' are (the Devil Norns' babies). Joints an author
+	// placed by hand are otherwise theirs to place.
+	if (part <= 'l') {
+		const Carried& c = carriedFor(part, species, female, stage, slot);
+		bool take = c.copied && c.alike >= 0.96f;
+		if (!take && c.off > 1.5f) {
+			int far = 0;
+			for (char other = 'c'; other <= 'l'; other++) {
+				const Carried& o = carriedFor(other, species, female, stage, slot);
+				far += o.off > 2 && o.share > 0.2f;
+			}
+			take = far >= 5;
+		}
+		if (take) {
+			static std::map<std::string, bool> told;
+			if (const std::string stem = stemOf(part, species, female, stage, slot); !told[stem]) {
+				told[stem] = true;
+				fmt::print("* {}'s joints are {:.1f} px from those of the picture it was drawn over: those used\n", stem, c.off);
+			}
+			return &c.att;
+		}
+		if (!c.strays.empty()) {
+			static std::map<std::string, bool> told;
+			if (const std::string stem = stemOf(part, species, female, stage, slot); !told[stem]) {
+				told[stem] = true;
+				fmt::print("* {}'s stray joints put right (view/joint):{}\n", stem, c.strays);
+			}
+			return &c.mended;
+		}
+	}
 	const Made& own = nearer(part, species, female, stage, slot);
 	if (own.good)
 		return &own.att;

@@ -37,6 +37,7 @@
 #include "creatures/Drying.h"
 #include "creatures/Heredity.h"
 #include "creatures/BodyDataMatch.h"
+#include "creatures/DrawnOver.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/Starfreckle.h"
@@ -290,8 +291,8 @@ static bool stageScaleOn() {
 	return on;
 }
 
-// the average frame size (mean of width and height) of a breed's body
-// sprite at an age, or 0 if there is none
+// the average size (mean of width and height) of what a breed's picture of a
+// part shows at an age, or 0 if there is none
 static float partSetSize(char part, int species, bool female, int age, int breed) {
 	static std::map<std::tuple<char, int, bool, int, int>, float> cache;
 	static unsigned seen = 0; // (by slot: forgotten when breed files change, BreedSlots.h)
@@ -306,12 +307,11 @@ static float partSetSize(char part, int species, bool female, int age, int breed
 		name += (char)('0' + species + (f ? 4 : 0));
 		name += (char)('0' + age);
 		name += breedSlotName(breed);
-		if (auto img = world.gallery->getImage(name, true); img && img->numframes() > 0) {
-			float sum = 0;
-			unsigned int n = img->numframes();
-			for (unsigned int i = 0; i < n; i++)
-				sum += (img->width(i) + img->height(i)) / 2.0f;
-			size = n ? sum / n : 0;
+		// (what is drawn, not its frame: DrawnOver.h. By the frames, a
+		// baby's thighs were 0.68 and 0.80 of the youth's, its upper arms
+		// 0.81, where all of them are drawn 0.71)
+		if (const auto* o = DrawnOver::outlineOf(name)) {
+			size = std::max(1.0f, o->size()); // (nothing drawn, to hide the part: as a dot)
 			break;
 		}
 	}
@@ -513,25 +513,44 @@ static int oneSetDrawnAge(int species, bool female, int breed) {
 		if (auto it = cache.find({species, breed}); it != cache.end())
 			return it->second;
 		static const char parts[] = "abcdefghijkl";
-		float bestd = 1e9f;
+		// (Blank pictures, to hide a part, are not counted: with its hidden
+		// upper arms the Eryx Grendel was taken for a baby and grew by 45%,
+		// where its legs and body are exactly a grendel child's.)
+		float bestd = 1e9f, grown = 0;
+		int same = 0; // (most parts of exactly an age's size)
 		for (int a = 0; a <= 6; a++) {
 			if (g.ages[a] <= 0)
 				continue;
 			float sum = 0;
-			int n = 0;
+			int n = 0, exact = 0;
 			for (bool f : {false, true})
 				for (const char* p = parts; *p; p++) {
 					float mine = partSetSize(*p, species, f, 0, breed), ref = partSetSize(*p, g.species, false, a, g.breed);
-					if (mine > 0 && ref > 0) {
-						sum += std::log(mine / ref);
+					if (mine > 1.5f && ref > 0) {
+						const float d = std::log(mine / ref);
+						sum += d;
+						exact += std::fabs(d) < 0.015f;
 						n++;
 					}
 				}
-			if (n && std::fabs(sum / n) < bestd) {
+			if (!n)
+				continue;
+			if (a == 3)
+				grown = std::exp(sum / n);
+			if (std::fabs(sum / n) < bestd && !same) {
 				bestd = std::fabs(sum / n);
 				drawn = a;
 			}
+			if (exact * 5 >= n * 2 && exact > same) {
+				same = exact;
+				drawn = a;
+			}
 		}
+		// one set for every age is a grown-up's, if a little small, unless it
+		// is well short of that (the C1-in-C2 Grendel, at 81%; the breeds
+		// brought from Creatures 3 are 87 to 91% of a C2 norn)
+		if (!same && grown >= 0.85f && drawn != 5) // (nor a senile's, as small as a child's)
+			drawn = 3;
 		cache[{species, breed}] = drawn;
 	} else {
 		for (int a = 6; a >= 0 && drawn < 0; a--)
@@ -757,6 +776,174 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 	}
 	auto p = it->second.find(part);
 	return p == it->second.end() ? 1.0f : p->second;
+}
+
+// The scale of a part of a breed drawn over one of the game's (DrawnOver.h),
+// growth and proportions in one; 0 if it was not, or this part has nothing
+// to be judged by. Each part is made the percentage of the breed's own
+// grown-up size that the source's part is of the source's, as the game shows
+// it at that stage: a breed drawn small (the "from Hell" norns, at 58%) stays
+// as small at every age, and one whose grown-ups have wings on their bodies
+// or for arms, so that the pictures cannot be compared, goes by the parts
+// that are still the source's. Old-age pictures of its own are kept as drawn
+// (owner, 2026-11-27). OPENC2E_SOURCE_SCALE=0 turns it off.
+static float sourceScale(char part, int species, bool female, int breed, int foundstage, int stage) {
+	static const bool off = devenv("OPENC2E_SOURCE_SCALE") && std::string(devenv("OPENC2E_SOURCE_SCALE")) == "0";
+	if (off || engine.version != 2 || foundstage < 0 || part < 'a' || part > 'n')
+		return 0;
+	if (foundstage >= 5 && stage <= foundstage)
+		return 0;
+	const DrawnOver::Source& src = DrawnOver::sourceOf(species, breed);
+	if (src.species < 0)
+		return 0;
+	// (one set drawn over another species' grows as its own species does: the
+	// Spotted Ettins are a norn baby's pictures, but at an ettin's full size)
+	if (src.species != species && oneSetDrawnAge(species, female, breed) >= 0)
+		return 0;
+	using Key = std::tuple<int, bool, int, int, int>;
+	static std::map<Key, std::map<char, float>> cache;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		cache.clear();
+	const Key key{species, female, breed, foundstage, stage};
+	auto it = cache.find(key);
+	if (it == cache.end()) {
+		auto partner = [](char c) {
+			const std::string left = "cdeij", right = "fghkl";
+			if (size_t i = left.find(c); i != std::string::npos)
+				return right[i];
+			if (size_t i = right.find(c); i != std::string::npos)
+				return left[i];
+			return '\0';
+		};
+		// the source's part as the game shows it at a stage
+		auto shownOne = [&](char p, int st) {
+			for (int a = st; a >= 0; a--)
+				if (const float d = partSetSize(p, src.species, female, a, src.slot); d > 0)
+					return d * partGrowth(p, src.species, female, src.slot, a, st) * proportionFit(p, src.species, female, src.slot, a);
+			return 0.0f;
+		};
+		auto shown = [&](char p, int st) { return shownOne(p, st) + (partner(p) ? shownOne(partner(p), st) : 0); };
+		auto drawn = [&](char p, int st) { return partSetSize(p, species, female, st, breed) + (partner(p) ? partSetSize(partner(p), species, female, st, breed) : 0); };
+		auto outline = [&](char c, int st) {
+			auto* o = DrawnOver::outlineOf(fmt::format("{}{}{}{}", c, species + (female ? 4 : 0), st, breedSlotName(breed)));
+			return o ? o : DrawnOver::outlineOf(fmt::format("{}{}{}{}", c, species + (female ? 0 : 4), st, breedSlotName(breed)));
+		};
+		auto known = [&](char p, int st) {
+			auto one = [&](char c) { return DrawnOver::fromSource(c, species, female, st, breed) || (!DrawnOver::outlineOf(fmt::format("{}{}{}{}", c, species + (female ? 4 : 0), st, breedSlotName(breed))) && DrawnOver::fromSource(c, species, !female, st, breed)); };
+			return one(p) && (!partner(p) || one(partner(p)));
+		};
+		// its grown-up set, as proportionFit's; or the one shown
+		int grown = -1;
+		if (foundstage < 5)
+			for (int a = 4; a > foundstage && grown < 0; a--)
+				if (bodySetSize(species, female, a, breed) > 0)
+					grown = a;
+		for (int a = 5; a <= 6 && grown < 0 && foundstage < 3; a++)
+			if (bodySetSize(species, female, a, breed) > 0)
+				grown = a;
+		const bool oneSet = oneSetDrawnAge(species, female, breed) >= 0;
+		if (grown < 0)
+			grown = foundstage;
+		// the age it looks. For a breed with one set, the one at whose sizes
+		// all its parts are the same percentage of the source's: a norn baby's
+		// head is 84% of a grown-up's and its body 69%, so a set drawn at 58%
+		// of the baby's is not one drawn at half a grown-up's. Where the
+		// source grows evenly and that cannot tell, the age it is as large
+		// as, or else the age it was mostly drawn from. If the source has one
+		// set itself, the age that set looks (the game's ettins' are a
+		// grown-up's, though named a baby's).
+		const int sourceOneSet = oneSetDrawnAge(src.species, female, src.slot);
+		int grownAge = !oneSet ? grown : sourceOneSet >= 0 ? sourceOneSet : src.drawnAge;
+		if (oneSet && sourceOneSet < 0) {
+			std::map<int, float> uneven, larger; // (by age)
+			for (int age : {0, 1, 3, src.drawnAge}) {
+				std::vector<float> logs;
+				for (char p = 'a'; p <= 'l'; p++)
+					if (known(p, foundstage) && shown(p, age) > 0)
+						logs.push_back(std::log(drawn(p, foundstage) / shown(p, age)));
+				if (logs.empty())
+					continue;
+				float mean = 0, sum = 0;
+				for (float v : logs)
+					mean += v / (float)logs.size();
+				for (float v : logs)
+					sum += std::fabs(v - mean);
+				uneven[age] = sum / (float)logs.size(), larger[age] = std::fabs(mean);
+			}
+			float least = 1;
+			for (auto& [age, u] : uneven)
+				least = std::min(least, u);
+			float nearest = 0.08f;
+			bool found = false;
+			for (auto& [age, u] : uneven)
+				if (u < least + 0.015f && larger[age] < nearest)
+					nearest = larger[age], grownAge = age, found = true;
+			if (!found && !(uneven.count(grownAge) && uneven[grownAge] < least + 0.015f))
+				for (auto& [age, u] : uneven)
+					if (u == least)
+						grownAge = age;
+		}
+		auto middle = [](std::vector<float> v) {
+			std::sort(v.begin(), v.end());
+			return v.empty() ? 0.0f : (v[(v.size() - 1) / 2] + v[v.size() / 2]) / 2;
+		};
+		// each part's grown-up size against the source's, by those drawn
+		// over it; the young's own if no grown-up part is
+		std::map<char, float> size;
+		std::vector<float> sizes, young;
+		for (char p = 'a'; p <= 'l'; p++) {
+			if (known(p, grown) && shown(p, grownAge) > 0)
+				sizes.push_back(size[p] = drawn(p, grown) / shown(p, grownAge));
+			if (known(p, foundstage) && shown(p, oneSet ? grownAge : foundstage) > 0)
+				young.push_back(drawn(p, foundstage) / shown(p, oneSet ? grownAge : foundstage));
+		}
+		const float usualSize = sizes.size() >= 4 ? middle(sizes) : middle(young);
+		std::map<char, float> fit;
+		if (young.size() >= 4 && usualSize > 0) {
+			for (char p = 'a'; p <= 'l'; p++)
+				if (known(p, foundstage) && drawn(p, foundstage) > 0)
+					fit[p] = shown(p, stage) * (size.count(p) ? size[p] : usualSize) / drawn(p, foundstage);
+			// how much each part grows from the age drawn to the one shown
+			// (heads less than bodies), and the set's scale besides
+			auto grows = [&](char p) {
+				const float from = shown(p, oneSet ? grownAge : foundstage);
+				return from > 0 ? shown(p, stage) / from : 1.0f;
+			};
+			std::vector<float> scales;
+			for (auto& [p, f] : fit)
+				scales.push_back(f / grows(p));
+			const float usual = middle(scales);
+			for (char p = 'a'; p <= 'l'; p++) {
+				if (fit.count(p) || drawn(p, foundstage) <= 0)
+					continue;
+				// a part of the breed's own: the scale the rest of the set was
+				// drawn at, or, if its grown-up picture is the same thing in
+				// another size, by that (a Kai baby's bare head cannot be
+				// judged by the grown-up's, which has a mohawk)
+				const float then = shown(p, grownAge), now = shown(p, stage);
+				const float dot = partner(p) ? 9.0f : 4.5f;
+				const DrawnOver::Outline *mine = outline(p, foundstage), *theirs = outline(p, grown);
+				float f = usual * grows(p);
+				if (grown != foundstage && mine && theirs && then > 0 && drawn(p, foundstage) > dot && DrawnOver::alike(*mine, *theirs) >= DrawnOver::SAME)
+					f = now / then * drawn(p, grown) / drawn(p, foundstage);
+				fit[p] = f;
+			}
+			if (fit.count('b'))
+				fit['m'] = fit['n'] = fit['b']; // (tails differ by design: as the body)
+			std::string shownFits;
+			for (auto& [p, f] : fit) {
+				f = std::clamp(f, 0.6f, 1.6f);
+				if (std::fabs(f - 1.0f) < 0.03f)
+					f = 1.0f;
+				shownFits += fmt::format(" {}{:.2f}", p, f);
+			}
+			fmt::print("* AS SOURCE species {} {} breed {} stage {} from age {} (grown {}, {:.0f}% of the source):{}\n", species, female ? "female" : "male", breedSlotName(breed), stage, foundstage, grown, 100 * usualSize, shownFits);
+		}
+		it = cache.emplace(key, std::move(fit)).first;
+	}
+	auto p = it->second.find(part);
+	return p == it->second.end() ? 0 : p->second;
 }
 
 // OPENC2E_SENILE_TINT=1 (prototype): a senile creature's pictures muted toward
@@ -1095,6 +1282,10 @@ void SkeletalCreature::skeletonInit() {
 								 : stageScale(spe, foundfemale, foundvar, creature->getStage());
 		if (!borg) // (theirs are drawn over the game's own young: BorgNorns.h)
 			k *= proportionFit(x, spe, foundfemale, foundvar, foundstage); // (young drawn as a shrunk adult)
+		// (drawn over one of the game's breeds: just as that one grows)
+		if (!borg && partGrowthOn())
+			if (const float f = sourceScale(x, spe, foundfemale, foundvar, foundstage, creature->getStage()); f > 0)
+				k = f;
 		// land legs from its childhood (legsStage), sized as C2's own H
 		// norn's legs are to its body, at the stage they share nearest its
 		// own, against its body as drawn (owner, 2026-12-16: grown by the
@@ -1114,6 +1305,18 @@ void SkeletalCreature::skeletonInit() {
 		if (const float f = Lightning::sizeFactor(this); f != 1.0f)
 			drawn(f > 1.0f ? "Grown larger by lightning" : "Shrunk by lightning");
 		partk[i] = k;
+		// developer aid: OPENC2E_PRINT_PARTS prints each part's picture, its
+		// scale and its joints (as before scaling), for checks over breeds
+		if (static const bool on = devenv("OPENC2E_PRINT_PARTS") != nullptr; on) {
+			std::string points;
+			for (unsigned int f = 0; f < att[i].nolines && f < 10; f++) {
+				points += f ? ";" : "";
+				for (unsigned int j = 0; j < att[i].noattachments[f]; j++)
+					points += fmt::format("{}{}", j ? "," : "", att[i].attachments[f][j]);
+			}
+			fmt::print("* PART {} {} stage {} of {}{}: {} x{:.3f} {}\n", x, creature->isFemale() ? "f" : "m", (int)creature->getStage(), spe, breedSlotName(partvariant),
+				(char)x + dataString(foundstage, foundfemale, spe, foundvar), k, points);
+		}
 		if (i == 0)
 			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {

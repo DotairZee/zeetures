@@ -43,5 +43,10 @@ int moved(int point, int from, int to);
 // whether joints `other` pixels off a picture should take the place of its
 // own, `own` pixels off it
 bool worthTaking(float own, float other);
+// how far from where its source has it, in pixels, a joint is a slip: well
+// beyond the part's other joints (`usual`, their median distance) and
+// noticeable at the picture's size. If the usual joint is off too, they were
+// all placed by hand (the Shee Norns' bodies), and none is.
+float strayAt(float usual, float size);
 
 } // namespace BodyDataMatch

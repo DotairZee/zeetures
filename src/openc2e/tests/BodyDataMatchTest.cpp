@@ -30,3 +30,10 @@ TEST(BodyDataMatch, OnlyJointsWellOffThePictureAreReplaced) {
 	EXPECT_FALSE(BodyDataMatch::worthTaking(3.0f, 2.5f)); // (no better: a wing beside its body)
 	EXPECT_FALSE(BodyDataMatch::worthTaking(5.0f, -1.0f)); // (nothing drawn)
 }
+
+TEST(BodyDataMatch, OnlyAJointFarBeyondTheRestIsStray) {
+	EXPECT_GT(10.1f, BodyDataMatch::strayAt(0.7f, 15)); // (the Mice Norns' hip)
+	EXPECT_LT(2.5f, BodyDataMatch::strayAt(0.0f, 15)); // (a pixel or two is nothing)
+	EXPECT_LT(30.0f, BodyDataMatch::strayAt(3.0f, 27)); // (all placed by hand)
+	EXPECT_LT(5.0f, BodyDataMatch::strayAt(0.0f, 60)); // (little, on so large a picture)
+}
