@@ -74,6 +74,7 @@ void Update() {
 		Openc2eImgui::DrawC2Kits();
 		Openc2eImgui::DrawHelpWindow();
 		Openc2eImgui::DrawTipOfTheDay();
+		Openc2eImgui::DrawOldBorgNotice();
 		Openc2eImgui::DrawWordPicker();
 		Openc2eImgui::DrawLockMenu();
 		Openc2eImgui::UpdaterTick();

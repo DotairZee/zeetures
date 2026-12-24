@@ -73,3 +73,24 @@ TEST(BorgNorns, noOtherSpeciesIsTouched) {
 }
 
 } // namespace
+
+TEST(BorgNorns, versionsAreReadFromTheirTexts) {
+	EXPECT_EQ(BorgNorns::versionIn("The BorgNorns for Creatures 2, v8.3\r\nFrom Uncovered Projects"), 803);
+	EXPECT_EQ(BorgNorns::versionIn("BORGNORNS V7"), 700);
+	EXPECT_EQ(BorgNorns::versionIn("Borg Norns version 6.5 for C2"), 605);
+	EXPECT_EQ(BorgNorns::versionIn("The Hive-Minds v.1.5"), 0);
+	EXPECT_EQ(BorgNorns::versionIn("They get on with BorgNorns.\nThis breed is v2.0"), 0);
+}
+
+TEST(BorgNorns, earlierReleasesAreKnown) {
+	auto text = [](const std::string& s) { return std::vector<uint8_t>(s.begin(), s.end()); };
+	auto old = BorgNorns::releaseOf({{"Borg/README.TXT", text("BorgNorns for Creatures 2, v7.1")}, {"b00d.s16", {1, 2, 3}}});
+	EXPECT_TRUE(old.borg);
+	EXPECT_FALSE(old.latest);
+	EXPECT_EQ(old.versionName(), "7.1");
+	auto now = BorgNorns::releaseOf({{"credits.txt", text("The BorgNorns for Creatures 2, v8.3")}, {"b00d.s16", {1, 2, 3}}});
+	EXPECT_TRUE(now.borg);
+	EXPECT_TRUE(now.latest);
+	auto other = BorgNorns::releaseOf({{"readme.txt", text("Duck Norns v1.0")}, {"b00d.s16", {1, 2, 3}}});
+	EXPECT_FALSE(other.borg);
+}

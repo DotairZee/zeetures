@@ -408,7 +408,7 @@ static void LoadC2Eggs() {
 	s_c2eggs.clear();
 	std::vector<const BreedInfo*> breeds;
 	for (auto& b : KnownBreeds())
-		if (b.parts.count('a') && b.parts.count('b')) // a head and a body
+		if (b.parts.count('a') && b.parts.count('b') && !b.disabled) // a head and a body
 			breeds.push_back(&b);
 	std::stable_sort(breeds.begin(), breeds.end(), [&](const BreedInfo* l, const BreedInfo* r) {
 		return l->group() != r->group() ? l->group() < r->group() : l->species != r->species ? l->species < r->species : l->slot < r->slot;

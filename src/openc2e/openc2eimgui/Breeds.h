@@ -44,6 +44,9 @@ struct BreedInfo {
 	// kept there for creatures hatched before, and not listed as a breed
 	int origSpecies = -1;
 	std::vector<std::string> files; // installed files, relative to the user data folder
+	// an earlier release of the Borg Norns than 8.3 (BorgNorns.h): kept, and
+	// drawn for creatures already living, but with no eggs (owner, 2026-12-23)
+	bool disabled = false;
 };
 
 const char* BreedSpeciesName(int species);

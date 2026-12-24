@@ -28,7 +28,11 @@
 
 #include "fileformats/attFile.h"
 
+#include <cstdint>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 class creaturesImage;
 class Image;
@@ -60,5 +64,24 @@ std::shared_ptr<creaturesImage> machineGray(const std::shared_ptr<creaturesImage
 // how far picture b must be moved (dx, dy) to lie over picture a, by shape
 // first and colour second; how alike they then are (0-1) in `likeness`
 void lineUp(const Image& a, const Image& b, int& dx, int& dy, float* likeness = nullptr);
+
+// The latest release, and where it is (owner, 2026-12-23: "if players attempt
+// to install an earlier version than 8.3 of the borgs, please prompt them to
+// get the latest version").
+constexpr int LATEST = 803; // 8.3
+extern const char* const LATEST_PAGE;
+
+// What a pack being imported is, by its files (name, contents).
+struct Release {
+	bool borg = false; // Borg Norns, by its texts, its genes, or its pictures
+	bool latest = false; // the latest release (or a later one)
+	int version = 0; // as its texts say, 100 a whole number (803: 8.3); 0 if they do not
+	std::string versionName() const; // "7.1", or ""
+};
+Release releaseOf(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& files, const std::string& packName = "");
+// "borgnorn565.zip", "C2 Borg": the pack's name says Borg (not "cyborg")
+bool namedBorg(const std::string& name);
+// "BorgNorns for Creatures 2, v8.3" -> 803; 0 if it names no such version
+int versionIn(const std::string& text);
 
 } // namespace BorgNorns

@@ -8,12 +8,15 @@
 #include "BorgNorns.h"
 
 #include "BreedSlots.h"
+#include "Collective.h"
 #include "PathResolver.h"
 #include "World.h"
 #include "common/creaturesImage.h"
 #include "common/devenv.h"
 #include "fileformats/ImageUtils.h"
 #include "common/io/FileReader.h"
+#include "common/io/SpanReader.h"
+#include "fileformats/genomeFile.h"
 #include "imageManager.h"
 
 #include <algorithm>
@@ -24,6 +27,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <regex>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -77,15 +81,22 @@ Pixels pixelsOf(const Image& im) {
 	return p;
 }
 
+// the latest release's pictures that no other breed has, by their contents
+constexpr std::pair<const char*, uint64_t> TELLING[] = {{"b00", 0x21a1c345d9a74a62ull}, {"c03", 0xb6ef953e1cd7c786ull}, {"b40", 0x2e192b693133c434ull}};
+
+uint64_t hashOf(const std::vector<uint8_t>& data) {
+	uint64_t h = 14695981039346656037ull; // (FNV-1a)
+	for (uint8_t b : data)
+		h = (h ^ b) * 1099511628211ull;
+	return h;
+}
+
 uint64_t contentsHash(const std::string& name) {
 	const auto path = findImageFile(name);
 	if (path.empty())
 		return 0;
 	std::ifstream in(path, std::ios::binary);
-	uint64_t h = 14695981039346656037ull; // (FNV-1a)
-	for (std::istreambuf_iterator<char> it(in), end; it != end; ++it)
-		h = (h ^ (uint8_t)*it) * 1099511628211ull;
-	return h;
+	return hashOf(std::vector<uint8_t>(std::istreambuf_iterator<char>(in), {}));
 }
 
 std::string stemOf(char part, bool female, int stage, const std::string& slot) {
@@ -153,6 +164,62 @@ void lineUp(const Image& a, const Image& b, int& dx, int& dy, float* likeness) {
 		*likeness = best;
 }
 
+const char* const LATEST_PAGE = "https://eem.foo/archive/downloads/a2b7-borg-norn-v8-3";
+
+int versionIn(const std::string& text) {
+	static const std::regex named(R"(borg[ -]?norns?[^\r\n]{0,40}?\bv(?:ersion|\.)?[ ]*([0-9]{1,2})(?:\.([0-9]{1,2}))?)", std::regex::icase);
+	std::smatch m;
+	if (!std::regex_search(text, m, named))
+		return 0;
+	const std::string part = m[2].str();
+	return std::stoi(m[1].str()) * 100 + (part.empty() ? 0 : std::stoi(part));
+}
+
+std::string Release::versionName() const {
+	return version ? fmt::format("{}.{}", version / 100, version % 100) : std::string();
+}
+
+bool namedBorg(const std::string& name) {
+	static const std::regex borg("(^|[^a-z])borg", std::regex::icase);
+	return std::regex_search(name, borg);
+}
+
+Release releaseOf(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& files, const std::string& packName) {
+	Release r;
+	bool genes = false, named = namedBorg(packName);
+	size_t telling = 0;
+	bool pictures = false;
+	for (auto& [path, data] : files) {
+		std::string name = path.substr(path.find_last_of("/\\") + 1); // (npos + 1: the whole of it)
+		named |= namedBorg(name);
+		std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+		const std::string ext = name.size() > 4 ? name.substr(name.size() - 4) : "";
+		if (ext == ".txt" || ext == ".rtf") { // (the name of the thing is at its head: others only mention it)
+			if (const int v = versionIn(std::string(data.begin(), data.begin() + (long)std::min<size_t>(data.size(), 1500))))
+				r.version = std::max(r.version, v);
+		} else if (ext == ".s16") {
+			pictures = true;
+			for (auto& t : TELLING)
+				telling += name.compare(0, 3, t.first) == 0 && hashOf(data) == t.second;
+		} else if (ext == ".gen" && !genes) {
+			try {
+				genomeFile g;
+				SpanReader in(std::span<const uint8_t>(data.data(), data.size()));
+				in >> g;
+				genes = Collective::genesOf(g, false) || Collective::genesOf(g, true);
+			} catch (...) {
+			}
+		}
+	}
+	const bool same = telling >= std::size(TELLING);
+	// (a breed of the player's own making that has only their genes is not
+	// taken for them)
+	r.borg = same || r.version > 0 || (genes && named);
+	// (genomes or eggs alone, with nothing to say how old they are: let be)
+	r.latest = same || r.version >= LATEST || (!r.version && !pictures);
+	return r;
+}
+
 bool isPack(int species, int slot) {
 	if (species != 0 || slot < 0)
 		return false;
@@ -163,7 +230,7 @@ bool isPack(int species, int slot) {
 	if (auto it = known.find(slot); it != known.end())
 		return it->second;
 	const std::string s = breedSlotName(slot) + ".s16";
-	const bool is = contentsHash("b00" + s) == 0x21a1c345d9a74a62ull && contentsHash("c03" + s) == 0xb6ef953e1cd7c786ull && contentsHash("b40" + s) == 0x2e192b693133c434ull;
+	const bool is = std::all_of(std::begin(TELLING), std::end(TELLING), [&](auto& t) { return contentsHash(t.first + s) == t.second; });
 	return known[slot] = is;
 }
 

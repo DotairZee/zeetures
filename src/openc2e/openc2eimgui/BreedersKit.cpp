@@ -28,6 +28,9 @@
 #include "creatures/oldCreature.h"
 #include "FlightMenu.h"
 #include "creatures/BorgNorns.h"
+#include "creatures/Collective.h"
+#include "creatures/CreatureSpeech.h"
+#include "creatures/SkeletalCreature.h"
 #include "creatures/Flight.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
@@ -40,6 +43,7 @@
 #include "fileformats/attFile.h"
 
 #include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_misc.h>
 #include <algorithm>
 #include <cstring>
 #include <filesystem>
@@ -795,6 +799,11 @@ struct ImportPlan {
 	std::vector<std::string> brain; // its genome's brain add-ons and the roles they get (BrainProfiles.h)
 	std::vector<SlotQuestion> slotQuestions;
 	int asking = -1; // the group the slot dialog is asking about
+	// an earlier release of the Borg Norns than the latest (BorgNorns.h):
+	// its version, as far as it says; asked about first
+	bool oldBorg = false;
+	std::string borgVersion;
+	int replaces = -1; // the slot of an earlier one, which it takes
 };
 
 static std::unique_ptr<ImportPlan> s_plan;
@@ -1156,6 +1165,8 @@ static void findSlotQuestions(ImportPlan& plan) {
 	}
 }
 
+static const BreedInfo* oldBorgInstalled();
+
 static void planImport(const std::vector<std::string>& picked) {
 	auto plan = std::make_unique<ImportPlan>();
 	for (auto& p : picked) {
@@ -1305,6 +1316,25 @@ static void planImport(const std::vector<std::string>& picked) {
 			}
 		}
 	}
+	{
+		std::vector<std::pair<std::string, std::vector<uint8_t>>> all;
+		for (auto& f : plan->files)
+			all.push_back({f.name, f.data});
+		const BorgNorns::Release borg = BorgNorns::releaseOf(all, plan->source);
+		plan->oldBorg = borg.borg && !borg.latest;
+		plan->borgVersion = borg.versionName();
+		if (plan->oldBorg)
+			for (auto& g : plan->groups)
+				g.install = false;
+		// the latest takes the place of an earlier one, slot and all
+		if (const BreedInfo* was = borg.borg && borg.latest ? oldBorgInstalled() : nullptr)
+			for (auto& g : plan->groups)
+				if (g.species == 0 && !g.stray) {
+					g.target = plan->replaces = was->slot;
+					g.install = g.asked = true;
+					break;
+				}
+	}
 	if (plan->groups.empty())
 		plan->problems.push_back(plan->genomes.empty() && plan->eggs.empty() && plan->cobs.empty()
 				? "No body-part pictures (like a04k.s16) were found, so there is no breed to install."
@@ -1396,7 +1426,115 @@ static std::vector<uint8_t> mendBodyData(const std::string& name, const std::vec
 	return std::vector<uint8_t>(out.begin(), out.end());
 }
 
+static void removeBreed(const BreedInfo& b);
+
+// what has been done about an earlier Borg Norns on this computer, for every
+// world (settings.txt is each world's own): old-borgs.txt, "key value" lines
+static std::string oldBorgNote(const std::string& key) {
+	std::ifstream in(getUserDataDir() / "old-borgs.txt");
+	std::string line;
+	while (std::getline(in, line))
+		if (line.compare(0, key.size() + 1, key + " ") == 0)
+			return line.substr(key.size() + 1);
+	return {};
+}
+
+static void setOldBorgNote(const std::string& key, const std::string& value) {
+	std::string keep;
+	{
+		std::ifstream in(getUserDataDir() / "old-borgs.txt");
+		std::string line;
+		while (std::getline(in, line))
+			if (line.compare(0, key.size() + 1, key + " ") != 0)
+				keep += line + "\n";
+	}
+	std::ofstream(getUserDataDir() / "old-borgs.txt", std::ios::binary) << keep << key << " " << value << "\n";
+}
+
+static bool collectiveGenome(const std::vector<uint8_t>& data) {
+	try {
+		genomeFile g;
+		SpanReader r(std::span<const uint8_t>(data.data(), data.size()));
+		r >> g;
+		return Collective::genesOf(g, false) || Collective::genesOf(g, true);
+	} catch (...) {
+		return false;
+	}
+}
+
+// Borg Norns of an earlier version already living, once the latest is
+// installed in their slot (owner, 2026-12-23: "let their current older
+// version borgs get updated, as well; I don't want anyone to lose their
+// creatures"): once in each world, they are drawn afresh, and given the
+// collective's genes if their version had none. A child of one of them and
+// another breed has its own mixed look, and is left as it is.
+static void UpdateOldBorgs() {
+	static std::string looked; // the world last looked at
+	static unsigned files = 0; // (and the breeds as they were then)
+	const bool changed = breedFilesChangedSince(files);
+	if (!world.map || engine.currentworld.empty() || !world.history || (looked == engine.currentworld && !changed))
+		return;
+	looked = engine.currentworld;
+	const std::string was = oldBorgNote("updated");
+	if (was.empty())
+		return;
+	const BreedInfo* b = FindBreed(0, breedSlotFromName(was.substr(0, was.find(':'))));
+	if (!b || !BorgNorns::isPack(0, b->slot))
+		return;
+	const std::string mark = "|" + engine.currentworld + "|";
+	const std::string worlds = oldBorgNote("worlds");
+	if (worlds.find(mark) != std::string::npos)
+		return;
+	genomeFile latest;
+	const auto data = readAll(BreedDataSubdir(getUserDataDir(), "Genetics") / b->genome);
+	const bool genes = was.find(":genes") != std::string::npos && collectiveGenome(data);
+	if (genes) {
+		SpanReader r(std::span<const uint8_t>(data.data(), data.size()));
+		r >> latest;
+	}
+	int drawn = 0, given = 0;
+	for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+		auto* sk = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a) : nullptr;
+		auto* c = sk ? dynamic_cast<c2Creature*>(sk->getCreature()) : nullptr;
+		if (!c || !c->getGenome())
+			continue;
+		int parts = 0, borg = 0;
+		for (auto& gp : c->getGenome()->genes)
+			if (auto* g = dynamic_cast<creatureAppearanceGene*>(gp.get()); g && !g->header.flags.notexpressed)
+				parts++, borg += geneBreedSpecies(g->species) == 0 && geneBreedSlot(g->species, g->variant) == b->slot;
+		if (!borg)
+			continue;
+		if (genes && borg == parts && !Collective::genesOf(*c->getGenome(), c->isFemale())) {
+			const size_t first = c->getGenome()->genes.size();
+			if (Collective::graft(*c->getGenome(), latest).any()) {
+				c->takeGenes(first);
+				given++;
+			}
+		}
+		sk->skeletonInit();
+		drawn++;
+	}
+	fmt::print("* Breeds: {} Borg Norns of an earlier version brought up to 8.3 in {} ({} given genes)\n", drawn, engine.currentworld, given);
+	setOldBorgNote("worlds", worlds + mark);
+}
+
 static void installPlan(ImportPlan& plan) {
+	if (plan.oldBorg) { // (never installed, however it was asked for)
+		s_breed_message = "An earlier version of the Borg Norns was not installed: version 8.3 is needed.";
+		return;
+	}
+	if (const BreedInfo* was = plan.replaces >= 0 ? FindBreed(0, plan.replaces) : nullptr; was && was->disabled)
+		for (auto& g : plan.groups)
+			if (g.install && g.species == 0 && g.target == plan.replaces) {
+				// those already living wear this slot, so they change over with
+				// it; if the earlier version's genes were not yet the
+				// collective's, they are given them (UpdateOldBorgs)
+				const bool lacked = !collectiveGenome(readAll(BreedDataSubdir(getUserDataDir(), "Genetics") / was->genome));
+				setOldBorgNote("updated", fmt::format("{}:{}", breedSlotName(was->slot), lacked ? "genes" : "looks"));
+				setOldBorgNote("worlds", "");
+				removeBreed(BreedInfo(*was));
+				break;
+			}
 	fs::path main = getUserDataDir();
 	fs::path images = BreedDataSubdir(main, "Images"), bodyData = BreedDataSubdir(main, "Body Data");
 	fs::path genetics = BreedDataSubdir(main, "Genetics"), eggsDir = BreedDataSubdir(main, "Eggs");
@@ -1603,6 +1741,96 @@ static void settleTargets(ImportPlan& plan) {
 	}
 }
 
+// Where the latest Borg Norns are, as a link
+static void LatestBorgLink() {
+	ImGui::TextWrapped("Get version 8.3 from Eem Foo's Archive:");
+	if (ImGui::TextLink(BorgNorns::LATEST_PAGE))
+		SDL_OpenURL(BorgNorns::LATEST_PAGE);
+}
+
+// An earlier release of the Borg Norns is not installed (owner, 2026-12-23:
+// "do not allow players to install older versions of the borg norns"): the
+// player is sent to the latest. True while it says so; `done` when read.
+static bool OldBorgDialog(ImportPlan& plan, bool& done) {
+	if (!plan.oldBorg)
+		return false;
+	const char* title = "An earlier version of the Borg Norns";
+	if (!ImGui::IsPopupOpen(title))
+		ImGui::OpenPopup(title);
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return true;
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
+	if (plan.borgVersion.empty())
+		ImGui::TextWrapped("%s holds an earlier version of the Borg Norns, which Zeetures does not install.", plan.source.c_str());
+	else
+		ImGui::TextWrapped("%s holds version %s of the Borg Norns, which Zeetures does not install.", plan.source.c_str(), plan.borgVersion.c_str());
+	ImGui::Spacing();
+	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::Spacing();
+	LatestBorgLink();
+	ImGui::TextWrapped("Then import that file here.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	if (ImGui::Button("OK", ImVec2(90, 0))) {
+		done = true;
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+	return true;
+}
+
+static const BreedInfo* oldBorgInstalled() {
+	for (auto& b : KnownBreeds())
+		if (b.disabled)
+			return &b;
+	return nullptr;
+}
+
+// Those installed before that rule are switched off, and the player told
+// once (owner, 2026-12-23: "a pop-up that says they have been disabled and
+// send them to go get the latest version in a clickable link")
+void DrawOldBorgNotice() {
+	UpdateOldBorgs();
+	static int state = -1; // -1 not looked, 0 nothing to say, 1 saying it
+	if (state == 0 || engine.version != 2 || !world.map)
+		return;
+	const char* title = "Borg Norns switched off";
+	static std::string label, key;
+	if (state < 0) {
+		const BreedInfo* b = oldBorgInstalled();
+		state = 0;
+		if (!b)
+			return;
+		label = BreedLabel(*b);
+		key = breedSlotName(b->slot) + ":" + b->source;
+		fmt::print("* Breeds: {} is an earlier version of the Borg Norns: switched off\n", label);
+		if (oldBorgNote("told") == key)
+			return;
+		state = 1;
+	}
+	if (!ImGui::IsPopupOpen(title))
+		ImGui::OpenPopup(title);
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		return;
+	ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30);
+	ImGui::TextWrapped("%s, installed here, are an earlier version of the Borg Norns. They have been disabled: the Hatchery has no eggs of them. Any already living in your worlds are safe.", label.c_str());
+	ImGui::Spacing();
+	ImGui::TextWrapped("Zeetures needs the latest, version 8.3, for the Borg Norns to look and live as they should.");
+	ImGui::Spacing();
+	LatestBorgLink();
+	ImGui::TextWrapped("Then import it in the Hatchery, on the Breeds page. It takes the place of the earlier version, and your living Borg Norns are updated with it.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	if (ImGui::Button("OK", ImVec2(90, 0))) {
+		setOldBorgNote("told", key);
+		state = 0;
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
+}
+
 static void SlotDialog(ImportPlan& plan) {
 	settleTargets(plan);
 	if (plan.asking < 0) {
@@ -1714,6 +1942,11 @@ static void ImportReview() {
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
 	}
+	if (bool done = false; OldBorgDialog(plan, done)) {
+		if (done)
+			s_plan.reset();
+		return;
+	}
 	SlotDialog(plan);
 	for (size_t gi = 0; gi < plan.groups.size(); gi++) {
 		auto& g = plan.groups[gi];
@@ -1723,6 +1956,9 @@ static void ImportReview() {
 		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(70);
+		const bool fixed = plan.replaces >= 0 && g.target == plan.replaces; // (where the living ones are)
+		if (fixed)
+			ImGui::BeginDisabled();
 		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
 			for (int s = 0; s < BREED_SLOTS; s++)
 				if (s == g.target || slotFree(g.species, s, &plan, &g))
@@ -1730,6 +1966,8 @@ static void ImportReview() {
 						g.target = s;
 			ImGui::EndCombo();
 		}
+		if (fixed)
+			ImGui::EndDisabled();
 		ImGui::SameLine();
 		const BreedInfo* same = g.sameAs >= 0 ? FindBreed(g.species, g.sameAs) : nullptr;
 		if (g.stray && !g.install) {
@@ -1738,7 +1976,9 @@ static void ImportReview() {
 				ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
 									   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
 					(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
-		} else if (g.duplicate() && same)
+		} else if (plan.replaces >= 0 && g.target == plan.replaces)
+			ImGui::TextDisabled("(in place of your earlier version; those living are updated)");
+		else if (g.duplicate() && same)
 			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), "(already installed as %s)", BreedLabel(*same).c_str());
 		else if (g.target == g.slot)
 			ImGui::TextDisabled("(its own slot is free)");
@@ -2085,6 +2325,10 @@ void BreedsPage() {
 			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "No body data (.att) in this slot: creatures fall back to another breed's.");
 		if (b->imported && !b->source.empty())
 			ImGui::TextDisabled("From %s", b->source.c_str());
+		if (b->disabled) {
+			KitNoteColored(ImVec4(1, 0.7f, 0.4f, 1), "Disabled: an earlier version of the Borg Norns. It has no eggs.");
+			LatestBorgLink();
+		}
 		if (const char* by = b->imported ? PackCredit(b->source) : nullptr)
 			ImGui::TextWrapped("By %s", by);
 		// amphibians dry out on land (Drying.h; Caitlin's idea, 2026-12-15)

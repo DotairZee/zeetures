@@ -1,5 +1,7 @@
 #include "Additions.h"
 #include "Breeds.h"
+
+#include "creatures/BorgNorns.h"
 #include "creatures/Flight.h"
 
 #include "PathResolver.h"
@@ -260,6 +262,7 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		if (!b.genome.empty())
 			if (int g = genomeGenus(BreedDataSubdir(getUserDataDir(), "Genetics") / b.genome); g >= 0)
 				b.kind = g;
+		b.disabled = b.imported && b.species == 0 && b.parts.count('a') && b.parts.count('b') && (BorgNorns::namedBorg(b.source) || BorgNorns::namedBorg(b.name)) && !BorgNorns::isPack(0, b.slot);
 		s_breeds.push_back(b);
 	}
 	return s_breeds;
