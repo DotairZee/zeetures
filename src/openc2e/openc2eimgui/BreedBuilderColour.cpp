@@ -326,7 +326,7 @@ void TintPanel() {
 void MorphPanel(float height) {
 	Heading("3  Colour morphs: who carries them");
 	Hint("Ten colour genes every creature can carry, two copies each. Set how common each is among the breed's founders; most need two copies to show. The blue mark is the game's own chance for newcomers.");
-	ImGui::BeginChild("morphs", ImVec2(0, height));
+	BeginPanel("morphs", ImVec2(0, height));
 	if (ImGui::BeginTable("m", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
 		const float w = ImGui::GetContentRegionAvail().x;
 		ImGui::TableSetupColumn("Gene", ImGuiTableColumnFlags_WidthFixed, 96);
@@ -516,18 +516,18 @@ void PreviewPanel() {
 void ColourTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
-	ImGui::BeginChild("colour-left", ImVec2(310, 0), ImGuiChildFlags_Borders);
+	BeginPanel("colour-left", ImVec2(310, 0), ImGuiChildFlags_Borders);
 	PaintPanel();
 	ImGui::Spacing();
 	ImGui::Separator();
 	TintPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("colour-middle", ImVec2(std::max(380.f, (w - 310) * 0.46f), 0), ImGuiChildFlags_Borders);
+	BeginPanel("colour-middle", ImVec2(std::max(380.f, (w - 310) * 0.46f), 0), ImGuiChildFlags_Borders);
 	MorphPanel(0);
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("colour-right", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("colour-right", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	PreviewPanel();
 	ImGui::EndChild();
 }

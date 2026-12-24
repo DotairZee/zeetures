@@ -14,6 +14,7 @@ struct Box {
 	char text[4096] = "";
 	ImGuiInputTextFlags flags = ImGuiInputTextFlags_WordWrap;
 	ImVec2 at{0, 0};
+	std::string* grows = nullptr; // (a text that gets longer as it is typed in)
 	Box(const std::string& start) {
 		ctx = ImGui::CreateContext();
 		ImGui::SetCurrentContext(ctx);
@@ -37,7 +38,19 @@ struct Box {
 		at = ImGui::GetCursorScreenPos() + ImGui::GetStyle().FramePadding;
 		// twenty letters wide (the font has one width), with the scrollbar's room
 		const float letter = ImGui::CalcTextSize("m").x;
-		ImGui::InputTextMultiline("##t", text, sizeof(text), ImVec2(letter * 20 + 1 + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ScrollbarSize, 200), flags);
+		const ImVec2 size(letter * 20 + 1 + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetStyle().ScrollbarSize, 200);
+		auto grow = [](ImGuiInputTextCallbackData* d) {
+			if (d->EventFlag == ImGuiInputTextFlags_CallbackResize) {
+				auto* str = (std::string*)d->UserData;
+				str->resize(d->BufTextLen);
+				d->Buf = str->data();
+			}
+			return 0;
+		};
+		if (grows)
+			ImGui::InputTextMultiline("##g", grows->data(), grows->capacity() + 1, size, flags | ImGuiInputTextFlags_CallbackResize, grow, grows);
+		else
+			ImGui::InputTextMultiline("##t", text, sizeof(text), size, flags);
 		ImGui::End();
 		ImGui::Render();
 	}
@@ -127,6 +140,24 @@ TEST(WordWrap, TypingPutsNoLineBreaksIn) {
 	// a line break of the writer's own stays one
 	b.key(ImGuiKey_Enter);
 	EXPECT_EQ(std::string(b.text), "the quick brown fox \njumps over the lazy dog again");
+}
+
+TEST(WordWrap, ATextThatGrowsAsItIsTypedIn) {
+	Box b("");
+	std::string text;
+	b.grows = &text;
+	b.frame(), b.frame();
+	b.click(0, 0);
+	std::string want;
+	for (int i = 0; i < 40; i++) {
+		b.type("Zeetures ");
+		want += "Zeetures ";
+	}
+	EXPECT_EQ(text, want);
+	b.key(ImGuiKey_UpArrow);
+	b.key(ImGuiKey_Home);
+	EXPECT_EQ(b.cursor() % 18, 0); // (two words to a row)
+	EXPECT_EQ(text, want);
 }
 
 TEST(WordWrap, LongWordsAndOtherAlphabets) {

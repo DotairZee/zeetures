@@ -1704,7 +1704,9 @@ void ProjectBar() {
 					OpenProject(ProjectsRoot() / n);
 		}
 		ImGui::Separator();
+		ImGui::PushTextWrapPos(420);
 		ImGui::TextDisabled("Projects are kept in %s", ProjectsRoot().string().c_str());
+		ImGui::PopTextWrapPos();
 		ImGui::EndPopup();
 	}
 	if (!s_haveProject)
@@ -1890,8 +1892,8 @@ void DrawingBox(ImVec2 size) {
 			FitPic(dl, TexOf(fmt::format("view/{}", fs.v->file + (fs.v->cut ? "#cut" : "")), ViewPic(*fs.v), 0), a, b, 8, corner);
 			dl->AddRectFilled(a, b, IM_COL32(30, 32, 39, 150));
 			std::string t = "Not drawn: shows " + std::string(EXPRESSIONS[fs.from / 20]) + ((fs.from / 10) % 2 ? ", eyes shut" : ", eyes open");
-			dl->AddText(a + ImVec2(8, 8), IM_COL32(230, 230, 230, 255), t.c_str());
-			dl->AddText(a + ImVec2(8, 26), IM_COL32(200, 200, 200, 255), "Choose PNG... to draw this face.");
+			t += "\nChoose PNG... to draw this face.";
+			PaintText(dl, a + ImVec2(8, 8), IM_COL32(230, 230, 230, 255), t.c_str(), size.x - 16);
 			return;
 		}
 	}
@@ -1960,7 +1962,7 @@ void ReferenceBox(ImVec2 size) {
 	const PartSet& ref = Reference(s_part, s_age, false);
 	int f = CurKey();
 	if (!ref.ok() || f >= (int)ref.frames.size()) {
-		dl->AddText(a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The reference breed has no such picture.");
+		PaintText(dl, a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The reference breed has no such picture.", size.x - 20);
 		return;
 	}
 	const Tex& t = TexOf(fmt::format("ref/{}/{}", ref.stem, f), ref.frames[f], 0);
@@ -2006,11 +2008,11 @@ void SpritesTab() {
 		return;
 	}
 	Part& pt = s_proj.parts[s_part];
-	ImGui::BeginChild("parts", ImVec2(240, 0), ImGuiChildFlags_None);
+	BeginPanel("parts", ImVec2(240, 0), ImGuiChildFlags_None);
 	PartsColumn();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("middle", ImVec2(700, 0), ImGuiChildFlags_None);
+	BeginPanel("middle", ImVec2(716, 0), ImGuiChildFlags_None);
 	// age
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Age ");
@@ -2235,7 +2237,7 @@ void SpritesTab() {
 	ImGui::SameLine();
 
 	// the live preview
-	ImGui::BeginChild("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	ImGui::TextColored(ImColor(GOLD), "Live preview");
 	ImVec2 a = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, 300);
 	ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -2262,9 +2264,9 @@ void SpritesTab() {
 		ImVec2 cs(c.w * z, c.h * z), p0(a.x + (size.x - cs.x) / 2, a.y + size.y - 46 - cs.y);
 		dl->AddImage(t.t.as<ImTextureID>(), p0, p0 + cs);
 	} else {
-		dl->AddText(a + ImVec2(10, 10), IM_COL32(220, 220, 220, 255), "No body or head to show.");
+		PaintText(dl, a + ImVec2(10, 40), IM_COL32(220, 220, 220, 255), "No body or head to show.", size.x - 20);
 	}
-	dl->AddText(a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), s_proj.parts[0].drawn() || s_proj.parts[1].drawn() ? "Yours (with the reference's parts not drawn yet)" : "The reference breed until you draw a part");
+	PaintText(dl, a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), s_proj.parts[0].drawn() || s_proj.parts[1].drawn() ? "Yours (with the reference's parts not drawn yet)" : "The reference breed until you draw a part", size.x - 16);
 	for (int m = 0; m < 3; m++) {
 		if (m)
 			ImGui::SameLine();
@@ -2282,6 +2284,8 @@ void SpritesTab() {
 	if (ImGui::RadioButton("Female", s_previewFemale))
 		s_previewFemale = true;
 	ImGui::SameLine(0, 20);
+	if (ImGui::GetContentRegionAvail().x < 110 + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize("Expression").x)
+		ImGui::NewLine(); // (no room beside them)
 	ImGui::SetNextItemWidth(110);
 	ImGui::BeginDisabled(s_previewFaces);
 	ImGui::Combo("Expression", &s_previewExpr, EXPRESSIONS, 6);
@@ -2570,6 +2574,7 @@ void DrawBreedBuilder() {
 			ImGuiUtils::EndWindow();
 		return;
 	}
+	ImGui::PushTextWrapPos(0); // (all the kit's text wraps: see BeginPanel)
 	ProjectBar();
 	if (!s_message.empty()) {
 		ImGui::PushTextWrapPos(0);

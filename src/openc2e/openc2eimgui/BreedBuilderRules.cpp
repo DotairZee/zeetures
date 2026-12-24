@@ -425,7 +425,7 @@ void OwnRules() {
 	Hint("For the breed itself, as long as a creature has their head. A rule says who does what, and when.");
 	const RuleText::Parsed& p = ParsedRules();
 	const float low = std::max(150.f, ImGui::GetContentRegionAvail().y * 0.36f);
-	ImGui::BeginChild("sentences", ImVec2(0, -low));
+	BeginPanel("sentences", ImVec2(0, -low));
 	int cut = -1;
 	for (auto& r : p.rules) {
 		ImGui::PushID(r.line);
@@ -491,15 +491,15 @@ std::vector<std::string> RuleProblems() {
 void RulesTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
-	ImGui::BeginChild("recipes", ImVec2(220, 0), ImGuiChildFlags_Borders);
+	BeginPanel("recipes", ImVec2(220, 0), ImGuiChildFlags_Borders);
 	RecipeList();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("recipe", ImVec2((w - 220) * 0.42f, 0), ImGuiChildFlags_Borders);
+	BeginPanel("recipe", ImVec2((w - 220) * 0.42f, 0), ImGuiChildFlags_Borders);
 	RecipePanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("own", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("own", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	OwnRules();
 	ImGui::EndChild();
 }

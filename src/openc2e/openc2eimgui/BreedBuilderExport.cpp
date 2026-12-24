@@ -223,6 +223,8 @@ void ExportWindow() {
 			ImGuiUtils::EndWindow();
 		return;
 	}
+	ImGui::PushTextWrapPos(0);
+
 	ImGui::TextWrapped("One zip, for Zeetures. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself.");
 	ImGui::Spacing();
 	const BreedTraits::Traits& t = s_proj.traits;
@@ -427,6 +429,8 @@ void ChecklistWindow() {
 			ImGuiUtils::EndWindow();
 		return;
 	}
+	ImGui::PushTextWrapPos(0);
+
 	const std::vector<Item> list = List(); // (a copy: a button can change it)
 	const auto [done, of] = ChecklistCount();
 	static int show = 1;
@@ -459,7 +463,7 @@ void ChecklistWindow() {
 		ImGui::SameLine(0, 16);
 	}
 	ImGui::NewLine();
-	ImGui::BeginChild("items", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 4));
+	BeginPanel("items", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 4));
 	std::vector<std::string> groups;
 	for (auto& i : list)
 		if (std::find(groups.begin(), groups.end(), i.group) == groups.end())
@@ -481,10 +485,12 @@ void ChecklistWindow() {
 				shown++;
 				ImGui::PushID(id++);
 				dot(i.done ? GREEN : cols[i.need]);
+				ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x - 160); // (its button is beyond)
 				if (i.done)
 					ImGui::TextDisabled("%s", i.text.c_str());
 				else
 					ImGui::TextUnformatted(i.text.c_str());
+				ImGui::PopTextWrapPos();
 				ImGui::SameLine(ImGui::GetContentRegionMax().x - 150);
 				if (ImGui::Button(i.fix && !i.done ? i.fix : "Go there", ImVec2(146, 0))) {
 					if (i.fix && !i.done && i.gap.px > 0)
@@ -552,7 +558,7 @@ void DescriptionTab() {
 	BreedTraits::Traits& t = s_proj.traits;
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
-	ImGui::BeginChild("about", ImVec2(w * 0.5f, 0), ImGuiChildFlags_Borders);
+	BeginPanel("about", ImVec2(w * 0.5f, 0), ImGuiChildFlags_Borders);
 	Heading("About the breed");
 	auto row = [&](const char* label, std::string& v, const char* hint, size_t most = 100) {
 		ImGui::AlignTextToFramePadding();
@@ -589,14 +595,14 @@ void DescriptionTab() {
 	}
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("readmeside", ImVec2(0, 0));
-	ImGui::BeginChild("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
+	BeginPanel("readmeside", ImVec2(0, 0));
+	BeginPanel("readme", ImVec2(0, -190), ImGuiChildFlags_Borders);
 	Heading("The readme, as the export will write it");
 	ImGui::PushTextWrapPos(0);
 	ImGui::TextUnformatted(Readme().c_str());
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
-	ImGui::BeginChild("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("exportside", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	Heading("Export");
 	const auto missing = MissingParts();
 	auto line = [&](bool ok, const std::string& good, const std::string& bad) {

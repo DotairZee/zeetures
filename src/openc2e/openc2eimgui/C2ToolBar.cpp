@@ -3172,7 +3172,7 @@ static void DrawPreferences() {
 						}
 						return 0;
 					};
-					ImGui::InputTextMultiline(id, text.data(), text.capacity() + 1, ImVec2(170, ImGui::GetTextLineHeight() * 5), ImGuiInputTextFlags_CallbackResize, grow, &text);
+					ImGui::InputTextMultiline(id, text.data(), text.capacity() + 1, ImVec2(170, ImGui::GetTextLineHeight() * 5), ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_WordWrap, grow, &text);
 				};
 				if (forWorld != engine.currentworlddir) {
 					forWorld = engine.currentworlddir;

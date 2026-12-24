@@ -211,7 +211,7 @@ void BigEgg(Egg& e, float zoom) {
 	const bool over = ImGui::IsItemHovered(), layered = e.kind == Egg::DRAWN && !e.picture.empty();
 	Checker(dl, a, b);
 	if (pics.frames.size() < 8) {
-		dl->AddText(a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The game's egg pictures can't be read.");
+		PaintText(dl, a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "The game's egg pictures can't be read.", w - 20);
 		return;
 	}
 	const Pic& egg = pics.frames[3];
@@ -282,8 +282,11 @@ void EggTab() {
 			s_message = "Couldn't copy " + got.string() + " into the project.";
 	}
 	ImGui::Spacing();
-	const float strip = 118;
-	ImGui::BeginChild("egg-left", ImVec2(300, -strip), ImGuiChildFlags_Borders);
+	// the nineteen ready eggs wrap to a second row where the window is too narrow
+	// for one: shown whole where it is tall enough, else scrolled down to
+	const bool rows = ImGui::GetContentRegionAvail().x < 19 * 68 + 30;
+	const float strip = rows && ImGui::GetContentRegionAvail().y > 720 ? 210 : 118;
+	BeginPanel("egg-left", ImVec2(300, -strip), ImGuiChildFlags_Borders);
 	static const char* kinds[] = {"Any of the game's", "One of the game's", "Design it here"};
 	for (int k : {Egg::DRAWN, Egg::STOCK, Egg::USUAL}) {
 		if (Choice(kinds[k], e.kind == k) && e.kind != k) {
@@ -303,7 +306,7 @@ void EggTab() {
 		Hint("Their eggs look like any others: each is one of the game's eleven, by chance. Design one here, or choose one below.");
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("egg-right", ImVec2(0, -strip), ImGuiChildFlags_Borders);
+	BeginPanel("egg-right", ImVec2(0, -strip), ImGuiChildFlags_Borders);
 	const float zoom = std::clamp(std::floor((ImGui::GetContentRegionAvail().y - 24 - 200) / 68), 3.f, 6.f);
 	Heading("Their egg");
 	BigEgg(e, zoom);
@@ -321,10 +324,12 @@ void EggTab() {
 	}
 	ImGui::Dummy(ImVec2(0, 146));
 	ImGui::EndChild();
-	ImGui::BeginChild("egg-strip", ImVec2(0, 0), ImGuiChildFlags_Borders, ImGuiWindowFlags_HorizontalScrollbar);
+	BeginPanel("egg-strip", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	dl = ImGui::GetWindowDrawList();
 	auto offer = [&](const std::string& id, const Egg& egg, const char* name, bool chosen) {
 		const EggPics& pic = PicsOf(egg, id);
+		if (ImGui::GetContentRegionAvail().x < 64)
+			ImGui::NewLine();
 		const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + ImVec2(64, 88);
 		const bool clicked = ImGui::InvisibleButton(id.c_str(), ImVec2(64, 88));
 		Checker(dl, a, b);
@@ -525,7 +530,7 @@ void HearPanel() {
 			dl->AddText(ImVec2(x0 + 1, p.y + 28), IM_COL32(190, 190, 196, 255), s_said[i].first.c_str());
 	}
 	if (s_said.empty())
-		dl->AddText(p + ImVec2(8, 16), IM_COL32(140, 140, 146, 255), "Press Say it to hear their syllables.");
+		PaintText(dl, p + ImVec2(8, w < 280 ? 8 : 16), IM_COL32(140, 140, 146, 255), "Press Say it to hear their syllables.", w - 16);
 	ImGui::Dummy(ImVec2(w, h));
 	TickVoice();
 }
@@ -558,7 +563,7 @@ void WordsPanel() {
 	Heading("Their words for things");
 	ImGui::SameLine(0, 12);
 	ImGui::TextDisabled("Click one to hear an adult say it.");
-	ImGui::BeginChild("words", ImVec2(0, 0));
+	BeginPanel("words", ImVec2(0, 0));
 	const float w = ImGui::GetContentRegionAvail().x, least = ImGui::GetTextLineHeight() + 4;
 	const int cols = std::clamp((int)(w / 220), 1, 5), rows = (count + cols - 1) / cols;
 	const float each = std::floor(std::clamp(ImGui::GetContentRegionAvail().y / rows, least, 40.f)), wide = std::floor(w / cols);
@@ -713,20 +718,20 @@ void SoundsPanel() {
 void VoiceTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
-	ImGui::BeginChild("voice-left", ImVec2(std::max(410.f, w * 0.34f), 0), ImGuiChildFlags_Borders);
+	BeginPanel("voice-left", ImVec2(std::max(410.f, w * 0.34f), 0), ImGuiChildFlags_Borders);
 	AgesPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
 	ImGui::BeginGroup();
 	const float rest = ImGui::GetContentRegionAvail().x, top = ImGui::GetTextLineHeightWithSpacing() * 3 + ImGui::GetFrameHeightWithSpacing() * 4 + 18;
-	ImGui::BeginChild("voice-hear", ImVec2(std::min(rest * 0.48f, rest - 490), top), ImGuiChildFlags_Borders);
+	BeginPanel("voice-hear", ImVec2(std::min(rest * 0.48f, rest - 490), top), ImGuiChildFlags_Borders);
 	HearPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("voice-sounds", ImVec2(0, top), ImGuiChildFlags_Borders);
+	BeginPanel("voice-sounds", ImVec2(0, top), ImGuiChildFlags_Borders);
 	SoundsPanel();
 	ImGui::EndChild();
-	ImGui::BeginChild("voice-tongue", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("voice-tongue", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	TonguePanel();
 	ImGui::EndChild();
 	ImGui::EndGroup();

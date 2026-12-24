@@ -274,7 +274,7 @@ void DrawCard(const Card& card, Model& m, ImVec2 size, bool joints, bool play) {
 	const int step = play ? (int)(ImGui::GetTime() / card.seconds) % (int)card.poses.size() : 0;
 	const std::vector<Placed> parts = Posed(m, card.poses[step]);
 	if (parts.empty()) {
-		dl->AddText(a + ImVec2(8, 8), IM_COL32(220, 220, 220, 255), card.where == Card::GROUND ? "No body or head to show." : "Open a world to see this.");
+		PaintText(dl, a + ImVec2(8, 8), IM_COL32(220, 220, 220, 255), card.where == Card::GROUND ? "No body or head to show." : "Open a world to see this.", b.x - a.x - 16);
 	} else {
 		int ox = 0, oy = 0;
 		const std::string key = fmt::format("whole/{}/{}/{}/{}/{}/{}", (int)card.poses[step].kind, card.poses[step].n, (int)card.poses[step].pitch, m.age, (int)m.female, s_proj.traits.flight);
@@ -399,7 +399,7 @@ void WholeCreature() {
 	const float side = 340;
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const float cw = std::max(150.0f, std::floor((room.x - side - 40) / 4)), ch = std::clamp(std::floor((room.y - 14) / 2), 150.0f, 330.0f);
-	ImGui::BeginChild("cards", ImVec2(cw * 4 + 30, 0));
+	BeginPanel("cards", ImVec2(cw * 4 + 30, 0));
 	auto cards = Cards(s_proj.traits.flight);
 	for (size_t i = 0; i < cards.size(); i++) {
 		if (i % 4)
@@ -409,7 +409,7 @@ void WholeCreature() {
 	ImGui::EndChild();
 	ImGui::SameLine();
 
-	ImGui::BeginChild("joints", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("joints", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	Heading("Joints, checked in every pose");
 	if (done < 1)
 		Hint(fmt::format("Checking every age and both sexes: {:.0f}%", done * 100).c_str());

@@ -1076,7 +1076,7 @@ void NaturePage() {
 	const float apart = std::floor(std::clamp((ImGui::GetContentRegionAvail().y - needs) / 24, 0.f, 9.f));
 	const ImVec2 usual = ImGui::GetStyle().ItemSpacing;
 	auto spread = [&] { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(usual.x, usual.y + apart)); };
-	ImGui::BeginChild("nature-left", ImVec2(left - 8, 0));
+	BeginPanel("nature-left", ImVec2(left - 8, 0));
 	const float words = left - 8 - 462 - 24;
 	spread();
 	Heading("Temperament");
@@ -1149,7 +1149,7 @@ void NaturePage() {
 	ImGui::EndGroup();
 	ImGui::EndChild();
 	ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + left, top));
-	ImGui::BeginChild("nature-right", ImVec2(0, 0));
+	BeginPanel("nature-right", ImVec2(0, 0));
 	spread();
 	Heading("Drives: how strongly each need is felt");
 	for (int d = 0; d < NUM_DRIVES; d++) {
@@ -1284,7 +1284,7 @@ void BodyPage() {
 	MakeGenes();
 	BreedTraits::Traits& t = s_proj.traits;
 	const float full = ImGui::GetContentRegionAvail().x;
-	ImGui::BeginChild("about", ImVec2(full * 0.30f, 0), ImGuiChildFlags_Borders);
+	BeginPanel("about", ImVec2(full * 0.30f, 0), ImGuiChildFlags_Borders);
 	const float indent = 100;
 	auto label = [&](const char* text) {
 		ImGui::AlignTextToFramePadding();
@@ -1374,10 +1374,10 @@ void BodyPage() {
 	note(s_proj.milkOnly ? "As Kai norns: a baby lives on the milk of its own breed, or the Baby's Milk vendor, until they are a child." : "Babies eat what they find, as most do.");
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("gifts", ImVec2(full * 0.40f, 0), ImGuiChildFlags_Borders);
+	BeginPanel("gifts", ImVec2(full * 0.40f, 0), ImGuiChildFlags_Borders);
 	Heading("Gifts, and what they cost");
 	Hint("The same changes lightning and the Cryolab make, with the same costs. They hatch with them, for life, and pass them down.");
-	ImGui::BeginChild("giftlist", ImVec2(0, -178));
+	BeginPanel("giftlist", ImVec2(0, -178));
 	// (those chosen first)
 	std::vector<const Lightning::EffectInfo*> list;
 	for (int pass = 0; pass < 2; pass++)
@@ -1453,7 +1453,7 @@ void BodyPage() {
 	}
 	ImGui::EndChild();
 	ImGui::SameLine();
-	ImGui::BeginChild("young", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("young", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	Heading("Their young");
 	static int other = 0;
 	ImGui::AlignTextToFramePadding();
@@ -1667,35 +1667,44 @@ void EveryGene() {
 		ImGui::TableSetupColumn("In", ImGuiTableColumnFlags_WidthFixed, 56);
 		ImGui::TableSetupColumn("Changed by", ImGuiTableColumnFlags_WidthFixed, 92);
 		ImGui::TableHeadersRow();
-		ImGuiListClipper clip;
-		clip.Begin((int)show.size());
-		while (clip.Step())
-			for (int r = clip.DisplayStart; r < clip.DisplayEnd; r++) {
-				const int i = show[r];
-				const RawGene& g = s_genes[i];
-				ImGui::TableNextRow();
+		ImGui::PushTextWrapPos(0); // (a table that scrolls is a window of its own)
+		// (rows as tall as their longest text wrapped, so no list clipper, which
+		// needs them all alike; the columns' widths are the last frame's)
+		static float wide[6] = {};
+		for (int i : show) {
+			const RawGene& g = s_genes[i];
+			const std::string what = g.cut ? "taken out" : says[i], by = g.added >= 0 ? "added" : g.byHand ? "you" : g.why;
+			float high = ImGui::GetTextLineHeight();
+			if (wide[2] > 0)
+				high = std::max({high, ImGui::CalcTextSize(what.c_str(), nullptr, false, wide[2]).y, ImGui::CalcTextSize(KindOf(g), nullptr, false, wide[1]).y, ImGui::CalcTextSize(by.c_str(), nullptr, false, wide[5]).y});
+			ImGui::TableNextRow();
+			auto next = [&, c = 0]() mutable {
 				ImGui::TableNextColumn();
-				if (ImGui::Selectable(fmt::format("{}##g{}", i + 1, i).c_str(), picked == i, ImGuiSelectableFlags_SpanAllColumns))
-					picked = i;
-				ImGui::TableNextColumn();
-				if (g.cut)
-					ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1));
-				ImGui::TextUnformatted(KindOf(g));
-				ImGui::TableNextColumn();
-				ImGui::TextUnformatted(g.cut ? "taken out" : says[i].c_str());
-				ImGui::TableNextColumn();
-				ImGui::TextUnformatted(g.b[4] < 7 ? AGES[g.b[4]] : "?");
-				ImGui::TableNextColumn();
-				ImGui::TextUnformatted((g.b[5] & 32) ? "off" : (g.b[5] & 24) == 8 ? "males" : (g.b[5] & 24) == 16 ? "females" : "both");
-				if (g.cut)
-					ImGui::PopStyleColor();
-				ImGui::TableNextColumn();
-				ImGui::TextColored(ImColor(g.byHand ? GOLD : BLUE), "%s", g.added >= 0 ? "added" : g.byHand ? "you" : g.why.c_str());
-			}
+				wide[c++] = ImGui::GetContentRegionAvail().x;
+			};
+			next();
+			if (ImGui::Selectable(fmt::format("{}##g{}", i + 1, i).c_str(), picked == i, ImGuiSelectableFlags_SpanAllColumns, ImVec2(0, high)))
+				picked = i;
+			next();
+			if (g.cut)
+				ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1));
+			ImGui::TextUnformatted(KindOf(g));
+			next();
+			ImGui::TextUnformatted(what.c_str());
+			next();
+			ImGui::TextUnformatted(g.b[4] < 7 ? AGES[g.b[4]] : "?");
+			next();
+			ImGui::TextUnformatted((g.b[5] & 32) ? "off" : (g.b[5] & 24) == 8 ? "males" : (g.b[5] & 24) == 16 ? "females" : "both");
+			if (g.cut)
+				ImGui::PopStyleColor();
+			next();
+			ImGui::TextColored(ImColor(g.byHand ? GOLD : BLUE), "%s", by.c_str());
+		}
+		ImGui::PopTextWrapPos();
 		ImGui::EndTable();
 	}
 	ImGui::SameLine();
-	ImGui::BeginChild("gene", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	BeginPanel("gene", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	if (picked < 0 || picked >= (int)s_genes.size()) {
 		Heading("One gene");
 		Hint("Choose a gene to see its values and change them. The sliders and the Colour tab come first, and a change made here goes over theirs.");

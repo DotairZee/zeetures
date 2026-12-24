@@ -8,6 +8,7 @@
 #include "common/backend/BackendTexture.h"
 #include "creatures/BreedTraits.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <filesystem>
@@ -199,6 +200,19 @@ int FaceBase(int expr, int shut);
 const Tex& TexOf(const std::string& key, const Pic& p, int gen);
 float FitPic(ImDrawList* dl, const Tex& t, ImVec2 a, ImVec2 b, float maxZoom, ImVec2& corner);
 void Checker(ImDrawList* dl, ImVec2 a, ImVec2 b, float s = 8);
+
+// text painted on a picture, wrapped to the width given
+inline void PaintText(ImDrawList* dl, ImVec2 at, ImU32 colour, const char* text, float width) {
+	dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), at, colour, text, nullptr, std::max(width, 40.f));
+}
+
+// a child window whose text wraps at its right edge unless told otherwise
+// (owner, 2026-12-24: "I want word wrap wherever possible"); ImGui::EndChild
+// ends it, wrapping and all
+inline void BeginPanel(const char* id, ImVec2 size, ImGuiChildFlags child = 0, ImGuiWindowFlags window = 0) {
+	ImGui::BeginChild(id, size, child, window);
+	ImGui::PushTextWrapPos(0);
+}
 std::vector<Placed> PlaceParts(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
 Pic PaintParts(const std::vector<Placed>& parts, int* ox = nullptr, int* oy = nullptr); // (its corner, in their measure)
 Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
