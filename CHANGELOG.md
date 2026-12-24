@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1422 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1426 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.1](#version-0951): 4 commits, 24 December 2026
 - [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
@@ -221,6 +222,59 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 24 December 2026
+
+#### Version 0.95.1
+
+[`72393dcf`](https://github.com/DotairZee/zeetures/commit/72393dcf1f5082b40a0dd79442ac4311e427c952)
+
+## Version 0.95.1
+
+Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and Borg Norns green, and some other creatures' colours change too. The queens have forest green eyes, and their heads no longer come off their necks when they look up. In Old Albia the shower cools creatures instead of heating them, and dropped lemons no longer vanish behind plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569).
+
+### 24 December 2026
+
+#### Old Albia: the shower cools, and dropped lemons stay in sight
+
+[`062da050`](https://github.com/DotairZee/zeetures/commit/062da050156c0dd0ff019edd19d22a2fb2c6cd51)
+
+Both faults are Creatures 1's own, found by LibreCreatures (h4rm0n1c and
+anon569, https://github.com/h4rm0n1c/LibreCreatures) and fixed here our own
+way from its documents; none of its code is used. Credited in CITATIONS.md,
+which Help &gt; About shows.
+
+The shower raised hotness, so creatures came out hotter than they went in. It
+now lowers it.
+
+Lemons hang behind everything else, so one dropped by the jukebox was hidden
+by it, and one dropped by a plant was hidden once the world was next loaded.
+Picked, a lemon now comes forward, behind creatures and Creatures 1's
+foreground scenery as other food is. Those already lying about in a saved
+world do so soon after it loads; those on the tree stay as they were.
+
+#### Tints turn the way the genes say
+
+[`081f7d89`](https://github.com/DotairZee/zeetures/commit/081f7d89e9af04863011083e51d682ea569a4841)
+
+A pigment bleed gene turns the colours into one another one way with more
+rotation than the game's own creatures have, and the other way with less.
+Tints took only how far, never which way, so every creature with more of it
+was coloured the wrong way round: the Hive-Mind Ettins' females, pink by
+their author's notes, came out green, and Borg Norns mauve. Now the queens
+are pink and the Borgs green. Creatures with the stock genes look exactly as
+before, as do those with less rotation than stock, such as the Hive-Mind
+drones. The Body tab's tooltip says which way the colours turn.
+
+#### Hive-Mind Ettins: the females have green eyes, and their heads stay on
+
+[`684a9bda`](https://github.com/DotairZee/zeetures/commit/684a9bda773c83b1ec7699490283de9f751e354a)
+
+The breed's female head is the game's male Worker's picture under a female
+name, with the female Worker's joints, which differ in the view looking up:
+there the head came 7 pixels off the neck. The females now wear the female
+Worker's own head and joints, as the breed's notes say they should, with
+forest green eyes in place of red. The eyes go on after the tint their genes
+give, so they stay green, and Creature's View and the Breeds page show them.
+Every other joint was the Workers' already.
 
 #### Version 0.95.0
 
