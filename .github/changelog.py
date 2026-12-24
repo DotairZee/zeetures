@@ -919,6 +919,10 @@ VERSIONS = [
      "eyes, and their heads no longer come off their necks when they look up. In Old Albia the "
      "shower cools creatures instead of heating them, and dropped lemons no longer vanish behind "
      "plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569)."),
+    ("0.95.2", "58d3684e",
+     "The submarine no longer stops working with norns shut in its airlock when it is called just "
+     "as it sets off, and an egg whose brain genes have mutated to an impossible size hatches "
+     "instead of crashing the game (both reported by Bunni)."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
