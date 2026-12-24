@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1429 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1434 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.95.3](#version-0953): 5 commits, 24 December 2026
 - [0.95.2](#version-0952): 3 commits, 24 December 2026
 - [0.95.1](#version-0951): 4 commits, 24 December 2026
 - [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
@@ -223,6 +224,104 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 24 December 2026
+
+#### Version 0.95.3
+
+[`53f93e80`](https://github.com/DotairZee/zeetures/commit/53f93e809d75bc845078b91aed8ea3d37282380f)
+
+Imported breeds have the right sizes, pictures, and joints at every age; Borg Norns 8.3 work again.
+
+## Version 0.95.3
+
+Imported breeds have the right sizes at every life stage and joints that fit, tested with 164 breed packs from eem.foo: each part grows by the same percentages as in the breed it was drawn over, breeds drawn small on purpose stay small, and pictures or joints that were copied or resized wrongly are mended (the Devil, Mice, and "from Hell" norns and the Eryx Grendels among them). Version 8.3 of the Borg Norns is no longer mistaken for an earlier one and switched off; any that were come back by themselves.
+
+### 24 December 2026
+
+#### Mend breeds whose pictures or joints were copied or resized wrongly
+
+[`a2a77ff0`](https://github.com/DotairZee/zeetures/commit/a2a77ff04579964bca87c9ff49a48fd8525a39f3)
+
+Some imported breeds were still a mess after the last pass, each for a
+reason of its own:
+
+- Devil Norns: babies and children had grown-ups' pictures with joints made
+  smaller for their age, so every limb hung 3 to 6 pixels inside the last.
+- Mice Norns: the right arms and legs were the left ones over again, and
+  one hip was on the belly.
+- Emerald Norns from Hell stood with the pictures of the crouch, and the
+  Desert Norns' and Pixies' joints were a pixel out, which shows on a
+  creature that small. All of them keep their small size.
+- Eryx Grendels had the author's red joint marks left in the pictures,
+  shins hanging under the feet, and a tail tip floating beside the tail.
+
+Each part is now laid over the picture it was drawn from, at one scale,
+and takes its joints from there in fractions of a pixel. Copied pictures
+are replaced by the mirrored ones of the other side, joint marks are
+painted out, and both feet stand on the ground. A few other breeds gain
+from it too: the Maned Peacocks' arm is attached again, and stray dots are
+gone from the Foxy Norns and Pallid Ettins. The Devel Norns' children no
+longer have one foot in the air, which the last pass caused.
+
+#### Breeds' parts grow and hang like those of the breed they were drawn over
+
+[`26e011e3`](https://github.com/DotairZee/zeetures/commit/26e011e3f6680d64fce5643f82cc3ce5d4b3ea28)
+
+Sizes are now measured by what each picture shows, not by its frame with
+the blank edges, so that left and right limbs of the stages without
+pictures of their own match (the game's own breeds' adolescents too).
+
+A breed drawn over one of the game's norns, grendels or ettins is
+recognized by its outlines, and each part grows by the same percentages as
+its source's. Breeds drawn small on purpose stay small: the "from Hell"
+norns 58%, the Mice Norns 49%, and MicroSanta and the MicroGrendel, which
+used to swell, 51% and 52%. The young of breeds whose grown-ups have wings
+or are skeletons (Uriel, Glory, Pegasus, Wizard, Skele) no longer have
+stretched or shrunken bodies, and Kai babies' heads fit them.
+
+Joints that belong to a different picture (the Monsoon Vishnu Norns' heads,
+Melange's elderly, the Devil Norns' babies) are replaced by the source's,
+as are single joints that slipped in one view (from the front, one of the
+Mice Norns' legs hung clear of the body). Joints an author placed by hand
+are kept.
+
+A set's blank pictures no longer count towards its age: the Eryx Grendel
+was taken for a baby and grew by 45%.
+
+#### Imported breeds have the right sizes at every life stage, and joints that fit
+
+[`454af0a8`](https://github.com/DotairZee/zeetures/commit/454af0a8bb6e33f286d3040cc847c48d3e10aa26)
+
+Tested with 164 breed packs from eem.foo, each at every age and in both
+sexes:
+
+- A picture without body data takes its joints from the picture most like
+  it, the breed's own first. Joints that lie well off their picture are
+  replaced the same way (Foxy, Pegasus, Devil, Frog and Denali Norns).
+- An age or sex a pack leaves out is filled from the breed's own pictures
+  before another breed's, so grendel packs no longer show the game's
+  grendels.
+- Wings, hidden parts and breeds drawn at one age no longer upset the
+  sizes of the young, and breeds from the geat set grow as norns do.
+- Files a pack put under the wrong slot go where they are missing, joints
+  alone are not taken for a breed, and a pack of a few new pictures
+  updates the breed it belongs to.
+- Empty, short and oddly marked picture files no longer stop the game or
+  come out in the wrong colors.
+
+#### Borg Norns 8.3 are no longer taken for an older version when a pack holds the other picture format
+
+[`011e31e9`](https://github.com/DotairZee/zeetures/commit/011e31e9cbba45b379889c8c6567404cb25cacad)
+
+A copy of version 8.3 on eem.foo has its pictures in the 15-bit format as
+well, and those were the ones installed: the breed was not recognized and
+was switched off as an earlier version. Both formats are known now, and a
+breed switched off this way comes back by itself. So does Johannes Dams's
+"BorgNorn R", a different breed that shares the name.
+
+Genomes from breed packs are also read more reliably. A breed's slot is
+changed in its genome even when the file has leftover genes after its end
+(14 packs), and its species is found wherever that gene is, so the God
+Norns go into the norn set like other norns.
 
 #### Version 0.95.2
 
