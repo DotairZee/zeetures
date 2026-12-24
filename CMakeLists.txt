@@ -388,6 +388,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Experiments.cpp
 	src/openc2e/creatures/Heredity.cpp
 	src/openc2e/creatures/Pigment.cpp
+	src/openc2e/creatures/PoseModel.cpp
 	src/openc2e/creatures/Collective.cpp
 	src/openc2e/creatures/BorgNorns.cpp
 	src/openc2e/creatures/FlightWeather.cpp
@@ -463,6 +464,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/C1ToolBar.cpp
 	src/openc2e/openc2eimgui/C2EyeView.cpp
 	src/openc2e/openc2eimgui/BreedBuilder.cpp
+	src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 	src/openc2e/openc2eimgui/CrashReport.cpp
 	src/openc2e/openc2eimgui/FilesPreferences.cpp
 	src/openc2e/openc2eimgui/BreedersKit.cpp

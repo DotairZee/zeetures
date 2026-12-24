@@ -33,6 +33,7 @@
 //    dropped generated eyelids the same day).
 
 #include "BreedBuilder.h"
+#include "BreedBuilderInternal.h"
 
 #include "Breeds.h"
 #include "Camera.h"
@@ -80,44 +81,9 @@ namespace fs = std::filesystem;
 
 namespace Openc2eImgui {
 
-namespace {
+namespace Builder {
 
 // ---- body parts ---------------------------------------------------------------------
-
-// the engine's order (SkeletalCreature): letter, parent, the parent's joint it hangs from
-struct PartDef {
-	char letter;
-	int parent;
-	int order;
-	const char* name;
-	std::array<const char*, 6> joints;
-};
-const PartDef PARTS[14] = {
-	{'b', -1, -1, "Body", {"neck", "far thigh", "near thigh", "far arm", "near arm", "tail"}},
-	{'a', 0, 0, "Head", {"neck", "chin"}},
-	{'c', 0, 1, "Thigh, far", {"hip", "knee"}},
-	{'f', 0, 2, "Thigh, near", {"hip", "knee"}},
-	{'i', 0, 3, "Upper arm, far", {"shoulder", "elbow"}},
-	{'k', 0, 4, "Upper arm, near", {"shoulder", "elbow"}},
-	{'m', 0, 5, "Tail root", {"base", "joint"}},
-	{'d', 2, 1, "Shin, far", {"knee", "ankle"}},
-	{'g', 3, 1, "Shin, near", {"knee", "ankle"}},
-	{'j', 4, 1, "Lower arm, far", {"elbow", "wrist"}},
-	{'l', 5, 1, "Lower arm, near", {"elbow", "wrist"}},
-	{'e', 7, 1, "Foot, far", {"ankle", "toe"}},
-	{'h', 8, 1, "Foot, near", {"ankle", "toe"}},
-	{'n', 6, 1, "Tail tip", {"joint", "end"}},
-};
-// the list's order: head, body, the near leg, the far leg, the arms, the tail
-const int LIST[14] = {1, 0, 3, 8, 12, 2, 7, 11, 5, 10, 4, 9, 6, 13};
-// drawing order for each direction faced (right, left, toward, away)
-const int ZORDER[4][14] = {{6, 13, 2, 7, 11, 4, 9, 0, 1, 5, 3, 8, 10, 12},
-	{6, 13, 3, 8, 12, 5, 10, 0, 1, 2, 7, 11, 4, 9},
-	{6, 13, 2, 4, 9, 5, 3, 7, 8, 10, 0, 11, 12, 1},
-	{2, 4, 9, 1, 5, 3, 7, 8, 10, 11, 12, 0, 6, 13}};
-// pose string position -> part
-const int LOOKUP[14] = {1, 0, 2, 7, 11, 3, 8, 12, 4, 9, 5, 10, 6, 13};
-const char* AGES[7] = {"Baby", "Child", "Adolescent", "Youth", "Adult", "Old", "Senile"};
 
 int JointCount(int pi) {
 	return pi == 0 ? 6 : 2;
@@ -133,19 +99,6 @@ int PartIndex(char letter) {
 }
 
 // ---- pictures -----------------------------------------------------------------------
-
-struct Pt {
-	float x = -1, y = -1;
-	bool set() const { return x >= 0 && y >= 0; }
-};
-
-struct Pic {
-	int w = 0, h = 0;
-	std::vector<uint8_t> px; // RGBA
-	bool empty() const { return w <= 0 || h <= 0; }
-	uint8_t* at(int x, int y) { return &px[(size_t(y) * w + x) * 4]; }
-	const uint8_t* at(int x, int y) const { return &px[(size_t(y) * w + x) * 4]; }
-};
 
 Pic NewPic(int w, int h) {
 	Pic p;
@@ -404,39 +357,6 @@ void WriteAtt(const fs::path& path, const std::vector<std::vector<Pt>>& joints) 
 
 // ---- the project ----------------------------------------------------------------------
 
-struct View {
-	std::string file; // in the project's pictures folder
-	std::vector<Pt> joints;
-	bool cut = false; // background removed
-};
-struct Part {
-	bool drawEach = false;
-	bool autoSize = true;
-	float percent = 100;
-	bool mirror = true;
-	// life stage -> picture (frame number 0-9; a head's 0-119: view + 10 eyes
-	// shut + 20 x expression, as the game numbers them) -> view
-	std::map<int, std::map<int, View>> ages;
-	bool drawn() const {
-		for (auto& [a, vs] : ages)
-			if (!vs.empty())
-				return true;
-		return false;
-	}
-	bool drawnAt(int age) const {
-		auto it = ages.find(age);
-		return it != ages.end() && !it->second.empty();
-	}
-};
-struct Project {
-	std::string name;
-	int species = 0;
-	int slot = -1; // given when first installed
-	int refSlot = -1;
-	Part parts[14];
-	std::string installed; // when it was last installed
-};
-
 Project s_proj;
 bool s_haveProject = false;
 fs::path s_dir;
@@ -463,6 +383,7 @@ std::string Serialize(const Project& p) {
 	s += "slot=" + (p.slot >= 0 ? breedSlotName(p.slot) : std::string()) + "\n";
 	s += "reference=" + (p.refSlot >= 0 ? breedSlotName(p.refSlot) : std::string()) + "\n";
 	s += "installed=" + p.installed + "\n";
+	s += fmt::format("flight={}\n", p.flight);
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
 		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror);
@@ -531,6 +452,8 @@ bool Deserialize(const std::string& text, Project& p) {
 				p.slot = v.empty() ? -1 : breedSlotFromName(v);
 			else if (k == "reference")
 				p.refSlot = v.empty() ? -1 : breedSlotFromName(v);
+			else if (k == "flight")
+				p.flight = std::clamp(std::atoi(v.c_str()), 0, 3);
 			else if (k == "installed")
 				p.installed = v;
 		}
@@ -670,13 +593,6 @@ std::vector<std::string> ProjectNames() {
 
 // ---- the reference breed's pictures and body data ---------------------------------------
 
-struct PartSet {
-	std::vector<Pic> frames;
-	std::vector<std::vector<Pt>> joints; // 10 lines
-	std::string stem; // the file it came from, "" if none
-	bool ok() const { return !frames.empty() && joints.size() >= 10; }
-};
-
 std::string Stem(int pi, int species, bool female, int age, int slot) {
 	return fmt::format("{}{}{}{}", PARTS[pi].letter, species + (female ? 4 : 0), age, breedSlotName(slot));
 }
@@ -807,7 +723,7 @@ const View* SizingView(int pi, const Part& pt, int age) {
 }
 
 // how much the drawing at `age` is scaled for the game (auto: to the reference's length)
-float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr) {
+float SizeScale(int pi, int age, bool female, float* autoPercent) {
 	const Part& pt = s_proj.parts[pi];
 	float k = pt.percent / 100.f;
 	const View* v = SizingView(pi, pt, age);
@@ -828,16 +744,8 @@ float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr) {
 	return k;
 }
 
-struct Made {
-	std::vector<Pic> frames;
-	std::vector<std::vector<Pt>> joints;
-	std::string error;
-	std::array<bool, 10> own{}; // a picture made from its own drawing
-};
-
 // ---- a head's faces ------------------------------------------------------------------------
 
-const char* EXPRESSIONS[6] = {"Neutral", "Happy", "Sad", "Angry", "Scared", "Tired"}; // the game's order
 
 int FaceBase(int expr, int shut) {
 	return 20 * expr + 10 * shut;
@@ -1013,11 +921,6 @@ bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, co
 
 // ---- textures -----------------------------------------------------------------------------
 
-struct Tex {
-	Texture t;
-	int gen = -1;
-	int w = 0, h = 0;
-};
 std::map<std::string, Tex> s_tex;
 
 const Tex& TexOf(const std::string& key, const Pic& p, int gen) {
@@ -1030,11 +933,7 @@ const Tex& TexOf(const std::string& key, const Pic& p, int gen) {
 	return t;
 }
 
-ImU32 CheckA = IM_COL32(58, 60, 68, 255), CheckB = IM_COL32(72, 74, 84, 255);
-const ImU32 GOLD = IM_COL32(255, 224, 140, 255), BLUE = IM_COL32(110, 170, 240, 255), GREEN = IM_COL32(110, 200, 120, 255),
-			RED = IM_COL32(230, 110, 100, 255);
-
-void Checker(ImDrawList* dl, ImVec2 a, ImVec2 b, float s = 8) {
+void Checker(ImDrawList* dl, ImVec2 a, ImVec2 b, float s) {
 	dl->AddRectFilled(a, b, CheckA);
 	for (float y = a.y; y < b.y; y += s)
 		for (float x = a.x; x < b.x; x += s)
@@ -1063,7 +962,7 @@ void JointDot(ImDrawList* dl, ImVec2 p, ImU32 col, float r = 5) {
 
 // ---- composing a whole creature (the live preview) -----------------------------------------
 
-Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false) {
+std::vector<Placed> PlaceParts(int age, bool female, const std::string& pose, int expression, bool shut) {
 	int dir = pose[0] == '0' ? 3 : pose[0] == '1' ? 2 : pose[0] == '2' ? 0 : 1;
 	int frame[14];
 	for (int i = 0; i < 14; i++) {
@@ -1080,48 +979,65 @@ Pic Compose(int age, bool female, const std::string& pose, int expression = 0, b
 			fr[i] = nullptr;
 	if (!fr[0] || !fr[1])
 		return {};
-	int x[14] = {}, y[14] = {};
-	bool placed[14] = {};
-	placed[0] = true;
+	Placed at[14];
+	at[0].part = 0;
 	for (int i = 1; i < 14; i++) {
 		int par = PARTS[i].parent, f = frame[i], pf = frame[par];
-		if (!fr[i] || !placed[par] || f >= (int)jt[i]->size() || pf >= (int)jt[par]->size())
+		if (!fr[i] || at[par].part < 0 || f >= (int)jt[i]->size() || pf >= (int)jt[par]->size())
 			continue;
 		const auto& pj = (*jt[par])[pf];
 		int ord = par == 0 ? PARTS[i].order : 1;
 		if (ord >= (int)pj.size() || (*jt[i])[f].empty())
 			continue;
-		x[i] = x[par] + (int)std::lround(pj[ord].x) - (int)std::lround((*jt[i])[f][0].x);
-		y[i] = y[par] + (int)std::lround(pj[ord].y) - (int)std::lround((*jt[i])[f][0].y);
-		placed[i] = true;
+		at[i].jx = at[par].x + (int)std::lround(pj[ord].x);
+		at[i].jy = at[par].y + (int)std::lround(pj[ord].y);
+		at[i].x = at[i].jx - (int)std::lround((*jt[i])[f][0].x);
+		at[i].y = at[i].jy - (int)std::lround((*jt[i])[f][0].y);
+		at[i].part = i;
 	}
-	int lx = 1 << 30, ly = 1 << 30, hx = -(1 << 30), hy = -(1 << 30);
-	auto pic = [&](int i) -> const Pic* {
-		int f = frame[i] + (i == 1 ? FaceBase(expression, shut) : 0);
-		return placed[i] && fr[i] && f < (int)fr[i]->size() ? &(*fr[i])[f] : nullptr;
-	};
-	for (int i = 0; i < 14; i++)
-		if (const Pic* p = pic(i))
-			lx = std::min(lx, x[i]), ly = std::min(ly, y[i]), hx = std::max(hx, x[i] + p->w), hy = std::max(hy, y[i] + p->h);
-	if (hx <= lx)
-		return {};
-	Pic out = NewPic(hx - lx, hy - ly);
+	std::vector<Placed> out;
 	for (int z = 0; z < 14; z++) {
 		int i = ZORDER[dir][z];
-		const Pic* p = pic(i);
-		if (!p)
+		int f = frame[i] + (i == 1 ? FaceBase(expression, shut) : 0);
+		if (at[i].part < 0 || !fr[i] || f >= (int)fr[i]->size())
 			continue;
-		for (int yy = 0; yy < p->h; yy++)
-			for (int xx = 0; xx < p->w; xx++) {
-				const uint8_t* s = p->at(xx, yy);
-				if (s[3] < 128)
-					continue;
-				uint8_t* d = out.at(x[i] - lx + xx, y[i] - ly + yy);
-				d[0] = s[0], d[1] = s[1], d[2] = s[2], d[3] = 255;
-			}
+		at[i].frame = f;
+		at[i].pic = &(*fr[i])[f];
+		out.push_back(at[i]);
 	}
 	return out;
 }
+
+Pic PaintParts(const std::vector<Placed>& parts, int* ox, int* oy) {
+	int lx = 1 << 30, ly = 1 << 30, hx = -(1 << 30), hy = -(1 << 30);
+	for (auto& a : parts)
+		lx = std::min(lx, a.x), ly = std::min(ly, a.y), hx = std::max(hx, a.x + a.pic->w), hy = std::max(hy, a.y + a.pic->h);
+	if (hx <= lx)
+		return {};
+	Pic out = NewPic(hx - lx, hy - ly);
+	for (auto& a : parts)
+		for (int yy = 0; yy < a.pic->h; yy++)
+			for (int xx = 0; xx < a.pic->w; xx++) {
+				const uint8_t* s = a.pic->at(xx, yy);
+				if (s[3] < 128)
+					continue;
+				uint8_t* d = out.at(a.x - lx + xx, a.y - ly + yy);
+				d[0] = s[0], d[1] = s[1], d[2] = s[2], d[3] = 255;
+			}
+	if (ox)
+		*ox = lx;
+	if (oy)
+		*oy = ly;
+	return out;
+}
+
+Pic Compose(int age, bool female, const std::string& pose, int expression, bool shut) {
+	return PaintParts(PlaceParts(age, female, pose, expression, shut));
+}
+
+// direction, then head, body, far leg (thigh, shin, foot), near leg, far arm, near arm, tail
+const std::string WALK[4] = {"2" "11" "011" "211" "21" "01" "11", "2" "11" "120" "112" "11" "11" "11", "2" "11" "211" "011" "01" "21" "11",
+	"2" "11" "112" "120" "11" "11" "11"};
 
 // ---- file choosing (SDL's dialog answers on another thread) -----------------------------------
 
@@ -1574,6 +1490,8 @@ int s_age = 4; // adult
 int s_key = 0; // the view being worked on (frame number 0-9)
 int s_face = 0, s_shut = 0; // a head's: expression 0-5, eyes shut
 int s_joint = 0; // the joint a click places
+bool s_whole = false; // the Whole creature view
+std::string s_goTab = "Sprites"; // a tab to turn to
 int s_dragJoint = -1;
 bool s_previewFemale = false;
 int s_previewAge = 4;
@@ -1961,6 +1879,18 @@ bool Thumb(const char* id, const Pic* p, const std::string& key, int gen, ImVec2
 
 void SpritesTab() {
 	TakePicked();
+	if (Choice("One part", !s_whole))
+		s_whole = false;
+	ImGui::SameLine(0, 2);
+	if (Choice("Whole creature", s_whole))
+		s_whole = true;
+	ImGui::SameLine();
+	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
+								: "Draw or bring in each part, and place its joints.");
+	if (s_whole) {
+		WholeCreature();
+		return;
+	}
 	Part& pt = s_proj.parts[s_part];
 	ImGui::BeginChild("parts", ImVec2(240, 0), ImGuiChildFlags_None);
 	PartsColumn();
@@ -2199,8 +2129,6 @@ void SpritesTab() {
 	dl->AddRectFilled(a + ImVec2(0, size.y - 50), a + size, IM_COL32(84, 70, 52, 255));
 	ImGui::Dummy(size);
 	// poses: direction, then head, body, far leg (thigh, shin, foot), near leg, far arm, near arm, tail
-	static const std::string WALK[4] = {"2" "11" "011" "211" "21" "01" "11", "2" "11" "120" "112" "11" "11" "11", "2" "11" "211" "011" "01" "21" "11",
-		"2" "11" "112" "120" "11" "11" "11"};
 	static const std::string TURN[4] = {"2" "11111111111111", "1" "44444444444444", "3" "11111111111111", "0" "44444444444444"};
 	int step = (int)(ImGui::GetTime() / (s_previewMode == 2 ? 0.9 : 0.28)) % 4;
 	std::string pose = s_previewMode == 0 ? "2" "11111111111111" : s_previewMode == 1 ? WALK[step] : TURN[step];
@@ -2258,13 +2186,32 @@ void SpritesTab() {
 	ImGui::EndChild();
 }
 
+bool Choice(const char* label, bool chosen) {
+	ImGui::PushStyleColor(ImGuiCol_Button, chosen ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+	bool clicked = ImGui::Button(label);
+	ImGui::PopStyleColor();
+	return clicked;
+}
+
+void Heading(const char* text) {
+	ImGui::TextColored(ImColor(GOLD), "%s", text);
+}
+
+void Hint(const char* text) {
+	ImGui::PushTextWrapPos(0);
+	ImGui::TextDisabled("%s", text);
+	ImGui::PopTextWrapPos();
+}
+
 void ComingTab(const char* what) {
 	ImGui::Spacing();
 	ImGui::TextDisabled("%s", what);
 	ImGui::TextDisabled("Coming later: the Sprites tab comes first.");
 }
 
-} // namespace
+} // namespace Builder
+
+using namespace Builder;
 
 Texture BuilderIcon(int which) {
 	static Texture icons[2];
@@ -2318,7 +2265,8 @@ void DrawBreedBuilder() {
 	// opens the Builder at that project (made if new), part letter, age and
 	// view; steps (any of "guess,install,lay"): guess the joints of every
 	// drawing without them, install the breed, lay an egg of it (once the
-	// world runs); "popup": open Test in Game's choices; "testf" or "testm" (with "baby", as
+	// world runs); "whole": the Whole creature view; "tab:Colour": that tab;
+	// "popup": open Test in Game's choices; "testf" or "testm" (with "baby", as
 	// a baby): put a test creature in the hand, then
 	// down where the hand is 40 ticks later, then every way of passing on
 	// their genes is tried. Messages are printed.
@@ -2430,6 +2378,19 @@ void DrawBreedBuilder() {
 						}
 				Changed();
 			}
+			// "joints": print the joint check; "nudge": and move each one in
+			if (const bool nudge = steps.find("nudge") != std::string::npos; nudge || steps.find("joints") != std::string::npos) {
+				std::vector<Gap> gaps;
+				for (int round = 0; round < (nudge ? 4 : 1); round++) {
+					while (JointCheck(gaps) < 1)
+						;
+					for (auto& g : gaps)
+						fmt::print("* Breed Builder: {} px gap at {} ({}, {} {}): joint {} of {}\n", g.px, PARTS[g.part].name, g.pose, AGES[g.age], g.female ? "female" : "male", g.fixJoint, PARTS[g.fixPart].name);
+					fmt::print("* Breed Builder: {} loose joints\n", gaps.size());
+					if (nudge && !gaps.empty())
+						NudgeJoint(gaps[0]);
+				}
+			}
 			if (steps.find("install") != std::string::npos) {
 				Install(s_message);
 				fmt::print("* Breed Builder: {}\n", s_message);
@@ -2442,6 +2403,9 @@ void DrawBreedBuilder() {
 				testAt = 20;
 				s_testSex = steps.find("testm") != std::string::npos;
 			}
+			s_whole = steps.find("whole") != std::string::npos;
+			if (const size_t at = steps.find("tab:"); at != std::string::npos)
+				s_goTab = steps.substr(at + 4, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 4);
 			if (!part.empty() && PartIndex(part[0]) >= 0)
 				s_part = PartIndex(part[0]);
 			if (!age.empty())
@@ -2483,18 +2447,25 @@ void DrawBreedBuilder() {
 		ImGuiUtils::EndWindow();
 		return;
 	}
+	struct TabDef {
+		const char* name;
+		void (*draw)();
+	};
+	static const TabDef tabs[] = {
+		{"Sprites", SpritesTab},
+		{"Genome", [] { ComingTab("The genome: traits on sliders, starting from a stock genome."); }},
+		{"Rules", [] { ComingTab("The breed's own rules, in sentences."); }},
+		{"Colour", [] { ComingTab("Colours for the whole body, an area, or each part."); }},
+		{"Egg", [] { ComingTab("The breed's egg, in the game's own outlines."); }},
+		{"Voice", [] { ComingTab("How they sound."); }},
+		{"Description", [] { ComingTab("The breed's name, story, and author."); }},
+	};
 	if (ImGui::BeginTabBar("builder")) {
-		static bool firstSprites = true;
-		if (ImGui::BeginTabItem("Sprites", nullptr, firstSprites ? ImGuiTabItemFlags_SetSelected : 0)) {
-			firstSprites = false;
-			SpritesTab();
-			ImGui::EndTabItem();
-		}
-		for (auto [tab, what] : {std::pair<const char*, const char*>{"Genome", "The genome: traits on sliders, starting from a stock genome."}, {"Rules", "The breed's own rules, in sentences."},
-				 {"Tint", "Colours for the whole body, an area, or each part."}, {"Egg", "The breed's egg, in the game's own outlines."},
-				 {"Voice", "How they sound."}, {"Description", "The breed's name, story, and author."}})
-			if (ImGui::BeginTabItem(tab)) {
-				ComingTab(what);
+		for (auto& t : tabs)
+			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
+				if (s_goTab == t.name)
+					s_goTab.clear();
+				t.draw();
 				ImGui::EndTabItem();
 			}
 		ImGui::EndTabBar();
