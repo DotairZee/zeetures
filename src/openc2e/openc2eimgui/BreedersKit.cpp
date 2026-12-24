@@ -815,6 +815,10 @@ struct ImportPlan {
 
 static std::unique_ptr<ImportPlan> s_plan;
 static std::string s_breed_message;
+// picks still to be looked at, one import each (BreedImportTurns), and
+// whether the open one is one of several
+static std::vector<std::vector<std::string>> s_turns;
+static bool s_several = false;
 
 static std::mutex s_pick_mutex;
 static std::vector<std::string> s_picked;
@@ -1216,6 +1220,51 @@ static void findSlotQuestions(ImportPlan& plan) {
 
 static const BreedInfo* oldBorgInstalled();
 
+// a breed made in Zeetures has this file
+static bool isTraitsFile(const std::string& name) {
+	return name != Builder::MIX_FILE && to_ascii_lowercase(fs::path(name).extension().string()) == ".zeetures";
+}
+
+// what was picked, as imports to look at one after another
+static void takePicks(const std::vector<std::string>& picked) {
+	std::vector<std::pair<std::string, bool>> packs;
+	auto add = [&](const fs::path& p) {
+		bool zeetures = false;
+		if (to_ascii_lowercase(p.extension().string()) == ".zip") {
+			ImportPlan in;
+			gather(p, in);
+			for (auto& f : in.files)
+				zeetures |= isTraitsFile(f.name);
+		}
+		packs.push_back({p.string(), zeetures});
+	};
+	for (auto& p : picked) {
+		std::error_code ec;
+		if (!fs::is_directory(p, ec)) {
+			add(p);
+			continue;
+		}
+		std::vector<fs::path> in;
+		for (auto& e : fs::recursive_directory_iterator(p, ec))
+			if (e.is_regular_file())
+				in.push_back(e.path());
+		std::sort(in.begin(), in.end());
+		size_t was = packs.size();
+		for (auto& f : in)
+			add(f);
+		// (nothing of ours in it: the folder, by its own name)
+		if (std::none_of(packs.begin() + was, packs.end(), [](auto& k) { return k.second; })) {
+			packs.resize(was);
+			packs.push_back({p, false});
+		}
+	}
+	s_plan.reset();
+	s_turns = BreedImportTurns(packs);
+	s_several = s_turns.size() > 1;
+	if (s_several)
+		s_breed_message.clear();
+}
+
 static void planImport(const std::vector<std::string>& picked) {
 	auto plan = std::make_unique<ImportPlan>();
 	for (auto& p : picked) {
@@ -1223,6 +1272,13 @@ static void planImport(const std::vector<std::string>& picked) {
 		if (!plan->source.empty())
 			plan->source += ", ";
 		plan->source += fs::path(p).filename().string();
+	}
+	// (several breeds of ours in one zip or folder, which would be mixed up)
+	if (std::count_if(plan->files.begin(), plan->files.end(), [](auto& f) { return isTraitsFile(f.name); }) > 1) {
+		plan->files.clear();
+		plan->problems.push_back("There is more than one breed made in Zeetures in it. Import each breed's own zip.");
+		s_plan = std::move(plan);
+		return;
 	}
 	std::string base = picked.empty() ? "Imported breed" : fs::path(picked[0]).stem().string();
 	std::snprintf(plan->name, sizeof(plan->name), "%s", base.c_str());
@@ -2009,9 +2065,18 @@ static void SlotDialog(ImportPlan& plan) {
 	ImGui::EndPopup();
 }
 
+// (one of several: what was said of the others stays)
+static void installThis(ImportPlan& plan) {
+	const std::string before = s_several && !s_breed_message.empty() ? s_breed_message + "\n" : "";
+	installPlan(plan);
+	s_breed_message = before + s_breed_message;
+}
+
 static void ImportReview() {
 	ImportPlan& plan = *s_plan;
 	ImGui::SeparatorText("Import");
+	if (!s_turns.empty())
+		ImGui::TextDisabled("%s", s_turns.size() == 1 ? "One more after this." : fmt::format("{} more after this.", s_turns.size()).c_str());
 	ImGui::Text("From: %s", plan.source.c_str());
 	ImGui::SetNextItemWidth(260);
 	ImGui::InputText("Name", plan.name, sizeof(plan.name));
@@ -2113,13 +2178,13 @@ static void ImportReview() {
 	if (!any)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Install")) {
-		installPlan(plan);
+		installThis(plan);
 		s_plan.reset();
 	}
 	if (!any)
 		ImGui::EndDisabled();
 	ImGui::SameLine();
-	if (ImGui::Button("Cancel"))
+	if (ImGui::Button(s_turns.empty() ? "Cancel" : "Skip This One"))
 		s_plan.reset();
 }
 
@@ -2132,8 +2197,33 @@ void BreedsPage() {
 			std::lock_guard<std::mutex> lock(s_pick_mutex);
 			picked.swap(s_picked);
 		}
+		// developer aid: OPENC2E_TEST_BREED_PICK="zip;zip" picks them as the
+		// file window would; with OPENC2E_TEST_BREED_PICK_INSTALL each is
+		// installed as its turn comes
+		if (static bool done = false; !done) {
+			done = true;
+			if (const char* t = devenv("OPENC2E_TEST_BREED_PICK")) {
+				std::istringstream in(t);
+				for (std::string p; std::getline(in, p, ';');)
+					picked.push_back(p);
+			}
+		}
 		if (!picked.empty())
-			planImport(picked);
+			takePicks(picked);
+		if (!s_plan && !s_turns.empty()) {
+			const std::vector<std::string> next = std::move(s_turns.front());
+			s_turns.erase(s_turns.begin());
+			planImport(next);
+			if (devenv("OPENC2E_TEST_BREED_PICK_INSTALL")) {
+				installThis(*s_plan);
+				for (auto& g : s_plan->groups)
+					fmt::print("* Breed pick: {} -> {} {} slot {}\n", s_plan->source, s_plan->name, BreedSpeciesName(g.species), breedSlotName(g.target));
+				for (auto& pr : s_plan->problems)
+					fmt::print("* Breed pick: {}: {}\n", s_plan->source, pr);
+				s_plan.reset();
+				fmt::print("* Breed pick: {}\n", s_breed_message);
+			}
+		}
 	}
 	static int sel_species = -1, sel_slot = -1;
 	auto& breeds = KnownBreeds();

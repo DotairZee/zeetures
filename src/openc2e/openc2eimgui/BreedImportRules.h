@@ -13,7 +13,10 @@
 // was drawn for another breed's body data, and may stand in for one the
 // breed lacks), and is left out unless the player ticks it.
 
+#include <cstddef>
 #include <set>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace Openc2eImgui {
@@ -65,6 +68,27 @@ inline std::vector<bool> StrayBreedGroups(const std::vector<PackSlotGroup>& grou
 		stray[i] = BreedPartRegions(g.parts) <= 2 && g.files * 10 <= groups[largest].files;
 	}
 	return stray;
+}
+
+// Packs picked together are one import, since a breed may come in several
+// (its pictures in one zip and its genomes in another). A zip made in
+// Zeetures is a whole breed, though, with rules, an egg, and a voice of its
+// own, and most of them ask for the same slot (aa), so two in one import
+// were mixed up. Each has an import to itself, in the order picked, and
+// what is left goes together, where the first of it was.
+// (picked: each path, and whether it is a zip made in Zeetures)
+inline std::vector<std::vector<std::string>> BreedImportTurns(const std::vector<std::pair<std::string, bool>>& picked) {
+	std::vector<std::vector<std::string>> turns;
+	size_t together = (size_t)-1;
+	for (auto& [path, zeetures] : picked) {
+		if (zeetures || together == (size_t)-1) {
+			if (!zeetures)
+				together = turns.size();
+			turns.push_back({path});
+		} else
+			turns[together].push_back(path);
+	}
+	return turns;
 }
 
 } // namespace Openc2eImgui

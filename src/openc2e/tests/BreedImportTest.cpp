@@ -145,3 +145,12 @@ TEST(BreedImport, ScaledPictureIsTheSourcesOwn) {
 	// the same source and size: the cached one
 	EXPECT_EQ(gallery.scaled(oldArm, 0.5f), oldScaled);
 }
+
+TEST(BreedImport, BreedsMadeInZeeturesTakeTurns) {
+	using Turns = std::vector<std::vector<std::string>>;
+	EXPECT_EQ(Openc2eImgui::BreedImportTurns({}), Turns{});
+	// a breed in two zips stays one import
+	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"sprites.zip", false}, {"genomes.zip", false}}), (Turns{{"sprites.zip", "genomes.zip"}}));
+	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"mine.zip", true}, {"yours.zip", true}}), (Turns{{"mine.zip"}, {"yours.zip"}}));
+	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"sprites.zip", false}, {"mine.zip", true}, {"genomes.zip", false}}), (Turns{{"sprites.zip", "genomes.zip"}, {"mine.zip"}}));
+}
