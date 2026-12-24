@@ -121,6 +121,7 @@ struct Project {
 	// ("hunger" -100 to 100, 0 as it came), then those made gene by gene
 	// (BreedBuilderGenome.cpp)
 	std::string genomeFile, genomeLabel;
+	std::string character; // the one last chosen for the sliders ("Explorer"), or ""
 	std::map<std::string, int> dials;
 	std::map<std::pair<int, int>, int> geneBytes; // {gene, byte from its type} -> value
 	std::set<int> cutGenes;
@@ -306,6 +307,8 @@ bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, 
 bool ReadyForGame(std::string& msg);
 bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems);
 bool TestInGame(std::string& msg);
+bool TestCreatureHere(); // one is in the world now
+bool TestButton(const std::string& missing); // Test in Game (true: clicked), or Remove from Game; missing: why it can't be tested yet, or ""
 bool Install(std::string& msg);
 int DrawnCount(int pi, int age);
 int DrawnOf(int pi);

@@ -8,6 +8,7 @@
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
 #include "C2KitsInternal.h"
+#include "HelpWindow.h"
 #include "ImGuiUtils.h"
 #include "creatures/Pheromones.h"
 #include "creatures/Recipes.h"
@@ -459,7 +460,12 @@ void OwnRules() {
 	NewRule();
 	ImGui::EndChild();
 	ImGui::Separator();
-	ImGui::TextDisabled("The rules as text. The game's Pheromone Guide has every word they can use.");
+	ImGui::TextDisabled("The rules as text. The");
+	ImGui::SameLine(0, ImGui::CalcTextSize(" ").x);
+	if (ImGui::TextLink("Pheromone Guide"))
+		OpenHelpTopic("Pheromone Guide"); // (data/help/help-topics.md)
+	ImGui::SameLine(0, ImGui::CalcTextSize(" ").x);
+	ImGui::TextDisabled("has every word they can use.");
 	static char text[16384];
 	static std::string shown;
 	static bool editing = false;

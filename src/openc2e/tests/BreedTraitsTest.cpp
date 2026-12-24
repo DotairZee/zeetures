@@ -7,6 +7,8 @@
 #include "openc2e/creatures/RuleText.h"
 
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <gtest/gtest.h>
 #include <string>
 
@@ -110,4 +112,35 @@ TEST(BreedTraits, SoundsAndPicturesAreLookedAt) {
 	EXPECT_FALSE(BreedTraits::isPng({}));
 	EXPECT_FALSE(BreedTraits::isWav({'M', 'Z', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}));
 	EXPECT_FALSE(BreedTraits::isPng({'R', 'I', 'F', 'F'}));
+}
+
+// The Help's Pheromone Guide (data/help/help-topics.md): every rule it shows,
+// in bold and beginning with who it is for, can be read as a breed's own.
+TEST(BreedTraits, ThePheromoneGuidesRulesCanAllBeRead) {
+	std::ifstream in(std::filesystem::path(__FILE__).parent_path() / "../../../data/help/help-topics.md");
+	if (!in)
+		GTEST_SKIP() << "the help's text is not beside the source";
+	std::string line, rules;
+	bool guide = false;
+	int n = 0;
+	while (std::getline(in, line)) {
+		if (line.rfind("## ", 0) == 0)
+			guide = line == "## Pheromone Guide";
+		if (!guide || line.rfind("- **", 0) != 0)
+			continue;
+		std::string rule = line.substr(4, line.find("**", 4) - 4);
+		if (rule.find(' ') == std::string::npos || !(rule.rfind("scent ", 0) == 0 || rule.rfind("breed", 0) == 0 || rule.rfind("others ", 0) == 0))
+			continue;
+		if (rule.back() == ':')
+			rule.pop_back();
+		rules += rule + "\n", n++;
+	}
+	EXPECT_GE(n, 18);
+	RuleText::Options o;
+	o.extraWho = RuleText::breedWords("0-aa");
+	o.scentKnown = [](const std::string& s) { return s == "norn-care"; };
+	const RuleText::Parsed p = RuleText::parse(rules, o);
+	for (auto& e : p.errors)
+		ADD_FAILURE() << e.text << ": " << e.why;
+	EXPECT_EQ((int)(p.rules.size() + p.scents.size()), n);
 }

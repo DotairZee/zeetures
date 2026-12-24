@@ -511,18 +511,11 @@ void ChecklistWindow() {
 		Hint(show == 2 ? "No problems found." : "Everything is done.");
 	ImGui::EndChild();
 	const auto missing = MissingParts();
-	ImGui::BeginDisabled(!missing.empty());
-	if (ImGui::Button("Test in Game") || (test && missing.empty())) {
+	if (TestButton(missing.empty() ? "" : MissingText(missing)) || (test && missing.empty())) {
 		if (TestInGame(s_message))
 			SetBreedBuilderOpen(false);
-	}
-	ImGui::EndDisabled();
-	if (!missing.empty()) {
-		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-			ImGuiUtils::SetTooltip("%s", MissingText(missing).c_str());
-		if (test)
-			s_message = MissingText(missing);
-	}
+	} else if (test)
+		s_message = MissingText(missing);
 	ImGui::SameLine();
 	if (ImGui::Button("Close"))
 		s_checkOpen = false;

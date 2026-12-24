@@ -1113,7 +1113,87 @@ Show any of them on the Ecology Kit's map; "Tint the world, too" colours the mai
 
 ### Making your own
 
-The rules are in the plain-text file pheromones.txt. Its own notes explain every line, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney, and grendel.grouchy name one kind of grendel.
+The rules are in the plain-text file pheromones.txt. The [[Pheromone Guide]] has every word they can use, its own notes explain them again, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney, and grendel.grouchy name one kind of grendel.
+
+## Pheromone Guide
+
+Every word a scent rule can use: in the Breed Builder's Rules tab, under "The rules as text", and in pheromones.txt (see [[Scents]]). Each rule is a line of its own, and a line that can't be read is left out. Anything after a # is a note to yourself.
+
+### A scent
+
+Name each scent of your own on a line first. The name is one word. The game's own scents, such as norn-care, need no line.
+
+- **scent lullaby spread 0.12 fade 0.03**
+- **spread:** how freely it flows through an open doorway, 0 to 0.24 (usually 0.12).
+- **fade:** the share of it lost each step, 0 to 1 (usually 0.02, about a minute to fade by half). There are two steps a second.
+- **habituate:** those who stay in it get used to it, over this many ticks. Ten ticks are a second.
+
+### Who a rule is for
+
+A rule begins with who it is for:
+
+- **breed:** one of the breed whose rules these are. Only in the Breed Builder.
+- **others:** any creature who is not of the breed. Only in the Breed Builder.
+- **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
+- **:female** or **:male** after it: that sex alone, as in breed:female.
+- **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
+- **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
+
+### Giving scents off
+
+- **breed emit lullaby 1:** they give the scent off. 1 is as much as a creature usually does.
+- **breed mask lullaby:** they give none of it off, whatever other rules say.
+- **breed mark harm lullaby 1 600:** whatever harms them carries the scent from then on, this strongly, for this many ticks. "help" in place of "harm" marks what does them good, and "felt:18,31" what sets off those chemicals.
+
+### What a scent does
+
+- **others smell lullaby chem 44 3:** smelling it adds a chemical to their body: its number, then how much each step where the scent is full. Less than 0 takes it away.
+- **breed smell lullaby follow 1:** they go where it is stronger. The number is how much they want to; 1 is middling.
+- **breed smell lullaby avoid 1:** they go where it is weaker.
+- **for** and a drive, after follow or avoid: they want to as much as they want that drive eased. The drives are pain, pleasure, hunger, cold, hot, tired, sleepy, lonely, crowded, fear, bored, anger, sex, injury, suffocate, thirst, and stress.
+- **tend,** after follow: they tickle whoever gives it off, and bring them food or a toy, if that creature is of their kind and in need. "any-kind" after it: of any kind. "heal": their touch eases pain, and may cure illness.
+- **defend,** after follow: they go for whoever carries it as a mark.
+- **breed smell lullaby bring 6,13 1 drop 0.5:** they carry things of these categories towards it, and put them down where it is at least this strong. Some categories: 5 eggs, 6 food, 9 gadgets, 13 toys, 25 fruit.
+- **others smell lullaby serve emitter follow bring-food guard 1:** they serve whoever gives it off. Leave out any of the three that you don't want.
+- **even-own,** in any smell rule: they smell it even while they give it off themselves. Creatures are otherwise used to their own.
+- **own-trail,** in place of a scent, to follow or avoid: their own scent, where they have lately been.
+
+### Rules without a scent
+
+- **breed feel 24 1:** a chemical in their own body, and how much each step.
+- **breed seasonal 1.5:** how strongly the seasons change them, -3 to 3; 0 is usual.
+- **breed shield 0.5:** when the same creature hits them again, each blow hurts this share of the one before, 0 to 1.
+- **breed imprint first-seen 0.9:** they bond to the first creature or hand they see, this strongly, 0 to 1. "creature" or "hand" in place of "first-seen" is only that.
+- **breed hive choir near join kin 1:** what one of the hive learns, all of them learn. The hive's name comes first. "near" falls off with distance, and "world" reaches everywhere. "join" says whom a kiss brings in: kin, any, or none. The number is how much of the lesson the others get, 0 to 2.
+- **breed carry-germ rust pace day spread touch,sneeze:** they carry a germ that turns others into their breed, a part at a time. "pace" is minutes, hour, day, or season, or a number of ticks, 50 or more. "spread" is touch, sneeze, or blow. It can also have "parts tail,arms,legs,body,head" (the order they turn in), "antibodies on" or "off", "passes all" or "self", and "mind serve" or "free".
+
+### Only when
+
+Any rule can end in "when" and one or more of these, with "and" between them:
+
+- **Themselves:** asleep, awake, ill, hurt (harmed in the last few seconds), dead, carrying, empty (carrying nothing), amphibious (breathes water), or wary (has learned to keep clear of grendels).
+- **The world:** day, night, spring, summer, autumn, or winter.
+- **A chemical in them:** its number, then more or less than an amount from 0 to 255, as in 3>100 (hungry).
+- **Company:** others>2 or others<1, the living creatures close by.
+- **Contentment:** content>0.7 or content<0.3, from 0 to 1.
+- **The scent where they are:** here>0.5 or here<0.2, from 0 to 1. Only in a smell rule.
+
+### Numbers for chemicals
+
+- **How much of a drive they have,** for "when": 1 pain, 2 need for pleasure, 3 hunger, 4 coldness, 5 hotness, 6 tiredness, 7 sleepiness, 8 loneliness, 9 crowdedness, 10 fear, 11 boredom, 12 anger, 13 sex drive, 14 injury, 15 suffocation, 16 thirst, 17 stress.
+- **To raise a drive,** for "chem" and "feel": its number and 17 more, so 24 for sleepiness.
+- **To ease a drive:** its number and 34 more, so 44 for fear.
+- **Reward and punishment:** 52 and 53.
+
+[[Chemicals]] says what the others do.
+
+### Some to copy
+
+- **others smell lullaby chem 44 3** calms everyone near them.
+- **breed@old-senile feel 24 1 when night** makes the old sleepier at night.
+- **breed:female smell norn-care follow 1 tend when awake and 3<100** has the females look after the young, if they are not hungry themselves.
+- **breed emit lullaby 1 when content>0.7** gives the scent off only while they are happy.
+- **others smell lullaby avoid for fear 1 when here>0.5** keeps others away from where it is strongest.
 
 ## Getting about, and new places
 

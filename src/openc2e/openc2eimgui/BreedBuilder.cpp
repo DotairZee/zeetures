@@ -401,6 +401,8 @@ std::string Serialize(const Project& p) {
 		s += "painteyes=1\n";
 	if (!p.genomeFile.empty())
 		s += "genome=" + p.genomeFile + "\ngenomelabel=" + p.genomeLabel + "\n";
+	if (!p.character.empty())
+		s += "character=" + p.character + "\n";
 	for (auto& [k, v] : p.dials)
 		if (v)
 			s += fmt::format("dial={},{}\n", k, v);
@@ -507,6 +509,8 @@ bool Deserialize(const std::string& text, Project& p) {
 				p.genomeFile = fs::path(v).filename().string();
 			else if (k == "genomelabel")
 				p.genomeLabel = v;
+			else if (k == "character")
+				p.character = v;
 			else if (k == "dial" && v.find(',') != std::string::npos)
 				p.dials[v.substr(0, v.find(','))] = std::clamp(std::atoi(v.c_str() + v.find(',') + 1), -100, 100);
 			else if (k == "cutgene")
@@ -1497,9 +1501,60 @@ void FindTestGenomes() {
 		s_testGenome = 0;
 }
 
+// the test creatures in the world now, alive or dead
+std::vector<AgentRef> TestCreaturesHere() {
+	std::vector<AgentRef> out;
+	for (auto& a : world.agents)
+		if (a && !a->isDying() && a->family == 4 && TestCreatures::is(a.get()))
+			out.push_back(AgentRef(a));
+	return out;
+}
+bool TestCreatureHere() {
+	return !TestCreaturesHere().empty();
+}
+
+// taken out of the world at once (owner, 2026-12-24): nobody dies, and
+// nothing of them stays
+void RemoveFromGame(std::string& msg) {
+	int n = 0;
+	for (auto& a : TestCreaturesHere())
+		if (a) {
+			if (a->carriedby)
+				a->carriedby->dropCarried(a);
+			if (a->invehicle)
+				a->invehicle->dropCarried(a);
+			a->kill();
+			n++;
+		}
+	msg = n ? "The test creature is out of the world." : "There is no test creature in the world.";
+}
+
+// Test in Game, or Remove from Game while one is in the world; true when Test
+// in Game was clicked
+bool TestButton(const std::string& missing) {
+	bool test = false;
+	if (TestCreatureHere()) {
+		if (ImGui::Button("Remove from Game"))
+			RemoveFromGame(s_message);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("Take the test creature out of the world, wherever they are. You can then test another.");
+		return false;
+	}
+	ImGui::BeginDisabled(!missing.empty());
+	test = ImGui::Button("Test in Game");
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : missing.c_str());
+	return test;
+}
+
 bool TestInGame(std::string& msg) {
 	if (!ReadyForGame(msg))
 		return false;
+	if (TestCreatureHere()) {
+		msg = "A test creature is in the world already: Remove from Game first.";
+		return false;
+	}
 	if (!world.hand() || !world.map) {
 		msg = "Open a world first.";
 		return false;
@@ -1726,11 +1781,13 @@ void ProjectBar() {
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
+	// (the buttons on the right; "Remove from Game" is the longer)
+	const float right = 570 + (TestCreatureHere() ? ImGui::CalcTextSize("Remove from Game").x - ImGui::CalcTextSize("Test in Game").x : 0);
 	{
 		// (as much of it as leaves the buttons on the right their room)
 		const std::string saved = ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60));
 		const std::string what = fmt::format("{}, slot {}", SpeciesWord(s_proj.species), s_proj.slot >= 0 ? breedSlotName(s_proj.slot) : "chosen when installed");
-		const float room = ImGui::GetWindowWidth() - 570 - ImGui::GetCursorPosX() - 18;
+		const float room = ImGui::GetWindowWidth() - right - ImGui::GetCursorPosX() - 18;
 		std::string shown = what + "   |   " + saved + "   |   undo kept between sessions";
 		if (ImGui::CalcTextSize(shown.c_str()).x > room)
 			shown = what + "   |   " + saved;
@@ -1739,21 +1796,17 @@ void ProjectBar() {
 		ImGui::TextDisabled("%s", shown.c_str());
 	}
 	ImGui::SameLine();
-	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - 570));
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - right));
 	auto missing = MissingParts();
 	const auto [done, of] = ChecklistCount();
 	if (ImGui::Button(fmt::format("Checklist: {} of {}###checklist", done, of).c_str()))
 		OpenChecklist();
 	ImGui::SameLine();
-	ImGui::BeginDisabled(!missing.empty());
-	if (ImGui::Button("Test in Game") || s_showTestPopup) {
+	if (TestButton(missing.empty() ? "" : MissingText(missing)) || s_showTestPopup) {
 		s_showTestPopup = false;
 		FindTestGenomes();
 		ImGui::OpenPopup("test in game");
 	}
-	ImGui::EndDisabled();
-	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-		ImGuiUtils::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : MissingText(missing).c_str());
 	TestPopup();
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!missing.empty());
@@ -1825,7 +1878,9 @@ void PartsColumn() {
 			if (k == 1)
 				what = "the end";
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 225);
-		ImGui::TextWrapped("  %d  %s: %s", k + 1, PARTS[s_part].joints[k], what);
+		ImGui::Text("  %d  ", k + 1);
+		ImGui::SameLine(0, 0); // (the words wrap under themselves)
+		ImGui::TextWrapped("%s: %s", PARTS[s_part].joints[k], what);
 		ImGui::PopTextWrapPos();
 	}
 	ImGui::TextColored(ImColor(GOLD), "Angles");
@@ -1945,11 +2000,27 @@ void DrawingBox(ImVec2 size) {
 	for (int k = 0; k + 1 < (int)v->joints.size(); k++)
 		if (s_part != 0 && v->joints[k].set() && v->joints[k + 1].set())
 			dl->AddLine(toScreen(v->joints[k]), toScreen(v->joints[k + 1]), GOLD, 1);
+	std::vector<std::pair<ImVec2, ImVec2>> names; // where each is written
 	for (int k = 0; k < (int)v->joints.size(); k++)
 		if (v->joints[k].set()) {
 			ImVec2 s = toScreen(v->joints[k]);
 			JointDot(dl, s, k == 0 ? GOLD : BLUE);
-			dl->AddText(s + ImVec2(9, -7), k == 0 ? GOLD : BLUE, PARTS[s_part].joints[k]);
+			// (its name inside the box, and below any joint's in the same place)
+			const char* name = PARTS[s_part].joints[k];
+			const float w = ImGui::CalcTextSize(name).x, h = ImGui::GetTextLineHeight();
+			ImVec2 at = s + ImVec2(9, -7);
+			if (at.x + w > b.x - 2)
+				at.x = s.x - 9 - w;
+			for (bool moved = true; moved;) {
+				moved = false;
+				for (auto& [p0, p1] : names)
+					if (at.x < p1.x && at.x + w > p0.x && at.y < p1.y && at.y + h > p0.y)
+						at.y = p1.y, moved = true;
+			}
+			names.push_back({at, at + ImVec2(w, h)});
+			for (ImVec2 d : {ImVec2(-1, 0), ImVec2(1, 0), ImVec2(0, -1), ImVec2(0, 1)}) // (read over any drawing)
+				dl->AddText(at + d, IM_COL32(0, 0, 0, 200), name);
+			dl->AddText(at, k == 0 ? GOLD : BLUE, name);
 		}
 	dl->AddText(ImVec2(a.x + 4, b.y - 16), IM_COL32(220, 220, 220, 200), fmt::format("{} x {}, shown {:.0f}%", p.w, p.h, z * 100).c_str());
 }
@@ -2084,8 +2155,10 @@ void SpritesTab() {
 	// your drawing and the reference
 	ImGui::Spacing();
 	float boxW = 330, boxH = 330;
+	const float boxLeft = ImGui::GetCursorPosX();
 	ImGui::BeginGroup();
 	const View* cur = FindView(pt, s_age, CurKey());
+	ImGui::AlignTextToFramePadding(); // (level with the reference's, which has a menu)
 	if (s_part == 1)
 		ImGui::TextColored(ImColor(GOLD), "Your drawing: %s, eyes %s", EXPRESSIONS[s_face], s_shut ? "shut" : "open");
 	else
@@ -2120,17 +2193,23 @@ void SpritesTab() {
 		}
 		ImGui::SameLine();
 		ImGui::TextDisabled("Place:");
+		// (a body has six: on to further rows, never wider than the drawing,
+		// so that the reference stays beside it)
 		for (int k = 0; k < JointCount(s_part); k++) {
-			ImGui::SameLine();
 			bool set = (int)cur->joints.size() > k && cur->joints[k].set();
-			if (ImGui::RadioButton(fmt::format("{}{}##j{}", PARTS[s_part].joints[k], set ? "" : "?", k).c_str(), s_joint == k))
+			const std::string name = fmt::format("{}{}", PARTS[s_part].joints[k], set ? "" : "?");
+			ImGui::SameLine();
+			if (ImGui::GetCursorPosX() + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(name.c_str()).x > boxLeft + boxW)
+				ImGui::NewLine();
+			if (ImGui::RadioButton(fmt::format("{}##j{}", name, k).c_str(), s_joint == k))
 				s_joint = k;
 		}
 
 	}
 	ImGui::EndGroup();
-	ImGui::SameLine(0, 16);
+	ImGui::SameLine(boxLeft + boxW + 16);
 	ImGui::BeginGroup();
+	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Reference");
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(250);
@@ -2239,7 +2318,11 @@ void SpritesTab() {
 	// the live preview
 	BeginPanel("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	ImGui::TextColored(ImColor(GOLD), "Live preview");
+	static const char* about = "Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts drawn, each with at least a side view and its joints.";
 	ImVec2 a = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, 300);
+	// (a little shorter where the window is, so that nothing below needs scrolling to)
+	const float below = 6 * ImGui::GetFrameHeightWithSpacing() + ImGui::CalcTextSize(about, nullptr, false, size.x).y;
+	size.y = std::floor(std::clamp(ImGui::GetContentRegionAvail().y - below, 200.f, 300.f));
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(a, a + ImVec2(size.x, size.y - 50), IM_COL32(38, 52, 44, 255));
 	dl->AddRectFilled(a + ImVec2(0, size.y - 50), a + size, IM_COL32(84, 70, 52, 255));
@@ -2288,18 +2371,16 @@ void SpritesTab() {
 		ImGui::NewLine(); // (no room beside them)
 	ImGui::SetNextItemWidth(110);
 	ImGui::BeginDisabled(s_previewFaces);
-	ImGui::Combo("Expression", &s_previewExpr, EXPRESSIONS, 6);
+	int shownFace = expr; // (every face in turn: the menu names the one shown)
+	if (ImGui::Combo("Expression", &shownFace, EXPRESSIONS, 6))
+		s_previewExpr = shownFace;
 	ImGui::EndDisabled();
 	ImGui::Checkbox("Blink", &s_previewBlink);
 	ImGui::SameLine();
 	ImGui::Checkbox("Every face in turn", &s_previewFaces);
-	if (s_previewFaces) {
-		ImGui::SameLine();
-		ImGui::TextDisabled("(%s)", EXPRESSIONS[expr]);
-	}
 	ImGui::Spacing();
 	ImGui::PushTextWrapPos(0);
-	ImGui::TextDisabled("Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts drawn, each with at least a side view and its joints.");
+	ImGui::TextDisabled("%s", about);
 	ImGui::PopTextWrapPos();
 	ImGui::EndChild();
 }
@@ -2381,7 +2462,9 @@ void DrawBreedBuilder() {
 	// "popup": open Test in Game's choices; "testf" or "testm" (with "baby", as
 	// a baby): put a test creature in the hand, then
 	// down where the hand is 40 ticks later, then every way of passing on
-	// their genes is tried. Messages are printed.
+	// their genes is tried ("remove": and then they are taken out again; "stay":
+	// the Builder stays open meanwhile).
+	// Messages are printed.
 	static bool tested = false;
 	static bool layWhenReady = false;
 	if (layWhenReady && world.tickcount > 20) {
@@ -2396,11 +2479,12 @@ void DrawBreedBuilder() {
 	}
 	static unsigned int testAt = 0, dropAt = 0, tellAt = 0;
 	static AgentRef dropped;
+	static bool removeAfter = false, stay = false;
 	if (tellAt && world.tickcount > tellAt) {
 		tellAt = 0;
 		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
 			if (auto* c = dynamic_cast<oldCreature*>(t->getCreature())) {
-				fmt::print("* Breed Builder: they give off {:.2f} of \"lullaby\"; tongue {}; laugh \"{}\"; air {}, water {}\n", Pheromones::levelAt("lullaby", dropped.get()), dropped->voice && dropped->voice->entries().size() > 6 ? dropped->voice->entries()[4].name + "-" + dropped->voice->entries()[5].name : "none", BreedTraits::sound(dropped.get(), "ha", 1), c->getChemical(95), c->getChemical(96));
+				fmt::print("* Breed Builder: they give off {:.2f} of \"lullaby\"; tongue {}; laugh \"{}\"; air {}, oxygen {}; {}\n", Pheromones::levelAt("lullaby", dropped.get()), dropped->voice && dropped->voice->entries().size() > 6 ? dropped->voice->entries()[4].name + "-" + dropped->voice->entries()[5].name : "none", BreedTraits::sound(dropped.get(), "ha", 1), c->getChemical(96), c->getChemical(95), c->breathesWater() ? c->breathesAir() ? "breathes air and water" : "breathes water only" : "breathes air only");
 			}
 		if (auto* t = dynamic_cast<CreatureAgent*>(dropped.get()))
 			fmt::print("* Breed Builder: the test creature is {} at {:.0f}, {:.0f}\n", t->getCreature()->isAlive() ? "alive" : "dead", dropped->x, dropped->y);
@@ -2418,6 +2502,13 @@ void DrawBreedBuilder() {
 			bool up = Lightning::raise(dropped.lock(), &what);
 			fmt::print("* Breed Builder: raised {} ({}), {}\n", up, what, TestCreatures::is(dropped.get()) ? "still a test creature" : "NOW A REAL ONE");
 		}
+		if (removeAfter) { // ("remove")
+			const size_t before = TestCreaturesHere().size();
+			std::string again;
+			const bool second = TestInGame(again);
+			RemoveFromGame(s_message);
+			fmt::print("* Breed Builder: {} test creature, a second {} ({}); {} {} left\n", before, second ? "WORKED" : "refused", again, s_message, TestCreaturesHere().size());
+		}
 	}
 	if (testAt && world.tickcount > testAt) {
 		testAt = 0;
@@ -2426,7 +2517,7 @@ void DrawBreedBuilder() {
 		for (auto& g : s_testGenomes)
 			fmt::print("* Breed Builder: genome \"{}\"\n", g.label);
 		dropAt = ok ? world.tickcount + 40 : 0;
-		if (ok)
+		if (ok && !stay)
 			s_open = false;
 	}
 	if (dropAt && world.tickcount > dropAt) {
@@ -2523,6 +2614,8 @@ void DrawBreedBuilder() {
 				s_testAge = 0;
 			if (steps.find("test") != std::string::npos) {
 				testAt = 20;
+				removeAfter = steps.find("remove") != std::string::npos;
+				stay = steps.find("stay") != std::string::npos;
 				s_testSex = steps.find("testm") != std::string::npos;
 			}
 			s_whole = steps.find("whole") != std::string::npos;

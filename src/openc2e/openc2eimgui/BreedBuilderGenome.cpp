@@ -244,13 +244,14 @@ float DialValue(const char* key) {
 	return it == s_proj.dials.end() ? 0 : it->second / 100.0f;
 }
 
-void Breathing(std::vector<RawGene>& genes, int kind) { // 1 air and water, 2 water alone
+// 0 air alone, 1 air and water, 2 water alone, whatever the genome they start
+// from breathes (a Frog Norn's both, a MerNorn's by age). An ordinary norn's
+// is as 0 has it already.
+void Breathing(std::vector<RawGene>& genes, int kind) {
 	for (auto& g : genes)
-		if (IsEmitter(g) && g.b[DATA] == 1 && g.b[DATA + 1] == 4 && g.b[DATA + 2] == 9 && (g.b[DATA + 3] == 95 || g.b[DATA + 3] == 96)) {
-			if (kind == 1)
-				Put(g, 2, 0, "Breathes"); // (the sense that is always on)
-			else
-				Put(g, 7, g.b[DATA + 7] ^ 4, "Breathes"); // (inverted)
+		if (IsEmitter(g) && g.b[DATA] == 1 && g.b[DATA + 1] == 4 && (g.b[DATA + 2] == 9 || g.b[DATA + 2] == 0) && (g.b[DATA + 3] == 95 || g.b[DATA + 3] == 96)) {
+			Put(g, 2, kind == 1 ? 0 : 9, "Breathes"); // (the sense that is always on, or that of air)
+			Put(g, 7, kind == 2 ? g.b[DATA + 7] | 4 : g.b[DATA + 7] & ~4, "Breathes"); // (inverted: full where there is none)
 		}
 }
 
@@ -430,8 +431,7 @@ void MakeGenes() {
 		});
 	if (const float v = DialValue("fertility"))
 		TurnFertility(s_genes, v);
-	if (const int b = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0; b > 0)
-		Breathing(s_genes, b);
+	Breathing(s_genes, s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0);
 	if (s_proj.milkOnly)
 		MilkOnly(s_genes);
 	if (s_baseRead)
@@ -894,8 +894,40 @@ const std::vector<Character>& Characters() {
 	return c;
 }
 
-void BeA(const Character& c) {
+const Character NO_CHARACTER{"None", "", {}, {}, {}};
+
+// the sliders are as this character sets them
+bool IsNow(const Character& c) {
+	for (int i = 0; i < NUM_TRAITS; i++)
+		if (std::fabs(s_proj.traits.temperament[i].middle - c.temperament[i]) > 0.02f)
+			return false;
+	for (int i = 0; i < NUM_MIND_GENES; i++)
+		if (std::fabs(s_proj.traits.mind[i].middle - c.mind[i]) > 0.02f)
+			return false;
+	for (auto& d : DRIVES) {
+		int want = 0;
+		for (auto& [k, v] : c.drives)
+			if (std::string(k) == d.key)
+				want = v / 2;
+		if ((s_proj.dials.count(d.key) ? s_proj.dials.at(d.key) : 0) != want)
+			return false;
+	}
+	return true;
+}
+
+// what the menu shows: the character they are, or the one they began as
+std::string CharacterNow() {
+	for (auto& c : Characters())
+		if (IsNow(c))
+			return c.name;
+	if (IsNow(NO_CHARACTER))
+		return "None";
+	return s_proj.character.empty() ? "Your own" : s_proj.character + ", changed";
+}
+
+void BeA(const Character& c, bool none = false) {
 	Change();
+	s_proj.character = none ? "" : c.name;
 	for (int i = 0; i < NUM_TRAITS; i++)
 		s_proj.traits.temperament[i].middle = c.temperament[i];
 	for (int i = 0; i < NUM_MIND_GENES; i++)
@@ -1057,9 +1089,14 @@ void NaturePage() {
 	ImGui::SameLine(0, 24);
 	ImGui::TextColored(ImColor(GOLD), "A character");
 	ImGui::SameLine();
-	if (ImGui::BeginCombo("##character", "choose one", ImGuiComboFlags_WidthFitPreview)) {
+	const std::string character = CharacterNow();
+	if (ImGui::BeginCombo("##character", character.c_str(), ImGuiComboFlags_WidthFitPreview)) {
+		if (ImGui::Selectable("None", character == "None"))
+			BeA(NO_CHARACTER, true);
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("The temperament, mind, and drive sliders back in the middle.");
 		for (auto& c : Characters()) {
-			if (ImGui::Selectable(c.name))
+			if (ImGui::Selectable(c.name, character == c.name))
 				BeA(c);
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("%s Sets the temperament, mind, and drive sliders; change them from there.", c.about);
@@ -1323,7 +1360,7 @@ void BodyPage() {
 		note("They walk, climb, and swim.");
 	label("Breathes");
 	const int breathes = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0;
-	static const char* kinds[] = {"Air", "Air and water", "Water only"};
+	static const char* kinds[] = {"Air only", "Air and water", "Water only"};
 	ImGui::SetNextItemWidth(170);
 	if (ImGui::BeginCombo("##breathes", kinds[std::clamp(breathes, 0, 2)])) {
 		for (int k = 0; k < 3; k++)
@@ -1460,7 +1497,7 @@ void BodyPage() {
 	ImGui::TextUnformatted("One of them, and");
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(-1);
-	const char* others[] = {"another of the breed", "a creature of another breed"};
+	const char* others[] = {"one from the same breed", "one from another breed"};
 	static bool chosen = false;
 	if (!chosen)
 		other = 1, chosen = true;
