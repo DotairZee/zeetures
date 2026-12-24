@@ -129,6 +129,15 @@ void scaleJoints(attFile& att, const Sizes& from, const Sizes& to) {
 struct Carried {
 	attFile att;
 	float alike = 0, off = -1, share = 0;
+	// how far each of its own joints is from there, and which are strays
+	struct Moved {
+		int view;
+		unsigned int at;
+		float dy;
+		bool stray;
+	};
+	std::vector<Moved> moved;
+	attFile own;
 	bool copied = false; // its own are the game's joints for some other picture
 	// its own with the strays put right: single joints far from where they
 	// belong in a view drawn as the source's is, when the rest are not (from
@@ -202,13 +211,15 @@ const Carried& carriedFor(char part, int species, bool female, int stage, int sl
 			}
 			if (n && (best.off < 0 || sum / n < best.off)) {
 				best.att = att, best.off = sum / n, best.alike = m.alike;
-				best.mended = own, best.strays.clear();
+				best.mended = own, best.strays.clear(), best.own = own, best.moved.clear();
 				std::vector<float> offs;
 				for (auto& j : joints)
 					offs.push_back(j.off);
 				std::nth_element(offs.begin(), offs.begin() + (long)offs.size() / 2, offs.end());
 				const float far = strayAt(offs[offs.size() / 2], mine->size());
 				const auto count = std::count_if(joints.begin(), joints.end(), [&](const Joint& j) { return j.off > far; });
+				for (auto& j : joints)
+					best.moved.push_back({j.view, j.at, (float)(int)own.attachments[j.view][j.at + 1] - (float)(int)att.attachments[j.view][j.at + 1], count * 4 <= (long)joints.size() && j.sure && j.off > far});
 				if (count * 4 <= (long)joints.size())
 					for (auto& j : joints)
 						if (j.sure && j.off > far) {
@@ -239,6 +250,10 @@ float strayAt(float usual, float size) {
 	if (usual > 1.5f)
 		return 1e9f;
 	return std::max({3.0f, 4 * usual + 1, 0.15f * size});
+}
+
+bool movedAlike(float one, float other) {
+	return std::fabs(one) >= 2 && std::fabs(one - other) <= 1;
 }
 
 bool worthTaking(float own, float other) {
@@ -297,21 +312,12 @@ static const Made& nearer(char part, int species, bool female, int stage, int sl
 const attFile* better(char part, int species, bool female, int stage, int slot) {
 	// Drawn over one of the game's pictures: its joints, if the part's own
 	// are for a different picture of the game's (the Monsoon Vishnu Norns'
-	// heads, up to 11 pixels off), or if most of the set's are far from
-	// where its pictures' are (the Devil Norns' babies). Joints an author
-	// placed by hand are otherwise theirs to place.
+	// heads, up to 11 pixels off). Joints an author placed by hand are
+	// otherwise theirs to place. (A whole set with joints for another size,
+	// as the Devil Norns' young: PartMend.h.)
 	if (part <= 'l') {
 		const Carried& c = carriedFor(part, species, female, stage, slot);
-		bool take = c.copied && c.alike >= 0.96f;
-		if (!take && c.off > 1.5f) {
-			int far = 0;
-			for (char other = 'c'; other <= 'l'; other++) {
-				const Carried& o = carriedFor(other, species, female, stage, slot);
-				far += o.off > 2 && o.share > 0.2f;
-			}
-			take = far >= 5;
-		}
-		if (take) {
+		if (c.copied && c.alike >= 0.96f) {
 			static std::map<std::string, bool> told;
 			if (const std::string stem = stemOf(part, species, female, stage, slot); !told[stem]) {
 				told[stem] = true;
@@ -325,7 +331,24 @@ const attFile* better(char part, int species, bool female, int stage, int slot) 
 				told[stem] = true;
 				fmt::print("* {}'s stray joints put right (view/joint):{}\n", stem, c.strays);
 			}
-			return &c.mended;
+			// (but not one its author moved alike on the other side, from the
+			// front or back: one of the Devel Norns' children's feet was
+			// raised and not the other, a hair under being a stray)
+			static std::map<std::string, attFile> kept;
+			const std::string stem = stemOf(part, species, female, stage, slot);
+			if (auto it = kept.find(stem); it != kept.end())
+				return &it->second;
+			attFile att = c.mended;
+			if (part >= 'c') {
+				const char other = part <= 'h' ? (part <= 'e' ? part + 3 : part - 3) : (part <= 'j' ? part + 2 : part - 2);
+				for (auto& m : c.moved)
+					for (auto& o : carriedFor(other, species, female, stage, slot).moved)
+						if (m.stray && m.view >= 8 && o.view == m.view && o.at == m.at && !o.stray && movedAlike(m.dy, o.dy)) {
+							att.attachments[m.view][m.at] = c.own.attachments[m.view][m.at];
+							att.attachments[m.view][m.at + 1] = c.own.attachments[m.view][m.at + 1];
+						}
+			}
+			return &(kept[stem] = att);
 		}
 	}
 	const Made& own = nearer(part, species, female, stage, slot);

@@ -38,6 +38,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/BodyDataMatch.h"
 #include "creatures/DrawnOver.h"
+#include "creatures/PartMend.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/Starfreckle.h"
@@ -1035,6 +1036,8 @@ void SkeletalCreature::skeletonInit() {
 	std::shared_ptr<creaturesImage> shinLeft, shinRight;
 	std::shared_ptr<creaturesImage> bodyPicture; // (as found, before any colouring)
 
+	std::array<int, 7> legIndex; // (body and legs of a set mended whole)
+	legIndex.fill(-1);
 	for (int i = 0; i < SkeletalPartCount(); i++) { // CV hackery
 		if (engine.version == 1) // TODO: this is hackery to skip tails for C1
 			if (i == 6 || i == 13)
@@ -1214,7 +1217,20 @@ void SkeletalCreature::skeletonInit() {
 				throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
 		}
 
-		if (!mended && ownJoints && engine.version == 2 && foundstage >= 0)
+		// (a pack's pictures and joints, mended where they were copied or
+		// resized from the game's and left wrong: PartMend.h)
+		static const bool noMend = devenv("OPENC2E_NO_PART_MEND") != nullptr; // (to compare)
+		const PartMend::Mended* repaired = nullptr;
+		if (!noMend && !mended && ownJoints && engine.version == 2 && foundstage >= 0)
+			repaired = &PartMend::mend(x, spe, foundfemale, foundstage, foundvar);
+		if (x >= 'b' && x <= 'h' && repaired && repaired->wholeSet)
+			legIndex[x - 'b'] = i;
+		if (repaired && repaired->image)
+			images[i] = repaired->image;
+		const PartMend::Exact* exact = repaired && repaired->joints ? &repaired->exact : nullptr;
+		if (exact)
+			att[i] = repaired->att;
+		else if (!mended && ownJoints && engine.version == 2 && foundstage >= 0)
 			if (const attFile* better = BodyDataMatch::better(x, spe, foundfemale, foundstage, foundvar))
 				att[i] = *better; // (its own lie off the picture)
 
@@ -1321,9 +1337,11 @@ void SkeletalCreature::skeletonInit() {
 			bodyFoundStage = foundstage, bodySpe = spe, bodyFemale = foundfemale, bodyVar = foundvar;
 		if (std::fabs(k - 1.0f) > 0.01f) {
 			images[i] = world.gallery->scaled(images[i], k);
-			for (auto& pose : att[i].attachments)
-				for (auto& v : pose)
-					v = (unsigned int)std::lround(v * k);
+			for (size_t f = 0; f < att[i].attachments.size(); f++)
+				for (size_t j = 0; j < att[i].attachments[f].size(); j++) {
+					auto& v = att[i].attachments[f][j];
+					v = (unsigned int)std::lround(k * (exact && f < exact->size() ? (*exact)[f][j] : (float)v));
+				}
 		}
 		// colour morphs (Heredity.h; owner, 2026-12-17): its own inherited
 		// colouring, before age, lightning and the weather change it.
@@ -1432,6 +1450,27 @@ void SkeletalCreature::skeletonInit() {
 			if (float k = Collective::glow(this, rgb); k > 0)
 				tinge(rgb[0], rgb[1], rgb[2], 0.75f * k);
 	}
+	// a set mended whole stands with both feet on the ground, from the front
+	// and the back: rounding, joint after joint, had one in the air
+	if (std::count(legIndex.begin(), legIndex.end(), -1) == 0)
+		for (unsigned int f = 8; f < 10; f++) {
+			std::array<int, 2> soles{};
+			bool drawnBoth = true;
+			for (int side = 0; side < 2; side++) {
+				const int first = legIndex[1 + 3 * side], second = legIndex[2 + 3 * side], foot = legIndex[3 + 3 * side];
+				auto y = [&](int part, int joint) { return (int)att[part].attachments[f][2 * joint + 1]; };
+				const int low = PartMend::lowestDrawn(*images[foot], f);
+				drawnBoth &= low >= 0;
+				soles[side] = y(legIndex[0], 1 + side) + y(first, 1) - y(first, 0) + y(second, 1) - y(second, 0) + low - y(foot, 0);
+			}
+			if (!drawnBoth)
+				continue;
+			const auto up = PartMend::levelled(soles[0], soles[1]);
+			for (int side = 0; side < 2; side++) {
+				auto& v = att[legIndex[3 + 3 * side]].attachments[f][1];
+				v = (unsigned int)std::max(0, (int)v + up[side]);
+			}
+		}
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)
 		makeSwimFrames();

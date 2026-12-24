@@ -29,12 +29,6 @@ namespace {
 // every frog breed drawn over it hangs its limbs)
 constexpr const char* NORNS = "abcefghijk";
 
-bool gameBreed(int species, int slot) {
-	if (species == 0)
-		return slot <= 'l' - 'a';
-	return species < 3 && slot == 0;
-}
-
 std::string stemOf(char part, int species, bool female, int stage, int slot) {
 	return fmt::format("{}{}{}{}", part, species + (female ? 4 : 0), stage, breedSlotName(slot));
 }
@@ -87,6 +81,12 @@ bool readPicture(const std::string& stem, Outline& out) {
 }
 
 } // namespace
+
+bool gameBreed(int species, int slot) {
+	if (species == 0)
+		return slot <= 'l' - 'a';
+	return species < 3 && slot == 0;
+}
 
 float Outline::size() const {
 	float sum = 0;

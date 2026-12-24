@@ -36,6 +36,9 @@ struct Outline {
 	float size() const;
 };
 
+// one of the game's own
+bool gameBreed(int species, int slot);
+
 // a picture file's outlines, or null
 const Outline* outlineOf(const std::string& stem);
 // the same from a picture's pixels: `on` says whether (x, y) is drawn

@@ -33,6 +33,10 @@ const attFile* joints(char part, int species, bool female, int stage, int slot);
 // wrong, none of them is believed (the Denali Norns' male child).
 const attFile* better(char part, int species, bool female, int stage, int slot);
 
+// were the same joints of a left and a right limb moved up or down alike, by
+// their author?
+bool movedAlike(float one, float other);
+
 // for the tests: how unlike in size two pictures' ten views are (0 the same)
 struct Size {
 	int width, height;

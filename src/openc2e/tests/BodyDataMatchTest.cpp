@@ -37,3 +37,9 @@ TEST(BodyDataMatch, OnlyAJointFarBeyondTheRestIsStray) {
 	EXPECT_LT(30.0f, BodyDataMatch::strayAt(3.0f, 27)); // (all placed by hand)
 	EXPECT_LT(5.0f, BodyDataMatch::strayAt(0.0f, 60)); // (little, on so large a picture)
 }
+
+TEST(BodyDataMatch, AJointMovedAlikeOnBothSidesIsItsAuthors) {
+	EXPECT_TRUE(BodyDataMatch::movedAlike(-3, -3)); // (the Devel Norns' children's feet)
+	EXPECT_FALSE(BodyDataMatch::movedAlike(-3, 0)); // (one foot only)
+	EXPECT_FALSE(BodyDataMatch::movedAlike(1, 1)); // (hardly moved)
+}
