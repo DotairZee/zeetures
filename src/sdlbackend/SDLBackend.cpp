@@ -784,6 +784,10 @@ void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int fra
 	if (x + drawnw * options.scale <= 0 || x >= numeric_cast<int>(getWidth()) || y + drawnh * options.scale <= 0 || y >= numeric_cast<int>(getHeight())) {
 		return;
 	}
+	// a picture with nothing in it: no texture can be made of it (a limb's
+	// file with fewer pictures than poses, from a breed pack, stopped the game)
+	if (img.width(frame) == 0 || img.height(frame) == 0)
+		return;
 
 	if (!img.getTextureForFrame(frame)) {
 		img.getTextureForFrame(frame) = parent->createTextureFromImage(img.getImageForFrame(frame));

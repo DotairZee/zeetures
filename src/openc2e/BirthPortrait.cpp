@@ -84,14 +84,15 @@ std::vector<Pending> s_pending;
 
 // draws a's portrait in the given pose into a new 240 x 180 picture and
 // saves it to file
-bool draw(SkeletalCreature* sc, const Pose& p, const std::string& file) {
+// (sameScale: at its own size whatever that is, so ages can be compared)
+bool draw(SkeletalCreature* sc, const Pose& p, const std::string& file, bool sameScale = false) {
 	Agent* a = sc;
 	// framed so the creature fills about half the height: newborns are
 	// drawn at twice their size, pixel for pixel
 	auto memo = sc->memoPose();
 	float standsAt = sc->footY(); // where its foot is on the floor now
 	sc->poseInPlace("111111111111111"); // measured standing, facing you
-	int scale = a->getHeight() * 2 <= OUT_H * 2 / 3 ? 2 : 1; // twice its size if that leaves room
+	int scale = !sameScale && a->getHeight() * 2 <= OUT_H * 2 / 3 ? 2 : 1; // twice its size if that leaves room
 	sc->poseInPlace(p.pose);
 	// stood on that floor: posed in place (its corner kept where it was),
 	// a portrait pose reaches lower than the pose it was standing in, and
@@ -111,7 +112,12 @@ bool draw(SkeletalCreature* sc, const Pose& p, const std::string& file) {
 	if (a->getHeight() > cam.h * 7 / 8)
 		top = (int)(a->y + a->getHeight() / 2.0f) - (int)cam.h / 2;
 	cam.moveToGlobal((int)cx - (int)cam.w / 2, top, jump);
-	world.drawWorld(&cam, small.get(), true, a, true);
+	if (sameScale) { // (on plain gray, to look at the creature alone)
+		for (int gy = 0; gy < (int)cam.h; gy++)
+			small->renderLine(0, gy, (int)cam.w, gy, Color{120, 120, 128, 255});
+		sc->render(small.get(), (int)a->x - (int)cam.getX(), (int)a->y - (int)cam.getY());
+	} else
+		world.drawWorld(&cam, small.get(), true, a, true);
 	sc->restorePose(memo);
 	std::shared_ptr<RenderTarget> out = small;
 	if (scale != 1) {
@@ -156,6 +162,22 @@ void schedule(AgentRef creature) {
 	if (engine.version != 2)
 		return;
 	s_pending.push_back({creature, world.worldtickcount + 10});
+}
+
+int photographAll(const std::string& folder, const std::vector<std::string>& poses) {
+	std::error_code ec;
+	fs::create_directories(folder, ec);
+	int n = 0;
+	for (auto& a : world.agents) {
+		auto* sc = dynamic_cast<SkeletalCreature*>(a.get());
+		auto* ca = sc && !sc->isDying() ? dynamic_cast<CreatureAgent*>(sc) : nullptr;
+		if (!ca || !ca->getCreature())
+			continue;
+		auto& m = world.history->getMoniker(world.history->findMoniker(ca->getCreature()->getGenome()));
+		for (size_t i = 0; i < poses.size(); i++)
+			n += draw(sc, {"test", poses[i], 0}, fmt::format("{}/{}_{}_{}.bmp", folder, m.getName(), (int)ca->getCreature()->getStage(), i), true);
+	}
+	return n;
 }
 
 void tick() {

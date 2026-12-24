@@ -11,12 +11,18 @@
 #include "AgentRef.h"
 
 #include <string>
+#include <vector>
 
 namespace BirthPortrait {
 
 // a creature has just hatched: make its portrait in a few ticks, once its
 // hatching script has put it in place
 void schedule(AgentRef creature);
+
+// developer aid (the director's "portraits"): every creature in each pose
+// (a C2 pose string), all at their own size, as
+// folder/<name>_<life stage>_<pose number>.bmp; how many were made
+int photographAll(const std::string& folder, const std::vector<std::string>& poses);
 
 // called every world tick
 void tick();

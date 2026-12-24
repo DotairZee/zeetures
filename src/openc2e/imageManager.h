@@ -44,6 +44,10 @@ class imageManager {
 		uint32_t textcolor, uint32_t aliascolor);
 	std::shared_ptr<creaturesImage> stipple(const std::shared_ptr<creaturesImage>& image);
 	// every picture scaled by k (cached by the image itself and k)
+	// a creature's part with every picture the engine may ask for (C2: 120 for
+	// a head, 10 for any other part): a breed pack's part a few short has the
+	// missing ones filled from those it has, or it is returned as it is
+	std::shared_ptr<creaturesImage> withEveryPose(const std::shared_ptr<creaturesImage>& image, bool head);
 	std::shared_ptr<creaturesImage> scaled(const std::shared_ptr<creaturesImage>& image, float k);
 	// muted toward grey and lightened (ImageUtils::Mute), cached
 	std::shared_ptr<creaturesImage> muted(const std::shared_ptr<creaturesImage>& image, float grey, float lift);

@@ -18,6 +18,7 @@
  */
 
 #include "imageManager.h"
+#include "common/Ascii.h"
 #include "common/devenv.h"
 
 #include "creatures/BreedSlots.h"
@@ -40,6 +41,7 @@
 #include <filesystem>
 #include <fmt/format.h>
 #include <memory>
+#include <set>
 
 using namespace std::filesystem;
 
@@ -48,6 +50,21 @@ static std::shared_ptr<creaturesImage> tryOpenImage(std::string fname) {
 	std::string basename = realfile.filename().stem().string();
 
 	if (exists(realfile)) {
+		// A breed pack's body part that can't be read (an empty file: the
+		// Rad Norns' n05r.s16) counts as missing, so the creature takes its
+		// younger picture; its error stopped the game as a creature grew old
+		if (engine.version == 2 && isBreedFileStem(to_ascii_lowercase(basename))) {
+			auto img = std::make_shared<creaturesImage>(basename);
+			try {
+				img->images = ImageUtils::ReadImage(realfile);
+			} catch (const std::exception& e) {
+				static std::set<std::string> told;
+				if (told.insert(realfile.string()).second)
+					fmt::print(stderr, "warning: body part {} can't be read ({}); passed over\n", realfile.string(), e.what());
+				return {};
+			}
+			return img->images.empty() ? nullptr : img;
+		}
 		auto img = std::make_shared<creaturesImage>(basename);
 		img->images = ImageUtils::ReadImage(realfile);
 		return img;
@@ -333,6 +350,33 @@ std::shared_ptr<creaturesImage> imageManager::stipple(const std::shared_ptr<crea
 	img->images.resize(oldimage->images.size());
 	for (size_t i = 0; i < img->images.size(); ++i)
 		img->images[i] = ImageUtils::Stipple(oldimage->images[i]);
+	return img;
+}
+
+std::shared_ptr<creaturesImage> imageManager::withEveryPose(const std::shared_ptr<creaturesImage>& oldimage, bool head) {
+	const size_t have = oldimage ? oldimage->images.size() : 0, need = head ? 120 : 10;
+	if (have == 0 || have >= need)
+		return oldimage;
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<const creaturesImage*, Entry> cache; // (by the picture itself, as scaled below)
+	auto& e = cache[oldimage.get()];
+	if (e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	for (size_t i = 0; i < need; i++) {
+		// another expression, or closed eyes: the same view of the plain
+		// face (the Trans Ettins' heads have only that); a view missing
+		// altogether: the last there is
+		size_t from = i;
+		if (from >= have)
+			from = i % 10;
+		img->images.push_back(oldimage->images[std::min(from, have - 1)]);
+	}
+	e = Entry{oldimage, img};
+	fmt::print("* {} has {} pictures of {}: the rest filled from them\n", oldimage->getName(), have, need);
 	return img;
 }
 

@@ -12,8 +12,19 @@
 // from another breed: it is not folded into the pack's breed (its picture
 // was drawn for another breed's body data, and may stand in for one the
 // breed lacks), and is left out unless the player ticks it.
+//
+// Two more, from the packs of eem.foo's archive (owner, 2026-12-24: "if
+// imported into a game, their life stages and ATTs work properly"):
+// - body data alone, with no pictures, is never a breed: the Wizard Norns
+//   have 57 such files, copies filed under other sets and slots, and came
+//   in as three breeds, two of them with nothing to show;
+// - a file that is exactly what the pack's breed lacks was misnamed, and is
+//   put in its place (MisfiledPartFits): the Findhao Grendels' old male has
+//   every part but a left forearm, which is there as "j15m" for "j15o", and
+//   the Wizard Norns' missing tail joints are there as "m31h" for "m31x".
 
 #include <set>
+#include <tuple>
 #include <vector>
 
 namespace Openc2eImgui {
@@ -60,11 +71,42 @@ inline std::vector<bool> StrayBreedGroups(const std::vector<PackSlotGroup>& grou
 			largest = i;
 	for (size_t i = 0; i < groups.size(); i++) {
 		const PackSlotGroup& g = groups[i];
-		if (i == largest || g.usedByGenome || g.bodyData > 0 || g.files <= 0)
+		if (i == largest || g.files <= 0)
+			continue;
+		if (g.parts.empty() && g.bodyData > 0 && !groups[largest].parts.empty()) {
+			stray[i] = true; // (body data alone)
+			continue;
+		}
+		if (g.usedByGenome || g.bodyData > 0)
 			continue;
 		stray[i] = BreedPartRegions(g.parts) <= 2 && g.files * 10 <= groups[largest].files;
 	}
 	return stray;
+}
+
+// A breed's file, without its set and slot
+struct BreedPartFile {
+	char part = 'a';
+	bool female = false;
+	int stage = 0;
+	bool bodyData = false;
+	bool operator<(const BreedPartFile& o) const {
+		return std::tie(part, female, stage, bodyData) < std::tie(o.part, o.female, o.stage, o.bodyData);
+	}
+};
+
+// Whether a file filed under another set or slot is one the breed lacks:
+// body data for a picture that has none, or a picture of a set (that sex
+// at that age) that is otherwise there but for a few parts.
+inline bool MisfiledPartFits(const std::set<BreedPartFile>& breed, const BreedPartFile& f) {
+	if (breed.count(f) || f.part > 'n')
+		return false;
+	if (f.bodyData)
+		return breed.count({f.part, f.female, f.stage, false}) > 0;
+	int others = 0;
+	for (char p = 'a'; p <= 'l'; p++)
+		others += (int)breed.count({p, f.female, f.stage, false});
+	return others >= 9;
 }
 
 } // namespace Openc2eImgui

@@ -36,6 +36,8 @@
 #include "Additions.h"
 #include "GameFolder.h"
 #include "DataFolder.h"
+#include "BirthPortrait.h"
+#include "openc2eimgui/Breeds.h"
 #include "openc2eimgui/FilesPreferences.h"
 #include "AgentHelpers.h"
 #include "madeart/MadeArt.h"
@@ -2734,6 +2736,34 @@ static void runDirector() {
 					fmt::print("* Director hatch {}: {} \"{}\" {} at {:.0f},{:.0f}, mother {} father {}\n", gen, mon, name, sex == 2 ? "female" : "male", hx, hy,
 						m.mother.empty() ? "-" : m.mother, m.father.empty() ? "-" : m.father);
 				}
+			}
+		} else if (cmd == "importbreed") { // "importbreed FILE": a breed pack imported as the Breeder's Kit does, without the review
+			std::string file, message;
+			std::getline(l >> std::ws, file);
+			const bool ok = Openc2eImgui::ImportBreedPackQuietly(file, fs::path(file).stem().string(), false, message, "");
+			fmt::print("* Director importbreed {}: {} {}\n", file, ok ? "ok" : "FAILED", message);
+		} else if (cmd == "dress") { // "dress FROM SPECIES SLOT NEW": Genetics/NEW.gen, FROM.gen with every part of its body from that picture set (0-3) and slot
+			std::string from, slot, made;
+			int species = 0;
+			if (l >> from >> species >> slot >> made) {
+				const fs::path genetics = Openc2eImgui::BreedDataSubdir(getUserDataDir(), "Genetics");
+				std::ifstream in(genetics / (from + ".gen"), std::ios::binary);
+				const std::vector<uint8_t> genes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				std::map<std::pair<int, int>, std::pair<int, int>> moves;
+				for (auto& k : Openc2eImgui::GenomeAppearanceSlots(genes))
+					moves[k] = {species, breedSlotFromName(slot)};
+				const auto dressed = Openc2eImgui::GenomeWithBreedsMoved(genes, moves);
+				std::ofstream(genetics / (made + ".gen"), std::ios::binary).write((const char*)dressed.data(), dressed.size());
+				fmt::print("* Director dress {}: {} bytes, {} breed(s) replaced\n", made, dressed.size(), moves.size());
+			}
+		} else if (cmd == "portraits") { // "portraits FOLDER POSE[;POSE...]": every creature photographed in those poses
+			std::string folder, all, pose;
+			if (l >> folder >> all) {
+				std::vector<std::string> poses;
+				std::istringstream list(all);
+				while (std::getline(list, pose, ';'))
+					poses.push_back(pose);
+				fmt::print("* Director portraits: {} made in {}\n", BirthPortrait::photographAll(folder, poses), folder);
 			}
 		} else if (cmd == "chems") { // "chems WHO N,N,...": prints those chemicals of that creature (a moniker or a name; "all"), with its life stage, where it is, its sense cells 16-19 and drive cell 17 (the genome bridge's)
 			std::string who, list;

@@ -36,6 +36,7 @@
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
 #include "creatures/Heredity.h"
+#include "creatures/BodyDataMatch.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/Starfreckle.h"
@@ -254,7 +255,7 @@ static bool legSetIsTail(int species, bool female, int age, int breed) {
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;
 	bool tail = false;
-	for (bool f : {female, false}) {
+	for (bool f : {female, !female}) {
 		auto shin = [&](char part) {
 			std::string name(1, part);
 			name += (char)('0' + species + (f ? 4 : 0));
@@ -267,8 +268,6 @@ static bool legSetIsTail(int species, bool female, int age, int breed) {
 			tail = tailInLegs(l, r);
 			break;
 		}
-		if (!f)
-			break;
 	}
 	return cache[key] = tail;
 }
@@ -302,12 +301,12 @@ static float partSetSize(char part, int species, bool female, int age, int breed
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second;
 	float size = 0;
-	for (bool f : {female, false}) {
+	for (bool f : {female, !female}) { // (a breed drawn for one sex dresses both)
 		std::string name(1, part);
 		name += (char)('0' + species + (f ? 4 : 0));
 		name += (char)('0' + age);
 		name += breedSlotName(breed);
-		if (auto img = world.gallery->getImage(name, true)) {
+		if (auto img = world.gallery->getImage(name, true); img && img->numframes() > 0) {
 			float sum = 0;
 			unsigned int n = img->numframes();
 			for (unsigned int i = 0; i < n; i++)
@@ -315,8 +314,6 @@ static float partSetSize(char part, int species, bool female, int age, int breed
 			size = n ? sum / n : 0;
 			break;
 		}
-		if (!f)
-			break;
 	}
 	cache[key] = size;
 	return size;
@@ -331,6 +328,7 @@ static float bodySetSize(int species, bool female, int age, int breed) {
 // age a, 0 where it has none.
 struct StageGrowth {
 	int species = -1, breed = -1;
+	bool own = false; // the species' own growth, not another's as a guideline
 	std::array<float, 7> ages{};
 	float at(int stage) const { // the size the engine would show at a stage
 		for (int a = std::min(stage, 6); a >= 0; a--)
@@ -346,6 +344,11 @@ static const StageGrowth& stageGrowth(int species) {
 		cache.clear();
 	if (auto it = cache.find(species); it != cache.end())
 		return it->second;
+	// The geat set: norns (the game has no geats). It was measured against
+	// whichever breed there had the most ages, which with the SkeleNorns
+	// there gave the God Norns' babies tails twenty times their size.
+	if (species == 3)
+		return cache[species] = stageGrowth(0);
 	StageGrowth best;
 	int bestcount = 1;
 	// the species' standard breed, when it has several ages: C2's own norn
@@ -360,6 +363,7 @@ static const StageGrowth& stageGrowth(int species) {
 		if (count >= 2) {
 			g.species = species;
 			g.breed = standard;
+			g.own = true;
 			return cache[species] = g;
 		}
 	}
@@ -380,12 +384,13 @@ static const StageGrowth& stageGrowth(int species) {
 			best = g;
 			best.species = species;
 			best.breed = breed;
+			best.own = true;
 			if (breed == 0)
 				break; // the standard breed (a) is the guideline when it has ages
 		}
 	}
 	if (best.breed < 0 && species != 1)
-		best = stageGrowth(1); // the standard grendels as the guideline
+		best = stageGrowth(1), best.own = false; // the standard grendels as the guideline
 	return cache[species] = best;
 }
 
@@ -422,7 +427,7 @@ static float stageScale(int species, bool female, int breed, int stage) {
 		return 1.0f;
 	// the age it was drawn at: the reference age nearest its size, or adult
 	int drawn = -1;
-	if (g.species == species) {
+	if (g.own) {
 		float bestd = 1e9f;
 		for (int a = 0; a <= 6; a++)
 			if (g.ages[a] > 0 && std::fabs(std::log(own / g.ages[a])) < bestd) {
@@ -494,7 +499,7 @@ static int oneSetDrawnAge(int species, bool female, int breed) {
 	if (g.breed < 0)
 		return -1;
 	int drawn = -1;
-	if (g.species == species) {
+	if (g.own) {
 		// by every part of both sexes against the reference at each age (the
 		// mean of the log size ratios), one age for the whole breed: judged
 		// by the body alone, the C1-in-C2 Grendel's male (a chunky body on
@@ -550,7 +555,7 @@ int BreedOneSetLooksAge(int species, int breed) {
 		int a = oneSetDrawnAge(species, female, breed);
 		if (a < 0)
 			continue;
-		return stageGrowth(species).species == species ? a : 4;
+		return stageGrowth(species).own ? a : 4;
 	}
 	return -1;
 }
@@ -606,12 +611,25 @@ static float partGrowth(char part, int species, bool female, int breed, int foun
 // like the reference (Midsummer, Goat, Scorpio, Frog) stay much as they are.
 // Not the reference breed itself, nor breeds drawn at one age only
 // (partGrowth above grows those). OPENC2E_PROPORTION_FIT=0 turns it off.
+//
+// A part that is another thing when grown is not judged by its size (packs
+// from eem.foo, 2026-12-24): the Findhao Grendels' adults have wings drawn
+// on their bodies, and the Draco Norns' have wings for arms, so their
+// young's plain bodies and small wings were taken as drawn too small and
+// blown up 1.4 times. Such a part (grown, far from the size the rest of the
+// breed would make it; or grown from the young's by far more or less than
+// the rest) goes with the breed's other parts. Dots, drawn to hide a part,
+// are not counted.
+// Ettins, who have no reference of their own, are fitted (to the grendels'
+// growth) only if their young are not drawn smaller at all: the Gecko
+// Ettins' baby and old pictures are the same, and those in between came
+// out as giants.
 static float proportionFit(char part, int species, bool female, int breed, int foundstage) {
 	static const bool off = devenv("OPENC2E_PROPORTION_FIT") && std::string(devenv("OPENC2E_PROPORTION_FIT")) == "0";
 	if (off || engine.version != 2 || foundstage < 0 || foundstage >= 4)
 		return 1.0f;
 	const StageGrowth& g = stageGrowth(species);
-	if (g.breed < 0 || g.species != species || g.breed == breed)
+	if (g.breed < 0 || (g.species == species && g.breed == breed))
 		return 1.0f;
 	static std::map<std::tuple<int, bool, int, int>, std::map<char, float>> cache;
 	static unsigned seen = 0;
@@ -625,6 +643,9 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 		// else adolescent, youth, child) above the one shown
 		int adult = -1;
 		for (int a = 4; a > foundstage && adult < 0; a--)
+			if (bodySetSize(species, female, a, breed) > 0)
+				adult = a;
+		for (int a = 5; a <= 6 && adult < 0 && foundstage < 3; a++) // (or else, for the young, its old one)
 			if (bodySetSize(species, female, a, breed) > 0)
 				adult = a;
 		// The legs against the breed's own grown-up legs: where those draw a
@@ -645,6 +666,8 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 			static const char parts[] = "abcdefghijklmn";
 			int n = 0;
 			std::string shown;
+			constexpr float DOT = 4.5f; // px
+			std::map<char, float> raw, build; // (unclamped; and the grown part's size against the reference's)
 			// A limb is scaled as one with its partner on the other side
 			// (both thighs by one factor, both shins by one, and so on),
 			// measured by the two pictures together: each scaled alone, the
@@ -677,6 +700,7 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 				float ryoung = referencePartSize(*p, g, foundstage), rgrown = referencePartSize(*p, g, grownAge);
 				if (young <= 0 || grown <= 0 || ryoung <= 0 || rgrown <= 0)
 					continue;
+				float dot = DOT;
 				static const bool unpaired = devenv("OPENC2E_PROPORTION_UNPAIRED") != nullptr; // (each part alone, as before: to compare)
 				if (char q = unpaired ? '\0' : partner(*p)) {
 					float qyoung = partSetSize(q, species, female, foundstage, breed), qgrown = partSetSize(q, species, female, grownAge, breed);
@@ -686,12 +710,33 @@ static float proportionFit(char part, int species, bool female, int breed, int f
 						grown += qgrown;
 						ryoung += qryoung;
 						rgrown += qrgrown;
+						dot = 2 * DOT;
 					}
 				}
-				float f = std::clamp((ryoung / rgrown) / (young / grown), 0.75f, 1.4f);
-				fit[*p] = std::fabs(f - 1.0f) < 0.03f ? 1.0f : f;
+				raw[*p] = (ryoung / rgrown) / (young / grown);
+				if (young > dot && grown > dot && *p < 'm')
+					build[*p] = grown / rgrown;
 				n++;
 			}
+			auto middle = [](std::vector<float> v) {
+				if (v.empty())
+					return 1.0f;
+				std::sort(v.begin(), v.end());
+				return (v[(v.size() - 1) / 2] + v[v.size() / 2]) / 2;
+			};
+			std::vector<float> builds, raws;
+			for (auto& [p, b] : build)
+				builds.push_back(b), raws.push_back(raw[p]);
+			const float usualBuild = middle(builds), usual = middle(raws);
+			for (auto& [p, r] : raw) {
+				const bool counted = build.count(p) > 0;
+				const float odd = counted ? std::fabs(std::log(build[p] / usualBuild)) : 0;
+				const bool another = !counted || odd > 0.55f || std::fabs(std::log(r / usual)) > 0.4f;
+				const float f = std::clamp(another && p < 'm' ? usual : r, 0.75f, 1.4f);
+				fit[p] = std::fabs(f - 1.0f) < 0.03f ? 1.0f : f;
+			}
+			if (raws.size() < 4 || (!g.own && usual > 0.85f))
+				n = 0; // (next to nothing to judge by; an ettin whose young are drawn as young)
 			// tails differ by design from breed to breed (Midsummer's long
 			// tip, Goat's): they go with the body
 			if (fit.count('b'))
@@ -845,22 +890,38 @@ void SkeletalCreature::skeletonInit() {
 		int foundstage = -1, foundvar = -1;
 		bool foundfemale = false, hiveHead = false;
 		int fallback = 0;
+		const int topStage = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
+		auto look = [&](bool fem, int stage, int var) {
+			const int from = HiveQueen::pictureSlot(x, spe, fem, var); // (the Hive-Mind Ettins' females: the workers' head)
+			if (!BorgNorns::leftOut(x, spe, fem, stage, var))
+				images[i] = world.gallery->getImage(x + dataString(stage, fem, spe, from), true); // (a search: misses expected)
+			if (images[i]) {
+				foundstage = stage;
+				foundvar = from;
+				hiveHead = hiveHead || from != var;
+				foundfemale = fem;
+			}
+			return images[i] != nullptr;
+		};
+		// The breed's own pictures first, of the other sex or an older age if
+		// it has no others (Creatures 2; an older one is drawn smaller, by
+		// partGrowth below). Slot by slot downward, as below, a breed drawn
+		// for one sex only gave the other a stranger's body: a female Solar
+		// Ettin was a Shee, and a male Radioaktiv Norn whatever was in the
+		// slot before (packs from eem.foo, 2026-12-24).
+		if (engine.version == 2) {
+			for (bool fem : {tryfemale, !tryfemale})
+				for (int s = topStage; s > -1 && !images[i]; s--)
+					look(fem, s, partvariant);
+			for (bool fem : {tryfemale, !tryfemale})
+				for (int s = topStage + 1; s <= 6 && !images[i]; s++)
+					look(fem, s, partvariant);
+		}
 		while (!images[i]) {
 			int var = partvariant;
 			while (var > -1 && !images[i]) {
-				int stage_to_try = legsStage >= 0 && regionOf(x) == 2 ? legsStage : (int)creature->getStage();
-				while (stage_to_try > -1 && !images[i]) {
-					const int from = HiveQueen::pictureSlot(x, spe, tryfemale, var); // (the Hive-Mind Ettins' females: the workers' head)
-					if (!BorgNorns::leftOut(x, spe, tryfemale, stage_to_try, var))
-						images[i] = world.gallery->getImage(x + dataString(stage_to_try, tryfemale, spe, from), true); // (a search: misses expected)
-					if (images[i]) {
-						foundstage = stage_to_try;
-						foundvar = from;
-						hiveHead = hiveHead || from != var;
-						foundfemale = tryfemale;
-					}
-					stage_to_try--;
-				}
+				for (int s = topStage; s > -1 && !images[i]; s--)
+					look(tryfemale, s, var);
 				// past the game's own 26 slots, a missing picture falls back
 				// to them, not slot by slot through thousands
 				var = var > 26 ? 25 : var - 1;
@@ -880,6 +941,11 @@ void SkeletalCreature::skeletonInit() {
 		}
 		if (!images[i])
 			throw Exception(fmt::format("SkeletalCreature couldn't find an image for part {:c} of species {}, variant {}, stage {}", x, (int)partspecies, (int)partvariant, (int)creature->getStage()));
+		// (a pack's part short of pictures was read past its end: the Trans
+		// Ettins' heads, 10 of 120, crashed the game when their expression
+		// changed)
+		if (engine.version == 2 && x <= 'n')
+			images[i] = world.gallery->withEveryPose(images[i], x == 'a');
 		if (x == 'd' || x == 'g') {
 			(x == 'd' ? shinLeft : shinRight) = images[i];
 			if (shinLeft && shinRight && landLegs != 1 && engine.version == 2) {
@@ -900,6 +966,10 @@ void SkeletalCreature::skeletonInit() {
 		decltype(findBodyDataFile("")) attpath;
 		if (foundstage >= 0)
 			attpath = findBodyDataFile(x + dataString(foundstage, foundfemale, spe, foundvar) + ".att");
+		// (none for that picture: those of the picture most like it)
+		if (attpath.empty() && !mended && engine.version == 2 && foundstage >= 0)
+			mended = BodyDataMatch::joints(x, spe, foundfemale, foundstage, foundvar);
+		const bool ownJoints = !attpath.empty();
 		int var = partvariant;
 		while (var > -1 && attpath.empty()) {
 			int stage_to_try = creature->getStage();
@@ -935,7 +1005,12 @@ void SkeletalCreature::skeletonInit() {
 			att[i] = *mended;
 		else if (!readAtt(attpath, att[i])) {
 			bool found = false;
+			if (engine.version == 2 && foundstage >= 0)
+				if (const attFile* like = BodyDataMatch::joints(x, spe, foundfemale, foundstage, foundvar))
+					att[i] = *like, found = true;
 			for (int sp : {(int)spe, 0}) {
+				if (found)
+					break;
 				for (int v = sp == spe ? partvariant : 0; v > -1 && !found; v = v > 26 ? 25 : v - 1)
 					for (int st = creature->getStage(); st > -1 && !found; st--)
 						for (bool fem : {foundfemale, !foundfemale}) {
@@ -951,6 +1026,10 @@ void SkeletalCreature::skeletonInit() {
 			if (!found)
 				throw Exception(fmt::format("SkeletalCreature couldn't load body data for part {:c} of species {}, variant {}, stage {} (tried file {})", x, (int)partspecies, (int)partvariant, creature->getStage(), attpath.string()));
 		}
+
+		if (!mended && ownJoints && engine.version == 2 && foundstage >= 0)
+			if (const attFile* better = BodyDataMatch::better(x, spe, foundfemale, foundstage, foundvar))
+				att[i] = *better; // (its own lie off the picture)
 
 		images[i] = tintBodySprite(images[i]);
 		if (i == 0)
