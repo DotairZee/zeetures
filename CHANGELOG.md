@@ -1,13 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1487 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1490 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 25 December 2026
-- [0.97.0](#version-0970): 39 commits, 22 November 2026 to 25 December 2026
+- [0.97.0](#version-0970): 43 commits, 22 November 2026 to 25 December 2026
 - [0.96.0](#version-0960): 5 commits, 24 December 2026
 - [0.95.4](#version-0954): 9 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
@@ -222,11 +221,45 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
+## Version 0.97.0
 
-Changes since the last version.
+The Breed Builder: a breed of your own, made inside the game. Step by step mixes the game's own breeds or takes a drawing of each part, then colours, temperament, size, life span, abilities, egg, and voice; Advanced opens every picture, joint, gene, and scent rule. Breeds can be tried in the world, installed, and exported as one zip. An example comes with it, the Emerald Test Norns, made from the player's own copy of the game. Imported breeds must have all their parts, and a later version of a breed takes the earlier one's place. Open and save windows start in the last folder used, breed eggs show in the world, a tail turns round with its creature, and the latest Borg Norns import over an earlier version again. Creatures 2 worlds saved while someone was speaking open, and a world that cannot be opened returns to the list of worlds instead of closing the game.
 
 ### 25 December 2026
+
+#### Breed Builder: the includes the Windows compiler needs
+
+[`3cfedc36`](https://github.com/DotairZee/zeetures/commit/3cfedc3655fec111fef0c9526c25260c24fe2da0)
+
+PoseModel.h used std::string without its header, which only Linux and
+macOS let pass. The other new files name what they use too.
+
+#### A world that cannot be opened returns to the list of worlds
+
+[`205e9e1c`](https://github.com/DotairZee/zeetures/commit/205e9e1c3624b1da20fb715068e311f63ef380de)
+
+When a world's file could not be read, or the world could not be made from
+it, the game closed with the error. It now starts again at the world chooser,
+which says which world could not be opened and why, above the other worlds,
+once. The world file is not changed and nothing is saved. A world set to
+open at every launch is not opened by itself that time. With
+--no-world-chooser, -b or OPENC2E_TEST_CREATE_WORLD the program still ends
+with the error, for scripts. OPENC2E_TEST_CHOOSER_SHOT takes a picture of
+the chooser.
+
+#### Creatures 2 worlds saved while someone was speaking open
+
+[`62772807`](https://github.com/DotairZee/zeetures/commit/6277280743dad02562cc9073483d1a62059338f0)
+
+A world the original game saved with a speech bubble on screen holds it as
+an object of its own ("Bubble"), which SFCFile did not know, so the world
+did not open at all. It is now read and left out: it is passing speech. A
+simple object's record, then how long it has left, the speaker (C2: its
+unique ID; C1: a reference, as upstream's fileformats has it), and the words
+in a field of 37 (C1: 25), with 10 bytes after it in C2. It keeps its place
+in the file's object list, which saves count by, and a script it was running
+is left out too. The hand's record names the hand's own bubble, which is now
+read there if it is the first mention.
 
 #### Version 0.97.0
 
@@ -234,12 +267,6 @@ Changes since the last version.
 
 The Breed Builder. The README lists it under what works, and its toolbar
 button stands alone until there is another builder.
-
-## Version 0.97.0
-
-The Breed Builder: a breed of your own, made inside the game. Step by step mixes the game's own breeds or takes a drawing of each part, then colours, temperament, size, life span, abilities, egg, and voice; Advanced opens every picture, joint, gene, and scent rule. Breeds can be tried in the world, installed, and exported as one zip. An example comes with it, the Emerald Test Norns, made from the player's own copy of the game. Imported breeds must have all their parts, and a later version of a breed takes the earlier one's place. Open and save windows start in the last folder used, breed eggs show in the world, a tail turns round with its creature, and the latest Borg Norns import over an earlier version again.
-
-### 25 December 2026
 
 #### The example breed laughs, and the help and tips say where it is
 
