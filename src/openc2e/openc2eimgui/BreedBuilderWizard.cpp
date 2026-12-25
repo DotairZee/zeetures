@@ -1261,7 +1261,10 @@ void EggPage() {
 	ImGui::Dummy(ImVec2(0, 0));
 	ImGui::SameLine(LABELS);
 	Hint(about[t + 1]);
-	ImGui::Dummy(ImVec2(0, 0));
+	// (a row of its own: these play the voice, they choose nothing)
+	ImGui::Dummy(ImVec2(0, 6));
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted("Listen");
 	ImGui::SameLine(LABELS);
 	ImGui::BeginGroup();
 	if (ImGui::Button("Hear a Baby"))
@@ -1270,6 +1273,9 @@ void EggPage() {
 	if (ImGui::Button("Hear an Adult"))
 		SayAloud("hello, I am hungry", 4, s_previewFemale);
 	ImGui::EndGroup();
+	ImGui::Dummy(ImVec2(0, 0));
+	ImGui::SameLine(LABELS);
+	Hint("The same sentence at two ages, in the pitch and tongue chosen above.");
 }
 
 std::string ListOf(const std::vector<std::string>& v) {
