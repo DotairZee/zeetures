@@ -23,8 +23,10 @@
 //    turned; a missing one is the nearest drawn bend turned to fit.
 //  * Size: a drawing may be larger than the game's (owner, 2026-11-22). Auto
 //    scales it so its joint-to-joint length matches the reference's; or a
-//    percentage. A life stage not drawn is the nearest drawn one scaled by
-//    how much the reference's part grows between the two.
+//    percentage. A life stage not drawn is the nearest drawn one, scaled to
+//    grow evenly between the ages drawn on either side of it (owner,
+//    2026-12-24: an adolescent the size of a child); younger or older than
+//    any drawn, by how much the game's reference breed grows.
 //  * A head's faces (owner, 2026-11-23): each of the six feelings, eyes open
 //    and shut, may have its own drawing for every view, the back view too
 //    (ears may move with a feeling). A face not drawn shows another: eyes
@@ -1071,19 +1073,30 @@ float SizeDial() {
 	return size == s_proj.dials.end() ? 1 : size->second > 0 ? 1 + 0.003f * size->second : 1 + 0.0025f * size->second;
 }
 
+// how long a part of the reference breed is at an age as the game shows it:
+// grown for the ages it has no pictures of its own for (the game's ettins
+// were drawn at one age only), as TakePart; 0 if it has none
+float ReferenceLength(int pi, int age, bool female, int key) {
+	const PartSet& ref = Reference(pi, age, female);
+	float a, l;
+	if (!ref.ok() || !Direction(pi, ref.joints[std::min(key, 9)], a, l))
+		return 0;
+	const float grown = SkeletalCreature::growthOf(PARTS[pi].letter, s_proj.species, ref.female, s_proj.refSlot, ref.age, age);
+	return l * (std::fabs(grown - 1) > 0.01f ? grown : 1);
+}
+
 float SizeScale(int pi, int age, bool female, float* autoPercent) {
 	const Part pt = PartOf(pi, female);
 	float k = pt.percent / 100.f;
 	const View* v = SizingView(pi, pt, age);
-	const PartSet& ref = Reference(pi, age, female);
-	float a1, l1, a2, l2;
+	float a1, l1;
 	int key = 0;
 	if (v)
 		for (auto& [kk, vv] : pt.ages.at(age))
 			if (&vv == v)
 				key = kk;
 	float autoK = -1;
-	if (v && ref.ok() && Direction(pi, v->joints, a1, l1) && Direction(pi, ref.joints[std::min(key, 9)], a2, l2))
+	if (const float l2 = v ? ReferenceLength(pi, age, female, key) : 0; l2 > 0 && Direction(pi, v->joints, a1, l1))
 		autoK = l2 / l1;
 	if (autoPercent)
 		*autoPercent = autoK > 0 ? autoK * 100 : -1;
@@ -1091,6 +1104,36 @@ float SizeScale(int pi, int age, bool female, float* autoPercent) {
 		k = autoK;
 	// (the Genome tab's Size: every part alike)
 	return k * SizeDial();
+}
+
+// how much the drawings of `src` are scaled to stand for `age`, which has none
+float GrowthBetween(int pi, int src, int age, bool female) {
+	const Part pt = PartOf(pi, female);
+	int lo = -1, hi = -1; // the ages drawn on either side
+	for (int a = 0; a < 7; a++)
+		if (pt.drawnAt(a))
+			(a < age ? lo : hi) = a < age || hi < 0 ? a : hi;
+	// (a limb's length in the game, at an age drawn: with its partner's on the
+	// other side, so that both legs, or both arms, grow alike)
+	auto length = [&](int age) {
+		float sum = 0;
+		int n = 0;
+		for (int part : {pi, PartnerOf(pi)}) {
+			float a, l;
+			const Part one = part < 0 ? Part() : PartOf(part, female);
+			if (const View* v = SizingView(part, one, age); v && Direction(part, v->joints, a, l))
+				sum += std::log(l * SizeScale(part, age, female)), n++;
+		}
+		return n ? sum / n : NAN;
+	};
+	if (lo >= 0 && hi >= 0) {
+		const float a = length(lo), b = length(hi);
+		if (std::isfinite(a) && std::isfinite(b))
+			return std::exp(a + (b - a) * (float)(age - lo) / (float)(hi - lo) - (src == lo ? a : b));
+	}
+	// (its own pictures' joints when it has them, or the game's growth)
+	const float now = ReferenceLength(pi, age, female, 0), then = ReferenceLength(pi, src, female, 0);
+	return now > 0 && then > 0 ? now / then : 1;
 }
 
 // ---- a head's faces ------------------------------------------------------------------------
@@ -1133,13 +1176,8 @@ FaceSrc ResolveFace(int pi, const Part& pt, int age, int base, int k) {
 void MakeFace(const Part& pt, int pi, int age, bool female, int base, Made& m) {
 	int src = SourceAge(pt, age);
 	float k = SizeScale(pi, src, female);
-	if (src != age) {
-		// grown or shrunk as the reference's part grows between the stages
-		const PartSet &ra = Reference(pi, age, female), &rs = Reference(pi, src, female);
-		float a1, l1, a2, l2;
-		if (ra.ok() && rs.ok() && Direction(pi, ra.joints[0], a1, l1) && Direction(pi, rs.joints[0], a2, l2))
-			k *= l1 / l2;
-	}
+	if (src != age)
+		k *= GrowthBetween(pi, src, age, female);
 	const PartSet& ref = Reference(pi, age, female);
 	FaceSrc look[10];
 	for (int key = 0; key < 10; key++)
@@ -1776,6 +1814,8 @@ bool Install(std::string& msg) {
 		Achievements::note("one_of_each");
 	if (traits.egg.kind == BreedTraits::Egg::DRAWN)
 		Achievements::note("a_good_egg");
+	if (traits.babiesAsDrawn || traits.ancientsAsDrawn)
+		Achievements::note("true_colours");
 	if (!traits.rules.empty() || std::any_of(traits.gifts.begin(), traits.gifts.end(), [](auto& g) { return g.key.rfind("recipe:", 0) == 0; }))
 		Achievements::note("house_rules");
 	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
@@ -2561,7 +2601,7 @@ void SpritesTab() {
 			s_age = age;
 		ImGui::PopStyleColor();
 	}
-	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are scaled from the nearest age drawn." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
+	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are the nearest one, sized to grow evenly." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
 	// view
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "View");

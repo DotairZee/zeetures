@@ -224,6 +224,7 @@ const std::vector<Def>& table() {
 		{"mix_and_match", KITS, "Mix and Match", "Install a breed mixed from three or more of the game's own.", "", false, NO, 1, 2},
 		{"own_hand", KITS, "By Your Own Hand", "Install a breed you drew yourself.", "", false, NO, 1, 3},
 		{"one_of_each", KITS, "One of Each", "Install a breed whose males and females look different.", "", false, NO, 1, 3},
+		{"true_colours", KITS, "True Colours", "Install a breed whose babies or ancients keep their drawn colours.", "", false, NO, 1, 2},
 		{"house_rules", KITS, "House Rules", "Install a breed with rules of their own.", "", false, NO, 1, 3},
 		{"out_into_the_world", KITS, "Out into the World", "Export a breed of your own to share.", "", false, NO, 1, 2},
 		{"new_blood", LONG_HAUL, "New Blood", "Lay an egg of a breed you installed yourself.", "", false, NO, 1, 1},

@@ -1085,6 +1085,15 @@ void ColourPage() {
 					SetPaint(i, female, Paint{p->rgb, s_strong});
 		}
 	}
+	// (the game's own changes with age, which a breed can go without)
+	auto aged = [](const char* label, const char* usual, bool& asDrawn) {
+		if (const int k = Pick(label, {usual, "As drawn"}, asDrawn); k >= 0 && (k == 1) != asDrawn) {
+			OneChange change;
+			asDrawn = k == 1;
+		}
+	};
+	aged("Newborns", "Extra vivid", s_proj.traits.babiesAsDrawn);
+	aged("The very old", "Greyed", s_proj.traits.ancientsAsDrawn);
 	Section("Side by side");
 	std::vector<Card> cards(4);
 	static const char* const names[4] = {"Male", "Female", "Baby male", "Baby female"};

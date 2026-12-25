@@ -88,6 +88,9 @@ struct Traits {
 	std::string rules; // RuleText.h's language, with the word "breed" for this breed
 	Egg egg;
 	Voice voice;
+	// their pictures keep the colours they were drawn in, where the game would
+	// make a newborn's more vivid and grey a senile creature's (owner, 2026-12-24)
+	bool babiesAsDrawn = false, ancientsAsDrawn = false;
 };
 const std::vector<const char*>& sharingChoices();
 

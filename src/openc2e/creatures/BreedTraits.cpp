@@ -187,6 +187,8 @@ std::string write(const Traits& t) {
 	for (auto& [k, f] : v.sounds)
 		if (!f.empty())
 			line("sound", k + "," + f);
+	if (t.babiesAsDrawn || t.ancientsAsDrawn)
+		line("as-drawn", !t.ancientsAsDrawn ? "babies" : !t.babiesAsDrawn ? "ancients" : "babies,ancients");
 	return s;
 }
 
@@ -236,6 +238,11 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 			readDraw(b, t.mind[i]);
 	} else if (key == "season")
 		readDraw(value, t.season);
+	else if (key == "as-drawn")
+		for (auto& who : split(value, ',')) {
+			t.babiesAsDrawn |= who == "babies";
+			t.ancientsAsDrawn |= who == "ancients";
+		}
 	else if (key == "rules")
 		t.rules = unpacked(value);
 	else if (key == "egg") {

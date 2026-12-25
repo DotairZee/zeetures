@@ -35,6 +35,7 @@
 #include "creatures/CreatureSpeech.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Drying.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/Heredity.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/Starfreckle.h"
@@ -763,6 +764,8 @@ void SkeletalCreature::skeletonInit() {
 	// grayed faces alone "looks wrong with only the head"), in place of the
 	// lighter old tint below; the senile get the senile tint on top as every
 	// creature does. By the head's breed, as the faces go with the head.
+	// the breed whose settings it keeps (by its head)
+	const BreedTraits::Traits* ownBreed = BreedTraits::of(dynamic_cast<oldCreature*>(creature));
 	// parts turning into another breed (Assimilation.h: drawn as the
 	// master's breed, part by part, until its genes are rewritten)
 	Assimilation::Breed turned = engine.version == 2 ? Assimilation::looksOf(this) : Assimilation::Breed();
@@ -1069,7 +1072,7 @@ void SkeletalCreature::skeletonInit() {
 			}
 		}
 		float grey, lift;
-		if (creature->getStage() == 6 && senileTint(grey, lift))
+		if (creature->getStage() == 6 && AgeTint(6, ownBreed, grey, lift))
 			mute(grey, lift), drawn("Greyed by old age");
 		// An old creature of a breed with no old-age pictures (the C1 norns
 		// Brown Mouse, White Haired Pixie, Horse; Kai) shows its younger
@@ -1093,18 +1096,9 @@ void SkeletalCreature::skeletonInit() {
 			mute(0.55f, 0.08f), drawn("Greyed by old age");
 		else if (oldWithoutArt && oldTint[0] > 0.0f)
 			mute(oldTint[0], oldTint[1]), drawn("Greyed by old age");
-		// Babies are drawn more vivid (owner, 2026-11-14: babies "more
-		// vibrant"; chose +100% of the options shown, "subtlety is not
-		// needed"): their pictures' colours are pushed away from grey by
-		// 1.0 (twice as saturated), the reverse of the old's grey above.
-		// OPENC2E_BABY_VIVID=s sets another strength (0 turns it off).
-		// Preferences > Creatures turns it off and on (NewbornsVivid).
-		static const float babyVivid = [] {
-			const char* e = devenv("OPENC2E_BABY_VIVID");
-			return e ? (float)atof(e) : 1.0f;
-		}();
-		if (babyVivid > 0.0f && creature->getStage() == 0 && NewbornsVivid())
-			mute(-babyVivid, 0.0f), drawn("Extra-vivid colours while a baby (Preferences > Creatures)");
+		// (babies are drawn more vivid: AgeTint)
+		if (creature->getStage() == 0 && AgeTint(0, ownBreed, grey, lift))
+			mute(grey, lift), drawn("Extra-vivid colours while a baby (Preferences > Creatures)");
 		// struck by lightning (Lightning.h): scorched (sooty, browned) for a
 		// while, glowing (crackling with lightning) for a night, or
 		// Frankenstein's creature's grey-green pallor. (The gallery's colour
@@ -1146,6 +1140,26 @@ void SkeletalCreature::skeletonInit() {
 	// swimming: its turned pictures, from these (Swimming.cpp)
 	if (swim.on)
 		makeSwimFrames();
+}
+
+// Babies are drawn more vivid (owner, 2026-11-14: babies "more vibrant";
+// chose +100% of the options shown, "subtlety is not needed"): their
+// pictures' colours are pushed away from grey by 1.0 (twice as saturated),
+// the reverse of the old's grey. OPENC2E_BABY_VIVID=s sets another strength
+// (0 turns it off). Preferences > Creatures turns it off and on
+// (NewbornsVivid).
+bool AgeTint(int stage, const BreedTraits::Traits* breed, float& grey, float& lift) {
+	grey = lift = 0;
+	if (stage == 6)
+		return !(breed && breed->ancientsAsDrawn) && senileTint(grey, lift);
+	static const float babyVivid = [] {
+		const char* e = devenv("OPENC2E_BABY_VIVID");
+		return e ? (float)atof(e) : 1.0f;
+	}();
+	if (stage != 0 || babyVivid <= 0.0f || (breed && breed->babiesAsDrawn) || !NewbornsVivid())
+		return false;
+	grey = -babyVivid;
+	return true;
 }
 
 static int s_newbornsVivid = -1; // -1: not read yet

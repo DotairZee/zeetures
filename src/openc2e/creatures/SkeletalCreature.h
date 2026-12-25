@@ -663,6 +663,14 @@ bool StageGrowthForEveryBreed();
 // 2026-12-12; on unless "newborn-vivid" is 0 in settings.txt). Setting it
 // draws every baby again.
 bool NewbornsVivid();
+// what the game does to a creature's colors for its age (ImageUtils::Mute:
+// a share of grey, below 0 more vivid, and a lift): newborns more vivid, the
+// senile greyed. Nothing where its breed (by its head; null: none of its own)
+// keeps the colors it was drawn in. True if there is anything to do.
+namespace BreedTraits {
+struct Traits;
+}
+bool AgeTint(int stage, const BreedTraits::Traits* breed, float& grey, float& lift);
 // creatures drawn in their pigment genes' colours (Pigment.h): Preferences >
 // Display (owner, 2026-12-22: "make tinting an option in the Preferences");
 // the player's own, on by default ("creature-tint 0" in settings.txt)

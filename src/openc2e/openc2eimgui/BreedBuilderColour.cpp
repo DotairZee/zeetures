@@ -2,6 +2,8 @@
 //   Paint         in the pictures themselves (every one of the breed has it)
 //   Tint          in the pigment genes, so it is inherited and crossed; a
 //                 sex can have its own, as imported genomes' do
+//   Age           whether the game's own changes to babies' and ancients'
+//                 colours are made (BreedTraits.h)
 //   Colour morphs how often the breed's founders carry the ten colour genes
 //                 (Heredity.h), and the genes that set their tone and print
 
@@ -10,6 +12,7 @@
 #include "ImGuiUtils.h"
 #include "creatures/Heredity.h"
 #include "creatures/Pigment.h"
+#include "creatures/SkeletalCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
 
@@ -108,6 +111,8 @@ Pic Coloured(int age, bool female, const std::map<std::string, int>& copies, con
 			im = st.tinge ? ImageUtils::Tinge(im, st.r, st.g, st.bl, st.a) : ImageUtils::Mute(im, st.a, st.b);
 		if (look.rosettes > 0)
 			im = ImageUtils::Rosettes(im, look.rosettes, look.seed + (uint32_t)letter);
+		if (float grey, lift; AgeTint(age, &s_proj.traits, grey, lift))
+			im = ImageUtils::Mute(im, grey, lift);
 		made[i] = FromImage(im);
 		parts[i].pic = &made[i];
 	}
@@ -327,6 +332,24 @@ void TintPanel() {
 	}
 }
 
+// ---- Age ----
+
+void AgePanel() {
+	Heading("4  Age: babies and ancients");
+	Hint("The game makes every newborn's colours more vivid, and greys the very old. This breed can keep the colours it was drawn in.");
+	for (bool baby : {true, false}) {
+		bool& is = baby ? s_proj.traits.babiesAsDrawn : s_proj.traits.ancientsAsDrawn;
+		bool on = is;
+		if (ImGui::Checkbox(baby ? "Babies as drawn" : "Ancients as drawn", &on)) {
+			Change();
+			is = on;
+			Changed(); // (the steps' pictures of them too)
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%s", baby ? "Newborns are not made more vivid. Choose Baby above their picture to see it." : "The very old (Senile) are not greyed. Choose Senile above their picture to see it.");
+	}
+}
+
 // ---- Morphs ----
 
 void MorphPanel(bool alone) { // (or below others, as tall as it is)
@@ -407,6 +430,9 @@ void MorphPanel(bool alone) { // (or below others, as tall as it is)
 		tones.push_back({toneNames[i], {{"tonebrown", (float)(i & 1)}, {"tonedilute", (float)((i >> 1) & 1)}, {"tonered", (float)((i >> 2) & 1)}}});
 	pick("Tone genes", "The colour of a monochrome coat. Unseen without one.", tones);
 	pick("Print depth", "How bold a speckled creature's print is. Unseen without it.", {{"any, as in the game", {}}, {"faint", {{"printdepth", 0.f}}}, {"in between", {{"printdepth", 0.5f}}}, {"bold", {{"printdepth", 1.f}}}});
+	ImGui::Spacing();
+	ImGui::Separator();
+	AgePanel();
 	ImGui::EndChild();
 }
 

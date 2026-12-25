@@ -12,6 +12,7 @@
 #include "BreedBuilderInternal.h"
 #include "ImGuiUtils.h"
 #include "creatures/SkeletalCreature.h"
+#include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
 
 #include <algorithm>
@@ -41,9 +42,10 @@ struct Set {
 	const std::vector<Pic>* pics[14] = {};
 	const std::vector<std::vector<Pt>>* joints[14] = {};
 	bool ok = false, female = false;
+	int age = 0;
 
 	Set(int age, bool female)
-		: female(female) {
+		: female(female), age(age) {
 		for (int i = 0; i < 14; i++)
 			if (!ShownPart(i, age, female, pics[i], joints[i]) || joints[i]->size() < 10 || pics[i]->size() < 10)
 				pics[i] = nullptr;
@@ -159,6 +161,9 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 	}
 	Shot s;
 	s.pic = PaintParts(parts, &s.x, &s.y);
+	// (in the steps, a baby in the colours the game gives them)
+	if (float share, lift; grey && !s.pic.empty() && AgeTint(set.age, &s_proj.traits, share, lift))
+		s.pic = FromImage(ImageUtils::Mute(ToImage(s.pic), share, lift));
 	return s;
 }
 
@@ -233,7 +238,7 @@ Film MakeStand(int age, bool female, int expression, bool shut, bool grey) {
 const Film& FilmOf(bool walk, int age, bool female, int expression, bool shut, bool grey) {
 	static std::map<std::array<int, 6>, std::pair<std::string, Film>> kept;
 	static int made = 0;
-	std::string want = fmt::format("{}/{}/{}", s_dir.string(), s_gen, SkeletalCreature::creatureFrameRate());
+	std::string want = fmt::format("{}/{}/{}/{}", s_dir.string(), s_gen, SkeletalCreature::creatureFrameRate(), NewbornsVivid());
 	if (walk)
 		for (auto& p : WalkPoses(age, female))
 			want += p;

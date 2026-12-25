@@ -62,6 +62,19 @@ TEST(BreedTraits, WrittenAndReadBackTheSame) {
 	EXPECT_EQ(back.voice.sounds, t.voice.sounds);
 }
 
+TEST(BreedTraits, BabiesAndAncientsAsDrawn) {
+	for (int which = 0; which < 4; which++) {
+		Traits t;
+		t.babiesAsDrawn = which & 1, t.ancientsAsDrawn = which & 2;
+		const std::string text = BreedTraits::write(t);
+		EXPECT_EQ(text.find("as-drawn=") != std::string::npos, which != 0);
+		const Traits back = BreedTraits::read(text);
+		EXPECT_EQ(back.babiesAsDrawn, t.babiesAsDrawn) << which;
+		EXPECT_EQ(back.ancientsAsDrawn, t.ancientsAsDrawn) << which;
+	}
+	EXPECT_FALSE(BreedTraits::read("as-drawn=everyone,,\n").babiesAsDrawn);
+}
+
 TEST(BreedTraits, OnlyWhatIsNotAsUsualIsWritten) {
 	Traits t;
 	t.name = "Plain";

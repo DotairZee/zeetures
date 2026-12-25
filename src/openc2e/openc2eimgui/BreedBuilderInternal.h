@@ -48,6 +48,10 @@ inline const PartDef PARTS[14] = {
 	{'h', 8, 1, "Foot, near", {"ankle", "toe"}},
 	{'n', 6, 1, "Tail tip", {"joint", "end"}},
 };
+// the same limb on the other side, or -1 (parts by PARTS)
+inline int PartnerOf(int part) {
+	return part == 2 || part == 4 || part == 7 || part == 9 || part == 11 ? part + 1 : part == 3 || part == 5 || part == 8 || part == 10 || part == 12 ? part - 1 : -1;
+}
 // the list's order: head, body, the near leg, the far leg, the arms, the tail
 inline const int LIST[14] = {1, 0, 3, 8, 12, 2, 7, 11, 5, 10, 4, 9, 6, 13};
 // drawing order for each direction faced (right, left, toward, away)
@@ -287,7 +291,8 @@ struct WalkSteps {
 WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's feet, from the neck)
 // them walking or standing in the box a-b, on the ground at `ground`, at most
 // `most` times the game's size; grey: what is neither drawn nor taken from a
-// breed is a grey shape. False if there is nothing to show
+// breed is a grey shape, and a baby or an ancient one has the game's colours
+// for their age (AgeTint). False if there is nothing to show
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
