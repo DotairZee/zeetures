@@ -1,11 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1490 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1492 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 25 December 2026
+- [0.97.1](#version-0971): 1 commits, 25 December 2026
 - [0.97.0](#version-0970): 43 commits, 22 November 2026 to 25 December 2026
 - [0.96.0](#version-0960): 5 commits, 24 December 2026
 - [0.95.4](#version-0954): 9 commits, 24 December 2026
@@ -220,6 +222,49 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 25 December 2026
+
+#### Version 0.97.1
+
+[`eaf0d744`](https://github.com/DotairZee/zeetures/commit/eaf0d7444fccbf3e2c4bb6245b7cdce143878557)
+
+Leopard Ettins no longer faint soon after hatching (reported by Bunni).
+
+## Version 0.97.1
+
+Fixed: Leopard Ettins fell unconscious for good soon after hatching (reported by Bunni). Any that had already fainted come round when their world is opened.
+
+### 25 December 2026
+
+#### Leopard Ettins no longer faint for good soon after hatching
+
+[`9e12524f`](https://github.com/DotairZee/zeetures/commit/9e12524ff56d7be6d0ac2e9e79e54a74a92fdebd)
+
+Reported by Bunni. The pack's genome (eem.foo ce39) has the game's ten
+brain lobes, but its file has the first two moved to the end. Receptors,
+emitters, dendrites and instincts name a lobe by number, and the engine
+numbered lobes as they came in the file, so the gene for the enzyme that
+burns glucose (phosphoglycerokinase) read the wrong lobe. With none of it, a
+hatchling lived on the energy it was born with and fell unconscious about 20
+seconds after hatching, its sugar untouched, never to wake.
+
+The game's ten lobes are now known by their gene ids and put in their usual
+places, then any added lobes, then duplicated ones
+(BrainProfiles::lobesInOrder). Of the 365 genomes in 161 breed packs, only
+the Leopard Ettins' files have another order, so no other breed changes.
+Crossbred children are covered too.
+
+One that had already fainted this way in a saved world gets its starting
+energy back when the world is opened, once.
+
+Checked: 3 of 3 fainted before; 6 of 6 awake and fed after 9,000 ticks; a
+world saved with a fainted one, opened again: it came round, and two others,
+starving, were left as they were. Test: LobeOrderTest.
 
 ## Version 0.97.0
 
