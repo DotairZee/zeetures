@@ -319,7 +319,7 @@ void ExportWindow() {
 	}
 	ImGui::PushTextWrapPos(0);
 
-	ImGui::TextWrapped("One zip, for Zeetures. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself.");
+	ImGui::TextWrapped("One zip, for Zeetures. Whoever has it imports it in the Hatchery's Breeds tab, and it finds a free slot there by itself. If they have an earlier version, this one takes its place, so give it a new version number each time.");
 	ImGui::Spacing();
 	const BreedTraits::Traits& t = s_proj.traits;
 	if (ImGui::BeginTable("what", 2, ImGuiTableFlags_RowBg)) {

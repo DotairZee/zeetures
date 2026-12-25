@@ -36,6 +36,7 @@
 
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
+#include "BreedImportRules.h"
 
 #include "Breeds.h"
 #include "Camera.h"
@@ -1655,8 +1656,13 @@ void CloseWindow() {
 }
 
 bool SlotFree(int species, int slot) {
-	if (const BreedInfo* b = FindBreed(species, slot))
-		return b->imported && b->source == "Breed Builder: " + s_proj.name;
+	if (const BreedInfo* b = FindBreed(species, slot)) {
+		if (!b->imported || b->source.rfind("Breed Builder: ", 0) == 0)
+			return b->imported && b->source == "Breed Builder: " + s_proj.name;
+		// (this breed, brought in from its own zip: one takes the other's place)
+		const BreedTraits::Traits* t = BreedTraits::of(species, slot);
+		return t && SameZeeturesBreed(BreedName(), s_proj.traits.author, t->name, t->author, slot == s_proj.slot);
+	}
 	return true;
 }
 
@@ -1799,6 +1805,14 @@ bool Install(std::string& msg) {
 	bool merged = false;
 	for (auto& k : KnownBreeds())
 		if (k.species == b.species && k.slot == b.slot) {
+			// (what the version it takes the place of had, and it has not)
+			for (auto& f : k.files) {
+				auto lists = [&](const BreedInfo& o) { return std::find(o.files.begin(), o.files.end(), f) != o.files.end(); };
+				if (lists(b) || f.find("..") != std::string::npos || fs::path(f).is_absolute() || std::any_of(KnownBreeds().begin(), KnownBreeds().end(), [&](auto& o) { return &o != &k && o.imported && lists(o); }))
+					continue;
+				std::error_code ec;
+				fs::remove(main / f, ec);
+			}
 			k.imported = true, k.name = b.name, k.source = b.source, k.files = b.files, k.genome = b.genome;
 			merged = true;
 		}

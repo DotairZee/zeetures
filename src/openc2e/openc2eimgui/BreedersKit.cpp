@@ -806,7 +806,11 @@ struct ImportPlan {
 	// its version, as far as it says; asked about first
 	bool oldBorg = false;
 	std::string borgVersion;
-	int replaces = -1; // the slot of an earlier one, which it takes
+	// the set and slot of an earlier version, which it takes: of the Borg
+	// Norns, or of a breed made in Zeetures (and what that one's version was)
+	int replaces = -1, replacesSpecies = 0;
+	std::string replacesVersion;
+	bool takesPlace(const ImportGroup& g) const { return replaces >= 0 && g.target == replaces && g.species == replacesSpecies; }
 	// a breed made in Zeetures: the file (breed.zeetures) with its rules,
 	// egg, voice and the rest (BreedTraits.h), and what it says
 	int traitsFile = -1;
@@ -1220,6 +1224,58 @@ static void findSlotQuestions(ImportPlan& plan) {
 
 static const BreedInfo* oldBorgInstalled();
 
+// The version already here of a breed made in Zeetures (SameZeeturesBreed),
+// or null: the one in the slot the pack asks for, if there are several
+static const BreedInfo* earlierVersionOf(const ImportPlan& plan, const ImportGroup& g) {
+	const BreedInfo* found = nullptr;
+	for (auto& b : KnownBreeds()) {
+		if (!b.imported || b.inGame || b.species != g.species)
+			continue;
+		const BreedTraits::Traits* t = BreedTraits::of(b.species, b.slot);
+		if (!t || BreedNameKey(t->name) != BreedNameKey(plan.traits.name))
+			continue;
+		const bool common = std::any_of(g.files.begin(), g.files.end(), [&](size_t i) { return installedBreedFile(renamed(plan.files[i].name, b.slot)) == plan.files[i].data; });
+		if (SameZeeturesBreed(plan.traits.name, plan.traits.author, t->name, t->author, common) && (!found || b.slot == g.slot))
+			found = &b;
+	}
+	return found;
+}
+
+// It takes that one's place, unless it lacks pictures that one has. An
+// earlier version than the one here is left out unless the player ticks it.
+static void takeEarliersPlace(ImportPlan& plan) {
+	for (auto& g : plan.groups) {
+		if (g.stray)
+			continue;
+		const BreedInfo* was = plan.traitsFile >= 0 ? earlierVersionOf(plan, g) : nullptr;
+		if (!was)
+			return;
+		std::string version = BreedTraits::of(was->species, was->slot)->version;
+		if (version.empty())
+			version = "1.0";
+		std::set<std::string> have;
+		for (size_t i : g.files)
+			have.insert(to_ascii_lowercase(fs::path(renamed(plan.files[i].name, was->slot)).filename().string()));
+		g.asked = true;
+		for (auto& f : was->files) {
+			char part;
+			int species, stage, slot;
+			bool female;
+			const std::string name = fs::path(f).filename().string();
+			if (ParseBreedFileName(name, part, species, female, stage, slot) && !have.count(to_ascii_lowercase(name))) {
+				g.install = false;
+				plan.problems.push_back(fmt::format("Some of its pictures are missing, so your version {} stays as it is.", version));
+				return;
+			}
+		}
+		g.target = plan.replaces = was->slot;
+		plan.replacesSpecies = was->species;
+		plan.replacesVersion = version;
+		g.install = !EarlierVersion(plan.traits.version, version);
+		return; // (one breed to a package)
+	}
+}
+
 // a breed made in Zeetures has this file
 static bool isTraitsFile(const std::string& name) {
 	return name != Builder::MIX_FILE && to_ascii_lowercase(fs::path(name).extension().string()) == ".zeetures";
@@ -1316,6 +1372,8 @@ static void planImport(const std::vector<std::string>& picked) {
 			plan->traits = BreedTraits::read(std::string(f.data.begin(), f.data.end()));
 			if (!plan->traits.name.empty())
 				std::snprintf(plan->name, sizeof(plan->name), "%s", plan->traits.name.c_str());
+			if (plan->traits.version.empty())
+				plan->traits.version = "1.0";
 		} else if (ext == ".gen") {
 			plan->genomes.push_back(i);
 		} else if (ext == ".gno") {
@@ -1463,6 +1521,7 @@ static void planImport(const std::vector<std::string>& picked) {
 					break;
 				}
 	}
+	takeEarliersPlace(*plan);
 	if (plan->groups.empty())
 		plan->problems.push_back(plan->genomes.empty() && plan->eggs.empty() && plan->cobs.empty()
 				? "No body-part pictures (like a04k.s16) were found, so there is no breed to install."
@@ -1646,6 +1705,28 @@ static void UpdateOldBorgs() {
 	setOldBorgNote("worlds", worlds + mark);
 }
 
+// Those living in this world who wear any of the breed are drawn afresh, with
+// its voice; how many there are. (In other worlds they are as they load.)
+static int redrawBreed(int species, int slot) {
+	int n = 0;
+	for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+		auto* sk = a && !a->isDying() ? dynamic_cast<SkeletalCreature*>(a) : nullptr;
+		auto* c = sk ? dynamic_cast<c2Creature*>(sk->getCreature()) : nullptr;
+		if (!c || !c->getGenome())
+			continue;
+		const auto& genes = c->getGenome()->genes;
+		if (std::none_of(genes.begin(), genes.end(), [&](auto& gp) {
+				auto* g = dynamic_cast<creatureAppearanceGene*>(gp.get());
+				return g && !g->header.flags.notexpressed && geneBreedSpecies(g->species) == species && geneBreedSlot(g->species, g->variant) == slot;
+			}))
+			continue;
+		sk->skeletonInit();
+		BreedTraits::setVoice(a);
+		n++;
+	}
+	return n;
+}
+
 static void installPlan(ImportPlan& plan) {
 	if (plan.oldBorg) { // (never installed, however it was asked for)
 		s_breed_message = "An earlier version of the Borg Norns was not installed: version 8.3 is needed.";
@@ -1663,6 +1744,22 @@ static void installPlan(ImportPlan& plan) {
 				removeBreed(BreedInfo(*was));
 				break;
 			}
+	// (an earlier version made in Zeetures goes first, so there must be room
+	// for this one)
+	bool replaced = false;
+	if (const BreedInfo* was = plan.traitsFile >= 0 && plan.replaces >= 0 ? FindBreed(plan.replacesSpecies, plan.replaces) : nullptr)
+		if (std::any_of(plan.groups.begin(), plan.groups.end(), [&](auto& g) { return g.install && plan.takesPlace(g); })) {
+			uintmax_t need = 16u << 20;
+			for (auto& f : plan.files)
+				need += f.data.size();
+			std::error_code none;
+			if (const auto room = fs::space(getUserDataDir(), none); !none && room.available < need) {
+				s_breed_message = fmt::format("There is not enough room on the disk for {}. Your version {} stays as it is.", plan.name, plan.replacesVersion);
+				return;
+			}
+			removeBreed(BreedInfo(*was));
+			replaced = true;
+		}
 	fs::path main = getUserDataDir();
 	fs::path images = BreedDataSubdir(main, "Images"), bodyData = BreedDataSubdir(main, "Body Data");
 	fs::path genetics = BreedDataSubdir(main, "Genetics"), eggsDir = BreedDataSubdir(main, "Eggs");
@@ -1779,6 +1876,15 @@ static void installPlan(ImportPlan& plan) {
 	s_breed_message = installed || shared.empty()
 		? fmt::format("Installed {} breed{} from {}.", installed, installed == 1 ? "" : "s", plan.source)
 		: fmt::format("Installed {} file{} (genomes, eggs, objects) from {}.", shared.size(), shared.size() == 1 ? "" : "s", plan.source);
+	if (replaced) {
+		if (EarlierVersion(plan.replacesVersion, plan.traits.version))
+			Achievements::note("new_and_improved");
+		const int living = redrawBreed(plan.replacesSpecies, plan.replaces);
+		s_breed_message = plan.traits.version == plan.replacesVersion ? fmt::format("Installed {} {} again, in place of the one you had.", plan.name, plan.traits.version)
+																	  : fmt::format("{} {} took the place of your version {}.", plan.name, plan.traits.version, plan.replacesVersion);
+		if (living)
+			s_breed_message += living == 1 ? " The one living in this world has changed to match." : fmt::format(" The {} living in this world have changed to match.", living);
+	}
 }
 
 // a pack imported without the review (Zeetures's recommended packs,
@@ -1805,6 +1911,8 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 		for (auto& g : plan->groups) {
 			g.install = !g.stray;
 			if (!g.install)
+				continue;
+			if (plan->takesPlace(g))
 				continue;
 			if (inPlaceOfGame) {
 				g.target = g.slot;
@@ -1869,7 +1977,7 @@ static void removeBreed(const BreedInfo& b) {
 static void settleTargets(ImportPlan& plan) {
 	for (size_t i = 0; i < plan.groups.size(); i++) {
 		auto& g = plan.groups[i];
-		if (!g.install)
+		if (!g.install || plan.takesPlace(g)) // (an earlier version's slot is not free, and is the one it takes)
 			continue;
 		bool taken = g.target < 0;
 		if (const BreedInfo* b = g.target >= 0 ? FindBreed(g.species, g.target) : nullptr)
@@ -2117,7 +2225,7 @@ static void ImportReview() {
 		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(70);
-		const bool fixed = plan.replaces >= 0 && g.target == plan.replaces; // (where the living ones are)
+		const bool fixed = plan.takesPlace(g); // (where the living ones are)
 		if (fixed)
 			ImGui::BeginDisabled();
 		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
@@ -2137,9 +2245,17 @@ static void ImportReview() {
 				ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
 									   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
 					(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
-		} else if (plan.replaces >= 0 && g.target == plan.replaces)
-			ImGui::TextDisabled("(in place of your earlier version; those living are updated)");
-		else if (g.duplicate() && same)
+		} else if (fixed) {
+			ImGui::NewLine();
+			ImGui::PushTextWrapPos(0);
+			if (plan.replacesVersion.empty())
+				ImGui::TextDisabled("In place of your earlier version. Those living are updated.");
+			else if (EarlierVersion(plan.traits.version, plan.replacesVersion))
+				ImGui::TextColored(ImVec4(1, 0.85f, 0.4f, 1), "You have a later version, %s. Tick this to go back to %s.", plan.replacesVersion.c_str(), plan.traits.version.c_str());
+			else
+				ImGui::TextDisabled("Version %s, in place of your %s. Those living are updated.", plan.traits.version.c_str(), plan.replacesVersion.c_str());
+			ImGui::PopTextWrapPos();
+		} else if (g.duplicate() && same)
 			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), "(already installed as %s)", BreedLabel(*same).c_str());
 		else if (g.target == g.slot)
 			ImGui::TextDisabled("(its own slot is free)");
@@ -2199,8 +2315,10 @@ void BreedsPage() {
 		}
 		// developer aid: OPENC2E_TEST_BREED_PICK="zip;zip" picks them as the
 		// file window would; with OPENC2E_TEST_BREED_PICK_INSTALL each is
-		// installed as its turn comes
-		if (static bool done = false; !done) {
+		// installed as its turn comes; OPENC2E_TEST_BREED_PICK_AFTER=SECONDS
+		// waits (for creatures of an earlier version to be living)
+		static const double after = devenv("OPENC2E_TEST_BREED_PICK_AFTER") ? std::atof(devenv("OPENC2E_TEST_BREED_PICK_AFTER")) : 0;
+		if (static bool done = false; !done && ImGui::GetTime() >= after) {
 			done = true;
 			if (const char* t = devenv("OPENC2E_TEST_BREED_PICK")) {
 				std::istringstream in(t);
@@ -2215,7 +2333,11 @@ void BreedsPage() {
 			s_turns.erase(s_turns.begin());
 			planImport(next);
 			if (devenv("OPENC2E_TEST_BREED_PICK_INSTALL")) {
-				installThis(*s_plan);
+				settleTargets(*s_plan); // (as the review does)
+				if (s_plan->groups.empty() || std::any_of(s_plan->groups.begin(), s_plan->groups.end(), [](auto& g) { return g.install; }))
+					installThis(*s_plan);
+				else
+					s_breed_message = "left out: " + s_plan->source;
 				for (auto& g : s_plan->groups)
 					fmt::print("* Breed pick: {} -> {} {} slot {}\n", s_plan->source, s_plan->name, BreedSpeciesName(g.species), breedSlotName(g.target));
 				for (auto& pr : s_plan->problems)

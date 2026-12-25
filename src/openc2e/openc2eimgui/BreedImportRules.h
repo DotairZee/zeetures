@@ -91,4 +91,45 @@ inline std::vector<std::vector<std::string>> BreedImportTurns(const std::vector<
 	return turns;
 }
 
+// A breed made in Zeetures is known by its name and its author, so a later
+// version takes the place of the one already here (owner, 2026-12-24:
+// "Replace it"). Capitals and spaces at the ends don't count. When only one
+// of the two names an author it is the same breed only if they have a
+// picture in common: another player may have used the name.
+inline std::string BreedNameKey(const std::string& s) {
+	std::string out;
+	for (unsigned char c : s)
+		out += (char)(c >= 'A' && c <= 'Z' ? c + 32 : c);
+	const size_t a = out.find_first_not_of(" \t\r\n"), b = out.find_last_not_of(" \t\r\n");
+	return a == std::string::npos ? std::string() : out.substr(a, b - a + 1);
+}
+inline bool SameZeeturesBreed(const std::string& name, const std::string& author, const std::string& otherName, const std::string& otherAuthor, bool pictureInCommon) {
+	const std::string n = BreedNameKey(name), a = BreedNameKey(author), b = BreedNameKey(otherAuthor);
+	if (n.empty() || n != BreedNameKey(otherName))
+		return false;
+	return a == b || ((a.empty() || b.empty()) && pictureInCommon);
+}
+
+// Whether version a is an earlier one than b: "1.9" than "1.10", "1" than
+// "1.0.1"; "1.0" and "1" are the same. Anything but a number ends a part.
+inline bool EarlierVersion(const std::string& a, const std::string& b) {
+	auto parts = [](const std::string& s) {
+		std::vector<long> v;
+		bool in = false;
+		for (char c : s) {
+			if (c >= '0' && c <= '9') {
+				if (!in)
+					v.push_back(0);
+				in = true;
+				v.back() = v.back() > 99999999 ? v.back() : v.back() * 10 + (c - '0');
+			} else
+				in = false;
+		}
+		while (!v.empty() && v.back() == 0)
+			v.pop_back();
+		return v;
+	};
+	return parts(a) < parts(b);
+}
+
 } // namespace Openc2eImgui

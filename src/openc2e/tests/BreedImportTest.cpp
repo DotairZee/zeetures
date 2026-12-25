@@ -89,6 +89,30 @@ TEST(BreedImport, ManyPartsOrManyFilesAreNotStray) {
 	EXPECT_TRUE(StrayBreedGroups({wholeBreed(223), pictures(2, "im")})[1]);
 }
 
+TEST(BreedImport, ALaterVersionIsKnownByNameAndAuthor) {
+	using Openc2eImgui::SameZeeturesBreed;
+	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "Ann", " moss ettin ", "ANN", false));
+	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "", "Moss Ettin", "", false));
+	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "Bo", true)); // (another player's)
+	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Fern Ettin", "Ann", true));
+	EXPECT_FALSE(SameZeeturesBreed("", "Ann", "", "Ann", true));
+	// one of them names no author: only with a picture in common
+	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "", true));
+	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "", false));
+}
+
+TEST(BreedImport, VersionsInOrder) {
+	using Openc2eImgui::EarlierVersion;
+	EXPECT_TRUE(EarlierVersion("1.0", "1.1"));
+	EXPECT_TRUE(EarlierVersion("1.9", "1.10"));
+	EXPECT_TRUE(EarlierVersion("1", "1.0.1"));
+	EXPECT_TRUE(EarlierVersion("v1.2", "Version 2"));
+	EXPECT_FALSE(EarlierVersion("1.0", "1"));
+	EXPECT_FALSE(EarlierVersion("1", "1.0"));
+	EXPECT_FALSE(EarlierVersion("2.0", "1.9"));
+	EXPECT_FALSE(EarlierVersion("", ""));
+}
+
 TEST(BreedImport, BodyPartFileStems) {
 	EXPECT_TRUE(isBreedFileStem("a04k"));
 	EXPECT_TRUE(isBreedFileStem("I55E"));
