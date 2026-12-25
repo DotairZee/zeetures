@@ -35,6 +35,7 @@
 #include "common/io/FileReader.h"
 #include "common/io/FileWriter.h"
 #include "creatures/Experiments.h"
+#include "Interbreeding.h"
 
 #include <algorithm>
 #include <cmath>
@@ -145,7 +146,7 @@ bool isBulbous(oldCreature* c) {
 }
 
 bool sterileGenes(oldCreature* c) {
-	return c && (c->getGenus() == 1 || c->getGenus() == 2) && !reproGenes(c->getGenome().get()) && !isC1(c);
+	return c && !reproGenes(c->getGenome().get()) && !isC1(c);
 }
 
 bool kissInstinct(oldCreature* c, InnateInstinct& inst) {
@@ -163,6 +164,19 @@ bool kissInstinct(oldCreature* c, InnateInstinct& inst) {
 	inst.reward = true;
 	inst.strength = 0.8f;
 	inst.signature = "kinds-kiss";
+	return true;
+}
+
+bool crossKissInstinct(oldCreature* c, int otherGenus, InnateInstinct& inst) {
+	if (!c || isC1(c) || otherGenus < 0 || otherGenus > 3)
+		return false;
+	inst = InnateInstinct();
+	inst.conditions.push_back({InnateCondition::Drive, 12}); // Sex drive
+	inst.conditions.push_back({InnateCondition::Attention, 36 + otherGenus});
+	inst.decision = 1; // the kiss
+	inst.reward = true;
+	inst.strength = 0.6f; // (its own kind's 0.8: they come first)
+	inst.signature = fmt::format("kinds-kiss-{}", otherGenus);
 	return true;
 }
 
@@ -576,7 +590,10 @@ int hatchSex(int agentGenus) {
 }
 
 bool mateAlive(int agentGenus, bool female) {
-	return agentGenus >= 1 && agentGenus <= 3 && s_mate[agentGenus][female ? 1 : 0];
+	for (int g = 1; g <= 3; g++)
+		if (s_mate[g][female ? 1 : 0] && Interbreeding::mayPair(agentGenus - 1, g - 1))
+			return true;
+	return false;
 }
 
 float wariness(oldCreature* c) {

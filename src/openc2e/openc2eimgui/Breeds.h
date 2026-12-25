@@ -107,6 +107,10 @@ bool MoveBreedTo(const BreedInfo& b, int toSpecies, int slot, std::string& err);
 // the {species, slot} pairs a C2 genome's appearance genes use
 std::set<std::pair<int, int>> GenomeAppearanceSlots(const std::vector<uint8_t>& genome);
 
+// a pack imported without the review (Zeetures's recommended packs and the
+// director's "importbreed"; BreedersKit.cpp)
+bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bool inPlaceOfGame, std::string& message, const std::string& clashSlot);
+
 // A C2 egg file (the game's and add-on packs' Eggs folders). Layout: "eggf",
 // gender (1 male, 2 female, 0 either), egg picture index, 8 unused bytes,
 // two 4-character monikers, a 32-bit description length and the

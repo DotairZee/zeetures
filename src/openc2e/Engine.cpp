@@ -29,6 +29,7 @@
 #include "creatures/HiveQueen.h"
 #include "creatures/NewVerbs.h"
 #include "creatures/SkeletalCreature.h"
+#include "creatures/Interbreeding.h"
 #include <chrono>
 #include "Engine.h"
 #include "creatures/GenomeTraits.h"
@@ -37,6 +38,8 @@
 #include "Additions.h"
 #include "GameFolder.h"
 #include "DataFolder.h"
+#include "BirthPortrait.h"
+#include "openc2eimgui/Breeds.h"
 #include "openc2eimgui/FilesPreferences.h"
 #include "AgentHelpers.h"
 #include "madeart/MadeArt.h"
@@ -49,6 +52,8 @@
 #include "creatures/Experiments.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
+#include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -63,6 +68,9 @@
 #include "creatures/Breeding.h"
 
 #include <climits>
+#ifdef __GLIBC__
+#include <malloc.h> // malloc_trim
+#endif
 #include "creatures/CreatureAgent.h"
 #include "creatures/oldCreature.h"
 #include "creatures/oldBrain.h"
@@ -696,6 +704,14 @@ static void dumpAgents() {
 
 
 void Engine::update() {
+	// Loading's working memory given back to the system, once the last of it
+	// has been let go of a little way into play (performance, 2026-12-24:
+	// 135 MB of 800 in a busy world; glibc keeps it otherwise).
+	if (trimSoon > 0 && --trimSoon == 0) {
+#ifdef __GLIBC__
+		malloc_trim(0); // (10 ms, once)
+#endif
+	}
 	tickdata = get_ticks_msec();
 
 	// tick the world
@@ -1925,6 +1941,9 @@ void Engine::update() {
 //                     desktop with kits in their own windows)
 //   say X Y TEXT      the hand goes to world X, Y and says it
 //   caos TEXT         runs CAOS (as the world's additions run)
+//   interbreed WHICH  Preferences' "Species that interbreed": none, all,
+//                     norns-grendels, norns-ettins, ettins-grendels
+//   hatchcross A B N X Y  N babies of two genome files, each crossed afresh
 //   lightning KEY [DURATION] [inherit]  a lightning effect or gift from the
 //                     catalogue (Lightning.h: "giant", "polyglot") given to
 //                     the creature chosen, for a duration ("hour", "day",
@@ -2369,6 +2388,10 @@ static void runDirector() {
 					auto ka = named(arg), kb = named(b);
 					fmt::print("* Director experiment kiss {} {}: {}\n", arg, b, ka && kb ? (Hive::kissed(ka.get(), kb.get()) ? "one joined" : "no one joined") : "no such creature");
 				}
+			} else if (what == "lesson") { // "lesson A B": the light of a lesson passing from A to B, alone (HiveSign.h)
+				std::string b;
+				if (l >> arg >> b)
+					HiveSign::lesson(named(arg).get(), named(b).get());
 			} else if (what == "collective") { // "collective blow|beam|cut|free WHO [BY]" (Collective.h)
 				std::string b, how;
 				l >> how >> arg >> b;
@@ -2497,6 +2520,11 @@ static void runDirector() {
 			l >> n >> g >> e;
 			world.fertileKinds[0] = n != 0, world.fertileKinds[1] = g != 0, world.fertileKinds[2] = e != 0;
 			fmt::print("* Director fertile: norns {}, grendels {}, ettins {}\n", n, g, e);
+		} else if (cmd == "interbreed") { // "interbreed WHICH": the World tab's "Species that interbreed" (none, all, norns-grendels, norns-ettins, ettins-grendels)
+			std::string which;
+			l >> which;
+			Interbreeding::setCurrent(std::max(0, Interbreeding::settingFromKey(which)));
+			fmt::print("* Director interbreed: {}\n", Interbreeding::settingName(Interbreeding::current()));
 		} else if (cmd == "keeponly") { // "keeponly WHO...": every other creature removed from the world (a clear stage for close-ups)
 			std::set<Agent*> keep;
 			for (std::string who; l >> who;)
@@ -2603,6 +2631,43 @@ static void runDirector() {
 					for (auto& q : perches)
 						fmt::print("* FLIGHT   room {} at {:.0f},{:.0f}, {:.0f} px\n", q.room, q.x, q.floor, q.distance);
 				}
+			}
+		} else if (cmd == "hop") { // "hop on|off": the Preferences box; "hop WHO STYLE": set, as by the Health Kit (none, little, frog, kangaroo, mixed); "hop WHO copies A B": their two copies; "hop WHO": printed; "hop all STYLE|mix": everyone (mix: one of the four in turn); "hop breed SPECIES SLOT STYLE": as by the Hatchery, those living too
+			std::string who, what;
+			l >> who >> what;
+			if (who == "on" || who == "off")
+				Hopping::setOn(who == "on");
+			else if (who == "all") {
+				int n = 0;
+				for (Agent* a : std::vector<Agent*>(world.creaturesNow()))
+					if (auto* ca = dynamic_cast<CreatureAgent*>(a); ca && ca->getCreature() && world.history) {
+						const int s = what == "mix" ? 1 + n % 4 : std::max(0, Hopping::styleFromKey(what));
+						Hopping::give(world.history->findMoniker(ca->getCreature()->getGenome()), (Hopping::Style)s, Hopping::BY_HAND);
+						n++;
+					}
+				fmt::print("* HOP all: {} set\n", n);
+			} else if (who == "breed") {
+				std::string style;
+				int slot = 0;
+				l >> slot >> style;
+				const int s = Hopping::styleFromKey(style), sp = atoi(what.c_str());
+				Hopping::setBreedStyle(sp, slot, s);
+				fmt::print("* HOP breed {} {}: {}; {} living set\n", sp, slot, Hopping::styleName(s), s >= 0 ? Hopping::giveToLiving(sp, slot, s) : 0);
+			} else if (auto a = creature(who).lock()) {
+				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+				const std::string mon = ca && ca->getCreature() && world.history ? world.history->findMoniker(ca->getCreature()->getGenome()) : std::string();
+				if (Hopping::styleFromKey(what) >= 0)
+					Hopping::give(mon, (Hopping::Style)Hopping::styleFromKey(what), Hopping::BY_HAND);
+				else if (what == "copies") {
+					std::string x, y;
+					l >> x >> y;
+					Hopping::Gene g;
+					g.copy = {(Hopping::Style)std::max(0, Hopping::styleFromKey(x)), (Hopping::Style)std::max(0, Hopping::styleFromKey(y))};
+					g.shown = g.copy[0] == Hopping::NONE ? 1 : 0;
+					g.source = Hopping::BY_HAND;
+					Hopping::setGene(mon, g);
+				}
+				fmt::print("* HOP {}: {}\n", mon, Hopping::describe(Hopping::geneOf(mon)));
 			}
 		} else if (cmd == "nurse") { // "nurse WHO": their nursing printed (Rich milk, store, nurser: Nursing.h); "nurse WHO store F": their store of milk set to F (0-1) of full; "nurse WHO hatched": as if WHO had just hatched (their mother's Oxytocin, once); "nurse BABY with NURSER [DX]": BABY put DX px (default 30) beside NURSER's middle on BABY's side, their feet level, and made hungry (Hunger 200); "nurse all": every creature in the world printed
 			std::string who, what, other;
@@ -2736,6 +2801,34 @@ static void runDirector() {
 						m.mother.empty() ? "-" : m.mother, m.father.empty() ? "-" : m.father);
 				}
 			}
+		} else if (cmd == "importbreed") { // "importbreed FILE": a breed pack imported as the Breeder's Kit does, without the review
+			std::string file, message;
+			std::getline(l >> std::ws, file);
+			const bool ok = Openc2eImgui::ImportBreedPackQuietly(file, fs::path(file).stem().string(), false, message, "");
+			fmt::print("* Director importbreed {}: {} {}\n", file, ok ? "ok" : "FAILED", message);
+		} else if (cmd == "dress") { // "dress FROM SPECIES SLOT NEW": Genetics/NEW.gen, FROM.gen with every part of its body from that picture set (0-3) and slot
+			std::string from, slot, made;
+			int species = 0;
+			if (l >> from >> species >> slot >> made) {
+				const fs::path genetics = Openc2eImgui::BreedDataSubdir(getUserDataDir(), "Genetics");
+				std::ifstream in(genetics / (from + ".gen"), std::ios::binary);
+				const std::vector<uint8_t> genes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				std::map<std::pair<int, int>, std::pair<int, int>> moves;
+				for (auto& k : Openc2eImgui::GenomeAppearanceSlots(genes))
+					moves[k] = {species, breedSlotFromName(slot)};
+				const auto dressed = Openc2eImgui::GenomeWithBreedsMoved(genes, moves);
+				std::ofstream(genetics / (made + ".gen"), std::ios::binary).write((const char*)dressed.data(), dressed.size());
+				fmt::print("* Director dress {}: {} bytes, {} breed(s) replaced\n", made, dressed.size(), moves.size());
+			}
+		} else if (cmd == "portraits") { // "portraits FOLDER POSE[;POSE...]": every creature photographed in those poses
+			std::string folder, all, pose;
+			if (l >> folder >> all) {
+				std::vector<std::string> poses;
+				std::istringstream list(all);
+				while (std::getline(list, pose, ';'))
+					poses.push_back(pose);
+				fmt::print("* Director portraits: {} made in {}\n", BirthPortrait::photographAll(folder, poses), folder);
+			}
 		} else if (cmd == "chems") { // "chems WHO N,N,...": prints those chemicals of that creature (a moniker or a name; "all"), with its life stage, where it is, its sense cells 16-19 and drive cell 17 (the genome bridge's)
 			std::string who, list;
 			if (l >> who >> list)
@@ -2863,6 +2956,19 @@ static void runDirector() {
 			}
 		} else if (cmd == "antibodies") { // antibodies: each ill creature's or one with given antibody
 			Disease::printAntibodies();
+		} else if (cmd == "hatchcross") { // "hatchcross A B N X Y": N babies of two genome files (each crossed afresh, as at a mating), standing from X, 40 apart, on the floor below Y
+			std::string ga, gb;
+			int n = 0, x0 = 0, y0 = 0;
+			if (l >> ga >> gb >> n >> x0 >> y0)
+				for (int i = 0; i < n; i++) {
+					auto mum = world.loadGenome(ga), dad = world.loadGenome(gb);
+					if (!mum || !dad)
+						break;
+					auto child = i % 2 ? crossGenomes(*dad, *mum, gb, ga) : crossGenomes(*mum, *dad, ga, gb);
+					const std::string name = storeGenome(*child);
+					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} 0 setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, y0, x0 + i * 40));
+					fmt::print("* Director hatchcross {} {} {}: {} genes\n", ga, gb, name, child->genes.size());
+				}
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -2972,8 +3078,11 @@ static void runDirector() {
 			l >> who;
 			std::getline(l, name);
 			name.erase(0, name.find_first_not_of(" \t"));
+			if (who == "marked") // (the one a caos cue made: see creature)
+				if (auto* ca = dynamic_cast<CreatureAgent*>(creature(who).get()); ca && ca->getCreature() && world.history)
+					who = world.history->findMoniker(ca->getCreature()->getGenome());
 			if (world.history && world.history->hasMoniker(who))
-				world.history->getMoniker(who).name = name;
+				world.history->getMoniker(who).name = name, fmt::print("* Director rename {} {}\n", who, name);
 		} else if (cmd == "hover") { // the hand and the mouse at world X, Y, without a click
 			float hx, hy;
 			std::string first;
@@ -4596,6 +4705,7 @@ bool Engine::initialSetup() {
 		Heredity::reset();
 		Flight::reset();
 		BreedTraits::reset();
+		Hopping::reset();
 		Nursing::reset();
 		Achievements::reset();
 		Hive::reset();
@@ -4619,6 +4729,7 @@ bool Engine::initialSetup() {
 		}
 		worldready = true;
 		Openc2eImgui::DefaultWorldOpened();
+		trimSoon = 30;
 		fflush(stdout); // (how the load went is in the log whatever follows)
 	}
 

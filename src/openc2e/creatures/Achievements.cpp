@@ -69,6 +69,9 @@ const std::vector<Def>& table() {
 		{"encouragement", BREEDING, "A Little Encouragement", "Give a creature an aphrodisiac.", "", false, NO, 1, 1},
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
+		// (two species' young: Interbreeding.h)
+		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
+		{"melting_pot", BREEDING, "Melting Pot", "Babies hatch of all three pairings: norn and grendel, norn and ettin, and ettin and grendel.", "", false, NO, 3, 4},
 		{"two_into_one", BREEDING, "Two into One", "A baby hatches from two creatures spliced in the gene splicer.", "", false, NO, 1, 2},
 		// (BreedTraits.cpp)
 		{"first_of_their_line", BREEDING, "First of Their Line", "An egg of a breed made in the Breed Builder hatches.", "", false, NO, 1, 2},
@@ -102,6 +105,10 @@ const std::vector<Def>& table() {
 		{"every_which_way", LIFE, "Every Which Way", "See creatures fly all three ways: wingless, by the wings on their bodies, and by their winged arms.", "", false, NO, 3, 3},
 		{"born_to_fly", BREEDING, "Born to Fly", "A baby hatches who inherited flight.", "", false, NO, 1, 2},
 		{"two_ways_to_fly", BREEDING, "Two Ways to Fly", "A baby hatches with one kind of flight from their mother and another from their father.", "", false, NO, 1, 3},
+		// (Hops.cpp, Hopping.cpp)
+		{"hop_to_it", LIFE, "Hop to It", "A creature hops instead of walking.", "", false, NO, 1, 1},
+		{"hop_skip_and_jump", LIFE, "Hop, Skip, and Jump", "See creatures hop all four ways: little hops, frog leaps, kangaroo bounds, and little hops and bounds.", "", false, NO, 4, 3},
+		{"spring_in_their_step", BREEDING, "A Spring in Their Step", "A baby hatches who inherited hopping.", "", false, NO, 1, 2},
 		{"sea_legs", LIFE, "Sea Legs", "A creature with a fish's tail walks out of the water and grows legs.", "", false, NO, 1, 2},
 		{"ebb_and_flow", LIFE, "Ebb and Flow", "A creature who grew legs on land goes back into the water and grows their tail again.", "", false, NO, 1, 3},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
@@ -182,6 +189,9 @@ const std::vector<Def>& table() {
 		{"a_queen_rises", KITS, "A Queen Rises", "A female of the Hive-Mind Ettins comes of age.", "Some ettins answer to a queen.", true, NO, 1, 2},
 		{"long_live_the_queen", KITS, "Long Live the Queen", "A hive's drones are there when their queen's need is met.", "What she needs, they need.", true, NO, 1, 3},
 		{"one_mind", KITS, "One Mind", "A creature joins a hive mind.", "", false, NO, 1, 4},
+		// (HiveSign.cpp)
+		{"hive_of_activity", KITS, "Hive of Activity", "Ten creatures share one hive mind.", "", false, NO, 1, 4},
+		{"rival_hives", KITS, "Rival Hives", "Two hive minds live in the world at once.", "", false, NO, 1, 4},
 		// grendels and ettins
 		{"something_stirs", GRENDELS, "Something Stirs", "A grendel hatches.", "", false, NO, 1, 1},
 		{"the_gadgeteer", GRENDELS, "The Gadgeteer", "An ettin hatches.", "", false, NO, 1, 2},
@@ -477,8 +487,21 @@ void lookAtLife(const lifeLogEntry& e) {
 			monikerData& m = world.history->getMoniker(mon);
 			if (!m.mother.empty() && !m.father.empty() && hatchedHere(m.mother) && hatchedHere(m.father))
 				award("second_generation", mon, "");
-			if ((e.genus == 2 || e.genus == 3) && !m.mother.empty() && !m.metamorph && !m.spliced)
-				award("lair_born", mon, "");
+			{
+				// (the parents' species: 1 norn, with geats; 2 grendel; 3 ettin; 0 not known)
+				auto speciesOf = [](const std::string& who) {
+					const int g = !who.empty() && world.history->hasMoniker(who) ? (int)world.history->getMoniker(who).genus : 0;
+					return g == 4 ? 1 : g;
+				};
+				const int a = speciesOf(m.mother), b = speciesOf(m.father);
+				const bool crossed = a && b && a != b;
+				if ((e.genus == 2 || e.genus == 3) && !m.mother.empty() && !m.metamorph && !m.spliced && !crossed)
+					award("lair_born", mon, "");
+				if (crossed && !m.metamorph && !m.spliced) {
+					award("star_crossed", mon, "");
+					noteItem("melting_pot", a + b == 3 ? "norn and grendel" : a + b == 4 ? "norn and ettin" : "ettin and grendel", mon);
+				}
+			}
 			if (m.spliced && !m.mother.empty() && !m.father.empty() && m.mother != m.father)
 				award("two_into_one", mon, "");
 			if (m.metamorph)

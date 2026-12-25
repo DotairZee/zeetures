@@ -8,7 +8,10 @@
 
 MultiImage ReadS16File(Reader& in) {
 	uint32_t flags = read32le(in);
-	bool is_565 = (flags & 0x01);
+	// (0 or 1 in a sound file. The Sibirian Wulfs' female child has something
+	// else, in pictures of the 16-bit kind like the rest of the breed's: read
+	// as the 15-bit, they came out yellow and purple)
+	bool is_565 = flags != 0;
 	imageformat imgformat = is_565 ? if_rgb565 : if_rgb555;
 	auto numframes = read16le(in);
 

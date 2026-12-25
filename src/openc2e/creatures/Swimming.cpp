@@ -59,6 +59,7 @@
 #include "Engine.h"
 #include "Map.h"
 #include "Room.h"
+#include "PaintedWater.h"
 #include "SwimPhysics.h"
 #include "PathResolver.h"
 #include "SoundManager.h"
@@ -828,7 +829,18 @@ bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 		bottom = below;
 	}
 	c.bed = bottom->floorYatX(x);
+	// (the wave is painted lower than the room's top in two pools)
+	c.gap = 0;
+	if (const float roomTop = ceilingAt(*top, x); c.surface == roomTop) {
+		c.surface = PaintedWater::surface((float)top->x_left, (float)top->x_right, roomTop, x);
+		c.gap = std::max(0.0f, c.surface - roomTop);
+	}
 	return true;
+}
+
+bool SkeletalCreature::underSurface(float x, float y) {
+	std::shared_ptr<Room> r = world.map ? world.map->roomAt(x, y) : nullptr;
+	return r && r->type == 2 && y >= PaintedWater::surface((float)r->x_left, (float)r->x_right, ceilingAt(*r, x), x);
 }
 
 // Whether it can paddle from fromX to toX at height y, in water whose
@@ -848,13 +860,13 @@ bool SkeletalCreature::swimPassable(float fromX, float toX, float y, float surfa
 	return world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) >= size;
 }
 
-// A floor at x it could climb out onto from water whose surface is at
-// `surface`, or -1: the first dry room above the surface there, if its
+// A floor at x it could climb out onto from the water at `c`, or -1: the first dry room above the surface there, if its
 // floor is a ledge within reach.
 // (Water above the surface there is a sealed pocket, as under the east
 // dock, room 31: passed over.)
-float SkeletalCreature::ledgeAt(float x, float surface, float reach) const {
-	for (float yy = surface - 1; yy >= surface - reach - 4; yy -= 2) {
+float SkeletalCreature::ledgeAt(float x, const WaterColumn& c, float reach) const {
+	const float surface = c.surface;
+	for (float yy = surface - c.gap - 1; yy >= surface - reach - 4; yy -= 2) {
 		std::shared_ptr<Room> r = world.map->roomAt(x, yy);
 		if (!r || r->type == 2)
 			continue;
@@ -893,10 +905,10 @@ void SkeletalCreature::lookForWayOut(const WaterColumn& here) {
 			const bool found = waterColumn(nx, y, c);
 			// (under a ceiling, it looks on along the covered water to open
 			// water; from open water, covered water ahead is the end)
-			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - 6) || (found && !c.open && lastOpen)) {
+			if (!swimPassable(x, nx, y, here.surface) || groundAt(nx, here.surface - here.gap - 6) || (found && !c.open && lastOpen)) {
 				if (!lastOpen)
 					break; // (no climbing out from under a ceiling)
-				if (float f = ledgeAt(nx + way * 6, here.surface, reach); f >= 0 && noticed(nx, f)) {
+				if (float f = ledgeAt(nx + way * 6, here, reach); f >= 0 && noticed(nx, f)) {
 					(way < 0 ? water.outWest : water.outEast) = true;
 					if (float d = std::fabs(nx - water.x); d < best)
 						best = d, water.outWay = way, water.outX = nx;
@@ -1180,7 +1192,7 @@ bool SkeletalCreature::amphibianHopOut() {
 	}
 	if (std::fabs(front - mx) >= 60)
 		return false;
-	const float ledge = ledgeAt(front + dir * 8, c.surface, SwimPhysics::MOST_REACH);
+	const float ledge = ledgeAt(front + dir * 8, c, SwimPhysics::MOST_REACH);
 	if (ledge < 0)
 		return false;
 	water = Water();
@@ -1218,6 +1230,8 @@ bool SkeletalCreature::amphibianHopIn() {
 	const float ahead = mx + dir * 30.0f;
 	const bool samePlanks = world.map->roomAt(ahead, feet - 2) == world.map->roomAt(mx, feet - 2);
 	landing = samePlanks && Drying::waterToHopInto(ahead, feet, landing) ? ahead : mx;
+	if (WaterColumn c; waterColumn(landing, surface + 2, c) && c.surface > surface)
+		surface = c.surface; // (the wave painted, lower than the room's top)
 	water = Water();
 	water.on = true;
 	water.x = water.fromX = mx;
@@ -1458,7 +1472,7 @@ bool SkeletalCreature::swimTick() {
 		// bobbed up and down under the west sea's dock for good; Caitlin's
 		// world, 2026-12-15)
 		const bool covered = c.open && waterColumn(to, probeY, ahead) && !ahead.open;
-		const bool passable = swimPassable(front, to, probeY, c.surface), ground = water.y - c.surface < 30 && groundAt(to, c.surface - 6);
+		const bool passable = swimPassable(front, to, probeY, c.surface), ground = water.y - c.surface < 30 && groundAt(to, c.surface - c.gap - 6);
 		if (s_watch && (!passable || covered || ground) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH SWIM t{} unid {} blocked going {} at {:.0f}:{}{}{}\n", world.tickcount, getUNID(), dir > 0 ? "east" : "west", to, passable ? "" : " not passable",
 				covered ? " covered" : "", ground ? " ground" : "");
@@ -1467,7 +1481,7 @@ bool SkeletalCreature::swimTick() {
 			// (not from under a ceiling: the floor over it is not a ledge, and
 			// climbing "out" up through a dock's planks it fell back through;
 			// and never one that breathes only water, an adult MerNorn)
-			float ledge = awake && c.open && !(oc && oc->breathesOnlyWater()) && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c.surface, SwimPhysics::reach(k)) : -1;
+			float ledge = awake && c.open && !(oc && oc->breathesOnlyWater()) && water.y - c.surface < 12 + 12 * (1 - k.stayUp) ? ledgeAt(to + dir * 6, c, SwimPhysics::reach(k)) : -1;
 			if (ledge >= 0 && world.tickcount >= water.climbAgain)
 				startClimb(ledge, front, dir, c.surface);
 			water.vx = 0;

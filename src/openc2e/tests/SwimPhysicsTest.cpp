@@ -1,6 +1,7 @@
 // C2 swimming, phase 1 (SwimPhysics.h): a swimmer floats at the surface,
 // comes up from below, is not pushed through the bed, and climbs out only
 // onto a ledge within reach.
+#include "creatures/PaintedWater.h"
 #include "creatures/SwimPhysics.h"
 
 #include <cmath>
@@ -255,4 +256,22 @@ TEST(SwimPhysics, StrokeKeepsItsAverage) {
 	EXPECT_NEAR(sum / 5, 1, 0.02f);
 	EXPECT_EQ(SwimPhysics::paddleFrame(6, true), 3);
 	EXPECT_EQ(SwimPhysics::paddleFrame(6, false), 2);
+}
+
+// the two pools whose water room reaches over the wave painted there
+TEST(PaintedWater, SurfaceIsTheWavePainted) {
+	// under the dome at the sea's east end: 26 px lower, all along
+	EXPECT_FLOAT_EQ(PaintedWater::surface(7087, 7350, 906, 7087), 932);
+	EXPECT_FLOAT_EQ(PaintedWater::surface(7087, 7350, 906, 7250), 932);
+	EXPECT_FLOAT_EQ(PaintedWater::surface(7087, 7350, 906, 7350), 932);
+	// under the incubator's walkway: along the wave, rising to the east
+	EXPECT_FLOAT_EQ(PaintedWater::surface(6060, 6391, 914, 6060), 921);
+	EXPECT_FLOAT_EQ(PaintedWater::surface(6060, 6391, 914, 6200), 919);
+	EXPECT_FLOAT_EQ(PaintedWater::surface(6060, 6391, 914, 6391), 912);
+	// (no step in it a swimmer would jolt over)
+	for (float x = 6060; x < 6391; x++)
+		EXPECT_LT(std::fabs(PaintedWater::surface(6060, 6391, 914, x + 1) - PaintedWater::surface(6060, 6391, 914, x)), 0.5f);
+	// any other water: its room's top
+	EXPECT_FLOAT_EQ(PaintedWater::surface(6565, 7171, 693, 6900), 693);
+	EXPECT_FLOAT_EQ(PaintedWater::surface(6060, 6391, 900, 6200), 900);
 }

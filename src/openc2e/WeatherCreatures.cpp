@@ -160,7 +160,7 @@ void tickCreatures() {
 		if (look != W.look) {
 			W.look = look;
 			if (auto* sc = dynamic_cast<SkeletalCreature*>(ag))
-				sc->skeletonInit(); // (drawn again, darker or not)
+				sc->recolour(); // (drawn again, darker or not)
 		}
 
 		if (!weatherOn || mix < 0.05f)

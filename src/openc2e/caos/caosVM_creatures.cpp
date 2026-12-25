@@ -960,6 +960,7 @@ void v_ASLP(caosVM* vm) {
 }
 
 #include "AgentHelpers.h"
+#include "creatures/Interbreeding.h"
 
 class blockUntilApproached : public blockCond {
   protected:
@@ -2491,6 +2492,19 @@ void c_ACHV(caosVM* vm) {
 	if (vm->targ && dynamic_cast<CreatureAgent*>(vm->targ.get()) && world.history)
 		mon = world.history->findMoniker(vm->targ);
 	Achievements::note(key, mon);
+}
+
+/**
+ XBRD (integer) one (agent) other (agent)
+ %status ok
+ %variants c2
+
+ Zeetures: 1 if two creatures' kinds may have young together in this world (Preferences > World, "Species that interbreed"), else 0. Always 1 for two of one kind; 0 for anything that is not a creature. The world's kiss scripts ask it (additions/script-patches.txt).
+*/
+void v_XBRD(caosVM* vm) {
+	VM_PARAM_AGENT(other)
+	VM_PARAM_AGENT(one)
+	vm->result.setInt(Interbreeding::mayPair(one.get(), other.get()) ? 1 : 0);
 }
 
 /**

@@ -400,7 +400,7 @@ void tickLights() {
 		const int now = (int)std::lround(glow(a.get(), rgb) * 5); // (in fifths: each its own pictures)
 		if (now != l.drawn) {
 			l.drawn = now;
-			sc->skeletonInit();
+			sc->recolour();
 			sc->recalculateSkeleton();
 		}
 		it = t > (l.beam ? 2 * BEAM_TICKS : SHIELD_TICKS) ? s_lights.erase(it) : std::next(it);

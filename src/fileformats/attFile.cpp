@@ -9,14 +9,16 @@ bool _is_space_at(const std::vector<uint8_t>& bytes, size_t p) {
 		return false;
 	}
 	auto b = bytes[p];
-	return b == ' ' || b == '\t';
+	// (a control character typed by accident is no part of a number: the
+	// Devil and Zodiac Norns' left forearms have a DEL after one)
+	return b == ' ' || b == '\t' || b == 0x7f || (b < 0x20 && b != '\r' && b != '\n' && b != 0x1a);
 }
 bool _is_space_or_newline_at(std::vector<uint8_t>& bytes, size_t p) {
 	if (p >= bytes.size()) {
 		return false;
 	}
 	auto b = bytes[p];
-	return b == ' ' || b == '\t' || b == '\r' || b == '\n';
+	return b == '\r' || b == '\n' || _is_space_at(bytes, p);
 }
 bool _isdigit_at(const std::vector<uint8_t>& bytes, size_t p) {
 	if (p >= bytes.size()) {

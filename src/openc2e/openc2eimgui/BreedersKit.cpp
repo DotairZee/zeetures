@@ -29,11 +29,14 @@
 #include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
 #include "FlightMenu.h"
+#include "creatures/BodyDataMatch.h"
 #include "creatures/BorgNorns.h"
+#include "creatures/HiveQueen.h"
 #include "creatures/Collective.h"
 #include "creatures/CreatureSpeech.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Temperament.h"
 #include "historyManager.h"
@@ -43,10 +46,12 @@
 #include "fileformats/c2cobfile.h"
 #include "fileformats/genomeFile.h"
 #include "fileformats/attFile.h"
+#include "openc2e/creatures/Interbreeding.h"
 
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_misc.h>
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <ctime>
 #include <filesystem>
@@ -324,13 +329,14 @@ static void InseminationPage() {
 	}
 	std::vector<InsemDonor> donors;
 	if (from == 0) {
-		// every other living creature of her kind, adolescent or older
+		// every other living creature of her kind, or of one they may breed
+		// with (Interbreeding.h), adolescent or older
 		for (auto& ag : world.agents) {
 			auto* ca = dynamic_cast<CreatureAgent*>(ag.get());
 			if (!ca || ag.get() == a)
 				continue;
 			auto* oc = dynamic_cast<oldCreature*>(ca->getCreature());
-			if (!oc || !oc->isAlive() || (int)oc->getGenus() != genus || (int)oc->getStage() < 2)
+			if (!oc || !oc->isAlive() || !Interbreeding::mayPair((int)oc->getGenus(), genus) || (int)oc->getStage() < 2)
 				continue;
 			InsemDonor d;
 			d.agent = ag.get();
@@ -345,7 +351,7 @@ static void InseminationPage() {
 	} else if (from == 1) {
 		// the departed whose genes were kept (from 2026-11-20 on)
 		for (auto& [mon, r] : world.history->all()) {
-			if (!r.died || (int)r.genus != genus + 1 || !departedGenesKept(mon))
+			if (!r.died || !Interbreeding::mayPair((int)r.genus - 1, genus) || !departedGenesKept(mon))
 				continue;
 			InsemDonor d;
 			d.source = 1;
@@ -361,12 +367,16 @@ static void InseminationPage() {
 	} else {
 		if (!s_genomeFilesScanned)
 			scanGenomeFiles();
-		for (auto& [name, path] : s_genomeFiles[genus]) {
-			InsemDonor d;
-			d.source = 2;
-			d.name = name;
-			d.file = path.string();
-			donors.push_back(d);
+		for (int g = 0; g < 3; g++) {
+			if (!Interbreeding::mayPair(g, genus))
+				continue;
+			for (auto& [name, path] : s_genomeFiles[g]) {
+				InsemDonor d;
+				d.source = 2;
+				d.name = name;
+				d.file = path.string();
+				donors.push_back(d);
+			}
 		}
 	}
 
@@ -594,11 +604,24 @@ static Texture breedPicture(const std::string& file, int frame) {
 	return frames[std::min<size_t>(frame, frames.size() - 1)];
 }
 
-// the file name of a breed's part picture for a sex and stage, if any (the
-// stage given or the nearest below, as the engine looks)
+// where a breed's picture for a sex and stage is looked for, in order, as the
+// engine does (SkeletalCreature::skeletonInit): that stage or the nearest
+// below, then the other sex's, then older ones
+static std::vector<std::pair<bool, int>> stagesToTry(bool female, int stage) {
+	std::vector<std::pair<bool, int>> order;
+	for (bool fem : {female, !female})
+		for (int st = stage; st >= 0; st--)
+			order.push_back({fem, st});
+	for (bool fem : {female, !female})
+		for (int st = stage + 1; st <= 6; st++)
+			order.push_back({fem, st});
+	return order;
+}
+
+// the file name of a breed's part picture for a sex and stage, if any
 static std::string partFile(const BreedInfo& b, char part, bool female, int stage) {
-	for (int st = stage; st >= 0; st--) {
-		std::string stem = fmt::format("{}{}{}{}", part, b.species + (female ? 4 : 0), st, breedSlotName(b.slot));
+	for (auto [fem, st] : stagesToTry(female, stage)) {
+		std::string stem = fmt::format("{}{}{}{}", part, b.species + (fem ? 4 : 0), st, breedSlotName(HiveQueen::pictureSlot(part, b.species, fem, b.slot)));
 		for (const char* ext : {".png", ".s16", ".c16"})
 			if (!findImageFile(stem + ext).empty())
 				return stem + ext;
@@ -634,17 +657,18 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 		attCache.clear();
 	int standard = species == 0 ? breedSlotFromName("h") : 0;
 	for (int sl : {slot, standard})
-		for (int st = stage; st >= 0; st--) {
-			if (BorgNorns::leftOut(letter, species, female, st, sl))
+		for (auto [fem, st] : stagesToTry(female, stage)) {
+			if (BorgNorns::leftOut(letter, species, fem, st, sl))
 				continue;
-			std::string stem = fmt::format("{}{}{}{}", letter, species + (female ? 4 : 0), st, breedSlotName(sl));
+			const int from = HiveQueen::pictureSlot(letter, species, fem, sl);
+			std::string stem = fmt::format("{}{}{}{}", letter, species + (fem ? 4 : 0), st, breedSlotName(from));
 			std::string img;
 			for (const char* ext : {".png", ".s16", ".c16"})
 				if (img.empty() && !findImageFile(stem + ext).empty())
 					img = stem + ext;
 			if (img.empty())
 				continue;
-			if (const attFile* mended = BorgNorns::joints(letter, species, female, st, sl)) {
+			if (const attFile* mended = BorgNorns::joints(letter, species, fem, st, sl)) {
 				image = img;
 				att = *mended;
 				foundStage = st;
@@ -653,13 +677,18 @@ bool fullPartFiles(int species, int slot, char letter, bool female, int stage, s
 			auto it = attCache.find(stem);
 			if (it == attCache.end()) {
 				auto path = findBodyDataFile(stem + ".att");
-				if (path.empty())
-					continue;
 				try {
+					if (path.empty())
+						throw Exception("no body data");
 					FileReader f(path);
 					it = attCache.emplace(stem, ReadAttFile(f)).first;
+					if (const attFile* better = BodyDataMatch::better(letter, species, fem, st, from))
+						it->second = *better;
 				} catch (...) {
-					continue;
+					const attFile* like = BodyDataMatch::joints(letter, species, fem, st, from);
+					if (!like)
+						continue;
+					it = attCache.emplace(stem, *like).first;
 				}
 			}
 			image = img;
@@ -688,6 +717,22 @@ static Texture grayLimb(const std::string& limb, const std::string& body) {
 	return it->second;
 }
 
+// the Hive-Mind Ettins' females' head, with the green eyes they have in the world
+static Texture queensHead(const std::string& head) {
+	static std::map<std::string, Texture> made;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		made.clear();
+	auto it = made.find(head);
+	if (it == made.end()) {
+		it = made.emplace(head, Texture()).first;
+		auto green = HiveQueen::greenEyed(world.gallery->getImage(head.substr(0, head.find('.')), true));
+		if (green && green->numframes() > (unsigned int)FULL_FRAME)
+			it->second = get_backend()->createTextureFromImage(green->getImageForFrame(FULL_FRAME));
+	}
+	return it->second;
+}
+
 // Draws the breed's whole body facing the camera at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
 static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at, float scale) {
@@ -703,6 +748,8 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 				bodyImage = img;
 			if (BorgNorns::childsLimb(FULL_PARTS[i].letter, foundStage, stage) && BorgNorns::isPack(b.species, b.slot))
 				tex[i] = grayLimb(img, bodyImage);
+			else if (HiveQueen::pictureSlot(FULL_PARTS[i].letter, b.species, female, b.slot) != b.slot)
+				tex[i] = queensHead(img);
 			else
 				tex[i] = breedPicture(img, FULL_FRAME);
 			have[i] = (bool)tex[i];
@@ -781,6 +828,8 @@ struct ImportGroup {
 	// left out unless the player ticks it; strayParts says what it holds
 	bool stray = false;
 	std::string strayParts;
+	// pictures for a breed already here (its slot), not a breed (breedToPatch)
+	int patches = -1;
 	bool duplicate() const { return sameAs >= 0 && sameFiles == (int)files.size(); }
 };
 
@@ -1168,11 +1217,13 @@ static void findSameBreed(const ImportPlan& plan, ImportGroup& g) {
 		if (b.species != g.species)
 			continue;
 		auto& first = plan.files[g.files[0]];
-		if (installedBreedFile(renamed(first.name, b.slot)) != first.data)
+		// (by the set it goes in: a norn breed filed as ettins was never
+		// known for one already here)
+		if (installedBreedFile(renamed(first.name, b.slot, g.species)) != first.data)
 			continue;
 		int same = 0;
 		for (size_t i : g.files)
-			if (installedBreedFile(renamed(plan.files[i].name, b.slot)) == plan.files[i].data)
+			if (installedBreedFile(renamed(plan.files[i].name, b.slot, g.species)) == plan.files[i].data)
 				same++;
 		if (same > g.sameFiles) {
 			g.sameFiles = same;
@@ -1220,6 +1271,125 @@ static void findSlotQuestions(ImportPlan& plan) {
 			plan.slotQuestions.push_back(q);
 		}
 	}
+}
+
+// the sizes of an .s16 or .c16 file's first ten pictures; empty if it is neither
+static std::vector<std::pair<int, int>> pictureSizes(const ImportFile& f) {
+	std::vector<std::pair<int, int>> sizes;
+	const bool c16 = to_ascii_lowercase(fs::path(f.name).extension().string()) == ".c16";
+	if (f.data.size() < 6 || to_ascii_lowercase(fs::path(f.name).extension().string()) == ".png")
+		return sizes;
+	const int n = std::min(10, (int)le16(f.data, 4));
+	for (size_t p = 6; (int)sizes.size() < n && p + 8 <= f.data.size();) {
+		const int w = le16(f.data, p + 4), h = le16(f.data, p + 6);
+		sizes.push_back({w, h});
+		p += 8 + (c16 && h > 0 ? 4 * (size_t)(h - 1) : 0);
+	}
+	return sizes;
+}
+
+// how unlike in size two parts' pictures are: 0 the same, 0.1 about a tenth
+static float sizesApart(const std::vector<std::pair<int, int>>& a, const std::vector<std::pair<int, int>>& b) {
+	const size_t n = std::min(a.size(), b.size());
+	if (n == 0)
+		return 99;
+	float sum = 0;
+	for (size_t i = 0; i < n; i++)
+		sum += std::fabs(std::log(std::max(1, a[i].first) / (float)std::max(1, b[i].first))) + std::fabs(std::log(std::max(1, a[i].second) / (float)std::max(1, b[i].second)));
+	return sum / (2 * n);
+}
+
+// Files under another set or slot that the pack's breed lacks, put in their
+// place (BreedImportRules.h). A picture must also be about the size of the
+// same limb on the other side.
+static void placeMisfiled(ImportPlan& plan) {
+	if (plan.groups.size() < 2)
+		return;
+	size_t mainAt = 0;
+	for (size_t i = 1; i < plan.groups.size(); i++)
+		if (plan.groups[i].files.size() > plan.groups[mainAt].files.size())
+			mainAt = i;
+	auto facts = [&](size_t file) {
+		BreedPartFile p;
+		int species, slot;
+		ParseBreedFileName(plan.files[file].name, p.part, species, p.female, p.stage, slot);
+		p.bodyData = to_ascii_lowercase(fs::path(plan.files[file].name).extension().string()) == ".att";
+		return p;
+	};
+	std::map<BreedPartFile, size_t> have;
+	std::set<BreedPartFile> breed;
+	for (size_t i : plan.groups[mainAt].files)
+		if (auto p = facts(i); breed.insert(p).second)
+			have[p] = i;
+	auto partner = [](char c) {
+		static const std::string left = "cdeij", right = "fghkl";
+		if (size_t k = left.find(c); k != std::string::npos)
+			return right[k];
+		if (size_t k = right.find(c); k != std::string::npos)
+			return left[k];
+		return c;
+	};
+	std::vector<size_t> order; // (the same set's first)
+	for (bool same : {true, false})
+		for (size_t gi = 0; gi < plan.groups.size(); gi++)
+			if (gi != mainAt && (plan.groups[gi].srcSpecies() == plan.groups[mainAt].srcSpecies()) == same && plan.groups[gi].files.size() * 2 < plan.groups[mainAt].files.size())
+				order.push_back(gi);
+	for (size_t gi : order) {
+		auto& g = plan.groups[gi];
+		for (auto it = g.files.begin(); it != g.files.end();) {
+			const BreedPartFile p = facts(*it);
+			bool fits = MisfiledPartFits(breed, p);
+			if (fits && !p.bodyData) {
+				BreedPartFile other = p;
+				other.part = partner(p.part);
+				fits = other.part != p.part && have.count(other) && sizesApart(pictureSizes(plan.files[*it]), pictureSizes(plan.files[have[other]])) < 0.12f;
+			}
+			if (!fits) {
+				++it;
+				continue;
+			}
+			auto& f = plan.files[*it];
+			const std::string was = f.name;
+			f.name = renamed(f.name, plan.groups[mainAt].slot, plan.groups[mainAt].srcSpecies());
+			fmt::print("* Breed import: {} is the breed's missing {}\n", was, f.name);
+			breed.insert(p);
+			have[p] = *it;
+			plan.groups[mainAt].files.push_back(*it);
+			it = g.files.erase(it);
+		}
+	}
+	plan.groups.erase(std::remove_if(plan.groups.begin(), plan.groups.end(), [](const ImportGroup& g) { return g.files.empty(); }), plan.groups.end());
+}
+
+// A few pictures for a breed already here (the Ivy Norns' patch: seven, in
+// the slot the breed had in its own pack), not a breed: with no body to
+// show, they were put in a slot of their own and shown on another breed's
+// body. The breed is the one that came from that set and slot whose
+// pictures are of the same sizes; -1 if there is none.
+static int breedToPatch(const ImportPlan& plan, const ImportGroup& g) {
+	int pictures = 0;
+	for (size_t i : g.files) {
+		const std::string name = to_ascii_lowercase(plan.files[i].name);
+		if (name.size() > 4 && name.substr(name.size() - 4) == ".att")
+			continue;
+		if (name[0] == 'b')
+			return -1;
+		pictures++;
+	}
+	if (pictures == 0 || pictures > 40)
+		return -1;
+	for (auto& b : KnownBreeds()) {
+		if (!b.imported || b.species != g.species || (b.origSlot >= 0 ? b.origSlot : b.slot) != g.slot || (b.origSpecies >= 0 ? b.origSpecies : b.species) != g.srcSpecies())
+			continue;
+		int alike = 0;
+		for (size_t i : g.files) {
+			const ImportFile there{plan.files[i].name, installedBreedFile(renamed(plan.files[i].name, b.slot, b.species))};
+			alike += sizesApart(pictureSizes(plan.files[i]), pictureSizes(there)) < 0.12f;
+		}
+		if (alike * 2 >= pictures)
+			return b.slot;
+	}
+	return -1;
 }
 
 static const BreedInfo* oldBorgInstalled();
@@ -1364,7 +1534,16 @@ static void planImport(const std::vector<std::string>& picked) {
 				g.slot = g.target = slot;
 				plan->groups.push_back(g);
 			}
-			plan->groups[groupOf[key]].files.push_back(i);
+			// (a picture there twice, for 15-bit and for 16-bit colour: the
+			// 16-bit one, as the game's own are)
+			auto& files = plan->groups[groupOf[key]].files;
+			const std::string name = to_ascii_lowercase(f.name);
+			auto twin = std::find_if(files.begin(), files.end(), [&](size_t k) { return to_ascii_lowercase(plan->files[k].name) == name; });
+			auto is555 = [&](size_t k) { return ext == ".s16" && plan->files[k].data.size() >= 4 && le32(plan->files[k].data, 0) == 0; };
+			if (twin == files.end())
+				files.push_back(i);
+			else if (is555(*twin) && !is555(i) && plan->files[i].data.size() == plan->files[*twin].data.size())
+				*twin = i;
 		} else if (f.name == Builder::MIX_FILE) {
 			continue; // (used above)
 		} else if (ext == ".zeetures" && plan->traitsFile < 0) {
@@ -1419,12 +1598,18 @@ static void planImport(const std::vector<std::string>& picked) {
 					genus = GenomeGenus(g);
 				return g;
 			});
+	// (and one filed in the geat set with nothing to say what it is, the
+	// SkeleNorns: the game has no geats, and its authors used the set for norns)
+	for (auto& g : plan->groups)
+		if (genus < 0 && g.species == 3)
+			genus = 0;
 	if (genus == 0)
 		for (auto& g : plan->groups)
 			if (g.species != 0) {
 				g.fromSpecies = g.species;
 				g.species = 0;
 			}
+	placeMisfiled(*plan);
 	// stray files from another slot, not a breed of their own: left out
 	// (BreedImportRules.h), before slots are chosen, so they take none
 	{
@@ -1464,7 +1649,9 @@ static void planImport(const std::vector<std::string>& picked) {
 				regions.insert(partName(c));
 			for (auto& r : regions)
 				g.strayParts += (g.strayParts.empty() ? "" : ", ") + r;
-			fmt::print("* Breed import: left out {} set slot {} ({} file{}: {}; no body data, no genome uses it)\n", BreedSpeciesName(g.srcSpecies()),
+			if (facts[gi].parts.empty())
+				g.strayParts = "joints only";
+			fmt::print("* Breed import: left out {} set slot {} ({} file{}: {})\n", BreedSpeciesName(g.srcSpecies()),
 				breedSlotName(g.slot), g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts);
 		}
 		// listed after the breeds, so if the player ticks one, the breeds keep
@@ -1473,6 +1660,13 @@ static void planImport(const std::vector<std::string>& picked) {
 	}
 	for (auto& g : plan->groups) {
 		findSameBreed(*plan, g);
+		if (g.patches = breedToPatch(*plan, g); g.patches >= 0) {
+			g.target = g.patches;
+			g.asked = true;
+			if (g.duplicate())
+				g.install = false;
+			continue;
+		}
 		if (!slotFree(g.species, g.target, plan.get(), &g)) {
 			g.clash = true;
 			g.target = firstFreeSlot(g.species, plan.get(), &g);
@@ -1770,7 +1964,7 @@ static void installPlan(ImportPlan& plan) {
 	// pack is leaving is not moved again
 	std::map<std::pair<int, int>, std::pair<int, int>> moves;
 	for (auto& grp : plan.groups)
-		if (grp.install && grp.target >= 0 && (grp.target != grp.slot || grp.srcSpecies() != grp.species))
+		if ((grp.install || grp.patches >= 0) && grp.target >= 0 && (grp.target != grp.slot || grp.srcSpecies() != grp.species))
 			moves[{grp.srcSpecies(), grp.slot}] = {grp.species, grp.target};
 	for (auto& q : plan.slotQuestions)
 		if (q.remap)
@@ -1813,10 +2007,28 @@ static void installPlan(ImportPlan& plan) {
 		write(objects, plan.files[i].name, plan.files[i].data, shared);
 	}
 	int installed = 0;
+	std::string patched;
 	std::vector<BreedInfo> added;
 	for (auto& g : plan.groups) {
 		if (!g.install || g.target < 0)
 			continue;
+		if (const BreedInfo* mended = g.patches >= 0 ? FindBreed(g.species, g.patches) : nullptr) {
+			// (in place of the breed's own, and removed with it)
+			BreedInfo b = *mended;
+			for (size_t i : g.files) {
+				const auto& f = plan.files[i];
+				const bool att = to_ascii_lowercase(fs::path(f.name).extension().string()) == ".att";
+				const fs::path dest = (att ? bodyData : images) / renamed(f.name, g.patches, g.species);
+				std::ofstream(dest, std::ios::binary).write((const char*)f.data.data(), f.data.size());
+				const std::string listed = fs::relative(dest, main, ec).string();
+				if (std::find(b.files.begin(), b.files.end(), listed) == b.files.end())
+					b.files.push_back(listed);
+			}
+			b.files.insert(b.files.end(), shared.begin(), shared.end());
+			added.push_back(b);
+			patched = BreedLabel(b);
+			continue;
+		}
 		BreedInfo b;
 		b.species = g.species;
 		b.slot = g.target;
@@ -1873,7 +2085,9 @@ static void installPlan(ImportPlan& plan) {
 	}
 	SaveBreedRegistry();
 	KnownBreeds(true);
-	s_breed_message = installed || shared.empty()
+	s_breed_message = !patched.empty() && !installed
+		? fmt::format("Updated {} from {}.", patched, plan.source)
+		: installed || shared.empty()
 		? fmt::format("Installed {} breed{} from {}.", installed, installed == 1 ? "" : "s", plan.source)
 		: fmt::format("Installed {} file{} (genomes, eggs, objects) from {}.", shared.size(), shared.size() == 1 ? "" : "s", plan.source);
 	if (replaced) {
@@ -1909,8 +2123,8 @@ bool ImportBreedPackQuietly(const std::string& path, const std::string& name, bo
 		// milk vendor, the MerNorns' emergency kit)
 		plan->cobs.clear();
 		for (auto& g : plan->groups) {
-			g.install = !g.stray;
-			if (!g.install)
+			g.install = !g.stray && !(g.patches >= 0 && g.duplicate());
+			if (!g.install || g.patches >= 0)
 				continue;
 			if (plan->takesPlace(g))
 				continue;
@@ -1964,6 +2178,7 @@ static void removeBreed(const BreedInfo& b) {
 		if (k.species == b.species && k.slot == b.slot)
 			k.imported = false;
 	Flight::setBreedStyle(b.species, b.slot, -1); // (whatever is put there next starts afresh)
+	Hopping::setBreedStyle(b.species, b.slot, -1);
 	SaveBreedRegistry();
 	s_breed_message = fmt::format("Removed {} ({} files).", BreedLabel(b), n);
 	KnownBreeds(true);
@@ -1977,7 +2192,8 @@ static void removeBreed(const BreedInfo& b) {
 static void settleTargets(ImportPlan& plan) {
 	for (size_t i = 0; i < plan.groups.size(); i++) {
 		auto& g = plan.groups[i];
-		if (!g.install || plan.takesPlace(g)) // (an earlier version's slot is not free, and is the one it takes)
+		// (an earlier version's slot is not free, and is the one it takes)
+		if (!g.install || g.patches >= 0 || plan.takesPlace(g))
 			continue;
 		bool taken = g.target < 0;
 		if (const BreedInfo* b = g.target >= 0 ? FindBreed(g.species, g.target) : nullptr)
@@ -2225,7 +2441,7 @@ static void ImportReview() {
 		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(70);
-		const bool fixed = plan.takesPlace(g); // (where the living ones are)
+		const bool fixed = plan.takesPlace(g) || g.patches >= 0; // (where the living ones are)
 		if (fixed)
 			ImGui::BeginDisabled();
 		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
@@ -2241,11 +2457,19 @@ static void ImportReview() {
 		const BreedInfo* same = g.sameAs >= 0 ? FindBreed(g.species, g.sameAs) : nullptr;
 		if (g.stray && !g.install) {
 			ImGui::TextDisabled("(left out: stray files, not a breed)");
-			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
-									   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
-					(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
-		} else if (fixed) {
+			if (ImGui::IsItemHovered()) {
+				if (g.strayParts == "joints only")
+					ImGuiUtils::SetTooltip("%d file%s of body data (where the parts join) with no pictures, so there is nothing to show: "
+										   "copies left under another breed's letter.",
+						(int)g.files.size(), g.files.size() == 1 ? "" : "s");
+				else
+					ImGuiUtils::SetTooltip("Only %d file%s (%s), no body data, and none of the pack's genomes use this slot: most likely left over from "
+										   "another breed, so it is not installed as a breed of its own. Tick it to install it anyway.",
+						(int)g.files.size(), g.files.size() == 1 ? "" : "s", g.strayParts.c_str());
+			}
+		} else if (const BreedInfo* mends = g.patches >= 0 ? FindBreed(g.species, g.patches) : nullptr)
+			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), g.duplicate() ? "(%s already has these pictures)" : "(new pictures for %s)", BreedLabel(*mends).c_str());
+		else if (fixed) {
 			ImGui::NewLine();
 			ImGui::PushTextWrapPos(0);
 			if (plan.replacesVersion.empty())
@@ -2714,6 +2938,7 @@ void BreedsPage() {
 		ImGui::PopTextWrapPos();
 
 		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 170);
+		BreedHopSetting(b->species, b->slot, BreedLabel(*b), 170);
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for

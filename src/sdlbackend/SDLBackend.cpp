@@ -31,6 +31,7 @@
 #include "common/NumericCast.h"
 #include "common/backend/Keycodes.h"
 #include "common/creaturesImage.h"
+#include "openc2e/PathResolver.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
 
@@ -38,6 +39,7 @@
 #include <cassert>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <map>
@@ -123,39 +125,59 @@ static void ImGuiInit(SDL_Window* window, SDL_Renderer* renderer) {
 }
 
 // Where the window opens (owner, 2026-11-10: on the monitor it was last on).
-// OPENC2E_WINDOW_MEMORY names a file holding a point inside the monitor the
-// window was last on; it is written when the window moves to another
-// monitor and at shutdown, and read at start: when that point is on a
-// monitor that is connected now, the window opens there. Otherwise
-// OPENC2E_WINDOW_POS="x,y" (desktop coordinates), otherwise the window
-// system decides.
+// window-monitor.txt, beside the settings (OPENC2E_WINDOW_MEMORY names
+// another file), holds a point inside the monitor the window was last on; it
+// is written when the window moves to another monitor and at shutdown, and
+// read at start: when that point is on a monitor that is connected now, the
+// window opens there. Otherwise OPENC2E_WINDOW_POS="x,y" (desktop
+// coordinates), otherwise the window system decides. Until 2026-12-24 there
+// was no file without the variable, which only the owner's launcher sets, so
+// every other player's window opened on the main monitor (Bunni).
+// Not where it could do no good, or harm: Wayland neither lets a program
+// place its window nor says where it is, and a test's off-screen window has
+// no monitor.
+static std::filesystem::path windowMemoryFile() {
+	if (const char* file = getenv("OPENC2E_WINDOW_MEMORY"))
+		return file;
+	const char* driver = SDL_GetCurrentVideoDriver();
+	if (!driver)
+		return {};
+	const std::string d = driver;
+	if (d == "wayland" || d == "offscreen" || d == "dummy")
+		return {};
+	try {
+		return storageBaseDirectory() / "window-monitor.txt";
+	} catch (std::exception&) {
+		return {};
+	}
+}
+
 static void rememberWindowDisplay(SDL_Window* window) {
-	const char* file = getenv("OPENC2E_WINDOW_MEMORY");
-	if (!file || !window)
+	const std::filesystem::path file = window ? windowMemoryFile() : std::filesystem::path();
+	if (file.empty())
 		return;
 	SDL_DisplayID display = SDL_GetDisplayForWindow(window);
 	SDL_Rect bounds;
 	if (!display || !SDL_GetDisplayBounds(display, &bounds))
 		return;
-	if (FILE* f = fopen(file, "w")) {
-		fprintf(f, "%d,%d\n", bounds.x + bounds.w / 4, bounds.y + bounds.h / 4);
-		fclose(f);
-	}
+	if (std::ofstream f(file); f)
+		f << bounds.x + bounds.w / 4 << "," << bounds.y + bounds.h / 4 << "\n";
 }
 
 static bool rememberedWindowPos(int& wx, int& wy) {
-	const char* file = getenv("OPENC2E_WINDOW_MEMORY");
-	if (!file)
+	const std::filesystem::path file = windowMemoryFile();
+	if (file.empty())
 		return false;
-	FILE* f = fopen(file, "r");
-	if (!f)
+	std::ifstream f(file);
+	char comma = 0;
+	if (!(f >> wx >> comma >> wy) || comma != ',')
 		return false;
-	bool ok = fscanf(f, "%d,%d", &wx, &wy) == 2;
-	fclose(f);
-	if (!ok)
-		return false;
-	SDL_Point p{wx, wy};
-	return SDL_GetDisplayForPoint(&p) != 0; // that monitor is connected now
+	// is that monitor connected now? (SDL_GetDisplayForPoint gives the nearest
+	// one when none holds the point, which would open the window out of sight)
+	const SDL_Point p{wx, wy};
+	SDL_Rect bounds;
+	const SDL_DisplayID display = SDL_GetDisplayForPoint(&p);
+	return display && SDL_GetDisplayBounds(display, &bounds) && SDL_PointInRect(&p, &bounds);
 }
 
 // the program's own windows' font, as a picture (fix for imgui#4768); again
@@ -784,6 +806,10 @@ void SDLRenderTarget::renderCreaturesImage(creaturesImage& img, unsigned int fra
 	if (x + drawnw * options.scale <= 0 || x >= numeric_cast<int>(getWidth()) || y + drawnh * options.scale <= 0 || y >= numeric_cast<int>(getHeight())) {
 		return;
 	}
+	// a picture with nothing in it: no texture can be made of it (a limb's
+	// file with fewer pictures than poses, from a breed pack, stopped the game)
+	if (img.width(frame) == 0 || img.height(frame) == 0)
+		return;
 
 	if (!img.getTextureForFrame(frame)) {
 		img.getTextureForFrame(frame) = parent->createTextureFromImage(img.getImageForFrame(frame));

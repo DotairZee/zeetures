@@ -75,8 +75,8 @@ struct SeenAgent {
 	// feels about it (creatures/Relationships.h); empty for objects
 	std::string who;
 	float affinity = 0, fear = 0, familiarity = 0;
-	// another creature's kind, sex and life stage (genus 1 norn, 2 grendel,
-	// 3 ettin; -1 for objects): for remembering where mates were met
+	// another creature's kind, sex and life stage (genus 0 norn, 1 grendel,
+	// 2 ettin, 3 geat; -1 for objects): for remembering where mates were met
 	int genus = -1;
 	bool female = false;
 	int stage = -1;
@@ -184,7 +184,9 @@ struct MindPerception {
 	float brainSymptoms = 0; // 0 .. 1: its brain's age showing (BrainOrgan.h)
 	float brainFearScale = 1; // how hard fear and pain strike it (BrainOrgan.h: Resilience)
 	bool female = false;
-	int genus = -1; // 1 norn, 2 grendel, 3 ettin
+	int genus = -1; // 0 norn, 1 grendel, 2 ettin, 3 geat (the genus gene)
+	unsigned int breedsWith = 0; // the kinds it may have young with, a bit each (Interbreeding.h)
+	bool mayBreedWith(int kind) const { return kind >= 0 && kind <= 31 && (kind == genus || (breedsWith >> kind & 1u)); }
 	// Sense of place (owner, 2026-11-13): the room the creature is in (by its
 	// feet, as its senses use; -1 outside every room), that room's middle
 	// and floor, its metaroom, and the rooms next to it through doorways the

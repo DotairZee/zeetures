@@ -24,6 +24,8 @@
 #include "creatures/KindSounds.h"
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
+#include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
 #include "creatures/Disease.h"
@@ -77,6 +79,7 @@
 #include "caosVM.h"
 #include "fileformats/ImageUtils.h"
 #include "fileformats/peFile.h"
+#include "openc2e/creatures/Interbreeding.h"
 
 #include <fmt/core.h>
 #include <imgui.h>
@@ -348,7 +351,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.95.0"
+#define OPENC2E_FORK_VERSION "0.96.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -2875,6 +2878,22 @@ static void DrawPreferences() {
 						ImGuiUtils::SetTooltip("Unticked, no %s conceives or fathers young, except those set fertile in the Breeder's Kit.\nA creature's own setting there always wins.%s", k == 0 ? "norn" : k == 1 ? "grendel" : "ettin", k == 0 ? "\n(Geats, a fourth kind few packs use, follow norns.)" : "");
 				}
 			}
+			// (Interbreeding.h; Bunni's request, owner, 2026-12-24)
+			{
+				ImGui::AlignTextToFramePadding();
+				ImGui::TextUnformatted("Species that interbreed:");
+				ImGui::SameLine(0, 12);
+				ImGui::SetNextItemWidth(ImGui::GetFontSize() * 13);
+				const int which = Interbreeding::current();
+				if (ImGui::BeginCombo("##interbreeding", Interbreeding::settingName(which))) {
+					for (int i = 0; i < Interbreeding::SETTING_COUNT; i++)
+						if (ImGui::Selectable(Interbreeding::settingName(i), which == i))
+							Interbreeding::setCurrent(i);
+					ImGui::EndCombo();
+				}
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Which species may have young together. None, as in Creatures 2: each species only with its own.\nA baby of two species has genes and body parts from both parents, and counts as either one's species.\nBoth species must also be ticked under Fertile, and the two creatures must like each other well enough.\nFor this world.");
+			}
 			// (owner, 2026-12-13; on by default since 2026-12-18)
 			{
 				bool wet = eggsInWater();
@@ -2930,6 +2949,14 @@ static void DrawPreferences() {
 					Flight::setOn(fly);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, you can choose who flies, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody flies until you choose them. The verb computer teaches \"fly\".\nUnticked, nobody flies, but the genes are kept and passed on. For this world. See Help > Flying.");
+			}
+			// (Hopping.h; owner, 2026-12-24: off by default, as flight)
+			{
+				bool hop = Hopping::on();
+				if (ImGui::Checkbox("Creatures can hop", &hop))
+					Hopping::setOn(hop);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, you can choose who hops instead of walking, and how: one creature at a time in the Health Kit, or a whole breed in the Hatchery.\nTheir young inherit it. Nobody hops until you choose them.\nUnticked, everybody walks, but the genes are kept and passed on. For this world. See Help > Hopping.");
 			}
 			// (KindSounds.h; owner, 2026-12-19: the ettin tongue by default)
 			{
@@ -3032,6 +3059,14 @@ static void DrawPreferences() {
 				}
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("What creatures are thinking, in pictures, when they set about something new");
+			}
+			// (HiveSign.h; owner, 2026-12-24: on by default)
+			{
+				bool signs = HiveSign::on();
+				if (ImGui::Checkbox("Signs over hive minds", &signs))
+					HiveSign::setOn(signs);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("A honeycomb cell over the head of every creature who shares a hive mind, a colour for each hive.\nIt grows in when they join, and brightens when a lesson passes between them.");
 			}
 			ImGui::SeparatorText("Creature's View");
 			int b = EyeViewBlinking();

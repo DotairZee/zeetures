@@ -41,6 +41,9 @@ namespace BorgNorns {
 
 // whether the norns in this slot are this pack
 bool isPack(int species, int slot);
+// whether they are Johannes Dams's Borg Norns ("BorgNorn R"): another breed
+// of that name, not an earlier version of this one
+bool isDamsBorg(int slot);
 
 // one of the pack's misnamed pictures, not to be drawn
 bool leftOut(char part, int species, bool female, int stage, int slot);

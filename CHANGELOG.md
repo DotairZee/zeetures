@@ -1,12 +1,17 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1422 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1448 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.96.0](#version-0960): 5 commits, 24 December 2026
+- [0.95.4](#version-0954): 9 commits, 24 December 2026
+- [0.95.3](#version-0953): 5 commits, 24 December 2026
+- [0.95.2](#version-0952): 3 commits, 24 December 2026
+- [0.95.1](#version-0951): 4 commits, 24 December 2026
 - [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
@@ -221,6 +226,370 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Changes since the last version.
 
 ### 24 December 2026
+
+#### Version 0.96.0
+
+[`d0124450`](https://github.com/DotairZee/zeetures/commit/d0124450669a28d5b91b3800e3e48af8057abcd7)
+
+Hopping, signs over hive minds, species that interbreed, and the game
+opening on the monitor it was closed on. The README lists hopping and
+interbreeding.
+
+## Version 0.96.0
+
+Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a whole breed, passed on to their young like flight (off until ticked in Preferences > World). A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs Preferences > World allows. The game opens on the monitor it was closed on. All four were requested by Bunni. "Special Delivery" can now be earned.
+
+### 24 December 2026
+
+#### A sign over the members of a hive mind
+
+[`97b75901`](https://github.com/DotairZee/zeetures/commit/97b7590170586ffa012827925ab792a6dfce3dce)
+
+A honeycomb cell floats over the head of everyone who shares a hive
+mind, in a color of the hive's own, kept with the world. It grows in as
+a creature joins, and brightens as a lesson passes: first over the one
+who learned it, then over each who hears of it. Preferences &gt; Creatures
+&gt; "Signs over hive minds" hides them. Two achievements, and it is in
+Help and the tips.
+
+#### Creatures can hop
+
+[`4103d4a5`](https://github.com/DotairZee/zeetures/commit/4103d4a5ed4e72efbc5ea8a8650c41cf0f36aec9)
+
+Little hops, frog leaps, kangaroo bounds, or little hops that become
+bounds in a hurry, with one leg always a step ahead of the other.
+Off until Preferences &gt; World &gt; "Creatures can hop" is ticked, and then
+set for one creature in the Health Kit, or for a breed in the Hatchery,
+whose nests wear a badge. Hopping is a gene with two copies, passed on
+from the parents as flight's is; it follows the breed of the legs.
+
+A hopper keeps to the floor as a walker does and is drawn lifted off it,
+so slopes, lifts, doors, walls, and ledges work as for walking. A hop is
+fitted to the room ahead, the ceiling, the creature's age, and how tired
+they are. Three achievements, a Help topic, and a tip.
+
+#### Species can interbreed
+
+[`6f30fb16`](https://github.com/DotairZee/zeetures/commit/6f30fb16495aa6157c8a083143c5c244ac307276)
+
+Preferences &gt; World has "Species that interbreed": None (as in
+Creatures 2, and the default), All species, Norns and grendels, Norns and
+ettins, or Ettins and grendels. It is kept with the world's preferences,
+so "Use for new worlds" and "Copy to..." take it along. Creatures of the
+chosen species court, kiss, and conceive as two of one species do, if they
+like each other well enough, and the Breeder's Kit offers them as donors.
+Grendels now have a mating script without the Boney Grendels pack.
+
+A baby of two species has genes and body parts from both parents, and
+counts as either one's species. Organs that only work together now come
+from one parent: norns' organs pass messages that grendels' and ettins'
+do not, and in tests 37 of 96 norn hybrids died as children, nearly all
+for want of energy; now 2 of 120 do. The genes for breeding also stay
+together, so grown hybrids have young of their own. Two of one species
+cross exactly as before.
+
+Two achievements: Star-Crossed and Melting Pot. "Lair Born" now asks for
+two parents of one species, as it says.
+
+Requested by Bunni (Tabaneske).
+
+#### "Special Delivery" can be earned
+
+[`aba232ef`](https://github.com/DotairZee/zeetures/commit/aba232ef1f84c78fe4e4ea529805e5dd86e7cb38)
+
+The achievement for an ettin bringing a stray egg to the incubator looked
+for the wrong species number, so no ettin ever earned it.
+
+#### The game opens on the monitor it was closed on
+
+[`9145627e`](https://github.com/DotairZee/zeetures/commit/9145627e131b0e7e9a71d7ad3192358ff24d4912)
+
+The game already remembered its monitor, but only when a variable that
+one launcher sets named the file, so for everyone else the window opened
+on the main monitor. It now keeps window-monitor.txt beside its settings.
+If that monitor is no longer connected, the window opens on the main one
+(before, it could have opened out of sight). Native Wayland does not let
+a program place its own window; Windows, macOS, and X11 do.
+
+Tested on two virtual monitors: nothing remembered, either monitor
+remembered, and one that is gone.
+
+Requested by Bunni (Tabaneske).
+
+## Version 0.95.4
+
+Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call button's lift had been removed, creatures swimming above the painted water line in the pools by the incubator, and jaguar prints and lightning marks that belonged to another creature until theirs first got wet.
+
+### 24 December 2026
+
+#### The picture turning test allows for other math libraries
+
+[`96bf85c0`](https://github.com/DotairZee/zeetures/commit/96bf85c0d599d0993940e183a680ef7be9690253)
+
+Where a sample falls on the very line between two pixels, either is right,
+and which it is hangs on the last digit of a sine: the test asked for one of
+them, and failed on GitHub's Linux by a single pixel. The game is unchanged.
+
+#### Version 0.95.4
+
+[`0a33e296`](https://github.com/DotairZee/zeetures/commit/0a33e2960527acc3acf47d4bbb8897b2385d8dbe)
+
+#### Creatures' senses take less work
+
+[`917eeac0`](https://github.com/DotairZee/zeetures/commit/917eeac06f463fb11c423d7882c2994dbf7df25c)
+
+Looking for others nearby goes through the creatures alone, not every object
+in the world, and a reference to an object is checked once each time it is
+used, not three times.
+
+#### Worlds open sooner, and jaguar prints are right from the start
+
+[`db22dfb6`](https://github.com/DotairZee/zeetures/commit/db22dfb650b3a3dada817cdbce181938ac994aa4)
+
+A loaded creature's pictures are made once, at its own age, not at every age
+on the way up. One that gets wet, dries, frosts over, or glows has only its
+colors changed, not its whole body made again. The memory loading worked in
+is given back to the system once play begins (Linux).
+
+Fixed: a loaded creature's jaguar print or lightning marks were drawn as
+another creature's until it first got wet, as it had not yet been given its
+own name back.
+
+#### Crowded worlds take less work to draw
+
+[`087177c9`](https://github.com/DotairZee/zeetures/commit/087177c9c82372d480dd6fe2452345891c6338aa)
+
+The world's pieces are kept in their drawing order between frames, those out
+of view are passed over before anything is worked out for them, and the
+turned pictures of moving creatures are found faster. The pictures drawn are
+the same.
+
+#### Quicker coloring and turning of pictures
+
+[`4cee8cd4`](https://github.com/DotairZee/zeetures/commit/4cee8cd4eb6ad9dee076918f5276cc105bfef862)
+
+Each color of a picture is worked out once while pictures are colored the
+same way, a turned picture's samples share their sums, and the painted
+scenery's least and greatest filters go by rows and columns. Every answer
+is the same as before: two new tests compare them with the plain sums, for
+all 65,536 colors and every turning angle.
+
+#### Call buttons whose lift is gone no longer crash the game
+
+[`1ebdaf81`](https://github.com/DotairZee/zeetures/commit/1ebdaf81617b3aec6e87e434fbc2592099eb01b4)
+
+A call button asked its lift where it was at every tick, without checking
+that there still was one. With the lift removed from the world and its
+buttons left (by a script, or an add-on taken out), the game closed. Such a
+button now does nothing when it is pressed.
+
+#### Creatures swim at the painted water line in the pools by the incubator
+
+[`b379d1b0`](https://github.com/DotairZee/zeetures/commit/b379d1b025efa8a8111e654a5e3d423bfe225cfc)
+
+In the pool under the glass dome at the sea's east end, swimmers floated,
+spread their ripples and were tinted 26 pixels above the wave painted
+there, and in the one under the incubator's walkway the tint began up to 7
+pixels above it. The game's water rooms there reach up to the planks, and
+the room's top was taken for the surface.
+
+Both pools now have the wave as measured on the map. Swimmers float at it,
+the tint, ripples, and splashes start at it, and a mouth above it breathes.
+Climbing out onto the ledges works as before. The other seven waters were
+measured as well and are painted within 5 pixels of their rooms' tops, so
+they stay as they are.
+
+#### Version 0.95.3
+
+[`53f93e80`](https://github.com/DotairZee/zeetures/commit/53f93e809d75bc845078b91aed8ea3d37282380f)
+
+Imported breeds have the right sizes, pictures, and joints at every age; Borg Norns 8.3 work again.
+
+## Version 0.95.3
+
+Imported breeds have the right sizes at every life stage and joints that fit, tested with 164 breed packs from eem.foo: each part grows by the same percentages as in the breed it was drawn over, breeds drawn small on purpose stay small, and pictures or joints that were copied or resized wrongly are mended (the Devil, Mice, and "from Hell" norns and the Eryx Grendels among them). Version 8.3 of the Borg Norns is no longer mistaken for an earlier one and switched off; any that were come back by themselves.
+
+### 24 December 2026
+
+#### Mend breeds whose pictures or joints were copied or resized wrongly
+
+[`a2a77ff0`](https://github.com/DotairZee/zeetures/commit/a2a77ff04579964bca87c9ff49a48fd8525a39f3)
+
+Some imported breeds were still a mess after the last pass, each for a
+reason of its own:
+
+- Devil Norns: babies and children had grown-ups' pictures with joints made
+  smaller for their age, so every limb hung 3 to 6 pixels inside the last.
+- Mice Norns: the right arms and legs were the left ones over again, and
+  one hip was on the belly.
+- Emerald Norns from Hell stood with the pictures of the crouch, and the
+  Desert Norns' and Pixies' joints were a pixel out, which shows on a
+  creature that small. All of them keep their small size.
+- Eryx Grendels had the author's red joint marks left in the pictures,
+  shins hanging under the feet, and a tail tip floating beside the tail.
+
+Each part is now laid over the picture it was drawn from, at one scale,
+and takes its joints from there in fractions of a pixel. Copied pictures
+are replaced by the mirrored ones of the other side, joint marks are
+painted out, and both feet stand on the ground. A few other breeds gain
+from it too: the Maned Peacocks' arm is attached again, and stray dots are
+gone from the Foxy Norns and Pallid Ettins. The Devel Norns' children no
+longer have one foot in the air, which the last pass caused.
+
+#### Breeds' parts grow and hang like those of the breed they were drawn over
+
+[`26e011e3`](https://github.com/DotairZee/zeetures/commit/26e011e3f6680d64fce5643f82cc3ce5d4b3ea28)
+
+Sizes are now measured by what each picture shows, not by its frame with
+the blank edges, so that left and right limbs of the stages without
+pictures of their own match (the game's own breeds' adolescents too).
+
+A breed drawn over one of the game's norns, grendels or ettins is
+recognized by its outlines, and each part grows by the same percentages as
+its source's. Breeds drawn small on purpose stay small: the "from Hell"
+norns 58%, the Mice Norns 49%, and MicroSanta and the MicroGrendel, which
+used to swell, 51% and 52%. The young of breeds whose grown-ups have wings
+or are skeletons (Uriel, Glory, Pegasus, Wizard, Skele) no longer have
+stretched or shrunken bodies, and Kai babies' heads fit them.
+
+Joints that belong to a different picture (the Monsoon Vishnu Norns' heads,
+Melange's elderly, the Devil Norns' babies) are replaced by the source's,
+as are single joints that slipped in one view (from the front, one of the
+Mice Norns' legs hung clear of the body). Joints an author placed by hand
+are kept.
+
+A set's blank pictures no longer count towards its age: the Eryx Grendel
+was taken for a baby and grew by 45%.
+
+#### Imported breeds have the right sizes at every life stage, and joints that fit
+
+[`454af0a8`](https://github.com/DotairZee/zeetures/commit/454af0a8bb6e33f286d3040cc847c48d3e10aa26)
+
+Tested with 164 breed packs from eem.foo, each at every age and in both
+sexes:
+
+- A picture without body data takes its joints from the picture most like
+  it, the breed's own first. Joints that lie well off their picture are
+  replaced the same way (Foxy, Pegasus, Devil, Frog and Denali Norns).
+- An age or sex a pack leaves out is filled from the breed's own pictures
+  before another breed's, so grendel packs no longer show the game's
+  grendels.
+- Wings, hidden parts and breeds drawn at one age no longer upset the
+  sizes of the young, and breeds from the geat set grow as norns do.
+- Files a pack put under the wrong slot go where they are missing, joints
+  alone are not taken for a breed, and a pack of a few new pictures
+  updates the breed it belongs to.
+- Empty, short and oddly marked picture files no longer stop the game or
+  come out in the wrong colors.
+
+#### Borg Norns 8.3 are no longer taken for an older version when a pack holds the other picture format
+
+[`011e31e9`](https://github.com/DotairZee/zeetures/commit/011e31e9cbba45b379889c8c6567404cb25cacad)
+
+A copy of version 8.3 on eem.foo has its pictures in the 15-bit format as
+well, and those were the ones installed: the breed was not recognized and
+was switched off as an earlier version. Both formats are known now, and a
+breed switched off this way comes back by itself. So does Johannes Dams's
+"BorgNorn R", a different breed that shares the name.
+
+Genomes from breed packs are also read more reliably. A breed's slot is
+changed in its genome even when the file has leftover genes after its end
+(14 packs), and its species is found wherever that gene is, so the God
+Norns go into the norn set like other norns.
+
+#### Version 0.95.2
+
+[`78dd04ad`](https://github.com/DotairZee/zeetures/commit/78dd04ad2b60504e86a6ffc122fa2187b7b870be)
+
+The submarine keeps working when it is called as it sets off; eggs with a mutated brain gene hatch.
+
+## Version 0.95.2
+
+The submarine no longer stops working with norns shut in its airlock when it is called just as it sets off, and an egg whose brain genes have mutated to an impossible size hatches instead of crashing the game (both reported by Bunni).
+
+### 24 December 2026
+
+#### The submarine no longer switches itself off with its riders aboard
+
+[`58d3684e`](https://github.com/DotairZee/zeetures/commit/58d3684ed8fab6824248de993a636b1791d1c5eb)
+
+A press of one of the submarine's call buttons that landed just as something else set it off restarted its trip part-way. Its script takes "can be pressed" off at the start of a trip and gives it back at the end, so a restarted trip took it off twice and gave it back once: the submarine docked dead to every button. The airlock's watcher, taking it to be travelling still, then held the chamber flooded with the land door shut, and creatures were shut in until the world was loaded again (Bunni's report).
+
+A press while the submarine is travelling is now refused whoever makes it, as a creature's already was. And should a trip ever be cut short, the watcher puts the submarine right by itself: back at its dock, its riders let out, and it and the airlock's doors working again.
+
+Checked with the submarine and its call buttons pressed within a few ticks of each other for 35 seconds at 340 ticks a second: the old rule goes wrong in one run of four, and that same run and three others stay right with this.
+
+#### Eggs with a mutated brain gene no longer crash the game
+
+[`893f6955`](https://github.com/DotairZee/zeetures/commit/893f6955125a2fbb0e55480b1b29aefe98586fbd)
+
+A brain gene gives the least and most connections each of a lobe's cells
+has, and a mutation can leave the least above the most. A number drawn
+between the two could then be anything at all: billions of connections for
+one cell, so the game froze as the egg hatched and closed when the memory
+ran out (found from a player's crash report on Windows). A range the wrong
+way round is now the same range, there and wherever the game draws a number
+between two others.
+
+A script that fails in any other way, out of memory included, now ends by
+itself and is written in the log, and the game goes on.
+
+A mutation that made a brain lobe larger than 1024 cells no longer makes it
+65536: it keeps the size its gene says. The Hive-Mind Ettins' concept lobe,
+of 990, is a small step from that.
+
+#### Version 0.95.1
+
+[`72393dcf`](https://github.com/DotairZee/zeetures/commit/72393dcf1f5082b40a0dd79442ac4311e427c952)
+
+## Version 0.95.1
+
+Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and Borg Norns green, and some other creatures' colours change too. The queens have forest green eyes, and their heads no longer come off their necks when they look up. In Old Albia the shower cools creatures instead of heating them, and dropped lemons no longer vanish behind plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569).
+
+### 24 December 2026
+
+#### Old Albia: the shower cools, and dropped lemons stay in sight
+
+[`062da050`](https://github.com/DotairZee/zeetures/commit/062da050156c0dd0ff019edd19d22a2fb2c6cd51)
+
+Both faults are Creatures 1's own, found by LibreCreatures (h4rm0n1c and
+anon569, https://github.com/h4rm0n1c/LibreCreatures) and fixed here our own
+way from its documents; none of its code is used. Credited in CITATIONS.md,
+which Help &gt; About shows.
+
+The shower raised hotness, so creatures came out hotter than they went in. It
+now lowers it.
+
+Lemons hang behind everything else, so one dropped by the jukebox was hidden
+by it, and one dropped by a plant was hidden once the world was next loaded.
+Picked, a lemon now comes forward, behind creatures and Creatures 1's
+foreground scenery as other food is. Those already lying about in a saved
+world do so soon after it loads; those on the tree stay as they were.
+
+#### Tints turn the way the genes say
+
+[`081f7d89`](https://github.com/DotairZee/zeetures/commit/081f7d89e9af04863011083e51d682ea569a4841)
+
+A pigment bleed gene turns the colours into one another one way with more
+rotation than the game's own creatures have, and the other way with less.
+Tints took only how far, never which way, so every creature with more of it
+was coloured the wrong way round: the Hive-Mind Ettins' females, pink by
+their author's notes, came out green, and Borg Norns mauve. Now the queens
+are pink and the Borgs green. Creatures with the stock genes look exactly as
+before, as do those with less rotation than stock, such as the Hive-Mind
+drones. The Body tab's tooltip says which way the colours turn.
+
+#### Hive-Mind Ettins: the females have green eyes, and their heads stay on
+
+[`684a9bda`](https://github.com/DotairZee/zeetures/commit/684a9bda773c83b1ec7699490283de9f751e354a)
+
+The breed's female head is the game's male Worker's picture under a female
+name, with the female Worker's joints, which differ in the view looking up:
+there the head came 7 pixels off the neck. The females now wear the female
+Worker's own head and joints, as the breed's notes say they should, with
+forest green eyes in place of red. The eyes go on after the tint their genes
+give, so they stay green, and Creature's View and the Breeds page show them.
+Every other joint was the Workers' already.
 
 #### Version 0.95.0
 

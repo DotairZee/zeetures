@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fmt/format.h>
 #include <imgui.h>
@@ -574,8 +575,8 @@ static void BodyPage() {
 			hovered = hovered || ImGui::IsItemHovered();
 			if (hovered) {
 				const Pigment::Amounts am = Pigment::amountsOf(*c->getGenome(), c->isFemale());
-				ImGuiUtils::SetTooltip("%s", fmt::format("Their pigment genes: red {:.0f}, green {:.0f}, blue {:.0f} (a plain {} has 134, 78, and 166).\nColours turned into one another: {}%. Red and blue swapped: {}%.\nTint is inherited gene by gene from both parents, and can mutate.\nThe squares show a plain orange-brown fur without and with it.",
-					am.colour[0], am.colour[1], am.colour[2], kind, t.turn * 100 / 128, t.swap * 100 / 128).c_str());
+				ImGuiUtils::SetTooltip("%s", fmt::format("Their pigment genes: red {:.0f}, green {:.0f}, blue {:.0f} (a plain {} has 134, 78, and 166).\nColours turned into one another: {}%{}. Red and blue swapped: {}%.\nTint is inherited gene by gene from both parents, and can mutate.\nThe squares show a plain orange-brown fur without and with it.",
+					am.colour[0], am.colour[1], am.colour[2], kind, std::abs(t.turn) * 100 / 128, t.turn > 0 ? " (red to blue to green)" : t.turn < 0 ? " (red to green to blue)" : "", t.swap * 100 / 128).c_str());
 			}
 			if (KitRecordsOf(a)) {
 				std::string of;
@@ -621,6 +622,7 @@ static void BodyPage() {
 		}
 	}
 	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
+	CreatureHopSection(a); // (Hopping.h; owner, 2026-12-24)
 }
 
 void DrawHealthKit() {

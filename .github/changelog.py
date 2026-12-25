@@ -913,6 +913,35 @@ VERSIONS = [
      "living Borgs are brought up to it, and their joints, sizes, and limbs are put right. Hive-Mind "
      "Ettins (Cuff Droppin, Christian Herwitz, and Carolyn Horn) live as queens and drones without "
      "their COB. The toolbar's buttons light up for what is on, and Baby's Milk stands lower."),
+    ("0.95.1", "062da050",
+     "Creatures' colour genes tint them the right way round: Hive-Mind Ettin queens are pink and "
+     "Borg Norns green, and some other creatures' colours change too. The queens have forest green "
+     "eyes, and their heads no longer come off their necks when they look up. In Old Albia the "
+     "shower cools creatures instead of heating them, and dropped lemons no longer vanish behind "
+     "plants and machines (both faults found by LibreCreatures, h4rm0n1c and anon569)."),
+    ("0.95.2", "58d3684e",
+     "The submarine no longer stops working with norns shut in its airlock when it is called just "
+     "as it sets off, and an egg whose brain genes have mutated to an impossible size hatches "
+     "instead of crashing the game (both reported by Bunni)."),
+    ("0.95.3", "a2a77ff0",
+     "Imported breeds have the right sizes at every life stage and joints that fit, tested with 164 "
+     "breed packs from eem.foo: each part grows by the same percentages as in the breed it was drawn "
+     "over, breeds drawn small on purpose stay small, and pictures or joints that were copied or "
+     "resized wrongly are mended (the Devil, Mice, and \"from Hell\" norns and the Eryx Grendels "
+     "among them). Version 8.3 of the Borg Norns is no longer mistaken for an earlier one and "
+     "switched off; any that were come back by themselves."),
+    ("0.95.4", "96bf85c0",
+     "Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call "
+     "button's lift had been removed, creatures swimming above the painted water line in the pools "
+     "by the incubator, and jaguar prints and lightning marks that belonged to another creature "
+     "until theirs first got wet."),
+    ("0.96.0", "97b75901",
+     "Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a "
+     "whole breed, passed on to their young like flight (off until ticked in Preferences > World). "
+     "A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it "
+     "can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs "
+     "Preferences > World allows. The game opens on the monitor it was closed on. All four were "
+     "requested by Bunni. \"Special Delivery\" can now be earned."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

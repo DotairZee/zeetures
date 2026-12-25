@@ -22,8 +22,8 @@
 *   birds high overhead (425), a perched bird (426), the fishbowl (428,
 *   soothing to be near). OV00: how far from home (the swimmers and bees).
 * - Soothers (2 12): the stove (429, warm to be near, burns a creature that
-*   touches it), the shower (430, on and off; warm, refreshing to stand
-*   under), cuckoo clocks (431, calming).
+*   touches it), the shower (430, on and off; cooling, refreshing to
+*   stand under), cuckoo clocks (431, calming).
 * - Toys (2 13): the spinning top (432), balls (433), the radio (434), the
 *   wind-up helicopter (435), the unicycle robot (436), the jack-in-the-box
 *   (437). OV00 1 while carried.
@@ -204,7 +204,10 @@ scrp 2 12 429 0
   doif var9 eq 1 stim writ from 0 255 0 4 18 100 0 0 0 0 0 0 endi
   setv actv 0
 endm
-* the shower: a pull turns it on or off; warm and refreshing under it
+* the shower: a pull turns it on or off; cooling and refreshing under it
+* (C1's own script raises hotness, chemical 22 here, so they came out hotter
+* than they went in; this lowers it, 39. The fault was found by
+* LibreCreatures, h4rm0n1c and anon569: CITATIONS.md)
 scrp 2 12 430 1
   doif pose eq 0 sndl show anim [12R] tick 25 else stpc pose 0 tick 0 endi
   setv actv 0
@@ -213,7 +216,7 @@ scrp 2 12 430 0
   stpc pose 0 tick 0 setv actv 0
 endm
 scrp 2 12 430 9
-  stim tact 0 255 0 0 22 10 38 10 40 10 36 10
+  stim tact 0 255 0 0 39 10 38 10 40 10 36 10
 endm
 * cuckoo clocks: calming; a tick at each end of the swing (every 8 ticks),
 * the stimulus every 12th (OV00 counts)

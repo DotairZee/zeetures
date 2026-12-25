@@ -171,6 +171,12 @@ endm
 scrp 4 3 0 200
   mate
 endm
+* Grendels too (2026-12-24): theirs came only with the Boney Grendels pack's
+* update (builtin-cobs.txt), so without the pack no grendel's or ettin's
+* kiss of a grendel came to a mating. With it, this is the same.
+scrp 4 2 0 200
+  mate
+endm
 * The pile it left: of its eggs waiting unhatched at the chute (OV01 1,
 * picture 3, at x 6308), one is kept and the rest cleared away (73 in
 * Home). The gene splicer's eggs (OV01 0, at 6300 and 6310) are not

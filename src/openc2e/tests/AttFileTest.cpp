@@ -33,6 +33,14 @@ TEST(AttFile, DosEndOfFileMark) {
 	EXPECT_EQ(a.attachments[1][0], 11u);
 }
 
+TEST(AttFile, ControlCharacterIsASpace) {
+	// (the Zodiac Norns' l20.att)
+	attFile a = parse("10 20 30 8\x7f\r\n11 21 31 41\r\n");
+	EXPECT_EQ(a.nolines, 2u);
+	EXPECT_EQ(a.attachments[0][3], 8u);
+	EXPECT_EQ(a.noattachments[0], 4u);
+}
+
 TEST(AttFile, StrayCharacterStillThrows) {
 	// (the caller passes such a file over)
 	EXPECT_THROW(parse("10 20 x 40\n"), std::exception);

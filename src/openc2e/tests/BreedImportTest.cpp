@@ -9,11 +9,14 @@
 #include "creatures/BreedSlots.h"
 #include "imageManager.h"
 #include "openc2eimgui/BreedImportRules.h"
+#include "openc2eimgui/Breeds.h"
 
 #include <cstring>
 #include <gtest/gtest.h>
 #include <memory>
+#include <set>
 #include <string>
+#include <vector>
 
 using Openc2eImgui::PackSlotGroup;
 using Openc2eImgui::StrayBreedGroups;
@@ -177,4 +180,92 @@ TEST(BreedImport, BreedsMadeInZeeturesTakeTurns) {
 	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"sprites.zip", false}, {"genomes.zip", false}}), (Turns{{"sprites.zip", "genomes.zip"}}));
 	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"mine.zip", true}, {"yours.zip", true}}), (Turns{{"mine.zip"}, {"yours.zip"}}));
 	EXPECT_EQ(Openc2eImgui::BreedImportTurns({{"sprites.zip", false}, {"mine.zip", true}, {"genomes.zip", false}}), (Turns{{"sprites.zip", "genomes.zip"}, {"mine.zip"}}));
+}
+
+TEST(BreedImport, JointsAloneAreNotABreed) {
+	// 8cb3 Wizard Norns: 112 pictures and their joints in the geat set's slot
+	// x, and copies of joints under two other letters
+	PackSlotGroup joints;
+	joints.files = joints.bodyData = 42;
+	EXPECT_EQ(StrayBreedGroups({wholeBreed(223), joints}), (std::vector<bool>{false, true}));
+	joints.usedByGenome = true;
+	EXPECT_EQ(StrayBreedGroups({joints, wholeBreed(223)}), (std::vector<bool>{true, false}));
+	// (a pack of joints alone, for a breed one has: left as it was)
+	EXPECT_FALSE(StrayBreedGroups({joints})[0]);
+}
+
+TEST(BreedImport, MisfiledPartGoesWhereItIsMissing) {
+	using Openc2eImgui::BreedPartFile;
+	using Openc2eImgui::MisfiledPartFits;
+	std::set<BreedPartFile> breed;
+	for (char c = 'a'; c <= 'n'; c++)
+		for (int stage : {0, 5})
+			for (bool bodyData : {false, true})
+				breed.insert({c, false, stage, bodyData});
+	// 00c6 Findhao Grendels: "j15m.s16", their old male's forearm
+	const BreedPartFile forearm{'j', false, 5, false}, itsJoints{'j', false, 5, true};
+	EXPECT_FALSE(MisfiledPartFits(breed, forearm)); // (it has one)
+	breed.erase(forearm);
+	EXPECT_TRUE(MisfiledPartFits(breed, forearm));
+	EXPECT_FALSE(MisfiledPartFits(breed, {'j', false, 3, false})); // (no pictures at that age at all)
+	EXPECT_FALSE(MisfiledPartFits(breed, {'j', true, 5, false})); // (or for that sex)
+	breed.insert(forearm);
+	breed.erase(itsJoints);
+	EXPECT_TRUE(MisfiledPartFits(breed, itsJoints));
+	EXPECT_FALSE(MisfiledPartFits(breed, {'j', false, 3, true})); // (joints for no picture)
+}
+
+namespace {
+
+// one gene of a C2 genome: its kind, twelve bytes of header, its own bytes
+void addGene(std::vector<uint8_t>& to, uint8_t type, uint8_t subtype, std::vector<uint8_t> own) {
+	for (uint8_t b : {(uint8_t)'g', (uint8_t)'e', (uint8_t)'n', (uint8_t)'e', type, subtype, (uint8_t)1, (uint8_t)0, (uint8_t)0, (uint8_t)1, (uint8_t)128})
+		to.push_back(b);
+	to.insert(to.end(), own.begin(), own.end());
+}
+
+void addText(std::vector<uint8_t>& to, const char* text) {
+	to.insert(to.end(), text, text + 4);
+}
+
+} // namespace
+
+TEST(BreedImport, GenusIsFoundWhereverItIs) {
+	using Openc2eImgui::GenomeGenus;
+	const std::vector<uint8_t> ettin{2, 'M', 'U', 'M', 'S', 'D', 'A', 'D', 'S'}, look{0, 6, 3};
+	std::vector<uint8_t> first, last, none, after;
+	for (auto* g : {&first, &last, &none, &after})
+		addText(*g, "dna2");
+	addGene(first, 2, 1, ettin);
+	addGene(first, 2, 2, look);
+	addText(first, "gend");
+	addGene(last, 2, 2, look); // (1623 God Norns: after 811 others)
+	addGene(last, 2, 1, ettin);
+	addText(last, "gend");
+	addGene(none, 2, 2, look);
+	addText(none, "gend");
+	addGene(after, 2, 2, look); // (what is left of another genome after the end)
+	addText(after, "gend");
+	addGene(after, 2, 1, ettin);
+	addText(after, "gend");
+	EXPECT_EQ(GenomeGenus(first), 2);
+	EXPECT_EQ(GenomeGenus(last), 2);
+	EXPECT_EQ(GenomeGenus(none), -1);
+	EXPECT_EQ(GenomeGenus(after), -1);
+}
+
+TEST(BreedImport, GenomeWithLeftoversIsStillMoved) {
+	using namespace Openc2eImgui;
+	std::vector<uint8_t> genome;
+	addText(genome, "dna2");
+	addGene(genome, 2, 2, {0, 6, 3});
+	const size_t gene = genome.size() - 3;
+	addText(genome, "gend");
+	addGene(genome, 2, 2, {1, 6, 3}); // (left over from a longer genome: 14 packs)
+	addText(genome, "gend");
+	const auto moved = GenomeWithBreedsMoved(genome, {{{3, 6}, {0, 4}}});
+	ASSERT_EQ(moved.size(), genome.size());
+	EXPECT_EQ(moved[gene], 0); // (the part: a head)
+	EXPECT_EQ(GenomeAppearanceSlots(moved), (std::set<std::pair<int, int>>{{0, 4}}));
+	EXPECT_EQ(moved[gene + 1 + 2 + 4 + 11 + 1], 6); // (what follows the end is left be)
 }

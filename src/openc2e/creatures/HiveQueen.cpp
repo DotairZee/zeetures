@@ -8,18 +8,26 @@
 #include "HiveQueen.h"
 
 #include "Achievements.h"
+#include "BreedSlots.h"
 #include "CreatureAgent.h"
 #include "Engine.h"
+#include "PathResolver.h"
 #include "Pheromones.h"
 #include "World.h"
+#include "common/creaturesImage.h"
 #include "common/devenv.h"
+#include "fileformats/ImageUtils.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
+#include "imageManager.h"
 #include "oldCreature.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <fmt/format.h>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -33,6 +41,7 @@ constexpr unsigned STEP = 10; // ticks between looks
 const char* const ORIGIN = "hivemind";
 constexpr int NEED = 90; // a queen's need this strong goes out (of 255)
 constexpr float NEAR_HER = 700, NEAR_HER_UP = 250; // px: a drone this near knows her need is met
+constexpr uint64_t PACKS_HEAD = 0xbd681fc701a5c944ull; // the pack's a60h.s16, by its contents (FNV-1a)
 constexpr float ROUND_HER = 260; // px: an intruder this near an angry queen
 
 struct Genes {
@@ -99,6 +108,51 @@ void look() {
 }
 
 } // namespace
+
+bool isPack(int species, int slot) {
+	if (engine.version != 2 || species != 2 || slot <= 0)
+		return false;
+	static std::map<int, bool> known;
+	static unsigned seen = 0;
+	if (breedFilesChangedSince(seen))
+		known.clear();
+	if (auto it = known.find(slot); it != known.end())
+		return it->second;
+	uint64_t h = 14695981039346656037ull; // (FNV-1a)
+	if (const auto path = findImageFile("a60" + breedSlotName(slot) + ".s16"); !path.empty()) {
+		std::ifstream in(path, std::ios::binary);
+		for (std::istreambuf_iterator<char> it(in), end; it != end; ++it)
+			h = (h ^ (uint8_t)*it) * 1099511628211ull;
+	}
+	return known[slot] = h == PACKS_HEAD;
+}
+
+int pictureSlot(char part, int species, bool female, int slot) {
+	return part == 'a' && female && isPack(species, slot) ? 0 : slot;
+}
+
+std::shared_ptr<creaturesImage> greenEyed(const std::shared_ptr<creaturesImage>& head) {
+	const auto eyes = head ? world.gallery->getImage("zqey", true) : nullptr;
+	if (!eyes || eyes->numframes() != head->numframes())
+		return head;
+	// (kept while a creature wears it, by the picture itself: as
+	// imageManager's muted)
+	struct Entry {
+		std::weak_ptr<creaturesImage> head, result;
+	};
+	static std::map<const creaturesImage*, Entry> cache;
+	if (auto it = cache.find(head.get()); it != cache.end() && it->second.head.lock() == head)
+		if (auto hit = it->second.result.lock())
+			return hit;
+	for (auto it = cache.begin(); it != cache.end();)
+		it = it->second.result.expired() ? cache.erase(it) : std::next(it);
+	std::vector<Image> frames;
+	for (unsigned int f = 0; f < head->numframes(); f++)
+		frames.push_back(ImageUtils::Overlay(head->getImageForFrame(f), eyes->getImageForFrame(f)));
+	auto made = imageManager::fromFrames(head->getName(), std::move(frames));
+	cache[head.get()] = Entry{head, made};
+	return made;
+}
 
 bool genesOf(const genomeFile& g) {
 	bool sign = false, felt = false;

@@ -57,8 +57,10 @@ int watchSteps(); // OPENC2E_WATCH_KINDS=N: its status every N biochemistry step
 bool reproGenes(const genomeFile* g);
 bool isBoney(oldCreature* c); // a grendel with working reproductive genes
 bool isBulbous(oldCreature* c); // C2's own grendel (its reproduction off), not a C1 grendel
-// a grendel or ettin whose genes switch reproduction off (not C1 grendels:
-// they have their lone eggs instead)
+// one whose genes switch reproduction off: grendels and ettins (not C1
+// grendels: they have their lone eggs instead), and since kinds interbreed
+// (Interbreeding.h, 2026-12-24) a norn who had that from such a parent; no
+// norn of norns lacks those genes
 bool sterileGenes(oldCreature* c);
 
 // C1 grendels: a genome carrying the marker gene makeC1Genome adds (an
@@ -92,7 +94,7 @@ const char* const C1_OLD_NAME = "C1 grendel";
 
 // an adolescent-to-old of that agent genus (1 norn, 2 grendel, 3 ettin) and
 // sex is alive (worked out every 50 ticks)
-bool mateAlive(int agentGenus, bool female);
+bool mateAlive(int agentGenus, bool female); // (of their kind, or one they may breed with: Interbreeding.h)
 
 // wariness of grendels (0-1): learned by falling ill after being near one
 bool wary(oldCreature* c);
@@ -119,6 +121,8 @@ void setGameKeeps(int agentGenus, int n);
 // strongly as a norn's genes make theirs. False (inst untouched) when it
 // has no such need.
 bool kissInstinct(oldCreature* c, InnateInstinct& inst);
+// the same for another kind they may breed with (Interbreeding.h; genus gene)
+bool crossKissInstinct(oldCreature* c, int otherGenus, InnateInstinct& inst);
 
 // steps a pregnancy lasts for kinds whose genes cannot carry one
 const int GESTATION_STEPS = 1500; // biochemistry steps (5 a second): 5 minutes

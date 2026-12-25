@@ -34,6 +34,8 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/HiveSign.h"
+#include "creatures/Hopping.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/Heredity.h"
 #include "creatures/BrainOrgan.h"
@@ -966,6 +968,8 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
+	Hopping::save(out); // (and who hops: Hopping.h)
+	HiveSign::save(out); // (each hive's color)
 	Achievements::save(out); // (earned in this world, and the counts toward them)
 	Weather::save(out); // (the weather spell now: Weather.h)
 	BrainOrgan::save(out); // (how dazed each creature is)
@@ -1236,6 +1240,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	else
 		c = new c2Creature(genome, s.female, (unsigned char)s.variant, a);
 	a->setCreature(c);
+	a->bodyWaits = true; // (its pictures are made once, at the age it was saved at: bodyNow below)
 	try {
 		a->finishInit();
 	} catch (...) {
@@ -1247,6 +1252,11 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	a->genome_slots[0] = genome;
 	if (moniker.empty()) {
 		world.newMoniker(genome, "saved", a);
+		// its own moniker again before its pictures are made, when that is
+		// free: a jaguar print and lightning's marks are set by it, so they
+		// were drawn as another's until the creature first got wet
+		if (!s.moniker.empty())
+			world.history->renameMoniker(world.history->findMoniker(genome), s.moniker);
 		world.history->getMoniker(world.history->findMoniker(genome)).moveToCreature(a);
 	} else {
 		world.history->getMoniker(moniker).transferCreature(a);
@@ -1257,7 +1267,8 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 		world.history->quiet = true; // stages reached before, not now
 		try {
 			for (int i = 0; i < s.stage; i++)
-				c->ageCreature(); // also updates genes and appearance for each stage
+				c->ageCreature(); // also updates its genes for each stage
+			a->bodyNow();
 		} catch (...) {
 			world.history->quiet = wasquiet;
 			a->kill(); // (a later age's body could not be made: as above)
@@ -1875,6 +1886,10 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Heredity::readLine(key, l);
 		} else if (key.rfind("flight-", 0) == 0) {
 			Flight::readLine(key, l);
+		} else if (key == "hive-color") {
+			HiveSign::readLine(key, l);
+		} else if (key.rfind("hop-", 0) == 0) {
+			Hopping::readLine(key, l);
 		} else if (key.rfind("achievement-", 0) == 0) {
 			Achievements::readLine(key, l);
 		} else if (key.rfind("weather-", 0) == 0) {

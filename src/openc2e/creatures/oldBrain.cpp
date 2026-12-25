@@ -24,6 +24,7 @@
 #include "common/Random.h"
 #include "oldCreature.h"
 
+#include <algorithm>
 #include <cassert>
 #include <fmt/core.h>
 #include <memory>
@@ -369,11 +370,37 @@ void oldLobe::ensure_minimum_size(unsigned int size) {
 	while ((width * height) < size)
 		width += 1;
 
-	// sanity check
-	if (width * height > 1024) {
+	// sanity check (it was 1024, past which a lobe became 65536 cells: a hive
+	// ettin's concept lobe, 45 by 22, needs only a small mutation of its size)
+	if (width * height > 65536) {
 		width = 256;
 		height = 256;
 	}
+}
+
+// how many dendrites of this kind a neuron gets, drawn between the gene's
+// least and most as its spread says. (A mutation can leave the least above the
+// most: the same range the other way round. Taken as it stood, a neuron could
+// ask for billions of dendrites, and the game ran out of memory as the egg
+// hatched: a player's crash report, 2026-12-24)
+unsigned int dendriteCount(const oldDendriteInfo& info) {
+	const int least = std::min(info.min, info.max);
+	const int range = std::max(info.min, info.max) - least;
+	int value = 0;
+	switch (info.spread) {
+		case 0: // flat
+		case 1: // normal
+			// TODO: really not sure how these differ
+			value = rand_int32(0, range);
+			break;
+		case 2: // Saw
+			value = abs(rand_int32(0, range) * 2 - range);
+			break;
+		case 3: // waS
+			value = range - abs(rand_int32(0, range) * 2 - range); // inverted
+			break;
+	}
+	return (unsigned int)(least + value);
 }
 
 void oldLobe::init() {
@@ -386,37 +413,12 @@ void oldLobe::init() {
 
 	wipe();
 
-	// TODO: when reading from gene, we should enforce max >= min
 	oldDendriteInfo* dend_info[2] = {&ourGene->dendrite1, &ourGene->dendrite2};
 
 	for (auto& neuron : neurons) {
 		for (unsigned int type = 0; type < 2; type++) {
-			int our_min = dend_info[type]->min;
-			int our_range = dend_info[type]->max - our_min;
-
-			int value = 0;
-			switch (dend_info[type]->spread) {
-				case 0: // flat
-					value = rand_int32(0, our_range);
-					break;
-				case 1: // normal
-					// TODO: really not sure how this is different from above
-					value = rand_int32(0, our_range);
-					break;
-				case 2: // Saw
-					value = rand_int32(0, our_range);
-					value *= 2;
-					value = abs(value - our_range);
-					break;
-				case 3: // waS
-					value = rand_int32(0, our_range);
-					value *= 2;
-					value = abs(value - our_range);
-					value = our_range - value; // invert
-					break;
-			}
-			value += our_min;
-			for (unsigned int j = 0; j < (unsigned int)value; j++) {
+			const unsigned int value = dendriteCount(*dend_info[type]);
+			for (unsigned int j = 0; j < value; j++) {
 				neuron.dendrites[type].push_back(oldDendrite());
 			}
 		}

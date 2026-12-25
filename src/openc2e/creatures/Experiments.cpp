@@ -36,6 +36,7 @@
 #include "historyManager.h"
 #include "creatures/Achievements.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 
 #include <algorithm>
@@ -352,7 +353,7 @@ void setFrost(Agent* a, float k) {
 	else
 		s_drawn[a] = {AgentRef(a), k};
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
-		sc->skeletonInit();
+		sc->recolour();
 }
 
 // stood still facing the viewer, its face still, its eyes shut
@@ -1201,6 +1202,7 @@ void risen(const std::string& moniker, const std::string& was) {
 	Heredity::risen(moniker, was);
 	Collective::risen(moniker, was);
 	Flight::risen(moniker, was);
+	Hopping::risen(moniker, was);
 	// its recipes kept forever rise with it (owner, 2026-12-11); a
 	// lifetime's ended with that life
 	if (auto it = s_recipes.find(was); it != s_recipes.end() && !was.empty() && was != moniker) {
@@ -1608,6 +1610,7 @@ void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	std::string mon = baby ? monikerOf(baby.get()) : std::string(), names, unseen;
 	Heredity::hatched(baby, genome, mon);
 	Flight::hatched(genome, mon.empty() ? genome : mon);
+	Hopping::hatched(genome, mon.empty() ? genome : mon);
 	if (!baby)
 		return;
 	std::vector<std::string> shownKeys;

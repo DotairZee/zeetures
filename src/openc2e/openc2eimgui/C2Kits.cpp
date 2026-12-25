@@ -536,9 +536,14 @@ static const std::vector<Texture>& kitSprites(const std::string& name, bool ownK
 	if (ownKey) {
 		std::vector<Texture> textures;
 		if (auto path = findMainDirectoryFile(name); !path.empty()) {
-			MultiImage images = ImageUtils::ReadImage(path);
-			for (auto& image : images)
-				textures.push_back(get_backend()->createTextureFromImage(image));
+			// (some breed packs hold an empty or cut-off file: no picture)
+			try {
+				MultiImage images = ImageUtils::ReadImage(path);
+				for (auto& image : images)
+					textures.push_back(image.width > 0 && image.height > 0 ? get_backend()->createTextureFromImage(image) : Texture());
+			} catch (const std::exception& e) {
+				fmt::print("Kits: {} can't be read ({})\n", name, e.what());
+			}
 		}
 		return cache[name] = textures;
 	}

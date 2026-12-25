@@ -227,9 +227,9 @@ The eye is their own: a norn's round pupil, a grendel's slit, an ettin's coarse 
 File > Preferences gathers the settings in one window, in nine sections. Each takes effect at once and is remembered with the world you are playing: every world keeps its own. A new world starts with them all as they come, unless you press **Use for new worlds** at the bottom of the window: then new worlds start with the preferences of the world you are in (and "Use the defaults" goes back to the game's own). A world made from a base world brings that world's preferences. Either way, the New World window can start it with others instead. **Copy to...**, beside it, gives the preferences of the world you are in to another world, or to every other world. **Save to a file...** keeps them, keys included, as a file you can name and put anywhere (a backup drive, or a file for each person who plays); **Load from a file...** gives them to the world you are in, after asking, and the world is saved and opens again with them. Only which world opens at launch, the updates, whether words carry across all worlds, and the tip of the day at launch are the same for every world.
 
 - **Display:** the letters in the world (see [[Words and languages]]), the creature and weather frame rates, smooth scrolling, how the view follows a creature (only near the edge, or keeping them in the centre), scroll bars, tooltips for objects, full screen, the toolbars and their text labels, and the tip of the day at launch.
-- **Creatures:** speech and thought bubbles; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
+- **Creatures:** speech and thought bubbles; the signs over those who share a hive mind; the Creature's View: its eye's lids (blinking; no blinking, only drooping and closing with sleep; or always open), whether it shows the creature themselves, their own bubbles, and their name in the title, and its size; whether heads follow the hand, whether newborns have more vibrant colours (on unless you untick it: babies are drawn twice as saturated until they grow into children), whether they are tinted by their colour genes (on unless you untick it; see [[Breeding and eggs]]), whether babies say their first words, and words come out a little wrong while being learned (see [[Talking to creatures]]); and whether words can be forgotten (see [[Learning to talk]]).
 - **Words:** the words creatures learn and the teaching computers show. See [[Words and languages]].
-- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it) or fly (see [[Flying]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
+- **World:** how often the world saves itself; opening this world at launch; in this world, whether the hand can move fixed things such as machines (see [[The hand]]), whether all creatures are fertile, whether eggs grow and hatch in water, whether creatures can swim (ticked unless you change it), fly (see [[Flying]]), or hop (see [[Hopping]]), which kinds nurse their babies, whether ettins keep their classic voice (see [[Talking to creatures]]), and the limit on their number, the grendels' and ettins' personalities (ticked: each kind has its own ways; unticked: they are as the games made them; see [[Grendel and ettin personalities]]), and how many grendels and ettins the game hatches; the weather, whether lightning has strange effects, and whether things give light after dark; and Zeetures's recommended breed packs.
 - **Status Bar:** whether it shows at all, which of its parts show, and which happenings show there as notices.
 - **Keys:** which key does what, and what the mouse wheel does. Each world keeps its own.
 - **Files:** where Zeetures keeps your worlds and files, and how much room they take (see [[Where things are kept]]); a folder of their own for world backups; and your Creatures 2 folder. These are for the whole computer, not for each world.
@@ -535,6 +535,7 @@ Words in a bubble are spoken. View > Speech Bubbles hides them; the voices go on
 - **Stars round the head:** unconscious.
 - **Faces:** creatures show anger, distress, contentment, and the rest as they feel them. A few add-on breeds, and those made for the first game, have fewer faces.
 - **Sneezing and coughing:** they are ill. See [[Illness and medicine]].
+- **A honeycomb cell over the head:** they share a hive mind, and each hive has a colour of its own. The cell grows in when a creature joins, and brightens when a lesson passes between them. Untick File > Preferences > Creatures > Signs over hive minds to hide them.
 
 ## What creatures need
 
@@ -1273,6 +1274,34 @@ Weather never stops anyone flying, but it can make it harder, or easier. All of 
 
 They learn from it. A flight that goes badly in some kind of weather puts them off flying in it, and good ones make them keener. As a storm gathers, fliers make for somewhere with a roof, the bold least of all. When rain has just passed, and most of all under a rainbow, they like to be up in the air, and more so together. The [[Health Kit]] says what the weather is doing to their flying.
 
+## Hopping
+
+Creatures can hop instead of walking, if you choose. Nobody does until **File > Preferences > World > Creatures can hop** is ticked and you have said who hops. The setting is for each world.
+
+### Choosing who hops, and how
+
+The same list is in both places:
+
+- **One creature:** the [[Health Kit]], under Hopping. It works at any age, whether they hatched here or were imported.
+- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature with that breed's legs who hatches or arrives from then on hops, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they hop.
+
+The choices:
+
+- **Does not hop.**
+- **Little hops** (orange badge): quick and low, hardly a step long.
+- **Frog leaps** (purple badge): a deep crouch, a long high leap, and a rest before the next.
+- **Kangaroo bounds** (teal badge): one springy bound after another.
+- **Little hops and bounds** (brown badge): little hops as they potter about, and bounds when they are in a hurry or have a long way to go.
+- **Not set** (breeds only): the breed is left as it is.
+
+### Inheritance
+
+Hopping is a gene. A creature has two copies, one from each parent. **Two copies** make a strong hopper, and **one** a weaker one, who hops lower and less far. When the parents hop in different ways, each baby hops one way or the other, and carries the other way unseen and may pass it on. Hopping never appears by chance.
+
+### How they get about
+
+Hoppers go wherever walkers go, by the same ways: slopes, lifts, doors, and all. A low ceiling, a wall, or an edge ahead makes for a smaller hop, and where there is no room for one they take a step. The very young, the old, and the tired hop lower and less far. In water they swim, and those who can both hop and fly do both.
+
 # The kits
 
 ## About the kits
@@ -1724,7 +1753,7 @@ Bonds and care:
 - **Imprinting.** When they wake, they bond to the first they see, follow that one about, and are lonely when apart; bonded to the hand, they heed what the hand says all the more. Passed down, each baby bonds to the first they see when they hatch. *Bonds to:* the first they see, the first creature, or the hand. *How strongly:* strongly or mildly.
 - Tending the ill, they now and then catch what they tend. **Healer.** The healer goes to the ill, the hurt, the young, and the old, comforts them, and brings them food, or the healing fruit once the healer knows what that does. The healer's touch eases pain, and now and then cures an illness. (Not lightning's gift of Healing touch, which cures the ill close by.) *Whom they tend:* every kind, or their own kind. *Their touch:* heals, or only comforts.
 - Guarding wears them out: they tire and hunger sooner, and fights hurt them more. **Guardian.** Whoever hurts a baby or a child carries a scent for half a minute; the guardian goes after them and strikes them, whatever their size. *Whose young:* their own kind's, or every kind's. *Between times:* the guardian keeps near the young, or goes their own way.
-- They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
+- They share pain as well: when one of the hive is hurt, those near them feel a little of it. **Hive mind.** They begin a hive, and the creatures of one hive learn from each other's experience without seeing it: when one finds that a food eases their hunger, the others come to expect the same, and when one is hurt by something, the others grow wary of it. A kiss between one of the hive and a creature in no hive brings that creature in, with the time the hive mind has left; passed down, a family becomes one hive. Two hives never merge. The In force list names whose hive it is, and a honeycomb cell shows over the head of each of them, in the hive's own colour. *Reach:* within their members' scent, or the whole world. *A kiss brings in:* their own kind, or any kind.
 
 ### Assimilation
 
@@ -1833,6 +1862,7 @@ Zeetures works with version 8.3 of the Borg Norns, and no other. An earlier vers
 The Hive-Mind Ettins (genome and COB by Cuff Droppin, male sprites by Christian Herwitz, packaged by Carolyn Horn; extra brain lobes from the Canny Norns by Lis Morris and Chris Double) do not come with Zeetures either, but if you import them, they live as a hive. It needs no COB: Zeetures reads it from their genes, and anyone born with the genes has the life.
 
 - **Queens:** a female is a queen from adolescence, and gives off a queen's scent. Each queen holds the drones nearest to her, so a world can have several hives.
+- **Their looks:** the females have the Worker ettins' head, with forest green eyes in place of the Workers' red.
 - **Drones:** the males keep near their queen, bring her food, and go for whoever hurts her. A drone who is very hungry or worn out sees to themselves first.
 - **Her needs are theirs:** when she is hungry, longs for a mate, or is angry, her scent says so, and drones who smell it feel it. While she is angry, they drive grown creatures of other kinds away from her.
 - **Glad for her:** when what she needed eases, the drones close to her are rewarded.

@@ -2,8 +2,10 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 #include <cstring>
+#include <tuple>
 #include "blkImage.h"
 #include "bmpImage.h"
 #include "c16Image.h"
@@ -168,6 +170,25 @@ Image QuarterTurn(const Image& src, int quarters) {
 	return out;
 }
 
+// What each 16-bit color becomes, kept while pictures are colored the same way
+// (a creature's few hundred frames one after another): each color is worked
+// out once, not at every pixel (performance, 2026-12-24). 0, see-through,
+// never comes out, so it stands for one not worked out yet.
+namespace {
+template <typename Key>
+struct ColorMemo {
+	Key key{};
+	std::vector<uint16_t> to;
+	uint16_t* forKey(const Key& k) {
+		if (to.empty() || !(k == key)) {
+			to.assign(65536, 0);
+			key = k;
+		}
+		return to.data();
+	}
+};
+} // namespace
+
 Image Mute(const Image& src, float grey, float lift) {
 	const bool sixteen = src.format == if_rgb565 || src.format == if_rgb555;
 	const bool rgba = src.format == if_rgba32;
@@ -179,6 +200,8 @@ Image Mute(const Image& src, float grey, float lift) {
 	out.data = shared_array<uint8_t>(n * bpp);
 	std::memcpy(out.data.data(), src.data.data(), n * bpp);
 	auto mute = [&](float& r, float& g, float& b) { MuteColour(r, g, b, grey, lift); };
+	static thread_local ColorMemo<std::tuple<imageformat, float, float>> memo;
+	uint16_t* const known = sixteen ? memo.forKey({src.format, grey, lift}) : nullptr;
 	for (size_t i = 0; i < n; i++) {
 		uint8_t* p = out.data.data() + i * bpp;
 		if (rgba) {
@@ -193,6 +216,11 @@ Image Mute(const Image& src, float grey, float lift) {
 		std::memcpy(&v, p, 2);
 		if (v == 0)
 			continue; // transparent
+		if (known[v]) {
+			std::memcpy(p, &known[v], 2);
+			continue;
+		}
+		const uint16_t was = v;
 		float r, g, b;
 		if (src.format == if_rgb565)
 			r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
@@ -204,6 +232,7 @@ Image Mute(const Image& src, float grey, float lift) {
 		v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
 		if (v == 0)
 			v = 1 << 5; // opaque black must not turn transparent
+		known[was] = v;
 		std::memcpy(p, &v, 2);
 	}
 	return out;
@@ -275,8 +304,9 @@ void PigmentColour(float& r, float& g, float& b, int dr, int dg, int db, int tur
 		return std::clamp(v + (float)d * 4 * x * (1 - x), 0.0f, 255.0f);
 	};
 	r = shift(r, dr), g = shift(g, dg), b = shift(b, db);
-	const float t = (float)turn / 128.0f, s = (float)swap / 128.0f;
-	const float r1 = b * t + r * (1 - t), g1 = r * t + g * (1 - t), b1 = g * t + b * (1 - t);
+	const float t = (float)std::abs(turn) / 128.0f, s = (float)swap / 128.0f;
+	const bool on = turn > 0; // (the direction: see the header)
+	const float r1 = (on ? g : b) * t + r * (1 - t), g1 = (on ? b : r) * t + g * (1 - t), b1 = (on ? r : g) * t + b * (1 - t);
 	r = b1 * s + r1 * (1 - s), g = g1, b = r1 * s + b1 * (1 - s);
 }
 
@@ -289,14 +319,15 @@ Image Pigment(const Image& src, int dr, int dg, int db, int turn, int swap) {
 	const int bpp = rgba ? 4 : 2;
 	out.data = shared_array<uint8_t>(n * bpp);
 	std::memcpy(out.data.data(), src.data.data(), n * bpp);
-	uint16_t was = 0, now = 0; // (neighbours are often the same colour)
+	static thread_local ColorMemo<std::tuple<imageformat, int, int, int, int, int>> memo;
+	uint16_t* const known = rgba ? nullptr : memo.forKey({src.format, dr, dg, db, turn, swap});
 	for (size_t i = 0; i < n; i++) {
 		uint8_t* p = out.data.data() + i * bpp;
-		if (!rgba && was) {
-			uint16_t v;
-			std::memcpy(&v, p, 2);
-			if (v == was) {
-				std::memcpy(p, &now, 2);
+		uint16_t was = 0;
+		if (!rgba) {
+			std::memcpy(&was, p, 2);
+			if (known[was]) {
+				std::memcpy(p, &known[was], 2);
 				continue;
 			}
 		}
@@ -309,10 +340,10 @@ Image Pigment(const Image& src, int dr, int dg, int db, int turn, int swap) {
 			p[0] = (uint8_t)R, p[1] = (uint8_t)G, p[2] = (uint8_t)B;
 			continue;
 		}
-		std::memcpy(&was, p, 2);
-		now = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+		uint16_t now = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
 		if (now == 0)
 			now = 1 << 5; // opaque black must not turn transparent
+		known[was] = now;
 		std::memcpy(p, &now, 2);
 	}
 	return out;
@@ -329,6 +360,8 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 	out.data = shared_array<uint8_t>(n * bpp);
 	std::memcpy(out.data.data(), src.data.data(), n * bpp);
 	auto tinge = [&](float& r, float& g, float& b) { TingeColour(r, g, b, tr, tg, tb, amount); };
+	static thread_local ColorMemo<std::tuple<imageformat, int, int, int, float>> memo;
+	uint16_t* const known = sixteen ? memo.forKey({src.format, tr, tg, tb, amount}) : nullptr;
 	for (size_t i = 0; i < n; i++) {
 		uint8_t* p = out.data.data() + i * bpp;
 		if (rgba) {
@@ -343,6 +376,11 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 		std::memcpy(&v, p, 2);
 		if (v == 0)
 			continue; // transparent
+		if (known[v]) {
+			std::memcpy(p, &known[v], 2);
+			continue;
+		}
+		const uint16_t was = v;
 		float r, g, b;
 		if (src.format == if_rgb565)
 			r = ((v >> 11) & 31) * 255 / 31.f, g = ((v >> 5) & 63) * 255 / 63.f;
@@ -352,6 +390,44 @@ Image Tinge(const Image& src, int tr, int tg, int tb, float amount) {
 		tinge(r, g, b);
 		unsigned int R = (unsigned int)std::clamp(r, 0.f, 255.f), G = (unsigned int)std::clamp(g, 0.f, 255.f), B = (unsigned int)std::clamp(b, 0.f, 255.f);
 		v = src.format == if_rgb565 ? (uint16_t)(((R >> 3) << 11) | ((G >> 2) << 5) | (B >> 3)) : (uint16_t)(((R >> 3) << 10) | ((G >> 3) << 5) | (B >> 3));
+		if (v == 0)
+			v = 1 << 5; // opaque black must not turn transparent
+		known[was] = v;
+		std::memcpy(p, &v, 2);
+	}
+	return out;
+}
+
+Image Overlay(const Image& src, const Image& over) {
+	auto bytes = [](const Image& im) { return im.format == if_rgba32 ? 4 : im.format == if_rgb565 || im.format == if_rgb555 ? 2 : 0; };
+	const int bpp = bytes(src), obpp = bytes(over);
+	if (!bpp || !obpp || src.width != over.width || src.height != over.height)
+		return src;
+	Image out = src;
+	const size_t n = (size_t)src.width * src.height;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (size_t i = 0; i < n; i++) {
+		const uint8_t* q = over.data.data() + i * obpp;
+		unsigned int r, g, b;
+		if (obpp == 4) {
+			if (q[3] == 0)
+				continue;
+			r = q[0], g = q[1], b = q[2];
+		} else {
+			uint16_t v;
+			std::memcpy(&v, q, 2);
+			if (v == 0)
+				continue;
+			const bool six = over.format == if_rgb565;
+			r = ((v >> (six ? 11 : 10)) & 31) * 255 / 31, g = six ? ((v >> 5) & 63) * 255 / 63 : ((v >> 5) & 31) * 255 / 31, b = (v & 31) * 255 / 31;
+		}
+		uint8_t* p = out.data.data() + i * bpp;
+		if (bpp == 4) {
+			p[0] = (uint8_t)r, p[1] = (uint8_t)g, p[2] = (uint8_t)b, p[3] = 255;
+			continue;
+		}
+		uint16_t v = src.format == if_rgb565 ? (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)) : (uint16_t)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
 		if (v == 0)
 			v = 1 << 5; // opaque black must not turn transparent
 		std::memcpy(p, &v, 2);
@@ -858,16 +934,43 @@ Image Turn(const Image& src, int cx, int cy, float angle, int& radius) {
 	const bool rgba = src.format == if_rgba32;
 	const int N = sixteen || rgba ? 4 : 1; // samples per side of each new pixel (others: nearest)
 	const float c = std::cos(angle), s = std::sin(angle);
+	// (performance, 2026-12-24: every creature drawn between poses has its
+	// own turned pictures made, a twentieth of the game's time. Each sample's
+	// share of the turn worked out once a column and once a row; the pixels
+	// whose samples all miss the picture, most of them, passed over; and the
+	// numbers rounded down here, not by a call each.)
+	auto down = [](float f) {
+		const int i = (int)f;
+		return i - (f < (float)i ? 1 : 0);
+	};
+	std::vector<float> cu((size_t)side * N), su((size_t)side * N);
+	for (int ox = 0; ox < side; ox++)
+		for (int sx = 0; sx < N; sx++) {
+			const float u = ox + (sx + 0.5f) / N - R - 0.5f;
+			cu[(size_t)ox * N + sx] = c * u;
+			su[(size_t)ox * N + sx] = -s * u;
+		}
+	float sv[4], cv[4];
 	for (int oy = 0; oy < side; oy++) {
+		for (int sy = 0; sy < N; sy++) {
+			const float v = oy + (sy + 0.5f) / N - R - 0.5f;
+			sv[sy] = s * v;
+			cv[sy] = c * v;
+		}
 		for (int ox = 0; ox < side; ox++) {
+			// (the pixel's samples are all within a pixel of its first)
+			const float* const cuo = &cu[(size_t)ox * N];
+			const float* const suo = &su[(size_t)ox * N];
+			const float fx = cuo[0] + sv[0] + cx, fy = suo[0] + cv[0] + cy;
+			if (fx < -3 || fy < -3 || fx > src.width + 3 || fy > src.height + 3)
+				continue;
 			uint8_t* dst = out.data.data() + ((size_t)oy * side + ox) * bpp;
 			int count = 0;
 			unsigned int sr = 0, sg = 0, sb = 0;
 			for (int sy = 0; sy < N; sy++) {
 				for (int sx = 0; sx < N; sx++) {
 					// the sample, from the pivot pixel's middle, turned back
-					const float u = ox + (sx + 0.5f) / N - R - 0.5f, v = oy + (sy + 0.5f) / N - R - 0.5f;
-					const int px = (int)std::floor(c * u + s * v + cx + 0.5f), py = (int)std::floor(-s * u + c * v + cy + 0.5f);
+					const int px = down(cuo[sx] + sv[sy] + cx + 0.5f), py = down(suo[sx] + cv[sy] + cy + 0.5f);
 					if (px < 0 || py < 0 || px >= src.width || py >= src.height)
 						continue;
 					const uint8_t* q = in + ((size_t)py * src.width + px) * bpp;

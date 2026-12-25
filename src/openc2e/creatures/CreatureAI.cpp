@@ -24,6 +24,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
+#include "Interbreeding.h"
 #include <set>
 #include <tuple>
 #include "Blackboard.h"
@@ -121,14 +122,15 @@ void oldCreature::feedSensoryCells() {
 				}
 			}
 			const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
-			for (auto& a : world.agents) {
-				if (!a || a->family != 4 || a.get() == parentagent)
+			// (a copy: the list can be made again meanwhile)
+			for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+				if (!a || a->family != 4 || a == parentagent)
 					continue;
-				const bool otherSexOfGenus = a->genus == parentagent->genus;
+				const bool otherSexOfGenus = Interbreeding::mayPair(a, parentagent); // (its own kind, or one it may breed with)
 				const bool close = kin && KinSenses::closeBy(a->x + a->getWidth() / 2.0f - cx, a->y + a->getHeight() / 2.0f - cy);
 				if (!close && (mateInSight || !otherSexOfGenus))
 					continue;
-				auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+				auto* ca = dynamic_cast<CreatureAgent*>(a);
 				if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive())
 					continue;
 				bool sighted = false, looked = false;
@@ -1619,6 +1621,7 @@ MindPerception oldCreature::buildPerception() {
 	p.brainFearScale = BrainOrgan::fearScale(this);
 	p.female = female;
 	p.genus = (int)genus;
+	p.breedsWith = Interbreeding::partners((int)genus);
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)
 		p.drives[i] = getDrive(i);
@@ -2730,7 +2733,7 @@ void oldCreature::updateBrainCells(MindPerception& p) {
 			}
 		}
 		// (the young's cell 19: IT is of its genus and the other sex)
-		itOtherSex = ca && ca->getCreature() && it->genus == parentagent->genus && ca->getCreature()->isFemale() != female;
+		itOtherSex = ca && ca->getCreature() && Interbreeding::mayPair(it, parentagent) && ca->getCreature()->isFemale() != female;
 	} else {
 		lastIt = AgentRef();
 		lastItDistance = -1;
@@ -2997,6 +3000,18 @@ void oldCreature::tickMind() {
 			p.newInstincts.push_back(inst);
 		}
 	}
+	// ... and where the player lets kinds interbreed (Interbreeding.h), the
+	// same for each of the others they may breed with, a little weaker than
+	// for their own; given when the setting is chosen, if they are alive then
+	if (engine.version == 2 && (p.breedsWith & ~crossKissGiven & ~(1u << genus)) != 0)
+		for (int g = 0; g <= 3; g++) {
+			if (g == (int)genus || !(p.breedsWith & (1u << g)) || (crossKissGiven & (1u << g)))
+				continue;
+			crossKissGiven |= 1u << g;
+			InnateInstinct inst;
+			if (Kinds::crossKissInstinct(this, g, inst))
+				p.newInstincts.push_back(inst);
+		}
 
 	if (!mindborn) {
 		mindborn = true;

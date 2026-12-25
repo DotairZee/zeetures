@@ -28,6 +28,7 @@
 #include <iterator>
 #include <map>
 #include <regex>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -81,8 +82,17 @@ Pixels pixelsOf(const Image& im) {
 	return p;
 }
 
-// the latest release's pictures that no other breed has, by their contents
-constexpr std::pair<const char*, uint64_t> TELLING[] = {{"b00", 0x21a1c345d9a74a62ull}, {"c03", 0xb6ef953e1cd7c786ull}, {"b40", 0x2e192b693133c434ull}};
+// The latest release's pictures that no other breed has, by their contents:
+// the zip holds each twice, for 16-bit and for 15-bit colour (its folders
+// Images and Images555), and either may be the one installed. With only the
+// first known, 8.3 installed from the archive's own zip was taken for an
+// earlier version and switched off (found 2026-12-24).
+struct Telling {
+	const char* part;
+	uint64_t is565, is555;
+	bool operator==(uint64_t hash) const { return hash == is565 || hash == is555; }
+};
+constexpr Telling TELLING[] = {{"b00", 0x21a1c345d9a74a62ull, 0x6ebd507d27e97448ull}, {"c03", 0xb6ef953e1cd7c786ull, 0xf4c0a0a24fe7b191ull}, {"b40", 0x2e192b693133c434ull, 0x6d2f1c8ec726e522ull}};
 
 uint64_t hashOf(const std::vector<uint8_t>& data) {
 	uint64_t h = 14695981039346656037ull; // (FNV-1a)
@@ -187,7 +197,7 @@ bool namedBorg(const std::string& name) {
 Release releaseOf(const std::vector<std::pair<std::string, std::vector<uint8_t>>>& files, const std::string& packName) {
 	Release r;
 	bool genes = false, named = namedBorg(packName);
-	size_t telling = 0;
+	std::set<std::string> telling;
 	bool pictures = false;
 	for (auto& [path, data] : files) {
 		std::string name = path.substr(path.find_last_of("/\\") + 1); // (npos + 1: the whole of it)
@@ -200,7 +210,8 @@ Release releaseOf(const std::vector<std::pair<std::string, std::vector<uint8_t>>
 		} else if (ext == ".s16") {
 			pictures = true;
 			for (auto& t : TELLING)
-				telling += name.compare(0, 3, t.first) == 0 && hashOf(data) == t.second;
+				if (name.compare(0, 3, t.part) == 0 && t == hashOf(data))
+					telling.insert(t.part);
 		} else if (ext == ".gen" && !genes) {
 			try {
 				genomeFile g;
@@ -211,7 +222,7 @@ Release releaseOf(const std::vector<std::pair<std::string, std::vector<uint8_t>>
 			}
 		}
 	}
-	const bool same = telling >= std::size(TELLING);
+	const bool same = telling.size() >= std::size(TELLING);
 	// (a breed of the player's own making that has only their genes is not
 	// taken for them)
 	r.borg = same || r.version > 0 || (genes && named);
@@ -230,8 +241,12 @@ bool isPack(int species, int slot) {
 	if (auto it = known.find(slot); it != known.end())
 		return it->second;
 	const std::string s = breedSlotName(slot) + ".s16";
-	const bool is = std::all_of(std::begin(TELLING), std::end(TELLING), [&](auto& t) { return contentsHash(t.first + s) == t.second; });
+	const bool is = std::all_of(std::begin(TELLING), std::end(TELLING), [&](auto& t) { return t == contentsHash(t.part + s); });
 	return known[slot] = is;
+}
+
+bool isDamsBorg(int slot) {
+	return contentsHash("j03" + breedSlotName(slot) + ".s16") == 0x6aa754ab60c5ebe7ull; // (the machine forearm)
 }
 
 bool leftOut(char part, int species, bool female, int stage, int slot) {

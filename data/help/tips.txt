@@ -89,3 +89,5 @@ t63 | Tick "Creatures can fly" in File > Preferences > World, then choose who fl
 t64 | Weather changes how creatures fly. Storms tire them, wet wings are heavy, and in a heatwave those with wings on their bodies circle up on the warm air. | Flying |  | weather | 0.95
 t65 | The verb computer teaches "swim," and "fly" while creatures can fly. Tell a creature either, and they may go and do it. | Talking to creatures |  |  | 0.95
 t66 | Import the Hive-Mind Ettins, and the females grow up to be queens. Their drones feed them, guard them, and share what they learn. The breed does not come with Zeetures. | Breeds, objects, and genomes |  |  | 0.95
+t67 | Tick "Creatures can hop" in File > Preferences > World, then choose who hops, and how: little hops, frog leaps, kangaroo bounds, or hops at a walk and bounds in a hurry. | Hopping |  |  | 0.96
+t68 | A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them. | Thoughts, faces, and signs |  |  | 0.96

@@ -186,6 +186,7 @@ add_executable(test_common
 	src/common/EncodingTest.cpp
 	src/common/EndsWithTest.cpp
 	src/common/NumericCastTest.cpp
+	src/common/RandomTest.cpp
 	src/common/WildcardMatchTest.cpp
 )
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID MATCHES "GNU")
@@ -391,6 +392,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/PoseModel.cpp
 	src/openc2e/creatures/BreedTraits.cpp
 	src/openc2e/creatures/Collective.cpp
+	src/openc2e/creatures/BodyDataMatch.cpp
+	src/openc2e/creatures/DrawnOver.cpp
+	src/openc2e/creatures/PartMend.cpp
 	src/openc2e/creatures/BorgNorns.cpp
 	src/openc2e/creatures/FlightWeather.cpp
 	src/openc2e/creatures/HiveQueen.cpp
@@ -401,6 +405,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/MealWatch.cpp
 	src/openc2e/creatures/Kinds.cpp
 	src/openc2e/creatures/KinSenses.cpp
+	src/openc2e/creatures/Interbreeding.cpp
 	src/openc2e/creatures/Nursing.cpp
 	src/openc2e/creatures/KindSounds.cpp
 	src/openc2e/creatures/Thoughts.cpp
@@ -452,6 +457,9 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/Drying.cpp
 	src/openc2e/creatures/Flight.cpp
 	src/openc2e/creatures/Flying.cpp
+	src/openc2e/creatures/Hopping.cpp
+	src/openc2e/creatures/HiveSign.cpp
+	src/openc2e/creatures/Hops.cpp
 	src/openc2e/creatures/Swimming.cpp
 	src/openc2e/Sound.cpp
 	src/openc2e/SoundManager.cpp
@@ -556,6 +564,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FoodSmellTest.cpp
 	src/openc2e/tests/ComfortTest.cpp
 	src/openc2e/tests/KinSensesTest.cpp
+	src/openc2e/tests/InterbreedingTest.cpp
 	src/openc2e/tests/NursingTest.cpp
 	src/openc2e/tests/KindSoundsTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
@@ -566,12 +575,21 @@ add_executable(test_openc2e
 	src/openc2e/tests/JaguarPrintTest.cpp
 	src/openc2e/tests/MonochromeTest.cpp
 	src/openc2e/tests/PigmentTest.cpp
+	src/openc2e/tests/BrainSizeTest.cpp
 	src/openc2e/tests/CollectiveTest.cpp
+	src/openc2e/tests/BodyDataMatchTest.cpp
+	src/openc2e/tests/DrawnOverTest.cpp
+	src/openc2e/tests/PartMendTest.cpp
 	src/openc2e/tests/BorgNornsTest.cpp
 	src/openc2e/tests/StarfreckleTest.cpp
 	src/openc2e/tests/LichtenbergTest.cpp
 	src/openc2e/tests/QuarterTurnTest.cpp
+	src/openc2e/tests/RankFilterTest.cpp
+	src/openc2e/tests/PictureColorsTest.cpp
 	src/openc2e/tests/FlightTest.cpp
+	src/openc2e/tests/HoppingTest.cpp
+	src/openc2e/tests/PoseTurnTest.cpp
+	src/openc2e/tests/HiveSignTest.cpp
 	src/openc2e/tests/FlightWeatherTest.cpp
 	src/openc2e/tests/HiveQueenTest.cpp
 	src/openc2e/tests/NewVerbsTest.cpp
@@ -653,6 +671,10 @@ set(EMBEDDED_FILES
 	${SRC}/data/hatchery/flight-wingless.png
 	${SRC}/data/hatchery/flight-body-wings.png
 	${SRC}/data/hatchery/flight-arm-wings.png
+	${SRC}/data/hatchery/hop-little.png
+	${SRC}/data/hatchery/hop-frog.png
+	${SRC}/data/hatchery/hop-kangaroo.png
+	${SRC}/data/hatchery/hop-mixed.png
 	${SRC}/data/hatchery/nests.txt
 	${SRC}/data/thoughts/icons.png
 	${SRC}/data/statusbar/weather.png

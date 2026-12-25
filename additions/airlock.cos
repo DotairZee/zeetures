@@ -38,9 +38,57 @@
 * until the submarine is out of the chamber (its right edge west of the
 * sea door, x 6391); after that creatures left in the chamber are let out
 * as usual.
+*
+* A submarine left switched off (Bunni, 2026-12-24): should its trip ever be
+* cut short (its script stopped part-way), it stays unpressable, and this
+* watcher would hold the airlock for it for good, with its riders shut in.
+* So a submarine that has been unpressable and still for 10 looks (200
+* ticks; no trip stands still for so long), or is off its route (x
+* 5900-7600, y 600-1700), is put right as at load (sub-callers.cos): still,
+* at the dock it is at or else the one it last left (the west one for the
+* airlock), its riders let out, and it and the doors pressable again. OV02
+* counts the looks.
 enum 2 1 148 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 148 setv attr 16 mvto 5000 1320 tick 20 slow
 scrp 2 1 148 9
+  setv var9 0
+  enum 3 1 2
+    setv var6 attr andv var6 4
+    doif var6 eq 0
+      doif velx eq 0 and vely eq 0 setv var9 1 endi
+      doif posl lt 5900 or posr gt 7600 setv var9 2 endi
+      doif post lt 600 or posb gt 1700 setv var9 2 endi
+    endi
+  next
+  targ ownr
+  doif var9 eq 1 addv ov02 1 else setv ov02 0 endi
+  doif ov02 ge 10 or var9 eq 2
+    setv ov02 0 setv ov01 0
+    enum 3 1 2
+      setv velx 0 setv vely 0
+      setv var3 -1
+      doif posl lt 6120 and post lt 850 setv var3 0 endi
+      doif posl gt 6400 and posl lt 6520 and post gt 1200 setv var3 1 endi
+      doif posl gt 7100 and post lt 860 setv var3 2 endi
+      doif var3 eq -1
+        doif ov00 eq 2
+          setv var1 7155 setv var2 815
+        else
+          setv var1 6065 setv var2 790 setv var3 0
+        endi
+        subv var1 posl subv var2 post mvby var1 var2
+      endi
+      doif var3 ne -1 setv ov00 var3 endi
+      part 4 pose 0 part 5 pose 0
+      dps2 0
+      setv attr 12 setv actv 0
+    next
+    enum 2 9 7 setv attr 4 next
+    enum 2 9 8 setv attr 4 next
+    targ ownr
+    stop
+  endi
+  targ ownr
   doif ov00 gt 0 subv ov00 1 stop endi
   setv var5 0 setv var8 0
   enum 2 9 7 setv var6 attr andv var6 4 doif var6 eq 0 setv var5 1 endi next

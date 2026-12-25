@@ -43,6 +43,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
 	unsigned int posedirection;
 	unsigned int pose[17];
+	unsigned int sideAngle[17] = {}; // each part's angle (0-3) when last posed: C1 and C2's front and back pictures have none (PoseTurn.h)
 	unsigned int facialexpression;
 	unsigned int pregnancy;
 	bool eyesclosed;
@@ -82,6 +83,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	std::shared_ptr<creaturesImage> images[17];
 	float partk[17] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}; // each part's growth scale (stage growth)
 	std::vector<std::string> drawnLooks; // (looksDrawn)
+	// for recolour: each part's picture, and the looks and the head's steps,
+	// as skeletonInit had them before colourByEvents
+	std::array<std::shared_ptr<class creaturesImage>, 17> beforeWeather;
+	std::vector<std::string> earlyLooks;
+	size_t headStepsBefore = 0;
+	unsigned breedFilesDrawn = 0;
+	void colourByEvents(int i, char x);
+	void mutePart(int i, float grey, float lift);
+	void tingePart(int i, int r, int g, int b, float amount);
+	void drewLook(const char* what);
 	bool oldWithoutArt = false; // old, and its breed has no old-age pictures (a lighter grey; skeletonInit)
 	std::shared_ptr<creaturesImage> headSource; // (headSourceSprite)
 	struct HeadStep {
@@ -91,6 +102,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	};
 	Pigment::Tint pigment; // its pigment genes' tint, as last drawn (tintDrawn)
 	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order
+	int greenEyesFrom = -1; // a hive queen's green eyes (HiveQueen.h): the first step that colours them, -1 for none
 	attFile att[17];
 	// starfreckle (Starfreckle.h): its strength (0, 0.5, 1), each part's glow
 	// picture and the eyes', the surge now (0-1), its achievement noted, and
@@ -181,11 +193,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void stopSwimming(const char* why, float floorY = -1, float standX = 0); // standing (on that floor at that x, or where it is)
 	struct WaterColumn {
 		float surface = 0, bed = 0;
+		float gap = 0; // how far the surface painted lies under the water room's top (PaintedWater.h): the banks and ledges are looked for from the top
 		bool open = false; // air above the surface (not a ceiling): only there does it float and paddle (under a ceiling it dives: diveTick)
 	};
 	static bool waterColumn(float x, float y, WaterColumn& c);
 	bool swimPassable(float fromX, float toX, float y, float surface) const;
-	float ledgeAt(float x, float surface, float reach) const; // a floor to climb out onto at x, or -1
+	float ledgeAt(float x, const WaterColumn& c, float reach) const; // a floor to climb out onto at x, or -1
 	SwimPhysics::Skill& swimSkill(); // its own (oldCreature's), or a skilled one's
 	void swimLearnTick(float moved, bool under); // learning while it swims, and others' from watching
 	void swimLearnExit(float x, float y); // its way out (and its watchers')
@@ -230,6 +243,30 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
   protected:
 	void flyingBetween(float t, float ox, float oy, std::vector<PartBetween>& out) const;
+	// C2 hopping (Hopping.h, Hops.cpp): the hop it is making instead of a
+	// walk's steps, and how far above where it is it is drawn
+	struct Hop {
+		bool on = false, inAir = false, east = true, leftLeads = true;
+		bool go = false; // (as of the last tick that asked) it means to walk, and may
+		int kind = 0, stage = 0, ticks = 0, wait = 0; // the pose on the ground or in the air it is in, for how long
+		int at = 0, airTicks = 1, idle = 0;
+		float length = 0, high = 0, credit = 0;
+		unsigned int posed[14] = {}, bumps = 0;
+		float liftFrom = 0, liftTo = 0, liftBend = 0; // over the tick after liftAt
+		unsigned int liftAt = 0;
+		bool styleKnown = false; // (hopStyle)
+		int style = 0;
+		float power = 1;
+		unsigned int styleAt = 0;
+	} hop;
+	int hopStyle();
+	void hopAhead(bool east, float want, float& clear, bool& drop) const;
+	void setHopPose(int which);
+	float hopHeight(int which) const;
+	bool hopStart();
+	bool hopTick();
+	void hopEnd(const char* why);
+	void hopStand();
 	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)
@@ -324,6 +361,16 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static bool bodyOrLeg(int part); // the body, a thigh, shin or foot (spank, push)
 
 	void skeletonInit();
+	// its colors alone again: damp, frosted, or lit (see SkeletalCreature.cpp)
+	void recolour();
+	// A creature brought back at an age it reached before (a saved
+	// world) grows up again from a baby, for its genes; its pictures were
+	// found, mended, and colored at every age on the way, and thrown away:
+	// most of a crowded world's loading (performance, 2026-12-24). Set
+	// before finishInit, they wait for bodyNow, at the age it stops at.
+	// Until then it has no pictures: nothing may draw, tick, or measure it.
+	bool bodyWaits = false;
+	void bodyNow();
 	// developer aid (the director's "freckle" cue): starfreckle's surge held
 	// at f (0-1), or left to its feelings again (-1)
 	void holdFreckleSurge(float f) { freckleHold = f; }
@@ -418,6 +465,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;
 	} water;
+	static bool underSurface(float x, float y); // in a water room, and not in the air painted at the top of one
 	bool swimming() const { return water.on; }
 	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to
 	// floor: it crouches, climbs to topY, hovers (not on body wings),
@@ -456,6 +504,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool slow = true; // along slowly, and so upright (FlightPhysics::slowly)
 	} air;
 	bool flying() const { return air.on; }
+	bool hopping() const { return hop.on; }
+	float hopLift() const; // px above where it is that it is drawn, in a hop
 	struct FlightWay {
 		std::vector<std::pair<float, float>> points;
 		float floorX = 0, floorY = 0, length = 0, up = 0, effort = 0;
@@ -511,7 +561,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// everything posing changes, to put a creature back exactly as it was
 	// after posing it for a picture (portraits)
 	struct PoseMemo {
-		unsigned int pose[17], posedirection, facialexpression;
+		unsigned int pose[17], sideAngle[17], posedirection, facialexpression;
 		bool eyesclosed, calculated, downfoot_left;
 		int blinkticks, oldfootx, oldfooty, lastgoodfootx, lastgoodfooty;
 		int width, height, adjustx, adjusty, partx[17], party[17];
@@ -561,6 +611,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// the middle of the top of the head picture, in world coordinates (for
 	// the halo); false when there is no head picture
 	bool headTop(float& hx, float& hy);
+	// how far below the picture's top the head itself begins, facing as it does now
+	int headSpare() const;
 	// where a breath bubble's picture (bubs, 32 x 48) goes, in the world
 	// (owner, 2026-11-11): 3 px outside the head's visible edge on the side
 	// it faces (right facing right or toward the viewer, left facing left
@@ -576,7 +628,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// through those colour steps, as the head is drawn (Creature's View:
 	// the eye is read from the first, its colours shown as the second)
 	std::shared_ptr<creaturesImage> headSourceSprite() { return headSource ? headSource : images[1]; }
-	Color headDrawnColour(Color c) const;
+	Color headDrawnColour(Color c, bool eyes = false) const; // (`eyes`: as its eyes are coloured, if those were laid on later)
+	bool greenEyed() const { return greenEyesFrom >= 0; }
 	// the tint of its pigment genes it was last drawn with (Pigment.h; the
 	// Health Kit's Body page)
 	const Pigment::Tint& tintDrawn() const { return pigment; }

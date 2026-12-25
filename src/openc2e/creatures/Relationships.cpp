@@ -33,6 +33,7 @@
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "creatures/Experiments.h"
+#include "Interbreeding.h"
 
 #include <algorithm>
 #include <cmath>
@@ -420,7 +421,7 @@ void tick() {
 				if (b.friend_ || b.mate)
 					friendNear = true;
 				// a liked partner of the other sex, both grown, not barred kin
-				if (b.affinity > 0.6f && them.body->genus == me.body->genus && them.c->isFemale() != me.c->isFemale() &&
+				if (b.affinity > 0.6f && Interbreeding::mayPair(them.body, me.body) && them.c->isFemale() != me.c->isFemale() &&
 					(int)me.c->getStage() >= 2 && (int)me.c->getStage() <= 5 && (int)them.c->getStage() >= 2 &&
 					(int)them.c->getStage() <= 5 && !kinBarred(me.ca, them.ca))
 					attracted = true;

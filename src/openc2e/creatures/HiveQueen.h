@@ -31,13 +31,24 @@
 // the same signs at full strength whatever her need, so from it they are
 // not felt (fromTheirObject).
 //
+// How the females look (owner, 2026-12-24: "forest green eyes, rather than the
+// red of the female worker ettins", and joints as the workers'). The pack's
+// female head is the game's male worker's picture under a female name, with
+// the female worker's body data: in one view (looking up) the two sets of
+// joints are 7 px apart, and the head came off the neck. Its notes say the
+// females are the game's own copied, so theirs is the female worker's head,
+// as Zeetures draws it (ettinhead.cpp), with its own joints; and the eyes go
+// on after the genes' tint, which would turn any green pink.
+//
 // Developer aids: OPENC2E_WATCH_QUEEN prints what happens;
 // OPENC2E_QUEEN_REPORT=N prints every member each N ticks; OPENC2E_NO_QUEEN
 // leaves them ordinary ettins, to compare with.
 
+#include <memory>
 #include <string>
 
 class Agent;
+class creaturesImage;
 class genomeFile;
 
 namespace HiveQueen {
@@ -59,6 +70,17 @@ bool fromTheirObject(Agent* creature, Agent* source, int chem);
 
 // for the player: a name and a line about it, or "" (the Health Kit)
 std::string describe(Agent* creature, std::string* name = nullptr);
+
+// whether the ettins in this slot are the breed's pack, by the contents of
+// its female head, whatever slot it is in and whenever it was imported
+bool isPack(int species, int slot);
+// the slot to take a part's picture and body data from: the workers' (a) for
+// the pack's female head, or the slot itself
+int pictureSlot(char part, int species, bool female, int slot);
+// a female worker's head with the queens' green eyes laid over it (as it is
+// if the eyes cannot be made, or the player's own picture is another size)
+std::shared_ptr<creaturesImage> greenEyed(const std::shared_ptr<creaturesImage>& head);
+constexpr unsigned char EYE_GREEN[3] = {34, 139, 34}; // (the ramp's middle: ettinhead.cpp)
 
 void tick(); // each world tick
 void reset(); // at each world load

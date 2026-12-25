@@ -23,7 +23,8 @@
 *   by a beehive, or slowly by themselves. OV00 helpings left.
 * - Carrots (2 6 403, C1 2 6 3): grow in their patches (poses 0-5), ripe
 *   at 5; pulled up (picked up) they are pose 6. Eaten, one is sown again.
-* - Lemons (2 6 404, C1 2 6 4): on the tree by the deck.
+* - Lemons (2 6 404, C1 2 6 4): on the tree by the deck, behind all else;
+*   picked, they come forward (below).
 * - The hot drink pot (2 7 405, C1 2 7 1) and cups (2 7 406, C1 2 7 2:
 *   five sips each; empty, they fill again by the tap, or slowly).
 * - Beehives (2 16 407, C1 2 8 1) sting what pushes them; the tap (2 8 408,
@@ -72,11 +73,11 @@ doif c1ly eq 3
   inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3456 setv ov06 3399 mvto 3456 3399 slow
   inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3438 setv ov06 3399 mvto 3438 3399 slow
   inst new: simp y043 7 0 500 0 setv cls2 2 6 403 setv attr 3 bhvr 0 112 tick 200 pose 5 setv ov05 3412 setv ov06 3399 mvto 3412 3399 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 slow
-  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 slow
+  inst new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 slow
   inst new: simp y033 4 4 750 0 setv cls2 2 7 405 setv attr 195 bhvr 0 112 pose 1 setv ov05 2838 setv ov06 3327 mvto 2838 3327 slow
   inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 5145 setv ov06 3305 mvto 5145 3305 slow
   inst new: simp y024 2 0 750 0 setv cls2 2 7 406 setv attr 195 bhvr 0 112 setv ov00 5 tick 300 pose 0 setv ov05 1757 setv ov06 3581 mvto 1757 3581 slow
@@ -119,11 +120,11 @@ scrp 2 21 230 9
   * a lemon on the tree, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 404 lt 5
     setv var9 0
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4094 doif ov06 eq 3380 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4059 doif ov06 eq 3366 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4122 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4160 doif ov06 eq 3365 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 targ ownr setv var9 1 endi endi
-    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4161 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4094 doif ov06 eq 3380 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4094 setv ov06 3380 mvto 4094 3380 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4059 doif ov06 eq 3366 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4059 setv ov06 3366 mvto 4059 3366 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4122 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4122 setv ov06 3331 mvto 4122 3331 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4160 doif ov06 eq 3365 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4160 setv ov06 3365 mvto 4160 3365 targ ownr setv var9 1 endi endi
+    doif var9 eq 0 setv var3 0 enum 2 6 404 doif ov05 eq 4161 doif ov06 eq 3331 setv var3 1 endi endi next doif var3 eq 0 new: simp y018 3 0 0 0 setv cls2 2 6 404 setv attr 195 bhvr 0 112 tick 10 pose 0 setv ov05 4161 setv ov06 3331 mvto 4161 3331 targ ownr setv var9 1 endi endi
   endi
   * a carrot sown in the patch, where none is (OV05, OV06: the place it was put; 0 once moved)
   doif totl 2 6 403 lt 8
@@ -146,8 +147,20 @@ endm
 scrp 2 6 402 4
   setv ov05 0 setv ov06 0
 endm
+* (a lemon hangs on plane 0, behind everything, as C1 put it, so one let go
+* by the jukebox, say, was hidden by it, and one by a plant was once the
+* world was next loaded. Picked, it comes forward, in front of both but
+* behind creatures and C1's foreground, as other food; and again as it is
+* let go: a quick drop can cut the pickup script short.
+* The layer's saves keep no planes, so one picked before the world was saved
+* does so at its timer, once, soon after the load. The fault was found by
+* LibreCreatures, h4rm0n1c and anon569: CITATIONS.md)
 scrp 2 6 404 4
-  setv ov05 0 setv ov06 0
+  setv ov05 0 setv ov06 0 plne 499
+endm
+scrp 2 6 404 9
+  doif ov05 eq 0 plne 499 endi
+  tick 0
 endm
 scrp 2 7 405 4
   setv ov05 0 setv ov06 0
@@ -167,7 +180,7 @@ scrp 2 6 403 5
   setv grav 1 snde drop
 endm
 scrp 2 6 404 5
-  setv grav 1 snde drop
+  plne 499 setv grav 1 snde drop
 endm
 scrp 2 7 405 5
   setv grav 1 snde drop
