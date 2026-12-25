@@ -860,8 +860,8 @@ void PutExample() {
 	if (("\n" + ReadText(note)).find("\n" + name + "\n") != std::string::npos)
 		return;
 	Project p;
-	const auto text = EmbeddedFile("emerald-test-norns.txt"), egg = EmbeddedFile("emerald-test-norns-egg.png");
-	if (text.empty() || egg.empty() || !Deserialize(std::string(text.begin(), text.end()), p) || !FindGameBreed(p.species, p.parts[0].from))
+	const auto text = EmbeddedFile("emerald-test-norns.txt"), egg = EmbeddedFile("emerald-test-norns-egg.png"), laugh = EmbeddedFile("emerald-test-norns-laugh.wav");
+	if (text.empty() || egg.empty() || laugh.empty() || !Deserialize(std::string(text.begin(), text.end()), p) || !FindGameBreed(p.species, p.parts[0].from))
 		return;
 	bool there = fs::exists(dir, ec);
 	for (auto& folder : ProjectNames()) { // (or under another folder's name)
@@ -872,6 +872,7 @@ void PutExample() {
 		fs::create_directories(dir / "pictures", ec);
 		fs::create_directories(dir / "files", ec);
 		std::ofstream(dir / "files" / "egg-1.png", std::ios::binary).write((const char*)egg.data(), (std::streamsize)egg.size());
+		std::ofstream(dir / "files" / "laugh-1.wav", std::ios::binary).write((const char*)laugh.data(), (std::streamsize)laugh.size());
 		std::ofstream out(dir / "project.txt", std::ios::binary);
 		out << Serialize(p);
 		out.close();

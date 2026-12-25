@@ -1788,6 +1788,8 @@ Make a breed of your own: how they look, what they are like, what they can do, a
 
 Under each of your breeds, **Duplicate** makes a copy to try things on, and **Delete** asks first, then moves the breed's project to your computer's Trash. Files you exported stay, and so do creatures of that breed already in your game.
 
+The **Emerald Test Norns** are there from the start: a finished breed with a bit of everything, to look round, change, or delete.
+
 ### Step by step
 
 - **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.

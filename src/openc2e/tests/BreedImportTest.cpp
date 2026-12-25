@@ -94,14 +94,14 @@ TEST(BreedImport, ManyPartsOrManyFilesAreNotStray) {
 
 TEST(BreedImport, ALaterVersionIsKnownByNameAndAuthor) {
 	using Openc2eImgui::SameZeeturesBreed;
-	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "Ann", " moss ettin ", "ANN", false));
-	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "", "Moss Ettin", "", false));
-	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "Bo", true)); // (another player's)
-	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Fern Ettin", "Ann", true));
+	EXPECT_TRUE(SameZeeturesBreed("Fern Ettin", "Ann", " fern ettin ", "ANN", false));
+	EXPECT_TRUE(SameZeeturesBreed("Fern Ettin", "", "Fern Ettin", "", false));
+	EXPECT_FALSE(SameZeeturesBreed("Fern Ettin", "Ann", "Fern Ettin", "Bo", true)); // (another player's)
+	EXPECT_FALSE(SameZeeturesBreed("Fern Ettin", "Ann", "Reed Ettin", "Ann", true));
 	EXPECT_FALSE(SameZeeturesBreed("", "Ann", "", "Ann", true));
 	// one of them names no author: only with a picture in common
-	EXPECT_TRUE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "", true));
-	EXPECT_FALSE(SameZeeturesBreed("Moss Ettin", "Ann", "Moss Ettin", "", false));
+	EXPECT_TRUE(SameZeeturesBreed("Fern Ettin", "Ann", "Fern Ettin", "", true));
+	EXPECT_FALSE(SameZeeturesBreed("Fern Ettin", "Ann", "Fern Ettin", "", false));
 }
 
 TEST(BreedImport, VersionsInOrder) {

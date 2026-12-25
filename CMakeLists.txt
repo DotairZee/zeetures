@@ -683,6 +683,7 @@ set(EMBEDDED_FILES
 	${SRC}/data/toolbar/achievements.png
 	${SRC}/data/breeds/emerald-test-norns.txt
 	${SRC}/data/breeds/emerald-test-norns-egg.png
+	${SRC}/data/breeds/emerald-test-norns-laugh.wav
 	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
 	${SRC}/data/help/tips.txt
