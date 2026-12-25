@@ -362,6 +362,7 @@ int TakeSheet(const Pic& given, std::string& msg) {
 		return 0;
 	}
 	OneChange change;
+	const bool female = s_previewFemale; // (the toggle's: the females' own, or everyone's)
 	s_proj.refSlot = guide;
 	std::error_code ec;
 	fs::create_directories(s_dir / "pictures", ec);
@@ -378,21 +379,20 @@ int TakeSheet(const Pic& given, std::string& msg) {
 			msg = fmt::format("Couldn't save the pictures: {}", e.what());
 			return 0;
 		}
-		Part& pt = s_proj.parts[i];
-		pt.from = NOT_TAKEN;
 		View v;
 		v.file = name, v.joints = parts[i].joints;
-		pt.ages[4][0] = v;
+		OwnView(i, female, 4, 0) = v;
+		SetFrom(i, female, NOT_TAKEN);
 	}
 	// (neither place of the tail drawn on, and none from before: they have none)
-	const bool noTail = !s_proj.parts[6].drawn() && !s_proj.parts[13].drawn();
+	const bool noTail = !PartOf(6, female).drawn() && !PartOf(13, female).drawn();
 	if (noTail)
-		s_proj.parts[6].from = s_proj.parts[13].from = LEFT_OUT;
+		SetFrom(6, female, LEFT_OUT), SetFrom(13, female, LEFT_OUT);
 	std::string left;
 	int missing = 0;
 	for (auto& name : MissingParts())
 		left += (left.empty() ? "" : ", ") + name, missing++;
-	msg = fmt::format("{} of {} parts found.{}{}", found, noTail ? 12 : 14, noTail ? " No tail was drawn, so they have none." : "", missing ? " Still to draw: " + left + "." : "");
+	msg = fmt::format("{} of {} parts found{}.{}{}", found, noTail ? 12 : 14, female ? ", for the females" : "", noTail ? " No tail was drawn, so they have none." : "", missing ? " Still to draw: " + left + "." : "");
 	return found;
 }
 

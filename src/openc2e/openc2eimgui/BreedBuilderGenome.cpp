@@ -325,23 +325,27 @@ std::array<int, 5> TintAmounts(const genomeFile& g, bool female) {
 	return {(int)std::lround(a.colour[0]), (int)std::lround(a.colour[1]), (int)std::lround(a.colour[2]), a.rotation, a.swap};
 }
 
+std::array<int, 5> TintWanted(const genomeFile& base, bool female) {
+	const TintGenes& own = s_proj.tint[female ? FEMALES : MALES];
+	std::array<int, 5> want = own.on ? own.v : TintAmounts(base, female);
+	// (one for both is measured on the females: the males move as far
+	// from what they had, as the game's own males and females differ)
+	if (!own.on && s_proj.tint[BOTH].on) {
+		const auto was = TintAmounts(base, true);
+		for (int i = 0; i < 5; i++)
+			want[i] += s_proj.tint[BOTH].v[i] - was[i];
+	}
+	for (int& w : want)
+		w = std::clamp(w, 0, 255);
+	return want;
+}
+
 namespace {
 
 void TintGenesIn(std::vector<RawGene>& genes, const genomeFile& base) {
 	if (!s_proj.tint[BOTH].on && !s_proj.tint[MALES].on && !s_proj.tint[FEMALES].on)
 		return;
-	std::array<std::array<int, 5>, 2> want; // male, female
-	for (int f = 0; f < 2; f++) {
-		const TintGenes& own = s_proj.tint[f ? FEMALES : MALES];
-		want[f] = own.on ? own.v : TintAmounts(base, f == 1);
-		// (one for both is measured on the females: the males move as far
-		// from what they had, as the game's own males and females differ)
-		if (!own.on && s_proj.tint[BOTH].on) {
-			const auto was = TintAmounts(base, true);
-			for (int i = 0; i < 5; i++)
-				want[f][i] = std::clamp(want[f][i] + s_proj.tint[BOTH].v[i] - was[i], 0, 255);
-		}
-	}
+	const std::array<std::array<int, 5>, 2> want = {TintWanted(base, false), TintWanted(base, true)}; // male, female
 	for (auto& g : genes)
 		if (IsPigment(g))
 			g.cut = true, g.why = "Colour tab";

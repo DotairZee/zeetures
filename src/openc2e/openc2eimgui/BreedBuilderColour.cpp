@@ -31,24 +31,7 @@ const std::vector<Area>& Areas() { // (parts by PARTS)
 	return a;
 }
 
-int s_paintWho = BOTH, s_tintWho = BOTH;
 bool s_eachPart = false;
-const char* const WHO[3] = {"Both", "Males", "Females"};
-
-void WhoRow(const char* id, int& who) {
-	ImGui::PushID(id);
-	for (int w = 0; w < 3; w++) {
-		if (Choice(WHO[w], who == w))
-			who = w;
-		ImGui::SameLine(0, 4);
-	}
-	ImGui::PopID();
-	ImGui::NewLine();
-}
-
-bool Drawn(int part) { // (or taken from one of the game's breeds)
-	return Mine(part);
-}
 
 } // namespace
 
@@ -59,9 +42,19 @@ const Paint* PaintFor(int part, bool female) {
 	return nullptr;
 }
 
+void SetPaint(int part, bool female, const Paint& p) {
+	s_proj.paint[female ? FEMALES : s_proj.paint[MALES].count(part) ? MALES : BOTH][part] = p;
+}
+void ClearPaint(int part, bool female) {
+	if (female)
+		s_proj.paint[FEMALES].erase(part);
+	else
+		s_proj.paint[BOTH].erase(part), s_proj.paint[MALES].erase(part);
+}
+
 void PaintPictures(int part, bool female, std::vector<Pic>& frames) {
 	const Paint* p = PaintFor(part, female);
-	if (!p || !Drawn(part))
+	if (!p || !Mine(part, female))
 		return;
 	// each pixel the colour at its own lightness, against the part's, so its
 	// shading and its blacks stay (ImageUtils::Monochrome, as the
@@ -145,14 +138,12 @@ void SetFounder(const char* key, float usual, float v, bool save) {
 
 void PaintRow(const char* name, const std::vector<int>& parts) {
 	ImGui::PushID(name);
-	auto& mine = s_proj.paint[s_paintWho];
-	auto own = mine.find(parts[0]);
-	const bool has = own != mine.end();
-	const Paint* shown = has ? &own->second : s_paintWho != BOTH ? PaintFor(parts[0], s_paintWho == FEMALES) : nullptr;
+	const bool female = s_previewFemale, own = female && s_proj.paint[FEMALES].count(parts[0]);
+	const Paint* shown = PaintFor(parts[0], female);
 	Paint now = shown ? *shown : Paint();
 	bool drawn = false;
 	for (int p : parts)
-		drawn |= Drawn(p);
+		drawn |= Mine(p, female);
 	ImGui::BeginDisabled(!drawn);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted(name);
@@ -160,7 +151,7 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	float c[3] = {now.rgb[0] / 255.f, now.rgb[1] / 255.f, now.rgb[2] / 255.f};
 	auto put = [&](bool save) {
 		for (int p : parts)
-			mine[p] = now;
+			SetPaint(p, female, now);
 		if (save)
 			Changed();
 		else
@@ -187,12 +178,12 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 		put(false);
 	if (ImGui::IsItemDeactivatedAfterEdit())
 		put(true);
-	if (has && s_paintWho != BOTH) {
+	if (own) {
 		ImGui::SameLine();
-		if (ImGui::SmallButton("as both")) {
+		if (ImGui::SmallButton("as males")) {
 			Change();
 			for (int p : parts)
-				mine.erase(p);
+				ClearPaint(p, true);
 			Changed();
 		}
 	}
@@ -222,7 +213,6 @@ const std::vector<Colourway>& Colourways() {
 void PaintPanel() {
 	Heading("1  Paint: in the pictures");
 	Hint("Every one of the breed has this. It colours their pictures and keeps the shading.");
-	WhoRow("paintwho", s_paintWho);
 	if (s_eachPart)
 		for (int i : LIST)
 			PaintRow(PARTS[i].name, {i});
@@ -241,10 +231,17 @@ void PaintPanel() {
 	if (ImGui::Button("Colourways v"))
 		ImGui::OpenPopup("colourways");
 	ImGui::SameLine();
-	ImGui::BeginDisabled(s_proj.paint[s_paintWho].empty());
+	bool any = false;
+	for (int i = 0; i < 14; i++)
+		any |= PaintFor(i, s_previewFemale) != nullptr;
+	ImGui::BeginDisabled(!any);
 	if (ImGui::Button("No paint")) {
 		Change();
-		s_proj.paint[s_paintWho].clear();
+		for (int i = 0; i < 14; i++)
+			if (s_previewFemale)
+				SetPaint(i, true, Paint());
+			else
+				ClearPaint(i, false);
 		Changed();
 	}
 	ImGui::EndDisabled();
@@ -260,7 +257,7 @@ void PaintPanel() {
 				Change();
 				for (size_t i = 0; i < Areas().size(); i++)
 					for (int part : Areas()[i].parts)
-						s_proj.paint[s_paintWho][part] = Paint{c.rgb[i], c.percent};
+						SetPaint(part, s_previewFemale, Paint{c.rgb[i], c.percent});
 				Changed();
 			}
 		}
@@ -273,16 +270,14 @@ void PaintPanel() {
 void TintPanel() {
 	Heading("2  Tint: in the pigment genes");
 	Hint("Inherited, and mixed with the other parent's. The blue mark is how they came.");
-	WhoRow("tintwho", s_tintWho);
 	auto base = BaseGenomeRead();
 	if (!base) {
 		Hint("No genome to tint (Genome tab).");
 		return;
 	}
-	const bool female = s_tintWho != MALES;
-	const auto marks = TintAmounts(*base, female);
-	TintGenes& t = s_proj.tint[s_tintWho];
-	std::array<int, 5> now = t.on ? t.v : s_tintWho != BOTH && s_proj.tint[BOTH].on && ProjectGenomeRead() ? TintAmounts(*ProjectGenomeRead(), female) : marks;
+	const bool female = s_previewFemale;
+	const auto marks = TintAmounts(*base, female), hers = TintAmounts(*base, true);
+	std::array<int, 5> now = TintWanted(*base, female);
 	static const char* names[5] = {"Red", "Green", "Blue", "Hue turn", "Red-blue swap"};
 	static const char* about[5] = {"More red, or less.", "More green, or less.", "More blue, or less.", "How far the colours turn into one another: red to green, green to blue, blue to red.", "How far red and blue change places."};
 	for (int i = 0; i < 5; i++) {
@@ -294,8 +289,16 @@ void TintPanel() {
 		float v = (float)now[i];
 		if (Dial(names[i], 150, v, 0, 255, (float)marks[i])) {
 			now[i] = (int)std::lround(v);
-			t.v = now;
-			t.on = t.v != marks || s_tintWho != BOTH;
+			if (female || s_proj.tint[MALES].on)
+				s_proj.tint[female ? FEMALES : MALES] = TintGenes{true, now};
+			else {
+				// (the males', and the females move as far from what they had)
+				TintGenes& t = s_proj.tint[BOTH];
+				if (!t.on)
+					t.v = hers;
+				t.v[i] = hers[i] + now[i] - marks[i];
+				t.on = t.v != hers;
+			}
 			ChangedText(!ImGui::IsMouseDown(ImGuiMouseButton_Left));
 		}
 		ImGui::SameLine();
@@ -307,17 +310,20 @@ void TintPanel() {
 			const std::string w = Pigment::words(Pigment::tintOf(*g, f));
 			ImGui::TextDisabled("%s look: %s", f ? "Females" : "Males", w.empty() ? "as drawn" : w.c_str());
 		}
-	if (t.on) {
-		if (ImGui::SmallButton(s_tintWho == BOTH ? "As they came" : "As both")) {
+	if (female ? s_proj.tint[FEMALES].on : s_proj.tint[BOTH].on || s_proj.tint[MALES].on) {
+		if (ImGui::SmallButton(female ? "As the males" : "As they came")) {
 			Change();
-			t = TintGenes();
+			if (female)
+				s_proj.tint[FEMALES] = TintGenes();
+			else
+				s_proj.tint[BOTH] = s_proj.tint[MALES] = TintGenes();
 			ChangedText();
 		}
 	}
 	if (!s_proj.tint[BOTH].on && !s_proj.tint[MALES].on && !s_proj.tint[FEMALES].on) {
 		const auto m = TintAmounts(*base, false), f = TintAmounts(*base, true);
 		if (m[0] != f[0] || m[1] != f[1] || m[2] != f[2])
-			Hint("Their genome came with a tint of its own for each sex: choose Males or Females to see it.");
+			Hint("Their genome came with a tint of its own for each sex: the toggle at the top shows one or the other.");
 	}
 }
 

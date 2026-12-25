@@ -52,6 +52,97 @@ TEST(BreedBuilder, ProjectsKeepWhereTheirPartsAreFrom) {
 	EXPECT_EQ(back.step, 0);
 }
 
+namespace {
+View Drawing(const char* file) {
+	return View{file, {{1, 2}, {3, 4}}, false};
+}
+struct Fresh { // the open project, for a test
+	Aside other;
+	Fresh()
+		: other(Project{}, {}) {}
+};
+} // namespace
+
+TEST(BreedBuilder, FemalesFollowTheMalesButForTheirOwn) {
+	Project p;
+	p.parts[1].from = 3;
+	p.parts[2].ages[0][0] = Drawing("baby.png"), p.parts[2].ages[4][0] = Drawing("his.png"), p.parts[2].ages[4][8] = Drawing("front.png");
+	EXPECT_EQ(Serialize(p).find("female"), std::string::npos); // (nothing said of them while they are alike)
+	p.hers[1].taken = true, p.hers[1].from = 7;
+	p.hers[2].ages[4][0] = Drawing("hers with spaces.png");
+	p.hers[2].sized = true, p.hers[2].autoSize = false, p.hers[2].percent = 12.5f;
+	Project back;
+	ASSERT_TRUE(Deserialize(Serialize(p), back));
+	EXPECT_EQ(Serialize(back), Serialize(p));
+	EXPECT_EQ(PartOf(back, 1, false).from, 3);
+	EXPECT_EQ(PartOf(back, 1, true).from, 7);
+	const Part his = PartOf(back, 2, false), hers = PartOf(back, 2, true);
+	EXPECT_EQ(his.ages.at(4).at(0).file, "his.png");
+	EXPECT_EQ(hers.ages.at(4).at(0).file, "hers with spaces.png");
+	EXPECT_EQ(hers.ages.at(4).at(0).joints[1].y, 4);
+	EXPECT_EQ(hers.ages.at(4).at(8).file, "front.png"); // (not drawn for her: his)
+	EXPECT_EQ(hers.ages.at(0).at(0).file, "baby.png");
+	EXPECT_TRUE(his.autoSize);
+	EXPECT_FLOAT_EQ(hers.percent, 12.5f);
+	// what only the females have, both wear
+	Project only;
+	only.hers[2].ages[4][0] = Drawing("hers.png");
+	EXPECT_EQ(PartOf(only, 2, false).ages.at(4).at(0).file, "hers.png");
+}
+
+TEST(BreedBuilder, AChangeIsForTheSexToggled) {
+	Fresh fresh;
+	OwnView(2, false, 4, 0) = Drawing("both.png");
+	EXPECT_EQ(PartOf(2, true).ages.at(4).at(0).file, "both.png");
+	EXPECT_FALSE(SexesDiffer());
+	// a joint of hers moved: his stays
+	OwnView(2, true, 4, 0).joints[0].x = 9;
+	EXPECT_EQ(PartOf(2, true).ages.at(4).at(0).file, "both.png");
+	EXPECT_EQ(PartOf(2, true).ages.at(4).at(0).joints[0].x, 9);
+	EXPECT_EQ(PartOf(2, false).ages.at(4).at(0).joints[0].x, 1);
+	EXPECT_TRUE(SexesDiffer());
+	DropView(2, true, 4, 0);
+	EXPECT_EQ(PartOf(2, true).ages.at(4).at(0).joints[0].x, 1);
+	EXPECT_FALSE(SexesDiffer());
+	// drawn for the females alone, then one of them for the males: the rest stays on both
+	OwnView(3, true, 4, 0) = Drawing("side.png"), OwnView(3, true, 4, 8) = Drawing("front.png");
+	OwnView(3, false, 4, 0) = Drawing("his side.png");
+	EXPECT_EQ(PartOf(3, false).ages.at(4).at(8).file, "front.png");
+	EXPECT_EQ(PartOf(3, false).ages.at(4).at(0).file, "his side.png");
+	EXPECT_EQ(PartOf(3, true).ages.at(4).at(0).file, "side.png");
+	// a head for all, one of hers, another for all
+	SetFrom(1, false, 3), SetFrom(1, true, 7), SetFrom(1, false, 4);
+	EXPECT_EQ(PartOf(1, true).from, 7);
+	SetFrom(1, true, 4), SetFrom(1, false, 5);
+	EXPECT_EQ(PartOf(1, true).from, 5); // (she chose his again: she follows)
+	// her drawings show whatever he is given
+	SetFrom(2, false, 3), OwnView(2, true, 4, 0) = Drawing("hers.png"), SetFrom(2, true, NOT_TAKEN);
+	EXPECT_EQ(PartOf(2, true).from, NOT_TAKEN);
+	EXPECT_EQ(PartOf(2, false).from, 3);
+	SetSize(3, true, false, 50);
+	EXPECT_TRUE(PartOf(3, false).autoSize);
+	SetSize(3, false, false, 50), SetSize(3, true, false, 50);
+	EXPECT_FALSE(s_proj.hers[3].sized);
+}
+
+TEST(BreedBuilder, FemalesHaveTheMalesColoursOrTheirOwn) {
+	using Openc2eImgui::Builder::Paint;
+	Fresh fresh;
+	SetPaint(0, false, Paint{{58, 90, 190}, 80});
+	ASSERT_TRUE(PaintFor(0, true));
+	EXPECT_EQ(PaintFor(0, true)->percent, 80);
+	SetPaint(0, true, Paint()); // (blue males, and females as drawn)
+	EXPECT_FALSE(PaintFor(0, true));
+	EXPECT_TRUE(PaintFor(0, false));
+	ClearPaint(0, true);
+	EXPECT_TRUE(PaintFor(0, true));
+	// (a project from before the toggle, with colours for males alone)
+	s_proj.paint[MALES][1] = Paint{{1, 2, 3}, 30};
+	SetPaint(1, false, Paint{{4, 5, 6}, 55});
+	EXPECT_EQ(PaintFor(1, false)->percent, 55);
+	EXPECT_FALSE(PaintFor(1, true));
+}
+
 TEST(BreedBuilder, NamesFitForFolders) {
 	EXPECT_EQ(FolderName("  Sapphire Norns. "), "Sapphire Norns");
 	EXPECT_EQ(FolderName("../a/b:c?"), "abc");

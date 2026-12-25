@@ -242,7 +242,7 @@ void CheckOne(int age, bool female) {
 	for (auto& card : cards)
 		for (auto& pose : card.poses)
 			Gaps(Posed(m, pose), fields, [&](const Placed& p, const Placed& above, float gap) {
-				if (gap < LOOSE || (!UsesDrawing(p.part) && !UsesDrawing(above.part)))
+				if (gap < LOOSE || (!UsesDrawing(p.part, female) && !UsesDrawing(above.part, female)))
 					return;
 				int& here = s_check.poses[{card.name, p.part}];
 				here = std::max(here, (int)std::lround(gap));
@@ -252,7 +252,7 @@ void CheckOne(int age, bool female) {
 				g.part = p.part, g.px = (int)std::lround(gap), g.pose = card.name, g.age = age, g.female = female;
 				// whose joint lies outside its own drawing, and by more
 				const float own = FieldOf(fields, p).at(p.jx - p.x, p.jy - p.y), up = FieldOf(fields, above).at(p.jx - above.x, p.jy - above.y);
-				const bool mine = (own >= up || !UsesDrawing(above.part)) && UsesDrawing(p.part);
+				const bool mine = (own >= up || !UsesDrawing(above.part, female)) && UsesDrawing(p.part, female);
 				g.fixPart = mine ? p.part : above.part;
 				g.fixJoint = mine ? 0 : above.part == 0 ? PARTS[p.part].order : 1;
 			});
@@ -360,43 +360,49 @@ float JointCheck(std::vector<Gap>& gaps) {
 // wide, and a pixel more, as the game sees it).
 void NudgeJoint(const Gap& g) {
 	Change();
-	Part& pt = s_proj.parts[g.fixPart];
 	bool moved = false;
-	for (auto& [age, views] : pt.ages)
-		for (auto& [key, v] : views) {
-			if (g.fixJoint >= (int)v.joints.size() || !v.joints[g.fixJoint].set())
-				continue;
-			const Pic& p = ViewPic(v);
-			Pt& j = v.joints[g.fixJoint];
-			double cx = 0, cy = 0, n = 0;
-			float nx = 0, ny = 0, best = 1e9f;
-			for (int y = 0; y < p.h; y++)
-				for (int x = 0; x < p.w; x++)
-					if (p.at(x, y)[3] >= 128) {
-						cx += x, cy += y, n++;
-						const float d = std::hypot(x - j.x, y - j.y);
-						if (d < best)
-							best = d, nx = (float)x, ny = (float)y;
-					}
-			if (n < 1)
-				continue;
-			cx /= n, cy /= n;
-			const float k = std::max(0.01f, SizeScale(g.fixPart, age, false));
-			// (inside already: toward the middle, by the gap)
-			const bool outside = best > 0.75f;
-			const float fromX = outside ? nx : j.x, fromY = outside ? ny : j.y;
-			if (outside && best * k > 4) {
-				// (well away from its drawing: where the Builder would have put it)
-				const std::vector<Pt> guess = GuessJoints(g.fixPart, p, key);
-				if (g.fixJoint < (int)guess.size() && guess[g.fixJoint].set()) {
-					j = guess[g.fixJoint], moved = true;
-					continue;
+	std::vector<std::tuple<int, int, View*, bool>> all; // (the females' own too)
+	for (auto& [age, views] : s_proj.parts[g.fixPart].ages)
+		for (auto& [key, v] : views)
+			all.push_back({age, key, &v, false});
+	for (auto& [age, views] : s_proj.hers[g.fixPart].ages)
+		for (auto& [key, v] : views)
+			all.push_back({age, key, &v, true});
+	for (auto& [age, key, view, female] : all) {
+		View& v = *view;
+		if (g.fixJoint >= (int)v.joints.size() || !v.joints[g.fixJoint].set())
+			continue;
+		const Pic& p = ViewPic(v);
+		Pt& j = v.joints[g.fixJoint];
+		double cx = 0, cy = 0, n = 0;
+		float nx = 0, ny = 0, best = 1e9f;
+		for (int y = 0; y < p.h; y++)
+			for (int x = 0; x < p.w; x++)
+				if (p.at(x, y)[3] >= 128) {
+					cx += x, cy += y, n++;
+					const float d = std::hypot(x - j.x, y - j.y);
+					if (d < best)
+						best = d, nx = (float)x, ny = (float)y;
 				}
+		if (n < 1)
+			continue;
+		cx /= n, cy /= n;
+		const float k = std::max(0.01f, SizeScale(g.fixPart, age, female));
+		// (inside already: toward the middle, by the gap)
+		const bool outside = best > 0.75f;
+		const float fromX = outside ? nx : j.x, fromY = outside ? ny : j.y;
+		if (outside && best * k > 4) {
+			// (well away from its drawing: where the Builder would have put it)
+			const std::vector<Pt> guess = GuessJoints(g.fixPart, p, key);
+			if (g.fixJoint < (int)guess.size() && guess[g.fixJoint].set()) {
+				j = guess[g.fixJoint], moved = true;
+				continue;
 			}
-			const float far = std::hypot((float)cx - fromX, (float)cy - fromY), in = std::min(far * 0.5f, (outside ? 1.5f : g.px + 1.0f) / k);
-			if (far > 0.01f)
-				j = {fromX + ((float)cx - fromX) / far * in, fromY + ((float)cy - fromY) / far * in}, moved = true;
 		}
+		const float far = std::hypot((float)cx - fromX, (float)cy - fromY), in = std::min(far * 0.5f, (outside ? 1.5f : g.px + 1.0f) / k);
+		if (far > 0.01f)
+			j = {fromX + ((float)cx - fromX) / far * in, fromY + ((float)cy - fromY) / far * in}, moved = true;
+	}
 	Changed();
 	s_message = moved ? fmt::format("Moved the {}'s joint \"{}\" in. Undo puts it back.", PARTS[g.fixPart].name, PARTS[g.fixPart].joints[g.fixJoint]) : "There was nothing to move.";
 }
@@ -410,12 +416,6 @@ void WholeCreature() {
 		if (Choice(fmt::format("{}##wage", AGES[age]).c_str(), age == s_age))
 			s_age = age;
 	}
-	ImGui::SameLine(0, 24);
-	if (Choice("Female", s_previewFemale))
-		s_previewFemale = true;
-	ImGui::SameLine(0, 2);
-	if (Choice("Male", !s_previewFemale))
-		s_previewFemale = false;
 	ImGui::SameLine(0, 24);
 	ImGui::Checkbox("Joints", &joints);
 	ImGui::SameLine();
@@ -447,7 +447,7 @@ void WholeCreature() {
 		Hint("Walking, swimming, and flying, at 7 ages, both sexes.");
 	int drawn = 0;
 	for (int i = 0; i < 14; i++)
-		drawn += UsesDrawing(i);
+		drawn += UsesDrawing(i, s_previewFemale);
 	bool changed = false;
 	for (auto& g : gaps) {
 		ImGui::PushID(g.part);
@@ -463,8 +463,8 @@ void WholeCreature() {
 			s_age = g.age, s_previewFemale = g.female, joints = true;
 		ImGui::SameLine();
 		if (ImGui::Button("Go to the drawing")) {
-			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false;
-			if (const int from = SourceAge(s_proj.parts[s_part], s_age); from >= 0)
+			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false, s_previewFemale = g.female;
+			if (const int from = SourceAge(PartOf(s_part, g.female), s_age); from >= 0)
 				s_age = from;
 		}
 		ImGui::PopID();
@@ -472,7 +472,7 @@ void WholeCreature() {
 			break;
 	}
 	for (int i : {12, 11}) {
-		const Part& pt = s_proj.parts[i];
+		const Part pt = PartOf(i, s_previewFemale);
 		const int from = SourceAge(pt, s_age);
 		if (!pt.drawEach || from < 0 || pt.ages.at(from).count(0))
 			continue;
@@ -484,7 +484,7 @@ void WholeCreature() {
 		ImGui::PopID();
 	}
 	if (done >= 1 && gaps.empty())
-		ImGui::TextColored(ImColor(GREEN), drawn || std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from != NOT_TAKEN; }) ? "No gaps in any pose." : "Nothing drawn yet: this is the reference breed.");
+		ImGui::TextColored(ImColor(GREEN), drawn || std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from != NOT_TAKEN; }) || std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) ? "No gaps in any pose." : "Nothing drawn yet: this is the reference breed.");
 	else if (done >= 1)
 		ImGui::TextDisabled("The other %d parts: no gaps.", 14 - (int)gaps.size());
 	ImGui::Spacing();

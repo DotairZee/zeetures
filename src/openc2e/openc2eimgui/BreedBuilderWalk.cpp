@@ -40,9 +40,10 @@ float Wrapped(float a) {
 struct Set {
 	const std::vector<Pic>* pics[14] = {};
 	const std::vector<std::vector<Pt>>* joints[14] = {};
-	bool ok = false;
+	bool ok = false, female = false;
 
-	Set(int age, bool female) {
+	Set(int age, bool female)
+		: female(female) {
 		for (int i = 0; i < 14; i++)
 			if (!ShownPart(i, age, female, pics[i], joints[i]) || joints[i]->size() < 10 || pics[i]->size() < 10)
 				pics[i] = nullptr;
@@ -151,7 +152,7 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 			made[i] = RotatePic(*q.pic, turn, own, j);
 			q.pic = &made[i], own = j[0];
 		}
-		if (grey && !Mine(i))
+		if (grey && !Mine(i, set.female))
 			made[i] = Grey(*q.pic), q.pic = &made[i];
 		q.x = ox + (int)std::lround(at[i].x - own.x), q.y = oy + (int)std::lround(at[i].y - own.y);
 		parts.push_back(q);

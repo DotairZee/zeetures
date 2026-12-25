@@ -497,7 +497,7 @@ void AgesPanel() {
 			ImGuiUtils::SetTooltip("Pace: slower to the left, faster to the right.");
 		ImGui::SameLine(0, 4);
 		if (ImGui::SmallButton("Play"))
-			SayAloud(s_text, a, true);
+			SayAloud(s_text, a, s_previewFemale);
 		ImGui::PopID();
 	}
 	ImGui::AlignTextToFramePadding();
@@ -544,7 +544,6 @@ void AgesPanel() {
 
 void HearPanel() {
 	static int age = 4;
-	static bool female = true;
 	Heading("Hear them");
 	static char text[120] = "";
 	if (!text[0])
@@ -556,14 +555,8 @@ void HearPanel() {
 	ImGui::SetNextItemWidth(110);
 	ImGui::Combo("##age", &age, AGES, 7);
 	ImGui::SameLine();
-	if (ImGui::RadioButton("Female", female))
-		female = true;
-	ImGui::SameLine();
-	if (ImGui::RadioButton("Male", !female))
-		female = false;
-	ImGui::SameLine();
 	if (ImGui::Button("Say it") || enter)
-		SayAloud(s_text, age, female);
+		SayAloud(s_text, age, s_previewFemale);
 	// what they say, a bar for each syllable
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	const float w = ImGui::GetContentRegionAvail().x, h = 48;
@@ -606,10 +599,10 @@ void WordsPanel() {
 	const int count = (int)std::size(words);
 	static std::vector<std::string> said;
 	static std::string saidFor;
-	if (const std::string want = fmt::format("{}|{}", s_textGen, s_dir.string()); want != saidFor) {
+	if (const std::string want = fmt::format("{}|{}|{}", s_textGen, (int)s_previewFemale, s_dir.string()); want != saidFor) {
 		saidFor = want;
 		said.assign(count, "");
-		if (auto voice = BreedTraits::voiceFor(s_proj.traits.voice, Genus(), true); voice && *voice)
+		if (auto voice = BreedTraits::voiceFor(s_proj.traits.voice, Genus(), s_previewFemale); voice && *voice)
 			for (int i = 0; i < count; i++)
 				said[i] = InTheirTongue(*voice, words[i]);
 	}
@@ -627,7 +620,7 @@ void WordsPanel() {
 		const ImVec2 a = p + ImVec2(c * wide, r * each), b = a + ImVec2(wide - 8, each - 1);
 		ImGui::SetCursorScreenPos(a);
 		if (ImGui::InvisibleButton(words[i], b - a))
-			SayAloud(words[i], 4, true);
+			SayAloud(words[i], 4, s_previewFemale);
 		dl->AddRectFilled(a, b, ImGui::IsItemHovered() ? IM_COL32(58, 74, 110, 255) : r % 2 ? IM_COL32(30, 32, 40, 200) : IM_COL32(38, 40, 50, 200));
 		const float y = a.y + (each - 1 - ImGui::GetFontSize()) / 2;
 		dl->PushClipRect(a, b, true);

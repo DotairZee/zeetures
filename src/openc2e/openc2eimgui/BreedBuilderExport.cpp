@@ -121,7 +121,7 @@ std::string Readme() {
 		s += "\n";
 	}
 	s += "Installing\n" + Wrapped("They need Zeetures. In the game: the Hatchery, Breeds, Import, then this zip. Their eggs then appear in the Hatchery. They do not work in the original Creatures 2.", 72, "  ") + "\n";
-	if (std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from >= 0; }))
+	if (std::any_of(std::begin(LIST), std::end(LIST), [](int i) { return PartOf(i, false).from >= 0 || PartOf(i, true).from >= 0; }))
 		s += "Their pictures\n" + Wrapped("Some of their parts are those of the game's own breeds. None of the game's pictures are in this zip: Zeetures takes them from your own copy of Creatures 2.", 72, "  ") + "\n";
 	if (!t.credits.empty())
 		s += "Credits\n" + Wrapped(t.credits, 72, "  ") + "\n";
@@ -144,14 +144,19 @@ std::string Readme() {
 const char* const MIX_FILE = "mix.zeetures";
 
 namespace {
-bool Taken(int part) {
-	return s_proj.parts[part].from != NOT_TAKEN;
+bool Taken(int part, bool female) {
+	return PartOf(part, female).from != NOT_TAKEN;
 }
 int TakenParts() {
 	int n = 0;
 	for (int i = 0; i < 14; i++)
-		n += Taken(i);
+		n += Taken(i, false) || Taken(i, true);
 	return n;
+}
+// ... in the zip's own list, which has nothing in it for what is drawn
+bool Listed(int part, bool female) {
+	const Hers& h = s_proj.hers[part];
+	return (female && h.taken ? h.from : s_proj.parts[part].from) != NOT_TAKEN;
 }
 } // namespace
 
@@ -162,8 +167,10 @@ std::string MixText(int slot) {
 	mix.paint = s_proj.paint, mix.paintEyes = s_proj.paintEyes;
 	if (auto size = s_proj.dials.find("size"); size != s_proj.dials.end())
 		mix.dials.insert(*size);
-	for (int i = 0; i < 14; i++)
-		mix.parts[i].from = s_proj.parts[i].from, mix.parts[i].drawEach = IsFoot(i);
+	for (int i = 0; i < 14; i++) {
+		mix.parts[i].from = PartOf(i, false).from, mix.parts[i].drawEach = IsFoot(i);
+		mix.hers[i].from = PartOf(i, true).from, mix.hers[i].taken = mix.hers[i].from != mix.parts[i].from;
+	}
 	return Serialize(mix);
 }
 
@@ -176,11 +183,15 @@ std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, s
 	}
 	const auto& breeds = GameBreeds(mix.species);
 	std::set<int> lacking;
-	for (auto& p : mix.parts) {
-		p.ages.clear(); // (it has no drawings, whatever it says)
-		if (p.from >= 0 && !FindGameBreed(mix.species, p.from)) {
-			lacking.insert(p.from);
-			p.from = breeds.empty() ? NOT_TAKEN : FindGameBreed(mix.species, DefaultReference(mix.species)) ? DefaultReference(mix.species) : breeds[0].slot;
+	std::vector<int*> froms;
+	for (auto& p : mix.parts)
+		p.ages.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
+	for (auto& h : mix.hers)
+		h.ages.clear(), froms.push_back(&h.from);
+	for (int* from : froms) {
+		if (*from >= 0 && !FindGameBreed(mix.species, *from)) {
+			lacking.insert(*from);
+			*from = breeds.empty() ? NOT_TAKEN : FindGameBreed(mix.species, DefaultReference(mix.species)) ? DefaultReference(mix.species) : breeds[0].slot;
 		}
 	}
 	if (!lacking.empty())
@@ -194,7 +205,7 @@ std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, s
 	std::vector<std::string> stems;
 	{
 		Aside only(std::move(mix), {});
-		if (!WritePictures(work, work, slot, stems, Taken))
+		if (!WritePictures(work, work, slot, stems, Listed))
 			note = "The parts from your own game couldn't be made ready.";
 	}
 	for (auto& s : stems)
@@ -215,7 +226,7 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 	std::error_code ec;
 	fs::remove_all(work, ec);
 	std::vector<std::string> stems;
-	const bool wrote = WritePictures(work, work, slot, stems, [](int i) { return !Taken(i); });
+	const bool wrote = WritePictures(work, work, slot, stems, [](int i, bool female) { return !Taken(i, female); });
 	for (const char* ext : {".s16", ".att"})
 		for (auto& s : stems)
 			files.push_back({(std::strcmp(ext, ".s16") == 0 ? "Images/" : "Body Data/") + s + ext, ReadBytes(work / (s + ext))});
@@ -398,10 +409,16 @@ std::vector<Item> MakeList() {
 	};
 	const BreedTraits::Traits& t = s_proj.traits;
 	const auto missing = MissingParts();
+	std::vector<std::pair<int, bool>> theirs; // (the females' apart only where whose part it is differs: else they have all the males do)
 	for (int i : LIST) {
-		const Part& pt = s_proj.parts[i];
-		const std::string name = PARTS[i].name;
-		const bool ok = std::find(missing.begin(), missing.end(), name) == missing.end();
+		theirs.push_back({i, false});
+		if (Taken(i, false) != Taken(i, true) || (Taken(i, false) && PartOf(i, false).from != PartOf(i, true).from))
+			theirs.push_back({i, true});
+	}
+	for (auto [i, female] : theirs) {
+		const Part pt = PartOf(i, female);
+		const std::string name = std::string(PARTS[i].name) + (female ? " (females)" : "");
+		const bool ok = std::none_of(missing.begin(), missing.end(), [&](auto& m) { return m.rfind(PARTS[i].name, 0) == 0 && (m.size() == std::strlen(PARTS[i].name) || m[std::strlen(PARTS[i].name)] == ' ') && (!female || m.find("(males)") == std::string::npos); });
 		if (pt.from != NOT_TAKEN) {
 			add("Pictures", NEEDED, true, "", name + (pt.from == LEFT_OUT ? ": they have no tail" : ": the game's own, " + TakenName(s_proj.species, pt.from)), "Sprites").part = i;
 			continue;
@@ -419,7 +436,7 @@ std::vector<Item> MakeList() {
 		}
 		add("Pictures", SHOULD, toward && away, name + ": " + (toward ? "facing away" : away ? "facing you" : "facing you, and away,") + " not drawn (the side view stands in)", name + ": facing you and away", "Sprites").part = i;
 		add("Pictures", COULD, ages > 1, name + ": one age drawn, the rest scaled from it", fmt::format("{}: {} ages drawn", name, ages), "Sprites").part = i;
-		if (i == 1) {
+		if (i == 1 && !female) {
 			std::array<bool, 6> face{};
 			bool shut = false;
 			for (auto& [age, views] : pt.ages)

@@ -1760,13 +1760,23 @@ Make a breed of your own: how they look, what they are like, what they can do, a
 
 - **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
 - **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
-- **3. Colour:** a tint for all of them, or one for each sex.
+- **3. Colour:** colours for all of them, or for the females alone.
 - **4. Nature:** what they are like, how big they are, and how long they live.
 - **5. Abilities:** flight, breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
 - **6. Egg and voice:** the egg they hatch from, and how they sound.
 - **7. Finish:** try them, keep them, or share them.
 
 Go back to any step at the top. **Surprise Me** picks for you, and can be pressed again.
+
+### Males and females
+
+**Male** and **Female**, at the top of every step and every Advanced tab, choose which of them you are working on, see, hear, and test.
+
+- **Male:** what you make here, both of them wear.
+- **Female:** what you change here is the females' alone: whose head or body they have, a drawing, its joints or size, a colour. In everything else they go on following the males, so only what differs needs doing twice.
+- **Same as Males:** takes away what the females have of their own on that page.
+
+For drawings, bring in one sheet with Male on, then another with Female on that has only the parts that differ. Their nature, abilities, and egg are always the same for both.
 
 ### Drawing your own
 

@@ -99,13 +99,31 @@ struct Part {
 		return it != ages.end() && !it->second.empty();
 	}
 };
+// what the females have of their own in a part. All else of theirs is the
+// males', so there is only ever a male or a female to work on (owner,
+// 2026-12-24: "all you'll need is a toggle that goes from male to female for
+// all sections")
+struct Hers {
+	bool taken = false; // whose part it is: `from`, whatever the males have
+	int from = NOT_TAKEN;
+	bool sized = false; // its size
+	bool autoSize = true;
+	float percent = 100;
+	std::map<int, std::map<int, View>> ages; // her drawings: each in place of the males' of that age and view
+	bool drawn() const {
+		return std::any_of(ages.begin(), ages.end(), [](auto& a) { return !a.second.empty(); });
+	}
+	bool any() const { return taken || sized || drawn(); }
+};
 // a colour painted into the pictures (Colour tab), for a part
 struct Paint {
 	std::array<uint8_t, 3> rgb{128, 128, 128};
 	int percent = 0; // 0 none
 	bool operator==(const Paint&) const = default;
 };
-enum Who { BOTH, MALES, FEMALES }; // (which sex a colour is for)
+// which sex a colour is for. The toggle sets BOTH (the males', which the
+// females follow) or FEMALES; a project from before it can have MALES too
+enum Who { BOTH, MALES, FEMALES };
 // the tint in the pigment genes (Colour tab): red, green, blue, turn, swap
 struct TintGenes {
 	bool on = false; // else as the genome has them (a sex: as both)
@@ -121,7 +139,8 @@ struct Project {
 	int refSlot = -1;
 	Way way = MIXED; // (step by step: how their pictures are made)
 	int step = 0; // ... and the furthest step reached, 1-7 (0: never opened there)
-	Part parts[14];
+	Part parts[14]; // the males', and the females' but for hers
+	Hers hers[14];
 	std::array<std::map<int, Paint>, 3> paint; // [Who][part]: a sex's own, else BOTH's
 	bool paintEyes = false; // (else a painted head keeps its eyes)
 	// the genome: one to start from ("" the species' ordinary one, else a
@@ -208,6 +227,20 @@ struct OneChange { // several made while this lives count as one, saved at the e
 void Changed(); // after it (saved; pictures made again)
 void ChangedText(bool save = true); // after one that leaves the pictures alone (save: not while a slider still moves)
 extern int s_textGen; // raised on every change of either kind
+// a part as a sex has it: the females' own over the males', and what only the
+// females have for both
+Part PartOf(const Project& p, int pi, bool female);
+Part PartOf(int pi, bool female); // (the open project's)
+// changes to one sex's (Change() first, Changed() after)
+void SetFrom(int pi, bool female, int from);
+void SetFromBoth(int pi, int from);
+void SetSize(int pi, bool female, bool autoSize, float percent);
+View& OwnView(int pi, bool female, int age, int key); // to change: the females' is made theirs first
+void DropView(int pi, bool female, int age, int key);
+bool SexesDiffer(); // in their looks
+// Male or Female, at the head of every section
+enum Section { LOOKS, COLOURS, VOICES, ALIKE }; // (what the females can have of their own there)
+void SexToggle(Section what);
 const Pic& ViewPic(const View& v);
 bool ViewReady(int pi, const View* v);
 float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr);
@@ -250,8 +283,8 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
-bool Mine(int part);
-bool UsesDrawing(int part); // drawn, and not taken from a breed instead
+bool Mine(int part, bool female);
+bool UsesDrawing(int part, bool female); // drawn, and not taken from a breed instead
 float SizeDial(); // the Genome tab's Size: 1 as they come
 // the breeds the game itself came with, that this copy has the pictures of
 struct GameBreed {
@@ -263,7 +296,7 @@ const std::vector<GameBreed>& GameBreeds(int species);
 const GameBreed* FindGameBreed(int species, int slot);
 extern bool s_whole;
 extern std::string s_goTab, s_goPage;
-extern bool s_previewFemale;
+extern bool s_previewFemale; // the toggle: which sex is worked on, shown, heard, and tested
 bool Choice(const char* label, bool chosen); // a button lit while it is the one chosen
 void Heading(const char* text);
 void Hint(const char* text); // (greyed, wrapped)
@@ -330,6 +363,7 @@ void SetDial(const std::string& key, int value, bool pictures = false);
 std::string LifeWords(); // "About 11 hours of play."
 std::vector<std::string> ChangesInWords();
 std::array<int, 5> TintAmounts(const genomeFile& g, bool female); // red, green, blue, turn, swap
+std::array<int, 5> TintWanted(const genomeFile& base, bool female); // ... as the Colour tab has them
 std::shared_ptr<genomeFile> BaseGenomeRead(); // the one it started from
 // a slider with a knob, a mark (what is usual), and a green band (how widely
 // the breed's creatures vary), whose ends can be dragged
@@ -337,6 +371,8 @@ bool Dial(const char* id, float width, float& v, float lo, float hi, float mark,
 
 // ---- colour (BreedBuilderColour.cpp) ----
 const Paint* PaintFor(int part, bool female); // null: none
+void SetPaint(int part, bool female, const Paint& p); // (none at all: percent 0)
+void ClearPaint(int part, bool female); // as drawn; the females': as the males'
 void PaintPictures(int part, bool female, std::vector<Pic>& frames);
 void ColourTab();
 
@@ -374,14 +410,14 @@ bool TakeFile(const std::string& id, std::filesystem::path& got); // true once, 
 
 // ---- (BreedBuilder.cpp) ----
 bool ReadyForGame(std::string& msg);
-// (want: only those parts)
-bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems, const std::function<bool(int)>& want = {});
+// (want: only those parts, of that sex)
+bool WritePictures(const std::filesystem::path& images, const std::filesystem::path& body, int slot, std::vector<std::string>& stems, const std::function<bool(int, bool)>& want = {});
 bool TestInGame(std::string& msg);
 bool TestCreatureHere(); // one is in the world now
 bool TestButton(const std::string& missing); // Test in Game (true: clicked), or Remove from Game; missing: why it can't be tested yet, or ""
 bool Install(std::string& msg);
 bool LayEgg(std::string& msg);
-extern int s_testGenome, s_testSex, s_testAge;
+extern int s_testGenome, s_testAge;
 std::string TakenName(int species, int slot); // "Hebe"
 const PartSet& PartsOf(int slot, int pi, int age, bool female); // one of the game's breeds', as its files have them
 bool HasTail(int species, int slot);

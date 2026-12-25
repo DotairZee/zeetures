@@ -35,7 +35,6 @@ bool s_fresh = false; // the project was made here, and nothing is done to it ye
 bool s_toTop = false;
 std::string s_name; // as typed
 bool s_viewAdult = true, s_viewWalk = true;
-int s_who = BOTH;
 double s_said = 0; // when the message shown came up
 std::string s_saying;
 
@@ -316,6 +315,9 @@ bool NothingThere(const Project& p) {
 	for (auto& part : p.parts)
 		if (part.from != NOT_TAKEN || part.drawn())
 			return false;
+	for (auto& h : p.hers)
+		if (h.any())
+			return false;
 	return true;
 }
 
@@ -328,19 +330,20 @@ struct Piece {
 const Piece PIECES[4] = {{"Head", {1}}, {"Body", {0}}, {"Arms and legs", {2, 3, 4, 5, 7, 8, 9, 10, 11, 12}}, {"Tail", {6, 13}}};
 const Piece AREAS[3] = {{"Body, arms, legs, and tail", {0, 2, 3, 4, 5, 6, 7, 8}}, {"Hands, feet, and tail tip", {9, 10, 11, 12, 13}}, {"Head", {1}}};
 const int OTHERWISE = -3; // (neither one breed's, nor anything a step chooses)
+const int AS_MALES = -4; // (a colour of the females': none of their own)
 
 int PieceNow(const Piece& p) {
-	const int from = s_proj.parts[p.parts[0]].from;
+	const int from = PartOf(p.parts[0], s_previewFemale).from;
 	for (int i : p.parts)
-		if (s_proj.parts[i].from != from)
+		if (PartOf(i, s_previewFemale).from != from)
 			return OTHERWISE;
 	return from;
 }
-void TakePiece(const Piece& p, int from) {
+void TakePiece(const Piece& p, int from, bool both = true) { // (else for the toggle's sex)
 	if (from >= 0 && p.parts[0] == 6 && !HasTail(s_proj.species, from))
 		from = LEFT_OUT;
 	for (int i : p.parts)
-		s_proj.parts[i].from = from;
+		both ? SetFromBoth(i, from) : SetFrom(i, s_previewFemale, from);
 }
 bool IsWhole(int slot) {
 	for (auto& p : PIECES)
@@ -356,7 +359,7 @@ int FirstBreed(int species) {
 	return FindGameBreed(species, usual) || breeds.empty() ? usual : breeds[0].slot;
 }
 
-std::map<std::string, std::array<int, 14>> s_mixes; // what a breed was mixed from, before the player chose to draw it
+std::map<std::string, std::array<int, 28>> s_mixes; // what a breed was mixed from, before the player chose to draw it
 
 void SetWay(Way way) {
 	if (WayNow() == way && s_proj.way == way)
@@ -365,22 +368,24 @@ void SetWay(Way way) {
 	auto& kept = s_mixes[s_dir.string()];
 	s_proj.way = way;
 	if (way == DRAWN) {
-		for (int i = 0; i < 14; i++)
-			kept[i] = s_proj.parts[i].from, s_proj.parts[i].from = NOT_TAKEN;
+		for (int i = 0; i < 14; i++) {
+			kept[i] = s_proj.parts[i].from, kept[i + 14] = PartOf(i, true).from; // (the males', the females')
+			SetFromBoth(i, NOT_TAKEN);
+		}
 		return;
 	}
 	const bool any = std::any_of(kept.begin(), kept.end(), [](int f) { return f > 0 || f == LEFT_OUT; });
 	for (auto& p : PIECES)
 		TakePiece(p, FirstBreed(s_proj.species));
-	for (int i = 0; i < 14 && any; i++)
+	for (int i = 0; i < 28 && any; i++)
 		if (kept[i] != NOT_TAKEN)
-			s_proj.parts[i].from = kept[i];
+			i < 14 ? SetFromBoth(i, kept[i]) : SetFrom(i - 14, true, kept[i]);
 }
 
 // why their kind can't be changed any more, or ""
 std::string KindSettled() {
-	for (auto& p : s_proj.parts)
-		if (p.drawn())
+	for (int i = 0; i < 14; i++)
+		if (s_proj.parts[i].drawn() || s_proj.hers[i].drawn())
 			return "They have drawings made for their kind already. Start another breed for a different kind.";
 	if (s_proj.slot >= 0)
 		return "They are in your game already. Start another breed for a different kind.";
@@ -454,39 +459,34 @@ const Swatch SWATCHES[12] = {{"Sapphire", {58, 90, 190}}, {"Sky", {120, 170, 225
 const int STRENGTHS[4] = {30, 55, 80, 100};
 
 int s_strong = 80;
-int StrengthNow() {
-	for (auto& who : s_proj.paint)
-		for (auto& [part, p] : who)
-			if (p.percent)
-				return p.percent;
+int StrengthNow(bool female) {
+	for (int i = 0; i < 14; i++)
+		if (const Paint* p = PaintFor(i, female))
+			return p->percent;
 	return s_strong;
 }
-// an area's colour for a sex: a swatch, -1 none of its own, OTHERWISE
-int ColourNow(int who, const Piece& area) {
-	const auto& paint = s_proj.paint[who];
-	int found = -2;
+// an area's colour for a sex: a swatch, -1 none, AS_MALES, OTHERWISE
+int ColourNow(bool female, const Piece& area) {
+	int found = 99;
 	for (int i : area.parts) {
-		auto it = paint.find(i);
-		int one = -1;
-		if (it != paint.end() && it->second.percent) {
-			one = OTHERWISE;
-			for (int s = 0; s < 12; s++)
-				if (SWATCHES[s].rgb == it->second.rgb)
-					one = s;
-		}
-		if (found != -2 && found != one)
+		const Paint* p = PaintFor(i, female);
+		int one = female && !s_proj.paint[FEMALES].count(i) ? AS_MALES : p ? OTHERWISE : -1;
+		for (int s = 0; s < 12 && one == OTHERWISE; s++)
+			if (SWATCHES[s].rgb == p->rgb)
+				one = s;
+		if (found != 99 && found != one)
 			return OTHERWISE;
 		found = one;
 	}
 	return found;
 }
-void PaintArea(int who, const Piece& area, int swatch) {
-	const int percent = StrengthNow();
+void PaintArea(bool female, const Piece& area, int swatch) {
+	const int percent = StrengthNow(female);
 	for (int i : area.parts)
-		if (swatch < 0)
-			s_proj.paint[who].erase(i);
+		if (swatch == AS_MALES || (swatch < 0 && !female))
+			ClearPaint(i, female);
 		else
-			s_proj.paint[who][i] = Paint{SWATCHES[swatch].rgb, percent};
+			SetPaint(i, female, swatch < 0 ? Paint() : Paint{SWATCHES[swatch].rgb, percent});
 }
 
 // ---- gifts ----
@@ -603,7 +603,6 @@ void Go(int page) {
 	if (page < 1)
 		return;
 	s_name = BreedName();
-	s_who = BOTH;
 	if (page > s_proj.step) {
 		s_proj.step = page;
 		SaveProject();
@@ -638,8 +637,8 @@ void Begin() {
 	for (auto& p : PIECES)
 		TakePiece(p, FirstBreed(0));
 	if (GameBreeds(0).empty()) { // (nothing to mix from)
-		for (auto& p : s_proj.parts)
-			p.from = NOT_TAKEN;
+		for (int i = 0; i < 14; i++)
+			SetFromBoth(i, NOT_TAKEN);
 		s_proj.way = DRAWN;
 	}
 	Changed();
@@ -812,20 +811,20 @@ void MixPage() {
 	if (Intro("Put them together", many ? "Start from a whole breed, then swap any piece for another breed's." : fmt::format("The game has one breed of {}. The next step makes yours different.", Kind(s_proj.species)), many)) {
 		OneChange change;
 		for (auto& p : PIECES)
-			TakePiece(p, breeds[Any((int)breeds.size())].slot);
+			TakePiece(p, breeds[Any((int)breeds.size())].slot, false);
 	}
 	Heading("Start from");
 	std::vector<Card> cards;
 	for (auto& b : breeds) {
 		Card c;
 		c.title = b.name, c.on = IsWhole(b.slot), c.centred = true, c.room = 92;
-		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, true, 1); };
+		c.picture = [slot = b.slot](ImDrawList* dl, ImVec2 a, ImVec2 to) { PaintBreed(dl, a, to, s_proj.species, slot, s_previewFemale, 1); };
 		cards.push_back(std::move(c));
 	}
 	if (const int k = Cards("breeds", cards, 5, 110); k >= 0) {
 		OneChange change;
 		for (auto& p : PIECES)
-			TakePiece(p, breeds[k].slot);
+			TakePiece(p, breeds[k].slot, false);
 	}
 	if (!many)
 		return;
@@ -870,7 +869,7 @@ void MixPage() {
 		}
 		if (take != OTHERWISE && take != now) {
 			OneChange change;
-			TakePiece(p, take);
+			TakePiece(p, take, false);
 		}
 		ImGui::PopID();
 		EndBox();
@@ -881,7 +880,7 @@ void MixPage() {
 int DrawnParts() {
 	int n = 0;
 	for (int i = 0; i < 14; i++)
-		n += UsesDrawing(i);
+		n += UsesDrawing(i, s_previewFemale);
 	return n;
 }
 
@@ -925,15 +924,16 @@ void DrawPage() {
 			Hint("The Builder cuts it up, and knows the joints from the dots.");
 			if (Choice(drawn ? "Bring In Another..." : "Bring In the Sheet...", !drawn))
 				AskForFile("sheet-in", "Pictures", "png;bmp");
-			if (drawn) {
+			// (the females have only what is theirs to clear, which the toggle's Same as Males does)
+			if (drawn && !s_previewFemale) {
 				Along(ButtonWidth("Clear"));
 				if (ImGui::Button("Clear")) {
 					OneChange change;
-					for (auto& p : s_proj.parts)
-						p.ages.clear(), p.from = NOT_TAKEN;
+					for (int i = 0; i < 14; i++)
+						s_proj.parts[i].ages.clear(), s_proj.parts[i].from = NOT_TAKEN, s_proj.hers[i] = Hers();
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Take every drawing off them, to start again.");
+					ImGuiUtils::SetTooltip("Take every drawing off them, the females' own too, to start again.");
 			}
 			EndBox();
 			EndBoxes();
@@ -945,8 +945,8 @@ void DrawPage() {
 	if (wide)
 		ImGui::SameLine(0, 12);
 	ImGui::BeginGroup();
-	const bool none = s_proj.parts[6].from == LEFT_OUT && s_proj.parts[13].from == LEFT_OUT;
-	Heading(drawn ? "Your sheet" : "The sheet");
+	const bool none = PartOf(6, s_previewFemale).from == LEFT_OUT && PartOf(13, s_previewFemale).from == LEFT_OUT;
+	Heading(!drawn ? "The sheet" : s_previewFemale ? "The females' sheet" : "Your sheet");
 	if (drawn) {
 		const std::string count = fmt::format("{} of {} parts", drawn, none ? 12 : 14);
 		ImGui::SameLine();
@@ -969,14 +969,15 @@ void DrawPage() {
 		std::vector<Pt> joints;
 		std::string key;
 		int gen = 0;
-		const bool mine = UsesDrawing(part);
+		const Part pt = PartOf(part, s_previewFemale);
+		const bool mine = UsesDrawing(part, s_previewFemale);
 		if (mine) {
-			const auto& ages = s_proj.parts[part].ages;
+			const auto& ages = pt.ages;
 			const auto age = ages.count(4) && !ages.at(4).empty() ? ages.find(4) : std::find_if(ages.begin(), ages.end(), [](auto& v) { return !v.second.empty(); });
 			const auto view = age->second.count(0) ? age->second.find(0) : age->second.begin();
 			pic = &ViewPic(view->second);
-			key = fmt::format("sheet/mine/{}", part), gen = s_gen;
-		} else if (s_proj.parts[part].from != LEFT_OUT) {
+			key = fmt::format("sheet/mine/{}/{}", part, (int)s_previewFemale), gen = s_gen;
+		} else if (pt.from != LEFT_OUT) {
 			const PartSet& set = PartsOf(s_proj.refSlot, part, 4, true);
 			if (set.ok() && set.frames.size() > 1 && set.frames[1].w > 5) {
 				static std::map<std::string, Pic> shades;
@@ -1000,8 +1001,9 @@ void DrawPage() {
 				}
 		} else
 			PaintText(dl, ImVec2(a.x + 5, a.y + high / 2 - line), DIM, "No tail", w - 8);
-		const bool missing = drawn && !mine && s_proj.parts[part].from == NOT_TAKEN;
-		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : DIM, PARTS[part].name, w - 8);
+		const bool missing = drawn && !mine && pt.from == NOT_TAKEN;
+		const bool own = mine && s_previewFemale && s_proj.hers[part].drawn(); // (the females')
+		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : own ? GOLD : DIM, PARTS[part].name, w - 8);
 	}
 	ImGui::Dummy(ImVec2(room, (cell + 4) * 3));
 	ImGui::EndGroup();
@@ -1021,26 +1023,19 @@ void TakeSheets() { // (whatever step it is by the time the player has chosen a 
 void ColourPage() {
 	if (Intro("Colour them", "Their shading, eyes, and markings stay. Leave any of it as it is.", true)) {
 		OneChange change;
-		for (auto& who : s_proj.paint)
-			who.clear();
-		PaintArea(BOTH, AREAS[0], Any(12));
-		PaintArea(BOTH, AREAS[1], Any(12));
+		for (int i = 0; i < 14; i++)
+			ClearPaint(i, s_previewFemale);
+		PaintArea(s_previewFemale, AREAS[0], Any(12));
+		PaintArea(s_previewFemale, AREAS[1], Any(12));
 		if (Any(2))
-			PaintArea(BOTH, AREAS[2], Any(12));
-		s_who = BOTH;
+			PaintArea(s_previewFemale, AREAS[2], Any(12));
 	}
-	if (const int k = Pick("Colours for", {"Both", "Males", "Females"}, s_who); k >= 0) {
-		s_who = k;
-		if (k)
-			s_previewFemale = k == FEMALES;
-	}
-	ImGui::Dummy(ImVec2(0, 0));
-	ImGui::SameLine(LABELS);
-	Hint(s_who == BOTH ? "Males and females look alike, unless you give one of them colours of their own." : s_who == MALES ? "Only the males. Where you choose nothing, they have the colours of both." : "Only the females. Where you choose nothing, they have the colours of both.");
-	ImGui::Spacing();
+	const bool female = s_previewFemale;
+	const std::vector<int> none = female ? std::vector<int>{AS_MALES, -1} : std::vector<int>{-1}; // (before the swatches)
+	auto nameOf = [](int s) { return s == OTHERWISE ? "Set in Advanced" : s == AS_MALES ? "As the males" : s < 0 ? "As they are" : SWATCHES[s].name; };
 	for (auto& area : AREAS) {
 		ImGui::PushID(area.name);
-		const int now = ColourNow(s_who, area);
+		const int now = ColourNow(female, area);
 		ImGui::BeginGroup();
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + LABELS - 10);
 		ImGui::TextUnformatted(area.name);
@@ -1049,20 +1044,28 @@ void ColourPage() {
 		ImGui::SameLine(LABELS);
 		ImGui::BeginGroup();
 		const ImVec2 size(30, 24);
-		for (int s = -1; s < 12; s++) {
+		std::vector<int> all = none;
+		for (int s = 0; s < 12; s++)
+			all.push_back(s);
+		for (int s : all) {
 			ImGui::PushID(s);
-			if (s >= 0)
+			if (s != all[0])
 				Along(size.x, 7);
-			const char* name = s < 0 ? (s_who == BOTH ? "As they are" : "As both") : SWATCHES[s].name;
 			if (ImGui::InvisibleButton("swatch", size) && s != now) {
 				OneChange change;
-				PaintArea(s_who, area, s);
+				PaintArea(female, area, s);
 			}
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("%s", name);
+				ImGuiUtils::SetTooltip("%s", nameOf(s));
 			const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
 			ImDrawList* dl = ImGui::GetWindowDrawList();
-			if (s < 0) {
+			if (s == AS_MALES) { // (their colour there, if it is one, in the lower half)
+				dl->AddRectFilled(a, b, IM_COL32(43, 46, 54, 255));
+				if (const int his = ColourNow(false, area); his >= 0)
+					dl->AddRectFilled(ImVec2(a.x, (a.y + b.y) / 2), b, IM_COL32(SWATCHES[his].rgb[0], SWATCHES[his].rgb[1], SWATCHES[his].rgb[2], 255));
+				const ImVec2 t = ImGui::CalcTextSize("=");
+				dl->AddText(ImVec2(std::floor((a.x + b.x - t.x) / 2), a.y - 1), WHITE, "=");
+			} else if (s < 0) {
 				dl->AddRectFilled(a, b, IM_COL32(43, 46, 54, 255));
 				dl->AddLine(ImVec2(a.x + 4, b.y - 4), ImVec2(b.x - 5, a.y + 3), IM_COL32(150, 154, 164, 255), 2);
 			} else
@@ -1070,22 +1073,21 @@ void ColourPage() {
 			dl->AddRect(a - ImVec2(1, 1), b + ImVec2(1, 1), s == now ? GOLD : ImGui::IsItemHovered() ? WHITE : IM_COL32(69, 74, 85, 255), 0, 0, s == now ? 3.f : 1.f);
 			ImGui::PopID();
 		}
-		const char* name = now == OTHERWISE ? "Set in Advanced" : now < 0 ? (s_who == BOTH ? "As they are" : "As both") : SWATCHES[now].name;
 		Along(ImGui::CalcTextSize("Set in Advanced").x, 12);
 		ImGui::AlignTextToFramePadding();
-		Hint(name);
+		Hint(nameOf(now));
 		ImGui::EndGroup();
 		ImGui::PopID();
 		ImGui::Dummy(ImVec2(0, 4));
 	}
-	const int strong = StrengthNow();
+	const int strong = StrengthNow(female);
 	if (const int k = Pick("How strong", {"A hint", "Light", "Strong", "Full"}, (int)(std::find(STRENGTHS, STRENGTHS + 4, strong) - STRENGTHS)); k >= 0) {
 		s_strong = STRENGTHS[k];
-		if (std::any_of(s_proj.paint.begin(), s_proj.paint.end(), [](auto& who) { return !who.empty(); })) {
+		if (std::any_of(std::begin(LIST), std::end(LIST), [&](int i) { return PaintFor(i, female); })) {
 			OneChange change;
-			for (auto& who : s_proj.paint)
-				for (auto& [part, p] : who)
-					p.percent = s_strong;
+			for (int i = 0; i < 14; i++)
+				if (const Paint* p = PaintFor(i, female))
+					SetPaint(i, female, Paint{p->rgb, s_strong});
 		}
 	}
 	Section("Side by side");
@@ -1259,10 +1261,10 @@ void EggPage() {
 	ImGui::SameLine(LABELS);
 	ImGui::BeginGroup();
 	if (ImGui::Button("Hear a Baby"))
-		SayAloud("hello, I am hungry", 0, true);
+		SayAloud("hello, I am hungry", 0, s_previewFemale);
 	Along(ButtonWidth("Hear an Adult"));
 	if (ImGui::Button("Hear an Adult"))
-		SayAloud("hello, I am hungry", 4, true);
+		SayAloud("hello, I am hungry", 4, s_previewFemale);
 	ImGui::EndGroup();
 }
 
@@ -1315,9 +1317,10 @@ void FinishPage() {
 				if (WayNow() == DRAWN)
 					Achievements::note("own_hand");
 				std::set<int> from;
-				for (auto& p : s_proj.parts)
-					if (p.from >= 0)
-						from.insert(p.from);
+				for (int i = 0; i < 14; i++)
+					for (bool f : {false, true})
+						if (const int slot = PartOf(i, f).from; slot >= 0)
+							from.insert(slot);
 				if (from.size() >= 3)
 					Achievements::note("mix_and_match");
 			}
@@ -1360,16 +1363,17 @@ void FinishPage() {
 		};
 		// look
 		std::vector<std::string> look;
-		for (auto& p : s_proj.parts) {
+		for (int i = 0; i < 28; i++) {
+			const Part p = PartOf(i % 14, i >= 14);
 			const std::string one = p.from >= 0 ? TakenName(s_proj.species, p.from) : p.from == NOT_TAKEN && p.drawn() ? "your own drawings" : "";
 			if (!one.empty() && std::find(look.begin(), look.end(), one) == look.end())
 				look.push_back(one);
 		}
 		row("Look", look.empty() ? "Your drawings are not in yet" : Capital(ListOf(look)), 2, look.empty());
 		std::vector<std::string> colours;
-		for (int who : {BOTH, MALES, FEMALES})
+		for (bool f : {false, true})
 			for (auto& area : AREAS)
-				if (const int c = ColourNow(who, area); c != -1) {
+				if (const int c = ColourNow(f, area); c != -1 && c != AS_MALES) {
 					const std::string name = c >= 0 ? SWATCHES[c].name : "set in Advanced";
 					if (std::find(colours.begin(), colours.end(), name) == colours.end())
 						colours.push_back(name);
@@ -1408,7 +1412,7 @@ void FinishPage() {
 	if (change)
 		Go(change);
 	if (test) {
-		s_testGenome = 0, s_testSex = s_previewFemale ? 0 : 1, s_testAge = s_viewAdult ? 4 : 0;
+		s_testGenome = 0, s_testAge = s_viewAdult ? 4 : 0;
 		if (TestInGame(s_message)) {
 			Achievements::note("step_by_step");
 			CloseWindow(); // out of the way of the world (the toolbar opens it again, as it was)
@@ -1457,7 +1461,7 @@ void SoFar() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const std::string words = InWords();
 	const bool grey = WayNow() == DRAWN && !MissingParts().empty();
-	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < 270 ? 3 : 2) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
+	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < 250 ? 2 : 1) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
 	const ImVec2 size(room.x, std::clamp(room.y - below, 150.f, 420.f));
 	ImGui::Dummy(size);
 	const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
@@ -1466,17 +1470,12 @@ void SoFar() {
 	dl->AddRectFilledMultiColor(a, ImVec2(b.x, ground), IM_COL32(38, 51, 45, 255), IM_COL32(38, 51, 45, 255), IM_COL32(50, 64, 54, 255), IM_COL32(50, 64, 54, 255));
 	dl->AddRectFilled(ImVec2(a.x, ground), b, IM_COL32(84, 69, 47, 255));
 	DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, s_previewFemale, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true);
-	if (Choice("Female", s_previewFemale))
-		s_previewFemale = true;
-	Along(ButtonWidth("Male"));
-	if (Choice("Male", !s_previewFemale))
-		s_previewFemale = false;
-	Along(ButtonWidth("Baby") + ButtonWidth("Adult") + 8, 18);
 	if (Choice("Baby", !s_viewAdult))
 		s_viewAdult = false;
 	Along(ButtonWidth("Adult"));
 	if (Choice("Adult", s_viewAdult))
 		s_viewAdult = true;
+	Along(ButtonWidth("Walk") + ButtonWidth("Stand") + 8, 18);
 	if (Choice("Walk", s_viewWalk))
 		s_viewWalk = true;
 	Along(ButtonWidth("Stand"));
@@ -1554,7 +1553,8 @@ std::string FootText(ImU32& colour) {
 
 Way WayNow() {
 	bool drawn = false;
-	for (auto& p : s_proj.parts) {
+	for (int i = 0; i < 28; i++) {
+		const Part p = PartOf(i % 14, i >= 14);
 		if (p.from >= 0)
 			return MIXED;
 		drawn |= p.drawn();
@@ -1609,6 +1609,7 @@ void Wizard() {
 	Rail();
 	if (s_page < 1)
 		return;
+	SexToggle(s_page == 2 ? LOOKS : s_page == 3 ? COLOURS : ALIKE);
 	const ImGuiStyle& style = ImGui::GetStyle();
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	ImU32 colour;

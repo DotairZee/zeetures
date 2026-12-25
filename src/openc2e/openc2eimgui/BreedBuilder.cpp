@@ -433,6 +433,13 @@ std::string Serialize(const Project& p) {
 		for (auto& [age, vs] : pt.ages)
 			for (auto& [key, v] : vs)
 				s += fmt::format("view {} {} {} cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
+		// (what the females have of their own; nothing here, and they are as the males)
+		const Hers& h = p.hers[i];
+		if (h.taken || h.sized)
+			s += fmt::format("females {}{}{}\n", PARTS[i].letter, !h.taken ? "" : " from=" + (h.from >= 0 ? breedSlotName(h.from) : h.from == LEFT_OUT ? "none" : "drawn"), h.sized ? fmt::format(" auto={} percent={:.1f}", (int)h.autoSize, h.percent) : "");
+		for (auto& [age, vs] : h.ages)
+			for (auto& [key, v] : vs)
+				s += fmt::format("view {} {} {} sex=female cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
 	}
 	return s;
 }
@@ -453,6 +460,10 @@ bool Deserialize(const std::string& text, Project& p) {
 		size_t end = key == "file" ? std::string::npos : l.find(' ', at);
 		return l.substr(at, end == std::string::npos ? std::string::npos : end - at);
 	};
+	auto fromField = [](const std::string& from) {
+		const int slot = from.empty() || from == "drawn" ? NOT_TAKEN : from == "none" ? LEFT_OUT : breedSlotFromName(from);
+		return slot >= BREED_SLOTS || slot < LEFT_OUT ? NOT_TAKEN : slot;
+	};
 	while (std::getline(in, line)) {
 		if (!line.empty() && line.back() == '\r')
 			line.pop_back();
@@ -468,10 +479,16 @@ bool Deserialize(const std::string& text, Project& p) {
 			if (pt.percent <= 0)
 				pt.percent = 100;
 			pt.mirror = field(line, "mirror") != "0";
+			pt.from = fromField(field(line, "from"));
+		} else if (line.rfind("females ", 0) == 0 && line.size() > 8) {
+			const int i = PartIndex(line[8]);
+			if (i < 0)
+				continue;
+			Hers& h = p.hers[i];
 			const std::string from = field(line, "from");
-			pt.from = from.empty() ? NOT_TAKEN : from == "none" ? LEFT_OUT : breedSlotFromName(from);
-			if (pt.from >= BREED_SLOTS || pt.from < LEFT_OUT)
-				pt.from = NOT_TAKEN;
+			h.taken = !from.empty(), h.from = fromField(from);
+			h.percent = (float)std::atof(field(line, "percent").c_str());
+			h.sized = h.percent > 0, h.autoSize = field(line, "auto") != "0";
 		} else if (line.rfind("view ", 0) == 0 && line.size() > 6) {
 			int i = PartIndex(line[5]);
 			int age = -1, key = -1;
@@ -488,7 +505,7 @@ bool Deserialize(const std::string& text, Project& p) {
 					v.joints.push_back(q);
 			}
 			v.joints.resize(JointCount(i));
-			p.parts[i].ages[age][key] = v;
+			(field(line, "sex") == "female" ? p.hers[i].ages : p.parts[i].ages)[age][key] = v;
 		} else if (line.rfind("trait ", 0) == 0 && eq != std::string::npos) {
 			BreedTraits::readLine(line.substr(6, eq - 6), line.substr(eq + 1), p.traits);
 		} else if (eq != std::string::npos) {
@@ -516,7 +533,7 @@ bool Deserialize(const std::string& text, Project& p) {
 			else if (k == "tint" && std::sscanf(v.c_str(), "%d,%d,%d,%d,%d,%d", &a, &b, &c, &d, &e, &f) == 6 && a >= 0 && a < 3) {
 				p.tint[a] = TintGenes{true, {b, c, d, e, f}};
 				for (int& x : p.tint[a].v)
-					x = std::clamp(x, 0, 255);
+					x = std::clamp(x, -255, 510); // (beyond 0-255: see TintWanted)
 			} else if (k == "genome")
 				p.genomeFile = fs::path(v).filename().string();
 			else if (k == "genomelabel")
@@ -564,6 +581,25 @@ void SaveProject() {
 	s_savedAt = ImGui::GetTime();
 }
 
+const View* FindView(const Part& pt, int age, int key); // (below)
+
+// a female's drawing that is the males' after all (a joint clicked, and not
+// moved) is not one of her own: she goes on following them
+void Tidy() {
+	if (!s_previewFemale)
+		return;
+	for (int i = 0; i < 14; i++) {
+		auto& ages = s_proj.hers[i].ages;
+		for (auto a = ages.begin(); a != ages.end();) {
+			std::erase_if(a->second, [&](auto& one) {
+				const View *his = FindView(s_proj.parts[i], a->first, one.first), &v = one.second;
+				return his && his->file == v.file && his->cut == v.cut && std::equal(v.joints.begin(), v.joints.end(), his->joints.begin(), his->joints.end(), [](Pt p, Pt q) { return p.x == q.x && p.y == q.y; });
+			});
+			a = a->second.empty() ? ages.erase(a) : std::next(a);
+		}
+	}
+}
+
 // call before every change: keeps the state for Undo
 int s_held = 0; // (OneChange)
 OneChange::OneChange() {
@@ -585,6 +621,7 @@ void Change() {
 }
 // call after every change
 void Changed() {
+	Tidy();
 	s_gen++, s_textGen++;
 	if (!s_held)
 		SaveProject();
@@ -637,6 +674,7 @@ bool OpenProject(const fs::path& dir) {
 	s_proj = p;
 	s_dir = dir;
 	s_haveProject = true;
+	s_previewFemale = false;
 	if (s_proj.refSlot < 0)
 		s_proj.refSlot = DefaultReference(s_proj.species);
 	s_undo.clear();
@@ -750,6 +788,7 @@ bool NewProject(const std::string& name, int species) {
 		s_proj.parts[i].drawEach = IsFoot(i);
 	s_dir = dir;
 	s_haveProject = true;
+	s_previewFemale = false;
 	s_undo.clear();
 	s_redo.clear();
 	SaveProject();
@@ -836,12 +875,88 @@ const PartSet& Reference(int pi, int age, bool female) {
 // the game's, read as they are needed, and never go into a zip
 // (BreedBuilderExport.cpp).
 
-bool Mine(int part) {
-	return s_proj.parts[part].drawn() || s_proj.parts[part].from != NOT_TAKEN;
+bool Mine(int part, bool female) {
+	const Part pt = PartOf(part, female);
+	return pt.drawn() || pt.from != NOT_TAKEN;
 }
 
-bool UsesDrawing(int part) { // (a part taken from a breed keeps its drawings, for later)
-	return s_proj.parts[part].drawn() && s_proj.parts[part].from == NOT_TAKEN;
+bool UsesDrawing(int part, bool female) { // (a part taken from a breed keeps its drawings, for later)
+	const Part pt = PartOf(part, female);
+	return pt.drawn() && pt.from == NOT_TAKEN;
+}
+
+// ---- the females' own ----------------------------------------------------------------------
+//
+// The males' parts are everyone's, and the females have their own only where
+// they were changed with the toggle at Female. A part only the females have
+// is worn by both, as the game itself does with a breed that lacks one sex.
+
+Part PartOf(const Project& p, int pi, bool female) {
+	Part pt = p.parts[pi];
+	const Hers& h = p.hers[pi];
+	if (!h.any() || (!female && (pt.from != NOT_TAKEN || pt.drawn())))
+		return pt;
+	// (drawings of her own show, whatever the males are given after)
+	pt.from = h.taken ? h.from : h.drawn() ? NOT_TAKEN : pt.from;
+	if (h.sized)
+		pt.autoSize = h.autoSize, pt.percent = h.percent;
+	for (auto& [age, vs] : h.ages)
+		for (auto& [key, v] : vs)
+			pt.ages[age][key] = v;
+	return pt;
+}
+Part PartOf(int pi, bool female) {
+	return PartOf(s_proj, pi, female);
+}
+
+void SetFrom(int pi, bool female, int from) {
+	Hers& h = s_proj.hers[pi];
+	if (female)
+		h.from = from, h.taken = from != s_proj.parts[pi].from || (h.drawn() && from != NOT_TAKEN);
+	else
+		s_proj.parts[pi].from = from;
+}
+void SetFromBoth(int pi, int from) {
+	s_proj.parts[pi].from = from;
+	SetFrom(pi, true, from);
+}
+
+void SetSize(int pi, bool female, bool autoSize, float percent) {
+	Part& pt = s_proj.parts[pi];
+	Hers& h = s_proj.hers[pi];
+	if (female) {
+		h.autoSize = autoSize, h.percent = percent;
+		h.sized = autoSize != pt.autoSize || (!autoSize && percent != pt.percent);
+	} else
+		pt.autoSize = autoSize, pt.percent = percent;
+}
+
+View& OwnView(int pi, bool female, int age, int key) {
+	Part& pt = s_proj.parts[pi];
+	Hers& h = s_proj.hers[pi];
+	if (female) {
+		if (!FindView(pt, age, key) || (h.ages.count(age) && h.ages[age].count(key)))
+			return h.ages[age][key];
+		return h.ages[age][key] = pt.ages[age][key];
+	}
+	if (!pt.drawn() && h.drawn()) // (they wore the females': all of those stay)
+		pt.ages = h.ages;
+	return pt.ages[age][key];
+}
+
+void DropView(int pi, bool female, int age, int key) {
+	if (!female)
+		OwnView(pi, false, age, key);
+	auto& ages = female ? s_proj.hers[pi].ages : s_proj.parts[pi].ages;
+	if (auto a = ages.find(age); a != ages.end()) {
+		a->second.erase(key);
+		if (a->second.empty())
+			ages.erase(a);
+	}
+}
+
+bool SexesDiffer() {
+	return std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) || !s_proj.paint[MALES].empty() || !s_proj.paint[FEMALES].empty() || s_proj.tint[MALES].on || s_proj.tint[FEMALES].on;
 }
 
 const std::vector<GameBreed>& GameBreeds(int species) {
@@ -956,7 +1071,7 @@ float SizeDial() {
 }
 
 float SizeScale(int pi, int age, bool female, float* autoPercent) {
-	const Part& pt = s_proj.parts[pi];
+	const Part pt = PartOf(pi, female);
 	float k = pt.percent / 100.f;
 	const View* v = SizingView(pi, pt, age);
 	const PartSet& ref = Reference(pi, age, female);
@@ -1014,8 +1129,7 @@ FaceSrc ResolveFace(int pi, const Part& pt, int age, int base, int k) {
 
 // the game's ten pictures (one per view and angle) for one face of a head,
 // or for any other part (base 0), from the player's drawings
-void MakeFace(int pi, int age, bool female, int base, Made& m) {
-	const Part& pt = s_proj.parts[pi];
+void MakeFace(const Part& pt, int pi, int age, bool female, int base, Made& m) {
 	int src = SourceAge(pt, age);
 	float k = SizeScale(pi, src, female);
 	if (src != age) {
@@ -1108,7 +1222,7 @@ void MakeFace(int pi, int age, bool female, int base, Made& m) {
 // breed's size and in its colours
 Made TakePart(int pi, int age, bool female) {
 	Made m;
-	const int from = s_proj.parts[pi].from;
+	const int from = PartOf(pi, female).from;
 	const PartSet& set = from >= 0 ? PartsOf(from, pi, age, female) : Reference(pi, age, female);
 	if (!set.ok() && (pi == 6 || pi == 13)) {
 		// (a breed with no tail at all, not even an empty one)
@@ -1149,14 +1263,15 @@ Made TakePart(int pi, int age, bool female) {
 // (a head: all twelve faces, 120 pictures)
 Made MakePart(int pi, int age, bool female) {
 	Made m;
-	if (s_proj.parts[pi].from != NOT_TAKEN)
+	const Part pt = PartOf(pi, female);
+	if (pt.from != NOT_TAKEN)
 		return TakePart(pi, age, female);
-	if (SourceAge(s_proj.parts[pi], age) < 0) {
+	if (SourceAge(pt, age) < 0) {
 		m.error = "not drawn";
 		return m;
 	}
 	if (pi != 1) {
-		MakeFace(pi, age, female, 0, m);
+		MakeFace(pt, pi, age, female, 0, m);
 		if (m.error.empty())
 			PaintPictures(pi, female, m.frames);
 		return m;
@@ -1164,7 +1279,7 @@ Made MakePart(int pi, int age, bool female) {
 	m.frames.reserve(120);
 	for (int face = 0; face < 12 && m.error.empty(); face++) {
 		int base = FaceBase(face / 2, face % 2);
-		MakeFace(pi, age, female, base, m);
+		MakeFace(pt, pi, age, female, base, m);
 		if (!m.error.empty() && base)
 			m.error = fmt::format("{}{}: {}", EXPRESSIONS[face / 2], face % 2 ? ", eyes shut" : "", m.error);
 	}
@@ -1185,7 +1300,7 @@ const Made& MadePart(int pi, int age, bool female) {
 
 // the pictures and joints a part shows in the game: the player's, or the reference's
 bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, const std::vector<std::vector<Pt>>*& joints) {
-	if (Mine(pi)) {
+	if (Mine(pi, female)) {
 		const Made& m = MadePart(pi, age, female);
 		if (m.error.empty()) {
 			frames = &m.frames, joints = &m.joints;
@@ -1321,6 +1436,7 @@ std::mutex s_pickMutex;
 std::vector<std::string> s_picked;
 struct PickTarget {
 	int part = -1, age = -1, key = -1;
+	bool female = false;
 } s_pickFor;
 
 void SDLCALL PicturePicked(void*, const char* const* files, int) {
@@ -1434,7 +1550,7 @@ void TakePicked() {
 		return;
 	}
 	std::string ext = from.extension().string();
-	std::string name = fmt::format("{}{}-{}-{}{}", PARTS[s_pickFor.part].letter, s_pickFor.age, s_pickFor.key, (int)std::time(nullptr), ext);
+	std::string name = fmt::format("{}{}-{}{}-{}{}", PARTS[s_pickFor.part].letter, s_pickFor.age, s_pickFor.key, s_pickFor.female ? "-female" : "", (int)std::time(nullptr), ext);
 	std::error_code ec;
 	fs::create_directories(s_dir / "pictures", ec);
 	fs::copy_file(from, s_dir / "pictures" / name, fs::copy_options::overwrite_existing, ec);
@@ -1443,8 +1559,9 @@ void TakePicked() {
 		return;
 	}
 	Change();
-	s_proj.parts[s_pickFor.part].from = NOT_TAKEN; // (a drawing takes the place of one of the game's)
-	View& v = s_proj.parts[s_pickFor.part].ages[s_pickFor.age][s_pickFor.key];
+	const Part before = PartOf(s_pickFor.part, s_pickFor.female);
+	View& v = OwnView(s_pickFor.part, s_pickFor.female, s_pickFor.age, s_pickFor.key);
+	SetFrom(s_pickFor.part, s_pickFor.female, NOT_TAKEN); // (a drawing takes the place of one of the game's)
 	bool keepJoints = !v.file.empty();
 	v.file = name;
 	v.cut = false;
@@ -1461,7 +1578,7 @@ void TakePicked() {
 		if (s_pickFor.part == 1) {
 			int key = s_pickFor.key, k = key % 10, e = key / 20, shut = (key / 10) % 2;
 			for (int other : {FaceBase(e, 0) + k, FaceBase(0, shut) + k, FaceBase(0, 0) + k}) {
-				const View* o = FindView(s_proj.parts[1], s_pickFor.age, other);
+				const View* o = FindView(before, s_pickFor.age, other);
 				if (other != key && ViewReady(1, o)) {
 					from = o;
 					break;
@@ -1479,7 +1596,7 @@ void TakePicked() {
 			v.joints = GuessJoints(s_pickFor.part, v.cut ? CutBackground(test) : test, s_pickFor.key);
 	}
 	Changed();
-	s_message = fmt::format("{} ({} x {}) for {}, {}.", from.filename().string(), test.w, test.h, PARTS[s_pickFor.part].name, AGES[s_pickFor.age]);
+	s_message = fmt::format("{} ({} x {}) for {}, {}{}.", from.filename().string(), test.w, test.h, PARTS[s_pickFor.part].name, AGES[s_pickFor.age], s_pickFor.female ? ", the females'" : "");
 }
 
 // ---- installing -------------------------------------------------------------------------
@@ -1513,10 +1630,9 @@ bool SlotFree(int species, int slot) {
 // taken from one of the game's breeds is whole as it is.
 std::vector<std::string> MissingParts() {
 	std::vector<std::string> out;
-	for (int i = 0; i < 14; i++) {
-		const Part& pt = s_proj.parts[i];
+	auto whole = [](int i, const Part& pt) {
 		if (pt.from != NOT_TAKEN)
-			continue;
+			return true;
 		bool ok = pt.drawn();
 		for (auto& [age, views] : pt.ages) {
 			if (views.empty())
@@ -1526,8 +1642,12 @@ std::vector<std::string> MissingParts() {
 				side |= ViewReady(i, FindView(pt, age, key));
 			ok &= side;
 		}
-		if (!ok)
-			out.push_back(PARTS[i].name);
+		return ok;
+	};
+	for (int i = 0; i < 14; i++) {
+		const bool his = whole(i, PartOf(i, false)), hers = s_proj.hers[i].any() ? whole(i, PartOf(i, true)) : his;
+		if (!his || !hers)
+			out.push_back(std::string(PARTS[i].name) + (his ? " (females)" : hers ? " (males)" : ""));
 	}
 	return out;
 }
@@ -1548,23 +1668,24 @@ bool ReadyForGame(std::string& msg) {
 	}
 	for (int i = 0; i < 14; i++)
 		for (int age = 0; age < 7; age++)
-			if (const Made& m = MadePart(i, age, false); !m.error.empty()) {
-				msg = fmt::format("{} ({}): {}.", PARTS[i].name, AGES[age], m.error);
-				return false;
-			}
+			for (bool female : {false, true})
+				if (const Made& m = MadePart(i, age, female); !m.error.empty()) {
+					msg = fmt::format("{} ({}, {}): {}.", PARTS[i].name, AGES[age], female ? "female" : "male", m.error);
+					return false;
+				}
 	return true;
 }
 
 // writes every part's pictures and body data, for both sexes and every age,
 // under a breed slot; the files' names go in `stems`. False if any can't be
 // written.
-bool WritePictures(const fs::path& images, const fs::path& body, int slot, std::vector<std::string>& stems, const std::function<bool(int)>& want) {
+bool WritePictures(const fs::path& images, const fs::path& body, int slot, std::vector<std::string>& stems, const std::function<bool(int, bool)>& want) {
 	std::error_code ec;
 	fs::create_directories(images, ec);
 	fs::create_directories(body, ec);
 	for (int i = 0; i < 14; i++)
 		for (bool female : {false, true})
-			for (int age = 0; age < 7 && (!want || want(i)); age++) {
+			for (int age = 0; age < 7 && (!want || want(i, female)); age++) {
 				const std::vector<Pic>* fr = nullptr;
 				const std::vector<std::vector<Pt>>* jt = nullptr;
 				if (!ShownPart(i, age, female, fr, jt))
@@ -1650,6 +1771,8 @@ bool Install(std::string& msg) {
 	s_proj.installed = fmt::format("{}", (long long)std::time(nullptr));
 	Changed();
 	Achievements::note("one_of_a_kind");
+	if (SexesDiffer())
+		Achievements::note("one_of_each");
 	if (traits.egg.kind == BreedTraits::Egg::DRAWN)
 		Achievements::note("a_good_egg");
 	if (!traits.rules.empty() || std::any_of(traits.gifts.begin(), traits.gifts.end(), [](auto& g) { return g.key.rfind("recipe:", 0) == 0; }))
@@ -1692,7 +1815,7 @@ bool LayEgg(std::string& msg) {
 // each time (so one made before a change keeps its look, for comparing).
 // What keeps the creature from staying or breeding is in TestCreatures.h.
 
-int s_testGenome = 0, s_testSex = 0, s_testAge = 4; // (genome 0: the breed's own)
+int s_testGenome = 0, s_testAge = 4; // (genome 0: the breed's own)
 std::vector<GenomeChoice> s_testGenomes;
 bool s_showTestPopup = false; // (the developer aid's)
 
@@ -1797,7 +1920,7 @@ bool TestInGame(std::string& msg) {
 		msg = "That genome can't be read.";
 		return false;
 	}
-	bool female = s_testSex == 0;
+	const bool female = s_previewFemale; // (the toggle's)
 	auto* a = new SkeletalCreature(4);
 	oldCreature* c;
 	try {
@@ -1883,10 +2006,11 @@ std::vector<std::pair<int, const char*>> ViewsOf(int pi) {
 
 // views drawn at an age (a head: each view of each feeling, eyes open), and of how many
 int DrawnCount(int pi, int age) {
+	const Part pt = PartOf(pi, s_previewFemale);
 	int n = 0;
 	for (int e = 0; e < (pi == 1 ? 6 : 1); e++)
 		for (auto& [key, label] : ViewsOf(pi))
-			n += ViewReady(pi, FindView(s_proj.parts[pi], age, key + FaceBase(e, 0)));
+			n += ViewReady(pi, FindView(pt, age, key + FaceBase(e, 0)));
 	return n;
 }
 int DrawnOf(int pi) {
@@ -1894,8 +2018,9 @@ int DrawnOf(int pi) {
 }
 // every drawing ready at an age (a head's eyes shut too)
 int AllDrawn(int pi, int age) {
+	const Part pt = PartOf(pi, s_previewFemale);
 	int n = 0;
-	if (auto a = s_proj.parts[pi].ages.find(age); a != s_proj.parts[pi].ages.end())
+	if (auto a = pt.ages.find(age); a != pt.ages.end())
 		for (auto& [key, v] : a->second)
 			n += ViewReady(pi, &v);
 	return n;
@@ -1914,12 +2039,6 @@ void TestPopup() {
 		ImGui::EndCombo();
 	}
 	ImGui::AlignTextToFramePadding();
-	ImGui::TextUnformatted("Sex");
-	ImGui::SameLine(80);
-	ImGui::RadioButton("Female", &s_testSex, 0);
-	ImGui::SameLine();
-	ImGui::RadioButton("Male", &s_testSex, 1);
-	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Age");
 	ImGui::SameLine(80);
 	ImGui::SetNextItemWidth(260);
@@ -1927,7 +2046,7 @@ void TestPopup() {
 	ImGui::PushTextWrapPos(350);
 	ImGui::TextDisabled("They live in your world for now only: they can't have young, are never saved, and are gone when you close the world or the game.");
 	ImGui::PopTextWrapPos();
-	if (ImGui::Button("Put One in the Hand")) {
+	if (ImGui::Button(s_previewFemale ? "Put a Female in the Hand" : "Put a Male in the Hand")) {
 		if (TestInGame(s_message))
 			s_open = false; // out of the way of the world (the toolbar opens it again, as it was)
 		ImGui::CloseCurrentPopup();
@@ -2056,14 +2175,14 @@ std::string TakenName(int species, int slot) {
 
 // a part's pictures: the player's drawings, or one of the game's breeds'
 void TakenMenu(int part) {
-	Part& pt = s_proj.parts[part];
+	const Part pt = PartOf(part, s_previewFemale);
 	const bool tail = part == 6 || part == 13;
 	ImGui::SetNextItemWidth(190);
 	if (ImGui::BeginCombo("##taken", pt.from == NOT_TAKEN ? "Your drawings" : pt.from == LEFT_OUT ? "No tail" : TakenName(s_proj.species, pt.from).c_str())) {
 		auto offer = [&](const char* name, int from) {
 			if (ImGui::Selectable(name, pt.from == from) && pt.from != from) {
 				Change();
-				pt.from = from;
+				SetFrom(part, s_previewFemale, from);
 				Changed();
 			}
 		};
@@ -2084,10 +2203,10 @@ void PartsColumn() {
 	for (int li = 0; li < 14; li++) {
 		int pi = LIST[li];
 		int n = DrawnCount(pi, s_age), of = DrawnOf(pi);
-		const int from = s_proj.parts[pi].from;
+		const int from = PartOf(pi, s_previewFemale).from;
 		if (from != NOT_TAKEN)
 			n = of; // (whole as it is)
-		bool drawn = Mine(pi);
+		bool drawn = Mine(pi, s_previewFemale);
 		ImVec4 col = ImGui::GetStyleColorVec4(ImGuiCol_Text);
 		if (n == of)
 			col = ImColor(GREEN);
@@ -2119,7 +2238,7 @@ void PartsColumn() {
 	ImGui::Spacing();
 
 	// this part
-	Part& pt = s_proj.parts[s_part];
+	const Part pt = PartOf(s_part, s_previewFemale);
 	ImGui::TextColored(ImColor(GOLD), "This part: %s", PARTS[s_part].name);
 	TakenMenu(s_part);
 	ImGui::TextColored(ImColor(GOLD), "Joints");
@@ -2144,17 +2263,17 @@ void PartsColumn() {
 	const char* modes[] = {"Rotate one drawing", "Draw each bend"};
 	if (ImGui::Combo("##angles", &mode, modes, 2)) {
 		Change();
-		pt.drawEach = mode;
+		s_proj.parts[s_part].drawEach = mode; // (both sexes')
 		Changed();
 	}
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
 	ImGui::TextColored(ImColor(GOLD), "Size in the game");
 	float autoPct = -1;
-	SizeScale(s_part, std::max(0, SourceAge(pt, s_age)), false, &autoPct);
+	SizeScale(s_part, std::max(0, SourceAge(pt, s_age)), s_previewFemale, &autoPct);
 	if (ImGui::RadioButton(autoPct > 0 ? fmt::format("Auto: {:.0f}%##auto", autoPct).c_str() : "Auto##auto", pt.autoSize) && !pt.autoSize) {
 		Change();
-		pt.autoSize = true;
+		SetSize(s_part, s_previewFemale, true, pt.percent);
 		Changed();
 	}
 	if (ImGui::IsItemHovered())
@@ -2162,8 +2281,7 @@ void PartsColumn() {
 	ImGui::SameLine();
 	if (ImGui::RadioButton("##manual", !pt.autoSize) && pt.autoSize) {
 		Change();
-		pt.autoSize = false;
-		pt.percent = autoPct > 0 ? std::round(autoPct) : pt.percent;
+		SetSize(s_part, s_previewFemale, false, autoPct > 0 ? std::round(autoPct) : pt.percent);
 		Changed();
 	}
 	ImGui::SameLine();
@@ -2172,13 +2290,13 @@ void PartsColumn() {
 	ImGui::BeginDisabled(pt.autoSize);
 	if (ImGui::InputFloat("%##pct", &pct, 0, 0, "%.0f", ImGuiInputTextFlags_EnterReturnsTrue) && pct > 0) {
 		Change();
-		pt.percent = pct;
+		SetSize(s_part, s_previewFemale, false, pct);
 		Changed();
 	}
 	ImGui::EndDisabled();
 	ImGui::TextColored(ImColor(GOLD), "Its pictures");
 	ImGui::Text("  %d made from your %d", s_part == 1 ? 120 : 10, AllDrawn(s_part, SourceAge(pt, s_age) < 0 ? s_age : SourceAge(pt, s_age)));
-	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, false, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
+	ImGui::TextDisabled("  %s.s16, .att", Stem(s_part, s_proj.species, s_previewFemale, s_age, s_proj.slot >= 0 ? s_proj.slot : 0).c_str());
 
 }
 
@@ -2188,7 +2306,7 @@ void ReferenceBox(ImVec2 size, int slot) {
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
 	Checker(dl, a, b);
 	ImGui::Dummy(size);
-	const PartSet& ref = PartsOf(slot, s_part, s_age, false);
+	const PartSet& ref = PartsOf(slot, s_part, s_age, s_previewFemale);
 	int f = CurKey();
 	if (!ref.ok() || f >= (int)ref.frames.size()) {
 		PaintText(dl, a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "That breed has no such picture.", size.x - 20);
@@ -2207,13 +2325,12 @@ void ReferenceBox(ImVec2 size, int slot) {
 // "Your drawing": the picture being worked on, with its joints; click to
 // place the chosen joint, drag a joint to move it
 void DrawingBox(ImVec2 size) {
-	Part& pt = s_proj.parts[s_part];
+	Part pt = PartOf(s_part, s_previewFemale);
 	if (pt.from >= 0)
 		return ReferenceBox(size, pt.from);
-	View* v = nullptr;
-	if (auto a = pt.ages.find(s_age); a != pt.ages.end())
-		if (auto it = a->second.find(CurKey()); it != a->second.end() && !it->second.file.empty())
-			v = &it->second;
+	View* v = nullptr; // (shown; a change is made to the project's own, and to this one for the rest of the frame)
+	if (FindView(pt, s_age, CurKey()))
+		v = &pt.ages[s_age][CurKey()];
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
 	Checker(dl, a, b);
@@ -2245,7 +2362,12 @@ void DrawingBox(ImVec2 size) {
 		return;
 	v->joints.resize(JointCount(s_part));
 	int marks = JointCount(s_part);
-	auto mark = [&](int k) -> Pt& { return v->joints[k]; };
+	auto mark = [&](int k) -> const Pt& { return v->joints[k]; };
+	auto put = [&](int k, Pt q) {
+		View& own = OwnView(s_part, s_previewFemale, s_age, CurKey());
+		own.joints.resize(marks);
+		own.joints[k] = v->joints[k] = q;
+	};
 	auto toScreen = [&](Pt q) { return corner + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z); };
 	ImVec2 m = ImGui::GetMousePos();
 	Pt mp{(m.x - corner.x) / z - 0.5f, (m.y - corner.y) / z - 0.5f};
@@ -2260,7 +2382,7 @@ void DrawingBox(ImVec2 size) {
 		Change();
 		if (s_dragJoint < 0) {
 			s_dragJoint = s_joint;
-			mark(s_joint) = mp;
+			put(s_joint, mp);
 			// on to the next joint not yet placed
 			for (int k = 1; k <= JointCount(s_part); k++)
 				if (!v->joints[(s_joint + k) % JointCount(s_part)].set()) {
@@ -2270,7 +2392,7 @@ void DrawingBox(ImVec2 size) {
 		}
 	}
 	if (active && s_dragJoint >= 0 && ImGui::IsMouseDragging(0, 0)) {
-		mark(s_dragJoint) = {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)};
+		put(s_dragJoint, {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)});
 	}
 	if (s_dragJoint >= 0 && ImGui::IsMouseReleased(0)) {
 		s_dragJoint = -1;
@@ -2336,7 +2458,7 @@ void SpritesTab() {
 		WholeCreature();
 		return;
 	}
-	Part& pt = s_proj.parts[s_part];
+	const Part pt = PartOf(s_part, s_previewFemale); // (as this frame began)
 	BeginPanel("parts", ImVec2(240, 0), ImGuiChildFlags_None);
 	PartsColumn();
 	ImGui::EndChild();
@@ -2371,7 +2493,7 @@ void SpritesTab() {
 	bool mirror = pt.mirror;
 	if (ImGui::Checkbox("Mirror facing left", &mirror)) {
 		Change();
-		pt.mirror = mirror;
+		s_proj.parts[s_part].mirror = mirror; // (both sexes')
 		Changed();
 		if (mirror && s_key >= 4 && s_key < 8)
 			s_key -= 4;
@@ -2420,16 +2542,19 @@ void SpritesTab() {
 	const float boxLeft = ImGui::GetCursorPosX();
 	ImGui::BeginGroup();
 	const View* cur = FindView(pt, s_age, CurKey());
+	const auto& hers = s_proj.hers[s_part].ages;
+	const bool own = hers.count(s_age) && hers.at(s_age).count(CurKey()); // (the females')
+	const char* whose = !s_previewFemale || !cur ? "Your drawing" : own ? "The females' own" : "The males'";
 	ImGui::AlignTextToFramePadding(); // (level with the reference's, which has a menu)
 	if (pt.from != NOT_TAKEN)
 		ImGui::TextColored(ImColor(GOLD), "%s", pt.from == LEFT_OUT ? "No tail" : (TakenName(s_proj.species, pt.from) + "'s").c_str());
 	else if (s_part == 1)
-		ImGui::TextColored(ImColor(GOLD), "Your drawing: %s, eyes %s", EXPRESSIONS[s_face], s_shut ? "shut" : "open");
+		ImGui::TextColored(ImColor(GOLD), "%s: %s, eyes %s", whose, EXPRESSIONS[s_face], s_shut ? "shut" : "open");
 	else
-		ImGui::TextColored(ImColor(GOLD), "Your drawing");
+		ImGui::TextColored(ImColor(GOLD), "%s", whose);
 	DrawingBox(ImVec2(boxW, boxH));
 	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
-		s_pickFor = {s_part, s_age, CurKey()};
+		s_pickFor = {s_part, s_age, CurKey(), s_previewFemale};
 		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
 		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
 	}
@@ -2438,20 +2563,22 @@ void SpritesTab() {
 		bool cut = cur->cut;
 		if (ImGui::Checkbox("Remove background", &cut)) {
 			Change();
-			pt.ages[s_age][CurKey()].cut = cut;
+			OwnView(s_part, s_previewFemale, s_age, CurKey()).cut = cut;
 			Changed();
 		}
-		ImGui::SameLine();
-		if (ImGui::Button("Remove")) {
-			Change();
-			pt.ages[s_age].erase(CurKey());
-			if (pt.ages[s_age].empty())
-				pt.ages.erase(s_age);
-			Changed();
+		if (!s_previewFemale || own) {
+			ImGui::SameLine();
+			if (ImGui::Button("Remove")) {
+				Change();
+				DropView(s_part, s_previewFemale, s_age, CurKey());
+				Changed();
+			}
+			if (s_previewFemale && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Take the females' own away: they have the males' again.");
 		}
 		if (ImGui::Button("Guess the joints")) {
 			Change();
-			View& v = pt.ages[s_age][CurKey()];
+			View& v = OwnView(s_part, s_previewFemale, s_age, CurKey());
 			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
 			Changed();
 		}
@@ -2511,7 +2638,7 @@ void SpritesTab() {
 			if (f)
 				ImGui::SameLine();
 			ImGui::BeginGroup();
-			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}", s_part, s_age, base + f), s_gen, ImVec2(62, 62), false);
+			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, base + f), s_gen, ImVec2(62, 62), false);
 			ImGui::TextDisabled("%s", names[f]);
 			ImGui::EndGroup();
 		}
@@ -2520,7 +2647,7 @@ void SpritesTab() {
 			pt.mirror ? "is mirrored" : "is your own drawing");
 	}
 	// a head: every face, each view of each feeling, eyes open and shut
-	if (s_part == 1 && UsesDrawing(1) && made.error.empty()) {
+	if (s_part == 1 && UsesDrawing(1, s_previewFemale) && made.error.empty()) {
 		ImGui::Spacing();
 		ImGui::TextColored(ImColor(GOLD), "Every face");
 		ImGui::SameLine();
@@ -2545,7 +2672,7 @@ void SpritesTab() {
 				FaceSrc fs = ResolveFace(1, pt, s_age, b, key);
 				int f = b + key;
 				bool sel = c / 2 == s_face && c % 2 == s_shut && key == s_key;
-				if (Thumb(fmt::format("face{}", f).c_str(), f < (int)made.frames.size() ? &made.frames[f] : nullptr, fmt::format("made/{}/{}/{}", s_part, s_age, f), s_gen, ImVec2(cw, cw), false, nullptr))
+				if (Thumb(fmt::format("face{}", f).c_str(), f < (int)made.frames.size() ? &made.frames[f] : nullptr, fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, f), s_gen, ImVec2(cw, cw), false, nullptr))
 					s_face = c / 2, s_shut = c % 2, s_key = key, s_joint = 0;
 				ImVec2 a0 = ImGui::GetItemRectMin(), a1 = ImGui::GetItemRectMax();
 				if (fs.own)
@@ -2569,9 +2696,9 @@ void SpritesTab() {
 		const std::vector<Pic>* fr = nullptr;
 		const std::vector<std::vector<Pt>>* jt = nullptr;
 		const Pic* p = nullptr;
-		if (ShownPart(s_part, age, false, fr, jt) && CurKey() < (int)fr->size())
+		if (ShownPart(s_part, age, s_previewFemale, fr, jt) && CurKey() < (int)fr->size())
 			p = &(*fr)[CurKey()];
-		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}", s_part, age, CurKey()), s_gen, ImVec2(90, 74), age == s_age))
+		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}/{}", s_part, age, (int)s_previewFemale, CurKey()), s_gen, ImVec2(90, 74), age == s_age))
 			s_age = age;
 		bool drawn = pt.drawnAt(age) || pt.from != NOT_TAKEN;
 		ImGui::TextColored(drawn ? ImColor(GREEN) : ImColor(ImGui::GetStyleColorVec4(ImGuiCol_Text)), "%s", AGES[age]);
@@ -2621,7 +2748,7 @@ void SpritesTab() {
 		}
 	}
 	if (!MissingParts().empty())
-		PaintText(dl, a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), Mine(0) || Mine(1) ? "Yours (with the reference's parts where none are chosen)" : "The reference breed until you draw a part", size.x - 16);
+		PaintText(dl, a + ImVec2(8, 6), IM_COL32(200, 210, 200, 255), Mine(0, s_previewFemale) || Mine(1, s_previewFemale) ? "Yours (with the reference's parts where none are chosen)" : "The reference breed until you draw a part", size.x - 16);
 	for (int m = 0; m < 3; m++) {
 		if (m)
 			ImGui::SameLine();
@@ -2633,14 +2760,6 @@ void SpritesTab() {
 	}
 	ImGui::SetNextItemWidth(200);
 	ImGui::SliderInt("Age##preview", &s_previewAge, 0, 6, AGES[s_previewAge]);
-	if (ImGui::RadioButton("Male", !s_previewFemale))
-		s_previewFemale = false;
-	ImGui::SameLine();
-	if (ImGui::RadioButton("Female", s_previewFemale))
-		s_previewFemale = true;
-	ImGui::SameLine(0, 20);
-	if (ImGui::GetContentRegionAvail().x < 110 + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize("Expression").x)
-		ImGui::NewLine(); // (no room beside them)
 	ImGui::SetNextItemWidth(110);
 	ImGui::BeginDisabled(s_previewFaces);
 	int shownFace = expr; // (every face in turn: the menu names the one shown)
@@ -2662,6 +2781,35 @@ bool Choice(const char* label, bool chosen) {
 	bool clicked = ImGui::Button(label);
 	ImGui::PopStyleColor();
 	return clicked;
+}
+
+// The one toggle for which sex is worked on: at the head of every section, in
+// Advanced and in the steps. The males' is worn by both until something is
+// changed with Female on.
+void SexToggle(Section what) {
+	if (Choice("Male", !s_previewFemale))
+		s_previewFemale = false;
+	ImGui::SameLine(0, 2);
+	if (Choice("Female", s_previewFemale))
+		s_previewFemale = true;
+	const bool own = what == LOOKS ? std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) : what == COLOURS && (!s_proj.paint[FEMALES].empty() || s_proj.tint[FEMALES].on);
+	ImGui::SameLine(0, 10);
+	if (own && s_previewFemale) {
+		if (ImGui::Button("Same as Males")) {
+			Change();
+			if (what == LOOKS)
+				for (auto& h : s_proj.hers)
+					h = Hers();
+			else
+				s_proj.paint[FEMALES].clear(), s_proj.tint[FEMALES] = TintGenes();
+			Changed();
+		}
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip(what == LOOKS ? "Take away every picture, piece, and size the females have of their own." : "Take away every colour the females have of their own.");
+		ImGui::SameLine(0, 10);
+	}
+	ImGui::AlignTextToFramePadding();
+	Hint(what == VOICES ? "This only chooses who you hear. How much deeper or higher the males are is the Males slider." : what == ALIKE ? "Males and females share everything here: this only chooses who you see, hear, and test." : s_previewFemale ? "What you change now is the females' alone. In all else they follow the males." : own ? "Females follow the males, but for what they have of their own." : "Females are the same, until you change something with Female on.");
 }
 
 void Heading(const char* text) {
@@ -2849,17 +2997,19 @@ void DrawBreedBuilder() {
 			std::getline(ss, steps, ';');
 			if (!name.empty())
 				NewProject(name, 0);
+			s_previewFemale = steps.find("female") != std::string::npos || (steps.find("test") != std::string::npos && steps.find("testm") == std::string::npos);
 			if (steps.find("guess") != std::string::npos) {
 				for (int i = 0; i < 14; i++)
-					for (auto& [a, vs] : s_proj.parts[i].ages)
-						for (auto& [k, v] : vs) {
-							bool unset = false;
-							v.joints.resize(JointCount(i));
-							for (auto& j : v.joints)
-								unset |= !j.set();
-							if (unset)
-								v.joints = GuessJoints(i, ViewPic(v), k);
-						}
+					for (auto* ages : {&s_proj.parts[i].ages, &s_proj.hers[i].ages})
+						for (auto& [a, vs] : *ages)
+							for (auto& [k, v] : vs) {
+								bool unset = false;
+								v.joints.resize(JointCount(i));
+								for (auto& j : v.joints)
+									unset |= !j.set();
+								if (unset)
+									v.joints = GuessJoints(i, ViewPic(v), k);
+							}
 				Changed();
 			}
 			// "joints": print the joint check; "nudge": and move each one in
@@ -2888,7 +3038,6 @@ void DrawBreedBuilder() {
 				testAt = 20;
 				removeAfter = steps.find("remove") != std::string::npos;
 				stay = steps.find("stay") != std::string::npos;
-				s_testSex = steps.find("testm") != std::string::npos;
 			}
 			s_whole = steps.find("whole") != std::string::npos;
 			if (const size_t at = steps.find("tab:"); at != std::string::npos)
@@ -2898,8 +3047,8 @@ void DrawBreedBuilder() {
 			// "take:i": every part from the game's breed in that slot
 			if (const size_t at = steps.find("take:"); at != std::string::npos) {
 				const int slot = breedSlotFromName(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
-				for (auto& p : s_proj.parts)
-					p.from = slot;
+				for (int i = 0; i < 14; i++)
+					SetFromBoth(i, slot);
 				Changed();
 			}
 			// (the drawing sheet written, and one brought in)
@@ -2975,14 +3124,15 @@ void DrawBreedBuilder() {
 	struct TabDef {
 		const char* name;
 		void (*draw)();
+		Section sexes = ALIKE;
 	};
 	static const TabDef tabs[] = {
-		{"Sprites", SpritesTab},
+		{"Sprites", SpritesTab, LOOKS},
 		{"Genome", GenomeTab},
 		{"Rules", RulesTab},
-		{"Colour", ColourTab},
+		{"Colour", ColourTab, COLOURS},
 		{"Egg", EggTab},
-		{"Voice", VoiceTab},
+		{"Voice", VoiceTab, VOICES},
 		{"Description", DescriptionTab},
 	};
 	if (ImGui::BeginTabBar("builder")) {
@@ -2990,6 +3140,7 @@ void DrawBreedBuilder() {
 			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
 				if (s_goTab == t.name)
 					s_goTab.clear();
+				SexToggle(t.sexes);
 				t.draw();
 				ImGui::EndTabItem();
 			}
