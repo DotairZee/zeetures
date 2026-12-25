@@ -1,11 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1442 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1448 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [Unreleased](#unreleased): 1 commits, 24 December 2026
+- [0.96.0](#version-0960): 5 commits, 24 December 2026
 - [0.95.4](#version-0954): 9 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
 - [0.95.2](#version-0952): 3 commits, 24 December 2026
@@ -218,6 +220,101 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Unreleased
+
+Changes since the last version.
+
+### 24 December 2026
+
+#### Version 0.96.0
+
+[`d0124450`](https://github.com/DotairZee/zeetures/commit/d0124450669a28d5b91b3800e3e48af8057abcd7)
+
+Hopping, signs over hive minds, species that interbreed, and the game
+opening on the monitor it was closed on. The README lists hopping and
+interbreeding.
+
+## Version 0.96.0
+
+Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a whole breed, passed on to their young like flight (off until ticked in Preferences > World). A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs Preferences > World allows. The game opens on the monitor it was closed on. All four were requested by Bunni. "Special Delivery" can now be earned.
+
+### 24 December 2026
+
+#### A sign over the members of a hive mind
+
+[`97b75901`](https://github.com/DotairZee/zeetures/commit/97b7590170586ffa012827925ab792a6dfce3dce)
+
+A honeycomb cell floats over the head of everyone who shares a hive
+mind, in a color of the hive's own, kept with the world. It grows in as
+a creature joins, and brightens as a lesson passes: first over the one
+who learned it, then over each who hears of it. Preferences &gt; Creatures
+&gt; "Signs over hive minds" hides them. Two achievements, and it is in
+Help and the tips.
+
+#### Creatures can hop
+
+[`4103d4a5`](https://github.com/DotairZee/zeetures/commit/4103d4a5ed4e72efbc5ea8a8650c41cf0f36aec9)
+
+Little hops, frog leaps, kangaroo bounds, or little hops that become
+bounds in a hurry, with one leg always a step ahead of the other.
+Off until Preferences &gt; World &gt; "Creatures can hop" is ticked, and then
+set for one creature in the Health Kit, or for a breed in the Hatchery,
+whose nests wear a badge. Hopping is a gene with two copies, passed on
+from the parents as flight's is; it follows the breed of the legs.
+
+A hopper keeps to the floor as a walker does and is drawn lifted off it,
+so slopes, lifts, doors, walls, and ledges work as for walking. A hop is
+fitted to the room ahead, the ceiling, the creature's age, and how tired
+they are. Three achievements, a Help topic, and a tip.
+
+#### Species can interbreed
+
+[`6f30fb16`](https://github.com/DotairZee/zeetures/commit/6f30fb16495aa6157c8a083143c5c244ac307276)
+
+Preferences &gt; World has "Species that interbreed": None (as in
+Creatures 2, and the default), All species, Norns and grendels, Norns and
+ettins, or Ettins and grendels. It is kept with the world's preferences,
+so "Use for new worlds" and "Copy to..." take it along. Creatures of the
+chosen species court, kiss, and conceive as two of one species do, if they
+like each other well enough, and the Breeder's Kit offers them as donors.
+Grendels now have a mating script without the Boney Grendels pack.
+
+A baby of two species has genes and body parts from both parents, and
+counts as either one's species. Organs that only work together now come
+from one parent: norns' organs pass messages that grendels' and ettins'
+do not, and in tests 37 of 96 norn hybrids died as children, nearly all
+for want of energy; now 2 of 120 do. The genes for breeding also stay
+together, so grown hybrids have young of their own. Two of one species
+cross exactly as before.
+
+Two achievements: Star-Crossed and Melting Pot. "Lair Born" now asks for
+two parents of one species, as it says.
+
+Requested by Bunni (Tabaneske).
+
+#### "Special Delivery" can be earned
+
+[`aba232ef`](https://github.com/DotairZee/zeetures/commit/aba232ef1f84c78fe4e4ea529805e5dd86e7cb38)
+
+The achievement for an ettin bringing a stray egg to the incubator looked
+for the wrong species number, so no ettin ever earned it.
+
+#### The game opens on the monitor it was closed on
+
+[`9145627e`](https://github.com/DotairZee/zeetures/commit/9145627e131b0e7e9a71d7ad3192358ff24d4912)
+
+The game already remembered its monitor, but only when a variable that
+one launcher sets named the file, so for everyone else the window opened
+on the main monitor. It now keeps window-monitor.txt beside its settings.
+If that monitor is no longer connected, the window opens on the main one
+(before, it could have opened out of sight). Native Wayland does not let
+a program place its own window; Windows, macOS, and X11 do.
+
+Tested on two virtual monitors: nothing remembered, either monitor
+remembered, and one that is gone.
+
+Requested by Bunni (Tabaneske).
 
 ## Version 0.95.4
 
