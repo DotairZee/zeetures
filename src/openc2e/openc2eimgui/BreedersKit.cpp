@@ -1946,6 +1946,9 @@ static void settleTargets(ImportPlan& plan) {
 		auto& g = plan.groups[i];
 		if (!g.install || g.patches >= 0)
 			continue;
+		// (an earlier version's slot is not free, and is the one it takes)
+		if (plan.replaces >= 0 && g.species == 0 && g.target == plan.replaces)
+			continue;
 		bool taken = g.target < 0;
 		if (const BreedInfo* b = g.target >= 0 ? FindBreed(g.species, g.target) : nullptr)
 			taken |= b->inGame || b->inUser;
