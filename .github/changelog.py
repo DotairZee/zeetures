@@ -952,6 +952,9 @@ VERSIONS = [
      "used, breed eggs show in the world, a tail turns round with its creature, and the latest Borg Norns "
      "import over an earlier version again. Creatures 2 worlds saved while someone was speaking open, and "
      "a world that cannot be opened returns to the list of worlds instead of closing the game."),
+    ("0.97.1", "9e12524f",
+     "Fixed: Leopard Ettins fell unconscious for good soon after hatching (reported by Bunni). Any that "
+     "had already fainted come round when their world is opened."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
