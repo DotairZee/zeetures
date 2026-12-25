@@ -1024,16 +1024,21 @@ def build():
     cs = commits()
     index = {h: i for i, (h, *_rest) in enumerate(cs)}
     groups = []  # (version, summary, [commits]) oldest first
-    start = 0
+    # each commit under the first version that has it: by what the version's
+    # last commit contains, not by date (a branch merged later has older ones)
+    filed = set()
+    before = FORK_POINT
     for version, last, summary in VERSIONS:
         full = git("rev-parse", last).strip()
         if full not in index:
             sys.exit(f"changelog.py: {version}'s last commit {last} is not in {FORK_POINT}..HEAD")
-        end = index[full] + 1
-        groups.append((version, summary, cs[start:end]))
-        start = end
-    if start < len(cs):
-        groups.append(("Unreleased", "Changes since the last version.", cs[start:]))
+        new = set(git("rev-list", full, "^" + before, "^" + FORK_POINT).split()) - filed
+        groups.append((version, summary, [c for c in cs if c[0] in new]))
+        filed |= new
+        before = full
+    rest = [c for c in cs if c[0] not in filed]
+    if rest:
+        groups.append(("Unreleased", "Changes since the last version.", rest))
 
     total = len(cs)
     w = []
