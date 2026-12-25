@@ -3066,7 +3066,7 @@ void oldCreature::tickMind() {
 	if (out.expression >= 0 && out.expression < 6) {
 		if (SkeletalCreature* sc = dynamic_cast<SkeletalCreature*>(parentagent)) {
 			sc->setFacialExpression((unsigned int)out.expression);
-			if (out.expression > 0 && sc->c1Faces && world.selectedcreature == parentagent && world.history)
+			if (out.expression > 0 && sc->c1Faces && world.selectedcreature.get() == parentagent && world.history)
 				Achievements::noteItem("written_all_over", std::to_string(out.expression), world.history->findMoniker(genome));
 		}
 	}
