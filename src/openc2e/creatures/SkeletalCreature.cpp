@@ -38,6 +38,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/BodyDataMatch.h"
 #include "creatures/DrawnOver.h"
+#include "creatures/PoseTurn.h"
 #include "creatures/PartMend.h"
 #include "creatures/BorgNorns.h"
 #include "creatures/HiveQueen.h"
@@ -2522,6 +2523,7 @@ void SkeletalCreature::snapDownFoot() {
 SkeletalCreature::PoseMemo SkeletalCreature::memoPose() const {
 	PoseMemo m;
 	std::copy(pose, pose + 17, m.pose);
+	std::copy(sideAngle, sideAngle + 17, m.sideAngle);
 	m.posedirection = posedirection;
 	m.facialexpression = facialexpression;
 	m.eyesclosed = eyesclosed;
@@ -2546,6 +2548,7 @@ SkeletalCreature::PoseMemo SkeletalCreature::memoPose() const {
 
 void SkeletalCreature::restorePose(const PoseMemo& m) {
 	std::copy(m.pose, m.pose + 17, pose);
+	std::copy(m.sideAngle, m.sideAngle + 17, sideAngle);
 	posedirection = m.posedirection;
 	facialexpression = m.facialexpression;
 	eyesclosed = m.eyesclosed;
@@ -2585,6 +2588,7 @@ void SkeletalCreature::setPose(std::string s) {
 				v = v % 59 + 32;
 			c = strchr("?!X0123456789", v) ? (char)v : 'X';
 		}
+	const unsigned int faced = posedirection;
 	switch (s[0]) {
 		case '?': // towards object of attention
 			switch (direction) {
@@ -2613,6 +2617,21 @@ void SkeletalCreature::setPose(std::string s) {
 			fmt::print("internal warning: SkeletalCreature::setPose didn't understand direction {} in pose '{}'.\n", s[0], s);
 			break;
 	}
+
+	// parts the pose leaves as they are turn round with the creature, their
+	// angle kept (PoseTurn.h)
+	auto leave = [&](int part) {
+		if (const unsigned int p = PoseTurn::upright(pose[part]); p < 8)
+			sideAngle[part] = p % 4;
+		pose[part] = PoseTurn::left(pose[part], faced, posedirection, engine.version < 3, sideAngle[part]);
+	};
+	for (int i = 0; i < 14; i++)
+		if (s[i + 1] == 'X') {
+			leave(cee_lookup[i]);
+			if (i == 0 && engine.gametype == "cv") // (its ears and hair go with the head)
+				for (int part : {14, 15, 16})
+					leave(part);
+		}
 
 	for (int i = 0; i < 14; i++) {
 		int newpose = -1;
@@ -2644,7 +2663,7 @@ void SkeletalCreature::setPose(std::string s) {
 						newpose = 1;
 				}
 				break;
-			case 'X': continue; // do nothing
+			case 'X': continue; // (left as it is: above)
 			default:
 				fmt::print("internal warning: SkeletalCreature::setPose didn't understand {} in pose '{}'.\n", s[i + 1], s);
 				continue;
@@ -2653,6 +2672,7 @@ void SkeletalCreature::setPose(std::string s) {
 		assert(newpose != -1);
 
 		if (newpose < 4) {
+			sideAngle[cee_lookup[i]] = newpose;
 			// newpose gives the angle, now we need to add the offset for left/right/forward/back.
 
 			if (engine.version < 3 && posedirection > 1)
@@ -3614,7 +3634,7 @@ void SkeletalCreature::suckleTick() {
 	if (posedirection != want) {
 		// (every part turned round, angles kept; a part facing out or away,
 		// C2's one front and one back picture, 8 and 9, turned level)
-		auto turned = [&](unsigned int p) { return p < 8 ? p % 4 + want * 4 : 1 + want * 4; };
+		auto turned = [&](unsigned int p) { return PoseTurn::turned(p, want, true); };
 		for (int i = 0; i < SkeletalPartCount(); i++)
 			pose[i] = turned(pose[i]);
 		poseHead = turned(poseHead);

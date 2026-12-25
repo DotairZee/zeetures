@@ -43,6 +43,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 
 	unsigned int posedirection;
 	unsigned int pose[17];
+	unsigned int sideAngle[17] = {}; // each part's angle (0-3) when last posed: C1 and C2's front and back pictures have none (PoseTurn.h)
 	unsigned int facialexpression;
 	unsigned int pregnancy;
 	bool eyesclosed;
@@ -543,7 +544,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// everything posing changes, to put a creature back exactly as it was
 	// after posing it for a picture (portraits)
 	struct PoseMemo {
-		unsigned int pose[17], posedirection, facialexpression;
+		unsigned int pose[17], sideAngle[17], posedirection, facialexpression;
 		bool eyesclosed, calculated, downfoot_left;
 		int blinkticks, oldfootx, oldfooty, lastgoodfootx, lastgoodfooty;
 		int width, height, adjustx, adjusty, partx[17], party[17];
