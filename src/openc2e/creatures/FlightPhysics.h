@@ -17,6 +17,7 @@ constexpr float CLIMB_SPEED = 2.6f; // px/tick, straight up
 constexpr float SINK_SPEED = 2.8f; // px/tick, coming down to land
 constexpr float GLIDE_SPEED = 5.6f; // px/tick, down a slope on spread wings
 constexpr float EASE = 0.18f; // share of the way to its speed each tick
+constexpr int CROUCH_TICKS = 4, LAND_TICKS = 4, HOVER_TICKS = 6; // before it rises; landed; at the top
 constexpr float LEAST_ENERGY = 0.35f; // share of its strength it must have to set off
 constexpr float FULL_TICKS = 700.0f; // ticks a practised full flier flies level on all its strength
 constexpr float REST_TICKS = 700.0f; // ticks on the ground to get all of it back

@@ -2526,7 +2526,8 @@ void LivePreview(bool small) {
 		if (!DrawWalker(dl, a, a + size, a.y + size.y - 44, s_previewMode == 1, s_previewAge, s_previewFemale, expr, shut, 3))
 			PaintText(dl, a + ImVec2(10, 40), IM_COL32(220, 220, 220, 255), "No body or head to show.", size.x - 20);
 	} else {
-		static const std::string TURN[4] = {STANDING, "1" "44444444444444", "3" "11111111111111", "0" "44444444444444"};
+		const std::string rest = StandPose(s_previewAge, s_previewFemale);
+		const std::string TURN[4] = {rest, "1" + rest.substr(1), "3" + rest.substr(1), "0" + rest.substr(1)}; // (right, towards you, left, away)
 		const std::string& pose = TURN[(int)(now / 0.9) % 4];
 		// (each with the middle of the body in the middle, on the lower of
 		// its feet, and all at one size: they turn on the spot)

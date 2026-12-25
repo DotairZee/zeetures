@@ -216,6 +216,20 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	void placeFlier();
 	bool flyTick(); // physicsTick, while it flies: true when it moved it
 	bool renderFlying(class RenderTarget* renderer, int xoffset, int yoffset, bool wet);
+	// a flier's parts `t` of the way (0-1) from the pose it was in to the one
+	// it is in, the middle of its body at (ox, oy), in the order they are
+	// drawn: each part's picture, turned by `step` TURN_STEPs about its joint,
+	// which is at (cx, cy) in the picture and goes to (sx, sy)
+	struct PartBetween {
+		int part = 0;
+		unsigned int row = 0;
+		int step = 0, sx = 0, sy = 0, cx = 0, cy = 0;
+	};
+  public:
+	static constexpr float TURN_STEP = 5.0f * 3.14159265f / 180.0f; // turned pictures are made 5 degrees apart
+
+  protected:
+	void flyingBetween(float t, float ox, float oy, std::vector<PartBetween>& out) const;
 	bool diveTick(const WaterColumn& c, bool awake, float floatLine); // one tick under water: false when it is back at the surface
 	// the picture frame drawn for a part in a pose (pregnancy, eyes, face,
 	// a turned picture)

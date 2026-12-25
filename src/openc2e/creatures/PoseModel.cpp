@@ -2,14 +2,22 @@
 
 #include "PoseModel.h"
 
+#include "Flight.h"
+#include "FlightPhysics.h"
 #include "FlyPoses.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "SkeletalCreature.h"
+#include "SwimPhysics.h"
 #include "World.h"
+#include "fileformats/ImageUtils.h"
 #include "imageManager.h"
 
 #include <algorithm>
+#include <cmath>
+#include <functional>
+
+using namespace FlyPoses;
 
 // (family 0: nothing that looks for creatures could take it for one; it is
 // never given to the world, so nothing does)
@@ -65,10 +73,78 @@ class PoseModel::Body : public SkeletalCreature {
 			if (f >= images[i]->numframes())
 				continue;
 			const int px = partx[i] + adjustx, py = party[i] + adjusty;
-			out.push_back({i, f, &images[i]->getImageForFrame(f), px, py, px + (int)att[i].attachments[pose[i]][0], py + (int)att[i].attachments[pose[i]][1]});
+			out.push_back({i, f, 0, &images[i]->getImageForFrame(f), px, py, px + (int)att[i].attachments[pose[i]][0], py + (int)att[i].attachments[pose[i]][1]});
 		}
 		return out;
 	}
+	// put down on their feet, facing right (as the game leaves a creature that
+	// has climbed out or landed)
+	void stand() {
+		swim.on = false;
+		calculated = false;
+		air.poseKey = -1, air.poseTicks = 0;
+		setPose("2" + std::string(14, '1'));
+	}
+	// and as they stand of themselves, a moment later
+	void rest(const std::string& how) {
+		stand();
+		if (how.size() == 15)
+			setPose(how);
+	}
+	// from the middle of the body to the soles of the feet, as they are (put
+	// down, as stopSwimming and stopFlying put them on a floor), and to the
+	// foot they stand on, across
+	float soles(float* across = nullptr) {
+		float mx = 0, my = 0;
+		bodyMiddle(mx, my);
+		const int foot = attachmentY(11, 1) > attachmentY(12, 1) ? 11 : 12;
+		if (across)
+			*across = (float)attachmentX(foot, 1) + x - mx;
+		return 1 + (float)attachmentY(foot, 1) + y - my;
+	}
+	void swimTo(bool surface, int frame, float pitch, int climb) {
+		home();
+		setSwimPose(surface, frame, pitch, true, climb);
+	}
+	// flying: to a pose, eased into over so many ticks, at tick t
+	void flyOn(int which, int ticks, int t) {
+		const int before = air.poseKey;
+		setFlyPose(which, true, ticks);
+		if (air.poseKey != before)
+			posedAt = t;
+	}
+	// it as it is drawn `f` of the way (0-1) through tick t: `flying`,
+	// between two poses
+	Film::Moment drawnAt(int t, float f, bool flying, std::map<std::tuple<int, unsigned int, int>, std::pair<Image, int>>& turned) {
+		Film::Moment m;
+		const float share = !flying || air.poseTicks <= 0 ? 1.0f : std::clamp((t - posedAt + f) / air.poseTicks, 0.0f, 1.0f);
+		if (share >= 1.0f) {
+			m.parts = show();
+			bodyMiddle(m.midX, m.midY);
+			m.midX -= x, m.midY -= y;
+			return m;
+		}
+		std::vector<PartBetween> parts;
+		flyingBetween(share, 0, 0, parts);
+		for (auto& p : parts) {
+			const unsigned int frame = pictureFrame(p.part, p.row);
+			if (frame >= images[p.part]->numframes())
+				continue;
+			const Image* image = &images[p.part]->getImageForFrame(frame);
+			int cx = p.cx, cy = p.cy;
+			if (p.step) {
+				auto& [made, radius] = turned[{p.part, frame, p.step}];
+				if (!made.width)
+					made = ImageUtils::Turn(*image, cx, cy, p.step * TURN_STEP, radius);
+				image = &made, cx = cy = radius;
+			}
+			m.parts.push_back({p.part, frame, p.step, image, p.sx - cx, p.sy - cy, p.sx, p.sy});
+		}
+		return m;
+	}
+
+  private:
+	int posedAt = 0;
 };
 
 PoseModel::PoseModel() = default;
@@ -76,6 +152,7 @@ PoseModel::~PoseModel() = default;
 
 bool PoseModel::setParts(const std::array<Part, 14>& parts) {
 	body.reset();
+	turned.clear();
 	if (!world.map || !world.map->getFallbackMetaroom())
 		return false;
 	for (auto& p : parts)
@@ -106,4 +183,219 @@ std::vector<PoseModel::Drawn> PoseModel::fly(int pose) {
 
 int PoseModel::cycleLength(bool surface) {
 	return SkeletalCreature::swimCycleLength(surface);
+}
+
+// ---- moving ----
+
+static FlightPhysics::Flier flierOf(const PoseModel::Mover& who) {
+	return FlightPhysics::flier(who.power, 1, who.stage, SkeletalCreature::stagePace(who.stage));
+}
+
+bool PoseModel::fliesFast(const Mover& who) {
+	return who.style == Flight::BODY_WINGS || !FlightPhysics::slowly(FlightPhysics::LEVEL_SPEED * FlightPhysics::pace(flierOf(who), 1), true);
+}
+
+// Each move is a step taken every tick, as the game takes it (swimTick,
+// diveTick, climbTick, flyTick), first run in until it goes steadily if it
+// goes round and round. It is drawn gliding from where it was at the tick
+// before, as swimGlide draws it.
+PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
+	using namespace FlightPhysics;
+	Film film;
+	if (!body)
+		return film;
+	const bool smooth = rate > 5;
+	const float perTick = smooth ? std::clamp(rate / 10.0f, 1.0f, 6.0f) : 1.0f;
+	const float agePace = SkeletalCreature::stagePace(who.stage);
+	const bool glides = who.style == Flight::BODY_WINGS, beats = who.style == Flight::ARM_WINGS;
+	const float pace = FlightPhysics::pace(flierOf(who), 1);
+	constexpr float PI = 3.14159265f, TICK = 0.1f; // (C2: ten a second)
+	constexpr float DIVING = 45; // degrees
+
+	int ticks = 0, runIn = 0;
+	bool flying = false;
+	float x = 0, y = 0, vx = 0, vy = 0;
+	std::function<void(int)> step; // tick t (from -runIn on)
+
+	SwimPhysics::Climb climb;
+	// put down, and a moment later at rest on that same foot
+	constexpr int PUT_DOWN = 2;
+	float putAcross, restAcross;
+	body->home(), body->stand();
+	const float soles = body->soles(&putAcross);
+	body->home(), body->rest(who.rest);
+	const float restSoles = body->soles(&restAcross), restBy = putAcross - restAcross;
+
+	if (move == PADDLE) {
+		// (eight ticks round, and a ripple every six)
+		ticks = 24, runIn = 48;
+		film.hasSurface = true;
+		step = [&](int t) {
+			SwimPhysics::Body b{y, 0, vx};
+			SwimPhysics::stepAcross(b, 1, agePace);
+			vx = b.vx, x += vx;
+			if (t >= 0 && t % 6 == 0)
+				film.ripples.push_back({t * TICK, x, 0.8f});
+			body->swimTo(true, SwimPhysics::paddleFrame((unsigned int)(t + runIn), true), 0, 0);
+		};
+	} else if (move == STROKE || move == DIVE) {
+		ticks = 10, runIn = 40;
+		const float pitch = move == DIVE ? DIVING : 0;
+		step = [&, pitch](int t) {
+			const int frame = SwimPhysics::strokeFrame((unsigned int)(t + runIn));
+			// (it floats up a little as it goes, and steers against it: left out)
+			vx += (SwimPhysics::UNDER_SPEED * agePace * SwimPhysics::strokeSurge(frame % 5) - vx) * SwimPhysics::DIVE_EASE;
+			x += vx * std::cos(pitch * PI / 180), y += vx * std::sin(pitch * PI / 180);
+			body->swimTo(false, frame, pitch, 0);
+		};
+	} else if (move == HAUL_OUT || move == HOP_OUT) {
+		// paddling up to a ledge, out, and standing on it a while
+		constexpr int COMING = 12, STANDING = 14;
+		const bool hop = move == HOP_OUT;
+		const int out = hop ? SwimPhysics::HOP_CROUCH_TICKS + SwimPhysics::HOP_ARC_TICKS : SwimPhysics::GRAB_TICKS + SwimPhysics::PULL_TICKS + SwimPhysics::KNEE_TICKS;
+		ticks = COMING + out + STANDING, ticks += ticks % 2;
+		film.cut = true;
+		film.hasSurface = film.hasGround = true;
+		climb = SwimPhysics::climbOnto(0, 0, SwimPhysics::HALF_WIDTH, 1, -26);
+		film.ground = climb.floorY, film.edge = SwimPhysics::HALF_WIDTH + 2;
+		film.ripples = {{0, -COMING * SwimPhysics::PADDLE_SPEED * agePace, 0.8f}, {6 * TICK, -(COMING - 6) * SwimPhysics::PADDLE_SPEED * agePace, 0.8f}, {COMING * TICK, 0, 0.9f}};
+		x = -COMING * SwimPhysics::PADDLE_SPEED * agePace;
+		step = [&, hop, out](int t) {
+			if (t < COMING) {
+				x = -(COMING - 1 - t) * SwimPhysics::PADDLE_SPEED * agePace;
+				body->swimTo(true, SwimPhysics::paddleFrame((unsigned int)t, true), 0, 0);
+			} else if (t < COMING + out - 1) {
+				const auto s = hop ? SwimPhysics::hopOut(climb, t - COMING + 1) : SwimPhysics::haulOut(climb, t - COMING + 1);
+				body->swimTo(true, 0, s.tip, s.pose);
+				x = s.x, y = s.y;
+			} else { // (its last tick: standing)
+				const bool resting = t >= COMING + out - 1 + PUT_DOWN;
+				body->home();
+				resting ? body->rest(who.rest) : body->stand();
+				x = climb.standX + (resting ? restBy : 0), y = climb.floorY - (resting ? restSoles : soles);
+			}
+		};
+	} else {
+		flying = true;
+		Aloft doing;
+		doing.glides = glides, doing.beats = beats;
+		auto pose = [&, doing](Aloft a, int t) {
+			a.glides = doing.glides, a.beats = doing.beats;
+			float surge;
+			const int p = FlyPoses::poseFor(a, surge);
+			body->flyOn(p, FlyPoses::easeTicks(p, glides), t);
+			return surge;
+		};
+		if (move == UP_AND_DOWN) {
+			// standing, crouching, climbing to a hover (not on wings on the
+			// body, which would glide on), coming down, landing, standing
+			struct {
+				int phase = 0, count = 0, beatFrom = 0, since = 0;
+			} f;
+			const float rise = std::max(20.0f, (glides ? 50.0f : 45.0f) * (who.power >= 1 ? 1.0f : 0.8f) * hop(flierOf(who)));
+			const float floor = 0, standY = floor - soles, topY = standY - rise;
+			film.hasGround = true;
+			film.ground = floor;
+			x = 0, y = floor - restSoles;
+			step = [&, f, standY, topY, floor, pose](int t) mutable {
+				auto sail = [&](float ty, bool descending, bool hovering) {
+					Aloft a;
+					const float dy = ty - y, d = std::fabs(dy);
+					a.t = (unsigned int)(t - f.since), a.beat = (unsigned int)(t - f.beatFrom);
+					a.sinking = dy > 0, a.climbing = dy < -4, a.hovering = hovering, a.descending = descending, a.left = d;
+					const float surge = pose(a, t);
+					const float speed = (dy < 0 ? CLIMB_SPEED : SINK_SPEED) * pace * std::clamp(d / 22.0f, 0.35f, 1.0f);
+					vy += ((d > 0.5f && !hovering ? (dy < 0 ? -speed : speed) : 0) - vy) * EASE;
+					y += vy * surge + (hovering ? 0.7f * std::sin(a.t * 0.35f) : 0);
+				};
+				switch (f.phase) {
+					case 0:
+						if (++f.count > 8)
+							f = {1, 0, t, t}, y = standY;
+						else
+							break;
+						[[fallthrough]];
+					case 1:
+						body->flyOn(CROUCH, 2, t);
+						if (++f.count >= CROUCH_TICKS)
+							f.phase = 2, f.count = 0, f.beatFrom = t;
+						break;
+					case 2:
+						if (y > topY + 3) {
+							sail(topY, false, false);
+							break;
+						}
+						f.phase = 3, f.count = 0;
+						[[fallthrough]];
+					case 3:
+						if (!glides && ++f.count < HOVER_TICKS) {
+							sail(topY, false, true);
+							break;
+						}
+						f.phase = 4, f.beatFrom = t;
+						[[fallthrough]];
+					case 4:
+						sail(standY, true, false);
+						if (y >= standY - 5)
+							f.phase = 5, f.count = 0;
+						break;
+					case 5:
+						body->flyOn(CROUCH, 2, t);
+						y += (floor - soles + 4 - y) * 0.5f;
+						if (++f.count < LAND_TICKS)
+							break;
+						f.phase = 6, f.count = 0;
+						[[fallthrough]];
+					default:
+						if (++f.count == 1)
+							body->home(), body->stand(), y = standY, vy = 0;
+						else if (f.count == 1 + PUT_DOWN)
+							body->home(), body->rest(who.rest), x = restBy, y = floor - restSoles;
+						if (f.count >= 6)
+							ticks = std::min(ticks, t + 1 + (t + 1) % 2);
+				}
+			};
+			ticks = 400; // (at most: it says when it is done)
+		} else {
+			// round and round: the ticks its poses (and a hover's bob) take
+			ticks = move == HOVER ? (beats ? 90 : 18) : move == RISE ? 26 : move == SLOWLY ? (beats ? 14 : 20) : glides ? 40 : beats ? 8 : 10;
+			runIn = 2 * ticks;
+			const float up = move == RISE ? 1.0f : move == CLIMB ? 0.5f : 0.0f; // (the way it goes: a slope of 30 degrees)
+			const float along = move == RISE || move == HOVER ? 0.0f : move == CLIMB ? 0.866f : move == ALONG && glides ? 0.97f : 1.0f;
+			const float down = move == ALONG && glides ? 0.24f : 0.0f;
+			const float speed = move == HOVER ? 0 : move == RISE ? CLIMB_SPEED * pace : move == SLOWLY ? std::min(LEVEL_SPEED * pace, SLOW_BELOW) : (glides ? GLIDE_SPEED : LEVEL_SPEED) * pace;
+			step = [&, up, along, down, speed, pose](int t) {
+				Aloft a;
+				a.t = a.beat = (unsigned int)(t + runIn);
+				a.upright = move == HOVER || move == RISE, a.hovering = move == HOVER;
+				a.drifting = move == SLOWLY, a.climbing = move == RISE || move == CLIMB;
+				a.onWing = move == ALONG && glides;
+				const float surge = pose(a, t);
+				x += speed * along * surge, y += speed * (down - up) * surge;
+				if (move == HOVER)
+					y += 0.7f * (std::sin(a.t * 2 * PI / 18)); // (a gentle bob, about 0.35 a tick: here just so, to come round)
+			};
+		}
+	}
+
+	int drawnTo = 0; // moments so far
+	float beganX = 0, beganY = 0, wasX = x, wasY = y;
+	for (int t = -runIn; t < ticks; t++) {
+		wasX = x, wasY = y;
+		if (t == 0)
+			beganX = x, beganY = y;
+		step(t);
+		if (t == 0 && film.cut)
+			wasX = x, wasY = y;
+		for (; t >= 0 && drawnTo < (t + 1) * perTick - 1e-4f; drawnTo++) {
+			const float f = smooth ? std::clamp(drawnTo / perTick - t, 0.0f, 1.0f) : 1.0f;
+			film.moments.push_back(body->drawnAt(t, smooth ? f : 1.0f, flying && smooth, turned));
+			auto& m = film.moments.back();
+			m.x = wasX + (x - wasX) * f, m.y = wasY + (y - wasY) * f;
+		}
+	}
+	film.seconds = ticks * TICK;
+	if (!film.cut && !film.hasGround)
+		film.goneX = x - beganX, film.goneY = move == HOVER ? 0 : y - beganY;
+	return film;
 }

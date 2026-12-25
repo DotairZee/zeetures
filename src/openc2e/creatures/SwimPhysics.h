@@ -247,4 +247,78 @@ inline bool headsForAir(const Skill& k, float breathLeft, float ticksToAir, floa
 	return breathLeft < reserve + 1.25f * ticksToAir / std::max(1.0f, breathTicks);
 }
 
+// ---- which pose, and climbing out: shared with the Breed Builder's previews
+// (PoseModel.cpp), so that they move as the game does ----
+
+// the step of the paddle's or the stroke's cycle at tick t (going: on its way
+// somewhere, not treading water)
+inline int paddleFrame(unsigned int t, bool going) { return (int)(t / (going ? 2 : 3)); }
+inline int strokeFrame(unsigned int t) { return (int)(t / 2); }
+// under water it surges after the kick (frame: of the stroke's cycle)
+inline float strokeSurge(int frame) { return frame == 3 || frame == 4 ? 1.35f : 0.75f; }
+
+constexpr float HALF_WIDTH = 18; // px: from the middle of its body to its front, paddling
+
+// the poses of climbing out (Swimming.cpp has their angles)
+enum ClimbPose { CLIMB_GRAB = 1, CLIMB_PULL, CLIMB_KNEE, HOP_CROUCH, HOP_STRETCH, HOP_LAND };
+
+// a climb out of the water: the middle of its body from and to, the floor and
+// the x it stands on at the end
+struct Climb {
+	float fromX = 0, fromY = 0, toX = 0, toY = 0, floorY = 0, standX = 0;
+	bool east = true;
+};
+// (front: its front at the water's edge, dir its way: 1 east, -1 west)
+inline Climb climbOnto(float x, float y, float front, float dir, float ledge) {
+	return {x, y, front + dir * 6, ledge - 12, ledge, front + dir * 22, dir > 0};
+}
+// where it is t ticks into it, and how
+struct ClimbStep {
+	int pose = CLIMB_GRAB;
+	float tip = 0; // (which way it looks: degrees, nose down +)
+	float x = 0, y = 0;
+	bool done = false; // standing on the ledge next
+};
+inline float easeInOut(float u) {
+	u = std::clamp(u, 0.0f, 1.0f);
+	return u * u * (3 - 2 * u);
+}
+
+// hauling out: hands up on the ledge, then pulled up in three heaves (a
+// moment's hold after each), the near knee up, and standing; half the ticks
+// it first took (owner, 2026-12-15: "twice as fast")
+constexpr int GRAB_TICKS = 3, HEAVE_TICKS = 2, PULL_TICKS = 3 * HEAVE_TICKS, KNEE_TICKS = 3;
+inline ClimbStep haulOut(const Climb& c, int t) {
+	const float dir = c.east ? 1.0f : -1.0f;
+	const float gx = c.fromX + dir * 4, gy = c.fromY - 4, px = c.toX - dir * 4, py = c.floorY - 20;
+	if (t <= GRAB_TICKS) {
+		const float u = easeInOut((float)t / GRAB_TICKS);
+		return {CLIMB_GRAB, 0, c.fromX + (gx - c.fromX) * u, c.fromY + (gy - c.fromY) * u + ((t & 2) ? 1.0f : 0.0f), false};
+	}
+	if (t <= GRAB_TICKS + PULL_TICKS) {
+		const int k = t - GRAB_TICKS - 1, h = k / HEAVE_TICKS, in = k % HEAVE_TICKS;
+		// each heave rising, then held a tick
+		const float done = (h + std::min(1.0f, (in + 1) / (float)(HEAVE_TICKS - 1))) / 3.0f;
+		return {CLIMB_PULL, 0, gx + (px - gx) * done, gy + (py - gy) * done, false};
+	}
+	const float u = easeInOut((float)(t - GRAB_TICKS - PULL_TICKS) / KNEE_TICKS);
+	return {CLIMB_KNEE, 0, px + (c.toX + dir * 10 - px) * u, py + (c.floorY - 24 - py) * u, t >= GRAB_TICKS + PULL_TICKS + KNEE_TICKS};
+}
+
+// hopping out (amphibians), from the surface: gathering, then a hop in an arc
+// onto the ledge
+constexpr int HOP_CROUCH_TICKS = 3, HOP_ARC_TICKS = 10;
+inline ClimbStep hopOut(const Climb& c, int t) {
+	if (t <= HOP_CROUCH_TICKS)
+		return {HOP_CROUCH, 0, c.fromX, c.fromY + 2.0f * t, false};
+	const float u = (float)(t - HOP_CROUCH_TICKS) / HOP_ARC_TICKS;
+	// (y1: its middle standing on the ledge, about where the glide ended)
+	const float y0 = c.fromY + 2.0f * HOP_CROUCH_TICKS, y1 = c.toY - 8;
+	const float peak = std::min(y0, y1) - 18;
+	// (a parabola through y0, peak and y1, its top two fifths of the way)
+	const float a = u < 0.4f ? (u / 0.4f) : (1 - u) / 0.6f;
+	const float y = u < 0.4f ? y0 + (peak - y0) * (1 - (1 - a) * (1 - a)) : y1 + (peak - y1) * (1 - (1 - a) * (1 - a));
+	return {u < 0.7f ? HOP_STRETCH : HOP_LAND, u < 0.4f ? -30.0f : 10.0f, c.fromX + (c.standX - c.fromX) * easeInOut(u), y, u >= 1};
+}
+
 } // namespace SwimPhysics

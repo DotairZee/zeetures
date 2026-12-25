@@ -132,6 +132,7 @@ Pic Grey(Pic p) {
 struct Shot {
 	Pic pic;
 	int x = 0, y = 0;
+	std::vector<std::pair<int, Pt>> joints; // each part's, from the picture's corner
 };
 Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, bool shut, bool grey) {
 	const auto at = Joints(set, p);
@@ -161,6 +162,9 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 	}
 	Shot s;
 	s.pic = PaintParts(parts, &s.x, &s.y);
+	for (auto& q : parts)
+		if (q.part)
+			s.joints.push_back({q.part, {ox + at[q.part].x - s.x, oy + at[q.part].y - s.y}});
 	// (in the steps, a baby in the colours the game gives them)
 	if (float share, lift; grey && !s.pic.empty() && AgeTint(set.age, &s_proj.traits, share, lift))
 		s.pic = FromImage(ImageUtils::Mute(ToImage(s.pic), share, lift));
@@ -229,7 +233,7 @@ Film MakeStand(int age, bool female, int expression, bool shut, bool grey) {
 	const Set set(age, female);
 	if (!set.ok)
 		return f;
-	const Pose p = PoseOf(STANDING);
+	const Pose p = PoseOf(StandPose(age, female));
 	f.shots.push_back(Take(set, p, 0, -std::max(FootOf(set, p, 0).y, FootOf(set, p, 1).y), expression, shut, grey));
 	Fit(f);
 	return f;
@@ -242,6 +246,8 @@ const Film& FilmOf(bool walk, int age, bool female, int expression, bool shut, b
 	if (walk)
 		for (auto& p : WalkPoses(age, female))
 			want += p;
+	else
+		want += StandPose(age, female);
 	auto& [of, film] = kept[{walk, age, female, expression, shut, grey}];
 	if (of != want) {
 		of = want;
@@ -324,7 +330,17 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet) {
 // The poses of their everyday walk (gait 0) at an age, facing right, each
 // "2" and a digit for each part: from the genes switched on by then, the
 // later in place of the earlier, as the game takes them (processGenes)
-std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female) {
+static std::string Posed(std::string p, const std::string& last) { // (a part it leaves as it is: as in `last`)
+	p.resize(15);
+	p[0] = '2';
+	for (int k = 1; k < 15; k++)
+		if (p[k] == '?' || p[k] == '!')
+			p[k] = '1'; // (looking at something level with them)
+		else if (p[k] < '0' || p[k] > '4')
+			p[k] = last[k];
+	return p;
+}
+std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female, std::string* rest) {
 	std::map<int, std::string> poses;
 	const creatureGaitGene* gait = nullptr;
 	for (int stage = 0; stage <= age; stage++)
@@ -337,6 +353,9 @@ std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female) 
 			else if (auto* w = dynamic_cast<creatureGaitGene*>(gp.get()); w && w->drive % 16 == 0)
 				gait = w;
 		}
+	// (at rest they take pose 12, as every creature's scripts have it)
+	if (auto it = poses.find(12); rest && it != poses.end() && it->second.size() >= 15)
+		*rest = Posed(it->second, STANDING);
 	std::vector<std::string> out;
 	std::string last = STANDING;
 	// (twice round: a part a pose leaves as it is may have been put there by
@@ -347,41 +366,45 @@ std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female) 
 			auto it = poses.find(gait->pose[i]);
 			if (it == poses.end() || it->second.size() < 15)
 				continue;
-			std::string p = it->second;
-			p.resize(15);
-			p[0] = '2';
-			for (int k = 1; k < 15; k++)
-				if (p[k] == '?' || p[k] == '!')
-					p[k] = '1'; // (looking at something level with them)
-				else if (p[k] < '0' || p[k] > '4')
-					p[k] = last[k];
-			out.push_back(last = p);
+			out.push_back(last = Posed(it->second, last));
 		}
 	}
 	return out;
 }
 
-const std::vector<std::string>& WalkPoses(int age, bool female) {
-	static std::map<std::pair<int, bool>, std::vector<std::string>> kept;
+namespace {
+struct Ways {
+	std::vector<std::string> walk;
+	std::string rest = STANDING;
+};
+const Ways& WaysOf(int age, bool female) {
+	static std::map<std::pair<int, bool>, Ways> kept;
 	static int gen = -1;
 	static std::filesystem::path of;
 	if (gen != s_textGen || of != s_dir)
 		gen = s_textGen, of = s_dir, kept.clear();
 	auto it = kept.find({age, female});
 	if (it == kept.end()) {
-		std::vector<std::string> p;
+		Ways p;
 		if (auto g = ProjectGenomeRead())
-			p = WalkPosesOf(*g, age, female);
-		if (p.empty())
-			p = {STANDING}; // (no walk in their genes: they stand, as they would in the game)
+			p.walk = WalkPosesOf(*g, age, female, &p.rest);
+		if (p.walk.empty())
+			p.walk = {p.rest}; // (no walk in their genes: they stand, as they would in the game)
 		it = kept.emplace(std::make_pair(age, female), std::move(p)).first;
 	}
 	return it->second;
 }
+} // namespace
+const std::vector<std::string>& WalkPoses(int age, bool female) {
+	return WaysOf(age, female).walk;
+}
+const std::string& StandPose(int age, bool female) {
+	return WaysOf(age, female).rest;
+}
 
 // Them, walking or standing, in the box from a to b, the top of the ground
 // at `ground`; false if there is no body or head to show
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey) {
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints) {
 	// (the room is the walk's, whatever is shown, so that they never change
 	// size or place)
 	const Film& room = FilmOf(true, age, female, 0, false, grey);
@@ -391,7 +414,7 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	const float w = (float)(room.hx - room.lx), h = (float)-room.ly;
 	float z = std::floor(std::min({most, (b.x - a.x - 8) / w, (ground - a.y - 4) / h}) * 4) / 4;
 	z = std::max(z, 0.25f);
-	const double cycles = ImGui::GetTime() / f.seconds;
+	const double cycles = (at < 0 ? ImGui::GetTime() : at) / f.seconds;
 	const int n = (int)f.shots.size(), k = std::min(n - 1, (int)((cycles - std::floor(cycles)) * n));
 	const Shot& s = f.shots[k];
 	dl->PushClipRect(a, b, true);
@@ -408,6 +431,9 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	if (t.t) {
 		const ImVec2 p(std::floor((a.x + b.x) / 2 - (room.lx + room.hx) / 2.0f * z + s.x * z), std::floor(ground + s.y * z));
 		dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
+		if (joints)
+			for (auto& [part, q] : s.joints)
+				joints->push_back({part, p + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z)});
 	}
 	dl->PopClipRect();
 	return true;

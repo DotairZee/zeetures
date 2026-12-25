@@ -3,6 +3,7 @@
 // onto a ledge within reach.
 #include "creatures/SwimPhysics.h"
 
+#include <cmath>
 #include <gtest/gtest.h>
 
 using namespace SwimPhysics;
@@ -206,4 +207,52 @@ TEST(SwimDive, DivingIsLearntUnderWaterAndByWatching) {
 	learnByWatching(watcher, diver, 1, 1, 600);
 	EXPECT_GT(watcher.under, 0.05f);
 	EXPECT_LT(watcher.under, 0.2f);
+}
+
+// Climbing out: from where they paddled to standing on the ledge, never
+// jumping about on the way (the game and the Breed Builder's previews)
+TEST(SwimPhysics, HaulsOutOntoTheLedge) {
+	for (float dir : {1.0f, -1.0f}) {
+		const auto c = SwimPhysics::climbOnto(100, 200, 100 + dir * SwimPhysics::HALF_WIDTH, dir, 170);
+		const int all = SwimPhysics::GRAB_TICKS + SwimPhysics::PULL_TICKS + SwimPhysics::KNEE_TICKS;
+		// (the most it moves in a tick: a heave, a third of the way up, and the
+		// pixel it bobs as it hangs there)
+		const float heave = std::hypot(c.toX - 4 * dir - (100 + 4 * dir), 170 - 20 - 196.0f) / 3 + 1.01f;
+		float x = 100, y = 200;
+		for (int t = 1; t <= all; t++) {
+			const auto s = SwimPhysics::haulOut(c, t);
+			EXPECT_LT(std::hypot(s.x - x, s.y - y), heave) << t;
+			EXPECT_EQ(s.pose, t <= 3 ? SwimPhysics::CLIMB_GRAB : t <= 9 ? SwimPhysics::CLIMB_PULL : SwimPhysics::CLIMB_KNEE) << t;
+			EXPECT_EQ(s.done, t == all) << t;
+			x = s.x, y = s.y;
+		}
+		EXPECT_FLOAT_EQ(x, c.toX + dir * 10);
+		EXPECT_FLOAT_EQ(y, 170 - 24);
+	}
+}
+
+TEST(SwimPhysics, HopsOutInAnArc) {
+	const auto c = SwimPhysics::climbOnto(0, 0, SwimPhysics::HALF_WIDTH, 1, -26);
+	const int all = SwimPhysics::HOP_CROUCH_TICKS + SwimPhysics::HOP_ARC_TICKS;
+	float top = 0;
+	for (int t = 1; t <= all; t++) {
+		const auto s = SwimPhysics::hopOut(c, t);
+		top = std::min(top, s.y);
+		EXPECT_EQ(s.done, t == all) << t;
+		if (s.done) {
+			EXPECT_FLOAT_EQ(s.x, c.standX);
+			EXPECT_NEAR(s.y, c.toY - 8, 0.01f);
+			EXPECT_EQ(s.pose, SwimPhysics::HOP_LAND);
+		}
+	}
+	EXPECT_LT(top, c.toY - 20); // (over the ledge before it lands)
+}
+
+TEST(SwimPhysics, StrokeKeepsItsAverage) {
+	float sum = 0;
+	for (int f = 0; f < 5; f++)
+		sum += SwimPhysics::strokeSurge(f);
+	EXPECT_NEAR(sum / 5, 1, 0.02f);
+	EXPECT_EQ(SwimPhysics::paddleFrame(6, true), 3);
+	EXPECT_EQ(SwimPhysics::paddleFrame(6, false), 2);
 }

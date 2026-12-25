@@ -243,7 +243,7 @@ const std::vector<Pose>& surfaceCycle() {
 // "smooth and weird"). Angles as everywhere here: screen degrees facing
 // east, 0 ahead, 90 down, 270 up (the body from the hips to the neck, a
 // limb from its joint out); the near limbs the right ones.
-enum { CLIMB_GRAB = 1, CLIMB_PULL, CLIMB_KNEE, HOP_CROUCH, HOP_STRETCH, HOP_LAND };
+using namespace SwimPhysics; // (ClimbPose: SwimPhysics.h)
 Pose climbPoseOf(int which) {
 	struct Angles {
 		float body, arm, hand, nearThigh, nearShin, farThigh, farShin, foot;
@@ -770,7 +770,6 @@ bool open(const std::shared_ptr<Room>& a, const std::shared_ptr<Room>& b) {
 	return a == b || (world.map->hasDoor(a, b) && world.map->getDoorPerm(a, b) > 0);
 }
 constexpr int CLIMB_TICKS = 10;
-constexpr float HALF_WIDTH = 18; // px: from the middle of its body to its front, paddling
 const bool s_watch = devenv("OPENC2E_WATCH_SWIM") != nullptr; // developer aid: what each swimmer does
 const bool s_noSwim = devenv("OPENC2E_NO_SWIM") != nullptr; // developer aid: deep water as before swimming (to compare)
 // developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's three skills to s
@@ -1026,13 +1025,12 @@ void SkeletalCreature::startClimb(float ledge, float front, float dir, float sur
 	water.climb = 0;
 	water.climbStyle = climbStyleFor(amphibian);
 	swimRipple(water.x, surface, 0.9f);
-	water.fromX = water.x;
-	water.fromY = water.y;
-	water.toX = front + dir * 6;
-	water.toY = ledge - 12;
-	water.floorY = ledge;
-	water.standX = front + dir * 22;
-	water.east = dir > 0;
+	const Climb c = climbOnto(water.x, water.y, front, dir, ledge);
+	water.fromX = c.fromX, water.fromY = c.fromY;
+	water.toX = c.toX, water.toY = c.toY;
+	water.floorY = c.floorY;
+	water.standX = c.standX;
+	water.east = c.east;
 	// (from the bed: kicking up to the surface first, 12 px a tick)
 	water.riseTicks = water.climbStyle == 1 ? std::max(0, (int)std::ceil((water.y - (surface + 8)) / 12.0f)) : 0;
 	// a weak swimmer hauling itself out may not make it this time
@@ -1055,7 +1053,7 @@ bool SkeletalCreature::climbTick() {
 		climbShotFrame = t; // (and on for a while after, as it stands: swimTick)
 		climbShotsLeft = 50;
 	}
-	auto ease = [](float u) { u = std::clamp(u, 0.0f, 1.0f); return u * u * (3 - 2 * u); };
+	const auto ease = easeInOut;
 	auto put = [&](float px, float py) {
 		water.x = px, water.y = py;
 		float mx, my;
@@ -1066,28 +1064,16 @@ bool SkeletalCreature::climbTick() {
 	if (water.climbStyle == 1) {
 		// hopping out (amphibians): kicking up from the bed, gathering at the
 		// surface, then a hop in an arc onto the ledge
-		const int rise = water.riseTicks, crouch = 3, arc = 10;
+		const int rise = water.riseTicks;
 		if (t <= rise) {
 			setSwimPose(false, t / 2, -80, water.east);
 			put(water.fromX, water.fromY - 12.0f * t);
 			return true;
 		}
-		const float sy = water.fromY - 12.0f * rise;
-		if (t <= rise + crouch) {
-			setSwimPose(true, 0, 0, water.east, HOP_CROUCH);
-			put(water.fromX, sy + 2.0f * (t - rise));
-			return true;
-		}
-		const float u = (float)(t - rise - crouch) / arc;
-		// (y1: its middle standing on the ledge, about where the glide ended)
-		const float y0 = sy + 2.0f * crouch, y1 = water.toY - 8;
-		const float peak = std::min(y0, y1) - 18;
-		// (a parabola through y0, peak and y1, its top two fifths of the way)
-		const float a = u < 0.4f ? (u / 0.4f) : (1 - u) / 0.6f;
-		const float y = u < 0.4f ? y0 + (peak - y0) * (1 - (1 - a) * (1 - a)) : y1 + (peak - y1) * (1 - (1 - a) * (1 - a));
-		setSwimPose(true, 0, u < 0.4f ? -30 : 10, water.east, u < 0.7f ? HOP_STRETCH : HOP_LAND);
-		put(water.fromX + (water.standX - water.fromX) * ease(u), y);
-		if (u >= 1)
+		const ClimbStep s = hopOut({water.fromX, water.fromY - 12.0f * rise, water.toX, water.toY, water.floorY, water.standX, water.east}, t - rise);
+		setSwimPose(true, 0, s.tip, water.east, s.pose);
+		put(s.x, s.y);
+		if (s.done)
 			stopSwimming("hopped out", water.floorY, water.standX);
 		return true;
 	}
@@ -1128,45 +1114,27 @@ bool SkeletalCreature::climbTick() {
 		return true;
 	}
 	if (water.climbStyle == 2) {
-		// hauling out: hands up on the ledge, then pulled up in three heaves
-		// (a moment's hold after each), the near knee up, and standing; half
-		// the ticks it first took (owner, 2026-12-15: "twice as fast")
-		const int grab = 3, heave = 2, pull = 3 * heave, knee = 3;
-		const float gx = water.fromX + dir * 4, gy = water.fromY - 4;
-		const float px = water.toX - dir * 4, py = water.floorY - 20;
-		if (t <= grab) {
+		// hauling out (SwimPhysics::haulOut)
+		const ClimbStep s = haulOut({water.fromX, water.fromY, water.toX, water.toY, water.floorY, water.standX, water.east}, t);
+		if (const int k = t - GRAB_TICKS - 1 - 2 * HEAVE_TICKS; water.slips && k >= 0 && k < HEAVE_TICKS) {
+			// not strong enough for the third heave: sliding back into the water
+			const float gx = water.fromX + dir * 4, gy = water.fromY - 4, at = gy + 2.0f / 3.0f * (water.floorY - 20 - gy);
 			setSwimPose(true, 0, 0, water.east, CLIMB_GRAB);
-			const float u = ease((float)t / grab);
-			put(water.fromX + (gx - water.fromX) * u, water.fromY + (gy - water.fromY) * u + ((t & 2) ? 1.0f : 0.0f));
-			return true;
-		}
-		if (t <= grab + pull) {
-			const int k = t - grab - 1, h = k / heave, in = k % heave;
-			// each heave rising, then held a tick
-			const float done = (h + std::min(1.0f, (in + 1) / (float)(heave - 1))) / 3.0f;
-			if (water.slips && h == 2) {
-				// not strong enough: sliding back into the water
-				setSwimPose(true, 0, 0, water.east, CLIMB_GRAB);
-				const float back = (float)(in + 1) / heave;
-				put(gx + (water.fromX - gx) * back, gy + 2.0f / 3.0f * (py - gy) + (water.fromY - (gy + 2.0f / 3.0f * (py - gy))) * back);
-				if (in + 1 >= heave) {
-					water.climb = -1;
-					water.climbStyle = 0;
-					water.climbAgain = world.tickcount + 60;
-					swimRipple(water.x, water.fromY - 10, 0.7f);
-					if (s_watch)
-						fmt::print("* WATCH SWIM t{} unid {} slips back into the water\n", world.tickcount, getUNID());
-				}
-				return true;
+			const float back = (float)(k + 1) / HEAVE_TICKS;
+			put(gx + (water.fromX - gx) * back, at + (water.fromY - at) * back);
+			if (k + 1 >= HEAVE_TICKS) {
+				water.climb = -1;
+				water.climbStyle = 0;
+				water.climbAgain = world.tickcount + 60;
+				swimRipple(water.x, water.fromY - 10, 0.7f);
+				if (s_watch)
+					fmt::print("* WATCH SWIM t{} unid {} slips back into the water\n", world.tickcount, getUNID());
 			}
-			setSwimPose(true, 0, 0, water.east, CLIMB_PULL);
-			put(gx + (px - gx) * done, gy + (py - gy) * done);
 			return true;
 		}
-		const float u = ease((float)(t - grab - pull) / knee);
-		setSwimPose(true, 0, 0, water.east, CLIMB_KNEE);
-		put(px + (water.toX + dir * 10 - px) * u, py + (water.floorY - 24 - py) * u);
-		if (t >= grab + pull + knee)
+		setSwimPose(true, 0, 0, water.east, s.pose);
+		put(s.x, s.y);
+		if (s.done)
 			stopSwimming("climbed out", water.floorY, water.standX);
 		return true;
 	}
@@ -1511,9 +1479,9 @@ bool SkeletalCreature::swimTick() {
 	// the pose: paddling at the surface; swimming up from deeper
 	const bool deep = water.y - floatLine > SwimPhysics::SWIM_UP_DEPTH;
 	if (deep && awake)
-		setSwimPose(false, (int)(world.tickcount / 2), way ? -45.0f : -70.0f, water.east);
+		setSwimPose(false, strokeFrame(world.tickcount), way ? -45.0f : -70.0f, water.east);
 	else
-		setSwimPose(true, awake ? (int)(world.tickcount / (way ? 2 : 3)) : 1, 0, water.east);
+		setSwimPose(true, awake ? paddleFrame(world.tickcount, way != 0) : 1, 0, water.east);
 	// ripples spreading from it at the surface: paddling, treading water, or limp
 	if (!deep && world.tickcount >= swimFx.lastRipple + (!awake ? 30u : way ? 6u : 12u)) {
 		swimRipple(water.x, c.surface, !awake ? 0.35f : way ? 0.8f : 0.5f);
@@ -1824,7 +1792,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	}
 	const float dx = tx - water.x, dy = ty - water.y;
 	SwimPhysics::Body b{water.y, water.vy, water.vx};
-	const int cycle = swimCycleLength(false), frame = (int)(world.tickcount / 2);
+	const int cycle = swimCycleLength(false), frame = strokeFrame(world.tickcount);
 	if (awake) {
 		if (dx > 6)
 			water.east = true;
@@ -1832,7 +1800,7 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 			water.east = false;
 		water.pitch = SwimPhysics::turnToward(water.pitch, std::atan2(dy, std::max(std::fabs(dx), 1.0f)) * 180 / PI);
 		const float r = water.pitch * PI / 180;
-		float sp = speed * (frame % cycle == 3 || frame % cycle == 4 ? 1.35f : 0.75f); // (it surges after the kick)
+		float sp = speed * strokeSurge(frame % cycle); // (it surges after the kick)
 		if (want && pts.size() == 1)
 			sp *= std::clamp(std::hypot(dx, dy) / 30, 0.2f, 1.0f); // (slowing as it gets there)
 		SwimPhysics::stepDive(b, (water.east ? 1 : -1) * std::cos(r), std::sin(r), sp);

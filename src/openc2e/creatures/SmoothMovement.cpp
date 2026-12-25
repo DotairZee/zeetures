@@ -65,7 +65,7 @@ const int PARENT[PARTS] = {-1, 0, 0, 0, 0, 0, 0, 2, 3, 4, 5, 7, 8, 6};
 const int JOINT[PARTS] = {-1, 0, 1, 2, 3, 4, 5, 1, 1, 1, 1, 1, 1, 1};
 
 const float PI = 3.14159265f;
-const float STEP = 5.0f * PI / 180.0f; // turned pictures are made 5 degrees apart
+const float STEP = SkeletalCreature::TURN_STEP;
 const float SHORT_BONE = 4.0f; // px: a part whose joint and end are nearer than this has no angle to speak of
 const float MOST_TURN = 100.0f * PI / 180.0f; // between neighboring pictures; more is a joint file's oddity
 const float EVEN = 0.7f; // how much of a walk's unevenness is taken out
@@ -739,6 +739,23 @@ bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yof
 	float mx, my;
 	if (t >= 1.0f || !bodyMiddle(mx, my))
 		return false; // (all of the way there: drawn as it is)
+	int gx = 0, gy = 0;
+	swimGlide(gx, gy);
+	std::vector<PartBetween> parts;
+	flyingBetween(t, mx - (float)(int)x + (float)(xoffset + gx), my - (float)(int)y + (float)(yoffset + gy), parts);
+	for (auto& p : parts) {
+		const unsigned int frame = pictureFrame(p.part, p.row);
+		if (p.step == 0)
+			drawPart(renderer, images[p.part], frame, p.sx - p.cx, p.sy - p.cy, RenderOptions{}, wet);
+		else {
+			Turned& q = turned(images[p.part], frame, p.cx, p.cy, p.step);
+			drawPart(renderer, q.image, 0, p.sx - q.radius, p.sy - q.radius, RenderOptions{}, wet);
+		}
+	}
+	return true;
+}
+
+void SkeletalCreature::flyingBetween(float t, float ox, float oy, std::vector<PartBetween>& out) const {
 	auto snaps = [&](int i) { return air.wingsSnap && (i == 4 || i == 5 || i == 9 || i == 10); };
 	auto fromOf = [&](int i) { return snaps(i) ? pose[i] : air.from[i]; };
 	// where joint `id` of a part's picture is from its own joint
@@ -757,17 +774,15 @@ bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yof
 	float h1x, h1y, h2x, h2y;
 	between(0, 1, h1x, h1y);
 	between(0, 2, h2x, h2y);
-	int gx = 0, gy = 0;
-	swimGlide(gx, gy);
 	float jx[PARTS], jy[PARTS];
-	jx[0] = mx - (h1x + h2x) / 4 - (float)(int)x + (float)(xoffset + gx);
-	jy[0] = my - (h1y + h2y) / 4 - (float)(int)y + (float)(yoffset + gy);
+	jx[0] = ox - (h1x + h2x) / 4;
+	jy[0] = oy - (h1y + h2y) / 4;
 	for (int i = 1; i < PARTS; i++) {
-		float ox = 0, oy = 0;
+		float dx = 0, dy = 0;
 		if (JOINT[i] > 0 || PARENT[i] != 0)
-			between(PARENT[i], JOINT[i], ox, oy);
-		jx[i] = jx[PARENT[i]] + ox;
-		jy[i] = jy[PARENT[i]] + oy;
+			between(PARENT[i], JOINT[i], dx, dy);
+		jx[i] = jx[PARENT[i]] + dx;
+		jy[i] = jy[PARENT[i]] + dy;
 	}
 	auto axisOf = [&](int part, unsigned int row, float& axis) {
 		for (auto& c : swimChoices[part])
@@ -788,16 +803,8 @@ bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yof
 			if (const float turn = wrapped(fb - fa); std::fabs(turn) <= MOST_TURN)
 				step = (int)std::lround((row == a ? turn * t : turn * (t - 1)) / STEP);
 		auto& at = att[i].attachments[row];
-		const int cx = (int)at[0], cy = (int)at[1], sx = (int)std::lround(jx[i]), sy = (int)std::lround(jy[i]);
-		const unsigned int frame = pictureFrame(i, row);
-		if (step == 0)
-			drawPart(renderer, images[i], frame, sx - cx, sy - cy, RenderOptions{}, wet);
-		else {
-			Turned& p = turned(images[i], frame, cx, cy, step);
-			drawPart(renderer, p.image, 0, sx - p.radius, sy - p.radius, RenderOptions{}, wet);
-		}
+		out.push_back({i, row, step, (int)std::lround(jx[i]), (int)std::lround(jy[i]), (int)at[0], (int)at[1]});
 	}
-	return true;
 }
 
 /* vim: set noet: */

@@ -283,7 +283,8 @@ Pic Compose(int age, bool female, const std::string& pose, int expression = 0, b
 // walking, as the game does it (BreedBuilderWalk.cpp)
 extern const std::string STANDING; // the pose string of one standing, facing right
 const std::vector<std::string>& WalkPoses(int age, bool female); // their own genome's, in turn
-std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female); // (empty: it has no walk)
+std::vector<std::string> WalkPosesOf(const genomeFile& g, int age, bool female, std::string* rest = nullptr); // (empty: it has no walk; rest: the pose they stand in, at rest, if it has one)
+const std::string& StandPose(int age, bool female); // their own genome's, at rest
 struct WalkSteps {
 	std::vector<int> planted; // from each pose to the next: the foot that stays put, 0 far or 1 near
 	std::vector<float> step, even; // how far that takes the body; how far off to draw it, for an even speed
@@ -294,7 +295,8 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 // `most` times the game's size; grey: what is neither drawn nor taken from a
 // breed is a grey shape, and a baby or an ancient one has the game's colours
 // for their age (AgeTint). False if there is nothing to show
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false);
+// (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen)
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
 bool Mine(int part, bool female);

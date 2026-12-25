@@ -72,7 +72,8 @@ constexpr int DOOR_PERM = 200; // a doorway must stand this far open to fly thro
 constexpr float ROOM_HIGH = 56, DOOR_WIDE = 52; // px: the least doorway up and across
 constexpr float HEAD_ROOM = 34; // px: the middle of its body keeps this far under a ceiling
 constexpr int SHAKE_TICKS = 14; // shaking the water off before setting off
-constexpr int CROUCH_TICKS = 4, LAND_TICKS = 4, HOVER_TICKS = 6, STUCK_TICKS = 25;
+constexpr int STUCK_TICKS = 25;
+using FlightPhysics::CROUCH_TICKS, FlightPhysics::LAND_TICKS, FlightPhysics::HOVER_TICKS;
 constexpr float WATCH_X = 400, WATCH_Y = 300; // px: others this near learn by watching
 
 // ---- the poses (screen degrees facing east: 0 ahead, 90 down, 180 behind;
@@ -143,9 +144,6 @@ const FlyPose& poseOf(int which) {
 		return v;
 	}();
 	return all[std::clamp(which, 0, POSES - 1)];
-}
-bool wingBeat(int which) {
-	return (which >= BEAT_UP && which <= ROW_UNDER) || (which >= STROKE_UP && which <= STROKE_DOWN);
 }
 
 int otherSide(int i) {
@@ -888,20 +886,15 @@ bool SkeletalCreature::flyTick() {
 	const float nearing = last && !circling ? std::clamp(d / (upright ? 22.0f : 45.0f), 0.35f, 1.0f) : 1.0f;
 	speed *= nearing;
 	float surge = 1;
-	int pose = HOVER;
-	const unsigned int beat = world.tickcount - air.beatFrom;
-	if (beats) {
-		const int b = FlightPhysics::beatAt(drifting ? FlightPhysics::SLOW : upright ? FlightPhysics::RISING : FlightPhysics::LEVEL, beat, surge);
-		pose = drifting ? STROKE_UP + b : upright ? BEAT_UP + b : ROW_FWD + b;
-		if (hovering)
-			surge = 1;
-		else if (upright && dy > 0) // (sinking, each downstroke checks it)
-			surge = b == 0 ? 1.5f : 0.6f;
-	} else if (glides) {
-		static const int sway[] = {HANG_FWD, HANG, HANG_BACK, HANG};
-		pose = air.phase == Air::DESCENDING ? FLARE : gliding || circling ? ((t / 20) % 2 ? HANG_BACK : HANG) : sway[(t * 10 / 65) % 4];
-	} else
-		pose = air.phase == Air::DESCENDING ? (d < 30 ? BRAKE : HOVER) : upright ? ((t / 9) % 2 ? HOVER2 : HOVER) : drifting ? DRIFT1 + (int)((t / 5) % 4) : climbing ? LEAN : SUPER;
+	Aloft doing;
+	doing.glides = glides, doing.beats = beats;
+	doing.t = t, doing.beat = world.tickcount - air.beatFrom;
+	doing.upright = upright, doing.drifting = drifting;
+	doing.climbing = climbing, doing.sinking = dy > 0, doing.hovering = hovering;
+	doing.onWing = gliding || circling;
+	doing.descending = air.phase == Air::DESCENDING;
+	doing.left = d;
+	const int pose = poseFor(doing, surge);
 	const float want = hovering || d < 0.5f ? 0 : speed;
 	air.vx += ((d > 0 ? dx / d : 0) * want - air.vx) * FlightPhysics::EASE;
 	air.vy += ((d > 0 ? dy / d : 0) * want - air.vy) * FlightPhysics::EASE;
@@ -974,7 +967,7 @@ bool SkeletalCreature::flyTick() {
 		air.count = 0;
 		air.floorY = air.goalY;
 	}
-	setFlyPose(pose, air.east, wingBeat(pose) ? 2 : glides ? 6 : 4);
+	setFlyPose(pose, air.east, easeTicks(pose, glides));
 	placeFlier();
 	if (s_watch && t % 20 == 0)
 		fmt::print("* WATCH FLIGHT t{} unid {} at {:.0f},{:.0f} going {:.1f},{:.1f} {}{} point {} of {}, strength {:.2f}\n", world.tickcount, getUNID(), air.x, air.y, mvx, mvy,

@@ -3,6 +3,7 @@
 // and the sums of flying hold together.
 #include "creatures/Flight.h"
 #include "creatures/FlightPhysics.h"
+#include "creatures/FlyPoses.h"
 #include "fileformats/genomeFile.h"
 
 #include <functional>
@@ -208,3 +209,35 @@ TEST(FlightPhysics, WhatTheyAreSaidToDo) {
 }
 
 /* vim: set noet: */
+
+// Which pose for what they are doing (the game and the Breed Builder's previews)
+TEST(Flight, PoseForWhatTheyDo) {
+	using namespace FlyPoses;
+	float surge = 0;
+	Aloft a;
+	a.upright = false;
+	EXPECT_EQ(poseFor(a, surge), SUPER);
+	a.climbing = true;
+	EXPECT_EQ(poseFor(a, surge), LEAN);
+	a.climbing = false, a.drifting = true;
+	for (unsigned int t = 0; t < 40; t++) {
+		a.t = t;
+		EXPECT_EQ(poseFor(a, surge), DRIFT1 + (int)(t / 5 % 4));
+	}
+	a = Aloft();
+	a.descending = true, a.left = 60;
+	EXPECT_EQ(poseFor(a, surge), HOVER);
+	a.left = 10;
+	EXPECT_EQ(poseFor(a, surge), BRAKE);
+	a.glides = true;
+	EXPECT_EQ(poseFor(a, surge), FLARE);
+	a.descending = false, a.onWing = true;
+	EXPECT_EQ(poseFor(a, surge), HANG);
+	a = Aloft();
+	a.beats = true, a.hovering = true;
+	EXPECT_EQ(poseFor(a, surge), BEAT_UP);
+	EXPECT_FLOAT_EQ(surge, 1);
+	EXPECT_EQ(easeTicks(BEAT_UP, false), 2);
+	EXPECT_EQ(easeTicks(HANG, true), 6);
+	EXPECT_EQ(easeTicks(SUPER, false), 4);
+}
