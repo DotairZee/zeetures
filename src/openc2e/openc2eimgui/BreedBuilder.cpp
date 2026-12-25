@@ -1875,12 +1875,20 @@ bool Install(std::string& msg) {
 	BreedTraits::Traits traits = s_proj.traits;
 	if (traits.name.empty())
 		traits.name = s_proj.name;
+	// (what the player chose in their worlds stays, unless the breed is new
+	// or its own way of getting about has changed)
+	bool sameWays = false;
+	if (const BreedTraits::Traits* was = BreedTraits::of(s_proj.species, s_proj.slot))
+		sameWays = was->flight == traits.flight && was->hops == traits.hops;
 	if (!BreedTraits::install(traits, s_proj.species, s_proj.slot, main, ProjectFile, &files)) {
 		msg = "Couldn't write the breed's own file into " + BreedTraits::folder().string() + ".";
 		return false;
 	}
-	Flight::setBreedStyle(s_proj.species, s_proj.slot, traits.flight > 0 ? traits.flight : -1);
-	Hopping::setBreedStyle(s_proj.species, s_proj.slot, traits.hops > 0 ? traits.hops : -1);
+	// it hops and flies as it was made to, in every world (Hopping::breedStyle)
+	if (!sameWays) {
+		Hopping::forgetBreed(s_proj.species, s_proj.slot);
+		Flight::forgetBreed(s_proj.species, s_proj.slot);
+	}
 	KnownBreeds(true);
 	BreedInfo b;
 	b.species = s_proj.species;
@@ -1924,6 +1932,10 @@ bool Install(std::string& msg) {
 		Achievements::note("house_rules");
 	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
 		breedSlotName(s_proj.slot));
+	const bool hopsOff = traits.hops > 0 && !Hopping::on(), flightOff = traits.flight > 0 && !Flight::on();
+	if (hopsOff || flightOff)
+		msg += fmt::format(" To see them {}, tick {} in File > Preferences > World.", hopsOff && flightOff ? "hop and fly" : hopsOff ? "hop" : "fly",
+			hopsOff && flightOff ? "\"Creatures can hop\" and \"Creatures can fly\"" : hopsOff ? "\"Creatures can hop\"" : "\"Creatures can fly\"");
 	return true;
 }
 

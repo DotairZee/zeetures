@@ -521,6 +521,8 @@ bool SkeletalCreature::takeOff(float gx, float gy, const char* why, bool homewar
 	if (world.history) {
 		const std::string mon = world.history->findMoniker(creature->getGenome());
 		Achievements::note("first_flight", mon);
+		if (hopStyle() != 0) // (Hopping::NONE)
+			Achievements::note("hop_and_away", mon);
 		Achievements::noteItem("every_which_way", Flight::styleKey(air.style), mon);
 		if (carrying)
 			Achievements::note("air_mail", mon);
@@ -738,7 +740,7 @@ bool SkeletalCreature::flyTick() {
 			oc->flyHome.set = false;
 		}
 		// where its mind would have it fly
-		if (oc->mindFly && !falling) {
+		if (oc->mindFly && !falling && !hop.inAir) { // (a hopper lands first)
 			oc->mindFly = false;
 			takeOff(oc->mindFlyX, oc->mindFlyY, "its choice");
 		}

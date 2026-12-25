@@ -1017,7 +1017,8 @@ static float DrawShelves(float NW, float NH) {
 		if (hovered >= 0 && !st.pressed) {
 			const C2EggInfo& egg = s_c2eggs[items[hovered]];
 			const int flies = BreedFlightBadge(egg.species, egg.slot), hops = BreedHopBadge(egg.species, egg.slot);
-			ImGuiUtils::SetTooltip("%s\n%s%s%s", egg.label.c_str(), flies ? fmt::format("Flight: {}\n", Flight::styleName(flies)).c_str() : "", hops ? fmt::format("Hopping: {}\n", Hopping::styleName(hops)).c_str() : "",
+			ImGuiUtils::SetTooltip("%s\n%s%s%s", egg.label.c_str(), hops ? fmt::format("Hopping: {}{}\n", Hopping::styleName(hops), Hopping::on() ? "" : " (off in this world: File > Preferences > World)").c_str() : "",
+				flies ? fmt::format("Flight: {}{}\n", Flight::styleName(flies), Flight::on() ? "" : " (off in this world: File > Preferences > World)").c_str() : "",
 				egg.taken ? "In the world now." : "Click to choose it; double-click to place it in the world.");
 		}
 
@@ -1048,12 +1049,9 @@ static float DrawShelves(float NW, float NH) {
 				DrawTexture(*front, ImVec2(cx - front->width / 2, ny));
 			// how its breed flies, if it is set to: on the front of the nest,
 			// clear of the egg (owner, 2026-12-23: "18, on the nest")
-			// (and how it hops, beside it: owner, 2026-12-24)
+			// (and how it hops, first: owner, 2026-12-24 and 2026-12-25)
 			if (!egg.taken) {
-				const int flies = BreedFlightBadge(egg.species, egg.slot), hops = BreedHopBadge(egg.species, egg.slot);
-				const float apart = flies && hops ? 11 : 0;
-				DrawFlightBadge(dl, ImVec2(cx - apart, ny + s_nest_rim + 13), 9, flies);
-				DrawHopBadge(dl, ImVec2(cx + apart, ny + s_nest_rim + 13), 9, hops);
+				DrawBreedBadges(dl, ImVec2(cx, ny + s_nest_rim + 13), 9, egg.species, egg.slot);
 			}
 			DrawLabel(dl, egg.breed, sel, cx, SY + 28);
 		}
@@ -1161,9 +1159,9 @@ static void DrawCard(float CW, float NH) {
 		ImVec2 sz(e->width * sc, e->height * sc);
 		ImVec2 at(mid - std::floor(sz.x / 2), p0.y + 14 + std::floor((110 - sz.y) / 2));
 		dl->AddImage(e->as<ImTextureID>(), at, at + sz);
-		const int flies = BreedFlightBadge(egg.species, egg.slot);
-		DrawFlightBadge(dl, at + ImVec2(sz.x - 2, sz.y - 14), 17, flies);
-		DrawHopBadge(dl, at + ImVec2(sz.x - 2 + (flies ? 38 : 0), sz.y - 14), 17, BreedHopBadge(egg.species, egg.slot));
+		// (one at the egg's side; two under its middle, as on the nests)
+		const bool two = BreedFlightBadge(egg.species, egg.slot) && BreedHopBadge(egg.species, egg.slot);
+		DrawBreedBadges(dl, ImVec2(two ? mid : at.x + sz.x - 2, at.y + sz.y - (two ? 1 : 14)), 17, egg.species, egg.slot);
 	}
 	ImGui::SetCursorPos(ImVec2(16, 134));
 	if (ImFont* f = NurseryFont(17)) {
@@ -1185,9 +1183,9 @@ static void DrawCard(float CW, float NH) {
 	CardRow("Sex", egg.gender == 1 ? "male" : egg.gender == 2 ? "female" : egg.sexes == 1 ? "male (its breed has only male pictures)" : egg.sexes == 2 ? "female (its breed has only female pictures)" : "unknown until it hatches", CW);
 	if (b) {
 		ImGui::SetCursorPosX(16);
-		BreedFlightSetting(b->species, b->slot, egg.breed, CW - 90);
+		BreedHopSetting(b->species, b->slot, egg.breed, CW - 32);
 		ImGui::SetCursorPosX(16);
-		BreedHopSetting(b->species, b->slot, egg.breed, CW - 90);
+		BreedFlightSetting(b->species, b->slot, egg.breed, CW - 32);
 	}
 	std::string genome;
 	if (egg.imported)

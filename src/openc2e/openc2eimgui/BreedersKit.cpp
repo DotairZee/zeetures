@@ -2062,10 +2062,12 @@ static void installPlan(ImportPlan& plan) {
 					return std::vector<uint8_t>();
 				},
 				&b.files);
-			if (plan.traits.flight > 0)
-				Flight::setBreedStyle(g.species, g.target, plan.traits.flight);
-			if (plan.traits.hops > 0)
-				Hopping::setBreedStyle(g.species, g.target, plan.traits.hops);
+			// it hops and flies as it was made to, in every world
+			// (Hopping::breedStyle); a later version keeps what was chosen
+			if (!plan.takesPlace(g)) {
+				Hopping::forgetBreed(g.species, g.target);
+				Flight::forgetBreed(g.species, g.target);
+			}
 		}
 		added.push_back(b);
 		installed++;
@@ -2181,8 +2183,8 @@ static void removeBreed(const BreedInfo& b) {
 	for (auto& k : KnownBreeds())
 		if (k.species == b.species && k.slot == b.slot)
 			k.imported = false;
-	Flight::setBreedStyle(b.species, b.slot, -1); // (whatever is put there next starts afresh)
-	Hopping::setBreedStyle(b.species, b.slot, -1);
+	Flight::forgetBreed(b.species, b.slot); // (whatever is put there next starts afresh)
+	Hopping::forgetBreed(b.species, b.slot);
 	SaveBreedRegistry();
 	s_breed_message = fmt::format("Removed {} ({} files).", BreedLabel(b), n);
 	KnownBreeds(true);
@@ -2400,6 +2402,9 @@ static void installThis(ImportPlan& plan) {
 	s_breed_message = before + s_breed_message;
 }
 
+constexpr float PAGE_TEXT = 520; // px: how wide the Breeds page's own text is
+constexpr float PAGE_BODY = 522; // and how tall its list and the chosen breed's side
+
 static void ImportReview() {
 	ImportPlan& plan = *s_plan;
 	ImGui::SeparatorText("Import");
@@ -2408,29 +2413,48 @@ static void ImportReview() {
 	ImGui::Text("From: %s", plan.source.c_str());
 	ImGui::SetNextItemWidth(260);
 	ImGui::InputText("Name", plan.name, sizeof(plan.name));
+	// all there is to say of it, in a box that scrolls: always the same size,
+	// however long its maker's description (owner, 2026-12-25)
+	ImGui::BeginChild("about", ImVec2(PAGE_TEXT, 6 * ImGui::GetTextLineHeightWithSpacing() + 2 * ImGui::GetStyle().WindowPadding.y), ImGuiChildFlags_Borders);
+	ImGui::PushTextWrapPos(0);
 	for (auto& p : plan.problems)
 		ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", p.c_str());
 	if (plan.traitsFile >= 0) {
 		const auto& t = plan.traits;
 		std::string has;
 		auto add = [&](bool on, const char* what) { has += !on ? "" : (has.empty() ? "" : ", ") + std::string(what); };
-		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.flight > 0, "flight");
+		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
 		add(t.egg.kind != BreedTraits::Egg::USUAL, "an egg"), add(!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "a voice");
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 520);
 		ImGui::TextWrapped("Made in Zeetures%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
 		if (!t.about.empty())
 			ImGui::TextDisabled("%s", t.about.c_str());
-		ImGui::PopTextWrapPos();
 	}
 	if (!plan.brain.empty()) {
 		ImGui::TextUnformatted("Its brain, in Zeetures:");
-		ImGui::PushTextWrapPos(0);
-		for (auto& b : plan.brain)
-			ImGui::BulletText("%s", b.c_str());
-		ImGui::PopTextWrapPos();
+		for (auto& b : plan.brain) {
+			ImGui::Bullet();
+			ImGui::TextWrapped("%s", b.c_str());
+		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("The original brain is not run: each added lobe gets a role in Zeetures's mind (brain-profiles.txt).");
 	}
+	if (!plan.genomes.empty() || !plan.eggs.empty() || !plan.notes.empty())
+		ImGui::TextDisabled("Also: %d genome%s, %d note file%s, %d egg%s (breed slots in them follow any move).",
+			(int)plan.genomes.size(), plan.genomes.size() == 1 ? "" : "s", (int)plan.notes.size(), plan.notes.size() == 1 ? "" : "s",
+			(int)plan.eggs.size(), plan.eggs.size() == 1 ? "" : "s");
+	if (!plan.cobs.empty())
+		ImGui::TextDisabled("And %d object%s for the Agent Injector.", (int)plan.cobs.size(), plan.cobs.size() == 1 ? "" : "s");
+	if (!plan.skipped.empty()) {
+		std::string names;
+		for (size_t i : plan.skipped)
+			names += (names.empty() ? "" : ", ") + plan.files[i].name;
+		ImGui::TextDisabled("Not used: %s", names.c_str());
+	}
+	ImGui::TextDisabled("Files go to your openC2e data folder, never the game's.");
+	if (!s_breed_message.empty()) // (of the one before, when there are several)
+		ImGui::TextUnformatted(s_breed_message.c_str());
+	ImGui::PopTextWrapPos();
+	ImGui::EndChild();
 	if (bool done = false; OldBorgDialog(plan, done)) {
 		if (done)
 			s_plan.reset();
@@ -2501,21 +2525,6 @@ static void ImportReview() {
 		ImGui::Checkbox(fmt::format("Point it at {} (slot {})", q.breed, breedSlotName(q.movedTo)).c_str(), &q.remap);
 		ImGui::PopID();
 	}
-	if (!plan.genomes.empty() || !plan.eggs.empty() || !plan.notes.empty())
-		KitNote("Also: %d genome%s, %d note file%s, %d egg%s (breed slots in them follow any move).",
-			(int)plan.genomes.size(), plan.genomes.size() == 1 ? "" : "s", (int)plan.notes.size(), plan.notes.size() == 1 ? "" : "s",
-			(int)plan.eggs.size(), plan.eggs.size() == 1 ? "" : "s");
-	if (!plan.cobs.empty())
-		ImGui::TextDisabled("And %d object%s for the Agent Injector.", (int)plan.cobs.size(), plan.cobs.size() == 1 ? "" : "s");
-	if (!plan.skipped.empty()) {
-		std::string names;
-		for (size_t i : plan.skipped)
-			names += (names.empty() ? "" : ", ") + plan.files[i].name;
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 520);
-		ImGui::TextDisabled("Not used: %s", names.c_str());
-		ImGui::PopTextWrapPos();
-	}
-	ImGui::TextDisabled("Files go to your openC2e data folder, never the game's.");
 	bool any = plan.groups.empty() && (!plan.genomes.empty() || !plan.eggs.empty() || !plan.cobs.empty());
 	for (auto& g : plan.groups)
 		any |= g.install && g.target >= 0;
@@ -2736,11 +2745,14 @@ void BreedsPage() {
 	}
 
 	// the list, by species
-	// the list as tall as the chosen breed's side when that is taller (owner,
-	// 2026-11-21: the full-body pictures made the right side longer than
-	// the list), measured the frame before
-	static float s_detailHeight = 0.0f;
-	ImGui::BeginChild("list", ImVec2(230, std::max(330.0f, s_detailHeight)), ImGuiChildFlags_Borders);
+	// The page keeps one size whatever is chosen, imported, or said of it
+	// (owner, 2026-12-25: importing made its bottom expand): the list and the
+	// chosen breed's side are this tall and scroll, and an import being
+	// reviewed takes its room from them (measured the frame before).
+	static float s_reviewExtra = 180.0f, s_detailWidth = 300.0f;
+	const bool reviewing = s_plan != nullptr;
+	const float bodyHeight = std::max(200.0f, PAGE_BODY - (reviewing ? s_reviewExtra : 0.0f));
+	ImGui::BeginChild("list", ImVec2(230, bodyHeight), ImGuiChildFlags_Borders);
 	for (int sp = 0; sp < 4; sp++) {
 		int n = 0;
 		for (auto& b : breeds)
@@ -2774,7 +2786,7 @@ void BreedsPage() {
 	ImGui::SameLine();
 
 	// the chosen breed
-	ImGui::BeginGroup();
+	ImGui::BeginChild("chosen", ImVec2(s_detailWidth + ImGui::GetStyle().ScrollbarSize, bodyHeight));
 	const BreedInfo* b = FindBreed(sel_species, sel_slot);
 	if (!b) {
 		ImGui::TextDisabled("Pick a breed to see it.");
@@ -2811,6 +2823,7 @@ void BreedsPage() {
 				pictures += w + 16;
 		}
 		const float paneW = std::max(pictures + 8.0f, 274.0f);
+		s_detailWidth = std::max(300.0f, paneW);
 		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + paneW);
 		ImGui::TextUnformatted(BreedLabel(*b).c_str());
 		ImGui::TextDisabled("%s", b->inOverrides ? (b->inGame ? "Installed in your data folder, in place of the game's" : "Installed in your data folder")
@@ -2853,7 +2866,12 @@ void BreedsPage() {
 		const char* stages[] = {"baby", "child", "adolescent", "youth", "adult", "old", "senile"};
 		for (int s : b->stages)
 			ss += fmt::format("{}{}", ss.empty() ? "" : ", ", s >= 0 && s < 7 ? stages[s] : "?");
-		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + paneW);
+		// what is said of it scrolls, in the room between the pictures and the
+		// buttons (owner, 2026-12-25), measured the frame before
+		static float s_buttons = 175.0f;
+		const float saidHeight = std::max(4 * ImGui::GetTextLineHeightWithSpacing(), PAGE_BODY - ImGui::GetCursorPosY() - s_buttons);
+		ImGui::BeginChild(fmt::format("said{}-{}", b->species, b->slot).c_str(), ImVec2(paneW, saidHeight));
+		ImGui::PushTextWrapPos(0);
 		ImGui::Text("Parts: %s", ps.c_str());
 		ImGui::Text("Ages: %s", ss.c_str());
 		ImGui::Text("%s%s%s", b->male ? "male" : "", b->male && b->female ? " and " : "", b->female ? "female" : "");
@@ -2879,6 +2897,14 @@ void BreedsPage() {
 		if (b->origSpecies >= 0)
 			KitNote("Moved from the %s set, slot %s; the old files are kept for creatures hatched before.", BreedSpeciesName(b->origSpecies),
 				breedSlotName(b->origSlot >= 0 ? b->origSlot : b->slot).c_str());
+		if (b->imported && b->origSlot >= 0 && b->origSlot != b->slot)
+			KitNote("Moved from slot %s; its files and genomes were changed to match.", breedSlotName(b->origSlot).c_str());
+		if (made && !made->about.empty())
+			ImGui::TextDisabled("%s", made->about.c_str());
+		ImGui::PopTextWrapPos();
+		ImGui::EndChild();
+		const float buttonsFrom = ImGui::GetCursorPosY();
+		ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + paneW);
 		// a norn breed filed in another set: move it into the norn set
 		// (owner, 2026-11-11)
 		if (b->imported && b->kind == 0 && b->species != 0) {
@@ -2937,12 +2963,10 @@ void BreedsPage() {
 					s_breed_message = "Couldn't move it: " + err;
 			}
 		}
-		if (b->imported && b->origSlot >= 0 && b->origSlot != b->slot)
-			KitNote("Moved from slot %s; its files and genomes were changed to match.", breedSlotName(b->origSlot).c_str());
 		ImGui::PopTextWrapPos();
 
-		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 170);
-		BreedHopSetting(b->species, b->slot, BreedLabel(*b), 170);
+		BreedHopSetting(b->species, b->slot, BreedLabel(*b), 274);
+		BreedFlightSetting(b->species, b->slot, BreedLabel(*b), 274);
 		bool canLay = b->parts.count('a') && b->parts.count('b');
 		// the egg's sex (owner, 2026-11-11): either at random, or the one
 		// chosen, among the sexes the breed has parts for
@@ -3034,14 +3058,17 @@ void BreedsPage() {
 				ImGui::EndPopup();
 			}
 		}
+		s_buttons = ImGui::GetCursorPosY() - buttonsFrom + ImGui::GetStyle().ItemSpacing.y;
 	}
-	ImGui::EndGroup();
-	s_detailHeight = ImGui::GetItemRectSize().y;
+	ImGui::EndChild();
 
-	if (!s_breed_message.empty())
-		ImGui::TextWrapped("%s", s_breed_message.c_str());
+	// what was last done, or else about slots: two lines, the rest by scrolling
+	const float messageHeight = 2 * ImGui::GetTextLineHeightWithSpacing();
 	if (s_plan) {
+		ImGui::BeginGroup();
 		ImportReview();
+		ImGui::EndGroup();
+		s_reviewExtra = ImGui::GetItemRectSize().y - (ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.y + messageHeight);
 		return;
 	}
 	if (ImGui::Button("Import files...")) {
@@ -3054,7 +3081,12 @@ void BreedsPage() {
 	ImGui::SameLine();
 	if (ImGui::Button("Rescan"))
 		KnownBreeds(true);
-	KitNote("Slots run a-z, then aa ... zz, then aaa ... (16,384 for each species;\na creature in a slot past iv cannot go back to the original game).");
+	ImGui::BeginChild("message", ImVec2(PAGE_TEXT, messageHeight));
+	if (!s_breed_message.empty())
+		ImGui::TextWrapped("%s", s_breed_message.c_str());
+	else
+		KitNote("Slots run a-z, then aa ... zz, then aaa ... (16,384 for each species;\na creature in a slot past iv cannot go back to the original game).");
+	ImGui::EndChild();
 }
 
 void DrawBreedersKit() {

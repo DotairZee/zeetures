@@ -65,9 +65,12 @@ Gene cross(const Gene& mum, const Gene& dad, const std::function<bool()>& coin);
 // ---- the player's settings ----
 bool on(); // Preferences: "Creatures can hop" (off by default)
 void setOn(bool on);
-// a breed's setting, by picture set and slot (Breeds.h): -1 not set, or a Style
+// a breed's setting, by picture set and slot (Breeds.h): -1 not set, or a
+// Style. A breed made with hopping has it in every world until the player
+// chooses otherwise in one (the setting itself is each world's own).
 int breedStyle(int species, int slot);
 void setBreedStyle(int species, int slot, int style);
+void forgetBreed(int species, int slot); // what was chosen for it, in every world
 void breedMoved(int fromSpecies, int fromSlot, int toSpecies, int toSlot);
 // the creatures in the world that breed's setting may change: with that
 // breed's legs, and no gene on record or one from the breed's setting

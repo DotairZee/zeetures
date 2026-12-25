@@ -1236,6 +1236,13 @@ The same list is in both places:
 
 - **One creature:** the [[Health Kit]], under Flight. It works at any age, whether they hatched here or were imported.
 - **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature of that breed who hatches or arrives from then on has it, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they fly.
+- **A breed of your own:** the [[Breed Builder]], at the Abilities step.
+
+If flight is off in this world, the **Turn on** button beside the list turns it on.
+
+A breed that was made to fly in the Breed Builder has it already, in every world, and wears its badge from the start: a faint one while flight is off. You can still choose otherwise here, for one world.
+
+Creatures can both hop and fly. They hop where others walk, and fly when flying suits them better.
 
 The choices:
 
@@ -1283,16 +1290,22 @@ Creatures can hop instead of walking, if you choose. Nobody does until **File > 
 The same list is in each place:
 
 - **One creature:** the [[Health Kit]], under Hopping. It works at any age, whether they hatched here or were imported.
-- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature with that breed's legs who hatches or arrives from then on hops, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they hop.
+- **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature with that breed's legs who hatches or arrives from then on hops, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they hop. A breed that also flies wears both, hopping first.
 - **A breed of your own:** the [[Breed Builder]], at the Abilities step.
+
+If hopping is off in this world, the **Turn on** button beside the list turns it on.
+
+A breed that was made to hop in the Breed Builder has it already, in every world, and wears its badge from the start: a faint one while hopping is off. You can still choose otherwise here, for one world.
+
+Creatures can both hop and fly: see [[Flying]].
 
 The choices:
 
 - **Does not hop.**
-- **Little hops** (orange badge): quick and low, hardly a step long.
+- **Little hops** (gold badge): quick and low, hardly a step long.
 - **Frog leaps** (purple badge): a deep crouch, a long high leap, and a rest before the next.
-- **Kangaroo bounds** (teal badge): one springy bound after another.
-- **Little hops and bounds** (brown badge): little hops as they potter about, and bounds when they are in a hurry or have a long way to go.
+- **Kangaroo bounds** (black badge): one springy bound after another.
+- **Little hops and bounds** (pink badge): little hops as they potter about, and bounds when they are in a hurry or have a long way to go.
 - **Not set** (breeds only): the breed is left as it is.
 
 ### Inheritance

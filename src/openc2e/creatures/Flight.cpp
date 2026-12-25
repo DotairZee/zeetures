@@ -9,6 +9,7 @@
 #include "Achievements.h"
 #include "Agent.h"
 #include "BreedSlots.h"
+#include "BreedTraits.h"
 #include "CreatureAgent.h"
 #include "CreatureSpeech.h" // readPlayerSetting
 #include "Engine.h"
@@ -153,11 +154,18 @@ void setOn(bool o) {
 }
 
 int breedStyle(int species, int slot) {
-	return styleFromKey(readPlayerSetting(breedKey(species, slot)));
+	if (const std::string chosen = readPlayerSetting(breedKey(species, slot)); !chosen.empty())
+		return styleFromKey(chosen);
+	const BreedTraits::Traits* made = BreedTraits::of(species, slot); // (BreedTraits.h)
+	return made && made->flight > 0 ? made->flight : -1;
 }
 
 void setBreedStyle(int species, int slot, int style) {
 	writePlayerSetting(breedKey(species, slot), style < 0 ? "unset" : styleKey(style));
+}
+
+void forgetBreed(int species, int slot) {
+	forgetPlayerSetting(breedKey(species, slot));
 }
 
 void breedMoved(int fromSpecies, int fromSlot, int toSpecies, int toSlot) {

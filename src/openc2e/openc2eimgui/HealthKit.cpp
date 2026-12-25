@@ -621,8 +621,8 @@ static void BodyPage() {
 			ImGuiUtils::SetTooltip("%s\nMothers nurse their own babies; fathers nurse babies whose mother is not around.\nA creature has two copies of each gene, one from each parent.", l ? l->description : "");
 		}
 	}
-	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
 	CreatureHopSection(a); // (Hopping.h; owner, 2026-12-24)
+	CreatureFlightSection(a); // (Flight.h; owner, 2026-12-22)
 }
 
 void DrawHealthKit() {

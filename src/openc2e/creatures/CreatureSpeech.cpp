@@ -472,6 +472,27 @@ static std::vector<std::string> preferenceLines(const std::filesystem::path& fil
 	return lines;
 }
 
+void forgetPlayerSetting(const std::string& key) {
+	std::vector<std::filesystem::path> files{settingsFile(), newWorldSettingsFile()};
+	std::error_code ec;
+	for (const char* folder : {"Worlds", "Base Worlds"})
+		for (auto& e : std::filesystem::directory_iterator(getUserDataDir() / folder, ec))
+			files.push_back(e.path() / "settings.txt");
+	if (!engine.currentworlddir.empty())
+		files.push_back(engine.currentworlddir / "settings.txt");
+	for (auto& f : files) {
+		std::ifstream in(f);
+		bool has = false;
+		for (std::string line, k; !has && std::getline(in, line);) {
+			std::istringstream l(line);
+			has = (l >> k) && k == key;
+		}
+		in.close();
+		if (has) // (the others are not touched)
+			writeSettingIn(f, key, "");
+	}
+}
+
 static const char* const kWorldHeader = "# this world's preferences: only those changed from the defaults\n";
 
 static bool writeLines(const std::filesystem::path& file, const char* header, const std::vector<std::string>& lines) {

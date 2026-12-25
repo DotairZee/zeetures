@@ -108,6 +108,7 @@ const std::vector<Def>& table() {
 		// (Hops.cpp, Hopping.cpp)
 		{"hop_to_it", LIFE, "Hop to It", "A creature hops instead of walking.", "", false, NO, 1, 1},
 		{"hop_skip_and_jump", LIFE, "Hop, Skip, and Jump", "See creatures hop all four ways: little hops, frog leaps, kangaroo bounds, and little hops and bounds.", "", false, NO, 4, 3},
+		{"hop_and_away", LIFE, "A Hop, a Skip, and a Sky", "A creature who hops takes to the air.", "", false, NO, 1, 2},
 		{"spring_in_their_step", BREEDING, "A Spring in Their Step", "A baby hatches who inherited hopping.", "", false, NO, 1, 2},
 		{"sea_legs", LIFE, "Sea Legs", "A creature with a fish's tail walks out of the water and grows legs.", "", false, NO, 1, 2},
 		{"ebb_and_flow", LIFE, "Ebb and Flow", "A creature who grew legs on land goes back into the water and grows their tail again.", "", false, NO, 1, 3},

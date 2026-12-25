@@ -148,6 +148,9 @@ void setSpeechBubblesShown(bool shown);
 // The player's settings file (settings.txt in the user data folder, "key
 // value" lines), for any setting.
 std::string readPlayerSetting(const std::string& key);
+// takes a setting out of every world, the shared settings, and those kept for
+// new worlds (what was chosen for a breed that has gone, or been made anew)
+void forgetPlayerSetting(const std::string& key);
 // Babies say their first words (owner, 2026-11-26): a baby that knows the
 // word for what it wants to say says that one word, instead of only crying
 // and babbling. Off unless the player ticks it (Preferences > Creatures);

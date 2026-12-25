@@ -14,6 +14,7 @@
 #include "World.h"
 #include "common/backend/Backend.h"
 #include "common/io/SpanReader.h"
+#include "creatures/BreedTraits.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Flight.h"
 #include "creatures/FlightPhysics.h"
@@ -90,7 +91,7 @@ static Texture badgePicture(const std::string& name, int size) {
 	return get_backend()->createTextureFromImage(im);
 }
 
-static void drawBadge(ImDrawList* dl, ImVec2 c, float r, const std::string& name) {
+static void drawBadge(ImDrawList* dl, ImVec2 c, float r, const std::string& name, bool dim) {
 	static std::map<std::pair<std::string, int>, Texture> made;
 	const float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
 	const int size = std::clamp((int)std::lround(2 * r * fb), 4, 256);
@@ -100,21 +101,67 @@ static void drawBadge(ImDrawList* dl, ImVec2 c, float r, const std::string& name
 	if (!it->second)
 		return;
 	const ImVec2 at(std::round((c.x - r) * fb) / fb, std::round((c.y - r) * fb) / fb);
-	dl->AddImage(it->second.as<ImTextureID>(), at, at + ImVec2(size / fb, size / fb));
+	dl->AddImage(it->second.as<ImTextureID>(), at, at + ImVec2(size / fb, size / fb), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, dim ? 110 : 255));
 }
 
-void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
+void DrawFlightBadge(ImDrawList* dl, ImVec2 c, float r, int style, bool dim) {
 	if (style > NONE && style < STYLE_COUNT)
-		drawBadge(dl, c, r, fmt::format("flight-{}", styleKey(style)));
+		drawBadge(dl, c, r, fmt::format("flight-{}", styleKey(style)), dim);
 }
 
-void DrawHopBadge(ImDrawList* dl, ImVec2 c, float r, int style) {
+void DrawHopBadge(ImDrawList* dl, ImVec2 c, float r, int style, bool dim) {
 	if (style > Hopping::NONE && style < Hopping::STYLE_COUNT)
-		drawBadge(dl, c, r, fmt::format("hop-{}", Hopping::styleKey(style)));
+		drawBadge(dl, c, r, fmt::format("hop-{}", Hopping::styleKey(style)), dim);
 }
 
+// Shown while flight (or hopping) is on in this world; and, faintly, while it
+// is off, for a breed that was made with it (BreedTraits.h).
 int BreedFlightBadge(int species, int slot) {
-	return on() && species >= 0 && slot >= 0 ? std::max(0, breedStyle(species, slot)) : 0;
+	if (species < 0 || slot < 0)
+		return 0;
+	const BreedTraits::Traits* made = on() ? nullptr : BreedTraits::of(species, slot);
+	return on() || (made && made->flight > 0) ? std::max(0, breedStyle(species, slot)) : 0;
+}
+
+int BreedHopBadge(int species, int slot) {
+	if (species < 0 || slot < 0)
+		return 0;
+	const BreedTraits::Traits* made = Hopping::on() ? nullptr : BreedTraits::of(species, slot);
+	return Hopping::on() || (made && made->hops > 0) ? std::max(0, Hopping::breedStyle(species, slot)) : 0;
+}
+
+// Both side by side, hopping first (owner, 2026-12-25), their middle at `c`.
+void DrawBreedBadges(ImDrawList* dl, ImVec2 c, float r, int species, int slot) {
+	const int hops = BreedHopBadge(species, slot), flies = BreedFlightBadge(species, slot);
+	const float apart = hops && flies ? r + std::max(1.0f, std::round(r / 8)) : 0;
+	DrawHopBadge(dl, ImVec2(c.x - apart, c.y), r, hops, !Hopping::on());
+	DrawFlightBadge(dl, ImVec2(c.x + apart, c.y), r, flies, !on());
+}
+
+// Where the choice cannot be made yet: a button that lets them, beside it
+// (owner, 2026-12-25: both "possible wherever it can be selected").
+constexpr const char* TURN_ON = "Turn on";
+
+static float turnOnWidth() {
+	return ImGui::CalcTextSize(TURN_ON).x + 2 * ImGui::GetStyle().FramePadding.x + ImGui::GetStyle().ItemSpacing.x;
+}
+
+static bool turnOnButton(const char* what) {
+	ImGui::SameLine();
+	const bool pressed = ImGui::Button(TURN_ON);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Let creatures %s in this world.\nThe same as ticking \"Creatures can %s\" in File > Preferences > World.", what, what);
+	return pressed;
+}
+
+// a breed's row: its name, then the list, lined up with the other's
+static float rowLabel(const char* label) {
+	const float x = ImGui::GetCursorPosX(), column = ImGui::CalcTextSize("Hopping:").x + ImGui::GetStyle().ItemSpacing.x;
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextUnformatted(label);
+	ImGui::SameLine();
+	ImGui::SetCursorPosX(x + column);
+	return column;
 }
 
 // The list itself; true when another was picked. notSet: "Not set" (-1) too.
@@ -147,14 +194,15 @@ void BreedFlightSetting(int species, int slot, const std::string& name, float wi
 	const bool allowed = on();
 	int style = breedStyle(species, slot);
 	ImGui::PushID("breedflight");
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextUnformatted("Flight:");
-	ImGui::SameLine();
+	const float list = width - rowLabel("Flight:") - (allowed ? 0 : turnOnWidth());
 	if (!allowed)
 		ImGui::BeginDisabled();
-	const bool picked = flightCombo("##flight", style, true, width);
-	if (!allowed)
+	const bool picked = flightCombo("##flight", style, true, list);
+	if (!allowed) {
 		ImGui::EndDisabled();
+		if (turnOnButton("fly"))
+			setOn(true);
+	}
 	if (picked) {
 		setBreedStyle(species, slot, style);
 		if (style >= 0 && (askCount = livingOfBreed(species, slot, style).size()) > 0) {
@@ -186,18 +234,22 @@ void CreatureFlightSection(Agent* a) {
 	if (!c || !world.history)
 		return;
 	const Gene gene = geneOf(a);
-	if (!on() && gene.source == NO_RECORD)
+	if (!on() && !Hopping::on() && gene.source == NO_RECORD)
 		return; // (nothing to show, nor to set)
 	Openc2eImgui::KitHeading("Flight");
 	const std::string mon = world.history->findMoniker(c->getGenome());
 	int style = gene.style();
 	ImGui::PushID("creatureflight");
-	if (!on())
+	const bool allowed = on();
+	if (!allowed)
 		ImGui::BeginDisabled();
 	if (flightCombo("##flight", style, false, 190))
 		give(mon, (Style)style, BY_HAND);
-	if (!on())
+	if (!allowed) {
 		ImGui::EndDisabled();
+		if (turnOnButton("fly"))
+			setOn(true);
+	}
 	ImGui::PopID();
 	if (gene.power() > 0) {
 		ImGui::SameLine();
@@ -244,10 +296,6 @@ static const char* hopTip(int style) {
 	}
 }
 
-int BreedHopBadge(int species, int slot) {
-	return Hopping::on() && species >= 0 && slot >= 0 ? std::max(0, Hopping::breedStyle(species, slot)) : 0;
-}
-
 static bool hopCombo(const char* id, int& style, bool notSet, float width) {
 	bool picked = false;
 	const float h = ImGui::GetFrameHeight();
@@ -277,14 +325,15 @@ void BreedHopSetting(int species, int slot, const std::string& name, float width
 	const bool allowed = Hopping::on();
 	int style = Hopping::breedStyle(species, slot);
 	ImGui::PushID("breedhops");
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextUnformatted("Hopping:");
-	ImGui::SameLine();
+	const float list = width - rowLabel("Hopping:") - (allowed ? 0 : turnOnWidth());
 	if (!allowed)
 		ImGui::BeginDisabled();
-	const bool picked = hopCombo("##hops", style, true, width);
-	if (!allowed)
+	const bool picked = hopCombo("##hops", style, true, list);
+	if (!allowed) {
 		ImGui::EndDisabled();
+		if (turnOnButton("hop"))
+			Hopping::setOn(true);
+	}
 	if (picked) {
 		Hopping::setBreedStyle(species, slot, style);
 		if (style >= 0 && (askCount = Hopping::livingOfBreed(species, slot).size()) > 0) {
@@ -316,17 +365,21 @@ void CreatureHopSection(Agent* a) {
 	if (!c || !world.history)
 		return;
 	const Hopping::Gene gene = Hopping::geneOf(a);
-	if (!Hopping::on() && gene.source == Hopping::NO_RECORD)
+	if (!Hopping::on() && !on() && gene.source == Hopping::NO_RECORD)
 		return; // (nothing to show, nor to set)
 	Openc2eImgui::KitHeading("Hopping");
 	int style = gene.style();
 	ImGui::PushID("creaturehops");
-	if (!Hopping::on())
+	const bool allowed = Hopping::on();
+	if (!allowed)
 		ImGui::BeginDisabled();
 	if (hopCombo("##hops", style, false, 190))
 		Hopping::give(world.history->findMoniker(c->getGenome()), (Hopping::Style)style, Hopping::BY_HAND);
-	if (!Hopping::on())
+	if (!allowed) {
 		ImGui::EndDisabled();
+		if (turnOnButton("hop"))
+			Hopping::setOn(true);
+	}
 	ImGui::PopID();
 	if (gene.power() > 0) {
 		ImGui::SameLine();
