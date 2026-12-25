@@ -1503,6 +1503,16 @@ static void TestLineup() {
 			for (auto& a : world.agents)
 				if (auto* sc = a ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
 					sc->setPose(pose);
+		// OPENC2E_LINEUP_FACE="expression[,shut]": each holds that face
+		// (0 normal, 1 happy, 2 sad, 3 angry, 4 surprised, 5 sleepy), eyes
+		// open or (,1) shut, with no blink
+		if (const char* face = devenv("OPENC2E_LINEUP_FACE")) {
+			int e = 0, shut = 0;
+			sscanf(face, "%d,%d", &e, &shut);
+			for (auto& a : world.agents)
+				if (auto* sc = a ? dynamic_cast<SkeletalCreature*>(a.get()) : nullptr)
+					sc->holdFace((unsigned int)e, shut != 0);
+		}
 		std::string where;
 		for (auto& a : world.agents)
 			if (a && a->family == 4)
