@@ -130,6 +130,11 @@ bool DrawCard(const Card& c, ImVec2 size) {
 // would be narrower than `least`. The one clicked, or -1
 int Cards(const char* id, const std::vector<Card>& cards, int across, float least) {
 	const float room = ImGui::GetContentRegionAvail().x;
+	for (auto& c : cards) { // (no word of a name is broken in two)
+		std::istringstream words(c.title);
+		for (std::string word; words >> word;)
+			least = std::max(least, ImGui::CalcTextSize(word.c_str()).x + 2 * PAD + 1);
+	}
 	while (across > 1 && (room - SPACE * (across - 1)) / across < least)
 		across--;
 	const float w = std::floor((room - SPACE * (across - 1)) / across);
