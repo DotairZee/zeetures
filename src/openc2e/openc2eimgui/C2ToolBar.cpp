@@ -352,7 +352,7 @@ static const char* GenusName(int genus) {
 // 0.5.0 (2026-11-14, night): every object kept between launches (stage 3).
 // 0.6.0 (2026-11-14, night): signature scents; the hand takes things from
 // creatures and keeps its mode; the gene lab's east end sealed.
-#define OPENC2E_FORK_VERSION "0.96.0"
+#define OPENC2E_FORK_VERSION "0.97.0"
 
 const char* ZeeturesVersion() {
 	return OPENC2E_FORK_VERSION;
@@ -1894,18 +1894,13 @@ void DrawC2Toolbar() {
 		// while a creature is frozen
 		auto bandSpecial = [&] {
 		// first here, the Breed Builder (owner, 2026-12-23: "first in the
-		// Special group"; private, builders branch), and the Object Builder
-		// greyed until it exists
+		// Special group")
 		{
 			static TextureRect icon_breed_builder{BuilderIcon(0), 0, 0, 22, 21};
-			static TextureRect icon_object_builder{BuilderIcon(1), 0, 0, 22, 21};
 			if (ToggleToolButton(IsBreedBuilderOpen(), icon_breed_builder, IsBreedBuilderEnabled(), "Breed"))
 				ToggleBreedBuilder();
 			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 				ImGuiUtils::SetTooltip("Breed Builder: make a breed of your own (pictures, genome, egg)");
-			ToolButton(icon_object_builder, false, "Object");
-			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-				ImGuiUtils::SetTooltip("Object Builder: coming after the Breed Builder");
 		}
 		{
 			Texture medal = AchievementsIcon();

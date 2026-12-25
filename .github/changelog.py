@@ -942,6 +942,15 @@ VERSIONS = [
      "can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs "
      "Preferences > World allows. The game opens on the monitor it was closed on. All four were "
      "requested by Bunni. \"Special Delivery\" can now be earned."),
+    ("0.97.0", "44a2f9ba",
+     "The Breed Builder: a breed of your own, made inside the game. Step by step mixes the game's own "
+     "breeds or takes a drawing of each part, then colours, temperament, size, life span, abilities, egg, "
+     "and voice; Advanced opens every picture, joint, gene, and scent rule. Breeds can be tried in the "
+     "world, installed, and exported as one zip. An example comes with it, the Emerald Test Norns, made "
+     "from the player's own copy of the game. Imported breeds must have all their parts, and a later "
+     "version of a breed takes the earlier one's place. Open and save windows start in the last folder "
+     "used, breed eggs show in the world, a tail turns round with its creature, and the latest Borg Norns "
+     "import over an earlier version again."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
