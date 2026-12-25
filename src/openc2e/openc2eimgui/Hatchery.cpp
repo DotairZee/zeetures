@@ -42,6 +42,7 @@
 #include "common/Ascii.h"
 #include "PathResolver.h"
 #include "Camera.h"
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "World.h"
 #include "Room.h"
@@ -1349,7 +1350,7 @@ static void DrawNursery() {
 		ImGui::SameLine();
 		if (ImGui::Button(import)) {
 			static const SDL_DialogFileFilter filters[] = {{"Creatures 2 genomes, eggs, and exported creatures", "gen;egg;exp"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ImportGenomeChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
+			FileDialogs::open("genomes", ImportGenomeChosen, nullptr, filters, 2, true);
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Make an egg from a genome file (.gen), a Creatures 2 egg file (.egg), or an exported creature (.exp) anywhere on disk.");

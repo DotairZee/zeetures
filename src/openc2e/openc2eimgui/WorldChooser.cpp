@@ -1,4 +1,5 @@
 #include "WorldChooser.h"
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "common/devenv.h"
 
@@ -665,9 +666,7 @@ std::string DrawNewWorldForm(bool reset) {
 			ImGui::Separator();
 			if (ImGui::Selectable("From a file...")) {
 				static const SDL_DialogFileFilter filters[] = {{"Zeetures preferences (txt)", "txt"}, {"All files", "*"}};
-				static std::string where;
-				where = (getUserDataDir() / "Preferences").string() + "/";
-				SDL_ShowOpenFileDialog(prefsFilePicked, nullptr, ImGuiUtils::DialogParent(), filters, 2, fs::is_directory(getUserDataDir() / "Preferences") ? where.c_str() : nullptr, false);
+				FileDialogs::open("preferences", prefsFilePicked, nullptr, filters, 2, false, getUserDataDir() / "Preferences");
 			}
 			if (ImGui::IsItemHovered())
 				ImGuiUtils::SetTooltip("Preferences saved with File > Preferences > Save to a file.");

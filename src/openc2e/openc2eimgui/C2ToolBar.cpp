@@ -68,6 +68,7 @@
 #include "EmbeddedFiles.h"
 #include "Hatchery.h"
 #include "ImportCreature.h"
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "MainMenu.h"
 #include "PointerAgent.h"
@@ -521,16 +522,11 @@ void AskSavePreferencesFile() {
 	std::error_code ec;
 	std::filesystem::path dir = getUserDataDir() / "Preferences";
 	std::filesystem::create_directories(dir, ec);
-	static std::string where;
-	where = (dir / (engine.currentworld + " preferences.txt")).string();
-	SDL_ShowSaveFileDialog(prefsSaveChosen, nullptr, ImGuiUtils::DialogParent(), kPrefsFilters, 2, where.c_str());
+	FileDialogs::save("preferences", prefsSaveChosen, nullptr, kPrefsFilters, 2, engine.currentworld + " preferences.txt", dir);
 }
 
 void AskLoadPreferencesFile() {
-	static std::string where;
-	where = (getUserDataDir() / "Preferences").string() + "/";
-	std::error_code ec;
-	SDL_ShowOpenFileDialog(prefsLoadChosen, nullptr, ImGuiUtils::DialogParent(), kPrefsFilters, 2, std::filesystem::is_directory(getUserDataDir() / "Preferences", ec) ? where.c_str() : nullptr, false);
+	FileDialogs::open("preferences", prefsLoadChosen, nullptr, kPrefsFilters, 2, false, getUserDataDir() / "Preferences");
 }
 
 // every frame: a file chosen is saved, or asked about before it is loaded

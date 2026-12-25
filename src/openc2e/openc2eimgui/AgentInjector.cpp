@@ -21,6 +21,7 @@
 #include "Room.h"
 #include "common/Ascii.h"
 #include "Engine.h"
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "World.h"
 #include "common/backend/Backend.h"
@@ -874,7 +875,7 @@ void DrawAgentInjector() {
 		ImGui::SameLine(listW + detailW + ImGui::GetStyle().ItemSpacing.x - 80);
 		if (ImGui::Button("Import...")) {
 			static const SDL_DialogFileFilter filters[] = {{"Objects (COB files, zips, add-on installers)", "cob;zip;exe"}, {"All files", "*"}};
-			SDL_ShowOpenFileDialog(ObjectFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
+			FileDialogs::open("objects", ObjectFilesChosen, nullptr, filters, 2, true);
 		}
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Add COB files, or zips of them, to this list (copied into your own data folder)");

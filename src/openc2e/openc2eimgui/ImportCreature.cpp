@@ -15,6 +15,7 @@
  *  version 2 of the License, or (at your option) any later version.
  */
 
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "ImportCreature.h"
 #include "common/devenv.h"
@@ -425,7 +426,7 @@ void ExportCreatureMenuItem() {
 void ImportCreatureMenuItem() {
 	if (ImGui::MenuItem("Import Creature...")) {
 		static const SDL_DialogFileFilter filters[] = {{"Exported creatures (zex, exp)", "zex;exp"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(chosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, false);
+		FileDialogs::open("creatures", chosen, nullptr, filters, 2, false, getUserDataDir() / "Exported Creatures");
 	}
 }
 
@@ -473,10 +474,8 @@ void ImportCreatureTick() {
 			std::string safe;
 			for (char ch : name)
 				safe += (std::isalnum((unsigned char)ch) || ch == ' ' || ch == '-' || ch == '_') ? ch : '_';
-			static std::string where;
-			where = (dir / ((safe.empty() ? std::string("creature") : safe) + ".zex")).string();
 			static const SDL_DialogFileFilter filters[] = {{"Zeetures exported creatures (zex)", "zex"}};
-			SDL_ShowSaveFileDialog(chosenExport, nullptr, ImGuiUtils::DialogParent(), filters, 1, where.c_str());
+			FileDialogs::save("creatures", chosenExport, nullptr, filters, 1, (safe.empty() ? std::string("creature") : safe) + ".zex", dir);
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::SameLine();
