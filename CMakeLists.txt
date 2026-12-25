@@ -681,6 +681,8 @@ set(EMBEDDED_FILES
 	${SRC}/data/statusbar/weather.png
 	${SRC}/data/toolbar/cryolab.png
 	${SRC}/data/toolbar/achievements.png
+	${SRC}/data/breeds/emerald-test-norns.txt
+	${SRC}/data/breeds/emerald-test-norns-egg.png
 	${SRC}/data/c1layer/c1-deck.png
 	${SRC}/data/help/help-topics.md
 	${SRC}/data/help/tips.txt

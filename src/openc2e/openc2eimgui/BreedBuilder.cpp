@@ -42,6 +42,7 @@
 #include "Breeds.h"
 #include "Camera.h"
 #include "C2KitsInternal.h"
+#include "EmbeddedFiles.h"
 #include "Engine.h"
 #include "Hatchery.h"
 #include "FileDialogs.h"
@@ -73,6 +74,7 @@
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
 
+#include <chrono>
 #include <SDL3/SDL_dialog.h>
 #include <algorithm>
 #include <imgui_internal.h>
@@ -839,6 +841,49 @@ bool DeleteProject(const std::string& folder) {
 	if (s_haveProject && dir == s_dir)
 		CloseProject();
 	return moveToTrash(dir);
+}
+
+// The example breed, Emerald Test Norns (owner, 2026-12-25: the one breed the
+// Builder comes with), put among the player's the first time it opens. Only
+// what it is made of comes with Zeetures (data/breeds): its pictures are the
+// Emerald norn's in the player's own copy of the game, each part "from=i", so
+// a copy without them has no example. Noted in examples.txt, so that one
+// deleted stays deleted.
+void PutExample() {
+	static bool looked = false;
+	if (looked)
+		return;
+	looked = true;
+	const std::string name = "Emerald Test Norns";
+	const fs::path root = ProjectsRoot(), note = root / "examples.txt", dir = root / name;
+	std::error_code ec;
+	if (("\n" + ReadText(note)).find("\n" + name + "\n") != std::string::npos)
+		return;
+	Project p;
+	const auto text = EmbeddedFile("emerald-test-norns.txt"), egg = EmbeddedFile("emerald-test-norns-egg.png");
+	if (text.empty() || egg.empty() || !Deserialize(std::string(text.begin(), text.end()), p) || !FindGameBreed(p.species, p.parts[0].from))
+		return;
+	bool there = fs::exists(dir, ec);
+	for (auto& folder : ProjectNames()) { // (or under another folder's name)
+		Project o;
+		there = there || (PeekProject(root / folder, o) && o.traits.name == name);
+	}
+	if (!there) {
+		fs::create_directories(dir / "pictures", ec);
+		fs::create_directories(dir / "files", ec);
+		std::ofstream(dir / "files" / "egg-1.png", std::ios::binary).write((const char*)egg.data(), (std::streamsize)egg.size());
+		std::ofstream out(dir / "project.txt", std::ios::binary);
+		out << Serialize(p);
+		out.close();
+		if (!out) {
+			fs::remove_all(dir, ec); // (only what was made here)
+			return;
+		}
+		// (as old as can be: the player's own come first)
+		fs::last_write_time(dir / "project.txt", fs::file_time_type::clock::now() - std::chrono::hours(24 * 365 * 20), ec);
+		fmt::print("* Breed Builder: the example, {}, is among the breeds\n", name);
+	}
+	std::ofstream(note, std::ios::app) << name << "\n";
 }
 
 std::vector<std::string> ProjectNames() {
@@ -3301,6 +3346,7 @@ void DrawBreedBuilder() {
 	}
 	if (!s_open)
 		return;
+	PutExample();
 	const ImVec2 disp = ImGui::GetIO().DisplaySize;
 	// (its name was ###breedbuilder until 2026-12-25: a new one, so that the
 	// smallest size it could be left at isn't remembered: WindowFit.h)

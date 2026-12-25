@@ -1,0 +1,59 @@
+zeetures-breed-builder 1
+name=Emerald Test Norns
+species=0
+slot=
+reference=i
+installed=
+step=7
+paint=0,b,58,90,190,80
+paint=0,c,58,90,190,80
+paint=2,n,230,80,140,90
+tint=1,200,78,166,143,159
+dial=anger,25
+dial=breathes,1
+dial=fear,-30
+dial=injury,-15
+dial=lifespan,50
+dial=metabolism,30
+dial=pain,-20
+trait author=Zeetures
+trait about=Made to try everything at once. An example to look round, change, or delete.
+trait founder=albino,0
+trait founder=richmilk,1
+trait founder=xanthic,1
+trait gift=giant|dominant|2|
+trait temperament=0,1.6,0.3
+trait temperament=2,1,1
+trait temperament=3,-0.4,1
+trait temperament=4,1.4,1
+trait temperament=5,0.4,1
+trait temperament=6,0.4,1
+trait mind=0,0,0.2
+trait mind=1,1.4,1
+trait mind=2,-0.6,1
+trait mind=3,0.4,1
+trait mind=4,1,1
+trait season=1.2,0.5
+trait rules=scent lullaby spread 0.12 fade 0.03\n
+trait egg=2,0,1,0.5,0.35,0.7,2,0,0,0.6,0.1
+trait egg-shell=57,154,81
+trait egg-marks=196,226,190
+trait egg-picture=egg-1.png
+trait tongue=dialect,4
+trait pitch=2,1.8,1.6,1.4,1.3,1.1,1
+trait pace=1,1,1,1,1,1,1
+trait male-pitch=0.7
+part b drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part a drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part c drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part f drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part i drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part k drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part m drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part d drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part g drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part j drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part l drawEach=0 auto=1 percent=100.0 mirror=1 from=i
+part e drawEach=1 auto=1 percent=100.0 mirror=1 from=i
+part h drawEach=1 auto=1 percent=100.0 mirror=1 from=i
+part n drawEach=0 auto=1 percent=100.0 mirror=1 from=i
