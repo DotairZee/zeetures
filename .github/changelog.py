@@ -955,7 +955,7 @@ VERSIONS = [
     ("0.97.1", "9e12524f",
      "Fixed: Leopard Ettins fell unconscious for good soon after hatching (reported by Bunni). Any that "
      "had already fainted come round when their world is opened."),
-    ("0.98.0", "545cb3c7",
+    ("0.98.0", "3c18c094",
      "Faces for the Creatures 1 norns: happy, sad, angry, surprised, and sleepy, from the front and the side, "
      "at every age, with gray hair in old age. Every creature now looks surprised and sleepy when they are. "
      "Creatures and breeds can both hop and fly; breeds made to do so in the Breed Builder do in every world "

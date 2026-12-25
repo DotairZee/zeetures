@@ -1,13 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1499 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1500 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 25 December 2026
-- [0.98.0](#version-0980): 7 commits, 25 December 2026
+- [0.98.0](#version-0980): 9 commits, 25 December 2026
 - [0.97.1](#version-0971): 1 commits, 25 December 2026
 - [0.97.0](#version-0970): 43 commits, 22 November 2026 to 25 December 2026
 - [0.96.0](#version-0960): 5 commits, 24 December 2026
@@ -224,21 +223,21 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
 
-## Unreleased
-
-Changes since the last version.
-
-### 25 December 2026
-
-#### Version 0.98.0
-
-[`7cc7955e`](https://github.com/DotairZee/zeetures/commit/7cc7955e46df47f10a54d85c3b7115e9e161062a)
-
 ## Version 0.98.0
 
 Faces for the Creatures 1 norns: happy, sad, angry, surprised, and sleepy, from the front and the side, at every age, with gray hair in old age. Every creature now looks surprised and sleepy when they are. Creatures and breeds can both hop and fly; breeds made to do so in the Breed Builder do in every world and show it in the Hatchery; new hopping badge colors; the Breeds page keeps its size.
 
 ### 25 December 2026
+
+#### Fix the Windows and Mac builds of the new face achievement
+
+[`3c18c094`](https://github.com/DotairZee/zeetures/commit/3c18c094cba7c5f41cad1545e6b11f0732bb8ea2)
+
+Their compilers found the comparison with the selected creature ambiguous.
+
+#### Version 0.98.0
+
+[`7cc7955e`](https://github.com/DotairZee/zeetures/commit/7cc7955e46df47f10a54d85c3b7115e9e161062a)
 
 #### Creatures look surprised and sleepy
 
