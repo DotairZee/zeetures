@@ -60,6 +60,8 @@ class SFCFile {
 
 	Reader* ourStream;
 
+	SFCClass* slurpMFC(unsigned int reqtype, uint16_t pid);
+
   public:
 	MapData* mapdata;
 	std::vector<SFCObject*> objects;
@@ -91,6 +93,7 @@ class SFCFile {
 	~SFCFile();
 	void read(Reader* i);
 	SFCClass* slurpMFC(unsigned int reqtype = 0);
+	void slurpNewBubble(); // a bubble's record if one is here, else two bytes
 
 	uint8_t read8();
 	uint8_t peekByte();
@@ -332,6 +335,21 @@ class SFCSimpleObject : public SFCObject {
 	class Agent* copiedAgent() {
 		return (Agent*)ourAgent;
 	}
+};
+
+// a speech or thought bubble that was on screen when the original game saved.
+// It is read, for its place in the numbering that references count on, and
+// not brought into the world: it is passing speech, gone in a few seconds.
+class SFCBubble : public SFCSimpleObject {
+  public:
+	uint8_t life = 0;
+	uint32_t creator = 0; // (C2: the speaker's unique ID)
+	std::string text;
+
+	SFCBubble(SFCFile* p)
+		: SFCSimpleObject(p) {}
+	void read();
+	void copyToWorld() {}
 };
 
 class SFCPointerTool : public SFCSimpleObject {

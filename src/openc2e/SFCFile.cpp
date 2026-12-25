@@ -85,6 +85,7 @@
 #define TYPE_CRECEPTOR 21
 #define TYPE_CINSTINCT 22
 #define TYPE_CGENOME 23
+#define TYPE_BUBBLE 24
 #define TYPE_OBJECT 100
 
 #define sfccheck(x) \
@@ -285,7 +286,7 @@ bool validSFCType(unsigned int type, unsigned int reqtype) {
 		return true;
 	if (type == reqtype)
 		return true;
-	if ((reqtype == TYPE_OBJECT) && ((type >= TYPE_COMPOUNDOBJECT && type <= TYPE_MACRO) || type == TYPE_CREATURE))
+	if ((reqtype == TYPE_OBJECT) && ((type >= TYPE_COMPOUNDOBJECT && type <= TYPE_MACRO) || type == TYPE_CREATURE || type == TYPE_BUBBLE))
 		return true;
 	if ((reqtype == TYPE_COMPOUNDOBJECT) && (type >= TYPE_COMPOUNDOBJECT) && (type <= TYPE_LIFT))
 		return true;
@@ -293,10 +294,23 @@ bool validSFCType(unsigned int type, unsigned int reqtype) {
 	return false;
 }
 
+void SFCFile::slurpNewBubble() {
+	uint16_t pid = read16();
+	bool ofBubbles = false; // (another record of the class, named before)
+	if (pid != 0xffff && (pid & 0x8000)) {
+		auto it = types.find((pid ^ 0x8000) - 1);
+		ofBubbles = it != types.end() && it->second == TYPE_BUBBLE;
+	}
+	if (pid == 0xffff || ofBubbles)
+		slurpMFC(TYPE_BUBBLE, pid);
+}
+
 SFCClass* SFCFile::slurpMFC(unsigned int reqtype) {
 	// read the pid (this only works up to 0x7ffe, but we'll cope)
-	uint16_t pid = read16();
+	return slurpMFC(reqtype, read16());
+}
 
+SFCClass* SFCFile::slurpMFC(unsigned int reqtype, uint16_t pid) {
 	if (pid == 0) {
 		// null object
 		return 0;
@@ -362,6 +376,8 @@ SFCClass* SFCFile::slurpMFC(unsigned int reqtype) {
 			types[pid] = TYPE_CINSTINCT;
 		else if (classname == "CGenome")
 			types[pid] = TYPE_CGENOME;
+		else if (classname == "Bubble")
+			types[pid] = TYPE_BUBBLE;
 		else
 			throw Exception(std::string("SFCFile doesn't understand class name '") + classname + "'!");
 	} else if ((pid & 0x8000) != 0x8000) {
@@ -408,6 +424,7 @@ SFCClass* SFCFile::slurpMFC(unsigned int reqtype) {
 		case TYPE_CRECEPTOR: newobj = new SFCOpaque(this, SFCOpaque::RECEPTOR); break;
 		case TYPE_CINSTINCT: newobj = new SFCOpaque(this, SFCOpaque::INSTINCT); break;
 		case TYPE_CGENOME: newobj = new SFCOpaque(this, SFCOpaque::GENOME); break;
+		case TYPE_BUBBLE: newobj = new SFCBubble(this); break;
 		default:
 			throw Exception("SFCFile didn't find a valid type in internal variable, argh!");
 	}
@@ -960,11 +977,29 @@ void SFCSimpleObject::read() {
 void SFCPointerTool::read() {
 	SFCSimpleObject::read();
 
-	// discard unknown bytes
+	// two numbers (where it holds what it carries)
+	read32();
+	read32();
+	// the hand's own speech bubble, while the player's words show (none in
+	// any world seen): the whole record at its first mention, else two bytes
+	parent->slurpNewBubble();
+	// the words being typed (C2: four bytes, then a field of 37)
+	readBytes(parent->version() == 0 ? 25 : 4 + 37);
+}
+
+void SFCBubble::read() {
+	SFCSimpleObject::read();
+
+	life = read8();
+	// who said it (C1: a reference; C2: its unique ID)
 	if (parent->version() == 0)
-		readBytes(35);
+		slurpMFC(TYPE_OBJECT);
 	else
-		readBytes(51);
+		creator = read32();
+	std::string buffer = readBytes(parent->version() == 0 ? 25 : 37);
+	text = std::string(buffer.c_str()); // (what follows the end is left over)
+	if (parent->version() == 1)
+		readBytes(10); // (0 or 1, then zeros, in those seen)
 }
 
 void SFCCallButton::read() {
@@ -1839,7 +1874,8 @@ void SFCMacro::activate() {
 	Agent* ourAgent = owner->copiedAgent();
 	// (a played world's creature, running a script when it was saved: it
 	// comes in anew, with nothing running)
-	if (!ourAgent && dynamic_cast<SFCCreature*>(owner))
+	// (nor does a speech bubble's: bubbles are not brought in)
+	if (!ourAgent && (dynamic_cast<SFCCreature*>(owner) || dynamic_cast<SFCBubble*>(owner)))
 		return;
 	assert(ourAgent);
 
