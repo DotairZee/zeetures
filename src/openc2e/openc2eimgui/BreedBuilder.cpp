@@ -2029,7 +2029,7 @@ int s_key = 0; // the view being worked on (frame number 0-9)
 int s_face = 0, s_shut = 0; // a head's: expression 0-5, eyes shut
 int s_joint = 0; // the joint a click places
 bool s_whole = false; // the Whole creature view
-std::string s_animation = "Walking";
+std::vector<std::string> s_animations = {"Walking"};
 std::string s_goTab = "Sprites"; // a tab to turn to
 std::string s_goPage; // and a page of it
 int s_dragJoint = -1;
@@ -3007,8 +3007,8 @@ void DrawBreedBuilder() {
 	// opens the Builder at that project (made if new), part letter, age and
 	// view; steps (any of "guess,install,lay"): guess the joints of every
 	// drawing without them, install the breed, lay an egg of it (once the
-	// world runs); "whole": the Whole creature view ("move:Paddling":
-	// that animation in it, as far as a comma); "tab:Colour": that tab;
+	// world runs); "whole": the Whole creature view ("move:Paddling+Diving":
+	// those animations in it, as far as a comma); "tab:Colour": that tab;
 	// "popup": open Test in Game's choices; "testf" or "testm" (with "baby", as
 	// a baby): put a test creature in the hand, then
 	// down where the hand is 40 ticks later, then every way of passing on
@@ -3170,8 +3170,12 @@ void DrawBreedBuilder() {
 				stay = steps.find("stay") != std::string::npos;
 			}
 			s_whole = steps.find("whole") != std::string::npos;
-			if (const size_t at = steps.find("move:"); at != std::string::npos)
-				s_animation = steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5);
+			if (const size_t at = steps.find("move:"); at != std::string::npos) {
+				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
+				s_animations.clear();
+				for (std::string name; std::getline(names, name, '+');)
+					s_animations.push_back(name);
+			}
 			if (const size_t at = steps.find("tab:"); at != std::string::npos)
 				s_goTab = steps.substr(at + 4, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 4);
 			if (const size_t at = s_goTab.find('/'); at != std::string::npos) // ("tab:Genome/Every gene")

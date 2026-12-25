@@ -402,6 +402,11 @@ const std::string& StandPose(int age, bool female) {
 	return WaysOf(age, female).rest;
 }
 
+ImVec2 WalkerRoom(int age, bool female) {
+	const Film& room = FilmOf(true, age, female, 0, false, false);
+	return ImVec2((float)(room.hx - room.lx), (float)-room.ly);
+}
+
 // Them, walking or standing, in the box from a to b, the top of the ground
 // at `ground`; false if there is no body or head to show
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints) {

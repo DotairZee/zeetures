@@ -5,8 +5,9 @@
 // is the movement (owner, 2026-12-25: "swimming and flying seemed off, so
 // please just audit all of them"): each animation is a film of what the game's
 // creatures do, at their pace, with the water, the air or the ground going by.
-// One is shown at a time, chosen from a list (owner, 2026-12-25: "a dropdown
-// from which I can choose different animations").
+// Those ticked in a list are shown (owner, 2026-12-25: "a dropdown from which I
+// can choose different animations", then "a checkbox list so you can show more
+// than one"), each as large as there is room for and none under 100%.
 
 #include "BreedBuilderInternal.h"
 #include "ImGuiUtils.h"
@@ -22,7 +23,9 @@
 #include <cmath>
 #include <fmt/format.h>
 #include <functional>
+#include <imgui_internal.h>
 #include <memory>
+#include <sstream>
 
 namespace Openc2eImgui::Builder {
 
@@ -48,12 +51,17 @@ namespace {
 	return im;
 }
 
+struct Film {
+	PoseModel::Film f;
+	ImVec4 r; // the room that all of it takes, seen from beside them
+};
+
 struct Model {
 	int gen = -1, age = -1;
 	bool female = false, ok = false;
 	std::shared_ptr<PoseModel> body;
 	std::map<std::tuple<int, unsigned int, int>, Pic> pics; // (as drawn, turned ones too)
-	std::map<std::string, PoseModel::Film> films; // by animation, and all that they depend on
+	std::map<std::string, Film> films; // by animation, and all that they depend on
 };
 
 void MakeModel(Model& m, int age, bool female) {
@@ -190,21 +198,32 @@ std::vector<Animation> Animations(int age, bool female) {
 	return c;
 }
 
-// the one chosen, or the nearest to it that this age and these wings have
-// (the choice is kept, for when they have it again)
-const Animation& Chosen(const std::vector<Animation>& all) {
-	static PoseModel::Move move = PoseModel::PADDLE; // (the chosen one's)
-	static std::string group;
+// Those chosen, in the list's order. For one that this age or these wings do
+// not have, the nearest to it (the choice is kept, for when they have it
+// again); `untick`: whatever stands for that one is chosen no more.
+std::vector<int> Chosen(const std::vector<Animation>& all, int untick = -1) {
+	static std::map<std::string, std::pair<std::string, PoseModel::Move>> known; // by name: its group, and how it moves
 	for (auto& c : all)
-		if (c.name == s_animation) {
-			move = c.move, group = c.group();
-			return c;
+		known[c.name] = {c.group(), c.move};
+	auto standsFor = [&](const std::string& name) {
+		int nearest = -1;
+		const auto it = known.find(name);
+		for (int i = 0; i < (int)all.size(); i++) {
+			if (all[i].name == name)
+				return i;
+			if (it != known.end() && all[i].group() == it->second.first && (nearest < 0 || all[nearest].move != it->second.second)) // (the last, if none moves the same)
+				nearest = i;
 		}
-	const Animation* nearest = nullptr;
-	for (auto& c : all)
-		if (c.group() == group && (!nearest || nearest->move != move)) // (the last, if none moves the same)
-			nearest = &c;
-	return nearest ? *nearest : all[0];
+		return std::max(nearest, 0);
+	};
+	if (untick >= 0)
+		s_animations.erase(std::remove_if(s_animations.begin(), s_animations.end(), [&](auto& name) { return standsFor(name) == untick; }), s_animations.end());
+	std::vector<int> out;
+	for (auto& name : s_animations)
+		out.push_back(standsFor(name));
+	std::sort(out.begin(), out.end());
+	out.erase(std::unique(out.begin(), out.end()), out.end());
+	return out;
 }
 
 // ---- the joints, checked ------------------------------------------------------------------
@@ -323,7 +342,7 @@ void Drift(ImDrawList* dl, ImVec2 a, ImVec2 b, ImVec2 gone, float z, bool water)
 	for (int i = 0; i < many; i++) {
 		const float x = a.x - 40 + wrap(i * 0.618034f * w - gone.x * z, w), y = a.y - 10 + wrap(i * 0.381966f * 2.7f * h - gone.y * z, h);
 		if (water)
-			dl->AddCircle(ImVec2(x, y), (0.6f + (i % 3) * 0.4f) * z, IM_COL32(130, 180, 206, 90));
+			dl->AddCircle(ImVec2(x, y), std::max(1.5f + i % 3, (0.6f + (i % 3) * 0.4f) * z), IM_COL32(130, 180, 206, 90));
 		else
 			dl->AddLine(ImVec2(x, y), ImVec2(x + (6 + (i % 3) * 4) * z, y), IM_COL32(150, 172, 204, 80), std::max(2.0f, z * 0.6f));
 	}
@@ -341,51 +360,140 @@ void Ripple(ImDrawList* dl, ImVec2 at, float age, float size, float z, bool befo
 	dl->AddPolyline(p, 17, IM_COL32(225, 240, 255, (int)(200 * (1 - t))), 0, std::max(1.0f, z));
 }
 
+const float BAR = 22; // under each: its name, and how large it is
+
+// the film of one, made when first asked for
+const Film& FilmFor(const Animation& shown, Model& m, std::string* key = nullptr) {
+	const PoseModel::Mover who = MoverOf(m.age, m.female);
+	const int rate = SkeletalCreature::creatureFrameRate();
+	const std::string what = fmt::format("{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.rest, rate);
+	if (key)
+		*key = what;
+	auto it = m.films.find(what);
+	if (it != m.films.end())
+		return it->second;
+	Film& film = m.films[what];
+	film.f = m.body->film(shown.move, who, rate);
+	// (all that it needs, so that nothing jumps: owner, 2026-12-24)
+	ImVec4& r = film.r = ImVec4(1e6f, 1e6f, -1e6f, -1e6f);
+	const int n = (int)film.f.moments.size();
+	for (int i = 0; i < n; i++) {
+		const auto& q = film.f.moments[i];
+		const float x = q.x - q.midX - film.f.goneX * i / n, y = q.y - q.midY - film.f.goneY * i / n;
+		for (auto& d : q.parts)
+			r.x = std::min(r.x, x + d.x), r.y = std::min(r.y, y + d.y), r.z = std::max(r.z, x + d.x + d.image->width), r.w = std::max(r.w, y + d.y + d.image->height);
+	}
+	if (film.f.hasGround)
+		r.w = std::max(r.w, film.f.ground + 8);
+	return film;
+}
+
+float EarthIn(float h) { // (the strip they walk on)
+	return std::floor(std::clamp(h * 0.12f, 18.0f, 70.0f));
+}
+
+float BarFor(const Animation& shown) { // (its name and percentage side by side)
+	return ImGui::CalcTextSize(shown.name.c_str()).x + ImGui::CalcTextSize("100%").x + 30;
+}
+
+// how much room one takes at 100%, its bar and all
+ImVec2 RoomFor(const Animation& shown, Model& m) {
+	if (shown.where == Animation::GROUND) {
+		const ImVec2 r = WalkerRoom(m.age, m.female);
+		return ImVec2(r.x + 8, std::ceil(std::max(r.y + 18, r.y / 0.88f)) + BAR + 1);
+	}
+	if (!m.ok)
+		return ImVec2(100, 100);
+	const ImVec4& r = FilmFor(shown, m).r;
+	return ImVec2(std::ceil(r.z - r.x) + 8, std::ceil(r.w - r.y) + 6 + BAR);
+}
+
+// how large one is drawn in a space (1: as in the game), by quarters; under 1
+// where it does not fit, or its name does not
+float SizeIn(const Animation& shown, Model& m, ImVec2 size) {
+	const ImVec2 need = RoomFor(shown, m);
+	const float h = size.y - BAR, across = (size.x - 8) / std::max(1.0f, need.x - 8);
+	const float down = shown.where == Animation::GROUND ? (h - EarthIn(h)) / std::max(1.0f, WalkerRoom(m.age, m.female).y) : (h - 6) / std::max(1.0f, need.y - BAR - 6);
+	return std::min(size.x < BarFor(shown) ? 0.75f : 6.0f, std::floor(std::min(across, down) * 4) / 4);
+}
+
+// Where each of them goes: in as many columns as leave them largest, the
+// last row's spread over the whole of it. Where they do not all fit at 100%,
+// they are laid out at 100% to be scrolled.
+struct Layout {
+	std::vector<ImVec2> at, size;
+	float least = 0; // the smallest is drawn this large
+};
+Layout LayOut(const std::vector<Animation>& all, const std::vector<int>& shown, Model& m, ImVec2 room) {
+	const int n = (int)shown.size();
+	const float gap = ImGui::GetStyle().ItemSpacing.x;
+	auto spread = [&](int across, float w, float h) {
+		Layout l;
+		const int rows = (n + across - 1) / across;
+		for (int i = 0; i < n; i++) {
+			const int row = i / across, in = row == rows - 1 ? n - row * across : across;
+			const float cw = std::floor((w - (in - 1) * gap) / in);
+			l.at.push_back(ImVec2((i - row * across) * (cw + gap), row * (h + gap)));
+			l.size.push_back(ImVec2(cw, h));
+		}
+		return l;
+	};
+	Layout best;
+	float most = 0;
+	for (int across = 1; across <= n; across++) {
+		const int rows = (n + across - 1) / across;
+		Layout l = spread(across, room.x, std::floor((room.y - (rows - 1) * gap) / rows));
+		float sum = 0;
+		l.least = 6;
+		for (int i = 0; i < n; i++) {
+			const float z = SizeIn(all[shown[i]], m, l.size[i]);
+			l.least = std::min(l.least, z), sum += z;
+		}
+		if (best.at.empty() || l.least > best.least || (l.least == best.least && sum > most))
+			best = l, most = sum;
+	}
+	if (n && best.least < 1) {
+		ImVec2 need(0, 0);
+		for (int i : shown) {
+			const ImVec2 r = RoomFor(all[i], m);
+			need = ImVec2(std::max({need.x, r.x, BarFor(all[i])}), std::max(need.y, r.y));
+		}
+		const float w = room.x - ImGui::GetStyle().ScrollbarSize, least = best.least;
+		best = spread(std::clamp((int)((w + gap) / (need.x + gap)), 1, n), std::max(w, need.x), need.y);
+		best.least = least;
+	}
+	return best;
+}
+
 void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, double now) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
-	const ImVec2 a = ImGui::GetCursorScreenPos(), b = a + size;
+	const ImVec2 a = ImGui::GetCursorScreenPos(), end = a + size, b(end.x, end.y - BAR);
 	ImGui::Dummy(size);
 	const ImU32 AIR = IM_COL32(64, 86, 116, 255), WATER = IM_COL32(32, 66, 94, 255), LINE = IM_COL32(150, 210, 236, 255), EARTH = IM_COL32(84, 70, 52, 255);
 	dl->AddRectFilled(a, b, shown.where == Animation::GROUND ? IM_COL32(38, 52, 44, 255) : shown.where == Animation::WATER ? WATER : AIR);
-	// one size for every animation and age, so they compare (smaller where it will not fit)
-	float z = std::min((size.x - 20) / 110.0f, (b.y - a.y - 20) / 100.0f);
-	z = std::clamp(std::floor(z * 2) / 2, 1.0f, 6.0f);
+	dl->AddRectFilled(ImVec2(a.x, b.y), end, IM_COL32(27, 28, 33, 255));
+	const float z = std::max(1.0f, SizeIn(shown, m, size));
 	std::vector<std::pair<int, ImVec2>> at; // the joints
 	bool nothing = false;
 	if (shown.where == Animation::GROUND) {
-		const float earth = std::floor(std::clamp(size.y * 0.12f, 18.0f, 70.0f));
+		const float earth = EarthIn(b.y - a.y);
 		dl->AddRectFilled(ImVec2(a.x, b.y - earth), b, EARTH);
 		nothing = !DrawWalker(dl, a, b, b.y - earth + 4, true, m.age, m.female, 0, false, z, false, now, &at);
 	} else if (!m.ok)
 		nothing = true;
 	else {
-		const PoseModel::Mover who = MoverOf(m.age, m.female);
-		const int rate = SkeletalCreature::creatureFrameRate();
-		const std::string what = fmt::format("{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.rest, rate);
-		auto it = m.films.find(what);
-		if (it == m.films.end())
-			it = m.films.emplace(what, m.body->film(shown.move, who, rate)).first;
-		const PoseModel::Film& f = it->second;
+		std::string what;
+		const Film& film = FilmFor(shown, m, &what);
+		const PoseModel::Film& f = film.f;
+		const ImVec4& r = film.r;
 		const int n = (int)f.moments.size();
 		const double rounds = now / f.seconds;
 		const float through = (float)(rounds - std::floor(rounds));
 		const int k = std::clamp((int)(through * n), 0, n - 1);
 		const auto& moment = f.moments[k];
 		// The view goes along with them at their average pace: what they do
-		// against that, faster after a kick, shows. The room is what all of
-		// it needs, so that nothing jumps (owner, 2026-12-24).
+		// against that, faster after a kick, shows.
 		auto seenFrom = [&](int i) { return ImVec2(f.goneX * i / n, f.goneY * i / n); };
-		ImVec4 r(1e6f, 1e6f, -1e6f, -1e6f);
-		for (int i = 0; i < n; i++) {
-			const auto& q = f.moments[i];
-			const ImVec2 o = ImVec2(q.x - q.midX, q.y - q.midY) - seenFrom(i);
-			for (auto& d : q.parts)
-				r.x = std::min(r.x, o.x + d.x), r.y = std::min(r.y, o.y + d.y), r.z = std::max(r.z, o.x + d.x + d.image->width), r.w = std::max(r.w, o.y + d.y + d.image->height);
-		}
-		if (f.hasGround)
-			r.w = std::max(r.w, f.ground + 8);
-		z = std::min({z, (size.x - 8) / std::max(1.0f, r.z - r.x), (b.y - a.y - 6) / std::max(1.0f, r.w - r.y)});
-		z = std::max(0.5f, std::floor(z * 4) / 4);
 		const ImVec2 view = seenFrom(k);
 		const ImVec2 mid((a.x + b.x) / 2 - (r.x + r.z) / 2 * z, (a.y + b.y) / 2 - (r.y + r.w) / 2 * z);
 		auto screen = [&](float x, float y) { return ImVec2(std::floor(mid.x + (x - view.x) * z), std::floor(mid.y + (y - view.y) * z)); };
@@ -426,12 +534,13 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 						q[0] = (uint8_t)(q[0] * tint.tintr / 255), q[1] = (uint8_t)(q[1] * tint.tintg / 255), q[2] = (uint8_t)(q[2] * tint.tintb / 255);
 					}
 		}
-		// (one texture, made again as the picture changes)
-		static std::string last;
-		static int gen = 0;
+		// (one texture an animation, made again as the picture changes)
+		static std::map<std::string, std::pair<std::string, int>> pictures;
+		static int made = 0;
+		auto& [last, gen] = pictures[shown.name];
 		if (const std::string is = fmt::format("{}/{}/{}/{}/{}/{}", what, m.gen, m.age, (int)m.female, (int)joints, k); is != last)
-			last = is, gen++;
-		const Tex& t = TexOf("whole", painted, gen);
+			last = is, gen = ++made;
+		const Tex& t = TexOf("whole/" + shown.name, painted, gen);
 		const ImVec2 corner = screen(px + ox, py + oy);
 		if (t.t)
 			dl->AddImage(t.t.as<ImTextureID>(), corner, corner + ImVec2(t.w * z, t.h * z));
@@ -450,7 +559,14 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 		if (loose)
 			dl->AddCircle(p, std::max(14.0f, z * 5), IM_COL32(236, 176, 74, 255), 0, 2.5f);
 	}
-	dl->AddRect(a, b, IM_COL32(60, 64, 76, 255));
+	const std::string percent = nothing ? "" : fmt::format("{:.0f}%", z * 100);
+	const float wide = ImGui::CalcTextSize(percent.c_str()).x, line = b.y + (BAR - ImGui::GetTextLineHeight()) / 2;
+	const bool gaps = std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == shown.name; });
+	dl->PushClipRect(ImVec2(a.x, b.y), ImVec2(end.x - wide - 14, end.y), true);
+	dl->AddText(ImVec2(a.x + 8, line), gaps ? IM_COL32(236, 176, 74, 255) : IM_COL32(225, 225, 225, 255), shown.name.c_str());
+	dl->PopClipRect();
+	dl->AddText(ImVec2(end.x - wide - 8, line), IM_COL32(170, 174, 184, 255), percent.c_str());
+	dl->AddRect(a, end, IM_COL32(60, 64, 76, 255));
 }
 
 } // namespace
@@ -525,37 +641,81 @@ void NudgeJoint(const Gap& g) {
 	s_message = moved ? fmt::format("Moved the {}'s joint \"{}\" in. Undo puts it back.", PARTS[g.fixPart].name, PARTS[g.fixPart].joints[g.fixJoint]) : "There was nothing to move.";
 }
 
+// which are ticked, kept in kits.ini
+void AnimationsReadLine(const char* line) {
+	std::stringstream names(line);
+	s_animations.clear();
+	for (std::string name; std::getline(names, name, '|');)
+		s_animations.push_back(name);
+}
+void AnimationsWrite(ImGuiTextBuffer* buf) {
+	buf->append("BuilderAnimations=");
+	for (size_t i = 0; i < s_animations.size(); i++)
+		buf->appendf("%s%s", i ? "|" : "", s_animations[i].c_str());
+	buf->append("\n");
+}
+
 void WholeCreature() {
 	static bool joints = false, play = true;
 	const auto loose = [](const Animation& c) { return std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == c.name; }); };
 	const ImVec4 AMBER(0.93f, 0.69f, 0.29f, 1);
+	static Model model;
+	static ImVec2 space(0, 0); // (what they had to be shown in, last)
+	MakeModel(model, s_age, s_previewFemale);
 	{
 		const auto all = Animations(s_age, s_previewFemale);
-		const Animation& now = Chosen(all);
+		const std::vector<int> shown = Chosen(all);
 		ImGui::AlignTextToFramePadding();
-		Heading("Animation");
+		Heading("Animations");
 		ImGui::SameLine();
-		ImGui::SetNextItemWidth(std::min(230.0f, ImGui::GetContentRegionAvail().x));
-		const bool amber = loose(now);
+		const float wide = std::min(230.0f, ImGui::GetContentRegionAvail().x);
+		ImGui::SetNextItemWidth(wide);
+		std::string names;
+		for (int i : shown)
+			names += (names.empty() ? "" : ", ") + all[i].name;
+		if (shown.empty())
+			names = "None";
+		else if (shown.size() > 1 && ImGui::CalcTextSize(names.c_str()).x > wide - ImGui::GetFrameHeight() - 2 * ImGui::GetStyle().FramePadding.x)
+			names = fmt::format("{} of {} shown", shown.size(), all.size());
+		const bool amber = std::any_of(shown.begin(), shown.end(), [&](int i) { return loose(all[i]); });
 		if (amber)
 			ImGui::PushStyleColor(ImGuiCol_Text, AMBER);
-		const bool open = ImGui::BeginCombo("##animation", now.name.c_str(), ImGuiComboFlags_HeightLargest);
+		const bool open = ImGui::BeginCombo("##animation", names.c_str(), ImGuiComboFlags_HeightLargest);
 		if (amber)
 			ImGui::PopStyleColor();
 		if (open) {
 			const char* group = "";
-			for (auto& c : all) {
-				if (std::string(group) != c.group())
-					ImGui::SeparatorText(group = c.group());
-				const bool l = loose(c), chosen = &c == &now;
+			bool full = false;
+			for (int i = 0; i < (int)all.size(); i++) {
+				if (std::string(group) != all[i].group())
+					ImGui::SeparatorText(group = all[i].group());
+				const bool l = loose(all[i]);
+				bool on = std::find(shown.begin(), shown.end(), i) != shown.end(), room = true;
+				if (!on && !shown.empty()) { // (one can always be shown)
+					std::vector<int> with = shown;
+					with.insert(std::upper_bound(with.begin(), with.end(), i), i);
+					room = LayOut(all, with, model, space).least >= 1;
+					full |= !room;
+				}
 				if (l)
 					ImGui::PushStyleColor(ImGuiCol_Text, AMBER);
-				if (ImGui::Selectable(fmt::format("{}{}###{}", c.name, l ? " (loose joint)" : "", c.name).c_str(), chosen))
-					s_animation = c.name;
+				ImGui::BeginDisabled(!room);
+				if (ImGui::Checkbox(fmt::format("{}{}###{}", all[i].name, l ? " (loose joint)" : "", all[i].name).c_str(), &on)) {
+					if (on)
+						s_animations.push_back(all[i].name);
+					else
+						Chosen(all, i);
+					ImGui::MarkIniSettingsDirty();
+				}
+				ImGui::EndDisabled();
 				if (l)
 					ImGui::PopStyleColor();
-				if (chosen)
-					ImGui::SetItemDefaultFocus();
+			}
+			if (full) {
+				ImGui::Separator();
+				ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 210);
+				ImGui::TextDisabled("There is no room for those in grey at 100%%. Untick one, or make the window bigger.");
+				ImGui::PopTextWrapPos();
 			}
 			ImGui::EndCombo();
 		}
@@ -573,7 +733,6 @@ void WholeCreature() {
 	Along(CheckWidth("Play"));
 	ImGui::Checkbox("Play", &play);
 
-	static Model model;
 	MakeModel(model, s_age, s_previewFemale);
 	std::vector<Gap> gaps;
 	const float done = JointCheck(gaps);
@@ -585,7 +744,18 @@ void WholeCreature() {
 	if (play)
 		now += ImGui::GetIO().DeltaTime;
 	const auto all = Animations(s_age, s_previewFemale);
-	DrawAnimation(Chosen(all), model, ImVec2(std::max(120.0f, room.x - side - gap), std::max(120.0f, room.y)), joints, now);
+	const std::vector<int> shown = Chosen(all);
+	space = ImVec2(std::max(120.0f, room.x - side - gap), std::max(120.0f, room.y));
+	BeginPanel("animations", space);
+	const Layout layout = LayOut(all, shown, model, space);
+	const ImVec2 corner = ImGui::GetCursorPos();
+	for (size_t i = 0; i < shown.size(); i++) {
+		ImGui::SetCursorPos(corner + layout.at[i]);
+		DrawAnimation(all[shown[i]], model, layout.size[i], joints, now);
+	}
+	if (shown.empty())
+		Hint("Tick an animation in the list above to see it here.");
+	ImGui::EndChild();
 	ImGui::SameLine();
 
 	BeginPanel("joints", ImVec2(0, 0), ImGuiChildFlags_Borders);
@@ -608,8 +778,11 @@ void WholeCreature() {
 		if (ImGui::Button("Move it in"))
 			NudgeJoint(g), changed = true;
 		Along(ButtonWidth("Show"));
-		if (ImGui::Button("Show"))
-			s_age = g.age, s_previewFemale = g.female, s_animation = g.pose, joints = true;
+		if (ImGui::Button("Show")) {
+			s_age = g.age, s_previewFemale = g.female, joints = true;
+			if (std::find(s_animations.begin(), s_animations.end(), g.pose) == s_animations.end())
+				s_animations.push_back(g.pose);
+		}
 		Along(ButtonWidth("Go to the drawing"));
 		if (ImGui::Button("Go to the drawing")) {
 			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false, s_previewFemale = g.female;

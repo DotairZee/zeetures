@@ -309,6 +309,8 @@ static void KitsReadLine(ImGuiContext*, ImGuiSettingsHandler*, void* entry, cons
 			s_notices_off.insert(v);
 		else if (std::strncmp(line, "TreeFold=", 9) == 0)
 			KitTreeFoldsReadLine(line + 9);
+		else if (std::strncmp(line, "BuilderAnimations=", 18) == 0)
+			Builder::AnimationsReadLine(line + 18);
 		return;
 	}
 	auto* st = (KitState*)entry;
@@ -324,6 +326,7 @@ static void KitsWriteAll(ImGuiContext*, ImGuiSettingsHandler* handler, ImGuiText
 	for (int kind : s_notices_off)
 		buf->appendf("NoticeOff=%d\n", kind);
 	KitTreeFoldsWrite(buf);
+	Builder::AnimationsWrite(buf);
 	buf->append("\n");
 	for (auto& k : s_kits) {
 		auto& st = s_state[k.id];

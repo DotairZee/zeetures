@@ -196,6 +196,13 @@ void KitAlarmsWrite(ImGuiTextBuffer* buf);
 void KitTreeFoldsReadLine(const char* line);
 void KitTreeFoldsWrite(ImGuiTextBuffer* buf);
 
+// the animations ticked in the Breed Builder (BreedBuilderWhole.cpp), kept as
+// "BuilderAnimations=Walking|Diving"
+namespace Builder {
+void AnimationsReadLine(const char* line);
+void AnimationsWrite(ImGuiTextBuffer* buf);
+} // namespace Builder
+
 // ---- which notices show on the status bar (owner, 2026-11-21: "there should
 // be a checkbox in the kit that determines whether the notification should
 // show in the status bar ... for all notices and respective kits") ----

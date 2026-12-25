@@ -296,6 +296,7 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 // breed is a grey shape, and a baby or an ancient one has the game's colours
 // for their age (AgeTint). False if there is nothing to show
 // (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen)
+ImVec2 WalkerRoom(int age, bool female); // what DrawWalker takes at 100%, above the ground
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
@@ -319,7 +320,7 @@ void Hint(const char* text); // (greyed, wrapped)
 
 // the Whole creature view (BreedBuilderWhole.cpp)
 void WholeCreature();
-extern std::string s_animation; // the one chosen there, by its name
+extern std::vector<std::string> s_animations; // those ticked there, by name
 // what the joint check has found so far, for the checklist: how much of it
 // is done (0-1), and each part with a gap
 struct Gap {
