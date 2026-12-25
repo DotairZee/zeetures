@@ -15,6 +15,7 @@
 #include "creatures/RuleText.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <fmt/format.h>

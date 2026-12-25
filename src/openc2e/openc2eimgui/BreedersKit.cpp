@@ -52,6 +52,7 @@
 #include <SDL3/SDL_dialog.h>
 #include <SDL3/SDL_misc.h>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <ctime>

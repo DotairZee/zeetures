@@ -47,6 +47,7 @@
 #include <imgui.h>
 #include <iterator>
 #include <mutex>
+#include <tuple>
 
 namespace fs = std::filesystem;
 

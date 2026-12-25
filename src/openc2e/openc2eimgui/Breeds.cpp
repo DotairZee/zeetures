@@ -14,6 +14,7 @@
 #include "fileformats/genomeFile.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <iterator>

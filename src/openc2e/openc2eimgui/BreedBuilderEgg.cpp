@@ -12,6 +12,7 @@
 #include "creatures/CreatureSpeech.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <deque>
 #include <fmt/format.h>

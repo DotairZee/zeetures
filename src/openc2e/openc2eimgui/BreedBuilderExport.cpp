@@ -23,6 +23,7 @@
 
 #include <SDL3/SDL_filesystem.h>
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <fmt/format.h>
 #include <fstream>

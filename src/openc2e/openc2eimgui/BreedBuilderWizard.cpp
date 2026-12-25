@@ -14,11 +14,13 @@
 #include "creatures/Recipes.h"
 
 #include <SDL3/SDL_filesystem.h>
+#include <cctype>
 #include <cmath>
 #include <fmt/format.h>
 #include <fstream>
 #include <random>
 #include <sstream>
+#include <tuple>
 
 namespace fs = std::filesystem;
 
