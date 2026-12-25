@@ -311,8 +311,10 @@ void ExportWindow() {
 	}
 	if (!s_exportOpen || !s_haveProject)
 		return;
-	FitInGame("###exportbreed", ImVec2(680, 560));
-	if (!ImGuiUtils::BeginWindow(fmt::format("Export Zip: {}###exportbreed", s_proj.name).c_str(), &s_exportOpen)) {
+	// (as tall as what is in it; a new name, so that the tall one it was isn't
+	// remembered: owner, 2026-12-25)
+	FitInGame("###exportzip", ImVec2(600, 0));
+	if (!ImGuiUtils::BeginWindow(fmt::format("Export Zip: {}###exportzip", s_proj.name).c_str(), &s_exportOpen)) {
 		if (s_exportOpen)
 			ImGuiUtils::EndWindow();
 		return;
@@ -323,7 +325,7 @@ void ExportWindow() {
 	ImGui::Spacing();
 	const BreedTraits::Traits& t = s_proj.traits;
 	if (ImGui::BeginTable("what", 2, ImGuiTableFlags_RowBg)) {
-		ImGui::TableSetupColumn("What you made", ImGuiTableColumnFlags_WidthFixed, 250);
+		ImGui::TableSetupColumn("What you made", ImGuiTableColumnFlags_WidthFixed, 20 + TextWidth("Colour morphs and milk") + 16); // (the longest)
 		ImGui::TableSetupColumn("In the zip");
 		ImGui::TableHeadersRow();
 		auto row = [&](const char* what, bool on, const std::string& how) {

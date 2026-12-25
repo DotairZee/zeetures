@@ -37,6 +37,7 @@
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
 #include "BreedImportRules.h"
+#include "WindowFit.h"
 
 #include "Breeds.h"
 #include "Camera.h"
@@ -2872,28 +2873,25 @@ void Along(float width, float apart) {
 }
 void FitInGame(const char* name, ImVec2 size, ImVec2 at) {
 	const ImVec2 game = ImGui::GetIO().DisplaySize, corner = ImGui::GetMainViewport()->Pos;
-	auto fit = [&](ImVec2& s, ImVec2& p) { // (p in the game's window; the toolbar stays in view if there is room)
-		s = ImVec2(std::min(s.x, game.x - 20), std::min(s.y, game.y - 60));
-		p = ImVec2(std::clamp(p.x, 10.f, std::max(10.f, game.x - 10 - s.x)), std::clamp(p.y, 10.f, std::max(10.f, game.y - 10 - s.y)));
-	};
+	if (game.x < 1 || game.y < 1) // (minimized)
+		return;
 	const ImGuiWindow* w = ImGui::FindWindowByName(name);
+	const bool tall = size.y <= 0; // (as tall as what is in it, always; as wide as the player likes)
+	if (tall)
+		ImGui::SetNextWindowSizeConstraints(ImVec2(std::min(360.f, game.x - 20), 0), ImVec2(FLT_MAX, w && w->ViewportOwned ? FLT_MAX : game.y - 60));
 	if (!w) {
-		fit(size, at);
+		WindowFit::Fit(game, size, at);
 		ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowPos(corner + at, ImGuiCond_FirstUseEver);
 		return;
 	}
-	static std::map<ImGuiID, ImVec2> s_in; // (the game's window when it was last looked at: only a change moves it, not the player's own dragging)
-	ImVec2& in = s_in[w->ID];
-	if (w->ViewportOwned || (in.x == game.x && in.y == game.y))
-		return;
-	in = game;
+	static std::map<ImGuiID, WindowFit> s_fit;
 	size = w->SizeFull, at = w->Pos - corner;
-	if (at.x + size.x <= game.x && at.y + size.y <= game.y)
-		return;
-	fit(size, at);
-	ImGui::SetNextWindowSize(size, ImGuiCond_Always);
-	ImGui::SetNextWindowPos(corner + at, ImGuiCond_Always);
+	const bool moved = !w->ViewportOwned && s_fit[w->ID].Look(game, size, at);
+	if (moved || tall)
+		ImGui::SetNextWindowSize(ImVec2(size.x, tall ? 0 : size.y), ImGuiCond_Always);
+	if (moved)
+		ImGui::SetNextWindowPos(corner + at, ImGuiCond_Always);
 }
 float TextWidth(const char* text) {
 	return ImGui::CalcTextSize(text, nullptr, true).x;
@@ -3222,10 +3220,13 @@ void DrawBreedBuilder() {
 	}
 	if (!s_open)
 		return;
-	ImVec2 disp = ImGui::GetIO().DisplaySize;
-	FitInGame("###breedbuilder", ImVec2(1460, devenv("OPENC2E_TEST_BREED_BUILDER") ? 9999.f : 900.f), ImVec2(10, 50)); // (tests: as tall as the game's window, to see what is scrolled to)
-	ImGui::SetNextWindowSizeConstraints(ImVec2(std::min(620.f, disp.x - 20), std::min(400.f, disp.y - 60)), ImVec2(FLT_MAX, FLT_MAX)); // (everything fits down to this)
-	std::string title = WizardShown() ? WizardTitle() + "###breedbuilder" : s_haveProject ? fmt::format("Breed Builder   -   {} (project)###breedbuilder", s_proj.name) : std::string("Breed Builder###breedbuilder");
+	const ImVec2 disp = ImGui::GetIO().DisplaySize;
+	// (its name was ###breedbuilder until 2026-12-25: a new one, so that the
+	// smallest size it could be left at isn't remembered: WindowFit.h)
+	FitInGame("###breedbuilderkit", ImVec2(1460, devenv("OPENC2E_TEST_BREED_BUILDER") ? 9999.f : 900.f), ImVec2(10, 50)); // (tests: as tall as the game's window, to see what is scrolled to)
+	if (disp.x >= 1 && disp.y >= 1) // (else minimized)
+		ImGui::SetNextWindowSizeConstraints(ImVec2(std::min(620.f, disp.x - 20), std::min(400.f, disp.y - 60)), ImVec2(FLT_MAX, FLT_MAX)); // (everything fits down to this)
+	std::string title = WizardShown() ? WizardTitle() + "###breedbuilderkit" : s_haveProject ? fmt::format("Breed Builder   -   {} (project)###breedbuilderkit", s_proj.name) : std::string("Breed Builder###breedbuilderkit");
 	if (!ImGuiUtils::BeginWindow(title.c_str(), &s_open)) {
 		if (s_open)
 			ImGuiUtils::EndWindow();

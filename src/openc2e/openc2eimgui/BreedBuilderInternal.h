@@ -274,7 +274,8 @@ float ButtonWidth(const char* label);
 float CheckWidth(const char* label); // (a checkbox or radio button)
 float TextWidth(const char* text);
 // before a window of the kit is begun: opened at this size and place or what fits
-// in the game's window, and brought back in when that has been made smaller
+// in the game's window, and brought back in while that is smaller (WindowFit.h);
+// a height of 0 is as tall as what is in it, always
 void FitInGame(const char* name, ImVec2 size, ImVec2 at = ImVec2(60, 60));
 std::vector<Placed> PlaceParts(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
 Pic PaintParts(const std::vector<Placed>& parts, int* ox = nullptr, int* oy = nullptr); // (its corner, in their measure)
