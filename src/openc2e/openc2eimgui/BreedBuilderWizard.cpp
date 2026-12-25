@@ -17,6 +17,7 @@
 #include <fmt/format.h>
 #include <fstream>
 #include <random>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
