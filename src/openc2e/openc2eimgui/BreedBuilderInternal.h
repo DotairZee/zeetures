@@ -319,6 +319,7 @@ void Hint(const char* text); // (greyed, wrapped)
 
 // the Whole creature view (BreedBuilderWhole.cpp)
 void WholeCreature();
+extern std::string s_animation; // the one chosen there, by its name
 // what the joint check has found so far, for the checklist: how much of it
 // is done (0-1), and each part with a gap
 struct Gap {
