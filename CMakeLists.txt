@@ -577,6 +577,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/MonochromeTest.cpp
 	src/openc2e/tests/PigmentTest.cpp
 	src/openc2e/tests/BrainSizeTest.cpp
+	src/openc2e/tests/LobeOrderTest.cpp
 	src/openc2e/tests/CollectiveTest.cpp
 	src/openc2e/tests/BodyDataMatchTest.cpp
 	src/openc2e/tests/DrawnOverTest.cpp

@@ -937,24 +937,22 @@ void oldBrain::processGenes() {
 
 	std::shared_ptr<genomeFile> genome = parent->getGenome();
 
-	// C2: lobe genes of a later generation (duplicated lobes) after the rest,
-	// each in genome order, so a duplicated lobe does not renumber the lobes
-	// after it (BrainProfiles::laterLobe)
-	const bool byGeneration = dynamic_cast<c2Creature*>(parent) != nullptr;
-	// C2: every lobe is built at birth, whatever its switch-on stage
-	if (byGeneration && !lobes.empty())
-		return;
-	for (int pass = 0; pass < (byGeneration ? 2 : 1); pass++)
+	if (dynamic_cast<c2Creature*>(parent)) {
+		// C2: every lobe is built at birth, whatever its switch-on stage, in
+		// the order the other genes number them, whatever their order in the
+		// file; duplicated lobes last, so none renumbers the lobes after it
+		if (!lobes.empty())
+			return;
+		for (auto* g : BrainProfiles::lobesInOrder(*genome, [&](gene* gn) { return parent->isGeneExpressedAtAll(gn); }))
+			lobes.push_back(new oldLobe(this, g));
+	} else {
 		for (auto& gene : genome->genes) {
-			if (!(byGeneration ? parent->isGeneExpressedAtAll(gene.get()) : parent->shouldProcessGene(gene.get())))
+			if (!parent->shouldProcessGene(gene.get()))
 				continue;
-			if (byGeneration && BrainProfiles::laterLobe(*genome, gene.get()) != (pass == 1))
-				continue;
-			if (oldBrainLobeGene* g = dynamic_cast<oldBrainLobeGene*>(gene.get())) {
-				oldLobe* l = new oldLobe(this, g);
-				lobes.push_back(l);
-			}
+			if (oldBrainLobeGene* g = dynamic_cast<oldBrainLobeGene*>(gene.get()))
+				lobes.push_back(new oldLobe(this, g));
 		}
+	}
 
 	// TODO: this is a problem right now because oldLobe wants a copy of the genome objects
 	/*while (lobes.size() < 8) {

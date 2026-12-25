@@ -29,6 +29,7 @@
 #include "ObjectLocks.h"
 #include <chrono>
 #include "common/devenv.h"
+#include "creatures/BrainProfiles.h"
 #include "creatures/Collective.h"
 #include "creatures/Disease.h"
 #include "creatures/Achievements.h"
@@ -914,7 +915,7 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	std::ofstream out(tmp / "state.txt", std::ios::binary); // (binary: the same \n line ends on every system)
 	out << MAGIC << "\n";
 	out << "saved " << timestamp() << "\n";
-	out << "chemical-relays 1\n"; // body chemistry relays were running when saved
+	out << "chemical-relays 2\n"; // body chemistry relays were running when saved (2: whatever the order of the genome's lobes)
 	out << "camera " << engine.camera->getX() << " " << engine.camera->getY() << " " << engine.zoom << "\n"; // the view's top left and zoom
 	// the hand's mode: invisible, push (owner, 2026-11-14: start as it was)
 	out << "hand " << (world.handInvisible ? 1 : 0) << " " << (world.handPush ? 1 : 0) << "\n";
@@ -1222,6 +1223,9 @@ struct SavedEgg {
 // ATP, C2 organs do nothing, and the relay alone cannot restart them (the
 // enzyme it releases is itself emitted by an organ). When loading such a save,
 // a living creature with no ATP gets its genome's starting ATP back, once.
+// So do those whose genome's file has its lobes in another order (the Leopard
+// Ettins), from saves made before the brain put them in theirs
+// (BrainProfiles::lobesInOrder): their relay read the wrong lobe.
 static unsigned char genomeInitialLevel(genomeFile& g, unsigned char chemical, unsigned char fallback) {
 	for (auto& gn : g.genes)
 		if (auto* ic = dynamic_cast<bioInitialConcentrationGene*>(gn.get()))
@@ -1232,7 +1236,7 @@ static unsigned char genomeInitialLevel(genomeFile& g, unsigned char chemical, u
 
 // Builds a creature from a genome and a saved state. With a moniker, the new
 // body takes over that existing moniker (and its history) instead of a new one.
-static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreature& s, bool revive_atp, const std::string& moniker = "") {
+static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreature& s, int relays_saved, const std::string& moniker = "") {
 	SkeletalCreature* a = new SkeletalCreature(4);
 	oldCreature* c;
 	if (engine.version == 1)
@@ -1399,6 +1403,7 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	for (size_t i = 0; i < s.chemicals.size() && i < 256; i++)
 		c->setChemicalLevel((unsigned char)i, (unsigned char)s.chemicals[i]);
 	c->setOrganState(s.organs);
+	const bool revive_atp = relays_saved < 1 || (relays_saved < 2 && BrainProfiles::lobesOutOfOrder(*genome));
 	if (revive_atp && engine.version == 2 && c->isAlive() && c->getChemical(99) == 0) { // 99 = ATP
 		unsigned char atp = genomeInitialLevel(*genome, 99, 200);
 		c->setChemicalLevel(99, atp);
@@ -1426,13 +1431,13 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 
 static std::string adoptRecords(std::shared_ptr<genomeFile> genome, const SavedCreature& s);
 
-static void restoreCreature(const fs::path& savedir, const SavedCreature& s, bool revive_atp) {
+static void restoreCreature(const fs::path& savedir, const SavedCreature& s, int relays_saved) {
 	auto genome = std::make_shared<genomeFile>();
 	{
 		FileReader r(savedir / "genomes" / s.genome);
 		r >> *genome;
 	}
-	Agent* a = buildCreature(genome, s, revive_atp);
+	Agent* a = buildCreature(genome, s, relays_saved);
 	if (!a)
 		return;
 	adoptRecords(genome, s);
@@ -1784,7 +1789,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 	std::vector<SavedNutrients> nutrients;
 	int camx = -1, camy = -1;
 	float camzoom = 1.0f;
-	bool relays_saved = false;
+	int relays_saved = 0;
 	SavedCreature* c = nullptr;
 	SavedEgg* e = nullptr;
 	std::vector<SavedInjected> injected;
@@ -1799,7 +1804,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 		std::string key;
 		l >> key;
 		if (key == "chemical-relays") {
-			relays_saved = true;
+			if (!(l >> relays_saved))
+				relays_saved = 1;
 		} else if (key == "camera") {
 			l >> camx >> camy;
 			if (!(l >> camzoom)) // saved before the zoom was
@@ -2037,7 +2043,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 	s_notRestored = 0;
 	for (auto& s : creatures) {
 		try {
-			restoreCreature(savedir, s, !relays_saved);
+			restoreCreature(savedir, s, relays_saved);
 		} catch (std::exception& ex) {
 			s_notRestored++;
 			fmt::print("* Couldn't restore a creature ({}): {}\n", s.genome, ex.what());
@@ -2199,7 +2205,7 @@ bool SetCreatureLifeStage(std::shared_ptr<Agent>& agent, int stage, std::string&
 		std::shared_ptr<genomeFile> genome = c->getGenome();
 		std::string moniker = world.history->findMoniker(genome);
 		agent->kill();
-		Agent* a = buildCreature(genome, s, false, moniker);
+		Agent* a = buildCreature(genome, s, 2, moniker);
 		c = oldCreatureOf(a);
 		agent = AgentRef(a).lock();
 	}
@@ -2531,7 +2537,7 @@ bool ImportCreatureExport(const fs::path& file, std::string& message) {
 			world.history->delMoniker(s.moniker);
 	Agent* a = nullptr;
 	try {
-		a = buildCreature(genome, s, false);
+		a = buildCreature(genome, s, 2);
 	} catch (std::exception& ex) {
 		message = fmt::format("Couldn't import {}: {}", file.filename().string(), ex.what());
 		return false;

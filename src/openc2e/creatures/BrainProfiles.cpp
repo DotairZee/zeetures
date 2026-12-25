@@ -144,10 +144,42 @@ bool laterLobe(const genomeFile& genome, const gene* g) {
 	return false;
 }
 
+std::vector<oldBrainLobeGene*> lobesInOrder(const genomeFile& genome, const std::function<bool(gene*)>& has) {
+	static const int GAME_ORDER[STANDARD_LOBES] = {1, 2, 3, 4, 8, 9, 5, 6, 7, 10}; // gene ids
+	std::vector<oldBrainLobeGene*> game[STANDARD_LOBES], rest, later;
+	for (auto& g : genome.genes) {
+		auto* l = dynamic_cast<oldBrainLobeGene*>(g.get());
+		if (!l || (has && !has(l)))
+			continue;
+		const int* at = std::find(GAME_ORDER, GAME_ORDER + STANDARD_LOBES, (int)l->note.which);
+		if (laterLobe(genome, l))
+			later.push_back(l);
+		else if (at != GAME_ORDER + STANDARD_LOBES && game[at - GAME_ORDER].empty())
+			game[at - GAME_ORDER].push_back(l);
+		else
+			rest.push_back(l);
+	}
+	std::vector<oldBrainLobeGene*> out;
+	for (auto& l : game)
+		out.insert(out.end(), l.begin(), l.end());
+	out.insert(out.end(), rest.begin(), rest.end());
+	out.insert(out.end(), later.begin(), later.end());
+	return out;
+}
+
+bool lobesOutOfOrder(const genomeFile& genome) {
+	std::vector<oldBrainLobeGene*> asTheyCome;
+	for (bool later : {false, true})
+		for (auto& g : genome.genes)
+			if (auto* l = dynamic_cast<oldBrainLobeGene*>(g.get()); l && laterLobe(genome, l) == later)
+				asTheyCome.push_back(l);
+	return asTheyCome != lobesInOrder(genome);
+}
+
 Result read(const genomeFile& genome) {
 	const Table& t = table();
 	Result r;
-	std::vector<oldBrainLobeGene*> lobes;
+	const std::vector<oldBrainLobeGene*> lobes = lobesInOrder(genome);
 	std::vector<bioReceptorGene*> brainReceptors;
 	// chemicals made as needs change: products of reactions that use a drive
 	// chemical or its increase or decrease chemical (C2: drives 1-17, their
@@ -156,12 +188,6 @@ Result read(const genomeFile& genome) {
 	// drive and its decrease, as the drive eases)
 	std::set<int> driveMade;
 	auto isDriveChem = [](int c) { return c >= 1 && c <= 51; };
-	// (the lobes in the brain's order: duplicated lobes after the rest, as
-	// oldBrain places them)
-	for (int pass = 0; pass < 2; pass++)
-		for (auto& g : genome.genes)
-			if (auto* l = dynamic_cast<oldBrainLobeGene*>(g.get()); l && laterLobe(genome, l) == (pass == 1))
-				lobes.push_back(l);
 	for (auto& g : genome.genes) {
 		if (dynamic_cast<oldBrainLobeGene*>(g.get()))
 			continue;

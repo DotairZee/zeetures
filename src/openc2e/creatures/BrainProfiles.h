@@ -33,12 +33,14 @@
 
 #pragma once
 
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
 
 class genomeFile;
 class gene;
+class oldBrainLobeGene;
 
 namespace BrainProfiles {
 
@@ -67,6 +69,19 @@ Result read(const genomeFile& genome);
 // lobes after it. (A lobe gene whose generation Zeetures raised by a
 // mutation, before 0.36.2, has no such twin and keeps its place.)
 bool laterLobe(const genomeFile& genome, const gene* g);
+// A C2 genome's lobe genes in the order its other genes number them. Every C2
+// genome seen (362 of the 365 in 161 breed packs) has the game's ten lobes in
+// one order in its file, then any added ones, and receptors, emitters,
+// dendrites and instincts name a lobe by its place in that order. The Leopard
+// Ettins' file has the same ten, with the first two moved to the end: counted
+// as they come, the enzyme that burns glucose was called for by the wrong
+// lobe, so they never made it and fainted for good 20 s after hatching
+// (reported by Bunni, 2026-12-25). So the game's ten are known by their gene
+// ids and put in their places; then the rest as they come; then duplicated
+// lobes (laterLobe). "has" leaves out genes it is false for.
+std::vector<oldBrainLobeGene*> lobesInOrder(const genomeFile& genome, const std::function<bool(gene*)>& has = nullptr);
+// whether the file has them in another order
+bool lobesOutOfOrder(const genomeFile& genome);
 // a few plain lines, for the Breeder's Kit and the log
 std::vector<std::string> describe(const Result& r);
 
