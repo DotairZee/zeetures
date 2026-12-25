@@ -13,6 +13,8 @@
 #include "ImGuiUtils.h"
 #include "common/backend/Backend.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
+#include "fileformats/ImageUtils.h"
 #include "creatures/FlyPoses.h"
 #include "creatures/PoseModel.h"
 #include "creatures/SkeletalCreature.h"
@@ -64,11 +66,15 @@ struct Model {
 	std::map<std::string, Film> films; // by animation, and all that they depend on
 };
 
-void MakeModel(Model& m, int age, bool female) {
+// (as in the wizard's steps: the parts still to be drawn in grey, and a baby
+// in the colours the game gives them)
+void MakeModel(Model& m, int age, bool female, bool steps = false) {
 	if (m.gen == s_gen && m.age == age && m.female == female && m.ok)
 		return;
 	m = Model();
 	m.gen = s_gen, m.age = age, m.female = female;
+	float share = 0, lift = 0;
+	const bool pale = steps && AgeTint(age, &s_proj.traits, share, lift);
 	std::array<PoseModel::Part, 14> parts;
 	for (int i = 0; i < 14; i++) {
 		const std::vector<Pic>* fr = nullptr;
@@ -76,7 +82,12 @@ void MakeModel(Model& m, int age, bool female) {
 		if (!ShownPart(i, age, female, fr, jt))
 			return;
 		for (auto& p : *fr)
-			parts[i].frames.push_back(GameImage(p));
+			if (steps && !Mine(i, female))
+				parts[i].frames.push_back(GameImage(Grey(p)));
+			else if (pale)
+				parts[i].frames.push_back(GameImage(FromImage(ImageUtils::Mute(ToImage(p), share, lift))));
+			else
+				parts[i].frames.push_back(GameImage(p));
 		for (auto& line : *jt) {
 			std::vector<std::pair<int, int>> l;
 			for (auto& q : line)
@@ -105,7 +116,7 @@ std::vector<Placed> Take(Model& m, const std::vector<PoseModel::Drawn>& drawn) {
 // ---- the poses --------------------------------------------------------------------------
 
 struct PoseRef {
-	enum { WALKING, RESTING, SURFACE, UNDER, CLIMBING, FLYING } kind = WALKING;
+	enum { WALKING, RESTING, SURFACE, UNDER, CLIMBING, FLYING, HOPPING } kind = WALKING;
 	int n = 0;
 	float pitch = 0;
 };
@@ -120,6 +131,7 @@ std::vector<Placed> Posed(Model& m, const PoseRef& p) {
 		case PoseRef::SURFACE: return m.ok ? Take(m, m.body->swim(true, p.n, 0)) : std::vector<Placed>();
 		case PoseRef::UNDER: return m.ok ? Take(m, m.body->swim(false, p.n, p.pitch)) : std::vector<Placed>();
 		case PoseRef::CLIMBING: return m.ok ? Take(m, m.body->swim(true, 0, 0, p.n)) : std::vector<Placed>();
+		case PoseRef::HOPPING: return m.ok ? Take(m, m.body->hop(p.n / 2, p.n % 2)) : std::vector<Placed>();
 		case PoseRef::FLYING: return m.ok ? Take(m, m.body->fly(p.n)) : std::vector<Placed>();
 	}
 	return {};
@@ -130,6 +142,7 @@ struct Animation {
 	enum { GROUND, WATER, AIR } where; // what fills the view
 	PoseModel::Move move; // (walking: DrawWalker's)
 	std::vector<PoseRef> poses; // every one it goes through, for the joint check
+	bool walks() const { return poses[0].kind == PoseRef::WALKING; }
 	const char* group() const { // (the list's headings)
 		return poses[0].kind == PoseRef::FLYING ? "In the air" : where == GROUND ? "On the ground" : "In the water";
 	}
@@ -143,11 +156,21 @@ PoseModel::Mover MoverOf(int age, bool female) {
 	who.rest = StandPose(age, female);
 	who.style = s_proj.traits.flight == Flight::NONE ? (int)Flight::WINGLESS : s_proj.traits.flight; // (shown as they would fly without wings)
 	who.power = s_proj.traits.flight != Flight::NONE && s_proj.traits.flightCopies == 1 ? 0.5f : 1.0f;
+	who.spring = s_proj.traits.hops && s_proj.traits.hopCopies == 1 ? 0.5f : 1.0f;
 	return who;
 }
 int Breathes() { // 0 air, 1 both, 2 only water
 	auto it = s_proj.dials.find("breathes");
 	return it == s_proj.dials.end() ? 0 : it->second;
+}
+
+// the hops of each way of hopping (Hopping::Kind)
+const char* const HOP_NAMES[Hopping::KINDS] = {"Little hops", "Frog leaps", "Kangaroo bounds"};
+std::vector<int> HopsOf(int style) {
+	if (style == Hopping::NONE)
+		return {};
+	const int slow = Hopping::kindFor(style, false), fast = Hopping::kindFor(style, true);
+	return slow == fast ? std::vector<int>{slow} : std::vector<int>{slow, fast};
 }
 
 std::vector<Animation> Animations(int age, bool female) {
@@ -160,15 +183,24 @@ std::vector<Animation> Animations(int age, bool female) {
 		return v;
 	};
 	auto fly = [&](std::vector<int> which) { return each(PoseRef::FLYING, which); };
-	std::vector<Animation> c = {
-		{"Walking", Animation::GROUND, PoseModel::PADDLE, {}},
-		{"Paddling", Animation::AIR, PoseModel::PADDLE, each(PoseRef::SURFACE, {0, 1, 2, 3})},
-		{"Swimming under water", Animation::WATER, PoseModel::STROKE, each(PoseRef::UNDER, {0, 1, 2, 3, 4})},
-		{"Diving", Animation::WATER, PoseModel::DIVE, each(PoseRef::UNDER, {0, 1, 2, 3, 4}, 45)},
-	};
+	std::vector<Animation> c = {{"Walking", Animation::GROUND, PoseModel::PADDLE, {}}};
 	for (int i = 0; i < steps; i++)
 		c[0].poses.push_back({PoseRef::WALKING, i});
 	c[0].poses.push_back({PoseRef::RESTING});
+	for (int kind : HopsOf(s_proj.traits.hops)) {
+		std::vector<int> poses;
+		for (auto* part : {&Hopping::shape(kind).ground, &Hopping::shape(kind).air})
+			for (auto& p : *part)
+				for (int lead = 0; lead < 2; lead++) // (either leg)
+					if (std::find(poses.begin(), poses.end(), p.first * 2 + lead) == poses.end())
+						poses.push_back(p.first * 2 + lead);
+		c.push_back({HOP_NAMES[kind], Animation::GROUND, PoseModel::Move(PoseModel::LITTLE_HOPS + kind), each(PoseRef::HOPPING, poses)});
+	}
+	c.insert(c.end(), {
+		{"Paddling", Animation::AIR, PoseModel::PADDLE, each(PoseRef::SURFACE, {0, 1, 2, 3})},
+		{"Swimming under water", Animation::WATER, PoseModel::STROKE, each(PoseRef::UNDER, {0, 1, 2, 3, 4})},
+		{"Diving", Animation::WATER, PoseModel::DIVE, each(PoseRef::UNDER, {0, 1, 2, 3, 4}, 45)},
+	});
 	// (amphibians hop out; those that breathe only water stay in)
 	if (Breathes() == 0)
 		c.push_back({"Climbing out", Animation::AIR, PoseModel::HAUL_OUT, each(PoseRef::CLIMBING, {SwimPhysics::CLIMB_GRAB, SwimPhysics::CLIMB_PULL, SwimPhysics::CLIMB_KNEE})});
@@ -366,7 +398,7 @@ const float BAR = 22; // under each: its name, and how large it is
 const Film& FilmFor(const Animation& shown, Model& m, std::string* key = nullptr) {
 	const PoseModel::Mover who = MoverOf(m.age, m.female);
 	const int rate = SkeletalCreature::creatureFrameRate();
-	const std::string what = fmt::format("{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.rest, rate);
+	const std::string what = fmt::format("{}/{}/{}/{}/{}/{}", (int)shown.move, who.style, who.power, who.spring, who.rest, rate);
 	if (key)
 		*key = what;
 	auto it = m.films.find(what);
@@ -396,15 +428,25 @@ float BarFor(const Animation& shown) { // (its name and percentage side by side)
 	return ImGui::CalcTextSize(shown.name.c_str()).x + ImGui::CalcTextSize("100%").x + 30;
 }
 
+// how high above the ground one goes
+float HighIn(const Animation& shown, Model& m) {
+	if (shown.walks())
+		return WalkerRoom(m.age, m.female).y;
+	const Film& film = FilmFor(shown, m);
+	return film.f.ground - film.r.y;
+}
+
 // how much room one takes at 100%, its bar and all
 ImVec2 RoomFor(const Animation& shown, Model& m) {
-	if (shown.where == Animation::GROUND) {
+	if (shown.walks()) {
 		const ImVec2 r = WalkerRoom(m.age, m.female);
 		return ImVec2(r.x + 8, std::ceil(std::max(r.y + 18, r.y / 0.88f)) + BAR + 1);
 	}
 	if (!m.ok)
 		return ImVec2(100, 100);
 	const ImVec4& r = FilmFor(shown, m).r;
+	if (shown.where == Animation::GROUND) // (on the same strip as they walk on)
+		return ImVec2(std::ceil(r.z - r.x) + 8, std::ceil(std::max(HighIn(shown, m) + 18, HighIn(shown, m) / 0.88f)) + BAR + 1);
 	return ImVec2(std::ceil(r.z - r.x) + 8, std::ceil(r.w - r.y) + 6 + BAR);
 }
 
@@ -413,7 +455,7 @@ ImVec2 RoomFor(const Animation& shown, Model& m) {
 float SizeIn(const Animation& shown, Model& m, ImVec2 size) {
 	const ImVec2 need = RoomFor(shown, m);
 	const float h = size.y - BAR, across = (size.x - 8) / std::max(1.0f, need.x - 8);
-	const float down = shown.where == Animation::GROUND ? (h - EarthIn(h)) / std::max(1.0f, WalkerRoom(m.age, m.female).y) : (h - 6) / std::max(1.0f, need.y - BAR - 6);
+	const float down = shown.where == Animation::GROUND && (m.ok || shown.walks()) ? (h - EarthIn(h)) / std::max(1.0f, HighIn(shown, m)) : (h - 6) / std::max(1.0f, need.y - BAR - 6);
 	return std::min(size.x < BarFor(shown) ? 0.75f : 6.0f, std::floor(std::min(across, down) * 4) / 4);
 }
 
@@ -475,7 +517,7 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 	const float z = std::max(1.0f, SizeIn(shown, m, size));
 	std::vector<std::pair<int, ImVec2>> at; // the joints
 	bool nothing = false;
-	if (shown.where == Animation::GROUND) {
+	if (shown.walks()) {
 		const float earth = EarthIn(b.y - a.y);
 		dl->AddRectFilled(ImVec2(a.x, b.y - earth), b, EARTH);
 		nothing = !DrawWalker(dl, a, b, b.y - earth + 4, true, m.age, m.female, 0, false, z, false, now, &at);
@@ -495,7 +537,7 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 		// against that, faster after a kick, shows.
 		auto seenFrom = [&](int i) { return ImVec2(f.goneX * i / n, f.goneY * i / n); };
 		const ImVec2 view = seenFrom(k);
-		const ImVec2 mid((a.x + b.x) / 2 - (r.x + r.z) / 2 * z, (a.y + b.y) / 2 - (r.y + r.w) / 2 * z);
+		const ImVec2 mid((a.x + b.x) / 2 - (r.x + r.z) / 2 * z, shown.where == Animation::GROUND ? b.y - EarthIn(b.y - a.y) + 4 - f.ground * z : (a.y + b.y) / 2 - (r.y + r.w) / 2 * z);
 		auto screen = [&](float x, float y) { return ImVec2(std::floor(mid.x + (x - view.x) * z), std::floor(mid.y + (y - view.y) * z)); };
 		dl->PushClipRect(a, b, true);
 		// what is round them
@@ -507,10 +549,14 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 			Drift(dl, ImVec2(a.x, surface), b, gone, z, true);
 			dl->PopClipRect();
 			dl->AddLine(ImVec2(a.x, surface), ImVec2(b.x, surface), LINE, 2);
-		} else
+		} else if (shown.where != Animation::GROUND)
 			Drift(dl, a, b, gone, z, shown.where == Animation::WATER);
-		if (f.hasGround)
-			dl->AddRectFilled(ImVec2(std::max(a.x, screen(f.edge, 0).x), screen(0, f.ground).y), b, EARTH);
+		if (f.hasGround) {
+			const float top = screen(0, f.ground).y;
+			dl->AddRectFilled(ImVec2(std::max(a.x, screen(f.edge, 0).x), top), b, EARTH);
+			if (shown.where == Animation::GROUND)
+				Strewn(dl, a, b, top, gone.x * z, z);
+		}
 		auto ripples = [&](bool before) {
 			dl->PushClipRect(a, ImVec2(f.hasGround ? std::min(b.x, screen(f.edge, 0).x) : b.x, b.y), true);
 			for (auto& q : f.ripples)
@@ -641,6 +687,68 @@ void NudgeJoint(const Gap& g) {
 	s_message = moved ? fmt::format("Moved the {}'s joint \"{}\" in. Undo puts it back.", PARTS[g.fixPart].name, PARTS[g.fixPart].joints[g.fixJoint]) : "There was nothing to move.";
 }
 
+const char* HopWords(int style) {
+	static const char* const words[Hopping::STYLE_COUNT] = {"They walk.", "Quick, low hops instead of walking.", "A deep crouch, then far and high.", "Springing on from one bound to the next.", "Little hops, and kangaroo bounds when they are in a hurry."};
+	return words[std::clamp(style, 0, Hopping::STYLE_COUNT - 1)];
+}
+
+// Them hopping, in the wizard: as DrawWalker shows them walking, in the same
+// box and as large, or smaller where the hops would not fit
+bool DrawHopper(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, int kind, int age, bool female, float most) {
+	static Model model;
+	static std::string of; // (its generation is each project's own)
+	if (const std::string is = s_dir.string(); of != is)
+		of = is, model = Model();
+	MakeModel(model, age, female, true);
+	if (!model.ok)
+		return false;
+	const Animation hops{HOP_NAMES[kind], Animation::GROUND, PoseModel::Move(PoseModel::LITTLE_HOPS + kind), {{PoseRef::HOPPING}}};
+	std::string what;
+	const Film& film = FilmFor(hops, model, &what);
+	const PoseModel::Film& f = film.f;
+	const ImVec4& r = film.r;
+	const int n = (int)f.moments.size();
+	if (!n)
+		return false;
+	const ImVec2 walk = WalkerRoom(age, female);
+	const float z = std::max(0.25f, std::floor(std::min({most, (b.x - a.x - 8) / std::max(walk.x, r.z - r.x), (ground - a.y - 4) / std::max(walk.y, f.ground - r.y)}) * 4) / 4);
+	const double rounds = ImGui::GetTime() / f.seconds;
+	const int k = std::clamp((int)((rounds - std::floor(rounds)) * n), 0, n - 1);
+	const auto& moment = f.moments[k];
+	const float view = f.goneX * k / n;
+	dl->PushClipRect(a, b, true);
+	Strewn(dl, a, b, ground, (float)std::fmod((std::floor(rounds) + (double)k / n) * f.goneX, 46.0 * 3) * z, z);
+	int ox = 0, oy = 0;
+	const Pic painted = PaintParts(Take(model, moment.parts), &ox, &oy);
+	static std::string last;
+	static int made = 0;
+	if (const std::string is = fmt::format("{}/{}/{}/{}/{}", what, model.gen, age, female, k); is != last)
+		last = is, made++;
+	if (const Tex& t = TexOf("hopper", painted, made); t.t) {
+		const ImVec2 p(std::floor((a.x + b.x) / 2 - (r.x + r.z) / 2 * z + (moment.x - moment.midX + ox - view) * z), std::floor(ground + (moment.y - moment.midY + oy - f.ground) * z));
+		dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
+	}
+	dl->PopClipRect();
+	return true;
+}
+
+// (developer aid, the step "film": how far, high and long each age's hops
+// are, to hold against OPENC2E_WATCH_HOPS in the game)
+void PrintHops() {
+	for (int age = 0; age < 7; age++)
+		for (int kind : HopsOf(s_proj.traits.hops)) {
+			Model m;
+			MakeModel(m, age, false);
+			if (!m.ok)
+				return;
+			const PoseModel::Film f = m.body->film(PoseModel::Move(PoseModel::LITTLE_HOPS + kind), MoverOf(age, false), SkeletalCreature::creatureFrameRate());
+			float top = 0, stand = -1e6f;
+			for (auto& q : f.moments)
+				top = std::min(top, q.y), stand = std::max(stand, q.y);
+			fmt::print("* Breed Builder: {} at age {}: {:.1f} px and {:.2f} s a hop, the body from {:.0f} to {:.0f} px up\n", HOP_NAMES[kind], age, f.goneX / 4, f.seconds / 4, -stand, -top);
+		}
+}
+
 // which are ticked, kept in kits.ini
 void AnimationsReadLine(const char* line) {
 	std::stringstream names(line);
@@ -763,7 +871,7 @@ void WholeCreature() {
 	if (done < 1)
 		Hint(fmt::format("Checking every age and both sexes: {:.0f}%", done * 100).c_str());
 	else
-		Hint("Walking, swimming, and flying, at 7 ages, both sexes.");
+		Hint(s_proj.traits.hops ? "Walking, hopping, swimming, and flying, at 7 ages, both sexes." : "Walking, swimming, and flying, at 7 ages, both sexes.");
 	int drawn = 0;
 	for (int i = 0; i < 14; i++)
 		drawn += UsesDrawing(i, s_previewFemale);
@@ -809,6 +917,24 @@ void WholeCreature() {
 		ImGui::TextColored(ImColor(GREEN), drawn || std::any_of(std::begin(s_proj.parts), std::end(s_proj.parts), [](auto& p) { return p.from != NOT_TAKEN; }) || std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) ? "No gaps in any pose." : "Nothing drawn yet: this is the reference breed.");
 	else if (done >= 1)
 		ImGui::TextDisabled("The other %d parts: no gaps.", 14 - (int)gaps.size());
+	ImGui::Spacing();
+	ImGui::Separator();
+	Heading("Hopping");
+	for (int st = 0; st < Hopping::STYLE_COUNT; st++) {
+		if (ImGui::RadioButton(Hopping::styleName(st), s_proj.traits.hops == st) && s_proj.traits.hops != st) {
+			// (its animations in place of the last one's)
+			for (int kind : HopsOf(s_proj.traits.hops))
+				std::erase(s_animations, HOP_NAMES[kind]);
+			Change();
+			s_proj.traits.hops = st;
+			Changed();
+			for (int kind : HopsOf(st))
+				s_animations.push_back(HOP_NAMES[kind]);
+			ImGui::MarkIniSettingsDirty();
+		}
+		if (st == s_proj.traits.hops)
+			Hint(HopWords(st));
+	}
 	ImGui::Spacing();
 	ImGui::Separator();
 	Heading("Wings");

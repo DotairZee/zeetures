@@ -137,3 +137,13 @@ TEST(Hopping, HopsAreAnEvenNumberOfTicksAndRiseAndFall) {
 		EXPECT_FLOAT_EQ(arc(shape(k).high, 1), 0);
 	}
 }
+
+TEST(Hopping, SmallWeakAndOldHopShorter) {
+	EXPECT_FLOAT_EQ(sizeOf(56), 1);
+	EXPECT_LT(sizeOf(30), 0.6f);
+	EXPECT_FLOAT_EQ(sizeOf(1), 0.35f);
+	EXPECT_FLOAT_EQ(vigor(1, 4), 1);
+	EXPECT_LT(vigor(0.5f, 4), vigor(1, 4));
+	EXPECT_LT(vigor(1, 6), vigor(1, 5));
+	EXPECT_LT(vigor(1, 5), vigor(1, 4));
+}

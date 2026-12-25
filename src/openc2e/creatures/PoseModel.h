@@ -6,7 +6,7 @@
 // body is a SkeletalCreature that never enters the world, so the poses here
 // are always the game's, whatever changes there. So is how it moves through
 // them (film): the same sums the game's creatures swim, climb out and fly by
-// (SwimPhysics.h, FlightPhysics.h, FlyPoses.h), tick by tick.
+// (SwimPhysics.h, FlightPhysics.h, FlyPoses.h, Hopping.h), tick by tick.
 
 #include "common/Image.h"
 
@@ -42,6 +42,7 @@ class PoseModel {
 	// climb: one of the climbing-out poses (Swimming.cpp: 1 grab, 2 pull, 3 knee)
 	std::vector<Drawn> swim(bool surface, int frame, float pitch, int climb = 0);
 	std::vector<Drawn> fly(int pose); // (FlyPoses.h)
+	std::vector<Drawn> hop(int pose, bool leftLeads); // (Hopping::Pose)
 	static int cycleLength(bool surface);
 
 	enum Move {
@@ -51,11 +52,13 @@ class PoseModel {
 		RISE, // up, and still up (wings on the body)
 		HOVER, SLOWLY, ALONG, // in the air: still, slowly along, and at full speed (wings on the body: gliding down)
 		CLIMB, // along and up at once (wingless)
+		LITTLE_HOPS, FROG_LEAPS, BOUNDS, // instead of walking (Hopping::Kind, in that order)
 	};
 	struct Mover {
 		int stage = 4; // of life, 0-6
 		int style = 1; // Flight::Style
 		float power = 1; // Flight::Gene::power
+		float spring = 1; // Hopping::Gene::power
 		std::string rest; // the pose they stand in, at rest (none: as the game puts them down)
 	};
 	// Them doing it, well practised, facing right, over a time that repeats:

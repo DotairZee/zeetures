@@ -16,6 +16,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Lightning.h"
 #include "creatures/Recipes.h"
@@ -72,6 +73,8 @@ std::vector<std::string> OwnThings() {
 	};
 	if (t.flight)
 		out.push_back(fmt::format("Flight ({}), where the player lets creatures fly", Lower(Flight::styleName(t.flight))));
+	if (t.hops)
+		out.push_back(fmt::format("Hopping ({}), where the player lets creatures hop", Lower(Hopping::styleName(t.hops))));
 	if (auto it = s_proj.dials.find("breathes"); it != s_proj.dials.end() && it->second)
 		out.push_back(it->second == 1 ? "Breathing air and water" : "Breathing only water");
 	std::vector<std::string> gifts, recipes, morphs;
@@ -294,11 +297,7 @@ void OpenExport() {
 }
 
 void AskWhereToExport() {
-	AskForFile("export", "Zip files", "zip", true, [] {
-		const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-		const std::string name = fmt::format("{}-{}.zip", CleanName(BreedName()), s_proj.traits.version.empty() ? "1.0" : CleanName(s_proj.traits.version) == "breed" ? "1.0" : fs::path(s_proj.traits.version).filename().string());
-		return docs ? (fs::path(docs) / name).string() : name;
-	}());
+	AskForFile("export", "Zip files", "zip", true, fmt::format("{}-{}.zip", CleanName(BreedName()), s_proj.traits.version.empty() ? "1.0" : CleanName(s_proj.traits.version) == "breed" ? "1.0" : fs::path(s_proj.traits.version).filename().string()));
 }
 
 void ExportWindow() {
@@ -358,6 +357,7 @@ void ExportWindow() {
 		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
 		row("Tint", s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on, s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on ? "in the genome's pigment genes" : "as it came");
 		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
+		row("Hopping", t.hops > 0, t.hops ? std::string(Hopping::styleName(t.hops)) + ", where creatures may hop" : "none");
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
 		row("Colour morphs and milk", !t.founders.empty(), t.founders.empty() ? "by the game's own chances" : "how many of the founders carry them");
 		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");

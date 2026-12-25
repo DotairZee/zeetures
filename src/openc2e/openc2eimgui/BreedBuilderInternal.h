@@ -296,6 +296,12 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 // breed is a grey shape, and a baby or an ancient one has the game's colours
 // for their age (AgeTint). False if there is nothing to show
 // (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen)
+void Strewn(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, float gone, float z);
+Pic Grey(Pic p);
+// (kind: Hopping::Kind)
+bool DrawHopper(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, int kind, int age, bool female, float most);
+void PrintHops(); // (developer aid)
+const char* HopWords(int style); // (Hopping::Style)
 ImVec2 WalkerRoom(int age, bool female); // what DrawWalker takes at 100%, above the ground
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr);
 void PrintWalks(); // (developer aid)
@@ -453,6 +459,8 @@ bool RenameProject(const std::string& name);
 bool PeekProject(const std::filesystem::path& dir, Project& p);
 bool Untouched(); // nothing of it has been changed since it was opened or made
 void CloseProject();
+bool DuplicateProject(const std::string& folder, const std::string& name); // (to one of that name)
+bool DeleteProject(const std::string& folder); // (to the Trash)
 int DefaultReference(int species);
 std::string BreedName(); // what they are called
 // another project in place of the one open while this lives (to make a

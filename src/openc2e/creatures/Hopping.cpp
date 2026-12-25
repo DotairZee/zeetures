@@ -314,6 +314,15 @@ std::array<uint8_t, 14> pictures(int pose, bool leftLeads) {
 	return {w.body, 2, l.thigh, r.thigh, l.arm, r.arm, w.tail, l.shin, r.shin, l.hand, r.hand, l.foot, r.foot, w.tip};
 }
 
+float sizeOf(float leg) {
+	constexpr float ADULT_LEG = 56; // px: a stock adult norn's
+	return std::clamp(leg / ADULT_LEG, 0.35f, 1.5f);
+}
+
+float vigor(float power, int stage) {
+	return (power < 1 ? 0.72f : 1.0f) * (stage >= senile ? 0.7f : stage == old ? 0.85f : 1.0f);
+}
+
 float arc(float high, float u) {
 	return 4 * high * u * (1 - u);
 }

@@ -13,6 +13,7 @@
 #include "Engine.h"
 #include "Experiments.h"
 #include "Flight.h"
+#include "Hopping.h"
 #include "KindSounds.h"
 #include "Lightning.h"
 #include "PathResolver.h"
@@ -150,6 +151,8 @@ std::string write(const Traits& t) {
 		line("sharing", std::to_string(t.sharing));
 	if (t.flight)
 		line("flies", fmt::format("{},{}", t.flight, t.flightCopies));
+	if (t.hops)
+		line("hops", fmt::format("{},{}", t.hops, t.hopCopies));
 	for (auto& [k, v] : t.founders)
 		line("founder", fmt::format("{},{:.3g}", k, v));
 	for (auto& g : t.gifts)
@@ -223,6 +226,8 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 		t.sharing = std::clamp(std::atoi(value.c_str()), 0, (int)sharingChoices().size() - 1);
 	else if (key == "flies" && both(a, b))
 		t.flight = std::clamp(std::atoi(a.c_str()), 0, 3), t.flightCopies = std::clamp(std::atoi(b.c_str()), 1, 2);
+	else if (key == "hops" && both(a, b))
+		t.hops = std::clamp(std::atoi(a.c_str()), 0, (int)Hopping::STYLE_COUNT - 1), t.hopCopies = std::clamp(std::atoi(b.c_str()), 1, 2);
 	else if (key == "founder" && both(a, b)) {
 		if (Heredity::findLocus(a))
 			t.founders[a] = std::clamp(number(b), 0.0f, 1.0f);
@@ -531,11 +536,14 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 				copy = rand_float(0, 1) < share ? 1 : 0;
 		Heredity::setPair(moniker, key, p);
 	}
-	// (an installed breed's flight is its setting, which the player can change)
-	int style = t->flight;
+	// (an installed breed's flight and hopping are its settings, which the
+	// player can change)
+	int style = t->flight, hops = t->hops;
 	if (!s_forced) {
 		const std::string key = keyOf(c);
-		style = std::max(0, Flight::breedStyle(key[0] - '0', breedSlotFromName(key.substr(2))));
+		const int slot = breedSlotFromName(key.substr(2));
+		style = std::max(0, Flight::breedStyle(key[0] - '0', slot));
+		hops = std::max(0, Hopping::breedStyle(key[0] - '0', slot));
 	}
 	if (style > 0) {
 		Flight::give(moniker, (Flight::Style)style, Flight::BY_BREED);
@@ -545,11 +553,17 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 			Flight::setGene(moniker, g);
 		}
 	}
+	if (hops > 0) {
+		Hopping::Gene g;
+		g.copy = {(Hopping::Style)hops, t->hopCopies == 1 ? Hopping::NONE : (Hopping::Style)hops};
+		g.source = Hopping::BY_BREED;
+		Hopping::setGene(moniker, g);
+	}
 	if (auto* sk = dynamic_cast<SkeletalCreature*>(a); sk && !t->founders.empty())
 		sk->skeletonInit(); // (drawn before its colour genes were known)
 	if (!s_forced)
 		Achievements::note("first_of_their_line", moniker);
-	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, flight {} + {}, {}\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), (int)Flight::geneOf(moniker).copy[0].style, (int)Flight::geneOf(moniker).copy[1].style, c->isFemale() ? "female" : "male");
+	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, flight {} + {}, hopping {} + {}, {}\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), (int)Flight::geneOf(moniker).copy[0].style, (int)Flight::geneOf(moniker).copy[1].style, (int)Hopping::geneOf(moniker).copy[0], (int)Hopping::geneOf(moniker).copy[1], c->isFemale() ? "female" : "male");
 }
 
 // ---- the voice ---------------------------------------------------------------------

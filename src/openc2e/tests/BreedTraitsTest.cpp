@@ -18,7 +18,7 @@ namespace {
 Traits everything() {
 	Traits t;
 	t.name = "Sapphire Norns", t.author = "A Maker", t.version = "1.2", t.about = "Blue.\nVery blue = lovely.", t.care = "Keep warm\\cool.", t.credits = "Me", t.tags = "blue";
-	t.sharing = 2, t.flight = 2, t.flightCopies = 1;
+	t.sharing = 2, t.flight = 2, t.flightCopies = 1, t.hops = 3, t.hopCopies = 1;
 	t.founders = {{"albino", 0.0f}, {"xanthic", 1.0f}, {"piebald", 0.35f}};
 	t.gifts = {{"giant", "", false, 2}, {"recipe:calming", "strength=strong", true, 1}};
 	t.temperament[0] = {1.5f, 0.3f};
@@ -45,6 +45,8 @@ TEST(BreedTraits, WrittenAndReadBackTheSame) {
 	EXPECT_EQ(back.sharing, 2);
 	EXPECT_EQ(back.flight, 2);
 	EXPECT_EQ(back.flightCopies, 1);
+	EXPECT_EQ(back.hops, 3);
+	EXPECT_EQ(back.hopCopies, 1);
 	EXPECT_EQ(back.founders, t.founders);
 	ASSERT_EQ(back.gifts.size(), 2u);
 	EXPECT_EQ(back.gifts[1].key, "recipe:calming");
@@ -79,17 +81,19 @@ TEST(BreedTraits, OnlyWhatIsNotAsUsualIsWritten) {
 	Traits t;
 	t.name = "Plain";
 	const std::string text = BreedTraits::write(t);
-	for (const char* key : {"gift=", "founder=", "temperament=", "mind=", "egg=", "pitch=", "tongue=", "rules=", "flies="})
+	for (const char* key : {"gift=", "founder=", "temperament=", "mind=", "egg=", "pitch=", "tongue=", "rules=", "flies=", "hops="})
 		EXPECT_EQ(text.find(key), std::string::npos) << key;
 }
 
 TEST(BreedTraits, AStrangersFileIsReadSafely) {
 	// (a zip comes from anyone: nonsense is left out, numbers are held in)
-	const Traits t = BreedTraits::read("flies=99,7\negg=9,99,99,9,-9,9,1,99,99,-5,8\ntemperament=99,1,1\ntemperament=-1,1,1\nmind=0,1e30,nan\n"
+	const Traits t = BreedTraits::read("flies=99,7\nhops=99,7\negg=9,99,99,9,-9,9,1,99,99,-5,8\ntemperament=99,1,1\ntemperament=-1,1,1\nmind=0,1e30,nan\n"
 									   "founder=xanthic,40\nsharing=77\nnonsense\n=\npitch=1\nsound=laugh,../../evil.wav\negg-picture=/etc/passwd\nunknown=1\n");
 	EXPECT_LE(t.flightCopies, 2);
 	EXPECT_GE(t.flight, 0);
 	EXPECT_LE(t.flight, 3);
+	EXPECT_LE(t.hops, 4);
+	EXPECT_LE(t.hopCopies, 2);
 	EXPECT_LT(t.egg.kind, 3);
 	EXPECT_LT(t.egg.stock, 11);
 	EXPECT_LT(t.egg.pattern, (int)BreedTraits::Egg::PATTERNS);

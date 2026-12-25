@@ -1280,10 +1280,11 @@ Creatures can hop instead of walking, if you choose. Nobody does until **File > 
 
 ### Choosing who hops, and how
 
-The same list is in both places:
+The same list is in each place:
 
 - **One creature:** the [[Health Kit]], under Hopping. It works at any age, whether they hatched here or were imported.
 - **A whole breed:** the [[Hatchery]], on an egg's card or on the Breeds page. Every creature with that breed's legs who hatches or arrives from then on hops, and you are asked whether to include those already living here. The breed's nests on the Hatchery's shelf wear a badge showing how they hop.
+- **A breed of your own:** the [[Breed Builder]], at the Abilities step.
 
 The choices:
 
@@ -1785,13 +1786,15 @@ The creature given Assimilation carries a germ that turns others into their own 
 
 Make a breed of your own: how they look, what they are like, what they can do, and the egg they hatch from. It opens on your breeds, with a card to start another. Everything is saved as you go.
 
+Under each of your breeds, **Duplicate** makes a copy to try things on, and **Delete** asks first, then moves the breed's project to your computer's Trash. Files you exported stay, and so do creatures of that breed already in your game.
+
 ### Step by step
 
 - **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
 - **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
 - **3. Colour:** colours for all of them, or for the females alone.
 - **4. Nature:** what they are like, how big they are, and how long they live.
-- **5. Abilities:** flight, breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
+- **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
 - **6. Egg and voice:** the egg they hatch from, and how they sound.
 - **7. Finish:** try them, keep them, or share them.
 
@@ -1815,7 +1818,7 @@ One drawing of each part is enough: the Builder turns it to every angle, and sca
 
 ### Trying, keeping, and sharing
 
-- **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes.
+- **Test in Game:** one of them goes in your hand, to put down anywhere. They cannot have young, and are gone when the game closes. If you made them to fly or hop, they do so here even in a world where creatures do not.
 - **Install in Game:** adds the breed to your game. The [[Hatchery]] then has their eggs.
 - **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
 

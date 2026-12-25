@@ -80,6 +80,7 @@ struct Traits {
 	std::string name, author, version = "1.0", email, website, credits, about, care, tags;
 	int sharing = 0; // index into sharingChoices()
 	int flight = 0, flightCopies = 2; // Flight::Style
+	int hops = 0, hopCopies = 2; // Hopping::Style
 	std::map<std::string, float> founders; // a Heredity gene's key -> the chance of each of a founder's two copies
 	std::vector<Gift> gifts;
 	std::array<Draw, NUM_TRAITS> temperament;

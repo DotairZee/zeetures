@@ -5,6 +5,7 @@
 #include "Flight.h"
 #include "FlightPhysics.h"
 #include "FlyPoses.h"
+#include "Hopping.h"
 #include "Map.h"
 #include "MetaRoom.h"
 #include "SkeletalCreature.h"
@@ -113,6 +114,36 @@ class PoseModel::Body : public SkeletalCreature {
 		if (air.poseKey != before)
 			posedAt = t;
 	}
+	// hopping: to a pose, over one tick (nextStepIn, setHopPose)
+	void hopOn(int which, bool leftLeads, int t) {
+		makeSwimFrames(); // (which way each picture points: flyingBetween)
+		home();
+		std::copy(pose, pose + 14, air.from);
+		hop.east = true, hop.leftLeads = leftLeads;
+		setHopPose(which);
+		air.wingsSnap = false, air.poseKey = -1, air.poseTicks = 1;
+		posedAt = t;
+	}
+	// the middle of the body over the floor when the lower foot is on it, and
+	// how far ahead of the middle a foot is (0 left, 1 right)
+	float standsAt(int which, bool leftLeads) {
+		hop.east = true, hop.leftLeads = leftLeads;
+		return 1 + hopHeight(which);
+	}
+	float ahead(int foot) {
+		float mx = 0, my = 0;
+		bodyMiddle(mx, my);
+		return (float)attachmentX(11 + foot, 1) + x - mx;
+	}
+	int footDown() { return attachmentY(12, 1) < attachmentY(11, 1) ? 0 : 1; }
+	float leg() const { // (as hopStart measures it)
+		float sum = 0;
+		for (int part : {2, 7, 11}) {
+			auto& a = att[part].attachments[1];
+			sum += std::hypot((float)(int)a[2] - (float)(int)a[0], (float)(int)a[3] - (float)(int)a[1]);
+		}
+		return sum;
+	}
 	// it as it is drawn `f` of the way (0-1) through tick t: `flying`,
 	// between two poses
 	Film::Moment drawnAt(int t, float f, bool flying, std::map<std::tuple<int, unsigned int, int>, std::pair<Image, int>>& turned) {
@@ -181,6 +212,12 @@ std::vector<PoseModel::Drawn> PoseModel::fly(int pose) {
 	return drawn();
 }
 
+std::vector<PoseModel::Drawn> PoseModel::hop(int pose, bool leftLeads) {
+	if (body)
+		body->hopOn(pose, leftLeads, 0);
+	return drawn();
+}
+
 int PoseModel::cycleLength(bool surface) {
 	return SkeletalCreature::swimCycleLength(surface);
 }
@@ -194,6 +231,49 @@ static FlightPhysics::Flier flierOf(const PoseModel::Mover& who) {
 bool PoseModel::fliesFast(const Mover& who) {
 	return who.style == Flight::BODY_WINGS || !FlightPhysics::slowly(FlightPhysics::LEVEL_SPEED * FlightPhysics::pace(flierOf(who), 1), true);
 }
+
+namespace {
+// One hop, tick by tick, as hopStart and hopTick go through it (Hops.cpp):
+// posed, then its ticks on the ground at the walking pace, then in the air.
+struct OneHop {
+	const Hopping::Shape* shape;
+	float pace;
+	int airTicks = 0;
+	int stage = -1, ticks = 0, at = 0, pose = 0;
+	bool inAir = false;
+	float credit = 0;
+	OneHop(int kind, float pace)
+		: shape(&Hopping::shape(kind)), pace(std::clamp(pace, 0.2f, 2.0f)) {
+		for (auto& a : shape->air)
+			airTicks += a.second;
+	}
+	bool over() const { return inAir && at == airTicks; }
+	void next() {
+		if (stage < 0) {
+			stage = 0, pose = shape->ground[0].first;
+			return;
+		}
+		if (!inAir) {
+			credit += pace;
+			if (credit < 1)
+				return;
+			credit = std::min(credit - 1, 1.0f);
+			if (++ticks < shape->ground[stage].second)
+				return;
+			ticks = 0;
+			if (++stage < (int)shape->ground.size()) {
+				pose = shape->ground[stage].first;
+				return;
+			}
+			inAir = true, stage = 0;
+		}
+		at++;
+		pose = shape->air[stage].first;
+		if (++ticks >= shape->air[stage].second && stage + 1 < (int)shape->air.size())
+			stage++, ticks = 0;
+	}
+};
+} // namespace
 
 // Each move is a step taken every tick, as the game takes it (swimTick,
 // diveTick, climbTick, flyTick), first run in until it goes steadily if it
@@ -215,6 +295,7 @@ PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
 	int ticks = 0, runIn = 0;
 	bool flying = false;
 	float x = 0, y = 0, vx = 0, vy = 0;
+	float bend = 0; // (a hop's arc within a tick: Hops.cpp's liftBend)
 	std::function<void(int)> step; // tick t (from -runIn on)
 
 	SwimPhysics::Climb climb;
@@ -275,6 +356,43 @@ PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
 				x = climb.standX + (resting ? restBy : 0), y = climb.floorY - (resting ? restSoles : soles);
 			}
 		};
+	} else if (move == LITTLE_HOPS || move == FROG_LEAPS || move == BOUNDS) {
+		// Two with one leg ahead, two with the other (the game changes them
+		// now and then), none cut short, along a level floor at y 0
+		flying = true; // (drawn between two poses as in the air)
+		const int kind = move - LITTLE_HOPS;
+		constexpr int HOPS = 4;
+		OneHop count(kind, agePace);
+		int each = 0; // (ticks a hop)
+		while (!count.over())
+			count.next(), each++;
+		ticks = runIn = HOPS * each;
+		film.hasGround = true;
+		const Hopping::Shape& s = Hopping::shape(kind);
+		const float by = Hopping::sizeOf(body->leg()) * Hopping::vigor(who.spring, who.stage);
+		const float length = s.length * by, high = s.high * by;
+		int foot = -1;
+		float was = 0; // (the foot that is down, and how far ahead of the middle it was)
+		step = [&, h = count, n = 0, kind, length, high, foot, was](int t) mutable {
+			if (h.over())
+				h = OneHop(kind, agePace), n++;
+			const bool left = n / 2 % 2 == 0;
+			h.next();
+			body->hopOn(h.pose, left, t);
+			bend = 0;
+			if (!h.inAir) { // (the foot on the ground stays where it is)
+				if (foot >= 0)
+					x += was - body->ahead(foot);
+				y = -body->standsAt(h.pose, left);
+			} else {
+				const float u = (float)h.at / h.airTicks;
+				const float stands = body->standsAt(h.shape->ground.back().first, left) * (1 - u) + body->standsAt(h.shape->air.back().first, left) * u;
+				x += length / h.airTicks;
+				y = -stands - Hopping::arc(high, u);
+				bend = 4 * high / (float)(h.airTicks * h.airTicks);
+			}
+			foot = body->footDown(), was = body->ahead(foot);
+		};
 	} else {
 		flying = true;
 		Aloft doing;
@@ -292,7 +410,7 @@ PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
 			struct {
 				int phase = 0, count = 0, beatFrom = 0, since = 0;
 			} f;
-			const float rise = std::max(20.0f, (glides ? 50.0f : 45.0f) * (who.power >= 1 ? 1.0f : 0.8f) * hop(flierOf(who)));
+			const float rise = std::max(20.0f, (glides ? 50.0f : 45.0f) * (who.power >= 1 ? 1.0f : 0.8f) * FlightPhysics::hop(flierOf(who)));
 			const float floor = 0, standY = floor - soles, topY = standY - rise;
 			film.hasGround = true;
 			film.ground = floor;
@@ -391,11 +509,11 @@ PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
 			const float f = smooth ? std::clamp(drawnTo / perTick - t, 0.0f, 1.0f) : 1.0f;
 			film.moments.push_back(body->drawnAt(t, smooth ? f : 1.0f, flying && smooth, turned));
 			auto& m = film.moments.back();
-			m.x = wasX + (x - wasX) * f, m.y = wasY + (y - wasY) * f;
+			m.x = wasX + (x - wasX) * f, m.y = wasY + (y - wasY) * f - bend * f * (1 - f);
 		}
 	}
 	film.seconds = ticks * TICK;
-	if (!film.cut && !film.hasGround)
-		film.goneX = x - beganX, film.goneY = move == HOVER ? 0 : y - beganY;
+	if (!film.cut && (!film.hasGround || move >= LITTLE_HOPS))
+		film.goneX = x - beganX, film.goneY = move == HOVER || move >= LITTLE_HOPS ? 0 : y - beganY;
 	return film;
 }

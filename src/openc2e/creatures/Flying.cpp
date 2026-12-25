@@ -53,6 +53,7 @@
 #include "creatures/Creature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Flight.h"
+#include "creatures/TestCreatures.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 
@@ -358,7 +359,7 @@ bool SkeletalCreature::canFly(const char** why) const {
 	if (engine.version != 2 || !creature || !world.map)
 		return no("not a Creatures 2 creature");
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	if (!Flight::on())
+	if (!Flight::on() && !TestCreatures::is(creature)) // (a breed tried out does all it can)
 		return no("flight is off in Preferences");
 	if (!oc || Flight::geneOf(const_cast<SkeletalCreature*>(this)).style() == Flight::NONE)
 		return no("no flight in their genes");
@@ -729,7 +730,7 @@ bool SkeletalCreature::flyTick() {
 			oc->flyEnergy = std::min(1.0f, oc->flyEnergy + rest * (creature->isAsleep() ? 2.0f : 1.0f) / FlightPhysics::REST_TICKS);
 		}
 		// flight turned off with it where it flew to: one flight back
-		if (oc->flyHome.set && !Flight::on() && world.tickcount % 10 == 0 && creature->isAlive() && !creature->isAsleep() && !oc->isUnconscious() && !carriedby && !invehicle && !heldByScript() && !water.on && !falling) {
+		if (oc->flyHome.set && !Flight::on() && !TestCreatures::is(creature) && world.tickcount % 10 == 0 && creature->isAlive() && !creature->isAsleep() && !oc->isUnconscious() && !carriedby && !invehicle && !heldByScript() && !water.on && !falling) {
 			const FlyHome h = oc->flyHome;
 			float mx, my;
 			if (bodyMiddle(mx, my) && std::fabs(h.landX - mx) < 250 && std::fabs(h.landY - (y + getHeight())) < 60 && std::fabs(h.x - mx) + std::fabs(h.y - h.landY) > 100)

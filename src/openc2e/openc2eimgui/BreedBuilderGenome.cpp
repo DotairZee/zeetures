@@ -37,6 +37,7 @@
 #include "common/io/SpanReader.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/GenomeTraits.h"
 #include "creatures/Heredity.h"
 #include "creatures/Lightning.h"
@@ -1420,7 +1421,32 @@ void AbilitiesPanel() {
 		ImGui::NewLine();
 		note(t.flightCopies == 1 ? "Weak fliers; half of their young by others can fly." : "Strong fliers. They need \"Creatures can fly\" in the player's world.");
 	} else
-		note("They walk, climb, and swim.");
+		note(t.hops ? "They hop, climb, and swim." : "They walk, climb, and swim.");
+	label("Hopping");
+	ImGui::SetNextItemWidth(std::min(200.f, ImGui::GetContentRegionAvail().x));
+	if (ImGui::BeginCombo("##hopping", Hopping::styleName(t.hops))) {
+		for (int s = 0; s < Hopping::STYLE_COUNT; s++)
+			if (ImGui::Selectable(Hopping::styleName(s), s == t.hops) && s != t.hops) {
+				Change();
+				t.hops = s;
+				Changed();
+			}
+		ImGui::EndCombo();
+	}
+	if (t.hops) {
+		ImGui::SetCursorPosX(indent);
+		for (int n = 1; n <= 2; n++) {
+			if (Choice(fmt::format("{}##hops", n == 1 ? "One copy" : "Two copies").c_str(), t.hopCopies == n) && t.hopCopies != n) {
+				Change();
+				t.hopCopies = n;
+				ChangedText();
+			}
+			ImGui::SameLine(0, 4);
+		}
+		ImGui::NewLine();
+		note(fmt::format("{} {} \"Creatures can hop\" must be ticked in the player's world.", HopWords(t.hops), t.hopCopies == 1 ? "Lower and shorter hops; half of their young by others can hop." : "Full hops.").c_str());
+	} else
+		note("They get about on foot.");
 	label("Breathes");
 	const int breathes = Breathes();
 	static const char* kinds[] = {"Air only", "Air and water", "Water only"};
@@ -1585,6 +1611,10 @@ void YoungPanel() {
 		auto [s, c] = odds(t.flightCopies / 2.0f, false);
 		Odds("Flight", s, other == 1 ? "weak fliers: one copy" : "");
 	}
+	if (t.hops) {
+		auto [s, c] = odds(t.hopCopies / 2.0f, false);
+		Odds("Hopping", s, other == 1 ? "weak hoppers: one copy" : "");
+	}
 	if (breathes)
 		Odds(breathes == 1 ? "Breathe both" : "Breathe water", other == 0 ? 1.f : 0.5f, other == 1 ? "by which parent's lungs they get" : "");
 	for (auto& g : t.gifts) {
@@ -1598,8 +1628,8 @@ void YoungPanel() {
 			auto [s, c] = odds(share, l->dominance == Heredity::RECESSIVE);
 			Odds(l->name, s, l->dominance == Heredity::RECESSIVE ? unseen(c) : l->dominance == Heredity::PARTIAL ? "more with two copies" : "");
 		}
-	if (!t.flight && !breathes && t.gifts.empty() && t.founders.empty())
-		Hint("Choose a gift, a way to fly, or a colour morph (Colour tab), and this shows who gets them.");
+	if (!t.flight && !t.hops && !breathes && t.gifts.empty() && t.founders.empty())
+		Hint("Choose a gift, a way to fly or hop, or a colour morph (Colour tab), and this shows who gets them.");
 	ImGui::Spacing();
 	bool recessive = false;
 	for (auto& g : t.gifts)

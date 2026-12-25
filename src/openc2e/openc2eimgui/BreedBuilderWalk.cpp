@@ -122,12 +122,6 @@ Pt FootOf(const Set& set, const Pose& p, int leg) {
 	return {at.x + end.x, at.y + end.y};
 }
 
-Pic Grey(Pic p) {
-	for (size_t i = 0; i + 3 < p.px.size(); i += 4)
-		p.px[i] = 70, p.px[i + 1] = 84, p.px[i + 2] = 92;
-	return p;
-}
-
 // a picture of them in a pose, their neck at (nx, ny); its corner is in x and y
 struct Shot {
 	Pic pic;
@@ -402,6 +396,25 @@ const std::string& StandPose(int age, bool female) {
 	return WaysOf(age, female).rest;
 }
 
+// what the ground is strewn with, `gone` px of it (as drawn) gone by
+void Strewn(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, float gone, float z) {
+	if (b.y - ground <= 8)
+		return;
+	const float apart = 46 * z, by = std::fmod(gone, apart * 3);
+	for (int i = -1; a.x + i * apart - by < b.x + apart * 3; i++) {
+		const float x = std::floor(a.x + i * apart - by), y = std::floor(ground + (b.y - ground) * (((i + 300) % 3) * 0.24f + 0.3f));
+		const float l = 3 + ((i + 300) % 3) * 2.0f;
+		dl->AddRectFilled(ImVec2(x, y), ImVec2(x + l * z, y + std::max(1.f, z)), IM_COL32(110, 94, 70, 255));
+	}
+}
+
+// (a part still to be drawn, in the wizard)
+Pic Grey(Pic p) {
+	for (size_t i = 0; i + 3 < p.px.size(); i += 4)
+		p.px[i] = 70, p.px[i + 1] = 84, p.px[i + 2] = 92;
+	return p;
+}
+
 ImVec2 WalkerRoom(int age, bool female) {
 	const Film& room = FilmOf(true, age, female, 0, false, false);
 	return ImVec2((float)(room.hx - room.lx), (float)-room.ly);
@@ -423,15 +436,7 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	const int n = (int)f.shots.size(), k = std::min(n - 1, (int)((cycles - std::floor(cycles)) * n));
 	const Shot& s = f.shots[k];
 	dl->PushClipRect(a, b, true);
-	if (b.y - ground > 8) {
-		// what the ground is strewn with, going by
-		const float apart = 46 * z, by = walk ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, apart * 3) : 0;
-		for (int i = -1; a.x + i * apart - by < b.x + apart * 3; i++) {
-			const float x = std::floor(a.x + i * apart - by), y = std::floor(ground + (b.y - ground) * (((i + 300) % 3) * 0.24f + 0.3f));
-			const float l = 3 + ((i + 300) % 3) * 2.0f;
-			dl->AddRectFilled(ImVec2(x, y), ImVec2(x + l * z, y + std::max(1.f, z)), IM_COL32(110, 94, 70, 255));
-		}
-	}
+	Strewn(dl, a, b, ground, walk ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, 46 * z * 3) : 0, z);
 	const Tex& t = TexOf(fmt::format("walker/{}/{}/{}/{}/{}/{}/{}", (int)walk, age, (int)female, expression, (int)shut, (int)grey, k), s.pic, f.id);
 	if (t.t) {
 		const ImVec2 p(std::floor((a.x + b.x) / 2 - (room.lx + room.hx) / 2.0f * z + s.x * z), std::floor(ground + s.y * z));

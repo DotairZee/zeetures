@@ -43,6 +43,7 @@
 #include "creatures/BrainOrgan.h"
 #include "creatures/Creature.h"
 #include "creatures/Hopping.h"
+#include "creatures/TestCreatures.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 
@@ -53,7 +54,6 @@
 namespace {
 
 constexpr int PARTS = 14, HEAD = 1;
-constexpr float ADULT_LEG = 56; // px: a stock adult norn's thigh, shin and foot, end to end
 constexpr float FRONT = 30; // px: how far ahead of the middle of its body its front foot reaches (an adult's)
 constexpr float NEAR_DROP = 40; // px: this close to a drop it goes by little hops only (its mind looks where it is going a stride at a time)
 constexpr float FAR_OFF = 220; // px: making for something further off than this, it hurries
@@ -90,7 +90,7 @@ int SkeletalCreature::hopStyle() {
 		hop.styleKnown = true;
 		hop.styleAt = world.tickcount;
 		hop.style = Hopping::NONE;
-		if (Hopping::on()) {
+		if (Hopping::on() || TestCreatures::is(creature)) { // (a breed tried out does all it can)
 			const Hopping::Gene g = Hopping::geneOf(this);
 			hop.style = g.style();
 			hop.power = g.power();
@@ -221,9 +221,8 @@ bool SkeletalCreature::hopStart() {
 		auto& a = att[part].attachments[1];
 		return std::hypot((float)(int)a[2] - (float)(int)a[0], (float)(int)a[3] - (float)(int)a[1]);
 	};
-	const float scale = std::clamp((length(2) + length(7) + length(11)) / ADULT_LEG, 0.35f, 1.5f);
-	const int stage = (int)creature->getStage();
-	const float vigor = (hop.power < 1 ? 0.72f : 1.0f) * (stage >= senile ? 0.7f : stage == old ? 0.85f : 1.0f) * (carrying ? 0.85f : 1.0f);
+	const float scale = Hopping::sizeOf(length(2) + length(7) + length(11));
+	const float vigor = Hopping::vigor(hop.power, (int)creature->getStage()) * (carrying ? 0.85f : 1.0f);
 
 	// in a hurry: afraid, angry, crowded or hurt, or with far to go
 	const float mid = x + getWidth() / 2.0f;
@@ -276,8 +275,8 @@ bool SkeletalCreature::hopStart() {
 	hop.bumps = walledCount;
 	setHopPose(s.ground[0].first);
 	if (watching())
-		fmt::print("* WATCH HOPS t{} unid {} kind {} {} from {:.0f}: {:.0f} px far of {:.0f}, {:.0f} high (clear {:.0f}{}, goal {:.0f}, scale {:.2f}{}{})\n", world.tickcount, getUNID(), kind, east ? "east" : "west", mid, across, whole,
-			hop.high, clear, drop ? " to a drop" : "", goal, scale, hurry ? ", hurrying" : "", tired ? ", tired" : "");
+		fmt::print("* WATCH HOPS t{} unid {} kind {} {} from {:.0f}: {:.0f} px far of {:.0f}, {:.0f} high (clear {:.0f}{}, goal {:.0f}, scale {:.2f}, pace {:.4f}{}{})\n", world.tickcount, getUNID(), kind, east ? "east" : "west", mid, across, whole,
+			hop.high, clear, drop ? " to a drop" : "", goal, scale, paceNow().total(), hurry ? ", hurrying" : "", tired ? ", tired" : "");
 	return true;
 }
 

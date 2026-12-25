@@ -10,6 +10,7 @@
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "creatures/Recipes.h"
 
 #include <SDL3/SDL_filesystem.h>
@@ -54,6 +55,11 @@ std::string Kind(int s) { // "norn"
 	std::string w = SpeciesWord(s);
 	w[0] = (char)std::tolower((unsigned char)w[0]);
 	return w;
+}
+std::string Lowered(std::string s) {
+	if (!s.empty())
+		s[0] = (char)std::tolower((unsigned char)s[0]);
+	return s;
 }
 std::string Capital(std::string s) {
 	if (!s.empty())
@@ -557,6 +563,7 @@ bool AdvancedBits(const Project& p) {
 struct Yours {
 	std::string folder, name, state, stamp;
 	int step = 0;
+	bool inGame = false; // (installed)
 };
 std::vector<Yours> s_yours;
 double s_looked = -10;
@@ -579,7 +586,7 @@ void FindYours() {
 				continue;
 			y.name = p.traits.name.empty() ? folder : p.traits.name, y.step = p.step;
 			y.state = !p.step ? "Made in Advanced." : p.step < 7 ? fmt::format("Step {} of 7: {}{}", p.step, STEPS[p.step - 1], AdvancedBits(p) ? ", and partly set in Advanced" : "") : AdvancedBits(p) ? "Finished, and partly set in Advanced." : "Finished.";
-			if (p.slot >= 0 && !p.installed.empty())
+			if ((y.inGame = p.slot >= 0 && !p.installed.empty()))
 				y.state += p.step && p.step < 7 ? ". In your game." : " In your game.";
 		}
 		all.push_back({when, y});
@@ -588,6 +595,68 @@ void FindYours() {
 	s_yours.clear();
 	for (auto& [when, y] : all)
 		s_yours.push_back(std::move(y));
+}
+
+// ---- duplicating and deleting one (owner, 2026-12-25) ----
+
+// "Evo", "Evo 2" ...: the next that is free
+std::string NextName(std::string name) {
+	const size_t space = name.find_last_of(' ');
+	if (space != std::string::npos && space > 0 && space + 1 < name.size() && name.find_first_not_of("0123456789", space + 1) == std::string::npos)
+		name.resize(space);
+	return FreeName(name);
+}
+
+void Duplicate(const Yours& y) {
+	const std::string name = NextName(y.name);
+	if (DuplicateProject(y.folder, name)) {
+		s_message = fmt::format("{} is a copy of {}. Changing one leaves the other as it is.", name, y.name);
+		Achievements::note("two_peas");
+	} else
+		s_message = fmt::format("Couldn't copy {}. Is there room on the disk?", y.name);
+	s_looked = -10;
+}
+
+std::string s_deleting; // (the folder of the one asked about)
+void AskToDelete() {
+	const char* const title = "Delete this breed?";
+	if (!s_deleting.empty() && !ImGui::IsPopupOpen(title))
+		ImGui::OpenPopup(title);
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+	if (!ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+		return;
+	const auto y = std::find_if(s_yours.begin(), s_yours.end(), [](auto& o) { return o.folder == s_deleting; });
+	if (y == s_yours.end()) { // (gone already)
+		s_deleting.clear();
+		ImGui::CloseCurrentPopup();
+		ImGui::EndPopup();
+		return;
+	}
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + std::min(360.f, ImGui::GetMainViewport()->Size.x - 60));
+#ifdef _WIN32
+	const char* const trash = "Recycle Bin";
+#else
+	const char* const trash = "Trash";
+#endif
+	ImGui::TextUnformatted(fmt::format("Delete {}? Their pictures, genes, and everything else in the project go to your computer's {}.", y->name, trash).c_str());
+	ImGui::Spacing();
+	ImGui::TextDisabled("%s", y->inGame ? "The breed in your game stays, and so does any file you exported." : "Any file you exported stays.");
+	ImGui::PopTextWrapPos();
+	ImGui::Spacing();
+	bool done = false;
+	if (ImGui::Button("Delete")) {
+		s_message = DeleteProject(y->folder) ? fmt::format("{} went to the {}.", y->name, trash) : fmt::format("Couldn't move {} to the {}, so they are still here.", y->name, trash);
+		s_looked = -10;
+		done = true;
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		done = true;
+	if (done) {
+		s_deleting.clear();
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::EndPopup();
 }
 
 // ---- the pages ----
@@ -704,6 +773,7 @@ void Opening() {
 	if (!(s_yours.size() > 1 ? BeginBoxes("yours", 2, 340) : BeginBoxes("one", 1, 0, all > 700 ? std::floor(all / 2) : 0)))
 		return;
 	std::string open;
+	const Yours* copy = nullptr;
 	int to = 0;
 	for (auto& y : s_yours) {
 		Box();
@@ -734,6 +804,12 @@ void Opening() {
 		Along(ButtonWidth("Advanced"));
 		if (Choice("Advanced", false))
 			open = y.folder, to = -1;
+		const float under[2] = {ButtonWidth("Step by Step"), ButtonWidth("Advanced")}; // (as wide as those above them)
+		if (ImGui::Button("Duplicate", ImVec2(under[0], 0)))
+			copy = &y;
+		Along(under[1]);
+		if (ImGui::Button("Delete", ImVec2(under[1], 0)))
+			s_deleting = y.folder;
 		ImGui::EndGroup();
 		ImGui::PopID();
 		EndBox();
@@ -743,6 +819,9 @@ void Opening() {
 		ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, IM_COL32(12, 13, 16, 255));
 	}
 	EndBoxes();
+	if (copy)
+		Duplicate(*copy);
+	AskToDelete();
 	if (open.empty())
 		return;
 	if (!OpenProject(ProjectsRoot() / open))
@@ -904,11 +983,8 @@ void DrawPage() {
 					ImGui::EndCombo();
 				}
 			}
-			if (ImGui::Button("Save the Sheet...")) {
-				const char* docs = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-				const std::string name = CleanName(BreedName()) + "-sheet.png";
-				AskForFile("sheet-out", "PNG pictures", "png", true, docs ? (fs::path(docs) / name).string() : name);
-			}
+			if (ImGui::Button("Save the Sheet..."))
+				AskForFile("sheet-out", "PNG pictures", "png", true, CleanName(BreedName()) + "-sheet.png");
 			EndBox();
 			Box();
 			Heading("2. Draw on it");
@@ -1160,13 +1236,15 @@ void AbilitiesPage() {
 	if (Intro("What can they do?", "Ordinary creatures need none of this. Leave it, and they walk, climb, swim, and breathe air.", true)) {
 		OneChange change;
 		t.flight = Any(3) ? Flight::NONE : Flight::WINGLESS;
+		t.hops = Any(4) ? (int)Hopping::NONE : 1 + Any(Hopping::STYLE_COUNT - 1);
 		static const int air[4] = {0, 0, 1, 2};
 		SetDial("breathes", air[Any(4)]);
 		for (auto& g : GIFTS)
 			std::erase_if(t.gifts, [&](auto& x) { return x.key == g.key; });
 		Give(GIFTS[Any(9)].key);
 	}
-	if (BeginBoxes("air", 2, 280)) {
+	// (three across, or one: never a gap)
+	if (BeginBoxes("air", ImGui::GetContentRegionAvail().x >= 3 * 215 ? 3 : 1, 0)) {
 		Box();
 		Heading("Flight");
 		const bool flies = t.flight != Flight::NONE;
@@ -1179,7 +1257,22 @@ void AbilitiesPage() {
 				ChangedText();
 			}
 		}
-		Hint(!flies ? "They walk, climb, and swim." : t.flight == Flight::WINGLESS ? "They hover, then fly arms ahead. They need \"Creatures can fly\" in the player's world." : "They fly on wings, as set in Advanced. They need \"Creatures can fly\" in the player's world.");
+		Hint(!flies ? t.hops ? "They hop, climb, and swim." : "They walk, climb, and swim." : t.flight == Flight::WINGLESS ? "They hover, then fly arms ahead. They need \"Creatures can fly\" in the player's world." : "They fly on wings, as set in Advanced. They need \"Creatures can fly\" in the player's world.");
+		EndBox();
+		Box();
+		Heading("Hopping");
+		ImGui::SetNextItemWidth(std::min(200.f, ImGui::GetContentRegionAvail().x));
+		if (ImGui::BeginCombo("##hopping", Hopping::styleName(t.hops))) {
+			for (int k = 0; k < Hopping::STYLE_COUNT; k++)
+				if (ImGui::Selectable(Hopping::styleName(k), k == t.hops) && k != t.hops) {
+					Change();
+					t.hops = k;
+					Changed();
+					s_viewWalk = true;
+				}
+			ImGui::EndCombo();
+		}
+		Hint(t.hops ? fmt::format("{} They need \"Creatures can hop\" in the player's world.", HopWords(t.hops)).c_str() : "They walk.");
 		EndBox();
 		Box();
 		Heading("Breathing");
@@ -1392,7 +1485,7 @@ void FinishPage() {
 		const int nature = NatureNow(), size = Third(DialNow("size")), life = Third(DialNow("lifespan")), eggs = Third(DialNow("fertility"));
 		row("Nature", ListOf({nature < 0 || NatureByHand(s_proj) ? "Set in Advanced" : Natures()[nature].name, size == 0 ? "small" : size == 2 ? "large" : "", life == 0 ? "short lives" : life == 2 ? "long lives" : "", eggs == 0 ? "few eggs" : eggs == 2 ? "many eggs" : ""}), 4);
 		static const char* const air[3] = {"air only", "air and water", "water only"};
-		std::vector<std::string> can = {s_proj.traits.flight ? "can fly" : "", air[std::clamp(DialNow("breathes"), 0, 2)]};
+		std::vector<std::string> can = {s_proj.traits.flight ? "can fly" : "", s_proj.traits.hops ? Lowered(Hopping::styleName(s_proj.traits.hops)) : "", air[std::clamp(DialNow("breathes"), 0, 2)]};
 		size_t known = 0;
 		for (auto& g : GIFTS)
 			if (HasGift(g.key)) {
@@ -1450,7 +1543,7 @@ std::string InWords() {
 	if (!bodies.empty())
 		s += " They are " + bodies[0] + (bodies.size() > 1 ? " and " + bodies[1] : "") + ".";
 	static const char* const air[3] = {"air", "air and water", "water"};
-	s += fmt::format(" They {}, and breathe {}.", s_proj.traits.flight ? "walk, climb, swim, and fly" : "walk, climb, and swim", air[std::clamp(DialNow("breathes"), 0, 2)]);
+	s += fmt::format(" They {}, climb, {}, and breathe {}.", s_proj.traits.hops ? "hop" : "walk", s_proj.traits.flight ? "swim, and fly" : "and swim", air[std::clamp(DialNow("breathes"), 0, 2)]);
 	std::vector<std::string> gifts;
 	for (auto& g : GIFTS)
 		if (HasGift(g.key)) {
@@ -1479,14 +1572,17 @@ void SoFar() {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilledMultiColor(a, ImVec2(b.x, ground), IM_COL32(38, 51, 45, 255), IM_COL32(38, 51, 45, 255), IM_COL32(50, 64, 54, 255), IM_COL32(50, 64, 54, 255));
 	dl->AddRectFilled(ImVec2(a.x, ground), b, IM_COL32(84, 69, 47, 255));
-	DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, s_previewFemale, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true);
+	const int hops = s_proj.traits.hops;
+	const bool hurry = std::fmod(ImGui::GetTime(), 10.0) >= 5; // (those who do both, by turns)
+	if (!(hops && s_viewWalk && DrawHopper(dl, a, b, ground, Hopping::kindFor(hops, hurry), s_viewAdult ? 4 : 0, s_previewFemale, s_viewAdult ? 2.5f : 3)))
+		DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, s_previewFemale, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true);
 	if (Choice("Baby", !s_viewAdult))
 		s_viewAdult = false;
 	Along(ButtonWidth("Adult"));
 	if (Choice("Adult", s_viewAdult))
 		s_viewAdult = true;
 	Along(ButtonWidth("Walk") + ButtonWidth("Stand") + 8, 18);
-	if (Choice("Walk", s_viewWalk))
+	if (Choice(hops ? "Hop###walk" : "Walk###walk", s_viewWalk))
 		s_viewWalk = true;
 	Along(ButtonWidth("Stand"));
 	if (Choice("Stand", !s_viewWalk))
@@ -1610,7 +1706,7 @@ void Wizard() {
 	if (s_page == 0) {
 		BeginPanel("opening", ImVec2(0, 0));
 		if (!s_message.empty())
-			ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+			ImGui::PushTextWrapPos(0), ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str()), ImGui::PopTextWrapPos();
 		Opening();
 		ImGui::EndChild();
 		return;

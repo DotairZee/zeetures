@@ -6,6 +6,7 @@
 // ab ... (creatures/BreedSlots.h). C2's own art from the player's Applet
 // Data; our layout.
 
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "creatures/Achievements.h"
 #include "Agent.h"
@@ -2062,6 +2063,8 @@ static void installPlan(ImportPlan& plan) {
 				&b.files);
 			if (plan.traits.flight > 0)
 				Flight::setBreedStyle(g.species, g.target, plan.traits.flight);
+			if (plan.traits.hops > 0)
+				Hopping::setBreedStyle(g.species, g.target, plan.traits.hops);
 		}
 		added.push_back(b);
 		installed++;
@@ -3042,11 +3045,11 @@ void BreedsPage() {
 	}
 	if (ImGui::Button("Import files...")) {
 		static const SDL_DialogFileFilter filters[] = {{"Breed packs (zip, installer exe, COB, sprites, body data, genomes, eggs, exported creatures)", "zip;exe;cob;s16;c16;png;att;gen;gno;egg;exp"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), filters, 2, nullptr, true);
+		FileDialogs::open("breeds", BreedFilesChosen, nullptr, filters, 2, true);
 	}
 	ImGui::SameLine();
 	if (ImGui::Button("Import a folder..."))
-		SDL_ShowOpenFolderDialog(BreedFilesChosen, nullptr, ImGuiUtils::DialogParent(), nullptr, false);
+		FileDialogs::openFolder("breeds", BreedFilesChosen, nullptr);
 	ImGui::SameLine();
 	if (ImGui::Button("Rescan"))
 		KnownBreeds(true);

@@ -44,11 +44,13 @@
 #include "C2KitsInternal.h"
 #include "Engine.h"
 #include "Hatchery.h"
+#include "FileDialogs.h"
 #include "ImGuiUtils.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/Hopping.h"
 #include "WorldSave.h"
 #include "creatures/Lightning.h"
 #include "creatures/Pheromones.h"
@@ -802,6 +804,43 @@ bool NewProject(const std::string& name, int species) {
 	return true;
 }
 
+// A project copied, with all in it, to one of another name: a breed of its
+// own, so not one that is installed or has been tried; and with no undo, as
+// what would be undone is the other's.
+bool DuplicateProject(const std::string& folder, const std::string& name) {
+	const std::string clean = FolderName(name);
+	const fs::path from = ProjectsRoot() / folder, to = ProjectsRoot() / clean;
+	std::error_code ec;
+	Project p;
+	if (folder.empty() || clean.empty() || fs::exists(to, ec) || !PeekProject(from, p))
+		return false;
+	fs::copy(from, to, fs::copy_options::recursive, ec);
+	bool ok = !ec;
+	if (ok) {
+		fs::remove(to / "history.txt", ec);
+		p.name = clean, p.traits.name = name == clean ? "" : name;
+		p.slot = -1, p.installed.clear(), p.tried.clear();
+		std::ofstream out(to / "project.txt", std::ios::binary);
+		out << Serialize(p);
+		out.close();
+		ok = (bool)out;
+	}
+	if (!ok) // (half a copy is no use: only what was made here)
+		fs::remove_all(to, ec);
+	return ok;
+}
+
+// A project to the Trash, with all in it. What it was installed as stays.
+bool DeleteProject(const std::string& folder) {
+	const fs::path dir = ProjectsRoot() / folder;
+	std::error_code ec;
+	if (folder.empty() || !fs::exists(dir / "project.txt", ec))
+		return false;
+	if (s_haveProject && dir == s_dir)
+		CloseProject();
+	return moveToTrash(dir);
+}
+
 std::vector<std::string> ProjectNames() {
 	std::vector<std::string> v;
 	std::error_code ec;
@@ -1497,16 +1536,17 @@ void SDLCALL FileChosen(void* what, const char* const* files, int) {
 	}
 	delete id;
 }
+// (each starts in the folder last used for its kind: FileDialogs.h; a breed
+// exported is brought in from the same place, by the Breeder's Kit)
 void AskForFile(const std::string& id, const char* what, const char* pattern, bool save, const std::string& name) {
 	static std::map<std::string, SDL_DialogFileFilter> filters; // (the dialog reads them later)
 	SDL_DialogFileFilter& f = filters[id];
 	f = {what, pattern};
-	static std::map<std::string, std::string> names;
-	names[id] = name;
+	const std::string kind = id == "export" ? "breeds" : id == "egg" ? "pictures" : id.substr(0, id.find('-')) + "s"; // (genomes, sheets, sounds)
 	if (save)
-		SDL_ShowSaveFileDialog(FileChosen, new std::string(id), ImGuiUtils::DialogParent(), &f, 1, names[id].c_str());
+		FileDialogs::save(kind, FileChosen, new std::string(id), &f, 1, name);
 	else
-		SDL_ShowOpenFileDialog(FileChosen, new std::string(id), ImGuiUtils::DialogParent(), &f, 1, nullptr, false);
+		FileDialogs::open(kind, FileChosen, new std::string(id), &f, 1);
 }
 bool TakeFile(const std::string& id, fs::path& got) {
 	std::lock_guard<std::mutex> lock(s_pickMutex);
@@ -1794,6 +1834,7 @@ bool Install(std::string& msg) {
 		return false;
 	}
 	Flight::setBreedStyle(s_proj.species, s_proj.slot, traits.flight > 0 ? traits.flight : -1);
+	Hopping::setBreedStyle(s_proj.species, s_proj.slot, traits.hops > 0 ? traits.hops : -1);
 	KnownBreeds(true);
 	BreedInfo b;
 	b.species = s_proj.species;
@@ -1825,6 +1866,8 @@ bool Install(std::string& msg) {
 	s_proj.installed = fmt::format("{}", (long long)std::time(nullptr));
 	Changed();
 	Achievements::note("one_of_a_kind");
+	if (traits.hops > 0)
+		Achievements::note("made_to_bounce");
 	if (SexesDiffer())
 		Achievements::note("one_of_each");
 	if (traits.egg.kind == BreedTraits::Egg::DRAWN)
@@ -2704,7 +2747,7 @@ void SpritesTab() {
 	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
 		s_pickFor = {s_part, s_age, CurKey(), s_previewFemale};
 		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
+		FileDialogs::open("pictures", PicturePicked, nullptr, filters, 2);
 	}
 	if (cur) {
 		under(CheckWidth("Remove background"));
@@ -2951,6 +2994,41 @@ void Hint(const char* text) {
 	ImGui::PopTextWrapPos();
 }
 
+// A speckled egg and a pencil, drawn as the game's own toolbar pictures are
+// (22 x 21, a black outline, white and cyan where the light falls, shaded by
+// every other pixel, and only the sixteen colors of an old Windows icon), so
+// that it sits among them. The medal beside it: art/toolbar_medal.py.
+constexpr const char* EGG_AND_PENCIL[21] = {
+	"......................",
+	".......KKKK......KKK..",
+	"......KWWCWK....KRRrK.",
+	".....KWWWWCSK..KSRrRK.",
+	"....KWWWWWWCSKKYSSrK..",
+	"...KWWMMWWWWCKYyYSK...",
+	"...KWMMmMWWWKYYyYK....",
+	"..KWWMmMmWCKYYyYKK....",
+	"..KWWWmMWWKYYyYKSK....",
+	"..KWWWWWWKYYyYKSCSK...",
+	".KWWWWWWKYYyYKMmWSK...",
+	".KWGGWWKYYyYKMmMmCK...",
+	".KGGgGKWWyYKCmMmMSK...",
+	".KGgGgKWWWKCWCmMSCK...",
+	".KWgGWKKKKCWCWCSCsK...",
+	".KWWWWWCWCWGgCSCsSK...",
+	"..KWCWCWCWGgGgSsSK....",
+	"..KCWCWCWCSgGSsSsK....",
+	"...KSCSCSCSCSsSsK.....",
+	"....KKSsSsSsSsKK......",
+	"......KKKKKKKK........",
+};
+constexpr struct {
+	char letter;
+	uint8_t r, g, b;
+} INKS[] = {
+	{'K', 0, 0, 0}, {'W', 255, 255, 255}, {'S', 192, 192, 192}, {'s', 128, 128, 128}, {'C', 0, 255, 255}, {'Y', 255, 255, 0}, {'y', 128, 128, 0},
+	{'R', 255, 0, 0}, {'r', 128, 0, 0}, {'M', 255, 0, 255}, {'m', 128, 0, 128}, {'G', 0, 255, 0}, {'g', 0, 128, 0}, // ('.' is clear)
+};
+
 } // namespace Builder
 
 using namespace Builder;
@@ -2963,16 +3041,10 @@ Texture BuilderIcon(int which) {
 			for (int x = 0; x < 22; x++) {
 				uint8_t* o = p.at(x, y);
 				if (which == 0) {
-					// an egg, lit from the upper left
-					float u = (x - 10.5f) / 7.f, v = (y - 11.5f) / 9.5f;
-					v = v < 0 ? v : v * 1.0f;
-					float r = u * u * (v < 0 ? 1.25f : 1.f) + v * v;
-					if (r <= 1) {
-						float light = std::clamp(1.05f - 0.45f * (u + 0.4f) * (u + 0.4f) - 0.35f * (v + 0.4f) * (v + 0.4f), 0.45f, 1.f);
-						o[0] = (uint8_t)(240 * light), o[1] = (uint8_t)(226 * light), o[2] = (uint8_t)(196 * light), o[3] = 255;
-						if (r > 0.82f)
-							o[0] = 120, o[1] = 104, o[2] = 84;
-					}
+					const char c = EGG_AND_PENCIL[y][x];
+					for (auto& ink : INKS)
+						if (ink.letter == c)
+							o[0] = ink.r, o[1] = ink.g, o[2] = ink.b, o[3] = 255;
 				} else if (x >= 4 && x <= 17 && y >= 5 && y <= 17) {
 					// a box
 					bool edge = x == 4 || x == 17 || y == 5 || y == 17 || y == 9;
@@ -3195,7 +3267,7 @@ void DrawBreedBuilder() {
 				fmt::print("* Breed Builder: {}\n", s_message);
 			}
 			if (steps.find("film") != std::string::npos)
-				PrintWalks();
+				PrintWalks(), PrintHops();
 			if (steps.find("dials") != std::string::npos)
 				PrintDials();
 			if (steps.find("checklist") != std::string::npos)

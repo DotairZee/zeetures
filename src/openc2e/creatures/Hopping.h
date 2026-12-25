@@ -102,6 +102,11 @@ const Shape& shape(int kind);
 int kindFor(int style, bool hurry);
 // each part's picture (0-3; the head's is left at 2), as cee_bodyparts has the parts
 std::array<uint8_t, 14> pictures(int pose, bool leftLeads);
+// How large a creature's hops are beside the shapes' own: by its leg (thigh,
+// shin and foot, end to end), and by its copies of the gene and its stage of
+// life (0-6). Shared with the Breed Builder's previews (PoseModel.cpp).
+float sizeOf(float leg);
+float vigor(float power, int stage);
 // how far across and up a body is at `u` (0-1) of a hop, over the straight
 // line between where it left the ground and where it lands
 float arc(float high, float u);
