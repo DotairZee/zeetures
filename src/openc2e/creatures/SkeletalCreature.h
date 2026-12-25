@@ -589,6 +589,12 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	}
 	bool getEyesClosed() { return eyesclosed; }
 	void setEyesClosed(bool e) { eyesclosed = e; }
+	// (developer aid: a face held for a still picture, no blinking)
+	void holdFace(unsigned int e, bool shut) {
+		facialexpression = e;
+		eyesclosed = shut;
+		blinkticks = 0;
+	}
 	unsigned int getFacialExpression() { return facialexpression; }
 	void setFacialExpression(unsigned int f) {
 		assert(f < 6);

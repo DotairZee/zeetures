@@ -1,302 +1,276 @@
-"""Embed the owner's new C1 norn faces as patches on the game's own heads.
+"""Pack the owner's C1 norn faces for madeart/c1_faces.cpp.
 
-The owner redrew the C1 norns' surprised and sleepy faces toward the camera
-(owner, 2026-12-02). Zeetures cannot ship the game's head pictures, so this
-writes only what the owner changed: each new frame is described as pieces
-of the game's own frames of the same file (a frame and an offset) plus the
-pixels that are new, and madeart/c1_faces.cpp rebuilds the frame from the
-player's copy of the game.
+The owner's faces for the C1 norns (twelve heads: slots a, b, c, e, f, g,
+both sexes) show every feeling, from the side and toward the camera, at
+every age. Zeetures cannot ship the game's head pictures, so this writes
+only what is new, and the engine builds the rest from the player's own copy:
 
-    python3 art/c1_faces_embed.py NEW_IMAGES GAME_IMAGES OUT.inc
+- Adult: each new frame is pieces of the game's own frames, or of new
+  frames made before it (a frame, turned round or not, and an offset), plus
+  the pixels that are newly painted (565, as the file stores them).
+- Baby and child: the game shrank its adult heads (0.70 and 0.85), so the
+  new faces are shrunk the same way when they are made (shrink() below),
+  over the younger head's own pixels wherever the feeling changes nothing.
+  Only the few pixels tidied by hand rules afterwards are written here.
+- Old: the younger head with gray hair. The hair is found by its color when
+  the picture is made (c1_faces_hair.cpp); where it has the color of the fur
+  (the male Horse, Ron) by an outline drawn by hand, written here.
 
-NEW_IMAGES holds the made head files (a{sex}{stage}{slot}.s16: sexes 0
-and 4; stages 0, 1, 3, 5; slots a, b, c, e, f, g); GAME_IMAGES is the
-game's Images folder. Frames identical to the game's are left out.
+    python3 art/c1_faces_embed.py FACES GAME_IMAGES OUT.inc
 
-Each pixel of a patched frame is one of: transparent, a copy of a game
-frame's pixel at an offset (up to four such pieces a frame), or a color of
-its own (565, as the file stores it). A piece is kept only if it explains
-at least MIN_PIECE pixels.
+FACES holds the finished faces, one HEAD.npz and HEAD.json for each head
+("a4": the slot, then 4 for female or 0 for male), every frame laid on a
+canvas of 160 x 124 with the game's own frame at (26, 26). GAME_IMAGES is
+the game's Images folder.
 """
 
-import sys
+import json
 import os
+import sys
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import s16  # noqa: E402
 
-SEXES = "04"
-STAGES = "0135"
-SLOTS = "abcefg"
-# frames toward the camera (view 8) the pieces may come from: every
-# expression's open and shut face except the angry ones (a03a's are drawn
-# on a box that madeart/head_box.cpp removes)
-REF_FRAMES = [8, 18, 28, 38, 48, 58, 88, 98, 108, 118]
-MAX_PIECES = 4
-MIN_PIECE = 8
-SEARCH = 14
-EXPLICIT = 15
-# each set's scale against the adult's, as the faces were made (eyes on eyes)
-SCALES = {}
-for line in """a4 0.69 0.85 0.99; a0 0.70 0.86 0.99; b4 0.66 0.85 0.98; b0 0.68 0.83 0.99;
-c4 0.72 0.85 0.99; c0 0.71 0.87 0.98; e4 0.71 0.86 0.91; e0 0.73 0.85 0.85;
-f4 0.63 0.85 0.85; f0 0.68 0.86 0.81; g4 0.69 0.84 0.84; g0 0.70 0.82 0.86""".replace("\n", " ").split(";"):
-    k, s0, s1, s5 = line.split()
-    for stage, sc in zip("015", (s0, s1, s5)):
-        SCALES["a" + k[1] + stage + k[0]] = float(sc)
+P, W, H = 26, 160, 124
+HEADS = [s + x for s in "abcefg" for x in "40"]
+STAGE = {"baby": "0", "child": "1", "adult": "3", "old": "5"}
+SCALE = {"baby": 0.70, "child": 0.85}
+MAX_PIECES, MIN_PIECE = 7, 8
+CLEAR, OWN = 14, 15
 
 
-def to565(a):
-    a = a.astype(np.uint32)
-    return ((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5) | (a[..., 2] >> 3)
-
-
-def lookup(folder, name):
-    """the file of that name in folder, whatever its case"""
-    for f in os.listdir(folder):
-        if f.lower() == name.lower():
-            return os.path.join(folder, f)
-    return os.path.join(folder, name)
-
-
-def frames(path):
-    out = []
-    for im in s16.read(path):
-        a = np.asarray(im.convert("RGBA"))
-        v = to565(a)
-        v[a[..., 3] == 0] = 0
-        out.append(v)
-    return out
-
-
-def shifted(ref, dx, dy, h, w):
-    """ref's pixel at (x + dx, y + dy) for each (x, y) of an h x w frame; 0 outside."""
-    out = np.zeros((h, w), dtype=ref.dtype)
-    rh, rw = ref.shape
-    y0, y1 = max(0, -dy), min(h, rh - dy)
-    x0, x1 = max(0, -dx), min(w, rw - dx)
-    if y0 < y1 and x0 < x1:
-        out[y0:y1, x0:x1] = ref[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
-    return out
-
-
-def fdiv(a, b):
-    return a // b  # floor, as the C++ port's fdiv
-
-
-def resample(src, S, TX, TY, w, h):
-    """src (an adult new face, 565, 0 clear) carried to a w x h frame at scale
-    S/1000 and offset (TX, TY)/1000: frame pixel x covers src columns
-    round((x - tx) / s) up to round((x + 1 - tx) / s); the block's commonest
-    color (the first seen of equals, row by row) if at least half of it is
-    opaque. Integer arithmetic, so madeart/c1_faces.cpp gets the same."""
-    sh, sw = src.shape
-    out = np.zeros((h, w), dtype=src.dtype)
-
-    def span(i, T, n):
-        a = fdiv(fdiv((i * 1000 - T) * 1000, S) + 500, 1000)
-        b = fdiv(fdiv(((i + 1) * 1000 - T) * 1000, S) + 500, 1000)
-        return max(0, a), min(n, b)
-
-    xs = [span(x, TX, sw) for x in range(w)]
-    for y in range(h):
-        ya, yb = span(y, TY, sh)
-        if yb <= ya:
-            continue
-        for x in range(w):
-            xa, xb = xs[x]
-            if xb <= xa:
-                continue
-            block = src[ya:yb, xa:xb].ravel()
-            opaque = [int(v) for v in block if v]
-            if not opaque or len(opaque) * 2 < len(block):
-                continue
-            counts = {}
-            for v in opaque:
-                counts[v] = counts.get(v, 0) + 1
-            best = max(counts.values())
-            out[y, x] = next(v for v in opaque if counts[v] == best)
-    return out
-
-
-def resample_fast(src, S, TX, TY, w, h):
-    """resample() for blocks of at most 2 x 2 (scales above one half), in numpy"""
-    sh, sw = src.shape
-
-    def spans(n, T, lim):
-        i = np.arange(n, dtype=np.int64)
-        a = ((i * 1000 - T) * 1000 // S + 500) // 1000
-        b = (((i + 1) * 1000 - T) * 1000 // S + 500) // 1000
-        return np.maximum(a, 0), np.minimum(b, lim)
-
-    xa, xb = spans(w, TX, sw)
-    ya, yb = spans(h, TY, sh)
-    assert (xb - xa).max() <= 2 and (yb - ya).max() <= 2
-    YA, XA = np.meshgrid(ya, xa, indexing="ij")
-    YB, XB = np.meshgrid(yb, xb, indexing="ij")
-    vals, valid = [], []
-    for dy in (0, 1):
-        for dx in (0, 1):
-            ok = (YA + dy < YB) & (XA + dx < XB)
-            v = src[np.clip(YA + dy, 0, sh - 1), np.clip(XA + dx, 0, sw - 1)]
-            vals.append(np.where(ok, v, 0))
-            valid.append(ok)
-    V, OK = np.stack(vals), np.stack(valid)
-    op = OK & (V != 0)
-    size, nop = OK.sum(0), op.sum(0)
-    counts = np.stack([(op & (V == V[k]) & op[k]).sum(0) for k in range(4)])
-    pick = np.take_along_axis(V, counts.argmax(0)[None], 0)[0]
-    keep = (nop > 0) & (nop * 2 >= size)
-    return np.where(keep, pick, 0).astype(src.dtype)
-
-
-def fit(src, new, scale):
-    """S, TX, TY (thousandths) that carry src onto new with the most equal
-    pixels: the offset from the faces' centres, then searched by sixths"""
-    S = int(round(scale * 1000))
-    h, w = new.shape
-    cy, cx = np.argwhere(new != 0).mean(0)
-    ay, ax = np.argwhere(src != 0).mean(0)
-    tx0, ty0 = cx + 0.5 - S / 1000 * (ax + 0.5), cy + 0.5 - S / 1000 * (ay + 0.5)
-    best = None
-    for ds in (-10, 0, 10):
-        for j in range(-12, 13):
-            for i in range(-12, 13):
-                TX, TY = int(round(tx0 * 1000)) + i * 167, int(round(ty0 * 1000)) + j * 167
-                r = resample_fast(src, S + ds, TX, TY, w, h)
-                n = int(((r == new) & (new != 0)).sum())
-                if best is None or n > best[0]:
-                    best = (n, S + ds, TX, TY)
-    n, S, TX, TY = best
-    r = resample(src, S, TX, TY, w, h)
-    assert (r == resample_fast(src, S, TX, TY, w, h)).all()
-    return n, S, TX, TY, r
-
-
-def patch(new, game, extra=None):
-    h, w = new.shape
-    opaque = new != 0
-    left = opaque.copy()
-    codes = np.zeros((h, w), dtype=np.uint8)
-    pieces = []
-    while len(pieces) < MAX_PIECES:
-        best = None
-        refs = [(r, game[r], SEARCH) for r in REF_FRAMES] + ([(-1, extra, 1)] if extra is not None else [])
-        for r, ref, reach in refs:
-            for dy in range(-reach, reach + 1):
-                for dx in range(-reach, reach + 1):
-                    s = shifted(ref, dx, dy, h, w)
-                    hit = left & (s == new)
-                    n = int(hit.sum())
-                    if best is None or n > best[0]:
-                        best = (n, r, dx, dy, hit)
-        if best is None or best[0] < MIN_PIECE:
-            break
-        n, r, dx, dy, hit = best
-        pieces.append((r, dx, dy))
-        codes[hit] = len(pieces)
-        left &= ~hit
-    codes[left] = EXPLICIT
-    colors = new[left]  # row-major order, as the codes are read
-    return pieces, codes, colors
-
-
-def runs(codes):
-    flat = codes.ravel()
-    out = []
-    i = 0
-    while i < len(flat):
-        j = i
-        while j < len(flat) and flat[j] == flat[i] and j - i < 255:
-            j += 1
-        out.append((int(flat[i]), j - i))
-        i = j
-    return out
-
-
-def fingerprint(game):
-    """FNV-1a (32-bit) of the frames the pieces come from: their sizes, then
-    their 565 values row by row; the recipe makes nothing from a file that
-    differs (a game whose heads were replaced)"""
+def fingerprint(path):
+    """FNV-1a (32-bit) of a head file's frames: their sizes, then their 565
+    values row by row; nothing is made from a file that differs"""
     h = 2166136261
-    for r in REF_FRAMES:
-        a = game[r]
-        for v in [a.shape[1], a.shape[0]] + [int(x) for x in a.ravel()]:
-            for byte in (v & 255, (v >> 8) & 255):
-                h = ((h ^ byte) * 16777619) & 0xFFFFFFFF
+    for im in s16.read(path):
+        a = np.asarray(im.convert("RGBA")).astype(np.uint16)
+        v = ((a[..., 0] >> 3) << 11) | ((a[..., 1] >> 2) << 5) | (a[..., 2] >> 3)
+        v[a[..., 3] == 0] = 0
+        data = np.array([im.width, im.height], "<u2").tobytes() + v.astype("<u2").tobytes()
+        for b in data:
+            h = ((h ^ b) * 16777619) & 0xFFFFFFFF
     return h
 
 
-def main(newdir, gamedir, outpath):
-    entries, files = [], []
-    total_new = total_px = 0
-    for sex in SEXES:
-        for stage in STAGES:
-            for slot in SLOTS:
-                name = "a" + sex + stage + slot
-                np_ = os.path.join(newdir, name + ".s16")
-                gp = lookup(gamedir, name + ".s16")
-                if not os.path.exists(np_):
-                    continue
-                new, game = frames(np_), frames(gp)
-                files.append((name, fingerprint(game)))
-                adult = frames(os.path.join(newdir, "a" + sex + "3" + slot + ".s16"))
-                for f in range(len(new)):
-                    if new[f].shape == game[f].shape and (new[f] == game[f]).all():
-                        continue
-                    carry, extra = (0, 0, 0), None
-                    if stage != "3":
-                        n, S, TX, TY, extra = fit(adult[f], new[f], SCALES[name])
-                        carry = (S, TX, TY)
-                    pieces, codes, colors = patch(new[f], game, extra)
-                    entries.append((name, f, new[f].shape, carry, pieces, runs(codes), colors))
-                    total_new += len(colors)
-                    total_px += int((new[f] != 0).sum())
-                    print(f"{name} {f:3d} {new[f].shape[1]}x{new[f].shape[0]} carry {carry} pieces {pieces} own {len(colors)}/{int((new[f] != 0).sum())}")
-    print(f"{len(entries)} frames, {total_new} of {total_px} pixels the owner's own")
+def shifted(a, dy, dx):
+    return np.roll(np.roll(a, dy, 0), dx, 1)
 
-    lines = [
-        "// Generated by art/c1_faces_embed.py from the owner's new C1 norn faces;",
-        "// do not edit by hand. Pieces of the game's own frames (frame, dx, dy)",
-        "// and the pixels that are new (565): no game pixels.",
-        "struct C1FacePatch {",
-        "\tconst char* name;",
-        "\tint frame, w, h;",
-        "\tint carry[3]; // the adult new face carried here: scale, x, y (thousandths); 0: none",
-        "\tint npieces; // the pieces: frame (-1: the carried face), dx, dy",
-        "\tint pieces[4][3];",
-        "\tint run0, nruns, color0, ncolors;",
-        "};",
-    ]
-    allruns, allcolors, rows = [], [], []
-    for name, f, (h, w), carry, pieces, rs, colors in entries:
-        p = [list(x) for x in pieces] + [[0, 0, 0]] * (MAX_PIECES - len(pieces))
-        ptxt = ", ".join("{%d, %d, %d}" % tuple(x) for x in p)
-        rows.append(f'\t{{"{name}", {f}, {w}, {h}, {{{carry[0]}, {carry[1]}, {carry[2]}}}, {len(pieces)}, {{{ptxt}}}, {len(allruns)}, {len(rs)}, {len(allcolors)}, {len(colors)}}},')
-        allruns.extend(rs)
-        allcolors.extend(int(c) for c in colors)
 
-    def block(vals, per):
-        return ["\t" + ", ".join(vals[i:i + per]) + "," for i in range(0, len(vals), per)]
+def pieces_of(f, new, game, made, width):
+    """the pieces that explain most of new, then the pixels nothing explains"""
+    refs, seen = [], set()
+    order = [f % 20, f] + [g for g in range(120) if g % 10 == f % 10]
+    for g in order:
+        key = game[g].tobytes()
+        if key not in seen:
+            seen.add(key)
+            refs.append((0, g, game[g], 0, 3))
+    refs += [(1, g, m, 0, 3) for g, m in made.items() if g % 10 == f % 10]
+    if 4 <= f % 10 < 8 and f - 4 in made:  # turned round: the canvas is mirrored
+        refs.append((2, f - 4, made[f - 4][:, ::-1], 2 * P + width - W, 9))
+    left, codes, out = new != 0, np.zeros((H, W), np.uint8), []
+    while len(out) < MAX_PIECES:
+        best = (0,)
+        for kind, g, ref, mid, reach in refs:
+            for dy in range(-3, 4):
+                for dx in range(mid - reach, mid + reach + 1):
+                    hit = left & (shifted(ref, dy, dx) == new)
+                    n = int(hit.sum())
+                    if n > best[0]:
+                        best = (n, kind, g, dx, dy, hit)
+        if best[0] < MIN_PIECE:
+            break
+        out.append(best[1:5])
+        codes[best[5]] = len(out)
+        left &= ~best[5]
+    codes[left] = OWN
+    return out, codes
 
-    lines.append("// code (0 clear, 1-4 a piece, 15 its own color), run length")
-    lines.append("static const uint8_t kC1FaceRuns[] = {")
-    lines += block([f"{c}, {n}" for c, n in allruns], 12)
-    lines.append("};")
-    lines.append("static const uint16_t kC1FaceColors[] = {")
-    lines += block([f"0x{c:04x}" for c in allcolors], 12)
-    lines.append("};")
-    lines.append("// the game's head files patched, and their fingerprints")
-    lines.append("static const struct { const char* name; uint32_t fnv; } kC1FaceFiles[] = {")
-    lines += [f'\t{{"{n}", 0x{h:08x}u}},' for n, h in files]
-    lines.append("};")
-    lines.append("static const C1FacePatch kC1FacePatches[] = {")
-    lines += rows
-    lines.append("};")
-    with open(outpath, "w") as fh:
-        fh.write("\n".join(lines) + "\n")
+
+def rebuilt(f, out, codes, own, game, made):
+    a = np.zeros((H, W), np.uint16)
+    for i, (kind, g, dx, dy) in enumerate(out, 1):
+        ref = game[g] if kind == 0 else made[g] if kind == 1 else made[g][:, ::-1]
+        a[codes == i] = shifted(ref, dy, dx)[codes == i]
+    a[codes == OWN] = own
+    return a
+
+
+def rgba(v):
+    """565 to premultiplied floats, alpha 0 or 1"""
+    on = v != 0
+    return np.stack([((v >> 11) & 31) << 3, ((v >> 5) & 63) << 2, (v & 31) << 3, on], -1).astype(float) * on[..., None]
+
+
+def kernel(n, k, o):
+    """each output pixel's weights over the input (Catmull-Rom, widened by the shrink)"""
+    c = (np.arange(n) + 0.5 - P) / k + P + o
+    x = np.abs(c[:, None] - (np.arange(n) + 0.5)[None]) * k
+    a = -0.5
+    m = np.where(x < 1, (a + 2) * x**3 - (a + 3) * x**2 + 1, np.where(x < 2, a * x**3 - 5 * a * x**2 + 8 * a * x - 4 * a, 0))
+    return m / np.maximum(m.sum(1, keepdims=True), 1e-6)
+
+
+def shrink(a, k, at):
+    return np.einsum("xj,yjc->yxc", kernel(W, k, at[1]), np.einsum("yi,ijc->yjc", kernel(H, k, at[0]), a))
+
+
+def younger(new, rest, small, k, at):
+    """the adult's new face on the younger head: c1_faces.cpp's younger()"""
+    n, o, q = rgba(new), rgba(rest), rgba(small)
+    ch = ((new != rest) * 1.0)[..., None]
+    if not ch.any():
+        return small
+    d = shrink(ch, k, at)[..., 0].clip(0, 1)
+    d[d < 0.04] = 0
+    e = shrink(n, k, at) + (q - shrink(o, k, at)) * ((1 - d) ** 2)[..., None]
+    rgb = np.round((e[..., :3] / np.maximum(e[..., 3:], 0.5)).clip(0, 255)).astype(np.uint16)
+    v = ((rgb[..., 0] >> 3) << 11) | ((rgb[..., 1] >> 2) << 5) | (rgb[..., 2] >> 3)
+    v[v == 0] = 32
+    v[e[..., 3] < 0.5] = 0
+    return np.where(d > 0, v, small).astype(np.uint16)
+
+
+class Out:
+    def __init__(self):
+        self.runs, self.colors, self.frames = [], [], []
+
+    def add(self, stage, f, pieces, codes, colors):
+        """the box of codes that says anything, run-length coded"""
+        ys, xs = np.nonzero(codes)
+        if len(ys):
+            y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        else:
+            y0 = y1 = x0 = x1 = 0
+        flat = codes[y0:y1, x0:x1].ravel()
+        start, i = len(self.runs), 0
+        while i < len(flat):
+            j = i
+            while j < len(flat) and flat[j] == flat[i] and j - i < 255:
+                j += 1
+            self.runs.append((int(flat[i]), j - i))
+            i = j
+        p = [list(q) for q in pieces] + [[0] * 4] * (MAX_PIECES - len(pieces))
+        self.frames.append([stage, f, int(x0), int(y0), int(x1 - x0), int(y1 - y0), len(pieces), p, start, len(self.runs) - start, len(self.colors)])
+        self.colors += [int(c) for c in colors]
+
+
+def bits(m):
+    """a mask as runs of off, on, off, ..."""
+    flat, out, on, i = m.ravel(), [], False, 0
+    while i < len(flat):
+        j = i
+        while j < len(flat) and flat[j] == on:
+            j += 1
+        out.append(j - i)
+        on, i = not on, j
+    return out
+
+
+def pack(args):
+    head, faces, images = args
+    d, num = np.load(f"{faces}/{head}.npz"), json.load(open(f"{faces}/{head}.json"))
+    out, made = Out(), {}
+    game = {n: {f: d[f"game-{n}-{f}"] for f in range(120)} for n in STAGE}
+    fs = sorted(int(k[4:]) for k in d.files if k.startswith("new-"))
+    painted = 0
+    for f in fs:
+        new = d[f"new-{f}"]
+        pcs, codes = pieces_of(f, new, game["adult"], made, num["size"]["adult"][f % 20][0])
+        own = new[codes == OWN]
+        assert (rebuilt(f, pcs, codes, own, game["adult"], made) == new).all(), (head, f)
+        out.add(3, f, pcs, codes, own)
+        made[f] = new
+        painted += len(own)
+    tidied = 0
+    for age, stage in (("child", 1), ("baby", 0)):
+        for f in fs:
+            r = f % 20
+            v = younger(made[f], game["adult"][r], game[age][r], SCALE[age], num[age][str(r)])
+            want = d[f"{age}-{f}"]
+            codes = np.where(v == want, 0, np.where(want == 0, CLEAR, OWN)).astype(np.uint8)
+            tidied += int((codes > 0).sum())
+            if codes.any():
+                out.add(stage, f, [], codes, want[codes == OWN])
+    # how far each view's frames, any feeling, reach past the game's own left and up
+    margins = []
+    for n in STAGE:
+        final = [d[f"{k}-{f}"] if f"{k}-{f}" in d.files else game[n][f] for k in ("new" if n == "adult" else n,) for f in range(120)]
+        margins.append([[max(0, P - min(int(np.nonzero(c.any(ax))[0][0]) for c in final[v::10])) for ax in (0, 1)] for v in range(10)])
+    num["margins"] = margins
+    hair = [(k, bits(d[k])) for k in d.files if k.startswith(("hair-", "sad-"))]
+    fnv = {n: fingerprint(next(os.path.join(images, x) for x in os.listdir(images) if x.lower() == f"a{head[1]}{STAGE[n]}{head[0]}.s16")) for n in STAGE}
+    print(head, len(fs), "faces,", painted, "painted pixels,", tidied, "tidied at the younger ages", flush=True)
+    return head, out, num, hair, fnv
+
+
+def rows(vals, per):
+    return ["\t" + ",".join(vals[i:i + per]) + "," for i in range(0, len(vals), per)]
+
+
+def main(faces, images, path):
+    from multiprocessing import Pool
+    with Pool(6) as pool:
+        packed = pool.map(pack, [(h, faces, images) for h in HEADS], chunksize=1)
+    runs, colors, frames, heads, seats, olds, hairs, hairruns, margins = ([] for _ in range(9))
+    for head, out, num, hair, fnv in packed:
+        first = len(frames)
+        for st, f, x, y, w, h, n, p, r0, rn, c0 in out.frames:
+            ptxt = ",".join("{%d,%d,%d,%d}" % tuple(q) for q in p[:max(n, 1)])
+            frames.append(f"\t{{{st},{f},{x},{y},{w},{h},{n},{{{ptxt}}},{r0 + len(runs)},{rn},{c0 + len(colors)}}},")
+        runs += out.runs
+        colors += out.colors
+        for age in ("child", "baby"):
+            seats.append("\t{" + ",".join("{%.17g,%.17g}" % tuple(num[age].get(str(r), (0, 0))) for r in range(20)) + "},")
+            assert all(str(r) in num[age] for r in range(20) if r % 10 != 9)
+        margins += ["\t{" + ",".join("{%d,%d}" % tuple(m) for m in views) + "}," for views in num["margins"]]
+        old = num["old"]
+        lie = ",".join("{%d,%d,%d}" % (old["S"][str(r)][2], old["S"][str(r)][0], old["S"][str(r)][1]) for r in range(20))
+        own = sorted((int(f), v) for f, v in old["own"].items())
+        assert len(own) == 16
+        ownt = ",".join("{%d,%d,%d,%d,%d}" % (f, *v) for f, v in own)
+        front = ",".join("{%d,%d}" % tuple(old["front"][str(f)]) for f in (88, 98, 108, 118))
+        shut = ",".join("{%d,%d}" % tuple(num["shut"][str(v)]) for v in range(9))
+        at = ",".join("{%d,%d}" % tuple(old["AT"].get(str(v), (0, 0))) for v in range(4, 8))
+        lv = old["lv"] or (0, 0)
+        olds.append(f"\t{{{{{lie}}},{{{ownt}}},{{{front}}},{{{shut}}},{{{at}}},{lv[0]:.17g},{lv[1]:.17g}}},")
+        for k, b in hair:
+            kind, v = k.split("-")
+            hairs.append(f'\t{{"{head}",{int(kind == "sad")},{v},{len(hairruns)},{len(b)}}},')
+            hairruns += b
+        heads.append(f'\t{{"{head}",{first},{len(frames) - first},{{{",".join("0x%08xu" % fnv[n] for n in STAGE)}}},{int(num["older"] == "child")}}},')
+    text = ["// Generated by art/c1_faces_embed.py from the owner's C1 norn faces; do not",
+            "// edit by hand. Where each new frame's pixels come from in the player's own",
+            "// copy of the game, and the pixels that are newly painted (565).",
+            "struct C1Piece { uint8_t kind; int16_t frame, dx, dy; }; // kind: 0 a game frame, 1 a new frame, 2 a new frame turned round",
+            "struct C1Frame {",
+            "\tuint8_t stage; int16_t frame, x, y, w, h; uint8_t npieces;",
+            f"\tC1Piece pieces[{MAX_PIECES}];",
+            "\tint run0, nruns, color0;",
+            "};",
+            "struct C1Old { // the old head: which younger frame each resting one shows and how far it lies from it,",
+            "\tint16_t lie[20][3]; // (frame, down, right)",
+            "\tint16_t own[16][5]; // the game's own feelings toward the camera and away: frame, down, right, and the eyes' shift",
+            "\tint16_t front[4][2], shut[9][2], turned[4][2]; // the eyes' shift; the shut head's; the outlines' on the left views",
+            "\tdouble dark, light; // the hair's own range",
+            "};",
+            "struct C1Head { const char* head; int frame0, nframes; uint32_t fnv[4]; bool oldFromChild; }; // fnv: baby, child, adult, old",
+            "// code (0 clear, or as made; 1-7 a piece; 14 cleared; 15 its own color), run length",
+            "static const uint8_t kC1Runs[] = {"]
+    text += rows([f"{c},{n}" for c, n in runs], 24) + ["};", "static const uint16_t kC1Colors[] = {"] + rows([f"0x{c:04x}" for c in colors], 20) + ["};"]
+    text += ["static const C1Frame kC1Frames[] = {"] + frames + ["};"]
+    text += ["// where the adult head lies under the child's and the baby's (down, right), by resting frame", "static const double kC1Seats[][20][2] = {"] + seats + ["};"]
+    text += ["// how far each view reaches past the game's frame (left, up), by age", "static const uint8_t kC1Margins[][10][2] = {"] + margins + ["};"]
+    text += ["static const C1Old kC1Olds[] = {"] + olds + ["};"]
+    text += ["// hair outlined by hand: head, 1 for the lock a drooping ear uncovers, view", "static const struct { const char* head; int sad, view, run0, nruns; } kC1Hair[] = {"] + hairs + ["};"]
+    text += ["static const uint16_t kC1HairRuns[] = {"] + rows([str(b) for b in hairruns], 24) + ["};"]
+    text += ["static const C1Head kC1Heads[] = {"] + heads + ["};"]
+    with open(path, "w") as fh:
+        fh.write("\n".join(text) + "\n")
+    print(len(frames), "frames,", len(colors), "colors,", os.path.getsize(path) // 1024, "KB")
 
 
 if __name__ == "__main__":
