@@ -14,10 +14,9 @@
 // way. A file that is not the one the faces were made on (another copy of
 // the game, or heads replaced) is left as it is.
 //
-// Old age: the new faces have no old-age art of their own (the breeds' old
-// faces gray only the hair), so the old and senile are grayed whole, faces
-// and all, by SkeletalCreature (c1FacesMade, below), not here: grayed faces
-// on a creature in its own colors looked wrong (owner, 2026-12-03).
+// Old age: only the hair turns gray (owner, 2026-12-25), so SkeletalCreature
+// leaves out the old-age tints for these breeds (c1FacesMade, below), except
+// the senile one every creature gets.
 
 #include "MadeArt.h"
 

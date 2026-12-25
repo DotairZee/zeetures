@@ -1115,12 +1115,12 @@ void SkeletalCreature::skeletonInit() {
 	// TODO: the exception throwing in here needs some more thought
 	// TODO: if we throw an exception when we need to kill the creature off, else segfault :/
 
-	// The C1 norns with the owner's new faces (madeart/c1_faces.cpp), old or
-	// senile: the whole creature muted toward gray as far as the senile
-	// tint goes (0.55, lift 0.08), the new faces with it (owner, 2026-12-03:
-	// grayed faces alone "looks wrong with only the head"), in place of the
-	// lighter old tint below; the senile get the senile tint on top as every
-	// creature does. By the head's breed, as the faces go with the head.
+	// The C1 norns with the owner's faces (madeart/c1_faces.cpp), old or
+	// senile: their hair turns gray, so nothing else of them does (owner,
+	// 2026-12-25, in place of graying the whole creature, 2026-12-03); they
+	// skip the lighter old tint below too, and the senile get only the
+	// senile tint every creature gets. By the head's breed, as the faces go
+	// with the head.
 	// the breed whose settings it keeps (by its head)
 	const BreedTraits::Traits* ownBreed = BreedTraits::of(dynamic_cast<oldCreature*>(creature));
 	// parts turning into another breed (Assimilation.h: drawn as the
@@ -1149,7 +1149,7 @@ void SkeletalCreature::skeletonInit() {
 		return (x == 'a' || x >= 'o') ? 0 : x == 'b' ? 1 : (x >= 'c' && x <= 'h') ? 2 : (x >= 'i' && x <= 'l') ? 3 : (x == 'm' || x == 'n') ? 4 : -1;
 	};
 
-	bool c1Gray = false;
+	bool c1GrayHair = false;
 	if (engine.version == 2 && creature->getStage() >= 5) {
 		creatureAppearanceGene* head = appearanceGeneForPart('a');
 		int spe = head ? geneBreedSpecies(head->species) : (int)creature->getGenus();
@@ -1157,7 +1157,7 @@ void SkeletalCreature::skeletonInit() {
 		if (turned.have[0])
 			spe = geneBreedSpecies(turned.speciesByte[0]), var = geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]);
 		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var))
-			c1Gray = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
+			c1GrayHair = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
 	}
 
 	// A fish's tail drawn as the legs (tailInLegs): read from the pictures
@@ -1509,7 +1509,7 @@ void SkeletalCreature::skeletonInit() {
 		// the C1 norns, as long as sprites added later do not clash). Decided
 		// by the body's pictures (part 0), for the whole creature: once a
 		// breed has its own old-age set, the body is found at that age and
-		// this is off.
+		// this is off. The C1 norns whose hair turns gray do without it.
 		// OPENC2E_OLD_TINT=g,l sets the grey share and lift; 0 turns it off.
 		if (i == 0)
 			oldWithoutArt = creature->getStage() == 5 && foundstage >= 0 && foundstage < 5;
@@ -1520,9 +1520,7 @@ void SkeletalCreature::skeletonInit() {
 					t = {0.0f, 0.0f};
 			return t;
 		}();
-		if (c1Gray)
-			mute(0.55f, 0.08f), drawn("Greyed by old age");
-		else if (oldWithoutArt && oldTint[0] > 0.0f)
+		if (oldWithoutArt && !c1GrayHair && oldTint[0] > 0.0f)
 			mute(oldTint[0], oldTint[1]), drawn("Greyed by old age");
 		// (babies are drawn more vivid: AgeTint)
 		if (creature->getStage() == 0 && AgeTint(0, ownBreed, grey, lift))
