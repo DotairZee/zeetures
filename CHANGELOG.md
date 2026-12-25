@@ -7,13 +7,13 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 25 December 2026
-- [0.97.0](#version-0970): 23 commits, 24 December 2026 to 25 December 2026
-- [0.96.0](#version-0960): 7 commits, 24 December 2026
-- [0.95.4](#version-0954): 11 commits, 24 December 2026
+- [0.97.0](#version-0970): 39 commits, 22 November 2026 to 25 December 2026
+- [0.96.0](#version-0960): 5 commits, 24 December 2026
+- [0.95.4](#version-0954): 9 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
-- [0.95.2](#version-0952): 8 commits, 24 December 2026
-- [0.95.1](#version-0951): 7 commits, 24 December 2026
-- [0.95.0](#version-0950): 10 commits, 23 December 2026 to 24 December 2026
+- [0.95.2](#version-0952): 3 commits, 24 December 2026
+- [0.95.1](#version-0951): 4 commits, 24 December 2026
+- [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
 - [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
@@ -34,16 +34,16 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.83.0](#version-0830): 16 commits, 16 December 2026 to 17 December 2026
 - [0.82.2](#version-0822): 2 commits, 16 December 2026
 - [0.82.1](#version-0821): 2 commits, 15 December 2026 to 16 December 2026
-- [0.82.0](#version-0820): 9 commits, 15 December 2026
-- [0.81.1](#version-0811): 11 commits, 15 December 2026
-- [0.81.0](#version-0810): 23 commits, 13 December 2026 to 15 December 2026
+- [0.82.0](#version-0820): 21 commits, 14 December 2026 to 15 December 2026
+- [0.81.1](#version-0811): 3 commits, 15 December 2026
+- [0.81.0](#version-0810): 19 commits, 13 December 2026 to 15 December 2026
 - [0.80.0](#version-0800): 3 commits, 13 December 2026
 - [0.79.0](#version-0790): 14 commits, 13 December 2026
 - [0.78.0](#version-0780): 21 commits, 13 December 2026
 - [0.77.1](#version-0771): 3 commits, 12 December 2026 to 13 December 2026
 - [0.77.0](#version-0770): 17 commits, 12 December 2026
-- [0.76.1](#version-0761): 9 commits, 12 December 2026
-- [0.76.0](#version-0760): 3 commits, 12 December 2026
+- [0.76.1](#version-0761): 10 commits, 12 December 2026
+- [0.76.0](#version-0760): 2 commits, 12 December 2026
 - [0.75.0](#version-0750): 3 commits, 12 December 2026
 - [0.74.2](#version-0742): 3 commits, 12 December 2026
 - [0.74.1](#version-0741): 8 commits, 11 December 2026
@@ -136,15 +136,15 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.36.3](#version-0363): 2 commits, 24 November 2026
 - [0.36.2](#version-0362): 2 commits, 24 November 2026
 - [0.36.1](#version-0361): 2 commits, 24 November 2026
-- [0.36.0](#version-0360): 3 commits, 24 November 2026
+- [0.36.0](#version-0360): 2 commits, 24 November 2026
 - [0.35.0](#version-0350): 7 commits, 23 November 2026
 - [0.34.1](#version-0341): 1 commits, 23 November 2026
 - [0.34.0](#version-0340): 1 commits, 23 November 2026
-- [0.33.5](#version-0335): 2 commits, 22 November 2026 to 23 November 2026
+- [0.33.5](#version-0335): 1 commits, 23 November 2026
 - [0.33.4](#version-0334): 1 commits, 22 November 2026
 - [0.33.3](#version-0333): 3 commits, 22 November 2026
 - [0.33.2](#version-0332): 2 commits, 22 November 2026
-- [0.33.1](#version-0331): 3 commits, 22 November 2026
+- [0.33.1](#version-0331): 2 commits, 22 November 2026
 - [0.33.0](#version-0330): 3 commits, 22 November 2026
 - [0.32.1](#version-0321): 1 commits, 22 November 2026
 - [0.32.0](#version-0320): 1 commits, 22 November 2026
@@ -487,6 +487,209 @@ Hopping, signs over hive minds, species that interbreed, and the game
 opening on the monitor it was closed on. The README lists hopping and
 interbreeding.
 
+#### Breed import: breeds made in Zeetures, picked together, come in one at a time
+
+[`8595ffc9`](https://github.com/DotairZee/zeetures/commit/8595ffc95614ff11ffb1f7765051e5689e39e6f8)
+
+Two of their zips picked at once were one import: both ask for slot aa, so
+their files were mixed up, and only the first one's name, rules, egg, and
+voice were kept. Each now has a review of its own, one after another, and
+the second is asked about its slot. Packs that are not made in Zeetures
+still go in together, as a breed may come in several. A single zip holding
+several of our breeds is refused, with the reason.
+
+#### Breed Builder: step by step, mixing the game's breeds, a drawing sheet, and a true walk
+
+[`e83306a9`](https://github.com/DotairZee/zeetures/commit/e83306a9e88fee2609108fcda805f4fa50a348c2)
+
+The Breed Builder opens on the player's breeds and a wizard of seven steps
+(Start, Look, Colour, Nature, Abilities, Egg and voice, Finish), with a live
+preview and Surprise Me. The tabs are now Advanced, for the same breeds.
+
+Any part can be taken from one of the game's own breeds. An exported breed
+holds only those choices, never the game's pictures: the importing player's
+own copy of the game supplies them.
+
+The drawing sheet is one picture with a place for each of the 14 parts. The
+Builder cuts it up again and knows the joints from its dots.
+
+The previews walk by the breed's own gait genes, with the lower foot planted
+and the ground moving under it, as the game does; before, they went through
+stand-in poses.
+
+Three achievements, a help topic, and tests.
+
+#### Breed Builder: Remove from Game, Air only, a Pheromone Guide, and layout fixes
+
+[`d0327310`](https://github.com/DotairZee/zeetures/commit/d0327310adc3a4b0468f4d4ba1360db94acfa676)
+
+From the owner's first session with it:
+- A body's six joint buttons go on to a second row, so the reference stays
+  beside the drawing. Joints' names keep inside the box, off each other,
+  and readable over any drawing.
+- Every face in turn: the Expression menu names the face shown, instead of
+  a word squeezed in beside the tick box. The preview is a little shorter
+  in a short window, so nothing below it scrolls.
+- A character: the menu keeps the one chosen, says ", changed" once a
+  slider moves, and has None to put them back.
+- "Air only" is now true whatever genome a breed starts from (a Frog
+  Norn's or a MerNorn's breathed water still).
+- "one from the same breed" and "one from another breed".
+- The Pheromone Guide the Rules tab spoke of did not exist: it is now a
+  Help topic, with a link, and a test reads every rule it shows.
+- Test in Game becomes Remove from Game while a test creature is in the
+  world. One at a time.
+
+#### Breed Builder: all of its text wraps
+
+[`8c028949`](https://github.com/DotairZee/zeetures/commit/8c028949a42eb0169e8d4c76b102cc217b5aec3c)
+
+Every panel of the kit wraps its text at its own edge (BeginPanel), as do
+the Export and Checklist windows, the text painted on pictures (PaintText),
+and the long descriptions in the list of every gene, whose rows are now as
+tall as their text. The ready eggs go on to a second row instead of
+scrolling sideways, the preview's Expression menu moves below when there is
+no room beside it, and the middle column no longer clips its last picture.
+The names boxes in the settings wrap as well.
+
+#### Breed Builder: drive sliders show how far the genes go, long lines wrap, and fuller pages
+
+[`207eb4db`](https://github.com/DotairZee/zeetures/commit/207eb4db0ae6ae45652024193fd670520c98aa0e)
+
+A drive's slider stops where its genes can go no further, with the rest struck
+out, and picks the nearer step (heat, crowdedness, and air fell well short of
+a half turn).
+
+Text boxes wrap long lines: ImGuiInputTextFlags_WordWrap, added to the ImGui we
+carry (marked \[ZEETURES\]), folds rows on show only and never changes the text;
+the cursor keys, Home, End, clicks, and selection go by the rows shown.
+
+Voice has sixty words in the breed's own tongue, each to click and hear, and
+the Nature and Description pages fill the window's height. In a smaller window
+the buttons at the top are no longer cut off.
+
+#### Breed Builder: egg designs' names fit their tiles
+
+[`a6344d02`](https://github.com/DotairZee/zeetures/commit/a6344d025a8c709756ab7027ad93bbde5707e28c)
+
+#### Breed Builder: six achievements, and a test copy can have an app id of its own
+
+[`c5606f67`](https://github.com/DotairZee/zeetures/commit/c5606f67b0e23e58d4560463068bee2e9f943ebe)
+
+Test Drive, One of a Kind, A Good Egg, House Rules, Out into the World, and
+First of Their Line. ZEETURES_APP_ID lets a separate test copy show as its own
+program on the desktop.
+
+#### Breed Builder: Fertility changes a mating's chance; whole-life trials of the body sliders
+
+[`883f8f38`](https://github.com/DotairZee/zeetures/commit/883f8f3855ce652a91edda48d3b3b48ea8850a49)
+
+The slider sped up the sex hormones, which changed nothing: a mating's chance
+is her fertile and receptive receptors'. It now moves those (7, 16, and 31 in
+100 at its low end, the middle, and its high end). The trials (developer step
+"bodies") live whole lives by the body's chemistry at every risky setting: all
+die of old age, when the genome says.
+
+#### Breed Builder: genome, colour, rules, egg, voice, description, export, and checklist
+
+[`56404f7e`](https://github.com/DotairZee/zeetures/commit/56404f7edeee667e5def071e22960c5463077791)
+
+A breed made in the Builder now has a genome shaped by sliders (temperament,
+mind, drives, body) or gene by gene, gifts and flight, paint and tint (by sex),
+colour morphs, rules of its own, an egg, a voice, and a readme, and is shared
+as one zip that the Hatchery's Breeds tab imports. What is not in its pictures
+or genome is kept in a text file beside the breed (BreedTraits).
+
+#### Breed Builder: the whole creature view
+
+[`80920d6c`](https://github.com/DotairZee/zeetures/commit/80920d6cbc681290d782e74165843417535bacea)
+
+The breed walking, swimming, climbing out, and flying in the game's own
+poses, by a body that never enters the world (creatures/PoseModel.h), and
+every joint checked for gaps at each age and sex, with a button to move a
+loose one in. How the breed flies is chosen there.
+
+#### Merge creature-mind (changelog)
+
+[`1269e7ba`](https://github.com/DotairZee/zeetures/commit/1269e7ba0e0584de56e176dd84ab55c5a5977054)
+
+#### Merge the game at 0.95.0 into builders
+
+[`feb881a2`](https://github.com/DotairZee/zeetures/commit/feb881a21a590d08ecdd93aee70d514b1152cf83)
+
+The Breed Builder is first in the toolbar's Special group. Test creatures
+are kept out of what the game has gained since: the gene splicer and the
+Metamorph Device never take them in (they run empty), nor does the cryo
+cabinet; no lone eggs, export, assimilation, hive, achievements, census, or
+portraits; one raised from the dead is still a test creature and unlocks
+nothing. A save is written without any line that names one (others' bonds,
+stories, dreams, and memories of meeting them), in place of a check for
+each kind of line.
+
+#### Breed Builder: Test in Game, a temporary creature in the hand
+
+[`a4014f06`](https://github.com/DotairZee/zeetures/commit/a4014f06fff266b47926ad592d8fccb0dcde533e)
+
+The breed as it is now, with a chosen genome, sex, and age, put in the hand
+to try out in the player's own world. Test creatures are never saved and
+pass on no genes (TestCreatures.h). Test in Game and Install in Game both
+need all 14 parts drawn, each with a side view and its joints. The default
+reference breed is one with a tail. No Breeds tab (it stays in the
+Hatchery), and creatures are "they" in the Builder's text.
+
+### 24 November 2026
+
+#### Breed Builder: a head's faces, each feeling with eyes open and shut
+
+[`b7b9e7bc`](https://github.com/DotairZee/zeetures/commit/b7b9e7bcb82ecca01cb50f217576007cdcbc3ad1)
+
+The Sprites tab gains Face and Eyes rows for the head, an Every face grid,
+and expressions and blinking in the live preview. Each of the six
+feelings, eyes open and shut, may have its own drawing for every view,
+the back view included. A face not drawn shows another: eyes shut use the
+same feeling's open face (or Neutral's shut), anything else Neutral's.
+A new face's picture starts with the joints of the face it replaces.
+
+### 22 November 2026
+
+#### Breed Builder: the window, projects, and the Sprites tab
+
+[`49a40ed3`](https://github.com/DotairZee/zeetures/commit/49a40ed3a7bbb8814d960682ee1faf5a2439cbf8)
+
+A Builders group at the end of the C2 applets toolbar (Breed; Object
+greyed until it exists) opens the Breed Builder. Each breed is a project
+folder in the user data folder ("Breed Builder/&lt;name&gt;": project.txt, the
+player's pictures copied in unchanged, and the undo history, kept between
+sessions). Tabs other than Sprites say they are coming.
+
+Sprites tab: the 14 body parts, life stage and view; the player's own
+picture (PNG or BMP, any size) with its joints placed by clicking or
+dragging, a background removed on request (or at once for a picture with
+no transparency), and the joints guessed (a limb or tail along its long
+axis; a head or body from the reference breed's layout). The reference
+breed's same picture is shown beside it. Each part is made by "Rotate one
+drawing" (the side view turned about its first joint to each of the
+reference's four angles; facing left mirrored or drawn) or "Draw each
+bend" (feet by default: each angle its own drawing, never turned). Size:
+Auto matches the joint-to-joint length to the reference's, or a
+percentage. Stages not drawn are the nearest drawn one scaled by how much
+the reference's part grows between the two. Heads repeat the open-eyed
+face for eyes shut and every expression for now. A live preview stands,
+walks or turns a whole creature (the reference's parts where none are
+drawn).
+
+Install in Game writes .s16 and .att for every part, age and sex into the
+user data folder as a breed of its own (first free slot from aa on; parts
+not drawn copy the reference's) and registers it in breeds.txt; Lay a Test
+Egg lays one by the incubator. Developer aid:
+OPENC2E_TEST_BREED_BUILDER="project;part;age;view;guess,install,lay".
+
+Private work: the builders branch is never pushed until the owner says.
+
+#### Builders branch begins (private, never pushed)
+
+[`d2c8bcce`](https://github.com/DotairZee/zeetures/commit/d2c8bcce5256de480e520192242f742a83b9c152)
+
 ## Version 0.96.0
 
 Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a whole breed, passed on to their young like flight (off until ticked in Preferences > World). A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs Preferences > World allows. The game opens on the monitor it was closed on. All four were requested by Bunni. "Special Delivery" can now be earned.
@@ -519,17 +722,6 @@ A hopper keeps to the floor as a walker does and is drawn lifted off it,
 so slopes, lifts, doors, walls, and ledges work as for walking. A hop is
 fitted to the room ahead, the ceiling, the creature's age, and how tired
 they are. Three achievements, a Help topic, and a tip.
-
-#### Breed import: breeds made in Zeetures, picked together, come in one at a time
-
-[`8595ffc9`](https://github.com/DotairZee/zeetures/commit/8595ffc95614ff11ffb1f7765051e5689e39e6f8)
-
-Two of their zips picked at once were one import: both ask for slot aa, so
-their files were mixed up, and only the first one's name, rules, egg, and
-voice were kept. Each now has a review of its own, one after another, and
-the second is asked about its slot. Packs that are not made in Zeetures
-still go in together, as a breed may come in several. A single zip holding
-several of our breeds is refused, with the reason.
 
 #### Species can interbreed
 
@@ -579,27 +771,6 @@ remembered, and one that is gone.
 
 Requested by Bunni (Tabaneske).
 
-#### Breed Builder: step by step, mixing the game's breeds, a drawing sheet, and a true walk
-
-[`e83306a9`](https://github.com/DotairZee/zeetures/commit/e83306a9e88fee2609108fcda805f4fa50a348c2)
-
-The Breed Builder opens on the player's breeds and a wizard of seven steps
-(Start, Look, Colour, Nature, Abilities, Egg and voice, Finish), with a live
-preview and Surprise Me. The tabs are now Advanced, for the same breeds.
-
-Any part can be taken from one of the game's own breeds. An exported breed
-holds only those choices, never the game's pictures: the importing player's
-own copy of the game supplies them.
-
-The drawing sheet is one picture with a place for each of the 14 parts. The
-Builder cuts it up again and knows the joints from its dots.
-
-The previews walk by the breed's own gait genes, with the lower foot planted
-and the ground moving under it, as the game does; before, they went through
-stand-in poses.
-
-Three achievements, a help topic, and tests.
-
 ## Version 0.95.4
 
 Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call button's lift had been removed, creatures swimming above the painted water line in the pools by the incubator, and jaguar prints and lightning marks that belonged to another creature until theirs first got wet.
@@ -613,27 +784,6 @@ Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash wh
 Where a sample falls on the very line between two pixels, either is right,
 and which it is hangs on the last digit of a sine: the test asked for one of
 them, and failed on GitHub's Linux by a single pixel. The game is unchanged.
-
-#### Breed Builder: Remove from Game, Air only, a Pheromone Guide, and layout fixes
-
-[`d0327310`](https://github.com/DotairZee/zeetures/commit/d0327310adc3a4b0468f4d4ba1360db94acfa676)
-
-From the owner's first session with it:
-- A body's six joint buttons go on to a second row, so the reference stays
-  beside the drawing. Joints' names keep inside the box, off each other,
-  and readable over any drawing.
-- Every face in turn: the Expression menu names the face shown, instead of
-  a word squeezed in beside the tick box. The preview is a little shorter
-  in a short window, so nothing below it scrolls.
-- A character: the menu keeps the one chosen, says ", changed" once a
-  slider moves, and has None to put them back.
-- "Air only" is now true whatever genome a breed starts from (a Frog
-  Norn's or a MerNorn's breathed water still).
-- "one from the same breed" and "one from another breed".
-- The Pheromone Guide the Rules tab spoke of did not exist: it is now a
-  Help topic, with a link, and a test reads every rule it shows.
-- Test in Game becomes Remove from Game while a test creature is in the
-  world. One at a time.
 
 #### Version 0.95.4
 
@@ -703,18 +853,6 @@ the tint, ripples, and splashes start at it, and a mouth above it breathes.
 Climbing out onto the ledges works as before. The other seven waters were
 measured as well and are painted within 5 pixels of their rooms' tops, so
 they stay as they are.
-
-#### Breed Builder: all of its text wraps
-
-[`8c028949`](https://github.com/DotairZee/zeetures/commit/8c028949a42eb0169e8d4c76b102cc217b5aec3c)
-
-Every panel of the kit wraps its text at its own edge (BeginPanel), as do
-the Export and Checklist windows, the text painted on pictures (PaintText),
-and the long descriptions in the list of every gene, whose rows are now as
-tall as their text. The ready eggs go on to a second row instead of
-scrolling sideways, the preview's Expression menu moves below when there is
-no room beside it, and the middle column no longer clips its last picture.
-The names boxes in the settings wrap as well.
 
 #### Version 0.95.3
 
@@ -855,57 +993,9 @@ A mutation that made a brain lobe larger than 1024 cells no longer makes it
 65536: it keeps the size its gene says. The Hive-Mind Ettins' concept lobe,
 of 990, is a small step from that.
 
-#### Breed Builder: drive sliders show how far the genes go, long lines wrap, and fuller pages
-
-[`207eb4db`](https://github.com/DotairZee/zeetures/commit/207eb4db0ae6ae45652024193fd670520c98aa0e)
-
-A drive's slider stops where its genes can go no further, with the rest struck
-out, and picks the nearer step (heat, crowdedness, and air fell well short of
-a half turn).
-
-Text boxes wrap long lines: ImGuiInputTextFlags_WordWrap, added to the ImGui we
-carry (marked \[ZEETURES\]), folds rows on show only and never changes the text;
-the cursor keys, Home, End, clicks, and selection go by the rows shown.
-
-Voice has sixty words in the breed's own tongue, each to click and hear, and
-the Nature and Description pages fill the window's height. In a smaller window
-the buttons at the top are no longer cut off.
-
-#### Breed Builder: egg designs' names fit their tiles
-
-[`a6344d02`](https://github.com/DotairZee/zeetures/commit/a6344d025a8c709756ab7027ad93bbde5707e28c)
-
-#### Breed Builder: six achievements, and a test copy can have an app id of its own
-
-[`c5606f67`](https://github.com/DotairZee/zeetures/commit/c5606f67b0e23e58d4560463068bee2e9f943ebe)
-
-Test Drive, One of a Kind, A Good Egg, House Rules, Out into the World, and
-First of Their Line. ZEETURES_APP_ID lets a separate test copy show as its own
-program on the desktop.
-
 #### Version 0.95.1
 
 [`72393dcf`](https://github.com/DotairZee/zeetures/commit/72393dcf1f5082b40a0dd79442ac4311e427c952)
-
-#### Breed Builder: Fertility changes a mating's chance; whole-life trials of the body sliders
-
-[`883f8f38`](https://github.com/DotairZee/zeetures/commit/883f8f3855ce652a91edda48d3b3b48ea8850a49)
-
-The slider sped up the sex hormones, which changed nothing: a mating's chance
-is her fertile and receptive receptors'. It now moves those (7, 16, and 31 in
-100 at its low end, the middle, and its high end). The trials (developer step
-"bodies") live whole lives by the body's chemistry at every risky setting: all
-die of old age, when the genome says.
-
-#### Breed Builder: genome, colour, rules, egg, voice, description, export, and checklist
-
-[`56404f7e`](https://github.com/DotairZee/zeetures/commit/56404f7edeee667e5def071e22960c5463077791)
-
-A breed made in the Builder now has a genome shaped by sliders (temperament,
-mind, drives, body) or gene by gene, gifts and flight, paint and tint (by sex),
-colour morphs, rules of its own, an egg, a voice, and a readme, and is shared
-as one zip that the Hatchery's Breeds tab imports. What is not in its pictures
-or genome is kept in a text file beside the breed (BreedTraits).
 
 ## Version 0.95.1
 
@@ -931,15 +1021,6 @@ Picked, a lemon now comes forward, behind creatures and Creatures 1's
 foreground scenery as other food is. Those already lying about in a saved
 world do so soon after it loads; those on the tree stay as they were.
 
-#### Breed Builder: the whole creature view
-
-[`80920d6c`](https://github.com/DotairZee/zeetures/commit/80920d6cbc681290d782e74165843417535bacea)
-
-The breed walking, swimming, climbing out, and flying in the game's own
-poses, by a body that never enters the world (creatures/PoseModel.h), and
-every joint checked for gaps at each age and sex, with a button to move a
-loose one in. How the breed flies is chosen there.
-
 #### Tints turn the way the genes say
 
 [`081f7d89`](https://github.com/DotairZee/zeetures/commit/081f7d89e9af04863011083e51d682ea569a4841)
@@ -964,23 +1045,6 @@ Worker's own head and joints, as the breed's notes say they should, with
 forest green eyes in place of red. The eyes go on after the tint their genes
 give, so they stay green, and Creature's View and the Breeds page show them.
 Every other joint was the Workers' already.
-
-#### Merge creature-mind (changelog)
-
-[`1269e7ba`](https://github.com/DotairZee/zeetures/commit/1269e7ba0e0584de56e176dd84ab55c5a5977054)
-
-#### Merge the game at 0.95.0 into builders
-
-[`feb881a2`](https://github.com/DotairZee/zeetures/commit/feb881a21a590d08ecdd93aee70d514b1152cf83)
-
-The Breed Builder is first in the toolbar's Special group. Test creatures
-are kept out of what the game has gained since: the gene splicer and the
-Metamorph Device never take them in (they run empty), nor does the cryo
-cabinet; no lone eggs, export, assimilation, hive, achievements, census, or
-portraits; one raised from the dead is still a test creature and unlocks
-nothing. A save is written without any line that names one (others' bonds,
-stories, dreams, and memories of meeting them), in place of a check for
-each kind of line.
 
 #### Version 0.95.0
 
@@ -1047,17 +1111,6 @@ once at start. Installing 8.3 takes the old version's slot, and in each world,
 as it is opened, the living Borgs of the earlier version are drawn with the new
 pictures; those whose old genes lacked the collective's are given them. Nobody
 is lost or renamed.
-
-#### Breed Builder: Test in Game, a temporary creature in the hand
-
-[`a4014f06`](https://github.com/DotairZee/zeetures/commit/a4014f06fff266b47926ad592d8fccb0dcde533e)
-
-The breed as it is now, with a chosen genome, sex, and age, put in the hand
-to try out in the player's own world. Test creatures are never saved and
-pass on no genes (TestCreatures.h). Test in Game and Install in Game both
-need all 14 parts drawn, each with a side view and its joints. The default
-reference breed is one with a tail. No Breeds tab (it stays in the
-Hatchery), and creatures are "they" in the Builder's text.
 
 ### 23 December 2026
 
@@ -3710,26 +3763,6 @@ as before), and the owner's marks on a sheet by 15 degrees (2026-12-15:
 Every other cell is as it was: the sheet by 15 degrees, before and after,
 differs in those ten only, on a norn and a grendel, facing either way.
 
-## Version 0.81.1
-
-Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line went into a new bubble); creatures can press the memorial stone again, for its comfort and its tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands.
-
-### 15 December 2026
-
-#### Typing bubble no longer vanishes mid-word
-
-[`154b9686`](https://github.com/DotairZee/zeetures/commit/154b96866fbc34574a5b41dfa0261a4c750d1fe9)
-
-A tester's report: the hand's typing bubble sometimes went away part-way
-through a word, the rest of the line going into a new bubble, at least
-once every session. The Bubble's timeout was never set for the typing
-bubble (only speech bubbles were given one), so it started with whatever
-the memory held and Bubble::tick killed it when that count ran out. In a
-copy of Home, 30 of 60 typing bubbles began with a leftover count (6 at 4
-ticks, one at 49, others in the hundreds or billions); with the timeout
-(and leftside) set in the constructor, all 60 begin at 0 and a typing
-bubble lasts until Return, Backspace to empty, or lost focus.
-
 #### C2: swim feet turned as the owner marked them, frame by frame and by pitch
 
 [`2fed4fb1`](https://github.com/DotairZee/zeetures/commit/2fed4fb13e9e35762d81bee2b85438150f9d0410)
@@ -3774,25 +3807,6 @@ Developer aids:
   each frame of the under-water stroke, facing east and west, pitched
   -90 to 90 by 30, with a picture of the window at each.
 - OPENC2E_WATCH_SWIM lines say where a crossing is headed.
-
-#### Cryolab's view follows its cabinet; creatures can press the memorial stone
-
-[`1e90fe69`](https://github.com/DotairZee/zeetures/commit/1e90fe69a4954350c9c9e876c86c31e54ed67db6)
-
-The Cryolab's unlock swung the view to the cryo cabinet's usual place
-(4395, 1500), and its notice kept that place; both now go to the
-cabinet's middle wherever it stands (Experiments::cabinetMiddle), its
-usual place only if it is missing. The memorial stone's "Together" notice
-and its tablet already went by the stone itself, wherever it was moved.
-
-The memorial stone (2 3 254) is made to be pressed only by creatures,
-never the hand (owner, 2026-11-15), so it is not activateable; the rule
-that refuses a creature's activation of an object that is not
-(2026-11-21, for the submarine) refused every creature's press of it, so
-its comfort and its tablet never came. It is excepted. Tested on ZH-FAM:
-a creature pressing the stone moved to the forest floor had Loneliness
-Decrease 41 and the tablet opened above the stone there; the cabinet
-moved to 2400,1200 and the unlock swung the view to its middle.
 
 #### C2: swim poses fixed, carrying while swimming, and learned ways across water
 
@@ -3949,6 +3963,161 @@ The Mind Kit's Genes tab shows a Diving bar. Developer aid:
 OPENC2E_SWIM_GO_FOR="family genus species" sends every swimmer after the
 nearest object of that kind. Tests: SwimDive (5).
 
+### 14 December 2026
+
+#### C2: creatures learn to swim by experience, watching, genes and age
+
+[`1b136c4b`](https://github.com/DotairZee/zeetures/commit/1b136c4bb48ca6b9a68393424e81f6f4371458db)
+
+Swimming is no longer full skill at once (owner, 2026-12-14: progressive
+stages over experience; model 3 with genetic aptitude, learning by
+watching, and age). Three skills, each from 0, learned from its own
+practice (SwimPhysics.h):
+- staying up, from time in deep water: a novice floats low, its mouth at
+  the water, bobbing, and tires after about a minute (then rides lower
+  and goes under); a strong swimmer floats high for ten minutes and more;
+- stroke, from paddling (against a wall too): speed (a third of a strong
+  swimmer's at first), the push up from deep water, and how high a
+  ledge it can climb out onto (45 px at first, up to 95);
+- finding the way out, from climbing or wading out: how far along the
+  water it notices a way out (120 px at first, up to 600), and up to 8
+  ways out remembered, headed for from anywhere in range.
+Pace: a new mind gene, Swimming (a readiness, beside Under water),
+doubles or halves it at the extremes and sets the ceiling (50% to 100%);
+babies learn 1.6 times as fast as adults, the old about half as fast.
+Watching a better swimmer within 400 px teaches a little of its staying
+up and stroke; watching one climb out teaches that way out. An average
+adult paddles competently after about five half-minute dunks.
+
+Genes files and saves with eight mind genes still load: the Swimming gene
+is drawn at random, the same each load (seeded by the line), until saved.
+Skills and ways out are saved with each creature (swim-skill, swim-exit).
+The Mind Kit's Genes tab shows the three skills, the most the creature
+can reach, and its stage ("In deep water they paddle.").
+
+Also: a dry room beside the water whose floor is more than wading depth
+below the surface is a wall to a swimmer, not a way out (Home's west sea,
+rooms 125 and 200: swimmers drifted into them, fell back in, and did so
+again and again).
+
+Developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's skills to s as it
+goes in.
+
+#### C2: creatures float, paddle and climb out of deep water (swimming, phase 1)
+
+[`7da8caf9`](https://github.com/DotairZee/zeetures/commit/7da8caf95cf5a79607191df3f5a47685e20e4f94)
+
+A creature in deep water (over 55 px) with open air above it now swims
+instead of sinking to the bed. It is moved by the middle of its body, not
+its feet (swimTick, from physicsTick; foot snapping, steps and looking at
+the hand are off meanwhile):
+- buoyancy pulls the body's middle to the surface, where its head and
+  shoulders are above the water, at most 0.5 px/tick^2, with water drag;
+  from deep it also swims up (the underwater stroke, pitched up), so it
+  surfaces from 200 px down in about 6 seconds without leaping out;
+  asleep or unconscious it floats without strokes;
+- at the surface it dog-paddles at 14 px a second (an adult; the young at
+  their life stage's pace) toward the nearest way out along the surface,
+  unless its mind has it going for something; else the way its mind walks;
+- at a wall with a floor from level with the water to 95 px above it
+  within reach (a dock, a shore, rocks), it climbs out in a second and
+  stands on that floor; where the water is 55 px deep or less it stands
+  and wades, as before.
+Water under a ceiling (the seabed below the submarine, sealed pockets) is
+walked as before, as are frog norns' waters; the dead sink; the carried,
+held and those in vehicles do not swim. A dry strip under 45 px thick on
+the water counts as water (Home's west sea draws its waves on one).
+
+The sums are in SwimPhysics.h, with tests (SwimPhysicsTest). Developer
+aids: OPENC2E_WATCH_SWIM prints each swimmer's way in, progress and way
+out; OPENC2E_NO_SWIM turns swimming off, to compare.
+
+#### C2: swimmers drawn in the game's own order, the near arm over the head
+
+[`94df4877`](https://github.com/DotairZee/zeetures/commit/94df4877e0ba9b20b4e43293ede2c6aa32f88ae6)
+
+The swim poses drew the head last, so the near arm passed behind it. The
+owner chose the game's own order instead ("Arm over the head", after a
+comparison of every swim frame both ways): it differs only on a climb's
+reach and kick, where the arm now crosses the face, and a little on a
+dive's reach.
+
+The swim demo (OPENC2E_SWIM_DEMO) keeps the view centred on its swimmer
+each tick, and stops the view following anything else: following a
+creature let it swim out of view, and a grendel's dive west left the
+view behind.
+
+#### C2: swim poses in the engine (not yet used in play)
+
+[`f5a0cdb4`](https://github.com/DotairZee/zeetures/commit/f5a0cdb4847f943eaea5ff44eaac15402119bfbf)
+
+The swim poses approved on still pictures (previews/swim-poses) are now
+built in the engine (Swimming.cpp). The first time a creature swims,
+each part's pictures 0-7 (all but the head) are also turned a quarter
+clockwise, a half, and a quarter anticlockwise, whole pixels only
+(ImageUtils::QuarterTurn), with their joint rows turned alike (attFile
+has room for 40 rows; a file's own are at most 16). A part's pose
+16 + 8 \* turn + picture names a turned picture; pictureFrame() finds the
+frame drawn (the body's after each pregnancy's set) for drawing, layout
+and hit tests. They are made again whenever skeletonInit makes the
+pictures again.
+
+setSwimPose(surface, frame, pitch, east) poses a creature in the surface
+dog paddle (4 steps) or the underwater breaststroke (5 steps), turned to
+the pitch: for each part, the picture whose joint line points closest to
+the pose's direction, a picture as drawn winning within 25 degrees. The
+feet are always foot picture 0, turned whichever quarter points closest,
+a quarter further anticlockwise in the stroke's reach. The head is never
+turned (looking ahead under water, up at the surface, down or up by the
+pitch) and is drawn last, over the near arm. Facing west mirrors the
+pose (the left limbs are the near ones). The middle of the body stays
+put as the pose changes (not a foot); smooth movement does not glide
+into, out of or between swim poses.
+
+Nothing in play swims yet: that waits for water physics. Developer aid
+OPENC2E_SWIM_DEMO="x,y\[,genus\]" swims one creature on the route of the
+previews (paddle, dive, level, climb, surface; east then west), nothing
+else moving it, the camera on it.
+
+## Version 0.81.1
+
+Fixes: the bubble the hand types in no longer vanishes part-way through a word (the rest of the line went into a new bubble); creatures can press the memorial stone again, for its comfort and its tablet; and when the Cryolab opens, the view goes to the cryo cabinet wherever it stands.
+
+### 15 December 2026
+
+#### Typing bubble no longer vanishes mid-word
+
+[`154b9686`](https://github.com/DotairZee/zeetures/commit/154b96866fbc34574a5b41dfa0261a4c750d1fe9)
+
+A tester's report: the hand's typing bubble sometimes went away part-way
+through a word, the rest of the line going into a new bubble, at least
+once every session. The Bubble's timeout was never set for the typing
+bubble (only speech bubbles were given one), so it started with whatever
+the memory held and Bubble::tick killed it when that count ran out. In a
+copy of Home, 30 of 60 typing bubbles began with a leftover count (6 at 4
+ticks, one at 49, others in the hundreds or billions); with the timeout
+(and leftside) set in the constructor, all 60 begin at 0 and a typing
+bubble lasts until Return, Backspace to empty, or lost focus.
+
+#### Cryolab's view follows its cabinet; creatures can press the memorial stone
+
+[`1e90fe69`](https://github.com/DotairZee/zeetures/commit/1e90fe69a4954350c9c9e876c86c31e54ed67db6)
+
+The Cryolab's unlock swung the view to the cryo cabinet's usual place
+(4395, 1500), and its notice kept that place; both now go to the
+cabinet's middle wherever it stands (Experiments::cabinetMiddle), its
+usual place only if it is missing. The memorial stone's "Together" notice
+and its tablet already went by the stone itself, wherever it was moved.
+
+The memorial stone (2 3 254) is made to be pressed only by creatures,
+never the hand (owner, 2026-11-15), so it is not activateable; the rule
+that refuses a creature's activation of an object that is not
+(2026-11-21, for the submarine) refused every creature's press of it, so
+its comfort and its tablet never came. It is excepted. Tested on ZH-FAM:
+a creature pressing the stone moved to the forest floor had Loneliness
+Decrease 41 and the tablet opened above the stone there; the cabinet
+moved to 2400,1200 and the unlock swung the view to its middle.
+
 #### 0.81.0 takes in the last commits; README hours
 
 [`b95d7d60`](https://github.com/DotairZee/zeetures/commit/b95d7d60c516a3af2573a8be1ed52416144ded36)
@@ -4088,44 +4257,6 @@ every age: the same colours as before 6c4c53eb, 142,132,255 newborn to
 
 ### 14 December 2026
 
-#### C2: creatures learn to swim by experience, watching, genes and age
-
-[`1b136c4b`](https://github.com/DotairZee/zeetures/commit/1b136c4bb48ca6b9a68393424e81f6f4371458db)
-
-Swimming is no longer full skill at once (owner, 2026-12-14: progressive
-stages over experience; model 3 with genetic aptitude, learning by
-watching, and age). Three skills, each from 0, learned from its own
-practice (SwimPhysics.h):
-- staying up, from time in deep water: a novice floats low, its mouth at
-  the water, bobbing, and tires after about a minute (then rides lower
-  and goes under); a strong swimmer floats high for ten minutes and more;
-- stroke, from paddling (against a wall too): speed (a third of a strong
-  swimmer's at first), the push up from deep water, and how high a
-  ledge it can climb out onto (45 px at first, up to 95);
-- finding the way out, from climbing or wading out: how far along the
-  water it notices a way out (120 px at first, up to 600), and up to 8
-  ways out remembered, headed for from anywhere in range.
-Pace: a new mind gene, Swimming (a readiness, beside Under water),
-doubles or halves it at the extremes and sets the ceiling (50% to 100%);
-babies learn 1.6 times as fast as adults, the old about half as fast.
-Watching a better swimmer within 400 px teaches a little of its staying
-up and stroke; watching one climb out teaches that way out. An average
-adult paddles competently after about five half-minute dunks.
-
-Genes files and saves with eight mind genes still load: the Swimming gene
-is drawn at random, the same each load (seeded by the line), until saved.
-Skills and ways out are saved with each creature (swim-skill, swim-exit).
-The Mind Kit's Genes tab shows the three skills, the most the creature
-can reach, and its stage ("In deep water they paddle.").
-
-Also: a dry room beside the water whose floor is more than wading depth
-below the surface is a wall to a swimmer, not a way out (Home's west sea,
-rooms 125 and 200: swimmers drifted into them, fell back in, and did so
-again and again).
-
-Developer aid: OPENC2E_SWIM_SKILL=s sets every swimmer's skills to s as it
-goes in.
-
 #### Creature's View: eyes read with the shut picture laid over the open one
 
 [`6c4c53eb`](https://github.com/DotairZee/zeetures/commit/6c4c53eb09fe4b4111e46258470c34fc7ed56a42)
@@ -4178,35 +4309,6 @@ Horse male, Brown Mouse female and Golden Desert female read), and the
 Emerald male's green a shade deeper. The Home world's creatures, in all
 40 runs: none changed but that Emerald's shade. (Santa has no head
 pictures in the game's data: no lineup.)
-
-#### C2: creatures float, paddle and climb out of deep water (swimming, phase 1)
-
-[`7da8caf9`](https://github.com/DotairZee/zeetures/commit/7da8caf95cf5a79607191df3f5a47685e20e4f94)
-
-A creature in deep water (over 55 px) with open air above it now swims
-instead of sinking to the bed. It is moved by the middle of its body, not
-its feet (swimTick, from physicsTick; foot snapping, steps and looking at
-the hand are off meanwhile):
-- buoyancy pulls the body's middle to the surface, where its head and
-  shoulders are above the water, at most 0.5 px/tick^2, with water drag;
-  from deep it also swims up (the underwater stroke, pitched up), so it
-  surfaces from 200 px down in about 6 seconds without leaping out;
-  asleep or unconscious it floats without strokes;
-- at the surface it dog-paddles at 14 px a second (an adult; the young at
-  their life stage's pace) toward the nearest way out along the surface,
-  unless its mind has it going for something; else the way its mind walks;
-- at a wall with a floor from level with the water to 95 px above it
-  within reach (a dock, a shore, rocks), it climbs out in a second and
-  stands on that floor; where the water is 55 px deep or less it stands
-  and wades, as before.
-Water under a ceiling (the seabed below the submarine, sealed pockets) is
-walked as before, as are frog norns' waters; the dead sink; the carried,
-held and those in vehicles do not swim. A dry strip under 45 px thick on
-the water counts as water (Home's west sea draws its waves on one).
-
-The sums are in SwimPhysics.h, with tests (SwimPhysicsTest). Developer
-aids: OPENC2E_WATCH_SWIM prints each swimmer's way in, progress and way
-out; OPENC2E_NO_SWIM turns swimming off, to compare.
 
 #### Eggs that are hatching count against the population limit
 
@@ -4279,21 +4381,6 @@ Developer aid: OPENC2E_EYE_AUDIT=folder (OPENC2E_EYE_AUDIT_TICK, 40)
 writes every creature's head as found and as drawn and the iris read the
 old way and the new.
 
-#### C2: swimmers drawn in the game's own order, the near arm over the head
-
-[`94df4877`](https://github.com/DotairZee/zeetures/commit/94df4877e0ba9b20b4e43293ede2c6aa32f88ae6)
-
-The swim poses drew the head last, so the near arm passed behind it. The
-owner chose the game's own order instead ("Arm over the head", after a
-comparison of every swim frame both ways): it differs only on a climb's
-reach and kick, where the arm now crosses the face, and a little on a
-dive's reach.
-
-The swim demo (OPENC2E_SWIM_DEMO) keeps the view centred on its swimmer
-each tick, and stops the view following anything else: following a
-creature let it swim out of view, and a grendel's dive west left the
-view behind.
-
 #### Cacti: juicy seeds, Spikeocausius in the desert, its launcher on the tree deck
 
 [`18386b76`](https://github.com/DotairZee/zeetures/commit/18386b76e8033e507b20ad7adbf208a9de2e2acd)
@@ -4304,38 +4391,6 @@ grown and kept; the Spinnomosa and loose cactus seeds go. The
 Spikeocausius launcher starts on the dead tree's deck at the desert's east
 end; the Spinnomosa launcher stays in the glass tube. Cacti are no longer
 cleared at every load, so ones grown in play survive.
-
-#### C2: swim poses in the engine (not yet used in play)
-
-[`f5a0cdb4`](https://github.com/DotairZee/zeetures/commit/f5a0cdb4847f943eaea5ff44eaac15402119bfbf)
-
-The swim poses approved on still pictures (previews/swim-poses) are now
-built in the engine (Swimming.cpp). The first time a creature swims,
-each part's pictures 0-7 (all but the head) are also turned a quarter
-clockwise, a half, and a quarter anticlockwise, whole pixels only
-(ImageUtils::QuarterTurn), with their joint rows turned alike (attFile
-has room for 40 rows; a file's own are at most 16). A part's pose
-16 + 8 \* turn + picture names a turned picture; pictureFrame() finds the
-frame drawn (the body's after each pregnancy's set) for drawing, layout
-and hit tests. They are made again whenever skeletonInit makes the
-pictures again.
-
-setSwimPose(surface, frame, pitch, east) poses a creature in the surface
-dog paddle (4 steps) or the underwater breaststroke (5 steps), turned to
-the pitch: for each part, the picture whose joint line points closest to
-the pose's direction, a picture as drawn winning within 25 degrees. The
-feet are always foot picture 0, turned whichever quarter points closest,
-a quarter further anticlockwise in the stroke's reach. The head is never
-turned (looking ahead under water, up at the surface, down or up by the
-pitch) and is drawn last, over the near arm. Facing west mirrors the
-pose (the left limbs are the near ones). The middle of the body stays
-put as the pose changes (not a foot); smooth movement does not glide
-into, out of or between swim poses.
-
-Nothing in play swims yet: that waits for water physics. Developer aid
-OPENC2E_SWIM_DEMO="x,y\[,genus\]" swims one creature on the route of the
-previews (paddle, dive, level, climb, surface; east then west), nothing
-else moving it, the camera on it.
 
 #### The Shee statue is a thing creatures see and call "Shee"
 
@@ -5333,6 +5388,10 @@ Checked on ZH-FAM: builds, test_openc2e 110 passed; a baby (7OWH) shot
 0.1 s apart before and after unticking it changes from vivid to its
 breed's own colours.
 
+#### Developer aid: OPENC2E_CENSUS lists the most numerous kinds of object with OPENC2E_TICKRATE
+
+[`381447cb`](https://github.com/DotairZee/zeetures/commit/381447cb42c0a132f9b18a6ada892789aa3c7c7c)
+
 ## Version 0.76.0
 
 Creatures always learn to talk as children do: what was first an experimental choice is now the only way, and the old way of learning words is gone. Words mean what was in view when they were heard, talk grows with the words known, and a colony settles on its own words. "Words can be forgotten," "Babies say their first words," and "Words come out a little wrong while being learned" stay in Preferences. Creatures keep every word they already know.
@@ -5366,10 +5425,6 @@ page and tip t38 no longer say experimental.
 Checked on ZH-FAM: test_openc2e 110 passed, 1 skipped; a headless Home
 run with OPENC2E_TEST_LEARN (food, mama, look, push) learned words with
 their meanings ("taken for kind 1, sure 255").
-
-#### Developer aid: OPENC2E_CENSUS lists the most numerous kinds of object with OPENC2E_TICKRATE
-
-[`381447cb`](https://github.com/DotairZee/zeetures/commit/381447cb42c0a132f9b18a6ada892789aa3c7c7c)
 
 ## Version 0.75.0
 
@@ -14152,17 +14207,6 @@ the room at the middle of the view with a fixed mood and threat.
   faded, rather than fading back in.
 - OPENC2E_DEBUG_MUSIC=1 prints the choices (developer aid).
 
-#### Breed Builder: a head's faces, each feeling with eyes open and shut
-
-[`b7b9e7bc`](https://github.com/DotairZee/zeetures/commit/b7b9e7bcb82ecca01cb50f217576007cdcbc3ad1)
-
-The Sprites tab gains Face and Eyes rows for the head, an Every face grid,
-and expressions and blinking in the live preview. Each of the six
-feelings, eyes open and shut, may have its own drawing for every view,
-the back view included. A face not drawn shows another: eyes shut use the
-same feeling's open face (or Neutral's shut), anything else Neutral's.
-A new face's picture starts with the joints of the face it replaces.
-
 ## Version 0.35.0
 
 Preferences gathers every setting in one window; the words creatures learn can be changed per world or for all, with the game's six languages, Nornish and 19 draft translations; speech bubbles and the computers use Fusion Pixel, with Greek, Cyrillic, Japanese, Chinese, Korean, Hebrew, Arabic and Thai; the Creature's View can be resized and its blinking turned off; the status bar's parts can each be hidden; a landing in the lab lift's shaft.
@@ -14373,42 +14417,6 @@ while talking (stays open), dropped, shut, reopened, shut mid-talk,
 picked up and dropped shut; the whole box answers clicks and pickups
 while open. 195 tests in both builds, ASan clean, check_saves OK.
 
-### 22 November 2026
-
-#### Breed Builder: the window, projects, and the Sprites tab
-
-[`49a40ed3`](https://github.com/DotairZee/zeetures/commit/49a40ed3a7bbb8814d960682ee1faf5a2439cbf8)
-
-A Builders group at the end of the C2 applets toolbar (Breed; Object
-greyed until it exists) opens the Breed Builder. Each breed is a project
-folder in the user data folder ("Breed Builder/&lt;name&gt;": project.txt, the
-player's pictures copied in unchanged, and the undo history, kept between
-sessions). Tabs other than Sprites say they are coming.
-
-Sprites tab: the 14 body parts, life stage and view; the player's own
-picture (PNG or BMP, any size) with its joints placed by clicking or
-dragging, a background removed on request (or at once for a picture with
-no transparency), and the joints guessed (a limb or tail along its long
-axis; a head or body from the reference breed's layout). The reference
-breed's same picture is shown beside it. Each part is made by "Rotate one
-drawing" (the side view turned about its first joint to each of the
-reference's four angles; facing left mirrored or drawn) or "Draw each
-bend" (feet by default: each angle its own drawing, never turned). Size:
-Auto matches the joint-to-joint length to the reference's, or a
-percentage. Stages not drawn are the nearest drawn one scaled by how much
-the reference's part grows between the two. Heads repeat the open-eyed
-face for eyes shut and every expression for now. A live preview stands,
-walks or turns a whole creature (the reference's parts where none are
-drawn).
-
-Install in Game writes .s16 and .att for every part, age and sex into the
-user data folder as a breed of its own (first free slot from aa on; parts
-not drawn copy the reference's) and registers it in breeds.txt; Lay a Test
-Egg lays one by the incubator. Developer aid:
-OPENC2E_TEST_BREED_BUILDER="project;part;age;view;guess,install,lay".
-
-Private work: the builders branch is never pushed until the owner says.
-
 ## Version 0.33.4
 
 Raindrops stuck against rocks are cleared away.
@@ -14551,10 +14559,6 @@ creatures sleeping: 894 sleeps, 674 of them ended at the 40 s mark and 737
 still very sleepy, became 357, none and 24; time asleep 51% to 28%;
 dropping off while starving 93 to 22; no deaths either way. Existing
 worlds get it at their next load.
-
-#### Builders branch begins (private, never pushed)
-
-[`d2c8bcce`](https://github.com/DotairZee/zeetures/commit/d2c8bcce5256de480e520192242f742a83b9c152)
 
 #### AddressSanitizer off unless asked for (OPENC2E_ASAN=ON)
 
