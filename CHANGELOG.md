@@ -1,18 +1,19 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1448 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1487 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [Unreleased](#unreleased): 1 commits, 24 December 2026
-- [0.96.0](#version-0960): 5 commits, 24 December 2026
-- [0.95.4](#version-0954): 9 commits, 24 December 2026
+- [Unreleased](#unreleased): 1 commits, 25 December 2026
+- [0.97.0](#version-0970): 23 commits, 24 December 2026 to 25 December 2026
+- [0.96.0](#version-0960): 7 commits, 24 December 2026
+- [0.95.4](#version-0954): 11 commits, 24 December 2026
 - [0.95.3](#version-0953): 5 commits, 24 December 2026
-- [0.95.2](#version-0952): 3 commits, 24 December 2026
-- [0.95.1](#version-0951): 4 commits, 24 December 2026
-- [0.95.0](#version-0950): 9 commits, 23 December 2026 to 24 December 2026
+- [0.95.2](#version-0952): 8 commits, 24 December 2026
+- [0.95.1](#version-0951): 7 commits, 24 December 2026
+- [0.95.0](#version-0950): 10 commits, 23 December 2026 to 24 December 2026
 - [0.94.0](#version-0940): 7 commits, 23 December 2026
 - [0.93.1](#version-0931): 1 commits, 23 December 2026
 - [0.93.0](#version-0930): 11 commits, 22 December 2026 to 23 December 2026
@@ -135,15 +136,15 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.36.3](#version-0363): 2 commits, 24 November 2026
 - [0.36.2](#version-0362): 2 commits, 24 November 2026
 - [0.36.1](#version-0361): 2 commits, 24 November 2026
-- [0.36.0](#version-0360): 2 commits, 24 November 2026
+- [0.36.0](#version-0360): 3 commits, 24 November 2026
 - [0.35.0](#version-0350): 7 commits, 23 November 2026
 - [0.34.1](#version-0341): 1 commits, 23 November 2026
 - [0.34.0](#version-0340): 1 commits, 23 November 2026
-- [0.33.5](#version-0335): 1 commits, 23 November 2026
+- [0.33.5](#version-0335): 2 commits, 22 November 2026 to 23 November 2026
 - [0.33.4](#version-0334): 1 commits, 22 November 2026
 - [0.33.3](#version-0333): 3 commits, 22 November 2026
 - [0.33.2](#version-0332): 2 commits, 22 November 2026
-- [0.33.1](#version-0331): 2 commits, 22 November 2026
+- [0.33.1](#version-0331): 3 commits, 22 November 2026
 - [0.33.0](#version-0330): 3 commits, 22 November 2026
 - [0.32.1](#version-0321): 1 commits, 22 November 2026
 - [0.32.0](#version-0320): 1 commits, 22 November 2026
@@ -225,7 +226,258 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 
 Changes since the last version.
 
+### 25 December 2026
+
+#### Version 0.97.0
+
+[`103971ba`](https://github.com/DotairZee/zeetures/commit/103971ba8e8c2afbd81e2a51d3c566f6d9536e7f)
+
+The Breed Builder. The README lists it under what works, and its toolbar
+button stands alone until there is another builder.
+
+## Version 0.97.0
+
+The Breed Builder: a breed of your own, made inside the game. Step by step mixes the game's own breeds or takes a drawing of each part, then colours, temperament, size, life span, abilities, egg, and voice; Advanced opens every picture, joint, gene, and scent rule. Breeds can be tried in the world, installed, and exported as one zip. An example comes with it, the Emerald Test Norns, made from the player's own copy of the game. Imported breeds must have all their parts, and a later version of a breed takes the earlier one's place. Open and save windows start in the last folder used, breed eggs show in the world, a tail turns round with its creature, and the latest Borg Norns import over an earlier version again.
+
+### 25 December 2026
+
+#### The example breed laughs, and the help and tips say where it is
+
+[`44a2f9ba`](https://github.com/DotairZee/zeetures/commit/44a2f9ba70fb71fe7d272d0755c12a298f46a98d)
+
+#### The Breed Builder comes with an example: Emerald Test Norns
+
+[`a527f665`](https://github.com/DotairZee/zeetures/commit/a527f6659c90778ab1f7a66d6a5f3507751973f3)
+
+Put among the player's breeds the first time the Builder opens. Only what
+it is made of comes with Zeetures: its pictures are the Emerald norn's in
+the player's own copy of the game. Deleted, it stays deleted.
+
+#### Breed Builder: the toolbar's pencil is on the egg again
+
+[`34b3f969`](https://github.com/DotairZee/zeetures/commit/34b3f969ad314e6615fa9dcd4a277061a4e554e1)
+
+The owner's choice of the drafts: the even egg, with the pencil drawing on it.
+
+#### Breed Builder: an egg-shaped egg on the toolbar icon
+
+[`474404b9`](https://github.com/DotairZee/zeetures/commit/474404b9706d0ae1f6e260d0ac1bbe9598ec4bfb)
+
+Its outline is whole and even, with the pencil beside it, not across it.
+
+#### Breed Builder: hopping, Duplicate and Delete, and a new toolbar icon
+
+[`75e840b3`](https://github.com/DotairZee/zeetures/commit/75e840b3266ec8977f6be6c88e5c32c90372ee49)
+
+- Breeds can be made to hop: little hops, frog leaps, kangaroo bounds, or
+  hops and bounds, with one copy of the gene or two. In the wizard's
+  Abilities, the Genome tab and the Whole creature view, which plays them
+  by the game's own rules; carried in the zip and set on installing and
+  importing.
+- Creatures tested in the game hop and fly whatever the world's
+  preferences say.
+- Duplicate and Delete under each breed on the opening screen; Delete asks
+  first and moves the project to the computer's Trash.
+- The toolbar icon is a speckled egg and a pencil, in the style of the
+  game's own.
+- Achievements: Two Peas in a Pod, Made to Bounce.
+
+#### The Achievements medal is drawn as the game's own toolbar pictures are
+
+[`e9f79f35`](https://github.com/DotairZee/zeetures/commit/e9f79f35fbe20836dc1a988952b5b8c62666cd10)
+
+A black outline, the sixteen colors of an old Windows icon, and shading by
+every other pixel.
+
+#### Open and save dialogs start in the last folder used
+
+[`9394766e`](https://github.com/DotairZee/zeetures/commit/9394766e6a2014f6fca440d725ed269bcc0c9826)
+
+Each kind of file (breeds, pictures, sounds, sheets, genomes, objects,
+creatures, preferences) keeps its own last folder, for this computer, not
+a world; a kind not used yet starts where the last dialog of any kind was.
+The choosers that set a folder (data, backups, the game) still open on
+the present one. OPENC2E_TEST_FILE_DIALOG=PATH answers them in tests.
+
+#### Merge the game as it is at 0.96.0 into the builders branch
+
+[`b35617c0`](https://github.com/DotairZee/zeetures/commit/b35617c01ebfd6e7113eee3330d34a186e8a6d07)
+
+Creatures can hop, species can interbreed, the hive's sign, tails that turn
+round with the creature, and the mends for old breed packs.
+
+A breed made in Zeetures is left as it was made: the new mends to breed
+packs' pictures and joints (PartMend, BodyDataMatch::better) and their new
+sizes (sourceScale) pass it by. The Breed Builder shows a breed it takes
+parts from at the size the game now shows it (growthOf).
+
+#### Breed Builder: the wizard's Hear buttons in a row of their own
+
+[`7a513914`](https://github.com/DotairZee/zeetures/commit/7a513914df06bc4be9ed2b118c3240ed618b93d8)
+
+Hear a Baby and Hear an Adult sat unlabeled under Tongue and looked like
+two more of its choices. They now have their own row, Listen, with a line
+saying that they play the pitch and tongue chosen above.
+
+#### A tail turns round with its creature
+
+[`14a162a4`](https://github.com/DotairZee/zeetures/commit/14a162a48a270f5e62a73256c13375825500f794)
+
+A pose may leave a body part as it is ('X'), as many of the C2 norns' poses
+and nearly all the grendels' do for the tail. When such a pose also turned
+the creature, the tail kept its picture for the old way, and lay across or
+in front of the body until a pose that set it. A part left as it is now
+keeps its angle but faces the way the creature does (PoseTurn.h). C1 and
+C2's front and back pictures have no angle, so the last one from the side
+is remembered. Parts already facing that way, and a head looking at the
+viewer, stay as they were.
+
+#### Breed Builder: several animations at once, ticked in a list
+
+[`760547fb`](https://github.com/DotairZee/zeetures/commit/760547fbc56efa1d116c4c4d88292ef422ba362a)
+
+The Animations list of the Whole creature view is now one of checkboxes. Those
+ticked share the room, each as large as fits, in whichever number of columns
+leaves the smallest of them largest; each says its size in the lower right.
+None goes under 100%: what there is no room for is greyed in the list. In a
+window made too small for those already ticked, they scroll at 100% or more.
+What is ticked is kept in kits.ini. A loose joint's Show button adds the
+animation where its gap is widest.
+
+#### Breed Builder: one animation at a time, chosen from a list
+
+[`a1ecc7a5`](https://github.com/DotairZee/zeetures/commit/a1ecc7a5f1ffc37bf05ed77c91bcdae196675f14)
+
+The Whole creature view showed every movement at once, as a grid of small
+cards. It now shows one, large, chosen from a list grouped by ground, water,
+and air. Those with a loose joint are amber in the list and say so, and a
+loose joint's Show button opens the animation where its gap is widest. The
+choice is kept when an age or a wing style does not have it: the nearest one
+is shown until it is back.
+
+#### Breed Builder: the movement previews move as the game does
+
+[`bc030acb`](https://github.com/DotairZee/zeetures/commit/bc030acbc8893c93cbcd837f334bd6be8a425fea)
+
+Every preview compared with creatures swimming, climbing, and flying in the
+game. The rules the game moves them by (which pose when, the strokes' surges,
+climbing out, wing beats) are now in SwimPhysics.h and FlyPoses.h, used by
+both, and PoseModel::film runs a body through them tick by tick.
+
+- Swimming: at the game's pace, getting along, with ripples and the surge
+  after each kick; climbing out is a climb onto a ledge, a hop for
+  amphibians, and not shown for those that breathe only water.
+- Flying: poses eased into as in the game, wings on their own beat, taking off
+  and landing added, slow and fast flight no longer mixed; babies and the
+  senile only drift, as they do in the game.
+- Standing: at rest in their genome's own pose (12), not the engine's stiff
+  first one. Turning: the fourth way shows their back, not their front with
+  the neck over the face.
+- The Whole Creature cards fit on two rows; Play unticked holds them still.
+
+#### Breed Builder: its windows come back to size with the game's, and the export window fits its contents
+
+[`8e3c61e0`](https://github.com/DotairZee/zeetures/commit/8e3c61e0b72a58df49b8cabb38711da1680a8e9d)
+
+The Builder's windows shrink to fit when the game's window gets smaller, but
+stayed that small afterward: a moment unmaximized or tiled left the Builder
+at its smallest. They now return to their own size and place once there is
+room, unless the player has changed them since, and a minimized game window
+changes nothing (WindowFit.h, with tests).
+
+The export window is always as tall as what is in it, and its columns are
+closer together.
+
+#### The latest Borg Norns take the earlier version's slot again
+
+[`609c0214`](https://github.com/DotairZee/zeetures/commit/609c0214c12e2b88c10e67fcb7546b53b359e02d)
+
+Imported on the Hatchery's Breeds page, version 8.3 went in a new slot
+beside the earlier version instead of taking its place: the import window
+moved any breed off a slot that was taken, so the earlier one was never
+removed and those living were not updated.
+
+#### Breed import: a later version of a breed takes the earlier one's place
+
+[`bdfa9721`](https://github.com/DotairZee/zeetures/commit/bdfa972170688ed4372e58d18944dc3de22bd4e9)
+
+A breed made in Zeetures is known by its name and author, so its next
+version goes in the slot of the one already here instead of beside it.
+Those living are drawn afresh, and eggs stay theirs. An earlier version
+than the one installed is left unticked. One with pictures missing, or
+with no room on the disk for it, leaves the installed one alone. The
+Breed Builder's own install and an imported zip take each other's place
+the same way. Achievement: New and Improved.
+
+The import window moved any breed off a slot that was taken, so the Borg
+Norns' latest version went beside the earlier one it was to replace.
+
 ### 24 December 2026
+
+#### Breed Builder: ages without drawings grow evenly, and babies and ancients can keep their drawn colors
+
+[`7b94d9c1`](https://github.com/DotairZee/zeetures/commit/7b94d9c10e68ddf94a655ab6094bafedfe5e1c2a)
+
+An age with no drawings of its own wore the nearest drawn one at the same
+size when the reference breed did not grow (the game's ettins have one set
+of pictures), so an adolescent was the size of a child and a youth the size
+of an adult. Each part is now sized between the ages drawn on either side,
+a limb with its partner. Outside the ages drawn, and with automatic sizes,
+the reference breed is measured as the game grows it.
+
+New in the Colour tab and the steps' Colour page: babies as drawn (not made
+more vivid) and ancients as drawn (not greyed), kept with the breed and in
+its zip. The pictures there show a baby and an ancient as the game does.
+Achievement: True Colours.
+
+#### Breed eggs show in the world, not only in the Hatchery
+
+[`c3687c0a`](https://github.com/DotairZee/zeetures/commit/c3687c0a6713997d582140e8050e3148d6bbd51c)
+
+A breed made with the Breed Builder can have an egg of its own, but
+placed and laid eggs kept a stock look. A C2 egg holds only the name of
+its baby's genome (OBV0), and the breed was looked for in a genome slot
+the egg does not have. The breed is now read from the baby's genome by
+that name, once for each egg, and looked at every tick, so a new egg
+never flashes the stock look. Eggs in worlds saved earlier change too.
+
+The made pictures also lacked the see-through color of the game's own,
+which would have drawn the egg in a black box.
+
+#### Breed Builder: the header the wizard's cards need
+
+[`5141cc93`](https://github.com/DotairZee/zeetures/commit/5141cc936af5cde64fdf8df8f0707dc5f6325268)
+
+#### Breed Builder: an egg's name is never broken in two in a small window
+
+[`b4095d67`](https://github.com/DotairZee/zeetures/commit/b4095d6782b60ef8468bf604bc987a4cafd8d265)
+
+#### Breed Builder: Advanced fits small windows
+
+[`9c74e1ff`](https://github.com/DotairZee/zeetures/commit/9c74e1ff33747aecec27c8f6900ac8bae2b4e5c0)
+
+Every tab goes from three columns to two or one when there is not room,
+and the buttons, pictures, and lists wrap instead of running past the
+right edge. The Breed Builder, its checklist, and the export window open
+inside the game's window, and come back in when that is made smaller.
+The layout at 1280 x 710 is as it was.
+
+#### Breed Builder: one Male/Female toggle for every section
+
+[`35fbcdf7`](https://github.com/DotairZee/zeetures/commit/35fbcdf7f7c671c64d8cd4156f22226d97602da0)
+
+A breed can have females drawn, pieced together, sized, and coloured apart
+from its males. The males' version is worn by both; what is changed with the
+toggle at Female is the females' alone, picture by picture, and the rest of
+theirs follows the males. The toggle heads every step and every Advanced tab
+and takes the place of the Both/Males/Females choices and the other sex
+buttons (preview, voice, Test in Game).
+
+project.txt: 'sex=female' on a view line, and a 'females' line for whose part
+it is and its size. Projects without them read, save, and install as before.
+Zips say whose parts the females have, and the import makes them.
+
+New achievement: One of Each.
 
 #### Version 0.96.0
 
@@ -267,6 +519,17 @@ A hopper keeps to the floor as a walker does and is drawn lifted off it,
 so slopes, lifts, doors, walls, and ledges work as for walking. A hop is
 fitted to the room ahead, the ceiling, the creature's age, and how tired
 they are. Three achievements, a Help topic, and a tip.
+
+#### Breed import: breeds made in Zeetures, picked together, come in one at a time
+
+[`8595ffc9`](https://github.com/DotairZee/zeetures/commit/8595ffc95614ff11ffb1f7765051e5689e39e6f8)
+
+Two of their zips picked at once were one import: both ask for slot aa, so
+their files were mixed up, and only the first one's name, rules, egg, and
+voice were kept. Each now has a review of its own, one after another, and
+the second is asked about its slot. Packs that are not made in Zeetures
+still go in together, as a breed may come in several. A single zip holding
+several of our breeds is refused, with the reason.
 
 #### Species can interbreed
 
@@ -316,6 +579,27 @@ remembered, and one that is gone.
 
 Requested by Bunni (Tabaneske).
 
+#### Breed Builder: step by step, mixing the game's breeds, a drawing sheet, and a true walk
+
+[`e83306a9`](https://github.com/DotairZee/zeetures/commit/e83306a9e88fee2609108fcda805f4fa50a348c2)
+
+The Breed Builder opens on the player's breeds and a wizard of seven steps
+(Start, Look, Colour, Nature, Abilities, Egg and voice, Finish), with a live
+preview and Surprise Me. The tabs are now Advanced, for the same breeds.
+
+Any part can be taken from one of the game's own breeds. An exported breed
+holds only those choices, never the game's pictures: the importing player's
+own copy of the game supplies them.
+
+The drawing sheet is one picture with a place for each of the 14 parts. The
+Builder cuts it up again and knows the joints from its dots.
+
+The previews walk by the breed's own gait genes, with the lower foot planted
+and the ground moving under it, as the game does; before, they went through
+stand-in poses.
+
+Three achievements, a help topic, and tests.
+
 ## Version 0.95.4
 
 Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash when a call button's lift had been removed, creatures swimming above the painted water line in the pools by the incubator, and jaguar prints and lightning marks that belonged to another creature until theirs first got wet.
@@ -329,6 +613,27 @@ Worlds open sooner, and crowded ones ask less of the computer. Fixed: a crash wh
 Where a sample falls on the very line between two pixels, either is right,
 and which it is hangs on the last digit of a sine: the test asked for one of
 them, and failed on GitHub's Linux by a single pixel. The game is unchanged.
+
+#### Breed Builder: Remove from Game, Air only, a Pheromone Guide, and layout fixes
+
+[`d0327310`](https://github.com/DotairZee/zeetures/commit/d0327310adc3a4b0468f4d4ba1360db94acfa676)
+
+From the owner's first session with it:
+- A body's six joint buttons go on to a second row, so the reference stays
+  beside the drawing. Joints' names keep inside the box, off each other,
+  and readable over any drawing.
+- Every face in turn: the Expression menu names the face shown, instead of
+  a word squeezed in beside the tick box. The preview is a little shorter
+  in a short window, so nothing below it scrolls.
+- A character: the menu keeps the one chosen, says ", changed" once a
+  slider moves, and has None to put them back.
+- "Air only" is now true whatever genome a breed starts from (a Frog
+  Norn's or a MerNorn's breathed water still).
+- "one from the same breed" and "one from another breed".
+- The Pheromone Guide the Rules tab spoke of did not exist: it is now a
+  Help topic, with a link, and a test reads every rule it shows.
+- Test in Game becomes Remove from Game while a test creature is in the
+  world. One at a time.
 
 #### Version 0.95.4
 
@@ -398,6 +703,18 @@ the tint, ripples, and splashes start at it, and a mouth above it breathes.
 Climbing out onto the ledges works as before. The other seven waters were
 measured as well and are painted within 5 pixels of their rooms' tops, so
 they stay as they are.
+
+#### Breed Builder: all of its text wraps
+
+[`8c028949`](https://github.com/DotairZee/zeetures/commit/8c028949a42eb0169e8d4c76b102cc217b5aec3c)
+
+Every panel of the kit wraps its text at its own edge (BeginPanel), as do
+the Export and Checklist windows, the text painted on pictures (PaintText),
+and the long descriptions in the list of every gene, whose rows are now as
+tall as their text. The ready eggs go on to a second row instead of
+scrolling sideways, the preview's Expression menu moves below when there is
+no room beside it, and the middle column no longer clips its last picture.
+The names boxes in the settings wrap as well.
 
 #### Version 0.95.3
 
@@ -538,9 +855,57 @@ A mutation that made a brain lobe larger than 1024 cells no longer makes it
 65536: it keeps the size its gene says. The Hive-Mind Ettins' concept lobe,
 of 990, is a small step from that.
 
+#### Breed Builder: drive sliders show how far the genes go, long lines wrap, and fuller pages
+
+[`207eb4db`](https://github.com/DotairZee/zeetures/commit/207eb4db0ae6ae45652024193fd670520c98aa0e)
+
+A drive's slider stops where its genes can go no further, with the rest struck
+out, and picks the nearer step (heat, crowdedness, and air fell well short of
+a half turn).
+
+Text boxes wrap long lines: ImGuiInputTextFlags_WordWrap, added to the ImGui we
+carry (marked \[ZEETURES\]), folds rows on show only and never changes the text;
+the cursor keys, Home, End, clicks, and selection go by the rows shown.
+
+Voice has sixty words in the breed's own tongue, each to click and hear, and
+the Nature and Description pages fill the window's height. In a smaller window
+the buttons at the top are no longer cut off.
+
+#### Breed Builder: egg designs' names fit their tiles
+
+[`a6344d02`](https://github.com/DotairZee/zeetures/commit/a6344d025a8c709756ab7027ad93bbde5707e28c)
+
+#### Breed Builder: six achievements, and a test copy can have an app id of its own
+
+[`c5606f67`](https://github.com/DotairZee/zeetures/commit/c5606f67b0e23e58d4560463068bee2e9f943ebe)
+
+Test Drive, One of a Kind, A Good Egg, House Rules, Out into the World, and
+First of Their Line. ZEETURES_APP_ID lets a separate test copy show as its own
+program on the desktop.
+
 #### Version 0.95.1
 
 [`72393dcf`](https://github.com/DotairZee/zeetures/commit/72393dcf1f5082b40a0dd79442ac4311e427c952)
+
+#### Breed Builder: Fertility changes a mating's chance; whole-life trials of the body sliders
+
+[`883f8f38`](https://github.com/DotairZee/zeetures/commit/883f8f3855ce652a91edda48d3b3b48ea8850a49)
+
+The slider sped up the sex hormones, which changed nothing: a mating's chance
+is her fertile and receptive receptors'. It now moves those (7, 16, and 31 in
+100 at its low end, the middle, and its high end). The trials (developer step
+"bodies") live whole lives by the body's chemistry at every risky setting: all
+die of old age, when the genome says.
+
+#### Breed Builder: genome, colour, rules, egg, voice, description, export, and checklist
+
+[`56404f7e`](https://github.com/DotairZee/zeetures/commit/56404f7edeee667e5def071e22960c5463077791)
+
+A breed made in the Builder now has a genome shaped by sliders (temperament,
+mind, drives, body) or gene by gene, gifts and flight, paint and tint (by sex),
+colour morphs, rules of its own, an egg, a voice, and a readme, and is shared
+as one zip that the Hatchery's Breeds tab imports. What is not in its pictures
+or genome is kept in a text file beside the breed (BreedTraits).
 
 ## Version 0.95.1
 
@@ -566,6 +931,15 @@ Picked, a lemon now comes forward, behind creatures and Creatures 1's
 foreground scenery as other food is. Those already lying about in a saved
 world do so soon after it loads; those on the tree stay as they were.
 
+#### Breed Builder: the whole creature view
+
+[`80920d6c`](https://github.com/DotairZee/zeetures/commit/80920d6cbc681290d782e74165843417535bacea)
+
+The breed walking, swimming, climbing out, and flying in the game's own
+poses, by a body that never enters the world (creatures/PoseModel.h), and
+every joint checked for gaps at each age and sex, with a button to move a
+loose one in. How the breed flies is chosen there.
+
 #### Tints turn the way the genes say
 
 [`081f7d89`](https://github.com/DotairZee/zeetures/commit/081f7d89e9af04863011083e51d682ea569a4841)
@@ -590,6 +964,23 @@ Worker's own head and joints, as the breed's notes say they should, with
 forest green eyes in place of red. The eyes go on after the tint their genes
 give, so they stay green, and Creature's View and the Breeds page show them.
 Every other joint was the Workers' already.
+
+#### Merge creature-mind (changelog)
+
+[`1269e7ba`](https://github.com/DotairZee/zeetures/commit/1269e7ba0e0584de56e176dd84ab55c5a5977054)
+
+#### Merge the game at 0.95.0 into builders
+
+[`feb881a2`](https://github.com/DotairZee/zeetures/commit/feb881a21a590d08ecdd93aee70d514b1152cf83)
+
+The Breed Builder is first in the toolbar's Special group. Test creatures
+are kept out of what the game has gained since: the gene splicer and the
+Metamorph Device never take them in (they run empty), nor does the cryo
+cabinet; no lone eggs, export, assimilation, hive, achievements, census, or
+portraits; one raised from the dead is still a test creature and unlocks
+nothing. A save is written without any line that names one (others' bonds,
+stories, dreams, and memories of meeting them), in place of a check for
+each kind of line.
 
 #### Version 0.95.0
 
@@ -656,6 +1047,17 @@ once at start. Installing 8.3 takes the old version's slot, and in each world,
 as it is opened, the living Borgs of the earlier version are drawn with the new
 pictures; those whose old genes lacked the collective's are given them. Nobody
 is lost or renamed.
+
+#### Breed Builder: Test in Game, a temporary creature in the hand
+
+[`a4014f06`](https://github.com/DotairZee/zeetures/commit/a4014f06fff266b47926ad592d8fccb0dcde533e)
+
+The breed as it is now, with a chosen genome, sex, and age, put in the hand
+to try out in the player's own world. Test creatures are never saved and
+pass on no genes (TestCreatures.h). Test in Game and Install in Game both
+need all 14 parts drawn, each with a side view and its joints. The default
+reference breed is one with a tail. No Breeds tab (it stays in the
+Hatchery), and creatures are "they" in the Builder's text.
 
 ### 23 December 2026
 
@@ -13750,6 +14152,17 @@ the room at the middle of the view with a fixed mood and threat.
   faded, rather than fading back in.
 - OPENC2E_DEBUG_MUSIC=1 prints the choices (developer aid).
 
+#### Breed Builder: a head's faces, each feeling with eyes open and shut
+
+[`b7b9e7bc`](https://github.com/DotairZee/zeetures/commit/b7b9e7bcb82ecca01cb50f217576007cdcbc3ad1)
+
+The Sprites tab gains Face and Eyes rows for the head, an Every face grid,
+and expressions and blinking in the live preview. Each of the six
+feelings, eyes open and shut, may have its own drawing for every view,
+the back view included. A face not drawn shows another: eyes shut use the
+same feeling's open face (or Neutral's shut), anything else Neutral's.
+A new face's picture starts with the joints of the face it replaces.
+
 ## Version 0.35.0
 
 Preferences gathers every setting in one window; the words creatures learn can be changed per world or for all, with the game's six languages, Nornish and 19 draft translations; speech bubbles and the computers use Fusion Pixel, with Greek, Cyrillic, Japanese, Chinese, Korean, Hebrew, Arabic and Thai; the Creature's View can be resized and its blinking turned off; the status bar's parts can each be hidden; a landing in the lab lift's shaft.
@@ -13960,6 +14373,42 @@ while talking (stays open), dropped, shut, reopened, shut mid-talk,
 picked up and dropped shut; the whole box answers clicks and pickups
 while open. 195 tests in both builds, ASan clean, check_saves OK.
 
+### 22 November 2026
+
+#### Breed Builder: the window, projects, and the Sprites tab
+
+[`49a40ed3`](https://github.com/DotairZee/zeetures/commit/49a40ed3a7bbb8814d960682ee1faf5a2439cbf8)
+
+A Builders group at the end of the C2 applets toolbar (Breed; Object
+greyed until it exists) opens the Breed Builder. Each breed is a project
+folder in the user data folder ("Breed Builder/&lt;name&gt;": project.txt, the
+player's pictures copied in unchanged, and the undo history, kept between
+sessions). Tabs other than Sprites say they are coming.
+
+Sprites tab: the 14 body parts, life stage and view; the player's own
+picture (PNG or BMP, any size) with its joints placed by clicking or
+dragging, a background removed on request (or at once for a picture with
+no transparency), and the joints guessed (a limb or tail along its long
+axis; a head or body from the reference breed's layout). The reference
+breed's same picture is shown beside it. Each part is made by "Rotate one
+drawing" (the side view turned about its first joint to each of the
+reference's four angles; facing left mirrored or drawn) or "Draw each
+bend" (feet by default: each angle its own drawing, never turned). Size:
+Auto matches the joint-to-joint length to the reference's, or a
+percentage. Stages not drawn are the nearest drawn one scaled by how much
+the reference's part grows between the two. Heads repeat the open-eyed
+face for eyes shut and every expression for now. A live preview stands,
+walks or turns a whole creature (the reference's parts where none are
+drawn).
+
+Install in Game writes .s16 and .att for every part, age and sex into the
+user data folder as a breed of its own (first free slot from aa on; parts
+not drawn copy the reference's) and registers it in breeds.txt; Lay a Test
+Egg lays one by the incubator. Developer aid:
+OPENC2E_TEST_BREED_BUILDER="project;part;age;view;guess,install,lay".
+
+Private work: the builders branch is never pushed until the owner says.
+
 ## Version 0.33.4
 
 Raindrops stuck against rocks are cleared away.
@@ -14102,6 +14551,10 @@ creatures sleeping: 894 sleeps, 674 of them ended at the 40 s mark and 737
 still very sleepy, became 357, none and 24; time asleep 51% to 28%;
 dropping off while starving 93 to 22; no deaths either way. Existing
 worlds get it at their next load.
+
+#### Builders branch begins (private, never pushed)
+
+[`d2c8bcce`](https://github.com/DotairZee/zeetures/commit/d2c8bcce5256de480e520192242f742a83b9c152)
 
 #### AddressSanitizer off unless asked for (OPENC2E_ASAN=ON)
 
