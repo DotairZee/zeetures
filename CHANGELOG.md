@@ -1,12 +1,13 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1492 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1499 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
 - [Unreleased](#unreleased): 1 commits, 25 December 2026
+- [0.98.0](#version-0980): 7 commits, 25 December 2026
 - [0.97.1](#version-0971): 1 commits, 25 December 2026
 - [0.97.0](#version-0970): 43 commits, 22 November 2026 to 25 December 2026
 - [0.96.0](#version-0960): 5 commits, 24 December 2026
@@ -229,11 +230,106 @@ Changes since the last version.
 
 ### 25 December 2026
 
+#### Version 0.98.0
+
+[`7cc7955e`](https://github.com/DotairZee/zeetures/commit/7cc7955e46df47f10a54d85c3b7115e9e161062a)
+
+## Version 0.98.0
+
+Faces for the Creatures 1 norns: happy, sad, angry, surprised, and sleepy, from the front and the side, at every age, with gray hair in old age. Every creature now looks surprised and sleepy when they are. Creatures and breeds can both hop and fly; breeds made to do so in the Breed Builder do in every world and show it in the Hatchery; new hopping badge colors; the Breeds page keeps its size.
+
+### 25 December 2026
+
+#### Creatures look surprised and sleepy
+
+[`545cb3c7`](https://github.com/DotairZee/zeetures/commit/545cb3c7affdaeabb65118a11f835ab38dfe7588)
+
+Every norn, grendel, and ettin has pictures for looking surprised and
+sleepy, but their minds never chose them: only a lightning strike brought
+out the surprised face. Now a creature looks surprised for about three
+seconds when something turns out far better than they expected, and sleepy
+while they are very sleepy.
+
+New achievement: Written All Over Their Face, for seeing Creatures 1 norns
+look happy, sad, angry, surprised, and sleepy.
+
+#### Merge the C1 norns' faces
+
+[`22278ffc`](https://github.com/DotairZee/zeetures/commit/22278ffca067ac07ad94ee702b0b6b3af3a4ee1b)
+
+#### Hopping and flight together; new hopping badges; Breeds page keeps its size
+
+[`5e8617a1`](https://github.com/DotairZee/zeetures/commit/5e8617a1cc41e60cb4a0c431b48a5f49de99ece8)
+
+Creatures and breeds can have both hopping and flight, chosen side by side
+everywhere either is: an egg's card, the Breeds page, and the Health Kit.
+Where one is off in this world, a "Turn on" button beside its list turns it
+on. A creature with both hops where others walk, flies when that suits them
+better, and finishes a hop before taking off.
+
+A breed made in the Breed Builder to hop or fly now does so in every world,
+not only the one open when it was installed or imported, and wears its badge
+in the Hatchery from the start (faintly while hopping or flight is off in
+that world). A player's own choice in a world still comes first, and choices
+left from a breed that was removed no longer pass to the next in its slot.
+
+An egg's two badges sit side by side, hopping first, flight second. The
+hopping badges are now gold, purple, black, and pink, so none shares a color
+with flight's red, blue, and green.
+
+The Hatchery's Breeds page keeps one size: descriptions, the import review,
+and messages scroll instead of stretching the window.
+
+New achievement: A Hop, a Skip, and a Sky.
+
 #### Version 0.97.1
 
 [`eaf0d744`](https://github.com/DotairZee/zeetures/commit/eaf0d7444fccbf3e2c4bb6245b7cdce143878557)
 
 Leopard Ettins no longer faint soon after hatching (reported by Bunni).
+
+#### The C1 norns show every feeling from the side, at every age
+
+[`fcf154f9`](https://github.com/DotairZee/zeetures/commit/fcf154f92e264b1d416ed8cef28a597458b71e26)
+
+The C1 norns (Brown Mouse, White Haired Pixie, Horse, Purple Mountain,
+Forest, Ron) have their own happy, sad, angry, surprised and sleepy faces
+at every head angle, and new sleepy fronts. The game had only copies of
+the normal face for most of them. Sleepy is the normal face with half-open
+eyes, front and side.
+
+art/c1_faces_embed.py packs only what is new; madeart/c1_faces.cpp builds
+the heads from the player's own copy: the adult's from pieces of the game's
+frames and the newly painted pixels, the baby's and the child's by
+shrinking those as the game shrank its own heads, and the old from the
+younger heads with their hair turned gray (c1_faces_hair.cpp).
+
+Where ears rise or spread past the game's frame, every frame of that view
+gets the same margin and its body data moves with it, so no head shifts on
+its neck. The old female Pixie and Horse, for which the game has no head
+body data, get the adult's, laid where the old head lies.
+
+Checked: 5,757 of the 5,760 frames are the approved pictures exactly, the
+other three differ by one pixel at the edge; 46 body data files agree with
+the game's once the margin is taken off; the twelve heads looked at in the
+game at every age and feeling; the parts and joints of the other breeds
+are unchanged.
+
+#### Old C1 norns are no longer grayed whole
+
+[`a27aeec2`](https://github.com/DotairZee/zeetures/commit/a27aeec2ac30a54788e32a7c3650db4daafd9ec3)
+
+With their hair turning gray in the pictures themselves, the old C1 norns
+(slots a, b, c, e, f, g) no longer have their whole bodies muted, nor the
+lighter tint for breeds without old-age pictures. The senile keep the tint
+every creature gets.
+
+#### Developer aid: hold a face in the lineup
+
+[`7ffffa13`](https://github.com/DotairZee/zeetures/commit/7ffffa13d08912298229272df66420638af1ba19)
+
+OPENC2E_LINEUP_FACE="expression\[,shut\]" makes every creature in the test
+lineup hold one face, eyes open or shut, with no blinking, for stills.
 
 ## Version 0.97.1
 
