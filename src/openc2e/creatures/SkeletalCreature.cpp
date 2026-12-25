@@ -1150,14 +1150,18 @@ void SkeletalCreature::skeletonInit() {
 	};
 
 	bool c1GrayHair = false;
-	if (engine.version == 2 && creature->getStage() >= 5) {
+	c1Faces = false;
+	if (engine.version == 2) {
 		creatureAppearanceGene* head = appearanceGeneForPart('a');
 		int spe = head ? geneBreedSpecies(head->species) : (int)creature->getGenus();
 		int var = head ? geneBreedSlot(head->species, head->variant) : (int)creature->getVariant();
 		if (turned.have[0])
 			spe = geneBreedSpecies(turned.speciesByte[0]), var = geneBreedSlot(turned.speciesByte[0], turned.slotByte[0]);
-		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var))
-			c1GrayHair = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
+		if (spe == 0 && var >= 0 && var < 26 && strchr("abcefg", 'a' + var)) {
+			c1Faces = MadeArt::c1FacesMade("a" + dataString(3, creature->isFemale(), 0, var));
+			if (creature->getStage() >= 5)
+				c1GrayHair = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
+		}
 	}
 
 	// A fish's tail drawn as the legs (tailInLegs): read from the pictures

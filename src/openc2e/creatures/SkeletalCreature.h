@@ -596,6 +596,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		blinkticks = 0;
 	}
 	unsigned int getFacialExpression() { return facialexpression; }
+	// a C1 norn's head, with every feeling drawn (madeart/c1_faces.cpp)
+	bool c1Faces = false;
 	void setFacialExpression(unsigned int f) {
 		assert(f < 6);
 		facialexpression = f;

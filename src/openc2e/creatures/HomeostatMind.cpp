@@ -888,8 +888,11 @@ struct Params {
 
 	// 7. Facial expression from affect. Slots refer to the head sprites'
 	// expression rows (in the owner's norn heads: 0 neutral, 1 happy,
-	// 2 sad, 3 angry); other breeds may differ, so these belong in a breed file.
-	int faceNeutral = 0, faceHappy = 1, faceSad = 2, faceAngry = 3;
+	// 2 sad, 3 angry, 4 surprised, 5 sleepy: the same in every stock breed);
+	// other breeds may differ, so these belong in a breed file.
+	int faceNeutral = 0, faceHappy = 1, faceSad = 2, faceAngry = 3, faceSurprised = 4, faceSleepy = 5;
+	unsigned int surprisedTicks = 30; // how long a surprise shows (about 3 s)
+	float sleepyAt = 0.6f, sleepyUntil = 0.5f; // Sleepiness (0-1): looks sleepy from, and until
 	float angryAt = 0.5f; // Anger drive level (0-1)
 	float distressAt = 0.6f; // max of Pain, Fear, Lonely (0-1)
 	float moodRate = 0.5f; // how fast the recent mood follows each reward
@@ -1869,7 +1872,7 @@ class HomeostatMind : public CreatureMind {
 
 		// 7. facial expression from current affect; only sent when it changes
 		mood *= prm.moodDecay;
-		int face = chooseFace(d, D);
+		int face = chooseFace(d, D, p.tick);
 		if (face != lastFace) {
 			out.expression = face;
 			MIND_LOG("[homeostat] creature {} t{}: face {} -> {} (mood {:+.3f}, valence {:+.3f}, Anger {:.2f})\n",
@@ -3574,6 +3577,7 @@ class HomeostatMind : public CreatureMind {
 	float seasonalCuriosity = 1.0f; // summer play: novelty's extra worth this tick (tickChoose)
 	float mood = 0.0f; // short-term affect: fast-following, decaying average of reward
 	int lastFace = -1;
+	unsigned int surprisedUntil = 0;
 
 	// by the place whose cold or heat woke it a while ago
 	bool badSleepAt(const MindPerception& p) const {
@@ -3616,11 +3620,17 @@ class HomeostatMind : public CreatureMind {
 		return worst;
 	}
 
-	int chooseFace(const std::array<float, NUM_DRIVES>& d, float D) const {
+	int chooseFace(const std::array<float, NUM_DRIVES>& d, float D, unsigned int tick) const {
+		if (tick < surprisedUntil)
+			return prm.faceSurprised;
 		float distress = std::max({d[PAIN], d[FEAR], d[LONELY]});
 		if (d[ANGER] >= prm.angryAt)
 			return prm.faceAngry;
-		if (distress >= prm.distressAt || mood <= prm.sadMood || valence <= prm.sadValence)
+		if (distress >= prm.distressAt)
+			return prm.faceSad;
+		if (d[SLEEPY] >= (lastFace == prm.faceSleepy ? prm.sleepyUntil : prm.sleepyAt))
+			return prm.faceSleepy;
+		if (mood <= prm.sadMood || valence <= prm.sadValence)
 			return prm.faceSad;
 		if (mood >= prm.happyMood || (valence >= prm.contentValence && D <= prm.contentDrive))
 			return prm.faceHappy;
@@ -7962,6 +7972,7 @@ class HomeostatMind : public CreatureMind {
 		// a far better (or worse) result than expected: a moment of surprise
 		// (a pleasant one only: a disappointment drawn as pain read as hurt)
 		if (current.category >= 0 && current.seekCategory < 0 && !current.chain && reward - expectedReward > prm.surpriseReward) {
+			surprisedUntil = p.tick + prm.surprisedTicks; // (and looks it: chooseFace)
 			pendingThought = {"bang", fmt::format("cat:{}", current.category)};
 			pendingThoughtKey = fmt::format("surprise:{}:{}", current.category, p.tick);
 		}
