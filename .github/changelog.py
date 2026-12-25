@@ -935,6 +935,13 @@ VERSIONS = [
      "button's lift had been removed, creatures swimming above the painted water line in the pools "
      "by the incubator, and jaguar prints and lightning marks that belonged to another creature "
      "until theirs first got wet."),
+    ("0.96.0", "97b75901",
+     "Creatures can hop: little hops, frog leaps, kangaroo bounds, or a mix, for one creature or a "
+     "whole breed, passed on to their young like flight (off until ticked in Preferences > World). "
+     "A honeycomb cell floats over everyone who shares a hive mind, in the hive's own colour, so it "
+     "can be seen to spread. Norns, grendels, and ettins can interbreed, in whichever pairs "
+     "Preferences > World allows. The game opens on the monitor it was closed on. All four were "
+     "requested by Bunni. \"Special Delivery\" can now be earned."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
