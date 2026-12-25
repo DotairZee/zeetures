@@ -949,7 +949,37 @@ void DrawWorldPicker() {
 	ImGui::End();
 }
 
+static fs::path worldNotOpenedFile() {
+	return getUserDataDir() / "world-not-opened.txt";
+}
+
+void NoteWorldNotOpened(const fs::path& file, const WorldNotOpened& note) {
+	std::error_code ec;
+	fs::create_directories(file.parent_path(), ec);
+	std::ofstream(file, std::ios::binary) << note.name << "\n"
+										  << note.why;
+}
+
+std::optional<WorldNotOpened> TakeWorldNotOpened(const fs::path& file) {
+	WorldNotOpened note;
+	{
+		std::ifstream in(file, std::ios::binary);
+		if (!in || !std::getline(in, note.name) || note.name.empty())
+			return std::nullopt;
+		note.why.assign(std::istreambuf_iterator<char>(in), {});
+	}
+	std::error_code ec;
+	fs::remove(file, ec);
+	return note;
+}
+
+void ReturnToChooser(const WorldNotOpened& note) {
+	NoteWorldNotOpened(worldNotOpenedFile(), note);
+	RelaunchIntoWorld("");
+}
+
 std::string RunWorldChooser() {
+	const std::optional<WorldNotOpened> notOpened = TakeWorldNotOpened(worldNotOpenedFile());
 	std::string chosen;
 	bool quit = false;
 	bool creating = ListWorlds().empty();
@@ -960,15 +990,23 @@ std::string RunWorldChooser() {
 	// (a protected world is never opened without its password: the chooser
 	// asks, with it selected)
 	const bool lockedDefault = !byDefault.empty() && WorldProtected(FindWorld(byDefault)->dir);
-	if (!byDefault.empty() && !failed && !lockedDefault) {
+	if (!byDefault.empty() && !failed && !lockedDefault && !notOpened) {
 		setWorldSetting("default-world-opening", byDefault);
 		return byDefault;
 	}
 	DefaultWorldOpened();
-	bool always = failed || lockedDefault; // (kept ticked, not lost)
+	bool always = failed || lockedDefault || (notOpened && !byDefault.empty()); // (kept ticked, not lost)
 	DrawNewWorldForm(true);
+	// developer aid: OPENC2E_TEST_CHOOSER_SHOT=FILE.bmp takes a picture of the
+	// chooser, then quits
+	const char* testShot = devenv("OPENC2E_TEST_CHOOSER_SHOT");
+	int frames = 0;
 
 	get_backend()->run([&] {
+		if (testShot && ++frames == 20)
+			get_backend()->requestScreenshot(testShot);
+		if (testShot && frames == 40)
+			quit = true;
 		BackendEvent e;
 		while (get_backend()->pollEvent(e)) {
 			if (e.type == eventquit)
@@ -997,7 +1035,15 @@ std::string RunWorldChooser() {
 					s_selected = i;
 		}
 		if (!creating && !worlds.empty()) {
-			if (failed) {
+			if (notOpened) {
+				ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.8f, 0.2f, 0.2f, 1.0f));
+				ImGui::TextWrapped("%s could not be opened.", notOpened->name.c_str());
+				ImGui::PopStyleColor();
+				ImGui::TextWrapped("There is something in its world file that Zeetures cannot use. The file has not been changed. You can open another world, or start a new one.");
+				if (!notOpened->why.empty())
+					ImGui::TextWrapped("Details: %s", notOpened->why.c_str());
+				ImGui::Separator();
+			} else if (failed) {
 				ImGui::TextWrapped("%s was not opened by itself this time, as Zeetures closed while opening it the last time.", byDefault.c_str());
 				ImGui::Spacing();
 			}

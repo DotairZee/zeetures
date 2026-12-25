@@ -51,6 +51,16 @@ void RelaunchIntoWorld(const std::string& name);
 // reset = true only clears the form (draws nothing).
 std::string DrawNewWorldForm(bool reset);
 
+// A world that would not open: it is noted in the user data folder and the
+// program starts again at the chooser, which shows the note above the list of
+// worlds, once. (A fresh start, as the world may be half built by then.)
+struct WorldNotOpened {
+	std::string name, why;
+};
+void NoteWorldNotOpened(const std::filesystem::path& file, const WorldNotOpened& note);
+std::optional<WorldNotOpened> TakeWorldNotOpened(const std::filesystem::path& file); // (and removes it)
+void ReturnToChooser(const WorldNotOpened& note);
+
 // Start-up chooser, run before the world loads. Returns "" if the user quits.
 // A world the player chose to open at every launch is returned at once.
 std::string RunWorldChooser();

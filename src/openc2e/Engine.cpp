@@ -147,6 +147,7 @@
 #include <memory>
 #include <cstdio>
 #include <tuple>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 
@@ -4660,6 +4661,7 @@ bool Engine::initialSetup() {
 		world.executeBootstrap(false);
 	} else {
 		std::vector<std::string> scripts;
+		std::optional<std::string> notOpened; // (why a chosen world would not open)
 
 		if (engine.version < 3 && cmdline_bootstrap.size() != 1)
 			throw Exception("multiple bootstrap files provided in C1/C2 mode");
@@ -4680,11 +4682,27 @@ bool Engine::initialSetup() {
 				if (!fs::exists(scriptdir) || fs::is_directory(scriptdir))
 					throw Exception("non-existant bootstrap file provided in C1/C2 mode");
 				// TODO: the default SFCFile loading code is in World, maybe this should be too..
-				SFCFile sfc;
-				sfc.folder = scriptdir.parent_path();
-				FileReader f(scriptdir);
-				sfc.read(&f);
-				sfc.copyToWorld();
+				try {
+					SFCFile sfc;
+					sfc.folder = scriptdir.parent_path();
+					FileReader f(scriptdir);
+					sfc.read(&f);
+					sfc.copyToWorld();
+				} catch (std::exception& e) {
+					// a world from the chooser: say so there, with the other
+					// worlds to choose from, rather than close. (Nothing is
+					// saved: the world is not ready yet. Scripts that give
+					// --no-world-chooser, and OPENC2E_TEST_CREATE_WORLD,
+					// have nobody to choose: they end with the error.)
+					if (currentworlddir.empty() || cmdline_no_world_chooser || devenv("OPENC2E_TEST_CREATE_WORLD"))
+						throw;
+					fmt::print(stderr, "World '{}' could not be opened: {}\n", currentworld, e.what());
+					notOpened = e.what();
+				}
+				if (notOpened) {
+					Openc2eImgui::ReturnToChooser({currentworld, *notOpened});
+					return false; // (not reached: the program has started again)
+				}
 			}
 		}
 	}

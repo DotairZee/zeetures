@@ -608,6 +608,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/FamilyRelationsTest.cpp
 	src/openc2e/tests/MapEditsTest.cpp
 	src/openc2e/tests/WorldFileBubbleTest.cpp
+	src/openc2e/tests/WorldNotOpenedTest.cpp
 )
 target_link_libraries(test_openc2e openc2e_core gtest_main)
 # (tests of the creature code include its headers, which include their neighbours by name)
