@@ -222,6 +222,11 @@ std::string gameFile(const std::string& folder, const std::string& file) {
 	return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
 
+bool hasOwnBodyData(const std::string& file) {
+	std::error_code ec;
+	return fs::exists(case_insensitive_filesystem::canonical(getUserDataDir() / "Overrides" / "Body Data" / file, ec)) && !ec;
+}
+
 fs::path bodyDataFile(const std::string& file) {
 	if (engine.version != 2)
 		return {};
@@ -230,7 +235,7 @@ fs::path bodyDataFile(const std::string& file) {
 	if (it == bodyRecipes().end())
 		return {};
 	std::error_code ec;
-	if (fs::exists(case_insensitive_filesystem::canonical(getUserDataDir() / "Overrides" / "Body Data" / file, ec)) && !ec)
+	if (hasOwnBodyData(file))
 		return {};
 	static std::map<std::string, fs::path> written;
 	auto w = written.find(key);

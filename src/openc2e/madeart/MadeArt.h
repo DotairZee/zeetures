@@ -101,6 +101,10 @@ bool eyeColour(const std::string& name, uint8_t rgb[3]);
 // has their own in Overrides/Body Data
 std::filesystem::path bodyDataFile(const std::string& file);
 
+// whether the player has their own body data of this name in Overrides/Body
+// Data (then nothing made here takes its place)
+bool hasOwnBodyData(const std::string& file);
+
 // a game file's bytes, from the game's own folder only ("Body Data",
 // "a20a.att"); empty if missing
 std::string gameFile(const std::string& folder, const std::string& file);
