@@ -412,13 +412,13 @@ void WholeCreature() {
 	ImGui::AlignTextToFramePadding();
 	Heading("Age");
 	for (int age = 0; age < 7; age++) {
-		ImGui::SameLine();
+		Along(ButtonWidth(AGES[age]));
 		if (Choice(fmt::format("{}##wage", AGES[age]).c_str(), age == s_age))
 			s_age = age;
 	}
-	ImGui::SameLine(0, 24);
+	Along(CheckWidth("Joints"), 24);
 	ImGui::Checkbox("Joints", &joints);
-	ImGui::SameLine();
+	Along(CheckWidth("Play"));
 	ImGui::Checkbox("Play", &play);
 
 	static Model model;
@@ -426,13 +426,14 @@ void WholeCreature() {
 	std::vector<Gap> gaps;
 	const float done = JointCheck(gaps);
 
-	const float side = 340;
 	const ImVec2 room = ImGui::GetContentRegionAvail();
-	const float cw = std::max(150.0f, std::floor((room.x - side - 40) / 4)), ch = std::clamp(std::floor((room.y - 14) / 2), 150.0f, 330.0f);
-	BeginPanel("cards", ImVec2(cw * 4 + 30, 0));
+	const float side = std::clamp(room.x * 0.27f, 230.0f, 340.0f);
+	const int across = std::clamp((int)((room.x - side - 40) / 196), 1, 4); // (each wide enough for its name)
+	const float cw = std::floor((room.x - side - 40 - (across < 4 ? ImGui::GetStyle().ScrollbarSize : 0)) / across), ch = std::clamp(std::floor((room.y - 14) / 2), 150.0f, 330.0f);
+	BeginPanel("cards", ImVec2(room.x - side - 10, 0));
 	auto cards = Cards(s_proj.traits.flight, (int)WalkPoses(s_age, s_previewFemale).size());
 	for (size_t i = 0; i < cards.size(); i++) {
-		if (i % 4)
+		if (i % across)
 			ImGui::SameLine();
 		DrawCard(cards[i], model, ImVec2(cw, ch), joints, play);
 	}
@@ -458,10 +459,10 @@ void WholeCreature() {
 		ImGui::PopTextWrapPos();
 		if (ImGui::Button("Move it in"))
 			NudgeJoint(g), changed = true;
-		ImGui::SameLine();
+		Along(ButtonWidth("Show"));
 		if (ImGui::Button("Show"))
 			s_age = g.age, s_previewFemale = g.female, joints = true;
-		ImGui::SameLine();
+		Along(ButtonWidth("Go to the drawing"));
 		if (ImGui::Button("Go to the drawing")) {
 			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false, s_previewFemale = g.female;
 			if (const int from = SourceAge(PartOf(s_part, g.female), s_age); from >= 0)

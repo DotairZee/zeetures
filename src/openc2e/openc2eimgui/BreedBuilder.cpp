@@ -69,6 +69,7 @@
 
 #include <SDL3/SDL_dialog.h>
 #include <algorithm>
+#include <imgui_internal.h>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -2116,11 +2117,14 @@ void ProjectBar() {
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
 	// (the buttons on the right; "Remove from Game" is the longer)
 	const float right = 570 + (TestCreatureHere() ? ImGui::CalcTextSize("Remove from Game").x - ImGui::CalcTextSize("Test in Game").x : 0);
+	bool below = false;
 	{
 		// (as much of it as leaves the buttons on the right their room)
 		const std::string saved = ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60));
 		const std::string what = fmt::format("{}, slot {}", SpeciesWord(s_proj.species), s_proj.slot >= 0 ? breedSlotName(s_proj.slot) : "chosen when installed");
-		const float room = ImGui::GetWindowWidth() - right - ImGui::GetCursorPosX() - 18;
+		// (in a narrow window those buttons are a line of their own)
+		below = ImGui::GetCursorPosX() + TextWidth(saved.c_str()) + 18 + right > ImGui::GetWindowWidth();
+		const float room = ImGui::GetWindowWidth() - (below ? 0 : right) - ImGui::GetCursorPosX() - 18;
 		std::string shown = what + "   |   " + saved + "   |   undo kept between sessions";
 		if (ImGui::CalcTextSize(shown.c_str()).x > room)
 			shown = what + "   |   " + saved;
@@ -2128,20 +2132,22 @@ void ProjectBar() {
 			shown = saved;
 		ImGui::TextDisabled("%s", shown.c_str());
 	}
-	ImGui::SameLine();
-	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - right));
+	if (!below) {
+		ImGui::SameLine();
+		ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - right));
+	}
 	auto missing = MissingParts();
 	const auto [done, of] = ChecklistCount();
 	if (ImGui::Button(fmt::format("Checklist: {} of {}###checklist", done, of).c_str()))
 		OpenChecklist();
-	ImGui::SameLine();
+	Along(ButtonWidth(TestCreatureHere() ? "Remove from Game" : "Test in Game"));
 	if (TestButton(missing.empty() ? "" : MissingText(missing)) || s_showTestPopup) {
 		s_showTestPopup = false;
 		FindTestGenomes();
 		ImGui::OpenPopup("test in game");
 	}
 	TestPopup();
-	ImGui::SameLine();
+	Along(ButtonWidth("Install in Game"));
 	ImGui::BeginDisabled(!missing.empty());
 	if (ImGui::Button("Install in Game"))
 		Install(s_message);
@@ -2150,14 +2156,14 @@ void ProjectBar() {
 		ImGuiUtils::SetTooltip("%s", MissingText(missing).c_str());
 	else if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Make the game's pictures and body data for every part and age, and add the breed to your data folder.");
-	ImGui::SameLine();
+	Along(ButtonWidth("Lay an Egg"));
 	ImGui::BeginDisabled(s_proj.slot < 0 || !FindBreed(s_proj.species, s_proj.slot));
 	if (ImGui::Button("Lay an Egg"))
 		LayEgg(s_message);
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("An egg of this breed by the incubator, for good (install the breed first). To try them out for now, use Test in Game.");
-	ImGui::SameLine();
+	Along(ButtonWidth("Export Zip..."));
 	ImGui::BeginDisabled(!missing.empty());
 	if (ImGui::Button("Export Zip..."))
 		OpenExport();
@@ -2444,278 +2450,16 @@ bool Thumb(const char* id, const Pic* p, const std::string& key, int gen, ImVec2
 	return clicked;
 }
 
-void SpritesTab() {
-	TakePicked();
-	if (Choice("One part", !s_whole))
-		s_whole = false;
-	ImGui::SameLine(0, 2);
-	if (Choice("Whole creature", s_whole))
-		s_whole = true;
-	ImGui::SameLine();
-	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
-								: "Draw or bring in each part, and place its joints.");
-	if (s_whole) {
-		WholeCreature();
-		return;
-	}
-	const Part pt = PartOf(s_part, s_previewFemale); // (as this frame began)
-	BeginPanel("parts", ImVec2(240, 0), ImGuiChildFlags_None);
-	PartsColumn();
-	ImGui::EndChild();
-	ImGui::SameLine();
-	BeginPanel("middle", ImVec2(716, 0), ImGuiChildFlags_None);
-	// age
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextColored(ImColor(GOLD), "Age ");
-	for (int age = 0; age < 7; age++) {
-		ImGui::SameLine();
-		bool drawn = pt.drawnAt(age) || pt.from != NOT_TAKEN;
-		ImGui::PushStyleColor(ImGuiCol_Button, age == s_age ? ImVec4(0.26f, 0.43f, 0.67f, 1) : drawn ? ImVec4(0.16f, 0.24f, 0.2f, 1) : ImVec4(0.17f, 0.18f, 0.21f, 1));
-		if (ImGui::Button(fmt::format("{}##age", AGES[age]).c_str()))
-			s_age = age;
-		ImGui::PopStyleColor();
-	}
-	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are scaled from the nearest age drawn." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
-	// view
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextColored(ImColor(GOLD), "View");
-	for (auto& [key, label] : ViewsOf(s_part)) {
-		ImGui::SameLine();
-		bool done = pt.from != NOT_TAKEN || ViewReady(s_part, FindView(pt, s_age, key));
-		ImGui::PushStyleColor(ImGuiCol_Button, key == s_key ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
-		if (ImGui::Button(fmt::format("{} {}##view{}", done ? "+" : "o", label, key).c_str())) {
-			s_key = key;
-			s_joint = 0;
-		}
-		ImGui::PopStyleColor();
-	}
-	ImGui::SameLine();
-	bool mirror = pt.mirror;
-	if (ImGui::Checkbox("Mirror facing left", &mirror)) {
-		Change();
-		s_proj.parts[s_part].mirror = mirror; // (both sexes')
-		Changed();
-		if (mirror && s_key >= 4 && s_key < 8)
-			s_key -= 4;
-	}
-	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
-	if (s_part == 1) {
-		// the head: which face (the game's six feelings), eyes open or shut
-		auto faceDrawn = [&](int base) {
-			if (pt.from != NOT_TAKEN)
-				return true;
-			for (auto& [key, label] : ViewsOf(1))
-				if (ViewReady(1, FindView(pt, s_age, base + key)))
-					return true;
-			return false;
-		};
-		ImGui::AlignTextToFramePadding();
-		ImGui::TextColored(ImColor(GOLD), "Face");
-		for (int e = 0; e < 6; e++) {
-			ImGui::SameLine();
-			bool done = faceDrawn(FaceBase(e, 0));
-			ImGui::PushStyleColor(ImGuiCol_Button, e == s_face ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
-			if (ImGui::Button(fmt::format("{} {}##face{}", done ? "+" : "o", EXPRESSIONS[e], e).c_str()))
-				s_face = e, s_joint = 0;
-			ImGui::PopStyleColor();
-		}
-		if (pt.from == NOT_TAKEN) {
-			ImGui::SameLine();
-			ImGui::TextDisabled("o  not drawn: shows Neutral");
-		}
-		ImGui::AlignTextToFramePadding();
-		ImGui::TextColored(ImColor(GOLD), "Eyes");
-		for (int sh = 0; sh < 2; sh++) {
-			ImGui::SameLine();
-			bool done = faceDrawn(FaceBase(s_face, sh));
-			ImGui::PushStyleColor(ImGuiCol_Button, sh == s_shut ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
-			if (ImGui::Button(fmt::format("{} {}##eyes{}", done ? "+" : "o", sh ? "Shut" : "Open", sh).c_str()))
-				s_shut = sh, s_joint = 0;
-			ImGui::PopStyleColor();
-		}
-	}
-
-	// your drawing and the reference
-	ImGui::Spacing();
-	float boxW = 330, boxH = 330;
-	const float boxLeft = ImGui::GetCursorPosX();
-	ImGui::BeginGroup();
-	const View* cur = FindView(pt, s_age, CurKey());
-	const auto& hers = s_proj.hers[s_part].ages;
-	const bool own = hers.count(s_age) && hers.at(s_age).count(CurKey()); // (the females')
-	const char* whose = !s_previewFemale || !cur ? "Your drawing" : own ? "The females' own" : "The males'";
-	ImGui::AlignTextToFramePadding(); // (level with the reference's, which has a menu)
-	if (pt.from != NOT_TAKEN)
-		ImGui::TextColored(ImColor(GOLD), "%s", pt.from == LEFT_OUT ? "No tail" : (TakenName(s_proj.species, pt.from) + "'s").c_str());
-	else if (s_part == 1)
-		ImGui::TextColored(ImColor(GOLD), "%s: %s, eyes %s", whose, EXPRESSIONS[s_face], s_shut ? "shut" : "open");
-	else
-		ImGui::TextColored(ImColor(GOLD), "%s", whose);
-	DrawingBox(ImVec2(boxW, boxH));
-	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
-		s_pickFor = {s_part, s_age, CurKey(), s_previewFemale};
-		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
-		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
-	}
-	if (cur) {
-		ImGui::SameLine();
-		bool cut = cur->cut;
-		if (ImGui::Checkbox("Remove background", &cut)) {
-			Change();
-			OwnView(s_part, s_previewFemale, s_age, CurKey()).cut = cut;
-			Changed();
-		}
-		if (!s_previewFemale || own) {
-			ImGui::SameLine();
-			if (ImGui::Button("Remove")) {
-				Change();
-				DropView(s_part, s_previewFemale, s_age, CurKey());
-				Changed();
-			}
-			if (s_previewFemale && ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Take the females' own away: they have the males' again.");
-		}
-		if (ImGui::Button("Guess the joints")) {
-			Change();
-			View& v = OwnView(s_part, s_previewFemale, s_age, CurKey());
-			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
-			Changed();
-		}
-		ImGui::SameLine();
-		ImGui::TextDisabled("Place:");
-		// (a body has six: on to further rows, never wider than the drawing,
-		// so that the reference stays beside it)
-		for (int k = 0; k < JointCount(s_part); k++) {
-			bool set = (int)cur->joints.size() > k && cur->joints[k].set();
-			const std::string name = fmt::format("{}{}", PARTS[s_part].joints[k], set ? "" : "?");
-			ImGui::SameLine();
-			if (ImGui::GetCursorPosX() + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + ImGui::CalcTextSize(name.c_str()).x > boxLeft + boxW)
-				ImGui::NewLine();
-			if (ImGui::RadioButton(fmt::format("{}##j{}", name, k).c_str(), s_joint == k))
-				s_joint = k;
-		}
-
-	}
-	ImGui::EndGroup();
-	ImGui::SameLine(boxLeft + boxW + 16);
-	ImGui::BeginGroup();
-	ImGui::AlignTextToFramePadding();
-	ImGui::TextColored(ImColor(GOLD), "Reference");
-	ImGui::SameLine();
-	ImGui::SetNextItemWidth(250);
-	const BreedInfo* rb = FindBreed(s_proj.species, s_proj.refSlot);
-	if (ImGui::BeginCombo("##ref", rb ? BreedLabel(*rb).c_str() : breedSlotName(s_proj.refSlot).c_str())) {
-		for (auto& kb : KnownBreeds())
-			if (kb.species == s_proj.species && kb.parts.size() >= 14 && kb.bodyData && !(kb.slot == s_proj.slot && kb.imported))
-				if (ImGui::Selectable(fmt::format("{} ({})", BreedLabel(kb), breedSlotName(kb.slot)).c_str(), kb.slot == s_proj.refSlot)) {
-					Change();
-					s_proj.refSlot = kb.slot;
-					Changed();
-				}
-		ImGui::EndCombo();
-	}
-	ReferenceBox(ImVec2(boxW, boxH), s_proj.refSlot);
-	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + boxW);
-	ImGui::TextDisabled("The same part, age and picture from the breed chosen, with its joints: gold where it hangs, blue where the next part hangs. Its angles and sizes are what yours are fitted to.");
-	ImGui::PopTextWrapPos();
-	ImGui::EndGroup();
-
-	// the pictures made
-	ImGui::Spacing();
-	const Made& made = MadePart(s_part, s_age, s_previewFemale);
-	ImGui::TextColored(ImColor(GOLD), pt.drawEach ? "Your bends, and the pictures made from them" : "The pictures the Builder makes");
-	if (pt.from != NOT_TAKEN)
-		ImGui::TextDisabled("%s", (pt.from == LEFT_OUT ? std::string("They have no tail.") : "Taken from " + TakenName(s_proj.species, pt.from) + ".") .append(" Choose \"Your drawings\" on the left, or a PNG, to draw it yourself.").c_str());
-	else if (!pt.drawn())
-		ImGui::TextDisabled("Nothing drawn for this part: the reference breed's is shown until there is.");
-	else if (!made.error.empty())
-		ImGui::TextColored(ImColor(RED), "Can't make them yet: %s.", made.error.c_str());
-	else {
-		const char* names[10] = {"right 1", "right 2", "right 3", "right 4", "left 1", "left 2", "left 3", "left 4", "toward", "away"};
-		int base = s_part == 1 ? FaceBase(s_face, s_shut) : 0;
-		for (int f = 0; f < 10; f++) {
-			if (f)
-				ImGui::SameLine();
-			ImGui::BeginGroup();
-			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, base + f), s_gen, ImVec2(62, 62), false);
-			ImGui::TextDisabled("%s", names[f]);
-			ImGui::EndGroup();
-		}
-		ImGui::TextDisabled(pt.drawEach ? "Each bend is your own drawing, placed at its joint; a missing one is the nearest bend turned to fit."
-										 : "Turned about the first joint to each of the reference's angles; facing left %s.",
-			pt.mirror ? "is mirrored" : "is your own drawing");
-	}
-	// a head: every face, each view of each feeling, eyes open and shut
-	if (s_part == 1 && UsesDrawing(1, s_previewFemale) && made.error.empty()) {
-		ImGui::Spacing();
-		ImGui::TextColored(ImColor(GOLD), "Every face");
-		ImGui::SameLine();
-		ImGui::TextDisabled("green: your drawing   dim: shows another face   click one to draw it");
-		ImDrawList* gdl = ImGui::GetWindowDrawList();
-		const float cw = 46, x0 = ImGui::GetCursorPosX();
-		auto colX = [&](int c) { return x0 + 92 + (c / 2) * (2 * cw + 10) + (c % 2) * (cw + 2); };
-		ImGui::Dummy(ImVec2(80, 0));
-		for (int c = 0; c < 12; c++) {
-			ImGui::SameLine(colX(c));
-			ImGui::Dummy(ImVec2(cw, 14));
-			gdl->AddText(ImGui::GetItemRectMin(), c % 2 ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : ImGui::GetColorU32(ImGuiCol_Text), c % 2 ? "shut" : EXPRESSIONS[c / 2]);
-		}
-		for (auto& [key, label] : ViewsOf(1)) {
-			ImGui::BeginGroup();
-			ImGui::Dummy(ImVec2(80, cw / 2 - 10));
-			ImGui::TextDisabled("%s", label);
-			ImGui::EndGroup();
-			for (int c = 0; c < 12; c++) {
-				ImGui::SameLine(colX(c));
-				int b = FaceBase(c / 2, c % 2);
-				FaceSrc fs = ResolveFace(1, pt, s_age, b, key);
-				int f = b + key;
-				bool sel = c / 2 == s_face && c % 2 == s_shut && key == s_key;
-				if (Thumb(fmt::format("face{}", f).c_str(), f < (int)made.frames.size() ? &made.frames[f] : nullptr, fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, f), s_gen, ImVec2(cw, cw), false, nullptr))
-					s_face = c / 2, s_shut = c % 2, s_key = key, s_joint = 0;
-				ImVec2 a0 = ImGui::GetItemRectMin(), a1 = ImGui::GetItemRectMax();
-				if (fs.own)
-					gdl->AddRect(a0, a1, GREEN, 0, 0, 2);
-				else
-					gdl->AddRectFilled(a0, a1, IM_COL32(30, 32, 39, 140));
-				if (sel)
-					gdl->AddRect(a0 - ImVec2(2, 2), a1 + ImVec2(2, 2), IM_COL32(255, 255, 255, 255), 0, 0, 2);
-			}
-		}
-		ImGui::TextDisabled(pt.mirror ? "Facing left is mirrored from facing right, face by face." : "Facing left is drawn face by face.");
-	}
-
-	// every age
-	ImGui::Spacing();
-	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
-	for (int age = 0; age < 7; age++) {
-		if (age)
-			ImGui::SameLine();
-		ImGui::BeginGroup();
-		const std::vector<Pic>* fr = nullptr;
-		const std::vector<std::vector<Pt>>* jt = nullptr;
-		const Pic* p = nullptr;
-		if (ShownPart(s_part, age, s_previewFemale, fr, jt) && CurKey() < (int)fr->size())
-			p = &(*fr)[CurKey()];
-		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}/{}", s_part, age, (int)s_previewFemale, CurKey()), s_gen, ImVec2(90, 74), age == s_age))
-			s_age = age;
-		bool drawn = pt.drawnAt(age) || pt.from != NOT_TAKEN;
-		ImGui::TextColored(drawn ? ImColor(GREEN) : ImColor(ImGui::GetStyleColorVec4(ImGuiCol_Text)), "%s", AGES[age]);
-		ImGui::TextDisabled("%s", drawn ? "drawn" : pt.drawn() ? "scaled" : "reference");
-		ImGui::EndGroup();
-	}
-	ImGui::EndChild();
-	ImGui::SameLine();
-
-	// the live preview
-	BeginPanel("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
+// (small: over the list of parts, in a narrow window; what is below the age is
+// scrolled to)
+void LivePreview(bool small) {
 	ImGui::TextColored(ImColor(GOLD), "Live preview");
 	static const char* about = "Test in Game puts one of them in your hand to try out, for now only. Install in Game adds the breed to your data folder for good, for both sexes and every age. Both need all 14 parts: drawn, each with at least a side view and its joints, or taken from one of the game's breeds.";
 	ImVec2 a = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, 300);
 	// (a little shorter where the window is, so that nothing below needs scrolling to)
 	const float below = 6 * ImGui::GetFrameHeightWithSpacing() + ImGui::CalcTextSize(about, nullptr, false, size.x).y;
-	size.y = std::floor(std::clamp(ImGui::GetContentRegionAvail().y - below, 200.f, 300.f));
+	size.y = small ? std::floor(std::clamp(ImGui::GetContentRegionAvail().y - 2 * ImGui::GetFrameHeightWithSpacing(), 110.f, 300.f))
+				   : std::floor(std::clamp(ImGui::GetContentRegionAvail().y - below, 200.f, 300.f));
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(a, a + ImVec2(size.x, size.y - 50), IM_COL32(38, 52, 44, 255));
 	dl->AddRectFilled(a + ImVec2(0, size.y - 50), a + size, IM_COL32(84, 70, 52, 255));
@@ -2758,7 +2502,7 @@ void SpritesTab() {
 			s_previewMode = m;
 		ImGui::PopStyleColor();
 	}
-	ImGui::SetNextItemWidth(200);
+	ImGui::SetNextItemWidth(std::min(200.f, ImGui::GetContentRegionAvail().x - TextWidth("Age") - 8));
 	ImGui::SliderInt("Age##preview", &s_previewAge, 0, 6, AGES[s_previewAge]);
 	ImGui::SetNextItemWidth(110);
 	ImGui::BeginDisabled(s_previewFaces);
@@ -2767,13 +2511,344 @@ void SpritesTab() {
 		s_previewExpr = shownFace;
 	ImGui::EndDisabled();
 	ImGui::Checkbox("Blink", &s_previewBlink);
-	ImGui::SameLine();
+	Along(CheckWidth("Every face in turn"));
 	ImGui::Checkbox("Every face in turn", &s_previewFaces);
 	ImGui::Spacing();
 	ImGui::PushTextWrapPos(0);
 	ImGui::TextDisabled("%s", about);
 	ImGui::PopTextWrapPos();
+}
+
+void SpritesTab() {
+	TakePicked();
+	if (Choice("One part", !s_whole))
+		s_whole = false;
+	ImGui::SameLine(0, 2);
+	if (Choice("Whole creature", s_whole))
+		s_whole = true;
+	ImGui::SameLine();
+	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
+								: "Draw or bring in each part, and place its joints.");
+	if (s_whole) {
+		WholeCreature();
+		return;
+	}
+	const Part pt = PartOf(s_part, s_previewFemale); // (as this frame began)
+	// three columns, or where they do not fit two, with the preview over the parts
+	const float all = ImGui::GetContentRegionAvail().x, side = 240, gap = ImGui::GetStyle().ItemSpacing.x;
+	const bool narrow = all < side + 600 + 220 + 2 * gap;
+	ImGui::BeginGroup();
+	if (narrow) {
+		BeginPanel("preview", ImVec2(side, std::floor(std::clamp(ImGui::GetContentRegionAvail().y * 0.46f, 200.f, 400.f))), ImGuiChildFlags_Borders);
+		LivePreview(true);
+		ImGui::EndChild();
+	}
+	BeginPanel("parts", ImVec2(side, 0), ImGuiChildFlags_None);
+	PartsColumn();
 	ImGui::EndChild();
+	ImGui::EndGroup();
+	ImGui::SameLine();
+	BeginPanel("middle", ImVec2(narrow ? 0 : std::min(716.f, all - side - 220 - 2 * gap), 0), ImGuiChildFlags_None);
+	const float room = ImGui::GetContentRegionAvail().x; // (all below is fitted to it)
+	// age
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "Age ");
+	for (int age = 0; age < 7; age++) {
+		Along(ButtonWidth(AGES[age]));
+		bool drawn = pt.drawnAt(age) || pt.from != NOT_TAKEN;
+		ImGui::PushStyleColor(ImGuiCol_Button, age == s_age ? ImVec4(0.26f, 0.43f, 0.67f, 1) : drawn ? ImVec4(0.16f, 0.24f, 0.2f, 1) : ImVec4(0.17f, 0.18f, 0.21f, 1));
+		if (ImGui::Button(fmt::format("{}##age", AGES[age]).c_str()))
+			s_age = age;
+		ImGui::PopStyleColor();
+	}
+	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are scaled from the nearest age drawn." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
+	// view
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "View");
+	for (auto& [key, label] : ViewsOf(s_part)) {
+		Along(ButtonWidth(fmt::format("o {}", label).c_str()));
+		bool done = pt.from != NOT_TAKEN || ViewReady(s_part, FindView(pt, s_age, key));
+		ImGui::PushStyleColor(ImGuiCol_Button, key == s_key ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+		if (ImGui::Button(fmt::format("{} {}##view{}", done ? "+" : "o", label, key).c_str())) {
+			s_key = key;
+			s_joint = 0;
+		}
+		ImGui::PopStyleColor();
+	}
+	Along(CheckWidth("Mirror facing left"));
+	bool mirror = pt.mirror;
+	if (ImGui::Checkbox("Mirror facing left", &mirror)) {
+		Change();
+		s_proj.parts[s_part].mirror = mirror; // (both sexes')
+		Changed();
+		if (mirror && s_key >= 4 && s_key < 8)
+			s_key -= 4;
+	}
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
+	if (s_part == 1) {
+		// the head: which face (the game's six feelings), eyes open or shut
+		auto faceDrawn = [&](int base) {
+			if (pt.from != NOT_TAKEN)
+				return true;
+			for (auto& [key, label] : ViewsOf(1))
+				if (ViewReady(1, FindView(pt, s_age, base + key)))
+					return true;
+			return false;
+		};
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Face");
+		for (int e = 0; e < 6; e++) {
+			Along(ButtonWidth(fmt::format("o {}", EXPRESSIONS[e]).c_str()));
+			bool done = faceDrawn(FaceBase(e, 0));
+			ImGui::PushStyleColor(ImGuiCol_Button, e == s_face ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+			if (ImGui::Button(fmt::format("{} {}##face{}", done ? "+" : "o", EXPRESSIONS[e], e).c_str()))
+				s_face = e, s_joint = 0;
+			ImGui::PopStyleColor();
+		}
+		if (pt.from == NOT_TAKEN) {
+			Along(TextWidth("o  not drawn: shows Neutral"));
+			ImGui::TextDisabled("o  not drawn: shows Neutral");
+		}
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Eyes");
+		for (int sh = 0; sh < 2; sh++) {
+			ImGui::SameLine();
+			bool done = faceDrawn(FaceBase(s_face, sh));
+			ImGui::PushStyleColor(ImGuiCol_Button, sh == s_shut ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
+			if (ImGui::Button(fmt::format("{} {}##eyes{}", done ? "+" : "o", sh ? "Shut" : "Open", sh).c_str()))
+				s_shut = sh, s_joint = 0;
+			ImGui::PopStyleColor();
+		}
+	}
+
+	// your drawing and the reference
+	ImGui::Spacing();
+	const float boxW = std::floor(std::clamp((room - 16) / 2, 120.f, narrow ? 400.f : 330.f)), boxH = boxW;
+	const float boxLeft = ImGui::GetCursorPosX();
+	ImGui::BeginGroup();
+	const View* cur = FindView(pt, s_age, CurKey());
+	const auto& hers = s_proj.hers[s_part].ages;
+	const bool own = hers.count(s_age) && hers.at(s_age).count(CurKey()); // (the females')
+	const char* whose = !s_previewFemale || !cur ? "Your drawing" : own ? "The females' own" : "The males'";
+	ImGui::AlignTextToFramePadding(); // (level with the reference's, which has a menu)
+	if (pt.from != NOT_TAKEN)
+		ImGui::TextColored(ImColor(GOLD), "%s", pt.from == LEFT_OUT ? "No tail" : (TakenName(s_proj.species, pt.from) + "'s").c_str());
+	else if (const std::string full = fmt::format("{}: {}, eyes {}", whose, EXPRESSIONS[s_face], s_shut ? "shut" : "open"); s_part == 1 && TextWidth(full.c_str()) <= boxW)
+		ImGui::TextColored(ImColor(GOLD), "%s", full.c_str());
+	else
+		ImGui::TextColored(ImColor(GOLD), "%s", whose);
+	DrawingBox(ImVec2(boxW, boxH));
+	// (what is under it stays under it, or the reference would be pushed away)
+	auto under = [&](float width) {
+		if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + gap + width <= boxLeft + boxW)
+			ImGui::SameLine();
+	};
+	if (ImGui::Button(cur ? "Replace..." : "Choose PNG...")) {
+		s_pickFor = {s_part, s_age, CurKey(), s_previewFemale};
+		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
+		SDL_ShowOpenFileDialog(PicturePicked, nullptr, nullptr, filters, 2, nullptr, false);
+	}
+	if (cur) {
+		under(CheckWidth("Remove background"));
+		bool cut = cur->cut;
+		if (ImGui::Checkbox("Remove background", &cut)) {
+			Change();
+			OwnView(s_part, s_previewFemale, s_age, CurKey()).cut = cut;
+			Changed();
+		}
+		if (!s_previewFemale || own) {
+			under(ButtonWidth("Remove"));
+			if (ImGui::Button("Remove")) {
+				Change();
+				DropView(s_part, s_previewFemale, s_age, CurKey());
+				Changed();
+			}
+			if (s_previewFemale && ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Take the females' own away: they have the males' again.");
+		}
+		if (ImGui::Button("Guess the joints")) {
+			Change();
+			View& v = OwnView(s_part, s_previewFemale, s_age, CurKey());
+			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
+			Changed();
+		}
+		under(TextWidth("Place:"));
+		ImGui::TextDisabled("Place:");
+		// (a body has six: on to further rows, never wider than the drawing,
+		// so that the reference stays beside it)
+		for (int k = 0; k < JointCount(s_part); k++) {
+			bool set = (int)cur->joints.size() > k && cur->joints[k].set();
+			const std::string name = fmt::format("{}{}", PARTS[s_part].joints[k], set ? "" : "?");
+			under(CheckWidth(name.c_str()));
+			if (ImGui::RadioButton(fmt::format("{}##j{}", name, k).c_str(), s_joint == k))
+				s_joint = k;
+		}
+
+	}
+	ImGui::EndGroup();
+	ImGui::SameLine(boxLeft + boxW + 16);
+	ImGui::BeginGroup();
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextColored(ImColor(GOLD), "Reference");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(std::min(250.f, boxW - TextWidth("Reference") - gap));
+	const BreedInfo* rb = FindBreed(s_proj.species, s_proj.refSlot);
+	if (ImGui::BeginCombo("##ref", rb ? BreedLabel(*rb).c_str() : breedSlotName(s_proj.refSlot).c_str())) {
+		for (auto& kb : KnownBreeds())
+			if (kb.species == s_proj.species && kb.parts.size() >= 14 && kb.bodyData && !(kb.slot == s_proj.slot && kb.imported))
+				if (ImGui::Selectable(fmt::format("{} ({})", BreedLabel(kb), breedSlotName(kb.slot)).c_str(), kb.slot == s_proj.refSlot)) {
+					Change();
+					s_proj.refSlot = kb.slot;
+					Changed();
+				}
+		ImGui::EndCombo();
+	}
+	ReferenceBox(ImVec2(boxW, boxH), s_proj.refSlot);
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + boxW);
+	ImGui::TextDisabled("The same part, age and picture from the breed chosen, with its joints: gold where it hangs, blue where the next part hangs. Its angles and sizes are what yours are fitted to.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+
+	// the pictures made
+	ImGui::Spacing();
+	const Made& made = MadePart(s_part, s_age, s_previewFemale);
+	ImGui::TextColored(ImColor(GOLD), pt.drawEach ? "Your bends, and the pictures made from them" : "The pictures the Builder makes");
+	if (pt.from != NOT_TAKEN)
+		ImGui::TextDisabled("%s", (pt.from == LEFT_OUT ? std::string("They have no tail.") : "Taken from " + TakenName(s_proj.species, pt.from) + ".") .append(" Choose \"Your drawings\" on the left, or a PNG, to draw it yourself.").c_str());
+	else if (!pt.drawn())
+		ImGui::TextDisabled("Nothing drawn for this part: the reference breed's is shown until there is.");
+	else if (!made.error.empty())
+		ImGui::TextColored(ImColor(RED), "Can't make them yet: %s.", made.error.c_str());
+	else {
+		const char* names[10] = {"right 1", "right 2", "right 3", "right 4", "left 1", "left 2", "left 3", "left 4", "toward", "away"};
+		int base = s_part == 1 ? FaceBase(s_face, s_shut) : 0;
+		const float ten = std::floor((room - 9 * gap) / 10), each = ten < 50 ? 62 : std::min(62.f, ten);
+		for (int f = 0; f < 10; f++) {
+			if (f && (f != 5 || ten >= 50)) // (or five to a row)
+				ImGui::SameLine();
+			ImGui::BeginGroup();
+			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, base + f), s_gen, ImVec2(each, each), false);
+			ImGui::TextDisabled("%s", names[f]);
+			ImGui::EndGroup();
+		}
+		ImGui::TextDisabled(pt.drawEach ? "Each bend is your own drawing, placed at its joint; a missing one is the nearest bend turned to fit."
+										 : "Turned about the first joint to each of the reference's angles; facing left %s.",
+			pt.mirror ? "is mirrored" : "is your own drawing");
+	}
+	// a head: every face, each view of each feeling, eyes open and shut
+	if (s_part == 1 && UsesDrawing(1, s_previewFemale) && made.error.empty()) {
+		ImGui::Spacing();
+		ImGui::TextColored(ImColor(GOLD), "Every face");
+		Along(TextWidth("green: your drawing   dim: shows another face   click one to draw it"));
+		ImGui::TextDisabled("green: your drawing   dim: shows another face   click one to draw it");
+		ImDrawList* gdl = ImGui::GetWindowDrawList();
+		// (the six feelings side by side, or in two rows of three)
+		const int feelings = room - 144 >= 12 * 36 ? 6 : 3;
+		const float cw = std::floor(std::min(46.f, (room - 92 - (feelings - 1) * 12 - 2) / (2 * feelings))), x0 = ImGui::GetCursorPosX();
+		const float line = ImGui::GetTextLineHeight(); // ("shut" is a line lower: they would touch)
+		auto colX = [&](int c) { return x0 + 92 + (c / 2) * (2 * cw + 10) + (c % 2) * (cw + 2); };
+		for (int first = 0; first < 6; first += feelings) {
+			ImGui::Dummy(ImVec2(80, 0));
+			for (int c = 0; c < 2 * feelings; c++) {
+				ImGui::SameLine(colX(c));
+				ImGui::Dummy(ImVec2(cw, 14 + line));
+				gdl->AddText(ImGui::GetItemRectMin() + ImVec2(0, c % 2 ? line : 0), c % 2 ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : ImGui::GetColorU32(ImGuiCol_Text), c % 2 ? "shut" : EXPRESSIONS[first + c / 2]);
+			}
+			for (auto& [key, label] : ViewsOf(1)) {
+				ImGui::BeginGroup();
+				ImGui::Dummy(ImVec2(80, cw / 2 - 10));
+				ImGui::TextDisabled("%s", label);
+				ImGui::EndGroup();
+				for (int c = 2 * first; c < 2 * (first + feelings); c++) {
+					ImGui::SameLine(colX(c - 2 * first));
+					int b = FaceBase(c / 2, c % 2);
+					FaceSrc fs = ResolveFace(1, pt, s_age, b, key);
+					int f = b + key;
+					bool sel = c / 2 == s_face && c % 2 == s_shut && key == s_key;
+					if (Thumb(fmt::format("face{}", f).c_str(), f < (int)made.frames.size() ? &made.frames[f] : nullptr, fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, f), s_gen, ImVec2(cw, cw), false, nullptr))
+						s_face = c / 2, s_shut = c % 2, s_key = key, s_joint = 0;
+					ImVec2 a0 = ImGui::GetItemRectMin(), a1 = ImGui::GetItemRectMax();
+					if (fs.own)
+						gdl->AddRect(a0, a1, GREEN, 0, 0, 2);
+					else
+						gdl->AddRectFilled(a0, a1, IM_COL32(30, 32, 39, 140));
+					if (sel)
+						gdl->AddRect(a0 - ImVec2(2, 2), a1 + ImVec2(2, 2), IM_COL32(255, 255, 255, 255), 0, 0, 2);
+				}
+			}
+		}
+		ImGui::TextDisabled(pt.mirror ? "Facing left is mirrored from facing right, face by face." : "Facing left is drawn face by face.");
+	}
+
+	// every age
+	ImGui::Spacing();
+	ImGui::TextColored(ImColor(GOLD), "Every age of this picture");
+	const float seven = std::floor((room - 6 * gap) / 7), wide = seven < 71 ? 78 : std::min(90.f, seven);
+	for (int age = 0; age < 7; age++) {
+		if (age)
+			Along(wide);
+		ImGui::BeginGroup();
+		const std::vector<Pic>* fr = nullptr;
+		const std::vector<std::vector<Pt>>* jt = nullptr;
+		const Pic* p = nullptr;
+		if (ShownPart(s_part, age, s_previewFemale, fr, jt) && CurKey() < (int)fr->size())
+			p = &(*fr)[CurKey()];
+		if (Thumb(fmt::format("age{}", age).c_str(), p, fmt::format("age/{}/{}/{}/{}", s_part, age, (int)s_previewFemale, CurKey()), s_gen, ImVec2(wide, 74), age == s_age))
+			s_age = age;
+		bool drawn = pt.drawnAt(age) || pt.from != NOT_TAKEN;
+		ImGui::TextColored(drawn ? ImColor(GREEN) : ImColor(ImGui::GetStyleColorVec4(ImGuiCol_Text)), "%s", AGES[age]);
+		ImGui::TextDisabled("%s", drawn ? "drawn" : pt.drawn() ? "scaled" : "reference");
+		ImGui::EndGroup();
+	}
+	ImGui::EndChild();
+	if (!narrow) {
+		ImGui::SameLine();
+		BeginPanel("preview", ImVec2(0, 0), ImGuiChildFlags_Borders);
+		LivePreview(false);
+		ImGui::EndChild();
+	}
+}
+
+void Along(float width, float apart) {
+	const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
+	const float gap = apart < 0 ? ImGui::GetStyle().ItemSpacing.x : apart;
+	if (ImGui::GetItemRectMax().x + gap + width <= right)
+		ImGui::SameLine(0, gap);
+}
+void FitInGame(const char* name, ImVec2 size, ImVec2 at) {
+	const ImVec2 game = ImGui::GetIO().DisplaySize, corner = ImGui::GetMainViewport()->Pos;
+	auto fit = [&](ImVec2& s, ImVec2& p) { // (p in the game's window; the toolbar stays in view if there is room)
+		s = ImVec2(std::min(s.x, game.x - 20), std::min(s.y, game.y - 60));
+		p = ImVec2(std::clamp(p.x, 10.f, std::max(10.f, game.x - 10 - s.x)), std::clamp(p.y, 10.f, std::max(10.f, game.y - 10 - s.y)));
+	};
+	const ImGuiWindow* w = ImGui::FindWindowByName(name);
+	if (!w) {
+		fit(size, at);
+		ImGui::SetNextWindowSize(size, ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowPos(corner + at, ImGuiCond_FirstUseEver);
+		return;
+	}
+	static std::map<ImGuiID, ImVec2> s_in; // (the game's window when it was last looked at: only a change moves it, not the player's own dragging)
+	ImVec2& in = s_in[w->ID];
+	if (w->ViewportOwned || (in.x == game.x && in.y == game.y))
+		return;
+	in = game;
+	size = w->SizeFull, at = w->Pos - corner;
+	if (at.x + size.x <= game.x && at.y + size.y <= game.y)
+		return;
+	fit(size, at);
+	ImGui::SetNextWindowSize(size, ImGuiCond_Always);
+	ImGui::SetNextWindowPos(corner + at, ImGuiCond_Always);
+}
+float TextWidth(const char* text) {
+	return ImGui::CalcTextSize(text, nullptr, true).x;
+}
+float ButtonWidth(const char* label) {
+	return TextWidth(label) + ImGui::GetStyle().FramePadding.x * 2;
+}
+float CheckWidth(const char* label) {
+	return ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + TextWidth(label);
 }
 
 bool Choice(const char* label, bool chosen) {
@@ -3094,8 +3169,8 @@ void DrawBreedBuilder() {
 	if (!s_open)
 		return;
 	ImVec2 disp = ImGui::GetIO().DisplaySize;
-	ImGui::SetNextWindowSize(ImVec2(std::min(1460.f, disp.x - 20), std::min(900.f, disp.y - 60)), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowPos(ImVec2(10, 50), ImGuiCond_FirstUseEver);
+	FitInGame("###breedbuilder", ImVec2(1460, devenv("OPENC2E_TEST_BREED_BUILDER") ? 9999.f : 900.f), ImVec2(10, 50)); // (tests: as tall as the game's window, to see what is scrolled to)
+	ImGui::SetNextWindowSizeConstraints(ImVec2(std::min(620.f, disp.x - 20), std::min(400.f, disp.y - 60)), ImVec2(FLT_MAX, FLT_MAX)); // (everything fits down to this)
 	std::string title = WizardShown() ? WizardTitle() + "###breedbuilder" : s_haveProject ? fmt::format("Breed Builder   -   {} (project)###breedbuilder", s_proj.name) : std::string("Breed Builder###breedbuilder");
 	if (!ImGuiUtils::BeginWindow(title.c_str(), &s_open)) {
 		if (s_open)

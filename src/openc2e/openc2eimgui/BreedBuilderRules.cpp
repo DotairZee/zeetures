@@ -233,20 +233,21 @@ void Assimilated(const Recipes::Chosen& chosen) {
 			pics[step] = PaintParts(parts);
 		}
 	}
-	const float w = (ImGui::GetContentRegionAvail().x - 5 * 4) / 6;
+	const int across = ImGui::GetContentRegionAvail().x < 6 * 92 ? 3 : 6; // (room for the words under each)
+	const float w = std::floor((ImGui::GetContentRegionAvail().x - (across - 1) * 4) / across), tall = 96 + 17 + 2 * ImGui::GetTextLineHeight() + 6;
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const char* unit = is("pace", "quick") ? "min" : is("pace", "season") ? "season" : "day";
 	for (int i = 0; i < 6; i++) {
-		const ImVec2 a = p + ImVec2(i * (w + 4), 0), b = a + ImVec2(w, 96);
+		const ImVec2 a = p + ImVec2(i % across * (w + 4), i / across * tall), b = a + ImVec2(w, 96);
 		ImVec2 corner;
 		Checker(dl, a, b);
 		FitPic(dl, TexOf(fmt::format("rules/turn{}", i), pics[i], gen), a, b, 2, corner);
 		dl->AddText(ImVec2(a.x + 2, b.y + 2), GOLD, steps[i]);
 		if (i)
-			dl->AddText(ImVec2(a.x + 2, b.y + 17), IM_COL32(150, 150, 156, 255), is("pace", "quick") ? fmt::format("a few {} on", unit).c_str() : fmt::format("{} {}", unit, i).c_str());
+			PaintText(dl, ImVec2(a.x + 2, b.y + 17), IM_COL32(150, 150, 156, 255), (is("pace", "quick") ? fmt::format("a few {} on", unit) : fmt::format("{} {}", unit, i)).c_str(), w - 2);
 	}
-	ImGui::Dummy(ImVec2(0, 132));
+	ImGui::Dummy(ImVec2(0, tall * (6 / across)));
 	Hint(is("antibodies", "yes") ? "A healthy one can fight it off before it is done; one who has is safe from it." : "Nothing in their body can fight it off: only the Cryolab can.");
 	Hint(is("passes", "self") ? "Only the breed's own pass it on." : "Those turned pass it on too: one of them can turn a whole world.");
 }
@@ -274,7 +275,8 @@ void RecipePanel() {
 	for (auto& o : r->options) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(o.label.c_str());
-		ImGui::SameLine(130);
+		if (ImGui::GetContentRegionMax().x >= 130 + 150) // (or under its name)
+			ImGui::SameLine(130);
 		ImGui::SetNextItemWidth(-1);
 		std::string now;
 		for (auto& c : o.choices)
@@ -293,7 +295,8 @@ void RecipePanel() {
 	}
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("Passed down");
-	ImGui::SameLine(130);
+	if (ImGui::GetContentRegionMax().x >= 130 + 150)
+		ImGui::SameLine(130);
 	for (bool rec : {false, true}) {
 		if (Choice(rec ? "Recessive" : "Dominant", g && g->recessive == rec) && g && g->recessive != rec) {
 			Change();
@@ -417,8 +420,9 @@ void NewRule() {
 		ChangedText();
 	}
 	ImGui::EndDisabled();
-	ImGui::SameLine();
-	ImGui::TextDisabled("%s", smells && name.empty() ? "name a scent first" : line.c_str());
+	const std::string about = smells && name.empty() ? "name a scent first" : line;
+	Along(std::min(200.f, TextWidth(about.c_str())));
+	ImGui::TextDisabled("%s", about.c_str());
 }
 
 void OwnRules() {
@@ -441,7 +445,7 @@ void OwnRules() {
 		ImGui::PopID();
 	}
 	if (p.rules.empty())
-		Hint("None yet. Make one below: for example, one of the breed gives off a scent called \"lullaby\", and anyone else who smells it grows calmer.");
+		Hint("None yet. Make one below: for example, one of the breed gives off a scent called lullaby, and anyone else who smells it grows calmer.");
 	for (auto& e : p.errors) {
 		ImGui::PushTextWrapPos(0);
 		ImGui::TextColored(ImColor(RED), "Line %d is left out: %s.", e.line, e.why.c_str());
@@ -460,12 +464,10 @@ void OwnRules() {
 	NewRule();
 	ImGui::EndChild();
 	ImGui::Separator();
-	ImGui::TextDisabled("The rules as text. The");
-	ImGui::SameLine(0, ImGui::CalcTextSize(" ").x);
+	ImGui::TextDisabled("The rules as text. Their words:");
+	Along(TextWidth("Pheromone Guide"), TextWidth(" "));
 	if (ImGui::TextLink("Pheromone Guide"))
 		OpenHelpTopic("Pheromone Guide"); // (data/help/help-topics.md)
-	ImGui::SameLine(0, ImGui::CalcTextSize(" ").x);
-	ImGui::TextDisabled("has every word they can use.");
 	static char text[16384];
 	static std::string shown;
 	static bool editing = false;
@@ -497,13 +499,18 @@ std::vector<std::string> RuleProblems() {
 void RulesTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
-	BeginPanel("recipes", ImVec2(220, 0), ImGuiChildFlags_Borders);
+	// (in a narrow window the rule chosen is under the list)
+	const bool narrow = w < 800;
+	ImGui::BeginGroup();
+	BeginPanel("recipes", ImVec2(narrow ? 270 : 220, narrow ? std::floor(ImGui::GetContentRegionAvail().y * 0.5f) : 0), ImGuiChildFlags_Borders);
 	RecipeList();
 	ImGui::EndChild();
-	ImGui::SameLine();
-	BeginPanel("recipe", ImVec2((w - 220) * 0.42f, 0), ImGuiChildFlags_Borders);
+	if (!narrow)
+		ImGui::SameLine();
+	BeginPanel("recipe", ImVec2(narrow ? 270 : (w - 220) * 0.42f, 0), ImGuiChildFlags_Borders);
 	RecipePanel();
 	ImGui::EndChild();
+	ImGui::EndGroup();
 	ImGui::SameLine();
 	BeginPanel("own", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	OwnRules();

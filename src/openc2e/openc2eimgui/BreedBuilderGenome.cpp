@@ -805,6 +805,8 @@ Words HowMuch(float z, const std::string& low, const std::string& high, float us
 	return {w + ".", a >= 1.5f};
 }
 
+float s_dialWide = 176; // the Nature page's sliders (longer in one wide column)
+
 // one row: its name, the word at each end, the slider, and what it comes to
 bool Row(const char* name, const char* low, const char* high, float& v, float lo, float hi, float mark, float* spread, const Words& words, const std::string& about, float wordsWidth, const float* reach = nullptr) {
 	const float x = ImGui::GetCursorPosX();
@@ -815,15 +817,15 @@ bool Row(const char* name, const char* low, const char* high, float& v, float lo
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("%s", low);
 	ImGui::SameLine(x + 190);
-	const bool changed = Dial(name, 176, v, lo, hi, mark, spread, reach);
+	const bool changed = Dial(name, s_dialWide, v, lo, hi, mark, spread, reach);
 	if ((over || ImGui::IsItemHovered()) && !ImGui::IsItemActive() && !about.empty())
 		ImGuiUtils::SetTooltip("%s%s%s", about.c_str(), reach && (reach[0] > lo || reach[1] < hi) ? "\nThe struck-out part is further than their genes can go." : "", spread ? "\nDrag the end of the green band to make them vary less. Right-click to put it back." : "\nRight-click to put it back.");
-	ImGui::SameLine(x + 372);
+	ImGui::SameLine(x + 196 + s_dialWide);
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextDisabled("%s", high);
-	ImGui::SameLine(x + 462);
+	ImGui::SameLine(x + 286 + s_dialWide);
 	ImGui::AlignTextToFramePadding();
-	ImGui::PushTextWrapPos(x + 462 + wordsWidth);
+	ImGui::PushTextWrapPos(x + 286 + s_dialWide + wordsWidth);
 	if (words.strong)
 		ImGui::TextColored(ImColor(GOLD), "%s", words.text.c_str());
 	else
@@ -1119,13 +1121,14 @@ void NaturePage() {
 				SetGenome(s_choices[i].label, i == 0 ? Bytes() : s_choices[i].bytes);
 		ImGui::EndCombo();
 	}
-	ImGui::SameLine();
+	Along(ButtonWidth("Import Genome..."));
 	if (ImGui::Button("Import Genome..."))
 		AskForFile("genome", "Creatures 2 genomes", "gen");
-	ImGui::SameLine();
+	Along(ButtonWidth("Save Genome As..."));
 	if (ImGui::Button("Save Genome As..."))
 		AskForFile("genome-save", "Creatures 2 genomes", "gen", true, CleanName(s_proj.name) + ".gen");
-	ImGui::SameLine(0, 24);
+	Along(TextWidth("Compare with") + 8 + 190, 24);
+	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Compare with");
 	ImGui::SameLine();
 	ImGui::SetNextItemWidth(190);
@@ -1137,10 +1140,11 @@ void NaturePage() {
 	}
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("The blue mark on each slider is this creature's setting.");
-	ImGui::SameLine(0, 24);
+	const std::string character = CharacterNow();
+	Along(TextWidth("A character") + 8 + ButtonWidth(character.c_str()) + ImGui::GetFrameHeight(), 24);
+	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "A character");
 	ImGui::SameLine();
-	const std::string character = CharacterNow();
 	if (ImGui::BeginCombo("##character", character.c_str(), ImGuiComboFlags_WidthFitPreview)) {
 		if (ImGui::Selectable("None", character == "None"))
 			BeA(NO_CHARACTER, true);
@@ -1155,17 +1159,20 @@ void NaturePage() {
 		ImGui::EndCombo();
 	}
 	ImGui::Separator();
-	const float full = ImGui::GetContentRegionAvail().x, left = std::floor(full * 0.5f);
+	// (side by side; in a narrow window, one under the other)
+	const bool stacked = ImGui::GetContentRegionAvail().x < 1140;
+	const float full = ImGui::GetContentRegionAvail().x, left = stacked ? full - ImGui::GetStyle().ScrollbarSize : std::floor(full * 0.5f);
 	const float top = ImGui::GetCursorPosY();
 	BreedTraits::Traits& t = s_proj.traits;
 	// (the rows spread out to fill a taller window: 24 of them on the right, 3
 	// headings, the life bar, and some lines of what has changed)
 	const float needs = 24 * ImGui::GetFrameHeightWithSpacing() + 10 * ImGui::GetTextLineHeightWithSpacing() + 28;
-	const float apart = std::floor(std::clamp((ImGui::GetContentRegionAvail().y - needs) / 24, 0.f, 9.f));
+	const float apart = stacked ? 0 : std::floor(std::clamp((ImGui::GetContentRegionAvail().y - needs) / 24, 0.f, 9.f));
 	const ImVec2 usual = ImGui::GetStyle().ItemSpacing;
 	auto spread = [&] { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(usual.x, usual.y + apart)); };
-	BeginPanel("nature-left", ImVec2(left - 8, 0));
-	const float words = left - 8 - 462 - 24;
+	BeginPanel("nature-left", ImVec2(stacked ? 0 : left - 8, 0));
+	s_dialWide = stacked ? std::clamp(left - 8 - 286 - 24 - 190, 176.f, 420.f) : 176;
+	const float words = left - 8 - 286 - s_dialWide - 24;
 	spread();
 	Heading("Temperament");
 	for (int i = 0; i < NUM_TRAITS; i++) {
@@ -1189,7 +1196,7 @@ void NaturePage() {
 	ImGui::PopStyleVar();
 	ImGui::Spacing();
 	Heading("The creature you are making");
-	const float width = ImGui::GetContentRegionAvail().x, high = std::max(150.f, ImGui::GetContentRegionAvail().y - 4);
+	const float width = ImGui::GetContentRegionAvail().x, high = stacked ? 190 : std::max(150.f, ImGui::GetContentRegionAvail().y - 4);
 	const ImVec2 at = ImGui::GetCursorScreenPos(), box(std::clamp(std::floor(high * 0.8f), 104.f, std::floor(width * 0.34f)), high);
 	Pic pic = Compose(4, s_previewFemale, WalkPoses(4, s_previewFemale)[0]);
 	static int picGen = 0, picKey = -1;
@@ -1235,9 +1242,13 @@ void NaturePage() {
 		}
 	}
 	ImGui::EndGroup();
-	ImGui::EndChild();
-	ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + left, top));
-	BeginPanel("nature-right", ImVec2(0, 0));
+	if (stacked)
+		ImGui::Spacing();
+	else {
+		ImGui::EndChild();
+		ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + left, top));
+		BeginPanel("nature-right", ImVec2(0, 0));
+	}
 	spread();
 	Heading("Drives: how strongly each need is felt");
 	for (int d = 0; d < NUM_DRIVES; d++) {
@@ -1307,7 +1318,7 @@ void NaturePage() {
 	if (changes.empty())
 		Hint("Nothing yet: as they come. The breed's founders have all this; their young inherit it as any creature does.");
 	else {
-		ImGui::SameLine(0, 20);
+		Along(ButtonWidth("Undo all changes"), 20);
 		if (ImGui::SmallButton("Undo all changes")) {
 			Change();
 			s_proj.dials.clear();
@@ -1340,7 +1351,7 @@ void Bar(const char* name, float times, const char* less, const char* more, bool
 	ImGui::TextUnformatted(name);
 	ImGui::SameLine(130);
 	const ImVec2 p = ImGui::GetCursorScreenPos();
-	const float w = 190, mid = p.x + w / 2, h = ImGui::GetFrameHeight();
+	const float w = std::clamp(ImGui::GetContentRegionAvail().x - TextWidth("a little more") - 12, 60.f, 190.f), mid = p.x + w / 2, h = ImGui::GetFrameHeight();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	dl->AddRectFilled(p + ImVec2(0, 5), p + ImVec2(w, h - 5), IM_COL32(44, 46, 54, 255));
 	const float x = std::clamp(std::log(times) / std::log(3.f), -1.f, 1.f) * w / 2;
@@ -1368,11 +1379,12 @@ void Odds(const char* name, float share, const std::string& note) {
 	ImGui::PopTextWrapPos();
 }
 
-void BodyPage() {
-	MakeGenes();
+int Breathes() { // (0 air, 1 both, 2 water)
+	return s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0;
+}
+
+void AbilitiesPanel() {
 	BreedTraits::Traits& t = s_proj.traits;
-	const float full = ImGui::GetContentRegionAvail().x;
-	BeginPanel("about", ImVec2(full * 0.30f, 0), ImGuiChildFlags_Borders);
 	const float indent = 100;
 	auto label = [&](const char* text) {
 		ImGui::AlignTextToFramePadding();
@@ -1385,7 +1397,7 @@ void BodyPage() {
 	};
 	Heading("Getting about");
 	label("Flight");
-	ImGui::SetNextItemWidth(170);
+	ImGui::SetNextItemWidth(std::min(170.f, ImGui::GetContentRegionAvail().x));
 	if (ImGui::BeginCombo("##flight", Flight::styleName(t.flight))) {
 		for (int s = 0; s < Flight::STYLE_COUNT; s++)
 			if (ImGui::Selectable(Flight::styleName(s), s == t.flight) && s != t.flight) {
@@ -1410,9 +1422,9 @@ void BodyPage() {
 	} else
 		note("They walk, climb, and swim.");
 	label("Breathes");
-	const int breathes = s_proj.dials.count("breathes") ? s_proj.dials.at("breathes") : 0;
+	const int breathes = Breathes();
 	static const char* kinds[] = {"Air only", "Air and water", "Water only"};
-	ImGui::SetNextItemWidth(170);
+	ImGui::SetNextItemWidth(std::min(170.f, ImGui::GetContentRegionAvail().x));
 	if (ImGui::BeginCombo("##breathes", kinds[std::clamp(breathes, 0, 2)])) {
 		for (int k = 0; k < 3; k++)
 			if (ImGui::Selectable(kinds[k], k == breathes) && k != breathes) {
@@ -1433,7 +1445,7 @@ void BodyPage() {
 	label("Rich milk");
 	const int milk = t.founders.count("richmilk") ? (int)std::lround(t.founders.at("richmilk") * 2) : -1;
 	static const char* copies[] = {"By chance", "None", "One copy", "Two copies"};
-	ImGui::SetNextItemWidth(170);
+	ImGui::SetNextItemWidth(std::min(170.f, ImGui::GetContentRegionAvail().x));
 	if (ImGui::BeginCombo("##milk", copies[milk + 1])) {
 		for (int k = -1; k <= 2; k++)
 			if (ImGui::Selectable(copies[k + 1], k == milk) && k != milk) {
@@ -1460,9 +1472,10 @@ void BodyPage() {
 	}
 	ImGui::NewLine();
 	note(s_proj.milkOnly ? "As Kai norns: a baby lives on the milk of its own breed, or the Baby's Milk vendor, until they are a child." : "Babies eat what they find, as most do.");
-	ImGui::EndChild();
-	ImGui::SameLine();
-	BeginPanel("gifts", ImVec2(full * 0.40f, 0), ImGuiChildFlags_Borders);
+}
+
+void GiftsPanel() {
+	BreedTraits::Traits& t = s_proj.traits;
 	Heading("Gifts, and what they cost");
 	Hint("The same changes lightning and the Cryolab make, with the same costs. They hatch with them, for life, and pass them down.");
 	BeginPanel("giftlist", ImVec2(0, -178));
@@ -1501,7 +1514,11 @@ void BodyPage() {
 			g = GiftOf(key);
 		}
 		if (g) {
-			ImGui::SameLine(ImGui::GetContentRegionMax().x - 160);
+			const float at = ImGui::GetContentRegionMax().x - 160;
+			if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + 4 <= at)
+				ImGui::SameLine(at);
+			else // (under a long name)
+				ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 24);
 			for (bool r : {false, true}) {
 				if (Choice(r ? "Recessive" : "Dominant", g->recessive == r) && g->recessive != r) {
 					Change();
@@ -1539,14 +1556,16 @@ void BodyPage() {
 		Bar("Sleepiness", c.up[7] * std::exp(s_gains[6]), "less", "more");
 		Bar("Tires", c.up[6] * std::exp(s_gains[5]), "less", "more");
 	}
-	ImGui::EndChild();
-	ImGui::SameLine();
-	BeginPanel("young", ImVec2(0, 0), ImGuiChildFlags_Borders);
+}
+
+void YoungPanel() {
+	const BreedTraits::Traits& t = s_proj.traits;
+	const int breathes = Breathes();
 	Heading("Their young");
 	static int other = 0;
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextUnformatted("One of them, and");
-	ImGui::SameLine();
+	Along(ButtonWidth("one from another breed") + ImGui::GetFrameHeight());
 	ImGui::SetNextItemWidth(-1);
 	const char* others[] = {"one from the same breed", "one from another breed"};
 	static bool chosen = false;
@@ -1591,13 +1610,14 @@ void BodyPage() {
 		const ImVec2 p = ImGui::GetCursorScreenPos();
 		ImDrawList* dl = ImGui::GetWindowDrawList();
 		static const char* who[] = {"shows it", "carries it", "carries it", "neither"};
-		const float w = std::min(84.f, ImGui::GetContentRegionAvail().x / 4 - 4);
+		const int across = ImGui::GetContentRegionAvail().x / 4 - 4 < 72 ? 2 : 4; // (room for the words under each)
+		const float w = std::floor(std::min(84.f, ImGui::GetContentRegionAvail().x / across - 4));
 		static int gen = 0, was = -1;
 		if (was != s_gen)
 			was = s_gen, gen++;
 		const Tex& tex = TexOf("genome/baby", was == s_gen && gen ? Compose(0, true, WalkPoses(0, true)[0]) : Pic(), gen);
 		for (int i = 0; i < 4; i++) {
-			const ImVec2 a = p + ImVec2(i * (w + 4), 0), b = a + ImVec2(w, 92);
+			const ImVec2 a = p + ImVec2(i % across * (w + 4), i / across * 96), b = a + ImVec2(w, 92);
 			dl->AddRectFilled(a, b, IM_COL32(34, 36, 44, 255));
 			if (i == 0)
 				dl->AddRect(a, b, GOLD);
@@ -1606,8 +1626,31 @@ void BodyPage() {
 			const ImVec2 ts = ImGui::CalcTextSize(who[i]);
 			dl->AddText(ImVec2(a.x + (w - ts.x) / 2, b.y - 17), i == 0 ? GOLD : IM_COL32(150, 150, 156, 255), who[i]);
 		}
-		ImGui::Dummy(ImVec2(0, 96));
+		ImGui::Dummy(ImVec2(0, 96 * (4 / across)));
 	}
+}
+
+void BodyPage() {
+	MakeGenes();
+	const float full = ImGui::GetContentRegionAvail().x;
+	const bool narrow = full < 1040; // (two columns: their young under their abilities)
+	BeginPanel("about", ImVec2(narrow ? std::max(290.f, full * 0.42f) : full * 0.30f, 0), ImGuiChildFlags_Borders);
+	AbilitiesPanel();
+	if (narrow) {
+		ImGui::Spacing();
+		ImGui::Separator();
+		YoungPanel();
+	}
+	ImGui::EndChild();
+	ImGui::SameLine();
+	BeginPanel("gifts", ImVec2(narrow ? 0 : full * 0.40f, 0), ImGuiChildFlags_Borders);
+	GiftsPanel();
+	ImGui::EndChild();
+	if (narrow)
+		return;
+	ImGui::SameLine();
+	BeginPanel("young", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	YoungPanel();
 	ImGui::EndChild();
 }
 
@@ -1710,7 +1753,7 @@ void EveryGene() {
 	static const char* kinds[] = {"Every kind", "Brain", "Chemistry", "Creature", "Organs"};
 	ImGui::SetNextItemWidth(130);
 	ImGui::Combo("##kind", &kind, kinds, 5);
-	ImGui::SameLine();
+	Along(CheckWidth("Only those changed"));
 	ImGui::Checkbox("Only those changed", &changedOnly);
 	// what each does, in words (the Science Kit's), for the genes in force
 	static std::vector<std::string> says;
@@ -1743,10 +1786,12 @@ void EveryGene() {
 		}
 		show.push_back((int)i);
 	}
-	ImGui::SameLine();
-	ImGui::TextDisabled("%d genes, %d shown", inForce, (int)show.size());
+	const std::string count = fmt::format("{} genes, {} shown", inForce, show.size());
+	Along(TextWidth(count.c_str()));
+	ImGui::TextDisabled("%s", count.c_str());
 	const float w = ImGui::GetContentRegionAvail().x;
-	if (ImGui::BeginTable("genes", 6, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable, ImVec2(w * 0.64f, 0))) {
+	const bool stacked = w < 760; // (the gene chosen under the list, not beside it)
+	if (ImGui::BeginTable("genes", 6, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable, stacked ? ImVec2(0, std::floor(ImGui::GetContentRegionAvail().y * 0.5f)) : ImVec2(w * 0.64f, 0))) {
 		ImGui::TableSetupScrollFreeze(0, 1);
 		ImGui::TableSetupColumn("No.", ImGuiTableColumnFlags_WidthFixed, 40);
 		ImGui::TableSetupColumn("Kind", ImGuiTableColumnFlags_WidthFixed, 100);
@@ -1791,7 +1836,8 @@ void EveryGene() {
 		ImGui::PopTextWrapPos();
 		ImGui::EndTable();
 	}
-	ImGui::SameLine();
+	if (!stacked)
+		ImGui::SameLine();
 	BeginPanel("gene", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	if (picked < 0 || picked >= (int)s_genes.size()) {
 		Heading("One gene");
@@ -1828,7 +1874,7 @@ void EveryGene() {
 			ImGui::EndChild();
 			return;
 		}
-		ImGui::SameLine();
+		Along(ButtonWidth("Add another like it"));
 		if (ImGui::Button("Add another like it")) {
 			Change();
 			s_proj.addedGenes.push_back(g.b);
@@ -1839,7 +1885,7 @@ void EveryGene() {
 		for (auto& [at, v] : s_proj.geneBytes)
 			edited |= g.from >= 0 && at.first == g.from;
 		if (edited) {
-			ImGui::SameLine();
+			Along(ButtonWidth("Undo changes"));
 			if (ImGui::Button("Undo changes")) {
 				Change();
 				std::erase_if(s_proj.geneBytes, [&](auto& e) { return e.first.first == g.from; });
@@ -1861,8 +1907,8 @@ void EveryGene() {
 		bool on = (g.b[5] & bit) != 0;
 		if (ImGui::Checkbox(text, &on))
 			SetGeneByte(g, 5, g.b[5] ^ bit);
-		if (bit != 2 && bit != 32)
-			ImGui::SameLine();
+		if (bit == 1 || bit == 4)
+			Along(CheckWidth(bit == 1 ? "Can be doubled" : "Switched off"));
 	}
 	ImGui::Separator();
 	auto names = ByteNames(g);
@@ -1896,24 +1942,28 @@ void EveryGene() {
 					SetGeneByte(g, DATA + 1 + (int)i, std::clamp(v, 0, 255));
 				ImGui::PopID();
 				if (i % 4 != 3)
-					ImGui::SameLine();
+					Along(60);
 			}
 	} else {
 		for (size_t i = 0; i < names.size() && DATA + i < g.b.size(); i++) {
 			ImGui::PushID((int)i);
 			int v = g.b[DATA + i];
 			const bool chemical = names[i].find("hemical") != std::string::npos && !(g.b[0] == 1 && g.b[1] == 3);
-			ImGui::SetNextItemWidth(chemical ? 200 : 100);
+			const float wide = chemical ? 200 : 100;
+			const char* label = names[i].c_str();
+			if (ImGui::GetContentRegionAvail().x < wide + ImGui::GetStyle().ItemInnerSpacing.x + TextWidth(label)) // (its name over it)
+				ImGui::TextUnformatted(label), label = "##value";
+			ImGui::SetNextItemWidth(wide);
 			if (chemical) {
 				const std::string now = v < (int)chemicals.size() && chemicals[v].size() > 1 ? fmt::format("{} {}", v, chemicals[v]) : fmt::format("{}", v);
-				if (ImGui::BeginCombo(names[i].c_str(), v == 0 ? "none" : now.c_str())) {
+				if (ImGui::BeginCombo(label, v == 0 ? "none" : now.c_str())) {
 					for (int c = 0; c < 256; c++)
 						if (ImGui::Selectable(c == 0 ? "none" : fmt::format("{} {}", c, c < (int)chemicals.size() ? chemicals[c] : "").c_str(), c == v) && c != v)
 							SetGeneByte(g, DATA + (int)i, c);
 					ImGui::EndCombo();
 				}
 			} else {
-				ImGui::InputInt(names[i].c_str(), &v, 1, 16);
+				ImGui::InputInt(label, &v, 1, 16);
 				if (ImGui::IsItemDeactivatedAfterEdit() || (v != g.b[DATA + i] && !ImGui::IsItemActive()))
 					SetGeneByte(g, DATA + (int)i, std::clamp(v, 0, 255));
 			}

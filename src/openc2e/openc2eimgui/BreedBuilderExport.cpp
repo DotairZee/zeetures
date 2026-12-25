@@ -311,7 +311,7 @@ void ExportWindow() {
 	}
 	if (!s_exportOpen || !s_haveProject)
 		return;
-	ImGui::SetNextWindowSize(ImVec2(680, 560), ImGuiCond_FirstUseEver);
+	FitInGame("###exportbreed", ImVec2(680, 560));
 	if (!ImGuiUtils::BeginWindow(fmt::format("Export Zip: {}###exportbreed", s_proj.name).c_str(), &s_exportOpen)) {
 		if (s_exportOpen)
 			ImGuiUtils::EndWindow();
@@ -524,7 +524,7 @@ void OpenChecklist() {
 void ChecklistWindow() {
 	if (!s_checkOpen || !s_haveProject)
 		return;
-	ImGui::SetNextWindowSize(ImVec2(720, 620), ImGuiCond_FirstUseEver);
+	FitInGame("###breedchecklist", ImVec2(720, 620));
 	if (!ImGuiUtils::BeginWindow(fmt::format("Checklist: {}###breedchecklist", s_proj.name).c_str(), &s_checkOpen)) {
 		if (s_checkOpen)
 			ImGuiUtils::EndWindow();
@@ -537,13 +537,13 @@ void ChecklistWindow() {
 	static int show = 1;
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "%d of %d done", done, of);
-	ImGui::SameLine();
+	Along(160);
 	ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImGui::ColorConvertU32ToFloat4(GREEN));
-	ImGui::ProgressBar(of ? (float)done / of : 0, ImVec2(260, 0), "");
+	ImGui::ProgressBar(of ? (float)done / of : 0, ImVec2(std::min(260.f, ImGui::GetContentRegionAvail().x), 0), "");
 	ImGui::PopStyleColor();
 	static const char* shows[] = {"All", "To do", "Problems"};
 	for (int k = 0; k < 3; k++) {
-		ImGui::SameLine(0, k ? 4 : 16);
+		Along(ButtonWidth(shows[k]), k ? 4 : 16);
 		if (Choice(shows[k], show == k))
 			show = k;
 	}
@@ -559,11 +559,11 @@ void ChecklistWindow() {
 	(void)dl;
 	static const char* needs[] = {"needed for the game", "should", "could"};
 	for (int k = 0; k < 3; k++) {
+		if (k)
+			Along(18 + TextWidth(needs[k]), 16);
 		dot(cols[k]);
 		ImGui::TextDisabled("%s", needs[k]);
-		ImGui::SameLine(0, 16);
 	}
-	ImGui::NewLine();
 	BeginPanel("items", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 4));
 	std::vector<std::string> groups;
 	for (auto& i : list)
@@ -657,7 +657,8 @@ void DescriptionTab() {
 	auto row = [&](const char* label, std::string& v, const char* hint, size_t most = 100) {
 		ImGui::AlignTextToFramePadding();
 		ImGui::TextUnformatted(label);
-		ImGui::SameLine(150);
+		if (ImGui::GetContentRegionMax().x >= 150 + 200) // (or under its name)
+			ImGui::SameLine(150);
 		Field(fmt::format("##{}", label).c_str(), v, most, ImVec2(0, 0), hint);
 	};
 	row("Name", t.name, s_proj.name.c_str(), 60);
@@ -679,7 +680,7 @@ void DescriptionTab() {
 	ImGui::TextColored(ImColor(GOLD), "Sharing");
 	auto& ways = BreedTraits::sharingChoices();
 	for (int i = 0; i < (int)ways.size(); i++) {
-		if (i % 2)
+		if (i % 2 && w * 0.25f >= CheckWidth(ways[i - 1]) + 12 && w * 0.25f + CheckWidth(ways[i]) <= ImGui::GetContentRegionMax().x)
 			ImGui::SameLine(w * 0.25f);
 		if (ImGui::RadioButton(ways[i], t.sharing == i) && t.sharing != i) {
 			Change();
@@ -712,7 +713,7 @@ void DescriptionTab() {
 	ImGui::BeginDisabled(!missing.empty());
 	if (ImGui::Button("Export Zip..."))
 		OpenExport();
-	ImGui::SameLine();
+	Along(ButtonWidth("Install in Game"));
 	if (ImGui::Button("Install in Game"))
 		Install(s_message);
 	ImGui::EndDisabled();

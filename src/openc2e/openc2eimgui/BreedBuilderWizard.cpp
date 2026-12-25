@@ -185,17 +185,6 @@ void EndBoxes() {
 	ImGui::PopStyleVar();
 }
 
-// on the same line if there is room for it there
-void Along(float width, float apart = -1) {
-	const float right = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
-	const float gap = apart < 0 ? ImGui::GetStyle().ItemSpacing.x : apart;
-	if (ImGui::GetItemRectMax().x + gap + width <= right)
-		ImGui::SameLine(0, gap);
-}
-float ButtonWidth(const char* label) {
-	return ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2;
-}
-
 const float LABELS = 158;
 // "Size  [Small] [Ordinary] [Large]  a word about it": the one clicked, or -1
 int Pick(const char* label, const std::vector<const char*>& choices, int now, const std::string& about = "") {

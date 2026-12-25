@@ -170,7 +170,7 @@ void PaintRow(const char* name, const std::vector<int>& parts) {
 	if (open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
 		open = false, Changed();
 	ImGui::SameLine();
-	ImGui::SetNextItemWidth(118);
+	ImGui::SetNextItemWidth(std::min(118.f, ImGui::GetContentRegionAvail().x - (own ? TextWidth("as males") + 16 : 0)));
 	ImGui::SliderInt("##p", &now.percent, 0, 100, now.percent ? "%d%%" : "none");
 	if (ImGui::IsItemActivated())
 		Change();
@@ -329,14 +329,14 @@ void TintPanel() {
 
 // ---- Morphs ----
 
-void MorphPanel(float height) {
+void MorphPanel(bool alone) { // (or below others, as tall as it is)
 	Heading("3  Colour morphs: who carries them");
 	Hint("Ten colour genes every creature can carry, two copies each. Set how common each is among the breed's founders; most need two copies to show. The blue mark is the game's own chance for newcomers.");
-	BeginPanel("morphs", ImVec2(0, height));
+	BeginPanel("morphs", ImVec2(0, 0), alone ? 0 : ImGuiChildFlags_AutoResizeY);
 	if (ImGui::BeginTable("m", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH)) {
 		const float w = ImGui::GetContentRegionAvail().x;
 		ImGui::TableSetupColumn("Gene", ImGuiTableColumnFlags_WidthFixed, 96);
-		ImGui::TableSetupColumn("Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(120.f, w - 96 - 128 - 40));
+		ImGui::TableSetupColumn(w < 96 + 128 + 40 + 130 ? "In 100" : "Each copy, in 100", ImGuiTableColumnFlags_WidthFixed, std::max(80.f, w - 96 - 128 - 40));
 		ImGui::TableSetupColumn("Show it", ImGuiTableColumnFlags_WidthFixed, 56);
 		ImGui::TableSetupColumn("Unseen", ImGuiTableColumnFlags_WidthFixed, 56);
 		ImGui::TableHeadersRow();
@@ -435,10 +435,10 @@ void PreviewPanel() {
 	static int age = 4;
 	static std::string shown; // a morph to look at ("" none)
 	Heading("What they look like");
-	ImGui::SameLine(0, 20);
+	Along(100, 20);
 	ImGui::SetNextItemWidth(100);
 	ImGui::Combo("##age", &age, AGES, 7);
-	ImGui::SameLine();
+	Along(150);
 	ImGui::SetNextItemWidth(150);
 	const Heredity::Locus* look = Heredity::findLocus(shown);
 	if (ImGui::BeginCombo("##morph", look ? look->name : "no colour morph")) {
@@ -475,7 +475,7 @@ void PreviewPanel() {
 	}
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const float w = ImGui::GetContentRegionAvail().x, half = (w - 8) / 2;
-	const float tall = std::clamp(ImGui::GetContentRegionAvail().y - 270, 130.f, 520.f);
+	const float tall = std::min(std::clamp(ImGui::GetContentRegionAvail().y - 270, 130.f, 520.f), std::max(130.f, half * 1.4f));
 	ImVec2 p = ImGui::GetCursorScreenPos(), corner;
 	for (int f = 0; f < 2; f++) {
 		const ImVec2 a = p + ImVec2(f * (half + 8), 0), b = a + ImVec2(half, tall);
@@ -486,21 +486,22 @@ void PreviewPanel() {
 	ImGui::Dummy(ImVec2(w, tall));
 	ImGui::Spacing();
 	Heading("Six of them, as they might hatch");
-	ImGui::SameLine();
+	Along(ButtonWidth("Another six"));
 	if (ImGui::SmallButton("Another six"))
 		clutch++;
 	p = ImGui::GetCursorScreenPos();
-	const float each = (w - 5 * 6) / 6;
+	const int across = (w - 5 * 6) / 6 < 70 ? 3 : 6;
+	const float each = std::floor((w - (across - 1) * 6) / across);
 	for (int i = 0; i < 6 && i < (int)hundred.size(); i++) {
-		const ImVec2 a = p + ImVec2(i * (each + 6), 0), b = a + ImVec2(each, 104);
+		const ImVec2 a = p + ImVec2(i % across * (each + 6), i / across * 126), b = a + ImVec2(each, 104);
 		Checker(dl, a, b);
 		FitPic(dl, TexOf(fmt::format("colour/sib{}", i), litter[i], gen), a + ImVec2(3, 3), b - ImVec2(3, 3), 2, corner);
 		const std::string word = hundred[i].shows.empty() ? "as drawn" : hundred[i].shows;
-		dl->PushClipRect(a, b + ImVec2(0, 20), true);
+		dl->PushClipRect(a, b + ImVec2(6, 20), true);
 		dl->AddText(ImVec2(a.x + std::max(0.f, (each - ImGui::CalcTextSize(word.c_str()).x) / 2), b.y + 2), hundred[i].shows.empty() ? IM_COL32(150, 150, 156, 255) : GOLD, word.c_str());
 		dl->PopClipRect();
 	}
-	ImGui::Dummy(ImVec2(w, 124));
+	ImGui::Dummy(ImVec2(w, across == 6 ? 124 : 250));
 	Heading("Among a hundred of their eggs");
 	std::string list;
 	float plain = 1;
@@ -522,15 +523,40 @@ void PreviewPanel() {
 void ColourTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
+	auto paintAndTint = [] {
+		PaintPanel();
+		ImGui::Spacing();
+		ImGui::Separator();
+		TintPanel();
+	};
+	auto looksAndMorphs = [] {
+		PreviewPanel();
+		ImGui::Spacing();
+		ImGui::Separator();
+		MorphPanel(false);
+	};
+	// three columns; two; or one, as wide as there is
+	if (w < 660) {
+		BeginPanel("colour-all", ImVec2(0, 0), ImGuiChildFlags_Borders);
+		paintAndTint();
+		ImGui::Spacing();
+		ImGui::Separator();
+		looksAndMorphs();
+		ImGui::EndChild();
+		return;
+	}
 	BeginPanel("colour-left", ImVec2(310, 0), ImGuiChildFlags_Borders);
-	PaintPanel();
-	ImGui::Spacing();
-	ImGui::Separator();
-	TintPanel();
+	paintAndTint();
 	ImGui::EndChild();
 	ImGui::SameLine();
+	if (w < 1060) {
+		BeginPanel("colour-both", ImVec2(0, 0), ImGuiChildFlags_Borders);
+		looksAndMorphs();
+		ImGui::EndChild();
+		return;
+	}
 	BeginPanel("colour-middle", ImVec2(std::max(380.f, (w - 310) * 0.46f), 0), ImGuiChildFlags_Borders);
-	MorphPanel(0);
+	MorphPanel(true);
 	ImGui::EndChild();
 	ImGui::SameLine();
 	BeginPanel("colour-right", ImVec2(0, 0), ImGuiChildFlags_Borders);

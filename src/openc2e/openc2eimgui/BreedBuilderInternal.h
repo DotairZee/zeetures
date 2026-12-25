@@ -264,6 +264,14 @@ inline void BeginPanel(const char* id, ImVec2 size, ImGuiChildFlags child = 0, I
 	ImGui::BeginChild(id, size, child, window);
 	ImGui::PushTextWrapPos(0);
 }
+// the next item on the same line if it has room for its width there, else on the next
+void Along(float width, float apart = -1);
+float ButtonWidth(const char* label);
+float CheckWidth(const char* label); // (a checkbox or radio button)
+float TextWidth(const char* text);
+// before a window of the kit is begun: opened at this size and place or what fits
+// in the game's window, and brought back in when that has been made smaller
+void FitInGame(const char* name, ImVec2 size, ImVec2 at = ImVec2(60, 60));
 std::vector<Placed> PlaceParts(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);
 Pic PaintParts(const std::vector<Placed>& parts, int* ox = nullptr, int* oy = nullptr); // (its corner, in their measure)
 Pic Compose(int age, bool female, const std::string& pose, int expression = 0, bool shut = false);

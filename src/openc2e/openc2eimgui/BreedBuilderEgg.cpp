@@ -538,7 +538,7 @@ void AgesPanel() {
 		dl->AddText(ImVec2(at(a, 1).x - ImGui::CalcTextSize(AGES[a]).x / 2, p.y + h - 18), IM_COL32(150, 150, 156, 255), AGES[a]);
 	ImGui::Dummy(ImVec2(w, h));
 	ImGui::TextColored(ImColor(GOLD), "the breed%s", v.male == 1 ? "" : " (males darker)");
-	ImGui::SameLine();
+	Along(TextWidth("an ordinary creature"));
 	ImGui::TextColored(ImColor(BLUE), "an ordinary creature");
 }
 
@@ -607,11 +607,14 @@ void WordsPanel() {
 				said[i] = InTheirTongue(*voice, words[i]);
 	}
 	Heading("Their words for things");
-	ImGui::SameLine(0, 12);
+	Along(TextWidth("Click one to hear an adult say it."), 12);
 	ImGui::TextDisabled("Click one to hear an adult say it.");
-	BeginPanel("words", ImVec2(0, 0));
-	const float w = ImGui::GetContentRegionAvail().x, least = ImGui::GetTextLineHeight() + 4;
-	const int cols = std::clamp((int)(w / 220), 1, 5), rows = (count + cols - 1) / cols;
+	const float least = ImGui::GetTextLineHeight() + 4;
+	auto columns = [] { return std::clamp((int)(ImGui::GetContentRegionAvail().x / 220), 1, 5); };
+	// (below other panels it is as tall as its words, and scrolls with them)
+	BeginPanel("words", ImVec2(0, ImGui::GetContentRegionAvail().y < 160 ? std::ceil(count / (float)columns()) * least + 2 : 0));
+	const float w = ImGui::GetContentRegionAvail().x;
+	const int cols = columns(), rows = (count + cols - 1) / cols;
 	const float each = std::floor(std::clamp(ImGui::GetContentRegionAvail().y / rows, least, 40.f)), wide = std::floor(w / cols);
 	const ImVec2 p = ImGui::GetCursorScreenPos();
 	ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -671,12 +674,13 @@ void TonguePanel() {
 		for (int r = 0; r < 3; r++) {
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextDisabled("%s", rows[r]);
-			ImGui::SameLine(130);
+			if (ImGui::GetContentRegionMax().x >= 130 + 7 * 47) // (or under them)
+				ImGui::SameLine(130);
 			for (int i = 0; i < 7; i++) {
 				std::string& s = v.syllables[r * 7 + i];
 				ImGui::PushID(r * 7 + i);
 				if (i)
-					ImGui::SameLine(0, 3);
+					Along(44, 3);
 				if (ImGui::Button(s.empty() ? "---" : s.substr(0, 3).c_str(), ImVec2(44, 0)))
 					ImGui::OpenPopup("syllable");
 				if (ImGui::BeginPopup("syllable")) {
@@ -709,11 +713,12 @@ void SoundsPanel() {
 	Heading("Other sounds");
 	Hint("A WAV of your own in place of the game's, or as the game has it.");
 	const float half = std::floor(ImGui::GetContentRegionAvail().x / 2), x = ImGui::GetCursorPosX();
+	const int across = half < 205 ? 1 : 2;
 	int n = 0;
 	for (auto& [key, name] : BreedTraits::soundKinds()) {
-		// (two to a row)
-		const float from = x + (n % 2) * half;
-		if (n++ % 2)
+		// (two to a row, where there is room for their buttons)
+		const float from = x + (n % across) * half;
+		if (n++ % across)
 			ImGui::SameLine(from);
 		ImGui::PushID(key);
 		fs::path got;
@@ -738,11 +743,13 @@ void SoundsPanel() {
 			if (ImGui::SmallButton("Play"))
 				get_audio_backend()->play_clip(OwnFiles() / it->second);
 			ImGui::SameLine();
-			if (ImGui::SmallButton("Remove")) {
+			if (ImGui::SmallButton("x")) {
 				Change();
 				v.sounds.erase(key);
 				ChangedText();
 			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Take it away: the game's again.");
 		} else
 			ImGui::TextDisabled("the game's");
 		ImGui::PopID();
@@ -754,10 +761,34 @@ void SoundsPanel() {
 void VoiceTab() {
 	ImGui::Spacing();
 	const float w = ImGui::GetContentRegionAvail().x;
+	auto hearSoundsTongue = [] {
+		HearPanel();
+		ImGui::Spacing();
+		ImGui::Separator();
+		SoundsPanel();
+		ImGui::Spacing();
+		ImGui::Separator();
+		TonguePanel();
+	};
+	if (w < 720) { // (one column)
+		BeginPanel("voice-all", ImVec2(0, 0), ImGuiChildFlags_Borders);
+		hearSoundsTongue();
+		ImGui::Spacing();
+		ImGui::Separator();
+		AgesPanel();
+		ImGui::EndChild();
+		return;
+	}
 	BeginPanel("voice-left", ImVec2(std::max(410.f, w * 0.34f), 0), ImGuiChildFlags_Borders);
 	AgesPanel();
 	ImGui::EndChild();
 	ImGui::SameLine();
+	if (w < 1130) { // (two)
+		BeginPanel("voice-right", ImVec2(0, 0), ImGuiChildFlags_Borders);
+		hearSoundsTongue();
+		ImGui::EndChild();
+		return;
+	}
 	ImGui::BeginGroup();
 	const float rest = ImGui::GetContentRegionAvail().x, top = ImGui::GetTextLineHeightWithSpacing() * 3 + ImGui::GetFrameHeightWithSpacing() * 4 + 18;
 	BeginPanel("voice-hear", ImVec2(std::min(rest * 0.48f, rest - 490), top), ImGuiChildFlags_Borders);
