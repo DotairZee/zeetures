@@ -6,6 +6,7 @@
 #include "Agent.h"
 #include "AgentRef.h"
 #include "BreedSlots.h"
+#include "Breeding.h"
 #include "Creature.h"
 #include "CreatureAgent.h"
 #include "CreatureSpeech.h"
@@ -23,6 +24,7 @@
 #include "TestCreatures.h"
 #include "VoiceData.h"
 #include "World.h"
+#include "caosValue.h"
 #include "common/Random.h"
 #include "common/devenv.h"
 #include "common/io/FileReader.h"
@@ -814,6 +816,7 @@ std::vector<Image> eggPictures(const Egg& e, const Rgba* picture) {
 		const float usual = (float)(sum / n) * 1.12f;
 		Image im;
 		im.width = shape.width, im.height = shape.height, im.format = shape.format;
+		im.colorkey = shape.colorkey; // (black is see-through, as in the game's: without it the egg stands in a black box)
 		std::vector<uint8_t> d(size_t(im.width) * im.height * 2, 0);
 		for (int y = 0; y < im.height; y++)
 			for (int x = 0; x < im.width; x++) {
@@ -917,6 +920,31 @@ std::set<std::string> s_ruled; // the breeds whose rules are in force
 unsigned s_ruledFor = 0;
 std::map<std::pair<std::string, int>, std::shared_ptr<creaturesImage>> s_eggs; // by breed and the egg picture it takes the place of
 unsigned s_eggsFor = 0;
+std::map<int, std::string> s_eggBreeds; // by the baby's genome name (OBV0): the breed whose egg it is, "" for the game's own look
+
+// the breed with an egg of its own that this egg's baby is of, or "". A C2
+// egg holds only the name of its baby's genome, in OBV0, so its genome is
+// read from its file, once for each egg.
+std::string eggBreedOf(int baby) {
+	auto it = s_eggBreeds.find(baby);
+	if (it != s_eggBreeds.end())
+		return it->second;
+	std::string key;
+	try {
+		const std::string name = genomeNameFromInt(baby);
+		std::shared_ptr<genomeFile> g;
+		if (world.history && world.history->hasMoniker(name))
+			g = world.history->getMoniker(name).genome.lock();
+		if (!g)
+			g = world.loadGenome(name);
+		const Traits* t = g ? ofGenome(*g, &key) : nullptr;
+		if (!t || t->egg.kind == Egg::USUAL)
+			key.clear();
+	} catch (std::exception&) { // (a genome that cannot be read: the game's own egg)
+		key.clear();
+	}
+	return s_eggBreeds[baby] = key;
+}
 
 void bringRules() {
 	// every installed breed's rules, and a test creature's
@@ -945,17 +973,17 @@ void bringRules() {
 
 void dressEggs() {
 	if (s_eggsFor != s_generation)
-		s_eggs.clear(), s_eggsFor = s_generation;
+		s_eggs.clear(), s_eggBreeds.clear(), s_eggsFor = s_generation;
 	for (auto& a : world.agents) {
 		if (!a || a->family != 2 || a->genus != 5 || a->species != 2 || a->isDying())
 			continue;
-		auto it = a->genome_slots.find(0);
-		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
-		if (it == a->genome_slots.end() || !it->second || !sp)
+		if (!a->var[0].hasInt() || a->var[0].getInt() == 0) // (no baby in it)
 			continue;
-		std::string key;
-		const Traits* t = ofGenome(*it->second, &key);
-		if (!t || t->egg.kind == Egg::USUAL)
+		auto* sp = dynamic_cast<SpritePart*>(a->part(0));
+		if (!sp)
+			continue;
+		const std::string key = eggBreedOf(a->var[0].getInt());
+		if (key.empty())
 			continue;
 		const int first = (int)sp->getFirstImg();
 		auto& ours = s_eggs[{key, first}];
@@ -964,8 +992,10 @@ void dressEggs() {
 			// same name, so a saved egg is one of the game's
 			const auto now = sp->getSprite();
 			std::vector<Image> made = eggPicturesOf(key[0] - '0', breedSlotFromName(key.substr(2)));
-			if (made.size() != 8 || now->images.size() < size_t(first) + 8)
+			if (made.size() != 8 || now->images.size() < size_t(first) + 8) {
+				s_eggBreeds[a->var[0].getInt()].clear(); // (not tried again every tick)
 				continue;
+			}
 			std::vector<Image> frames = now->images;
 			for (int f = 0; f < 8; f++)
 				frames[size_t(first) + f] = made[f];
@@ -980,12 +1010,15 @@ void dressEggs() {
 
 void reset() {
 	s_ruled.clear(), s_ruledFor = 0;
-	s_worn.clear(), s_eggs.clear();
+	s_worn.clear(), s_eggs.clear(), s_eggBreeds.clear();
 	s_founderNow = false;
 }
 
 void tick() {
-	if (engine.version != 2 || world.tickcount % 10 != 3)
+	if (engine.version != 2)
+		return;
+	dressEggs(); // (every tick, so a new egg is never seen in the game's own look first)
+	if (world.tickcount % 10 != 3)
 		return;
 	freshen();
 	if (s_ruledFor != s_generation) {
@@ -997,10 +1030,11 @@ void tick() {
 				if (a && !a->isDying() && creatureOf(a.get()))
 					setVoice(a.get());
 	}
-	dressEggs();
-	if (world.tickcount % 5000 == 3)
+	if (world.tickcount % 5000 == 3) {
+		s_eggBreeds.clear(); // (eggs long hatched; those still here are looked at again)
 		for (auto it = s_worn.begin(); it != s_worn.end();)
 			it = it->second.genome.expired() ? s_worn.erase(it) : std::next(it);
+	}
 }
 
 } // namespace BreedTraits
