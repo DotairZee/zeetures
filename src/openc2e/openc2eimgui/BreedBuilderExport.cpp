@@ -358,7 +358,7 @@ void ExportWindow() {
 		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which of the game's breeds {} part{} from: other players' own games supply those pictures", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are"));
 		if (t.flight == Flight::BODY_WINGS) {
 			const size_t open = TraitsForGame().flightPictures.size();
-			row("Wings open in flight", open > 0, open ? fmt::format("{} files: their body at 7 ages, for both sexes", open * 2) : FlightDrawn() ? "left out: their joints are not all placed" : "none: they fly in their usual pictures");
+			row("Wings open in flight", open > 0, open ? fmt::format("{} files: their body at 7 ages, for both sexes{}", open * 2, open > 14 ? fmt::format(", in {} positions of the wings", open / 14) : "") : FlightDrawn() ? "left out: their joints are not all placed" : "none: they fly in their usual pictures");
 		}
 		row("Paint", paint, !paint ? "none" : TakenParts() ? "painted on again as they are imported" : "in the pictures");
 		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
@@ -458,9 +458,13 @@ std::vector<Item> MakeList() {
 		}
 	}
 	if (t.flight == Flight::BODY_WINGS) {
-		const bool drawn = FlightDrawn(), ready = FlightAge(PartOf(0, false), 4) >= 0;
+		const bool drawn = FlightDrawn(), ready = !WingPositions(4, false).empty();
 		Item& open = add("Pictures", drawn ? SHOULD : COULD, ready, drawn ? "Body: with the wings open, a side view's joints are not placed" : "Body: none with the wings open (they fly in their usual pictures)", "Body: with the wings open, for flight", "Sprites", drawn);
 		open.part = 0, open.flight = true;
+		if (ready) {
+			Item& beats = add("Pictures", COULD, WingPositions(4, false).size() > 1, "Body: the wings open in one position (they are held still in flight)", "Body: the wings beat in flight", "Sprites");
+			beats.part = 0, beats.flight = true;
+		}
 	}
 	if (missing.empty()) {
 		static std::vector<Gap> gaps;
