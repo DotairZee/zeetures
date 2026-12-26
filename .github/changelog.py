@@ -971,6 +971,10 @@ VERSIONS = [
      "Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second "
      "body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a "
      "butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap."),
+    ("0.101.0", "374adf97",
+     "Creatures that breathe water now live in it: they swim at a depth of their own, explore, sleep on the seabed, "
+     "and come ashore when they are hungry. New achievements: Sleeps with the Fishes, Catch of the Day, Full Fathom "
+     "Five, In at the Deep End, and Making Waves."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

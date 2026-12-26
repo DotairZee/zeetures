@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1512 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1521 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.101.0](#version-01010): 9 commits, 26 December 2026
 - [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
@@ -225,6 +226,98 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.101.0
+
+Creatures that breathe water now live in it: they swim at a depth of their own, explore, sleep on the seabed, and come ashore when they are hungry. New achievements: Sleeps with the Fishes, Catch of the Day, Full Fathom Five, In at the Deep End, and Making Waves.
+
+### 26 December 2026
+
+#### Version 0.101.0
+
+[`374adf97`](https://github.com/DotairZee/zeetures/commit/374adf970447b109bc659b310e3faed0046b51c7)
+
+#### Hungry amphibians come ashore to eat
+
+[`ccb7bc00`](https://github.com/DotairZee/zeetures/commit/ccb7bc00d24f1a0fe2db1977fcd67daba50e36a5)
+
+Living under water, a frog or MerNorn that knew of no food searched the
+seabed for it, where next to nothing grows, and the boats, told to pass
+swimmers by, passed the ones trying to leave. Some starved. A hungry one
+with no food in sight now keeps to the surface, does not set off for other
+rooms of the sea, and does not walk the bed; and a boat takes anyone on
+their way out of the water. Of 24 hungry swimmers, 3 had not eaten after
+4,500 ticks, against 5 of 24 before they lived under water.
+
+#### Creatures saved while swimming under water come back where they were
+
+[`72d96e61`](https://github.com/DotairZee/zeetures/commit/72d96e611eea668d7cf8c6bcbc7536c15465167e)
+
+A save kept the corner of a creature's picture, and one stretched out in a
+swim came back curled up in a far smaller one: up to 90 pixels off, and
+near the surface above the water, where a boat could pick them up and carry
+them ashore. The middle of the body is saved too now, and matches to the
+pixel after loading. Older saves load as before, and older versions open
+the new ones.
+
+#### Help: living under water, and eggs in water
+
+[`fbd74fb6`](https://github.com/DotairZee/zeetures/commit/fbd74fb6de62c325c88d00beb8dc6e2c708d3969)
+
+What creatures need has a section on amphibians living under the sea. Eggs
+hatch in water unless that is unticked: the Help still had it the other way
+round. The MerNorns (pictures by Wafuru, genome by Lis Morris) are credited
+there and in CITATIONS.md.
+
+#### Achievements for living under water
+
+[`3c5decb5`](https://github.com/DotairZee/zeetures/commit/3c5decb5461206349246300f2f74fa3686337b86)
+
+Five: Sleeps with the Fishes (an amphibian asleep on the seabed), Catch of
+the Day (a meal under water), Full Fathom Five (a dive from the surface to
+500 pixels down), In at the Deep End (a baby who breathes only air hatches
+in the water and reaches dry land alive), and Making Waves (two creatures
+conceive under water). Each was seen earned by a living creature.
+
+#### Merge branch 'creature-mind' into map-expansion
+
+[`a4d900f4`](https://github.com/DotairZee/zeetures/commit/a4d900f46238790d0ab848262d3f1f4cbe876d62)
+
+#### Swimmers no longer stick under docks and against rock, and know where they are
+
+[`9b05fa70`](https://github.com/DotairZee/zeetures/commit/9b05fa70212d1fbd49cdb63d44e1e1f7a062c05d)
+
+Found by testing water-breathers over game days. A swimmer going up for air
+under a dock, where the thin strip drawn as water is shut above, pushed at
+the planks for up to two minutes: it now looks for air only where there is
+some, swims along that strip, and keeps to its depth when there is no way
+up. One that meets sloping rock slides along it, turned as little as it can
+be, instead of stopping.
+
+Under water a creature's box is now its picture's. The standing box, 50
+wide, had its middle as much as 110 px from its stretched body, so a diver
+did not know it had come to the room it swam to, and hung there.
+
+#### Merge branch 'creature-mind' into map-expansion
+
+[`d1665701`](https://github.com/DotairZee/zeetures/commit/d16657013ef63e3744839072c1b66bbb21d84b88)
+
+#### Water-breathers live under water, not at the surface
+
+[`d79911bd`](https://github.com/DotairZee/zeetures/commit/d79911bdba84f986131367ab24a0bbfadc26c0a0)
+
+A creature whose genome breathes water (MerNorns from childhood, frog
+norns) keeps to a depth of its own and drifts there, then chooses another;
+asleep it sinks and lies on the bed. It swims in under ceilings, where
+other swimmers stop. Its mind counts the water rooms it can swim to as
+places to explore and as favourite places. The boats and the submarine no
+longer gather it up as it swims by, unless it is making for that vehicle.
+A grown MerNorn climbs out only for something, and goes back to the water
+when nothing calls for it on land. Those who need air are unchanged.
+
+15 MerNorns and 15 frogs, old and new, three minutes of game time each: in
+the water 17% to 52% and 56% to 81% of the time, deeper than 100 px 6% to
+26% and 33% to 57%. Developer aid: OPENC2E_NO_DEEP_LIVING (as before).
 
 ## Version 0.100.0
 
