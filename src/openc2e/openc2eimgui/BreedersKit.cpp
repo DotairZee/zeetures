@@ -27,7 +27,6 @@
 #include "common/Ascii.h"
 #include "common/Random.h"
 #include "creatures/BreedSlots.h"
-#include "madeart/MadeArt.h"
 #include "BreedImportRules.h"
 #include "creatures/oldCreature.h"
 #include "FlightMenu.h"
@@ -736,22 +735,6 @@ static Texture queensHead(const std::string& head) {
 	return it->second;
 }
 
-// an old Grouchy grendel's head, its hair gray as in the world
-static Texture oldGrendelsHead(const std::string& head) {
-	static std::map<std::string, Texture> made;
-	static unsigned seen = 0;
-	if (breedFilesChangedSince(seen))
-		made.clear();
-	auto it = made.find(head);
-	if (it == made.end()) {
-		it = made.emplace(head, Texture()).first;
-		auto gray = MadeArt::grayHaired(world.gallery->getImage(head.substr(0, head.find('.')), true));
-		if (gray && gray->numframes() > (unsigned int)FULL_FRAME)
-			it->second = get_backend()->createTextureFromImage(gray->getImageForFrame(FULL_FRAME));
-	}
-	return it->second;
-}
-
 // Draws the breed's whole body facing the camera at `at`, `scale` times its
 // size; returns the size drawn (0, 0 if the body or head cannot be made)
 static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at, float scale) {
@@ -769,8 +752,6 @@ static ImVec2 drawFullBody(const BreedInfo& b, bool female, int stage, ImVec2 at
 				tex[i] = grayLimb(img, bodyImage);
 			else if (HiveQueen::pictureSlot(FULL_PARTS[i].letter, b.species, female, b.slot) != b.slot)
 				tex[i] = queensHead(img);
-			else if (i == 1 && b.species == 1 && stage >= 5)
-				tex[i] = oldGrendelsHead(img);
 			else
 				tex[i] = breedPicture(img, FULL_FRAME);
 			have[i] = (bool)tex[i];
