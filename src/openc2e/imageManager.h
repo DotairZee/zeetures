@@ -48,6 +48,8 @@ class imageManager {
 	// a head, 10 for any other part): a breed pack's part a few short has the
 	// missing ones filled from those it has, or it is returned as it is
 	std::shared_ptr<creaturesImage> withEveryPose(const std::shared_ptr<creaturesImage>& image, bool head);
+	// the first `n` pictures of one and the first `m` of another, as one (cached)
+	static std::shared_ptr<creaturesImage> joined(const std::shared_ptr<creaturesImage>& a, size_t n, const std::shared_ptr<creaturesImage>& b, size_t m);
 	std::shared_ptr<creaturesImage> scaled(const std::shared_ptr<creaturesImage>& image, float k);
 	// muted toward grey and lightened (ImageUtils::Mute), cached
 	std::shared_ptr<creaturesImage> muted(const std::shared_ptr<creaturesImage>& image, float grey, float lift);

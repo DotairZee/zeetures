@@ -29,7 +29,9 @@
 #include "common/Random.h"
 #include "common/devenv.h"
 #include "common/io/FileReader.h"
+#include "common/io/SpanReader.h"
 #include "fileformats/ImageUtils.h"
+#include "fileformats/s16Image.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
 #include "imageManager.h"
@@ -106,6 +108,10 @@ void readColour(const std::string& s, std::array<uint8_t, 3>& c) {
 	auto v = split(s, ',');
 	for (size_t i = 0; i < 3 && i < v.size(); i++)
 		c[i] = (uint8_t)std::clamp(std::atoi(v[i].c_str()), 0, 255);
+}
+// a sex and a life stage: "m4"
+bool flightWhich(const std::string& s) {
+	return s.size() == 2 && (s[0] == 'm' || s[0] == 'f') && s[1] >= '0' && s[1] <= '6';
 }
 // a file name and nothing else (a breed's file from elsewhere can name one)
 std::string plainName(const std::string& s) {
@@ -192,6 +198,12 @@ std::string write(const Traits& t) {
 			line("sound", k + "," + f);
 	if (t.babiesAsDrawn || t.ancientsAsDrawn)
 		line("as-drawn", !t.ancientsAsDrawn ? "babies" : !t.babiesAsDrawn ? "ancients" : "babies,ancients");
+	if (!t.flightPictures.empty()) {
+		std::string all;
+		for (auto& which : t.flightPictures)
+			all += (all.empty() ? "" : ",") + which;
+		line("flight-pictures", all);
+	}
 	return s;
 }
 
@@ -248,7 +260,12 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 			t.babiesAsDrawn |= who == "babies";
 			t.ancientsAsDrawn |= who == "ancients";
 		}
-	else if (key == "rules")
+	else if (key == "flight-pictures") {
+		t.flightPictures.clear();
+		for (auto& which : split(value, ','))
+			if (flightWhich(which) && std::find(t.flightPictures.begin(), t.flightPictures.end(), which) == t.flightPictures.end())
+				t.flightPictures.push_back(which);
+	} else if (key == "rules")
 		t.rules = unpacked(value);
 	else if (key == "egg") {
 		auto f = split(value, ',');
@@ -326,12 +343,13 @@ fs::path soundsFolder(const fs::path& main) {
 }
 
 std::map<std::pair<int, int>, std::unique_ptr<Traits>> s_known; // (null: looked for, none)
+std::map<std::tuple<int, int, bool, int>, std::unique_ptr<FlightPictures>> s_flight; // (the same, of a sex and a life stage)
 unsigned s_seen = 0; // breed files' generation (BreedSlots.h)
 unsigned s_generation = 1; // raised whenever s_known starts again
 
 void freshen() {
 	if (breedFilesChangedSince(s_seen))
-		s_known.clear(), s_generation++;
+		s_known.clear(), s_flight.clear(), s_generation++;
 }
 
 fs::path fileOf(int species, int slot) {
@@ -343,7 +361,60 @@ fs::path fileOf(int species, int slot) {
 	return {};
 }
 
+std::vector<uint8_t> bytesOf(const fs::path& p) {
+	std::ifstream in(p, std::ios::binary);
+	return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+// ten pictures of a size a creature could be, with the joints of a body for each
+bool readFlightPictures(const std::vector<uint8_t>& pictures, const std::vector<uint8_t>& joints, MultiImage& frames, attFile& att) {
+	if (pictures.size() < 86 || pictures.size() > 8000000 || joints.empty() || joints.size() > 100000)
+		return false;
+	auto at16 = [&](size_t i) { return size_t(pictures[i]) | size_t(pictures[i + 1]) << 8; };
+	size_t all = 86; // (as long as it says it is: its header, and ten pictures of 16 bits a pixel)
+	for (size_t f = 0; f < 10; f++)
+		all += at16(10 + 8 * f) * at16(12 + 8 * f) * 2;
+	if (at16(4) != 10 || all > pictures.size())
+		return false;
+	try {
+		SpanReader s(pictures);
+		frames = ReadS16File(s);
+		SpanReader a(joints);
+		att = ReadAttFile(a);
+	} catch (std::exception&) {
+		return false;
+	}
+	return frames.size() == 10 && std::all_of(frames.begin(), frames.end(), [](auto& f) { return f.width > 0 && f.height > 0 && f.width <= 1000 && f.height <= 1000; }) && att.nolines >= 10 && att.noattachments[0] == 12;
+}
+bool goodFlightPictures(const std::vector<uint8_t>& pictures, const std::vector<uint8_t>& joints) {
+	MultiImage frames;
+	attFile att;
+	return readFlightPictures(pictures, joints, frames, att);
+}
+
 } // namespace
+
+std::string flightFile(const std::string& which) {
+	return "fly-" + which;
+}
+
+const FlightPictures* flightPictures(int species, int slot, bool female, int stage) {
+	const Traits* t = of(species, slot);
+	const std::string which = fmt::format("{}{}", female ? 'f' : 'm', stage);
+	if (!t || std::find(t->flightPictures.begin(), t->flightPictures.end(), which) == t->flightPictures.end())
+		return nullptr;
+	auto [it, unknown] = s_flight.try_emplace({species, slot, female, stage});
+	if (unknown) {
+		const fs::path file = fileOf(species, slot).parent_path() / (fileStem(species, slot) + "-" + flightFile(which));
+		MultiImage frames;
+		auto got = std::make_unique<FlightPictures>();
+		if (readFlightPictures(bytesOf(file.string() + ".s16"), bytesOf(file.string() + ".att"), frames, got->joints)) {
+			got->pictures = imageManager::fromFrames(file.filename().string(), std::vector<Image>(frames.begin(), frames.end()));
+			it->second = std::move(got);
+		}
+	}
+	return it->second.get();
+}
 
 bool isWav(const std::vector<uint8_t>& d) {
 	return d.size() > 44 && d.size() < 8000000 && std::memcmp(d.data(), "RIFF", 4) == 0 && std::memcmp(d.data() + 8, "WAVE", 4) == 0;
@@ -386,6 +457,20 @@ bool install(const Traits& given, int species, int slot, const fs::path& main, c
 		else
 			t.voice.sounds.erase(it);
 	}
+	// (both files of each, or neither)
+	std::vector<std::string> open;
+	for (bool female : {false, true})
+		for (int stage = 0; stage < 7; stage++) {
+			const std::string which = fmt::format("{}{}", female ? 'f' : 'm', stage), name = flightFile(which);
+			for (const char* ext : {".s16", ".att"})
+				fs::remove(main / "Breed Traits" / (stem + "-" + name + ext), ec);
+			if (std::find(t.flightPictures.begin(), t.flightPictures.end(), which) == t.flightPictures.end())
+				continue;
+			const auto pictures = read(name + ".s16"), joints = read(name + ".att");
+			if (goodFlightPictures(pictures, joints) && put(fs::path("Breed Traits") / (stem + "-" + name + ".s16"), pictures) && put(fs::path("Breed Traits") / (stem + "-" + name + ".att"), joints))
+				open.push_back(which);
+		}
+	t.flightPictures = open;
 	const std::string text = "# A breed made in Zeetures: what they have beside their pictures and genome\n" + write(t);
 	const bool ok = put(fs::path("Breed Traits") / (stem + ".txt"), std::vector<uint8_t>(text.begin(), text.end()));
 	breedFilesChanged();
@@ -397,10 +482,12 @@ void moved(int species, int slot, int toSpecies, int toSlot, std::vector<std::st
 	if (!t)
 		return;
 	const fs::path main = getUserDataDir();
+	const std::string stem = fileStem(species, slot);
 	install(
 		Traits(*t), toSpecies, toSlot, main, [&](const std::string& name) {
-			std::ifstream in(name.size() > 4 && name.compare(name.size() - 4, 4, ".png") == 0 ? main / "Breed Traits" / name : main / soundsFolder(main) / name, std::ios::binary);
-			return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+			if (name.rfind("fly-", 0) == 0)
+				return bytesOf(main / "Breed Traits" / (stem + "-" + name));
+			return bytesOf(name.size() > 4 && name.compare(name.size() - 4, 4, ".png") == 0 ? main / "Breed Traits" / name : main / soundsFolder(main) / name);
 		},
 		&files);
 }

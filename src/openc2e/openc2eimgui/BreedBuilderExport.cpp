@@ -189,9 +189,9 @@ std::vector<std::pair<std::string, Bytes>> FilesOfMix(const std::string& text, s
 	std::set<int> lacking;
 	std::vector<int*> froms;
 	for (auto& p : mix.parts)
-		p.ages.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
+		p.ages.clear(), p.flight.clear(), froms.push_back(&p.from); // (it has no drawings, whatever it says)
 	for (auto& h : mix.hers)
-		h.ages.clear(), froms.push_back(&h.from);
+		h.ages.clear(), h.flight.clear(), froms.push_back(&h.from);
 	for (int* from : froms) {
 		if (*from >= 0 && !FindGameBreed(mix.species, *from)) {
 			lacking.insert(*from);
@@ -244,8 +244,10 @@ bool ExportZip(const fs::path& to, std::string& msg) {
 		msg = "The breed has no genome to start from (Genome tab).";
 		return false;
 	}
-	BreedTraits::Traits t = s_proj.traits;
-	t.name = BreedName();
+	BreedTraits::Traits t = TraitsForGame();
+	for (auto& which : t.flightPictures)
+		for (const char* ext : {".s16", ".att"})
+			files.push_back({BreedTraits::flightFile(which) + ext, BreedFile(BreedTraits::flightFile(which) + ext)});
 	auto own = [&](std::string& name) {
 		if (name.empty())
 			return;
@@ -354,6 +356,10 @@ void ExportWindow() {
 		const auto changes = ChangesInWords();
 		const int own = 14 - TakenParts();
 		row("Pictures and body data", true, own == 14 ? std::string("392 files: 14 parts at 7 ages, for both sexes") : fmt::format("{}which of the game's breeds {} part{} from: other players' own games supply those pictures", own ? fmt::format("{} files for the {} you drew, and ", own * 28, own) : "", 14 - own, own == 13 ? " is" : "s are"));
+		if (t.flight == Flight::BODY_WINGS) {
+			const size_t open = TraitsForGame().flightPictures.size();
+			row("Wings open in flight", open > 0, open ? fmt::format("{} files: their body at 7 ages, for both sexes", open * 2) : FlightDrawn() ? "left out: their joints are not all placed" : "none: they fly in their usual pictures");
+		}
 		row("Paint", paint, !paint ? "none" : TakenParts() ? "painted on again as they are imported" : "in the pictures");
 		row("Genome", true, changes.empty() ? "as it came" : fmt::format("{} change{}", changes.size(), changes.size() == 1 ? "" : "s"));
 		row("Tint", s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on, s_proj.tint[0].on || s_proj.tint[1].on || s_proj.tint[2].on ? "in the genome's pigment genes" : "as it came");
@@ -400,6 +406,7 @@ struct Item {
 	std::string text; // (as it stands: what is missing, or what is done)
 	std::string tab; // where to go
 	int part = -1;
+	bool flight = false; // (the body, with its wings open)
 	const char* fix = nullptr; // a button that does it, by its name
 	Gap gap;
 };
@@ -450,6 +457,11 @@ std::vector<Item> MakeList() {
 			add("Pictures", SHOULD, shut, "Head: eyes shut not drawn (they never blink)", "Head: eyes shut", "Sprites").part = 1;
 		}
 	}
+	if (t.flight == Flight::BODY_WINGS) {
+		const bool drawn = FlightDrawn(), ready = FlightAge(PartOf(0, false), 4) >= 0;
+		Item& open = add("Pictures", drawn ? SHOULD : COULD, ready, drawn ? "Body: with the wings open, a side view's joints are not placed" : "Body: none with the wings open (they fly in their usual pictures)", "Body: with the wings open, for flight", "Sprites", drawn);
+		open.part = 0, open.flight = true;
+	}
 	if (missing.empty()) {
 		static std::vector<Gap> gaps;
 		static float checked = 0;
@@ -457,7 +469,7 @@ std::vector<Item> MakeList() {
 		if (gaps.empty())
 			add("Joints", SHOULD, checked >= 1, fmt::format("Looking for gaps between the parts: {:.0f}%", checked * 100), "No gaps between the parts, in any pose", "Sprites");
 		for (auto& g : gaps) {
-			Item& it = add("Joints", SHOULD, false, fmt::format("{}: {} pixels loose, at the {} of {}", PARTS[g.part].name, g.px, PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] ? PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] : "joint", Lower(PARTS[g.fixPart].name)), "", "whole", true);
+			Item& it = add("Joints", SHOULD, false, fmt::format("{}: {} pixels loose, at the {} of {}{}", PARTS[g.part].name, g.px, PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] ? PARTS[g.fixPart].joints[std::clamp(g.fixJoint, 0, 5)] : "joint", Lower(PARTS[g.fixPart].name), g.flight ? ", wings open" : ""), "", "whole", true);
 			it.gap = g, it.fix = "Move the joint in";
 		}
 	}
@@ -605,7 +617,7 @@ void ChecklistWindow() {
 						s_whole = i.tab == "whole";
 						s_goTab = s_whole ? "Sprites" : i.tab;
 						if (i.part >= 0)
-							s_part = i.part;
+							s_part = i.part, s_inFlight = i.flight;
 					}
 				}
 				ImGui::PopID();

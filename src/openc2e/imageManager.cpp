@@ -384,6 +384,22 @@ std::shared_ptr<creaturesImage> imageManager::withEveryPose(const std::shared_pt
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::joined(const std::shared_ptr<creaturesImage>& a, size_t n, const std::shared_ptr<creaturesImage>& b, size_t m) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> first, second, result;
+	};
+	static std::map<std::tuple<const creaturesImage*, size_t, const creaturesImage*, size_t>, Entry> cache;
+	auto& e = cache[{a.get(), n, b.get(), m}];
+	if (e.first.lock() == a && e.second.lock() == b)
+		if (auto hit = e.result.lock())
+			return hit;
+	auto img = std::make_shared<creaturesImage>(a->getName());
+	img->images.assign(a->images.begin(), a->images.begin() + (std::ptrdiff_t)std::min(n, a->images.size()));
+	img->images.insert(img->images.end(), b->images.begin(), b->images.begin() + (std::ptrdiff_t)std::min(m, b->images.size()));
+	e = Entry{a, b, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::scaled(const std::shared_ptr<creaturesImage>& oldimage, float k) {
 	// keyed by the source image itself, checked against a weak reference
 	// (as muted below): keyed by name, a breed put in a slot another breed

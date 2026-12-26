@@ -1,9 +1,11 @@
 // The Breed Builder's project files, its drawing sheet, and how far a walk
 // carries a creature (openc2eimgui/BreedBuilder*.cpp): what needs no game.
 
+#include "openc2e/creatures/Flight.h"
 #include "openc2e/openc2eimgui/BreedBuilderInternal.h"
 
 #include <gtest/gtest.h>
+#include <optional>
 
 using namespace Openc2eImgui::Builder;
 
@@ -223,4 +225,75 @@ TEST(BreedBuilder, APlantedFootCarriesThemOn) {
 	EXPECT_FLOAT_EQ(w.step[0], 10);
 	EXPECT_FLOAT_EQ(w.step[1], 5);
 	EXPECT_FLOAT_EQ(w.gone, 15);
+}
+
+// ---- the body with its wings open (Part::flight) ----
+
+namespace {
+// that drawing (key: FLYING + the lean, or a usual one), or none
+const View* Open(const Part& pt, int age, int key) {
+	const auto& ages = key >= FLYING ? pt.flight : pt.ages;
+	const auto a = ages.find(age);
+	return a != ages.end() && a->second.count(key) ? &a->second.at(key) : nullptr;
+}
+// ... of the open project's body, now
+std::optional<View> Now(bool female, int age, int key) {
+	const Part pt = PartOf(0, female);
+	const View* v = Open(pt, age, key);
+	return v ? std::optional<View>(*v) : std::nullopt;
+}
+} // namespace
+
+TEST(BreedBuilder, PicturesWithTheWingsOpenAreKeptApart) {
+	Project p;
+	p.traits.flight = Flight::BODY_WINGS;
+	p.parts[0].ages[4][0] = Drawing("shut.png");
+	const std::string without = Serialize(p);
+	EXPECT_EQ(without.find("flightview"), std::string::npos); // (a project without any says nothing of them)
+	p.parts[0].flight[4][FLYING] = Drawing("open.png"), p.parts[0].flight[4][FLYING + 4] = Drawing("open left.png");
+	p.hers[0].flight[4][FLYING] = Drawing("hers.png");
+	for (auto* views : {&p.parts[0].ages[4], &p.parts[0].flight[4], &p.hers[0].flight[4]})
+		for (auto& [key, v] : *views)
+			v.joints.resize(JointCount(0));
+	const std::string text = Serialize(p);
+	EXPECT_NE(text.find("\nflightview b 4 0 cut=0 joints="), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 4 cut=0 joints="), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 0 sex=female cut=0 joints="), std::string::npos);
+	Project back;
+	ASSERT_TRUE(Deserialize(text, back));
+	EXPECT_EQ(Serialize(back), text);
+	// (nothing that asks what is drawn counts them)
+	EXPECT_EQ(back.parts[0].ages.size(), 1u);
+	EXPECT_EQ(back.parts[0].ages.at(4).size(), 1u);
+	EXPECT_FALSE(back.hers[0].drawn());
+	const Part his = PartOf(back, 0, false), hers = PartOf(back, 0, true);
+	ASSERT_TRUE(Open(his, 4, FLYING) && Open(hers, 4, FLYING) && Open(hers, 4, FLYING + 4));
+	EXPECT_EQ(Open(his, 4, FLYING)->file, "open.png");
+	EXPECT_EQ(Open(hers, 4, FLYING)->file, "hers.png");
+	EXPECT_EQ(Open(hers, 4, FLYING + 4)->file, "open left.png");
+	EXPECT_EQ(Open(hers, 4, 0)->file, "shut.png");
+	// written by hand, some of it nonsense: only the body has them
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview a 4 0 cut=0 joints=1,2 file=x.png\nflightview b 9 0 cut=0 joints=1,2 file=x.png\nflightview b 4 10 cut=0 joints=1,2 file=x.png\nflightview\nflightview b\nflightview b 0 8 cut=1 joints=1,2;3,4;5,6;7,8;9,10;11,12 file=ok.png\n", back));
+	EXPECT_TRUE(back.parts[1].flight.empty());
+	ASSERT_EQ(back.parts[0].flight.size(), 1u);
+	ASSERT_TRUE(Open(back.parts[0], 0, FLYING + 8));
+	EXPECT_EQ(Open(back.parts[0], 0, FLYING + 8)->joints.size(), 6u);
+}
+
+TEST(BreedBuilder, AChangeToTheOpenWingsLeavesTheBodyAlone) {
+	Fresh fresh;
+	s_proj.parts[0].ages[4][0] = Drawing("shut.png");
+	OwnView(0, false, 4, FLYING) = Drawing("open.png");
+	EXPECT_EQ(s_proj.parts[0].ages.at(4).size(), 1u);
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "open.png"); // (hers too, until she has her own)
+	OwnView(0, true, 4, FLYING).file = "hers.png";
+	EXPECT_EQ(Now(false, 4, FLYING)->file, "open.png");
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "hers.png");
+	EXPECT_TRUE(s_proj.hers[0].ages.empty());
+	DropView(0, true, 4, FLYING);
+	EXPECT_EQ(Now(true, 4, FLYING)->file, "open.png");
+	DropView(0, false, 4, FLYING);
+	EXPECT_FALSE(FlightDrawn());
+	EXPECT_EQ(Now(false, 4, 0)->file, "shut.png");
+	EXPECT_TRUE(TraitsForGame().flightPictures.empty());
 }

@@ -1377,6 +1377,23 @@ void SkeletalCreature::skeletonInit() {
 			if (const attFile* better = BodyDataMatch::better(x, spe, foundfemale, foundstage, foundvar))
 				att[i] = *better; // (its own lie off the picture)
 
+		// its body with the wings open, shown while it flies: added to its
+		// pictures here, so that all that is done to those is done to them
+		if (i == 0) {
+			const bool had = flightAt != 0;
+			flightAt = 0;
+			if (asMade)
+				if (const auto* wings = BreedTraits::flightPictures(spe, foundvar, foundfemale, foundstage))
+					addFlightPictures(wings->pictures, wings->joints);
+			if (had != (flightAt != 0)) { // (posed again with the others, if it is in the air)
+				air.poseKey = -1;
+				for (auto* row : {&pose[0], &air.from[0], &air.posed[0]})
+					if (flightRow(0, *row))
+						*row -= FLIGHT_ROW;
+				partx[0] = party[0] = 0;
+			}
+		}
+
 		images[i] = tintBodySprite(images[i]);
 		if (i == 0)
 			bodyPicture = images[0];
@@ -1503,7 +1520,10 @@ void SkeletalCreature::skeletonInit() {
 			if (freckleK > 0 && x >= 'a' && x <= 'n' && images[i]) {
 				std::vector<std::array<int, 2>> joints;
 				for (size_t f = 0; f < images[i]->numframes(); f++)
-					joints.push_back(f < att[i].nolines && f < att[i].attachments.size() ? std::array<int, 2>{(int)att[i].attachments[f][0], (int)att[i].attachments[f][1]} : std::array<int, 2>{-1, -1});
+					if (i == 0 && flightAt && f >= flightAt && f < flightAt + 10)
+						joints.push_back({(int)att[0].attachments[FLIGHT_ROW + f - flightAt][0], (int)att[0].attachments[FLIGHT_ROW + f - flightAt][1]});
+					else
+						joints.push_back(f < att[i].nolines && f < att[i].attachments.size() ? std::array<int, 2>{(int)att[i].attachments[f][0], (int)att[i].attachments[f][1]} : std::array<int, 2>{-1, -1});
 				const Starfreckle::PartPictures pics = Starfreckle::picturesFor(images[i], x, joints, freckleK >= 1 ? 0.75f : 0.5f);
 				images[i] = pics.day;
 				freckleGlow[i] = pics.glow;
@@ -1686,7 +1706,7 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 	// 2026-11-16); the margin covers poses whose pictures differ in size
 	// from the ones its bounds were worked out with
 	if (!displaycore) {
-		const int margin = 32;
+		const int margin = 32 + flightReach();
 		if (xoffset + drawnwidth + margin < 0 || xoffset - margin > renderer->getWidth() || yoffset + drawnheight + margin < 0 || yoffset - margin > renderer->getHeight())
 			return;
 	}
@@ -1911,6 +1931,16 @@ void SkeletalCreature::recalculateSkeleton() {
 		if (part->parent == -1) {
 			partx[i] = 0;
 			party[i] = 0;
+			// (with its wings open: moved so that the middle of its body is
+			// where the usual picture has it, and the bounds are as without)
+			if (flightRow(i, pose[i])) {
+				auto middle = [&](unsigned int row, int c) {
+					auto& a = att[i].attachments[row];
+					return (2 * (int)a[c] + (int)a[2 + c] + (int)a[4 + c]) / 4.0f;
+				};
+				partx[i] = (int)std::lround(middle(pose[i] - FLIGHT_ROW, 0) - middle(pose[i], 0));
+				party[i] = (int)std::lround(middle(pose[i] - FLIGHT_ROW, 1) - middle(pose[i], 1));
+			}
 		} else {
 			attFile& bodyattinfo = att[0];
 			// attFile &attinfo = att[i];
@@ -1920,8 +1950,8 @@ void SkeletalCreature::recalculateSkeleton() {
 			int x, y;
 
 			if (part->parent == 0) { // linking to body
-				x = bodyattinfo.attachments[pose[0]][part->attorder * 2];
-				y = bodyattinfo.attachments[pose[0]][(part->attorder * 2) + 1];
+				x = partx[0] + (int)bodyattinfo.attachments[pose[0]][part->attorder * 2];
+				y = party[0] + (int)bodyattinfo.attachments[pose[0]][(part->attorder * 2) + 1];
 			} else { // extra limb
 				attFile& parentattinfo = att[part->parent];
 
@@ -3279,9 +3309,11 @@ float SkeletalCreature::drawnSize() const {
 		if (!img || !img->numframes())
 			continue;
 		float sum = 0;
+		unsigned int n = 0;
 		for (unsigned int f = 0; f < img->numframes(); f++)
-			sum += (img->width(f) + img->height(f)) / 2.0f;
-		size += sum / img->numframes() * partk[i];
+			if (!(i == 0 && flightAt && f >= flightAt && f < flightAt + 10)) // (not its open wings)
+				sum += (img->width(f) + img->height(f)) / 2.0f, n++;
+		size += sum / n * partk[i];
 	}
 	return size;
 }
@@ -3544,7 +3576,7 @@ int SkeletalCreature::handleClick(float clickx, float clicky) {
 		// round the hips, then the whole body and legs, then this)
 		if (bodyOrLeg(p) && att[0].nolines > pose[0] && att[0].noattachments[pose[0]] >= 6) {
 			float hx = x + (attachmentX(0, 1) + attachmentX(0, 2)) / 2.0f, hy = y + (attachmentY(0, 1) + attachmentY(0, 2)) / 2.0f;
-			unsigned int bf = pictureFrame(0, pose[0]);
+			unsigned int bf = pictureFrame(0, flightRow(0, pose[0]) ? pose[0] - FLIGHT_ROW : pose[0]); // (not its open wings)
 			float r = (bf < images[0]->numframes() ? images[0]->height(bf) : 30) / 2.0f;
 			if ((clickx - hx) * (clickx - hx) + (clicky - hy) * (clicky - hy) <= r * r)
 				return 0; // spank

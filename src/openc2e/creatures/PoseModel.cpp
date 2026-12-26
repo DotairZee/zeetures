@@ -34,21 +34,29 @@ class PoseModel::Body : public SkeletalCreature {
 		std::fill(partx, partx + 17, 0);
 		std::fill(party, party + 17, 0);
 	}
+	static attFile jointsOf(const std::vector<std::vector<std::pair<int, int>>>& lines) {
+		attFile a;
+		a.nolines = (unsigned int)std::min<size_t>(10, lines.size());
+		for (unsigned int l = 0; l < a.nolines; l++) {
+			auto& line = lines[l];
+			const size_t n = std::min<size_t>(6, line.size());
+			a.noattachments[l] = (unsigned int)n * 2;
+			for (size_t k = 0; k < n; k++) {
+				a.attachments[l][k * 2] = (unsigned int)std::max(0, line[k].first);
+				a.attachments[l][k * 2 + 1] = (unsigned int)std::max(0, line[k].second);
+			}
+		}
+		return a;
+	}
 	void take(const std::array<Part, 14>& parts) {
 		for (int i = 0; i < 14; i++) {
 			images[i] = imageManager::fromFrames("posed", parts[i].frames);
-			att[i] = attFile();
-			att[i].nolines = (unsigned int)std::min<size_t>(10, parts[i].joints.size());
-			for (unsigned int l = 0; l < att[i].nolines; l++) {
-				auto& line = parts[i].joints[l];
-				const size_t n = std::min<size_t>(6, line.size());
-				att[i].noattachments[l] = (unsigned int)n * 2;
-				for (size_t k = 0; k < n; k++) {
-					att[i].attachments[l][k * 2] = (unsigned int)std::max(0, line[k].first);
-					att[i].attachments[l][k * 2 + 1] = (unsigned int)std::max(0, line[k].second);
-				}
-			}
+			att[i] = jointsOf(parts[i].joints);
 		}
+		flightAt = 0;
+		if (!parts[0].flightFrames.empty())
+			addFlightPictures(imageManager::fromFrames("posed", parts[0].flightFrames), jointsOf(parts[0].flightJoints));
+		air.style = flightAt ? Flight::BODY_WINGS : Flight::NONE;
 		swimFramesMade = false;
 		std::fill(pose, pose + 17, 0u);
 		calculated = false;

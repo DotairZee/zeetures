@@ -23,6 +23,11 @@ class PoseModel {
 	struct Part {
 		std::vector<Image> frames; // ten (a head's 120)
 		std::vector<std::vector<std::pair<int, int>>> joints; // ten lines
+		// a body's with its wings open, ten of each, or none (the game shows
+		// them while it flies on wings on its body; so they are given only
+		// for a breed that does)
+		std::vector<Image> flightFrames;
+		std::vector<std::vector<std::pair<int, int>>> flightJoints;
 	};
 	struct Drawn {
 		int part = 0; // the engine's number (0 body, 1 head ...)
