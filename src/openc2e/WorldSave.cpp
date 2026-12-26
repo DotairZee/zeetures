@@ -737,8 +737,12 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	// was saved lying down, asleep or fainted) stands there, not
 	// by its top (its feet went 29 px under a floor and it fell to
 	// the room below)
-	if (auto* sc = dynamic_cast<SkeletalCreature*>(a))
+	if (auto* sc = dynamic_cast<SkeletalCreature*>(a)) {
 		out << "foot " << sc->footY() << "\n";
+		float mx, my;
+		if (sc->stretchedOut() && sc->bodyMiddle(mx, my))
+			out << "middle " << mx << " " << my << "\n";
+	}
 	out << "stage " << (int)c->getStage() << "\n";
 	out << "age " << c->getAge() << "\n";
 	out << "ticks " << c->getTicks() << "\n";
@@ -1151,6 +1155,7 @@ struct SavedCreature {
 	int fertility = -1; // the owner's setting: -1 the world's, 0 fertile, 1 infertile
 	float x = 0, y = 0;
 	float foot = -1; // where its feet were (y), or -1 (older saves)
+	float midx = -1, midy = -1; // the middle of its body, for one under water (stretched out, its pictures are far wider and lower than the ones it loads with)
 	unsigned int age = 0, ticks = 0;
 	long long biochem = -1; // the half-lives' clock; -1: saves before 0.63.5
 	float lifeDecayDue = 0.0f;
@@ -1412,7 +1417,11 @@ static Agent* buildCreature(std::shared_ptr<genomeFile> genome, const SavedCreat
 	if (s.asleep)
 		c->setAsleep(true);
 	a->moveTo(s.x, s.y, true);
-	if (s.foot >= 0)
+	float mx, my;
+	auto* swimmer = s.midx >= 0 ? dynamic_cast<SkeletalCreature*>(a) : nullptr;
+	if (swimmer && swimmer->bodyMiddle(mx, my) && std::fabs(s.midx - mx) < 300 && std::fabs(s.midy - my) < 300)
+		a->moveTo(a->x + s.midx - mx, a->y + s.midy - my, true);
+	else if (s.foot >= 0)
 		if (auto* sc = dynamic_cast<SkeletalCreature*>(a)) {
 			float dy = s.foot - sc->footY();
 			if (std::fabs(dy) > 0.5f && std::fabs(dy) < 120)
@@ -1611,6 +1620,8 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 		l >> c->x >> c->y;
 	else if (key == "foot")
 		l >> c->foot;
+	else if (key == "middle")
+		l >> c->midx >> c->midy;
 	else if (key == "stage")
 		l >> c->stage;
 	else if (key == "age")
