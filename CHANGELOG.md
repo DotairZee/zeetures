@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1511 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1512 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.100.0](#version-01000): 6 commits, 25 December 2026 to 26 December 2026
+- [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
@@ -231,6 +231,21 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap.
 
 ### 26 December 2026
+
+#### Breed Builder: the preview of taking off no longer draws from freed memory
+
+[`d0179a3b`](https://github.com/DotairZee/zeetures/commit/d0179a3b0eeb27980d5e2058142eab4c0db4fd67)
+
+The Whole creature preview works out a whole film before showing it. The
+first pose off the ground replaced the part pictures with a longer set
+(turned for the air and the water), and the film's first pictures, of the
+creature standing, still pointed at the old ones: "Taking off, landing"
+could show rubbish or crash, in every version since 0.97.0. The longer set
+is now made before anything is drawn.
+
+A flight test had passed only by reading that memory: it expected open
+wings on a creature still standing. It now checks that they are shut,
+open, and shut again.
 
 #### Merge beating wings, and version 0.100.0
 
