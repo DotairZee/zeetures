@@ -217,6 +217,23 @@ TEST(MindWater, WaterBreathersExploreWaterRooms) {
 	EXPECT_FALSE(p.step().dive); // (there)
 }
 
+// ... but not a hungry one with no food in sight: food grows on land, so it
+// comes up, from where it climbs out or a boat takes it
+TEST(MindWater, HungryWaterBreathersComeUpForFood) {
+	Pond p;
+	p.breathesWater = p.swimming = true;
+	p.skill = p.dive = 1;
+	p.hungry = 200;
+	p.bored = 200;
+	p.room = 1;
+	p.waterRooms = {{2, 60, 700, 700}};
+	for (int i = 0; i < 400; i++) {
+		MindOutput out = p.step();
+		EXPECT_FALSE(out.dive);
+		EXPECT_TRUE(out.surface);
+	}
+}
+
 // and nothing of the kind for one that must breathe air
 TEST(MindWater, OthersAreNotSentUnder) {
 	Pond p;

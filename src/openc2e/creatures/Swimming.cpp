@@ -1423,7 +1423,8 @@ bool SkeletalCreature::swimTick() {
 		oc->swimSkill.stayUp = oc->swimSkill.stroke = oc->swimSkill.wayOut = oc->swimSkill.under = 1.0f;
 	// and it walks the bed when it likes (walksTheBed): it sinks, and walks
 	// (never one with a fish's tail: it always swims; owner, 2026-12-16)
-	if (breather && !tailLegs && walksTheBed()) {
+	// (nor one that is hungry, or on its way to something out of the water)
+	if (breather && !tailLegs && !(oc && oc->mindSurface) && walksTheBed()) {
 		if (water.on && water.climb < 0)
 			stopSwimming("walks the bed");
 		if (!water.on)
@@ -1803,7 +1804,10 @@ bool SkeletalCreature::livesUnderWater() {
 }
 
 bool SkeletalCreature::leftInWater(Agent* vehicle) {
-	return livesUnderWater() && approachtarget.get() != vehicle && (water.on || Drying::inWater(this));
+	// (one on its way out of the water, for food or anything else on land,
+	// takes the boat: it was the way ashore from the west sea)
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	return livesUnderWater() && !(oc && oc->mindSurface) && approachtarget.get() != vehicle && (water.on || Drying::inWater(this));
 }
 
 // looked for every 40 ticks (the way to each is reckoned)

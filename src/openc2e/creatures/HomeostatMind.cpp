@@ -1411,8 +1411,10 @@ class HomeostatMind : public CreatureMind {
 			if (current.diveRoom >= 0)
 				out.dive = true, out.diveX = current.diveX, out.diveY = current.diveY;
 			else
-				out.surface = current.category < 0 && !current.forage && (current.chain || current.seekCategory >= 0);
+				out.surface = current.category < 0 && (current.forage || current.chain || current.seekCategory >= 0);
 		}
+		if ((p.swimming || p.inWater) && !out.dive && hungryAshore(p))
+			out.surface = true;
 		if (inEpisode && current.fly && !p.flying && !flew && episodeTicks <= 2)
 			out.fly = true, out.flyX = current.flyX, out.flyY = current.flyY;
 		out.moments.swap(pendingMoments);
@@ -3607,6 +3609,19 @@ class HomeostatMind : public CreatureMind {
 	// by the place whose cold or heat woke it a while ago
 	bool badSleepAt(const MindPerception& p) const {
 		return p.tick < badSleepUntil && std::fabs(dxTo(p, badSleepX)) < prm.badSleepNear && std::fabs(p.y - badSleepY) < prm.sameLevel;
+	}
+	// one that breathes water, hungry enough to search for food (addForage)
+	// with none in sight: food grows on land, so it keeps to the surface, from
+	// where it climbs out. (Frogs that knew of no food searched the bed and
+	// the other rooms of the sea for it, and some starved there.)
+	bool hungryAshore(const MindPerception& p) const {
+		const float restless = std::clamp(hungryTicks / prm.restlessRamp, 0.0f, 1.0f);
+		if (!p.breathesWater || bodyHunger < prm.forageHunger - (prm.forageHunger - prm.forageHungerRestless) * restless)
+			return false;
+		for (auto& s : p.visible)
+			if (s.edible > 0.1f)
+				return false;
+		return true;
 	}
 	// too hungry to sleep (see prm.starveAwake)
 	bool starvingAwake(const std::array<float, NUM_DRIVES>& d) const {
@@ -6519,8 +6534,9 @@ class HomeostatMind : public CreatureMind {
 		// shallow, those it has never been in the newest
 		const WaterRoomNear* swimTo = nullptr;
 		float swimBest = 0.0f, swimNovelty = 0.0f;
+		const bool toShore = hungryAshore(p);
 		for (auto& w : p.waterRooms) {
-			if (w.id == p.room || blockedRoom(w.id))
+			if (toShore || w.id == p.room || blockedRoom(w.id))
 				continue;
 			auto r = rooms.find(w.id);
 			if (r != rooms.end() && roomAvoided(r->second))

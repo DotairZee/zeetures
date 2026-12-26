@@ -569,7 +569,8 @@ Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, li
 - **They go where they like in the sea,** in under its ceilings too, and the rooms of the sea are places to them: to explore, to remember, and to go back to.
 - **They eat and court there,** and an egg laid in the water sinks to the seabed and hatches where it lies.
 - **MerNorns are at home in the sea.** They come ashore when something calls them, such as food, a toy, or company, and go back when nothing does.
-- **Boats and the submarine pass them by** while they swim, unless they are making for one.
+- **When they are hungry they come up** and look for food on land, for little grows in the sea.
+- **Boats and the submarine pass them by** while they swim, unless they are making for one, or on their way ashore.
 
 A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 
