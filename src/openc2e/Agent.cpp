@@ -1731,8 +1731,24 @@ void Agent::physicsTickC2() {
 			float roombottom = r->y_left_floor + ((float)r->y_right_floor - (float)r->y_left_floor) * (cx - r->x_left) / span;
 			std::shared_ptr<Room> under = world.map->roomAt(cx, roombottom + 1);
 			bool overWater = under && under != r && under->type == 2;
-			if (!overWater && bottom > floory + 1 && floory > r->y_left_ceiling)
-				moveTo(x, floory - getHeight());
+			if (!overWater && bottom > floory + 1 && floory > r->y_left_ceiling) {
+				// With its middle exactly on the line where that floor ends
+				// over a drop, the check below takes it as over the drop: it
+				// fell a few px, was set back here, and fell again for ever,
+				// never landing and so never walking. Creatures were held so
+				// on the ledge at x 2915, y 2150 (room 97 beside the open 192;
+				// one for 28,200 ticks) and at the west end of the platform by
+				// the big tree, x 7380, y 693 (room 233; one for 17,500, which
+				// then starved), choosing to go for food all the while
+				// (2026-12-26). It is set back just inside the floor's end,
+				// which holds it.
+				// (OPENC2E_NO_FLOOR_END_SET to compare)
+				static const bool noEnd = devenv("OPENC2E_NO_FLOOR_END_SET") != nullptr;
+				float in = 0;
+				if (engine.version == 2 && !noEnd && (cx >= (float)r->x_right || cx <= (float)r->x_left))
+					in = r->insideFloorEnd(cx, world.map->roomAt(cx + (cx >= (float)r->x_right ? 2.0f : -2.0f), floory - 1).get());
+				moveTo(x + in, (in != 0 ? std::min(floory, r->floorYatX(cx + in)) : floory) - getHeight());
+			}
 		}
 	}
 

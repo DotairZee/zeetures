@@ -198,6 +198,15 @@ float Room::floorYatX(float x) {
 	return bottom.pointAtX(x).y;
 }
 
+float Room::insideFloorEnd(float cx, Room* beyond) {
+	const int side = cx >= (float)x_right ? 1 : cx <= (float)x_left ? -1 : 0;
+	if (side == 0 || (float)x_right - (float)x_left <= 8.0f)
+		return 0;
+	if (beyond && beyond->floorYatX(cx + side * 2.0f) <= floorYatX(cx) + 8)
+		return 0;
+	return side * -2.0f;
+}
+
 std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> Room::getDoors() {
 	std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> result;
 	for (auto& kv : doors) {

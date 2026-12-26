@@ -424,3 +424,19 @@ TEST_F(MapEditsTest, ScriptsTheyTookAwayAreTakenAwayAgainAtLoad) {
 	EXPECT_TRUE(current().removedScripts.empty());
 	world.scriptorium->delScript(2, 3, 99, 9);
 }
+
+// Something whose middle is exactly on the line where a floor ends over a
+// drop is set just inside it, or it falls and is set back for ever (the
+// ledge at x 2915, y 2150, where creatures starved; 2026-12-26)
+TEST(FloorEnds, HeldJustInsideOverADropOnly) {
+	Room ledge(2550, 2915, 1900, 1900, 2160, 2160);
+	ledge.floorpoints = {{0, 10}, {365, 10}}; // (a floor line at y 2150)
+	Room open(2915, 3060, 1900, 1900, 2180, 2180);
+	Room level(2915, 3060, 1900, 1900, 2152, 2152);
+	EXPECT_FLOAT_EQ(ledge.floorYatX(2915), 2150);
+	EXPECT_FLOAT_EQ(ledge.insideFloorEnd(2915, &open), -2);
+	EXPECT_FLOAT_EQ(ledge.insideFloorEnd(2915, nullptr), -2); // (rock beyond)
+	EXPECT_FLOAT_EQ(ledge.insideFloorEnd(2915, &level), 0); // (the floor goes on)
+	EXPECT_FLOAT_EQ(ledge.insideFloorEnd(2914, &open), 0);
+	EXPECT_FLOAT_EQ(ledge.insideFloorEnd(2550, nullptr), 2); // (the west end)
+}

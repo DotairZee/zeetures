@@ -125,6 +125,11 @@ class Room {
 	bool containsPoint(Point p);
 
 	float floorYatX(float x);
+	// How far to move something whose middle, cx, is exactly on this room's
+	// side line, for its floor there to hold it: 2 px inside where the floor
+	// ends over a drop or at rock (beyond: the room 2 px past the line at
+	// the floor's level, if any); 0 where it goes on, or away from the line.
+	float insideFloorEnd(float cx, Room* beyond);
 	std::vector<std::pair<std::shared_ptr<Room>, RoomDoor>> getDoors();
 	// the same rooms and doors in the same order, without building a list
 	// (walkOnFrom asks this for each step of a walk, 2026-12-12)
