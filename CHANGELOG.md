@@ -1,12 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1509 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1511 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
-- [0.100.0](#version-01000): 4 commits, 25 December 2026 to 26 December 2026
+- [0.100.0](#version-01000): 6 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
@@ -232,6 +232,10 @@ Breeds with wings that open: in the Breed Builder a breed that flies on wings on
 
 ### 26 December 2026
 
+#### Merge beating wings, and version 0.100.0
+
+[`6db447d9`](https://github.com/DotairZee/zeetures/commit/6db447d98ffd311f2ea69cb0576749bbfe5cd7f5)
+
 #### Version 0.100.0
 
 [`e6975f79`](https://github.com/DotairZee/zeetures/commit/e6975f790a758f59d149bd20edf24c046f39be81)
@@ -261,6 +265,10 @@ Fixed: a joint left of or above a drawing with the wings open (a neck
 beyond the edge of a trimmed picture, say) counted as not placed, and that
 lean was replaced by another one turned. Such joints now count, can be
 placed by hand, and are kept in the game's files.
+
+#### Merge flight pictures: a second body with open wings, shown only in flight
+
+[`613f92a0`](https://github.com/DotairZee/zeetures/commit/613f92a0f0d33c14abdf5f447c0d7502dd25fb01)
 
 #### Merge creature-mind into flight-pictures
 
