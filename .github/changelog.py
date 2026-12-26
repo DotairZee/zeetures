@@ -964,6 +964,9 @@ VERSIONS = [
      "Faces for the Grouchy grendels (the Creatures 1 grendels of RudeDog's C1-in-C2 Grendel pack): happy, "
      "sad, angry, and surprised from the side, both sexes, built from the player's own copy of the pack. "
      "New achievement: Resting Grouch Face."),
+    ("0.99.1", "6619c1b3",
+     "Old Grouchy grendels have gray hair, and are muted only in the last stage of life, as other creatures are. "
+     "New achievement: Grumpy Old Grendel."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
