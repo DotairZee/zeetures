@@ -1162,6 +1162,12 @@ void SkeletalCreature::skeletonInit() {
 			if (creature->getStage() >= 5)
 				c1GrayHair = MadeArt::c1FacesMade("a" + dataString(5, creature->isFemale(), 0, var));
 		}
+		// (the Grouchy grendels', whose one age of pictures is read as a baby's)
+		if (spe == 1 && creature->getStage() >= 5) {
+			const std::string name = "a" + dataString(0, creature->isFemale(), 1, var);
+			if (world.gallery->getImage(name, true)) // (read, if it was not yet)
+				c1GrayHair = MadeArt::grendelFacesIn(name);
+		}
 	}
 
 	// A fish's tail drawn as the legs (tailInLegs): read from the pictures
@@ -1270,6 +1276,8 @@ void SkeletalCreature::skeletonInit() {
 		// changed)
 		if (engine.version == 2 && x <= 'n')
 			images[i] = world.gallery->withEveryPose(images[i], x == 'a');
+		if (x == 'a' && c1GrayHair)
+			images[i] = MadeArt::grayHaired(images[i]);
 		if (x == 'd' || x == 'g') {
 			(x == 'd' ? shinLeft : shinRight) = images[i];
 			if (shinLeft && shinRight && landLegs != 1 && engine.version == 2) {

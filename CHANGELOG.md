@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1502 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1505 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
 - [0.97.1](#version-0971): 1 commits, 25 December 2026
@@ -223,6 +224,40 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.99.1
+
+Old Grouchy grendels have gray hair, and are muted only in the last stage of life, as other creatures are. New achievement: Grumpy Old Grendel.
+
+### 25 December 2026
+
+#### Version 0.99.1
+
+[`6619c1b3`](https://github.com/DotairZee/zeetures/commit/6619c1b35a6dae97ae424617a326799747f2d89c)
+
+#### Breeds page: no gray hair for old grendels after all
+
+[`b70bf179`](https://github.com/DotairZee/zeetures/commit/b70bf179b0039181eb3c3fbf9e5e2ba577ce28d8)
+
+The page shows every breed as an adult at the oldest, so the old Grouchy
+grendels' head added there in the last commit was never drawn. Removed.
+
+#### Old Grouchy grendels have gray hair
+
+[`d5ddab1b`](https://github.com/DotairZee/zeetures/commit/d5ddab1b796baa00a66d0a3febfe6b27ac1aaa90)
+
+The C1-in-C2 Grendel pack (RudeDog; eem.foo 68a3) has one age only, so an old
+Grouchy grendel was only muted all over. Now his crest, and her tails and
+hairline, turn gray when they grow old, in every expression and at every
+angle, from the player's own copy of the pack.
+
+- Muting follows every other creature with an old-age look: none while old,
+  and the usual muting in the last stage.
+- art/c1_grendel_faces_embed.py finds the hair by color and writes down where
+  it is (no pixels of the pack); MadeArt::grayHaired grays it, one picture
+  shared by every old grendel who wears it.
+- The Breeds page shows old ones the same way.
+- New achievement: "Grumpy Old Grendel".
 
 ## Version 0.99.0
 

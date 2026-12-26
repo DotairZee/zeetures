@@ -200,6 +200,7 @@ const std::vector<Def>& table() {
 		{"bare_bones", GRENDELS, "Bare Bones", "A Boney grendel hatches.", "", false, NO, 1, 2},
 		{"grumpy_guts", GRENDELS, "Grumpy Guts", "A Grouchy grendel hatches.", "", false, NO, 1, 2},
 		{"resting_grouch_face", GRENDELS, "Resting Grouch Face", "See Grouchy grendels you have selected look happy, sad, angry, and surprised.", "", false, NO, 4, 3},
+		{"grumpy_old_grendel", GRENDELS, "Grumpy Old Grendel", "A Grouchy grendel goes grey.", "", false, NO, 1, 3},
 		{"the_full_set", GRENDELS, "The Full Set", "All three kinds of grendel alive at once.", "", false, NO, 1, 3},
 		{"unlikely_friends", GRENDELS, "Unlikely Friends", "A grendel and a norn become friends.", "", false, NO, 1, 3},
 		{"change_of_heart", GRENDELS, "Change of Heart", "A Bulbous grendel won over by a norn stands up for them.", "A grendel, a norn, and a long kindness.", true, PE, 1, 4},
@@ -684,9 +685,11 @@ void lookAtWorld() {
 		if (f >= 10)
 			award("popular", mon, "");
 		if (m.genus == 2) {
-			if (Kinds::isC1(c))
+			if (Kinds::isC1(c)) {
 				grouchy = true, award("grumpy_guts", mon, "");
-			else if (Kinds::isBoney(c))
+				if (stage >= 5)
+					award("grumpy_old_grendel", mon, "");
+			} else if (Kinds::isBoney(c))
 				boney = true, award("bare_bones", mon, "");
 			else
 				bulbous = true;

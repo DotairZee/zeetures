@@ -120,8 +120,10 @@ bool c1FacesMade(const std::string& name);
 // is (drawGrendelFaces: whether it was one). grendelFacesIn: whether the
 // picture last read under this name ("a10b") has them.
 void addGrendelFaces(const std::string& name, std::vector<Image>& frames);
-bool drawGrendelFaces(std::vector<Image>& frames);
+bool drawGrendelFaces(std::vector<Image>& frames, int* hair = nullptr);
 bool grendelFacesIn(const std::string& name);
+// that head with its hair gray, for the old; any other as it is
+std::shared_ptr<creaturesImage> grayHaired(const std::shared_ptr<creaturesImage>& head);
 
 // whether a picture of this name can be made here (C2, a recipe for it)
 bool canMake(const std::string& name);
