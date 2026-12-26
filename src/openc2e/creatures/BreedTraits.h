@@ -97,10 +97,14 @@ struct Traits {
 	bool babiesAsDrawn = false, ancientsAsDrawn = false;
 	// which of their bodies have pictures with the wings open, shown only
 	// while they fly on wings on their body (FlightPictures): sex and life
-	// stage ("m4")
+	// stage ("m4"), and more positions of the wings ("m4-2" to "m4-4"),
+	// which are gone through to beat them, there and back, so fast
 	std::vector<std::string> flightPictures;
+	int wingBeat = 1; // (wingBeats)
 };
 const std::vector<const char*>& sharingChoices();
+const std::vector<const char*>& wingBeats(); // slow, steady, quick: as a butterfly, a bird, a bee
+constexpr int WING_POSITIONS = 4; // at most
 
 // "key=value" lines, only what is not as usual; back again (unknown keys are left out)
 std::string write(const Traits& t);
@@ -130,7 +134,9 @@ struct FlightPictures {
 	std::shared_ptr<creaturesImage> pictures;
 	attFile joints;
 };
-const FlightPictures* flightPictures(int species, int slot, bool female, int stage); // null if it has none (kept until breed files change)
+// one for each position of the wings; empty if it has none (kept until breed files change)
+const std::vector<FlightPictures>& flightPictures(int species, int slot, bool female, int stage);
+std::string flightWhich(bool female, int stage, int position = 0); // "m4", or "m4-2" for the second (1)
 std::string flightFile(const std::string& which); // "m4" -> "fly-m4", without the .s16 or .att
 bool isWav(const std::vector<uint8_t>& data);
 bool isPng(const std::vector<uint8_t>& data);

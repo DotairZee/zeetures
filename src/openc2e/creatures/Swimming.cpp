@@ -53,6 +53,7 @@
 #include "SkeletalCreature.h"
 #include "creatures/Achievements.h"
 #include "creatures/Drying.h"
+#include "creatures/FlyPoses.h"
 #include "creatures/Lightning.h"
 
 #include "Camera.h"
@@ -519,25 +520,57 @@ bool SkeletalCreature::bodyMiddle(float& mx, float& my) const {
 
 // ---- the body with its wings open (BreedTraits::FlightPictures) ----
 
-void SkeletalCreature::addFlightPictures(const std::shared_ptr<creaturesImage>& pictures, const attFile& joints) {
-	flightAt = 0;
-	if (!images[0] || images[0]->numframes() < 10 || !pictures || pictures->numframes() < 10 || joints.nolines < 10)
+void SkeletalCreature::addFlightPictures(const std::vector<BreedTraits::FlightPictures>& positions, int beat) {
+	flightAt = wingPositions = 0;
+	wingShift.clear();
+	beatSpeed = beat;
+	if (!images[0] || images[0]->numframes() < 10)
 		return;
 	const unsigned int plain = images[0]->numframes() / 10 * 10; // (the usual ones, for each stage of a pregnancy)
-	images[0] = imageManager::joined(images[0], plain, pictures, 10);
-	flightAt = plain;
-	for (unsigned int k = 0; k < 10; k++) {
-		att[0].attachments[FLIGHT_ROW + k] = joints.attachments[k];
-		att[0].noattachments[FLIGHT_ROW + k] = joints.noattachments[k];
+	// the middle of the body in a picture, four times over (as bodyMiddle)
+	auto middle = [](const std::array<unsigned int, 12>& a, int c) { return 2 * (int)a[c] + (int)a[2 + c] + (int)a[4 + c]; };
+	for (auto& p : positions) {
+		if (!p.pictures || p.pictures->numframes() < 10 || p.joints.nolines < 10)
+			continue;
+		images[0] = imageManager::joined(images[0], plain + 10 * wingPositions, p.pictures, 10);
+		for (unsigned int k = 0; k < 10; k++) {
+			if (!wingPositions) {
+				att[0].attachments[FLIGHT_ROW + k] = p.joints.attachments[k];
+				att[0].noattachments[FLIGHT_ROW + k] = p.joints.noattachments[k];
+			}
+			const auto& first = att[0].attachments[FLIGHT_ROW + k];
+			const auto& own = p.joints.attachments[k];
+			wingShift.push_back({(int)std::lround((middle(first, 0) - middle(own, 0)) / 4.0f), (int)std::lround((middle(first, 1) - middle(own, 1)) / 4.0f)});
+		}
+		flightAt = plain;
+		wingPositions++;
 	}
+}
+
+unsigned int SkeletalCreature::beatingFrame(int part, unsigned int row, double ticks, int& dx, int& dy) const {
+	const unsigned int first = pictureFrame(part, row);
+	dx = dy = 0;
+	if (!flightRow(part, row) || !flightAt || wingPositions < 2)
+		return first;
+	const unsigned int k = row - FLIGHT_ROW + 10 * FlyPoses::wingPosition(ticks, wingPositions, beatSpeed);
+	dx = wingShift[k][0], dy = wingShift[k][1];
+	return flightAt + k;
+}
+
+double SkeletalCreature::wingTicks() const {
+	// (each creature in its own time, so that a flock does not beat as one)
+	return (double)world.tickcount + (smoothMovement() ? drawnTickFraction() : 0.0f) + getUNID() % 16;
 }
 
 int SkeletalCreature::flightReach() const {
 	if (!flightAt || !flightRow(0, pose[0]) || !images[0])
 		return 0;
-	const unsigned int f = pictureFrame(0, pose[0]);
-	const int left = partx[0] + adjustx, top = party[0] + adjusty;
-	return std::max({0, -left, -top, left + (int)images[0]->width(f) - drawnwidth, top + (int)images[0]->height(f) - drawnheight});
+	int reach = 0;
+	for (unsigned int k = pose[0] - FLIGHT_ROW; k < 10 * wingPositions; k += 10) {
+		const int left = partx[0] + adjustx + wingShift[k][0], top = party[0] + adjusty + wingShift[k][1];
+		reach = std::max({reach, -left, -top, left + (int)images[0]->width(flightAt + k) - drawnwidth, top + (int)images[0]->height(flightAt + k) - drawnheight});
+	}
+	return reach;
 }
 
 // the feet under water, by the owner's rule (2026-12-15): "when the leg is

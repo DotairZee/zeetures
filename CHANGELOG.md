@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1505 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1512 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
 - [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
@@ -224,6 +225,96 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.100.0
+
+Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap.
+
+### 26 December 2026
+
+#### Breed Builder: the preview of taking off no longer draws from freed memory
+
+[`d0179a3b`](https://github.com/DotairZee/zeetures/commit/d0179a3b0eeb27980d5e2058142eab4c0db4fd67)
+
+The Whole creature preview works out a whole film before showing it. The
+first pose off the ground replaced the part pictures with a longer set
+(turned for the air and the water), and the film's first pictures, of the
+creature standing, still pointed at the old ones: "Taking off, landing"
+could show rubbish or crash, in every version since 0.97.0. The longer set
+is now made before anything is drawn.
+
+A flight test had passed only by reading that memory: it expected open
+wings on a creature still standing. It now checks that they are shut,
+open, and shut again.
+
+#### Merge beating wings, and version 0.100.0
+
+[`6db447d9`](https://github.com/DotairZee/zeetures/commit/6db447d98ffd311f2ea69cb0576749bbfe5cd7f5)
+
+#### Version 0.100.0
+
+[`e6975f79`](https://github.com/DotairZee/zeetures/commit/e6975f790a758f59d149bd20edf24c046f39be81)
+
+#### A flier's open wings can beat, as a butterfly's, a bird's, or a bee's
+
+[`e5999265`](https://github.com/DotairZee/zeetures/commit/e5999265693cd6d140ac1646501bc6e869847c36)
+
+The pictures of a breed's body in flight were one for each lean, so the
+wings were held still. There can now be up to four positions of the wings,
+which the game goes through there and back all the while the creature
+flies. Only the picture changes: every position is lined up with the first
+by its joints, so the head, the limbs, and the creature itself stay put.
+
+- Breed Builder: Sprites, Body, "Open, in flight" has "Beat" (Position 1
+  to 4) and "Speed": Butterfly (about one beat a second), Bird (two or
+  three), or Bee (a buzz). Whole creature shows them beating, and the joint
+  check, Test in Game, Install, Export Zip, and import cover every
+  position. The checklist and Help mention them.
+- Project files: "wings=2" to "wings=4" on a "flightview" line, and
+  "trait wing-beat=bee".
+- Installed breeds: "Breed Traits/&lt;breed&gt;-fly-m4-2.s16" and ".att", and a
+  "wing-beat" line. A version without this holds the wings open, still.
+- Achievement: In a Flap.
+
+Fixed: a joint left of or above a drawing with the wings open (a neck
+beyond the edge of a trimmed picture, say) counted as not placed, and that
+lean was replaced by another one turned. Such joints now count, can be
+placed by hand, and are kept in the game's files.
+
+#### Merge flight pictures: a second body with open wings, shown only in flight
+
+[`613f92a0`](https://github.com/DotairZee/zeetures/commit/613f92a0f0d33c14abdf5f447c0d7502dd25fb01)
+
+#### Merge creature-mind into flight-pictures
+
+[`8fdff7ab`](https://github.com/DotairZee/zeetures/commit/8fdff7ab1d1be94ed45c8b61326485339aea2941)
+
+### 25 December 2026
+
+#### Breeds can have a second body, with its wings open, shown only in flight
+
+[`24c0d2a3`](https://github.com/DotairZee/zeetures/commit/24c0d2a3a094b5667a4129dcc9077b2030b3a370)
+
+A breed that flies on wings on its body can now have other pictures of
+that body for the air: a beetle whose wing cases are shut on the ground
+and open as it takes off. They are shown from the crouch before take-off
+until it has landed, for each age and sex, with their own size and joints.
+The two are lined up by their joints, so nothing else of the creature
+moves when they swap, however far the wings reach.
+
+- Breed Builder: Sprites, Body, "Open, in flight" beside Wings, offered
+  only with "Wings on the body". One drawing is enough. It is made as long
+  as the body is, tail to neck, and the leans not drawn are turned from
+  it. The flying previews, the joint check, Test in Game, Install, Export
+  Zip, and import all use them, and the checklist and Help mention them.
+- Project files: "flightview" lines, as "view" lines but for the word.
+- Installed breeds: "Breed Traits/&lt;breed&gt;-fly-m4.s16" and ".att", listed
+  on a "flight-pictures" line. An older Zeetures passes over all of it and
+  shows the usual body. Files that are not ten sound pictures with their
+  joints are left out as a breed is installed.
+- Achievement: Spread Your Wings.
+
+Breeds without such pictures are drawn and fly as before.
 
 ## Version 0.99.1
 

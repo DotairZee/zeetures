@@ -66,7 +66,7 @@ inline const char* const AGES[7] = {"Baby", "Child", "Adolescent", "Youth", "Adu
 
 struct Pt {
 	float x = -1, y = -1;
-	bool set() const { return x >= 0 && y >= 0; }
+	bool set() const { return x != -1 || y != -1; } // (a joint can be off its picture: a neck past the edge of a body whose wings reach back)
 };
 
 struct Pic {
@@ -82,7 +82,11 @@ struct View {
 	std::vector<Pt> joints;
 	bool cut = false; // background removed
 };
-const int FLYING = 200; // (added to a picture's number: with the wings open, Part::flight)
+const int FLYING = 200; // (added to a picture's number: with the wings open, Part::flight; and 10 more for each further position of them)
+// a picture's number without them: the view, 0-9
+inline int ViewOf(int key) {
+	return key >= FLYING ? (key - FLYING) % 10 : key;
+}
 // (Part::from: not taken from one of the game's breeds; and left out altogether)
 const int NOT_TAKEN = -1, LEFT_OUT = -2;
 struct Part {
@@ -227,6 +231,7 @@ Pic ScalePic(const Pic& src, float k);
 Pic FlipPic(const Pic& src);
 Pic RotatePic(const Pic& src, float a, Pt pivot, std::vector<Pt>& joints);
 Pic CropPic(const Pic& src, std::vector<Pt>& joints);
+Pic RoomForJoints(const Pic& src, std::vector<Pt>& joints); // widened to the left and above, so that no joint is off it there
 std::filesystem::path ProjectsRoot();
 std::string ReadText(const std::filesystem::path& p);
 void Change(); // before every change (keeps the state for Undo)
@@ -258,10 +263,12 @@ float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr);
 int SourceAge(const Part& pt, int age);
 // the body with its wings open, where the breed flies on wings on its body
 // and has a drawing of that ready (error: why there are none to show)
-const Made& MadeFlight(int age, bool female);
-int FlightAge(const Part& pt, int age); // the stage whose drawings of it stand in for `age`, or -1
+const Made& MadeFlight(int age, bool female, int position = 0); // (the wings' position, 0 to WING_POSITIONS - 1)
+std::vector<int> WingPositions(int age, bool female); // those with pictures
+int FlightAge(const Part& pt, int age, int position = 0); // the stage whose drawings of it stand in for `age`, or -1
 bool FlightDrawn(); // there is any drawing of it, ready or not
 extern bool s_inFlight; // ... are the body's that are worked on
+extern int s_wings; // ... in this position (0-3)
 bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, const std::vector<std::vector<Pt>>*& joints);
 std::vector<Pt> GuessJoints(int pi, const Pic& p, int key);
 int FaceBase(int expr, int shut);
@@ -346,6 +353,7 @@ struct Gap {
 	int part = 0; // the part that hangs loose
 	int px = 0; // the widest gap, in the game's pixels
 	bool flight = false; // (the drawing to mend: the body with its wings open)
+	int wings = 0; // (and in which position)
 	int fixPart = 0, fixJoint = 0; // the joint outside its drawing
 	std::string pose; // where it is widest
 	int age = 4;

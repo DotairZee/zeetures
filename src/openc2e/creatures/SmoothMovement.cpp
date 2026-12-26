@@ -757,11 +757,12 @@ bool SkeletalCreature::renderFlying(RenderTarget* renderer, int xoffset, int yof
 	std::vector<PartBetween> parts;
 	flyingBetween(t, mx - (float)(int)x + (float)(xoffset + gx), my - (float)(int)y + (float)(yoffset + gy), parts);
 	for (auto& p : parts) {
-		const unsigned int frame = pictureFrame(p.part, p.row);
+		int dx, dy; // (wings that beat)
+		const unsigned int frame = beatingFrame(p.part, p.row, wingTicks(), dx, dy);
 		if (p.step == 0)
-			drawPart(renderer, images[p.part], frame, p.sx - p.cx, p.sy - p.cy, RenderOptions{}, wet);
+			drawPart(renderer, images[p.part], frame, p.sx - p.cx + dx, p.sy - p.cy + dy, RenderOptions{}, wet);
 		else {
-			Turned& q = turned(images[p.part], frame, p.cx, p.cy, p.step);
+			Turned& q = turned(images[p.part], frame, p.cx - dx, p.cy - dy, p.step);
 			drawPart(renderer, q.image, 0, p.sx - q.radius, p.sy - q.radius, RenderOptions{}, wet);
 		}
 	}

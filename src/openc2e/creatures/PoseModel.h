@@ -25,7 +25,7 @@ class PoseModel {
 		std::vector<std::vector<std::pair<int, int>>> joints; // ten lines
 		// a body's with its wings open, ten of each, or none (the game shows
 		// them while it flies on wings on its body; so they are given only
-		// for a breed that does)
+		// for a breed that does); ten more for each further position of them
 		std::vector<Image> flightFrames;
 		std::vector<std::vector<std::pair<int, int>>> flightJoints;
 	};
@@ -47,7 +47,7 @@ class PoseModel {
 	// in the order they are drawn, facing right; empty if there is no body.
 	// climb: one of the climbing-out poses (Swimming.cpp: 1 grab, 2 pull, 3 knee)
 	std::vector<Drawn> swim(bool surface, int frame, float pitch, int climb = 0);
-	std::vector<Drawn> fly(int pose); // (FlyPoses.h)
+	std::vector<Drawn> fly(int pose, int wings = 0); // (FlyPoses.h; wings: which position of those on its body)
 	std::vector<Drawn> hop(int pose, bool leftLeads); // (Hopping::Pose)
 	static int cycleLength(bool surface);
 
@@ -65,6 +65,7 @@ class PoseModel {
 		int style = 1; // Flight::Style
 		float power = 1; // Flight::Gene::power
 		float spring = 1; // Hopping::Gene::power
+		int wingBeat = 1; // BreedTraits::Traits::wingBeat
 		std::string rest; // the pose they stand in, at rest (none: as the game puts them down)
 	};
 	// Them doing it, well practised, facing right, over a time that repeats:

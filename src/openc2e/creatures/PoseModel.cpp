@@ -34,11 +34,11 @@ class PoseModel::Body : public SkeletalCreature {
 		std::fill(partx, partx + 17, 0);
 		std::fill(party, party + 17, 0);
 	}
-	static attFile jointsOf(const std::vector<std::vector<std::pair<int, int>>>& lines) {
+	static attFile jointsOf(const std::vector<std::vector<std::pair<int, int>>>& lines, size_t from = 0) {
 		attFile a;
-		a.nolines = (unsigned int)std::min<size_t>(10, lines.size());
+		a.nolines = (unsigned int)std::min<size_t>(10, lines.size() - from);
 		for (unsigned int l = 0; l < a.nolines; l++) {
-			auto& line = lines[l];
+			auto& line = lines[from + l];
 			const size_t n = std::min<size_t>(6, line.size());
 			a.noattachments[l] = (unsigned int)n * 2;
 			for (size_t k = 0; k < n; k++) {
@@ -53,11 +53,13 @@ class PoseModel::Body : public SkeletalCreature {
 			images[i] = imageManager::fromFrames("posed", parts[i].frames);
 			att[i] = jointsOf(parts[i].joints);
 		}
-		flightAt = 0;
-		if (!parts[0].flightFrames.empty())
-			addFlightPictures(imageManager::fromFrames("posed", parts[0].flightFrames), jointsOf(parts[0].flightJoints));
+		std::vector<BreedTraits::FlightPictures> open;
+		for (size_t k = 0; k + 10 <= std::min(parts[0].flightFrames.size(), parts[0].flightJoints.size()); k += 10)
+			open.push_back({imageManager::fromFrames("posed", std::vector<Image>(parts[0].flightFrames.begin() + (std::ptrdiff_t)k, parts[0].flightFrames.begin() + (std::ptrdiff_t)k + 10)), jointsOf(parts[0].flightJoints, k)});
+		addFlightPictures(open, 1);
 		air.style = flightAt ? Flight::BODY_WINGS : Flight::NONE;
 		swimFramesMade = false;
+		makeSwimFrames(); // (now, not at the first pose off the ground: it puts other pictures in place of these, and Drawn::image points at them)
 		std::fill(pose, pose + 17, 0u);
 		calculated = false;
 	}
@@ -70,6 +72,17 @@ class PoseModel::Body : public SkeletalCreature {
 		air.poseKey = -1;
 		setFlyPose(which, true, 0);
 	}
+	// the wings on its body: held in one position, or beating (film)
+	int wingsHeld = 0;
+	double beatTicks = 0;
+	void beatAs(int beat) { wingsHeld = -1, beatSpeed = beat; }
+	unsigned int wingsAt(int part, unsigned int row, int& dx, int& dy) const {
+		if (wingsHeld < 0 || !flightRow(part, row) || !flightAt)
+			return beatingFrame(part, row, beatTicks, dx, dy);
+		const unsigned int k = row - FLIGHT_ROW + 10 * std::min((unsigned int)wingsHeld, wingPositions - 1);
+		dx = wingShift[k][0], dy = wingShift[k][1];
+		return flightAt + k;
+	}
 	std::vector<Drawn> show() {
 		std::vector<Drawn> out;
 		unsigned int buf[17];
@@ -78,11 +91,12 @@ class PoseModel::Body : public SkeletalCreature {
 			const int i = (int)order[j];
 			if (i >= 14 || !images[i])
 				continue;
-			const unsigned int f = pictureFrame(i, pose[i]);
+			int dx, dy;
+			const unsigned int f = wingsAt(i, pose[i], dx, dy);
 			if (f >= images[i]->numframes())
 				continue;
 			const int px = partx[i] + adjustx, py = party[i] + adjusty;
-			out.push_back({i, f, 0, &images[i]->getImageForFrame(f), px, py, px + (int)att[i].attachments[pose[i]][0], py + (int)att[i].attachments[pose[i]][1]});
+			out.push_back({i, f, 0, &images[i]->getImageForFrame(f), px + dx, py + dy, px + (int)att[i].attachments[pose[i]][0], py + (int)att[i].attachments[pose[i]][1]});
 		}
 		return out;
 	}
@@ -156,6 +170,7 @@ class PoseModel::Body : public SkeletalCreature {
 	// between two poses
 	Film::Moment drawnAt(int t, float f, bool flying, std::map<std::tuple<int, unsigned int, int>, std::pair<Image, int>>& turned) {
 		Film::Moment m;
+		beatTicks = t + f;
 		const float share = !flying || air.poseTicks <= 0 ? 1.0f : std::clamp((t - posedAt + f) / air.poseTicks, 0.0f, 1.0f);
 		if (share >= 1.0f) {
 			m.parts = show();
@@ -166,11 +181,12 @@ class PoseModel::Body : public SkeletalCreature {
 		std::vector<PartBetween> parts;
 		flyingBetween(share, 0, 0, parts);
 		for (auto& p : parts) {
-			const unsigned int frame = pictureFrame(p.part, p.row);
+			int dx, dy;
+			const unsigned int frame = wingsAt(p.part, p.row, dx, dy);
 			if (frame >= images[p.part]->numframes())
 				continue;
 			const Image* image = &images[p.part]->getImageForFrame(frame);
-			int cx = p.cx, cy = p.cy;
+			int cx = p.cx - dx, cy = p.cy - dy;
 			if (p.step) {
 				auto& [made, radius] = turned[{p.part, frame, p.step}];
 				if (!made.width)
@@ -214,9 +230,9 @@ std::vector<PoseModel::Drawn> PoseModel::swim(bool surface, int frame, float pit
 	return drawn();
 }
 
-std::vector<PoseModel::Drawn> PoseModel::fly(int pose) {
+std::vector<PoseModel::Drawn> PoseModel::fly(int pose, int wings) {
 	if (body)
-		body->flyTo(pose);
+		body->wingsHeld = wings, body->flyTo(pose);
 	return drawn();
 }
 
@@ -292,6 +308,7 @@ PoseModel::Film PoseModel::film(Move move, const Mover& who, int rate) {
 	Film film;
 	if (!body)
 		return film;
+	body->beatAs(who.wingBeat);
 	const bool smooth = rate > 5;
 	const float perTick = smooth ? std::clamp(rate / 10.0f, 1.0f, 6.0f) : 1.0f;
 	const float agePace = SkeletalCreature::stagePace(who.stage);

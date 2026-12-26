@@ -6,6 +6,9 @@
 
 #include "FlightPhysics.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace FlyPoses {
 
 enum PoseName {
@@ -54,6 +57,19 @@ inline int poseFor(const Aloft& a, float& surge) {
 // how many ticks it takes to ease into it
 inline int easeTicks(int pose, bool glides) {
 	return wingBeat(pose) ? 2 : glides ? 6 : 4;
+}
+
+// which of so many positions wings on the body are in at that time (ticks):
+// there and back through them, one beat in so many ticks (by
+// BreedTraits::wingBeats: as a butterfly's, a bird's, or a bee's)
+inline int wingPosition(double ticks, int positions, int beat) {
+	if (positions < 2)
+		return 0;
+	constexpr double TICKS[3] = {10, 4, 2};
+	const double beats = ticks / TICKS[beat < 0 ? 0 : beat > 2 ? 2 : beat];
+	const int steps = 2 * positions - 2;
+	const int at = std::min((int)((beats - std::floor(beats)) * steps + 1e-6), steps - 1);
+	return at < positions ? at : steps - at;
 }
 
 } // namespace FlyPoses
