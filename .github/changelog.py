@@ -975,6 +975,8 @@ VERSIONS = [
      "Creatures that breathe water now live in it: they swim at a depth of their own, explore, sleep on the seabed, "
      "and come ashore when they are hungry. New achievements: Sleeps with the Fishes, Catch of the Day, Full Fathom "
      "Five, In at the Deep End, and Making Waves."),
+    ("0.101.1", "3b48715a",
+     "Creatures no longer freeze at the very end of a floor over a drop."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

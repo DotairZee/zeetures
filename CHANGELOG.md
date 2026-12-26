@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1521 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1523 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.101.1](#version-01011): 2 commits, 26 December 2026
 - [0.101.0](#version-01010): 9 commits, 26 December 2026
 - [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
 - [0.99.1](#version-0991): 3 commits, 25 December 2026
@@ -226,6 +227,30 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.101.1
+
+Creatures no longer freeze at the very end of a floor over a drop.
+
+### 26 December 2026
+
+#### Version 0.101.1
+
+[`3b48715a`](https://github.com/DotairZee/zeetures/commit/3b48715a926b193967393b2f4f65c40a2d51ebee)
+
+#### C2: creatures are no longer held at the very end of a floor over a drop
+
+[`5cd98f72`](https://github.com/DotairZee/zeetures/commit/5cd98f72dd16482f4c3cdaf85bc0301c5e9a1b9b)
+
+A creature whose middle was exactly on the line where its floor ends over a
+drop fell a few pixels, was set back on the floor, and fell again for ever:
+the floor lift took the line as the floor's, the collision check as the open
+air's. Never landing, it could not walk away, though it chose to go for food.
+Seen on the ledge at x 2915, y 2150 (one creature for 28,200 ticks without a
+break) and at the west end of the platform by the big tree, x 7380, y 693
+(one for 17,500). It is now set back 2 px inside the floor's end, which holds
+it. Staged with 24 creatures each way: 7 held to the end before, none now.
+OPENC2E_NO_FLOOR_END_SET=1 to compare.
 
 ## Version 0.101.0
 
