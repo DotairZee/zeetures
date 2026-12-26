@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1500 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1502 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.99.0](#version-0990): 2 commits, 25 December 2026
 - [0.98.0](#version-0980): 9 commits, 25 December 2026
 - [0.97.1](#version-0971): 1 commits, 25 December 2026
 - [0.97.0](#version-0970): 43 commits, 22 November 2026 to 25 December 2026
@@ -222,6 +223,38 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.99.0
+
+Faces for the Grouchy grendels (the Creatures 1 grendels of RudeDog's C1-in-C2 Grendel pack): happy, sad, angry, and surprised from the side, both sexes, built from the player's own copy of the pack. New achievement: Resting Grouch Face.
+
+### 25 December 2026
+
+#### Version 0.99.0
+
+[`3819cad9`](https://github.com/DotairZee/zeetures/commit/3819cad9486ba500a7c969480de3a2dbd40ea2f1)
+
+#### The Grouchy grendels show every feeling from the side
+
+[`8fddb021`](https://github.com/DotairZee/zeetures/commit/8fddb02171069c28ba81bdc518e47c677c445666)
+
+The C1-in-C2 Grendel pack (RudeDog; eem.foo 68a3) has every expression
+toward the camera, but its happy, sad, angry, and surprised faces from the
+side are copies of the neutral one. The owner's new faces fill those in: 128
+pictures, both sexes, eyes open and shut, facing right and left, at all four
+tilts of the head.
+
+- Nothing of the pack ships. art/c1_grendel_faces_embed.py describes each new
+  frame as pieces of the pack's own frames, plus the pixels newly painted
+  (6,250), and madeart/c1_grendel_faces.cpp puts them together from the
+  player's own copy as the head picture is read (about 3 ms).
+- A head is known by its fingerprint, not its name, so the faces come along
+  when the breed is moved to another slot, and any other breed there is left
+  alone. The frames keep their sizes, so the body data is unchanged.
+- New achievement: "Resting Grouch Face" (see all four on Grouchy grendels
+  you have selected).
+- Compared with the finished art pixel for pixel: 128 new frames and 112
+  untouched ones, none wrong.
 
 ## Version 0.98.0
 

@@ -960,6 +960,10 @@ VERSIONS = [
      "at every age, with gray hair in old age. Every creature now looks surprised and sleepy when they are. "
      "Creatures and breeds can both hop and fly; breeds made to do so in the Breed Builder do in every world "
      "and show it in the Hatchery; new hopping badge colors; the Breeds page keeps its size."),
+    ("0.99.0", "3819cad9",
+     "Faces for the Grouchy grendels (the Creatures 1 grendels of RudeDog's C1-in-C2 Grendel pack): happy, "
+     "sad, angry, and surprised from the side, both sexes, built from the player's own copy of the pack. "
+     "New achievement: Resting Grouch Face."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
