@@ -145,10 +145,13 @@ TEST(FlightPictures, ShownInTheAirAndTheCreatureDoesNotJump) {
 			}
 		}
 		EXPECT_GT(opened, 0) << move;
-		if (move == PoseModel::UP_AND_DOWN) { // (open as it crouches to take off, shut once it has landed)
+		if (move == PoseModel::UP_AND_DOWN) { // (it stands, shut; opens as it crouches to take off; and shuts once it has landed)
 			EXPECT_GT(closed, 0);
-			EXPECT_TRUE(isOpen(*bodyOf(b.moments.front().parts)));
-			EXPECT_FALSE(isOpen(*bodyOf(b.moments.back().parts)));
+			std::vector<bool> open; // (each change; the open ones are the ten pictures after the usual ten)
+			for (auto& m : b.moments)
+				if (const unsigned int f = bodyOf(m.parts)->frame; open.empty() || open.back() != (f >= 10 && f < 20))
+					open.push_back(f >= 10 && f < 20);
+			EXPECT_EQ(open, (std::vector<bool>{false, true, false}));
 		} else
 			EXPECT_EQ(closed, 0) << move;
 	}
@@ -213,6 +216,19 @@ TEST(FlightPictures, OneNotDrawnIsNeverShown) {
 		ASSERT_TRUE(bodyOf(drawn));
 		EXPECT_EQ(bodyOf(drawn)->frame, 11u) << pose;
 	}
+}
+
+TEST(FlightPictures, WhatWasDrawnStaysAsTheyLeaveTheGround) {
+	// (Drawn::image is good until the next setParts, whatever they do next)
+	SmallWorld here;
+	PoseModel model;
+	ASSERT_TRUE(model.setParts(parts(true)));
+	const auto first = model.hop(0, true);
+	ASSERT_FALSE(first.empty());
+	const Image* was = first[0].image;
+	(void)model.fly(FlyPoses::HANG);
+	(void)model.swim(false, 0, 45);
+	EXPECT_EQ(model.hop(0, true)[0].image, was);
 }
 
 // ---- kept with a breed ----

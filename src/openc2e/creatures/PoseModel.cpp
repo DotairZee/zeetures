@@ -59,6 +59,7 @@ class PoseModel::Body : public SkeletalCreature {
 		addFlightPictures(open, 1);
 		air.style = flightAt ? Flight::BODY_WINGS : Flight::NONE;
 		swimFramesMade = false;
+		makeSwimFrames(); // (now, not at the first pose off the ground: it puts other pictures in place of these, and Drawn::image points at them)
 		std::fill(pose, pose + 17, 0u);
 		calculated = false;
 	}
