@@ -111,7 +111,7 @@ The check asks GitHub, where Zeetures is published, and sends nothing about you 
 
 - **Nothing happens when I type.** Click on the world, so that no box in a window has the keyboard.
 - **Creatures take no notice of me.** They may be asleep, unconscious, or too far away; the hand may be invisible (Pointer toolbar); or they may know none of your words yet. See [[Talking to creatures]].
-- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land, unless "Eggs grow and hatch in water" is ticked (File > Preferences > World).
+- **No eggs hatch.** The world may be at its limit, set at the foot of the [[Hatchery]]. Eggs in water wait until they are on dry land if "Eggs grow and hatch in water" is unticked (File > Preferences > World).
 - **Nobody breeds.** See the list in [[Breeding and eggs]]: their age, their feelings for each other, kinship, the Hatchery's fertility setting, the season, and radiation all count.
 - **A creature is unconscious.** They have run out of energy. Food dropped on them is eaten for them. See [[Illness and medicine]].
 - **The game runs slowly.** Large populations are the main cause: lower the limit in File > Preferences > World. At more than 1x, the Speed box's tooltip says when the world cannot keep up.
@@ -131,7 +131,7 @@ If you know the original game, these are the main differences.
 - **Population.** There is no limit of 16: you set the limit yourself (150 to begin with).
 - **The world is alive.** Temperature, air pressure, wind, radiation, scents, germs, and the soil's nutrients spread from room to room, and outdoor light follows the day.
 - **Germs.** The diseases the original manual described, and the game never had, are here.
-- **Eggs hatch wherever they lie**, not only in the incubator, as long as they are on dry land (or in water too, if you tick that in Preferences).
+- **Eggs hatch wherever they lie**, not only in the incubator, on dry land or in water (unless you untick "Eggs grow and hatch in water" in File > Preferences > World).
 - **Goldfish spawn.** In spring a goldfish with company lays a few eggs, which sink to the bed and hatch into goldfish a few minutes later. The sea fish breed each autumn, as in the original game.
 - **Colour genes show.** Creatures are tinted by the pigment genes they inherit. See [[Breeding and eggs]].
 - **New ways through the world**, and ways out of the sea. See [[Getting about, and new places]].
@@ -549,7 +549,7 @@ See a creature's needs as their body makes them in the [[Health Kit]] (Drives), 
 
 ### Amphibians and water
 
-Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), and any creature given the water-breather gift by lightning. They never drown, and they breathe as well on land as in the water, but out of the water they slowly dry out. The [[Health Kit]]'s Drives page shows how dry they are, on a Dryness bar after their drives. (Thanks to Caitlin for the idea.)
+Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex of Norns of the Round Table), MerNorns once they are children (pictures by Wafuru, genome by Lis Morris), and any creature given the water-breather gift by lightning. They never drown, and they breathe as well on land as in the water, but out of the water they slowly dry out. The [[Health Kit]]'s Drives page shows how dry they are, on a Dryness bar after their drives. (Thanks to Caitlin for the idea.)
 
 - **Every few days, back to the water.** Three game days on land (an hour and a half at normal speed) dry them out completely.
 - **Getting wet again.** A pond, the sea, or a flash flood makes them wet again at once, and so does standing in the rain. A drink from a water fountain or pump helps a quarter of the way, and standing in a rain puddle helps a little at a time.
@@ -558,7 +558,20 @@ Some creatures breathe water as well as air: Frog Norns (Frog Norns V3, by Alex 
 
 The [[Observation Kit]] names an amphibian's ailment "drying out" once they are a fifth of the way to dry.
 
-A creature whose legs are a fish's tail, as a MerNorn's are from youth (MerNorns by Wafuru, genome by Lis Morris), always swims and never walks along the seabed, and so does any crossbreed that inherits the tail. On land, the tail turns to legs.
+A creature whose legs are a fish's tail, as a MerNorn's are from youth, always swims and never walks along the seabed, and so does any crossbreed that inherits the tail. On land, the tail turns to legs.
+
+### Living under water
+
+Amphibians whose breed is born to the water, such as Frog Norns and MerNorns, live under it, not only at the surface.
+
+- **They keep to a depth of their own,** drift there a while, and then choose another. Frog Norns also walk along the seabed now and then.
+- **They sleep there.** Asleep, they sink slowly to the bottom and lie on it.
+- **They go where they like in the sea,** in under its ceilings too, and the rooms of the sea are places to them: to explore, to remember, and to go back to.
+- **They eat and court there,** and an egg laid in the water sinks to the seabed and hatches where it lies.
+- **MerNorns are at home in the sea.** They come ashore when something calls them, such as food, a toy, or company, and go back when nothing does.
+- **Boats and the submarine pass them by** while they swim, unless they are making for one.
+
+A MerNorn baby breathes only air, so one who hatches on the seabed swims for land at once. Most have breath enough to reach it, even from the deepest water in Albia, but you can always lift them out with the hand.
 
 ### Swimming, or not
 
@@ -767,7 +780,7 @@ The pictures a creature is drawn with come from their breed, and their genes col
 
 ### Eggs
 
-- An egg hatches where it lies after a while, or at once in the incubator. In water it waits until it is on dry land, unless "Eggs grow and hatch in water" is ticked in File > Preferences > World; then it hatches where it lies, and the baby must find their way out of the water.
+- An egg hatches where it lies after a while, or at once in the incubator. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
 - A notice on the status bar follows it: click to see it.
 - "Find eggs in world" in the [[Hatchery]] goes from one to the next.
 - Radiation around an egg, or around its mother, adds mutations, which the child can pass on.
@@ -1210,7 +1223,7 @@ Creatures learn each lift, boat, and teleporter by riding it, and remember where
 
 ### Ways out of the sea
 
-Creatures swim, and learn to swim better, so most find their own way out: to a beach, or up onto a ledge or a dock. The west sea's airlock is a door between the sea bed and the incubator pool: a creature at either door can press it to go through, or press a door with the hand to send the creature nearest it through. The east sea's airlock works by itself when someone is in it, the jump pad on the east sea bed throws swimmers onto the nearest shore, and a boat moored at the end of a dock catches those who step off it.
+Creatures swim, and learn to swim better, so most find their own way out: to a beach, or up onto a ledge or a dock. The west sea's airlock is a door between the sea bed and the incubator pool: a creature at either door can press it to go through, or press a door with the hand to send the creature nearest it through. The east sea's airlock works by itself when someone is in it, the jump pad on the east sea bed throws swimmers onto the nearest shore, and a boat moored at the end of a dock catches those who step off it. Some creatures would sooner stay: see [[What creatures need]], Living under water.
 
 ### Worth finding
 
