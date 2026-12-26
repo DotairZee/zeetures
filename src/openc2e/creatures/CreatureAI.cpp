@@ -2448,10 +2448,14 @@ MindPerception oldCreature::buildPerception() {
 			// minute, long before it would dry (owner, 2026-12-16)
 			if (p.breathesWater && !breathesAir() && !Drying::inWater(parentagent))
 				p.dryness = 1.0f;
-			if (p.dryness >= 0.3f && !Drying::waterTripStep(parentagent, p.waterX, p.waterY, &p.waterLiftX, &p.waterLiftToY))
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
+				p.seaHome = hasLandForm() && sk->livesUnderWater();
+			if (p.dryness >= (p.seaHome ? 0.02f : 0.3f) && !Drying::waterTripStep(parentagent, p.waterX, p.waterY, &p.waterLiftX, &p.waterLiftToY))
 				p.waterX = p.waterY = p.waterLiftX = p.waterLiftToY = -1;
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent))
 				p.swimming = sk->swimming();
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); sk && p.swimming && sk->livesUnderWater())
+				sk->swimmableRooms(p.waterRooms);
 			if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent)) { // (flight: Flying.cpp)
 				p.flying = sk->flying();
 				p.flyEnergy = flyEnergy;
@@ -3031,6 +3035,8 @@ void oldCreature::tickMind() {
 		Achievements::note(h, world.history->findMoniker(getGenome()));
 	mindIntoWater = out.intoWater;
 	mindSwimTo = out.swimToX;
+	mindDive = out.dive, mindDiveX = out.diveX, mindDiveY = out.diveY;
+	mindSurface = out.surface;
 	if (out.fly)
 		mindFly = true, mindFlyX = out.flyX, mindFlyY = out.flyY;
 	if (out.noveltyOutcome != 0)

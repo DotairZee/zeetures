@@ -275,3 +275,31 @@ TEST(PaintedWater, SurfaceIsTheWavePainted) {
 	EXPECT_FLOAT_EQ(PaintedWater::surface(6565, 7171, 693, 6900), 693);
 	EXPECT_FLOAT_EQ(PaintedWater::surface(6060, 6391, 900, 6200), 900);
 }
+
+// ---- at home under water ----
+
+TEST(SwimPhysics, DepthKeptIsInTheWater) {
+	int fish = 0, frog = 0;
+	for (int i = 0; i < 1000; i++) {
+		const float a = depthKept(i / 1000.0f, false), b = depthKept(i / 1000.0f, true);
+		EXPECT_GE(a, 0);
+		EXPECT_LE(a, 1);
+		fish += a == 0, frog += b == 0;
+		const float y = depthY(a, 682, 1400);
+		EXPECT_GE(y, 682 + KEEP_OFF);
+		EXPECT_LE(y, 1400 - KEEP_OFF);
+	}
+	EXPECT_GT(frog, fish); // (an amphibian comes up oftener)
+	EXPECT_FLOAT_EQ(depthY(0.5f, 700, 740), 720); // (too shallow to choose)
+}
+
+TEST(SwimPhysics, AsleepItSinksGently) {
+	Body b{800, 0, 3};
+	for (int i = 0; i < 200; i++) {
+		stepSettle(b);
+		b.y += b.vy;
+		EXPECT_LE(b.vy, SETTLE_MOST);
+	}
+	EXPECT_GT(b.y, 900);
+	EXPECT_LT(std::fabs(b.vx), 0.01f);
+}

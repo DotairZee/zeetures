@@ -168,6 +168,13 @@ struct SeenFlight {
 	float fromX = 0, fromY = 0, toX = 0, toY = 0;
 };
 
+// a water room a creature that breathes water could swim to, a place in it,
+// and how far that is through the water (SkeletalCreature::swimmableRooms)
+struct WaterRoomNear {
+	int id = -1;
+	float x = 0, y = 0, distance = 0;
+};
+
 struct MindPerception {
 	int creatureId = 0; // the creature agent's UNID, for logging
 	std::string self; // its moniker (C2), or empty
@@ -235,6 +242,8 @@ struct MindPerception {
 	bool inRoom = true; // inside the room map (false: inside the ground, about to be lifted out)
 	bool breathesWater = false; // amphibious (its genome raises no suffocation under water)
 	float dryness = 0; // an amphibian on land: 0 wet .. 1 dried out (Drying.h)
+	std::vector<WaterRoomNear> waterRooms; // one that breathes water, swimming: the water rooms it could swim to
+	bool seaHome = false; // breathes water by nature and air only on its land legs (an adult MerNorn): the water is its home
 	float waterX = -1, waterY = -1; // drying: the next step of the trip back to the water (Drying::waterTripStep); -1 none
 	float waterLiftX = -1, waterLiftToY = -1; // drying: that step's lift on this floor, and the stop's floor it rides to; -1 none
 	// food smell (C2, World::tickFoodScent): in this room, and the strongest
@@ -474,6 +483,11 @@ struct MindOutput {
 	// swims it on the way it walks though it sees no way out that side yet;
 	// -1 none
 	float swimToX = -1;
+	// one that breathes water: swim to (diveX, diveY), under water
+	bool dive = false;
+	float diveX = 0, diveY = 0;
+	// ... or come up: it is on its way to something out of the water
+	bool surface = false;
 	// fly to the floor under (flyX, flyY)
 	bool fly = false;
 	float flyX = 0, flyY = 0;

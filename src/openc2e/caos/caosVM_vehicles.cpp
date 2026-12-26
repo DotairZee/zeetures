@@ -170,6 +170,11 @@ void c_GPAS_c2(caosVM* vm) {
 		if (auto* ca = dynamic_cast<CreatureAgent*>(a.get()))
 			if (auto* oc = dynamic_cast<oldCreature*>(ca->getCreature()); oc && oc->breathesOnlyWater())
 				continue;
+		// nor one at home under water, in it, unless it is making for this
+		// vehicle: the boats and the submarine gathered up every MerNorn and
+		// frog swimming by (2026-12-26)
+		if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get()); sk && sk->leftInWater(v))
+			continue;
 
 		if (agentsTouching(a.get(), v)) {
 			v->addCarried(a);

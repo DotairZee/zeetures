@@ -440,6 +440,11 @@ struct Params {
 	// test, 2026-12-15: 22 of 42 frogs died of it)
 	float dryingTripFrom = 0.35f;
 	float dryingTripWant = 0.9f;
+	// one whose home is the water (an adult MerNorn) goes back to it when
+	// nothing calls for it on land, from this dryness (about two minutes),
+	// wanting it at least this much
+	float homeTripFrom = 0.02f;
+	float homeTripWant = 0.04f;
 	float dryingAwake = 0.5f; // (dryingAwake)
 	float scentStronger = 1.1f; // a side must smell this much stronger than here
 	float scentFloorStep = 300.0f; // how far up or down a floor change aims
@@ -1038,6 +1043,9 @@ struct Candidate {
 	float stopX = NAN; // a walk that ends on reaching or passing this x (the route's lift: addDryingTrip; a food place: addFoodSeek)
 	bool fly = false; // a flight, to the floor under (flyX, flyY)
 	float flyX = 0, flyY = 0;
+	int diveRoom = -1; // a swim under water to a room, to (diveX, diveY) in it (one that breathes water), and the ticks it may take
+	float diveX = 0, diveY = 0;
+	int diveTicks = 0;
 	int swimLink = -1; // a step toward or across a learned crossing of deep water (swimLinks)
 	bool looking = false; // looking round at what it was called to
 	bool told = false; // flying or swimming as it was told (addTold)
@@ -1397,6 +1405,14 @@ class HomeostatMind : public CreatureMind {
 		MindOutput out = tickChoose(p);
 		out.intoWater = goingIn(p) || stayingIn(p);
 		out.swimToX = swimTrip >= 0 && swimTrip < (int)swimLinks.size() && p.inWater ? swimLinks[swimTrip].toX : -1.0f;
+		// (one that breathes water: to a place under water, or up to the
+		// surface for a trip out of it)
+		if (inEpisode && p.swimming && p.breathesWater) {
+			if (current.diveRoom >= 0)
+				out.dive = true, out.diveX = current.diveX, out.diveY = current.diveY;
+			else
+				out.surface = current.category < 0 && !current.forage && (current.chain || current.seekCategory >= 0);
+		}
 		if (inEpisode && current.fly && !p.flying && !flew && episodeTicks <= 2)
 			out.fly = true, out.flyX = current.flyX, out.flyY = current.flyY;
 		out.moments.swap(pendingMoments);
@@ -1420,6 +1436,7 @@ class HomeostatMind : public CreatureMind {
 		viewX = p.x;
 		viewY = p.y;
 		viewWaterEase = waterEase(p);
+		viewBreathesWater = p.breathesWater;
 		viewSwimsByChoice = willSwim(p);
 		if (moodLog.empty() || p.tick >= moodLog.back().tick + 5) {
 			int strongest = -1;
@@ -1538,7 +1555,7 @@ class HomeostatMind : public CreatureMind {
 				pm.feel[i] = roomFeel(r, i) * prm.favouriteHorizon; // over a stay of favouriteHorizon ticks
 			pm.avoided = roomAvoided(r);
 			for (int need : {PAIN, COLD, HOT, TIRED, SLEEPY, LONELY})
-				if (-roomFeel(r, need) >= prm.favouriteMinEase && !pm.avoided && !r.water)
+				if (-roomFeel(r, need) >= prm.favouriteMinEase && !pm.avoided && (!r.water || viewBreathesWater))
 					pm.goodFor.push_back(need);
 			for (auto& [category, sg] : r.seen)
 				pm.things.push_back({category, sg.times});
@@ -2074,8 +2091,10 @@ class HomeostatMind : public CreatureMind {
 						same = true;
 				objectGone = !same;
 			}
-			bool finished = p.actionFinished && episodeTicks > 1;
-			int limit = current.category >= 0 ? prm.maxObjectEpisodeTicks : prm.maxEpisodeTicks;
+			// (a swim to a room goes on when the walk it began as is done)
+			const bool dive = current.diveRoom >= 0 && p.swimming;
+			bool finished = p.actionFinished && episodeTicks > 1 && !dive;
+			int limit = dive ? current.diveTicks : current.category >= 0 ? prm.maxObjectEpisodeTicks : prm.maxEpisodeTicks;
 			bool stalled = false;
 			if (current.category >= 0 && !objectGone) {
 				float dist = 0;
@@ -2150,6 +2169,11 @@ class HomeostatMind : public CreatureMind {
 				endEpisode(p, d, D, "walled", true);
 			} else if (shoreStop(p)) {
 				endEpisode(p, d, D, "water ahead");
+			} else if (dive && std::hypot(dxTo(p, current.diveX), current.diveY - p.y) < 45.0f) {
+				endEpisode(p, d, D, "swam there");
+			} else if (dive && episodeTicks >= limit) {
+				exploreBlockedUntil[current.diveRoom] = p.tick + prm.blockedTicks * 8;
+				endEpisode(p, d, D, "did not swim there");
 			} else if (!std::isnan(current.stopX) && current.category < 0 &&
 					   (std::fabs(dxTo(p, current.stopX)) < 20.0f || (wrapD(current.stopX - episodeStartX) > 0) != (dxTo(p, current.stopX) > 0))) {
 				// (at the lift, or past it: a walk ran its time and overshot,
@@ -3364,6 +3388,7 @@ class HomeostatMind : public CreatureMind {
 	std::array<float, NUM_DRIVES> viewDrives{};
 	float viewD = 0, viewX = 0, viewY = 0;
 	float viewWaterEase = 0;
+	bool viewBreathesWater = false;
 	bool viewSwimsByChoice = false;
 	unsigned int viewChose = 0, viewTick = 0;
 	struct MoodSample {
@@ -5847,9 +5872,9 @@ class HomeostatMind : public CreatureMind {
 	// lift going the right way: frogs rode the hollow tree's lift between its
 	// stops until they fainted.
 	void addDryingTrip(const MindPerception& p, bool canWest, bool canEast, std::vector<Candidate>& out) {
-		if (!p.breathesWater || p.inWater || p.dryness < prm.dryingTripFrom || p.carried || p.riding || p.waterX < 0)
+		if (!p.breathesWater || p.inWater || p.dryness < (p.seaHome ? prm.homeTripFrom : prm.dryingTripFrom) || p.carried || p.riding || p.waterX < 0)
 			return;
-		const float want = prm.dryingTripWant * p.dryness * p.dryness;
+		const float want = std::max(prm.dryingTripWant * p.dryness * p.dryness, p.seaHome ? prm.homeTripWant : 0.0f);
 		MIND_LOG("[drying] creature {} t{} trip at {:.0f},{:.0f}: step {:.0f},{:.0f} lift {:.0f} to {:.0f} (dx {:.0f})\n", p.creatureId, p.tick, p.x, p.y, p.waterX, p.waterY, p.waterLiftX,
 			p.waterLiftToY, p.waterLiftX >= 0 ? dxTo(p, p.waterLiftX) : 0.0f);
 		if (want >= prm.seekMinWant && p.waterLiftX >= 0 && std::fabs(dxTo(p, p.waterLiftX)) < prm.atPlace * 1.5f) {
@@ -6339,6 +6364,25 @@ class HomeostatMind : public CreatureMind {
 		addGoTo(p, want, best->x, best->y - 40.0f, "cure", canWest, canEast, out, d[PAIN]);
 	}
 
+	// ---- Water rooms, for one that breathes water: places like any other ----
+	const WaterRoomNear* waterRoom(const MindPerception& p, int id) const {
+		for (auto& w : p.waterRooms)
+			if (w.id == id)
+				return &w;
+		return nullptr;
+	}
+	// a swim there, under water (the engine finds the way)
+	void addDiveTo(const MindPerception& p, float want, const WaterRoomNear& w, const std::string& why, std::vector<Candidate>& out) const {
+		if (want < prm.seekMinWant)
+			return;
+		Candidate c{-1, dxTo(p, w.x) < 0 ? 10 : 11, w.distance, want, 0, want / (1.0f + w.distance / prm.travelHalf)};
+		c.chain = true;
+		c.place = why;
+		c.diveRoom = w.id, c.diveX = w.x, c.diveY = w.y;
+		c.diveTicks = 40 + (int)(w.distance / 6.0f); // (about twice what it takes)
+		out.push_back(c);
+	}
+
 	// (3) Favourite places: a strong need, and a room known to ease it
 	// better than anywhere else (not this one, not one avoided): go there.
 	void addFavourites(const MindPerception& p, const std::array<float, NUM_DRIVES>& d, float D, bool canWest, bool canEast, std::vector<Candidate>& out) {
@@ -6353,7 +6397,7 @@ class HomeostatMind : public CreatureMind {
 			if (bed && d[need] > prm.bedNeedMax)
 				continue;
 			for (auto& [id, r] : rooms) {
-				if (id == p.room || r.visits == 0 || r.water || roomAvoided(r))
+				if (id == p.room || r.visits == 0 || (r.water && !waterRoom(p, id)) || roomAvoided(r))
 					continue;
 				if (bed && std::fabs(dxTo(p, r.x)) + std::fabs(r.floor - p.y) > prm.bedReach)
 					continue;
@@ -6370,7 +6414,9 @@ class HomeostatMind : public CreatureMind {
 					bestId = id;
 				}
 			}
-			if (bestId >= 0)
+			if (const WaterRoomNear* w = waterRoom(p, bestId))
+				addDiveTo(p, bestWant, *w, std::string("favourite:") + DRIVE_NAMES[need], out);
+			else if (bestId >= 0)
 				addGoTo(p, bestWant, rooms[bestId].x, rooms[bestId].floor - 40.0f, std::string("favourite:") + DRIVE_NAMES[need], canWest, canEast, out, d[need]);
 		}
 	}
@@ -6463,9 +6509,31 @@ class HomeostatMind : public CreatureMind {
 		for (auto& n : p.roomsNear) {
 			if ((n.side != 10 && n.side != 11) || (n.water && !p.inWater && !swimsForFun(p)))
 				continue;
+			if (waterRoom(p, n.id))
+				continue; // (below: it swims there, whichever way it lies)
 			auto r = rooms.find(n.id);
 			if (r != rooms.end())
 				consider(n.id, r->second);
+		}
+		// one that breathes water: the water rooms it can swim to, deep or
+		// shallow, those it has never been in the newest
+		const WaterRoomNear* swimTo = nullptr;
+		float swimBest = 0.0f, swimNovelty = 0.0f;
+		for (auto& w : p.waterRooms) {
+			if (w.id == p.room || blockedRoom(w.id))
+				continue;
+			auto r = rooms.find(w.id);
+			if (r != rooms.end() && roomAvoided(r->second))
+				continue;
+			const float nov = r == rooms.end() ? 1.0f : roomNovelty(r->second, p.tick);
+			const float score = nov / (1.0f + w.distance / prm.travelHalf);
+			if (nov >= prm.noveltyMin && score > swimBest)
+				swimBest = score, swimNovelty = nov, swimTo = &w;
+		}
+		if (swimTo && swimBest > best) {
+			exploreTarget = swimTo->id;
+			addDiveTo(p, want * swimNovelty, *swimTo, "explore", out);
+			return;
 		}
 		// rooms on other floors: the way there counts a floor change, and
 		// only with a way to change floors that way (a learned lift from this

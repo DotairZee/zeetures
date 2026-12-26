@@ -374,6 +374,9 @@ class oldCreature : public Creature {
 	// in the water it swims on the way it walks (Swimming.cpp)
 	bool mindIntoWater = false;
 	float mindSwimTo = -1; // (MindOutput::swimToX)
+	bool mindDive = false; // (MindOutput::dive)
+	float mindDiveX = 0, mindDiveY = 0;
+	bool mindSurface = false; // (MindOutput::surface)
 	void refreshTemperament();
 	// the part a child takes after (born + drift; the genes' part travels
 	// with the genome itself)

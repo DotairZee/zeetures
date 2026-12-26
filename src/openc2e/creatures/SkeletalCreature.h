@@ -464,7 +464,23 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		float airStraight = 0, airWay = 0;
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;
+		// one at home under water (livesUnderWater): the depth it keeps to, a
+		// share of the way from the surface to the bed (0: at the surface),
+		// about what x, and until when; whether its mind was sending it somewhere last tick
+		float keeps = -1, keepsX = 0;
+		unsigned int keepsUntil = 0;
+		bool sent = false;
 	} water;
+	// a creature whose genome breathes water: it stays under, rests on the
+	// bed, and goes in under ceilings (not one lent it by the lightning,
+	// which passes)
+	bool livesUnderWater();
+	bool leftInWater(Agent* vehicle); // ... and in it now, and not making for that vehicle
+	// the water rooms it could swim to from where it is, each with a place
+	// in it (for its mind: MindPerception::waterRooms)
+	void swimmableRooms(std::vector<WaterRoomNear>& out);
+	std::vector<WaterRoomNear> waterRoomsKnown;
+	unsigned int waterRoomsLooked = 0;
 	static bool underSurface(float x, float y); // in a water room, and not in the air painted at the top of one
 	bool swimming() const { return water.on; }
 	// C2 flight (Flying.cpp): moved by the middle of its body, from floor to

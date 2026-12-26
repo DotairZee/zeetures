@@ -234,6 +234,35 @@ inline void stepLimp(Body& b) {
 	b.vy = std::max(b.vy * 0.9f - LIMP_LIFT, -LIMP_MOST);
 }
 
+// ---- at home under water ----
+//
+// A creature that breathes water has no need of the surface. With nothing
+// to go for it keeps to a depth of its own for a while, then another: a
+// share of the way from the surface to the bed, so it follows the bottom as
+// it wanders. Now and then that is the surface; an amphibian, at home in the
+// air too, comes up oftener. Asleep it sinks, and lies on the bed.
+
+constexpr float KEEP_OFF = 26.0f; // px: the middle of its body stays this far off the bed and under the surface
+constexpr float WANDER_PACE = 0.5f; // of its pace under water, with nowhere to be
+constexpr float SETTLE = 0.10f; // px/tick^2: asleep, it sinks
+constexpr float SETTLE_MOST = 1.2f; // px/tick: no faster than this
+
+// the depth it keeps to next (0 the surface, 1 the bed), of a random 0-1
+inline float depthKept(float random, bool amphibian) {
+	const float top = amphibian ? 0.35f : 0.15f;
+	return random < top ? 0.0f : 0.1f + 0.9f * (random - top) / (1 - top);
+}
+// where that is, in water from `surface` to `bed`
+inline float depthY(float kept, float surface, float bed) {
+	const float top = surface + KEEP_OFF, bottom = bed - KEEP_OFF;
+	return bottom <= top ? (surface + bed) / 2 : top + (bottom - top) * std::clamp(kept, 0.0f, 1.0f);
+}
+// one tick asleep: sinking, slower and slower along
+inline void stepSettle(Body& b) {
+	b.vx *= 0.9f;
+	b.vy = std::min(b.vy * 0.9f + SETTLE, SETTLE_MOST);
+}
+
 // how far it reckons it is to air: the straight line, or (practised) the
 // way through the water
 inline float reckonToAir(const Skill& k, float straight, float way) {

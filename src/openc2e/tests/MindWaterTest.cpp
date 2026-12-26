@@ -29,6 +29,10 @@ struct Pond {
 	bool dozing = false, asleep = false, breathesWater = false;
 	float x = 0;
 	std::vector<SeenSwim> seenSwims;
+	std::vector<WaterRoomNear> waterRooms;
+	int room = -1;
+	float y = 0;
+	unsigned char hungry = 200, bored = 0;
 
 	MindPerception perceive() {
 		MindPerception p;
@@ -37,7 +41,11 @@ struct Pond {
 		p.tick = tick;
 		p.stage = stage;
 		p.genus = 1;
-		p.drives[2] = 200; // hungry
+		p.drives[2] = hungry;
+		p.drives[10] = bored;
+		p.waterRooms = waterRooms;
+		p.room = room;
+		p.y = y;
 		p.drives[5] = tired; // (Tired)
 		p.chemicals = chems.data();
 		p.actions = &actions;
@@ -179,6 +187,49 @@ TEST(MindWater, FoodPastTheWaterIsWantedOnlyBySwimmers) {
 	for (int i = 0; i < 3; i++)
 		strong.step();
 	EXPECT_TRUE(strong.weighs(6));
+}
+
+// one that breathes water swims to water rooms it has never been in (deep
+// ones too), and says so to the engine until it is there
+TEST(MindWater, WaterBreathersExploreWaterRooms) {
+	Pond p;
+	p.breathesWater = p.swimming = true;
+	p.skill = p.dive = 1;
+	p.hungry = 0;
+	p.bored = 200;
+	p.room = 1;
+	p.waterRooms = {{2, 60, 700, 700}};
+	int dives = 0;
+	for (int i = 0; i < 400 && !dives; i++) {
+		MindOutput out = p.step();
+		if (out.dive) {
+			dives++;
+			EXPECT_EQ(out.diveX, 60);
+			EXPECT_EQ(out.diveY, 700);
+			EXPECT_FALSE(out.surface);
+		}
+	}
+	ASSERT_GT(dives, 0);
+	EXPECT_TRUE(p.step().dive); // (still on its way)
+	p.x = 60, p.y = 690, p.room = 2;
+	p.waterRooms.clear();
+	p.step();
+	EXPECT_FALSE(p.step().dive); // (there)
+}
+
+// and nothing of the kind for one that must breathe air
+TEST(MindWater, OthersAreNotSentUnder) {
+	Pond p;
+	p.swimming = true;
+	p.skill = p.dive = 1;
+	p.hungry = 0;
+	p.bored = 200;
+	p.room = 1;
+	for (int i = 0; i < 400; i++) {
+		MindOutput out = p.step();
+		EXPECT_FALSE(out.dive);
+		EXPECT_FALSE(out.surface);
+	}
 }
 
 } // namespace
