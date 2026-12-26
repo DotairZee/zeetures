@@ -20,6 +20,7 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <random>
+#include <set>
 
 namespace fs = std::filesystem;
 
@@ -260,24 +261,24 @@ TEST(FlightPictures, InstalledMovedAndReplaced) {
 	const std::string stem = BreedTraits::fileStem(2, 30);
 	EXPECT_EQ(files.size(), 5u); // (two of each, and the list)
 	EXPECT_NE(std::find(files.begin(), files.end(), "Breed Traits/" + stem + "-fly-m4.s16"), files.end());
-	const auto* got = BreedTraits::flightPictures(2, 30, false, 4);
-	ASSERT_TRUE(got);
-	EXPECT_EQ(got->pictures->numframes(), 10u);
-	EXPECT_EQ(got->pictures->width(0), 100u);
-	EXPECT_EQ(got->joints.attachments[3][11], 33u);
-	EXPECT_EQ(BreedTraits::flightPictures(2, 30, false, 4), got); // (kept)
-	EXPECT_TRUE(BreedTraits::flightPictures(2, 30, true, 4));
-	EXPECT_FALSE(BreedTraits::flightPictures(2, 30, false, 3));
-	EXPECT_FALSE(BreedTraits::flightPictures(2, 31, false, 4));
+	const auto* got = &BreedTraits::flightPictures(2, 30, false, 4);
+	ASSERT_EQ(got->size(), 1u);
+	EXPECT_EQ(got->front().pictures->numframes(), 10u);
+	EXPECT_EQ(got->front().pictures->width(0), 100u);
+	EXPECT_EQ(got->front().joints.attachments[3][11], 33u);
+	EXPECT_EQ(&BreedTraits::flightPictures(2, 30, false, 4), got); // (kept)
+	EXPECT_EQ(BreedTraits::flightPictures(2, 30, true, 4).size(), 1u);
+	EXPECT_TRUE(BreedTraits::flightPictures(2, 30, false, 3).empty());
+	EXPECT_TRUE(BreedTraits::flightPictures(2, 31, false, 4).empty());
 	// to another slot
 	files.clear();
 	BreedTraits::moved(2, 30, 2, 40, files);
 	EXPECT_EQ(files.size(), 5u);
-	EXPECT_TRUE(BreedTraits::flightPictures(2, 40, true, 4));
+	EXPECT_EQ(BreedTraits::flightPictures(2, 40, true, 4).size(), 1u);
 	// a later version of it without them: none are left to be found
 	t.flightPictures.clear();
 	ASSERT_TRUE(BreedTraits::install(t, 2, 30, here.at, flightFiles));
-	EXPECT_FALSE(BreedTraits::flightPictures(2, 30, false, 4));
+	EXPECT_TRUE(BreedTraits::flightPictures(2, 30, false, 4).empty());
 	EXPECT_FALSE(fs::exists(here.at / "Breed Traits" / (stem + "-fly-m4.s16")));
 }
 
@@ -306,5 +307,104 @@ TEST(FlightPictures, AStrangersFilesAreLeftOutIfTheyAreNotRight) {
 	// (and a file that goes missing afterwards: as if there were none)
 	fs::remove(here.at / "Breed Traits" / (BreedTraits::fileStem(2, 30) + "-fly-m4.att"));
 	breedFilesChanged();
-	EXPECT_FALSE(BreedTraits::flightPictures(2, 30, false, 4));
+	EXPECT_TRUE(BreedTraits::flightPictures(2, 30, false, 4).empty());
+}
+
+// ---- wings that beat: more positions of them ----
+
+TEST(FlightPictures, WingsGoThereAndBack) {
+	auto round = [](int positions, int beat, double from, double step, int many) {
+		std::string s;
+		for (int i = 0; i < many; i++)
+			s += std::to_string(FlyPoses::wingPosition(from + i * step, positions, beat));
+		return s;
+	};
+	EXPECT_EQ(round(1, 1, 0, 1, 6), "000000"); // (held still)
+	EXPECT_EQ(round(3, 1, 0, 1, 9), "012101210"); // a bird's: four ticks
+	EXPECT_EQ(round(2, 1, 0, 1, 8), "00110011");
+	EXPECT_EQ(round(3, 2, 0, 0.5, 9), "012101210"); // a bee's: two
+	EXPECT_EQ(round(3, 2, 7, 1, 4), "2020"); // (and seen once a tick, it still beats)
+	EXPECT_EQ(round(3, 0, 0, 2.5, 5), "01210"); // a butterfly's: ten
+	EXPECT_EQ(round(4, 0, 0, 10 / 6.0, 6), "012321");
+	for (int positions = 1; positions <= BreedTraits::WING_POSITIONS; positions++)
+		for (int beat = -1; beat < 5; beat++)
+			for (double t = -3; t < 40; t += 0.07) {
+				const int at = FlyPoses::wingPosition(t, positions, beat);
+				ASSERT_TRUE(at >= 0 && at < positions) << t;
+			}
+}
+
+TEST(FlightPictures, OnlyTheWingsMoveAsTheyBeat) {
+	SmallWorld here;
+	auto p = parts(true);
+	// (two more positions, each on a canvas of its own with the joints elsewhere)
+	for (auto [w, h, dx, dy] : {std::array<int, 4>{150, 60, 55, 9}, std::array<int, 4>{110, 100, 30, 44}}) {
+		for (int f = 0; f < 10; f++)
+			p[0].flightFrames.push_back(oblong(w, h));
+		for (auto& line : bodyJoints(dx, dy))
+			p[0].flightJoints.push_back(line);
+	}
+	PoseModel still, beating;
+	ASSERT_TRUE(still.setParts(parts(true)));
+	ASSERT_TRUE(beating.setParts(p));
+	// held in each position: its picture, over the same body
+	const auto first = beating.fly(FlyPoses::HANG, 0), third = beating.fly(FlyPoses::HANG, 2);
+	ASSERT_TRUE(bodyOf(first) && bodyOf(third));
+	EXPECT_EQ(bodyOf(third)->frame, bodyOf(first)->frame + 20);
+	EXPECT_EQ(bodyOf(third)->x, bodyOf(first)->x + 41 - 30);
+	EXPECT_EQ(bodyOf(third)->y, bodyOf(first)->y + 17 - 44);
+	EXPECT_EQ(bodyOf(third)->jointX, bodyOf(first)->jointX);
+	for (int beat : {0, 1, 2}) {
+		PoseModel::Mover who;
+		who.style = Flight::BODY_WINGS, who.wingBeat = beat;
+		const PoseModel::Film a = still.film(PoseModel::ALONG, who, 40), b = beating.film(PoseModel::ALONG, who, 40);
+		ASSERT_EQ(a.moments.size(), b.moments.size());
+		std::set<unsigned int> positions;
+		for (size_t t = 0; t < a.moments.size(); t++) {
+			auto &m = a.moments[t], &n = b.moments[t];
+			ASSERT_EQ(m.parts.size(), n.parts.size());
+			EXPECT_EQ(m.midX, n.midX);
+			EXPECT_EQ(m.midY, n.midY);
+			for (size_t i = 0; i < m.parts.size(); i++) {
+				if (m.parts[i].part == 0) {
+					positions.insert((n.parts[i].frame - 10) / 10);
+					continue;
+				}
+				EXPECT_EQ(m.parts[i].x, n.parts[i].x) << beat << " " << t;
+				EXPECT_EQ(m.parts[i].y, n.parts[i].y) << beat << " " << t;
+			}
+		}
+		EXPECT_EQ(positions, (std::set<unsigned int>{0, 1, 2})) << beat;
+	}
+}
+
+TEST(FlightPictures, PositionsAndTheirSpeedAreKeptWithTheBreed) {
+	BreedTraits::Traits t;
+	EXPECT_EQ(BreedTraits::write(t).find("wing-beat"), std::string::npos); // (a bird's, unless it says)
+	for (int beat = 0; beat < 3; beat++) {
+		t.wingBeat = beat;
+		EXPECT_EQ(BreedTraits::read(BreedTraits::write(t)).wingBeat, beat);
+	}
+	EXPECT_EQ(BreedTraits::read("wing-beat=bee\n").wingBeat, 2);
+	EXPECT_EQ(BreedTraits::read("wing-beat=hornet\n").wingBeat, 1);
+	const std::vector<std::string> good = {"m4", "m4-2", "f0-4"};
+	EXPECT_EQ(BreedTraits::read("flight-pictures=m4,m4-2,m4-1,m4-5,m4-,m4-22,f0-4\n").flightPictures, good);
+	EXPECT_EQ(BreedTraits::flightWhich(false, 4), "m4");
+	EXPECT_EQ(BreedTraits::flightWhich(true, 0, 3), "f0-4");
+
+	DataHere here;
+	t.name = "Bees", t.flight = Flight::BODY_WINGS, t.flightPictures = {"m4", "m4-2", "m4-3"};
+	std::vector<std::string> files;
+	ASSERT_TRUE(BreedTraits::install(t, 2, 30, here.at, [](const std::string& name) {
+		return name == "fly-m4-2.s16" ? std::vector<uint8_t>{1, 2, 3} : flightFiles(name); // (one of them is no picture)
+	}, &files));
+	EXPECT_EQ(files.size(), 5u);
+	EXPECT_EQ(BreedTraits::flightPictures(2, 30, false, 4).size(), 2u); // (the others beat without it)
+	files.clear();
+	BreedTraits::moved(2, 30, 2, 40, files);
+	EXPECT_EQ(BreedTraits::flightPictures(2, 40, false, 4).size(), 2u);
+	t.flightPictures = {"m4"};
+	ASSERT_TRUE(BreedTraits::install(t, 2, 30, here.at, flightFiles));
+	EXPECT_EQ(BreedTraits::flightPictures(2, 30, false, 4).size(), 1u);
+	EXPECT_FALSE(fs::exists(here.at / "Breed Traits" / (BreedTraits::fileStem(2, 30) + "-fly-m4-3.s16")));
 }

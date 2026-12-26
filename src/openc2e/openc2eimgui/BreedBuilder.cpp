@@ -336,6 +336,22 @@ Pic CropPic(const Pic& src, std::vector<Pt>& joints) {
 	return out;
 }
 
+// (the game's joints have no minus sign: one left of its picture or above it
+// would be put at the edge, and what hangs there would be out of its place)
+Pic RoomForJoints(const Pic& src, std::vector<Pt>& joints) {
+	int left = 0, above = 0;
+	for (auto& j : joints)
+		left = std::max(left, (int)std::ceil(-j.x)), above = std::max(above, (int)std::ceil(-j.y));
+	if (!left && !above)
+		return src;
+	Pic out = NewPic((src.w + left + 3) / 4 * 4, (src.h + above + 3) / 4 * 4);
+	for (int y = 0; y < src.h; y++)
+		std::memcpy(out.at(left, y + above), src.at(0, y), 4 * (size_t)src.w);
+	for (auto& j : joints)
+		j = {j.x + left, j.y + above};
+	return out;
+}
+
 std::vector<uint8_t> S16Bytes(const std::vector<Pic>& frames) {
 	std::vector<uint8_t> out;
 	auto put16 = [&](uint32_t v) { out.push_back(v & 255), out.push_back((v >> 8) & 255); };
@@ -461,7 +477,7 @@ std::string Serialize(const Project& p) {
 		for (auto* flight : {&pt.flight, &h.flight})
 			for (auto& [age, vs] : *flight)
 				for (auto& [key, v] : vs)
-					s += fmt::format("flightview {} {} {}{} cut={} joints={} file={}\n", PARTS[i].letter, age, key - FLYING, flight == &h.flight ? " sex=female" : "", (int)v.cut, JointsText(v.joints), v.file);
+					s += fmt::format("flightview {} {} {}{}{} cut={} joints={} file={}\n", PARTS[i].letter, age, ViewOf(key), key >= FLYING + 10 ? fmt::format(" wings={}", (key - FLYING) / 10 + 1) : "", flight == &h.flight ? " sex=female" : "", (int)v.cut, JointsText(v.joints), v.file);
 	}
 	return s;
 }
@@ -529,8 +545,12 @@ bool Deserialize(const std::string& text, Project& p) {
 			}
 			v.joints.resize(JointCount(i));
 			const bool hers = field(line, "sex") == "female";
+			const std::string wings = field(line, "wings"); // (1 if it does not say)
+			const int position = wings.empty() ? 0 : std::atoi(wings.c_str()) - 1;
+			if (flight && (position < 0 || position >= BreedTraits::WING_POSITIONS))
+				continue;
 			if (flight)
-				(hers ? p.hers[i].flight : p.parts[i].flight)[age][FLYING + key] = v;
+				(hers ? p.hers[i].flight : p.parts[i].flight)[age][FLYING + 10 * position + key] = v;
 			else
 				(hers ? p.hers[i].ages : p.parts[i].ages)[age][key] = v;
 		} else if (line.rfind("trait ", 0) == 0 && eq != std::string::npos) {
@@ -1307,7 +1327,7 @@ void MakeViews(const Part& pt, int pi, int src, float k, const PartSet& ref, int
 	}
 	std::map<const View*, Pic> scaled; // each drawing scaled once
 	for (int f = 0; f < 10; f++) {
-		if (base == FLYING && f >= 8 && !has(f)) { // (nobody flies toward you or away: none, with no joints)
+		if (base >= FLYING && f >= 8 && !has(f)) { // (nobody flies toward you or away: none, with no joints)
 			m.frames.push_back(NewPic(4, 4));
 			m.joints.push_back(std::vector<Pt>(JointCount(pi), Pt{0, 0}));
 			continue;
@@ -1366,8 +1386,10 @@ void MakeViews(const Part& pt, int pi, int src, float k, const PartSet& ref, int
 		if (turn && ref.ok() && f < (int)ref.joints.size() && Direction(pi, j, as, ls) && Direction(pi, ref.joints[f], ar, lr))
 			p = RotatePic(p, ar - as, pi == 0 ? j[5] : j[0], j);
 		p = CropPic(p, j);
+		if (base >= FLYING)
+			p = RoomForJoints(p, j);
 		m.frames.push_back(p);
-		if (base == 0 || base == FLYING) {
+		if (base == 0 || base >= FLYING) {
 			m.joints.push_back(j);
 			m.own[f] = !turn || (f == 0 && key == 0) || (f == 4 && key == 4 && !flip);
 		}
@@ -1486,10 +1508,11 @@ bool ShownPart(int pi, int age, bool female, const std::vector<Pic>*& frames, co
 // as the body's are, but to fit its own body: the same length from the tail
 // to the neck, and for a lean not drawn, turned to the lean its body has.
 
-int FlightAge(const Part& pt, int age) {
+int FlightAge(const Part& pt, int age, int position) {
+	const int base = FLYING + 10 * position;
 	int best = -1;
 	for (auto& [a, vs] : pt.flight)
-		if (std::any_of(vs.begin(), vs.end(), [](auto& v) { return v.first < FLYING + 8 && ViewReady(0, &v.second); }) && (best < 0 || std::abs(a - age) < std::abs(best - age)))
+		if (std::any_of(vs.begin(), vs.end(), [&](auto& v) { return v.first >= base && v.first < base + 8 && ViewReady(0, &v.second); }) && (best < 0 || std::abs(a - age) < std::abs(best - age)))
 			best = a;
 	return best;
 }
@@ -1499,7 +1522,7 @@ bool FlightDrawn() {
 }
 
 // how much the drawings of it at `src` are scaled to go with the body at `age`
-float FlightScale(const Part& pt, int src, int age, bool female) {
+float FlightScale(const Part& pt, int src, int age, bool female, int base) {
 	auto length = [&](int age, int key) {
 		const std::vector<Pic>* fr = nullptr;
 		const std::vector<std::vector<Pt>>* jt = nullptr;
@@ -1507,7 +1530,7 @@ float FlightScale(const Part& pt, int src, int age, bool female) {
 		return ShownPart(0, age, female, fr, jt) && key < (int)jt->size() && Direction(0, (*jt)[key], a, l) ? l : 0.0f;
 	};
 	for (int key = 0; key < 8; key++)
-		if (const View* v = FindView(pt, src, FLYING + key); ViewReady(0, v)) {
+		if (const View* v = FindView(pt, src, base + key); ViewReady(0, v)) {
 			float a, l;
 			const float usual = length(age, key), then = length(src, key);
 			if (pt.autoSize || pt.from != NOT_TAKEN)
@@ -1517,10 +1540,10 @@ float FlightScale(const Part& pt, int src, int age, bool female) {
 	return 1;
 }
 
-Made MakeFlight(int age, bool female) {
+Made MakeFlight(int age, bool female, int position) {
 	Made m;
 	Part pt = PartOf(0, female);
-	const int src = FlightAge(pt, age);
+	const int src = FlightAge(pt, age, position), base = FLYING + 10 * position;
 	const std::vector<Pic>* fr = nullptr;
 	const std::vector<std::vector<Pt>>* jt = nullptr;
 	if (s_proj.traits.flight != Flight::BODY_WINGS)
@@ -1531,22 +1554,29 @@ Made MakeFlight(int age, bool female) {
 		m.error = "no body to go with it";
 	if (!m.error.empty())
 		return m;
-	pt.drawEach = pt.drawEach || std::any_of(pt.flight.at(src).begin(), pt.flight.at(src).end(), [](auto& v) { return v.first != FLYING && v.first != FLYING + 4 && v.first < FLYING + 8; });
+	pt.drawEach = pt.drawEach || std::any_of(pt.flight.at(src).begin(), pt.flight.at(src).end(), [&](auto& v) { return v.first > base && v.first != base + 4 && v.first < base + 8; });
 	PartSet body;
 	body.frames.push_back(NewPic(1, 1)); // (only its joints are asked for)
 	body.joints = *jt;
-	MakeViews(pt, 0, src, FlightScale(pt, src, age, female), body, FLYING, m);
+	MakeViews(pt, 0, src, FlightScale(pt, src, age, female, base), body, base, m);
 	if (m.error.empty())
 		PaintPictures(0, female, m.frames);
 	return m;
 }
 
-const Made& MadeFlight(int age, bool female) {
-	static std::map<std::pair<int, bool>, std::pair<int, Made>> cache;
-	auto& slot = cache[{age, female}];
+const Made& MadeFlight(int age, bool female, int position) {
+	static std::map<std::tuple<int, bool, int>, std::pair<int, Made>> cache;
+	auto& slot = cache[{age, female, position}];
 	if (slot.first != s_gen)
-		slot = {s_gen, MakeFlight(age, female)};
+		slot = {s_gen, MakeFlight(age, female, position)};
 	return slot.second;
+}
+std::vector<int> WingPositions(int age, bool female) {
+	std::vector<int> out;
+	for (int position = 0; position < BreedTraits::WING_POSITIONS; position++)
+		if (MadeFlight(age, female, position).error.empty())
+			out.push_back(position);
+	return out;
 }
 
 BreedTraits::Traits TraitsForGame() {
@@ -1555,14 +1585,14 @@ BreedTraits::Traits TraitsForGame() {
 	t.flightPictures.clear();
 	for (bool female : {false, true})
 		for (int age = 0; age < 7; age++)
-			if (MadeFlight(age, female).error.empty())
-				t.flightPictures.push_back(fmt::format("{}{}", female ? 'f' : 'm', age));
+			for (int position : WingPositions(age, female))
+				t.flightPictures.push_back(BreedTraits::flightWhich(female, age, position));
 	return t;
 }
 
 Bytes BreedFile(const std::string& name) {
-	if (name.size() == 10 && name.rfind("fly-", 0) == 0 && name[5] >= '0' && name[5] <= '6') { // ("fly-m4.s16", BreedTraits::flightFile)
-		const Made& m = MadeFlight(name[5] - '0', name[4] == 'f');
+	if ((name.size() == 10 || (name.size() == 12 && name[6] == '-' && name[7] >= '2' && name[7] < '1' + BreedTraits::WING_POSITIONS)) && name.rfind("fly-", 0) == 0 && name[5] >= '0' && name[5] <= '6') { // ("fly-m4.s16", "fly-m4-2.s16": BreedTraits::flightFile)
+		const Made& m = MadeFlight(name[5] - '0', name[4] == 'f', name.size() == 12 ? name[7] - '1' : 0);
 		if (!m.error.empty())
 			return {};
 		if (name.ends_with(".s16"))
@@ -1747,7 +1777,7 @@ std::vector<Pt> GuessJoints(int pi, const Pic& p, int key) {
 			if (p.at(x, y)[3] >= 128)
 				lx = std::min(lx, x), ly = std::min(ly, y), hx = std::max(hx, x), hy = std::max(hy, y);
 	const PartSet& ref = Reference(pi, 4, false);
-	key %= FLYING;
+	key = ViewOf(key);
 	if (hx < 0 || !ref.ok() || key >= (int)ref.frames.size())
 		return out;
 	const Pic& rp = ref.frames[key];
@@ -1851,8 +1881,9 @@ void TakePicked() {
 		// (the body with its wings open, on a canvas the size of the usual
 		// picture's: drawn over it, so its joints are where that has them)
 		if (flight)
-			if (const View* o = FindView(before, s_pickFor.age, s_pickFor.key - FLYING); ViewReady(0, o) && ViewPic(*o).w == test.w && ViewPic(*o).h == test.h)
-				from = o;
+			for (int key : {FLYING + ViewOf(s_pickFor.key), ViewOf(s_pickFor.key)}) // (or the wings' first position's)
+				if (const View* o = FindView(before, s_pickFor.age, key); !from && key != s_pickFor.key && ViewReady(0, o) && ViewPic(*o).w == test.w && ViewPic(*o).h == test.h)
+					from = o;
 		if (from) {
 			const Pic& fp = ViewPic(*from);
 			float sx = fp.w > 0 ? (float)test.w / fp.w : 1, sy = fp.h > 0 ? (float)test.h / fp.h : 1;
@@ -2069,6 +2100,8 @@ bool Install(std::string& msg) {
 		Achievements::note("true_colours");
 	if (!traits.flightPictures.empty())
 		Achievements::note("spread_your_wings");
+	if (WingPositions(4, false).size() > 1)
+		Achievements::note("in_a_flap");
 	if (!traits.rules.empty() || std::any_of(traits.gifts.begin(), traits.gifts.end(), [](auto& g) { return g.key.rfind("recipe:", 0) == 0; }))
 		Achievements::note("house_rules");
 	msg = fmt::format("Installed as {} breed {}. Creatures already wearing them keep their old pictures until the next start.", SpeciesWord(s_proj.species),
@@ -2282,13 +2315,14 @@ bool s_previewBlink = true, s_previewFaces = false;
 
 // the body's pictures with the wings open are those being worked on
 bool s_inFlight = false;
+int s_wings = 0; // (and in that position)
 bool InFlight() {
 	return s_inFlight && s_part == 0 && s_proj.traits.flight == Flight::BODY_WINGS;
 }
 
 // the picture being worked on: the view, and for a head the face too
 int CurKey() {
-	return s_part == 1 ? s_key + FaceBase(s_face, s_shut) : InFlight() ? FLYING + s_key : s_key;
+	return s_part == 1 ? s_key + FaceBase(s_face, s_shut) : InFlight() ? FLYING + 10 * s_wings + s_key : s_key;
 }
 
 // the views a part offers, in the View row: (frame key, label)
@@ -2623,7 +2657,7 @@ void ReferenceBox(ImVec2 size, int slot) {
 	Checker(dl, a, b);
 	ImGui::Dummy(size);
 	const PartSet& ref = PartsOf(slot, s_part, s_age, s_previewFemale);
-	int f = CurKey() % FLYING;
+	int f = ViewOf(CurKey());
 	if (!ref.ok() || f >= (int)ref.frames.size()) {
 		PaintText(dl, a + ImVec2(10, 10), IM_COL32(200, 200, 200, 255), "That breed has no such picture.", size.x - 20);
 		return;
@@ -2673,7 +2707,8 @@ void DrawingBox(ImVec2 size) {
 	const Pic& p = ViewPic(*v);
 	const Tex& t = TexOf(fmt::format("view/{}", v->file + (v->cut ? "#cut" : "")), p, 0);
 	ImVec2 corner;
-	float z = FitPic(dl, t, a, b, 8, corner);
+	const float room = InFlight() ? 20.f : 0.f; // (round it, for a joint off the picture)
+	float z = FitPic(dl, t, a + ImVec2(room, room), b - ImVec2(room, room), 8, corner);
 	if (z <= 0)
 		return;
 	v->joints.resize(JointCount(s_part));
@@ -2687,6 +2722,10 @@ void DrawingBox(ImVec2 size) {
 	auto toScreen = [&](Pt q) { return corner + ImVec2((q.x + 0.5f) * z, (q.y + 0.5f) * z); };
 	ImVec2 m = ImGui::GetMousePos();
 	Pt mp{(m.x - corner.x) / z - 0.5f, (m.y - corner.y) / z - 0.5f};
+	if (InFlight()) // (anywhere in the box)
+		mp = {(std::clamp(m.x, a.x, b.x) - corner.x) / z - 0.5f, (std::clamp(m.y, a.y, b.y) - corner.y) / z - 0.5f};
+	else // (on the picture, or right of it or below)
+		mp = {std::max(mp.x, 0.f), std::max(mp.y, 0.f)};
 	if (hovered && ImGui::IsMouseClicked(0)) {
 		s_dragJoint = -1;
 		for (int k = 0; k < marks; k++)
@@ -2708,7 +2747,7 @@ void DrawingBox(ImVec2 size) {
 		}
 	}
 	if (active && s_dragJoint >= 0 && ImGui::IsMouseDragging(0, 0)) {
-		put(s_dragJoint, {std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)});
+		put(s_dragJoint, InFlight() ? mp : Pt{std::clamp(mp.x, 0.f, (float)p.w - 1), std::clamp(mp.y, 0.f, (float)p.h - 1)});
 	}
 	if (s_dragJoint >= 0 && ImGui::IsMouseReleased(0)) {
 		s_dragJoint = -1;
@@ -2851,7 +2890,12 @@ void SpritesTab() {
 			p.from = NOT_TAKEN, p.drawEach = true;
 		return p;
 	}();
-	auto drawnFor = [&](int age) { return flying ? pt.flight.count(age) > 0 : pt.drawnAt(age) || pt.from != NOT_TAKEN; };
+	// (any lean of the body with its wings open, in that position)
+	auto drawnOpen = [&](int age, int position) {
+		const auto a = pt.flight.find(age);
+		return a != pt.flight.end() && a->second.lower_bound(FLYING + 10 * position) != a->second.lower_bound(FLYING + 10 * position + 10);
+	};
+	auto drawnFor = [&](int age) { return flying ? drawnOpen(age, s_wings) : pt.drawnAt(age) || pt.from != NOT_TAKEN; };
 	// three columns, or where they do not fit two, with the preview over the parts
 	const float all = ImGui::GetContentRegionAvail().x, side = 240, gap = ImGui::GetStyle().ItemSpacing.x;
 	const bool narrow = all < side + 600 + 220 + 2 * gap;
@@ -2894,14 +2938,39 @@ void SpritesTab() {
 			}
 		}
 		if (flying)
-			Hint("Shown from take-off until they land. One is enough: the other leans are turned from it. Place its joints on the same spots of the body as in the usual picture, and they neither jump nor change size. With none, they fly in their usual pictures.");
+			Hint("Shown from take-off until they land. One is enough: the other leans are turned from it. Place its joints on the same spots of the body as in the usual picture, and they neither jump nor change size; a joint may be outside the drawing. With none, they fly in their usual pictures.");
+	}
+	if (flying) {
+		// where the wings are in their beat, and how fast they beat
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Beat ");
+		for (int position = 0; position < BreedTraits::WING_POSITIONS; position++) {
+			const std::string label = fmt::format("{} Position {}", drawnOpen(s_age, position) ? "+" : "o", position + 1);
+			Along(ButtonWidth(label.c_str()));
+			if (Choice(label.c_str(), s_wings == position))
+				s_wings = position, s_joint = 0;
+		}
+		ImGui::AlignTextToFramePadding();
+		ImGui::TextColored(ImColor(GOLD), "Speed");
+		static const char* const how[] = {"Slow: about one beat a second", "Steady: two or three beats a second", "Quick: a buzz"};
+		for (int beat = 0; beat < (int)BreedTraits::wingBeats().size(); beat++) {
+			Along(ButtonWidth(BreedTraits::wingBeats()[beat]));
+			if (Choice(BreedTraits::wingBeats()[beat], s_proj.traits.wingBeat == beat) && s_proj.traits.wingBeat != beat) {
+				Change();
+				s_proj.traits.wingBeat = beat;
+				Changed();
+			}
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("%s", how[beat]);
+		}
+		Hint("Draw the wings in two to four positions, from up to down, and they beat: there and back through them, all the while they fly. With one, they are held still. Whole creature shows them beating.");
 	}
 	// view
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "View");
 	for (auto& [key, label] : flying ? FlightViewsOf(pt.mirror) : ViewsOf(s_part)) {
 		Along(ButtonWidth(fmt::format("o {}", label).c_str()));
-		bool done = pt.from != NOT_TAKEN || ViewReady(s_part, FindView(pt, s_age, flying ? FLYING + key : key));
+		bool done = pt.from != NOT_TAKEN || ViewReady(s_part, FindView(pt, s_age, flying ? FLYING + 10 * s_wings + key : key));
 		ImGui::PushStyleColor(ImGuiCol_Button, key == s_key ? ImVec4(0.26f, 0.43f, 0.67f, 1) : ImVec4(0.18f, 0.26f, 0.39f, 1));
 		if (ImGui::Button(fmt::format("{} {}##view{}", done ? "+" : "o", label, key).c_str())) {
 			s_key = key;
@@ -3046,7 +3115,7 @@ void SpritesTab() {
 
 	// the pictures made
 	ImGui::Spacing();
-	const Made& made = flying ? MadeFlight(s_age, s_previewFemale) : MadePart(s_part, s_age, s_previewFemale);
+	const Made& made = flying ? MadeFlight(s_age, s_previewFemale, s_wings) : MadePart(s_part, s_age, s_previewFemale);
 	ImGui::TextColored(ImColor(GOLD), flying ? "The pictures the Builder makes" : pt.drawEach ? "Your bends, and the pictures made from them" : "The pictures the Builder makes");
 	if (pt.from != NOT_TAKEN)
 		ImGui::TextDisabled("%s", (pt.from == LEFT_OUT ? std::string("They have no tail.") : "Taken from " + TakenName(s_proj.species, pt.from) + ".") .append(" Choose \"Your drawings\" on the left, or a PNG, to draw it yourself.").c_str());
@@ -3064,7 +3133,7 @@ void SpritesTab() {
 			if (f && (f != 5 || ten >= 50)) // (or five to a row)
 				ImGui::SameLine();
 			ImGui::BeginGroup();
-			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, (flying ? FLYING : base) + f), s_gen, ImVec2(each, each), false);
+			Thumb(fmt::format("made{}", f).c_str(), &made.frames[base + f], fmt::format("made/{}/{}/{}/{}", s_part, s_age, (int)s_previewFemale, (flying ? FLYING + 10 * s_wings : base) + f), s_gen, ImVec2(each, each), false);
 			ImGui::TextDisabled("%s", names[f]);
 			ImGui::EndGroup();
 		}
@@ -3132,7 +3201,7 @@ void SpritesTab() {
 		const std::vector<std::vector<Pt>>* jt = nullptr;
 		const Pic* p = nullptr;
 		if (flying) {
-			if (const Made& m = MadeFlight(age, s_previewFemale); m.error.empty() && s_key < (int)m.frames.size())
+			if (const Made& m = MadeFlight(age, s_previewFemale, s_wings); m.error.empty() && s_key < (int)m.frames.size())
 				p = &m.frames[s_key];
 		} else if (ShownPart(s_part, age, s_previewFemale, fr, jt) && CurKey() < (int)fr->size())
 			p = &(*fr)[CurKey()];
@@ -3483,7 +3552,9 @@ void DrawBreedBuilder() {
 				removeAfter = steps.find("remove") != std::string::npos;
 				stay = steps.find("stay") != std::string::npos;
 			}
-			s_inFlight = steps.find("wings") != std::string::npos; // ("wings": the body with its wings open)
+			s_inFlight = steps.find("wings") != std::string::npos; // ("wings": the body with its wings open; "wings:2": in that position)
+			if (const size_t at = steps.find("wings:"); at != std::string::npos)
+				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));

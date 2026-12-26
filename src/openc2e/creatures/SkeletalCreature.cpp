@@ -1381,10 +1381,10 @@ void SkeletalCreature::skeletonInit() {
 		// pictures here, so that all that is done to those is done to them
 		if (i == 0) {
 			const bool had = flightAt != 0;
-			flightAt = 0;
+			flightAt = wingPositions = 0;
 			if (asMade)
-				if (const auto* wings = BreedTraits::flightPictures(spe, foundvar, foundfemale, foundstage))
-					addFlightPictures(wings->pictures, wings->joints);
+				if (const auto* t = BreedTraits::of(spe, foundvar))
+					addFlightPictures(BreedTraits::flightPictures(spe, foundvar, foundfemale, foundstage), t->wingBeat);
 			if (had != (flightAt != 0)) { // (posed again with the others, if it is in the air)
 				air.poseKey = -1;
 				for (auto* row : {&pose[0], &air.from[0], &air.posed[0]})
@@ -1520,9 +1520,10 @@ void SkeletalCreature::skeletonInit() {
 			if (freckleK > 0 && x >= 'a' && x <= 'n' && images[i]) {
 				std::vector<std::array<int, 2>> joints;
 				for (size_t f = 0; f < images[i]->numframes(); f++)
-					if (i == 0 && flightAt && f >= flightAt && f < flightAt + 10)
-						joints.push_back({(int)att[0].attachments[FLIGHT_ROW + f - flightAt][0], (int)att[0].attachments[FLIGHT_ROW + f - flightAt][1]});
-					else
+					if (i == 0 && isFlightFrame(f)) {
+						auto& a = att[0].attachments[FLIGHT_ROW + (f - flightAt) % 10];
+						joints.push_back({(int)a[0] - wingShift[f - flightAt][0], (int)a[1] - wingShift[f - flightAt][1]});
+					} else
 						joints.push_back(f < att[i].nolines && f < att[i].attachments.size() ? std::array<int, 2>{(int)att[i].attachments[f][0], (int)att[i].attachments[f][1]} : std::array<int, 2>{-1, -1});
 				const Starfreckle::PartPictures pics = Starfreckle::picturesFor(images[i], x, joints, freckleK >= 1 ? 0.75f : 0.5f);
 				images[i] = pics.day;
@@ -1771,13 +1772,14 @@ void SkeletalCreature::render(RenderTarget* renderer, int xoffset, int yoffset) 
 		// adjust for pregnancy/facial expressions/etc as necessary (hair:
 		// TODO 16 * hair); a swim pose's turned picture
 		(void)part;
-		ourpose = pictureFrame(i, ourpose);
+		int beatX, beatY; // (wings that beat)
+		ourpose = beatingFrame(i, ourpose, wingTicks(), beatX, beatY);
 
 		assert(images[i]);
 
 		RenderOptions render_opts;
 		render_opts.mirror = mirror;
-		const int px = partx[i] + adjustx + xoffset, py = party[i] + adjusty + yoffset;
+		const int px = partx[i] + adjustx + xoffset + beatX, py = party[i] + adjusty + yoffset + beatY;
 		drawPart(renderer, images[i], ourpose, px, py, render_opts, wet);
 		if (freckles && !mirror)
 			noteFreckles(i, ourpose, px, py);
@@ -3311,7 +3313,7 @@ float SkeletalCreature::drawnSize() const {
 		float sum = 0;
 		unsigned int n = 0;
 		for (unsigned int f = 0; f < img->numframes(); f++)
-			if (!(i == 0 && flightAt && f >= flightAt && f < flightAt + 10)) // (not its open wings)
+			if (!(i == 0 && isFlightFrame(f))) // (not its open wings)
 				sum += (img->width(f) + img->height(f)) / 2.0f, n++;
 		size += sum / n * partk[i];
 	}

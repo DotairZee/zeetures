@@ -967,6 +967,10 @@ VERSIONS = [
     ("0.99.1", "6619c1b3",
      "Old Grouchy grendels have gray hair, and are muted only in the last stage of life, as other creatures are. "
      "New achievement: Grumpy Old Grendel."),
+    ("0.100.0", "e6975f79",
+     "Breeds with wings that open: in the Breed Builder a breed that flies on wings on its body can have a second "
+     "body, shown only from take-off to landing, and those wings can beat, in up to four positions, as a "
+     "butterfly's, a bird's, or a bee's. New achievements: Spread Your Wings and In a Flap."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

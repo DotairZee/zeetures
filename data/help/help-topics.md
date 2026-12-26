@@ -1831,7 +1831,7 @@ Save the drawing sheet: one picture with a place for each of the fourteen parts,
 
 One drawing of each part is enough: the Builder turns it to every angle, and scales it to every age.
 
-A breed that flies on wings on its body can have a second drawing of the body, with the wings open, shown only from take-off to landing: a beetle, say, whose wing cases are shut as it walks. In Advanced, on the Sprites tab, choose the Body, then **Open, in flight** beside Wings. Place its joints on the same spots of the body as in the usual drawing, however far the wings reach.
+A breed that flies on wings on its body can have a second drawing of the body, with the wings open, shown only from take-off to landing: a beetle, say, whose wing cases are shut as it walks. In Advanced, on the Sprites tab, choose the Body, then **Open, in flight** beside Wings. Place its joints on the same spots of the body as in the usual drawing, however far the wings reach. To make the wings beat, draw them in two to four positions, from up to down: they go there and back through them as long as they fly. **Speed** sets how fast: Butterfly, Bird, or Bee.
 
 ### Trying, keeping, and sharing
 

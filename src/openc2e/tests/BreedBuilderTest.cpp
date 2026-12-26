@@ -297,3 +297,58 @@ TEST(BreedBuilder, AChangeToTheOpenWingsLeavesTheBodyAlone) {
 	EXPECT_EQ(Now(false, 4, 0)->file, "shut.png");
 	EXPECT_TRUE(TraitsForGame().flightPictures.empty());
 }
+
+TEST(BreedBuilder, AJointCanBeOffTheDrawing) { // (a neck past the edge of a body whose wings reach back)
+	Project back;
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview b 4 4 cut=0 joints=-2.7,43.4;0,0;-1,5;5,-1;4,-0.5;-1,-1 file=x.png\n", back));
+	const std::vector<Pt> read = Open(back.parts[0], 4, FLYING + 4)->joints;
+	ASSERT_EQ(read.size(), 6u);
+	for (int k = 0; k < 5; k++)
+		EXPECT_TRUE(read[k].set()) << k;
+	EXPECT_FALSE(read[5].set()); // (not placed yet)
+	EXPECT_FALSE(Pt{}.set());
+
+	// its picture is widened, so that the game's joints, with no minus sign,
+	// are on the same spots
+	Pic p = NewPic(8, 12);
+	Dab(p, 3, 5, 1, 1, {200, 10, 20});
+	std::vector<Pt> joints = {{-2.7f, 4}, {3, 5}, {10, -1.2f}};
+	const Pic wide = RoomForJoints(p, joints);
+	EXPECT_EQ(wide.w, 12);
+	EXPECT_EQ(wide.h, 16);
+	EXPECT_NEAR(joints[0].x, 0.3f, 0.001f);
+	EXPECT_NEAR(joints[2].y, 0.8f, 0.001f);
+	EXPECT_EQ(joints[1].x, 6);
+	EXPECT_EQ(joints[1].y, 7);
+	EXPECT_EQ(wide.at(6, 7)[0], 200);
+	// (and left as it is when there is no need)
+	joints = {{0, 0}, {20, 3}};
+	const Pic same = RoomForJoints(p, joints);
+	EXPECT_EQ(same.w, 8);
+	EXPECT_EQ(same.px, p.px);
+	EXPECT_EQ(joints[1].x, 20);
+}
+
+TEST(BreedBuilder, PositionsOfTheWingsAreKeptWithTheProject) {
+	Project p;
+	p.traits.flight = Flight::BODY_WINGS, p.traits.wingBeat = 2;
+	for (int position : {0, 1, 3}) {
+		View& v = p.parts[0].flight[4][FLYING + 10 * position + 4] = Drawing(("open" + std::to_string(position) + ".png").c_str());
+		v.joints.resize(JointCount(0));
+	}
+	const std::string text = Serialize(p);
+	EXPECT_NE(text.find("\nflightview b 4 4 cut=0 "), std::string::npos); // (the first says nothing of it)
+	EXPECT_NE(text.find("\nflightview b 4 4 wings=2 cut=0 "), std::string::npos);
+	EXPECT_NE(text.find("\nflightview b 4 4 wings=4 cut=0 "), std::string::npos);
+	EXPECT_NE(text.find("\ntrait wing-beat=bee\n"), std::string::npos);
+	Project back;
+	ASSERT_TRUE(Deserialize(text, back));
+	EXPECT_EQ(Serialize(back), text);
+	EXPECT_EQ(back.traits.wingBeat, 2);
+	EXPECT_EQ(Open(back.parts[0], 4, FLYING + 34)->file, "open3.png");
+	EXPECT_EQ(ViewOf(FLYING + 34), 4);
+	EXPECT_EQ(ViewOf(7), 7);
+	// (no such position)
+	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview b 4 0 wings=5 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=0 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=x cut=0 joints=1,2 file=x.png\n", back));
+	EXPECT_TRUE(back.parts[0].flight.empty());
+}

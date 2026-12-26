@@ -21,6 +21,7 @@
 
 #include "Pigment.h"
 #include "CreatureMind.h" // FlightPerch
+#include "BreedTraits.h" // FlightPictures
 #include "SwimPhysics.h"
 
 #include "AnimatablePart.h"
@@ -194,7 +195,19 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	static constexpr unsigned int FLIGHT_ROW = 40;
 	unsigned int flightAt = 0;
 	static bool flightRow(int part, unsigned int row) { return part == 0 && row >= FLIGHT_ROW && row < FLIGHT_ROW + 10; }
-	void addFlightPictures(const std::shared_ptr<creaturesImage>& pictures, const attFile& joints);
+	void addFlightPictures(const std::vector<BreedTraits::FlightPictures>& positions, int beat);
+	// Its wings beat if there are more positions of them: ten more pictures
+	// each, after the first ten. Only the picture drawn changes, put so that
+	// its joints are where the first position's are; the pose, the bounds,
+	// and all that hangs from the body go by the first alone.
+	unsigned int wingPositions = 0; // (with the first; 0: no such pictures)
+	int beatSpeed = 1; // (BreedTraits::Traits::wingBeat)
+	std::vector<std::array<int, 2>> wingShift; // for each picture, from where the first position's would be
+	bool isFlightFrame(unsigned int frame) const { return flightAt && frame >= flightAt && frame < flightAt + 10 * wingPositions; }
+	// the picture for a row of a part at that time (ticks), and how far it is
+	// moved: pictureFrame's, but for wings that beat
+	unsigned int beatingFrame(int part, unsigned int row, double ticks, int& dx, int& dy) const;
+	double wingTicks() const; // now, as it is drawn
 	// how far the picture drawn reaches past its bounds, with its wings open
 	int flightReach() const;
 	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10, bool eighths = false) const;
