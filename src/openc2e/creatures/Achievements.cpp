@@ -240,6 +240,7 @@ const std::vector<Def>& table() {
 		{"made_to_bounce", KITS, "Made to Bounce", "Install a breed of your own that hops.", "", false, NO, 1, 2},
 		{"own_hand", KITS, "By Your Own Hand", "Install a breed you drew yourself.", "", false, NO, 1, 3},
 		{"one_of_each", KITS, "One of Each", "Install a breed whose males and females look different.", "", false, NO, 1, 3},
+		{"spread_your_wings", KITS, "Spread Your Wings", "Install a breed of your own that opens its wings to fly.", "", false, NO, 1, 3},
 		{"true_colours", KITS, "True Colours", "Install a breed whose babies or ancients keep their drawn colours.", "", false, NO, 1, 2},
 		{"new_and_improved", KITS, "New and Improved", "Bring in a later version of a breed you have.", "", false, NO, 1, 2},
 		{"house_rules", KITS, "House Rules", "Install a breed with rules of their own.", "", false, NO, 1, 3},

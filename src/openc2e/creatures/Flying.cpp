@@ -413,10 +413,15 @@ void SkeletalCreature::setFlyPose(int which, bool east, int ticks) {
 		}
 		if (i == BODY) { // (as drawn only: its wings go with it)
 			const float want = east ? deg : std::fmod(540.0f - deg, 360.0f);
+			// (with its wings open, if its breed has pictures of that)
 			const SwimChoice* best = nullptr;
-			for (auto& s : swimChoices[BODY])
-				if (s.native && (s.src < 4) == east && (!best || apart(s.axis, want) < apart(best->axis, want)))
-					best = &s;
+			for (bool open : {air.style == Flight::BODY_WINGS, false}) {
+				for (auto& s : swimChoices[BODY])
+					if (s.native && s.flight == open && (s.src < 4) == east && (!best || apart(s.axis, want) < apart(best->axis, want)))
+						best = &s;
+				if (best)
+					break;
+			}
 			pose[i] = best ? best->row : (east ? 1 : 5);
 			continue;
 		}

@@ -65,6 +65,7 @@
 #include "SoundManager.h"
 #include "World.h"
 #include "historyManager.h"
+#include "imageManager.h"
 #include "AgentHelpers.h"
 #include "common/backend/Backend.h"
 #include "common/creaturesImage.h"
@@ -284,11 +285,18 @@ int SkeletalCreature::swimCycleLength(bool surface) {
 }
 
 unsigned int SkeletalCreature::pictureFrame(int i, unsigned int p) const {
+	if (flightRow(i, p)) {
+		if (flightAt)
+			return flightAt + (p - FLIGHT_ROW);
+		p -= FLIGHT_ROW;
+	}
 	if (p >= FIRST_ROW) {
 		if (i < PARTS && swimBase[i])
 			return swimBase[i] + (i == 0 ? std::min(pregnancy, swimSets[i] - 1) * 24 : 0) + (p - FIRST_ROW);
 		p = (p - FIRST_ROW) % 8; // (none made yet: the picture it would be turned from)
 	}
+	if (i == 0 && flightAt) // (never on into the flight pictures)
+		return p + std::min(pregnancy, flightAt / 10 - 1) * 10;
 	if (i == 0)
 		return p + pregnancy * (engine.version < 3 ? 10 : 16);
 	if (i == 1)
@@ -361,7 +369,7 @@ void SkeletalCreature::makeSwimFrames() {
 				if (devenv("OPENC2E_SWIM_POSES"))
 					fmt::print("* SWIM SOLE part {} picture {} joints {:.0f} sole {:.0f}\n", i, src, angleOf(dx, dy), angleOf(ux, uy));
 			}
-		const unsigned int sets = i == 0 ? std::clamp(n / 10, 1u, 4u) : 1u;
+		const unsigned int sets = i == 0 ? std::clamp((flightAt ? flightAt : n) / 10, 1u, 4u) : 1u;
 		auto img = std::make_shared<creaturesImage>(old->getName());
 		img->images = old->images;
 		for (unsigned int s = 0; s < sets; s++)
@@ -442,6 +450,13 @@ void SkeletalCreature::makeSwimFrames() {
 		};
 		for (unsigned int row = 0; row < 8; row++)
 			add(row);
+		if (i == 0 && flightAt) // (one with no joints is not drawn, and never chosen)
+			for (unsigned int k = 0; k < 8; k++) {
+				const size_t had = swimChoices[i].size();
+				add(FLIGHT_ROW + k);
+				if (swimChoices[i].size() > had)
+					swimChoices[i].back() = {FLIGHT_ROW + k, swimChoices[i].back().axis, true, k, false, true};
+			}
 		const unsigned int made = (unsigned int)images[i]->numframes() - swimBase[i]; // (24, or 56 with a foot's eighths)
 		for (unsigned int row = FIRST_ROW; row < FIRST_ROW + std::min(made, 56u); row++)
 			add(row);
@@ -463,7 +478,7 @@ unsigned int SkeletalCreature::swimPick(int i, float deg, bool east, int lock, i
 		return b <= slack && b >= -170.0f;
 	};
 	for (auto& s : swimChoices[i])
-		if ((s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis) && (eighths || !s.eighth))
+		if (!s.flight && (s.src < 4) == east && (lock < 0 || (int)s.src == lock + (east ? 0 : 4)) && bendsRight(s.axis) && (eighths || !s.eighth))
 			c.push_back(&s);
 	if (c.empty() && elbow >= 0)
 		return swimPick(i, deg, east, lock, notch, -1, slack, eighths);
@@ -497,9 +512,32 @@ bool SkeletalCreature::bodyMiddle(float& mx, float& my) const {
 	if (att[0].noattachments[pose[0]] < 6)
 		return false;
 	const float hx = ((float)(int)j[2] + (float)(int)j[4]) / 2, hy = ((float)(int)j[3] + (float)(int)j[5]) / 2;
-	mx = x + adjustx + ((float)(int)j[0] + hx) / 2;
-	my = y + adjusty + ((float)(int)j[1] + hy) / 2;
+	mx = x + adjustx + partx[0] + ((float)(int)j[0] + hx) / 2;
+	my = y + adjusty + party[0] + ((float)(int)j[1] + hy) / 2;
 	return true;
+}
+
+// ---- the body with its wings open (BreedTraits::FlightPictures) ----
+
+void SkeletalCreature::addFlightPictures(const std::shared_ptr<creaturesImage>& pictures, const attFile& joints) {
+	flightAt = 0;
+	if (!images[0] || images[0]->numframes() < 10 || !pictures || pictures->numframes() < 10 || joints.nolines < 10)
+		return;
+	const unsigned int plain = images[0]->numframes() / 10 * 10; // (the usual ones, for each stage of a pregnancy)
+	images[0] = imageManager::joined(images[0], plain, pictures, 10);
+	flightAt = plain;
+	for (unsigned int k = 0; k < 10; k++) {
+		att[0].attachments[FLIGHT_ROW + k] = joints.attachments[k];
+		att[0].noattachments[FLIGHT_ROW + k] = joints.noattachments[k];
+	}
+}
+
+int SkeletalCreature::flightReach() const {
+	if (!flightAt || !flightRow(0, pose[0]) || !images[0])
+		return 0;
+	const unsigned int f = pictureFrame(0, pose[0]);
+	const int left = partx[0] + adjustx, top = party[0] + adjusty;
+	return std::max({0, -left, -top, left + (int)images[0]->width(f) - drawnwidth, top + (int)images[0]->height(f) - drawnheight});
 }
 
 // the feet under water, by the owner's rule (2026-12-15): "when the leg is

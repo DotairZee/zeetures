@@ -16,6 +16,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/MindGenes.h"
 #include "creatures/Temperament.h"
+#include "fileformats/attFile.h"
 
 #include <array>
 #include <cstdint>
@@ -29,6 +30,7 @@
 
 class Agent;
 class VoiceData;
+class creaturesImage;
 class genomeFile;
 class oldCreature;
 
@@ -93,6 +95,10 @@ struct Traits {
 	// their pictures keep the colours they were drawn in, where the game would
 	// make a newborn's more vivid and grey a senile creature's (owner, 2026-12-24)
 	bool babiesAsDrawn = false, ancientsAsDrawn = false;
+	// which of their bodies have pictures with the wings open, shown only
+	// while they fly on wings on their body (FlightPictures): sex and life
+	// stage ("m4")
+	std::vector<std::string> flightPictures;
 };
 const std::vector<const char*>& sharingChoices();
 
@@ -114,6 +120,18 @@ bool install(const Traits& t, int species, int slot, const std::filesystem::path
 // a breed moved to another slot (Breeds.cpp): its files copied under the new
 // names, which are added to `files`
 void moved(int species, int slot, int toSpecies, int toSlot, std::vector<std::string>& files);
+// The body with its wings open: ten pictures in the order of a body's own
+// (facing right, four leans; left, four; toward and away) and their joints,
+// for a sex and a life stage. They are "fly-m4.s16" and "fly-m4.att" in a
+// breed's zip, and "Breed Traits/0-aa-fly-m4.s16" once installed. One not
+// drawn is a picture with no joints (all 0). A Zeetures from before they
+// were has no use for the files or the line that lists them.
+struct FlightPictures {
+	std::shared_ptr<creaturesImage> pictures;
+	attFile joints;
+};
+const FlightPictures* flightPictures(int species, int slot, bool female, int stage); // null if it has none (kept until breed files change)
+std::string flightFile(const std::string& which); // "m4" -> "fly-m4", without the .s16 or .att
 bool isWav(const std::vector<uint8_t>& data);
 bool isPng(const std::vector<uint8_t>& data);
 const Traits* of(int species, int slot); // null if it has none (kept until breed files change)
