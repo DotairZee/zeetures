@@ -1581,6 +1581,9 @@ static void planImport(const std::vector<std::string>& picked) {
 			bool own = plan->files[i].name == plan->traits.egg.picture || plan->files[i].name == "readme.txt";
 			for (auto& [k, n] : plan->traits.voice.sounds)
 				own |= n == plan->files[i].name;
+			for (auto& which : plan->traits.flightPictures) // (their body with its wings open)
+				for (const char* ext : {".s16", ".att"})
+					own |= plan->files[i].name == BreedTraits::flightFile(which) + ext;
 			return own;
 		});
 	// genomes from the sample creatures come after any genome files (the

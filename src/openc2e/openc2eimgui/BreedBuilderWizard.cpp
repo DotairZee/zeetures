@@ -1003,7 +1003,7 @@ void DrawPage() {
 				if (ImGui::Button("Clear")) {
 					OneChange change;
 					for (int i = 0; i < 14; i++)
-						s_proj.parts[i].ages.clear(), s_proj.parts[i].from = NOT_TAKEN, s_proj.hers[i] = Hers();
+						s_proj.parts[i].ages.clear(), s_proj.parts[i].flight.clear(), s_proj.parts[i].from = NOT_TAKEN, s_proj.hers[i] = Hers();
 				}
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Take every drawing off them, the females' own too, to start again.");

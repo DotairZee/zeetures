@@ -183,9 +183,20 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool native;
 		unsigned int src;
 		bool eighth = false; // (a foot turned by an odd eighth: under water only)
+		bool flight = false; // (the body's, with its wings open: in the air only)
 	};
 	std::vector<SwimChoice> swimChoices[14];
 	void makeSwimFrames();
+	// A breed made in Zeetures can have ten more pictures of its body, shown
+	// only while it flies on wings on its body (BreedTraits::FlightPictures).
+	// They are the body's frames from flightAt (0: it has none), and rows
+	// FLIGHT_ROW on of its joints, in the order of the usual ten.
+	static constexpr unsigned int FLIGHT_ROW = 40;
+	unsigned int flightAt = 0;
+	static bool flightRow(int part, unsigned int row) { return part == 0 && row >= FLIGHT_ROW && row < FLIGHT_ROW + 10; }
+	void addFlightPictures(const std::shared_ptr<creaturesImage>& pictures, const attFile& joints);
+	// how far the picture drawn reaches past its bounds, with its wings open
+	int flightReach() const;
 	unsigned int swimPick(int part, float deg, bool east, int lock, int notch, float elbow = -1, float slack = 10, bool eighths = false) const;
 	bool footByLeg(int foot, bool east, float& want) const; // (a foot under water, by its knee)
 	bool swimDemoTick(); // developer aid (OPENC2E_SWIM_DEMO)

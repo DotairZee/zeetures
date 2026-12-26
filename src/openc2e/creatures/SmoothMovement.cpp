@@ -640,8 +640,8 @@ bool SkeletalCreature::drawnNeck(float& nx, float& ny) const {
 	float p[PARTS], jx[PARTS], jy[PARTS];
 	if (!drawnSkeleton(p, jx, jy, nx, ny)) {
 		auto& a = att[0].attachments[pose[0]];
-		nx = x + adjustx + (int)a[0];
-		ny = y + adjusty + (int)a[1];
+		nx = x + adjustx + partx[0] + (int)a[0];
+		ny = y + adjusty + party[0] + (int)a[1];
 	}
 	return true;
 }
@@ -658,8 +658,8 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 		static std::map<int, std::tuple<float, float, unsigned int, unsigned int>> last;
 		float p[PARTS], jx[PARTS], jy[PARTS], nx, ny;
 		if (!smoothMovement() || !drawnSkeleton(p, jx, jy, nx, ny)) {
-			nx = x + adjustx + (int)att[0].attachments[pose[0]][0];
-			ny = y + adjusty + (int)att[0].attachments[pose[0]][1];
+			nx = x + adjustx + partx[0] + (int)att[0].attachments[pose[0]][0];
+			ny = y + adjusty + party[0] + (int)att[0].attachments[pose[0]][1];
 		}
 		const unsigned int now = engine.get_ticks_msec();
 		if (auto it = last.find(getUNID()); it != last.end()) {
@@ -678,8 +678,8 @@ bool SkeletalCreature::renderGliding(RenderTarget* renderer, int xoffset, int yo
 		static double walking = 0;
 		float p[PARTS], jx[PARTS], jy[PARTS], nx, ny;
 		if (!smoothMovement() || !drawnSkeleton(p, jx, jy, nx, ny)) {
-			nx = x + adjustx + (int)att[0].attachments[pose[0]][0];
-			ny = y + adjusty + (int)att[0].attachments[pose[0]][1];
+			nx = x + adjustx + partx[0] + (int)att[0].attachments[pose[0]][0];
+			ny = y + adjusty + party[0] + (int)att[0].attachments[pose[0]][1];
 		}
 		const unsigned int now = engine.get_ticks_msec();
 		if (since == 0)
