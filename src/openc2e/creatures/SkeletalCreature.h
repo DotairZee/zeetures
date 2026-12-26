@@ -473,6 +473,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		unsigned int wantedAt = 0;
 		unsigned int airLooked = 0;
 		float airStraight = 0, airWay = 0;
+		bool noAir = false; // no way through the water to air, when last looked
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;
 		// one at home under water (livesUnderWater): the depth it keeps to, a
@@ -629,7 +630,11 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		assert(f < 6);
 		facialexpression = f;
 	}
-	unsigned int getSkelWidth() { return width; }
+	// under water its box is its picture's: stretched out, the standing box
+	// (50 wide, down to its lower foot) had its middle as much as 110 px from
+	// its body's, so it did not know it had come to where it swam (2026-12-26)
+	bool stretchedOut() const { return water.on && swim.on && !swim.surface && !air.on; }
+	unsigned int getSkelWidth() { return stretchedOut() ? drawnwidth : width; }
 	// how wide its picture is in this pose, from its x (its box is a fixed
 	// 50 wide; a big grendel is drawn much wider)
 	int drawnWidth() const { return drawnwidth; }
@@ -640,7 +645,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	int wallBumpDir() const { return walledDir; }
 	unsigned int scriptMoveTick() const { return lastScriptMoveTick; }
 	float tickstartx = 0, tickstarty = 0; // where it was when this tick began (smooth drawing of scripted moves)
-	unsigned int getSkelHeight() { return height; }
+	unsigned int getSkelHeight() { return stretchedOut() ? drawnheight : height; }
 
 	int attachmentX(unsigned int part, unsigned int id);
 	// the middle of the top of the head picture, in world coordinates (for
