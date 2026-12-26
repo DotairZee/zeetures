@@ -42,4 +42,5 @@ TEST(GrendelFaces, OnlyAGrendelsHeadIsLookedAt) {
 	MadeArt::addGrendelFaces("a10b", frames);
 	EXPECT_FALSE(MadeArt::grendelFacesIn("a10b"));
 	EXPECT_FALSE(MadeArt::grendelFacesIn("a40b"));
+	EXPECT_EQ(MadeArt::grayHaired(nullptr), nullptr);
 }
