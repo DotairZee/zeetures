@@ -22,6 +22,8 @@
 #include "creatures/Collective.h"
 #include "creatures/Drying.h"
 #include "creatures/Achievements.h"
+#include "madeart/MadeArt.h"
+#include "common/creaturesImage.h"
 #include "creatures/Experiments.h"
 #include "creatures/Hive.h"
 #include "Interbreeding.h"
@@ -3068,6 +3070,9 @@ void oldCreature::tickMind() {
 			sc->setFacialExpression((unsigned int)out.expression);
 			if (out.expression > 0 && sc->c1Faces && world.selectedcreature.get() == parentagent && world.history)
 				Achievements::noteItem("written_all_over", std::to_string(out.expression), world.history->findMoniker(genome));
+			if (out.expression >= 1 && out.expression <= 4 && world.selectedcreature.get() == parentagent && world.history)
+				if (auto head = sc->headSourceSprite(); head && MadeArt::grendelFacesIn(head->getName()))
+					Achievements::noteItem("resting_grouch_face", std::to_string(out.expression), world.history->findMoniker(genome));
 		}
 	}
 

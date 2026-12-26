@@ -335,6 +335,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/madeart/head_box.cpp
 	src/openc2e/madeart/c1_faces.cpp
 	src/openc2e/madeart/c1_faces_hair.cpp
+	src/openc2e/madeart/c1_grendel_faces.cpp
 	src/openc2e/madeart/cavepath.cpp
 	src/openc2e/madeart/cave_ramp.cpp
 	src/openc2e/madeart/stream_bed.cpp
@@ -590,6 +591,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/RankFilterTest.cpp
 	src/openc2e/tests/PictureColorsTest.cpp
 	src/openc2e/tests/FlightTest.cpp
+	src/openc2e/tests/GrendelFacesTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
 	src/openc2e/tests/PoseTurnTest.cpp
 	src/openc2e/tests/HiveSignTest.cpp

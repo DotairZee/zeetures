@@ -231,8 +231,12 @@ std::shared_ptr<creaturesImage> imageManager::getImage(const std::string& name, 
 				}
 			}
 		}
-		if (!img)
+		if (!img) {
 			img = tryOpenImage(name + ".s16");
+			// Zeetures: the Grouchy grendels' faces from the side
+			if (img)
+				MadeArt::addGrendelFaces(name, img->images);
+		}
 		// Zeetures: a picture made from the game's own (madeart/), when the
 		// player has no file of that name
 		if (!img)

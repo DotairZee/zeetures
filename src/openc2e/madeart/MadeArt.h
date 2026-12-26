@@ -22,6 +22,7 @@
 #include <vector>
 
 class creaturesImage;
+class Image;
 
 namespace MadeArt {
 
@@ -112,6 +113,15 @@ std::string gameFile(const std::string& folder, const std::string& file);
 // whether the owner's new C1 norn faces are in this head picture
 // ("a45e": madeart/c1_faces.cpp; false for a game whose heads differ)
 bool c1FacesMade(const std::string& name);
+
+// The owner's side faces for the Grouchy grendels (madeart/
+// c1_grendel_faces.cpp), drawn into the head picture just read from the
+// player's copy of the C1-in-C2 Grendel pack; any other picture is left as it
+// is (drawGrendelFaces: whether it was one). grendelFacesIn: whether the
+// picture last read under this name ("a10b") has them.
+void addGrendelFaces(const std::string& name, std::vector<Image>& frames);
+bool drawGrendelFaces(std::vector<Image>& frames);
+bool grendelFacesIn(const std::string& name);
 
 // whether a picture of this name can be made here (C2, a recipe for it)
 bool canMake(const std::string& name);
