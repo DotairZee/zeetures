@@ -436,6 +436,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	bool tailLegs = false;
 	unsigned int landLegsFor = 0; // ticks the other form has been called for
 	bool grewLegs = false; // has grown legs on land (Achievements: ebb_and_flow)
+	bool hatchedInWater = false; // a baby that breathes only air, hatched in it and not yet on land (Achievements: in_at_the_deep_end)
 	unsigned int bedSpellUntil = 0;
 	bool bedWalking = false;
 	// C2 swimming, phase 1 (Swimming.cpp, SwimPhysics.h): in deep water it
@@ -486,6 +487,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		unsigned int wantedAt = 0;
 		unsigned int airLooked = 0;
 		float airStraight = 0, airWay = 0;
+		bool fromTop = false; // has been at the surface this swim (Achievements: full_fathom_five)
 		bool noAir = false; // no way through the water to air, when last looked
 		// the middle of its body when this tick began (gliding between ticks)
 		float tickX = 0, tickY = 0;

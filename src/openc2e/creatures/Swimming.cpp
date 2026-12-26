@@ -1404,6 +1404,7 @@ bool SkeletalCreature::swimTick() {
 	if (breather && !carriedby && !invehicle && !heldByScript() && creature->isAlive() && (water.climb >= 0 || amphibianHopOut() || amphibianHopIn()))
 		return climbTick();
 	if (carriedby || invehicle || heldByScript() || !creature->isAlive()) {
+		hatchedInWater = false; // (helped out)
 		if (water.on)
 			stopSwimming(carriedby ? "carried" : invehicle ? "in a vehicle" : heldByScript() ? "held by a script" : "died");
 		return false;
@@ -1427,6 +1428,15 @@ bool SkeletalCreature::swimTick() {
 			stopSwimming("walks the bed");
 		if (!water.on)
 			return false;
+	}
+	// (a baby hatched in the water, on dry land by its own way)
+	if (hatchedInWater && !water.on && !falling && world.tickcount % 10 == 0) {
+		float mx, my;
+		std::shared_ptr<Room> r = calculated && bodyMiddle(mx, my) ? world.map->roomAt(mx, my) : nullptr;
+		if (r && r->type != 2) {
+			hatchedInWater = false;
+			Achievements::note("in_at_the_deep_end", world.history->findMoniker(creature->getGenome()));
+		}
 	}
 	if (!water.on) {
 		float mx, my;
@@ -1464,6 +1474,8 @@ bool SkeletalCreature::swimTick() {
 		water.east = posedirection != 1;
 		water.since = world.tickcount;
 		water.tickX = mx, water.tickY = my;
+		if (!breather && creature->getStage() == baby && creature->getAge() <= 50 && my > c.surface + 60)
+			hatchedInWater = true;
 		if (c.open && water.vy > 3) // (it fell in)
 			swimSplash(mx, c.surface, (water.vy - 3) / 12);
 		falling = false;
@@ -1888,6 +1900,14 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 		}
 	}
 	water.sent = sent;
+	if (home && world.tickcount % 10 == 0) {
+		if (water.y < c.surface + 100)
+			water.fromTop = true;
+		else if (water.fromTop && water.y >= c.surface + 500)
+			Achievements::note("full_fathom_five", world.history->findMoniker(creature->getGenome()));
+		if (creature->isAsleep() && !stunned && c.bed - water.y < 45)
+			Achievements::note("sleeps_with_the_fishes", world.history->findMoniker(creature->getGenome()));
+	}
 
 	// how far it is to air, reckoned every few ticks
 	if (world.tickcount >= water.airLooked + 5 || !water.airLooked) {

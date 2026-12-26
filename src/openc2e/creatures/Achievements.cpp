@@ -14,6 +14,7 @@
 #include "creatures/Experiments.h"
 #include "creatures/Kinds.h"
 #include "creatures/Lightning.h"
+#include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
 #include "historyManager.h"
@@ -69,6 +70,7 @@ const std::vector<Def>& table() {
 		{"encouragement", BREEDING, "A Little Encouragement", "Give a creature an aphrodisiac.", "", false, NO, 1, 1},
 		{"gone_not_forgotten", BREEDING, "Gone but Not Forgotten", "A baby hatches whose father died before they were conceived.", "", false, NO, 1, 3},
 		{"mixed_heritage", BREEDING, "Mixed Heritage", "A baby hatches whose parents were of different breeds.", "", false, NO, 1, 2},
+		{"making_waves", BREEDING, "Making Waves", "Two creatures conceive under water.", "", false, NO, 1, 2},
 		// (two species' young: Interbreeding.h)
 		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
 		{"melting_pot", BREEDING, "Melting Pot", "Babies hatch of all three pairings: norn and grendel, norn and ettin, and ettin and grendel.", "", false, NO, 3, 4},
@@ -113,6 +115,11 @@ const std::vector<Def>& table() {
 		{"spring_in_their_step", BREEDING, "A Spring in Their Step", "A baby hatches who inherited hopping.", "", false, NO, 1, 2},
 		{"sea_legs", LIFE, "Sea Legs", "A creature with a fish's tail walks out of the water and grows legs.", "", false, NO, 1, 2},
 		{"ebb_and_flow", LIFE, "Ebb and Flow", "A creature who grew legs on land goes back into the water and grows their tail again.", "", false, NO, 1, 3},
+		// (living under water: Swimming.cpp, livesUnderWater)
+		{"sleeps_with_the_fishes", LIFE, "Sleeps with the Fishes", "An amphibian falls asleep on the bed of the sea.", "", false, NO, 1, 1},
+		{"catch_of_the_day", LIFE, "Catch of the Day", "An amphibian eats under water.", "", false, NO, 1, 1},
+		{"full_fathom_five", LIFE, "Full Fathom Five", "An amphibian dives from the surface to 500 pixels below it.", "", false, NO, 1, 2},
+		{"in_at_the_deep_end", LIFE, "In at the Deep End", "A baby who cannot breathe water hatches in it, and reaches dry land alive.", "", false, NO, 1, 3},
 		{"saved_by_the_rain", LIFE, "Saved by the Rain", "The rain brings round an amphibian who dried out and fainted.", "Something to do with storms, and a frog left high and dry.", true, ZW, 1, 4},
 		// the mind and words
 		{"first_word", WORDS, "First Word", "A creature learns their first word.", "", false, NO, 1, 1},
@@ -1062,6 +1069,8 @@ void ate(Agent* food, Agent* eater) {
 	// held in the hand, or just dropped onto an unconscious one by it
 	if (food->carriedby && food->carriedby.get() == (Agent*)world.hand())
 		award("hand_to_mouth", mon, "");
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(eater); sk && sk->stretchedOut() && sk->livesUnderWater())
+		award("catch_of_the_day", mon, "");
 	if (food->genus == 25 && food->species == 149)
 		award("bad_apple", mon, "");
 	if (food->genus == 25 && food->species == 210) // (the desert bloom's barrel cactus: its fruit is the cactus's)

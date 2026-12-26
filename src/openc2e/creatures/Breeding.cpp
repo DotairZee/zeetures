@@ -18,6 +18,7 @@
  */
 
 #include "Breeding.h"
+#include "Achievements.h"
 #include "CreatureSpeech.h"
 #include "Lightning.h"
 #include "common/devenv.h"
@@ -31,6 +32,7 @@
 #include "PathResolver.h"
 #include "World.h"
 #include "creatures/CreatureAgent.h"
+#include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
 #include "historyManager.h"
 #include "common/Random.h"
@@ -1056,6 +1058,12 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	matedNow(mum);
 	matedNow(dad);
 	Relationships::conceived(mumAgent, dadAgent);
+	{ // (both of them under water)
+		auto* sm = dynamic_cast<SkeletalCreature*>(mumAgent);
+		auto* sd = dynamic_cast<SkeletalCreature*>(dadAgent);
+		if (sm && sd && sm->stretchedOut() && sd->stretchedOut())
+			Achievements::note("making_waves", mumMon);
+	}
 	world.history->tell(mumMon, storyEntry::pregnant, dadMon);
 	world.history->tell(dadMon, storyEntry::fathered, mumMon);
 	fmt::print("* MATE {} and {}: conceived, genome {} ({} genes: {} from her, {} from him, {} crossovers, {} mutations, {} duplications, {} losses; seasonal rhythm {:+.2f} from {:+.2f} and {:+.2f}; temperament {})\n",
