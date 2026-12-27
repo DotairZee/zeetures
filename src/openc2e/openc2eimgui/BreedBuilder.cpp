@@ -402,6 +402,7 @@ fs::path s_dir;
 std::vector<std::string> s_undo, s_redo;
 int s_gen = 1; // raised on every change to the pictures: made pictures are remade
 int s_textGen = 1; // raised on every change
+int s_opened = 0; // raised with each project opened or begun
 double s_savedAt = -1;
 std::string s_message;
 
@@ -754,7 +755,7 @@ bool OpenProject(const fs::path& dir) {
 		} else
 			cur += line + "\n";
 	}
-	s_gen++, s_textGen++;
+	s_gen++, s_textGen++, s_opened++;
 	std::ofstream(ProjectsRoot() / "last.txt") << dir.filename().string();
 	return true;
 }
@@ -859,7 +860,7 @@ bool NewProject(const std::string& name, int species) {
 	s_redo.clear();
 	SaveProject();
 	std::ofstream(ProjectsRoot() / "last.txt") << clean;
-	s_gen++, s_textGen++;
+	s_gen++, s_textGen++, s_opened++;
 	return true;
 }
 
@@ -1170,7 +1171,10 @@ bool Direction(int pi, const std::vector<Pt>& j, float& angle, float& length) {
 
 const Pic& ViewPic(const View& v) {
 	static std::map<std::string, Pic> cache;
+	static int opened = 0;
 	static Pic none;
+	if (opened != s_opened) // (read again: one deleted may have had this name, or its files been changed)
+		opened = s_opened, cache.clear();
 	if (v.file.empty())
 		return none;
 	std::string key = (s_dir / v.file).string() + (v.cut ? "#cut" : "");
@@ -2697,6 +2701,12 @@ void ReferenceBox(ImVec2 size, int slot) {
 	dl->AddText(ImVec2(a.x + 4, b.y - 16), IM_COL32(220, 220, 220, 200), fmt::format("{}, shown {:.0f}x", ref.stem, z).c_str());
 }
 
+// (with its project's folder: breeds name their pictures alike, and the one
+// opened before showed here in the next; owner, 2026-12-26)
+std::string ViewKey(const View& v) {
+	return "view/" + (s_dir / v.file).string() + (v.cut ? "#cut" : "");
+}
+
 // "Your drawing": the picture being worked on, with its joints; click to
 // place the chosen joint, drag a joint to move it
 void DrawingBox(ImVec2 size) {
@@ -2715,7 +2725,7 @@ void DrawingBox(ImVec2 size) {
 		FaceSrc fs = ResolveFace(1, pt, s_age, FaceBase(s_face, s_shut), s_key);
 		if (fs.v) {
 			ImVec2 corner;
-			FitPic(dl, TexOf(fmt::format("view/{}", fs.v->file + (fs.v->cut ? "#cut" : "")), ViewPic(*fs.v), 0), a, b, 8, corner);
+			FitPic(dl, TexOf(ViewKey(*fs.v), ViewPic(*fs.v), s_opened), a, b, 8, corner);
 			dl->AddRectFilled(a, b, IM_COL32(30, 32, 39, 150));
 			std::string t = "Not drawn: shows " + std::string(EXPRESSIONS[fs.from / 20]) + ((fs.from / 10) % 2 ? ", eyes shut" : ", eyes open");
 			t += "\nChoose PNG... to draw this face.";
@@ -2730,7 +2740,7 @@ void DrawingBox(ImVec2 size) {
 		return;
 	}
 	const Pic& p = ViewPic(*v);
-	const Tex& t = TexOf(fmt::format("view/{}", v->file + (v->cut ? "#cut" : "")), p, 0);
+	const Tex& t = TexOf(ViewKey(*v), p, s_opened);
 	ImVec2 corner;
 	const float room = InFlight() ? 20.f : 0.f; // (round it, for a joint off the picture)
 	float z = FitPic(dl, t, a + ImVec2(room, room), b - ImVec2(room, room), 8, corner);
