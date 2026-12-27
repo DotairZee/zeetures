@@ -977,6 +977,11 @@ VERSIONS = [
      "Five, In at the Deep End, and Making Waves."),
     ("0.101.1", "3b48715a",
      "Creatures no longer freeze at the very end of a floor over a drop."),
+    ("0.102.0", "192d7be7",
+     "The Breed Builder has a Main Screen button on every step and tab, and "
+     "the breeds on its main screen scroll, sort, and show as large, medium, "
+     "or small pictures, or as a list. A new achievement, Quite the "
+     "Menagerie."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

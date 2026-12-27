@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1523 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1525 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.102.0](#version-01020): 2 commits, 26 December 2026
 - [0.101.1](#version-01011): 2 commits, 26 December 2026
 - [0.101.0](#version-01010): 9 commits, 26 December 2026
 - [0.100.0](#version-01000): 7 commits, 25 December 2026 to 26 December 2026
@@ -227,6 +228,42 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.102.0
+
+The Breed Builder has a Main Screen button on every step and tab, and the breeds on its main screen scroll, sort, and show as large, medium, or small pictures, or as a list. A new achievement, Quite the Menagerie.
+
+### 26 December 2026
+
+#### Version 0.102.0
+
+[`192d7be7`](https://github.com/DotairZee/zeetures/commit/192d7be7a82be37332ffa3fffc634d49b5f8af36)
+
+The Breed Builder has a Main Screen button on every step and tab, and the
+breeds on its main screen scroll, sort, and show as pictures of three sizes
+or a list.
+
+#### Breed Builder: a Main Screen button everywhere, and a shelf for your breeds
+
+[`d88e8706`](https://github.com/DotairZee/zeetures/commit/d88e8706c7f4bd0f5c523a23bd36d2464918452e)
+
+A Main Screen button, with a little house on it, is now at the top left of
+every step and every Advanced tab. It saves the breed and goes back to the
+opening screen. Done, on the last step, is now "Done: Main Screen", and "All
+Breeds", which only the first step and the Project menu had, is gone.
+
+The breeds at the bottom of the opening screen now scroll in a panel of
+their own, with the two cards above them always in view. They can be shown
+as Large (as before), Medium, or Small pictures, or as a List with their
+kind, progress, whether they are in the game, and when they were last
+changed. They sort by any of those or by name, either way round; in the
+list, a click on a column's name does it too. In the smaller views a click
+opens a breed where it was left off, and its "..." button or a right click
+has Step by Step, Advanced, Duplicate, and Delete. A copy is scrolled to when
+it is made. The view and the order are kept for every world
+("breed-builder-list" in settings.txt).
+
+A new achievement, Quite the Menagerie: have ten breeds of your own there.
 
 ## Version 0.101.1
 
