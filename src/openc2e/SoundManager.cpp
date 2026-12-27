@@ -79,10 +79,11 @@ SoundManager::SoundData* SoundManager::getSoundData(Sound& sound) {
 	return data;
 }
 
-Sound SoundManager::getNewSound(AudioChannel handle, bool is_creature_voice) {
+Sound SoundManager::getNewSound(AudioChannel handle, bool is_creature_voice, bool asked) {
 	SoundData data;
 	data.handle = handle;
 	data.is_creature_voice = is_creature_voice;
+	data.asked = asked;
 	updateVolume(data);
 
 	SoundId id = sources.insert(std::move(data));
@@ -120,6 +121,9 @@ void SoundManager::updateVolume(SoundData& s) {
 	if (s.is_creature_voice && areCreatureVoicesMuted()) {
 		volume = 0;
 	}
+
+	if (s.asked) // (whatever is off: SoundManager.h)
+		volume = player_voice_volume > 0 ? player_voice_volume : 1;
 
 	if (s.positioned) {
 		MetaRoom* room = world.map->metaRoomAt(s.x, s.y);
@@ -319,6 +323,14 @@ static std::filesystem::path pitchedClip(const std::filesystem::path& clip, cons
 }
 
 Sound SoundManager::playVoice(std::string name, float pitch) {
+	return startVoice(name, pitch, false);
+}
+
+Sound SoundManager::playVoiceAsked(std::string name, float pitch) {
+	return startVoice(name, pitch, true);
+}
+
+Sound SoundManager::startVoice(const std::string& name, float pitch, bool asked) {
 	if (name.size() == 0)
 		return {};
 
@@ -336,7 +348,7 @@ Sound SoundManager::playVoice(std::string name, float pitch) {
 		throw_exception("failed to load audio clip {:?}", filename.string());
 	}
 
-	return getNewSound(handle, true);
+	return getNewSound(handle, true, asked);
 }
 
 

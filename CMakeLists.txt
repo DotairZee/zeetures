@@ -570,6 +570,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/InterbreedingTest.cpp
 	src/openc2e/tests/NursingTest.cpp
 	src/openc2e/tests/KindSoundsTest.cpp
+	src/openc2e/tests/SoundManagerTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp

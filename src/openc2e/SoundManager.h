@@ -23,6 +23,10 @@ class SoundManager {
 	// pitch: playback rate (1 as recorded); other rates play a resampled copy
 	// made once in the user data folder's "Voice cache"
 	Sound playVoice(std::string filename, float pitch = 1.0f);
+	// one the player asked to hear, by a button (the Breed Builder's): heard
+	// though the game's sounds or creature speech are off (owner, 2026-12-26).
+	// At the player's own level for speech; if that is nothing, in full
+	Sound playVoiceAsked(std::string filename, float pitch = 1.0f);
 
 	float getVolume();
 	void setVolume(float);
@@ -55,6 +59,7 @@ class SoundManager {
 		AudioChannel handle{};
 
 		bool is_creature_voice = false;
+		bool asked = false; // (playVoiceAsked)
 		bool positioned = false;
 		float x = 0;
 		float y = 0;
@@ -72,7 +77,8 @@ class SoundManager {
 	void updateVolume(SoundData& source);
 	void updateVolumes();
 	SoundData* getSoundData(Sound& source);
-	Sound getNewSound(AudioChannel handle, bool is_creature_voice = false);
+	Sound startVoice(const std::string& name, float pitch, bool asked);
+	Sound getNewSound(AudioChannel handle, bool is_creature_voice = false, bool asked = false);
 
 	bool sound_effects_muted = false;
 	bool voices_muted = false;

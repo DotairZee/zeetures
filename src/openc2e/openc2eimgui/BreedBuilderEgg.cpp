@@ -450,7 +450,7 @@ void TickVoice() {
 		const Heard h = s_say.front();
 		s_say.pop_front();
 		try {
-			soundmanager.playVoice(h.name, h.pitch);
+			soundmanager.playVoiceAsked(h.name, h.pitch);
 		} catch (std::exception&) { // (a syllable missing from this copy)
 		}
 		s_sayAt = std::max(s_sayAt, ImGui::GetTime() - 0.2) + h.wait;
@@ -694,7 +694,7 @@ void TonguePanel() {
 							s = c;
 							ChangedText();
 							try {
-								soundmanager.playVoice(c, v.pitch[4]);
+								soundmanager.playVoiceAsked(c, v.pitch[4]);
 							} catch (std::exception&) {
 							}
 						}
