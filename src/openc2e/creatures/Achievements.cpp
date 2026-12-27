@@ -243,6 +243,7 @@ const std::vector<Def>& table() {
 		{"a_good_egg", KITS, "A Good Egg", "Install a breed whose egg you designed.", "", false, NO, 1, 2},
 		{"step_by_step", KITS, "Step by Step", "Finish a breed in the Breed Builder's seven steps.", "", false, NO, 1, 1},
 		{"two_peas", KITS, "Two Peas in a Pod", "Duplicate one of your breeds in the Breed Builder.", "", false, NO, 1, 1},
+		{"quite_the_menagerie", KITS, "Quite the Menagerie", "Have ten breeds of your own in the Breed Builder.", "", false, NO, 1, 2},
 		{"mix_and_match", KITS, "Mix and Match", "Install a breed mixed from three or more of the game's own.", "", false, NO, 1, 2},
 		{"made_to_bounce", KITS, "Made to Bounce", "Install a breed of your own that hops.", "", false, NO, 1, 2},
 		{"own_hand", KITS, "By Your Own Hand", "Install a breed you drew yourself.", "", false, NO, 1, 3},

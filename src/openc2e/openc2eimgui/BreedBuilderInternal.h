@@ -512,6 +512,7 @@ void CloseWindow(); // (the Builder's)
 void OpenWizard(int page, bool fresh = false); // 0 the opening screen, 1-7 a step (fresh: of a new breed)
 void OpenAdvanced(const std::string& tab = ""); // (no project: its menu opens, to make one)
 extern bool s_projectMenu;
+bool MainScreenButton(float width = 0, float height = 0); // at the top left of every step and tab: back to the opening screen (true: gone there)
 inline const int CELLS[14] = {1, 0, 6, 13, 5, 10, 4, 9, 3, 8, 12, 2, 7, 11}; // the sheet's parts, in rows of five
 struct SheetShape { // a part's shape on it, or its drawing (empty: none)
 	Pic pic;

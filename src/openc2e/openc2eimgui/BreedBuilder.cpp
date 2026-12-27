@@ -2401,14 +2401,14 @@ void TestPopup() {
 
 bool s_projectMenu = false; // open it (OpenAdvanced, for a new breed)
 void ProjectBar() {
+	if (MainScreenButton())
+		return;
+	ImGui::SameLine();
 	if (ImGui::Button("Project v") || s_projectMenu)
 		s_projectMenu = false, ImGui::OpenPopup("project");
 	static char newName[64] = "";
 	static int newSpecies = 0;
 	if (ImGui::BeginPopup("project")) {
-		if (ImGui::Selectable("All Breeds..."))
-			OpenWizard(0);
-		ImGui::Separator();
 		ImGui::TextUnformatted("New breed");
 		ImGui::SetNextItemWidth(220);
 		bool enter = ImGui::InputTextWithHint("##newname", "their name (Sapphire Norns)", newName, sizeof(newName), ImGuiInputTextFlags_EnterReturnsTrue);
@@ -3636,6 +3636,10 @@ void DrawBreedBuilder() {
 		return;
 	}
 	ProjectBar();
+	if (WizardShown()) { // (just gone to the main screen, or to the steps: shown from the next frame on)
+		ImGuiUtils::EndWindow();
+		return;
+	}
 	if (!s_message.empty()) {
 		ImGui::PushTextWrapPos(0);
 		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());

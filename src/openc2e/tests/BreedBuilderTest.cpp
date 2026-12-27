@@ -3,6 +3,7 @@
 
 #include "openc2e/creatures/Flight.h"
 #include "openc2e/openc2eimgui/BreedBuilderInternal.h"
+#include "openc2e/openc2eimgui/BreedShelf.h"
 
 #include <gtest/gtest.h>
 #include <optional>
@@ -351,4 +352,40 @@ TEST(BreedBuilder, PositionsOfTheWingsAreKeptWithTheProject) {
 	// (no such position)
 	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Hand\nflightview b 4 0 wings=5 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=0 cut=0 joints=1,2 file=x.png\nflightview b 4 0 wings=x cut=0 joints=1,2 file=x.png\n", back));
 	EXPECT_TRUE(back.parts[0].flight.empty());
+}
+
+TEST(BreedShelf, SortsEachWay) {
+	using namespace Openc2eImgui::BreedShelf;
+	const std::vector<Entry> all = {{"Evo 10", 0, 7, true, 50}, {"evo 2", 2, 0, false, 10}, {"Moss Ettins", 2, 7, false, 30}, {"Snappers", 1, 3, true, 20}};
+	auto order = [&](By by, bool backwards) {
+		auto v = all;
+		std::stable_sort(v.begin(), v.end(), [&](auto& a, auto& b) { return Before(a, b, by, backwards); });
+		std::string s;
+		for (auto& e : v)
+			s += e.name.substr(0, 1) + (e.name.back() == '0' ? "10 " : " ");
+		return s;
+	};
+	EXPECT_EQ(order(CHANGED, false), "e S M E10 ");
+	EXPECT_EQ(order(CHANGED, true), "E10 M S e ");
+	EXPECT_EQ(order(NAME, false), "e E10 M S ");
+	EXPECT_EQ(order(NAME, true), "S M E10 e ");
+	EXPECT_EQ(order(KIND, false), "E10 S e M "); // (alike: the newest first)
+	EXPECT_EQ(order(KIND, true), "e M S E10 "); // (... either way)
+	EXPECT_EQ(order(PROGRESS, false), "M E10 S e ");
+	EXPECT_EQ(order(IN_GAME, false), "S E10 e M ");
+	EXPECT_TRUE(ArrowUp(NAME, false) && !ArrowUp(NAME, true));
+	EXPECT_TRUE(!ArrowUp(CHANGED, false) && ArrowUp(CHANGED, true));
+}
+
+TEST(BreedShelf, KeepsThePlayersChoice) {
+	using namespace Openc2eImgui::BreedShelf;
+	using Kept = Openc2eImgui::BreedShelf::Choice;
+	for (int v = 0; v < VIEWS; v++)
+		for (int b = 0; b < WAYS; b++)
+			for (bool back : {false, true}) {
+				const Kept c{(Openc2eImgui::BreedShelf::View)v, (By)b, back};
+				EXPECT_TRUE(Read(Write(c)) == c);
+			}
+	EXPECT_TRUE(Read("") == Kept{});
+	EXPECT_TRUE(Read("enormous sideways") == Kept{});
 }

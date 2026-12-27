@@ -5,19 +5,24 @@
 
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
+#include "BreedShelf.h"
 #include "Breeds.h"
 #include "ImGuiUtils.h"
 #include "creatures/Achievements.h"
 #include "creatures/BreedSlots.h"
+#include "creatures/CreatureSpeech.h"
 #include "creatures/Flight.h"
 #include "creatures/Hopping.h"
 #include "creatures/Recipes.h"
 
 #include <SDL3/SDL_filesystem.h>
 #include <cctype>
+#include <chrono>
 #include <cmath>
+#include <ctime>
 #include <fmt/format.h>
 #include <fstream>
+#include <imgui_internal.h>
 #include <random>
 #include <sstream>
 #include <tuple>
@@ -562,18 +567,60 @@ bool AdvancedBits(const Project& p) {
 
 // ---- the breeds there are, for the opening screen ----
 
-struct Yours {
-	std::string folder, name, state, stamp;
-	int step = 0;
-	bool inGame = false; // (installed)
+struct Yours : BreedShelf::Entry { // (inGame: installed)
+	std::string folder, state, stamp;
+	std::string progress, changed; // the state in two or three words; and when
 };
 std::vector<Yours> s_yours;
 double s_looked = -10;
+std::string s_lookFor; // (the name of the one to scroll to, once it is there)
+bool s_listTop = false; // (to the first of them)
+
+// how they are shown, the player's choice for every world
+const char* const SHELF = "breed-builder-list";
+BreedShelf::Choice ShelfNow() {
+	return BreedShelf::Read(readPlayerSetting(SHELF));
+}
+void SortYours() {
+	const auto now = ShelfNow();
+	std::stable_sort(s_yours.begin(), s_yours.end(), [&](auto& a, auto& b) { return BreedShelf::Before(a, b, now.by, now.backwards); });
+}
+void SetShelf(const BreedShelf::Choice& to) {
+	const auto was = ShelfNow();
+	if (to == was)
+		return;
+	writePlayerSetting(SHELF, BreedShelf::Write(to));
+	if (to.by != was.by || to.backwards != was.backwards)
+		SortYours();
+	s_listTop = true;
+}
+
+// (the breed the Builder comes with is dated twenty years back: BreedBuilder.cpp, PutExample)
+const double DAY = 24 * 3600, CAME_WITH = 15 * 365 * DAY;
+std::string WhenWords(double age) {
+	if (age >= CAME_WITH)
+		return "Came with the Builder";
+	const std::time_t now = std::time(nullptr), then = now - (std::time_t)age;
+	std::tm a{}, b{};
+	if (const std::tm* t = std::localtime(&now))
+		a = *t;
+	if (const std::tm* t = std::localtime(&then))
+		b = *t;
+	if (a.tm_year == b.tm_year && a.tm_yday == b.tm_yday)
+		return "Today";
+	a.tm_hour = 12, a.tm_min = a.tm_sec = 0, a.tm_isdst = -1; // (noon yesterday)
+	a.tm_mday--;
+	std::mktime(&a);
+	if (a.tm_year == b.tm_year && a.tm_yday == b.tm_yday)
+		return "Yesterday";
+	static const char* const months[12] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+	return fmt::format("{} {} {}", b.tm_mday, months[std::clamp(b.tm_mon, 0, 11)], b.tm_year + 1900);
+}
 void FindYours() {
 	if (ImGui::GetTime() - s_looked < 2)
 		return;
 	s_looked = ImGui::GetTime();
-	std::vector<std::pair<fs::file_time_type, Yours>> all;
+	std::vector<Yours> all;
 	for (auto& folder : ProjectNames()) {
 		std::error_code ec;
 		const auto when = fs::last_write_time(ProjectsRoot() / folder / "project.txt", ec);
@@ -586,17 +633,20 @@ void FindYours() {
 			Project p;
 			if (!PeekProject(ProjectsRoot() / folder, p))
 				continue;
-			y.name = p.traits.name.empty() ? folder : p.traits.name, y.step = p.step;
+			y.name = p.traits.name.empty() ? folder : p.traits.name, y.step = p.step, y.species = p.species;
+			y.progress = !p.step ? "Made in Advanced" : p.step < 7 ? fmt::format("Step {} of 7", p.step) : "Finished";
 			y.state = !p.step ? "Made in Advanced." : p.step < 7 ? fmt::format("Step {} of 7: {}{}", p.step, STEPS[p.step - 1], AdvancedBits(p) ? ", and partly set in Advanced" : "") : AdvancedBits(p) ? "Finished, and partly set in Advanced." : "Finished.";
 			if ((y.inGame = p.slot >= 0 && !p.installed.empty()))
 				y.state += p.step && p.step < 7 ? ". In your game." : " In your game.";
 		}
-		all.push_back({when, y});
+		y.age = std::max(0.0, std::chrono::duration<double>(fs::file_time_type::clock::now() - when).count());
+		y.changed = WhenWords(y.age);
+		all.push_back(std::move(y));
 	}
-	std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
-	s_yours.clear();
-	for (auto& [when, y] : all)
-		s_yours.push_back(std::move(y));
+	s_yours = std::move(all);
+	SortYours();
+	if (std::count_if(s_yours.begin(), s_yours.end(), [](auto& o) { return o.age < CAME_WITH; }) >= 10)
+		Achievements::note("quite_the_menagerie");
 }
 
 // ---- duplicating and deleting one (owner, 2026-12-25) ----
@@ -613,6 +663,7 @@ void Duplicate(const Yours& y) {
 	const std::string name = NextName(y.name);
 	if (DuplicateProject(y.folder, name)) {
 		s_message = fmt::format("{} is a copy of {}. Changing one leaves the other as it is.", name, y.name);
+		s_lookFor = name;
 		Achievements::note("two_peas");
 	} else
 		s_message = fmt::format("Couldn't copy {}. Is there room on the disk?", y.name);
@@ -712,6 +763,312 @@ void Begin() {
 	Go(1);
 }
 
+// ---- your own breeds, on the opening screen ----
+
+struct Wanted { // what was clicked
+	std::string open;
+	int to = 0; // the step, or -1 Advanced
+	const Yours* copy = nullptr;
+};
+void CarryOn(const Yours& y, Wanted& want) { // (where it was left off)
+	want.open = y.folder, want.to = y.step ? std::clamp(y.step, 1, 7) : -1;
+}
+
+void PaintYours(ImDrawList* dl, ImVec2 a, ImVec2 b, const Yours& y, float most) {
+	const std::string key = "yours/" + y.folder;
+	PaintThumb(dl, a, b, key, ThumbOf(key, y.stamp + "/" + FilesNow(), [&] {
+		const fs::path dir = ProjectsRoot() / y.folder;
+		Project project;
+		if (!PeekProject(dir, project))
+			return Pic();
+		const bool nothing = NothingThere(project);
+		Aside other(std::move(project), dir);
+		Pic pic = Compose(4, true, STANDING);
+		return nothing ? Shade(std::move(pic)) : pic;
+	}),
+		most);
+}
+
+// what can be done with one, from its "..." button or a right click on it
+void MoreMenu(const Yours& y, bool open, Wanted& want) {
+	if (open)
+		ImGui::OpenPopup("more");
+	if (!ImGui::BeginPopup("more"))
+		return;
+	ImGui::TextColored(ImColor(GOLD), "%s", y.name.c_str());
+	ImGui::Separator();
+	if (ImGui::Selectable("Step by Step"))
+		want.open = y.folder, want.to = std::clamp(y.step, 1, 7);
+	if (ImGui::Selectable("Advanced"))
+		want.open = y.folder, want.to = -1;
+	ImGui::Separator();
+	if (ImGui::Selectable("Duplicate"))
+		want.copy = &y;
+	if (ImGui::Selectable("Delete..."))
+		s_deleting = y.folder;
+	ImGui::EndPopup();
+}
+void AboutYours(const Yours& y) {
+	ImGuiUtils::SetTooltip("%s\n%s\nLast changed: %s\nClick to carry on where you left off; right-click for more.", y.name.c_str(), y.state.c_str(), y.changed.c_str());
+}
+void LookForIt(const Yours& y) { // (after its place is drawn)
+	if (s_lookFor != y.name)
+		return;
+	ImGui::SetScrollHereY(0.5f);
+	s_lookFor.clear();
+}
+
+// the heading, and at its right how they are sorted and shown
+void ShelfHead() {
+	using namespace BreedShelf;
+	BreedShelf::Choice c = ShelfNow();
+	ImGui::Dummy(ImVec2(0, 6));
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float combo = 130, gap = 14;
+	float need = TextWidth("Sort by") + TextWidth("View") + combo + ImGui::GetFrameHeight() + style.ItemSpacing.x * 3 + gap + 2 * (VIEWS - 1);
+	for (auto* n : VIEW_NAMES)
+		need += ButtonWidth(n);
+	const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
+	ImGui::AlignTextToFramePadding();
+	Heading("Carry on with one of yours");
+	if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + gap + need <= right) {
+		ImGui::SameLine();
+		ImGui::SetCursorPosX(right - need);
+	}
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextDisabled("Sort by");
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(combo);
+	if (ImGui::BeginCombo("##by", BY_NAMES[c.by])) {
+		for (int i = 0; i < WAYS; i++)
+			if (ImGui::Selectable(BY_NAMES[i], c.by == i) && c.by != i)
+				c.by = (By)i, c.backwards = false;
+		ImGui::EndCombo();
+	}
+	ImGui::SameLine();
+	if (ImGui::ArrowButton("##way", ArrowUp(c.by, c.backwards) ? ImGuiDir_Up : ImGuiDir_Down))
+		c.backwards = !c.backwards;
+	if (ImGui::IsItemHovered()) {
+		static const char* const ways[WAYS][2] = {{"The newest first.", "The oldest first."}, {"A to Z.", "Z to A."}, {"Norns, grendels, then ettins.", "Ettins, grendels, then norns."}, {"The furthest along first.", "The least far along first."}, {"Those in your game first.", "Those not in your game first."}};
+		ImGuiUtils::SetTooltip("%s Click to turn it round.", ways[c.by][c.backwards]);
+	}
+	Along(TextWidth("View") + ButtonWidth(VIEW_NAMES[0]) + style.ItemSpacing.x, gap);
+	ImGui::AlignTextToFramePadding();
+	ImGui::TextDisabled("View");
+	ImGui::SameLine();
+	for (int i = 0; i < VIEWS; i++) {
+		if (i)
+			Along(ButtonWidth(VIEW_NAMES[i]), 2);
+		if (Builder::Choice(VIEW_NAMES[i], c.view == i))
+			c.view = (BreedShelf::View)i;
+	}
+	SetShelf(c);
+}
+
+void BeginShelf(float room) {
+	if (s_listTop)
+		ImGui::SetNextWindowScroll(ImVec2(0, 0)), s_listTop = false;
+	BeginPanel("shelf", ImVec2(0, room));
+}
+
+void LargeOnes(float room, Wanted& want) {
+	BeginShelf(room);
+	const float all = ImGui::GetContentRegionAvail().x;
+	if (s_yours.size() > 1 ? BeginBoxes("yours", 2, 340) : BeginBoxes("one", 1, 0, all > 700 ? std::floor(all / 2) : 0)) {
+		for (auto& y : s_yours) {
+			Box();
+			ImGui::PushID(y.folder.c_str());
+			const ImVec2 p = ImGui::GetCursorScreenPos(), size(100, 104);
+			ImGui::Dummy(size);
+			LookForIt(y);
+			if (ImGui::IsItemVisible())
+				PaintYours(ImGui::GetWindowDrawList(), p, p + size, y, 1.25f);
+			ImGui::SameLine(0, 12);
+			ImGui::BeginGroup();
+			ImGui::Dummy(ImVec2(0, 10));
+			ImGui::TextUnformatted(y.name.c_str());
+			Hint(y.state.c_str());
+			if (Choice("Step by Step", true))
+				want.open = y.folder, want.to = std::clamp(y.step, 1, 7);
+			Along(ButtonWidth("Advanced"));
+			if (Choice("Advanced", false))
+				want.open = y.folder, want.to = -1;
+			const float under[2] = {ButtonWidth("Step by Step"), ButtonWidth("Advanced")}; // (as wide as those above them)
+			if (ImGui::Button("Duplicate", ImVec2(under[0], 0)))
+				want.copy = &y;
+			Along(under[1]);
+			if (ImGui::Button("Delete", ImVec2(under[1], 0)))
+				s_deleting = y.folder;
+			ImGui::EndGroup();
+			ImGui::PopID();
+			EndBox();
+		}
+		while (ImGui::TableGetColumnIndex() + 1 < ImGui::TableGetColumnCount() && s_yours.size() % 2) { // (an odd one out: nothing beside it)
+			ImGui::TableNextColumn();
+			ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, IM_COL32(12, 13, 16, 255));
+		}
+		EndBoxes();
+	}
+	ImGui::EndChild();
+}
+
+// pictures with their names below them, as many to a row as fit
+void Tiles(float room, Wanted& want) {
+	BeginShelf(room);
+	const bool small = ShelfNow().view == BreedShelf::SMALL;
+	const float picture = small ? 52 : 80, least = small ? 104 : 140, gap = 6, pad = 6, most = small ? 0.75f : 1;
+	const float all = ImGui::GetContentRegionAvail().x;
+	const int across = std::max(1, (int)((all + gap) / (least + gap))), n = (int)s_yours.size();
+	const float w = std::floor((all - gap * (across - 1)) / across), in = w - pad * 2;
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(gap, gap));
+	for (int row = 0; row < n; row += across) {
+		const int end = std::min(n, row + across);
+		float h = 0; // (the highest one's words)
+		for (int i = row; i < end; i++)
+			h = std::max(h, TextHeight(s_yours[i].name, in) + (small ? 0 : 2 + ImGui::GetTextLineHeight() * (s_yours[i].inGame ? 2 : 1)));
+		const ImVec2 first = ImGui::GetCursorPos();
+		h = std::ceil(h) + pad * 2 + picture + 4;
+		for (int i = row; i < end; i++) {
+			const Yours& y = s_yours[i];
+			ImGui::PushID(y.folder.c_str());
+			const ImVec2 at = first + ImVec2((w + gap) * (i - row), 0);
+			ImGui::SetCursorPos(at);
+			ImGui::SetNextItemAllowOverlap();
+			if (ImGui::InvisibleButton("one", ImVec2(w, h)))
+				CarryOn(y, want);
+			LookForIt(y);
+			const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+			const bool over = ImGui::IsItemHovered(), focused = ImGui::IsItemFocused() && ImGui::GetIO().NavVisible;
+			const bool right = over && ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+			if (over)
+				AboutYours(y);
+			if (ImGui::IsItemVisible()) {
+				dl->AddRectFilled(a, b, over ? OVER : PANEL);
+				dl->AddRect(a, b, focused ? WHITE : over ? IM_COL32(74, 110, 166, 255) : PANEL_EDGE);
+				PaintYours(dl, a + ImVec2(pad, pad), ImVec2(b.x - pad, a.y + pad + picture), y, most);
+				float down = a.y + pad + picture + 4;
+				auto write = [&](const std::string& s, ImU32 colour) { // (each line in the middle)
+					const char *from = s.c_str(), *const end = from + s.size();
+					while (from < end) {
+						const char* to = std::max(ImGui::GetFont()->CalcWordWrapPositionA(ImGui::GetFontSize() / ImGui::GetFont()->FontSize, from, end, in), from + 1);
+						dl->AddText(ImVec2(std::floor(a.x + (w - ImGui::CalcTextSize(from, to).x) / 2), down), colour, from, to);
+						down += ImGui::GetTextLineHeight();
+						for (from = to; from < end && *from == ' ';)
+							from++;
+					}
+				};
+				write(y.name, WHITE);
+				if (!small) {
+					down += 2;
+					write(y.progress, DIM);
+					if (y.inGame)
+						write("In your game", GREEN);
+				}
+			}
+			const ImVec2 dots(small ? 18.f : 24.f, small ? 16.f : 20.f);
+			ImGui::SetCursorPos(at + ImVec2(w - dots.x - 3, 3));
+			const bool more = ImGui::InvisibleButton("dots", dots);
+			const bool on = ImGui::IsItemHovered();
+			const ImVec2 c = (ImGui::GetItemRectMin() + ImGui::GetItemRectMax()) / 2;
+			if (on)
+				dl->AddRectFilled(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), IM_COL32(58, 104, 168, 255), 3);
+			for (int k = -1; k <= 1; k++)
+				dl->AddCircleFilled(c + ImVec2(k * 5.f, 0), 1.6f, on || over ? WHITE : DIM);
+			if (on)
+				ImGuiUtils::SetTooltip("Step by Step, Advanced, Duplicate, or Delete");
+			MoreMenu(y, more || right, want);
+			ImGui::PopID();
+		}
+		ImGui::SetCursorPos(first + ImVec2(0, h));
+		ImGui::Dummy(ImVec2(w, 0)); // (and the gap below it)
+	}
+	ImGui::PopStyleVar();
+	ImGui::EndChild();
+}
+
+// a line for each; a click on a column's name sorts by it, another turns it round
+void ListOfThem(float room, Wanted& want) {
+	using namespace BreedShelf;
+	if (s_listTop)
+		ImGui::SetNextWindowScroll(ImVec2(0, 0)), s_listTop = false;
+	ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(8, 3));
+	ImGui::PushStyleColor(ImGuiCol_TableRowBg, PANEL);
+	ImGui::PushStyleColor(ImGuiCol_TableRowBgAlt, IM_COL32(28, 32, 40, 255));
+	if (ImGui::BeginTable("list", 7, ImGuiTableFlags_ScrollY | ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersOuter | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingStretchProp, ImVec2(0, room))) {
+		struct Column {
+			const char* name;
+			int by;
+			float wide;
+		};
+		static const Column columns[7] = {{"##picture", -1, 0}, {"Name", NAME, 3}, {"Kind", KIND, 1}, {"Progress", PROGRESS, 1.7f}, {"In your game", IN_GAME, 1.4f}, {"Last changed", CHANGED, 2}, {"##more", -1, 0}};
+		const float picture = 46;
+		for (auto& c : columns)
+			ImGui::TableSetupColumn(c.name, c.by < 0 ? ImGuiTableColumnFlags_WidthFixed : ImGuiTableColumnFlags_WidthStretch, c.by >= 0 ? c.wide : c.name[2] == 'p' ? picture : 26);
+		ImGui::TableSetupScrollFreeze(0, 1);
+		BreedShelf::Choice now = ShelfNow();
+		ImGui::TableNextRow(ImGuiTableRowFlags_Headers);
+		for (int i = 0; i < 7; i++) {
+			ImGui::TableSetColumnIndex(i);
+			if (columns[i].by < 0)
+				continue;
+			const bool on = now.by == columns[i].by;
+			ImGui::PushID(i);
+			const ImVec2 at = ImGui::GetCursorScreenPos(), size(ImGui::GetContentRegionAvail().x, ImGui::GetTextLineHeight() + 4);
+			if (ImGui::InvisibleButton("sort", size)) {
+				if (on)
+					now.backwards = !now.backwards;
+				else
+					now.by = (By)columns[i].by, now.backwards = false;
+			}
+			const bool over = ImGui::IsItemHovered();
+			if (over)
+				ImGuiUtils::SetTooltip(on ? "Click to turn the order round." : "Click to sort by this.");
+			ImDrawList* dl = ImGui::GetWindowDrawList();
+			dl->AddText(at + ImVec2(0, 2), on ? GOLD : over ? WHITE : IM_COL32(200, 204, 212, 255), columns[i].name);
+			if (on)
+				ImGui::RenderArrow(dl, at + ImVec2(ImGui::CalcTextSize(columns[i].name).x + 4, 3), GOLD, ArrowUp(now.by, now.backwards) ? ImGuiDir_Up : ImGuiDir_Down, 0.75f);
+			ImGui::PopID();
+		}
+		const ImGuiTable* table = ImGui::GetCurrentTable();
+		auto wide = [&](int column) { return std::max(20.f, table->Columns[column].WorkMaxX - table->Columns[column].WorkMinX); };
+		for (auto& y : s_yours) {
+			ImGui::PushID(y.folder.c_str());
+			const std::string cells[7] = {"", y.name, SpeciesWord(y.species), y.progress, y.inGame ? "Yes" : "No", y.changed, ""};
+			float h = 44;
+			for (int i = 1; i < 6; i++)
+				h = std::max(h, TextHeight(cells[i], wide(i)));
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			const ImVec2 at = ImGui::GetCursorScreenPos();
+			if (ImGui::Selectable("##row", false, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap, ImVec2(0, h)))
+				CarryOn(y, want);
+			LookForIt(y);
+			const bool over = ImGui::IsItemHovered(), right = over && ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+			if (over)
+				AboutYours(y);
+			if (ImGui::IsRectVisible(at, at + ImVec2(picture, h))) {
+				PaintYours(ImGui::GetWindowDrawList(), at, at + ImVec2(picture, h), y, 0.75f);
+				for (int i = 1; i < 6; i++) {
+					ImGui::TableSetColumnIndex(i);
+					PaintText(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos() + ImVec2(0, std::floor((h - TextHeight(cells[i], wide(i))) / 2)), i == 1 ? WHITE : i == 4 && y.inGame ? GREEN : DIM, cells[i].c_str(), wide(i));
+				}
+			}
+			ImGui::TableSetColumnIndex(6);
+			ImGui::SetCursorPosY(ImGui::GetCursorPosY() + std::floor((h - ImGui::GetFrameHeight()) / 2));
+			const bool more = ImGui::Button("...", ImVec2(26, 0));
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("Step by Step, Advanced, Duplicate, or Delete");
+			MoreMenu(y, more || right, want);
+			ImGui::PopID();
+		}
+		ImGui::EndTable();
+		SetShelf(now);
+	}
+	ImGui::PopStyleColor(2);
+	ImGui::PopStyleVar();
+}
+
 void Opening() {
 	FindYours();
 	Intro("Breed Builder", "Make a breed of your own: how they look, what they are like, and what they can do.", false);
@@ -770,57 +1127,15 @@ void Opening() {
 		return OpenAdvanced();
 	if (s_yours.empty())
 		return;
-	Section("Carry on with one of yours");
-	const float all = ImGui::GetContentRegionAvail().x;
-	if (!(s_yours.size() > 1 ? BeginBoxes("yours", 2, 340) : BeginBoxes("one", 1, 0, all > 700 ? std::floor(all / 2) : 0)))
-		return;
-	std::string open;
-	const Yours* copy = nullptr;
-	int to = 0;
-	for (auto& y : s_yours) {
-		Box();
-		ImGui::PushID(y.folder.c_str());
-		const ImVec2 p = ImGui::GetCursorScreenPos(), size(100, 104);
-		ImGui::Dummy(size);
-		if (ImGui::IsItemVisible()) {
-			const std::string key = "yours/" + y.folder;
-			PaintThumb(ImGui::GetWindowDrawList(), p, p + size, key, ThumbOf(key, y.stamp + "/" + FilesNow(), [&] {
-				const fs::path dir = ProjectsRoot() / y.folder;
-				Project project;
-				if (!PeekProject(dir, project))
-					return Pic();
-				const bool nothing = NothingThere(project);
-				Aside other(std::move(project), dir);
-				Pic pic = Compose(4, true, STANDING);
-				return nothing ? Shade(std::move(pic)) : pic;
-			}),
-				1.25f);
-		}
-		ImGui::SameLine(0, 12);
-		ImGui::BeginGroup();
-		ImGui::Dummy(ImVec2(0, 10));
-		ImGui::TextUnformatted(y.name.c_str());
-		Hint(y.state.c_str());
-		if (Choice("Step by Step", true))
-			open = y.folder, to = std::clamp(y.step, 1, 7);
-		Along(ButtonWidth("Advanced"));
-		if (Choice("Advanced", false))
-			open = y.folder, to = -1;
-		const float under[2] = {ButtonWidth("Step by Step"), ButtonWidth("Advanced")}; // (as wide as those above them)
-		if (ImGui::Button("Duplicate", ImVec2(under[0], 0)))
-			copy = &y;
-		Along(under[1]);
-		if (ImGui::Button("Delete", ImVec2(under[1], 0)))
-			s_deleting = y.folder;
-		ImGui::EndGroup();
-		ImGui::PopID();
-		EndBox();
+	ShelfHead();
+	Wanted want;
+	const float room = std::max(ImGui::GetContentRegionAvail().y, 250.f); // (what is left of the window; in a low one, the whole screen scrolls too)
+	switch (ShelfNow().view) {
+		case BreedShelf::LARGE: LargeOnes(room, want); break;
+		case BreedShelf::LISTED: ListOfThem(room, want); break;
+		default: Tiles(room, want);
 	}
-	while (ImGui::TableGetColumnIndex() + 1 < ImGui::TableGetColumnCount() && s_yours.size() % 2) { // (an odd one out: nothing beside it)
-		ImGui::TableNextColumn();
-		ImGui::TableSetBgColor(ImGuiTableBgTarget_CellBg, IM_COL32(12, 13, 16, 255));
-	}
-	EndBoxes();
+	const auto& [open, to, copy] = want;
 	if (copy)
 		Duplicate(*copy);
 	AskToDelete();
@@ -1595,14 +1910,17 @@ void SoFar() {
 }
 
 void Rail() {
-	const float w = ImGui::GetContentRegionAvail().x, last = ButtonWidth("Advanced...") + 12, gap = 3;
-	const float each = std::floor((w - last - gap * 7) / 7), h = ImGui::GetFrameHeight() + 10;
+	const float w = ImGui::GetContentRegionAvail().x, last = ButtonWidth("Advanced...") + 12, home = ButtonWidth("Main Screen") + 30, gap = 3;
+	const float each = std::floor((w - home - last - gap * 8 - 5) / 7), h = ImGui::GetFrameHeight() + 10;
 	const bool named = each >= ImGui::CalcTextSize("Egg and voice").x + 36;
 	int go = 0;
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(gap, 4));
+	if (MainScreenButton(home, h)) {
+		ImGui::PopStyleVar();
+		return;
+	}
 	for (int i = 0; i < 7; i++) {
-		if (i)
-			ImGui::SameLine();
+		ImGui::SameLine(0, i ? gap : gap + 5);
 		ImGui::PushID(i);
 		const bool on = s_page == i + 1, done = s_page > i + 1;
 		const bool blocked = s_page == 1 && i > 0 && !NameTrouble().empty();
@@ -1695,6 +2013,27 @@ void OpenWizard(int page, bool fresh) {
 	Go(std::clamp(page, 1, 7));
 }
 
+// (owner, 2026-12-26: "a clear button somewhere regardless of tab that brings
+// the player back to the main screen")
+bool MainScreenButton(float width, float height) {
+	const float w = width > 0 ? width : ButtonWidth("Main Screen") + 20, h = height > 0 ? height : ImGui::GetFrameHeight();
+	const bool clicked = ImGui::Button("##mainscreen", ImVec2(w, h));
+	const ImVec2 a = ImGui::GetItemRectMin(), t = ImGui::CalcTextSize("Main Screen");
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Back to all your breeds.%s", s_haveProject ? " This one is saved." : "");
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	const float left = std::floor(a.x + (w - t.x - 20) / 2), y = std::floor(a.y + h / 2);
+	// (a little house)
+	dl->AddTriangleFilled(ImVec2(left + 7, y - 7), ImVec2(left + 15, y + 0.5f), ImVec2(left - 1, y + 0.5f), GOLD);
+	dl->AddRectFilled(ImVec2(left + 2, y), ImVec2(left + 6, y + 6), GOLD);
+	dl->AddRectFilled(ImVec2(left + 8, y), ImVec2(left + 12, y + 6), GOLD);
+	dl->AddRectFilled(ImVec2(left + 2, y), ImVec2(left + 12, y + 2), GOLD);
+	dl->AddText(ImVec2(left + 20, std::floor(y - t.y / 2)), WHITE, "Main Screen");
+	if (clicked)
+		Leave();
+	return clicked;
+}
+
 void OpenAdvanced(const std::string& tab) {
 	s_page = -1;
 	s_message.clear();
@@ -1722,7 +2061,7 @@ void Wizard() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	ImU32 colour;
 	const std::string foot = FootText(colour);
-	const float button = std::max(ButtonWidth("Next: Egg and voice"), ButtonWidth("All Breeds")) + 16, high = ImGui::GetFrameHeight() + 8;
+	const float button = std::max(ButtonWidth("Next: Egg and voice"), ButtonWidth("Done: Main Screen")) + 16, high = ImGui::GetFrameHeight() + 8;
 	const float middle = std::max(120.f, room.x - button * 2 - 24), said = TextHeight(foot, middle);
 	const float footer = std::max(high, said) + style.ItemSpacing.y * 2 + 2;
 	const float side = room.x >= 820 ? 330 : room.x >= 600 ? 240 : 0;
@@ -1752,12 +2091,12 @@ void Wizard() {
 	const bool named = page != 1 || NameTrouble().empty();
 	const float left = ImGui::GetCursorPosX(), top = ImGui::GetCursorPosY();
 	int go = -1;
-	if (Choice(page > 1 ? "Back" : "All Breeds", true))
+	if (page > 1 && Choice("Back", true)) // (from the first, the button at the top)
 		go = page - 1;
 	ImGui::SetCursorPos(ImVec2(left + button + 12, top + style.FramePadding.y));
 	const ImVec2 size = ImGui::CalcTextSize(foot.c_str(), nullptr, false, middle);
 	PaintText(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos() + ImVec2(std::floor((middle - size.x) / 2), 0), colour, foot.c_str(), middle);
-	const std::string next = page < 7 ? fmt::format("Next: {}", STEPS[page]) : "Done";
+	const std::string next = page < 7 ? fmt::format("Next: {}", STEPS[page]) : "Done: Main Screen";
 	ImGui::SetCursorPos(ImVec2(left + room.x - ButtonWidth(next.c_str()), top));
 	ImGui::BeginDisabled(!named);
 	if (Choice(next.c_str(), named))
