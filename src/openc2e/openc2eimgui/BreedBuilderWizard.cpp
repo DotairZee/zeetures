@@ -818,19 +818,28 @@ void LookForIt(const Yours& y) { // (after its place is drawn)
 	s_lookFor.clear();
 }
 
-// the heading, and at its right how they are sorted and shown
+// the heading, and at its right (or below it) how they are sorted and shown
+const char* const SHELF_TITLE = "Carry on with one of yours";
+const float SORT_WIDE = 130, SHELF_GAP = 14;
+float ShelfHeadNeeds() { // (the width of what is at its right)
+	float need = TextWidth("Sort by") + TextWidth("View") + SORT_WIDE + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.x * 3 + SHELF_GAP + 2 * (BreedShelf::VIEWS - 1);
+	for (auto* n : BreedShelf::VIEW_NAMES)
+		need += ButtonWidth(n);
+	return need;
+}
+float ShelfHeadHeight(float width) {
+	const int lines = TextWidth(SHELF_TITLE) + SHELF_GAP + ShelfHeadNeeds() <= width ? 1 : 2;
+	return 6 + ImGui::GetStyle().ItemSpacing.y * (lines + 1) + ImGui::GetFrameHeight() * lines;
+}
 void ShelfHead() {
 	using namespace BreedShelf;
 	BreedShelf::Choice c = ShelfNow();
 	ImGui::Dummy(ImVec2(0, 6));
 	const ImGuiStyle& style = ImGui::GetStyle();
-	const float combo = 130, gap = 14;
-	float need = TextWidth("Sort by") + TextWidth("View") + combo + ImGui::GetFrameHeight() + style.ItemSpacing.x * 3 + gap + 2 * (VIEWS - 1);
-	for (auto* n : VIEW_NAMES)
-		need += ButtonWidth(n);
+	const float combo = SORT_WIDE, gap = SHELF_GAP, need = ShelfHeadNeeds();
 	const float right = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
 	ImGui::AlignTextToFramePadding();
-	Heading("Carry on with one of yours");
+	Heading(SHELF_TITLE);
 	if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + gap + need <= right) {
 		ImGui::SameLine();
 		ImGui::SetCursorPosX(right - need);
@@ -1077,7 +1086,15 @@ void Opening() {
 	two[0].text = "A new breed in seven short steps. No drawing needed, and everything can be changed later.";
 	two[1].title = "Advanced";
 	two[1].text = "Every picture, slider, gene, and rule. For those who know what they want, or a breed that has outgrown the steps.";
-	two[0].room = two[1].room = std::clamp(ImGui::GetContentRegionAvail().y * 0.4f, 120.f, 240.f);
+	// (only the breeds below scroll, never the whole screen: owner, 2026-12-26.
+	// The pictures on these two take what the breeds can spare, and go when
+	// that is next to nothing)
+	const ImVec2 all = ImGui::GetContentRegionAvail();
+	const float words = std::max(HeightOf(two[0], (all.x - SPACE) / 2), HeightOf(two[1], (all.x - SPACE) / 2));
+	const float below = s_yours.empty() ? 0 : ShelfHeadHeight(all.x) + std::max(250.f, all.y * 0.45f);
+	two[0].room = two[1].room = std::floor(std::min(all.y - words - 5 - SPACE - below, 240.f));
+	if (two[0].room < 50)
+		two[0].room = two[1].room = 0;
 	two[0].picture = [](ImDrawList* dl, ImVec2 a, ImVec2 b) {
 		// (three that could be made in a minute, from the game's own breeds)
 		const auto& breeds = GameBreeds(0);
@@ -1120,7 +1137,7 @@ void Opening() {
 			dl->PopClipRect();
 		}
 	};
-	const int chosen = Cards("ways", two, 2, 330);
+	const int chosen = Cards("ways", two, 2, 240);
 	if (chosen == 0)
 		return Begin();
 	if (chosen == 1)
@@ -1129,7 +1146,7 @@ void Opening() {
 		return;
 	ShelfHead();
 	Wanted want;
-	const float room = std::max(ImGui::GetContentRegionAvail().y, 250.f); // (what is left of the window; in a low one, the whole screen scrolls too)
+	const float room = std::max(ImGui::GetContentRegionAvail().y, 60.f); // (all that is left of the window)
 	switch (ShelfNow().view) {
 		case BreedShelf::LARGE: LargeOnes(room, want); break;
 		case BreedShelf::LISTED: ListOfThem(room, want); break;
@@ -2045,7 +2062,7 @@ void Wizard() {
 	if (s_page > 0 && !s_haveProject)
 		Go(0);
 	if (s_page == 0) {
-		BeginPanel("opening", ImVec2(0, 0));
+		BeginPanel("opening", ImVec2(0, 0), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 		if (!s_message.empty())
 			ImGui::PushTextWrapPos(0), ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str()), ImGui::PopTextWrapPos();
 		Opening();
