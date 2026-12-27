@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1527 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1532 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.102.2](#version-01022): 5 commits, 26 December 2026 to 27 December 2026
 - [0.102.1](#version-01021): 2 commits, 26 December 2026
 - [0.102.0](#version-01020): 2 commits, 26 December 2026
 - [0.101.1](#version-01011): 2 commits, 26 December 2026
@@ -229,6 +230,72 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.102.2
+
+In the Breed Builder, a breed no longer shows the drawings of the one opened before it; Ctrl+Z and Ctrl+Y undo and redo; its voices are heard with the game's sound off; and a new breed has no Rich milk unless it is chosen. Right-clicking in any text field offers Copy, Paste, Undo, and Redo.
+
+### 27 December 2026
+
+#### Version 0.102.2
+
+[`8538ba0a`](https://github.com/DotairZee/zeetures/commit/8538ba0a4e4c831e15b8c19b598987b1350ba075)
+
+The Breed Builder no longer shows one breed's drawings in another, takes
+Ctrl+Z and Ctrl+Y, is heard with the game's sound off, and leaves Rich
+milk out of a new breed; every text field has a right-click menu.
+
+### 26 December 2026
+
+#### Breed Builder: a breed no longer shows the last one's drawings
+
+[`6db34818`](https://github.com/DotairZee/zeetures/commit/6db3481885d3183b8758d1f569dfb4373f68ffcd)
+
+"Your drawing" kept each picture by its file name alone, and breeds name
+their pictures alike, so a breed opened after another could show the other
+one's part there (a scarab's body in a walrus). Only what was shown was
+wrong: the files, the preview, and the breed in the game were right.
+Pictures are now kept by breed, and read again when a project is opened.
+
+#### Breed Builder: Ctrl+Z and Ctrl+Y undo and redo; a right-click menu in every text field
+
+[`197eb51b`](https://github.com/DotairZee/zeetures/commit/197eb51b74f8b527bdeb39a49f17a6b282a89f5b)
+
+While the Breed Builder is the window in use, Ctrl+Z undoes and Ctrl+Y (or
+Ctrl+Shift+Z) redoes, in the steps and in Advanced alike. In a text field
+the same keys undo and redo what was typed there. The game's own Ctrl+Z,
+which puts back what the hand moved, waits until the Breed Builder is no
+longer the window in use. Undo no longer stops at steps where nothing
+changed, and clicking in a text box without typing is no longer a step.
+
+Right-clicking in a text field, anywhere in the game, opens a small menu
+with Copy (Copy All when nothing is selected), Paste, Undo, and Redo.
+What cannot be done is grey. The field stays the one being typed in, and
+Escape or a click elsewhere closes the menu.
+
+Tests: TextMenu. The director script can right-click (uirclick).
+
+#### Breed Builder: its voices are heard with the game's sound off
+
+[`3b7a4159`](https://github.com/DotairZee/zeetures/commit/3b7a4159717a47c156918f07b8b837b3ccc48ad9)
+
+Hearing a breed speak (the Voice tab, the step by step's voices, and a
+syllable as it is chosen) was silent if Bibble was off in File &gt; Sound, or
+the game was muted. A voice the player asks for with a button now plays
+whatever is off, at their own bibble volume, or in full if that is at
+nothing. Creatures in the world stay as quiet as they were.
+
+#### Breed Builder: a new breed has no Rich milk unless it is chosen
+
+[`a90776fb`](https://github.com/DotairZee/zeetures/commit/a90776fbd2cc950c6c17c7a77932a9b0e189818e)
+
+Rich milk (Genome tab, Body and gifts) started at "By chance", as any
+creature's; a new breed now starts at "None". Breeds already begun keep what
+they have. A breed that starts from a genome whose babies live on milk (the
+Kai Norns') is given two copies, or none of them could be raised.
+
+No Rich milk on its own no longer counts as something the maker set: the
+breed is not "partly set in Advanced" for it, nor its colours chosen.
 
 ## Version 0.102.1
 

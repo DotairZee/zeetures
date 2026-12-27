@@ -985,6 +985,12 @@ VERSIONS = [
     ("0.102.1", "2f3b71da",
      "The Breed Builder's main screen always fits its window: only your "
      "breeds scroll."),
+    ("0.102.2", "8538ba0a",
+     "In the Breed Builder, a breed no longer shows the drawings of the one "
+     "opened before it; Ctrl+Z and Ctrl+Y undo and redo; its voices are "
+     "heard with the game's sound off; and a new breed has no Rich milk "
+     "unless it is chosen. Right-clicking in any text field offers Copy, "
+     "Paste, Undo, and Redo."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
