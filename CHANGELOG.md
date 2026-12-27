@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1525 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1527 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.102.1](#version-01021): 2 commits, 26 December 2026
 - [0.102.0](#version-01020): 2 commits, 26 December 2026
 - [0.101.1](#version-01011): 2 commits, 26 December 2026
 - [0.101.0](#version-01010): 9 commits, 26 December 2026
@@ -228,6 +229,27 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.102.1
+
+The Breed Builder's main screen always fits its window: only your breeds scroll.
+
+### 26 December 2026
+
+#### Version 0.102.1
+
+[`2f3b71da`](https://github.com/DotairZee/zeetures/commit/2f3b71da1b8441e8768e0e7dcb4d217f19b7ad9a)
+
+Only the breeds scroll on the main screen of the Breed Builder.
+
+#### Breed Builder: only your breeds scroll on the main screen
+
+[`b421477e`](https://github.com/DotairZee/zeetures/commit/b421477e7712a4252db9dbc560d1496775c10feb)
+
+The main screen had a scrollbar of its own in all but a tall window, beside
+the one of the breeds. It always fits its window now, and only the breeds
+scroll: the pictures on the two cards above them take what height can be
+spared, and in a very low window the cards are words alone.
 
 ## Version 0.102.0
 

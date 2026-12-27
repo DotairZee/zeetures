@@ -982,6 +982,9 @@ VERSIONS = [
      "the breeds on its main screen scroll, sort, and show as large, medium, "
      "or small pictures, or as a list. A new achievement, Quite the "
      "Menagerie."),
+    ("0.102.1", "2f3b71da",
+     "The Breed Builder's main screen always fits its window: only your "
+     "breeds scroll."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
