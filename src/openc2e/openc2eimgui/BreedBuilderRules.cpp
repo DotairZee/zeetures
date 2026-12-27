@@ -471,17 +471,19 @@ void OwnRules() {
 		OpenHelpTopic("Pheromone Guide"); // (data/help/help-topics.md)
 	static char text[16384];
 	static std::string shown;
-	static bool editing = false;
+	static bool editing = false, kept = false; // (kept: for Undo, at its first letter)
 	if (!editing && shown != s_proj.traits.rules) {
 		shown = s_proj.traits.rules;
 		std::snprintf(text, sizeof(text), "%s", shown.c_str());
 	}
 	if (ImGui::InputTextMultiline("##text", text, sizeof(text), ImVec2(-1, -1), ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_WordWrap)) {
+		if (!kept)
+			Change(), kept = true;
 		s_proj.traits.rules = shown = text;
 		ChangedText(false);
 	}
 	if (ImGui::IsItemActivated())
-		Change(), editing = true;
+		editing = true, kept = false;
 	if (ImGui::IsItemDeactivated()) {
 		editing = false;
 		ChangedText();

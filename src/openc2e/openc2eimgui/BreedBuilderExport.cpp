@@ -658,10 +658,15 @@ bool Field(const char* id, std::string& v, size_t most, ImVec2 box, const char* 
 		ImGui::SetNextItemWidth(-1);
 		edited = ImGui::InputTextWithHint(id, hint, text.data(), text.size());
 	}
+	// (kept for Undo at its first letter: only clicking in it is no change)
+	static bool kept = false;
 	if (ImGui::IsItemActivated())
-		Change();
-	if (edited)
+		kept = false;
+	if (edited) {
+		if (!kept)
+			Change(), kept = true;
 		v = text.data(), ChangedText(false);
+	}
 	if (ImGui::IsItemDeactivated())
 		ChangedText();
 	return edited;

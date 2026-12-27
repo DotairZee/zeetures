@@ -507,6 +507,7 @@ class Aside {
 Way WayNow(); // how their pictures are made: by what there is of them
 bool WizardShown(); // else Advanced
 std::string WizardTitle();
+void NameAgain(); // (the steps' name box, after an Undo)
 void Wizard();
 void CloseWindow(); // (the Builder's)
 void OpenWizard(int page, bool fresh = false); // 0 the opening screen, 1-7 a step (fresh: of a new breed)

@@ -2404,6 +2404,8 @@ bool RunShortcut(int key, bool ctrl, bool shift) {
 		return true; // (the key is being chosen in Preferences: nothing else)
 	if (!ShortcutAllowed(key, ctrl, shift))
 		return false;
+	if (BreedBuilderHasKey(key, ctrl))
+		return true; // (its Undo and Redo, not the hand's)
 	// Space while the hand types a speech bubble is a space in the speech
 	if (key == OPENC2E_KEY_SPACE && !ctrl && !shift && world.focusagent)
 		return false;
@@ -2432,7 +2434,7 @@ static void ShortcutsInWindows() {
 		return;
 	for (auto& b : bindings()) {
 		const KeyDef* k = keyByCode(b.key);
-		if (!k || b.key == OPENC2E_KEY_SPACE)
+		if (!k || b.key == OPENC2E_KEY_SPACE || BreedBuilderHasKey(b.key, b.ctrl))
 			continue;
 		if (io.WantTextInput && !(b.key >= OPENC2E_KEY_F1 && b.key <= OPENC2E_KEY_F12))
 			continue;

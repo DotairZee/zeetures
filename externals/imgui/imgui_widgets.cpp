@@ -4528,6 +4528,73 @@ void ImGui::InputTextDeactivateHook(ImGuiID id)
     }
 }
 
+// [ZEETURES] A right click in a text field opens a menu by the pointer: Copy, Paste, Undo, Redo.
+// The field stays the active item while the menu is open (so its rows are drawn and clicked here, not
+// as buttons, which would take the focus): what was half typed, the selection and the field's own undo
+// are kept, and nothing is told that the player has left it. What is chosen is done by InputTextEx()
+// with the code for the keys. Should the focus go all the same (a menu in a window of its own), the
+// field is made active again first.
+enum ImGuiInputTextMenuAction { ImGuiInputTextMenuAction_None, ImGuiInputTextMenuAction_Copy, ImGuiInputTextMenuAction_Paste, ImGuiInputTextMenuAction_Undo, ImGuiInputTextMenuAction_Redo };
+static struct ImGuiInputTextMenu
+{
+    ImGuiID     ID;                 // the field
+    int         Action;             // chosen, and not done yet
+    int         SelectStart, SelectEnd;
+} GInputTextMenu;
+
+static ImGuiID InputTextMenuPopupID(ImGuiID id)
+{
+    return ImHashStr("##textmenu", 0, id);
+}
+
+static int InputTextMenuDraw(ImGuiID popup_id, const ImGuiInputTextState* state, int flags, const char* buf, bool close)
+{
+    using namespace ImGui;
+    ImGuiContext& g = *GImGui;
+    if (!BeginPopupEx(popup_id, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoFocusOnAppearing))
+        return ImGuiInputTextMenuAction_None;
+
+    const bool readonly = (flags & ImGuiInputTextFlags_ReadOnly) != 0, undoable = !readonly && !(flags & ImGuiInputTextFlags_NoUndoRedo);
+    const bool selection = state && state->HasSelection();
+    const char* clipboard = readonly ? NULL : GetClipboardText();
+    const bool mac = g.IO.ConfigMacOSXBehaviors;
+    const struct { const char* Label; const char* Keys; bool Enabled; } rows[] =
+    {
+        { selection ? "Copy" : "Copy All", mac ? "Cmd+C" : "Ctrl+C", !(flags & ImGuiInputTextFlags_Password) && (selection || buf[0] != 0) },
+        { "Paste", mac ? "Cmd+V" : "Ctrl+V", clipboard && clipboard[0] != 0 },
+        { "Undo", mac ? "Cmd+Z" : "Ctrl+Z", undoable && state && state->Stb->undostate.undo_point > 0 },
+        { "Redo", mac ? "Cmd+Y" : "Ctrl+Y", undoable && state && state->Stb->undostate.redo_point < IMSTB_TEXTEDIT_UNDOSTATECOUNT },
+    };
+
+    ImGuiWindow* window = g.CurrentWindow;
+    if (window->Appearing)
+        BringWindowToDisplayFront(window); // (as taking the focus would)
+    int chosen = ImGuiInputTextMenuAction_None;
+    const float keys_x = CalcTextSize("Copy All").x + g.FontSize * 1.5f;
+    const ImVec2 size(keys_x + CalcTextSize("Ctrl+C").x, g.FontSize);
+    for (int n = 0; n < IM_ARRAYSIZE(rows); n++)
+    {
+        const ImVec2 pos = window->DC.CursorPos;
+        const ImRect bb(pos, pos + size);
+        ItemSize(size);
+        ItemAdd(bb, 0);
+        ImRect row = bb;
+        row.Expand(ImVec2(g.Style.WindowPadding.x * 0.5f, g.Style.ItemSpacing.y * 0.5f));
+        const bool hovered = rows[n].Enabled && g.HoveredWindow == window && row.Contains(g.IO.MousePos);
+        if (hovered)
+            RenderFrame(row.Min, row.Max, GetColorU32(g.IO.MouseDown[0] ? ImGuiCol_HeaderActive : ImGuiCol_HeaderHovered), false);
+        window->DrawList->AddText(pos, GetColorU32(rows[n].Enabled ? ImGuiCol_Text : ImGuiCol_TextDisabled), rows[n].Label);
+        window->DrawList->AddText(ImVec2(pos.x + keys_x, pos.y), GetColorU32(ImGuiCol_TextDisabled), rows[n].Keys);
+        if (hovered && g.IO.MouseReleased[0])
+            chosen = n + 1;
+    }
+    const bool clicked = g.IO.MouseClicked[0] || g.IO.MouseClicked[1] || g.IO.MouseClicked[2];
+    if (chosen || close || IsKeyPressed(ImGuiKey_Escape) || (clicked && g.HoveredWindow != window && !window->Appearing))
+        CloseCurrentPopup();
+    EndPopup();
+    return chosen;
+}
+
 // Edit a string of text
 // - buf_size account for the zero-terminator, so a buf_size of 6 can hold "Hello" but not "Hello!".
 //   This is so we can easily call InputText() on static arrays using ARRAYSIZE() and to match
@@ -4639,6 +4706,12 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
     const bool input_requested_by_nav = (g.ActiveId != id) && ((g.NavActivateId == id) && ((g.NavActivateFlags & ImGuiActivateFlags_PreferInput) || (g.NavInputSource == ImGuiInputSource_Keyboard)));
 
     const bool user_clicked = hovered && io.MouseClicked[0];
+    // [ZEETURES] the right-click menu
+    const bool user_right_clicked = hovered && io.MouseClicked[1];
+    const bool was_active = g.ActiveId == id;
+    const ImGuiID menu_popup_id = InputTextMenuPopupID(id);
+    const bool menu_open = GInputTextMenu.ID == id && IsPopupOpen(menu_popup_id, ImGuiPopupFlags_None);
+    const bool menu_chosen = GInputTextMenu.ID == id && GInputTextMenu.Action != ImGuiInputTextMenuAction_None;
     const bool user_scroll_finish = is_multiline && state != NULL && g.ActiveId == 0 && g.ActiveIdPreviousFrame == GetWindowScrollbarID(draw_window, ImGuiAxis_Y);
     const bool user_scroll_active = is_multiline && state != NULL && g.ActiveId == GetWindowScrollbarID(draw_window, ImGuiAxis_Y);
     bool clear_active_id = false;
@@ -4648,7 +4721,7 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
 
     const bool init_reload_from_user_buf = (state != NULL && state->WantReloadUserBuf);
     const bool init_changed_specs = (state != NULL && state->Stb->single_line != !is_multiline); // state != NULL means its our state.
-    const bool init_make_active = (user_clicked || user_scroll_finish || input_requested_by_nav);
+    const bool init_make_active = (user_clicked || user_scroll_finish || input_requested_by_nav || user_right_clicked || menu_chosen); // [ZEETURES] (the last two)
     const bool init_state = (init_make_active || user_scroll_active);
     if (init_reload_from_user_buf)
     {
@@ -4706,7 +4779,13 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         else
             stb_textedit_initialize_state(state->Stb, !is_multiline);
 
-        if (!is_multiline)
+        if (menu_chosen) // [ZEETURES]
+        {
+            state->Stb->select_start = GInputTextMenu.SelectStart;
+            state->Stb->cursor = state->Stb->select_end = GInputTextMenu.SelectEnd;
+            state->CursorClamp();
+        }
+        else if (!is_multiline)
         {
             if (flags & ImGuiInputTextFlags_AutoSelectAll)
                 select_all = true;
@@ -4778,7 +4857,8 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         ClearActiveID();
 
     // Release focus when we click outside
-    if (g.ActiveId == id && io.MouseClicked[0] && !init_state && !init_make_active) //-V560
+    const bool menu_hovered = menu_open && g.HoveredWindow && g.HoveredWindow->PopupId == menu_popup_id; // [ZEETURES]
+    if (g.ActiveId == id && io.MouseClicked[0] && !init_state && !init_make_active && !menu_hovered) //-V560
         clear_active_id = true;
 
     // Lock the decision of whether we are going to take the path displaying the cursor or selection
@@ -4828,6 +4908,12 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
             state->SelectAll();
             state->SelectedAllMouseLock = true;
         }
+        else if (user_right_clicked) // [ZEETURES] (what is selected stays so; else the cursor goes there)
+        {
+            if (!was_active || !state->HasSelection())
+                stb_textedit_click(state, state->Stb, mouse_x, mouse_y);
+            state->CursorAnimReset();
+        }
         else if (hovered && io.MouseClickedCount[0] >= 2 && !io.KeyShift)
         {
             stb_textedit_click(state, state->Stb, mouse_x, mouse_y);
@@ -4874,7 +4960,7 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
                 state->CursorAnimReset();
             }
         }
-        else if (io.MouseDown[0] && !state->SelectedAllMouseLock && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f))
+        else if (io.MouseDown[0] && !menu_open && !state->SelectedAllMouseLock && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f))
         {
             stb_textedit_drag(state, state->Stb, mouse_x, mouse_y);
             state->CursorAnimReset();
@@ -4938,18 +5024,21 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
         // Using Shortcut() with ImGuiInputFlags_RouteFocused (default policy) to allow routing operations for other code (e.g. calling window trying to use CTRL+A and CTRL+B: formet would be handled by InputText)
         // Otherwise we could simply assume that we own the keys as we are active.
         const ImGuiInputFlags f_repeat = ImGuiInputFlags_Repeat;
+        const int menu_action = menu_chosen ? GInputTextMenu.Action : ImGuiInputTextMenuAction_None; // [ZEETURES]
+        if (menu_chosen)
+            GInputTextMenu.Action = ImGuiInputTextMenuAction_None;
         const bool is_cut   = (Shortcut(ImGuiMod_Ctrl | ImGuiKey_X, f_repeat, id) || Shortcut(ImGuiMod_Shift | ImGuiKey_Delete, f_repeat, id)) && !is_readonly && !is_password && (!is_multiline || state->HasSelection());
-        const bool is_copy  = (Shortcut(ImGuiMod_Ctrl | ImGuiKey_C, 0,        id) || Shortcut(ImGuiMod_Ctrl  | ImGuiKey_Insert, 0,        id)) && !is_password && (!is_multiline || state->HasSelection());
-        const bool is_paste = (Shortcut(ImGuiMod_Ctrl | ImGuiKey_V, f_repeat, id) || Shortcut(ImGuiMod_Shift | ImGuiKey_Insert, f_repeat, id)) && !is_readonly;
-        const bool is_undo  = (Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, f_repeat, id)) && !is_readonly && is_undoable;
-        const bool is_redo =  (Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, f_repeat, id) || (is_osx && Shortcut(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z, f_repeat, id))) && !is_readonly && is_undoable;
+        const bool is_copy  = (menu_action == ImGuiInputTextMenuAction_Copy || Shortcut(ImGuiMod_Ctrl | ImGuiKey_C, 0,        id) || Shortcut(ImGuiMod_Ctrl  | ImGuiKey_Insert, 0,        id)) && !is_password && (!is_multiline || state->HasSelection() || menu_action == ImGuiInputTextMenuAction_Copy);
+        const bool is_paste = (menu_action == ImGuiInputTextMenuAction_Paste || Shortcut(ImGuiMod_Ctrl | ImGuiKey_V, f_repeat, id) || Shortcut(ImGuiMod_Shift | ImGuiKey_Insert, f_repeat, id)) && !is_readonly;
+        const bool is_undo  = (menu_action == ImGuiInputTextMenuAction_Undo || Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, f_repeat, id)) && !is_readonly && is_undoable;
+        const bool is_redo =  (menu_action == ImGuiInputTextMenuAction_Redo || Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, f_repeat, id) || (is_osx && Shortcut(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z, f_repeat, id))) && !is_readonly && is_undoable;
         const bool is_select_all = Shortcut(ImGuiMod_Ctrl | ImGuiKey_A, 0, id);
 
         // We allow validate/cancel with Nav source (gamepad) to makes it easier to undo an accidental NavInput press with no keyboard wired, but otherwise it isn't very useful.
         const bool nav_gamepad_active = (io.ConfigFlags & ImGuiConfigFlags_NavEnableGamepad) != 0 && (io.BackendFlags & ImGuiBackendFlags_HasGamepad) != 0;
         const bool is_enter_pressed = IsKeyPressed(ImGuiKey_Enter, true) || IsKeyPressed(ImGuiKey_KeypadEnter, true);
         const bool is_gamepad_validate = nav_gamepad_active && (IsKeyPressed(ImGuiKey_NavGamepadActivate, false) || IsKeyPressed(ImGuiKey_NavGamepadInput, false));
-        const bool is_cancel = Shortcut(ImGuiKey_Escape, f_repeat, id) || (nav_gamepad_active && Shortcut(ImGuiKey_NavGamepadCancel, f_repeat, id));
+        const bool is_cancel = !menu_open && (Shortcut(ImGuiKey_Escape, f_repeat, id) || (nav_gamepad_active && Shortcut(ImGuiKey_NavGamepadCancel, f_repeat, id))); // [ZEETURES] (Escape shuts the menu first)
 
         // FIXME: Should use more Shortcut() and reduce IsKeyPressed()+SetKeyOwner(), but requires modifiers combination to be taken account of.
         // FIXME-OSX: Missing support for Alt(option)+Right/Left = go to end of line, or next line if already in end of line.
@@ -5533,6 +5622,24 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
 
     if (value_changed)
         MarkItemEdited(id);
+
+    // [ZEETURES] the right-click menu
+    if (user_right_clicked)
+    {
+        GInputTextMenu.ID = id;
+        GInputTextMenu.Action = ImGuiInputTextMenuAction_None;
+        OpenPopupEx(menu_popup_id);
+    }
+    if (user_right_clicked || menu_open)
+    {
+        const ImGuiInputTextState* menu_state = GetInputTextState(id);
+        if (const int chosen = InputTextMenuDraw(menu_popup_id, menu_state, flags, buf, value_changed || validated))
+        {
+            GInputTextMenu.Action = chosen;
+            GInputTextMenu.SelectStart = menu_state ? menu_state->Stb->select_start : 0;
+            GInputTextMenu.SelectEnd = menu_state ? menu_state->Stb->select_end : 0;
+        }
+    }
 
     IMGUI_TEST_ENGINE_ITEM_INFO(id, label, g.LastItemData.StatusFlags | ImGuiItemStatusFlags_Inputable);
     if ((flags & ImGuiInputTextFlags_EnterReturnsTrue) != 0)

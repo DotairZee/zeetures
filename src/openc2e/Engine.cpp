@@ -3154,7 +3154,7 @@ static void runDirector() {
 				e.type = eventmousebuttonup;
 				hand->handleEvent(e);
 			}
-		} else if (cmd == "uiclick") { // a left click on the window's own X, Y (the kits, menus and bars)
+		} else if (cmd == "uiclick" || cmd == "uirclick") { // a left (or right) click on the window's own X, Y (the kits, menus and bars)
 			float ux, uy;
 			if (l >> ux >> uy) {
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
@@ -3162,9 +3162,10 @@ static void runDirector() {
 				// coordinates: the game window's own corner is added)
 				const ImVec2 corner = (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) ? ImGui::GetMainViewport()->Pos : ImVec2(0, 0);
 				ImGui::GetIO().AddMousePosEvent(corner.x + ux / fb, corner.y + uy / fb);
-				ImGui::GetIO().AddMouseButtonEvent(0, true);
-				ImGui::GetIO().AddMouseButtonEvent(0, false);
-				fmt::print("* Director uiclick {} {}: camera at {},{}\n", ux, uy, engine.camera->getX(), engine.camera->getY());
+				const int button = cmd == "uirclick" ? 1 : 0;
+				ImGui::GetIO().AddMouseButtonEvent(button, true);
+				ImGui::GetIO().AddMouseButtonEvent(button, false);
+				fmt::print("* Director {} {} {}: camera at {},{}\n", cmd, ux, uy, engine.camera->getX(), engine.camera->getY());
 			}
 		} else if (cmd == "lock" || cmd == "unlock") { // every object of kind F G S locked or disabled, or not (ObjectLocks.h)
 			int f, g, sp;

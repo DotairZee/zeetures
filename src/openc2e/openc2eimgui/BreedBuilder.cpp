@@ -678,23 +678,42 @@ void ChangedText(bool save) {
 		SaveProject();
 }
 
-void Undo() {
-	if (s_undo.empty())
+// (the last of `from` that is not as the breed is now, which goes to `to`)
+void Back(std::vector<std::string>& from, std::vector<std::string>& to) {
+	const std::string now = Serialize(s_proj);
+	while (!from.empty() && from.back() == now)
+		from.pop_back();
+	if (from.empty())
 		return;
-	s_redo.push_back(Serialize(s_proj));
-	Deserialize(s_undo.back(), s_proj);
+	const int step = s_proj.step;
+	to.push_back(now);
+	Deserialize(from.back(), s_proj);
 	s_proj.name = s_dir.filename().string(); // (renamed since)
-	s_undo.pop_back();
+	s_proj.step = step; // (how far its maker has come is no change to it)
+	from.pop_back();
 	Changed();
 }
+void Undo() {
+	Back(s_undo, s_redo);
+}
 void Redo() {
-	if (s_redo.empty())
+	Back(s_redo, s_undo);
+}
+
+// Ctrl+Z and Ctrl+Y (owner, 2026-12-26), while the Builder is the window in
+// use. A text box being typed in has them first, for its own words (ImGui
+// gives the keys to the innermost who asks), and the game's own Undo of an
+// object moved by hand not at all (BreedBuilderHasKey).
+int s_inUse = -10; // the last frame it was
+void UndoKeys() {
+	if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows))
+		s_inUse = ImGui::GetFrameCount();
+	const bool undo = ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, ImGuiInputFlags_Repeat);
+	const bool redo = ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, ImGuiInputFlags_Repeat) || ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z, ImGuiInputFlags_Repeat);
+	if (!s_haveProject || (!undo && !redo) || ImGui::IsMouseDown(ImGuiMouseButton_Left)) // (not amid a drag)
 		return;
-	s_undo.push_back(Serialize(s_proj));
-	Deserialize(s_redo.back(), s_proj);
-	s_proj.name = s_dir.filename().string();
-	s_redo.pop_back();
-	Changed();
+	undo ? Undo() : Redo();
+	NameAgain();
 }
 
 bool HasTail(int species, int slot); // (below)
@@ -2450,13 +2469,18 @@ void ProjectBar() {
 		SaveProject();
 	ImGui::SameLine();
 	ImGui::BeginDisabled(s_undo.empty());
+	const char* const with = ImGui::GetIO().ConfigMacOSXBehaviors ? "Cmd" : "Ctrl";
 	if (ImGui::Button("Undo"))
 		Undo();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("%s+Z", with);
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	ImGui::BeginDisabled(s_redo.empty());
 	if (ImGui::Button("Redo"))
 		Redo();
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("%s+Y", with);
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
@@ -3380,6 +3404,10 @@ bool IsBreedBuilderOpen() {
 	return s_open;
 }
 
+bool BreedBuilderHasKey(int key, bool ctrl) {
+	return s_open && ctrl && (key == OPENC2E_KEY_Z || key == OPENC2E_KEY_Y) && ImGui::GetFrameCount() - s_inUse <= 1;
+}
+
 void ToggleBreedBuilder() {
 	s_open = !s_open;
 }
@@ -3630,6 +3658,7 @@ void DrawBreedBuilder() {
 		return;
 	}
 	ImGui::PushTextWrapPos(0); // (all the kit's text wraps: see BeginPanel)
+	UndoKeys();
 	if (WizardShown()) { // (the opening screen and the seven steps: BreedBuilderWizard.cpp)
 		Wizard();
 		ImGuiUtils::EndWindow();

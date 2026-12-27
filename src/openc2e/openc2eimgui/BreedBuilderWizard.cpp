@@ -726,6 +726,12 @@ void Go(int page) {
 	}
 }
 
+} // namespace
+void NameAgain() {
+	s_name = BreedName();
+}
+namespace {
+
 // back to the opening screen; a breed that was only begun is not kept
 void Leave() {
 	const fs::path dir = s_dir;

@@ -24,6 +24,9 @@ bool IsBreedBuilderEnabled();
 bool IsBreedBuilderOpen();
 void SetBreedBuilderOpen(bool open);
 void ToggleBreedBuilder();
+// whether a key is its own while it is the window in use: Ctrl+Z and Ctrl+Y
+// (an OPENC2E_KEY_ code)
+bool BreedBuilderHasKey(int key, bool ctrl);
 void DrawBreedBuilder();
 
 // A breed mixed from the game's own (its zip's "mix.zeetures"): the files its
