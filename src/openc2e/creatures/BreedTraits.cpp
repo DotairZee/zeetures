@@ -617,6 +617,14 @@ void hatching(oldCreature* c, const std::string& genome, bool force) {
 	}
 }
 
+bool morphsSet(const Traits& t) {
+	return std::any_of(t.founders.begin(), t.founders.end(), [](auto& f) { return f.first != "richmilk"; });
+}
+
+bool foundersSet(const Traits& t) {
+	return std::any_of(t.founders.begin(), t.founders.end(), [](auto& f) { return f.first != "richmilk" || f.second > 0; });
+}
+
 void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 	if (!s_founderNow)
 		return;

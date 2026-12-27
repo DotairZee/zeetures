@@ -366,7 +366,7 @@ void ExportWindow() {
 		row("Flight", t.flight > 0, t.flight ? std::string(Flight::styleName(t.flight)) + ", where creatures may fly" : "none");
 		row("Hopping", t.hops > 0, t.hops ? std::string(Hopping::styleName(t.hops)) + ", where creatures may hop" : "none");
 		row("Gifts", gifts > 0, gifts ? fmt::format("{}, inherited", gifts) : "none");
-		row("Colour morphs and milk", !t.founders.empty(), t.founders.empty() ? "by the game's own chances" : "how many of the founders carry them");
+		row("Colour morphs and milk", BreedTraits::foundersSet(t), t.founders.empty() ? "by the game's own chances" : !BreedTraits::foundersSet(t) ? "colours by the game's own chances, and no Rich milk" : "how many of the founders carry them");
 		row("Rules", recipes || !t.rules.empty(), recipes || !t.rules.empty() ? fmt::format("{}{}{}", recipes ? fmt::format("{} ready-made", recipes) : "", recipes && !t.rules.empty() ? ", and " : "", t.rules.empty() ? "" : "their own") : "none");
 		row("Egg", t.egg.kind != BreedTraits::Egg::USUAL, t.egg.kind == BreedTraits::Egg::USUAL ? "any of the game's" : t.egg.kind == BreedTraits::Egg::STOCK ? "always the same one of the game's" : t.egg.picture.empty() ? "their own design" : "their own design and picture");
 		const bool voice = !t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty();
@@ -498,7 +498,7 @@ std::vector<Item> MakeList() {
 		colours |= !w.empty();
 	for (auto& w : s_proj.tint)
 		colours |= w.on;
-	add("Colour", COULD, colours || !t.founders.empty(), "Coloured as drawn", "Colours chosen", "Colour");
+	add("Colour", COULD, colours || BreedTraits::morphsSet(t), "Coloured as drawn", "Colours chosen", "Colour");
 	add("Egg", COULD, t.egg.kind != BreedTraits::Egg::USUAL, "Their egg is any of the game's", "An egg of their own", "Egg");
 	if (t.egg.kind == BreedTraits::Egg::DRAWN && !t.egg.picture.empty() && ProjectFile(t.egg.picture).empty())
 		add("Egg", SHOULD, false, "The egg's picture is missing from the project", "", "Egg", true);

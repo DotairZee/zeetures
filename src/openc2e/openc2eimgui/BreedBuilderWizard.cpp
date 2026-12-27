@@ -557,7 +557,7 @@ bool NatureByHand(const Project& p) {
 	return !p.genomeFile.empty() || !p.geneBytes.empty() || !p.cutGenes.empty() || !p.addedGenes.empty();
 }
 bool AdvancedBits(const Project& p) {
-	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || !p.traits.founders.empty())
+	if (NatureByHand(p) || !p.traits.rules.empty() || p.traits.egg.kind == BreedTraits::Egg::STOCK || !p.traits.egg.picture.empty() || !p.traits.voice.sounds.empty() || BreedTraits::foundersSet(p.traits))
 		return true;
 	for (auto& t : p.tint)
 		if (t.on)

@@ -2426,7 +2426,7 @@ static void ImportReview() {
 		const auto& t = plan.traits;
 		std::string has;
 		auto add = [&](bool on, const char* what) { has += !on ? "" : (has.empty() ? "" : ", ") + std::string(what); };
-		add(!t.gifts.empty(), "gifts"), add(!t.founders.empty(), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
+		add(!t.gifts.empty(), "gifts"), add(BreedTraits::morphsSet(t), "colour morphs"), add(!t.rules.empty(), "rules"), add(t.hops > 0, "hopping"), add(t.flight > 0, "flight");
 		add(t.egg.kind != BreedTraits::Egg::USUAL, "an egg"), add(!t.voice.tongue.empty() || !t.voice.usualPitch() || !t.voice.sounds.empty(), "a voice");
 		ImGui::TextWrapped("Made in Zeetures%s%s.%s%s%s", t.author.empty() ? "" : " by ", t.author.c_str(), has.empty() ? "" : " They have their own: ", has.c_str(), has.empty() ? "" : ".");
 		if (!t.about.empty())

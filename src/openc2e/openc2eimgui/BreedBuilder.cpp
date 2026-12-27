@@ -829,6 +829,7 @@ bool NewProject(const std::string& name, int species) {
 	s_proj = Project{};
 	s_proj.name = clean;
 	s_proj.species = species;
+	s_proj.traits.founders["richmilk"] = 0; // (none, unless it is chosen: owner, 2026-12-26)
 	s_proj.refSlot = DefaultReference(species);
 	for (int i = 0; i < 14; i++)
 		s_proj.parts[i].drawEach = IsFoot(i);

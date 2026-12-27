@@ -110,6 +110,10 @@ constexpr int WING_POSITIONS = 4; // at most
 std::string write(const Traits& t);
 bool readLine(const std::string& key, const std::string& value, Traits& t);
 Traits read(const std::string& text);
+// whether its colour genes are set, and whether that or its milk is set to
+// more than what a breed starts with in the Breed Builder: no Rich milk
+bool morphsSet(const Traits& t);
+bool foundersSet(const Traits& t);
 
 // ---- installed breeds ---------------------------------------------------------
 std::filesystem::path folder(); // "Breed Traits" in the user data folder

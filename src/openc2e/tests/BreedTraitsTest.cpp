@@ -48,6 +48,16 @@ TEST(BreedTraits, WrittenAndReadBackTheSame) {
 	EXPECT_EQ(back.hops, 3);
 	EXPECT_EQ(back.hopCopies, 1);
 	EXPECT_EQ(back.founders, t.founders);
+	EXPECT_TRUE(morphsSet(t));
+	// a breed new in the Breed Builder: no Rich milk, kept, and nothing its maker set
+	Traits fresh;
+	EXPECT_FALSE(foundersSet(fresh));
+	fresh.founders["richmilk"] = 0;
+	EXPECT_FALSE(foundersSet(fresh));
+	EXPECT_EQ(BreedTraits::read(BreedTraits::write(fresh)).founders, fresh.founders);
+	fresh.founders["richmilk"] = 0.5f;
+	EXPECT_TRUE(foundersSet(fresh));
+	EXPECT_FALSE(morphsSet(fresh));
 	ASSERT_EQ(back.gifts.size(), 2u);
 	EXPECT_EQ(back.gifts[1].key, "recipe:calming");
 	EXPECT_EQ(back.gifts[1].options, "strength=strong");

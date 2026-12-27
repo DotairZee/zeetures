@@ -42,6 +42,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/Lightning.h"
 #include "creatures/MindGenes.h"
+#include "creatures/Nursing.h"
 #include "creatures/Pigment.h"
 #include "creatures/Temperament.h"
 #include "creatures/oldCreature.h"
@@ -699,6 +700,11 @@ void SetGenome(const std::string& label, const Bytes& bytes) {
 		s_proj.genomeLabel = label;
 		std::ofstream out(s_dir / s_proj.genomeFile, std::ios::binary);
 		out.write((const char*)bytes.data(), (std::streamsize)bytes.size());
+		// (a Kai norn's babies live on milk: with less of it than two copies
+		// give, none of them could be raised)
+		if (auto milk = s_proj.traits.founders.find("richmilk"); milk != s_proj.traits.founders.end())
+			if (auto g = ReadGenome(bytes); g && (Nursing::kaiType(*g, true) || Nursing::kaiType(*g, false)))
+				milk->second = 1;
 	}
 	// changes gene by gene belong to the genes they were made to
 	s_proj.cutGenes.clear();
@@ -1629,7 +1635,7 @@ void YoungPanel() {
 			auto [s, c] = odds(share, l->dominance == Heredity::RECESSIVE);
 			Odds(l->name, s, l->dominance == Heredity::RECESSIVE ? unseen(c) : l->dominance == Heredity::PARTIAL ? "more with two copies" : "");
 		}
-	if (!t.flight && !t.hops && !breathes && t.gifts.empty() && t.founders.empty())
+	if (!t.flight && !t.hops && !breathes && t.gifts.empty() && !BreedTraits::foundersSet(t))
 		Hint("Choose a gift, a way to fly or hop, or a colour morph (Colour tab), and this shows who gets them.");
 	ImGui::Spacing();
 	bool recessive = false;
