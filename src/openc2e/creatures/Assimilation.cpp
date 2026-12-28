@@ -829,7 +829,7 @@ int rewrite(genomeFile& g, const Breed& to) {
 	for (auto& gp : g.genes)
 		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gp.get()))
 			if (a->part < NUM_PARTS && to.have[a->part]) {
-				a->species = (uint8_t)to.speciesByte[a->part];
+				a->species = (uint16_t)to.speciesByte[a->part];
 				a->variant = (uint8_t)to.slotByte[a->part];
 				n++;
 			}
@@ -847,7 +847,7 @@ bool restore(genomeFile& g, const std::vector<GeneBreed>& was) {
 		if (genes[i]->part != was[i].part)
 			return false;
 	for (size_t i = 0; i < genes.size(); i++) {
-		genes[i]->species = (uint8_t)was[i].speciesByte;
+		genes[i]->species = (uint16_t)was[i].speciesByte;
 		genes[i]->variant = (uint8_t)was[i].slotByte;
 	}
 	return true;

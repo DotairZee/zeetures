@@ -612,6 +612,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/AttFileTest.cpp
 	src/openc2e/tests/TextWrapTest.cpp
 	src/openc2e/tests/BreedImportTest.cpp
+	src/openc2e/tests/BreedSlotsTest.cpp
 	src/openc2e/tests/WindowFitTest.cpp
 	src/openc2e/tests/BreedBuilderTest.cpp
 	src/openc2e/tests/BreedTraitsTest.cpp

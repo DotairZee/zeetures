@@ -2022,7 +2022,7 @@ Zeetures reads the add-ons players have made for Creatures 2 for more than twent
 [[Hatchery]], Breeds, Import files or Import a folder. It takes zips, old installer programs, COBs that hold breeds, and loose sprites, body data, genomes, eggs, and exported creatures.
 
 - **You are shown what is in it** and which slot each breed will go to before anything is installed.
-- **If its slot is taken,** you can put it in the next free one; its files, genomes, and eggs are changed to match. There are thousands of slots.
+- **If its slot is taken,** you can put it in the next free one; its files, genomes, and eggs are changed to match. There are 475,254 slots for each species: a to z, then two, three, and four letters.
 - **If it is already installed,** it says so.
 - **Its eggs** go on the [[Hatchery]]'s shelf, and its objects to the [[Agent Injector]].
 

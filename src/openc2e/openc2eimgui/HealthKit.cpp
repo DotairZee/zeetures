@@ -503,8 +503,9 @@ static void BodyPage() {
 			auto* g = sk->appearanceGene(i);
 			if (!g)
 				continue;
-			const BreedInfo* b = FindBreed(g->species, g->variant);
-			const std::string label = b ? BreedLabel(*b) : fmt::format("{} breed {}", BreedSpeciesName(g->species), breedSlotName(g->variant));
+			const int species = geneBreedSpecies(g->species), slot = geneBreedSlot(g->species, g->variant);
+			const BreedInfo* b = FindBreed(species, slot);
+			const std::string label = b ? BreedLabel(*b) : fmt::format("{} breed {}", BreedSpeciesName(species), breedSlotName(slot));
 			auto it = std::find_if(breeds.begin(), breeds.end(), [&](auto& x) { return x.first == label; });
 			if (it == breeds.end())
 				breeds.push_back({label, partNames[i]});

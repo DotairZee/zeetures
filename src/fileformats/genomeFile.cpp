@@ -345,7 +345,7 @@ void writeGeneBody(Writer& s, const gene& g) {
 	write8(s, g.note.which);
 	write8(s, g.header.generation);
 	write8(s, g.header.switchontime);
-	write8(s, g.header.flags());
+	write8(s, g.flagsByte());
 	if (g.cversion > 1)
 		write8(s, g.header.mutweighting);
 	if (g.cversion == 3)
@@ -589,10 +589,11 @@ void c2eBrainTractGene::read(Reader& s) {
 }
 
 void creatureAppearanceGene::write(Writer& s) const {
-	write8(s, part);
-	write8(s, variant);
+	const auto b = bytes();
+	write8(s, b[1]);
+	write8(s, b[2]);
 	if (cversion > 1)
-		write8(s, species);
+		write8(s, b[3]);
 }
 
 void creatureAppearanceGene::read(Reader& s) {
@@ -600,6 +601,25 @@ void creatureAppearanceGene::read(Reader& s) {
 	variant = read8(s);
 	if (cversion > 1)
 		species = read8(s);
+	// (the flag is put back as it is written, while the slot is a far one)
+	if (cversion == 2 && readFar(header.flags(), part, species))
+		header.flags.reserved1 = false;
+}
+
+std::array<uint8_t, 4> creatureAppearanceGene::bytes() const {
+	const uint8_t flags = header.flags();
+	// (a part byte that names no part has no room for them)
+	if (cversion == 2 && species > 255 && part < 8)
+		return {(uint8_t)(flags | FAR_SLOT), (uint8_t)(part | (species >> 8) << 3), variant, (uint8_t)species};
+	return {flags, part, variant, (uint8_t)species};
+}
+
+bool creatureAppearanceGene::readFar(uint8_t flags, uint8_t& part, uint16_t& species) {
+	if (!(flags & FAR_SLOT) || part < 8)
+		return false;
+	species = (uint16_t)((species & 255) | (part >> 3) << 8);
+	part &= 7;
+	return true;
 }
 
 void creatureFacialExpressionGene::write(Writer& s) const {

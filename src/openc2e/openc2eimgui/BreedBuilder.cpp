@@ -417,6 +417,13 @@ std::string JointsText(const std::vector<Pt>& j) {
 	return s;
 }
 
+// a slot, where a project file may say "none" instead: the slot of that name
+// goes in capitals, which are read as any others
+std::string SlotOrNone(int slot) {
+	const std::string name = breedSlotName(slot);
+	return slot == LEFT_OUT ? "none" : name == "none" ? "NONE" : name;
+}
+
 std::string Serialize(const Project& p) {
 	std::string s = "zeetures-breed-builder 1\n";
 	s += "name=" + p.name + "\n";
@@ -462,14 +469,14 @@ std::string Serialize(const Project& p) {
 		s += "trait " + line + "\n";
 	for (int i = 0; i < 14; i++) {
 		const Part& pt = p.parts[i];
-		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 ? " from=" + breedSlotName(pt.from) : pt.from == LEFT_OUT ? " from=none" : "");
+		s += fmt::format("part {} drawEach={} auto={} percent={:.1f} mirror={}{}\n", PARTS[i].letter, (int)pt.drawEach, (int)pt.autoSize, pt.percent, (int)pt.mirror, pt.from >= 0 || pt.from == LEFT_OUT ? " from=" + SlotOrNone(pt.from) : "");
 		for (auto& [age, vs] : pt.ages)
 			for (auto& [key, v] : vs)
 				s += fmt::format("view {} {} {} cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);
 		// (what the females have of their own; nothing here, and they are as the males)
 		const Hers& h = p.hers[i];
 		if (h.taken || h.sized)
-			s += fmt::format("females {}{}{}\n", PARTS[i].letter, !h.taken ? "" : " from=" + (h.from >= 0 ? breedSlotName(h.from) : h.from == LEFT_OUT ? "none" : "drawn"), h.sized ? fmt::format(" auto={} percent={:.1f}", (int)h.autoSize, h.percent) : "");
+			s += fmt::format("females {}{}{}\n", PARTS[i].letter, !h.taken ? "" : " from=" + (h.from >= 0 || h.from == LEFT_OUT ? SlotOrNone(h.from) : "drawn"), h.sized ? fmt::format(" auto={} percent={:.1f}", (int)h.autoSize, h.percent) : "");
 		for (auto& [age, vs] : h.ages)
 			for (auto& [key, v] : vs)
 				s += fmt::format("view {} {} {} sex=female cut={} joints={} file={}\n", PARTS[i].letter, age, key, (int)v.cut, JointsText(v.joints), v.file);

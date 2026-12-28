@@ -45,10 +45,7 @@ genomeFile breedGenome(int species, int slot) {
 	for (int part : {0, 1, 2, 3, 4, 0}) {
 		auto a = std::make_unique<creatureAppearanceGene>(2);
 		a->part = (uint8_t)part;
-		uint8_t sp = 0, sl = 0;
-		setGeneBreed(sp, sl, species, slot);
-		a->species = sp;
-		a->variant = sl;
+		setGeneBreed(a->species, a->variant, species, slot);
 		g.genes.push_back(std::move(a));
 	}
 	g.genes.push_back(std::make_unique<organGene>(2, false)); // (other genes are left alone)
@@ -209,6 +206,16 @@ TEST(Assimilation, GenesRewrittenAndPutBack) {
 		EXPECT_EQ(back[i].speciesByte, own[i].speciesByte);
 		EXPECT_EQ(back[i].slotByte, own[i].slotByte);
 	}
+	// a master of a four-letter slot
+	const int far = breedSlotFromName("fern");
+	for (int p = 0; p < 4; p++)
+		setGeneBreed(master.speciesByte[p], master.slotByte[p], 1, far);
+	Assimilation::rewrite(g, master);
+	EXPECT_EQ(geneBreedSpecies(Assimilation::appearanceOf(g)[1].speciesByte), 1);
+	EXPECT_EQ(geneBreedSlot(Assimilation::appearanceOf(g)[1].speciesByte, Assimilation::appearanceOf(g)[1].slotByte), far);
+	EXPECT_TRUE(Assimilation::restore(g, Assimilation::appearanceOf(g)));
+	EXPECT_EQ(geneBreedSlot(Assimilation::appearanceOf(g)[1].speciesByte, Assimilation::appearanceOf(g)[1].slotByte), far);
+	EXPECT_TRUE(Assimilation::restore(g, own));
 	// a genome that no longer matches is left alone
 	genomeFile other = breedGenome(2, 5);
 	other.genes.pop_back(); // (the organ)

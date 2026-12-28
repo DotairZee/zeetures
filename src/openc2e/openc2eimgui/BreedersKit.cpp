@@ -1188,6 +1188,48 @@ static int firstFreeSlot(int species, const ImportPlan* plan, const ImportGroup*
 	return -1;
 }
 
+// The free slots of a set to choose from, in a list with a box over it to type
+// one in: there are 475,254, so the list draws only the rows in view, and is
+// worked out from the few that are taken. (`target` is listed, taken or not.)
+static bool slotCombo(const char* id, int species, int& target, const ImportPlan& plan, const ImportGroup& g) {
+	if (!ImGui::BeginCombo(id, target < 0 ? "none free" : breedSlotName(target).c_str()))
+		return false;
+	bool chosen = false;
+	std::set<int> taken;
+	for (auto& b : KnownBreeds())
+		if (b.species == species)
+			taken.insert(b.slot);
+	for (auto& o : plan.groups)
+		if (o.species == species)
+			taken.insert(o.target);
+	std::erase_if(taken, [&](int s) { return s < 0 || s >= BREED_SLOTS || s == target || slotFree(species, s, &plan, &g); });
+	static char typed[8] = "";
+	if (ImGui::IsWindowAppearing())
+		typed[0] = 0;
+	ImGui::SetNextItemWidth(60);
+	const bool entered = ImGui::InputTextWithHint("##typed", "type", typed, sizeof(typed), ImGuiInputTextFlags_EnterReturnsTrue);
+	const int wanted = breedSlotFromName(typed);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("%s", typed[0] && wanted < 0 ? "That is not a slot name (a to z, one to four letters)." : taken.count(wanted) ? "That slot is taken." : "Type a slot's name, one to four letters, and press Enter.");
+	if (entered && wanted >= 0 && !taken.count(wanted)) {
+		target = wanted, chosen = true;
+		ImGui::CloseCurrentPopup();
+	}
+	ImGuiListClipper rows;
+	rows.Begin(BREED_SLOTS - (int)taken.size());
+	while (rows.Step())
+		for (int row = rows.DisplayStart; row < rows.DisplayEnd; row++) {
+			int s = row; // (the row-th that is free)
+			for (int t : taken)
+				if (t <= s)
+					s++;
+			if (ImGui::Selectable(breedSlotName(s).c_str(), s == target))
+				target = s, chosen = true;
+		}
+	ImGui::EndCombo();
+	return chosen;
+}
+
 static std::string renamed(const std::string& name, int target, int species = -1);
 
 // an installed breed file (the game's folders or the user's), by name;
@@ -1641,6 +1683,17 @@ static void planImport(const std::vector<std::string>& picked) {
 					f.parts.insert((char)(plan->files[i].name[0] | 0x20));
 			}
 			facts.push_back(f);
+		}
+		// (an object's picture whose name only looks like a body part's, not a
+		// breed's nor new pictures for one here: BreedSlots.h)
+		for (size_t gi = plan->groups.size(); gi-- > 0;) {
+			const ImportGroup& g = plan->groups[gi];
+			auto here = [&](const BreedInfo& b) { return b.imported && (b.origSlot >= 0 ? b.origSlot : b.slot) == g.slot; };
+			if (!slotMayBeAWord(g.slot) || facts[gi].bodyData > 0 || facts[gi].usedByGenome || std::any_of(KnownBreeds().begin(), KnownBreeds().end(), here))
+				continue;
+			plan->skipped.insert(plan->skipped.end(), g.files.begin(), g.files.end());
+			plan->groups.erase(plan->groups.begin() + (long)gi);
+			facts.erase(facts.begin() + (long)gi);
 		}
 		auto stray = StrayBreedGroups(facts);
 		for (size_t gi = 0; gi < plan->groups.size(); gi++) {
@@ -2379,13 +2432,7 @@ static void SlotDialog(ImportPlan& plan) {
 			ImGui::SetNextItemWidth(70);
 			if (other < 0 || !slotFree(g.species, other, &plan, &g))
 				other = g.target;
-			if (ImGui::BeginCombo("##other", breedSlotName(other).c_str())) {
-				for (int s = 0; s < BREED_SLOTS; s++)
-					if (slotFree(g.species, s, &plan, &g))
-						if (ImGui::Selectable(breedSlotName(s).c_str(), s == other))
-							other = s;
-				ImGui::EndCombo();
-			}
+			slotCombo("##other", g.species, other, plan, g);
 			ImGui::SameLine();
 			if (ImGui::Button("Use it")) {
 				g.target = other;
@@ -2476,13 +2523,7 @@ static void ImportReview() {
 		const bool fixed = plan.takesPlace(g) || g.patches >= 0; // (where the living ones are)
 		if (fixed)
 			ImGui::BeginDisabled();
-		if (ImGui::BeginCombo("##slot", g.target < 0 ? "none free" : breedSlotName(g.target).c_str())) {
-			for (int s = 0; s < BREED_SLOTS; s++)
-				if (s == g.target || slotFree(g.species, s, &plan, &g))
-					if (ImGui::Selectable(breedSlotName(s).c_str(), s == g.target))
-						g.target = s;
-			ImGui::EndCombo();
-		}
+		slotCombo("##slot", g.species, g.target, plan, g);
 		if (fixed)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
@@ -2923,14 +2964,14 @@ void BreedsPage() {
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextUnformatted("Move to the norn set as");
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(50);
+			ImGui::SetNextItemWidth(60);
 			ImGui::InputText("##nornletter", letter, sizeof(letter));
 			ImGui::SameLine();
 			if (ImGui::Button("Move")) {
 				int slot = breedSlotFromName(letter);
 				std::string err;
 				if (slot < 0)
-					s_breed_message = "That is not a slot name (a-z, then aa ... zz, then aaa ...).";
+					s_breed_message = "That is not a slot name (a to z, one to four letters).";
 				else if (MoveBreedToNornSet(*b, slot, err)) {
 					s_breed_message = fmt::format("Moved to norn slot {}.", breedSlotName(slot));
 					sel_species = 0;
@@ -2952,14 +2993,14 @@ void BreedsPage() {
 			ImGui::AlignTextToFramePadding();
 			ImGui::Text("Move to %s slot", BreedSpeciesName(b->species));
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(50);
+			ImGui::SetNextItemWidth(60);
 			ImGui::InputText("##moveslot", slotName, sizeof(slotName));
 			ImGui::SameLine();
 			if (ImGui::Button("Move##toslot")) {
 				int slot = breedSlotFromName(slotName);
 				std::string err;
 				if (slot < 0)
-					s_breed_message = "That is not a slot name (a-z, then aa ... zz, then aaa ...).";
+					s_breed_message = "That is not a slot name (a to z, one to four letters).";
 				else if (MoveBreedTo(BreedInfo(*b), b->species, slot, err)) {
 					s_breed_message = fmt::format("Moved to slot {}.", breedSlotName(slot));
 					sel_slot = slot;
@@ -3097,7 +3138,7 @@ void BreedsPage() {
 	if (!s_breed_message.empty())
 		ImGui::TextWrapped("%s", s_breed_message.c_str());
 	else
-		KitNote("Slots run a-z, then aa ... zz, then aaa ... (16,384 for each species;\na creature in a slot past iv cannot go back to the original game).");
+		KitNote("Slots: a-z, aa-zz, aaa-zzz, and aaaa-zzzz (475,254 for each species).\nA creature in a slot past iv cannot go back to the original game.");
 	ImGui::EndChild();
 }
 

@@ -22,6 +22,7 @@
 #include "common/Exception.h"
 #include "openc2e/creatures/lifestage.h"
 
+#include <array>
 #include <memory>
 #include <stdint.h>
 #include <string>
@@ -132,6 +133,7 @@ class gene {
 
 	virtual void write(Writer&) const = 0;
 	virtual void read(Reader&) = 0;
+	virtual uint8_t flagsByte() const { return header.flags(); } // the header's flags as written
 
 	friend class genomeFile;
 
@@ -528,15 +530,29 @@ class creatureAppearanceGene : public creatureGene {
 
 	void write(Writer&) const;
 	void read(Reader&);
+	uint8_t flagsByte() const { return bytes()[0]; }
 
   public:
 	uint8_t part;
 	uint8_t variant;
-	uint8_t species; // genusofdonor; not present in c1
+	uint16_t species; // genusofdonor; not present in c1 (C2: with the breed slot's upper bits, creatures/BreedSlots.h)
 
 	creatureAppearanceGene(uint8_t v)
 		: creatureGene(v) {}
 	const char* name() { return "Appearance"; }
+
+	// A C2 breed slot past 16383 ("xfe", so all of those with four letters)
+	// has five bits more than the slot and species bytes hold. They go in
+	// the part byte's upper five (parts are 0-4), and the header's flag 64,
+	// which no gene had set, says so. Without the flag the part byte is what
+	// it always was: a mutation can put any number there, and creatures have
+	// 10, 11, and 212, which name no part and must go on naming none.
+	static constexpr uint8_t FAR_SLOT = 64;
+	// a gene's flags, part, slot, and species bytes, as a genome has them
+	std::array<uint8_t, 4> bytes() const;
+	// ... and back: the part and the species taken from the flags and those
+	// two bytes. True if the slot is one of the far ones.
+	static bool readFar(uint8_t flags, uint8_t& part, uint16_t& species);
 };
 
 //! gene: pose

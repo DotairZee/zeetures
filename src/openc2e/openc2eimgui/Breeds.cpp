@@ -14,6 +14,7 @@
 #include "fileformats/genomeFile.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -91,7 +92,7 @@ bool ParseBreedFileName(const std::string& filename, char& part, int& species, b
 	if (dot == std::string::npos)
 		return false;
 	std::string stem = n.substr(0, dot);
-	if (stem.size() < 4 || stem.size() > 6)
+	if (stem.size() < 4 || stem.size() > 7)
 		return false;
 	if (stem[0] < 'a' || stem[0] > 'q' || stem[1] < '0' || stem[1] > '7' || stem[2] < '0' || stem[2] > '6')
 		return false;
@@ -221,6 +222,8 @@ std::vector<BreedInfo>& KnownBreeds(bool rescan) {
 		b.origSlot = f.size() > 6 && !f[6].empty() ? breedSlotFromName(f[6]) : -1;
 		b.origSpecies = f.size() > 7 && !f[7].empty() ? std::atoi(f[7].c_str()) : -1;
 	}
+	// (an object's picture that only looks like a body part's: BreedSlots.h)
+	std::erase_if(found, [](auto& e) { return slotMayBeAWord(e.second.slot) && !e.second.imported && !e.second.bodyData; });
 	// the old files of a breed moved to another set are kept for creatures
 	// hatched before, but are not a breed of their own
 	for (auto it = found.begin(); it != found.end();) {
@@ -301,7 +304,8 @@ static int appearancePart(char x) {
 }
 
 // Edits a C2 genome's appearance genes in place, byte for byte: each is
-// "gene", type 2, subtype 2, five header bytes, then part, slot, species.
+// "gene", type 2, subtype 2, five header bytes (the third its flags, which
+// say whether the slot is a far one), then part, slot, species.
 // Patching keeps everything else exactly as it was, including what follows
 // "gend" in the genome's 36001-byte block. The raw scan must find exactly
 // the appearance genes the genome reader finds, or the genome is left
@@ -341,14 +345,15 @@ static std::vector<uint8_t> editGenome(const std::vector<uint8_t>& bytes, F edit
 		bool changed = false;
 		for (size_t k = 0; k < at.size(); k++) {
 			auto* a = parsed[k];
-			if (out[at[k]] != a->part || out[at[k] + 1] != a->variant || out[at[k] + 2] != a->species) {
+			auto same = [&](const std::array<uint8_t, 4>& b) { return out[at[k] - 2] == b[0] && std::equal(b.begin() + 1, b.end(), out.begin() + at[k]); };
+			if (!same(a->bytes())) {
 				fmt::print("Breeds: genome bytes don't match its genes; unchanged\n");
 				return bytes;
 			}
 			if (edit(*a)) {
-				out[at[k]] = a->part;
-				out[at[k] + 1] = a->variant;
-				out[at[k] + 2] = a->species;
+				const auto b = a->bytes();
+				out[at[k] - 2] = b[0];
+				std::copy(b.begin() + 1, b.end(), out.begin() + at[k]);
 				changed = true;
 			}
 		}

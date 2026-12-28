@@ -126,7 +126,7 @@ TEST(BreedImport, BodyPartFileStems) {
 	EXPECT_FALSE(isBreedFileStem("syst"));
 	EXPECT_FALSE(isBreedFileStem("eggs"));
 	EXPECT_FALSE(isBreedFileStem("a04"));
-	EXPECT_FALSE(isBreedFileStem("a04kaaa"));
+	EXPECT_FALSE(isBreedFileStem("a04kaaaa")); // (up to four letters: BreedSlotsTest)
 }
 
 TEST(BreedImport, ChangesAreSeenOnceByEachCache) {

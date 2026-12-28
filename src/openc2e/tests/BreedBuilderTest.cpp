@@ -1,6 +1,7 @@
 // The Breed Builder's project files, its drawing sheet, and how far a walk
 // carries a creature (openc2eimgui/BreedBuilder*.cpp): what needs no game.
 
+#include "creatures/BreedSlots.h"
 #include "openc2e/creatures/Flight.h"
 #include "openc2e/openc2eimgui/BreedBuilderInternal.h"
 #include "openc2e/openc2eimgui/BreedPictures.h"
@@ -55,6 +56,14 @@ TEST(BreedBuilder, ProjectsKeepWhereTheirPartsAreFrom) {
 	ASSERT_TRUE(Deserialize("zeetures-breed-builder 1\nname=Old\npart a drawEach=0 auto=1 percent=100.0 mirror=1\n", back));
 	EXPECT_EQ(back.parts[1].from, NOT_TAKEN);
 	EXPECT_EQ(back.step, 0);
+	// (a slot can be called "none", which is what a part left out says)
+	p.slot = breedSlotFromName("fern"), p.parts[1].from = breedSlotFromName("none");
+	p.hers[2].taken = true, p.hers[2].from = breedSlotFromName("none");
+	ASSERT_TRUE(Deserialize(Serialize(p), back));
+	EXPECT_EQ(breedSlotName(back.slot), "fern");
+	EXPECT_EQ(breedSlotName(back.parts[1].from), "none");
+	EXPECT_EQ(back.parts[6].from, LEFT_OUT);
+	EXPECT_EQ(breedSlotName(back.hers[2].from), "none");
 }
 
 namespace {

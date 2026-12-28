@@ -82,7 +82,8 @@ void sneezed(Agent* sneezer);
 enum Part { HEAD = 0, BODY = 1, LEGS = 2, ARMS = 3, TAIL = 4, NUM_PARTS = 5 };
 const char* partName(int part); // "head" ... "tail"
 
-// a breed, part by part, as an appearance gene's two bytes (BreedSlots.h)
+// a breed, part by part, as an appearance gene's species and slot "bytes"
+// (BreedSlots.h: the species' has more than 8 bits for a far slot)
 struct Breed {
 	bool have[NUM_PARTS] = {false, false, false, false, false};
 	int speciesByte[NUM_PARTS] = {0, 0, 0, 0, 0}, slotByte[NUM_PARTS] = {0, 0, 0, 0, 0};

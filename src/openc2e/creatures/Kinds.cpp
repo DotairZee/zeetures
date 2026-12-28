@@ -21,6 +21,7 @@
 #include "Agent.h"
 #include "World.h"
 #include "common/devenv.h"
+#include "creatures/BreedSlots.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
@@ -237,8 +238,7 @@ bool makeC1Genome(genomeFile& g, int slot) {
 	std::vector<std::unique_ptr<gene>> kept;
 	for (auto& gn : g.genes) {
 		if (auto* a = dynamic_cast<creatureAppearanceGene*>(gn.get())) {
-			a->variant = (uint8_t)slot;
-			a->species = 1;
+			setGeneBreed(a->species, a->variant, 1, slot);
 		} else if (auto* in = dynamic_cast<creatureInstinctGene*>(gn.get())) {
 			bool keep = false;
 			if (!hit && in->action == 13 && in->lobes[0] == 2 && in->neurons[0] == 36 && in->lobes[1] == 1 && in->neurons[1] == 11)
@@ -412,8 +412,7 @@ bool makeC1StockGenome(genomeFile& g, genomeFile& c1, const std::vector<std::str
 	for (auto& gn : g.genes) {
 		gene* x = gn.get();
 		if (auto* a = dynamic_cast<creatureAppearanceGene*>(x)) {
-			a->variant = (uint8_t)slot;
-			a->species = 1;
+			setGeneBreed(a->species, a->variant, 1, slot);
 		} else if (dynamic_cast<creatureInstinctGene*>(x)) {
 			if (!instinctsPlaced)
 				placeInstincts();
@@ -552,10 +551,8 @@ bool writeC1Genome(int slot, std::string& why) {
 		if (!converted) {
 			// (no Creatures 1 here: C2's own grendel in the C1 pictures)
 			for (auto& gn : g.genes)
-				if (auto* a = dynamic_cast<creatureAppearanceGene*>(gn.get())) {
-					a->variant = (uint8_t)slot;
-					a->species = 1;
-				}
+				if (auto* a = dynamic_cast<creatureAppearanceGene*>(gn.get()))
+					setGeneBreed(a->species, a->variant, 1, slot);
 			fmt::print("* C1 grendels, stock: no Creatures 1 grendel genome found beside the game; C2's own grendel in their pictures\n");
 		}
 	} else if (!makeC1Genome(g, slot)) {

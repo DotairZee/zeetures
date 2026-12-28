@@ -1751,7 +1751,10 @@ std::string AlsoSays(const RawGene& g) {
 			case 1: return n ? SpeciesWord(d[0]) : "";
 			case 2: {
 				static const char* parts[] = {"Head", "Body", "Legs", "Arms", "Tail"};
-				return n >= 3 && d[0] < 5 ? fmt::format("{} of {} breed {}", parts[d[0]], SpeciesWord(geneBreedSpecies(d[2])), breedSlotName(geneBreedSlot(d[2], d[1]))) : "";
+				uint8_t part = n >= 3 ? d[0] : 255;
+				uint16_t species = n >= 3 ? d[2] : 0;
+				creatureAppearanceGene::readFar(g.b[5], part, species); // (a slot of four letters)
+				return part < 5 ? fmt::format("{} of {} breed {}", parts[part], SpeciesWord(geneBreedSpecies(species)), breedSlotName(geneBreedSlot(species, d[1]))) : "";
 			}
 			case 3: return n > 1 ? fmt::format("pose {}: {}", d[0], std::string(d + 1, d + n)) : "";
 			case 4: {
@@ -1984,7 +1987,11 @@ void EveryGene() {
 	} else {
 		for (size_t i = 0; i < names.size() && DATA + i < g.b.size(); i++) {
 			ImGui::PushID((int)i);
-			int v = g.b[DATA + i];
+			// (a part whose breed's slot has four letters: its own three bits,
+			// and the slot's five kept as they are)
+			const int slotBits = i == 0 && g.b[0] == 2 && g.b[1] == 2 && (g.b[5] & creatureAppearanceGene::FAR_SLOT) ? g.b[DATA] & 248 : 0;
+			const int was = g.b[DATA + i] - slotBits;
+			int v = was;
 			const bool chemical = names[i].find("hemical") != std::string::npos && !(g.b[0] == 1 && g.b[1] == 3);
 			const float wide = chemical ? 200 : 100;
 			const char* label = names[i].c_str();
@@ -2001,8 +2008,8 @@ void EveryGene() {
 				}
 			} else {
 				ImGui::InputInt(label, &v, 1, 16);
-				if (ImGui::IsItemDeactivatedAfterEdit() || (v != g.b[DATA + i] && !ImGui::IsItemActive()))
-					SetGeneByte(g, DATA + (int)i, std::clamp(v, 0, 255));
+				if (ImGui::IsItemDeactivatedAfterEdit() || (v != was && !ImGui::IsItemActive()))
+					SetGeneByte(g, DATA + (int)i, slotBits + std::clamp(v, 0, slotBits ? 7 : 255));
 			}
 			ImGui::PopID();
 		}
