@@ -9,8 +9,10 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <gtest/gtest.h>
 #include <string>
+#include <vector>
 
 using BreedTraits::Traits;
 
@@ -139,6 +141,32 @@ TEST(BreedTraits, SoundsAndPicturesAreLookedAt) {
 	EXPECT_FALSE(BreedTraits::isPng({}));
 	EXPECT_FALSE(BreedTraits::isWav({'M', 'Z', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}));
 	EXPECT_FALSE(BreedTraits::isPng({'R', 'I', 'F', 'F'}));
+}
+
+// The Help: every link in it goes to a topic there is, and the Breed Builder's
+// lessons are numbered in order, eight and one more.
+TEST(BreedTraits, TheHelpsLinksAndLessons) {
+	std::ifstream in(std::filesystem::path(__FILE__).parent_path() / "../../../data/help/help-topics.md");
+	if (!in)
+		GTEST_SKIP() << "the help's text is not beside the source";
+	std::set<std::string> topics, links;
+	std::vector<std::string> lessons;
+	std::string line, topic;
+	while (std::getline(in, line)) {
+		if (line.rfind("## ", 0) == 0)
+			topics.insert(topic = line.substr(3));
+		if (topic == "Breed Builder Tutorial" && line.rfind("### ", 0) == 0)
+			lessons.push_back(line.substr(4));
+		for (size_t at = 0; (at = line.find("[[", at)) != std::string::npos; at += 2) {
+			const std::string to = line.substr(at + 2, line.find("]]", at) - at - 2);
+			links.insert(to.substr(0, to.find('|')));
+		}
+	}
+	for (auto& l : links)
+		EXPECT_TRUE(topics.count(l)) << l;
+	ASSERT_EQ(lessons.size(), 9u);
+	for (int i = 0; i < 8; i++)
+		EXPECT_EQ(lessons[i].rfind(std::to_string(i + 1) + ". ", 0), 0u) << lessons[i];
 }
 
 // The Help's Pheromone Guide (data/help/help-topics.md): every rule it shows,

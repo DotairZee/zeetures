@@ -8,6 +8,7 @@
 //   ## A topic
 //   ### A heading in it
 //   - a bullet
+//   1. a numbered step
 //   any other line: a paragraph
 //   **words** in gold; [[A topic]] or [[A topic|words]] links to it
 //
@@ -23,6 +24,7 @@
 #include "common/devenv.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/core.h>
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -40,7 +42,8 @@ struct Run {
 	int link = -1; // a topic
 };
 struct Line {
-	enum Kind { paragraph, bullet, heading } kind = paragraph;
+	enum Kind { paragraph, bullet, step, heading } kind = paragraph;
+	std::string number; // (a step's, "1.")
 	std::vector<Run> runs;
 };
 struct Topic {
@@ -139,6 +142,10 @@ void load() {
 		} else if (line.rfind("- ", 0) == 0) {
 			l.kind = Line::bullet;
 			rest = line.substr(2);
+		} else if (const size_t dot = line.find(". "); dot > 0 && dot < 3 && std::all_of(line.begin(), line.begin() + dot, [](unsigned char c) { return std::isdigit(c); })) {
+			l.kind = Line::step;
+			l.number = line.substr(0, dot + 1);
+			rest = line.substr(dot + 2);
 		}
 		l.runs = runsOf(rest);
 		for (auto& r : l.runs)
@@ -272,6 +279,35 @@ int drawRuns(const std::vector<Run>& runs, const std::vector<std::string>& marks
 	return clicked;
 }
 
+// a line of a topic; the topic of a link in it that was clicked, or -1
+int drawLine(const Line& l, const std::vector<std::string>& marks) {
+	const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
+	int clicked = -1;
+	if (l.kind == Line::heading) {
+		ImGui::SetWindowFontScale(1.15f);
+		clicked = drawRuns(l.runs, marks, GOLD);
+		ImGui::SetWindowFontScale(1.0f);
+	} else if (l.kind == Line::bullet) {
+		const float indent = 16;
+		ImVec2 at = ImGui::GetCursorScreenPos();
+		ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(at.x + 6, at.y + ImGui::GetTextLineHeight() * 0.55f), 2.2f, GOLD);
+		ImGui::Indent(indent);
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Unindent(indent);
+	} else if (l.kind == Line::step) {
+		const float indent = ImGui::CalcTextSize("0. ").x + 4;
+		ImGui::GetWindowDrawList()->AddText(ImGui::GetCursorScreenPos(), GOLD, l.number.c_str());
+		ImGui::Indent(indent);
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Unindent(indent);
+		ImGui::Dummy(ImVec2(1, 1));
+	} else {
+		clicked = drawRuns(l.runs, marks, text);
+		ImGui::Dummy(ImVec2(1, 2));
+	}
+	return clicked;
+}
+
 void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 	ImGui::SetWindowFontScale(1.45f);
 	ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(GOLD), "%s", t.title.c_str());
@@ -279,29 +315,12 @@ void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 	ImGui::TextDisabled("%s", t.group.c_str());
 	ImGui::Separator();
 	ImGui::Spacing();
-	const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
 	int to = -1;
 	bool firstLine = true;
 	for (auto& l : t.lines) {
-		int clicked = -1;
-		if (l.kind == Line::heading) {
-			if (!firstLine)
-				ImGui::Dummy(ImVec2(1, 4));
-			ImGui::SetWindowFontScale(1.15f);
-			clicked = drawRuns(l.runs, marks, GOLD);
-			ImGui::SetWindowFontScale(1.0f);
-		} else if (l.kind == Line::bullet) {
-			const float indent = 16;
-			ImVec2 at = ImGui::GetCursorScreenPos();
-			ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(at.x + 6, at.y + ImGui::GetTextLineHeight() * 0.55f), 2.2f, GOLD);
-			ImGui::Indent(indent);
-			clicked = drawRuns(l.runs, marks, text);
-			ImGui::Unindent(indent);
-		} else {
-			clicked = drawRuns(l.runs, marks, text);
-			ImGui::Dummy(ImVec2(1, 2));
-		}
-		if (clicked >= 0)
+		if (l.kind == Line::heading && !firstLine)
+			ImGui::Dummy(ImVec2(1, 4));
+		if (const int clicked = drawLine(l, marks); clicked >= 0)
 			to = clicked;
 		firstLine = false;
 	}
@@ -309,7 +328,48 @@ void drawTopic(const Topic& t, const std::vector<std::string>& marks) {
 		goTo(to);
 }
 
+// the lines of a topic's section, its heading first: [from, to)
+std::pair<size_t, size_t> sectionOf(const Topic& t, int section) {
+	std::vector<size_t> at;
+	for (size_t i = 0; i < t.lines.size(); i++)
+		if (t.lines[i].kind == Line::heading)
+			at.push_back(i);
+	if (section < 0 || section >= (int)at.size())
+		return {0, 0};
+	return {at[section], section + 1 < (int)at.size() ? at[section + 1] : t.lines.size()};
+}
+
 } // namespace
+
+int HelpSections(const std::string& topic) {
+	load();
+	const int t = findTopic(topic);
+	return t < 0 ? 0 : (int)std::count_if(s_topics[t].lines.begin(), s_topics[t].lines.end(), [](auto& l) { return l.kind == Line::heading; });
+}
+
+std::string HelpSectionTitle(const std::string& topic, int section) {
+	load();
+	std::string title;
+	if (const int t = findTopic(topic); t >= 0)
+		if (const auto [from, to] = sectionOf(s_topics[t], section); to > from)
+			for (auto& r : s_topics[t].lines[from].runs)
+				title += r.text;
+	return title;
+}
+
+void DrawHelpSection(const std::string& topic, int section) {
+	load();
+	const int t = findTopic(topic);
+	if (t < 0)
+		return;
+	int go = -1;
+	const auto [from, to] = sectionOf(s_topics[t], section);
+	for (size_t i = from + 1; i < to; i++)
+		if (const int clicked = drawLine(s_topics[t].lines[i], {}); clicked >= 0)
+			go = clicked;
+	if (go >= 0)
+		OpenHelpTopic(s_topics[go].title);
+}
 
 void SetHelpOpen(bool open) {
 	s_open = open;
@@ -329,6 +389,7 @@ static std::string topicInFront() {
 		return "";
 	std::string name = w->RootWindow->Name;
 	name = name.substr(0, name.find("##"));
+	name = name.substr(0, name.find("   -   ")); // ("Breed Builder   -   Sapphire Norns, step by step")
 	load();
 	return findTopic(name) >= 0 ? name : "";
 }

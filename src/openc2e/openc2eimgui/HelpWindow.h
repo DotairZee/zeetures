@@ -17,4 +17,12 @@ void OpenHelpHere();
 void OpenHelpForTest(const std::string& topicAndSearch);
 void DrawHelpWindow();
 
+// A topic taken a heading at a time, for a pane of another window (the Breed
+// Builder's tutorial). What comes before the first heading is not one of them.
+int HelpSections(const std::string& topic);
+std::string HelpSectionTitle(const std::string& topic, int section);
+// its text (not the heading), wrapped to the room there is; a link opens the
+// Help window
+void DrawHelpSection(const std::string& topic, int section);
+
 } // namespace Openc2eImgui

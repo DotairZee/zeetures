@@ -480,6 +480,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
 	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp
+	src/openc2e/openc2eimgui/BreedBuilderTutorial.cpp
 	src/openc2e/openc2eimgui/BreedBuilderGenome.cpp
 	src/openc2e/openc2eimgui/BreedBuilderColour.cpp
 	src/openc2e/openc2eimgui/BreedBuilderRules.cpp

@@ -3326,8 +3326,17 @@ void SexToggle(Section what) {
 			ImGuiUtils::SetTooltip(what == LOOKS ? "Take away every picture, piece, and size the females have of their own." : "Take away every colour the females have of their own.");
 		ImGui::SameLine(0, 10);
 	}
+	// (the tutorial at the end of the row, the words wrapped short of it)
+	const float left = ImGui::GetCursorPosX(), end = left + ImGui::GetContentRegionAvail().x - ButtonWidth("Tutorial") - 12, top = ImGui::GetCursorPosY();
+	TutorialButton();
+	ImGui::SameLine();
+	ImGui::SetCursorPos(ImVec2(left, top));
+	ImGui::BeginGroup();
 	ImGui::AlignTextToFramePadding();
-	Hint(what == VOICES ? "This only chooses who you hear. How much deeper or higher the males are is the Males slider." : what == ALIKE ? "Males and females share everything here: this only chooses who you see, hear, and test." : s_previewFemale ? "What you change now is the females' alone. In all else they follow the males." : own ? "Females follow the males, but for what they have of their own." : "Females are the same, until you change something with Female on.");
+	ImGui::PushTextWrapPos(end);
+	ImGui::TextDisabled("%s", what == VOICES ? "This only chooses who you hear. How much deeper or higher the males are is the Males slider." : what == ALIKE ? "Males and females share everything here: this only chooses who you see, hear, and test." : s_previewFemale ? "What you change now is the females' alone. In all else they follow the males." : own ? "Females follow the males, but for what they have of their own." : "Females are the same, until you change something with Female on.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
 }
 
 void Heading(const char* text) {
@@ -3421,6 +3430,57 @@ bool BreedBuilderHasKey(int key, bool ctrl) {
 void ToggleBreedBuilder() {
 	s_open = !s_open;
 }
+
+// what the window shows, drawn; which other windows may go with it
+enum Shown { NOTHING_OPEN,
+	STEPS_SHOWN,
+	WORK };
+static Shown Contents() {
+	if (WizardShown()) { // (the opening screen and the seven steps: BreedBuilderWizard.cpp)
+		Wizard();
+		return STEPS_SHOWN;
+	}
+	ProjectBar();
+	if (WizardShown()) // (just gone to the main screen, or to the steps: shown from the next frame on)
+		return NOTHING_OPEN;
+	if (!s_message.empty()) {
+		ImGui::PushTextWrapPos(0);
+		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
+		ImGui::PopTextWrapPos();
+	}
+	if (!s_haveProject) {
+		ImGui::Spacing();
+		ImGui::TextWrapped("Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.");
+		return NOTHING_OPEN;
+	}
+	struct TabDef {
+		const char* name;
+		void (*draw)();
+		Section sexes = ALIKE;
+	};
+	static const TabDef tabs[] = {
+		{"Sprites", SpritesTab, LOOKS},
+		{"Genome", GenomeTab},
+		{"Rules", RulesTab},
+		{"Colour", ColourTab, COLOURS},
+		{"Egg", EggTab},
+		{"Voice", VoiceTab, VOICES},
+		{"Description", DescriptionTab},
+	};
+	if (ImGui::BeginTabBar("builder")) {
+		for (auto& t : tabs)
+			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
+				if (s_goTab == t.name)
+					s_goTab.clear();
+				SexToggle(t.sexes);
+				t.draw();
+				ImGui::EndTabItem();
+			}
+		ImGui::EndTabBar();
+	}
+	return WORK;
+}
+
 
 void DrawBreedBuilder() {
 	if (engine.version != 2)
@@ -3595,6 +3655,8 @@ void DrawBreedBuilder() {
 			if (const size_t at = steps.find("wings:"); at != std::string::npos)
 				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
+			if (const size_t at = steps.find("lesson:"); at != std::string::npos) // ("lesson:3": the tutorial, open there)
+				OpenTutorial(std::atoi(steps.c_str() + at + 7) - 1);
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
 				s_animations.clear();
@@ -3669,56 +3731,22 @@ void DrawBreedBuilder() {
 	}
 	ImGui::PushTextWrapPos(0); // (all the kit's text wraps: see BeginPanel)
 	UndoKeys();
-	if (WizardShown()) { // (the opening screen and the seven steps: BreedBuilderWizard.cpp)
-		Wizard();
-		ImGuiUtils::EndWindow();
-		ExportWindow();
-		return;
-	}
-	ProjectBar();
-	if (WizardShown()) { // (just gone to the main screen, or to the steps: shown from the next frame on)
-		ImGuiUtils::EndWindow();
-		return;
-	}
-	if (!s_message.empty()) {
-		ImGui::PushTextWrapPos(0);
-		ImGui::TextColored(ImColor(GOLD), "%s", s_message.c_str());
-		ImGui::PopTextWrapPos();
-	}
-	if (!s_haveProject) {
-		ImGui::Spacing();
-		ImGui::TextWrapped("Make a new breed: Project > New breed, with a name and a species. Each breed is a project of its own, saved as you go.");
-		ImGuiUtils::EndWindow();
-		return;
-	}
-	struct TabDef {
-		const char* name;
-		void (*draw)();
-		Section sexes = ALIKE;
-	};
-	static const TabDef tabs[] = {
-		{"Sprites", SpritesTab, LOOKS},
-		{"Genome", GenomeTab},
-		{"Rules", RulesTab},
-		{"Colour", ColourTab, COLOURS},
-		{"Egg", EggTab},
-		{"Voice", VoiceTab, VOICES},
-		{"Description", DescriptionTab},
-	};
-	if (ImGui::BeginTabBar("builder")) {
-		for (auto& t : tabs)
-			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
-				if (s_goTab == t.name)
-					s_goTab.clear();
-				SexToggle(t.sexes);
-				t.draw();
-				ImGui::EndTabItem();
-			}
-		ImGui::EndTabBar();
+	const ImVec2 taught = TutorialRoom(), room = ImGui::GetContentRegionAvail(), gap = ImGui::GetStyle().ItemSpacing;
+	const bool lesson = taught.x > 0;
+	if (lesson)
+		BeginPanel("work", ImVec2(taught.y > 0 ? 0 : room.x - taught.x - gap.x, taught.y > 0 ? room.y - taught.y - gap.y : 0));
+	const Shown shown = Contents();
+	if (lesson) {
+		ImGui::EndChild();
+		if (taught.y <= 0)
+			ImGui::SameLine();
+		TutorialPane();
 	}
 	ImGuiUtils::EndWindow();
-	ChecklistWindow();
-	ExportWindow();
+	if (shown == WORK)
+		ChecklistWindow();
+	if (shown != NOTHING_OPEN)
+		ExportWindow();
 }
 
 } // namespace Openc2eImgui

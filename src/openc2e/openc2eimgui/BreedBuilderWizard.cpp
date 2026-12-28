@@ -1086,6 +1086,11 @@ void ListOfThem(float room, Wanted& want) {
 
 void Opening() {
 	FindYours();
+	{
+		const ImVec2 top = ImGui::GetCursorPos();
+		TutorialButton();
+		ImGui::SetCursorPos(top);
+	}
 	Intro("Breed Builder", "Make a breed of your own: how they look, what they are like, and what they can do.", false);
 	std::vector<Card> two(2);
 	two[0].title = "Step by step", two[0].on = true;
@@ -1935,7 +1940,13 @@ void SoFar() {
 void Rail() {
 	const float w = ImGui::GetContentRegionAvail().x, last = ButtonWidth("Advanced...") + 12, home = ButtonWidth("Main Screen") + 30, gap = 3;
 	const float each = std::floor((w - home - last - gap * 8 - 5) / 7), h = ImGui::GetFrameHeight() + 10;
-	const bool named = each >= ImGui::CalcTextSize("Egg and voice").x + 36;
+	// (all as wide as one another, or, where the longest name would not fit, as
+	// wide as their names want; only numbers where even that is too much)
+	float names = 0;
+	for (auto* s : STEPS)
+		names += ImGui::CalcTextSize(s).x + 36;
+	const bool even = each >= ImGui::CalcTextSize("Egg and voice").x + 36, named = even || each * 7 >= names;
+	auto width = [&](int i) { return even || !named ? each : std::floor(ImGui::CalcTextSize(STEPS[i]).x + 36 + (each * 7 - names) / 7); };
 	int go = 0;
 	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(gap, 4));
 	if (MainScreenButton(home, h)) {
@@ -1947,7 +1958,7 @@ void Rail() {
 		ImGui::PushID(i);
 		const bool on = s_page == i + 1, done = s_page > i + 1;
 		const bool blocked = s_page == 1 && i > 0 && !NameTrouble().empty();
-		if (ImGui::InvisibleButton("step", ImVec2(each, h)) && !on && !blocked)
+		if (ImGui::InvisibleButton("step", ImVec2(width(i), h)) && !on && !blocked)
 			go = i + 1;
 		const bool over = ImGui::IsItemHovered() && !blocked;
 		if (over && !named)

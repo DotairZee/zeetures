@@ -290,6 +290,12 @@ inline void BeginPanel(const char* id, ImVec2 size, ImGuiChildFlags child = 0, I
 }
 // the next item on the same line if it has room for its width there, else on the next
 void Along(float width, float apart = -1);
+// The tutorial, a lesson at a time beside the work (BreedBuilderTutorial.cpp)
+void TutorialButton(); // at the right of the row begun
+// the room it takes of the window: at its side, or, in a narrow one, below
+ImVec2 TutorialRoom();
+void TutorialPane();
+void OpenTutorial(int lesson = -1); // (-1: where it was left)
 float ButtonWidth(const char* label);
 float CheckWidth(const char* label); // (a checkbox or radio button)
 float TextWidth(const char* text);
