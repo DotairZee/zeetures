@@ -15,12 +15,14 @@ struct BreedInfo;
 namespace BreedPictures {
 
 // asks for a folder, then saves them there in a new folder of the breed's name
-void ask(const Openc2eImgui::BreedInfo& breed);
+// (who: which window asks, and so is told how it goes)
+enum Who { HATCHERY, BUILDER };
+void ask(const Openc2eImgui::BreedInfo& breed, Who who = HATCHERY);
 bool busy();
 // a few files at a time, so that the game goes on; every frame, whatever is open
 void tick();
 // what is to be said of it, once for each change; false if nothing new
-bool news(std::string& message);
+bool news(std::string& message, Who who = HATCHERY);
 
 // (for the tests) a name that is safe as a folder's on every system
 std::string folderName(const std::string& breed);

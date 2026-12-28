@@ -5,6 +5,8 @@
 
 #include "BreedBuilder.h"
 #include "BreedBuilderInternal.h"
+#include "BreedPictures.h"
+#include "common/devenv.h"
 #include "BreedShelf.h"
 #include "Breeds.h"
 #include "ImGuiUtils.h"
@@ -44,6 +46,12 @@ bool s_fresh = false; // the project was made here, and nothing is done to it ye
 bool s_toTop = false;
 std::string s_name; // as typed
 bool s_viewAdult = true, s_viewWalk = true;
+int s_viewFacing = 0; // standing: DrawWalker's `facing`; -1 turning round
+// the sheet worked on, and them turned the same way, to see it on
+void WorkOn(int view) {
+	s_drawView = view;
+	s_viewWalk = !view, s_viewFacing = view == 8 ? 2 : view == 9 ? 4 : 0;
+}
 double s_said = 0; // when the message shown came up
 std::string s_saying;
 
@@ -743,6 +751,8 @@ void AskToDelete() {
 // ---- the pages ----
 
 void Go(int page) {
+	if (page != 2 && s_drawView)
+		WorkOn(0);
 	s_page = page, s_toTop = true;
 	s_message.clear();
 	if (page < 1)
@@ -1146,16 +1156,17 @@ void PaintExamples(ImDrawList* dl, ImVec2 a, ImVec2 b, int species) {
 
 // a part of the breed whose size a drawing goes by, as a grey shape to draw
 // on; null if it has none
-const Pic* PartShape(int part, std::string& key, std::vector<Pt>& joints) {
+const Pic* PartShape(int part, std::string& key, std::vector<Pt>& joints, int view = 0) {
 	const PartSet& set = PartsOf(s_proj.refSlot, part, 4, true);
-	if (!set.ok() || set.frames.size() < 2 || set.frames[1].w <= 5)
+	const int f = SheetFrame(view);
+	if (!set.ok() || (int)set.frames.size() <= f || set.frames[f].w <= 5)
 		return nullptr;
 	static std::map<std::string, Pic> shades;
-	key = fmt::format("sheet/shape/{}/{}/{}/{}", s_proj.species, s_proj.refSlot, part, FilesNow());
+	key = fmt::format("sheet/shape/{}/{}/{}/{}/{}", s_proj.species, s_proj.refSlot, part, view, FilesNow());
 	auto it = shades.find(key);
 	if (it == shades.end())
-		it = shades.emplace(key, Shade(set.frames[1])).first;
-	joints = set.joints[1];
+		it = shades.emplace(key, Shade(set.frames[f])).first;
+	joints = set.joints[f];
 	return &it->second;
 }
 void PaintDots(ImDrawList* dl, int part, const std::vector<Pt>& joints, ImVec2 corner, float z) {
@@ -1400,16 +1411,118 @@ void SwapPieces() {
 	EndBoxes();
 }
 
-int DrawnParts() {
+// the drawing of a part a sheet's place shows: the adult's, or another age's
+const View* DrawnFor(const Part&& pt, int part, int view) = delete; // (it points into it)
+const View* DrawnFor(const Part& pt, int part, int view) {
+	if (pt.from != NOT_TAKEN)
+		return nullptr;
+	if (const View* v = FindView(pt, 4, view); ViewReady(part, v))
+		return v;
+	for (auto& [age, views] : pt.ages)
+		if (const View* v = FindView(pt, age, view); ViewReady(part, v))
+			return v;
+	return nullptr;
+}
+int DrawnParts(int view = 0) {
 	int n = 0;
 	for (int i = 0; i < 14; i++)
-		n += UsesDrawing(i, s_previewFemale);
+		if (const Part pt = PartOf(i, s_previewFemale); view ? DrawnFor(pt, i, view) != nullptr : UsesDrawing(i, s_previewFemale))
+			n++;
 	return n;
 }
 
+// which of the three sheets is worked on, and what the two others are for
+void SheetToggle() {
+	static const char* const names[3] = {"Side", "Front", "Back"};
+	for (int i = 0; i < 3; i++) {
+		if (i)
+			ImGui::SameLine(0, 2);
+		if (Choice(names[i], s_drawView == SHEET_VIEWS[i]))
+			WorkOn(SHEET_VIEWS[i]);
+		PointTo(names[i], s_drawView == SHEET_VIEWS[i]);
+	}
+	ImGui::SameLine(0, 10);
+	const float left = ImGui::GetCursorPosX(), end = left + ImGui::GetContentRegionAvail().x;
+	ImGui::BeginGroup();
+	ImGui::AlignTextToFramePadding();
+	ImGui::PushTextWrapPos(end);
+	const int front = DrawnParts(8), back = DrawnParts(9);
+	ImGui::TextDisabled("%s", s_drawView == 8 ? "If you like: without it, they show you their side when they face you." : s_drawView == 9 ? "If you like: without it, they show you their side when they face away." : front && back ? "They have a front and a back as well." : front ? "They have a front as well. A back is there if you like." : back ? "They have a back as well. A front is there if you like." : "All they need. A front and a back are there if you like, each on a sheet of its own.");
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+}
+
+int s_sheetAsked = 0; // which a file is being chosen for
+SheetMark s_tracedAsked; // ... and whose pictures are to be on it
+
+// Something to trace (owner, 2026-12-28, of four mock-ups): any breed there is,
+// with a look at it the way the sheet faces, and its pictures saved as PNGs,
+// or on a drawing sheet to paint over and bring back.
+// The one whose size the sheet is, until another is chosen
+void Tracing() {
+	static std::pair<int, int> chosen{-1, -1};
+	std::vector<const BreedInfo*> all; // (their own kind first)
+	for (bool own : {true, false})
+		for (auto& b : KnownBreeds())
+			if ((b.species == s_proj.species) == own && !b.disabled && b.parts.count('a') && b.parts.count('b'))
+				all.push_back(&b);
+	const BreedInfo* now = nullptr;
+	for (auto& want : {chosen, std::pair<int, int>{s_proj.species, s_proj.refSlot}})
+		for (auto* b : all)
+			if (!now && b->species == want.first && b->slot == want.second)
+				now = b;
+	if (!now && !all.empty())
+		now = all[0];
+	if (!now)
+		return;
+	ImGui::Dummy(ImVec2(0, 2));
+	if (!BeginBoxes("trace", 1, 0))
+		return;
+	Box();
+	Heading("Something to trace?");
+	ImGui::SetNextItemWidth(-1);
+	if (ImGui::BeginCombo("##trace", BreedLabel(*now).c_str(), ImGuiComboFlags_HeightLarge)) {
+		for (auto* b : all)
+			if (ImGui::Selectable(fmt::format("{}##{}-{}", BreedLabel(*b), b->species, b->slot).c_str(), b == now))
+				chosen = {b->species, b->slot}, now = b;
+		ImGui::EndCombo();
+	}
+	const int some[4] = {1, 0, 5, 3}, f = SheetFrame(s_drawView); // (head, body, arm, thigh)
+	const float gap = 4, w = std::floor((ImGui::GetContentRegionAvail().x - gap * 3) / 4), h = 52;
+	const ImVec2 at = ImGui::GetCursorScreenPos();
+	ImDrawList* dl = ImGui::GetWindowDrawList();
+	for (int i = 0; i < 4; i++) {
+		const ImVec2 a(at.x + i * (w + gap), at.y), b = a + ImVec2(w, h);
+		dl->AddRectFilled(a, b, IM_COL32(45, 49, 58, 255));
+		const PartSet& set = PartsOf(now->species, now->slot, some[i], 4, s_previewFemale);
+		ImVec2 corner;
+		if (set.ok() && (int)set.frames.size() > f && !set.frames[f].empty())
+			FitPic(dl, TexOf(fmt::format("trace/{}/{}/{}/{}/{}/{}", now->species, now->slot, some[i], f, (int)s_previewFemale, FilesNow()), set.frames[f], 0), a, b, 2, corner);
+	}
+	ImGui::Dummy(ImVec2(w * 4 + gap * 3, h));
+	ImGui::BeginDisabled(BreedPictures::busy());
+	if (ImGui::Button("Save Pictures as PNGs..."))
+		BreedPictures::ask(*now, BreedPictures::BUILDER);
+	ImGui::EndDisabled();
+	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+		ImGuiUtils::SetTooltip("Every picture of its body parts as a file of its own, by sex, age, and part, to trace or draw over. You choose where they go. They belong to whoever drew them: ask before you share a breed made from them.");
+	PointTo("Save Pictures as PNGs...");
+	if (ImGui::Button("Save as Sheet...")) {
+		s_tracedAsked = {now->species, now->slot, s_drawView, s_previewFemale};
+		AskForFile("sheet-traced", "PNG pictures", "png", true, CleanName(BreedLabel(*now)) + (s_drawView == 8 ? "-front.png" : s_drawView == 9 ? "-back.png" : "-sheet.png"));
+	}
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("%s", fmt::format("The drawing sheet with their own pictures on it, {}, to paint over. Bring it back as you would the grey one: they need no lining up.", s_drawView == 8 ? "from the front" : s_drawView == 9 ? "from the back" : "from the side").c_str());
+	PointTo("Save as Sheet...");
+	EndBox();
+	EndBoxes();
+}
+
 void DrawPage() {
-	Intro("Draw them", "One picture with a place for each part, seen from the side. That is all the Builder needs.", false);
-	const int drawn = DrawnParts();
+	Intro("Draw them", fmt::format("One picture with a place for each of the 14 parts, seen from the {}.", s_drawView == 8 ? "front" : s_drawView == 9 ? "back" : "side").c_str(), false);
+	SheetToggle();
+	const int view = s_drawView, drawn = DrawnParts(view), sides = view ? DrawnParts() : drawn;
+	const char* const facing = view == 8 ? "facing you" : view == 9 ? "facing away" : "facing right";
 	const auto& breeds = GameBreeds(s_proj.species);
 	const float side = std::min(250.f, ImGui::GetContentRegionAvail().x);
 	const bool wide = ImGui::GetContentRegionAvail().x > 560;
@@ -1432,34 +1545,45 @@ void DrawPage() {
 					ImGui::EndCombo();
 				}
 			}
-			if (ImGui::Button("Save the Sheet..."))
-				AskForFile("sheet-out", "PNG pictures", "png", true, CleanName(BreedName()) + "-sheet.png");
+			if (ImGui::Button("Save the Sheet...")) {
+				s_sheetAsked = view;
+				AskForFile("sheet-out", "PNG pictures", "png", true, CleanName(BreedName()) + (view == 8 ? "-front.png" : view == 9 ? "-back.png" : "-sheet.png"));
+			}
 			PointTo("Save the Sheet...");
 			EndBox();
 			Box();
 			Heading("2. Draw on it");
-			Hint("In any paint program. Draw over the grey, facing right, dots and all. The dots are where parts join: gold the one before, blue the next.");
+			Hint(fmt::format("In any paint program. Draw over the grey, {}, dots and all. The dots are where parts join: gold the one before, blue the next.", facing).c_str());
 			EndBox();
 			Box();
 			Heading("3. Bring it back");
-			Hint("The Builder cuts it up, and knows the joints from the dots.");
-			if (Choice(drawn ? "Bring In Another..." : "Bring In the Sheet...", !drawn))
+			Hint(view && !sides ? "The side comes first: this one is made to match it." : "The Builder cuts it up, and knows the joints from the dots.");
+			if (Choice(drawn ? "Bring in Another..." : "Bring in the Sheet...", !drawn && (!view || sides))) {
+				s_sheetAsked = view;
 				AskForFile("sheet-in", "Pictures", "png;bmp");
-			PointTo("Bring In the Sheet...");
+			}
+			PointTo("Bring in the Sheet...");
 			// (the females have only what is theirs to clear, which the toggle's Same as Males does)
 			if (drawn && !s_previewFemale) {
 				Along(ButtonWidth("Clear"));
 				if (ImGui::Button("Clear")) {
 					OneChange change;
-					for (int i = 0; i < 14; i++)
+					for (int i = 0; i < 14 && view; i++)
+						for (auto* ages : {&s_proj.parts[i].ages, &s_proj.hers[i].ages})
+							for (auto a = ages->begin(); a != ages->end();) {
+								std::erase_if(a->second, [&](auto& one) { return one.first % 10 == view; }); // (a head's in every feeling)
+								a = a->second.empty() ? ages->erase(a) : std::next(a);
+							}
+					for (int i = 0; i < 14 && !view; i++)
 						s_proj.parts[i].ages.clear(), s_proj.parts[i].flight.clear(), s_proj.parts[i].from = NOT_TAKEN, s_proj.hers[i] = Hers();
 				}
 				if (ImGui::IsItemHovered())
-					ImGuiUtils::SetTooltip("Take every drawing off them, the females' own too, to start again.");
+					ImGuiUtils::SetTooltip("%s", view == 8 ? "Take every drawing from the front off them, the females' own too. The rest stay." : view == 9 ? "Take every drawing from the back off them, the females' own too. The rest stay." : "Take every drawing off them, the front, the back, and the females' own too, to start again.");
 			}
 			EndBox();
 			EndBoxes();
 		}
+		Tracing();
 	}
 	ImGui::EndChild();
 	ImGui::PopTextWrapPos();
@@ -1468,7 +1592,8 @@ void DrawPage() {
 		ImGui::SameLine(0, 12);
 	ImGui::BeginGroup();
 	const bool none = PartOf(6, s_previewFemale).from == LEFT_OUT && PartOf(13, s_previewFemale).from == LEFT_OUT;
-	Heading(!drawn ? "The sheet" : s_previewFemale ? "The females' sheet" : "Your sheet");
+	const std::string from = view == 8 ? ", from the front" : view == 9 ? ", from the back" : "";
+	Heading(((!drawn ? "The sheet" : s_previewFemale ? "The females' sheet" : "Your sheet") + from).c_str());
 	if (drawn) {
 		const std::string count = fmt::format("{} of {} parts", drawn, none ? 12 : 14);
 		ImGui::SameLine();
@@ -1482,7 +1607,7 @@ void DrawPage() {
 	for (int i = 0; i < 15; i++) {
 		const ImVec2 a(at.x + (i % 5) * (w + 4), at.y + (i / 5) * (cell + 4)), b = a + ImVec2(w, cell);
 		if (i == 14) {
-			PaintText(dl, a + ImVec2(5, 8), DIM, "One face is enough. Advanced takes six feelings and shut eyes.", w - 8);
+			PaintText(dl, a + ImVec2(5, 8), DIM, view ? "Do as many as you like: any part left as it is shows its side view." : "One face is enough. Advanced takes six feelings and shut eyes.", w - 8);
 			break;
 		}
 		const int part = CELLS[i];
@@ -1492,15 +1617,19 @@ void DrawPage() {
 		std::string key;
 		int gen = 0;
 		const Part pt = PartOf(part, s_previewFemale);
-		const bool mine = UsesDrawing(part, s_previewFemale);
-		if (mine) {
+		const View* const turned = view ? DrawnFor(pt, part, view) : nullptr;
+		const bool mine = view ? turned != nullptr : UsesDrawing(part, s_previewFemale);
+		if (turned) {
+			pic = &ViewPic(*turned);
+			key = fmt::format("sheet/mine/{}/{}/{}", part, (int)s_previewFemale, view), gen = s_gen;
+		} else if (mine) {
 			const auto& ages = pt.ages;
 			const auto age = ages.count(4) && !ages.at(4).empty() ? ages.find(4) : std::find_if(ages.begin(), ages.end(), [](auto& v) { return !v.second.empty(); });
-			const auto view = age->second.count(0) ? age->second.find(0) : age->second.begin();
-			pic = &ViewPic(view->second);
+			const auto side = age->second.count(0) ? age->second.find(0) : age->second.begin();
+			pic = &ViewPic(side->second);
 			key = fmt::format("sheet/mine/{}/{}", part, (int)s_previewFemale), gen = s_gen;
 		} else if (pt.from != LEFT_OUT) {
-			pic = PartShape(part, key, joints);
+			pic = PartShape(part, key, joints, view);
 		}
 		const float under = a.y + high + 3;
 		if (pic && !pic->empty()) {
@@ -1510,23 +1639,32 @@ void DrawPage() {
 			PaintDots(dl, part, joints, corner, z);
 		} else
 			PaintText(dl, ImVec2(a.x + 5, a.y + high / 2 - line), DIM, "No tail", w - 8);
-		const bool missing = drawn && !mine && pt.from == NOT_TAKEN;
-		const bool own = mine && s_previewFemale && s_proj.hers[part].drawn(); // (the females')
-		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : own ? GOLD : DIM, PARTS[part].name, w - 8);
+		const bool missing = !view && drawn && !mine && pt.from == NOT_TAKEN;
+		const bool own = mine && s_previewFemale && (view ? std::any_of(s_proj.hers[part].ages.begin(), s_proj.hers[part].ages.end(), [&](auto& a) { return a.second.count(view) != 0; }) : s_proj.hers[part].drawn()); // (the females')
+		PaintText(dl, ImVec2(a.x + 5, under), missing ? RED : own ? GOLD : DIM, SheetPartName(part, view).c_str(), w - 8);
 	}
 	ImGui::Dummy(ImVec2(room, (cell + 4) * 3));
 	ImGui::EndGroup();
 }
 
 void TakeSheets() { // (whatever step it is by the time the player has chosen a file)
+	BreedPictures::news(s_message, BreedPictures::BUILDER);
 	fs::path got;
 	if (TakeFile("sheet-out", got)) {
 		if (got.extension() != ".png")
 			got += ".png";
-		s_message = SaveSheet(got) ? fmt::format("Saved the sheet as {}.", got.filename().string()) : fmt::format("Couldn't save {}.", got.string());
+		s_message = SaveSheet(got, s_sheetAsked) ? fmt::format("Saved the sheet as {}.", got.filename().string()) : fmt::format("Couldn't save {}.", got.string());
 	}
-	if (TakeFile("sheet-in", got))
-		TakeSheet(LoadPic(got), s_message);
+	if (TakeFile("sheet-traced", got)) {
+		if (got.extension() != ".png")
+			got += ".png";
+		s_message = SaveSheet(got, s_tracedAsked) ? fmt::format("Saved the sheet as {}.", got.filename().string()) : fmt::format("Couldn't save {}.", got.string());
+	}
+	if (TakeFile("sheet-in", got)) {
+		int view = s_sheetAsked;
+		if (TakeSheet(LoadPic(got), view, s_message) && s_drawView != view) // (it was another of the three)
+			WorkOn(view);
+	}
 }
 
 void ColourPage() {
@@ -1882,6 +2020,8 @@ void FinishPage() {
 				Achievements::note("step_by_step");
 				if (WayNow() == DRAWN)
 					Achievements::note("own_hand");
+				if (WayNow() == DRAWN && DrawnParts(8) && DrawnParts(9))
+					Achievements::note("all_round");
 				std::set<int> from;
 				for (int i = 0; i < 14; i++)
 					for (bool f : {false, true})
@@ -2051,7 +2191,8 @@ void SoFar() {
 	const ImVec2 room = ImGui::GetContentRegionAvail();
 	const std::string words = InWords();
 	const bool grey = WayNow() == DRAWN && !MissingParts().empty();
-	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < 250 ? 2 : 1) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
+	const float buttons = ButtonWidth("Baby") + ButtonWidth("Adult") + ButtonWidth("Walk") + ButtonWidth("Stand") + ButtonWidth("Turn") + ImGui::GetStyle().ItemSpacing.x * 3 + 18;
+	const float below = ImGui::GetFrameHeightWithSpacing() * (room.x < buttons ? 2 : 1) + TextHeight(words, room.x) + ImGui::GetStyle().ItemSpacing.y * 3 + (grey ? ImGui::GetTextLineHeightWithSpacing() * 2 : 0);
 	const ImVec2 size(room.x, std::max(room.y - below, 150.f));
 	ImGui::Dummy(size);
 	const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
@@ -2062,8 +2203,13 @@ void SoFar() {
 		const float ground = std::floor(b.y - (b.y - a.y) * 0.13f);
 		dl->AddRectFilledMultiColor(a, ImVec2(b.x, ground), IM_COL32(38, 51, 45, 255), IM_COL32(38, 51, 45, 255), IM_COL32(50, 64, 54, 255), IM_COL32(50, 64, 54, 255));
 		dl->AddRectFilled(ImVec2(a.x, ground), b, IM_COL32(84, 69, 47, 255));
+		// (developer aid: OPENC2E_TEST_BREED_FACING=2 stands them toward you, -1 turns them)
+		static const char* const aid = devenv("OPENC2E_TEST_BREED_FACING");
+		if (aid)
+			s_viewWalk = false, s_viewFacing = atoi(aid);
+		const int facing = s_viewWalk ? 0 : s_viewFacing < 0 ? 1 + (int)(ImGui::GetTime() / 0.9) % 4 : s_viewFacing;
 		if (!(hops && s_viewWalk && DrawHopper(dl, a, b, ground, Hopping::kindFor(hops, hurry), s_viewAdult ? 4 : 0, female, s_viewAdult ? 2.5f : 3)))
-			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true);
+			DrawWalker(dl, a, b, ground, s_viewWalk, s_viewAdult ? 4 : 0, female, 0, std::fmod(ImGui::GetTime(), 4.7) < 0.18, s_viewAdult ? 2.5f : 3, true, -1, nullptr, facing);
 	};
 	if (size.y < 700)
 		show(a, b, s_previewFemale);
@@ -2077,12 +2223,18 @@ void SoFar() {
 	Along(ButtonWidth("Adult"));
 	if (Choice("Adult", s_viewAdult))
 		s_viewAdult = true;
-	Along(ButtonWidth("Walk") + ButtonWidth("Stand") + 8, 18);
+	Along(ButtonWidth("Walk") + ButtonWidth("Stand") + ButtonWidth("Turn") + 2 * ImGui::GetStyle().ItemSpacing.x, 18);
 	if (Choice(hops ? "Hop###walk" : "Walk###walk", s_viewWalk))
 		s_viewWalk = true;
 	Along(ButtonWidth("Stand"));
-	if (Choice("Stand", !s_viewWalk))
-		s_viewWalk = false;
+	if (Choice("Stand", !s_viewWalk && s_viewFacing >= 0))
+		s_viewWalk = false, s_viewFacing = 0;
+	Along(ButtonWidth("Turn"));
+	if (Choice("Turn", !s_viewWalk && s_viewFacing < 0))
+		s_viewWalk = false, s_viewFacing = -1;
+	PointTo("Turn", !s_viewWalk && s_viewFacing < 0);
+	if (ImGui::IsItemHovered())
+		ImGuiUtils::SetTooltip("Round on the spot: right, toward you, left, and away.");
 	ImGui::TextUnformatted(words.c_str());
 	if (grey)
 		Hint("Grey until your drawings are in.");

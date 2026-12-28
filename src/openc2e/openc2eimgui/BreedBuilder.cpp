@@ -1004,15 +1004,18 @@ bool HasTail(int species, int slot) {
 }
 
 const PartSet& PartsOf(int slot, int pi, int age, bool female) {
+	return PartsOf(s_proj.species, slot, pi, age, female);
+}
+const PartSet& PartsOf(int species, int slot, int pi, int age, bool female) {
 	static std::map<std::string, PartSet> cache;
-	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, s_proj.species, age, (int)female, slot);
+	std::string key = fmt::format("{}/{}/{}/{}/{}", pi, species, age, (int)female, slot);
 	auto it = cache.find(key);
 	if (it != cache.end())
 		return it->second;
 	PartSet found;
 	for (bool fem : {female, false}) {
 		for (int st = age; st >= 0 && !found.ok(); st--)
-			found = LoadPartFiles(Stem(pi, s_proj.species, fem, st, slot)), found.age = st, found.female = fem;
+			found = LoadPartFiles(Stem(pi, species, fem, st, slot)), found.age = st, found.female = fem;
 		if (found.ok() || !fem)
 			break;
 	}
@@ -3714,11 +3717,25 @@ void DrawBreedBuilder() {
 			}
 			// (the drawing sheet written, and one brought in)
 			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_OUT"))
-				fmt::print("* Breed Builder: sheet {}\n", SaveSheet(sheet) ? "saved" : "FAILED");
-			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_IN")) {
-				TakeSheet(LoadPic(sheet), s_message);
-				fmt::print("* Breed Builder: {}\n", s_message);
+				for (int view : SHEET_VIEWS) // (with -8 and -9 after the name for the front and back)
+					fmt::print("* Breed Builder: sheet {}\n", SaveSheet(view ? fmt::format("{}-{}.png", std::string(sheet).substr(0, std::string(sheet).rfind('.')), view) : sheet, view) ? "saved" : "FAILED");
+			// ("0,h;/tmp/a.png": that breed's pictures on them, likewise)
+			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_FILLED")) {
+				char slot[8] = {}, to[512] = {};
+				int species = 0;
+				if (sscanf(sheet, "%d,%7[a-z];%511s", &species, slot, to) == 3)
+					for (int view : SHEET_VIEWS)
+						fmt::print("* Breed Builder: filled sheet {}\n", SaveSheet(view ? fmt::format("{}-{}.png", std::string(to).substr(0, std::string(to).rfind('.')), view) : to, SheetMark{species, breedSlotFromName(slot), view, false}) ? "saved" : "FAILED");
 			}
+			if (const char* sheet = devenv("OPENC2E_TEST_SHEET_IN")) {
+				std::stringstream files(sheet); // ("side.png;front.png")
+				for (std::string file; std::getline(files, file, ';');) {
+					int view = 0;
+					TakeSheet(LoadPic(file), view, s_message);
+					fmt::print("* Breed Builder: {} ({})\n", s_message, view);
+				}
+			}
+			s_drawView = steps.find("front") != std::string::npos ? 8 : steps.find("away") != std::string::npos ? 9 : 0; // (the sheet at Look)
 			if (steps.find("film") != std::string::npos)
 				PrintWalks(), PrintHops();
 			if (steps.find("dials") != std::string::npos)

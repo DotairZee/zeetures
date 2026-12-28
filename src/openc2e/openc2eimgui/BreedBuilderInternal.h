@@ -228,6 +228,7 @@ Pic FromImage(const ::Image& im);
 ::Image ToImage(const Pic& p);
 Pic LoadPic(const std::filesystem::path& path);
 Pic ScalePic(const Pic& src, float k);
+bool Direction(int pi, const std::vector<Pt>& j, float& angle, float& length); // which way a part points by its joints, and how far; false: no telling
 Pic FlipPic(const Pic& src);
 Pic RotatePic(const Pic& src, float a, Pt pivot, std::vector<Pt>& joints);
 Pic CropPic(const Pic& src, std::vector<Pt>& joints);
@@ -258,6 +259,7 @@ bool SexesDiffer(); // in their looks
 enum Section { LOOKS, COLOURS, VOICES, ALIKE }; // (what the females can have of their own there)
 void SexToggle(Section what);
 const Pic& ViewPic(const View& v);
+const View* FindView(const Part& pt, int age, int key); // null: not drawn
 bool ViewReady(int pi, const View* v);
 float SizeScale(int pi, int age, bool female, float* autoPercent = nullptr);
 int SourceAge(const Part& pt, int age);
@@ -340,7 +342,8 @@ WalkSteps StepsOf(const std::vector<std::array<Pt, 2>>& feet); // (each pose's f
 // `most` times the game's size; grey: what is neither drawn nor taken from a
 // breed is a grey shape, and a baby or an ancient one has the game's colours
 // for their age (AgeTint). False if there is nothing to show
-// (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen)
+// (at: the time to show, in seconds; -1 now. joints: where each part hangs, by part, on the screen.
+// facing: 0 as above; 1 right, 2 toward you, 3 left, 4 away, standing, the body in the middle of the box)
 void Strewn(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, float gone, float z);
 Pic Grey(Pic p);
 // (kind: Hopping::Kind)
@@ -350,7 +353,7 @@ const char* HopWords(int style); // (Hopping::Style)
 ImVec2 WalkerRoom(int age, bool female); // what DrawWalker takes at 100%, above the ground
 float SameSize(ImVec2 box, const std::vector<int>& ages, float most);
 void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int expression);
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr);
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr, int facing = 0);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
 bool Mine(int part, bool female);
@@ -499,6 +502,7 @@ bool LayEgg(std::string& msg);
 extern int s_testGenome, s_testAge;
 std::string TakenName(int species, int slot); // "Hebe"
 const PartSet& PartsOf(int slot, int pi, int age, bool female); // one of the game's breeds', as its files have them
+const PartSet& PartsOf(int species, int slot, int pi, int age, bool female); // ... of any kind
 bool HasTail(int species, int slot);
 
 // ---- projects (BreedBuilder.cpp) ----
@@ -553,12 +557,36 @@ struct Sheet {
 	std::array<std::array<int, 4>, 14> cells{}; // each part's place: x, y, width, height
 	std::array<std::vector<Pt>, 14> dots; // ... and joints
 };
-Sheet LayOutSheet(const std::array<SheetShape, 14>& shapes, const std::string& title);
+// Which way they face on a sheet, by the picture's number in the game's files:
+// 0 from the side, 8 toward you, 9 away. The side is what a breed needs; the
+// other two are for those who want them (owner, 2026-12-28)
+inline const int SHEET_VIEWS[3] = {0, 8, 9};
+inline int SheetFrame(int view) { return view ? view : 1; } // (the grey shape: of a side, the angle they stand at)
+std::string SheetPartName(int part, int view); // "Upper arm, near"; from the front or back, "Upper arm, your left"
+// (most: the zoom at most, or 0; a front or back is as large as the side)
+Sheet LayOutSheet(const std::array<SheetShape, 14>& shapes, const std::string& title, int view = 0, int most = 0, bool filled = false);
 float SheetLikeness(const Pic& drawn, const Sheet& s); // how much of it is still as it was, 0-1
-std::array<SheetShape, 14> CutSheet(const Pic& drawn, const Sheet& s, bool resized);
-Pic MakeSheet(int species, int slot); // to draw on, its grey shapes that breed's
-bool SaveSheet(const std::filesystem::path& to); // the project's, to draw on
-int TakeSheet(const Pic& sheet, std::string& msg); // cut up into the project's parts; how many were found
+// (filled: the sheet as it was saved with a breed's pictures on it)
+std::array<SheetShape, 14> CutSheet(const Pic& drawn, const Sheet& s, bool resized, const Pic* filled = nullptr);
+// A sheet with a breed's own pictures on it, to paint over (owner, 2026-12-28).
+// Whose they are is marked in its corner, for they need not be of the breeds
+// the plain sheets come in, nor of the project's kind
+struct SheetMark {
+	int species = 0, slot = 0, view = 0;
+	bool female = false;
+	bool operator==(const SheetMark&) const = default;
+};
+void WriteMark(Pic& p, const SheetMark& m);
+bool ReadMark(const Pic& p, SheetMark& m);
+Pic FillSheet(Sheet& s, const std::array<SheetShape, 14>& shapes); // the shapes' own pictures on it; and s with nothing there
+Pic MakeSheet(int species, int slot, int view = 0); // to draw on, its grey shapes that breed's
+bool SaveSheet(const std::filesystem::path& to, int view = 0); // the project's, to draw on
+bool SaveSheet(const std::filesystem::path& to, const SheetMark& whose); // that breed's pictures on it
+// cut up into the project's parts; how many were found. (view: the one they
+// say it is, and then the one it turned out to be)
+int TakeSheet(const Pic& sheet, int& view, std::string& msg);
+bool SideDrawn(int part, bool female); // from the side, for the adults, as the sheet has it: a front or back goes by that
+extern int s_drawView; // the sheet shown in the steps
 int DrawnCount(int pi, int age);
 int DrawnOf(int pi);
 std::string CleanName(const std::string& name); // for files
