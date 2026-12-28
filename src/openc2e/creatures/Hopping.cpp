@@ -15,6 +15,7 @@
 #include "CreatureAgent.h"
 #include "CreatureSpeech.h" // readPlayerSetting
 #include "Engine.h"
+#include "PathResolver.h"
 #include "World.h"
 #include "common/devenv.h"
 #include "fileformats/genomeFile.h"
@@ -22,7 +23,9 @@
 #include "oldCreature.h"
 
 #include <algorithm>
+#include <cctype>
 #include <fmt/format.h>
+#include <fstream>
 #include <map>
 #include <random>
 #include <set>
@@ -107,11 +110,43 @@ void setOn(bool o) {
 	writePlayerSetting("hopping", o ? "1" : "0");
 }
 
+bool frogLine(const std::string& line) {
+	std::istringstream in(line);
+	std::string species, slot, name, source, genome;
+	for (std::string* s : {&species, &slot, &name, &source, &genome})
+		if (!std::getline(in, *s, '|'))
+			break;
+	for (char& c : name)
+		c = (char)std::tolower((unsigned char)c);
+	for (char& c : genome)
+		c = (char)std::tolower((unsigned char)c);
+	return name.find("frog") != std::string::npos || genome.rfind("frog", 0) == 0;
+}
+
+bool bornTo(int species, int slot) {
+	if (species != 0 || engine.version != 2)
+		return false;
+	static std::map<int, bool> installed; // the player's own norn breeds, by slot: a frog's or not
+	static unsigned seen = ~0u;
+	if (breedFilesChangedSince(seen)) {
+		installed.clear();
+		std::ifstream in(getUserDataDir() / "breeds.txt");
+		for (std::string line; std::getline(in, line);)
+			if (line.rfind("0|", 0) == 0)
+				if (const size_t end = line.find('|', 2); end != std::string::npos)
+					installed[breedSlotFromName(line.substr(2, end - 2))] = frogLine(line);
+	}
+	const auto it = installed.find(slot);
+	return it != installed.end() ? it->second : slot == breedSlotFromName("l"); // (C2's own frog norn)
+}
+
 int breedStyle(int species, int slot) {
 	if (const std::string chosen = readPlayerSetting(breedKey(species, slot)); !chosen.empty())
 		return styleFromKey(chosen);
 	const BreedTraits::Traits* made = BreedTraits::of(species, slot); // (BreedTraits.h)
-	return made && made->hops > 0 ? made->hops : -1;
+	if (made && made->hops > 0)
+		return made->hops;
+	return bornTo(species, slot) ? FROG : -1;
 }
 
 void setBreedStyle(int species, int slot, int style) {
@@ -233,11 +268,15 @@ void tick() {
 		if (!c || !c->getGenome())
 			continue;
 		const std::string mon = world.history->findMoniker(c->getGenome());
-		if (mon.empty() || !s_here.insert(mon).second || !s_looked || s_genes.count(mon))
+		if (mon.empty() || !s_here.insert(mon).second || s_genes.count(mon))
 			continue;
-		if (auto* l = legsOf(*c->getGenome()))
-			if (const int s = breedStyle(geneBreedSpecies(l->species), geneBreedSlot(l->species, l->variant)); s >= 0)
+		if (auto* l = legsOf(*c->getGenome())) {
+			const int species = geneBreedSpecies(l->species), slot = geneBreedSlot(l->species, l->variant);
+			if (!s_looked && !(bornTo(species, slot) && readPlayerSetting(breedKey(species, slot)).empty()))
+				continue; // (frogs here already are given it too: no one has chosen otherwise)
+			if (const int s = breedStyle(species, slot); s >= 0)
 				give(mon, (Style)s, BY_BREED);
+		}
 	}
 	s_looked = true;
 }

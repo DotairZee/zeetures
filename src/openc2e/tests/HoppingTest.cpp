@@ -147,3 +147,14 @@ TEST(Hopping, SmallWeakAndOldHopShorter) {
 	EXPECT_LT(vigor(1, 6), vigor(1, 5));
 	EXPECT_LT(vigor(1, 5), vigor(1, 4));
 }
+
+// Frog Norns are born to frog leaps: an installed breed counts as one by its
+// name or its genome (Caitlin, 2026-12-27)
+TEST(Hopping, FrogsAreKnownByNameOrGenome) {
+	EXPECT_TRUE(Hopping::frogLine("0|l|Frog|2538-FrogNornV3_1.zip|frog.gen|Overrides/Images/a00l.s16|"));
+	EXPECT_TRUE(Hopping::frogLine("0|bc|Swampy|x.zip|Frog.gen||"));
+	EXPECT_TRUE(Hopping::frogLine("0|l|Tree Frogs|x.zip||"));
+	EXPECT_FALSE(Hopping::frogLine("0|m|Mer|frogs-and-mers.zip|aqua.gen|Images/a00m.s16|"));
+	EXPECT_FALSE(Hopping::frogLine("0|l|Lop Ear"));
+	EXPECT_FALSE(Hopping::frogLine(""));
+}

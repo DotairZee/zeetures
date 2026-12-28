@@ -68,7 +68,11 @@ void setOn(bool on);
 // a breed's setting, by picture set and slot (Breeds.h): -1 not set, or a
 // Style. A breed made with hopping has it in every world until the player
 // chooses otherwise in one (the setting itself is each world's own).
+// Frog Norns are born to it (Caitlin, 2026-12-27): frog leaps, until the
+// player chooses otherwise; those already in a world have it too.
 int breedStyle(int species, int slot);
+bool bornTo(int species, int slot); // C2's own frog norns, or an installed breed of frogs
+bool frogLine(const std::string& line); // whether a line of breeds.txt is a frog's, by its name or genome (the unit tests)
 void setBreedStyle(int species, int slot, int style);
 void forgetBreed(int species, int slot); // what was chosen for it, in every world
 void breedMoved(int fromSpecies, int fromSlot, int toSpecies, int toSlot);

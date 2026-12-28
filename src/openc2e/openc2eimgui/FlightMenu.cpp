@@ -127,7 +127,7 @@ int BreedHopBadge(int species, int slot) {
 	if (species < 0 || slot < 0)
 		return 0;
 	const BreedTraits::Traits* made = Hopping::on() ? nullptr : BreedTraits::of(species, slot);
-	return Hopping::on() || (made && made->hops > 0) ? std::max(0, Hopping::breedStyle(species, slot)) : 0;
+	return Hopping::on() || (made && made->hops > 0) || Hopping::bornTo(species, slot) ? std::max(0, Hopping::breedStyle(species, slot)) : 0;
 }
 
 // Both side by side, hopping first (owner, 2026-12-25), their middle at `c`.
