@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace Openc2eImgui {
 
@@ -24,5 +25,18 @@ std::string HelpSectionTitle(const std::string& topic, int section);
 // its text (not the heading), wrapped to the room there is; a link opens the
 // Help window
 void DrawHelpSection(const std::string& topic, int section);
+// ... and a step of it at a time: its numbered lines, then its bullets
+struct HelpStep {
+	std::string number; // "3"; a bullet's, "" beside numbered ones
+	std::string name; // the bold words it begins with
+	// what to press ("@show Look > Head" on the line below it: the places to
+	// go through, then the control), or ""
+	std::string show;
+};
+std::vector<HelpStep> HelpSteps(const std::string& topic, int section);
+std::string HelpSectionIntro(const std::string& topic, int section); // its first paragraph
+// a step's words without its name, wrapped to `width`; how high they are. A
+// link opens the Help window
+float HelpStepWords(const std::string& topic, int section, int step, float width, bool draw);
 
 } // namespace Openc2eImgui

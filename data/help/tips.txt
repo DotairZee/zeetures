@@ -93,4 +93,4 @@ t67 | Tick "Creatures can hop" in File > Preferences > World, then choose who ho
 t68 | A honeycomb cell over a creature's head means they share a hive mind. Each hive has its own colour, and the cells brighten as a lesson passes between them. | Thoughts, faces, and signs |  |  | 0.96
 t69 | The Breed Builder, the egg and pencil on the toolbar, makes a breed of your own in seven short steps, no drawing needed. The Emerald Test Norns are there to take apart. | Breed Builder |  |  | 0.97
 t70 | In the Breed Builder, Test in Game puts one of your breed in the hand to try. They leave nothing behind: no young, and they are gone when the game closes. | Breed Builder |  |  | 0.97
-t71 | Press Tutorial in the Breed Builder for short lessons beside your work, from a first breed in ten minutes to one drawn by hand. | Breed Builder Tutorial |  |  | 0.104
+t71 | Press Tutorial in the Breed Builder for short lessons as you work, one step at a time, with a gold ring round what to press. | Breed Builder Tutorial |  |  | 0.104

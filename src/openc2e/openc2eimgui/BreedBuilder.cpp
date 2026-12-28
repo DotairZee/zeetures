@@ -2222,12 +2222,14 @@ bool TestButton(const std::string& missing) {
 	if (TestCreatureHere()) {
 		if (ImGui::Button("Remove from Game"))
 			RemoveFromGame(s_message);
+		PointTo("Remove from Game");
 		if (ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Take the test creature out of the world, wherever they are. You can then test another.");
 		return false;
 	}
 	ImGui::BeginDisabled(!missing.empty());
 	test = ImGui::Button("Test in Game");
+	PointTo("Test in Game");
 	ImGui::EndDisabled();
 	if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		ImGuiUtils::SetTooltip("%s", missing.empty() ? "Try the breed out in this world, without installing them." : missing.c_str());
@@ -2466,6 +2468,7 @@ void ProjectBar() {
 	ImGui::SameLine();
 	if (ImGui::Button("Step by Step"))
 		OpenWizard(std::clamp(s_proj.step, 1, 7));
+	PointTo("to the steps");
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("This same breed in the seven simple steps.");
 	ImGui::SameLine();
@@ -2488,16 +2491,23 @@ void ProjectBar() {
 	ImGui::EndDisabled();
 	ImGui::SameLine();
 	double ago = s_savedAt < 0 ? -1 : ImGui::GetTime() - s_savedAt;
-	// (the buttons on the right; "Remove from Game" is the longer)
-	const float right = 570 + (TestCreatureHere() ? ImGui::CalcTextSize("Remove from Game").x - ImGui::CalcTextSize("Test in Game").x : 0);
+	// (the buttons on the right, to the edge: the Tutorial button is under
+	// them there: owner, 2026-12-28)
+	auto missing = MissingParts();
+	const auto [done, of] = ChecklistCount();
+	const std::string checklist = fmt::format("Checklist: {} of {}###checklist", done, of);
+	const float edge = ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x;
+	float right = ButtonWidth(checklist.c_str()) + 4 * ImGui::GetStyle().ItemSpacing.x;
+	for (const char* label : {TestCreatureHere() ? "Remove from Game" : "Test in Game", "Install in Game", "Lay an Egg", "Export Zip..."})
+		right += ButtonWidth(label);
 	bool below = false;
 	{
 		// (as much of it as leaves the buttons on the right their room)
 		const std::string saved = ago < 0 ? "saved" : ago < 60 ? "saved just now" : fmt::format("saved {} min ago", (int)(ago / 60));
 		const std::string what = fmt::format("{}, slot {}", SpeciesWord(s_proj.species), s_proj.slot >= 0 ? breedSlotName(s_proj.slot) : "chosen when installed");
 		// (in a narrow window those buttons are a line of their own)
-		below = ImGui::GetCursorPosX() + TextWidth(saved.c_str()) + 18 + right > ImGui::GetWindowWidth();
-		const float room = ImGui::GetWindowWidth() - (below ? 0 : right) - ImGui::GetCursorPosX() - 18;
+		below = ImGui::GetCursorPosX() + TextWidth(saved.c_str()) + 18 + right > edge;
+		const float room = edge - (below ? 0 : right) - ImGui::GetCursorPosX() - 18;
 		std::string shown = what + "   |   " + saved + "   |   undo kept between sessions";
 		if (ImGui::CalcTextSize(shown.c_str()).x > room)
 			shown = what + "   |   " + saved;
@@ -2505,13 +2515,10 @@ void ProjectBar() {
 			shown = saved;
 		ImGui::TextDisabled("%s", shown.c_str());
 	}
-	if (!below) {
+	if (!below)
 		ImGui::SameLine();
-		ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX() + 10, ImGui::GetWindowWidth() - right));
-	}
-	auto missing = MissingParts();
-	const auto [done, of] = ChecklistCount();
-	if (ImGui::Button(fmt::format("Checklist: {} of {}###checklist", done, of).c_str()))
+	ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), edge - right));
+	if (ImGui::Button(checklist.c_str()))
 		OpenChecklist();
 	Along(ButtonWidth(TestCreatureHere() ? "Remove from Game" : "Test in Game"));
 	if (TestButton(missing.empty() ? "" : MissingText(missing)) || s_showTestPopup) {
@@ -2578,6 +2585,7 @@ void TakenMenu(int part) {
 }
 
 void PartsColumn() {
+	const ImVec2 parts = ImGui::GetCursorScreenPos();
 	ImGui::TextColored(ImColor(GOLD), "Body parts");
 	for (int li = 0; li < 14; li++) {
 		int pi = LIST[li];
@@ -2603,6 +2611,7 @@ void PartsColumn() {
 				s_key = 0;
 		}
 		ImGui::PopStyleColor();
+		PointTo(PARTS[pi].name, s_part == pi);
 		ImGui::SameLine(170);
 		if (from == NOT_TAKEN)
 			ImGui::TextDisabled("%d of %d", n, of);
@@ -2611,6 +2620,7 @@ void PartsColumn() {
 		if (from >= 0 && ImGui::IsItemHovered())
 			ImGuiUtils::SetTooltip("Taken from %s.", TakenName(s_proj.species, from).c_str());
 	}
+	PointAt("Body parts", parts, ImVec2(parts.x + 220, ImGui::GetItemRectMax().y));
 	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 220);
 	ImGui::TextDisabled("Drawings for the age shown (the head: each view of each feeling). A letter: taken from that breed of the game's. Red: neither (needed before the breed can go into the game).");
 	ImGui::PopTextWrapPos();
@@ -2620,6 +2630,7 @@ void PartsColumn() {
 	const Part pt = PartOf(s_part, s_previewFemale);
 	ImGui::TextColored(ImColor(GOLD), "This part: %s", PARTS[s_part].name);
 	TakenMenu(s_part);
+	PointTo("This part");
 	ImGui::TextColored(ImColor(GOLD), "Joints");
 	for (int k = 0; k < JointCount(s_part); k++) {
 		const char* what = k == 0 ? (s_part == 0 ? "the body's place for the head" : PARTS[s_part].parent == 0 ? "on the body" : "on the part above") : s_part == 0 ? "" : "the next part hangs here";
@@ -2645,6 +2656,7 @@ void PartsColumn() {
 		s_proj.parts[s_part].drawEach = mode; // (both sexes')
 		Changed();
 	}
+	PointTo("Draw each bend", mode);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Rotate: one side view, turned to each of the four angles.\nDraw each bend: a drawing for each angle, never turned (feet bend as they walk).");
 	ImGui::TextColored(ImColor(GOLD), "Size in the game");
@@ -2908,9 +2920,11 @@ void SpritesTab() {
 	TakePicked();
 	if (Choice("One part", !s_whole))
 		s_whole = false;
+	PointTo("One part", !s_whole);
 	ImGui::SameLine(0, 2);
 	if (Choice("Whole creature", s_whole))
 		s_whole = true;
+	PointTo("Whole creature", s_whole);
 	ImGui::SameLine();
 	ImGui::TextDisabled(s_whole ? "No new drawings needed: the game swims and flies with the same pictures, turned by quarters. A joint a little off shows here first."
 								: "Draw or bring in each part, and place its joints.");
@@ -2948,6 +2962,7 @@ void SpritesTab() {
 	BeginPanel("middle", ImVec2(narrow ? 0 : std::min(716.f, all - side - 220 - 2 * gap), 0), ImGuiChildFlags_None);
 	const float room = ImGui::GetContentRegionAvail().x; // (all below is fitted to it)
 	// age
+	const ImVec2 ages = ImGui::GetCursorScreenPos();
 	ImGui::AlignTextToFramePadding();
 	ImGui::TextColored(ImColor(GOLD), "Age ");
 	for (int age = 0; age < 7; age++) {
@@ -2957,7 +2972,9 @@ void SpritesTab() {
 		if (ImGui::Button(fmt::format("{}##age", AGES[age]).c_str()))
 			s_age = age;
 		ImGui::PopStyleColor();
+		PointTo(AGES[age], age == s_age);
 	}
+	PointAt("Age", ages, ImGui::GetItemRectMax());
 	ImGui::TextDisabled("%s", pt.from == NOT_TAKEN ? "Green: drawn for that age; the others are the nearest one, sized to grow evenly." : pt.from == LEFT_OUT ? "They have no tail." : "Taken from one of the game's breeds, at every age.");
 	// the body: with its wings closed, or open
 	if (s_part == 0 && s_proj.traits.flight == Flight::BODY_WINGS) {
@@ -3012,6 +3029,7 @@ void SpritesTab() {
 			s_joint = 0;
 		}
 		ImGui::PopStyleColor();
+		PointTo(std::string(label).c_str(), key == s_key);
 	}
 	Along(CheckWidth("Mirror facing left"));
 	bool mirror = pt.mirror;
@@ -3022,6 +3040,7 @@ void SpritesTab() {
 		if (mirror && s_key >= 4 && s_key < 8)
 			s_key -= 4;
 	}
+	PointTo("Mirror facing left", !mirror);
 	if (ImGui::IsItemHovered())
 		ImGuiUtils::SetTooltip("Facing left made from facing right, flipped. Untick to draw facing left yourself.");
 	if (s_part == 1) {
@@ -3057,6 +3076,7 @@ void SpritesTab() {
 			if (ImGui::Button(fmt::format("{} {}##eyes{}", done ? "+" : "o", sh ? "Shut" : "Open", sh).c_str()))
 				s_shut = sh, s_joint = 0;
 			ImGui::PopStyleColor();
+			PointTo(sh ? "Shut" : "Open", sh == s_shut);
 		}
 	}
 
@@ -3076,7 +3096,11 @@ void SpritesTab() {
 		ImGui::TextColored(ImColor(GOLD), "%s", full.c_str());
 	else
 		ImGui::TextColored(ImColor(GOLD), "%s", whose);
-	DrawingBox(ImVec2(boxW, boxH));
+	{
+		const ImVec2 corner = ImGui::GetCursorScreenPos();
+		DrawingBox(ImVec2(boxW, boxH));
+		PointAt("Your drawing", corner, corner + ImVec2(boxW, boxH));
+	}
 	// (what is under it stays under it, or the reference would be pushed away)
 	auto under = [&](float width) {
 		if (ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + gap + width <= boxLeft + boxW)
@@ -3087,6 +3111,8 @@ void SpritesTab() {
 		static const SDL_DialogFileFilter filters[] = {{"Pictures (PNG, BMP, the game's own)", "png;bmp;s16;c16"}, {"All files", "*"}};
 		FileDialogs::open("pictures", PicturePicked, nullptr, filters, 2);
 	}
+	PointTo("Choose PNG...");
+	PointTo("a drawing", cur);
 	if (cur) {
 		under(CheckWidth("Remove background"));
 		bool cut = cur->cut;
@@ -3095,6 +3121,7 @@ void SpritesTab() {
 			OwnView(s_part, s_previewFemale, s_age, CurKey()).cut = cut;
 			Changed();
 		}
+		PointTo("Remove background", cut);
 		if (!s_previewFemale || own) {
 			under(ButtonWidth("Remove"));
 			if (ImGui::Button("Remove")) {
@@ -3111,6 +3138,7 @@ void SpritesTab() {
 			v.joints = GuessJoints(s_part, ViewPic(v), CurKey());
 			Changed();
 		}
+		PointTo("Guess the joints");
 		under(TextWidth("Place:"));
 		ImGui::TextDisabled("Place:");
 		// (a body has six: on to further rows, never wider than the drawing,
@@ -3310,6 +3338,7 @@ void SexToggle(Section what) {
 	ImGui::SameLine(0, 2);
 	if (Choice("Female", s_previewFemale))
 		s_previewFemale = true;
+	PointTo("Female", s_previewFemale);
 	const bool own = what == LOOKS ? std::any_of(std::begin(s_proj.hers), std::end(s_proj.hers), [](auto& h) { return h.any(); }) : what == COLOURS && (!s_proj.paint[FEMALES].empty() || s_proj.tint[FEMALES].on);
 	ImGui::SameLine(0, 10);
 	if (own && s_previewFemale) {
@@ -3468,14 +3497,17 @@ static Shown Contents() {
 		{"Description", DescriptionTab},
 	};
 	if (ImGui::BeginTabBar("builder")) {
-		for (auto& t : tabs)
-			if (ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0)) {
+		for (auto& t : tabs) {
+			const bool open = ImGui::BeginTabItem(t.name, nullptr, s_goTab == t.name ? ImGuiTabItemFlags_SetSelected : 0);
+			PointTo(t.name, open);
+			if (open) {
 				if (s_goTab == t.name)
 					s_goTab.clear();
 				SexToggle(t.sexes);
 				t.draw();
 				ImGui::EndTabItem();
 			}
+		}
 		ImGui::EndTabBar();
 	}
 	return WORK;
@@ -3655,8 +3687,7 @@ void DrawBreedBuilder() {
 			if (const size_t at = steps.find("wings:"); at != std::string::npos)
 				s_wings = std::clamp(std::atoi(steps.c_str() + at + 6) - 1, 0, BreedTraits::WING_POSITIONS - 1);
 			s_whole = steps.find("whole") != std::string::npos;
-			if (const size_t at = steps.find("lesson:"); at != std::string::npos) // ("lesson:3": the tutorial, open there)
-				OpenTutorial(std::atoi(steps.c_str() + at + 7) - 1);
+			const size_t lesson = steps.find("lesson:"); // ("lesson:3": the tutorial, open there; "lesson:3/2": at that step; "all": all of it)
 			if (const size_t at = steps.find("move:"); at != std::string::npos) {
 				std::stringstream names(steps.substr(at + 5, steps.find(',', at) == std::string::npos ? std::string::npos : steps.find(',', at) - at - 5));
 				s_animations.clear();
@@ -3711,6 +3742,11 @@ void DrawBreedBuilder() {
 				OpenWizard(std::atoi(steps.c_str() + at + 7), steps.find("fresh") != std::string::npos);
 			else
 				OpenAdvanced(s_goTab);
+			if (lesson != std::string::npos) {
+				int which = 1, step = 1;
+				std::sscanf(steps.c_str() + lesson + 7, "%d/%d", &which, &step);
+				OpenTutorial(which - 1, step - 1, steps.find("all", lesson) != std::string::npos);
+			}
 			s_open = true;
 		}
 	}
@@ -3731,17 +3767,18 @@ void DrawBreedBuilder() {
 	}
 	ImGui::PushTextWrapPos(0); // (all the kit's text wraps: see BeginPanel)
 	UndoKeys();
-	const ImVec2 taught = TutorialRoom(), room = ImGui::GetContentRegionAvail(), gap = ImGui::GetStyle().ItemSpacing;
-	const bool lesson = taught.x > 0;
-	if (lesson)
-		BeginPanel("work", ImVec2(taught.y > 0 ? 0 : room.x - taught.x - gap.x, taught.y > 0 ? room.y - taught.y - gap.y : 0));
+	// (the tutorial below the work; in the seven steps, over what is at the
+	// foot: BreedBuilderWizard.cpp)
+	const ImVec2 room = ImGui::GetContentRegionAvail();
+	const float lesson = PageNow() > 0 && s_haveProject ? 0 : TutorialHeight(room);
+	if (lesson > 0)
+		BeginPanel("work", ImVec2(0, room.y - lesson - ImGui::GetStyle().ItemSpacing.y));
 	const Shown shown = Contents();
-	if (lesson) {
+	if (lesson > 0) {
 		ImGui::EndChild();
-		if (taught.y <= 0)
-			ImGui::SameLine();
-		TutorialPane();
+		TutorialStrip(room);
 	}
+	TutorialEnd();
 	ImGuiUtils::EndWindow();
 	if (shown == WORK)
 		ChecklistWindow();

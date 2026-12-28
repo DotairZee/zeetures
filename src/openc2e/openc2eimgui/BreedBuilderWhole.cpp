@@ -528,14 +528,16 @@ Layout LayOut(const std::vector<Animation>& all, const std::vector<int>& shown, 
 	return best;
 }
 
-void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, double now) {
+// (small: in the steps, as large as there is room for and no larger, and that
+// is not said)
+void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, double now, bool small = false) {
 	ImDrawList* dl = ImGui::GetWindowDrawList();
 	const ImVec2 a = ImGui::GetCursorScreenPos(), end = a + size, b(end.x, end.y - BAR);
 	ImGui::Dummy(size);
 	const ImU32 AIR = IM_COL32(64, 86, 116, 255), WATER = IM_COL32(32, 66, 94, 255), LINE = IM_COL32(150, 210, 236, 255), EARTH = IM_COL32(84, 70, 52, 255);
 	dl->AddRectFilled(a, b, shown.where == Animation::GROUND ? IM_COL32(38, 52, 44, 255) : shown.where == Animation::WATER ? WATER : AIR);
 	dl->AddRectFilled(ImVec2(a.x, b.y), end, IM_COL32(27, 28, 33, 255));
-	const float z = std::max(1.0f, SizeIn(shown, m, size));
+	const float z = std::max(small ? 0.25f : 1.0f, SizeIn(shown, m, size));
 	std::vector<std::pair<int, ImVec2>> at; // the joints
 	bool nothing = false;
 	if (shown.walks()) {
@@ -626,9 +628,9 @@ void DrawAnimation(const Animation& shown, Model& m, ImVec2 size, bool joints, d
 		if (loose)
 			dl->AddCircle(p, std::max(14.0f, z * 5), IM_COL32(236, 176, 74, 255), 0, 2.5f);
 	}
-	const std::string percent = nothing ? "" : fmt::format("{:.0f}%", z * 100);
+	const std::string percent = nothing || small ? "" : fmt::format("{:.0f}%", z * 100);
 	const float wide = ImGui::CalcTextSize(percent.c_str()).x, line = b.y + (BAR - ImGui::GetTextLineHeight()) / 2;
-	const bool gaps = std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == shown.name; });
+	const bool gaps = !small && std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == shown.name; });
 	dl->PushClipRect(ImVec2(a.x, b.y), ImVec2(end.x - wide - 14, end.y), true);
 	dl->AddText(ImVec2(a.x + 8, line), gaps ? IM_COL32(236, 176, 74, 255) : IM_COL32(225, 225, 225, 255), shown.name.c_str());
 	dl->PopClipRect();
@@ -784,6 +786,54 @@ void AnimationsWrite(ImGuiTextBuffer* buf) {
 	buf->append("\n");
 }
 
+void HowTheyMove(ImVec2 size, int age, bool female) {
+	static Model model;
+	static std::string of; // (its generation is each project's own)
+	if (const std::string is = s_dir.string(); of != is)
+		of = is, model = Model();
+	MakeModel(model, age, female);
+	const auto all = Animations(age, female);
+	std::vector<const Animation*> shown;
+	auto add = [&](auto&& is) {
+		for (auto& c : all)
+			if (is(c) && std::find(shown.begin(), shown.end(), &c) == shown.end()) {
+				shown.push_back(&c);
+				return;
+			}
+	};
+	const bool hops = s_proj.traits.hops, flies = s_proj.traits.flight != Flight::NONE;
+	add([&](auto& c) { return hops ? c.poses[0].kind == PoseRef::HOPPING : c.walks(); });
+	add([](auto& c) { return c.move == PoseModel::PADDLE && !c.walks(); });
+	if (Breathes())
+		add([](auto& c) { return c.move == PoseModel::STROKE; });
+	if (Breathes() < 2)
+		add([](auto& c) { return c.poses[0].kind == PoseRef::CLIMBING; });
+	if (flies) {
+		add([](auto& c) { return c.move == PoseModel::SLOWLY || c.move == PoseModel::RISE; });
+		add([](auto& c) { return c.move == PoseModel::ALONG; });
+	}
+	// (as many as there is room for side by side; in a tall window, the rest
+	// of what they can do in a second row)
+	const float gap = 8;
+	size_t across = shown.size();
+	while (across > 1 && (size.x - gap * (across - 1)) / across < 150)
+		across--;
+	const size_t rows = size.y >= 440 ? 2 : 1;
+	for (auto& c : all)
+		if (shown.size() < across * rows && (flies || c.poses[0].kind != PoseRef::FLYING))
+			add([&](auto& other) { return &other == &c; });
+	shown.resize(std::min(shown.size(), across * rows));
+	const float h = std::floor((size.y - gap * (rows - 1)) / rows);
+	for (size_t i = 0; i < shown.size(); i++) {
+		const size_t row = i / across, in = std::min(across, shown.size() - row * across);
+		if (i % across)
+			ImGui::SameLine(0, gap);
+		else if (i)
+			ImGui::SetCursorPosY(ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y + gap);
+		DrawAnimation(*shown[i], model, ImVec2(std::floor((size.x - gap * (in - 1)) / in), h), false, ImGui::GetTime(), true);
+	}
+}
+
 void WholeCreature() {
 	static bool joints = false, play = true;
 	const auto loose = [](const Animation& c) { return std::any_of(s_check.poses.begin(), s_check.poses.end(), [&](auto& g) { return g.first.first == c.name; }); };
@@ -812,6 +862,7 @@ void WholeCreature() {
 		const bool open = ImGui::BeginCombo("##animation", names.c_str(), ImGuiComboFlags_HeightLargest);
 		if (amber)
 			ImGui::PopStyleColor();
+		PointTo("Animations");
 		if (open) {
 			const char* group = "";
 			bool full = false;
@@ -889,6 +940,7 @@ void WholeCreature() {
 
 	BeginPanel("joints", ImVec2(0, 0), ImGuiChildFlags_Borders);
 	Heading("Joints, checked in every pose");
+	PointTo("Joints, checked in every pose");
 	if (done < 1)
 		Hint(fmt::format("Checking every age and both sexes: {:.0f}%", done * 100).c_str());
 	else
@@ -906,12 +958,14 @@ void WholeCreature() {
 		ImGui::PopTextWrapPos();
 		if (ImGui::Button("Move it in"))
 			NudgeJoint(g), changed = true;
+		PointTo("Move it in");
 		Along(ButtonWidth("Show"));
 		if (ImGui::Button("Show")) {
 			s_age = g.age, s_previewFemale = g.female, joints = true;
 			if (std::find(s_animations.begin(), s_animations.end(), g.pose) == s_animations.end())
 				s_animations.push_back(g.pose);
 		}
+		PointTo("Show");
 		Along(ButtonWidth("Go to the drawing"));
 		if (ImGui::Button("Go to the drawing")) {
 			s_part = g.fixPart, s_joint = g.fixJoint, s_key = 0, s_whole = false, s_previewFemale = g.female;

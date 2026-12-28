@@ -421,6 +421,31 @@ ImVec2 WalkerRoom(int age, bool female) {
 	return ImVec2((float)(room.hx - room.lx), (float)-room.ly);
 }
 
+// how large several of them can be in a box of that size, all at one size
+float SameSize(ImVec2 box, const std::vector<int>& ages, float most) {
+	for (int age : ages)
+		for (bool female : {false, true})
+			if (const ImVec2 need = WalkerRoom(age, female); need.x > 0 && need.y > 0)
+				most = std::min({most, (box.x - 8) / need.x, (box.y - 4) / need.y});
+	return std::max(0.25f, std::floor(most * 4) / 4);
+}
+
+// their head and shoulders, filling the box from a to b
+void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int expression) {
+	const Film& f = FilmOf(false, age, female, expression, false, true);
+	if (f.shots.empty() || f.shots[0].pic.empty())
+		return;
+	const Shot& s = f.shots[0];
+	const Tex& t = TexOf(fmt::format("walker/0/{}/{}/{}/0/1/0", age, (int)female, expression), s.pic, f.id);
+	if (!t.t)
+		return;
+	const float z = std::max(0.25f, std::floor(std::min((b.x - a.x) / t.w, (b.y - a.y - 6) / (0.5f * t.h)) * 4) / 4);
+	const ImVec2 p(std::floor((a.x + b.x - t.w * z) / 2), a.y + 6);
+	dl->PushClipRect(a, b, true);
+	dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
+	dl->PopClipRect();
+}
+
 // Them, walking or standing, in the box from a to b, the top of the ground
 // at `ground`; false if there is no body or head to show
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints) {

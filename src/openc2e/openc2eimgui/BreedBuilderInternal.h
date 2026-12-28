@@ -290,12 +290,31 @@ inline void BeginPanel(const char* id, ImVec2 size, ImGuiChildFlags child = 0, I
 }
 // the next item on the same line if it has room for its width there, else on the next
 void Along(float width, float apart = -1);
-// The tutorial, a lesson at a time beside the work (BreedBuilderTutorial.cpp)
+// The tutorial, a step at a time below the work (BreedBuilderTutorial.cpp)
 void TutorialButton(); // at the right of the row begun
-// the room it takes of the window: at its side, or, in a narrow one, below
-ImVec2 TutorialRoom();
-void TutorialPane();
-void OpenTutorial(int lesson = -1); // (-1: where it was left)
+float TutorialHeight(ImVec2 room); // what it takes of the room there is (0: it is not open)
+void TutorialStrip(ImVec2 room); // (the same room)
+void TutorialEnd(); // after all of the window: where the ring goes next
+void OpenTutorial(int lesson = -1, int step = 0, bool all = false); // (-1: where it was left)
+void TutorialFollow(int page); // the player went to that step, 1-7
+bool TurnTo(int page); // the tutorial goes to that step (BreedBuilderWizard.cpp); false: it can't be left yet
+int PageNow(); // the step shown, 1-7; 0 the opening screen, -1 Advanced
+// The item just drawn is what a lesson's step calls `name` (what is after
+// "##" left off): a gold ring goes round it while it is what to press. on: it
+// is chosen or done already, and the ring goes on to what comes after it
+void PointTo(const char* name, bool on = false);
+void PointAt(const char* name, ImVec2 a, ImVec2 b, bool on = false);
+// ... or all that is drawn while this lives, as wide as there is room
+class Around {
+	const char* name;
+	ImVec2 a;
+	float wide;
+
+  public:
+	explicit Around(const char* n) : name(n), a(ImGui::GetCursorScreenPos()), wide(ImGui::GetContentRegionAvail().x) {}
+	~Around() { PointAt(name, a, ImVec2(a.x + wide, ImGui::GetCursorScreenPos().y - ImGui::GetStyle().ItemSpacing.y)); }
+	Around(const Around&) = delete;
+};
 float ButtonWidth(const char* label);
 float CheckWidth(const char* label); // (a checkbox or radio button)
 float TextWidth(const char* text);
@@ -329,6 +348,8 @@ bool DrawHopper(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, int kind, int 
 void PrintHops(); // (developer aid)
 const char* HopWords(int style); // (Hopping::Style)
 ImVec2 WalkerRoom(int age, bool female); // what DrawWalker takes at 100%, above the ground
+float SameSize(ImVec2 box, const std::vector<int>& ages, float most);
+void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int expression);
 bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey = false, double at = -1, std::vector<std::pair<int, ImVec2>>* joints = nullptr);
 void PrintWalks(); // (developer aid)
 // a part of the breed's own: drawn, or taken from one of the game's
@@ -352,6 +373,7 @@ void Hint(const char* text); // (greyed, wrapped)
 
 // the Whole creature view (BreedBuilderWhole.cpp)
 void WholeCreature();
+void HowTheyMove(ImVec2 size, int age, bool female); // them going about, each way side by side
 extern std::vector<std::string> s_animations; // those ticked there, by name
 // what the joint check has found so far, for the checklist: how much of it
 // is done (0-1), and each part with a gap

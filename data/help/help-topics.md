@@ -1818,7 +1818,7 @@ Under each of your breeds, **Duplicate** makes a copy to try things on, and **De
 
 The **Emerald Test Norns** are there from the start: a finished breed with a bit of everything, to look round, change, or delete.
 
-New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten minutes to one drawn by hand. **Tutorial**, in the Builder itself, opens it beside your work.
+New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten minutes to one drawn by hand. **Tutorial**, in the Builder itself, shows it a step at a time as you work, with a gold ring round what to press.
 
 ### Step by step
 
@@ -1864,7 +1864,7 @@ All fourteen parts are needed before a breed can go into the game.
 
 ## Breed Builder Tutorial
 
-Eight short lessons, from a first breed in ten minutes to one drawn by hand. Do the first two, then whichever you like. To follow them as you work, press **Tutorial** in the [[Breed Builder]]: they open beside your breed, one at a time.
+Eight short lessons, from a first breed in ten minutes to one drawn by hand. Do the first two, then whichever you like. To follow them as you work, press **Tutorial** in the [[Breed Builder]]: it shows one step at a time under your breed, with a gold ring round what to press.
 
 Nothing here can harm your game or your creatures. Everything is saved as you go, and Ctrl+Z undoes it.
 
@@ -1875,21 +1875,31 @@ You will make a small, bold norn with one breed's head and another's body. No dr
 Open the Breed Builder, the speckled egg and pencil on the toolbar, and choose **Step by step**. There are seven steps, along the top:
 
 1. **Start.** Type a name, such as Bramble Norns. Leave **Norns** and **Mix and colour** chosen, and press **Next** at the foot.
-2. **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. On the right, your norn walks about as they are now.
+@show Start > Their name
+2. **Look.** Click a breed under Start from. Then, under Swap a piece, press the arrows beside **Head** until you like the face. You see them walk on the right.
+@show Look > Head
 3. **Colour.** Click a colour for the body, and another for the hands, feet, and tail tip. **How strong** says how much of the old colour shows through.
+@show Colour > Body, arms, legs, and tail + Hands, feet, and tail tip
 4. **Nature.** Choose **Explorer**. Under Their bodies, set Size to **Small**.
+@show Nature > Explorer + Small
 5. **Abilities.** Click one gift, such as **Green thumb**. Read what it costs them: most gifts have a price.
+@show Abilities > Green thumb
 6. **Egg and voice.** Click an egg, then press **Hear a Baby**.
+@show Egg and voice > Their egg + Hear a Baby
 7. **Finish.** They are ready. Leave the Builder open for the next lesson.
+@show Finish
 
 Not sure what to choose? **Surprise Me**, at the top of most steps, chooses for you.
 
 ### 2. Meet them
 
-1. At **Finish**, press **Test in Game**. The Builder closes, and one of your norns is in your hand.
-2. Right-click to put them down, somewhere with food and a toy, and watch them for a while.
-3. Something not right? Press the egg and pencil again: the Builder opens where you left it. Go to that step at the top and change it. Then, at Finish, press **Remove from Game**, and **Test in Game** again.
-4. Happy with them? Press **Install in Game**. Now they are a breed like any other, and **Lay an Egg** puts one of their eggs by the incubator.
+1. **Test them.** At **Finish**, press **Test in Game**. The Builder closes, and one of your norns is in your hand.
+@show Finish > Test in Game
+2. **Watch them.** Right-click to put them down, somewhere with food and a toy, and watch them for a while.
+3. **Mend them.** Something not right? Press the egg and pencil again: the Builder opens where you left it. Go to that step at the top and change it. Then, at Finish, press **Remove from Game**, and **Test in Game** again.
+@show Finish > Remove from Game
+4. **Keep them.** Happy with them? Press **Install in Game**. Now they are a breed like any other, and **Lay an Egg** puts one of their eggs by the incubator.
+@show Finish > Install in Game + Lay an Egg
 
 A test creature cannot have young, and is gone when the game closes. One hatched from an egg is there for good.
 
@@ -1899,10 +1909,14 @@ After you change an installed breed, press **Install Again** to put the changes 
 
 At first, males and females look the same.
 
-1. Go to **Look**, and press **Female** at the top.
-2. Swap their head for another breed's. Only the females change.
-3. Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
-4. See all four together under **Side by side**.
+1. **Choose the females.** Go to **Look**, and press **Female** at the top.
+@show Look > Female
+2. **Give them a face.** Swap their head for another breed's. Only the females change.
+@show Look > Female > Head
+3. **Give them a colour.** Go to **Colour**, with Female still on, and give them another colour. The swatch marked **=** follows the males.
+@show Colour > Female > Body, arms, legs, and tail
+4. **Compare them.** See all four together under **Side by side**.
+@show Colour > Side by side
 
 Press **Male** again when you are done, or all you do next is for the females alone. **Same as Males** takes back what the females have of their own on that page.
 
@@ -1910,16 +1924,20 @@ Press **Male** again when you are done, or all you do next is for the females al
 
 For this you need a paint program, such as Krita, GIMP, or Paint. One side view of each part is enough: the Builder turns it to every angle, and makes every age from it.
 
-1. Start another breed. At **Start**, choose **Draw them yourself**.
-2. At **Look**, choose whose size to go by, and press **Save the Sheet...**
-3. Open the sheet in your paint program. Each grey shape is one part, facing right. Draw over the grey, and cover the dots.
-4. Keep each joint where its dot is: the dots are where the parts turn. **Gold** joins the part before, and **blue** the part after. Let a limb go a little past its dots, with round ends, so that no gap shows as it bends.
-5. Save it as a PNG, the whole sheet, the size and shape it was.
-6. Press **Bring In the Sheet...** Your creature stands up on the right, and walks.
-7. Change the drawing and bring it in again as often as you like.
+1. **Start another breed.** At **Start**, choose **Draw them yourself**.
+@show Start > Draw them yourself
+2. **Save the sheet.** At **Look**, choose whose size to go by, and press **Save the Sheet...**
+@show A breed to draw > Draw them yourself > Look > Save the Sheet...
+3. **Draw.** Open the sheet in your paint program. Each grey shape is one part, facing right. Draw over the grey, and cover the dots.
+4. **Mind the joints.** Keep each joint where its dot is: the dots are where the parts turn. **Gold** joins the part before, and **blue** the part after. Let a limb go a little past its dots, with round ends, so that no gap shows as it bends.
+5. **Save your drawing.** Save it as a PNG, the whole sheet, the size and shape it was.
+6. **Bring it in.** Press **Bring In the Sheet...** Your creature stands up on the right, and walks.
+@show A breed to draw > Draw them yourself > Look > Bring In the Sheet...
+7. **Try again.** Change the drawing and bring it in again as often as you like.
+@show A breed to draw > Draw them yourself > Look > Bring In the Sheet...
 
 - **Layers:** draw on a layer of your own above the sheet. Put the grey back beneath it when you save.
-- **Parts left grey** stay undrawn, and are named in red. You can do a few at a time.
+- **Parts left grey:** they stay undrawn, and are named in red. You can do a few at a time.
 - **No tail?** Leave both tail places alone.
 - **Far and near:** the far arm and leg are behind the body. A little darker looks right.
 
@@ -1927,13 +1945,17 @@ For this you need a paint program, such as Krita, GIMP, or Paint. One side view 
 
 To repaint a breed you have, or trace it, save its pictures first.
 
-1. Open the [[Hatchery]], go to **Breeds**, and choose the breed. Press **Save pictures as PNGs...** and say where.
-2. In the folder, open a sex, then an age, then a part. The adults are in **4 Youth** for most of the game's norns; if there is no such folder, take the oldest there is. For a side view, take the one that ends in **right-2**.
-3. Paint over it. The pictures are small: make it four times as big first, without smoothing, and leave it big. The Builder sizes it to fit.
-4. In the Breed Builder, start a breed at **Mix and colour** from the one you saved, so that the parts you do not paint are still theirs.
-5. Press **Advanced...**, and choose the **Sprites** tab. Click the part on the left, then **Adult** and **Facing right**.
-6. Press **Choose PNG...** and choose your picture. It takes the place of the game's.
-7. Check the joints, as in the next lesson. Then do the same for **Toward you** (the picture that ends in front) and **Away** (back), if you painted them.
+1. **Save its pictures.** Open the [[Hatchery]], go to **Breeds**, and choose the breed. Press **Save pictures as PNGs...** and say where.
+2. **Find the part.** In the folder, open a sex, then an age, then a part. The adults are in **4 Youth** for most of the game's norns; if there is no such folder, take the oldest there is. For a side view, take the one that ends in **right-2**.
+3. **Paint over it.** The pictures are small: make it four times as big first, without smoothing, and leave it big. The Builder sizes it to fit.
+4. **Start from the same breed.** In the Breed Builder, start a breed at **Mix and colour** from the one you saved, so that the parts you do not paint are still theirs.
+@show Start > Mix and colour
+5. **Find its place.** Press **Advanced...**, and choose the **Sprites** tab. Click the part on the left, then **Adult** and **Facing right**.
+@show Advanced... > Sprites > One part > Body parts + Adult + Facing right
+6. **Choose your picture.** Press **Choose PNG...** and choose your picture. It takes the place of the game's.
+@show Advanced... > Sprites > One part > Choose PNG...
+7. **The other sides.** Check the joints, as in the next lesson. Then do the same for **Toward you** (the picture that ends in front) and **Away** (back), if you painted them.
+@show Advanced... > Sprites > One part > Toward you + Away
 
 The game's pictures belong to its makers, and a pack's to whoever drew it. Ask them before you share a breed made from theirs.
 
@@ -1942,35 +1964,51 @@ The game's pictures belong to its makers, and a pack's to whoever drew it. Ask t
 All of this is in **Advanced...**, on the **Sprites** tab. Choose a part on the left first.
 
 - **Joints:** dots on your drawing show where it turns. Drag one to move it. The game's own part is beside it to compare. **Guess the joints** starts you off.
+@show Advanced... > Sprites > One part > A drawing > Your drawing + Guess the joints
 - **Background:** tick **Remove background** if yours is a plain colour and not see-through.
+@show Advanced... > Sprites > One part > A drawing > Remove background
 - **Faces:** choose the **Head**, then a feeling beside Face, and **Shut** or **Open** beside Eyes. Give each its own drawing. Any you leave show the neutral face, so start with Neutral shut: then they can blink and sleep.
+@show Advanced... > Sprites > One part > Head > Shut
 - **Ages:** choose an age at the top and draw it, if a baby should look different and not only smaller. The rest are sized from the nearest one you drew.
+@show Advanced... > Sprites > One part > Age
 - **Feet:** if a turned foot looks wrong, choose **Draw each bend** under Angles, and draw all four.
+@show Advanced... > Sprites > One part > Foot, near > Draw each bend
 - **Facing left:** made from facing right, flipped. Untick **Mirror facing left** if they have a marking on one side.
+@show Advanced... > Sprites > One part > Mirror facing left
 
 ### 7. Watch them move
 
-1. On the **Sprites** tab, press **Whole creature**.
-2. Tick what you want to see in the list of animations: walking, swimming, flying, and more. Try each age.
-3. Look under **Joints, checked in every pose**. The Builder tries every pose at every age, and lists any gap between two parts.
-4. For each one, press **Show** to see it, then **Move it in** to close it. **Go to the drawing** takes you there to do it by hand.
+1. **See all of them.** On the **Sprites** tab, press **Whole creature**.
+@show Advanced... > Sprites > Whole creature
+2. **Choose what they do.** Tick what you want to see in the list of animations: walking, swimming, flying, and more. Try each age.
+@show Advanced... > Sprites > Whole creature > Animations
+3. **Look for gaps.** Look under **Joints, checked in every pose**. The Builder tries every pose at every age, and lists any gap between two parts.
+@show Advanced... > Sprites > Whole creature > Joints, checked in every pose
+4. **Close them.** For each one, press **Show** to see it, then **Move it in** to close it. **Go to the drawing** takes you there to do it by hand.
+@show Advanced... > Sprites > Whole creature > Show + Move it in
 
 ### 8. Share them
 
-1. At **Finish**, add your name, and a line or two about the breed.
-2. Test them once more, as a baby and as an adult: **Baby** and **Adult**, on the right, choose which goes in your hand.
-3. Press **Export Zip...** and save the file. That one file is the whole breed.
-4. To bring it in, others open the Hatchery, go to **Breeds**, and press **Import files...**
+1. **Sign them.** At **Finish**, add your name, and a line or two about the breed.
+@show Finish > Your name
+2. **One last test.** Test them once more, as a baby and as an adult: **Baby** and **Adult**, on the right, choose which goes in your hand.
+@show Finish > Test in Game
+3. **Make the file.** Press **Export Zip...** and save the file. That one file is the whole breed.
+@show Finish > Export Zip...
+4. **Send it.** To bring it in, others open the Hatchery, go to **Breeds**, and press **Import files...**
 
 If you change the breed later, give it a higher number beside **Version**: in **Advanced...**, on the **Description** tab. It then takes the place of the one they have.
 
 ### If something is wrong
 
 - **"Still to do", or a part in red:** every part needs a drawing, or one of the game's. In Advanced, on the Sprites tab, choose the part, and pick a breed in the list under its name.
+@show Advanced... > Sprites > One part > Body parts + This part
 - **An arm or leg floats or swings oddly:** its joints are off. See lesson 6, then lesson 7.
+@show Advanced... > Sprites > Whole creature
 - **The sheet is not taken:** it was cropped, or its shape was changed. Save the whole sheet.
 - **They do not fly or hop:** tick "Creatures can fly" or "Creatures can hop" in File > Preferences > World. In a test they do so anyway.
 - **A change does not show in the game:** press **Install Again**.
+@show Finish > Install Again
 - **All has gone wrong:** press Ctrl+Z, more than once if need be. Before trying something bold, **Duplicate** the breed on the main screen.
 
 # Add-ons

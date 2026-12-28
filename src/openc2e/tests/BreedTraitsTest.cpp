@@ -169,6 +169,47 @@ TEST(BreedTraits, TheHelpsLinksAndLessons) {
 		EXPECT_EQ(lessons[i].rfind(std::to_string(i + 1) + ". ", 0), 0u) << lessons[i];
 }
 
+// What the lessons have the player press ("@show Look > Head", below a step):
+// each is a name in the Breed Builder's source, below a numbered line or a
+// bullet that begins with a name of its own.
+TEST(BreedTraits, TheLessonsButtonsAreThere) {
+	const auto root = std::filesystem::path(__FILE__).parent_path() / "../../..";
+	std::ifstream in(root / "data/help/help-topics.md");
+	if (!in)
+		GTEST_SKIP() << "the help's text is not beside the source";
+	auto low = [](std::string s) {
+		for (char& c : s)
+			c = (char)std::tolower((unsigned char)c);
+		return s;
+	};
+	std::string source;
+	for (const char* dir : {"src/openc2e/openc2eimgui", "src/openc2e/creatures"})
+		for (auto& f : std::filesystem::directory_iterator(root / dir))
+			if (const std::string name = f.path().filename().string(); (f.path().extension() == ".cpp" || f.path().extension() == ".h") && (name.rfind("BreedBuilder", 0) == 0 || std::string(dir).find("creatures") != std::string::npos))
+				if (name != "BreedBuilderTutorial.cpp") {
+					std::ifstream code(f.path());
+					source += low(std::string(std::istreambuf_iterator<char>(code), {}));
+				}
+	std::string line, step;
+	int shown = 0;
+	while (std::getline(in, line)) {
+		if (line.rfind("@show ", 0) != 0) {
+			step = line;
+			continue;
+		}
+		shown++;
+		EXPECT_TRUE(step.rfind("- **", 0) == 0 || step.find(". **") == 1) << step;
+		std::string names = low(line.substr(6)) + " > ";
+		while (!names.empty()) {
+			const size_t end = std::min(names.find(" > "), names.find(" + "));
+			const std::string name = names.substr(0, end);
+			EXPECT_TRUE(source.find('"' + name + '"') != std::string::npos || source.find('"' + name + "##") != std::string::npos) << name << ", for: " << step;
+			names.erase(0, end + 3);
+		}
+	}
+	EXPECT_GE(shown, 30);
+}
+
 // The Help's Pheromone Guide (data/help/help-topics.md): every rule it shows,
 // in bold and beginning with who it is for, can be read as a breed's own.
 TEST(BreedTraits, ThePheromoneGuidesRulesCanAllBeRead) {
