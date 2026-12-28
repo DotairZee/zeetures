@@ -49,6 +49,7 @@ bool s_answered = false;
 
 BreedInfo s_breed; // whose, while the folder window is open
 bool s_asking = false;
+Who s_who = HATCHERY;
 Job s_job;
 bool s_working = false;
 std::string s_news;
@@ -190,9 +191,10 @@ std::string pictureName(char part, int frame) {
 	return name + (view == 8 ? "-front" : view == 9 ? "-back" : fmt::format("-{}-{}", view < 4 ? "right" : "left", view % 4 + 1)) + ".png";
 }
 
-void ask(const BreedInfo& breed) {
+void ask(const BreedInfo& breed, Who who) {
 	if (busy())
 		return;
+	s_who = who;
 	s_breed = breed;
 	s_asking = true;
 	FileDialogs::openFolder("breed-pictures", FolderChosen, nullptr);
@@ -249,8 +251,8 @@ void tick() {
 		Achievements::note("tracing_paper");
 }
 
-bool news(std::string& message) {
-	if (s_news.empty())
+bool news(std::string& message, Who who) {
+	if (s_news.empty() || who != s_who)
 		return false;
 	message = std::move(s_news);
 	s_news.clear();

@@ -218,6 +218,87 @@ TEST(BreedBuilder, ALayerOfItsOwnWillDo) { // (the sheet hidden, and only the dr
 	EXPECT_TRUE(parts[0].pic.empty());
 }
 
+TEST(BreedBuilder, AFrontAndABackHaveSheetsOfTheirOwn) {
+	// facing right, the near side is their right: your left once they face you
+	EXPECT_EQ(SheetPartName(PartIndex('b'), 8), PARTS[PartIndex('b')].name);
+	for (int i = 0; i < 14; i++) {
+		const std::string name = PARTS[i].name;
+		EXPECT_EQ(SheetPartName(i, 0), name);
+		if (name.find(", near") != std::string::npos) {
+			EXPECT_NE(SheetPartName(i, 8).find(", your left"), std::string::npos) << name;
+			EXPECT_NE(SheetPartName(i, 9).find(", your right"), std::string::npos) << name;
+		}
+	}
+	// each is known from the others, and a drawing on it comes off as from the side
+	const Sheet side = LayOutSheet(Oblongs(), "Test"), front = LayOutSheet(Oblongs(), "Test, from the front", 8, side.zoom), back = LayOutSheet(Oblongs(), "Test, from the back", 9, side.zoom);
+	EXPECT_EQ(front.zoom, side.zoom);
+	EXPECT_EQ(LayOutSheet(Oblongs(), "Test", 8, 2).zoom, 2);
+	Pic drawn = front.pic;
+	const Pt at = front.dots[1][0];
+	Dab(drawn, (int)at.x - 50, (int)at.y - 50, 100, 100, {200, 40, 30});
+	EXPECT_GT(SheetLikeness(drawn, front), SheetLikeness(drawn, side));
+	EXPECT_GT(SheetLikeness(drawn, front), SheetLikeness(drawn, back));
+	const auto parts = CutSheet(drawn, front, false);
+	EXPECT_FALSE(parts[1].pic.empty());
+	EXPECT_TRUE(parts[0].pic.empty());
+}
+
+TEST(BreedBuilder, ASheetSaysWhosePicturesAreOnIt) {
+	Pic plain = LayOutSheet(Oblongs(), "Test").pic;
+	SheetMark got;
+	EXPECT_FALSE(ReadMark(plain, got));
+	EXPECT_FALSE(ReadMark(NewPic(plain.w, plain.h), got));
+	for (int slot : {0, 25, 26, 701, 702, 16383, 475253})
+		for (int species = 0; species < 4; species++)
+			for (int view : SHEET_VIEWS)
+				for (bool female : {false, true}) {
+					const SheetMark m{species, slot, view, female};
+					WriteMark(plain, m);
+					ASSERT_TRUE(ReadMark(plain, got)) << slot;
+					EXPECT_TRUE(got == m) << slot << " " << species << " " << view;
+				}
+}
+
+TEST(BreedBuilder, PicturesOnASheetComeBackAsTheyWere) {
+	// (every colour there is, those of the sheet itself too: none is taken for paper)
+	auto shapes = Oblongs();
+	for (int i = 0; i < 14; i++)
+		for (int y = 0; y < shapes[i].pic.h; y++)
+			for (int x = 0; x < shapes[i].pic.w; x++) {
+				uint8_t* p = shapes[i].pic.at(x, y);
+				const std::array<uint8_t, 3> c = (x + y) % 4 == 0 ? std::array<uint8_t, 3>{212, 214, 220} : (x + y) % 4 == 1 ? std::array<uint8_t, 3>{150, 154, 164} : std::array<uint8_t, 3>{(uint8_t)(x * 9), (uint8_t)(y * 9), 40};
+				std::copy(c.begin(), c.end(), p);
+			}
+	Sheet s = LayOutSheet(shapes, "Test", 0, 0, true);
+	const Pic filled = FillSheet(s, shapes);
+	for (auto& part : CutSheet(s.pic, s, false, &filled)) // (all painted out)
+		EXPECT_TRUE(part.pic.empty());
+	Pic wiped = filled; // (all of it, the dots too, with the paper's colour)
+	for (auto& c : s.cells)
+		Dab(wiped, c[0], c[1] + 40, c[2], c[3] - 40, {214, 216, 222});
+	for (auto& part : CutSheet(wiped, s, false, &filled))
+		EXPECT_TRUE(part.pic.empty());
+	Pic drawn = filled;
+	const auto& c = s.cells[2]; // one painted out
+	Dab(drawn, c[0], c[1] + 40, c[2], c[3] - 40, {214, 216, 222});
+	const auto parts = CutSheet(drawn, s, false, &filled);
+	for (int i = 0; i < 14; i++) {
+		if (i == 2) {
+			EXPECT_TRUE(parts[i].pic.empty());
+			continue;
+		}
+		ASSERT_FALSE(parts[i].pic.empty()) << i;
+		const int left = (int)std::lround(parts[i].joints[0].x - (shapes[i].joints[0].x + 0.5f) * s.zoom), top = (int)std::lround(parts[i].joints[0].y - (shapes[i].joints[0].y + 0.5f) * s.zoom);
+		int wrong = 0;
+		for (int y = 0; y < shapes[i].pic.h; y++)
+			for (int x = 0; x < shapes[i].pic.w; x++) {
+				const uint8_t *was = shapes[i].pic.at(x, y), *now = parts[i].pic.at(left + x * s.zoom + s.zoom / 2, top + y * s.zoom + s.zoom / 2);
+				wrong += now[3] != 255 || !std::equal(was, was + 3, now);
+			}
+		EXPECT_EQ(wrong, 0) << i;
+	}
+}
+
 TEST(BreedBuilder, APlantedFootCarriesThemOn) {
 	// two steps of 10: the lower foot goes back under them, then the other
 	const std::vector<std::array<Pt, 2>> feet = {{Pt{0, 40}, Pt{5, 50}}, {Pt{5, 50}, Pt{-5, 45}}};

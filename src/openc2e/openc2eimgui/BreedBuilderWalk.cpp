@@ -129,6 +129,11 @@ struct Shot {
 	int x = 0, y = 0;
 	std::vector<std::pair<int, Pt>> joints; // each part's, from the picture's corner
 };
+// (in the steps, a baby in the colours the game gives them)
+void AsAged(Pic& pic, int age) {
+	if (float share, lift; !pic.empty() && AgeTint(age, &s_proj.traits, share, lift))
+		pic = FromImage(ImageUtils::Mute(ToImage(pic), share, lift));
+}
 Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, bool shut, bool grey) {
 	const auto at = Joints(set, p);
 	std::array<Pic, 14> made;
@@ -160,9 +165,8 @@ Shot Take(const Set& set, const Pose& p, float nx, float ny, int expression, boo
 	for (auto& q : parts)
 		if (q.part)
 			s.joints.push_back({q.part, {ox + at[q.part].x - s.x, oy + at[q.part].y - s.y}});
-	// (in the steps, a baby in the colours the game gives them)
-	if (float share, lift; grey && !s.pic.empty() && AgeTint(set.age, &s_proj.traits, share, lift))
-		s.pic = FromImage(ImageUtils::Mute(ToImage(s.pic), share, lift));
+	if (grey)
+		AsAged(s.pic, set.age);
 	return s;
 }
 
@@ -234,8 +238,35 @@ Film MakeStand(int age, bool female, int expression, bool shut, bool grey) {
 	return f;
 }
 
-const Film& FilmOf(bool walk, int age, bool female, int expression, bool shut, bool grey) {
-	static std::map<std::array<int, 6>, std::pair<std::string, Film>> kept;
+// standing, turned to one side of the four (DrawWalker's `facing`): the middle
+// of the body at 0
+Film MakeTurned(int facing, int age, bool female, int expression, bool shut, bool grey) {
+	Film f;
+	std::string pose = StandPose(age, female);
+	pose[0] = "2130"[facing - 1]; // (right, toward you, left, away)
+	auto parts = PlaceParts(age, female, pose, expression, shut);
+	if (parts.empty())
+		return f;
+	float mid = 0;
+	std::array<Pic, 14> greyed;
+	for (auto& p : parts) {
+		if (p.part == 0)
+			mid = p.x + p.pic->w / 2.0f;
+		if (grey && !Mine(p.part, female))
+			greyed[p.part] = Grey(*p.pic), p.pic = &greyed[p.part];
+	}
+	Shot s;
+	s.pic = PaintParts(parts, &s.x, &s.y);
+	if (grey)
+		AsAged(s.pic, age);
+	s.x = (int)std::lround(s.x - mid), s.y = 2 - s.pic.h; // (on the lower foot)
+	f.shots.push_back(std::move(s));
+	Fit(f);
+	return f;
+}
+
+const Film& FilmOf(bool walk, int age, bool female, int expression, bool shut, bool grey, int facing = 0) {
+	static std::map<std::array<int, 7>, std::pair<std::string, Film>> kept;
 	static int made = 0;
 	std::string want = fmt::format("{}/{}/{}/{}", s_dir.string(), s_gen, SkeletalCreature::creatureFrameRate(), NewbornsVivid());
 	if (walk)
@@ -243,10 +274,10 @@ const Film& FilmOf(bool walk, int age, bool female, int expression, bool shut, b
 			want += p;
 	else
 		want += StandPose(age, female);
-	auto& [of, film] = kept[{walk, age, female, expression, shut, grey}];
+	auto& [of, film] = kept[{walk, age, female, expression, shut, grey, facing}];
 	if (of != want) {
 		of = want;
-		film = walk ? MakeWalk(age, female, expression, shut, grey) : MakeStand(age, female, expression, shut, grey);
+		film = facing ? MakeTurned(facing, age, female, expression, shut, grey) : walk ? MakeWalk(age, female, expression, shut, grey) : MakeStand(age, female, expression, shut, grey);
 		film.id = ++made;
 	}
 	return film;
@@ -448,13 +479,15 @@ void DrawPortrait(ImDrawList* dl, ImVec2 a, ImVec2 b, int age, bool female, int 
 
 // Them, walking or standing, in the box from a to b, the top of the ground
 // at `ground`; false if there is no body or head to show
-bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints) {
+bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int age, bool female, int expression, bool shut, float most, bool grey, double at, std::vector<std::pair<int, ImVec2>>* joints, int facing) {
 	// (the room is the walk's, whatever is shown, so that they never change
 	// size or place)
 	const Film& room = FilmOf(true, age, female, 0, false, grey);
 	if (room.shots.empty() || room.shots[0].pic.empty())
 		return false;
-	const Film& f = FilmOf(walk, age, female, expression, shut, grey);
+	const Film& f = FilmOf(walk && !facing, age, female, expression, shut, grey, facing);
+	if (f.shots.empty())
+		return false;
 	const float w = (float)(room.hx - room.lx), h = (float)-room.ly;
 	float z = std::floor(std::min({most, (b.x - a.x - 8) / w, (ground - a.y - 4) / h}) * 4) / 4;
 	z = std::max(z, 0.25f);
@@ -462,10 +495,10 @@ bool DrawWalker(ImDrawList* dl, ImVec2 a, ImVec2 b, float ground, bool walk, int
 	const int n = (int)f.shots.size(), k = std::min(n - 1, (int)((cycles - std::floor(cycles)) * n));
 	const Shot& s = f.shots[k];
 	dl->PushClipRect(a, b, true);
-	Strewn(dl, a, b, ground, walk ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, 46 * z * 3) : 0, z);
-	const Tex& t = TexOf(fmt::format("walker/{}/{}/{}/{}/{}/{}/{}", (int)walk, age, (int)female, expression, (int)shut, (int)grey, k), s.pic, f.id);
+	Strewn(dl, a, b, ground, walk && !facing ? (float)std::fmod((std::floor(cycles) + (double)k / n) * f.gone * z, 46 * z * 3) : 0, z);
+	const Tex& t = TexOf(fmt::format("walker/{}/{}/{}/{}/{}/{}/{}", facing ? facing + 1 : (int)walk, age, (int)female, expression, (int)shut, (int)grey, k), s.pic, f.id);
 	if (t.t) {
-		const ImVec2 p(std::floor((a.x + b.x) / 2 - (room.lx + room.hx) / 2.0f * z + s.x * z), std::floor(ground + s.y * z));
+		const ImVec2 p(std::floor((a.x + b.x) / 2 - (facing ? 0 : (room.lx + room.hx) / 2.0f * z) + s.x * z), std::floor(ground + s.y * z));
 		dl->AddImage(t.t.as<ImTextureID>(), p, p + ImVec2(t.w * z, t.h * z));
 		if (joints)
 			for (auto& [part, q] : s.joints)

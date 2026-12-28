@@ -1848,6 +1848,10 @@ Save the drawing sheet: one picture with a place for each of the fourteen parts,
 
 One drawing of each part is enough: the Builder turns it to every angle, and scales it to every age.
 
+For a face and a back of their own, choose **Front** or **Back** above the sheet, at Look. Each has a sheet like the first, to save, draw on, and bring back. The side comes first, for these are made to match it. Do all of a sheet or only some of it: any part left as it is goes on showing its side, turned to you or away. **Turn**, below the preview, shows them from every side.
+
+**Something to trace?**, below the three steps, has the pictures of any breed you have. **Save Pictures as PNGs...** saves all of them, each a file of its own. **Save as Sheet...** puts the adult's on a drawing sheet, from the side, the front, or the back, as chosen above: paint over them and bring the sheet back, and every part is in its place already. To leave a part out, erase it, or fill its place with the grey behind it. The pictures belong to whoever drew them: ask before you share a breed made from them.
+
 A breed that flies on wings on its body can have a second drawing of the body, with the wings open, shown only from take-off to landing: a beetle, say, whose wing cases are shut as it walks. In Advanced, on the Sprites tab, choose the Body, then **Open, in flight** beside Wings. Place its joints on the same spots of the body as in the usual drawing, however far the wings reach. To make the wings beat, draw them in two to four positions, from up to down: they go there and back through them as long as they fly. **Speed** sets how fast: Butterfly, Bird, or Bee.
 
 ### Trying, keeping, and sharing
@@ -1931,11 +1935,13 @@ For this you need a paint program, such as Krita, GIMP, or Paint. One side view 
 3. **Draw.** Open the sheet in your paint program. Each grey shape is one part, facing right. Draw over the grey, and cover the dots.
 4. **Mind the joints.** Keep each joint where its dot is: the dots are where the parts turn. **Gold** joins the part before, and **blue** the part after. Let a limb go a little past its dots, with round ends, so that no gap shows as it bends.
 5. **Save your drawing.** Save it as a PNG, the whole sheet, the size and shape it was.
-6. **Bring it in.** Press **Bring In the Sheet...** Your creature stands up on the right, and walks.
-@show A breed to draw > Draw them yourself > Look > Bring In the Sheet...
+6. **Bring it in.** Press **Bring in the Sheet...** Your creature stands up on the right, and walks.
+@show A breed to draw > Draw them yourself > Look > Bring in the Sheet...
 7. **Try again.** Change the drawing and bring it in again as often as you like.
-@show A breed to draw > Draw them yourself > Look > Bring In the Sheet...
+@show A breed to draw > Draw them yourself > Look > Bring in the Sheet...
 
+- **Front and back:** choose **Front** or **Back** above the sheet, if you like, and do the same again with a sheet of its own. Without them, they show their side when they face you or turn away. Press **Turn**, below the preview, to see them all round.
+@show A breed to draw > Draw them yourself > Look > Front + Back + Turn
 - **Layers:** draw on a layer of your own above the sheet. Put the grey back beneath it when you save.
 - **Parts left grey:** they stay undrawn, and are named in red. You can do a few at a time.
 - **No tail?** Leave both tail places alone.
@@ -1945,7 +1951,7 @@ For this you need a paint program, such as Krita, GIMP, or Paint. One side view 
 
 To repaint a breed you have, or trace it, save its pictures first.
 
-1. **Save its pictures.** Open the [[Hatchery]], go to **Breeds**, and choose the breed. Press **Save pictures as PNGs...** and say where.
+1. **Save its pictures.** Open the [[Hatchery]], go to **Breeds**, and choose the breed. Press **Save pictures as PNGs...** and say where. If you are drawing your own, the same is at **Look**, under **Something to trace?**
 2. **Find the part.** In the folder, open a sex, then an age, then a part. The adults are in **4 Youth** for most of the game's norns; if there is no such folder, take the oldest there is. For a side view, take the one that ends in **right-2**.
 3. **Paint over it.** The pictures are small: make it four times as big first, without smoothing, and leave it big. The Builder sizes it to fit.
 4. **Start from the same breed.** In the Breed Builder, start a breed at **Mix and colour** from the one you saved, so that the parts you do not paint are still theirs.

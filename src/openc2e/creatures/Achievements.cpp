@@ -247,6 +247,7 @@ const std::vector<Def>& table() {
 		{"mix_and_match", KITS, "Mix and Match", "Install a breed mixed from three or more of the game's own.", "", false, NO, 1, 2},
 		{"made_to_bounce", KITS, "Made to Bounce", "Install a breed of your own that hops.", "", false, NO, 1, 2},
 		{"own_hand", KITS, "By Your Own Hand", "Install a breed you drew yourself.", "", false, NO, 1, 3},
+		{"all_round", KITS, "All Round", "Install a breed you drew from the front and the back too.", "", false, NO, 1, 3},
 		{"one_of_each", KITS, "One of Each", "Install a breed whose males and females look different.", "", false, NO, 1, 3},
 		{"spread_your_wings", KITS, "Spread Your Wings", "Install a breed of your own that opens its wings to fly.", "", false, NO, 1, 3},
 		{"in_a_flap", KITS, "In a Flap", "Install a breed of your own whose wings beat as it flies.", "", false, NO, 1, 3},
