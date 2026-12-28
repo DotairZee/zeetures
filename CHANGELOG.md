@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1539 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1543 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.104.0](#version-01040): 4 commits, 28 December 2026
 - [0.103.0](#version-01030): 7 commits, 27 December 2026
 - [0.102.2](#version-01022): 5 commits, 26 December 2026 to 27 December 2026
 - [0.102.1](#version-01021): 2 commits, 26 December 2026
@@ -231,6 +232,61 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.104.0
+
+A tutorial for the Breed Builder: eight short lessons, one step at a time, with a gold ring round what to press; the Builder's step pages fill the window.
+
+### 28 December 2026
+
+#### Version 0.104.0
+
+[`2dd39a4f`](https://github.com/DotairZee/zeetures/commit/2dd39a4f75e2fb5a843423232f2d630923a44a2d)
+
+#### The Breed Builder's tutorial one step at a time, and fuller pages
+
+[`ed877138`](https://github.com/DotairZee/zeetures/commit/ed8771388409832a6950171ace5485792f84bf79)
+
+The lessons are no longer a pane beside the work. A strip along the foot
+shows the step at hand, with a gold ring round what to press, dots for how
+far along the lesson is, and All Steps for the whole of it. Where something
+else comes first (open the Sprites tab, choose a picture), the ring is round
+that. In the first lesson the strip and the seven steps turn together.
+
+Every step's page now fills the window: larger pictures, the breed side by
+side on Look, faces on the Nature cards, films of how they get about on
+Abilities, who is heard on Egg and voice, and all seven ages on Finish. In a
+tall window both sexes are shown.
+
+The Tutorial button ends where the buttons above it do.
+
+#### Star Pupil remembers the lessons read on other days
+
+[`a34a986e`](https://github.com/DotairZee/zeetures/commit/a34a986ecd3a14cf2a145c3fc4e9dc58d3288967)
+
+Which of the Breed Builder's lessons have been read is kept with the player's
+settings, so the eight need not be read in one sitting.
+
+#### A tutorial for the Breed Builder, beside the work
+
+[`1db0d5bc`](https://github.com/DotairZee/zeetures/commit/1db0d5bc13f2accedc78436c68e2333e196bc7f7)
+
+Help had a reference page for the Breed Builder, but nothing that walks a
+player through it. Now there are eight short lessons, and a list of what to do
+when something is wrong: a first breed in ten minutes, trying and keeping it,
+females of their own look, drawing with the sheet, starting from a breed's
+saved pictures, joints, faces, and ages, checking the animations, and sharing.
+
+A Tutorial button on the Builder's main screen, at every step, and in Advanced
+opens them in a pane beside the work, one lesson at a time (below it in a
+narrow window), and the Builder remembers the lesson. The same lessons are in
+Help as "Breed Builder Tutorial": the pane reads that topic, so there is one
+text to keep.
+
+Help topics can have numbered steps. F1 in the Breed Builder finds its topic
+while a breed is open too. The seven steps keep their names in a narrower
+window, each as wide as its name wants. A tip, and an achievement, Star Pupil.
+A test checks that every link in Help goes to a topic there is.
 
 ## Version 0.103.0
 

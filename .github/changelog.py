@@ -996,6 +996,10 @@ VERSIONS = [
      "holds grendels and ettins; fertility by species kept when a world is "
      "loaded; creatures told to look keep looking; Frog Norns hop by "
      "default."),
+    ("0.104.0", "2dd39a4f",
+     "A tutorial for the Breed Builder: eight short lessons, one step at a "
+     "time, with a gold ring round what to press; the Builder's step pages "
+     "fill the window."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
