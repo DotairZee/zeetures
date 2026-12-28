@@ -1806,6 +1806,17 @@ void answerHand(const std::string& text) {
 		}
 		return best;
 	};
+	// whether the pointer is on the creature's own picture
+	auto pointerOn = [](Agent* self) {
+		const int px = (int)world.hand()->pointerX(), py = (int)world.hand()->pointerY();
+		for (CompoundPart* p : world.zorder) {
+			auto* sp = p->getParent() == self ? dynamic_cast<SpritePart*>(p) : nullptr;
+			const int ax = px - (int)self->x - p->x, ay = py - (int)self->y - p->y;
+			if (sp && ax >= 0 && ay >= 0 && ax < (int)p->getWidth() && ay < (int)p->getHeight() && !sp->transparentAt(ax, ay))
+				return true;
+		}
+		return false;
+	};
 	for (auto& l : meant) {
 		// the hand at its face: it means the hand, not a thing behind (the
 		// pointer over a big object's outline counted as showing it, so "look
@@ -1816,7 +1827,12 @@ void answerHand(const std::string& text) {
 		// at", which ends the wave.)
 		float headX, headY;
 		HandWave::headOf(l.a, headX, headY);
-		const bool atFace = std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY) <= HandWave::AT_FACE;
+		// (nor where the hand is on a thing just past its face, not on its
+		// picture: a norn standing before a vendor took "look" there for the
+		// hand, and "vendor", said with it, for the hand's name; Caitlin,
+		// 2026-12-27)
+		const float fromFace = std::hypot(world.hand()->pointerX() - headX, world.hand()->pointerY() - headY);
+		const bool atFace = fromFace <= HandWave::AT_FACE && (!shownByHand || fromFace <= HandWave::ON_FACE || pointerOn(l.a));
 		// (or what it holds itself, the hand on the thing, or at its face or
 		// on its body with its eyes on the thing: handShowsTo; Caitlin,
 		// 2026-12-16)
@@ -1921,6 +1937,10 @@ void answerHand(const std::string& text) {
 		// you type an adjective with a question mark ... the norns will
 		// reply with one of the intensifiers ... based on the level of the
 		// drive asked about")
+		// "look what": what it is looking at, its eyes left where they are
+		// (they turned to the hand, or to what was by it, before it answered)
+		if (question == 1 && look)
+			question = 6, look = false;
 		const int feeling = question ? -1 : feelingAsked(text, knownWords);
 		if (feeling >= 0)
 			question = 5;
@@ -1971,6 +1991,15 @@ void answerHand(const std::string& text) {
 					if (d < least)
 						least = d, lookAt = a.get();
 				}
+				// none by the hand: the nearest it can see (it was only called to
+				// the kind, more weakly and for a moment; Caitlin, 2026-12-27)
+				if (!lookAt && s.noun >= 2) {
+					float nearest = 1e9f;
+					for (auto& a : world.agents)
+						if (a && a.get() != l.a && !a->isDying() && a->category == s.noun && !a->invisible() && a->part(0) && !a->carriedby)
+							if (float d = std::hypot(centreX(a.get()) - centreX(l.a), centreY(a.get()) - centreY(l.a)); d < nearest && l.c->canSee(AgentRef(a)))
+								nearest = d, lookAt = a.get();
+				}
 			}
 		}
 		// what it looks round at (a playtester, 2026-12-04: norns turned to
@@ -2012,6 +2041,8 @@ void answerHand(const std::string& text) {
 				held = focus;
 		} else if (look || (nounSaid && s.noun == 1))
 			l.c->callTo(1, true);
+		else if (question == 6)
+			; // (its eyes stay on what it is asked about)
 		else if (l.named)
 			l.c->callTo(1);
 		else if (baby && !shown) {
@@ -2073,6 +2104,19 @@ void tickReply(Agent* creature, oldCreature* c) {
 		if (q == 4) {
 			u.shown = "?";
 			u.spoken = "";
+		} else if (q == 6) {
+			// "look what": the thing its eyes are on, by name, in the water
+			// and the air too, where "me swim" and "me fly" hid it (Caitlin,
+			// 2026-12-27); its eyes on nothing, what it is doing
+			Agent* focus = c->getAttentionFocus().get();
+			if (focus && focus != creature && !focus->isDying()) {
+				AgentRef was = c->lookAt;
+				c->lookAt = AgentRef(focus); // (that very thing's own name, if it has one)
+				u = phraseFor(fmt::format("name:{}", focus->category), creature, c);
+				c->lookAt = was;
+			}
+			if (u.shown.empty() && u.spoken.empty())
+				u = phraseFor("doing", creature, c);
 		} else if (q == 1)
 			u = phraseFor("doing", creature, c);
 		else if (q == 5 && c->replyNeed >= 0) {
@@ -2123,7 +2167,7 @@ void tickReply(Agent* creature, oldCreature* c) {
 				c->noteNeedRemark(need); // (so "then ..." can answer it)
 		}
 		if (watching())
-			fmt::print("* ASKED \"{}\": unid {} decision {}\n", q == 1 ? "what" : q == 2 ? "why" : q == 3 ? "look" : q == 5 ? "how much" : "?", creature->getUNID(), c->getDecisionId());
+			fmt::print("* ASKED \"{}\": unid {} decision {} watching category {}\n", q == 1 ? "what" : q == 6 ? "look what" : q == 2 ? "why" : q == 3 ? "look" : q == 5 ? "how much" : "?", creature->getUNID(), c->getDecisionId(), c->getAttentionFocus() ? c->getAttentionFocus()->category : -1);
 		creatureSays(creature, stage, u);
 		return;
 	}

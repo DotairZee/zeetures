@@ -36,6 +36,7 @@ void headOf(Agent* creature, float& x, float& y);
 // (answerHand: the hand at a creature's face means the hand, not a thing
 // behind it)
 constexpr float AT_FACE = 40.0f;
+constexpr float ON_FACE = 18.0f; // on it, whatever is behind
 // the clock the samples are timed by (ms)
 uint64_t nowMs();
 

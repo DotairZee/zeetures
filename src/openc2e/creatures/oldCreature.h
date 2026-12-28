@@ -241,6 +241,7 @@ class oldCreature : public Creature {
 	// (toLookAtIt: told to look at the hand itself, "look" or "look hand",
 	// so what it was looking at before is not kept)
 	void callTo(int category, bool toLookAtIt = false);
+	bool canSee(const AgentRef& a) { return agentInSight(a); }
 	// what it was looking at when the hand called it round without being
 	// told to look at the hand (calling it by name, or a baby
 	// turning to the voice), and when (refreshed while it keeps looking at
@@ -296,12 +297,14 @@ class oldCreature : public Creature {
 	// it holds one (not this creature), else the hand; and its category
 	Agent* waveFocus() const;
 	int waveCategory() const;
+	const Agent* eyesOn = nullptr; // (developer aid, compared only: what it was looking at when last printed)
 	AgentRef calledThing; // the thing the hand last asked it to look at ("look"), to name it in its reply
 	int replyWord = -1; // what it will say back (-1: something of its own)
 	// or the hand asked it a question it knows the word for: 1 "what" (it
 	// says what it is doing), 2 "why" (the need behind it); or 3, told to
 	// "look" (it names what it looks at); 4, it understood none of it; or 5,
-	// asked how strongly it feels replyNeed ("sleepy?"); 0 none
+	// asked how strongly it feels replyNeed ("sleepy?"); or 6, "look what"
+	// (it says what it is looking at); 0 none
 	int replyQuestion = 0;
 	int replyNeed = -1;
 	unsigned int replyAt = 0; // and when (0: nothing)

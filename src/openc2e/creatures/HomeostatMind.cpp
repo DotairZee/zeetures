@@ -345,7 +345,8 @@ struct Params {
 	// "just stay focused so I can use ctrl+S"), at full pull for most of
 	// it, unless a need this strong (pain, fear, hunger...) pulls it away
 	int lookTicks = 30;
-	float lookBreak = 0.6f;
+	float lookBreak = 0.6f; // (pain, fear, or no breath)
+	float lookBreakSlow = 0.9f; // (hunger and the rest, which can wait 12 s: at 0.6, most of a day's creatures looked for 3 s; Caitlin, 2026-12-27)
 	float obey = 0.15f;
 	// imprinted on the hand as a baby (MindPerception::imprinted): what the
 	// hand says and calls it to weighs this much more, for life (Caitlin,
@@ -969,7 +970,7 @@ static int callSpan(const Params& prm, const MindPerception& p, const Drives& d)
 	if (!p.calledToLook)
 		return prm.callTicks;
 	for (int i : {PAIN, FEAR, INJURY, HUNGER, THIRST, SUFFOCATE, COLD, HOT, SLEEPY})
-		if (d[i] >= prm.lookBreak)
+		if (d[i] >= (i == PAIN || i == FEAR || i == SUFFOCATE ? prm.lookBreak : prm.lookBreakSlow))
 			return prm.callTicks;
 	return prm.lookTicks;
 }

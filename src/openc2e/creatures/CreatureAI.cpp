@@ -2947,9 +2947,9 @@ void oldCreature::tickMind() {
 	// and the call lasts (rather than the nearest of the kind)
 	if (lookAt) {
 		if (lookAt->isDying() || lookAt->category != calledCategory || world.tickcount < calledTick || world.tickcount - calledTick >= 130 || calledCategory < 0 ||
-			calledCategory >= (int)chosenagents.size() || !agentInSight(lookAt))
+			calledCategory >= (int)chosenagents.size())
 			lookAt.clear();
-		else
+		else if (agentInSight(lookAt)) // (out of sight for a step, it is not forgotten)
 			chosenagents[calledCategory] = lookAt;
 	}
 	if (!mindborn)
@@ -3055,6 +3055,16 @@ void oldCreature::tickMind() {
 		if (devenv("OPENC2E_WATCH_CREATURES"))
 			fmt::print("[homeostat] creature {} passes over {} {} {} at ({:.0f}, {:.0f})\n", p.creatureId, (int)out.passOver->family,
 				(int)out.passOver->genus, out.passOver->species, out.passOver->x, out.passOver->y);
+	}
+
+	// (developer aid: what one told to "look" has its eyes on, each time that
+	// changes while the call lasts)
+	if (static const bool watch = devenv("OPENC2E_WATCH_SPEECH") != nullptr; watch && calledTick != 0 && world.tickcount - calledTick < 140) {
+		Agent* it = attention.get();
+		if (it != eyesOn || world.tickcount - calledTick < 4)
+			fmt::print("* EYES unid {} {} ticks after the call to {}: on {}, decision {}{}\n", parentagent->getUNID(), world.tickcount - calledTick, calledCategory,
+				it ? fmt::format("{} {} {} (category {})", (int)it->family, (int)it->genus, it->species, it->category) : std::string("nothing"), getDecisionId(), lookAt ? "" : ", not held");
+		eyesOn = it;
 	}
 
 	tickReply(parentagent, this);
