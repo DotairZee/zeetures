@@ -1808,6 +1808,7 @@ bool LoadWorldState(const fs::path& worlddir) {
 	bool hasWorldObjects = false;
 	std::vector<std::string> injectedCobs;
 	SavedInjected* io = nullptr;
+	bool fertileByKind = false;
 	bool sawCensus = false, censusNoAlive = false; // (a save before the census: it starts from the life log)
 	while (std::getline(in, line)) {
 		dropCR(line);
@@ -1821,14 +1822,14 @@ bool LoadWorldState(const fs::path& worlddir) {
 			l >> camx >> camy;
 			if (!(l >> camzoom)) // saved before the zoom was
 				camzoom = 1.0f;
-		} else if (key == "all-fertile") { // (saves before fertility by kind; fertile-kinds, after it, wins)
+		} else if (key == "all-fertile") { // (saves before fertility by kind: written after fertile-kinds, for versions before it, it unticked every kind when one was; Plague Bunni, 2026-12-27)
 			int v = 1;
-			if (l >> v)
+			if (l >> v && !fertileByKind)
 				world.fertileKinds[0] = world.fertileKinds[1] = world.fertileKinds[2] = v != 0;
 		} else if (key == "fertile-kinds") {
 			int a = 1, b = 1, c = 1;
 			if (l >> a >> b >> c)
-				world.fertileKinds[0] = a != 0, world.fertileKinds[1] = b != 0, world.fertileKinds[2] = c != 0;
+				fertileByKind = true, world.fertileKinds[0] = a != 0, world.fertileKinds[1] = b != 0, world.fertileKinds[2] = c != 0;
 		} else if (key == "favourite-places") {
 			world.favoriteplaces.clear(); // (older saves have no such line: the world file's stay)
 		} else if (key == "favourite-place") {
