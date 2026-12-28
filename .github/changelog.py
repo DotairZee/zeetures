@@ -1000,6 +1000,12 @@ VERSIONS = [
      "A tutorial for the Breed Builder: eight short lessons, one step at a "
      "time, with a gold ring round what to press; the Builder's step pages "
      "fill the window."),
+    ("0.105.0", "cb8ac472",
+     "The Breed Builder's step by step takes drawings from the front and the "
+     "back as well as the side, and saves any breed as a sheet or as PNGs to "
+     "trace; breed slots of up to four letters, typed or chosen from a list; "
+     "autosaves no longer stop the game; and busy worlds run more smoothly, "
+     "with creatures looking about on several cores."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

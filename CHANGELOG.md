@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1543 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1552 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.105.0](#version-01050): 9 commits, 28 December 2026
 - [0.104.0](#version-01040): 4 commits, 28 December 2026
 - [0.103.0](#version-01030): 7 commits, 27 December 2026
 - [0.102.2](#version-01022): 5 commits, 26 December 2026 to 27 December 2026
@@ -232,6 +233,118 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.105.0
+
+The Breed Builder's step by step takes drawings from the front and the back as well as the side, and saves any breed as a sheet or as PNGs to trace; breed slots of up to four letters, typed or chosen from a list; autosaves no longer stop the game; and busy worlds run more smoothly, with creatures looking about on several cores.
+
+### 28 December 2026
+
+#### Version 0.105.0
+
+[`cb8ac472`](https://github.com/DotairZee/zeetures/commit/cb8ac4720d4fe580bd1d3dce65d6c807d5603286)
+
+#### Breed slots are typed into a field that has a list as well
+
+[`de4a83a8`](https://github.com/DotairZee/zeetures/commit/de4a83a889bffd24e19cbebc732bb80eed980c73)
+
+One slot box (SlotBox.h) for the import list, the question asked about a
+breed, and both moves on the Breeds page, which had no list. A slot that is
+taken stays in red with who has it, and what would use it is greyed out.
+The list opens at the slot chosen.
+
+The question said "already taken" of a slot that was free, when it was asked
+only because the breed is much like one that is here. It says which it is.
+
+#### Merge creature-mind: the Breed Builder's front and back sheets
+
+[`00f929f8`](https://github.com/DotairZee/zeetures/commit/00f929f89e555d616d55aef45f608dd9667d8e93)
+
+#### Breed slots of four letters: 475,254 for each species
+
+[`f748dec7`](https://github.com/DotairZee/zeetures/commit/f748dec772614271aa342cacc79ffe97107a2195)
+
+After zzz come aaaa to zzzz (owner, 2026-12-28). Every slot there was
+keeps its number, its name, and its gene bytes, so no breed, genome, or
+world moves.
+
+A slot past 16383 ("xfe" on) needs five bits more than an appearance
+gene's slot and species bytes hold. They go in the part byte's upper
+five bits, and header flag 64, which no gene had set, says so. Without
+the flag the part byte reads as it always did: mutations have put 10,
+11, and 212 there in real creatures, and those name no part. Mutation
+changes a gene's data and never its flags, so no old gene can turn into
+one of these.
+
+A name with four letters can be a word ("c01door"), so pictures with
+such a name count as a breed only if there is body data, a genome that
+wears them, or a line in the breeds list for them.
+
+The slot lists in the import window draw only the rows in view and have
+a box to type a slot in. Also right now: the Health Kit's name for a
+breed past slot 255, and Creatures 1 grendels put in such a slot.
+
+#### Breed Builder wizard: front and back sheets, and something to trace
+
+[`2840dd3d`](https://github.com/DotairZee/zeetures/commit/2840dd3d4e3ce65bd65279b23f41df0f84d25d0e)
+
+The Look step has a sheet for each of the side, the front, and the back.
+The front and the back are optional, are matched to the side's size, and
+are told apart by themselves when brought in. The preview can turn round.
+
+"Something to trace?" shows any breed there is, saves its pictures as
+PNGs, and saves a drawing sheet with its own pictures on it, from
+whichever side is chosen, to paint over and bring back. Such a sheet says
+in its corner whose pictures it has, so its joints are exact.
+
+A place on a sheet filled with the paper's colour counts as empty.
+Achievement: All Round.
+
+#### Putting a kept save back waits for an autosave being written
+
+[`60164fbe`](https://github.com/DotairZee/zeetures/commit/60164fbe527eb512d99628a92467aea36fab9d60)
+
+And a developer aid: OPENC2E_QUIT_AT=N quits, saving, once the world has run
+N ticks, so that worlds run for a comparison all stop at the same age.
+
+#### A creature looks again when its action ends or food near it changes
+
+[`df20e858`](https://github.com/DotairZee/zeetures/commit/df20e8585cf92f83d360669682b018d706a4e7ef)
+
+By the look made ahead of the tick alone, creatures ate a sixth fewer meals
+(24 worlds each way): a vendor's food dropped on the very tick its creature
+chose what to do next, unseen, and food another had just taken was still
+gone after. A creature whose action has just ended, or near which food was
+made, moved, or taken since, now looks in its own turn: about 4 looks in
+\100. Meals are back to what they were (12 worlds each way).
+
+OPENC2E_WATCH_LOOK_AGE prints how looks made ahead differ from ones made
+now; OPENC2E_LOOK_AGAIN makes every look again at the moment of use.
+
+#### Creatures look about ahead of the tick, on several cores
+
+[`a082707d`](https://github.com/DotairZee/zeetures/commit/a082707d9e9f48e3a3a0d67181577f4510d56e1c)
+
+What a creature notices and sees was most of a busy world's work, and only
+reads the world. The looks of those due to think on the next tick are now
+made between ticks, side by side, in the frames that have no tick to run;
+the tick uses them. Each creature sees the world as the last tick left it.
+A tick takes about half as long: 38 to 19 ms at 300 creatures, 74 to 38 at
+500, and the picture stands still less.
+
+OPENC2E_CHECK_LOOK_AHEAD makes each look again on one thread and compares;
+OPENC2E_NO_LOOK_AHEAD has each look in its own turn, as before.
+
+#### Autosave without stopping the game
+
+[`1fedcbc0`](https://github.com/DotairZee/zeetures/commit/1fedcbc028ff15e4e5ab2894233735152b48d311)
+
+The world is read at one moment, the creatures' records side by side on
+several cores (Workers), and a thread then writes the files. At 100 to 500
+creatures an autosave stopped the game for 0.5 to 1.6 seconds; it is now
+65 to 90 ms. Loading, quitting, and saving again wait for one under way.
+
+OPENC2E_FRAMETIMES=s and OPENC2E_AUTOSAVE_SECONDS=s are for measuring it.
 
 ## Version 0.104.0
 
