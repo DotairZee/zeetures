@@ -2969,7 +2969,7 @@ static void DrawPreferences() {
 				setPopulationLimit(on ? std::max(creatures, 16) : 0);
 			}
 			if (ImGui::IsItemHovered())
-				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels, and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.");
+				ImGuiUtils::SetTooltip("Counts every creature: norns, grendels, and ettins.\nAt the limit, creatures stop mating, and eggs of every kind wait to hatch until there are fewer.\nOnly the first two grendels and the first two ettins still come, so that a full world is not without them.");
 			if (on) {
 				ImGui::SameLine();
 				ImGui::TextUnformatted("at most");

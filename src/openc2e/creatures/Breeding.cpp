@@ -34,6 +34,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/SkeletalCreature.h"
 #include "creatures/oldCreature.h"
+#include "caosVM.h"
 #include "historyManager.h"
 #include "common/Random.h"
 #include "common/io/FileReader.h"
@@ -41,6 +42,7 @@
 #include "common/io/SpanReader.h"
 #include "common/io/VectorWriter.h"
 #include "fileformats/genomeFile.h"
+#include "creatures/Kinds.h"
 #include "TestCreatures.h"
 #include "BreedSlots.h"
 #include "creatures/Experiments.h"
@@ -892,6 +894,54 @@ static bool atPopulationLimit() {
 	return creatures >= limit;
 }
 
+bool scarceAtLimit(int alive, int gameKeeps) {
+	return alive < std::max(2, gameKeeps);
+}
+
+// Their eggs: the grendels' egg pile (2 5 4) and the egg machine's (2 5 3),
+// and a norn-style egg (2 5 2) whose genome (OV00, a moniker) is a grendel's
+// or an ettin's (laid by one). (Frankenstein's creature rises whatever the
+// limit: Lightning.h.)
+int grendelOrEttinEgg(Agent* egg) {
+	if (!egg || egg->family != 2 || egg->genus != 5)
+		return 0;
+	if (egg->species == 4)
+		return 2;
+	if (egg->species == 3)
+		return 3;
+	if (egg->species != 2 || !egg->var[0].hasInt() || egg->var[0].getInt() == 0)
+		return 0;
+	std::string name = genomeNameFromInt(egg->var[0].getInt());
+	std::shared_ptr<genomeFile> g;
+	if (world.history->hasMoniker(name))
+		g = world.history->getMoniker(name).genome.lock();
+	if (!g)
+		g = world.loadGenome(name);
+	if (!g)
+		return 0;
+	for (auto& gn : g->genes)
+		if (auto* genus = dynamic_cast<creatureGenusGene*>(gn.get()))
+			return genus->genus == 1 ? 2 : genus->genus == 2 ? 3 : 0;
+	return 0;
+}
+
+bool comesFirst(int genus) {
+	if (genus != 2 && genus != 3)
+		return false;
+	int alive = 0;
+	for (auto& a : world.agents) {
+		if (!a || a->isDying())
+			continue;
+		if (a->family == 4 && a->genus == genus) {
+			auto* ca = dynamic_cast<CreatureAgent*>(a.get());
+			if (!ca || !ca->getCreature() || (ca->getCreature()->isAlive() && !TestCreatures::is(a.get())))
+				alive++;
+		} else if (a->family == 2 && a->genus == 5 && a->vm && a->vm->currentscript && a->vm->lock && grendelOrEttinEgg(a.get()) == genus)
+			alive++; // (hatching)
+	}
+	return scarceAtLimit(alive, Kinds::gameKeeps(genus));
+}
+
 // After a mating, with an egg or (at the population limit) without, desire
 // rests for both (owner, 2026-11-26: creatures should find each other to
 // mate, and explore): company raises the Sex drive again within about half
@@ -910,7 +960,8 @@ bool layLoneEgg(CreatureAgent* a) {
 	Agent* body = dynamic_cast<Agent*>(a);
 	if (!mum || !body || engine.version != 2 || !mum->isFemale() || !mum->getGenome() || TestCreatures::is(mum))
 		return false;
-	// (whatever the population: grendels come first, as at the egg, EGGL)
+	if (atPopulationLimit() && !comesFirst(body->genus))
+		return false;
 	if (body->babymoniker != 0 || mum->getPregnant() != 0)
 		return false;
 	if (Lightning::agelessNow(world.history->findMoniker(mum->getGenome()))) // (no young while ageless)
@@ -989,9 +1040,8 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	// C2's kiss script never mated at the limit, so desire, which company
 	// raises, stayed near its top in 68 of 80 creatures, and they gathered
 	// in crowds of would-be mates kissing to no end.
-	// (not grendels and ettins: they come before norns at the limit, owner,
-	// 2026-11-27; their eggs hatch whatever it, EGGL)
-	else if (!test && atPopulationLimit() && mumBody->genus != 2 && mumBody->genus != 3)
+	// (but for grendels and ettins while they are scarce: comesFirst)
+	else if (!test && atPopulationLimit() && !comesFirst(mumBody->genus))
 		why = "the world is at its population limit";
 	else if (!test && mum->getFertile() == 0)
 		why = "she is not fertile";

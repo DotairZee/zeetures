@@ -73,8 +73,21 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b);
 bool moveToTrash(const std::filesystem::path& file);
 // a C1 grendel's lone egg (Kinds.h): she conceives on her own, her genome
 // crossed with itself (the usual mutations); false if she is pregnant
-// already (grendels come first at the population limit: EGGL)
+// already, or the world is full and her kind not scarce (comesFirst)
 bool layLoneEgg(CreatureAgent* mum);
+
+// Grendels and ettins come before norns at the population limit (owner,
+// 2026-11-27: "given priority over the next egg being hatched"), so that a
+// world full of norns still has them: while fewer than two of the kind live
+// (or than Preferences > World has the game keep, if that is more), they
+// conceive and hatch whatever the limit. Beyond that they count and wait
+// like everybody else: until 2026-12-27 they never waited, and a world with
+// the limit at 200 came to 459 ettins (Plague Bunni). A creature's genus: 1
+// norn, 2 grendel, 3 ettin.
+bool scarceAtLimit(int alive, int gameKeeps);
+bool comesFirst(int genus); // (those of its eggs already hatching count as alive)
+// the genus of what a grendel's or an ettin's egg will hatch, or 0 (a norn's, or not an egg)
+int grendelOrEttinEgg(class Agent* egg);
 
 // eggs in water (owner, 2026-12-13; on by default since 2026-12-18: "make
 // it so eggs can hatch in water"): a norn egg lying in water grows and
