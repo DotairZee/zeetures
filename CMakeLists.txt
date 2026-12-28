@@ -479,6 +479,7 @@ add_library(openc2e_core OBJECT
 	src/openc2e/openc2eimgui/BreedBuilder.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWhole.cpp
 	src/openc2e/openc2eimgui/BreedPictures.cpp
+	src/openc2e/openc2eimgui/SlotBox.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWalk.cpp
 	src/openc2e/openc2eimgui/BreedBuilderWizard.cpp
 	src/openc2e/openc2eimgui/BreedBuilderSheet.cpp
@@ -576,6 +577,7 @@ add_executable(test_openc2e
 	src/openc2e/tests/KindSoundsTest.cpp
 	src/openc2e/tests/SoundManagerTest.cpp
 	src/openc2e/tests/KitWindowsTest.cpp
+	src/openc2e/tests/SlotBoxTest.cpp
 	src/openc2e/tests/WordWrapTest.cpp
 	src/openc2e/tests/TextMenuTest.cpp
 	src/openc2e/tests/KeptWidthTest.cpp

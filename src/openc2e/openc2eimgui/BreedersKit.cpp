@@ -13,6 +13,7 @@
 #include "common/devenv.h"
 #include "BreedBuilder.h"
 #include "BreedPictures.h"
+#include "SlotBox.h"
 #include "Breeds.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/BrainProfiles.h"
@@ -1188,46 +1189,34 @@ static int firstFreeSlot(int species, const ImportPlan* plan, const ImportGroup*
 	return -1;
 }
 
-// The free slots of a set to choose from, in a list with a box over it to type
-// one in: there are 475,254, so the list draws only the rows in view, and is
-// worked out from the few that are taken. (`target` is listed, taken or not.)
-static bool slotCombo(const char* id, int species, int& target, const ImportPlan& plan, const ImportGroup& g) {
-	if (!ImGui::BeginCombo(id, target < 0 ? "none free" : breedSlotName(target).c_str()))
-		return false;
-	bool chosen = false;
-	std::set<int> taken;
+// a slot for a breed of a pack: typed, or chosen from those that are free
+static bool importSlotBox(const char* id, int& target, const ImportPlan& plan, const ImportGroup& g, std::string& problem) {
+	std::set<int> used;
+	for (auto& b : KnownBreeds())
+		if (b.species == g.species)
+			used.insert(b.slot);
+	for (auto& o : plan.groups)
+		if (o.species == g.species)
+			used.insert(o.target);
+	ImGui::PushID(plan.source.c_str()); // (another pack: nothing left in the field of the one before)
+	const bool usable = SlotBox(id, target, used, [&](int s) -> std::string {
+		if (slotFree(g.species, s, &plan, &g))
+			return "";
+		const BreedInfo* b = FindBreed(g.species, s);
+		return fmt::format("{} is taken by {}.", breedSlotName(s), b && (b->inGame || b->inUser) ? BreedLabel(*b) : "another breed here"); }, &problem);
+	ImGui::PopID();
+	return usable;
+}
+
+// ... and for one that is installed, to move it to (in any set)
+static bool moveSlotBox(const char* id, int& to, int species, std::string& problem) {
+	std::set<int> used;
 	for (auto& b : KnownBreeds())
 		if (b.species == species)
-			taken.insert(b.slot);
-	for (auto& o : plan.groups)
-		if (o.species == species)
-			taken.insert(o.target);
-	std::erase_if(taken, [&](int s) { return s < 0 || s >= BREED_SLOTS || s == target || slotFree(species, s, &plan, &g); });
-	static char typed[8] = "";
-	if (ImGui::IsWindowAppearing())
-		typed[0] = 0;
-	ImGui::SetNextItemWidth(60);
-	const bool entered = ImGui::InputTextWithHint("##typed", "type", typed, sizeof(typed), ImGuiInputTextFlags_EnterReturnsTrue);
-	const int wanted = breedSlotFromName(typed);
-	if (ImGui::IsItemHovered())
-		ImGuiUtils::SetTooltip("%s", typed[0] && wanted < 0 ? "That is not a slot name (a to z, one to four letters)." : taken.count(wanted) ? "That slot is taken." : "Type a slot's name, one to four letters, and press Enter.");
-	if (entered && wanted >= 0 && !taken.count(wanted)) {
-		target = wanted, chosen = true;
-		ImGui::CloseCurrentPopup();
-	}
-	ImGuiListClipper rows;
-	rows.Begin(BREED_SLOTS - (int)taken.size());
-	while (rows.Step())
-		for (int row = rows.DisplayStart; row < rows.DisplayEnd; row++) {
-			int s = row; // (the row-th that is free)
-			for (int t : taken)
-				if (t <= s)
-					s++;
-			if (ImGui::Selectable(breedSlotName(s).c_str(), s == target))
-				target = s, chosen = true;
-		}
-	ImGui::EndCombo();
-	return chosen;
+			used.insert(b.slot);
+	return SlotBox(id, to, used, [&](int s) -> std::string {
+		const BreedInfo* b = FindBreed(species, s);
+		return b ? fmt::format("{} is taken by {}.", breedSlotName(s), BreedLabel(*b)) : ""; }, &problem);
 }
 
 static std::string renamed(const std::string& name, int target, int species = -1);
@@ -2399,9 +2388,13 @@ static void SlotDialog(ImportPlan& plan) {
 			done();
 		}
 	} else {
-		const BreedInfo* there = FindBreed(g.species, g.slot);
-		ImGui::TextWrapped("Its slot, %s, is already taken by %s%s.", breedSlotName(g.slot).c_str(), there ? BreedLabel(*there).c_str() : "another breed",
-			there && there->inGame && !there->inOverrides ? " (in the game's folders)" : "");
+		// (it is asked of a breed that is very like one here too, and then its
+		// slot may well be free)
+		const bool taken = !slotFree(g.species, g.slot, &plan, &g);
+		const BreedInfo* there = taken ? FindBreed(g.species, g.slot) : nullptr;
+		if (taken)
+			ImGui::TextWrapped("Its slot, %s, is already taken by %s%s.", breedSlotName(g.slot).c_str(), there ? BreedLabel(*there).c_str() : "another breed",
+				there && there->inGame && !there->inOverrides ? " (in the game's folders)" : "");
 		if (same)
 			ImGui::TextWrapped("%d of its %d files are the same as %s's: it may be another version of that breed.", g.sameFiles, (int)g.files.size(),
 				BreedLabel(*same).c_str());
@@ -2414,8 +2407,14 @@ static void SlotDialog(ImportPlan& plan) {
 				done();
 			}
 		} else {
-			ImGui::Text("Put it in the next free slot, %s?", breedSlotName(g.target).c_str());
-			KitNote("Its files are renamed to the new letter, and the pack's genomes and eggs are changed to match.");
+			if (taken)
+				ImGui::Text("Put it in the next free slot, %s?", breedSlotName(g.target).c_str());
+			else if (g.target == g.slot)
+				ImGui::Text("Its slot, %s, is free. Install it there?", breedSlotName(g.slot).c_str());
+			else
+				ImGui::Text("Install it in slot %s?", breedSlotName(g.target).c_str());
+			if (g.target != g.slot)
+				KitNote("Its files are renamed to the new slot, and the pack's genomes and eggs are changed to match.");
 			ImGui::Spacing();
 			if (ImGui::Button(fmt::format("Yes, slot {}", breedSlotName(g.target)).c_str())) {
 				g.install = true;
@@ -2429,17 +2428,23 @@ static void SlotDialog(ImportPlan& plan) {
 			ImGui::SameLine();
 			ImGui::TextUnformatted("Other:");
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(70);
 			if (other < 0 || !slotFree(g.species, other, &plan, &g))
 				other = g.target;
-			slotCombo("##other", g.species, other, plan, g);
+			std::string problem;
+			ImGui::PushID(plan.asking);
+			const bool usable = importSlotBox("other", other, plan, g, problem);
+			ImGui::PopID();
 			ImGui::SameLine();
+			ImGui::BeginDisabled(!usable);
 			if (ImGui::Button("Use it")) {
 				g.target = other;
 				g.install = true;
 				other = -1;
 				done();
 			}
+			ImGui::EndDisabled();
+			if (!problem.empty())
+				ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", problem.c_str());
 		}
 	}
 	ImGui::PopTextWrapPos();
@@ -2512,6 +2517,7 @@ static void ImportReview() {
 		return;
 	}
 	SlotDialog(plan);
+	bool usable = true; // (every slot typed in)
 	for (size_t gi = 0; gi < plan.groups.size(); gi++) {
 		auto& g = plan.groups[gi];
 		ImGui::PushID((int)gi);
@@ -2519,11 +2525,11 @@ static void ImportReview() {
 		ImGui::SameLine();
 		ImGui::Text("%s breed %s, %d file%s ->", BreedSpeciesName(g.species), breedSlotName(g.slot).c_str(), (int)g.files.size(), g.files.size() == 1 ? "" : "s");
 		ImGui::SameLine();
-		ImGui::SetNextItemWidth(70);
 		const bool fixed = plan.takesPlace(g) || g.patches >= 0; // (where the living ones are)
 		if (fixed)
 			ImGui::BeginDisabled();
-		slotCombo("##slot", g.species, g.target, plan, g);
+		std::string problem;
+		usable &= importSlotBox("slot", g.target, plan, g, problem) || fixed || !g.install;
 		if (fixed)
 			ImGui::EndDisabled();
 		ImGui::SameLine();
@@ -2552,10 +2558,16 @@ static void ImportReview() {
 			else
 				ImGui::TextDisabled("Version %s, in place of your %s. Those living are updated.", plan.traits.version.c_str(), plan.replacesVersion.c_str());
 			ImGui::PopTextWrapPos();
+		} else if (!problem.empty() && g.install) {
+			ImGui::PushTextWrapPos(0);
+			ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", problem.c_str());
+			ImGui::PopTextWrapPos();
 		} else if (g.duplicate() && same)
 			ImGui::TextColored(ImVec4(0.6f, 0.85f, 1, 1), "(already installed as %s)", BreedLabel(*same).c_str());
 		else if (g.target == g.slot)
 			ImGui::TextDisabled("(its own slot is free)");
+		else if (slotFree(g.species, g.slot, &plan, &g))
+			ImGui::TextDisabled("(moved from %s)", breedSlotName(g.slot).c_str());
 		else
 			ImGui::TextColored(ImVec4(1, 0.85f, 0.4f, 1), "(%s is taken: moved)", breedSlotName(g.slot).c_str());
 		ImGui::PopID();
@@ -2573,6 +2585,7 @@ static void ImportReview() {
 	bool any = plan.groups.empty() && (!plan.genomes.empty() || !plan.eggs.empty() || !plan.cobs.empty());
 	for (auto& g : plan.groups)
 		any |= g.install && g.target >= 0;
+	any &= usable;
 	if (!any)
 		ImGui::BeginDisabled();
 	if (ImGui::Button("Install")) {
@@ -2954,25 +2967,28 @@ void BreedsPage() {
 		// a norn breed filed in another set: move it into the norn set
 		// (owner, 2026-11-11)
 		if (b->imported && b->kind == 0 && b->species != 0) {
-			static char letter[8] = "";
+			static int slot = -1;
 			static const BreedInfo* forBreed = nullptr;
 			if (forBreed != b || breedsChanged) {
 				forBreed = b;
-				int d = DefaultNornSlotFor(*b);
-				std::snprintf(letter, sizeof(letter), "%s", d >= 0 ? breedSlotName(d).c_str() : "");
+				slot = DefaultNornSlotFor(*b);
 			}
 			ImGui::AlignTextToFramePadding();
 			ImGui::TextUnformatted("Move to the norn set as");
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(60);
-			ImGui::InputText("##nornletter", letter, sizeof(letter));
+			std::string problem;
+			ImGui::PushID(b->slot);
+			const bool usable = moveSlotBox("nornslot", slot, 0, problem);
+			ImGui::PopID();
 			ImGui::SameLine();
-			if (ImGui::Button("Move")) {
-				int slot = breedSlotFromName(letter);
+			ImGui::BeginDisabled(!usable);
+			const bool move = ImGui::Button("Move");
+			ImGui::EndDisabled();
+			if (!problem.empty())
+				ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", problem.c_str());
+			if (move) {
 				std::string err;
-				if (slot < 0)
-					s_breed_message = "That is not a slot name (a to z, one to four letters).";
-				else if (MoveBreedToNornSet(*b, slot, err)) {
+				if (MoveBreedToNornSet(*b, slot, err)) {
 					s_breed_message = fmt::format("Moved to norn slot {}.", breedSlotName(slot));
 					sel_species = 0;
 					sel_slot = slot;
@@ -2984,24 +3000,28 @@ void BreedsPage() {
 		// an imported breed to another slot in its own set (owner, 2026-11-12:
 		// the Kai norns to ka, past the old iv limit)
 		if (b->imported && !(b->kind == 0 && b->species != 0)) {
-			static char slotName[8] = "";
+			static int slot = -1;
 			static const BreedInfo* forMove = nullptr;
 			if (forMove != b || breedsChanged) {
 				forMove = b;
-				slotName[0] = 0;
+				slot = -1;
 			}
 			ImGui::AlignTextToFramePadding();
 			ImGui::Text("Move to %s slot", BreedSpeciesName(b->species));
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(60);
-			ImGui::InputText("##moveslot", slotName, sizeof(slotName));
+			std::string problem;
+			ImGui::PushID(b->slot);
+			const bool usable = moveSlotBox("moveslot", slot, b->species, problem);
+			ImGui::PopID();
 			ImGui::SameLine();
-			if (ImGui::Button("Move##toslot")) {
-				int slot = breedSlotFromName(slotName);
+			ImGui::BeginDisabled(!usable);
+			const bool move = ImGui::Button("Move##toslot");
+			ImGui::EndDisabled();
+			if (!problem.empty())
+				ImGui::TextColored(ImVec4(1, 0.6f, 0.4f, 1), "%s", problem.c_str());
+			if (move) {
 				std::string err;
-				if (slot < 0)
-					s_breed_message = "That is not a slot name (a to z, one to four letters).";
-				else if (MoveBreedTo(BreedInfo(*b), b->species, slot, err)) {
+				if (MoveBreedTo(BreedInfo(*b), b->species, slot, err)) {
 					s_breed_message = fmt::format("Moved to slot {}.", breedSlotName(slot));
 					sel_slot = slot;
 					forMove = nullptr;

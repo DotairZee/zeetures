@@ -1380,7 +1380,7 @@ Every breed you have, by kind.
 
 - **Pick one** to see a whole adult of each sex, the body parts and ages it has, and where it came from. A star marks breeds in your own data folder.
 - **Lay an egg of this breed,** of either sex or the one you choose.
-- **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
+- **Rename** a breed, or move it to another slot, typed or chosen from the list of those that are free: its files and genomes are changed to match.
 - **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
 - **Save pictures as PNGs:** every picture of its body parts as a file of its own, sorted by sex, age, and part, to trace or draw over in a paint program. You choose the folder. The Breed Builder takes them back (Advanced, on the Sprites tab).
 - **Remove** an imported breed (its files only; creatures wearing it use another's parts).
@@ -2028,7 +2028,7 @@ Zeetures reads the add-ons players have made for Creatures 2 for more than twent
 [[Hatchery]], Breeds, Import files or Import a folder. It takes zips, old installer programs, COBs that hold breeds, and loose sprites, body data, genomes, eggs, and exported creatures.
 
 - **You are shown what is in it** and which slot each breed will go to before anything is installed.
-- **If its slot is taken,** you can put it in the next free one; its files, genomes, and eggs are changed to match. There are 475,254 slots for each species: a to z, then two, three, and four letters.
+- **If its slot is taken,** you can put it in the next free one, or type or choose another; its files, genomes, and eggs are changed to match. There are 475,254 slots for each species: a to z, then two, three, and four letters.
 - **If it is already installed,** it says so.
 - **Its eggs** go on the [[Hatchery]]'s shelf, and its objects to the [[Agent Injector]].
 
