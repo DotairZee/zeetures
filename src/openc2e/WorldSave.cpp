@@ -1718,6 +1718,7 @@ void SetAsideIncompleteSave(const fs::path& worlddir) {
 }
 
 bool PutBackSetAsideSave(std::string& error) {
+	FinishSaving();
 	if (!s_setAside.happened || s_setAside.kept.empty())
 		return true; // (never moved: still where it was)
 	std::error_code ec;

@@ -3371,6 +3371,11 @@ static void dumpRooms(int x0, int y0, int x1, int y1) {
 
 bool Engine::tick() {
 	runDirector();
+	// developer aid: OPENC2E_QUIT_AT=N quits (saving, as quitting does) once
+	// the world has run N ticks, so that worlds run for a comparison all stop
+	// at the same age
+	if (static const char* n = devenv("OPENC2E_QUIT_AT"); n && worldready && world.tickcount >= (unsigned int)atol(n))
+		done = true;
 	// developer aid: OPENC2E_SNAPSHOTS="x,y,file;x,y,file" moves the camera to
 	// each (x, y) in turn and saves a screenshot there (BMP), one every 40 ticks
 	// (-1,-1: where the view already is)
