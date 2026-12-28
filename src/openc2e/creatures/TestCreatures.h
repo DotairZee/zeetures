@@ -29,6 +29,7 @@ bool is(Agent* a);
 // record is a line of its own; their own records, of several lines, are never
 // written.)
 std::string without(const std::string& text);
+bool any(); // has there been one? (without them, a text is as it is)
 bool takeOutOf(const std::filesystem::path& file); // the same for a file; false: couldn't
 
 // the folder of their pictures (Images, Body Data); clearPictures empties it

@@ -12,6 +12,13 @@ namespace WorldSave {
 
 bool HasSavedState(const std::filesystem::path& worlddir);
 bool SaveWorldState(const std::filesystem::path& worlddir, std::string& error);
+// The same, with the files written while the game goes on (the autosave). True:
+// under way; BackgroundSaveResult is true once, when it has ended, and says how
+// it went. FinishSaving waits for one under way; saving and loading do so
+// themselves.
+bool SaveWorldStateInBackground(const std::filesystem::path& worlddir, std::string& error);
+bool BackgroundSaveResult(bool& ok, std::string& error);
+void FinishSaving();
 // Applies a saved state after the world file has loaded; false if none.
 bool LoadWorldState(const std::filesystem::path& worlddir);
 // moves a save that cannot be read out of the way (save.unreadable-DATE)

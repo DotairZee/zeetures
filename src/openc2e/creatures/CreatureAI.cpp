@@ -2937,7 +2937,10 @@ void oldCreature::tickMind() {
 	updateWave();
 	watchRide();
 	watchSwim();
-	chooseAgents();
+	{
+		PROFILE_SCOPE("creature: choose what to notice");
+		chooseAgents();
+	}
 	// waved at: the hand (or what it holds: waveFocus) is the one thing it
 	// attends to, in sight or not (it stays while the hand and it are in
 	// earshot: updateWave)

@@ -64,6 +64,10 @@ std::string without(const std::string& text) {
 	return kept;
 }
 
+bool any() {
+	return !s_monikers.empty();
+}
+
 bool takeOutOf(const fs::path& file) {
 	if (s_monikers.empty())
 		return true;

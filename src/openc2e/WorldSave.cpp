@@ -59,6 +59,7 @@
 #include "CallButton.h"
 #include "Engine.h"
 #include "SpritePart.h"
+#include "Workers.h"
 #include "World.h"
 #include "Map.h"
 #include "MapEdits.h"
@@ -86,12 +87,14 @@
 #include <ctime>
 #include <fmt/core.h>
 #include <fstream>
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
 #include <set>
 #include <sstream>
 #include <system_error>
+#include <thread>
 #include <typeinfo>
 
 namespace fs = std::filesystem;
@@ -108,6 +111,7 @@ static fs::path stateFile(const fs::path& worlddir) {
 }
 
 bool HasSavedState(const fs::path& worlddir) {
+	FinishSaving();
 	return !worlddir.empty() && fs::exists(stateFile(worlddir));
 }
 
@@ -859,7 +863,34 @@ static void writeCreatureRecord(std::ostream& out, Agent* a, oldCreature* c, con
 	out << "end\n";
 }
 
-static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error);
+namespace {
+// A world as it was at one moment, ready to be written: the save file's text,
+// in pieces, and each creature's genome file.
+struct Snapshot {
+	fs::path worlddir;
+	std::vector<std::string> text;
+	std::vector<std::pair<std::string, std::vector<uint8_t>>> genomes;
+	std::string counts; // (for the log)
+	long took = 0; // ms
+};
+// The save being written in the background, if there is one
+// (SaveWorldStateInBackground). The game never waits for it but to load,
+// quit, move its folder, or save again.
+struct BackgroundSave {
+	std::thread thread;
+	std::atomic<bool> finished{false};
+	bool ok = false;
+	std::string error, told;
+	~BackgroundSave() {
+		if (thread.joinable())
+			thread.join();
+	}
+};
+BackgroundSave s_background;
+} // namespace
+
+static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::string& error);
+static bool writeSnapshot(const Snapshot& snapshot, std::string& error, std::string& told);
 
 // A save that fails part way (a file that could not be written: the disk
 // full, a folder taken away, another copy of the game saving the same world
@@ -874,19 +905,80 @@ bool SaveWorldState(const fs::path& worlddir, std::string& error) {
 		error = "Zeetures is moving your things to another folder; the world was saved just before.";
 		return false;
 	}
+	FinishSaving();
 	try {
-		return SaveWorldStateUnguarded(worlddir, error);
+		Snapshot snapshot;
+		if (!takeSnapshot(worlddir, snapshot, error))
+			return false;
+		std::string told;
+		const bool ok = writeSnapshot(snapshot, error, told);
+		if (ok)
+			fmt::print("{}", told);
+		return ok;
 	} catch (std::exception& e) {
 		error = std::string("Couldn't save the world: ") + e.what();
 	} catch (...) {
 		error = "Couldn't save the world.";
 	}
-	std::error_code ec;
-	fs::remove_all(worlddir / "save.new", ec); // (the unfinished save)
 	return false;
 }
 
-static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error) {
+// The same, but the game goes on while the files are written: the world is
+// read here, all at one moment, and a thread puts it on the disk. A player's
+// world of 100 creatures stopped the picture for half a second at every
+// autosave, and one of 500 for well over a second (2026-12-28).
+// True: it is being written; how it went comes from BackgroundSaveResult.
+bool SaveWorldStateInBackground(const fs::path& worlddir, std::string& error) {
+	if (DataFolder::moving()) {
+		error = "Zeetures is moving your things to another folder; the world was saved just before.";
+		return false;
+	}
+	FinishSaving();
+	try {
+		auto snapshot = std::make_shared<Snapshot>();
+		if (!takeSnapshot(worlddir, *snapshot, error))
+			return false;
+		auto& b = s_background;
+		b.finished = false;
+		b.ok = false;
+		b.error.clear();
+		b.told.clear();
+		b.thread = std::thread([snapshot] {
+			auto& b = s_background;
+			b.ok = writeSnapshot(*snapshot, b.error, b.told);
+			b.finished = true;
+		});
+		return true;
+	} catch (std::exception& e) {
+		error = std::string("Couldn't save the world: ") + e.what();
+	} catch (...) {
+		error = "Couldn't save the world.";
+	}
+	return false;
+}
+
+bool BackgroundSaveResult(bool& ok, std::string& error) {
+	auto& b = s_background;
+	if (!b.thread.joinable() || !b.finished)
+		return false;
+	b.thread.join();
+	ok = b.ok;
+	error = b.error;
+	fmt::print("{}", b.told);
+	return true;
+}
+
+void FinishSaving() {
+	auto& b = s_background;
+	if (!b.thread.joinable())
+		return;
+	b.thread.join();
+	fmt::print("{}", b.told);
+	if (!b.ok)
+		fmt::print(stderr, "Autosave failed: {}\n", b.error);
+}
+
+static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::string& error) {
 	if (worlddir.empty()) {
 		error = "No world folder is open.";
 		return false;
@@ -897,8 +989,6 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 		error = "There is nothing in the world to save.";
 		return false;
 	}
-	// write into save.new/, then swap it in, so a failed save never damages
-	// the previous one
 	// a save that could be neither read nor moved aside is never overwritten
 	if (s_setAside.happened && s_setAside.kept.empty() && s_setAside.worlddir == worlddir) {
 		error = "This world's saved game could not be read or moved, so saving is off to protect it.";
@@ -907,16 +997,16 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 	// (how long it took goes in the log: a long save stops the game while
 	// it runs, and on Windows a stop of 5 s shows as "not responding")
 	const auto started = std::chrono::steady_clock::now();
-	fs::path tmp = worlddir / "save.new";
-	std::error_code ec;
-	fs::remove_all(tmp, ec);
-	fs::create_directories(tmp / "genomes", ec);
-	if (ec) {
-		error = "Couldn't create the save folder: " + ec.message();
-		return false;
-	}
-
-	std::ofstream out(tmp / "state.txt", std::ios::binary); // (binary: the same \n line ends on every system)
+	snapshot.worlddir = worlddir;
+	std::ostringstream out;
+	// the creatures' records, each a piece of the text in its place, are
+	// made side by side once it is known who there is
+	struct CreatureJob {
+		size_t piece, genome;
+		Agent* agent;
+		oldCreature* creature;
+	};
+	std::vector<CreatureJob> jobs;
 	out << MAGIC << "\n";
 	out << "saved " << timestamp() << "\n";
 	out << "chemical-relays 2\n"; // body chemistry relays were running when saved (2: whatever the order of the genome's lobes)
@@ -1017,12 +1107,14 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 				continue; // the dead are not saved
 			if (TestCreatures::is(c))
 				continue; // nor the Breed Builder's test creatures
-			std::string genomename = fmt::format("c{}.gen", ncreatures);
-			{
-				FileWriter w(tmp / "genomes" / genomename);
-				w << *c->getGenome();
-			}
-			writeCreatureRecord(out, a.get(), c, genomename);
+			// (its moniker looked up here, so it is at hand for the threads:
+			// historyManager keeps the last answers)
+			world.history->findMoniker(c->getGenome());
+			snapshot.text.push_back(out.str());
+			out.str("");
+			jobs.push_back({snapshot.text.size(), snapshot.genomes.size(), a.get(), c});
+			snapshot.text.emplace_back();
+			snapshot.genomes.push_back({fmt::format("c{}.gen", ncreatures), {}});
 			ncreatures++;
 		} else if (isEgg(a.get()) || isKept(a.get())) {
 			SpritePart* sp = dynamic_cast<SpritePart*>(a->part(0));
@@ -1104,13 +1196,69 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 		out << "end\n";
 		nrecords++;
 	}
-	out.close();
-	if (!out || !TestCreatures::takeOutOf(tmp / "state.txt")) {
-		error = "Couldn't write the save file.";
+	snapshot.text.push_back(out.str());
+	const auto rest = std::chrono::steady_clock::now();
+	Workers::each(jobs.size(), [&](size_t i) {
+		const CreatureJob& j = jobs[i];
+		VectorWriter w;
+		w << *j.creature->getGenome();
+		snapshot.genomes[j.genome].second = w.vector();
+		std::ostringstream record;
+		writeCreatureRecord(record, j.agent, j.creature, snapshot.genomes[j.genome].first);
+		snapshot.text[j.piece] = record.str();
+	});
+	if (TestCreatures::any()) {
+		std::string all;
+		for (auto& t : snapshot.text)
+			all += t;
+		snapshot.text = {TestCreatures::without(all)};
+	}
+	auto ms = [](auto a, auto b) { return (long)std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
+	const auto now = std::chrono::steady_clock::now();
+	snapshot.took = ms(started, now);
+	snapshot.counts = fmt::format("{} creatures, {} eggs, {} injected objects, {} other objects, {} records of the dead (the game stopped {} ms: {} for the creatures", ncreatures, neggs, ninjected, nworld, nrecords,
+		snapshot.took, ms(rest, now));
+	return true;
+}
+
+// Into save.new/, then swapped in, so a failed save never damages the
+// previous one. (On its own thread when in the background: it touches nothing
+// of the game's but the files.)
+static bool writeSnapshot(const Snapshot& snapshot, std::string& error, std::string& told) {
+	const auto started = std::chrono::steady_clock::now();
+	const fs::path& worlddir = snapshot.worlddir;
+	const fs::path tmp = worlddir / "save.new";
+	std::error_code ec;
+	auto unfinished = [&](const std::string& why) {
+		error = why;
+		std::error_code ignored;
+		fs::remove_all(tmp, ignored);
 		return false;
+	};
+	try {
+		fs::remove_all(tmp, ec);
+		fs::create_directories(tmp / "genomes", ec);
+		if (ec)
+			return unfinished("Couldn't create the save folder: " + ec.message());
+		for (auto& [name, data] : snapshot.genomes) {
+			std::ofstream g(tmp / "genomes" / name, std::ios::binary);
+			g.write((const char*)data.data(), (std::streamsize)data.size());
+			g.close();
+			if (!g)
+				return unfinished("Couldn't write the save's genomes.");
+		}
+		std::ofstream out(tmp / "state.txt", std::ios::binary); // (binary: the same \n line ends on every system)
+		for (auto& t : snapshot.text)
+			out.write(t.data(), (std::streamsize)t.size());
+		out.close();
+		if (!out)
+			return unfinished("Couldn't write the save file.");
+	} catch (std::exception& e) {
+		return unfinished(std::string("Couldn't save the world: ") + e.what());
+	} catch (...) {
+		return unfinished("Couldn't save the world.");
 	}
 
-	const auto written = std::chrono::steady_clock::now();
 	fs::path dest = worlddir / "save";
 	fs::path old = worlddir / "save.old";
 	fs::remove_all(old, ec);
@@ -1122,8 +1270,8 @@ static bool SaveWorldStateUnguarded(const fs::path& worlddir, std::string& error
 		return false;
 	}
 	fs::remove_all(old, ec);
-	auto ms = [](auto a, auto b) { return (long)std::chrono::duration_cast<std::chrono::milliseconds>(b - a).count(); };
-	fmt::print("* Saved world: {} creatures, {} eggs, {} injected objects, {} other objects, {} records of the dead ({} ms: {} writing, {} swapping folders)\n", ncreatures, neggs, ninjected, nworld, nrecords, ms(started, std::chrono::steady_clock::now()), ms(started, written), ms(written, std::chrono::steady_clock::now()));
+	told = fmt::format("* Saved world: {}; writing the files took {} ms)\n", snapshot.counts,
+		(long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count());
 	return true;
 }
 
@@ -1759,6 +1907,7 @@ static void readCreatureLine(SavedCreature* c, const std::string& key, std::istr
 }
 
 bool LoadWorldState(const fs::path& worlddir) {
+	FinishSaving();
 	s_view = SavedView();
 	s_roomTemps.clear();
 	MapEdits::current().clear(); // (filled from map- lines; Engine puts them back after the additions)
