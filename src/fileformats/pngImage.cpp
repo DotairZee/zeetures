@@ -11,7 +11,7 @@
 #include <zlib.h>
 #include <stdint.h>
 
-void WritePngFile(const Image& image, const std::string& filename) {
+void WritePngFile(const Image& image, const std::filesystem::path& filename) {
 	FileWriter out(filename);
 
 	out.write("\x89PNG\r\n\x1a\n", 8);

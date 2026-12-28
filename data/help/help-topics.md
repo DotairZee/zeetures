@@ -1382,6 +1382,7 @@ Every breed you have, by kind.
 - **Lay an egg of this breed,** of either sex or the one you choose.
 - **Rename** a breed, or move it to another slot: its files and genomes are changed to match.
 - **Flight:** whether the breed can fly, and how (see [[Flying]]). Its nests on the shelf wear a badge to show it. It can also be set on an egg's card.
+- **Save pictures as PNGs:** every picture of its body parts as a file of its own, sorted by sex, age, and part, to trace or draw over in a paint program. You choose the folder. The Breed Builder takes them back (Advanced, on the Sprites tab).
 - **Remove** an imported breed (its files only; creatures wearing it use another's parts).
 - **Import files** or **a folder:** see [[Breeds, objects, and genomes]].
 

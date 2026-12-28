@@ -12,6 +12,7 @@
 #include "Agent.h"
 #include "common/devenv.h"
 #include "BreedBuilder.h"
+#include "BreedPictures.h"
 #include "Breeds.h"
 #include "creatures/BreedTraits.h"
 #include "creatures/BrainProfiles.h"
@@ -2587,6 +2588,7 @@ void BreedsPage() {
 			}
 		}
 	}
+	BreedPictures::news(s_breed_message);
 	static int sel_species = -1, sel_slot = -1;
 	auto& breeds = KnownBreeds();
 	// breed files changed since the last frame (installed, removed, moved,
@@ -3027,6 +3029,13 @@ void BreedsPage() {
 		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 			ImGuiUtils::SetTooltip(canLay ? "A new egg near the incubator from %s, wearing this breed's parts." : "This breed has no head or no body.",
 				b->genome.empty() ? "the species' standard genome" : b->genome.c_str());
+		// (Caitlin, 2026-12-27: for artists to trace or draw over)
+		ImGui::BeginDisabled(BreedPictures::busy());
+		if (ImGui::Button("Save pictures as PNGs..."))
+			BreedPictures::ask(*b);
+		ImGui::EndDisabled();
+		if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			ImGuiUtils::SetTooltip("Every picture of its body parts as a file of its own, by sex, age, and part, to trace or draw over in a paint program. You choose where they go.");
 		if (b->imported) {
 			static char rename[64];
 			static int renaming = -1;

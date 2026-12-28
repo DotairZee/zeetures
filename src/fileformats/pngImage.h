@@ -2,9 +2,10 @@
 
 #include "common/Image.h"
 
+#include <filesystem>
 #include <string>
 
-void WritePngFile(const Image& image, const std::string& filename);
+void WritePngFile(const Image& image, const std::filesystem::path& filename);
 
 class Reader;
 // Reads an 8-bit RGBA or RGB PNG (not interlaced) as if_rgba32. A sprite with

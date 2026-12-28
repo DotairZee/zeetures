@@ -3,10 +3,12 @@
 
 #include "openc2e/creatures/Flight.h"
 #include "openc2e/openc2eimgui/BreedBuilderInternal.h"
+#include "openc2e/openc2eimgui/BreedPictures.h"
 #include "openc2e/openc2eimgui/BreedShelf.h"
 
 #include <gtest/gtest.h>
 #include <optional>
+#include <set>
 
 using namespace Openc2eImgui::Builder;
 
@@ -388,4 +390,23 @@ TEST(BreedShelf, KeepsThePlayersChoice) {
 			}
 	EXPECT_TRUE(Read("") == Kept{});
 	EXPECT_TRUE(Read("enormous sideways") == Kept{});
+}
+
+// A breed's pictures saved as PNGs: every one of a part's has a name of its
+// own, and a breed's name is safe as a folder's (Caitlin, 2026-12-27)
+TEST(BreedPictures, NamesAreCleanAndDifferent) {
+	EXPECT_EQ(BreedPictures::pictureName('b', 0), "body-right-1.png");
+	EXPECT_EQ(BreedPictures::pictureName('c', 7), "thigh-far-left-4.png");
+	EXPECT_EQ(BreedPictures::pictureName('n', 9), "tail-tip-back.png");
+	EXPECT_EQ(BreedPictures::pictureName('b', 12), "body-extra-3.png");
+	EXPECT_EQ(BreedPictures::pictureName('a', 8), "head-neutral-open-front.png");
+	EXPECT_EQ(BreedPictures::pictureName('a', 35), "head-happy-shut-left-2.png");
+	EXPECT_EQ(BreedPictures::pictureName('a', 119), "head-tired-shut-back.png");
+	std::set<std::string> names;
+	for (int i = 0; i < 130; i++)
+		EXPECT_TRUE(names.insert(BreedPictures::pictureName('a', i)).second) << i;
+	EXPECT_EQ(BreedPictures::folderName("Norn breed k"), "Norn breed k pictures");
+	EXPECT_EQ(BreedPictures::folderName("Red/Blue: \"New\"?"), "Red-Blue- -New-- pictures");
+	EXPECT_EQ(BreedPictures::folderName(" ..Dots.. "), "Dots pictures");
+	EXPECT_EQ(BreedPictures::folderName("..."), "Breed pictures");
 }
