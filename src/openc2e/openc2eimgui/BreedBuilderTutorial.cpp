@@ -13,7 +13,6 @@
 #include <algorithm>
 #include <cstdlib>
 #include <fmt/format.h>
-#include <set>
 
 namespace Openc2eImgui::Builder {
 
@@ -35,14 +34,21 @@ void GoToLesson(int k) {
 	s_lesson = k, s_top = true;
 	writePlayerSetting("breed-tutorial", fmt::format("{}", Lesson()));
 }
-// (each looked at for half a minute; what comes after the eight is no lesson)
+// (each looked at for half a minute, on this day or another; what comes after
+// the eight is no lesson)
 void Read(int k) {
-	static std::set<int> read;
 	static int at = -1;
 	static double since = 0;
 	if (at != k)
 		at = k, since = ImGui::GetTime();
-	if (k < LESSONS && ImGui::GetTime() - since >= 30 && read.insert(k).second && (int)read.size() == LESSONS)
+	if (k >= LESSONS || ImGui::GetTime() - since < 30)
+		return;
+	since = 1e18; // (once for each time it is opened)
+	std::string read = readPlayerSetting("breed-tutorial-read"); // ("125": lessons 1, 2, and 5)
+	const char c = char('1' + k);
+	if (read.find(c) == std::string::npos)
+		writePlayerSetting("breed-tutorial-read", read += c);
+	if ((int)read.size() >= LESSONS)
 		Achievements::note("star_pupil");
 }
 
