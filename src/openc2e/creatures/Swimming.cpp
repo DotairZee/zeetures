@@ -863,6 +863,8 @@ void paceOf(Creature* c, float& rate, float& ceil) {
 // The water at or a little below (x, y): its surface (the top of the water
 // rooms joined above, open floors between), its bed, and whether there is
 // air above the surface.
+static constexpr float UNDER_ROOF = 14.0f; // px: the middle of its body at least this far under a roof over the water (rock, a dock)
+
 bool SkeletalCreature::waterColumn(float x, float y, WaterColumn& c) {
 	if (!world.map)
 		return false;
@@ -941,6 +943,11 @@ float SkeletalCreature::ledgeAt(float x, const WaterColumn& c, float reach) cons
 		std::shared_ptr<Room> r = world.map->roomAt(x, yy);
 		if (!r || r->type == 2)
 			continue;
+		// (solid rock: room 161's floor is level with the flooded volcano's
+		// water at its west end, and swimmers there climbed into the rock,
+		// were lifted out, and came back; Plague Bunni, 2026-12-27)
+		if (r->allDoorsShut())
+			return -1;
 		const float f = r->floorYatX(x);
 		return SwimPhysics::climbable(surface, f, reach) ? f : -1;
 	}
@@ -1554,8 +1561,13 @@ bool SkeletalCreature::swimTick() {
 		// under it swims on out: blocked there, its only way on was to climb
 		// up through the planks onto the dock, where it did not hold, and it
 		// bobbed up and down under the west sea's dock for good; Caitlin's
-		// world, 2026-12-15). One that breathes water goes in.
-		const bool covered = c.open && !livesUnderWater() && waterColumn(to, probeY, ahead) && !ahead.open;
+		// world, 2026-12-15). One that lives under water goes in, but under
+		// the edge of the roof, not over it: at the height of the surface it
+		// went into the rock on top and stuck there (the flooded volcano's
+		// west end, x 6930; Plague Bunni's MerNorns, 2026-12-27).
+		const bool roofed = c.open && waterColumn(to, probeY, ahead) && !ahead.open;
+		const bool covered = roofed && !livesUnderWater();
+		const bool ducks = roofed && !covered && water.y < ahead.surface + UNDER_ROOF;
 		const bool passable = swimPassable(front, to, probeY, c.surface), ground = water.y - c.surface < 30 && groundAt(to, c.surface - c.gap - 6);
 		if (s_watch && (!passable || covered || ground) && world.tickcount % 20 == 0)
 			fmt::print("* WATCH SWIM t{} unid {} blocked going {} at {:.0f}:{}{}{}\n", world.tickcount, getUNID(), dir > 0 ? "east" : "west", to, passable ? "" : " not passable",
@@ -1572,6 +1584,9 @@ bool SkeletalCreature::swimTick() {
 			if (ledge >= 0 && world.tickcount >= water.climbAgain)
 				startClimb(ledge, front, dir, c.surface);
 			water.vx = 0;
+		} else if (ducks) {
+			water.y = std::min(ahead.surface + UNDER_ROOF, water.tickY + 4);
+			water.vx = water.vy = 0;
 		} else
 			water.x += water.vx;
 	}
@@ -1845,6 +1860,10 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 	if (!water.under && breath >= 0.95f)
 		water.toAir = false; // (it has breathed)
 
+	// (up in the rock over a roofed stretch: down into the water again)
+	if (!c.open && water.y < c.surface + UNDER_ROOF)
+		water.y = std::min(c.surface + UNDER_ROOF, water.y + 4);
+
 	// what its mind is going for, if that is under water
 	Agent* want = nullptr;
 	float gx = -1, gy = 0;
@@ -1886,7 +1905,9 @@ bool SkeletalCreature::diveTick(const WaterColumn& c, bool awake, float floatLin
 			stay = sent = true, gx = oc->mindDiveX, gy = oc->mindDiveY;
 		// (and with no way up to air from here, whatever it would go to there:
 		// it beat against the planks of the east dock for two minutes)
-		else if ((!oc->mindSurface && !(water.wishApproach && approachtarget)) || (water.noAir && !c.open)) {
+		// (and under a roof, on its way somewhere: on, not back for air it
+		// does not need)
+		else if ((!oc->mindSurface && !(water.wishApproach && approachtarget)) || (!c.open && (water.noAir || water.wish))) {
 			const float down = std::clamp((water.y - c.surface - SwimPhysics::KEEP_OFF) / std::max(1.0f, c.bed - c.surface - 2 * SwimPhysics::KEEP_OFF), 0.0f, 1.0f);
 			if (water.sent) // (there: it stays about where it went)
 				water.keeps = std::max(0.1f, down), water.keepsX = water.x, water.keepsUntil = world.tickcount + 150 + rand() % 300;
