@@ -63,6 +63,9 @@ class Creature {
 	std::vector<AgentRef> chosenagents;
 	bool agentInSight(AgentRef a);
 	void chooseAgents();
+	// the same into another list, given how far it sees now (a share of its
+	// range: fog). Reads the world and changes nothing in it.
+	void chooseAgentsInto(std::vector<AgentRef>& chosenagents, float sight);
 	// TODO: make pure virtual?
 	virtual AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles) {
 		(void)type;

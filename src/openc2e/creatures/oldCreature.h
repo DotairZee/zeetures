@@ -96,6 +96,9 @@ class oldCreature : public Creature {
 	void tickMind();
 	bool wasriding = false;
 	MindPerception buildPerception();
+	// what it sees of the things it has noticed (and the other creatures
+	// about); reads the world and changes nothing in it
+	void seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents);
 	void notifyMindOfDeath();
 	void tickBody(); // a dead creature's body (see Creature.cpp)
 	unsigned int deadTicks = 0;
@@ -108,6 +111,24 @@ class oldCreature : public Creature {
 	AgentRef selectRepresentativeAgent(int type, const std::vector<AgentRef>& possibles);
 
   public:
+	// a look about made ahead of the tick it is for (LookAhead.h)
+	struct Near {
+		bool mate = false, otherSex = false, kin[3] = {false, false, false};
+	};
+	Near whoIsNear();
+	struct Look {
+		bool ready = false, used = false, nearReady = false;
+		unsigned int tick = 0, nearTick = 0;
+		Near nearby;
+		float sight = 1.0f;
+		AgentRef attention; // what it attended to when it looked
+		std::vector<AgentRef> chosen;
+		std::vector<SeenAgent> visible;
+	} look;
+	bool looksNextTick();
+	void lookInto(Look& l);
+	bool useLook();
+
 	// TODO: inline?
 	unsigned int calculateTickMask(unsigned char);
 	unsigned int calculateMultiplier(unsigned char);

@@ -67,23 +67,18 @@ bool Scriptorium::hasOwnScript(unsigned char family, unsigned char genus, unsign
 }
 
 std::shared_ptr<script> Scriptorium::getScript(unsigned char family, unsigned char genus, unsigned short species, unsigned short event) {
-	std::map<unsigned short, std::shared_ptr<script> >& x = getScripts(calculateValue(family, genus, species));
-	if (x.find(event) == x.end()) {
-		std::map<unsigned short, std::shared_ptr<script> >& x = getScripts(calculateValue(family, genus, 0));
-		if (x.find(event) == x.end()) {
-			std::map<unsigned short, std::shared_ptr<script> >& x = getScripts(calculateValue(family, 0, 0));
-			if (x.find(event) == x.end()) {
-				std::map<unsigned short, std::shared_ptr<script> >& x = getScripts(calculateValue(0, 0, 0));
-				if (x.find(event) == x.end()) {
-					return std::shared_ptr<script>();
-				} else
-					return x[event];
-			} else
-				return x[event];
-		} else
-			return x[event];
-	} else
-		return x[event];
+	// its own, or its genus's, its family's, or everything's. (Only looked
+	// up, never adding an empty list for a kind without one: creatures look
+	// about on several threads at once, creatures/LookAhead.h.)
+	const unsigned int kinds[4] = {calculateValue(family, genus, species), calculateValue(family, genus, 0), calculateValue(family, 0, 0), calculateValue(0, 0, 0)};
+	for (unsigned int kind : kinds) {
+		auto list = scripts.find(kind);
+		if (list == scripts.end())
+			continue;
+		if (auto s = list->second.find(event); s != list->second.end())
+			return s->second;
+	}
+	return std::shared_ptr<script>();
 }
 
 /* vim: set noet: */

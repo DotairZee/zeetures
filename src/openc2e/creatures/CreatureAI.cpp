@@ -81,6 +81,60 @@
 #include <memory>
 #include <stdint.h>
 
+// Who is near it that its senses tell of: a possible mate in sight, family
+// close by, and (for the young) the other sex. Reads the world and changes
+// nothing in it.
+oldCreature::Near oldCreature::whoIsNear() {
+	Near nearby;
+	const bool young = KinSenses::youngForOppositeSex((int)stage);
+	const bool kin = !KinSenses::off() && world.history;
+	std::string me, myMother, myFather;
+	if (kin) {
+		me = world.history->findMoniker(genome);
+		if (world.history->hasMoniker(me)) {
+			monikerData& m = world.history->getMoniker(me);
+			myMother = m.mother;
+			myFather = m.father;
+		}
+	}
+	const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	// (a copy: the list can be made again meanwhile)
+	for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
+		if (!a || a->family != 4 || a == parentagent)
+			continue;
+		const bool otherSexOfGenus = Interbreeding::mayPair(a, parentagent); // (its own kind, or one it may breed with)
+		const bool close = kin && KinSenses::closeBy(a->x + a->getWidth() / 2.0f - cx, a->y + a->getHeight() / 2.0f - cy);
+		if (!close && (nearby.mate || !otherSexOfGenus))
+			continue;
+		auto* ca = dynamic_cast<CreatureAgent*>(a);
+		if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive())
+			continue;
+		bool sighted = false, looked = false;
+		auto inSight = [&] {
+			if (!looked)
+				sighted = agentInSight(AgentRef(a)), looked = true;
+			return sighted;
+		};
+		if (otherSexOfGenus && ca->getCreature()->isFemale() != female) {
+			if (young && close && !nearby.otherSex && inSight())
+				nearby.otherSex = true;
+			// close kin, with someone else to choose (Breeding.h)
+			if (!nearby.mate && inSight() && !kinBarred(parent, ca))
+				nearby.mate = true;
+		}
+		if (close && !me.empty()) {
+			std::string them = world.history->findMoniker(ca->getCreature()->getGenome());
+			if (!world.history->hasMoniker(them))
+				continue;
+			monikerData& t = world.history->getMoniker(them);
+			int rel = KinSenses::relation(me, myMother, myFather, them, t.mother, t.father);
+			if (KinSenses::kinCloseBy((int)stage, rel) && !nearby.kin[rel - KinSenses::SIBLING] && inSight())
+				nearby.kin[rel - KinSenses::SIBLING] = true;
+		}
+	}
+	return nearby;
+}
+
 // C2, under a mind: two kinds of the replaced brain's sensory cells feed body
 // chemistry through the genome's emitters, so they are set here from what the
 // creature perceives (the brain itself does not run). The attention lobe
@@ -110,54 +164,12 @@ void oldCreature::feedSensoryCells() {
 		// family and (for the young) the other sex close by (KinSenses.h)
 		const bool young = KinSenses::youngForOppositeSex((int)stage);
 		if (ticks % 4 == 0) {
-			mateInSight = false;
-			kinNear[0] = kinNear[1] = kinNear[2] = false;
-			otherSexNear = false;
-			const bool kin = !KinSenses::off() && world.history;
-			std::string me, myMother, myFather;
-			if (kin) {
-				me = world.history->findMoniker(genome);
-				if (world.history->hasMoniker(me)) {
-					monikerData& m = world.history->getMoniker(me);
-					myMother = m.mother;
-					myFather = m.father;
-				}
-			}
-			const float cx = parentagent->x + parentagent->getWidth() / 2.0f, cy = parentagent->y + parentagent->getHeight() / 2.0f;
-			// (a copy: the list can be made again meanwhile)
-			for (Agent* a : std::vector<Agent*>(world.creaturesNow())) {
-				if (!a || a->family != 4 || a == parentagent)
-					continue;
-				const bool otherSexOfGenus = Interbreeding::mayPair(a, parentagent); // (its own kind, or one it may breed with)
-				const bool close = kin && KinSenses::closeBy(a->x + a->getWidth() / 2.0f - cx, a->y + a->getHeight() / 2.0f - cy);
-				if (!close && (mateInSight || !otherSexOfGenus))
-					continue;
-				auto* ca = dynamic_cast<CreatureAgent*>(a);
-				if (!ca || !ca->getCreature() || !ca->getCreature()->isAlive())
-					continue;
-				bool sighted = false, looked = false;
-				auto inSight = [&] {
-					if (!looked)
-						sighted = agentInSight(AgentRef(a)), looked = true;
-					return sighted;
-				};
-				if (otherSexOfGenus && ca->getCreature()->isFemale() != female) {
-					if (young && close && !otherSexNear && inSight())
-						otherSexNear = true;
-					// close kin, with someone else to choose (Breeding.h)
-					if (!mateInSight && inSight() && !kinBarred(parent, ca))
-						mateInSight = true;
-				}
-				if (close && !me.empty()) {
-					std::string them = world.history->findMoniker(ca->getCreature()->getGenome());
-					if (!world.history->hasMoniker(them))
-						continue;
-					monikerData& t = world.history->getMoniker(them);
-					int rel = KinSenses::relation(me, myMother, myFather, them, t.mother, t.father);
-					if (KinSenses::kinCloseBy((int)stage, rel) && !kinNear[rel - KinSenses::SIBLING] && inSight())
-						kinNear[rel - KinSenses::SIBLING] = true;
-				}
-			}
+			// (looked for ahead of the tick with the rest: LookAhead.h)
+			const Near n = look.nearTick == world.tickcount && look.nearReady ? look.nearby : whoIsNear();
+			look.nearReady = false;
+			mateInSight = n.mate;
+			otherSexNear = n.otherSex;
+			std::copy_n(n.kin, 3, kinNear);
 		}
 		oldNeuron* cell = sit->getNeuron(KinSenses::OPPOSITE_SEX);
 		cell->state = cell->output = (young ? (otherSexNear || itOtherSex) : mateInSight) ? 255 : 0;
@@ -676,6 +688,12 @@ bool Creature::agentInSight(AgentRef a) {
 
 void Creature::chooseAgents() {
 #ifndef _CREATURE_STANDALONE
+	chooseAgentsInto(chosenagents, Weather::sightFactor(parentagent));
+#endif
+}
+
+void Creature::chooseAgentsInto(std::vector<AgentRef>& chosenagents, float sight) {
+#ifndef _CREATURE_STANDALONE
 	// zot any chosen agents which went out of range, went invisible or changed category
 	for (unsigned int i = 0; i < chosenagents.size(); i++) {
 		AgentRef a = chosenagents[i];
@@ -696,7 +714,7 @@ void Creature::chooseAgents() {
 	eyePoint(parentagent, ex, ey);
 	// fog (WeatherCreatures.cpp): it sees less far while it looks round
 	const float fullRange = parentagent->range;
-	parentagent->range = fullRange * Weather::sightFactor(parentagent);
+	parentagent->range = fullRange * sight;
 	struct RangeBack {
 		Agent* a;
 		float r;
@@ -1583,56 +1601,7 @@ void oldCreature::buildMindActions() {
 	}
 }
 
-MindPerception oldCreature::buildPerception() {
-	MindPerception p;
-	p.creatureId = parentagent->getUNID();
-	if (engine.version == 2)
-		p.self = world.history->findMoniker(getGenome());
-	p.temperament = temperament.z;
-	static const bool noMindGenes = devenv("OPENC2E_NO_MIND_GENES") != nullptr; // (to compare: every mind gene average)
-	if (!noMindGenes)
-		std::copy_n(mindGenes.z.begin(), p.mindGenes.size(), p.mindGenes.begin()); // (the mind's eight: swimming is the body's, Swimming.cpp)
-	// fearless (Lightning.h): slow to learn from pain and danger, so they
-	// walk into water, fights and grendels (owner, 2026-12-13)
-	if (Lightning::fearless(parentagent))
-		p.mindGenes[MG_DANGER] = std::min(p.mindGenes[MG_DANGER], -2.5f);
-	p.season = (int)world.season;
-	p.timeOfDay = (int)world.timeofday;
-	p.seasonalStrength = SeasonalRhythm::strength(Pheromones::seasonalZ(parentagent, seasonalZ)); // (its rules may set it: a recipe)
-	p.tick = ticks / 4;
-	p.stage = stage;
-	p.asleep = asleep;
-	p.dozing = parentagent->getLastScript() == 69 && !parentagent->vmStopped();
-	p.dreaming = dreaming;
-	p.electrophile = Lightning::electrophile(parentagent);
-	p.plantEater = Lightning::plantEater(parentagent);
-	p.brainDaze = BrainOrgan::daze(this);
-	// dazed by lightning: learns slowly and chooses less surely (owner,
-	// 2026-12-13), and loses their way (the brain's symptoms, below)
-	const bool struckDazed = Lightning::dazed(parentagent);
-	if (struckDazed)
-		p.brainDaze = std::max(p.brainDaze, 0.5f);
-	p.wordHearings = machineWordHearings;
-	p.wordHearingsCategory = machineWordCategory;
-	machineWordHearings = 0;
-	p.brainLearning = BrainOrgan::learning(this);
-	p.stressLearning = BrainOrgan::stressLearning(this);
-	p.brainSymptoms = BrainOrgan::symptoms(this);
-	if (struckDazed)
-		p.brainSymptoms = std::max(p.brainSymptoms, 0.35f);
-	p.brainFearScale = BrainOrgan::fearScale(this);
-	p.female = female;
-	p.genus = (int)genus;
-	p.breedsWith = Interbreeding::partners((int)genus);
-	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
-	for (unsigned int i = 0; i < ndrives; i++)
-		p.drives[i] = getDrive(i);
-	// weatherproof (Lightning.h): the body still feels the cold and heat
-	// (and is harmed by bitter cold and fierce heat), but the mind is not told
-	if (engine.version == 2 && Lightning::weatherproof(parentagent))
-		p.drives[3] = p.drives[4] = 0;
-	p.chemicals = chemicals;
-
+void oldCreature::seeAround(MindPerception& p, const std::vector<AgentRef>& chosenagents) {
 	float cx = parentagent->x + parentagent->getWidth() / 2.0f;
 	float cy = parentagent->y + parentagent->getHeight() / 2.0f;
 	const bool milkOnly = Nursing::milkOnly(this);
@@ -1829,6 +1798,106 @@ MindPerception oldCreature::buildPerception() {
 			if (agentInSight(AgentRef(a)))
 				see(AgentRef(a), (unsigned int)a->category);
 		}
+}
+
+// Will it look about on the next tick (tickMind)?
+bool oldCreature::looksNextTick() {
+	return engine.version == 2 && mind && mindborn && isAlive() && !unconscious && !wavedAt && !lookAt && ticks % 4 == 0 && !chosenagents.empty();
+}
+
+void oldCreature::lookInto(Look& l) {
+	l.attention = attention;
+	l.chosen = chosenagents;
+	chooseAgentsInto(l.chosen, l.sight);
+	MindPerception p;
+	p.self = world.history->findMoniker(getGenome());
+	seeAround(p, l.chosen);
+	l.visible = std::move(p.visible);
+	l.nearby = whoIsNear();
+}
+
+// The look made ahead for this tick, if there is one and nothing has happened
+// since that it would not know of: its attention on another thing, a wave, or
+// a call to look at something. What has died or gone meanwhile is left out.
+bool oldCreature::useLook() {
+	const bool good = look.ready && look.tick == world.tickcount && look.attention == attention && !wavedAt && !lookAt && look.chosen.size() == chosenagents.size();
+	look.ready = false;
+	if (!good)
+		return false;
+	auto gone = [](const AgentRef& a) {
+		Agent* it = a.get();
+		return !it || it->isDying() || it->invisible();
+	};
+	for (size_t i = 0; i < look.chosen.size(); i++)
+		if (look.chosen[i] && (gone(look.chosen[i]) || look.chosen[i]->category != (int)i))
+			look.chosen[i].clear();
+	look.visible.erase(std::remove_if(look.visible.begin(), look.visible.end(), [&](const SeenAgent& s) { return gone(s.agent); }), look.visible.end());
+	chosenagents.swap(look.chosen);
+	look.used = true;
+	look.nearReady = true;
+	look.nearTick = world.tickcount;
+	return true;
+}
+
+MindPerception oldCreature::buildPerception() {
+	MindPerception p;
+	p.creatureId = parentagent->getUNID();
+	if (engine.version == 2)
+		p.self = world.history->findMoniker(getGenome());
+	p.temperament = temperament.z;
+	static const bool noMindGenes = devenv("OPENC2E_NO_MIND_GENES") != nullptr; // (to compare: every mind gene average)
+	if (!noMindGenes)
+		std::copy_n(mindGenes.z.begin(), p.mindGenes.size(), p.mindGenes.begin()); // (the mind's eight: swimming is the body's, Swimming.cpp)
+	// fearless (Lightning.h): slow to learn from pain and danger, so they
+	// walk into water, fights and grendels (owner, 2026-12-13)
+	if (Lightning::fearless(parentagent))
+		p.mindGenes[MG_DANGER] = std::min(p.mindGenes[MG_DANGER], -2.5f);
+	p.season = (int)world.season;
+	p.timeOfDay = (int)world.timeofday;
+	p.seasonalStrength = SeasonalRhythm::strength(Pheromones::seasonalZ(parentagent, seasonalZ)); // (its rules may set it: a recipe)
+	p.tick = ticks / 4;
+	p.stage = stage;
+	p.asleep = asleep;
+	p.dozing = parentagent->getLastScript() == 69 && !parentagent->vmStopped();
+	p.dreaming = dreaming;
+	p.electrophile = Lightning::electrophile(parentagent);
+	p.plantEater = Lightning::plantEater(parentagent);
+	p.brainDaze = BrainOrgan::daze(this);
+	// dazed by lightning: learns slowly and chooses less surely (owner,
+	// 2026-12-13), and loses their way (the brain's symptoms, below)
+	const bool struckDazed = Lightning::dazed(parentagent);
+	if (struckDazed)
+		p.brainDaze = std::max(p.brainDaze, 0.5f);
+	p.wordHearings = machineWordHearings;
+	p.wordHearingsCategory = machineWordCategory;
+	machineWordHearings = 0;
+	p.brainLearning = BrainOrgan::learning(this);
+	p.stressLearning = BrainOrgan::stressLearning(this);
+	p.brainSymptoms = BrainOrgan::symptoms(this);
+	if (struckDazed)
+		p.brainSymptoms = std::max(p.brainSymptoms, 0.35f);
+	p.brainFearScale = BrainOrgan::fearScale(this);
+	p.female = female;
+	p.genus = (int)genus;
+	p.breedsWith = Interbreeding::partners((int)genus);
+	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
+	for (unsigned int i = 0; i < ndrives; i++)
+		p.drives[i] = getDrive(i);
+	// weatherproof (Lightning.h): the body still feels the cold and heat
+	// (and is harmed by bitter cold and fierce heat), but the mind is not told
+	if (engine.version == 2 && Lightning::weatherproof(parentagent))
+		p.drives[3] = p.drives[4] = 0;
+	p.chemicals = chemicals;
+
+	float cx = parentagent->x + parentagent->getWidth() / 2.0f;
+	float cy = parentagent->y + parentagent->getHeight() / 2.0f;
+	const bool milkOnly = Nursing::milkOnly(this);
+	if (look.used) {
+		look.used = false;
+		p.visible = std::move(look.visible);
+		look.visible.clear();
+	} else
+		seeAround(p, chosenagents);
 
 	p.stimuli = pendingstimuli;
 	p.wordPraise = pendingPraise;
@@ -2939,7 +3008,8 @@ void oldCreature::tickMind() {
 	watchSwim();
 	{
 		PROFILE_SCOPE("creature: choose what to notice");
-		chooseAgents();
+		if (!useLook())
+			chooseAgents();
 	}
 	// waved at: the hand (or what it holds: waveFocus) is the one thing it
 	// attends to, in sight or not (it stays while the hand and it are in

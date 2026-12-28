@@ -26,6 +26,7 @@
 #include "DullPart.h"
 #include "Agent.h"
 #include "World.h"
+#include "creatures/LookAhead.h"
 #include "Lift.h"
 #include "Blackboard.h"
 #include "CallButton.h"
@@ -307,6 +308,12 @@ void World::tick() {
 		// File > Exit saved an empty world.)
 		engine.done = true;
 		return;
+	}
+
+	// the looks about that creatures due to think this tick have not had yet
+	{
+		PROFILE_SCOPE("world: looks ahead finished");
+		LookAhead::finish();
 	}
 
 	// remember where vehicles, and creatures, start this tick, for smooth drawing

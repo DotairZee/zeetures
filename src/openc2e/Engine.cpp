@@ -97,6 +97,7 @@
 #include "SpritePart.h"
 #include "MapEdits.h"
 #include "World.h"
+#include "creatures/LookAhead.h"
 #include "caosScript.h" // for executeNetwork()
 #include "caosVM.h"
 #include "common/Ranges.h"
@@ -3553,6 +3554,13 @@ bool Engine::tick() {
 			update();
 		}
 	}
+
+	// the frames between ticks: creatures that think on the next one look
+	// about now, a few at a time, so the tick is short (creatures/LookAhead.h)
+	if (world.paused)
+		LookAhead::forget();
+	else if (!needupdate)
+		LookAhead::some(4.0f);
 
 	processEvents();
 	if (needupdate)

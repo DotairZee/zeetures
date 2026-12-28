@@ -25,6 +25,8 @@
 #include "Exposure.h"
 #include "Temperament.h"
 #include "Relationships.h"
+#include <mutex>
+#include <shared_mutex>
 #include <set>
 
 #include "Agent.h"
@@ -461,6 +463,7 @@ struct KinKeyHash {
 };
 std::unordered_map<std::pair<std::string, std::string>, bool, KinKeyHash> kinAnswers;
 unsigned int kinAnswersGeneration = (unsigned int)-1;
+std::shared_mutex kinGuard; // (asked from several threads: LookAhead.h)
 
 bool closeKinUncached(const std::string& a, const std::string& b);
 
@@ -469,16 +472,20 @@ bool closeKinUncached(const std::string& a, const std::string& b);
 bool closeKin(const std::string& a, const std::string& b) {
 	if (a.empty() || b.empty() || a == b)
 		return false;
+	// the answer is symmetric: one entry for both orders
+	auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);
+	{
+		std::shared_lock<std::shared_mutex> lock(kinGuard);
+		if (kinAnswersGeneration == historyManager::lineageGeneration)
+			if (auto it = kinAnswers.find(key); it != kinAnswers.end())
+				return it->second;
+	}
+	bool kin = closeKinUncached(a, b);
+	std::unique_lock<std::shared_mutex> lock(kinGuard);
 	if (kinAnswersGeneration != historyManager::lineageGeneration) {
 		kinAnswers.clear();
 		kinAnswersGeneration = historyManager::lineageGeneration;
 	}
-	// the answer is symmetric: one entry for both orders
-	auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);
-	auto it = kinAnswers.find(key);
-	if (it != kinAnswers.end())
-		return it->second;
-	bool kin = closeKinUncached(a, b);
 	kinAnswers.emplace(std::move(key), kin);
 	return kin;
 }

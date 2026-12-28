@@ -21,6 +21,8 @@
 #include "common/devenv.h"
 #include "SpritePart.h"
 #include <set>
+#include <shared_mutex>
+#include <mutex>
 #include "Engine.h"
 #include "Map.h"
 #include "MetaRoom.h"
@@ -294,9 +296,15 @@ static const FoodInfo& foodInfo(Agent* a) {
 	std::shared_ptr<script> sc = a->findScript(12);
 	if (!sc)
 		return none;
-	auto it = cache.find(sc.get());
-	if (it != cache.end())
-		return it->second;
+	// (asked from several threads when creatures look about: LookAhead.h; an
+	// entry, once made, stays where it is)
+	static std::shared_mutex guard;
+	{
+		std::shared_lock<std::shared_mutex> lock(guard);
+		auto it = cache.find(sc.get());
+		if (it != cache.end())
+			return it->second;
+	}
 	std::istringstream in(sc->code);
 	std::vector<std::string> tok;
 	std::string t;
@@ -453,7 +461,8 @@ static const FoodInfo& foodInfo(Agent* a) {
 		fmt::print("* WATCH SCENT {} {} {} category {} edible {:.2f}{}{}\n", (int)a->family, (int)a->genus, a->species, a->category, info.scent,
 			info.anyPose ? std::string("") : " in poses" + ps, info.maxStage < 255 ? fmt::format(" up to stage {}", info.maxStage) : std::string());
 	}
-	return cache[sc.get()] = info;
+	std::unique_lock<std::shared_mutex> lock(guard);
+	return cache.emplace(sc.get(), info).first->second;
 }
 
 // The words of an object's script for one event, lower case, and only that
