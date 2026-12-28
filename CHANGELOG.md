@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1532 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1539 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.103.0](#version-01030): 7 commits, 27 December 2026
 - [0.102.2](#version-01022): 5 commits, 26 December 2026 to 27 December 2026
 - [0.102.1](#version-01021): 2 commits, 26 December 2026
 - [0.102.0](#version-01020): 2 commits, 26 December 2026
@@ -230,6 +231,80 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.103.0
+
+A breed's pictures saved as PNGs, for artists; the population limit holds grendels and ettins; fertility by species kept when a world is loaded; creatures told to look keep looking; Frog Norns hop by default.
+
+### 27 December 2026
+
+#### Version 0.103.0
+
+[`b824bcd1`](https://github.com/DotairZee/zeetures/commit/b824bcd175b1e19ee1d9870b7bbe391128c9422d)
+
+#### Save a breed's pictures as PNGs, for artists
+
+[`f86b6aa2`](https://github.com/DotairZee/zeetures/commit/f86b6aa2ea9559da8a6149d8fc9878f15819d671)
+
+The Hatchery's Breeds tab has "Save pictures as PNGs...": every picture of
+the breed's body parts, the game's own or a pack's, as a see-through PNG of
+its own, in folders by sex, age, and part, named by feeling, eyes, and angle
+(head-happy-shut-left-2.png). They go in a new folder where the player says,
+never over an earlier one, a few at a time while the game goes on. A new
+achievement, Tracing Paper (Caitlin's idea).
+
+#### Frog Norns hop by default
+
+[`5e128faf`](https://github.com/DotairZee/zeetures/commit/5e128faff65d1d1a5445971a7fa24ebf04d5c3d1)
+
+Where creatures can hop (Preferences), Frog Norns do so in frog leaps, those
+already in a world too, unless the player chooses otherwise for the breed
+(Caitlin).
+
+#### Creatures told to look keep looking, and answer "look what" under water
+
+[`f911cdd7`](https://github.com/DotairZee/zeetures/commit/f911cdd7c65274102ccacc9f508a39b3d48013d2)
+
+- Hunger, thirst, tiredness, heat, and cold cut a look short after three
+  seconds from 60% on; now only from 90% (pain, fear, and want of breath as
+  before), so it lasts its twelve seconds.
+- The hand on a vendor with a creature standing before it was taken to be
+  at the creature's face, so "look" turned it to the hand, and "look
+  vendor" taught it "vendor" as the hand's name.
+- With nothing of the kind by the hand, "look" and a kind's name turns it to
+  the nearest it can see, and a thing out of sight for a step is not
+  forgotten.
+- Asked "look what", it names what it is looking at, its eyes left where
+  they are. In the water it said only "swim", and in the air "fly".
+(Caitlin)
+
+#### Swimmers no longer stick at the flooded volcano's west end
+
+[`fbd6e749`](https://github.com/DotairZee/zeetures/commit/fbd6e7495ef84a5e3c2a71925a11ef95b0faa9e4)
+
+The floor of the rock there is level with the water: young MerNorns climbed
+"out" into it, and adults swam into it at the surface and could not get
+back. Solid rock is no longer taken for a ledge, water-dwellers pass under
+the edge of a roof over the water rather than into it, and one already in
+the rock comes down again (Plague Bunni).
+
+#### Fertility by species is kept when a world is loaded again
+
+[`a4608916`](https://github.com/DotairZee/zeetures/commit/a46089166d8c74071e8aff3ca9f66f02fa4c216c)
+
+A save also carries the older setting for all three species at once, and
+loading read it last: with one species unticked, all three came back
+unticked (Plague Bunni). It now counts only in saves without the newer one.
+
+#### The population limit holds grendels and ettins too
+
+[`aa2e5787`](https://github.com/DotairZee/zeetures/commit/aa2e578723983cb3681eebec816cfecd264e2582)
+
+They were let past it whatever their number, both at mating and at the
+egg, so that a full world would not be without them; ettins allowed to
+breed then grew without end (459 in a world limited to 200; Plague Bunni).
+Now only the first two of each kind, or as many as Preferences has the game
+keep, come ahead of a full world. Beyond that they wait like norns.
 
 ## Version 0.102.2
 

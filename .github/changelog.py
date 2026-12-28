@@ -991,6 +991,11 @@ VERSIONS = [
      "heard with the game's sound off; and a new breed has no Rich milk "
      "unless it is chosen. Right-clicking in any text field offers Copy, "
      "Paste, Undo, and Redo."),
+    ("0.103.0", "b824bcd1",
+     "A breed's pictures saved as PNGs, for artists; the population limit "
+     "holds grendels and ettins; fertility by species kept when a world is "
+     "loaded; creatures told to look keep looking; Frog Norns hop by "
+     "default."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
