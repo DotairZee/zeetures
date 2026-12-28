@@ -118,6 +118,7 @@ class oldCreature : public Creature {
 	Near whoIsNear();
 	struct Look {
 		bool ready = false, used = false, nearReady = false;
+		bool acting = false; // was in the middle of an action when it looked
 		unsigned int tick = 0, nearTick = 0;
 		Near nearby;
 		float sight = 1.0f;

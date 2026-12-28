@@ -44,6 +44,7 @@
 #include "creatures/HiveQueen.h"
 #include "creatures/NewVerbs.h"
 #include "creatures/Lightning.h"
+#include "creatures/LookAhead.h"
 #include "creatures/MealWatch.h"
 #include "caosValue.h"
 #include "CreatureAgent.h"
@@ -1807,6 +1808,7 @@ bool oldCreature::looksNextTick() {
 
 void oldCreature::lookInto(Look& l) {
 	l.attention = attention;
+	l.acting = !parentagent->vmStopped();
 	l.chosen = chosenagents;
 	chooseAgentsInto(l.chosen, l.sight);
 	MindPerception p;
@@ -1817,13 +1819,26 @@ void oldCreature::lookInto(Look& l) {
 }
 
 // The look made ahead for this tick, if there is one and nothing has happened
-// since that it would not know of: its attention on another thing, a wave, or
-// a call to look at something. What has died or gone meanwhile is left out.
+// since that it would not know of: its attention on another thing, a wave, a
+// call to look at something, or the end of what it was doing. What has died or
+// gone meanwhile is left out.
 bool oldCreature::useLook() {
 	const bool good = look.ready && look.tick == world.tickcount && look.attention == attention && !wavedAt && !lookAt && look.chosen.size() == chosenagents.size();
 	look.ready = false;
 	if (!good)
 		return false;
+	// Its action ended after it looked, and it chooses its next on this tick,
+	// or food near it has been made, moved, or taken: it looks again. By the
+	// look made ahead alone it went off as the food it had asked a vendor for
+	// dropped, or after what another had just eaten: a sixth fewer meals.
+	static long uses = 0, agains = 0;
+	uses++;
+	if ((look.acting && parentagent->vmStopped()) || LookAhead::foodChangedNear(parentagent)) {
+		agains++;
+		return false;
+	}
+	if (static const bool count = devenv("OPENC2E_WATCH_LOOK_AGE") != nullptr; count && uses % 10000 == 0)
+		fmt::print("* LOOK AGE: {} looks made ahead, {} made again\n", uses, agains);
 	auto gone = [](const AgentRef& a) {
 		Agent* it = a.get();
 		return !it || it->isDying() || it->invisible();
@@ -1832,6 +1847,70 @@ bool oldCreature::useLook() {
 		if (look.chosen[i] && (gone(look.chosen[i]) || look.chosen[i]->category != (int)i))
 			look.chosen[i].clear();
 	look.visible.erase(std::remove_if(look.visible.begin(), look.visible.end(), [&](const SeenAgent& s) { return gone(s.agent); }), look.visible.end());
+	// developer aid: OPENC2E_LOOK_AGAIN makes the look again now, by the same
+	// way (to tell what comes of a look's age from what comes of the way)
+	if (static const bool again = devenv("OPENC2E_LOOK_AGAIN") != nullptr; again) {
+		const float sight = Weather::sightFactor(parentagent);
+		look.sight = sight;
+		lookInto(look);
+	}
+	// developer aid: OPENC2E_WATCH_LOOK_AGE prints how the looks made ahead
+	// differ from ones made now, a line for each kind of difference
+	if (static const bool watch = devenv("OPENC2E_WATCH_LOOK_AGE") != nullptr; watch) {
+		static std::map<std::string, long> tally;
+		static long looks = 0;
+		Look now;
+		now.sight = Weather::sightFactor(parentagent);
+		lookInto(now);
+		looks++;
+		for (size_t i = 0; i < now.chosen.size(); i++)
+			if (now.chosen[i].get() != look.chosen[i].get())
+				tally[fmt::format("chosen {} {}", i, !look.chosen[i] ? "new" : !now.chosen[i] ? "lost" : "other")]++;
+		for (auto& n : now.visible) {
+			auto o = std::find_if(look.visible.begin(), look.visible.end(), [&](const SeenAgent& s) { return s.agent.get() == n.agent.get(); });
+			if (o == look.visible.end()) {
+				tally[fmt::format("not seen then {}{}", n.who.empty() ? n.category : 100, n.edible > 0.0f ? " food" : "")]++;
+				continue;
+			}
+			auto note = [&](const char* what, bool differs) {
+				if (differs)
+					tally[fmt::format("{} {}", what, n.who.empty() ? n.category : 100)]++;
+			};
+			note("category", n.category != o->category);
+			note("reachable now", n.reachable && !o->reachable);
+			note("reachable then", !n.reachable && o->reachable);
+			note("edible", n.edible != o->edible);
+			note("eatable", n.eatable != o->eatable);
+			note("carryable", n.carryable != o->carryable);
+			note("activatable", n.activatable != o->activatable);
+			note("swimReach", n.swimReach != o->swimReach);
+			note("distance > 10", std::fabs(n.distance - o->distance) > 10.0f);
+			if (n.edible > 0.0f && n.distance != o->distance)
+				tally["food: distance"]++;
+			if (n.edible > 0.0f)
+				tally["(food seen)"]++;
+		}
+		for (auto& o : look.visible)
+			if (std::none_of(now.visible.begin(), now.visible.end(), [&](const SeenAgent& s) { return s.agent.get() == o.agent.get(); }))
+				tally[fmt::format("not seen now {}{}", o.who.empty() ? o.category : 100, o.edible > 0.0f ? " food" : "")]++;
+		if (now.nearby.mate != look.nearby.mate)
+			tally["mate in sight"]++;
+		if (now.visible.size() == look.visible.size())
+			for (size_t i = 0; i < now.visible.size(); i++)
+				if (now.visible[i].agent.get() != look.visible[i].agent.get()) {
+					tally["order"]++;
+					break;
+				}
+		if (looks % 20000 == 0) {
+			std::vector<std::pair<long, std::string>> most;
+			for (auto& [what, n] : tally)
+				most.push_back({n, what});
+			std::sort(most.rbegin(), most.rend());
+			fmt::print("* LOOK AGE: {} looks\n", looks);
+			for (size_t i = 0; i < most.size() && i < 40; i++)
+				fmt::print("*   LOOK AGE {} {}\n", most[i].first, most[i].second);
+		}
+	}
 	chosenagents.swap(look.chosen);
 	look.used = true;
 	look.nearReady = true;

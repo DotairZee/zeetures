@@ -20,10 +20,16 @@
 
 #pragma once
 
+class Agent;
+
 namespace LookAhead {
 
 void some(float ms); // between ticks: for about so long
 void finish(); // as a tick begins: the rest
 void forget(); // the world is paused: whatever was seen may be moved about
+
+// Has food within its sight been made, moved, or taken since the looks for
+// this tick were begun?
+bool foodChangedNear(Agent* who);
 
 } // namespace LookAhead

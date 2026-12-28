@@ -6,6 +6,7 @@
 #include "creatures/LookAhead.h"
 
 #include "Agent.h"
+#include "AgentHelpers.h"
 #include "Engine.h"
 #include "Weather.h"
 #include "Workers.h"
@@ -19,7 +20,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <fmt/core.h>
+#include <unordered_set>
 #include <vector>
 
 namespace LookAhead {
@@ -30,6 +33,33 @@ std::vector<AgentRef> s_due; // who thinks on the next tick
 size_t s_at = 0; // how many of them have looked
 bool s_planned = false;
 unsigned int s_plannedAt = 0;
+
+// the food as it lay when the looks were begun, and what has been made since
+struct Food {
+	AgentRef what;
+	float x, y, edible;
+	Agent* carrier;
+};
+std::vector<Food> s_food;
+std::unordered_set<const Agent*> s_foodThen;
+std::vector<AgentRef> s_foodSince;
+unsigned long s_foodStamp = 0;
+
+bool isFood(Agent* a) {
+	return a->family != 4 && a->category >= 0 && !a->isDying() && edibleScent(a) > 0.0f;
+}
+
+void noteFood() {
+	s_food.clear();
+	s_foodThen.clear();
+	s_foodSince.clear();
+	s_foodStamp = world.agentsStamp;
+	for (Agent* a : world.agentsNow())
+		if (isFood(a)) {
+			s_food.push_back({AgentRef(a), a->x, a->y, edibleNow(a), a->carriedby.get()});
+			s_foodThen.insert(a);
+		}
+}
 
 oldCreature* creatureOf(Agent* a) {
 	auto* ca = a && !a->isDying() ? dynamic_cast<CreatureAgent*>(a) : nullptr;
@@ -46,6 +76,8 @@ void plan() {
 	for (Agent* a : world.creaturesNow())
 		if (oldCreature* c = creatureOf(a); c && c->looksNextTick())
 			s_due.push_back(AgentRef(a));
+	if (!s_due.empty())
+		noteFood();
 }
 
 bool same(const oldCreature::Look& a, const oldCreature::Look& b) {
@@ -115,6 +147,35 @@ bool off() {
 }
 
 } // namespace
+
+// Food is what a creature loses most by seeing late: a piece that has just
+// dropped, or that another has just taken.
+bool foodChangedNear(Agent* who) {
+	const float reach = who->range + 100.0f; // (and the width of it)
+	auto close = [&](float x, float y) { return std::fabs(x - who->x) < reach && std::fabs(y - who->y) < reach; };
+	for (const Food& f : s_food) {
+		Agent* a = f.what.get();
+		if (!a || a->isDying()) {
+			if (close(f.x, f.y))
+				return true;
+			continue;
+		}
+		if (!close(f.x, f.y) && !close(a->x, a->y))
+			continue;
+		// (carried along by the same one, it is where it was to all purposes)
+		Agent* carrier = a->carriedby.get();
+		if (carrier != f.carrier || edibleNow(a) != f.edible || (!carrier && (std::fabs(a->x - f.x) > 4.0f || std::fabs(a->y - f.y) > 4.0f)))
+			return true;
+	}
+	if (world.agentsStamp != s_foodStamp) {
+		s_foodStamp = world.agentsStamp;
+		s_foodSince.clear();
+		for (Agent* a : world.agentsNow())
+			if (isFood(a) && !s_foodThen.count(a))
+				s_foodSince.push_back(AgentRef(a));
+	}
+	return std::any_of(s_foodSince.begin(), s_foodSince.end(), [&](const AgentRef& a) { return a && close(a->x, a->y); });
+}
 
 void some(float ms) {
 	if (off())
