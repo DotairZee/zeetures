@@ -1,0 +1,20 @@
+* The gene splicer at rest when a world opens (openc2e Creatures 2 project,
+* our own script). Run by openc2e after the world loads (Additions folder);
+* safe to repeat.
+*
+* The splicer's console (2 2 21) sets its machines going (the coil 3 10 2 and
+* the two plasma tubes 3 10 3 and 4) and stops them at the end of its run. A
+* run does not go on after a load, so a world saved in the middle of one (an
+* autosave will do) came back with the tubes glowing and nothing left to
+* stop them (a playtester, 2026-12-29: "animation is stuck looping on the
+* right hand side of the splicer"). They are set at rest, the console's
+* lever up, and an egg the run had made but not yet let go falls to the tray.
+enum 3 10 2 doif pose ne 9 pose 9 endi fade setv actv 0 next
+enum 3 10 3 pose 0 fade setv actv 0 next
+enum 3 10 4 pose 0 fade setv actv 0 next
+enum 2 2 21 pose 0 setv actv 0 next
+enum 2 5 3
+  doif movs eq 0
+    doif posl ge 6280 doif posl le 6330 doif post ge 2070 doif post le 2110 setv grav 1 endi endi endi endi
+  endi
+next
