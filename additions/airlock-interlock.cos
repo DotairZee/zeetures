@@ -10,20 +10,110 @@
 * that does not fit the water (the land door when the chamber is flooded,
 * drain machine OV00 0; the sea door when it is drained, OV00 1), using
 * that door's own script.
+*
+* One changeover at a time (a playtester, 2026-12-29: "you can mess with
+* the order of opening these in ways you couldnt in the original. as you see
+* the door is open with it full of water"). The pump (2 3 4) is marked
+* drained or flooded only when it has finished, so a door pressed while it
+* worked opened at once, onto what the chamber was about to stop being: sea
+* door, land door, sea door again left the land door open on a full chamber,
+* with one door open, which the guard let be. Now the door that is opening
+* marks the pump (OV01 more than 0, OV02 1 the sea door, 2 the land door), a
+* press of the other to open it is let go, and it opens only when the other is
+* shut and the pump has finished. An open door can always be shut. The guard
+* wears the mark off, should a door's script be cut short, and, with nothing
+* changing over, shuts any door that does not fit the water.
+*
+* The pump's word and the water also disagreed from the start: in the world's
+* own file the pump stands at drained with the land door open, and the
+* chamber's room is water. So the land door stood open on a full chamber until
+* somebody first worked a door. With nothing changing over, the room now
+* follows the pump.
 enum 2 1 153 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 153 setv attr 16 mvto 5000 1320 tick 5 slow
+enum 2 3 4
+  setv ov01 0 setv ov02 0 setv actv 0
+  doif ov00 eq 1 setv rtyp 0 else setv rtyp 2 endi
+next
 scrp 2 1 153 9
-  setv var0 1 setv var1 1 setv var2 0
-  enum 2 9 7 setv var0 ov00 next
-  enum 2 9 8 setv var1 ov00 next
-  enum 2 3 4 setv var2 ov00 next
-  doif var0 eq 0
-    doif var1 eq 0
-      doif var2 eq 0
-        enum 2 9 8 mesg writ targ 0 next
-      else
-        enum 2 9 7 mesg writ targ 0 next
-      endi
-    endi
+  setv var0 1 setv var1 1 setv var2 0 setv var3 0
+  enum 2 9 7 setv var0 ov00 addv var3 actv next
+  enum 2 9 8 setv var1 ov00 addv var3 actv next
+  enum 2 3 4 setv var2 ov00 addv var3 actv doif ov01 gt 0 subv ov01 1 setv var3 1 endi next
+  doif var3 eq 0
+    enum 2 3 4
+      doif ov00 eq 1 and rtyp ne 0 setv rtyp 0 endi
+      doif ov00 eq 0 and rtyp ne 2 setv rtyp 2 endi
+    next
+    doif var1 eq 0 and var2 eq 0 enum 2 9 8 mesg writ targ 0 next stop endi
+    doif var0 eq 0 and var2 eq 1 enum 2 9 7 mesg writ targ 0 next endi
   endi
+endm
+scrp 2 9 7 1
+  doif ov00 eq 0
+    anim [3210] over snde dor1 setv door 1 123 154 0 setv ov00 1 setv actv 0 stop
+  endi
+  setv var0 0 setv var1 0
+  enum 2 3 4 setv var0 ov01 setv var1 ov02 next
+  targ ownr
+  doif var0 gt 0 and var1 ne 1 setv actv 0 stop endi
+  enum 2 3 4 setv ov01 40 setv ov02 1 next
+  * the other door shut, then the water right and the pump at rest (told
+  * once; again only if it rests at the wrong state)
+  setv var2 0 setv var3 0
+  loop
+    setv var2 0
+    enum 2 9 8 doif ov00 eq 0 setv var2 1 doif actv eq 0 mesg writ targ 0 endi endi next
+    doif var2 eq 0
+      enum 2 3 4
+        doif ov00 ne 0 setv var2 1 doif actv eq 0 mesg writ targ 0 endi endi
+        doif actv ne 0 setv var2 1 endi
+      next
+    endi
+    targ ownr
+    doif var2 eq 1 wait 3 addv var3 1 endi
+    doif var3 ge 50 setv var2 0 endi
+  untl var2 eq 0
+  * (never got there: it stays shut)
+  doif var3 ge 50
+    enum 2 3 4 setv ov01 0 next
+    targ ownr setv actv 0 stop
+  endi
+  anim [0123] setv door 1 123 154 255 setv ov00 0
+  enum 2 3 4 setv ov01 0 next
+  targ ownr setv actv 0
+endm
+scrp 2 9 8 1
+  doif ov00 eq 0
+    anim [3210] over snde dor1 setv door 1 154 155 0 setv ov00 1 setv actv 0 stop
+  endi
+  setv var0 0 setv var1 0
+  enum 2 3 4 setv var0 ov01 setv var1 ov02 next
+  targ ownr
+  doif var0 gt 0 and var1 ne 2 setv actv 0 stop endi
+  enum 2 3 4 setv ov01 40 setv ov02 2 next
+  * the other door shut, then the water right and the pump at rest (told
+  * once; again only if it rests at the wrong state)
+  setv var2 0 setv var3 0
+  loop
+    setv var2 0
+    enum 2 9 7 doif ov00 eq 0 setv var2 1 doif actv eq 0 mesg writ targ 0 endi endi next
+    doif var2 eq 0
+      enum 2 3 4
+        doif ov00 ne 1 setv var2 1 doif actv eq 0 mesg writ targ 0 endi endi
+        doif actv ne 0 setv var2 1 endi
+      next
+    endi
+    targ ownr
+    doif var2 eq 1 wait 3 addv var3 1 endi
+    doif var3 ge 50 setv var2 0 endi
+  untl var2 eq 0
+  * (never got there: it stays shut)
+  doif var3 ge 50
+    enum 2 3 4 setv ov01 0 next
+    targ ownr setv actv 0 stop
+  endi
+  anim [0123] setv door 1 154 155 255 setv ov00 0
+  enum 2 3 4 setv ov01 0 next
+  targ ownr setv actv 0
 endm
