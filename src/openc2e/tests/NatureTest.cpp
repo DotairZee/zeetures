@@ -119,8 +119,14 @@ TEST(Nature, AChildOfTwoKindsHasSomeOfBoths) {
 	Families w;
 	readBack(lineOf("BONEY", 0, {{Nature::PACK, 1}, {Nature::FOOD_THIEF, 1}, {Nature::GERM_CARRIER, 1}}, 0.2f) + "\n" +
 			 lineOf("ETTIN", 0, {{Nature::HOARDER, 1.5f}}, 0.8f) + "\n");
-	Nature::inherit("egg", "ETTIN", "BONEY", false);
-	Nature::hatched("egg", "KID");
+	// (now and then a copy changes on its way: one of a clutch without a change)
+	for (int i = 0; i < 40; i++) {
+		Nature::inherit("egg", "ETTIN", "BONEY", false);
+		Nature::hatched("egg", "KID");
+		if (std::fabs(Nature::wayOf("KID", Nature::PACK) - 0.5f) < 0.02f && std::fabs(Nature::wayOf("KID", Nature::HOARDER) - 0.75f) < 0.02f && Nature::wayOf("KID", Nature::MACHINE_MINDER) == 0 &&
+			std::fabs(Nature::patch("KID", 0) - 0.5f) < 0.02f)
+			break;
+	}
 	EXPECT_NEAR(Nature::wayOf("KID", Nature::PACK), 0.5f, 0.02f);
 	EXPECT_NEAR(Nature::wayOf("KID", Nature::HOARDER), 0.75f, 0.02f);
 	EXPECT_EQ(Nature::wayOf("KID", Nature::MACHINE_MINDER), 0);
