@@ -1163,7 +1163,17 @@ static void DrawCard(float CW, float NH) {
 		const bool two = BreedFlightBadge(egg.species, egg.slot) && BreedHopBadge(egg.species, egg.slot);
 		DrawBreedBadges(dl, ImVec2(two ? mid : at.x + sz.x - 2, at.y + sz.y - (two ? 1 : 14)), 17, egg.species, egg.slot);
 	}
-	ImGui::SetCursorPos(ImVec2(16, 134));
+	// The foot: what has become of the egg, over the two buttons. The details
+	// between have the room that is left, and scroll when they need more (a
+	// breed with both settings and few ages ran on down under the buttons;
+	// owner, 2026-12-29).
+	const float BUTTONS = NH - 84, WRAP = CW - 32;
+	auto textHeight = [&](const std::string& t) { return t.empty() ? 0.0f : ImGui::CalcTextSize(t.c_str(), nullptr, false, WRAP).y + 6; };
+	const std::string now = egg.taken ? "In the world now." : "";
+	const float footY = BUTTONS - 4 - textHeight(now) - textHeight(s_status);
+	ImGui::SetCursorPos(ImVec2(0, 134));
+	ImGui::BeginChild("details", ImVec2(CW - 2, std::max(60.0f, footY - 134 - 4)), ImGuiChildFlags_None, ImGuiWindowFlags_None);
+	ImGui::SetCursorPos(ImVec2(16, 0));
 	if (ImFont* f = NurseryFont(17)) {
 		ImGui::PushFont(f);
 		ImGui::PushTextWrapPos(CW - 16);
@@ -1217,23 +1227,23 @@ static void DrawCard(float CW, float NH) {
 		}
 		CardRow("Sprites", sprites, CW);
 	}
-	if (egg.taken) {
-		ImGui::Dummy(ImVec2(1, 6));
-		ImGui::SetCursorPosX(16);
+	ImGui::EndChild();
+	float fy = footY;
+	for (int k = 0; k < 2; k++) {
+		const std::string& t = k == 0 ? now : s_status;
+		if (t.empty())
+			continue;
+		ImGui::SetCursorPos(ImVec2(16, fy));
 		ImGui::PushTextWrapPos(CW - 16);
-		ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(kGold), "In the world now.");
+		ImGui::PushStyleColor(ImGuiCol_Text, k == 0 ? kGold : ImGui::GetColorU32(ImGuiCol_Text));
+		ImGui::TextUnformatted(t.c_str());
+		ImGui::PopStyleColor();
 		ImGui::PopTextWrapPos();
-	}
-	if (!s_status.empty()) {
-		ImGui::Dummy(ImVec2(1, 6));
-		ImGui::SetCursorPosX(16);
-		ImGui::PushTextWrapPos(CW - 16);
-		ImGui::TextUnformatted(s_status.c_str());
-		ImGui::PopTextWrapPos();
+		fy += textHeight(t);
 	}
 	// the buttons, at the foot
 	ImGui::BeginDisabled(egg.taken);
-	ImGui::SetCursorPos(ImVec2(16, NH - 84));
+	ImGui::SetCursorPos(ImVec2(16, BUTTONS));
 	ImGui::PushStyleColor(ImGuiCol_Button, kTabOn);
 	if (ImGui::Button("Place in the world", ImVec2(CW - 32, 28)))
 		TakeC2Egg(s_selected, false);
@@ -1356,10 +1366,10 @@ static void DrawNursery() {
 	ImGui::Dummy(ImVec2(1, 2));
 
 	// the panel's height: the shelves', within what the screen allows; the
-	// card needs about 390
+	// card needs about 530 to show everything, once its egg is in the world
 	static float s_content = 620;
 	float maxH = std::max(480.f, ImGui::GetMainViewport()->WorkSize.y - 160);
-	float NH = std::clamp(s_content, 390.f, std::min(628.f, maxH));
+	float NH = std::clamp(s_content, std::min(530.f, maxH), std::min(628.f, maxH));
 
 	// developer aid: OPENC2E_TEST_HATCHERY="select=Frog,taken=Ron,search=no,
 	// filter=1,place|incubator" (applied once the shelves are drawn)
