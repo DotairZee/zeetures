@@ -45,6 +45,7 @@
 #include "common/devenv.h"
 #include "common/creaturesImage.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/PoseTurn.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/ImageUtils.h"
 #include "imageManager.h"
@@ -344,6 +345,99 @@ bool SkeletalCreature::readWalkCycle() {
 						(int)creature->getStage(), w.dir == 0 ? "east" : "west", i, w.size, w.stance[i] == 11 ? "left" : "right", w.heights[i], w.lowerStep[i], w.step[i] * (w.dir == 0 ? 1 : -1));
 	}
 	return w.usable && w.size > 1;
+}
+
+// Where its hands would be in each pose of a walk (HandSwing.h), worked out
+// as walkCycleOf works out the poses.
+bool SkeletalCreature::handsInWalk(unsigned int gait, bool east, bool farOne, HandSwing::Walk& walk) const {
+	auto it = gaitgenes.find(gait);
+	if (it == gaitgenes.end() || !it->second)
+		return false;
+	const unsigned int dir = east ? 0 : 1;
+	const WalkCycle w = walkCycleOf(it->second, dir, true);
+	if (!w.usable || w.size < 2)
+		return false;
+	const float s = east ? 1.0f : -1.0f;
+	const bool even = smoothMovement();
+	const int upper = armPart(farOne, east), side = (int)dir * 4;
+	walk = HandSwing::Walk();
+	float at = 0;
+	for (int i = 0; i < w.size; i++) {
+		const std::string pose = posegenes.find(it->second->pose[i])->second->getPoseString();
+		auto picture = [&](int part, int place) {
+			const char c = place < (int)pose.size() ? pose[place] : 'X';
+			return c >= '0' && c <= '3' ? (int)(c - '0') + side : (int)(PoseTurn::upright(this->pose[part]) % 4) + side;
+		};
+		const int bodyAt = picture(0, 2);
+		auto& body = att[0].attachments[bodyAt];
+		// the foot on the floor
+		float footY[2];
+		for (int leg = 0; leg < 2; leg++) {
+			footY[leg] = (float)(int)body[3 + leg * 2];
+			const int parts[3] = {leg ? 3 : 2, leg ? 8 : 7, leg ? 12 : 11};
+			for (int k = 0; k < 3; k++) {
+				auto& a = att[parts[k]].attachments[picture(parts[k], (leg ? 6 : 3) + k)];
+				footY[leg] += (float)(int)a[3] - (float)(int)a[1];
+			}
+		}
+		const float floor = w.stance[i] ? footY[w.stance[i] == 11 ? 0 : 1] : std::max(footY[0], footY[1]);
+		const float neckX = (float)(int)body[0], neckY = (float)(int)body[1];
+		const float sx = (float)(int)body[(upper - 1) * 2] - neckX, sy = (float)(int)body[(upper - 1) * 2 + 1];
+		// its face (its head as it is held now), from its neck
+		const int headAt = (int)(PoseTurn::upright(this->pose[1]) % 4) + side;
+		const float hw = images[1] ? images[1]->width(headAt) * 0.45f : 0.0f, hh = images[1] ? images[1]->height(headAt) * 0.45f : 0.0f;
+		const float faceX = hw / 0.9f - (float)(int)att[1].attachments[headAt][0], faceY = neckY + hh / 0.9f - (float)(int)att[1].attachments[headAt][1];
+		HandSwing::Step step;
+		step.forward = (at + (even ? w.even[i] : 0.0f)) * s;
+		for (int k = 0; k < HandSwing::ARMS; k++) {
+			auto &u = att[upper].attachments[k / 4 + side], &f = att[upper + 5].attachments[k % 4 + side];
+			auto& h = step.hand[k];
+			const float hx = (float)((int)u[2] - (int)u[0] + (int)f[2] - (int)f[0]);
+			const float hy = sy + (float)((int)u[3] - (int)u[1] + (int)f[3] - (int)f[1]);
+			h.swing = hx * s;
+			h.forward = (sx + hx) * s;
+			h.y = hy - floor;
+			h.face = hw > 0 && hh > 0 && std::hypot((sx + hx - faceX) / hw, (hy - faceY) / hh) < 1.0f;
+		}
+		walk.steps.push_back(step);
+		walk.height += (floor - neckY) / (float)w.size;
+		at += w.step[i];
+	}
+	walk.length = at * s;
+	return walk.length > 0;
+}
+
+// An arm's angles changed in the middle of a step as drawn (reachNow): it
+// goes on from where it is drawn now, and the rest of the step with it.
+void SkeletalCreature::glideArms() {
+	if (!smoothMovement() || !glide.have || posedirection != glide.dir)
+		return;
+	if (glideShare() >= 1.0f && glide.settled) {
+		// (the step is over: the arms move by themselves, and the rest stays
+		// as it is drawn)
+		glide.evenFrom = evenNow();
+		for (int i = 0; i < PARTS; i++)
+			glide.from[i] = (float)glide.to[i];
+		glide.offx = glide.offy = glide.originx = glide.originy = 0;
+		glide.changed = world.tickcount;
+		glide.start = 1.0f;
+		glide.length = 2.0f;
+	}
+	const float t = glideShare();
+	if (t >= 1.0f)
+		return;
+	for (int i : {4, 5, 9, 10}) {
+		if (pose[i] == glide.to[i])
+			continue;
+		const unsigned int side = pose[i] < 4 ? 0 : 4;
+		if (pose[i] > 7 || glide.to[i] > 7 || (glide.to[i] < 4) != (pose[i] < 4) || glide.from[i] < side || glide.from[i] > side + 3) {
+			glide.from[i] = (float)pose[i];
+		} else if (t > 0) {
+			const float now = glide.from[i] + ((float)glide.to[i] - glide.from[i]) * t;
+			glide.from[i] = std::clamp((now - (float)pose[i] * t) / (1.0f - t), (float)side, (float)side + 3.0f);
+		}
+		glide.to[i] = pose[i];
+	}
 }
 
 // developer aid (OPENC2E_REPORT_GAITS, with OPENC2E_TEST_LINEUP): every walk

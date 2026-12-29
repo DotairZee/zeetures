@@ -42,6 +42,7 @@
 #include "creatures/Flight.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/HiveQueen.h"
+#include "creatures/HandHolding.h"
 #include "creatures/NewVerbs.h"
 #include "creatures/Lightning.h"
 #include "creatures/LookAhead.h"
@@ -802,7 +803,7 @@ void Creature::chooseAgentsInto(std::vector<AgentRef>& chosenagents, float sight
 // this, an object at the creature's height behind a wall counted as
 // reachable, and a norn walked into that wall for as long as it wanted the
 // pump (owner, 2026-11-09).
-static float walkFloorAt(Room& r, float x, int fit) {
+float walkFloorAt(Room& r, float x, int fit) {
 	if (fit <= r.floorvalue) { // passable floor line: the room's bottom edge
 		float t = r.x_right > r.x_left ? (x - r.x_left) / (float)(r.x_right - r.x_left) : 0;
 		return r.y_left_floor + (r.y_right_floor - (float)r.y_left_floor) * std::clamp(t, 0.0f, 1.0f);
@@ -2070,7 +2071,7 @@ MindPerception oldCreature::buildPerception() {
 		p.walledDir = sc->wallBumpDir();
 		p.scriptMoved = sc->scriptMoveTick() > 0 && world.tickcount <= sc->scriptMoveTick() + 5;
 	}
-	p.carried = (bool)parentagent->carriedby;
+	p.carried = (bool)parentagent->carriedby || HandHolding::isLed(parentagent); // (or led by the hand: it goes where it is taken)
 	if (parentagent->carrying)
 		p.carryingCategory = parentagent->carrying->category;
 	if (world.map)
@@ -3294,6 +3295,9 @@ void oldCreature::tickMind() {
 		attention = chosenagents[attn];
 
 	if (zombie)
+		return;
+	// (led by the hand: it starts nothing till it is let go; HandHolding.h)
+	if (auto* sk = dynamic_cast<SkeletalCreature*>(parentagent); HandHolding::isLed(parentagent) || (sk && sk->directed()))
 		return;
 
 	// Run the world's script for the chosen action when the choice changes,

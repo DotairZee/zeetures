@@ -20,6 +20,7 @@
 #pragma once
 
 #include "Pigment.h"
+#include "HandSwing.h"
 #include "CreatureMind.h" // FlightPerch
 #include "BreedTraits.h" // FlightPictures
 #include "SwimPhysics.h"
@@ -737,6 +738,72 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// pose's own angle when it goes
 	void lookAtHand();
 	unsigned int poseHead = 0; // the head's pose as the pose itself set it
+	// Holding hands (HandHolding.h). Led: it walks `way` (-1 west, 1 east, 0:
+	// it stands, facing east or west) at that share of its pace, whatever
+	// its mind would do.
+	void setLed(bool on, int way = 0, bool east = true, float pace = 1);
+	// ... or, hand in hand, it takes no step of its own, only these with the
+	// one it walks with: the pose `step` of its walk `gait`, drawn taking
+	// `every` ticks, its neck coming to `neckTo` in the world
+	void ledInHand(bool east);
+	void directWalk(int way); // (developer aid: it walks that way, whatever its mind would do; 0: it is let be)
+	bool directed() const { return led.directed; }
+	void stepWith(unsigned int gait, int step, float every, float neckTo);
+	// Leading: it slows for the other (and does not hop)
+	void setLeading(bool on, float share = 1);
+	// Its walk's steps, counted, and the pose of its walk the last one took;
+	// every how many ticks they come
+	unsigned int walkStepsTaken() const { return stepsTaken; }
+	int walkPose() const { return poseShown; }
+	unsigned int walkGait() const;
+	// Where its neck is across, once its latest step is drawn
+	float neckX() const;
+	float neckDrawnX() const; // ... and as it is drawn now
+	float stepDrawnTicks() const { return glide.length; } // how long its latest step is drawn taking (0: at once)
+	// An arm in one of its own sixteen angles (upper * 4 + forearm), the far
+	// one or the near one; and where its hands would be then, in the world
+	// (withStep: shown with its next step, which is about to come)
+	void setArm(bool on, bool farOne = false, int angles = 0, bool withStep = false);
+	bool armHands(bool farOne, HandSwing::Hand hands[HandSwing::ARMS]) const; // (forward: x in the world)
+	// ... and in each step of one of its walks (its forward, as HandSwing has it)
+	bool handsInWalk(unsigned int gait, bool east, bool farOne, HandSwing::Walk& walk) const;
+	bool facesEast() const { return posedirection == 0; }
+	bool facesSide() const { return posedirection < 2; }
+	bool middleOfBody(float& mx, float& my) const { return bodyMiddle(mx, my); }
+	// a step or two that way: a fall of more than `hurts` px, or water it
+	// could not manage
+	bool hazardAhead(bool east, float hurts);
+	// on its way somewhere within the last few ticks (its own mind's walk or
+	// approach), and what it approached then (null: nothing)
+	bool goingNow() const;
+	Agent* goingTo() const;
+
+  protected:
+	struct Led {
+		bool on = false, east = true, stood = false, stoodEast = true, inHand = false, directed = false;
+		int way = 0;
+		float pace = 1;
+		bool leading = false;
+		float held = 1; // (leading: the share of its pace)
+	} led;
+	struct Reach {
+		bool on = false, posed = false, farOne = false;
+		int angles = 0;
+		unsigned int own[4] = {}, set[4] = {}; // the arms' poses (REACH_PARTS): its own, and as holding
+	} reach;
+	unsigned int stepsTaken = 0;
+	int poseShown = 0;
+	int goingTick = -1000;
+	AgentRef goingAfter;
+	bool armsOnly = false; // (recalculateSkeleton: the same step, the arms changed)
+	void ledTick();
+	bool reachRestore(); // its arms as its pose has them (true: they changed)
+	void reachNow();
+	void glideArms(); // the arms' new angles, in the middle of a step as drawn
+	int armPart(bool farOne, bool east) const { return farOne == east ? 4 : 5; } // (the left and right humerus)
+	bool turnBody(unsigned int want); // every part turned to face that way (posedirection 0 or 1), angles kept
+
+  public:
 	// nursing (Nursing.h): a baby suckling faces its nurser (east or west)
 	// and its head bobs between two of its own angles; off, the pose's own
 	// head comes back

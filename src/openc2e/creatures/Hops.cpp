@@ -204,7 +204,7 @@ bool SkeletalCreature::hopStart() {
 	if (engine.version != 2 || hop.on || !calculated || hopStyle() == Hopping::NONE)
 		return false;
 	auto* oc = dynamic_cast<oldCreature*>(creature);
-	if (!oc || falling || carriedby || invehicle || heldByScript() || water.on || air.on || swim.on || suckling || creature->isZombie())
+	if (!oc || falling || carriedby || invehicle || heldByScript() || water.on || air.on || swim.on || suckling || led.on || led.leading || creature->isZombie())
 		return false;
 	if (!downfootroom || downfootroom->type == 2) // (on the bed of the water it walks)
 		return false;

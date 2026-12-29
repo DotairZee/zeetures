@@ -54,6 +54,7 @@
 #include "creatures/BreedSlots.h"
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
 #include "creatures/Nature.h"
@@ -3130,6 +3131,24 @@ static void runDirector() {
 				fmt::print("* Director hand on {} (unid {}, stage {}) at {:.0f},{:.0f}\n", who, a->getUNID(), oc ? (int)oc->getStage() : -1, hx, hy);
 			} else
 				fmt::print("* Director hand: no creature {}\n", who);
+		} else if (cmd == "walk") { // "walk WHO east|west|off": walks that way, whatever their mind would do, till told off
+			std::string who, way;
+			l >> who >> way;
+			AgentRef a = creature(who);
+			if (auto* sk = dynamic_cast<SkeletalCreature*>(a.get())) {
+				a->stopScript();
+				sk->directWalk(way == "east" ? 1 : way == "west" ? -1 : 0);
+			}
+		} else if (cmd == "lead") { // "lead A by B": creature B takes A's hand; "lead WHO?": printed (HandHolding.h)
+			std::string who, how, by;
+			l >> who >> how >> by;
+			if (!who.empty() && who.back() == '?') {
+				AgentRef a = creature(who.substr(0, who.size() - 1));
+				fmt::print("* Director lead {} {}\n", who, a ? HandHolding::describe(a.get()) : std::string("no such creature"));
+			} else {
+				AgentRef a = creature(who), b = creature(by);
+				fmt::print("* Director lead {} by {}: {}\n", who, by, a && b && HandHolding::takeHand(b.get(), a.get()) ? "taken" : "not taken");
+			}
 		} else if (cmd == "hold") { // a creature picks up the nearest object of a kind, as its "get" does (the object's pickup, from it)
 			std::string who;
 			int f = 0, g = 0, sp = 0;
@@ -4871,6 +4890,7 @@ bool Engine::initialSetup() {
 		BreedTraits::reset();
 		Hopping::reset();
 		Nursing::reset();
+		HandHolding::reset();
 		Achievements::reset();
 		Hive::reset();
 		Collective::reset();

@@ -25,6 +25,7 @@
 #include "creatures/Nursing.h"
 #include "creatures/Flight.h"
 #include "creatures/HiveSign.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/NewVerbs.h"
 #include "PathResolver.h"
@@ -2964,6 +2965,14 @@ static void DrawPreferences() {
 					NewVerbs::setSwimming(swim);
 				if (ImGui::IsItemHovered())
 					ImGuiUtils::SetTooltip("Ticked, creatures swim in deep water, and learn to do it well, and the verb computer teaches \"swim\".\nUnticked, they sink and walk along the bottom while their breath lasts, as in Creatures 2. Breeds born to the water swim all the same.\nFor this world. See Help > Water and swimming.");
+			}
+			// (HandHolding.h; owner, 2026-12-28)
+			{
+				bool hold = HandHolding::creaturesDo();
+				if (ImGui::Checkbox("Creatures hold hands", &hold))
+					HandHolding::setCreaturesDo(hold);
+				if (ImGui::IsItemHovered())
+					ImGuiUtils::SetTooltip("Ticked, creatures on their way somewhere may take another by the hand and bring them along: parents their young, and friends and mates each other.\nFor this world. See Help > Relationships.");
 			}
 			// (Flight.h; owner, 2026-12-22: off by default)
 			{

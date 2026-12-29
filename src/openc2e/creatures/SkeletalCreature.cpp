@@ -39,6 +39,7 @@
 #include "creatures/Heredity.h"
 #include "creatures/BodyDataMatch.h"
 #include "creatures/DrawnOver.h"
+#include "creatures/NewVerbs.h"
 #include "creatures/PoseTurn.h"
 #include "creatures/PartMend.h"
 #include "creatures/BorgNorns.h"
@@ -52,7 +53,9 @@
 #include "PointerAgent.h"
 
 bool walkOffEndsInWater(const Room& r, bool east, int fit); // CreatureAI.cpp
+std::shared_ptr<Room> walkOnRoom(const Room& r, bool east, int fit); // CreatureAI.cpp
 bool walkOffIsDropWall(const Room& r, bool east, int fit); // CreatureAI.cpp
+float walkFloorAt(Room& r, float x, int fit); // CreatureAI.cpp
 
 #include "BreedSlots.h"
 #include "madeart/MadeArt.h"
@@ -2056,6 +2059,8 @@ void SkeletalCreature::recalculateSkeleton() {
 	static const bool noStance = devenv("OPENC2E_NO_STANCE_FIX") != nullptr;
 	if (engine.version == 2 && gaitStep >= 0 && !noStance && readWalkCycle() && gaitStep < walkCycle.size && walkCycle.stance[gaitStep])
 		downfoot_left = walkCycle.stance[gaitStep] == 11;
+	if (armsOnly)
+		downfoot_left = wasLeft;
 	// (a step of a walk moving the weight onto the other foot: how far apart
 	// the feet are then is the creature's stride, for dropEdgeStop)
 	if (engine.version == 2 && gaitStep >= 0 && downfoot_left != wasLeft) {
@@ -2660,6 +2665,7 @@ void SkeletalCreature::setPose(unsigned int p) {
 }
 
 void SkeletalCreature::setPose(std::string s) {
+	reachRestore(); // (a part the pose leaves as it is: its own, not held out)
 	// C2: each character as the game reads it: one within 32-90 as it is,
 	// one outside as (value mod 59) + 32; then any but ? ! X and the digits
 	// taken as X
@@ -2782,6 +2788,7 @@ void SkeletalCreature::setPose(std::string s) {
 	headOnHand = false;
 	recalculateSkeleton();
 	lookAtHand();
+	reachNow();
 }
 
 void SkeletalCreature::setPoseGene(unsigned int poseno) {
@@ -2885,6 +2892,7 @@ void SkeletalCreature::tick() {
 	// west sea airlock's pool, 2026-11-17), and later each walk went the
 	// way of whatever it had last approached, not the way chosen. 153 of
 	// Home's 155 creatures walk by gait (HomeostatMind's gaitWalk).
+	ledTick(); // (its hand held: HandHolding.h)
 	if (engine.version == 2 && walking && !approaching && !eyesclosed && !creature->isZombie()) {
 		if (posedirection == 0)
 			direction = 2; // east
@@ -2896,6 +2904,11 @@ void SkeletalCreature::tick() {
 		lookAtHand();
 	if (suckling && !water.on && !air.on)
 		suckleTick();
+	reachNow();
+	if ((!led.on || led.directed) && (walking || approaching)) {
+		goingTick = (int)world.tickcount;
+		goingAfter = approaching ? approachtarget : AgentRef();
+	}
 	const bool hopped = engine.version == 2 && hopTick(); // (the hop it is making instead of walking: Hops.cpp)
 
 	// TODO: every 2 ticks = correct? what about the engine var?
@@ -3352,7 +3365,7 @@ bool SkeletalCreature::walkSteps(float share) {
 	// TODO: we shouldn't bother with this unless it changed?
 	setGaitGene(creature->getGait());
 	// TODO: we should only do this if we're moving :-P
-	const float pace = paceNow().total() * share;
+	const float pace = paceNow().total() * share * (led.on ? led.pace : 1.0f) * (led.leading ? led.held : 1.0f);
 	bool stepped = false;
 	paceCredit += pace;
 	while (paceCredit >= 1.0f) {
@@ -3443,7 +3456,8 @@ void SkeletalCreature::gaitTick() {
 		static const bool noApproachFacing = devenv("OPENC2E_NO_APPROACH_FACING") != nullptr;
 		if (engine.version == 2 && (p[0] == '2' || p[0] == '3' || (approaching && !noApproachFacing && p[0] == 'X')))
 			p[0] = '?';
-		gaitStep = (int)gaiti;
+		gaitStep = poseShown = (int)gaiti;
+		stepsTaken++;
 		setPose(p);
 		gaitStep = -1;
 	}
@@ -3717,25 +3731,233 @@ void SkeletalCreature::setSuckling(bool on, bool east, bool bob) {
 	suckleBob = bob;
 }
 
+// Every part turned round to face east (0) or west (1), angles kept; a part
+// facing out or away, C2's one front and one back picture, 8 and 9, turned
+// level. The skeleton is not worked out again here (true: it needs it).
+bool SkeletalCreature::turnBody(unsigned int want) {
+	if (posedirection == want)
+		return false;
+	auto turned = [&](unsigned int p) { return PoseTurn::turned(p, want, true); };
+	for (int i = 0; i < SkeletalPartCount(); i++)
+		pose[i] = turned(pose[i]);
+	poseHead = turned(poseHead);
+	posedirection = want;
+	direction = want == 0 ? 2 : 3;
+	return true;
+}
+
+// ---- holding hands (HandHolding.h) ----
+
+// (standing: the genomes' own poses 59 and 60)
+static const std::string STANDING = "?22122120112XX";
+
+void SkeletalCreature::setLed(bool on, int way, bool east, float pace) {
+	const Led was = led;
+	if (!on) {
+		if (led.on) {
+			walking = false;
+			if (!led.stood && !falling && !carriedby && !invehicle && !water.on && !air.on && !eyesclosed && creature && creature->isAlive())
+				setPose(std::string(posedirection == 1 ? "3" : "2") + STANDING); // (not left in the middle of a step)
+		}
+		led = Led();
+		led.leading = was.leading, led.held = was.held;
+		return;
+	}
+	led.on = true;
+	led.way = way;
+	led.east = east;
+	led.pace = pace;
+	led.inHand = led.directed = false;
+}
+
+void SkeletalCreature::ledInHand(bool east) {
+	setLed(true, 0, east);
+	led.inHand = true;
+	led.stood = false;
+}
+
+void SkeletalCreature::directWalk(int way) {
+	setLed(way != 0, way, way > 0);
+	led.directed = way != 0;
+}
+
+void SkeletalCreature::setLeading(bool on, float share) {
+	led.leading = on;
+	led.held = share;
+}
+
+// Before its walk's steps: led along, or standing where it is held.
+void SkeletalCreature::ledTick() {
+	if (!led.on || engine.version != 2 || eyesclosed)
+		return;
+	approaching = false;
+	const bool dry = !water.on && !air.on && !falling;
+	if (led.inHand) { // (it steps as the other does: stepWith)
+		walking = false;
+		return;
+	}
+	if (led.way) {
+		led.stood = false;
+		if (dry && turnBody(led.way > 0 ? 0 : 1))
+			recalculateSkeleton();
+		direction = led.way > 0 ? 2 : 3;
+		walking = true;
+		return;
+	}
+	walking = false;
+	if (dry && (!led.stood || led.stoodEast != led.east)) {
+		led.stood = true, led.stoodEast = led.east;
+		setPose(std::string(led.east ? "2" : "3") + STANDING);
+	}
+}
+
+void SkeletalCreature::stepWith(unsigned int gait, int step, float every, float neckTo) {
+	if (engine.version != 2 || !creature || eyesclosed || falling || carriedby || invehicle || water.on || air.on || swim.on || hop.on)
+		return;
+	if (turnBody(led.east ? 0 : 1))
+		recalculateSkeleton();
+	direction = led.east ? 2 : 3;
+	setGaitGene(gait);
+	gaiti = (unsigned int)std::clamp(step, 0, 7);
+	nextStepIn = std::clamp(every, 1.0f, 8.0f);
+	gaitTick();
+	nextStepIn = 0;
+	stepTiredness();
+	BrainOrgan::stepped(creature);
+	// (its foot slips the little that the other's longer or shorter step
+	// makes; a wall or a shut door still stops it: snapDownFoot)
+	if (const float dx = neckTo - neckX(); std::fabs(dx) < 40.0f)
+		moveTo(x + dx, y);
+	snapDownFoot();
+	glideSettle();
+	watchWalk("with");
+}
+
+unsigned int SkeletalCreature::walkGait() const {
+	return creature ? creature->getGait() : 0;
+}
+
+float SkeletalCreature::neckX() const {
+	return x + adjustx + partx[0] + (float)(int)att[0].attachments[pose[0]][0] + glide.evenTo;
+}
+
+float SkeletalCreature::neckDrawnX() const {
+	const float at = x + adjustx + partx[0] + (float)(int)att[0].attachments[pose[0]][0];
+	float dx, dy;
+	return drawnHeadShift(dx, dy) ? at + dx : at;
+}
+
+static const int REACH_PARTS[4] = {4, 5, 9, 10}; // left and right humerus, left and right radius
+
+void SkeletalCreature::setArm(bool on, bool farOne, int angles, bool withStep) {
+	reach.on = on;
+	reach.farOne = farOne;
+	reach.angles = angles;
+	if (!withStep)
+		reachNow();
+}
+
+bool SkeletalCreature::armHands(bool farOne, HandSwing::Hand hands[HandSwing::ARMS]) const {
+	if (posedirection > 1)
+		return false;
+	const int upper = armPart(farOne, posedirection == 0), side = (int)posedirection * 4;
+	auto& b = att[0].attachments[pose[0]];
+	const float sx = x + adjustx + partx[0] + (float)(int)b[(upper - 1) * 2], sy = y + adjusty + party[0] + (float)(int)b[(upper - 1) * 2 + 1];
+	const float hw = images[1] ? images[1]->width(pose[1]) * 0.45f : 0.0f, hh = images[1] ? images[1]->height(pose[1]) * 0.45f : 0.0f;
+	const float faceX = x + adjustx + partx[1] + hw / 0.9f, faceY = y + adjusty + party[1] + hh / 0.9f;
+	for (int k = 0; k < HandSwing::ARMS; k++) {
+		auto &u = att[upper].attachments[k / 4 + side], &f = att[upper + 5].attachments[k % 4 + side];
+		auto& h = hands[k];
+		h.swing = (float)((int)u[2] - (int)u[0] + (int)f[2] - (int)f[0]);
+		h.forward = sx + h.swing;
+		h.y = sy + (float)((int)u[3] - (int)u[1] + (int)f[3] - (int)f[1]);
+		h.face = hw > 0 && hh > 0 && std::hypot((h.forward - faceX) / hw, (h.y - faceY) / hh) < 1.0f;
+		if (posedirection == 1)
+			h.swing = -h.swing;
+	}
+	return true;
+}
+
+bool SkeletalCreature::reachRestore() {
+	if (!reach.posed)
+		return false;
+	reach.posed = false;
+	bool changed = false;
+	for (int k = 0; k < 4; k++)
+		// (one a turn, a swim or a hop has posed since is let be)
+		if (pose[REACH_PARTS[k]] == reach.set[k] && reach.own[k] != reach.set[k]) {
+			pose[REACH_PARTS[k]] = reach.own[k];
+			changed = true;
+		}
+	return changed;
+}
+
+// The arm held, over whatever pose it is in.
+void SkeletalCreature::reachNow() {
+	if (engine.version != 2 || (!reach.on && !reach.posed))
+		return;
+	unsigned int before[4];
+	for (int k = 0; k < 4; k++)
+		before[k] = pose[REACH_PARTS[k]];
+	reachRestore();
+	if (reach.on && !eyesclosed && !water.on && !air.on && !swim.on && !hop.on && posedirection < 2) {
+		for (int k = 0; k < 4; k++)
+			reach.own[k] = pose[REACH_PARTS[k]];
+		const int upper = armPart(reach.farOne, posedirection == 0);
+		pose[upper] = (unsigned int)(reach.angles / 4) + posedirection * 4;
+		pose[upper + 5] = (unsigned int)(reach.angles % 4) + posedirection * 4;
+		for (int k = 0; k < 4; k++)
+			reach.set[k] = pose[REACH_PARTS[k]];
+		reach.posed = true;
+	}
+	bool changed = false;
+	for (int k = 0; k < 4; k++)
+		changed = changed || pose[REACH_PARTS[k]] != before[k];
+	if (!changed)
+		return;
+	glideArms();
+	armsOnly = true; // (it stands on the foot it stood on)
+	recalculateSkeleton();
+	armsOnly = false;
+}
+
+bool SkeletalCreature::hazardAhead(bool east, float hurts) {
+	auto* oc = dynamic_cast<oldCreature*>(creature);
+	if (!downfootroom || !oc || falling || water.on || air.on || downfootroom->type == 2)
+		return false;
+	const float edge = east ? (float)downfootroom->x_right : (float)downfootroom->x_left;
+	const float toEdge = east ? edge - footX() : footX() - edge;
+	if (toEdge > std::max(48.0f, walkStride + 14.0f))
+		return false;
+	const int fit = std::max(1, size);
+	if (!NewVerbs::swimming() && !oc->breathesWater() && !hasTail() && walkOffEndsInWater(*downfootroom, east, fit))
+		return true;
+	if (walkOffIsDropWall(*downfootroom, east, fit)) // (it would not walk off that anyway: no treading at it)
+		return true;
+	auto next = walkOnRoom(*downfootroom, east, fit);
+	if (!next || next->type == 2)
+		return false;
+	// (by the floors it walks on: a lift's shaft has one across it, well over
+	// the room's own bottom)
+	const float over = east ? (float)next->x_left : (float)next->x_right; // (its near end: across the seam too)
+	return walkFloorAt(*next, over, fit) - walkFloorAt(*downfootroom, edge, fit) > hurts;
+}
+
+bool SkeletalCreature::goingNow() const {
+	return (int)world.tickcount - goingTick >= 0 && (int)world.tickcount - goingTick <= 3;
+}
+
+Agent* SkeletalCreature::goingTo() const {
+	return goingNow() ? goingAfter.get() : nullptr;
+}
+
 // Suckling (Nursing.h): facing its nurser, its head angled forward and a
 // little up, then level, about three times a second; drawn from its own
 // pictures (no new art)
 void SkeletalCreature::suckleTick() {
 	if (engine.version != 2 || !creature || !creature->isAlive() || eyesclosed)
 		return;
-	bool changed = false;
-	const unsigned int want = suckleEast ? 0 : 1;
-	if (posedirection != want) {
-		// (every part turned round, angles kept; a part facing out or away,
-		// C2's one front and one back picture, 8 and 9, turned level)
-		auto turned = [&](unsigned int p) { return PoseTurn::turned(p, want, true); };
-		for (int i = 0; i < SkeletalPartCount(); i++)
-			pose[i] = turned(pose[i]);
-		poseHead = turned(poseHead);
-		posedirection = want;
-		direction = suckleEast ? 2 : 3;
-		changed = true;
-	}
+	bool changed = turnBody(suckleEast ? 0 : 1);
 	const unsigned int head = suckleBob ? ((ticks / 3) % 2 ? 2u : 1u) + posedirection * 4 : poseHead;
 	if (pose[1] != head) {
 		pose[1] = head;

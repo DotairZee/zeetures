@@ -38,6 +38,7 @@
 #include "creatures/Drying.h"
 #include "creatures/Experiments.h"
 #include "creatures/Flight.h"
+#include "creatures/HandHolding.h"
 #include "creatures/Hopping.h"
 #include "creatures/Nursing.h"
 #include "creatures/Hive.h"
@@ -504,6 +505,8 @@ void World::tick() {
 						a->moveTo(hx - a->getWidth() / 2.0f, hy - a->getHeight() - 2);
 		}
 	}
+
+	HandHolding::tick(); // (creatures hand in hand: in the same tick as the steps they took, so both are drawn moving together)
 
 	tickcount++;
 	worldtickcount++;

@@ -60,6 +60,8 @@ const std::vector<Def>& table() {
 		// (Nursing.cpp: mothers and wet nurses nursing babies)
 		{"first_feed", CARE, "First Feed", "A baby nurses for the first time.", "", false, NO, 1, 1},
 		{"wet_nurse", CARE, "Wet Nurse", "A father nurses a baby whose mother is not around.", "", false, NO, 1, 2},
+		// (HandHolding.cpp)
+		{"follow_my_leader", CARE, "Follow My Leader", "One creature takes another by the hand.", "", false, NO, 1, 1},
 		{"weaned", CARE, "Weaned", "A baby who nursed at least three times grows into a child.", "", false, NO, 1, 2},
 		// breeding and genetics
 		{"birds_and_bees", BREEDING, "The Birds and the Bees", "Two creatures conceive.", "", false, NO, 1, 1},

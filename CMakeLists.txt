@@ -380,6 +380,8 @@ add_library(openc2e_core OBJECT
 	src/openc2e/creatures/CompoundCreature.cpp
 	src/openc2e/creatures/Breeding.cpp
 	src/openc2e/creatures/CreatureSpeech.cpp
+	src/openc2e/creatures/HandHolding.cpp
+	src/openc2e/creatures/HandSwing.cpp
 	src/openc2e/creatures/HandWave.cpp
 	src/openc2e/creatures/Language.cpp
 	src/openc2e/creatures/Pheromones.cpp
@@ -610,6 +612,8 @@ add_executable(test_openc2e
 	src/openc2e/tests/FlightTest.cpp
 	src/openc2e/tests/FlightPicturesTest.cpp
 	src/openc2e/tests/GrendelFacesTest.cpp
+	src/openc2e/tests/HandHoldingTest.cpp
+	src/openc2e/tests/HandSwingTest.cpp
 	src/openc2e/tests/HoppingTest.cpp
 	src/openc2e/tests/InbreedingTest.cpp
 	src/openc2e/tests/NatureTest.cpp

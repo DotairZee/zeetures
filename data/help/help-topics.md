@@ -678,6 +678,16 @@ Each creature remembers every other they have met, and feels something about eac
 
 Grown creatures look after babies, children, the senile, the ill, and the poisoned of their own kind: they come when they smell that care is needed, tickle them, and bring food or a toy. Friends share food with a hungry friend, and defend one who is hurt.
 
+### Hand in hand
+
+A creature on their way somewhere may take a friend, a mate, or their own baby or child by the hand and bring them along: to something they like, to something they are curious about, on a journey, away from something frightening, or only for the company. The one who is led walks at their side, and it eases loneliness for them both.
+
+- Whoever is led can refuse, or let go. They come more readily with someone they like and trust, and less so when they are tired, hungry, or frightened.
+- They let go at the edge of danger, when they come apart, and once they have arrived.
+- Babies are led, but lead nobody.
+
+To stop it, untick "Creatures hold hands" in File > Preferences > World.
+
 ### The hand
 
 They remember you as well. A tickle, a "yes", or food that you gave builds liking for the hand; a slap or a "no" takes it away and leaves fear. They get to know the hand by its being near them (not while it is invisible). One who imprinted on it as a baby never lets that fade.
