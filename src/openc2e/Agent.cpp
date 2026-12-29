@@ -1186,6 +1186,30 @@ std::shared_ptr<Room> const Agent::bestRoomAt(unsigned int tryx, unsigned int tr
 		return r;
 }
 
+
+// two rooms that meet at an upright edge
+static bool sideBySide(const Room& a, const Room& b) {
+	return a.x_right <= b.x_left || b.x_right <= a.x_left;
+}
+
+// C2: level room edges that let creatures' weight rest but are drawn as
+// plain sky, spray, leaves or glass, by their rooms and height (each looked
+// at in the picture, 2026-12-29): the trees right of the treehouses' top
+// deck, the glass balls by the splicer, and the spray over the waterwheel.
+static bool openAirEdge(const Room& a, const Room& b) {
+	struct Edge {
+		unsigned int above, below;
+		float y;
+	};
+	static const Edge edges[] = {{62, 60, 1285}, {250, 60, 1285}, {35, 33, 1739}, {255, 33, 1739}, {192, 206, 2180}};
+	const Room& up = a.y_left_floor <= b.y_left_floor ? a : b;
+	const Room& down = &up == &a ? b : a;
+	for (auto& e : edges)
+		if (up.id == e.above && down.id == e.below && (e.y == 0 || std::fabs(up.y_left_floor - e.y) < 2))
+			return true;
+	return false;
+}
+
 // Creatures 2 collision finding
 void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point src, int& dx, int& dy, Point& deltapt, double& delta, bool& collided, bool followrooms) {
 	src.x = (int)src.x;
@@ -1370,13 +1394,16 @@ void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point sr
 				collision = true;
 			}
 			// C2 flying critters (bees, flies, butterflies, moths: genus 16-18
-			// with collisions and no gravity) pass only fully open doorways.
-			// Small ones (bees 40, flies 20) slipped through the many room
-			// edges left at 100 to stop creatures, which are mostly drawn as
-			// solid rock, and so flew through rock (owner, 2026-11-14:
-			// "flying things ... seem to ignore room boundaries")
+			// with collisions and no gravity). Small ones (bees 40, flies 20)
+			// slipped through the room edges left at 100 to stop creatures,
+			// and so flew through rock and decks (owner, 2026-11-14:
+			// "flying things ... seem to ignore room boundaries"). They stop at
+			// the level ones, which are floors, but not at the upright ones,
+			// the open ends of decks and balconies, where bees gathered as if
+			// at a pane of glass (a playtester, 2026-12-29); nor at the few
+			// level ones drawn in open air (openAirEdge).
 			else if (engine.version == 2 && family == 2 && genus >= 16 && genus <= 18 && !sufferphysics() &&
-					 world.map->getDoorPerm(room, newroom) < 255) {
+					 world.map->getDoorPerm(room, newroom) < 255 && !sideBySide(*room, *newroom) && !openAirEdge(*room, *newroom)) {
 				collision = true;
 			}
 

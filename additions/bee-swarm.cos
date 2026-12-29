@@ -15,6 +15,17 @@
 * as it would on arriving (OV01 a hive still there: its OV10 up 5), and goes.
 * A pinned one with no hive left just goes. OV60-OV62 are the watcher's
 * (last place, looks without moving); the game's bee scripts use OV00-OV11.
+*
+* The queen herself (a playtester, 2026-12-29: "a bee swarm seeking a place to
+* make a nest has gotten stuck here", in the glass tube's west end). She looks
+* for a hive's place (2 3 9) within 1000 px, and until she sees one drifts the
+* way she set out (OV10, OV11 -1, 0, or 1), which she never changed: in a dead
+* end she stayed for good, her swarm circling her. The watcher looks at each
+* queen still searching (OV00 1): when she has kept within 120 px for three
+* looks (about 30 seconds) she turns round (OV10 the other way, OV11 at
+* random). After 12 turns with no place found, she comes to a place that has no
+* hive, or to any if all have one, her swarm with her, and builds there. OV63
+* counts her turns.
 enum 2 1 165 kill targ next
 inst new: simp blnk 1 0 0 0 setv cls2 2 1 165 setv attr 16 mvto 5000 1350 tick 100 slow
 scrp 2 1 165 9
@@ -39,6 +50,47 @@ scrp 2 1 165 9
       next
       targ var3
       kill targ
+    endi
+  next
+  enum 2 17 5
+    doif ov00 eq 1
+      setv var1 posl subv var1 ov60
+      setv var2 post subv var2 ov61
+      doif var1 le 120 and var1 ge -120 and var2 le 120 and var2 ge -120
+        addv ov62 1
+      else
+        setv ov62 0 setv ov60 posl setv ov61 post
+      endi
+      doif ov62 ge 3
+        addv ov63 1 setv ov62 0
+        negv ov10 rndv ov11 -1 1
+        doif ov63 ge 12
+          setv ov63 0
+          setv var3 targ
+          * (a place with no hive within 150 px of it, else the last)
+          setv var4 0 setv var5 0 setv var8 0
+          enum 2 3 9
+            doif var8 eq 0
+              setv var4 posl setv var5 post setv var8 1
+              setv var9 targ
+              enum 2 16 2
+                setv var6 posl subv var6 var4
+                setv var7 post subv var7 var5
+                doif var6 le 150 and var6 ge -150 and var7 le 150 and var7 ge -150 setv var8 0 endi
+              next
+              targ var9
+            endi
+          next
+          doif var4 ne 0
+            enum 2 17 6
+              doif ov01 eq var3 mvto var4 var5 endi
+            next
+            targ var3
+            mvto var4 var5
+          endi
+          targ var3
+        endi
+      endi
     endi
   next
 endm
