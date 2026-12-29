@@ -1206,6 +1206,7 @@ struct Splash {
 std::vector<Splash> s_splashes;
 
 std::shared_ptr<creaturesImage> s_flakes, s_stones, s_leaves, s_white, s_warm, s_glow;
+const int FLASH_LEVELS = 5, FLASH_TILE = 32;
 std::vector<std::shared_ptr<creaturesImage>> s_fogBanks;
 
 void makePictures() {
@@ -1214,14 +1215,18 @@ void makePictures() {
 	s_flakes = picture("zeetures weather snow", {ball(3, {255, 255, 255}, {200, 212, 232}), ball(4, {255, 255, 255}, {196, 208, 230}), ball(6, {255, 255, 255}, {190, 204, 228})});
 	s_stones = picture("zeetures weather hail", {ball(4, {250, 252, 255}, {150, 165, 190}), ball(5, {248, 250, 255}, {140, 156, 184})});
 	s_leaves = picture("zeetures weather leaves", {leaf(0, 0), leaf(0, 1), leaf(1, 0), leaf(1, 1), leaf(2, 0), leaf(2, 1)});
-	// a white checker for the lightning's flash (half the pixels)
+	// the lightning's flash: white pixels, from one in sixteen to five
 	{
-		Image im = newImage(64, 64);
-		for (int y = 0; y < 64; y++)
-			for (int x = 0; x < 64; x++)
-				if (dither(x, y, 0.5f))
-					put(im, x, y, 235, 238, 255);
-		s_white = picture("zeetures weather flash", {im});
+		std::vector<Image> levels;
+		for (int k = 1; k <= FLASH_LEVELS; k++) {
+			Image im = newImage(FLASH_TILE, FLASH_TILE);
+			for (int y = 0; y < FLASH_TILE; y++)
+				for (int x = 0; x < FLASH_TILE; x++)
+					if (dither(x, y, k / 16.0f))
+						put(im, x, y, 235, 238, 255);
+			levels.push_back(std::move(im));
+		}
+		s_white = picture("zeetures weather flash", std::move(levels));
 	}
 	// the heatwave's warm light, multiplied over the view
 	{
@@ -3884,11 +3889,27 @@ void draw(RenderTarget* surface, MetaRoom* m, int adjustx, int adjusty) {
 				}
 			}
 		}
-		if (b.age < 90) { // the flash (its checker on the world's grid too)
-			const int ox = -(((vx % 64) + 64) % 64), oy = -(((vy % 64) + 64) % 64);
-			for (int y = oy; y < vh; y += 64)
-				for (int x = ox; x < vw; x += 64)
-					surface->renderCreaturesImage(*s_white, 0, x, y);
+		// The flash (its pixels on the world's grid too): one soft pulse that
+		// fades, over the surface alone, gone 160 px under the lowest sky. It
+		// was half the pixels white over the whole view, wherever that was (a
+		// playtester, 2026-12-29: "a bit harsh, especially when i'm deep
+		// underground at the time. it should be restricted just to the
+		// surface areas").
+		const float FLASH_MS = 280.0f;
+		if (b.age < FLASH_MS) {
+			const float strength = FLASH_LEVELS * (1.0f - b.age / FLASH_MS);
+			const int T = FLASH_TILE, W = (int)m->width();
+			const int ox = -(((vx % T) + T) % T), oy = -(((vy % T) + T) % T);
+			for (int y = oy; y < vh; y += T)
+				for (int x = ox; x < vw; x += T) {
+					int wx = vx + x;
+					if (m->wraparound())
+						wx = ((wx % W) + W) % W;
+					const float out = SkyTint::outdoors(m, wx + P->mx, vy + y + P->my, wx + P->mx + T - 1, vy + y + P->my + T - 1);
+					const int level = (int)std::lround(strength * std::clamp((out - 0.6f) / 0.4f, 0.0f, 1.0f));
+					if (level > 0)
+						surface->renderCreaturesImage(*s_white, level - 1, x, y);
+				}
 		}
 		if (b.age < 2500 && (b.age < 1200 || ((int)b.age / 120) % 2 == 0)) {
 			auto [gx, gy] = toScreen(b.gx, b.gy);
