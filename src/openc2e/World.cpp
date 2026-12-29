@@ -403,6 +403,12 @@ void World::tick() {
 	scriptqueue.clear();
 	scriptqueue = newqueue;
 
+	// what the scripts pushed this tick feels gravity and drag before it moves
+	for (auto& p : scriptPushed)
+		if (p)
+			p->scriptPushPassC2();
+	scriptPushed.clear();
+
 	// developer aid: OPENC2E_TEST_BIG_MOVE=1 has the engine itself move the
 	// selected creature 400 px up at tick 100 (checks BIG MOVE's stack line)
 	static bool testBigMove = devenv("OPENC2E_TEST_BIG_MOVE") != nullptr;

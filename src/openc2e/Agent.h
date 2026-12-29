@@ -86,6 +86,7 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void physicsTickC2();
 	void dragStepC2(bool water);
 	void fallingPassC2(bool addGravity);
+	int scriptPush = 0; // (C2: 1 across, 2 up or down, 4 it lay still: pushedByScript)
 
 	virtual void carry(AgentRef);
 	virtual void drop(AgentRef);
@@ -295,6 +296,8 @@ class Agent : public std::enable_shared_from_this<Agent> {
 	void floatTo(float x, float y);
 
 	bool beDropped();
+	void pushedByScript(int axes, const std::string& scriptname);
+	void scriptPushPassC2();
 
 	void addCarried(AgentRef);
 	void dropCarried(AgentRef);

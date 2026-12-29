@@ -5,6 +5,7 @@
 #include <fmt/core.h>
 
 void AnimatablePart::updateAnimation() {
+	newAnimation = false;
 	if (animation.empty())
 		return;
 

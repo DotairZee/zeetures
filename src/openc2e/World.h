@@ -72,6 +72,7 @@ class World {
 	std::multiset<renderable*, renderablezorder> renders; // sorted from bottom to top
 	unsigned long rendersStamp = 0; // counts each piece put in or taken out of renders (drawWorld)
 	std::list<std::shared_ptr<Agent> > agents;
+	std::vector<AgentRef> scriptPushed; // (C2, this tick: Agent::pushedByScript)
 	// Bumped whenever an object joins or leaves agents (or is killed) or its
 	// classifier changes; creaturesNow and genus25Now are rebuilt from agents
 	// (in its order) when it has moved. (Performance, 2026-12-12: each

@@ -1496,6 +1496,46 @@ void Agent::fallingPassC2(bool addGravity) {
 		dragStepC2(r->type == 2);
 }
 
+// C2: a script has set this object's speed. In Creatures 2 every object moves,
+// then every script runs, and only then does gravity pull and drag slow what
+// is falling; so a push is weakened by one tick of both before the object
+// first moves. Zeetures' objects have had this tick's gravity by the time
+// their scripts run, so a push went in whole: the dog toy, meant to step
+// along (VELY -15, gravity 10), leapt 19 px at each step, and the spinning
+// top (VELY -8 every other tick) climbed into the sky (playtester,
+// 2026-12-29). The snails and the ants' nest had been the same.
+// Zeetures' own world additions were written, and their throws and hops
+// judged by eye, without it, so they keep it whole; so do creatures.
+void Agent::pushedByScript(int axes, const std::string& scriptname) {
+	static const bool old = devenv("OPENC2E_OLD_SCRIPT_PUSH") != nullptr; // (to compare)
+	if (engine.version != 2 || old || family == 4 || !sufferphysics())
+		return;
+	const bool ours = scriptname.rfind("c1-", 0) == 0 || (scriptname.size() > 4 && scriptname.compare(scriptname.size() - 4, 4, ".cos") == 0);
+	if (ours) {
+		scriptPush = 0;
+		return;
+	}
+	if (scriptPush == 0)
+		world.scriptPushed.push_back(AgentRef(this));
+	scriptPush |= axes | (falling ? 0 : 4);
+}
+
+// (called once all scripts have run: World::tick)
+void Agent::scriptPushPassC2() {
+	const int push = scriptPush;
+	scriptPush = 0;
+	if (push == 0 || dying || !falling || !sufferphysics() || carriedby || invehicle)
+		return;
+	const float vx = velx, vy = vely;
+	fallingPassC2(true);
+	// (what the script did not set has had its gravity and drag already,
+	// unless the object lay still until now)
+	if (!(push & 5))
+		velx = vx;
+	if (!(push & 6))
+		vely = vy;
+}
+
 // C2: physics has just stopped this object: it did not move for two ticks,
 // or it came down on something too slowly to bounce (landed). Some such
 // stops are no rest at all:

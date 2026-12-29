@@ -13,6 +13,12 @@ class AnimatablePart : public CompoundPart {
 
   public:
 	bytestring_t animation;
+	bool newAnimation = false; // (given, and none of it shown yet)
+	// show its first picture now, not at the next tick
+	void showNewAnimation() {
+		if (newAnimation)
+			updateAnimation();
+	}
 	virtual void setPose(unsigned int p) = 0;
 	virtual void setFrameNo(unsigned int f) = 0;
 	unsigned int getFrameNo() { return frameno; }

@@ -25,6 +25,7 @@
 #include "Map.h"
 #include "MetaRoom.h"
 #include "Room.h"
+#include "SpritePart.h"
 #include "World.h"
 #include "caosScript.h"
 #include "caosVM.h"
@@ -40,6 +41,10 @@
 #ifndef M_PI
 #define M_PI 3.14159265358979323846 /* pi */
 #endif
+
+static std::string scriptName(caosVM* vm) {
+	return vm->currentscript ? vm->currentscript->filename.string() : std::string();
+}
 
 /**
  ELAS (command) elas (integer)
@@ -121,6 +126,13 @@ void c_MVBY(caosVM* vm) {
 	if (!Experiments::scriptMayMove(vm->targ.get()))
 		return;
 	float fx = vm->targ->x, fy = vm->targ->y;
+	// C2: a new picture that goes with a move (ANIM, then MVBY) shows with it.
+	// It came a tick later, so the old picture jumped first: the dog toy's
+	// somersault, whose pictures are 32 px taller, began with the dog up in
+	// the air on all fours (playtester, 2026-12-29)
+	if (engine.version == 2)
+		if (auto* sp = dynamic_cast<SpritePart*>(vm->targ->part(0)))
+			sp->showNewAnimation();
 	vm->targ->moveTo(vm->targ->x + x, vm->targ->y + y);
 	watchScriptMove(vm, "MVBY", fx, fy);
 	if (auto* sc = dynamic_cast<SkeletalCreature*>(vm->targ.get()))
@@ -141,6 +153,7 @@ void v_VELX(caosVM* vm) {
 void s_VELX(caosVM* vm) {
 	VM_PARAM_FLOAT(newvalue)
 	valid_agent(vm->targ);
+	vm->targ->pushedByScript(1, scriptName(vm));
 	vm->targ->velx = newvalue;
 	vm->targ->falling = true;
 }
@@ -159,6 +172,7 @@ void v_VELY(caosVM* vm) {
 void s_VELY(caosVM* vm) {
 	VM_PARAM_FLOAT(newvalue)
 	valid_agent(vm->targ);
+	vm->targ->pushedByScript(2, scriptName(vm));
 	vm->targ->vely = newvalue;
 	vm->targ->falling = true;
 }
@@ -555,6 +569,7 @@ void c_VELO(caosVM* vm) {
 	// (the creature held in the cryo cabinet stays put: Experiments::keepsIn)
 	if (!Experiments::scriptMayMove(vm->targ.get()))
 		return;
+	vm->targ->pushedByScript(3, scriptName(vm));
 	vm->targ->velx = velx;
 	vm->targ->vely = vely;
 

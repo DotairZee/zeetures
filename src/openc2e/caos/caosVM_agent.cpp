@@ -848,6 +848,7 @@ void c_ANIM_c2(caosVM* vm) {
 		}
 	}
 
+	p->newAnimation = !animstring.empty();
 	if (!animstring.empty())
 		p->setFrameNo(0); // TODO: correct?
 }
