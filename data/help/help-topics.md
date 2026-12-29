@@ -1531,11 +1531,12 @@ Notices kept here: deaths, and those who grew old together.
 
 ### Insemination
 
-For females. They conceive from any creature of their kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
+A female conceives from any creature of their kind, male or female: living, departed, or a genome file. The donor is not touched, as only a copy of their genes is used.
 
-- **Choose the donor:** living creatures, departed creatures, or genetics files.
+- **With a female selected, choose the donor:** living creatures, departed creatures, or genetics files.
+- **With a male selected, choose the mother:** they are the donor, and the arrows step through the females old enough to carry an egg.
 - **Before you decide:** the two temperaments side by side, and whether they are kin.
-- **What the female needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
+- **What the mother needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
 - **Inseminate:** they are pregnant at once, and lay their egg as usual. Two mothers are as good as a mother and a father.
 
 Genes of creatures that died before Zeetures began to keep them cannot be had.
