@@ -56,6 +56,7 @@
 #include "creatures/HiveSign.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
+#include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
 #include "creatures/Hive.h"
@@ -3026,6 +3027,35 @@ static void runDirector() {
 					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} 0 setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, y0, x0 + i * 40));
 					fmt::print("* Director hatchcross {} {} {}: {} genes\n", ga, gb, name, child->genes.size());
 				}
+		} else if (cmd == "breed") { // "breed MUM DAD N X Y [NAME]": N young of two creatures of the world (names or monikers), conceived and hatched at once, males and females in turn, from X, 40 apart, on the floor below Y; named NAME1, NAME2 ...
+			std::string mum, dad, as;
+			int n = 0, x0 = 0, y0 = 0;
+			if (l >> mum >> dad >> n >> x0 >> y0 && world.history) {
+				l >> as;
+				for (std::string* who : {&mum, &dad})
+					if (!world.history->hasMoniker(*who))
+						for (auto& [m, d] : world.history->all())
+							if (d.name == *who) {
+								*who = m;
+								break;
+							}
+				for (int i = 0; i < n; i++) {
+					auto gm = world.history->hasMoniker(mum) ? world.history->getMoniker(mum).genome.lock() : nullptr, gd = world.history->hasMoniker(dad) ? world.history->getMoniker(dad).genome.lock() : nullptr;
+					if (!gm || !gd) {
+						fmt::print("* Director breed: no such pair ({} and {})\n", mum, dad);
+						break;
+					}
+					const std::string name = storeGenome(*crossGenomes(*gm, *gd, mum, dad));
+					Experiments::conceived(name, mum, dad);
+					std::set<std::string> before;
+					for (auto& [m, d] : world.history->all())
+						before.insert(m);
+					world.executeInitScriptText("director", fmt::format("inst new: crea tokn {} {} setv var7 posb subv var7 post setv var8 {} subv var8 var7 mvto {} var8", name, 1 + i % 2, y0, x0 + i * 40));
+					for (auto& [m, d] : world.history->all())
+						if (!before.count(m) && !as.empty())
+							d.name = as + std::to_string(i + 1);
+				}
+			}
 		} else if (cmd == "caos") {
 			std::string text;
 			std::getline(l, text);
@@ -4834,6 +4864,7 @@ bool Engine::initialSetup() {
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
+		Inbreeding::reset();
 		Flight::reset();
 		BreedTraits::reset();
 		Hopping::reset();

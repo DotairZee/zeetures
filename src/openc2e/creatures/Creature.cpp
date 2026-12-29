@@ -682,7 +682,7 @@ void c2Creature::updateUnderwater() {
 	if (underwater) {
 		underwaterTicks++;
 		if (breathHeld < breathTicks)
-			breathHeld++; // holding its breath: the air sense stays as it was
+			breathHeld = std::min(breathTicks, breathHeld + 1 + (rand_float(0, 1) < inborn.breath - 1 ? 1u : 0u) + (inborn.breath > 2 && rand_float(0, 1) < inborn.breath - 2 ? 1u : 0u)); // holding its breath: the air sense stays as it was
 		else
 			senses[9] = 0; // out of breath
 	}
@@ -1850,6 +1850,41 @@ void c2Creature::updateConsciousness() {
 #ifndef _CREATURE_STANDALONE
 	if (!alive || !parentagent)
 		return;
+	if (!inbornRead || ticks % 100 == 0) {
+		inbornRead = true;
+		inborn = Inbreeding::effectsOf(world.history->findMoniker(genome));
+	}
+	// born too inbred to live (Inbreeding.h; owner, 2026-12-29: "essentially
+	// be born unconscious on the way to dead"): it never wakes, its organs
+	// fail together, and nothing brings it round
+	if (const std::string self = world.history->findMoniker(genome); Inbreeding::doomedFor(self) >= 0 && !Lightning::immortal(parentagent)) {
+		const int left = Inbreeding::doomedTick(self);
+		if (left <= 0) {
+			diedof = "inbreeding";
+			fmt::print("* {} died of inbreeding (born dying)\n", self);
+			unconscious = false;
+			die();
+			return;
+		}
+		// (over the half point at which an organ has failed until the end)
+		for (auto& o : organs)
+			if (o->getInitialLifeforce() > 0.0f)
+				o->waneTo(0.05f + 0.55f * left / (float)Inbreeding::DOOM_TICKS);
+		if (!unconscious) {
+			unconscious = true;
+			asleep = false;
+			parentagent->queueScript(70);
+			if (left >= Inbreeding::DOOM_TICKS - 5) { // (once)
+				world.history->logLife(lifeLogEntry::unconscious, self, (int)stage);
+				for (auto* list : {&world.history->lifelog, &world.history->notices})
+					if (!list->empty() && list->back().kind == lifeLogEntry::unconscious && list->back().moniker == self)
+						list->back().cause = "born too inbred to live"; // (player-visible: British)
+				world.history->tell(self, storyEntry::unconscious, "", "inbred");
+			}
+		} else if (parentagent->vmStopped() && !parentagent->carriedby)
+			parentagent->queueScript(70);
+		return;
+	}
 	// Frankenstein's creature (Lightning.h) does not die: a failing organ
 	// is made a quarter whole again, as the Syringe's revival does
 	if (Lightning::immortal(parentagent))

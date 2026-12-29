@@ -947,7 +947,7 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 	amount = Language::heard(c->getAgent(), c, word, amount, h);
 	// the creature's own readiness to learn now: a polyglot, the Bony, a
 	// dazed or thriving brain, stress
-	const float readiness = Lightning::learnFactor(c) * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
+	const float readiness = Lightning::learnFactor(c) * c->inborn.words * (Kinds::isBoney(c) ? 1.3f : 1.0f) * (1.0f - 0.9f * BrainOrgan::daze(c)) * BrainOrgan::learning(c) * BrainOrgan::stressLearning(c);
 	int gain = (int)std::lround(amount * stageLearning((int)c->getStage()) * readiness);
 	// heard from a backwards talker, the word is picked up backwards (owner,
 	// 2026-12-13: Lightning.h)

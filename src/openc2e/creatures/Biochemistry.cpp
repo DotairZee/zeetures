@@ -364,8 +364,8 @@ void oldCreature::tickBiochemistry() {
 			// the Life chemical (C2's 76) at the creature's own pace: a decay
 			// step falls due 1/lifespanScale times per step the genome gives
 			// it, so its life is lifespanScale times its genome's
-			if (i == 76 && engine.version == 2 && lifespanScale != 1.0f) {
-				lifeDecayDue += 1.0f / lifespanScale;
+			if (i == 76 && engine.version == 2 && lifespanScale * inborn.lifespan != 1.0f) {
+				lifeDecayDue += 1.0f / (lifespanScale * inborn.lifespan);
 				for (; lifeDecayDue >= 1.0f; lifeDecayDue -= 1.0f)
 					chemicals[i] = (chemicals[i] * calculateMultiplier(rate)) / 65536;
 				continue;
@@ -728,6 +728,11 @@ c2Organ::c2Organ(c2Creature* p, organGene* g) {
 // INJR (C2): an injury of `value` (0-255) takes that share of the organ's
 // full life force from its short-term life force; the organ's repair (its
 // genome's repair rate) brings it back over time
+void c2Organ::waneTo(float share) {
+	longtermlifeforce = std::min(longtermlifeforce, lifeforce * share);
+	shorttermlifeforce = std::min(shorttermlifeforce, longtermlifeforce);
+}
+
 void c2Organ::applyInjury(float value) {
 	shorttermlifeforce -= value * (lifeforce / 255.0f);
 	if (shorttermlifeforce < 0.0f)

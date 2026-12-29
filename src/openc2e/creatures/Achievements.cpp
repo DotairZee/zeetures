@@ -175,6 +175,9 @@ const std::vector<Def>& table() {
 		// colour morphs (Heredity.h; owner, 2026-12-17)
 		{"colour_morph", BREEDING, "A Different Colour", "A baby hatches showing a colour morph.", "", false, NO, 1, 2},
 		{"hidden_inheritance", BREEDING, "Hidden Inheritance", "A baby shows a recessive colour morph that both parents carried unseen.", "", false, NO, 1, 3},
+		// (Inbreeding.cpp)
+		{"skeletons", BREEDING, "Skeletons in the Cupboard", "A baby hatches with an inherited weakness that both parents carried unseen.", "", false, NO, 1, 2},
+		{"fresh_blood", BREEDING, "Fresh Blood", "A healthy baby hatches to a parent from a badly inbred line.", "", false, NO, 1, 3},
 		{"albino_hatched", BREEDING, "Snow White", "An albino baby hatches.", "", false, NO, 1, 4},
 		{"axanthic_hatched", BREEDING, "Slate Grey", "An axanthic baby hatches: no yellow or red, only slate greys and blues.", "", false, NO, 1, 4},
 		// (Heredity.cpp: the Rich milk gene, Nursing.h)

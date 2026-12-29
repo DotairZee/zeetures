@@ -1063,6 +1063,8 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 											   // the breeding season (Temperament.h, SeasonalRhythm)
 											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
 												   dad->seasonalZ, (int)dad->getStage()) *
+											   // inbred lines and their weaknesses (Inbreeding.h)
+											   mum->inborn.fertility * dad->inborn.fertility *
 											   // radiation (Exposure.h; owner, 2026-11-21)
 											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
 											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome())))

@@ -38,6 +38,7 @@
 #include "creatures/Flight.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
+#include "creatures/Inbreeding.h"
 
 #include <algorithm>
 #include <array>
@@ -1200,6 +1201,7 @@ void risen(const std::string& moniker, const std::string& was) {
 	if (engine.version != 2)
 		return;
 	Heredity::risen(moniker, was);
+	Inbreeding::risen(moniker, was);
 	Collective::risen(moniker, was);
 	Flight::risen(moniker, was);
 	Hopping::risen(moniker, was);
@@ -1603,12 +1605,14 @@ void conceived(const std::string& child, const std::string& mum, const std::stri
 	// what passes down is in their genes now (Heredity.h: the colour
 	// morphs, and the Cryolab's changes; owner, 2026-12-17)
 	Heredity::conceived(child, mum, dad, remade);
+	Inbreeding::conceived(child, mum, dad, remade);
 }
 
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome) {
 	// (its own name in the world, not its genome's: Heredity.h)
 	std::string mon = baby ? monikerOf(baby.get()) : std::string(), names, unseen;
 	Heredity::hatched(baby, genome, mon);
+	Inbreeding::hatched(genome, mon.empty() ? genome : mon);
 	Flight::hatched(genome, mon.empty() ? genome : mon);
 	Hopping::hatched(genome, mon.empty() ? genome : mon);
 	if (!baby)

@@ -105,6 +105,8 @@ std::string sentence(const monikerData& self, const storyEntry& e) {
 				return "Was knocked out by the strain of its changes in the cryo cabinet.";
 			if (e.detail == "cryolab-thaw")
 				return "Fainted from a quick thaw.";
+			if (e.detail == "inbred")
+				return "Never woke: born too inbred to live.";
 			return "Fell unconscious (out of energy).";
 		case storyEntry::struck:
 			if (e.detail.empty())

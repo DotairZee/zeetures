@@ -3304,10 +3304,10 @@ float SkeletalCreature::stagePace(int stage) {
 void SkeletalCreature::stepTiredness() {
 	static const float chance[7] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.15f, 0.35f};
 	int stage = (int)creature->getStage();
-	if (stage < 0 || stage > 6 || chance[stage] <= 0.0f)
+	if (stage < 0 || stage > 6)
 		return;
 	if (auto* oc = dynamic_cast<oldCreature*>(creature))
-		if (rand_float(0, 1) < chance[stage])
+		if (const float p = chance[stage] + oc->inborn.tiring; p > 0 && rand_float(0, 1) < p)
 			oc->addChemical(6, 1);
 }
 
@@ -3335,9 +3335,11 @@ float SkeletalCreature::drawnSize() const {
 SkeletalCreature::Pace SkeletalCreature::paceNow() {
 	Pace p;
 	p.age = stagePace((int)creature->getStage());
-	if (auto* oc = dynamic_cast<oldCreature*>(creature))
-		p.energy = oc->temperament.factor(ENERGY, 0.12f);
 	p.traits = Lightning::paceFactor(this);
+	if (auto* oc = dynamic_cast<oldCreature*>(creature)) {
+		p.energy = oc->temperament.factor(ENERGY, 0.12f);
+		p.traits *= oc->inborn.pace;
+	}
 	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
 	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
 	return p;
@@ -3637,7 +3639,9 @@ void SkeletalCreature::landed(float height) {
 	std::shared_ptr<Room> r = world.map->roomAt(x + getWidth() / 2.0f, y + getHeight() - 2);
 	bool water = r && r->type == 2;
 	// (a giant falls harder: Lightning.h)
-	const float heavier = Lightning::fallFactor(this);
+	float heavier = Lightning::fallFactor(this);
+	if (auto* c = dynamic_cast<oldCreature*>(creature)) // (brittle bones: Inbreeding.h)
+		heavier *= c->inborn.falls;
 	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
 	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);

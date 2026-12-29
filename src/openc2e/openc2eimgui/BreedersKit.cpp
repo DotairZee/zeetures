@@ -8,6 +8,8 @@
 
 #include "FileDialogs.h"
 #include "ImGuiUtils.h"
+#include "creatures/Inbreeding.h"
+#include "creatures/Heredity.h"
 #include "creatures/Achievements.h"
 #include "Agent.h"
 #include "common/devenv.h"
@@ -638,12 +640,33 @@ static void InseminationPage() {
 
 	KitHeading("Kinship");
 	std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);
+	// how inbred their young would be (Inbreeding.h), reckoned when the pair
+	// or the family records change
+	float share = 0;
+	if (d.source != 2 && !mumMon.empty() && !d.moniker.empty()) {
+		static std::pair<std::string, std::string> pair;
+		static unsigned int generation = ~0u;
+		static float reckoned = 0;
+		if (pair != std::make_pair(mumMon, d.moniker) || generation != historyManager::lineageGeneration) {
+			pair = {mumMon, d.moniker};
+			generation = historyManager::lineageGeneration;
+			reckoned = Inbreeding::ofYoung(mumMon, d.moniker);
+		}
+		share = reckoned;
+	}
 	if (d.source == 2)
 		ImGui::TextDisabled("A genome file: no family records.");
+	else if (kin.empty() && share > 0)
+		ImGui::TextColored(amber, "%s", closeKin(mumMon, d.moniker) ? "Kin: one descends from the other." : "Kin, further back in the family.");
 	else if (kin.empty())
 		ImGui::TextColored(green, "Not kin: no shared parents or grandparents on record.");
 	else
 		ImGui::TextColored(amber, "%s is %s.", d.name.c_str(), kin.c_str());
+	if (const std::string say = Inbreeding::prospects(share); !say.empty()) {
+		ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(share) > 0 ? red : amber);
+		ImGui::TextWrapped("Their young would be %.0f%% inbred. %s", share * 100, say.c_str());
+		ImGui::PopStyleColor();
+	}
 
 	KitHeading("Insemination");
 	std::string block = inseminationBlock(mumAgent);

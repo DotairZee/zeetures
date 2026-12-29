@@ -39,6 +39,7 @@
 #include "creatures/Hopping.h"
 #include "creatures/FlightWeather.h"
 #include "creatures/Heredity.h"
+#include "creatures/Inbreeding.h"
 #include "creatures/BrainOrgan.h"
 #include "creatures/Dreams.h"
 #include "creatures/Exposure.h"
@@ -1062,6 +1063,7 @@ static bool takeSnapshot(const fs::path& worlddir, Snapshot& snapshot, std::stri
 	Exposure::save(out);
 	Lightning::save(out); // (extra mutations owed to children)
 	Experiments::save(out); // (the Cryolab's unlock: splices counted)
+	Inbreeding::save(out); // (how inbred each is, and the doomed: Inbreeding.h)
 	Heredity::save(out); // (Zeetures' own genes: the colour morphs)
 	Collective::save(out); // (who has lost the link; blows they know)
 	Flight::save(out); // (who can fly, and how: Flight.h)
@@ -2057,6 +2059,8 @@ bool LoadWorldState(const fs::path& worlddir) {
 			Experiments::readLine(key, l);
 		} else if (key == "collective") {
 			Collective::readLine(key, l);
+		} else if (key == "inbred" || key == "inbred-unborn") {
+			Inbreeding::readLine(key, l);
 		} else if (key.rfind("heredity", 0) == 0) {
 			Heredity::readLine(key, l);
 		} else if (key.rfind("flight-", 0) == 0) {

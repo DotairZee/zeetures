@@ -797,6 +797,18 @@ The pictures a creature is drawn with come from their breed, and their genes col
 - The colour morphs, such as albino and speckled, are other genes, and show over the tint.
 - To see every creature in their breed's own colours instead, untick "Creatures are tinted by their colour genes" in File > Preferences > Creatures. The genes are inherited all the same.
 
+### Inbreeding
+
+A child whose parents are kin may pay for it, and it gets worse with every generation of close breeding.
+
+- **Hidden weaknesses:** eight inherited weaknesses, each a recessive gene: weak immunity, low fertility, short life, weak legs, brittle bones, short breath, slow to learn words, and tires quickly. One copy does no harm, and many creatures carry one unseen. A baby with a copy from both parents has the weakness. Unrelated parents seldom carry the same ones, but relatives often do.
+- **How inbred they are:** the young of a brother and sister are 25% inbred, and a line that goes on that way reaches 38%, 50%, 59%, 67%, and 73%. The higher it is, the worse any weakness is.
+- **It adds up:** the first generation has only its hidden weaknesses to fear. From the second, all the young are weaker: less fertile, shorter-lived, slower, and sooner ill.
+- **In the end:** from the fourth generation or so, some babies are born dying. They never wake, and nothing can save them. By the sixth, none live.
+- **The cure is new blood:** the young of one unrelated mate are not inbred at all, though they can still carry a weakness unseen. An egg from the [[Hatchery]] will do.
+
+Creatures avoid their own close kin while there is anyone else. In a world with only a few families there may not be, so bring in someone new now and then. The [[Breeder's Kit]]'s Insemination page says how inbred a pair's young would be, and the Body tab of the [[Health Kit]] shows a creature's own weaknesses and the ones they carry. Creatures from before version 0.106.0 are as healthy as they were, but their families count for their young.
+
 ### Eggs
 
 - An egg hatches where it lies after a while, or at once in the incubator. In water too it hatches where it lies, and a baby who cannot breathe water must find their way out. Untick "Eggs grow and hatch in water" in File > Preferences > World, and an egg in water waits until it is on dry land.
@@ -1496,6 +1508,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 How they are built: walking pace, size against others of their age, the breeds each part comes from, and their milk.
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
+- **Inherited health:** the weaknesses they were born with, any they carry unseen, and how inbred they are. See [[Breeding and eggs]], Inbreeding.
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Flight
@@ -1535,7 +1548,7 @@ A female conceives from any creature of their kind, male or female: living, depa
 
 - **With a female selected, choose the donor:** living creatures, departed creatures, or genetics files.
 - **With a male selected, choose the mother:** they are the donor, and the arrows step through the females old enough to carry an egg.
-- **Before you decide:** the two temperaments side by side, and whether they are kin.
+- **Before you decide:** the two temperaments side by side, whether they are kin, and how inbred their young would be (see [[Breeding and eggs]], Inbreeding).
 - **What the mother needs:** to be old enough, not pregnant, and not set infertile. Their fertility cycle does not matter.
 - **Inseminate:** they are pregnant at once, and lay their egg as usual. Two mothers are as good as a mother and a father.
 

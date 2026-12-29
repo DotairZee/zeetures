@@ -20,6 +20,7 @@
 #ifndef __OLDCREATURE_H
 #define __OLDCREATURE_H
 
+#include "creatures/Inbreeding.h"
 #include "BrainOrgan.h"
 #include "Creature.h"
 #include "CreatureMind.h"
@@ -355,6 +356,9 @@ class oldCreature : public Creature {
 	// 0.9-1.1, most near 1, so creatures of one genome (all the world's
 	// ettins; a hatching boom's norns) do not all die at one age; saved
 	float lifespanScale = 1.0f;
+	// what its hidden weaknesses and its line's inbreeding do to it
+	// (Inbreeding.h; read again now and then: c2Creature::updateConsciousness)
+	Inbreeding::Effects inborn;
 	float lifeDecayDue = 0.0f; // (decay steps owed, between ticks)
 	// world saving: the half-lives' clock (tickBiochemistry), kept so a
 	// reload goes on where it was. Restarted at 0, every slowly fading
@@ -593,6 +597,8 @@ class c2Organ {
 	const std::vector<std::shared_ptr<c2Reaction>>& getReactions() const { return reactions; }
 
 	void applyInjury(float);
+	// its life force no more than this share of a whole organ's (one born dying: Inbreeding.h)
+	void waneTo(float share);
 	// what has harmed it most lately: HARM_ENERGY (no energy), HARM_AGE (its
 	// life force wearing away), a chemical (an injury receptor's), or
 	// HARM_NONE
@@ -646,6 +652,7 @@ class c2Creature : public oldCreature {
 	int breathingStage = -1;
 	bool genomeWater = false, genomeAir = true;
 	void readBreathing();
+	bool inbornRead = false; // (inborn)
 	unsigned int noEnergyTicks = 0, recoveringTicks = 0; // (updateConsciousness)
 	bool kickstartPrimed = false; // (kickstart)
 	void updateConsciousness();

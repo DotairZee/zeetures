@@ -10,6 +10,7 @@
 #include "CobManager.h"
 #include "PathResolver.h"
 #include "common/Ascii.h"
+#include "creatures/Inbreeding.h"
 #include "creatures/Collective.h"
 #include "creatures/HiveQueen.h"
 #include "creatures/CreatureMind.h"
@@ -607,6 +608,37 @@ static void BodyPage() {
 				for (auto& l : looks)
 					ImGui::BulletText("%s", l.c_str());
 			}
+		}
+	}
+
+	// hidden weaknesses, and how inbred they are (Inbreeding.h; owner, 2026-12-29)
+	KitHeading("Inherited health");
+	{
+		const std::string mon = KitRecordsOf(a) ? KitRecordsOf(a)->getMonikerName() : std::string();
+		auto list = [](const std::vector<std::string>& v) {
+			std::string s;
+			for (auto& x : v)
+				s += (s.empty() ? "" : ", ") + x;
+			return s;
+		};
+		const std::vector<std::string> weak = Heredity::shownNames(mon, "health"), carried = Heredity::carriedNames(mon, "health");
+		const float inbred = Inbreeding::of(mon);
+		if (Inbreeding::doomedFor(mon) >= 0)
+			ImGui::TextWrapped("Born too inbred to live: they will not wake.");
+		ImGui::TextWrapped("%s", weak.empty() ? "No inherited weaknesses." : ("Inherited weaknesses: " + list(weak) + ".").c_str());
+		if (!weak.empty() && ImGui::IsItemHovered()) {
+			std::string tip;
+			for (auto& l : Heredity::loci())
+				if (std::string(l.group) == "health" && Heredity::strength(mon, l.key) > 0)
+					tip += fmt::format("{}: {}\n", l.name, l.description);
+			ImGuiUtils::SetTooltip("%sThe more inbred they are, the worse it is.", tip.c_str());
+		}
+		if (inbred >= 0.06f)
+			ImGui::TextWrapped("Their parents were kin: %.0f%% inbred%s.", inbred * 100, Inbreeding::fade(inbred) > 0 ? ", so weaker, less fertile, and shorter-lived" : "");
+		if (!carried.empty()) {
+			ImGui::TextWrapped("Carries unseen: %s.", list(carried).c_str());
+			if (ImGui::IsItemHovered())
+				ImGuiUtils::SetTooltip("One copy of a weakness does no harm. A baby with a copy from both parents has it.\nRelatives often carry the same ones; unrelated creatures seldom do.");
 		}
 	}
 

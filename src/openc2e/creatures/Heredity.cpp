@@ -89,6 +89,25 @@ const std::vector<Locus>& loci() {
 		// (founderPair): the Kai Norns' babies live on milk.
 		{"richmilk", "Rich milk", nullptr, PARTIAL, 0.00025f, 0.15f,
 			"How much milk they give when they nurse a baby. With no copies, a modest top-up beside solid food; one copy gives more; two give milk a baby can live on. Kai Norns are born with two.", "care"},
+		// Hidden weaknesses (late, playtesting, and the owner, 2026-12-29:
+		// close breeding should do harm: Inbreeding.h). Founders carry each
+		// at twice this rate but never show one (founderPair)
+		{"weakimmunity", "Weak immunity", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They catch illnesses more easily.", "health"},
+		{"lowfertility", "Low fertility", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They seldom conceive.", "health"},
+		{"shortlife", "Short life", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They grow old sooner.", "health"},
+		{"weaklegs", "Weak legs", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They walk slowly.", "health"},
+		{"brittlebones", "Brittle bones", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"Falls hurt them more.", "health"},
+		{"shortbreath", "Short breath", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They cannot hold their breath for long under water.", "health"},
+		{"slowtongue", "Slow to learn words", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"They need to hear a word more often to learn it.", "health"},
+		{"quicktiring", "Tires quickly", nullptr, RECESSIVE, 0.00025f, 0.08f,
+			"Walking tires them sooner.", "health"},
 	};
 	return all;
 }
@@ -159,6 +178,10 @@ Pair founderPair(const std::string& moniker, const Locus& l) {
 	if (std::string(l.key) == "richmilk" && kaiFounder(moniker))
 		return Pair{1, 1};
 	Pair p{};
+	if (std::string(l.group) == "health") { // (carried unseen, never two)
+		p[0] = (hashOf(moniker + "/" + l.key) % 100000) < (uint32_t)(l.founder * 200000) ? 1 : 0;
+		return p;
+	}
 	for (int i = 0; i < 2; i++) {
 		const uint32_t h = hashOf(moniker + "/" + l.key + "/" + std::to_string(i));
 		p[i] = (h % 100000) < (uint32_t)(l.founder * 100000) ? 1 : 0;

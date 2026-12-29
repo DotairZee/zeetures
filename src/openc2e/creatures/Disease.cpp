@@ -525,7 +525,7 @@ void tick() {
 			if (!s || g < 1.0f || !canCatch(b.c, b.agent, b.moniker, *s))
 				continue;
 			float ab = (float)b.c->getChemical((unsigned char)antibodyChem(*s));
-			float p = (g / 255.0f) * catchRate * (1.0f - ab / (float)immuneAntibody);
+			float p = (g / 255.0f) * catchRate * (1.0f - ab / (float)immuneAntibody) * b.c->inborn.catching;
 			if (rand_float(0, 1) < p)
 				catchIt(b, *s, "from the room");
 		}
@@ -551,7 +551,7 @@ void ateRotten(Agent* eater) {
 			if (s.home != 1 || !canCatch(b.c, b.agent, b.moniker, s))
 				continue;
 			float ab = (float)b.c->getChemical((unsigned char)antibodyChem(s));
-			if (rand_float(0, 1) < rottenCatch * (1.0f - ab / (float)immuneAntibody))
+			if (rand_float(0, 1) < rottenCatch * (1.0f - ab / (float)immuneAntibody) * b.c->inborn.catching)
 				catchIt(b, s, "from rotten fruit");
 		}
 		return;
@@ -582,7 +582,7 @@ void sneeze(Agent* sneezer) {
 			continue;
 		for (int sid : what)
 			if (const Strain* s = findStrain(sid))
-				if (canCatch(b.c, b.agent, b.moniker, *s) && rand_float(0, 1) < sneezeCatch)
+				if (canCatch(b.c, b.agent, b.moniker, *s) && rand_float(0, 1) < sneezeCatch * b.c->inborn.catching)
 					catchIt(b, *s, "a sneeze");
 	}
 	if (watching())
