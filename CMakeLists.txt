@@ -208,6 +208,7 @@ add_library(openc2e-fileformats STATIC
 	src/fileformats/c16Image.cpp
 	src/fileformats/c2cobfile.cpp
 	src/fileformats/genomeFile.cpp
+	src/fileformats/gifImage.cpp
 	src/fileformats/hedfile.cpp
 	src/fileformats/MFCReader.cpp
 	src/fileformats/MFCWriter.cpp
@@ -238,6 +239,7 @@ add_executable(test_fileformats
 	src/fileformats/tests/CatalogueFileTest.cpp
 	src/fileformats/tests/CfgFileTest.cpp
 	src/fileformats/tests/GenomeFileTest.cpp
+	src/fileformats/tests/GifImageTest.cpp
 	src/fileformats/tests/MngTest.cpp
 	src/fileformats/tests/PrayTest.cpp
 )
