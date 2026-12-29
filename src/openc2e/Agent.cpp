@@ -1516,6 +1516,34 @@ void Agent::c2StoppedInTheAir(bool landed) {
 		wedgedStops = 0;
 		return;
 	}
+	// - and one that flies (no gravity) wedged the same way: a firefly (2 18 4)
+	//   that came up under the volcano's sloping walkway was held half through
+	//   its floor for good, every move it tried stopped (reported by late,
+	//   2026-12-29). It is put at the nearest place clear of the walls.
+	if (family == 2 && suffercollisions() && !sufferphysics()) {
+		if (validInRoomSystem() && !c2BoxAcrossWall()) {
+			wedgedStops = 0;
+			return;
+		}
+		if (++wedgedStops < 3)
+			return;
+		wedgedStops = 0;
+		const float wasx = x, wasy = y;
+		static const float ways[8][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-0.7f, -0.7f}, {0.7f, -0.7f}, {-0.7f, 0.7f}, {0.7f, 0.7f}};
+		bool clear = false;
+		for (float far = 2; far <= 80 && !clear && !old; far += 2)
+			for (auto& way : ways) {
+				moveTo(wasx + std::round(way[0] * far), wasy + std::round(way[1] * far));
+				if ((clear = validInRoomSystem() && !c2BoxAcrossWall()))
+					break;
+			}
+		if (!clear)
+			moveTo(wasx, wasy);
+		if (watch)
+			fmt::print("* MIDAIR t{} {} (flying) held across a wall at ({:.0f}, {:.0f}): {}\n", world.tickcount, identify(), wasx, wasy,
+				clear ? fmt::format("set at ({:.0f}, {:.0f})", x, y) : std::string("no place clear"));
+		return;
+	}
 	if (family == 2 && suffercollisions() && sufferphysics() && (!validInRoomSystem() || c2BoxAcrossWall())) {
 		if (wedgedStops < 255)
 			wedgedStops++;

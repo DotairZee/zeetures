@@ -670,3 +670,18 @@ replace targ ownr
 * are back when the garden goes
 find doif posl lt 7662 kill targ
 replace doif posl lt 7662 show 0
+
+* Snails (2 18 9) creep along the ground (reported by late, 2026-12-29: "they
+* bounce along the floor (and when you drop them, instead of falling, they
+* sort of bounce very slowly down)"). A snail's timer gives it a push along and
+* up (VELY -12) every 4 ticks. Since things fall as in Creatures 2 (move first,
+* then gravity) that was a 13 px hop each time, and in the air it cut the fall
+* short 2 or 3 times a second. Now the push is 2 px along and 2 px up, which
+* is what it came to before, and only a snail on the ground gives it.
+scrp 2 18 9 9
+find setv velx 2 setv vely -12
+replace doif grav eq 0 setv velx 2 setv vely -2 endi
+
+scrp 2 18 9 9
+find setv velx -2 setv vely -12
+replace doif grav eq 0 setv velx -2 setv vely -2 endi

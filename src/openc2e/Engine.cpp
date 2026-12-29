@@ -3145,6 +3145,17 @@ static void runDirector() {
 				float fb = std::max(0.01f, ImGui::GetIO().DisplayFramebufferScale.x);
 				ImGui::GetIO().AddMousePosEvent((hx - engine.camera->getX()) * engine.zoom / fb, ((hy - engine.camera->getY()) * engine.zoom + Openc2eImGui::GetViewportOffsetTop()) / fb);
 			}
+		} else if (cmd == "clickmap") { // "clickmap X0 Y0 X1 Y1": what a left click hits over that much of the world, a character for each 2 px (C a creature, a digit an object's part, . nothing)
+			int x0, y0, x1, y1;
+			if (l >> x0 >> y0 >> x1 >> y1)
+				for (int my = y0; my <= y1; my += 2) {
+					std::string row;
+					for (int mx = x0; mx <= x1; mx += 2) {
+						CompoundPart* hit = world.partAt(mx, my, true, false, true);
+						row += !hit ? '.' : hit->getParent()->family == 4 ? 'C' : (char)('0' + hit->id % 10);
+					}
+					fmt::print("* Director clickmap {} {}\n", my, row);
+				}
 		} else if (cmd == "click" || cmd == "rclick") { // the hand's left or right button at world X, Y
 			float cx, cy;
 			std::string first;
@@ -3186,6 +3197,8 @@ static void runDirector() {
 			if (at && world.hand()) {
 				auto* hand = dynamic_cast<PointerAgent*>(world.hand());
 				hand->moveTo(cx - (hand->pointerX() - hand->x), cy - (hand->pointerY() - hand->y));
+				if (CompoundPart* hit = world.partAt(hand->pointerX(), hand->pointerY(), true, false, cmd == "click"))
+					fmt::print("* Director {} hits {}, part {} at plane {}\n", cmd, hit->getParent()->identify(), hit->id, hit->getZOrder());
 				BackendEvent e{};
 				e.button = cmd == "rclick" ? buttonright : buttonleft;
 				e.type = eventmousebuttondown;

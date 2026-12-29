@@ -1248,6 +1248,18 @@ static bool partsInOrder(const std::multiset<CompoundPart*, partzorder>& set) {
 	if (it == set.end())
 		return true;
 	const CompoundPart* prev = *it;
+	if (engine.version < 3 && !engine.bmprenderer) { // (by each part's own plane)
+		unsigned int prevZ = prev->getZOrder();
+		for (++it; it != set.end(); ++it) {
+			const CompoundPart* cur = *it;
+			const unsigned int curZ = cur->getZOrder();
+			if (curZ == prevZ ? partzorder()(cur, prev) : planeBefore(prevZ, curZ))
+				return false;
+			prev = cur;
+			prevZ = curZ;
+		}
+		return true;
+	}
 	const Agent* prevParent = prev->getParent();
 	unsigned int prevParentZ = prevParent->getZOrder();
 	for (++it; it != set.end(); ++it) {
