@@ -100,6 +100,7 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 		bool tinge; // a tinge (amount a toward colour b, c, d), else muted (grey a, lift b)
 		float a, b, c, d;
 		Pigment::Tint pigment = {}; // or, when there is any, its pigment genes
+		bool snow = false; // or an albino's snow-white coat
 	};
 	Pigment::Tint pigment; // its pigment genes' tint, as last drawn (tintDrawn)
 	std::vector<HeadStep> headSteps; // the colour steps on the head's picture, in order

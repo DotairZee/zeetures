@@ -35,7 +35,7 @@ namespace Heredity {
 const std::vector<Locus>& loci() {
 	static const std::vector<Locus> all = {
 		{"albino", "Albino", nullptr, RECESSIVE, 0.00025f, 0.04f,
-			"No colour at all: white, with pinkish skin. Hides every other colour morph.", "colour"},
+			"Snow white all over, whatever their breed; only their eyes keep their colour. Hides every other colour morph.", "colour"},
 		{"leucistic", "Leucistic", nullptr, RECESSIVE, 0.00025f, 0.04f,
 			"Pale, washed-out colours.", "colour"},
 		{"melanistic", "Melanistic", "Dusky", PARTIAL, 0.00025f, 0.012f,
@@ -671,9 +671,8 @@ PartLook lookForMoniker(const std::string& mon, char part) {
 	auto mute = [&](float grey, float lift) { look.steps.push_back({false, grey, lift}); };
 	auto tinge = [&](int r, int g, int b, float amount) { look.steps.push_back({true, amount, 0, r, g, b}); };
 	if (strength(mon, "albino") > 0) {
-		// no pigment: white, the skin's pink showing through, hiding the rest
-		mute(1.0f, 0.62f);
-		tinge(255, 214, 214, 0.22f);
+		// no pigment: snow white, hiding the rest
+		look.snow = true;
 		return look;
 	}
 	// the monochrome coat (owner, 2026-12-19: look B, "shaded by region"),

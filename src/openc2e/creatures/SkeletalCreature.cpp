@@ -1508,6 +1508,13 @@ void SkeletalCreature::skeletonInit() {
 			// the eyes, so the head's steps for Creature's View are unchanged)
 			if (const auto& m = look.mono; m.on)
 				images[i] = world.gallery->monochrome(images[i], m.r, m.g, m.b, m.value, m.belly, m.keepSkin, m.keepEyes);
+			if (look.snow) {
+				images[i] = world.gallery->snowed(images[i], x != 'a' ? ImageUtils::NO_EYES : spe == 1 ? ImageUtils::RED_EYES : ImageUtils::COOL_EYES);
+				if (i == 1) {
+					headSteps.push_back({false, 0, 0, 0, 0});
+					headSteps.back().snow = true;
+				}
+			}
 			for (const auto& st : look.steps) {
 				if (st.tinge)
 					tinge(st.r, st.g, st.bl, st.a);
@@ -1649,7 +1656,10 @@ Color SkeletalCreature::headDrawnColour(Color c, bool eyes) const {
 	float r = c.r, g = c.g, b = c.b;
 	for (size_t k = eyes && greenEyesFrom > 0 ? (size_t)greenEyesFrom : 0; k < headSteps.size(); k++) {
 		const HeadStep& s = headSteps[k];
-		if (!s.pigment.none())
+		if (s.snow) {
+			if (!eyes) // (they keep their color)
+				ImageUtils::SnowColour(r, g, b, 118.0f);
+		} else if (!s.pigment.none())
 			ImageUtils::PigmentColour(r, g, b, s.pigment.r, s.pigment.g, s.pigment.b, s.pigment.turn, s.pigment.swap);
 		else if (s.tinge)
 			ImageUtils::TingeColour(r, g, b, (int)s.b, (int)s.c, (int)s.d, s.a);

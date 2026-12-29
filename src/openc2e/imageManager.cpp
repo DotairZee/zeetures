@@ -449,6 +449,26 @@ std::shared_ptr<creaturesImage> imageManager::specksFilled(const std::shared_ptr
 	return img;
 }
 
+std::shared_ptr<creaturesImage> imageManager::snowed(const std::shared_ptr<creaturesImage>& oldimage, int eyes) {
+	struct Entry {
+		std::weak_ptr<creaturesImage> source, result;
+	};
+	static std::map<std::pair<const creaturesImage*, int>, Entry> cache;
+	auto key = std::make_pair((const creaturesImage*)oldimage.get(), eyes);
+	if (auto& e = cache[key]; e.source.lock() == oldimage)
+		if (auto hit = e.result.lock())
+			return hit;
+	double sum = 0, n = 0;
+	for (auto& im : oldimage->images)
+		ImageUtils::AddMidLuminance(im, sum, n);
+	const float mean = n > 0 ? (float)(sum / n) : 128.0f;
+	auto img = std::make_shared<creaturesImage>(oldimage->getName());
+	for (auto& im : oldimage->images)
+		img->images.push_back(ImageUtils::Snow(im, (ImageUtils::SnowEyes)eyes, mean));
+	cache[key] = Entry{oldimage, img};
+	return img;
+}
+
 std::shared_ptr<creaturesImage> imageManager::muted(const std::shared_ptr<creaturesImage>& oldimage, float grey, float lift) {
 	// keyed by the source image itself (a scaled one has its source's name),
 	// checked against a weak reference so a reused address never matches

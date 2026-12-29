@@ -66,6 +66,15 @@ Image Monochrome(const Image& image, int r, int g, int b, float value, float bel
 // most `most` see-through pixels, shut in on every side by opaque ones. The
 // same picture when there are none.
 Image FillSpecks(const Image& image, int most);
+// A snow-white coat (owner, 2026-12-29: "with the white colors, I like
+// snow"): every opaque pixel put on a ramp from a cool shadow to white by its
+// own lightness (mean: the part's middle one), so the shading stays; on a
+// head the irises, pupils, and the lines round the eyes keep their colors.
+enum SnowEyes { NO_EYES, // (not a head)
+	COOL_EYES, // blue or green: norns, ettins
+	RED_EYES }; // grendels
+Image Snow(const Image& image, SnowEyes eyes, float mean);
+void SnowColour(float& r, float& g, float& b, float middle);
 // the lightness of its mid-toned opaque pixels (50-230), added to sum, with
 // their count in n
 void AddMidLuminance(const Image& image, double& sum, double& n);

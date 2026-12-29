@@ -706,6 +706,110 @@ Image FillSpecks(const Image& src, int most) {
 	return out;
 }
 
+// 0 at black, 1 at the middle, 2 at white, each a cool white's shade
+void SnowColour(float& r, float& g, float& b, float middle) {
+	static constexpr float shadow[3] = {78, 80, 92}, mid[3] = {212, 213, 218}, light[3] = {255, 255, 255}, contrast = 1.15f;
+	const float l = lumaOf(r, g, b);
+	const float v = l <= middle ? std::pow(std::max(l, 0.0f) / middle, contrast) : 1 + std::pow((l - middle) / std::max(60.0f, 255 - middle), 1 / contrast);
+	float* const out[3] = {&r, &g, &b};
+	for (int k = 0; k < 3; k++)
+		*out[k] = v <= 1 ? shadow[k] + (mid[k] - shadow[k]) * v : mid[k] + (light[k] - mid[k]) * (v - 1);
+}
+
+Image Snow(const Image& src, SnowEyes eyes, float mean) {
+	const bool head = eyes != NO_EYES;
+	const bool rgba = src.format == if_rgba32;
+	if (!rgba && src.format != if_rgb565 && src.format != if_rgb555)
+		return src;
+	const int W = (int)src.width, H = (int)src.height, bpp = rgba ? 4 : 2;
+	const size_t n = (size_t)W * H;
+	std::vector<float> R(n), G(n), B(n), L(n, -1.0f);
+	for (size_t i = 0; i < n; i++)
+		if (readPixel(src, src.data.data() + i * bpp, R[i], G[i], B[i]))
+			L[i] = lumaOf(R[i], G[i], B[i]);
+	auto chromaAt = [&](size_t i) { return std::max({R[i], G[i], B[i]}) - std::min({R[i], G[i], B[i]}); };
+	// an iris: clearly blue or green (a grendel's: red, as its green lips by its
+	// teeth were taken for one), with the white of an eye and its pupil near by
+	// (a blue or green creature's fur has neither)
+	auto isIris = [&](int x, int y) {
+		const size_t i = (size_t)y * W + x;
+		if (eyes == RED_EYES)
+			return R[i] > 100 && std::max(G[i], B[i]) < R[i] * 0.4f; // (its orange markings are not)
+		if (!(B[i] - std::max(R[i], G[i]) > 25 || G[i] - std::max(R[i], B[i]) > 30))
+			return false;
+		bool white = false, black = false;
+		for (int dy = -5; dy <= 5; dy++)
+			for (int dx = -5; dx <= 5; dx++) {
+				const int xx = x + dx, yy = y + dy;
+				if (xx < 0 || yy < 0 || xx >= W || yy >= H || L[(size_t)yy * W + xx] < 0)
+					continue;
+				const size_t j = (size_t)yy * W + xx;
+				white = white || (L[j] > 200 && chromaAt(j) < 45);
+				black = black || L[j] < 45;
+			}
+		return white && black;
+	};
+	// the mean lightness of the opaque pixels round one, from running sums
+	const int reach = std::max(3, std::min(W, H) / 7);
+	std::vector<double> sums((size_t)(W + 1) * (H + 1), 0), counts((size_t)(W + 1) * (H + 1), 0);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const size_t at = (size_t)(y + 1) * (W + 1) + x + 1, up = at - (W + 1);
+			const float l = L[(size_t)y * W + x];
+			sums[at] = sums[at - 1] + sums[up] - sums[up - 1] + std::max(l, 0.0f);
+			counts[at] = counts[at - 1] + counts[up] - counts[up - 1] + (l >= 0);
+		}
+	auto around = [&](int x, int y) {
+		const int x0 = std::max(0, x - reach), y0 = std::max(0, y - reach), x1 = std::min(W, x + reach + 1), y1 = std::min(H, y + reach + 1);
+		auto over = [&](const std::vector<double>& v) {
+			return v[(size_t)y1 * (W + 1) + x1] - v[(size_t)y0 * (W + 1) + x1] - v[(size_t)y1 * (W + 1) + x0] + v[(size_t)y0 * (W + 1) + x0];
+		};
+		return (float)(over(sums) / std::max(1.0, over(counts)));
+	};
+	// (an eye's white by it)
+	auto nearWhite = [&](int x, int y) {
+		int whites = 0;
+		for (int dy = -4; dy <= 4; dy++)
+			for (int dx = -4; dx <= 4; dx++) {
+				const int xx = x + dx, yy = y + dy;
+				if (xx < 0 || yy < 0 || xx >= W || yy >= H)
+					continue;
+				const size_t j = (size_t)yy * W + xx;
+				whites += L[j] > 195 && chromaAt(j) < 45;
+			}
+		return whites >= 5;
+	};
+	auto smooth01 = [](float t) {
+		t = std::clamp(t, 0.0f, 1.0f);
+		return t * t * (3 - 2 * t);
+	};
+	Image out = src;
+	out.data = shared_array<uint8_t>(n * bpp);
+	std::memcpy(out.data.data(), src.data.data(), n * bpp);
+	for (int y = 0; y < H; y++)
+		for (int x = 0; x < W; x++) {
+			const size_t i = (size_t)y * W + x;
+			if (L[i] < 0)
+				continue;
+			uint8_t* p = out.data.data() + i * bpp;
+			if (head && isIris(x, y))
+				continue;
+			// the middle of its shading, mostly that of the
+			// fur around it, so a dark patch or spot turns white too and only
+			// its shading stays
+			const float middle = std::max(18.0f, mean + (around(x, y) - mean) * 0.72f);
+			const float own[3] = {R[i], G[i], B[i]};
+			float col[3] = {R[i], G[i], B[i]};
+			SnowColour(col[0], col[1], col[2], middle);
+			// pupils, and the lines round the eyes
+			const float keep = head && nearWhite(x, y) ? smooth01((70 - L[i]) / 35) * smooth01((60 - chromaAt(i)) / 25) : 0;
+			for (int k = 0; k < 3; k++)
+				col[k] += (own[k] - col[k]) * keep;
+			writePixel(src, p, col[0], col[1], col[2]);
+		}
+	return out;
+}
+
 // Lichtenberg figures over a picture (owner, 2026-12-18: the glowing look,
 // "the Lichtenberg figures--but in violet"): fern-like branching lines, as
 // lightning leaves on skin, with a bright core and a coloured edge, drawn

@@ -284,3 +284,25 @@ TEST(Monochrome, CoatTakesTheToneAndKeepsEyesAndSkin) {
 	std::memset(holey.data.data(), 0, 2);
 	EXPECT_EQ(at(ImageUtils::Monochrome(holey, 166, 90, 52, 1.0f, 0.0f, false, false, 0.0f), 0, 0), 0);
 }
+
+// An albino's coat (owner, 2026-12-29: snow): white, shaded as the picture
+// was, whatever its colors
+TEST(Snow, CoatIsWhiteAndKeepsItsShading) {
+	const Image src = testPicture(10, 20);
+	const Image body = ImageUtils::Snow(src, ImageUtils::NO_EYES, 140.0f);
+	int r, g, b;
+	rgb(body, 8, 8, r, g, b);
+	EXPECT_GT(std::min({r, g, b}), 180);
+	EXPECT_LT(std::max({r, g, b}) - std::min({r, g, b}), 20);
+	float lr = 40, lg = 30, lb = 20, hr = 200, hg = 150, hb = 120;
+	ImageUtils::SnowColour(lr, lg, lb, 140.0f);
+	ImageUtils::SnowColour(hr, hg, hb, 140.0f);
+	EXPECT_LT(lr, hr - 60);
+	Heredity::reset();
+	Heredity::setPair("TEST-SNOW", "albino", Pair{1, 1});
+	EXPECT_TRUE(Heredity::Morphs::lookForMoniker("TEST-SNOW", 'b').snow);
+	EXPECT_TRUE(Heredity::Morphs::lookForMoniker("TEST-SNOW", 'b').steps.empty());
+	Heredity::setPair("TEST-SNOW", "albino", Pair{1, 0});
+	EXPECT_FALSE(Heredity::Morphs::lookForMoniker("TEST-SNOW", 'b').snow);
+	Heredity::reset();
+}

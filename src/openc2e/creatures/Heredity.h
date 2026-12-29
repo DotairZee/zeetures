@@ -170,6 +170,7 @@ struct Mono {
 	bool keepEyes = false; // the head: irises and the whites round them kept
 };
 struct PartLook {
+	bool snow = false; // albino: a snow-white coat, their eyes as they were (ImageUtils::Snow)
 	Mono mono;
 	std::vector<Step> steps;
 	float rosettes = 0;

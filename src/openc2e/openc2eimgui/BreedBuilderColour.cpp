@@ -107,6 +107,11 @@ Pic Coloured(int age, bool female, const std::map<std::string, int>& copies, con
 		const auto look = Heredity::Morphs::lookForCopies(copies, seed, letter);
 		if (const auto& m = look.mono; m.on)
 			im = ImageUtils::Monochrome(im, m.r, m.g, m.b, m.value, m.belly, m.keepSkin, m.keepEyes, 0);
+		if (look.snow) {
+			double sum = 0, n = 0;
+			ImageUtils::AddMidLuminance(im, sum, n);
+			im = ImageUtils::Snow(im, letter != 'a' ? ImageUtils::NO_EYES : s_proj.species == 1 ? ImageUtils::RED_EYES : ImageUtils::COOL_EYES, n > 0 ? (float)(sum / n) : 128.0f);
+		}
 		for (auto& st : look.steps)
 			im = st.tinge ? ImageUtils::Tinge(im, st.r, st.g, st.bl, st.a) : ImageUtils::Mute(im, st.a, st.b);
 		if (look.rosettes > 0)
