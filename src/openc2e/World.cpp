@@ -1632,7 +1632,23 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		return !across(0) && !(passRight && across(worldW)) && !(passLeft && across(-worldW));
 	};
 	bool floods = !weather; // (drawn, or not to be)
-	for (size_t at = 0; at < pieces.list.size(); at++) {
+	// Nothing in the world is drawn below the foot of its picture, seen when
+	// zoomed out far enough: the earth in front of the stream under the
+	// waterwheel, made longer than the map (water-pocket.cos), hung there on
+	// its own, cut off at both ends (a playtester, 2026-12-29). (The hand and
+	// speech bubbles, over the light, are; with Old Albia open the map goes
+	// on.)
+	const int foot = desty + (int)m->height();
+	bool footed = engine.version == 2 && !m->belowBackground() && foot > 0 && foot < surface->getHeight();
+	// The world first, then what is over its light and weather: speech
+	// bubbles and the hand. In one pass, by plane, the night was laid on at
+	// the first bubble (plane 9995), and what the hand held (100 under the
+	// hand's own plane) after it: whenever anyone anywhere spoke, a fruit in
+	// the hand flashed as bright as by day (a playtester, 2026-12-29: "for
+	// half a second when you pick these fruit they change colour").
+	const size_t count = pieces.list.size();
+	for (size_t step = 0; step < count * 2; step++) {
+		const size_t at = step % count;
 		const Piece& piece = pieces.list[at];
 		renderable* render = piece.r;
 		Agent* const owner = piece.owner;
@@ -1640,6 +1656,12 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		if (!floods && at == pieces.floodAt) {
 			Weather::drawFloodLayer(surface, m, adjustx, adjusty);
 			floods = true;
+		}
+		if (front != (step >= count))
+			continue;
+		if (front && footed) {
+			surface->setClip(Rect2f{});
+			footed = false;
 		}
 		if (weatherDue) { // (in front of everything but speech bubbles, as in the window)
 			if (front) {
@@ -1698,6 +1720,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 			int gx, gy;
 			glideOffset(owner, gx, gy);
 			const int newx = -adjustx + gx, newy = -adjusty + gy;
+			if (footed) // (each time: a creature in water sets and clears its own)
+				surface->setClip(Rect2f(0, 0, (float)surface->getWidth(), (float)foot));
 			render->render(surface, newx, newy);
 			if (passRight)
 				render->render(surface, newx + (int)m->width(), newy);
@@ -1706,6 +1730,8 @@ void World::drawWorld(Camera* cam, RenderTarget* surface, bool skip_hand, Agent*
 		}
 	}
 	drawingPieces.reset();
+	if (footed)
+		surface->setClip(Rect2f{});
 	if (!lit) {
 		if (!only_creature && cam == engine.camera.get())
 			Weather::draw(surface, m, adjustx, adjusty);
