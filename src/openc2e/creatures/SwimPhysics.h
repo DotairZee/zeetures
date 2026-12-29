@@ -170,7 +170,14 @@ constexpr float CARRY_PACE = 0.55f;
 constexpr float CARRY_UP = 0.8f;
 inline float carryPace(bool carrying) { return carrying ? CARRY_PACE : 1.0f; }
 inline float swimUpPush(const Skill& k) { return 0.4f + 0.6f * k.stroke; } // of SWIM_UP
-inline float reach(const Skill& k) { return 45 + (MOST_REACH - 45) * k.stroke; } // px above the surface it can climb to
+// px above the surface it can climb to. A beginner reaches the two docks of
+// the west sea, whose planks are 52 and 54 px up. (It was 45 for a beginner,
+// when the surface was reckoned 15 px higher; since the water's level was set
+// to the waves drawn, 2026-12-23, beginners paddled against the docks for
+// minutes until practice gave them the reach: a playtester, 2026-12-29,
+// "norns failing to get out of the ocean here".)
+constexpr float LEAST_SKILL_REACH = 60.0f;
+inline float reach(const Skill& k) { return LEAST_SKILL_REACH + (MOST_REACH - LEAST_SKILL_REACH) * k.stroke; }
 inline float sightAlong(const Skill& k) { return 120 + 480 * k.wayOut; } // px along the surface it notices a way out
 inline unsigned int endurance(const Skill& k) { return (unsigned int)(600 + 6000 * k.stayUp); } // ticks afloat before it tires
 // how far below the float line it rides: low, bobbing, and when tired lower

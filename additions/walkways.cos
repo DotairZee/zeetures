@@ -284,11 +284,13 @@ setv door 3 232 233 255
 * and fell through again, over and over (owner's video, 2026-12-15). The
 * planks hold now: creatures walk out on the dock and the boat lets its
 * passengers out onto it.
-* Its floor was the water's surface (682), 36 px under the planks drawn
-* (their top at 646), and ran on past the planks' end (x 362), rising to
-* 630 in the air at the room's east side: one standing on the dock stood in
-* the water under the planks, and swimmers climbed out into mid-air. Now it
-* is the planks' top to their end, then slopes down to the water at the
-* room's east side, where a swimmer hauls itself out.
+* Its floor was the water's surface (682), under the planks drawn: one
+* standing on the dock stood in the water. Now it is the planks' top, level
+* at 630 to their end at the room's east side (x 410), as the bank's west of
+* it, and swimmers haul themselves out there. (From 2026-12-15 it was at 646
+* to x 362 and then sloped down to the water, the planks measured wrong:
+* creatures stood 16 px down in them, and 50 px at the end; a playtester,
+* 2026-12-29: "creatures can get kind of half into the ground on both sides
+* of this ocean".)
 setv door 3 133 131 0
-ssfc 133 3 0 36 62 36 110 0
+ssfc 133 2 0 52 110 52

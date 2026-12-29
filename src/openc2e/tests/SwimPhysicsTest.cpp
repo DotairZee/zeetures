@@ -142,7 +142,8 @@ TEST(SwimSkill, NovicesRideLowTireAndClimbLess) {
 	EXPECT_GT(ridesLow(novice, endurance(novice) + 1000, 0), ridesLow(novice, 10, 0) + 40);
 	EXPECT_LT(endurance(novice), 1000u); // about a minute
 	EXPECT_GT(endurance(strong), 6000u); // ten minutes and more
-	EXPECT_LT(reach(novice), 50); // the east dock (39 px) yes, the west sea's rocks (90) no
+	EXPECT_GE(reach(novice), 56); // the west sea's docks (52 and 54 px) yes ...
+	EXPECT_LT(reach(novice), 70); // ... its rocks (90) no
 	EXPECT_GE(reach(strong), 90);
 	EXPECT_LT(paddlePace(novice), 0.5f * paddlePace(strong));
 	EXPECT_LT(sightAlong(novice), 200);
