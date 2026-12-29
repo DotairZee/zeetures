@@ -407,6 +407,17 @@ scrp 2 6 2 5
 find targ ownr addv ov00 20 stop
 replace targ ownr addv ov00 20 pose 0 stop
 
+* A beehive clicked away to nothing (2 16 2) gives no more bees (a playtester,
+* 2026-12-29: "the beehive behaviour where you can shrink them/remove them by
+* clicking on them a bunch seems not to work. (i can spawn infinite bees
+* lol.)"). Each click sends five bees out and takes 10 off its size (OV10); at
+* 0 its timer, a second after the last click, ends it. Clicks that came
+* sooner than that put its timer off and went on giving bees. Now a hive at 0
+* only shakes until it goes.
+scrp 2 16 2 1
+find setv var9 ownr inst reps 5 new:
+replace setv var9 ownr doif ov10 le 0 tick 10 setv actv 0 stop endi inst reps 5 new:
+
 * A disturbed wasps' nest always sends a wasp out (Caitlin, playtesting,
 * 2026-12-13: "I hear the noise. Nothing comes out of it"; the owner: "fix
 * the wasp nest so it makes wasps"). The Wasps Nests pack's nest (2 16 3)

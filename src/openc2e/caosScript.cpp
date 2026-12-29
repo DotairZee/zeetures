@@ -667,7 +667,7 @@ void caosScript::parseloop(int state, void* info) {
 			enumdepth--;
 			current->fixRelocation(nextreloc);
 
-			emitCmd("cmd next");
+			emitCmd("cmd next", engine.version >= 3);
 			emitOp(CAOS_ENUMPOP, startp);
 		} else if (t->word() == "next") {
 			if (state != ST_ENUM) {
@@ -975,6 +975,7 @@ void caosScript::compileFlat() {
 	};
 	auto isDoif = [](const std::string& w) { return w == "doif"; };
 	auto isEndi = [](const std::string& w) { return w == "endi"; };
+	std::map<int, int> enumClose; // the NEXT or NSCN token -> enumerations it ends
 	std::map<int, int> repsJnz, repsLoop, loopStart; // keyed by the REPE / UNTL or EVER token
 	while (curindex < end) {
 		caostoken* t = getToken(ANYTOKEN);
@@ -1001,8 +1002,14 @@ void caosScript::compileFlat() {
 			emitOp(CAOS_YIELD, 0);
 			int target = match(curindex, isEnum, [](const std::string& x) { return x == "next" || x == "nscn"; }, false);
 			emitOp(CAOS_FLATENUM, target < 0 ? endReloc : afterTok(target));
+			if (target >= 0) { // (its body runs at once, as in parseloop)
+				enumdepth++;
+				enumClose[target]++;
+			}
 		} else if (w == "next" || w == "nscn") {
-			emitCmd(w == "next" ? "cmd next" : "cmd nscn");
+			emitCmd(w == "next" ? "cmd next" : "cmd nscn", engine.version >= 3);
+			if (auto it = enumClose.find(at); it != enumClose.end())
+				enumdepth -= it->second;
 			emitOp(CAOS_FLATNEXT, 0);
 		} else if (w == "reps") {
 			putBackToken(t);
@@ -1052,10 +1059,16 @@ void caosScript::compileFlat() {
 			current->fixRelocation(reloc);
 }
 
-void caosScript::emitCmd(const char* name) {
+// C1 and C2 run a whole enumeration at once, however many agents it finds.
+// NEXT took a turn for each agent here, 5 a tick: a beehive counting its 60
+// bees took over a second, so the next click cut it off before it came to
+// look at its size, and one clicked down to nothing never died but gave five
+// more bees a click (a playtester, 2026-12-29).
+void caosScript::emitCmd(const char* name, bool takesTurn) {
 	const cmdinfo* ci = d->find_command(name);
 	emitOp(CAOS_CMD, d->cmd_index(ci));
-	emitOp(CAOS_YIELD, 0);
+	if (takesTurn)
+		emitOp(CAOS_YIELD, 0);
 }
 
 void CAOSExpression::eval(caosScript* scr, bool save_here) const {

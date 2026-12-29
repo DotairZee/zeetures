@@ -241,7 +241,7 @@ class caosScript { //: Collectable {
 	int readCond();
 	void parseCondition();
 	void emitOp(opcode_t op, int argument);
-	void emitCmd(const char* name);
+	void emitCmd(const char* name, bool takesTurn = true);
 	void emitConst(const caosValue&);
 	std::shared_ptr<CAOSExpression> readExpr(const enum ci_type xtype);
 	void emitExpr(std::shared_ptr<CAOSExpression> ce);
