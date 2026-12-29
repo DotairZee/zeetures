@@ -27,6 +27,7 @@ class Vehicle : public CompoundAgent {
 
 	unsigned int capacity;
 	unsigned int bump;
+	unsigned int creatureAboardFor = 0; // ticks (an incubator's)
 
   public:
 	Vehicle(unsigned int family, unsigned int genus, unsigned int species, unsigned int plane,
@@ -60,6 +61,9 @@ class Vehicle : public CompoundAgent {
 	virtual void adjustCarried(float xoffset, float yoffset);
 
 	virtual void tick();
+	void letOffStrays();
+	bool isIncubator() const;
+	void letOutOfIncubator();
 	void fitCreaturePassengers();
 	virtual void kill();
 };

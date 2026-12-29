@@ -1248,22 +1248,28 @@ void Agent::findCollisionInDirection(unsigned int i, class MetaRoom* m, Point sr
 		p.y = (int)p.y;
 
 		if (vehicle) {
-			if (src.x + p.x < vehicle->x + vehicle->cabinleft) {
+			// (C2: a side stops only what is moving out through it. A creature
+			// or an object wider than the cabin, in one of the gene splicer's
+			// glass tubes, stuck out at its sides, so it could not move at
+			// all and hung in the tube's top half where the hand let go of
+			// it; a playtester, 2026-12-29)
+			const bool out = engine.version != 2;
+			if ((out || dx < 0) && src.x + p.x < vehicle->x + vehicle->cabinleft) {
 				lastdirection = 0;
 				collided = true;
 				break;
 			}
-			if (src.x + p.x > vehicle->x + vehicle->cabinright) {
+			if ((out || dx > 0) && src.x + p.x > vehicle->x + vehicle->cabinright) {
 				lastdirection = 1;
 				collided = true;
 				break;
 			}
-			if (src.y + p.y < vehicle->y + vehicle->cabintop) {
+			if ((out || dy < 0) && src.y + p.y < vehicle->y + vehicle->cabintop) {
 				lastdirection = 2;
 				collided = true;
 				break;
 			}
-			if (src.y + p.y > vehicle->y + vehicle->cabinbottom) {
+			if ((out || dy > 0) && src.y + p.y > vehicle->y + vehicle->cabinbottom) {
 				lastdirection = 3;
 				collided = true;
 				break;
@@ -2292,6 +2298,15 @@ void Agent::addCarried(AgentRef a) {
 	if (Experiments::keepsIn(a.get(), this))
 		return;
 
+	// already in hand: nothing to do. A quick double click asks the hand to
+	// pick the same thing up twice; the second time it was let go first, which
+	// over a lift put it aboard, and was then taken again still on the lift's
+	// list, so wherever it was put down later it went up and down with that
+	// lift (owner, 2026-12-29: "moving this lift in any direction also moves
+	// this honey")
+	if (engine.version < 3 && carrying == a && a->carriedby == AgentRef(this))
+		return;
+
 	// TODO: muh, vehicle drop needs more thought
 	if (a->invehicle) {
 		Vehicle* v = dynamic_cast<Vehicle*>(a->invehicle.get());
@@ -2371,6 +2386,8 @@ bool Agent::beDropped() {
 				continue;
 			Vehicle* v = dynamic_cast<Vehicle*>(a.get());
 			if (!v || Experiments::isCabinet(v)) // (the cryo cabinet takes only what the hand gives it, above)
+				continue;
+			if (family == 4 && v->isIncubator()) // (it holds eggs: see Vehicle::letOutOfIncubator)
 				continue;
 
 			/* check whether our *centre* lies inside the vehicle cabin */

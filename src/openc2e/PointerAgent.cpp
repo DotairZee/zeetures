@@ -152,6 +152,11 @@ void SettleWhereLetGo(Agent* held) {
 	const bool fixed = HandMovable::stationary(held);
 	if ((!held->suffercollisions() && !fixed) || !world.map)
 		return;
+	// (let go in a lift or a boat, it is aboard, and stays in the cabin: set
+	// down on the ground by it, it went on riding from there; Vehicle.cpp,
+	// letOffStrays)
+	if (held->invehicle)
+		return;
 	// (and it stays where it is set down: one with physics, the cheese
 	// machine or the doghouse, was left to fall by itself, after its pieces
 	// had been put by it in the air, so the hopper or the post hung there;

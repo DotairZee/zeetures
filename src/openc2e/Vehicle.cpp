@@ -27,12 +27,14 @@
 
 #include "Engine.h"
 #include "Map.h"
+#include "MetaRoom.h"
 #include "Room.h"
 #include "World.h"
 #include "historyManager.h"
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 
 Vehicle::Vehicle(unsigned int family, unsigned int genus, unsigned int species, unsigned int plane,
 	std::string spritefile, unsigned int firstimage, unsigned int imagecount)
@@ -61,11 +63,77 @@ void Vehicle::tick() {
 	if (paused)
 		return;
 
+	if (engine.version < 3)
+		letOffStrays();
+	if (isIncubator())
+		letOutOfIncubator();
+
 	// move by xvec/yvec!
 	moveTo(x + xvec / 256.0, y + yvec / 256.0);
 
 	if (engine.version == 2)
 		fitCreaturePassengers();
+}
+
+// C2's incubator (3 7 1) and Old Albia's (3 7 160)
+bool Vehicle::isIncubator() const {
+	return engine.version == 2 && family == 3 && genus == 7;
+}
+
+// An incubator is a vehicle whose one passenger is an egg, and then its
+// newborn, let out as soon as it has hatched, by the script that opens the
+// doors. That is the only time it lets anyone out, so a creature let go in
+// front of it, taken aboard, stayed in it until it passed out from hunger
+// ("i just found an adult norn trapped unconscious in the incubator"; a
+// playtester, 2026-12-29), as would a newborn whose hatching was cut short.
+// Creatures are not taken in now (Agent::beDropped), and one that is in it
+// for 20 seconds, saved so in an older world, is let out.
+void Vehicle::letOutOfIncubator() {
+	std::vector<AgentRef> in;
+	for (auto& p : passengers)
+		if (p && !p->isDying() && p->family == 4)
+			in.push_back(p);
+	creatureAboardFor = in.empty() ? 0 : creatureAboardFor + 1;
+	if (creatureAboardFor < 200)
+		return;
+	creatureAboardFor = 0;
+	for (auto& p : in) {
+		fmt::print("* {} let out of the incubator {} at ({:.0f}, {:.0f})\n", p->identify(), identify(), x, y);
+		dropCarried(p);
+	}
+}
+
+// C1/C2: whatever is on the list but no longer in the cabin is struck off it
+// (owner, 2026-12-29: "moving this lift in any direction also moves this
+// honey", a honey pot lying well to the side of and below the lift; it had
+// been picked up out of the lift without being taken off the list, see
+// Agent::addCarried). Objects ride until something picks them up, so one
+// listed so went up and down with the lift for good, and was saved with it.
+// Creatures are kept in their cabins (below), and get off by the vehicle's
+// own script.
+void Vehicle::letOffStrays() {
+	std::vector<AgentRef> strays;
+	for (auto& p : passengers) {
+		if (!p || p->isDying())
+			continue;
+		if (p->invehicle != AgentRef(this)) {
+			strays.push_back(p);
+			continue;
+		}
+		if (p->family == 4)
+			continue;
+		float dx = p->x - x;
+		if (world.map)
+			if (MetaRoom* m = world.map->metaRoomAt((unsigned int)x, (unsigned int)y); m && m->wraparound())
+				dx -= std::round(dx / (float)m->width()) * (float)m->width();
+		const float dy = p->y - y, reach = 4;
+		if (dx > cabinright + reach || dx + p->getWidth() < cabinleft - reach || dy > cabinbottom + reach || dy + p->getHeight() < cabintop - reach)
+			strays.push_back(p);
+	}
+	for (auto& p : strays) {
+		fmt::print("* {} at ({:.0f}, {:.0f}) is no longer aboard {} at ({:.0f}, {:.0f})\n", p->identify(), p->x, p->y, identify(), x, y);
+		dropCarried(p);
+	}
 }
 
 // C2: creatures riding stay inside the cabin as drawn (owner, 2026-11-13:
@@ -97,6 +165,11 @@ void Vehicle::fitCreaturePassengers() {
 			ny = floor - sc->getHeight();
 		if (nx != sc->x || ny != sc->y)
 			sc->moveTo(nx, ny);
+		// (one that drew its legs up, or came to rest against the side, falls
+		// the rest of the way: a grendel sat 18 px up in the gene splicer's
+		// glass tube, 2026-12-29)
+		else if (!sc->falling && sc->sufferphysics() && sc->vely == 0.0f && sc->y + sc->getHeight() < floor - 8)
+			sc->falling = true;
 	}
 }
 
@@ -162,7 +235,11 @@ void Vehicle::carry(AgentRef passenger) {
 void Vehicle::drop(AgentRef passenger) {
 	std::vector<AgentRef>::iterator i = std::find(passengers.begin(), passengers.end(), passenger);
 	assert(i != passengers.end());
-	assert(passenger->invehicle == AgentRef(this));
+	// (one on the list that is not aboard is only struck off it: letOffStrays)
+	if (passenger->invehicle != AgentRef(this)) {
+		passengers.erase(i);
+		return;
+	}
 	passengers.erase(i);
 
 	passenger->beDropped();
