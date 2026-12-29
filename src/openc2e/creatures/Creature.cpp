@@ -367,7 +367,7 @@ void Creature::die() {
 			// its genes, kept for the Breeder's Kit's Insemination (Breeding.h)
 			if (engine.version == 2 && genome && !TestCreatures::is(mon))
 				if (auto* oc = dynamic_cast<oldCreature*>(this))
-					keepDepartedGenes(mon, *genome, oc->inheritableTemperament(), oc->seasonalZ, oc->isFemale());
+					keepDepartedGenes(mon, *genome, oc->temperamentBorn, oc->seasonalZ, oc->isFemale());
 			// (The dead feed the soil through the game's own death scripts,
 			// death.cos: 50 organic nutrient where a creature dies. Until
 			// 2026-12-14 the engine added 15-50 more here, counting each

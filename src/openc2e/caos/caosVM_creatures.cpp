@@ -31,6 +31,7 @@
 #include "AgentHelpers.h"
 #include "GenomeDigests.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "BirthPortrait.h"
 #include "WorldSave.h"
 #include "caosVM.h"
@@ -1425,6 +1426,7 @@ void c_NEW_CREA_c1(caosVM* vm) {
 	BreedTraits::hatching(c, realmoniker);
 	Experiments::hatched(AgentRef(a).lock(), realmoniker);
 	BreedTraits::hatched(a, c, world.history->findMoniker(genome));
+	Nature::settle(c, world.history->findMoniker(genome)); // (after all that sets what a founder is)
 	// a mother whose genome uses Oxytocin gets it now (Nursing.h)
 	if (!world.history->quiet)
 		Nursing::hatched(AgentRef(a).lock(), world.history->findMoniker(genome)); // (its own name, not its genome's)

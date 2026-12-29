@@ -84,11 +84,15 @@ struct Traits {
 	int sharing = 0; // index into sharingChoices()
 	int flight = 0, flightCopies = 2; // Flight::Style
 	int hops = 0, hopCopies = 2; // Hopping::Style
-	std::map<std::string, float> founders; // a Heredity gene's key -> the chance of each of a founder's two copies
+	std::map<std::string, float> founders; // a Heredity gene's key -> the chance of each of a founder's two copies (a health gene: half the chance to carry one, never two)
 	std::vector<Gift> gifts;
 	std::array<Draw, NUM_TRAITS> temperament;
 	std::array<Draw, NUM_MIND_GENES> mind;
 	Draw season;
+	Draw ageing, brainGrowth, brainResilience; // (Nature.h's, as these are)
+	std::map<std::string, float> ways; // a habit's key (Nature::wayKey) -> how strong, 0-2; the rest are their kind's
+	std::array<int, 8> patches{-1, -1, -1, -1, -1, -1, -1, -1}; // where a piebald one is white (Heredity.cpp's patches): 1, 0 not, -1 by chance
+	int stock = 0; // how many the founders descend from: 0 no kin, or a few (Inbreeding::founding)
 	std::string rules; // RuleText.h's language, with the word "breed" for this breed
 	Egg egg;
 	Voice voice;

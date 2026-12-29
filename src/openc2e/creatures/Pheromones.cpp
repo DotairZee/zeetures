@@ -45,6 +45,7 @@
 #include <cmath>
 #include <fmt/core.h>
 #include "creatures/Kinds.h"
+#include "creatures/Nature.h"
 #include "creatures/Experiments.h"
 #include <filesystem>
 #include <fstream>
@@ -206,6 +207,8 @@ bool matches(const Rule& r, Agent* a, oldCreature* c) {
 	// a breed's rules (BreedTraits.h): "0-aa" of the breed, "!0-aa" any other
 	if (!w.extra.empty() && (w.extra[0] == '!' ? BreedTraits::keyOf(c) == w.extra.substr(1) : BreedTraits::keyOf(c) != w.extra))
 		return false;
+	if (w.way >= 0 && Nature::way(c, w.way) <= 0)
+		return false;
 	if (w.creatureGenus && a->genus != w.creatureGenus)
 		return false;
 	if ((w.breed == 1 && !Kinds::isBoney(c)) || (w.breed == 2 && !Kinds::isBulbous(c)) || (w.breed == 3 && !Kinds::isC1(c)))
@@ -214,6 +217,11 @@ bool matches(const Rule& r, Agent* a, oldCreature* c) {
 		return false;
 	int stage = (int)c->getStage();
 	return stage >= w.stageFrom && stage <= w.stageTo;
+}
+
+// how strong a rule's way is in a creature it is for (Nature.h; 1 for a rule of no way)
+float wayIn(const Rule& r, oldCreature* c) {
+	return r.who.way < 0 ? 1.0f : Nature::way(c, r.who.way);
 }
 
 // living creatures within 200 px of this one, besides itself
@@ -797,7 +805,7 @@ void tick() {
 			if (r.kind == Rule::Emit && r.channel >= 0 && matches(r, a.get(), c) && holds(r.when, a.get(), c)) {
 				if (std::any_of(masked.begin(), masked.end(), [&](const std::pair<int, int>& m) { return m.first == r.channel && m.second != r.set; }))
 					continue;
-				lay(a.get(), r.channel, r.strength);
+				lay(a.get(), r.channel, r.strength * wayIn(r, c));
 			}
 	}
 	// laid at places (Kinds.h: ettins' hoard spots), and by the weather
@@ -873,7 +881,7 @@ void tick() {
 				continue;
 			if (!r.evenOwn && own != emittedLast.end() && own->second.count(r.channel))
 				continue; // its own scent
-			float amount = r.strength * felt(room->scent[r.channel], h[r.channel]);
+			float amount = r.strength * wayIn(r, c) * felt(room->scent[r.channel], h[r.channel]);
 			if (amount != 0.0f)
 				dose(r.chem, amount);
 		}
@@ -959,7 +967,7 @@ std::vector<Urge> urgesFor(Agent* creature, oldCreature* c) {
 		u.ownTrail = r.ownTrail;
 		u.avoid = r.kind == Rule::Avoid;
 		u.drive = r.drive;
-		u.weight = r.strength;
+		u.weight = r.strength * wayIn(r, c);
 		// (used to the scent: the urge weakens as much as it is felt less)
 		float here = !r.ownTrail && room && (size_t)r.channel < room->scent.size() ? room->scent[r.channel] : -1.0f;
 		if (here > 0 && hit != habit.end() && (size_t)r.channel < hit->second.size())

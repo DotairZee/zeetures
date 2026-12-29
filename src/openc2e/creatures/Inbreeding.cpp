@@ -166,6 +166,18 @@ const std::vector<const Heredity::Locus*>& healthGenes() {
 
 } // namespace
 
+void founding(const std::string& moniker, const std::string& breed, int ancestors) {
+	if (moniker.empty() || ancestors <= 0)
+		return;
+	Genes g;
+	for (int i = 0; i < VIGOUR; i++)
+		for (int k = 0; k < 2; k++) {
+			const uint32_t from = hashOf(moniker + "/stock/" + std::to_string(i) + (k ? "/f" : "/m")) % (uint32_t)ancestors;
+			g.copy[i][k] = (uint16_t)(hashOf(breed + "/ancestor/" + std::to_string(from) + "/" + std::to_string(i)) % VARIANTS);
+		}
+	s_genes[moniker] = g; // (not "founder": these are kept, its moniker alone does not give them)
+}
+
 float fade(float inbred) {
 	return std::clamp((inbred - 0.25f) / 0.45f, 0.0f, 1.0f);
 }

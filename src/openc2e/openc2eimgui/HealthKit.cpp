@@ -774,7 +774,7 @@ void DrawHealthKit() {
 		std::vector<std::string> traits = Kinds::traits(oc);
 		std::string name = Kinds::kindName(oc);
 		if (name.empty() && !traits.empty())
-			name = "Wary of grendels";
+			name = traits.size() == 1 && Kinds::wary(oc) ? "Wary of grendels" : "Ways from another kind";
 		if (!name.empty()) {
 			ImGui::TextDisabled("%s", name.c_str());
 			if (ImGui::IsItemHovered() && !traits.empty()) {

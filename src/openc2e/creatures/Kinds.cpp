@@ -25,6 +25,7 @@
 #include "creatures/CreatureAgent.h"
 #include "creatures/CreatureMind.h"
 #include "creatures/CreatureSpeech.h"
+#include "creatures/Nature.h"
 #include "creatures/Pheromones.h"
 #include "creatures/oldCreature.h"
 #include "fileformats/genomeFile.h"
@@ -139,11 +140,16 @@ bool reproGenes(const genomeFile* g) {
 }
 
 bool isBoney(oldCreature* c) {
-	return c && c->getGenus() == 1 && reproGenes(c->getGenome().get());
+	if (!c || c->getGenus() != 1 || isC1Genome(c->getGenome().get())) // (a child of a Grouchy one: grouchy)
+		return false;
+	// (by its ways, which tell a norn's and a bulbous grendel's child from a
+	// Boney one: that has a norn's genes for breeding too)
+	const float lean = Nature::boneyLean(c);
+	return lean > 0.05f || (lean > -0.05f && reproGenes(c->getGenome().get()));
 }
 
 bool isBulbous(oldCreature* c) {
-	return c && c->getGenus() == 1 && !reproGenes(c->getGenome().get()) && !isC1Genome(c->getGenome().get());
+	return c && c->getGenus() == 1 && !isC1Genome(c->getGenome().get()) && !isBoney(c);
 }
 
 bool sterileGenes(oldCreature* c) {
@@ -154,16 +160,17 @@ bool kissInstinct(oldCreature* c, InnateInstinct& inst) {
 	if (!c || off() || isC1(c))
 		return false;
 	const int genus = c->getGenus(); // (genus gene: 1 grendel, 2 ettin)
-	if (genus != 1 && genus != 2)
+	const float way = Nature::way(c, Nature::OWN_KIND_KISS);
+	if ((genus != 1 && genus != 2) || way <= 0)
 		return false;
 	inst = InnateInstinct();
+	inst.strength = std::min(1.0f, 0.8f * way);
 	inst.conditions.push_back({InnateCondition::Drive, 12}); // Sex drive
 	// one of its kind: creatures are seen as category 35 + their agent genus
 	// (grendels 2, ettins 3), one more than the genus gene
 	inst.conditions.push_back({InnateCondition::Attention, 36 + genus});
 	inst.decision = 1; // activate 1 on a creature: the kiss
 	inst.reward = true;
-	inst.strength = 0.8f;
 	inst.signature = "kinds-kiss";
 	return true;
 }
@@ -205,11 +212,11 @@ bool isC1(oldCreature* c) {
 
 bool carriesGerms(Agent* a) {
 	// (a grouchy grendel is clean only with the personalities on)
-	return a && a->genus == 2 && (off() || !isC1(creatureOf(a)));
+	return a && (off() ? a->genus == 2 : Nature::way(creatureOf(a), Nature::GERM_CARRIER) >= 0.5f);
 }
 
 bool deafToHand(oldCreature* c) {
-	return !off() && isC1(c);
+	return Nature::way(c, Nature::HAND_DEAF) >= 0.5f;
 }
 
 // The C1 grendel genome (owner, 2026-11-27; reports/C1 grendel genome
@@ -631,7 +638,7 @@ void tick() {
 		const bool c1 = isC1(c);
 		if (a->genus >= 1 && a->genus <= 3 && st >= 2 && st <= 5 && !c1)
 			mate[a->genus][c->isFemale() ? 1 : 0] = true;
-		if (a->genus == 2 && !c1)
+		if (a->genus == 2 && carriesGerms(a.get()))
 			grendels.push_back({a->x + a->getWidth() / 2.0f, a->y + a->getHeight() / 2.0f});
 	}
 	std::copy(&mate[0][0], &mate[0][0] + 8, &s_mate[0][0]);
@@ -663,7 +670,7 @@ void tick() {
 				// (developer aid: OPENC2E_TEST_LONE_EGG, every grown female
 				// lays one, 100 ticks later)
 				static const bool test = devenv("OPENC2E_TEST_LONE_EGG") != nullptr;
-				l.lays = c->isFemale() && (test || rand_float(0, 1) < 2.0f / 3.0f);
+				l.lays = c->isFemale() && (test || rand_float(0, 1) < 2.0f / 3.0f * Nature::way(c, Nature::LONE_EGGS));
 				l.at = world.tickcount + (test ? 100 : LONE_EARLIEST + (unsigned int)rand_int32(0, LONE_LATEST - LONE_EARLIEST));
 				if (watching())
 					fmt::print("* KINDS C1 grendel {} grown: {}\n", mon, l.lays ? fmt::format("will lay a lone egg at tick {}", l.at) : std::string("no lone egg"));
@@ -679,7 +686,7 @@ void tick() {
 			}
 		}
 		// an ettin finds its hoard spot: somewhere it has been at ease
-		if (a->genus == 3 && c->getStage() >= 2 && !s_hoards.count(mon) && !a->carriedby && !a->invehicle) {
+		if (c->getStage() >= 2 && Nature::way(c, Nature::HOARDER) >= 0.3f && !s_hoards.count(mon) && !a->carriedby && !a->invehicle) {
 			if (c->getChemical(9) < HOARD_CROWDED_UNDER) {
 				auto q = s_quietSince.emplace(mon, world.tickcount).first;
 				if (world.tickcount >= q->second + HOARD_QUIET_TICKS) {
@@ -783,36 +790,20 @@ std::vector<std::string> traits(oldCreature* c) {
 		return t;
 	Agent* a = c->getAgent();
 	int g = c->getGenus();
+	// what its C2 genes make of it, by its kind
 	if (g == 1 && isC1(c)) {
-		t.push_back("A glutton: always hungry, and a thief that carries food off to the lair.");
-		t.push_back("Deaf to the hand: learns no words from it and takes no orders.");
-		t.push_back("A loner: other creatures' pats, slaps, and chatter anger them; only ettins are company.");
+		t.push_back("A glutton: always hungry.");
+		t.push_back("Angered by other creatures' pats, slaps, and chatter.");
 		t.push_back("Fearless, and never stressed.");
-		t.push_back("Clean: carries no germs, though they can fall ill.");
-		t.push_back("About by day, asleep at night.");
-		t.push_back("Born knowing little, and learns quickly.");
-		t.push_back("Mostly barren: now and then a grown female lays a lone egg of their own.");
+		t.push_back("About by day, asleep at night, and born knowing little.");
+	} else if (g == 1 && !isBoney(c))
+		t.push_back("Never tires, and is angry at norns; won over by long kindness, they may defend their friends.");
+	// and its ways, each as strong as its own gene (Nature.h)
+	for (int w = 0; w < Nature::WAYS; w++)
+		if (const float v = Nature::way(c, w); v >= 0.25f)
+			t.push_back(std::string(Nature::waySays(w)) + (v < 0.7f ? " (Only a little: a weak gene for it.)" : v > 1.3f ? " (More than most: a strong gene for it.)" : ""));
+	if (g == 1 && isC1(c))
 		return t;
-	}
-	if (g == 1 && !isBoney(c)) {
-		t.push_back("Carries germs without falling ill, and spreads them.");
-		t.push_back("Never tires; prowls at night, and lies up at the grendels' lair by day.");
-		t.push_back("Angry at norns, and a bully to ettins; won over by long kindness, they may defend their friends.");
-		t.push_back("Takes eggs they find to the lair.");
-	} else if (g == 1) {
-		t.push_back("Carries germs without falling ill, and spreads them.");
-		t.push_back("About by day, home to the lair at night; follows others of their kind in a pack.");
-		t.push_back("A scavenger: goes for the weak, the young, the ill, and the dead, and runs from the strong.");
-		t.push_back("A thief: snatches food and runs home with it.");
-		t.push_back("Learns quickly, and can be won over more easily than a bulbous grendel.");
-		t.push_back("Mothers stay near the eggs.");
-	} else if (g == 2) {
-		t.push_back("Gathers gadgets and toys, and leaves them in a hoard somewhere quiet.");
-		t.push_back("Carries eggs left lying about to the incubator.");
-		t.push_back("Drawn to machines, and switches them on.");
-		t.push_back("Carries food to where creatures are hungry.");
-		t.push_back("Keeps away from crowds and from grendels.");
-	}
 	if ((g == 1 || g == 2) && a) {
 		bool female = c->isFemale();
 		int st = (int)c->getStage();

@@ -5,9 +5,9 @@
  *  C2 under a mind: each creature's inborn temperament (owner, 2026-11-11:
  *  creatures should not start as blank slates). Our own design, from the
  *  research on temperament and animal personality: every creature has some
- *  of every trait, each a continuous score (no types), drawn at hatching
- *  regardless of genome (genetically identical animals still differ, from
- *  developmental chance), with the traits loosely linked as animal
+ *  of every trait, each a continuous score (no types), in part from its
+ *  genes (Nature.h) and in part chance (genetically identical animals still
+ *  differ, from developmental chance), with the traits loosely linked as animal
  *  personalities are (bold ones tend to be curious and active).
  *
  *  Scores are z-scores: 0 is average, +1 more than about 84 in 100
@@ -86,16 +86,12 @@ const char* traitName(int t); // "boldness"
 const char* lowWord(int t);
 const char* highWord(int t);
 
-// A new temperament, drawn at random.
-Temperament roll();
+// how much a trait follows the part they share (-1 to 1)
+float shared(int t);
 
-// A child's temperament, partly passed on (2026-11-17, the TODO's "partial
-// inheritance"): heritability 0.4 for every trait, about what twin and
-// animal studies find for personality. The child gets 0.4 of its parents'
-// average and the rest from chance, drawn with the traits' usual links, so
-// a child correlates with each parent about 0.2 and the population's
-// spread holds from one generation to the next.
-Temperament child(const Temperament& mum, const Temperament& dad);
+// A new temperament, drawn at random (a founder's; one with parents has its
+// genes': Nature.h).
+Temperament roll();
 
 // The temperament beside a genome (Genetics/NAME.temperament, written at
 // conception), if there is one; the game's own eggs and older genomes have
@@ -189,9 +185,7 @@ std::string learningLine(const Temperament& t);
 // Seasonal rhythm (owner, 2026-11-16: should creatures "eat more in autumn
 // to get through winter?"; chose that it be inherited): how strongly a
 // creature fattens in autumn and saves in winter. A z-score like the
-// traits (0 average, clipped to +-2), but passed on rather than drawn at
-// hatching: a child's is its parents' average plus chance (as a trait made
-// by many genes is, with half the spread of the whole population), kept in
+// traits (0 average, clipped to +-2), all of it from its genes (Nature.h), kept in
 // a small file beside the child's genome in the user data folder's
 // Genetics (NAME.season), so a creature made from that genome anywhere has
 // it. A creature from a genome with none (the game's own eggs, older
@@ -199,7 +193,6 @@ std::string learningLine(const Temperament& t);
 namespace SeasonalRhythm {
 
 float roll();
-float child(float mum, float dad);
 // the cycle's strength, exp(0.5 z): about 0.37 to 2.7, 1 on average
 inline float strength(float z) { return std::exp(0.5f * z); }
 int percent(float z); // the share of creatures with less (50% average)

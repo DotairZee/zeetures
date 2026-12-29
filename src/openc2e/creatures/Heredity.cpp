@@ -11,6 +11,7 @@
 #include "World.h"
 #include "common/Random.h"
 #include "creatures/Achievements.h"
+#include "creatures/Nature.h"
 #include "creatures/CreatureAgent.h"
 #include "creatures/Pigment.h"
 #include "creatures/SkeletalCreature.h"
@@ -617,7 +618,7 @@ namespace Morphs {
 
 // the white patches a piebald creature can have, as groups of parts
 // (C2's letters: a head, b body, c-e left leg, f-h right leg, i-j left arm,
-// k-l right arm, m-n tail), set from its moniker
+// k-l right arm, m-n tail), by its genes (Nature.h: each patch its own)
 std::string piebaldParts(const std::string& moniker) {
 	struct Patch {
 		const char* parts;
@@ -634,14 +635,12 @@ std::string piebaldParts(const std::string& moniker) {
 		{"b", 12}, // a white body
 	};
 	std::string out;
-	const uint32_t h = hashOf(moniker + "/piebald");
 	int i = 0;
 	for (auto& p : patches) {
-		const uint32_t roll = (h >> (i * 4)) ^ hashOf(moniker + std::to_string(i));
 		// (stockings only over white feet, the whole tail only with its tip,
 		// upper arms only with the hands)
 		const bool needs = (i == 1 && out.find('e') == std::string::npos) || (i == 4 && out.find('n') == std::string::npos) || (i == 6 && out.find('j') == std::string::npos);
-		if (!needs && (int)(roll % 100) < p.odds)
+		if (!needs && Nature::patch(moniker, i) * 100 < p.odds)
 			out += p.parts;
 		i++;
 	}

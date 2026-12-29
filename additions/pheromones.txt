@@ -50,7 +50,9 @@
 #       scent wherever it goes, fading over TICKS (10 ticks a second).
 #
 #   WHO: any, norn, grendel (grendel.boney or grendel.bulbous for one kind)
-#        or ettin; then :female or :male; then @ and a
+#        or ettin; any.WAY for those with a way in their genes, such as
+#        any.food-thief (the names are under "Grendels and ettins"), the
+#        rule as strong as the way is in each; then :female or :male; then @ and a
 #        life stage or range: baby child adolescent youth adult old senile
 #        (or 0-6). Examples: norn, norn:female, any@baby, grendel:male@youth-old
 #   CONDITIONS: ill (has an illness), CHEM>N, CHEM<N (body chemicals; a drive's own chemical is
@@ -190,46 +192,50 @@ any emit carrion 1 when dead
 # Norns that have fallen ill after being near a grendel keep away from them;
 # the young learn it the same way. Ettins keep away from grendels.
 norn smell grendel-kind avoid for fear 2 when wary
-ettin smell grendel-kind avoid for fear 1.5
+any.grendel-shy smell grendel-kind avoid for fear 1.5
 
-# Bulbous grendels: lie up at the lair by day, prowl by night after norns
+# Each way below is a gene (owner, 2026-12-29; Nature.h in the engine): a
+# creature with it in its genes does it, whatever its kind, and the rule's
+# strength is times how strong it is in them (1 is the kind's usual). So a
+# child of two kinds has some of both's ways.
+
+# Bulbous grendels': lie up at the lair by day, prowl by night after norns
 # (their genes: boredom draws them to norns, anger makes them hit) and bully
 # ettins; eggs they find go to the lair.
-grendel.bulbous smell grendel-lair follow 1.5 when day and awake and empty
-grendel.bulbous smell norn-kind follow for bored 1.5 when night
-grendel.bulbous smell ettin-kind follow for anger 1 when night
-grendel.bulbous smell grendel-lair bring 5 1.5 drop 0.5
+any.lair-by-day smell grendel-lair follow 1.5 when day and awake and empty
+any.night-prowler smell norn-kind follow for bored 1.5 when night
+any.ettin-bully smell ettin-kind follow for anger 1 when night
+any.egg-thief smell grendel-lair bring 5 1.5 drop 0.5
 
-# Boney grendels: about by day, home to the lair at night, in a pack; they go
+# Boney grendels': about by day, home to the lair at night, in a pack; they go
 # for the weak (the care scent of babies, the ill and the senile) and run
 # from crowds of norns; thieves, they snatch food and run home with it;
-# mothers stay near the eggs.
-grendel.boney smell grendel-lair follow 1.5 when night and awake
-grendel.boney smell boney-kind follow for lonely 2
-grendel.boney smell norn-care follow for hunger 1.5 when day
-grendel.boney smell carrion follow for hunger 1.5
-grendel.boney smell norn-kind avoid for fear 1 when here>0.5
-grendel.boney smell grendel-lair bring 6,25 1 drop 0.5 when day
-grendel.boney:female@youth-old smell egg follow 1 when awake
+# mothers stay near the eggs. ("even-own": they give off the pack's scent
+# themselves, and until 2026-12-29 that hid it from them.)
+any.lair-by-night smell grendel-lair follow 1.5 when night and awake
+any.pack smell boney-kind follow for lonely 2 even-own
+any.hunter smell norn-care follow for hunger 1.5 when day
+any.scavenger smell carrion follow for hunger 1.5
+any.crowd-wary smell norn-kind avoid for fear 1 when here>0.5
+any.food-thief smell grendel-lair bring 6,25 1 drop 0.5 when day
+any.egg-guard:female@youth-old smell egg follow 1 when awake
 
-# Grouchy grendels, the C1 grendels (owner, 2026-11-27): clean (no germs, so no grendel scent for
+# Grouchy grendels', the C1 grendels (owner, 2026-11-27): clean (no germs, so no grendel scent for
 # norns to learn to fear), gluttons and thieves that take food off to eat
-# alone, loners that keep out of crowds and from other grendels, and seek
-# out ettins, the only company they keep.
-grendel.grouchy smell grendel-lair bring 6,25 1 drop 0.5 when day
-grendel.grouchy smell carrion follow for hunger 1.5
-grendel.grouchy smell norn-kind avoid for crowded 1 when here>0.5
-grendel.grouchy smell grendel-kind avoid for crowded 1
-grendel.grouchy smell ettin-kind follow for lonely 1.5
+# alone (scavenger and food-thief, above), loners that keep out of crowds and
+# from other grendels, and seek out ettins, the only company they keep.
+any.loner smell norn-kind avoid for crowded 1 when here>0.5
+any.loner smell grendel-kind avoid for crowded 1
+any.ettin-company smell ettin-kind follow for lonely 1.5
 
-# Ettins: hoard gadgets and toys in quiet spots, carry eggs left lying about
+# Ettins': hoard gadgets and toys in quiet spots, carry eggs left lying about
 # to the incubator, carry food to where creatures are hungry (when not
 # crowded), seek norns when lonely and leave them when crowded.
-ettin smell ettin-hoard bring 9,13 1 drop 0.5
-ettin smell incubator bring 5 1.5 drop 0.6
-ettin smell hungry bring 6,25 1 drop 0.4 when 9<100
-ettin smell norn-kind follow for lonely 1
-ettin smell norn-kind avoid for crowded 1.5 when 9>80
+any.hoarder smell ettin-hoard bring 9,13 1 drop 0.5
+any.egg-keeper smell incubator bring 5 1.5 drop 0.6
+any.feeder smell hungry bring 6,25 1 drop 0.4 when 9<100
+any.norn-company smell norn-kind follow for lonely 1
+any.crowd-leaver smell norn-kind avoid for crowded 1.5 when 9>80
 
 end personalities
 

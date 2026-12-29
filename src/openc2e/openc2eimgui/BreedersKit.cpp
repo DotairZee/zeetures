@@ -550,7 +550,7 @@ static void InseminationPage() {
 	float dz = 0;
 	if (d.source == 0) {
 		dg = d.creature->getGenome();
-		dt = d.creature->inheritableTemperament();
+		dt = d.creature->temperamentBorn;
 		dz = d.creature->seasonalZ;
 		hasT = true;
 	} else if (d.source == 1) {
@@ -636,7 +636,7 @@ static void InseminationPage() {
 			ImGui::TextDisabled("the donor's half is drawn at random.");
 		}
 	}
-	KitNote("The child takes after both: each trait lands near the middle of the two, with some chance.");
+	KitNote("The child gets one copy of each gene from either parent. Under half of temperament is genes; the rest is chance, and what life has taught them is not passed on.");
 
 	KitHeading("Kinship");
 	std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);

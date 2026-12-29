@@ -81,7 +81,10 @@ Effects effectsOf(const std::string& moniker);
 Effects effectsFor(unsigned int weaknesses, float inbred); // (weaknesses: a bit for each health gene shown, in loci() order)
 
 // ---- the world's -----------------------------------------------------------
-int matching(const std::string& moniker); // vigour genes whose copies match, of VIGOUR
+int matching(const std::string& moniker);
+// a breed's founder (BreedTraits.h): its copies drawn from those of so few
+// ancestors, so that any two of the breed are kin (4: as brother and sister)
+void founding(const std::string& moniker, const std::string& breed, int ancestors); // vigour genes whose copies match, of VIGOUR
 float of(const std::string& moniker); // ... as a share, for what it does to them (0 for one from "before")
 bool before(const std::string& moniker); // hatched before close breeding did harm
 // a child of these two, from the genes both have: the share likely to match,

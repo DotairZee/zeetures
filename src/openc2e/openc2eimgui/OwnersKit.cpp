@@ -2844,7 +2844,7 @@ static void TemperamentPage() {
 				int pc = SeasonalRhythm::percent(c->seasonalZ);
 				bar(p, width, pc, IM_COL32(190, 120, 50, 255), fmt::format("Seasonal rhythm {}%", pc),
 					std::string("lives the same all year ... fattens up in autumn, saves themselves in winter\n"
-								"Passed on from their parents (a mix of the parents', with some chance); a creature from the game's own eggs has their own by chance.\n") +
+								"In their genes, one copy of each from either parent; a creature from the game's own eggs has their own by chance.\n") +
 						AVERAGE);
 			}
 		}

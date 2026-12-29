@@ -22,6 +22,7 @@
 #include "Agent.h"
 #include "Engine.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "common/Random.h"
 #include "common/devenv.h"
 #include "creatures/CreatureAgent.h"
@@ -126,10 +127,11 @@ void startLife(oldCreature* c) {
 	static const std::array<float, 7> grown{0, 30, 50, 60, 80, 90, 90};
 	static const std::array<float, 7> reserve{0, 10, 30, 50, 80, 100, 100};
 	static const std::array<float, 7> damage{0, 0, 0, 5, 30, 70, 110};
-	L.growth = 100.0f + rand_float(-10.0f, 10.0f) + grown[stage];
+	const std::array<float, 2> inborn = Nature::startingBrain(c, monikerOf(c)); // (z-scores, its genes' in part)
+	L.growth = 100.0f + 5.8f * inborn[0] + grown[stage];
 	L.reserve = reserve[stage];
 	L.damage = damage[stage];
-	L.resilience = 128.0f + rand_float(-10.0f, 10.0f);
+	L.resilience = 128.0f + 5.8f * inborn[1];
 	// (developer aid: OPENC2E_TEST_BRAIN="growth,reserve,damage,resilience")
 	if (const char* t = devenv("OPENC2E_TEST_BRAIN")) {
 		float v[4] = {L.growth, L.reserve, L.damage, L.resilience};

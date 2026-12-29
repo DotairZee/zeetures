@@ -28,6 +28,8 @@ class Agent;
 // Developer aids: OPENC2E_TEST_EXPERIMENT=unlock (at tick 30) or splices:N
 // (the count set at load); the director's "experiment" cue (Engine.cpp);
 // OPENC2E_WATCH_EXPERIMENT prints each count.
+class genomeFile;
+
 namespace Experiments {
 
 const int SPLICES_TO_UNLOCK = 25;
@@ -199,7 +201,7 @@ void clearImprint(const std::string& moniker);
 // ---- Inheritance of what lightning gave ("Pass down to its young") ---------
 // a child conceived (MATE, insemination, a lone egg, the gene splicer, the
 // Metamorph Device): what its parents carry to pass down is owed to it
-void conceived(const std::string& childGenome, const std::string& mum, const std::string& dad);
+void conceived(const std::string& child, const std::string& mum, const std::string& dad, const genomeFile* donor = nullptr); // (donor: a father's genome who has no moniker)
 // it hatched (NEW: CREA): given what it was owed
 void hatched(std::shared_ptr<Agent> baby, const std::string& genome);
 // Passed down as genes (Heredity.h; owner, 2026-12-17, replacing the fixed

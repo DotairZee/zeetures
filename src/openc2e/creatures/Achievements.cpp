@@ -74,6 +74,8 @@ const std::vector<Def>& table() {
 		// (two species' young: Interbreeding.h)
 		{"star_crossed", BREEDING, "Star-Crossed", "A baby hatches whose parents were of two different species.", "", false, NO, 1, 2},
 		{"melting_pot", BREEDING, "Melting Pot", "Babies hatch of all three pairings: norn and grendel, norn and ettin, and ettin and grendel.", "", false, NO, 3, 4},
+		// (Nature.cpp: the ways of a kind are genes)
+		{"runs_in_the_family", BREEDING, "It Runs in the Family", "A norn is born with a grendel's or an ettin's ways in their genes.", "", false, NO, 1, 3},
 		{"two_into_one", BREEDING, "Two into One", "A baby hatches from two creatures spliced in the gene splicer.", "", false, NO, 1, 2},
 		// (BreedTraits.cpp)
 		{"first_of_their_line", BREEDING, "First of Their Line", "An egg of a breed made in the Breed Builder hatches.", "", false, NO, 1, 2},

@@ -192,6 +192,7 @@ struct MindPerception {
 	float brainFearScale = 1; // how hard fear and pain strike it (BrainOrgan.h: Resilience)
 	bool female = false;
 	int genus = -1; // 0 norn, 1 grendel, 2 ettin, 3 geat (the genus gene)
+	float machineMinder = 0; // how strong its gene is for minding machines (Nature.h; an ettin's usual 1)
 	unsigned int breedsWith = 0; // the kinds it may have young with, a bit each (Interbreeding.h)
 	bool mayBreedWith(int kind) const { return kind >= 0 && kind <= 31 && (kind == genus || (breedsWith >> kind & 1u)); }
 	// Sense of place (owner, 2026-11-13): the room the creature is in (by its

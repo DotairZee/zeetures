@@ -13,10 +13,13 @@
 #include "Engine.h"
 #include "Experiments.h"
 #include "Flight.h"
+#include "Heredity.h"
 #include "Hopping.h"
+#include "Inbreeding.h"
 #include "KindSounds.h"
 #include "Lightning.h"
 #include "PathResolver.h"
+#include "Nature.h"
 #include "Pheromones.h"
 #include "SkeletalCreature.h"
 #include "SpritePart.h"
@@ -180,6 +183,19 @@ std::string write(const Traits& t) {
 			line("mind", fmt::format("{},{}", i, drawText(t.mind[i])));
 	if (!t.season.usual())
 		line("season", drawText(t.season));
+	if (!t.ageing.usual())
+		line("ageing", drawText(t.ageing));
+	if (!t.brainGrowth.usual())
+		line("brain-growth", drawText(t.brainGrowth));
+	if (!t.brainResilience.usual())
+		line("brain-resilience", drawText(t.brainResilience));
+	for (auto& [k, v] : t.ways)
+		line("habit", fmt::format("{},{:.3g}", k, v));
+	for (size_t i = 0; i < t.patches.size(); i++)
+		if (t.patches[i] >= 0)
+			line("patch", fmt::format("{},{}", i, t.patches[i]));
+	if (t.stock)
+		line("stock", std::to_string(t.stock));
 	text("rules", t.rules, d.rules);
 	if (t.egg.kind != Egg::USUAL) {
 		const Egg& e = t.egg;
@@ -266,6 +282,20 @@ bool readLine(const std::string& key, const std::string& value, Traits& t) {
 			readDraw(b, t.mind[i]);
 	} else if (key == "season")
 		readDraw(value, t.season);
+	else if (key == "ageing")
+		readDraw(value, t.ageing);
+	else if (key == "brain-growth")
+		readDraw(value, t.brainGrowth);
+	else if (key == "brain-resilience")
+		readDraw(value, t.brainResilience);
+	else if (key == "habit" && both(a, b)) {
+		if (Nature::wayFromKey(a) >= 0)
+			t.ways[a] = std::clamp(number(b), 0.0f, 2.0f);
+	} else if (key == "patch" && both(a, b)) {
+		if (int i = std::atoi(a.c_str()); i >= 0 && i < (int)t.patches.size())
+			t.patches[i] = std::atoi(b.c_str()) ? 1 : 0;
+	} else if (key == "stock")
+		t.stock = std::clamp(std::atoi(value.c_str()), 0, 64);
 	else if (key == "as-drawn")
 		for (auto& who : split(value, ',')) {
 			t.babiesAsDrawn |= who == "babies";
@@ -618,7 +648,10 @@ void hatching(oldCreature* c, const std::string& genome, bool force) {
 }
 
 bool morphsSet(const Traits& t) {
-	return std::any_of(t.founders.begin(), t.founders.end(), [](auto& f) { return f.first != "richmilk"; });
+	return std::any_of(t.founders.begin(), t.founders.end(), [](auto& f) {
+		const Heredity::Locus* l = Heredity::findLocus(f.first);
+		return f.first != "richmilk" && !(l && std::string(l->group) == "health");
+	});
 }
 
 bool foundersSet(const Traits& t) {
@@ -643,12 +676,19 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 			c->mindGenes.z[i] = drawn(t->mind[i], c->mindGenes.z[i]);
 	if (!t->season.usual())
 		c->seasonalZ = drawn(t->season, c->seasonalZ);
+	if (!t->ageing.usual())
+		c->lifespanScale = 1.0f + Nature::AGEING_SD * drawn(t->ageing, (c->lifespanScale - 1.0f) / Nature::AGEING_SD);
+	Nature::settle(c, moniker); // (genes for all this, before its coat is drawn)
+	if (t->stock)
+		Inbreeding::founding(moniker, keyOf(c) + t->name, t->stock);
 	for (auto& [key, share] : t->founders) {
 		Heredity::Pair p{};
 		if (key == "richmilk") { // (the breed's: none, one, or two copies, not a chance)
 			const int n = (int)std::lround(share * 2);
 			p = {(uint8_t)(n > 0), (uint8_t)(n > 1)};
-		} else
+		} else if (const Heredity::Locus* l = Heredity::findLocus(key); l && std::string(l->group) == "health") // (carried unseen, never two)
+			p[rand_bool() ? 1 : 0] = rand_float(0, 1) < 2 * share ? 1 : 0;
+		else
 			for (auto& copy : p)
 				copy = rand_float(0, 1) < share ? 1 : 0;
 		Heredity::setPair(moniker, key, p);
@@ -680,7 +720,7 @@ void hatched(Agent* a, oldCreature* c, const std::string& moniker) {
 		sk->skeletonInit(); // (drawn before its colour genes were known)
 	if (!s_forced)
 		Achievements::note("first_of_their_line", moniker);
-	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, flight {} + {}, hopping {} + {}, {}\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), (int)Flight::geneOf(moniker).copy[0].style, (int)Flight::geneOf(moniker).copy[1].style, (int)Hopping::geneOf(moniker).copy[0], (int)Hopping::geneOf(moniker).copy[1], c->isFemale() ? "female" : "male");
+	fmt::print("* BREED {} hatched as a founder of {} ({}); boldness {:.2f}, first mind gene {:.2f}, seasons {:.2f}, voice x{:.2f}, flight {} + {}, hopping {} + {}, {}; {} vigour genes matching\n", moniker, t->name, Heredity::describe(moniker), c->temperamentBorn.z[0], c->mindGenes.z[0], c->seasonalZ, pitch(a, 1, 0), (int)Flight::geneOf(moniker).copy[0].style, (int)Flight::geneOf(moniker).copy[1].style, (int)Hopping::geneOf(moniker).copy[0], (int)Hopping::geneOf(moniker).copy[1], c->isFemale() ? "female" : "male", Inbreeding::matching(moniker));
 }
 
 // ---- the voice ---------------------------------------------------------------------

@@ -28,6 +28,7 @@
 #include "Engine.h"
 #include "PointerAgent.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "creatures/Breeding.h"
 #include "creatures/Dreams.h"
 #include "creatures/CreatureAgent.h"
@@ -203,8 +204,7 @@ void shareWarmth(oldCreature* me, const Warmed& mine, oldCreature* them, unsigne
 		me->addChemical(CHEM_STRESS, 2);
 	} else {
 		x = WARMTH_GAIN * mine.need * mine.crowd * me->temperament.factor(SOCIABILITY, 0.3f) / (1.0f + b.warmth / WARMTH_REPEAT);
-		if (Kinds::isBoney(me))
-			x *= 1.5f;
+		x *= 1.0f + 0.5f * Nature::way(me, Nature::WARM_HEART);
 		move(b, x);
 		b.warmth += mine.need;
 	}
@@ -313,9 +313,9 @@ float moved(oldCreature* c, const Bond& b, float help, float harm, float& fear, 
 	// easygoing, who forgive sooner: LEARN_FORGIVING)
 	if (x > 0 && b.lastHarm && now - b.lastHarm < 600)
 		x *= 2.0f * Temperaments::learningFactor(t, Temperaments::LEARN_FORGIVING);
-	// a Boney grendel is won over more easily (Kinds.h)
-	if (x > 0 && Kinds::isBoney(c))
-		x *= 1.5f;
+	// the warm-hearted (Boney grendels) are won over more easily (Nature.h)
+	if (x > 0)
+		x *= 1.0f + 0.5f * Nature::way(c, Nature::WARM_HEART);
 	return x;
 }
 

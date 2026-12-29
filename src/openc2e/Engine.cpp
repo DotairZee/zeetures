@@ -56,6 +56,7 @@
 #include "creatures/HiveSign.h"
 #include "creatures/Hopping.h"
 #include "creatures/Heredity.h"
+#include "creatures/Nature.h"
 #include "creatures/Inbreeding.h"
 #include "creatures/Nursing.h"
 #include "creatures/Starfreckle.h"
@@ -4864,6 +4865,7 @@ bool Engine::initialSetup() {
 		Lightning::reset();
 		Experiments::reset();
 		Heredity::reset();
+		Nature::reset();
 		Inbreeding::reset();
 		Flight::reset();
 		BreedTraits::reset();

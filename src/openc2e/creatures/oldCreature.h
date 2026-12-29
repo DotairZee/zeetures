@@ -359,6 +359,10 @@ class oldCreature : public Creature {
 	// what its hidden weaknesses and its line's inbreeding do to it
 	// (Inbreeding.h; read again now and then: c2Creature::updateConsciousness)
 	Inbreeding::Effects inborn;
+	// its kind's ways, as strong as its genes make them (Nature.h, which
+	// reads them again now and then: waysRead is the tick after, 0 never)
+	std::array<float, 32> ways{};
+	unsigned int waysRead = 0;
 	float lifeDecayDue = 0.0f; // (decay steps owed, between ticks)
 	// world saving: the half-lives' clock (tickBiochemistry), kept so a
 	// reload goes on where it was. Restarted at 0, every slowly fading

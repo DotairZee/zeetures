@@ -55,8 +55,8 @@ int watchSteps(); // OPENC2E_WATCH_KINDS=N: its status every N biochemistry step
 // genes: a reproductive receptor that is switched on (Boney grendels, norns;
 // not C2's grendel or ettin)
 bool reproGenes(const genomeFile* g);
-bool isBoney(oldCreature* c); // a grendel with working reproductive genes
-bool isBulbous(oldCreature* c); // C2's own grendel (its reproduction off), not a C1 grendel
+bool isBoney(oldCreature* c); // a grendel with a Boney one's ways (Nature.h), or, with no ways to go by, working reproductive genes
+bool isBulbous(oldCreature* c); // any other but a C1 grendel: C2's own
 // one whose genes switch reproduction off: grendels and ettins (not C1
 // grendels: they have their lone eggs instead), and since kinds interbreed
 // (Interbreeding.h, 2026-12-24) a norn who had that from such a parent; no

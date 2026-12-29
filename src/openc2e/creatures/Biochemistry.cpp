@@ -37,6 +37,7 @@
 #include "Engine.h"
 #include "caosValue.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "Temperament.h"
 #include "BrainOrgan.h"
 
@@ -222,11 +223,12 @@ void c2Creature::kindsStep() {
 		if (kindsDesire > chemicals[13])
 			chemicals[13] = (unsigned char)kindsDesire;
 	}
-	if (Kinds::isBulbous(this)) {
+	if (const float waker = std::min(1.0f, Nature::way(this, Nature::NIGHT_WAKER)); waker > 0) { // (the weaker its gene, the sleepier at night)
+		const int most = (int)std::lround(255 - 215 * waker);
 		if (world.timeofday >= 4) {
-			if (chemicals[7] > 40)
-				chemicals[7] = 40;
-		} else if (kindsSteps % 3 == 0 && chemicals[7] < 140)
+			if (chemicals[7] > most)
+				chemicals[7] = (unsigned char)most;
+		} else if (kindsSteps % 3 == 0 && chemicals[7] < 140 * waker)
 			chemicals[7]++;
 	}
 }

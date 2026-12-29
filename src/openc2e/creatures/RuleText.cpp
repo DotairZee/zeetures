@@ -12,6 +12,8 @@
 
 #include "RuleText.h"
 
+#include "Nature.h"
+
 #include <algorithm>
 #include <cstdlib>
 #include <set>
@@ -69,9 +71,13 @@ bool parseWho(const std::string& tok, Who& w, const Options& o, std::string& why
 	if (dot != std::string::npos) {
 		std::string breed = s.substr(dot + 1);
 		s = s.substr(0, dot);
-		if (s != "grendel")
+		if (s == "any") {
+			w.way = Nature::wayFromKey(breed);
+			if (w.way < 0)
+				return false;
+		} else if (s != "grendel")
 			return false;
-		if (breed == "boney")
+		else if (breed == "boney")
 			w.breed = 1;
 		else if (breed == "bulbous")
 			w.breed = 2;

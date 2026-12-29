@@ -4004,11 +4004,11 @@ class HomeostatMind : public CreatureMind {
 			if (p.electrophile && (decision == 1 || decision == 2) &&
 				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
 				c.score += prm.electrophilePull;
-			// ettins keep the world's machines going (Kinds.h): drawn to push
+			// ettins keep the world's machines going (Nature.h, MACHINE_MINDER): drawn to push
 			// and pull them, the more for boredom
-			if (p.genus == 2 && !p.electrophile && (decision == 1 || decision == 2) &&
+			if (p.machineMinder > 0 && !p.electrophile && (decision == 1 || decision == 2) &&
 				(category == 2 || category == 8 || category == 27 || category == 28 || category == 29 || category == 32 || category == 33 || category == 35))
-				c.score += prm.ettinMachinePull * (0.5f + d[BORED]);
+				c.score += p.machineMinder * prm.ettinMachinePull * (0.5f + d[BORED]);
 			if (who && !who->who.empty()) {
 				c.score += prm.strangerBias * z[0] * (1.0f - who->familiarity); // boldness
 				if (decision == prm.hitDecision)

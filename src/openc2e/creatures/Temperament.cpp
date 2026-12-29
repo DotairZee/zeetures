@@ -64,6 +64,10 @@ const char* highWord(int t) {
 	return t >= 0 && t < NUM_TRAITS ? highs[t] : "?";
 }
 
+float shared(int t) {
+	return t >= 0 && t < NUM_TRAITS ? loading[t] : 0.0f;
+}
+
 // one draw with the traits' links (unclipped)
 static std::array<float, NUM_TRAITS> draw() {
 	std::normal_distribution<float> n(0.0f, 1.0f);
@@ -81,18 +85,6 @@ Temperament roll() {
 	auto z = draw();
 	for (int i = 0; i < NUM_TRAITS; i++)
 		t.z[i] = std::clamp(z[i], -2.0f, 2.0f);
-	return t;
-}
-
-Temperament child(const Temperament& mum, const Temperament& dad) {
-	// h2 of the parents' average; chance makes up the rest of the variance
-	// (the average's variance is 1/2, so h2 * h2 / 2 of it is passed on)
-	const float h2 = 0.4f;
-	const float chance = std::sqrt(1.0f - h2 * h2 / 2.0f);
-	Temperament t;
-	auto z = draw();
-	for (int i = 0; i < NUM_TRAITS; i++)
-		t.z[i] = std::clamp(h2 * (mum.z[i] + dad.z[i]) / 2.0f + chance * z[i], -2.0f, 2.0f);
 	return t;
 }
 
@@ -371,13 +363,6 @@ static std::mt19937& rng() {
 float roll() {
 	std::normal_distribution<float> n(0.0f, 1.0f);
 	return std::clamp(n(rng()), -2.0f, 2.0f);
-}
-
-float child(float mum, float dad) {
-	// the parents' average keeps half the population's variance; chance
-	// adds the other half back (sd sqrt(1/2)), so the spread holds
-	std::normal_distribution<float> n(0.0f, 0.7071f);
-	return std::clamp((mum + dad) / 2.0f + n(rng()), -2.0f, 2.0f);
 }
 
 int percent(float z) {

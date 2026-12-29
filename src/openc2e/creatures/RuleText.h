@@ -70,7 +70,7 @@
 // scent, where it has been lately. "even-own": smelled even while it gives
 // that scent off itself (a creature is otherwise used to its own odor).
 //
-// WHO: any, norn, grendel[.boney|.bulbous|.grouchy], ettin; or one creature
+// WHO: any[.WAY], norn, grendel[.boney|.bulbous|.grouchy], ettin; or one creature
 // by moniker, mon:MONIKER; and in a creature's own rule set (Options::
 // ownerWords) self (its owner), others (every creature but its owner), kin
 // (others of its owner's kind), strangers (creatures of other kinds); then
@@ -126,6 +126,7 @@ struct Who {
 	enum Relation { ANYONE, SELF, OTHERS, KIN, STRANGERS, MONIKER } relation = ANYONE;
 	std::string moniker; // MONIKER
 	int creatureGenus = 0; // 0 any, 1 norn, 2 grendel, 3 ettin
+	int way = -1; // any.WAY: those with that way in their genes (Nature.h), the rule as strong as it is in them
 	int breed = 0; // grendels: 0 any, 1 Boney, 2 bulbous, 3 Grouchy (the C1 grendels)
 	int sex = -1; // -1 either, 0 male, 1 female
 	int stageFrom = 0, stageTo = 6;

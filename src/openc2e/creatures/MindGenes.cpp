@@ -83,18 +83,6 @@ MindGenes roll() {
 	return m;
 }
 
-MindGenes child(const MindGenes& mum, const MindGenes& dad) {
-	// as temperament (Temperaments::child): 0.4 of the parents' average,
-	// chance making up the rest of the variance
-	const float h2 = 0.4f;
-	const float chance = std::sqrt(1.0f - h2 * h2 / 2.0f);
-	std::normal_distribution<float> n(0.0f, 1.0f);
-	MindGenes m;
-	for (int i = 0; i < NUM_MIND_GENES; i++)
-		m.z[i] = std::clamp(h2 * (mum.z[i] + dad.z[i]) / 2.0f + chance * n(rng()), -2.0f, 2.0f);
-	return m;
-}
-
 static std::filesystem::path fileFor(const std::string& genomeName) {
 	return getUserDataDir() / "Genetics" / (genomeName + ".mind");
 }

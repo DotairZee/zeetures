@@ -645,15 +645,16 @@ Every creature is born with some of each of seven traits. Two creatures from the
 
 ### Where it comes from
 
-- **Parents:** less than half of it is passed on; the rest is chance.
+- **Their genes:** under half of each trait. Several genes add up to it, one copy of each from either parent, so a line bred for boldness, say, grows bolder over the generations and stays so.
+- **Chance:** the rest of what they are born with. It is theirs alone: their young do not get it.
 - **Their own genes' chemistry:** a genome that raises fear or anger strongly makes a timid or quick-tempered creature. Bred, mutated, and custom genomes can differ a good deal from the usual.
-- **Their own childhood:** hurts and frights, comfort and play, fights, and how trying new things turned out. Babies are the most changeable, then children and adolescents; from youth it is settled.
+- **Their own childhood:** hurts and frights, comfort and play, fights, and how trying new things turned out. Babies are the most changeable, then children and adolescents; from youth it is settled. What life teaches them is not passed on either.
 
 ### The mind's own genes
 
-Eight more settings are inherited in the same way: how fast they learn, how decisive and how patient they are, how much they wander, and how quick they are to learn four things: what hurts (pain, injury, and fear), what feeds them (hunger and thirst), being under water (running short of air, not swimming), and others (loneliness, crowding, and anger from other creatures' company). A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
+Eight more settings are in the genes in the same way: how fast they learn, how decisive and how patient they are, how much they wander, and how quick they are to learn four things: what hurts (pain, injury, and fear), what feeds them (hunger and thirst), being under water (running short of air, not swimming), and others (loneliness, crowding, and anger from other creatures' company). A line that is quick to learn what keeps it alive tends to last, so over many generations a population can change.
 
-There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves themselves in winter.
+There is also a seasonal rhythm: how strongly a creature fattens in autumn and saves themselves in winter. That is all in the genes. So, in part, are how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
 
 The traits and the seasonal rhythm are on the [[Owner's Kit]]'s Temperament page, and the mind's own genes on the [[Mind Kit]]'s Genes page.
 
@@ -991,15 +992,16 @@ Grendels and ettins grow from babies as norns do, and shrink a little when senil
 
 ## Grendel and ettin personalities
 
-Each kind of grendel, and the ettins, have ways of their own, built on what their genes already hold. They are on unless you untick **Grendel and ettin personalities** in File > Preferences > World (each world keeps its own choice).
+Each kind of grendel, and the ettins, have ways of their own. Every one of these ways is a gene, with a copy from each parent, so each creature has it a little weaker or stronger than the next. They are on unless you untick **Grendel and ettin personalities** in File > Preferences > World (each world keeps its own choice).
 
 - **Bulbous grendels** never tire. They lie up at the lair by day and prowl by night, angry at norns and a bully to ettins, and they take any eggs they find back to the lair. They carry germs without falling ill. One won over by a norn's long kindness stops hitting that norn, and may stand up for them.
 - **Boney grendels** are about by day and go home to the lair at night, in a pack. Scavengers, they go for the weak, the young, the ill, and the dead, and run from a crowd of norns. Thieves, they snatch food and run home with it. They carry germs without falling ill. They learn quickly and are won over more easily, and mothers stay near the eggs.
 - **Grouchy grendels** are gluttons, always hungry, and thieves that carry food off to the lair. They are deaf to the hand: they learn no words from it and take no orders. Loners, they are angered by other creatures' pats, slaps, and chatter, keep out of crowds, and keep only ettins' company. They know no fear, carry no germs (though they can fall ill), are about by day and asleep at night, and are born knowing little but learn quickly.
 - **Ettins** gather gadgets and toys and leave them in a hoard somewhere quiet; they carry eggs left lying about to the incubator, and food to where creatures are hungry; they are drawn to machines and switch them on; they seek norns when lonely, leave a crowd, and keep away from grendels.
+- **Children of two kinds**, where a world allows them, have some of both parents' ways, each about half as strong. Bred with their own kind again, a way can fade out of a line or come back in full; a norn with an ettin for a grandparent may still hoard a little.
 - **Scents:** each kind gives off a scent of its own, which the others come to know, and the lair, the ettins' den, the incubator, and each ettin's hoard have theirs (see [[Scents]]). A norn that falls ill soon after being near a grendel learns to keep away from grendels' scent, and the young learn it the same way. Grouchy grendels carry no germs, so they give off no grendel scent for norns to fear.
 - **Breeding:** each kind breeds with its own. Bulbous and Boney grendels and ettins are fertile, and long for a mate, only while an adult of the other sex of their kind lives somewhere in the world; without one they have no young. Grouchy grendels have no mates: now and then a grown female lays a lone egg of their own (about one grown grouchy grendel in three, once).
-- **The [[Health Kit]]** names a grendel's or ettin's kind: rest the pointer on it for what that means for this one, and whether they are fertile now.
+- **The [[Health Kit]]** names a grendel's or ettin's kind: rest the pointer on it for the ways this one has, which of them are weak or strong, and whether they are fertile now. A norn with ways from another kind has them listed there too.
 
 ### With the personalities off
 
@@ -1158,7 +1160,7 @@ Show any of them on the Ecology Kit's map; "Tint the world, too" colours the mai
 
 ### Making your own
 
-The rules are in the plain-text file pheromones.txt. The [[Pheromone Guide]] has every word they can use, its own notes explain them again, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; grendel.bulbous, grendel.boney, and grendel.grouchy name one kind of grendel.
+The rules are in the plain-text file pheromones.txt. The [[Pheromone Guide]] has every word they can use, its own notes explain them again, and it has examples to switch on: alarm, danger, kindness, and trails. Take a copy from Zeetures's page on GitHub (in its additions folder), change it, and put it in your Zeetures folder (see [[Where things are kept]]). It is read each time a world opens. The rules between the lines "personalities" and "end personalities" stop while a world's grendel and ettin personalities are off; any.food-thief and the like name creatures with that way in their genes, and the rule is as strong as the way is in each.
 
 ## Pheromone Guide
 
@@ -1180,6 +1182,7 @@ A rule begins with who it is for:
 - **breed:** one of the breed whose rules these are. Only in the Breed Builder.
 - **others:** any creature who is not of the breed. Only in the Breed Builder.
 - **any, norn, grendel, ettin:** any creature, or one of that kind. One kind of grendel is grendel.bulbous, grendel.boney, or grendel.grouchy.
+- **any.** and a way, such as any.egg-thief: creatures with that way in their genes, whatever their kind (see [[Grendel and ettin personalities]]). The rule is as strong as the way is in each of them. The ways: lair-by-day, night-prowler, ettin-bully, egg-thief, lair-by-night, pack, hunter, crowd-wary, egg-guard, scavenger, food-thief, loner, ettin-company, hoarder, egg-keeper, feeder, norn-company, crowd-leaver, and grendel-shy.
 - **:female** or **:male** after it: that sex alone, as in breed:female.
 - **@** and an age after that: baby, child, adolescent, youth, adult, old, or senile, or from one to another, as in breed:male@youth-old.
 - **object** and three numbers, its family, genus, and species: a thing instead of a creature. A 0 stands for any. Things can only emit.
@@ -1859,7 +1862,7 @@ New to it? The [[Breed Builder Tutorial]] takes you from a first breed in ten mi
 - **1. Start:** norn, grendel, or ettin; a name; and whether to mix the game's own breeds or draw your own.
 - **2. Look:** choose whose head, body, arms, legs, and tail they have, or bring in your drawings.
 - **3. Colour:** colours for all of them, or for the females alone.
-- **4. Nature:** what they are like, how big they are, and how long they live.
+- **4. Nature:** what they are like, how big they are, how long they live, whose habits they have (see below), and how closely the first of them are related.
 - **5. Abilities:** flight, hopping (see [[Hopping]]), breathing, and gifts. Leave it alone for creatures who walk, climb, swim, and breathe air.
 - **6. Egg and voice:** the egg they hatch from, and how they sound.
 - **7. Finish:** try them, keep them, or share them.
@@ -1895,6 +1898,16 @@ A breed that flies on wings on its body can have a second drawing of the body, w
 - **Export Zip:** one file for other players, who bring it in through the Hatchery's Breeds tab. Parts taken from the game's own breeds are not in it: each player's own copy of Creatures 2 supplies those.
 
 All fourteen parts are needed before a breed can go into the game.
+
+### What is in their genes
+
+All that a breed is given is in its genes, so its young have it too, and pass it on.
+
+- **Habits:** at Nature, choose whose they have: none, a grendel's of one kind, or an ettin's. In Advanced, on the Genome tab's **Habits and family** page, set each habit by itself, from never to strongly: a norn who minds the eggs, or an ettin who never hoards. See [[Grendel and ettin personalities]] for what they do.
+- **Founders:** unrelated, from a small herd, or all of one family. Related founders suit a rare breed, but their line weakens sooner when bred only with itself (see [[Breeding and eggs]], Inbreeding).
+- **Growing up** (Advanced, Habits and family): how soon they age, how grown their brain is when they hatch, and how well it stands up to harm.
+- **Hidden weaknesses** (the same page): which harmful genes the first of them carry unseen.
+- **White patches** (Advanced, Colour): where a piebald one is white.
 
 ### Advanced
 

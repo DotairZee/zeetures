@@ -52,6 +52,7 @@
 #include "caosScript.h"
 #include "Engine.h"
 #include "World.h"
+#include "creatures/Nature.h"
 #include "Lift.h"
 #include "historyManager.h"
 #include "Map.h"
@@ -1958,6 +1959,7 @@ MindPerception oldCreature::buildPerception() {
 	p.brainFearScale = BrainOrgan::fearScale(this);
 	p.female = female;
 	p.genus = (int)genus;
+	p.machineMinder = Nature::way(this, Nature::MACHINE_MINDER);
 	p.breedsWith = Interbreeding::partners((int)genus);
 	unsigned int ndrives = (engine.version == 1) ? 16 : 17;
 	for (unsigned int i = 0; i < ndrives; i++)

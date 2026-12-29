@@ -61,8 +61,7 @@ const char* about(int g); // the needs behind a readiness (null for the four set
 const char* lowWord(int g); // "slow to learn"
 const char* highWord(int g); // "quick to learn"
 
-MindGenes roll();
-MindGenes child(const MindGenes& mum, const MindGenes& dad);
+MindGenes roll(); // (a founder's; one with parents has its genes': Nature.h)
 
 // the file beside a genome (Genetics/NAME.mind), as Temperaments::load
 bool load(const std::string& genomeName, MindGenes& m);
