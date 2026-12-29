@@ -973,6 +973,8 @@ void hearWord(oldCreature* c, int word, int amount, const Language::Hearing& h) 
 		const float temper = Temperaments::learningFactor(c->temperament, Temperaments::LEARN_WORDS_NEW);
 		gain = std::min(gain, hearingShare((int)c->getStage(), readiness * temper, massed, wordsKnown(c)));
 	}
+	if (!knew && c->inborn.words < 0.97f && amount > 0 && c->vocab[word] + gain < WORD_KNOWN)
+		Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "slowtongue", fmt::format("they were slow to learn \"{}\".", trim(engine.wordlist[word])));
 	int v = c->vocab[word] + gain;
 	c->vocab[word] = (unsigned char)std::min(v, 255);
 	Language::reached(c, word, c->vocab[word]);

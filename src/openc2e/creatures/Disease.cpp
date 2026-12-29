@@ -155,6 +155,10 @@ struct Body {
 	float cx = 0, cy = 0;
 };
 
+// It catches it by this chance, a weak immune system's many times more
+// (Inbreeding.h), and is noted when only that did it.
+bool catches(const Body& b, const Strain& s, float chance);
+
 std::vector<Body> livingCreatures() {
 	std::vector<Body> out;
 	if (!world.history || !world.map)
@@ -210,6 +214,15 @@ void catchIt(const Body& b, const Strain& s, const char* how) {
 	announce(lifeLogEntry::fellIll, b.moniker, b.c, s);
 	world.history->tell(b.moniker, storyEntry::fellIll, "", s.name());
 	Kinds::noteCaught(b.c); // (near a grendel lately: it learns to be wary)
+}
+
+bool catches(const Body& b, const Strain& s, float chance) {
+	const float r = rand_float(0, 1);
+	if (r >= chance * b.c->inborn.catching)
+		return false;
+	if (r >= chance)
+		Inbreeding::noteTrouble(b.moniker, "weakimmunity", fmt::format("they caught {}, which they might have fought off.", s.name()));
+	return true;
 }
 
 void addGerms(int room, int strain, float amount) {
@@ -525,8 +538,7 @@ void tick() {
 			if (!s || g < 1.0f || !canCatch(b.c, b.agent, b.moniker, *s))
 				continue;
 			float ab = (float)b.c->getChemical((unsigned char)antibodyChem(*s));
-			float p = (g / 255.0f) * catchRate * (1.0f - ab / (float)immuneAntibody) * b.c->inborn.catching;
-			if (rand_float(0, 1) < p)
+			if (catches(b, *s, (g / 255.0f) * catchRate * (1.0f - ab / (float)immuneAntibody)))
 				catchIt(b, *s, "from the room");
 		}
 	}
@@ -551,7 +563,7 @@ void ateRotten(Agent* eater) {
 			if (s.home != 1 || !canCatch(b.c, b.agent, b.moniker, s))
 				continue;
 			float ab = (float)b.c->getChemical((unsigned char)antibodyChem(s));
-			if (rand_float(0, 1) < rottenCatch * (1.0f - ab / (float)immuneAntibody) * b.c->inborn.catching)
+			if (catches(b, s, rottenCatch * (1.0f - ab / (float)immuneAntibody)))
 				catchIt(b, s, "from rotten fruit");
 		}
 		return;
@@ -582,7 +594,7 @@ void sneeze(Agent* sneezer) {
 			continue;
 		for (int sid : what)
 			if (const Strain* s = findStrain(sid))
-				if (canCatch(b.c, b.agent, b.moniker, *s) && rand_float(0, 1) < sneezeCatch * b.c->inborn.catching)
+				if (canCatch(b.c, b.agent, b.moniker, *s) && catches(b, *s, sneezeCatch))
 					catchIt(b, *s, "a sneeze");
 	}
 	if (watching())

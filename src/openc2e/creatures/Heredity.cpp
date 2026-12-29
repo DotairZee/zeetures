@@ -553,6 +553,14 @@ void save(std::ostream& out) {
 	traitLines("heredity-trait-unborn", s_unbornTraits);
 }
 
+void importing(bool on) {
+	static std::set<std::string> worlds;
+	if (on)
+		worlds.swap(s_savedLoci), s_savedLoci.clear();
+	else
+		s_savedLoci.swap(worlds), worlds.clear();
+}
+
 bool readLine(const std::string& key, std::istringstream& l) {
 	if (key == "heredity-trait" || key == "heredity-trait-unborn") {
 		std::string who, dom, options;

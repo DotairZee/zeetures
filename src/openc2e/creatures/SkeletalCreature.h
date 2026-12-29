@@ -315,7 +315,8 @@ class SkeletalCreature : public Agent, public CreatureAgent {
 	// walks at total(); the Health Kit's Body tab shows each.
 	struct Pace {
 		float age = 1, energy = 1, traits = 1, health = 1, weather = 1;
-		float total() const { return age * energy * traits * health * weather; }
+		float inherited = 1; // (Inbreeding.h)
+		float total() const { return age * energy * traits * health * weather * inherited; }
 	};
 	Pace paceNow();
 	// how big it is drawn, whatever its pose: its body's and head's pictures'

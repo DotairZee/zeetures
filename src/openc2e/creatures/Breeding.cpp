@@ -1021,6 +1021,19 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 		return false;
 
 	static const bool test = devenv("OPENC2E_TEST_CONCEIVE") != nullptr;
+	// (the chance that a mating takes, but for inbred lines and their weaknesses)
+	auto takes = [&] {
+		return (mum->getFertile() / 255.0f) * (0.5f + 0.5f * mum->getReceptive() / 255.0f) *
+											   stageFertility((int)mum->getStage()) * stageFertility((int)dad->getStage()) *
+											   Relationships::mateFactor(a, b) *
+											   // the breeding season (Temperament.h, SeasonalRhythm)
+											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
+												   dad->seasonalZ, (int)dad->getStage()) *
+											   // radiation (Exposure.h; owner, 2026-11-21)
+											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
+											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome()));
+	};
+	const float luck = rand_float(0, 1);
 	const char* why = nullptr;
 	if (mumBody->babymoniker != 0 || mum->getPregnant() != 0)
 		why = "she is already pregnant";
@@ -1057,18 +1070,13 @@ bool tryConceive(CreatureAgent* a, CreatureAgent* b) {
 	// her receptiveness adds to the chance rather than being required: with
 	// the body chemistry as openc2e runs it, a norn's fertility (105) rarely
 	// climbs high enough for her genes to make her receptive (2026-11-10)
-	else if (!test && rand_float(0, 1) > (mum->getFertile() / 255.0f) * (0.5f + 0.5f * mum->getReceptive() / 255.0f) *
-											   stageFertility((int)mum->getStage()) * stageFertility((int)dad->getStage()) *
-											   Relationships::mateFactor(a, b) *
-											   // the breeding season (Temperament.h, SeasonalRhythm)
-											   SeasonalRhythm::fertilityFactor((int)world.season, mum->seasonalZ, (int)mum->getStage(),
-												   dad->seasonalZ, (int)dad->getStage()) *
-											   // inbred lines and their weaknesses (Inbreeding.h)
-											   mum->inborn.fertility * dad->inborn.fertility *
-											   // radiation (Exposure.h; owner, 2026-11-21)
-											   Exposure::fertilityFactor(world.history->findMoniker(mum->getGenome())) *
-											   Exposure::fertilityFactor(world.history->findMoniker(dad->getGenome())))
+	else if (!test && luck > takes() * mum->inborn.fertility * dad->inborn.fertility) { // (Inbreeding.h)
 		why = "chance";
+		if (luck <= takes()) // (only that did it)
+			for (auto* c : {mum, dad})
+				if (c->inborn.fertility < 0.97f)
+					Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "lowfertility");
+	}
 	std::string mumMon = world.history->findMoniker(mum->getGenome());
 	std::string dadMon = world.history->findMoniker(dad->getGenome());
 	if (why) {

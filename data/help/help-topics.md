@@ -802,12 +802,12 @@ The pictures a creature is drawn with come from their breed, and their genes col
 A child whose parents are kin may pay for it, and it gets worse with every generation of close breeding.
 
 - **Hidden weaknesses:** eight inherited weaknesses, each a recessive gene: weak immunity, low fertility, short life, weak legs, brittle bones, short breath, slow to learn words, and tires quickly. One copy does no harm, and many creatures carry one unseen. A baby with a copy from both parents has the weakness. Unrelated parents seldom carry the same ones, but relatives often do.
-- **How inbred they are:** the young of a brother and sister are 25% inbred, and a line that goes on that way reaches 38%, 50%, 59%, 67%, and 73%. The higher it is, the worse any weakness is.
-- **It adds up:** the first generation has only its hidden weaknesses to fear. From the second, all the young are weaker: less fertile, shorter-lived, slower, and sooner ill.
-- **In the end:** from the fourth generation or so, some babies are born dying. They never wake, and nothing can save them. By the sixth, none live.
-- **The cure is new blood:** the young of one unrelated mate are not inbred at all, though they can still carry a weakness unseen. An egg from the [[Hatchery]] will do.
+- **Vigour genes:** sixty-four more genes keep a creature strong as long as their two copies of each are different. Kin share copies, so some of their young's match: about a quarter of them for a brother and sister's young. In a line that goes on that way it is 38%, 50%, 59%, 67%, and 73%, some babies more and some less. The more that match, the worse any weakness is.
+- **It adds up:** the first generation has mostly its hidden weaknesses to fear. From the second, the young are weaker: less fertile, shorter-lived, slower, and sooner ill.
+- **In the end:** with three in five of those genes matching, a baby is born dying. They never wake, and nothing can save them. In a line of brothers and sisters that is a few in the third generation, about half in the fourth, and nearly all from the sixth.
+- **The cure is new blood:** the young of one unrelated mate have different copies again, though they can still carry a weakness unseen. An egg from the [[Hatchery]] will do.
 
-Creatures avoid their own close kin while there is anyone else. In a world with only a few families there may not be, so bring in someone new now and then. The [[Breeder's Kit]]'s Insemination page says how inbred a pair's young would be, and the Body tab of the [[Health Kit]] shows a creature's own weaknesses and the ones they carry. Creatures from before version 0.106.0 are as healthy as they were, but their families count for their young.
+Creatures avoid their own close kin while there is anyone else. In a world with only a few families there may not be, so bring in someone new now and then. The [[Breeder's Kit]]'s Insemination page says what a pair's young may expect, from both parents' genes. In the [[Health Kit]], the Body page shows a creature's own genes, and the Fitness page says when a weakness is causing trouble. Creatures who hatched before version 0.106.0 are as healthy as they were, but their families count for their young.
 
 ### Eggs
 
@@ -1496,6 +1496,7 @@ How a creature's body is, and what to do about it.
 - **Body temperature, pulse, and life stage.** The first two draw the last two minutes as a line while the page is open. Click the temperature to change between Celsius and Fahrenheit.
 - **Illness:** what they have, for how long, and how far their antibodies have come, with what they are immune to for now. For a grendel, what they carry. The **?** beside the heading opens [[Illness and medicine]].
 - **The illness card,** under each illness: its symptom and the chemical the germs make that brings it on (coughing, from Histamine B), the germ's antigen and the antibody that fights it (Antigen 5, fought by Antibody 5), when it will be over, and what speeds recovery. It is read from the creature's own genes, so it is right for any breed. It does not name a cure: the Doctor page and the [[Ecology Kit]]'s Analyse page show what each thing gives, and the rest is for you to work out. Rest the pointer on the card for where the [[Science Kit]] lists each chemical.
+- **Inherited trouble:** shown only while an inherited weakness is doing harm: which one, what it is doing, and when it last did, such as a fall that hurt them more, or an illness they might have fought off. See [[Breeding and eggs]], Inbreeding.
 - **Their kind:** for a grendel or an ettin, which kind they are (bulbous, Boney, grouchy, or ettin); rest the pointer on it for their ways and whether they are fertile now. Shown while the [[Grendel and ettin personalities]] are on.
 - **Weakest organs:** the five worst. The button beneath opens them all in the [[Science Kit]].
 
@@ -1508,7 +1509,7 @@ All seventeen needs as their body makes them. The longer and redder the bar, the
 How they are built: walking pace, size against others of their age, the breeds each part comes from, and their milk.
 
 - **Colour:** the colour morphs their genes give them, and any they carry unseen; then their **tint**, how their own pigment genes colour them, with the tints of their parents who are in the world. The two squares show a plain orange-brown fur without the tint and with it. Rest the pointer on the line for the genes' amounts.
-- **Inherited health:** the weaknesses they were born with, any they carry unseen, and how inbred they are. See [[Breeding and eggs]], Inbreeding.
+- **Inherited health:** the weaknesses they were born with, any they carry unseen, and how many of their vigour genes have matching copies. See [[Breeding and eggs]], Inbreeding.
 - **Also changing how they look:** anything else that alters their colours now, such as age, wet, or lightning.
 
 ### Flight

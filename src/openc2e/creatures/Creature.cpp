@@ -681,6 +681,8 @@ void c2Creature::updateUnderwater() {
 	}
 	if (underwater) {
 		underwaterTicks++;
+		if (breathHeld < breathTicks && inborn.breath > 1.05f && underwaterTicks % 50 == 0 && world.history)
+			Inbreeding::noteTrouble(world.history->findMoniker(genome), "shortbreath");
 		if (breathHeld < breathTicks)
 			breathHeld = std::min(breathTicks, breathHeld + 1 + (rand_float(0, 1) < inborn.breath - 1 ? 1u : 0u) + (inborn.breath > 2 && rand_float(0, 1) < inborn.breath - 2 ? 1u : 0u)); // holding its breath: the air sense stays as it was
 		else

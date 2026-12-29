@@ -251,6 +251,26 @@ static void FitnessPage() {
 	else
 		KitNote("Held back by their weakest organ, %s.", weakName.c_str());
 
+	// inherited weaknesses while they do harm (Inbreeding.h; owner,
+	// 2026-12-29: "noted somewhere in the Health Kit when they are causing
+	// issues"): nothing here for a creature they do not trouble
+	if (c->isAlive() && KitRecordsOf(a)) {
+		const std::string mon = KitRecordsOf(a)->getMonikerName();
+		if (const auto all = Inbreeding::troubles(mon); !all.empty()) {
+			KitHeading("Inherited trouble", "Breeding and eggs");
+			for (auto& i : all) {
+				std::string when;
+				if (!i.now) {
+					const unsigned int ago = world.worldtickcount - std::min(world.worldtickcount, i.tick);
+					when = ago < 600 ? " (just now" : fmt::format(" ({} ago", KitAgeText(ago, false));
+					when += i.times > 1 ? fmt::format(", {} times in all)", i.times) : ")";
+				}
+				KitNoteColored(i.now ? ImVec4(1, 0.6f, 0.5f, 1) : ImVec4(1, 0.8f, 0.5f, 1), "%s: %s%s", i.name.c_str(), i.what.c_str(), when.c_str());
+			}
+			KitNote("Passed down by their parents. The Body page lists the genes.");
+		}
+	}
+
 	// the readings
 	float t = temperatureOf(c);
 	int bpm = pulseOf(c);
@@ -457,6 +477,7 @@ static void BodyPage() {
 			if (f.key == "fast" || f.key == "slow" || f.key == "giant") // (a giant: a little slower)
 				traits += (traits.empty() ? "" : ", ") + f.name;
 		add(traits.empty() ? "Traits" : traits, pace.traits);
+		add("Inherited weakness", pace.inherited); // (Inbreeding.h)
 		add(BrainOrgan::daze(c) > 0 ? "Dazed" : "Brain's age", pace.health);
 		add(Weather::spell() == Weather::HEATWAVE ? "Heatwave" : pace.weather > 1.0f ? "Wind at their back" : "Into the wind", pace.weather);
 		std::string line;
@@ -623,6 +644,7 @@ static void BodyPage() {
 		};
 		const std::vector<std::string> weak = Heredity::shownNames(mon, "health"), carried = Heredity::carriedNames(mon, "health");
 		const float inbred = Inbreeding::of(mon);
+		const int match = Inbreeding::matching(mon);
 		if (Inbreeding::doomedFor(mon) >= 0)
 			ImGui::TextWrapped("Born too inbred to live: they will not wake.");
 		ImGui::TextWrapped("%s", weak.empty() ? "No inherited weaknesses." : ("Inherited weaknesses: " + list(weak) + ".").c_str());
@@ -631,10 +653,15 @@ static void BodyPage() {
 			for (auto& l : Heredity::loci())
 				if (std::string(l.group) == "health" && Heredity::strength(mon, l.key) > 0)
 					tip += fmt::format("{}: {}\n", l.name, l.description);
-			ImGuiUtils::SetTooltip("%sThe more inbred they are, the worse it is.", tip.c_str());
+			ImGuiUtils::SetTooltip("%sThe more of their vigour genes match, the worse it is.", tip.c_str());
 		}
-		if (inbred >= 0.06f)
-			ImGui::TextWrapped("Their parents were kin: %.0f%% inbred%s.", inbred * 100, Inbreeding::fade(inbred) > 0 ? ", so weaker, less fertile, and shorter-lived" : "");
+		ImGui::TextWrapped("Vigour genes: %d of %d have matching copies%s.", match, Inbreeding::VIGOUR,
+			match < 4				  ? ""
+			: Inbreeding::before(mon) ? ", which does them no harm, as they hatched before 0.106.0"
+			: Inbreeding::fade(inbred) > 0.05f ? ", so they are weaker, less fertile, and shorter-lived"
+											   : ", from parents who were kin");
+		if (ImGui::IsItemHovered())
+			ImGuiUtils::SetTooltip("%d genes, each with a copy from either parent. Two different copies keep a creature strong.\nKin share copies, so more of their young's match: about a quarter for a brother and sister's.\nThe more that match, the weaker they are; from %d, a baby is born dying.", Inbreeding::VIGOUR, (int)std::ceil(Inbreeding::LETHAL * Inbreeding::VIGOUR));
 		if (!carried.empty()) {
 			ImGui::TextWrapped("Carries unseen: %s.", list(carried).c_str());
 			if (ImGui::IsItemHovered())

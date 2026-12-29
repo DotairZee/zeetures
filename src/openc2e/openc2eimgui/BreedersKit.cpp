@@ -640,31 +640,32 @@ static void InseminationPage() {
 
 	KitHeading("Kinship");
 	std::string kin = d.source == 2 ? std::string() : kinship(mumMon, d.moniker, d.female);
-	// how inbred their young would be (Inbreeding.h), reckoned when the pair
+	// how inbred their young would be, from both parents' genes
+	// (Inbreeding.h), reckoned when the pair
 	// or the family records change
-	float share = 0;
+	Inbreeding::Young young;
 	if (d.source != 2 && !mumMon.empty() && !d.moniker.empty()) {
 		static std::pair<std::string, std::string> pair;
 		static unsigned int generation = ~0u;
-		static float reckoned = 0;
+		static Inbreeding::Young reckoned;
 		if (pair != std::make_pair(mumMon, d.moniker) || generation != historyManager::lineageGeneration) {
 			pair = {mumMon, d.moniker};
 			generation = historyManager::lineageGeneration;
 			reckoned = Inbreeding::ofYoung(mumMon, d.moniker);
 		}
-		share = reckoned;
+		young = reckoned;
 	}
 	if (d.source == 2)
 		ImGui::TextDisabled("A genome file: no family records.");
-	else if (kin.empty() && share > 0)
+	else if (kin.empty() && young.inbred >= 0.02f)
 		ImGui::TextColored(amber, "%s", closeKin(mumMon, d.moniker) ? "Kin: one descends from the other." : "Kin, further back in the family.");
 	else if (kin.empty())
 		ImGui::TextColored(green, "Not kin: no shared parents or grandparents on record.");
 	else
 		ImGui::TextColored(amber, "%s is %s.", d.name.c_str(), kin.c_str());
-	if (const std::string say = Inbreeding::prospects(share); !say.empty()) {
-		ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(share) > 0 ? red : amber);
-		ImGui::TextWrapped("Their young would be %.0f%% inbred. %s", share * 100, say.c_str());
+	if (const std::string say = Inbreeding::prospects(young); !say.empty()) {
+		ImGui::PushStyleColor(ImGuiCol_Text, Inbreeding::fade(young.inbred) > 0.05f ? red : amber);
+		ImGui::TextWrapped("About %.0f of their young's %d vigour genes would have matching copies (%.0f%% inbred). %s", young.inbred * Inbreeding::VIGOUR, Inbreeding::VIGOUR, young.inbred * 100, say.c_str());
 		ImGui::PopStyleColor();
 	}
 

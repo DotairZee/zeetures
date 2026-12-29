@@ -3307,8 +3307,11 @@ void SkeletalCreature::stepTiredness() {
 	if (stage < 0 || stage > 6)
 		return;
 	if (auto* oc = dynamic_cast<oldCreature*>(creature))
-		if (const float p = chance[stage] + oc->inborn.tiring; p > 0 && rand_float(0, 1) < p)
+		if (const float p = chance[stage] + oc->inborn.tiring, r = p > 0 ? rand_float(0, 1) : 1.0f; r < p) {
 			oc->addChemical(6, 1);
+			if (r >= chance[stage] && world.history) // (only its weakness did it)
+				Inbreeding::noteTrouble(world.history->findMoniker(oc->getGenome()), "quicktiring");
+		}
 }
 
 // C2: a walking pace by life stage (owner, 2026-11-10: vigor with age): the
@@ -3338,7 +3341,7 @@ SkeletalCreature::Pace SkeletalCreature::paceNow() {
 	p.traits = Lightning::paceFactor(this);
 	if (auto* oc = dynamic_cast<oldCreature*>(creature)) {
 		p.energy = oc->temperament.factor(ENERGY, 0.12f);
-		p.traits *= oc->inborn.pace;
+		p.inherited = oc->inborn.pace;
 	}
 	p.health = (1.0f - 0.4f * BrainOrgan::daze(creature)) * (1.0f - 0.25f * BrainOrgan::symptoms(creature)); // (dazed, or its brain's age showing: slow)
 	p.weather = Weather::paceFactor(this, direction == 2); // (slow in a heatwave, and walking into the wind)
@@ -3640,8 +3643,11 @@ void SkeletalCreature::landed(float height) {
 	bool water = r && r->type == 2;
 	// (a giant falls harder: Lightning.h)
 	float heavier = Lightning::fallFactor(this);
-	if (auto* c = dynamic_cast<oldCreature*>(creature)) // (brittle bones: Inbreeding.h)
+	if (auto* c = dynamic_cast<oldCreature*>(creature)) { // (brittle bones: Inbreeding.h)
 		heavier *= c->inborn.falls;
+		if (c->inborn.falls > 1.05f && !water && height > 100.0f && world.history)
+			Inbreeding::noteTrouble(world.history->findMoniker(c->getGenome()), "brittlebones", fmt::format("a fall hurt them {:.1f} times as much.", c->inborn.falls));
+	}
 	float pain = water ? 0.0f : std::clamp((height - 100.0f) * 0.6f * heavier, 0.0f, 255.0f);
 	float injury = water ? 0.0f : std::clamp((height - 300.0f) * 0.4f * heavier, 0.0f, 255.0f);
 	auto* oc = dynamic_cast<oldCreature*>(creature);

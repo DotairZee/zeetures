@@ -15,22 +15,43 @@
 #include "common/devenv.h"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <fmt/core.h>
 #include <map>
 #include <ostream>
+#include <set>
+#include <utility>
 #include <vector>
 
 namespace Inbreeding {
 
 namespace {
 
-struct Record {
-	float inbred = 0;
-	int doomLeft = -1; // ticks, -1: not doomed
+// a creature's vigour genes: which variant (0-4095) each copy is, the
+// mother's and the father's
+struct Genes {
+	std::array<std::array<uint16_t, 2>, VIGOUR> copy{};
+	bool founder = false; // (as its moniker gives them: not saved)
+	bool before = false; // (hatched before close breeding did harm)
+	int matching() const {
+		return (int)std::count_if(copy.begin(), copy.end(), [](auto& c) { return c[0] == c[1]; });
+	}
 };
-std::map<std::string, Record> s_records; // by moniker
-std::map<std::string, float> s_unborn; // by the child's genome name
+constexpr uint16_t VARIANTS = 4096; // (two characters in a save)
+constexpr float MUTATION = 0.00025f; // a new variant, a copy (Heredity.cpp's rate)
+std::map<std::string, Genes> s_genes; // by moniker
+std::map<std::string, Genes> s_unborn; // by the child's genome name
+std::map<std::string, int> s_doomed; // ticks left, by moniker
+std::set<std::string> s_harmed; // hatched under 0.106.0, which kept no genes: not "before"
+struct Event {
+	unsigned int tick = 0;
+	int times = 0;
+	std::string what;
+};
+std::map<std::string, std::map<std::string, Event>> s_troubles; // by moniker, then weakness
 
 bool off() {
 	static const bool no = devenv("OPENC2E_NO_INBREEDING") != nullptr;
@@ -41,60 +62,96 @@ bool watching() {
 	return on;
 }
 
-// one remade by the Metamorph Device is its former self
-std::string selfOf(std::string m) {
-	for (int i = 0; i < 20 && world.history && world.history->hasMoniker(m) && world.history->getMoniker(m).metamorph; i++)
-		m = world.history->getMoniker(m).mother;
-	return m;
+uint32_t hashOf(const std::string& s) { // (FNV-1a, its bits stirred: the same on every system)
+	uint32_t h = 2166136261u;
+	for (unsigned char c : s)
+		h = (h ^ c) * 16777619u;
+	h ^= h >> 16, h *= 0x7feb352du;
+	h ^= h >> 15, h *= 0x846ca68bu;
+	return h ^ h >> 16;
 }
 
-std::pair<std::string, std::string> recorded(const std::string& m) {
-	if (!world.history || !world.history->hasMoniker(m))
-		return {};
-	const monikerData& d = world.history->getMoniker(m);
-	return {selfOf(d.mother), selfOf(d.father)};
+// a founder's copies, all different; the same each time for a moniker
+uint16_t founderCopy(const std::string& moniker, int gene, int which) {
+	const std::string g = "/vigour/" + std::to_string(gene) + "/";
+	const uint32_t a = hashOf(moniker + g + "0") % VARIANTS;
+	return (uint16_t)(which == 0 ? a : (a + 1 + hashOf(moniker + g + "1") % (VARIANTS - 1)) % VARIANTS);
 }
 
-// Kinship (Wright, Malecot) within a pedigree cut off at DEPTH generations:
-// phi(a, a) = (1 + phi(its parents)) / 2; phi(a, b) = the mean of phi(a's
-// parents, b), a being the one of the two that is no ancestor of the other
-struct Pedigree {
-	std::map<std::string, int> index;
-	std::vector<std::pair<int, int>> parents; // -1: unknown, or too far back
-	std::vector<int> generation; // 0 without parents; an ancestor's is always lower
-	std::map<std::pair<int, int>, double> known;
-
-	int add(const std::string& m) {
-		auto [it, isNew] = index.emplace(m, (int)parents.size());
-		if (isNew)
-			parents.push_back({-1, -1});
+// One seen for the first time: a founder's, or, with parents on record, a
+// copy from each of theirs (by its moniker, so the same each time): the
+// creatures of worlds from before these genes. A line is followed back
+// without recursion, as long as it is.
+Genes& genesOf(const std::string& moniker) {
+	if (auto it = s_genes.find(moniker); it != s_genes.end())
 		return it->second;
+	auto parentsOf = [](const std::string& m) {
+		std::pair<std::string, std::string> p;
+		if (world.history && world.history->hasMoniker(m)) {
+			const monikerData& d = world.history->getMoniker(m);
+			p = {d.mother == m ? "" : d.mother, d.father == m ? "" : d.father};
+		}
+		return p;
+	};
+	std::vector<std::string> todo{moniker};
+	std::set<std::string> begun;
+	while (!todo.empty()) {
+		const std::string m = todo.back();
+		if (s_genes.count(m)) {
+			todo.pop_back();
+			continue;
+		}
+		const auto [mum, dad] = parentsOf(m);
+		if (begun.insert(m).second) {
+			bool wait = false;
+			for (auto* p : {&mum, &dad})
+				if (!p->empty() && !s_genes.count(*p) && !begun.count(*p)) // (begun: a broken record, its own ancestor)
+					todo.push_back(*p), wait = true;
+			if (wait)
+				continue;
+		}
+		Genes g;
+		g.founder = mum.empty() && dad.empty();
+		g.before = !g.founder && !s_harmed.count(m);
+		const bool remade = !mum.empty() && world.history->getMoniker(m).metamorph; // (the same creature)
+		for (int i = 0; i < VIGOUR; i++)
+			for (int k = 0; k < 2; k++) {
+				const std::string& p = k == 0 ? mum : dad;
+				auto from = p.empty() ? s_genes.end() : s_genes.find(p);
+				if (remade && s_genes.count(mum))
+					g.copy[i][k] = s_genes[mum].copy[i][k];
+				else if (from == s_genes.end())
+					g.copy[i][k] = founderCopy(p.empty() ? m : p, i, k);
+				else
+					g.copy[i][k] = from->second.copy[i][hashOf(m + "/from/" + std::to_string(i) + (k ? "/f" : "/m")) & 1];
+			}
+		s_genes[m] = g;
+		todo.pop_back();
 	}
-	int generationOf(int i, int guard = 0) {
-		if (generation[i] >= 0 || guard > 64)
-			return std::max(generation[i], 0);
-		int g = 0;
-		for (int p : {parents[i].first, parents[i].second})
-			if (p >= 0)
-				g = std::max(g, 1 + generationOf(p, guard + 1));
-		return generation[i] = g;
+	return s_genes[moniker];
+}
+
+const char* const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+std::string written(const Genes& g) {
+	std::string s;
+	for (auto& c : g.copy)
+		for (uint16_t v : c)
+			s += LETTERS[v >> 6 & 63], s += LETTERS[v & 63];
+	return s;
+}
+
+bool readGenes(const std::string& s, Genes& g) {
+	if (s.size() != VIGOUR * 4)
+		return false;
+	for (size_t i = 0; i < s.size(); i += 2) {
+		const char *a = std::strchr(LETTERS, s[i]), *b = std::strchr(LETTERS, s[i + 1]);
+		if (!a || !b || !*a || !*b)
+			return false;
+		g.copy[i / 4][i / 2 % 2] = (uint16_t)((a - LETTERS) << 6 | (b - LETTERS));
 	}
-	double phi(int a, int b) {
-		if (a < 0 || b < 0)
-			return 0;
-		if (generation[a] < generation[b] || (generation[a] == generation[b] && a < b))
-			std::swap(a, b); // (a: the later one, never the other's ancestor)
-		if (a != b && generation[a] == 0)
-			return 0;
-		auto it = known.find({a, b});
-		if (it != known.end())
-			return it->second;
-		known[{a, b}] = 0; // (a broken record, someone their own ancestor, comes back here)
-		const double v = a == b ? 0.5 * (1 + phi(parents[a].first, parents[a].second)) : 0.5 * (phi(parents[a].first, b) + phi(parents[a].second, b));
-		known[{a, b}] = v;
-		return v;
-	}
-};
+	return true;
+}
 
 const std::vector<const Heredity::Locus*>& healthGenes() {
 	static const std::vector<const Heredity::Locus*> all = [] {
@@ -109,44 +166,12 @@ const std::vector<const Heredity::Locus*>& healthGenes() {
 
 } // namespace
 
-float ofPair(const std::string& a, const std::string& b, const Parents& parentsOf) {
-	if (a.empty() || b.empty())
-		return 0;
-	Pedigree p;
-	std::vector<std::string> now{a, b};
-	const int ia = p.add(a), ib = p.add(b);
-	std::map<std::string, bool> done;
-	for (int depth = 1; depth < DEPTH && !now.empty(); depth++) {
-		std::vector<std::string> next;
-		for (auto& m : now) {
-			if (done[m])
-				continue;
-			done[m] = true;
-			const auto [mum, dad] = parentsOf(m);
-			const int i = p.add(m), im = mum.empty() || mum == m ? -1 : p.add(mum), id = dad.empty() || dad == m ? -1 : p.add(dad);
-			p.parents[i] = {im, id};
-			for (auto* x : {&mum, &dad})
-				if (!x->empty() && !done.count(*x))
-					next.push_back(*x);
-		}
-		now.swap(next);
-	}
-	p.generation.assign(p.parents.size(), -1);
-	for (size_t i = 0; i < p.parents.size(); i++)
-		p.generationOf((int)i);
-	return (float)p.phi(ia, ib);
-}
-
 float fade(float inbred) {
 	return std::clamp((inbred - 0.25f) / 0.45f, 0.0f, 1.0f);
 }
 
 float severity(float inbred) {
 	return 0.4f + 0.6f * std::clamp((inbred - 0.2f) / 0.4f, 0.0f, 1.0f);
-}
-
-float doomChance(float inbred) {
-	return std::clamp((inbred - 0.55f) / 0.17f, 0.0f, 1.0f);
 }
 
 Effects effectsFor(unsigned int weaknesses, float inbred) {
@@ -195,71 +220,156 @@ Effects effectsOf(const std::string& moniker) {
 	return effectsFor(w, of(moniker));
 }
 
-float ofYoung(const std::string& mum, const std::string& dad) {
-	return ofPair(selfOf(mum), selfOf(dad), recorded);
+int matching(const std::string& moniker) {
+	return moniker.empty() ? 0 : genesOf(moniker).matching();
+}
+
+bool before(const std::string& moniker) {
+	return !moniker.empty() && genesOf(moniker).before;
 }
 
 float of(const std::string& moniker) {
-	auto it = s_records.find(moniker);
-	return it == s_records.end() ? 0.0f : it->second.inbred;
+	return moniker.empty() || before(moniker) ? 0.0f : matching(moniker) / (float)VIGOUR;
 }
 
-std::string prospects(float f) { // (player-visible: British)
-	if (f < 0.06f)
+// Each gene's chance to match, from the four ways the copies can fall; then
+// how many match in all, gene by gene.
+Young ofYoung(const std::string& mum, const std::string& dad) {
+	Young y;
+	if (mum.empty() || dad.empty())
+		return y;
+	const Genes m = genesOf(mum), d = genesOf(dad);
+	std::array<double, VIGOUR + 1> chance{};
+	chance[0] = 1;
+	double sum = 0;
+	for (int i = 0; i < VIGOUR; i++) {
+		double p = 0;
+		for (uint16_t a : m.copy[i])
+			for (uint16_t b : d.copy[i])
+				p += a == b ? 0.25 : 0;
+		sum += p;
+		for (int n = i + 1; n >= 0; n--)
+			chance[n] = chance[n] * (1 - p) + (n > 0 ? chance[n - 1] * p : 0);
+	}
+	y.inbred = (float)(sum / VIGOUR);
+	for (int n = 0; n <= VIGOUR; n++)
+		if (lethal(n / (float)VIGOUR))
+			y.dying += (float)chance[n];
+	return y;
+}
+
+std::string prospects(const Young& y) { // (player-visible: British)
+	if (y.inbred < 0.06f)
 		return "";
-	if (doomChance(f) >= 1)
-		return "None of their young would live.";
-	if (doomChance(f) > 0)
-		return fmt::format("About {} in 10 of their young would be born dying, and the rest frail.", std::clamp((int)std::lround(doomChance(f) * 10), 1, 9));
-	if (fade(f) > 0)
+	if (y.dying >= 0.95f)
+		return "Hardly any of their young would live.";
+	if (y.dying >= 0.05f)
+		return fmt::format("About {} in 10 of their young would be born dying, and the rest frail.", std::clamp((int)std::lround(y.dying * 10), 1, 9));
+	if (fade(y.inbred) > 0.05f)
 		return "Their young would be weaker, less fertile, and shorter-lived, and hidden weaknesses likely.";
 	return "Hidden weaknesses are likelier to show in their young.";
 }
 
+// ---- what is troubling them ----
+
+void noteTrouble(const std::string& moniker, const char* key, const std::string& what) {
+	if (moniker.empty() || off())
+		return;
+	Event& e = s_troubles[moniker][key];
+	e.tick = world.worldtickcount;
+	e.times++;
+	if (!what.empty())
+		e.what = what;
+}
+
+std::vector<Trouble> troubles(const std::string& moniker) {
+	std::vector<Trouble> out;
+	if (moniker.empty() || off())
+		return out;
+	const Effects e = effectsOf(moniker);
+	auto name = [&](const char* key) {
+		const Heredity::Locus* l = Heredity::findLocus(key);
+		return l && Heredity::strength(moniker, key) > 0 ? std::string(l->name) : std::string("Low vigour");
+	};
+	if (doomedFor(moniker) >= 0)
+		out.push_back({"Too inbred to live", fmt::format("{} of their {} vigour genes have matching copies. They will not wake, and nothing can save them.", matching(moniker), VIGOUR), true});
+	if (e.pace < 0.97f)
+		out.push_back({name("weaklegs"), fmt::format("they walk {:.0f}% slower.", (1 - e.pace) * 100), true});
+	if (e.lifespan < 0.97f)
+		out.push_back({name("shortlife"), fmt::format("they are ageing {:.0f}% faster.", (1 / e.lifespan - 1) * 100), true});
+	std::vector<Trouble> past;
+	if (auto it = s_troubles.find(moniker); it != s_troubles.end())
+		for (auto& [key, ev] : it->second) {
+			if (world.worldtickcount > ev.tick + 18000) // (a day of the world: half an hour)
+				continue;
+			const char* said = key == "weakimmunity" ? "they caught an illness they might have fought off." : key == "lowfertility" ? "a mating came to nothing."
+																							   : key == "brittlebones"  ? "a fall hurt them more."
+																							   : key == "shortbreath"   ? "their breath ran down faster under water."
+																							   : key == "slowtongue"	? "a word they heard did not stick."
+																														: "walking tired them sooner.";
+			past.push_back({name(key.c_str()), ev.what.empty() ? said : ev.what, false, ev.tick, ev.times});
+		}
+	std::sort(past.begin(), past.end(), [](auto& a, auto& b) { return a.tick > b.tick; });
+	out.insert(out.end(), past.begin(), past.end());
+	return out;
+}
+
 int doomedFor(const std::string& moniker) {
-	auto it = s_records.find(moniker);
-	return off() || it == s_records.end() ? -1 : it->second.doomLeft;
+	auto it = s_doomed.find(moniker);
+	return off() || it == s_doomed.end() ? -1 : it->second;
 }
 
 int doomedTick(const std::string& moniker) {
-	auto it = s_records.find(moniker);
-	if (it == s_records.end() || it->second.doomLeft < 0)
+	auto it = s_doomed.find(moniker);
+	if (it == s_doomed.end())
 		return -1;
-	if (it->second.doomLeft > 0)
-		it->second.doomLeft--;
-	return it->second.doomLeft;
+	if (it->second > 0)
+		it->second--;
+	return it->second;
 }
 
 void conceived(const std::string& child, const std::string& mum, const std::string& dad, bool remade) {
 	if (child.empty())
 		return;
-	const float f = remade ? of(mum) : ofYoung(mum, dad);
-	if (f > 0)
-		s_unborn[child] = f;
+	Genes g;
+	if (remade && !mum.empty()) // (the Metamorph Device: the same creature remade)
+		g = genesOf(mum);
 	else
-		s_unborn.erase(child);
-	if (watching() || f >= 0.25f)
-		fmt::print("* INBREEDING: {} conceived by {} and {}: {:.0f}% inbred\n", child, mum, dad, f * 100);
+		for (int k = 0; k < 2; k++) {
+			const std::string& p = k == 0 ? mum : dad;
+			const Genes* from = p.empty() ? nullptr : &genesOf(p); // (no parent known: a founder's)
+			for (int i = 0; i < VIGOUR; i++) {
+				g.copy[i][k] = from ? from->copy[i][rand_bool() ? 1 : 0] : founderCopy(child, i, k);
+				if (rand_float(0, 1) < MUTATION)
+					g.copy[i][k] = (uint16_t)rand_int32(0, VARIANTS - 1);
+			}
+		}
+	g.founder = false;
+	s_unborn[child] = g;
+	if (watching() || g.matching() >= VIGOUR / 4)
+		fmt::print("* INBREEDING: {} conceived by {} and {}: {} of {} vigour genes match\n", child, mum, dad, g.matching(), VIGOUR);
 }
 
 void hatched(const std::string& genome, const std::string& moniker) {
-	Record r;
-	if (auto it = s_unborn.find(genome); it != s_unborn.end()) {
-		r.inbred = it->second;
-		s_unborn.erase(it);
-	}
-	if (moniker.empty())
+	if (moniker.empty()) {
+		s_unborn.erase(genome);
 		return;
-	if (!off() && rand_float(0, 1) < doomChance(r.inbred))
-		r.doomLeft = DOOM_TICKS;
-	if (r.inbred > 0)
-		s_records[moniker] = r;
+	}
+	if (auto it = s_unborn.find(genome); it != s_unborn.end()) {
+		s_genes[moniker] = it->second;
+		s_unborn.erase(it);
+	} else if (!s_genes.count(moniker)) // (an egg from before these genes)
+		s_harmed.insert(moniker);
+	const Genes g = genesOf(moniker);
+	const float inbred = of(moniker);
+	if (!off() && lethal(inbred))
+		s_doomed[moniker] = DOOM_TICKS;
 	const std::vector<std::string> weak = Heredity::shownNames(moniker, "health");
-	if (watching() || !weak.empty() || r.doomLeft >= 0) {
+	if (watching() || !weak.empty() || doomedFor(moniker) >= 0) {
 		std::string names;
 		for (auto& w : weak)
 			names += (names.empty() ? "" : ", ") + w;
-		fmt::print("* INBREEDING: {} hatched {:.0f}% inbred; weaknesses: {}{}\n", moniker, r.inbred * 100, names.empty() ? "none" : names, r.doomLeft >= 0 ? "; born dying" : "");
+		fmt::print("* INBREEDING: {} hatched, {} of {} vigour genes matching; weaknesses: {}{}\n", moniker, g.matching(), VIGOUR, names.empty() ? "none" : names, doomedFor(moniker) >= 0 ? "; born dying" : "");
 	}
 	if (off() || !world.history || !world.history->hasMoniker(moniker))
 		return;
@@ -269,54 +379,92 @@ void hatched(const std::string& genome, const std::string& moniker) {
 	for (auto* l : healthGenes())
 		if (Heredity::copies(moniker, l->key) == 2 && Heredity::carries(m.mother, l->key) && Heredity::carries(m.father, l->key))
 			Achievements::note("skeletons", moniker);
-	if (weak.empty() && r.inbred < 0.06f && std::max(of(m.mother), of(m.father)) >= 0.37f)
+	if (weak.empty() && inbred < 0.06f && std::max(of(m.mother), of(m.father)) >= 0.37f)
 		Achievements::note("fresh_blood", moniker);
 }
 
 void risen(const std::string& moniker, const std::string& was) {
-	if (moniker.empty())
+	if (moniker.empty() || was.empty())
 		return;
-	if (auto it = s_records.find(was); it != s_records.end()) {
-		Record r = it->second;
-		r.doomLeft = -1;
-		s_records[moniker] = r;
-	}
+	Genes g = genesOf(was);
+	g.founder = g.founder && moniker == was;
+	s_genes[moniker] = g;
+	s_doomed.erase(moniker);
 }
 
-void set(const std::string& moniker, float inbred, bool doomed) {
-	s_records[moniker] = Record{inbred, doomed ? DOOM_TICKS : -1};
+void set(const std::string& moniker, int matching, bool doomed) {
+	Genes g;
+	for (int i = 0; i < VIGOUR; i++)
+		g.copy[i] = {founderCopy(moniker, i, 0), founderCopy(moniker, i, i < matching ? 0 : 1)};
+	s_genes[moniker] = g;
+	if (doomed)
+		s_doomed[moniker] = DOOM_TICKS;
+	else
+		s_doomed.erase(moniker);
 }
 
 void reset() {
-	s_records.clear();
+	s_genes.clear();
 	s_unborn.clear();
+	s_doomed.clear();
+	s_harmed.clear();
+	s_troubles.clear();
 }
 
-// inbred MONIKER SHARE TICKS-LEFT; inbred-unborn GENOME SHARE
-void save(std::ostream& out) {
-	for (auto& [m, r] : s_records)
-		out << "inbred " << m << " " << fmt::format("{:.4f}", r.inbred) << " " << r.doomLeft << "\n";
-	for (auto& [g, f] : s_unborn)
-		out << "inbred-unborn " << g << " " << fmt::format("{:.4f}", f) << "\n";
+// vigour MONIKER COPIES [before]; vigour-unborn GENOME COPIES (two letters a
+// copy, mother's then father's, gene by gene); inbred-doomed MONIKER TICKS;
+// inbred-trouble MONIKER WEAKNESS TICK TIMES WORDS. (A founder's are not
+// written: its moniker gives them again.)
+void save(std::ostream& out, bool founders) {
+	for (auto& [m, g] : s_genes)
+		if (!g.founder || founders)
+			out << "vigour " << m << " " << written(g) << (g.before ? " before" : "") << "\n";
+	for (auto& [n, g] : s_unborn)
+		out << "vigour-unborn " << n << " " << written(g) << "\n";
+	for (auto& [m, left] : s_doomed)
+		out << "inbred-doomed " << m << " " << left << "\n";
+	for (auto& [m, all] : s_troubles)
+		for (auto& [key, e] : all)
+			if (world.worldtickcount <= e.tick + 18000)
+				out << "inbred-trouble " << m << " " << key << " " << e.tick << " " << e.times << " " << e.what << "\n";
 }
 
 bool readLine(const std::string& key, std::istringstream& l) {
-	if (key != "inbred" && key != "inbred-unborn")
-		return false;
-	std::string who, share;
-	if (!(l >> who >> share))
-		return true;
-	const float f = std::clamp((float)std::atof(share.c_str()), 0.0f, 1.0f);
-	if (key == "inbred-unborn") {
-		s_unborn[who] = f;
+	std::string who, w;
+	if (key == "vigour" || key == "vigour-unborn") {
+		Genes g;
+		if (l >> who >> w && readGenes(w, g)) {
+			g.before = (l >> w) && w == "before";
+			(key == "vigour" ? s_genes : s_unborn)[who] = g;
+		}
 		return true;
 	}
-	Record r;
-	r.inbred = f;
-	if (!(l >> r.doomLeft))
-		r.doomLeft = -1;
-	s_records[who] = r;
-	return true;
+	if (key == "inbred-doomed") {
+		int left = 0;
+		if (l >> who >> left)
+			s_doomed[who] = std::clamp(left, 0, DOOM_TICKS);
+		return true;
+	}
+	if (key == "inbred-trouble") {
+		Event e;
+		if (l >> who >> w >> e.tick >> e.times) {
+			std::getline(l >> std::ws, e.what);
+			s_troubles[who][w] = e;
+		}
+		return true;
+	}
+	// 0.106.0's, which reckoned a share by the family tree and kept no genes:
+	// inbred MONIKER SHARE TICKS-LEFT; inbred-unborn GENOME SHARE
+	if (key == "inbred") {
+		int left = -1;
+		if (l >> who >> w) {
+			s_harmed.insert(who);
+			if (l >> left && left >= 0)
+				s_doomed[who] = std::min(left, DOOM_TICKS);
+		}
+		return true;
+	}
+	return key == "inbred-unborn"; // (its genes come from its parents' as it hatches)
 }
 
 } // namespace Inbreeding
