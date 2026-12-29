@@ -1,11 +1,12 @@
 # Zeetures changelog
 
-Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1578 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
+Every change Zeetures has made to [openc2e](https://github.com/openc2e/openc2e) since it was forked from openc2e's commit [dfcd46f2](https://github.com/openc2e/openc2e/commit/dfcd46f2) (7 October 2026): 1584 commits, newest first, each with its full description. It is generated from the commit history by `.github/changelog.py`, so it lists everything, down to test aids and build fixes.
 
 Not listed here: the world additions (the scripts and art recipes run from the player's Additions folder, such as the walkways, airlocks, lifts and seasonal bushes), which are kept outside this repository for now. Commits that changed the engine for them are listed.
 
 ## Versions
 
+- [0.107.0](#version-01070): 6 commits, 29 December 2026
 - [0.106.0](#version-01060): 26 commits, 29 December 2026
 - [0.105.0](#version-01050): 9 commits, 28 December 2026
 - [0.104.0](#version-01040): 4 commits, 28 December 2026
@@ -234,6 +235,67 @@ Not listed here: the world additions (the scripts and art recipes run from the p
 - [0.4.0](#version-040): 66 commits, 12 November 2026 to 14 November 2026
 - [0.3.0](#version-030): 38 commits, 12 November 2026
 - [0.1.0](#version-010): 206 commits, 7 November 2026 to 12 November 2026
+
+## Version 0.107.0
+
+Creatures walk hand in hand; what a creature is born with is in their genes: inbreeding, temperament, and every grendel's and ettin's ways; the Health Kit says when inherited trouble hurts; and the Breed Builder has a control for all of it.
+
+### 29 December 2026
+
+#### Version 0.107.0
+
+[`3397da29`](https://github.com/DotairZee/zeetures/commit/3397da29cea36bce19a96701d8de066b9e0df9d6)
+
+#### Creatures walk hand in hand
+
+[`21da87f7`](https://github.com/DotairZee/zeetures/commit/21da87f77c9b7d5aa177261fdabc970e3d3416da)
+
+- A creature on their way somewhere may take a friend, a mate, or their own young by the hand: to something they like or are curious about, on a journey, away from a fright, or for the company.
+- Their steps fall together, their hands meet and swing, and small ones walk at the other's side. Only the breed's own pictures are used.
+- The one led can refuse or let go, more readily when tired, hungry, hurt, or frightened.
+- Preferences &gt; World has "Creatures hold hands" (on), Help &gt; Relationships explains it, and there is a new achievement, Follow My Leader.
+
+#### Nature test: a chance mutation no longer fails it
+
+[`8e526964`](https://github.com/DotairZee/zeetures/commit/8e52696444dfc556ee29855cd965ab10b9350483)
+
+- The test of a child of two kinds tries more clutches when a mutation hides a parent's trait.
+
+#### Breed Builder: a control for everything new in the genes
+
+[`b7d22df4`](https://github.com/DotairZee/zeetures/commit/b7d22df43dc26a8e1396c431d243d6853cbc4ddd)
+
+- Step by step, at Nature: whose habits they have (none, a bulbous, Boney, or Grouchy grendel's, or an ettin's), and whether the first of them are unrelated, from a small herd, or all of one family.
+- Advanced, a new Genome page, Habits and family: each of the 27 habits from never to strongly, how soon they age, how grown their brain is when they hatch and how hardy it is, and which hidden weaknesses they carry.
+- Advanced, Colour: where a piebald one is white, place by place.
+- What a breed is given is all in its genes, so its young have it too.
+
+#### Temperament, mind, and every grendel's and ettin's ways are genes
+
+[`f02af28d`](https://github.com/DotairZee/zeetures/commit/f02af28dae66febe3f440e812d00786c862808da)
+
+- An audit of what should be in the genes and was not. Zeetures' own genes, two copies each, one from either parent, now also hold temperament, the mind's settings, the seasonal rhythm, the pace of aging, the brain a baby starts with, and where a piebald creature is white. Several genes add up to each trait, so a line bred for one keeps it; before, a child's was its parents' average, and the pace of aging and the brain were chance alone.
+- What life has taught a creature is no longer passed on, only what it was born with.
+- Each of the 27 things grendels and ettins do by nature is a gene, weaker or stronger in each creature. A child of two kinds has some of both's, and they can fade out of a line or come back in full.
+- The Health Kit lists each creature's ways, and says which are weak or strong. It also lists those a norn has from another kind.
+- pheromones.txt can name a way in a rule: any.egg-thief, any.pack, and so on.
+- Boney grendels follow their pack: they give off its scent themselves, and that had hidden it from them.
+- A norn's and a bulbous grendel's child is no longer called a Boney grendel.
+- Creatures already alive are given genes that make them what they are. An exported creature takes these genes along.
+- The genes that inbreeding harms are loaded again with the world.
+- New achievement: It Runs in the Family.
+
+#### Inbreeding is all in the genes, and the Health Kit says when it hurts
+
+[`e7a59c4b`](https://github.com/DotairZee/zeetures/commit/e7a59c4b233a826010cbb0667d8d368fa99746da)
+
+- Sixty-four vigour genes, two copies each, one from either parent. Kin share copies, so some of their young's pairs match; the more that match, the weaker the young. Nothing is reckoned from the family tree any more
+- With three in five matching, a baby is born dying: by its genes, not by chance at hatching
+- The Health Kit's Fitness page has "Inherited trouble": which weakness is doing harm, what it is doing, and when it last did
+- The Body page names an inherited weakness in the walking pace, and counts the vigour genes with matching copies
+- The Breeder's Kit reckons what a pair's young may expect from both parents' genes
+- Creatures of older worlds are given their genes down their family records; those who hatched before 0.106.0 stay as healthy as they were
+- An exported creature takes Zeetures' own genes along: colour, flight, hopping, milk, and health, with a carried baby's too
 
 ## Version 0.106.0
 
