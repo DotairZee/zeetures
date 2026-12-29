@@ -1006,6 +1006,12 @@ VERSIONS = [
      "trace; breed slots of up to four letters, typed or chosen from a list; "
      "autosaves no longer stop the game; and busy worlds run more smoothly, "
      "with creatures looking about on several cores."),
+    ("0.106.0", "c368173c",
+     "Playtesters' bug reports: lifts, docks, doors, bees, toys, Old Albia's "
+     "sea, and more than a dozen mends in the map; Record a Clip saves a few "
+     "seconds of play as a GIF; inbreeding does harm, and it compounds; the "
+     "Insemination page works from the male side too; the hand is on the "
+     "Relationships page; and albino creatures are snow white."),
 ]
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
